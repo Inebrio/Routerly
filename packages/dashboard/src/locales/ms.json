@@ -4432,6 +4432,7 @@
       "general": "Umum",
       "headers": "Header",
       "tools": "Alat",
+      "oauth": "Log masuk OAuth",
       "env": "Pemboleh ubah persekitaran"
     },
     "catalog": {
@@ -4447,6 +4448,47 @@
       "stdioHint": "Program yang dimulakan oleh Routerly pada mesinnya sendiri."
     },
     "intro": "Pelayan MCP yang dicapai Routerly bagi pihak pelanggan anda. Hidupkan alat mereka satu persatu, sebagai baca atau tulis; pelanggan mengaksesnya melalui gerbang.",
+    "oauth": {
+      "expires": "token tamat pada {{date}}",
+      "sharedAccount": "Setiap klien gateway bertindak ke atas pelayan ini dengan akaun yang memberikannya kebenaran.",
+      "authorize": "Berikan kebenaran",
+      "reauthorize": "Berikan kebenaran semula",
+      "disconnect": "Putuskan sambungan",
+      "saveFirst": "Simpan pelayan terlebih dahulu.",
+      "confirmDisconnect": "Putuskan sambungan \"{{name}}\"? Klien gateway tidak lagi boleh memanggil alatnya sehingga seseorang memberikannya kebenaran semula.",
+      "notRevoked": "Sambungan diputuskan di sini, tetapi penyedia tidak mengesahkan pembatalan: buang Routerly daripada akaun anda di sana juga.",
+      "connected": "Pelayan telah diberi kebenaran. Anda kini boleh menemui alatnya.",
+      "publicUrlWarning": "URL awam Routerly menghala ke localhost: selepas log masuk, pelayar anda tidak akan kembali ke sini. Tetapkan URL awam dalam Tetapan.",
+      "clientId": "ID klien",
+      "clientIdHint": "Biarkan kosong: Routerly mendaftar sendiri.",
+      "clientSecret": "Rahsia klien",
+      "secretKept": "Disimpan: biarkan kosong untuk mengekalkannya",
+      "removeSecret": "Buang rahsia yang disimpan",
+      "scope": "Skop",
+      "scopeHint": "Biarkan kosong untuk meminta apa yang diiklankan oleh pelayan.",
+      "redirectUri": "URI ubah hala",
+      "redirectUriHint": "Masukkannya di tempat anda mencipta klien secara manual.",
+      "errors": {
+        "required": "Berikan kebenaran kepada pelayan terlebih dahulu.",
+        "startFailed": "Tidak dapat memulakan kebenaran.",
+        "clientRequired": "Pelayan ini tidak mendaftar klien: cipta klien OAuth di penyedia dan masukkan ID kliennya dalam tetapan lanjutan.",
+        "state_invalid": "Percubaan kebenaran ini tidak diketahui atau telah tamat tempoh. Mulakan semula.",
+        "access_denied": "Kebenaran telah ditolak.",
+        "forbidden": "Anda tidak lagi mempunyai kebenaran untuk memberi kebenaran kepada pelayan MCP.",
+        "server_not_found": "Pelayan telah dibuang atau diubah sementara itu. Mulakan semula.",
+        "exchange_failed": "Penyedia menolak kebenaran. Mulakan semula.",
+        "discoveryFailed": "Log masuk OAuth pelayan ini tidak ditemui. Semak URL, dan pastikan pelayan boleh dicapai serta menggunakan OAuth."
+      },
+      "intro": "Untuk pelayan yang meminta anda log masuk dan bukannya menghantar kunci dalam pengepala.",
+      "use": "Guna OAuth",
+      "status": {
+        "not_connected": "Tidak disambungkan",
+        "connected": "Disambungkan",
+        "reauth_required": "Perlu dibenarkan semula"
+      },
+      "authorizedBy": "Dibenarkan oleh {{email}} pada {{date}}",
+      "dropped": "Kebenaran dibuang kerana tetapan pelayan berubah. Benarkan semula."
+    },
     "security": {
       "stdioRisk": "Pelayan ini ialah program yang berjalan pada mesin Routerly dengan pengguna yang sama seperti perkhidmatan: ia boleh membaca dan mengubah apa sahaja yang boleh dilakukan pengguna itu."
     }

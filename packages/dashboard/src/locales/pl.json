@@ -4432,6 +4432,7 @@
       "general": "Ogólne",
       "headers": "Nagłówki",
       "tools": "Narzędzia",
+      "oauth": "Logowanie OAuth",
       "env": "Zmienne środowiskowe"
     },
     "catalog": {
@@ -4447,6 +4448,47 @@
       "stdioHint": "Program, który Routerly uruchamia na własnej maszynie."
     },
     "intro": "Serwery MCP, do których Routerly łączy się w imieniu twoich klientów. Włączaj ich narzędzia pojedynczo, jako do odczytu lub zapisu; klienci łączą się z nimi przez bramę.",
+    "oauth": {
+      "intro": "Dla serwerów, które wymagają zalogowania zamiast klucza w nagłówku.",
+      "use": "Użyj OAuth",
+      "status": {
+        "not_connected": "Nie połączono",
+        "connected": "Połączono",
+        "reauth_required": "Wymaga ponownej autoryzacji"
+      },
+      "authorizedBy": "Autoryzowane przez {{email}} dnia {{date}}",
+      "expires": "token wygasa {{date}}",
+      "sharedAccount": "Każdy klient gateway działa na tym serwerze z kontem, które go autoryzowało.",
+      "authorize": "Autoryzuj",
+      "reauthorize": "Autoryzuj ponownie",
+      "disconnect": "Rozłącz",
+      "saveFirst": "Najpierw zapisz serwer.",
+      "confirmDisconnect": "Odłączyć „{{name}}”? Klienci bramy nie będą mogli wywoływać jego narzędzi, dopóki ktoś ponownie go nie autoryzuje.",
+      "notRevoked": "Odłączono tutaj, ale dostawca nie potwierdził unieważnienia: usuń Routerly także ze swojego konta u niego.",
+      "connected": "Serwer jest autoryzowany. Możesz teraz odkryć jego narzędzia.",
+      "publicUrlWarning": "Publiczny URL Routerly wskazuje na localhost: po zalogowaniu przeglądarka nie wróci tutaj. Ustaw publiczny URL w Ustawieniach.",
+      "clientId": "Client ID",
+      "clientIdHint": "Pozostaw puste: Routerly zarejestruje się sam.",
+      "clientSecret": "Client secret",
+      "secretKept": "Zapisano: pozostaw puste, aby zachować",
+      "removeSecret": "Usuń zapisany sekret",
+      "scope": "Zakresy",
+      "scopeHint": "Pozostaw puste, aby poprosić o to, co serwer ogłasza.",
+      "redirectUri": "Redirect URI",
+      "redirectUriHint": "Wprowadź go tam, gdzie tworzysz klienta ręcznie.",
+      "errors": {
+        "required": "Najpierw autoryzuj serwer.",
+        "startFailed": "Nie udało się rozpocząć autoryzacji.",
+        "clientRequired": "Ten serwer nie rejestruje klientów: utwórz klienta OAuth u dostawcy i wprowadź jego client ID w ustawieniach zaawansowanych.",
+        "state_invalid": "Ta próba autoryzacji jest nieznana lub wygasła. Rozpocznij ponownie.",
+        "access_denied": "Autoryzacja została odrzucona.",
+        "forbidden": "Nie masz już uprawnień do autoryzowania serwerów MCP.",
+        "server_not_found": "W międzyczasie serwer został usunięty lub zmieniony. Zacznij od nowa.",
+        "exchange_failed": "Dostawca odrzucił autoryzację. Rozpocznij ponownie.",
+        "discoveryFailed": "Nie znaleziono logowania OAuth tego serwera. Sprawdź adres URL oraz czy serwer jest osiągalny i używa OAuth."
+      },
+      "dropped": "Autoryzacja została usunięta, ponieważ zmieniły się ustawienia serwera. Autoryzuj go ponownie."
+    },
     "security": {
       "stdioRisk": "Ten serwer to program działający na maszynie z Routerly jako ten sam użytkownik co usługa: może odczytywać i zmieniać wszystko, co ten użytkownik."
     }

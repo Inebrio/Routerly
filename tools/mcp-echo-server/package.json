@@ -4,6 +4,6 @@
   "private": true,
   "type": "module",
   "bin": { "routerly-mcp-echo": "index.mjs" },
-  "files": ["index.mjs"],
+  "files": ["index.mjs", "oauth.mjs"],
   "dependencies": { "@modelcontextprotocol/sdk": "^1.30.0" }
 }

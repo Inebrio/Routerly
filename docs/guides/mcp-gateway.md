@@ -89,6 +89,24 @@ With `npx` the same server is command `npx`, arguments `--prefix`, `/var/lib/rou
 
 Configurable: calls limit (period or rolling window) of each secret, timeout, response cap, tool Off/Read/Write, access mode, exposure, secret name, expiry and scope. Fixed: arguments at most 100 KB, at most 10 calls in flight per server, one session per call, redirects never followed. A local server also has one process per call and no shell.
 
+## A server with sign-in (OAuth)
+
+```bash
+node tools/mcp-echo-server/index.mjs --oauth        # http://localhost:4791/mcp
+```
+
+**Dashboard**: **Add MCP server** › **Server di prova Routerly (OAuth)** › Save › **Authorize** › **Consenti** on the test provider's page. The state becomes **Connected**; then **Discover tools** as above.
+
+**CLI**:
+
+```bash
+routerly mcp-server add signed --from-catalog routerly-echo-oauth
+routerly mcp-server oauth connect signed        # open the printed address and approve
+routerly mcp-server discover signed
+```
+
+Real services (Linear, Notion, Sentry, Atlassian, …) are added the same way with **Another server**, their MCP URL and **Use OAuth**. See [OAuth](../concepts/mcp-gateway.md#oauth).
+
 ## Other catalog entries
 
 DeepWiki, Context7, Cloudflare Docs and Hugging Face are in the catalog (**Add MCP server**), each reached and tested before being listed. `routerly mcp-server catalog verify` repeats the check and lists the entries that no longer answer.

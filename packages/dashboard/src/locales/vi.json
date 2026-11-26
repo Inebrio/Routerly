@@ -4432,6 +4432,7 @@
       "general": "Chung",
       "headers": "Tiêu đề",
       "tools": "Công cụ",
+      "oauth": "Đăng nhập OAuth",
       "env": "Biến môi trường"
     },
     "catalog": {
@@ -4447,6 +4448,47 @@
       "stdioHint": "Một chương trình do Routerly khởi chạy trên chính máy của nó."
     },
     "intro": "Các máy chủ MCP mà Routerly truy cập thay mặt cho khách hàng của bạn. Bật lần lượt các công cụ của chúng ở chế độ đọc hoặc ghi; khách hàng truy cập chúng thông qua một cổng.",
+    "oauth": {
+      "intro": "Dành cho các máy chủ yêu cầu đăng nhập thay vì gửi khóa trong HTTP header.",
+      "use": "Dùng OAuth",
+      "status": {
+        "not_connected": "Chưa kết nối",
+        "connected": "Đã kết nối",
+        "reauth_required": "Cần ủy quyền lại"
+      },
+      "authorizedBy": "Được ủy quyền bởi {{email}} vào {{date}}",
+      "expires": "token hết hạn {{date}}",
+      "sharedAccount": "Mọi ứng dụng khách gateway tác động lên máy chủ này bằng tài khoản đã ủy quyền.",
+      "authorize": "Ủy quyền",
+      "reauthorize": "Ủy quyền lại",
+      "disconnect": "Ngắt kết nối",
+      "saveFirst": "Hãy lưu máy chủ trước.",
+      "confirmDisconnect": "Ngắt kết nối \"{{name}}\"? Ứng dụng khách gateway sẽ không thể gọi các công cụ của máy chủ này cho đến khi có người ủy quyền lại.",
+      "notRevoked": "Đã ngắt kết nối ở đây, nhưng nhà cung cấp chưa xác nhận thu hồi: hãy xóa Routerly khỏi tài khoản của bạn ở đó nữa.",
+      "connected": "Máy chủ đã được ủy quyền. Bạn có thể khám phá các công cụ của nó.",
+      "publicUrlWarning": "URL công khai của Routerly trỏ tới localhost: sau khi đăng nhập, trình duyệt sẽ không quay lại đây. Hãy đặt URL công khai trong Cài đặt.",
+      "clientId": "Client ID",
+      "clientIdHint": "Để trống: Routerly tự đăng ký.",
+      "clientSecret": "Client secret",
+      "secretKept": "Đã lưu: để trống để giữ nguyên",
+      "removeSecret": "Xóa secret đã lưu",
+      "scope": "Phạm vi",
+      "scopeHint": "Để trống để yêu cầu những gì server công bố.",
+      "redirectUri": "Redirect URI",
+      "redirectUriHint": "Nhập URI này tại nơi bạn tạo client thủ công.",
+      "errors": {
+        "required": "Hãy ủy quyền cho server trước.",
+        "startFailed": "Không thể bắt đầu ủy quyền.",
+        "clientRequired": "Server này không đăng ký client: hãy tạo một OAuth client tại nhà cung cấp và nhập client ID của nó trong cài đặt nâng cao.",
+        "state_invalid": "Lần ủy quyền này không xác định hoặc đã hết hạn. Hãy bắt đầu lại.",
+        "access_denied": "Ủy quyền đã bị từ chối.",
+        "forbidden": "Bạn không còn quyền ủy quyền cho các MCP server.",
+        "server_not_found": "Máy chủ đã bị xóa hoặc thay đổi trong lúc đó. Hãy bắt đầu lại.",
+        "exchange_failed": "Nhà cung cấp đã từ chối ủy quyền. Hãy bắt đầu lại.",
+        "discoveryFailed": "Không tìm thấy đăng nhập OAuth của máy chủ này. Hãy kiểm tra URL, máy chủ có truy cập được và có dùng OAuth không."
+      },
+      "dropped": "Quyền đã bị gỡ vì cài đặt máy chủ thay đổi. Hãy cấp quyền lại."
+    },
     "security": {
       "stdioRisk": "Máy chủ này là một chương trình chạy trên máy Routerly với cùng người dùng như dịch vụ: nó có thể đọc và thay đổi mọi thứ mà người dùng đó được phép."
     }

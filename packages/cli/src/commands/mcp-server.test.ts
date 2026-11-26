@@ -91,6 +91,55 @@ describe('routerly mcp-server', () => {
   });
 });
 
+describe('routerly mcp-server oauth', () => {
+  const oauthView: McpServerView = { ...view, headerNames: [], auth: { type: 'oauth', clientId: 'c1', hasClientSecret: true }, oauth: { status: 'not_connected' } };
+
+  it('add --oauth sends auth; update keeps the stored secret; --no-oauth turns it off', async () => {
+    mockApi.mockResolvedValue(oauthView);
+    out();
+    await run('add', 'files', '--url', 'https://mcp.example.com/mcp', '--oauth');
+    expect(mockApi).toHaveBeenLastCalledWith('POST', '/api/mcp-servers', expect.objectContaining({ auth: { type: 'oauth' } }));
+    await run('update', 'files', '--oauth-scope', 'read');
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', '/api/mcp-servers/files', { auth: { type: 'oauth', clientId: 'c1', scope: 'read', clientSecret: null } });
+    await run('update', 'files', '--no-oauth');
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', '/api/mcp-servers/files', { auth: null });
+    await run('update', 'files', '--label', 'x');
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', '/api/mcp-servers/files', { label: 'x' });
+  });
+
+  it('connect prints the address and status uses the dashboard words', async () => {
+    mockApi.mockImplementation(async (m: string) => (m === 'POST' ? { authorizationUrl: 'https://as.example.com/authorize?x', redirectUri: 'http://x/cb' } : oauthView));
+    const lines = out();
+    await run('oauth', 'connect', 'files', '--no-wait');
+    await run('oauth', 'status', 'files');
+    expect(lines.join('\n')).toContain('https://as.example.com/authorize?x');
+    expect(lines.join('\n')).toContain('Not connected');
+  });
+
+  it('disconnect on a server never authorized says so, without warnings', async () => {
+    mockApi.mockResolvedValue({ removed: false, remoteRevoked: false });
+    const lines = out();
+    await run('oauth', 'disconnect', 'files', '--yes');
+    expect(lines.join('\n')).toContain('nothing to disconnect');
+    expect(lines.join('\n')).not.toContain('did not confirm');
+  });
+
+  it('update says when the server is left without authorization', async () => {
+    mockApi.mockResolvedValue(oauthView);
+    const lines = out();
+    await run('update', 'files', '--url', 'https://other.example.com/mcp');
+    expect(lines.join('\n')).toContain('not authorized');
+  });
+
+  it('disconnect --yes deletes the authorization and says when the provider did not confirm', async () => {
+    mockApi.mockResolvedValue({ removed: true, remoteRevoked: false });
+    const lines = out();
+    await run('oauth', 'disconnect', 'files', '--yes');
+    expect(mockApi).toHaveBeenCalledWith('DELETE', '/api/mcp-servers/files/oauth');
+    expect(lines.join('\n')).toContain('did not confirm');
+  });
+});
+
 describe('routerly mcp-server, local (stdio) servers', () => {
   const { url: _url, ...noUrl } = view;
   const local: McpServerView = { ...noUrl, transport: 'stdio', headerNames: [], stdio: { command: 'npx', args: ['-y', 'pkg'], envNames: ['TOKEN', 'OLD'] } };
@@ -121,6 +170,7 @@ describe('routerly mcp-server, local (stdio) servers', () => {
     await expect(run('add', 'x', '--stdio', 'npx', '--url', 'https://a.b/mcp')).rejects.toThrow('exit');
     await expect(run('add', 'x', '--url', 'https://a.b/mcp', '--env', 'A=1')).rejects.toThrow('exit');
     await expect(run('add', 'x', '--url', 'https://a.b/mcp', '--arg', 'a')).rejects.toThrow('exit');
+    await expect(run('add', 'x', '--stdio', 'npx', '--oauth')).rejects.toThrow('exit');
     expect(mockApi).not.toHaveBeenCalled();
   });
 

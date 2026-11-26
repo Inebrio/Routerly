@@ -7,11 +7,10 @@ import type { McpDiscoveredTool, McpServerConfig } from '@routerly/shared'
 import { decryptCredential } from '../../../lib/crypto-cred.js'
 import { CONFIG_PATHS } from '../../../lib/paths.js'
 import { StdioProcessTransport } from './stdio-transport.js'
+import { UpstreamError } from './errors.js'
+import { accessToken, requireReauth } from './oauth.js'
 
-export class UpstreamError extends Error {
-  /** Last output of a local process on stderr: only for whoever is testing the server, never logged. */
-  stderr?: string
-}
+export { UpstreamError }
 
 /** Routerly cannot start the server here: nothing ran. */
 export class UpstreamBlockedError extends UpstreamError {
@@ -55,17 +54,22 @@ async function stdioTransport(server: McpServerConfig): Promise<{ transport: Std
 }
 
 /** Connects, runs `fn`, always closes. One short-lived session (and process) per call. */
-async function withUpstream<T>(server: McpServerConfig, fn: (c: Client) => Promise<T>): Promise<T> {
+async function session<T>(server: McpServerConfig, fn: (c: Client) => Promise<T>, bearer: string | undefined, onStatus: (status: number) => void): Promise<T> {
   const local = server.transport === 'stdio' ? await stdioTransport(server) : undefined
+  const headers = decrypted(server.headers)
+  if (bearer) headers['Authorization'] = `Bearer ${bearer}`
+  const watched: typeof fetch = async (input, init) => { const res = await noRedirectFetch(input, init); onStatus(res.status); return res }
   const transport = local?.transport
-    ?? new StreamableHTTPClientTransport(new URL(server.url!), { requestInit: { headers: decrypted(server.headers) }, fetch: noRedirectFetch })
+    ?? new StreamableHTTPClientTransport(new URL(server.url!), { requestInit: { headers }, fetch: watched })
   const client = new Client({ name: 'routerly-gateway', version: '0.6.1' })
   try {
     await client.connect(transport as Parameters<typeof client.connect>[0], { timeout: server.timeoutMs })
     return await fn(client)
   } catch (err) {
     const cause = local?.transport.failure ?? (err as Error)
-    const failed = new UpstreamError(`Upstream MCP server "${server.id}" failed: ${cause.message.slice(0, 200)}`)
+    // An upstream may echo the request back in its error: the token must not travel with it.
+    const message = bearer ? cause.message.replaceAll(bearer, '[redacted]') : cause.message
+    const failed = new UpstreamError(`Upstream MCP server "${server.id}" failed: ${message.slice(0, 200)}`)
     if (local) {
       // Let the last stderr bytes arrive, then hide the values the process was given.
       await local.transport.close()
@@ -77,6 +81,25 @@ async function withUpstream<T>(server: McpServerConfig, fn: (c: Client) => Promi
     await client.close().catch(() => {})
     // The SDK forgets a transport that closed by itself: wait for the process group here too.
     await local?.transport.close()
+  }
+}
+
+/**
+ * `session` with the server's OAuth token. A 401 means the upstream did not run the call: refresh and
+ * try once more; a second 401 means the authorization is no longer good.
+ */
+async function withUpstream<T>(server: McpServerConfig, fn: (c: Client) => Promise<T>): Promise<T> {
+  if (!server.auth) return session(server, fn, undefined, () => {})
+  let auth = await accessToken(server)
+  for (let attempt = 0; ; attempt++) {
+    let rejected = false
+    try {
+      return await session(server, fn, auth.token, (status) => { if (status === 401) rejected = true })
+    } catch (err) {
+      if (!rejected) throw err
+      if (attempt) { await requireReauth(server, auth.generation); throw err }
+      auth = await accessToken(server, auth.token)
+    }
   }
 }
 

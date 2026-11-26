@@ -31,7 +31,7 @@ Table: name and identifier (with *From the catalog: …*), Address (URL, or comm
 
 ## Server page (`/dashboard/mcp/servers/<id>`)
 
-Sections: **General** (timeout and response cap under **Advanced settings**, closed), **Headers** (values write-only, shown as *Stored*), **Tools** (Off / Read / Write per tool, **Test connection**, **Discover tools**, **Switch on the suggested tools** for catalog servers). A server has no limits and no security profile: limits belong to gateway secrets.
+Sections: **General** (timeout and response cap under **Advanced settings**, closed), **Headers** (values write-only, shown as *Stored*), **OAuth sign-in** (**Use OAuth**; state *Not connected* / *Connected* / *Needs authorization again*, who authorized it, **Authorize** and **Disconnect**; client ID, secret, scopes and redirect URI under **Advanced settings**; save the server before authorizing — see [OAuth](../concepts/mcp-gateway.md#oauth)), **Tools** (Off / Read / Write per tool, **Test connection**, **Discover tools**, **Switch on the suggested tools** for catalog servers). A server has no limits and no security profile: limits belong to gateway secrets.
 
 A **local** server (tile **Local command (stdio)** next to *Another server*) has, in General, a warning that it runs on the Routerly machine, **Command** and **Arguments** (one field per argument, **Add argument**; each is saved exactly as written, spaces and line breaks included); **Environment variables** instead of Headers (name and write-only value). In the list the **Address** column shows its command line with the badge **Local**.
 

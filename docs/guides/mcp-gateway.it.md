@@ -60,6 +60,24 @@ La risposta contiene `ciao`. Per Cursor e client simili incolla la configurazion
 - Un limite: `routerly mcp-gateway secret edit demo <idSecret> --limit calls:period:hourly:5`; la 6ª chiamata nell'ora viene rifiutata con `budget_exceeded`.
 - Revoca: `routerly mcp-gateway secret revoke demo <idSecret>`; la richiesta successiva riceve 401.
 
+## Un server con accesso (OAuth)
+
+```bash
+node tools/mcp-echo-server/index.mjs --oauth        # http://localhost:4791/mcp
+```
+
+**Dashboard**: **Aggiungi server MCP** › **Server di prova Routerly (OAuth)** › Salva › **Autorizza** › **Consenti** nella pagina del provider di prova. Lo stato diventa **Collegato**; poi **Scopri strumenti** come sopra.
+
+**CLI**:
+
+```bash
+routerly mcp-server add firmato --from-catalog routerly-echo-oauth
+routerly mcp-server oauth connect firmato       # apri l'indirizzo stampato e approva
+routerly mcp-server discover firmato
+```
+
+I servizi reali (Linear, Notion, Sentry, Atlassian, …) si aggiungono allo stesso modo con **Un altro server**, il loro URL MCP e **Usa OAuth**. L'account usato è quello di chi autorizza: tutti i client del gateway agiscono con quello. I token sono cifrati, rinnovati da Routerly e mai visibili ai client. Prima imposta l'**URL pubblico** di Routerly. Dettagli: [OAuth](../concepts/mcp-gateway.md#oauth).
+
 ## Server locali (stdio)
 
 Un server locale è un processo che Routerly avvia sulla propria macchina. Non è disponibile su Windows. Si collega qualsiasi server MCP: comando, argomenti e variabili d'ambiente, come in qualunque client MCP.

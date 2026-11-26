@@ -4433,6 +4433,7 @@
       "general": "Generale",
       "headers": "Intestazioni",
       "tools": "Strumenti",
+      "oauth": "Accesso OAuth",
       "env": "Variabili d’ambiente"
     },
     "catalog": {
@@ -4448,6 +4449,47 @@
       "stdioHint": "Un programma che Routerly avvia sulla propria macchina."
     },
     "intro": "I server MCP che Routerly raggiunge per conto dei tuoi client. Accendi i loro strumenti uno per uno, in lettura o scrittura; i client li raggiungono tramite un gateway.",
+    "oauth": {
+      "intro": "Per i server che chiedono di accedere con un account invece di una chiave in un’intestazione.",
+      "use": "Usa OAuth",
+      "status": {
+        "not_connected": "Non collegato",
+        "connected": "Collegato",
+        "reauth_required": "Da autorizzare di nuovo"
+      },
+      "authorizedBy": "Autorizzato da {{email}} il {{date}}",
+      "expires": "il token scade il {{date}}",
+      "sharedAccount": "Tutti i client del gateway agiscono su questo server con l’account che lo ha autorizzato.",
+      "authorize": "Autorizza",
+      "reauthorize": "Autorizza di nuovo",
+      "disconnect": "Scollega",
+      "saveFirst": "Salva prima il server.",
+      "confirmDisconnect": "Scollegare \"{{name}}\"? I client del gateway non potranno chiamarne gli strumenti finché qualcuno non lo autorizza di nuovo.",
+      "notRevoked": "Scollegato qui, ma il fornitore non ha confermato la revoca: rimuovi Routerly anche dal tuo account presso il fornitore.",
+      "connected": "Il server è autorizzato. Ora puoi scoprirne gli strumenti.",
+      "publicUrlWarning": "L’URL pubblico di Routerly punta a localhost: dopo l’accesso il browser non tornerà qui. Imposta l’URL pubblico nelle Impostazioni.",
+      "clientId": "Client ID",
+      "clientIdHint": "Lascia vuoto: Routerly si registra da solo.",
+      "clientSecret": "Client secret",
+      "secretKept": "Salvato: lascia vuoto per mantenerlo",
+      "removeSecret": "Rimuovi il segreto salvato",
+      "scope": "Scope",
+      "scopeHint": "Lascia vuoto per chiedere quelli dichiarati dal server.",
+      "redirectUri": "URI di reindirizzamento",
+      "redirectUriHint": "Inseriscilo dove crei il client a mano.",
+      "errors": {
+        "required": "Autorizza prima il server.",
+        "startFailed": "Impossibile avviare l’autorizzazione.",
+        "clientRequired": "Questo server non registra i client: crea un client OAuth presso il fornitore e inserisci il client ID nelle impostazioni avanzate.",
+        "state_invalid": "Questo tentativo di autorizzazione è sconosciuto o scaduto. Ricomincia.",
+        "access_denied": "L’autorizzazione è stata negata.",
+        "forbidden": "Non hai più il permesso di autorizzare server MCP.",
+        "server_not_found": "Il server è stato rimosso o modificato nel frattempo. Ricomincia.",
+        "exchange_failed": "Il fornitore ha rifiutato l’autorizzazione. Ricomincia.",
+        "discoveryFailed": "Impossibile trovare l'accesso OAuth di questo server. Controlla l'URL e che il server sia raggiungibile e usi OAuth."
+      },
+      "dropped": "L'autorizzazione è stata rimossa perché le impostazioni del server sono cambiate. Autorizzalo di nuovo."
+    },
     "security": {
       "stdioRisk": "Questo server è un programma eseguito sulla macchina di Routerly con lo stesso utente del servizio: può leggere e modificare tutto ciò che quell’utente può."
     }

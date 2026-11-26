@@ -4432,6 +4432,7 @@
       "general": "Allmänt",
       "headers": "Headers",
       "tools": "Verktyg",
+      "oauth": "OAuth-inloggning",
       "env": "Miljövariabler"
     },
     "catalog": {
@@ -4447,6 +4448,47 @@
       "stdioHint": "Ett program som Routerly startar på sin egen maskin."
     },
     "intro": "MCP-servrarna som Routerly når på uppdrag av dina klienter. Slå på deras verktyg ett i taget, som läs- eller skrivbehörighet; klienterna når dem via en gateway.",
+    "oauth": {
+      "intro": "För servrar som ber dig logga in i stället för att skicka en nyckel i en header.",
+      "use": "Använd OAuth",
+      "status": {
+        "not_connected": "Inte ansluten",
+        "connected": "Ansluten",
+        "reauth_required": "Kräver auktorisering igen"
+      },
+      "authorizedBy": "Auktoriserad av {{email}} den {{date}}",
+      "expires": "token upphör att gälla {{date}}",
+      "sharedAccount": "Alla gatewayklienter agerar mot den här servern med kontot som auktoriserade den.",
+      "authorize": "Auktorisera",
+      "reauthorize": "Auktorisera igen",
+      "disconnect": "Koppla från",
+      "saveFirst": "Spara servern först.",
+      "confirmDisconnect": "Koppla från \"{{name}}\"? Gatewayklienter kan inte längre anropa dess verktyg förrän någon auktoriserar den igen.",
+      "notRevoked": "Frånkopplad här, men leverantören bekräftade inte återkallelsen: ta bort Routerly från ditt konto där också.",
+      "connected": "Servern är auktoriserad. Du kan nu upptäcka dess verktyg.",
+      "publicUrlWarning": "Routerlys publika URL pekar på localhost: efter inloggningen kommer din webbläsare inte tillbaka hit. Ange den publika URL:en i Inställningar.",
+      "clientId": "Client ID",
+      "clientIdHint": "Lämna tomt: Routerly registrerar sig själv.",
+      "clientSecret": "Client secret",
+      "secretKept": "Sparat: lämna tomt för att behålla det",
+      "removeSecret": "Ta bort det sparade hemligheten",
+      "scope": "Scopes",
+      "scopeHint": "Lämna tomt för att begära det servern annonserar.",
+      "redirectUri": "Redirect URI",
+      "redirectUriHint": "Ange den där du skapar klienten manuellt.",
+      "errors": {
+        "required": "Auktorisera servern först.",
+        "startFailed": "Det gick inte att starta auktoriseringen.",
+        "clientRequired": "Den här servern registrerar inte klienter: skapa en OAuth-klient hos leverantören och ange dess client ID i de avancerade inställningarna.",
+        "state_invalid": "Det här auktoriseringsförsöket är okänt eller har gått ut. Starta igen.",
+        "access_denied": "Auktoriseringen nekades.",
+        "forbidden": "Du har inte längre behörighet att auktorisera MCP-servrar.",
+        "server_not_found": "Servern har under tiden tagits bort eller ändrats. Börja om.",
+        "exchange_failed": "Leverantören nekade auktoriseringen. Starta igen.",
+        "discoveryFailed": "Serverns OAuth-inloggning hittades inte. Kontrollera URL:en och att servern går att nå och använder OAuth."
+      },
+      "dropped": "Auktoriseringen togs bort eftersom serverinställningarna ändrades. Auktorisera den igen."
+    },
     "security": {
       "stdioRisk": "Den här servern är ett program som körs på Routerly-maskinen med samma användare som tjänsten: det kan läsa och ändra allt som den användaren kan."
     }

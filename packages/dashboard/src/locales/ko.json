@@ -4432,6 +4432,7 @@
       "general": "일반",
       "headers": "헤더",
       "tools": "도구",
+      "oauth": "OAuth 로그인",
       "env": "환경 변수"
     },
     "catalog": {
@@ -4447,6 +4448,47 @@
       "stdioHint": "Routerly가 자체 머신에서 실행하는 프로그램입니다."
     },
     "intro": "Routerly가 클라이언트를 대신해 접근하는 MCP 서버들입니다. 각 도구를 읽기 또는 쓰기로 하나씩 활성화하세요. 클라이언트는 게이트웨이를 통해 접근합니다.",
+    "oauth": {
+      "intro": "헤더에 키를 보내는 대신 로그인을 요구하는 서버용입니다.",
+      "use": "OAuth 사용",
+      "status": {
+        "not_connected": "연결되지 않음",
+        "connected": "연결됨",
+        "reauth_required": "다시 인증 필요"
+      },
+      "authorizedBy": "{{date}}에 {{email}}이(가) 인증함",
+      "expires": "토큰 만료 {{date}}",
+      "sharedAccount": "모든 게이트웨이 클라이언트는 이 서버에서 인증한 계정으로 동작합니다.",
+      "authorize": "인증",
+      "reauthorize": "다시 인증",
+      "disconnect": "연결 해제",
+      "saveFirst": "먼저 서버를 저장하세요.",
+      "confirmDisconnect": "\"{{name}}\" 연결을 해제할까요? 누군가 다시 인증할 때까지 게이트웨이 클라이언트는 이 서버의 도구를 호출할 수 없습니다.",
+      "notRevoked": "여기서 연결을 해제했지만 공급자가 취소를 확인하지 않았습니다: 해당 계정에서도 Routerly를 제거하세요.",
+      "connected": "서버가 인증되었습니다. 이제 도구를 검색할 수 있습니다.",
+      "publicUrlWarning": "Routerly의 공개 URL이 localhost를 가리킵니다: 로그인 후 브라우저가 이곳으로 돌아오지 않습니다. 설정에서 공개 URL을 지정하세요.",
+      "clientId": "Client ID",
+      "clientIdHint": "비워 두면 Routerly가 자체 등록합니다.",
+      "clientSecret": "클라이언트 시크릿",
+      "secretKept": "저장됨: 유지하려면 비워 두세요",
+      "removeSecret": "저장된 시크릿 제거",
+      "scope": "범위",
+      "scopeHint": "서버가 제공하는 범위를 요청하려면 비워 두세요.",
+      "redirectUri": "리디렉션 URI",
+      "redirectUriHint": "클라이언트를 직접 생성하는 곳에 입력하세요.",
+      "errors": {
+        "required": "먼저 서버를 인증하세요.",
+        "startFailed": "인증을 시작할 수 없습니다.",
+        "clientRequired": "이 서버는 클라이언트를 등록하지 않습니다: 제공자에서 OAuth 클라이언트를 생성하고 고급 설정에 클라이언트 ID를 입력하세요.",
+        "state_invalid": "이 인증 시도는 알 수 없거나 만료되었습니다. 다시 시작하세요.",
+        "access_denied": "인증이 거부되었습니다.",
+        "forbidden": "더 이상 MCP 서버를 인증할 권한이 없습니다.",
+        "server_not_found": "그 사이에 서버가 삭제되거나 변경되었습니다. 다시 시작하세요.",
+        "exchange_failed": "제공자가 인증을 거부했습니다. 다시 시작하세요.",
+        "discoveryFailed": "이 서버의 OAuth 로그인을 찾을 수 없습니다. URL과 서버에 연결할 수 있는지, OAuth를 사용하는지 확인하세요."
+      },
+      "dropped": "서버 설정이 변경되어 승인이 제거되었습니다. 다시 승인하세요."
+    },
     "security": {
       "stdioRisk": "이 서버는 Routerly 머신에서 서비스와 동일한 사용자로 실행되는 프로그램입니다. 해당 사용자가 읽고 변경할 수 있는 모든 것을 읽고 변경할 수 있습니다."
     }

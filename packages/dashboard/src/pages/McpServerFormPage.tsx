@@ -11,12 +11,14 @@ import { useAuth } from '../AuthContext';
 import { useUnsavedChanges, UnsavedChangesModal } from '../hooks/useUnsavedChanges';
 import { HeaderRowsEditor, type HeaderRow } from '../components/HeaderRowsEditor';
 import { AdvancedSettings } from '../components/AdvancedSettings';
+import { McpOAuthSection, oauthDraft, oauthBody, type OAuthDraft } from '../components/McpOAuthSection';
+import { McpOAuthReturnNotice } from '../components/McpOAuthReturnNotice';
 import { useFieldErrors } from '../hooks/useFieldErrors';
 
 type Scope = 'off' | 'read' | 'write';
 interface Draft {
   id: string; label: string; url: string; enabled: boolean; timeoutSec: string; maxResponseKb: string;
-  headers: HeaderRow[]; tools: Record<string, Scope>; catalogId?: string;
+  headers: HeaderRow[]; tools: Record<string, Scope>; catalogId?: string; oauth: OAuthDraft;
   /** Local server: `args` exactly as stored, one field each (spaces, empty strings and line breaks kept). */
   transport: McpTransport; command: string; args: string[]; env: HeaderRow[];
 }
@@ -35,6 +37,7 @@ function toDraft(s?: McpServerView): Draft {
     ...(s?.catalogId ? { catalogId: s.catalogId } : {}),
     transport: s?.transport ?? 'http', command: s?.stdio?.command ?? '', args: [...(s?.stdio?.args ?? [])],
     env: (s?.stdio?.envNames ?? []).map(name => ({ name, value: '', stored: true })),
+    oauth: oauthDraft(s),
   };
 }
 
@@ -54,6 +57,7 @@ function draftFromEntry(e: McpCatalogEntry, lang: string, taken: string[]): Draf
   const help = (h: McpCatalogEntry['headers'][number]) => (lang.startsWith('it') ? h.howToGet.it : h.howToGet.en);
   return {
     ...toDraft(), id, label: e.name, url: e.url, catalogId: e.id,
+    oauth: { ...oauthDraft(), on: e.auth === 'oauth' },
     headers: e.headers.map(h => ({ name: h.name, value: '', stored: false, help: help(h) })),
   };
 }
@@ -81,6 +85,8 @@ export function McpServerFormPage() {
   const [error, setError] = useState('');
   const [discoverError, setDiscoverError] = useState('');
   const [testMsg, setTestMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  /** The last save dropped the authorization (address or client changed). */
+  const [authDropped, setAuthDropped] = useState(false);
   const [catalog, setCatalog] = useState<McpCatalogEntry[]>([]);
   const [taken, setTaken] = useState<string[]>([]);
   const [started, setStarted] = useState(!creating); // creating: false until a catalog entry or "custom" is picked
@@ -111,17 +117,21 @@ export function McpServerFormPage() {
   const entry = catalog.find(e => e.id === draft.catalogId);
   const entryText = (e: McpCatalogEntry) => (lang.startsWith('it') ? e.description.it : e.description.en);
 
-  /** Windows refusal is translated; anything else carries the API message (and the process output). */
+  /** Known refusals are translated; anything else carries the API message (and the process output). */
   const errorText = (e: unknown, fallback: string) => {
     if ((e as ApiError)?.code === 'mcp_stdio_unsupported_platform') return t('mcpServers.errors.mcp_stdio_unsupported_platform');
+    if ((e as ApiError)?.code === 'mcp_server_oauth_required') return t('mcpServers.oauth.errors.required');
     return e instanceof Error ? e.message : fallback;
   };
+
+  /** After a disconnect the stored server changed, the form did not. */
+  const reload = () => { if (id) getMcpServer(id).then(setCurrent).catch(() => {}); };
 
   async function discover() {
     if (!current) return;
     setDiscovering(true); setDiscoverError('');
     try { setCurrent(await discoverMcpServer(current.id)); }
-    catch (e) { setDiscoverError(errorText(e, t('mcpServers.errors.discoverFailed'))); }
+    catch (e) { setDiscoverError(errorText(e, t('mcpServers.errors.discoverFailed'))); reload(); }
     finally { setDiscovering(false); }
   }
 
@@ -129,7 +139,7 @@ export function McpServerFormPage() {
     if (!current) return;
     setTesting(true); setTestMsg(null);
     try { const r = await testMcpServer(current.id); setTestMsg({ ok: true, text: t('mcpServers.form.testOk', { count: r.tools.length }) }); }
-    catch (e) { setTestMsg({ ok: false, text: errorText(e, t('mcpServers.errors.discoverFailed')) }); }
+    catch (e) { setTestMsg({ ok: false, text: errorText(e, t('mcpServers.errors.discoverFailed')) }); reload(); }
     finally { setTesting(false); }
   }
 
@@ -142,11 +152,13 @@ export function McpServerFormPage() {
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    setSaving(true); setError(''); fields.reset();
+    setSaving(true); setError(''); setAuthDropped(false); fields.reset();
     const body: McpServerBody = {
       label: draft.label.trim(), enabled: draft.enabled,
       ...(draft.transport === 'stdio' ? { stdio: stdioBody(draft) } : { url: draft.url.trim(), headers: secrets(draft.headers) }),
       timeoutMs: Math.round((parseFloat(draft.timeoutSec) || 30) * 1000), maxResponseBytes: Math.round((parseFloat(draft.maxResponseKb) || 1000) * 1000),
+      // OAuth is for HTTP servers; off on a server that never had it is not a change.
+      ...(draft.transport === 'http' && (draft.oauth.on || current?.auth) ? { auth: oauthBody(draft.oauth) } : {}),
       tools: Object.fromEntries(Object.entries(draft.tools).filter(([, s]) => s !== 'off').map(([n, s]) => [n, { enabled: true, scope: s as 'read' | 'write' }])),
     };
     try {
@@ -156,8 +168,13 @@ export function McpServerFormPage() {
         setSaving(false);
         leaveSaved(`/dashboard/mcp/servers/${encodeURIComponent(created.id)}`);
       } else {
-        await updateMcpServer(id, body);
-        leaveSaved(LIST);
+        const saved = await updateMcpServer(id, body);
+        // Still to authorize: the next step is on this page.
+        if (saved?.auth && saved.oauth?.status !== 'connected') {
+          setAuthDropped(current?.oauth?.status === 'connected');
+          setCurrent(saved); setDraft(toDraft(saved)); setDirty(false); setSaving(false);
+        }
+        else leaveSaved(LIST);
       }
     } catch (err) {
       // Each rejected field is shown under its control; the summary only points there.
@@ -196,6 +213,7 @@ export function McpServerFormPage() {
                     onClick={() => { setDraft(draftFromEntry(e, lang, taken)); setStarted(true); setDirty(true); }}>
                     <div style={{ color: 'var(--text-primary)' }}>{e.name}</div>
                     <div style={{ fontWeight: 400, fontSize: '0.75rem', marginTop: 4 }}>{entryText(e)}</div>
+                    {e.auth === 'oauth' && <div style={{ marginTop: 6 }}><span className="badge badge-neutral">OAuth</span></div>}
                     <div className="badge-note" style={{ marginTop: 6 }}>{t('mcpServers.catalog.verified', { date: e.verified.at })}</div>
                   </button>
                 ))}
@@ -241,6 +259,7 @@ export function McpServerFormPage() {
         {current?.catalogId && <p>{t('mcpServers.fromCatalog', { name: current.catalogId })}</p>}
       </div>
       <div className="page-body">
+        <McpOAuthReturnNotice />
         <form onSubmit={save} autoComplete="off" style={{ maxWidth: 800 }}>
           {!canManage && <div className="form-note" role="note">{t('common.readOnlyNotice', { permission: 'mcpgw:manage' })}</div>}
           <fieldset className="form-lock" disabled={!canManage}>
@@ -333,6 +352,11 @@ export function McpServerFormPage() {
                 <HeaderRowsEditor rows={draft.headers} readOnly={!canManage} empty={t('mcpServers.form.noHeaders')} errors={rowErrors('headers.')} onChange={headers => { fields.clear('headers'); patch({ headers }); }} />
               )}
             </div>
+
+            {!local && (
+              <McpOAuthSection server={current} draft={draft.oauth} onChange={oauth => patch({ oauth })} canManage={canManage} dirty={dirty} onDisconnected={reload}
+                fields={fields} dropped={authDropped} />
+            )}
 
             {!creating && (
               <div className="form-section">

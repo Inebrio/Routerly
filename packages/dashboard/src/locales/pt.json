@@ -4432,6 +4432,7 @@
       "general": "Geral",
       "headers": "Cabeçalhos",
       "tools": "Ferramentas",
+      "oauth": "Início de sessão OAuth",
       "env": "Variáveis de ambiente"
     },
     "catalog": {
@@ -4447,6 +4448,47 @@
       "stdioHint": "Um programa que o Routerly inicia na sua própria máquina."
     },
     "intro": "Os servidores MCP a que o Routerly acede em nome dos seus clientes. Ative as suas ferramentas uma a uma, como leitura ou escrita; os clientes acedem-lhes através de uma gateway.",
+    "oauth": {
+      "intro": "Para servidores que lhe pedem para iniciar sessão em vez de enviar uma chave num cabeçalho.",
+      "use": "Utilizar OAuth",
+      "status": {
+        "not_connected": "Não ligado",
+        "connected": "Ligado",
+        "reauth_required": "Requer autorização novamente"
+      },
+      "authorizedBy": "Autorizado por {{email}} em {{date}}",
+      "expires": "token expira em {{date}}",
+      "sharedAccount": "Todos os clientes do gateway atuam neste servidor com a conta que o autorizou.",
+      "authorize": "Autorizar",
+      "reauthorize": "Autorizar novamente",
+      "disconnect": "Desligar",
+      "saveFirst": "Guarde primeiro o servidor.",
+      "confirmDisconnect": "Desligar \"{{name}}\"? Os clientes do gateway deixam de poder chamar as suas ferramentas até alguém o autorizar novamente.",
+      "notRevoked": "Desligado aqui, mas o fornecedor não confirmou a revogação: remova também o Routerly da sua conta lá.",
+      "connected": "O servidor está autorizado. Já pode descobrir as suas ferramentas.",
+      "publicUrlWarning": "O URL público do Routerly aponta para localhost: após iniciar sessão, o seu navegador não voltará aqui. Defina o URL público nas Definições.",
+      "clientId": "Client ID",
+      "clientIdHint": "Deixe vazio: o Routerly regista-se automaticamente.",
+      "clientSecret": "Segredo do cliente",
+      "secretKept": "Guardado: deixe vazio para o manter",
+      "removeSecret": "Remover o segredo guardado",
+      "scope": "Âmbitos",
+      "scopeHint": "Deixe vazio para pedir o que o servidor anuncia.",
+      "redirectUri": "Redirect URI",
+      "redirectUriHint": "Introduza-a onde cria o cliente manualmente.",
+      "errors": {
+        "required": "Autorize primeiro o servidor.",
+        "startFailed": "Não foi possível iniciar a autorização.",
+        "clientRequired": "Este servidor não regista clientes: crie um cliente OAuth no fornecedor e introduza o respetivo client ID nas definições avançadas.",
+        "state_invalid": "Esta tentativa de autorização é desconhecida ou expirou. Comece de novo.",
+        "access_denied": "A autorização foi recusada.",
+        "forbidden": "Já não tem permissão para autorizar servidores MCP.",
+        "server_not_found": "O servidor foi removido ou alterado entretanto. Comece de novo.",
+        "exchange_failed": "O fornecedor recusou a autorização. Comece de novo.",
+        "discoveryFailed": "Não foi encontrado o início de sessão OAuth deste servidor. Verifique o URL e se o servidor está acessível e usa OAuth."
+      },
+      "dropped": "A autorização foi removida porque as definições do servidor mudaram. Autorize-o novamente."
+    },
     "security": {
       "stdioRisk": "Este servidor é um programa executado na máquina do Routerly com o mesmo utilizador do serviço: pode ler e alterar tudo o que esse utilizador puder."
     }

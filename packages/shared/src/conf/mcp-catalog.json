@@ -21,6 +21,28 @@
     }
   },
   {
+    "id": "routerly-echo-oauth",
+    "name": "Server di prova Routerly (OAuth)",
+    "description": {
+      "en": "The local test server with sign-in. Start it with node tools/mcp-echo-server/index.mjs --oauth.",
+      "it": "Il server di prova locale con accesso. Avvialo con node tools/mcp-echo-server/index.mjs --oauth."
+    },
+    "url": "http://localhost:4791/mcp",
+    "headers": [],
+    "auth": "oauth",
+    "tools": {
+      "echo": "read"
+    },
+    "verified": {
+      "at": "2026-11-26",
+      "how": "avviato dal repository: accesso OAuth, poi discoverTools",
+      "toolsSeen": [
+        "echo",
+        "add"
+      ]
+    }
+  },
+  {
     "id": "deepwiki",
     "name": "DeepWiki",
     "description": {

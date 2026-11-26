@@ -2544,12 +2544,22 @@ routerly mcp-server test <id>
 routerly mcp-server tool enable <id> <tool> [--write]
 routerly mcp-server tool disable <id> <tool>
 routerly mcp-server catalog list|show <entry>|verify [entry]
+routerly mcp-server add <id> --url <url> --oauth [--oauth-client-id <id>] [--oauth-client-secret-stdin] [--oauth-scope <scope>]
+routerly mcp-server update <id> [--oauth|--no-oauth] [--oauth-client-id <id>] [--oauth-client-secret-stdin] [--oauth-scope <scope>]
+routerly mcp-server oauth connect <id> [--no-wait]          # prints the address to approve in a browser
+routerly mcp-server oauth status <id> [--json]
+routerly mcp-server oauth disconnect <id> [--yes]           # forgets and revokes; says so when there was nothing to forget
 ```
 
 ```bash
 routerly mcp-server add wiki --from-catalog deepwiki
 routerly mcp-server discover wiki
 routerly mcp-server tool enable wiki ask_wiki_question
+
+# A server that asks you to sign in
+routerly mcp-server add notes --url https://mcp.example.com/mcp --oauth
+routerly mcp-server oauth connect notes
+routerly mcp-server discover notes
 ```
 
 ## `routerly mcp-gateway`

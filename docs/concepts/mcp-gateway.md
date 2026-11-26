@@ -30,6 +30,17 @@ a gateway decides who can *call* it. Tools of connected servers are never offere
 
 A refused call is answered as a tool error and logged as `blocked`.
 
+## OAuth sign-in {#oauth}
+
+A connected server that asks for a sign-in instead of a key (MCP authorization, OAuth 2.1) is set to **Use OAuth**; off by default. Routerly discovers the authorization server (RFC 9728, RFC 8414), registers itself (RFC 7591) or uses the client you enter, and signs in with PKCE. Servers without dynamic registration need a client created at the provider, with the redirect URI the server page shows. Set the **public URL** of Routerly first: the provider sends the browser back there.
+
+- **Whose account**: the one of whoever authorized. Every client of every gateway acts on that server with it. There is no per-user token.
+- **Tokens** are stored encrypted in `config/mcp-oauth.json` (owner read/write only), never returned, logged or shown to clients. Gateway clients only ever hold their gateway secret.
+- **Refresh** happens before expiry (10% of the token's lifetime, between 5 and 60 seconds), once for all concurrent calls. A `401` from the server triggers one refresh and one retry.
+- **Needs authorization again**: the provider refused the refresh. Calls are `blocked` until someone authorizes again.
+- **Forgetting**: Disconnect, turning OAuth off, deleting the server, or changing its URL or client ID removes the tokens and asks the provider to revoke them. The local removal does not depend on the provider's answer. The CLI and the dashboard say when a save left the server without authorization; a consent still open at that point ends with «removed or changed».
+- **Addresses**: the authorization endpoints come from the server's metadata and, like the server URL, are not filtered. Connect only servers you trust.
+
 ## Transports
 
 A connected server is either HTTP or local (stdio). The transport is chosen at creation and never changes. Tools, gateways, secrets, call log and audit work the same for both. Any MCP server can be connected.

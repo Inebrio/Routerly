@@ -4431,6 +4431,7 @@
       "general": "Ümumi",
       "headers": "Başlıqlar",
       "tools": "Alətlər",
+      "oauth": "OAuth ilə giriş",
       "env": "Mühit dəyişənləri"
     },
     "catalog": {
@@ -4446,6 +4447,47 @@
       "stdioHint": "Routerly-nin öz maşınında işə saldığı proqram."
     },
     "intro": "Routerly-nin müştəriləriniz adından əlaqə qurduğu MCP serverləri. Alətlərini oxuma və yazma olaraq tək-tək aktivləşdirin; müştərilər onlara keçid vasitəsilə çatır.",
+    "oauth": {
+      "intro": "Açarı header-də göndərmək əvəzinə daxil olmağı tələb edən serverlər üçün.",
+      "use": "OAuth istifadə et",
+      "status": {
+        "not_connected": "Qoşulmayıb",
+        "connected": "Qoşulub",
+        "reauth_required": "Yenidən icazə tələb olunur"
+      },
+      "authorizedBy": "{{email}} tərəfindən {{date}} tarixində təsdiqlənib.",
+      "expires": "token {{date}} tarixində müddəti bitir",
+      "sharedAccount": "Hər bir gateway müştərisi bu serverdə onu icazə verən hesabla fəaliyyət göstərir.",
+      "authorize": "İcazə ver",
+      "reauthorize": "Yenidən icazə ver",
+      "disconnect": "Bağla",
+      "saveFirst": "Əvvəlcə serveri yadda saxlayın.",
+      "confirmDisconnect": "\"{{name}}\" bağlantısını kəsmək? Gateway müştəriləri, kimsə onu yenidən icazə verənə qədər onun alətlərini çağıra bilməyəcəklər.",
+      "notRevoked": "Burada bağlantı kəsildi, amma təminatçı ləğvi təsdiqləməyib: hesabınızdan Routerly-i oradan da silin.",
+      "connected": "Server icazə verilib. İndi onun alətlərini kəşf edə bilərsiniz.",
+      "publicUrlWarning": "Routerly-nin ictimai URL-i localhost-a yönləndirilibsə, daxil olduqdan sonra brauzeriniz buraya geri dönməyəcək. İctimai URL-i Parametrlərdə təyin edin.",
+      "clientId": "Client ID",
+      "clientIdHint": "Boş buraxın: Routerly özü qeydiyyatdan keçir.",
+      "clientSecret": "Müştərinin gizli açarı",
+      "secretKept": "Saxlanılıb: onu saxlamaq üçün boş buraxın",
+      "removeSecret": "Saxlanmış sirri sil",
+      "scope": "İcazələr",
+      "scopeHint": "Boş buraxın: serverin elan etdiyi icazələri soruşacaq.",
+      "redirectUri": "Yönləndirmə URI",
+      "redirectUriHint": "Klienti əl ilə yaratdığınız yerdə bu URI-ni daxil edin.",
+      "errors": {
+        "required": "Əvvəlcə serveri avtorizə edin.",
+        "startFailed": "Avtorizasiyanı başlatmaq mümkün olmadı.",
+        "clientRequired": "Bu server clientləri qeydiyyata almır: təminatçıda bir OAuth client yaradın və onun client ID-sini inkişaf etmiş tənzimləmələrdə daxil edin.",
+        "state_invalid": "Bu avtorizasiya cəhdi məlum deyil və ya müddəti bitib. Yenidən başlayın.",
+        "access_denied": "Avtorizasiya rədd edildi.",
+        "forbidden": "Artıq MCP serverlərini avtorizə etmək icazəniz yoxdur.",
+        "server_not_found": "Server bu arada silinib və ya dəyişdirilib. Yenidən başlayın.",
+        "exchange_failed": "Təminatçı avtorizasiyanı rədd etdi. Yenidən başlayın.",
+        "discoveryFailed": "Bu serverin OAuth girişi tapılmadı. URL-i, serverin əlçatan olduğunu və OAuth istifadə etdiyini yoxlayın."
+      },
+      "dropped": "Server parametrləri dəyişdiyi üçün avtorizasiya silindi. Onu yenidən avtorizasiya edin."
+    },
     "security": {
       "stdioRisk": "Bu server Routerly maşınında xidmətlə eyni istifadəçi ilə işləyən proqramdır: həmin istifadəçinin oxuya və dəyişə bildiyi hər şeyi oxuya və dəyişə bilər."
     }

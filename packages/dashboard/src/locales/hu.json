@@ -4432,6 +4432,7 @@
       "general": "Általános",
       "headers": "Fejlécek",
       "tools": "Eszközök",
+      "oauth": "OAuth bejelentkezés",
       "env": "Környezeti változók"
     },
     "catalog": {
@@ -4447,6 +4448,47 @@
       "stdioHint": "Egy program, amelyet a Routerly a saját gépén indít el."
     },
     "intro": "Azok az MCP szerverek, amelyeket a Routerly az ügyfeleid nevében ér el. Kapcsold be az eszközeiket egyenként, olvasásra vagy írásra; az ügyfelek egy átjárón keresztül érik el azokat.",
+    "oauth": {
+      "intro": "Olyan szerverekhez, amelyek bejelentkezést kérnek ahelyett, hogy egy kulcsot küldenének a fejlécben.",
+      "use": "OAuth használata",
+      "status": {
+        "not_connected": "Nem csatlakoztatva",
+        "connected": "Csatlakoztatva",
+        "reauth_required": "Ismételt engedélyezés szükséges"
+      },
+      "authorizedBy": "Engedélyezte: {{email}} - {{date}}",
+      "expires": "token lejár {{date}}",
+      "sharedAccount": "Minden gateway kliens ezen a szerveren azzal a fiókkal jár el, amely engedélyezte.",
+      "authorize": "Engedélyezés",
+      "reauthorize": "Újra engedélyezés",
+      "disconnect": "Kapcsolat bontása",
+      "saveFirst": "Először mentse el a szervert.",
+      "confirmDisconnect": "Leválasztja \"{{name}}\"-t? A Gateway kliensek ezután nem hívhatják az eszközeit, amíg valaki újra nem engedélyezi.",
+      "notRevoked": "Itt leválasztva, de a szolgáltató nem erősítette meg a visszavonást: távolítsa el a Routerly-t a fiókjából ott is.",
+      "connected": "A szerver engedélyezve. Most már felfedezheti az eszközeit.",
+      "publicUrlWarning": "A Routerly nyilvános URL-je a localhostra mutat: bejelentkezés után a böngészője nem tér vissza ide. Állítsa be a nyilvános URL-t a Beállításokban.",
+      "clientId": "Kliensazonosító",
+      "clientIdHint": "Hagyja üresen: Routerly regisztrálja magát.",
+      "clientSecret": "Kliens titok",
+      "secretKept": "Mentve — hagyja üresen, ha meg akarja tartani.",
+      "removeSecret": "Távolítsa el a mentett titkot",
+      "scope": "Jogosultságok",
+      "scopeHint": "Hagyja üresen: így a szerver által kínált jogosultságokat kéri.",
+      "redirectUri": "Átirányítási URI",
+      "redirectUriHint": "Írja be oda, ahol kézzel hozza létre a klienst.",
+      "errors": {
+        "required": "Először engedélyezze a szervert.",
+        "startFailed": "Nem sikerült elindítani az engedélyezést.",
+        "clientRequired": "Ez a szerver nem regisztrál klienseket: hozzon létre egy OAuth klienst a szolgáltatónál, és adja meg annak kliensazonosítóját a haladó beállításokban.",
+        "state_invalid": "Ez az engedélyezési kísérlet ismeretlen vagy lejárt. Próbálja újra.",
+        "access_denied": "Az engedélyezést elutasították.",
+        "forbidden": "Már nincs jogosultsága MCP szerverek engedélyezésére.",
+        "server_not_found": "A kiszolgálót közben törölték vagy módosították. Kezdje újra.",
+        "exchange_failed": "A szolgáltató visszautasította az engedélyezést. Próbálja újra.",
+        "discoveryFailed": "A kiszolgáló OAuth-bejelentkezése nem található. Ellenőrizze az URL-t, és hogy a kiszolgáló elérhető és OAuth-ot használ."
+      },
+      "dropped": "Az engedély törlődött, mert a kiszolgáló beállításai megváltoztak. Engedélyezze újra."
+    },
     "security": {
       "stdioRisk": "Ez a kiszolgáló egy program, amely a Routerly gépén a szolgáltatással azonos felhasználóként fut: mindent olvashat és módosíthat, amit az a felhasználó."
     }

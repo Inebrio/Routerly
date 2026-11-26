@@ -4432,6 +4432,7 @@
       "general": "General",
       "headers": "Headers",
       "tools": "Tools",
+      "oauth": "OAuth sign-in",
       "env": "Environment variables"
     },
     "catalog": {
@@ -4447,6 +4448,47 @@
       "stdioHint": "A program Routerly starts on its own machine."
     },
     "intro": "The MCP servers Routerly reaches on behalf of your clients. Switch their tools on one by one, as read or write; clients reach them through a gateway.",
+    "oauth": {
+      "intro": "For servers that ask you to sign in instead of sending a key in a header.",
+      "use": "Use OAuth",
+      "status": {
+        "not_connected": "Not connected",
+        "connected": "Connected",
+        "reauth_required": "Needs authorization again"
+      },
+      "authorizedBy": "Authorized by {{email}} on {{date}}",
+      "expires": "token expires {{date}}",
+      "sharedAccount": "Every gateway client acts on this server with the account that authorized it.",
+      "authorize": "Authorize",
+      "reauthorize": "Authorize again",
+      "disconnect": "Disconnect",
+      "saveFirst": "Save the server first.",
+      "confirmDisconnect": "Disconnect \"{{name}}\"? Gateway clients can no longer call its tools until someone authorizes it again.",
+      "notRevoked": "Disconnected here, but the provider did not confirm the revocation: remove Routerly from your account there too.",
+      "connected": "The server is authorized. You can now discover its tools.",
+      "publicUrlWarning": "The public URL of Routerly points to localhost: after signing in, your browser will not come back here. Set the public URL in Settings.",
+      "clientId": "Client ID",
+      "clientIdHint": "Leave empty: Routerly registers itself.",
+      "clientSecret": "Client secret",
+      "secretKept": "Saved: leave empty to keep it",
+      "removeSecret": "Remove the saved secret",
+      "scope": "Scopes",
+      "scopeHint": "Leave empty to ask for what the server advertises.",
+      "redirectUri": "Redirect URI",
+      "redirectUriHint": "Enter it where you create the client by hand.",
+      "errors": {
+        "required": "Authorize the server first.",
+        "startFailed": "Could not start the authorization.",
+        "clientRequired": "This server does not register clients: create an OAuth client at the provider and enter its client ID in the advanced settings.",
+        "state_invalid": "This authorization attempt is unknown or expired. Start again.",
+        "access_denied": "The authorization was denied.",
+        "forbidden": "You no longer have permission to authorize MCP servers.",
+        "server_not_found": "The server was removed or changed in the meantime. Start again.",
+        "exchange_failed": "The provider refused the authorization. Start again.",
+        "discoveryFailed": "Cannot find the OAuth sign-in of this server. Check the URL, and that the server is reachable and uses OAuth."
+      },
+      "dropped": "The authorization was removed because the server settings changed. Authorize it again."
+    },
     "security": {
       "stdioRisk": "This server is a program running on the Routerly machine with the same user as the service: it can read and change whatever that user can."
     }

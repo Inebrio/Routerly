@@ -283,7 +283,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Required client model under cooldown — when the only model the client asked for is removed by the resilience filter, the answer is `429` «Usage limit exceeded for every model of this router», which names the wrong cause (case: `model-preference` with `required`). Where: `routing/router.ts` `scoreCandidates`. Status: open.
 - Routing policies editor — the policy settings blocks use inline styles and a `label` without `htmlFor` (each control carries its own `aria-label`). Where: `dashboard/src/components/RoutingPoliciesEditor.tsx`. Status: open.
 
-- Dashboard tests under load (ROUT-889) — `ModelFormPage.test.tsx` «read-only without model:write» failed once in the full suite (`findByRole('note')`), then passed alone twice (186/186). Seen again in ROUT-893 (load ~12, no dashboard change); a second run failed instead `App.test.tsx` «MFA banner for a role without settings:read» (passes alone, 71/71). Good looks like: stable under a loaded runner. Status: open. Seen again in ROUT-884 (docs-only change; alone 186/186).  Seen again in ROUT-899 (lint-only change, file not touched; alone 186/186).
+- Dashboard tests under load (ROUT-889) — `ModelFormPage.test.tsx` «read-only without model:write» failed once in the full suite (`findByRole('note')`), then passed alone twice (186/186). Seen again in ROUT-893 (load ~12, no dashboard change); a second run failed instead `App.test.tsx` «MFA banner for a role without settings:read» (passes alone, 71/71). Good looks like: stable under a loaded runner. Status: open. Seen again in ROUT-884 (docs-only change; alone 186/186).  Seen again in ROUT-899 (lint-only change, file not touched; alone 186/186). Seen twice in ROUT-886 (file not touched; alone 186/186).
 
 ## Added by ROUT-893 (decision calls record, 25/11/2026)
 - Usage «Router calls» hint — `usage.routerCallsHint` says «Routing-policy decision calls (llm, semantic-intent)»: the card also counts ranking and call-configuration decision calls and call-configuration llm calls; in several locales the string is still English. Name the card content without a list of policies and translate it everywhere. Evidence: `dev/b-usage-it-light.png` of ROUT-893, `locales/*.json`. Status: open.
@@ -349,6 +349,17 @@ Format: **area — defect — what good looks like — where (file or screen) �
 ## Found during ROUT-828 (26/11/2026)
 - `LimitUsageList` (reset time) formats dates with the browser locale, not the dashboard language: with an English browser and the Italian dashboard the secret page reads "si azzera il 11/27/2026, 12:00:00 AM". Evidence: `/opt/routerly/evidence/ROUT-828/dev-r3-secret-edit-it-dark.png`. Not fixed here.
 - MCP Gateway wording (owner's correction of 26/11 on ROUT-588): the tabs still read "Gateways" and "Connected servers"; the owner asked for "Server" and a name coherent with the Provider tabs. To be applied by ROUT-588 together with the "gateway" vocabulary of the pages.
+
+## Added by ROUT-886 (MCP server OAuth, 26/11/2026)
+- MCP catalog entry names are one string in `mcp-catalog.json`: «Server di prova Routerly» and «Server di prova Routerly (OAuth)» stay Italian in every language. Good looks like: `name` localized like `description`. Status: open (found by the test of ROUT-886).
+- The CLI formats dates with `toLocaleString()` (server of the shell), not one shared formatter. Status: open.
+- One account per connected server, shared by every gateway client: no per-user token. Good looks like: a token per user or per secret. Status: open.
+- Token refresh is single-flight and sign-in state is in memory: one service process only; a restart during a sign-in loses it. Status: open.
+- Authorization endpoints come from remote metadata and no address is filtered, like server URLs (owner, 26/11: no security profile on MCP servers). Status: closed by decision.
+- Dynamic client registration creates a new client at every sign-in; the provider keeps the old ones. Good looks like: reuse while issuer and redirect URI are unchanged. Status: open.
+- Catalog has no real OAuth service (Linear, Notion, Sentry, Atlassian): listing needs an account to see their tools (ROUT-912). Status: open.
+
+- ARCHITECTURE.md §4 «MCP gateway» still describes server limits and security profiles (`securityProfileId`, `security.ts`) that are no longer in the code. Good looks like: text matching ROUT-828/588 v2. Status: open (seen in ROUT-886).
 
 ## Found during ROUT-829 (26/11/2026)
 - A local MCP server whose process exits before reading stdin (wrong command line) surfaces only as `write EPIPE` in Test connection, Discover and the CLI: nothing says the process exited nor shows its stderr. Evidence: test of return 2, `/opt/routerly/evidence/ROUT-829/args-roundtrip-cae51ec4.txt`. Status: open.

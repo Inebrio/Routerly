@@ -4432,6 +4432,7 @@
       "general": "Pangkalahatan",
       "headers": "Mga header",
       "tools": "Mga tool",
+      "oauth": "OAuth sign-in",
       "env": "Mga environment variable"
     },
     "catalog": {
@@ -4447,6 +4448,47 @@
       "stdioHint": "Isang program na pinapatakbo ng Routerly sa sarili nitong machine."
     },
     "intro": "Ang mga MCP server na naaabot ng Routerly para sa iyong mga kliyente. I-on ang kanilang mga tool isa-isa bilang read o write; ina-access ng mga kliyente ang mga ito sa pamamagitan ng gateway.",
+    "oauth": {
+      "intro": "Para sa mga server na hinihiling kang mag-sign in sa halip na magpadala ng key sa isang header.",
+      "use": "Gamitin ang OAuth",
+      "status": {
+        "not_connected": "Hindi konektado",
+        "connected": "Konektado",
+        "reauth_required": "Kailangan muli ng pahintulot"
+      },
+      "authorizedBy": "Pinahintulutan ni {{email}} noong {{date}}",
+      "expires": "mag-e-expire ang token sa {{date}}",
+      "sharedAccount": "Bawat gateway client ay kumikilos sa server na ito gamit ang account na nagpahintulot dito.",
+      "authorize": "Pahintulutan",
+      "reauthorize": "Pahintulutan muli",
+      "disconnect": "Idiskonekta",
+      "saveFirst": "I-save muna ang server.",
+      "confirmDisconnect": "Idiskonekta ang \"{{name}}\"? Hindi na makakatawag ang mga gateway client sa mga tool nito hanggang may mag-authorize muli.",
+      "notRevoked": "Nadiskonekta dito, ngunit hindi kinumpirma ng provider ang pag-revoke: alisin din ang Routerly sa iyong account doon.",
+      "connected": "Awtorisado na ang server. Maaari mo nang tuklasin ang mga tool nito.",
+      "publicUrlWarning": "Ang public URL ng Routerly ay tumuturo sa localhost: pagkatapos mag-sign in, hindi na babalik dito ang iyong browser. Itakda ang public URL sa Settings.",
+      "clientId": "Client ID",
+      "clientIdHint": "Iwanang blangko: magrerehistro mismo ang Routerly.",
+      "clientSecret": "Client secret",
+      "secretKept": "Nai-save: iwanang blangko upang panatilihin ito",
+      "removeSecret": "Alisin ang nai-save na secret",
+      "scope": "Mga scope",
+      "scopeHint": "Iwanang blangko upang hilingin ang inaanunsyo ng server.",
+      "redirectUri": "Redirect URI",
+      "redirectUriHint": "Ilagay ito kung saan ka mismo gumagawa ng client.",
+      "errors": {
+        "required": "Awtorisahin muna ang server.",
+        "startFailed": "Hindi masimulan ang authorization.",
+        "clientRequired": "Hindi nagrerehistro ng client ang server na ito: gumawa ng OAuth client sa provider at ilagay ang client ID nito sa advanced settings.",
+        "state_invalid": "Hindi kilala o nag-expire na ang pagtatangkang ito ng authorization. Simulan muli.",
+        "access_denied": "Tinanggihan ang authorization.",
+        "forbidden": "Wala ka nang pahintulot na mag-authorize ng mga MCP server.",
+        "server_not_found": "Inalis o binago ang server habang nasa proseso. Magsimulang muli.",
+        "exchange_failed": "Tinanggihan ng provider ang authorization. Simulan muli.",
+        "discoveryFailed": "Hindi makita ang OAuth sign-in ng server na ito. Suriin ang URL, at kung naaabot ang server at gumagamit ng OAuth."
+      },
+      "dropped": "Inalis ang awtorisasyon dahil nagbago ang mga setting ng server. Bigyan ito muli ng awtorisasyon."
+    },
     "security": {
       "stdioRisk": "Ang server na ito ay program na tumatakbo sa machine ng Routerly gamit ang parehong user ng serbisyo: kaya nitong basahin at baguhin ang anumang kaya ng user na iyon."
     }
