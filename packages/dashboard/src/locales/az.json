@@ -186,7 +186,18 @@
       "runtime": {
         "notInstalled": "Xidmət hostunda isteğe bağlı @huggingface/transformers asılılığı quraşdırılmayıb. Bu addım quraşdırılıb xidmət yenidən başladılana qədər əlçatmazdır.",
         "loadFailed": "İsteğe bağlı asılılıq quraşdırılıb, amma onun yerli kitabxanası xidmət hostunda yüklənə bilmir (məsələn Alpine görüntüsündə glibc-only ikili). Bu hostda bu addım əlçatmazdır."
-      }
+      },
+      "checkpointAria": "LLMLingua-2 dayanacağı",
+      "checkpointsNote": "Xidmət hostundakı checkpointlər. Bunlar paylaşılır: onu seçən hər Router eyni yükləməni istifadə edir.",
+      "defaultBadge": "varsayılan",
+      "download": "Yüklə",
+      "downloadingLabel": "Yüklənir {{label}}",
+      "needsCheckpoint": "Bu addımı aktiv etmək üçün aşağıdan bir checkpoint yükləyin",
+      "noneInstalled": "Heç bir optimizator quraşdırılmayıb.",
+      "notDownloaded": "{{label}} yüklənməyib, buna görə hər sorğuda bu addım ötürülür. Onu yükləyin və ya yüklənmiş birini seçin.",
+      "progressOf": "{{loaded}} / {{total}} MB",
+      "retry": "Yenidən cəhd et",
+      "startFailed": "Yükləmə başlaya bilmədi"
     },
     "routingPolicies": {
       "title": "Yönləndirmə Siyasətləri",
@@ -290,7 +301,22 @@
         "preferHint": "Həmin model bonus alır; digər siyasətlər yenə də başqa model seçə bilər.",
         "onlyHint": "Yalnız həmin model xidmət edir, digər siyasətlər işləmir; routerdə olmayan ad 404 qaytarır.",
         "requiredSetting": "Yalnız müştərinin modeli"
-      }
+      },
+      "ambiguityMarginHint": "Ən yaxşı və ikinci-yaxşı niyyət arasındakı minimum fərq. Əgər bu fərq daha kiçikdirsə, təsnifat \"ambiguous\" sayılır və hər iki niyyətin namizədlər hovuzları birləşdirilir.",
+      "autoPlaceholder": "avtomatik",
+      "confidenceThresholdHint": "Təsnifatı etibarlı saymaq üçün minimum kosinüs oxşarlıq skoru. Bunun altındakı nəticə \"unknown\" sayılır və filtr tətbiq edilmir.",
+      "examplesCount": "Nümunələr: {{n}}",
+      "includeReasonHint": "Aktiv edildikdə, routing model hər skor üçün qısa izahat əlavə edir. Səhv ayıklama üçün faydalıdır, lakin çıxış tokenlərinin sayını artırır.",
+      "intentNamesHint": "Adlar avtomatik normalizə edilir (məs., \"Customer Support\" customer_support olur).",
+      "intentsHint": "Hər bir niyyət sorğu kateqoriyasını təmsil edən nümunə ifadələri qruplaşdırır. İstifadəçi mesajı niyyətin nümunələrinə nə qədər yaxın olarsa, onun skoru bir o qədər yüksək olar.",
+      "maxCompletionTokensHint": "Routing modelinin çıxış tokenlərini məhdudlaşdırır. Boş buraxın ki, provayderin varsayılanı istifadə edilsin.",
+      "maxPromptCharsHint": "Routing promptunun ölçüsünü məhdudlaşdırır. İstifadəçi sorğusu əvvəlcə saxlanılır (onun quyruğu, sistem xatırlatma blokları olmadan); sistem promptu qalanı alır. Məhdudiyyətsiz üçün boş buraxın.",
+      "memoryHint": "Aktiv edildikdə, söhbət tarixçəsindən son N mesaj routing promptuna daxil edilir və AI router-ə əlavə kontekst verir.",
+      "moreExamples": "Daha {{n}} göstər",
+      "noExamples": "Hələ nümunə yoxdur. Aşağıda nümayəndə ifadələr əlavə edin.",
+      "noPolicies": "Heç bir routing siyasəti konfiqurasiya olunmayıb.",
+      "nonePlaceholder": "heç biri",
+      "thinkingHint": "Aktiv edildikdə və routing modeli bunu dəstəkləyirsə, daha dəqiq yönləndirmə qərarları üçün genişləndirilmiş düşünmə istifadə olunur. Bu gecikməni əhəmiyyətli dərəcədə artırır."
     },
     "securityRules": {
       "applyTo": "Tətbiq et",
@@ -329,11 +355,39 @@
       "injectionWarningBody": "Bir və ya bir neçə qayda öz təlimatını gedən sorğunun sistem sorğusuna yeridir, buna görə provayderə göndərilən yük dəyişdirilir. Əlavə model çağırışı edilmir və heç nə bloklanmır; xidmət göstərən model təlimatı özü tətbiq edir.",
       "streamingDisabledWarningTitle": "Bu router üçün axın deaktiv edilib",
       "streamingDisabledWarningBody": "Bir və ya bir neçə qayda cavabları bloklamaq üçün konfiqurasiya edilib (hədəf: cavab və ya hər ikisi). Bloklama qərarı verilməzdən əvvəl bütün cavab yoxlanmalı olduğundan, Routerly cavabı müştəriyə qaytarmadan əvvəl tam saxlayır. Cavab bloklayan qayda aktiv olduqda axın mövcud deyil; müştərilər cavabı hissə-hissə deyil, bütöv şəkildə alacaq.",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
+      "piiMode": "Rejim",
+      "piiModeRedact": "Gizlət",
+      "piiModeReversible": "Qaytarıla bilən",
       "piiModeRedactHint": "PII uyğunluqları sabit etiketlərlə əvəz olunur və bərpa edilə bilməz.",
-      "piiModeReversibleHint": "PII uyğunluqları [EMAIL_1] kimi yer tutucularla əvəz olunur; aldığınız cavab orijinal dəyərlərə geri qayıdar. Xəritə yalnız bir sorğu üçün yadda saxlanılır. Şəkillər, səs və fayllar skan edilir, və verbatim pass-through routes tələbi rədd edir (422)."
+      "piiModeReversibleHint": "PII uyğunluqları [EMAIL_1] kimi yer tutucularla əvəz olunur; aldığınız cavab orijinal dəyərlərə geri qayıdar. Xəritə yalnız bir sorğu üçün yadda saxlanılır. Şəkillər, səs və fayllar skan edilir, və verbatim pass-through routes tələbi rədd edir (422).",
+      "invalidRegexLines": "Sətirdə yanlış regex: {{lines}}",
+      "policyN": "Siyasət {{n}}",
+      "customPatterns": "Xüsusi nümunələr (regex, hər sətrə bir)",
+      "patternsLabel": "Nümunələr (hər sətrə bir)",
+      "piiEntity": {
+        "EMAIL": "E-poçt ünvanı",
+        "PHONE": "Telefon nömrəsi",
+        "CREDIT_CARD": "Kredit kartı",
+        "SSN": "Sosial sığorta nömrəsi",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "İstək",
+        "response": "Cavab",
+        "inject": "İnjeksiya"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "Semantik",
+        "topic": "Mövzu",
+        "moderation": "Moderasiya"
+      },
+      "ruleTypeDesc": {
+        "regex": "Regex nümunələrinə uyğun gələn istəkləri və cavabları blokla.",
+        "semantic": "Verilmiş nümunələrə semantik olaraq oxşar məzmunu blokla.",
+        "topic": "Müzakirəni LLM tərəfindən qiymətləndirilən icazə verilən mövzular daxilində saxla.",
+        "moderation": "Zərərli məzmunu LLM əsaslı moderasiya qiymətləndiricisi ilə blokla."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Azure Resurs Adı",
@@ -633,7 +687,8 @@
       "value": "Başlıq dəyəri",
       "stored": "Saxlanılıb – saxlamaq üçün boş qoyun",
       "add": "Başlıq əlavə et"
-    }
+    },
+    "notApplicable": "uyğun deyil"
   },
   "profile": {
     "header": {
@@ -2966,8 +3021,7 @@
         "minSamples": "Variant üzrə minimum çağırış",
         "minSamplesHint": "Bundan aşağı olduqda, Metrikalar tabı müqayisəni hələ qəti olmayan kimi qeyd edir.",
         "rotation": "Növbələşmə",
-        "stickyOn": "Yapışqan aktiv",
-        "stickyKey": "Yapışqan açar"
+        "stickyOn": "Yapışqan aktiv"
       },
       "variants": {
         "title": "Variantlar",
@@ -2979,7 +3033,14 @@
         "weightAriaLabel": "Variant {{index}} çəkisi",
         "weightPlaceholder": "Çəki",
         "removeTitle": "Variant {{index}}-i sil",
-        "add": "Variant əlavə et"
+        "add": "Variant əlavə et",
+        "columns": {
+          "label": "Etiket",
+          "router": "Router",
+          "weight": "Çəki"
+        },
+        "empty": "Hələ variant yoxdur.",
+        "remove": "Variantı sil"
       },
       "judge": {
         "title": "Qiymətləndirici",
@@ -3408,7 +3469,8 @@
     "subtitle": "Modelləri sınayın, cavabları müqayisə edin və sorğu şablonlarını saxlayın.",
     "mode": {
       "single": "Tək",
-      "compare": "Müqayisə"
+      "compare": "Müqayisə",
+      "label": "Baxış rejimi"
     },
     "token": {
       "label": "Token:",
@@ -3481,7 +3543,11 @@
       "guardrailTokensTitle": "Mühafizə qiymətləndirici tokenləri",
       "stop": "Dayandır",
       "inputPlaceholder": "Eyni mesajı hər iki modelə göndərin..."
-    }
+    },
+    "send": "Göndər",
+    "showKey": "Açarı göstər",
+    "hideKey": "Açarı gizlət",
+    "messageLabel": "Mesaj"
   },
   "help": {
     "title": "Kömək və Dəstək",

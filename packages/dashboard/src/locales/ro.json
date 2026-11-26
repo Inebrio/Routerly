@@ -51,7 +51,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "Poți vedea acest lucru, dar nu îl poți modifica: necesită permisiunea {{permission}}.",
     "time": {
       "secondsAgo": "acum {{count}} secundă",
       "secondsAgo_other": "acum {{count}} secunde",
@@ -184,9 +184,20 @@
       "thisStepRunsOn": "Acest pas rulează pe",
       "defaultCheckpoint": "Punct de control implicit",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+        "notInstalled": "Dependența opțională @huggingface/transformers nu este instalată pe gazda serviciului. Acest pas nu este disponibil până la instalare și repornirea serviciului.",
+        "loadFailed": "Dependența opțională este instalată, dar biblioteca nativă nu poate fi încărcată pe gazda serviciului (de exemplu, un binar glibc-only pe o imagine Alpine). Acest pas nu este disponibil pe această gazdă."
+      },
+      "checkpointAria": "Checkpoint LLMLingua-2",
+      "checkpointsNote": "Checkpoint-uri pe gazda serviciului. Sunt partajate: fiecare router care folosește unul utilizează aceeași descărcare.",
+      "defaultBadge": "implicit",
+      "download": "Descarcă",
+      "downloadingLabel": "Se descarcă {{label}}",
+      "needsCheckpoint": "Descarcă un checkpoint mai jos pentru a activa acest pas",
+      "noneInstalled": "Niciun optimizer instalat.",
+      "notDownloaded": "{{label}} nu este descărcat, așa că acest pas este sărit pentru fiecare cerere. Descarcă-l sau alege unul descărcat.",
+      "progressOf": "{{loaded}} din {{total}} MB",
+      "retry": "Reîncearcă",
+      "startFailed": "Eșuat la pornirea descărcării"
     },
     "routingPolicies": {
       "title": "Politici de rutare",
@@ -253,8 +264,8 @@
         "scoreInvalid": "Scorul de compactare trebuie să fie între 0 și 1."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "Aproape de limita de la (cota utilizată 0–1)",
+        "penalty": "Penalizare aproape de limită (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Modele de rezervă",
@@ -290,7 +301,22 @@
         "preferHint": "Acel model primește un bonus; alte politici pot totuși alege altul.",
         "onlyHint": "Răspunde doar acel model și nu rulează alte politici; un nume care nu există în router primește 404.",
         "requiredSetting": "Doar modelul clientului"
-      }
+      },
+      "ambiguityMarginHint": "Diferența minimă între prima și a doua intenție ca scor. Dacă diferența este mai mică, clasificarea este \"ambiguă\" și pool-urile candidaților pentru ambele intenții se combină.",
+      "autoPlaceholder": "automat",
+      "confidenceThresholdHint": "Scorul minim de similaritate cosinus pentru a considera o clasificare validă. Sub acest prag, rezultatul este \"necunoscut\" și nu se aplică filtrare.",
+      "examplesCount": "Exemple: {{n}}",
+      "includeReasonHint": "Dacă este activat, modelul de rutare adaugă o scurtă explicație pentru fiecare scor. Util pentru depanare, dar mărește tokenurile de ieșire.",
+      "intentNamesHint": "Numele sunt normalizate automat (ex. „Customer Support” devine customer_support).",
+      "intentsHint": "Fiecare intenție grupează enunțuri exemplu care reprezintă o categorie de cereri. Cu cât mesajul utilizatorului este mai apropiat de exemplele unei intenții, cu atât scorul său este mai mare.",
+      "maxCompletionTokensHint": "Limitează tokenurile de ieșire ale modelului de rutare. Lăsați gol pentru a folosi valoarea implicită a providerului.",
+      "maxPromptCharsHint": "Limitează dimensiunea promptului de rutare. Cererea utilizatorului este păstrată prima (coada ei, fără blocurile cu reamintire de sistem); promptul sistem primește restul. Lăsați gol pentru fără limită.",
+      "memoryHint": "Dacă este activat, ultimele N mesaje din istoricul conversației sunt incluse în promptul de rutare pentru a oferi routerului AI context suplimentar.",
+      "moreExamples": "Arată încă {{n}}",
+      "noExamples": "Încă nu există exemple. Adăugați fraze reprezentative mai jos.",
+      "noPolicies": "Nicio politică de rutare configurată.",
+      "nonePlaceholder": "niciuna",
+      "thinkingHint": "Dacă este activat și modelul de rutare îl suportă, se folosește o gândire extinsă pentru decizii de rutare mai precise. Crește semnificativ latența."
     },
     "securityRules": {
       "applyTo": "Aplică la",
@@ -329,11 +355,39 @@
       "injectionWarningBody": "Una sau mai multe reguli injectează instrucțiunile lor în instrucțiunea de sistem a cererii de ieșire, deci payload-ul trimis furnizorului este modificat. Nicio apel de model suplimentar nu este făcut și nimic nu este blocat; modelul care deservește automat aplică instrucțiunea.",
       "streamingDisabledWarningTitle": "Streaming-ul dezactivat pentru acest router",
       "streamingDisabledWarningBody": "Una sau mai multe reguli sunt configurate pentru a bloca răspunsuri (țintă: răspuns sau ambele). Deoarece răspunsul complet trebuie inspectat înainte ca o decizie de blocare să poată fi luată, Routerly păstrează răspunsul în totalitate înainte de a-l returna clientului. Streaming-ul nu este disponibil în timp ce o regulă de blocare a răspunsului este activă; clienții vor primi răspunsul complet la o dată în loc de bucăți incrementale.",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiMode": "Mod",
+      "piiModeRedact": "Cenzurare",
+      "piiModeReversible": "Reversibil",
+      "piiModeRedactHint": "Potrivirea este înlocuită cu o etichetă fixă și nu poate fi recuperată.",
+      "piiModeReversibleHint": "Potrivirea este înlocuită cu marcaje precum [EMAIL_1]; răspunsul primit conține valorile originale. Maparea există în memorie pentru o singură cerere. Imaginile, audio și fișierele nu sunt scanate, iar rutele verbatim passthrough refuză cererea (422).",
+      "invalidRegexLines": "Regex invalid la linia: {{lines}}",
+      "policyN": "Politica {{n}}",
+      "customPatterns": "Tipare personalizate (regex, câte unul pe linie)",
+      "patternsLabel": "Tipare (câte unul pe linie)",
+      "piiEntity": {
+        "EMAIL": "Adresă de email",
+        "PHONE": "Număr de telefon",
+        "CREDIT_CARD": "Card de credit",
+        "SSN": "Număr de securitate socială",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "Cerere",
+        "response": "Răspuns",
+        "inject": "Injectare"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "Semantic",
+        "topic": "Temă",
+        "moderation": "Moderare"
+      },
+      "ruleTypeDesc": {
+        "regex": "Blochează cererile sau răspunsurile care corespund tiparelor regex.",
+        "semantic": "Blochează conținutul semantic similar cu exemplele date.",
+        "topic": "Menține conversația pe temele permise, judecate de un LLM.",
+        "moderation": "Blochează conținutul dăunător cu un judecător de moderare LLM."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Nume resurse Azure",
@@ -633,7 +687,8 @@
       "value": "Valoarea antetului",
       "stored": "Salvat – lăsați gol pentru a păstra",
       "add": "Adăugare antet"
-    }
+    },
+    "notApplicable": "nu este aplicabil"
   },
   "profile": {
     "header": {
@@ -2966,8 +3021,7 @@
         "minSamples": "Apeluri minime per variantă",
         "minSamplesHint": "Sub aceasta, fila Metrici marchează comparația ca nu încă concludent.",
         "rotation": "Rotație",
-        "stickyOn": "Lipicios pe",
-        "stickyKey": "Cheie lipicioasă"
+        "stickyOn": "Lipicios pe"
       },
       "variants": {
         "title": "Variante",
@@ -2979,7 +3033,14 @@
         "weightAriaLabel": "Greutate variantă {{index}}",
         "weightPlaceholder": "Greutate",
         "removeTitle": "Elimină variantă {{index}}",
-        "add": "Adaugă variantă"
+        "add": "Adaugă variantă",
+        "columns": {
+          "label": "Etichetă",
+          "router": "Router",
+          "weight": "Greutate"
+        },
+        "empty": "Nicio variantă încă.",
+        "remove": "Elimină varianta"
       },
       "judge": {
         "title": "Judecător",
@@ -3408,7 +3469,8 @@
     "subtitle": "Testează modele, compară răspunsuri și salvează preseturi instrucțiuni.",
     "mode": {
       "single": "Unic",
-      "compare": "Compară"
+      "compare": "Compară",
+      "label": "Mod vizualizare"
     },
     "token": {
       "label": "Token:",
@@ -3481,7 +3543,11 @@
       "guardrailTokensTitle": "Jetoane judecător protecție",
       "stop": "Oprește",
       "inputPlaceholder": "Trimite același mesaj la ambele modele..."
-    }
+    },
+    "send": "Trimite",
+    "showKey": "Afișează cheia",
+    "hideKey": "Ascunde cheia",
+    "messageLabel": "Mesaj"
   },
   "help": {
     "title": "Ajutor și suport",
@@ -4109,7 +4175,7 @@
       "fromProfile": "Din profil",
       "fromProfileHint": "Profilul legat „{{label}}” adaugă aceste cerințe. Ele sunt combinate cu cele ale routerului: se aplică cea mai strictă combinație.",
       "mergeNote": "Cerințele routerului și ale profilului legat sunt combinate; se aplică cea mai strictă.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "O destinație care nu îndeplinește fiecare cerință nu primește cereri. Dacă nicio destinație nu este eligibilă, routerul răspunde fiecărei cereri cu o eroare (503). Verifică eligibilitatea de mai jos înainte de a salva."
     },
     "eligibility": {
       "title": "Eligibilitatea destinației",
@@ -4137,13 +4203,13 @@
         "ranking-decision": "Clasare cu model de decizie"
       },
       "passthrough": "Redirectarea Passthrough nu este niciodată eligibilă când cerințele de confidențialitate sunt active: folosește propriul credential al clientului, deci Routerly nu poate ști planul, regiunea sau retenția sa. Sunt eligibile doar modelele acestui router.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "Fiecare destinație este verificată în raport cu cerințele de mai sus folosind revendicările de confidențialitate declarate în conexiunea sau modelul său. Revendicările necunoscute nu satisfac niciodată o cerință.",
+      "blockingTitle": "Nicio destinație nu este eligibilă.",
+      "blocking": "Salvat astfel, routerul refuză fiecare cerere cu o eroare (503). Declară revendicările lipsă pentru destinațiile de mai jos sau relaxează cerințele.",
+      "summary": "{{eligible}} din {{total}} destinații primesc cereri.",
+      "otherExcluded": "{{count}} destinație(i) excluse cu alt rol (routing, guardrail, semantic intent) pierd doar acea funcție.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "Declară revendicările"
     },
     "reason": {
       "retention_unknown": "Reținere necunoscută",

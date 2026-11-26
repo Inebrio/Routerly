@@ -11,6 +11,9 @@ import { isModelRoutable } from '@routerly/shared';
 import type { ModelsState } from '../hooks/useModelList';
 import { modelOptions } from '../utils/models';
 import { contextPolicyError } from './routingPolicyValidation';
+import { Toggle } from './Toggle';
+import { FormField } from './FormField';
+import { EmptyState } from './EmptyState';
 
 export type PolicyItem = RoutingPolicy & {
   internalId: string;
@@ -51,14 +54,8 @@ interface RoutingPoliciesEditorProps {
  */
 export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsState, llmDefaults, allowedTypes = ALL_POLICY_TYPES, kind = 'router' }: RoutingPoliciesEditorProps) {
   const { t } = useTranslation();
-  // Advanced section open state per policy index
-  const [advancedOpen, setAdvancedOpen] = useState<Set<number>>(new Set());
-
   // Add-intent inline input state per policy index
   const [addIntentInputs, setAddIntentInputs] = useState<Record<number, string>>({});
-
-  // Expanded intent state: which intents are open (keyed by intentName)
-  const [expandedIntents, setExpandedIntents] = useState<Set<string>>(new Set());
 
   // Show-all-examples toggle: keyed by `${policyIdx}::${intentName}`
   const [showAllExamples, setShowAllExamples] = useState<Set<string>>(new Set());
@@ -170,13 +167,35 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
     setPolicies(prev => prev.filter((_, i) => i !== idx));
   }
 
+  // Adds the typed intent (Enter or blur); names are normalized to snake_case.
+  function commitIntent(idx: number, policy: PolicyItem) {
+    const raw = addIntentInputs[idx];
+    if (raw?.trim()) {
+      const key = raw.trim().toLowerCase().replace(/\s+/g, '_');
+      /* v8 ignore next */
+      const intents = { ...((policy.config?.intents ?? {}) as Record<string, unknown>) };
+      /* v8 ignore next */
+      if (!intents[key]) {
+        intents[key] = { examples: [], candidate_models: [] };
+        updatePolicyConfig(idx, { intents });
+      }
+    }
+    setAddIntentInputs(prev => ({ ...prev, [idx]: '' }));
+  }
+
+  type IntentDef = { examples: string[]; candidate_models: string[] };
+  const intentsOf = (policy: PolicyItem) => ({ ...((policy.config?.intents ?? {}) as Record<string, IntentDef>) });
+
+  // A small label + number input; the label is wired to the input (and its hint) by FormField.
+  const numberField = (label: string, input: React.ReactElement, hint?: string) => (
+    <div className="field-max"><FormField label={label} hint={hint}>{input}</FormField></div>
+  );
+
   return (
     <>
           <div className="form-group">
             <label className="form-label">{t('common.routingPolicies.title')}</label>
-            <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 12 }}>
-              {t('common.routingPolicies.subtitle')}
-            </p>
+            <p className="form-hint">{t('common.routingPolicies.subtitle')}</p>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               {policies.map((policy, idx) => (
@@ -199,25 +218,26 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                     <div style={{ color: 'var(--text-muted)' }}><GripVertical size={16} /></div>
                     <div style={{ flex: 1 }}>
-                      <div style={{ fontSize: '0.9rem', fontWeight: 600, textTransform: 'capitalize' }}>
+                      <div style={{ fontSize: '0.9rem', fontWeight: 600 }}>
                         {policyLabel(t, policy.type)}
                         {!policy.enabled && (
-                          <span style={{ marginLeft: 8, fontSize: '0.68rem', fontWeight: 500, textTransform: 'none', color: 'var(--text-muted)', border: '1px solid var(--border)', borderRadius: 4, padding: '1px 6px' }}>
+                          <span className="badge badge-neutral" style={{ marginLeft: 8 }}>
                             {t('common.routingPolicies.disabledBadge')}
                           </span>
                         )}
                       </div>
                       {policyDescription(t, policy.type) && (
-                        <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 2, lineHeight: 1.45 }}>
+                        <div className="form-hint" style={{ margin: '2px 0 0' }}>
                           {policyDescription(t, policy.type)}
                         </div>
                       )}
                     </div>
                     <button
                       type="button"
+                      className="btn-icon"
                       onClick={() => removePolicy(idx)}
                       title={t('common.routingPolicies.removePolicy')}
-                      style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 4, display: 'flex', alignItems: 'center', flexShrink: 0 }}
+                      aria-label={t('common.routingPolicies.removePolicy')}
                     >
                       <Trash2 size={14} />
                     </button>
@@ -225,490 +245,300 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
 
                   {/* Policy Specific Configs */}
                   {policy.type === 'llm' && policy.enabled && (
-                    <div style={{ paddingLeft: 30, paddingTop: 4, display: 'flex', flexDirection: 'column', gap: 12 }}>
+                    <div className="stack" style={{ paddingLeft: 30, gap: 16 }}>
                       <div>
-                        <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', display: 'block', marginBottom: 8 }}>{t('common.routingPolicies.routingModels')}</label>
+                        <label className="form-label">{t('common.routingPolicies.routingModels')}</label>
                         <ModelFallbackList ids={getLlmModelIds(policy)} onChange={ids => setLlmModelIds(idx, ids)} options={modelOptions(models, 'chat', getLlmModelIds(policy))} modelsState={modelsState} ariaLabel={t('common.routingPolicies.routingModels')} keepOne testId="llm-fallback" rowIdPrefix="llm-model-row" />
                       </div>
 
-                      <div style={{ borderTop: '1px solid var(--border)', paddingTop: 10 }}>
-                        <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: '0.85rem', fontWeight: 500 }}>
-                          <input
-                            type="checkbox"
-                            checked={policy.config?.autoRouting /* v8 ignore next */ ?? true}
-                            onChange={(e) => {
-                              const checked = e.target.checked;
-                              updatePolicyConfig(idx, { autoRouting: checked, ...(checked ? { additionalPromptInfo: undefined } : {}) });
-                            }}
-                            style={{ width: 14, height: 14, accentColor: 'var(--primary)', cursor: 'pointer' }}
-                          />
-                          {t('common.routingPolicies.autoRoutingLabel')}
-                        </label>
-                        <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: 4, marginLeft: 22, lineHeight: 1.4, marginBottom: !(policy.config?.autoRouting /* v8 ignore next */ ?? true) ? 8 : 12 }}>
-                          {t('common.routingPolicies.autoRoutingHint')}
-                        </p>
+                      <div>
+                        <Toggle
+                          checked={policy.config?.autoRouting /* v8 ignore next */ ?? true}
+                          onChange={checked => updatePolicyConfig(idx, { autoRouting: checked, ...(checked ? { additionalPromptInfo: undefined } : {}) })}
+                          label={t('common.routingPolicies.autoRoutingLabel')}
+                          hint={t('common.routingPolicies.autoRoutingHint')}
+                        />
                         {!(policy.config?.autoRouting /* v8 ignore next */ ?? true) && (
-                          <div style={{ marginLeft: 22, marginBottom: 12 }}>
-                            <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', display: 'block', marginBottom: 4 }}>{t('common.routingPolicies.additionalPromptInfoLabel')} <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>({t('common.connectionFields.optional')})</span></label>
-                            <textarea
-                              className="form-input"
-                              rows={3}
-                              placeholder={t('common.routingPolicies.additionalPromptInfoPlaceholder')}
-                              value={policy.config?.additionalPromptInfo ?? ''}
-                              onChange={e => updatePolicyConfig(idx, { additionalPromptInfo: e.target.value })}
-                              /* v8 ignore next 2 */
-                              onMouseDown={e => e.stopPropagation()}
-                              onDragStart={e => e.preventDefault()}
-                              style={{ width: '100%', resize: 'vertical', fontSize: '0.8rem', fontFamily: 'inherit', lineHeight: 1.5, boxSizing: 'border-box', cursor: 'text' }}
-                            />
+                          <div style={{ marginTop: 12 }}>
+                            <FormField label={<>{t('common.routingPolicies.additionalPromptInfoLabel')} <span className="text-muted">{t('common.connectionFields.optional')}</span></>}>
+                              <textarea
+                                className="form-input"
+                                rows={3}
+                                placeholder={t('common.routingPolicies.additionalPromptInfoPlaceholder')}
+                                value={policy.config?.additionalPromptInfo ?? ''}
+                                onChange={e => updatePolicyConfig(idx, { additionalPromptInfo: e.target.value })}
+                                /* v8 ignore next 2 */
+                                onMouseDown={e => e.stopPropagation()}
+                                onDragStart={e => e.preventDefault()}
+                                style={{ resize: 'vertical', cursor: 'text' }}
+                              />
+                            </FormField>
                           </div>
                         )}
                       </div>
 
-                      <div style={{ borderTop: '1px solid var(--border)', paddingTop: 10 }}>
-                        <details
-                          open={advancedOpen.has(idx)}
-                          onToggle={(e) => {
-                            const open = (e.currentTarget as HTMLDetailsElement).open;
-                            setAdvancedOpen(prev => {
-                              const next = new Set(prev);
-                              open ? next.add(idx) : next.delete(idx);
-                              return next;
-                            });
-                          }}
-                        >
-                          <summary style={{ fontSize: '0.85rem', fontWeight: 500, cursor: 'pointer', userSelect: 'none', color: 'var(--text-secondary)', listStyle: 'none', display: 'flex', alignItems: 'center', gap: 6 }}>
-                            <span style={{ fontSize: '0.7rem', display: 'inline-block', transform: advancedOpen.has(idx) ? 'rotate(90deg)' : 'rotate(0deg)', transition: 'transform 0.15s ease' }}>▶</span> Advanced
-                          </summary>
-                          <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 0 }}>
-
-                            <div style={{ paddingBottom: 10 }}>
-                              <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: '0.85rem', fontWeight: 500 }}>
-                                <input
-                                  type="checkbox"
-                                  checked={policy.config?.memory ?? false}
-                                  onChange={(e) => updatePolicyConfig(idx, { memory: e.target.checked })}
-                                  style={{ width: 14, height: 14, accentColor: 'var(--primary)', cursor: 'pointer' }}
-                                />
-                                {t('common.routingPolicies.settings.memory')}
-                              </label>
-                              <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: 4, marginLeft: 22, lineHeight: 1.4, marginBottom: (policy.config?.memory ?? false) ? 8 : 0 }}>
-                                If enabled, the last N messages from the conversation history are included in the routing prompt to give the AI router additional context.
-                              </p>
-                              {(policy.config?.memory ?? false) && (
-                                <div style={{ marginLeft: 22, marginTop: 6, display: 'flex', alignItems: 'center', gap: 8 }}>
-                                  <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{t('common.routingPolicies.previousMessages')}</label>
+                      <AdvancedSettings testId={`policy-advanced-${idx}`}>
+                        <div className="stack" style={{ gap: 16 }}>
+                          <div>
+                            <Toggle
+                              checked={policy.config?.memory ?? false}
+                              onChange={checked => updatePolicyConfig(idx, { memory: checked })}
+                              label={t('common.routingPolicies.settings.memory')}
+                              hint={t('common.routingPolicies.memoryHint')}
+                            />
+                            {(policy.config?.memory ?? false) && (
+                              <div style={{ marginTop: 12 }}>
+                                {numberField(t('common.routingPolicies.previousMessages'),
                                   <input
                                     type="number"
                                     min={1}
                                     max={50}
                                     className="form-input"
-                                    style={{ width: 70, padding: '4px 8px', fontSize: '0.8rem' }}
                                     value={policy.config?.memoryCount ?? 5}
                                     onChange={e => updatePolicyConfig(idx, { memoryCount: Math.max(1, Number(e.target.value)) })}
                                     /* v8 ignore next */
                                     onMouseDown={e => e.stopPropagation()}
-                                  />
-                                </div>
-                              )}
-                            </div>
-
-                            <div style={{ borderTop: '1px solid var(--border)', paddingTop: 10, paddingBottom: 10 }}>
-                              <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: '0.85rem', fontWeight: 500 }}>
-                                <input
-                                  type="checkbox"
-                                  checked={policy.config?.thinking ?? false}
-                                  onChange={(e) => updatePolicyConfig(idx, { thinking: e.target.checked })}
-                                  style={{ width: 14, height: 14, accentColor: 'var(--primary)', cursor: 'pointer' }}
-                                />
-                                {t('common.routingPolicies.settings.thinking')}
-                              </label>
-                              <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: 4, marginLeft: 22, lineHeight: 1.4, marginBottom: 0 }}>
-                                If enabled and the routing model supports it, extended thinking is used for more accurate routing decisions. This increases latency significantly.
-                              </p>
-                            </div>
-
-                            <div style={{ borderTop: '1px solid var(--border)', paddingTop: 10, paddingBottom: 10 }}>
-                              <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: '0.85rem', fontWeight: 500 }}>
-                                <input
-                                  type="checkbox"
-                                  checked={policy.config?.includeReason ?? false}
-                                  onChange={(e) => updatePolicyConfig(idx, { includeReason: e.target.checked })}
-                                  style={{ width: 14, height: 14, accentColor: 'var(--primary)', cursor: 'pointer' }}
-                                />
-                                {t('common.routingPolicies.settings.includeReason')}
-                              </label>
-                              <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: 4, marginLeft: 22, lineHeight: 1.4, marginBottom: 0 }}>
-                                If enabled, the routing model adds a brief explanation for each score. Useful for debugging but increases output tokens.
-                              </p>
-                            </div>
-
-                            <div style={{ borderTop: '1px solid var(--border)', paddingTop: 10, paddingBottom: 10 }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap', minWidth: 160 }}>{t('common.routingPolicies.maxCompletionTokens')}</label>
-                                <input
-                                  type="text"
-                                  inputMode="numeric"
-                                  pattern="[0-9]*"
-                                  className="form-input"
-                                  style={{ width: 80, padding: '4px 8px', fontSize: '0.8rem' }}
-                                  placeholder="auto"
-                                  value={policy.config?.maxCompletionTokens ?? ''}
-                                  onChange={e => {
-                                    const v = e.target.value.replace(/[^0-9]/g, '');
-                                    updatePolicyConfig(idx, { maxCompletionTokens: v === '' ? undefined : Number(v) });
-                                  }}
-                                  onBlur={e => {
-                                    const v = e.target.value.replace(/[^0-9]/g, '');
-                                    if (v !== '' && Number(v) < 50) updatePolicyConfig(idx, { maxCompletionTokens: 50 });
-                                  }}
-                                  onMouseDown={e => e.stopPropagation()}
-                                />
+                                  />)}
                               </div>
-                              <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: 4, marginBottom: 0, lineHeight: 1.4 }}>
-                                Limits the routing model output tokens. Leave empty to use the provider default.
-                              </p>
-                            </div>
-
-                            <div style={{ borderTop: '1px solid var(--border)', paddingTop: 10 }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap', minWidth: 160 }}>{t('common.routingPolicies.maxPromptChars')}</label>
-                                <input
-                                  type="text"
-                                  inputMode="numeric"
-                                  pattern="[0-9]*"
-                                  className="form-input"
-                                  style={{ width: 80, padding: '4px 8px', fontSize: '0.8rem' }}
-                                  placeholder="auto"
-                                  value={policy.config?.maxUserMessageChars ?? ''}
-                                  onChange={e => {
-                                    const v = e.target.value.replace(/[^0-9]/g, '');
-                                    updatePolicyConfig(idx, { maxUserMessageChars: v === '' ? undefined : Number(v) });
-                                  }}
-                                  onMouseDown={e => e.stopPropagation()}
-                                />
-                              </div>
-                              <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: 4, marginBottom: 0, lineHeight: 1.4 }}>
-                                Caps the routing prompt size. The user request is kept first (its tail, without system-reminder blocks); the system prompt gets what is left. Leave empty for no limit.
-                              </p>
-                            </div>
-
+                            )}
                           </div>
-                        </details>
-                      </div>
 
+                          <Toggle
+                            checked={policy.config?.thinking ?? false}
+                            onChange={checked => updatePolicyConfig(idx, { thinking: checked })}
+                            label={t('common.routingPolicies.settings.thinking')}
+                            hint={t('common.routingPolicies.thinkingHint')}
+                          />
+
+                          <Toggle
+                            checked={policy.config?.includeReason ?? false}
+                            onChange={checked => updatePolicyConfig(idx, { includeReason: checked })}
+                            label={t('common.routingPolicies.settings.includeReason')}
+                            hint={t('common.routingPolicies.includeReasonHint')}
+                          />
+
+                          {numberField(t('common.routingPolicies.maxCompletionTokens'),
+                            <input
+                              type="text"
+                              inputMode="numeric"
+                              pattern="[0-9]*"
+                              className="form-input"
+                              placeholder={t('common.routingPolicies.autoPlaceholder')}
+                              value={policy.config?.maxCompletionTokens ?? ''}
+                              onChange={e => {
+                                const v = e.target.value.replace(/[^0-9]/g, '');
+                                updatePolicyConfig(idx, { maxCompletionTokens: v === '' ? undefined : Number(v) });
+                              }}
+                              onBlur={e => {
+                                const v = e.target.value.replace(/[^0-9]/g, '');
+                                if (v !== '' && Number(v) < 50) updatePolicyConfig(idx, { maxCompletionTokens: 50 });
+                              }}
+                              onMouseDown={e => e.stopPropagation()}
+                            />,
+                            t('common.routingPolicies.maxCompletionTokensHint'))}
+
+                          {numberField(t('common.routingPolicies.maxPromptChars'),
+                            <input
+                              type="text"
+                              inputMode="numeric"
+                              pattern="[0-9]*"
+                              className="form-input"
+                              placeholder={t('common.routingPolicies.autoPlaceholder')}
+                              value={policy.config?.maxUserMessageChars ?? ''}
+                              onChange={e => {
+                                const v = e.target.value.replace(/[^0-9]/g, '');
+                                updatePolicyConfig(idx, { maxUserMessageChars: v === '' ? undefined : Number(v) });
+                              }}
+                              onMouseDown={e => e.stopPropagation()}
+                            />,
+                            t('common.routingPolicies.maxPromptCharsHint'))}
+                        </div>
+                      </AdvancedSettings>
                     </div>
                   )}
 
                   {policy.type === 'semantic-intent' && policy.enabled && (
-                    <div style={{ paddingLeft: 30, paddingTop: 4, display: 'flex', flexDirection: 'column', gap: 12 }}>
+                    <div className="stack" style={{ paddingLeft: 30, gap: 16 }}>
 
                       {/* --- Embedding Model --- */}
                       <div>
-                        <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', display: 'block', marginBottom: 8 }}>{t('common.routingPolicies.embeddingModels')}</label>
+                        <label className="form-label">{t('common.routingPolicies.embeddingModels')}</label>
                         <ModelFallbackList ids={getSemModelIds(policy)} onChange={ids => setSemModelIds(idx, ids)} options={modelOptions(models, 'embedding', getSemModelIds(policy))} modelsState={modelsState} ariaLabel={t('common.routingPolicies.embeddingModels')} keepOne testId="sem-fallback" rowIdPrefix="sem-model-row" />
                       </div>
 
-                      {/* --- Intents --- */}
-                      <div style={{ borderTop: '1px solid var(--border)', paddingTop: 10 }}>
-                        <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', display: 'block', marginBottom: 4 }}>{t('common.routingPolicies.intents')}</label>
-                        <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: 8, lineHeight: 1.4 }}>
-                          Each intent groups example utterances that represent a category of requests. The closer a user message is to an intent's examples, the higher its score.
-                        </p>
-                        <div style={{ border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden' }}>
-                          {(() => {
-                            /* v8 ignore next */
-                            const intentMap = (policy.config?.intents ?? {}) as Record<string, { examples: string[]; candidate_models: string[] }>;
-                            return Object.entries(intentMap).map(([intentName, intentDef], iIdx, arr) => {
-                            const isExpanded = expandedIntents.has(intentName);
+                      {/* --- Intents: one open card each --- */}
+                      <div>
+                        <label className="form-label">{t('common.routingPolicies.intents')}</label>
+                        <p className="form-hint">{t('common.routingPolicies.intentsHint')}</p>
+                        <div className="stack" style={{ gap: 8 }}>
+                          {Object.entries(intentsOf(policy)).map(([intentName, intentDef]) => {
                             const exampleKey = `${idx}::${intentName}`;
                             /* v8 ignore next */
-                            const exampleCount = intentDef.examples?.length ?? 0;
+                            const examples = intentDef.examples ?? [];
+                            const exampleCount = examples.length;
                             /* v8 ignore next */
                             const addExampleVal = addExampleInputs[exampleKey] ?? '';
+                            const PAGE = 5;
+                            const showAll = showAllExamples.has(exampleKey);
+                            const visible = showAll ? examples : examples.slice(0, PAGE);
+                            const hidden = examples.length - PAGE;
+                            const setExamples = (next: string[]) => {
+                              const intents = intentsOf(policy);
+                              const def = intents[intentName];
+                              /* v8 ignore next */
+                              if (!def) return;
+                              intents[intentName] = { ...def, examples: next };
+                              updatePolicyConfig(idx, { intents });
+                            };
                             return (
                               <div
                                 key={intentName}
-                                style={{
-                                  borderBottom: iIdx < arr.length - 1 ? '1px solid var(--border)' : undefined,
-                                  background: 'var(--surface)',
-                                }}
+                                data-testid={`intent-card-${intentName}`}
+                                style={{ border: '1px solid var(--border)', borderRadius: 8, background: 'var(--bg-surface)', padding: '8px 12px' }}
                               >
-                                {/* Intent header row */}
-                                <div
-                                  style={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: 8,
-                                    padding: '8px 12px',
-                                    cursor: 'pointer',
-                                    userSelect: 'none',
-                                  }}
-                                  onClick={() => setExpandedIntents(prev => {
-                                    const next = new Set(prev);
-                                    next.has(intentName) ? next.delete(intentName) : next.add(intentName);
-                                    return next;
-                                  })}
-                                >
-                                  <span style={{ fontSize: '0.65rem', display: 'inline-block', transform: isExpanded ? 'rotate(90deg)' : 'rotate(0deg)', transition: 'transform 0.15s ease', color: 'var(--text-muted)', flexShrink: 0 }}>▶</span>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                   <div style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--accent)', flexShrink: 0 }} />
                                   <span style={{ flex: 1, fontSize: '0.85rem', fontWeight: 500, color: 'var(--text-primary)' }}>
                                     {intentName.replace(/_/g, ' ')}
                                   </span>
-                                  <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontFamily: 'monospace', marginRight: 4 }}>
-                                    {exampleCount} example{exampleCount !== 1 ? 's' : ''}
+                                  <span className="mono text-muted" style={{ fontSize: '0.7rem' }}>
+                                    {t('common.routingPolicies.examplesCount', { n: exampleCount })}
                                   </span>
                                   <button
                                     type="button"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      /* v8 ignore next */
-                                      const intents = { ...((policy.config?.intents ?? {}) as Record<string, unknown>) };
+                                    className="btn-icon"
+                                    onClick={() => {
+                                      const intents = intentsOf(policy) as Record<string, unknown>;
                                       delete intents[intentName];
                                       updatePolicyConfig(idx, { intents });
                                     }}
-                                    style={{ background: 'none', border: 'none', padding: 4, cursor: 'pointer', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', borderRadius: 4, flexShrink: 0 }}
                                     title={t('common.routingPolicies.removeIntent')}
+                                    aria-label={t('common.routingPolicies.removeIntent')}
                                   >
                                     <X size={14} />
                                   </button>
                                 </div>
 
-                                {/* Expanded: examples list */}
-                                {isExpanded && (
-                                  <div style={{ padding: '0 12px 10px 36px' }}>
-                                    {exampleCount === 0 && (
-                                      <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontStyle: 'italic', margin: '4px 0 8px' }}>
-                                        No examples yet. Add representative phrases below.
-                                      </p>
-                                    )}
-                                    {(() => {
-                                      /* v8 ignore next */
-                                      const examples = intentDef.examples ?? [];
-                                      const PAGE = 5;
-                                      const showAll = showAllExamples.has(exampleKey);
-                                      const visible = showAll ? examples : examples.slice(0, PAGE);
-                                      const hidden = examples.length - PAGE;
-                                      return (
-                                        <>
-                                          {visible.map((ex, exIdx) => (
-                                            <div key={exIdx} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 0', borderBottom: '1px solid var(--border-light, rgba(128,128,128,0.1))', borderRadius: 4, transition: 'background 0.1s ease' }} onMouseEnter={e => { e.currentTarget.style.background = 'rgba(128,128,128,0.06)'; }} onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}>
-                                              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', width: 22, textAlign: 'right', flexShrink: 0, fontFamily: 'monospace' }}>{exIdx + 1}.</span>
-                                              <input
-                                                type="text"
-                                                value={ex}
-                                                onChange={e => {
-                                                  /* v8 ignore next */
-                                                  const intents = { ...((policy.config?.intents ?? {}) as Record<string, { examples: string[]; candidate_models: string[] }>) };
-                                                  const def = intents[intentName];
-                                                  /* v8 ignore next */
-                                                  if (!def) return;
-                                                  const newExamples = [...def.examples];
-                                                  newExamples[exIdx] = e.target.value;
-                                                  intents[intentName] = { ...def, examples: newExamples };
-                                                  updatePolicyConfig(idx, { intents });
-                                                }}
-                                                onMouseDown={e => e.stopPropagation()}
-                                                /* v8 ignore next */
-                                                onKeyDown={e => { if (e.key === 'Enter') e.preventDefault(); }}
-                                                style={{
-                                                  flex: 1,
-                                                  fontSize: '0.8rem',
-                                                  color: 'var(--text-primary)',
-                                                  lineHeight: 1.4,
-                                                  background: 'none',
-                                                  border: '1px solid transparent',
-                                                  borderRadius: 4,
-                                                  outline: 'none',
-                                                  padding: '3px 6px',
-                                                  transition: 'border-color 0.15s ease',
-                                                }}
-                                                onFocus={e => { e.currentTarget.style.borderColor = 'var(--accent)'; }}
-                                                onBlur={e => { e.currentTarget.style.borderColor = 'transparent'; }}
-                                              />
-                                              <button
-                                                type="button"
-                                                onClick={() => {
-                                                  /* v8 ignore next */
-                                                  const intents = { ...((policy.config?.intents ?? {}) as Record<string, { examples: string[]; candidate_models: string[] }>) };
-                                                  const def = intents[intentName];
-                                                  /* v8 ignore next */
-                                                  if (!def) return;
-                                                  intents[intentName] = { ...def, examples: def.examples.filter((_, i) => i !== exIdx) };
-                                                  updatePolicyConfig(idx, { intents });
-                                                }}
-                                                style={{ background: 'none', border: 'none', padding: 2, cursor: 'pointer', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', flexShrink: 0, opacity: 0.5 }}
-                                                title={t('common.routingPolicies.removeExample')}
-                                              >
-                                                <X size={12} />
-                                              </button>
-                                            </div>
-                                          ))}
-                                          {!showAll && hidden > 0 && (
-                                            <button
-                                              type="button"
-                                              onClick={() => setShowAllExamples(prev => new Set(prev).add(exampleKey))}
-                                              style={{ background: 'none', border: 'none', padding: '6px 0 2px', cursor: 'pointer', fontSize: '0.75rem', color: 'var(--accent)', opacity: 0.8 }}
-                                            >
-                                              + {hidden} more example{hidden !== 1 ? 's' : ''}
-                                            </button>
-                                          )}
-                                          {showAll && examples.length > PAGE && (
-                                            <button
-                                              type="button"
-                                              onClick={() => setShowAllExamples(prev => { const n = new Set(prev); n.delete(exampleKey); return n; })}
-                                              style={{ background: 'none', border: 'none', padding: '6px 0 2px', cursor: 'pointer', fontSize: '0.75rem', color: 'var(--text-muted)' }}
-                                            >
-                                              {t('common.showLess')}
-                                            </button>
-                                          )}
-                                        </>
-                                      );
-                                    })()}
-                                    {/* Add example input */}
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8 }}>
-                                      <Plus size={12} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+                                <div style={{ paddingLeft: 16, marginTop: 6 }}>
+                                  {exampleCount === 0 && (
+                                    <EmptyState compact title={t('common.routingPolicies.noExamples')} />
+                                  )}
+                                  {visible.map((ex, exIdx) => (
+                                    <div key={exIdx} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 0' }}>
+                                      <span className="mono text-muted" style={{ fontSize: '0.72rem', width: 22, textAlign: 'right', flexShrink: 0 }}>{exIdx + 1}.</span>
                                       <input
                                         type="text"
-                                        placeholder={t('common.routingPolicies.addExamplePlaceholder')}
-                                        value={addExampleVal}
-                                        onChange={e => setAddExampleInputs(prev => ({ ...prev, [exampleKey]: e.target.value }))}
-                                        onMouseDown={e => e.stopPropagation()}
-                                        onKeyDown={e => {
-                                          if (e.key === 'Enter') {
-                                            e.preventDefault();
-                                            const text = addExampleInputs[exampleKey]?.trim();
-                                            if (!text) return;
-                                            /* v8 ignore next */
-                                            const intents = { ...((policy.config?.intents ?? {}) as Record<string, { examples: string[]; candidate_models: string[] }>) };
-                                            const def = intents[intentName];
-                                            /* v8 ignore next */
-                                            if (!def) return;
-                                            intents[intentName] = { ...def, examples: [...def.examples, text] };
-                                            updatePolicyConfig(idx, { intents });
-                                            setAddExampleInputs(prev => ({ ...prev, [exampleKey]: '' }));
-                                          } else if (e.key === 'Escape') {
-                                            setAddExampleInputs(prev => ({ ...prev, [exampleKey]: '' }));
-                                          }
+                                        className="form-input"
+                                        value={ex}
+                                        aria-label={`${intentName} ${exIdx + 1}`}
+                                        onChange={e => {
+                                          const next = [...examples];
+                                          next[exIdx] = e.target.value;
+                                          setExamples(next);
                                         }}
-                                        style={{ flex: 1, background: 'none', border: '1px solid var(--border)', borderRadius: 4, outline: 'none', fontSize: '0.8rem', color: 'var(--text-primary)', padding: '4px 8px' }}
+                                        onMouseDown={e => e.stopPropagation()}
+                                        /* v8 ignore next */
+                                        onKeyDown={e => { if (e.key === 'Enter') e.preventDefault(); }}
                                       />
+                                      <button
+                                        type="button"
+                                        className="btn-icon"
+                                        onClick={() => setExamples(examples.filter((_, i) => i !== exIdx))}
+                                        title={t('common.routingPolicies.removeExample')}
+                                        aria-label={t('common.routingPolicies.removeExample')}
+                                      >
+                                        <X size={12} />
+                                      </button>
                                     </div>
+                                  ))}
+                                  {!showAll && hidden > 0 && (
+                                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShowAllExamples(prev => new Set(prev).add(exampleKey))}>
+                                      {t('common.routingPolicies.moreExamples', { n: hidden })}
+                                    </button>
+                                  )}
+                                  {showAll && examples.length > PAGE && (
+                                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShowAllExamples(prev => { const n = new Set(prev); n.delete(exampleKey); return n; })}>
+                                      {t('common.showLess')}
+                                    </button>
+                                  )}
+                                  {/* Add example input */}
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8 }}>
+                                    <Plus size={12} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+                                    <input
+                                      type="text"
+                                      className="form-input"
+                                      placeholder={t('common.routingPolicies.addExamplePlaceholder')}
+                                      aria-label={t('common.routingPolicies.addExamplePlaceholder')}
+                                      value={addExampleVal}
+                                      onChange={e => setAddExampleInputs(prev => ({ ...prev, [exampleKey]: e.target.value }))}
+                                      onMouseDown={e => e.stopPropagation()}
+                                      onKeyDown={e => {
+                                        if (e.key === 'Enter') {
+                                          e.preventDefault();
+                                          const text = addExampleInputs[exampleKey]?.trim();
+                                          if (!text) return;
+                                          setExamples([...examples, text]);
+                                          setAddExampleInputs(prev => ({ ...prev, [exampleKey]: '' }));
+                                        } else if (e.key === 'Escape') {
+                                          setAddExampleInputs(prev => ({ ...prev, [exampleKey]: '' }));
+                                        }
+                                      }}
+                                    />
                                   </div>
-                                )}
+                                </div>
                               </div>
                             );
-                          });
-                          })()}
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', background: 'var(--surface-2, rgba(255,255,255,0.03))' }}>
+                          })}
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                             <Plus size={13} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
                             <input
                               type="text"
+                              className="form-input"
                               placeholder={t('common.routingPolicies.addIntentPlaceholder')}
+                              aria-label={t('common.routingPolicies.addIntentPlaceholder')}
                               value={addIntentInputs[idx] ?? ''}
                               onChange={e => setAddIntentInputs(prev => ({ ...prev, [idx]: e.target.value }))}
                               onMouseDown={e => e.stopPropagation()}
                               onKeyDown={e => {
                                 if (e.key === 'Enter') {
-                                  const raw = addIntentInputs[idx];
-                                  /* v8 ignore next */
-                                  if (!raw?.trim()) return;
-                                  const key = raw.trim().toLowerCase().replace(/\s+/g, '_');
-                                  /* v8 ignore next */
-                                  const intents = { ...((policy.config?.intents ?? {}) as Record<string, unknown>) };
-                                  /* v8 ignore next */
-                                  if (!intents[key]) {
-                                    intents[key] = { examples: [], candidate_models: [] };
-                                    updatePolicyConfig(idx, { intents });
-                                    setExpandedIntents(prev => new Set(prev).add(key));
-                                  }
-                                  setAddIntentInputs(prev => ({ ...prev, [idx]: '' }));
+                                  e.preventDefault();
+                                  commitIntent(idx, policy);
                                 } else if (e.key === 'Escape') {
                                   setAddIntentInputs(prev => ({ ...prev, [idx]: '' }));
                                 }
                               }}
-                              onBlur={() => {
-                                const raw = addIntentInputs[idx];
-                                /* v8 ignore next */
-                                if (raw?.trim()) {
-                                  const key = raw.trim().toLowerCase().replace(/\s+/g, '_');
-                                  /* v8 ignore next */
-                                  const intents = { ...((policy.config?.intents ?? {}) as Record<string, unknown>) };
-                                  /* v8 ignore next */
-                                  if (!intents[key]) {
-                                    intents[key] = { examples: [], candidate_models: [] };
-                                    updatePolicyConfig(idx, { intents });
-                                    setExpandedIntents(prev => new Set(prev).add(key));
-                                  }
-                                }
-                                setAddIntentInputs(prev => ({ ...prev, [idx]: '' }));
-                              }}
-                              style={{ flex: 1, background: 'none', border: 'none', outline: 'none', fontSize: '0.82rem', color: 'var(--text-primary)', padding: 0 }}
+                              onBlur={() => commitIntent(idx, policy)}
                             />
                           </div>
                         </div>
-                        <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>
-                          Names are normalized automatically (e.g. "Customer Support" → <code style={{ fontSize: '0.7rem' }}>customer_support</code>)
-                        </div>
+                        <p className="form-hint">{t('common.routingPolicies.intentNamesHint')}</p>
                       </div>
 
                       {/* --- Advanced (thresholds) --- */}
-                      <div style={{ borderTop: '1px solid var(--border)', paddingTop: 10 }}>
-                        <details
-                          open={advancedOpen.has(idx)}
-                          onToggle={(e) => {
-                            const open = (e.currentTarget as HTMLDetailsElement).open;
-                            setAdvancedOpen(prev => {
-                              const next = new Set(prev);
-                              open ? next.add(idx) : next.delete(idx);
-                              return next;
-                            });
-                          }}
-                        >
-                          <summary style={{ fontSize: '0.85rem', fontWeight: 500, cursor: 'pointer', userSelect: 'none', color: 'var(--text-secondary)', listStyle: 'none', display: 'flex', alignItems: 'center', gap: 6 }}>
-                            <span style={{ fontSize: '0.7rem', display: 'inline-block', transform: advancedOpen.has(idx) ? 'rotate(90deg)' : 'rotate(0deg)', transition: 'transform 0.15s ease' }}>▶</span> Advanced
-                          </summary>
-                          <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 0 }}>
-
-                            <div style={{ paddingBottom: 10 }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap', minWidth: 160 }}>{t('common.routingPolicies.confidenceThreshold')}</label>
-                                <input
-                                  type="number"
-                                  min={0} max={1} step={0.05}
-                                  className="form-input"
-                                  style={{ width: 80, padding: '4px 8px', fontSize: '0.8rem' }}
-                                  value={policy.config?.absolute_threshold ?? 0.60}
-                                  onChange={e => updatePolicyConfig(idx, { absolute_threshold: Number(e.target.value) })}
-                                  onMouseDown={e => e.stopPropagation()}
-                                />
-                              </div>
-                              <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4, marginBottom: 0, lineHeight: 1.4 }}>
-                                Minimum cosine similarity score to consider a classification valid. Below this, the result is "unknown" and no filtering is applied.
-                              </p>
-                            </div>
-
-                            <div style={{ borderTop: '1px solid var(--border)', paddingTop: 10, paddingBottom: 10 }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap', minWidth: 160 }}>{t('common.routingPolicies.ambiguityMargin')}</label>
-                                <input
-                                  type="number"
-                                  min={0} max={0.5} step={0.01}
-                                  className="form-input"
-                                  style={{ width: 80, padding: '4px 8px', fontSize: '0.8rem' }}
-                                  value={policy.config?.ambiguity_threshold ?? 0.08}
-                                  onChange={e => updatePolicyConfig(idx, { ambiguity_threshold: Number(e.target.value) })}
-                                  onMouseDown={e => e.stopPropagation()}
-                                />
-                              </div>
-                              <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4, marginBottom: 0, lineHeight: 1.4 }}>
-                                Minimum gap between the top and second-best intent. If the margin is smaller, the classification is "ambiguous" and the candidate pools of both intents are merged.
-                              </p>
-                            </div>
-
-                          </div>
-                        </details>
-                      </div>
+                      <AdvancedSettings testId={`policy-advanced-${idx}`}>
+                        <div className="stack" style={{ gap: 16 }}>
+                          {numberField(t('common.routingPolicies.confidenceThreshold'),
+                            <input
+                              type="number"
+                              min={0} max={1} step={0.05}
+                              className="form-input"
+                              value={policy.config?.absolute_threshold ?? 0.60}
+                              onChange={e => updatePolicyConfig(idx, { absolute_threshold: Number(e.target.value) })}
+                              onMouseDown={e => e.stopPropagation()}
+                            />,
+                            t('common.routingPolicies.confidenceThresholdHint'))}
+                          {numberField(t('common.routingPolicies.ambiguityMargin'),
+                            <input
+                              type="number"
+                              min={0} max={0.5} step={0.01}
+                              className="form-input"
+                              value={policy.config?.ambiguity_threshold ?? 0.08}
+                              onChange={e => updatePolicyConfig(idx, { ambiguity_threshold: Number(e.target.value) })}
+                              onMouseDown={e => e.stopPropagation()}
+                            />,
+                            t('common.routingPolicies.ambiguityMarginHint'))}
+                        </div>
+                      </AdvancedSettings>
 
                     </div>
                   )}
@@ -717,185 +547,159 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                     const cfg = (policy.config ?? {}) as ContextPolicyConfig;
                     const on = cfg.allowCompaction === true;
                     const err = contextPolicyError(cfg);
-                    const numField = (key: 'feasibilityRatio' | 'compactScore', label: string, placeholder: number, extra: { min: number; max?: number; step: number }) => (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap', minWidth: 160 }}>{label}</label>
-                        <input
-                          type="number"
-                          {...extra}
-                          className="form-input"
-                          aria-label={label}
-                          style={{ width: 80, padding: '4px 8px', fontSize: '0.8rem' }}
-                          placeholder={String(placeholder)}
-                          value={cfg[key] ?? ''}
-                          onChange={e => setContextConfig(idx, { [key]: e.target.value === '' ? undefined : Number(e.target.value) })}
-                          onMouseDown={e => e.stopPropagation()}
-                        />
-                      </div>
-                    );
+                    const numField = (key: 'feasibilityRatio' | 'compactScore', label: string, placeholder: number, extra: { min: number; max?: number; step: number }) => numberField(label,
+                      <input
+                        type="number"
+                        {...extra}
+                        className="form-input"
+                        aria-label={label}
+                        placeholder={String(placeholder)}
+                        value={cfg[key] ?? ''}
+                        onChange={e => setContextConfig(idx, { [key]: e.target.value === '' ? undefined : Number(e.target.value) })}
+                        onMouseDown={e => e.stopPropagation()}
+                      />);
                     return (
-                      <div style={{ paddingLeft: 30, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                        <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: '0.85rem', fontWeight: 500 }}>
-                          <input
-                            type="checkbox"
-                            checked={on}
-                            onChange={e => setContextConfig(idx, e.target.checked
-                              ? { allowCompaction: true }
-                              : { allowCompaction: undefined, feasibilityRatio: undefined, compactScore: undefined })}
-                            style={{ width: 14, height: 14, accentColor: 'var(--primary)', cursor: 'pointer' }}
-                          />
-                          {t('common.routingPolicies.context.allowCompaction')}
-                        </label>
-                        <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', margin: '0 0 0 22px', lineHeight: 1.4 }}>
-                          {t('common.routingPolicies.context.allowCompactionHint')}
-                        </p>
+                      <div className="stack" style={{ paddingLeft: 30, gap: 12 }}>
+                        <Toggle
+                          checked={on}
+                          onChange={checked => setContextConfig(idx, checked
+                            ? { allowCompaction: true }
+                            : { allowCompaction: undefined, feasibilityRatio: undefined, compactScore: undefined })}
+                          label={t('common.routingPolicies.context.allowCompaction')}
+                          hint={t('common.routingPolicies.context.allowCompactionHint')}
+                        />
                         {on && (
-                          <div style={{ marginLeft: 22, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                          <AdvancedSettings testId={`policy-advanced-${idx}`} forceOpen={!!err || cfg.feasibilityRatio !== undefined || cfg.compactScore !== undefined}>
+                          <div className="stack" style={{ gap: 12 }}>
                             {numField('feasibilityRatio', t('common.routingPolicies.context.feasibilityRatio'), CONTEXT_POLICY_DEFAULTS.feasibilityRatio, { min: 1, step: 0.1 })}
                             {numField('compactScore', t('common.routingPolicies.context.compactScore'), CONTEXT_POLICY_DEFAULTS.compactScore, { min: 0, max: 1, step: 0.05 })}
                             {err && <div className="form-error" role="alert" style={{ margin: 0 }}>{t(err)}</div>}
                           </div>
+                          </AdvancedSettings>
                         )}
                       </div>
                     );
                   })()}
                   {policy.type === 'fairness' && policy.enabled && (
-                    <div style={{ paddingLeft: 30, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{t('common.routingPolicies.settings.windowMinutes')}</label>
-                        <input
-                          type="number" min={1} max={1440}
-                          className="form-input"
-                          style={{ width: 80, padding: '4px 8px', fontSize: '0.8rem' }}
-                          value={policy.config?.windowMinutes ?? 60}
-                          onChange={e => updatePolicyConfig(idx, { windowMinutes: Number(e.target.value) })}
-                        />
-                      </div>
+                    <div style={{ paddingLeft: 30 }}>
+                      <AdvancedSettings testId={`policy-advanced-${idx}`} forceOpen={policy.config?.windowMinutes !== undefined && policy.config.windowMinutes !== 60}>
+                        <div className="stack" style={{ gap: 12 }}>
+                          {numberField(t('common.routingPolicies.settings.windowMinutes'),
+                            <input
+                              type="number" min={1} max={1440}
+                              className="form-input"
+                              value={policy.config?.windowMinutes ?? 60}
+                              onChange={e => updatePolicyConfig(idx, { windowMinutes: Number(e.target.value) })}
+                            />)}
+                        </div>
+                      </AdvancedSettings>
                     </div>
                   )}
                   {policy.type === 'model-preference' && policy.enabled && (
                     <div style={{ paddingLeft: 30 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                        <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{t('common.routingPolicies.modelPreference.whenClientPicks')}</label>
-                        <select
-                          className="form-input"
-                          aria-label={t('common.routingPolicies.modelPreference.whenClientPicks')}
-                          style={{ width: 'auto', padding: '4px 8px', fontSize: '0.8rem' }}
-                          value={policy.config?.required === true ? 'only' : 'prefer'}
-                          onChange={e => updatePolicyConfig(idx, { required: e.target.value === 'only' ? true : undefined })}
-                        >
-                          <option value="prefer">{t('common.routingPolicies.modelPreference.prefer')}</option>
-                          <option value="only">{t('common.routingPolicies.modelPreference.only')}</option>
-                        </select>
-                      </div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
-                        {t(`common.routingPolicies.modelPreference.${policy.config?.required === true ? 'onlyHint' : 'preferHint'}`)}
+                      <div className="field-max">
+                        <FormField label={t('common.routingPolicies.modelPreference.whenClientPicks')} hint={t(`common.routingPolicies.modelPreference.${policy.config?.required === true ? 'onlyHint' : 'preferHint'}`)}>
+                          <SearchableSelect
+                            value={policy.config?.required === true ? 'only' : 'prefer'}
+                            onChange={v => updatePolicyConfig(idx, { required: v === 'only' ? true : undefined })}
+                            options={[
+                              { value: 'prefer', label: t('common.routingPolicies.modelPreference.prefer') },
+                              { value: 'only', label: t('common.routingPolicies.modelPreference.only') },
+                            ]}
+                          />
+                        </FormField>
                       </div>
                       {policy.config?.required !== true && (
                         <AdvancedSettings testId={`advanced-settings-model-preference-${idx}`}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{t('common.routingPolicies.settings.bonus')} (0–1)</label>
+                          {numberField(`${t('common.routingPolicies.settings.bonus')} (0–1)`,
                             <input
                               type="number" min={0} max={1} step={0.1}
                               className="form-input"
-                              aria-label={`${t('common.routingPolicies.settings.bonus')} (0–1)`}
-                              style={{ width: 80, padding: '4px 8px', fontSize: '0.8rem' }}
                               value={policy.config?.bonus ?? 1.0}
                               onChange={e => updatePolicyConfig(idx, { bonus: Number(e.target.value) })}
-                            />
-                          </div>
+                              onMouseDown={e => e.stopPropagation()}
+                            />)}
                         </AdvancedSettings>
                       )}
                     </div>
                   )}
                   {policy.type === 'budget-remaining' && policy.enabled && (
-                    <div style={{ paddingLeft: 30, display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{t('common.routingPolicies.budgetRemaining.nearLimit')}</label>
-                        <input
-                          type="number" min={0} max={1} step={0.05}
-                          className="form-input"
-                          aria-label={t('common.routingPolicies.budgetRemaining.nearLimit')}
-                          style={{ width: 80, padding: '4px 8px', fontSize: '0.8rem' }}
-                          placeholder="none"
-                          value={policy.config?.nearLimit ?? ''}
-                          onChange={e => updatePolicyConfig(idx, { nearLimit: e.target.value === '' ? undefined : Number(e.target.value) })}
-                        />
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{t('common.routingPolicies.budgetRemaining.penalty')}</label>
-                        <input
-                          type="number" min={0} max={1} step={0.05}
-                          className="form-input"
-                          aria-label={t('common.routingPolicies.budgetRemaining.penalty')}
-                          style={{ width: 80, padding: '4px 8px', fontSize: '0.8rem' }}
-                          placeholder="0"
-                          value={policy.config?.penalty ?? ''}
-                          onChange={e => updatePolicyConfig(idx, { penalty: e.target.value === '' ? undefined : Number(e.target.value) })}
-                        />
-                      </div>
-                    </div>
-                  )}
-                  {policy.type === 'quota-first' && policy.enabled && (
                     <div style={{ paddingLeft: 30 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{t('common.routingPolicies.quotaFirst.onExhausted')}</label>
-                        <select
-                          className="form-input"
-                          aria-label={t('common.routingPolicies.quotaFirst.onExhausted')}
-                          style={{ width: 'auto', padding: '4px 8px', fontSize: '0.8rem' }}
-                          value={policy.config?.onExhausted ?? 'base'}
-                          onChange={e => updatePolicyConfig(idx, { onExhausted: e.target.value })}
-                        >
-                          <option value="base">{t('common.routingPolicies.quotaFirst.base')}</option>
-                          <option value="last-resort">{t('common.routingPolicies.quotaFirst.exclude')}</option>
-                        </select>
-                      </div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('common.routingPolicies.quotaFirst.onExhaustedHint')}</div>
-                      <AdvancedSettings testId={`advanced-settings-quota-first-${idx}`}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{t('common.routingPolicies.quotaFirst.baseScore')}</label>
-                          <input
-                            type="number" min={0} max={1} step={0.05}
-                            className="form-input"
-                            aria-label={t('common.routingPolicies.quotaFirst.baseScore')}
-                            style={{ width: 80, padding: '4px 8px', fontSize: '0.8rem' }}
-                            placeholder="0.5"
-                            value={policy.config?.baseScore ?? ''}
-                            onChange={e => updatePolicyConfig(idx, { baseScore: e.target.value === '' ? undefined : Number(e.target.value) })}
-                          />
+                      <AdvancedSettings testId={`policy-advanced-${idx}`} forceOpen={policy.config?.nearLimit !== undefined || policy.config?.penalty !== undefined}>
+                        <div className="stack" style={{ gap: 12 }}>
+                          {numberField(t('common.routingPolicies.budgetRemaining.nearLimit'),
+                            <input
+                              type="number" min={0} max={1} step={0.05}
+                              className="form-input"
+                              aria-label={t('common.routingPolicies.budgetRemaining.nearLimit')}
+                              placeholder={t('common.routingPolicies.nonePlaceholder')}
+                              value={policy.config?.nearLimit ?? ''}
+                              onChange={e => updatePolicyConfig(idx, { nearLimit: e.target.value === '' ? undefined : Number(e.target.value) })}
+                            />)}
+                          {numberField(t('common.routingPolicies.budgetRemaining.penalty'),
+                            <input
+                              type="number" min={0} max={1} step={0.05}
+                              className="form-input"
+                              aria-label={t('common.routingPolicies.budgetRemaining.penalty')}
+                              placeholder="0"
+                              value={policy.config?.penalty ?? ''}
+                              onChange={e => updatePolicyConfig(idx, { penalty: e.target.value === '' ? undefined : Number(e.target.value) })}
+                            />)}
                         </div>
                       </AdvancedSettings>
                     </div>
                   )}
-                  {policy.type === 'rate-limit' && policy.enabled && (
-                    <div style={{ paddingLeft: 30, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{t('common.routingPolicies.settings.windowMinutes')}</label>
-                          <input
-                            type="number" min={1} max={60}
-                            className="form-input"
-                            style={{ width: 80, padding: '4px 8px', fontSize: '0.8rem' }}
-                            value={policy.config?.windowMinutes ?? 1}
-                            onChange={e => updatePolicyConfig(idx, { windowMinutes: Number(e.target.value) })}
+                  {policy.type === 'quota-first' && policy.enabled && (
+                    <div style={{ paddingLeft: 30 }}>
+                      <div className="field-max">
+                        <FormField label={t('common.routingPolicies.quotaFirst.onExhausted')} hint={t('common.routingPolicies.quotaFirst.onExhaustedHint')}>
+                          <SearchableSelect
+                            value={policy.config?.onExhausted ?? 'base'}
+                            onChange={v => updatePolicyConfig(idx, { onExhausted: v })}
+                            options={[
+                              { value: 'base', label: t('common.routingPolicies.quotaFirst.base') },
+                              { value: 'last-resort', label: t('common.routingPolicies.quotaFirst.exclude') },
+                            ]}
                           />
-                        </div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{t('common.routingPolicies.maxCallsPerWindow')}</label>
-                          <input
-                            type="number" min={1}
-                            className="form-input"
-                            style={{ width: 80, padding: '4px 8px', fontSize: '0.8rem' }}
-                            placeholder="none"
-                            value={policy.config?.maxCallsPerWindow ?? ''}
-                            onChange={e => {
-                              const v = e.target.value;
-                              updatePolicyConfig(idx, { maxCallsPerWindow: v === '' ? undefined : Number(v) });
-                            }}
-                          />
-                        </div>
+                        </FormField>
                       </div>
+                      <AdvancedSettings testId={`advanced-settings-quota-first-${idx}`}>
+                        {numberField(t('common.routingPolicies.quotaFirst.baseScore'),
+                          <input
+                            type="number" min={0} max={1} step={0.05}
+                            className="form-input"
+                            placeholder="0.5"
+                            value={policy.config?.baseScore ?? ''}
+                            onChange={e => updatePolicyConfig(idx, { baseScore: e.target.value === '' ? undefined : Number(e.target.value) })}
+                            onMouseDown={e => e.stopPropagation()}
+                          />)}
+                      </AdvancedSettings>
+                    </div>
+                  )}
+                  {policy.type === 'rate-limit' && policy.enabled && (
+                    <div style={{ paddingLeft: 30 }}>
+                      <AdvancedSettings testId={`policy-advanced-${idx}`} forceOpen={policy.config?.maxCallsPerWindow !== undefined || (policy.config?.windowMinutes !== undefined && policy.config.windowMinutes !== 1)}>
+                        <div className="stack" style={{ gap: 12 }}>
+                          {numberField(t('common.routingPolicies.settings.windowMinutes'),
+                            <input
+                              type="number" min={1} max={60}
+                              className="form-input"
+                              value={policy.config?.windowMinutes ?? 1}
+                              onChange={e => updatePolicyConfig(idx, { windowMinutes: Number(e.target.value) })}
+                            />)}
+                          {numberField(t('common.routingPolicies.maxCallsPerWindow'),
+                            <input
+                              type="number" min={1}
+                              className="form-input"
+                              placeholder={t('common.routingPolicies.nonePlaceholder')}
+                              value={policy.config?.maxCallsPerWindow ?? ''}
+                              onChange={e => {
+                                const v = e.target.value;
+                                updatePolicyConfig(idx, { maxCallsPerWindow: v === '' ? undefined : Number(v) });
+                              }}
+                            />)}
+                        </div>
+                      </AdvancedSettings>
                     </div>
                   )}
 
@@ -904,9 +708,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
               ))}
 
               {policies.length === 0 && (
-                <div style={{ textAlign: 'center', padding: '20px 0', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-                  No routing policies configured.
-                </div>
+                <EmptyState compact title={t('common.routingPolicies.noPolicies')} />
               )}
             </div>
 
@@ -928,6 +730,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                 value=""
                 onChange={addPolicy}
                 placeholder={t('common.routingPolicies.addPolicyPlaceholder')}
+                ariaLabel={t('common.routingPolicies.addPolicyPlaceholder')}
                 disabled={allowedTypes.every(pt => policies.some(p => p.type === pt))}
               />
             </div>

@@ -51,7 +51,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "Anda boleh melihat ini tetapi tidak mengubahnya: ia memerlukan kebenaran {{permission}}.",
     "time": {
       "secondsAgo": "{{count}} detik lalu",
       "secondsAgo_other": "{{count}} detik lalu",
@@ -184,9 +184,20 @@
       "thisStepRunsOn": "Langkah ini berjalan pada",
       "defaultCheckpoint": "Checkpoint default",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+        "notInstalled": "Kebergantungan pilihan @huggingface/transformers tidak dipasang pada hos perkhidmatan. Langkah ini tidak tersedia sehingga ia dipasang dan perkhidmatan dimulakan semula.",
+        "loadFailed": "Kebergantungan pilihan dipasang, tetapi perpustakaan asli tidak dapat dimuat pada hos perkhidmatan (contohnya binari hanya glibc pada imej Alpine). Langkah ini tidak tersedia pada hos ini."
+      },
+      "checkpointAria": "Titik semak LLMLingua-2",
+      "checkpointsNote": "Titik semak pada hos perkhidmatan. Ia dikongsi: setiap router yang memilih satu menggunakannya bersama.",
+      "defaultBadge": "lalai",
+      "download": "Muat turun",
+      "downloadingLabel": "Memuat turun {{label}}",
+      "needsCheckpoint": "Muat turun titik semak di bawah untuk mengaktifkan langkah ini",
+      "noneInstalled": "Tiada pengoptimum dipasang.",
+      "notDownloaded": "{{label}} belum dimuat turun, jadi langkah ini diabaikan pada setiap permintaan. Muat turun, atau pilih yang telah dimuat turun.",
+      "progressOf": "{{loaded}} daripada {{total}} MB",
+      "retry": "Cuba semula",
+      "startFailed": "Gagal memulakan muat turun"
     },
     "routingPolicies": {
       "title": "Kebijakan Routing",
@@ -253,8 +264,8 @@
         "scoreInvalid": "Skor pemampatan mesti antara 0 dan 1."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "Hampir had daripada (perkongsian digunakan 0–1)",
+        "penalty": "Denda hampir had (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Model sandaran",
@@ -290,7 +301,22 @@
         "preferHint": "Model itu mendapat bonus; dasar lain masih boleh memilih model berbeza.",
         "onlyHint": "Hanya model itu yang menjawab dan dasar lain tidak dijalankan; nama yang tiada pada router mendapat 404.",
         "requiredSetting": "Model klien sahaja"
-      }
+      },
+      "ambiguityMarginHint": "Jurang minimum antara niat teratas dan tempat kedua terbaik. Jika jurang lebih kecil, klasifikasi adalah \"samaran\" dan kumpulan calon kedua-dua niat digabungkan.",
+      "autoPlaceholder": "auto",
+      "confidenceThresholdHint": "Skor persamaan kosinus minimum untuk mempertimbangkan klasifikasi sah. Di bawah ini, keputusan adalah \"tidak diketahui\" dan tiada penapisan dibuat.",
+      "examplesCount": "Contoh: {{n}}",
+      "includeReasonHint": "Jika diaktifkan, model penerusan menambah penjelasan ringkas untuk setiap skor. Berguna untuk debugging tetapi meningkatkan token output.",
+      "intentNamesHint": "Nama dinormalisasi secara automatik (contoh: \"Customer Support\" menjadi customer_support).",
+      "intentsHint": "Setiap niat mengumpulkan ungkapan contoh yang mewakili kategori permintaan. Semakin hampir mesej pengguna kepada contoh niat, semakin tinggi skornya.",
+      "maxCompletionTokensHint": "Mengehadkan token output model penerusan. Biarkan kosong untuk menggunakan nilai lalai pembekal.",
+      "maxPromptCharsHint": "Mengehadkan saiz prompt penerusan. Permintaan pengguna disimpan dahulu (ekornya, tanpa blok peringatan sistem); prompt sistem menggunakan baki. Biarkan kosong tanpa had.",
+      "memoryHint": "Jika diaktifkan, N mesej terakhir dari sejarah perbualan dimasukkan dalam prompt penerusan untuk memberi konteks tambahan kepada perute AI.",
+      "moreExamples": "Tunjuk {{n}} lagi",
+      "noExamples": "Tiada contoh lagi. Tambah frasa perwakilan di bawah.",
+      "noPolicies": "Tiada dasar penerusan dikonfigurasi.",
+      "nonePlaceholder": "tiada",
+      "thinkingHint": "Jika diaktifkan dan model penerusan menyokongnya, pemikiran lanjutan digunakan untuk keputusan penerusan yang lebih tepat. Ini meningkatkan latensi dengan ketara."
     },
     "securityRules": {
       "applyTo": "Terapkan ke",
@@ -329,11 +355,39 @@
       "injectionWarningBody": "Satu atau lebih aturan menyuntikkan instruksi mereka ke dalam prompt sistem permintaan keluar, jadi muatan yang dikirim ke penyedia diubah. Tidak ada panggilan model tambahan yang dilakukan dan tidak ada yang diblokir; model yang melayani menerapkan instruksi sendiri.",
       "streamingDisabledWarningTitle": "Streaming dinonaktifkan untuk router ini",
       "streamingDisabledWarningBody": "Satu atau lebih aturan dikonfigurasi untuk memblokir respons (target: respons atau keduanya). Karena seluruh respons harus diperiksa sebelum keputusan pemblokiran dapat dibuat, Routerly menahan respons sepenuhnya sebelum mengembalikannya ke klien. Streaming tidak tersedia saat aturan pemblokiran respons aktif; klien akan menerima respons lengkap sekaligus daripada dalam potongan inkremental.",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiMode": "Mod",
+      "piiModeRedact": "Sembunyikan",
+      "piiModeReversible": "Boleh diterbalikkan",
+      "piiModeRedactHint": "Padanan digantikan dengan label tetap dan tidak boleh dipulihkan.",
+      "piiModeReversibleHint": "Padanan digantikan dengan pemegang tempat seperti [EMAIL_1]; jawapan yang diterima mengandungi nilai asal kembali. Pemetaan wujud dalam memori untuk satu permintaan sahaja. Imej, audio dan fail tidak diimbas, dan laluan Passthrough verbatim menolak permintaan (422).",
+      "invalidRegexLines": "Regex tidak sah pada baris: {{lines}}",
+      "policyN": "Polisi {{n}}",
+      "customPatterns": "Corak tersuai (regex, satu setiap baris)",
+      "patternsLabel": "Corak (satu setiap baris)",
+      "piiEntity": {
+        "EMAIL": "Alamat e-mel",
+        "PHONE": "Nombor telefon",
+        "CREDIT_CARD": "Kad kredit",
+        "SSN": "Nombor keselamatan sosial",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "Permintaan",
+        "response": "Respons",
+        "inject": "Suntik"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "Semantik",
+        "topic": "Topik",
+        "moderation": "Moderasi"
+      },
+      "ruleTypeDesc": {
+        "regex": "Sekat permintaan atau respons yang sepadan dengan corak regex.",
+        "semantic": "Sekat kandungan yang serupa secara semantik dengan contoh yang diberikan.",
+        "topic": "Pastikan perbualan kekal pada topik yang dibenarkan, dinilai oleh LLM.",
+        "moderation": "Sekat kandungan berbahaya menggunakan penilai moderasi LLM."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Nama Sumber Daya Azure",
@@ -633,7 +687,8 @@
       "value": "Nilai pengepala",
       "stored": "Disimpan – biarkan kosong untuk kekalkan",
       "add": "Tambah pengepala"
-    }
+    },
+    "notApplicable": "tidak berkenaan"
   },
   "profile": {
     "header": {
@@ -2966,8 +3021,7 @@
         "minSamples": "Panggilan minimum per varian",
         "minSamplesHint": "Di bawah ini, tab Metrik menandai perbandingan sebagai belum final.",
         "rotation": "Rotasi",
-        "stickyOn": "Lengket pada",
-        "stickyKey": "Kunci lengket"
+        "stickyOn": "Lengket pada"
       },
       "variants": {
         "title": "Varian",
@@ -2979,7 +3033,14 @@
         "weightAriaLabel": "Berat varian {{index}}",
         "weightPlaceholder": "Berat",
         "removeTitle": "Hapus varian {{index}}",
-        "add": "Tambah varian"
+        "add": "Tambah varian",
+        "columns": {
+          "label": "Label",
+          "router": "Router",
+          "weight": "Berat"
+        },
+        "empty": "Tiada varian lagi.",
+        "remove": "Buang varian"
       },
       "judge": {
         "title": "Hakim",
@@ -3408,7 +3469,8 @@
     "subtitle": "Uji model, bandingkan respons, dan simpan preset prompt.",
     "mode": {
       "single": "Tunggal",
-      "compare": "Bandingkan"
+      "compare": "Bandingkan",
+      "label": "Mod paparan"
     },
     "token": {
       "label": "Token:",
@@ -3481,7 +3543,11 @@
       "guardrailTokensTitle": "Token hakim penjaga",
       "stop": "Berhenti",
       "inputPlaceholder": "Kirim pesan yang sama ke kedua model..."
-    }
+    },
+    "send": "Hantar",
+    "showKey": "Tunjukkan kunci",
+    "hideKey": "Sembunyikan kunci",
+    "messageLabel": "Mesej"
   },
   "help": {
     "title": "Bantuan & Dukungan",
@@ -4109,7 +4175,7 @@
       "fromProfile": "Dari profil",
       "fromProfileHint": "Profil berikat \"{{label}}\" menambah keperluan ini. Ia digabungkan dengan milik router: gabungan paling ketat yang digunakan.",
       "mergeNote": "Keperluan router dan profil berikat digabungkan; yang paling ketat digunakan.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "Destinasi yang tidak memenuhi setiap keperluan tidak menerima permintaan. Jika tiada destinasi layak, router menjawab setiap permintaan dengan ralat (503). Semak kelayakan di bawah sebelum menyimpan."
     },
     "eligibility": {
       "title": "Kelayakan destinasi",
@@ -4137,13 +4203,13 @@
         "ranking-decision": "Pemeringkatan model keputusan"
       },
       "passthrough": "Forward Passthrough tidak pernah layak apabila keperluan privasi aktif: ia menggunakan kelayakan sendiri pelanggan, maka Routerly tidak dapat mengetahui pelan, wilayah atau pengekalan. Hanya model milik router ini sahaja layak.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "Setiap destinasi diperiksa berdasarkan keperluan di atas menggunakan tuntutan privasi yang diisytiharkan pada sambungan atau modelnya. Tuntutan yang tidak diketahui tidak pernah memenuhi keperluan.",
+      "blockingTitle": "Tiada destinasi layak.",
+      "blocking": "Disimpan seperti ini, router menolak setiap permintaan dengan ralat (503). Isytiharkan tuntutan yang hilang pada destinasi di bawah, atau longgarkan keperluan.",
+      "summary": "{{eligible}} daripada {{total}} destinasi menerima permintaan.",
+      "otherExcluded": "{{count}} destinasi yang dikecualikan dengan peranan lain (routing, guardrail, semantic intent) hanya kehilangan fungsi itu.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "Isytiharkan tuntutan"
     },
     "reason": {
       "retention_unknown": "Penyimpanan tidak diketahui",
