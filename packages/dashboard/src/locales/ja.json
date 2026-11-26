@@ -217,7 +217,8 @@
         "fairness": "公平性ポリシー",
         "cheapest": "最安値ポリシー",
         "model-preference": "モデル設定ポリシー",
-        "quota-first": "quota-first ポリシー"
+        "quota-first": "quota-first ポリシー",
+        "decision": "判定ポリシー"
       },
       "descriptions": {
         "context": "利用可能なコンテキストウィンドウに基づいてモデルをスコアします。推定リクエスト長より小さいコンテキストウィンドウを持つモデルに0を割り当て、切り詰めエラーを防ぎます。",
@@ -231,7 +232,8 @@
         "budget-remaining": "すべての構成済み制限全体の残りの予算ヘッドルームに基づいてモデルをスコアします。しきい値に達する前に残りの余裕が大きいモデルを優先し、消費を先回りして分散させます。",
         "semantic-intent": "埋め込みを使用してセマンティックインテントによってリクエストを分類し、候補プールをそのインテントにマップされたモデルに限定します。確実なマッチはプールをハードフィルターします。曖昧なマッチはトップ2プールをマージします。未知のリクエストはすべての候補をパススルーします。",
         "model-preference": "クライアントが特定のモデルをリクエストする場合(routerly/adaではない)、カスタマイズ可能なボーナススコアをそのモデルに授与します。設定が表現されていない場合、ポリシーは棄権します。リスト内の位置は、設定が他のポリシーに対してどの程度の重み付けをするかを制御します。",
-        "quota-first": "接続にまだ無料枠が残っているモデルを優先します。使い切ると、モデルは基本スコアになるか、最後の手段としてのみ試行されます。"
+        "quota-first": "接続にまだ無料枠が残っているモデルを優先します。使い切ると、モデルは基本スコアになるか、最後の手段としてのみ試行されます。",
+        "decision": "意思決定モデルがリクエストに対して各候補を採点します。確信がない場合や応答がない場合、このポリシーは関与しません。"
       },
       "selectModel": "モデルを選択",
       "context": {
@@ -259,7 +261,12 @@
         "minSamples": "最小サンプル数",
         "pseudoCounts": "擬似カウント",
         "yes": "はい",
-        "no": "いいえ"
+        "no": "いいえ",
+        "mode": "モード",
+        "modeModels": "モデル",
+        "model": "モデル",
+        "timeoutMs": "最大待機時間（ms）",
+        "minConfidence": "最低信頼度"
       },
       "quotaFirst": {
         "onExhausted": "無料枠が尽きたとき",
@@ -4103,7 +4110,9 @@
         "routing-llm": "ルーティングLLM",
         "guardrail": "ガードレール",
         "semantic-intent": "セマンティックインテント",
-        "call-config": "呼び出し設定"
+        "call-config": "呼び出し設定",
+        "decision-policy": "判定ポリシー",
+        "ranking-decision": "判定モデルによるランキング"
       },
       "passthrough": "プライバシー要件が有効な間はPassthrough転送は決して適格ではありません: クライアント自身の認証情報を使用するため、Routerlyはプラン、地域、保持を知ることができません。このルーター自身のモデルのみが適格です。",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

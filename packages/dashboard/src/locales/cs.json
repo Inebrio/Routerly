@@ -217,7 +217,8 @@
         "fairness": "Politika spravedlivosti",
         "cheapest": "Politika nejlevnějšího",
         "model-preference": "Politika preference modelu",
-        "quota-first": "Politika quota-first"
+        "quota-first": "Politika quota-first",
+        "decision": "Rozhodovací politika"
       },
       "descriptions": {
         "context": "Hodnotí modely na základě dostupného kontextového okna. Přiřadí 0 modelům, jejichž kontextové okno je menší než odhadovaná délka požadavku, čímž se předchází chybám z oříznutí.",
@@ -231,7 +232,8 @@
         "budget-remaining": "Hodnotí modely na základě zbývající rezervy rozpočtu ve všech nastavených limitech. Preferuje modely s větší rezervou před dosažením prahové hodnoty, čímž proaktivně rozkládá spotřebu.",
         "semantic-intent": "Klasifikuje požadavek podle sémantického záměru pomocí embeddingů, poté omezí pool kandidátů na modely mapované na tento záměr. Jisté shody pool tvrdě filtrují; nejednoznačné shody sloučí dva nejlepší pooly; neznámé požadavky propustí všechny kandidáty.",
         "model-preference": "Když klient požaduje konkrétní model (nikoli routerly/ada), udělí tomuto modelu konfigurovatelný bonus ke skóre. Když není vyjádřena žádná preference, politika se zdrží hlasování. Pozice v seznamu určuje, jak velkou váhu má preference oproti ostatním politikám.",
-        "quota-first": "Upřednostňuje modely, jejichž připojení má ještě bezplatnou kvótu. Po vyčerpání dostane model základní skóre nebo se zkusí jen jako poslední možnost."
+        "quota-first": "Upřednostňuje modely, jejichž připojení má ještě bezplatnou kvótu. Po vyčerpání dostane model základní skóre nebo se zkusí jen jako poslední možnost.",
+        "decision": "Rozhodovací model hodnotí každého kandidáta vzhledem k požadavku. Pokud si není jistý nebo neodpoví, politika nezasahuje."
       },
       "selectModel": "Vybrat model",
       "context": {
@@ -259,7 +261,12 @@
         "minSamples": "Minimální počet vzorků",
         "pseudoCounts": "Pseudopočty",
         "yes": "ano",
-        "no": "ne"
+        "no": "ne",
+        "mode": "Režim",
+        "modeModels": "Modely",
+        "model": "Model",
+        "timeoutMs": "Čekat maximálně (ms)",
+        "minConfidence": "Minimální jistota"
       },
       "quotaFirst": {
         "onExhausted": "Když je bezplatná kvóta vyčerpána",
@@ -4103,7 +4110,9 @@
         "routing-llm": "Routing LLM",
         "guardrail": "Ochranný prvek",
         "semantic-intent": "Sémantický záměr",
-        "call-config": "Konfigurace volání"
+        "call-config": "Konfigurace volání",
+        "decision-policy": "Rozhodovací politika",
+        "ranking-decision": "Řazení rozhodovacím modelem"
       },
       "passthrough": "Passthrough přesměrování není nikdy způsobilé, dokud jsou aktivní požadavky na ochranu soukromí: používá klientovy vlastní přihlašovací údaje, takže Routerly nemůže znát jeho plán, region ani uchovávání. Způsobilé jsou pouze modely tohoto routeru.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

@@ -269,6 +269,10 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Selectors still offer models that the save now refuses — router Routing tab, routing policies, ranking and routing profiles fixed with ROUT-898 (call configuration and rewrite already use the same builder). Still own options, offering every model: `SecurityRulesEditor.tsx`, `components/modelOptions.ts` (passthrough exceptions), experiments, token restrictions. What good looks like: `modelOptions` / `toModelOptions` with `keep`. Status: open (ROUT-899).
 - i18n — `models.page.status.reason.removed|deprecated` and `models.page.state.*` are still English in many locales (seen while translating the status labels). Status: open.
 
+## Added by ROUT-894 (decision routing policy, 26/11/2026)
+- Dashboard — a `decision` routing policy set by API or CLI has no form in the policies editor (name, description and effective settings are translated; the editor keeps its config on save). Evidence: `ALL_POLICY_TYPES` in `components/RoutingPoliciesEditor.tsx`. Status: open, covered by ROUT-896.
+- Privacy eligibility panel — intro, blocking warning and «Declare claims» are still in English in `de` (to count in the other locales). Evidence: `/opt/routerly/evidence/ROUT-894/dev/privacy-ruoli-de-dark.png`. Found ROUT-894. Status: open.
+
 ## Found during ROUT-898 (26/11/2026)
 
 - `modelOptions(models, 'chat', ...)` keeps embedding models: the llm routing policy selector offers them (seen in ROUT-898 Test, not caused by it). Where: `packages/dashboard/src/utils/models.ts`, `RoutingPoliciesEditor.tsx`.
@@ -284,5 +288,8 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - The back-link header of create/edit pages is inline markup repeated in MCP server, notification channel and integration pages (shared `PageHeader` is ROUT-873). Status: open.
 
 - The whole `mcpServers.*` namespace (and part of the other newer namespaces) is still English in about 39 locales. ROUT-878 translated only the strings it reuses (`common.headerRows.*`, `settings.integrations.*`). Where: `packages/dashboard/src/locales`. Status: open.
+- i18n — router › Routing in `it`: «No routing policies configured.» is hard-coded English in `components/RoutingPoliciesEditor.tsx` (the embedding section was translated with ROUT-898). Evidence: `/opt/routerly/evidence/ROUT-894/dev2/router-routing-it-dark.png`. Found ROUT-894. Status: open.
+- Tests — `test/docs-version.test.ts` copies the whole `docs/` tree and takes about 170 s alone; in the full suite on a loaded machine it exceeds its 300 s timeout (seen with ROUT-894, load ~10; passes alone, 6/6). Good looks like: a small fixture tree. Status: open.
+
 - i18n — `routers.routing.embeddingModels.*` (embedding section of the router Routing tab) is still English in 37 locales; Italian translated with ROUT-898. Where: `packages/dashboard/src/locales`. Status: open.
 - `btn-ghost` is used as a button class but does not exist in `index.css` (the button renders with the browser default look); fixed on the embedding rows with ROUT-898, other uses to check. Where: `grep -rn btn-ghost packages/dashboard/src`. Status: open.

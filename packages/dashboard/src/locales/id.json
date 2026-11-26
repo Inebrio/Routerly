@@ -217,7 +217,8 @@
         "fairness": "Kebijakan Keadilan",
         "cheapest": "Kebijakan Termurah",
         "model-preference": "Kebijakan Preferensi Model",
-        "quota-first": "Kebijakan quota-first"
+        "quota-first": "Kebijakan quota-first",
+        "decision": "Kebijakan keputusan"
       },
       "descriptions": {
         "context": "Mencetak model berdasarkan jendela konteks yang tersedia. Memberikan 0 ke model yang jendela konteksnya lebih kecil dari panjang permintaan yang diperkirakan, mencegah kesalahan pemotongan.",
@@ -231,7 +232,8 @@
         "budget-remaining": "Mencetak model berdasarkan ruang anggaran tersisa di seluruh batas yang dikonfigurasi. Lebih memilih model dengan lebih banyak ruang sebelum ambang mereka tercapai, menyebarkan konsumsi secara proaktif.",
         "semantic-intent": "Mengklasifikasikan permintaan berdasarkan intent semantik menggunakan embedding, kemudian membatasi pool kandidat ke model yang dipetakan ke intent tersebut. Kecocokan percaya diri menyaring pool dengan keras; kecocokan ambigu menggabungkan top-2 pool; permintaan tidak dikenal melewatkan semua kandidat.",
         "model-preference": "Ketika klien meminta model spesifik (bukan routerly/ada), memberikan skor bonus yang dapat dikonfigurasi ke model tersebut. Ketika tidak ada preferensi yang dinyatakan, kebijakan menjauh. Posisi dalam daftar mengontrol seberapa banyak preferensi berinvestasi melawan kebijakan lain.",
-        "quota-first": "Mengutamakan model yang koneksinya masih punya kuota gratis. Saat habis, model mendapat skor dasar atau hanya dicoba sebagai pilihan terakhir."
+        "quota-first": "Mengutamakan model yang koneksinya masih punya kuota gratis. Saat habis, model mendapat skor dasar atau hanya dicoba sebagai pilihan terakhir.",
+        "decision": "Model keputusan menilai setiap kandidat untuk permintaan. Jika tidak yakin atau tidak menjawab, kebijakan tidak ikut campur."
       },
       "selectModel": "Pilih model",
       "context": {
@@ -259,7 +261,12 @@
         "minSamples": "Sampel minimum",
         "pseudoCounts": "Pseudo-hitungan",
         "yes": "ya",
-        "no": "tidak"
+        "no": "tidak",
+        "mode": "Mode",
+        "modeModels": "Model",
+        "model": "Model",
+        "timeoutMs": "Tunggu paling lama (ms)",
+        "minConfidence": "Keyakinan minimum"
       },
       "quotaFirst": {
         "onExhausted": "Saat kuota gratis habis",
@@ -4103,7 +4110,9 @@
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
         "semantic-intent": "Niat semantik",
-        "call-config": "Konfigurasi panggilan"
+        "call-config": "Konfigurasi panggilan",
+        "decision-policy": "Kebijakan keputusan",
+        "ranking-decision": "Pemeringkatan dengan model keputusan"
       },
       "passthrough": "Pengalihan Passthrough tidak pernah layak saat persyaratan privasi aktif: ini menggunakan kredensial klien sendiri, jadi Routerly tidak dapat mengetahui rencana, wilayah, atau retensinya. Hanya model router ini sendiri yang layak.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

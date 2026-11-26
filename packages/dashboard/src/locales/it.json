@@ -217,7 +217,8 @@
         "fairness": "Policy di equità",
         "cheapest": "Policy modello più economico",
         "model-preference": "Policy preferenza modello",
-        "quota-first": "Policy quota-first"
+        "quota-first": "Policy quota-first",
+        "decision": "Policy decisionale"
       },
       "descriptions": {
         "context": "Valuta i modelli in base alla finestra di contesto disponibile. Assegna 0 ai modelli la cui finestra di contesto è inferiore alla lunghezza stimata della richiesta, per evitare errori di troncamento.",
@@ -231,7 +232,8 @@
         "budget-remaining": "Valuta i modelli in base al margine di budget residuo su tutti i limiti configurati. Favorisce i modelli con più margine prima di raggiungere le loro soglie, distribuendo il consumo in modo proattivo.",
         "semantic-intent": "Classifica la richiesta per intent semantico usando gli embedding, poi restringe il pool di candidati ai modelli associati a quell'intent. Le corrispondenze certe filtrano il pool in modo rigido; quelle ambigue uniscono i primi due pool; le richieste sconosciute lasciano passare tutti i candidati.",
         "model-preference": "Se il client richiede un modello specifico (diverso da routerly/ada), assegna a quel modello un bonus configurabile. Se non viene espressa alcuna preferenza, la policy non interviene. La posizione nella lista determina quanto pesa la preferenza rispetto alle altre policy.",
-        "quota-first": "Preferisce i modelli la cui connessione ha ancora quota gratuita. A quota esaurita il modello riceve il punteggio base oppure è tentato solo come ultima scelta."
+        "quota-first": "Preferisce i modelli la cui connessione ha ancora quota gratuita. A quota esaurita il modello riceve il punteggio base oppure è tentato solo come ultima scelta.",
+        "decision": "Un modello decisionale valuta ogni candidato rispetto alla richiesta. Se è incerto o non risponde, la policy non interviene."
       },
       "selectModel": "Seleziona modello",
       "context": {
@@ -259,7 +261,12 @@
         "minSamples": "Campioni minimi",
         "pseudoCounts": "Pseudo-conteggi",
         "yes": "sì",
-        "no": "no"
+        "no": "no",
+        "mode": "Modalità",
+        "modeModels": "Modelli",
+        "model": "Modello",
+        "timeoutMs": "Attendi al massimo (ms)",
+        "minConfidence": "Sicurezza minima"
       },
       "quotaFirst": {
         "onExhausted": "A quota gratuita esaurita",
@@ -4103,7 +4110,9 @@
         "routing-llm": "LLM di routing",
         "guardrail": "Guardrail",
         "semantic-intent": "Intento semantico",
-        "call-config": "Configurazione delle chiamate"
+        "call-config": "Configurazione delle chiamate",
+        "decision-policy": "Policy decisionale",
+        "ranking-decision": "Classifica con modello decisionale"
       },
       "passthrough": "Il passthrough non è mai idoneo con requisiti di privacy attivi: usa la credenziale del client, quindi Routerly non conosce piano, regione o conservazione. Sono idonei solo i modelli propri del router.",
       "intro": "Ogni destinazione è verificata sui requisiti qui sopra con i claim privacy dichiarati sulla sua connessione o sul suo modello. Un claim sconosciuto non soddisfa mai un requisito.",

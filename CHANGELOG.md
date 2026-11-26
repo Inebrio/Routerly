@@ -11,6 +11,10 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Added
+
+- **`decision` routing policy** (ROUT-894): a decision model scores every candidate of the router in one call (name, routing guidance, capabilities) and the scores weigh in the ranking like any other policy. Config `{ mode: "models", model, fallbackModelIds?, minConfidence? (default 0.6), timeoutMs? }`, nothing on by default. It abstains (`uncertain`, `unavailable`, `skipped`) and never fails the request; calls are `routing` usage records. API: router and routing profile writes answer `400 validation_failed` with `fields` on an invalid config; privacy diagnostics gain the roles `decision-policy` and `ranking-decision`; trace `policy:result:decision` carries `score` and `confidence`, plus `decision-policy:result`. CLI: `router routing policy enable <router> decision --config …`; `policy list` and `router show` print models as a comma list and the threshold in force. Dashboard: the two new role names in the privacy table; name, description and effective settings of the policy are translated in every language (no editor yet).
+
 ### Fixed
 
 - Router and routing selectors (ROUT-898): they offer only models that receive traffic (not disabled, new, unavailable, orphan, or on a disabled connection). A value already saved that receives no traffic stays visible with a warning badge, one help line and a link to Models or Connections, and a save keeps it. Replaces the «(Disabled)/(Unavailable)» suffix of the Routing tab (ROUT-437). Covers target and embedding models, the `llm` and `semantic-intent` policies, the ranking decision model and the routing profile form; a new `llm` policy leaves non routable defaults out. A model list that cannot be read now says so instead of looking empty.

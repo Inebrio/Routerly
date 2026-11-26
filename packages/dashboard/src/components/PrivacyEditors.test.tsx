@@ -199,6 +199,13 @@ describe('PrivacyEligibilityTable', () => {
     render(<PrivacyEligibilityTable diag={diag({ destinations: [] })} loading={false} error="" />);
     expect(screen.getByText(t('privacy.eligibility.empty'))).toBeInTheDocument();
   });
+  it('names the decision roles in words, not with the raw key (ROUT-894)', () => {
+    render(<PrivacyEligibilityTable loading={false} error="" diag={diag({
+      destinations: [dest({ role: 'decision-policy' }), dest({ modelId: 'm2', role: 'ranking-decision' })],
+    })} />);
+    expect(screen.getByRole('cell', { name: 'Decision policy' })).toBeInTheDocument();
+    expect(screen.getByRole('cell', { name: 'Decision-model ranking' })).toBeInTheDocument();
+  });
   it('renders eligible and excluded rows with reasons and expired marker', () => {
     render(<PrivacyEligibilityTable loading={false} error="" diag={diag({
       destinations: [
