@@ -578,6 +578,12 @@
       "primary": "pangunahing",
       "reserveLabel": "reserba {{n}}",
       "remove": "Alisin ang modelo"
+    },
+    "headerRows": {
+      "name": "Pangalan ng header",
+      "value": "Halaga ng header",
+      "stored": "Naka-save – iwang blangko para panatilihin",
+      "add": "Magdagdag ng header"
     }
   },
   "profile": {
@@ -1266,7 +1272,6 @@
         "sampleRateHint": "Ang 1 ay nag-export ng bawat request, ang 0.1 ay isa sa sampu."
       },
       "optional": "(opsyonal)",
-      "headersHint": "(opsyonal, isa kada linya: Key: Value)",
       "fields": {
         "prometheus": {
           "bearerToken": "Bearer Token",
@@ -1313,20 +1318,64 @@
         "loadFailed": "Nabigong i-load ang mga integration",
         "updateFailed": "Nabigong i-update ang integration",
         "saveFailed": "Nabigong i-save ang integration",
-        "deleteFailed": "Nabigong burahin ang integration"
+        "deleteFailed": "Nabigong burahin ang integration",
+        "notFound": "Wala ang integration na ito o nabura na."
       },
       "empty": "Walang nakakonfigureng integration pa.",
       "enabled": "Pinagana",
       "testing": "Sinusuri…",
       "test": "Test",
-      "removeConfirm": "Alisin?",
-      "remove": "Alisin",
-      "cancel": "Kanselahin",
-      "removeTooltip": "Alisin ang integration",
       "saving": "Sine-save…",
       "save": "I-save",
       "addButton": "Magdagdag ng Integration",
-      "noPermission": "Wala kang pahintulot upang makita ang mga integrasyon."
+      "noPermission": "Wala kang pahintulot upang makita ang mga integrasyon.",
+      "intro": "Ipadala ang mga metric ng Routerly at mga trace ng request sa iyong mga monitoring tool.",
+      "columns": {
+        "type": "Uri",
+        "destination": "Destinasyon",
+        "traces": "Mga trace",
+        "state": "Katayuan"
+      },
+      "notInUse": "Hindi ginagamit: ginagamit ng /metrics ang unang Prometheus integration.",
+      "tracesState": {
+        "on": "Naka-on ({{percent}}%)",
+        "off": "Naka-off",
+        "unavailable": "Hindi available"
+      },
+      "confirmDelete": "Burahin ang {{type}} integration papunta sa {{destination}}? Hihinto ang Routerly sa pagpapadala ng data rito.",
+      "form": {
+        "pickTitle": "Magdagdag ng integration",
+        "pickSubtitle": "Piliin kung saan ipapadala ang data.",
+        "titleNew": "Bagong {{type}} integration",
+        "alreadyConfigured": "Naka-configure na.",
+        "openExisting": "Buksan",
+        "testSaved": "I-save ang mga pagbabago para masubukan: ang naka-save na configuration ang ginagamit ng pagsubok.",
+        "willBeRemoved": "Aalisin kapag nag-save ka",
+        "undo": "Bawiin"
+      },
+      "testResult": {
+        "metrics_enabled": "Naka-on ang Prometheus metrics endpoint.",
+        "disabled": "Naka-off ang integration na ito.",
+        "reachable": "Sumagot ang destinasyon.",
+        "accepted": "Tinanggap ng destinasyon ang pagsubok na pagsulat.",
+        "key_valid": "Wasto ang API key.",
+        "key_invalid": "Hindi wasto ang API key.",
+        "unauthorized": "Hindi wasto ang token.",
+        "forbidden": "Walang pahintulot sumulat ang token sa bucket na ito.",
+        "not_found": "Hindi nakita ang organisasyong “{{org}}” o bucket na “{{bucket}}”.",
+        "http_error": "Sumagot ang destinasyon ng HTTP {{status}}.",
+        "timeout": "Walang sagot sa takdang oras.",
+        "unreachable": "Hindi maabot ang destinasyon.",
+        "unknown": "Natapos ang pagsubok na may hindi kilalang resulta."
+      },
+      "edit": "I-edit",
+      "enable": "I-on",
+      "disable": "I-off",
+      "delete": "Burahin",
+      "state": {
+        "enabled": "Naka-on",
+        "disabled": "Naka-off"
+      }
     },
     "catalog": {
       "moveUp": "Ilipat pataas",
@@ -2695,19 +2744,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Naka-enable",
+        "disabled": "Naka-disable",
+        "new": "Bago",
+        "unavailable": "Hindi available",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "hindi available sa provider"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Naulila",
+        "orphanHint": "Wala na ang koneksyon ng modelong ito. Hindi ito makakapag-route: alisin ito.",
         "usedBy": "Ginagamit ng: {{routers}}",
-        "byTest": "natukoy ng test"
+        "byTest": "natukoy ng test",
+        "connection_disabled": "Naka-disable ang koneksyon",
+        "connectionDisabledHint": "Naka-disable ang koneksyon ng modelong ito: wala itong natatanggap na traffic. I-enable ang koneksyon."
       },
       "state": {
         "enable": "Enable",
@@ -4149,10 +4200,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",
@@ -4231,5 +4278,8 @@
     "noneVerified": "Walang na-verify na modelo ang catalog na ito: walang iminumungkahing modelo. Maaari pa ring magdagdag ng mga modelo mula sa listahang inaalok mismo ng provider.",
     "propose": "Magmungkahi ng modelo",
     "syncNotVerified": "{{count}} modelo ng catalog ang hindi na-verify at hindi iminungkahi."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Hindi makakatanggap ng traffic ang mga modelong ito: {{models}}. I-enable ang mga ito sa Mga Modelo o pumili ng iba."
   }
 }

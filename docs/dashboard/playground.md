@@ -88,7 +88,9 @@ Built from the `trace:recap` entry the service writes when the request finishes.
 It carries the outcome (`ok`, `blocked`, `error`), the model and provider, the
 duration and cost, the token counts, and one section each for guardrails, PII,
 optimizers and router overhead -- each shown only when that part of the pipeline
-did something. A blocked turn is never empty: there is no completion, but the
+did something. Router overhead counts every call Routerly made on its own
+(routing and guardrail models, decision models) and shows `—` as cost when one
+of them has no known price. A blocked turn is never empty: there is no completion, but the
 card still reports which rule blocked it and what the judge calls cost.
 
 ### Trace log

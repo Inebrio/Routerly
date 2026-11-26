@@ -1,0 +1,132 @@
+import { isDecisionModel, type ModelConfig, type PrivacyRequirements, type RouterConfig, type RouterToken, type TraceEntry } from '@routerly/shared';
+import { listEffectiveModels } from '../provider/list-effective.js';
+import { evaluatePrivacy, isActive, mergeRequirements, resolvePrivacyRequirements } from '../routing/privacy.js';
+import { trackUsage } from '../usage/tracker.js';
+import { decideSafe, decisionTraceEntry } from './dispatch.js';
+import type { DecisionQuestion, DecisionResult, SafeDecision } from './types.js';
+
+/** One model tried by `decideWithReserves`, in order. */
+export interface DecisionAttempt { model: string; status: 'ok' | 'failed' | 'timeout' | 'skipped'; reason?: string; latencyMs: number }
+
+export interface DecisionCallEnv {
+  routerId: string;
+  token?: RouterToken | undefined;
+  traceId?: string | undefined;
+  orchestratorId?: string | undefined;
+}
+
+/**
+ * The one usage record of a decision call (`callType: 'routing'`: Routerly's own cost, never the client's spend).
+ * An error, timeout or abort has no answer: 0 tokens. Never throws; callers do not await it, so the write never
+ * eats into the time budget of an attempt.
+ */
+export async function trackDecisionCall(model: ModelConfig, outcome: SafeDecision, env: DecisionCallEnv, track: typeof trackUsage = trackUsage): Promise<void> {
+  try {
+    await track({
+      routerId: env.routerId,
+      model,
+      inputTokens: outcome.ok ? outcome.result.inputTokens : 0,
+      outputTokens: outcome.ok ? outcome.result.outputTokens : 0,
+      latencyMs: outcome.ok ? outcome.result.latencyMs : outcome.latencyMs,
+      outcome: outcome.ok ? 'success' : 'error',
+      ...(outcome.ok ? {} : { errorMessage: outcome.error }),
+      callType: 'routing',
+      ...(env.traceId !== undefined ? { traceId: env.traceId } : {}),
+      ...(env.token?.id ? { tokenId: env.token.id } : {}),
+      ...(env.orchestratorId ? { orchestratorId: env.orchestratorId } : {}),
+    });
+  } catch {
+    // A failed write of the record must never fail the client request.
+  }
+}
+
+export interface DecideReservesEnv<T> {
+  router: RouterConfig;
+  token?: RouterToken | undefined;
+  traceId?: string | undefined;
+  privacy?: PrivacyRequirements | undefined;
+  orchestratorId?: string | undefined;
+  /** Total wait for all the models together. */
+  timeoutMs: number;
+  emit?: ((entry: TraceEntry) => void) | undefined;
+  log?: { warn: (obj: object, msg?: string) => void } | undefined;
+  /** Turns the answers into what the caller needs; a refusal counts as a failed attempt and the next model is asked. */
+  interpret: (result: DecisionResult) => { ok: true; value: T } | { ok: false; reason: string };
+  /** Test seams. */
+  deps?: {
+    decide?: typeof decideSafe;
+    models?: () => Promise<ModelConfig[]>;
+    track?: typeof trackUsage;
+    requirements?: typeof resolvePrivacyRequirements;
+  } | undefined;
+}
+
+export type DecideReservesOutcome<T> =
+  | { ok: true; model: string; result: DecisionResult; value: T; attempts: DecisionAttempt[]; latencyMs: number }
+  | { ok: false; message: string; attempts: DecisionAttempt[]; latencyMs: number };
+
+/**
+ * Asks a decision model, then its reserves in order: models not found, not decisional or not allowed by the privacy
+ * requirements are skipped, the time budget is shared among the models left, every call is traced and recorded.
+ * Never throws.
+ */
+export async function decideWithReserves<T>(
+  ids: string[],
+  state: string,
+  questions: Record<string, DecisionQuestion>,
+  env: DecideReservesEnv<T>,
+): Promise<DecideReservesOutcome<T>> {
+  const t0 = Date.now();
+  const attempts: DecisionAttempt[] = [];
+  let lastMessage = 'no decision model configured';
+  try {
+    const decide = env.deps?.decide ?? decideSafe;
+    const all = await (env.deps?.models ?? listEffectiveModels)();
+    const requirements = mergeRequirements(await (env.deps?.requirements ?? resolvePrivacyRequirements)(env.router), env.privacy);
+    // Stored data may repeat a model: asking it twice would repeat the failure and waste time.
+    const models = [...new Set(ids)];
+
+    for (let i = 0; i < models.length; i++) {
+      const remaining = env.timeoutMs - (Date.now() - t0);
+      if (remaining <= 0) break;
+      const a0 = Date.now();
+      const id = models[i]!;
+      const model = all.find(m => m.id === id);
+      if (!model || !isDecisionModel(model)) {
+        lastMessage = model ? `model ${id} is not a decision model` : `model ${id} not found`;
+        attempts.push({ model: id, status: 'skipped', reason: lastMessage, latencyMs: 0 });
+        continue;
+      }
+      if (isActive(requirements)) {
+        const { eligible, reasons } = evaluatePrivacy(model.effectivePrivacy, requirements);
+        if (!eligible) {
+          lastMessage = `privacy_ineligible: ${model.id} (${reasons.join(', ')})`;
+          attempts.push({ model: model.id, status: 'skipped', reason: lastMessage, latencyMs: 0 });
+          continue;
+        }
+      }
+      // Each attempt gets an equal share of what is left, so the client never waits longer than the whole budget.
+      const attemptMs = Math.min(remaining, Math.max(500, Math.floor(remaining / (models.length - i))));
+      const outcome = await decide(model, state, questions, { timeoutMs: attemptMs });
+      env.emit?.(decisionTraceEntry(model, outcome));
+      void trackDecisionCall(model, outcome, { routerId: env.router.id, token: env.token, traceId: env.traceId, orchestratorId: env.orchestratorId }, env.deps?.track);
+      if (!outcome.ok) {
+        lastMessage = outcome.error;
+        attempts.push({ model: model.id, status: outcome.timedOut ? 'timeout' : 'failed', ...(outcome.timedOut ? {} : { reason: outcome.error }), latencyMs: Date.now() - a0 });
+        env.log?.warn({ model: model.id, error: outcome.error }, 'decision model attempt failed');
+        continue;
+      }
+      const read = env.interpret(outcome.result);
+      if (!read.ok) {
+        lastMessage = read.reason;
+        attempts.push({ model: model.id, status: 'failed', reason: lastMessage, latencyMs: Date.now() - a0 });
+        continue;
+      }
+      attempts.push({ model: model.id, status: 'ok', latencyMs: Date.now() - a0 });
+      return { ok: true, model: model.id, result: outcome.result, value: read.value, attempts, latencyMs: Date.now() - t0 };
+    }
+  } catch (err) {
+    lastMessage = err instanceof Error ? err.message : String(err);
+  }
+  return { ok: false, message: lastMessage, attempts, latencyMs: Date.now() - t0 };
+}

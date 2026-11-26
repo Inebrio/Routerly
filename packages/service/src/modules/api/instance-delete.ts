@@ -1,24 +1,14 @@
 import type { ModelUsage } from '@routerly/shared';
 import { readConfig, writeConfig } from '../config/loader.js';
+import { LABEL_KEYS, mentions } from './model-refs.js';
 
 export type InstanceDeleteResult =
   | { ok: true; detached: ModelUsage[] }
   | { ok: false; status: 404 | 409; body: Record<string, unknown> };
 
-/** Keys that name an entity, never a model reference. */
-const LABEL_KEYS = new Set(['id', 'name', 'label', 'description', 'slug']);
 /** Scalar slots that point at one model, and the sibling fallback lists that can take over. */
 const MODEL_SLOTS = ['model', 'modelId', 'embeddingModelId', 'routingModelId'];
 const FALLBACK_LISTS = ['fallbackModelIds', 'fallbackRoutingModelIds'];
-
-function mentions(value: unknown, ids: Set<string>): boolean {
-  if (typeof value === 'string') return ids.has(value);
-  if (Array.isArray(value)) return value.some(v => mentions(v, ids));
-  if (value && typeof value === 'object') {
-    return Object.entries(value).some(([k, v]) => !LABEL_KEYS.has(k) && mentions(v, ids));
-  }
-  return false;
-}
 
 function isRef(value: unknown, ids: Set<string>): boolean {
   if (typeof value === 'string') return ids.has(value);

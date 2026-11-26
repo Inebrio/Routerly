@@ -396,6 +396,23 @@ describe('ModelsPage — conformance (ROUT-713)', () => {
   });
 });
 
+describe('ModelsPage — connection disabled (ROUT-897)', () => {
+  it('shows the state as a badge and filters on it, agreeing with the enabled filter', async () => {
+    mockGetModels.mockResolvedValue([makeModel({ id: 'parked-model', connectionEnabled: false }), makeModel()]);
+    renderPage('?status=connection_disabled');
+    await waitFor(() => screen.getByText('parked-model'));
+    expect(screen.queryByText('gpt-4o')).toBeNull();
+    expect(screen.getByTitle(/connection of this model is disabled/i)).toHaveTextContent('Connection disabled');
+  });
+
+  it('leaves it out of the enabled filter', async () => {
+    mockGetModels.mockResolvedValue([makeModel({ id: 'parked-model', connectionEnabled: false }), makeModel()]);
+    renderPage('?status=enabled');
+    await waitFor(() => screen.getByText('gpt-4o'));
+    expect(screen.queryByText('parked-model')).toBeNull();
+  });
+});
+
 describe('ModelsPage — delete with ConfirmDialog (orphans only)', () => {
   it('shows confirm dialog when delete button clicked', async () => {
     mockGetModels.mockResolvedValue([makeModel({ orphan: true })]);

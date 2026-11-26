@@ -578,6 +578,12 @@
       "primary": "primær",
       "reserveLabel": "reserve {{n}}",
       "remove": "Fjern model"
+    },
+    "headerRows": {
+      "name": "Headernavn",
+      "value": "Headerværdi",
+      "stored": "Gemt – lad stå tomt for at beholde",
+      "add": "Tilføj header"
     }
   },
   "profile": {
@@ -1266,7 +1272,6 @@
         "sampleRateHint": "1 eksporterer hver forespørgsel, 0,1 én ud af ti."
       },
       "optional": "(valgfrit)",
-      "headersHint": "(valgfrit, én pr. linje: Key: Value)",
       "fields": {
         "prometheus": {
           "bearerToken": "Bearer Token",
@@ -1313,20 +1318,64 @@
         "loadFailed": "Kunne ikke indlæse integrationer",
         "updateFailed": "Kunne ikke opdatere integration",
         "saveFailed": "Kunne ikke gemme integration",
-        "deleteFailed": "Kunne ikke slette integration"
+        "deleteFailed": "Kunne ikke slette integration",
+        "notFound": "Denne integration findes ikke eller er blevet slettet."
       },
       "empty": "Ingen integrationer konfigureret endnu.",
       "enabled": "Aktiveret",
       "testing": "Tester…",
       "test": "Test",
-      "removeConfirm": "Fjern?",
-      "remove": "Fjern",
-      "cancel": "Annuller",
-      "removeTooltip": "Fjern integration",
       "saving": "Gemmer…",
       "save": "Gem",
       "addButton": "Tilføj integration",
-      "noPermission": "Du har ikke tilladelse til at se integrationer."
+      "noPermission": "Du har ikke tilladelse til at se integrationer.",
+      "intro": "Send Routerlys målinger og sporinger af forespørgsler til dine overvågningsværktøjer.",
+      "columns": {
+        "type": "Type",
+        "destination": "Destination",
+        "traces": "Sporinger",
+        "state": "Tilstand"
+      },
+      "notInUse": "Bruges ikke: /metrics bruger den første Prometheus-integration.",
+      "tracesState": {
+        "on": "Til ({{percent}} %)",
+        "off": "Fra",
+        "unavailable": "Ikke tilgængelige"
+      },
+      "confirmDelete": "Slet {{type}}-integrationen til {{destination}}? Routerly holder op med at sende data dertil.",
+      "form": {
+        "pickTitle": "Tilføj en integration",
+        "pickSubtitle": "Vælg, hvor dataene skal sendes hen.",
+        "titleNew": "Ny {{type}}-integration",
+        "alreadyConfigured": "Allerede konfigureret.",
+        "openExisting": "Åbn den",
+        "testSaved": "Gem ændringerne for at teste dem: testen bruger den gemte konfiguration.",
+        "willBeRemoved": "Fjernes, når du gemmer",
+        "undo": "Fortryd"
+      },
+      "testResult": {
+        "metrics_enabled": "Prometheus-endepunktet for målinger er slået til.",
+        "disabled": "Denne integration er slået fra.",
+        "reachable": "Destinationen svarede.",
+        "accepted": "Destinationen accepterede en testskrivning.",
+        "key_valid": "API-nøglen er gyldig.",
+        "key_invalid": "API-nøglen er ikke gyldig.",
+        "unauthorized": "Tokenet er ikke gyldigt.",
+        "forbidden": "Tokenet har ikke skrivetilladelse til denne bucket.",
+        "not_found": "Organisationen “{{org}}” eller bucketten “{{bucket}}” blev ikke fundet.",
+        "http_error": "Destinationen svarede med HTTP {{status}}.",
+        "timeout": "Intet svar i tide.",
+        "unreachable": "Destinationen kan ikke nås.",
+        "unknown": "Testen sluttede med et ukendt resultat."
+      },
+      "edit": "Rediger",
+      "enable": "Slå til",
+      "disable": "Slå fra",
+      "delete": "Slet",
+      "state": {
+        "enabled": "Til",
+        "disabled": "Fra"
+      }
     },
     "catalog": {
       "moveUp": "Flyt op",
@@ -2695,19 +2744,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Aktiveret",
+        "disabled": "Deaktiveret",
+        "new": "Ny",
+        "unavailable": "Ikke tilgængelig",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "ikke tilgængelig hos leverandøren"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Forældreløs",
+        "orphanHint": "Forbindelsen til denne model findes ikke længere. Den kan ikke route: fjern den.",
         "usedBy": "Brugt af: {{routers}}",
-        "byTest": "fundet af test"
+        "byTest": "fundet af test",
+        "connection_disabled": "Forbindelse deaktiveret",
+        "connectionDisabledHint": "Denne models forbindelse er deaktiveret: den modtager ingen trafik. Aktivér forbindelsen."
       },
       "state": {
         "enable": "Enable",
@@ -4149,10 +4200,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",
@@ -4231,5 +4278,8 @@
     "noneVerified": "Dette katalog har ingen verificerede modeller: ingen model foreslås. Du kan stadig tilføje modeller fra den liste, udbyderen selv tilbyder.",
     "propose": "Foreslå en model",
     "syncNotVerified": "{{count}} katalogmodeller er ikke verificerede og blev ikke foreslået."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Disse modeller kan ikke modtage trafik: {{models}}. Aktivér dem under Modeller, eller vælg andre."
   }
 }

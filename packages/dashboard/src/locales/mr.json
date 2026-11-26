@@ -578,6 +578,12 @@
       "primary": "मुख्य",
       "reserveLabel": "राखीव {{n}}",
       "remove": "मॉडेल काढा"
+    },
+    "headerRows": {
+      "name": "हेडरचे नाव",
+      "value": "हेडरचे मूल्य",
+      "stored": "जतन केलेले – ठेवण्यासाठी रिकामे सोडा",
+      "add": "हेडर जोडा"
     }
   },
   "profile": {
@@ -1266,7 +1272,6 @@
         "sampleRateHint": "1 प्रत्येक विनंती निर्यात करतो, 0.1 दहाहून एक."
       },
       "optional": "(optional)",
-      "headersHint": "(वैकल्पिक, प्रति ओळ: की: मूल्य)",
       "fields": {
         "prometheus": {
           "bearerToken": "वाहक टोकन",
@@ -1313,20 +1318,64 @@
         "loadFailed": "एकीकरण लोड करणे अपयशी",
         "updateFailed": "एकीकरण अपडेट करणे अपयशी",
         "saveFailed": "एकीकरण सेव्ह करणे अपयशी",
-        "deleteFailed": "एकीकरण हटवणे अपयशी"
+        "deleteFailed": "एकीकरण हटवणे अपयशी",
+        "notFound": "हे एकत्रीकरण अस्तित्वात नाही किंवा हटवले आहे."
       },
       "empty": "अजून कोणतेही एकीकरण कॉन्फिगर केले नाही.",
       "enabled": "Enabled",
       "testing": "Testing…",
       "test": "Test",
-      "removeConfirm": "Remove?",
-      "remove": "Remove",
-      "cancel": "Cancel",
-      "removeTooltip": "एकीकरण काढून टाका",
       "saving": "Saving…",
       "save": "Save",
       "addButton": "एकीकरण जोडा",
-      "noPermission": "आपल्याकडे एकत्रीकरणे पाहण्याचा परवानगी नाही."
+      "noPermission": "आपल्याकडे एकत्रीकरणे पाहण्याचा परवानगी नाही.",
+      "intro": "Routerly चे मेट्रिक्स आणि विनंती ट्रेस तुमच्या देखरेख साधनांकडे पाठवा.",
+      "columns": {
+        "type": "प्रकार",
+        "destination": "गंतव्य",
+        "traces": "ट्रेस",
+        "state": "स्थिती"
+      },
+      "notInUse": "वापरात नाही: /metrics पहिले Prometheus एकत्रीकरण वापरते.",
+      "tracesState": {
+        "on": "सुरू ({{percent}}%)",
+        "off": "बंद",
+        "unavailable": "उपलब्ध नाही"
+      },
+      "confirmDelete": "{{destination}} कडील {{type}} एकत्रीकरण हटवायचे? Routerly त्याला डेटा पाठवणे थांबवेल.",
+      "form": {
+        "pickTitle": "एकत्रीकरण जोडा",
+        "pickSubtitle": "डेटा कुठे पाठवायचा ते निवडा.",
+        "titleNew": "नवीन {{type}} एकत्रीकरण",
+        "alreadyConfigured": "आधीच कॉन्फिगर केले आहे.",
+        "openExisting": "ते उघडा",
+        "testSaved": "तपासण्यासाठी बदल जतन करा: चाचणी जतन केलेले कॉन्फिगरेशन वापरते.",
+        "willBeRemoved": "जतन करताना काढले जाईल",
+        "undo": "पूर्ववत करा"
+      },
+      "testResult": {
+        "metrics_enabled": "Prometheus मेट्रिक्स एंडपॉइंट सुरू आहे.",
+        "disabled": "हे एकत्रीकरण बंद आहे.",
+        "reachable": "गंतव्याने उत्तर दिले.",
+        "accepted": "गंतव्याने चाचणी लेखन स्वीकारले.",
+        "key_valid": "API की वैध आहे.",
+        "key_invalid": "API की वैध नाही.",
+        "unauthorized": "टोकन वैध नाही.",
+        "forbidden": "टोकनला या bucket मध्ये लिहिण्याची परवानगी नाही.",
+        "not_found": "संस्था “{{org}}” किंवा bucket “{{bucket}}” आढळले नाही.",
+        "http_error": "गंतव्याने HTTP {{status}} सह उत्तर दिले.",
+        "timeout": "वेळेत उत्तर मिळाले नाही.",
+        "unreachable": "गंतव्यापर्यंत पोहोचता येत नाही.",
+        "unknown": "चाचणी अज्ञात निकालासह संपली."
+      },
+      "edit": "संपादित करा",
+      "enable": "सुरू करा",
+      "disable": "बंद करा",
+      "delete": "हटवा",
+      "state": {
+        "enabled": "सुरू",
+        "disabled": "बंद"
+      }
     },
     "catalog": {
       "moveUp": "वर हलवा",
@@ -2695,19 +2744,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "सक्षम",
+        "disabled": "अक्षम",
+        "new": "नवीन",
+        "unavailable": "अनुपलब्ध",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "प्रदात्याकडे उपलब्ध नाही"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "अनाथ",
+        "orphanHint": "या मॉडेलचे कनेक्शन आता अस्तित्वात नाही. ते रूट करू शकत नाही: ते काढून टाका.",
         "usedBy": "याचा वापर करणारे: {{routers}}",
-        "byTest": "चाचणीत आढळले"
+        "byTest": "चाचणीत आढळले",
+        "connection_disabled": "कनेक्शन अक्षम",
+        "connectionDisabledHint": "या मॉडेलचे कनेक्शन अक्षम आहे: त्याला कोणतीही रहदारी मिळत नाही. कनेक्शन सक्षम करा."
       },
       "state": {
         "enable": "Enable",
@@ -4149,10 +4200,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",
@@ -4231,5 +4278,8 @@
     "noneVerified": "या कॅटलॉगमध्ये कोणतेही सत्यापित मॉडेल नाही: कोणतेही मॉडेल सुचवले जात नाही. तरीही प्रोव्हायडर स्वतः देत असलेल्या यादीतून मॉडेल जोडता येतात.",
     "propose": "मॉडेल सुचवा",
     "syncNotVerified": "कॅटलॉगमधील {{count}} मॉडेल सत्यापित नाहीत आणि सुचवले गेले नाहीत."
+  },
+  "apiErrors": {
+    "model_not_selectable": "ही मॉडेल्स रहदारी स्वीकारू शकत नाहीत: {{models}}. त्यांना मॉडेल्समध्ये सक्षम करा किंवा दुसरी निवडा."
   }
 }

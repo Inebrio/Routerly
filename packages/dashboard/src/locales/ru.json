@@ -578,6 +578,12 @@
       "primary": "основная",
       "reserveLabel": "резерв {{n}}",
       "remove": "Удалить модель"
+    },
+    "headerRows": {
+      "name": "Имя заголовка",
+      "value": "Значение заголовка",
+      "stored": "Сохранено – оставьте пустым, чтобы не менять",
+      "add": "Добавить заголовок"
     }
   },
   "profile": {
@@ -1266,7 +1272,6 @@
         "sampleRateHint": "1 экспортирует каждый запрос, 0.1 один из десяти."
       },
       "optional": "(опционально)",
-      "headersHint": "(опционально, по одному в строке: ключ: значение)",
       "fields": {
         "prometheus": {
           "bearerToken": "Токен носителя",
@@ -1313,20 +1318,64 @@
         "loadFailed": "Не удалось загрузить интеграции",
         "updateFailed": "Не удалось обновить интеграцию",
         "saveFailed": "Не удалось сохранить интеграцию",
-        "deleteFailed": "Не удалось удалить интеграцию"
+        "deleteFailed": "Не удалось удалить интеграцию",
+        "notFound": "Эта интеграция не существует или удалена."
       },
       "empty": "Ещё не настроены интеграции.",
       "enabled": "Включено",
       "testing": "Тестирование…",
       "test": "Тест",
-      "removeConfirm": "Удалить?",
-      "remove": "Удалить",
-      "cancel": "Отмена",
-      "removeTooltip": "Удалить интеграцию",
       "saving": "Сохранение…",
       "save": "Сохранить",
       "addButton": "Добавить интеграцию",
-      "noPermission": "У вас нет прав для просмотра интеграций."
+      "noPermission": "У вас нет прав для просмотра интеграций.",
+      "intro": "Отправляйте метрики Routerly и трассировки запросов в свои системы мониторинга.",
+      "columns": {
+        "type": "Тип",
+        "destination": "Назначение",
+        "traces": "Трассировки",
+        "state": "Состояние"
+      },
+      "notInUse": "Не используется: /metrics использует первую интеграцию Prometheus.",
+      "tracesState": {
+        "on": "Включены ({{percent}}%)",
+        "off": "Выключены",
+        "unavailable": "Недоступны"
+      },
+      "confirmDelete": "Удалить интеграцию {{type}} с {{destination}}? Routerly перестанет отправлять туда данные.",
+      "form": {
+        "pickTitle": "Добавить интеграцию",
+        "pickSubtitle": "Выберите, куда отправлять данные.",
+        "titleNew": "Новая интеграция {{type}}",
+        "alreadyConfigured": "Уже настроено.",
+        "openExisting": "Открыть",
+        "testSaved": "Сохраните изменения, чтобы проверить их: проверка использует сохранённую конфигурацию.",
+        "willBeRemoved": "Будет удалено при сохранении",
+        "undo": "Вернуть"
+      },
+      "testResult": {
+        "metrics_enabled": "Конечная точка метрик Prometheus включена.",
+        "disabled": "Эта интеграция выключена.",
+        "reachable": "Получатель ответил.",
+        "accepted": "Получатель принял тестовую запись.",
+        "key_valid": "Ключ API действителен.",
+        "key_invalid": "Ключ API недействителен.",
+        "unauthorized": "Токен недействителен.",
+        "forbidden": "У токена нет права записи в этот бакет.",
+        "not_found": "Организация «{{org}}» или бакет «{{bucket}}» не найдены.",
+        "http_error": "Получатель ответил HTTP {{status}}.",
+        "timeout": "Ответ не получен вовремя.",
+        "unreachable": "Получатель недоступен.",
+        "unknown": "Проверка завершилась с неизвестным результатом."
+      },
+      "edit": "Изменить",
+      "enable": "Включить",
+      "disable": "Выключить",
+      "delete": "Удалить",
+      "state": {
+        "enabled": "Включена",
+        "disabled": "Выключена"
+      }
     },
     "catalog": {
       "moveUp": "Переместить вверх",
@@ -2695,19 +2744,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Включена",
+        "disabled": "Отключена",
+        "new": "Новая",
+        "unavailable": "Недоступна",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "не доступно у провайдера"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Без подключения",
+        "orphanHint": "Подключение этой модели больше не существует. Она не может маршрутизировать: удалите её.",
         "usedBy": "Используют: {{routers}}",
-        "byTest": "обнаружено тестом"
+        "byTest": "обнаружено тестом",
+        "connection_disabled": "Подключение отключено",
+        "connectionDisabledHint": "Подключение этой модели отключено: она не получает трафик. Включите подключение."
       },
       "state": {
         "enable": "Enable",
@@ -4149,10 +4200,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",
@@ -4231,5 +4278,8 @@
     "noneVerified": "В этом каталоге нет проверенных моделей: ни одна модель не предлагается. Модели по-прежнему можно добавить из списка, который предоставляет сам провайдер.",
     "propose": "Предложить модель",
     "syncNotVerified": "Моделей каталога без проверки: {{count}}. Они не были предложены."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Эти модели не могут получать трафик: {{models}}. Включите их на странице моделей или выберите другие."
   }
 }

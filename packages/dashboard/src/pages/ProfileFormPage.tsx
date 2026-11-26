@@ -167,7 +167,7 @@ export function ProfileFormPage() {
     setError('');
     try {
       if (isCreate) {
-        await createProfile({ kind, label: label.trim(), ...configBody() } as CreateProfileBody);
+        await createProfile({ kind, label: label.trim(), ...configBody(), ...(baseId ? { baseId } : {}) } as CreateProfileBody);
       } else {
         await updateProfile(id, { label: label.trim(), ...configBody() });
       }

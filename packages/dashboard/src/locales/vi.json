@@ -578,6 +578,12 @@
       "primary": "chính",
       "reserveLabel": "dự phòng {{n}}",
       "remove": "Xóa mô hình"
+    },
+    "headerRows": {
+      "name": "Tên header",
+      "value": "Giá trị header",
+      "stored": "Đã lưu – để trống để giữ nguyên",
+      "add": "Thêm header"
     }
   },
   "profile": {
@@ -1266,7 +1272,6 @@
         "sampleRateHint": "1 xuất mỗi yêu cầu, 0,1 một trong mười."
       },
       "optional": "(tùy chọn)",
-      "headersHint": "(tùy chọn, một trên mỗi dòng: Khóa: Giá trị)",
       "fields": {
         "prometheus": {
           "bearerToken": "Token nhà cung cấp",
@@ -1313,20 +1318,64 @@
         "loadFailed": "Không thể tải tích hợp",
         "updateFailed": "Không thể cập nhật tích hợp",
         "saveFailed": "Không thể lưu tích hợp",
-        "deleteFailed": "Không thể xóa tích hợp"
+        "deleteFailed": "Không thể xóa tích hợp",
+        "notFound": "Tích hợp này không tồn tại hoặc đã bị xóa."
       },
       "empty": "Chưa cấu hình tích hợp nào.",
       "enabled": "Được bật",
       "testing": "Đang thử…",
       "test": "Thử",
-      "removeConfirm": "Xóa?",
-      "remove": "Xóa",
-      "cancel": "Hủy",
-      "removeTooltip": "Xóa tích hợp",
       "saving": "Đang lưu…",
       "save": "Lưu",
       "addButton": "Thêm tích hợp",
-      "noPermission": "Bạn không có quyền xem các tích hợp."
+      "noPermission": "Bạn không có quyền xem các tích hợp.",
+      "intro": "Gửi số liệu của Routerly và vết yêu cầu đến công cụ giám sát của bạn.",
+      "columns": {
+        "type": "Loại",
+        "destination": "Đích đến",
+        "traces": "Vết",
+        "state": "Trạng thái"
+      },
+      "notInUse": "Không dùng: /metrics dùng tích hợp Prometheus đầu tiên.",
+      "tracesState": {
+        "on": "Bật ({{percent}}%)",
+        "off": "Tắt",
+        "unavailable": "Không có"
+      },
+      "confirmDelete": "Xóa tích hợp {{type}} đến {{destination}}? Routerly sẽ ngừng gửi dữ liệu đến đó.",
+      "form": {
+        "pickTitle": "Thêm tích hợp",
+        "pickSubtitle": "Chọn nơi gửi dữ liệu.",
+        "titleNew": "Tích hợp {{type}} mới",
+        "alreadyConfigured": "Đã được cấu hình.",
+        "openExisting": "Mở",
+        "testSaved": "Lưu thay đổi để thử: phép thử dùng cấu hình đã lưu.",
+        "willBeRemoved": "Sẽ bị gỡ khi bạn lưu",
+        "undo": "Hoàn tác"
+      },
+      "testResult": {
+        "metrics_enabled": "Điểm cuối số liệu Prometheus đang bật.",
+        "disabled": "Tích hợp này đang tắt.",
+        "reachable": "Đích đến đã phản hồi.",
+        "accepted": "Đích đến đã chấp nhận một lần ghi thử.",
+        "key_valid": "Khóa API hợp lệ.",
+        "key_invalid": "Khóa API không hợp lệ.",
+        "unauthorized": "Token không hợp lệ.",
+        "forbidden": "Token không có quyền ghi vào bucket này.",
+        "not_found": "Không tìm thấy tổ chức “{{org}}” hoặc bucket “{{bucket}}”.",
+        "http_error": "Đích đến phản hồi HTTP {{status}}.",
+        "timeout": "Không có phản hồi kịp thời.",
+        "unreachable": "Không kết nối được đến đích.",
+        "unknown": "Phép thử kết thúc với kết quả không nhận dạng được."
+      },
+      "edit": "Sửa",
+      "enable": "Bật",
+      "disable": "Tắt",
+      "delete": "Xóa",
+      "state": {
+        "enabled": "Đang bật",
+        "disabled": "Đang tắt"
+      }
     },
     "catalog": {
       "moveUp": "Di chuyển lên",
@@ -2695,19 +2744,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Đã bật",
+        "disabled": "Đã tắt",
+        "new": "Mới",
+        "unavailable": "Không khả dụng",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "không có tại nhà cung cấp"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Mồ côi",
+        "orphanHint": "Kết nối của mô hình này không còn tồn tại. Không thể định tuyến: hãy xóa mô hình.",
         "usedBy": "Được sử dụng bởi: {{routers}}",
-        "byTest": "được phát hiện qua kiểm thử"
+        "byTest": "được phát hiện qua kiểm thử",
+        "connection_disabled": "Kết nối đã tắt",
+        "connectionDisabledHint": "Kết nối của mô hình này đã tắt: mô hình không nhận lưu lượng. Hãy bật kết nối."
       },
       "state": {
         "enable": "Enable",
@@ -4149,10 +4200,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",
@@ -4231,5 +4278,8 @@
     "noneVerified": "Danh mục này không có mô hình đã xác minh: không có mô hình nào được đề xuất. Bạn vẫn có thể thêm mô hình từ danh sách do chính nhà cung cấp cung cấp.",
     "propose": "Đề xuất một mô hình",
     "syncNotVerified": "{{count}} mô hình trong danh mục chưa được xác minh và không được đề xuất."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Các mô hình này không thể nhận lưu lượng: {{models}}. Hãy bật chúng trong trang Mô hình hoặc chọn mô hình khác."
   }
 }

@@ -578,6 +578,12 @@
       "primary": "หลัก",
       "reserveLabel": "สำรอง {{n}}",
       "remove": "ลบโมเดล"
+    },
+    "headerRows": {
+      "name": "ชื่อเฮดเดอร์",
+      "value": "ค่าเฮดเดอร์",
+      "stored": "บันทึกแล้ว – เว้นว่างเพื่อคงค่าเดิม",
+      "add": "เพิ่มเฮดเดอร์"
     }
   },
   "profile": {
@@ -1266,7 +1272,6 @@
         "sampleRateHint": "1 ส่งออกทุกคำขอ 0.1 หนึ่งในสิบ"
       },
       "optional": "(เลือกได้)",
-      "headersHint": "(เลือกได้ หนึ่งต่อบรรทัด: คีย์: ค่า)",
       "fields": {
         "prometheus": {
           "bearerToken": "โทเค็นผู้บอก",
@@ -1313,20 +1318,64 @@
         "loadFailed": "ไม่สามารถโหลดการรวม",
         "updateFailed": "ไม่สามารถอัปเดตการรวม",
         "saveFailed": "ไม่สามารถบันทึกการรวม",
-        "deleteFailed": "ไม่สามารถลบการรวม"
+        "deleteFailed": "ไม่สามารถลบการรวม",
+        "notFound": "ไม่มีการผสานรวมนี้หรือถูกลบไปแล้ว"
       },
       "empty": "ยังไม่มีการรวมที่กำหนดค่า",
       "enabled": "เปิดใช้งาน",
       "testing": "การทดสอบ…",
       "test": "ทดสอบ",
-      "removeConfirm": "ลบ?",
-      "remove": "ลบ",
-      "cancel": "ยกเลิก",
-      "removeTooltip": "ลบการรวม",
       "saving": "กำลังบันทึก…",
       "save": "บันทึก",
       "addButton": "เพิ่มการรวม",
-      "noPermission": "คุณไม่มีสิทธิ์ดูการเชื่อมต่อ"
+      "noPermission": "คุณไม่มีสิทธิ์ดูการเชื่อมต่อ",
+      "intro": "ส่งเมตริกของ Routerly และเทรซของคำขอไปยังเครื่องมือเฝ้าระวังของคุณ",
+      "columns": {
+        "type": "ประเภท",
+        "destination": "ปลายทาง",
+        "traces": "เทรซ",
+        "state": "สถานะ"
+      },
+      "notInUse": "ไม่ได้ใช้: /metrics ใช้การผสานรวม Prometheus รายการแรก",
+      "tracesState": {
+        "on": "เปิด ({{percent}}%)",
+        "off": "ปิด",
+        "unavailable": "ไม่รองรับ"
+      },
+      "confirmDelete": "ลบการผสานรวม {{type}} ไปยัง {{destination}} หรือไม่ Routerly จะหยุดส่งข้อมูลไปที่นั่น",
+      "form": {
+        "pickTitle": "เพิ่มการผสานรวม",
+        "pickSubtitle": "เลือกปลายทางที่จะส่งข้อมูล",
+        "titleNew": "การผสานรวม {{type}} ใหม่",
+        "alreadyConfigured": "ตั้งค่าไว้แล้ว",
+        "openExisting": "เปิดดู",
+        "testSaved": "บันทึกการเปลี่ยนแปลงก่อนทดสอบ: การทดสอบใช้การตั้งค่าที่บันทึกไว้",
+        "willBeRemoved": "จะถูกลบเมื่อบันทึก",
+        "undo": "เลิกทำ"
+      },
+      "testResult": {
+        "metrics_enabled": "จุดปลายเมตริก Prometheus เปิดอยู่",
+        "disabled": "การผสานรวมนี้ปิดอยู่",
+        "reachable": "ปลายทางตอบกลับแล้ว",
+        "accepted": "ปลายทางรับการเขียนทดสอบแล้ว",
+        "key_valid": "คีย์ API ถูกต้อง",
+        "key_invalid": "คีย์ API ไม่ถูกต้อง",
+        "unauthorized": "โทเค็นไม่ถูกต้อง",
+        "forbidden": "โทเค็นไม่มีสิทธิ์เขียนในบัคเก็ตนี้",
+        "not_found": "ไม่พบองค์กร “{{org}}” หรือบัคเก็ต “{{bucket}}”",
+        "http_error": "ปลายทางตอบกลับด้วย HTTP {{status}}",
+        "timeout": "ไม่ได้รับการตอบกลับทันเวลา",
+        "unreachable": "ติดต่อปลายทางไม่ได้",
+        "unknown": "การทดสอบจบด้วยผลลัพธ์ที่ไม่รู้จัก"
+      },
+      "edit": "แก้ไข",
+      "enable": "เปิด",
+      "disable": "ปิด",
+      "delete": "ลบ",
+      "state": {
+        "enabled": "เปิดอยู่",
+        "disabled": "ปิดอยู่"
+      }
     },
     "catalog": {
       "moveUp": "ย้ายขึ้น",
@@ -2695,19 +2744,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "เปิดใช้งาน",
+        "disabled": "ปิดใช้งาน",
+        "new": "ใหม่",
+        "unavailable": "ไม่พร้อมใช้งาน",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "ผู้ให้บริการไม่มีให้บริการนี้"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "ไม่มีการเชื่อมต่อ",
+        "orphanHint": "การเชื่อมต่อของโมเดลนี้ไม่มีอยู่แล้ว จึงกำหนดเส้นทางไม่ได้: โปรดลบออก",
         "usedBy": "ใช้งานโดย: {{routers}}",
-        "byTest": "ตรวจพบจากการทดสอบ"
+        "byTest": "ตรวจพบจากการทดสอบ",
+        "connection_disabled": "ปิดใช้การเชื่อมต่อ",
+        "connectionDisabledHint": "การเชื่อมต่อของโมเดลนี้ถูกปิดใช้งาน จึงไม่ได้รับทราฟฟิก โปรดเปิดใช้การเชื่อมต่อ"
       },
       "state": {
         "enable": "Enable",
@@ -4149,10 +4200,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",
@@ -4231,5 +4278,8 @@
     "noneVerified": "แคตตาล็อกนี้ไม่มีโมเดลที่ผ่านการตรวจสอบ: ไม่มีการเสนอโมเดลใด ๆ แต่ยังเพิ่มโมเดลจากรายการที่ผู้ให้บริการเสนอเองได้",
     "propose": "เสนอโมเดล",
     "syncNotVerified": "โมเดลในแคตตาล็อก {{count}} รายการยังไม่ผ่านการตรวจสอบและไม่ได้ถูกเสนอ"
+  },
+  "apiErrors": {
+    "model_not_selectable": "โมเดลเหล่านี้รับทราฟฟิกไม่ได้: {{models}} โปรดเปิดใช้ในหน้าโมเดลหรือเลือกโมเดลอื่น"
   }
 }
