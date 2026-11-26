@@ -9,16 +9,16 @@ import {
 } from '../api';
 import { useAuth } from '../AuthContext';
 import { useUnsavedChanges, UnsavedChangesModal } from '../hooks/useUnsavedChanges';
+import { HeaderRowsEditor, type HeaderRow } from '../components/HeaderRowsEditor';
 import { LimitRowsEditor, limitsToRows, limitRowsToLimits, fmtLimit, type LimitRow } from '../components/LimitRowsEditor';
 import { SearchableSelect } from '../components/SearchableSelect';
-import { SecretValueRows, type SecretRow } from '../components/SecretValueRows';
 
 type Scope = 'off' | 'read' | 'write';
 interface Draft {
   id: string; label: string; url: string; enabled: boolean; timeoutSec: string; maxResponseKb: string;
-  headers: SecretRow[]; limits: LimitRow[]; tools: Record<string, Scope>; toolProfiles: Record<string, string>;
+  headers: HeaderRow[]; limits: LimitRow[]; tools: Record<string, Scope>; toolProfiles: Record<string, string>;
   securityProfileId: string; catalogId?: string;
-  transport: McpTransport; commandId: string; env: SecretRow[];
+  transport: McpTransport; commandId: string; env: HeaderRow[];
 }
 
 const SLUG = /^[a-z0-9-]{1,40}$/;
@@ -49,7 +49,7 @@ function toDraft(s?: McpServerView): Draft {
 }
 
 /** One row per name the command allows, plus the stored ones it no longer allows (so they can be removed). */
-function envRows(command: McpStdioCommandView | undefined, rows: SecretRow[]): SecretRow[] {
+function envRows(command: McpStdioCommandView | undefined, rows: HeaderRow[]): HeaderRow[] {
   const names = [...new Set([...(command?.env ?? []), ...rows.map(r => r.name)])];
   return names.map(name => rows.find(r => r.name === name) ?? { name, value: '', stored: false });
 }
@@ -331,12 +331,10 @@ export function McpServerFormPage() {
               <h3 className="section-title">{t(local ? 'mcpServers.sections.env' : 'mcpServers.sections.headers')}</h3>
               <p className="section-desc">{t(local ? 'mcpServers.form.envHint' : 'mcpServers.form.headersHint')}</p>
               {local ? (
-                <SecretValueRows fixedNames readOnly={!canManage} rows={envRows(command, draft.env)} onChange={env => patch({ env })}
-                  nameLabel={t('mcpServers.form.envName')} valueLabel={t('mcpServers.form.envValue')} storedPlaceholder={t('mcpServers.form.headerStored')} emptyText={t('mcpServers.form.noEnv')} />
+                <HeaderRowsEditor fixedNames readOnly={!canManage} rows={envRows(command, draft.env)} onChange={env => patch({ env })}
+                  nameLabel={t('mcpServers.form.envName')} valueLabel={t('mcpServers.form.envValue')} emptyText={t('mcpServers.form.noEnv')} />
               ) : (
-                <SecretValueRows readOnly={!canManage} rows={draft.headers} onChange={headers => patch({ headers })} namePlaceholder="Authorization"
-                  nameLabel={t('mcpServers.form.headerName')} valueLabel={t('mcpServers.form.headerValue')} storedPlaceholder={t('mcpServers.form.headerStored')} emptyText={t('mcpServers.form.noHeaders')}
-                  addLabel={t('mcpServers.form.addHeader')} />
+                <HeaderRowsEditor readOnly={!canManage} rows={draft.headers} onChange={headers => patch({ headers })} emptyText={t('mcpServers.form.noHeaders')} />
               )}
             </div>
 

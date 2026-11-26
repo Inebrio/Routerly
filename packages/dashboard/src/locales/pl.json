@@ -268,6 +268,14 @@
         "exclude": "Użyj tylko w ostateczności",
         "base": "Wynik bazowy",
         "baseScore": "Wynik bazowy (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Gdy klient wybierze model",
+        "prefer": "Preferuj go",
+        "only": "Używaj tylko jego",
+        "preferHint": "Ten model dostaje bonus; inne zasady nadal mogą wybrać inny.",
+        "onlyHint": "Odpowiada tylko ten model i żadne inne zasady nie działają; nazwa spoza routera daje 404.",
+        "requiredSetting": "Tylko model klienta"
       }
     },
     "securityRules": {
@@ -571,6 +579,31 @@
       "primary": "główny",
       "reserveLabel": "rezerwa {{n}}",
       "remove": "Usuń model"
+    },
+    "blockedModel": {
+      "badge": {
+        "missing": "Nie znaleziono",
+        "wrong_kind": "Niewłaściwy typ"
+      },
+      "hint": {
+        "disabled": "Ten model jest wyłączony i nie otrzymuje ruchu. Włącz go ponownie w Modelach lub wybierz inny.",
+        "new": "Ten model nie jest jeszcze włączony i nie otrzymuje ruchu. Włącz go w Modelach lub wybierz inny.",
+        "unavailable": "Dostawca nie oferuje teraz tego modelu, więc nie otrzymuje on ruchu. Wybierz inny.",
+        "connection_disabled": "Jego połączenie jest wyłączone, więc nie otrzymuje ruchu. Włącz je ponownie w Połączeniach lub wybierz inny.",
+        "orphan": "Jego połączenie już nie istnieje, więc nie otrzymuje ruchu. Wybierz inny.",
+        "missing": "Ten model już nie istnieje. Wybierz inny.",
+        "wrong_kind": "Ten typ modelu nie pasuje do tej funkcji. Wybierz inny."
+      },
+      "openModels": "Otwórz Modele",
+      "openConnections": "Otwórz Połączenia",
+      "none": "Brak modeli do wyboru: włącz któryś w Modelach.",
+      "loadError": "Nie udało się wczytać modeli. Odśwież stronę."
+    },
+    "headerRows": {
+      "name": "Nazwa nagłówka",
+      "value": "Wartość nagłówka",
+      "stored": "Zapisane – zostaw puste, aby zachować",
+      "add": "Dodaj nagłówek"
     }
   },
   "profile": {
@@ -1259,7 +1292,6 @@
         "sampleRateHint": "1 eksportuje każde żądanie, 0,1 jedno na dziesięć."
       },
       "optional": "(opcjonalne)",
-      "headersHint": "(opcjonalne, jeden na linię: Klucz: Wartość)",
       "fields": {
         "prometheus": {
           "bearerToken": "Token nośnika",
@@ -1306,20 +1338,64 @@
         "loadFailed": "Nie udało się załadować integracji",
         "updateFailed": "Nie udało się zaktualizować integracji",
         "saveFailed": "Nie udało się zapisać integracji",
-        "deleteFailed": "Nie udało się usunąć integracji"
+        "deleteFailed": "Nie udało się usunąć integracji",
+        "notFound": "Ta integracja nie istnieje lub została usunięta."
       },
       "empty": "Nie skonfigurowano jeszcze integracji.",
       "enabled": "Włączono",
       "testing": "Testowanie…",
       "test": "Test",
-      "removeConfirm": "Usunąć?",
-      "remove": "Usuń",
-      "cancel": "Anuluj",
-      "removeTooltip": "Usuń integrację",
       "saving": "Zapisywanie…",
       "save": "Zapisz",
       "addButton": "Dodaj integrację",
-      "noPermission": "Nie masz uprawnień, aby przeglądać integracje."
+      "noPermission": "Nie masz uprawnień, aby przeglądać integracje.",
+      "intro": "Wysyłaj metryki Routerly i ślady żądań do swoich narzędzi monitorowania.",
+      "columns": {
+        "type": "Typ",
+        "destination": "Miejsce docelowe",
+        "traces": "Ślady",
+        "state": "Stan"
+      },
+      "notInUse": "Nieużywana: /metrics korzysta z pierwszej integracji Prometheus.",
+      "tracesState": {
+        "on": "Włączone ({{percent}}%)",
+        "off": "Wyłączone",
+        "unavailable": "Niedostępne"
+      },
+      "confirmDelete": "Usunąć integrację {{type}} z {{destination}}? Routerly przestanie wysyłać tam dane.",
+      "form": {
+        "pickTitle": "Dodaj integrację",
+        "pickSubtitle": "Wybierz, dokąd wysyłać dane.",
+        "titleNew": "Nowa integracja {{type}}",
+        "alreadyConfigured": "Już skonfigurowana.",
+        "openExisting": "Otwórz ją",
+        "testSaved": "Zapisz zmiany, aby je przetestować: test używa zapisanej konfiguracji.",
+        "willBeRemoved": "Zostanie usunięte przy zapisie",
+        "undo": "Cofnij"
+      },
+      "testResult": {
+        "metrics_enabled": "Punkt końcowy metryk Prometheus jest włączony.",
+        "disabled": "Ta integracja jest wyłączona.",
+        "reachable": "Miejsce docelowe odpowiedziało.",
+        "accepted": "Miejsce docelowe przyjęło testowy zapis.",
+        "key_valid": "Klucz API jest prawidłowy.",
+        "key_invalid": "Klucz API jest nieprawidłowy.",
+        "unauthorized": "Token jest nieprawidłowy.",
+        "forbidden": "Token nie ma uprawnienia do zapisu w tym zasobniku.",
+        "not_found": "Nie znaleziono organizacji „{{org}}” lub zasobnika „{{bucket}}”.",
+        "http_error": "Miejsce docelowe odpowiedziało HTTP {{status}}.",
+        "timeout": "Brak odpowiedzi na czas.",
+        "unreachable": "Miejsce docelowe jest nieosiągalne.",
+        "unknown": "Test zakończył się nierozpoznanym wynikiem."
+      },
+      "edit": "Edytuj",
+      "enable": "Włącz",
+      "disable": "Wyłącz",
+      "delete": "Usuń",
+      "state": {
+        "enabled": "Włączona",
+        "disabled": "Wyłączona"
+      }
     },
     "catalog": {
       "moveUp": "Przenieś wyżej",
@@ -1731,9 +1807,7 @@
         "empty": "Nie skonfigurowano modeli docelowych.",
         "addTarget": "Dodaj model docelowy",
         "passthroughLabel": "Przepuszczenie (surowe przekazanie)",
-        "passthroughNotRemovable": "Nie można usunąć wpisu przepuszczenia",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "Nie można usunąć wpisu przepuszczenia"
       },
       "exceptions": {
         "title": "Wyjątki",
@@ -2687,19 +2761,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Włączony",
+        "disabled": "Wyłączony",
+        "new": "Nowy",
+        "unavailable": "Niedostępny",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "niedostępny u dostawcy"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Osierocony",
+        "orphanHint": "Połączenie tego modelu już nie istnieje. Nie może trasować: usuń go.",
         "usedBy": "Używany przez: {{routers}}",
-        "byTest": "wykryte przez test"
+        "byTest": "wykryte przez test",
+        "connection_disabled": "Połączenie wyłączone",
+        "connectionDisabledHint": "Połączenie tego modelu jest wyłączone: model nie otrzymuje ruchu. Włącz połączenie."
       },
       "state": {
         "enable": "Enable",
@@ -4157,10 +4233,6 @@
       "url": "URL (Streamable HTTP)",
       "headers": "Nagłówki wysyłane do serwera",
       "headersHint": "Do jego uwierzytelniania. Wartości są szyfrowane i nigdy nie będą widoczne ponownie; zostaw pole puste, by zachować.",
-      "headerName": "Nazwa nagłówka",
-      "headerValue": "Wartość nagłówka",
-      "headerStored": "Zapisane – zostaw puste, by zachować",
-      "addHeader": "Dodaj nagłówek",
       "timeout": "Limit czasu (sekundy)",
       "limits": "Limit wywołań",
       "enabled": "Serwer włączony",
@@ -4431,5 +4503,8 @@
     "noneVerified": "Ten katalog nie zawiera zweryfikowanych modeli: żaden model nie jest proponowany. Nadal można dodawać modele z listy udostępnianej przez samego dostawcę.",
     "propose": "Zaproponuj model",
     "syncNotVerified": "{{count}} modeli z katalogu nie jest zweryfikowanych i nie zostało zaproponowanych."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Te modele nie mogą otrzymywać ruchu: {{models}}. Włącz je na stronie Modele lub wybierz inne."
   }
 }

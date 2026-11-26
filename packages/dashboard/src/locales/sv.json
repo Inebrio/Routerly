@@ -268,6 +268,14 @@
         "exclude": "Använd bara som sista utväg",
         "base": "Baspoäng",
         "baseScore": "Baspoäng (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "När klienten väljer en modell",
+        "prefer": "Föredra den",
+        "only": "Använd bara den",
+        "preferHint": "Modellen får en bonus; andra policyer kan fortfarande välja en annan.",
+        "onlyHint": "Bara den modellen svarar och inga andra policyer körs; ett namn som inte finns i routern ger 404.",
+        "requiredSetting": "Endast klientens modell"
       }
     },
     "securityRules": {
@@ -571,6 +579,31 @@
       "primary": "huvud",
       "reserveLabel": "reserv {{n}}",
       "remove": "Ta bort modell"
+    },
+    "blockedModel": {
+      "badge": {
+        "missing": "Hittades inte",
+        "wrong_kind": "Fel typ"
+      },
+      "hint": {
+        "disabled": "Den här modellen är inaktiverad och får ingen trafik. Aktivera den igen under Modeller eller välj en annan.",
+        "new": "Den här modellen är inte aktiverad ännu och får ingen trafik. Aktivera den under Modeller eller välj en annan.",
+        "unavailable": "Leverantören erbjuder inte modellen just nu, så den får ingen trafik. Välj en annan.",
+        "connection_disabled": "Anslutningen är inaktiverad, så modellen får ingen trafik. Aktivera den igen under Anslutningar eller välj en annan.",
+        "orphan": "Anslutningen finns inte längre, så modellen får ingen trafik. Välj en annan.",
+        "missing": "Den här modellen finns inte längre. Välj en annan.",
+        "wrong_kind": "Den här modelltypen passar inte funktionen. Välj en annan."
+      },
+      "openModels": "Öppna Modeller",
+      "openConnections": "Öppna Anslutningar",
+      "none": "Ingen modell kan väljas: aktivera en under Modeller.",
+      "loadError": "Modellerna kunde inte läsas in. Ladda om sidan."
+    },
+    "headerRows": {
+      "name": "Rubriknamn",
+      "value": "Rubrikvärde",
+      "stored": "Sparat – lämna tomt för att behålla",
+      "add": "Lägg till rubrik"
     }
   },
   "profile": {
@@ -1259,7 +1292,6 @@
         "sampleRateHint": "1 exporterar varje förfrågan, 0,1 en av tio."
       },
       "optional": "(valfritt)",
-      "headersHint": "(valfritt, en per rad: Nyckel: Värde)",
       "fields": {
         "prometheus": {
           "bearerToken": "Bearer Token",
@@ -1306,20 +1338,64 @@
         "loadFailed": "Misslyckades att ladda integreringar",
         "updateFailed": "Misslyckades att uppdatera integrering",
         "saveFailed": "Misslyckades att spara integrering",
-        "deleteFailed": "Misslyckades att ta bort integrering"
+        "deleteFailed": "Misslyckades att ta bort integrering",
+        "notFound": "Den här integrationen finns inte eller har tagits bort."
       },
       "empty": "Inga integreringar konfigurerade ännu.",
       "enabled": "Aktiverad",
       "testing": "Testar…",
       "test": "Test",
-      "removeConfirm": "Ta bort?",
-      "remove": "Ta bort",
-      "cancel": "Avbryt",
-      "removeTooltip": "Ta bort integrering",
       "saving": "Sparar…",
       "save": "Spara",
       "addButton": "Lägg till integrering",
-      "noPermission": "Du har inte behörighet att visa integrationer."
+      "noPermission": "Du har inte behörighet att visa integrationer.",
+      "intro": "Skicka Routerlys mätvärden och spårningar av anrop till dina övervakningsverktyg.",
+      "columns": {
+        "type": "Typ",
+        "destination": "Mål",
+        "traces": "Spårningar",
+        "state": "Läge"
+      },
+      "notInUse": "Används inte: /metrics använder den första Prometheus-integrationen.",
+      "tracesState": {
+        "on": "På ({{percent}} %)",
+        "off": "Av",
+        "unavailable": "Inte tillgängliga"
+      },
+      "confirmDelete": "Ta bort {{type}}-integrationen till {{destination}}? Routerly slutar skicka data dit.",
+      "form": {
+        "pickTitle": "Lägg till en integration",
+        "pickSubtitle": "Välj vart data ska skickas.",
+        "titleNew": "Ny {{type}}-integration",
+        "alreadyConfigured": "Redan konfigurerad.",
+        "openExisting": "Öppna den",
+        "testSaved": "Spara ändringarna för att testa dem: testet använder den sparade konfigurationen.",
+        "willBeRemoved": "Tas bort när du sparar",
+        "undo": "Ångra"
+      },
+      "testResult": {
+        "metrics_enabled": "Prometheus-slutpunkten för mätvärden är på.",
+        "disabled": "Den här integrationen är avstängd.",
+        "reachable": "Målet svarade.",
+        "accepted": "Målet godtog en testskrivning.",
+        "key_valid": "API-nyckeln är giltig.",
+        "key_invalid": "API-nyckeln är ogiltig.",
+        "unauthorized": "Token är ogiltig.",
+        "forbidden": "Token saknar skrivbehörighet för denna bucket.",
+        "not_found": "Organisationen ”{{org}}” eller bucketen ”{{bucket}}” hittades inte.",
+        "http_error": "Målet svarade med HTTP {{status}}.",
+        "timeout": "Inget svar i tid.",
+        "unreachable": "Målet kan inte nås.",
+        "unknown": "Testet avslutades med ett okänt resultat."
+      },
+      "edit": "Redigera",
+      "enable": "Slå på",
+      "disable": "Stäng av",
+      "delete": "Ta bort",
+      "state": {
+        "enabled": "På",
+        "disabled": "Av"
+      }
     },
     "catalog": {
       "moveUp": "Flytta upp",
@@ -1731,9 +1807,7 @@
         "empty": "Inga målmodeller konfigurerade.",
         "addTarget": "Lägg till målmodell",
         "passthroughLabel": "Genomströmning (rå vidarebefordran)",
-        "passthroughNotRemovable": "Genomströmningsposten kan inte tas bort",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "Genomströmningsposten kan inte tas bort"
       },
       "exceptions": {
         "title": "Undantag",
@@ -2687,19 +2761,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Aktiverad",
+        "disabled": "Inaktiverad",
+        "new": "Ny",
+        "unavailable": "Inte tillgänglig",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "inte tillgänglig hos leverantören"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Föräldralös",
+        "orphanHint": "Anslutningen för den här modellen finns inte längre. Den kan inte routa: ta bort den.",
         "usedBy": "Används av: {{routers}}",
-        "byTest": "upptäckt av testet"
+        "byTest": "upptäckt av testet",
+        "connection_disabled": "Anslutningen inaktiverad",
+        "connectionDisabledHint": "Anslutningen för den här modellen är inaktiverad: den får ingen trafik. Aktivera anslutningen."
       },
       "state": {
         "enable": "Enable",
@@ -4157,10 +4233,6 @@
       "url": "URL (Streamable HTTP)",
       "headers": "Headers som skickas till servern",
       "headersHint": "För dess autentisering. Värden sparas krypterat och visas aldrig mer; lämna ett värde tomt för att behålla det.",
-      "headerName": "Header-namn",
-      "headerValue": "Header-värde",
-      "headerStored": "Sparad – lämna tom för att behålla",
-      "addHeader": "Lägg till header",
       "timeout": "Tidsgräns (sekunder)",
       "limits": "Anropsgräns",
       "enabled": "Server påslagen",
@@ -4431,5 +4503,8 @@
     "noneVerified": "Den här katalogen har inga verifierade modeller: ingen modell föreslås. Du kan ändå lägga till modeller från listan som leverantören själv erbjuder.",
     "propose": "Föreslå en modell",
     "syncNotVerified": "{{count}} katalogmodeller är inte verifierade och föreslogs inte."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Dessa modeller kan inte ta emot trafik: {{models}}. Aktivera dem under Modeller eller välj andra."
   }
 }

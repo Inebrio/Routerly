@@ -268,6 +268,14 @@
         "exclude": "Usar solo como último recurso",
         "base": "Puntuación base",
         "baseScore": "Puntuación base (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Cuando el cliente elige un modelo",
+        "prefer": "Preferirlo",
+        "only": "Usar solo ese",
+        "preferHint": "Ese modelo recibe una bonificación; otras políticas aún pueden elegir otro.",
+        "onlyHint": "Solo responde ese modelo y no se ejecutan otras políticas; un nombre que no está en el router da 404.",
+        "requiredSetting": "Solo el modelo del cliente"
       }
     },
     "securityRules": {
@@ -571,6 +579,31 @@
       "primary": "principal",
       "reserveLabel": "reserva {{n}}",
       "remove": "Eliminar modelo"
+    },
+    "blockedModel": {
+      "badge": {
+        "missing": "No encontrado",
+        "wrong_kind": "Tipo no adecuado"
+      },
+      "hint": {
+        "disabled": "Este modelo está desactivado y no recibe tráfico. Reactívelo en Modelos o elija otro.",
+        "new": "Este modelo aún no está activado y no recibe tráfico. Actívelo en Modelos o elija otro.",
+        "unavailable": "El proveedor no ofrece este modelo ahora, así que no recibe tráfico. Elija otro.",
+        "connection_disabled": "Su conexión está desactivada, así que no recibe tráfico. Reactívela en Conexiones o elija otro.",
+        "orphan": "Su conexión ya no existe, así que no recibe tráfico. Elija otro.",
+        "missing": "Este modelo ya no existe. Elija otro.",
+        "wrong_kind": "Este tipo de modelo no sirve para esta función. Elija otro."
+      },
+      "openModels": "Abrir Modelos",
+      "openConnections": "Abrir Conexiones",
+      "none": "Ningún modelo seleccionable: active uno en Modelos.",
+      "loadError": "No se pudieron cargar los modelos. Recargue la página."
+    },
+    "headerRows": {
+      "name": "Nombre de cabecera",
+      "value": "Valor de cabecera",
+      "stored": "Guardado: déjalo vacío para conservarlo",
+      "add": "Añadir cabecera"
     }
   },
   "profile": {
@@ -1259,7 +1292,6 @@
         "sampleRateHint": "1 exporta cada solicitud, 0.1 una de cada diez."
       },
       "optional": "(opcional)",
-      "headersHint": "(opcional, uno por línea: Clave: Valor)",
       "fields": {
         "prometheus": {
           "bearerToken": "Token Bearer",
@@ -1306,20 +1338,64 @@
         "loadFailed": "No se pudieron cargar las integraciones",
         "updateFailed": "No se pudo actualizar la integración",
         "saveFailed": "No se pudo guardar la integración",
-        "deleteFailed": "No se pudo eliminar la integración"
+        "deleteFailed": "No se pudo eliminar la integración",
+        "notFound": "Esta integración no existe o se ha eliminado."
       },
       "empty": "Aún no hay integraciones configuradas.",
       "enabled": "Activada",
       "testing": "Probando…",
       "test": "Probar",
-      "removeConfirm": "¿Eliminar?",
-      "remove": "Eliminar",
-      "cancel": "Cancelar",
-      "removeTooltip": "Eliminar integración",
       "saving": "Guardando…",
       "save": "Guardar",
       "addButton": "Añadir integración",
-      "noPermission": "No tienes permiso para ver las integraciones."
+      "noPermission": "No tienes permiso para ver las integraciones.",
+      "intro": "Envía las métricas de Routerly y las trazas de las solicitudes a tus herramientas de monitorización.",
+      "columns": {
+        "type": "Tipo",
+        "destination": "Destino",
+        "traces": "Trazas",
+        "state": "Estado"
+      },
+      "notInUse": "Sin uso: /metrics usa la primera integración de Prometheus.",
+      "tracesState": {
+        "on": "Activas ({{percent}} %)",
+        "off": "Desactivadas",
+        "unavailable": "No disponibles"
+      },
+      "confirmDelete": "¿Eliminar la integración {{type}} hacia {{destination}}? Routerly deja de enviarle datos.",
+      "form": {
+        "pickTitle": "Añadir una integración",
+        "pickSubtitle": "Elige adónde enviar los datos.",
+        "titleNew": "Nueva integración {{type}}",
+        "alreadyConfigured": "Ya configurada.",
+        "openExisting": "Abrirla",
+        "testSaved": "Guarda los cambios para probarlos: la prueba usa la configuración guardada.",
+        "willBeRemoved": "Se eliminará al guardar",
+        "undo": "Deshacer"
+      },
+      "testResult": {
+        "metrics_enabled": "El endpoint de métricas de Prometheus está activo.",
+        "disabled": "Esta integración está desactivada.",
+        "reachable": "El destino ha respondido.",
+        "accepted": "El destino ha aceptado una escritura de prueba.",
+        "key_valid": "La clave API es válida.",
+        "key_invalid": "La clave API no es válida.",
+        "unauthorized": "El token no es válido.",
+        "forbidden": "El token no tiene permiso de escritura en este bucket.",
+        "not_found": "No se encontró la organización “{{org}}” o el bucket “{{bucket}}”.",
+        "http_error": "El destino respondió con HTTP {{status}}.",
+        "timeout": "Sin respuesta a tiempo.",
+        "unreachable": "No se puede acceder al destino.",
+        "unknown": "La prueba terminó con un resultado no reconocido."
+      },
+      "edit": "Editar",
+      "enable": "Activar",
+      "disable": "Desactivar",
+      "delete": "Eliminar",
+      "state": {
+        "enabled": "Activa",
+        "disabled": "Desactivada"
+      }
     },
     "catalog": {
       "moveUp": "Subir",
@@ -1731,9 +1807,7 @@
         "empty": "No hay modelos objetivo configurados.",
         "addTarget": "Añadir modelo objetivo",
         "passthroughLabel": "Paso directo (reenvío sin procesar)",
-        "passthroughNotRemovable": "No se puede eliminar la entrada de paso directo",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "No se puede eliminar la entrada de paso directo"
       },
       "exceptions": {
         "title": "Excepciones",
@@ -2687,19 +2761,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Habilitado",
+        "disabled": "Deshabilitado",
+        "new": "Nuevo",
+        "unavailable": "No disponible",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "no disponible en el proveedor"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Huérfano",
+        "orphanHint": "La conexión de este modelo ya no existe. No puede enrutar: elimínelo.",
         "usedBy": "Usado por: {{routers}}",
-        "byTest": "detectado por la prueba"
+        "byTest": "detectado por la prueba",
+        "connection_disabled": "Conexión deshabilitada",
+        "connectionDisabledHint": "La conexión de este modelo está deshabilitada: no recibe tráfico. Habilite la conexión."
       },
       "state": {
         "enable": "Enable",
@@ -4157,10 +4233,6 @@
       "url": "URL (Streamable HTTP)",
       "headers": "Encabezados enviados al servidor",
       "headersHint": "Para su autenticación. Los valores se almacenan cifrados y no se muestran de nuevo; deja el valor vacío para conservarlo.",
-      "headerName": "Nombre del encabezado",
-      "headerValue": "Valor del encabezado",
-      "headerStored": "Guardado – dejar vacío para conservar",
-      "addHeader": "Agregar encabezado",
       "timeout": "Tiempo de espera (segundos)",
       "limits": "Límite de llamadas",
       "enabled": "Servidor encendido",
@@ -4431,5 +4503,8 @@
     "noneVerified": "Este catálogo no tiene modelos verificados: no se propone ningún modelo. Aun así, puedes añadir modelos desde la lista que ofrece el propio proveedor.",
     "propose": "Proponer un modelo",
     "syncNotVerified": "{{count}} modelos del catálogo no están verificados y no se propusieron."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Estos modelos no pueden recibir tráfico: {{models}}. Habilítelos en Modelos o elija otros."
   }
 }

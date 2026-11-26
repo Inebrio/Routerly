@@ -202,7 +202,11 @@ Score: a window with quota left scores `0.9 + 0.1 x remaining/limit` (1.0 when u
 
 Gives the model the client named in the request the score set by `bonus` (default `1.0`) and `0.0` to every other candidate. When the client sends `auto` or the virtual model `routerly/ada`, no candidate matches and the policy does not change the ranking.
 
-**Config:** `{"bonus": 0.8}`. **Use when:** clients name a model on purpose and you want that choice respected unless other policies weigh against it.
+**Use only the client's model** (`required: true`, off by default). With the policy enabled and `required: true`, a request that names a model of the router is served by that model only: no other policy runs, no fallback to other models, and the trace shows `client_model_required`. Privacy requirements and limits still apply to that model. A name that is not a model of the router is a `404` in the protocol's own format (`model_not_found` on OpenAI endpoints, `not_found_error` on `/v1/messages`). `routerly/ada` or an absent model keeps automatic routing. `bonus` and the position of the policy do not matter in this mode. It applies to routers and routing profiles, not to passthrough routers.
+
+Dashboard: routing policies editor (router or routing profile) › model preference › *When the client picks a model*. CLI: `routerly router routing policy enable <router> model-preference --config '{"required":true}'`.
+
+**Config:** `{"bonus": 0.8, "required": false}`. **Use when:** clients name a model on purpose and you want that choice respected unless other policies weigh against it, or, with `required`, always (model pickers).
 
 ### `semantic-intent`
 

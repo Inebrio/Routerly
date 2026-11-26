@@ -5,6 +5,7 @@
  */
 export const API_ERROR_CODES = [
   'validation_failed',
+  'model_not_selectable',
   'exceptions_not_supported',
   'exception_target_not_in_router',
   'exception_duplicate_match',
@@ -41,8 +42,16 @@ export const API_ERROR_CODES = [
   'mcp_gateway_open_unconfirmed',
   'mcp_catalog_entry_not_found',
   'router_has_no_token',
+  'integration_not_found',
+  'integration_exists',
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 
-export interface ApiErrorField { path: string; message: string }
+export interface ApiErrorField {
+  path: string;
+  message: string;
+  /** `model_not_selectable` only: the refused model and why, so a client can say it in its own words. */
+  modelId?: string;
+  status?: import('./config.js').ModelStatus;
+}
 export interface ApiErrorBody { error: ApiErrorCode | (string & {}); message: string; fields?: ApiErrorField[] }

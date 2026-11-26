@@ -268,6 +268,14 @@
         "exclude": "Yalnız son çarə kimi istifadə et",
         "base": "Əsas bal",
         "baseScore": "Əsas bal (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Müştəri model seçdikdə",
+        "prefer": "Üstünlük ver",
+        "only": "Yalnız onu istifadə et",
+        "preferHint": "Həmin model bonus alır; digər siyasətlər yenə də başqa model seçə bilər.",
+        "onlyHint": "Yalnız həmin model xidmət edir, digər siyasətlər işləmir; routerdə olmayan ad 404 qaytarır.",
+        "requiredSetting": "Yalnız müştərinin modeli"
       }
     },
     "securityRules": {
@@ -571,6 +579,31 @@
       "primary": "əsas",
       "reserveLabel": "ehtiyat {{n}}",
       "remove": "Modeli çıxar"
+    },
+    "blockedModel": {
+      "badge": {
+        "missing": "Tapılmadı",
+        "wrong_kind": "Uyğun olmayan növ"
+      },
+      "hint": {
+        "disabled": "Bu model söndürülüb və trafik almır. Onu Modellər bölməsində yenidən aktivləşdirin və ya başqasını seçin.",
+        "new": "Bu model hələ aktiv deyil və trafik almır. Onu Modellər bölməsində aktivləşdirin və ya başqasını seçin.",
+        "unavailable": "Provayder hazırda bu modeli təklif etmir, ona görə trafik almır. Başqasını seçin.",
+        "connection_disabled": "Onun bağlantısı söndürülüb, ona görə trafik almır. Bağlantıları bölməsində yenidən aktivləşdirin və ya başqasını seçin.",
+        "orphan": "Onun bağlantısı artıq mövcud deyil, ona görə trafik almır. Başqasını seçin.",
+        "missing": "Bu model artıq mövcud deyil. Başqasını seçin.",
+        "wrong_kind": "Bu model növü bu funksiyaya uyğun deyil. Başqasını seçin."
+      },
+      "openModels": "Modelləri aç",
+      "openConnections": "Bağlantıları aç",
+      "none": "Seçilə bilən model yoxdur: Modellər bölməsində birini aktivləşdirin.",
+      "loadError": "Modellər yüklənmədi. Səhifəni yeniləyin."
+    },
+    "headerRows": {
+      "name": "Başlıq adı",
+      "value": "Başlıq dəyəri",
+      "stored": "Saxlanılıb – saxlamaq üçün boş qoyun",
+      "add": "Başlıq əlavə et"
     }
   },
   "profile": {
@@ -1259,7 +1292,6 @@
         "sampleRateHint": "1 hər sorğuyu ixrac edir, 0.1 hər ondan birini."
       },
       "optional": "(isteğe bağlı)",
-      "headersHint": "(isteğe bağlı, hər sətirdə bir: Key: Value)",
       "fields": {
         "prometheus": {
           "bearerToken": "Bearer Token",
@@ -1306,20 +1338,64 @@
         "loadFailed": "İnteqrasiyaları yükləmək alınmadı",
         "updateFailed": "İnteqrasiyanı yeniləmək alınmadı",
         "saveFailed": "İnteqrasiyanı saxlamaq alınmadı",
-        "deleteFailed": "İnteqrasiyanı silmək alınmadı"
+        "deleteFailed": "İnteqrasiyanı silmək alınmadı",
+        "notFound": "Bu inteqrasiya mövcud deyil və ya silinib."
       },
       "empty": "Hələ heç bir inteqrasiya konfiqurasiya edilməyib.",
       "enabled": "Aktiv",
       "testing": "Sınanır…",
       "test": "Sına",
-      "removeConfirm": "Silinsin?",
-      "remove": "Sil",
-      "cancel": "Ləğv et",
-      "removeTooltip": "İnteqrasiyanı sil",
       "saving": "Saxlanılır…",
       "save": "Saxla",
       "addButton": "İnteqrasiya Əlavə Et",
-      "noPermission": "İnteqrasiyaları görmək üçün icazəniz yoxdur."
+      "noPermission": "İnteqrasiyaları görmək üçün icazəniz yoxdur.",
+      "intro": "Routerly metriklərini və sorğu izlərini monitorinq alətlərinizə göndərin.",
+      "columns": {
+        "type": "Növ",
+        "destination": "Təyinat",
+        "traces": "İzlər",
+        "state": "Vəziyyət"
+      },
+      "notInUse": "İstifadə olunmur: /metrics birinci Prometheus inteqrasiyasından istifadə edir.",
+      "tracesState": {
+        "on": "Aktiv ({{percent}}%)",
+        "off": "Söndürülüb",
+        "unavailable": "Mövcud deyil"
+      },
+      "confirmDelete": "{{destination}} ünvanına olan {{type}} inteqrasiyası silinsin? Routerly ora daha məlumat göndərmir.",
+      "form": {
+        "pickTitle": "İnteqrasiya əlavə et",
+        "pickSubtitle": "Məlumatların hara göndəriləcəyini seçin.",
+        "titleNew": "Yeni {{type}} inteqrasiyası",
+        "alreadyConfigured": "Artıq qurulub.",
+        "openExisting": "Aç",
+        "testSaved": "Sınaqdan keçirmək üçün dəyişiklikləri yadda saxlayın: sınaq saxlanmış konfiqurasiyadan istifadə edir.",
+        "willBeRemoved": "Yadda saxlayanda silinəcək",
+        "undo": "Geri qaytar"
+      },
+      "testResult": {
+        "metrics_enabled": "Prometheus metrik son nöqtəsi aktivdir.",
+        "disabled": "Bu inteqrasiya söndürülüb.",
+        "reachable": "Təyinat cavab verdi.",
+        "accepted": "Təyinat sınaq yazısını qəbul etdi.",
+        "key_valid": "API açarı etibarlıdır.",
+        "key_invalid": "API açarı etibarsızdır.",
+        "unauthorized": "Token etibarsızdır.",
+        "forbidden": "Tokenin bu bucket üçün yazma icazəsi yoxdur.",
+        "not_found": "“{{org}}” təşkilatı və ya “{{bucket}}” bucket-i tapılmadı.",
+        "http_error": "Təyinat HTTP {{status}} ilə cavab verdi.",
+        "timeout": "Vaxtında cavab gəlmədi.",
+        "unreachable": "Təyinata çatmaq mümkün deyil.",
+        "unknown": "Sınaq tanınmayan nəticə ilə bitdi."
+      },
+      "edit": "Redaktə et",
+      "enable": "Aktivləşdir",
+      "disable": "Söndür",
+      "delete": "Sil",
+      "state": {
+        "enabled": "Aktiv",
+        "disabled": "Söndürülüb"
+      }
     },
     "catalog": {
       "moveUp": "Yuxarı köçür",
@@ -1731,9 +1807,7 @@
         "empty": "Hədəf model konfiqurasiya edilməyib.",
         "addTarget": "Hədəf Model Əlavə Et",
         "passthroughLabel": "Ötürmə (xam yönləndirmə)",
-        "passthroughNotRemovable": "Ötürmə girişi silinə bilməz",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "Ötürmə girişi silinə bilməz"
       },
       "exceptions": {
         "title": "İstisnalar",
@@ -2687,19 +2761,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Aktivdir",
+        "disabled": "Deaktivdir",
+        "new": "Yeni",
+        "unavailable": "Əlçatan deyil",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "provayderdə mövcud deyil"
         },
-        "orphan": "Orphan",
+        "orphan": "Sahibsiz",
         "orphanHint": "Bu modelin bağlantısı artıq mövcud deyil. O yönləndirə bilmir: onu silin.",
         "usedBy": "İstifadə edənlər: {{routers}}",
-        "byTest": "testlə aşkarlandı"
+        "byTest": "testlə aşkarlandı",
+        "connection_disabled": "Bağlantı deaktivdir",
+        "connectionDisabledHint": "Bu modelin bağlantısı deaktivdir: o, trafik qəbul etmir. Bağlantını aktivləşdirin."
       },
       "state": {
         "enable": "Enable",
@@ -4156,10 +4232,6 @@
       "url": "URL (Streamable HTTP)",
       "headers": "Serverə göndərilən başlıqlar",
       "headersHint": "Onun autentifikasiyası üçün. Dəyərlər şifrəli saxlanır və bir daha göstərilmir; dəyəri saxlamaq üçün boş buraxın.",
-      "headerName": "Başlıq adı",
-      "headerValue": "Başlıq dəyəri",
-      "headerStored": "Yadda saxlanılıb – saxlamaq üçün boş buraxın",
-      "addHeader": "Başlıq əlavə et",
       "timeout": "Vaxt limiti (saniyə)",
       "limits": "Zəng limiti",
       "enabled": "Server açıqdır",
@@ -4430,5 +4502,8 @@
     "noneVerified": "Bu kataloqda yoxlanılmış model yoxdur: heç bir model təklif olunmur. Modelləri yenə də provayderin özünün təqdim etdiyi siyahıdan əlavə edə bilərsiniz.",
     "propose": "Model təklif et",
     "syncNotVerified": "{{count}} kataloq modeli yoxlanılmayıb və təklif olunmayıb."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Bu modellər trafik qəbul edə bilməz: {{models}}. Onları Modellər bölməsində aktivləşdirin və ya başqalarını seçin."
   }
 }

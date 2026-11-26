@@ -128,7 +128,7 @@ export interface InFlightRequest {
   /**
    * Routing decision already taken: the models in the order they will be tried
    * (first = chosen, rest = fallbacks) and, when the policies were skipped, why
-   * (`single_candidate_bypass`, `tool_loop_model_kept`). Absent until routing ran.
+   * (`single_candidate_bypass`, `tool_loop_model_kept`, `client_model_required`). Absent until routing ran.
    */
   routing?: { models: string[]; note?: string };
   /** Diverted by a passthrough exception rule, as on the finished record. */

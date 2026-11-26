@@ -268,6 +268,14 @@
         "exclude": "Použiť len ako poslednú možnosť",
         "base": "Základné skóre",
         "baseScore": "Základné skóre (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Keď klient zvolí model",
+        "prefer": "Uprednostniť ho",
+        "only": "Použiť len ten",
+        "preferHint": "Tento model dostane bonus; ostatné politiky môžu stále vybrať iný.",
+        "onlyHint": "Odpovedá len tento model a žiadne ďalšie politiky nebežia; názov, ktorý v routeri nie je, dostane 404.",
+        "requiredSetting": "Len model klienta"
       }
     },
     "securityRules": {
@@ -571,6 +579,31 @@
       "primary": "hlavný",
       "reserveLabel": "záloha {{n}}",
       "remove": "Odstrániť model"
+    },
+    "blockedModel": {
+      "badge": {
+        "missing": "Nenájdený",
+        "wrong_kind": "Nevhodný typ"
+      },
+      "hint": {
+        "disabled": "Tento model je vypnutý a nedostáva žiadnu prevádzku. Zapnite ho v Modeloch alebo vyberte iný.",
+        "new": "Tento model ešte nie je zapnutý a nedostáva žiadnu prevádzku. Zapnite ho v Modeloch alebo vyberte iný.",
+        "unavailable": "Poskytovateľ tento model teraz neponúka, takže nedostáva prevádzku. Vyberte iný.",
+        "connection_disabled": "Jeho pripojenie je vypnuté, takže nedostáva prevádzku. Zapnite ho v Pripojeniach alebo vyberte iný.",
+        "orphan": "Jeho pripojenie už neexistuje, takže nedostáva prevádzku. Vyberte iný.",
+        "missing": "Tento model už neexistuje. Vyberte iný.",
+        "wrong_kind": "Tento typ modelu sa na túto funkciu nehodí. Vyberte iný."
+      },
+      "openModels": "Otvoriť Modely",
+      "openConnections": "Otvoriť Pripojenia",
+      "none": "Nedá sa vybrať žiadny model: zapnite niektorý v Modeloch.",
+      "loadError": "Modely sa nepodarilo načítať. Obnovte stránku."
+    },
+    "headerRows": {
+      "name": "Názov hlavičky",
+      "value": "Hodnota hlavičky",
+      "stored": "Uložené – nechajte prázdne na zachovanie",
+      "add": "Pridať hlavičku"
     }
   },
   "profile": {
@@ -1259,7 +1292,6 @@
         "sampleRateHint": "1 vývoz každú požiadavku, 0,1 jeden z desať."
       },
       "optional": "(voliteľne)",
-      "headersHint": "(voliteľne, jeden na riadok: Kľúč: Hodnota)",
       "fields": {
         "prometheus": {
           "bearerToken": "Bearer Token",
@@ -1306,20 +1338,64 @@
         "loadFailed": "Nepodarilo sa načítať integrácie",
         "updateFailed": "Nepodarilo sa aktualizovať integráciu",
         "saveFailed": "Nepodarilo sa uložiť integráciu",
-        "deleteFailed": "Nepodarilo sa odstrániť integráciu"
+        "deleteFailed": "Nepodarilo sa odstrániť integráciu",
+        "notFound": "Táto integrácia neexistuje alebo bola odstránená."
       },
       "empty": "Ešte nie sú nakonfigurované žiadne integrácie.",
       "enabled": "Povolené",
       "testing": "Testovanie…",
       "test": "Test",
-      "removeConfirm": "Odstrániť?",
-      "remove": "Odstrániť",
-      "cancel": "Zrušiť",
-      "removeTooltip": "Odstrániť integráciu",
       "saving": "Ukladá sa…",
       "save": "Uložiť",
       "addButton": "Pridať integráciu",
-      "noPermission": "Nemáte oprávnenie zobraziť integrácie."
+      "noPermission": "Nemáte oprávnenie zobraziť integrácie.",
+      "intro": "Posielajte metriky Routerly a trasovania požiadaviek do svojich monitorovacích nástrojov.",
+      "columns": {
+        "type": "Typ",
+        "destination": "Cieľ",
+        "traces": "Trasovania",
+        "state": "Stav"
+      },
+      "notInUse": "Nepoužíva sa: /metrics používa prvú integráciu Prometheus.",
+      "tracesState": {
+        "on": "Zapnuté ({{percent}} %)",
+        "off": "Vypnuté",
+        "unavailable": "Nie sú k dispozícii"
+      },
+      "confirmDelete": "Odstrániť integráciu {{type}} do {{destination}}? Routerly do nej prestane posielať údaje.",
+      "form": {
+        "pickTitle": "Pridať integráciu",
+        "pickSubtitle": "Vyberte, kam posielať údaje.",
+        "titleNew": "Nová integrácia {{type}}",
+        "alreadyConfigured": "Už nastavené.",
+        "openExisting": "Otvoriť",
+        "testSaved": "Uložte zmeny, aby ste ich mohli otestovať: test používa uloženú konfiguráciu.",
+        "willBeRemoved": "Po uložení sa odstráni",
+        "undo": "Vrátiť späť"
+      },
+      "testResult": {
+        "metrics_enabled": "Koncový bod metrík Prometheus je zapnutý.",
+        "disabled": "Táto integrácia je vypnutá.",
+        "reachable": "Cieľ odpovedal.",
+        "accepted": "Cieľ prijal testovací zápis.",
+        "key_valid": "Kľúč API je platný.",
+        "key_invalid": "Kľúč API nie je platný.",
+        "unauthorized": "Token nie je platný.",
+        "forbidden": "Token nemá oprávnenie na zápis do tohto bucketu.",
+        "not_found": "Organizácia „{{org}}“ alebo bucket „{{bucket}}“ sa nenašli.",
+        "http_error": "Cieľ odpovedal HTTP {{status}}.",
+        "timeout": "Odpoveď neprišla včas.",
+        "unreachable": "Cieľ nie je dostupný.",
+        "unknown": "Test sa skončil nerozpoznaným výsledkom."
+      },
+      "edit": "Upraviť",
+      "enable": "Zapnúť",
+      "disable": "Vypnúť",
+      "delete": "Odstrániť",
+      "state": {
+        "enabled": "Zapnuté",
+        "disabled": "Vypnuté"
+      }
     },
     "catalog": {
       "moveUp": "Posunúť nahor",
@@ -1731,9 +1807,7 @@
         "empty": "Žiadne cieľové modely nie sú nakonfigurované.",
         "addTarget": "Pridať cieľový model",
         "passthroughLabel": "Priechod (nespracované predanie)",
-        "passthroughNotRemovable": "Položku priechodu nemožno odstrániť",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "Položku priechodu nemožno odstrániť"
       },
       "exceptions": {
         "title": "Výnimky",
@@ -2687,19 +2761,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Povolené",
+        "disabled": "Zakázané",
+        "new": "Nový",
+        "unavailable": "Nedostupný",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "u poskytovateľa nedostupné"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Osirelý",
+        "orphanHint": "Pripojenie tohto modelu už neexistuje. Nemôže smerovať: odstráňte ho.",
         "usedBy": "Používa: {{routers}}",
-        "byTest": "zistené testom"
+        "byTest": "zistené testom",
+        "connection_disabled": "Pripojenie zakázané",
+        "connectionDisabledHint": "Pripojenie tohto modelu je zakázané: nedostáva žiadnu prevádzku. Povoľte pripojenie."
       },
       "state": {
         "enable": "Enable",
@@ -4157,10 +4233,6 @@
       "url": "URL (Streamable HTTP)",
       "headers": "Hlavičky posielané na server",
       "headersHint": "Pre jeho autentifikáciu. Hodnoty sú uložené šifrovane a viac sa už nezobrazia; ponechajte prázdne pre zachovanie.",
-      "headerName": "Názov hlavičky",
-      "headerValue": "Hodnota hlavičky",
-      "headerStored": "Uložené – ponechajte prázdne pre zachovanie",
-      "addHeader": "Pridať hlavičku",
       "timeout": "Časový limit (sekundy)",
       "limits": "Limit hovorov",
       "enabled": "Server zapnutý",
@@ -4431,5 +4503,8 @@
     "noneVerified": "Tento katalóg neobsahuje žiadne overené modely: žiadny model sa neponúka. Modely možno aj tak pridať zo zoznamu, ktorý ponúka samotný poskytovateľ.",
     "propose": "Navrhnúť model",
     "syncNotVerified": "{{count}} modelov katalógu nie je overených a neboli navrhnuté."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Tieto modely nemôžu prijímať prevádzku: {{models}}. Povoľte ich v časti Modely alebo vyberte iné."
   }
 }

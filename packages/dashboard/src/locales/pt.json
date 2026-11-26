@@ -268,6 +268,14 @@
         "exclude": "Usar apenas como último recurso",
         "base": "Pontuação base",
         "baseScore": "Pontuação base (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Quando o cliente escolhe um modelo",
+        "prefer": "Preferi-lo",
+        "only": "Usar apenas esse",
+        "preferHint": "Esse modelo recebe um bónus; outras políticas ainda podem escolher outro.",
+        "onlyHint": "Só esse modelo responde e nenhuma outra política é executada; um nome que não está no router dá 404.",
+        "requiredSetting": "Apenas o modelo do cliente"
       }
     },
     "securityRules": {
@@ -571,6 +579,31 @@
       "primary": "principal",
       "reserveLabel": "reserva {{n}}",
       "remove": "Remover modelo"
+    },
+    "blockedModel": {
+      "badge": {
+        "missing": "Não encontrado",
+        "wrong_kind": "Tipo inadequado"
+      },
+      "hint": {
+        "disabled": "Este modelo está desativado e não recebe tráfego. Reative-o em Modelos ou escolha outro.",
+        "new": "Este modelo ainda não está ativado e não recebe tráfego. Ative-o em Modelos ou escolha outro.",
+        "unavailable": "O fornecedor não disponibiliza este modelo agora, por isso não recebe tráfego. Escolha outro.",
+        "connection_disabled": "A sua ligação está desativada, por isso não recebe tráfego. Reative-a em Ligações ou escolha outro.",
+        "orphan": "A sua ligação já não existe, por isso não recebe tráfego. Escolha outro.",
+        "missing": "Este modelo já não existe. Escolha outro.",
+        "wrong_kind": "Este tipo de modelo não serve para esta função. Escolha outro."
+      },
+      "openModels": "Abrir Modelos",
+      "openConnections": "Abrir Ligações",
+      "none": "Nenhum modelo selecionável: ative um em Modelos.",
+      "loadError": "Não foi possível carregar os modelos. Recarregue a página."
+    },
+    "headerRows": {
+      "name": "Nome do cabeçalho",
+      "value": "Valor do cabeçalho",
+      "stored": "Guardado – deixe vazio para manter",
+      "add": "Adicionar cabeçalho"
     }
   },
   "profile": {
@@ -1259,7 +1292,6 @@
         "sampleRateHint": "1 exporta cada pedido, 0,1 um em dez."
       },
       "optional": "(opcional)",
-      "headersHint": "(opcional, um por linha: Chave: Valor)",
       "fields": {
         "prometheus": {
           "bearerToken": "Token de Portador",
@@ -1306,20 +1338,64 @@
         "loadFailed": "Falha ao carregar integrações",
         "updateFailed": "Falha ao atualizar integração",
         "saveFailed": "Falha ao guardar integração",
-        "deleteFailed": "Falha ao eliminar integração"
+        "deleteFailed": "Falha ao eliminar integração",
+        "notFound": "Esta integração não existe ou foi eliminada."
       },
       "empty": "Nenhuma integração configurada ainda.",
       "enabled": "Ativado",
       "testing": "A testar…",
       "test": "Teste",
-      "removeConfirm": "Remover?",
-      "remove": "Remover",
-      "cancel": "Cancelar",
-      "removeTooltip": "Remover integração",
       "saving": "A guardar…",
       "save": "Guardar",
       "addButton": "Adicionar Integração",
-      "noPermission": "Não tem permissão para ver as integrações."
+      "noPermission": "Não tem permissão para ver as integrações.",
+      "intro": "Envie as métricas do Routerly e os rastreios dos pedidos para as suas ferramentas de monitorização.",
+      "columns": {
+        "type": "Tipo",
+        "destination": "Destino",
+        "traces": "Rastreios",
+        "state": "Estado"
+      },
+      "notInUse": "Não utilizada: /metrics usa a primeira integração Prometheus.",
+      "tracesState": {
+        "on": "Ativos ({{percent}}%)",
+        "off": "Desativados",
+        "unavailable": "Não disponíveis"
+      },
+      "confirmDelete": "Eliminar a integração {{type}} para {{destination}}? O Routerly deixa de lhe enviar dados.",
+      "form": {
+        "pickTitle": "Adicionar uma integração",
+        "pickSubtitle": "Escolha para onde enviar os dados.",
+        "titleNew": "Nova integração {{type}}",
+        "alreadyConfigured": "Já configurada.",
+        "openExisting": "Abrir",
+        "testSaved": "Guarde as alterações para as testar: o teste usa a configuração guardada.",
+        "willBeRemoved": "Será removido ao guardar",
+        "undo": "Anular"
+      },
+      "testResult": {
+        "metrics_enabled": "O endpoint de métricas Prometheus está ativo.",
+        "disabled": "Esta integração está desativada.",
+        "reachable": "O destino respondeu.",
+        "accepted": "O destino aceitou uma escrita de teste.",
+        "key_valid": "A chave API é válida.",
+        "key_invalid": "A chave API não é válida.",
+        "unauthorized": "O token não é válido.",
+        "forbidden": "O token não tem permissão de escrita neste bucket.",
+        "not_found": "Organização “{{org}}” ou bucket “{{bucket}}” não encontrados.",
+        "http_error": "O destino respondeu com HTTP {{status}}.",
+        "timeout": "Sem resposta a tempo.",
+        "unreachable": "Destino inacessível.",
+        "unknown": "O teste terminou com um resultado não reconhecido."
+      },
+      "edit": "Editar",
+      "enable": "Ativar",
+      "disable": "Desativar",
+      "delete": "Eliminar",
+      "state": {
+        "enabled": "Ativa",
+        "disabled": "Desativada"
+      }
     },
     "catalog": {
       "moveUp": "Mover para cima",
@@ -1731,9 +1807,7 @@
         "empty": "Nenhum modelo de destino configurado.",
         "addTarget": "Adicionar Modelo de Destino",
         "passthroughLabel": "Passagem direta (encaminhamento bruto)",
-        "passthroughNotRemovable": "A entrada de passagem direta não pode ser removida",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "A entrada de passagem direta não pode ser removida"
       },
       "exceptions": {
         "title": "Exceções",
@@ -2687,19 +2761,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Ativado",
+        "disabled": "Desativado",
+        "new": "Novo",
+        "unavailable": "Indisponível",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "não disponível no fornecedor"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Órfão",
+        "orphanHint": "A ligação deste modelo já não existe. Não pode encaminhar: remova-o.",
         "usedBy": "Usado por: {{routers}}",
-        "byTest": "detetado pelo teste"
+        "byTest": "detetado pelo teste",
+        "connection_disabled": "Ligação desativada",
+        "connectionDisabledHint": "A ligação deste modelo está desativada: não recebe tráfego. Ative a ligação."
       },
       "state": {
         "enable": "Enable",
@@ -4157,10 +4233,6 @@
       "url": "URL (Streamable HTTP)",
       "headers": "Headers enviados para o servidor",
       "headersHint": "Para autenticação. Os valores são guardados encriptados e nunca mais mostrados; deixe o valor vazio para o manter.",
-      "headerName": "Nome do header",
-      "headerValue": "Valor do header",
-      "headerStored": "Guardado – deixe vazio para manter",
-      "addHeader": "Adicionar header",
       "timeout": "Timeout (segundos)",
       "limits": "Limite de chamadas",
       "enabled": "Servidor ligado",
@@ -4431,5 +4503,8 @@
     "noneVerified": "Este catálogo não tem modelos verificados: nenhum modelo é proposto. Pode, ainda assim, adicionar modelos a partir da lista que o próprio fornecedor disponibiliza.",
     "propose": "Propor um modelo",
     "syncNotVerified": "{{count}} modelos do catálogo não estão verificados e não foram propostos."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Estes modelos não podem receber tráfego: {{models}}. Ative-os em Modelos ou escolha outros."
   }
 }

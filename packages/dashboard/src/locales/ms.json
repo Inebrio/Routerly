@@ -268,6 +268,14 @@
         "exclude": "Gunakan hanya sebagai pilihan terakhir",
         "base": "Skor asas",
         "baseScore": "Skor asas (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Apabila klien memilih model",
+        "prefer": "Utamakannya",
+        "only": "Guna yang itu sahaja",
+        "preferHint": "Model itu mendapat bonus; dasar lain masih boleh memilih model berbeza.",
+        "onlyHint": "Hanya model itu yang menjawab dan dasar lain tidak dijalankan; nama yang tiada pada router mendapat 404.",
+        "requiredSetting": "Model klien sahaja"
       }
     },
     "securityRules": {
@@ -571,6 +579,31 @@
       "primary": "utama",
       "reserveLabel": "simpanan {{n}}",
       "remove": "Buang model"
+    },
+    "blockedModel": {
+      "badge": {
+        "missing": "Tidak dijumpai",
+        "wrong_kind": "Jenis tidak sesuai"
+      },
+      "hint": {
+        "disabled": "Model ini dinyahaktifkan dan tidak menerima trafik. Aktifkan semula di Model atau pilih yang lain.",
+        "new": "Model ini belum diaktifkan dan tidak menerima trafik. Aktifkan di Model atau pilih yang lain.",
+        "unavailable": "Penyedia tidak menawarkan model ini buat masa ini, jadi ia tidak menerima trafik. Pilih yang lain.",
+        "connection_disabled": "Sambungannya dinyahaktifkan, jadi ia tidak menerima trafik. Aktifkan semula di Sambungan atau pilih yang lain.",
+        "orphan": "Sambungannya tidak lagi wujud, jadi ia tidak menerima trafik. Pilih yang lain.",
+        "missing": "Model ini tidak lagi wujud. Pilih yang lain.",
+        "wrong_kind": "Jenis model ini tidak sesuai untuk fungsi ini. Pilih yang lain."
+      },
+      "openModels": "Buka Model",
+      "openConnections": "Buka Sambungan",
+      "none": "Tiada model boleh dipilih: aktifkan satu di Model.",
+      "loadError": "Model tidak dapat dimuatkan. Muat semula halaman."
+    },
+    "headerRows": {
+      "name": "Nama pengepala",
+      "value": "Nilai pengepala",
+      "stored": "Disimpan – biarkan kosong untuk kekalkan",
+      "add": "Tambah pengepala"
     }
   },
   "profile": {
@@ -1259,7 +1292,6 @@
         "sampleRateHint": "1 mengekspor setiap permintaan, 0,1 satu dari sepuluh."
       },
       "optional": "(opsional)",
-      "headersHint": "(opsional, satu per baris: Kunci: Nilai)",
       "fields": {
         "prometheus": {
           "bearerToken": "Token Pembawa",
@@ -1306,20 +1338,64 @@
         "loadFailed": "Gagal memuat integrasi",
         "updateFailed": "Gagal memperbarui integrasi",
         "saveFailed": "Gagal menyimpan integrasi",
-        "deleteFailed": "Gagal menghapus integrasi"
+        "deleteFailed": "Gagal menghapus integrasi",
+        "notFound": "Integrasi ini tidak wujud atau telah dipadam."
       },
       "empty": "Tidak ada integrasi yang dikonfigurasi.",
       "enabled": "Diaktifkan",
       "testing": "Menguji…",
       "test": "Tes",
-      "removeConfirm": "Hapus?",
-      "remove": "Hapus",
-      "cancel": "Batal",
-      "removeTooltip": "Hapus integrasi",
       "saving": "Menyimpan…",
       "save": "Simpan",
       "addButton": "Tambah Integrasi",
-      "noPermission": "Anda tidak mempunyai kebenaran untuk melihat integrasi."
+      "noPermission": "Anda tidak mempunyai kebenaran untuk melihat integrasi.",
+      "intro": "Hantar metrik Routerly dan jejak permintaan ke alat pemantauan anda.",
+      "columns": {
+        "type": "Jenis",
+        "destination": "Destinasi",
+        "traces": "Jejak",
+        "state": "Keadaan"
+      },
+      "notInUse": "Tidak digunakan: /metrics menggunakan integrasi Prometheus pertama.",
+      "tracesState": {
+        "on": "Hidup ({{percent}}%)",
+        "off": "Mati",
+        "unavailable": "Tidak tersedia"
+      },
+      "confirmDelete": "Padam integrasi {{type}} ke {{destination}}? Routerly berhenti menghantar data ke situ.",
+      "form": {
+        "pickTitle": "Tambah integrasi",
+        "pickSubtitle": "Pilih ke mana data dihantar.",
+        "titleNew": "Integrasi {{type}} baharu",
+        "alreadyConfigured": "Sudah dikonfigurasi.",
+        "openExisting": "Buka",
+        "testSaved": "Simpan perubahan untuk mengujinya: ujian menggunakan konfigurasi yang disimpan.",
+        "willBeRemoved": "Akan dibuang apabila disimpan",
+        "undo": "Buat asal"
+      },
+      "testResult": {
+        "metrics_enabled": "Titik akhir metrik Prometheus dihidupkan.",
+        "disabled": "Integrasi ini dimatikan.",
+        "reachable": "Destinasi telah menjawab.",
+        "accepted": "Destinasi menerima tulisan ujian.",
+        "key_valid": "Kunci API sah.",
+        "key_invalid": "Kunci API tidak sah.",
+        "unauthorized": "Token tidak sah.",
+        "forbidden": "Token tiada kebenaran menulis pada bucket ini.",
+        "not_found": "Organisasi “{{org}}” atau bucket “{{bucket}}” tidak ditemui.",
+        "http_error": "Destinasi menjawab dengan HTTP {{status}}.",
+        "timeout": "Tiada jawapan tepat pada masanya.",
+        "unreachable": "Destinasi tidak dapat dicapai.",
+        "unknown": "Ujian tamat dengan hasil yang tidak dikenali."
+      },
+      "edit": "Sunting",
+      "enable": "Hidupkan",
+      "disable": "Matikan",
+      "delete": "Padam",
+      "state": {
+        "enabled": "Hidup",
+        "disabled": "Mati"
+      }
     },
     "catalog": {
       "moveUp": "Alih ke atas",
@@ -1731,9 +1807,7 @@
         "empty": "Tidak ada model target yang dikonfigurasi.",
         "addTarget": "Tambah Model Target",
         "passthroughLabel": "Pass-through (penghantaran mentah)",
-        "passthroughNotRemovable": "Entri pass-through tidak boleh dialih keluar",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "Entri pass-through tidak boleh dialih keluar"
       },
       "exceptions": {
         "title": "Pengecualian",
@@ -2687,19 +2761,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Didayakan",
+        "disabled": "Dinyahdayakan",
+        "new": "Baharu",
+        "unavailable": "Tidak tersedia",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "tidak tersedia di penyedia"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Yatim",
+        "orphanHint": "Sambungan model ini tidak lagi wujud. Ia tidak boleh membuat penghalaan: buang model ini.",
         "usedBy": "Digunakan oleh: {{routers}}",
-        "byTest": "dikesan oleh ujian"
+        "byTest": "dikesan oleh ujian",
+        "connection_disabled": "Sambungan dinyahdayakan",
+        "connectionDisabledHint": "Sambungan model ini dinyahdayakan: ia tidak menerima trafik. Dayakan sambungan tersebut."
       },
       "state": {
         "enable": "Enable",
@@ -4157,10 +4233,6 @@
       "url": "URL (Streamable HTTP)",
       "headers": "Pengepala dihantar ke pelayan",
       "headersHint": "Untuk pengesahan. Nilai disimpan dengan enkripsi dan tidak akan dipaparkan semula; biarkan kosong untuk kekal.",
-      "headerName": "Nama pengepala",
-      "headerValue": "Nilai pengepala",
-      "headerStored": "Disimpan – biar kosong untuk kekalkan",
-      "addHeader": "Tambah pengepala",
       "timeout": "Had masa (saat)",
       "limits": "Had panggilan",
       "enabled": "Pelayan dihidupkan",
@@ -4431,5 +4503,8 @@
     "noneVerified": "Katalog ini tiada model yang disahkan: tiada model dicadangkan. Model masih boleh ditambah daripada senarai yang ditawarkan oleh penyedia itu sendiri.",
     "propose": "Cadangkan model",
     "syncNotVerified": "{{count}} model katalog belum disahkan dan tidak dicadangkan."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Model ini tidak boleh menerima trafik: {{models}}. Dayakan di halaman Model atau pilih yang lain."
   }
 }

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Trash2, Edit2, Copy, Server, Search, X, Power, PowerOff, FlaskConical, ShieldCheck } from 'lucide-react';
-import { isModelRoutable, CAPABILITY_KEYS, normalizeCapabilities, MODEL_KINDS, type ModelKind, type ModelTestResult, type ModelUsage } from '@routerly/shared';
+import { CAPABILITY_KEYS, normalizeCapabilities, MODEL_KINDS, type ModelKind, type ModelTestResult, type ModelUsage } from '@routerly/shared';
 import {
   deleteModels, getModelUsages, runModelConformance, setModelsEnabled, testModels, getModels, type Model,
 } from '../api';
@@ -14,29 +14,17 @@ import { RowAction } from './RowAction';
 import { SortableTh, type SortDir } from './SortableTh';
 import { useRowLink } from '../hooks/useRowLink';
 import { SearchableSelect } from './SearchableSelect';
-import { modelStatus, kindOf, isUsableKind, MODEL_STATUS_BADGE, type ModelStatus } from '../utils/models';
+import { modelStatus, MODEL_STATUSES, kindOf, isUsableKind, MODEL_STATUS_BADGE, type ModelStatus } from '../utils/models';
 import { useProviderLabels } from '../hooks/useProviderLabels';
 
 export type StatusFilter = ModelStatus;
-export const STATUS_FILTERS: StatusFilter[] = ['enabled', 'disabled', 'new', 'unavailable', 'orphan'];
+export const STATUS_FILTERS: readonly StatusFilter[] = MODEL_STATUSES;
 
 /** A chat model with at least one capability nobody declared (decision models have none to declare). */
 function hasUndeclaredCapabilities(m: Model): boolean {
   const caps = normalizeCapabilities(m.capabilities as Parameters<typeof normalizeCapabilities>[0]) ?? {};
   if (caps.decision) return false;
   return CAPABILITY_KEYS.some(k => k !== 'decision' && caps[k] === undefined);
-}
-
-// Filter semantics differ from the display status: `new` matches every isNew model, `unavailable` any unavailable one,
-// `enabled` the routable ones.
-function matchesStatus(m: Model, f: StatusFilter): boolean {
-  switch (f) {
-    case 'new': return m.isNew === true;
-    case 'unavailable': return !!m.unavailable;
-    case 'orphan': return m.orphan === true;
-    case 'disabled': return m.enabled === false && !m.isNew && !m.unavailable && !m.orphan;
-    case 'enabled': return isModelRoutable(m);
-  }
 }
 
 type Row = { key: string; id: string; kind: ModelKind; model: Model };
@@ -105,7 +93,7 @@ export function ModelTable({
     return rows.filter(r => {
       if (kindFilter && r.kind !== kindFilter) return false;
       if (capFilter === 'undeclared' && !hasUndeclaredCapabilities(r.model)) return false;
-      if (statusFilter && !matchesStatus(r.model, statusFilter)) return false;
+      if (statusFilter && modelStatus(r.model) !== statusFilter) return false;
       if (!q) return true;
       return r.id.toLowerCase().includes(q) || r.model.provider.toLowerCase().includes(q) || (r.model.endpoint ?? '').toLowerCase().includes(q);
     });
@@ -411,7 +399,7 @@ export function ModelTable({
                       )}</td>}
                       <td>
                         <div className="badge-stack">
-                          <span className={`badge ${MODEL_STATUS_BADGE[st]}`} title={st === 'unavailable' ? usedBy?.(m) : st === 'orphan' ? t('models.page.status.orphanHint') : undefined}>
+                          <span className={`badge ${MODEL_STATUS_BADGE[st]}`} title={st === 'unavailable' ? usedBy?.(m) : st === 'orphan' ? t('models.page.status.orphanHint') : st === 'connection_disabled' ? t('models.page.status.connectionDisabledHint') : undefined}>
                             {t(`models.page.status.${st}`)}
                           </span>
                           {st === 'unavailable' && m.unavailable && (

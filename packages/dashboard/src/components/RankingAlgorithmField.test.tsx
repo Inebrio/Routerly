@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { RankingAlgorithmField, rankingDecisionDiffers } from './RankingAlgorithmField';
+import { getModels } from '../api';
 
 vi.mock('../api', () => ({
   getModels: vi.fn(async () => [
@@ -63,5 +64,30 @@ describe('RankingAlgorithmField — decision model (ROUT-299)', () => {
   it('rankingDecisionDiffers compares the settings', () => {
     expect(rankingDecisionDiffers({ model: 'a' }, { model: 'a' })).toBe(false);
     expect(rankingDecisionDiffers({ model: 'a' }, undefined)).toBe(true);
+  });
+});
+
+describe('RankingAlgorithmField — non routable decision models (ROUT-898)', () => {
+  const m = (id: string, extra: object = {}) => ({ id, provider: 'typesafe', capabilities: { decision: true }, ...extra });
+  it('preselects the first routable decision model', async () => {
+    vi.mocked(getModels).mockResolvedValueOnce([m('off', { enabled: false }), m('jev')] as never);
+    const onDecisionChange = vi.fn();
+    render(<RankingAlgorithmField value="decision-model" decision={undefined} onChange={vi.fn()} onDecisionChange={onDecisionChange} />);
+    await waitFor(() => expect(screen.getByRole('button', { name: /add fallback model/i })).not.toBeDisabled());
+    fireEvent.click(screen.getByRole('combobox', { name: 'Ranking algorithm' }));
+    fireEvent.click(screen.getByRole('option', { name: /decision model/i }));
+    expect(onDecisionChange).toHaveBeenCalledWith({ model: 'jev' });
+  });
+  it('read-only warns on a disabled model', async () => {
+    vi.mocked(getModels).mockResolvedValueOnce([m('off', { enabled: false })] as never);
+    render(<RankingAlgorithmField value="decision-model" decision={{ model: 'off' }} readOnly source="profile" />);
+    expect(await screen.findByTestId('blocked-model-notice')).toHaveTextContent('Disabled');
+  });
+  it('load error: message, value stays, not judged as not found', async () => {
+    vi.mocked(getModels).mockRejectedValueOnce(new Error('boom'));
+    render(<RankingAlgorithmField value="decision-model" decision={{ model: 'jev' }} onChange={vi.fn()} onDecisionChange={vi.fn()} />);
+    expect(await screen.findByText(/could not load the models/i)).toBeInTheDocument();
+    expect(screen.getByTitle('jev')).toBeInTheDocument();
+    expect(screen.queryByText('Not found')).toBeNull();
   });
 });
