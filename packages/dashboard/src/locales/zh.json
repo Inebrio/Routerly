@@ -4497,8 +4497,8 @@
     "title": "MCP 网关",
     "subtitle": "为 MCP 客户端提供的端点，以及 Routerly 为这些端点所连接的 MCP 服务器。角色决定谁可以配置此区域；每个网关的访问模式决定谁可以调用它。",
     "tabs": {
-      "gateways": "网关",
-      "servers": "已连接的服务器"
+      "gateways": "Server",
+      "servers": "连接"
     },
     "columns": {
       "name": "网关",

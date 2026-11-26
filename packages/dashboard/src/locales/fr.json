@@ -4497,8 +4497,8 @@
     "title": "Passerelle MCP",
     "subtitle": "Points de terminaison proposés aux clients MCP, et les serveurs MCP que Routerly atteint pour eux. Les rôles déterminent qui peut configurer cette zone ; le mode d'accès de chaque passerelle détermine qui peut l'appeler.",
     "tabs": {
-      "gateways": "Passerelles",
-      "servers": "Serveurs connectés"
+      "gateways": "Server",
+      "servers": "Connexions"
     },
     "columns": {
       "name": "Passerelle",

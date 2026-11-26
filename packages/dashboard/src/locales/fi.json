@@ -4497,8 +4497,8 @@
     "title": "MCP‑käytävä",
     "subtitle": "Päätepisteet, joita tarjotaan MCP‑asiakkaille, ja MCP‑palvelimet, joihin Routerly muodostaa yhteyden niitä varten. Roolit päättävät, kuka voi konfiguroida tätä aluetta; kunkin käytävän käyttötila määrää, kuka voi kutsua sitä.",
     "tabs": {
-      "gateways": "Käytävät",
-      "servers": "Yhdistetyt palvelimet"
+      "gateways": "Server",
+      "servers": "Yhteydet"
     },
     "columns": {
       "name": "Käytävä",

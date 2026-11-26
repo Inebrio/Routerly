@@ -4497,8 +4497,8 @@
     "title": "Pasarela MCP",
     "subtitle": "Endpoints ofrecidos a clientes MCP, y los servidores MCP a los que Routerly accede para ofrecerlos. Los roles deciden quién puede configurar esta área; el modo de acceso de cada pasarela decide quién puede llamarla.",
     "tabs": {
-      "gateways": "Pasarelas",
-      "servers": "Servidores conectados"
+      "gateways": "Server",
+      "servers": "Conexiones"
     },
     "columns": {
       "name": "Pasarela",

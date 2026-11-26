@@ -13,7 +13,7 @@ export function McpGuard() {
 
 /**
  * MCP Gateway section (`/dashboard/mcp`): gateways (endpoints offered to clients) and the connected
- * servers (the MCP servers Routerly reaches). Two tabs (`SectionTabs`, one URL each); detail and creation have pages of their own.
+ * servers (the MCP servers Routerly reaches; tab "Connections"). Two tabs (`SectionTabs`, one URL each); detail and creation have pages of their own.
  */
 export function McpPage() {
   const { t } = useTranslation();

@@ -4497,8 +4497,8 @@
     "title": "MCP Gateway",
     "subtitle": "Endpoint yang ditawarkan ke klien MCP, dan server MCP yang dijangkau Routerly untuk endpoint tersebut. Peran menentukan siapa yang dapat mengonfigurasi area ini; mode akses setiap gateway menentukan siapa yang dapat memanggilnya.",
     "tabs": {
-      "gateways": "Gateways",
-      "servers": "Server terhubung"
+      "gateways": "Server",
+      "servers": "Koneksi"
     },
     "columns": {
       "name": "Gateway",

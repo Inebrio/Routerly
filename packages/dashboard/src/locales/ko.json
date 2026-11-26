@@ -4497,8 +4497,8 @@
     "title": "MCP 게이트웨이",
     "subtitle": "MCP 클라이언트에 제공되는 엔드포인트와 Routerly가 해당 엔드포인트에 대해 연결하는 MCP 서버들입니다. 역할은 이 영역을 누가 구성할 수 있는지 결정하고, 각 게이트웨이의 액세스 모드는 누가 호출할 수 있는지를 결정합니다.",
     "tabs": {
-      "gateways": "게이트웨이",
-      "servers": "연결된 서버"
+      "gateways": "Server",
+      "servers": "연결"
     },
     "columns": {
       "name": "게이트웨이",

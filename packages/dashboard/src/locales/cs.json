@@ -4497,8 +4497,8 @@
     "title": "MCP brána",
     "subtitle": "Koncové body nabízené klientům MCP a MCP servery, ke kterým se Routerly připojuje. Role rozhodují, kdo může tuto oblast konfigurovat; režim přístupu každé brány určuje, kdo ji může volat.",
     "tabs": {
-      "gateways": "Brány",
-      "servers": "Připojené servery"
+      "gateways": "Server",
+      "servers": "Připojení"
     },
     "columns": {
       "name": "Brána",

@@ -4497,8 +4497,8 @@
     "title": "Gerbang MCP",
     "subtitle": "Titik akhir yang ditawarkan kepada klien MCP, dan pelayan MCP yang Routerly capai untuknya. Peranan menentukan siapa boleh mengkonfigurasi kawasan ini; mod akses setiap gerbang menentukan siapa boleh memanggilnya.",
     "tabs": {
-      "gateways": "Gerbang",
-      "servers": "Pelayan yang disambungkan"
+      "gateways": "Server",
+      "servers": "Sambungan"
     },
     "columns": {
       "name": "Gerbang",

@@ -4497,8 +4497,8 @@
     "title": "MCP Gateway",
     "subtitle": "Endpoints oferecidos a clientes MCP e os servidores MCP que o Routerly contacta para os servir. As funções decidem quem pode configurar esta área; o modo de acesso de cada gateway decide quem pode chamá-lo.",
     "tabs": {
-      "gateways": "Gateways",
-      "servers": "Servidores conectados"
+      "gateways": "Server",
+      "servers": "Ligações"
     },
     "columns": {
       "name": "Gateway",

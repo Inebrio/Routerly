@@ -4497,8 +4497,8 @@
     "title": "Cổng MCP",
     "subtitle": "Các endpoint được cung cấp cho client MCP, và các MCP server mà Routerly kết nối cho chúng. Vai trò quyết định ai có thể cấu hình khu vực này; chế độ truy cập của mỗi cổng quyết định ai có thể gọi nó.",
     "tabs": {
-      "gateways": "Cổng",
-      "servers": "Máy chủ đã kết nối"
+      "gateways": "Server",
+      "servers": "Kết nối"
     },
     "columns": {
       "name": "Cổng",

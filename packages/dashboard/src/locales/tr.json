@@ -4497,8 +4497,8 @@
     "title": "MCP Ağ Geçidi",
     "subtitle": "MCP istemcilerine sunulan uç noktalar ve Routerly'nin bunlar için ulaştığı MCP sunucuları. Roller bu alanı kimin yapılandırabileceğini belirler; her ağ geçidinin erişim modu onu kimin çağırabileceğini belirler.",
     "tabs": {
-      "gateways": "Ağ Geçitleri",
-      "servers": "Bağlı sunucular"
+      "gateways": "Server",
+      "servers": "Bağlantılar"
     },
     "columns": {
       "name": "Ağ Geçidi",

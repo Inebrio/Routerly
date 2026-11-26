@@ -4497,8 +4497,8 @@
     "title": "MCP átjáró",
     "subtitle": "Az MCP klienseknek kínált végpontok, és az a MCP szerverek, amelyeket a Routerly elér hozzájuk. A szerepek döntenek, ki konfigurálhatja ezt a területet; az egyes átjárók hozzáférési módja határozza meg, ki hívhatja őket.",
     "tabs": {
-      "gateways": "Átjárók",
-      "servers": "Csatlakoztatott szerverek"
+      "gateways": "Server",
+      "servers": "Kapcsolatok"
     },
     "columns": {
       "name": "Átjáró",

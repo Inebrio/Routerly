@@ -22,7 +22,7 @@ const pageOf = (s: McpServerView) => mcpServerPage(s.id);
 const addressOf = (s: McpServerView) => (s.stdio ? [s.stdio.command, ...s.stdio.args].join(' ') : s.url ?? '');
 const toolsOn = (s: McpServerView) => Object.values(s.tools).filter(c => c.enabled).length;
 
-/** Tab "Connected servers" of the MCP Gateway section: the upstream servers Routerly reaches. Twin: the Profiles list. */
+/** Tab "Connections" of the MCP Gateway section: the upstream servers Routerly reaches. Twin: the Connections list of Providers. */
 export function McpServersTab() {
   const { t } = useTranslation();
   const rowLink = useRowLink();

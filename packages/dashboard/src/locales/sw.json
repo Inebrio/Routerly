@@ -4497,8 +4497,8 @@
     "title": "MCP Gateway",
     "subtitle": "Endpoints zinazotolewa kwa wateja wa MCP, na seva za MCP ambazo Routerly inawafikia kwa ajili yao. Majukumu yanaamua nani anaweza kusanidi eneo hili; modi ya ufikiaji ya kila gateway inaamua nani anaweza kuitumia.",
     "tabs": {
-      "gateways": "Gateways",
-      "servers": "Seva zilizounganishwa"
+      "gateways": "Server",
+      "servers": "Miunganisho"
     },
     "columns": {
       "name": "Gateway",

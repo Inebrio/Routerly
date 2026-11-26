@@ -4497,8 +4497,8 @@
     "title": "MCP Gateway",
     "subtitle": "Endpoints aangeboden aan MCP-clients, en de MCP-servers die Routerly daarvoor bereikt. Rollen bepalen wie dit gebied kan configureren; de toegangsmodus van elke gateway bepaalt wie deze kan aanroepen.",
     "tabs": {
-      "gateways": "Gateways",
-      "servers": "Aangesloten servers"
+      "gateways": "Server",
+      "servers": "Verbindingen"
     },
     "columns": {
       "name": "Gateway",

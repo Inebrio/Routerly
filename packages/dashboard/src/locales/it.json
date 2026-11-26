@@ -4498,8 +4498,8 @@
     "title": "MCP Gateway",
     "subtitle": "Gli endpoint offerti ai client MCP e i server MCP che Routerly raggiunge per loro. I ruoli decidono chi configura quest'area; la modalità di accesso di ogni gateway decide chi può chiamarlo.",
     "tabs": {
-      "gateways": "Gateway",
-      "servers": "Server collegati"
+      "gateways": "Server",
+      "servers": "Connessioni"
     },
     "columns": {
       "name": "Gateway",

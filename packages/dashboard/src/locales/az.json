@@ -4496,8 +4496,8 @@
     "title": "MCP Gateway",
     "subtitle": "MCP klientlərinə təklif olunan endpointlər və Routerly-nin onlara çatdığı MCP serverləri. Rollar bu sahəni kimlərin konfiqurasiya edə biləcəyinə qərar verir; hər gateway-in giriş rejimi kimlərin onu çağıra biləcəyini müəyyən edir.",
     "tabs": {
-      "gateways": "Gatewaylər",
-      "servers": "Qoşulmuş serverlər"
+      "gateways": "Server",
+      "servers": "Bağlantılar"
     },
     "columns": {
       "name": "Gateway",

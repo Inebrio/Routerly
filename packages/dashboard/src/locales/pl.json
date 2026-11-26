@@ -4497,8 +4497,8 @@
     "title": "Brama MCP",
     "subtitle": "Punkty końcowe oferowane klientom MCP oraz serwery MCP, do których Routerly się łączy. Role decydują, kto może konfigurować ten obszar; tryb dostępu każdej bramy decyduje, kto może ją wywoływać.",
     "tabs": {
-      "gateways": "Bramy",
-      "servers": "Połączone serwery"
+      "gateways": "Server",
+      "servers": "Połączenia"
     },
     "columns": {
       "name": "Brama",

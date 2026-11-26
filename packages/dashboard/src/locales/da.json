@@ -4497,8 +4497,8 @@
     "title": "MCP Gateway",
     "subtitle": "Endepunkter, der tilbydes MCP-klienter, og de MCP-servere, som Routerly kontakter for disse. Roller bestemmer, hvem der kan konfigurere dette område; adgangstilstanden for hver gateway bestemmer, hvem der kan kalde den.",
     "tabs": {
-      "gateways": "Gateways",
-      "servers": "Tilsluttede servere"
+      "gateways": "Server",
+      "servers": "Forbindelser"
     },
     "columns": {
       "name": "Gateway",

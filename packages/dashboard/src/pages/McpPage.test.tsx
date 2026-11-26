@@ -50,11 +50,11 @@ describe('MCP Gateway section', () => {
     expect(router.state.location.pathname).toBe('/dashboard/mcp/gateways/main');
   });
 
-  it('the second tab shows the connected servers', async () => {
+  it('the second tab shows the connected servers (Connections)', async () => {
     const user = userEvent.setup();
     renderAt('/dashboard/mcp');
     await screen.findByText('Public');
-    await user.click(screen.getByRole('tab', { name: 'Connected servers' }));
+    await user.click(screen.getByRole('tab', { name: 'Connections' }));
     expect(await screen.findByText(/No MCP servers yet/)).toBeInTheDocument();
   });
 

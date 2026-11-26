@@ -4497,8 +4497,8 @@
     "title": "MCP Gateway",
     "subtitle": "Endpoint-urile oferite clienților MCP și serverele MCP la care Routerly se conectează pentru ele. Rolurile decid cine poate configura această zonă; modul de acces al fiecărui gateway decide cine îl poate apela.",
     "tabs": {
-      "gateways": "Gateway-uri",
-      "servers": "Servere conectate"
+      "gateways": "Server",
+      "servers": "Conexiuni"
     },
     "columns": {
       "name": "Gateway",
