@@ -4217,11 +4217,13 @@
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools"
+      "tools": "Tools",
+      "address": "Cím"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Helyi"
     },
     "scope": {
       "off": "Off",
@@ -4232,7 +4234,10 @@
       "loadFailed": "Nem sikerült betölteni az MCP szervereket.",
       "saveFailed": "Nem sikerült elmenteni az MCP szervert.",
       "deleteFailed": "Nem sikerült eltávolítani az MCP szervert.",
-      "discoverFailed": "A szerver nem elérhető."
+      "discoverFailed": "A szerver nem elérhető.",
+      "mcp_stdio_unsupported_platform": "A helyi kiszolgálók Windows rendszeren nem érhetők el.",
+      "envName": "Érvénytelen név: betűk, számjegyek és _, nem kezdődhet számjeggyel.",
+      "headerName": "Érvénytelen név: csak betűk, számjegyek és kötőjelek."
     },
     "form": {
       "titleNew": "MCP szerver hozzáadása",
@@ -4261,13 +4266,27 @@
       "maxResponseHint": "A szervertől érkező hosszabb válasz elutasításra kerül.",
       "test": "Kapcsolat tesztelése",
       "testing": "Tesztelés...",
-      "testOk": "A kapcsolat működik. Elérhető eszközök: {{count}}."
+      "testOk": "A kapcsolat működik. Elérhető eszközök: {{count}}.",
+      "command": "Parancs",
+      "commandChanged": "A parancs megváltozott: mentsen, majd futtassa újra: „Eszközök felfedezése”.",
+      "envHint": "Az értékek titkosítva tárolódnak, és többé nem jelennek meg; a megtartáshoz hagyja üresen az értéket.",
+      "envName": "Változó neve",
+      "envValue": "Változó értéke",
+      "noEnv": "Nincsenek környezeti változók.",
+      "commandHint": "A Routerly gépén futtatandó program, például npx, node vagy uvx.",
+      "args": "Argumentumok",
+      "argsHint": "Argumentumonként egy mező, pontosan úgy mentve, ahogy beírták (szóközökkel és sortörésekkel együtt). A titkok a környezeti változókba valók: az argumentumok láthatók maradnak.",
+      "addEnv": "Változó hozzáadása",
+      "addArg": "Argumentum hozzáadása",
+      "argN": "{{n}}. argumentum",
+      "noArgs": "Nincs argumentum."
     },
     "fromCatalog": "A katalógusból: {{name}}",
     "sections": {
       "general": "Általános",
       "headers": "Fejlécek",
-      "tools": "Eszközök"
+      "tools": "Eszközök",
+      "env": "Környezeti változók"
     },
     "catalog": {
       "title": "Katalógus",
@@ -4277,9 +4296,14 @@
       "custom": "Másik szerver",
       "customHint": "Add meg a címet.",
       "propose": "Csak azok a bejegyzések szerepelnek, amelyeket elértek és teszteltek. Ha egy másikat javasolnál, nyiss egy issue-t a projekthez.",
-      "applySuggested": "Kapcsold be a javasolt eszközöket"
+      "applySuggested": "Kapcsold be a javasolt eszközöket",
+      "stdio": "Helyi parancs (stdio)",
+      "stdioHint": "Egy program, amelyet a Routerly a saját gépén indít el."
     },
-    "intro": "Azok az MCP szerverek, amelyeket a Routerly az ügyfeleid nevében ér el. Kapcsold be az eszközeiket egyenként, olvasásra vagy írásra; az ügyfelek egy átjárón keresztül érik el azokat."
+    "intro": "Azok az MCP szerverek, amelyeket a Routerly az ügyfeleid nevében ér el. Kapcsold be az eszközeiket egyenként, olvasásra vagy írásra; az ügyfelek egy átjárón keresztül érik el azokat.",
+    "security": {
+      "stdioRisk": "Ez a kiszolgáló egy program, amely a Routerly gépén a szolgáltatással azonos felhasználóként fut: mindent olvashat és módosíthat, amit az a felhasználó."
+    }
   },
   "mcpGateway": {
     "title": "MCP átjáró",

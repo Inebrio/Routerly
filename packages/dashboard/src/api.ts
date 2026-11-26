@@ -1608,13 +1608,16 @@ export function setPlaygroundDebugLayout(layout: PlaygroundDebugLayout): void {
 }
 
 // ── MCP servers (gateway) ────────────────────────────────────────────────────
-import type { McpServerView, McpGatewayView, McpGatewaySecretView, McpCatalogEntry, McpGatewayAccess } from '@routerly/shared';
-export type { McpServerView, McpGatewayView, McpGatewaySecretView, McpCatalogEntry, McpGatewayAccess };
+import type { McpServerView, McpGatewayView, McpGatewaySecretView, McpCatalogEntry, McpGatewayAccess, McpTransport } from '@routerly/shared';
+export type { McpTransport, McpServerView, McpGatewayView, McpGatewaySecretView, McpCatalogEntry, McpGatewayAccess };
 
 export interface McpServerBody {
   id?: string;
   label?: string;
+  transport?: McpTransport;
   url?: string;
+  /** Local server: a null value keeps the stored one; names not listed are removed. */
+  stdio?: { command: string; args: string[]; env: Record<string, string | null> };
   enabled?: boolean;
   /** A null value keeps the stored value of that header; names not listed are removed. */
   headers?: Record<string, string | null>;

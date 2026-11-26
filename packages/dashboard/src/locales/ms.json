@@ -4217,11 +4217,13 @@
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools"
+      "tools": "Tools",
+      "address": "Alamat"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Setempat"
     },
     "scope": {
       "off": "Off",
@@ -4232,7 +4234,10 @@
       "loadFailed": "Tidak dapat memuat pelayan MCP.",
       "saveFailed": "Tidak dapat menyimpan pelayan MCP.",
       "deleteFailed": "Tidak dapat membuang pelayan MCP.",
-      "discoverFailed": "Pelayan tidak dapat dihubungi."
+      "discoverFailed": "Pelayan tidak dapat dihubungi.",
+      "mcp_stdio_unsupported_platform": "Pelayan setempat tidak tersedia pada Windows.",
+      "envName": "Nama tidak sah: huruf, digit dan _, tidak bermula dengan digit.",
+      "headerName": "Nama tidak sah: huruf, digit dan sempang sahaja."
     },
     "form": {
       "titleNew": "Tambah pelayan MCP",
@@ -4261,13 +4266,27 @@
       "maxResponseHint": "Jawapan yang lebih panjang dari server akan ditolak.",
       "test": "Uji sambungan",
       "testing": "Menguji...",
-      "testOk": "Sambungan berfungsi. Alat ditawarkan: {{count}}."
+      "testOk": "Sambungan berfungsi. Alat ditawarkan: {{count}}.",
+      "command": "Arahan",
+      "commandChanged": "Arahan berubah: simpan, kemudian jalankan \"Cari alat\" semula.",
+      "envHint": "Nilai disimpan secara disulitkan dan tidak dipaparkan lagi; biarkan nilai kosong untuk mengekalkannya.",
+      "envName": "Nama pemboleh ubah",
+      "envValue": "Nilai pemboleh ubah",
+      "noEnv": "Tiada pemboleh ubah persekitaran.",
+      "commandHint": "Program yang dijalankan pada mesin Routerly, contohnya npx, node atau uvx.",
+      "args": "Argumen",
+      "argsHint": "Satu medan bagi setiap argumen, disimpan tepat seperti ditulis (termasuk ruang dan baris baharu). Rahsia diletakkan dalam pemboleh ubah persekitaran: argumen kekal kelihatan.",
+      "addEnv": "Tambah pemboleh ubah",
+      "addArg": "Tambah argumen",
+      "argN": "Argumen {{n}}",
+      "noArgs": "Tiada argumen."
     },
     "fromCatalog": "Daripada katalog: {{name}}",
     "sections": {
       "general": "Umum",
       "headers": "Header",
-      "tools": "Alat"
+      "tools": "Alat",
+      "env": "Pemboleh ubah persekitaran"
     },
     "catalog": {
       "title": "Katalog",
@@ -4277,9 +4296,14 @@
       "custom": "Pelayan lain",
       "customHint": "Masukkan alamat sendiri.",
       "propose": "Hanya entri yang telah dicapai dan diuji disenaraikan. Untuk mencadangkan yang lain, buka isu pada projek.",
-      "applySuggested": "Aktifkan alat yang disyorkan"
+      "applySuggested": "Aktifkan alat yang disyorkan",
+      "stdio": "Arahan setempat (stdio)",
+      "stdioHint": "Program yang dimulakan oleh Routerly pada mesinnya sendiri."
     },
-    "intro": "Pelayan MCP yang dicapai Routerly bagi pihak pelanggan anda. Hidupkan alat mereka satu persatu, sebagai baca atau tulis; pelanggan mengaksesnya melalui gerbang."
+    "intro": "Pelayan MCP yang dicapai Routerly bagi pihak pelanggan anda. Hidupkan alat mereka satu persatu, sebagai baca atau tulis; pelanggan mengaksesnya melalui gerbang.",
+    "security": {
+      "stdioRisk": "Pelayan ini ialah program yang berjalan pada mesin Routerly dengan pengguna yang sama seperti perkhidmatan: ia boleh membaca dan mengubah apa sahaja yang boleh dilakukan pengguna itu."
+    }
   },
   "mcpGateway": {
     "title": "Gerbang MCP",

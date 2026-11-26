@@ -23,12 +23,32 @@ a gateway decides who can *call* it. Tools of connected servers are never offere
 
 ## How a call goes
 
-1. An administrator connects an **MCP server** (Streamable HTTP address, optional headers). The catalog has known servers to start from.
+1. An administrator connects an **MCP server**: a Streamable HTTP address with optional headers, or a [local command](#transports) with arguments and environment variables. The catalog has known HTTP servers to start from.
 2. **Discover** lists the tools it offers. They stay **off**: nothing is offered until someone switches a tool on, as **Read** or **Write** (write = changes things elsewhere; its calls are also written to the audit log).
 3. A **gateway** exposes some of those tools. Clients see them as `<server-id>__<tool>`.
 4. A client calls the gateway's endpoint with a credential (see below). For each `tools/call` Routerly checks, in order: the credential; that the tool is exposed, on, and in the secret's scope; the arguments against the tool's schema (and a 100 KB cap); the calls limit of the secret; then forwards with the server's timeout; then checks the result against the response cap.
 
 A refused call is answered as a tool error and logged as `blocked`.
+
+## Transports
+
+A connected server is either HTTP or local (stdio). The transport is chosen at creation and never changes. Tools, gateways, secrets, call log and audit work the same for both. Any MCP server can be connected.
+
+| | HTTP (Streamable HTTP) | Local (stdio) |
+|---|---|---|
+| What you give | URL, headers | Command, arguments, environment variables |
+| Where it runs | Wherever the URL points | On the Routerly machine, started by Routerly |
+| Per call | One session | One process, closed with its child processes |
+
+A local server is written as in any MCP client, for example command `npx` with arguments `-y` and `@modelcontextprotocol/server-everything`. Whoever holds `mcpgw:manage` chooses what runs.
+
+> **Risk.** The process runs with the **same user as the service**: it can read and change whatever that user can, including the Routerly configuration. Give `mcpgw:manage` only to people you would let run a program on that machine. The boundary is your deployment: in Docker the process runs inside the service container.
+
+**How it runs.** No shell: each argument is passed as written (one field each in the dashboard, one `--arg` each in the CLI; spaces, empty strings and line breaks are kept). The process gets `HOME`, `LOGNAME`, `PATH`, `SHELL`, `TERM`, `USER` of the service plus its own variables, never the rest of the service's environment (a proxy, for example, must be set as a variable of the server). The folder of the Node.js that runs Routerly is put first in `PATH`, so `node`, `npm` and `npx` work even when the service manager does not list it; a `PATH` variable of the server replaces the whole value. The command runs in a private `data/mcp-stdio/<server-id>` folder (0700). On timeout and at the end of the call the whole process group gets SIGTERM, then SIGKILL after 2 seconds. A process that deliberately calls `setsid()` leaves the group and is not reached.
+
+**Secrets.** Variable values are stored encrypted and never returned. Arguments are **not** secret: they are shown to whoever holds `mcpgw:read`.
+
+**Windows**: local servers are not available (no POSIX process groups). The error output of a process (last 1 KB, with the variable values masked) appears only in the answer of **Test connection** and **Discover**, never in logs or audit.
 
 ## Access modes of a gateway
 

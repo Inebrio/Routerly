@@ -4217,11 +4217,13 @@
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools"
+      "tools": "Tools",
+      "address": "Adresse"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Lokal"
     },
     "scope": {
       "off": "Off",
@@ -4232,7 +4234,10 @@
       "loadFailed": "Kunne ikke indlæse MCP-serverne.",
       "saveFailed": "Kunne ikke gemme MCP-serveren.",
       "deleteFailed": "Kunne ikke fjerne MCP-serveren.",
-      "discoverFailed": "Serveren kunne ikke kontaktes."
+      "discoverFailed": "Serveren kunne ikke kontaktes.",
+      "mcp_stdio_unsupported_platform": "Lokale servere er ikke tilgængelige på Windows.",
+      "envName": "Ugyldigt navn: bogstaver, cifre og _, må ikke starte med et ciffer.",
+      "headerName": "Ugyldigt navn: kun bogstaver, cifre og bindestreger."
     },
     "form": {
       "titleNew": "Tilføj MCP-server",
@@ -4261,13 +4266,27 @@
       "maxResponseHint": "Et længere svar fra serveren afvises.",
       "test": "Test forbindelse",
       "testing": "Tester...",
-      "testOk": "Forbindelsen virker. Tilgængelige værktøjer: {{count}}."
+      "testOk": "Forbindelsen virker. Tilgængelige værktøjer: {{count}}.",
+      "command": "Kommando",
+      "commandChanged": "Kommandoen er ændret: gem, og kør derefter \"Find værktøjer\" igen.",
+      "envHint": "Værdier gemmes krypteret og vises aldrig igen; lad en værdi stå tom for at beholde den.",
+      "envName": "Variabelnavn",
+      "envValue": "Variabelværdi",
+      "noEnv": "Ingen miljøvariabler.",
+      "commandHint": "Program, der køres på Routerly-maskinen, for eksempel npx, node eller uvx.",
+      "args": "Argumenter",
+      "argsHint": "Ét felt pr. argument, gemt præcis som skrevet (mellemrum og linjeskift inklusive). Hemmeligheder hører i miljøvariabler: argumenter forbliver synlige.",
+      "addEnv": "Tilføj variabel",
+      "addArg": "Tilføj argument",
+      "argN": "Argument {{n}}",
+      "noArgs": "Ingen argumenter."
     },
     "fromCatalog": "Fra kataloget: {{name}}",
     "sections": {
       "general": "Generelt",
       "headers": "Headers",
-      "tools": "Værktøjer"
+      "tools": "Værktøjer",
+      "env": "Miljøvariabler"
     },
     "catalog": {
       "title": "Katalog",
@@ -4277,9 +4296,14 @@
       "custom": "En anden server",
       "customHint": "Indtast adressen selv.",
       "propose": "Kun poster, der blev nået og testet, er listet. For at foreslå en anden, opret en issue på projektet.",
-      "applySuggested": "Aktivér de foreslåede værktøjer"
+      "applySuggested": "Aktivér de foreslåede værktøjer",
+      "stdio": "Lokal kommando (stdio)",
+      "stdioHint": "Et program, som Routerly starter på sin egen maskine."
     },
-    "intro": "MCP-servere, som Routerly når på vegne af dine klienter. Slå deres værktøjer til én ad gangen som læse- eller skriveadgang; klienter når dem via en gateway."
+    "intro": "MCP-servere, som Routerly når på vegne af dine klienter. Slå deres værktøjer til én ad gangen som læse- eller skriveadgang; klienter når dem via en gateway.",
+    "security": {
+      "stdioRisk": "Denne server er et program, der kører på Routerly-maskinen med samme bruger som tjenesten: det kan læse og ændre alt, hvad den bruger kan."
+    }
   },
   "mcpGateway": {
     "title": "MCP Gateway",

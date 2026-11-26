@@ -4217,11 +4217,13 @@
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools"
+      "tools": "Tools",
+      "address": "アドレス"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "ローカル"
     },
     "scope": {
       "off": "Off",
@@ -4232,7 +4234,10 @@
       "loadFailed": "MCPサーバーを読み込めませんでした。",
       "saveFailed": "MCPサーバーを保存できませんでした。",
       "deleteFailed": "MCPサーバーを削除できませんでした。",
-      "discoverFailed": "サーバーに接続できませんでした。"
+      "discoverFailed": "サーバーに接続できませんでした。",
+      "mcp_stdio_unsupported_platform": "ローカルサーバーは Windows では利用できません。",
+      "envName": "無効な名前です:英字、数字、_ のみ。数字で始めることはできません。",
+      "headerName": "無効な名前です:英字、数字、ハイフンのみ。"
     },
     "form": {
       "titleNew": "MCPサーバーを追加",
@@ -4261,13 +4266,27 @@
       "maxResponseHint": "サーバーからのより長い応答は拒否されます。",
       "test": "接続をテスト",
       "testing": "テスト中...",
-      "testOk": "接続は正常です。提供されるツール: {{count}}。"
+      "testOk": "接続は正常です。提供されるツール: {{count}}。",
+      "command": "コマンド",
+      "commandChanged": "コマンドが変更されました。保存してから「ツールを検出」をもう一度実行してください。",
+      "envHint": "値は暗号化して保存され、再表示されません。値を保持するには空欄のままにしてください。",
+      "envName": "変数名",
+      "envValue": "変数の値",
+      "noEnv": "環境変数はありません。",
+      "commandHint": "Routerly のマシンで実行するプログラムです。例: npx、node、uvx。",
+      "args": "引数",
+      "argsHint": "引数ごとに1つの欄。書いたとおりに保存されます(空白と改行を含む)。秘密は環境変数に入れてください。引数は閲覧可能なままです。",
+      "addEnv": "変数を追加",
+      "addArg": "引数を追加",
+      "argN": "引数 {{n}}",
+      "noArgs": "引数はありません。"
     },
     "fromCatalog": "カタログから: {{name}}",
     "sections": {
       "general": "一般",
       "headers": "ヘッダー",
-      "tools": "ツール"
+      "tools": "ツール",
+      "env": "環境変数"
     },
     "catalog": {
       "title": "カタログ",
@@ -4277,9 +4296,14 @@
       "custom": "別のサーバー",
       "customHint": "アドレスを手入力してください。",
       "propose": "到達しテストされたエントリのみが一覧表示されます。別のサーバーを提案するには、プロジェクトの issue を開いてください。",
-      "applySuggested": "推奨ツールを有効にする"
+      "applySuggested": "推奨ツールを有効にする",
+      "stdio": "ローカルコマンド (stdio)",
+      "stdioHint": "Routerly が自身のマシン上で起動するプログラムです。"
     },
-    "intro": "Routerly がクライアントに代わって到達する MCP サーバーです。ツールを読み取り専用または書き込み可能として個別に有効にしてください。クライアントはゲートウェイを通じてそれらに到達します。"
+    "intro": "Routerly がクライアントに代わって到達する MCP サーバーです。ツールを読み取り専用または書き込み可能として個別に有効にしてください。クライアントはゲートウェイを通じてそれらに到達します。",
+    "security": {
+      "stdioRisk": "このサーバーは、Routerly のマシン上でサービスと同じユーザーとして動作するプログラムです。そのユーザーが読み書きできるものはすべて読み取り・変更できます。"
+    }
   },
   "mcpGateway": {
     "title": "MCP ゲートウェイ",

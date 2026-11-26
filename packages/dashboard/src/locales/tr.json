@@ -4217,11 +4217,13 @@
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools"
+      "tools": "Tools",
+      "address": "Adres"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Yerel"
     },
     "scope": {
       "off": "Off",
@@ -4232,7 +4234,10 @@
       "loadFailed": "MCP sunucuları yüklenemedi.",
       "saveFailed": "MCP sunucusu kaydedilemedi.",
       "deleteFailed": "MCP sunucusu kaldırılamadı.",
-      "discoverFailed": "Sunucuya erişilemedi."
+      "discoverFailed": "Sunucuya erişilemedi.",
+      "mcp_stdio_unsupported_platform": "Yerel sunucular Windows üzerinde kullanılamaz.",
+      "envName": "Geçersiz ad: harfler, rakamlar ve _, rakamla başlayamaz.",
+      "headerName": "Geçersiz ad: yalnızca harfler, rakamlar ve tireler."
     },
     "form": {
       "titleNew": "MCP sunucusu ekle",
@@ -4261,13 +4266,27 @@
       "maxResponseHint": "Sunucudan daha uzun bir yanıt reddedilir.",
       "test": "Bağlantıyı test et",
       "testing": "Test ediliyor...",
-      "testOk": "Bağlantı çalışıyor. Sunulan araçlar: {{count}}."
+      "testOk": "Bağlantı çalışıyor. Sunulan araçlar: {{count}}.",
+      "command": "Komut",
+      "commandChanged": "Komut değişti: kaydedin, ardından \"Araçları keşfet\" işlemini yeniden çalıştırın.",
+      "envHint": "Değerler şifreli saklanır ve bir daha gösterilmez; korumak için değeri boş bırakın.",
+      "envName": "Değişken adı",
+      "envValue": "Değişken değeri",
+      "noEnv": "Ortam değişkeni yok.",
+      "commandHint": "Routerly makinesinde çalıştırılacak program, örneğin npx, node veya uvx.",
+      "args": "Argümanlar",
+      "argsHint": "Her argüman için bir alan, yazıldığı gibi aynen kaydedilir (boşluklar ve satır sonları dahil). Gizli bilgiler ortam değişkenlerine konur: argümanlar görünür kalır.",
+      "addEnv": "Değişken ekle",
+      "addArg": "Argüman ekle",
+      "argN": "Argüman {{n}}",
+      "noArgs": "Argüman yok."
     },
     "fromCatalog": "Katalogdan: {{name}}",
     "sections": {
       "general": "Genel",
       "headers": "Başlıklar",
-      "tools": "Araçlar"
+      "tools": "Araçlar",
+      "env": "Ortam değişkenleri"
     },
     "catalog": {
       "title": "Katalog",
@@ -4277,9 +4296,14 @@
       "custom": "Başka bir sunucu",
       "customHint": "Adresi kendiniz girin.",
       "propose": "Yalnızca erişilip test edilmiş girdiler listelenir. Başka bir sunucu önermek için projede bir issue açın.",
-      "applySuggested": "Önerilen araçları etkinleştir"
+      "applySuggested": "Önerilen araçları etkinleştir",
+      "stdio": "Yerel komut (stdio)",
+      "stdioHint": "Routerly'nin kendi makinesinde başlattığı bir program."
     },
-    "intro": "Routerly'nin istemcileriniz adına eriştiği MCP sunucuları. Araçlarını okuma veya yazma olarak tek tek açın; istemciler bunlara bir ağ geçidi üzerinden ulaşır."
+    "intro": "Routerly'nin istemcileriniz adına eriştiği MCP sunucuları. Araçlarını okuma veya yazma olarak tek tek açın; istemciler bunlara bir ağ geçidi üzerinden ulaşır.",
+    "security": {
+      "stdioRisk": "Bu sunucu, Routerly makinesinde hizmetle aynı kullanıcıyla çalışan bir programdır: o kullanıcının okuyup değiştirebildiği her şeyi okuyup değiştirebilir."
+    }
   },
   "mcpGateway": {
     "title": "MCP Ağ Geçidi",

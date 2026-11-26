@@ -52,3 +52,20 @@ Decisions of the owner (25/11):
 3. `grep` of every secret and header value over logs, audit, activity and API responses: zero hits.
 4. A regex rule blocks an argument and another one blocks a result; an e-mail passes in clear (PII policies do not apply).
 5. Catalog: `routerly mcp-server catalog verify` returns every entry reached.
+
+## Local (stdio) transport (ROUT-829)
+
+Owner decision (26/11): any MCP server can be connected, and a server has no limit and no security profile of its own. So `mcpgw:manage` chooses the command that runs. There is no allow-list.
+
+U = unit test in `modules/mcp/gateway/stdio.test.ts` or `modules/api/mcp-servers.test.ts`.
+
+| Id | Threat | Control | Evidence |
+|---|---|---|---|
+| S1 | Code execution by whoever holds `mcpgw:manage` | **Accepted**: it is the purpose of the transport. Permission required, change audited (command and variable names), risk stated in dashboard, CLI and docs | U |
+| S3 | Shell injection | `spawn` with `shell: false` | U |
+| S4 | Service secrets reaching the process | Environment limited to six system variables plus the server's own | U |
+| S5 | Orphan processes | Process group closed (SIGTERM, SIGKILL after 2 s), also on service SIGTERM/SIGINT/exit | U |
+| S6 | Values leaking | `env` encrypted at rest, names only in API and audit; arguments never audited; stderr only in test/discover answers, values masked | U |
+| S7 | Unbounded output | Buffer cap on stdout, 1 KB tail of stderr | U |
+
+Residual: the process runs as the service user and can read the Routerly home; arguments are readable with `mcpgw:read`; a process calling `setsid()` leaves the group; on `kill -9` of the service the processes end only when they see stdin close.
