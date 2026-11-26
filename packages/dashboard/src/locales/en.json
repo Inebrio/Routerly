@@ -4235,7 +4235,9 @@
       "saveFailed": "Could not save the MCP server.",
       "deleteFailed": "Could not remove the MCP server.",
       "discoverFailed": "The server could not be reached.",
-      "mcp_stdio_unsupported_platform": "Local servers are not available on Windows."
+      "mcp_stdio_unsupported_platform": "Local servers are not available on Windows.",
+      "envName": "Invalid name: letters, digits and _, not starting with a digit.",
+      "headerName": "Invalid name: letters, digits and dashes only."
     },
     "form": {
       "titleNew": "Add MCP server",
@@ -4273,8 +4275,11 @@
       "noEnv": "No environment variables.",
       "commandHint": "Program to run on the Routerly machine, for example npx, node or uvx.",
       "args": "Arguments",
-      "argsHint": "One argument per line. Put secrets in environment variables: arguments stay visible.",
-      "addEnv": "Add variable"
+      "argsHint": "One field per argument, kept exactly as written (spaces and line breaks included). Put secrets in environment variables: arguments stay visible.",
+      "addEnv": "Add variable",
+      "addArg": "Add argument",
+      "argN": "Argument {{n}}",
+      "noArgs": "No arguments."
     },
     "fromCatalog": "From the catalog: {{name}}",
     "sections": {

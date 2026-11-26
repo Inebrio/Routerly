@@ -4235,7 +4235,9 @@
       "saveFailed": "Tidak dapat menyimpan server MCP.",
       "deleteFailed": "Tidak dapat menghapus server MCP.",
       "discoverFailed": "Server tidak dapat dijangkau.",
-      "mcp_stdio_unsupported_platform": "Server lokal tidak tersedia di Windows."
+      "mcp_stdio_unsupported_platform": "Server lokal tidak tersedia di Windows.",
+      "envName": "Nama tidak valid: huruf, angka, dan _, tidak diawali angka.",
+      "headerName": "Nama tidak valid: hanya huruf, angka, dan tanda hubung."
     },
     "form": {
       "titleNew": "Tambah server MCP",
@@ -4273,8 +4275,11 @@
       "noEnv": "Tidak ada variabel lingkungan.",
       "commandHint": "Program yang dijalankan di mesin Routerly, misalnya npx, node, atau uvx.",
       "args": "Argumen",
-      "argsHint": "Satu argumen per baris. Simpan rahasia di variabel lingkungan: argumen tetap terlihat.",
-      "addEnv": "Tambah variabel"
+      "argsHint": "Satu kolom per argumen, disimpan persis seperti ditulis (termasuk spasi dan baris baru). Rahasia diletakkan di variabel lingkungan: argumen tetap terlihat.",
+      "addEnv": "Tambah variabel",
+      "addArg": "Tambah argumen",
+      "argN": "Argumen {{n}}",
+      "noArgs": "Tidak ada argumen."
     },
     "fromCatalog": "Dari katalog: {{name}}",
     "sections": {

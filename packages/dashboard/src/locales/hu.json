@@ -4235,7 +4235,9 @@
       "saveFailed": "Nem sikerült elmenteni az MCP szervert.",
       "deleteFailed": "Nem sikerült eltávolítani az MCP szervert.",
       "discoverFailed": "A szerver nem elérhető.",
-      "mcp_stdio_unsupported_platform": "A helyi kiszolgálók Windows rendszeren nem érhetők el."
+      "mcp_stdio_unsupported_platform": "A helyi kiszolgálók Windows rendszeren nem érhetők el.",
+      "envName": "Érvénytelen név: betűk, számjegyek és _, nem kezdődhet számjeggyel.",
+      "headerName": "Érvénytelen név: csak betűk, számjegyek és kötőjelek."
     },
     "form": {
       "titleNew": "MCP szerver hozzáadása",
@@ -4273,8 +4275,11 @@
       "noEnv": "Nincsenek környezeti változók.",
       "commandHint": "A Routerly gépén futtatandó program, például npx, node vagy uvx.",
       "args": "Argumentumok",
-      "argsHint": "Soronként egy argumentum. A titkokat környezeti változókba tegye: az argumentumok láthatók maradnak.",
-      "addEnv": "Változó hozzáadása"
+      "argsHint": "Argumentumonként egy mező, pontosan úgy mentve, ahogy beírták (szóközökkel és sortörésekkel együtt). A titkok a környezeti változókba valók: az argumentumok láthatók maradnak.",
+      "addEnv": "Változó hozzáadása",
+      "addArg": "Argumentum hozzáadása",
+      "argN": "{{n}}. argumentum",
+      "noArgs": "Nincs argumentum."
     },
     "fromCatalog": "A katalógusból: {{name}}",
     "sections": {

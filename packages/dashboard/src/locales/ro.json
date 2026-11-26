@@ -4235,7 +4235,9 @@
       "saveFailed": "Nu s-a putut salva serverul MCP.",
       "deleteFailed": "Nu s-a putut elimina serverul MCP.",
       "discoverFailed": "Serverul nu a putut fi contactat.",
-      "mcp_stdio_unsupported_platform": "Serverele locale nu sunt disponibile pe Windows."
+      "mcp_stdio_unsupported_platform": "Serverele locale nu sunt disponibile pe Windows.",
+      "envName": "Nume invalid: litere, cifre și _, fără a începe cu o cifră.",
+      "headerName": "Nume invalid: doar litere, cifre și cratime."
     },
     "form": {
       "titleNew": "Adaugă server MCP",
@@ -4273,8 +4275,11 @@
       "noEnv": "Nu există variabile de mediu.",
       "commandHint": "Programul rulat pe mașina Routerly, de exemplu npx, node sau uvx.",
       "args": "Argumente",
-      "argsHint": "Un argument pe linie. Puneți secretele în variabile de mediu: argumentele rămân vizibile.",
-      "addEnv": "Adaugă variabilă"
+      "argsHint": "Un câmp pentru fiecare argument, salvat exact cum este scris (inclusiv spații și rânduri noi). Secretele se pun în variabile de mediu: argumentele rămân vizibile.",
+      "addEnv": "Adaugă variabilă",
+      "addArg": "Adaugă argument",
+      "argN": "Argumentul {{n}}",
+      "noArgs": "Niciun argument."
     },
     "fromCatalog": "Din catalog: {{name}}",
     "sections": {

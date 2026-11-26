@@ -185,40 +185,84 @@ describe('McpServerFormPage', () => {
     expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
   });
 
-  it('local server: command, one argument per line and free environment variables; no URL', async () => {
+  it('local server: command, one field per argument and free environment variables; no URL', async () => {
     mCreate.mockResolvedValue({ ...server, id: 'loc' });
     const user = userEvent.setup();
     renderAt('/dashboard/mcp/servers/new');
     await user.click(await screen.findByRole('button', { name: /Local command/ }));
     expect(screen.queryByLabelText(/URL \(Streamable/)).toBeNull();
     expect(screen.getByRole('note')).toHaveTextContent('Routerly machine');
+    expect(screen.getByText('No arguments.')).toBeInTheDocument();
     await user.type(screen.getByLabelText('Name'), 'Loc');
     await user.type(screen.getByLabelText('Identifier'), 'loc');
     await user.type(screen.getByLabelText('Command'), 'npx');
-    await user.type(screen.getByLabelText('Arguments'), '-y{enter}@scope/server{enter}/tmp/a b{enter}');
+    for (const a of ['-y', '@scope/server', '/tmp/a b']) {
+      await user.click(screen.getByRole('button', { name: /Add argument/ }));
+      const fields = screen.getAllByLabelText(/^Argument \d+$/);
+      await user.type(fields[fields.length - 1]!, a);
+    }
+    // An empty variable is a value too.
     await user.click(screen.getByRole('button', { name: /Add variable/ }));
     await user.type(screen.getByLabelText('Variable name'), 'API_TOKEN');
-    await user.type(screen.getByLabelText('Variable value'), 'abc');
     await user.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(mCreate).toHaveBeenCalled());
     const body = mCreate.mock.calls[0]![0] as Record<string, unknown>;
-    expect(body).toMatchObject({ transport: 'stdio', stdio: { command: 'npx', args: ['-y', '@scope/server', '/tmp/a b'], env: { API_TOKEN: 'abc' } } });
+    expect(body).toMatchObject({ transport: 'stdio', stdio: { command: 'npx', args: ['-y', '@scope/server', '/tmp/a b'], env: { API_TOKEN: '' } } });
     expect(body).not.toHaveProperty('url');
     expect(body).not.toHaveProperty('headers');
   });
 
-  it('local server edit: stored variables are kept (null) and a command change asks to discover again', async () => {
+  // Return 2, D1: arguments with line breaks, empty strings and spaces came back rewritten.
+  const tricky = ['-c', 'cd /tmp\nexec node /srv/index.mjs --stdio', '', '  spazi  '];
+  const localServer = () => {
     const { url: _u, ...rest } = server;
-    mGet.mockResolvedValue({ ...rest, transport: 'stdio', headerNames: [], stdio: { command: 'npx', args: ['pkg'], envNames: ['API_TOKEN'] } });
+    return { ...rest, transport: 'stdio', headerNames: [], stdio: { command: 'sh', args: tricky, envNames: ['API_TOKEN'] } };
+  };
+
+  it('local server edit: switching on one tool saves the arguments exactly as stored', async () => {
+    mGet.mockResolvedValue(localServer());
     mUpdate.mockResolvedValue(server);
     const user = userEvent.setup();
     renderAt('/dashboard/mcp/servers/files');
-    expect(await screen.findByLabelText('Arguments')).toHaveValue('pkg');
+    const fields = await screen.findAllByLabelText(/^Argument \d+$/);
+    expect(fields.map(f => (f as HTMLTextAreaElement).value)).toEqual(tricky);
     expect(screen.queryByText(/Command changed/)).toBeNull();
-    await user.type(screen.getByLabelText('Arguments'), '{enter}--x');
-    expect(screen.getByText(/Command changed/)).toBeInTheDocument();
+    await user.click(screen.getByRole('radiogroup', { name: /delete_file/ }).querySelector('[aria-checked="false"]')!);
+    expect(screen.queryByText(/Command changed/)).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(mUpdate).toHaveBeenCalled());
-    expect(mUpdate.mock.calls[0]![1]).toMatchObject({ stdio: { command: 'npx', args: ['pkg', '--x'], env: { API_TOKEN: null } } });
+    const body = mUpdate.mock.calls[0]![1] as { stdio: { args: string[] } };
+    expect(body.stdio.args).toEqual(tricky);
+    expect(body).toMatchObject({ stdio: { command: 'sh', env: { API_TOKEN: null } } });
+  });
+
+  it('local server edit: adding or removing an argument asks to discover again', async () => {
+    mGet.mockResolvedValue(localServer());
+    mUpdate.mockResolvedValue(server);
+    const user = userEvent.setup();
+    renderAt('/dashboard/mcp/servers/files');
+    await screen.findAllByLabelText(/^Argument \d+$/);
+    await user.click(screen.getAllByRole('button', { name: 'Remove' })[2]!);
+    expect(screen.getByText(/Command changed/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Add argument/ }));
+    await user.type(screen.getAllByLabelText(/^Argument \d+$/)[3]!, '--x');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mUpdate).toHaveBeenCalled());
+    expect((mUpdate.mock.calls[0]![1] as { stdio: { args: string[] } }).stdio.args).toEqual(['-c', tricky[1], '  spazi  ', '--x']);
+  });
+
+  it('a rejected field is shown under it, translated; the summary only points there', async () => {
+    mGet.mockResolvedValue(localServer());
+    mUpdate.mockRejectedValue(Object.assign(new Error('Invalid MCP server'), { code: 'validation_failed', fields: [{ path: 'stdio.env.BAD-NAME', message: 'Invalid environment variable name' }] }));
+    const user = userEvent.setup();
+    renderAt('/dashboard/mcp/servers/files');
+    await screen.findAllByLabelText(/^Argument \d+$/);
+    await user.click(screen.getByRole('button', { name: /Add variable/ }));
+    await user.type(screen.getAllByLabelText('Variable name')[1]!, 'BAD-NAME');
+    await user.type(screen.getAllByLabelText('Variable value')[1]!, 'x');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText(/Invalid name: letters, digits and _/)).toBeInTheDocument();
+    expect(screen.getByText(/check the fields marked in red/)).toBeInTheDocument();
+    expect(screen.queryByText('Invalid MCP server')).toBeNull();
   });
 });

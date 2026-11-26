@@ -73,7 +73,7 @@ A local server is a process that Routerly starts on its own machine. Not availab
 npm install --install-links --prefix /var/lib/routerly-mcp-echo <repo>/tools/mcp-echo-server
 ```
 
-Dashboard: **Add MCP server** › **Local command (stdio)**, name `Local echo`, command `node`, arguments (one per line) `/var/lib/routerly-mcp-echo/node_modules/routerly-mcp-echo/index.mjs` and `--stdio`, Save, **Discover tools**, switch on `echo`, Save. CLI:
+Dashboard: **Add MCP server** › **Local command (stdio)**, name `Local echo`, command `node`, with **Add argument** two arguments, `/var/lib/routerly-mcp-echo/node_modules/routerly-mcp-echo/index.mjs` and `--stdio`, Save, **Discover tools**, switch on `echo`, Save. CLI:
 
 ```bash
 routerly mcp-server add local-echo --stdio node --arg /var/lib/routerly-mcp-echo/node_modules/routerly-mcp-echo/index.mjs --arg --stdio

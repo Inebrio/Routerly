@@ -4235,7 +4235,9 @@
       "saveFailed": "Imeshindikana kuhifadhi seva ya MCP.",
       "deleteFailed": "Imeshindikana kuondoa seva ya MCP.",
       "discoverFailed": "Seva haikupatikana.",
-      "mcp_stdio_unsupported_platform": "Seva za ndani hazipatikani kwenye Windows."
+      "mcp_stdio_unsupported_platform": "Seva za ndani hazipatikani kwenye Windows.",
+      "envName": "Jina batili: herufi, tarakimu na _, lisianze na tarakimu.",
+      "headerName": "Jina batili: herufi, tarakimu na vistari tu."
     },
     "form": {
       "titleNew": "Ongeza seva ya MCP",
@@ -4273,8 +4275,11 @@
       "noEnv": "Hakuna vigezo vya mazingira.",
       "commandHint": "Programu ya kuendeshwa kwenye mashine ya Routerly, kwa mfano npx, node au uvx.",
       "args": "Hoja za amri",
-      "argsHint": "Hoja moja kwa kila mstari. Weka siri kwenye vigezo vya mazingira: hoja huendelea kuonekana.",
-      "addEnv": "Ongeza kigezo"
+      "argsHint": "Sehemu moja kwa kila hoja, huhifadhiwa kama ilivyoandikwa (pamoja na nafasi na mistari mipya). Siri ziwekwe kwenye vigezo vya mazingira: hoja hubaki zikionekana.",
+      "addEnv": "Ongeza kigezo",
+      "addArg": "Ongeza hoja",
+      "argN": "Hoja {{n}}",
+      "noArgs": "Hakuna hoja."
     },
     "fromCatalog": "Kutoka kwenye katalogi: {{name}}",
     "sections": {

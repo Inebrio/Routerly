@@ -4236,7 +4236,9 @@
       "saveFailed": "Impossibile salvare il server MCP.",
       "deleteFailed": "Impossibile rimuovere il server MCP.",
       "discoverFailed": "Il server non è raggiungibile.",
-      "mcp_stdio_unsupported_platform": "I server locali non sono disponibili su Windows."
+      "mcp_stdio_unsupported_platform": "I server locali non sono disponibili su Windows.",
+      "envName": "Nome non valido: lettere, cifre e _, senza iniziare con una cifra.",
+      "headerName": "Nome non valido: solo lettere, cifre e trattini."
     },
     "form": {
       "titleNew": "Aggiungi server MCP",
@@ -4274,8 +4276,11 @@
       "noEnv": "Nessuna variabile d’ambiente.",
       "commandHint": "Programma da eseguire sulla macchina di Routerly, per esempio npx, node o uvx.",
       "args": "Argomenti",
-      "argsHint": "Un argomento per riga. I segreti vanno nelle variabili d’ambiente: gli argomenti restano visibili.",
-      "addEnv": "Aggiungi variabile"
+      "argsHint": "Un campo per argomento, salvato esattamente come scritto (spazi e a capo compresi). I segreti vanno nelle variabili d’ambiente: gli argomenti restano visibili.",
+      "addEnv": "Aggiungi variabile",
+      "addArg": "Aggiungi argomento",
+      "argN": "Argomento {{n}}",
+      "noArgs": "Nessun argomento."
     },
     "fromCatalog": "Dal catalogo: {{name}}",
     "sections": {

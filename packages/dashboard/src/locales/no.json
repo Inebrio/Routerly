@@ -4235,7 +4235,9 @@
       "saveFailed": "Kunne ikke lagre MCP-serveren.",
       "deleteFailed": "Kunne ikke fjerne MCP-serveren.",
       "discoverFailed": "Kunne ikke nå serveren.",
-      "mcp_stdio_unsupported_platform": "Lokale servere er ikke tilgjengelige på Windows."
+      "mcp_stdio_unsupported_platform": "Lokale servere er ikke tilgjengelige på Windows.",
+      "envName": "Ugyldig navn: bokstaver, sifre og _, kan ikke starte med et siffer.",
+      "headerName": "Ugyldig navn: bare bokstaver, sifre og bindestreker."
     },
     "form": {
       "titleNew": "Legg til MCP-server",
@@ -4273,8 +4275,11 @@
       "noEnv": "Ingen miljøvariabler.",
       "commandHint": "Program som kjøres på Routerly-maskinen, for eksempel npx, node eller uvx.",
       "args": "Argumenter",
-      "argsHint": "Ett argument per linje. Legg hemmeligheter i miljøvariabler: argumenter forblir synlige.",
-      "addEnv": "Legg til variabel"
+      "argsHint": "Ett felt per argument, lagret nøyaktig slik det er skrevet (mellomrom og linjeskift inkludert). Hemmeligheter hører hjemme i miljøvariabler: argumenter forblir synlige.",
+      "addEnv": "Legg til variabel",
+      "addArg": "Legg til argument",
+      "argN": "Argument {{n}}",
+      "noArgs": "Ingen argumenter."
     },
     "fromCatalog": "Fra katalogen: {{name}}",
     "sections": {

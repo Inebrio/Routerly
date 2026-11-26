@@ -4235,7 +4235,9 @@
       "saveFailed": "MCP sunucusu kaydedilemedi.",
       "deleteFailed": "MCP sunucusu kaldırılamadı.",
       "discoverFailed": "Sunucuya erişilemedi.",
-      "mcp_stdio_unsupported_platform": "Yerel sunucular Windows üzerinde kullanılamaz."
+      "mcp_stdio_unsupported_platform": "Yerel sunucular Windows üzerinde kullanılamaz.",
+      "envName": "Geçersiz ad: harfler, rakamlar ve _, rakamla başlayamaz.",
+      "headerName": "Geçersiz ad: yalnızca harfler, rakamlar ve tireler."
     },
     "form": {
       "titleNew": "MCP sunucusu ekle",
@@ -4273,8 +4275,11 @@
       "noEnv": "Ortam değişkeni yok.",
       "commandHint": "Routerly makinesinde çalıştırılacak program, örneğin npx, node veya uvx.",
       "args": "Argümanlar",
-      "argsHint": "Her satıra bir argüman. Gizli bilgileri ortam değişkenlerine koyun: argümanlar görünür kalır.",
-      "addEnv": "Değişken ekle"
+      "argsHint": "Her argüman için bir alan, yazıldığı gibi aynen kaydedilir (boşluklar ve satır sonları dahil). Gizli bilgiler ortam değişkenlerine konur: argümanlar görünür kalır.",
+      "addEnv": "Değişken ekle",
+      "addArg": "Argüman ekle",
+      "argN": "Argüman {{n}}",
+      "noArgs": "Argüman yok."
     },
     "fromCatalog": "Katalogdan: {{name}}",
     "sections": {

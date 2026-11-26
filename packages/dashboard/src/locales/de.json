@@ -4235,7 +4235,9 @@
       "saveFailed": "Der MCP-Server konnte nicht gespeichert werden.",
       "deleteFailed": "Der MCP-Server konnte nicht entfernt werden.",
       "discoverFailed": "Der Server konnte nicht erreicht werden.",
-      "mcp_stdio_unsupported_platform": "Lokale Server sind unter Windows nicht verfügbar."
+      "mcp_stdio_unsupported_platform": "Lokale Server sind unter Windows nicht verfügbar.",
+      "envName": "Ungültiger Name: Buchstaben, Ziffern und _, nicht mit einer Ziffer beginnend.",
+      "headerName": "Ungültiger Name: nur Buchstaben, Ziffern und Bindestriche."
     },
     "form": {
       "titleNew": "MCP-Server hinzufügen",
@@ -4273,8 +4275,11 @@
       "noEnv": "Keine Umgebungsvariablen.",
       "commandHint": "Programm, das auf dem Routerly-Rechner ausgeführt wird, zum Beispiel npx, node oder uvx.",
       "args": "Argumente",
-      "argsHint": "Ein Argument pro Zeile. Geheimnisse gehören in Umgebungsvariablen: Argumente bleiben sichtbar.",
-      "addEnv": "Variable hinzufügen"
+      "argsHint": "Ein Feld pro Argument, genau so gespeichert, wie es geschrieben ist (inklusive Leerzeichen und Zeilenumbrüchen). Geheimnisse gehören in Umgebungsvariablen: Argumente bleiben sichtbar.",
+      "addEnv": "Variable hinzufügen",
+      "addArg": "Argument hinzufügen",
+      "argN": "Argument {{n}}",
+      "noArgs": "Keine Argumente."
     },
     "fromCatalog": "Aus dem Katalog: {{name}}",
     "sections": {

@@ -4235,7 +4235,9 @@
       "saveFailed": "Nepodarilo sa uložiť MCP server.",
       "deleteFailed": "Nepodarilo sa odstrániť MCP server.",
       "discoverFailed": "Server nie je dostupný.",
-      "mcp_stdio_unsupported_platform": "Lokálne servery nie sú v systéme Windows k dispozícii."
+      "mcp_stdio_unsupported_platform": "Lokálne servery nie sú v systéme Windows k dispozícii.",
+      "envName": "Neplatný názov: písmená, číslice a _, nesmie začínať číslicou.",
+      "headerName": "Neplatný názov: iba písmená, číslice a pomlčky."
     },
     "form": {
       "titleNew": "Pridať MCP server",
@@ -4273,8 +4275,11 @@
       "noEnv": "Žiadne premenné prostredia.",
       "commandHint": "Program, ktorý sa spustí na počítači s Routerly, napríklad npx, node alebo uvx.",
       "args": "Argumenty",
-      "argsHint": "Jeden argument na riadok. Tajné údaje dajte do premenných prostredia: argumenty zostávajú viditeľné.",
-      "addEnv": "Pridať premennú"
+      "argsHint": "Jedno pole na argument, uložené presne tak, ako je napísané (vrátane medzier a zalomení riadkov). Tajné údaje patria do premenných prostredia: argumenty zostávajú viditeľné.",
+      "addEnv": "Pridať premennú",
+      "addArg": "Pridať argument",
+      "argN": "Argument {{n}}",
+      "noArgs": "Žiadne argumenty."
     },
     "fromCatalog": "Z katalógu: {{name}}",
     "sections": {

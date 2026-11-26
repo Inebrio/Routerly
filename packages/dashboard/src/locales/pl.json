@@ -4235,7 +4235,9 @@
       "saveFailed": "Nie udało się zapisać serwera MCP.",
       "deleteFailed": "Nie udało się usunąć serwera MCP.",
       "discoverFailed": "Nie można połączyć się z serwerem.",
-      "mcp_stdio_unsupported_platform": "Serwery lokalne nie są dostępne w systemie Windows."
+      "mcp_stdio_unsupported_platform": "Serwery lokalne nie są dostępne w systemie Windows.",
+      "envName": "Nieprawidłowa nazwa: litery, cyfry i _, nie może zaczynać się od cyfry.",
+      "headerName": "Nieprawidłowa nazwa: tylko litery, cyfry i myślniki."
     },
     "form": {
       "titleNew": "Dodaj serwer MCP",
@@ -4273,8 +4275,11 @@
       "noEnv": "Brak zmiennych środowiskowych.",
       "commandHint": "Program uruchamiany na maszynie Routerly, na przykład npx, node lub uvx.",
       "args": "Argumenty",
-      "argsHint": "Jeden argument w wierszu. Sekrety umieść w zmiennych środowiskowych: argumenty pozostają widoczne.",
-      "addEnv": "Dodaj zmienną"
+      "argsHint": "Jedno pole na argument, zapisywane dokładnie tak, jak wpisano (łącznie ze spacjami i znakami nowej linii). Sekrety umieszczaj w zmiennych środowiskowych: argumenty pozostają widoczne.",
+      "addEnv": "Dodaj zmienną",
+      "addArg": "Dodaj argument",
+      "argN": "Argument {{n}}",
+      "noArgs": "Brak argumentów."
     },
     "fromCatalog": "Z katalogu: {{name}}",
     "sections": {

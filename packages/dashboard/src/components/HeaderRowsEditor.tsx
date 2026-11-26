@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 export interface HeaderRow { name: string; value: string; stored: boolean; help?: string }
 
 /** Name/value rows for write-only values (headers of MCP servers and integrations, environment of local MCP servers). Each caller maps the rows to its API. */
-export function HeaderRowsEditor({ rows, onChange, readOnly = false, empty, nameLabel, valueLabel, addLabel, namePlaceholder = 'Authorization' }: {
+export function HeaderRowsEditor({ rows, onChange, readOnly = false, empty, nameLabel, valueLabel, addLabel, namePlaceholder = 'Authorization', errors = {} }: {
   rows: HeaderRow[];
   onChange: (rows: HeaderRow[]) => void;
   readOnly?: boolean;
@@ -16,6 +16,8 @@ export function HeaderRowsEditor({ rows, onChange, readOnly = false, empty, name
   valueLabel?: string;
   namePlaceholder?: string;
   addLabel?: string;
+  /** Service message for a row, keyed by its name: shown under that row. */
+  errors?: Record<string, string>;
 }) {
   const { t } = useTranslation();
   const set = (i: number, patch: Partial<HeaderRow>) => onChange(rows.map((x, j) => j === i ? { ...x, ...patch } : x));
@@ -33,6 +35,7 @@ export function HeaderRowsEditor({ rows, onChange, readOnly = false, empty, name
           {!readOnly && <button type="button" className="btn btn-secondary btn-sm" onClick={() => onChange(rows.filter((_, j) => j !== i))}>{t('common.remove')}</button>}
         </div>
         {h.help && <p className="form-hint">{h.help}</p>}
+        {errors[h.name.trim()] && <div className="form-error" role="alert" style={{ marginTop: 4 }}>{errors[h.name.trim()]}</div>}
         </div>
       ))}
       {empty && rows.length === 0 && <p className="badge-note" style={{ marginBottom: 8 }}>{empty}</p>}

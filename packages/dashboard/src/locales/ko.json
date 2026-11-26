@@ -4235,7 +4235,9 @@
       "saveFailed": "MCP 서버를 저장할 수 없습니다.",
       "deleteFailed": "MCP 서버를 삭제할 수 없습니다.",
       "discoverFailed": "서버에 연결할 수 없습니다.",
-      "mcp_stdio_unsupported_platform": "Windows에서는 로컬 서버를 사용할 수 없습니다."
+      "mcp_stdio_unsupported_platform": "Windows에서는 로컬 서버를 사용할 수 없습니다.",
+      "envName": "잘못된 이름: 문자, 숫자, _만 사용하며 숫자로 시작할 수 없습니다.",
+      "headerName": "잘못된 이름: 문자, 숫자, 하이픈만 사용할 수 있습니다."
     },
     "form": {
       "titleNew": "MCP 서버 추가",
@@ -4273,8 +4275,11 @@
       "noEnv": "환경 변수가 없습니다.",
       "commandHint": "Routerly 컴퓨터에서 실행할 프로그램입니다. 예: npx, node, uvx.",
       "args": "인수",
-      "argsHint": "한 줄에 인수 하나를 입력합니다. 비밀 값은 환경 변수에 넣으세요. 인수는 계속 표시됩니다.",
-      "addEnv": "변수 추가"
+      "argsHint": "인수마다 필드 하나, 입력한 그대로 저장됩니다(공백과 줄바꿈 포함). 비밀 값은 환경 변수에 넣으세요. 인수는 계속 표시됩니다.",
+      "addEnv": "변수 추가",
+      "addArg": "인수 추가",
+      "argN": "인수 {{n}}",
+      "noArgs": "인수가 없습니다."
     },
     "fromCatalog": "카탈로그에서: {{name}}",
     "sections": {

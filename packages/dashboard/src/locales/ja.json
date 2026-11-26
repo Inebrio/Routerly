@@ -4235,7 +4235,9 @@
       "saveFailed": "MCPサーバーを保存できませんでした。",
       "deleteFailed": "MCPサーバーを削除できませんでした。",
       "discoverFailed": "サーバーに接続できませんでした。",
-      "mcp_stdio_unsupported_platform": "ローカルサーバーは Windows では利用できません。"
+      "mcp_stdio_unsupported_platform": "ローカルサーバーは Windows では利用できません。",
+      "envName": "無効な名前です:英字、数字、_ のみ。数字で始めることはできません。",
+      "headerName": "無効な名前です:英字、数字、ハイフンのみ。"
     },
     "form": {
       "titleNew": "MCPサーバーを追加",
@@ -4273,8 +4275,11 @@
       "noEnv": "環境変数はありません。",
       "commandHint": "Routerly のマシンで実行するプログラムです。例: npx、node、uvx。",
       "args": "引数",
-      "argsHint": "1 行に 1 つの引数を入力します。秘密の値は環境変数に入れてください。引数は表示されます。",
-      "addEnv": "変数を追加"
+      "argsHint": "引数ごとに1つの欄。書いたとおりに保存されます(空白と改行を含む)。秘密は環境変数に入れてください。引数は閲覧可能なままです。",
+      "addEnv": "変数を追加",
+      "addArg": "引数を追加",
+      "argN": "引数 {{n}}",
+      "noArgs": "引数はありません。"
     },
     "fromCatalog": "カタログから: {{name}}",
     "sections": {

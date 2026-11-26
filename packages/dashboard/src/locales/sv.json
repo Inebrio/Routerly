@@ -4235,7 +4235,9 @@
       "saveFailed": "Kunde inte spara MCP-servern.",
       "deleteFailed": "Kunde inte ta bort MCP-servern.",
       "discoverFailed": "Servern kunde inte nås.",
-      "mcp_stdio_unsupported_platform": "Lokala servrar är inte tillgängliga på Windows."
+      "mcp_stdio_unsupported_platform": "Lokala servrar är inte tillgängliga på Windows.",
+      "envName": "Ogiltigt namn: bokstäver, siffror och _, får inte börja med en siffra.",
+      "headerName": "Ogiltigt namn: endast bokstäver, siffror och bindestreck."
     },
     "form": {
       "titleNew": "Lägg till MCP-server",
@@ -4273,8 +4275,11 @@
       "noEnv": "Inga miljövariabler.",
       "commandHint": "Program som körs på Routerly-maskinen, till exempel npx, node eller uvx.",
       "args": "Argument",
-      "argsHint": "Ett argument per rad. Lägg hemligheter i miljövariabler: argumenten förblir synliga.",
-      "addEnv": "Lägg till variabel"
+      "argsHint": "Ett fält per argument, sparat exakt som det skrivs (mellanslag och radbrytningar inräknade). Hemligheter hör hemma i miljövariabler: argument förblir synliga.",
+      "addEnv": "Lägg till variabel",
+      "addArg": "Lägg till argument",
+      "argN": "Argument {{n}}",
+      "noArgs": "Inga argument."
     },
     "fromCatalog": "Från katalogen: {{name}}",
     "sections": {

@@ -4235,7 +4235,9 @@
       "saveFailed": "Kan de MCP-server niet opslaan.",
       "deleteFailed": "Kan de MCP-server niet verwijderen.",
       "discoverFailed": "De server kon niet worden bereikt.",
-      "mcp_stdio_unsupported_platform": "Lokale servers zijn niet beschikbaar op Windows."
+      "mcp_stdio_unsupported_platform": "Lokale servers zijn niet beschikbaar op Windows.",
+      "envName": "Ongeldige naam: letters, cijfers en _, niet beginnend met een cijfer.",
+      "headerName": "Ongeldige naam: alleen letters, cijfers en streepjes."
     },
     "form": {
       "titleNew": "MCP-server toevoegen",
@@ -4273,8 +4275,11 @@
       "noEnv": "Geen omgevingsvariabelen.",
       "commandHint": "Programma dat op de Routerly-machine draait, bijvoorbeeld npx, node of uvx.",
       "args": "Argumenten",
-      "argsHint": "Eén argument per regel. Zet geheimen in omgevingsvariabelen: argumenten blijven zichtbaar.",
-      "addEnv": "Variabele toevoegen"
+      "argsHint": "Eén veld per argument, precies opgeslagen zoals geschreven (spaties en regeleinden inbegrepen). Geheimen horen in omgevingsvariabelen: argumenten blijven zichtbaar.",
+      "addEnv": "Variabele toevoegen",
+      "addArg": "Argument toevoegen",
+      "argN": "Argument {{n}}",
+      "noArgs": "Geen argumenten."
     },
     "fromCatalog": "Uit de catalogus: {{name}}",
     "sections": {

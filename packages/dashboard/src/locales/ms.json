@@ -4235,7 +4235,9 @@
       "saveFailed": "Tidak dapat menyimpan pelayan MCP.",
       "deleteFailed": "Tidak dapat membuang pelayan MCP.",
       "discoverFailed": "Pelayan tidak dapat dihubungi.",
-      "mcp_stdio_unsupported_platform": "Pelayan setempat tidak tersedia pada Windows."
+      "mcp_stdio_unsupported_platform": "Pelayan setempat tidak tersedia pada Windows.",
+      "envName": "Nama tidak sah: huruf, digit dan _, tidak bermula dengan digit.",
+      "headerName": "Nama tidak sah: huruf, digit dan sempang sahaja."
     },
     "form": {
       "titleNew": "Tambah pelayan MCP",
@@ -4273,8 +4275,11 @@
       "noEnv": "Tiada pemboleh ubah persekitaran.",
       "commandHint": "Program yang dijalankan pada mesin Routerly, contohnya npx, node atau uvx.",
       "args": "Argumen",
-      "argsHint": "Satu argumen setiap baris. Letakkan rahsia dalam pemboleh ubah persekitaran: argumen kekal kelihatan.",
-      "addEnv": "Tambah pemboleh ubah"
+      "argsHint": "Satu medan bagi setiap argumen, disimpan tepat seperti ditulis (termasuk ruang dan baris baharu). Rahsia diletakkan dalam pemboleh ubah persekitaran: argumen kekal kelihatan.",
+      "addEnv": "Tambah pemboleh ubah",
+      "addArg": "Tambah argumen",
+      "argN": "Argumen {{n}}",
+      "noArgs": "Tiada argumen."
     },
     "fromCatalog": "Daripada katalog: {{name}}",
     "sections": {

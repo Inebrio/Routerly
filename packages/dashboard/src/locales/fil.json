@@ -4235,7 +4235,9 @@
       "saveFailed": "Hindi masave ang MCP server.",
       "deleteFailed": "Hindi maalis ang MCP server.",
       "discoverFailed": "Hindi maabot ang server.",
-      "mcp_stdio_unsupported_platform": "Hindi available ang mga lokal na server sa Windows."
+      "mcp_stdio_unsupported_platform": "Hindi available ang mga lokal na server sa Windows.",
+      "envName": "Di-wastong pangalan: mga titik, numero at _, hindi nagsisimula sa numero.",
+      "headerName": "Di-wastong pangalan: mga titik, numero at gitling lamang."
     },
     "form": {
       "titleNew": "Magdagdag ng MCP server",
@@ -4273,8 +4275,11 @@
       "noEnv": "Walang environment variable.",
       "commandHint": "Programang patatakbuhin sa makina ng Routerly, halimbawa npx, node o uvx.",
       "args": "Mga argumento",
-      "argsHint": "Isang argumento bawat linya. Ilagay ang mga sikreto sa environment variable: nananatiling nakikita ang mga argumento.",
-      "addEnv": "Magdagdag ng variable"
+      "argsHint": "Isang field bawat argument, sine-save nang eksakto gaya ng pagkakasulat (kasama ang mga espasyo at line break). Ilagay ang mga sikreto sa environment variables: nananatiling nakikita ang mga argument.",
+      "addEnv": "Magdagdag ng variable",
+      "addArg": "Magdagdag ng argument",
+      "argN": "Argument {{n}}",
+      "noArgs": "Walang argument."
     },
     "fromCatalog": "Mula sa katalogo: {{name}}",
     "sections": {

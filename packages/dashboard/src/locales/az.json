@@ -4234,7 +4234,9 @@
       "saveFailed": "MCP serverini yadda saxlamaq mümkün olmadı.",
       "deleteFailed": "MCP serverini silmək mümkün olmadı.",
       "discoverFailed": "Serverə qoşulmaq mümkün olmadı.",
-      "mcp_stdio_unsupported_platform": "Lokal serverlər Windows-da əlçatan deyil."
+      "mcp_stdio_unsupported_platform": "Lokal serverlər Windows-da əlçatan deyil.",
+      "envName": "Yanlış ad: hərflər, rəqəmlər və _, rəqəmlə başlaya bilməz.",
+      "headerName": "Yanlış ad: yalnız hərflər, rəqəmlər və defislər."
     },
     "form": {
       "titleNew": "MCP server əlavə et",
@@ -4272,8 +4274,11 @@
       "noEnv": "Mühit dəyişəni yoxdur.",
       "commandHint": "Routerly maşınında işə salınacaq proqram, məsələn npx, node və ya uvx.",
       "args": "Arqumentlər",
-      "argsHint": "Hər sətirdə bir arqument. Gizli məlumatları mühit dəyişənlərinə yazın: arqumentlər görünür qalır.",
-      "addEnv": "Dəyişən əlavə et"
+      "argsHint": "Hər arqument üçün bir sahə, yazıldığı kimi saxlanılır (boşluqlar və sətir keçidləri daxil). Sirlər mühit dəyişənlərinə yazılır: arqumentlər görünən qalır.",
+      "addEnv": "Dəyişən əlavə et",
+      "addArg": "Arqument əlavə et",
+      "argN": "Arqument {{n}}",
+      "noArgs": "Arqument yoxdur."
     },
     "fromCatalog": "Kataloqdan: {{name}}",
     "sections": {

@@ -4235,7 +4235,9 @@
       "saveFailed": "MCP-palvelinta ei voitu tallentaa.",
       "deleteFailed": "MCP-palvelinta ei voitu poistaa.",
       "discoverFailed": "Palvelimeen ei saatu yhteyttä.",
-      "mcp_stdio_unsupported_platform": "Paikalliset palvelimet eivät ole saatavilla Windows-järjestelmässä."
+      "mcp_stdio_unsupported_platform": "Paikalliset palvelimet eivät ole saatavilla Windows-järjestelmässä.",
+      "envName": "Virheellinen nimi: kirjaimet, numerot ja _, ei saa alkaa numerolla.",
+      "headerName": "Virheellinen nimi: vain kirjaimet, numerot ja yhdysmerkit."
     },
     "form": {
       "titleNew": "Lisää MCP-palvelin",
@@ -4273,8 +4275,11 @@
       "noEnv": "Ei ympäristömuuttujia.",
       "commandHint": "Routerly-koneella suoritettava ohjelma, esimerkiksi npx, node tai uvx.",
       "args": "Argumentit",
-      "argsHint": "Yksi argumentti riviä kohden. Laita salaisuudet ympäristömuuttujiin: argumentit jäävät näkyviin.",
-      "addEnv": "Lisää muuttuja"
+      "argsHint": "Yksi kenttä argumenttia kohden, tallennetaan täsmälleen kirjoitetussa muodossa (välilyönnit ja rivinvaihdot mukaan lukien). Salaisuudet kuuluvat ympäristömuuttujiin: argumentit näkyvät.",
+      "addEnv": "Lisää muuttuja",
+      "addArg": "Lisää argumentti",
+      "argN": "Argumentti {{n}}",
+      "noArgs": "Ei argumentteja."
     },
     "fromCatalog": "Katalogista: {{name}}",
     "sections": {
