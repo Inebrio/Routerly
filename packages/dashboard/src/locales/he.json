@@ -312,6 +312,7 @@
         "no": "לא",
         "mode": "מצב",
         "modeModels": "מודלים",
+        "modeIntents": "כוונות",
         "model": "מודל",
         "timeoutMs": "המתן לכל היותר (מילישניות)",
         "minConfidence": "ביטחון מינימלי",

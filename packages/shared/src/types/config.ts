@@ -679,19 +679,27 @@ export interface RankingDecisionConfig {
  */
 export const RANKING_DECISION_MIN_CONFIDENCE = 0.5;
 
-/** How the `decision` routing policy judges: 'models' scores every candidate of the router. */
-export const DECISION_POLICY_MODES = ['models'] as const;
+/**
+ * How the `decision` routing policy judges. 'models' scores every candidate of the router (ROUT-894). 'intents' asks
+ * which category the request belongs to and keeps only the candidates of that category (ROUT-895).
+ */
+export const DECISION_POLICY_MODES = ['models', 'intents'] as const;
 export type DecisionPolicyMode = typeof DECISION_POLICY_MODES[number];
 
-/** Settings of the `decision` routing policy (ROUT-894). `mode` has no default: nothing runs unless chosen. */
+/**
+ * Settings of the `decision` routing policy (ROUT-894). `mode` has no default: nothing runs unless chosen.
+ * `intents` (mode 'intents') has the same shape as the `semantic-intent` policy's intents: the operator reuses the same concept.
+ */
 export interface DecisionPolicyConfig extends RankingDecisionConfig {
   mode: DecisionPolicyMode;
+  intents?: Record<string, IntentDefinition> | undefined;
 }
 
 /**
- * Default of the `decision` policy `minConfidence`: the confidence of the best candidate's score. A different quantity
- * from the ranking one (a mean over pair questions). Measured on jev-latest (25/11/2026): clear requests 0.90-0.99,
- * ambiguous ones 0.10-0.17.
+ * Default of the `decision` policy `minConfidence`. Mode 'models': the confidence of the best candidate's score, a
+ * different quantity from the ranking one (a mean over pair questions). Measured on jev-latest (25/11/2026): clear
+ * requests 0.90-0.99, ambiguous ones 0.10-0.17. Mode 'intents': the confidence of the chosen category; measured on
+ * jev-latest (27/11/2026): clear requests >= 0.76, ambiguous ones <= 0.48.
  */
 export const DECISION_POLICY_MIN_CONFIDENCE = 0.6;
 

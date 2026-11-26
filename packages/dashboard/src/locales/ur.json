@@ -312,6 +312,7 @@
         "no": "نہیں",
         "mode": "موڈ",
         "modeModels": "ماڈلز",
+        "modeIntents": "نیتیں",
         "model": "ماڈل",
         "timeoutMs": "زیادہ سے زیادہ انتظار (ملی سیکنڈ)",
         "minConfidence": "کم از کم اعتماد",

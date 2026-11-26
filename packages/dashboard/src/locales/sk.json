@@ -312,6 +312,7 @@
         "no": "nie",
         "mode": "Režim",
         "modeModels": "Modely",
+        "modeIntents": "Zámery",
         "model": "Model",
         "timeoutMs": "Čakať maximálne (ms)",
         "minConfidence": "Minimálna istota",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatPolicyConfig, formatProfileRef, policyLines } from './policies.js';
+import { formatIntents, formatPolicyConfig, formatProfileRef, policyLines } from './policies.js';
 
 describe('policies helpers (ROUT-685)', () => {
   it('formats settings as key=value and absence as a dash', () => {
@@ -13,6 +13,13 @@ describe('policies helpers (ROUT-685)', () => {
     expect(formatPolicyConfig({ model: 't/jev', minConfidence: 0.3 }, 'decision')).toBe('model=t/jev, minConfidence=0.3');
     expect(formatPolicyConfig(undefined, 'decision')).toBe('-');
     expect(policyLines([{ type: 'decision', enabled: true, config: { model: 'j' } }])).toEqual(['decision (enabled) model=j, minConfidence=0.6 (default)']);
+  });
+  it('shows the intents of a decision policy as readable text, not JSON (ROUT-895)', () => {
+    expect(formatPolicyConfig({ mode: 'intents', model: 't/jev', intents: {
+      'supporto clienti': { examples: ['a', 'b', 'c'], candidate_models: ['x', 'y', 'z'] },
+      sviluppo: { examples: ['d', 'e'], candidate_models: ['w'] },
+    } }, 'decision')).toBe('mode=intents, model=t/jev, intents=supporto clienti (3 examples) -> x, y, z; sviluppo (2 examples) -> w, minConfidence=0.6 (default)');
+    expect(formatIntents({})).toBe('');
   });
   it('names a profile and lists policies', () => {
     expect(formatProfileRef({ id: 'p', label: 'Fast', version: 2, builtin: false })).toBe('Fast (p, v2)');

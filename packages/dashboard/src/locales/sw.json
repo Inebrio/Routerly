@@ -312,6 +312,7 @@
         "no": "hapana",
         "mode": "Hali",
         "modeModels": "Modeli",
+        "modeIntents": "Nia",
         "model": "Modeli",
         "timeoutMs": "Subiri kwa muda wa juu (ms)",
         "minConfidence": "Uhakika wa chini",

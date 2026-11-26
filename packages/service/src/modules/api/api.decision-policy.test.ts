@@ -79,7 +79,7 @@ const routingProfile = (policies: unknown[] = []) => ({ id: 'p1', kind: 'routing
 
 const INVALID: Array<[string, unknown, string]> = [
   ['no mode', { model: 'jev' }, 'policies[0].config.mode'],
-  ['mode intents', { ...GOOD, mode: 'intents' }, 'policies[0].config.mode'],
+  ['mode unknown', { ...GOOD, mode: 'bogus' }, 'policies[0].config.mode'],
   ['no model', { mode: 'models' }, 'policies[0].config.model'],
   ['unknown model', { ...GOOD, model: 'nope' }, 'policies[0].config.model'],
   ['chat model', { ...GOOD, model: 'gpt' }, 'policies[0].config.model'],
@@ -87,7 +87,8 @@ const INVALID: Array<[string, unknown, string]> = [
   ['repeated reserve', { ...GOOD, fallbackModelIds: ['jev'] }, 'policies[0].config.fallbackModelIds[0]'],
   ['minConfidence above 1', { ...GOOD, minConfidence: 1.5 }, 'policies[0].config.minConfidence'],
   ['timeout 0', { ...GOOD, timeoutMs: 0 }, 'policies[0].config.timeoutMs'],
-  ['unknown key', { ...GOOD, intents: [] }, 'policies[0].config'],
+  ['unknown key', { ...GOOD, extra: 1 }, 'policies[0].config'],
+  ['intents not a record', { ...GOOD, mode: 'intents', intents: [] }, 'policies[0].config.intents'],
 ]
 
 describe('decision policy config validation (ROUT-894)', () => {
@@ -138,5 +139,57 @@ describe('model cascade delete and the decision policy (ROUT-894)', () => {
     expect(strip(GOOD)).toEqual({ mode: 'models', model: 'jev2', minConfidence: 0.4, timeoutMs: 4000 })
     expect(strip({ mode: 'models', model: 'jev' })).toEqual({ mode: 'models' })
     expect(strip({ mode: 'models', model: 'x', fallbackModelIds: ['jev'] })).toEqual({ mode: 'models', model: 'x', fallbackModelIds: [] })
+  })
+})
+
+describe('decision policy, mode intents (ROUT-895)', () => {
+  const intentsConfig = (intents: unknown, extra: Record<string, unknown> = {}) => ({ mode: 'intents', model: 'jev', ...extra, intents })
+  const ok = { 'customer support': { examples: ['I want a refund'], candidate_models: ['gpt'] } }
+  const routerWith = (models: string[]) => stored([], { models: models.map(modelId => ({ modelId })) })
+  const create = (policies: unknown[], models: string[]) =>
+    call('POST', '/api/routers', authWith('router:write', [stored()]), { name: 'New', models: models.map(modelId => ({ modelId })), policies })
+
+  it('accepts intents whose models are on the router, and a disabled one left incomplete', async () => {
+    expect((await create([policy(intentsConfig(ok))], ['gpt', 'jev'])).statusCode).toBe(201)
+    expect((await create([policy(intentsConfig(undefined), false)], ['gpt'])).statusCode).toBe(201)
+  })
+
+  it('an intent model that is not a model of the router: 400 with its path', async () => {
+    const res = await create([policy(intentsConfig({ 'customer support': { examples: ['refund'], candidate_models: ['jev2'] } }))], ['gpt', 'jev'])
+    expect(res.statusCode).toBe(400)
+    expect(res.json().fields).toEqual([expect.objectContaining({ path: 'policies[0].config.intents.customer support.candidate_models[0]' })])
+  })
+
+  it.each([
+    ['no intent', {}, 'policies[0].config.intents'],
+    ['no example', { x: { examples: [], candidate_models: ['gpt'] } }, 'policies[0].config.intents.x.examples'],
+    ['no model', { x: { examples: ['a'], candidate_models: [] } }, 'policies[0].config.intents.x.candidate_models'],
+    ['an unknown field in an intent', { x: { examples: ['a'], candidate_models: ['gpt'], label: 'z' } }, 'policies[0].config.intents.x'],
+  ])('enabled with %s: 400 with the field', async (_c, intents, path) => {
+    const res = await create([policy(intentsConfig(intents))], ['gpt', 'jev'])
+    expect(res.statusCode).toBe(400)
+    expect(res.json().fields.map((f: { path: string }) => f.path)).toContain(path)
+  })
+
+  it('PUT checks the intent models against the stored router models when the body has none', async () => {
+    const send = (intents: unknown) => call('PUT', '/api/routers/r1', authWith('router:write', [routerWith(['gpt', 'jev'])]), { policies: [policy(intentsConfig(intents))] })
+    expect((await send(ok)).statusCode).toBe(200)
+    const res = await send({ 'customer support': { examples: ['refund'], candidate_models: ['jev2'] } })
+    expect(res.statusCode).toBe(400)
+    expect(res.json().fields[0].path).toBe('policies[0].config.intents.customer support.candidate_models[0]')
+  })
+
+  it('a profile has no router: its intent models only need to be registered', async () => {
+    const send = (intents: unknown) => call('POST', '/api/profiles', authWith('profiles:manage'), { kind: 'routing', label: 'N', selector: 'argmax', fallbackStrategy: 'next-best', policies: [policy(intentsConfig(intents))] })
+    expect((await send(ok)).statusCode).toBe(201)
+    expect((await send({ x: { examples: ['a'], candidate_models: ['nope'] } })).json().fields[0].message).toContain('not found')
+  })
+
+  it('a cascade delete takes a model out of the intents; an intent named "label" is walked too', () => {
+    const cfg = { mode: 'intents', model: 'jev', intents: { label: { examples: ['a'], candidate_models: ['gpt', 'jev2'] }, name: { examples: ['b'], candidate_models: ['gpt'] } } }
+    const out = stripModelRefs(cfg, new Set(['gpt'])) as typeof cfg
+    expect(out.intents.label.candidate_models).toEqual(['jev2'])
+    expect(out.intents.name.candidate_models).toEqual([])
+    expect(out.intents.name.examples).toEqual(['b'])
   })
 })

@@ -312,6 +312,7 @@
         "no": "nie",
         "mode": "Tryb",
         "modeModels": "Modele",
+        "modeIntents": "Intencje",
         "model": "Model",
         "timeoutMs": "Czekaj maksymalnie (ms)",
         "minConfidence": "Minimalna pewność",
