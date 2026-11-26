@@ -11,6 +11,10 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Changed
+
+- Catalog verification (ROUT-884): `verify:catalog` builds every `verified` stamp from its own registry (a stamp already in the input is dropped), a stamp not confirmed expires after 7 days (price read included), an upstream error is now transient, a rejected or missing key keeps previous stamps for 7 days. Exit codes: 0, 1 (a verified model stopped answering), 3 (key problem or expired stamp), 2 (script failed). `--report` JSON is now `{ version: 2, today, exit, providers }`.
+
 ### Fixed
 
 - Router and routing selectors (ROUT-898): they offer only models that receive traffic (not disabled, new, unavailable, orphan, or on a disabled connection). A value already saved that receives no traffic stays visible with a warning badge, one help line and a link to Models or Connections, and a save keeps it. Replaces the «(Disabled)/(Unavailable)» suffix of the Routing tab (ROUT-437). Covers target and embedding models, the `llm` and `semantic-intent` policies, the ranking decision model and the routing profile form; a new `llm` policy leaves non routable defaults out. A model list that cannot be read now says so instead of looking empty.

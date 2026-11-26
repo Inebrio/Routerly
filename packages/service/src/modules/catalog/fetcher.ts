@@ -94,6 +94,8 @@ export interface VerificationRecord {
   outputPerMillion: number;
   /** URL of the official price list the prices were read from. */
   priceSource: string;
+  /** Day the price was last read on that page (absent on records written before ROUT-884). */
+  priceRead?: string;
 }
 export interface ProviderRegistry {
   verified: Record<string, VerificationRecord>;

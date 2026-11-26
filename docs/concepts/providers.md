@@ -64,7 +64,25 @@ npm run verify:catalog --workspace=packages/service -- --catalog <providers.json
   [--write catalog-to-publish.json] [--report report-prefix]
 ```
 
-`--credentials` maps a provider to a file holding its key (never printed). `--prices` takes facts read on the official lists, `{ provider: { model: { input, output, source: "<URL>", read: "<date>" } } }`; a model without a fact is `price_unchecked` and stays unverified. The report lists *no longer answers* (exit code 1), *to retry* (rate limit, network: the previous record stays), *removed*, *never verified* with the reason, and *verified*. A wrong key makes the provider "not verifiable today" and touches nothing. Two runs on the same day with the same results write the same registry.
+`--credentials` maps a provider to a file holding its key (never printed). `--prices` takes facts read on the official lists, `{ provider: { model: { input, output, source: "<URL>", read: "<date>" } } }`. `--registry` is the file of past results; a missing file is empty.
+
+Rules (a stamp in the `--write` catalog comes only from the resulting registry; any `verified` in the input is dropped):
+
+| Result for a model | Stamp | Report |
+|---|---|---|
+| Call works, type matches, price read in the last 7 days | new, dated today | Verified |
+| Price missing or older than 7 days | none | Prezzo non più confermato (never verified: `price_unchecked`) |
+| Type differs, not a chat model, needs audio, unsupported parameter | none | Non risponde più if it was verified |
+| Model not offered (404) | model removed from the catalog | Non risponde più if it was verified |
+| Cannot be tested (realtime, audio, responses-only) | none | Non provabile col test |
+| Rate limit, unreachable, upstream error | previous stamp kept up to 7 days | Da riprovare, then Timbro scaduto |
+| Key rejected for one model, accepted for others | none | Accesso negato dall'account |
+| Key rejected and nothing answers, or key missing for a provider that had one | previous stamps kept up to 7 days | Chiave non valida o assente |
+| No key ever | none | Provider non verificabili oggi |
+
+Exit code: `0` ok, `1` a verified model stopped answering, `3` a key problem or an expired stamp (wins over `1`), `2` the script failed. `--report <prefix>` writes `<prefix>.md` and `<prefix>.json` in every case. Two runs on the same day with the same results write the same files.
+
+The daily run that publishes the default catalog applies this check before it publishes: it publishes with exit code 0, 1 or 3 and stops with 2.
 
 ### Caching and Refresh
 
