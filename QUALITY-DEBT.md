@@ -280,3 +280,4 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - The back-link header of create/edit pages is inline markup repeated in MCP server, notification channel and integration pages (shared `PageHeader` is ROUT-873). Status: open.
 
 - The whole `mcpServers.*` namespace (and part of the other newer namespaces) is still English in about 39 locales. ROUT-878 translated only the strings it reuses (`common.headerRows.*`, `settings.integrations.*`). Where: `packages/dashboard/src/locales`. Status: open.
+- CLI «Enable with» hint — after `connections add` the printed `routerly model enable --connection <label> --new` does not quote a label with spaces («TypeSafe AI – modelli decisionali»), so the copied command fails. Status: open.
