@@ -19,7 +19,7 @@ vi.mock('../../usage/activity.js', () => ({
 vi.mock('../../audit/logger.js', () => ({ logAudit: vi.fn().mockResolvedValue(undefined) }))
 vi.mock('../../../lib/crypto-cred.js', () => ({ encryptCredential: (s: string) => `enc:${s}`, decryptCredential: (s: string) => s.replace(/^enc:/, '') }))
 
-import { callGatewayTool, listGatewayTools, type GatewayCaller } from './gateway.js'
+import { callGatewayTool, listGatewayTools, secretUsage, type GatewayCaller } from './gateway.js'
 
 let upstream: HttpServer
 let url = ''
@@ -51,7 +51,7 @@ function server(over: Partial<McpServerConfig> = {}): McpServerConfig {
     id: 'demo', label: 'Demo', transport: 'http', url, enabled: true, headers: { 'X-Upstream-Key': 'enc:s3cret' },
     tools: { echo: { enabled: true, scope: 'read' }, big: { enabled: true, scope: 'read' } },
     discovered: { at: 'x', tools: [{ name: 'echo', inputSchema: ECHO_SCHEMA }, { name: 'big', inputSchema: { type: 'object' } }, { name: 'off', inputSchema: { type: 'object' } }] },
-    timeoutMs: 5000, maxResponseBytes: 1_000_000, securityProfileId: null, createdAt: 'x', ...over,
+    timeoutMs: 5000, maxResponseBytes: 1_000_000, createdAt: 'x', ...over,
   }
 }
 const gw = (over: Partial<McpGatewayConfig> = {}): McpGatewayConfig => ({ id: 'main', label: 'Main', enabled: true, access: 'secrets', exposes: { demo: ['echo', 'big'] }, secrets: [], createdAt: 'x', ...over })
@@ -61,7 +61,7 @@ const anon: GatewayCaller = { kind: 'anonymous' }
 const text = (r: { content?: unknown } | undefined) => ((r?.content as Array<{ text: string }>)?.[0]?.text) ?? ''
 const call = (caller: GatewayCaller, name: string, args: unknown, g = gw()) => callGatewayTool(g, caller, name, args)
 
-beforeEach(() => { activity.length = 0; store.mcpServers = [server()]; store.profiles = [] })
+beforeEach(() => { activity.length = 0; store.mcpServers = [server()]; })
 
 describe('MCP gateway', () => {
   it('AC1: lists only exposed and enabled tools and proxies a call, sending the stored header', async () => {
@@ -113,20 +113,44 @@ describe('MCP gateway', () => {
     expect(activity[0]!.outcome).toBe('blocked')
   })
 
-  it('AC4: the server calls limit blocks the second call with budget_exceeded', async () => {
-    store.mcpServers = [server({ limits: [{ metric: 'calls', windowType: 'period', period: 'daily', value: 1 }] })]
-    expect((await call(secret(), 'demo__echo', { text: 'a' })).isError).toBeUndefined()
-    const second = await call(secret(), 'demo__echo', { text: 'b' })
-    expect(text(second)).toContain('budget_exceeded')
-    expect(activity.map((a) => a.outcome)).toEqual(['success', 'blocked'])
-  })
-
-  it('AC4: a secret limit counts only that secret; the tighter of server and secret wins', async () => {
+  it('AC4: a secret limit blocks the next call with budget_exceeded and counts only that secret', async () => {
     const limited = secret({ limits: [{ metric: 'calls', windowType: 'period', period: 'daily', value: 1 }] })
     expect((await call(limited, 'demo__echo', { text: 'a' })).isError).toBeUndefined()
     expect(text(await call(limited, 'demo__echo', { text: 'b' }))).toContain('budget_exceeded')
+    expect(activity.map((a) => a.outcome)).toEqual(['success', 'blocked'])
     // another secret is not affected by the first one's count
     expect((await call(secret({ id: 's2', name: 'other' }), 'demo__echo', { text: 'c' })).isError).toBeUndefined()
+  })
+
+  const daily = (value: number) => [{ metric: 'calls', windowType: 'period', period: 'daily', value }]
+
+  it('a burst of parallel calls cannot pass a limit (ROUT-828)', async () => {
+    const caller = secret({ id: 'burst', limits: daily(3) })
+    const results = await Promise.all(Array.from({ length: 10 }, () => call(caller, 'demo__echo', { text: 'a' })))
+    expect(results.filter((r) => !r.isError)).toHaveLength(3)
+    expect(results.filter((r) => text(r).startsWith('budget_exceeded'))).toHaveLength(7)
+    expect(activity.filter((a) => a.outcome === 'success')).toHaveLength(3)
+  })
+
+  it('upstream errors count, refused calls do not; the message and usage say when it resets (ROUT-828)', async () => {
+    const s = (caller: GatewayCaller) => (caller as Extract<GatewayCaller, { kind: 'secret' }>).secret
+    const caller = secret({ id: 'cnt', limits: daily(2) })
+    store.mcpServers = [server({ url: 'http://127.0.0.1:1/mcp', timeoutMs: 1000 })]
+    await call(caller, 'demo__echo', { text: 'a' }) // error: counts
+    await call(caller, 'demo__nope', {}) // blocked: does not
+    expect((await secretUsage([s(caller)])).get('cnt')).toMatchObject([{ metric: 'calls', window: 'daily', value: 2, current: 1, remaining: 1 }])
+    store.mcpServers = [server()]
+    await call(caller, 'demo__echo', { text: 'a' })
+    expect(text(await call(caller, 'demo__echo', { text: 'a' }))).toMatch(/^budget_exceeded: secret "client" calls limit reached \(2\/2 per daily, resets \d{4}-\d\d-\d\dT/)
+    expect((await secretUsage([s(caller)])).get('cnt')![0]).toMatchObject({ current: 2, remaining: 0 })
+  })
+
+  it('a rolling window lets calls through again once it has passed (ROUT-828)', async () => {
+    const caller = secret({ id: 'roll', limits: [{ metric: 'calls', windowType: 'rolling', rollingAmount: 1, rollingUnit: 'minute', value: 1 }] })
+    await call(caller, 'demo__echo', { text: 'a' })
+    expect((await call(caller, 'demo__echo', { text: 'b' })).isError).toBe(true)
+    activity[0]!.timestamp = new Date(Date.now() - 61_000).toISOString()
+    expect((await call(caller, 'demo__echo', { text: 'c' })).isError).toBeUndefined()
   })
 
   it('rejects a response over the server cap, and reports an unreachable upstream as an error', async () => {
@@ -135,32 +159,5 @@ describe('MCP gateway', () => {
     store.mcpServers = [server({ url: 'http://127.0.0.1:1/mcp', timeoutMs: 1000 })]
     expect((await call(secret(), 'demo__echo', { text: 'a' })).isError).toBe(true)
     expect(activity.at(-1)!.outcome).toBe('error')
-  })
-
-  it('security profile: regex blocks an argument or a result, PII passes in clear, a deleted profile blocks', async () => {
-    store.profiles = [{ id: 'sec', kind: 'security', version: 1, label: 'S', builtin: false,
-      guardrails: { rules: [{ type: 'regex', target: 'request', block: true, config: { patterns: ['forbidden'] } },
-        { type: 'regex', target: 'response', block: true, config: { patterns: ['echo:leak'] } }, { type: 'topic', target: 'both', config: {} }] },
-      pii: { policies: [{ target: 'both', entities: ['EMAIL'], mode: 'redact' }] } }]
-    store.mcpServers = [server({ securityProfileId: 'sec' })]
-    const blocked = await call(secret(), 'demo__echo', { text: 'a forbidden word' })
-    expect(blocked.isError).toBe(true)
-    expect(activity[0]).toMatchObject({ outcome: 'blocked', security: { profileId: 'sec', request: 'blocked' } })
-    // PII policies do not apply to MCP (Carlo, 25/11): the e-mail reaches the tool and comes back in clear.
-    const ok = await call(secret(), 'demo__echo', { text: 'write to me@example.com' })
-    expect(text(ok)).toBe('echo:write to me@example.com')
-    expect(activity[1]!.security).toMatchObject({ request: 'passed', response: 'passed' })
-    const leak = await call(secret(), 'demo__echo', { text: 'leak' })
-    expect(leak.isError).toBe(true)
-    expect(activity[2]).toMatchObject({ outcome: 'blocked', security: { request: 'passed', response: 'blocked' } })
-    store.mcpServers = [server({ securityProfileId: 'gone' })]
-    const missing = await call(secret(), 'demo__echo', { text: 'a' })
-    expect(text(missing)).toContain('non trovato')
-  })
-
-  it('a tool-level profile replaces the server one', async () => {
-    store.profiles = [{ id: 'strict', kind: 'security', version: 1, label: 'S', builtin: false, guardrails: { rules: [{ type: 'regex', target: 'request', block: true, config: { patterns: ['nope'] } }] }, pii: { policies: [] } }]
-    store.mcpServers = [server({ tools: { echo: { enabled: true, scope: 'read', securityProfileId: 'strict' }, big: { enabled: true, scope: 'read' } } })]
-    expect((await call(secret(), 'demo__echo', { text: 'nope' })).isError).toBe(true)
   })
 })

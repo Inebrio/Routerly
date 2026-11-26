@@ -4,8 +4,10 @@ import { useModelList } from './useModelList';
 import { getModels } from '../api';
 
 vi.mock('../api', () => ({ getModels: vi.fn() }));
+let mayRead = true;
+vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: (p: string) => p !== 'model:read' || mayRead }) }));
 const mock = vi.mocked(getModels);
-beforeEach(() => { mock.mockReset(); });
+beforeEach(() => { mock.mockReset(); mayRead = true; });
 
 describe('useModelList', () => {
   it('loading, then loaded with the whole list', async () => {
@@ -23,6 +25,11 @@ describe('useModelList', () => {
   });
   it('does not read when turned off', () => {
     renderHook(() => useModelList(false));
+    expect(mock).not.toHaveBeenCalled();
+  });
+  it('does not read without model:read, whatever the caller asks', () => {
+    mayRead = false;
+    renderHook(() => useModelList(true));
     expect(mock).not.toHaveBeenCalled();
   });
 });

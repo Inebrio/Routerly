@@ -466,7 +466,7 @@ export const testModels = (ids: string[]): Promise<TestModelsOutcome> =>
     .catch(e => ({ results: ids.map(id => ({ id, ...failedTest(e) })), marked: [], endpointSuspect: [] }));
 
 export interface RoutingPolicy {
-  type: 'context' | 'cheapest' | 'health' | 'performance' | 'llm' | 'capability' | 'rate-limit' | 'fairness' | 'budget-remaining' | 'semantic-intent' | 'model-preference' | 'quota-first';
+  type: 'context' | 'cheapest' | 'health' | 'performance' | 'llm' | 'capability' | 'rate-limit' | 'fairness' | 'budget-remaining' | 'semantic-intent' | 'model-preference' | 'quota-first' | 'decision';
   enabled: boolean;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
   config?: any;
@@ -600,7 +600,6 @@ export const updateRouter = (id: string, data: {
   notifications?: { channels: string[] } | null;
   traceContent?: boolean;
   moderationFallback?: boolean;
-  honorRequestedModel?: boolean;
   keepModelInToolLoop?: boolean;
   callConfig?: CallConfig;
   privacyRequirements?: PrivacyRequirements | null;
@@ -1609,8 +1608,8 @@ export function setPlaygroundDebugLayout(layout: PlaygroundDebugLayout): void {
 }
 
 // ── MCP servers (gateway) ────────────────────────────────────────────────────
-import type { McpServerView, McpGatewayView, McpGatewaySecretView, McpCatalogEntry, McpGatewayAccess, McpStdioCommands, McpStdioCommandView, McpTransport } from '@routerly/shared';
-export type { McpStdioCommands, McpStdioCommandView, McpTransport, McpServerView, McpGatewayView, McpGatewaySecretView, McpCatalogEntry, McpGatewayAccess };
+import type { McpServerView, McpGatewayView, McpGatewaySecretView, McpCatalogEntry, McpGatewayAccess, McpTransport } from '@routerly/shared';
+export type { McpTransport, McpServerView, McpGatewayView, McpGatewaySecretView, McpCatalogEntry, McpGatewayAccess };
 
 export interface McpServerBody {
   id?: string;
@@ -1618,19 +1617,16 @@ export interface McpServerBody {
   transport?: McpTransport;
   url?: string;
   /** Local server: a null value keeps the stored one; names not listed are removed. */
-  stdio?: { commandId: string; env: Record<string, string | null> };
+  stdio?: { command: string; args: string[]; env: Record<string, string | null> };
   enabled?: boolean;
   /** A null value keeps the stored value of that header; names not listed are removed. */
   headers?: Record<string, string | null>;
-  tools?: Record<string, { enabled: boolean; scope: 'read' | 'write'; securityProfileId?: string | null }>;
-  limits?: Limit[];
+  tools?: Record<string, { enabled: boolean; scope: 'read' | 'write' }>;
   timeoutMs?: number;
   maxResponseBytes?: number;
-  securityProfileId?: string | null;
   catalogId?: string;
 }
 
-export const getMcpStdioCommands = () => request<McpStdioCommands>('/mcp-stdio-commands');
 export const getMcpServers = () => request<McpServerView[]>('/mcp-servers');
 export const getMcpServer = (id: string) => request<McpServerView>(`/mcp-servers/${encodeURIComponent(id)}`);
 export const createMcpServer = (body: McpServerBody) =>
@@ -1670,6 +1666,8 @@ export const updateMcpGateway = (id: string, body: McpGatewayBody) =>
 export const deleteMcpGateway = (id: string) => request<void>(gw(id), { method: 'DELETE' });
 export const createMcpGatewaySecret = (id: string, body: McpSecretBody) =>
   request<{ secret: McpGatewaySecretView; value: string }>(`${gw(id)}/secrets`, { method: 'POST', body: JSON.stringify(body) });
+export const updateMcpGatewaySecret = (id: string, secretId: string, body: Partial<Omit<McpSecretBody, 'expiresAt' | 'scope'>> & { expiresAt?: string | null; scope?: Record<string, string[]> | null }) =>
+  request<McpGatewaySecretView>(`${gw(id)}/secrets/${encodeURIComponent(secretId)}`, { method: 'PUT', body: JSON.stringify(body) });
 export const revokeMcpGatewaySecret = (id: string, secretId: string) =>
   request<void>(`${gw(id)}/secrets/${encodeURIComponent(secretId)}`, { method: 'DELETE' });
 export const getMcpCatalog = () => request<McpCatalogEntry[]>('/mcp-catalog');

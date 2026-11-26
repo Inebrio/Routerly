@@ -72,7 +72,7 @@ describe('usage.json.migrated (ROUT-553)', () => {
 
 describe('classification', () => {
   it('classifies secret and general keys per the frozen list', () => {
-    expect([...SECRET_KEYS].sort()).toEqual(['connections', 'mcpGateways', 'mcpStdioCommands', 'models', 'routers', 'secret', 'users'].sort())
+    expect([...SECRET_KEYS].sort()).toEqual(['connections', 'mcpGateways', 'models', 'routers', 'secret', 'users'].sort())
     expect([...GENERAL_KEYS].sort()).toEqual(
       ['settings', 'roles', 'modules', 'profiles', 'instances', 'experiments', 'spendGroups', 'mcpServers', 'usage', 'notifications', 'audit', 'updateAnnouncement'].sort(),
     )

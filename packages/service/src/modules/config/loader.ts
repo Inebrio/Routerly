@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile, rename, unlink, chmod, stat } from 'node:fs
 import { dirname } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import lockfile from 'proper-lockfile';
-import type { ModelConfig, RouterConfig, UserConfig, RoleConfig, Settings, UsageRecord, NotificationInboxItem, ModuleRecord, ProviderConnection, ModelInstance, Profile, ExperimentConfig, SpendGroupConfig, McpServerConfig, McpGatewayConfig, McpStdioCommand } from '@routerly/shared';
+import type { ModelConfig, RouterConfig, UserConfig, RoleConfig, Settings, UsageRecord, NotificationInboxItem, ModuleRecord, ProviderConnection, ModelInstance, Profile, ExperimentConfig, SpendGroupConfig, McpServerConfig, McpGatewayConfig } from '@routerly/shared';
 import { CONFIG_PATHS } from '../../lib/paths.js';
 import { notifyWrite } from './write-hooks.js';
 import { readUsageNdjson, writeUsageNdjson, appendUsageRecordsNdjson } from './usageNdjson.js';
@@ -50,8 +50,6 @@ const DEFAULTS: Record<string, unknown> = {
   spendGroups: [] as SpendGroupConfig[],
   mcpServers: [] as McpServerConfig[],
   mcpGateways: [] as McpGatewayConfig[],
-  // Empty = no local MCP command can run. Written only by whoever administers the machine.
-  mcpStdioCommands: [] as McpStdioCommand[],
   connections: [] as ProviderConnection[],
   instances: [] as ModelInstance[],
   usage: [] as UsageRecord[],
@@ -74,7 +72,6 @@ type StoredTypeMap = {
   spendGroups: SpendGroupConfig[];
   mcpServers: McpServerConfig[];
   mcpGateways: McpGatewayConfig[];
-  mcpStdioCommands: McpStdioCommand[];
   connections: ProviderConnection[];
   instances: ModelInstance[];
   usage: UsageRecord[];

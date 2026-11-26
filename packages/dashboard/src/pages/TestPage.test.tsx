@@ -15,7 +15,11 @@ import { MemoryRouter } from 'react-router-dom';
 
 let layoutStore: { width: number | null; collapsed: boolean } = { width: null, collapsed: false };
 
+let canReadModels = true;
+vi.mock('../AuthContext.js', () => ({ useAuth: () => ({ can: (p: string) => p !== 'model:read' || canReadModels }) }));
+
 vi.mock('../api.js', () => ({
+  getModels: vi.fn(() => Promise.resolve([{ id: 'openai/gpt-4o', provider: 'openai' }])),
   getRouters: vi.fn(),
   getPlaygroundPresets: vi.fn(),
   createPlaygroundPreset: vi.fn(),
@@ -40,7 +44,7 @@ vi.mock('../components/SearchableSelect.js', () => ({
     disabled?: boolean;
   }) => (
     <select value={value} disabled={disabled} onChange={e => onChange(e.target.value)}>
-      {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+      {options.map(o => <option key={o.value} value={o.value} data-blocked={(o as { blocked?: string }).blocked}>{o.label}</option>)}
     </select>
   ),
 }));
@@ -54,7 +58,7 @@ vi.mock('../components/TraceEntryRenderer.js', () => ({
 // ── Imports after mocks ────────────────────────────────────────────────────
 
 import { TestPage } from './TestPage';
-import { getRouters, getPlaygroundPresets, getTrace, createPlaygroundPreset, deletePlaygroundPreset, streamTraces } from '../api.js';
+import { getRouters, getPlaygroundPresets, getTrace, createPlaygroundPreset, deletePlaygroundPreset, streamTraces, getModels } from '../api.js';
 
 const FAKE_ROUTER = {
   id: 'proj-1', name: 'Test',
@@ -3378,5 +3382,51 @@ describe('TestPage — no token-less Playground (ROUT-589)', () => {
     const [url, init] = fetchMock.mock.calls[0] as [string, { headers: Record<string, string> }];
     expect(url).toBe('/v1/chat/completions');
     expect(init.headers.Authorization).toBe('Bearer sk-rt-testABCDE');
+  });
+});
+
+describe('TestPage target models (ROUT-899)', () => {
+  const m = (id: string, extra: object = {}) => ({ id, provider: 'openai', ...extra });
+  const models = [m('off', { enabled: false }), m('ok'), m('emb', { capabilities: { embedding: true } })];
+  const router = (ids: string[]) => ({ ...FAKE_ROUTER, models: ids.map(modelId => ({ modelId })) });
+  const modelSelect = () => Array.from(document.querySelectorAll('select'))
+    .find(s => Array.from(s.options).some(o => o.text === '— model —' || o.value === 'ok' || o.value === 'off'))!;
+  const send = async () => { await userEvent.type(screen.getByPlaceholderText('Type a message...'), 'hi'); await userEvent.keyboard('{Enter}'); };
+  const sentModel = (f: ReturnType<typeof vi.fn>) => JSON.parse((f.mock.calls[0]![1] as { body: string }).body).model;
+
+  beforeEach(() => { canReadModels = true; vi.mocked(getModels).mockClear(); vi.mocked(getModels).mockResolvedValue(models as never); });
+
+  it('offers routable chat targets only and, with no choice, requests the first of them', async () => {
+    vi.mocked(getRouters).mockResolvedValue([router(['off', 'emb', 'ok'])] as never);
+    const f = vi.fn().mockResolvedValue(makeSSEResponse('stop', 'x'));
+    global.fetch = f;
+    await setupWithToken();
+    await waitFor(() => expect(Array.from(modelSelect().options).slice(1).map(o => o.value)).toEqual(['ok']));
+    await send();
+    await waitFor(() => expect(f).toHaveBeenCalled());
+    expect(sentModel(f)).toBe('ok');
+  });
+
+  it('with no routable target: says so, Send is off and nothing is sent', async () => {
+    vi.mocked(getRouters).mockResolvedValue([router(['off', 'emb'])] as never);
+    const f = vi.fn();
+    global.fetch = f;
+    await setupWithToken();
+    expect(await screen.findByTestId('model-list-notice')).toBeInTheDocument();
+    await send();
+    expect(screen.getByTestId('playground-send-button')).toBeDisabled();
+    expect(f).not.toHaveBeenCalled();
+  });
+
+  it('without model:read: no models request, the router targets as they are', async () => {
+    canReadModels = false;
+    vi.mocked(getRouters).mockResolvedValue([router(['off', 'ok'])] as never);
+    const f = vi.fn().mockResolvedValue(makeSSEResponse('stop', 'x'));
+    global.fetch = f;
+    await setupWithToken();
+    await send();
+    await waitFor(() => expect(f).toHaveBeenCalled());
+    expect(getModels).not.toHaveBeenCalled();
+    expect(sentModel(f)).toBe('off');
   });
 });

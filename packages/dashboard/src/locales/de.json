@@ -131,14 +131,21 @@
         "period": "Zeitraum",
         "rolling": "Gleitend"
       },
+      "errors": {
+        "value": "Geben Sie eine Zahl größer als 0 ein oder entfernen Sie das Limit.",
+        "amount": "Geben Sie eine ganze Zahl größer als 0 ein."
+      },
       "fmt": {
         "requests": "{{value}} Anfragen",
         "inputTokens": "{{value}} Eingabe-Tokens",
         "outputTokens": "{{value}} Ausgabe-Tokens",
         "totalTokens": "{{value}} Gesamt-Tokens",
-        "everyRolling": "{{metric}} alle {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} alle {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "verwendet: {{used}}",
+      "reached": "Limit erreicht",
+      "resets": "Zurücksetzung {{date}}"
     },
     "savings": {
       "title": "Was das Routing gespart hat",
@@ -218,7 +225,8 @@
         "fairness": "Fairness-Richtlinie",
         "cheapest": "Günstigste-Richtlinie",
         "model-preference": "Modellpräferenz-Richtlinie",
-        "quota-first": "Quota-first-Richtlinie"
+        "quota-first": "Quota-first-Richtlinie",
+        "decision": "Entscheidungsrichtlinie"
       },
       "descriptions": {
         "context": "Bewertet Modelle anhand des verfügbaren Kontextfensters. Weist Modellen, deren Kontextfenster kleiner als die geschätzte Anfragelänge ist, 0 zu, um Trunkierungsfehler zu vermeiden.",
@@ -232,7 +240,8 @@
         "budget-remaining": "Bewertet Modelle anhand des verbleibenden Budgetspielraums über alle konfigurierten Limits. Bevorzugt Modelle mit mehr Spielraum, bevor ihre Schwellenwerte erreicht werden, und verteilt den Verbrauch proaktiv.",
         "semantic-intent": "Klassifiziert die Anfrage nach semantischem Intent mittels Embeddings und beschränkt den Kandidatenpool dann auf die diesem Intent zugeordneten Modelle. Sichere Treffer filtern den Pool hart; mehrdeutige Treffer vereinen die Top-2-Pools; unbekannte Anfragen lassen alle Kandidaten durch.",
         "model-preference": "Wenn der Client ein bestimmtes Modell anfordert (nicht routerly/ada), vergibt sie diesem Modell einen konfigurierbaren Bonuswert. Wenn keine Präferenz geäußert wird, hält sich die Richtlinie zurück. Die Position in der Liste bestimmt, wie stark die Präferenz gegenüber anderen Richtlinien wiegt.",
-        "quota-first": "Bevorzugt Modelle, deren Verbindung noch kostenloses Kontingent hat. Ist es aufgebraucht, erhält das Modell die Basispunktzahl oder wird nur als letzte Option versucht."
+        "quota-first": "Bevorzugt Modelle, deren Verbindung noch kostenloses Kontingent hat. Ist es aufgebraucht, erhält das Modell die Basispunktzahl oder wird nur als letzte Option versucht.",
+        "decision": "Ein Entscheidungsmodell bewertet jeden Kandidaten für die Anfrage. Ist es unsicher oder antwortet es nicht, greift die Richtlinie nicht ein."
       },
       "selectModel": "Modell auswählen",
       "context": {
@@ -260,7 +269,12 @@
         "minSamples": "Mindestanzahl Stichproben",
         "pseudoCounts": "Pseudozählungen",
         "yes": "ja",
-        "no": "nein"
+        "no": "nein",
+        "mode": "Modus",
+        "modeModels": "Modelle",
+        "model": "Modell",
+        "timeoutMs": "Maximale Wartezeit (ms)",
+        "minConfidence": "Mindestsicherheit"
       },
       "quotaFirst": {
         "onExhausted": "Wenn das kostenlose Kontingent aufgebraucht ist",
@@ -523,12 +537,27 @@
       "noChange": "Keine Änderung gegenüber dem vorherigen Schritt",
       "changesFromPrevious": "Änderungen gegenüber dem vorherigen Schritt",
       "decisionBy": "Vom Entscheidungsmodell {{model}} gerankt, Konfidenz {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Entscheidungsmodell",
       "decisionDefault": "Standardalgorithmus angewendet: {{reason}}",
       "decisionReason": {
         "unavailable": "Das Entscheidungsmodell hat nicht geantwortet ({{message}})",
         "uncertain": "Das Entscheidungsmodell war zu unsicher (Konfidenz {{confidence}}%)",
         "skipped": "Das Entscheidungsmodell wurde nicht befragt ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "kein Entscheidungsmodell konfiguriert",
+        "not_found": "Modell nicht gefunden",
+        "not_decision_model": "das Modell ist kein Entscheidungsmodell",
+        "privacy_ineligible": "durch die Datenschutzanforderungen ausgeschlossen",
+        "timeout": "Zeitlimit erreicht",
+        "unreachable": "Dienst nicht erreichbar",
+        "upstream_error": "der Anbieter hat mit einem Fehler geantwortet",
+        "unusable_answer": "die Antwort war nicht verwendbar",
+        "few_candidates": "weniger als zwei Kandidaten, nichts zu entscheiden",
+        "too_many_candidates": "mehr als {{max}} Kandidaten",
+        "no_signal": "keine Policy unterscheidet die Kandidaten"
+      },
+      "providerError": "Antwort des Anbieters"
     },
     "rankingAlgorithm": {
       "title": "Ranking-Algorithmus",
@@ -1740,9 +1769,6 @@
         "moderationFallback": "Fallback bei Moderation",
         "moderationFallbackHint": "Wenn ein Anbieter eine Anfrage aus Gründen der Inhaltsrichtlinien ablehnt (mit einem Fehler oder einer Ablehnungsmarkierung in der Antwort), wird ein anderes Modell dieses Routers bei einem anderen Anbieter versucht (höchstens zwei). Aus: Der Client erhält die ursprüngliche Ablehnung. Der abgelehnte Prompt wird an das Ersatzmodell gesendet.",
         "moderationFallbackToggle": "Modell bei Moderationsablehnung wechseln",
-        "honorRequestedModel": "Vom Client gewähltes Modell",
-        "honorRequestedModelHint": "Einige Clients lassen den Benutzer das Modell auswählen, zum Beispiel der Picker in Claude Desktop Cowork. Ein: Die Anfrage geht genau an das vom Client gewählte Modell, wenn es zu den Modellen dieses Routers gehört; andernfalls erhält der Client einen Fehler \"Modell nicht verfügbar\". Aus: Das Routing wählt das Modell, und die Wahl des Clients zählt nur, wenn das Routing-Profil die 'Modellpräferenz-Richtlinie' verwendet. 'routerly/ada' lässt immer das Routing wählen.",
-        "honorRequestedModelToggle": "Immer das vom Client gewählte Modell verwenden",
         "keepModelInToolLoop": "Dasselbe Modell während Tool-Nutzung",
         "keepModelInToolLoopHint": "Wenn das Modell ein Tool verwendet (z. B. eine Websuche), führt der Client es aus und sendet das Ergebnis als neue Anfrage zurück, sodass eine Antwort mehrere Runden dauern kann. Ein: Jede Runde geht an das zu Beginn gewählte Modell, ohne erneut geroutet zu werden, sodass das Modell nicht mitten in der Antwort wechselt und die Antwort schneller ist. Falls dieses Modell nicht mehr verfügbar ist, wählt das Routing erneut. Aus: Jede Runde wird wieder geroutet und ein anderes Modell kann antworten.",
         "keepModelInToolLoopToggle": "Dasselbe Modell für jede Runde beibehalten",
@@ -2608,7 +2634,7 @@
         "timeout": "Zeitlimit",
         "timeoutHint": "(ms, optional — Standardwert 60000)",
         "notSet": "Nicht gesetzt",
-        "decisionHint": "Der Preis dieses Anbieters ist nicht veröffentlicht, daher sind die Felder optional. Bleiben sie leer, wird der Preis nicht erfasst: Die Aufrufe erhalten keinen Preis.",
+        "decisionHint": "Bleiben sie leer, wird der Preis nicht erfasst: Die Aufrufe erhalten keinen Preis.",
         "untracked": "Preis nicht erfasst",
         "untrackedHint": "Für virtuelle Modelle ohne veröffentlichten Preis (zum Beispiel die OmniRoute-Aliasse). Nicht dasselbe wie kostenlos (0).",
         "untrackedLimits": "Aufrufe dieses Modells erhalten keinen Preis und zählen nicht in Kostenlimits. Token- und Anfragelimits gelten weiterhin."
@@ -3347,9 +3373,7 @@
       "cost": "Cost",
       "gateway": "Gateway",
       "anonymous": "Anonym",
-      "byUser": "Persönliches Token",
-      "security": "Sicherheit: {{request}} / {{response}}",
-      "securityHint": "Sicherheitsprofil {{profile}}: Argumente / Ergebnis"
+      "byUser": "Persönliches Token"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3377,11 +3401,6 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
-    },
-    "securityState": {
-      "none": "keine",
-      "passed": "ok",
-      "blocked": "blockiert"
     }
   },
   "playground": {
@@ -4113,7 +4132,9 @@
         "routing-llm": "Routing LLM",
         "guardrail": "Schutzregel",
         "semantic-intent": "Semantische Absicht",
-        "call-config": "Aufrufkonfiguration"
+        "call-config": "Aufrufkonfiguration",
+        "decision-policy": "Entscheidungsrichtlinie",
+        "ranking-decision": "Ranking per Entscheidungsmodell"
       },
       "passthrough": "Passthrough forward ist niemals berechtigt, solange Datenschutzanforderungen aktiv sind: Es verwendet die eigenen Anmeldeinformationen des Clients, daher kann Routerly nicht seinen Plan, seine Region oder seine Aufbewahrung kennen. Nur die eigenen Modelle dieses Routers sind berechtigt.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
@@ -4192,22 +4213,17 @@
     "confirmDelete": "MCP-Server \"{{name}}\" entfernen? Clients verlieren sofort Zugriff auf dessen Tools.",
     "toolsOn": "{{on}} von {{total}} aktiviert",
     "notDiscovered": "Tools noch nicht entdeckt",
-    "noLimit": "Kein Limit",
     "columns": {
       "name": "Server",
+      "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Aufruflimit",
-      "security": "Sicherheitsprofil",
       "address": "Adresse"
     },
     "state": {
       "enabled": "On",
       "disabled": "Off",
-      "local": "Lokal",
-      "exposesHome": "Gibt Routerly-Daten preis",
-      "commandMissing": "Befehl fehlt",
-      "dangerousEnv": "Listet Variablen auf, die immer abgelehnt werden"
+      "local": "Lokal"
     },
     "scope": {
       "off": "Off",
@@ -4219,10 +4235,7 @@
       "saveFailed": "Der MCP-Server konnte nicht gespeichert werden.",
       "deleteFailed": "Der MCP-Server konnte nicht entfernt werden.",
       "discoverFailed": "Der Server konnte nicht erreicht werden.",
-      "mcp_stdio_command_not_allowed": "Dieser Befehl steht nicht in der Liste der erlaubten Befehle.",
-      "mcp_stdio_env_not_allowed": "Eine Umgebungsvariable ist für diesen Befehl nicht erlaubt.",
-      "mcp_stdio_unsupported_platform": "Lokale Server sind unter Windows nicht verfügbar.",
-      "mcp_stdio_busy": "Es laufen zu viele lokale Prozesse. Versuchen Sie es in Kürze erneut."
+      "mcp_stdio_unsupported_platform": "Lokale Server sind unter Windows nicht verfügbar."
     },
     "form": {
       "titleNew": "MCP-Server hinzufügen",
@@ -4253,77 +4266,22 @@
       "testing": "Teste...",
       "testOk": "Die Verbindung funktioniert. Verfügbare Tools: {{count}}.",
       "command": "Befehl",
-      "commandLine": "Was ausgeführt wird",
-      "commandRequired": "Wählen Sie einen Befehl",
-      "commandMissing": "Dieser Befehl steht nicht mehr in der Liste: Aufrufe werden blockiert. Wählen Sie einen anderen.",
       "commandChanged": "Befehl geändert: Speichern Sie und führen Sie dann „Tools entdecken“ erneut aus.",
-      "envHint": "Nur die Namen, die dieser Befehl erlaubt. Werte werden verschlüsselt gespeichert und nie wieder angezeigt; lassen Sie einen Wert leer, um ihn zu behalten.",
+      "envHint": "Werte werden verschlüsselt gespeichert und nie wieder angezeigt; lassen Sie einen Wert leer, um ihn zu behalten.",
       "envName": "Variablenname",
       "envValue": "Variablenwert",
-      "noEnv": "Dieser Befehl akzeptiert keine Umgebungsvariablen."
+      "noEnv": "Keine Umgebungsvariablen.",
+      "commandHint": "Programm, das auf dem Routerly-Rechner ausgeführt wird, zum Beispiel npx, node oder uvx.",
+      "args": "Argumente",
+      "argsHint": "Ein Argument pro Zeile. Geheimnisse gehören in Umgebungsvariablen: Argumente bleiben sichtbar.",
+      "addEnv": "Variable hinzufügen"
     },
-    "introServers": "Die MCP-Server, auf die Routerly im Auftrag Ihrer Clients zugreift. Schalten Sie deren Tools einzeln ein, als Lese- oder Schreibzugriff; Clients erreichen sie über ein Gateway.",
     "fromCatalog": "Aus dem Katalog: {{name}}",
-    "noProfile": "Kein Profil",
     "sections": {
       "general": "Allgemein",
       "headers": "Header",
-      "limits": "Limits und Zeitlimits",
-      "fixed": "Feste Werte",
-      "security": "Sicherheit",
       "tools": "Tools",
       "env": "Umgebungsvariablen"
-    },
-    "limitsDesc": "Aufrufe pro Zeitraum oder rollierendem Fenster, gezählt bei erfolgreichen Aufrufen. Timeout und Antwortlimit schützen das Gateway vor langsamen oder übergroßen Servern.",
-    "fixed": {
-      "desc": "Von Routerly festgelegt, hier nicht konfigurierbar.",
-      "maxArgs": {
-        "name": "Argumente",
-        "value": "Höchstens 100 KB, anhand des Schemas des Tools geprüft."
-      },
-      "inflight": {
-        "name": "Gleichzeitige Aufrufe",
-        "value": "Maximal 10 pro Server"
-      },
-      "session": {
-        "name": "Verbindung",
-        "value": "Eine kurze Sitzung pro Aufruf"
-      },
-      "redirects": {
-        "name": "Weiterleitungen",
-        "value": "Werden nie gefolgt"
-      },
-      "network": {
-        "name": "Netzwerk",
-        "value": "Alle Adressen erlaubt (LAN, localhost, link-local)"
-      },
-      "maxGlobal": {
-        "name": "Lokale Prozesse",
-        "value": "Höchstens 20 gleichzeitig, über alle Server hinweg"
-      },
-      "process": {
-        "name": "Prozess",
-        "value": "Einer pro Aufruf, wird zusammen mit seinen Kindprozessen beendet"
-      },
-      "shell": {
-        "name": "Shell",
-        "value": "Keine: Argumente werden genau wie geschrieben übergeben"
-      },
-      "env": {
-        "name": "Umgebung",
-        "value": "Nur die grundlegenden Systemwerte und die erlaubten Variablen"
-      }
-    },
-    "security": {
-      "desc": "Ein Sicherheitsprofil (Profile, Sicherheit) prüft die an den Server gesendeten Argumente und den zurückgegebenen Text. Ein unten stehendes Tool kann ein anderes Profil verwenden.",
-      "profile": "Sicherheitsprofil",
-      "none": "Kein Profil",
-      "inherit": "Wie beim Server",
-      "toolProfile": "Sicherheitsprofil von {{name}}",
-      "missing": "Dieses Profil existiert nicht mehr: Aufrufe werden blockiert, bis Sie ein anderes auswählen oder es entfernen.",
-      "notApplicable": "Gilt: Injection-Erkennung und Regex-Regeln bei den Argumenten, Regex-Regeln beim Ergebnis. Gilt nicht für MCP: semantische, thematische und Moderationsprüfungen (benötigen ein Richtermodell), Prompt Injection von Anweisungen (es gibt keinen Systemprompt) und PII-Richtlinien (Argumente und Ergebnisse werden im Klartext übertragen).",
-      "needsProfilesRead": "erfordert die Berechtigung profiles:read zum Ändern",
-      "stdioRisk": "Dieser Server ist ein Programm, das auf dem Routerly-Rechner unter demselben Benutzer wie der Dienst läuft: Es kann alles lesen und ändern, was dieser Benutzer darf."
     },
     "catalog": {
       "title": "Katalog",
@@ -4335,10 +4293,11 @@
       "propose": "Es werden nur Einträge aufgeführt, die erreicht und getestet wurden. Um einen anderen vorzuschlagen, eröffnen Sie ein Issue im Projekt.",
       "applySuggested": "Vorgeschlagene Tools aktivieren",
       "stdio": "Lokaler Befehl (stdio)",
-      "stdioHint": "Ein Programm, das Routerly auf dem eigenen Rechner startet.",
-      "stdioEmpty": "noch kein Befehl erlaubt. Wer den Rechner administriert, trägt ihn in die Befehlsdatei ein.",
-      "stdioUnsupported": "unter Windows nicht verfügbar.",
-      "stdioGuide": "Anleitung lesen"
+      "stdioHint": "Ein Programm, das Routerly auf dem eigenen Rechner startet."
+    },
+    "intro": "Die MCP-Server, auf die Routerly im Auftrag Ihrer Clients zugreift. Schalten Sie deren Tools einzeln ein, als Lese- oder Schreibzugriff; Clients erreichen sie über ein Gateway.",
+    "security": {
+      "stdioRisk": "Dieser Server ist ein Programm, das auf dem Routerly-Rechner unter demselben Benutzer wie der Dienst läuft: Es kann alles lesen und ändern, was dieser Benutzer darf."
     }
   },
   "mcpGateway": {
@@ -4401,7 +4360,6 @@
       "created": "Erstellt",
       "expires": "Läuft ab",
       "lastUsed": "Zuletzt verwendet",
-      "scope": "Geltungsbereich und Beschränkung",
       "never": "nie",
       "neverUsed": "nie verwendet",
       "expired": "Abgelaufen",
@@ -4418,10 +4376,17 @@
       "expiryHint": "Leer lassen für ein Geheimnis, das nie abläuft.",
       "narrow": "Dieses Geheimnis auf bestimmte Tools beschränken",
       "noTools": "Das Gateway stellt noch keine Tools bereit.",
-      "limitsHint": "Gilt nur für dieses Geheimnis; das Server-Limit gilt ebenfalls und das strengere hat Vorrang.",
+      "limitsHint": "Gilt nur für dieses Geheimnis.",
       "create": "Geheimnis erstellen",
       "shownOnce": "Kopiere das Geheimnis jetzt. Es wird nicht erneut angezeigt: es wird nur ein Hash gespeichert, daher muss ein verlorenes Geheimnis ersetzt werden.",
-      "done": "Fertig"
+      "done": "Fertig",
+      "scopeColumn": "Geltungsbereich",
+      "limitsColumn": "Limits (verwendet)",
+      "noLimits": "Kein Limit",
+      "edit": "Bearbeiten",
+      "editTitle": "Secret: {{name}}",
+      "editSubtitle": "Anmeldedaten {{snippet}}… des Gateways \"{{name}}\". Der Wert kann weder angezeigt noch geändert werden.",
+      "notFound": "Secret nicht gefunden."
     },
     "connect": {
       "desc": "Richten Sie den MCP-Client auf den Endpoint und senden Sie das Geheimnis im Authorization-Header. Testen Sie es zuerst mit dem Beispielserver (siehe Anleitung).",
@@ -4454,8 +4419,6 @@
       },
       "noRouters": "Keine Router",
       "noLimits": "Keine Limits: Diese Gruppe blockiert nichts",
-      "used": "verwendet: {{used}}",
-      "reached": "Limit erreicht",
       "edit": "Bearbeiten",
       "delete": "Löschen",
       "deleteConfirm": "Ausgabegruppe „{{name}}“ löschen? Deren Router werden dadurch nicht mehr begrenzt.",

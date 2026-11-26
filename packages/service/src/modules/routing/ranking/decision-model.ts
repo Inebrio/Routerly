@@ -8,7 +8,7 @@ import {
   type RouterToken,
   type TraceEntry,
 } from '@routerly/shared';
-import { decideWithReserves, type DecideReservesEnv, type DecisionAttempt } from '../../decision/reserves.js';
+import { decideWithReserves, type DecideReservesEnv, type DecisionAttempt, type DecisionFailureCode } from '../../decision/reserves.js';
 import type { DecisionResult } from '../../decision/dispatch.js';
 import { requestDigest } from '../request-content.js';
 
@@ -52,9 +52,14 @@ export interface DecisionRankEnv {
 
 export type RankAttempt = DecisionAttempt;
 
+/** Why the decision model was not asked: the candidates leave nothing to arbitrate, or too many to rank. */
+export type DecisionSkipCode = 'few_candidates' | 'too_many_candidates' | 'no_signal';
+/** Code of a ranking the default made: the dashboard words it in the operator's language (`message` stays for logs). */
+export type RankingDecisionCode = DecisionFailureCode | DecisionSkipCode;
+
 export type DecisionRankOutcome =
   | { ok: true; scores: Map<string, number>; confidence: number; model: string; attempts: RankAttempt[]; latencyMs: number; inputTokens: number; outputTokens: number}
-  | { ok: false; reason: 'unavailable' | 'uncertain' | 'skipped'; message: string; confidence?: number; attempts: RankAttempt[]; latencyMs: number };
+  | { ok: false; reason: 'unavailable' | 'uncertain' | 'skipped'; code?: RankingDecisionCode; max?: number; message: string; confidence?: number; attempts: RankAttempt[]; latencyMs: number };
 
 /** Option id of a candidate: indexed so ids stay valid whatever the model id contains. */
 const qid = (i: number): string => `c${i}`;
@@ -111,13 +116,14 @@ function readPairs(answers: DecisionResult['answers'], n: number): { wins: numbe
 }
 
 export async function rankWithDecisionModel(items: RankItem[], config: RankingDecisionConfig, env: DecisionRankEnv): Promise<DecisionRankOutcome> {
-  const skip = (message: string): DecisionRankOutcome => ({ ok: false, reason: 'skipped', message, attempts: [], latencyMs: 0 });
-  if (items.length < 2) return skip('fewer than two candidates: nothing to arbitrate');
+  const skip = (code: DecisionSkipCode, message: string, max?: number): DecisionRankOutcome =>
+    ({ ok: false, reason: 'skipped', code, ...(max !== undefined ? { max } : {}), message, attempts: [], latencyMs: 0 });
+  if (items.length < 2) return skip('few_candidates', 'fewer than two candidates: nothing to arbitrate');
   if (items.length > RANKING_DECISION_MAX_CANDIDATES) {
-    return skip(`${items.length} candidates, the decision model ranks at most ${RANKING_DECISION_MAX_CANDIDATES}`);
+    return skip('too_many_candidates', `${items.length} candidates, the decision model ranks at most ${RANKING_DECISION_MAX_CANDIDATES}`, RANKING_DECISION_MAX_CANDIDATES);
   }
   // Without a policy that tells the candidates apart the model would rank on its idea of the names: not a decision.
-  if (items.every(it => it.signals.length === 0)) return skip('no policy tells the candidates apart: nothing to arbitrate');
+  if (items.every(it => it.signals.length === 0)) return skip('no_signal', 'no policy tells the candidates apart: nothing to arbitrate');
   const { emit, log, deps, router, token, traceId, privacy, orchestratorId, request } = env;
   const out = await decideWithReserves([config.model, ...(config.fallbackModelIds ?? [])], rankingState(request, items), rankingQuestions(items), {
     router, token, traceId, privacy, orchestratorId, emit, log, deps,
@@ -128,7 +134,7 @@ export async function rankWithDecisionModel(items: RankItem[], config: RankingDe
     },
   });
   const { attempts, latencyMs } = out;
-  if (!out.ok) return { ok: false, reason: 'unavailable', message: out.message, attempts, latencyMs };
+  if (!out.ok) return { ok: false, reason: 'unavailable', code: out.code, message: out.message, attempts, latencyMs };
   const { wins, confidence } = out.value;
   const minConfidence = config.minConfidence ?? RANKING_DECISION_MIN_CONFIDENCE;
   if (confidence < minConfidence) {

@@ -38,7 +38,7 @@ function authWith(perm: string, servers: any[] = []) {
 }
 const stored = (over: Record<string, any> = {}) => ({
   id: 'demo', label: 'Demo', url: 'http://127.0.0.1:9/mcp', enabled: true, headers: { 'X-Key': 'enc:hunter2' }, tools: {},
-  timeoutMs: 30000, maxResponseBytes: 1000000, securityProfileId: null, createdAt: 'x', ...over,
+  timeoutMs: 30000, maxResponseBytes: 1000000, createdAt: 'x', ...over,
 })
 const written = () => mockWrite.mock.calls.find((c) => c[0] === 'mcpServers')![1] as any[]
 
@@ -69,7 +69,6 @@ describe('/api/mcp-servers', () => {
     expect(res.body).not.toContain('hunter2')
     expect(written()[0].headers['X-Key']).toBe('enc:hunter2')
     expect(written()[0].tools).toEqual({})
-    expect(written()[0].securityProfileId).toBeNull()
     expect(written()[0]).not.toHaveProperty('allowPrivateNetwork')
   })
 
@@ -80,12 +79,13 @@ describe('/api/mcp-servers', () => {
     expect(res.statusCode).toBe(201)
   })
 
-  it('refuses a security profile that does not exist, with the field', async () => {
+  it('takes no limits and no security profile: an MCP server has neither', async () => {
     const app = await buildApp()
-    const res = await app.inject({ method: 'POST', url: '/api/mcp-servers', headers: authWith('mcpgw:manage'), payload: { id: 'p', label: 'P', url: 'http://127.0.0.1:4790/mcp', securityProfileId: 'nope' } })
+    const res = await app.inject({ method: 'POST', url: '/api/mcp-servers', headers: authWith('mcpgw:manage'), payload: { id: 'p', label: 'P', url: 'http://127.0.0.1:4790/mcp', securityProfileId: 'sec', limits: [{ metric: 'calls', windowType: 'period', period: 'daily', value: 5 }] } })
     await app.close()
-    expect(res.statusCode).toBe(422)
-    expect(res.json().fields[0].path).toBe('securityProfileId')
+    expect(res.statusCode).toBe(201)
+    expect(written()[0]).not.toHaveProperty('securityProfileId')
+    expect(written()[0]).not.toHaveProperty('limits')
   })
 
   it('validates input (400 with fields), rejects duplicate (409) and private URL (422)', async () => {
@@ -113,7 +113,7 @@ describe('/api/mcp-servers', () => {
   it('updates: null header value keeps the stored one, unlisted header is removed, tools can be enabled', async () => {
     const app = await buildApp()
     const res = await app.inject({ method: 'PUT', url: '/api/mcp-servers/demo', headers: authWith('mcpgw:manage', [stored({ headers: { 'X-Key': 'enc:hunter2', 'X-Old': 'enc:old' } })]),
-      payload: { headers: { 'X-Key': null, 'X-New': 'n' }, tools: { echo: { enabled: true, scope: 'write' } }, limits: [{ metric: 'calls', windowType: 'period', period: 'daily', value: 5 }] } })
+      payload: { headers: { 'X-Key': null, 'X-New': 'n' }, tools: { echo: { enabled: true, scope: 'write' } } } })
     await app.close()
     expect(res.statusCode).toBe(200)
     expect(written()[0].headers).toEqual({ 'X-Key': 'enc:hunter2', 'X-New': 'enc:n' })
@@ -129,14 +129,11 @@ describe('/api/mcp-servers', () => {
     expect(call?.details).toMatchObject({ id: 'demo', changes: [{ tool: 'echo', from: 'read', to: 'write' }] })
   })
 
-  it('refuses a non-calls limit and keeping a header that does not exist', async () => {
+  it('refuses keeping a header that does not exist', async () => {
     const app = await buildApp()
-    const h = authWith('mcpgw:manage', [stored()])
-    const a = await app.inject({ method: 'PUT', url: '/api/mcp-servers/demo', headers: h, payload: { limits: [{ metric: 'cost', windowType: 'period', period: 'daily', value: 5 }] } })
-    const b = await app.inject({ method: 'PUT', url: '/api/mcp-servers/demo', headers: h, payload: { headers: { 'X-Missing': null } } })
+    const res = await app.inject({ method: 'PUT', url: '/api/mcp-servers/demo', headers: authWith('mcpgw:manage', [stored()]), payload: { headers: { 'X-Missing': null } } })
     await app.close()
-    expect(a.statusCode).toBe(400)
-    expect(b.statusCode).toBe(400)
+    expect(res.statusCode).toBe(400)
   })
 
   it('404s an unknown id and deletes a known one', async () => {
@@ -160,91 +157,61 @@ describe('/api/mcp-servers', () => {
 })
 
 describe('/api/mcp-servers, local (stdio) servers', () => {
-  const commands = [{ id: 'echo', label: 'Echo', command: 'node', args: ['x.mjs'], env: ['TOKEN', 'NODE_OPTIONS'] }]
-  const local = (over: Record<string, any> = {}) => stored({ transport: 'stdio', url: undefined, headers: undefined, stdio: { commandId: 'echo', env: { TOKEN: 'enc:hunter2' } }, ...over })
-  function auth(perm: string, servers: any[] = [], file: any[] = commands) {
-    const headers = authWith(perm, servers)
-    const base = mockRead.getMockImplementation()!
-    mockRead.mockImplementation(async (k: string) => (k === 'mcpStdioCommands' ? file : base(k)))
-    return headers
-  }
-  async function send(method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, headers: Record<string, string>, payload?: object) {
+  const local = () => stored({ transport: 'stdio', url: undefined, headers: undefined, stdio: { command: 'npx', args: ['-y', 'pkg'], env: { TOKEN: 'enc:hunter2' } } })
+  async function send(method: 'GET' | 'POST' | 'PUT', url: string, headers: Record<string, string>, payload?: object) {
     const app = await buildApp()
     const res = await app.inject({ method, url, headers, ...(payload ? { payload } : {}) })
     await app.close()
     return res
   }
-  const create = (stdio: object, extra: object = {}, file?: any[]) =>
-    send('POST', '/api/mcp-servers', auth('mcpgw:manage', [], file ?? commands), { id: 'l', label: 'L', transport: 'stdio', stdio, ...extra })
+  const create = (stdio: object, extra: object = {}) =>
+    send('POST', '/api/mcp-servers', authWith('mcpgw:manage'), { id: 'l', label: 'L', transport: 'stdio', stdio, ...extra })
 
-  it('creates with an allowed command, stores env encrypted and returns names only', async () => {
-    const res = await create({ commandId: 'echo', env: { TOKEN: 'hunter2' } })
+  it('connects any command with any argument and variable, stores env encrypted and returns names only', async () => {
+    const res = await create({ command: '/opt/x/my-server', args: ['--root', '/'], env: { TOKEN: 'hunter2', NODE_OPTIONS: '--x' } })
     expect(res.statusCode).toBe(201)
-    expect(written()[0]).toMatchObject({ transport: 'stdio', stdio: { commandId: 'echo', env: { TOKEN: 'enc:hunter2' } } })
+    expect(written()[0]).toMatchObject({ transport: 'stdio', stdio: { command: '/opt/x/my-server', args: ['--root', '/'], env: { TOKEN: 'enc:hunter2' } } })
     expect(written()[0]).not.toHaveProperty('url')
-    expect(res.json().stdio).toMatchObject({ commandId: 'echo', envNames: ['TOKEN'], commandMissing: false, command: { command: 'node', args: ['x.mjs'], env: ['TOKEN'], warnings: ['dangerous_env'] } })
+    expect(res.json().stdio).toEqual({ command: '/opt/x/my-server', args: ['--root', '/'], envNames: ['TOKEN', 'NODE_OPTIONS'] })
     expect(res.body).not.toContain('hunter2')
   })
 
-  it('refuses a command that is not in the file, and an empty file refuses everything', async () => {
-    for (const res of [await create({ commandId: 'rm' }), await create({ commandId: 'echo' }, {}, [])]) {
-      expect(res.statusCode).toBe(422)
-      expect(res.json()).toMatchObject({ error: 'mcp_stdio_command_not_allowed', fields: [{ path: 'stdio.commandId' }] })
-    }
-  })
-
-  it('refuses environment names that are dangerous (even listed) or not listed', async () => {
-    for (const name of ['NODE_OPTIONS', 'PATH', 'LD_PRELOAD', 'OTHER']) {
-      const res = await create({ commandId: 'echo', env: { [name]: 'v' } })
-      expect(res.statusCode, name).toBe(422)
-      expect(res.json()).toMatchObject({ error: 'mcp_stdio_env_not_allowed', fields: [{ path: `stdio.env.${name}` }] })
-    }
-    expect((await create({ commandId: 'echo', env: { 'bad name': 'v' } })).statusCode).toBe(400)
-    expect((await create({ commandId: 'echo', env: { TOKEN: null } })).statusCode).toBe(400)
+  it('needs a command and a usable variable name; a value to keep must exist', async () => {
+    expect((await create({})).json().fields[0].path).toBe('stdio.command')
+    expect((await create({ command: 'x', env: { 'bad name': 'v' } })).statusCode).toBe(400)
+    expect((await create({ command: 'x', env: { TOKEN: null } })).json().fields[0].path).toBe('stdio.env.TOKEN')
   })
 
   it('keeps the two transports apart and the transport fixed', async () => {
-    expect((await create({ commandId: 'echo' }, { url: 'https://x.test/mcp' })).json().fields[0].path).toBe('url')
-    expect((await create({ commandId: 'echo' }, { headers: { A: 'b' } })).json().fields[0].path).toBe('headers')
-    const http = await send('POST', '/api/mcp-servers', auth('mcpgw:manage'), { id: 'h', label: 'H', url: 'https://x.test/mcp', stdio: { commandId: 'echo' } })
+    expect((await create({ command: 'x' }, { url: 'https://x.test/mcp' })).json().fields[0].path).toBe('url')
+    expect((await create({ command: 'x' }, { headers: { A: 'b' } })).json().fields[0].path).toBe('headers')
+    const http = await send('POST', '/api/mcp-servers', authWith('mcpgw:manage'), { id: 'h', label: 'H', url: 'https://x.test/mcp', stdio: { command: 'x' } })
     expect(http.json().fields[0].path).toBe('stdio')
-    const change = await send('PUT', '/api/mcp-servers/demo', auth('mcpgw:manage', [local()]), { transport: 'http', url: 'https://x.test/mcp' })
+    const change = await send('PUT', '/api/mcp-servers/demo', authWith('mcpgw:manage', [local()]), { transport: 'http', url: 'https://x.test/mcp' })
     expect(change.statusCode).toBe(422)
     expect(change.json().fields[0].path).toBe('transport')
   })
 
-  it('update keeps a value sent as null, and does not re-check the command when the environment is untouched', async () => {
-    const keep = await send('PUT', '/api/mcp-servers/demo', auth('mcpgw:manage', [local()]), { stdio: { env: { TOKEN: null } } })
-    expect(keep.statusCode).toBe(200)
-    expect(written()[0].stdio).toEqual({ commandId: 'echo', env: { TOKEN: 'enc:hunter2' } })
-    const off = await send('PUT', '/api/mcp-servers/demo', auth('mcpgw:manage', [local()], []), { enabled: false })
-    expect(off.statusCode).toBe(200)
-    expect(off.json().stdio).toMatchObject({ commandMissing: true })
+  it('update changes only what is sent; a null value keeps the stored one', async () => {
+    const res = await send('PUT', '/api/mcp-servers/demo', authWith('mcpgw:manage', [local()]), { stdio: { args: ['other'] } })
+    expect(res.statusCode).toBe(200)
+    expect(written()[0].stdio).toEqual({ command: 'npx', args: ['other'], env: { TOKEN: 'enc:hunter2' } })
+    mockWrite.mockClear()
+    await send('PUT', '/api/mcp-servers/demo', authWith('mcpgw:manage', [local()]), { stdio: { env: { TOKEN: null, NEW: 'v' } } })
+    expect(written()[0].stdio).toEqual({ command: 'npx', args: ['-y', 'pkg'], env: { TOKEN: 'enc:hunter2', NEW: 'enc:v' } })
   })
 
-  it('answers 422 on Windows, in the API and in the list of commands', async () => {
+  it('needs mcpgw:manage to say what runs, and refuses Windows', async () => {
+    const viewer = await send('POST', '/api/mcp-servers', authWith('mcpgw:read'), { id: 'l', label: 'L', transport: 'stdio', stdio: { command: 'x' } })
+    expect(viewer.statusCode).toBe(403)
     const real = process.platform
     Object.defineProperty(process, 'platform', { value: 'win32' })
     try {
-      const res = await create({ commandId: 'echo' })
+      const res = await create({ command: 'x' })
       expect(res.statusCode).toBe(422)
       expect(res.json().error).toBe('mcp_stdio_unsupported_platform')
-      expect((await send('GET', '/api/mcp-stdio-commands', auth('mcpgw:read'))).json()).toEqual({ available: false, reason: 'unsupported_platform', commands: [] })
     } finally {
       Object.defineProperty(process, 'platform', { value: real })
     }
-  })
-
-  it('lists the commands for mcpgw:read only and offers no way to write them', async () => {
-    const res = await send('GET', '/api/mcp-stdio-commands', auth('mcpgw:read'))
-    expect(res.json()).toMatchObject({ available: true, commands: [{ id: 'echo', env: ['TOKEN'] }] })
-    expect((await send('GET', '/api/mcp-stdio-commands', auth('usage:read'))).statusCode).toBe(403)
-    for (const m of ['POST', 'PUT', 'DELETE'] as const) expect((await send(m, '/api/mcp-stdio-commands', auth('mcpgw:manage'), {})).statusCode).toBe(404)
-  })
-
-  it('test of a server whose command is gone answers 422', async () => {
-    const res = await send('POST', '/api/mcp-servers/demo/test', auth('mcpgw:manage', [local()], []))
-    expect(res.statusCode).toBe(422)
-    expect(res.json().error).toBe('mcp_stdio_command_not_allowed')
   })
 })

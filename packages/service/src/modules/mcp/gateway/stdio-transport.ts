@@ -2,7 +2,6 @@ import { spawn, type ChildProcess } from 'node:child_process'
 import { ReadBuffer, serializeMessage } from '@modelcontextprotocol/sdk/shared/stdio.js'
 import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js'
 import type { JSONRPCMessage } from '@modelcontextprotocol/sdk/types.js'
-import { MCP_STDIO_MAX_PROCESSES } from '@routerly/shared'
 
 // Our own transport instead of the SDK's StdioClientTransport: that one signals the direct child
 // only, so the grandchildren of a launcher (`npx`) would survive. Here every server is the leader
@@ -15,10 +14,6 @@ const STDERR_TAIL = 1024
 /** One entry per running process group. */
 const groups = new Set<StdioProcessTransport>()
 export const activeStdioProcesses = () => groups.size
-
-export class StdioBusyError extends Error {
-  constructor() { super(`Too many local MCP processes running (${MCP_STDIO_MAX_PROCESSES}); try again shortly.`) }
-}
 
 /**
  * Runs first and steps aside: `signal-exit` (brought by proper-lockfile) re-raises a signal only
@@ -66,8 +61,6 @@ export class StdioProcessTransport implements Transport {
   }
 
   start(): Promise<void> {
-    // Checked and counted before spawning, with no queue.
-    if (groups.size >= MCP_STDIO_MAX_PROCESSES) return Promise.reject(new StdioBusyError())
     installStdioExitHandlers()
     groups.add(this)
     return new Promise((resolve, reject) => {

@@ -131,14 +131,21 @@
         "period": "周期",
         "rolling": "滚动"
       },
+      "errors": {
+        "value": "请输入大于 0 的数字，或删除该限制。",
+        "amount": "请输入大于 0 的整数。"
+      },
       "fmt": {
         "requests": "{{value}} 请求",
         "inputTokens": "{{value}} 输入令牌",
         "outputTokens": "{{value}} 输出令牌",
         "totalTokens": "{{value}} 总令牌",
-        "everyRolling": "{{metric}} 每 {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} 每 {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "已用：{{used}}",
+      "reached": "已达上限",
+      "resets": "重置于 {{date}}"
     },
     "savings": {
       "title": "路由节省了什么",
@@ -218,7 +225,8 @@
         "fairness": "公平性策略",
         "cheapest": "最便宜策略",
         "model-preference": "模型偏好策略",
-        "quota-first": "quota-first 策略"
+        "quota-first": "quota-first 策略",
+        "decision": "决策策略"
       },
       "descriptions": {
         "context": "根据可用的上下文窗口对模型进行评分。为上下文窗口小于估计请求长度的模型分配0，防止截断错误。",
@@ -232,7 +240,8 @@
         "budget-remaining": "根据所有配置限制中的剩余预算余量对模型进行评分。优先选择在达到阈值前有更多空间的模型，主动分散消耗。",
         "semantic-intent": "使用嵌入对请求进行语义意图分类，然后将候选池限制为映射到该意图的模型。置信度高的匹配对池进行硬过滤；模糊匹配合并前2个池；未知请求通过所有候选。",
         "model-preference": "当客户端请求特定模型(而非routerly/ada)时，为该模型授予可配置的奖励分数。当未表达偏好时，该策略弃权。列表中的位置控制偏好对其他策略的权重。",
-        "quota-first": "优先选择其连接仍有免费额度的模型。额度用尽后，该模型获得基础分，或仅作为最后选择被尝试。"
+        "quota-first": "优先选择其连接仍有免费额度的模型。额度用尽后，该模型获得基础分，或仅作为最后选择被尝试。",
+        "decision": "决策模型根据请求为每个候选项打分。如果它不确定或没有回应，该策略不会干预。"
       },
       "selectModel": "选择模型",
       "context": {
@@ -260,7 +269,12 @@
         "minSamples": "最少样本数",
         "pseudoCounts": "伪计数",
         "yes": "是",
-        "no": "否"
+        "no": "否",
+        "mode": "模式",
+        "modeModels": "模型",
+        "model": "模型",
+        "timeoutMs": "最多等待（毫秒）",
+        "minConfidence": "最低置信度"
       },
       "quotaFirst": {
         "onExhausted": "免费额度用尽时",
@@ -523,12 +537,27 @@
       "noChange": "与上一步相比无变化",
       "changesFromPrevious": "与上一步相比的变化",
       "decisionBy": "由决策模型 {{model}} 排序，置信度 {{confidence}}%，耗时 {{ms}} ms",
+      "decisionCall": "决策模型",
       "decisionDefault": "已应用默认算法：{{reason}}",
       "decisionReason": {
         "unavailable": "决策模型未返回答案（{{message}}）",
         "uncertain": "决策模型不够确定（置信度 {{confidence}}%）",
         "skipped": "未询问决策模型（{{message}}）"
-      }
+      },
+      "decisionCode": {
+        "no_model": "未配置决策模型",
+        "not_found": "未找到模型",
+        "not_decision_model": "该模型不是决策模型",
+        "privacy_ineligible": "因隐私要求被排除",
+        "timeout": "已超时",
+        "unreachable": "无法连接服务",
+        "upstream_error": "提供商返回了错误",
+        "unusable_answer": "无法使用该回答",
+        "few_candidates": "候选少于两个，无需裁决",
+        "too_many_candidates": "候选超过 {{max}} 个",
+        "no_signal": "没有策略能区分这些候选"
+      },
+      "providerError": "提供商的回答"
     },
     "rankingAlgorithm": {
       "title": "排名算法",
@@ -1740,9 +1769,6 @@
         "moderationFallback": "审核拒绝时的回退",
         "moderationFallbackHint": "当提供商因内容政策拒绝请求时(返回错误或在回答中带有拒绝标记),将尝试此路由器中其他提供商的另一个模型(最多两个)。关闭:客户端收到原始拒绝。被拒绝的提示词会发送给替代模型。",
         "moderationFallbackToggle": "审核拒绝时切换模型",
-        "honorRequestedModel": "客户端选择的模型",
-        "honorRequestedModelHint": "某些客户端允许用户选择模型，例如 Claude Desktop Cowork 中的选择器。开启：如果客户端选择的模型是该 Router 的模型之一，请求将直接发送到该模型；否则客户端会收到“模型不可用”的错误。关闭：由路由决定模型，只有当路由配置文件使用 '模型偏好策略' 时，客户端的选择才会被考虑。routerly/ada 始终由路由选择模型。",
-        "honorRequestedModelToggle": "始终使用客户端所选模型",
         "keepModelInToolLoop": "工具使用期间使用相同模型",
         "keepModelInToolLoopHint": "当模型使用工具（例如网络搜索）时，客户端会运行该工具并将结果作为新请求发送回来，所以一个回答可能需要几轮。开启：每一轮都发送到第一轮选择的模型，不再重新路由，因此回答不会中途更换模型且更快。如果该模型不再可用，则重新进行路由。关闭：每一轮都会重新路由，可能由不同模型回答。",
         "keepModelInToolLoopToggle": "为每一轮保持相同模型",
@@ -2608,7 +2634,7 @@
         "timeout": "超时",
         "timeoutHint": "（毫秒，选填 — 默认60000）",
         "notSet": "未设置",
-        "decisionHint": "该提供商的价格未公开,因此这些字段为可选。留空时不追踪价格:其调用不计价。",
+        "decisionHint": "留空时不追踪价格:其调用不计价。",
         "untracked": "不追踪价格",
         "untrackedHint": "适用于没有公开价格的虚拟模型(例如 OmniRoute 别名)。与免费(0)不同。",
         "untrackedLimits": "对该模型的调用不计价,也不计入成本限额。令牌和请求限额仍然适用。"
@@ -3347,9 +3373,7 @@
       "cost": "Cost",
       "gateway": "网关",
       "anonymous": "匿名",
-      "byUser": "个人令牌",
-      "security": "安全：{{request}} / {{response}}",
-      "securityHint": "安全配置文件 {{profile}}：参数 / 结果"
+      "byUser": "个人令牌"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3377,11 +3401,6 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
-    },
-    "securityState": {
-      "none": "无",
-      "passed": "通过",
-      "blocked": "已阻止"
     }
   },
   "playground": {
@@ -4113,7 +4132,9 @@
         "routing-llm": "路由 LLM",
         "guardrail": "安全阈值",
         "semantic-intent": "语义意图",
-        "call-config": "调用配置"
+        "call-config": "调用配置",
+        "decision-policy": "决策策略",
+        "ranking-decision": "决策模型排序"
       },
       "passthrough": "只要隐私要求生效，Passthrough 转发永远不合格：它使用客户端自己的凭证，Routerly 无法知道其计划、区域或保存期限。只有本路由器自己的模型才合格。",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
@@ -4192,22 +4213,17 @@
     "confirmDelete": "移除 MCP 服务器 \"{{name}}\"？客户端将立即失去其工具。",
     "toolsOn": "{{on}} / {{total}} 已开启",
     "notDiscovered": "尚未发现工具",
-    "noLimit": "无限制",
     "columns": {
       "name": "Server",
+      "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "调用限制",
-      "security": "安全配置文件",
       "address": "地址"
     },
     "state": {
       "enabled": "On",
       "disabled": "Off",
-      "local": "本地",
-      "exposesHome": "暴露 Routerly 数据",
-      "commandMissing": "命令缺失",
-      "dangerousEnv": "包含始终会被拒绝的变量"
+      "local": "本地"
     },
     "scope": {
       "off": "Off",
@@ -4219,10 +4235,7 @@
       "saveFailed": "无法保存 MCP 服务器。",
       "deleteFailed": "无法移除 MCP 服务器。",
       "discoverFailed": "无法连接到服务器。",
-      "mcp_stdio_command_not_allowed": "该命令不在允许的命令列表中。",
-      "mcp_stdio_env_not_allowed": "该命令不允许使用某个环境变量。",
-      "mcp_stdio_unsupported_platform": "Windows 上不支持本地服务器。",
-      "mcp_stdio_busy": "正在运行的本地进程过多。请稍后重试。"
+      "mcp_stdio_unsupported_platform": "Windows 上不支持本地服务器。"
     },
     "form": {
       "titleNew": "添加 MCP 服务器",
@@ -4253,77 +4266,22 @@
       "testing": "测试中...",
       "testOk": "连接正常。提供的工具：{{count}}。",
       "command": "命令",
-      "commandLine": "实际运行内容",
-      "commandRequired": "请选择一个命令",
-      "commandMissing": "该命令已不在列表中：调用已被阻止。请选择其他命令。",
       "commandChanged": "命令已更改：请保存，然后重新运行“发现工具”。",
-      "envHint": "仅限该命令允许的名称。值会加密存储且不再显示；留空则保留原值。",
+      "envHint": "值会加密存储且不再显示；留空则保留原值。",
       "envName": "变量名",
       "envValue": "变量值",
-      "noEnv": "该命令不接受任何环境变量。"
+      "noEnv": "没有环境变量。",
+      "commandHint": "在 Routerly 所在机器上运行的程序，例如 npx、node 或 uvx。",
+      "args": "参数",
+      "argsHint": "每行一个参数。密钥请放在环境变量中：参数始终可见。",
+      "addEnv": "添加变量"
     },
-    "introServers": "这些是 Routerly 代表您的客户端访问的 MCP 服务器。将它们的工具逐一开启为读取或写入；客户端通过网关访问这些服务器。",
     "fromCatalog": "来自目录：{{name}}",
-    "noProfile": "无配置文件",
     "sections": {
       "general": "常规",
       "headers": "头部",
-      "limits": "限制与超时",
-      "fixed": "固定值",
-      "security": "安全",
       "tools": "工具",
       "env": "环境变量"
-    },
-    "limitsDesc": "每个周期或滚动窗口内的调用次数限制，仅对成功调用计数。超时和响应上限可保护网关免受慢速或超大响应的服务器影响。",
-    "fixed": {
-      "desc": "由 Routerly 设置，无法在此处配置。",
-      "maxArgs": {
-        "name": "参数",
-        "value": "最多 100 KB，会根据工具的模式进行校验。"
-      },
-      "inflight": {
-        "name": "并发调用数",
-        "value": "每台服务器最多 10 个"
-      },
-      "session": {
-        "name": "连接",
-        "value": "每次调用一个短连接"
-      },
-      "redirects": {
-        "name": "重定向",
-        "value": "从不跟随"
-      },
-      "network": {
-        "name": "网络",
-        "value": "允许所有地址（局域网、localhost、本地链路）"
-      },
-      "maxGlobal": {
-        "name": "本地进程",
-        "value": "所有服务器合计最多同时运行 20 个"
-      },
-      "process": {
-        "name": "进程",
-        "value": "每次调用一个，连同其子进程一起关闭"
-      },
-      "shell": {
-        "name": "Shell",
-        "value": "无：参数完全按原样传递"
-      },
-      "env": {
-        "name": "环境",
-        "value": "仅系统基础项和允许的变量"
-      }
-    },
-    "security": {
-      "desc": "安全配置文件（Profiles、Security）会检查发送给服务器的参数及其返回的文本。下方的工具可以使用另一个配置文件。",
-      "profile": "安全配置文件",
-      "none": "无配置文件",
-      "inherit": "与服务器相同",
-      "toolProfile": "{{name}} 的安全配置文件",
-      "missing": "此配置文件不再存在：在您选择另一个或清除之前，调用将被阻止。",
-      "notApplicable": "适用范围：对参数进行注入检测和正则规则，对结果应用正则规则。不适用于 MCP：语义、主题和内容审核（需要裁判模型）、指令提示词注入（无系统提示词）以及 PII 策略（参数和结果均为明文）。",
-      "needsProfilesRead": "需要 profiles:read 权限才能更改",
-      "stdioRisk": "此服务器是在 Routerly 机器上以与服务相同的用户运行的程序：该用户能读取和修改的内容，它都可以。"
     },
     "catalog": {
       "title": "目录",
@@ -4335,10 +4293,11 @@
       "propose": "仅列出已可访问并测试过的条目。要提议其它条目，请在项目中提交 issue。",
       "applySuggested": "启用建议的工具",
       "stdio": "本地命令 (stdio)",
-      "stdioHint": "由 Routerly 在其自身机器上启动的程序。",
-      "stdioEmpty": "尚未允许任何命令。由机器管理员将其添加到命令文件中。",
-      "stdioUnsupported": "在 Windows 上不可用。",
-      "stdioGuide": "阅读指南"
+      "stdioHint": "由 Routerly 在其自身机器上启动的程序。"
+    },
+    "intro": "这些是 Routerly 代表您的客户端访问的 MCP 服务器。将它们的工具逐一开启为读取或写入；客户端通过网关访问这些服务器。",
+    "security": {
+      "stdioRisk": "此服务器是在 Routerly 机器上以与服务相同的用户运行的程序：该用户能读取和修改的内容，它都可以。"
     }
   },
   "mcpGateway": {
@@ -4401,7 +4360,6 @@
       "created": "创建时间",
       "expires": "过期",
       "lastUsed": "最后使用",
-      "scope": "范围与限制",
       "never": "从不",
       "neverUsed": "从未使用",
       "expired": "已过期",
@@ -4418,10 +4376,17 @@
       "expiryHint": "留空表示密钥永不过期。",
       "narrow": "将此密钥限制为某些工具",
       "noTools": "该网关尚未公开任何工具。",
-      "limitsHint": "仅计入此密钥；服务器的限制也适用，以更严格者为准。",
+      "limitsHint": "仅计入此密钥。",
       "create": "创建密钥",
       "shownOnce": "请现在复制密钥。它将不再显示：系统仅存储哈希，丢失后必须替换。",
-      "done": "完成"
+      "done": "完成",
+      "scopeColumn": "范围",
+      "limitsColumn": "限制（已用）",
+      "noLimits": "无限制",
+      "edit": "编辑",
+      "editTitle": "密钥：{{name}}",
+      "editSubtitle": "网关 \"{{name}}\" 的凭据 {{snippet}}…。其值无法显示或更改。",
+      "notFound": "未找到密钥。"
     },
     "connect": {
       "desc": "将 MCP 客户端指向该端点，并在 Authorization 头中发送密钥。先用示例服务器测试（参见指南）。",
@@ -4454,8 +4419,6 @@
       },
       "noRouters": "无 Router",
       "noLimits": "无上限：此组不做阻断",
-      "used": "已用：{{used}}",
-      "reached": "已达上限",
       "edit": "编辑",
       "delete": "删除",
       "deleteConfirm": "删除消费组“{{name}}”？其 Router 将不再受其上限制约。",

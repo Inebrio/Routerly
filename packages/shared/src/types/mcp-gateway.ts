@@ -1,5 +1,6 @@
 // ─── MCP gateway: upstream MCP servers reached through Routerly ──────────────
 import type { Limit } from './config.js';
+import type { SpendGroupUsage } from './spend-groups.js';
 
 /** Scope of an upstream tool: `write` tools act on external systems and are audited. */
 export type McpGatewayToolScope = 'read' | 'write';
@@ -8,8 +9,6 @@ export type McpGatewayToolScope = 'read' | 'write';
 export interface McpGatewayToolConfig {
   enabled: boolean;
   scope: McpGatewayToolScope;
-  /** Security profile for this tool; absent = inherit the server's. */
-  securityProfileId?: string | null | undefined;
 }
 
 export interface McpDiscoveredTool { name: string; description?: string; inputSchema: unknown }
@@ -27,7 +26,7 @@ export interface McpServerConfig {
   transport: McpTransport;
   /** `http` only. */
   url?: string;
-  /** `stdio` only: which entry of the machine's command file runs, and its environment. */
+  /** `stdio` only: what to run. */
   stdio?: McpStdioConfig;
   enabled: boolean;
   /** Stored encrypted (aes-256-gcm); never returned. */
@@ -35,12 +34,8 @@ export interface McpServerConfig {
   tools: Record<string, McpGatewayToolConfig>;
   /** Tools the upstream advertised at the last discovery. */
   discovered?: { at: string; tools: McpDiscoveredTool[] };
-  /** Only the `calls` metric applies to an MCP server. */
-  limits?: Limit[];
   timeoutMs: number;
   maxResponseBytes: number;
-  /** Security profile (Profiles > Security) applied to arguments and results; null/absent = none. */
-  securityProfileId?: string | null;
   /** Catalog entry this server was created from (several servers may share one). */
   catalogId?: string;
   createdAt: string;
@@ -79,7 +74,8 @@ export interface McpGatewayConfig {
   createdAt: string;
 }
 
-export type McpGatewaySecretView = Omit<McpGatewaySecret, 'secretHash'>;
+/** A secret as the API returns it: no hash, plus the consumption of its limits (one entry per limit, same order). */
+export type McpGatewaySecretView = Omit<McpGatewaySecret, 'secretHash'> & { usage: SpendGroupUsage[] };
 export type McpGatewayView = Omit<McpGatewayConfig, 'secrets'> & { secrets: McpGatewaySecretView[]; endpoint: string };
 
 /** A well-known MCP server that can be mapped onto one or more configured servers. */
@@ -92,7 +88,6 @@ export interface McpCatalogEntry {
   headers: Array<{ name: string; required: boolean; howToGet: { en: string; it: string } }>;
   /** Suggested tool switches (name -> scope). */
   tools: Record<string, McpGatewayToolScope>;
-  limits?: Limit[];
   docsUrl?: string;
   /** Mandatory: only entries reached from a test installation are listed. */
   verified: { at: string; how: string; toolsSeen: string[] };
@@ -100,46 +95,15 @@ export interface McpCatalogEntry {
 
 export type McpTransport = 'http' | 'stdio';
 
+/** A local process, written as any MCP client writes it: executable, arguments, environment. No shell. */
 export interface McpStdioConfig {
-  commandId: string;
+  command: string;
+  args: string[];
   /** Stored encrypted; never returned. */
   env?: Record<string, string>;
 }
 
-/**
- * One entry of `config/mcp-stdio-commands.json`. Only whoever administers the machine writes that
- * file: no API can add or change a command, so nobody can choose what gets executed from outside.
- */
-export interface McpStdioCommand {
-  id: string;
-  label: string;
-  command: string;
-  args: string[];
-  cwd?: string;
-  /** NAMES of the environment variables a server may set for this command. */
-  env?: string[];
-}
-
-/** `exposes_routerly_home`: an argument or the cwd reaches Routerly's own data. `dangerous_env`: the file lists a name that is refused anyway. */
-export type McpStdioWarning = 'exposes_routerly_home' | 'dangerous_env';
-
-/** A command as offered by the API: `env` holds only the names that are really accepted. */
-export type McpStdioCommandView = McpStdioCommand & { env: string[]; warnings: McpStdioWarning[] };
-
-export interface McpStdioCommands {
-  available: boolean;
-  reason?: 'unsupported_platform' | 'no_commands';
-  commands: McpStdioCommandView[];
-}
-
-export interface McpStdioView {
-  commandId: string;
-  envNames: string[];
-  /** The command no longer exists in the file: calls are blocked. */
-  commandMissing: boolean;
-  /** Resolved from the file; absent when the command is missing. */
-  command?: McpStdioCommandView;
-}
+export type McpStdioView = Omit<McpStdioConfig, 'env'> & { envNames: string[] };
 
 /** What the management API returns: no header or environment values, only their names. */
 export type McpServerView = Omit<McpServerConfig, 'headers' | 'stdio'> & { headerNames: string[]; stdio?: McpStdioView };
@@ -149,7 +113,5 @@ export const MCP_GATEWAY_SECRET_PREFIX = 'sk-rt-mcpgw-';
 
 export const MCP_GATEWAY_DEFAULT_TIMEOUT_MS = 30_000;
 export const MCP_GATEWAY_DEFAULT_MAX_RESPONSE_BYTES = 1_000_000;
-/** Local (stdio) MCP processes running at the same time, across all servers. */
-export const MCP_STDIO_MAX_PROCESSES = 20;
 /** Separator between server id and tool name in the tool name clients see. */
 export const MCP_GATEWAY_TOOL_SEPARATOR = '__';

@@ -131,14 +131,21 @@
         "period": "Kipindi",
         "rolling": "Inayozunguka"
       },
+      "errors": {
+        "value": "Weka nambari kubwa kuliko 0, au ondoa kikomo.",
+        "amount": "Weka nambari kamili kubwa kuliko 0."
+      },
       "fmt": {
         "requests": "Maombi {{value}}",
         "inputTokens": "Tokens za ingizo {{value}}",
         "outputTokens": "Tokens za pato {{value}}",
         "totalTokens": "Tokens kwa jumla {{value}}",
-        "everyRolling": "{{metric}} kila {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} kila {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "imetumika: {{used}}",
+      "reached": "Kikomo kimefikiwa",
+      "resets": "huwekwa upya {{date}}"
     },
     "savings": {
       "title": "Kile ambacho njia iliyookoa",
@@ -218,7 +225,8 @@
         "fairness": "Sera ya Haki",
         "cheapest": "Sera ya Ngumu Kabisa",
         "model-preference": "Sera ya Upendeleo wa Modeli",
-        "quota-first": "Sera ya quota-first"
+        "quota-first": "Sera ya quota-first",
+        "decision": "Sera ya uamuzi"
       },
       "descriptions": {
         "context": "Weka alama ya modeli kulingana na dirisha la muktadha linalodumu. Gawia 0 kwa modeli ambayo dirisha la muktadha ni ndogo kuliko urefu wa onyo uliotarajiwa, kuzuia hitilafu za kughairi.",
@@ -232,7 +240,8 @@
         "budget-remaining": "Weka alama ya modeli kulingana na hadhi ya bajeti iliyoenbaki katika vikomo vyote vimesanidiwa. Upendelee modeli na chumba zaidi kabla ya kizingiti chao kufa, kusambaza matumizi kwa matangazo.",
         "semantic-intent": "Kigawa ombi kwa mujibu wa maana kwa kutumia kuingiza, kisha kuzuia anwani ya wagombea kwa modeli waliosema mujibu huo. Mamilano ya imani kuwa mgeuza ng'ombe-patu orodha; mamilano makali ya mkutano wa juu 2 omiato; maombi yasiyojulikana kupita wagombea wote kupitia.",
         "model-preference": "Wakati mteja anaomba modeli mahususi (sio routerly/ada), gawia alama ya ziada kwa modeli hiyo. Wakati hakuna upendeleo unayotaka, sera hayana. Msimamo katika orodha udhibiti kiasi cha upendeleo inayazani dhidi ya sera nyingine.",
-        "quota-first": "Hupendelea modeli ambazo muunganisho wake bado una kiwango cha bure. Kikiisha, modeli hupata alama ya msingi au hujaribiwa kama chaguo la mwisho tu."
+        "quota-first": "Hupendelea modeli ambazo muunganisho wake bado una kiwango cha bure. Kikiisha, modeli hupata alama ya msingi au hujaribiwa kama chaguo la mwisho tu.",
+        "decision": "Modeli ya maamuzi hutathmini kila mgombea kulingana na ombi. Ikiwa haina uhakika au haijibu, sera haiingilii."
       },
       "selectModel": "Chagua modeli",
       "context": {
@@ -260,7 +269,12 @@
         "minSamples": "Sampuli za chini",
         "pseudoCounts": "Hesabu bandia",
         "yes": "ndiyo",
-        "no": "hapana"
+        "no": "hapana",
+        "mode": "Hali",
+        "modeModels": "Modeli",
+        "model": "Modeli",
+        "timeoutMs": "Subiri kwa muda wa juu (ms)",
+        "minConfidence": "Uhakika wa chini"
       },
       "quotaFirst": {
         "onExhausted": "Kiasi cha bure kikiisha",
@@ -523,12 +537,27 @@
       "noChange": "Hakuna mabadiliko kutoka hatua ya awali",
       "changesFromPrevious": "Mabadiliko kutoka hatua ya awali",
       "decisionBy": "Imepangwa na mfano wa maamuzi {{model}}, uhakika {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Mfano wa maamuzi",
       "decisionDefault": "Algoritimu ya chaguo-msingi ilitumika: {{reason}}",
       "decisionReason": {
         "unavailable": "mfano wa maamuzi haukujibu ({{message}})",
         "uncertain": "mfano wa maamuzi haukuwa na uhakika wa kutosha (uhakika {{confidence}}%)",
         "skipped": "modeli ya maamuzi haikuulizwa ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "hakuna modeli ya maamuzi iliyosanidiwa",
+        "not_found": "modeli haikupatikana",
+        "not_decision_model": "modeli hii si modeli ya maamuzi",
+        "privacy_ineligible": "imeondolewa na masharti ya faragha",
+        "timeout": "muda umeisha",
+        "unreachable": "huduma haipatikani",
+        "upstream_error": "mtoa huduma amejibu kwa hitilafu",
+        "unusable_answer": "jibu halikuweza kutumika",
+        "few_candidates": "chini ya wagombea wawili, hakuna cha kuamua",
+        "too_many_candidates": "zaidi ya wagombea {{max}}",
+        "no_signal": "hakuna sera inayowatofautisha wagombea"
+      },
+      "providerError": "Jibu la mtoa huduma"
     },
     "rankingAlgorithm": {
       "title": "Algoriti ya upangaji",
@@ -1740,9 +1769,6 @@
         "moderationFallback": "Mbadala wakati wa udhibiti",
         "moderationFallbackHint": "Mtoa huduma anapokataa ombi kwa sababu za sera ya maudhui (kwa hitilafu au alama ya kukataa katika jibu lake), modeli nyingine ya router hii kwa mtoa huduma tofauti hujaribiwa (zisizozidi mbili). Imezimwa: mteja hupokea kukataa kwa awali. Prompt iliyokataliwa hutumwa kwa modeli mbadala.",
         "moderationFallbackToggle": "Badilisha modeli inapokataliwa na udhibiti",
-        "honorRequestedModel": "Modeli iliyochaguliwa na mteja",
-        "honorRequestedModelHint": "Baadhi ya wateja huwapa mtumiaji chaguo la kuchagua modeli, kwa mfano chaguo la kuchagua katika Claude Desktop Cowork. Imewashwa: ombi linaenda kwa modeli hasa iliyochaguliwa na mteja, ikiwa ni mojawapo ya modeli za Router hii; vinginevyo mteja anapokea kosa la 'modeli haipatikani'. Imezimwa: routing huchagua modeli, na chaguo la mteja linazingatiwa tu ikiwa wasifu wa routing unatumia 'Sera ya Upendeleo wa Modeli'. 'routerly/ada' kila mara huruhusu routing kuchagua.",
-        "honorRequestedModelToggle": "Tumia kila wakati modeli iliyochaguliwa na mteja",
         "keepModelInToolLoop": "Modeli ile ile wakati wa matumizi ya zana",
         "keepModelInToolLoopHint": "Wakati modeli inapotumia zana (kwa mfano utafutaji wa wavuti), mteja ndiye anaiendesha na kurudisha matokeo kama ombi jipya, kwa hivyo jibu moja linaweza kuchukua raundi kadhaa. Imewashwa: kila raundi inapelekwa kwa modeli iliyochaguliwa katika raundi ya kwanza, bila routing tena, hivyo jibu halibadilishi modeli katikati na ni haraka zaidi. Ikiwa modeli hiyo haipatikani tena, routing itachagua tena. Imezimwa: kila raundi inapangwa tena na routing na modeli tofauti inaweza kutoa jibu.",
         "keepModelInToolLoopToggle": "Tumia modeli ile ile kwa kila raundi",
@@ -2608,7 +2634,7 @@
         "timeout": "Muda wa kusubiri",
         "timeoutHint": "(ms, hiari — kutumia 60000 kama chaguo msingi)",
         "notSet": "Haijapangwa",
-        "decisionHint": "Bei ya mtoa huduma huyu haijachapishwa, kwa hiyo sehemu ni za hiari. Zikiachwa wazi, bei haifuatiliwi: miito yake haina bei.",
+        "decisionHint": "Zikiachwa wazi, bei haifuatiliwi: miito yake haina bei.",
         "untracked": "Bei haifuatiliwi",
         "untrackedHint": "Kwa miundo pepe isiyo na bei iliyochapishwa (kwa mfano, majina mbadala ya OmniRoute). Si sawa na bure (0).",
         "untrackedLimits": "Miito kwa muundo huu haina bei na haihesabiwi katika mipaka ya gharama. Mipaka ya tokeni na maombi bado inatumika."
@@ -3347,9 +3373,7 @@
       "cost": "Cost",
       "gateway": "Mlango",
       "anonymous": "Bila jina",
-      "byUser": "Token ya kibinafsi",
-      "security": "Usalama: {{request}} / {{response}}",
-      "securityHint": "Wasifu wa usalama {{profile}}: vigezo / matokeo"
+      "byUser": "Token ya kibinafsi"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3377,11 +3401,6 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
-    },
-    "securityState": {
-      "none": "hakuna",
-      "passed": "sawa",
-      "blocked": "imezuiwa"
     }
   },
   "playground": {
@@ -4113,7 +4132,9 @@
         "routing-llm": "LLM ya njia",
         "guardrail": "Mwongozo wa usalama",
         "semantic-intent": "Nia semantiki",
-        "call-config": "Mpangilio wa maombi"
+        "call-config": "Mpangilio wa maombi",
+        "decision-policy": "Sera ya uamuzi",
+        "ranking-decision": "Upangaji kwa modeli ya uamuzi"
       },
       "passthrough": "Upelekaji wa Passthrough hauwezi kamwe kuwa halali wakati mahitaji ya faragha yakiendelea: hutumia vyeti vya mteja binafsi, kwa hivyo Routerly haiwezi kujua mpango wake, eneo au uhifadhi. Ni modeli za router hii pekee ndio halali.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
@@ -4192,22 +4213,17 @@
     "confirmDelete": "Ondoa seva ya MCP \"{{name}}\"? Wateja watapoteza zana zake mara moja.",
     "toolsOn": "{{on}} kati ya {{total}} zimewashwa",
     "notDiscovered": "Zana bado hazijagunduliwa",
-    "noLimit": "Hakuna kikomo",
     "columns": {
       "name": "Server",
+      "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Kikomo cha miito",
-      "security": "Wasifu wa usalama",
       "address": "Anwani"
     },
     "state": {
       "enabled": "On",
       "disabled": "Off",
-      "local": "Ya ndani",
-      "exposesHome": "Hufichua data ya Routerly",
-      "commandMissing": "Amri haipo",
-      "dangerousEnv": "Inaorodhesha vigezo ambavyo hukataliwa kila wakati"
+      "local": "Ya ndani"
     },
     "scope": {
       "off": "Off",
@@ -4219,10 +4235,7 @@
       "saveFailed": "Imeshindikana kuhifadhi seva ya MCP.",
       "deleteFailed": "Imeshindikana kuondoa seva ya MCP.",
       "discoverFailed": "Seva haikupatikana.",
-      "mcp_stdio_command_not_allowed": "Amri hii haimo kwenye orodha ya amri zinazoruhusiwa.",
-      "mcp_stdio_env_not_allowed": "Kigezo cha mazingira hakiruhusiwi kwa amri hii.",
-      "mcp_stdio_unsupported_platform": "Seva za ndani hazipatikani kwenye Windows.",
-      "mcp_stdio_busy": "Michakato mingi mno ya ndani inaendeshwa. Jaribu tena baada ya muda mfupi."
+      "mcp_stdio_unsupported_platform": "Seva za ndani hazipatikani kwenye Windows."
     },
     "form": {
       "titleNew": "Ongeza seva ya MCP",
@@ -4253,77 +4266,22 @@
       "testing": "Inajaribu...",
       "testOk": "Muunganisho unafanya kazi. Zana zilizotolewa: {{count}}.",
       "command": "Amri",
-      "commandLine": "Kinachotekelezwa",
-      "commandRequired": "Chagua amri",
-      "commandMissing": "Amri hii haimo tena kwenye orodha: miito imezuiwa. Chagua nyingine.",
       "commandChanged": "Amri imebadilika: hifadhi, kisha endesha \"Gundua zana\" tena.",
-      "envHint": "Majina yanayoruhusiwa na amri hii pekee. Thamani huhifadhiwa zikiwa zimesimbwa na hazionyeshwi tena; acha thamani tupu ili kuibakiza.",
+      "envHint": "Thamani huhifadhiwa zikiwa zimesimbwa na hazionyeshwi tena; acha thamani tupu ili kuibakiza.",
       "envName": "Jina la kigezo",
       "envValue": "Thamani ya kigezo",
-      "noEnv": "Amri hii haipokei vigezo vyovyote vya mazingira."
+      "noEnv": "Hakuna vigezo vya mazingira.",
+      "commandHint": "Programu ya kuendeshwa kwenye mashine ya Routerly, kwa mfano npx, node au uvx.",
+      "args": "Hoja za amri",
+      "argsHint": "Hoja moja kwa kila mstari. Weka siri kwenye vigezo vya mazingira: hoja huendelea kuonekana.",
+      "addEnv": "Ongeza kigezo"
     },
-    "introServers": "Seva za MCP ambazo Routerly inawafikia kwa niaba ya wateja wako. Washa zana zao moja baada ya nyingine kama kusoma au kuandika; wateja huzipata kupitia mlango.",
     "fromCatalog": "Kutoka kwenye katalogi: {{name}}",
-    "noProfile": "Hakuna wasifu",
     "sections": {
       "general": "Msingi",
       "headers": "Vichwa",
-      "limits": "Vikomo na muda",
-      "fixed": "Thamani za kudumu",
-      "security": "Usalama",
       "tools": "Zana",
       "env": "Vigezo vya mazingira"
-    },
-    "limitsDesc": "Kikomo cha miito kwa kipindi au dirisha la mzunguko, kinachohesabiwa kwa miito iliyofanikiwa. Muda wa kukata na kikomo cha jibu vinamlinda mlango dhidi ya seva polepole au kubwa kupita kiasi.",
-    "fixed": {
-      "desc": "Imepangwa na Routerly, haiwezi kubadilishwa hapa.",
-      "maxArgs": {
-        "name": "Vigezo",
-        "value": "Si zaidi ya 100 KB, inakaguliwa dhidi ya skema ya zana"
-      },
-      "inflight": {
-        "name": "Miito sambamba",
-        "value": "Si zaidi ya 10 kwa kila seva"
-      },
-      "session": {
-        "name": "Muunganisho",
-        "value": "Kikao kimoja kifupi kwa kila ombi"
-      },
-      "redirects": {
-        "name": "Uelekezo",
-        "value": "Hazifuatiwi kamwe"
-      },
-      "network": {
-        "name": "Mtandao",
-        "value": "Anwani zote zinakubaliwa (LAN, localhost, link-local)"
-      },
-      "maxGlobal": {
-        "name": "Michakato ya ndani",
-        "value": "Isizidi 20 inayoendeshwa kwa wakati mmoja, kwenye seva zote"
-      },
-      "process": {
-        "name": "Mchakato",
-        "value": "Mmoja kwa kila mwito, hufungwa pamoja na michakato yake tanzu"
-      },
-      "shell": {
-        "name": "Ganda (shell)",
-        "value": "Hakuna: hoja hupitishwa kama zilivyoandikwa"
-      },
-      "env": {
-        "name": "Mazingira",
-        "value": "Mambo ya msingi ya mfumo na vigezo vinavyoruhusiwa pekee"
-      }
-    },
-    "security": {
-      "desc": "Wasifu wa usalama (Profiles, Security) hukagua hoja zinazotumwa kwa seva na maandishi yanayorejeshwa. Chombo hapa chini kinaweza kutumia wasifu mwingine.",
-      "profile": "Wasifu wa usalama",
-      "none": "Hakuna wasifu",
-      "inherit": "Sawa na seva",
-      "toolProfile": "Wasifu wa usalama wa {{name}}",
-      "missing": "Wasifu huu haupo tena: maombi yamezuiliwa hadi uchague mwingine au uondoe chaguo.",
-      "notApplicable": "Inatumika: kugundua sindikizo na sheria za regex kwenye hoja, sheria za regex kwenye matokeo. Haitumiki kwa MCP: ukaguzi wa maana, mada na uangalizi wa maadili (zinahitaji modeli ya hukumu), sindikizo la maagizo ya prompt (hakuna system prompt) na sera za PII (hoja na matokeo hupitishwa wazi).",
-      "needsProfilesRead": "inahitaji ruhusa profiles:read ili kubadilisha",
-      "stdioRisk": "Seva hii ni programu inayoendeshwa kwenye mashine ya Routerly kwa mtumiaji yule yule wa huduma: inaweza kusoma na kubadilisha chochote ambacho mtumiaji huyo anaweza."
     },
     "catalog": {
       "title": "Katalogi",
@@ -4335,10 +4293,11 @@
       "propose": "Ni rekodi ambazo zilifikika na kujaribiwa tu ndizo zimetajwa. Ili kupendekeza nyingine, fungua issue kwenye mradi.",
       "applySuggested": "Washa zana zilizopendekezwa",
       "stdio": "Amri ya ndani (stdio)",
-      "stdioHint": "Programu ambayo Routerly huianzisha kwenye mashine yake yenyewe.",
-      "stdioEmpty": "bado hakuna amri inayoruhusiwa. Msimamizi wa mashine huiongeza kwenye faili ya amri.",
-      "stdioUnsupported": "haipatikani kwenye Windows.",
-      "stdioGuide": "Soma mwongozo"
+      "stdioHint": "Programu ambayo Routerly huianzisha kwenye mashine yake yenyewe."
+    },
+    "intro": "Seva za MCP ambazo Routerly inawafikia kwa niaba ya wateja wako. Washa zana zao moja baada ya nyingine kama kusoma au kuandika; wateja huzipata kupitia mlango.",
+    "security": {
+      "stdioRisk": "Seva hii ni programu inayoendeshwa kwenye mashine ya Routerly kwa mtumiaji yule yule wa huduma: inaweza kusoma na kubadilisha chochote ambacho mtumiaji huyo anaweza."
     }
   },
   "mcpGateway": {
@@ -4401,7 +4360,6 @@
       "created": "Imeundwa",
       "expires": "Inaisha",
       "lastUsed": "Imetumika mara ya mwisho",
-      "scope": "Wigo na kikomo",
       "never": "kamwe",
       "neverUsed": "Hakujawahi kutumika",
       "expired": "Imeisha",
@@ -4418,10 +4376,17 @@
       "expiryHint": "Acha tupu kwa siri isiyoisha kamwe.",
       "narrow": "Weka kikomo kwa siri hii kwa zana fulani",
       "noTools": "Mlango bado haujatoa zana yoyote.",
-      "limitsHint": "Inahesabiwa kwa siri hii pekee; kikomo cha seva pia kinatumika na ile ngumu zaidi ndio itatumika.",
+      "limitsHint": "Inahesabiwa kwa siri hii pekee.",
       "create": "Unda siri",
       "shownOnce": "Nakili siri sasa. Haitaonyeshwa tena: hifadhiwa tu kama hash, hivyo siri iliyopotea lazima ibadilishwe.",
-      "done": "Imekamilika"
+      "done": "Imekamilika",
+      "scopeColumn": "Wigo",
+      "limitsColumn": "Vikomo (vilivyotumika)",
+      "noLimits": "Hakuna kikomo",
+      "edit": "Hariri",
+      "editTitle": "Siri: {{name}}",
+      "editSubtitle": "Kitambulisho {{snippet}}… cha lango \"{{name}}\". Thamani yake haiwezi kuonyeshwa au kubadilishwa.",
+      "notFound": "Siri haipatikani."
     },
     "connect": {
       "desc": "Elekeza mteja wa MCP kwenye endpoint na tuma siri katika kichwa cha Authorization. Jaribu kwanza na seva ya mfano (tazama mwongozo).",
@@ -4454,8 +4419,6 @@
       },
       "noRouters": "Hakuna router",
       "noLimits": "Hakuna mipaka: kundi hili halizuii chochote",
-      "used": "imetumika: {{used}}",
-      "reached": "Kikomo kimefikiwa",
       "edit": "Hariri",
       "delete": "Futa",
       "deleteConfirm": "Futa kundi la matumizi \"{{name}}\"? Router zake hazitakuwa tena na kikomo chake.",

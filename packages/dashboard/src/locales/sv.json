@@ -131,14 +131,21 @@
         "period": "Period",
         "rolling": "Rullande"
       },
+      "errors": {
+        "value": "Ange ett tal större än 0 eller ta bort gränsen.",
+        "amount": "Ange ett heltal större än 0."
+      },
       "fmt": {
         "requests": "{{value}} förfrågningar",
         "inputTokens": "{{value}} inmatningstoken",
         "outputTokens": "{{value}} utmatningstoken",
         "totalTokens": "{{value}} totalt tokens",
-        "everyRolling": "{{metric}} varje {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} varje {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "använt: {{used}}",
+      "reached": "Tak uppnått",
+      "resets": "återställs {{date}}"
     },
     "savings": {
       "title": "Vad routningen sparade",
@@ -218,7 +225,8 @@
         "fairness": "Rättvissprincip",
         "cheapest": "Billigaste prancip",
         "model-preference": "Modellpreferensprincip",
-        "quota-first": "Quota-first-policy"
+        "quota-first": "Quota-first-policy",
+        "decision": "Beslutspolicy"
       },
       "descriptions": {
         "context": "Poängsätter modeller baserat på tillgänglig kontextfönster. Tilldelar 0 till modeller vars kontextfönster är mindre än den beräknade förfrågningslängden, vilket förhindrar trunkningsfel.",
@@ -232,7 +240,8 @@
         "budget-remaining": "Poängsätter modeller baserat på återstående budgetutrymme över alla konfigurerade gränser. Föredrar modeller med mer plats innan deras tröskelvärden träffas, vilket sprider förbrukningen proaktivt.",
         "semantic-intent": "Klassificerar förfrågningen efter semantisk avsikt med inbäddningar, begränsar sedan kandidatpoolen till de modeller som är mappade till den avsikten. Säkra matchningar hårdfiltrerar poolen; tvetydiga matchningar sammanfogar top-2-pooler; okända förfrågningar passerar alla kandidater genom.",
         "model-preference": "När klienten begär en specifik modell (inte routerly/ada) ger en konfigurerbar bonuspoäng till den modellen. När ingen preferens uttrycks stå principen neutral. Positionen i listan kontrollerar hur mycket preferensen väger mot andra principer.",
-        "quota-first": "Föredrar modeller vars anslutning fortfarande har gratis kvot. När den är slut får modellen baspoängen eller prövas bara som sista utväg."
+        "quota-first": "Föredrar modeller vars anslutning fortfarande har gratis kvot. När den är slut får modellen baspoängen eller prövas bara som sista utväg.",
+        "decision": "En beslutsmodell bedömer varje kandidat för förfrågan. Är den osäker eller inte svarar ingriper policyn inte."
       },
       "selectModel": "Välj modell",
       "context": {
@@ -260,7 +269,12 @@
         "minSamples": "Minsta antal prover",
         "pseudoCounts": "Pseudoräkningar",
         "yes": "ja",
-        "no": "nej"
+        "no": "nej",
+        "mode": "Läge",
+        "modeModels": "Modeller",
+        "model": "Modell",
+        "timeoutMs": "Vänta högst (ms)",
+        "minConfidence": "Lägsta säkerhet"
       },
       "quotaFirst": {
         "onExhausted": "När den gratis kvoten är slut",
@@ -523,12 +537,27 @@
       "noChange": "Ingen ändring från föregående steg",
       "changesFromPrevious": "Ändringar från föregående steg",
       "decisionBy": "Rangordnad av beslutsmodell {{model}}, konfidens {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Beslutsmodell",
       "decisionDefault": "Standardalgoritm tillämpad: {{reason}}",
       "decisionReason": {
         "unavailable": "beslutsmodellen svarade inte ({{message}})",
         "uncertain": "beslutsmodellen var för osäker (konfidens {{confidence}}%)",
         "skipped": "beslutsmodellen tillfrågades inte ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "ingen beslutsmodell konfigurerad",
+        "not_found": "modellen hittades inte",
+        "not_decision_model": "modellen är inte en beslutsmodell",
+        "privacy_ineligible": "utesluten av integritetskraven",
+        "timeout": "tidsgränsen nåddes",
+        "unreachable": "tjänsten kan inte nås",
+        "upstream_error": "leverantören svarade med ett fel",
+        "unusable_answer": "svaret gick inte att använda",
+        "few_candidates": "färre än två kandidater, inget att avgöra",
+        "too_many_candidates": "fler än {{max}} kandidater",
+        "no_signal": "ingen policy skiljer kandidaterna åt"
+      },
+      "providerError": "Leverantörens svar"
     },
     "rankingAlgorithm": {
       "title": "Rankningsalgoritm",
@@ -1740,9 +1769,6 @@
         "moderationFallback": "Reserv vid moderering",
         "moderationFallbackHint": "När en leverantör avvisar en begäran av skäl som rör innehållspolicyn (med ett fel eller en avvisningsmarkering i svaret) provas en annan modell i denna router hos en annan leverantör (högst två). Av: klienten får det ursprungliga avvisandet. Den avvisade prompten skickas till ersättningsmodellen.",
         "moderationFallbackToggle": "Byt modell vid modereringsavvisning",
-        "honorRequestedModel": "Modell vald av klienten",
-        "honorRequestedModelHint": "Vissa klienter låter användaren välja modell, till exempel väljaren i Claude Desktop Cowork. På: förfrågan går till exakt den modell som klienten valde, om det är en av den här routerns modeller; annars får klienten ett felmeddelande \"modell inte tillgänglig\". Av: routningen väljer modellen, och klientens val räknas bara om routningsprofilen använder 'Modellpreferensprincip'. \"routerly/ada\" låter alltid routningen välja.",
-        "honorRequestedModelToggle": "Använd alltid klientens valda modell",
         "keepModelInToolLoop": "Samma modell under verktygsanvändning",
         "keepModelInToolLoopHint": "När modellen använder ett verktyg (till exempel en webbsökning) körs det av klienten som skickar tillbaka resultatet som en ny förfrågan, så ett svar kan kräva flera rundor. På: varje runda skickas till den modell som valdes i första rundan, utan ny routning, så svaret byter inte modell halvvägs och blir snabbare. Om den modellen inte längre är tillgänglig väljer routningen igen. Av: varje runda routas på nytt och en annan modell kan svara.",
         "keepModelInToolLoopToggle": "Behåll samma modell för varje runda",
@@ -2608,7 +2634,7 @@
         "timeout": "Timeout",
         "timeoutHint": "(ms, valfritt — standard 60000)",
         "notSet": "Ej angivet",
-        "decisionHint": "Den här leverantörens pris är inte publicerat, så fälten är valfria. Lämnas de tomma spåras inte priset: anropen får inget pris.",
+        "decisionHint": "Lämnas de tomma spåras inte priset: anropen får inget pris.",
         "untracked": "Pris spåras inte",
         "untrackedHint": "För virtuella modeller utan publicerat pris (till exempel OmniRoutes alias). Inte samma sak som gratis (0).",
         "untrackedLimits": "Anrop till den här modellen får inget pris och räknas inte i kostnadsgränser. Gränser för tokens och förfrågningar gäller fortfarande."
@@ -3347,9 +3373,7 @@
       "cost": "Cost",
       "gateway": "Gateway",
       "anonymous": "Anonym",
-      "byUser": "Personligt token",
-      "security": "Säkerhet: {{request}} / {{response}}",
-      "securityHint": "Säkerhetsprofil {{profile}}: argument / resultat"
+      "byUser": "Personligt token"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3377,11 +3401,6 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
-    },
-    "securityState": {
-      "none": "ingen",
-      "passed": "ok",
-      "blocked": "blockerat"
     }
   },
   "playground": {
@@ -4113,7 +4132,9 @@
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
         "semantic-intent": "Semantisk avsikt",
-        "call-config": "Anropskonfiguration"
+        "call-config": "Anropskonfiguration",
+        "decision-policy": "Beslutspolicy",
+        "ranking-decision": "Rangordning med beslutsmodell"
       },
       "passthrough": "Passthrough-vidarebefordran är aldrig behörig medan sekretesskrav är aktiva: den använder klientens egna legitimationsuppgifter, så Routerly kan inte känna till dess plan, region eller lagringstid. Endast denna routers egna modeller är behöriga.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
@@ -4192,22 +4213,17 @@
     "confirmDelete": "Ta bort MCP-servern \"{{name}}\"? Klienter förlorar dess verktyg direkt.",
     "toolsOn": "{{on}} av {{total}} påslagna",
     "notDiscovered": "Verktyg inte upptäckta än",
-    "noLimit": "Ingen gräns",
     "columns": {
       "name": "Server",
+      "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Anropsgräns",
-      "security": "Säkerhetsprofil",
       "address": "Adress"
     },
     "state": {
       "enabled": "On",
       "disabled": "Off",
-      "local": "Lokal",
-      "exposesHome": "Exponerar Routerly-data",
-      "commandMissing": "Kommando saknas",
-      "dangerousEnv": "Listar variabler som alltid nekas"
+      "local": "Lokal"
     },
     "scope": {
       "off": "Off",
@@ -4219,10 +4235,7 @@
       "saveFailed": "Kunde inte spara MCP-servern.",
       "deleteFailed": "Kunde inte ta bort MCP-servern.",
       "discoverFailed": "Servern kunde inte nås.",
-      "mcp_stdio_command_not_allowed": "Det här kommandot finns inte i listan över tillåtna kommandon.",
-      "mcp_stdio_env_not_allowed": "En miljövariabel är inte tillåten för det här kommandot.",
-      "mcp_stdio_unsupported_platform": "Lokala servrar är inte tillgängliga på Windows.",
-      "mcp_stdio_busy": "För många lokala processer körs. Försök igen om en stund."
+      "mcp_stdio_unsupported_platform": "Lokala servrar är inte tillgängliga på Windows."
     },
     "form": {
       "titleNew": "Lägg till MCP-server",
@@ -4253,77 +4266,22 @@
       "testing": "Testar...",
       "testOk": "Anslutningen fungerar. Tillgängliga verktyg: {{count}}.",
       "command": "Kommando",
-      "commandLine": "Vad som körs",
-      "commandRequired": "Välj ett kommando",
-      "commandMissing": "Det här kommandot finns inte längre i listan: anrop blockeras. Välj ett annat.",
       "commandChanged": "Kommandot har ändrats: spara och kör sedan ”Upptäck verktyg” igen.",
-      "envHint": "Endast de namn som kommandot tillåter. Värden lagras krypterade och visas aldrig igen; lämna ett värde tomt för att behålla det.",
+      "envHint": "Värden lagras krypterade och visas aldrig igen; lämna ett värde tomt för att behålla det.",
       "envName": "Variabelnamn",
       "envValue": "Variabelvärde",
-      "noEnv": "Det här kommandot tar inga miljövariabler."
+      "noEnv": "Inga miljövariabler.",
+      "commandHint": "Program som körs på Routerly-maskinen, till exempel npx, node eller uvx.",
+      "args": "Argument",
+      "argsHint": "Ett argument per rad. Lägg hemligheter i miljövariabler: argumenten förblir synliga.",
+      "addEnv": "Lägg till variabel"
     },
-    "introServers": "MCP-servrarna som Routerly når på uppdrag av dina klienter. Slå på deras verktyg ett i taget, som läs- eller skrivbehörighet; klienterna når dem via en gateway.",
     "fromCatalog": "Från katalogen: {{name}}",
-    "noProfile": "Ingen profil",
     "sections": {
       "general": "Allmänt",
       "headers": "Headers",
-      "limits": "Begränsningar och tidsgränser",
-      "fixed": "Fasta värden",
-      "security": "Säkerhet",
       "tools": "Verktyg",
       "env": "Miljövariabler"
-    },
-    "limitsDesc": "Begränsningar för anrop per period eller rullande fönster, räknat för lyckade anrop. Timeout och svarstak skyddar gatewayen från långsamma eller för stora servrar.",
-    "fixed": {
-      "desc": "Angivet av Routerly, kan inte konfigureras här.",
-      "maxArgs": {
-        "name": "Argument",
-        "value": "Högst 100 KB, kontrolleras mot verktygets schema"
-      },
-      "inflight": {
-        "name": "Samtidiga anrop",
-        "value": "Högst 10 per server"
-      },
-      "session": {
-        "name": "Anslutning",
-        "value": "En kort session per anrop"
-      },
-      "redirects": {
-        "name": "Omdirigeringar",
-        "value": "Följs aldrig"
-      },
-      "network": {
-        "name": "Nätverk",
-        "value": "Alla adresser tillåtna (LAN, localhost, länk-lokal)"
-      },
-      "maxGlobal": {
-        "name": "Lokala processer",
-        "value": "Högst 20 igång samtidigt, för alla servrar tillsammans"
-      },
-      "process": {
-        "name": "Process",
-        "value": "En per anrop, avslutas tillsammans med sina underprocesser"
-      },
-      "shell": {
-        "name": "Skal",
-        "value": "Inget: argumenten skickas exakt som de är skrivna"
-      },
-      "env": {
-        "name": "Miljö",
-        "value": "Endast systemets grundvärden och de tillåtna variablerna"
-      }
-    },
-    "security": {
-      "desc": "En säkerhetsprofil (Profiler, Säkerhet) kontrollerar argumenten som skickas till servern och texten den returnerar. Ett verktyg nedan kan använda en annan profil.",
-      "profile": "Säkerhetsprofil",
-      "none": "Ingen profil",
-      "inherit": "Samma som servern",
-      "toolProfile": "Säkerhetsprofil för {{name}}",
-      "missing": "Denna profil finns inte längre: anrop blockeras tills du väljer en annan eller tar bort den.",
-      "notApplicable": "Gäller: injektionsdetektion och regex-regler på argumenten, regex-regler på resultatet. Gäller inte för MCP: semantiska-, ämnes- och modereringskontroller (de kräver en domarmodell), promptinjektion av instruktioner (det finns ingen systemprompt) och PII-policyer (argument och resultat skickas i klartext).",
-      "needsProfilesRead": "behöver behörigheten profiles:read för att ändra",
-      "stdioRisk": "Den här servern är ett program som körs på Routerly-maskinen med samma användare som tjänsten: det kan läsa och ändra allt som den användaren kan."
     },
     "catalog": {
       "title": "Katalog",
@@ -4335,10 +4293,11 @@
       "propose": "Endast poster som nåtts och testats listas. För att föreslå en annan, öppna en issue i projektet.",
       "applySuggested": "Aktivera de föreslagna verktygen",
       "stdio": "Lokalt kommando (stdio)",
-      "stdioHint": "Ett program som Routerly startar på sin egen maskin.",
-      "stdioEmpty": "inget kommando är tillåtet än. Den som administrerar maskinen lägger till det i kommandofilen.",
-      "stdioUnsupported": "inte tillgängligt på Windows.",
-      "stdioGuide": "Läs guiden"
+      "stdioHint": "Ett program som Routerly startar på sin egen maskin."
+    },
+    "intro": "MCP-servrarna som Routerly når på uppdrag av dina klienter. Slå på deras verktyg ett i taget, som läs- eller skrivbehörighet; klienterna når dem via en gateway.",
+    "security": {
+      "stdioRisk": "Den här servern är ett program som körs på Routerly-maskinen med samma användare som tjänsten: det kan läsa och ändra allt som den användaren kan."
     }
   },
   "mcpGateway": {
@@ -4401,7 +4360,6 @@
       "created": "Skapad",
       "expires": "Går ut",
       "lastUsed": "Senast använd",
-      "scope": "Omfattning och begränsning",
       "never": "aldrig",
       "neverUsed": "aldrig använd",
       "expired": "Utgånget",
@@ -4418,10 +4376,17 @@
       "expiryHint": "Lämna tomt för en hemlighet som aldrig går ut.",
       "narrow": "Begränsa denna hemlighet till vissa verktyg",
       "noTools": "Gatewayn exponerar inga verktyg ännu.",
-      "limitsHint": "Räknas bara för denna hemlighet; serverns gräns gäller också och den strängare av dem vinner.",
+      "limitsHint": "Räknas bara för denna hemlighet.",
       "create": "Skapa hemlighet",
       "shownOnce": "Kopiera hemligheten nu. Den visas inte igen: endast en hash lagras, så en förlorad hemlighet måste ersättas.",
-      "done": "Klart"
+      "done": "Klart",
+      "scopeColumn": "Omfattning",
+      "limitsColumn": "Gränser (använda)",
+      "noLimits": "Ingen gräns",
+      "edit": "Redigera",
+      "editTitle": "Hemlighet: {{name}}",
+      "editSubtitle": "Autentiseringsuppgift {{snippet}}… för gatewayen \"{{name}}\". Dess värde kan inte visas eller ändras.",
+      "notFound": "Hemligheten hittades inte."
     },
     "connect": {
       "desc": "Peka MCP-klienten mot endpointen och skicka hemligheten i Authorization-headern. Prova först med exempelservern (se guiden).",
@@ -4454,8 +4419,6 @@
       },
       "noRouters": "Inga routers",
       "noLimits": "Inga begränsningar: denna grupp blockerar inget",
-      "used": "använt: {{used}}",
-      "reached": "Tak uppnått",
       "edit": "Redigera",
       "delete": "Ta bort",
       "deleteConfirm": "Ta bort utgiftsgrupp \"{{name}}\"? Dess routers har inte längre något tak via gruppen.",

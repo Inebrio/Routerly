@@ -50,7 +50,6 @@ function activityEvent(a: ActivityRecord): TimelineEvent {
     ...(a.serverId !== undefined ? { serverId: a.serverId } : {}),
     ...(a.secretName !== undefined ? { secretName: a.secretName } : {}),
     ...(a.anonymous ? { anonymous: true } : {}),
-    ...(a.security ? { security: a.security } : {}),
     ...(a.errorMessage !== undefined ? { errorMessage: a.errorMessage } : {}),
   };
 }

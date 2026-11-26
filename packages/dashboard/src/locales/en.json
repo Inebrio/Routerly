@@ -131,14 +131,21 @@
         "period": "Period",
         "rolling": "Rolling"
       },
+      "errors": {
+        "value": "Enter a number greater than 0, or remove the limit.",
+        "amount": "Enter a whole number greater than 0."
+      },
       "fmt": {
         "requests": "{{value}} calls",
         "inputTokens": "{{value}} input tokens",
         "outputTokens": "{{value}} output tokens",
         "totalTokens": "{{value}} total tokens",
-        "everyRolling": "{{metric}} every {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} every {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "used: {{used}}",
+      "reached": "Limit reached",
+      "resets": "resets {{date}}"
     },
     "savings": {
       "title": "What routing saved",
@@ -218,7 +225,8 @@
         "fairness": "Fairness Policy",
         "cheapest": "Cheapest Policy",
         "model-preference": "Model Preference Policy",
-        "quota-first": "Quota-first policy"
+        "quota-first": "Quota-first policy",
+        "decision": "Decision Policy"
       },
       "descriptions": {
         "context": "Scores models based on available context window. Assigns 0 to models whose context window is smaller than the estimated request length, preventing truncation errors.",
@@ -232,7 +240,8 @@
         "budget-remaining": "Scores models based on remaining budget headroom across all configured limits. Prefers models with more room before their thresholds are hit, spreading consumption proactively.",
         "semantic-intent": "Classifies the request by semantic intent using embeddings, then restricts the candidate pool to the models mapped to that intent. Confident matches hard-filter the pool; ambiguous matches merge top-2 pools; unknown requests pass all candidates through.",
         "model-preference": "When the client requests a specific model (not routerly/ada), awards a configurable bonus score to that model. When no preference is expressed, the policy abstains. Position in the list controls how much the preference weighs against other policies.",
-        "quota-first": "Prefers models whose connection still has free quota. When it runs out, the model gets the base score or is tried only as a last resort."
+        "quota-first": "Prefers models whose connection still has free quota. When it runs out, the model gets the base score or is tried only as a last resort.",
+        "decision": "A decision model scores every candidate for the request. If it is unsure or does not answer, the policy abstains."
       },
       "selectModel": "Select model",
       "context": {
@@ -260,7 +269,12 @@
         "minSamples": "Minimum samples",
         "pseudoCounts": "Pseudo-counts",
         "yes": "yes",
-        "no": "no"
+        "no": "no",
+        "mode": "Mode",
+        "modeModels": "Models",
+        "model": "Model",
+        "timeoutMs": "Wait at most (ms)",
+        "minConfidence": "Minimum confidence"
       },
       "quotaFirst": {
         "onExhausted": "When free quota is exhausted",
@@ -523,12 +537,27 @@
       "noChange": "No change from the previous step",
       "changesFromPrevious": "Changes from the previous step",
       "decisionBy": "Ranked by decision model {{model}}, confidence {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Decision model",
       "decisionDefault": "Default algorithm applied: {{reason}}",
       "decisionReason": {
         "unavailable": "the decision model did not answer ({{message}})",
         "uncertain": "the decision model was too unsure (confidence {{confidence}}%)",
         "skipped": "the decision model was not asked ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "no decision model configured",
+        "not_found": "model not found",
+        "not_decision_model": "the model is not a decision model",
+        "privacy_ineligible": "excluded by the privacy requirements",
+        "timeout": "time limit reached",
+        "unreachable": "service unreachable",
+        "upstream_error": "the provider answered with an error",
+        "unusable_answer": "the answer could not be used",
+        "few_candidates": "fewer than two candidates, nothing to arbitrate",
+        "too_many_candidates": "more than {{max}} candidates",
+        "no_signal": "no policy tells the candidates apart"
+      },
+      "providerError": "Provider answer"
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -1740,9 +1769,6 @@
         "moderationFallback": "Moderation fallback",
         "moderationFallbackHint": "When a provider refuses a request for content-policy reasons (an error or a refusal marker in its answer), try another model of this router on a different provider (at most two). Off: the client receives the original refusal. The refused prompt is sent to the substitute model.",
         "moderationFallbackToggle": "Switch model on moderation refusal",
-        "honorRequestedModel": "Model chosen by the client",
-        "honorRequestedModelHint": "Some clients let the user pick the model, for example the picker in Claude Desktop Cowork. On: the request goes to exactly the model the client chose, if it is one of this router's models; otherwise the client gets a \"model not available\" error. Off: routing chooses the model, and the client's choice only counts if the routing profile uses the \"Model Preference Policy\". \"routerly/ada\" always lets routing choose.",
-        "honorRequestedModelToggle": "Always use the model the client chose",
         "keepModelInToolLoop": "Same model during tool use",
         "keepModelInToolLoopHint": "When the model uses a tool (for example a web search), the client runs it and sends the result back as a new request, so one answer can take several rounds. On: every round goes to the model chosen at the first one, without routing again, so the answer does not change model halfway and is faster. If that model is no longer available, routing chooses again. Off: every round is routed again and a different model may answer.",
         "keepModelInToolLoopToggle": "Keep the same model for every round",
@@ -2608,7 +2634,7 @@
         "timeout": "Timeout",
         "timeoutHint": "(ms, optional — default 60000)",
         "notSet": "Not set",
-        "decisionHint": "The price of this provider is not published, so the fields are optional. Left empty, the price is not tracked: its calls are not priced.",
+        "decisionHint": "Left empty, the price is not tracked: its calls are not priced.",
         "untracked": "Price not tracked",
         "untrackedHint": "For virtual models with no published price (for example the OmniRoute aliases). It is not the same as free (0).",
         "untrackedLimits": "The calls to this model are not priced and do not count in cost limits. Token and request limits still apply."
@@ -3347,9 +3373,7 @@
       "cost": "Cost",
       "gateway": "Gateway",
       "anonymous": "Anonymous",
-      "byUser": "Personal token",
-      "security": "Security: {{request}} / {{response}}",
-      "securityHint": "Security profile {{profile}}: arguments / result"
+      "byUser": "Personal token"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3377,11 +3401,6 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
-    },
-    "securityState": {
-      "none": "none",
-      "passed": "ok",
-      "blocked": "blocked"
     }
   },
   "playground": {
@@ -4113,7 +4132,9 @@
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
         "semantic-intent": "Semantic intent",
-        "call-config": "Call configuration"
+        "call-config": "Call configuration",
+        "decision-policy": "Decision policy",
+        "ranking-decision": "Decision-model ranking"
       },
       "passthrough": "Passthrough forward is never eligible while privacy requirements are active: it uses the client's own credential, so Routerly cannot know its plan, region or retention. Only this router's own models are eligible.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
@@ -4192,22 +4213,17 @@
     "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
     "toolsOn": "{{on}} of {{total}} on",
     "notDiscovered": "Tools not discovered yet",
-    "noLimit": "No limit",
     "columns": {
       "name": "Server",
+      "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Calls limit",
-      "security": "Security profile",
       "address": "Address"
     },
     "state": {
       "enabled": "On",
       "disabled": "Off",
-      "local": "Local",
-      "exposesHome": "Exposes Routerly data",
-      "commandMissing": "Command missing",
-      "dangerousEnv": "Lists variables that are always refused"
+      "local": "Local"
     },
     "scope": {
       "off": "Off",
@@ -4219,10 +4235,7 @@
       "saveFailed": "Could not save the MCP server.",
       "deleteFailed": "Could not remove the MCP server.",
       "discoverFailed": "The server could not be reached.",
-      "mcp_stdio_command_not_allowed": "This command is not in the list of allowed commands.",
-      "mcp_stdio_env_not_allowed": "An environment variable is not allowed for this command.",
-      "mcp_stdio_unsupported_platform": "Local servers are not available on Windows.",
-      "mcp_stdio_busy": "Too many local processes are running. Try again shortly."
+      "mcp_stdio_unsupported_platform": "Local servers are not available on Windows."
     },
     "form": {
       "titleNew": "Add MCP server",
@@ -4253,77 +4266,22 @@
       "testing": "Testing...",
       "testOk": "The connection works. Tools offered: {{count}}.",
       "command": "Command",
-      "commandLine": "What runs",
-      "commandRequired": "Pick a command",
-      "commandMissing": "This command is no longer in the list: calls are blocked. Pick another one.",
       "commandChanged": "Command changed: save, then run Discover tools again.",
-      "envHint": "Only the names this command allows. Values are stored encrypted and never shown again; leave a value empty to keep it.",
+      "envHint": "Values are stored encrypted and never shown again; leave a value empty to keep it.",
       "envName": "Variable name",
       "envValue": "Variable value",
-      "noEnv": "This command takes no environment variables."
+      "noEnv": "No environment variables.",
+      "commandHint": "Program to run on the Routerly machine, for example npx, node or uvx.",
+      "args": "Arguments",
+      "argsHint": "One argument per line. Put secrets in environment variables: arguments stay visible.",
+      "addEnv": "Add variable"
     },
-    "introServers": "The MCP servers Routerly reaches on behalf of your clients. Switch their tools on one by one, as read or write; clients reach them through a gateway.",
     "fromCatalog": "From the catalog: {{name}}",
-    "noProfile": "No profile",
     "sections": {
       "general": "General",
       "headers": "Headers",
-      "limits": "Limits and timing",
-      "fixed": "Fixed values",
-      "security": "Security",
       "tools": "Tools",
       "env": "Environment variables"
-    },
-    "limitsDesc": "Calls limit per period or rolling window, counted on successful calls. Timeout and response cap protect the gateway from slow or oversized servers.",
-    "fixed": {
-      "desc": "Set by Routerly, not configurable here.",
-      "maxArgs": {
-        "name": "Arguments",
-        "value": "At most 100 KB, checked against the tool's schema"
-      },
-      "inflight": {
-        "name": "Concurrent calls",
-        "value": "At most 10 per server"
-      },
-      "session": {
-        "name": "Connection",
-        "value": "One short session per call"
-      },
-      "redirects": {
-        "name": "Redirects",
-        "value": "Never followed"
-      },
-      "network": {
-        "name": "Network",
-        "value": "All addresses allowed (LAN, localhost, link-local)"
-      },
-      "maxGlobal": {
-        "name": "Local processes",
-        "value": "At most 20 running at once, across all servers"
-      },
-      "process": {
-        "name": "Process",
-        "value": "One per call, closed together with its child processes"
-      },
-      "shell": {
-        "name": "Shell",
-        "value": "None: arguments are passed exactly as written"
-      },
-      "env": {
-        "name": "Environment",
-        "value": "Only the system basics and the allowed variables"
-      }
-    },
-    "security": {
-      "desc": "A security profile (Profiles, Security) checks the arguments sent to the server and the text it returns. A tool below can use another profile.",
-      "profile": "Security profile",
-      "none": "No profile",
-      "inherit": "Same as the server",
-      "toolProfile": "Security profile of {{name}}",
-      "missing": "This profile no longer exists: calls are blocked until you pick another or clear it.",
-      "notApplicable": "Applies: injection detection and regex rules on the arguments, regex rules on the result. Does not apply to MCP: semantic, topic and moderation checks (they need a judge model), prompt injection of instructions (there is no system prompt) and PII policies (arguments and results pass in clear).",
-      "needsProfilesRead": "needs the profiles:read permission to change",
-      "stdioRisk": "This server is a program running on the Routerly machine with the same user as the service: it can read and change whatever that user can."
     },
     "catalog": {
       "title": "Catalog",
@@ -4335,10 +4293,11 @@
       "propose": "Only entries that were reached and tested are listed. To propose another one, open an issue on the project.",
       "applySuggested": "Switch on the suggested tools",
       "stdio": "Local command (stdio)",
-      "stdioHint": "A program Routerly starts on its own machine.",
-      "stdioEmpty": "no command is allowed yet. Whoever administers the machine adds it to the command file.",
-      "stdioUnsupported": "not available on Windows.",
-      "stdioGuide": "Read the guide"
+      "stdioHint": "A program Routerly starts on its own machine."
+    },
+    "intro": "The MCP servers Routerly reaches on behalf of your clients. Switch their tools on one by one, as read or write; clients reach them through a gateway.",
+    "security": {
+      "stdioRisk": "This server is a program running on the Routerly machine with the same user as the service: it can read and change whatever that user can."
     }
   },
   "mcpGateway": {
@@ -4401,7 +4360,6 @@
       "created": "Created",
       "expires": "Expires",
       "lastUsed": "Last used",
-      "scope": "Scope and limit",
       "never": "never",
       "neverUsed": "never used",
       "expired": "Expired",
@@ -4418,10 +4376,17 @@
       "expiryHint": "Leave empty for a secret that never expires.",
       "narrow": "Limit this secret to some tools",
       "noTools": "The gateway exposes no tools yet.",
-      "limitsHint": "Counted for this secret only; the limit of the server also applies and the tighter one wins.",
+      "limitsHint": "Counted for this secret only.",
       "create": "Create secret",
       "shownOnce": "Copy the secret now. It will not be shown again: only a hash is stored, so a lost secret must be replaced.",
-      "done": "Done"
+      "done": "Done",
+      "scopeColumn": "Scope",
+      "limitsColumn": "Limits (used)",
+      "noLimits": "No limit",
+      "edit": "Edit",
+      "editTitle": "Secret: {{name}}",
+      "editSubtitle": "Credential {{snippet}}… of the gateway \"{{name}}\". Its value cannot be shown or changed.",
+      "notFound": "Secret not found."
     },
     "connect": {
       "desc": "Point the MCP client at the endpoint and send the secret in the Authorization header. Try it first with the example server (see the guide).",
@@ -4454,8 +4419,6 @@
       },
       "noRouters": "No routers",
       "noLimits": "No limits: this group blocks nothing",
-      "used": "used: {{used}}",
-      "reached": "Limit reached",
       "edit": "Edit",
       "delete": "Delete",
       "deleteConfirm": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it.",

@@ -1,4 +1,4 @@
-import { DEFAULT_RANKING_ALGORITHM, callConfigInactiveReason, isDecisionModel, PASSTHROUGH_MODEL_ID, type ChatCompletionRequest, type FallbackStrategyType, type ModelConfig, type RouterConfig, type RouterToken, type ResilienceStore, type RankingAlgorithmId, type RoutingCandidate, type RoutingProfile, type PrivacyRequirements, type PrivacyReason } from '@routerly/shared';
+import { DEFAULT_RANKING_ALGORITHM, callConfigInactiveReason, isDecisionModel, isEmbeddingModel, PASSTHROUGH_MODEL_ID, type ChatCompletionRequest, type FallbackStrategyType, type ModelConfig, type RouterConfig, type RouterToken, type ResilienceStore, type RankingAlgorithmId, type RoutingCandidate, type RoutingProfile, type PrivacyRequirements, type PrivacyReason } from '@routerly/shared';
 import { listEffectiveModels } from '../provider/list-effective.js';
 import { isAllowed, getViolatedLimits } from '../budget/budget.js';
 import type { LimitSnapshot } from '../budget/budget.js';
@@ -16,6 +16,7 @@ import { budgetRemainingPolicy } from './policies/budget-remaining.js';
 import { semanticIntentPolicy } from './policies/semantic-intent.js';
 import { modelPreferencePolicy } from './policies/model-preference.js';
 import { quotaFirstPolicy } from './policies/quota-first.js';
+import { decisionPolicy } from './policies/decision.js';
 import type { PolicyFn } from './policies/types.js';
 import type { TraceEntry } from '@routerly/shared';
 import type { TracePanel } from '../trace/store.js';
@@ -26,8 +27,8 @@ import { isToolLoopContinuation, recallToolLoopModel } from './routingMemoryStor
 import { callConfigTraceDetails, pickCallConfig, type CallDecision } from './call-config.js';
 import { decideCallConfig } from './call-config-policies.js';
 
-/** Extra fields a policy puts on a routing entry that the trace shows as they are (quota-reserve: source, stale, window, extra cost; quota-first: quota_state, remaining, limit, resetsAt). */
-const POLICY_EXTRA_KEYS = ['quota_source', 'stale', 'window', 'remainingPercent', 'reservePercent', 'priority', 'demoted', 'quotaCostPerMillion', 'payPerUseCostPerMillion', 'extraCostPerMillion', 'quota_state', 'remaining', 'limit', 'resetsAt'] as const;
+/** Extra fields a policy puts on a routing entry that the trace shows as they are (decision: score, confidence; quota-reserve: source, stale, window, extra cost; quota-first: quota_state, remaining, limit, resetsAt). */
+const POLICY_EXTRA_KEYS = ['quota_source', 'stale', 'window', 'remainingPercent', 'reservePercent', 'priority', 'demoted', 'quotaCostPerMillion', 'payPerUseCostPerMillion', 'extraCostPerMillion', 'quota_state', 'remaining', 'limit', 'resetsAt', 'score', 'confidence'] as const;
 function policyExtras(e: Record<string, unknown>): Record<string, unknown> {
   return Object.fromEntries(POLICY_EXTRA_KEYS.filter(k => k in e).map(k => [k, e[k]]));
 }
@@ -64,6 +65,7 @@ const POLICY_MAP: Record<string, PolicyFn> = {
   'semantic-intent': semanticIntentPolicy,
   'model-preference': modelPreferencePolicy,
   'quota-first': quotaFirstPolicy,
+  decision: decisionPolicy,
 };
 
 /**
@@ -134,7 +136,7 @@ export async function scoreCandidates(
         return null;
       }
       // An embedding model is kept in the router for /v1/embeddings clients: it never serves chat.
-      if (model.capabilities?.embedding === true) {
+      if (isEmbeddingModel(model)) {
         embeddingModelIds.push(ref.modelId);
         return null;
       }
@@ -163,12 +165,11 @@ export async function scoreCandidates(
     throw new Error(`no_models_available: router has no resolvable models (referenced: [${router.models.map(m => m.modelId).join(', ')}])`);
   }
 
-  // ── Modello richiesto (honorRequestedModel, model-preference required) ────
-  // Opt-in per router o per profilo (policy model-preference abilitata con config.required): il nome
-  // scelto dal client (picker) e' servito cosi' com'e', senza lasciare la scelta alle policy. Un nome che non e' un modello del router e' un errore.
+  // ── Modello richiesto (model-preference required) ────────────────────────
+  // Opt-in della policy model-preference abilitata con config.required: il nome scelto dal client (picker)
+  // e' servito cosi' com'e', senza lasciare la scelta alle policy. Un nome che non e' un modello del router e' un errore.
   // Message prefix `model_not_available` is pattern-matched by routing/index.ts.
-  const requiredByPolicy = enabledPolicies.some(p => p.type === 'model-preference' && p.config?.required === true);
-  const clientModelRequired = (router.honorRequestedModel === true || requiredByPolicy)
+  const clientModelRequired = enabledPolicies.some(p => p.type === 'model-preference' && p.config?.required === true)
     && router.kind !== 'passthrough' && !!request.model && request.model !== 'routerly/ada';
   if (clientModelRequired) {
     const wanted = candidates.filter(c => c.model.id === request.model);
@@ -298,8 +299,7 @@ export async function scoreCandidates(
 
   // ── Bypass diretto se rimane un solo candidato valido ────────────────────
   // Modello imposto dalla policy: nessuna policy gira, la trace dice perche'.
-  const forced = clientModelRequired && requiredByPolicy;
-  if (forced || pinned || validCandidates.length === 1) {
+  if (clientModelRequired || pinned || validCandidates.length === 1) {
      
     const only = pinned ?? validCandidates[0]!;
     log?.info(
@@ -312,7 +312,7 @@ export async function scoreCandidates(
       : [];
     const bypassEntry = te('router-response', 'router:result', {
       final: [singleResult, ...fallbacks].map(r => ({ model: r.model, weight: r.weight, hasPrompt: !!r.prompt })),
-      note: forced ? 'client_model_required' : pinned ? 'tool_loop_model_kept' : 'single_candidate_bypass',
+      note: clientModelRequired ? 'client_model_required' : pinned ? 'tool_loop_model_kept' : 'single_candidate_bypass',
     });
     emit?.(bypassEntry);
     const bypass: RouteResult = {
@@ -365,6 +365,11 @@ export async function scoreCandidates(
   const compactorActive = router.compactor !== undefined && router.compactor !== null
     && router.compactor.mode !== 'never' && router.compactor.policies.some(p => p.enabled);
 
+  // The decision policy's own entries (calls, outcome, abstention reason) also go in the returned trace, so
+  // route preview and simulation show them, not only the live stream of a real request.
+  const decisionEntries: TraceEntry[] = [];
+  const emitDecision = (entry: TraceEntry): void => { decisionEntries.push(entry); emit?.(entry); };
+
   // ── Esegue le policy in parallelo ─────────────────────────────────────────
   const policyResults = await Promise.all(
     policiesWithWeight.map(async ({ type, weight, config }) => {
@@ -374,7 +379,7 @@ export async function scoreCandidates(
         return { type, weight, routing: [] as { model: string; point: number; priceUnknown?: boolean }[], excludes: [] as string[], demotes: [] as string[], failed: true, error: 'unknown policy type' };
       }
       try {
-        const out = await fn({ request, candidates: validCandidates, config, compactorActive, ...(log !== undefined ? { log } : {}), ...(emit !== undefined ? { emit } : {}), routerId: router.id, ...(token !== undefined ? { token } : {}), ...(traceId !== undefined ? { traceId } : {}), ...(conversationId !== undefined ? { conversationId } : {}), ...(isActive(privacyRequirements) ? { privacy: privacyRequirements } : {}) });
+        const out = await fn({ request, candidates: validCandidates, config, compactorActive, ...(log !== undefined ? { log } : {}), ...(type === 'decision' ? { emit: emitDecision } : emit !== undefined ? { emit } : {}), routerId: router.id, ...(token !== undefined ? { token } : {}), ...(traceId !== undefined ? { traceId } : {}), ...(conversationId !== undefined ? { conversationId } : {}), ...(isActive(privacyRequirements) ? { privacy: privacyRequirements } : {}) });
         return { type, weight, routing: out.routing, excludes: out.excludes ?? [], demotes: out.demotes ?? [], failed: false, error: undefined as string | undefined };
       } catch (err) {
         const errMsg = err instanceof Error ? err.message : String(err);
@@ -467,6 +472,7 @@ export async function scoreCandidates(
     intakeEntry,
     policiesEntry,
     profileEntry,
+    ...decisionEntries,
     ...successfulResults.map(r =>
       te('router-response', `policy:result:${r.type}`, {
         type: r.type,

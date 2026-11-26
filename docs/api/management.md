@@ -1559,7 +1559,6 @@ unchanged, send `null` to clear it, or send an object to replace it.
 | `name` | string | Router name |
 | `timeoutMs` | number | Per-attempt timeout in ms: first chunk with streaming, whole response without. `0` disables it |
 | `traceContent` | boolean | Trace content opt-in. Default `false`: traces record metadata only. Set to `true` to also store prompts and answers on the trace (`entry.content`) — they then reach the trace stream, the usage record and any integration exporting traces. |
-| `honorRequestedModel` | boolean | Default `false`. When `true`, a request that names a model of this router (id `provider/model`, as listed by `GET /v1/models`) is served by that model only; a name that is not a model of the router is answered `404` (`not_found_error` on `/v1/messages`, `model_not_found` on the OpenAI endpoints). `routerly/ada` or no model keeps automatic routing. When `false`, the requested name is only a preference of the routing policies. Router kind only. A non-boolean value is a `400` `validation_failed` with `fields: [{ path: "honorRequestedModel", ... }]`. Requires `router:write`. |
 | `keepModelInToolLoop` | boolean | Default `false`. When `true`, a request whose last message is a tool result (a tool-call loop) is served by the model chosen at the first round of the turn, without scoring again; the other models stay as fallback. Non-boolean: `400 validation_failed`. |
 | `moderationFallback` | boolean | Default `false`. When `true`, a content-policy refusal (a provider error or a refusal marker in a normal answer) is retried on a model of a different provider (at most two substitutes); when `false`, the client gets the original refusal. See [Moderation fallback](../concepts/routing.md#moderation-fallback). A non-boolean value is a `400` `validation_failed` with `fields: [{ path: "moderationFallback", ... }]`. Requires `router:write`. |
 | `rankingAlgorithm` | string | `default` or `decision-model`. Optional, also accepted on `POST /api/routers`; any other value is a `400` (`Invalid rankingAlgorithm`). `decision-model` needs `rankingDecision` (`{ model, fallbackModelIds?, timeoutMs?, minConfidence? }`, decision models only, `minConfidence` 0..1 with default 0.5, `400` otherwise) and is also returned in `effectiveRouting`. Absent means `default`. Ignored when a routing profile is bound to the router, except on `kind: "orchestrator"`, which never uses a profile. |
@@ -1996,6 +1995,8 @@ A router of kind `router` may carry an optional `compactor` block, accepted by b
 - `policies` (required): ordered array of `{ id, enabled, keep? }`, `id` one of `clear-tool-results`, `condense`, `llm-summary`, `truncate-oldest`, no duplicates; `keep` is an integer >= 0.
 
 An invalid block returns `400` with `{ "error": "Invalid compactor config", "details": [...] }`, or `{ "error": "Invalid compactor config: summaryModelId \"<id>\" is not a known model" }`.
+
+The `decision` routing policy accepts `config` `{ mode: "models", model, fallbackModelIds?, minConfidence?, timeoutMs? }` (see [routing policies](../concepts/routing.md#decision)). For an enabled policy `mode` and `model` are required, and `model` and the reserves must be registered decision models, without repeats; `minConfidence` is 0..1, `timeoutMs` 500..120000. A disabled policy may be incomplete. A policy sent unchanged is not checked again. An invalid value returns `400` on router and routing profile routes: `{ "error": "validation_failed", "message": "Invalid decision policy config", "fields": [{ "path": "policies[0].config.model", "message": "model \"x\" is not a decision model" }] }`. Orchestrators refuse the type. Privacy diagnostics list its models with role `decision-policy`, and the models of the `decision-model` ranking with role `ranking-decision`.
 
 The `context` routing policy in a router's or profile's `policies` accepts `config` `{ allowCompaction?: boolean, feasibilityRatio?: number > 1, compactScore?: number 0..1 }`; an invalid value returns `400` with `Invalid context policy config: <path>: <message>`.
 
@@ -3292,30 +3293,24 @@ Connected MCP servers, gateways (endpoints offered to MCP clients), their secret
 |---|---|---|---|
 | `GET` | `/api/mcp-servers` | `mcpgw:read` | List |
 | `GET` | `/api/mcp-servers/:id` | `mcpgw:read` | `404 mcp_server_not_found` |
-| `POST` | `/api/mcp-servers` | `mcpgw:manage` | Body `{ id, label, transport?: "http"\|"stdio" (default http), url (http), stdio: { commandId, env? } (stdio), headers? (http), tools?, limits?, timeoutMs?, maxResponseBytes?, securityProfileId?, catalogId?, enabled? }`. `id` is `[a-z0-9-]{1,40}`, fixed. `409 mcp_server_exists`, `400 validation_failed` (also for a URL that is not `http`/`https`; every address is allowed: LAN, localhost, link-local), `422` with the field when a security profile does not exist. `url`/`headers` on a stdio server or `stdio` on an HTTP one: `400`. Local servers: `422 mcp_stdio_command_not_allowed`, `422 mcp_stdio_env_not_allowed` (field `stdio.env.<NAME>`), `422 mcp_stdio_unsupported_platform` (Windows) |
-| `PUT` | `/api/mcp-servers/:id` | `mcpgw:manage` | Partial body. `headers`: a `null` value keeps the stored value, names not listed are removed. `tools`: `{ "<tool>": { enabled, scope: "read"\|"write", securityProfileId? } }`; a tool not listed is off. `transport` is fixed (`422`). `stdio`: `{ commandId?, env? }`; `env` works like `headers` (`null` keeps). `securityProfileId`: `null` clears. `limits`: `calls` metric only |
+| `POST` | `/api/mcp-servers` | `mcpgw:manage` | Body `{ id, label, transport?: "http"\|"stdio" (default http), url (http), headers? (http), stdio: { command, args?, env? } (stdio), tools?, timeoutMs?, maxResponseBytes?, catalogId?, enabled? }`. `id` is `[a-z0-9-]{1,40}`, fixed. `409 mcp_server_exists`, `400 validation_failed` (also for a URL that is not `http`/`https`; every address is allowed: LAN, localhost, link-local; `url`/`headers` on a stdio server or `stdio` on an HTTP one), `422 mcp_stdio_unsupported_platform` (Windows). A server has no limits and no security profile |
+| `PUT` | `/api/mcp-servers/:id` | `mcpgw:manage` | Partial body. `headers`: a `null` value keeps the stored value, names not listed are removed. `stdio`: `{ command?, args?, env? }`, what is not sent is kept, `env` works like `headers`. `transport` is fixed (`422`). `tools`: `{ "<tool>": { enabled, scope: "read"\|"write" } }`; a tool not listed is off |
 | `DELETE` | `/api/mcp-servers/:id` | `mcpgw:manage` | `204`; the server also leaves every gateway that exposed it |
-| `POST` | `/api/mcp-servers/:id/discover` | `mcpgw:manage` | Asks the upstream for its tools and stores them; `502 mcp_server_unreachable` (for a local server the message ends with the last stderr lines, values masked); `503 mcp_stdio_busy` when 20 local processes are running; the `422 mcp_stdio_*` codes above |
+| `POST` | `/api/mcp-servers/:id/discover` | `mcpgw:manage` | Asks the upstream for its tools and stores them; `502 mcp_server_unreachable` (for a local server the message ends with the last stderr lines, variable values masked) |
 | `POST` | `/api/mcp-servers/:id/test` | `mcpgw:manage` | Same connection, lists the tool names, stores nothing |
 
-The view of a local server has `transport: "stdio"` and `stdio: { commandId, envNames, commandMissing, command?: { id, label, command, args, cwd?, env, warnings } }`.
-
-### Allowed local commands
-
-| Method | Path | Permission | Notes |
-|---|---|---|---|
-| `GET` | `/api/mcp-stdio-commands` | `mcpgw:read` | `{ available, reason?: "unsupported_platform"\|"no_commands", commands: [{ id, label, command, args, cwd?, env, warnings }] }`. `env` = names really accepted; `warnings`: `exposes_routerly_home`, `dangerous_env`. Read only: no route writes the command file |
+The view of a local server has `transport: "stdio"` and `stdio: { command, args, envNames }`: arguments are returned as written, variable values never. See [Transports](../concepts/mcp-gateway.md#transports).
 
 ### MCP gateways and secrets
 
 | Method | Path | Permission | Notes |
 |---|---|---|---|
-| `GET` | `/api/mcp-gateways`, `/api/mcp-gateways/:id` | `mcpgw:read` | Secrets without hashes. `404 mcp_gateway_not_found` |
+| `GET` | `/api/mcp-gateways`, `/api/mcp-gateways/:id` | `mcpgw:read` | Secrets without hashes, each with `usage`: one `{ metric, window, value, current, remaining, resetsAt? }` per entry of `limits`, same order and shape as a [spend group](#spend-groups)'s. `404 mcp_gateway_not_found` |
 | `POST` | `/api/mcp-gateways` | `mcpgw:manage` | `{ id, label, enabled?, access?: "secrets"\|"open", confirmOpen?, exposes?: { "<server>": ["<tool>"] } }`. `access: "open"` needs `confirmOpen: true`, else `422 mcp_gateway_open_unconfirmed`. Exposed tools must be switched on at their server (`422 mcp_gateway_tool_not_on_server`, `422 mcp_server_not_found`). `409 mcp_gateway_exists` |
 | `PUT` | `/api/mcp-gateways/:id` | `mcpgw:manage` | Partial body; switching to `open` needs `confirmOpen: true` |
 | `DELETE` | `/api/mcp-gateways/:id` | `mcpgw:manage` | `204`; its secrets stop working |
 | `POST` | `/api/mcp-gateways/:id/secrets` | `mcpgw:manage` | `{ name, expiresAt?, scope?: { "<server>": ["<tool>"] }, limits? }` → `201 { secret, value }`. `value` (`sk-rt-mcpgw-…`) is returned **once**; only its hash is stored. An `expiresAt` in the past is `400` |
-| `PUT` | `/api/mcp-gateways/:id/secrets/:secretId` | `mcpgw:manage` | Name, expiry (`null` removes), scope (`null` removes), limits |
+| `PUT` | `/api/mcp-gateways/:id/secrets/:secretId` | `mcpgw:manage` | Name, expiry (`null` removes), scope (`null` removes), limits (`calls` only, `windowType` `period` or `rolling`; `[]` removes; another metric or window type, a value ≤ 0 or a `rollingAmount` that is not a positive integer is `400` with `fields`). Returns the secret with `usage` |
 | `DELETE` | `/api/mcp-gateways/:id/secrets/:secretId` | `mcpgw:manage` | Revokes: the next request with it is refused (`404 mcp_gateway_secret_not_found`) |
 
 ### Catalog
@@ -3329,7 +3324,7 @@ The view of a local server has `transport: "stdio"` and `stdio: { commandId, env
 
 `POST /mcp/gateways/:id` (Streamable HTTP, stateless, protocol format; not under `/api`). `Authorization: Bearer <secret>` or a personal MCP token with `mcpgw:use`; no credential only on an open gateway. `401` for any wrong credential (same body), `404` for an unknown or disabled gateway.
 
-Audit actions: `mcp-server:create|update|delete|discover|test|tool`, `mcp-gateway:create|update|delete|access|secret-create|secret-update|secret-revoke|auth`, `mcp-catalog:verify`. Calls are activity events with `gatewayId`, `serverId`, `secretId`/`secretName` or `anonymous`, outcome, duration and `security`, visible in the [Usage timeline](#timeline) (`kind: mcp`).
+Audit actions: `mcp-server:create|update|delete|discover|test|tool`, `mcp-gateway:create|update|delete|access|secret-create|secret-update|secret-revoke|auth`, `mcp-catalog:verify`. Calls are activity events with `gatewayId`, `serverId`, `secretId`/`secretName` or `anonymous`, outcome and duration, visible in the [Usage timeline](#timeline) (`kind: mcp`).
 
 ## Integrations
 

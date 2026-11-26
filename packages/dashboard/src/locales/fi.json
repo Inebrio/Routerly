@@ -131,14 +131,21 @@
         "period": "Jakso",
         "rolling": "Liukuva"
       },
+      "errors": {
+        "value": "Anna lukua 0 suurempi arvo tai poista raja.",
+        "amount": "Anna lukua 0 suurempi kokonaisluku."
+      },
       "fmt": {
         "requests": "{{value}} pyyntöä",
         "inputTokens": "{{value}} syötetokenia",
         "outputTokens": "{{value}} tulostetokenia",
         "totalTokens": "{{value}} tokenia yhteensä",
-        "everyRolling": "{{metric}} joka {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} joka {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "käytetty: {{used}}",
+      "reached": "Raja saavutettu",
+      "resets": "nollautuu {{date}}"
     },
     "savings": {
       "title": "Reitityksen säästöt",
@@ -218,7 +225,8 @@
         "fairness": "Reiluuskäytäntö",
         "cheapest": "Halvin-käytäntö",
         "model-preference": "Mallimieltymyskäytäntö",
-        "quota-first": "Quota-first-käytäntö"
+        "quota-first": "Quota-first-käytäntö",
+        "decision": "Päätöskäytäntö"
       },
       "descriptions": {
         "context": "Pisteyttää mallit käytettävissä olevan kontekstiikkunan perusteella. Antaa pisteen 0 malleille, joiden kontekstiikkuna on pienempi kuin arvioitu pyynnön pituus, mikä estää katkeamisvirheet.",
@@ -232,7 +240,8 @@
         "budget-remaining": "Pisteyttää mallit jäljellä olevan budjettivaran perusteella kaikkien määritettyjen rajojen osalta. Suosii malleja, joilla on enemmän varaa ennen kynnysten täyttymistä, jakaen kulutusta ennakoivasti.",
         "semantic-intent": "Luokittelee pyynnön semanttisen aikomuksen perusteella upotuksia käyttäen ja rajoittaa ehdokasjoukon tähän aikomukseen kartoitettuihin malleihin. Varmat osumat suodattavat joukon kovin; epäselvät osumat yhdistävät kaksi parasta joukkoa; tuntemattomat pyynnöt läpäisevät kaikki ehdokkaat.",
         "model-preference": "Kun asiakas pyytää tiettyä mallia (ei routerly/ada), myöntää sille säädettävän lisäpisteen. Kun mieltymystä ei ilmaista, käytäntö pidättyy. Sijainti listassa määrittää, kuinka paljon mieltymys painaa muihin käytäntöihin verrattuna.",
-        "quota-first": "Suosii malleja, joiden yhteydellä on vielä ilmaista kiintiötä. Kun se loppuu, malli saa peruspistemäärän tai sitä kokeillaan vain viimeisenä keinona."
+        "quota-first": "Suosii malleja, joiden yhteydellä on vielä ilmaista kiintiötä. Kun se loppuu, malli saa peruspistemäärän tai sitä kokeillaan vain viimeisenä keinona.",
+        "decision": "Päätösmalli pisteyttää jokaisen ehdokkaan pyynnön perusteella. Jos se on epävarma tai ei vastaa, käytäntö ei puutu valintaan."
       },
       "selectModel": "Valitse malli",
       "context": {
@@ -260,7 +269,12 @@
         "minSamples": "Näytteiden vähimmäismäärä",
         "pseudoCounts": "Näennäislaskennat",
         "yes": "kyllä",
-        "no": "ei"
+        "no": "ei",
+        "mode": "Tila",
+        "modeModels": "Mallit",
+        "model": "Malli",
+        "timeoutMs": "Odota enintään (ms)",
+        "minConfidence": "Vähimmäisvarmuus"
       },
       "quotaFirst": {
         "onExhausted": "Kun ilmainen kiintiö on käytetty",
@@ -523,12 +537,27 @@
       "noChange": "Ei muutosta edelliseen vaiheeseen",
       "changesFromPrevious": "Muutokset edelliseen vaiheeseen",
       "decisionBy": "Järjestetty päätösmallin {{model}} mukaan, luottamus {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Päätösmalli",
       "decisionDefault": "Oletusalgoritmi käytössä: {{reason}}",
       "decisionReason": {
         "unavailable": "päätösmalli ei vastannut ({{message}})",
         "uncertain": "päätösmalli oli liian epävarma (luottamus {{confidence}}%)",
         "skipped": "päätösmallilta ei kysytty ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "päätösmallia ei ole määritetty",
+        "not_found": "mallia ei löytynyt",
+        "not_decision_model": "malli ei ole päätösmalli",
+        "privacy_ineligible": "yksityisyysvaatimukset sulkivat pois",
+        "timeout": "aikaraja ylittyi",
+        "unreachable": "palveluun ei saada yhteyttä",
+        "upstream_error": "palveluntarjoaja vastasi virheellä",
+        "unusable_answer": "vastausta ei voitu käyttää",
+        "few_candidates": "alle kaksi ehdokasta, ei ratkaistavaa",
+        "too_many_candidates": "yli {{max}} ehdokasta",
+        "no_signal": "mikään käytäntö ei erota ehdokkaita"
+      },
+      "providerError": "Palveluntarjoajan vastaus"
     },
     "rankingAlgorithm": {
       "title": "Sijoitusalgoritmi",
@@ -1740,9 +1769,6 @@
         "moderationFallback": "Varavaihtoehto moderoinnissa",
         "moderationFallbackHint": "Kun palveluntarjoaja hylkää pyynnön sisältökäytännön vuoksi (virheellä tai hylkäysmerkinnällä vastauksessa), kokeillaan tämän reitittimen toista mallia eri palveluntarjoajalla (enintään kaksi). Pois: asiakas saa alkuperäisen hylkäyksen. Hylätty kehote lähetetään korvaavalle mallille.",
         "moderationFallbackToggle": "Vaihda mallia moderointihylkäyksessä",
-        "honorRequestedModel": "Asiakkaan valitsema malli",
-        "honorRequestedModelHint": "Jotkin asiakkaat antavat käyttäjän valita mallin, esimerkiksi valitsin Claude Desktop Coworkissa. Päällä: pyyntö lähetetään täsmälleen siihen malliin, jonka asiakas valitsi, jos se on yhden tämän Routerin malleista; muussa tapauksessa asiakkaalle tulee virhe \"mallia ei ole saatavilla\". Pois: reititys valitsee mallin, ja asiakkaan valinta huomioidaan vain, jos reititysprofiili käyttää 'Mallimieltymyskäytäntö'. \"routerly/ada\" antaa aina reitityksen valita.",
-        "honorRequestedModelToggle": "Käytä aina asiakkaan valitsemaa mallia",
         "keepModelInToolLoop": "Sama malli työkalun käytön aikana",
         "keepModelInToolLoopHint": "Kun malli käyttää työkalua (esimerkiksi verkkohakua), asiakas suorittaa sen ja lähettää tuloksen takaisin uutena pyyntönä, joten yksi vastaus voi vaatia useita kierroksia. Päällä: jokainen kierros menee siihen malliin, joka valittiin ensimmäisellä kierroksella, ilman uudelleenreititystä, joten vastaus ei vaihda mallia kesken ja on nopeampi. Jos kyseinen malli ei ole enää saatavilla, reititys valitsee uudelleen. Pois: jokainen kierros reititetään uudelleen, ja eri malli voi vastata.",
         "keepModelInToolLoopToggle": "Pidä sama malli jokaisella kierroksella",
@@ -2608,7 +2634,7 @@
         "timeout": "Aikakatkaisu",
         "timeoutHint": "(ms, valinnainen — oletus 60000)",
         "notSet": "Ei asetettu",
-        "decisionHint": "Tämän palveluntarjoajan hintaa ei ole julkaistu, joten kentät ovat valinnaisia. Tyhjinä hintaa ei seurata: kutsuille ei lasketa hintaa.",
+        "decisionHint": "Tyhjinä hintaa ei seurata: kutsuille ei lasketa hintaa.",
         "untracked": "Hintaa ei seurata",
         "untrackedHint": "Virtuaalimalleille, joilla ei ole julkaistua hintaa (esimerkiksi OmniRoute-aliakset). Ei sama kuin ilmainen (0).",
         "untrackedLimits": "Tämän mallin kutsuille ei lasketa hintaa, eivätkä ne kuulu kustannusrajoihin. Token- ja pyyntörajoitukset pätevät edelleen."
@@ -3347,9 +3373,7 @@
       "cost": "Cost",
       "gateway": "Yhdyskäytävä",
       "anonymous": "Anonyymi",
-      "byUser": "Henkilökohtainen token",
-      "security": "Tietoturva: {{request}} / {{response}}",
-      "securityHint": "Tietoturvaprofiili {{profile}}: argumentit / tulos"
+      "byUser": "Henkilökohtainen token"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3377,11 +3401,6 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
-    },
-    "securityState": {
-      "none": "ei",
-      "passed": "ok",
-      "blocked": "estetty"
     }
   },
   "playground": {
@@ -4113,7 +4132,9 @@
         "routing-llm": "Reitityksen LLM",
         "guardrail": "Turvareuna",
         "semantic-intent": "Semanttinen tarkoitus",
-        "call-config": "Kutsun määritys"
+        "call-config": "Kutsun määritys",
+        "decision-policy": "Päätöskäytäntö",
+        "ranking-decision": "Päätösmallin järjestys"
       },
       "passthrough": "Passthrough-välitys ei ole koskaan kelvollinen, kun yksityisyysvaatimukset ovat aktiivisina: se käyttää asiakkaan omaa tunnistetta, joten Routerly ei voi tietää sen suunnitelmaa, aluetta tai säilytystä. Vain tämän reitittimen omat mallit ovat kelvollisia.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
@@ -4192,22 +4213,17 @@
     "confirmDelete": "Poistetaanko MCP-palvelin \"{{name}}\"? Asiakkaat menettävät sen työkalut välittömästi.",
     "toolsOn": "{{on}} / {{total}} päällä",
     "notDiscovered": "Työkaluja ei ole vielä tunnistettu",
-    "noLimit": "Ei rajaa",
     "columns": {
       "name": "Server",
+      "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Kutsuraja",
-      "security": "Tietoturvaprofiili",
       "address": "Osoite"
     },
     "state": {
       "enabled": "On",
       "disabled": "Off",
-      "local": "Paikallinen",
-      "exposesHome": "Paljastaa Routerly-tietoja",
-      "commandMissing": "Komento puuttuu",
-      "dangerousEnv": "Sisältää muuttujia, jotka hylätään aina"
+      "local": "Paikallinen"
     },
     "scope": {
       "off": "Off",
@@ -4219,10 +4235,7 @@
       "saveFailed": "MCP-palvelinta ei voitu tallentaa.",
       "deleteFailed": "MCP-palvelinta ei voitu poistaa.",
       "discoverFailed": "Palvelimeen ei saatu yhteyttä.",
-      "mcp_stdio_command_not_allowed": "Tämä komento ei ole sallittujen komentojen luettelossa.",
-      "mcp_stdio_env_not_allowed": "Ympäristömuuttuja ei ole sallittu tälle komennolle.",
-      "mcp_stdio_unsupported_platform": "Paikalliset palvelimet eivät ole saatavilla Windows-järjestelmässä.",
-      "mcp_stdio_busy": "Liian monta paikallista prosessia on käynnissä. Yritä hetken kuluttua uudelleen."
+      "mcp_stdio_unsupported_platform": "Paikalliset palvelimet eivät ole saatavilla Windows-järjestelmässä."
     },
     "form": {
       "titleNew": "Lisää MCP-palvelin",
@@ -4253,77 +4266,22 @@
       "testing": "Testataan...",
       "testOk": "Yhteys toimii. Tarjolla olevat työkalut: {{count}}.",
       "command": "Komento",
-      "commandLine": "Mitä suoritetaan",
-      "commandRequired": "Valitse komento",
-      "commandMissing": "Tämä komento ei ole enää luettelossa: kutsut estetään. Valitse toinen.",
       "commandChanged": "Komento muuttui: tallenna ja suorita sitten ”Tunnista työkalut” uudelleen.",
-      "envHint": "Vain tämän komennon sallimat nimet. Arvot tallennetaan salattuina eikä niitä näytetä uudelleen; jätä arvo tyhjäksi säilyttääksesi sen.",
+      "envHint": "Arvot tallennetaan salattuina eikä niitä näytetä uudelleen; jätä arvo tyhjäksi säilyttääksesi sen.",
       "envName": "Muuttujan nimi",
       "envValue": "Muuttujan arvo",
-      "noEnv": "Tämä komento ei ota ympäristömuuttujia."
+      "noEnv": "Ei ympäristömuuttujia.",
+      "commandHint": "Routerly-koneella suoritettava ohjelma, esimerkiksi npx, node tai uvx.",
+      "args": "Argumentit",
+      "argsHint": "Yksi argumentti riviä kohden. Laita salaisuudet ympäristömuuttujiin: argumentit jäävät näkyviin.",
+      "addEnv": "Lisää muuttuja"
     },
-    "introServers": "MCP-palvelimet, joihin Routerly yhdistää asiakkaidesi puolesta. Ota työkalut käyttöön yksitellen luku- tai kirjoitusoikeudella; asiakkaat pääsevät niihin yhdyskäytävän kautta.",
     "fromCatalog": "Katalogista: {{name}}",
-    "noProfile": "Ei profiilia",
     "sections": {
       "general": "Yleiset",
       "headers": "Otsikot",
-      "limits": "Rajoitukset ja ajoitus",
-      "fixed": "Kiinteät arvot",
-      "security": "Tietoturva",
       "tools": "Työkalut",
       "env": "Ympäristömuuttujat"
-    },
-    "limitsDesc": "Kutsujen määrä on rajoitettu aikavälin tai liukuvan ikkunan mukaan; lasketaan onnistuneista kutsuista. Aikaraja ja vastauskatto suojaavat yhdyskäytävää hitailta tai liian suurilta palvelimilta.",
-    "fixed": {
-      "desc": "Määritetään Routerlyssä, ei muokattavissa täällä.",
-      "maxArgs": {
-        "name": "Argumentit",
-        "value": "Enintään 100 KB, tarkistetaan työkalun skeemaa vastaan."
-      },
-      "inflight": {
-        "name": "Samanaikaiset kutsut",
-        "value": "Enintään 10 palvelinta kohti"
-      },
-      "session": {
-        "name": "Yhteys",
-        "value": "Yksi lyhyt istunto kutakin kutsua kohden"
-      },
-      "redirects": {
-        "name": "Uudelleenohjaukset",
-        "value": "Ei seurata"
-      },
-      "network": {
-        "name": "Verkko",
-        "value": "Kaikki osoitteet sallittu (LAN, localhost, link-local)"
-      },
-      "maxGlobal": {
-        "name": "Paikalliset prosessit",
-        "value": "Enintään 20 samanaikaisesti kaikilla palvelimilla yhteensä"
-      },
-      "process": {
-        "name": "Prosessi",
-        "value": "Yksi kutsua kohden, suljetaan aliprosesseineen"
-      },
-      "shell": {
-        "name": "Komentotulkki",
-        "value": "Ei mitään: argumentit välitetään täsmälleen kirjoitetussa muodossa"
-      },
-      "env": {
-        "name": "Ympäristö",
-        "value": "Vain järjestelmän perusasetukset ja sallitut muuttujat"
-      }
-    },
-    "security": {
-      "desc": "Turvallisuusprofiili (Profiilit, Turvallisuus) tarkistaa palvelimelle lähetetyt argumentit ja sen palauttaman tekstin. Alla oleva työkalu voi käyttää toista profiilia.",
-      "profile": "Turvallisuusprofiili",
-      "none": "Ei profiilia",
-      "inherit": "Sama kuin palvelimella",
-      "toolProfile": "Työkalun {{name}} turvallisuusprofiili",
-      "missing": "Tätä profiilia ei enää ole: kutsut estetään, kunnes valitset toisen tai tyhjennät sen.",
-      "notApplicable": "Soveltaa: injektiotunnistus ja säännöt sallituille sanoille argumenteissa, säännöt sallituille sanoille tuloksessa. Ei sovellu MCP:lle: semanttiset, aihe- ja moderointitarkistukset (vaativat arvioijamallin), ohjeistusten prompt-injektio (ei ole järjestelmäpromptia) eikä henkilötietokäytännöt (argumentit ja tulokset kulkevat selväkielisinä).",
-      "needsProfilesRead": "vaatii profiles:read‑oikeuden muokkaamiseen",
-      "stdioRisk": "Tämä palvelin on ohjelma, joka toimii Routerly-koneella samalla käyttäjällä kuin palvelu: se voi lukea ja muuttaa kaikkea, mitä kyseinen käyttäjä voi."
     },
     "catalog": {
       "title": "Luettelo",
@@ -4335,10 +4293,11 @@
       "propose": "Listataan vain saavutetut ja testatut merkinnät. Ehdottaaksesi toista, avaa issue projektissa.",
       "applySuggested": "Ota ehdotetut työkalut käyttöön",
       "stdio": "Paikallinen komento (stdio)",
-      "stdioHint": "Ohjelma, jonka Routerly käynnistää omalla koneellaan.",
-      "stdioEmpty": "yhtään komentoa ei ole vielä sallittu. Koneen ylläpitäjä lisää sen komentotiedostoon.",
-      "stdioUnsupported": "ei saatavilla Windows-järjestelmässä.",
-      "stdioGuide": "Lue opas"
+      "stdioHint": "Ohjelma, jonka Routerly käynnistää omalla koneellaan."
+    },
+    "intro": "MCP-palvelimet, joihin Routerly yhdistää asiakkaidesi puolesta. Ota työkalut käyttöön yksitellen luku- tai kirjoitusoikeudella; asiakkaat pääsevät niihin yhdyskäytävän kautta.",
+    "security": {
+      "stdioRisk": "Tämä palvelin on ohjelma, joka toimii Routerly-koneella samalla käyttäjällä kuin palvelu: se voi lukea ja muuttaa kaikkea, mitä kyseinen käyttäjä voi."
     }
   },
   "mcpGateway": {
@@ -4401,7 +4360,6 @@
       "created": "Luotu",
       "expires": "Vanhenee",
       "lastUsed": "Viimeksi käytetty",
-      "scope": "Laajuus ja rajoitus",
       "never": "ei koskaan",
       "neverUsed": "ei koskaan käytetty",
       "expired": "Vanhentunut",
@@ -4418,10 +4376,17 @@
       "expiryHint": "Jätä tyhjäksi, jos salaisuus ei koskaan vanhene.",
       "narrow": "Rajoita tämän salaisuuden käyttö tiettyihin työkaluihin",
       "noTools": "Gateway ei vielä tarjoa työkaluja.",
-      "limitsHint": "Lasketaan vain tälle salaisuudelle; palvelimen raja on myös voimassa, ja tiukempi raja ratkaisee.",
+      "limitsHint": "Lasketaan vain tälle salaisuudelle.",
       "create": "Luo salaisuus",
       "shownOnce": "Kopioi salaisuus nyt. Sitä ei näytetä uudelleen: tallennamme vain hajautusarvon, joten kadonnut salaisuus on korvattava.",
-      "done": "Valmis"
+      "done": "Valmis",
+      "scopeColumn": "Laajuus",
+      "limitsColumn": "Rajat (käytetty)",
+      "noLimits": "Ei rajaa",
+      "edit": "Muokkaa",
+      "editTitle": "Salaisuus: {{name}}",
+      "editSubtitle": "Yhdyskäytävän \"{{name}}\" tunnistetieto {{snippet}}…. Sen arvoa ei voi näyttää eikä muuttaa.",
+      "notFound": "Salaisuutta ei löytynyt."
     },
     "connect": {
       "desc": "Ohjaa MCP-asiakas päätepisteeseen ja lähetä salaisuus Authorization-otsakkeessa. Kokeile ensin esimerkkipalvelimella (katso opas).",
@@ -4454,8 +4419,6 @@
       },
       "noRouters": "Ei routereita",
       "noLimits": "Ei rajoja: tämä ryhmä ei estä mitään",
-      "used": "käytetty: {{used}}",
-      "reached": "Raja saavutettu",
       "edit": "Muokkaa",
       "delete": "Poista",
       "deleteConfirm": "Poista kulutusryhmä \"{{name}}\"? Sen routerit eivät enää ole sen rajoituksen alaisia.",

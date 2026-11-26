@@ -131,14 +131,21 @@
         "period": "Időszak",
         "rolling": "Gördülő"
       },
+      "errors": {
+        "value": "Adjon meg 0-nál nagyobb számot, vagy távolítsa el a korlátot.",
+        "amount": "Adjon meg 0-nál nagyobb egész számot."
+      },
       "fmt": {
         "requests": "{{value}} kérés",
         "inputTokens": "{{value}} bemeneti token",
         "outputTokens": "{{value}} kimeneti token",
         "totalTokens": "{{value}} összes token",
-        "everyRolling": "{{metric}} minden {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} minden {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "felhasznált: {{used}}",
+      "reached": "Limit elérve",
+      "resets": "visszaáll: {{date}}"
     },
     "savings": {
       "title": "Amit az útválasztás megtakarított",
@@ -218,7 +225,8 @@
         "fairness": "Méltányosság Szabályzat",
         "cheapest": "Legolcsóbb Szabályzat",
         "model-preference": "Modell Preferencia Szabályzat",
-        "quota-first": "Quota-first szabály"
+        "quota-first": "Quota-first szabály",
+        "decision": "Döntési szabályzat"
       },
       "descriptions": {
         "context": "Modellek pontozása az elérhető kontextusablak alapján. 0-t rendel azokhoz a modellekhez, amelyek kontextusablaka kisebb az becsült kéréshossznál, megelőzve a csonkítási hibákat.",
@@ -232,7 +240,8 @@
         "budget-remaining": "Modellek pontozása a maradék költségvetési tartalék alapján az összes konfigurált korlát között. Azokat a modelleket részesíti előnyben, amelyeknek több hely van az küszöbértékei előtt, proaktívan terítve a fogyasztást.",
         "semantic-intent": "A kérést szemantikai szándék szerint osztályozza beágyazásokkal, majd az adott szándékra leképezett modellekre korlátozza a jelöltkészletet. A magabiztos egyezések kemény szűrőzésűek; a kétértelmű egyezések az első 2 készletet egyesítik; az ismeretlen kérések az összes jelöltet átmennek.",
         "model-preference": "Amikor az ügyfél egy adott modellt kér (nem routerly/ada), egy konfigurálható bónusz-pontszámot ad az adott modellnek. Ha semmilyen preferencia nincs kifejezve, a szabályzat tartózkodik. A lista pozíciója azt szabályozza, hogy a preferencia mennyire súlyozódik más szabályzatokkal szemben.",
-        "quota-first": "Előnyben részesíti azokat a modelleket, amelyek kapcsolatának még van ingyenes kerete. Ha elfogy, a modell az alappontszámot kapja, vagy csak végső esetben próbálkozik vele."
+        "quota-first": "Előnyben részesíti azokat a modelleket, amelyek kapcsolatának még van ingyenes kerete. Ha elfogy, a modell az alappontszámot kapja, vagy csak végső esetben próbálkozik vele.",
+        "decision": "Egy döntési modell minden jelöltet pontoz a kérés alapján. Ha bizonytalan vagy nem válaszol, a szabályzat nem avatkozik be."
       },
       "selectModel": "Modell kiválasztása",
       "context": {
@@ -260,7 +269,12 @@
         "minSamples": "Minimális mintaszám",
         "pseudoCounts": "Pszeudo-számlálók",
         "yes": "igen",
-        "no": "nem"
+        "no": "nem",
+        "mode": "Mód",
+        "modeModels": "Modellek",
+        "model": "Modell",
+        "timeoutMs": "Maximum várakozás (ms)",
+        "minConfidence": "Minimális bizonyosság"
       },
       "quotaFirst": {
         "onExhausted": "Ha az ingyenes keret kimerült",
@@ -523,12 +537,27 @@
       "noChange": "Nincs változás az előző lépéshez képest",
       "changesFromPrevious": "Változások az előző lépéshez képest",
       "decisionBy": "Rangsorolás: döntési modell {{model}}, bizalom {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Döntési modell",
       "decisionDefault": "Alapértelmezett algoritmus alkalmazva: {{reason}}",
       "decisionReason": {
         "unavailable": "a döntési modell nem válaszolt ({{message}})",
         "uncertain": "a döntési modell túl bizonytalan volt (bizalom {{confidence}}%)",
         "skipped": "a döntési modellt nem kérdezte meg ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "nincs beállított döntési modell",
+        "not_found": "a modell nem található",
+        "not_decision_model": "a modell nem döntési modell",
+        "privacy_ineligible": "az adatvédelmi követelmények kizárták",
+        "timeout": "lejárt az időkorlát",
+        "unreachable": "a szolgáltatás nem érhető el",
+        "upstream_error": "a szolgáltató hibával válaszolt",
+        "unusable_answer": "a válasz nem használható",
+        "few_candidates": "kettőnél kevesebb jelölt, nincs mit eldönteni",
+        "too_many_candidates": "több mint {{max}} jelölt",
+        "no_signal": "egyik szabályzat sem különbözteti meg a jelölteket"
+      },
+      "providerError": "A szolgáltató válasza"
     },
     "rankingAlgorithm": {
       "title": "Rangsorolási algoritmus",
@@ -1740,9 +1769,6 @@
         "moderationFallback": "Tartalék moderáláskor",
         "moderationFallbackHint": "Ha egy szolgáltató tartalmi irányelvek miatt elutasít egy kérést (hibával vagy elutasítási jelöléssel a válaszban), a router egy másik modelljét próbálja meg egy másik szolgáltatónál (legfeljebb kettőt). Ki: a kliens az eredeti elutasítást kapja. Az elutasított prompt a helyettesítő modellhez kerül.",
         "moderationFallbackToggle": "Modellváltás moderálási elutasításkor",
-        "honorRequestedModel": "Az ügyfél által választott modell",
-        "honorRequestedModelHint": "Egyes kliensek a felhasználónak engedik kiválasztani a modellt, például a Claude Desktop Cowork választója. Be: a kérés pontosan ahhoz a modellhez megy, amelyet az ügyfél választott, ha az szerepel ennek a Routernek a modelljei között; különben az ügyfél \"model not available\" hibát kap. Ki: az útválasztás választ modellt, és az ügyfél választása csak akkor számít, ha az útválasztási profil a 'Modell Preferencia Szabályzat'-ot használja. A \"routerly/ada\" esetén az útválasztás mindig választ.",
-        "honorRequestedModelToggle": "Mindig használja az ügyfél által választott modellt",
         "keepModelInToolLoop": "Ugyanaz a modell eszközhasználat közben",
         "keepModelInToolLoopHint": "Amikor a modell eszközt használ (például webkeresést), az ügyfél futtatja azt és visszaküldi az eredményt új kérésként, így egy válasz több fordulót is igénybe vehet. Be: minden forduló abba a modellbe megy, amelyet az első fordulóban választottak, az útválasztás nem fut újra, így a válasz nem vált modellt menet közben és gyorsabb. Ha az a modell már nem érhető el, az útválasztás újra dönt. Ki: minden fordulót újra útválasztanak, és esetleg más modell válaszol.",
         "keepModelInToolLoopToggle": "Ugyanaz a modell minden fordulóban",
@@ -2608,7 +2634,7 @@
         "timeout": "Időtúllépés",
         "timeoutHint": "(ms, opcionális — alapértelmezett 60000)",
         "notSet": "Nincs beállítva",
-        "decisionHint": "A szolgáltató ára nincs közzétéve, ezért a mezők nem kötelezők. Üresen hagyva az ár nem követett: a hívásoknak nincs áruk.",
+        "decisionHint": "Üresen hagyva az ár nem követett: a hívásoknak nincs áruk.",
         "untracked": "Az ár nem követett",
         "untrackedHint": "Közzétett ár nélküli virtuális modellekhez (például az OmniRoute aliasai). Nem azonos az ingyenessel (0).",
         "untrackedLimits": "A modell hívásainak nincs ára, és nem számítanak a költséghatárokba. A token- és kérésenkénti korlátok továbbra is érvényesek."
@@ -3347,9 +3373,7 @@
       "cost": "Cost",
       "gateway": "Átjáró",
       "anonymous": "Névtelen",
-      "byUser": "Személyes token",
-      "security": "Biztonság: {{request}} / {{response}}",
-      "securityHint": "Biztonsági profil {{profile}}: argumentumok / eredmény"
+      "byUser": "Személyes token"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3377,11 +3401,6 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
-    },
-    "securityState": {
-      "none": "nincs",
-      "passed": "ok",
-      "blocked": "blokkolva"
     }
   },
   "playground": {
@@ -4113,7 +4132,9 @@
         "routing-llm": "Routing LLM",
         "guardrail": "Védősín",
         "semantic-intent": "Szemantikai szándék",
-        "call-config": "Hívás konfiguráció"
+        "call-config": "Hívás konfiguráció",
+        "decision-policy": "Döntési szabályzat",
+        "ranking-decision": "Rangsorolás döntési modellel"
       },
       "passthrough": "Passthrough továbbítás akkor sem jogosult, ha adatvédelmi követelmények aktívak: az ügyfél saját hitelesítő adatait használja, így a Routerly nem ismeri a terveit, régióját vagy megtartását. Csak ennek a routernek a saját modelljei jogosultak.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
@@ -4192,22 +4213,17 @@
     "confirmDelete": "Eltávolítja az MCP szervert: \"{{name}}\"? Az ügyfelek azonnal elveszítik az eszközeit.",
     "toolsOn": "{{on}} / {{total}} bekapcsolva",
     "notDiscovered": "Az eszközök még nincsenek felfedezve",
-    "noLimit": "Nincs limit",
     "columns": {
       "name": "Server",
+      "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Híváslimit",
-      "security": "Biztonsági profil",
       "address": "Cím"
     },
     "state": {
       "enabled": "On",
       "disabled": "Off",
-      "local": "Helyi",
-      "exposesHome": "Routerly-adatokat tesz elérhetővé",
-      "commandMissing": "Hiányzó parancs",
-      "dangerousEnv": "Mindig elutasított változókat sorol fel"
+      "local": "Helyi"
     },
     "scope": {
       "off": "Off",
@@ -4219,10 +4235,7 @@
       "saveFailed": "Nem sikerült elmenteni az MCP szervert.",
       "deleteFailed": "Nem sikerült eltávolítani az MCP szervert.",
       "discoverFailed": "A szerver nem elérhető.",
-      "mcp_stdio_command_not_allowed": "Ez a parancs nincs az engedélyezett parancsok listájában.",
-      "mcp_stdio_env_not_allowed": "Egy környezeti változó nem engedélyezett ennél a parancsnál.",
-      "mcp_stdio_unsupported_platform": "A helyi kiszolgálók Windows rendszeren nem érhetők el.",
-      "mcp_stdio_busy": "Túl sok helyi folyamat fut. Próbálja újra rövidesen."
+      "mcp_stdio_unsupported_platform": "A helyi kiszolgálók Windows rendszeren nem érhetők el."
     },
     "form": {
       "titleNew": "MCP szerver hozzáadása",
@@ -4253,77 +4266,22 @@
       "testing": "Tesztelés...",
       "testOk": "A kapcsolat működik. Elérhető eszközök: {{count}}.",
       "command": "Parancs",
-      "commandLine": "Mi fut le",
-      "commandRequired": "Válasszon parancsot",
-      "commandMissing": "Ez a parancs már nincs a listában: a hívások le vannak tiltva. Válasszon másikat.",
       "commandChanged": "A parancs megváltozott: mentsen, majd futtassa újra: „Eszközök felfedezése”.",
-      "envHint": "Csak a parancs által engedélyezett nevek. Az értékek titkosítva tárolódnak, és többé nem jelennek meg; a megtartáshoz hagyja üresen az értéket.",
+      "envHint": "Az értékek titkosítva tárolódnak, és többé nem jelennek meg; a megtartáshoz hagyja üresen az értéket.",
       "envName": "Változó neve",
       "envValue": "Változó értéke",
-      "noEnv": "Ez a parancs nem fogad környezeti változókat."
+      "noEnv": "Nincsenek környezeti változók.",
+      "commandHint": "A Routerly gépén futtatandó program, például npx, node vagy uvx.",
+      "args": "Argumentumok",
+      "argsHint": "Soronként egy argumentum. A titkokat környezeti változókba tegye: az argumentumok láthatók maradnak.",
+      "addEnv": "Változó hozzáadása"
     },
-    "introServers": "Azok az MCP szerverek, amelyeket a Routerly az ügyfeleid nevében ér el. Kapcsold be az eszközeiket egyenként, olvasásra vagy írásra; az ügyfelek egy átjárón keresztül érik el azokat.",
     "fromCatalog": "A katalógusból: {{name}}",
-    "noProfile": "Nincs profil",
     "sections": {
       "general": "Általános",
       "headers": "Fejlécek",
-      "limits": "Korlátok és időkorlátok",
-      "fixed": "Rögzített értékek",
-      "security": "Biztonság",
       "tools": "Eszközök",
       "env": "Környezeti változók"
-    },
-    "limitsDesc": "Hívások korlátozása periódusonként vagy gördülő ablakban, a sikeres hívások alapján számolva. Az időkorlát és a válaszkorlát megvédik az átjárót a lassú vagy túl nagy választ adó szerverektől.",
-    "fixed": {
-      "desc": "A Routerly állítja be, itt nem konfigurálható.",
-      "maxArgs": {
-        "name": "Argumentumok",
-        "value": "Legfeljebb 100 KB, az eszköz sémája alapján ellenőrizve"
-      },
-      "inflight": {
-        "name": "Párhuzamos hívások",
-        "value": "Szerverenként legfeljebb 10"
-      },
-      "session": {
-        "name": "Kapcsolat",
-        "value": "Hívásonként egy rövid munkamenet"
-      },
-      "redirects": {
-        "name": "Átirányítások",
-        "value": "Sosem követjük"
-      },
-      "network": {
-        "name": "Hálózat",
-        "value": "Minden cím engedélyezett (LAN, localhost, link-local)"
-      },
-      "maxGlobal": {
-        "name": "Helyi folyamatok",
-        "value": "Egyszerre legfeljebb 20 fut, az összes kiszolgálón együtt"
-      },
-      "process": {
-        "name": "Folyamat",
-        "value": "Hívásonként egy, a gyermekfolyamataival együtt zárul le"
-      },
-      "shell": {
-        "name": "Parancsértelmező",
-        "value": "Nincs: az argumentumok pontosan a leírt formában kerülnek átadásra"
-      },
-      "env": {
-        "name": "Környezet",
-        "value": "Csak a rendszer alapértékei és az engedélyezett változók"
-      }
-    },
-    "security": {
-      "desc": "Egy biztonsági profil (Profilok, Biztonság) ellenőrzi a szervernek küldött argumentumokat és a visszaadott szöveget. Az alábbi eszköz egy másik profilt is használhat.",
-      "profile": "Biztonsági profil",
-      "none": "Nincs profil",
-      "inherit": "Ugyanaz, mint a szerveré",
-      "toolProfile": "A {{name}} biztonsági profilja",
-      "missing": "Ez a profil már nem létezik: a hívások blokkolva vannak, amíg nem választasz másikat, vagy nem törlöd.",
-      "notApplicable": "Alkalmazva: injekció felismerés és reguláris kifejezés szabályok az argumentumokon, reguláris kifejezés szabályok az eredményen. Nem vonatkozik MCP-re: szemantikus, témakör és moderációs ellenőrzések (ehhez bíró modell szükséges), prompt injekció utasításokkal (nincs system prompt) és PII szabályzatok (argumentumok és eredmények titkosítatlanul mennek át).",
-      "needsProfilesRead": "a módosításhoz szükséges a profiles:read jogosultság",
-      "stdioRisk": "Ez a kiszolgáló egy program, amely a Routerly gépén a szolgáltatással azonos felhasználóként fut: mindent olvashat és módosíthat, amit az a felhasználó."
     },
     "catalog": {
       "title": "Katalógus",
@@ -4335,10 +4293,11 @@
       "propose": "Csak azok a bejegyzések szerepelnek, amelyeket elértek és teszteltek. Ha egy másikat javasolnál, nyiss egy issue-t a projekthez.",
       "applySuggested": "Kapcsold be a javasolt eszközöket",
       "stdio": "Helyi parancs (stdio)",
-      "stdioHint": "Egy program, amelyet a Routerly a saját gépén indít el.",
-      "stdioEmpty": "még egyetlen parancs sincs engedélyezve. A gép rendszergazdája veszi fel a parancsfájlba.",
-      "stdioUnsupported": "Windows rendszeren nem érhető el.",
-      "stdioGuide": "Útmutató elolvasása"
+      "stdioHint": "Egy program, amelyet a Routerly a saját gépén indít el."
+    },
+    "intro": "Azok az MCP szerverek, amelyeket a Routerly az ügyfeleid nevében ér el. Kapcsold be az eszközeiket egyenként, olvasásra vagy írásra; az ügyfelek egy átjárón keresztül érik el azokat.",
+    "security": {
+      "stdioRisk": "Ez a kiszolgáló egy program, amely a Routerly gépén a szolgáltatással azonos felhasználóként fut: mindent olvashat és módosíthat, amit az a felhasználó."
     }
   },
   "mcpGateway": {
@@ -4401,7 +4360,6 @@
       "created": "Létrehozva",
       "expires": "Lejár",
       "lastUsed": "Legutóbb használva",
-      "scope": "Hatókör és korlátozás",
       "never": "soha",
       "neverUsed": "soha nem használt",
       "expired": "Lejárt",
@@ -4418,10 +4376,17 @@
       "expiryHint": "Hagyja üresen, ha a titok soha nem jár le.",
       "narrow": "Korlátozza ezt a titkot bizonyos eszközökre",
       "noTools": "Az átjáró még nem kínál eszközöket.",
-      "limitsHint": "Csak ehhez a titokhoz számít; a szerver korlátja is érvényes, és a szigorúbb érvényesül.",
+      "limitsHint": "Csak ehhez a titokhoz számít.",
       "create": "Titok létrehozása",
       "shownOnce": "Másold le a titkot most. Nem lesz újra megjelenítve: csak a hash kerül tárolásra, így elvesztett titkot cserélni kell.",
-      "done": "Kész"
+      "done": "Kész",
+      "scopeColumn": "Hatókör",
+      "limitsColumn": "Korlátok (felhasznált)",
+      "noLimits": "Nincs korlát",
+      "edit": "Szerkesztés",
+      "editTitle": "Titok: {{name}}",
+      "editSubtitle": "A(z) \"{{name}}\" gateway {{snippet}}… hitelesítő adata. Az értéke nem jeleníthető meg és nem módosítható.",
+      "notFound": "A titok nem található."
     },
     "connect": {
       "desc": "Állítsd be az MCP klienst az endpointra, és küldd el a titkot az Authorization fejlécben. Először próbáld ki a példa szerverrel (lásd az útmutatót).",
@@ -4454,8 +4419,6 @@
       },
       "noRouters": "Nincsenek routerek",
       "noLimits": "Nincsenek limitek: ez a csoport semmit sem korlátoz",
-      "used": "felhasznált: {{used}}",
-      "reached": "Limit elérve",
       "edit": "Szerkesztés",
       "delete": "Törlés",
       "deleteConfirm": "Törölni szeretnéd a(z) \"{{name}}\" kiadási csoportot? A hozzá tartozó routerek többé nem lesznek általa korlátozva.",

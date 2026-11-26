@@ -1,21 +1,22 @@
+import { mkdir } from 'node:fs/promises'
+import { delimiter, dirname, join } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { getDefaultEnvironment } from '@modelcontextprotocol/sdk/client/stdio.js'
 import type { McpDiscoveredTool, McpServerConfig } from '@routerly/shared'
 import { decryptCredential } from '../../../lib/crypto-cred.js'
-import { allowedEnv, ensureCwd, readStdioCommands, stdioSupported } from './stdio-commands.js'
-import { StdioBusyError, StdioProcessTransport } from './stdio-transport.js'
+import { CONFIG_PATHS } from '../../../lib/paths.js'
+import { StdioProcessTransport } from './stdio-transport.js'
 
 export class UpstreamError extends Error {
   /** Last output of a local process on stderr: only for whoever is testing the server, never logged. */
   stderr?: string
 }
 
-/** Routerly refused to start the server: nothing ran. */
+/** Routerly cannot start the server here: nothing ran. */
 export class UpstreamBlockedError extends UpstreamError {
-  constructor(readonly code: 'mcp_stdio_command_not_allowed' | 'mcp_stdio_env_not_allowed' | 'mcp_stdio_unsupported_platform' | 'mcp_stdio_busy', message: string) {
-    super(message)
-  }
+  readonly code = 'mcp_stdio_unsupported_platform'
+  constructor() { super('Local (stdio) MCP servers are not available on Windows.') }
 }
 
 /**
@@ -28,20 +29,25 @@ const noRedirectFetch: typeof fetch = (input, init) => fetch(input, { ...init, r
 const decrypted = (values: Record<string, string> = {}) =>
   Object.fromEntries(Object.entries(values).map(([k, v]) => [k, decryptCredential(v)]))
 
-/** A local process: command from the machine's file, minimal environment, no shell. */
+/**
+ * The service's own PATH (systemd, launchd) often lacks the folder of `node`, `npm` and `npx`
+ * (nvm installs): the one the service runs on goes first.
+ */
+const pathWithNode = (path = '') => [dirname(process.execPath), path].filter(Boolean).join(delimiter)
+
+/** A local process: no shell, the SDK's minimal environment plus the server's own variables, its own cwd. */
 async function stdioTransport(server: McpServerConfig): Promise<{ transport: StdioProcessTransport; secrets: string[] }> {
-  if (!stdioSupported()) throw new UpstreamBlockedError('mcp_stdio_unsupported_platform', 'Local (stdio) MCP servers are not available on Windows.')
-  const command = (await readStdioCommands()).find((c) => c.id === server.stdio?.commandId)
-  if (!command) throw new UpstreamBlockedError('mcp_stdio_command_not_allowed', `Command "${server.stdio?.commandId}" of MCP server "${server.id}" is not in the list of allowed commands.`)
+  // ponytail: Windows has no POSIX process groups, so a whole process tree could not be closed.
+  if (process.platform === 'win32') throw new UpstreamBlockedError()
   const env = decrypted(server.stdio?.env)
-  const allowed = allowedEnv(command)
-  const refused = Object.keys(env).find((n) => !allowed.includes(n))
-  if (refused) throw new UpstreamBlockedError('mcp_stdio_env_not_allowed', `Environment variable ${refused} is not allowed for command "${command.id}".`)
+  const base = getDefaultEnvironment()
+  const cwd = join(CONFIG_PATHS.data, 'mcp-stdio', server.id)
+  await mkdir(cwd, { recursive: true, mode: 0o700 })
   const transport = new StdioProcessTransport({
-    command: command.command,
-    args: command.args,
-    env: { ...getDefaultEnvironment(), ...env },
-    cwd: await ensureCwd(command, server.id),
+    command: server.stdio!.command,
+    args: server.stdio!.args,
+    env: { ...base, PATH: pathWithNode(base['PATH']), ...env },
+    cwd,
     // Room for the JSON-RPC envelope and the tool list: the response cap is checked on the result.
     maxBufferSize: Math.max(server.maxResponseBytes * 2, 2_000_000),
   })
@@ -58,7 +64,6 @@ async function withUpstream<T>(server: McpServerConfig, fn: (c: Client) => Promi
     await client.connect(transport as Parameters<typeof client.connect>[0], { timeout: server.timeoutMs })
     return await fn(client)
   } catch (err) {
-    if (err instanceof StdioBusyError) throw new UpstreamBlockedError('mcp_stdio_busy', err.message)
     const cause = local?.transport.failure ?? (err as Error)
     const failed = new UpstreamError(`Upstream MCP server "${server.id}" failed: ${cause.message.slice(0, 200)}`)
     if (local) {

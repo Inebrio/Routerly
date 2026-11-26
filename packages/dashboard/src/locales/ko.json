@@ -131,14 +131,21 @@
         "period": "기간",
         "rolling": "롤링"
       },
+      "errors": {
+        "value": "0보다 큰 숫자를 입력하거나 한도를 삭제하세요.",
+        "amount": "0보다 큰 정수를 입력하세요."
+      },
       "fmt": {
         "requests": "{{value}}개 요청",
         "inputTokens": "{{value}}개 입력 토큰",
         "outputTokens": "{{value}}개 출력 토큰",
         "totalTokens": "{{value}}개 전체 토큰",
-        "everyRolling": "{{metric}} 매 {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} 매 {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "사용됨: {{used}}",
+      "reached": "한도 도달",
+      "resets": "{{date}}에 초기화"
     },
     "savings": {
       "title": "라우팅이 절약한 비용",
@@ -218,7 +225,8 @@
         "fairness": "공정성 정책",
         "cheapest": "가장 저렴한 정책",
         "model-preference": "모델 기본 설정 정책",
-        "quota-first": "quota-first 정책"
+        "quota-first": "quota-first 정책",
+        "decision": "결정 정책"
       },
       "descriptions": {
         "context": "사용 가능한 문맥 윈도우를 기반으로 모델에 점수를 매깁니다. 문맥 윈도우가 예상 요청 길이보다 작은 모델에 0을 할당하여 잘림 오류를 방지합니다.",
@@ -232,7 +240,8 @@
         "budget-remaining": "모든 구성된 제한에 걸친 남은 예산 여유를 기반으로 모델에 점수를 매깁니다. 임계값에 도달하기 전에 더 많은 여유가 있는 모델을 선호하므로 소비를 사전에 분산합니다.",
         "semantic-intent": "임베딩을 사용하여 의미론적 의도로 요청을 분류하고 후보자 풀을 해당 의도로 매핑된 모델로 제한합니다. 신뢰도가 높은 일치는 풀을 하드 필터합니다. 모호한 일치는 상위 2개 풀을 병합합니다. 알 수 없는 요청은 모든 후보를 통과시킵니다.",
         "model-preference": "클라이언트가 특정 모델을 요청할 때(routerly/ada 아님) 해당 모델에 구성 가능한 보너스 점수를 부여합니다. 기본 설정이 표현되지 않으면 정책은 기권합니다. 리스트의 위치는 기본 설정이 다른 정책에 대해 얼마나 많은 무게를 가지는지를 제어합니다.",
-        "quota-first": "연결에 무료 할당량이 남아 있는 모델을 우선합니다. 소진되면 모델은 기본 점수를 받거나 마지막 수단으로만 시도됩니다."
+        "quota-first": "연결에 무료 할당량이 남아 있는 모델을 우선합니다. 소진되면 모델은 기본 점수를 받거나 마지막 수단으로만 시도됩니다.",
+        "decision": "결정 모델이 요청에 대해 각 후보를 평가합니다. 확신이 없거나 응답하지 않으면 정책은 개입하지 않습니다."
       },
       "selectModel": "모델 선택",
       "context": {
@@ -260,7 +269,12 @@
         "minSamples": "최소 샘플 수",
         "pseudoCounts": "의사 카운트",
         "yes": "예",
-        "no": "아니요"
+        "no": "아니요",
+        "mode": "모드",
+        "modeModels": "모델",
+        "model": "모델",
+        "timeoutMs": "최대 대기 시간(ms)",
+        "minConfidence": "최소 신뢰도"
       },
       "quotaFirst": {
         "onExhausted": "무료 할당량 소진 시",
@@ -523,12 +537,27 @@
       "noChange": "이전 단계에서 변경 없음",
       "changesFromPrevious": "이전 단계에서 변경된 내용",
       "decisionBy": "결정 모델 {{model}}에 의해 순위화됨, 신뢰도 {{confidence}}%, {{ms}} ms",
+      "decisionCall": "결정 모델",
       "decisionDefault": "기본 알고리즘 적용: {{reason}}",
       "decisionReason": {
         "unavailable": "결정 모델이 응답하지 않았습니다 ({{message}})",
         "uncertain": "결정 모델이 너무 불확실했습니다 (신뢰도 {{confidence}}%)",
         "skipped": "결정 모델에 묻지 않았습니다 ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "구성된 의사결정 모델이 없습니다",
+        "not_found": "모델을 찾을 수 없습니다",
+        "not_decision_model": "이 모델은 의사결정 모델이 아닙니다",
+        "privacy_ineligible": "개인정보 보호 요구 사항으로 제외됨",
+        "timeout": "시간 초과",
+        "unreachable": "서비스에 연결할 수 없습니다",
+        "upstream_error": "공급자가 오류로 응답했습니다",
+        "unusable_answer": "응답을 사용할 수 없습니다",
+        "few_candidates": "후보가 둘 미만이라 판정할 것이 없습니다",
+        "too_many_candidates": "후보가 {{max}}개를 넘습니다",
+        "no_signal": "후보를 구별하는 정책이 없습니다"
+      },
+      "providerError": "공급자 응답"
     },
     "rankingAlgorithm": {
       "title": "순위 알고리즘",
@@ -1740,9 +1769,6 @@
         "moderationFallback": "모더레이션 폴백",
         "moderationFallbackHint": "공급자가 콘텐츠 정책을 이유로 요청을 거부하면(오류 또는 응답 내 거부 표시), 이 라우터의 다른 공급자 모델을 시도합니다(최대 2개). 끔: 클라이언트는 원래 거부를 받습니다. 거부된 프롬프트는 대체 모델로 전송됩니다.",
         "moderationFallbackToggle": "모더레이션 거부 시 모델 전환",
-        "honorRequestedModel": "클라이언트가 선택한 모델",
-        "honorRequestedModelHint": "일부 클라이언트는 사용자가 모델을 선택할 수 있게 합니다(예: Claude Desktop Cowork의 선택기). 켜짐: 요청은 클라이언트가 선택한 정확한 모델로 전달됩니다(해당 모델이 이 라우터의 모델 목록에 있을 경우). 그렇지 않으면 클라이언트는 '모델을 사용할 수 없음' 오류를 받습니다. 꺼짐: 라우팅이 모델을 선택하며, 클라이언트의 선택은 라우팅 프로필이 '모델 기본 설정 정책'을 사용하는 경우에만 적용됩니다. 'routerly/ada'는 항상 라우팅이 선택합니다.",
-        "honorRequestedModelToggle": "클라이언트가 선택한 모델을 항상 사용",
         "keepModelInToolLoop": "툴 사용 중 동일한 모델 유지",
         "keepModelInToolLoopHint": "모델이 도구(예: 웹 검색)를 사용할 때, 클라이언트가 도구를 실행하고 그 결과를 새 요청으로 되돌려 보내므로 하나의 응답이 여러 라운드에 걸쳐 진행될 수 있습니다. 켜짐: 최초에 선택된 모델에게 모든 라운드가 전달되어 다시 라우팅하지 않으므로 응답 도중 모델이 바뀌지 않고 처리 속도가 빠릅니다. 해당 모델을 더 이상 사용할 수 없으면 라우팅이 다시 선택합니다. 꺼짐: 각 라운드마다 다시 라우팅되어 다른 모델이 응답할 수 있습니다.",
         "keepModelInToolLoopToggle": "각 라운드마다 동일한 모델 유지",
@@ -2608,7 +2634,7 @@
         "timeout": "타임아웃",
         "timeoutHint": "(ms, 선택 사항 — 기본값 60000)",
         "notSet": "설정 안 함",
-        "decisionHint": "이 제공자의 가격은 공개되어 있지 않으므로 입력란은 선택 사항입니다. 비워 두면 가격을 추적하지 않으며 호출에 가격이 매겨지지 않습니다.",
+        "decisionHint": "비워 두면 가격을 추적하지 않으며 호출에 가격이 매겨지지 않습니다.",
         "untracked": "가격 추적 안 함",
         "untrackedHint": "공개된 가격이 없는 가상 모델(예: OmniRoute 별칭)용입니다. 무료(0)와는 다릅니다.",
         "untrackedLimits": "이 모델에 대한 호출에는 가격이 매겨지지 않으며 비용 한도에 포함되지 않습니다. 토큰 및 요청 한도는 계속 적용됩니다."
@@ -3347,9 +3373,7 @@
       "cost": "Cost",
       "gateway": "게이트웨이",
       "anonymous": "익명",
-      "byUser": "개인 토큰",
-      "security": "보안: {{request}} / {{response}}",
-      "securityHint": "보안 프로필 {{profile}}: 인수 / 결과"
+      "byUser": "개인 토큰"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3377,11 +3401,6 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
-    },
-    "securityState": {
-      "none": "없음",
-      "passed": "통과",
-      "blocked": "차단됨"
     }
   },
   "playground": {
@@ -4113,7 +4132,9 @@
         "routing-llm": "라우팅 LLM",
         "guardrail": "가드레일",
         "semantic-intent": "의미적 의도",
-        "call-config": "호출 구성"
+        "call-config": "호출 구성",
+        "decision-policy": "결정 정책",
+        "ranking-decision": "결정 모델 순위"
       },
       "passthrough": "Passthrough 전달은 프라이버시 요구 사항이 활성화된 동안 절대 적격하지 않습니다: 클라이언트 자신의 자격 증명을 사용하므로 Routerly는 플랜, 리전 또는 보존을 알 수 없습니다. 이 라우터의 자체 모델만 적격합니다.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
@@ -4192,22 +4213,17 @@
     "confirmDelete": "MCP 서버 \"{{name}}\"을(를) 삭제하시겠습니까? 클라이언트는 즉시 해당 도구를 사용할 수 없습니다.",
     "toolsOn": "{{total}}개 중 {{on}}개 켜짐",
     "notDiscovered": "아직 도구가 탐색되지 않음",
-    "noLimit": "제한 없음",
     "columns": {
       "name": "Server",
+      "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "호출 제한",
-      "security": "보안 프로필",
       "address": "주소"
     },
     "state": {
       "enabled": "On",
       "disabled": "Off",
-      "local": "로컬",
-      "exposesHome": "Routerly 데이터 노출",
-      "commandMissing": "명령 없음",
-      "dangerousEnv": "항상 거부되는 변수가 포함되어 있음"
+      "local": "로컬"
     },
     "scope": {
       "off": "Off",
@@ -4219,10 +4235,7 @@
       "saveFailed": "MCP 서버를 저장할 수 없습니다.",
       "deleteFailed": "MCP 서버를 삭제할 수 없습니다.",
       "discoverFailed": "서버에 연결할 수 없습니다.",
-      "mcp_stdio_command_not_allowed": "이 명령은 허용된 명령 목록에 없습니다.",
-      "mcp_stdio_env_not_allowed": "이 명령에 허용되지 않는 환경 변수가 있습니다.",
-      "mcp_stdio_unsupported_platform": "Windows에서는 로컬 서버를 사용할 수 없습니다.",
-      "mcp_stdio_busy": "실행 중인 로컬 프로세스가 너무 많습니다. 잠시 후 다시 시도하세요."
+      "mcp_stdio_unsupported_platform": "Windows에서는 로컬 서버를 사용할 수 없습니다."
     },
     "form": {
       "titleNew": "MCP 서버 추가",
@@ -4253,77 +4266,22 @@
       "testing": "테스트 중...",
       "testOk": "연결이 정상입니다. 제공되는 도구: {{count}}.",
       "command": "명령",
-      "commandLine": "실행되는 내용",
-      "commandRequired": "명령을 선택하세요",
-      "commandMissing": "이 명령은 더 이상 목록에 없어 호출이 차단됩니다. 다른 명령을 선택하세요.",
       "commandChanged": "명령이 변경되었습니다. 저장한 다음 \"도구 탐색\"을 다시 실행하세요.",
-      "envHint": "이 명령이 허용하는 이름만 사용할 수 있습니다. 값은 암호화되어 저장되며 다시 표시되지 않습니다. 값을 유지하려면 비워 두세요.",
+      "envHint": "값은 암호화되어 저장되며 다시 표시되지 않습니다. 값을 유지하려면 비워 두세요.",
       "envName": "변수 이름",
       "envValue": "변수 값",
-      "noEnv": "이 명령은 환경 변수를 받지 않습니다."
+      "noEnv": "환경 변수가 없습니다.",
+      "commandHint": "Routerly 컴퓨터에서 실행할 프로그램입니다. 예: npx, node, uvx.",
+      "args": "인수",
+      "argsHint": "한 줄에 인수 하나를 입력합니다. 비밀 값은 환경 변수에 넣으세요. 인수는 계속 표시됩니다.",
+      "addEnv": "변수 추가"
     },
-    "introServers": "Routerly가 클라이언트를 대신해 접근하는 MCP 서버들입니다. 각 도구를 읽기 또는 쓰기로 하나씩 활성화하세요. 클라이언트는 게이트웨이를 통해 접근합니다.",
     "fromCatalog": "카탈로그에서: {{name}}",
-    "noProfile": "프로필 없음",
     "sections": {
       "general": "일반",
       "headers": "헤더",
-      "limits": "제한 및 타이밍",
-      "fixed": "고정 값",
-      "security": "보안",
       "tools": "도구",
       "env": "환경 변수"
-    },
-    "limitsDesc": "호출은 기간별 또는 롤링 윈도우별로 제한되며, 성공한 호출만 집계됩니다. 타임아웃과 응답 상한은 느리거나 과도한 크기의 서버로부터 게이트웨이를 보호합니다.",
-    "fixed": {
-      "desc": "Routerly에서 설정하며 여기서는 구성할 수 없습니다.",
-      "maxArgs": {
-        "name": "인수",
-        "value": "최대 100 KB, 도구의 스키마에 따라 검사됩니다."
-      },
-      "inflight": {
-        "name": "동시 호출",
-        "value": "서버당 최대 10개"
-      },
-      "session": {
-        "name": "연결",
-        "value": "호출당 하나의 단기 세션"
-      },
-      "redirects": {
-        "name": "리디렉션",
-        "value": "따라가지 않음"
-      },
-      "network": {
-        "name": "네트워크",
-        "value": "모든 주소 허용 (LAN, localhost, 링크-로컬)"
-      },
-      "maxGlobal": {
-        "name": "로컬 프로세스",
-        "value": "모든 서버를 합쳐 동시에 최대 20개 실행"
-      },
-      "process": {
-        "name": "프로세스",
-        "value": "호출당 하나이며 하위 프로세스와 함께 종료됩니다"
-      },
-      "shell": {
-        "name": "셸",
-        "value": "없음: 인수는 작성된 그대로 전달됩니다"
-      },
-      "env": {
-        "name": "환경",
-        "value": "시스템 기본 항목과 허용된 변수만"
-      }
-    },
-    "security": {
-      "desc": "보안 프로필(프로필, 보안)은 서버로 전송되는 인수와 서버가 반환하는 텍스트를 검사합니다. 아래 도구는 다른 프로필을 사용할 수 있습니다.",
-      "profile": "보안 프로필",
-      "none": "프로필 없음",
-      "inherit": "서버와 동일",
-      "toolProfile": "{{name}}의 보안 프로필",
-      "missing": "이 프로필은 더 이상 존재하지 않습니다: 다른 프로필을 선택하거나 지울 때까지 호출이 차단됩니다.",
-      "notApplicable": "적용: 인젝션 탐지 및 인자에 대한 정규식 규칙, 결과에 대한 정규식 규칙. MCP에는 적용되지 않음: 의미론적, 주제 및 모더레이션 검사(판정 모델 필요), 지침에 대한 프롬프트 인젝션(시스템 프롬프트 없음), PII 정책(인자와 결과가 평문으로 전달됨).",
-      "needsProfilesRead": "변경하려면 profiles:read 권한이 필요합니다",
-      "stdioRisk": "이 서버는 Routerly 머신에서 서비스와 동일한 사용자로 실행되는 프로그램입니다. 해당 사용자가 읽고 변경할 수 있는 모든 것을 읽고 변경할 수 있습니다."
     },
     "catalog": {
       "title": "카탈로그",
@@ -4335,10 +4293,11 @@
       "propose": "접근 및 테스트된 항목만 나열됩니다. 다른 항목을 제안하려면 프로젝트에 이슈를 열어 주세요.",
       "applySuggested": "제안된 도구 켜기",
       "stdio": "로컬 명령 (stdio)",
-      "stdioHint": "Routerly가 자체 머신에서 실행하는 프로그램입니다.",
-      "stdioEmpty": "아직 허용된 명령이 없습니다. 머신 관리자가 명령 파일에 추가합니다.",
-      "stdioUnsupported": "Windows에서는 사용할 수 없습니다.",
-      "stdioGuide": "가이드 읽기"
+      "stdioHint": "Routerly가 자체 머신에서 실행하는 프로그램입니다."
+    },
+    "intro": "Routerly가 클라이언트를 대신해 접근하는 MCP 서버들입니다. 각 도구를 읽기 또는 쓰기로 하나씩 활성화하세요. 클라이언트는 게이트웨이를 통해 접근합니다.",
+    "security": {
+      "stdioRisk": "이 서버는 Routerly 머신에서 서비스와 동일한 사용자로 실행되는 프로그램입니다. 해당 사용자가 읽고 변경할 수 있는 모든 것을 읽고 변경할 수 있습니다."
     }
   },
   "mcpGateway": {
@@ -4401,7 +4360,6 @@
       "created": "생성일",
       "expires": "만료",
       "lastUsed": "마지막 사용",
-      "scope": "범위 및 제한",
       "never": "없음",
       "neverUsed": "사용된 적 없음",
       "expired": "만료됨",
@@ -4418,10 +4376,17 @@
       "expiryHint": "비워두면 만료되지 않습니다.",
       "narrow": "이 시크릿을 일부 도구로 제한",
       "noTools": "이 게이트웨이는 아직 노출된 도구가 없습니다.",
-      "limitsHint": "이 시크릿에 대해서만 계산됩니다. 서버의 제한도 적용되며 더 엄격한 제한이 우선합니다.",
+      "limitsHint": "이 시크릿에 대해서만 계산됩니다.",
       "create": "시크릿 생성",
       "shownOnce": "지금 시크릿을 복사하세요. 다시 표시되지 않습니다: 해시만 저장되므로 분실한 시크릿은 교체해야 합니다.",
-      "done": "완료"
+      "done": "완료",
+      "scopeColumn": "범위",
+      "limitsColumn": "한도 (사용량)",
+      "noLimits": "한도 없음",
+      "edit": "편집",
+      "editTitle": "시크릿: {{name}}",
+      "editSubtitle": "게이트웨이 \"{{name}}\"의 자격 증명 {{snippet}}…입니다. 값은 표시하거나 변경할 수 없습니다.",
+      "notFound": "시크릿을 찾을 수 없습니다."
     },
     "connect": {
       "desc": "MCP 클라이언트를 엔드포인트로 지정하고 Authorization 헤더에 시크릿을 전송하세요. 먼저 예제 서버로 시도해 보세요(가이드를 참조).",
@@ -4454,8 +4419,6 @@
       },
       "noRouters": "Router 없음",
       "noLimits": "한도 없음: 이 그룹은 아무 것도 차단하지 않습니다",
-      "used": "사용됨: {{used}}",
-      "reached": "한도 도달",
       "edit": "편집",
       "delete": "삭제",
       "deleteConfirm": "지출 그룹 \"{{name}}\"을(를) 삭제할까요? 이 그룹에 속한 Router들은 더 이상 한도로 제한받지 않습니다.",

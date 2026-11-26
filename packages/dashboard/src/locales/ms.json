@@ -131,14 +131,21 @@
         "period": "Periode",
         "rolling": "Bergulir"
       },
+      "errors": {
+        "value": "Masukkan nombor lebih besar daripada 0, atau buang had.",
+        "amount": "Masukkan nombor bulat lebih besar daripada 0."
+      },
       "fmt": {
         "requests": "{{value}} permintaan",
         "inputTokens": "{{value}} token masukan",
         "outputTokens": "{{value}} token keluaran",
         "totalTokens": "{{value}} total token",
-        "everyRolling": "{{metric}} setiap {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} setiap {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "digunakan: {{used}}",
+      "reached": "Had telah dicapai",
+      "resets": "set semula {{date}}"
     },
     "savings": {
       "title": "Apa yang dihemat routing",
@@ -218,7 +225,8 @@
         "fairness": "Kebijakan Keadilan",
         "cheapest": "Kebijakan Termurah",
         "model-preference": "Kebijakan Preferensi Model",
-        "quota-first": "Dasar quota-first"
+        "quota-first": "Dasar quota-first",
+        "decision": "Dasar keputusan"
       },
       "descriptions": {
         "context": "Mencetak model berdasarkan jendela konteks yang tersedia. Memberikan 0 ke model yang jendela konteksnya lebih kecil dari perkiraan panjang permintaan, mencegah kesalahan pemotongan.",
@@ -232,7 +240,8 @@
         "budget-remaining": "Mencetak model berdasarkan ruang kepala anggaran yang tersisa di seluruh batas yang dikonfigurasi. Lebih suka model dengan lebih banyak ruang sebelum ambang batas mereka tercapai, menyebarkan konsumsi secara proaktif.",
         "semantic-intent": "Mengklasifikasikan permintaan berdasarkan niat semantik menggunakan embedding, kemudian membatasi kumpulan kandidat ke model yang dipetakan ke niat itu. Kecocokan percaya diri hard-filter kumpulan; kecocokan ambigu menggabungkan kumpulan top-2; permintaan yang tidak diketahui melewatkan semua kandidat.",
         "model-preference": "Ketika klien meminta model spesifik (bukan routerly/ada), memberikan skor bonus yang dapat dikonfigurasi ke model itu. Ketika tidak ada preferensi yang dinyatakan, kebijakan abstain. Posisi dalam daftar mengontrol seberapa banyak preferensi ditimbang terhadap kebijakan lain.",
-        "quota-first": "Mengutamakan model yang sambungannya masih ada kuota percuma. Apabila habis, model mendapat skor asas atau hanya dicuba sebagai pilihan terakhir."
+        "quota-first": "Mengutamakan model yang sambungannya masih ada kuota percuma. Apabila habis, model mendapat skor asas atau hanya dicuba sebagai pilihan terakhir.",
+        "decision": "Model keputusan menilai setiap calon bagi permintaan. Jika ia tidak pasti atau tidak menjawab, dasar tidak campur tangan."
       },
       "selectModel": "Pilih model",
       "context": {
@@ -260,7 +269,12 @@
         "minSamples": "Sampel minimum",
         "pseudoCounts": "Pseudo-kiraan",
         "yes": "ya",
-        "no": "tidak"
+        "no": "tidak",
+        "mode": "Mod",
+        "modeModels": "Model",
+        "model": "Model",
+        "timeoutMs": "Tunggu paling lama (ms)",
+        "minConfidence": "Keyakinan minimum"
       },
       "quotaFirst": {
         "onExhausted": "Apabila kuota percuma habis",
@@ -523,12 +537,27 @@
       "noChange": "Tiada perubahan daripada langkah sebelumnya",
       "changesFromPrevious": "Perubahan daripada langkah sebelumnya",
       "decisionBy": "Diberi peringkat oleh model keputusan {{model}}, keyakinan {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Model keputusan",
       "decisionDefault": "Algoritma lalai digunakan: {{reason}}",
       "decisionReason": {
         "unavailable": "model keputusan tidak menjawab ({{message}})",
         "uncertain": "model keputusan terlalu tidak pasti (keyakinan {{confidence}}%)",
         "skipped": "model keputusan tidak ditanya ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "tiada model keputusan dikonfigurasikan",
+        "not_found": "model tidak ditemui",
+        "not_decision_model": "model ini bukan model keputusan",
+        "privacy_ineligible": "dikecualikan oleh keperluan privasi",
+        "timeout": "had masa dicapai",
+        "unreachable": "perkhidmatan tidak dapat dicapai",
+        "upstream_error": "pembekal menjawab dengan ralat",
+        "unusable_answer": "jawapan tidak dapat digunakan",
+        "few_candidates": "kurang daripada dua calon, tiada apa untuk diputuskan",
+        "too_many_candidates": "lebih daripada {{max}} calon",
+        "no_signal": "tiada dasar yang membezakan calon"
+      },
+      "providerError": "Jawapan pembekal"
     },
     "rankingAlgorithm": {
       "title": "Algoritma penarafan",
@@ -1740,9 +1769,6 @@
         "moderationFallback": "Sandaran semasa moderasi",
         "moderationFallbackHint": "Apabila penyedia menolak permintaan atas sebab dasar kandungan (dengan ralat atau penanda penolakan dalam jawapannya), model lain bagi router ini pada penyedia berbeza akan dicuba (paling banyak dua). Mati: klien menerima penolakan asal. Prompt yang ditolak dihantar kepada model pengganti.",
         "moderationFallbackToggle": "Tukar model apabila ditolak moderasi",
-        "honorRequestedModel": "Model yang dipilih oleh klien",
-        "honorRequestedModelHint": "Sesetengah klien membenarkan pengguna memilih model, contohnya pemilih dalam Claude Desktop Cowork. Hidup: permintaan dihantar tepat kepada model yang dipilih oleh klien, jika model itu termasuk dalam model pada Router ini; jika tidak, klien akan menerima ralat \"model tidak tersedia\". Mati: routing memilih model, dan pilihan klien hanya diambil kira jika profil routing menggunakan 'Kebijakan Preferensi Model'. 'routerly/ada' sentiasa membenarkan routing memilih.",
-        "honorRequestedModelToggle": "Sentiasa gunakan model yang dipilih oleh klien",
         "keepModelInToolLoop": "Model yang sama semasa penggunaan alat",
         "keepModelInToolLoopHint": "Apabila model menggunakan alat (contohnya carian web), klien menjalankannya dan menghantar keputusan kembali sebagai permintaan baru, jadi satu jawapan boleh mengambil beberapa pusingan. Hidup: setiap pusingan dihantar ke model yang dipilih pada pusingan pertama, tanpa routing lagi, jadi jawapan tidak bertukar model di tengah dan lebih pantas. Jika model itu tidak lagi tersedia, routing akan memilih semula. Mati: setiap pusingan dirouting semula dan model yang berbeza mungkin menjawab.",
         "keepModelInToolLoopToggle": "Gunakan model yang sama untuk setiap pusingan",
@@ -2608,7 +2634,7 @@
         "timeout": "Masa tamat",
         "timeoutHint": "(ms, pilihan — lalai 60000)",
         "notSet": "Tidak ditetapkan",
-        "decisionHint": "Harga pembekal ini tidak diterbitkan, jadi medan adalah pilihan. Jika dibiarkan kosong, harga tidak dijejaki: panggilannya tidak mempunyai harga.",
+        "decisionHint": "Jika dibiarkan kosong, harga tidak dijejaki: panggilannya tidak mempunyai harga.",
         "untracked": "Harga tidak dijejaki",
         "untrackedHint": "Untuk model maya tanpa harga yang diterbitkan (contohnya alias OmniRoute). Tidak sama dengan percuma (0).",
         "untrackedLimits": "Panggilan ke model ini tidak mempunyai harga dan tidak dikira dalam had kos. Had token dan permintaan masih terpakai."
@@ -3347,9 +3373,7 @@
       "cost": "Cost",
       "gateway": "Gerbang",
       "anonymous": "Tanpa nama",
-      "byUser": "Token peribadi",
-      "security": "Keselamatan: {{request}} / {{response}}",
-      "securityHint": "Profil keselamatan {{profile}}: argumen / hasil"
+      "byUser": "Token peribadi"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3377,11 +3401,6 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
-    },
-    "securityState": {
-      "none": "tiada",
-      "passed": "ok",
-      "blocked": "disekat"
     }
   },
   "playground": {
@@ -4113,7 +4132,9 @@
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
         "semantic-intent": "Niat semantik",
-        "call-config": "Konfigurasi panggilan"
+        "call-config": "Konfigurasi panggilan",
+        "decision-policy": "Dasar keputusan",
+        "ranking-decision": "Pemeringkatan model keputusan"
       },
       "passthrough": "Forward Passthrough tidak pernah layak apabila keperluan privasi aktif: ia menggunakan kelayakan sendiri pelanggan, maka Routerly tidak dapat mengetahui pelan, wilayah atau pengekalan. Hanya model milik router ini sahaja layak.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
@@ -4192,22 +4213,17 @@
     "confirmDelete": "Buang pelayan MCP \"{{name}}\"? Klien akan kehilangan alatnya serta-merta.",
     "toolsOn": "{{on}} daripada {{total}} dihidupkan",
     "notDiscovered": "Alat belum ditemui lagi",
-    "noLimit": "Tiada had",
     "columns": {
       "name": "Server",
+      "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Had panggilan",
-      "security": "Profil keselamatan",
       "address": "Alamat"
     },
     "state": {
       "enabled": "On",
       "disabled": "Off",
-      "local": "Setempat",
-      "exposesHome": "Mendedahkan data Routerly",
-      "commandMissing": "Arahan tiada",
-      "dangerousEnv": "Menyenaraikan pemboleh ubah yang sentiasa ditolak"
+      "local": "Setempat"
     },
     "scope": {
       "off": "Off",
@@ -4219,10 +4235,7 @@
       "saveFailed": "Tidak dapat menyimpan pelayan MCP.",
       "deleteFailed": "Tidak dapat membuang pelayan MCP.",
       "discoverFailed": "Pelayan tidak dapat dihubungi.",
-      "mcp_stdio_command_not_allowed": "Arahan ini tiada dalam senarai arahan yang dibenarkan.",
-      "mcp_stdio_env_not_allowed": "Terdapat pemboleh ubah persekitaran yang tidak dibenarkan untuk arahan ini.",
-      "mcp_stdio_unsupported_platform": "Pelayan setempat tidak tersedia pada Windows.",
-      "mcp_stdio_busy": "Terlalu banyak proses setempat sedang berjalan. Cuba lagi sebentar lagi."
+      "mcp_stdio_unsupported_platform": "Pelayan setempat tidak tersedia pada Windows."
     },
     "form": {
       "titleNew": "Tambah pelayan MCP",
@@ -4253,77 +4266,22 @@
       "testing": "Menguji...",
       "testOk": "Sambungan berfungsi. Alat ditawarkan: {{count}}.",
       "command": "Arahan",
-      "commandLine": "Apa yang dijalankan",
-      "commandRequired": "Pilih arahan",
-      "commandMissing": "Arahan ini tiada lagi dalam senarai: panggilan disekat. Pilih yang lain.",
       "commandChanged": "Arahan berubah: simpan, kemudian jalankan \"Cari alat\" semula.",
-      "envHint": "Hanya nama yang dibenarkan oleh arahan ini. Nilai disimpan secara disulitkan dan tidak dipaparkan lagi; biarkan nilai kosong untuk mengekalkannya.",
+      "envHint": "Nilai disimpan secara disulitkan dan tidak dipaparkan lagi; biarkan nilai kosong untuk mengekalkannya.",
       "envName": "Nama pemboleh ubah",
       "envValue": "Nilai pemboleh ubah",
-      "noEnv": "Arahan ini tidak menerima pemboleh ubah persekitaran."
+      "noEnv": "Tiada pemboleh ubah persekitaran.",
+      "commandHint": "Program yang dijalankan pada mesin Routerly, contohnya npx, node atau uvx.",
+      "args": "Argumen",
+      "argsHint": "Satu argumen setiap baris. Letakkan rahsia dalam pemboleh ubah persekitaran: argumen kekal kelihatan.",
+      "addEnv": "Tambah pemboleh ubah"
     },
-    "introServers": "Pelayan MCP yang dicapai Routerly bagi pihak pelanggan anda. Hidupkan alat mereka satu persatu, sebagai baca atau tulis; pelanggan mengaksesnya melalui gerbang.",
     "fromCatalog": "Daripada katalog: {{name}}",
-    "noProfile": "Tiada profil",
     "sections": {
       "general": "Umum",
       "headers": "Header",
-      "limits": "Had dan masa",
-      "fixed": "Nilai tetap",
-      "security": "Keselamatan",
       "tools": "Alat",
       "env": "Pemboleh ubah persekitaran"
-    },
-    "limitsDesc": "Had panggilan per tempoh atau tetingkap bergulung, dikira pada panggilan berjaya. Masa tamat dan had respons melindungi gerbang daripada pelayan yang perlahan atau terlalu besar.",
-    "fixed": {
-      "desc": "Ditetapkan oleh Routerly, tidak boleh dikonfigurasikan di sini.",
-      "maxArgs": {
-        "name": "Argumen",
-        "value": "Paling banyak 100 KB, diperiksa mengikut skema alat"
-      },
-      "inflight": {
-        "name": "Panggilan serentak",
-        "value": "Paling banyak 10 setiap pelayan"
-      },
-      "session": {
-        "name": "Sambungan",
-        "value": "Satu sesi pendek bagi setiap panggilan"
-      },
-      "redirects": {
-        "name": "Pengalihan",
-        "value": "Tidak pernah diikuti"
-      },
-      "network": {
-        "name": "Rangkaian",
-        "value": "Semua alamat dibenarkan (LAN, localhost, link-local)"
-      },
-      "maxGlobal": {
-        "name": "Proses setempat",
-        "value": "Paling banyak 20 berjalan serentak, merentas semua pelayan"
-      },
-      "process": {
-        "name": "Proses",
-        "value": "Satu bagi setiap panggilan, ditutup bersama proses anaknya"
-      },
-      "shell": {
-        "name": "Shell",
-        "value": "Tiada: argumen dihantar tepat seperti yang ditulis"
-      },
-      "env": {
-        "name": "Persekitaran",
-        "value": "Hanya asas sistem dan pemboleh ubah yang dibenarkan"
-      }
-    },
-    "security": {
-      "desc": "Profil keselamatan (Profil, Keselamatan) memeriksa argumen yang dihantar ke pelayan dan teks yang dikembalikan. Alat di bawah boleh menggunakan profil lain.",
-      "profile": "Profil keselamatan",
-      "none": "Tiada profil",
-      "inherit": "Sama seperti pelayan",
-      "toolProfile": "Profil keselamatan bagi {{name}}",
-      "missing": "Profil ini tidak lagi wujud: panggilan disekat sehingga anda memilih yang lain atau mengosongkannya.",
-      "notApplicable": "Diterapkan: pengesanan suntikan dan peraturan regex pada argumen, peraturan regex pada hasil. Tidak terpakai untuk MCP: semakan semantik, topik dan moderasi (memerlukan model penilai), suntikan arahan prompt (tiada system prompt) dan polisi PII (argumen serta hasil dihantar secara jelas).",
-      "needsProfilesRead": "memerlukan kebenaran profiles:read untuk menukar",
-      "stdioRisk": "Pelayan ini ialah program yang berjalan pada mesin Routerly dengan pengguna yang sama seperti perkhidmatan: ia boleh membaca dan mengubah apa sahaja yang boleh dilakukan pengguna itu."
     },
     "catalog": {
       "title": "Katalog",
@@ -4335,10 +4293,11 @@
       "propose": "Hanya entri yang telah dicapai dan diuji disenaraikan. Untuk mencadangkan yang lain, buka isu pada projek.",
       "applySuggested": "Aktifkan alat yang disyorkan",
       "stdio": "Arahan setempat (stdio)",
-      "stdioHint": "Program yang dimulakan oleh Routerly pada mesinnya sendiri.",
-      "stdioEmpty": "belum ada arahan yang dibenarkan. Pentadbir mesin menambahkannya ke fail arahan.",
-      "stdioUnsupported": "tidak tersedia pada Windows.",
-      "stdioGuide": "Baca panduan"
+      "stdioHint": "Program yang dimulakan oleh Routerly pada mesinnya sendiri."
+    },
+    "intro": "Pelayan MCP yang dicapai Routerly bagi pihak pelanggan anda. Hidupkan alat mereka satu persatu, sebagai baca atau tulis; pelanggan mengaksesnya melalui gerbang.",
+    "security": {
+      "stdioRisk": "Pelayan ini ialah program yang berjalan pada mesin Routerly dengan pengguna yang sama seperti perkhidmatan: ia boleh membaca dan mengubah apa sahaja yang boleh dilakukan pengguna itu."
     }
   },
   "mcpGateway": {
@@ -4401,7 +4360,6 @@
       "created": "Dicipta",
       "expires": "Luput",
       "lastUsed": "Terakhir digunakan",
-      "scope": "Skop dan had",
       "never": "tidak pernah",
       "neverUsed": "tidak pernah digunakan",
       "expired": "Telah luput",
@@ -4418,10 +4376,17 @@
       "expiryHint": "Biarkan kosong untuk rahsia yang tidak pernah luput.",
       "narrow": "Hadkan rahsia ini kepada beberapa alat",
       "noTools": "Gateway ini belum mendedahkan sebarang alat.",
-      "limitsHint": "Dihitung hanya untuk rahsia ini; had pelayan juga dikenakan dan yang lebih ketat akan digunakan.",
+      "limitsHint": "Dihitung hanya untuk rahsia ini.",
       "create": "Buat rahsia",
       "shownOnce": "Salin rahsia sekarang. Ia tidak akan dipaparkan lagi: hanya hash yang disimpan, jadi rahsia yang hilang mesti diganti.",
-      "done": "Selesai"
+      "done": "Selesai",
+      "scopeColumn": "Skop",
+      "limitsColumn": "Had (digunakan)",
+      "noLimits": "Tiada had",
+      "edit": "Edit",
+      "editTitle": "Rahsia: {{name}}",
+      "editSubtitle": "Kelayakan {{snippet}}… bagi gateway \"{{name}}\". Nilainya tidak boleh dipaparkan atau diubah.",
+      "notFound": "Rahsia tidak ditemui."
     },
     "connect": {
       "desc": "Arahkan klien MCP ke endpoint dan hantar rahsia dalam header Authorization. Cuba dahulu dengan server contoh (lihat panduan).",
@@ -4454,8 +4419,6 @@
       },
       "noRouters": "Tiada Router",
       "noLimits": "Tiada had: kumpulan ini tidak menghalang apa-apa",
-      "used": "digunakan: {{used}}",
-      "reached": "Had telah dicapai",
       "edit": "Edit",
       "delete": "Padam",
       "deleteConfirm": "Padam kumpulan perbelanjaan \"{{name}}\"? Router di bawahnya tidak lagi dihadkan oleh kumpulan ini.",

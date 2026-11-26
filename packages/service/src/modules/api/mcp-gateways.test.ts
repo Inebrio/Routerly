@@ -9,6 +9,7 @@ vi.mock('../config/loader.js', () => ({
   getOrCreateSecret: vi.fn(),
 }))
 vi.mock('../auth/jwt.js', () => ({ createSessionToken: vi.fn(() => 'jwt'), verifyToken: vi.fn(), generateRawToken: vi.fn(() => 'raw') }))
+vi.mock('../usage/activity.js', () => ({ appendActivity: vi.fn(), readActivity: vi.fn(async () => db['activity'] ?? []) }))
 vi.mock('../audit/logger.js', () => ({ logAudit: vi.fn().mockResolvedValue(undefined) }))
 vi.mock('../../lib/crypto-cred.js', () => ({ encryptCredential: (s: string) => `enc:${s}`, decryptCredential: (s: string) => s }))
 
@@ -129,5 +130,28 @@ describe('/api/mcp-gateways', () => {
     const nf = await a.inject({ method: 'POST', url: '/api/mcp-catalog/verify', headers: as('mcpgw:manage'), payload: { id: 'nope' } })
     await a.close()
     expect(nf.json().error).toBe('mcp_catalog_entry_not_found')
+  })
+
+  it('secrets carry their consumption and never the hash; a metric other than calls is a 400 with fields (ROUT-828)', async () => {
+    const a = await app()
+    const h = as('mcpgw:manage', 'mcpgw:read')
+    await make(a, h)
+    const limits = [{ metric: 'calls', windowType: 'period', period: 'daily', value: 3 }]
+    const created = await a.inject({ method: 'POST', url: '/api/mcp-gateways/main/secrets', headers: h, payload: { name: 'c', limits } })
+    const { secret } = created.json()
+    expect(secret.usage).toMatchObject([{ current: 0, remaining: 3 }])
+    db['activity'] = [{ kind: 'mcp', outcome: 'error', secretId: secret.id, timestamp: new Date().toISOString() }]
+    const got = await a.inject({ method: 'GET', url: '/api/mcp-gateways/main', headers: h })
+    expect(got.json().secrets[0].usage).toMatchObject([{ metric: 'calls', window: 'daily', value: 3, current: 1, remaining: 2 }])
+    expect(got.json().secrets[0].usage[0].resetsAt).toBeTruthy()
+    expect(got.body).not.toContain('secretHash')
+    for (const bad of [[{ ...limits[0], metric: 'cost' }], [{ ...limits[0], value: 0 }],
+      [{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 9 }],
+      [{ metric: 'calls', windowType: 'days', periodDays: 7, anchorDate: '2026-01-01', value: 9 }],
+      [{ metric: 'calls', windowType: 'rolling', rollingAmount: 0, rollingUnit: 'minute', value: 9 }]]) {
+      const res = await a.inject({ method: 'PUT', url: `/api/mcp-gateways/main/secrets/${secret.id}`, headers: h, payload: { limits: bad } })
+      expect([res.statusCode, res.json().fields?.length > 0]).toEqual([400, true])
+    }
+    await a.close()
   })
 })

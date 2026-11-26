@@ -131,14 +131,21 @@
         "period": "Dönem",
         "rolling": "Kayan"
       },
+      "errors": {
+        "value": "0’dan büyük bir sayı girin veya sınırı kaldırın.",
+        "amount": "0’dan büyük bir tam sayı girin."
+      },
       "fmt": {
         "requests": "{{value}} istek",
         "inputTokens": "{{value}} giriş jetonu",
         "outputTokens": "{{value}} çıkış jetonu",
         "totalTokens": "{{value}} toplam jeton",
-        "everyRolling": "{{metric}} her {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} her {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "kullanıldı: {{used}}",
+      "reached": "Sınır aşıldı",
+      "resets": "{{date}} tarihinde sıfırlanır"
     },
     "savings": {
       "title": "Ne routing tasarruf ettirdi",
@@ -218,7 +225,8 @@
         "fairness": "Adillik İlkesi",
         "cheapest": "En Ucuz İlkesi",
         "model-preference": "Model Tercihi İlkesi",
-        "quota-first": "Quota-first politikası"
+        "quota-first": "Quota-first politikası",
+        "decision": "Karar politikası"
       },
       "descriptions": {
         "context": "Modelleri mevcut bağlam penceresine göre puanlar. Bağlam penceresi tahmini istek uzunluğundan daha küçük olan modellere 0 atar, kesme hatalarını önler.",
@@ -232,7 +240,8 @@
         "budget-remaining": "Tüm yapılandırılan limitler arasında kalan bütçe boşluğuna göre modelleri puanlar. Eşik değerlerine vurulmadan önce daha fazla oda olan modelleri tercih eder, tüketimi proaktif olarak yaymak.",
         "semantic-intent": "İstemi anlamsal niyete göre gömme kullanılarak sınıflandırır, ardından aday havuzunu bu niyete eşlenen modellerle sınırlar. Güvenli eşleşmeler havuzu sabit filtreler; belirsiz eşleşmeler en iyi 2 havuzu birleştirir; bilinmeyen istekler tüm adayları geçirir.",
         "model-preference": "İstemci belirli bir model talep ettiğinde (routerly/ada değil), bu modele yapılandırılabilir bir bonus puan verir. Tercih ifade edilmediğinde, ilke uyuşmazlıktan kaçınır. Listedeki konum, tercihsel ağırlığını diğer ilkeler karşısında kontrol eder.",
-        "quota-first": "Bağlantısında hâlâ ücretsiz kota olan modelleri tercih eder. Kota bittiğinde model temel puanı alır veya yalnızca son çare olarak denenir."
+        "quota-first": "Bağlantısında hâlâ ücretsiz kota olan modelleri tercih eder. Kota bittiğinde model temel puanı alır veya yalnızca son çare olarak denenir.",
+        "decision": "Bir karar modeli her adayı isteğe göre puanlar. Emin değilse veya yanıt vermezse ilke müdahale etmez."
       },
       "selectModel": "Model seç",
       "context": {
@@ -260,7 +269,12 @@
         "minSamples": "Minimum örnek sayısı",
         "pseudoCounts": "Sahte sayımlar",
         "yes": "evet",
-        "no": "hayır"
+        "no": "hayır",
+        "mode": "Mod",
+        "modeModels": "Modeller",
+        "model": "Model",
+        "timeoutMs": "En fazla bekle (ms)",
+        "minConfidence": "Asgari güven"
       },
       "quotaFirst": {
         "onExhausted": "Ücretsiz kota bittiğinde",
@@ -523,12 +537,27 @@
       "noChange": "Önceki adıma göre değişiklik yok",
       "changesFromPrevious": "Önceki adıma göre değişiklikler",
       "decisionBy": "Sıralama karar modeli {{model}} tarafından yapıldı, güven {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Karar modeli",
       "decisionDefault": "Varsayılan algoritma uygulandı: {{reason}}",
       "decisionReason": {
         "unavailable": "karar modeli yanıt vermedi ({{message}})",
         "uncertain": "karar modeli çok güvensizdi (güven {{confidence}}%)",
         "skipped": "karar modeline sorulmadı ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "yapılandırılmış karar modeli yok",
+        "not_found": "model bulunamadı",
+        "not_decision_model": "model bir karar modeli değil",
+        "privacy_ineligible": "gizlilik gereksinimleri nedeniyle hariç tutuldu",
+        "timeout": "zaman sınırı aşıldı",
+        "unreachable": "hizmete ulaşılamıyor",
+        "upstream_error": "sağlayıcı bir hatayla yanıt verdi",
+        "unusable_answer": "yanıt kullanılamadı",
+        "few_candidates": "ikiden az aday, karar verilecek bir şey yok",
+        "too_many_candidates": "{{max}} adaydan fazla",
+        "no_signal": "hiçbir politika adayları ayırt etmiyor"
+      },
+      "providerError": "Sağlayıcı yanıtı"
     },
     "rankingAlgorithm": {
       "title": "Sıralama algoritması",
@@ -1740,9 +1769,6 @@
         "moderationFallback": "Moderasyonda yedek model",
         "moderationFallbackHint": "Bir sağlayıcı bir isteği içerik politikası nedeniyle reddettiğinde (bir hatayla veya yanıtta bir ret işaretiyle), bu router'ın farklı bir sağlayıcıdaki başka bir modeli denenir (en fazla iki). Kapalı: istemci orijinal reddi alır. Reddedilen istem yedek modele gönderilir.",
         "moderationFallbackToggle": "Moderasyon reddinde model değiştir",
-        "honorRequestedModel": "İstemcinin seçtiği model",
-        "honorRequestedModelHint": "Bazı istemciler kullanıcının modeli seçmesine izin verir; örneğin Claude Desktop Cowork'taki seçim aracı. Açık: istek, istemcinin seçtiği modele tam olarak gönderilir, eğer bu Router'ın modellerinden biri ise; aksi takdirde istemci \"model mevcut değil\" hatası alır. Kapalı: modeli yönlendirme seçer ve istemcinin seçimi yalnızca yönlendirme profili \"Model Tercihi İlkesi\"ni kullanıyorsa dikkate alınır. \"routerly/ada\" her zaman yönlendirmenin seçmesine izin verir.",
-        "honorRequestedModelToggle": "İstemcinin seçtiği modeli her zaman kullan",
         "keepModelInToolLoop": "Araç kullanımı sırasında aynı model",
         "keepModelInToolLoopHint": "Model bir aracı kullandığında (örneğin bir web araması), istemci aracı çalıştırır ve sonucu yeni bir istek olarak gönderir; bu nedenle bir yanıt birkaç tur sürebilir. Açık: her tur, ilk turda seçilen modele gider, tekrar yönlendirme yapılmaz; böylece yanıt yarıda model değiştirmez ve daha hızlı olur. Eğer o model artık kullanılamıyorsa, yönlendirme tekrar seçer. Kapalı: her tur tekrar yönlendirilir ve farklı bir model yanıtlayabilir.",
         "keepModelInToolLoopToggle": "Her turda aynı modeli kullan",
@@ -2608,7 +2634,7 @@
         "timeout": "Zaman aşımı",
         "timeoutHint": "(ms, isteğe bağlı — varsayılan 60000)",
         "notSet": "Ayarlanmadı",
-        "decisionHint": "Bu sağlayıcının fiyatı yayımlanmadığı için alanlar isteğe bağlıdır. Boş bırakılırsa fiyat izlenmez: çağrılarının fiyatı olmaz.",
+        "decisionHint": "Boş bırakılırsa fiyat izlenmez: çağrılarının fiyatı olmaz.",
         "untracked": "Fiyat izlenmiyor",
         "untrackedHint": "Yayımlanmış fiyatı olmayan sanal modeller için (örneğin OmniRoute takma adları). Ücretsiz (0) ile aynı şey değildir.",
         "untrackedLimits": "Bu modele yapılan çağrıların fiyatı yoktur ve maliyet sınırlarına sayılmaz. Token ve istek sınırları geçerli olmaya devam eder."
@@ -3347,9 +3373,7 @@
       "cost": "Cost",
       "gateway": "Ağ Geçidi",
       "anonymous": "Anonim",
-      "byUser": "Kişisel belirteç",
-      "security": "Güvenlik: {{request}} / {{response}}",
-      "securityHint": "Güvenlik profili {{profile}}: argümanlar / sonuç"
+      "byUser": "Kişisel belirteç"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3377,11 +3401,6 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
-    },
-    "securityState": {
-      "none": "yok",
-      "passed": "tamam",
-      "blocked": "engellendi"
     }
   },
   "playground": {
@@ -4113,7 +4132,9 @@
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
         "semantic-intent": "Anlamsal niyet",
-        "call-config": "Çağrı yapılandırması"
+        "call-config": "Çağrı yapılandırması",
+        "decision-policy": "Karar politikası",
+        "ranking-decision": "Karar modeliyle sıralama"
       },
       "passthrough": "Passthrough iletimi, gizlilik gereksinimleri etkinken asla uygun değildir: istemcinin kendi kimlik bilgilerini kullanır, bu nedenle Routerly planını, bölgesini veya saklama bilgisini bilemez. Sadece bu routerın kendi modelleri uygundur.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
@@ -4192,22 +4213,17 @@
     "confirmDelete": "\"{{name}}\" MCP sunucusunu kaldırmak istiyor musunuz? İstemciler araçlarını hemen kaybeder.",
     "toolsOn": "{{total}} içerisinden {{on}} açık",
     "notDiscovered": "Araçlar henüz keşfedilmedi",
-    "noLimit": "Limit yok",
     "columns": {
       "name": "Server",
+      "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Çağrı limiti",
-      "security": "Güvenlik profili",
       "address": "Adres"
     },
     "state": {
       "enabled": "On",
       "disabled": "Off",
-      "local": "Yerel",
-      "exposesHome": "Routerly verilerini açığa çıkarır",
-      "commandMissing": "Komut eksik",
-      "dangerousEnv": "Her zaman reddedilen değişkenler içeriyor"
+      "local": "Yerel"
     },
     "scope": {
       "off": "Off",
@@ -4219,10 +4235,7 @@
       "saveFailed": "MCP sunucusu kaydedilemedi.",
       "deleteFailed": "MCP sunucusu kaldırılamadı.",
       "discoverFailed": "Sunucuya erişilemedi.",
-      "mcp_stdio_command_not_allowed": "Bu komut izin verilen komutlar listesinde yok.",
-      "mcp_stdio_env_not_allowed": "Bir ortam değişkenine bu komut için izin verilmiyor.",
-      "mcp_stdio_unsupported_platform": "Yerel sunucular Windows üzerinde kullanılamaz.",
-      "mcp_stdio_busy": "Çok fazla yerel süreç çalışıyor. Kısa süre sonra yeniden deneyin."
+      "mcp_stdio_unsupported_platform": "Yerel sunucular Windows üzerinde kullanılamaz."
     },
     "form": {
       "titleNew": "MCP sunucusu ekle",
@@ -4253,77 +4266,22 @@
       "testing": "Test ediliyor...",
       "testOk": "Bağlantı çalışıyor. Sunulan araçlar: {{count}}.",
       "command": "Komut",
-      "commandLine": "Çalıştırılan",
-      "commandRequired": "Bir komut seçin",
-      "commandMissing": "Bu komut artık listede yok: çağrılar engelleniyor. Başka bir komut seçin.",
       "commandChanged": "Komut değişti: kaydedin, ardından \"Araçları keşfet\" işlemini yeniden çalıştırın.",
-      "envHint": "Yalnızca bu komutun izin verdiği adlar. Değerler şifreli saklanır ve bir daha gösterilmez; korumak için değeri boş bırakın.",
+      "envHint": "Değerler şifreli saklanır ve bir daha gösterilmez; korumak için değeri boş bırakın.",
       "envName": "Değişken adı",
       "envValue": "Değişken değeri",
-      "noEnv": "Bu komut ortam değişkeni almaz."
+      "noEnv": "Ortam değişkeni yok.",
+      "commandHint": "Routerly makinesinde çalıştırılacak program, örneğin npx, node veya uvx.",
+      "args": "Argümanlar",
+      "argsHint": "Her satıra bir argüman. Gizli bilgileri ortam değişkenlerine koyun: argümanlar görünür kalır.",
+      "addEnv": "Değişken ekle"
     },
-    "introServers": "Routerly'nin istemcileriniz adına eriştiği MCP sunucuları. Araçlarını okuma veya yazma olarak tek tek açın; istemciler bunlara bir ağ geçidi üzerinden ulaşır.",
     "fromCatalog": "Katalogdan: {{name}}",
-    "noProfile": "Profil yok",
     "sections": {
       "general": "Genel",
       "headers": "Başlıklar",
-      "limits": "Sınırlar ve zamanlama",
-      "fixed": "Sabit değerler",
-      "security": "Güvenlik",
       "tools": "Araçlar",
       "env": "Ortam değişkenleri"
-    },
-    "limitsDesc": "Başarılı çağrılar üzerinden sayılan, dönemlik veya kayar pencere başına çağrı limiti. Zaman aşımı ve yanıt sınırı, ağ geçidini yavaş veya aşırı büyük sunuculardan korur.",
-    "fixed": {
-      "desc": "Routerly tarafından ayarlanır, burada yapılandırılamaz.",
-      "maxArgs": {
-        "name": "Argümanlar",
-        "value": "En fazla 100 KB, aracın şemasına göre doğrulanır"
-      },
-      "inflight": {
-        "name": "Eşzamanlı çağrılar",
-        "value": "Her sunucu için en fazla 10"
-      },
-      "session": {
-        "name": "Bağlantı",
-        "value": "Çağrı başına bir kısa oturum"
-      },
-      "redirects": {
-        "name": "Yönlendirmeler",
-        "value": "Asla takip edilmez"
-      },
-      "network": {
-        "name": "Ağ",
-        "value": "Tüm adreslere izin verilir (LAN, localhost, link-local)"
-      },
-      "maxGlobal": {
-        "name": "Yerel süreçler",
-        "value": "Tüm sunucularda aynı anda en fazla 20 çalışan"
-      },
-      "process": {
-        "name": "Süreç",
-        "value": "Çağrı başına bir tane, alt süreçleriyle birlikte kapatılır"
-      },
-      "shell": {
-        "name": "Kabuk",
-        "value": "Yok: argümanlar tam yazıldığı gibi iletilir"
-      },
-      "env": {
-        "name": "Ortam",
-        "value": "Yalnızca temel sistem değerleri ve izin verilen değişkenler"
-      }
-    },
-    "security": {
-      "desc": "Bir güvenlik profili (Profiller, Güvenlik) sunucuya gönderilen argümanları ve sunucunun döndürdüğü metni denetler. Aşağıdaki bir araç farklı bir profil kullanabilir.",
-      "profile": "Güvenlik profili",
-      "none": "Profil yok",
-      "inherit": "Sunucuyla aynı",
-      "toolProfile": "{{name}} için güvenlik profili",
-      "missing": "Bu profil artık mevcut değil: başka bir profil seçene kadar veya profili temizleyene kadar çağrılar engellenir.",
-      "notApplicable": "Uygulanır: enjeksiyon tespiti ve argümanlarda regex kuralları, sonuçta regex kuralları. MCP'ye uygulanmaz: semantik, konu ve moderasyon kontrolleri (bir judge model gerekir), talimatların prompt enjeksiyonu (system prompt yoktur) ve KKB (PII) politikaları (argümanlar ve sonuçlar açık geçer).",
-      "needsProfilesRead": "değiştirmek için profiles:read iznine ihtiyaç duyar",
-      "stdioRisk": "Bu sunucu, Routerly makinesinde hizmetle aynı kullanıcıyla çalışan bir programdır: o kullanıcının okuyup değiştirebildiği her şeyi okuyup değiştirebilir."
     },
     "catalog": {
       "title": "Katalog",
@@ -4335,10 +4293,11 @@
       "propose": "Yalnızca erişilip test edilmiş girdiler listelenir. Başka bir sunucu önermek için projede bir issue açın.",
       "applySuggested": "Önerilen araçları etkinleştir",
       "stdio": "Yerel komut (stdio)",
-      "stdioHint": "Routerly'nin kendi makinesinde başlattığı bir program.",
-      "stdioEmpty": "henüz hiçbir komuta izin verilmiyor. Makineyi yöneten kişi komutu komut dosyasına ekler.",
-      "stdioUnsupported": "Windows üzerinde kullanılamaz.",
-      "stdioGuide": "Kılavuzu oku"
+      "stdioHint": "Routerly'nin kendi makinesinde başlattığı bir program."
+    },
+    "intro": "Routerly'nin istemcileriniz adına eriştiği MCP sunucuları. Araçlarını okuma veya yazma olarak tek tek açın; istemciler bunlara bir ağ geçidi üzerinden ulaşır.",
+    "security": {
+      "stdioRisk": "Bu sunucu, Routerly makinesinde hizmetle aynı kullanıcıyla çalışan bir programdır: o kullanıcının okuyup değiştirebildiği her şeyi okuyup değiştirebilir."
     }
   },
   "mcpGateway": {
@@ -4401,7 +4360,6 @@
       "created": "Oluşturuldu",
       "expires": "Sona erme",
       "lastUsed": "Son kullanım",
-      "scope": "Kapsam ve sınır",
       "never": "asla",
       "neverUsed": "hiç kullanılmadı",
       "expired": "Süresi doldu",
@@ -4418,10 +4376,17 @@
       "expiryHint": "Süresi hiç dolmayacak bir gizli anahtar için boş bırakın.",
       "narrow": "Bu gizli anahtarı bazı araçlarla sınırlayın",
       "noTools": "Geçit henüz araç sunmuyor.",
-      "limitsHint": "Sadece bu gizli değer için sayılır; sunucunun limiti de geçerlidir ve daha kısıtlayıcı olan uygulanır.",
+      "limitsHint": "Sadece bu gizli değer için sayılır.",
       "create": "Gizli oluştur",
       "shownOnce": "Gizli anahtarı şimdi kopyalayın. Bir daha gösterilmeyecek: yalnızca bir hash saklanır; kaybolursa yenilenmesi gerekir.",
-      "done": "Tamam"
+      "done": "Tamam",
+      "scopeColumn": "Kapsam",
+      "limitsColumn": "Limitler (kullanılan)",
+      "noLimits": "Limit yok",
+      "edit": "Düzenle",
+      "editTitle": "Gizli değer: {{name}}",
+      "editSubtitle": "\"{{name}}\" ağ geçidinin {{snippet}}… kimlik bilgisi. Değeri gösterilemez veya değiştirilemez.",
+      "notFound": "Gizli değer bulunamadı."
     },
     "connect": {
       "desc": "MCP istemcisini uç noktaya yönlendirin ve gizli değeri Authorization başlığında gönderin. Önce örnek sunucuyla deneyin (kılavuza bakın).",
@@ -4454,8 +4419,6 @@
       },
       "noRouters": "Router yok",
       "noLimits": "Sınır yok: bu grup hiçbir şeyi engellemiyor",
-      "used": "kullanıldı: {{used}}",
-      "reached": "Sınır aşıldı",
       "edit": "Düzenle",
       "delete": "Sil",
       "deleteConfirm": "Harcama grubu \"{{name}}\" silinsin mi? Bağlantılı Router'lar artık bu grup tarafından sınırlandırılmayacak.",

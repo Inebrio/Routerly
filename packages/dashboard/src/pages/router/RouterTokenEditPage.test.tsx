@@ -30,7 +30,7 @@ vi.mock('../../components/SearchableSelect', () => ({
       disabled={disabled}
       onChange={e => onChange(e.target.value)}
     >
-      {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+      {options.map(o => <option key={o.value} value={o.value} data-blocked={(o as { blocked?: string }).blocked}>{o.label}</option>)}
     </select>
   ),
 }));
@@ -100,7 +100,7 @@ function renderPage(router: Record<string, unknown> = mockRouter, tokenId = 'tok
 
 beforeEach(() => {
   mockCan = true;
-  mockGetModels.mockResolvedValue([mockModel]);
+  mockGetModels.mockResolvedValue([mockModel, { ...mockModel, id: 'openai/gpt-3.5', name: 'GPT-3.5' }]);
   mockUpdateRouterToken.mockResolvedValue({ ...mockToken, labels: ['staging'] });
 });
 
@@ -1503,5 +1503,33 @@ describe('RouterTokenEditPage — read-only user', () => {
     expect(screen.getByText(/You can view this token but not change it/)).toBeTruthy();
     expect(screen.queryByText('Save Changes')).toBeNull();
     expect(document.querySelector('fieldset')?.disabled).toBe(true);
+  });
+});
+
+describe('RouterTokenEditPage model rows (ROUT-899)', () => {
+  const m = (id: string, extra: object = {}) => ({ id, provider: 'openai', ...extra });
+  const router = {
+    ...mockRouter,
+    models: [{ modelId: 'openai/gpt-4o' }, { modelId: 'ok' }, { modelId: 'off' }, { modelId: 'emb' }],
+  };
+
+  it('lists routable targets (embedding too); a disabled one only when it has a saved override, with the notice', async () => {
+    mockGetModels.mockResolvedValue([m('openai/gpt-4o', { enabled: false }), m('ok'), m('off', { enabled: false }), m('emb', { capabilities: { embedding: true } })]);
+    renderPage(router);
+    await waitFor(() => expect(screen.queryByText('off')).toBeNull());
+    expect(screen.getByText('ok')).toBeInTheDocument();
+    expect(screen.getByText('emb')).toBeInTheDocument();
+    expect(screen.getByText('openai/gpt-4o')).toBeInTheDocument();
+    expect(screen.getByTestId('blocked-model-notice')).toBeInTheDocument();
+    // unticking keeps the row until the save
+    fireEvent.click(screen.getAllByRole('checkbox', { name: /openai\/gpt-4o/ })[0]!);
+    expect(screen.getByText('openai/gpt-4o')).toBeInTheDocument();
+  });
+
+  it('no selectable target: the shared notice', async () => {
+    mockGetModels.mockResolvedValue([m('off', { enabled: false })]);
+    renderPage({ ...mockRouter, models: [{ modelId: 'off' }], tokens: [{ ...mockToken, models: [] }] });
+    expect(await screen.findByTestId('model-list-notice')).toBeInTheDocument();
+    expect(screen.queryByText('off')).toBeNull();
   });
 });

@@ -42,7 +42,6 @@ function EventRow({ ev, byUser }: { ev: TimelineEvent; byUser: boolean }) {
           {ev.anonymous ? t('timeline.list.anonymous') : ev.secretName ?? (byUser ? t('timeline.list.byUser') : '')}
         </span>
       )}
-      {ev?.security && <span className="badge badge-neutral" data-testid="group-security" title={t('timeline.list.securityHint', { profile: ev.security.profileId })}>{t('timeline.list.security', { request: t(`timeline.securityState.${ev.security.request}`, { defaultValue: ev.security.request }), response: t(`timeline.securityState.${ev.security.response}`, { defaultValue: ev.security.response }) })}</span>}
       {ev.status != null && <span className="mono" style={mutedStyle}>{ev.status}</span>}
       <span className={`badge ${outcomeBadge(ev.outcome)}`}>{t(`timeline.outcomes.${ev.outcome}`, { defaultValue: ev.outcome })}</span>
       <span style={{ ...mutedStyle, fontVariantNumeric: 'tabular-nums' }}>

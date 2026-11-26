@@ -40,7 +40,7 @@ vi.mock('../../components/SearchableSelect', () => ({
     <>
       <select aria-label={ariaLabel ?? 'select'} value={value} onChange={e => onChange(e.target.value)} disabled={disabled}>
         <option value="">—</option>
-        {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+        {options.map(o => <option key={o.value} value={o.value} data-blocked={(o as { blocked?: string }).blocked}>{o.label}</option>)}
       </select>
       {clearable && value !== '' && !disabled && (
         <button type="button" aria-label={`clear ${ariaLabel}`} onClick={() => onChange("")} />
@@ -141,7 +141,7 @@ beforeEach(() => {
     perStep: [{ id: 'ccr', before: 100, after: 60, messages: [{ role: 'user', content: 'hello' }] }],
     messages: [{ role: 'user', content: 'hello' }],
   });
-  setAuth(['optimizers:read', 'optimizers:manage', 'router:write']);
+  setAuth(['optimizers:read', 'optimizers:manage', 'router:write', 'model:read']);
 });
 
 afterEach(() => vi.clearAllMocks());
@@ -677,5 +677,28 @@ describe('RouterOptimizerTab — llmlingua-2 checkpoints', () => {
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
     const [, payload] = mockUpdateRouter.mock.calls[0] as [string, { optimizers: { steps: unknown[] } }];
     expect(payload.optimizers.steps[0]).toEqual({ id: 'llmlingua-2', enabled: true, model: 'xlm-roberta-large-int8' });
+  });
+});
+
+describe('RouterOptimizerTab preview models (ROUT-899)', () => {
+  const m = (id: string, extra: object = {}) => ({ id, provider: 'openai', ...extra });
+  const models = [m('ok', { contextWindow: 8000 }), m('other'), m('off', { enabled: false }), m('emb', { capabilities: { embedding: true } })];
+  const offered = async () => {
+    const select = await screen.findByLabelText('Model to preview against') as HTMLSelectElement;
+    return () => Array.from(select.options).slice(2).map(o => o.value);
+  };
+
+  it('offers the routable chat targets of the router only', async () => {
+    mockGetModels.mockResolvedValue(models);
+    renderTab({ ...mockRouter, models: [{ modelId: 'off' }, { modelId: 'ok' }, { modelId: 'emb' }] });
+    const values = await offered();
+    await waitFor(() => expect(values()).toEqual(['ok']));
+  });
+
+  it('a router without targets offers every routable chat model', async () => {
+    mockGetModels.mockResolvedValue(models);
+    renderTab({ ...mockRouter, models: [] });
+    const values = await offered();
+    await waitFor(() => expect(values()).toEqual(['ok', 'other']));
   });
 });

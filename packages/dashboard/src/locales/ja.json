@@ -131,14 +131,21 @@
         "period": "期間",
         "rolling": "ローリング"
       },
+      "errors": {
+        "value": "0より大きい数値を入力するか、上限を削除してください。",
+        "amount": "0より大きい整数を入力してください。"
+      },
       "fmt": {
         "requests": "{{value}}リクエスト",
         "inputTokens": "{{value}}入力トークン",
         "outputTokens": "{{value}}出力トークン",
         "totalTokens": "{{value}}合計トークン",
-        "everyRolling": "{{metric}}毎{{amount}}{{unit}}",
+        "everyRolling": "{{metric}}毎{{window}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "使用済み: {{used}}",
+      "reached": "上限に達しました",
+      "resets": "{{date}} にリセット"
     },
     "savings": {
       "title": "ルーティングで節約された金額",
@@ -218,7 +225,8 @@
         "fairness": "公平性ポリシー",
         "cheapest": "最安値ポリシー",
         "model-preference": "モデル設定ポリシー",
-        "quota-first": "quota-first ポリシー"
+        "quota-first": "quota-first ポリシー",
+        "decision": "判定ポリシー"
       },
       "descriptions": {
         "context": "利用可能なコンテキストウィンドウに基づいてモデルをスコアします。推定リクエスト長より小さいコンテキストウィンドウを持つモデルに0を割り当て、切り詰めエラーを防ぎます。",
@@ -232,7 +240,8 @@
         "budget-remaining": "すべての構成済み制限全体の残りの予算ヘッドルームに基づいてモデルをスコアします。しきい値に達する前に残りの余裕が大きいモデルを優先し、消費を先回りして分散させます。",
         "semantic-intent": "埋め込みを使用してセマンティックインテントによってリクエストを分類し、候補プールをそのインテントにマップされたモデルに限定します。確実なマッチはプールをハードフィルターします。曖昧なマッチはトップ2プールをマージします。未知のリクエストはすべての候補をパススルーします。",
         "model-preference": "クライアントが特定のモデルをリクエストする場合(routerly/adaではない)、カスタマイズ可能なボーナススコアをそのモデルに授与します。設定が表現されていない場合、ポリシーは棄権します。リスト内の位置は、設定が他のポリシーに対してどの程度の重み付けをするかを制御します。",
-        "quota-first": "接続にまだ無料枠が残っているモデルを優先します。使い切ると、モデルは基本スコアになるか、最後の手段としてのみ試行されます。"
+        "quota-first": "接続にまだ無料枠が残っているモデルを優先します。使い切ると、モデルは基本スコアになるか、最後の手段としてのみ試行されます。",
+        "decision": "意思決定モデルがリクエストに対して各候補を採点します。確信がない場合や応答がない場合、このポリシーは関与しません。"
       },
       "selectModel": "モデルを選択",
       "context": {
@@ -260,7 +269,12 @@
         "minSamples": "最小サンプル数",
         "pseudoCounts": "擬似カウント",
         "yes": "はい",
-        "no": "いいえ"
+        "no": "いいえ",
+        "mode": "モード",
+        "modeModels": "モデル",
+        "model": "モデル",
+        "timeoutMs": "最大待機時間（ms）",
+        "minConfidence": "最低信頼度"
       },
       "quotaFirst": {
         "onExhausted": "無料枠が尽きたとき",
@@ -523,12 +537,27 @@
       "noChange": "前のステップから変更なし",
       "changesFromPrevious": "前のステップからの変更",
       "decisionBy": "意思決定モデル {{model}} によるランク付け、信頼度 {{confidence}}%、{{ms}} ms",
+      "decisionCall": "意思決定モデル",
       "decisionDefault": "デフォルトアルゴリズムが適用されました：{{reason}}",
       "decisionReason": {
         "unavailable": "意思決定モデルが応答しませんでした（{{message}}）",
         "uncertain": "意思決定モデルは確信が得られませんでした（信頼度 {{confidence}}%）",
         "skipped": "意思決定モデルには問い合わせていません ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "意思決定モデルが設定されていません",
+        "not_found": "モデルが見つかりません",
+        "not_decision_model": "このモデルは意思決定モデルではありません",
+        "privacy_ineligible": "プライバシー要件により除外",
+        "timeout": "時間切れ",
+        "unreachable": "サービスに接続できません",
+        "upstream_error": "プロバイダーがエラーを返しました",
+        "unusable_answer": "回答を利用できませんでした",
+        "few_candidates": "候補が2つ未満のため判定不要",
+        "too_many_candidates": "候補が{{max}}件を超えています",
+        "no_signal": "候補を区別するポリシーがありません"
+      },
+      "providerError": "プロバイダーの応答"
     },
     "rankingAlgorithm": {
       "title": "ランキングアルゴリズム",
@@ -1740,9 +1769,6 @@
         "moderationFallback": "モデレーション時のフォールバック",
         "moderationFallbackHint": "プロバイダーがコンテンツポリシーを理由にリクエストを拒否した場合(エラー、または応答内の拒否マーカー)、このルーターの別のプロバイダーのモデルを試します(最大 2 つ)。オフ: クライアントは元の拒否を受け取ります。拒否されたプロンプトは代替モデルに送信されます。",
         "moderationFallbackToggle": "モデレーションで拒否されたらモデルを切り替える",
-        "honorRequestedModel": "クライアントが選択したモデル",
-        "honorRequestedModelHint": "一部のクライアントはユーザーにモデルを選ばせます。例えば Claude Desktop Cowork のピッカーです。オン：クライアントが選んだモデルに正確にリクエストを送ります（そのモデルがこのルーターのモデルの1つである場合）。そうでない場合はクライアントに「モデルが利用できません」エラーを返します。オフ：ルーティングがモデルを決定し、クライアントの選択はルーティングプロファイルが 'モデル設定ポリシー' を使っている場合にのみ有効です。routerly/ada は常にルーティング側がモデルを選択します。",
-        "honorRequestedModelToggle": "クライアントが選んだモデルを常に使う",
         "keepModelInToolLoop": "ツール使用中は同じモデルを使用する",
         "keepModelInToolLoopHint": "モデルがツール（例：ウェブ検索）を使うと、クライアントがツールを実行して結果を新しいリクエストとして返すため、1つの回答が複数のラウンドになることがあります。オン：最初のラウンドで選ばれたモデルにすべてのラウンドを送るため、途中でモデルが変わらず、応答が速くなります。もしそのモデルが利用できなくなった場合は再度ルーティングが行われます。オフ：各ラウンドごとに再度ルーティングされ、別のモデルが応答する可能性があります。",
         "keepModelInToolLoopToggle": "すべてのラウンドで同じモデルを使用する",
@@ -2608,7 +2634,7 @@
         "timeout": "タイムアウト",
         "timeoutHint": "(ミリ秒、任意 — デフォルト60000)",
         "notSet": "未設定",
-        "decisionHint": "このプロバイダーの価格は公開されていないため、入力は任意です。空のままにすると価格は追跡されず、呼び出しに価格は付きません。",
+        "decisionHint": "空のままにすると価格は追跡されず、呼び出しに価格は付きません。",
         "untracked": "価格を追跡しない",
         "untrackedHint": "公開価格のない仮想モデル(たとえば OmniRoute のエイリアス)向けです。無料(0)とは異なります。",
         "untrackedLimits": "このモデルへの呼び出しには価格が付かず、コスト上限にも数えられません。トークンとリクエストの上限は引き続き適用されます。"
@@ -3347,9 +3373,7 @@
       "cost": "Cost",
       "gateway": "ゲートウェイ",
       "anonymous": "匿名",
-      "byUser": "個人トークン",
-      "security": "セキュリティ: {{request}} / {{response}}",
-      "securityHint": "セキュリティプロファイル {{profile}}: 引数 / 結果"
+      "byUser": "個人トークン"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3377,11 +3401,6 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
-    },
-    "securityState": {
-      "none": "なし",
-      "passed": "通過",
-      "blocked": "ブロック済み"
     }
   },
   "playground": {
@@ -4113,7 +4132,9 @@
         "routing-llm": "ルーティングLLM",
         "guardrail": "ガードレール",
         "semantic-intent": "セマンティックインテント",
-        "call-config": "呼び出し設定"
+        "call-config": "呼び出し設定",
+        "decision-policy": "判定ポリシー",
+        "ranking-decision": "判定モデルによるランキング"
       },
       "passthrough": "プライバシー要件が有効な間はPassthrough転送は決して適格ではありません: クライアント自身の認証情報を使用するため、Routerlyはプラン、地域、保持を知ることができません。このルーター自身のモデルのみが適格です。",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
@@ -4192,22 +4213,17 @@
     "confirmDelete": "MCPサーバー「{{name}}」を削除しますか？クライアントはそのツールをすぐに利用できなくなります。",
     "toolsOn": "{{total}}中{{on}}オン",
     "notDiscovered": "ツールはまだ検出されていません",
-    "noLimit": "制限なし",
     "columns": {
       "name": "Server",
+      "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "コール制限",
-      "security": "セキュリティプロファイル",
       "address": "アドレス"
     },
     "state": {
       "enabled": "On",
       "disabled": "Off",
-      "local": "ローカル",
-      "exposesHome": "Routerly のデータを公開",
-      "commandMissing": "コマンドがありません",
-      "dangerousEnv": "常に拒否される変数が含まれています"
+      "local": "ローカル"
     },
     "scope": {
       "off": "Off",
@@ -4219,10 +4235,7 @@
       "saveFailed": "MCPサーバーを保存できませんでした。",
       "deleteFailed": "MCPサーバーを削除できませんでした。",
       "discoverFailed": "サーバーに接続できませんでした。",
-      "mcp_stdio_command_not_allowed": "このコマンドは許可されたコマンドの一覧にありません。",
-      "mcp_stdio_env_not_allowed": "このコマンドで許可されていない環境変数があります。",
-      "mcp_stdio_unsupported_platform": "ローカルサーバーは Windows では利用できません。",
-      "mcp_stdio_busy": "実行中のローカルプロセスが多すぎます。しばらくしてからもう一度お試しください。"
+      "mcp_stdio_unsupported_platform": "ローカルサーバーは Windows では利用できません。"
     },
     "form": {
       "titleNew": "MCPサーバーを追加",
@@ -4253,77 +4266,22 @@
       "testing": "テスト中...",
       "testOk": "接続は正常です。提供されるツール: {{count}}。",
       "command": "コマンド",
-      "commandLine": "実行内容",
-      "commandRequired": "コマンドを選択してください",
-      "commandMissing": "このコマンドは一覧からなくなったため、呼び出しはブロックされます。別のコマンドを選択してください。",
       "commandChanged": "コマンドが変更されました。保存してから「ツールを検出」をもう一度実行してください。",
-      "envHint": "このコマンドが許可する名前のみです。値は暗号化して保存され、再表示されません。値を保持するには空欄のままにしてください。",
+      "envHint": "値は暗号化して保存され、再表示されません。値を保持するには空欄のままにしてください。",
       "envName": "変数名",
       "envValue": "変数の値",
-      "noEnv": "このコマンドは環境変数を受け付けません。"
+      "noEnv": "環境変数はありません。",
+      "commandHint": "Routerly のマシンで実行するプログラムです。例: npx、node、uvx。",
+      "args": "引数",
+      "argsHint": "1 行に 1 つの引数を入力します。秘密の値は環境変数に入れてください。引数は表示されます。",
+      "addEnv": "変数を追加"
     },
-    "introServers": "Routerly がクライアントに代わって到達する MCP サーバーです。ツールを読み取り専用または書き込み可能として個別に有効にしてください。クライアントはゲートウェイを通じてそれらに到達します。",
     "fromCatalog": "カタログから: {{name}}",
-    "noProfile": "プロファイルなし",
     "sections": {
       "general": "一般",
       "headers": "ヘッダー",
-      "limits": "制限とタイミング",
-      "fixed": "固定値",
-      "security": "セキュリティ",
       "tools": "ツール",
       "env": "環境変数"
-    },
-    "limitsDesc": "呼び出しの上限は期間またはローリングウィンドウごとに設定され、成功した呼び出しのみがカウントされます。タイムアウトとレスポンス上限は、遅いまたは大きすぎるサーバーからゲートウェイを保護します。",
-    "fixed": {
-      "desc": "Routerly によって設定され、ここでは変更できません。",
-      "maxArgs": {
-        "name": "引数",
-        "value": "最大100 KB。ツールのスキーマに対して検証されます。"
-      },
-      "inflight": {
-        "name": "同時呼び出し数",
-        "value": "サーバーあたり最大10件"
-      },
-      "session": {
-        "name": "接続",
-        "value": "呼び出しごとに短いセッションを1つ"
-      },
-      "redirects": {
-        "name": "リダイレクト",
-        "value": "追従しない"
-      },
-      "network": {
-        "name": "ネットワーク",
-        "value": "すべてのアドレスが許可（LAN、localhost、リンクローカル）"
-      },
-      "maxGlobal": {
-        "name": "ローカルプロセス",
-        "value": "全サーバー合計で同時実行は最大 20"
-      },
-      "process": {
-        "name": "プロセス",
-        "value": "呼び出しごとに 1 つ、子プロセスとともに終了します"
-      },
-      "shell": {
-        "name": "シェル",
-        "value": "なし：引数は記述どおりにそのまま渡されます"
-      },
-      "env": {
-        "name": "環境",
-        "value": "システムの基本項目と許可された変数のみ"
-      }
-    },
-    "security": {
-      "desc": "セキュリティプロファイル（Profiles、Security）はサーバーに送る引数と返されるテキストを検査します。下のツールは別のプロファイルを使用できます。",
-      "profile": "セキュリティプロファイル",
-      "none": "プロファイルなし",
-      "inherit": "サーバーと同じ",
-      "toolProfile": "{{name}} のセキュリティプロファイル",
-      "missing": "このプロファイルは存在しません：別のプロファイルを選択するかクリアするまで呼び出しはブロックされます。",
-      "notApplicable": "適用範囲：引数に対するインジェクション検出および正規表現ルール、結果に対する正規表現ルール。MCPには適用されません：セマンティック、トピック、モデレーションチェック（判定モデルが必要）、指示のプロンプトインジェクション（system promptが存在しない）、およびPIIポリシー（引数と結果はそのまま通過します）。",
-      "needsProfilesRead": "変更するには profiles:read 権限が必要です",
-      "stdioRisk": "このサーバーは、Routerly のマシン上でサービスと同じユーザーとして動作するプログラムです。そのユーザーが読み書きできるものはすべて読み取り・変更できます。"
     },
     "catalog": {
       "title": "カタログ",
@@ -4335,10 +4293,11 @@
       "propose": "到達しテストされたエントリのみが一覧表示されます。別のサーバーを提案するには、プロジェクトの issue を開いてください。",
       "applySuggested": "推奨ツールを有効にする",
       "stdio": "ローカルコマンド (stdio)",
-      "stdioHint": "Routerly が自身のマシン上で起動するプログラムです。",
-      "stdioEmpty": "まだ許可されたコマンドはありません。マシンの管理者がコマンドファイルに追加します。",
-      "stdioUnsupported": "Windows では利用できません。",
-      "stdioGuide": "ガイドを読む"
+      "stdioHint": "Routerly が自身のマシン上で起動するプログラムです。"
+    },
+    "intro": "Routerly がクライアントに代わって到達する MCP サーバーです。ツールを読み取り専用または書き込み可能として個別に有効にしてください。クライアントはゲートウェイを通じてそれらに到達します。",
+    "security": {
+      "stdioRisk": "このサーバーは、Routerly のマシン上でサービスと同じユーザーとして動作するプログラムです。そのユーザーが読み書きできるものはすべて読み取り・変更できます。"
     }
   },
   "mcpGateway": {
@@ -4401,7 +4360,6 @@
       "created": "作成日",
       "expires": "有効期限",
       "lastUsed": "最終使用",
-      "scope": "スコープと制限",
       "never": "無期限",
       "neverUsed": "未使用",
       "expired": "期限切れ",
@@ -4418,10 +4376,17 @@
       "expiryHint": "無期限のシークレットにするには空のままにしてください。",
       "narrow": "このシークレットを特定のツールに限定する",
       "noTools": "このゲートウェイはまだツールを公開していません。",
-      "limitsHint": "このシークレットのみでカウントされます。サーバー側の制限も適用され、より厳しい方が優先されます。",
+      "limitsHint": "このシークレットのみでカウントされます。",
       "create": "シークレットを作成",
       "shownOnce": "今すぐシークレットをコピーしてください。再表示はされません：ハッシュのみが保存されるため、紛失した場合はシークレットを再作成する必要があります。",
-      "done": "完了"
+      "done": "完了",
+      "scopeColumn": "スコープ",
+      "limitsColumn": "上限（使用量）",
+      "noLimits": "上限なし",
+      "edit": "編集",
+      "editTitle": "シークレット: {{name}}",
+      "editSubtitle": "ゲートウェイ \"{{name}}\" の認証情報 {{snippet}}…。その値は表示も変更もできません。",
+      "notFound": "シークレットが見つかりません。"
     },
     "connect": {
       "desc": "MCPクライアントをエンドポイントに向け、Authorizationヘッダーでシークレットを送信してください。まずはサンプルサーバーで試してください（ガイドを参照）。",
@@ -4454,8 +4419,6 @@
       },
       "noRouters": "ルーターなし",
       "noLimits": "上限なし：このグループは制限を設けていません",
-      "used": "使用済み: {{used}}",
-      "reached": "上限に達しました",
       "edit": "編集",
       "delete": "削除",
       "deleteConfirm": "支出グループ「{{name}}」を削除しますか？このグループによるルーターの上限設定が解除されます。",

@@ -742,7 +742,6 @@ describe('router show', () => {
     expect(out).toContain('prod');
     expect(out).toContain('health');
     // ROUT-864: plain wording, off by default
-    expect(out).toContain('Client-chosen model:');
     expect(out).toContain('Same model during tool use:');
     expect(out).toContain('off (every round is routed again)');
   });
@@ -1143,7 +1142,7 @@ describe('router edit', () => {
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
-    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('at least --name, --timeout, --trace-content, --moderation-fallback, --honor-requested-model, --keep-model-in-tool-loop or --candidate'));
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('at least --name, --timeout, --trace-content, --moderation-fallback, --keep-model-in-tool-loop or --candidate'));
   });
 
   it('turns trace content capture on and back off', async () => {
@@ -1154,20 +1153,6 @@ describe('router edit', () => {
     mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
     await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--no-trace-content']);
     expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ traceContent: false }));
-  });
-
-  it('turns requested-model handling on and off, and leaves it untouched otherwise (ROUT-693)', async () => {
-    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
-    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--honor-requested-model']);
-    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ honorRequestedModel: true }));
-
-    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
-    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--no-honor-requested-model']);
-    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ honorRequestedModel: false }));
-
-    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
-    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--name', 'Renamed']);
-    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.not.objectContaining({ honorRequestedModel: expect.anything() }));
   });
 
   it('turns tool-loop model keeping on and off, and leaves it untouched otherwise (ROUT-764)', async () => {
@@ -1821,6 +1806,20 @@ describe('routing policy enable', () => {
     expect(body.policies).toHaveLength(1);
     expect(body.policies[0]).toMatchObject({ type: 'health', enabled: true });
     expect(lines.join('\n')).toContain('enabled');
+  });
+
+  it('decision: sends the config as given and the help lists the type with an example (ROUT-894)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    const config = { mode: 'models', model: 'typesafe/jev-latest' };
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'enable', 'my-api', 'decision', '--config', JSON.stringify(config)]);
+    const body = mockApi.mock.calls.find(c => c[0] === 'PUT')![2] as { policies: unknown[] };
+    expect(body.policies).toContainEqual({ type: 'decision', enabled: true, config });
+
+    let help = '';
+    const enable = makeCmd().commands.find(c => c.name() === 'routing')!.commands.find(c => c.name() === 'policy')!.commands.find(c => c.name() === 'enable')!;
+    enable.configureOutput({ writeOut: (s: string) => { help += s; } }).outputHelp();
+    expect(help).toContain('quota-first, decision');
+    expect(help).toContain(`policy enable my-api decision --config '{"mode":"models"`);
   });
 
   it('rejects an unknown policy type before calling the API (ROUT-553)', async () => {

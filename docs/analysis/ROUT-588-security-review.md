@@ -1,5 +1,7 @@
 # ROUT-588: security review of the MCP gateway
 
+> **Update (ROUT-828, owner's decision of 26/11):** an MCP server no longer has security profiles or limits of its own. What this review says about them does not apply any more; limits exist on gateway secrets only.
+
 Required by the owner before closing release 0.6.1. This document is the model of the threats, what stops each one, the test that proves it (unit/integration, in this repository) and the checks that must be repeated on the test box with evidence in `/opt/routerly/evidence/ROUT-588/`. Status of each line: **U** = proven by an automated test in the repository, **B** = to prove on the box in the Test phase.
 
 ## Surfaces
@@ -53,16 +55,17 @@ Decisions of the owner (25/11):
 
 ## Local (stdio) transport (ROUT-829)
 
-Threats and controls. U = unit test in `modules/mcp/gateway/stdio.test.ts` or `modules/api/mcp-servers.test.ts`.
+Owner decision (26/11): any MCP server can be connected, and a server has no limit and no security profile of its own. So `mcpgw:manage` chooses the command that runs. There is no allow-list.
+
+U = unit test in `modules/mcp/gateway/stdio.test.ts` or `modules/api/mcp-servers.test.ts`.
 
 | Id | Threat | Control | Evidence |
 |---|---|---|---|
-| S1 | Code execution chosen from outside by whoever holds `mcpgw:manage` | Commands only from `config/mcp-stdio-commands.json`, never written by an API; arguments fixed in the entry; empty by default | U |
-| S2 | Bypass through the environment (`NODE_OPTIONS`, `PATH`, `LD_PRELOAD`) | Names allowed per command; dangerous names refused even when listed | U |
+| S1 | Code execution by whoever holds `mcpgw:manage` | **Accepted**: it is the purpose of the transport. Permission required, change audited (command and variable names), risk stated in dashboard, CLI and docs | U |
 | S3 | Shell injection | `spawn` with `shell: false` | U |
-| S4 | Service secrets reaching the process | Environment limited to six system variables plus the allowed ones | U |
-| S5 | Orphan or runaway processes | Process group closed (SIGTERM, SIGKILL after 2 s), also on service SIGTERM/SIGINT/exit; 10 per server, 20 overall | U |
-| S6 | Values leaking through logs | `env` encrypted at rest, names only in API and audit; stderr only in test/discover answers, values masked | U |
+| S4 | Service secrets reaching the process | Environment limited to six system variables plus the server's own | U |
+| S5 | Orphan processes | Process group closed (SIGTERM, SIGKILL after 2 s), also on service SIGTERM/SIGINT/exit | U |
+| S6 | Values leaking | `env` encrypted at rest, names only in API and audit; arguments never audited; stderr only in test/discover answers, values masked | U |
 | S7 | Unbounded output | Buffer cap on stdout, 1 KB tail of stderr | U |
 
-Residual, accepted by design and shown to the operator: the process runs as the service user and can read the Routerly home (`exposes_routerly_home` only inspects what the command names); a process calling `setsid()` leaves the group; on `kill -9` of the service the processes end only when they see stdin close. Stronger limits (stdio forbidden on open gateways, mandatory sandbox) are the owner's decision.
+Residual: the process runs as the service user and can read the Routerly home; arguments are readable with `mcpgw:read`; a process calling `setsid()` leaves the group; on `kill -9` of the service the processes end only when they see stdin close.
