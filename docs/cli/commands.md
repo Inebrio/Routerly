@@ -687,8 +687,6 @@ routerly router edit <router> [options]
 | `--timeout <ms>` | New time-to-first-token timeout per model attempt, in ms (`0` disables it). Without streaming it bounds the whole response |
 | `--trace-content` | Record prompts and answers in the router's traces |
 | `--no-trace-content` | Record metadata only: no prompts, no answers (default) |
-| `--honor-requested-model` | Always serve the model the client chose (id `provider/model`) when it is a model of the router; any other name gets a 404 `model_not_available` (for clients with a model picker, e.g. Claude Desktop Cowork) |
-| `--no-honor-requested-model` | Let routing choose; the client's name only counts if the routing profile has the `model-preference` policy (default) |
 | `--keep-model-in-tool-loop` | Send every round of a tool-use exchange (the client sends back a tool result and asks again) to the model chosen at the first round, without routing again |
 | `--no-keep-model-in-tool-loop` | Route every round of a tool-use exchange again; the model may change between rounds (default) |
 | `--moderation-fallback` | When a provider refuses a request for content-policy reasons, try another model of the router on a different provider (at most two) |
@@ -702,7 +700,7 @@ Traces always carry metadata (models, policies, guardrail outcomes, tokens,
 timings). Prompts and answers are recorded only with `--trace-content`, and the
 setting applies to every surface that reads a trace: the dashboard, the
 Playground, and any integration exporting traces. A flag that is not passed
-leaves the stored value alone. `routerly router show` prints the current state
+leaves the stored value alone. To always serve the model the client names, use the routing policy: `routerly router routing policy enable <router> model-preference --config '{"required":true}'`. `routerly router show` prints the current state
 as `Traces: metadata only` or `Traces: metadata + content`. Its Routing section lists the bound routing and optimizer profiles (label, id, version) and the policies in force, marked `(from profile)` when they come from the profile. Its Security section prints what a request on the router runs, as the service resolves it (`POST /api/security/preview`): the profile (`none (no profile)`, `custom`, or label and id), the guardrail rules and the PII policies, `(none)` when empty. With `none (no profile)` both lists are empty even when Custom rules are saved.
 
 ```bash
@@ -711,7 +709,6 @@ routerly router edit my-api --no-trace-content
 
 # Switch to another provider when one refuses a prompt for content-policy reasons
 routerly router edit my-api --moderation-fallback
-routerly router edit my-api --honor-requested-model
 
 # Replace an orchestrator's candidates, in priority order (first = highest priority)
 routerly router edit my-api --candidate <router-id-1> --candidate <router-id-2>
@@ -775,10 +772,13 @@ Enable a policy type (adds it to the stack if not present). Optionally pass `--c
 
 Available types: `health`, `context`, `capability`, `budget-remaining`, `rate-limit`, `llm`, `performance`, `fairness`, `cheapest`, `semantic-intent`, `model-preference`, `quota-first`
 
+The `decision` policy needs `mode` (`models`) and `model` (a decision model); see [routing policies](../concepts/routing.md#decision). `policy list` and `router show` print its models, reserves and the threshold in force (`minConfidence=0.6 (default)` when not set). An invalid config is refused with the field that is wrong.
+
 ```bash
 routerly router routing policy enable my-api quota-first --config '{"onExhausted":"last-resort"}'
 routerly router routing policy enable my-api health
 routerly router routing policy enable my-api llm --config '{"memoryCount":3}'
+routerly router routing policy enable my-api decision --config '{"mode":"models","model":"typesafe/jev-latest","minConfidence":0.6,"timeoutMs":4000}'
 routerly router routing policy enable my-api model-preference --config '{"required":true}'
 routerly router routing policy enable my-api context --config '{"allowCompaction":true,"feasibilityRatio":2}'
 ```

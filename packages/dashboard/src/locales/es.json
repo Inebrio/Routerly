@@ -225,7 +225,8 @@
         "fairness": "Política de equidad",
         "cheapest": "Política de menor costo",
         "model-preference": "Política de preferencia de modelo",
-        "quota-first": "Política quota-first"
+        "quota-first": "Política quota-first",
+        "decision": "Política de decisión"
       },
       "descriptions": {
         "context": "Puntúa los modelos según la ventana de contexto disponible. Asigna 0 a los modelos cuya ventana de contexto es más pequeña que la longitud estimada de la solicitud, evitando errores de truncamiento.",
@@ -239,7 +240,8 @@
         "budget-remaining": "Puntúa los modelos según el margen de presupuesto restante en todos los límites configurados. Prefiere los modelos con más margen antes de alcanzar sus umbrales, distribuyendo el consumo de forma proactiva.",
         "semantic-intent": "Clasifica la solicitud por intención semántica usando incrustaciones y luego restringe el grupo de candidatos a los modelos asignados a esa intención. Las coincidencias seguras filtran el grupo; las ambiguas combinan los dos mejores grupos; las desconocidas dejan pasar todos los candidatos.",
         "model-preference": "Cuando el cliente solicita un modelo específico (no routerly/ada), otorga una bonificación configurable a ese modelo. Cuando no se expresa preferencia, la política se abstiene. La posición en la lista controla cuánto pesa la preferencia frente a otras políticas.",
-        "quota-first": "Prefiere los modelos cuya conexión aún tiene cuota gratuita. Al agotarse, el modelo recibe la puntuación base o se intenta solo como último recurso."
+        "quota-first": "Prefiere los modelos cuya conexión aún tiene cuota gratuita. Al agotarse, el modelo recibe la puntuación base o se intenta solo como último recurso.",
+        "decision": "Un modelo de decisión puntúa cada candidato para la solicitud. Si no está seguro o no responde, la política no interviene."
       },
       "selectModel": "Seleccionar modelo",
       "context": {
@@ -267,7 +269,12 @@
         "minSamples": "Muestras mínimas",
         "pseudoCounts": "Pseudoconteos",
         "yes": "sí",
-        "no": "no"
+        "no": "no",
+        "mode": "Modo",
+        "modeModels": "Modelos",
+        "model": "Modelo",
+        "timeoutMs": "Esperar como máximo (ms)",
+        "minConfidence": "Confianza mínima"
       },
       "quotaFirst": {
         "onExhausted": "Cuando la cuota gratuita se agota",
@@ -530,12 +537,27 @@
       "noChange": "Sin cambios respecto al paso anterior",
       "changesFromPrevious": "Cambios respecto al paso anterior",
       "decisionBy": "Ordenado por el modelo de decisión {{model}}, confianza {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Modelo de decisión",
       "decisionDefault": "Algoritmo predeterminado aplicado: {{reason}}",
       "decisionReason": {
         "unavailable": "el modelo de decisión no respondió ({{message}})",
         "uncertain": "el modelo de decisión tenía demasiada incertidumbre (confianza {{confidence}}%)",
         "skipped": "no se consultó al modelo de decisión ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "ningún modelo de decisión configurado",
+        "not_found": "modelo no encontrado",
+        "not_decision_model": "el modelo no es un modelo de decisión",
+        "privacy_ineligible": "excluido por los requisitos de privacidad",
+        "timeout": "tiempo agotado",
+        "unreachable": "servicio inaccesible",
+        "upstream_error": "el proveedor respondió con un error",
+        "unusable_answer": "la respuesta no se pudo usar",
+        "few_candidates": "menos de dos candidatos, nada que arbitrar",
+        "too_many_candidates": "más de {{max}} candidatos",
+        "no_signal": "ninguna política distingue a los candidatos"
+      },
+      "providerError": "Respuesta del proveedor"
     },
     "rankingAlgorithm": {
       "title": "Algoritmo de clasificación",
@@ -586,6 +608,25 @@
       "primary": "principal",
       "reserveLabel": "reserva {{n}}",
       "remove": "Eliminar modelo"
+    },
+    "blockedModel": {
+      "badge": {
+        "missing": "No encontrado",
+        "wrong_kind": "Tipo no adecuado"
+      },
+      "hint": {
+        "disabled": "Este modelo está desactivado y no recibe tráfico. Reactívelo en Modelos o elija otro.",
+        "new": "Este modelo aún no está activado y no recibe tráfico. Actívelo en Modelos o elija otro.",
+        "unavailable": "El proveedor no ofrece este modelo ahora, así que no recibe tráfico. Elija otro.",
+        "connection_disabled": "Su conexión está desactivada, así que no recibe tráfico. Reactívela en Conexiones o elija otro.",
+        "orphan": "Su conexión ya no existe, así que no recibe tráfico. Elija otro.",
+        "missing": "Este modelo ya no existe. Elija otro.",
+        "wrong_kind": "Este tipo de modelo no sirve para esta función. Elija otro."
+      },
+      "openModels": "Abrir Modelos",
+      "openConnections": "Abrir Conexiones",
+      "none": "Ningún modelo seleccionable: active uno en Modelos.",
+      "loadError": "No se pudieron cargar los modelos. Recargue la página."
     },
     "headerRows": {
       "name": "Nombre de cabecera",
@@ -1728,9 +1769,6 @@
         "moderationFallback": "Alternativa por moderación",
         "moderationFallbackHint": "Cuando un proveedor rechaza una solicitud por motivos de política de contenido (con un error o una marca de rechazo en su respuesta), se prueba otro modelo de este router en un proveedor distinto (como máximo dos). Desactivado: el cliente recibe el rechazo original. El prompt rechazado se envía al modelo sustituto.",
         "moderationFallbackToggle": "Cambiar de modelo ante un rechazo de moderación",
-        "honorRequestedModel": "Modelo elegido por el cliente",
-        "honorRequestedModelHint": "Algunos clientes permiten al usuario elegir el modelo, por ejemplo el selector en Claude Desktop Cowork. Activado: la solicitud se envía exactamente al modelo que eligió el cliente, si es uno de los modelos de este Router; de lo contrario, el cliente recibe un error de \"modelo no disponible\". Desactivado: el enrutamiento elige el modelo, y la elección del cliente solo cuenta si el perfil de enrutamiento usa la 'Política de preferencia de modelo'. \"routerly/ada\" siempre permite que el enrutamiento elija.",
-        "honorRequestedModelToggle": "Usar siempre el modelo elegido por el cliente",
         "keepModelInToolLoop": "Mismo modelo durante el uso de herramientas",
         "keepModelInToolLoopHint": "Cuando el modelo usa una herramienta (por ejemplo, una búsqueda en la web), el cliente la ejecuta y envía el resultado como una nueva solicitud, por lo que una sola respuesta puede requerir varias rondas. Activado: cada ronda se envía al modelo elegido en la primera, sin volver a enrutar, de modo que la respuesta no cambia de modelo a mitad y es más rápida. Si ese modelo ya no está disponible, el enrutamiento vuelve a elegir. Desactivado: cada ronda se enruta de nuevo y puede responder un modelo diferente.",
         "keepModelInToolLoopToggle": "Mantener el mismo modelo en cada ronda",
@@ -1795,9 +1833,7 @@
         "empty": "No hay modelos objetivo configurados.",
         "addTarget": "Añadir modelo objetivo",
         "passthroughLabel": "Paso directo (reenvío sin procesar)",
-        "passthroughNotRemovable": "No se puede eliminar la entrada de paso directo",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "No se puede eliminar la entrada de paso directo"
       },
       "exceptions": {
         "title": "Excepciones",
@@ -2598,7 +2634,7 @@
         "timeout": "Tiempo de espera",
         "timeoutHint": "(ms, opcional — por defecto 60000)",
         "notSet": "No establecido",
-        "decisionHint": "El precio de este proveedor no está publicado, así que los campos son opcionales. Si se dejan vacíos, el precio no se sigue: sus llamadas no tienen precio.",
+        "decisionHint": "Si se dejan vacíos, el precio no se sigue: sus llamadas no tienen precio.",
         "untracked": "Precio sin seguimiento",
         "untrackedHint": "Para modelos virtuales sin precio publicado (por ejemplo los alias de OmniRoute). No equivale a gratuito (0).",
         "untrackedLimits": "Las llamadas a este modelo no tienen precio y no cuentan en los límites de coste. Los límites de tokens y de solicitudes siguen aplicándose."
@@ -4096,7 +4132,9 @@
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
         "semantic-intent": "Intención semántica",
-        "call-config": "Configuración de llamadas"
+        "call-config": "Configuración de llamadas",
+        "decision-policy": "Política de decisión",
+        "ranking-decision": "Clasificación con modelo de decisión"
       },
       "passthrough": "El reenvío Passthrough nunca es elegible mientras los requisitos de privacidad están activos: usa las credenciales del cliente, por lo que Routerly no puede conocer su plan, región o retención. Solo los modelos propios de este router son elegibles.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

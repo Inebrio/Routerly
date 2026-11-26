@@ -225,7 +225,8 @@
         "fairness": "公平性策略",
         "cheapest": "最便宜策略",
         "model-preference": "模型偏好策略",
-        "quota-first": "quota-first 策略"
+        "quota-first": "quota-first 策略",
+        "decision": "决策策略"
       },
       "descriptions": {
         "context": "根据可用的上下文窗口对模型进行评分。为上下文窗口小于估计请求长度的模型分配0，防止截断错误。",
@@ -239,7 +240,8 @@
         "budget-remaining": "根据所有配置限制中的剩余预算余量对模型进行评分。优先选择在达到阈值前有更多空间的模型，主动分散消耗。",
         "semantic-intent": "使用嵌入对请求进行语义意图分类，然后将候选池限制为映射到该意图的模型。置信度高的匹配对池进行硬过滤；模糊匹配合并前2个池；未知请求通过所有候选。",
         "model-preference": "当客户端请求特定模型(而非routerly/ada)时，为该模型授予可配置的奖励分数。当未表达偏好时，该策略弃权。列表中的位置控制偏好对其他策略的权重。",
-        "quota-first": "优先选择其连接仍有免费额度的模型。额度用尽后，该模型获得基础分，或仅作为最后选择被尝试。"
+        "quota-first": "优先选择其连接仍有免费额度的模型。额度用尽后，该模型获得基础分，或仅作为最后选择被尝试。",
+        "decision": "决策模型根据请求为每个候选项打分。如果它不确定或没有回应，该策略不会干预。"
       },
       "selectModel": "选择模型",
       "context": {
@@ -267,7 +269,12 @@
         "minSamples": "最少样本数",
         "pseudoCounts": "伪计数",
         "yes": "是",
-        "no": "否"
+        "no": "否",
+        "mode": "模式",
+        "modeModels": "模型",
+        "model": "模型",
+        "timeoutMs": "最多等待（毫秒）",
+        "minConfidence": "最低置信度"
       },
       "quotaFirst": {
         "onExhausted": "免费额度用尽时",
@@ -530,12 +537,27 @@
       "noChange": "与上一步相比无变化",
       "changesFromPrevious": "与上一步相比的变化",
       "decisionBy": "由决策模型 {{model}} 排序，置信度 {{confidence}}%，耗时 {{ms}} ms",
+      "decisionCall": "决策模型",
       "decisionDefault": "已应用默认算法：{{reason}}",
       "decisionReason": {
         "unavailable": "决策模型未返回答案（{{message}}）",
         "uncertain": "决策模型不够确定（置信度 {{confidence}}%）",
         "skipped": "未询问决策模型（{{message}}）"
-      }
+      },
+      "decisionCode": {
+        "no_model": "未配置决策模型",
+        "not_found": "未找到模型",
+        "not_decision_model": "该模型不是决策模型",
+        "privacy_ineligible": "因隐私要求被排除",
+        "timeout": "已超时",
+        "unreachable": "无法连接服务",
+        "upstream_error": "提供商返回了错误",
+        "unusable_answer": "无法使用该回答",
+        "few_candidates": "候选少于两个，无需裁决",
+        "too_many_candidates": "候选超过 {{max}} 个",
+        "no_signal": "没有策略能区分这些候选"
+      },
+      "providerError": "提供商的回答"
     },
     "rankingAlgorithm": {
       "title": "排名算法",
@@ -586,6 +608,25 @@
       "primary": "主",
       "reserveLabel": "备用 {{n}}",
       "remove": "移除模型"
+    },
+    "blockedModel": {
+      "badge": {
+        "missing": "未找到",
+        "wrong_kind": "类型不适用"
+      },
+      "hint": {
+        "disabled": "此模型已停用，不会接收流量。请在“模型”中重新启用，或选择其他模型。",
+        "new": "此模型尚未启用，不会接收流量。请在“模型”中启用，或选择其他模型。",
+        "unavailable": "提供商目前不提供此模型，因此不会接收流量。请选择其他模型。",
+        "connection_disabled": "其连接已停用，因此不会接收流量。请在“连接”中重新启用，或选择其他模型。",
+        "orphan": "其连接已不存在，因此不会接收流量。请选择其他模型。",
+        "missing": "此模型已不存在。请选择其他模型。",
+        "wrong_kind": "此类型的模型不适用于该功能。请选择其他模型。"
+      },
+      "openModels": "打开“模型”",
+      "openConnections": "打开“连接”",
+      "none": "没有可选择的模型：请在“模型”中启用一个。",
+      "loadError": "无法加载模型。请刷新页面。"
     },
     "headerRows": {
       "name": "请求头名称",
@@ -1728,9 +1769,6 @@
         "moderationFallback": "审核拒绝时的回退",
         "moderationFallbackHint": "当提供商因内容政策拒绝请求时(返回错误或在回答中带有拒绝标记),将尝试此路由器中其他提供商的另一个模型(最多两个)。关闭:客户端收到原始拒绝。被拒绝的提示词会发送给替代模型。",
         "moderationFallbackToggle": "审核拒绝时切换模型",
-        "honorRequestedModel": "客户端选择的模型",
-        "honorRequestedModelHint": "某些客户端允许用户选择模型，例如 Claude Desktop Cowork 中的选择器。开启：如果客户端选择的模型是该 Router 的模型之一，请求将直接发送到该模型；否则客户端会收到“模型不可用”的错误。关闭：由路由决定模型，只有当路由配置文件使用 '模型偏好策略' 时，客户端的选择才会被考虑。routerly/ada 始终由路由选择模型。",
-        "honorRequestedModelToggle": "始终使用客户端所选模型",
         "keepModelInToolLoop": "工具使用期间使用相同模型",
         "keepModelInToolLoopHint": "当模型使用工具（例如网络搜索）时，客户端会运行该工具并将结果作为新请求发送回来，所以一个回答可能需要几轮。开启：每一轮都发送到第一轮选择的模型，不再重新路由，因此回答不会中途更换模型且更快。如果该模型不再可用，则重新进行路由。关闭：每一轮都会重新路由，可能由不同模型回答。",
         "keepModelInToolLoopToggle": "为每一轮保持相同模型",
@@ -1795,9 +1833,7 @@
         "empty": "未配置目标模型。",
         "addTarget": "添加目标模型",
         "passthroughLabel": "直通(原始转发)",
-        "passthroughNotRemovable": "直通条目无法删除",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "直通条目无法删除"
       },
       "exceptions": {
         "title": "例外",
@@ -2598,7 +2634,7 @@
         "timeout": "超时",
         "timeoutHint": "（毫秒，选填 — 默认60000）",
         "notSet": "未设置",
-        "decisionHint": "该提供商的价格未公开,因此这些字段为可选。留空时不追踪价格:其调用不计价。",
+        "decisionHint": "留空时不追踪价格:其调用不计价。",
         "untracked": "不追踪价格",
         "untrackedHint": "适用于没有公开价格的虚拟模型(例如 OmniRoute 别名)。与免费(0)不同。",
         "untrackedLimits": "对该模型的调用不计价,也不计入成本限额。令牌和请求限额仍然适用。"
@@ -4096,7 +4132,9 @@
         "routing-llm": "路由 LLM",
         "guardrail": "安全阈值",
         "semantic-intent": "语义意图",
-        "call-config": "调用配置"
+        "call-config": "调用配置",
+        "decision-policy": "决策策略",
+        "ranking-decision": "决策模型排序"
       },
       "passthrough": "只要隐私要求生效，Passthrough 转发永远不合格：它使用客户端自己的凭证，Routerly 无法知道其计划、区域或保存期限。只有本路由器自己的模型才合格。",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

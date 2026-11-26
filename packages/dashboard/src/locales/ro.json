@@ -225,7 +225,8 @@
         "fairness": "Politică de echitate",
         "cheapest": "Politică cea mai ieftină",
         "model-preference": "Politică de preferință model",
-        "quota-first": "Politica quota-first"
+        "quota-first": "Politica quota-first",
+        "decision": "Politică de decizie"
       },
       "descriptions": {
         "context": "Notează modelele pe baza ferestrei de context disponibile. Atribuie 0 modelelor a căror fereastră de context este mai mică decât lungimea estimată a cererii, prevenind erorile de trunchiere.",
@@ -239,7 +240,8 @@
         "budget-remaining": "Notează modelele pe baza spațiului bugetar rămas pe toate limitele configurate. Preferă modelele cu mai mult spațiu înainte ca pragurile lor să fie atinse, răspândindu-se consumul în mod proactiv.",
         "semantic-intent": "Clasifică cererea după intenție semantică folosind înglobări, apoi restricționează grupul de candidați la modelele mapate la acea intenție. Potriviri sigure filtrează greu grupul; potriviri ambigui fuzionează grupurile top-2; cererile necunoscute trec prin toți candidații.",
         "model-preference": "Când clientul solicită un model specific (nu routerly/ada), acordă o scor de bonus configurabil acelui model. Când nicio preferință nu este exprimată, politica se abține. Poziția din listă controlează cât de mult preferința cântărește împotriva altor politici.",
-        "quota-first": "Preferă modelele a căror conexiune mai are cotă gratuită. La epuizare, modelul primește scorul de bază sau este încercat doar ca ultimă soluție."
+        "quota-first": "Preferă modelele a căror conexiune mai are cotă gratuită. La epuizare, modelul primește scorul de bază sau este încercat doar ca ultimă soluție.",
+        "decision": "Un model de decizie evaluează fiecare candidat pentru cerere. Dacă nu este sigur sau nu răspunde, politica nu intervine."
       },
       "selectModel": "Selectează model",
       "context": {
@@ -267,7 +269,12 @@
         "minSamples": "Număr minim de eșantioane",
         "pseudoCounts": "Pseudo-numărători",
         "yes": "da",
-        "no": "nu"
+        "no": "nu",
+        "mode": "Mod",
+        "modeModels": "Modele",
+        "model": "Model",
+        "timeoutMs": "Așteptați cel mult (ms)",
+        "minConfidence": "Încredere minimă"
       },
       "quotaFirst": {
         "onExhausted": "Când cota gratuită este epuizată",
@@ -530,12 +537,27 @@
       "noChange": "Nicio modificare față de pasul anterior",
       "changesFromPrevious": "Modificări față de pasul anterior",
       "decisionBy": "Clasificat de modelul de decizie {{model}}, încredere {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Model de decizie",
       "decisionDefault": "S-a aplicat algoritmul implicit: {{reason}}",
       "decisionReason": {
         "unavailable": "modelul de decizie nu a răspuns ({{message}})",
         "uncertain": "modelul de decizie a fost prea nesigur (încredere {{confidence}}%)",
         "skipped": "modelul de decizie nu a fost consultat ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "niciun model de decizie configurat",
+        "not_found": "modelul nu a fost găsit",
+        "not_decision_model": "modelul nu este un model de decizie",
+        "privacy_ineligible": "exclus de cerințele de confidențialitate",
+        "timeout": "limita de timp a fost atinsă",
+        "unreachable": "serviciul nu poate fi accesat",
+        "upstream_error": "furnizorul a răspuns cu o eroare",
+        "unusable_answer": "răspunsul nu a putut fi folosit",
+        "few_candidates": "mai puțin de doi candidați, nimic de arbitrat",
+        "too_many_candidates": "peste {{max}} candidați",
+        "no_signal": "nicio politică nu deosebește candidații"
+      },
+      "providerError": "Răspunsul furnizorului"
     },
     "rankingAlgorithm": {
       "title": "Algoritmul de clasificare",
@@ -586,6 +608,25 @@
       "primary": "principal",
       "reserveLabel": "rezervă {{n}}",
       "remove": "Elimină modelul"
+    },
+    "blockedModel": {
+      "badge": {
+        "missing": "Negăsit",
+        "wrong_kind": "Tip nepotrivit"
+      },
+      "hint": {
+        "disabled": "Acest model este dezactivat și nu primește trafic. Reactivați-l în Modele sau alegeți altul.",
+        "new": "Acest model nu este încă activat și nu primește trafic. Activați-l în Modele sau alegeți altul.",
+        "unavailable": "Furnizorul nu oferă acest model acum, deci nu primește trafic. Alegeți altul.",
+        "connection_disabled": "Conexiunea sa este dezactivată, deci nu primește trafic. Reactivați-o în Conexiuni sau alegeți altul.",
+        "orphan": "Conexiunea sa nu mai există, deci nu primește trafic. Alegeți altul.",
+        "missing": "Acest model nu mai există. Alegeți altul.",
+        "wrong_kind": "Acest tip de model nu se potrivește acestei funcții. Alegeți altul."
+      },
+      "openModels": "Deschide Modele",
+      "openConnections": "Deschide Conexiuni",
+      "none": "Niciun model nu poate fi selectat: activați unul în Modele.",
+      "loadError": "Modelele nu au putut fi încărcate. Reîncărcați pagina."
     },
     "headerRows": {
       "name": "Numele antetului",
@@ -1728,9 +1769,6 @@
         "moderationFallback": "Rezervă la moderare",
         "moderationFallbackHint": "Când un furnizor refuză o cerere din motive de politică de conținut (printr-o eroare sau un marcaj de refuz în răspuns), se încearcă un alt model al acestui router la un furnizor diferit (cel mult două). Dezactivat: clientul primește refuzul original. Promptul refuzat este trimis modelului înlocuitor.",
         "moderationFallbackToggle": "Schimbă modelul la refuzul moderării",
-        "honorRequestedModel": "Model ales de client",
-        "honorRequestedModelHint": "Unii clienți permit utilizatorului să aleagă modelul, de exemplu selectorul din Claude Desktop Cowork. On: cererea este trimisă exact către modelul ales de client, dacă acesta este unul dintre modelele acestui Router; altfel clientul primește o eroare „model indisponibil”. Off: rutarea alege modelul, iar alegerea clientului contează doar dacă profilul de rutare folosește 'Politică de preferință model'. \"routerly/ada\" lasă întotdeauna rutarea să aleagă.",
-        "honorRequestedModelToggle": "Folosește întotdeauna modelul ales de client",
         "keepModelInToolLoop": "Același model în timpul utilizării instrumentelor",
         "keepModelInToolLoopHint": "Când modelul folosește un instrument (de exemplu o căutare web), clientul execută instrumentul și trimite rezultatul înapoi ca o nouă cerere, astfel încât un răspuns poate necesita mai multe runde. On: fiecare rundă ajunge la modelul ales în prima rundă, fără a trece din nou prin rutare, astfel răspunsul nu își schimbă modelul la jumătate și este mai rapid. Dacă acel model nu mai este disponibil, rutarea alege din nou. Off: fiecare rundă este rutată din nou și un model diferit poate răspunde.",
         "keepModelInToolLoopToggle": "Păstrează același model pentru fiecare rundă",
@@ -1795,9 +1833,7 @@
         "empty": "Niciun model țintă configurat.",
         "addTarget": "Adaugă model țintă",
         "passthroughLabel": "Transmitere directă (redirecționare brută)",
-        "passthroughNotRemovable": "Intrarea de transmitere directă nu poate fi eliminată",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "Intrarea de transmitere directă nu poate fi eliminată"
       },
       "exceptions": {
         "title": "Excepții",
@@ -2598,7 +2634,7 @@
         "timeout": "Timeout",
         "timeoutHint": "(ms, opțional — implicit 60000)",
         "notSet": "Nedefinit",
-        "decisionHint": "Prețul acestui furnizor nu este publicat, deci câmpurile sunt opționale. Lăsate goale, prețul nu este urmărit: apelurile sale nu au preț.",
+        "decisionHint": "Lăsate goale, prețul nu este urmărit: apelurile sale nu au preț.",
         "untracked": "Preț neurmărit",
         "untrackedHint": "Pentru modele virtuale fără preț publicat (de exemplu aliasurile OmniRoute). Nu înseamnă același lucru cu gratuit (0).",
         "untrackedLimits": "Apelurile către acest model nu au preț și nu se numără în limitele de cost. Limitele de tokeni și de cereri se aplică în continuare."
@@ -4096,7 +4132,9 @@
         "routing-llm": "Routing LLM",
         "guardrail": "Barieră de protecție",
         "semantic-intent": "Intent semantic",
-        "call-config": "Configurare apel"
+        "call-config": "Configurare apel",
+        "decision-policy": "Politică de decizie",
+        "ranking-decision": "Clasare cu model de decizie"
       },
       "passthrough": "Redirectarea Passthrough nu este niciodată eligibilă când cerințele de confidențialitate sunt active: folosește propriul credential al clientului, deci Routerly nu poate ști planul, regiunea sau retenția sa. Sunt eligibile doar modelele acestui router.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

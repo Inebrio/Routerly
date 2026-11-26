@@ -79,5 +79,8 @@ describe('decisionTraceEntry cost (ROUT-893)', () => {
     const { cost: _cost, ...untracked } = model;
     expect(decisionTraceEntry(untracked as ModelConfig, ok).details.totalCostUsd).toBeNull();
     expect(decisionTraceEntry(untracked as ModelConfig, { ok: false, error: 'x', latencyMs: 1, timedOut: true }).details.totalCostUsd).toBe(0);
+    expect(decisionTraceEntry(untracked as ModelConfig, { ok: false, error: 'The operation was aborted due to timeout', latencyMs: 1, timedOut: true }).details.code).toBe('timeout');
+    expect(decisionTraceEntry(untracked as ModelConfig, { ok: false, error: 'fetch failed', latencyMs: 1, timedOut: false }).details.code).toBe('unreachable');
+    expect(decisionTraceEntry(untracked as ModelConfig, { ok: false, error: '401 invalid key', latencyMs: 1, timedOut: false }).details.code).toBe('upstream_error');
   });
 });

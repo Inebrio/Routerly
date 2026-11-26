@@ -225,7 +225,8 @@
         "fairness": "Méltányosság Szabályzat",
         "cheapest": "Legolcsóbb Szabályzat",
         "model-preference": "Modell Preferencia Szabályzat",
-        "quota-first": "Quota-first szabály"
+        "quota-first": "Quota-first szabály",
+        "decision": "Döntési szabályzat"
       },
       "descriptions": {
         "context": "Modellek pontozása az elérhető kontextusablak alapján. 0-t rendel azokhoz a modellekhez, amelyek kontextusablaka kisebb az becsült kéréshossznál, megelőzve a csonkítási hibákat.",
@@ -239,7 +240,8 @@
         "budget-remaining": "Modellek pontozása a maradék költségvetési tartalék alapján az összes konfigurált korlát között. Azokat a modelleket részesíti előnyben, amelyeknek több hely van az küszöbértékei előtt, proaktívan terítve a fogyasztást.",
         "semantic-intent": "A kérést szemantikai szándék szerint osztályozza beágyazásokkal, majd az adott szándékra leképezett modellekre korlátozza a jelöltkészletet. A magabiztos egyezések kemény szűrőzésűek; a kétértelmű egyezések az első 2 készletet egyesítik; az ismeretlen kérések az összes jelöltet átmennek.",
         "model-preference": "Amikor az ügyfél egy adott modellt kér (nem routerly/ada), egy konfigurálható bónusz-pontszámot ad az adott modellnek. Ha semmilyen preferencia nincs kifejezve, a szabályzat tartózkodik. A lista pozíciója azt szabályozza, hogy a preferencia mennyire súlyozódik más szabályzatokkal szemben.",
-        "quota-first": "Előnyben részesíti azokat a modelleket, amelyek kapcsolatának még van ingyenes kerete. Ha elfogy, a modell az alappontszámot kapja, vagy csak végső esetben próbálkozik vele."
+        "quota-first": "Előnyben részesíti azokat a modelleket, amelyek kapcsolatának még van ingyenes kerete. Ha elfogy, a modell az alappontszámot kapja, vagy csak végső esetben próbálkozik vele.",
+        "decision": "Egy döntési modell minden jelöltet pontoz a kérés alapján. Ha bizonytalan vagy nem válaszol, a szabályzat nem avatkozik be."
       },
       "selectModel": "Modell kiválasztása",
       "context": {
@@ -267,7 +269,12 @@
         "minSamples": "Minimális mintaszám",
         "pseudoCounts": "Pszeudo-számlálók",
         "yes": "igen",
-        "no": "nem"
+        "no": "nem",
+        "mode": "Mód",
+        "modeModels": "Modellek",
+        "model": "Modell",
+        "timeoutMs": "Maximum várakozás (ms)",
+        "minConfidence": "Minimális bizonyosság"
       },
       "quotaFirst": {
         "onExhausted": "Ha az ingyenes keret kimerült",
@@ -530,12 +537,27 @@
       "noChange": "Nincs változás az előző lépéshez képest",
       "changesFromPrevious": "Változások az előző lépéshez képest",
       "decisionBy": "Rangsorolás: döntési modell {{model}}, bizalom {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Döntési modell",
       "decisionDefault": "Alapértelmezett algoritmus alkalmazva: {{reason}}",
       "decisionReason": {
         "unavailable": "a döntési modell nem válaszolt ({{message}})",
         "uncertain": "a döntési modell túl bizonytalan volt (bizalom {{confidence}}%)",
         "skipped": "a döntési modellt nem kérdezte meg ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "nincs beállított döntési modell",
+        "not_found": "a modell nem található",
+        "not_decision_model": "a modell nem döntési modell",
+        "privacy_ineligible": "az adatvédelmi követelmények kizárták",
+        "timeout": "lejárt az időkorlát",
+        "unreachable": "a szolgáltatás nem érhető el",
+        "upstream_error": "a szolgáltató hibával válaszolt",
+        "unusable_answer": "a válasz nem használható",
+        "few_candidates": "kettőnél kevesebb jelölt, nincs mit eldönteni",
+        "too_many_candidates": "több mint {{max}} jelölt",
+        "no_signal": "egyik szabályzat sem különbözteti meg a jelölteket"
+      },
+      "providerError": "A szolgáltató válasza"
     },
     "rankingAlgorithm": {
       "title": "Rangsorolási algoritmus",
@@ -586,6 +608,25 @@
       "primary": "fő",
       "reserveLabel": "tartalék {{n}}",
       "remove": "Modell eltávolítása"
+    },
+    "blockedModel": {
+      "badge": {
+        "missing": "Nem található",
+        "wrong_kind": "Nem megfelelő típus"
+      },
+      "hint": {
+        "disabled": "Ez a modell le van tiltva, és nem kap forgalmat. Engedélyezze újra a Modellek között, vagy válasszon másikat.",
+        "new": "Ez a modell még nincs engedélyezve, és nem kap forgalmat. Engedélyezze a Modellek között, vagy válasszon másikat.",
+        "unavailable": "A szolgáltató most nem kínálja ezt a modellt, ezért nem kap forgalmat. Válasszon másikat.",
+        "connection_disabled": "A kapcsolata le van tiltva, ezért nem kap forgalmat. Engedélyezze újra a Kapcsolatok között, vagy válasszon másikat.",
+        "orphan": "A kapcsolata már nem létezik, ezért nem kap forgalmat. Válasszon másikat.",
+        "missing": "Ez a modell már nem létezik. Válasszon másikat.",
+        "wrong_kind": "Ez a modelltípus nem illik ehhez a funkcióhoz. Válasszon másikat."
+      },
+      "openModels": "Modellek megnyitása",
+      "openConnections": "Kapcsolatok megnyitása",
+      "none": "Nincs választható modell: engedélyezzen egyet a Modellek között.",
+      "loadError": "A modelleket nem sikerült betölteni. Töltse újra az oldalt."
     },
     "headerRows": {
       "name": "Fejléc neve",
@@ -1728,9 +1769,6 @@
         "moderationFallback": "Tartalék moderáláskor",
         "moderationFallbackHint": "Ha egy szolgáltató tartalmi irányelvek miatt elutasít egy kérést (hibával vagy elutasítási jelöléssel a válaszban), a router egy másik modelljét próbálja meg egy másik szolgáltatónál (legfeljebb kettőt). Ki: a kliens az eredeti elutasítást kapja. Az elutasított prompt a helyettesítő modellhez kerül.",
         "moderationFallbackToggle": "Modellváltás moderálási elutasításkor",
-        "honorRequestedModel": "Az ügyfél által választott modell",
-        "honorRequestedModelHint": "Egyes kliensek a felhasználónak engedik kiválasztani a modellt, például a Claude Desktop Cowork választója. Be: a kérés pontosan ahhoz a modellhez megy, amelyet az ügyfél választott, ha az szerepel ennek a Routernek a modelljei között; különben az ügyfél \"model not available\" hibát kap. Ki: az útválasztás választ modellt, és az ügyfél választása csak akkor számít, ha az útválasztási profil a 'Modell Preferencia Szabályzat'-ot használja. A \"routerly/ada\" esetén az útválasztás mindig választ.",
-        "honorRequestedModelToggle": "Mindig használja az ügyfél által választott modellt",
         "keepModelInToolLoop": "Ugyanaz a modell eszközhasználat közben",
         "keepModelInToolLoopHint": "Amikor a modell eszközt használ (például webkeresést), az ügyfél futtatja azt és visszaküldi az eredményt új kérésként, így egy válasz több fordulót is igénybe vehet. Be: minden forduló abba a modellbe megy, amelyet az első fordulóban választottak, az útválasztás nem fut újra, így a válasz nem vált modellt menet közben és gyorsabb. Ha az a modell már nem érhető el, az útválasztás újra dönt. Ki: minden fordulót újra útválasztanak, és esetleg más modell válaszol.",
         "keepModelInToolLoopToggle": "Ugyanaz a modell minden fordulóban",
@@ -1795,9 +1833,7 @@
         "empty": "Nincsenek konfigurált célmodellek.",
         "addTarget": "Célmodell Hozzáadása",
         "passthroughLabel": "Áteresztés (nyers továbbítás)",
-        "passthroughNotRemovable": "Az áteresztő bejegyzés nem távolítható el",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "Az áteresztő bejegyzés nem távolítható el"
       },
       "exceptions": {
         "title": "Kivételek",
@@ -2598,7 +2634,7 @@
         "timeout": "Időtúllépés",
         "timeoutHint": "(ms, opcionális — alapértelmezett 60000)",
         "notSet": "Nincs beállítva",
-        "decisionHint": "A szolgáltató ára nincs közzétéve, ezért a mezők nem kötelezők. Üresen hagyva az ár nem követett: a hívásoknak nincs áruk.",
+        "decisionHint": "Üresen hagyva az ár nem követett: a hívásoknak nincs áruk.",
         "untracked": "Az ár nem követett",
         "untrackedHint": "Közzétett ár nélküli virtuális modellekhez (például az OmniRoute aliasai). Nem azonos az ingyenessel (0).",
         "untrackedLimits": "A modell hívásainak nincs ára, és nem számítanak a költséghatárokba. A token- és kérésenkénti korlátok továbbra is érvényesek."
@@ -4096,7 +4132,9 @@
         "routing-llm": "Routing LLM",
         "guardrail": "Védősín",
         "semantic-intent": "Szemantikai szándék",
-        "call-config": "Hívás konfiguráció"
+        "call-config": "Hívás konfiguráció",
+        "decision-policy": "Döntési szabályzat",
+        "ranking-decision": "Rangsorolás döntési modellel"
       },
       "passthrough": "Passthrough továbbítás akkor sem jogosult, ha adatvédelmi követelmények aktívak: az ügyfél saját hitelesítő adatait használja, így a Routerly nem ismeri a terveit, régióját vagy megtartását. Csak ennek a routernek a saját modelljei jogosultak.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

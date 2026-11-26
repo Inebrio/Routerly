@@ -225,7 +225,8 @@
         "fairness": "Chính sách công bằng",
         "cheapest": "Chính sách rẻ nhất",
         "model-preference": "Chính sách ưa thích mô hình",
-        "quota-first": "Chính sách quota-first"
+        "quota-first": "Chính sách quota-first",
+        "decision": "Chính sách quyết định"
       },
       "descriptions": {
         "context": "Cho điểm mô hình dựa trên cửa sổ ngữ cảnh có sẵn. Gán 0 cho các mô hình có cửa sổ ngữ cảnh nhỏ hơn độ dài yêu cầu ước tính, ngăn chặn lỗi cắt ngắn.",
@@ -239,7 +240,8 @@
         "budget-remaining": "Cho điểm mô hình dựa trên độ sâu ngân sách còn lại trên tất cả các giới hạn được cấu hình. Ưa thích các mô hình có phòng trước khi đạt ngưỡng của chúng, trải rộng tiêu thụ một cách chủ động.",
         "semantic-intent": "Phân loại yêu cầu theo ý định ngữ nghĩa bằng cách sử dụng nhúng, sau đó giới hạn nhóm ứng cử viên cho các mô hình được ánh xạ tới ý định đó. Các trận đấu tự tin lọc cứng nhóm; các trận đấu không rõ ràng hợp nhất nhóm top-2; yêu cầu chưa biết vượt qua tất cả các ứng cử viên.",
         "model-preference": "Khi khách hàng yêu cầu một mô hình cụ thể (không routerly/ada), trao một điểm bonus có thể cấu hình cho mô hình đó. Khi không có sở thích nào được bày tỏ, chính sách sẽ tình nguyện. Vị trí trong danh sách kiểm soát bao nhiêu sở thích có trọng lượng so với các chính sách khác.",
-        "quota-first": "Ưu tiên các mô hình mà kết nối còn hạn mức miễn phí. Khi hết, mô hình nhận điểm cơ sở hoặc chỉ được thử như lựa chọn cuối cùng."
+        "quota-first": "Ưu tiên các mô hình mà kết nối còn hạn mức miễn phí. Khi hết, mô hình nhận điểm cơ sở hoặc chỉ được thử như lựa chọn cuối cùng.",
+        "decision": "Mô hình quyết định chấm điểm từng ứng viên theo yêu cầu. Nếu không chắc chắn hoặc không phản hồi, chính sách không can thiệp."
       },
       "selectModel": "Chọn mô hình",
       "context": {
@@ -267,7 +269,12 @@
         "minSamples": "Số mẫu tối thiểu",
         "pseudoCounts": "Số đếm giả",
         "yes": "có",
-        "no": "không"
+        "no": "không",
+        "mode": "Chế độ",
+        "modeModels": "Các mô hình",
+        "model": "Mô hình",
+        "timeoutMs": "Chờ tối đa (ms)",
+        "minConfidence": "Độ tin cậy tối thiểu"
       },
       "quotaFirst": {
         "onExhausted": "Khi hạn mức miễn phí đã hết",
@@ -530,12 +537,27 @@
       "noChange": "Không thay đổi so với bước trước",
       "changesFromPrevious": "Thay đổi so với bước trước",
       "decisionBy": "Được xếp hạng bởi mô hình quyết định {{model}}, độ tin cậy {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Mô hình quyết định",
       "decisionDefault": "Đã áp dụng thuật toán mặc định: {{reason}}",
       "decisionReason": {
         "unavailable": "mô hình quyết định không trả lời ({{message}})",
         "uncertain": "mô hình quyết định không đủ chắc chắn (độ tin cậy {{confidence}}%)",
         "skipped": "không hỏi mô hình quyết định ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "chưa cấu hình mô hình quyết định nào",
+        "not_found": "không tìm thấy mô hình",
+        "not_decision_model": "mô hình này không phải mô hình quyết định",
+        "privacy_ineligible": "bị loại theo yêu cầu quyền riêng tư",
+        "timeout": "đã hết thời gian chờ",
+        "unreachable": "không thể kết nối dịch vụ",
+        "upstream_error": "nhà cung cấp trả về lỗi",
+        "unusable_answer": "không thể dùng câu trả lời",
+        "few_candidates": "ít hơn hai ứng viên, không có gì để phân xử",
+        "too_many_candidates": "hơn {{max}} ứng viên",
+        "no_signal": "không chính sách nào phân biệt được các ứng viên"
+      },
+      "providerError": "Phản hồi của nhà cung cấp"
     },
     "rankingAlgorithm": {
       "title": "Thuật toán xếp hạng",
@@ -586,6 +608,25 @@
       "primary": "chính",
       "reserveLabel": "dự phòng {{n}}",
       "remove": "Xóa mô hình"
+    },
+    "blockedModel": {
+      "badge": {
+        "missing": "Không tìm thấy",
+        "wrong_kind": "Loại không phù hợp"
+      },
+      "hint": {
+        "disabled": "Mô hình này đã bị tắt và không nhận lưu lượng. Bật lại trong Mô hình hoặc chọn mô hình khác.",
+        "new": "Mô hình này chưa được bật và không nhận lưu lượng. Bật trong Mô hình hoặc chọn mô hình khác.",
+        "unavailable": "Nhà cung cấp hiện không cung cấp mô hình này nên nó không nhận lưu lượng. Chọn mô hình khác.",
+        "connection_disabled": "Kết nối của nó đã bị tắt nên nó không nhận lưu lượng. Bật lại trong Kết nối hoặc chọn mô hình khác.",
+        "orphan": "Kết nối của nó không còn tồn tại nên nó không nhận lưu lượng. Chọn mô hình khác.",
+        "missing": "Mô hình này không còn tồn tại. Chọn mô hình khác.",
+        "wrong_kind": "Loại mô hình này không phù hợp với chức năng. Chọn mô hình khác."
+      },
+      "openModels": "Mở Mô hình",
+      "openConnections": "Mở Kết nối",
+      "none": "Không có mô hình nào để chọn: bật một mô hình trong Mô hình.",
+      "loadError": "Không tải được danh sách mô hình. Hãy tải lại trang."
     },
     "headerRows": {
       "name": "Tên header",
@@ -1728,9 +1769,6 @@
         "moderationFallback": "Dự phòng khi bị kiểm duyệt",
         "moderationFallbackHint": "Khi một nhà cung cấp từ chối yêu cầu vì lý do chính sách nội dung (bằng một lỗi hoặc dấu hiệu từ chối trong câu trả lời), một mô hình khác của router này ở nhà cung cấp khác sẽ được thử (tối đa hai). Tắt: client nhận lời từ chối ban đầu. Prompt bị từ chối sẽ được gửi tới mô hình thay thế.",
         "moderationFallbackToggle": "Đổi mô hình khi bị kiểm duyệt từ chối",
-        "honorRequestedModel": "Mô hình do khách hàng chọn",
-        "honorRequestedModelHint": "Một số khách hàng cho phép người dùng chọn mô hình, ví dụ bộ chọn trong Claude Desktop Cowork. Bật: yêu cầu sẽ được gửi đúng đến mô hình mà khách hàng đã chọn, nếu mô hình đó là một trong các mô hình của router này; nếu không, khách hàng sẽ nhận được lỗi \"model not available\". Tắt: định tuyến sẽ chọn mô hình, và lựa chọn của khách hàng chỉ được tính nếu hồ sơ định tuyến sử dụng 'Chính sách ưa thích mô hình'. 'routerly/ada' luôn để định tuyến chọn.",
-        "honorRequestedModelToggle": "Luôn sử dụng mô hình khách hàng đã chọn",
         "keepModelInToolLoop": "Giữ cùng mô hình khi dùng công cụ",
         "keepModelInToolLoopHint": "Khi mô hình sử dụng một công cụ (ví dụ tìm kiếm web), khách hàng chạy công cụ đó và gửi kết quả trở lại như một yêu cầu mới, vì vậy một câu trả lời có thể cần nhiều vòng. Bật: mỗi vòng sẽ được gửi đến mô hình đã được chọn ở vòng đầu, không định tuyến lại, nên câu trả lời không đổi sang mô hình khác giữa chừng và nhanh hơn. Nếu mô hình đó không còn sẵn có, định tuyến sẽ chọn lại. Tắt: mỗi vòng được định tuyến lại và có thể có một mô hình khác trả lời.",
         "keepModelInToolLoopToggle": "Giữ cùng mô hình cho mọi vòng",
@@ -1795,9 +1833,7 @@
         "empty": "Chưa cấu hình mô hình mục tiêu nào.",
         "addTarget": "Thêm mô hình mục tiêu",
         "passthroughLabel": "Chuyển tiếp trực tiếp (chuyển tiếp thô)",
-        "passthroughNotRemovable": "Không thể xóa mục chuyển tiếp trực tiếp",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "Không thể xóa mục chuyển tiếp trực tiếp"
       },
       "exceptions": {
         "title": "Ngoại lệ",
@@ -2598,7 +2634,7 @@
         "timeout": "Thời gian chờ",
         "timeoutHint": "(ms, tùy chọn — mặc định 60000)",
         "notSet": "Chưa đặt",
-        "decisionHint": "Giá của nhà cung cấp này không được công bố nên các trường là tùy chọn. Nếu để trống, giá không được theo dõi: các lệnh gọi không có giá.",
+        "decisionHint": "Nếu để trống, giá không được theo dõi: các lệnh gọi không có giá.",
         "untracked": "Không theo dõi giá",
         "untrackedHint": "Dành cho mô hình ảo không có giá công bố (ví dụ các bí danh của OmniRoute). Không giống với miễn phí (0).",
         "untrackedLimits": "Các lệnh gọi tới mô hình này không có giá và không được tính vào giới hạn chi phí. Giới hạn token và yêu cầu vẫn áp dụng."
@@ -4096,7 +4132,9 @@
         "routing-llm": "Chuyển hướng LLM",
         "guardrail": "Hàng rào bảo vệ",
         "semantic-intent": "Ý định ngữ nghĩa",
-        "call-config": "Cấu hình cuộc gọi"
+        "call-config": "Cấu hình cuộc gọi",
+        "decision-policy": "Chính sách quyết định",
+        "ranking-decision": "Xếp hạng bằng mô hình quyết định"
       },
       "passthrough": "Chuyển tiếp Passthrough không bao giờ đủ điều kiện khi có yêu cầu bảo mật đang hoạt động: nó sử dụng thông tin xác thực của khách hàng, nên Routerly không thể biết kế hoạch, vùng hoặc lưu giữ của nó. Chỉ các mô hình riêng của router này đủ điều kiện.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

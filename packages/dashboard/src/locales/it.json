@@ -205,7 +205,7 @@
       "confidenceThreshold": "Soglia di confidenza",
       "ambiguityMargin": "Margine di ambiguità",
       "maxCallsPerWindow": "Chiamate massime per finestra",
-      "addFallbackModel": "Aggiungi modello di fallback",
+      "addFallbackModel": "Aggiungi modello di riserva",
       "autoRoutingLabel": "Routing automatico",
       "autoRoutingHint": "Se attivato, il traffico viene distribuito senza prompt personalizzati. Se disattivato, puoi scrivere prompt specifici che indicano all'AI quando scegliere quale modello di destinazione.",
       "additionalPromptInfoLabel": "Informazioni aggiuntive per il prompt",
@@ -225,7 +225,8 @@
         "fairness": "Policy di equità",
         "cheapest": "Policy modello più economico",
         "model-preference": "Policy preferenza modello",
-        "quota-first": "Policy quota-first"
+        "quota-first": "Policy quota-first",
+        "decision": "Policy decisionale"
       },
       "descriptions": {
         "context": "Valuta i modelli in base alla finestra di contesto disponibile. Assegna 0 ai modelli la cui finestra di contesto è inferiore alla lunghezza stimata della richiesta, per evitare errori di troncamento.",
@@ -239,7 +240,8 @@
         "budget-remaining": "Valuta i modelli in base al margine di budget residuo su tutti i limiti configurati. Favorisce i modelli con più margine prima di raggiungere le loro soglie, distribuendo il consumo in modo proattivo.",
         "semantic-intent": "Classifica la richiesta per intent semantico usando gli embedding, poi restringe il pool di candidati ai modelli associati a quell'intent. Le corrispondenze certe filtrano il pool in modo rigido; quelle ambigue uniscono i primi due pool; le richieste sconosciute lasciano passare tutti i candidati.",
         "model-preference": "Se il client richiede un modello specifico (diverso da routerly/ada), assegna a quel modello un bonus configurabile. Se non viene espressa alcuna preferenza, la policy non interviene. La posizione nella lista determina quanto pesa la preferenza rispetto alle altre policy.",
-        "quota-first": "Preferisce i modelli la cui connessione ha ancora quota gratuita. A quota esaurita il modello riceve il punteggio base oppure è tentato solo come ultima scelta."
+        "quota-first": "Preferisce i modelli la cui connessione ha ancora quota gratuita. A quota esaurita il modello riceve il punteggio base oppure è tentato solo come ultima scelta.",
+        "decision": "Un modello decisionale valuta ogni candidato rispetto alla richiesta. Se è incerto o non risponde, la policy non interviene."
       },
       "selectModel": "Seleziona modello",
       "context": {
@@ -267,7 +269,12 @@
         "minSamples": "Campioni minimi",
         "pseudoCounts": "Pseudo-conteggi",
         "yes": "sì",
-        "no": "no"
+        "no": "no",
+        "mode": "Modalità",
+        "modeModels": "Modelli",
+        "model": "Modello",
+        "timeoutMs": "Attendi al massimo (ms)",
+        "minConfidence": "Sicurezza minima"
       },
       "quotaFirst": {
         "onExhausted": "A quota gratuita esaurita",
@@ -530,12 +537,27 @@
       "noChange": "Nessuna modifica dal passo precedente",
       "changesFromPrevious": "Modifiche rispetto al passo precedente",
       "decisionBy": "Classifica del modello decisionale {{model}}, sicurezza {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Modello decisionale",
       "decisionDefault": "Applicato l'algoritmo predefinito: {{reason}}",
       "decisionReason": {
         "unavailable": "il modello decisionale non ha risposto ({{message}})",
         "uncertain": "il modello decisionale era troppo incerto (sicurezza {{confidence}}%)",
         "skipped": "il modello decisionale non è stato interpellato ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "nessun modello decisionale configurato",
+        "not_found": "modello non trovato",
+        "not_decision_model": "il modello non è un modello decisionale",
+        "privacy_ineligible": "escluso dai requisiti di privacy",
+        "timeout": "tempo scaduto",
+        "unreachable": "servizio non raggiungibile",
+        "upstream_error": "il provider ha risposto con un errore",
+        "unusable_answer": "risposta non utilizzabile",
+        "few_candidates": "meno di due candidati, niente da arbitrare",
+        "too_many_candidates": "più di {{max}} candidati",
+        "no_signal": "nessuna policy distingue i candidati"
+      },
+      "providerError": "Risposta del provider"
     },
     "rankingAlgorithm": {
       "title": "Algoritmo di ranking",
@@ -586,6 +608,25 @@
       "primary": "principale",
       "reserveLabel": "riserva {{n}}",
       "remove": "Rimuovi modello"
+    },
+    "blockedModel": {
+      "badge": {
+        "missing": "Non trovato",
+        "wrong_kind": "Tipo non adatto"
+      },
+      "hint": {
+        "disabled": "Modello disabilitato: non riceve traffico. Riattivalo in Modelli o scegline un altro.",
+        "new": "Modello non ancora abilitato: non riceve traffico. Abilitalo in Modelli o scegline un altro.",
+        "unavailable": "Il provider ora non offre questo modello, quindi non riceve traffico. Scegline un altro.",
+        "connection_disabled": "La sua connessione è disabilitata, quindi non riceve traffico. Riattivala in Connessioni o scegline un altro.",
+        "orphan": "La sua connessione non esiste più, quindi non riceve traffico. Scegline un altro.",
+        "missing": "Questo modello non esiste più. Scegline un altro.",
+        "wrong_kind": "Tipo di modello non adatto a questa funzione: scegline un altro."
+      },
+      "openModels": "Apri Modelli",
+      "openConnections": "Apri Connessioni",
+      "none": "Nessun modello selezionabile: abilitane uno in Modelli.",
+      "loadError": "Impossibile caricare i modelli. Ricarica la pagina."
     },
     "headerRows": {
       "name": "Nome intestazione",
@@ -1728,9 +1769,6 @@
         "moderationFallback": "Passaggio su rifiuto di moderazione",
         "moderationFallbackHint": "Quando un provider rifiuta una richiesta per motivi di policy sui contenuti (con un errore o con un marcatore di rifiuto nella risposta), prova un altro modello di questo router su un provider diverso (al massimo due). Spento: il client riceve il rifiuto originale. Il prompt rifiutato viene inviato al modello sostitutivo.",
         "moderationFallbackToggle": "Passa a un altro modello se la moderazione rifiuta",
-        "honorRequestedModel": "Modello scelto dal client",
-        "honorRequestedModelHint": "Alcuni client fanno scegliere il modello all'utente, ad esempio il selettore di Claude Desktop Cowork. Acceso: la richiesta va proprio al modello scelto dal client, se è uno dei modelli di questo router; altrimenti il client riceve l'errore \"modello non disponibile\". Spento: il modello lo sceglie il routing, e la scelta del client conta solo se il profilo di routing usa la \"Policy preferenza modello\". Con \"routerly/ada\" sceglie sempre il routing.",
-        "honorRequestedModelToggle": "Usa sempre il modello scelto dal client",
         "keepModelInToolLoop": "Stesso modello durante l'uso degli strumenti",
         "keepModelInToolLoopHint": "Quando il modello usa uno strumento (ad esempio una ricerca web), il client lo esegue e rimanda il risultato con una nuova richiesta: una sola risposta può richiedere più giri. Acceso: tutti i giri vanno al modello scelto al primo, senza rifare il routing; la risposta non cambia modello a metà ed è più rapida. Se quel modello nel frattempo non è disponibile, il routing sceglie di nuovo. Spento: ogni giro è instradato da capo e può rispondere un modello diverso.",
         "keepModelInToolLoopToggle": "Mantieni lo stesso modello per tutti i giri",
@@ -1795,9 +1833,7 @@
         "empty": "Nessun modello di destinazione configurato.",
         "addTarget": "Aggiungi modello di destinazione",
         "passthroughLabel": "Pass-through (inoltro grezzo)",
-        "passthroughNotRemovable": "La voce pass-through non può essere rimossa",
-        "disabled": "Disabilitato",
-        "unavailable": "Non disponibile"
+        "passthroughNotRemovable": "La voce pass-through non può essere rimossa"
       },
       "exceptions": {
         "title": "Eccezioni",
@@ -1824,12 +1860,12 @@
         "readOnly": "Puoi vedere queste regole ma non modificarle: serve il permesso router:write."
       },
       "embeddingModels": {
-        "heading": "Embedding models for clients",
-        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "heading": "Modelli di embedding per i client",
+        "hint": "Modelli di embedding che i tuoi client chiamano tramite questo router su /v1/embeddings (per esempio per costruire un database vettoriale). Non rispondono mai alle richieste di chat. Le policy interne scelgono il proprio modello di embedding nelle impostazioni della policy.",
         "badge": "Embedding",
-        "empty": "No embedding models for clients.",
-        "add": "Add embedding model",
-        "remove": "Remove embedding model"
+        "empty": "Nessun modello di embedding per i client.",
+        "add": "Aggiungi modello di embedding",
+        "remove": "Rimuovi modello di embedding"
       }
     },
     "optimizer": {
@@ -2598,7 +2634,7 @@
         "timeout": "Timeout",
         "timeoutHint": "(ms, opzionale — default 60000)",
         "notSet": "Non impostato",
-        "decisionHint": "Il prezzo di questo provider non è pubblicato, quindi i campi sono facoltativi. Se lasciati vuoti, il prezzo non viene tracciato: le sue chiamate non hanno un costo.",
+        "decisionHint": "Se lasciati vuoti, il prezzo non viene tracciato: le sue chiamate non hanno un costo.",
         "untracked": "Prezzo non tracciato",
         "untrackedHint": "Per i modelli virtuali senza prezzo pubblicato (per esempio gli alias di OmniRoute). Non equivale a gratuito (0).",
         "untrackedLimits": "Le chiamate a questo modello non hanno un costo e non contano nei limiti di costo. I limiti di token e di richieste valgono comunque."
@@ -4097,7 +4133,9 @@
         "routing-llm": "LLM di routing",
         "guardrail": "Guardrail",
         "semantic-intent": "Intento semantico",
-        "call-config": "Configurazione delle chiamate"
+        "call-config": "Configurazione delle chiamate",
+        "decision-policy": "Policy decisionale",
+        "ranking-decision": "Classifica con modello decisionale"
       },
       "passthrough": "Il passthrough non è mai idoneo con requisiti di privacy attivi: usa la credenziale del client, quindi Routerly non conosce piano, regione o conservazione. Sono idonei solo i modelli propri del router.",
       "intro": "Ogni destinazione è verificata sui requisiti qui sopra con i claim privacy dichiarati sulla sua connessione o sul suo modello. Un claim sconosciuto non soddisfa mai un requisito.",

@@ -225,7 +225,8 @@
         "fairness": "Rettferdighetspolicy",
         "cheapest": "Billigste policy",
         "model-preference": "Modellpreferansepolicy",
-        "quota-first": "Quota-first-policy"
+        "quota-first": "Quota-first-policy",
+        "decision": "Beslutningspolicy"
       },
       "descriptions": {
         "context": "Poengsum-modeller basert på tilgjengelig kontekstvindu. Tildeler 0 til modeller hvis kontekstvindu er mindre enn estimert forespørselslengde, for å forhindre avkuttingsfeil.",
@@ -239,7 +240,8 @@
         "budget-remaining": "Poengsum-modeller basert på gjværende budsjettrom på tvers av alle konfigurerte grenser. Foretrekker modeller med mer rom før deres terskelkrysser, for å spre forbruket proaktivt.",
         "semantic-intent": "Klassifiserer forespørselen etter semantisk intensjon ved hjelp av innbygginger, og begrenser deretter kandidatpoolen til modellene som er kartlagt til den intensjonen. Trygge kamper hard-filter poolen; tvetydige kamper slår sammen topp-2-pooler; ukjente forespørsler sender alle kandidater gjennom.",
         "model-preference": "Når klienten ber om en spesifikk modell (ikke routerly/ada), tildeler den en konfigurerbar bonuspoeng til den modellen. Når ingen preferanse er uttrykt, avstår policyen. Posisjon i listen kontrollerer hvor mye preferansen veier mot andre policyer.",
-        "quota-first": "Foretrekker modeller hvis tilkobling fortsatt har gratis kvote. Når den er brukt opp, får modellen basispoengsummen eller forsøkes bare som siste utvei."
+        "quota-first": "Foretrekker modeller hvis tilkobling fortsatt har gratis kvote. Når den er brukt opp, får modellen basispoengsummen eller forsøkes bare som siste utvei.",
+        "decision": "En beslutningsmodell vurderer hver kandidat for forespørselen. Er den usikker eller svarer den ikke, griper ikke policyen inn."
       },
       "selectModel": "Velg modell",
       "context": {
@@ -267,7 +269,12 @@
         "minSamples": "Minste antall prøver",
         "pseudoCounts": "Pseudotellinger",
         "yes": "ja",
-        "no": "nei"
+        "no": "nei",
+        "mode": "Modus",
+        "modeModels": "Modeller",
+        "model": "Modell",
+        "timeoutMs": "Vent maks (ms)",
+        "minConfidence": "Minste sikkerhet"
       },
       "quotaFirst": {
         "onExhausted": "Når den gratis kvoten er brukt opp",
@@ -530,12 +537,27 @@
       "noChange": "Ingen endring fra forrige trinn",
       "changesFromPrevious": "Endringer fra forrige trinn",
       "decisionBy": "Rangert av beslutningsmodell {{model}}, konfidens {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Beslutningsmodell",
       "decisionDefault": "Standardalgoritme brukt: {{reason}}",
       "decisionReason": {
         "unavailable": "beslutningsmodellen svarte ikke ({{message}})",
         "uncertain": "beslutningsmodellen var for usikker (konfidens {{confidence}}%)",
         "skipped": "beslutningsmodellen ble ikke spurt ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "ingen beslutningsmodell konfigurert",
+        "not_found": "modellen ble ikke funnet",
+        "not_decision_model": "modellen er ikke en beslutningsmodell",
+        "privacy_ineligible": "utelukket av personvernkravene",
+        "timeout": "tidsgrensen er nådd",
+        "unreachable": "tjenesten kan ikke nås",
+        "upstream_error": "leverandøren svarte med en feil",
+        "unusable_answer": "svaret kunne ikke brukes",
+        "few_candidates": "færre enn to kandidater, ingenting å avgjøre",
+        "too_many_candidates": "flere enn {{max}} kandidater",
+        "no_signal": "ingen policy skiller kandidatene fra hverandre"
+      },
+      "providerError": "Leverandørens svar"
     },
     "rankingAlgorithm": {
       "title": "Rangeringsalgoritme",
@@ -586,6 +608,25 @@
       "primary": "hoved",
       "reserveLabel": "reserve {{n}}",
       "remove": "Fjern modell"
+    },
+    "blockedModel": {
+      "badge": {
+        "missing": "Ikke funnet",
+        "wrong_kind": "Feil type"
+      },
+      "hint": {
+        "disabled": "Denne modellen er deaktivert og får ingen trafikk. Aktiver den igjen under Modeller, eller velg en annen.",
+        "new": "Denne modellen er ikke aktivert ennå og får ingen trafikk. Aktiver den under Modeller, eller velg en annen.",
+        "unavailable": "Leverandøren tilbyr ikke denne modellen nå, så den får ingen trafikk. Velg en annen.",
+        "connection_disabled": "Tilkoblingen er deaktivert, så modellen får ingen trafikk. Aktiver den igjen under Tilkoblinger, eller velg en annen.",
+        "orphan": "Tilkoblingen finnes ikke lenger, så modellen får ingen trafikk. Velg en annen.",
+        "missing": "Denne modellen finnes ikke lenger. Velg en annen.",
+        "wrong_kind": "Denne modelltypen passer ikke til funksjonen. Velg en annen."
+      },
+      "openModels": "Åpne Modeller",
+      "openConnections": "Åpne Tilkoblinger",
+      "none": "Ingen modell kan velges: aktiver en under Modeller.",
+      "loadError": "Kunne ikke laste inn modellene. Last siden på nytt."
     },
     "headerRows": {
       "name": "Headernavn",
@@ -1728,9 +1769,6 @@
         "moderationFallback": "Reserve ved moderering",
         "moderationFallbackHint": "Når en leverandør avviser en forespørsel av hensyn til innholdspolicyen (med en feil eller en avvisningsmarkør i svaret), prøves en annen modell i denne routeren hos en annen leverandør (maks. to). Av: klienten mottar den opprinnelige avvisningen. Den avviste prompten sendes til erstatningsmodellen.",
         "moderationFallbackToggle": "Bytt modell ved modereringsavvisning",
-        "honorRequestedModel": "Modell valgt av klienten",
-        "honorRequestedModelHint": "Noen klienter lar brukeren velge modell, for eksempel velgeren i Claude Desktop Cowork. På: forespørselen går til nøyaktig den modellen klienten valgte, hvis det er en av denne Routerens modeller; ellers får klienten en «modell ikke tilgjengelig»-feil. Av: ruting velger modellen, og klientens valg teller bare hvis rutingsprofilen bruker 'Modellpreferansepolicy'. 'routerly/ada' lar alltid ruting velge.",
-        "honorRequestedModelToggle": "Bruk alltid modellen klienten valgte",
         "keepModelInToolLoop": "Samme modell ved bruk av verktøy",
         "keepModelInToolLoopHint": "Når modellen bruker et verktøy (for eksempel et nettsøk), kjører klienten dette og sender resultatet tilbake som en ny forespørsel, så et svar kan ta flere runder. På: hver runde går til modellen som ble valgt i første runde, uten ny ruting, så svaret bytter ikke modell halvveis og blir raskere. Hvis den modellen ikke lenger er tilgjengelig, velger rutingen på nytt. Av: hver runde rutes på nytt og en annen modell kan svare.",
         "keepModelInToolLoopToggle": "Bruk samme modell i alle runder",
@@ -1795,9 +1833,7 @@
         "empty": "Ingen målmodeller konfigurert.",
         "addTarget": "Legg til målmodell",
         "passthroughLabel": "Gjennomstrømning (rå videresending)",
-        "passthroughNotRemovable": "Gjennomstrømningsoppføringen kan ikke fjernes",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "Gjennomstrømningsoppføringen kan ikke fjernes"
       },
       "exceptions": {
         "title": "Unntak",
@@ -2598,7 +2634,7 @@
         "timeout": "Timeout",
         "timeoutHint": "(ms, valgfritt — standard 60000)",
         "notSet": "Ikke satt",
-        "decisionHint": "Prisen til denne leverandøren er ikke publisert, så feltene er valgfrie. Hvis de står tomme, spores ikke prisen: kallene får ingen pris.",
+        "decisionHint": "Hvis de står tomme, spores ikke prisen: kallene får ingen pris.",
         "untracked": "Pris spores ikke",
         "untrackedHint": "For virtuelle modeller uten publisert pris (for eksempel OmniRoute-aliasene). Ikke det samme som gratis (0).",
         "untrackedLimits": "Kall til denne modellen får ingen pris og teller ikke med i kostnadsgrenser. Grenser for tokens og forespørsler gjelder fortsatt."
@@ -4096,7 +4132,9 @@
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
         "semantic-intent": "Semantisk intensjon",
-        "call-config": "Anropskonfigurasjon"
+        "call-config": "Anropskonfigurasjon",
+        "decision-policy": "Beslutningspolicy",
+        "ranking-decision": "Rangering med beslutningsmodell"
       },
       "passthrough": "Passthrough videresending er aldri kvalifisert mens personvernkrav er aktive: det bruker klientens egne legitimasjon, så Routerly kan ikke vite dens plan, region eller lagring. Kun denne routerens egne modeller er kvalifisert.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

@@ -225,7 +225,8 @@
         "fairness": "Fairness-Richtlinie",
         "cheapest": "Günstigste-Richtlinie",
         "model-preference": "Modellpräferenz-Richtlinie",
-        "quota-first": "Quota-first-Richtlinie"
+        "quota-first": "Quota-first-Richtlinie",
+        "decision": "Entscheidungsrichtlinie"
       },
       "descriptions": {
         "context": "Bewertet Modelle anhand des verfügbaren Kontextfensters. Weist Modellen, deren Kontextfenster kleiner als die geschätzte Anfragelänge ist, 0 zu, um Trunkierungsfehler zu vermeiden.",
@@ -239,7 +240,8 @@
         "budget-remaining": "Bewertet Modelle anhand des verbleibenden Budgetspielraums über alle konfigurierten Limits. Bevorzugt Modelle mit mehr Spielraum, bevor ihre Schwellenwerte erreicht werden, und verteilt den Verbrauch proaktiv.",
         "semantic-intent": "Klassifiziert die Anfrage nach semantischem Intent mittels Embeddings und beschränkt den Kandidatenpool dann auf die diesem Intent zugeordneten Modelle. Sichere Treffer filtern den Pool hart; mehrdeutige Treffer vereinen die Top-2-Pools; unbekannte Anfragen lassen alle Kandidaten durch.",
         "model-preference": "Wenn der Client ein bestimmtes Modell anfordert (nicht routerly/ada), vergibt sie diesem Modell einen konfigurierbaren Bonuswert. Wenn keine Präferenz geäußert wird, hält sich die Richtlinie zurück. Die Position in der Liste bestimmt, wie stark die Präferenz gegenüber anderen Richtlinien wiegt.",
-        "quota-first": "Bevorzugt Modelle, deren Verbindung noch kostenloses Kontingent hat. Ist es aufgebraucht, erhält das Modell die Basispunktzahl oder wird nur als letzte Option versucht."
+        "quota-first": "Bevorzugt Modelle, deren Verbindung noch kostenloses Kontingent hat. Ist es aufgebraucht, erhält das Modell die Basispunktzahl oder wird nur als letzte Option versucht.",
+        "decision": "Ein Entscheidungsmodell bewertet jeden Kandidaten für die Anfrage. Ist es unsicher oder antwortet es nicht, greift die Richtlinie nicht ein."
       },
       "selectModel": "Modell auswählen",
       "context": {
@@ -267,7 +269,12 @@
         "minSamples": "Mindestanzahl Stichproben",
         "pseudoCounts": "Pseudozählungen",
         "yes": "ja",
-        "no": "nein"
+        "no": "nein",
+        "mode": "Modus",
+        "modeModels": "Modelle",
+        "model": "Modell",
+        "timeoutMs": "Maximale Wartezeit (ms)",
+        "minConfidence": "Mindestsicherheit"
       },
       "quotaFirst": {
         "onExhausted": "Wenn das kostenlose Kontingent aufgebraucht ist",
@@ -530,12 +537,27 @@
       "noChange": "Keine Änderung gegenüber dem vorherigen Schritt",
       "changesFromPrevious": "Änderungen gegenüber dem vorherigen Schritt",
       "decisionBy": "Vom Entscheidungsmodell {{model}} gerankt, Konfidenz {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Entscheidungsmodell",
       "decisionDefault": "Standardalgorithmus angewendet: {{reason}}",
       "decisionReason": {
         "unavailable": "Das Entscheidungsmodell hat nicht geantwortet ({{message}})",
         "uncertain": "Das Entscheidungsmodell war zu unsicher (Konfidenz {{confidence}}%)",
         "skipped": "Das Entscheidungsmodell wurde nicht befragt ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "kein Entscheidungsmodell konfiguriert",
+        "not_found": "Modell nicht gefunden",
+        "not_decision_model": "das Modell ist kein Entscheidungsmodell",
+        "privacy_ineligible": "durch die Datenschutzanforderungen ausgeschlossen",
+        "timeout": "Zeitlimit erreicht",
+        "unreachable": "Dienst nicht erreichbar",
+        "upstream_error": "der Anbieter hat mit einem Fehler geantwortet",
+        "unusable_answer": "die Antwort war nicht verwendbar",
+        "few_candidates": "weniger als zwei Kandidaten, nichts zu entscheiden",
+        "too_many_candidates": "mehr als {{max}} Kandidaten",
+        "no_signal": "keine Policy unterscheidet die Kandidaten"
+      },
+      "providerError": "Antwort des Anbieters"
     },
     "rankingAlgorithm": {
       "title": "Ranking-Algorithmus",
@@ -586,6 +608,25 @@
       "primary": "Hauptmodell",
       "reserveLabel": "Reserve {{n}}",
       "remove": "Modell entfernen"
+    },
+    "blockedModel": {
+      "badge": {
+        "missing": "Nicht gefunden",
+        "wrong_kind": "Falscher Typ"
+      },
+      "hint": {
+        "disabled": "Dieses Modell ist deaktiviert und erhält keinen Datenverkehr. Aktiviere es unter Modelle oder wähle ein anderes.",
+        "new": "Dieses Modell ist noch nicht aktiviert und erhält keinen Datenverkehr. Aktiviere es unter Modelle oder wähle ein anderes.",
+        "unavailable": "Der Anbieter bietet dieses Modell derzeit nicht an, es erhält keinen Datenverkehr. Wähle ein anderes.",
+        "connection_disabled": "Seine Verbindung ist deaktiviert, es erhält keinen Datenverkehr. Aktiviere sie unter Verbindungen oder wähle ein anderes.",
+        "orphan": "Seine Verbindung existiert nicht mehr, es erhält keinen Datenverkehr. Wähle ein anderes.",
+        "missing": "Dieses Modell existiert nicht mehr. Wähle ein anderes.",
+        "wrong_kind": "Dieser Modelltyp passt nicht zu dieser Funktion. Wähle ein anderes."
+      },
+      "openModels": "Modelle öffnen",
+      "openConnections": "Verbindungen öffnen",
+      "none": "Kein Modell wählbar: Aktiviere eines unter Modelle.",
+      "loadError": "Die Modelle konnten nicht geladen werden. Lade die Seite neu."
     },
     "headerRows": {
       "name": "Header-Name",
@@ -1728,9 +1769,6 @@
         "moderationFallback": "Fallback bei Moderation",
         "moderationFallbackHint": "Wenn ein Anbieter eine Anfrage aus Gründen der Inhaltsrichtlinien ablehnt (mit einem Fehler oder einer Ablehnungsmarkierung in der Antwort), wird ein anderes Modell dieses Routers bei einem anderen Anbieter versucht (höchstens zwei). Aus: Der Client erhält die ursprüngliche Ablehnung. Der abgelehnte Prompt wird an das Ersatzmodell gesendet.",
         "moderationFallbackToggle": "Modell bei Moderationsablehnung wechseln",
-        "honorRequestedModel": "Vom Client gewähltes Modell",
-        "honorRequestedModelHint": "Einige Clients lassen den Benutzer das Modell auswählen, zum Beispiel der Picker in Claude Desktop Cowork. Ein: Die Anfrage geht genau an das vom Client gewählte Modell, wenn es zu den Modellen dieses Routers gehört; andernfalls erhält der Client einen Fehler \"Modell nicht verfügbar\". Aus: Das Routing wählt das Modell, und die Wahl des Clients zählt nur, wenn das Routing-Profil die 'Modellpräferenz-Richtlinie' verwendet. 'routerly/ada' lässt immer das Routing wählen.",
-        "honorRequestedModelToggle": "Immer das vom Client gewählte Modell verwenden",
         "keepModelInToolLoop": "Dasselbe Modell während Tool-Nutzung",
         "keepModelInToolLoopHint": "Wenn das Modell ein Tool verwendet (z. B. eine Websuche), führt der Client es aus und sendet das Ergebnis als neue Anfrage zurück, sodass eine Antwort mehrere Runden dauern kann. Ein: Jede Runde geht an das zu Beginn gewählte Modell, ohne erneut geroutet zu werden, sodass das Modell nicht mitten in der Antwort wechselt und die Antwort schneller ist. Falls dieses Modell nicht mehr verfügbar ist, wählt das Routing erneut. Aus: Jede Runde wird wieder geroutet und ein anderes Modell kann antworten.",
         "keepModelInToolLoopToggle": "Dasselbe Modell für jede Runde beibehalten",
@@ -1795,9 +1833,7 @@
         "empty": "Keine Zielmodelle konfiguriert.",
         "addTarget": "Zielmodell hinzufügen",
         "passthroughLabel": "Durchleitung (unveränderte Weiterleitung)",
-        "passthroughNotRemovable": "Der Durchleitungseintrag kann nicht entfernt werden",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "Der Durchleitungseintrag kann nicht entfernt werden"
       },
       "exceptions": {
         "title": "Ausnahmen",
@@ -2598,7 +2634,7 @@
         "timeout": "Zeitlimit",
         "timeoutHint": "(ms, optional — Standardwert 60000)",
         "notSet": "Nicht gesetzt",
-        "decisionHint": "Der Preis dieses Anbieters ist nicht veröffentlicht, daher sind die Felder optional. Bleiben sie leer, wird der Preis nicht erfasst: Die Aufrufe erhalten keinen Preis.",
+        "decisionHint": "Bleiben sie leer, wird der Preis nicht erfasst: Die Aufrufe erhalten keinen Preis.",
         "untracked": "Preis nicht erfasst",
         "untrackedHint": "Für virtuelle Modelle ohne veröffentlichten Preis (zum Beispiel die OmniRoute-Aliasse). Nicht dasselbe wie kostenlos (0).",
         "untrackedLimits": "Aufrufe dieses Modells erhalten keinen Preis und zählen nicht in Kostenlimits. Token- und Anfragelimits gelten weiterhin."
@@ -4096,7 +4132,9 @@
         "routing-llm": "Routing LLM",
         "guardrail": "Schutzregel",
         "semantic-intent": "Semantische Absicht",
-        "call-config": "Aufrufkonfiguration"
+        "call-config": "Aufrufkonfiguration",
+        "decision-policy": "Entscheidungsrichtlinie",
+        "ranking-decision": "Ranking per Entscheidungsmodell"
       },
       "passthrough": "Passthrough forward ist niemals berechtigt, solange Datenschutzanforderungen aktiv sind: Es verwendet die eigenen Anmeldeinformationen des Clients, daher kann Routerly nicht seinen Plan, seine Region oder seine Aufbewahrung kennen. Nur die eigenen Modelle dieses Routers sind berechtigt.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

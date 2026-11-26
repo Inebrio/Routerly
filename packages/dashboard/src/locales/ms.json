@@ -225,7 +225,8 @@
         "fairness": "Kebijakan Keadilan",
         "cheapest": "Kebijakan Termurah",
         "model-preference": "Kebijakan Preferensi Model",
-        "quota-first": "Dasar quota-first"
+        "quota-first": "Dasar quota-first",
+        "decision": "Dasar keputusan"
       },
       "descriptions": {
         "context": "Mencetak model berdasarkan jendela konteks yang tersedia. Memberikan 0 ke model yang jendela konteksnya lebih kecil dari perkiraan panjang permintaan, mencegah kesalahan pemotongan.",
@@ -239,7 +240,8 @@
         "budget-remaining": "Mencetak model berdasarkan ruang kepala anggaran yang tersisa di seluruh batas yang dikonfigurasi. Lebih suka model dengan lebih banyak ruang sebelum ambang batas mereka tercapai, menyebarkan konsumsi secara proaktif.",
         "semantic-intent": "Mengklasifikasikan permintaan berdasarkan niat semantik menggunakan embedding, kemudian membatasi kumpulan kandidat ke model yang dipetakan ke niat itu. Kecocokan percaya diri hard-filter kumpulan; kecocokan ambigu menggabungkan kumpulan top-2; permintaan yang tidak diketahui melewatkan semua kandidat.",
         "model-preference": "Ketika klien meminta model spesifik (bukan routerly/ada), memberikan skor bonus yang dapat dikonfigurasi ke model itu. Ketika tidak ada preferensi yang dinyatakan, kebijakan abstain. Posisi dalam daftar mengontrol seberapa banyak preferensi ditimbang terhadap kebijakan lain.",
-        "quota-first": "Mengutamakan model yang sambungannya masih ada kuota percuma. Apabila habis, model mendapat skor asas atau hanya dicuba sebagai pilihan terakhir."
+        "quota-first": "Mengutamakan model yang sambungannya masih ada kuota percuma. Apabila habis, model mendapat skor asas atau hanya dicuba sebagai pilihan terakhir.",
+        "decision": "Model keputusan menilai setiap calon bagi permintaan. Jika ia tidak pasti atau tidak menjawab, dasar tidak campur tangan."
       },
       "selectModel": "Pilih model",
       "context": {
@@ -267,7 +269,12 @@
         "minSamples": "Sampel minimum",
         "pseudoCounts": "Pseudo-kiraan",
         "yes": "ya",
-        "no": "tidak"
+        "no": "tidak",
+        "mode": "Mod",
+        "modeModels": "Model",
+        "model": "Model",
+        "timeoutMs": "Tunggu paling lama (ms)",
+        "minConfidence": "Keyakinan minimum"
       },
       "quotaFirst": {
         "onExhausted": "Apabila kuota percuma habis",
@@ -530,12 +537,27 @@
       "noChange": "Tiada perubahan daripada langkah sebelumnya",
       "changesFromPrevious": "Perubahan daripada langkah sebelumnya",
       "decisionBy": "Diberi peringkat oleh model keputusan {{model}}, keyakinan {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Model keputusan",
       "decisionDefault": "Algoritma lalai digunakan: {{reason}}",
       "decisionReason": {
         "unavailable": "model keputusan tidak menjawab ({{message}})",
         "uncertain": "model keputusan terlalu tidak pasti (keyakinan {{confidence}}%)",
         "skipped": "model keputusan tidak ditanya ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "tiada model keputusan dikonfigurasikan",
+        "not_found": "model tidak ditemui",
+        "not_decision_model": "model ini bukan model keputusan",
+        "privacy_ineligible": "dikecualikan oleh keperluan privasi",
+        "timeout": "had masa dicapai",
+        "unreachable": "perkhidmatan tidak dapat dicapai",
+        "upstream_error": "pembekal menjawab dengan ralat",
+        "unusable_answer": "jawapan tidak dapat digunakan",
+        "few_candidates": "kurang daripada dua calon, tiada apa untuk diputuskan",
+        "too_many_candidates": "lebih daripada {{max}} calon",
+        "no_signal": "tiada dasar yang membezakan calon"
+      },
+      "providerError": "Jawapan pembekal"
     },
     "rankingAlgorithm": {
       "title": "Algoritma penarafan",
@@ -586,6 +608,25 @@
       "primary": "utama",
       "reserveLabel": "simpanan {{n}}",
       "remove": "Buang model"
+    },
+    "blockedModel": {
+      "badge": {
+        "missing": "Tidak dijumpai",
+        "wrong_kind": "Jenis tidak sesuai"
+      },
+      "hint": {
+        "disabled": "Model ini dinyahaktifkan dan tidak menerima trafik. Aktifkan semula di Model atau pilih yang lain.",
+        "new": "Model ini belum diaktifkan dan tidak menerima trafik. Aktifkan di Model atau pilih yang lain.",
+        "unavailable": "Penyedia tidak menawarkan model ini buat masa ini, jadi ia tidak menerima trafik. Pilih yang lain.",
+        "connection_disabled": "Sambungannya dinyahaktifkan, jadi ia tidak menerima trafik. Aktifkan semula di Sambungan atau pilih yang lain.",
+        "orphan": "Sambungannya tidak lagi wujud, jadi ia tidak menerima trafik. Pilih yang lain.",
+        "missing": "Model ini tidak lagi wujud. Pilih yang lain.",
+        "wrong_kind": "Jenis model ini tidak sesuai untuk fungsi ini. Pilih yang lain."
+      },
+      "openModels": "Buka Model",
+      "openConnections": "Buka Sambungan",
+      "none": "Tiada model boleh dipilih: aktifkan satu di Model.",
+      "loadError": "Model tidak dapat dimuatkan. Muat semula halaman."
     },
     "headerRows": {
       "name": "Nama pengepala",
@@ -1728,9 +1769,6 @@
         "moderationFallback": "Sandaran semasa moderasi",
         "moderationFallbackHint": "Apabila penyedia menolak permintaan atas sebab dasar kandungan (dengan ralat atau penanda penolakan dalam jawapannya), model lain bagi router ini pada penyedia berbeza akan dicuba (paling banyak dua). Mati: klien menerima penolakan asal. Prompt yang ditolak dihantar kepada model pengganti.",
         "moderationFallbackToggle": "Tukar model apabila ditolak moderasi",
-        "honorRequestedModel": "Model yang dipilih oleh klien",
-        "honorRequestedModelHint": "Sesetengah klien membenarkan pengguna memilih model, contohnya pemilih dalam Claude Desktop Cowork. Hidup: permintaan dihantar tepat kepada model yang dipilih oleh klien, jika model itu termasuk dalam model pada Router ini; jika tidak, klien akan menerima ralat \"model tidak tersedia\". Mati: routing memilih model, dan pilihan klien hanya diambil kira jika profil routing menggunakan 'Kebijakan Preferensi Model'. 'routerly/ada' sentiasa membenarkan routing memilih.",
-        "honorRequestedModelToggle": "Sentiasa gunakan model yang dipilih oleh klien",
         "keepModelInToolLoop": "Model yang sama semasa penggunaan alat",
         "keepModelInToolLoopHint": "Apabila model menggunakan alat (contohnya carian web), klien menjalankannya dan menghantar keputusan kembali sebagai permintaan baru, jadi satu jawapan boleh mengambil beberapa pusingan. Hidup: setiap pusingan dihantar ke model yang dipilih pada pusingan pertama, tanpa routing lagi, jadi jawapan tidak bertukar model di tengah dan lebih pantas. Jika model itu tidak lagi tersedia, routing akan memilih semula. Mati: setiap pusingan dirouting semula dan model yang berbeza mungkin menjawab.",
         "keepModelInToolLoopToggle": "Gunakan model yang sama untuk setiap pusingan",
@@ -1795,9 +1833,7 @@
         "empty": "Tidak ada model target yang dikonfigurasi.",
         "addTarget": "Tambah Model Target",
         "passthroughLabel": "Pass-through (penghantaran mentah)",
-        "passthroughNotRemovable": "Entri pass-through tidak boleh dialih keluar",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "Entri pass-through tidak boleh dialih keluar"
       },
       "exceptions": {
         "title": "Pengecualian",
@@ -2598,7 +2634,7 @@
         "timeout": "Masa tamat",
         "timeoutHint": "(ms, pilihan — lalai 60000)",
         "notSet": "Tidak ditetapkan",
-        "decisionHint": "Harga pembekal ini tidak diterbitkan, jadi medan adalah pilihan. Jika dibiarkan kosong, harga tidak dijejaki: panggilannya tidak mempunyai harga.",
+        "decisionHint": "Jika dibiarkan kosong, harga tidak dijejaki: panggilannya tidak mempunyai harga.",
         "untracked": "Harga tidak dijejaki",
         "untrackedHint": "Untuk model maya tanpa harga yang diterbitkan (contohnya alias OmniRoute). Tidak sama dengan percuma (0).",
         "untrackedLimits": "Panggilan ke model ini tidak mempunyai harga dan tidak dikira dalam had kos. Had token dan permintaan masih terpakai."
@@ -4096,7 +4132,9 @@
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
         "semantic-intent": "Niat semantik",
-        "call-config": "Konfigurasi panggilan"
+        "call-config": "Konfigurasi panggilan",
+        "decision-policy": "Dasar keputusan",
+        "ranking-decision": "Pemeringkatan model keputusan"
       },
       "passthrough": "Forward Passthrough tidak pernah layak apabila keperluan privasi aktif: ia menggunakan kelayakan sendiri pelanggan, maka Routerly tidak dapat mengetahui pelan, wilayah atau pengekalan. Hanya model milik router ini sahaja layak.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

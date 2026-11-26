@@ -225,7 +225,8 @@
         "fairness": "Patakaran sa Patas na Pamamaraan",
         "cheapest": "Patakaran sa Pinakamurang",
         "model-preference": "Patakaran sa Kagustuhan ng Model",
-        "quota-first": "Patakarang quota-first"
+        "quota-first": "Patakarang quota-first",
+        "decision": "Patakaran sa pagpapasya"
       },
       "descriptions": {
         "context": "Nagtatakda ng score sa mga model batay sa available na context window. Nagbibigay ng 0 sa mga model kung mas maliit ang context window kaysa sa tinatayang haba ng request, iniiwasan ang truncation errors.",
@@ -239,7 +240,8 @@
         "budget-remaining": "Nagtatakda ng score sa mga model batay sa natitirang budget headroom sa lahat ng nakakonfigureng limitasyon. Pinapaboran ang mga model na may mas maraming espasyo bago maabot ang kanilang threshold, kusang ipinamamahagi ang pagkonsumo.",
         "semantic-intent": "Iniuri ang request ayon sa semantikong intent gamit ang embeddings, pagkatapos ay ipinipigil ang pool ng kandidato sa mga model na naka-map sa intent na iyon. Ang tiwalang tugma ay hard-filter sa pool; ang malabong tugma ay pinagsasama ang top-2 pools; ang hindi kilalang request ay pinapasa lahat ng kandidato.",
         "model-preference": "Kapag humingi ang client ng partikular na model (hindi routerly/ada), nagbibigay ng naikonfigureng bonus score sa model na iyon. Kapag walang preference na naipahayag, hindi kumikilos ang patakaran. Ang posisyon sa listahan ay kontrolado kung gaano ito bumibigat laban sa iba pang patakaran.",
-        "quota-first": "Mas pinipili ang mga modelong may natitira pang libreng quota ang koneksyon. Kapag naubos, makakakuha ang modelo ng base score o susubukan lang bilang huling opsyon."
+        "quota-first": "Mas pinipili ang mga modelong may natitira pang libreng quota ang koneksyon. Kapag naubos, makakakuha ang modelo ng base score o susubukan lang bilang huling opsyon.",
+        "decision": "Sinusuri ng modelong pangdesisyon ang bawat kandidato para sa kahilingan. Kung hindi ito sigurado o hindi sumagot, hindi makikialam ang patakaran."
       },
       "selectModel": "Piliin ang model",
       "context": {
@@ -267,7 +269,12 @@
         "minSamples": "Pinakamababang sample",
         "pseudoCounts": "Mga pseudo-count",
         "yes": "oo",
-        "no": "hindi"
+        "no": "hindi",
+        "mode": "Mode",
+        "modeModels": "Mga modelo",
+        "model": "Modelo",
+        "timeoutMs": "Maghintay nang hindi hihigit (ms)",
+        "minConfidence": "Pinakamababang kumpiyansa"
       },
       "quotaFirst": {
         "onExhausted": "Kapag naubos ang libreng quota",
@@ -530,12 +537,27 @@
       "noChange": "Walang pagbabago mula sa nakaraang hakbang",
       "changesFromPrevious": "Mga pagbabago mula sa nakaraang hakbang",
       "decisionBy": "Niranggo ayon sa modelo ng desisyon {{model}}, kumpiyansa {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Modelo ng desisyon",
       "decisionDefault": "Inilapat ang default na algorithm: {{reason}}",
       "decisionReason": {
         "unavailable": "hindi sumagot ang modelo ng desisyon ({{message}})",
         "uncertain": "masyadong hindi tiyak ang modelo ng desisyon (kumpiyansa {{confidence}}%)",
         "skipped": "hindi tinanong ang decision model ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "walang naka-configure na decision model",
+        "not_found": "hindi nahanap ang model",
+        "not_decision_model": "hindi decision model ang model na ito",
+        "privacy_ineligible": "hindi isinama dahil sa mga kinakailangan sa privacy",
+        "timeout": "naubos ang oras",
+        "unreachable": "hindi maabot ang serbisyo",
+        "upstream_error": "sumagot ang provider nang may error",
+        "unusable_answer": "hindi magamit ang sagot",
+        "few_candidates": "kulang sa dalawang kandidato, walang pagpapasyahan",
+        "too_many_candidates": "higit sa {{max}} na kandidato",
+        "no_signal": "walang patakarang nagpapaiba sa mga kandidato"
+      },
+      "providerError": "Sagot ng provider"
     },
     "rankingAlgorithm": {
       "title": "Algorithm ng pagraranggo",
@@ -586,6 +608,25 @@
       "primary": "pangunahing",
       "reserveLabel": "reserba {{n}}",
       "remove": "Alisin ang modelo"
+    },
+    "blockedModel": {
+      "badge": {
+        "missing": "Hindi nahanap",
+        "wrong_kind": "Hindi angkop na uri"
+      },
+      "hint": {
+        "disabled": "Naka-disable ang modelong ito at walang natatanggap na traffic. I-enable muli sa Mga Modelo o pumili ng iba.",
+        "new": "Hindi pa naka-enable ang modelong ito at walang natatanggap na traffic. I-enable sa Mga Modelo o pumili ng iba.",
+        "unavailable": "Hindi ito iniaalok ng provider sa ngayon, kaya walang natatanggap na traffic. Pumili ng iba.",
+        "connection_disabled": "Naka-disable ang koneksyon nito, kaya walang natatanggap na traffic. I-enable muli sa Mga Koneksyon o pumili ng iba.",
+        "orphan": "Wala na ang koneksyon nito, kaya walang natatanggap na traffic. Pumili ng iba.",
+        "missing": "Wala na ang modelong ito. Pumili ng iba.",
+        "wrong_kind": "Hindi bagay ang uri ng modelong ito sa function na ito. Pumili ng iba."
+      },
+      "openModels": "Buksan ang Mga Modelo",
+      "openConnections": "Buksan ang Mga Koneksyon",
+      "none": "Walang mapipiling modelo: mag-enable ng isa sa Mga Modelo.",
+      "loadError": "Hindi ma-load ang mga modelo. I-reload ang pahina."
     },
     "headerRows": {
       "name": "Pangalan ng header",
@@ -1728,9 +1769,6 @@
         "moderationFallback": "Fallback sa moderation",
         "moderationFallbackHint": "Kapag tinanggihan ng isang provider ang request dahil sa patakaran sa nilalaman (sa pamamagitan ng error o marka ng pagtanggi sa sagot nito), susubukan ang ibang model ng router na ito sa ibang provider (hanggang dalawa). Naka-off: matatanggap ng client ang orihinal na pagtanggi. Ipapadala ang tinanggihang prompt sa kapalit na model.",
         "moderationFallbackToggle": "Lumipat ng model kapag tinanggihan ng moderation",
-        "honorRequestedModel": "Modelo na pinili ng kliyente",
-        "honorRequestedModelHint": "May ilang kliyente na pinapayagan ang gumagamit na pumili ng modelo, halimbawa ang picker sa Claude Desktop Cowork. On: ang kahilingan ay ipinapadala eksaktong sa modelong pinili ng kliyente, kung ito ay isa sa mga modelo ng Router na ito; kung hindi, makakatanggap ang kliyente ng error na \"model not available\". Off: ang routing ang pipili ng modelo, at ang pagpili ng kliyente ay mabibilang lamang kung ang routing profile ay gumagamit ng 'Patakaran sa Kagustuhan ng Model'. \"routerly/ada\" ay palaging nagpapahintulot na piliin ng routing.",
-        "honorRequestedModelToggle": "Palaging gamitin ang modelong pinili ng kliyente",
         "keepModelInToolLoop": "Parehong modelo habang ginagamit ang tool",
         "keepModelInToolLoopHint": "Kapag ang modelo ay gumamit ng tool (halimbawa isang web search), pinapatakbo ito ng kliyente at isinusumite ang resulta bilang bagong kahilingan, kaya ang isang sagot ay maaaring tumagal ng ilang hakbang. On: bawat hakbang ay ipinapadala sa modelong pinili noong una, nang hindi inuulit ang routing, kaya hindi magbabago ang modelo sa kalagitnaan at mas mabilis ang tugon. Kung hindi na available ang modelong iyon, pipiliin muli ng routing. Off: bawat hakbang ay daraan muli sa routing at maaaring ibang modelo ang sasagot.",
         "keepModelInToolLoopToggle": "Panatilihin ang parehong modelo sa bawat hakbang",
@@ -1795,9 +1833,7 @@
         "empty": "Walang nakakonfigureng target model.",
         "addTarget": "Magdagdag ng Target Model",
         "passthroughLabel": "Pass-through (hilaw na pagpasa)",
-        "passthroughNotRemovable": "Hindi maaaring alisin ang pass-through entry",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "Hindi maaaring alisin ang pass-through entry"
       },
       "exceptions": {
         "title": "Mga exception",
@@ -2598,7 +2634,7 @@
         "timeout": "Timeout",
         "timeoutHint": "(ms, opsyonal — default 60000)",
         "notSet": "Hindi nakatakda",
-        "decisionHint": "Hindi nailathala ang presyo ng provider na ito, kaya opsyonal ang mga field. Kapag iniwang walang laman, hindi sinusubaybayan ang presyo: walang presyo ang mga tawag nito.",
+        "decisionHint": "Kapag iniwang walang laman, hindi sinusubaybayan ang presyo: walang presyo ang mga tawag nito.",
         "untracked": "Hindi sinusubaybayan ang presyo",
         "untrackedHint": "Para sa mga virtual na modelo na walang nailathalang presyo (halimbawa, ang mga alias ng OmniRoute). Hindi ito katumbas ng libre (0).",
         "untrackedLimits": "Walang presyo ang mga tawag sa modelong ito at hindi ito binibilang sa mga limitasyon sa gastos. Nalalapat pa rin ang mga limitasyon sa token at request."
@@ -4096,7 +4132,9 @@
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
         "semantic-intent": "Semantikong layunin",
-        "call-config": "Konfigurasyon ng tawag"
+        "call-config": "Konfigurasyon ng tawag",
+        "decision-policy": "Patakaran sa pagpapasya",
+        "ranking-decision": "Pagraranggo gamit ang modelo ng pagpapasya"
       },
       "passthrough": "Ang Passthrough forward ay hindi kailanman karapat-dapat habang aktibo ang mga kinakailangan sa privacy: ginagamit nito ang sariling kredensyal ng kliyente, kaya't hindi malalaman ng Routerly ang plano, rehiyon o pagpapanatili nito. Tanging ang sariling mga modelo ng router na ito ang karapat-dapat.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
