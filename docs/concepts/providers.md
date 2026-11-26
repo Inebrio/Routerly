@@ -60,7 +60,7 @@ The check makes one real call per model (the same test as **Test** on a model), 
 ```bash
 npm run build --workspace=packages/service
 npm run verify:catalog --workspace=packages/service -- --catalog <providers.json> --credentials <provider-to-key-file.json> \
-  [--provider openai,anthropic] [--prices official-prices.json] [--registry packages/service/src/modules/catalog/verified.json] \
+  [--provider openai,anthropic] [--prices official-prices.json] [--registry verify-registry.json] \
   [--write catalog-to-publish.json] [--report report-prefix]
 ```
 
