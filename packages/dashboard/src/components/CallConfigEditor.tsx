@@ -104,7 +104,7 @@ export function CallConfigEditor({ value, onChange: onChangeProp, readOnly = fal
   const ranges = callValueRanges(cfg);
   const outputSet = cfg.thresholds?.mediumFromOutputTokens !== undefined || cfg.thresholds?.highFromOutputTokens !== undefined;
   const { can } = useAuth();
-  const { models, state: modelsState } = useModelList(can('model:read'));
+  const { models, state: modelsState } = useModelList();
   const policies = allPolicies(cfg);
   const simple = simpleFromCallSettings(cfg.tiers);
   const custom = simple === 'custom' ? customCallSettings(cfg.tiers) : [];

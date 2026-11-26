@@ -753,7 +753,7 @@ interface SecurityRulesEditorProps {
 export function SecurityRulesEditor({ rules, setRules, piiPolicies, setPiiPolicies }: SecurityRulesEditorProps) {
   const { t } = useTranslation();
   const { can } = useAuth();
-  const list = useModelList(can('model:read'));
+  const list = useModelList();
 
   const { regexErrorsByRule, moderationErrorIds } = validateSecurityRules(rules);
 

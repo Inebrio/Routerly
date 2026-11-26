@@ -147,7 +147,7 @@ export function RouterTokenEditPage() {
 
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState('');
-  const { models, state: modelsState } = useModelList(can('model:read'));
+  const { models, state: modelsState } = useModelList();
 
   // Form state: per-model limit overrides
   const [editModels, setEditModels] = useState<EditModel[]>([]);

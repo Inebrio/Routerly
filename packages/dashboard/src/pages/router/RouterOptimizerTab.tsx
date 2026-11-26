@@ -59,7 +59,7 @@ export function RouterOptimizerTab() {
   // Model the sample is addressed to. Steps that size themselves on a context
   // window read it, so without one they have nothing to fit the prompt into.
   const [previewModel, setPreviewModel] = useState('');
-  const { models, state: modelsState } = useModelList(canRead && can('model:read'));
+  const { models, state: modelsState } = useModelList(canRead);
   // The prompt the last preview actually ran on, so step 1 has something to diff against.
   const [previewInput, setPreviewInput] = useState<Message[]>([]);
   const [openStep, setOpenStep] = useState<number | null>(null);

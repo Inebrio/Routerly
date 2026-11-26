@@ -514,7 +514,7 @@ export function TestPage() {
 
   const targetIds = useMemo(() => matchedRouter?.models?.map(m => m.modelId) ?? [], [matchedRouter]);
   const { can } = useAuth();
-  const { models, state: modelsState } = useModelList(can('model:read'));
+  const { models, state: modelsState } = useModelList();
   // The routable chat targets of the router: without the list, its targets as they are.
   const modelChoices = (current: string) => routerModelOptions(models, targetIds, 'chat', [current]);
   const defaultTarget = routerModelOptions(models, targetIds, 'chat')[0]?.value;

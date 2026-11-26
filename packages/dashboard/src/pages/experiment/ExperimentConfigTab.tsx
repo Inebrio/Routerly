@@ -59,7 +59,7 @@ export function ExperimentConfigTab() {
   );
 
   const [routers, setRouters] = useState<Router[]>([]);
-  const { models, state: modelsState } = useModelList(can('model:read'));
+  const { models, state: modelsState } = useModelList();
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
   const [saved, setSaved] = useState(false);

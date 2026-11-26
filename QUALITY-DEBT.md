@@ -271,6 +271,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 ## Found during ROUT-898 (26/11/2026)
 
 - Model selectors, role without `model:read` (custom roles only): no choice and no explanation (ROUT-899 stops the failing request, saved ids stay). Good looks like: one shared message in `ModelListNotice`. Where: `components/BlockedModelNotice.tsx`. Status: open.
+- Profile form, role with `profiles:read` and without `optimizers:read` (custom roles): `getInstalledOptimizers` is requested anyway, answers 403 and leaves console errors (caught, form works; seen in ROUT-899). Where: `packages/dashboard/src/pages/ProfileFormPage.tsx`. Status: open.
 - Security rules editor — raw `monospace`, literal error colours and inline styles in the rule cards (seen in ROUT-899). Where: `components/SecurityRulesEditor.tsx`. Status: open.
 
 - Router Routing tab, model list read failed: an embedding target is listed among the chat target models and the embedding section says it has none (target classification needs the list; no data loss on save). Where: `packages/dashboard/src/pages/router/RouterRoutingTab.tsx`.
