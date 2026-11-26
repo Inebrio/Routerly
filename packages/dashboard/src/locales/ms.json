@@ -529,12 +529,27 @@
       "noChange": "Tiada perubahan daripada langkah sebelumnya",
       "changesFromPrevious": "Perubahan daripada langkah sebelumnya",
       "decisionBy": "Diberi peringkat oleh model keputusan {{model}}, keyakinan {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Model keputusan",
       "decisionDefault": "Algoritma lalai digunakan: {{reason}}",
       "decisionReason": {
         "unavailable": "model keputusan tidak menjawab ({{message}})",
         "uncertain": "model keputusan terlalu tidak pasti (keyakinan {{confidence}}%)",
         "skipped": "model keputusan tidak ditanya ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "tiada model keputusan dikonfigurasikan",
+        "not_found": "model tidak ditemui",
+        "not_decision_model": "model ini bukan model keputusan",
+        "privacy_ineligible": "dikecualikan oleh keperluan privasi",
+        "timeout": "had masa dicapai",
+        "unreachable": "perkhidmatan tidak dapat dicapai",
+        "upstream_error": "pembekal menjawab dengan ralat",
+        "unusable_answer": "jawapan tidak dapat digunakan",
+        "few_candidates": "kurang daripada dua calon, tiada apa untuk diputuskan",
+        "too_many_candidates": "lebih daripada {{max}} calon",
+        "no_signal": "tiada dasar yang membezakan calon"
+      },
+      "providerError": "Jawapan pembekal"
     },
     "rankingAlgorithm": {
       "title": "Algoritma penarafan",
@@ -2612,7 +2627,7 @@
         "timeout": "Masa tamat",
         "timeoutHint": "(ms, pilihan — lalai 60000)",
         "notSet": "Tidak ditetapkan",
-        "decisionHint": "Harga pembekal ini tidak diterbitkan, jadi medan adalah pilihan. Jika dibiarkan kosong, harga tidak dijejaki: panggilannya tidak mempunyai harga.",
+        "decisionHint": "Jika dibiarkan kosong, harga tidak dijejaki: panggilannya tidak mempunyai harga.",
         "untracked": "Harga tidak dijejaki",
         "untrackedHint": "Untuk model maya tanpa harga yang diterbitkan (contohnya alias OmniRoute). Tidak sama dengan percuma (0).",
         "untrackedLimits": "Panggilan ke model ini tidak mempunyai harga dan tidak dikira dalam had kos. Had token dan permintaan masih terpakai."

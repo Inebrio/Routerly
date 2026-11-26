@@ -529,12 +529,27 @@
       "noChange": "Không thay đổi so với bước trước",
       "changesFromPrevious": "Thay đổi so với bước trước",
       "decisionBy": "Được xếp hạng bởi mô hình quyết định {{model}}, độ tin cậy {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Mô hình quyết định",
       "decisionDefault": "Đã áp dụng thuật toán mặc định: {{reason}}",
       "decisionReason": {
         "unavailable": "mô hình quyết định không trả lời ({{message}})",
         "uncertain": "mô hình quyết định không đủ chắc chắn (độ tin cậy {{confidence}}%)",
         "skipped": "không hỏi mô hình quyết định ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "chưa cấu hình mô hình quyết định nào",
+        "not_found": "không tìm thấy mô hình",
+        "not_decision_model": "mô hình này không phải mô hình quyết định",
+        "privacy_ineligible": "bị loại theo yêu cầu quyền riêng tư",
+        "timeout": "đã hết thời gian chờ",
+        "unreachable": "không thể kết nối dịch vụ",
+        "upstream_error": "nhà cung cấp trả về lỗi",
+        "unusable_answer": "không thể dùng câu trả lời",
+        "few_candidates": "ít hơn hai ứng viên, không có gì để phân xử",
+        "too_many_candidates": "hơn {{max}} ứng viên",
+        "no_signal": "không chính sách nào phân biệt được các ứng viên"
+      },
+      "providerError": "Phản hồi của nhà cung cấp"
     },
     "rankingAlgorithm": {
       "title": "Thuật toán xếp hạng",
@@ -2612,7 +2627,7 @@
         "timeout": "Thời gian chờ",
         "timeoutHint": "(ms, tùy chọn — mặc định 60000)",
         "notSet": "Chưa đặt",
-        "decisionHint": "Giá của nhà cung cấp này không được công bố nên các trường là tùy chọn. Nếu để trống, giá không được theo dõi: các lệnh gọi không có giá.",
+        "decisionHint": "Nếu để trống, giá không được theo dõi: các lệnh gọi không có giá.",
         "untracked": "Không theo dõi giá",
         "untrackedHint": "Dành cho mô hình ảo không có giá công bố (ví dụ các bí danh của OmniRoute). Không giống với miễn phí (0).",
         "untrackedLimits": "Các lệnh gọi tới mô hình này không có giá và không được tính vào giới hạn chi phí. Giới hạn token và yêu cầu vẫn áp dụng."

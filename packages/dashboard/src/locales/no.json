@@ -529,12 +529,27 @@
       "noChange": "Ingen endring fra forrige trinn",
       "changesFromPrevious": "Endringer fra forrige trinn",
       "decisionBy": "Rangert av beslutningsmodell {{model}}, konfidens {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Beslutningsmodell",
       "decisionDefault": "Standardalgoritme brukt: {{reason}}",
       "decisionReason": {
         "unavailable": "beslutningsmodellen svarte ikke ({{message}})",
         "uncertain": "beslutningsmodellen var for usikker (konfidens {{confidence}}%)",
         "skipped": "beslutningsmodellen ble ikke spurt ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "ingen beslutningsmodell konfigurert",
+        "not_found": "modellen ble ikke funnet",
+        "not_decision_model": "modellen er ikke en beslutningsmodell",
+        "privacy_ineligible": "utelukket av personvernkravene",
+        "timeout": "tidsgrensen er nådd",
+        "unreachable": "tjenesten kan ikke nås",
+        "upstream_error": "leverandøren svarte med en feil",
+        "unusable_answer": "svaret kunne ikke brukes",
+        "few_candidates": "færre enn to kandidater, ingenting å avgjøre",
+        "too_many_candidates": "flere enn {{max}} kandidater",
+        "no_signal": "ingen policy skiller kandidatene fra hverandre"
+      },
+      "providerError": "Leverandørens svar"
     },
     "rankingAlgorithm": {
       "title": "Rangeringsalgoritme",
@@ -2612,7 +2627,7 @@
         "timeout": "Timeout",
         "timeoutHint": "(ms, valgfritt — standard 60000)",
         "notSet": "Ikke satt",
-        "decisionHint": "Prisen til denne leverandøren er ikke publisert, så feltene er valgfrie. Hvis de står tomme, spores ikke prisen: kallene får ingen pris.",
+        "decisionHint": "Hvis de står tomme, spores ikke prisen: kallene får ingen pris.",
         "untracked": "Pris spores ikke",
         "untrackedHint": "For virtuelle modeller uten publisert pris (for eksempel OmniRoute-aliasene). Ikke det samme som gratis (0).",
         "untrackedLimits": "Kall til denne modellen får ingen pris og teller ikke med i kostnadsgrenser. Grenser for tokens og forespørsler gjelder fortsatt."

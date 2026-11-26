@@ -529,12 +529,27 @@
       "noChange": "Sem alterações em relação ao passo anterior",
       "changesFromPrevious": "Alterações em relação ao passo anterior",
       "decisionBy": "Ordenado pelo modelo de decisão {{model}}, confiança {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Modelo de decisão",
       "decisionDefault": "Algoritmo padrão aplicado: {{reason}}",
       "decisionReason": {
         "unavailable": "o modelo de decisão não respondeu ({{message}})",
         "uncertain": "o modelo de decisão estava muito incerto (confiança {{confidence}}%)",
         "skipped": "o modelo de decisão não foi consultado ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "nenhum modelo de decisão configurado",
+        "not_found": "modelo não encontrado",
+        "not_decision_model": "o modelo não é um modelo de decisão",
+        "privacy_ineligible": "excluído pelos requisitos de privacidade",
+        "timeout": "tempo esgotado",
+        "unreachable": "serviço inacessível",
+        "upstream_error": "o provedor respondeu com um erro",
+        "unusable_answer": "não foi possível usar a resposta",
+        "few_candidates": "menos de dois candidatos, nada a arbitrar",
+        "too_many_candidates": "mais de {{max}} candidatos",
+        "no_signal": "nenhuma política diferencia os candidatos"
+      },
+      "providerError": "Resposta do provedor"
     },
     "rankingAlgorithm": {
       "title": "Algoritmo de ranking",
@@ -2612,7 +2627,7 @@
         "timeout": "Tempo limite",
         "timeoutHint": "(ms, opcional — padrão 60000)",
         "notSet": "Não definido",
-        "decisionHint": "O preço deste provedor não é publicado, então os campos são opcionais. Se ficarem vazios, o preço não é monitorado: suas chamadas não têm preço.",
+        "decisionHint": "Se ficarem vazios, o preço não é monitorado: suas chamadas não têm preço.",
         "untracked": "Preço não monitorado",
         "untrackedHint": "Para modelos virtuais sem preço publicado (por exemplo, os aliases do OmniRoute). Não é o mesmo que gratuito (0).",
         "untrackedLimits": "As chamadas a este modelo não têm preço e não contam nos limites de custo. Os limites de tokens e de requisições continuam valendo."

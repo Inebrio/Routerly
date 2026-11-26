@@ -529,12 +529,27 @@
       "noChange": "이전 단계에서 변경 없음",
       "changesFromPrevious": "이전 단계에서 변경된 내용",
       "decisionBy": "결정 모델 {{model}}에 의해 순위화됨, 신뢰도 {{confidence}}%, {{ms}} ms",
+      "decisionCall": "결정 모델",
       "decisionDefault": "기본 알고리즘 적용: {{reason}}",
       "decisionReason": {
         "unavailable": "결정 모델이 응답하지 않았습니다 ({{message}})",
         "uncertain": "결정 모델이 너무 불확실했습니다 (신뢰도 {{confidence}}%)",
         "skipped": "결정 모델에 묻지 않았습니다 ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "구성된 의사결정 모델이 없습니다",
+        "not_found": "모델을 찾을 수 없습니다",
+        "not_decision_model": "이 모델은 의사결정 모델이 아닙니다",
+        "privacy_ineligible": "개인정보 보호 요구 사항으로 제외됨",
+        "timeout": "시간 초과",
+        "unreachable": "서비스에 연결할 수 없습니다",
+        "upstream_error": "공급자가 오류로 응답했습니다",
+        "unusable_answer": "응답을 사용할 수 없습니다",
+        "few_candidates": "후보가 둘 미만이라 판정할 것이 없습니다",
+        "too_many_candidates": "후보가 {{max}}개를 넘습니다",
+        "no_signal": "후보를 구별하는 정책이 없습니다"
+      },
+      "providerError": "공급자 응답"
     },
     "rankingAlgorithm": {
       "title": "순위 알고리즘",
@@ -2612,7 +2627,7 @@
         "timeout": "타임아웃",
         "timeoutHint": "(ms, 선택 사항 — 기본값 60000)",
         "notSet": "설정 안 함",
-        "decisionHint": "이 제공자의 가격은 공개되어 있지 않으므로 입력란은 선택 사항입니다. 비워 두면 가격을 추적하지 않으며 호출에 가격이 매겨지지 않습니다.",
+        "decisionHint": "비워 두면 가격을 추적하지 않으며 호출에 가격이 매겨지지 않습니다.",
         "untracked": "가격 추적 안 함",
         "untrackedHint": "공개된 가격이 없는 가상 모델(예: OmniRoute 별칭)용입니다. 무료(0)와는 다릅니다.",
         "untrackedLimits": "이 모델에 대한 호출에는 가격이 매겨지지 않으며 비용 한도에 포함되지 않습니다. 토큰 및 요청 한도는 계속 적용됩니다."

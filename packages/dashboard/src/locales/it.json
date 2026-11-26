@@ -197,7 +197,7 @@
       "confidenceThreshold": "Soglia di confidenza",
       "ambiguityMargin": "Margine di ambiguità",
       "maxCallsPerWindow": "Chiamate massime per finestra",
-      "addFallbackModel": "Aggiungi modello di fallback",
+      "addFallbackModel": "Aggiungi modello di riserva",
       "autoRoutingLabel": "Routing automatico",
       "autoRoutingHint": "Se attivato, il traffico viene distribuito senza prompt personalizzati. Se disattivato, puoi scrivere prompt specifici che indicano all'AI quando scegliere quale modello di destinazione.",
       "additionalPromptInfoLabel": "Informazioni aggiuntive per il prompt",
@@ -529,12 +529,27 @@
       "noChange": "Nessuna modifica dal passo precedente",
       "changesFromPrevious": "Modifiche rispetto al passo precedente",
       "decisionBy": "Classifica del modello decisionale {{model}}, sicurezza {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Modello decisionale",
       "decisionDefault": "Applicato l'algoritmo predefinito: {{reason}}",
       "decisionReason": {
         "unavailable": "il modello decisionale non ha risposto ({{message}})",
         "uncertain": "il modello decisionale era troppo incerto (sicurezza {{confidence}}%)",
         "skipped": "il modello decisionale non è stato interpellato ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "nessun modello decisionale configurato",
+        "not_found": "modello non trovato",
+        "not_decision_model": "il modello non è un modello decisionale",
+        "privacy_ineligible": "escluso dai requisiti di privacy",
+        "timeout": "tempo scaduto",
+        "unreachable": "servizio non raggiungibile",
+        "upstream_error": "il provider ha risposto con un errore",
+        "unusable_answer": "risposta non utilizzabile",
+        "few_candidates": "meno di due candidati, niente da arbitrare",
+        "too_many_candidates": "più di {{max}} candidati",
+        "no_signal": "nessuna policy distingue i candidati"
+      },
+      "providerError": "Risposta del provider"
     },
     "rankingAlgorithm": {
       "title": "Algoritmo di ranking",
@@ -2612,7 +2627,7 @@
         "timeout": "Timeout",
         "timeoutHint": "(ms, opzionale — default 60000)",
         "notSet": "Non impostato",
-        "decisionHint": "Il prezzo di questo provider non è pubblicato, quindi i campi sono facoltativi. Se lasciati vuoti, il prezzo non viene tracciato: le sue chiamate non hanno un costo.",
+        "decisionHint": "Se lasciati vuoti, il prezzo non viene tracciato: le sue chiamate non hanno un costo.",
         "untracked": "Prezzo non tracciato",
         "untrackedHint": "Per i modelli virtuali senza prezzo pubblicato (per esempio gli alias di OmniRoute). Non equivale a gratuito (0).",
         "untrackedLimits": "Le chiamate a questo modello non hanno un costo e non contano nei limiti di costo. I limiti di token e di richieste valgono comunque."

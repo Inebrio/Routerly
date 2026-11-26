@@ -4,7 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Search, X, Globe, HardDrive, ArrowLeft, ChevronLeft, ChevronRight, Check, Download, ChevronsUpDown, ChevronUp, ChevronDown, ShieldOff } from 'lucide-react';
 import CatalogVerifiedNotice from '../components/CatalogVerifiedNotice';
 import { useProviderLabels } from '../hooks/useProviderLabels';
-import { getModelCatalog, getConnectionCatalog, getConnections, importCatalogModels, type CatalogEntry, type Connection } from '../api';
+import { getModelCatalog, getConnectionCatalog, getConnections, importCatalogModels, type ApiError, type CatalogEntry, type Connection } from '../api';
 import { MultiSelect } from '../components/MultiSelect';
 import { Toggle } from '../components/Toggle';
 import { useRowSelection } from '../hooks/useRowSelection';
@@ -99,10 +99,14 @@ export function ModelDiscoveryPage() {
   }, [connectionId]);
 
   // Connection mode: the catalog of that provider, `present` = already on this connection (shown as isConfigured).
+  // A provider the catalog has no verified models for is not a failure: the notice above says so in the user's language.
   const loadEntries = async (): Promise<CatalogEntry[]> => connectionId
-    ? (await getConnectionCatalog(connectionId)).map(({ present, ...e }) => ({ ...e, isConfigured: present }))
+    ? (await getConnectionCatalog(connectionId).catch((e: ApiError) => { if (e.code === 'connection_without_catalog') return []; throw e; }))
+      .map(({ present, ...e }) => ({ ...e, isConfigured: present }))
     : getModelCatalog();
   const selectable = (e: CatalogEntry) => !e.isConfigured;
+  // Nothing to filter or list: CatalogVerifiedNotice already explains why the catalog proposes no model.
+  const nothingProposed = !loading && !error && entries.length === 0;
 
   async function doImport() {
     if (!connectionId || selected.size === 0) return;
@@ -224,7 +228,7 @@ export function ModelDiscoveryPage() {
         {connectionId && !loading && !error && !connection && <div className="form-error" role="alert" style={{ marginBottom: 16 }}>{t('models.discovery.import.connectionNotFound')}</div>}
 
         {/* Filters */}
-        <div className="card" style={{ padding: '16px 24px', marginBottom: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        {!nothingProposed && (<div className="card" style={{ padding: '16px 24px', marginBottom: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
 
           {/* Row 1: search + provider */}
           <div style={{ display: 'flex', gap: 16, alignItems: 'flex-end' }}>
@@ -312,13 +316,13 @@ export function ModelDiscoveryPage() {
               </div>
             )}
           </div>
-        </div>
+        </div>)}
 
         {loading ? (
           <div className="loading-center"><div className="spinner" /></div>
         ) : error ? (
           <div className="empty-state"><p style={{ color: 'var(--error)' }}>{t('models.discovery.loadFailed', { error })}</p></div>
-        ) : filtered.length === 0 ? (
+        ) : nothingProposed ? null : filtered.length === 0 ? (
           <div className="empty-state">
             <Search size={36} style={{ color: 'var(--text-muted)', opacity: 0.5 }} />
             <p>{t('models.discovery.empty.noMatches')}</p>

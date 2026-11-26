@@ -529,12 +529,27 @@
       "noChange": "Ei muutosta edelliseen vaiheeseen",
       "changesFromPrevious": "Muutokset edelliseen vaiheeseen",
       "decisionBy": "Järjestetty päätösmallin {{model}} mukaan, luottamus {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Päätösmalli",
       "decisionDefault": "Oletusalgoritmi käytössä: {{reason}}",
       "decisionReason": {
         "unavailable": "päätösmalli ei vastannut ({{message}})",
         "uncertain": "päätösmalli oli liian epävarma (luottamus {{confidence}}%)",
         "skipped": "päätösmallilta ei kysytty ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "päätösmallia ei ole määritetty",
+        "not_found": "mallia ei löytynyt",
+        "not_decision_model": "malli ei ole päätösmalli",
+        "privacy_ineligible": "yksityisyysvaatimukset sulkivat pois",
+        "timeout": "aikaraja ylittyi",
+        "unreachable": "palveluun ei saada yhteyttä",
+        "upstream_error": "palveluntarjoaja vastasi virheellä",
+        "unusable_answer": "vastausta ei voitu käyttää",
+        "few_candidates": "alle kaksi ehdokasta, ei ratkaistavaa",
+        "too_many_candidates": "yli {{max}} ehdokasta",
+        "no_signal": "mikään käytäntö ei erota ehdokkaita"
+      },
+      "providerError": "Palveluntarjoajan vastaus"
     },
     "rankingAlgorithm": {
       "title": "Sijoitusalgoritmi",
@@ -2612,7 +2627,7 @@
         "timeout": "Aikakatkaisu",
         "timeoutHint": "(ms, valinnainen — oletus 60000)",
         "notSet": "Ei asetettu",
-        "decisionHint": "Tämän palveluntarjoajan hintaa ei ole julkaistu, joten kentät ovat valinnaisia. Tyhjinä hintaa ei seurata: kutsuille ei lasketa hintaa.",
+        "decisionHint": "Tyhjinä hintaa ei seurata: kutsuille ei lasketa hintaa.",
         "untracked": "Hintaa ei seurata",
         "untrackedHint": "Virtuaalimalleille, joilla ei ole julkaistua hintaa (esimerkiksi OmniRoute-aliakset). Ei sama kuin ilmainen (0).",
         "untrackedLimits": "Tämän mallin kutsuille ei lasketa hintaa, eivätkä ne kuulu kustannusrajoihin. Token- ja pyyntörajoitukset pätevät edelleen."

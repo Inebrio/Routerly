@@ -274,7 +274,7 @@ describe("scoreOrchestratorCandidates — 'decision-model' (ROUT-299)", () => {
     mockReadUsageRecords.mockResolvedValue(history());
     const result = await scoreOrchestratorCandidates('orc-1', cands, live, undefined, 'decision-model', (_r, d) => { trace = d; }, env(decide));
     expect(result.map(c => c.routerId)).toEqual(['r2', 'r3', 'r1']); // default: r1 has the worst health
-    expect(trace).toMatchObject({ defaultApplied: true, reason: 'unavailable', message: 'down' });
+    expect(trace).toMatchObject({ defaultApplied: true, reason: 'unavailable', code: 'upstream_error', message: 'down' });
   });
 
   it('no history: every signal is equal, the decision model is not asked, priority order', async () => {
@@ -283,7 +283,7 @@ describe("scoreOrchestratorCandidates — 'decision-model' (ROUT-299)", () => {
     const decide = vi.fn();
     const result = await scoreOrchestratorCandidates('orc-1', cands, live, undefined, 'decision-model', (_r, d) => { trace = d; }, env(decide));
     expect(result.map(c => c.routerId)).toEqual(['r1', 'r2', 'r3']);
-    expect(trace).toMatchObject({ defaultApplied: true, reason: 'skipped', message: /nothing to arbitrate/ });
+    expect(trace).toMatchObject({ defaultApplied: true, reason: 'skipped', code: 'no_signal', message: /nothing to arbitrate/ });
     expect(decide).not.toHaveBeenCalled();
   });
 });

@@ -27,6 +27,14 @@ export async function decideSafe(model: ModelConfig, state: string, questions: R
   }
 }
 
+/** A network failure of the decision service ("fetch failed", ECONNREFUSED...), told apart from an error the service answered with. */
+const NETWORK_ERROR = /fetch failed|failed to fetch|econn|enotfound|eai_again|etimedout|socket|network/i;
+
+/** The code of a failed decision call, for the operator's screen: the raw error stays in `error`. */
+export function decisionErrorCode(outcome: Extract<SafeDecision, { ok: false }>): 'timeout' | 'unreachable' | 'upstream_error' {
+  return outcome.timedOut ? 'timeout' : NETWORK_ERROR.test(outcome.error) ? 'unreachable' : 'upstream_error';
+}
+
 /**
  * The one trace entry every feature emits for a decision call, so cost, latency and failure look the same
  * wherever a decision model is used. A failure is a normal entry (the request was served anyway).
@@ -37,5 +45,5 @@ export function decisionTraceEntry(model: ModelConfig, outcome: SafeDecision): T
     const { inputTokens, outputTokens, latencyMs } = outcome.result;
     return { panel: 'router-response', message: 'decision:ok', details: { model: model.id, latencyMs, inputTokens, outputTokens, totalCostUsd: calculateCost(inputTokens, outputTokens, model) } };
   }
-  return { panel: 'router-response', message: 'decision:error', details: { model: model.id, latencyMs: outcome.latencyMs, timedOut: outcome.timedOut, error: outcome.error, totalCostUsd: 0 } };
+  return { panel: 'router-response', message: 'decision:error', details: { model: model.id, latencyMs: outcome.latencyMs, timedOut: outcome.timedOut, code: decisionErrorCode(outcome), error: outcome.error, totalCostUsd: 0 } };
 }

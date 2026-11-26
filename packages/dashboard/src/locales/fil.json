@@ -529,12 +529,27 @@
       "noChange": "Walang pagbabago mula sa nakaraang hakbang",
       "changesFromPrevious": "Mga pagbabago mula sa nakaraang hakbang",
       "decisionBy": "Niranggo ayon sa modelo ng desisyon {{model}}, kumpiyansa {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Modelo ng desisyon",
       "decisionDefault": "Inilapat ang default na algorithm: {{reason}}",
       "decisionReason": {
         "unavailable": "hindi sumagot ang modelo ng desisyon ({{message}})",
         "uncertain": "masyadong hindi tiyak ang modelo ng desisyon (kumpiyansa {{confidence}}%)",
         "skipped": "hindi tinanong ang decision model ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "walang naka-configure na decision model",
+        "not_found": "hindi nahanap ang model",
+        "not_decision_model": "hindi decision model ang model na ito",
+        "privacy_ineligible": "hindi isinama dahil sa mga kinakailangan sa privacy",
+        "timeout": "naubos ang oras",
+        "unreachable": "hindi maabot ang serbisyo",
+        "upstream_error": "sumagot ang provider nang may error",
+        "unusable_answer": "hindi magamit ang sagot",
+        "few_candidates": "kulang sa dalawang kandidato, walang pagpapasyahan",
+        "too_many_candidates": "higit sa {{max}} na kandidato",
+        "no_signal": "walang patakarang nagpapaiba sa mga kandidato"
+      },
+      "providerError": "Sagot ng provider"
     },
     "rankingAlgorithm": {
       "title": "Algorithm ng pagraranggo",
@@ -2612,7 +2627,7 @@
         "timeout": "Timeout",
         "timeoutHint": "(ms, opsyonal — default 60000)",
         "notSet": "Hindi nakatakda",
-        "decisionHint": "Hindi nailathala ang presyo ng provider na ito, kaya opsyonal ang mga field. Kapag iniwang walang laman, hindi sinusubaybayan ang presyo: walang presyo ang mga tawag nito.",
+        "decisionHint": "Kapag iniwang walang laman, hindi sinusubaybayan ang presyo: walang presyo ang mga tawag nito.",
         "untracked": "Hindi sinusubaybayan ang presyo",
         "untrackedHint": "Para sa mga virtual na modelo na walang nailathalang presyo (halimbawa, ang mga alias ng OmniRoute). Hindi ito katumbas ng libre (0).",
         "untrackedLimits": "Walang presyo ang mga tawag sa modelong ito at hindi ito binibilang sa mga limitasyon sa gastos. Nalalapat pa rin ang mga limitasyon sa token at request."

@@ -529,12 +529,27 @@
       "noChange": "No change from the previous step",
       "changesFromPrevious": "Changes from the previous step",
       "decisionBy": "Ranked by decision model {{model}}, confidence {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Decision model",
       "decisionDefault": "Default algorithm applied: {{reason}}",
       "decisionReason": {
         "unavailable": "the decision model did not answer ({{message}})",
         "uncertain": "the decision model was too unsure (confidence {{confidence}}%)",
         "skipped": "the decision model was not asked ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "no decision model configured",
+        "not_found": "model not found",
+        "not_decision_model": "the model is not a decision model",
+        "privacy_ineligible": "excluded by the privacy requirements",
+        "timeout": "time limit reached",
+        "unreachable": "service unreachable",
+        "upstream_error": "the provider answered with an error",
+        "unusable_answer": "the answer could not be used",
+        "few_candidates": "fewer than two candidates, nothing to arbitrate",
+        "too_many_candidates": "more than {{max}} candidates",
+        "no_signal": "no policy tells the candidates apart"
+      },
+      "providerError": "Provider answer"
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -2612,7 +2627,7 @@
         "timeout": "Timeout",
         "timeoutHint": "(ms, optional — default 60000)",
         "notSet": "Not set",
-        "decisionHint": "The price of this provider is not published, so the fields are optional. Left empty, the price is not tracked: its calls are not priced.",
+        "decisionHint": "Left empty, the price is not tracked: its calls are not priced.",
         "untracked": "Price not tracked",
         "untrackedHint": "For virtual models with no published price (for example the OmniRoute aliases). It is not the same as free (0).",
         "untrackedLimits": "The calls to this model are not priced and do not count in cost limits. Token and request limits still apply."
