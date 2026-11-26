@@ -589,6 +589,12 @@
       "openConnections": "연결 열기",
       "none": "선택할 수 있는 모델이 없습니다. '모델'에서 하나를 활성화하세요.",
       "loadError": "모델을 불러올 수 없습니다. 페이지를 새로 고치세요."
+    },
+    "headerRows": {
+      "name": "헤더 이름",
+      "value": "헤더 값",
+      "stored": "저장됨 – 유지하려면 비워 두세요",
+      "add": "헤더 추가"
     }
   },
   "profile": {
@@ -1277,7 +1283,6 @@
         "sampleRateHint": "1은 모든 요청을 내보냅니다. 0.1은 10개 중 1개입니다."
       },
       "optional": "(선택 사항)",
-      "headersHint": "(선택 사항, 라인당 하나: 키: 값)",
       "fields": {
         "prometheus": {
           "bearerToken": "Bearer 토큰",
@@ -1324,20 +1329,64 @@
         "loadFailed": "통합 로드 실패",
         "updateFailed": "통합 업데이트 실패",
         "saveFailed": "통합 저장 실패",
-        "deleteFailed": "통합 삭제 실패"
+        "deleteFailed": "통합 삭제 실패",
+        "notFound": "이 연동은 없거나 삭제되었습니다."
       },
       "empty": "아직 통합이 구성되지 않았습니다.",
       "enabled": "활성화됨",
       "testing": "테스트 중…",
       "test": "테스트",
-      "removeConfirm": "제거하시겠어요?",
-      "remove": "제거",
-      "cancel": "취소",
-      "removeTooltip": "통합 제거",
       "saving": "저장 중…",
       "save": "저장",
       "addButton": "통합 추가",
-      "noPermission": "통합 보기 권한이 없습니다."
+      "noPermission": "통합 보기 권한이 없습니다.",
+      "intro": "Routerly의 메트릭과 요청 트레이스를 모니터링 도구로 보냅니다.",
+      "columns": {
+        "type": "유형",
+        "destination": "대상",
+        "traces": "트레이스",
+        "state": "상태"
+      },
+      "notInUse": "사용 안 함: /metrics는 첫 번째 Prometheus 연동을 사용합니다.",
+      "tracesState": {
+        "on": "켜짐 ({{percent}}%)",
+        "off": "꺼짐",
+        "unavailable": "지원 안 함"
+      },
+      "confirmDelete": "{{destination}}(으)로 가는 {{type}} 연동을 삭제할까요? Routerly가 더 이상 데이터를 보내지 않습니다.",
+      "form": {
+        "pickTitle": "연동 추가",
+        "pickSubtitle": "데이터를 보낼 곳을 선택하세요.",
+        "titleNew": "새 {{type}} 연동",
+        "alreadyConfigured": "이미 설정되어 있습니다.",
+        "openExisting": "열기",
+        "testSaved": "테스트하려면 변경 사항을 저장하세요. 테스트는 저장된 설정을 사용합니다.",
+        "willBeRemoved": "저장하면 삭제됩니다",
+        "undo": "되돌리기"
+      },
+      "testResult": {
+        "metrics_enabled": "Prometheus 메트릭 엔드포인트가 켜져 있습니다.",
+        "disabled": "이 연동은 꺼져 있습니다.",
+        "reachable": "대상이 응답했습니다.",
+        "accepted": "대상이 테스트 쓰기를 수락했습니다.",
+        "key_valid": "API 키가 유효합니다.",
+        "key_invalid": "API 키가 유효하지 않습니다.",
+        "unauthorized": "토큰이 유효하지 않습니다.",
+        "forbidden": "토큰에 이 버킷의 쓰기 권한이 없습니다.",
+        "not_found": "조직 “{{org}}” 또는 버킷 “{{bucket}}”을(를) 찾을 수 없습니다.",
+        "http_error": "대상이 HTTP {{status}}(으)로 응답했습니다.",
+        "timeout": "제한 시간 안에 응답이 없습니다.",
+        "unreachable": "대상에 연결할 수 없습니다.",
+        "unknown": "테스트가 알 수 없는 결과로 끝났습니다."
+      },
+      "edit": "편집",
+      "enable": "켜기",
+      "disable": "끄기",
+      "delete": "삭제",
+      "state": {
+        "enabled": "켜짐",
+        "disabled": "꺼짐"
+      }
     },
     "catalog": {
       "moveUp": "위로 이동",
@@ -4160,10 +4209,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",

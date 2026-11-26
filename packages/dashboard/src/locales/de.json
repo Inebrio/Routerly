@@ -589,6 +589,12 @@
       "openConnections": "Verbindungen öffnen",
       "none": "Kein Modell wählbar: Aktiviere eines unter Modelle.",
       "loadError": "Die Modelle konnten nicht geladen werden. Lade die Seite neu."
+    },
+    "headerRows": {
+      "name": "Header-Name",
+      "value": "Header-Wert",
+      "stored": "Gespeichert – leer lassen zum Beibehalten",
+      "add": "Header hinzufügen"
     }
   },
   "profile": {
@@ -1277,7 +1283,6 @@
         "sampleRateHint": "1 exportiert jede Anfrage, 0,1 jede zehnte."
       },
       "optional": "(optional)",
-      "headersHint": "(optional, eine pro Zeile: Key: Value)",
       "fields": {
         "prometheus": {
           "bearerToken": "Bearer-Token",
@@ -1324,20 +1329,64 @@
         "loadFailed": "Integrationen konnten nicht geladen werden",
         "updateFailed": "Integration konnte nicht aktualisiert werden",
         "saveFailed": "Integration konnte nicht gespeichert werden",
-        "deleteFailed": "Integration konnte nicht gelöscht werden"
+        "deleteFailed": "Integration konnte nicht gelöscht werden",
+        "notFound": "Diese Integration existiert nicht oder wurde gelöscht."
       },
       "empty": "Noch keine Integrationen konfiguriert.",
       "enabled": "Aktiviert",
       "testing": "Wird getestet…",
       "test": "Test",
-      "removeConfirm": "Entfernen?",
-      "remove": "Entfernen",
-      "cancel": "Abbrechen",
-      "removeTooltip": "Integration entfernen",
       "saving": "Wird gespeichert…",
       "save": "Speichern",
       "addButton": "Integration hinzufügen",
-      "noPermission": "Sie haben keine Berechtigung, Integrationen anzuzeigen."
+      "noPermission": "Sie haben keine Berechtigung, Integrationen anzuzeigen.",
+      "intro": "Senden Sie Metriken von Routerly und Anfrage-Traces an Ihre Monitoring-Werkzeuge.",
+      "columns": {
+        "type": "Typ",
+        "destination": "Ziel",
+        "traces": "Traces",
+        "state": "Status"
+      },
+      "notInUse": "Nicht in Verwendung: /metrics nutzt die erste Prometheus-Integration.",
+      "tracesState": {
+        "on": "An ({{percent}} %)",
+        "off": "Aus",
+        "unavailable": "Nicht verfügbar"
+      },
+      "confirmDelete": "Die {{type}}-Integration zu {{destination}} löschen? Routerly sendet dann keine Daten mehr dorthin.",
+      "form": {
+        "pickTitle": "Integration hinzufügen",
+        "pickSubtitle": "Wählen Sie, wohin die Daten gesendet werden.",
+        "titleNew": "Neue {{type}}-Integration",
+        "alreadyConfigured": "Bereits eingerichtet.",
+        "openExisting": "Öffnen",
+        "testSaved": "Speichern Sie die Änderungen, um sie zu testen: Der Test nutzt die gespeicherte Konfiguration.",
+        "willBeRemoved": "Wird beim Speichern entfernt",
+        "undo": "Rückgängig"
+      },
+      "testResult": {
+        "metrics_enabled": "Der Prometheus-Metrik-Endpunkt ist aktiv.",
+        "disabled": "Diese Integration ist deaktiviert.",
+        "reachable": "Das Ziel hat geantwortet.",
+        "accepted": "Das Ziel hat einen Testschreibvorgang angenommen.",
+        "key_valid": "Der API-Schlüssel ist gültig.",
+        "key_invalid": "Der API-Schlüssel ist ungültig.",
+        "unauthorized": "Das Token ist ungültig.",
+        "forbidden": "Das Token hat keine Schreibberechtigung für diesen Bucket.",
+        "not_found": "Organisation „{{org}}“ oder Bucket „{{bucket}}“ nicht gefunden.",
+        "http_error": "Das Ziel antwortete mit HTTP {{status}}.",
+        "timeout": "Keine Antwort in der vorgesehenen Zeit.",
+        "unreachable": "Ziel nicht erreichbar.",
+        "unknown": "Der Test endete mit einem unbekannten Ergebnis."
+      },
+      "edit": "Bearbeiten",
+      "enable": "Einschalten",
+      "disable": "Ausschalten",
+      "delete": "Löschen",
+      "state": {
+        "enabled": "An",
+        "disabled": "Aus"
+      }
     },
     "catalog": {
       "moveUp": "Nach oben",
@@ -4160,10 +4209,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",

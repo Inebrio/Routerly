@@ -589,6 +589,12 @@
       "openConnections": "Deschide Conexiuni",
       "none": "Niciun model nu poate fi selectat: activați unul în Modele.",
       "loadError": "Modelele nu au putut fi încărcate. Reîncărcați pagina."
+    },
+    "headerRows": {
+      "name": "Numele antetului",
+      "value": "Valoarea antetului",
+      "stored": "Salvat – lăsați gol pentru a păstra",
+      "add": "Adăugare antet"
     }
   },
   "profile": {
@@ -1277,7 +1283,6 @@
         "sampleRateHint": "1 exportă fiecare cerere, 0,1 una din zece."
       },
       "optional": "(opțional)",
-      "headersHint": "(opțional, una pe linie: Cheie: Valoare)",
       "fields": {
         "prometheus": {
           "bearerToken": "Token purtător",
@@ -1324,20 +1329,64 @@
         "loadFailed": "Nu s-a putut încărca integrări",
         "updateFailed": "Nu s-a putut actualiza integrare",
         "saveFailed": "Nu s-a putut salva integrare",
-        "deleteFailed": "Nu s-a putut șterge integrare"
+        "deleteFailed": "Nu s-a putut șterge integrare",
+        "notFound": "Această integrare nu există sau a fost ștearsă."
       },
       "empty": "Nicio integrare configurată încă.",
       "enabled": "Activat",
       "testing": "Se testează…",
       "test": "Test",
-      "removeConfirm": "Elimini?",
-      "remove": "Elimină",
-      "cancel": "Anulează",
-      "removeTooltip": "Elimină integrare",
       "saving": "Se salvează…",
       "save": "Salvează",
       "addButton": "Adaugă integrare",
-      "noPermission": "Nu aveți permisiunea de a vizualiza integrările."
+      "noPermission": "Nu aveți permisiunea de a vizualiza integrările.",
+      "intro": "Trimiteți metricile Routerly și urmele cererilor către instrumentele de monitorizare.",
+      "columns": {
+        "type": "Tip",
+        "destination": "Destinație",
+        "traces": "Urme",
+        "state": "Stare"
+      },
+      "notInUse": "Neutilizată: /metrics folosește prima integrare Prometheus.",
+      "tracesState": {
+        "on": "Activate ({{percent}}%)",
+        "off": "Dezactivate",
+        "unavailable": "Indisponibile"
+      },
+      "confirmDelete": "Ștergeți integrarea {{type}} către {{destination}}? Routerly nu mai trimite date acolo.",
+      "form": {
+        "pickTitle": "Adăugați o integrare",
+        "pickSubtitle": "Alegeți unde se trimit datele.",
+        "titleNew": "Integrare {{type}} nouă",
+        "alreadyConfigured": "Deja configurată.",
+        "openExisting": "Deschideți-o",
+        "testSaved": "Salvați modificările pentru a le testa: testul folosește configurația salvată.",
+        "willBeRemoved": "Va fi eliminat la salvare",
+        "undo": "Anulează eliminarea"
+      },
+      "testResult": {
+        "metrics_enabled": "Punctul final pentru metrici Prometheus este activ.",
+        "disabled": "Această integrare este dezactivată.",
+        "reachable": "Destinația a răspuns.",
+        "accepted": "Destinația a acceptat o scriere de test.",
+        "key_valid": "Cheia API este validă.",
+        "key_invalid": "Cheia API nu este validă.",
+        "unauthorized": "Tokenul nu este valid.",
+        "forbidden": "Tokenul nu are permisiune de scriere în acest bucket.",
+        "not_found": "Organizația „{{org}}” sau bucketul „{{bucket}}” nu a fost găsit.",
+        "http_error": "Destinația a răspuns cu HTTP {{status}}.",
+        "timeout": "Niciun răspuns la timp.",
+        "unreachable": "Destinația nu poate fi accesată.",
+        "unknown": "Testul s-a încheiat cu un rezultat necunoscut."
+      },
+      "edit": "Editare",
+      "enable": "Activare",
+      "disable": "Dezactivare",
+      "delete": "Ștergere",
+      "state": {
+        "enabled": "Activă",
+        "disabled": "Dezactivată"
+      }
     },
     "catalog": {
       "moveUp": "Mută în sus",
@@ -4160,10 +4209,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",

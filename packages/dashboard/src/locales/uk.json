@@ -589,6 +589,12 @@
       "openConnections": "Відкрити «Підключення»",
       "none": "Немає моделей для вибору: увімкніть одну в розділі «Моделі».",
       "loadError": "Не вдалося завантажити моделі. Перезавантажте сторінку."
+    },
+    "headerRows": {
+      "name": "Назва заголовка",
+      "value": "Значення заголовка",
+      "stored": "Збережено – залиште порожнім, щоб не змінювати",
+      "add": "Додати заголовок"
     }
   },
   "profile": {
@@ -1277,7 +1283,6 @@
         "sampleRateHint": "1 експортує кожен запит, 0.1 один із десяти."
       },
       "optional": "(опціонально)",
-      "headersHint": "(опціонально, один на рядок: Ключ: Значення)",
       "fields": {
         "prometheus": {
           "bearerToken": "Маркер несення",
@@ -1324,20 +1329,64 @@
         "loadFailed": "Не вдалося завантажити інтеграції",
         "updateFailed": "Не вдалося оновити інтеграцію",
         "saveFailed": "Не вдалося зберегти інтеграцію",
-        "deleteFailed": "Не вдалося видалити інтеграцію"
+        "deleteFailed": "Не вдалося видалити інтеграцію",
+        "notFound": "Ця інтеграція не існує або її видалено."
       },
       "empty": "Немає налаштованих інтеграцій.",
       "enabled": "Ввімкнено",
       "testing": "Тестування…",
       "test": "Тестування",
-      "removeConfirm": "Видалити?",
-      "remove": "Видалити",
-      "cancel": "Скасувати",
-      "removeTooltip": "Видалити інтеграцію",
       "saving": "Збереження…",
       "save": "Зберегти",
       "addButton": "Додати інтеграцію",
-      "noPermission": "У вас немає прав для перегляду інтеграцій."
+      "noPermission": "У вас немає прав для перегляду інтеграцій.",
+      "intro": "Надсилайте метрики Routerly та трасування запитів до своїх інструментів моніторингу.",
+      "columns": {
+        "type": "Тип",
+        "destination": "Призначення",
+        "traces": "Трасування",
+        "state": "Стан"
+      },
+      "notInUse": "Не використовується: /metrics використовує першу інтеграцію Prometheus.",
+      "tracesState": {
+        "on": "Увімкнено ({{percent}}%)",
+        "off": "Вимкнено",
+        "unavailable": "Недоступно"
+      },
+      "confirmDelete": "Видалити інтеграцію {{type}} з {{destination}}? Routerly припинить надсилати туди дані.",
+      "form": {
+        "pickTitle": "Додати інтеграцію",
+        "pickSubtitle": "Виберіть, куди надсилати дані.",
+        "titleNew": "Нова інтеграція {{type}}",
+        "alreadyConfigured": "Уже налаштовано.",
+        "openExisting": "Відкрити",
+        "testSaved": "Збережіть зміни, щоб перевірити їх: перевірка використовує збережену конфігурацію.",
+        "willBeRemoved": "Буде видалено під час збереження",
+        "undo": "Повернути"
+      },
+      "testResult": {
+        "metrics_enabled": "Кінцеву точку метрик Prometheus увімкнено.",
+        "disabled": "Цю інтеграцію вимкнено.",
+        "reachable": "Одержувач відповів.",
+        "accepted": "Одержувач прийняв тестовий запис.",
+        "key_valid": "Ключ API дійсний.",
+        "key_invalid": "Ключ API недійсний.",
+        "unauthorized": "Токен недійсний.",
+        "forbidden": "Токен не має права запису в цей бакет.",
+        "not_found": "Організацію «{{org}}» або бакет «{{bucket}}» не знайдено.",
+        "http_error": "Одержувач відповів HTTP {{status}}.",
+        "timeout": "Відповідь не надійшла вчасно.",
+        "unreachable": "Одержувач недоступний.",
+        "unknown": "Перевірка завершилася з невідомим результатом."
+      },
+      "edit": "Редагувати",
+      "enable": "Увімкнути",
+      "disable": "Вимкнути",
+      "delete": "Видалити",
+      "state": {
+        "enabled": "Увімкнено",
+        "disabled": "Вимкнено"
+      }
     },
     "catalog": {
       "moveUp": "Перемістити вгору",
@@ -4160,10 +4209,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",

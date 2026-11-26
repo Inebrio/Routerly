@@ -589,6 +589,12 @@
       "openConnections": "Abrir Ligações",
       "none": "Nenhum modelo selecionável: ative um em Modelos.",
       "loadError": "Não foi possível carregar os modelos. Recarregue a página."
+    },
+    "headerRows": {
+      "name": "Nome do cabeçalho",
+      "value": "Valor do cabeçalho",
+      "stored": "Guardado – deixe vazio para manter",
+      "add": "Adicionar cabeçalho"
     }
   },
   "profile": {
@@ -1277,7 +1283,6 @@
         "sampleRateHint": "1 exporta cada pedido, 0,1 um em dez."
       },
       "optional": "(opcional)",
-      "headersHint": "(opcional, um por linha: Chave: Valor)",
       "fields": {
         "prometheus": {
           "bearerToken": "Token de Portador",
@@ -1324,20 +1329,64 @@
         "loadFailed": "Falha ao carregar integrações",
         "updateFailed": "Falha ao atualizar integração",
         "saveFailed": "Falha ao guardar integração",
-        "deleteFailed": "Falha ao eliminar integração"
+        "deleteFailed": "Falha ao eliminar integração",
+        "notFound": "Esta integração não existe ou foi eliminada."
       },
       "empty": "Nenhuma integração configurada ainda.",
       "enabled": "Ativado",
       "testing": "A testar…",
       "test": "Teste",
-      "removeConfirm": "Remover?",
-      "remove": "Remover",
-      "cancel": "Cancelar",
-      "removeTooltip": "Remover integração",
       "saving": "A guardar…",
       "save": "Guardar",
       "addButton": "Adicionar Integração",
-      "noPermission": "Não tem permissão para ver as integrações."
+      "noPermission": "Não tem permissão para ver as integrações.",
+      "intro": "Envie as métricas do Routerly e os rastreios dos pedidos para as suas ferramentas de monitorização.",
+      "columns": {
+        "type": "Tipo",
+        "destination": "Destino",
+        "traces": "Rastreios",
+        "state": "Estado"
+      },
+      "notInUse": "Não utilizada: /metrics usa a primeira integração Prometheus.",
+      "tracesState": {
+        "on": "Ativos ({{percent}}%)",
+        "off": "Desativados",
+        "unavailable": "Não disponíveis"
+      },
+      "confirmDelete": "Eliminar a integração {{type}} para {{destination}}? O Routerly deixa de lhe enviar dados.",
+      "form": {
+        "pickTitle": "Adicionar uma integração",
+        "pickSubtitle": "Escolha para onde enviar os dados.",
+        "titleNew": "Nova integração {{type}}",
+        "alreadyConfigured": "Já configurada.",
+        "openExisting": "Abrir",
+        "testSaved": "Guarde as alterações para as testar: o teste usa a configuração guardada.",
+        "willBeRemoved": "Será removido ao guardar",
+        "undo": "Anular"
+      },
+      "testResult": {
+        "metrics_enabled": "O endpoint de métricas Prometheus está ativo.",
+        "disabled": "Esta integração está desativada.",
+        "reachable": "O destino respondeu.",
+        "accepted": "O destino aceitou uma escrita de teste.",
+        "key_valid": "A chave API é válida.",
+        "key_invalid": "A chave API não é válida.",
+        "unauthorized": "O token não é válido.",
+        "forbidden": "O token não tem permissão de escrita neste bucket.",
+        "not_found": "Organização “{{org}}” ou bucket “{{bucket}}” não encontrados.",
+        "http_error": "O destino respondeu com HTTP {{status}}.",
+        "timeout": "Sem resposta a tempo.",
+        "unreachable": "Destino inacessível.",
+        "unknown": "O teste terminou com um resultado não reconhecido."
+      },
+      "edit": "Editar",
+      "enable": "Ativar",
+      "disable": "Desativar",
+      "delete": "Eliminar",
+      "state": {
+        "enabled": "Ativa",
+        "disabled": "Desativada"
+      }
     },
     "catalog": {
       "moveUp": "Mover para cima",
@@ -4160,10 +4209,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",

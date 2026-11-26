@@ -589,6 +589,12 @@
       "openConnections": "Verbindingen openen",
       "none": "Geen model te kiezen: schakel er een in bij Modellen.",
       "loadError": "De modellen konden niet worden geladen. Herlaad de pagina."
+    },
+    "headerRows": {
+      "name": "Headernaam",
+      "value": "Headerwaarde",
+      "stored": "Opgeslagen – leeg laten om te behouden",
+      "add": "Header toevoegen"
     }
   },
   "profile": {
@@ -1277,7 +1283,6 @@
         "sampleRateHint": "1 exporteert elk verzoek, 0.1 een van de tien."
       },
       "optional": "(optioneel)",
-      "headersHint": "(optioneel, één per regel: Sleutel: Waarde)",
       "fields": {
         "prometheus": {
           "bearerToken": "Bearer-token",
@@ -1324,20 +1329,64 @@
         "loadFailed": "Kan integratied niet laden",
         "updateFailed": "Kan integratie niet bijwerken",
         "saveFailed": "Kan integratie niet opslaan",
-        "deleteFailed": "Kan integratie niet verwijderen"
+        "deleteFailed": "Kan integratie niet verwijderen",
+        "notFound": "Deze integratie bestaat niet of is verwijderd."
       },
       "empty": "Nog geen integraties geconfigureerd.",
       "enabled": "Ingeschakeld",
       "testing": "Testen...",
       "test": "Test",
-      "removeConfirm": "Verwijderen?",
-      "remove": "Verwijderen",
-      "cancel": "Annuleren",
-      "removeTooltip": "Integratie verwijderen",
       "saving": "Opslaan...",
       "save": "Opslaan",
       "addButton": "Integratie toevoegen",
-      "noPermission": "Je hebt geen toestemming om integraties te bekijken."
+      "noPermission": "Je hebt geen toestemming om integraties te bekijken.",
+      "intro": "Stuur de statistieken van Routerly en de traces van verzoeken naar je monitoringtools.",
+      "columns": {
+        "type": "Type",
+        "destination": "Bestemming",
+        "traces": "Traces",
+        "state": "Status"
+      },
+      "notInUse": "Niet in gebruik: /metrics gebruikt de eerste Prometheus-integratie.",
+      "tracesState": {
+        "on": "Aan ({{percent}}%)",
+        "off": "Uit",
+        "unavailable": "Niet beschikbaar"
+      },
+      "confirmDelete": "De {{type}}-integratie naar {{destination}} verwijderen? Routerly stuurt er geen gegevens meer naartoe.",
+      "form": {
+        "pickTitle": "Integratie toevoegen",
+        "pickSubtitle": "Kies waar de gegevens heen gaan.",
+        "titleNew": "Nieuwe {{type}}-integratie",
+        "alreadyConfigured": "Al geconfigureerd.",
+        "openExisting": "Openen",
+        "testSaved": "Sla de wijzigingen op om ze te testen: de test gebruikt de opgeslagen configuratie.",
+        "willBeRemoved": "Wordt verwijderd bij het opslaan",
+        "undo": "Ongedaan maken"
+      },
+      "testResult": {
+        "metrics_enabled": "Het Prometheus-eindpunt voor statistieken staat aan.",
+        "disabled": "Deze integratie is uitgeschakeld.",
+        "reachable": "De bestemming heeft geantwoord.",
+        "accepted": "De bestemming heeft een testschrijfactie geaccepteerd.",
+        "key_valid": "De API-sleutel is geldig.",
+        "key_invalid": "De API-sleutel is niet geldig.",
+        "unauthorized": "Het token is niet geldig.",
+        "forbidden": "Het token heeft geen schrijfrecht op deze bucket.",
+        "not_found": "Organisatie “{{org}}” of bucket “{{bucket}}” niet gevonden.",
+        "http_error": "De bestemming antwoordde met HTTP {{status}}.",
+        "timeout": "Niet op tijd geantwoord.",
+        "unreachable": "Bestemming niet bereikbaar.",
+        "unknown": "De test eindigde met een onbekend resultaat."
+      },
+      "edit": "Bewerken",
+      "enable": "Inschakelen",
+      "disable": "Uitschakelen",
+      "delete": "Verwijderen",
+      "state": {
+        "enabled": "Aan",
+        "disabled": "Uit"
+      }
     },
     "catalog": {
       "moveUp": "Omhoog",
@@ -4160,10 +4209,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",

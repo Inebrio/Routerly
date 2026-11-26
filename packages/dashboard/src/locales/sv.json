@@ -589,6 +589,12 @@
       "openConnections": "Öppna Anslutningar",
       "none": "Ingen modell kan väljas: aktivera en under Modeller.",
       "loadError": "Modellerna kunde inte läsas in. Ladda om sidan."
+    },
+    "headerRows": {
+      "name": "Rubriknamn",
+      "value": "Rubrikvärde",
+      "stored": "Sparat – lämna tomt för att behålla",
+      "add": "Lägg till rubrik"
     }
   },
   "profile": {
@@ -1277,7 +1283,6 @@
         "sampleRateHint": "1 exporterar varje förfrågan, 0,1 en av tio."
       },
       "optional": "(valfritt)",
-      "headersHint": "(valfritt, en per rad: Nyckel: Värde)",
       "fields": {
         "prometheus": {
           "bearerToken": "Bearer Token",
@@ -1324,20 +1329,64 @@
         "loadFailed": "Misslyckades att ladda integreringar",
         "updateFailed": "Misslyckades att uppdatera integrering",
         "saveFailed": "Misslyckades att spara integrering",
-        "deleteFailed": "Misslyckades att ta bort integrering"
+        "deleteFailed": "Misslyckades att ta bort integrering",
+        "notFound": "Den här integrationen finns inte eller har tagits bort."
       },
       "empty": "Inga integreringar konfigurerade ännu.",
       "enabled": "Aktiverad",
       "testing": "Testar…",
       "test": "Test",
-      "removeConfirm": "Ta bort?",
-      "remove": "Ta bort",
-      "cancel": "Avbryt",
-      "removeTooltip": "Ta bort integrering",
       "saving": "Sparar…",
       "save": "Spara",
       "addButton": "Lägg till integrering",
-      "noPermission": "Du har inte behörighet att visa integrationer."
+      "noPermission": "Du har inte behörighet att visa integrationer.",
+      "intro": "Skicka Routerlys mätvärden och spårningar av anrop till dina övervakningsverktyg.",
+      "columns": {
+        "type": "Typ",
+        "destination": "Mål",
+        "traces": "Spårningar",
+        "state": "Läge"
+      },
+      "notInUse": "Används inte: /metrics använder den första Prometheus-integrationen.",
+      "tracesState": {
+        "on": "På ({{percent}} %)",
+        "off": "Av",
+        "unavailable": "Inte tillgängliga"
+      },
+      "confirmDelete": "Ta bort {{type}}-integrationen till {{destination}}? Routerly slutar skicka data dit.",
+      "form": {
+        "pickTitle": "Lägg till en integration",
+        "pickSubtitle": "Välj vart data ska skickas.",
+        "titleNew": "Ny {{type}}-integration",
+        "alreadyConfigured": "Redan konfigurerad.",
+        "openExisting": "Öppna den",
+        "testSaved": "Spara ändringarna för att testa dem: testet använder den sparade konfigurationen.",
+        "willBeRemoved": "Tas bort när du sparar",
+        "undo": "Ångra"
+      },
+      "testResult": {
+        "metrics_enabled": "Prometheus-slutpunkten för mätvärden är på.",
+        "disabled": "Den här integrationen är avstängd.",
+        "reachable": "Målet svarade.",
+        "accepted": "Målet godtog en testskrivning.",
+        "key_valid": "API-nyckeln är giltig.",
+        "key_invalid": "API-nyckeln är ogiltig.",
+        "unauthorized": "Token är ogiltig.",
+        "forbidden": "Token saknar skrivbehörighet för denna bucket.",
+        "not_found": "Organisationen ”{{org}}” eller bucketen ”{{bucket}}” hittades inte.",
+        "http_error": "Målet svarade med HTTP {{status}}.",
+        "timeout": "Inget svar i tid.",
+        "unreachable": "Målet kan inte nås.",
+        "unknown": "Testet avslutades med ett okänt resultat."
+      },
+      "edit": "Redigera",
+      "enable": "Slå på",
+      "disable": "Stäng av",
+      "delete": "Ta bort",
+      "state": {
+        "enabled": "På",
+        "disabled": "Av"
+      }
     },
     "catalog": {
       "moveUp": "Flytta upp",
@@ -4160,10 +4209,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",

@@ -589,6 +589,12 @@
       "openConnections": "باز کردن اتصال‌ها",
       "none": "هیچ مدلی قابل انتخاب نیست: یکی را در «مدل‌ها» فعال کنید.",
       "loadError": "بارگیری مدل‌ها ممکن نشد. صفحه را دوباره بارگذاری کنید."
+    },
+    "headerRows": {
+      "name": "نام سرآیند",
+      "value": "مقدار سرآیند",
+      "stored": "ذخیره‌شده – برای نگه‌داشتن خالی بگذارید",
+      "add": "افزودن سرآیند"
     }
   },
   "profile": {
@@ -1277,7 +1283,6 @@
         "sampleRateHint": "۱ هر درخواست را برون‌بری می‌کند، ۰.۱ یکی از هر ده."
       },
       "optional": "(اختیاری)",
-      "headersHint": "(اختیاری، هر خط یک مورد: Key: Value)",
       "fields": {
         "prometheus": {
           "bearerToken": "توکن Bearer",
@@ -1324,20 +1329,64 @@
         "loadFailed": "بارگذاری یکپارچه‌سازی‌ها ناموفق بود",
         "updateFailed": "به‌روزرسانی یکپارچه‌سازی ناموفق بود",
         "saveFailed": "ذخیره یکپارچه‌سازی ناموفق بود",
-        "deleteFailed": "حذف یکپارچه‌سازی ناموفق بود"
+        "deleteFailed": "حذف یکپارچه‌سازی ناموفق بود",
+        "notFound": "این یکپارچه‌سازی وجود ندارد یا حذف شده است."
       },
       "empty": "هنوز یکپارچه‌سازی‌ای پیکربندی نشده است.",
       "enabled": "فعال",
       "testing": "در حال آزمایش…",
       "test": "آزمایش",
-      "removeConfirm": "حذف شود؟",
-      "remove": "حذف",
-      "cancel": "لغو",
-      "removeTooltip": "حذف یکپارچه‌سازی",
       "saving": "در حال ذخیره…",
       "save": "ذخیره",
       "addButton": "افزودن یکپارچه‌سازی",
-      "noPermission": "شما دسترسی مشاهده یکپارچگی‌ها را ندارید."
+      "noPermission": "شما دسترسی مشاهده یکپارچگی‌ها را ندارید.",
+      "intro": "سنجه‌های Routerly و ردگیری درخواست‌ها را به ابزارهای پایش خود بفرستید.",
+      "columns": {
+        "type": "نوع",
+        "destination": "مقصد",
+        "traces": "ردگیری‌ها",
+        "state": "وضعیت"
+      },
+      "notInUse": "استفاده نمی‌شود: ‎/metrics از نخستین یکپارچه‌سازی Prometheus استفاده می‌کند.",
+      "tracesState": {
+        "on": "روشن ({{percent}}٪)",
+        "off": "خاموش",
+        "unavailable": "در دسترس نیست"
+      },
+      "confirmDelete": "یکپارچه‌سازی {{type}} به {{destination}} حذف شود؟ Routerly دیگر داده‌ای به آن نمی‌فرستد.",
+      "form": {
+        "pickTitle": "افزودن یکپارچه‌سازی",
+        "pickSubtitle": "مقصد ارسال داده‌ها را انتخاب کنید.",
+        "titleNew": "یکپارچه‌سازی تازهٔ {{type}}",
+        "alreadyConfigured": "از قبل پیکربندی شده است.",
+        "openExisting": "بازکردن",
+        "testSaved": "برای آزمودن، تغییرات را ذخیره کنید: آزمون از پیکربندی ذخیره‌شده استفاده می‌کند.",
+        "willBeRemoved": "هنگام ذخیره حذف می‌شود",
+        "undo": "برگرداندن"
+      },
+      "testResult": {
+        "metrics_enabled": "نقطهٔ پایانی سنجه‌های Prometheus روشن است.",
+        "disabled": "این یکپارچه‌سازی خاموش است.",
+        "reachable": "مقصد پاسخ داد.",
+        "accepted": "مقصد یک نوشتن آزمایشی را پذیرفت.",
+        "key_valid": "کلید API معتبر است.",
+        "key_invalid": "کلید API معتبر نیست.",
+        "unauthorized": "توکن معتبر نیست.",
+        "forbidden": "توکن مجوز نوشتن در این باکت را ندارد.",
+        "not_found": "سازمان «{{org}}» یا باکت «{{bucket}}» پیدا نشد.",
+        "http_error": "مقصد با HTTP {{status}} پاسخ داد.",
+        "timeout": "پاسخی به‌موقع دریافت نشد.",
+        "unreachable": "مقصد در دسترس نیست.",
+        "unknown": "آزمون با نتیجه‌ای ناشناخته پایان یافت."
+      },
+      "edit": "ویرایش",
+      "enable": "روشن‌کردن",
+      "disable": "خاموش‌کردن",
+      "delete": "حذف",
+      "state": {
+        "enabled": "روشن",
+        "disabled": "خاموش"
+      }
     },
     "catalog": {
       "moveUp": "انتقال به بالا",
@@ -4160,10 +4209,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",
