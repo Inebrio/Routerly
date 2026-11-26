@@ -131,12 +131,16 @@
         "period": "Period",
         "rolling": "Rolling"
       },
+      "errors": {
+        "value": "0 पेक्षा मोठी संख्या टाका, किंवा मर्यादा काढा.",
+        "amount": "0 पेक्षा मोठी पूर्ण संख्या टाका."
+      },
       "fmt": {
         "requests": "{{value}} requests",
         "inputTokens": "{{value}} इनपुट टोकन",
         "outputTokens": "{{value}} आउटपुट टोकन",
         "totalTokens": "{{value}} कुल टोकन",
-        "everyRolling": "{{metric}} every {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} every {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "वापरले: {{used}}",

@@ -131,12 +131,16 @@
         "period": "Période",
         "rolling": "Fenêtre glissante"
       },
+      "errors": {
+        "value": "Saisissez un nombre supérieur à 0 ou supprimez la limite.",
+        "amount": "Saisissez un nombre entier supérieur à 0."
+      },
       "fmt": {
         "requests": "{{value}} requêtes",
         "inputTokens": "{{value}} jetons d'entrée",
         "outputTokens": "{{value}} jetons de sortie",
         "totalTokens": "{{value}} jetons totaux",
-        "everyRolling": "{{metric}} chaque {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} chaque {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "utilisé : {{used}}",

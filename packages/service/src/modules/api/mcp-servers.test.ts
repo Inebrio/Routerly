@@ -139,6 +139,14 @@ describe('/api/mcp-servers', () => {
     expect(b.statusCode).toBe(400)
   })
 
+  it('refuses a session window, naming the field (ROUT-828)', async () => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'PUT', url: '/api/mcp-servers/demo', headers: authWith('mcpgw:manage', [stored()]), payload: { limits: [{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 9 }] } })
+    await app.close()
+    expect(res.statusCode).toBe(400)
+    expect(res.json().fields).toMatchObject([{ path: 'limits[0].windowType' }])
+  })
+
   it('404s an unknown id and deletes a known one', async () => {
     const app = await buildApp()
     const miss = await app.inject({ method: 'GET', url: '/api/mcp-servers/nope', headers: authWith('mcpgw:read') })

@@ -131,12 +131,16 @@
         "period": "Időszak",
         "rolling": "Gördülő"
       },
+      "errors": {
+        "value": "Adjon meg 0-nál nagyobb számot, vagy távolítsa el a korlátot.",
+        "amount": "Adjon meg 0-nál nagyobb egész számot."
+      },
       "fmt": {
         "requests": "{{value}} kérés",
         "inputTokens": "{{value}} bemeneti token",
         "outputTokens": "{{value}} kimeneti token",
         "totalTokens": "{{value}} összes token",
-        "everyRolling": "{{metric}} minden {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} minden {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "felhasznált: {{used}}",

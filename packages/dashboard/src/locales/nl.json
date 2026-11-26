@@ -131,12 +131,16 @@
         "period": "Periode",
         "rolling": "Rollend"
       },
+      "errors": {
+        "value": "Voer een getal groter dan 0 in of verwijder de limiet.",
+        "amount": "Voer een geheel getal groter dan 0 in."
+      },
       "fmt": {
         "requests": "{{value}} verzoeken",
         "inputTokens": "{{value}} invoer tokens",
         "outputTokens": "{{value}} uitvoer tokens",
         "totalTokens": "{{value}} totaal tokens",
-        "everyRolling": "{{metric}} elke {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} elke {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "gebruikt: {{used}}",

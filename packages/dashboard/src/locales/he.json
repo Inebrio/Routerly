@@ -131,12 +131,16 @@
         "period": "תקופה",
         "rolling": "נגלל"
       },
+      "errors": {
+        "value": "יש להזין מספר גדול מ-0, או להסיר את המגבלה.",
+        "amount": "יש להזין מספר שלם גדול מ-0."
+      },
       "fmt": {
         "requests": "{{value}} בקשות",
         "inputTokens": "{{value}} טוקני קלט",
         "outputTokens": "{{value}} טוקני פלט",
         "totalTokens": "{{value}} סך טוקנים",
-        "everyRolling": "{{metric}} כל {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} כל {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "בשימוש: {{used}}",

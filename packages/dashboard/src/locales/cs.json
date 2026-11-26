@@ -131,12 +131,16 @@
         "period": "Období",
         "rolling": "Klouzavé"
       },
+      "errors": {
+        "value": "Zadejte číslo větší než 0, nebo limit odeberte.",
+        "amount": "Zadejte celé číslo větší než 0."
+      },
       "fmt": {
         "requests": "{{value}} požadavků",
         "inputTokens": "{{value}} vstupních tokenů",
         "outputTokens": "{{value}} výstupních tokenů",
         "totalTokens": "{{value}} celkových tokenů",
-        "everyRolling": "{{metric}} každých {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} každých {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "použito: {{used}}",

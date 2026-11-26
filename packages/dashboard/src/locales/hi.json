@@ -131,12 +131,16 @@
         "period": "अवधि",
         "rolling": "रोलिंग"
       },
+      "errors": {
+        "value": "0 से बड़ी संख्या दर्ज करें, या सीमा हटाएँ।",
+        "amount": "0 से बड़ी पूर्ण संख्या दर्ज करें।"
+      },
       "fmt": {
         "requests": "{{value}} अनुरोध",
         "inputTokens": "{{value}} इनपुट टोकन",
         "outputTokens": "{{value}} आउटपुट टोकन",
         "totalTokens": "{{value}} कुल टोकन",
-        "everyRolling": "{{metric}} हर {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} हर {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "उपयोग किया गया: {{used}}",

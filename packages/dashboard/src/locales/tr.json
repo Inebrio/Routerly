@@ -131,12 +131,16 @@
         "period": "Dönem",
         "rolling": "Kayan"
       },
+      "errors": {
+        "value": "0’dan büyük bir sayı girin veya sınırı kaldırın.",
+        "amount": "0’dan büyük bir tam sayı girin."
+      },
       "fmt": {
         "requests": "{{value}} istek",
         "inputTokens": "{{value}} giriş jetonu",
         "outputTokens": "{{value}} çıkış jetonu",
         "totalTokens": "{{value}} toplam jeton",
-        "everyRolling": "{{metric}} her {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} her {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "kullanıldı: {{used}}",

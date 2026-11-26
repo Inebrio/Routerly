@@ -131,12 +131,16 @@
         "period": "周期",
         "rolling": "滚动"
       },
+      "errors": {
+        "value": "请输入大于 0 的数字，或删除该限制。",
+        "amount": "请输入大于 0 的整数。"
+      },
       "fmt": {
         "requests": "{{value}} 请求",
         "inputTokens": "{{value}} 输入令牌",
         "outputTokens": "{{value}} 输出令牌",
         "totalTokens": "{{value}} 总令牌",
-        "everyRolling": "{{metric}} 每 {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} 每 {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "已用：{{used}}",

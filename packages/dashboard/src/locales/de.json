@@ -131,12 +131,16 @@
         "period": "Zeitraum",
         "rolling": "Gleitend"
       },
+      "errors": {
+        "value": "Geben Sie eine Zahl größer als 0 ein oder entfernen Sie das Limit.",
+        "amount": "Geben Sie eine ganze Zahl größer als 0 ein."
+      },
       "fmt": {
         "requests": "{{value}} Anfragen",
         "inputTokens": "{{value}} Eingabe-Tokens",
         "outputTokens": "{{value}} Ausgabe-Tokens",
         "totalTokens": "{{value}} Gesamt-Tokens",
-        "everyRolling": "{{metric}} alle {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} alle {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "verwendet: {{used}}",

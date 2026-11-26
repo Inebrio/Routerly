@@ -4,7 +4,7 @@ import type { Limit, McpServerConfig, McpServerView, Permission, ApiErrorBody } 
 import { MCP_GATEWAY_DEFAULT_MAX_RESPONSE_BYTES, MCP_GATEWAY_DEFAULT_TIMEOUT_MS } from '@routerly/shared';
 import { readConfig, updateConfig, writeConfig } from '../config/loader.js';
 import { logAudit } from '../audit/logger.js';
-import { limitSchema } from '../budget/limit-schema.js';
+import { mcpCallsLimits } from '../budget/limit-schema.js';
 import { encryptCredential } from '../../lib/crypto-cred.js';
 import { validationFailedBody } from './schemas.js';
 import { getSecurityProfile } from '../routing/profiles/store.js';
@@ -34,7 +34,6 @@ export function toView(s: McpServerConfig): McpServerView {
   return { ...rest, headerNames: Object.keys(headers ?? {}) };
 }
 
-const callsLimits = z.array(limitSchema).refine((l) => l.every((x) => x.metric === 'calls'), 'Only the "calls" metric applies to an MCP server');
 
 const base = {
   label: z.string().trim().min(1).max(100),
@@ -45,7 +44,7 @@ const base = {
   tools: z.record(z.string().min(1).max(200), z.object({ enabled: z.boolean(), scope: z.enum(['read', 'write']), securityProfileId: z.string().min(1).max(100).nullable().optional() })),
   securityProfileId: z.string().min(1).max(100).nullable(),
   catalogId: z.string().regex(/^[a-z0-9-]{1,40}$/),
-  limits: callsLimits,
+  limits: mcpCallsLimits,
   timeoutMs: z.number().int().min(1000).max(300_000),
   maxResponseBytes: z.number().int().min(1000).max(50_000_000),
 };

@@ -131,12 +131,16 @@
         "period": "Kipindi",
         "rolling": "Inayozunguka"
       },
+      "errors": {
+        "value": "Weka nambari kubwa kuliko 0, au ondoa kikomo.",
+        "amount": "Weka nambari kamili kubwa kuliko 0."
+      },
       "fmt": {
         "requests": "Maombi {{value}}",
         "inputTokens": "Tokens za ingizo {{value}}",
         "outputTokens": "Tokens za pato {{value}}",
         "totalTokens": "Tokens kwa jumla {{value}}",
-        "everyRolling": "{{metric}} kila {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} kila {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "imetumika: {{used}}",

@@ -131,12 +131,16 @@
         "period": "فترة",
         "rolling": "متحرّكة"
       },
+      "errors": {
+        "value": "أدخل رقمًا أكبر من 0، أو أزل الحد.",
+        "amount": "أدخل عددًا صحيحًا أكبر من 0."
+      },
       "fmt": {
         "requests": "{{value}} طلب",
         "inputTokens": "{{value}} رمز-إدخال",
         "outputTokens": "{{value}} رمز-إخراج",
         "totalTokens": "{{value}} رمز",
-        "everyRolling": "{{metric}} / كل {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} / كل {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "المستخدم: {{used}}",

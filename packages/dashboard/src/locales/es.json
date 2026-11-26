@@ -131,12 +131,16 @@
         "period": "Período",
         "rolling": "Móvil"
       },
+      "errors": {
+        "value": "Introduce un número mayor que 0 o elimina el límite.",
+        "amount": "Introduce un número entero mayor que 0."
+      },
       "fmt": {
         "requests": "{{value}} solicitudes",
         "inputTokens": "{{value}} rombos de entrada",
         "outputTokens": "{{value}} rombos de salida",
         "totalTokens": "{{value}} rombos totales",
-        "everyRolling": "{{metric}} cada {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} cada {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "usado: {{used}}",

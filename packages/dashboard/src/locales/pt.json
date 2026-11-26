@@ -131,12 +131,16 @@
         "period": "Período",
         "rolling": "Deslizante"
       },
+      "errors": {
+        "value": "Introduza um número superior a 0 ou remova o limite.",
+        "amount": "Introduza um número inteiro superior a 0."
+      },
       "fmt": {
         "requests": "{{value}} pedidos",
         "inputTokens": "{{value}} tokens de entrada",
         "outputTokens": "{{value}} tokens de saída",
         "totalTokens": "{{value}} tokens totais",
-        "everyRolling": "{{metric}} cada {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} cada {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "usado: {{used}}",

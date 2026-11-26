@@ -131,12 +131,16 @@
         "period": "காலம்",
         "rolling": "உருளும்"
       },
+      "errors": {
+        "value": "0-ஐ விட பெரிய எண்ணை உள்ளிடவும், அல்லது வரம்பை நீக்கவும்.",
+        "amount": "0-ஐ விட பெரிய முழு எண்ணை உள்ளிடவும்."
+      },
       "fmt": {
         "requests": "{{value}} கோரிக்கைகள்",
         "inputTokens": "{{value}} உள்ளீடு டோகன்கள்",
         "outputTokens": "{{value}} வெளியீடு டோகன்கள்",
         "totalTokens": "{{value}} மொத்த டோகன்கள்",
-        "everyRolling": "{{metric}} ஒவ்வொரு {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} ஒவ்வொரு {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "பயன்படுத்தப்பட்டது: {{used}}",

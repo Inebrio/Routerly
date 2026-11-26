@@ -131,12 +131,16 @@
         "period": "Период",
         "rolling": "Плаващо"
       },
+      "errors": {
+        "value": "Въведете число, по-голямо от 0, или премахнете лимита.",
+        "amount": "Въведете цяло число, по-голямо от 0."
+      },
       "fmt": {
         "requests": "{{value}} заявки",
         "inputTokens": "{{value}} входни токени",
         "outputTokens": "{{value}} изходни токени",
         "totalTokens": "{{value}} общо токени",
-        "everyRolling": "{{metric}} на всеки {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} на всеки {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "използвано: {{used}}",

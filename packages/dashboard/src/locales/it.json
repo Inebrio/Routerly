@@ -131,12 +131,16 @@
         "period": "Periodo",
         "rolling": "Scorrevole"
       },
+      "errors": {
+        "value": "Inserisci un numero maggiore di 0, oppure rimuovi il limite.",
+        "amount": "Inserisci un numero intero maggiore di 0."
+      },
       "fmt": {
         "requests": "{{value}} chiamate",
         "inputTokens": "{{value}} token in ingresso",
         "outputTokens": "{{value}} token in uscita",
         "totalTokens": "{{value}} token totali",
-        "everyRolling": "{{metric}} ogni {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} ogni {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "usato: {{used}}",

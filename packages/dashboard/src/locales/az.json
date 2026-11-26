@@ -131,12 +131,16 @@
         "period": "Dövr",
         "rolling": "Sürüşkən"
       },
+      "errors": {
+        "value": "0-dan böyük ədəd daxil edin və ya limiti silin.",
+        "amount": "0-dan böyük tam ədəd daxil edin."
+      },
       "fmt": {
         "requests": "{{value}} sorğu",
         "inputTokens": "{{value}} giriş tokeni",
         "outputTokens": "{{value}} çıxış tokeni",
         "totalTokens": "{{value}} ümumi token",
-        "everyRolling": "{{metric}} hər {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} hər {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "istifadə olunub: {{used}}",

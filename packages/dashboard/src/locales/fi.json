@@ -131,12 +131,16 @@
         "period": "Jakso",
         "rolling": "Liukuva"
       },
+      "errors": {
+        "value": "Anna lukua 0 suurempi arvo tai poista raja.",
+        "amount": "Anna lukua 0 suurempi kokonaisluku."
+      },
       "fmt": {
         "requests": "{{value}} pyyntöä",
         "inputTokens": "{{value}} syötetokenia",
         "outputTokens": "{{value}} tulostetokenia",
         "totalTokens": "{{value}} tokenia yhteensä",
-        "everyRolling": "{{metric}} joka {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} joka {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "käytetty: {{used}}",

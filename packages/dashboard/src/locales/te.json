@@ -131,12 +131,16 @@
         "period": "కాలం",
         "rolling": "రోలింగ్"
       },
+      "errors": {
+        "value": "0 కంటే పెద్ద సంఖ్యను నమోదు చేయండి, లేదా పరిమితిని తొలగించండి.",
+        "amount": "0 కంటే పెద్ద పూర్ణ సంఖ్యను నమోదు చేయండి."
+      },
       "fmt": {
         "requests": "{{value}} అభ్యర్థనలు",
         "inputTokens": "{{value}} ఇన్‌పుట్ టోకెన్‌లు",
         "outputTokens": "{{value}} అవుట్‌పుట్ టోకెన్‌లు",
         "totalTokens": "{{value}} మొత్తం టోకెన్‌లు",
-        "everyRolling": "{{metric}} ప్రతి {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} ప్రతి {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "వినియోగించినవి: {{used}}",

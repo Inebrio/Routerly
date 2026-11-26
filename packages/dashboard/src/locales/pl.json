@@ -131,12 +131,16 @@
         "period": "Okres",
         "rolling": "Przesuwaną"
       },
+      "errors": {
+        "value": "Wpisz liczbę większą od 0 lub usuń limit.",
+        "amount": "Wpisz liczbę całkowitą większą od 0."
+      },
       "fmt": {
         "requests": "{{value}} żądań",
         "inputTokens": "{{value}} tokenów wejściowych",
         "outputTokens": "{{value}} tokenów wyjściowych",
         "totalTokens": "{{value}} tokenów razem",
-        "everyRolling": "{{metric}} każdy {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} każdy {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "wykorzystano: {{used}}",

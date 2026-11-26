@@ -131,12 +131,16 @@
         "period": "Periode",
         "rolling": "Rullende"
       },
+      "errors": {
+        "value": "Angiv et tal større end 0, eller fjern grænsen.",
+        "amount": "Angiv et helt tal større end 0."
+      },
       "fmt": {
         "requests": "{{value}} forespørgsler",
         "inputTokens": "{{value}} input-tokens",
         "outputTokens": "{{value}} output-tokens",
         "totalTokens": "{{value}} tokens i alt",
-        "everyRolling": "{{metric}} hver {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} hver {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "brugt: {{used}}",

@@ -131,12 +131,16 @@
         "period": "Período",
         "rolling": "Dinâmico"
       },
+      "errors": {
+        "value": "Informe um número maior que 0 ou remova o limite.",
+        "amount": "Informe um número inteiro maior que 0."
+      },
       "fmt": {
         "requests": "{{value}} solicitações",
         "inputTokens": "{{value}} tokens de entrada",
         "outputTokens": "{{value}} tokens de saída",
         "totalTokens": "{{value}} total de tokens",
-        "everyRolling": "{{metric}} a cada {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} a cada {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "usado: {{used}}",

@@ -131,12 +131,16 @@
         "period": "Perioadă",
         "rolling": "Continuu"
       },
+      "errors": {
+        "value": "Introduceți un număr mai mare decât 0 sau eliminați limita.",
+        "amount": "Introduceți un număr întreg mai mare decât 0."
+      },
       "fmt": {
         "requests": "{{value}} cereri",
         "inputTokens": "{{value}} jetoane de intrare",
         "outputTokens": "{{value}} jetoane de ieșire",
         "totalTokens": "{{value}} jetoane totale",
-        "everyRolling": "{{metric}} fiecare {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} fiecare {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "utilizat: {{used}}",

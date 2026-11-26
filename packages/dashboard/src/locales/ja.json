@@ -131,12 +131,16 @@
         "period": "期間",
         "rolling": "ローリング"
       },
+      "errors": {
+        "value": "0より大きい数値を入力するか、上限を削除してください。",
+        "amount": "0より大きい整数を入力してください。"
+      },
       "fmt": {
         "requests": "{{value}}リクエスト",
         "inputTokens": "{{value}}入力トークン",
         "outputTokens": "{{value}}出力トークン",
         "totalTokens": "{{value}}合計トークン",
-        "everyRolling": "{{metric}}毎{{amount}}{{unit}}",
+        "everyRolling": "{{metric}}毎{{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "使用済み: {{used}}",

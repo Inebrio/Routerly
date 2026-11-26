@@ -131,12 +131,16 @@
         "period": "Period",
         "rolling": "Rolling"
       },
+      "errors": {
+        "value": "Enter a number greater than 0, or remove the limit.",
+        "amount": "Enter a whole number greater than 0."
+      },
       "fmt": {
         "requests": "{{value}} calls",
         "inputTokens": "{{value}} input tokens",
         "outputTokens": "{{value}} output tokens",
         "totalTokens": "{{value}} total tokens",
-        "everyRolling": "{{metric}} every {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} every {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "used: {{used}}",

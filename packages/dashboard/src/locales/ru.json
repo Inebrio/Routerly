@@ -131,12 +131,16 @@
         "period": "Период",
         "rolling": "Скользящий"
       },
+      "errors": {
+        "value": "Введите число больше 0 или удалите лимит.",
+        "amount": "Введите целое число больше 0."
+      },
       "fmt": {
         "requests": "{{value}} запросов",
         "inputTokens": "{{value}} входных токенов",
         "outputTokens": "{{value}} выходных токенов",
         "totalTokens": "{{value}} всего токенов",
-        "everyRolling": "{{metric}} каждый {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} каждый {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "использовано: {{used}}",

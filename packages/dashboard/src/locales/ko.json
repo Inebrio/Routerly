@@ -131,12 +131,16 @@
         "period": "기간",
         "rolling": "롤링"
       },
+      "errors": {
+        "value": "0보다 큰 숫자를 입력하거나 한도를 삭제하세요.",
+        "amount": "0보다 큰 정수를 입력하세요."
+      },
       "fmt": {
         "requests": "{{value}}개 요청",
         "inputTokens": "{{value}}개 입력 토큰",
         "outputTokens": "{{value}}개 출력 토큰",
         "totalTokens": "{{value}}개 전체 토큰",
-        "everyRolling": "{{metric}} 매 {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} 매 {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "사용됨: {{used}}",

@@ -145,7 +145,10 @@ describe('/api/mcp-gateways', () => {
     expect(got.json().secrets[0].usage).toMatchObject([{ metric: 'calls', window: 'daily', value: 3, current: 1, remaining: 2 }])
     expect(got.json().secrets[0].usage[0].resetsAt).toBeTruthy()
     expect(got.body).not.toContain('secretHash')
-    for (const bad of [[{ ...limits[0], metric: 'cost' }], [{ ...limits[0], value: 0 }]]) {
+    for (const bad of [[{ ...limits[0], metric: 'cost' }], [{ ...limits[0], value: 0 }],
+      [{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 9 }],
+      [{ metric: 'calls', windowType: 'days', periodDays: 7, anchorDate: '2026-01-01', value: 9 }],
+      [{ metric: 'calls', windowType: 'rolling', rollingAmount: 0, rollingUnit: 'minute', value: 9 }]]) {
       const res = await a.inject({ method: 'PUT', url: `/api/mcp-gateways/main/secrets/${secret.id}`, headers: h, payload: { limits: bad } })
       expect([res.statusCode, res.json().fields?.length > 0]).toEqual([400, true])
     }

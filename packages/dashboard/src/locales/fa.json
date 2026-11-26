@@ -131,12 +131,16 @@
         "period": "دوره",
         "rolling": "متحرک"
       },
+      "errors": {
+        "value": "عددی بزرگ‌تر از 0 وارد کنید یا محدودیت را حذف کنید.",
+        "amount": "یک عدد صحیح بزرگ‌تر از 0 وارد کنید."
+      },
       "fmt": {
         "requests": "{{value}} درخواست",
         "inputTokens": "{{value}} توکن ورودی",
         "outputTokens": "{{value}} توکن خروجی",
         "totalTokens": "{{value}} توکن کل",
-        "everyRolling": "{{metric}} هر {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} هر {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "استفاده شده: {{used}}",

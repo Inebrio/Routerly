@@ -3272,7 +3272,7 @@ Connected MCP servers, gateways (endpoints offered to MCP clients), their secret
 | `GET` | `/api/mcp-servers` | `mcpgw:read` | List |
 | `GET` | `/api/mcp-servers/:id` | `mcpgw:read` | `404 mcp_server_not_found` |
 | `POST` | `/api/mcp-servers` | `mcpgw:manage` | Body `{ id, label, url, headers?, tools?, limits?, timeoutMs?, maxResponseBytes?, securityProfileId?, catalogId?, enabled? }`. `id` is `[a-z0-9-]{1,40}`, fixed. `409 mcp_server_exists`, `400 validation_failed` (also for a URL that is not `http`/`https`; every address is allowed: LAN, localhost, link-local), `422` with the field when a security profile does not exist |
-| `PUT` | `/api/mcp-servers/:id` | `mcpgw:manage` | Partial body. `headers`: a `null` value keeps the stored value, names not listed are removed. `tools`: `{ "<tool>": { enabled, scope: "read"\|"write", securityProfileId? } }`; a tool not listed is off. `securityProfileId`: `null` clears. `limits`: `calls` metric only |
+| `PUT` | `/api/mcp-servers/:id` | `mcpgw:manage` | Partial body. `headers`: a `null` value keeps the stored value, names not listed are removed. `tools`: `{ "<tool>": { enabled, scope: "read"\|"write", securityProfileId? } }`; a tool not listed is off. `securityProfileId`: `null` clears. `limits`: `calls` metric only, `windowType` `period` or `rolling` (with a positive integer `rollingAmount`); anything else is `400` with `fields` |
 | `DELETE` | `/api/mcp-servers/:id` | `mcpgw:manage` | `204`; the server also leaves every gateway that exposed it |
 | `POST` | `/api/mcp-servers/:id/discover` | `mcpgw:manage` | Asks the upstream for its tools and stores them; `502 mcp_server_unreachable` |
 | `POST` | `/api/mcp-servers/:id/test` | `mcpgw:manage` | Same connection, lists the tool names, stores nothing |
@@ -3286,7 +3286,7 @@ Connected MCP servers, gateways (endpoints offered to MCP clients), their secret
 | `PUT` | `/api/mcp-gateways/:id` | `mcpgw:manage` | Partial body; switching to `open` needs `confirmOpen: true` |
 | `DELETE` | `/api/mcp-gateways/:id` | `mcpgw:manage` | `204`; its secrets stop working |
 | `POST` | `/api/mcp-gateways/:id/secrets` | `mcpgw:manage` | `{ name, expiresAt?, scope?: { "<server>": ["<tool>"] }, limits? }` → `201 { secret, value }`. `value` (`sk-rt-mcpgw-…`) is returned **once**; only its hash is stored. An `expiresAt` in the past is `400` |
-| `PUT` | `/api/mcp-gateways/:id/secrets/:secretId` | `mcpgw:manage` | Name, expiry (`null` removes), scope (`null` removes), limits (`calls` only; `[]` removes; another metric or a value ≤ 0 is `400` with `fields`). Returns the secret with `usage` |
+| `PUT` | `/api/mcp-gateways/:id/secrets/:secretId` | `mcpgw:manage` | Name, expiry (`null` removes), scope (`null` removes), limits (`calls` only, `windowType` `period` or `rolling`; `[]` removes; another metric or window type, a value ≤ 0 or a `rollingAmount` that is not a positive integer is `400` with `fields`). Returns the secret with `usage` |
 | `DELETE` | `/api/mcp-gateways/:id/secrets/:secretId` | `mcpgw:manage` | Revokes: the next request with it is refused (`404 mcp_gateway_secret_not_found`) |
 
 ### Catalog

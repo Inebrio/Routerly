@@ -131,12 +131,16 @@
         "period": "সময়কাল",
         "rolling": "রোলিং"
       },
+      "errors": {
+        "value": "0-এর চেয়ে বড় একটি সংখ্যা লিখুন, অথবা সীমাটি সরান।",
+        "amount": "0-এর চেয়ে বড় একটি পূর্ণ সংখ্যা লিখুন।"
+      },
       "fmt": {
         "requests": "{{value}} অনুরোধ",
         "inputTokens": "{{value}} ইনপুট টোকেন",
         "outputTokens": "{{value}} আউটপুট টোকেন",
         "totalTokens": "{{value}} মোট টোকেন",
-        "everyRolling": "{{metric}} প্রতি {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} প্রতি {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "ব্যবহৃত: {{used}}",

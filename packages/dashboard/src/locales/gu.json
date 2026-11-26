@@ -131,12 +131,16 @@
         "period": "સમયગાળો",
         "rolling": "રોલિંગ"
       },
+      "errors": {
+        "value": "0 કરતાં મોટી સંખ્યા દાખલ કરો, અથવા મર્યાદા દૂર કરો.",
+        "amount": "0 કરતાં મોટી પૂર્ણ સંખ્યા દાખલ કરો."
+      },
       "fmt": {
         "requests": "{{value}} વિનંતીઓ",
         "inputTokens": "{{value}} ઇનપુટ ટોકન્સ",
         "outputTokens": "{{value}} આઉટપુટ ટોકન્સ",
         "totalTokens": "{{value}} કુલ ટોકન્સ",
-        "everyRolling": "{{metric}} દર {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} દર {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "વપરાયું: {{used}}",

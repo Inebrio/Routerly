@@ -131,12 +131,16 @@
         "period": "Panahon",
         "rolling": "Rolling"
       },
+      "errors": {
+        "value": "Maglagay ng numerong mas malaki sa 0, o alisin ang limitasyon.",
+        "amount": "Maglagay ng buong numerong mas malaki sa 0."
+      },
       "fmt": {
         "requests": "{{value}} na request",
         "inputTokens": "{{value}} input token",
         "outputTokens": "{{value}} output token",
         "totalTokens": "{{value}} kabuuang tokens",
-        "everyRolling": "{{metric}} bawat {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} bawat {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "nagamit: {{used}}",

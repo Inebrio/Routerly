@@ -131,12 +131,16 @@
         "period": "Khoảng thời gian",
         "rolling": "Lăn"
       },
+      "errors": {
+        "value": "Nhập một số lớn hơn 0 hoặc xóa giới hạn.",
+        "amount": "Nhập một số nguyên lớn hơn 0."
+      },
       "fmt": {
         "requests": "{{value}} yêu cầu",
         "inputTokens": "{{value}} token đầu vào",
         "outputTokens": "{{value}} token đầu ra",
         "totalTokens": "{{value}} tổng token",
-        "everyRolling": "{{metric}} mỗi {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} mỗi {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "đã dùng: {{used}}",

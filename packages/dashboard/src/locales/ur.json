@@ -131,12 +131,16 @@
         "period": "مدت",
         "rolling": "رولنگ"
       },
+      "errors": {
+        "value": "0 سے بڑا عدد درج کریں، یا حد ہٹا دیں۔",
+        "amount": "0 سے بڑا صحیح عدد درج کریں۔"
+      },
       "fmt": {
         "requests": "{{value}} درخواستیں",
         "inputTokens": "{{value}} ان پٹ ٹوکنز",
         "outputTokens": "{{value}} آؤٹ پٹ ٹوکنز",
         "totalTokens": "{{value}} کل ٹوکنز",
-        "everyRolling": "{{metric}} ہر {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} ہر {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "استعمال شدہ: {{used}}",

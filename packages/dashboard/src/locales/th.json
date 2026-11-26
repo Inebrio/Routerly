@@ -131,12 +131,16 @@
         "period": "ช่วงเวลา",
         "rolling": "โรลลิ่ง"
       },
+      "errors": {
+        "value": "ป้อนตัวเลขที่มากกว่า 0 หรือลบขีดจำกัด",
+        "amount": "ป้อนจำนวนเต็มที่มากกว่า 0"
+      },
       "fmt": {
         "requests": "{{value}} คำขอ",
         "inputTokens": "{{value}} โทเค็นอินพุต",
         "outputTokens": "{{value}} โทเค็นเอาต์พุต",
         "totalTokens": "{{value}} โทเค็นทั้งหมด",
-        "everyRolling": "{{metric}} ทุก {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} ทุก {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "ใช้งานแล้ว: {{used}}",

@@ -131,12 +131,16 @@
         "period": "Periode",
         "rolling": "Bergulir"
       },
+      "errors": {
+        "value": "Masukkan nombor lebih besar daripada 0, atau buang had.",
+        "amount": "Masukkan nombor bulat lebih besar daripada 0."
+      },
       "fmt": {
         "requests": "{{value}} permintaan",
         "inputTokens": "{{value}} token masukan",
         "outputTokens": "{{value}} token keluaran",
         "totalTokens": "{{value}} total token",
-        "everyRolling": "{{metric}} setiap {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} setiap {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "digunakan: {{used}}",

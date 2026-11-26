@@ -131,12 +131,16 @@
         "period": "Period",
         "rolling": "Rullande"
       },
+      "errors": {
+        "value": "Ange ett tal större än 0 eller ta bort gränsen.",
+        "amount": "Ange ett heltal större än 0."
+      },
       "fmt": {
         "requests": "{{value}} förfrågningar",
         "inputTokens": "{{value}} inmatningstoken",
         "outputTokens": "{{value}} utmatningstoken",
         "totalTokens": "{{value}} totalt tokens",
-        "everyRolling": "{{metric}} varje {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} varje {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "använt: {{used}}",

@@ -131,12 +131,16 @@
         "period": "Період",
         "rolling": "Розташунок"
       },
+      "errors": {
+        "value": "Введіть число, більше за 0, або вилучіть ліміт.",
+        "amount": "Введіть ціле число, більше за 0."
+      },
       "fmt": {
         "requests": "{{value}} запитів",
         "inputTokens": "{{value}} вхідних токенів",
         "outputTokens": "{{value}} вихідних токенів",
         "totalTokens": "{{value}} загальних токенів",
-        "everyRolling": "{{metric}} кожні {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} кожні {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
       "used": "використано: {{used}}",

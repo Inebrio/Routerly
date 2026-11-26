@@ -2,7 +2,7 @@ import type { FastifyPluginAsync } from 'fastify';
 import { z } from 'zod';
 import { MCP_GATEWAY_SECRET_PREFIX, mcpCatalog, type McpGatewayConfig, type McpGatewaySecret, type McpGatewayView, type McpGatewaySecretView, type Limit, type McpServerConfig } from '@routerly/shared';
 import { readConfig, updateConfig } from '../config/loader.js';
-import { limitSchema } from '../budget/limit-schema.js';
+import { mcpCallsLimits } from '../budget/limit-schema.js';
 import { mintSecret } from '../tokens/tokens.js';
 import { validationFailedBody } from './schemas.js';
 import { discoverTools, UpstreamError } from '../mcp/gateway/upstream.js';
@@ -16,7 +16,6 @@ import { audit, err, requirePerm } from './mcp-servers.js';
 const MAX_SECRETS = 50;
 const slug = z.string().regex(/^[a-z0-9-]{1,40}$/, 'id must be lowercase letters, digits and dashes');
 const exposes = z.record(slug, z.array(z.string().min(1).max(200)).max(500));
-const callsLimits = z.array(limitSchema).refine((l) => l.every((x) => x.metric === 'calls'), 'Only the "calls" metric applies to an MCP gateway secret');
 
 const base = {
   label: z.string().trim().min(1).max(100),
@@ -32,7 +31,7 @@ const secretBase = {
   name: z.string().trim().min(1).max(100),
   expiresAt: z.string().datetime().nullable(),
   scope: z.record(slug, z.array(z.string().min(1).max(200))).nullable(),
-  limits: callsLimits,
+  limits: mcpCallsLimits,
 };
 const secretCreate = z.object(secretBase).partial({ expiresAt: true, scope: true, limits: true });
 const secretPatch = z.object(secretBase).partial().refine((b) => Object.keys(b).length > 0, 'At least one field must be provided');
