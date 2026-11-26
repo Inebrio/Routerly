@@ -51,7 +51,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "您可以查看但无法更改：需要 {{permission}} 权限。",
     "time": {
       "secondsAgo": "{{count}} 秒前",
       "secondsAgo_other": "{{count}} 秒前",
@@ -184,9 +184,20 @@
       "thisStepRunsOn": "此步骤运行于",
       "defaultCheckpoint": "默认检查点",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+        "notInstalled": "服务主机上未安装可选的 @huggingface/transformers 依赖。安装并重启服务后此步骤才可用。",
+        "loadFailed": "可选依赖已安装，但其本地库无法在服务主机上加载（例如，Alpine 镜像上的仅 glibc 二进制）。此步骤在此主机上不可用。"
+      },
+      "checkpointAria": "LLMLingua-2 检查点",
+      "checkpointsNote": "服务主机上的检查点。这些是共享的：每个选择它的路由器使用相同的下载。",
+      "defaultBadge": "默认",
+      "download": "下载",
+      "downloadingLabel": "正在下载 {{label}}",
+      "needsCheckpoint": "请下载以下检查点以启用此步骤",
+      "noneInstalled": "未安装任何优化器。",
+      "notDownloaded": "{{label}} 未下载，故每次请求都会跳过此步骤。请下载，或选择已下载的。",
+      "progressOf": "{{loaded}} / {{total}} MB",
+      "retry": "重试",
+      "startFailed": "下载启动失败"
     },
     "routingPolicies": {
       "title": "路由策略",
@@ -253,8 +264,8 @@
         "scoreInvalid": "压缩得分必须介于0和1之间。"
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "接近限额（已用份额 0–1）",
+        "penalty": "接近限额时的惩罚（0–1）"
       },
       "settings": {
         "fallbackModelIds": "备用模型",
@@ -290,7 +301,22 @@
         "preferHint": "该模型会获得加分；其他策略仍可能选择别的模型。",
         "onlyHint": "只由该模型响应，其他策略不运行；路由器中不存在的名称返回 404。",
         "requiredSetting": "仅客户端指定的模型"
-      }
+      },
+      "ambiguityMarginHint": "第一名和第二名意图之间的最低间隔。间隔较小时，分类为“模糊”，两个意图的候选池会合并。",
+      "autoPlaceholder": "自动",
+      "confidenceThresholdHint": "考虑分类有效的最低余弦相似度分数。低于此值则结果为“未知”，不进行过滤。",
+      "examplesCount": "示例：{{n}}",
+      "includeReasonHint": "启用时，路由模型会为每个分数添加简短解释。对调试有用，但会增加输出令牌。",
+      "intentNamesHint": "名称会自动规范化（例如 \"Customer Support\" 变为 customer_support）。",
+      "intentsHint": "每个意图组包含代表请求类别的示例语句。用户消息与意图示例越接近，得分越高。",
+      "maxCompletionTokensHint": "限制路由模型输出令牌数。留空则使用提供者默认。",
+      "maxPromptCharsHint": "限制路由提示大小。用户请求优先保留（其尾部，无系统提醒块）；系统提示使用剩余部分。留空则无限制。",
+      "memoryHint": "启用时，路由提示中包括对话历史中的最后 N 条消息，为 AI 路由器提供额外上下文。",
+      "moreExamples": "显示更多 {{n}} 个",
+      "noExamples": "尚无示例。请在下方添加代表性短语。",
+      "noPolicies": "未配置任何路由策略。",
+      "nonePlaceholder": "无",
+      "thinkingHint": "启用且路由模型支持时，使用延长思考以作出更准确的路由决策。显著增加延迟。"
     },
     "securityRules": {
       "applyTo": "应用于",
@@ -329,11 +355,39 @@
       "injectionWarningBody": "一个或多个规则将其指令注入到传出请求的系统提示中，因此发送给提供商的有效负载被修改。不进行额外的模型调用，也不会阻止任何内容；提供模型自我强制执行指令。",
       "streamingDisabledWarningTitle": "此路由器的流禁用",
       "streamingDisabledWarningBody": "一个或多个规则配置为阻止响应(目标: 响应或两者)。因为必须在做出阻止决定之前检查整个响应，Routerly在返回给客户端之前完整保持响应。响应阻止规则处于活跃状态时流媒体不可用；客户端将立即收到完整响应而不是增量块。",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiMode": "模式",
+      "piiModeRedact": "遮蔽",
+      "piiModeReversible": "可逆",
+      "piiModeRedactHint": "匹配项将被替换为固定标签，无法恢复。",
+      "piiModeReversibleHint": "匹配项将被替换为类似 [EMAIL_1] 的占位符；您收到的答案中带有原始值。映射仅在一次请求的内存中存在。图片、音频和文件不被扫描，逐字 Passthrough 路由会拒绝请求（422）。",
+      "invalidRegexLines": "第 {{lines}} 行的正则表达式无效",
+      "policyN": "策略 {{n}}",
+      "customPatterns": "自定义模式（正则表达式，每行一个）",
+      "patternsLabel": "模式（每行一个）",
+      "piiEntity": {
+        "EMAIL": "电子邮件地址",
+        "PHONE": "电话号码",
+        "CREDIT_CARD": "信用卡",
+        "SSN": "社会保障号码",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "请求",
+        "response": "响应",
+        "inject": "注入"
+      },
+      "ruleType": {
+        "regex": "正则表达式",
+        "semantic": "语义",
+        "topic": "主题",
+        "moderation": "内容审核"
+      },
+      "ruleTypeDesc": {
+        "regex": "阻止匹配正则表达式模式的请求或响应。",
+        "semantic": "阻止语义上与给定示例相似的内容。",
+        "topic": "通过LLM判断，将对话限制在允许的主题内。",
+        "moderation": "使用LLM审核判断阻止有害内容。"
+      }
     },
     "connectionFields": {
       "azureResourceName": "Azure资源名称",
@@ -633,7 +687,8 @@
       "value": "请求头值",
       "stored": "已保存 – 留空则保持不变",
       "add": "添加请求头"
-    }
+    },
+    "notApplicable": "不适用"
   },
   "profile": {
     "header": {
@@ -2966,8 +3021,7 @@
         "minSamples": "每个变体的最小调用",
         "minSamplesHint": "低于此值，指标标签页将比较标记为尚未结论。",
         "rotation": "轮转",
-        "stickyOn": "粘性于",
-        "stickyKey": "粘性密钥"
+        "stickyOn": "粘性于"
       },
       "variants": {
         "title": "变体",
@@ -2979,7 +3033,14 @@
         "weightAriaLabel": "变体 {{index}} 权重",
         "weightPlaceholder": "权重",
         "removeTitle": "删除变体 {{index}}",
-        "add": "添加变体"
+        "add": "添加变体",
+        "columns": {
+          "label": "标签",
+          "router": "Router",
+          "weight": "权重"
+        },
+        "empty": "尚无变体。",
+        "remove": "移除变体"
       },
       "judge": {
         "title": "判断",
@@ -3408,7 +3469,8 @@
     "subtitle": "测试模型、比较响应和保存提示预设。",
     "mode": {
       "single": "单个",
-      "compare": "比较"
+      "compare": "比较",
+      "label": "查看模式"
     },
     "token": {
       "label": "令牌:",
@@ -3481,7 +3543,11 @@
       "guardrailTokensTitle": "防护栏判断令牌",
       "stop": "停止",
       "inputPlaceholder": "向两个模型发送相同的消息..."
-    }
+    },
+    "send": "发送",
+    "showKey": "显示密钥",
+    "hideKey": "隐藏密钥",
+    "messageLabel": "消息"
   },
   "help": {
     "title": "帮助和支持",
@@ -4109,7 +4175,7 @@
       "fromProfile": "来自配置文件",
       "fromProfileHint": "绑定的配置文件“{{label}}”添加了这些要求。它们会与路由器自身的要求合并；以最严格者为准。",
       "mergeNote": "路由器和其绑定配置文件的要求合并后，以最严格者为准。",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "不满足所有要求的目的地不会接收请求。如果没有目标符合条件，路由器所有请求都会以错误（503）响应。保存前请检查以下条件。"
     },
     "eligibility": {
       "title": "目的地资格",
@@ -4137,13 +4203,13 @@
         "ranking-decision": "决策模型排序"
       },
       "passthrough": "只要隐私要求生效，Passthrough 转发永远不合格：它使用客户端自己的凭证，Routerly 无法知道其计划、区域或保存期限。只有本路由器自己的模型才合格。",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "每个目的地都会根据其连接或模型声明的隐私声明与上述要求进行检查。未知声明永远不会满足要求。",
+      "blockingTitle": "没有符合条件的目的地。",
+      "blocking": "如此保存后，路由器会以错误（503）拒绝所有请求。请在下方目的地声明缺失的声明，或放宽要求。",
+      "summary": "{{eligible}} / {{total}} 个目的地接收请求。",
+      "otherExcluded": "{{count}} 个具有其他角色（路由、护栏、语义意图）的被排除目的地仅失去该功能。",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "声明声明项"
     },
     "reason": {
       "retention_unknown": "保存期限未知",

@@ -151,7 +151,7 @@ describe('RouterOptimizerTab', () => {
     renderTab();
     await waitFor(() => expect(screen.getByText('Conversation Context Reduction')).toBeInTheDocument());
     // configured ccr is enabled, its threshold is shown
-    const cbs = screen.getAllByRole('checkbox');
+    const cbs = screen.getAllByRole('switch');
     expect(cbs[0]).toBeChecked(); // ccr first (configured), enabled
     expect(screen.getByDisplayValue('6')).toBeInTheDocument();
     // extras appended, disabled
@@ -170,7 +170,7 @@ describe('RouterOptimizerTab', () => {
     renderTab();
     await waitFor(() => expect(screen.getByText('Session Dedup')).toBeInTheDocument());
     // enable session-dedup (3rd row: ccr, session-dedup, caveman)
-    const cbs = screen.getAllByRole('checkbox');
+    const cbs = screen.getAllByRole('switch');
     await user.click(cbs[1]!); // session-dedup
     await user.click(screen.getByRole('button', { name: /save optimizers/i }));
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
@@ -246,7 +246,7 @@ describe('RouterOptimizerTab', () => {
     await waitFor(() => expect(screen.getByText('Conversation Context Reduction')).toBeInTheDocument());
     expect(screen.queryByRole('button', { name: /save optimizers/i })).not.toBeInTheDocument();
     // checkboxes disabled
-    expect(screen.getAllByRole('checkbox')[0]).toBeDisabled();
+    expect(screen.getAllByRole('switch')[0]).toBeDisabled();
   });
 
   it('hides edit controls with optimizers:manage but without router:write', async () => {
@@ -254,7 +254,7 @@ describe('RouterOptimizerTab', () => {
     renderTab();
     await waitFor(() => expect(screen.getByText('Conversation Context Reduction')).toBeInTheDocument());
     expect(screen.queryByRole('button', { name: /save optimizers/i })).not.toBeInTheDocument();
-    expect(screen.getAllByRole('checkbox')[0]).toBeDisabled();
+    expect(screen.getAllByRole('switch')[0]).toBeDisabled();
   });
 
   it('shows permission gate without optimizers:read', async () => {

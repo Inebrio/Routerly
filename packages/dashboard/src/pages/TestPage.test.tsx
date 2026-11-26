@@ -3430,3 +3430,11 @@ describe('TestPage target models (ROUT-899)', () => {
     expect(sentModel(f)).toBe('off');
   });
 });
+
+describe('TestPage — accessible names (ROUT-879)', () => {
+  it('token and message fields are named by their labels, not by the placeholder', async () => {
+    await setupWithToken();
+    expect(screen.getByLabelText('Token:')).toBe(screen.getByPlaceholderText('sk-rt-...'));
+    expect(screen.getByRole('textbox', { name: 'Message' })).toBe(screen.getByPlaceholderText('Type a message...'));
+  });
+});

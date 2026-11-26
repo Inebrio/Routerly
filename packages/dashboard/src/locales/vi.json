@@ -51,7 +51,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "Bạn có thể xem nhưng không thay đổi: nó yêu cầu quyền {{permission}}.",
     "time": {
       "secondsAgo": "{{count}} giây trước",
       "secondsAgo_other": "{{count}} giây trước",
@@ -184,9 +184,20 @@
       "thisStepRunsOn": "Bước này chạy trên",
       "defaultCheckpoint": "Điểm kiểm tra mặc định",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+        "notInstalled": "Phụ thuộc tùy chọn @huggingface/transformers không được cài đặt trên máy chủ dịch vụ. Bước này không khả dụng cho đến khi được cài đặt và dịch vụ được khởi động lại.",
+        "loadFailed": "Phụ thuộc tùy chọn đã được cài đặt, nhưng thư viện gốc của nó không thể được tải trên máy chủ dịch vụ (ví dụ một nhị phân chỉ dành cho glibc trên ảnh Alpine). Bước này không khả dụng trên máy chủ này."
+      },
+      "checkpointAria": "điểm kiểm tra LLMLingua-2",
+      "checkpointsNote": "Điểm kiểm tra trên máy chủ dịch vụ. Chúng được chia sẻ: mỗi router chọn một dùng chung cùng một bản tải xuống.",
+      "defaultBadge": "mặc định",
+      "download": "Tải xuống",
+      "downloadingLabel": "Đang tải xuống {{label}}",
+      "needsCheckpoint": "Tải xuống một điểm kiểm tra bên dưới để kích hoạt bước này",
+      "noneInstalled": "Chưa cài đặt bộ tối ưu hóa nào.",
+      "notDownloaded": "{{label}} chưa được tải xuống, vì vậy bước này bị bỏ qua trong mỗi yêu cầu. Hãy tải xuống hoặc chọn một điểm kiểm tra khác.",
+      "progressOf": "{{loaded}} trong {{total}} MB",
+      "retry": "Thử lại",
+      "startFailed": "Không thể bắt đầu tải xuống"
     },
     "routingPolicies": {
       "title": "Chính sách định tuyến",
@@ -253,8 +264,8 @@
         "scoreInvalid": "Điểm nén phải nằm trong khoảng từ 0 đến 1."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "Gần giới hạn từ (phần đã dùng 0–1)",
+        "penalty": "Hình phạt khi gần giới hạn (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Mô hình dự phòng",
@@ -290,7 +301,22 @@
         "preferHint": "Mô hình đó được cộng điểm; chính sách khác vẫn có thể chọn mô hình khác.",
         "onlyHint": "Chỉ mô hình đó phản hồi và không chính sách nào khác chạy; tên không có trong router nhận 404.",
         "requiredSetting": "Chỉ mô hình của client"
-      }
+      },
+      "ambiguityMarginHint": "Khoảng cách tối thiểu giữa mục đích đứng đầu và mục đích thứ hai tốt nhất. Nếu khoảng cách nhỏ hơn, phân loại là \"mơ hồ\" và các nhóm ứng viên của cả hai mục đích được gộp lại.",
+      "autoPlaceholder": "tự động",
+      "confidenceThresholdHint": "Điểm tương tự cosine tối thiểu để xem một phân loại là hợp lệ. Dưới mức này, kết quả là \"không xác định\" và không áp dụng lọc.",
+      "examplesCount": "Ví dụ: {{n}}",
+      "includeReasonHint": "Nếu bật, mô hình định tuyến sẽ thêm lời giải thích ngắn gọn cho mỗi điểm số. Hữu ích để gỡ lỗi nhưng tăng số token đầu ra.",
+      "intentNamesHint": "Tên được chuẩn hóa tự động (ví dụ \"Customer Support\" thành customer_support).",
+      "intentsHint": "Mỗi mục đích nhóm các câu ví dụ đại diện cho một loại yêu cầu. Tin nhắn người dùng càng gần với các ví dụ của mục đích, điểm số càng cao.",
+      "maxCompletionTokensHint": "Giới hạn số token đầu ra của mô hình định tuyến. Để trống để dùng mặc định của nhà cung cấp.",
+      "maxPromptCharsHint": "Giới hạn kích thước gợi ý định tuyến. Yêu cầu người dùng được giữ đầu tiên (phần cuối, không bao gồm khối nhắc nhở hệ thống); phần gợi ý hệ thống lấy phần còn lại. Để trống nếu không giới hạn.",
+      "memoryHint": "Nếu bật, N tin nhắn cuối cùng từ lịch sử hội thoại được bao gồm trong gợi ý định tuyến để cung cấp ngữ cảnh bổ sung cho router AI.",
+      "moreExamples": "Hiện thêm {{n}}",
+      "noExamples": "Chưa có ví dụ nào. Thêm các cụm từ đại diện bên dưới.",
+      "noPolicies": "Chưa cấu hình chính sách định tuyến nào.",
+      "nonePlaceholder": "không có",
+      "thinkingHint": "Nếu bật và mô hình định tuyến hỗ trợ, quá trình suy nghĩ mở rộng được sử dụng để quyết định định tuyến chính xác hơn. Điều này làm tăng độ trễ đáng kể."
     },
     "securityRules": {
       "applyTo": "Áp dụng cho",
@@ -329,11 +355,39 @@
       "injectionWarningBody": "Một hoặc nhiều quy tắc tiêm hướng dẫn của họ vào nhắc hệ thống của yêu cầu đi, vì vậy tải trọng được gửi đến nhà cung cấp được sửa đổi. Không thực hiện cuộc gọi mô hình bổ sung và không có gì bị chặn; mô hình phục vụ tự thực thi hướng dẫn.",
       "streamingDisabledWarningTitle": "Truyền phát bị vô hiệu hóa cho bộ định tuyến này",
       "streamingDisabledWarningBody": "Một hoặc nhiều quy tắc được cấu hình để chặn phản hồi (mục tiêu: phản hồi hoặc cả hai). Vì toàn bộ phản hồi phải được kiểm tra trước khi có thể đưa ra quyết định chặn, Routerly giữ phản hồi đầy đủ trước khi trả về cho khách hàng. Truyền phát không khả dụng trong khi một quy tắc chặn phản hồi hoạt động; các khách hàng sẽ nhận được phản hồi hoàn chỉnh cùng một lúc thay vì ở các khúc liên tiếp.",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiMode": "Chế độ",
+      "piiModeRedact": "Che giấu",
+      "piiModeReversible": "Có thể đảo ngược",
+      "piiModeRedactHint": "Các khớp được thay thế bằng nhãn cố định và không thể phục hồi.",
+      "piiModeReversibleHint": "Các khớp được thay thế bằng các chỗ giữ chỗ như [EMAIL_1]; câu trả lời bạn nhận được có giá trị gốc trả lại. Bản đồ được giữ trong bộ nhớ chỉ cho một yêu cầu. Hình ảnh, âm thanh và tập tin không được quét, và các tuyến Passthrough giữ nguyên từ chối yêu cầu (422).",
+      "invalidRegexLines": "Regex không hợp lệ ở dòng: {{lines}}",
+      "policyN": "Chính sách {{n}}",
+      "customPatterns": "Mẫu tùy chỉnh (regex, mỗi mẫu một dòng)",
+      "patternsLabel": "Mẫu (mỗi mẫu một dòng)",
+      "piiEntity": {
+        "EMAIL": "Địa chỉ email",
+        "PHONE": "Số điện thoại",
+        "CREDIT_CARD": "Thẻ tín dụng",
+        "SSN": "Số an sinh xã hội",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "Yêu cầu",
+        "response": "Phản hồi",
+        "inject": "Chèn"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "Ngữ nghĩa",
+        "topic": "Chủ đề",
+        "moderation": "Kiểm duyệt"
+      },
+      "ruleTypeDesc": {
+        "regex": "Chặn các yêu cầu hoặc phản hồi phù hợp với mẫu regex.",
+        "semantic": "Chặn nội dung có ngữ nghĩa tương tự các ví dụ cho trước.",
+        "topic": "Giữ cuộc trò chuyện theo các chủ đề được phép, được đánh giá bởi LLM.",
+        "moderation": "Chặn nội dung có hại với bộ kiểm duyệt LLM."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Tên tài nguyên Azure",
@@ -633,7 +687,8 @@
       "value": "Giá trị header",
       "stored": "Đã lưu – để trống để giữ nguyên",
       "add": "Thêm header"
-    }
+    },
+    "notApplicable": "không áp dụng"
   },
   "profile": {
     "header": {
@@ -2966,8 +3021,7 @@
         "minSamples": "Cuộc gọi tối thiểu trên mỗi biến thể",
         "minSamplesHint": "Dưới cái này, tab Số liệu đánh dấu so sánh chưa đủ thuyết phục.",
         "rotation": "Xoay vòng",
-        "stickyOn": "Dính trên",
-        "stickyKey": "Khóa dính"
+        "stickyOn": "Dính trên"
       },
       "variants": {
         "title": "Các biến thể",
@@ -2979,7 +3033,14 @@
         "weightAriaLabel": "Trọng lượng biến thể {{index}}",
         "weightPlaceholder": "Trọng lượng",
         "removeTitle": "Xóa biến thể {{index}}",
-        "add": "Thêm biến thể"
+        "add": "Thêm biến thể",
+        "columns": {
+          "label": "Nhãn",
+          "router": "Router",
+          "weight": "Trọng số"
+        },
+        "empty": "Chưa có biến thể nào.",
+        "remove": "Xóa biến thể"
       },
       "judge": {
         "title": "Thẩm phán",
@@ -3408,7 +3469,8 @@
     "subtitle": "Kiểm tra mô hình, so sánh phản hồi và lưu cài sẵn nhắc.",
     "mode": {
       "single": "Đơn",
-      "compare": "So sánh"
+      "compare": "So sánh",
+      "label": "Chế độ xem"
     },
     "token": {
       "label": "Token:",
@@ -3481,7 +3543,11 @@
       "guardrailTokensTitle": "Token thẩm phán tường lửa",
       "stop": "Dừng",
       "inputPlaceholder": "Gửi tin nhắn tương tự đến cả hai mô hình..."
-    }
+    },
+    "send": "Gửi",
+    "showKey": "Hiện khóa",
+    "hideKey": "Ẩn khóa",
+    "messageLabel": "Tin nhắn"
   },
   "help": {
     "title": "Trợ giúp & Hỗ trợ",
@@ -4109,7 +4175,7 @@
       "fromProfile": "Từ hồ sơ",
       "fromProfileHint": "Hồ sơ ràng buộc \"{{label}}\" thêm các yêu cầu này. Chúng được hợp nhất với yêu cầu riêng của router: áp dụng tổ hợp nghiêm ngặt nhất.",
       "mergeNote": "Yêu cầu của router và hồ sơ ràng buộc được hợp nhất; áp dụng yêu cầu nghiêm ngặt nhất.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "Một điểm đến không đáp ứng mọi yêu cầu sẽ không nhận được yêu cầu nào. Nếu không có điểm đến nào đủ điều kiện, router sẽ trả lời mọi yêu cầu bằng lỗi (503). Kiểm tra đủ điều kiện bên dưới trước khi lưu."
     },
     "eligibility": {
       "title": "Tình trạng đủ điều kiện của đích đến",
@@ -4137,13 +4203,13 @@
         "ranking-decision": "Xếp hạng bằng mô hình quyết định"
       },
       "passthrough": "Chuyển tiếp Passthrough không bao giờ đủ điều kiện khi có yêu cầu bảo mật đang hoạt động: nó sử dụng thông tin xác thực của khách hàng, nên Routerly không thể biết kế hoạch, vùng hoặc lưu giữ của nó. Chỉ các mô hình riêng của router này đủ điều kiện.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "Mỗi điểm đến được kiểm tra dựa trên các yêu cầu ở trên sử dụng các tuyên bố về quyền riêng tư được khai báo trên kết nối hoặc mô hình của nó. Các tuyên bố không biết không bao giờ đáp ứng yêu cầu.",
+      "blockingTitle": "Không có điểm đến nào đủ điều kiện.",
+      "blocking": "Được lưu như thế này, router sẽ từ chối mọi yêu cầu với lỗi (503). Khai báo các tuyên bố bị thiếu trên các điểm đến bên dưới, hoặc nới lỏng yêu cầu.",
+      "summary": "{{eligible}} trong tổng số {{total}} điểm đến nhận yêu cầu.",
+      "otherExcluded": "{{count}} điểm đến bị loại trừ với vai trò khác (định tuyến, rào chắn, ý định ngữ nghĩa) chỉ mất chức năng đó.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "Khai báo các tuyên bố"
     },
     "reason": {
       "retention_unknown": "Không rõ lưu giữ",

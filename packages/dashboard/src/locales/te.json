@@ -51,7 +51,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "మీరు దీన్ని చూడవచ్చు కానీ మార్చలేరు: ఇది {{permission}} పరవాను అవసరం.",
     "time": {
       "secondsAgo": "{{count}} సెకను ముందు",
       "secondsAgo_other": "{{count}} సెకన్ల ముందు",
@@ -184,9 +184,20 @@
       "thisStepRunsOn": "ఈ దశ ఆన్‌లో నడుస్తుంది",
       "defaultCheckpoint": "డిఫాల్ట్ చెక్‌పాయింట్",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+        "notInstalled": "ఐచ్ఛిక @huggingface/transformers ఆధారాన్ని సర్వీస్ హోస్ట్‌పై ఇన్స్టాల్ చేయలేదు. ఇది ఇన్స్టాల్ చేసి సర్వీస్‌ను రీస్టార్ట్ చేయకపోవడం వరకు ఈ దశ అందుబాటులో ఉండదు.",
+        "loadFailed": "ఐచ్ఛిక ఆధారాన్ని ఇన్స్టాల్ చేశారు, కానీ దాని స్థానిక లైబ్రరీ సర్వీస్ హోస్ట్‌పై లోడ్ చేయడానికి సాధ్యంకాకపోవచ్చు (ఉదాహరణకు, అల్పైన్ ఇమేజ్‌పై glibc-మాత్రమే బైనరీ). ఈ దశ ఈ హోస్ట్‌లో అందుబాటులో లేదు."
+      },
+      "checkpointAria": "LLMLingua-2 చెక్‌పాయింట్",
+      "checkpointsNote": "సర్వీస్ హోస్ట్‌లో చెక్‌పాయింట్లు. ఇవి పంచుతారు: ప్రతి Router ఒకటి ఎంచుకున్నప్పుడు అదే డౌన్లోడ్ ఉపయోగిస్తారు.",
+      "defaultBadge": "డిఫాల్ట్",
+      "download": "డౌన్లోడ్",
+      "downloadingLabel": "{{label}} డౌన్లోడ్ చేస్తున్నారు",
+      "needsCheckpoint": "ఈ దశను ఉపయోగించడానికి క్రింద ఒక చెక్‌పాయింట్ డౌన్లోడ్ చేయండి",
+      "noneInstalled": "ఏ ఆప్టిమైజర్లు ఇన్‌స్టాల్ కాలేదు.",
+      "notDownloaded": "{{label}} డౌన్లోడ్ కాలేదు కాబట్టి ప్రతి అభ్యర్థనపై ఈ దశ తప్పించబడుతుంది. దాన్ని డౌన్లోడ్ చేయండి లేదా ఒకటి ఎంచుకోండి.",
+      "progressOf": "{{loaded}} నుండి {{total}} MB",
+      "retry": "మళ్లీ کوششించండి",
+      "startFailed": "డౌన్లోడ్ ప్రారంభం అవలేదు"
     },
     "routingPolicies": {
       "title": "రూటింగ్ విధానాలు",
@@ -253,8 +264,8 @@
         "scoreInvalid": "కంపాక్షన్ స్కోర్ 0 నుండి 1 మధ్య ఉండాలి."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "గడువు సమీపంలో (వినియోగించిన భాగం 0–1)",
+        "penalty": "గడువు సమీపంలో శిక్ష (0–1)"
       },
       "settings": {
         "fallbackModelIds": "ఫాల్‌బ్యాక్ మోడల్‌లు",
@@ -290,7 +301,22 @@
         "preferHint": "ఆ మోడల్‌కు బోనస్ లభిస్తుంది; ఇతర విధానాలు వేరే మోడల్‌ను ఎంచుకోవచ్చు.",
         "onlyHint": "ఆ మోడల్ మాత్రమే స్పందిస్తుంది, ఇతర విధానాలు నడవవు; రౌటర్‌లో లేని పేరుకు 404 వస్తుంది.",
         "requiredSetting": "క్లయింట్ మోడల్ మాత్రమే"
-      }
+      },
+      "ambiguityMarginHint": "అగ్ర మరియు రెండవ-ఉత్తమ ఉద్దేశాల మధ్య కనీస తేడా. తేడా తక్కువైతే, వర్గీకరణ \"అస్పష్టంగా\" మారుతుంది మరియు రెండు ఉద్దేశాల అభ్యర్థి సమూహాలు విలీనమవుతాయి.",
+      "autoPlaceholder": "ఆటో",
+      "confidenceThresholdHint": "శ్రేణి సరి అయినదిగా చెప్పడానికి కనీస కోసైన్ సరళత స్కోరు. దీనికి తక్కువైతే, ఫలితం \"తెలియదు\" అని మారుతుంది మరియు ఫిల్టరింగ్ జరగదు.",
+      "examplesCount": "ఉదాహరణలు: {{n}}",
+      "includeReasonHint": "ఇది ఎనేబుల్ ఉంటే, రూటింగ్ మోడల్ ప్రతి స్కోర్‌కు చిన్న వివరణను జోడిస్తుంది. డీబగ్గింగ్‌కు ఉపయోగకరం కానీ ఔట్‌పుట్ టోకెన్లను పెంచుతుంది.",
+      "intentNamesHint": "పేర్లు స్వయంచాలకంగా సాఫీ egitenాయి (ఉదా. \"Customer Support\" అవుతుంది customer_support).",
+      "intentsHint": "ప్రతి ఉద్దేశ్యం కొన్ని విభాగపు అభ్యర్థనలను ప్రాతినిధ్యం వహించే ఉదాహరణ వాక్యాలను కలిగి ఉంటుంది. యూజర్ సందేశం ఒక ఉద్దేశం ఉదాహరణలకు càng సమీపంగా ఉంటే, దాని స్కోరు càng ఎక్కువగా ఉంటుంది.",
+      "maxCompletionTokensHint": "రూటింగ్ మోడల్ ఔట్‌పుట్ టోకెన్లను పరిమితం చేస్తుంది. ఖాళీగా వదిలితే ప్రొవైడర్ డిఫాల్ట్ ఉపయోగించబడుతుంది.",
+      "maxPromptCharsHint": "రూటింగ్ ప్రాంప్ట్ పరిమాణాన్ని పరిమితం చేస్తుంది. యూజర్ అభ్యర్థన ముందు ఉంటుంది (దాని చివరి భాగం, సిస్టమ్ రిమైండర్ బ్లాక్‌లు లేకుండా); సిస్టమ్ ప్రాంప్ట్ మిగిలినది పొందుతుంది. లిమిట్ లేకుండా వదిలేయండి.",
+      "memoryHint": "ఇప్పుడు ఎనేబుల్ ఐతే, సంభాషణ చరిస్తీ నుండి చివరి N సందేశాలు రూటింగ్ ప్రాంప్ట్‌లో చేర్చబడతాయి, ఇది AI రూటర్‌కు అదనపు సందర్భాన్ని ఇస్తుంది.",
+      "moreExamples": "మరింత {{n}} చూపించు",
+      "noExamples": "ఇంక మొదటి ఉదాహరణలు లేవు. క్రింద ప్రతినిధి వాక్యాలను జోడించండి.",
+      "noPolicies": "ఏ రూటింగ్ విధానాలు కాన్ఫిగర్ చేయబడలేదు.",
+      "nonePlaceholder": "ఏంటి లేదు",
+      "thinkingHint": "ఇది ఎనేబుల్ అయి, రూటింగ్ మోడల్ దీనిని మద్దతిచ్చినట్లైతే, మరింత ఖచ్చితమైన రూటింగ్ నిర్ణయాల కొరకు పొడిగించిన ఆలోచన ఉపయోగిస్తారు. ఇది ఆలస్యం ఎంతో పెంచుతుంది."
     },
     "securityRules": {
       "applyTo": "దీనికి వర్తించండి",
@@ -329,11 +355,39 @@
       "injectionWarningBody": "ఒకటి లేదా అంతకంటే ఎక్కువ నియమాలు వెలుపలకు అభ్యర్థన యొక్క సిస్టమ్ ప్రాంప్ట్ కు పంపిన పేలోడ్ సవరించారు ఇంజెక్ట్ చేస్తాయి. అదనపు మోడల్ కాల్ చేయబడదు, ఖచ్చితమైన నిషేధం ఉండదు; సేవ చేస్తోన్న మోడల్ సూచనను ఖుద-సంపాదకం చేస్తుంది.",
       "streamingDisabledWarningTitle": "ఈ రౌటర్ కోసం స్ట్రీమింగ్ నిష్క్రియం చేయబడింది",
       "streamingDisabledWarningBody": "ఒకటి లేదా అంతకంటే ఎక్కువ నియమాలు ప్రతిస్పందనలను బ్లాక్ చేయడానికి కాన్ఫిగర్ చేయబడ్డాయి (లక్ష్య: ప్రతిస్పందన లేదా రెండు). మొత్తం ప్రతిస్పందన ఫిరిబాటు ముందు తనిఖీ చేయాల్సిన కారణంగా, Routerly ఫిరిబాటు నిర్ణయం ముందు సమూహం నుండి ప్రతిస్పందన కలిగి ఉంటుంది. స్ట్రీమింగ్ ప్రతిస్పందన-బ్లాకింగ్ నియమం క్రియాశీలం అయ్యాయ్ సమయంలో అందుబాటులో లేదు; క్లయింట్‌లు సంపూర్ణ ప్రతిస్పందన చిన్నపాటిపోతుంది స్థానంలో ఇంక్రిమెంటల్ చంక్‌లలో చేరుకోదు.",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiMode": "మోడ్",
+      "piiModeRedact": "దాచు",
+      "piiModeReversible": "తిరగుబాటు",
+      "piiModeRedactHint": "పరిచయాలు స్థిరమైన లేబుల్‌తో మార్చబడతాయి మరియు తిరిగి పొందలేవు.",
+      "piiModeReversibleHint": "పరిచయాలు [EMAIL_1] వంటి ప్లేస్‌హోల్డర్లతో మార్చబడతాయి; మీరు పొందే సమాధానం అసలు విలువలతో ఉంటుంది. మ్యాపింగ్ ఒక అభ్యర్థనకి మాత్రమే మెమరీలో ఉంటుంది. చిత్రాలు, ఆడియో, ఫైళ్లు స్కాన్ చేయబడవు, మరియు verbatim_passthrough రూట్లు అభ్యర్థనను తిరస్కరిస్తాయి (422).",
+      "invalidRegexLines": "లైన్‌లో చెల్లని regex: {{lines}}",
+      "policyN": "నియమావళి {{n}}",
+      "customPatterns": "కస్టమ్ నమూనాలు (regex, ప్రతి లైన్‌కు ఒకటి)",
+      "patternsLabel": "నమూనాలు (ప్రతి లైన్‌కు ఒకటి)",
+      "piiEntity": {
+        "EMAIL": "ఇమెయిల్ చిరునామా",
+        "PHONE": "ఫోన్ నంబర్",
+        "CREDIT_CARD": "క్రెడిట్ కార్డ్",
+        "SSN": "సోషల్ సెక్యూరిటీ నంబర్",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "అభ్యర్థన",
+        "response": "ప్రతిస్పందన",
+        "inject": "ఇంజెక్ట్"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "సెమాంటిక్",
+        "topic": "విషయం",
+        "moderation": "నియంత్రణ"
+      },
+      "ruleTypeDesc": {
+        "regex": "Regex నమూనాలపై సరిపోయే అభ్యర్థనలు లేదా ప్రతిస్పందనలకు నిషేధం విధించండి.",
+        "semantic": "ఇచ్చిన ఉదాహరణలతో సారూప్యమైన విషయాలను బ్లాక్ చేయండి.",
+        "topic": "LLM ద్వారా నిర్ణయించబడిన అనుమతించిన విషయాలపై సంభాషణను పరిమితం చేయండి.",
+        "moderation": "LLM నియంత్రణ ద్వారా హానికరమైన విషయాన్ని నిరోధించండి."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Azure రిసోర్స్ నామం",
@@ -633,7 +687,8 @@
       "value": "హెడర్ విలువ",
       "stored": "సేవ్ చేయబడింది – ఉంచడానికి ఖాళీగా వదలండి",
       "add": "హెడర్ జోడించు"
-    }
+    },
+    "notApplicable": "ప్రత్యేకంగా వర్తించదు"
   },
   "profile": {
     "header": {
@@ -2966,8 +3021,7 @@
         "minSamples": "ప్రతి రూపాయిన్‌కు కనీస కాల్‌లు",
         "minSamplesHint": "ఇందుకు కంటే తక్కువ, మెట్రిక్‌ల నిశ్చితం కాలేదు",
         "rotation": "భ్రమణం",
-        "stickyOn": "Sticky",
-        "stickyKey": "Sticky కీ"
+        "stickyOn": "Sticky"
       },
       "variants": {
         "title": "రూపాయిన్‌లు",
@@ -2979,7 +3033,14 @@
         "weightAriaLabel": "రూపాయిన్ {{index}} బరువు",
         "weightPlaceholder": "బరువు",
         "removeTitle": "రూపాయిన్ {{index}} తీసివేయండి",
-        "add": "రూపాయిన్ జోడించండి"
+        "add": "రూపాయిన్ జోడించండి",
+        "columns": {
+          "label": "లేబుల్",
+          "router": "Router",
+          "weight": "భారం"
+        },
+        "empty": "ఇంకా వేరియంట్లు లేవు.",
+        "remove": "వేరియంట్ తీసివేయండి"
       },
       "judge": {
         "title": "న్యాయుడు",
@@ -3408,7 +3469,8 @@
     "subtitle": "పరీక్ష మోడల్‌లు, ప్రతిస్పందనలను సరిపోల్చండు, మరియు ప్రాంప్ట్ ప్రీసెట్‌లను సేవ చేయండు.",
     "mode": {
       "single": "ఒకటి",
-      "compare": "సరిపోల్చండు"
+      "compare": "సరిపోల్చండు",
+      "label": "వీక్షణ మోడ్"
     },
     "token": {
       "label": "టోకెన్:",
@@ -3481,7 +3543,11 @@
       "guardrailTokensTitle": "గార్డ్‌రెయిల్ జడ్జ్ టోకెన్‌లు",
       "stop": "నిలుపుకోండు",
       "inputPlaceholder": "రెండు మోడల్‌లకు సేమ సందేశం పంపండు..."
-    }
+    },
+    "send": "పంపు",
+    "showKey": "కీని చూపు",
+    "hideKey": "కీని దాచు",
+    "messageLabel": "సందేశం"
   },
   "help": {
     "title": "సహాయం & సపోర్ట్",
@@ -4109,7 +4175,7 @@
       "fromProfile": "ప్రొఫైల్ నుండి",
       "fromProfileHint": "బైండ్ చేసిన ప్రొఫైల్ \"{{label}}\" ఈ అవసరాలను జోడిస్తుంది. అవి రౌటర్ని స్వంత అవసరాలతో కలిపి: అత్యంత కఠినమైన కలయిక వర్తిస్తుంది.",
       "mergeNote": "రౌటరు మరియు దాని బైండ్ చేసిన ప్రొఫైల్ అవసరాలు కలిపి ఉంటాయి; అత్యంత కఠినమైనదే వర్తిస్తుంది.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "ప్రతి అవసరాన్ని తీరుస్తేని గమ్యస్థానం ఒక అభ్యర్థన కానీ అందుకుంటుంది. ఎవరూ అర్హత పొందకపోతే router ప్రతి అభ్యర్థనను దోషంతో (503) ప్రతిస్పందిస్తుంది. సేవ్ చేయడానికి ముందు దిగువ అర్హతను తనిఖీ చేయండి."
     },
     "eligibility": {
       "title": "గమ్యస్థానం అర్హత",
@@ -4137,13 +4203,13 @@
         "ranking-decision": "నిర్ణయ మోడల్ ర్యాంకింగ్"
       },
       "passthrough": "ప్రైవసీ అవసరాలు సక్రియమైనప్పుడు, Passthrough ఫార్వర్డ్ ఎప్పుడూ అర్హత కలిగివుండదు: ఇది క్లయింట్ స్వంత క్రెడెన్షియల్ ఉపయోగిస్తుందని, అందువల్ల Routerly దాని ప్లాన్, ప్రాంతం లేదా నిల్వ తెలుసుకోలేం. కేవలం ఈ రౌటరు యొక్క స్వంత మోడల్స్ మాత్రమే అర్హత కలిగి ఉంటాయి.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "ప్రతి గమ్యస్థానం పై ఉన్న అవసరాలకు అనుగుణంగా దాని కనెక్షన్ లేదా మోడల్‌పై ప్రకటించిన గోప్యత క్లెయిమ్‌లతో నిర్ధారిస్తారు. తెలియని క్లెయిమ్‌లు అవసరాలను తీరుస్తూ లేవు.",
+      "blockingTitle": "ఏ గమ్యస్థానం అర్హత పొందలేదు.",
+      "blocking": "ఇలా సేవ్ చేయబడినప్పుడు, router ప్రతి అభ్యర్థనను దోషంతో (503) తిరస్కరిస్తుంది. క్రింది గమ్యస్థానాలలో లేని క్లెయిమ్లను ప్రకటన చేయండి లేదా అవసరాలను సడలించండి.",
+      "summary": "{{total}} గమ్యస్థానాలలో {{eligible}} కి అభ్యర్థనలు అందజేయబడతాయి.",
+      "otherExcluded": "{{count}} ఇతర పాత్ర (రౌటింగ్, గార్డ్‌రైల్, సేమెంటిక్ ఉద్దేశ్యం) గల తప్పిన గమ్యస్థానాలు ఆ పాత్ర మాత్రమే కోల్పోతాయి.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "క్లెయిమ్లను ప్రకటించండి"
     },
     "reason": {
       "retention_unknown": "నిల్వ తెలియదు",

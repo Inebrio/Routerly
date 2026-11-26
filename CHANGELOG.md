@@ -17,6 +17,7 @@ the change itself — never reconstructed after the fact. See
 
 ### Changed
 
+- Dashboard controls (ROUT-879): the routing policies, security rules, optimizer steps, privacy requirements, experiment configuration and Playground toolbar use the portal's standard controls (switches, checkbox groups, searchable selects, labelled fields, row grid); policy parameters and thresholds are under **Advanced settings**; texts that were fixed English are translated in every language. Every control on those screens has an accessible name, and labels, hints and errors are linked to selects too. Searchable selects work from the keyboard (arrows move, Enter picks without submitting the form, Escape and Tab close); in read-only views **Advanced settings** are shown open so thresholds stay readable. No change to the API, the CLI or saved data.
 - Catalog verification (ROUT-884): `verify:catalog` builds every `verified` stamp from its own registry (a stamp already in the input is dropped), a stamp not confirmed expires after 7 days (price read included), an upstream error is now transient, a rejected or missing key keeps previous stamps for 7 days. Exit codes: 0, 1 (a verified model stopped answering), 3 (key problem or expired stamp), 2 (script failed). `--report` JSON is now `{ version: 2, today, exit, providers }`. The verification registry shipped with the service (`verified.json`) is removed: verification records come only from the catalog file.
 
 ### Added

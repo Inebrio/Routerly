@@ -51,7 +51,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "Ви можете переглядати це, але не змінювати: для цього потрібен дозвіл {{permission}}.",
     "time": {
       "secondsAgo": "{{count}} секунду тому",
       "secondsAgo_other": "{{count}} секунд тому",
@@ -184,9 +184,20 @@
       "thisStepRunsOn": "Цей крок запускається на",
       "defaultCheckpoint": "Контрольна точка за замовчуванням",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+        "notInstalled": "Необов’язкова залежність @huggingface/transformers не встановлена на хості сервісу. Цей крок недоступний, доки вона не буде встановлена та сервіс не буде перезапущено.",
+        "loadFailed": "Необов’язкова залежність встановлена, але її нативна бібліотека не може бути завантажена на хості сервісу (наприклад, бінарний файл лише для glibc у образі Alpine). Цей крок недоступний на цьому хості."
+      },
+      "checkpointAria": "контрольна точка LLMLingua-2",
+      "checkpointsNote": "Контрольні точки на хості сервісу. Вони спільні: кожен router, що їх вибирає, використовує те саме завантаження.",
+      "defaultBadge": "за замовчуванням",
+      "download": "Завантажити",
+      "downloadingLabel": "Завантаження {{label}}",
+      "needsCheckpoint": "Завантажте одну з контрольних точок нижче, щоб увімкнути цей крок",
+      "noneInstalled": "Оптимізатори не встановлені.",
+      "notDownloaded": "{{label}} не завантажено, тому цей крок пропускається при кожному запиті. Завантажте її або оберіть вже завантажену.",
+      "progressOf": "{{loaded}} з {{total}} МБ",
+      "retry": "Повторити",
+      "startFailed": "Не вдалося почати завантаження"
     },
     "routingPolicies": {
       "title": "Політики маршрутизації",
@@ -253,8 +264,8 @@
         "scoreInvalid": "Оцінка ущільнення має бути між 0 та 1."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "Поблизу ліміту від (використана частка 0–1)",
+        "penalty": "Штраф поблизу ліміту (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Резервні моделі",
@@ -290,7 +301,22 @@
         "preferHint": "Ця модель отримує бонус; інші політики все ще можуть обрати іншу.",
         "onlyHint": "Відповідає лише ця модель, інші політики не виконуються; назва, якої немає в маршрутизаторі, дає 404.",
         "requiredSetting": "Лише модель клієнта"
-      }
+      },
+      "ambiguityMarginHint": "Мінімальна різниця між першим і другим за балом намірами. Якщо різниця менша, класифікація \"неоднозначна\", і кандидатські набори обох намірів об’єднуються.",
+      "autoPlaceholder": "авто",
+      "confidenceThresholdHint": "Мінімальний бал косинусної схожості, щоб вважати класифікацію дійсною. Нижче — результат \"невідомий\" і фільтрація не застосовується.",
+      "examplesCount": "Приклади: {{n}}",
+      "includeReasonHint": "Якщо увімкнено, routing модель додає коротке пояснення для кожного балу. Корисно для налагодження, але збільшує кількість токенів у виводі.",
+      "intentNamesHint": "Імена нормалізуються автоматично (наприклад, \"Customer Support\" стане customer_support).",
+      "intentsHint": "Кожен намір групує приклади висловлювань, що представляють категорію запитів. Чим ближче повідомлення користувача до прикладів наміру, тим вищий бал.",
+      "maxCompletionTokensHint": "Обмежує кількість токенів у виводі routing моделі. Залиште порожнім для використання типових налаштувань провайдера.",
+      "maxPromptCharsHint": "Обмежує розмір routing prompt. Запит користувача залишають першим (хвіст без системних блоків-нагадувань); системний prompt отримує залишок. Залиште порожнім для відсутності обмеження.",
+      "memoryHint": "Якщо увімкнено, в routing prompt включаються останні N повідомлень історії розмови, щоб надати AI router додатковий контекст.",
+      "moreExamples": "Показати ще {{n}}",
+      "noExamples": "Прикладів поки немає. Додайте нижче представницькі фрази.",
+      "noPolicies": "Політики маршрутизації не налаштовані.",
+      "nonePlaceholder": "нема",
+      "thinkingHint": "Якщо увімкнено і routing модель підтримує, використовується розширене обдумування для точніших рішень маршрутизації. Це суттєво збільшує затримку."
     },
     "securityRules": {
       "applyTo": "Застосувати до",
@@ -329,11 +355,39 @@
       "injectionWarningBody": "Одне або більше правил впорскують свою інструкцію в системну підказку вихідного запиту, тому корисне навантаження, надіслане постачальнику, змінено. Додатковий виклик моделі не здійснюється, і ніщо не блокується; модель, яка обслуговує, самостійно застосовує інструкцію.",
       "streamingDisabledWarningTitle": "Потокова передача відключена для цього маршрутизатора",
       "streamingDisabledWarningBody": "Одне або більше правил налаштовані на блокування відповідей (ціль: відповідь або обидві). Оскільки вся відповідь повинна бути проінспектована перед прийняттям рішення про блокування, Routerly утримує відповідь повністю перед поверненням її клієнту. Потокова передача недоступна, коли активно правило блокування відповідей; клієнти отримуватимуть повну відповідь за один раз замість поступових фрагментів.",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiMode": "Режим",
+      "piiModeRedact": "Маскувати",
+      "piiModeReversible": "Зворотний",
+      "piiModeRedactHint": "Відповідності замінюються на фіксовану позначку і не можуть бути відновлені.",
+      "piiModeReversibleHint": "Відповідності замінюються на заповнювачі, такі як [EMAIL_1]; відповідь, яку ви отримуєте, містить оригінальні значення. Відповідність зберігається в пам’яті лише для одного запиту. Зображення, аудіо та файли не скануються, а маршрути Passthrough з verbatim відмовляють у запиті (422).",
+      "invalidRegexLines": "Недійсний регулярний вираз у рядку: {{lines}}",
+      "policyN": "Політика {{n}}",
+      "customPatterns": "Користувацькі шаблони (регекс, один на рядок)",
+      "patternsLabel": "Шаблони (по одному на рядок)",
+      "piiEntity": {
+        "EMAIL": "Адреса електронної пошти",
+        "PHONE": "Номер телефону",
+        "CREDIT_CARD": "Кредитна картка",
+        "SSN": "Номер соціального страхування",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "Запит",
+        "response": "Відповідь",
+        "inject": "Інжект"
+      },
+      "ruleType": {
+        "regex": "Регекс",
+        "semantic": "Семантичний",
+        "topic": "Тема",
+        "moderation": "Модерація"
+      },
+      "ruleTypeDesc": {
+        "regex": "Блокувати запити або відповіді, що відповідають регекс-шаблонам.",
+        "semantic": "Блокувати контент, що семантично схожий на надані приклади.",
+        "topic": "Підтримувати розмову в рамках дозволених тем, оцінювано LLM.",
+        "moderation": "Блокувати шкідливий контент за допомогою оцінки модерації LLM."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Назва ресурсу Azure",
@@ -633,7 +687,8 @@
       "value": "Значення заголовка",
       "stored": "Збережено – залиште порожнім, щоб не змінювати",
       "add": "Додати заголовок"
-    }
+    },
+    "notApplicable": "не застосовується"
   },
   "profile": {
     "header": {
@@ -2966,8 +3021,7 @@
         "minSamples": "Мінімальні виклики на варіант",
         "minSamplesHint": "Нижче цього, вкладка Metrics позначає порівняння як ще не завершене.",
         "rotation": "Обертання",
-        "stickyOn": "Липка на",
-        "stickyKey": "Липкий ключ"
+        "stickyOn": "Липка на"
       },
       "variants": {
         "title": "Варіанти",
@@ -2979,7 +3033,14 @@
         "weightAriaLabel": "Варіант {{index}} вага",
         "weightPlaceholder": "Вага",
         "removeTitle": "Видалити варіант {{index}}",
-        "add": "Додати варіант"
+        "add": "Додати варіант",
+        "columns": {
+          "label": "Мітка",
+          "router": "Router",
+          "weight": "Вага"
+        },
+        "empty": "Поки що немає варіантів.",
+        "remove": "Видалити варіант"
       },
       "judge": {
         "title": "Суддя",
@@ -3408,7 +3469,8 @@
     "subtitle": "Тестуйте моделі, порівнюйте відповіді та збережіть попередні налаштування підказок.",
     "mode": {
       "single": "Одинак",
-      "compare": "Порівняти"
+      "compare": "Порівняти",
+      "label": "Режим перегляду"
     },
     "token": {
       "label": "Токен:",
@@ -3481,7 +3543,11 @@
       "guardrailTokensTitle": "Токени судді охоронної системи",
       "stop": "Зупинити",
       "inputPlaceholder": "Надішліть те саме повідомлення обом моделям..."
-    }
+    },
+    "send": "Надіслати",
+    "showKey": "Показати ключ",
+    "hideKey": "Сховати ключ",
+    "messageLabel": "Повідомлення"
   },
   "help": {
     "title": "Довідка та підтримка",
@@ -4109,7 +4175,7 @@
       "fromProfile": "З профілю",
       "fromProfileHint": "Пов’язаний профіль «{{label}}» додає ці вимоги. Вони об’єднуються з власними вимогами роутера: застосовується найсуворіше поєднання.",
       "mergeNote": "Вимоги роутера та пов’язаного профілю об’єднуються; застосовується найсуворіша.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "Призначення, що не відповідає кожній вимозі, не отримує запити. Якщо жодне призначення не є придатним, роутер відповідає на всі запити помилкою (503). Перевірте відповідність нижче перед збереженням."
     },
     "eligibility": {
       "title": "Право на призначення",
@@ -4137,13 +4203,13 @@
         "ranking-decision": "Ранжування моделлю рішень"
       },
       "passthrough": "Переспрямування Passthrough ніколи не підходить, коли активні вимоги конфіденційності: використовується власний обліковий запис клієнта, тому Routerly не може знати його план, регіон або період збереження. Лише власні моделі цього роутера є придатними.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "Кожне призначення перевіряється на відповідність вищезазначеним вимогам за допомогою приватних заяв на його підключенні або моделі. Невідомі вимоги ніколи не задовольняють вимогу.",
+      "blockingTitle": "Жодне призначення не є придатним.",
+      "blocking": "Збережено так, роутер відмовляє у кожному запиті з помилкою (503). Заявіть відсутні вимоги на призначеннях нижче або послабте вимоги.",
+      "summary": "{{eligible}} із {{total}} призначень отримують запити.",
+      "otherExcluded": "{{count}} виключене(их) призначення(нь) з іншою роллю (routing, guardrail, semantic intent) втрачають лише цю функцію.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "Заявити вимоги"
     },
     "reason": {
       "retention_unknown": "Зберігання невідоме",
