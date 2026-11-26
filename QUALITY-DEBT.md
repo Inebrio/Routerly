@@ -343,3 +343,5 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Fixed with ROUT-829: `.badge` broke mid-word inside cells with `overflow-wrap: anywhere` (now `white-space: nowrap` in the shared rule); `mcpServers.form.label/id/titleEdit` were English in `ar`; the server form dropped a new environment variable with an empty value.
 - `routerly mcp-server list` (Address column) joins the arguments of a local server with spaces, so an empty argument or leading spaces are not visible (`show --json` is exact). Found by the test of return 3. Status: open.
 - Fixed with ROUT-829 (return 3): `mcpServers.form.commandChanged` in `it` and the Italian guide `docs/guides/mcp-gateway.it.md` named the button «Scopri strumenti» instead of «Rileva strumenti».
+
+- `ModelFormPage.test.tsx` «read-only without model:write: fieldset locked…» failed once in the full suite on a loaded devbox and passes alone (186/186). Good looks like: no timing assumption. Status: open (seen in ROUT-886).
