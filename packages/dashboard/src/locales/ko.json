@@ -2687,19 +2687,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "사용",
+        "disabled": "사용 안 함",
+        "new": "신규",
+        "unavailable": "사용할 수 없음",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "프로바이더에서 제공되지 않음"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "고아",
+        "orphanHint": "이 모델의 연결이 더 이상 없습니다. 라우팅할 수 없으므로 삭제하세요.",
         "usedBy": "사용처: {{routers}}",
-        "byTest": "테스트에서 감지됨"
+        "byTest": "테스트에서 감지됨",
+        "connection_disabled": "연결 사용 안 함",
+        "connectionDisabledHint": "이 모델의 연결이 비활성화되어 트래픽을 받지 않습니다. 연결을 활성화하세요."
       },
       "state": {
         "enable": "Enable",
@@ -4225,5 +4227,8 @@
     "noneVerified": "이 카탈로그에는 검증된 모델이 없어 제안되는 모델이 없습니다. 그래도 제공업체가 직접 제공하는 목록에서 모델을 추가할 수 있습니다.",
     "propose": "모델 제안",
     "syncNotVerified": "카탈로그 모델 {{count}}개가 검증되지 않아 제안되지 않았습니다."
+  },
+  "apiErrors": {
+    "model_not_selectable": "다음 모델은 트래픽을 받을 수 없습니다: {{models}}. 모델 페이지에서 활성화하거나 다른 모델을 선택하세요."
   }
 }

@@ -2687,19 +2687,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Povoleno",
+        "disabled": "Zakázáno",
+        "new": "Nový",
+        "unavailable": "Nedostupný",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "není dostupný u poskytovatele"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Osiřelý",
+        "orphanHint": "Připojení tohoto modelu již neexistuje. Nemůže směrovat: odeberte jej.",
         "usedBy": "Používají: {{routers}}",
-        "byTest": "zjištěno testem"
+        "byTest": "zjištěno testem",
+        "connection_disabled": "Připojení zakázáno",
+        "connectionDisabledHint": "Připojení tohoto modelu je zakázáno: nedostává žádný provoz. Povolte připojení."
       },
       "state": {
         "enable": "Enable",
@@ -4225,5 +4227,8 @@
     "noneVerified": "Tento katalog neobsahuje žádné ověřené modely: žádný model se nenabízí. Modely lze přesto přidat ze seznamu, který nabízí sám poskytovatel.",
     "propose": "Navrhnout model",
     "syncNotVerified": "{{count}} modelů katalogu není ověřeno a nebylo navrženo."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Tyto modely nemohou přijímat provoz: {{models}}. Povolte je v části Modely nebo vyberte jiné."
   }
 }

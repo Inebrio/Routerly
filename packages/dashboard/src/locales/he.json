@@ -2687,19 +2687,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "מופעל",
+        "disabled": "מושבת",
+        "new": "חדש",
+        "unavailable": "לא זמין",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "לא זמין אצל הספק"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "יתום",
+        "orphanHint": "החיבור של מודל זה כבר לא קיים. הוא לא יכול לנתב: הסר אותו.",
         "usedBy": "בשימוש על ידי: {{routers}}",
-        "byTest": "זוהה בבדיקה"
+        "byTest": "זוהה בבדיקה",
+        "connection_disabled": "החיבור מושבת",
+        "connectionDisabledHint": "החיבור של מודל זה מושבת: הוא לא מקבל תעבורה. הפעל את החיבור."
       },
       "state": {
         "enable": "Enable",
@@ -4225,5 +4227,8 @@
     "noneVerified": "בקטלוג זה אין מודלים מאומתים: לא מוצע אף מודל. עדיין אפשר להוסיף מודלים מהרשימה שהספק עצמו מציע.",
     "propose": "הצעת מודל",
     "syncNotVerified": "{{count}} מודלים בקטלוג אינם מאומתים ולא הוצעו."
+  },
+  "apiErrors": {
+    "model_not_selectable": "מודלים אלה אינם יכולים לקבל תעבורה: {{models}}. הפעל אותם בעמוד המודלים או בחר אחרים."
   }
 }

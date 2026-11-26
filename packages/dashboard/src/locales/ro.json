@@ -2687,19 +2687,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Activat",
+        "disabled": "Dezactivat",
+        "new": "Nou",
+        "unavailable": "Indisponibil",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "nu este disponibil la furnizor"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Orfan",
+        "orphanHint": "Conexiunea acestui model nu mai există. Nu poate ruta: eliminați-l.",
         "usedBy": "Folosit de: {{routers}}",
-        "byTest": "detectat de test"
+        "byTest": "detectat de test",
+        "connection_disabled": "Conexiune dezactivată",
+        "connectionDisabledHint": "Conexiunea acestui model este dezactivată: nu primește trafic. Activați conexiunea."
       },
       "state": {
         "enable": "Enable",
@@ -4225,5 +4227,8 @@
     "noneVerified": "Acest catalog nu are modele verificate: nu se propune niciun model. Puteți totuși adăuga modele din lista oferită chiar de furnizor.",
     "propose": "Propune un model",
     "syncNotVerified": "{{count}} modele din catalog nu sunt verificate și nu au fost propuse."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Aceste modele nu pot primi trafic: {{models}}. Activați-le în Modele sau alegeți altele."
   }
 }

@@ -2687,19 +2687,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "有効",
+        "disabled": "無効",
+        "new": "新規",
+        "unavailable": "利用不可",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "プロバイダーで利用できません"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "孤立",
+        "orphanHint": "このモデルの接続はもう存在しません。ルーティングできないため、削除してください。",
         "usedBy": "使用元: {{routers}}",
-        "byTest": "テストで検出"
+        "byTest": "テストで検出",
+        "connection_disabled": "接続が無効",
+        "connectionDisabledHint": "このモデルの接続は無効です。トラフィックを受け取りません。接続を有効にしてください。"
       },
       "state": {
         "enable": "Enable",
@@ -4225,5 +4227,8 @@
     "noneVerified": "このカタログには検証済みモデルがありません。提案されるモデルはありません。プロバイダー自身が提供する一覧からモデルを追加することは可能です。",
     "propose": "モデルを提案する",
     "syncNotVerified": "カタログのモデル {{count}} 件は未検証のため、提案されませんでした。"
+  },
+  "apiErrors": {
+    "model_not_selectable": "次のモデルはトラフィックを受け取れません: {{models}}。モデル画面で有効にするか、別のモデルを選んでください。"
   }
 }

@@ -2687,19 +2687,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Aktivert",
+        "disabled": "Deaktivert",
+        "new": "Ny",
+        "unavailable": "Ikke tilgjengelig",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "ikke tilgjengelig hos leverandøren"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Foreldreløs",
+        "orphanHint": "Tilkoblingen til denne modellen finnes ikke lenger. Den kan ikke rute: fjern den.",
         "usedBy": "Brukes av: {{routers}}",
-        "byTest": "oppdaget av testen"
+        "byTest": "oppdaget av testen",
+        "connection_disabled": "Tilkobling deaktivert",
+        "connectionDisabledHint": "Tilkoblingen til denne modellen er deaktivert: den mottar ingen trafikk. Aktiver tilkoblingen."
       },
       "state": {
         "enable": "Enable",
@@ -4225,5 +4227,8 @@
     "noneVerified": "Denne katalogen har ingen verifiserte modeller: ingen modell foreslås. Du kan likevel legge til modeller fra listen leverandøren selv tilbyr.",
     "propose": "Foreslå en modell",
     "syncNotVerified": "{{count}} katalogmodeller er ikke verifisert og ble ikke foreslått."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Disse modellene kan ikke motta trafikk: {{models}}. Aktiver dem under Modeller, eller velg andre."
   }
 }

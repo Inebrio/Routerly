@@ -2687,19 +2687,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "সক্রিয়",
+        "disabled": "নিষ্ক্রিয়",
+        "new": "নতুন",
+        "unavailable": "অনুপলব্ধ",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "প্রোভাইডারের কাছে উপলব্ধ নয়"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "অনাথ",
+        "orphanHint": "এই মডেলের সংযোগটি আর নেই। এটি রাউট করতে পারে না: এটি সরিয়ে দিন।",
         "usedBy": "ব্যবহারকারী: {{routers}}",
-        "byTest": "পরীক্ষায় শনাক্ত"
+        "byTest": "পরীক্ষায় শনাক্ত",
+        "connection_disabled": "সংযোগ নিষ্ক্রিয়",
+        "connectionDisabledHint": "এই মডেলের সংযোগ নিষ্ক্রিয়: এটি কোনো ট্রাফিক পায় না। সংযোগটি সক্রিয় করুন।"
       },
       "state": {
         "enable": "Enable",
@@ -4225,5 +4227,8 @@
     "noneVerified": "এই ক্যাটালগে কোনো যাচাইকৃত মডেল নেই: কোনো মডেল প্রস্তাব করা হচ্ছে না। তবুও প্রোভাইডার নিজে যে তালিকা দেয় সেখান থেকে মডেল যোগ করা যাবে।",
     "propose": "একটি মডেল প্রস্তাব করুন",
     "syncNotVerified": "ক্যাটালগের {{count}}টি মডেল যাচাই করা হয়নি এবং প্রস্তাব করা হয়নি।"
+  },
+  "apiErrors": {
+    "model_not_selectable": "এই মডেলগুলি ট্রাফিক পেতে পারে না: {{models}}। মডেল পৃষ্ঠায় এগুলি সক্রিয় করুন অথবা অন্যগুলি বেছে নিন।"
   }
 }

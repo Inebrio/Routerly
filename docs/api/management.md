@@ -171,20 +171,40 @@ Returns the verified, non-deprecated catalog models per provider (see [verified 
 
 ```
 GET /api/models
+GET /api/models?status=enabled
 ```
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `model:read`)
+
+`status` keeps only the models in that state: `enabled` (can receive traffic: this is the list of selectable models), `disabled`, `new` (loaded from the catalog, not yet enabled), `unavailable`, `connection_disabled`, `orphan` (connection deleted). A model has exactly one state; when several apply the order is `orphan`, `unavailable`, `connection_disabled`, `new`, `disabled`. Any other value is a `400` `validation_failed` on `status`.
 
 **Response `200`:** array of models, including those on disabled connections.
 Each entry includes `connectionId`; secret fields (`apiKey`, `cfClearance`,
 and the other provider-specific credential fields) are always redacted, use
 [Get Model API Key](#get-model-api-key) to read the plaintext key.
 There is no single-model `GET /api/models/:id`; read one model from this list.
+`connectionEnabled` is `false` when the model's connection is disabled (read only, never accepted on input).
 Each entry may also carry:
 - `catalogDefaults` (if model is in catalog): object with keys: `inputPerMillion`, `outputPerMillion`, `cachePerMillion`, `cacheWritePerMillion`, `pricingTiers`, `contextWindow`, `capabilities`, `capabilitySources` (official page URL per capability, absent when not declared) (whichever were synced from the catalog)
 - `fieldOverrides` (if any): object with field names as keys, all values set to `true`
 - `conformance` (if the model was checked): see [Run Model Conformance](#run-model-conformance)
 - `verifiedCapabilities`, `verifiedAt` (if the model was checked): shortcuts for `conformance.verified` and `conformance.verifiedAt`
+
+### Selecting a model: `model_not_selectable`
+
+A write that **adds** a model which cannot receive traffic (not in state `enabled`) is refused with `400`:
+
+```json
+{
+  "error": "model_not_selectable",
+  "message": "Model \"openai/gpt-5.1\" cannot be selected: it is disabled. Enable it in Models (routerly model enable openai/gpt-5.1) or choose another model.",
+  "fields": [{ "path": "models[1].modelId", "message": "model disabled", "modelId": "openai/gpt-5.1", "status": "disabled" }]
+}
+```
+
+It applies to `POST /api/routers`, `PUT /api/routers/:id`, `PATCH /api/routers/:id/guardrails`, `PUT /api/routers/:id/tokens/:tokenId`, `POST /api/profiles`, `PATCH /api/profiles/:id`, `POST /api/experiments` and `PATCH /api/experiments/:id`: targets, policy and fallback models, ranking decision model, security rules, Compactor, Rewrite, call configuration, token restrictions and experiment judge. `status` is one of the states of [List Models](#list-models).
+
+The rule is per resource: a model the saved router, profile or experiment already holds anywhere is accepted, so saving it unchanged, reordering and removing always work. A new resource refuses every such model. The passthrough entry is exempt. Assigning a saved profile to a router (`PUT /api/routers/:id/profiles`) and cloning a profile (`POST /api/profiles/clone`) are not checked.
 
 ### Create Model
 
@@ -754,6 +774,7 @@ POST /api/profiles
   Required when `rankingAlgorithm` is `decision-model`; the models must be
   decision models, without repeats (`400` otherwise)
 - `privacyRequirements`: `routing` only, see [Privacy requirements](#privacy-requirements-router-and-profile-field)
+- `baseId`: optional, the profile (same `kind`, built-ins included) this one is a copy of. Models the source already holds are accepted even if they can no longer receive traffic (see [`model_not_selectable`](#selecting-a-model-model_not_selectable)); not stored. An unknown id or another kind is a `400` `validation_failed` on `baseId`
 - everything else is optional and defaults to an empty configuration, so
   `{ "kind": "security", "label": "Empty" }` is a valid body that can be filled
   in later with [Update Profile](#update-profile)

@@ -2687,19 +2687,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "இயக்கப்பட்டது",
+        "disabled": "முடக்கப்பட்டது",
+        "new": "புதியது",
+        "unavailable": "கிடைக்கவில்லை",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "ப்ரொவைடரில் கிடைக்கவில்லை"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "அனாதை",
+        "orphanHint": "இந்த மாதிரியின் இணைப்பு இனி இல்லை. இதனால் வழிநடத்த முடியாது: இதை அகற்றவும்.",
         "usedBy": "பயன்படுத்தப்படுகிறது: {{routers}}",
-        "byTest": "சோதனையில் கண்டறியப்பட்டது"
+        "byTest": "சோதனையில் கண்டறியப்பட்டது",
+        "connection_disabled": "இணைப்பு முடக்கப்பட்டது",
+        "connectionDisabledHint": "இந்த மாதிரியின் இணைப்பு முடக்கப்பட்டுள்ளது: இது எந்தப் போக்குவரத்தையும் பெறாது. இணைப்பை இயக்கவும்."
       },
       "state": {
         "enable": "Enable",
@@ -4225,5 +4227,8 @@
     "noneVerified": "இந்தப் பட்டியலில் சரிபார்க்கப்பட்ட மாடல்கள் இல்லை: எந்த மாடலும் பரிந்துரைக்கப்படவில்லை. இருந்தாலும் வழங்குநர் தானே வழங்கும் பட்டியலிலிருந்து மாடல்களைச் சேர்க்கலாம்.",
     "propose": "மாடலைப் பரிந்துரைக்கவும்",
     "syncNotVerified": "பட்டியலின் {{count}} மாடல்கள் சரிபார்க்கப்படவில்லை, அவை பரிந்துரைக்கப்படவில்லை."
+  },
+  "apiErrors": {
+    "model_not_selectable": "இந்த மாதிரிகள் போக்குவரத்தைப் பெற முடியாது: {{models}}. மாதிரிகள் பக்கத்தில் அவற்றை இயக்கவும் அல்லது வேறு தேர்ந்தெடுக்கவும்."
   }
 }

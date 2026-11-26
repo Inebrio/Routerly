@@ -2699,7 +2699,9 @@
         "orphan": "Orfano",
         "orphanHint": "La connessione di questo modello non esiste più. Non può instradare: rimuovilo.",
         "usedBy": "Usato da: {{routers}}",
-        "byTest": "rilevato dal test"
+        "byTest": "rilevato dal test",
+        "connection_disabled": "Connessione disabilitata",
+        "connectionDisabledHint": "La connessione di questo modello è disabilitata: non riceve traffico. Riattiva la connessione."
       },
       "state": {
         "enable": "Abilita",
@@ -4225,5 +4227,8 @@
     "noneVerified": "Questo catalogo non contiene modelli verificati: nessun modello viene proposto. Puoi comunque aggiungere i modelli dall'elenco che il provider stesso offre.",
     "propose": "Proponi un modello",
     "syncNotVerified": "{{count}} modelli del catalogo non sono verificati e non sono stati proposti."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Questi modelli non possono ricevere traffico: {{models}}. Riattivali in Modelli o scegline altri."
   }
 }

@@ -2699,7 +2699,9 @@
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
         "usedBy": "Used by: {{routers}}",
-        "byTest": "detected by a test"
+        "byTest": "detected by a test",
+        "connection_disabled": "Connection disabled",
+        "connectionDisabledHint": "The connection of this model is disabled: it receives no traffic. Enable the connection."
       },
       "state": {
         "enable": "Enable",
@@ -4224,5 +4226,8 @@
     "noneVerified": "This catalog has no verified models: no model is proposed. Models can still be added from the list the provider itself offers.",
     "propose": "Propose a model",
     "syncNotVerified": "{{count}} catalog models are not verified and were not proposed."
+  },
+  "apiErrors": {
+    "model_not_selectable": "These models cannot receive traffic: {{models}}. Enable them in Models or choose others."
   }
 }

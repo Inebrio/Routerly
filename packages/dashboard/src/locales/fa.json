@@ -2687,19 +2687,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "فعال",
+        "disabled": "غیرفعال",
+        "new": "جدید",
+        "unavailable": "در دسترس نیست",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "در ارائه‌دهنده در دسترس نیست"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "یتیم",
+        "orphanHint": "اتصال این مدل دیگر وجود ندارد. نمی‌تواند مسیریابی کند: آن را حذف کنید.",
         "usedBy": "استفاده شده توسط: {{routers}}",
-        "byTest": "شناسایی‌شده با آزمون"
+        "byTest": "شناسایی‌شده با آزمون",
+        "connection_disabled": "اتصال غیرفعال است",
+        "connectionDisabledHint": "اتصال این مدل غیرفعال است: هیچ ترافیکی دریافت نمی‌کند. اتصال را فعال کنید."
       },
       "state": {
         "enable": "Enable",
@@ -4225,5 +4227,8 @@
     "noneVerified": "این کاتالوگ مدل تأییدشده‌ای ندارد: هیچ مدلی پیشنهاد نمی‌شود. همچنان می‌توانید مدل‌ها را از فهرستی که خود ارائه‌دهنده ارائه می‌دهد اضافه کنید.",
     "propose": "پیشنهاد یک مدل",
     "syncNotVerified": "{{count}} مدل کاتالوگ تأیید نشده‌اند و پیشنهاد نشدند."
+  },
+  "apiErrors": {
+    "model_not_selectable": "این مدل‌ها نمی‌توانند ترافیک دریافت کنند: {{models}}. آن‌ها را در بخش مدل‌ها فعال کنید یا مدل دیگری انتخاب کنید."
   }
 }

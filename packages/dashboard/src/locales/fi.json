@@ -2687,19 +2687,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Käytössä",
+        "disabled": "Pois käytöstä",
+        "new": "Uusi",
+        "unavailable": "Ei saatavilla",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "ei saatavilla palveluntarjoajalta"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Orpo",
+        "orphanHint": "Tämän mallin yhteyttä ei enää ole. Se ei voi reitittää: poista se.",
         "usedBy": "Käyttävät: {{routers}}",
-        "byTest": "testin havaitsema"
+        "byTest": "testin havaitsema",
+        "connection_disabled": "Yhteys pois käytöstä",
+        "connectionDisabledHint": "Tämän mallin yhteys on pois käytöstä: se ei saa liikennettä. Ota yhteys käyttöön."
       },
       "state": {
         "enable": "Enable",
@@ -4225,5 +4227,8 @@
     "noneVerified": "Tässä luettelossa ei ole vahvistettuja malleja: yhtään mallia ei ehdoteta. Malleja voi silti lisätä palveluntarjoajan itse tarjoamasta luettelosta.",
     "propose": "Ehdota mallia",
     "syncNotVerified": "{{count}} luettelon mallia ei ole vahvistettu, eikä niitä ehdotettu."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Nämä mallit eivät voi vastaanottaa liikennettä: {{models}}. Ota ne käyttöön Mallit-sivulla tai valitse muut."
   }
 }

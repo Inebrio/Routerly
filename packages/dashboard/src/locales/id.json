@@ -2687,19 +2687,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Aktif",
+        "disabled": "Nonaktif",
+        "new": "Baru",
+        "unavailable": "Tidak tersedia",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "tidak tersedia di penyedia"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Yatim",
+        "orphanHint": "Koneksi model ini sudah tidak ada. Model tidak dapat merutekan: hapus.",
         "usedBy": "Digunakan oleh: {{routers}}",
-        "byTest": "terdeteksi oleh uji"
+        "byTest": "terdeteksi oleh uji",
+        "connection_disabled": "Koneksi nonaktif",
+        "connectionDisabledHint": "Koneksi model ini dinonaktifkan: model tidak menerima trafik. Aktifkan koneksinya."
       },
       "state": {
         "enable": "Enable",
@@ -4225,5 +4227,8 @@
     "noneVerified": "Katalog ini tidak memiliki model terverifikasi: tidak ada model yang diusulkan. Model tetap dapat ditambahkan dari daftar yang ditawarkan penyedia itu sendiri.",
     "propose": "Usulkan model",
     "syncNotVerified": "{{count}} model katalog belum diverifikasi dan tidak diusulkan."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Model berikut tidak dapat menerima trafik: {{models}}. Aktifkan di halaman Model atau pilih yang lain."
   }
 }

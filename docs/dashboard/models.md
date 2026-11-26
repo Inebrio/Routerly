@@ -20,7 +20,7 @@ Health status is shown inline in the same table as configuration. The **Health**
 ### Filtering and Search
 
 - **Provider filter** -- dropdown to show models for a single provider (OpenAI, Anthropic, Ollama, etc.) or all providers.
-- **Status filter** -- Enabled, Disabled, New, Unavailable, Orphan.
+- **Status filter** -- Enabled, Disabled, New, Unavailable, Connection disabled, Orphan. Each model has one state, the same shown by its badge and by `routerly model list --status`. **Connection disabled** means the model itself is on but its connection is off, so it receives no traffic; **Enabled** lists only models that can receive traffic. Saving a router, profile or experiment that adds a model in any other state is refused with a message naming the model and the state.
 - **Type filter** -- chat, embedding, realtime, audio, image... (only the types present).
 - **Search** -- text search by model ID, filtered live as you type.
 

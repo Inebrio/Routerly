@@ -2687,19 +2687,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "فعال",
+        "disabled": "غیر فعال",
+        "new": "نیا",
+        "unavailable": "دستیاب نہیں",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "پرووائیڈر پر دستیاب نہیں"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "لاوارث",
+        "orphanHint": "اس ماڈل کا کنکشن اب موجود نہیں۔ یہ روٹ نہیں کر سکتا: اسے ہٹا دیں۔",
         "usedBy": "استعمال کنندہ: {{routers}}",
-        "byTest": "ٹیسٹ نے شناخت کیا"
+        "byTest": "ٹیسٹ نے شناخت کیا",
+        "connection_disabled": "کنکشن غیر فعال",
+        "connectionDisabledHint": "اس ماڈل کا کنکشن غیر فعال ہے: اسے کوئی ٹریفک نہیں ملتی۔ کنکشن فعال کریں۔"
       },
       "state": {
         "enable": "Enable",
@@ -4225,5 +4227,8 @@
     "noneVerified": "اس کیٹلاگ میں کوئی تصدیق شدہ ماڈل نہیں ہے: کوئی ماڈل تجویز نہیں کیا جاتا۔ پھر بھی فراہم کنندہ کی اپنی پیش کردہ فہرست سے ماڈلز شامل کیے جا سکتے ہیں۔",
     "propose": "ماڈل تجویز کریں",
     "syncNotVerified": "کیٹلاگ کے {{count}} ماڈلز کی تصدیق نہیں ہوئی اور انہیں تجویز نہیں کیا گیا۔"
+  },
+  "apiErrors": {
+    "model_not_selectable": "یہ ماڈلز ٹریفک وصول نہیں کر سکتے: {{models}}۔ انہیں ماڈلز میں فعال کریں یا دوسرے منتخب کریں۔"
   }
 }
