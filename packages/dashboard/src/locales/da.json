@@ -217,7 +217,8 @@
         "fairness": "Fairness-politik",
         "cheapest": "Billigst-politik",
         "model-preference": "Modelpræferencepolitik",
-        "quota-first": "Quota-first-politik"
+        "quota-first": "Quota-first-politik",
+        "decision": "Beslutningspolitik"
       },
       "descriptions": {
         "context": "Bedømmer modeller baseret på tilgængeligt kontekstvindue. Giver 0 til modeller, hvis kontekstvindue er mindre end den estimerede forespørgselslængde, hvilket forhindrer afkortningsfejl.",
@@ -231,7 +232,8 @@
         "budget-remaining": "Bedømmer modeller baseret på resterende budgetmargin over alle konfigurerede grænser. Foretrækker modeller med mere plads, før deres tærskler nås, hvilket spreder forbruget proaktivt.",
         "semantic-intent": "Klassificerer forespørgslen efter semantisk hensigt ved brug af embeddings og begrænser derefter kandidatpuljen til de modeller, der er tilknyttet den hensigt. Sikre match filtrerer puljen hårdt; tvetydige match sammenlægger de to bedste puljer; ukendte forespørgsler lader alle kandidater passere igennem.",
         "model-preference": "Når klienten anmoder om en specifik model (ikke routerly/ada), tildeles den model en konfigurerbar bonusscore. Når ingen præference udtrykkes, afstår politikken. Placeringen i listen styrer, hvor meget præferencen vægter mod andre politikker.",
-        "quota-first": "Foretrækker modeller, hvis forbindelse stadig har gratis kvote. Når den er brugt op, får modellen basisscoren eller forsøges kun som sidste udvej."
+        "quota-first": "Foretrækker modeller, hvis forbindelse stadig har gratis kvote. Når den er brugt op, får modellen basisscoren eller forsøges kun som sidste udvej.",
+        "decision": "En beslutningsmodel vurderer hver kandidat i forhold til forespørgslen. Er den usikker eller svarer den ikke, griber politikken ikke ind."
       },
       "selectModel": "Vælg model",
       "context": {
@@ -259,7 +261,12 @@
         "minSamples": "Minimum antal prøver",
         "pseudoCounts": "Pseudotællinger",
         "yes": "ja",
-        "no": "nej"
+        "no": "nej",
+        "mode": "Tilstand",
+        "modeModels": "Modeller",
+        "model": "Model",
+        "timeoutMs": "Vent højst (ms)",
+        "minConfidence": "Mindste sikkerhed"
       },
       "quotaFirst": {
         "onExhausted": "Når den gratis kvote er opbrugt",
@@ -267,6 +274,14 @@
         "exclude": "Brug kun som sidste udvej",
         "base": "Basescore",
         "baseScore": "Basescore (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Når klienten vælger en model",
+        "prefer": "Foretræk den",
+        "only": "Brug kun den",
+        "preferHint": "Modellen får en bonus; andre politikker kan stadig vælge en anden.",
+        "onlyHint": "Kun den model bruges, og ingen andre politikker kører; et navn, der ikke findes i routeren, giver 404.",
+        "requiredSetting": "Kun klientens model"
       }
     },
     "securityRules": {
@@ -570,6 +585,12 @@
       "primary": "primær",
       "reserveLabel": "reserve {{n}}",
       "remove": "Fjern model"
+    },
+    "headerRows": {
+      "name": "Headernavn",
+      "value": "Headerværdi",
+      "stored": "Gemt – lad stå tomt for at beholde",
+      "add": "Tilføj header"
     }
   },
   "profile": {
@@ -1258,7 +1279,6 @@
         "sampleRateHint": "1 eksporterer hver forespørgsel, 0,1 én ud af ti."
       },
       "optional": "(valgfrit)",
-      "headersHint": "(valgfrit, én pr. linje: Key: Value)",
       "fields": {
         "prometheus": {
           "bearerToken": "Bearer Token",
@@ -1305,20 +1325,64 @@
         "loadFailed": "Kunne ikke indlæse integrationer",
         "updateFailed": "Kunne ikke opdatere integration",
         "saveFailed": "Kunne ikke gemme integration",
-        "deleteFailed": "Kunne ikke slette integration"
+        "deleteFailed": "Kunne ikke slette integration",
+        "notFound": "Denne integration findes ikke eller er blevet slettet."
       },
       "empty": "Ingen integrationer konfigureret endnu.",
       "enabled": "Aktiveret",
       "testing": "Tester…",
       "test": "Test",
-      "removeConfirm": "Fjern?",
-      "remove": "Fjern",
-      "cancel": "Annuller",
-      "removeTooltip": "Fjern integration",
       "saving": "Gemmer…",
       "save": "Gem",
       "addButton": "Tilføj integration",
-      "noPermission": "Du har ikke tilladelse til at se integrationer."
+      "noPermission": "Du har ikke tilladelse til at se integrationer.",
+      "intro": "Send Routerlys målinger og sporinger af forespørgsler til dine overvågningsværktøjer.",
+      "columns": {
+        "type": "Type",
+        "destination": "Destination",
+        "traces": "Sporinger",
+        "state": "Tilstand"
+      },
+      "notInUse": "Bruges ikke: /metrics bruger den første Prometheus-integration.",
+      "tracesState": {
+        "on": "Til ({{percent}} %)",
+        "off": "Fra",
+        "unavailable": "Ikke tilgængelige"
+      },
+      "confirmDelete": "Slet {{type}}-integrationen til {{destination}}? Routerly holder op med at sende data dertil.",
+      "form": {
+        "pickTitle": "Tilføj en integration",
+        "pickSubtitle": "Vælg, hvor dataene skal sendes hen.",
+        "titleNew": "Ny {{type}}-integration",
+        "alreadyConfigured": "Allerede konfigureret.",
+        "openExisting": "Åbn den",
+        "testSaved": "Gem ændringerne for at teste dem: testen bruger den gemte konfiguration.",
+        "willBeRemoved": "Fjernes, når du gemmer",
+        "undo": "Fortryd"
+      },
+      "testResult": {
+        "metrics_enabled": "Prometheus-endepunktet for målinger er slået til.",
+        "disabled": "Denne integration er slået fra.",
+        "reachable": "Destinationen svarede.",
+        "accepted": "Destinationen accepterede en testskrivning.",
+        "key_valid": "API-nøglen er gyldig.",
+        "key_invalid": "API-nøglen er ikke gyldig.",
+        "unauthorized": "Tokenet er ikke gyldigt.",
+        "forbidden": "Tokenet har ikke skrivetilladelse til denne bucket.",
+        "not_found": "Organisationen “{{org}}” eller bucketten “{{bucket}}” blev ikke fundet.",
+        "http_error": "Destinationen svarede med HTTP {{status}}.",
+        "timeout": "Intet svar i tide.",
+        "unreachable": "Destinationen kan ikke nås.",
+        "unknown": "Testen sluttede med et ukendt resultat."
+      },
+      "edit": "Rediger",
+      "enable": "Slå til",
+      "disable": "Slå fra",
+      "delete": "Slet",
+      "state": {
+        "enabled": "Til",
+        "disabled": "Fra"
+      }
     },
     "catalog": {
       "moveUp": "Flyt op",
@@ -4145,10 +4209,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",

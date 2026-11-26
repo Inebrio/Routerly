@@ -217,7 +217,8 @@
         "fairness": "Política de equidad",
         "cheapest": "Política de menor costo",
         "model-preference": "Política de preferencia de modelo",
-        "quota-first": "Política quota-first"
+        "quota-first": "Política quota-first",
+        "decision": "Política de decisión"
       },
       "descriptions": {
         "context": "Puntúa los modelos según la ventana de contexto disponible. Asigna 0 a los modelos cuya ventana de contexto es más pequeña que la longitud estimada de la solicitud, evitando errores de truncamiento.",
@@ -231,7 +232,8 @@
         "budget-remaining": "Puntúa los modelos según el margen de presupuesto restante en todos los límites configurados. Prefiere los modelos con más margen antes de alcanzar sus umbrales, distribuyendo el consumo de forma proactiva.",
         "semantic-intent": "Clasifica la solicitud por intención semántica usando incrustaciones y luego restringe el grupo de candidatos a los modelos asignados a esa intención. Las coincidencias seguras filtran el grupo; las ambiguas combinan los dos mejores grupos; las desconocidas dejan pasar todos los candidatos.",
         "model-preference": "Cuando el cliente solicita un modelo específico (no routerly/ada), otorga una bonificación configurable a ese modelo. Cuando no se expresa preferencia, la política se abstiene. La posición en la lista controla cuánto pesa la preferencia frente a otras políticas.",
-        "quota-first": "Prefiere los modelos cuya conexión aún tiene cuota gratuita. Al agotarse, el modelo recibe la puntuación base o se intenta solo como último recurso."
+        "quota-first": "Prefiere los modelos cuya conexión aún tiene cuota gratuita. Al agotarse, el modelo recibe la puntuación base o se intenta solo como último recurso.",
+        "decision": "Un modelo de decisión puntúa cada candidato para la solicitud. Si no está seguro o no responde, la política no interviene."
       },
       "selectModel": "Seleccionar modelo",
       "context": {
@@ -259,7 +261,12 @@
         "minSamples": "Muestras mínimas",
         "pseudoCounts": "Pseudoconteos",
         "yes": "sí",
-        "no": "no"
+        "no": "no",
+        "mode": "Modo",
+        "modeModels": "Modelos",
+        "model": "Modelo",
+        "timeoutMs": "Esperar como máximo (ms)",
+        "minConfidence": "Confianza mínima"
       },
       "quotaFirst": {
         "onExhausted": "Cuando la cuota gratuita se agota",
@@ -267,6 +274,14 @@
         "exclude": "Usar solo como último recurso",
         "base": "Puntuación base",
         "baseScore": "Puntuación base (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Cuando el cliente elige un modelo",
+        "prefer": "Preferirlo",
+        "only": "Usar solo ese",
+        "preferHint": "Ese modelo recibe una bonificación; otras políticas aún pueden elegir otro.",
+        "onlyHint": "Solo responde ese modelo y no se ejecutan otras políticas; un nombre que no está en el router da 404.",
+        "requiredSetting": "Solo el modelo del cliente"
       }
     },
     "securityRules": {
@@ -570,6 +585,12 @@
       "primary": "principal",
       "reserveLabel": "reserva {{n}}",
       "remove": "Eliminar modelo"
+    },
+    "headerRows": {
+      "name": "Nombre de cabecera",
+      "value": "Valor de cabecera",
+      "stored": "Guardado: déjalo vacío para conservarlo",
+      "add": "Añadir cabecera"
     }
   },
   "profile": {
@@ -1258,7 +1279,6 @@
         "sampleRateHint": "1 exporta cada solicitud, 0.1 una de cada diez."
       },
       "optional": "(opcional)",
-      "headersHint": "(opcional, uno por línea: Clave: Valor)",
       "fields": {
         "prometheus": {
           "bearerToken": "Token Bearer",
@@ -1305,20 +1325,64 @@
         "loadFailed": "No se pudieron cargar las integraciones",
         "updateFailed": "No se pudo actualizar la integración",
         "saveFailed": "No se pudo guardar la integración",
-        "deleteFailed": "No se pudo eliminar la integración"
+        "deleteFailed": "No se pudo eliminar la integración",
+        "notFound": "Esta integración no existe o se ha eliminado."
       },
       "empty": "Aún no hay integraciones configuradas.",
       "enabled": "Activada",
       "testing": "Probando…",
       "test": "Probar",
-      "removeConfirm": "¿Eliminar?",
-      "remove": "Eliminar",
-      "cancel": "Cancelar",
-      "removeTooltip": "Eliminar integración",
       "saving": "Guardando…",
       "save": "Guardar",
       "addButton": "Añadir integración",
-      "noPermission": "No tienes permiso para ver las integraciones."
+      "noPermission": "No tienes permiso para ver las integraciones.",
+      "intro": "Envía las métricas de Routerly y las trazas de las solicitudes a tus herramientas de monitorización.",
+      "columns": {
+        "type": "Tipo",
+        "destination": "Destino",
+        "traces": "Trazas",
+        "state": "Estado"
+      },
+      "notInUse": "Sin uso: /metrics usa la primera integración de Prometheus.",
+      "tracesState": {
+        "on": "Activas ({{percent}} %)",
+        "off": "Desactivadas",
+        "unavailable": "No disponibles"
+      },
+      "confirmDelete": "¿Eliminar la integración {{type}} hacia {{destination}}? Routerly deja de enviarle datos.",
+      "form": {
+        "pickTitle": "Añadir una integración",
+        "pickSubtitle": "Elige adónde enviar los datos.",
+        "titleNew": "Nueva integración {{type}}",
+        "alreadyConfigured": "Ya configurada.",
+        "openExisting": "Abrirla",
+        "testSaved": "Guarda los cambios para probarlos: la prueba usa la configuración guardada.",
+        "willBeRemoved": "Se eliminará al guardar",
+        "undo": "Deshacer"
+      },
+      "testResult": {
+        "metrics_enabled": "El endpoint de métricas de Prometheus está activo.",
+        "disabled": "Esta integración está desactivada.",
+        "reachable": "El destino ha respondido.",
+        "accepted": "El destino ha aceptado una escritura de prueba.",
+        "key_valid": "La clave API es válida.",
+        "key_invalid": "La clave API no es válida.",
+        "unauthorized": "El token no es válido.",
+        "forbidden": "El token no tiene permiso de escritura en este bucket.",
+        "not_found": "No se encontró la organización “{{org}}” o el bucket “{{bucket}}”.",
+        "http_error": "El destino respondió con HTTP {{status}}.",
+        "timeout": "Sin respuesta a tiempo.",
+        "unreachable": "No se puede acceder al destino.",
+        "unknown": "La prueba terminó con un resultado no reconocido."
+      },
+      "edit": "Editar",
+      "enable": "Activar",
+      "disable": "Desactivar",
+      "delete": "Eliminar",
+      "state": {
+        "enabled": "Activa",
+        "disabled": "Desactivada"
+      }
     },
     "catalog": {
       "moveUp": "Subir",
@@ -4145,10 +4209,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",

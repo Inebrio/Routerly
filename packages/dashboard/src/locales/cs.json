@@ -217,7 +217,8 @@
         "fairness": "Politika spravedlivosti",
         "cheapest": "Politika nejlevnějšího",
         "model-preference": "Politika preference modelu",
-        "quota-first": "Politika quota-first"
+        "quota-first": "Politika quota-first",
+        "decision": "Rozhodovací politika"
       },
       "descriptions": {
         "context": "Hodnotí modely na základě dostupného kontextového okna. Přiřadí 0 modelům, jejichž kontextové okno je menší než odhadovaná délka požadavku, čímž se předchází chybám z oříznutí.",
@@ -231,7 +232,8 @@
         "budget-remaining": "Hodnotí modely na základě zbývající rezervy rozpočtu ve všech nastavených limitech. Preferuje modely s větší rezervou před dosažením prahové hodnoty, čímž proaktivně rozkládá spotřebu.",
         "semantic-intent": "Klasifikuje požadavek podle sémantického záměru pomocí embeddingů, poté omezí pool kandidátů na modely mapované na tento záměr. Jisté shody pool tvrdě filtrují; nejednoznačné shody sloučí dva nejlepší pooly; neznámé požadavky propustí všechny kandidáty.",
         "model-preference": "Když klient požaduje konkrétní model (nikoli routerly/ada), udělí tomuto modelu konfigurovatelný bonus ke skóre. Když není vyjádřena žádná preference, politika se zdrží hlasování. Pozice v seznamu určuje, jak velkou váhu má preference oproti ostatním politikám.",
-        "quota-first": "Upřednostňuje modely, jejichž připojení má ještě bezplatnou kvótu. Po vyčerpání dostane model základní skóre nebo se zkusí jen jako poslední možnost."
+        "quota-first": "Upřednostňuje modely, jejichž připojení má ještě bezplatnou kvótu. Po vyčerpání dostane model základní skóre nebo se zkusí jen jako poslední možnost.",
+        "decision": "Rozhodovací model hodnotí každého kandidáta vzhledem k požadavku. Pokud si není jistý nebo neodpoví, politika nezasahuje."
       },
       "selectModel": "Vybrat model",
       "context": {
@@ -259,7 +261,12 @@
         "minSamples": "Minimální počet vzorků",
         "pseudoCounts": "Pseudopočty",
         "yes": "ano",
-        "no": "ne"
+        "no": "ne",
+        "mode": "Režim",
+        "modeModels": "Modely",
+        "model": "Model",
+        "timeoutMs": "Čekat maximálně (ms)",
+        "minConfidence": "Minimální jistota"
       },
       "quotaFirst": {
         "onExhausted": "Když je bezplatná kvóta vyčerpána",
@@ -267,6 +274,14 @@
         "exclude": "Použít jen jako poslední možnost",
         "base": "Základní skóre",
         "baseScore": "Základní skóre (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Když klient zvolí model",
+        "prefer": "Upřednostnit ho",
+        "only": "Použít jen ten",
+        "preferHint": "Tento model dostane bonus; ostatní zásady mohou přesto vybrat jiný.",
+        "onlyHint": "Obsluhuje jen tento model a žádné další zásady neběží; název, který v routeru není, dostane 404.",
+        "requiredSetting": "Jen model klienta"
       }
     },
     "securityRules": {
@@ -570,6 +585,12 @@
       "primary": "hlavní",
       "reserveLabel": "záloha {{n}}",
       "remove": "Odebrat model"
+    },
+    "headerRows": {
+      "name": "Název hlavičky",
+      "value": "Hodnota hlavičky",
+      "stored": "Uloženo – ponechte prázdné pro zachování",
+      "add": "Přidat hlavičku"
     }
   },
   "profile": {
@@ -1258,7 +1279,6 @@
         "sampleRateHint": "1 exportuje každý požadavek, 0,1 jeden z deseti."
       },
       "optional": "(volitelné)",
-      "headersHint": "(volitelné, jeden na řádek: Klíč: Hodnota)",
       "fields": {
         "prometheus": {
           "bearerToken": "Bearer token",
@@ -1305,20 +1325,64 @@
         "loadFailed": "Nepodařilo se načíst integrace",
         "updateFailed": "Nepodařilo se aktualizovat integraci",
         "saveFailed": "Nepodařilo se uložit integraci",
-        "deleteFailed": "Nepodařilo se smazat integraci"
+        "deleteFailed": "Nepodařilo se smazat integraci",
+        "notFound": "Tato integrace neexistuje nebo byla smazána."
       },
       "empty": "Zatím nejsou nastaveny žádné integrace.",
       "enabled": "Povoleno",
       "testing": "Testuje se…",
       "test": "Test",
-      "removeConfirm": "Odstranit?",
-      "remove": "Odstranit",
-      "cancel": "Zrušit",
-      "removeTooltip": "Odstranit integraci",
       "saving": "Ukládá se…",
       "save": "Uložit",
       "addButton": "Přidat integraci",
-      "noPermission": "Nemáte oprávnění zobrazit integrace."
+      "noPermission": "Nemáte oprávnění zobrazit integrace.",
+      "intro": "Odesílejte metriky Routerly a trasování požadavků do svých monitorovacích nástrojů.",
+      "columns": {
+        "type": "Typ",
+        "destination": "Cíl",
+        "traces": "Trasování",
+        "state": "Stav"
+      },
+      "notInUse": "Nepoužívá se: /metrics používá první integraci Prometheus.",
+      "tracesState": {
+        "on": "Zapnuto ({{percent}} %)",
+        "off": "Vypnuto",
+        "unavailable": "Není k dispozici"
+      },
+      "confirmDelete": "Smazat integraci {{type}} do {{destination}}? Routerly do ní přestane posílat data.",
+      "form": {
+        "pickTitle": "Přidat integraci",
+        "pickSubtitle": "Vyberte, kam posílat data.",
+        "titleNew": "Nová integrace {{type}}",
+        "alreadyConfigured": "Již nastaveno.",
+        "openExisting": "Otevřít",
+        "testSaved": "Uložte změny, abyste je mohli otestovat: test používá uloženou konfiguraci.",
+        "willBeRemoved": "Po uložení bude odstraněno",
+        "undo": "Vrátit zpět"
+      },
+      "testResult": {
+        "metrics_enabled": "Koncový bod metrik Prometheus je zapnutý.",
+        "disabled": "Tato integrace je vypnutá.",
+        "reachable": "Cíl odpověděl.",
+        "accepted": "Cíl přijal testovací zápis.",
+        "key_valid": "Klíč API je platný.",
+        "key_invalid": "Klíč API není platný.",
+        "unauthorized": "Token není platný.",
+        "forbidden": "Token nemá oprávnění k zápisu do tohoto bucketu.",
+        "not_found": "Organizace „{{org}}“ nebo bucket „{{bucket}}“ nenalezeny.",
+        "http_error": "Cíl odpověděl HTTP {{status}}.",
+        "timeout": "Odpověď nepřišla včas.",
+        "unreachable": "Cíl není dostupný.",
+        "unknown": "Test skončil nerozpoznaným výsledkem."
+      },
+      "edit": "Upravit",
+      "enable": "Zapnout",
+      "disable": "Vypnout",
+      "delete": "Smazat",
+      "state": {
+        "enabled": "Zapnuto",
+        "disabled": "Vypnuto"
+      }
     },
     "catalog": {
       "moveUp": "Posunout nahoru",
@@ -4145,10 +4209,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",

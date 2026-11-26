@@ -217,7 +217,8 @@
         "fairness": "Rättvissprincip",
         "cheapest": "Billigaste prancip",
         "model-preference": "Modellpreferensprincip",
-        "quota-first": "Quota-first-policy"
+        "quota-first": "Quota-first-policy",
+        "decision": "Beslutspolicy"
       },
       "descriptions": {
         "context": "Poängsätter modeller baserat på tillgänglig kontextfönster. Tilldelar 0 till modeller vars kontextfönster är mindre än den beräknade förfrågningslängden, vilket förhindrar trunkningsfel.",
@@ -231,7 +232,8 @@
         "budget-remaining": "Poängsätter modeller baserat på återstående budgetutrymme över alla konfigurerade gränser. Föredrar modeller med mer plats innan deras tröskelvärden träffas, vilket sprider förbrukningen proaktivt.",
         "semantic-intent": "Klassificerar förfrågningen efter semantisk avsikt med inbäddningar, begränsar sedan kandidatpoolen till de modeller som är mappade till den avsikten. Säkra matchningar hårdfiltrerar poolen; tvetydiga matchningar sammanfogar top-2-pooler; okända förfrågningar passerar alla kandidater genom.",
         "model-preference": "När klienten begär en specifik modell (inte routerly/ada) ger en konfigurerbar bonuspoäng till den modellen. När ingen preferens uttrycks stå principen neutral. Positionen i listan kontrollerar hur mycket preferensen väger mot andra principer.",
-        "quota-first": "Föredrar modeller vars anslutning fortfarande har gratis kvot. När den är slut får modellen baspoängen eller prövas bara som sista utväg."
+        "quota-first": "Föredrar modeller vars anslutning fortfarande har gratis kvot. När den är slut får modellen baspoängen eller prövas bara som sista utväg.",
+        "decision": "En beslutsmodell bedömer varje kandidat för förfrågan. Är den osäker eller inte svarar ingriper policyn inte."
       },
       "selectModel": "Välj modell",
       "context": {
@@ -259,7 +261,12 @@
         "minSamples": "Minsta antal prover",
         "pseudoCounts": "Pseudoräkningar",
         "yes": "ja",
-        "no": "nej"
+        "no": "nej",
+        "mode": "Läge",
+        "modeModels": "Modeller",
+        "model": "Modell",
+        "timeoutMs": "Vänta högst (ms)",
+        "minConfidence": "Lägsta säkerhet"
       },
       "quotaFirst": {
         "onExhausted": "När den gratis kvoten är slut",
@@ -267,6 +274,14 @@
         "exclude": "Använd bara som sista utväg",
         "base": "Baspoäng",
         "baseScore": "Baspoäng (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "När klienten väljer en modell",
+        "prefer": "Föredra den",
+        "only": "Använd bara den",
+        "preferHint": "Modellen får en bonus; andra policyer kan fortfarande välja en annan.",
+        "onlyHint": "Bara den modellen svarar och inga andra policyer körs; ett namn som inte finns i routern ger 404.",
+        "requiredSetting": "Endast klientens modell"
       }
     },
     "securityRules": {
@@ -570,6 +585,12 @@
       "primary": "huvud",
       "reserveLabel": "reserv {{n}}",
       "remove": "Ta bort modell"
+    },
+    "headerRows": {
+      "name": "Rubriknamn",
+      "value": "Rubrikvärde",
+      "stored": "Sparat – lämna tomt för att behålla",
+      "add": "Lägg till rubrik"
     }
   },
   "profile": {
@@ -1258,7 +1279,6 @@
         "sampleRateHint": "1 exporterar varje förfrågan, 0,1 en av tio."
       },
       "optional": "(valfritt)",
-      "headersHint": "(valfritt, en per rad: Nyckel: Värde)",
       "fields": {
         "prometheus": {
           "bearerToken": "Bearer Token",
@@ -1305,20 +1325,64 @@
         "loadFailed": "Misslyckades att ladda integreringar",
         "updateFailed": "Misslyckades att uppdatera integrering",
         "saveFailed": "Misslyckades att spara integrering",
-        "deleteFailed": "Misslyckades att ta bort integrering"
+        "deleteFailed": "Misslyckades att ta bort integrering",
+        "notFound": "Den här integrationen finns inte eller har tagits bort."
       },
       "empty": "Inga integreringar konfigurerade ännu.",
       "enabled": "Aktiverad",
       "testing": "Testar…",
       "test": "Test",
-      "removeConfirm": "Ta bort?",
-      "remove": "Ta bort",
-      "cancel": "Avbryt",
-      "removeTooltip": "Ta bort integrering",
       "saving": "Sparar…",
       "save": "Spara",
       "addButton": "Lägg till integrering",
-      "noPermission": "Du har inte behörighet att visa integrationer."
+      "noPermission": "Du har inte behörighet att visa integrationer.",
+      "intro": "Skicka Routerlys mätvärden och spårningar av anrop till dina övervakningsverktyg.",
+      "columns": {
+        "type": "Typ",
+        "destination": "Mål",
+        "traces": "Spårningar",
+        "state": "Läge"
+      },
+      "notInUse": "Används inte: /metrics använder den första Prometheus-integrationen.",
+      "tracesState": {
+        "on": "På ({{percent}} %)",
+        "off": "Av",
+        "unavailable": "Inte tillgängliga"
+      },
+      "confirmDelete": "Ta bort {{type}}-integrationen till {{destination}}? Routerly slutar skicka data dit.",
+      "form": {
+        "pickTitle": "Lägg till en integration",
+        "pickSubtitle": "Välj vart data ska skickas.",
+        "titleNew": "Ny {{type}}-integration",
+        "alreadyConfigured": "Redan konfigurerad.",
+        "openExisting": "Öppna den",
+        "testSaved": "Spara ändringarna för att testa dem: testet använder den sparade konfigurationen.",
+        "willBeRemoved": "Tas bort när du sparar",
+        "undo": "Ångra"
+      },
+      "testResult": {
+        "metrics_enabled": "Prometheus-slutpunkten för mätvärden är på.",
+        "disabled": "Den här integrationen är avstängd.",
+        "reachable": "Målet svarade.",
+        "accepted": "Målet godtog en testskrivning.",
+        "key_valid": "API-nyckeln är giltig.",
+        "key_invalid": "API-nyckeln är ogiltig.",
+        "unauthorized": "Token är ogiltig.",
+        "forbidden": "Token saknar skrivbehörighet för denna bucket.",
+        "not_found": "Organisationen ”{{org}}” eller bucketen ”{{bucket}}” hittades inte.",
+        "http_error": "Målet svarade med HTTP {{status}}.",
+        "timeout": "Inget svar i tid.",
+        "unreachable": "Målet kan inte nås.",
+        "unknown": "Testet avslutades med ett okänt resultat."
+      },
+      "edit": "Redigera",
+      "enable": "Slå på",
+      "disable": "Stäng av",
+      "delete": "Ta bort",
+      "state": {
+        "enabled": "På",
+        "disabled": "Av"
+      }
     },
     "catalog": {
       "moveUp": "Flytta upp",
@@ -4145,10 +4209,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",

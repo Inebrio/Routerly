@@ -217,7 +217,8 @@
         "fairness": "سياسة العدالة",
         "cheapest": "سياسة الأقل تكلفة",
         "model-preference": "سياسة تفضيل النموذج",
-        "quota-first": "سياسة quota-first"
+        "quota-first": "سياسة quota-first",
+        "decision": "سياسة القرار"
       },
       "descriptions": {
         "context": "تُقيّم النماذج بناءً على نافذة السياق المتاحة. تمنح 0 للنماذج التي تكون نافذة سياقها أصغر من طول الطلب المقدَّر، مما يمنع أخطاء الاقتطاع.",
@@ -231,7 +232,8 @@
         "budget-remaining": "تُقيّم النماذج بناءً على هامش الميزانية المتبقي عبر كل الحدود المُعدّة. تفضّل النماذج ذات الهامش الأكبر قبل بلوغ عتباتها، موزّعة الاستهلاك بشكل استباقي.",
         "semantic-intent": "تصنّف الطلب حسب النية الدلالية باستخدام التضمينات، ثم تقيّد مجموعة المرشحين بالنماذج المرتبطة بتلك النية. المطابقات الواثقة تُصفّي المجموعة بشكل صارم؛ المطابقات الغامضة تدمج أفضل مجموعتين؛ الطلبات غير المعروفة تمرّر جميع المرشحين.",
         "model-preference": "عندما يطلب العميل نموذجًا محددًا (وليس routerly/ada)، تمنح مكافأة قابلة للتهيئة لذلك النموذج. عندما لا يُعبَّر عن تفضيل، تمتنع السياسة. يتحكم الموضع في القائمة بمدى وزن التفضيل مقابل السياسات الأخرى.",
-        "quota-first": "يفضّل النماذج التي لا يزال لاتصالها حصة مجانية. عند نفادها يحصل النموذج على الدرجة الأساسية أو تتم تجربته كخيار أخير فقط."
+        "quota-first": "يفضّل النماذج التي لا يزال لاتصالها حصة مجانية. عند نفادها يحصل النموذج على الدرجة الأساسية أو تتم تجربته كخيار أخير فقط.",
+        "decision": "يقيّم نموذج القرار كل مرشح بالنسبة إلى الطلب. إذا لم يكن واثقًا أو لم يُجب، لا تتدخل السياسة."
       },
       "selectModel": "اختر نموذجًا",
       "context": {
@@ -259,7 +261,12 @@
         "minSamples": "الحد الأدنى من العينات",
         "pseudoCounts": "العدّ الزائف",
         "yes": "نعم",
-        "no": "لا"
+        "no": "لا",
+        "mode": "الوضع",
+        "modeModels": "النماذج",
+        "model": "النموذج",
+        "timeoutMs": "انتظر كحد أقصى (مللي ثانية)",
+        "minConfidence": "الحد الأدنى للثقة"
       },
       "quotaFirst": {
         "onExhausted": "عند نفاد الحصة المجانية",
@@ -267,6 +274,14 @@
         "exclude": "استخدمه كخيار أخير فقط",
         "base": "الدرجة الأساسية",
         "baseScore": "الدرجة الأساسية (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "عندما يختار العميل نموذجًا",
+        "prefer": "تفضيله",
+        "only": "استخدامه هو فقط",
+        "preferHint": "يحصل ذلك النموذج على مكافأة؛ ويمكن للسياسات الأخرى اختيار نموذج غيره.",
+        "onlyHint": "يُقدَّم ذلك النموذج فقط ولا تعمل أي سياسة أخرى؛ الاسم غير الموجود في الموجّه يُرجع 404.",
+        "requiredSetting": "نموذج العميل فقط"
       }
     },
     "securityRules": {
@@ -570,6 +585,12 @@
       "primary": "رئيسي",
       "reserveLabel": "احتياطي {{n}}",
       "remove": "إزالة النموذج"
+    },
+    "headerRows": {
+      "name": "اسم الترويسة",
+      "value": "قيمة الترويسة",
+      "stored": "محفوظة – اتركها فارغة للإبقاء عليها",
+      "add": "إضافة ترويسة"
     }
   },
   "profile": {
@@ -1258,7 +1279,6 @@
         "sampleRateHint": "1 يصدّر كل طلب، 0.1 طلبًا واحدًا من كل عشرة."
       },
       "optional": "(اختياري)",
-      "headersHint": "(اختياري، واحد لكل سطر: المفتاح: القيمة)",
       "fields": {
         "prometheus": {
           "bearerToken": "رمز Bearer",
@@ -1305,20 +1325,64 @@
         "loadFailed": "تعذّر تحميل التكاملات",
         "updateFailed": "تعذّر تحديث التكامل",
         "saveFailed": "تعذّر حفظ التكامل",
-        "deleteFailed": "تعذّر حذف التكامل"
+        "deleteFailed": "تعذّر حذف التكامل",
+        "notFound": "هذا التكامل غير موجود أو تم حذفه."
       },
       "empty": "لا توجد تكاملات مُعدّة بعد.",
       "enabled": "مفعّل",
       "testing": "جارٍ الاختبار…",
       "test": "اختبار",
-      "removeConfirm": "هل تريد الإزالة؟",
-      "remove": "إزالة",
-      "cancel": "إلغاء",
-      "removeTooltip": "إزالة التكامل",
       "saving": "جارٍ الحفظ…",
       "save": "حفظ",
       "addButton": "إضافة تكامل",
-      "noPermission": "ليس لديك إذن لعرض التكاملات."
+      "noPermission": "ليس لديك إذن لعرض التكاملات.",
+      "intro": "أرسل مقاييس Routerly وآثار الطلبات إلى أدوات المراقبة لديك.",
+      "columns": {
+        "type": "النوع",
+        "destination": "الوجهة",
+        "traces": "الآثار",
+        "state": "الحالة"
+      },
+      "notInUse": "غير مستخدم: يستخدم /metrics أول تكامل Prometheus.",
+      "tracesState": {
+        "on": "مفعّلة ({{percent}}%)",
+        "off": "متوقفة",
+        "unavailable": "غير متاحة"
+      },
+      "confirmDelete": "هل تريد حذف تكامل {{type}} إلى {{destination}}؟ سيتوقف Routerly عن إرسال البيانات إليه.",
+      "form": {
+        "pickTitle": "إضافة تكامل",
+        "pickSubtitle": "اختر وجهة إرسال البيانات.",
+        "titleNew": "تكامل {{type}} جديد",
+        "alreadyConfigured": "مُعدّ بالفعل.",
+        "openExisting": "افتحه",
+        "testSaved": "احفظ التغييرات لاختبارها: يستخدم الاختبار الإعدادات المحفوظة.",
+        "willBeRemoved": "سيُزال عند الحفظ",
+        "undo": "تراجع"
+      },
+      "testResult": {
+        "metrics_enabled": "نقطة مقاييس Prometheus مفعّلة.",
+        "disabled": "هذا التكامل معطّل.",
+        "reachable": "استجابت الوجهة.",
+        "accepted": "قبلت الوجهة عملية كتابة تجريبية.",
+        "key_valid": "مفتاح API صالح.",
+        "key_invalid": "مفتاح API غير صالح.",
+        "unauthorized": "الرمز غير صالح.",
+        "forbidden": "الرمز لا يملك صلاحية الكتابة في هذا الحاوي.",
+        "not_found": "لم يُعثر على المؤسسة «{{org}}» أو الحاوي «{{bucket}}».",
+        "http_error": "استجابت الوجهة بـ HTTP {{status}}.",
+        "timeout": "لم تصل استجابة في الوقت المحدد.",
+        "unreachable": "تعذّر الوصول إلى الوجهة.",
+        "unknown": "انتهى الاختبار بنتيجة غير معروفة."
+      },
+      "edit": "تعديل",
+      "enable": "تشغيل",
+      "disable": "إيقاف",
+      "delete": "حذف",
+      "state": {
+        "enabled": "مفعّل",
+        "disabled": "متوقف"
+      }
     },
     "catalog": {
       "moveUp": "نقل لأعلى",
@@ -4144,10 +4208,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",

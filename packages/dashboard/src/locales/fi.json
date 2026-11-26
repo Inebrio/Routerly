@@ -217,7 +217,8 @@
         "fairness": "Reiluuskäytäntö",
         "cheapest": "Halvin-käytäntö",
         "model-preference": "Mallimieltymyskäytäntö",
-        "quota-first": "Quota-first-käytäntö"
+        "quota-first": "Quota-first-käytäntö",
+        "decision": "Päätöskäytäntö"
       },
       "descriptions": {
         "context": "Pisteyttää mallit käytettävissä olevan kontekstiikkunan perusteella. Antaa pisteen 0 malleille, joiden kontekstiikkuna on pienempi kuin arvioitu pyynnön pituus, mikä estää katkeamisvirheet.",
@@ -231,7 +232,8 @@
         "budget-remaining": "Pisteyttää mallit jäljellä olevan budjettivaran perusteella kaikkien määritettyjen rajojen osalta. Suosii malleja, joilla on enemmän varaa ennen kynnysten täyttymistä, jakaen kulutusta ennakoivasti.",
         "semantic-intent": "Luokittelee pyynnön semanttisen aikomuksen perusteella upotuksia käyttäen ja rajoittaa ehdokasjoukon tähän aikomukseen kartoitettuihin malleihin. Varmat osumat suodattavat joukon kovin; epäselvät osumat yhdistävät kaksi parasta joukkoa; tuntemattomat pyynnöt läpäisevät kaikki ehdokkaat.",
         "model-preference": "Kun asiakas pyytää tiettyä mallia (ei routerly/ada), myöntää sille säädettävän lisäpisteen. Kun mieltymystä ei ilmaista, käytäntö pidättyy. Sijainti listassa määrittää, kuinka paljon mieltymys painaa muihin käytäntöihin verrattuna.",
-        "quota-first": "Suosii malleja, joiden yhteydellä on vielä ilmaista kiintiötä. Kun se loppuu, malli saa peruspistemäärän tai sitä kokeillaan vain viimeisenä keinona."
+        "quota-first": "Suosii malleja, joiden yhteydellä on vielä ilmaista kiintiötä. Kun se loppuu, malli saa peruspistemäärän tai sitä kokeillaan vain viimeisenä keinona.",
+        "decision": "Päätösmalli pisteyttää jokaisen ehdokkaan pyynnön perusteella. Jos se on epävarma tai ei vastaa, käytäntö ei puutu valintaan."
       },
       "selectModel": "Valitse malli",
       "context": {
@@ -259,7 +261,12 @@
         "minSamples": "Näytteiden vähimmäismäärä",
         "pseudoCounts": "Näennäislaskennat",
         "yes": "kyllä",
-        "no": "ei"
+        "no": "ei",
+        "mode": "Tila",
+        "modeModels": "Mallit",
+        "model": "Malli",
+        "timeoutMs": "Odota enintään (ms)",
+        "minConfidence": "Vähimmäisvarmuus"
       },
       "quotaFirst": {
         "onExhausted": "Kun ilmainen kiintiö on käytetty",
@@ -267,6 +274,14 @@
         "exclude": "Käytä vain viimeisenä keinona",
         "base": "Peruspisteet",
         "baseScore": "Peruspisteet (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Kun asiakas valitsee mallin",
+        "prefer": "Suosi sitä",
+        "only": "Käytä vain sitä",
+        "preferHint": "Kyseinen malli saa bonuksen; muut käytännöt voivat silti valita toisen.",
+        "onlyHint": "Vain kyseinen malli vastaa eikä muita käytäntöjä ajeta; reitittimestä puuttuva nimi palauttaa 404.",
+        "requiredSetting": "Vain asiakkaan malli"
       }
     },
     "securityRules": {
@@ -570,6 +585,12 @@
       "primary": "ensisijainen",
       "reserveLabel": "varalla {{n}}",
       "remove": "Poista malli"
+    },
+    "headerRows": {
+      "name": "Otsakkeen nimi",
+      "value": "Otsakkeen arvo",
+      "stored": "Tallennettu – jätä tyhjäksi säilyttääksesi",
+      "add": "Lisää otsake"
     }
   },
   "profile": {
@@ -1258,7 +1279,6 @@
         "sampleRateHint": "1 vie joka pyynnön, 0.1 joka kymmenennen."
       },
       "optional": "(valinnainen)",
-      "headersHint": "(valinnainen, yksi per rivi: Avain: Arvo)",
       "fields": {
         "prometheus": {
           "bearerToken": "Bearer-token",
@@ -1305,20 +1325,64 @@
         "loadFailed": "Integraatioiden lataaminen epäonnistui",
         "updateFailed": "Integraation päivitys epäonnistui",
         "saveFailed": "Integraation tallennus epäonnistui",
-        "deleteFailed": "Integraation poisto epäonnistui"
+        "deleteFailed": "Integraation poisto epäonnistui",
+        "notFound": "Tätä integraatiota ei ole tai se on poistettu."
       },
       "empty": "Integraatioita ei ole vielä määritetty.",
       "enabled": "Käytössä",
       "testing": "Testataan…",
       "test": "Testaa",
-      "removeConfirm": "Poistetaanko?",
-      "remove": "Poista",
-      "cancel": "Peruuta",
-      "removeTooltip": "Poista integraatio",
       "saving": "Tallennetaan…",
       "save": "Tallenna",
       "addButton": "Lisää integraatio",
-      "noPermission": "Sinulla ei ole oikeuksia tarkastella integraatioita."
+      "noPermission": "Sinulla ei ole oikeuksia tarkastella integraatioita.",
+      "intro": "Lähetä Routerlyn mittarit ja pyyntöjen jäljet valvontatyökaluihisi.",
+      "columns": {
+        "type": "Tyyppi",
+        "destination": "Kohde",
+        "traces": "Jäljet",
+        "state": "Tila"
+      },
+      "notInUse": "Ei käytössä: /metrics käyttää ensimmäistä Prometheus-integraatiota.",
+      "tracesState": {
+        "on": "Päällä ({{percent}} %)",
+        "off": "Pois",
+        "unavailable": "Ei saatavilla"
+      },
+      "confirmDelete": "Poistetaanko {{type}}-integraatio kohteeseen {{destination}}? Routerly lakkaa lähettämästä sille tietoja.",
+      "form": {
+        "pickTitle": "Lisää integraatio",
+        "pickSubtitle": "Valitse, minne tiedot lähetetään.",
+        "titleNew": "Uusi {{type}}-integraatio",
+        "alreadyConfigured": "Määritetty jo.",
+        "openExisting": "Avaa se",
+        "testSaved": "Tallenna muutokset testataksesi ne: testi käyttää tallennettua määritystä.",
+        "willBeRemoved": "Poistetaan tallennettaessa",
+        "undo": "Kumoa"
+      },
+      "testResult": {
+        "metrics_enabled": "Prometheus-mittareiden päätepiste on päällä.",
+        "disabled": "Tämä integraatio on poistettu käytöstä.",
+        "reachable": "Kohde vastasi.",
+        "accepted": "Kohde hyväksyi testikirjoituksen.",
+        "key_valid": "API-avain kelpaa.",
+        "key_invalid": "API-avain ei kelpaa.",
+        "unauthorized": "Tunnus ei kelpaa.",
+        "forbidden": "Tunnuksella ei ole kirjoitusoikeutta tähän säilöön.",
+        "not_found": "Organisaatiota ”{{org}}” tai säilöä ”{{bucket}}” ei löytynyt.",
+        "http_error": "Kohde vastasi: HTTP {{status}}.",
+        "timeout": "Vastausta ei saatu ajoissa.",
+        "unreachable": "Kohteeseen ei saada yhteyttä.",
+        "unknown": "Testi päättyi tuntemattomaan tulokseen."
+      },
+      "edit": "Muokkaa",
+      "enable": "Ota käyttöön",
+      "disable": "Poista käytöstä",
+      "delete": "Poista",
+      "state": {
+        "enabled": "Päällä",
+        "disabled": "Pois"
+      }
     },
     "catalog": {
       "moveUp": "Siirrä ylös",
@@ -4145,10 +4209,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",

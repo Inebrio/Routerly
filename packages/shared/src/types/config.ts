@@ -1728,6 +1728,21 @@ export type Integration =
 
 export type IntegrationType = Integration['type'];
 
+/** Outcome codes of `POST /api/integrations/:id/test`; surfaces translate the code, `message` is the English text for CLI and logs. */
+export const INTEGRATION_TEST_CODES = [
+  'metrics_enabled', 'disabled', 'reachable', 'accepted', 'key_valid', 'key_invalid',
+  'unauthorized', 'forbidden', 'not_found', 'http_error', 'timeout', 'unreachable',
+] as const;
+export type IntegrationTestCode = (typeof INTEGRATION_TEST_CODES)[number];
+
+export interface IntegrationTestResult {
+  ok: boolean;
+  code: IntegrationTestCode;
+  /** HTTP status the destination answered with, when it answered. */
+  status?: number;
+  message: string;
+}
+
 export interface TelemetryConfig {
   /** Whether the user has opted in to anonymous install metrics */
   enabled: boolean;

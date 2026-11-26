@@ -217,7 +217,8 @@
         "fairness": "Méltányosság Szabályzat",
         "cheapest": "Legolcsóbb Szabályzat",
         "model-preference": "Modell Preferencia Szabályzat",
-        "quota-first": "Quota-first szabály"
+        "quota-first": "Quota-first szabály",
+        "decision": "Döntési szabályzat"
       },
       "descriptions": {
         "context": "Modellek pontozása az elérhető kontextusablak alapján. 0-t rendel azokhoz a modellekhez, amelyek kontextusablaka kisebb az becsült kéréshossznál, megelőzve a csonkítási hibákat.",
@@ -231,7 +232,8 @@
         "budget-remaining": "Modellek pontozása a maradék költségvetési tartalék alapján az összes konfigurált korlát között. Azokat a modelleket részesíti előnyben, amelyeknek több hely van az küszöbértékei előtt, proaktívan terítve a fogyasztást.",
         "semantic-intent": "A kérést szemantikai szándék szerint osztályozza beágyazásokkal, majd az adott szándékra leképezett modellekre korlátozza a jelöltkészletet. A magabiztos egyezések kemény szűrőzésűek; a kétértelmű egyezések az első 2 készletet egyesítik; az ismeretlen kérések az összes jelöltet átmennek.",
         "model-preference": "Amikor az ügyfél egy adott modellt kér (nem routerly/ada), egy konfigurálható bónusz-pontszámot ad az adott modellnek. Ha semmilyen preferencia nincs kifejezve, a szabályzat tartózkodik. A lista pozíciója azt szabályozza, hogy a preferencia mennyire súlyozódik más szabályzatokkal szemben.",
-        "quota-first": "Előnyben részesíti azokat a modelleket, amelyek kapcsolatának még van ingyenes kerete. Ha elfogy, a modell az alappontszámot kapja, vagy csak végső esetben próbálkozik vele."
+        "quota-first": "Előnyben részesíti azokat a modelleket, amelyek kapcsolatának még van ingyenes kerete. Ha elfogy, a modell az alappontszámot kapja, vagy csak végső esetben próbálkozik vele.",
+        "decision": "Egy döntési modell minden jelöltet pontoz a kérés alapján. Ha bizonytalan vagy nem válaszol, a szabályzat nem avatkozik be."
       },
       "selectModel": "Modell kiválasztása",
       "context": {
@@ -259,7 +261,12 @@
         "minSamples": "Minimális mintaszám",
         "pseudoCounts": "Pszeudo-számlálók",
         "yes": "igen",
-        "no": "nem"
+        "no": "nem",
+        "mode": "Mód",
+        "modeModels": "Modellek",
+        "model": "Modell",
+        "timeoutMs": "Maximum várakozás (ms)",
+        "minConfidence": "Minimális bizonyosság"
       },
       "quotaFirst": {
         "onExhausted": "Ha az ingyenes keret kimerült",
@@ -267,6 +274,14 @@
         "exclude": "Csak végső esetben használja",
         "base": "Alappont",
         "baseScore": "Alappont (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Ha a kliens modellt választ",
+        "prefer": "Előnyben részesítés",
+        "only": "Csak azt használja",
+        "preferHint": "Az a modell bónuszt kap; más szabályzatok még választhatnak másikat.",
+        "onlyHint": "Csak az a modell válaszol, más szabályzat nem fut; a routerben nem szereplő név 404-et ad.",
+        "requiredSetting": "Csak a kliens modellje"
       }
     },
     "securityRules": {
@@ -570,6 +585,12 @@
       "primary": "fő",
       "reserveLabel": "tartalék {{n}}",
       "remove": "Modell eltávolítása"
+    },
+    "headerRows": {
+      "name": "Fejléc neve",
+      "value": "Fejléc értéke",
+      "stored": "Mentve – hagyja üresen a megtartáshoz",
+      "add": "Fejléc hozzáadása"
     }
   },
   "profile": {
@@ -1258,7 +1279,6 @@
         "sampleRateHint": "1 minden kérést exportál, 0,1 minden tizedik."
       },
       "optional": "(nem kötelező)",
-      "headersHint": "(nem kötelező, egy soronként: Kulcs: Érték)",
       "fields": {
         "prometheus": {
           "bearerToken": "Bearer Token",
@@ -1305,20 +1325,64 @@
         "loadFailed": "Az integráció betöltése sikertelen",
         "updateFailed": "Az integráció frissítése sikertelen",
         "saveFailed": "Az integráció mentése sikertelen",
-        "deleteFailed": "Az integráció törlése sikertelen"
+        "deleteFailed": "Az integráció törlése sikertelen",
+        "notFound": "Ez az integráció nem létezik, vagy törölték."
       },
       "empty": "Nincsenek konfigurált integrációk.",
       "enabled": "Engedélyezve",
       "testing": "Tesztelés…",
       "test": "Teszt",
-      "removeConfirm": "Eltávolítás?",
-      "remove": "Eltávolítás",
-      "cancel": "Mégse",
-      "removeTooltip": "Integráció eltávolítása",
       "saving": "Mentés…",
       "save": "Mentés",
       "addButton": "Integráció Hozzáadása",
-      "noPermission": "Nincs jogosultságod az integrációk megtekintéséhez."
+      "noPermission": "Nincs jogosultságod az integrációk megtekintéséhez.",
+      "intro": "Küldje a Routerly mérőszámait és a kérések nyomkövetéseit a megfigyelőeszközeibe.",
+      "columns": {
+        "type": "Típus",
+        "destination": "Cél",
+        "traces": "Nyomkövetések",
+        "state": "Állapot"
+      },
+      "notInUse": "Nincs használatban: a /metrics az első Prometheus-integrációt használja.",
+      "tracesState": {
+        "on": "Bekapcsolva ({{percent}}%)",
+        "off": "Kikapcsolva",
+        "unavailable": "Nem elérhető"
+      },
+      "confirmDelete": "Törli a(z) {{type}} integrációt ide: {{destination}}? A Routerly nem küld oda több adatot.",
+      "form": {
+        "pickTitle": "Integráció hozzáadása",
+        "pickSubtitle": "Válassza ki, hová menjenek az adatok.",
+        "titleNew": "Új {{type}} integráció",
+        "alreadyConfigured": "Már be van állítva.",
+        "openExisting": "Megnyitás",
+        "testSaved": "A teszteléshez mentse a módosításokat: a teszt a mentett konfigurációt használja.",
+        "willBeRemoved": "Mentéskor törlődik",
+        "undo": "Visszavonás"
+      },
+      "testResult": {
+        "metrics_enabled": "A Prometheus mérőszám-végpont be van kapcsolva.",
+        "disabled": "Ez az integráció ki van kapcsolva.",
+        "reachable": "A cél válaszolt.",
+        "accepted": "A cél elfogadott egy tesztírást.",
+        "key_valid": "Az API-kulcs érvényes.",
+        "key_invalid": "Az API-kulcs érvénytelen.",
+        "unauthorized": "A token érvénytelen.",
+        "forbidden": "A tokennek nincs írási joga ehhez a buckethez.",
+        "not_found": "A(z) „{{org}}” szervezet vagy a(z) „{{bucket}}” bucket nem található.",
+        "http_error": "A cél HTTP {{status}} választ adott.",
+        "timeout": "Nem érkezett válasz időben.",
+        "unreachable": "A cél nem érhető el.",
+        "unknown": "A teszt ismeretlen eredménnyel zárult."
+      },
+      "edit": "Szerkesztés",
+      "enable": "Bekapcsolás",
+      "disable": "Kikapcsolás",
+      "delete": "Törlés",
+      "state": {
+        "enabled": "Bekapcsolva",
+        "disabled": "Kikapcsolva"
+      }
     },
     "catalog": {
       "moveUp": "Feljebb",
@@ -4145,10 +4209,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",

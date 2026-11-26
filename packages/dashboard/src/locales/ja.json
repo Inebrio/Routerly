@@ -217,7 +217,8 @@
         "fairness": "公平性ポリシー",
         "cheapest": "最安値ポリシー",
         "model-preference": "モデル設定ポリシー",
-        "quota-first": "quota-first ポリシー"
+        "quota-first": "quota-first ポリシー",
+        "decision": "判定ポリシー"
       },
       "descriptions": {
         "context": "利用可能なコンテキストウィンドウに基づいてモデルをスコアします。推定リクエスト長より小さいコンテキストウィンドウを持つモデルに0を割り当て、切り詰めエラーを防ぎます。",
@@ -231,7 +232,8 @@
         "budget-remaining": "すべての構成済み制限全体の残りの予算ヘッドルームに基づいてモデルをスコアします。しきい値に達する前に残りの余裕が大きいモデルを優先し、消費を先回りして分散させます。",
         "semantic-intent": "埋め込みを使用してセマンティックインテントによってリクエストを分類し、候補プールをそのインテントにマップされたモデルに限定します。確実なマッチはプールをハードフィルターします。曖昧なマッチはトップ2プールをマージします。未知のリクエストはすべての候補をパススルーします。",
         "model-preference": "クライアントが特定のモデルをリクエストする場合(routerly/adaではない)、カスタマイズ可能なボーナススコアをそのモデルに授与します。設定が表現されていない場合、ポリシーは棄権します。リスト内の位置は、設定が他のポリシーに対してどの程度の重み付けをするかを制御します。",
-        "quota-first": "接続にまだ無料枠が残っているモデルを優先します。使い切ると、モデルは基本スコアになるか、最後の手段としてのみ試行されます。"
+        "quota-first": "接続にまだ無料枠が残っているモデルを優先します。使い切ると、モデルは基本スコアになるか、最後の手段としてのみ試行されます。",
+        "decision": "意思決定モデルがリクエストに対して各候補を採点します。確信がない場合や応答がない場合、このポリシーは関与しません。"
       },
       "selectModel": "モデルを選択",
       "context": {
@@ -259,7 +261,12 @@
         "minSamples": "最小サンプル数",
         "pseudoCounts": "擬似カウント",
         "yes": "はい",
-        "no": "いいえ"
+        "no": "いいえ",
+        "mode": "モード",
+        "modeModels": "モデル",
+        "model": "モデル",
+        "timeoutMs": "最大待機時間（ms）",
+        "minConfidence": "最低信頼度"
       },
       "quotaFirst": {
         "onExhausted": "無料枠が尽きたとき",
@@ -267,6 +274,14 @@
         "exclude": "最後の手段としてのみ使う",
         "base": "基本スコア",
         "baseScore": "基本スコア（0–1）"
+      },
+      "modelPreference": {
+        "whenClientPicks": "クライアントがモデルを指定した場合",
+        "prefer": "優先する",
+        "only": "そのモデルのみ使う",
+        "preferHint": "そのモデルにボーナスが付きます。他のポリシーが別のモデルを選ぶこともあります。",
+        "onlyHint": "そのモデルだけが応答し、他のポリシーは実行されません。ルーターにない名前は 404 になります。",
+        "requiredSetting": "クライアント指定のモデルのみ"
       }
     },
     "securityRules": {
@@ -570,6 +585,12 @@
       "primary": "メイン",
       "reserveLabel": "予備 {{n}}",
       "remove": "モデルを削除"
+    },
+    "headerRows": {
+      "name": "ヘッダー名",
+      "value": "ヘッダーの値",
+      "stored": "保存済み – 維持するには空欄のまま",
+      "add": "ヘッダーを追加"
     }
   },
   "profile": {
@@ -1258,7 +1279,6 @@
         "sampleRateHint": "1はすべてのリクエストをエクスポート、0.1は10個に1つ。"
       },
       "optional": "(オプション)",
-      "headersHint": "(オプション、1行に1つ: キー: 値)",
       "fields": {
         "prometheus": {
           "bearerToken": "ベアラートークン",
@@ -1305,20 +1325,64 @@
         "loadFailed": "統合の読み込みに失敗しました",
         "updateFailed": "統合の更新に失敗しました",
         "saveFailed": "統合の保存に失敗しました",
-        "deleteFailed": "統合の削除に失敗しました"
+        "deleteFailed": "統合の削除に失敗しました",
+        "notFound": "この連携は存在しないか、削除されています。"
       },
       "empty": "統合がまだ構成されていません。",
       "enabled": "有効",
       "testing": "テスト中...",
       "test": "テスト",
-      "removeConfirm": "削除しますか?",
-      "remove": "削除",
-      "cancel": "キャンセル",
-      "removeTooltip": "統合を削除",
       "saving": "保存中...",
       "save": "保存",
       "addButton": "統合を追加",
-      "noPermission": "連携を表示する権限がありません。"
+      "noPermission": "連携を表示する権限がありません。",
+      "intro": "Routerly のメトリクスとリクエストのトレースを監視ツールに送信します。",
+      "columns": {
+        "type": "種類",
+        "destination": "送信先",
+        "traces": "トレース",
+        "state": "状態"
+      },
+      "notInUse": "未使用: /metrics は最初の Prometheus 連携を使用します。",
+      "tracesState": {
+        "on": "オン（{{percent}}%）",
+        "off": "オフ",
+        "unavailable": "対象外"
+      },
+      "confirmDelete": "{{destination}} への {{type}} 連携を削除しますか？Routerly はデータの送信を停止します。",
+      "form": {
+        "pickTitle": "連携を追加",
+        "pickSubtitle": "データの送信先を選択してください。",
+        "titleNew": "新しい {{type}} 連携",
+        "alreadyConfigured": "設定済みです。",
+        "openExisting": "開く",
+        "testSaved": "テストするには変更を保存してください。テストは保存済みの設定を使います。",
+        "willBeRemoved": "保存時に削除されます",
+        "undo": "元に戻す"
+      },
+      "testResult": {
+        "metrics_enabled": "Prometheus メトリクスのエンドポイントは有効です。",
+        "disabled": "この連携は無効です。",
+        "reachable": "送信先が応答しました。",
+        "accepted": "送信先がテスト書き込みを受け付けました。",
+        "key_valid": "API キーは有効です。",
+        "key_invalid": "API キーは無効です。",
+        "unauthorized": "トークンは無効です。",
+        "forbidden": "トークンにこのバケットへの書き込み権限がありません。",
+        "not_found": "組織「{{org}}」またはバケット「{{bucket}}」が見つかりません。",
+        "http_error": "送信先が HTTP {{status}} を返しました。",
+        "timeout": "時間内に応答がありません。",
+        "unreachable": "送信先に到達できません。",
+        "unknown": "テストは不明な結果で終了しました。"
+      },
+      "edit": "編集",
+      "enable": "オンにする",
+      "disable": "オフにする",
+      "delete": "削除",
+      "state": {
+        "enabled": "オン",
+        "disabled": "オフ"
+      }
     },
     "catalog": {
       "moveUp": "上へ移動",
@@ -4145,10 +4209,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",

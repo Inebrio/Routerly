@@ -165,11 +165,14 @@ export async function scoreCandidates(
     throw new Error(`no_models_available: router has no resolvable models (referenced: [${router.models.map(m => m.modelId).join(', ')}])`);
   }
 
-  // ── Modello richiesto (honorRequestedModel) ───────────────────────────────
-  // Opt-in per router: il nome scelto dal client (picker) e' servito cosi' com'e', senza
-  // lasciare la scelta alle policy. Un nome che non e' un modello del router e' un errore.
+  // ── Modello richiesto (honorRequestedModel, model-preference required) ────
+  // Opt-in per router o per profilo (policy model-preference abilitata con config.required): il nome
+  // scelto dal client (picker) e' servito cosi' com'e', senza lasciare la scelta alle policy. Un nome che non e' un modello del router e' un errore.
   // Message prefix `model_not_available` is pattern-matched by routing/index.ts.
-  if (router.honorRequestedModel && router.kind !== 'passthrough' && request.model && request.model !== 'routerly/ada') {
+  const requiredByPolicy = enabledPolicies.some(p => p.type === 'model-preference' && p.config?.required === true);
+  const clientModelRequired = (router.honorRequestedModel === true || requiredByPolicy)
+    && router.kind !== 'passthrough' && !!request.model && request.model !== 'routerly/ada';
+  if (clientModelRequired) {
     const wanted = candidates.filter(c => c.model.id === request.model);
     if (wanted.length === 0) throw new Error(`model_not_available: ${request.model}`);
     candidates = wanted;
@@ -296,7 +299,9 @@ export async function scoreCandidates(
   }
 
   // ── Bypass diretto se rimane un solo candidato valido ────────────────────
-  if (pinned || validCandidates.length === 1) {
+  // Modello imposto dalla policy: nessuna policy gira, la trace dice perche'.
+  const forced = clientModelRequired && requiredByPolicy;
+  if (forced || pinned || validCandidates.length === 1) {
      
     const only = pinned ?? validCandidates[0]!;
     log?.info(
@@ -309,7 +314,7 @@ export async function scoreCandidates(
       : [];
     const bypassEntry = te('router-response', 'router:result', {
       final: [singleResult, ...fallbacks].map(r => ({ model: r.model, weight: r.weight, hasPrompt: !!r.prompt })),
-      note: pinned ? 'tool_loop_model_kept' : 'single_candidate_bypass',
+      note: forced ? 'client_model_required' : pinned ? 'tool_loop_model_kept' : 'single_candidate_bypass',
     });
     emit?.(bypassEntry);
     const bypass: RouteResult = {

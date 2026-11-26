@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import i18n from './i18n';
+import { ROUTING_POLICY_TYPES } from '@routerly/shared';
 
 const en = 'Hello {{name}}';
 describe('i18n English fallback', () => {
@@ -140,4 +141,14 @@ describe('Compactor tab translated in every locale', () => {
       expect(Object.keys(loc).filter(k => inScope(k) && !en.some(([e]) => e === k))).toEqual([]);
     });
   }
+});
+
+// ROUT-894: a policy type the service knows must never reach the screen as a raw key,
+// even before the editor has a form for it.
+describe('every routing policy type has a name and a description', () => {
+  const policies = JSON.parse(readFileSync(join(__dirname, 'locales', 'en.json'), 'utf-8')).common.routingPolicies;
+  it.each([...ROUTING_POLICY_TYPES])('%s', type => {
+    expect(policies.labels[type]).toBeTruthy();
+    expect(policies.descriptions[type]).toBeTruthy();
+  });
 });

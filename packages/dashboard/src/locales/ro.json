@@ -217,7 +217,8 @@
         "fairness": "Politică de echitate",
         "cheapest": "Politică cea mai ieftină",
         "model-preference": "Politică de preferință model",
-        "quota-first": "Politica quota-first"
+        "quota-first": "Politica quota-first",
+        "decision": "Politică de decizie"
       },
       "descriptions": {
         "context": "Notează modelele pe baza ferestrei de context disponibile. Atribuie 0 modelelor a căror fereastră de context este mai mică decât lungimea estimată a cererii, prevenind erorile de trunchiere.",
@@ -231,7 +232,8 @@
         "budget-remaining": "Notează modelele pe baza spațiului bugetar rămas pe toate limitele configurate. Preferă modelele cu mai mult spațiu înainte ca pragurile lor să fie atinse, răspândindu-se consumul în mod proactiv.",
         "semantic-intent": "Clasifică cererea după intenție semantică folosind înglobări, apoi restricționează grupul de candidați la modelele mapate la acea intenție. Potriviri sigure filtrează greu grupul; potriviri ambigui fuzionează grupurile top-2; cererile necunoscute trec prin toți candidații.",
         "model-preference": "Când clientul solicită un model specific (nu routerly/ada), acordă o scor de bonus configurabil acelui model. Când nicio preferință nu este exprimată, politica se abține. Poziția din listă controlează cât de mult preferința cântărește împotriva altor politici.",
-        "quota-first": "Preferă modelele a căror conexiune mai are cotă gratuită. La epuizare, modelul primește scorul de bază sau este încercat doar ca ultimă soluție."
+        "quota-first": "Preferă modelele a căror conexiune mai are cotă gratuită. La epuizare, modelul primește scorul de bază sau este încercat doar ca ultimă soluție.",
+        "decision": "Un model de decizie evaluează fiecare candidat pentru cerere. Dacă nu este sigur sau nu răspunde, politica nu intervine."
       },
       "selectModel": "Selectează model",
       "context": {
@@ -259,7 +261,12 @@
         "minSamples": "Număr minim de eșantioane",
         "pseudoCounts": "Pseudo-numărători",
         "yes": "da",
-        "no": "nu"
+        "no": "nu",
+        "mode": "Mod",
+        "modeModels": "Modele",
+        "model": "Model",
+        "timeoutMs": "Așteptați cel mult (ms)",
+        "minConfidence": "Încredere minimă"
       },
       "quotaFirst": {
         "onExhausted": "Când cota gratuită este epuizată",
@@ -267,6 +274,14 @@
         "exclude": "Folosește doar ca ultimă soluție",
         "base": "Scor de bază",
         "baseScore": "Scor de bază (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Când clientul alege un model",
+        "prefer": "Preferă-l",
+        "only": "Folosește doar acel model",
+        "preferHint": "Acel model primește un bonus; alte politici pot totuși alege altul.",
+        "onlyHint": "Răspunde doar acel model și nu rulează alte politici; un nume care nu există în router primește 404.",
+        "requiredSetting": "Doar modelul clientului"
       }
     },
     "securityRules": {
@@ -570,6 +585,12 @@
       "primary": "principal",
       "reserveLabel": "rezervă {{n}}",
       "remove": "Elimină modelul"
+    },
+    "headerRows": {
+      "name": "Numele antetului",
+      "value": "Valoarea antetului",
+      "stored": "Salvat – lăsați gol pentru a păstra",
+      "add": "Adăugare antet"
     }
   },
   "profile": {
@@ -1258,7 +1279,6 @@
         "sampleRateHint": "1 exportă fiecare cerere, 0,1 una din zece."
       },
       "optional": "(opțional)",
-      "headersHint": "(opțional, una pe linie: Cheie: Valoare)",
       "fields": {
         "prometheus": {
           "bearerToken": "Token purtător",
@@ -1305,20 +1325,64 @@
         "loadFailed": "Nu s-a putut încărca integrări",
         "updateFailed": "Nu s-a putut actualiza integrare",
         "saveFailed": "Nu s-a putut salva integrare",
-        "deleteFailed": "Nu s-a putut șterge integrare"
+        "deleteFailed": "Nu s-a putut șterge integrare",
+        "notFound": "Această integrare nu există sau a fost ștearsă."
       },
       "empty": "Nicio integrare configurată încă.",
       "enabled": "Activat",
       "testing": "Se testează…",
       "test": "Test",
-      "removeConfirm": "Elimini?",
-      "remove": "Elimină",
-      "cancel": "Anulează",
-      "removeTooltip": "Elimină integrare",
       "saving": "Se salvează…",
       "save": "Salvează",
       "addButton": "Adaugă integrare",
-      "noPermission": "Nu aveți permisiunea de a vizualiza integrările."
+      "noPermission": "Nu aveți permisiunea de a vizualiza integrările.",
+      "intro": "Trimiteți metricile Routerly și urmele cererilor către instrumentele de monitorizare.",
+      "columns": {
+        "type": "Tip",
+        "destination": "Destinație",
+        "traces": "Urme",
+        "state": "Stare"
+      },
+      "notInUse": "Neutilizată: /metrics folosește prima integrare Prometheus.",
+      "tracesState": {
+        "on": "Activate ({{percent}}%)",
+        "off": "Dezactivate",
+        "unavailable": "Indisponibile"
+      },
+      "confirmDelete": "Ștergeți integrarea {{type}} către {{destination}}? Routerly nu mai trimite date acolo.",
+      "form": {
+        "pickTitle": "Adăugați o integrare",
+        "pickSubtitle": "Alegeți unde se trimit datele.",
+        "titleNew": "Integrare {{type}} nouă",
+        "alreadyConfigured": "Deja configurată.",
+        "openExisting": "Deschideți-o",
+        "testSaved": "Salvați modificările pentru a le testa: testul folosește configurația salvată.",
+        "willBeRemoved": "Va fi eliminat la salvare",
+        "undo": "Anulează eliminarea"
+      },
+      "testResult": {
+        "metrics_enabled": "Punctul final pentru metrici Prometheus este activ.",
+        "disabled": "Această integrare este dezactivată.",
+        "reachable": "Destinația a răspuns.",
+        "accepted": "Destinația a acceptat o scriere de test.",
+        "key_valid": "Cheia API este validă.",
+        "key_invalid": "Cheia API nu este validă.",
+        "unauthorized": "Tokenul nu este valid.",
+        "forbidden": "Tokenul nu are permisiune de scriere în acest bucket.",
+        "not_found": "Organizația „{{org}}” sau bucketul „{{bucket}}” nu a fost găsit.",
+        "http_error": "Destinația a răspuns cu HTTP {{status}}.",
+        "timeout": "Niciun răspuns la timp.",
+        "unreachable": "Destinația nu poate fi accesată.",
+        "unknown": "Testul s-a încheiat cu un rezultat necunoscut."
+      },
+      "edit": "Editare",
+      "enable": "Activare",
+      "disable": "Dezactivare",
+      "delete": "Ștergere",
+      "state": {
+        "enabled": "Activă",
+        "disabled": "Dezactivată"
+      }
     },
     "catalog": {
       "moveUp": "Mută în sus",
@@ -4145,10 +4209,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",

@@ -217,7 +217,8 @@
         "fairness": "निष्पक्षता नीति",
         "cheapest": "सस्ती नीति",
         "model-preference": "मॉडल पसंद नीति",
-        "quota-first": "quota-first धोरण"
+        "quota-first": "quota-first धोरण",
+        "decision": "निर्णय धोरण"
       },
       "descriptions": {
         "context": "उपलब्ध संदर्भ विंडो के आधार पर मॉडल को स्कोर करता है। अनुमानित अनुरोध लंबाई से छोटी संदर्भ विंडो वाले मॉडल को 0 असाइन करता है, काट-छांट त्रुटियों को रोकता है।",
@@ -231,7 +232,8 @@
         "budget-remaining": "सभी कॉन्फ़िगर की गई सीमाओं में शेष बजट हेडरूम के आधार पर मॉडल को स्कोर करता है। अधिक कमरे वाले मॉडल को प्राथमिकता देता है, खपत को सक्रिय रूप से फैलाता है।",
         "semantic-intent": "एम्बेडिंग का उपयोग करके शब्दार्थ इरादे द्वारा अनुरोध को वर्गीकृत करता है, फिर उम्मीदवार पूल को उस इरादे पर मैप किए गए मॉडल तक सीमित करता है। आत्मविश्वास से मेल खाता है कठोर-फिल्टर पूल; अस्पष्ट मिलान शीर्ष-2 पूल विलय करते हैं; अज्ञात अनुरोध सभी उम्मीदवारों को पारित करते हैं।",
         "model-preference": "जब क्लाइंट एक विशिष्ट मॉडल का अनुरोध करता है (routerly/ada नहीं), उस मॉडल को एक कॉन्फ़िगर करने योग्य बोनस स्कोर देता है। जब कोई प्राथमिकता व्यक्त नहीं की जाती है, तो नीति अलग रहती है। सूची में स्थिति नियंत्रित करती है कि प्राथमिकता अन्य नीतियों के विरुद्ध कितना वजन रखती है।",
-        "quota-first": "ज्यांच्या कनेक्शनमध्ये अजून मोफत कोटा आहे अशा मॉडेलना प्राधान्य देते. कोटा संपल्यावर मॉडेलला बेस स्कोअर मिळतो किंवा ते फक्त शेवटचा पर्याय म्हणून वापरून पाहिले जाते."
+        "quota-first": "ज्यांच्या कनेक्शनमध्ये अजून मोफत कोटा आहे अशा मॉडेलना प्राधान्य देते. कोटा संपल्यावर मॉडेलला बेस स्कोअर मिळतो किंवा ते फक्त शेवटचा पर्याय म्हणून वापरून पाहिले जाते.",
+        "decision": "निर्णय मॉडेल विनंतीसाठी प्रत्येक उमेदवाराला गुण देते. खात्री नसल्यास किंवा उत्तर न दिल्यास धोरण हस्तक्षेप करत नाही."
       },
       "selectModel": "मॉडल चुनें",
       "context": {
@@ -259,7 +261,12 @@
         "minSamples": "किमान नमुने",
         "pseudoCounts": "छद्म-गणना",
         "yes": "होय",
-        "no": "नाही"
+        "no": "नाही",
+        "mode": "मोड",
+        "modeModels": "मॉडेल",
+        "model": "मॉडेल",
+        "timeoutMs": "कमाल प्रतीक्षा (ms)",
+        "minConfidence": "किमान विश्वास"
       },
       "quotaFirst": {
         "onExhausted": "मोफत कोटा संपल्यावर",
@@ -267,6 +274,14 @@
         "exclude": "फक्त शेवटचा पर्याय म्हणून वापरा",
         "base": "बेस स्कोअर",
         "baseScore": "बेस स्कोअर (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "क्लायंटने मॉडेल निवडल्यास",
+        "prefer": "त्याला प्राधान्य द्या",
+        "only": "फक्त तेच वापरा",
+        "preferHint": "त्या मॉडेलला बोनस मिळतो; इतर धोरणे तरीही वेगळे मॉडेल निवडू शकतात.",
+        "onlyHint": "फक्त तेच मॉडेल उत्तर देते आणि इतर कोणतेही धोरण चालत नाही; राउटरमध्ये नसलेल्या नावाला 404 मिळते.",
+        "requiredSetting": "फक्त क्लायंटचे मॉडेल"
       }
     },
     "securityRules": {
@@ -570,6 +585,12 @@
       "primary": "मुख्य",
       "reserveLabel": "राखीव {{n}}",
       "remove": "मॉडेल काढा"
+    },
+    "headerRows": {
+      "name": "हेडरचे नाव",
+      "value": "हेडरचे मूल्य",
+      "stored": "जतन केलेले – ठेवण्यासाठी रिकामे सोडा",
+      "add": "हेडर जोडा"
     }
   },
   "profile": {
@@ -1258,7 +1279,6 @@
         "sampleRateHint": "1 प्रत्येक विनंती निर्यात करतो, 0.1 दहाहून एक."
       },
       "optional": "(optional)",
-      "headersHint": "(वैकल्पिक, प्रति ओळ: की: मूल्य)",
       "fields": {
         "prometheus": {
           "bearerToken": "वाहक टोकन",
@@ -1305,20 +1325,64 @@
         "loadFailed": "एकीकरण लोड करणे अपयशी",
         "updateFailed": "एकीकरण अपडेट करणे अपयशी",
         "saveFailed": "एकीकरण सेव्ह करणे अपयशी",
-        "deleteFailed": "एकीकरण हटवणे अपयशी"
+        "deleteFailed": "एकीकरण हटवणे अपयशी",
+        "notFound": "हे एकत्रीकरण अस्तित्वात नाही किंवा हटवले आहे."
       },
       "empty": "अजून कोणतेही एकीकरण कॉन्फिगर केले नाही.",
       "enabled": "Enabled",
       "testing": "Testing…",
       "test": "Test",
-      "removeConfirm": "Remove?",
-      "remove": "Remove",
-      "cancel": "Cancel",
-      "removeTooltip": "एकीकरण काढून टाका",
       "saving": "Saving…",
       "save": "Save",
       "addButton": "एकीकरण जोडा",
-      "noPermission": "आपल्याकडे एकत्रीकरणे पाहण्याचा परवानगी नाही."
+      "noPermission": "आपल्याकडे एकत्रीकरणे पाहण्याचा परवानगी नाही.",
+      "intro": "Routerly चे मेट्रिक्स आणि विनंती ट्रेस तुमच्या देखरेख साधनांकडे पाठवा.",
+      "columns": {
+        "type": "प्रकार",
+        "destination": "गंतव्य",
+        "traces": "ट्रेस",
+        "state": "स्थिती"
+      },
+      "notInUse": "वापरात नाही: /metrics पहिले Prometheus एकत्रीकरण वापरते.",
+      "tracesState": {
+        "on": "सुरू ({{percent}}%)",
+        "off": "बंद",
+        "unavailable": "उपलब्ध नाही"
+      },
+      "confirmDelete": "{{destination}} कडील {{type}} एकत्रीकरण हटवायचे? Routerly त्याला डेटा पाठवणे थांबवेल.",
+      "form": {
+        "pickTitle": "एकत्रीकरण जोडा",
+        "pickSubtitle": "डेटा कुठे पाठवायचा ते निवडा.",
+        "titleNew": "नवीन {{type}} एकत्रीकरण",
+        "alreadyConfigured": "आधीच कॉन्फिगर केले आहे.",
+        "openExisting": "ते उघडा",
+        "testSaved": "तपासण्यासाठी बदल जतन करा: चाचणी जतन केलेले कॉन्फिगरेशन वापरते.",
+        "willBeRemoved": "जतन करताना काढले जाईल",
+        "undo": "पूर्ववत करा"
+      },
+      "testResult": {
+        "metrics_enabled": "Prometheus मेट्रिक्स एंडपॉइंट सुरू आहे.",
+        "disabled": "हे एकत्रीकरण बंद आहे.",
+        "reachable": "गंतव्याने उत्तर दिले.",
+        "accepted": "गंतव्याने चाचणी लेखन स्वीकारले.",
+        "key_valid": "API की वैध आहे.",
+        "key_invalid": "API की वैध नाही.",
+        "unauthorized": "टोकन वैध नाही.",
+        "forbidden": "टोकनला या bucket मध्ये लिहिण्याची परवानगी नाही.",
+        "not_found": "संस्था “{{org}}” किंवा bucket “{{bucket}}” आढळले नाही.",
+        "http_error": "गंतव्याने HTTP {{status}} सह उत्तर दिले.",
+        "timeout": "वेळेत उत्तर मिळाले नाही.",
+        "unreachable": "गंतव्यापर्यंत पोहोचता येत नाही.",
+        "unknown": "चाचणी अज्ञात निकालासह संपली."
+      },
+      "edit": "संपादित करा",
+      "enable": "सुरू करा",
+      "disable": "बंद करा",
+      "delete": "हटवा",
+      "state": {
+        "enabled": "सुरू",
+        "disabled": "बंद"
+      }
     },
     "catalog": {
       "moveUp": "वर हलवा",
@@ -4145,10 +4209,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",

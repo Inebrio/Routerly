@@ -32,6 +32,8 @@ export const API_ERROR_CODES = [
   'mcp_server_exists',
   'mcp_server_unreachable',
   'mcp_server_url_blocked',
+  'integration_not_found',
+  'integration_exists',
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 

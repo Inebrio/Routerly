@@ -217,7 +217,8 @@
         "fairness": "Kebijakan Keadilan",
         "cheapest": "Kebijakan Termurah",
         "model-preference": "Kebijakan Preferensi Model",
-        "quota-first": "Kebijakan quota-first"
+        "quota-first": "Kebijakan quota-first",
+        "decision": "Kebijakan keputusan"
       },
       "descriptions": {
         "context": "Mencetak model berdasarkan jendela konteks yang tersedia. Memberikan 0 ke model yang jendela konteksnya lebih kecil dari panjang permintaan yang diperkirakan, mencegah kesalahan pemotongan.",
@@ -231,7 +232,8 @@
         "budget-remaining": "Mencetak model berdasarkan ruang anggaran tersisa di seluruh batas yang dikonfigurasi. Lebih memilih model dengan lebih banyak ruang sebelum ambang mereka tercapai, menyebarkan konsumsi secara proaktif.",
         "semantic-intent": "Mengklasifikasikan permintaan berdasarkan intent semantik menggunakan embedding, kemudian membatasi pool kandidat ke model yang dipetakan ke intent tersebut. Kecocokan percaya diri menyaring pool dengan keras; kecocokan ambigu menggabungkan top-2 pool; permintaan tidak dikenal melewatkan semua kandidat.",
         "model-preference": "Ketika klien meminta model spesifik (bukan routerly/ada), memberikan skor bonus yang dapat dikonfigurasi ke model tersebut. Ketika tidak ada preferensi yang dinyatakan, kebijakan menjauh. Posisi dalam daftar mengontrol seberapa banyak preferensi berinvestasi melawan kebijakan lain.",
-        "quota-first": "Mengutamakan model yang koneksinya masih punya kuota gratis. Saat habis, model mendapat skor dasar atau hanya dicoba sebagai pilihan terakhir."
+        "quota-first": "Mengutamakan model yang koneksinya masih punya kuota gratis. Saat habis, model mendapat skor dasar atau hanya dicoba sebagai pilihan terakhir.",
+        "decision": "Model keputusan menilai setiap kandidat untuk permintaan. Jika tidak yakin atau tidak menjawab, kebijakan tidak ikut campur."
       },
       "selectModel": "Pilih model",
       "context": {
@@ -259,7 +261,12 @@
         "minSamples": "Sampel minimum",
         "pseudoCounts": "Pseudo-hitungan",
         "yes": "ya",
-        "no": "tidak"
+        "no": "tidak",
+        "mode": "Mode",
+        "modeModels": "Model",
+        "model": "Model",
+        "timeoutMs": "Tunggu paling lama (ms)",
+        "minConfidence": "Keyakinan minimum"
       },
       "quotaFirst": {
         "onExhausted": "Saat kuota gratis habis",
@@ -267,6 +274,14 @@
         "exclude": "Gunakan hanya sebagai pilihan terakhir",
         "base": "Skor dasar",
         "baseScore": "Skor dasar (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Saat klien memilih model",
+        "prefer": "Utamakan",
+        "only": "Gunakan hanya itu",
+        "preferHint": "Model itu mendapat bonus; kebijakan lain masih bisa memilih model berbeda.",
+        "onlyHint": "Hanya model itu yang melayani dan kebijakan lain tidak berjalan; nama yang tidak ada di router mendapat 404.",
+        "requiredSetting": "Hanya model dari klien"
       }
     },
     "securityRules": {
@@ -570,6 +585,12 @@
       "primary": "utama",
       "reserveLabel": "cadangan {{n}}",
       "remove": "Hapus model"
+    },
+    "headerRows": {
+      "name": "Nama header",
+      "value": "Nilai header",
+      "stored": "Tersimpan – biarkan kosong untuk mempertahankan",
+      "add": "Tambah header"
     }
   },
   "profile": {
@@ -1258,7 +1279,6 @@
         "sampleRateHint": "1 mengekspor setiap permintaan, 0.1 satu dari sepuluh."
       },
       "optional": "(opsional)",
-      "headersHint": "(opsional, satu per baris: Kunci: Nilai)",
       "fields": {
         "prometheus": {
           "bearerToken": "Token Bearer",
@@ -1305,20 +1325,64 @@
         "loadFailed": "Gagal memuat integrasi",
         "updateFailed": "Gagal memperbarui integrasi",
         "saveFailed": "Gagal menyimpan integrasi",
-        "deleteFailed": "Gagal menghapus integrasi"
+        "deleteFailed": "Gagal menghapus integrasi",
+        "notFound": "Integrasi ini tidak ada atau sudah dihapus."
       },
       "empty": "Belum ada integrasi yang dikonfigurasi.",
       "enabled": "Diaktifkan",
       "testing": "Menguji…",
       "test": "Test",
-      "removeConfirm": "Hapus?",
-      "remove": "Hapus",
-      "cancel": "Batal",
-      "removeTooltip": "Hapus integrasi",
       "saving": "Menyimpan…",
       "save": "Simpan",
       "addButton": "Tambah Integrasi",
-      "noPermission": "Anda tidak memiliki izin untuk melihat integrasi."
+      "noPermission": "Anda tidak memiliki izin untuk melihat integrasi.",
+      "intro": "Kirim metrik Routerly dan jejak permintaan ke alat pemantauan Anda.",
+      "columns": {
+        "type": "Jenis",
+        "destination": "Tujuan",
+        "traces": "Jejak",
+        "state": "Status"
+      },
+      "notInUse": "Tidak dipakai: /metrics memakai integrasi Prometheus pertama.",
+      "tracesState": {
+        "on": "Aktif ({{percent}}%)",
+        "off": "Nonaktif",
+        "unavailable": "Tidak tersedia"
+      },
+      "confirmDelete": "Hapus integrasi {{type}} ke {{destination}}? Routerly berhenti mengirim data ke sana.",
+      "form": {
+        "pickTitle": "Tambah integrasi",
+        "pickSubtitle": "Pilih ke mana data dikirim.",
+        "titleNew": "Integrasi {{type}} baru",
+        "alreadyConfigured": "Sudah dikonfigurasi.",
+        "openExisting": "Buka",
+        "testSaved": "Simpan perubahan untuk mengujinya: pengujian memakai konfigurasi tersimpan.",
+        "willBeRemoved": "Akan dihapus saat disimpan",
+        "undo": "Urungkan"
+      },
+      "testResult": {
+        "metrics_enabled": "Endpoint metrik Prometheus aktif.",
+        "disabled": "Integrasi ini dinonaktifkan.",
+        "reachable": "Tujuan merespons.",
+        "accepted": "Tujuan menerima penulisan uji.",
+        "key_valid": "Kunci API valid.",
+        "key_invalid": "Kunci API tidak valid.",
+        "unauthorized": "Token tidak valid.",
+        "forbidden": "Token tidak memiliki izin tulis pada bucket ini.",
+        "not_found": "Organisasi “{{org}}” atau bucket “{{bucket}}” tidak ditemukan.",
+        "http_error": "Tujuan merespons dengan HTTP {{status}}.",
+        "timeout": "Tidak ada respons tepat waktu.",
+        "unreachable": "Tujuan tidak dapat dijangkau.",
+        "unknown": "Pengujian selesai dengan hasil yang tidak dikenal."
+      },
+      "edit": "Edit",
+      "enable": "Aktifkan",
+      "disable": "Nonaktifkan",
+      "delete": "Hapus",
+      "state": {
+        "enabled": "Aktif",
+        "disabled": "Nonaktif"
+      }
     },
     "catalog": {
       "moveUp": "Pindah ke atas",
@@ -4145,10 +4209,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",

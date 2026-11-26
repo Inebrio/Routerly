@@ -217,7 +217,8 @@
         "fairness": "מדיניות הוגנות",
         "cheapest": "מדיניות הזול ביותר",
         "model-preference": "מדיניות עדיפות מודל",
-        "quota-first": "מדיניות quota-first"
+        "quota-first": "מדיניות quota-first",
+        "decision": "מדיניות החלטה"
       },
       "descriptions": {
         "context": "מדרגת מודלים לפי חלון ההקשר הזמין. מקצה 0 למודלים שחלון ההקשר שלהם קטן מהאורך המשוער של הבקשה, ומונעת שגיאות קיטוע.",
@@ -231,7 +232,8 @@
         "budget-remaining": "מדרגת מודלים לפי מרווח התקציב הנותר בכל המגבלות המוגדרות. מעדיפה מודלים עם יותר מרווח לפני שהסף שלהם מגיע, ומפזרת את הצריכה באופן פרואקטיבי.",
         "semantic-intent": "מסווגת את הבקשה לפי כוונה סמנטית באמצעות הטמעות, ואז מגבילה את מאגר המועמדים למודלים שממופים לכוונה זו. התאמות בטוחות מסננות קשות את המאגר; התאמות לא ברורות ממזגות את שני המאגרים העליונים; בקשות לא ידועות מעבירות את כל המועמדים.",
         "model-preference": "כשהלקוח מבקש מודל ספציפי (לא routerly/ada), מעניקה ניקוד בונוס מוגדר לאותו מודל. כשלא מובעת העדפה, המדיניות נמנעת. המקום ברשימה קובע כמה ההעדפה שוקלת מול מדיניות אחרות.",
-        "quota-first": "מעדיף מודלים שלחיבור שלהם עדיין יש מכסה חינמית. כשהיא נגמרת, המודל מקבל את הציון הבסיסי או מנוסה רק כמוצא אחרון."
+        "quota-first": "מעדיף מודלים שלחיבור שלהם עדיין יש מכסה חינמית. כשהיא נגמרת, המודל מקבל את הציון הבסיסי או מנוסה רק כמוצא אחרון.",
+        "decision": "מודל החלטה מדרג כל מועמד ביחס לבקשה. אם אינו בטוח או אינו עונה, המדיניות לא מתערבת."
       },
       "selectModel": "בחר מודל",
       "context": {
@@ -259,7 +261,12 @@
         "minSamples": "מספר דגימות מינימלי",
         "pseudoCounts": "ספירות מדומות",
         "yes": "כן",
-        "no": "לא"
+        "no": "לא",
+        "mode": "מצב",
+        "modeModels": "מודלים",
+        "model": "מודל",
+        "timeoutMs": "המתן לכל היותר (מילישניות)",
+        "minConfidence": "ביטחון מינימלי"
       },
       "quotaFirst": {
         "onExhausted": "כשהמכסה החינמית נגמרה",
@@ -267,6 +274,14 @@
         "exclude": "השתמש רק כמוצא אחרון",
         "base": "ציון בסיס",
         "baseScore": "ציון בסיס (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "כשהלקוח בוחר מודל",
+        "prefer": "להעדיף אותו",
+        "only": "להשתמש רק בו",
+        "preferHint": "המודל הזה מקבל בונוס; מדיניות אחרת עדיין יכולה לבחור מודל אחר.",
+        "onlyHint": "רק המודל הזה עונה ושום מדיניות אחרת לא רצה; שם שאינו בנתב מקבל 404.",
+        "requiredSetting": "רק המודל של הלקוח"
       }
     },
     "securityRules": {
@@ -570,6 +585,12 @@
       "primary": "ראשי",
       "reserveLabel": "גיבוי {{n}}",
       "remove": "הסר מודל"
+    },
+    "headerRows": {
+      "name": "שם הכותרת",
+      "value": "ערך הכותרת",
+      "stored": "שמור – השאירו ריק כדי לשמר",
+      "add": "הוספת כותרת"
     }
   },
   "profile": {
@@ -1258,7 +1279,6 @@
         "sampleRateHint": "1 מייצא כל בקשה, 0.1 אחת מכל עשר."
       },
       "optional": "(אופציונלי)",
-      "headersHint": "(אופציונלי, אחד בכל שורה: Key: Value)",
       "fields": {
         "prometheus": {
           "bearerToken": "טוקן Bearer",
@@ -1305,20 +1325,64 @@
         "loadFailed": "טעינת האינטגרציות נכשלה",
         "updateFailed": "עדכון האינטגרציה נכשל",
         "saveFailed": "שמירת האינטגרציה נכשלה",
-        "deleteFailed": "מחיקת האינטגרציה נכשלה"
+        "deleteFailed": "מחיקת האינטגרציה נכשלה",
+        "notFound": "האינטגרציה הזו לא קיימת או נמחקה."
       },
       "empty": "עדיין לא הוגדרו אינטגרציות.",
       "enabled": "מופעל",
       "testing": "בודק…",
       "test": "בדיקה",
-      "removeConfirm": "להסיר?",
-      "remove": "הסר",
-      "cancel": "ביטול",
-      "removeTooltip": "הסר אינטגרציה",
       "saving": "שומר…",
       "save": "שמור",
       "addButton": "הוסף אינטגרציה",
-      "noPermission": "אין לך הרשאה לצפות בשילובים."
+      "noPermission": "אין לך הרשאה לצפות בשילובים.",
+      "intro": "שליחת המדדים של Routerly ומעקבי הבקשות לכלי הניטור שלך.",
+      "columns": {
+        "type": "סוג",
+        "destination": "יעד",
+        "traces": "מעקבים",
+        "state": "מצב"
+      },
+      "notInUse": "לא בשימוש: ‎/metrics משתמש באינטגרציית Prometheus הראשונה.",
+      "tracesState": {
+        "on": "פעיל ({{percent}}%)",
+        "off": "כבוי",
+        "unavailable": "לא זמין"
+      },
+      "confirmDelete": "למחוק את אינטגרציית {{type}} אל {{destination}}? ‏Routerly יפסיק לשלוח אליה נתונים.",
+      "form": {
+        "pickTitle": "הוספת אינטגרציה",
+        "pickSubtitle": "בחירת היעד לשליחת הנתונים.",
+        "titleNew": "אינטגרציית {{type}} חדשה",
+        "alreadyConfigured": "כבר מוגדרת.",
+        "openExisting": "פתיחה",
+        "testSaved": "יש לשמור את השינויים כדי לבדוק אותם: הבדיקה משתמשת בתצורה השמורה.",
+        "willBeRemoved": "יוסר בעת השמירה",
+        "undo": "ביטול ההסרה"
+      },
+      "testResult": {
+        "metrics_enabled": "נקודת הקצה של מדדי Prometheus פעילה.",
+        "disabled": "האינטגרציה הזו כבויה.",
+        "reachable": "היעד ענה.",
+        "accepted": "היעד קיבל כתיבת בדיקה.",
+        "key_valid": "מפתח ה-API תקף.",
+        "key_invalid": "מפתח ה-API אינו תקף.",
+        "unauthorized": "האסימון אינו תקף.",
+        "forbidden": "לאסימון אין הרשאת כתיבה ל-bucket הזה.",
+        "not_found": "הארגון „{{org}}” או ה-bucket ‏„{{bucket}}” לא נמצאו.",
+        "http_error": "היעד ענה עם HTTP {{status}}.",
+        "timeout": "לא התקבלה תשובה בזמן.",
+        "unreachable": "לא ניתן להגיע ליעד.",
+        "unknown": "הבדיקה הסתיימה בתוצאה לא מוכרת."
+      },
+      "edit": "עריכה",
+      "enable": "הפעלה",
+      "disable": "כיבוי",
+      "delete": "מחיקה",
+      "state": {
+        "enabled": "פעיל",
+        "disabled": "כבוי"
+      }
     },
     "catalog": {
       "moveUp": "הזז למעלה",
@@ -4145,10 +4209,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",

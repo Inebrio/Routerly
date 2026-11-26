@@ -29,10 +29,16 @@ const SETTING_LABELS: Record<string, string> = {
   maxCallsPerWindow: 'maxCallsPerWindow',
   windowMinutes: 'settings.windowMinutes',
   bonus: 'settings.bonus',
+  required: 'modelPreference.requiredSetting',
   circuitBreaker: 'settings.circuitBreaker',
   halfLifeMinutes: 'settings.halfLifeMinutes',
   minSamples: 'settings.minSamples',
   pseudoCounts: 'settings.pseudoCounts',
+  // `decision` policy (ROUT-894)
+  mode: 'settings.mode',
+  model: 'settings.model',
+  timeoutMs: 'settings.timeoutMs',
+  minConfidence: 'settings.minConfidence',
 };
 
 const MAX_TEXT = 80;
@@ -53,7 +59,7 @@ function settings(config: unknown, t: TFunction): string {
   };
   return Object.entries(config as Record<string, unknown>)
     .filter(([, v]) => v !== undefined && v !== null && v !== '')
-    .map(([k, v]) => `${SETTING_LABELS[k] ? t(`common.routingPolicies.${SETTING_LABELS[k]}`) : k}: ${value(v)}`)
+    .map(([k, v]) => `${SETTING_LABELS[k] ? t(`common.routingPolicies.${SETTING_LABELS[k]}`) : k}: ${k === 'mode' && v === 'models' ? t('common.routingPolicies.settings.modeModels') : value(v)}`)
     .join(' · ');
 }
 
