@@ -178,7 +178,18 @@
       "runtime": {
         "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
         "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+      },
+      "checkpointAria": "LLMLingua-2 checkpoint",
+      "checkpointsNote": "Checkpoints on the service host. They are shared: every router that picks one uses the same download.",
+      "defaultBadge": "default",
+      "download": "Download",
+      "downloadingLabel": "Downloading {{label}}",
+      "needsCheckpoint": "Download a checkpoint below to enable this step",
+      "noneInstalled": "No optimizers installed.",
+      "notDownloaded": "{{label}} is not downloaded, so this step is skipped on every request. Download it, or pick one that is.",
+      "progressOf": "{{loaded}} of {{total}} MB",
+      "retry": "Retry",
+      "startFailed": "Failed to start the download"
     },
     "routingPolicies": {
       "title": "Routing Policies",
@@ -275,7 +286,22 @@
         "preferHint": "That model gets a bonus; other policies can still pick a different one.",
         "onlyHint": "Only that model is served and no other policy runs; a name that is not on the router gets a 404.",
         "requiredSetting": "Only the client's model"
-      }
+      },
+      "ambiguityMarginHint": "Minimum gap between the top and second-best intent. If the margin is smaller, the classification is \"ambiguous\" and the candidate pools of both intents are merged.",
+      "autoPlaceholder": "auto",
+      "confidenceThresholdHint": "Minimum cosine similarity score to consider a classification valid. Below this, the result is \"unknown\" and no filtering is applied.",
+      "examplesCount": "Examples: {{n}}",
+      "includeReasonHint": "If enabled, the routing model adds a brief explanation for each score. Useful for debugging but increases output tokens.",
+      "intentNamesHint": "Names are normalized automatically (e.g. \"Customer Support\" becomes customer_support).",
+      "intentsHint": "Each intent groups example utterances that represent a category of requests. The closer a user message is to an intent's examples, the higher its score.",
+      "maxCompletionTokensHint": "Limits the routing model output tokens. Leave empty to use the provider default.",
+      "maxPromptCharsHint": "Caps the routing prompt size. The user request is kept first (its tail, without system-reminder blocks); the system prompt gets what is left. Leave empty for no limit.",
+      "memoryHint": "If enabled, the last N messages from the conversation history are included in the routing prompt to give the AI router additional context.",
+      "moreExamples": "Show {{n}} more",
+      "noExamples": "No examples yet. Add representative phrases below.",
+      "noPolicies": "No routing policies configured.",
+      "nonePlaceholder": "none",
+      "thinkingHint": "If enabled and the routing model supports it, extended thinking is used for more accurate routing decisions. This increases latency significantly."
     },
     "securityRules": {
       "applyTo": "Apply to",
@@ -318,7 +344,35 @@
       "piiModeRedact": "Redact",
       "piiModeReversible": "Reversible",
       "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "invalidRegexLines": "Invalid regex on line(s): {{lines}}",
+      "policyN": "Policy {{n}}",
+      "customPatterns": "Custom patterns (regex, one per line)",
+      "patternsLabel": "Patterns (one per line)",
+      "piiEntity": {
+        "EMAIL": "Email address",
+        "PHONE": "Phone number",
+        "CREDIT_CARD": "Credit card",
+        "SSN": "Social security number",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "Request",
+        "response": "Response",
+        "inject": "Inject"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "Semantic",
+        "topic": "Topic",
+        "moderation": "Moderation"
+      },
+      "ruleTypeDesc": {
+        "regex": "Block requests or responses that match regex patterns.",
+        "semantic": "Block content that is semantically similar to the given examples.",
+        "topic": "Keep the conversation on the allowed topics, judged by an LLM.",
+        "moderation": "Block harmful content with an LLM moderation judge."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Azure Resource Name",
@@ -603,7 +657,8 @@
       "value": "Header value",
       "stored": "Stored – leave empty to keep",
       "add": "Add header"
-    }
+    },
+    "notApplicable": "not applicable"
   },
   "profile": {
     "header": {
@@ -2953,7 +3008,14 @@
         "weightAriaLabel": "Variant {{index}} weight",
         "weightPlaceholder": "Weight",
         "removeTitle": "Remove variant {{index}}",
-        "add": "Add variant"
+        "add": "Add variant",
+        "columns": {
+          "label": "Label",
+          "router": "Router",
+          "weight": "Weight"
+        },
+        "empty": "No variants yet.",
+        "remove": "Remove variant"
       },
       "judge": {
         "title": "Judge",
@@ -3378,7 +3440,8 @@
     "subtitle": "Test models, compare responses, and save prompt presets.",
     "mode": {
       "single": "Single",
-      "compare": "Compare"
+      "compare": "Compare",
+      "label": "View mode"
     },
     "token": {
       "label": "Token:",

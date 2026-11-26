@@ -178,7 +178,18 @@
       "runtime": {
         "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
         "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+      },
+      "checkpointAria": "LLMLingua-2 চেকপয়েন্ট",
+      "checkpointsNote": "সার্ভিস হোস্টে চেকপয়েন্ট। এগুলো শেয়ার করা হয়: প্রতিটি router যেটি একটি বেছে নেয় একই ডাউনলোড ব্যবহার করে।",
+      "defaultBadge": "ডিফল্ট",
+      "download": "ডাউনলোড",
+      "downloadingLabel": "{{label}} ডাউনলোড হচ্ছে",
+      "needsCheckpoint": "এই ধাপ সক্ষম করতে নিচে একটি চেকপয়েন্ট ডাউনলোড করুন",
+      "noneInstalled": "কোনো অপ্টিমাইজার ইনস্টল করা নেই।",
+      "notDownloaded": "{{label}} ডাউনলোড করা হয়নি, তাই এই ধাপটি প্রতিটি অনুরোধে বাদ দেওয়া হয়। এটি ডাউনলোড করুন অথবা অন্য একটি বেছে নিন।",
+      "progressOf": "{{loaded}} MB (মোট {{total}} MB)",
+      "retry": "আবার চেষ্টা",
+      "startFailed": "ডাউনলোড শুরু করা যায়নি"
     },
     "routingPolicies": {
       "title": "রাউটিং নীতি",
@@ -275,7 +286,22 @@
         "preferHint": "ওই মডেল বোনাস পায়; অন্য নীতিগুলো তবুও আলাদা মডেল বেছে নিতে পারে।",
         "onlyHint": "শুধু ওই মডেলই পরিবেশন করা হয়, অন্য কোনো নীতি চলে না; রাউটারে না থাকা নাম 404 পায়।",
         "requiredSetting": "শুধু ক্লায়েন্টের মডেল"
-      }
+      },
+      "ambiguityMarginHint": "শীর্ষ ও দ্বিতীয়-সেরা intent-এর মধ্যে ন্যূনতম ফারাক। যদি মার্জিন ছোট হয়, ক্লাসিফিকেশন \"ambiguous\" হবে এবং দুই intent-এর প্রার্থী পুল মিলিত হবে।",
+      "autoPlaceholder": "স্বয়ংক্রিয়",
+      "confidenceThresholdHint": "ক্লাসিফিকেশন বৈধ মনে করার ন্যূনতম কসাইন সাদৃশ্য স্কোর। এর নীচে ফলাফল \"unknown\" হবে এবং কোনো ফিল্টারিং প্রযোজ্য হবে না।",
+      "examplesCount": "উদাহরণ: {{n}}",
+      "includeReasonHint": "সক্রিয় করলে, রাউটিং মডেল প্রতিটি স্কোরের জন্য সংক্ষিপ্ত ব্যাখ্যা যোগ করে। ডিবাগিং-এ সহায়ক, কিন্তু আউটপুট টোকেন বাড়ায়।",
+      "intentNamesHint": "নাম স্বয়ংক্রিয়ভাবে স্বাভাবিকীকরণ করা হয় (উদাহরণ: \"Customer Support\" হয়ে যায় customer_support)।",
+      "intentsHint": "প্রতিটি intent অনুরোধের একটি শ্রেণি উপস্থাপন করা উদাহরণ বাক্যগুলোকে গ্রুপ করে। ব্যবহারকারীর বার্তা একটি intent-এর উদাহরণগুলির সাথে যত কাছাকাছি হবে, তত বেশি স্কোর পাবে।",
+      "maxCompletionTokensHint": "রাউটিং মডেলের আউটপুট টোকেন সীমাবদ্ধ করে। প্রদানকারীর ডিফল্ট ব্যবহার করতে খালি রাখুন।",
+      "maxPromptCharsHint": "রাউটিং প্রম্পটের আকার সীমাবদ্ধ করে। ব্যবহারকারীর অনুরোধ প্রথমে রাখা হয় (এর শেষ অংশ, সিস্টেম-রিমাইন্ডার ব্লক ছাড়া); সিস্টেম প্রম্পট বাকি অংশ পায়। সীমা না রাখতে খালি রাখুন।",
+      "memoryHint": "সক্রিয় করলে, কথোপকথন ইতিহাসের শেষ Nটি বার্তা রাউটিং প্রম্পটে অন্তর্ভুক্ত করা হয় যাতে AI router অতিরিক্ত প্রসঙ্গ পায়।",
+      "moreExamples": "আর {{n}}টি দেখান",
+      "noExamples": "এখনও কোনো উদাহরণ নেই। নিচে প্রতিনিধি বাক্য যোগ করুন।",
+      "noPolicies": "কোনো রাউটিং পলিসি কনফিগার করা নেই।",
+      "nonePlaceholder": "কোনোটিই নেই",
+      "thinkingHint": "সক্রিয় ও রাউটিং মডেল সমর্থন করলে, আরও সঠিক রাউটিং সিদ্ধান্তের জন্য দীর্ঘতর বিশ্লেষণ ব্যবহার করা হয়। এতে লেটেন্সি উল্লেখযোগ্যভাবে বেড়ে যায়।"
     },
     "securityRules": {
       "applyTo": "প্রয়োগ করুন",
@@ -318,7 +344,35 @@
       "piiModeRedact": "Redact",
       "piiModeReversible": "Reversible",
       "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "invalidRegexLines": "লাইনে অবৈধ regex: {{lines}}",
+      "policyN": "নীতি {{n}}",
+      "customPatterns": "কাস্টম প্যাটার্ন (regex, প্রতি লাইনে একটি)",
+      "patternsLabel": "প্যাটার্ন (প্রতি লাইনে একটি)",
+      "piiEntity": {
+        "EMAIL": "ইমেইল ঠিকানা",
+        "PHONE": "ফোন নম্বর",
+        "CREDIT_CARD": "ক্রেডিট কার্ড",
+        "SSN": "সামাজিক নিরাপত্তা নম্বর",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "অনুরোধ",
+        "response": "প্রতিক্রিয়া",
+        "inject": "ইনজেক্ট"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "সেমান্টিক",
+        "topic": "বিষয়",
+        "moderation": "মডারেশন"
+      },
+      "ruleTypeDesc": {
+        "regex": "regex প্যাটার্নের সাথে মেলে এমন অনুরোধ বা প্রতিক্রিয়া ব্লক করুন।",
+        "semantic": "দেওয়া উদাহরণগুলোর সাথে অর্থগতভাবে মিল থাকা বিষয়বস্তু ব্লক করুন।",
+        "topic": "আলোচনাকে অনুমোদিত বিষয়গুলোর মধ্যে রাখুন, LLM দ্বারা বিচার করা হবে।",
+        "moderation": "একটি LLM মডারেশন বিচারকের মাধ্যমে ক্ষতিকর কনটেন্ট ব্লক করুন।"
+      }
     },
     "connectionFields": {
       "azureResourceName": "Azure সম্পদ নাম",
@@ -603,7 +657,8 @@
       "value": "হেডারের মান",
       "stored": "সংরক্ষিত – রাখতে খালি রাখুন",
       "add": "হেডার যোগ করুন"
-    }
+    },
+    "notApplicable": "প্রযোজ্য নয়"
   },
   "profile": {
     "header": {
@@ -2953,7 +3008,14 @@
         "weightAriaLabel": "ভেরিয়েন্ট {{index}} ওজন",
         "weightPlaceholder": "ওজন",
         "removeTitle": "ভেরিয়েন্ট {{index}} সরান",
-        "add": "ভেরিয়েন্ট যোগ করুন"
+        "add": "ভেরিয়েন্ট যোগ করুন",
+        "columns": {
+          "label": "লেবেল",
+          "router": "Router",
+          "weight": "ওজন"
+        },
+        "empty": "এখনো কোনো ভ্যারিয়েন্ট নেই।",
+        "remove": "ভ্যারিয়েন্ট সরান"
       },
       "judge": {
         "title": "বিচারক",
@@ -3378,7 +3440,8 @@
     "subtitle": "মডেল পরীক্ষা করুন, প্রতিক্রিয়া তুলনা করুন এবং প্রম্পট প্রিসেট সংরক্ষণ করুন।",
     "mode": {
       "single": "একক",
-      "compare": "তুলনা"
+      "compare": "তুলনা",
+      "label": "দেখার মোড"
     },
     "token": {
       "label": "টোকেন:",

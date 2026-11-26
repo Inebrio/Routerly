@@ -178,7 +178,18 @@
       "runtime": {
         "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
         "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+      },
+      "checkpointAria": "נקודת שמירה LLMLingua-2",
+      "checkpointsNote": "נקודות שמירה במארח השירות. הן משותפות: כל Router שבוחר באחת משתמש באותה הורדה.",
+      "defaultBadge": "ברירת מחדל",
+      "download": "הורד",
+      "downloadingLabel": "מוריד {{label}}",
+      "needsCheckpoint": "הורד נקודת שמירה להלן כדי לאפשר שלב זה",
+      "noneInstalled": "לא הותקנו אופטימיזרים.",
+      "notDownloaded": "{{label}} לא הורד, לכן שלב זה מדולג בכל בקשה. הורד אותו, או בחר אחד מורד.",
+      "progressOf": "{{loaded}} מתוך {{total}} MB",
+      "retry": "נסה שוב",
+      "startFailed": "ההורדה נכשלה להתחיל"
     },
     "routingPolicies": {
       "title": "מדיניות ניתוב",
@@ -275,7 +286,22 @@
         "preferHint": "המודל הזה מקבל בונוס; מדיניות אחרת עדיין יכולה לבחור מודל אחר.",
         "onlyHint": "רק המודל הזה עונה ושום מדיניות אחרת לא רצה; שם שאינו בנתב מקבל 404.",
         "requiredSetting": "רק המודל של הלקוח"
-      }
+      },
+      "ambiguityMarginHint": "רווח מינימלי בין הכוונה המובילה לשנייה בטיבה. אם הרווח קטן יותר, הסיווג הוא \"מעורפל\" ומאגר המועמדים משתי הכוונות ממוזג.",
+      "autoPlaceholder": "אוטומטי",
+      "confidenceThresholdHint": "ציון דמיון הקוסינוס המינימלי כדי להחשיב סיווג כתוקף. מתחת לכך, התוצאה היא \"לא ידוע\" ואין סינון.",
+      "examplesCount": "דוגמאות: {{n}}",
+      "includeReasonHint": "אם מופעל, המודל מוסיף הסבר קצר לכל ציון. שימושי לניפוי שגיאות אך מגדיל את אסימוני הפלט.",
+      "intentNamesHint": "השמות עוברים נירמול אוטומטי (למשל \"Customer Support\" הופך ל-customer_support).",
+      "intentsHint": "כל כוונה מקבצת דוגמאות משפטים המייצגות קטגוריית בקשות. ככל שמסר המשתמש קרוב יותר לדוגמאות של כוונה, הציון גבוה יותר.",
+      "maxCompletionTokensHint": "מגביל את אסימוני הפלט של מודל הניתוב. השאר ריק לשימוש בברירת המחדל של הספק.",
+      "maxPromptCharsHint": "מגביל את גודל הנחיית הניתוב. בקשת המשתמש נשמרת ראשונה (החלק הסופי שלה, ללא בלוקי תזכורת מערכת); הנחיית המערכת מקבלת את השאר. השאר ריק ללא מגבלה.",
+      "memoryHint": "אם מופעל, ההודעות האחרונות N מההיסטוריה של השיחה נכללות בהנחיית הניתוב כדי לספק ל-Router AI הקשר נוסף.",
+      "moreExamples": "הצג עוד {{n}}",
+      "noExamples": "עדיין אין דוגמאות. הוסף ביטויים מייצגים למטה.",
+      "noPolicies": "לא הוגדרו מדיניות ניתוב.",
+      "nonePlaceholder": "ללא",
+      "thinkingHint": "אם מופעל והמודל תומך בכך, משתמשים בחשיבה מורחבת להחלטות ניתוב מדויקות יותר. זה מעלה את זמן ההשהיה באופן משמעותי."
     },
     "securityRules": {
       "applyTo": "החל על",
@@ -318,7 +344,35 @@
       "piiModeRedact": "Redact",
       "piiModeReversible": "Reversible",
       "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "invalidRegexLines": "ביטוי רגולרי לא תקין בשורה: {{lines}}",
+      "policyN": "מדיניות {{n}}",
+      "customPatterns": "תבניות מותאמות (regex, אחת בכל שורה)",
+      "patternsLabel": "תבניות (אחת בכל שורה)",
+      "piiEntity": {
+        "EMAIL": "כתובת אימייל",
+        "PHONE": "מספר טלפון",
+        "CREDIT_CARD": "כרטיס אשראי",
+        "SSN": "מספר ביטוח לאומי",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "בקשה",
+        "response": "תגובה",
+        "inject": "הזרקה"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "סמנטי",
+        "topic": "נושא",
+        "moderation": "סינון"
+      },
+      "ruleTypeDesc": {
+        "regex": "חסום בקשות או תגובות שמתאימות לתבניות regex.",
+        "semantic": "חסום תוכן הדומה מבחינה סמנטית לדוגמאות שסופקו.",
+        "topic": "שמור על השיחה בנושאים המותרים, כפי שנשפט על ידי LLM.",
+        "moderation": "חסום תוכן מזיק בעזרת מודרציה מבוססת LLM."
+      }
     },
     "connectionFields": {
       "azureResourceName": "שם משאב Azure",
@@ -603,7 +657,8 @@
       "value": "ערך הכותרת",
       "stored": "שמור – השאירו ריק כדי לשמר",
       "add": "הוספת כותרת"
-    }
+    },
+    "notApplicable": "לא חל"
   },
   "profile": {
     "header": {
@@ -2953,7 +3008,14 @@
         "weightAriaLabel": "משקל וריאנט {{index}}",
         "weightPlaceholder": "משקל",
         "removeTitle": "הסר וריאנט {{index}}",
-        "add": "הוסף וריאנט"
+        "add": "הוסף וריאנט",
+        "columns": {
+          "label": "תווית",
+          "router": "Router",
+          "weight": "משקל"
+        },
+        "empty": "עדיין אין וריאנטים.",
+        "remove": "הסר וריאנט"
       },
       "judge": {
         "title": "שופט",
@@ -3378,7 +3440,8 @@
     "subtitle": "בדוק מודלים, השווה תגובות, ושמור תבניות פרומפט.",
     "mode": {
       "single": "בודד",
-      "compare": "השוואה"
+      "compare": "השוואה",
+      "label": "מצב צפייה"
     },
     "token": {
       "label": "טוקן:",

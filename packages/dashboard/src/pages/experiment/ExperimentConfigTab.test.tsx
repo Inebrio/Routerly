@@ -140,7 +140,7 @@ describe('ExperimentConfigTab: create', () => {
     await waitFor(() => expect(screen.getByLabelText('Variant 1 router')).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: /add variant/i }));
     expect(screen.getByLabelText('Variant 3 router')).toBeInTheDocument();
-    await user.click(screen.getByTitle('Remove variant 3'));
+    await user.click(screen.getAllByRole('button', { name: 'Remove variant' })[2]!);
     expect(screen.queryByLabelText('Variant 3 router')).not.toBeInTheDocument();
   });
 
@@ -150,7 +150,7 @@ describe('ExperimentConfigTab: create', () => {
     await waitFor(() => expect(screen.getByLabelText('Variant 1 router')).toBeInTheDocument());
     await user.type(screen.getByLabelText('Name'), 'Judged');
     await user.selectOptions(screen.getByLabelText('Variant 1 router'), 'p1');
-    await user.click(screen.getByRole('checkbox'));
+    await user.click(screen.getByRole('switch'));
     await user.selectOptions(screen.getByLabelText('Judge model'), 'gpt-4o');
     await user.type(screen.getByLabelText('Criteria'), 'Answers the question\n\nStays factual');
     await user.clear(screen.getByLabelText(/share of calls judged/i));

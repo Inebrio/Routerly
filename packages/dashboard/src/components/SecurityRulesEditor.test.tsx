@@ -16,9 +16,10 @@ function setup(policy: PiiPolicy) {
 describe('SecurityRulesEditor PII mode (ROUT-565)', () => {
   it('defaults to redact and switches to reversible, moving a response-only target to request', () => {
     const s = setup({ enabled: true, target: 'response', entities: ['EMAIL'] });
-    const select = screen.getByLabelText('Mode') as HTMLSelectElement;
-    expect(select.value).toBe('redact');
-    fireEvent.change(select, { target: { value: 'reversible' } });
+    const mode = screen.getByRole('combobox', { name: 'Mode' });
+    expect(mode.textContent).toContain('Redact');
+    fireEvent.click(mode);
+    fireEvent.click(screen.getByRole('option', { name: /Reversible/ }));
     expect(s.get().mode).toBe('reversible');
     expect(s.get().target).toBe('request');
   });
@@ -29,5 +30,23 @@ describe('SecurityRulesEditor PII mode (ROUT-565)', () => {
     expect(screen.queryByText('Streaming buffer size (characters)')).toBeNull();
     expect(screen.queryByLabelText('response')).toBeNull();
     expect(screen.queryByLabelText('request')).toBeNull();
+  });
+});
+
+describe('SecurityRulesEditor controls (ROUT-873)', () => {
+  it('has no native select or checkbox outside Toggle and Checkbox: target is a labelled checkbox group', () => {
+    const s = setup({ enabled: true, target: 'request', entities: ['EMAIL'] });
+    expect(document.querySelector('select')).toBeNull();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Response' }));
+    expect(s.get().target).toBe('both');
+    // At least one side stays on: the only checked side cannot be switched off.
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Request' }));
+    expect(s.get().target).toBe('both');
+  });
+
+  it('the policy on/off switch is a Toggle', () => {
+    const s = setup({ enabled: true, target: 'request', entities: [] });
+    fireEvent.click(screen.getByRole('switch'));
+    expect(s.get().enabled).toBe(false);
   });
 });

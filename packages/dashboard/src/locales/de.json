@@ -178,7 +178,18 @@
       "runtime": {
         "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
         "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+      },
+      "checkpointAria": "LLMLingua-2 Checkpoint",
+      "checkpointsNote": "Checkpoints auf dem Service-Host. Sie werden geteilt: Jeder Router, der einen auswählt, verwendet denselben Download.",
+      "defaultBadge": "Standard",
+      "download": "Herunterladen",
+      "downloadingLabel": "Lade {{label}} herunter",
+      "needsCheckpoint": "Laden Sie unten einen Checkpoint herunter, um diesen Schritt zu aktivieren",
+      "noneInstalled": "Keine Optimierer installiert.",
+      "notDownloaded": "{{label}} ist nicht heruntergeladen, daher wird dieser Schritt bei jeder Anfrage übersprungen. Laden Sie ihn herunter oder wählen Sie einen, der es ist.",
+      "progressOf": "{{loaded}} von {{total}} MB",
+      "retry": "Erneut versuchen",
+      "startFailed": "Download konnte nicht gestartet werden"
     },
     "routingPolicies": {
       "title": "Routing-Richtlinien",
@@ -275,7 +286,22 @@
         "preferHint": "Dieses Modell erhält einen Bonus; andere Richtlinien können trotzdem ein anderes wählen.",
         "onlyHint": "Nur dieses Modell antwortet, andere Richtlinien laufen nicht; ein Name, den der Router nicht hat, ergibt 404.",
         "requiredSetting": "Nur das Modell des Clients"
-      }
+      },
+      "ambiguityMarginHint": "Minimaler Abstand zwischen der besten und zweitbesten Absicht. Ist die Differenz kleiner, gilt die Klassifizierung als \"mehrdeutig\" und die Kandidatenpools beider Absichten werden zusammengeführt.",
+      "autoPlaceholder": "auto",
+      "confidenceThresholdHint": "Minimaler Kosinusähnlichkeitswert, um eine Klassifizierung als gültig zu betrachten. Liegt das Ergebnis darunter, ist es \"unbekannt\" und es wird keine Filterung angewendet.",
+      "examplesCount": "Beispiele: {{n}}",
+      "includeReasonHint": "Wenn aktiviert, fügt das Routing-Modell eine kurze Erklärung für jede Bewertung hinzu. Nützlich zum Debuggen, erhöht jedoch die Anzahl der Ausgabe-Tokens.",
+      "intentNamesHint": "Namen werden automatisch normalisiert (z. B. wird aus \"Customer Support\" customer_support).",
+      "intentsHint": "Jede Absicht gruppiert Beispieläußerungen, die eine Kategorie von Anfragen darstellen. Je näher eine Nutzer-Nachricht an den Beispielen einer Absicht liegt, desto höher ihre Bewertung.",
+      "maxCompletionTokensHint": "Begrenzt die Ausgabe-Tokens des Routing-Modells. Leer lassen, um den Vorgabe-Wert des Providers zu verwenden.",
+      "maxPromptCharsHint": "Begrenzt die Größe des Routing-Prompts. Die Nutzeranfrage bleibt an erster Stelle (ihr Ende, ohne System-Erinnerungsblöcke); der System-Prompt erhält den Rest. Leer lassen für keine Begrenzung.",
+      "memoryHint": "Wenn aktiviert, werden die letzten N Nachrichten aus der Gesprächshistorie im Routing-Prompt eingeschlossen, um dem AI-Router zusätzlichen Kontext zu geben.",
+      "moreExamples": "Zeige {{n}} mehr",
+      "noExamples": "Noch keine Beispiele. Fügen Sie unten repräsentative Phrasen hinzu.",
+      "noPolicies": "Keine Routing-Richtlinien konfiguriert.",
+      "nonePlaceholder": "keine",
+      "thinkingHint": "Wenn aktiviert und das Routing-Modell es unterstützt, wird Extended Thinking für präzisere Routing-Entscheidungen genutzt. Dies erhöht die Latenz deutlich."
     },
     "securityRules": {
       "applyTo": "Anwenden auf",
@@ -318,7 +344,35 @@
       "piiModeRedact": "Redact",
       "piiModeReversible": "Reversible",
       "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "invalidRegexLines": "Ungültiger Regex in Zeile(n): {{lines}}",
+      "policyN": "Richtlinie {{n}}",
+      "customPatterns": "Eigene Muster (Regex, eins pro Zeile)",
+      "patternsLabel": "Muster (eins pro Zeile)",
+      "piiEntity": {
+        "EMAIL": "E-Mail-Adresse",
+        "PHONE": "Telefonnummer",
+        "CREDIT_CARD": "Kreditkartennummer",
+        "SSN": "Sozialversicherungsnummer",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "Anfrage",
+        "response": "Antwort",
+        "inject": "Einschleusen"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "Semantisch",
+        "topic": "Thema",
+        "moderation": "Moderation"
+      },
+      "ruleTypeDesc": {
+        "regex": "Blockiert Anfragen oder Antworten, die Regex-Muster entsprechen.",
+        "semantic": "Blockiert Inhalte, die semantisch den angegebenen Beispielen ähneln.",
+        "topic": "Hält das Gespräch bei den erlaubten Themen, beurteilt von einem LLM.",
+        "moderation": "Blockiert schädliche Inhalte durch Moderation mit einem LLM."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Azure-Ressourcenname",
@@ -603,7 +657,8 @@
       "value": "Header-Wert",
       "stored": "Gespeichert – leer lassen zum Beibehalten",
       "add": "Header hinzufügen"
-    }
+    },
+    "notApplicable": "nicht anwendbar"
   },
   "profile": {
     "header": {
@@ -2953,7 +3008,14 @@
         "weightAriaLabel": "Gewichtung für Variante {{index}}",
         "weightPlaceholder": "Gewichtung",
         "removeTitle": "Variante {{index}} entfernen",
-        "add": "Variante hinzufügen"
+        "add": "Variante hinzufügen",
+        "columns": {
+          "label": "Bezeichnung",
+          "router": "Router",
+          "weight": "Gewicht"
+        },
+        "empty": "Noch keine Varianten.",
+        "remove": "Variante entfernen"
       },
       "judge": {
         "title": "Bewerter",
@@ -3378,7 +3440,8 @@
     "subtitle": "Modelle testen, Antworten vergleichen und Prompt-Vorlagen speichern.",
     "mode": {
       "single": "Einzeln",
-      "compare": "Vergleichen"
+      "compare": "Vergleichen",
+      "label": "Ansichtsmodus"
     },
     "token": {
       "label": "Token:",

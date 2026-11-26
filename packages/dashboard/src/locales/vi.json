@@ -178,7 +178,18 @@
       "runtime": {
         "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
         "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+      },
+      "checkpointAria": "điểm kiểm tra LLMLingua-2",
+      "checkpointsNote": "Điểm kiểm tra trên máy chủ dịch vụ. Chúng được chia sẻ: mỗi router chọn một dùng chung cùng một bản tải xuống.",
+      "defaultBadge": "mặc định",
+      "download": "Tải xuống",
+      "downloadingLabel": "Đang tải xuống {{label}}",
+      "needsCheckpoint": "Tải xuống một điểm kiểm tra bên dưới để kích hoạt bước này",
+      "noneInstalled": "Chưa cài đặt bộ tối ưu hóa nào.",
+      "notDownloaded": "{{label}} chưa được tải xuống, vì vậy bước này bị bỏ qua trong mỗi yêu cầu. Hãy tải xuống hoặc chọn một điểm kiểm tra khác.",
+      "progressOf": "{{loaded}} trong {{total}} MB",
+      "retry": "Thử lại",
+      "startFailed": "Không thể bắt đầu tải xuống"
     },
     "routingPolicies": {
       "title": "Chính sách định tuyến",
@@ -275,7 +286,22 @@
         "preferHint": "Mô hình đó được cộng điểm; chính sách khác vẫn có thể chọn mô hình khác.",
         "onlyHint": "Chỉ mô hình đó phản hồi và không chính sách nào khác chạy; tên không có trong router nhận 404.",
         "requiredSetting": "Chỉ mô hình của client"
-      }
+      },
+      "ambiguityMarginHint": "Khoảng cách tối thiểu giữa mục đích đứng đầu và mục đích thứ hai tốt nhất. Nếu khoảng cách nhỏ hơn, phân loại là \"mơ hồ\" và các nhóm ứng viên của cả hai mục đích được gộp lại.",
+      "autoPlaceholder": "tự động",
+      "confidenceThresholdHint": "Điểm tương tự cosine tối thiểu để xem một phân loại là hợp lệ. Dưới mức này, kết quả là \"không xác định\" và không áp dụng lọc.",
+      "examplesCount": "Ví dụ: {{n}}",
+      "includeReasonHint": "Nếu bật, mô hình định tuyến sẽ thêm lời giải thích ngắn gọn cho mỗi điểm số. Hữu ích để gỡ lỗi nhưng tăng số token đầu ra.",
+      "intentNamesHint": "Tên được chuẩn hóa tự động (ví dụ \"Customer Support\" thành customer_support).",
+      "intentsHint": "Mỗi mục đích nhóm các câu ví dụ đại diện cho một loại yêu cầu. Tin nhắn người dùng càng gần với các ví dụ của mục đích, điểm số càng cao.",
+      "maxCompletionTokensHint": "Giới hạn số token đầu ra của mô hình định tuyến. Để trống để dùng mặc định của nhà cung cấp.",
+      "maxPromptCharsHint": "Giới hạn kích thước gợi ý định tuyến. Yêu cầu người dùng được giữ đầu tiên (phần cuối, không bao gồm khối nhắc nhở hệ thống); phần gợi ý hệ thống lấy phần còn lại. Để trống nếu không giới hạn.",
+      "memoryHint": "Nếu bật, N tin nhắn cuối cùng từ lịch sử hội thoại được bao gồm trong gợi ý định tuyến để cung cấp ngữ cảnh bổ sung cho router AI.",
+      "moreExamples": "Hiện thêm {{n}}",
+      "noExamples": "Chưa có ví dụ nào. Thêm các cụm từ đại diện bên dưới.",
+      "noPolicies": "Chưa cấu hình chính sách định tuyến nào.",
+      "nonePlaceholder": "không có",
+      "thinkingHint": "Nếu bật và mô hình định tuyến hỗ trợ, quá trình suy nghĩ mở rộng được sử dụng để quyết định định tuyến chính xác hơn. Điều này làm tăng độ trễ đáng kể."
     },
     "securityRules": {
       "applyTo": "Áp dụng cho",
@@ -318,7 +344,35 @@
       "piiModeRedact": "Redact",
       "piiModeReversible": "Reversible",
       "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "invalidRegexLines": "Regex không hợp lệ ở dòng: {{lines}}",
+      "policyN": "Chính sách {{n}}",
+      "customPatterns": "Mẫu tùy chỉnh (regex, mỗi mẫu một dòng)",
+      "patternsLabel": "Mẫu (mỗi mẫu một dòng)",
+      "piiEntity": {
+        "EMAIL": "Địa chỉ email",
+        "PHONE": "Số điện thoại",
+        "CREDIT_CARD": "Thẻ tín dụng",
+        "SSN": "Số an sinh xã hội",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "Yêu cầu",
+        "response": "Phản hồi",
+        "inject": "Chèn"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "Ngữ nghĩa",
+        "topic": "Chủ đề",
+        "moderation": "Kiểm duyệt"
+      },
+      "ruleTypeDesc": {
+        "regex": "Chặn các yêu cầu hoặc phản hồi phù hợp với mẫu regex.",
+        "semantic": "Chặn nội dung có ngữ nghĩa tương tự các ví dụ cho trước.",
+        "topic": "Giữ cuộc trò chuyện theo các chủ đề được phép, được đánh giá bởi LLM.",
+        "moderation": "Chặn nội dung có hại với bộ kiểm duyệt LLM."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Tên tài nguyên Azure",
@@ -603,7 +657,8 @@
       "value": "Giá trị header",
       "stored": "Đã lưu – để trống để giữ nguyên",
       "add": "Thêm header"
-    }
+    },
+    "notApplicable": "không áp dụng"
   },
   "profile": {
     "header": {
@@ -2953,7 +3008,14 @@
         "weightAriaLabel": "Trọng lượng biến thể {{index}}",
         "weightPlaceholder": "Trọng lượng",
         "removeTitle": "Xóa biến thể {{index}}",
-        "add": "Thêm biến thể"
+        "add": "Thêm biến thể",
+        "columns": {
+          "label": "Nhãn",
+          "router": "Router",
+          "weight": "Trọng số"
+        },
+        "empty": "Chưa có biến thể nào.",
+        "remove": "Xóa biến thể"
       },
       "judge": {
         "title": "Thẩm phán",
@@ -3378,7 +3440,8 @@
     "subtitle": "Kiểm tra mô hình, so sánh phản hồi và lưu cài sẵn nhắc.",
     "mode": {
       "single": "Đơn",
-      "compare": "So sánh"
+      "compare": "So sánh",
+      "label": "Chế độ xem"
     },
     "token": {
       "label": "Token:",

@@ -178,7 +178,18 @@
       "runtime": {
         "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
         "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+      },
+      "checkpointAria": "LLMLingua-2 检查点",
+      "checkpointsNote": "服务主机上的检查点。这些是共享的：每个选择它的路由器使用相同的下载。",
+      "defaultBadge": "默认",
+      "download": "下载",
+      "downloadingLabel": "正在下载 {{label}}",
+      "needsCheckpoint": "请下载以下检查点以启用此步骤",
+      "noneInstalled": "未安装任何优化器。",
+      "notDownloaded": "{{label}} 未下载，故每次请求都会跳过此步骤。请下载，或选择已下载的。",
+      "progressOf": "{{loaded}} / {{total}} MB",
+      "retry": "重试",
+      "startFailed": "下载启动失败"
     },
     "routingPolicies": {
       "title": "路由策略",
@@ -275,7 +286,22 @@
         "preferHint": "该模型会获得加分；其他策略仍可能选择别的模型。",
         "onlyHint": "只由该模型响应，其他策略不运行；路由器中不存在的名称返回 404。",
         "requiredSetting": "仅客户端指定的模型"
-      }
+      },
+      "ambiguityMarginHint": "第一名和第二名意图之间的最低间隔。间隔较小时，分类为“模糊”，两个意图的候选池会合并。",
+      "autoPlaceholder": "自动",
+      "confidenceThresholdHint": "考虑分类有效的最低余弦相似度分数。低于此值则结果为“未知”，不进行过滤。",
+      "examplesCount": "示例：{{n}}",
+      "includeReasonHint": "启用时，路由模型会为每个分数添加简短解释。对调试有用，但会增加输出令牌。",
+      "intentNamesHint": "名称会自动规范化（例如 \"Customer Support\" 变为 customer_support）。",
+      "intentsHint": "每个意图组包含代表请求类别的示例语句。用户消息与意图示例越接近，得分越高。",
+      "maxCompletionTokensHint": "限制路由模型输出令牌数。留空则使用提供者默认。",
+      "maxPromptCharsHint": "限制路由提示大小。用户请求优先保留（其尾部，无系统提醒块）；系统提示使用剩余部分。留空则无限制。",
+      "memoryHint": "启用时，路由提示中包括对话历史中的最后 N 条消息，为 AI 路由器提供额外上下文。",
+      "moreExamples": "显示更多 {{n}} 个",
+      "noExamples": "尚无示例。请在下方添加代表性短语。",
+      "noPolicies": "未配置任何路由策略。",
+      "nonePlaceholder": "无",
+      "thinkingHint": "启用且路由模型支持时，使用延长思考以作出更准确的路由决策。显著增加延迟。"
     },
     "securityRules": {
       "applyTo": "应用于",
@@ -318,7 +344,35 @@
       "piiModeRedact": "Redact",
       "piiModeReversible": "Reversible",
       "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "invalidRegexLines": "第 {{lines}} 行的正则表达式无效",
+      "policyN": "策略 {{n}}",
+      "customPatterns": "自定义模式（正则表达式，每行一个）",
+      "patternsLabel": "模式（每行一个）",
+      "piiEntity": {
+        "EMAIL": "电子邮件地址",
+        "PHONE": "电话号码",
+        "CREDIT_CARD": "信用卡",
+        "SSN": "社会保障号码",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "请求",
+        "response": "响应",
+        "inject": "注入"
+      },
+      "ruleType": {
+        "regex": "正则表达式",
+        "semantic": "语义",
+        "topic": "主题",
+        "moderation": "内容审核"
+      },
+      "ruleTypeDesc": {
+        "regex": "阻止匹配正则表达式模式的请求或响应。",
+        "semantic": "阻止语义上与给定示例相似的内容。",
+        "topic": "通过LLM判断，将对话限制在允许的主题内。",
+        "moderation": "使用LLM审核判断阻止有害内容。"
+      }
     },
     "connectionFields": {
       "azureResourceName": "Azure资源名称",
@@ -603,7 +657,8 @@
       "value": "请求头值",
       "stored": "已保存 – 留空则保持不变",
       "add": "添加请求头"
-    }
+    },
+    "notApplicable": "不适用"
   },
   "profile": {
     "header": {
@@ -2953,7 +3008,14 @@
         "weightAriaLabel": "变体 {{index}} 权重",
         "weightPlaceholder": "权重",
         "removeTitle": "删除变体 {{index}}",
-        "add": "添加变体"
+        "add": "添加变体",
+        "columns": {
+          "label": "标签",
+          "router": "Router",
+          "weight": "权重"
+        },
+        "empty": "尚无变体。",
+        "remove": "移除变体"
       },
       "judge": {
         "title": "判断",
@@ -3378,7 +3440,8 @@
     "subtitle": "测试模型、比较响应和保存提示预设。",
     "mode": {
       "single": "单个",
-      "compare": "比较"
+      "compare": "比较",
+      "label": "查看模式"
     },
     "token": {
       "label": "令牌:",

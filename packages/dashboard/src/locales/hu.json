@@ -178,7 +178,18 @@
       "runtime": {
         "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
         "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+      },
+      "checkpointAria": "LLMLingua-2 ellenőrzőpont",
+      "checkpointsNote": "Ellenőrzőpontok a szolgáltató gépen. Megosztottak: minden router ugyanazt a letöltést használja, ha kiválasztja.",
+      "defaultBadge": "alapértelmezett",
+      "download": "Letöltés",
+      "downloadingLabel": "Letöltés: {{label}}",
+      "needsCheckpoint": "Töltse le alább egy ellenőrzőpontot a lépés engedélyezéséhez",
+      "noneInstalled": "Nincsenek telepített optimalizálók.",
+      "notDownloaded": "{{label}} nincs letöltve, ezért ez a lépés minden kérésnél át van ugrva. Töltse le, vagy válasszon egy letöltöttet.",
+      "progressOf": "{{loaded}} / {{total}} MB",
+      "retry": "Újrapróbálkozás",
+      "startFailed": "A letöltés indítása sikertelen"
     },
     "routingPolicies": {
       "title": "Útválasztási Szabályzatok",
@@ -275,7 +286,22 @@
         "preferHint": "Az a modell bónuszt kap; más szabályzatok még választhatnak másikat.",
         "onlyHint": "Csak az a modell válaszol, más szabályzat nem fut; a routerben nem szereplő név 404-et ad.",
         "requiredSetting": "Csak a kliens modellje"
-      }
+      },
+      "ambiguityMarginHint": "Minimális különbség az első és második legjobb cél között. Ha kisebb a különbség, az osztályozás \"kétértelmű\" és mindkét cél jelöltjei összeolvadnak.",
+      "autoPlaceholder": "auto",
+      "confidenceThresholdHint": "Minimális koszinusz hasonlósági pontszám az érvényes osztályozáshoz. Ez alatt az eredmény \"ismeretlen\" lesz és nincs szűrés.",
+      "examplesCount": "Példák: {{n}}",
+      "includeReasonHint": "Ha engedélyezve van, az irányító modell rövid magyarázatot ad minden pontszám mellé. Hibakereséshez hasznos, de növeli a kimeneti tokeneket.",
+      "intentNamesHint": "A nevek automatikusan normálódnak (pl. \"Customer Support\" lesz customer_support).",
+      "intentsHint": "Minden cél (intent) csoportosít példamondatokat, amelyek egy kéréskategóriát jelentenek. Minél közelebb van a felhasználói üzenet egy cél példáihoz, annál magasabb lesz a pontszáma.",
+      "maxCompletionTokensHint": "Korlátozza az irányító modell kimeneti tokenjeit. Hagyja üresen az alapértelmezett használatához.",
+      "maxPromptCharsHint": "Maximálja az irányító kérés méretét. A felhasználói kérés marad meg először (a vége, rendszeremlékeztető blokkok nélkül); a rendszerkérés a maradékot kapja. Hagyja üresen korlát nélkül.",
+      "memoryHint": "Ha engedélyezve van, a beszélgetés utolsó N üzenete bekerül az irányító kérdésbe, hogy több kontextust adjon az AI routernek.",
+      "moreExamples": "Mutass még {{n}}-t",
+      "noExamples": "Még nincs példa. Adjon hozzá reprezentatív kifejezéseket alább.",
+      "noPolicies": "Nincsenek beállított irányító szabályok.",
+      "nonePlaceholder": "nincs",
+      "thinkingHint": "Ha engedélyezve van és az irányító modell támogatja, extendált gondolkodást használ az pontosabb irányításhoz. Ez jelentősen növeli a késleltetést."
     },
     "securityRules": {
       "applyTo": "Alkalmazása erre",
@@ -318,7 +344,35 @@
       "piiModeRedact": "Redact",
       "piiModeReversible": "Reversible",
       "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "invalidRegexLines": "Érvénytelen regex a(z) {{lines}}. sorban",
+      "policyN": "Házirend {{n}}",
+      "customPatterns": "Egyéni minták (regex, egy soronként egy)",
+      "patternsLabel": "Minták (egy soronként egy)",
+      "piiEntity": {
+        "EMAIL": "E-mail cím",
+        "PHONE": "Telefonszám",
+        "CREDIT_CARD": "Hitelkártya",
+        "SSN": "Társadalombiztosítási szám",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "Kérés",
+        "response": "Válasz",
+        "inject": "Beszúrás"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "Szemantikus",
+        "topic": "Téma",
+        "moderation": "Moderálás"
+      },
+      "ruleTypeDesc": {
+        "regex": "Blokkolja azokat a kéréseket vagy válaszokat, amelyek megfelelnek a regex mintáknak.",
+        "semantic": "Blokkolja a tartalmat, amely szemantikus értelemben hasonló a megadott példákhoz.",
+        "topic": "A beszélgetést az engedélyezett témákra korlátozza, az LLM megítélése alapján.",
+        "moderation": "Ártalmas tartalmak blokkolása LLM alapú moderációval."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Azure Erőforrás Neve",
@@ -603,7 +657,8 @@
       "value": "Fejléc értéke",
       "stored": "Mentve – hagyja üresen a megtartáshoz",
       "add": "Fejléc hozzáadása"
-    }
+    },
+    "notApplicable": "nem alkalmazható"
   },
   "profile": {
     "header": {
@@ -2953,7 +3008,14 @@
         "weightAriaLabel": "{{index}}. változat súly",
         "weightPlaceholder": "Súly",
         "removeTitle": "{{index}}. változat eltávolítása",
-        "add": "Változat Hozzáadása"
+        "add": "Változat Hozzáadása",
+        "columns": {
+          "label": "Címke",
+          "router": "Router",
+          "weight": "Súly"
+        },
+        "empty": "Még nincs variáns.",
+        "remove": "Variáns eltávolítása"
       },
       "judge": {
         "title": "Bíró",
@@ -3378,7 +3440,8 @@
     "subtitle": "Tesztelje az modellek, hasonlítson össze válaszokat, és mentse az kérés előbeállításait.",
     "mode": {
       "single": "Egyetlen",
-      "compare": "Összehasonlítás"
+      "compare": "Összehasonlítás",
+      "label": "Nézet módja"
     },
     "token": {
       "label": "Token:",

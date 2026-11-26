@@ -178,7 +178,18 @@
       "runtime": {
         "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
         "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+      },
+      "checkpointAria": "Checkpoint LLMLingua-2",
+      "checkpointsNote": "Checkpoint pada host layanan. Mereka dibagikan: setiap router yang memilihnya menggunakan unduhan yang sama.",
+      "defaultBadge": "default",
+      "download": "Unduh",
+      "downloadingLabel": "Mengunduh {{label}}",
+      "needsCheckpoint": "Unduh checkpoint di bawah untuk mengaktifkan langkah ini",
+      "noneInstalled": "Tidak ada optimizer yang terpasang.",
+      "notDownloaded": "{{label}} belum diunduh, jadi langkah ini dilewati pada setiap permintaan. Unduh atau pilih yang sudah ada.",
+      "progressOf": "{{loaded}} dari {{total}} MB",
+      "retry": "Coba lagi",
+      "startFailed": "Gagal memulai unduhan"
     },
     "routingPolicies": {
       "title": "Kebijakan Routing",
@@ -275,7 +286,22 @@
         "preferHint": "Model itu mendapat bonus; kebijakan lain masih bisa memilih model berbeda.",
         "onlyHint": "Hanya model itu yang melayani dan kebijakan lain tidak berjalan; nama yang tidak ada di router mendapat 404.",
         "requiredSetting": "Hanya model dari klien"
-      }
+      },
+      "ambiguityMarginHint": "Jarak minimum antara intent terbaik dan kedua terbaik. Jika margin lebih kecil, klasifikasi menjadi \"ambigu\" dan kumpulan kandidat kedua intent digabungkan.",
+      "autoPlaceholder": "otomatis",
+      "confidenceThresholdHint": "Skor similarity cosine minimum untuk menganggap klasifikasi valid. Di bawah ini, hasilnya \"tidak diketahui\" dan tidak ada penyaringan yang diterapkan.",
+      "examplesCount": "Contoh: {{n}}",
+      "includeReasonHint": "Jika diaktifkan, model routing menambahkan penjelasan singkat untuk setiap skor. Berguna untuk debugging tetapi meningkatkan token keluaran.",
+      "intentNamesHint": "Nama dinormalisasi secara otomatis (misal \"Customer Support\" menjadi customer_support).",
+      "intentsHint": "Setiap intent mengelompokkan contoh ucapan yang mewakili kategori permintaan. Semakin dekat pesan pengguna dengan contoh intent, semakin tinggi skornya.",
+      "maxCompletionTokensHint": "Membatasi token keluaran model routing. Biarkan kosong untuk menggunakan default penyedia.",
+      "maxPromptCharsHint": "Membatasi ukuran prompt routing. Permintaan pengguna diprioritaskan (ekor, tanpa blok pengingat sistem); prompt sistem mendapat sisa yang ada. Biarkan kosong tanpa batas.",
+      "memoryHint": "Jika diaktifkan, N pesan terakhir dari riwayat percakapan disertakan dalam prompt routing untuk memberi router AI konteks tambahan.",
+      "moreExamples": "Tampilkan {{n}} lagi",
+      "noExamples": "Belum ada contoh. Tambahkan frasa representatif di bawah.",
+      "noPolicies": "Tidak ada kebijakan routing yang dikonfigurasi.",
+      "nonePlaceholder": "tidak ada",
+      "thinkingHint": "Jika diaktifkan dan model routing mendukungnya, pemikiran diperpanjang digunakan untuk keputusan routing yang lebih akurat. Ini secara signifikan meningkatkan latensi."
     },
     "securityRules": {
       "applyTo": "Terapkan ke",
@@ -318,7 +344,35 @@
       "piiModeRedact": "Redact",
       "piiModeReversible": "Reversible",
       "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "invalidRegexLines": "Regex tidak valid pada baris: {{lines}}",
+      "policyN": "Kebijakan {{n}}",
+      "customPatterns": "Pola kustom (regex, satu per baris)",
+      "patternsLabel": "Pola (satu per baris)",
+      "piiEntity": {
+        "EMAIL": "Alamat email",
+        "PHONE": "Nomor telepon",
+        "CREDIT_CARD": "Kartu kredit",
+        "SSN": "Nomor jaminan sosial",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "Permintaan",
+        "response": "Respons",
+        "inject": "Sisip"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "Semantik",
+        "topic": "Topik",
+        "moderation": "Moderasi"
+      },
+      "ruleTypeDesc": {
+        "regex": "Blokir permintaan atau respons yang cocok dengan pola regex.",
+        "semantic": "Blokir konten yang secara semantik mirip dengan contoh yang diberikan.",
+        "topic": "Pertahankan percakapan pada topik yang diizinkan, dinilai oleh LLM.",
+        "moderation": "Blokir konten berbahaya dengan penilai moderasi LLM."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Nama Sumber Daya Azure",
@@ -603,7 +657,8 @@
       "value": "Nilai header",
       "stored": "Tersimpan – biarkan kosong untuk mempertahankan",
       "add": "Tambah header"
-    }
+    },
+    "notApplicable": "tidak berlaku"
   },
   "profile": {
     "header": {
@@ -2953,7 +3008,14 @@
         "weightAriaLabel": "Bobot varian {{index}}",
         "weightPlaceholder": "Bobot",
         "removeTitle": "Hapus varian {{index}}",
-        "add": "Tambah varian"
+        "add": "Tambah varian",
+        "columns": {
+          "label": "Label",
+          "router": "Router",
+          "weight": "Bobot"
+        },
+        "empty": "Belum ada varian.",
+        "remove": "Hapus varian"
       },
       "judge": {
         "title": "Hakim",
@@ -3378,7 +3440,8 @@
     "subtitle": "Test model, bandingkan respons, dan simpan preset prompt.",
     "mode": {
       "single": "Tunggal",
-      "compare": "Bandingkan"
+      "compare": "Bandingkan",
+      "label": "Mode tampilan"
     },
     "token": {
       "label": "Token:",

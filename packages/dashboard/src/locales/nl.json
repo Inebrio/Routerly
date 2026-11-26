@@ -178,7 +178,18 @@
       "runtime": {
         "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
         "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+      },
+      "checkpointAria": "LLMLingua-2 checkpoint",
+      "checkpointsNote": "Checkpoints op de servicehost. Ze worden gedeeld: elke router die er een kiest, gebruikt dezelfde download.",
+      "defaultBadge": "standaard",
+      "download": "Downloaden",
+      "downloadingLabel": "Bezig met downloaden {{label}}",
+      "needsCheckpoint": "Download hieronder een checkpoint om deze stap mogelijk te maken",
+      "noneInstalled": "Geen optimalisatoren geïnstalleerd.",
+      "notDownloaded": "{{label}} is niet gedownload, dus deze stap wordt overgeslagen bij elk verzoek. Download het, of kies er een die dat is.",
+      "progressOf": "{{loaded}} van {{total}} MB",
+      "retry": "Opnieuw proberen",
+      "startFailed": "Starten van de download mislukt"
     },
     "routingPolicies": {
       "title": "Routeringsbeleid",
@@ -275,7 +286,22 @@
         "preferHint": "Dat model krijgt een bonus; andere beleidsregels kunnen nog een ander model kiezen.",
         "onlyHint": "Alleen dat model antwoordt en er draait geen ander beleid; een naam die niet in de router staat geeft 404.",
         "requiredSetting": "Alleen het model van de client"
-      }
+      },
+      "ambiguityMarginHint": "Minimale marge tussen de beste en tweede beste intent. Als de marge kleiner is, is de classificatie \"ambigu\" en worden de kandidatenpools van beide intents samengevoegd.",
+      "autoPlaceholder": "auto",
+      "confidenceThresholdHint": "Minimale cosine-similariteitsscore om een classificatie geldig te achten. Hieronder is het resultaat \"onbekend\" en wordt geen filtering toegepast.",
+      "examplesCount": "Voorbeelden: {{n}}",
+      "includeReasonHint": "Indien ingeschakeld voegt het routeringsmodel een korte verklaring toe voor elke score. Handig voor debugging maar verhoogt het aantal output tokens.",
+      "intentNamesHint": "Namen worden automatisch genormaliseerd (bijv. \"Customer Support\" wordt customer_support).",
+      "intentsHint": "Elke intent groepeert voorbeelduitingen die een categorie van verzoeken representeren. Hoe dichter een gebruikersbericht bij de voorbeelden van een intent ligt, hoe hoger de score.",
+      "maxCompletionTokensHint": "Beperkt het aantal output tokens van het routeringsmodel. Laat leeg om de standaard van de provider te gebruiken.",
+      "maxPromptCharsHint": "Begrenst de grootte van de routeringsprompt. Het gebruikersverzoek wordt als eerste behouden (de staart, zonder systeemherinneringsblokken); de systeem-prompt krijgt wat overblijft. Laat leeg voor geen limiet.",
+      "memoryHint": "Indien ingeschakeld worden de laatste N berichten uit de gespreksgeschiedenis opgenomen in de routeringsprompt om de AI-router extra context te geven.",
+      "moreExamples": "Toon nog {{n}}",
+      "noExamples": "Nog geen voorbeelden. Voeg hieronder representatieve zinnen toe.",
+      "noPolicies": "Geen routeringsregels geconfigureerd.",
+      "nonePlaceholder": "geen",
+      "thinkingHint": "Indien ingeschakeld en de routeringsmodel ondersteunt het, wordt uitgebreid nadenken gebruikt voor nauwkeurigere routeringsbeslissingen. Dit verhoogt de latentie aanzienlijk."
     },
     "securityRules": {
       "applyTo": "Toepassen op",
@@ -318,7 +344,35 @@
       "piiModeRedact": "Redact",
       "piiModeReversible": "Reversible",
       "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "invalidRegexLines": "Ongeldige regex op regel(s): {{lines}}",
+      "policyN": "Beleid {{n}}",
+      "customPatterns": "Aangepaste patronen (regex, één per regel)",
+      "patternsLabel": "Patronen (één per regel)",
+      "piiEntity": {
+        "EMAIL": "E-mailadres",
+        "PHONE": "Telefoonnummer",
+        "CREDIT_CARD": "Creditcard",
+        "SSN": "Socialezekerheidsnummer",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "Verzoek",
+        "response": "Respons",
+        "inject": "Injectie"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "Semantisch",
+        "topic": "Onderwerp",
+        "moderation": "Moderatie"
+      },
+      "ruleTypeDesc": {
+        "regex": "Blokkeer verzoeken of antwoorden die overeenkomen met regex-patronen.",
+        "semantic": "Blokkeer inhoud die semantisch lijkt op de gegeven voorbeelden.",
+        "topic": "Houd het gesprek bij de toegestane onderwerpen, beoordeeld door een LLM.",
+        "moderation": "Blokkeer schadelijke inhoud met een LLM-moderatiebeoordeling."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Naam Azure-resource",
@@ -603,7 +657,8 @@
       "value": "Headerwaarde",
       "stored": "Opgeslagen – leeg laten om te behouden",
       "add": "Header toevoegen"
-    }
+    },
+    "notApplicable": "niet van toepassing"
   },
   "profile": {
     "header": {
@@ -2953,7 +3008,14 @@
         "weightAriaLabel": "Variant {{index}} gewicht",
         "weightPlaceholder": "Gewicht",
         "removeTitle": "Variant {{index}} verwijderen",
-        "add": "Variant toevoegen"
+        "add": "Variant toevoegen",
+        "columns": {
+          "label": "Label",
+          "router": "Router",
+          "weight": "Gewicht"
+        },
+        "empty": "Nog geen varianten.",
+        "remove": "Variant verwijderen"
       },
       "judge": {
         "title": "Rechter",
@@ -3378,7 +3440,8 @@
     "subtitle": "Test modellen, vergelijk reacties en sla promptvoorinstellingen op.",
     "mode": {
       "single": "Enkel",
-      "compare": "Vergelijken"
+      "compare": "Vergelijken",
+      "label": "Weergavemodus"
     },
     "token": {
       "label": "Token:",

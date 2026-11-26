@@ -178,7 +178,18 @@
       "runtime": {
         "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
         "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+      },
+      "checkpointAria": "LLMLingua-2 checkpoint",
+      "checkpointsNote": "Checkpoints på tjänstvärden. De delas: varje router som väljer en använder samma nedladdning.",
+      "defaultBadge": "standard",
+      "download": "Ladda ner",
+      "downloadingLabel": "Laddar ner {{label}}",
+      "needsCheckpoint": "Ladda ner en checkpoint nedan för att aktivera detta steg",
+      "noneInstalled": "Inga optimerare installerade.",
+      "notDownloaded": "{{label}} är inte nedladdad, så detta steg hoppas över vid varje förfrågan. Ladda ner den, eller välj en som är det.",
+      "progressOf": "{{loaded}} av {{total}} MB",
+      "retry": "Försök igen",
+      "startFailed": "Misslyckades med att starta nedladdningen"
     },
     "routingPolicies": {
       "title": "Routningsprinciper",
@@ -275,7 +286,22 @@
         "preferHint": "Modellen får en bonus; andra policyer kan fortfarande välja en annan.",
         "onlyHint": "Bara den modellen svarar och inga andra policyer körs; ett namn som inte finns i routern ger 404.",
         "requiredSetting": "Endast klientens modell"
-      }
+      },
+      "ambiguityMarginHint": "Minsta skillnad mellan bäst och nästbäst intent. Om marginalen är mindre är klassificeringen \"tvetydig\" och kandidatpoolerna för båda intents slås ihop.",
+      "autoPlaceholder": "auto",
+      "confidenceThresholdHint": "Minsta cosinuslikhetspoäng för att betrakta en klassificering som giltig. Under detta är resultatet \"okänt\" och ingen filtrering tillämpas.",
+      "examplesCount": "Exempel: {{n}}",
+      "includeReasonHint": "Om aktiverad lägger routingmodellen till en kort förklaring för varje poäng. Användbart för felsökning men ökar utdata token.",
+      "intentNamesHint": "Namnen normaliseras automatiskt (t.ex. \"Customer Support\" blir customer_support).",
+      "intentsHint": "Varje intent grupperar exempeluttryck som representerar en kategori av förfrågningar. Ju närmare ett användarmeddelande är ett intents exempel, desto högre blir poängen.",
+      "maxCompletionTokensHint": "Begränsar routingmodellens utdata token. Lämna tomt för att använda leverantörens standard.",
+      "maxPromptCharsHint": "Begränsar storleken på routingsprompten. Användarförfrågan bevaras först (dess svans, utan systempåminnelseblock); systemprompten får vad som återstår. Lämna tomt för ingen gräns.",
+      "memoryHint": "Om aktiverad inkluderas de senaste N meddelandena från konversationshistoriken i routingsprompten för att ge AI-router extra kontext.",
+      "moreExamples": "Visa {{n}} till",
+      "noExamples": "Inga exempel än. Lägg till representativa fraser nedan.",
+      "noPolicies": "Inga routingpolicyer konfigurerade.",
+      "nonePlaceholder": "ingen",
+      "thinkingHint": "Om aktiverad och routingmodellen stödjer det används förlängd tänkande för noggrannare routingbeslut. Detta ökar latensen avsevärt."
     },
     "securityRules": {
       "applyTo": "Gäller för",
@@ -318,7 +344,35 @@
       "piiModeRedact": "Redact",
       "piiModeReversible": "Reversible",
       "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "invalidRegexLines": "Ogiltigt regex på rad: {{lines}}",
+      "policyN": "Policy {{n}}",
+      "customPatterns": "Anpassade mönster (regex, ett per rad)",
+      "patternsLabel": "Mönster (ett per rad)",
+      "piiEntity": {
+        "EMAIL": "E-postadress",
+        "PHONE": "Telefonnummer",
+        "CREDIT_CARD": "Kreditkort",
+        "SSN": "Personnummer",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "Begäran",
+        "response": "Svar",
+        "inject": "Injicera"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "Semantisk",
+        "topic": "Ämne",
+        "moderation": "Moderering"
+      },
+      "ruleTypeDesc": {
+        "regex": "Blockera förfrågningar eller svar som matchar regex-mönster.",
+        "semantic": "Blockera innehåll som är semantiskt likt givna exempel.",
+        "topic": "Håll konversationen till tillåtna ämnen, bedömt av en LLM.",
+        "moderation": "Blockera skadligt innehåll med en LLM-modereringsbedömning."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Azure-resursnamn",
@@ -603,7 +657,8 @@
       "value": "Rubrikvärde",
       "stored": "Sparat – lämna tomt för att behålla",
       "add": "Lägg till rubrik"
-    }
+    },
+    "notApplicable": "inte tillämplig"
   },
   "profile": {
     "header": {
@@ -2953,7 +3008,14 @@
         "weightAriaLabel": "Variant {{index}} vikt",
         "weightPlaceholder": "Vikt",
         "removeTitle": "Ta bort variant {{index}}",
-        "add": "Lägg till variant"
+        "add": "Lägg till variant",
+        "columns": {
+          "label": "Etikett",
+          "router": "Router",
+          "weight": "Vikt"
+        },
+        "empty": "Inga varianter än.",
+        "remove": "Ta bort variant"
       },
       "judge": {
         "title": "Domare",
@@ -3378,7 +3440,8 @@
     "subtitle": "Testa modeller, jämför svar och spara promptpreset.",
     "mode": {
       "single": "Enkel",
-      "compare": "Jämför"
+      "compare": "Jämför",
+      "label": "Vy-läge"
     },
     "token": {
       "label": "Token:",

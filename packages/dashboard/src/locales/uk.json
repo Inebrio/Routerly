@@ -178,7 +178,18 @@
       "runtime": {
         "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
         "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+      },
+      "checkpointAria": "контрольна точка LLMLingua-2",
+      "checkpointsNote": "Контрольні точки на хості сервісу. Вони спільні: кожен router, що їх вибирає, використовує те саме завантаження.",
+      "defaultBadge": "за замовчуванням",
+      "download": "Завантажити",
+      "downloadingLabel": "Завантаження {{label}}",
+      "needsCheckpoint": "Завантажте одну з контрольних точок нижче, щоб увімкнути цей крок",
+      "noneInstalled": "Оптимізатори не встановлені.",
+      "notDownloaded": "{{label}} не завантажено, тому цей крок пропускається при кожному запиті. Завантажте її або оберіть вже завантажену.",
+      "progressOf": "{{loaded}} з {{total}} МБ",
+      "retry": "Повторити",
+      "startFailed": "Не вдалося почати завантаження"
     },
     "routingPolicies": {
       "title": "Політики маршрутизації",
@@ -275,7 +286,22 @@
         "preferHint": "Ця модель отримує бонус; інші політики все ще можуть обрати іншу.",
         "onlyHint": "Відповідає лише ця модель, інші політики не виконуються; назва, якої немає в маршрутизаторі, дає 404.",
         "requiredSetting": "Лише модель клієнта"
-      }
+      },
+      "ambiguityMarginHint": "Мінімальна різниця між першим і другим за балом намірами. Якщо різниця менша, класифікація \"неоднозначна\", і кандидатські набори обох намірів об’єднуються.",
+      "autoPlaceholder": "авто",
+      "confidenceThresholdHint": "Мінімальний бал косинусної схожості, щоб вважати класифікацію дійсною. Нижче — результат \"невідомий\" і фільтрація не застосовується.",
+      "examplesCount": "Приклади: {{n}}",
+      "includeReasonHint": "Якщо увімкнено, routing модель додає коротке пояснення для кожного балу. Корисно для налагодження, але збільшує кількість токенів у виводі.",
+      "intentNamesHint": "Імена нормалізуються автоматично (наприклад, \"Customer Support\" стане customer_support).",
+      "intentsHint": "Кожен намір групує приклади висловлювань, що представляють категорію запитів. Чим ближче повідомлення користувача до прикладів наміру, тим вищий бал.",
+      "maxCompletionTokensHint": "Обмежує кількість токенів у виводі routing моделі. Залиште порожнім для використання типових налаштувань провайдера.",
+      "maxPromptCharsHint": "Обмежує розмір routing prompt. Запит користувача залишають першим (хвіст без системних блоків-нагадувань); системний prompt отримує залишок. Залиште порожнім для відсутності обмеження.",
+      "memoryHint": "Якщо увімкнено, в routing prompt включаються останні N повідомлень історії розмови, щоб надати AI router додатковий контекст.",
+      "moreExamples": "Показати ще {{n}}",
+      "noExamples": "Прикладів поки немає. Додайте нижче представницькі фрази.",
+      "noPolicies": "Політики маршрутизації не налаштовані.",
+      "nonePlaceholder": "нема",
+      "thinkingHint": "Якщо увімкнено і routing модель підтримує, використовується розширене обдумування для точніших рішень маршрутизації. Це суттєво збільшує затримку."
     },
     "securityRules": {
       "applyTo": "Застосувати до",
@@ -318,7 +344,35 @@
       "piiModeRedact": "Redact",
       "piiModeReversible": "Reversible",
       "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "invalidRegexLines": "Недійсний регулярний вираз у рядку: {{lines}}",
+      "policyN": "Політика {{n}}",
+      "customPatterns": "Користувацькі шаблони (регекс, один на рядок)",
+      "patternsLabel": "Шаблони (по одному на рядок)",
+      "piiEntity": {
+        "EMAIL": "Адреса електронної пошти",
+        "PHONE": "Номер телефону",
+        "CREDIT_CARD": "Кредитна картка",
+        "SSN": "Номер соціального страхування",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "Запит",
+        "response": "Відповідь",
+        "inject": "Інжект"
+      },
+      "ruleType": {
+        "regex": "Регекс",
+        "semantic": "Семантичний",
+        "topic": "Тема",
+        "moderation": "Модерація"
+      },
+      "ruleTypeDesc": {
+        "regex": "Блокувати запити або відповіді, що відповідають регекс-шаблонам.",
+        "semantic": "Блокувати контент, що семантично схожий на надані приклади.",
+        "topic": "Підтримувати розмову в рамках дозволених тем, оцінювано LLM.",
+        "moderation": "Блокувати шкідливий контент за допомогою оцінки модерації LLM."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Назва ресурсу Azure",
@@ -603,7 +657,8 @@
       "value": "Значення заголовка",
       "stored": "Збережено – залиште порожнім, щоб не змінювати",
       "add": "Додати заголовок"
-    }
+    },
+    "notApplicable": "не застосовується"
   },
   "profile": {
     "header": {
@@ -2953,7 +3008,14 @@
         "weightAriaLabel": "Варіант {{index}} вага",
         "weightPlaceholder": "Вага",
         "removeTitle": "Видалити варіант {{index}}",
-        "add": "Додати варіант"
+        "add": "Додати варіант",
+        "columns": {
+          "label": "Мітка",
+          "router": "Router",
+          "weight": "Вага"
+        },
+        "empty": "Поки що немає варіантів.",
+        "remove": "Видалити варіант"
       },
       "judge": {
         "title": "Суддя",
@@ -3378,7 +3440,8 @@
     "subtitle": "Тестуйте моделі, порівнюйте відповіді та збережіть попередні налаштування підказок.",
     "mode": {
       "single": "Одинак",
-      "compare": "Порівняти"
+      "compare": "Порівняти",
+      "label": "Режим перегляду"
     },
     "token": {
       "label": "Токен:",

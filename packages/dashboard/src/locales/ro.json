@@ -178,7 +178,18 @@
       "runtime": {
         "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
         "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+      },
+      "checkpointAria": "Checkpoint LLMLingua-2",
+      "checkpointsNote": "Checkpoint-uri pe gazda serviciului. Sunt partajate: fiecare router care folosește unul utilizează aceeași descărcare.",
+      "defaultBadge": "implicit",
+      "download": "Descarcă",
+      "downloadingLabel": "Se descarcă {{label}}",
+      "needsCheckpoint": "Descarcă un checkpoint mai jos pentru a activa acest pas",
+      "noneInstalled": "Niciun optimizer instalat.",
+      "notDownloaded": "{{label}} nu este descărcat, așa că acest pas este sărit pentru fiecare cerere. Descarcă-l sau alege unul descărcat.",
+      "progressOf": "{{loaded}} din {{total}} MB",
+      "retry": "Reîncearcă",
+      "startFailed": "Eșuat la pornirea descărcării"
     },
     "routingPolicies": {
       "title": "Politici de rutare",
@@ -275,7 +286,22 @@
         "preferHint": "Acel model primește un bonus; alte politici pot totuși alege altul.",
         "onlyHint": "Răspunde doar acel model și nu rulează alte politici; un nume care nu există în router primește 404.",
         "requiredSetting": "Doar modelul clientului"
-      }
+      },
+      "ambiguityMarginHint": "Diferența minimă între prima și a doua intenție ca scor. Dacă diferența este mai mică, clasificarea este \"ambiguă\" și pool-urile candidaților pentru ambele intenții se combină.",
+      "autoPlaceholder": "automat",
+      "confidenceThresholdHint": "Scorul minim de similaritate cosinus pentru a considera o clasificare validă. Sub acest prag, rezultatul este \"necunoscut\" și nu se aplică filtrare.",
+      "examplesCount": "Exemple: {{n}}",
+      "includeReasonHint": "Dacă este activat, modelul de rutare adaugă o scurtă explicație pentru fiecare scor. Util pentru depanare, dar mărește tokenurile de ieșire.",
+      "intentNamesHint": "Numele sunt normalizate automat (ex. „Customer Support” devine customer_support).",
+      "intentsHint": "Fiecare intenție grupează enunțuri exemplu care reprezintă o categorie de cereri. Cu cât mesajul utilizatorului este mai apropiat de exemplele unei intenții, cu atât scorul său este mai mare.",
+      "maxCompletionTokensHint": "Limitează tokenurile de ieșire ale modelului de rutare. Lăsați gol pentru a folosi valoarea implicită a providerului.",
+      "maxPromptCharsHint": "Limitează dimensiunea promptului de rutare. Cererea utilizatorului este păstrată prima (coada ei, fără blocurile cu reamintire de sistem); promptul sistem primește restul. Lăsați gol pentru fără limită.",
+      "memoryHint": "Dacă este activat, ultimele N mesaje din istoricul conversației sunt incluse în promptul de rutare pentru a oferi routerului AI context suplimentar.",
+      "moreExamples": "Arată încă {{n}}",
+      "noExamples": "Încă nu există exemple. Adăugați fraze reprezentative mai jos.",
+      "noPolicies": "Nicio politică de rutare configurată.",
+      "nonePlaceholder": "niciuna",
+      "thinkingHint": "Dacă este activat și modelul de rutare îl suportă, se folosește o gândire extinsă pentru decizii de rutare mai precise. Crește semnificativ latența."
     },
     "securityRules": {
       "applyTo": "Aplică la",
@@ -318,7 +344,35 @@
       "piiModeRedact": "Redact",
       "piiModeReversible": "Reversible",
       "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "invalidRegexLines": "Regex invalid la linia: {{lines}}",
+      "policyN": "Politica {{n}}",
+      "customPatterns": "Tipare personalizate (regex, câte unul pe linie)",
+      "patternsLabel": "Tipare (câte unul pe linie)",
+      "piiEntity": {
+        "EMAIL": "Adresă de email",
+        "PHONE": "Număr de telefon",
+        "CREDIT_CARD": "Card de credit",
+        "SSN": "Număr de securitate socială",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "Cerere",
+        "response": "Răspuns",
+        "inject": "Injectare"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "Semantic",
+        "topic": "Temă",
+        "moderation": "Moderare"
+      },
+      "ruleTypeDesc": {
+        "regex": "Blochează cererile sau răspunsurile care corespund tiparelor regex.",
+        "semantic": "Blochează conținutul semantic similar cu exemplele date.",
+        "topic": "Menține conversația pe temele permise, judecate de un LLM.",
+        "moderation": "Blochează conținutul dăunător cu un judecător de moderare LLM."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Nume resurse Azure",
@@ -603,7 +657,8 @@
       "value": "Valoarea antetului",
       "stored": "Salvat – lăsați gol pentru a păstra",
       "add": "Adăugare antet"
-    }
+    },
+    "notApplicable": "nu este aplicabil"
   },
   "profile": {
     "header": {
@@ -2953,7 +3008,14 @@
         "weightAriaLabel": "Greutate variantă {{index}}",
         "weightPlaceholder": "Greutate",
         "removeTitle": "Elimină variantă {{index}}",
-        "add": "Adaugă variantă"
+        "add": "Adaugă variantă",
+        "columns": {
+          "label": "Etichetă",
+          "router": "Router",
+          "weight": "Greutate"
+        },
+        "empty": "Nicio variantă încă.",
+        "remove": "Elimină varianta"
       },
       "judge": {
         "title": "Judecător",
@@ -3378,7 +3440,8 @@
     "subtitle": "Testează modele, compară răspunsuri și salvează preseturi instrucțiuni.",
     "mode": {
       "single": "Unic",
-      "compare": "Compară"
+      "compare": "Compară",
+      "label": "Mod vizualizare"
     },
     "token": {
       "label": "Token:",

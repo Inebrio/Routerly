@@ -178,7 +178,18 @@
       "runtime": {
         "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
         "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+      },
+      "checkpointAria": "Point de contrôle LLMLingua-2",
+      "checkpointsNote": "Points de contrôle sur l’hôte du service. Ils sont partagés : chaque routeur qui en choisit un utilise le même téléchargement.",
+      "defaultBadge": "par défaut",
+      "download": "Télécharger",
+      "downloadingLabel": "Téléchargement de {{label}}",
+      "needsCheckpoint": "Téléchargez un point de contrôle ci-dessous pour activer cette étape",
+      "noneInstalled": "Aucun optimiseur installé.",
+      "notDownloaded": "{{label}} n’est pas téléchargé, donc cette étape est ignorée à chaque requête. Téléchargez-le ou choisissez-en un.",
+      "progressOf": "{{loaded}} sur {{total}} Mo",
+      "retry": "Réessayer",
+      "startFailed": "Échec du démarrage du téléchargement"
     },
     "routingPolicies": {
       "title": "Politiques de routage",
@@ -275,7 +286,22 @@
         "preferHint": "Ce modèle reçoit un bonus ; d'autres politiques peuvent encore en choisir un autre.",
         "onlyHint": "Seul ce modèle répond et aucune autre politique ne s'exécute ; un nom absent du routeur donne une 404.",
         "requiredSetting": "Seulement le modèle du client"
-      }
+      },
+      "ambiguityMarginHint": "Écart minimum entre la meilleure et la seconde meilleure intention. Si l’écart est plus petit, la classification est \"ambiguë\" et les ensembles de candidats des deux intentions sont fusionnés.",
+      "autoPlaceholder": "auto",
+      "confidenceThresholdHint": "Score minimum de similarité cosinus pour considérer une classification valide. En dessous, le résultat est \"inconnu\" et aucun filtrage n’est appliqué.",
+      "examplesCount": "Exemples : {{n}}",
+      "includeReasonHint": "Si activé, le modèle de routage ajoute une brève explication pour chaque score. Utile pour le débogage mais augmente les tokens de sortie.",
+      "intentNamesHint": "Les noms sont normalisés automatiquement (par exemple \"Customer Support\" devient customer_support).",
+      "intentsHint": "Chaque intention regroupe des exemples d’énoncés représentant une catégorie de requêtes. Plus le message utilisateur est proche des exemples d’une intention, plus son score est élevé.",
+      "maxCompletionTokensHint": "Limite les tokens de sortie du modèle de routage. Laissez vide pour utiliser la valeur par défaut du fournisseur.",
+      "maxPromptCharsHint": "Limite la taille de l’invite de routage. La requête utilisateur est prioritaire (sa fin, sans les blocs de rappel système) ; l’invite système reçoit le reste. Laissez vide pour pas de limite.",
+      "memoryHint": "Si activé, les N derniers messages de l’historique de la conversation sont inclus dans l’invite de routage pour fournir un contexte supplémentaire au routeur IA.",
+      "moreExamples": "Afficher {{n}} de plus",
+      "noExamples": "Pas encore d’exemples. Ajoutez des phrases représentatives ci-dessous.",
+      "noPolicies": "Aucune politique de routage configurée.",
+      "nonePlaceholder": "aucune",
+      "thinkingHint": "Si activé et que le modèle de routage le supporte, une réflexion prolongée est utilisée pour des décisions de routage plus précises. Cela augmente significativement la latence."
     },
     "securityRules": {
       "applyTo": "Appliquer à",
@@ -318,7 +344,35 @@
       "piiModeRedact": "Redact",
       "piiModeReversible": "Reversible",
       "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "invalidRegexLines": "Regex invalide à la ou aux lignes : {{lines}}",
+      "policyN": "Politique {{n}}",
+      "customPatterns": "Modèles personnalisés (regex, un par ligne)",
+      "patternsLabel": "Modèles (un par ligne)",
+      "piiEntity": {
+        "EMAIL": "Adresse e-mail",
+        "PHONE": "Numéro de téléphone",
+        "CREDIT_CARD": "Carte de crédit",
+        "SSN": "Numéro de sécurité sociale",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "Requête",
+        "response": "Réponse",
+        "inject": "Injection"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "Sémantique",
+        "topic": "Sujet",
+        "moderation": "Modération"
+      },
+      "ruleTypeDesc": {
+        "regex": "Bloquer les requêtes ou réponses qui correspondent à des motifs regex.",
+        "semantic": "Bloquer le contenu sémantiquement similaire aux exemples fournis.",
+        "topic": "Maintenir la conversation sur les sujets autorisés, évalués par un LLM.",
+        "moderation": "Bloquer le contenu nuisible via un juge de modération LLM."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Nom de ressource Azure",
@@ -603,7 +657,8 @@
       "value": "Valeur de l’en-tête",
       "stored": "Enregistré : laissez vide pour le conserver",
       "add": "Ajouter un en-tête"
-    }
+    },
+    "notApplicable": "non applicable"
   },
   "profile": {
     "header": {
@@ -2953,7 +3008,14 @@
         "weightAriaLabel": "Poids de variante {{index}}",
         "weightPlaceholder": "Poids",
         "removeTitle": "Supprimer la variante {{index}}",
-        "add": "Ajouter une variante"
+        "add": "Ajouter une variante",
+        "columns": {
+          "label": "Étiquette",
+          "router": "Router",
+          "weight": "Poids"
+        },
+        "empty": "Pas encore de variantes.",
+        "remove": "Supprimer la variante"
       },
       "judge": {
         "title": "Juge",
@@ -3378,7 +3440,8 @@
     "subtitle": "Testez les modèles, comparez les réponses et enregistrez les préréglages de prompt.",
     "mode": {
       "single": "Unique",
-      "compare": "Comparer"
+      "compare": "Comparer",
+      "label": "Mode affichage"
     },
     "token": {
       "label": "Jeton :",

@@ -178,7 +178,18 @@
       "runtime": {
         "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
         "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+      },
+      "checkpointAria": "LLMLingua-2 sjekkpunkt",
+      "checkpointsNote": "Sjekkpunkter på tjenesteverten. De deles: hver router som velger ett, bruker samme nedlasting.",
+      "defaultBadge": "standard",
+      "download": "Last ned",
+      "downloadingLabel": "Laster ned {{label}}",
+      "needsCheckpoint": "Last ned et sjekkpunkt nedenfor for å aktivere dette steget",
+      "noneInstalled": "Ingen optimizere installert.",
+      "notDownloaded": "{{label}} er ikke lastet ned, så dette steget hoppes over for hver forespørsel. Last det ned, eller velg ett som er.",
+      "progressOf": "{{loaded}} av {{total}} MB",
+      "retry": "Prøv igjen",
+      "startFailed": "Kunne ikke starte nedlastingen"
     },
     "routingPolicies": {
       "title": "Rutingpolicyer",
@@ -275,7 +286,22 @@
         "preferHint": "Modellen får en bonus; andre policyer kan fortsatt velge en annen.",
         "onlyHint": "Bare den modellen svarer, og ingen andre policyer kjører; et navn som ikke finnes i ruteren gir 404.",
         "requiredSetting": "Bare klientens modell"
-      }
+      },
+      "ambiguityMarginHint": "Minimum differanse mellom topp- og nummer to-intensjonen. Hvis marginen er mindre, blir klassifiseringen \"tvetydig\" og kandidatpoolene for begge intensjoner slås sammen.",
+      "autoPlaceholder": "auto",
+      "confidenceThresholdHint": "Minimum kosinuslikhetsverdi for at en klassifisering skal regnes som gyldig. Under dette blir resultatet \"ukjent\" og ingen filtrering brukes.",
+      "examplesCount": "Eksempler: {{n}}",
+      "includeReasonHint": "Hvis aktivert, legger routingmodellen til en kort forklaring for hver poengsum. Nyttig for feilsøking, men øker antall tokens i output.",
+      "intentNamesHint": "Navn blir normalisert automatisk (f.eks. \"Customer Support\" blir customer_support).",
+      "intentsHint": "Hver intensjon grupperer eksempeluttrykk som representerer en kategori forespørsler. Jo nærmere en brukermelding er intensjonens eksempler, desto høyere blir poengsummen.",
+      "maxCompletionTokensHint": "Begrenser antall tokens i routingmodellens output. La være tomt for å bruke leverandørens standard.",
+      "maxPromptCharsHint": "Setter en grense for størrelsen på routingprompten. Brukerens forespørsel beholdes først (dens hale, uten systempåminnelsesblokker); systemprompten får resten. La være tomt for ingen grense.",
+      "memoryHint": "Hvis aktivert, inkluderes de siste N meldingene fra samtalehistorikken i routingprompten for å gi AI-routeren mer kontekst.",
+      "moreExamples": "Vis {{n}} flere",
+      "noExamples": "Ingen eksempler ennå. Legg til representative uttrykk nedenfor.",
+      "noPolicies": "Ingen routingpolicyer konfigurert.",
+      "nonePlaceholder": "ingen",
+      "thinkingHint": "Hvis aktivert og routingmodellen støtter det, brukes utvidet tenking for mer nøyaktige routingbeslutninger. Dette øker ventetiden betydelig."
     },
     "securityRules": {
       "applyTo": "Bruk på",
@@ -318,7 +344,35 @@
       "piiModeRedact": "Redact",
       "piiModeReversible": "Reversible",
       "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "invalidRegexLines": "Ugyldig regex på linje: {{lines}}",
+      "policyN": "Retningslinje {{n}}",
+      "customPatterns": "Egendefinerte mønstre (regex, ett per linje)",
+      "patternsLabel": "Mønstre (ett per linje)",
+      "piiEntity": {
+        "EMAIL": "E-postadresse",
+        "PHONE": "Telefonnummer",
+        "CREDIT_CARD": "Kredittkort",
+        "SSN": "Personnummer",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "Forespørsel",
+        "response": "Respons",
+        "inject": "Injiser"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "Semantisk",
+        "topic": "Emne",
+        "moderation": "Moderasjon"
+      },
+      "ruleTypeDesc": {
+        "regex": "Blokker forespørsler eller responser som samsvarer med regex-mønstre.",
+        "semantic": "Blokker innhold som er semantisk likt de gitte eksemplene.",
+        "topic": "Hold samtalen på de tillatte emnene, vurdert av en LLM.",
+        "moderation": "Blokker skadelig innhold med en LLM-moderasjonsvurdering."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Azure-ressursnavn",
@@ -603,7 +657,8 @@
       "value": "Headerverdi",
       "stored": "Lagret – la stå tomt for å beholde",
       "add": "Legg til header"
-    }
+    },
+    "notApplicable": "ikke aktuelt"
   },
   "profile": {
     "header": {
@@ -2953,7 +3008,14 @@
         "weightAriaLabel": "Variant {{index}} vekt",
         "weightPlaceholder": "Vekt",
         "removeTitle": "Fjern variant {{index}}",
-        "add": "Legg til variant"
+        "add": "Legg til variant",
+        "columns": {
+          "label": "Merkelapp",
+          "router": "Router",
+          "weight": "Vekt"
+        },
+        "empty": "Ingen varianter enda.",
+        "remove": "Fjern variant"
       },
       "judge": {
         "title": "Dommer",
@@ -3378,7 +3440,8 @@
     "subtitle": "Test modeller, sammenlign svar, og lagre melding-forhukkelser.",
     "mode": {
       "single": "Enkelt",
-      "compare": "Sammenlign"
+      "compare": "Sammenlign",
+      "label": "Visningsmodus"
     },
     "token": {
       "label": "Token:",

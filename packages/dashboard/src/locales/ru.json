@@ -178,7 +178,18 @@
       "runtime": {
         "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
         "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+      },
+      "checkpointAria": "Контрольная точка LLMLingua-2",
+      "checkpointsNote": "Контрольные точки на хосте сервиса. Они общие: каждый роутер, который выбирает одну, использует ту же загрузку.",
+      "defaultBadge": "по умолчанию",
+      "download": "Скачать",
+      "downloadingLabel": "Загрузка {{label}}",
+      "needsCheckpoint": "Скачайте контрольную точку ниже, чтобы активировать этот шаг",
+      "noneInstalled": "Оптимизаторы не установлены.",
+      "notDownloaded": "{{label}} не скачан, поэтому этот шаг пропускается при каждом запросе. Скачайте его или выберите уже скачанный.",
+      "progressOf": "{{loaded}} из {{total}} МБ",
+      "retry": "Повторить",
+      "startFailed": "Не удалось начать загрузку"
     },
     "routingPolicies": {
       "title": "Политики маршрутизации",
@@ -275,7 +286,22 @@
         "preferHint": "Эта модель получает бонус; другие политики всё ещё могут выбрать другую.",
         "onlyHint": "Отвечает только эта модель, другие политики не выполняются; имя, которого нет в маршрутизаторе, даёт 404.",
         "requiredSetting": "Только модель клиента"
-      }
+      },
+      "ambiguityMarginHint": "Минимальный разрыв между лучшим и вторым по оценке намерением. Если разрыв меньше, классификация считается \"неоднозначной\" и кандидаты обоих намерений объединяются.",
+      "autoPlaceholder": "авто",
+      "confidenceThresholdHint": "Минимальный порог косинусного сходства для признания классификации действительной. Ниже — результат \"неизвестен\" и фильтрация не применяется.",
+      "examplesCount": "Примеров: {{n}}",
+      "includeReasonHint": "Если включено, модель роутинга добавляет краткое объяснение для каждого балла. Полезно для отладки, но увеличивает количество выходных токенов.",
+      "intentNamesHint": "Имена нормализуются автоматически (например, \"Customer Support\" становится customer_support).",
+      "intentsHint": "Каждое намерение группирует примерные фразы, представляющие категорию запросов. Чем ближе сообщение пользователя к примерам намерения, тем выше его оценка.",
+      "maxCompletionTokensHint": "Ограничивает количество токенов вывода модели роутинга. Оставьте пустым для использования значения по умолчанию у провайдера.",
+      "maxPromptCharsHint": "Ограничивает длину запроса для роутинга. Запрос пользователя сохраняется первым (его хвост, без блоков системных напоминаний); системный запрос получает остаток. Оставьте пустым для отсутствия ограничения.",
+      "memoryHint": "Если включено, последние N сообщений из истории беседы включаются в запрос для роутинга, чтобы дать AI роутеру дополнительный контекст.",
+      "moreExamples": "Показать ещё {{n}}",
+      "noExamples": "Пока нет примеров. Добавьте типичные фразы ниже.",
+      "noPolicies": "Политики роутинга не настроены.",
+      "nonePlaceholder": "нет",
+      "thinkingHint": "Если включено и модель поддерживает, используется расширенное обдумывание для более точных решений роутинга. Это значительно увеличивает задержку."
     },
     "securityRules": {
       "applyTo": "Применить к",
@@ -318,7 +344,35 @@
       "piiModeRedact": "Redact",
       "piiModeReversible": "Reversible",
       "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "invalidRegexLines": "Недопустимое регулярное выражение в строке: {{lines}}",
+      "policyN": "Политика {{n}}",
+      "customPatterns": "Пользовательские шаблоны (регулярные выражения, по одному в строке)",
+      "patternsLabel": "Шаблоны (по одному в строке)",
+      "piiEntity": {
+        "EMAIL": "Адрес электронной почты",
+        "PHONE": "Номер телефона",
+        "CREDIT_CARD": "Кредитная карта",
+        "SSN": "Номер социального страхования",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "Запрос",
+        "response": "Ответ",
+        "inject": "Внедрить"
+      },
+      "ruleType": {
+        "regex": "Регулярное выражение",
+        "semantic": "Семантический",
+        "topic": "Тема",
+        "moderation": "Модерация"
+      },
+      "ruleTypeDesc": {
+        "regex": "Блокировать запросы или ответы, соответствующие шаблонам регулярных выражений.",
+        "semantic": "Блокировать контент, семантически похожий на данные примеры.",
+        "topic": "Поддерживать разговор в разрешённых темах, проверяемых с помощью LLM.",
+        "moderation": "Блокировать вредоносный контент при помощи модерации на базе LLM."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Имя ресурса Azure",
@@ -603,7 +657,8 @@
       "value": "Значение заголовка",
       "stored": "Сохранено – оставьте пустым, чтобы не менять",
       "add": "Добавить заголовок"
-    }
+    },
+    "notApplicable": "не применяется"
   },
   "profile": {
     "header": {
@@ -2953,7 +3008,14 @@
         "weightAriaLabel": "Вес варианта {{index}}",
         "weightPlaceholder": "Вес",
         "removeTitle": "Удалить вариант {{index}}",
-        "add": "Добавить вариант"
+        "add": "Добавить вариант",
+        "columns": {
+          "label": "Метка",
+          "router": "Router",
+          "weight": "Вес"
+        },
+        "empty": "Вариантов пока нет.",
+        "remove": "Удалить вариант"
       },
       "judge": {
         "title": "Судья",
@@ -3378,7 +3440,8 @@
     "subtitle": "Тестируйте модели, сравнивайте ответы и сохраняйте предустановки подсказок.",
     "mode": {
       "single": "Одиночно",
-      "compare": "Сравнить"
+      "compare": "Сравнить",
+      "label": "Режим просмотра"
     },
     "token": {
       "label": "Токен:",

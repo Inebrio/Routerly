@@ -178,7 +178,18 @@
       "runtime": {
         "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
         "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+      },
+      "checkpointAria": "LLMLingua-2 చెక్‌పాయింట్",
+      "checkpointsNote": "సర్వీస్ హోస్ట్‌లో చెక్‌పాయింట్లు. ఇవి పంచుతారు: ప్రతి Router ఒకటి ఎంచుకున్నప్పుడు అదే డౌన్లోడ్ ఉపయోగిస్తారు.",
+      "defaultBadge": "డిఫాల్ట్",
+      "download": "డౌన్లోడ్",
+      "downloadingLabel": "{{label}} డౌన్లోడ్ చేస్తున్నారు",
+      "needsCheckpoint": "ఈ దశను ఉపయోగించడానికి క్రింద ఒక చెక్‌పాయింట్ డౌన్లోడ్ చేయండి",
+      "noneInstalled": "ఏ ఆప్టిమైజర్లు ఇన్‌స్టాల్ కాలేదు.",
+      "notDownloaded": "{{label}} డౌన్లోడ్ కాలేదు కాబట్టి ప్రతి అభ్యర్థనపై ఈ దశ తప్పించబడుతుంది. దాన్ని డౌన్లోడ్ చేయండి లేదా ఒకటి ఎంచుకోండి.",
+      "progressOf": "{{loaded}} నుండి {{total}} MB",
+      "retry": "మళ్లీ کوششించండి",
+      "startFailed": "డౌన్లోడ్ ప్రారంభం అవలేదు"
     },
     "routingPolicies": {
       "title": "రూటింగ్ విధానాలు",
@@ -275,7 +286,22 @@
         "preferHint": "ఆ మోడల్‌కు బోనస్ లభిస్తుంది; ఇతర విధానాలు వేరే మోడల్‌ను ఎంచుకోవచ్చు.",
         "onlyHint": "ఆ మోడల్ మాత్రమే స్పందిస్తుంది, ఇతర విధానాలు నడవవు; రౌటర్‌లో లేని పేరుకు 404 వస్తుంది.",
         "requiredSetting": "క్లయింట్ మోడల్ మాత్రమే"
-      }
+      },
+      "ambiguityMarginHint": "అగ్ర మరియు రెండవ-ఉత్తమ ఉద్దేశాల మధ్య కనీస తేడా. తేడా తక్కువైతే, వర్గీకరణ \"అస్పష్టంగా\" మారుతుంది మరియు రెండు ఉద్దేశాల అభ్యర్థి సమూహాలు విలీనమవుతాయి.",
+      "autoPlaceholder": "ఆటో",
+      "confidenceThresholdHint": "శ్రేణి సరి అయినదిగా చెప్పడానికి కనీస కోసైన్ సరళత స్కోరు. దీనికి తక్కువైతే, ఫలితం \"తెలియదు\" అని మారుతుంది మరియు ఫిల్టరింగ్ జరగదు.",
+      "examplesCount": "ఉదాహరణలు: {{n}}",
+      "includeReasonHint": "ఇది ఎనేబుల్ ఉంటే, రూటింగ్ మోడల్ ప్రతి స్కోర్‌కు చిన్న వివరణను జోడిస్తుంది. డీబగ్గింగ్‌కు ఉపయోగకరం కానీ ఔట్‌పుట్ టోకెన్లను పెంచుతుంది.",
+      "intentNamesHint": "పేర్లు స్వయంచాలకంగా సాఫీ egitenాయి (ఉదా. \"Customer Support\" అవుతుంది customer_support).",
+      "intentsHint": "ప్రతి ఉద్దేశ్యం కొన్ని విభాగపు అభ్యర్థనలను ప్రాతినిధ్యం వహించే ఉదాహరణ వాక్యాలను కలిగి ఉంటుంది. యూజర్ సందేశం ఒక ఉద్దేశం ఉదాహరణలకు càng సమీపంగా ఉంటే, దాని స్కోరు càng ఎక్కువగా ఉంటుంది.",
+      "maxCompletionTokensHint": "రూటింగ్ మోడల్ ఔట్‌పుట్ టోకెన్లను పరిమితం చేస్తుంది. ఖాళీగా వదిలితే ప్రొవైడర్ డిఫాల్ట్ ఉపయోగించబడుతుంది.",
+      "maxPromptCharsHint": "రూటింగ్ ప్రాంప్ట్ పరిమాణాన్ని పరిమితం చేస్తుంది. యూజర్ అభ్యర్థన ముందు ఉంటుంది (దాని చివరి భాగం, సిస్టమ్ రిమైండర్ బ్లాక్‌లు లేకుండా); సిస్టమ్ ప్రాంప్ట్ మిగిలినది పొందుతుంది. లిమిట్ లేకుండా వదిలేయండి.",
+      "memoryHint": "ఇప్పుడు ఎనేబుల్ ఐతే, సంభాషణ చరిస్తీ నుండి చివరి N సందేశాలు రూటింగ్ ప్రాంప్ట్‌లో చేర్చబడతాయి, ఇది AI రూటర్‌కు అదనపు సందర్భాన్ని ఇస్తుంది.",
+      "moreExamples": "మరింత {{n}} చూపించు",
+      "noExamples": "ఇంక మొదటి ఉదాహరణలు లేవు. క్రింద ప్రతినిధి వాక్యాలను జోడించండి.",
+      "noPolicies": "ఏ రూటింగ్ విధానాలు కాన్ఫిగర్ చేయబడలేదు.",
+      "nonePlaceholder": "ఏంటి లేదు",
+      "thinkingHint": "ఇది ఎనేబుల్ అయి, రూటింగ్ మోడల్ దీనిని మద్దతిచ్చినట్లైతే, మరింత ఖచ్చితమైన రూటింగ్ నిర్ణయాల కొరకు పొడిగించిన ఆలోచన ఉపయోగిస్తారు. ఇది ఆలస్యం ఎంతో పెంచుతుంది."
     },
     "securityRules": {
       "applyTo": "దీనికి వర్తించండి",
@@ -318,7 +344,35 @@
       "piiModeRedact": "Redact",
       "piiModeReversible": "Reversible",
       "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "invalidRegexLines": "లైన్‌లో చెల్లని regex: {{lines}}",
+      "policyN": "నియమావళి {{n}}",
+      "customPatterns": "కస్టమ్ నమూనాలు (regex, ప్రతి లైన్‌కు ఒకటి)",
+      "patternsLabel": "నమూనాలు (ప్రతి లైన్‌కు ఒకటి)",
+      "piiEntity": {
+        "EMAIL": "ఇమెయిల్ చిరునామా",
+        "PHONE": "ఫోన్ నంబర్",
+        "CREDIT_CARD": "క్రెడిట్ కార్డ్",
+        "SSN": "సోషల్ సెక్యూరిటీ నంబర్",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "అభ్యర్థన",
+        "response": "ప్రతిస్పందన",
+        "inject": "ఇంజెక్ట్"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "సెమాంటిక్",
+        "topic": "విషయం",
+        "moderation": "నియంత్రణ"
+      },
+      "ruleTypeDesc": {
+        "regex": "Regex నమూనాలపై సరిపోయే అభ్యర్థనలు లేదా ప్రతిస్పందనలకు నిషేధం విధించండి.",
+        "semantic": "ఇచ్చిన ఉదాహరణలతో సారూప్యమైన విషయాలను బ్లాక్ చేయండి.",
+        "topic": "LLM ద్వారా నిర్ణయించబడిన అనుమతించిన విషయాలపై సంభాషణను పరిమితం చేయండి.",
+        "moderation": "LLM నియంత్రణ ద్వారా హానికరమైన విషయాన్ని నిరోధించండి."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Azure రిసోర్స్ నామం",
@@ -603,7 +657,8 @@
       "value": "హెడర్ విలువ",
       "stored": "సేవ్ చేయబడింది – ఉంచడానికి ఖాళీగా వదలండి",
       "add": "హెడర్ జోడించు"
-    }
+    },
+    "notApplicable": "ప్రత్యేకంగా వర్తించదు"
   },
   "profile": {
     "header": {
@@ -2953,7 +3008,14 @@
         "weightAriaLabel": "రూపాయిన్ {{index}} బరువు",
         "weightPlaceholder": "బరువు",
         "removeTitle": "రూపాయిన్ {{index}} తీసివేయండి",
-        "add": "రూపాయిన్ జోడించండి"
+        "add": "రూపాయిన్ జోడించండి",
+        "columns": {
+          "label": "లేబుల్",
+          "router": "Router",
+          "weight": "భారం"
+        },
+        "empty": "ఇంకా వేరియంట్లు లేవు.",
+        "remove": "వేరియంట్ తీసివేయండి"
       },
       "judge": {
         "title": "న్యాయుడు",
@@ -3378,7 +3440,8 @@
     "subtitle": "పరీక్ష మోడల్‌లు, ప్రతిస్పందనలను సరిపోల్చండు, మరియు ప్రాంప్ట్ ప్రీసెట్‌లను సేవ చేయండు.",
     "mode": {
       "single": "ఒకటి",
-      "compare": "సరిపోల్చండు"
+      "compare": "సరిపోల్చండు",
+      "label": "వీక్షణ మోడ్"
     },
     "token": {
       "label": "టోకెన్:",

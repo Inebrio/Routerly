@@ -178,7 +178,18 @@
       "runtime": {
         "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
         "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+      },
+      "checkpointAria": "LLMLingua-2 چیک پوائنٹ",
+      "checkpointsNote": "سروس ہوسٹ پر چیک پوائنٹس۔ یہ مشترکہ ہیں: ہر Router جو ایک منتخب کرتا ہے وہی ڈاؤن لوڈ استعمال کرتا ہے۔",
+      "defaultBadge": "ڈیفالٹ",
+      "download": "ڈاؤن لوڈ کریں",
+      "downloadingLabel": "{{label}} ڈاؤن لوڈ ہو رہا ہے",
+      "needsCheckpoint": "اس مرحلے کو فعال کرنے کے لیے نیچے سے ایک چیک پوائنٹ ڈاؤن لوڈ کریں",
+      "noneInstalled": "کوئی optimizer انسٹال نہیں ہے۔",
+      "notDownloaded": "{{label}} ڈاؤن لوڈ شدہ نہیں ہے، اس لیے ہر درخواست پر یہ مرحلہ چھوڑ دیا جاتا ہے۔ اسے ڈاؤن لوڈ کریں، یا کوئی منتخب کریں جو ہو۔",
+      "progressOf": "{{loaded}} از {{total}} MB",
+      "retry": "دوبارہ کوشش کریں",
+      "startFailed": "ڈاؤن لوڈ شروع کرنے میں ناکامی"
     },
     "routingPolicies": {
       "title": "روٹنگ پالیسیز",
@@ -275,7 +286,22 @@
         "preferHint": "اس ماڈل کو بونس ملتا ہے؛ دوسری پالیسیاں پھر بھی کوئی اور ماڈل چن سکتی ہیں۔",
         "onlyHint": "صرف وہی ماڈل جواب دیتا ہے اور کوئی دوسری پالیسی نہیں چلتی؛ راؤٹر میں غیر موجود نام پر 404 ملتا ہے۔",
         "requiredSetting": "صرف کلائنٹ کا ماڈل"
-      }
+      },
+      "ambiguityMarginHint": "سب سے بہترین اور دوسرے بہترین نیت کے درمیان کم از کم فرق۔ اگر فرق چھوٹا ہو تو درجہ بندی \"غیر واضح\" ہوگی اور دونوں نیتوں کے امیدوار پولز ضم ہو جائیں گے۔",
+      "autoPlaceholder": "خودکار",
+      "confidenceThresholdHint": "کم از کم کوسائن مماثلت اسکور تاکہ درجہ بندی کو درست سمجھا جائے۔ اس سے کم ہونے پر نتیجہ \"نامعلوم\" ہوگا اور کوئی فلٹرنگ نہیں ہوگی۔",
+      "examplesCount": "مثالیں: {{n}}",
+      "includeReasonHint": "اگر فعال ہو تو routing ماڈل ہر اسکور کے لیے مختصر وضاحت شامل کرتا ہے۔ ڈیبگنگ کے لیے مفید لیکن آؤٹ پٹ ٹوکنز بڑھ جاتے ہیں۔",
+      "intentNamesHint": "نام خودبخود نارملائز کیے جاتے ہیں (جیسے \"Customer Support\" بن جائے customer_support)۔",
+      "intentsHint": "ہر نیت ان مثالوں کا مجموعہ ہے جو درخواستوں کے زمرے کی نمائندگی کرتی ہیں۔ جتنا صارف کا پیغام نیت کی مثالوں کے قریب ہوگا، اس کا اسکور اتنا ہی زیادہ ہوگا۔",
+      "maxCompletionTokensHint": "routing ماڈل کے آؤٹ پٹ ٹوکنز کو محدود کرتا ہے۔ خالی چھوڑیں تاکہ فراہم کنندہ کا ڈیفالٹ استعمال ہو۔",
+      "maxPromptCharsHint": "routing پرامپٹ کے سائز کی حد لگاتا ہے۔ صارف کی درخواست پہلے رکھی جاتی ہے (اس کا آخری حصہ، بغیر سسٹم-رِیمائنڈر بلاکس کے)؛ سسٹم پرامپٹ باقی ملتا ہے۔ کوئی حد نہ لگانے کے لیے خالی چھوڑیں۔",
+      "memoryHint": "اگر فعال کیا جائے، تو گفتگو کی تاریخ کے آخری N پیغامات routing پرامپٹ میں شامل کیے جاتے ہیں تاکہ AI router کو اضافی سیاق و سباق ملے۔",
+      "moreExamples": "{{n}} مزید دکھائیں",
+      "noExamples": "ابھی کوئی مثالیں نہیں۔ نیچے نمائندہ جملے شامل کریں۔",
+      "noPolicies": "کوئی routing پالیسی ترتیب دی گئی نہیں ہے۔",
+      "nonePlaceholder": "کوئی نہیں",
+      "thinkingHint": "اگر فعال کیا گیا اور routing ماڈل اس کی حمایت کرتا ہے، تو درست routing فیصلوں کے لیے وسیع سوچ کا استعمال کیا جاتا ہے۔ اس سے لیٹینسی نمایاں طور پر بڑھ جاتی ہے۔"
     },
     "securityRules": {
       "applyTo": "پر لاگو کریں",
@@ -318,7 +344,35 @@
       "piiModeRedact": "Redact",
       "piiModeReversible": "Reversible",
       "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "invalidRegexLines": "لائن میں غلط regex: {{lines}}",
+      "policyN": "پالیسیاں {{n}}",
+      "customPatterns": "حسب ضرورت پیٹرنز (regex، ہر لائن میں ایک)",
+      "patternsLabel": "پیٹرنز (ہر لائن ایک)",
+      "piiEntity": {
+        "EMAIL": "ای میل ایڈریس",
+        "PHONE": "فون نمبر",
+        "CREDIT_CARD": "کریڈٹ کارڈ",
+        "SSN": "سوشل سیکیورٹی نمبر",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "درخواست",
+        "response": "جواب",
+        "inject": "انجیکٹ"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "سیمینٹک",
+        "topic": "موضوع",
+        "moderation": "ماڈریشن"
+      },
+      "ruleTypeDesc": {
+        "regex": "ایسے درخواستیں یا جوابات بلاک کریں جو regex پیٹرنز سے میل کھاتے ہوں۔",
+        "semantic": "ایسا مواد بلاک کریں جو دی گئی مثالوں کے معنوی اعتبار سے مشابہ ہو۔",
+        "topic": "بات چیت کو منظور شدہ موضوعات تک محدود رکھیں، جس کا تعین LLM کرے گا۔",
+        "moderation": "LLM ماڈریشن جج کے ذریعے نقصان دہ مواد کو بلاک کریں۔"
+      }
     },
     "connectionFields": {
       "azureResourceName": "Azure وسائل کا نام",
@@ -603,7 +657,8 @@
       "value": "ہیڈر کی قدر",
       "stored": "محفوظ – برقرار رکھنے کے لیے خالی چھوڑیں",
       "add": "ہیڈر شامل کریں"
-    }
+    },
+    "notApplicable": "قابل اطلاق نہیں"
   },
   "profile": {
     "header": {
@@ -2953,7 +3008,14 @@
         "weightAriaLabel": "حالت {{index}} وزن",
         "weightPlaceholder": "وزن",
         "removeTitle": "حالت {{index}} ہٹائیں",
-        "add": "حالت شامل کریں"
+        "add": "حالت شامل کریں",
+        "columns": {
+          "label": "لیبل",
+          "router": "Router",
+          "weight": "وزن"
+        },
+        "empty": "ابھی کوئی ویرینٹس نہیں۔",
+        "remove": "ویرینٹ ہٹائیں"
       },
       "judge": {
         "title": "جج",
@@ -3378,7 +3440,8 @@
     "subtitle": "ماڈلز کو ٹیسٹ کریں، جوابات کا موازنہ کریں، اور پروموٹ پریسیٹس محفوظ کریں۔",
     "mode": {
       "single": "واحد",
-      "compare": "موازنہ کریں"
+      "compare": "موازنہ کریں",
+      "label": "دیکھنے کا طریقہ"
     },
     "token": {
       "label": "ٹوکن:",

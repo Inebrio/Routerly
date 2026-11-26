@@ -178,7 +178,18 @@
       "runtime": {
         "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
         "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+      },
+      "checkpointAria": "LLMLingua-2 tarkistuspiste",
+      "checkpointsNote": "Tarkistuspisteet palvelimen isännällä. Ne ovat jaettuja: jokainen reititin, joka valitsee yhden, käyttää samaa latausta.",
+      "defaultBadge": "oletus",
+      "download": "Lataa",
+      "downloadingLabel": "Ladataan {{label}}",
+      "needsCheckpoint": "Lataa alla oleva tarkistuspiste tämän vaiheen ottamiseksi käyttöön",
+      "noneInstalled": "Optimointiohjelmia ei ole asennettu.",
+      "notDownloaded": "{{label}} ei ole ladattu, joten tämä vaihe ohitetaan jokaisessa pyynnössä. Lataa se tai valitse joku ladatuista.",
+      "progressOf": "{{loaded}} / {{total}} Mt",
+      "retry": "Yritä uudelleen",
+      "startFailed": "Latauksen aloittaminen epäonnistui"
     },
     "routingPolicies": {
       "title": "Reitityskäytännöt",
@@ -275,7 +286,22 @@
         "preferHint": "Kyseinen malli saa bonuksen; muut käytännöt voivat silti valita toisen.",
         "onlyHint": "Vain kyseinen malli vastaa eikä muita käytäntöjä ajeta; reitittimestä puuttuva nimi palauttaa 404.",
         "requiredSetting": "Vain asiakkaan malli"
-      }
+      },
+      "ambiguityMarginHint": "Minimiero parhaan ja toiseksi parhaan tarkoituksen välillä. Jos ero on pienempi, luokittelu on \"epäselvä\" ja molempien tarkoitusten ehdokaspoolit yhdistetään.",
+      "autoPlaceholder": "automaattinen",
+      "confidenceThresholdHint": "Minimikohtisuoruuden pistemäärä, jolla luokittelu kelpuutetaan. Alle tämän tulos on \"tuntematon\" eikä suodatusta sovelleta.",
+      "examplesCount": "Esimerkkejä: {{n}}",
+      "includeReasonHint": "Jos otettu käyttöön, reititysmalli lisää lyhyen selityksen jokaiselle arvioinnille. Hyödyllinen virheenkorjaukseen, mutta lisää ulostulevia sanoja.",
+      "intentNamesHint": "Nimet normalisoidaan automaattisesti (esim. \"Customer Support\" muuttuu customer_support).",
+      "intentsHint": "Jokainen tarkoitusryhmä sisältää esimerkkilauseita, jotka edustavat pyyntökategoriaa. Mitä lähempänä käyttäjän viesti on tarkoituksen esimerkkien kaltaisuutta, sitä korkeampi sen pistemäärä on.",
+      "maxCompletionTokensHint": "Rajoittaa reititysmallin ulostulona olevien sanojen määrää. Jätä tyhjäksi käyttääksesi palveluntarjoajan oletusta.",
+      "maxPromptCharsHint": "Rajoittaa reitityskyselyn pituutta merkeissä. Käyttäjän pyyntö pidetään ensimmäisenä (sen loppuosa, ilman järjestelmämuistutuslohkoja); järjestelmän kehotus saa loput. Jätä tyhjäksi, jos ei rajoitusta.",
+      "memoryHint": "Jos otettu käyttöön, viimeiset N keskusteluhistoriaan kuuluvista viesteistä sisällytetään reitityspyyntöön, jotta AI-reitittimelle annetaan lisäkontekstia.",
+      "moreExamples": "Näytä {{n}} lisää",
+      "noExamples": "Ei vielä esimerkkejä. Lisää alla edustavia lauseita.",
+      "noPolicies": "Ei reitityskäytäntöjä määritelty.",
+      "nonePlaceholder": "ei mitään",
+      "thinkingHint": "Jos otettu käyttöön ja reititysmalli tukee sitä, käytetään laajennettua ajattelua tarkempien reitityspäätösten tekemiseksi. Tämä lisää viivettä merkittävästi."
     },
     "securityRules": {
       "applyTo": "Kohdistetaan",
@@ -318,7 +344,35 @@
       "piiModeRedact": "Redact",
       "piiModeReversible": "Reversible",
       "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "invalidRegexLines": "Virheellinen regex riveillä: {{lines}}",
+      "policyN": "Sääntö {{n}}",
+      "customPatterns": "Mukautetut mallit (regex, yksi per rivi)",
+      "patternsLabel": "Mallit (yksi per rivi)",
+      "piiEntity": {
+        "EMAIL": "Sähköpostiosoite",
+        "PHONE": "Puhelinnumero",
+        "CREDIT_CARD": "Luottokortti",
+        "SSN": "Sosiaaliturvatunnus",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "Pyyntö",
+        "response": "Vastaus",
+        "inject": "Injektio"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "Semanttinen",
+        "topic": "Aihe",
+        "moderation": "Moderointi"
+      },
+      "ruleTypeDesc": {
+        "regex": "Estä pyynnöt tai vastaukset, jotka vastaavat regex-malleja.",
+        "semantic": "Estä sisältö, joka on semanttisesti samanlaista kuin annetut esimerkit.",
+        "topic": "Pidä keskustelu sallituissa aiheissa LLM:n arvioinnin perusteella.",
+        "moderation": "Estä haitallinen sisältö LLM-moderoinnilla."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Azure-resurssin nimi",
@@ -603,7 +657,8 @@
       "value": "Otsakkeen arvo",
       "stored": "Tallennettu – jätä tyhjäksi säilyttääksesi",
       "add": "Lisää otsake"
-    }
+    },
+    "notApplicable": "ei sovellettavissa"
   },
   "profile": {
     "header": {
@@ -2953,7 +3008,14 @@
         "weightAriaLabel": "Variantin {{index}} paino",
         "weightPlaceholder": "Paino",
         "removeTitle": "Poista variantti {{index}}",
-        "add": "Lisää variantti"
+        "add": "Lisää variantti",
+        "columns": {
+          "label": "Tunniste",
+          "router": "Router",
+          "weight": "Paino"
+        },
+        "empty": "Ei vielä versioita.",
+        "remove": "Poista versio"
       },
       "judge": {
         "title": "Arvioija",
@@ -3378,7 +3440,8 @@
     "subtitle": "Testaa malleja, vertaile vastauksia ja tallenna kehote-esiasetuksia.",
     "mode": {
       "single": "Yksittäinen",
-      "compare": "Vertaa"
+      "compare": "Vertaa",
+      "label": "Näkymätila"
     },
     "token": {
       "label": "Token:",

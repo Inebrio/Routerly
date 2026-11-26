@@ -178,7 +178,18 @@
       "runtime": {
         "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
         "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+      },
+      "checkpointAria": "چک‌پوینت LLMLingua-2",
+      "checkpointsNote": "چک‌پوینت‌ها روی میزبان سرویس هستند و مشترکند: هر روتر که یکی را انتخاب کند، همان دانلود را استفاده می‌کند.",
+      "defaultBadge": "پیش‌فرض",
+      "download": "دانلود",
+      "downloadingLabel": "در حال دانلود {{label}}",
+      "needsCheckpoint": "برای فعال‌کردن این مرحله، چک‌پوینتی را از پایین دانلود کنید",
+      "noneInstalled": "هیچ بهینه‌ساز نصب نشده است.",
+      "notDownloaded": "{{label}} دانلود نشده است، بنابراین این مرحله در هر درخواست رد می‌شود. آن را دانلود کنید یا یکی که دانلود شده انتخاب کنید.",
+      "progressOf": "{{loaded}} از {{total}} مگابایت",
+      "retry": "دوباره تلاش کن",
+      "startFailed": "شروع دانلود ناموفق بود"
     },
     "routingPolicies": {
       "title": "سیاست‌های مسیریابی",
@@ -275,7 +286,22 @@
         "preferHint": "آن مدل امتیاز اضافه می‌گیرد؛ سیاست‌های دیگر همچنان می‌توانند مدل دیگری انتخاب کنند.",
         "onlyHint": "فقط همان مدل پاسخ می‌دهد و سیاست دیگری اجرا نمی‌شود؛ نامی که در مسیریاب نیست 404 می‌گیرد.",
         "requiredSetting": "فقط مدل کلاینت"
-      }
+      },
+      "ambiguityMarginHint": "حداقل فاصله بین نیت اول و دوم بهتر. اگر حاشیه کمتر باشد، دسته‌بندی \"مبهم\" است و مجموعه نامزدهای هر دو نیت با هم ادغام می‌شوند.",
+      "autoPlaceholder": "خودکار",
+      "confidenceThresholdHint": "حداقل امتیاز شباهت کسینوسی برای معتبر دانستن دسته‌بندی. پایین‌تر از این، نتیجه \"ناشناخته\" است و فیلتربندی انجام نمی‌شود.",
+      "examplesCount": "نمونه‌ها: {{n}}",
+      "includeReasonHint": "اگر فعال باشد، مدل مسیریابی توضیح مختصری برای هر امتیاز اضافه می‌کند. برای رفع اشکال مفید است اما توکن‌های خروجی را افزایش می‌دهد.",
+      "intentNamesHint": "نام‌ها به طور خودکار نرمال‌سازی می‌شوند (مثلاً \"Customer Support\" به customer_support تبدیل می‌شود).",
+      "intentsHint": "هر نیت گروهی از عبارات نمونه است که دسته‌ای از درخواست‌ها را نشان می‌دهد. هر چه پیام کاربر به نمونه‌های نیت نزدیک‌تر باشد، امتیاز آن بالاتر است.",
+      "maxCompletionTokensHint": "تعداد توکن‌های خروجی مدل مسیریابی را محدود می‌کند. برای استفاده از مقدار پیش‌فرض ارائه‌دهنده، خالی بگذارید.",
+      "maxPromptCharsHint": "حداکثر اندازه پرس‌وجوی مسیریابی را تعیین می‌کند. درخواست کاربر ابتدا نگه داشته می‌شود (دنباله آن بدون بخش‌های یادآور سیستم)؛ باقی به دستور سیستم اختصاص می‌یابد. برای بدون محدودیت، خالی بگذارید.",
+      "memoryHint": "اگر فعال باشد، آخرین N پیام از تاریخچه گفتگو در پرس‌وجوی مسیریابی گنجانده می‌شود تا زمینه بیشتری به روتر هوش مصنوعی بدهد.",
+      "moreExamples": "نمایش {{n}} مورد بیشتر",
+      "noExamples": "هنوز هیچ نمونه‌ای نیست. عبارات نماینده را پایین اضافه کنید.",
+      "noPolicies": "هیچ سیاست مسیریابی پیکربندی نشده است.",
+      "nonePlaceholder": "هیچ",
+      "thinkingHint": "اگر فعال باشد و مدل مسیریابی از آن پشتیبانی کند، تفکر بیشتر برای تصمیمات دقیق‌تر مسیریابی استفاده می‌شود. این به طور قابل توجهی تأخیر را افزایش می‌دهد."
     },
     "securityRules": {
       "applyTo": "اعمال بر",
@@ -318,7 +344,35 @@
       "piiModeRedact": "Redact",
       "piiModeReversible": "Reversible",
       "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "invalidRegexLines": "regex نامعتبر در خط: {{lines}}",
+      "policyN": "سیاست {{n}}",
+      "customPatterns": "الگوهای دلخواه (regex، یکی در هر خط)",
+      "patternsLabel": "الگوها (هر خط یک مورد)",
+      "piiEntity": {
+        "EMAIL": "آدرس ایمیل",
+        "PHONE": "شماره تلفن",
+        "CREDIT_CARD": "کارت اعتباری",
+        "SSN": "شماره تأمین اجتماعی",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "درخواست",
+        "response": "پاسخ",
+        "inject": "تزریق"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "معنایی",
+        "topic": "موضوع",
+        "moderation": "بازبینی"
+      },
+      "ruleTypeDesc": {
+        "regex": "مسدود کردن درخواست‌ها یا پاسخ‌هایی که با الگوهای regex مطابقت دارند.",
+        "semantic": "مسدود کردن محتوایی که از نظر معنایی مشابه مثال‌های داده‌شده است.",
+        "topic": "نگه داشتن گفتگو در موضوعات مجاز، سنجیده‌شده توسط یک LLM.",
+        "moderation": "مسدود کردن محتوای مضر با استفاده از یک قاضی بازبینی مبتنی بر LLM."
+      }
     },
     "connectionFields": {
       "azureResourceName": "نام منبع Azure",
@@ -603,7 +657,8 @@
       "value": "مقدار سرآیند",
       "stored": "ذخیره‌شده – برای نگه‌داشتن خالی بگذارید",
       "add": "افزودن سرآیند"
-    }
+    },
+    "notApplicable": "غیرمربوط"
   },
   "profile": {
     "header": {
@@ -2953,7 +3008,14 @@
         "weightAriaLabel": "وزن نسخه {{index}}",
         "weightPlaceholder": "وزن",
         "removeTitle": "حذف نسخه {{index}}",
-        "add": "افزودن نسخه"
+        "add": "افزودن نسخه",
+        "columns": {
+          "label": "برچسب",
+          "router": "Router",
+          "weight": "وزن"
+        },
+        "empty": "هنوز هیچ نوعی وجود ندارد.",
+        "remove": "حذف نوع"
       },
       "judge": {
         "title": "داور",
@@ -3378,7 +3440,8 @@
     "subtitle": "مدل‌ها را آزمایش کنید، پاسخ‌ها را مقایسه کنید و پیش‌تنظیم‌های پرامپت را ذخیره کنید.",
     "mode": {
       "single": "تکی",
-      "compare": "مقایسه"
+      "compare": "مقایسه",
+      "label": "حالت نمایش"
     },
     "token": {
       "label": "توکن:",

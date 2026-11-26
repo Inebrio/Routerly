@@ -178,7 +178,18 @@
       "runtime": {
         "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
         "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+      },
+      "checkpointAria": "LLMLingua-2 ચેકપોઇન્ટ",
+      "checkpointsNote": "સર્વિસ હોસ્ટ પર ચેકપોઇન્ટ્સ. તેઓ વહેંચાયેલા છે: દરેક રાઉટર જે એક પસંદ કરે છે તે સમાન ડાઉનલોડનો ઉપયોગ કરે છે.",
+      "defaultBadge": "ડિફોલ્ટ",
+      "download": "ડાઉનલોડ કરો",
+      "downloadingLabel": "{{label}} ડાઉનલોડ થઈ રહ્યા છે",
+      "needsCheckpoint": "આ પગલું સક્ષમ કરવા નીચેનું ચેકપોઇન્ટ ડાઉનલોડ કરો",
+      "noneInstalled": "કોઈ optimizing સાધન ઇન્સ્ટોલ નથી.",
+      "notDownloaded": "{{label}} ડાઉનલોડ નથી, તેથી આ પગલું દરેક વિનંતી પર સ્કિપ કરવામાં આવે છે. તેને ડાઉનલોડ કરો, અથવા બીજું પસંદ કરો.",
+      "progressOf": "{{loaded}} માંથી {{total}} MB",
+      "retry": "ફરી પ્રયાસ કરો",
+      "startFailed": "ડાઉનલોડ શરૂ કરવામાં નિષ્ફળ"
     },
     "routingPolicies": {
       "title": "રૂટિંગ નીતિઓ",
@@ -275,7 +286,22 @@
         "preferHint": "તે મૉડલને બોનસ મળે છે; બીજી નીતિઓ હજુ પણ અલગ મૉડલ પસંદ કરી શકે છે.",
         "onlyHint": "ફક્ત તે મૉડલ જ જવાબ આપે છે અને બીજી કોઈ નીતિ ચાલતી નથી; રાઉટરમાં ન હોય તેવું નામ 404 આપે છે.",
         "requiredSetting": "ફક્ત ક્લાયન્ટનું મૉડલ"
-      }
+      },
+      "ambiguityMarginHint": "સૌથી સુંદર અને બીજા શ્રેષ્ઠ ઇરાદા વચ્ચે કમીનમ અંતર. જો વિભાજન નાનું હોય, તો વર્ગીકરણ \"અસ્પષ્ટ\" અને બંને ઇરાદાઓનાં ઉમેદવાર જૂથ મિક્સ કરવામાં આવે છે.",
+      "autoPlaceholder": "આપમેળે",
+      "confidenceThresholdHint": "મિનિમમ કોસાઇન સમાનતા સ્કોર માન્ય વર્ગીકરણ માટે. આથી નીચે પરિણામ છે \"અપરિચિત\" અને કોઈ ફિલ્ટર લાગુ નથી.",
+      "examplesCount": "નમૂનાઓ: {{n}}",
+      "includeReasonHint": "સક્રિય કરવાથી, રાઉટિંગ મોડેલ દરેક સ્કોર માટે સંક્ષિપ્ત وضاحت ઉમેરે છે. ડિબગીંગ માટે મદદરૂપ, પણ આઉટપુટ ટોકન્સ વધારશે.",
+      "intentNamesHint": "નામો આપમાટે સામાન્યકરણ કરવામાં આવે છે (જેમ કે \"Customer Support\" બને customer_support).",
+      "intentsHint": "દરેક ઇરાદો તેમાં નમૂનાકાર પ્રયત્નો સમૂહ બનાવે છે જે વિનંતી વિભાગનું પ્રતિનિધિત્વ કરે છે. વપરાશકર્તા સંદેશા જે ઇરાદાના નમૂનાઓ નજીક હોય છે, તેને વધુ સ્કોર મળે છે.",
+      "maxCompletionTokensHint": "રાઉટિંગ મોડેલ આઉટપુટ ટોકન્સ મર્યાદિત કરે છે. પ્રદાતા ડિફોલ્ટ માટે ખાલી રખો.",
+      "maxPromptCharsHint": "રાઉટિંગ પ્રૉમ્પટ આકાર મર્યાદિત કરે છે. વપરાશકર્તા વિનંતી પ્રથમ રહે (તેનું પૂછડું, વિના સિસ્ટમ-રીમાઇન્ડર બ્લૉક્સ); સિસ્ટમ પ્રૉમ્પટ બાકી રહેલી જગ્યાને મેળવે છે. મર્યાદા ન હોવા માટે ખાલી રાખો.",
+      "memoryHint": "સક્રિય કરવામાં આવે તો, સંવાદ ઈતિહાસમાંથી અંતિમ N સંદેશાઓ રાઉટિંગ પ્રૉમ્પટમાં ઉમેરી AI રાઉટરને વધુ_Context આપવાનું.",
+      "moreExamples": "આવળા {{n}} વધારે બતાવો",
+      "noExamples": "હજી નમૂનાઓ નથી. નીચે પ્રતિનિધિ વાક્યો ઉમેરો.",
+      "noPolicies": "કોઈ રાઉટિંગ નીતિઓ રૂપરેખાંકિત નથી.",
+      "nonePlaceholder": "કોઈ નહિ",
+      "thinkingHint": "સક્રિય અને જો રાઉટિંગ મોડેલ સમર્થન આપે છે તો, લાંબો વિચારો ઉપયોગ થાય છે વધુ સચોટ રાઉટિંગ નિર્ણયો માટે. આ લેટન્સી નોંધપાત્ર રીતે વધારું કરે છે."
     },
     "securityRules": {
       "applyTo": "લાગુ કરવા માટે",
@@ -318,7 +344,35 @@
       "piiModeRedact": "Redact",
       "piiModeReversible": "Reversible",
       "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "invalidRegexLines": "લાઇનમાં અમાન્ય regex: {{lines}}",
+      "policyN": "પોલિસી {{n}}",
+      "customPatterns": "કસ્ટમ પેટર્ન્સ (regex, દરેક લાઇન પર એક)",
+      "patternsLabel": "પેટર્ન્સ (દરેક લાઇન પર એક)",
+      "piiEntity": {
+        "EMAIL": "ઈમેલ સરનામું",
+        "PHONE": "ફોન નંબર",
+        "CREDIT_CARD": "ક્રેડિટ કાર્ડ",
+        "SSN": "સોશિયલ સિક્યોરિટી નંબર",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "વિનંતી",
+        "response": "પ્રતિસાદ",
+        "inject": "ઇન્જેક્ટ"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "સેમેન્ટિક",
+        "topic": "વિષય",
+        "moderation": "મોડરેશન"
+      },
+      "ruleTypeDesc": {
+        "regex": "Regex પેટર્ન સાથે મેળ ખાતી વિનંતીઓ અથવા પ્રતિસાદોને અવરોધો.",
+        "semantic": "ઉદાહરણો સાથે સેમેન્ટિક રીતે સમાન સામગ્રીને અવરોધો.",
+        "topic": "બાતચીતને અનુમોદિત વિષયો પર જ રાખો; આનું મૂલ્યાંકન LLM દ્વારા થાય છે.",
+        "moderation": "LLM મોડરેશન દ્વારા હાનિકારક સામગ્રીને અવરોધો."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Azure સંસાધન નામ",
@@ -603,7 +657,8 @@
       "value": "હેડરનું મૂલ્ય",
       "stored": "સાચવેલું – રાખવા માટે ખાલી છોડો",
       "add": "હેડર ઉમેરો"
-    }
+    },
+    "notApplicable": "લાગુ નથી"
   },
   "profile": {
     "header": {
@@ -2953,7 +3008,14 @@
         "weightAriaLabel": "ભિન્નતા {{index}} વજન",
         "weightPlaceholder": "વજન",
         "removeTitle": "ભિન્નતા {{index}} દૂર કરો",
-        "add": "ભિન્નતા ઉમેરો"
+        "add": "ભિન્નતા ઉમેરો",
+        "columns": {
+          "label": "લેબલ",
+          "router": "Router",
+          "weight": "વજન"
+        },
+        "empty": "હજી સુધી કોઈ વિવિધતાઓ નથી.",
+        "remove": "વિવિધતા દૂર કરો"
       },
       "judge": {
         "title": "જજ",
@@ -3378,7 +3440,8 @@
     "subtitle": "પરીક્ષણ મોડલ્સ, પ્રતિક્રિયાઓ તુલના અને પ્રોમ્પ્ટ પ્રીસેટ્સ સાચવો.",
     "mode": {
       "single": "એક",
-      "compare": "તુલના"
+      "compare": "તુલના",
+      "label": "જુઓ મોડ"
     },
     "token": {
       "label": "ટોકન:",

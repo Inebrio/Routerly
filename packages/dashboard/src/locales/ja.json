@@ -178,7 +178,18 @@
       "runtime": {
         "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
         "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+      },
+      "checkpointAria": "LLMLingua-2 チェックポイント",
+      "checkpointsNote": "サービスホスト上のチェックポイント。共有されており、選択されたすべてのルーターが同じダウンロードを使用します。",
+      "defaultBadge": "デフォルト",
+      "download": "ダウンロード",
+      "downloadingLabel": "{{label}} をダウンロード中",
+      "needsCheckpoint": "このステップを有効にするには、下のチェックポイントをダウンロードしてください",
+      "noneInstalled": "インストールされている最適化ツールはありません。",
+      "notDownloaded": "{{label}} はダウンロードされていないため、このステップはすべてのリクエストでスキップされます。ダウンロードするか、代わりに選択してください。",
+      "progressOf": "{{loaded}} / {{total}} MB",
+      "retry": "再試行",
+      "startFailed": "ダウンロードの開始に失敗しました"
     },
     "routingPolicies": {
       "title": "ルーティングポリシー",
@@ -275,7 +286,22 @@
         "preferHint": "そのモデルにボーナスが付きます。他のポリシーが別のモデルを選ぶこともあります。",
         "onlyHint": "そのモデルだけが応答し、他のポリシーは実行されません。ルーターにない名前は 404 になります。",
         "requiredSetting": "クライアント指定のモデルのみ"
-      }
+      },
+      "ambiguityMarginHint": "最上位と2位のインテント間の最小差です。この差が小さいと分類は「あいまい」となり、両方の候補プールが統合されます。",
+      "autoPlaceholder": "自動",
+      "confidenceThresholdHint": "分類の有効判定に必要な最小コサイン類似度スコアです。これ未満の場合「不明」とされ、フィルタリングは行われません。",
+      "examplesCount": "例：{{n}}件",
+      "includeReasonHint": "有効にすると、ルーティングモデルが各スコアに簡単な説明を付加します。デバッグに役立ちますが出力トークン数が増えます。",
+      "intentNamesHint": "名前は自動的に正規化されます（例：「Customer Support」は customer_support になります）。",
+      "intentsHint": "各インテントは、要求のカテゴリを表す例文のグループです。ユーザーメッセージがインテント例に近いほどスコアが高くなります。",
+      "maxCompletionTokensHint": "ルーティングモデルの出力トークン数を制限します。空欄の場合はプロバイダーのデフォルトが使用されます。",
+      "maxPromptCharsHint": "ルーティングプロンプトの最大文字数を制限します。ユーザーのリクエストは先に保持され（末尾、システムリマインダーブロック除く）、システムプロンプトは残りを使用します。制限なしには空欄にしてください。",
+      "memoryHint": "有効にすると、会話履歴の最後のN件のメッセージがルーティングプロンプトに含まれ、AIルーターに追加コンテキストを与えます。",
+      "moreExamples": "さらに{{n}}件表示",
+      "noExamples": "まだ例がありません。以下に代表的なフレーズを追加してください。",
+      "noPolicies": "ルーティングポリシーが設定されていません。",
+      "nonePlaceholder": "なし",
+      "thinkingHint": "有効かつルーティングモデルが対応していれば、拡張思考が使用され、より正確なルーティング判断が可能になります。これによりレイテンシが大幅に増加します。"
     },
     "securityRules": {
       "applyTo": "に適用",
@@ -318,7 +344,35 @@
       "piiModeRedact": "Redact",
       "piiModeReversible": "Reversible",
       "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "invalidRegexLines": "行 {{lines}} の正規表現が無効です",
+      "policyN": "ポリシー {{n}}",
+      "customPatterns": "カスタムパターン（正規表現、1行に1つ）",
+      "patternsLabel": "パターン（1行に1つ）",
+      "piiEntity": {
+        "EMAIL": "メールアドレス",
+        "PHONE": "電話番号",
+        "CREDIT_CARD": "クレジットカード",
+        "SSN": "社会保障番号",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "リクエスト",
+        "response": "レスポンス",
+        "inject": "注入"
+      },
+      "ruleType": {
+        "regex": "正規表現",
+        "semantic": "意味的",
+        "topic": "トピック",
+        "moderation": "モデレーション"
+      },
+      "ruleTypeDesc": {
+        "regex": "正規表現パターンに一致するリクエストやレスポンスをブロックします。",
+        "semantic": "与えられた例と意味的に類似するコンテンツをブロックします。",
+        "topic": "LLMによって判定される許可されたトピックに会話を制限します。",
+        "moderation": "LLMのモデレーション判定で有害なコンテンツをブロックします。"
+      }
     },
     "connectionFields": {
       "azureResourceName": "Azureリソース名",
@@ -603,7 +657,8 @@
       "value": "ヘッダーの値",
       "stored": "保存済み – 維持するには空欄のまま",
       "add": "ヘッダーを追加"
-    }
+    },
+    "notApplicable": "該当なし"
   },
   "profile": {
     "header": {
@@ -2953,7 +3008,14 @@
         "weightAriaLabel": "バリアント{{index}}重み",
         "weightPlaceholder": "重み",
         "removeTitle": "バリアント{{index}}を削除",
-        "add": "バリアントを追加"
+        "add": "バリアントを追加",
+        "columns": {
+          "label": "ラベル",
+          "router": "Router",
+          "weight": "重み"
+        },
+        "empty": "まだバリアントがありません。",
+        "remove": "バリアントを削除"
       },
       "judge": {
         "title": "判定者",
@@ -3378,7 +3440,8 @@
     "subtitle": "モデルをテスト、レスポンスを比較、プロンプトプリセットを保存。",
     "mode": {
       "single": "単一",
-      "compare": "比較"
+      "compare": "比較",
+      "label": "表示モード"
     },
     "token": {
       "label": "トークン:",

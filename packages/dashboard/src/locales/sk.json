@@ -178,7 +178,18 @@
       "runtime": {
         "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
         "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+      },
+      "checkpointAria": "Kontrolný bod LLMLingua-2",
+      "checkpointsNote": "Kontrolné body na hostiteľovi služby. Sú zdieľané: každý router, ktorý si vyberie jeden, používa to isté sťahovanie.",
+      "defaultBadge": "predvolené",
+      "download": "Stiahnuť",
+      "downloadingLabel": "Sťahujem {{label}}",
+      "needsCheckpoint": "Stiahnite si kontrolný bod nižšie, aby ste povolili tento krok",
+      "noneInstalled": "Žiadne optimalizátory nie sú nainštalované.",
+      "notDownloaded": "{{label}} nie je stiahnutý, takže sa tento krok preskočí pri každom požiadavke. Stiahnite ho alebo si vyberte iný.",
+      "progressOf": "{{loaded}} z {{total}} MB",
+      "retry": "Skús znova",
+      "startFailed": "Nepodarilo sa začať sťahovanie"
     },
     "routingPolicies": {
       "title": "Politiky smerovaniia",
@@ -275,7 +286,22 @@
         "preferHint": "Tento model dostane bonus; ostatné politiky môžu stále vybrať iný.",
         "onlyHint": "Odpovedá len tento model a žiadne ďalšie politiky nebežia; názov, ktorý v routeri nie je, dostane 404.",
         "requiredSetting": "Len model klienta"
-      }
+      },
+      "ambiguityMarginHint": "Minimálny rozdiel medzi najlepším a druhým najlepším zámerom. Ak je margina menšia, klasifikácia je „nejasná“ a kandidátske bazény oboch zámerov sa spoja.",
+      "autoPlaceholder": "auto",
+      "confidenceThresholdHint": "Minimálna hodnota kosínovej podobnosti pre platnosť klasifikácie. Pod týmto je výsledok „neznámy“ a neaplikuje sa žiadne filtrovanie.",
+      "examplesCount": "Príklady: {{n}}",
+      "includeReasonHint": "Ak je povolené, routovací model pridá krátke vysvetlenie ku každému skóre. Užitočné pre ladeniu, ale zvyšuje počet tokenov výstupu.",
+      "intentNamesHint": "Mená sa automaticky normalizujú (napr. \"Customer Support\" sa premení na customer_support).",
+      "intentsHint": "Každý zámer skupinu príkladových výrokov, ktoré predstavujú kategóriu požiadaviek. Čím bližšie je užívateľská správa k príkladom zámeru, tým vyššie má skóre.",
+      "maxCompletionTokensHint": "Obmedzuje počet výstupných tokenov routovacieho modelu. Nechajte prázdne pre použitie predvolenej hodnoty poskytovateľa.",
+      "maxPromptCharsHint": "Obmedzuje veľkosť routovacej výzvy. Používateľská požiadavka je zachovaná najskôr (jej koniec, bez systémových pripomienok); systémová výzva dostane zvyšok. Nechajte prázdne pre žiadny limit.",
+      "memoryHint": "Ak je povolené, posledných N správ z histórie konverzácie je zahrnutých do routovacej výzvy, aby daná AI router mal dodatočný kontext.",
+      "moreExamples": "Zobraziť o {{n}} viac",
+      "noExamples": "Ešte žiadne príklady. Pridajte reprezentatívne frázy nižšie.",
+      "noPolicies": "Žiadne routovacie pravidlá nie sú nakonfigurované.",
+      "nonePlaceholder": "žiadne",
+      "thinkingHint": "Ak je povolené a routovací model to podporuje, používa sa predĺžené premýšľanie pre presnejšie rozhodovanie o routovaní. To výrazne zvyšuje latenciu."
     },
     "securityRules": {
       "applyTo": "Použiť pre",
@@ -318,7 +344,35 @@
       "piiModeRedact": "Redact",
       "piiModeReversible": "Reversible",
       "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "invalidRegexLines": "Neplatný regex na riadku: {{lines}}",
+      "policyN": "Politika {{n}}",
+      "customPatterns": "Vlastné vzory (regex, jeden na riadok)",
+      "patternsLabel": "Vzory (jeden na riadok)",
+      "piiEntity": {
+        "EMAIL": "Emailová adresa",
+        "PHONE": "Telefónne číslo",
+        "CREDIT_CARD": "Kreditná karta",
+        "SSN": "Rodné číslo",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "Žiadosť",
+        "response": "Odpoveď",
+        "inject": "Vložiť"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "Sémantický",
+        "topic": "Téma",
+        "moderation": "Moderácia"
+      },
+      "ruleTypeDesc": {
+        "regex": "Blokovanie žiadostí alebo odpovedí, ktoré zodpovedajú regex vzorom.",
+        "semantic": "Blokovanie obsahu, ktorý je sémanticky podobný daným príkladom.",
+        "topic": "Udržiavajte konverzáciu na povolených témach, posudzované LLM.",
+        "moderation": "Blokovanie škodlivého obsahu pomocou LLM moderátora."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Názov zdroja Azure",
@@ -603,7 +657,8 @@
       "value": "Hodnota hlavičky",
       "stored": "Uložené – nechajte prázdne na zachovanie",
       "add": "Pridať hlavičku"
-    }
+    },
+    "notApplicable": "nepoužiteľné"
   },
   "profile": {
     "header": {
@@ -2953,7 +3008,14 @@
         "weightAriaLabel": "Varianta {{index}} váha",
         "weightPlaceholder": "Váha",
         "removeTitle": "Odstrániť variantu {{index}}",
-        "add": "Pridať variantu"
+        "add": "Pridať variantu",
+        "columns": {
+          "label": "Štítok",
+          "router": "Router",
+          "weight": "Váha"
+        },
+        "empty": "Ešte nie sú žiadne varianty.",
+        "remove": "Odstrániť variant"
       },
       "judge": {
         "title": "Rozhodca",
@@ -3378,7 +3440,8 @@
     "subtitle": "Testovať modely, porovnávať odpovede a ukladať predvolby výziev.",
     "mode": {
       "single": "Jednoduchý",
-      "compare": "Porovnať"
+      "compare": "Porovnať",
+      "label": "Režim zobrazenia"
     },
     "token": {
       "label": "Token:",

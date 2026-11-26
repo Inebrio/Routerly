@@ -178,7 +178,18 @@
       "runtime": {
         "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
         "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+      },
+      "checkpointAria": "LLMLingua-2 체크포인트",
+      "checkpointsNote": "서비스 호스트의 체크포인트입니다. 공유됩니다: 체크포인트를 사용하는 모든 라우터가 동일한 다운로드를 사용합니다.",
+      "defaultBadge": "기본",
+      "download": "다운로드",
+      "downloadingLabel": "{{label}} 다운로드 중",
+      "needsCheckpoint": "이 단계를 활성화하려면 아래에서 체크포인트를 다운로드하세요",
+      "noneInstalled": "설치된 옵티마이저가 없습니다.",
+      "notDownloaded": "{{label}}가 다운로드되지 않아 매 요청 시 이 단계는 건너뜁니다. 다운로드하거나 하나를 선택하세요.",
+      "progressOf": "{{total}} MB 중 {{loaded}} MB",
+      "retry": "다시 시도",
+      "startFailed": "다운로드 시작 실패"
     },
     "routingPolicies": {
       "title": "라우팅 정책",
@@ -275,7 +286,22 @@
         "preferHint": "해당 모델에 보너스가 부여되며, 다른 정책이 다른 모델을 선택할 수 있습니다.",
         "onlyHint": "해당 모델만 응답하고 다른 정책은 실행되지 않습니다. 라우터에 없는 이름은 404가 됩니다.",
         "requiredSetting": "클라이언트 모델만"
-      }
+      },
+      "ambiguityMarginHint": "상위 의도와 두 번째로 높은 의도 간의 최소 간격입니다. 이 간격이 작으면 분류가 \"모호\"로 처리되고 두 의도의 후보 풀을 병합합니다.",
+      "autoPlaceholder": "자동",
+      "confidenceThresholdHint": "분류가 유효한 것으로 간주하는 최소 코사인 유사도 점수입니다. 이 미만이면 결과는 \"알 수 없음\"으로 처리되고 필터링이 적용되지 않습니다.",
+      "examplesCount": "예시: {{n}}",
+      "includeReasonHint": "활성화하면 라우팅 모델이 각 점수에 대한 간단한 설명을 추가합니다. 디버깅에 유용하지만 출력 토큰이 증가합니다.",
+      "intentNamesHint": "이름은 자동으로 정규화됩니다(예: \"Customer Support\"는 customer_support가 됨).",
+      "intentsHint": "각 의도는 요청 카테고리를 대표하는 예시 발화를 그룹화합니다. 사용자 메시지가 의도 예시와 가까울수록 점수가 높아집니다.",
+      "maxCompletionTokensHint": "라우팅 모델 출력 토큰 수를 제한합니다. 비워두면 공급자 기본값을 사용합니다.",
+      "maxPromptCharsHint": "라우팅 프롬프트 크기를 제한합니다. 사용자 요청은 첫 번째로 유지되고(시스템 리마인더 블록 없이 꼬리 부분), 시스템 프롬프트가 나머지를 차지합니다. 제한 없음으로 두려면 비워 두세요.",
+      "memoryHint": "활성화하면 대화 기록의 마지막 N개 메시지가 라우팅 프롬프트에 포함되어 AI 라우터에 추가 컨텍스트를 제공합니다.",
+      "moreExamples": "{{n}}개 더 보기",
+      "noExamples": "아직 예시가 없습니다. 아래에 대표 문구를 추가하세요.",
+      "noPolicies": "설정된 라우팅 정책이 없습니다.",
+      "nonePlaceholder": "없음",
+      "thinkingHint": "활성화하면 라우팅 모델이 지원하는 경우 확장된 사고를 사용하여 보다 정확한 라우팅 결정을 합니다. 이로 인해 지연 시간이 크게 증가합니다."
     },
     "securityRules": {
       "applyTo": "적용 대상",
@@ -318,7 +344,35 @@
       "piiModeRedact": "Redact",
       "piiModeReversible": "Reversible",
       "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "invalidRegexLines": "{{lines}}번째 줄의 정규식이 올바르지 않습니다",
+      "policyN": "정책 {{n}}",
+      "customPatterns": "사용자 정의 패턴(정규식, 한 줄에 하나씩)",
+      "patternsLabel": "패턴(한 줄에 하나씩)",
+      "piiEntity": {
+        "EMAIL": "이메일 주소",
+        "PHONE": "전화번호",
+        "CREDIT_CARD": "신용카드",
+        "SSN": "사회보장번호",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "요청",
+        "response": "응답",
+        "inject": "주입"
+      },
+      "ruleType": {
+        "regex": "정규식",
+        "semantic": "의미 기반",
+        "topic": "주제",
+        "moderation": "모더레이션"
+      },
+      "ruleTypeDesc": {
+        "regex": "정규식 패턴과 일치하는 요청 또는 응답을 차단합니다.",
+        "semantic": "주어진 예시들과 의미적으로 유사한 콘텐츠를 차단합니다.",
+        "topic": "LLM이 판단하여 허용된 주제 내에서 대화를 유지합니다.",
+        "moderation": "LLM 모더레이션 판정으로 유해한 콘텐츠를 차단합니다."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Azure 리소스 이름",
@@ -603,7 +657,8 @@
       "value": "헤더 값",
       "stored": "저장됨 – 유지하려면 비워 두세요",
       "add": "헤더 추가"
-    }
+    },
+    "notApplicable": "해당 사항 없음"
   },
   "profile": {
     "header": {
@@ -2953,7 +3008,14 @@
         "weightAriaLabel": "변형 {{index}} 가중치",
         "weightPlaceholder": "가중치",
         "removeTitle": "변형 {{index}} 제거",
-        "add": "변형 추가"
+        "add": "변형 추가",
+        "columns": {
+          "label": "레이블",
+          "router": "Router",
+          "weight": "가중치"
+        },
+        "empty": "아직 변형이 없습니다.",
+        "remove": "변형 제거"
       },
       "judge": {
         "title": "판사",
@@ -3378,7 +3440,8 @@
     "subtitle": "모델 테스트, 응답 비교 및 프롬프트 프리셋 저장.",
     "mode": {
       "single": "단일",
-      "compare": "비교"
+      "compare": "비교",
+      "label": "보기 모드"
     },
     "token": {
       "label": "토큰:",

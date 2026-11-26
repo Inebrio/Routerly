@@ -178,7 +178,18 @@
       "runtime": {
         "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
         "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+      },
+      "checkpointAria": "LLMLingua-2 checkpoint",
+      "checkpointsNote": "சேவையகத்தில் சேமிப்புள்ள checkpoint-கள். அவை பகிரப்பட்டவை: எந்த Router-யும் ஒன்றை தேர்ந்தெடுக்கும் போது அதே பதிவிறக்கம் பயன்படுத்தப்படுகிறது.",
+      "defaultBadge": "விருப்ப நிலை",
+      "download": "பதிவிறக்கு",
+      "downloadingLabel": "{{label}} பதிவிறக்கப்படுகிறது",
+      "needsCheckpoint": "இந்த படியை இயக்க கீழே ஒரு checkpoint பதிவிறக்கம் செய்யவும்",
+      "noneInstalled": "எந்த optimizers-யும் நிறுவப்பட்டதில்லை.",
+      "notDownloaded": "{{label}} பதிவிறக்கப்படவில்லை, ஆகவே இந்த படி ஒவ்வொரு கோரிக்கையிலும் தவிர்க்கப்படும். பதிவிறக்கவும் அல்லது ஏதாவது ஒன்றை தேர்ந்தெடுக்கவும்.",
+      "progressOf": "{{loaded}}/{{total}} MB",
+      "retry": "மீண்டும் முயற்சி செய்",
+      "startFailed": "பதிவிறக்க தொடங்க முடியவில்லை"
     },
     "routingPolicies": {
       "title": "திசையாக்கல் கொள்கைகள்",
@@ -275,7 +286,22 @@
         "preferHint": "அந்த மாடலுக்கு போனஸ் கிடைக்கும்; மற்ற கொள்கைகள் வேறொன்றைத் தேர்வுசெய்யலாம்.",
         "onlyHint": "அந்த மாடல் மட்டுமே பதிலளிக்கும், வேறு கொள்கைகள் இயங்காது; ரூட்டரில் இல்லாத பெயருக்கு 404 கிடைக்கும்.",
         "requiredSetting": "கிளையன்ட் மாடல் மட்டும்"
-      }
+      },
+      "ambiguityMarginHint": "மேலும் சிறந்த நோக்கத்துடனான இரண்டாவது இடைவெளி குறைந்தபட்ச இடைவெளி. இடைவெளி இவ்வளவு சிறியிருந்தால், வகைப்படுத்தல் \"தெளிவில்லாதது\" ஆகும் மற்றும் இரு நோக்கங்களின் வேட்பாளர்கள் குழுக்கள் இணைக்கப்படும்.",
+      "autoPlaceholder": "தானாக",
+      "confidenceThresholdHint": "ஒரு வகைப்படுத்தல் செல்லுபடியாக கருதப்படும் குறைந்தபட்ச கோசைன் ஒத்திசைவு மதிப்பிடம். இதற்கு கீழே முடிவு \"அறியப்படாதது\" மற்றும் படிகம் பொருந்தாது.",
+      "examplesCount": "உதாரணங்கள்: {{n}}",
+      "includeReasonHint": "செயலில் இருந்தால், routing மாடல் ஒவ்வொரு மதிப்பிற்கும் சுருக்கமான விளக்கத்தை சேர்க்கிறது. சிக்கல் தீர்க்க சிறந்தது, ஆனால் வெளியீட்டுக் டோக்கன்கள் அதிகரிக்கின்றன.",
+      "intentNamesHint": "பெறுமொழிகளின் பெயர்கள் தானாக அச்சிடப்படுகிறது (எ.கா., \"Customer Support\" என்பது customer_support ஆக மாறும்).",
+      "intentsHint": "ஒவ்வொரு நோக்கம் கோரிக்கைகள் வகையை பிரதிபலிக்கும் எடுத்துக்காட்டான உரைகளைக் குழுமமாக்குகிறது. பயனர் செய்தி நோக்கத்தின் எடுத்துக்காட்டுகளுக்கு நெருக்கமானால், அதன் மதிப்பு அதிகமாகும்.",
+      "maxCompletionTokensHint": "routing மாடல் வெளியீட்டு டோக்கன்களை வரையறுக்கிறது. காலி விட்டு வழங்குநர் இயல்புநிலை பயன்படுத்தவும்.",
+      "maxPromptCharsHint": "routing prompt அளவை சுருக்குகிறது. பயனர் கோரிக்கை முதலில் (அந்தத் தலைப்பு, சிஸ்டம் நினைவூட்டுதல்கள் இல்லாமல்) வைக்கப்படுகிறது; பிறகு சிஸ்டம் prompt மீதமுள்ளதைப் பெறுகிறது. வரம்பில்லாவிட சட்டை காலி விட்டு வைக்கவும்.",
+      "memoryHint": "செயலில் இருந்தால், உரையாடல் வரலாற்றின் கடந்த N செய்திகள் routing prompt-ში சேர்க்கப்படுகின்றன AI router-க்கு கூடுதல் சூழ்நிலையை வழங்க.",
+      "moreExamples": "{{n}} கூடுதல் உதாரணங்களை காட்டு",
+      "noExamples": "இன்னும் எடுத்துக்காட்டுகள் இல்லை. கீழே பிரதிநிதித்துவ சொற்களைச் சேர்க்கவும்.",
+      "noPolicies": "எந்த routing கொள்கைகளும் அமைக்கப்படவில்லை.",
+      "nonePlaceholder": "எதுமிது இல்லை",
+      "thinkingHint": "செயலில் இருந்தால் மற்றும் routing மாடல் ஆதரிக்கும் போது, நீண்ட எண்ணம் பயன்படுத்தப்படுகிறது மிகத் துல்லியமான routing முடிவுகளுக்காக. இது தாமதத்தை அதிகரிக்கிறது."
     },
     "securityRules": {
       "applyTo": "பயன்படுத்து",
@@ -318,7 +344,35 @@
       "piiModeRedact": "Redact",
       "piiModeReversible": "Reversible",
       "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "invalidRegexLines": "வரியில் தவறான regex: {{lines}}",
+      "policyN": "கட்டளை {{n}}",
+      "customPatterns": "தனிப்பயன் மாதிரிகள் (regex, ஒவ்வொரு வரியிலும் ஒன்று)",
+      "patternsLabel": "மாதிரிகள் (ஒவ்வொரு வரியிலும் ஒன்று)",
+      "piiEntity": {
+        "EMAIL": "மின்னஞ்சல் முகவரி",
+        "PHONE": "தொலைபேசி எண்",
+        "CREDIT_CARD": "கிரெடிட் கார்டு",
+        "SSN": "சமூக பாதுகாப்பு எண்",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "விண்ணப்பம்",
+        "response": "பதில்",
+        "inject": "இலவசபடுத்தவும்"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "அர்த்தமுள்ள",
+        "topic": "தலைப்பு",
+        "moderation": "மத்தியஸ்தம்"
+      },
+      "ruleTypeDesc": {
+        "regex": "Regex மாதிரிகளுக்கு ஏற்ப இணைக்கும் கோரிக்கைகள் அல்லது பதில்களை தடுக்கும்.",
+        "semantic": "கொடுக்கப்பட்ட உதாரணங்களுடன் அர்த்தம் மற்றும் பொருளின் ஒத்திசைவை அடிப்படையாகக் கொண்டு உள்ளடக்கத்தை தடுக்கும்.",
+        "topic": "LLM மூலம் மதிப்பிடப்பட்ட அனுமதிக்கப்பட்ட தலைப்புகளில் உரையாடலை வைத்திருங்கள்.",
+        "moderation": "ஹானிகரமான உள்ளடக்கத்தைக் LLM மத்தியஸ்தத்தால் தடுக்கும்."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Azure வளங்கள் பெயர்",
@@ -603,7 +657,8 @@
       "value": "தலைப்பு மதிப்பு",
       "stored": "சேமிக்கப்பட்டது – வைத்திருக்க காலியாக விடவும்",
       "add": "தலைப்பைச் சேர்"
-    }
+    },
+    "notApplicable": "வாய்ப்பு இல்லை"
   },
   "profile": {
     "header": {
@@ -2953,7 +3008,14 @@
         "weightAriaLabel": "மாறுபாடு {{index}} எடை",
         "weightPlaceholder": "எடை",
         "removeTitle": "மாறுபாடு {{index}} அகற்றவும்",
-        "add": "மாறுபாடு சேர்க்கவும்"
+        "add": "மாறுபாடு சேர்க்கவும்",
+        "columns": {
+          "label": "லேபல்",
+          "router": "Router",
+          "weight": "எடை"
+        },
+        "empty": "இன்னும் எந்த வடிவங்களும் இல்லை.",
+        "remove": "வடிவத்தை அகற்று"
       },
       "judge": {
         "title": "நீதிபதி",
@@ -3378,7 +3440,8 @@
     "subtitle": "माथेलों का परीक्षण करें, प्रतिक्रियाओं की तुलना करें, और प्रॉम्प्ट प्रीसेट सहेजें।",
     "mode": {
       "single": "एकल",
-      "compare": "तुलना करें"
+      "compare": "तुलना करें",
+      "label": "பார்வை режимி"
     },
     "token": {
       "label": "टोकन:",

@@ -178,7 +178,18 @@
       "runtime": {
         "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
         "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+      },
+      "checkpointAria": "LLMLingua-2 checkpoint",
+      "checkpointsNote": "Mga checkpoint sa host ng serbisyo. Sila ay pinagsasaluhan: bawat router na pumipili ay gumagamit ng parehong pag-download.",
+      "defaultBadge": "default",
+      "download": "I-download",
+      "downloadingLabel": "Dina-download ang {{label}}",
+      "needsCheckpoint": "Mag-download ng checkpoint sa ibaba upang paganahin ang hakbang na ito",
+      "noneInstalled": "Walang naka-install na mga optimizer.",
+      "notDownloaded": "Ang {{label}} ay hindi na-download, kaya ang hakbang na ito ay nilalaktawan sa bawat kahilingan. I-download ito, o pumili ng isa na na-download na.",
+      "progressOf": "{{loaded}} ng {{total}} MB",
+      "retry": "Subukang muli",
+      "startFailed": "Nabigong simulan ang pag-download"
     },
     "routingPolicies": {
       "title": "Mga Patakaran sa Routing",
@@ -275,7 +286,22 @@
         "preferHint": "May bonus ang modelong iyon; puwede pa ring pumili ng iba ang ibang patakaran.",
         "onlyHint": "Ang modelong iyon lang ang sasagot at walang ibang patakarang tatakbo; 404 ang pangalang wala sa router.",
         "requiredSetting": "Modelo lang ng client"
-      }
+      },
+      "ambiguityMarginHint": "Minimum na pagitan sa pagitan ng pinakamataas at pangalawang pinakamahusay na intensyon. Kung mas maliit ang margin, ang klasipikasyon ay \"ambiguous\" at pinagsasama ang candidate pools ng parehong intensyon.",
+      "autoPlaceholder": "auto",
+      "confidenceThresholdHint": "Minimum na iskor ng cosine similarity upang ituring na valid ang isang klasipikasyon. Sa ilalim nito, ang resulta ay \"unknown\" at walang pag-filter ang inilalapat.",
+      "examplesCount": "Mga halimbawa: {{n}}",
+      "includeReasonHint": "Kung pinagana, nagdaragdag ang routing model ng maikling paliwanag para sa bawat iskor. Kapaki-pakinabang sa pag-debug ngunit nagpapataas ng mga output token.",
+      "intentNamesHint": "Ang mga pangalan ay awtomatikong ninemormalisa (hal. \"Customer Support\" ay nagiging customer_support).",
+      "intentsHint": "Bawat intensyon ay nag-grupo ng mga halimbawa ng mga pahayag na kumakatawan sa isang kategorya ng mga kahilingan. Kapag mas malapit ang mensahe ng user sa mga halimbawa ng intensyon, mas mataas ang iskor nito.",
+      "maxCompletionTokensHint": "Nililimitahan ang mga output token ng routing model. Iwanang walang laman upang gamitin ang default ng provider.",
+      "maxPromptCharsHint": "Nililimitahan ang laki ng routing prompt. Pinananatili muna ang user request (ang huling bahagi nito, walang mga block ng system-reminder); ang system prompt ay nakakakuha ng natira. Iwanang walang laman para walang limitasyon.",
+      "memoryHint": "Kung pinagana, ang huling N na mga mensahe mula sa kasaysayan ng pag-uusap ay isinasama sa routing prompt upang bigyan ang AI router ng karagdagang konteksto.",
+      "moreExamples": "Ipakita pa ang {{n}}",
+      "noExamples": "Walang mga halimbawa pa. Magdagdag ng mga kinatawang parirala sa ibaba.",
+      "noPolicies": "Walang na-configure na routing policies.",
+      "nonePlaceholder": "wala",
+      "thinkingHint": "Kung pinagana at sinusuportahan ito ng routing model, ginagamit ang pinalawig na pag-iisip para sa mas tumpak na mga desisyon sa routing. Malaki ang pagtaas sa latency nito."
     },
     "securityRules": {
       "applyTo": "Ilapat sa",
@@ -318,7 +344,35 @@
       "piiModeRedact": "Redact",
       "piiModeReversible": "Reversible",
       "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "invalidRegexLines": "Di-wastong regex sa linya: {{lines}}",
+      "policyN": "Patakaran {{n}}",
+      "customPatterns": "Pasadyang mga pattern (regex, isa sa bawat linya)",
+      "patternsLabel": "Mga pattern (isa sa bawat linya)",
+      "piiEntity": {
+        "EMAIL": "Email",
+        "PHONE": "Numero ng telepono",
+        "CREDIT_CARD": "Credit card",
+        "SSN": "Numero ng social security",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "Hiling",
+        "response": "Tugon",
+        "inject": "I-inject"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "Semantiko",
+        "topic": "Paksa",
+        "moderation": "Moderasyon"
+      },
+      "ruleTypeDesc": {
+        "regex": "I-block ang mga kahilingan o tugon na tumutugma sa mga regex pattern.",
+        "semantic": "I-block ang nilalaman na semantikong kahawig ng mga ibinigay na halimbawa.",
+        "topic": "Panatilihin ang pag-uusap sa mga pinapayagang paksa, na hinuhusgahan ng isang LLM.",
+        "moderation": "I-block ang mapanganib na nilalaman gamit ang isang LLM para sa moderasyon."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Pangalan ng Azure Resource",
@@ -603,7 +657,8 @@
       "value": "Halaga ng header",
       "stored": "Naka-save – iwang blangko para panatilihin",
       "add": "Magdagdag ng header"
-    }
+    },
+    "notApplicable": "hindi naaangkop"
   },
   "profile": {
     "header": {
@@ -2953,7 +3008,14 @@
         "weightAriaLabel": "Timbang ng Variant {{index}}",
         "weightPlaceholder": "Timbang",
         "removeTitle": "Alisin ang variant {{index}}",
-        "add": "Magdagdag ng variant"
+        "add": "Magdagdag ng variant",
+        "columns": {
+          "label": "Label",
+          "router": "Router",
+          "weight": "Timbang"
+        },
+        "empty": "Walang variant pa.",
+        "remove": "Alisin ang variant"
       },
       "judge": {
         "title": "Judge",
@@ -3378,7 +3440,8 @@
     "subtitle": "Subukan ang mga model, ihambing ang mga sagot, at i-save ang mga prompt preset.",
     "mode": {
       "single": "Single",
-      "compare": "Compare"
+      "compare": "Compare",
+      "label": "Paraan ng pagtingin"
     },
     "token": {
       "label": "Token:",

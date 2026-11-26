@@ -178,7 +178,18 @@
       "runtime": {
         "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
         "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+      },
+      "checkpointAria": "Kipimo cha LLMLingua-2",
+      "checkpointsNote": "Marekebisho kwenye mwenyeji wa huduma. Yanashirikishwa: kila router inayochagua moja hutumia upakuaji uleule.",
+      "defaultBadge": "chaguo-msingi",
+      "download": "Pakua",
+      "downloadingLabel": "Inapakua {{label}}",
+      "needsCheckpoint": "Pakua kipimo hapa chini kuwezesha hatua hii",
+      "noneInstalled": "Hakuna watengenezaji wa uboreshaji waliowekwa.",
+      "notDownloaded": "{{label}} haijapakuliwa, hivyo hatua hii imesahauliwa kwenye kila ombi. Pakua, au chagua moja.",
+      "progressOf": "{{loaded}} ya {{total}} MB",
+      "retry": "Jaribu tena",
+      "startFailed": "Imeshindikana kuanza kupakua"
     },
     "routingPolicies": {
       "title": "Sera za Njia",
@@ -275,7 +286,22 @@
         "preferHint": "Modeli hiyo hupata bonasi; sera nyingine bado zinaweza kuchagua tofauti.",
         "onlyHint": "Modeli hiyo tu hujibu na sera nyingine haziendeshwi; jina lisilo kwenye router hupata 404.",
         "requiredSetting": "Modeli ya mteja tu"
-      }
+      },
+      "ambiguityMarginHint": "Pengo la chini kati ya nia bora na ya pili. Ikiwa pengo ni dogo, upangaji wa darasa ni \"wasiwasi\" na makundi ya wagombea wa nia zote huunganishwa.",
+      "autoPlaceholder": "mojamoja",
+      "confidenceThresholdHint": "Alama ya chini ya usawa wa cosine kuhesabu upangaji wa darasa kuwa halali. Chini ya hii, matokeo ni \"haijulikani\" na hakuna uchujaji unaotumiwa.",
+      "examplesCount": "Mifano: {{n}}",
+      "includeReasonHint": "Ikiwa iwezeshwa, mfano wa utawala huongeza maelezo mafupi ya kila alama. Inasaidia kwa ukaguzi lakini huongeza vitenzi vya matokeo.",
+      "intentNamesHint": "Majina huzingatiwa moja kwa moja (mfano \"Customer Support\" hubadilika kuwa customer_support).",
+      "intentsHint": "Kila nia inakusanya mifano ya kauli inayowakilisha aina ya maombi. Kadri ujumbe wa mtumiaji unavyokaribia mifano ya nia, namba yake huongezeka.",
+      "maxCompletionTokensHint": "Hukamua vitenzi vya matokeo ya mfano wa utawala. Acha wazi kutumia chaguo-msingi cha muuzaji.",
+      "maxPromptCharsHint": "Hukamua ukubwa wa onyo la maelekezo za kutuma. Ombi la mtumiaji hushikiliwa kwanza (sehemu yake ya mwisho, bila vipengele vya kumbukumbu ya mfumo); onyo la mfumo hupata kilichobaki. Acha wazi bila kikomo.",
+      "memoryHint": "Ikiwa iwezeshwa, jumbe N za mwisho kutoka kwenye historia ya mazungumzo zinajumuishwa katika onyo la maelekezo za kutuma ili kumpa router ya AI muktadha zaidi.",
+      "moreExamples": "Onyesha zaidi {{n}}",
+      "noExamples": "Hakuna mifano bado. Ongeza misemo inayowakilisha hapa chini.",
+      "noPolicies": "Hakuna sera za Utawala za kupangisha zilizowekwa.",
+      "nonePlaceholder": "hakuna",
+      "thinkingHint": "Ikiwa iwezeshwa na mfano wa utawala unaunga mkono, kufikiria kwa muda mrefu hutumiwa kwa maamuzi sahihi zaidi ya utawala. Hii huongeza ucheleweshaji kwa kiasi kikubwa."
     },
     "securityRules": {
       "applyTo": "Tekeleza kwa",
@@ -318,7 +344,35 @@
       "piiModeRedact": "Redact",
       "piiModeReversible": "Reversible",
       "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "invalidRegexLines": "Regex batili kwenye mstari: {{lines}}",
+      "policyN": "Sera {{n}}",
+      "customPatterns": "Mifumo maalum (regex, moja kwa mstari)",
+      "patternsLabel": "Mifumo (moja kwa mstari)",
+      "piiEntity": {
+        "EMAIL": "Barua pepe",
+        "PHONE": "Nambari ya simu",
+        "CREDIT_CARD": "Kadi ya mkopo",
+        "SSN": "Nambari ya usalama wa jamii",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "Ombi",
+        "response": "Jibu",
+        "inject": "Jumuisha"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "Semantiki",
+        "topic": "Mada",
+        "moderation": "Uendeshaji"
+      },
+      "ruleTypeDesc": {
+        "regex": "Zuia maombi au majibu yanayolingana na mifumo ya regex.",
+        "semantic": "Zuia maudhui yanayofanana kiasili na mifano iliyotolewa.",
+        "topic": "Dumisha mazungumzo kwenye mada zilizoidhinishwa, kwa hukumu ya LLM.",
+        "moderation": "Zuia maudhui hatarishi kwa hukumu ya uendeshaji wa LLM."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Jina la Rasilimali ya Azure",
@@ -603,7 +657,8 @@
       "value": "Thamani ya kichwa",
       "stored": "Imehifadhiwa – acha wazi ili ibaki",
       "add": "Ongeza kichwa"
-    }
+    },
+    "notApplicable": "haiendani"
   },
   "profile": {
     "header": {
@@ -2953,7 +3008,14 @@
         "weightAriaLabel": "Aina {{index}} uzani",
         "weightPlaceholder": "Uzani",
         "removeTitle": "Ondoa aina {{index}}",
-        "add": "Ongeza aina"
+        "add": "Ongeza aina",
+        "columns": {
+          "label": "Lebo",
+          "router": "Router",
+          "weight": "Uzito"
+        },
+        "empty": "Hakuna matoleo bado.",
+        "remove": "Ondoa toleo"
       },
       "judge": {
         "title": "Wadhamini",
@@ -3378,7 +3440,8 @@
     "subtitle": "Jaribio modeli, linganisha majibu, na kutengeneza onyo iliyohifadhiwa.",
     "mode": {
       "single": "Moja",
-      "compare": "Linganisha"
+      "compare": "Linganisha",
+      "label": "Hali ya kuangalia"
     },
     "token": {
       "label": "Ishara:",

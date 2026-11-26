@@ -178,7 +178,18 @@
       "runtime": {
         "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
         "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+      },
+      "checkpointAria": "LLMLingua-2 kontrol noktası",
+      "checkpointsNote": "Hizmet sunucusundaki kontrol noktaları. Paylaşımlıdır: her router birini seçerse aynı indirmeyi kullanır.",
+      "defaultBadge": "varsayılan",
+      "download": "İndir",
+      "downloadingLabel": "İndiriliyor {{label}}",
+      "needsCheckpoint": "Bu adımı etkinleştirmek için aşağıdan bir kontrol noktası indir",
+      "noneInstalled": "Yüklü optimizer yok.",
+      "notDownloaded": "{{label}} indirilmedi, bu nedenle bu adım her istek için atlanıyor. İndir veya indirilenlerden biriyle devam et.",
+      "progressOf": "{{loaded}} / {{total}} MB",
+      "retry": "Tekrar dene",
+      "startFailed": "İndirme başlatılamadı"
     },
     "routingPolicies": {
       "title": "Yönlendirme İlkeleri",
@@ -275,7 +286,22 @@
         "preferHint": "O model bonus alır; diğer politikalar yine de başka bir model seçebilir.",
         "onlyHint": "Yalnızca o model yanıt verir, başka politika çalışmaz; yönlendiricide olmayan ad 404 döner.",
         "requiredSetting": "Yalnızca istemcinin modeli"
-      }
+      },
+      "ambiguityMarginHint": "Birinci ve ikinci en iyi niyet arasındaki minimum fark. Küçükse, sınıflandırma \"belirsiz\" olur ve iki niyetin aday havuzları birleştirilir.",
+      "autoPlaceholder": "otomatik",
+      "confidenceThresholdHint": "Geçerli sınıflandırma için minimum kosinüs benzerliği puanı. Altında, sonuç \"bilinmiyor\" ve filtre uygulanmaz.",
+      "examplesCount": "Örnekler: {{n}}",
+      "includeReasonHint": "Etkinse, yönlendirme modeli her puan için kısa bir açıklama ekler. Hata ayıklama için kullanışlıdır ancak çıktı tokenlarını artırır.",
+      "intentNamesHint": "İsimler otomatik normalleştirilir (örneğin \"Customer Support\" customer_support olur).",
+      "intentsHint": "Her niyet, bir istek kategorisini temsil eden örnek ifadeleri gruplar. Kullanıcı mesajı niyete benzerse puanı yüksek olur.",
+      "maxCompletionTokensHint": "Yönlendirme modeli çıktı tokenlarını sınırlar. Boş bırakılırsa sağlayıcı varsayılanı kullanılır.",
+      "maxPromptCharsHint": "Yönlendirme istemi boyutunu sınırlar. Kullanıcı isteği ilk tutulur (son kısmı, sistem hatırlatma blokları olmadan); sistem istemine kalanlar verilir. Limitsiz için boş bırakın.",
+      "memoryHint": "Etkinleştirilirse, son N mesaj konuşma geçmişinden alınır ve AI yönlendirmesine ek bağlam sağlar.",
+      "moreExamples": "{{n}} daha göster",
+      "noExamples": "Henüz örnek yok. Aşağıya temsilci ifadeler ekleyin.",
+      "noPolicies": "Yönlendirme politikası yapılandırılmamış.",
+      "nonePlaceholder": "yok",
+      "thinkingHint": "Etkin ve yönlendirme modeli destekliyorsa, daha doğru kararlar için genişletilmiş düşünme kullanılır. Bu, gecikmeyi önemli ölçüde artırır."
     },
     "securityRules": {
       "applyTo": "Buna uygula",
@@ -318,7 +344,35 @@
       "piiModeRedact": "Redact",
       "piiModeReversible": "Reversible",
       "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "invalidRegexLines": "Satırda geçersiz regex: {{lines}}",
+      "policyN": "Politika {{n}}",
+      "customPatterns": "Özel desenler (regex, satır başına bir)",
+      "patternsLabel": "Desenler (satır başına bir)",
+      "piiEntity": {
+        "EMAIL": "E-posta adresi",
+        "PHONE": "Telefon numarası",
+        "CREDIT_CARD": "Kredi kartı",
+        "SSN": "Sosyal güvenlik numarası",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "İstek",
+        "response": "Yanıt",
+        "inject": "Enjekte"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "Anlamsal",
+        "topic": "Konu",
+        "moderation": "Moderatörlük"
+      },
+      "ruleTypeDesc": {
+        "regex": "Regex desenlerle eşleşen istekleri veya yanıtları engelle.",
+        "semantic": "Verilen örneklere anlamsal olarak benzer içeriği engelle.",
+        "topic": "Konuşmayı LLM tarafından değerlendirilen izin verilen konularda tut.",
+        "moderation": "LLM moderasyon yargıcı ile zararlı içeriği engelle."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Azure Kaynak Adı",
@@ -603,7 +657,8 @@
       "value": "Başlık değeri",
       "stored": "Kayıtlı – korumak için boş bırakın",
       "add": "Başlık ekle"
-    }
+    },
+    "notApplicable": "uygulanamaz"
   },
   "profile": {
     "header": {
@@ -2953,7 +3008,14 @@
         "weightAriaLabel": "Varyant {{index}} ağırlığı",
         "weightPlaceholder": "Ağırlık",
         "removeTitle": "Varyant {{index}} kaldır",
-        "add": "Varyant Ekle"
+        "add": "Varyant Ekle",
+        "columns": {
+          "label": "Etiket",
+          "router": "Router",
+          "weight": "Ağırlık"
+        },
+        "empty": "Henüz varyant yok.",
+        "remove": "Varyantı kaldır"
       },
       "judge": {
         "title": "Hakim",
@@ -3378,7 +3440,8 @@
     "subtitle": "Modelleri test edin, yanıtları karşılaştırın ve istem ön ayarlarını kaydedin.",
     "mode": {
       "single": "Tek",
-      "compare": "Karşılaştır"
+      "compare": "Karşılaştır",
+      "label": "Görünüm modu"
     },
     "token": {
       "label": "Jeton:",

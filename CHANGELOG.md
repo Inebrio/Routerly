@@ -11,6 +11,10 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Changed
+
+- Dashboard controls (ROUT-879): the routing policies, security rules, optimizer steps, privacy requirements, experiment configuration and Playground toolbar use the portal's standard controls (switches, checkbox groups, searchable selects, labelled fields, row grid); policy parameters and thresholds are under **Advanced settings**; texts that were fixed English are translated in every language. No change to the API, the CLI or saved data.
+
 ### Fixed
 
 - Router and routing selectors (ROUT-898): they offer only models that receive traffic (not disabled, new, unavailable, orphan, or on a disabled connection). A value already saved that receives no traffic stays visible with a warning badge, one help line and a link to Models or Connections, and a save keeps it. Replaces the «(Disabled)/(Unavailable)» suffix of the Routing tab (ROUT-437). Covers target and embedding models, the `llm` and `semantic-intent` policies, the ranking decision model and the routing profile form; a new `llm` policy leaves non routable defaults out. A model list that cannot be read now says so instead of looking empty.

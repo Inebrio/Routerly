@@ -404,6 +404,40 @@ input, select, textarea { font-family: inherit; }
   flex: 1;
 }
 
+/* Vertical rhythm, readable control width (ROUT-879; same names as ROUT-873). */
+:root { --field-max: 480px; --on-accent: #fff; }
+.stack { display: flex; flex-direction: column; gap: 24px; }
+.field-max { max-width: var(--field-max); }
+@media (max-width: 480px) { .field-max { max-width: 100%; } }
+
+/* Checkbox shared control (rows, sets of 2-3 options). */
+.checkbox { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.875rem; color: var(--text-primary); }
+.checkbox.is-disabled { opacity: 0.6; cursor: default; }
+.checkbox input { width: 16px; height: 16px; margin: 0; accent-color: var(--primary); cursor: inherit; }
+.checkbox input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.checkbox-group { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.checkbox-group legend { font-size: 0.8rem; font-weight: 500; color: var(--text-secondary); padding: 0; margin-bottom: 6px; }
+
+/* Aligned rows with column headers; cards on a phone. */
+.row-grid { display: grid; gap: 8px 12px; align-items: center; grid-template-columns: var(--row-grid-cols); }
+.row-grid-head { font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); }
+.row-grid-cell-label { display: none; }
+.row-grid-na { color: var(--text-muted); }
+@media (max-width: 768px) {
+  .row-grid, .row-grid-head { display: block; }
+  .row-grid-head { display: none; }
+  .row-grid { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 8px; }
+  .row-grid > * { margin-bottom: 8px; }
+  .row-grid-cell-label { display: block; font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 2px; }
+}
+
+/* Compact input of a toolbar. */
+.form-input--compact { width: 180px; padding: 5px 10px; font-size: 0.82rem; }
+
+/* Playground chat bubbles and attached images. */
+.chat-bubble { max-width: 85%; }
+.chat-image { max-width: 200px; border-radius: 8px; }
+
 /* ─── Cards ──────────────────────────────────────────────────────────────── */
 .card {
   background: var(--bg-glass);
@@ -776,6 +810,9 @@ td .badge {
 .empty-state-title { font-size: 1rem; font-weight: 600; color: var(--text-primary); margin: 0 0 8px; }
 .empty-state .empty-state-desc { max-width: 560px; margin: 0 auto; color: var(--text-secondary); line-height: 1.5; }
 .empty-state-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 20px; }
+.empty-state--compact { padding: 16px; display: flex; flex-direction: column; align-items: center; }
+.empty-state--compact .empty-state-title { font-size: 0.875rem; font-weight: 500; color: var(--text-muted); margin: 0; }
+.empty-state--compact .empty-state-actions { margin-top: 12px; }
 .empty-state-note { font-size: 0.82rem; color: var(--text-muted); margin: 0 0 24px; }
 
 /* ─── Login Page ─────────────────────────────────────────────────────────── */

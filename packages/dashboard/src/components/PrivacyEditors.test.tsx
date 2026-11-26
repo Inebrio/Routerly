@@ -123,7 +123,7 @@ describe('PrivacyMetadataEditor', () => {
 });
 
 describe('PrivacyRequirementsEditor', () => {
-  it('toggling a checkbox emits the requirement', () => {
+  it('toggling a switch emits the requirement', () => {
     const onChange = vi.fn();
     render(<PrivacyRequirementsEditor value={undefined} onChange={onChange} />);
     fireEvent.click(screen.getByLabelText(new RegExp(t('privacy.requirements.zeroRetention'))));
@@ -165,7 +165,7 @@ describe('PrivacyRequirementsEditor', () => {
     render(<PrivacyRequirementsEditor value={{ regions: ['eu'] }} onChange={vi.fn()} readOnly />);
     expect(screen.queryByLabelText(t('privacy.requirements.regions'))).toBeNull();
     expect(screen.queryByLabelText(t('privacy.requirements.removeRegion', { region: 'eu' }))).toBeNull();
-    screen.getAllByRole('checkbox').forEach(c => expect(c).toBeDisabled());
+    screen.getAllByRole('switch').forEach(c => expect(c).toBeDisabled());
   });
 });
 
