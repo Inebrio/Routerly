@@ -328,6 +328,8 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - MCP Gateway wording (owner's correction of 26/11 on ROUT-588): the tabs still read "Gateways" and "Connected servers"; the owner asked for "Server" and a name coherent with the Provider tabs. To be applied by ROUT-588 together with the "gateway" vocabulary of the pages.
 
 ## Added by ROUT-886 (MCP server OAuth, 26/11/2026)
+- MCP catalog entry names are one string in `mcp-catalog.json`: «Server di prova Routerly» and «Server di prova Routerly (OAuth)» stay Italian in every language. Good looks like: `name` localized like `description`. Status: open (found by the test of ROUT-886).
+- The CLI formats dates with `toLocaleString()` (server of the shell), not one shared formatter. Status: open.
 - One account per connected server, shared by every gateway client: no per-user token. Good looks like: a token per user or per secret. Status: open.
 - Token refresh is single-flight and sign-in state is in memory: one service process only; a restart during a sign-in loses it. Status: open.
 - Authorization endpoints come from remote metadata and no address is filtered, like server URLs (owner, 26/11: no security profile on MCP servers). Status: closed by decision.
@@ -335,3 +337,9 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Catalog has no real OAuth service (Linear, Notion, Sentry, Atlassian): listing needs an account to see their tools (ROUT-912). Status: open.
 
 - ARCHITECTURE.md §4 «MCP gateway» still describes server limits and security profiles (`securityProfileId`, `security.ts`) that are no longer in the code. Good looks like: text matching ROUT-828/588 v2. Status: open (seen in ROUT-886).
+
+## Found during ROUT-829 (26/11/2026)
+- A local MCP server whose process exits before reading stdin (wrong command line) surfaces only as `write EPIPE` in Test connection, Discover and the CLI: nothing says the process exited nor shows its stderr. Evidence: test of return 2, `/opt/routerly/evidence/ROUT-829/args-roundtrip-cae51ec4.txt`. Status: open.
+- Fixed with ROUT-829: `.badge` broke mid-word inside cells with `overflow-wrap: anywhere` (now `white-space: nowrap` in the shared rule); `mcpServers.form.label/id/titleEdit` were English in `ar`; the server form dropped a new environment variable with an empty value.
+- `routerly mcp-server list` (Address column) joins the arguments of a local server with spaces, so an empty argument or leading spaces are not visible (`show --json` is exact). Found by the test of return 3. Status: open.
+- Fixed with ROUT-829 (return 3): `mcpServers.form.commandChanged` in `it` and the Italian guide `docs/guides/mcp-gateway.it.md` named the button «Scopri strumenti» instead of «Rileva strumenti».

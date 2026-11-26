@@ -6,7 +6,7 @@ import { readConfig } from '../../config/loader.js'
 import { snapshotLimits } from '../../budget/budget.js'
 import { appendActivity, readActivity } from '../../usage/activity.js'
 import { logAudit } from '../../audit/logger.js'
-import { callUpstreamTool, UpstreamError } from './upstream.js'
+import { callUpstreamTool, UpstreamBlockedError, UpstreamError } from './upstream.js'
 import { OAuthRequiredError } from './oauth.js'
 
 const validator = new AjvJsonSchemaValidator()
@@ -115,6 +115,7 @@ export async function callGatewayTool(gw: McpGatewayConfig, caller: GatewayCalle
     }
     return { content, ...(res.isError ? { isError: true } : {}) }
   } catch (err) {
+    if (err instanceof UpstreamBlockedError) return blocked(err.message)
     const msg = err instanceof UpstreamError ? err.message : 'Upstream call failed.'
     // Not authorized (yet, or any more): the call never left, so it does not count against limits.
     if (err instanceof OAuthRequiredError) return blocked(msg)

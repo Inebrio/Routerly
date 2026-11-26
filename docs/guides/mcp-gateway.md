@@ -63,9 +63,31 @@ The answer to the second call contains `ciao`. For Cursor and similar clients, p
 - A limit: `routerly mcp-gateway secret edit demo <secretId> --limit calls:period:hourly:5`; the 6th call in the hour is refused with `budget_exceeded`.
 - Revoke: `routerly mcp-gateway secret revoke demo <secretId>`; the next request gets 401.
 
+## Local servers (stdio)
+
+A local server is a process that Routerly starts on its own machine. Not available on Windows. Read the [risk](../concepts/mcp-gateway.md#transports) first.
+
+1. **Connect it.** The test server of the repository runs this way; install it once in its own folder on the Routerly machine (the service user must be able to read it):
+
+```bash
+npm install --install-links --prefix /var/lib/routerly-mcp-echo <repo>/tools/mcp-echo-server
+```
+
+Dashboard: **Add MCP server** › **Local command (stdio)**, name `Local echo`, command `node`, with **Add argument** two arguments, `/var/lib/routerly-mcp-echo/node_modules/routerly-mcp-echo/index.mjs` and `--stdio`, Save, **Discover tools**, switch on `echo`, Save. CLI:
+
+```bash
+routerly mcp-server add local-echo --stdio node --arg /var/lib/routerly-mcp-echo/node_modules/routerly-mcp-echo/index.mjs --arg --stdio
+routerly mcp-server discover local-echo
+routerly mcp-server tool enable local-echo echo
+```
+
+With `npx` the same server is command `npx`, arguments `--prefix`, `/var/lib/routerly-mcp-echo`, `--no-install`, `routerly-mcp-echo`, `--stdio`. A published server needs no installation: command `npx`, arguments `-y` and the package name.
+
+2. Expose `local-echo/echo` on a gateway and call `local-echo__echo` as above. Variables the server needs are set with `--env NAME=value` (dashboard: **Environment variables**).
+
 ## Settings you can change, and what is fixed
 
-Configurable: calls limit (period or rolling window) of each secret, timeout, response cap, tool Off/Read/Write, access mode, exposure, secret name, expiry and scope. Fixed: arguments at most 100 KB, at most 10 calls in flight per server, one session per call, redirects never followed.
+Configurable: calls limit (period or rolling window) of each secret, timeout, response cap, tool Off/Read/Write, access mode, exposure, secret name, expiry and scope. Fixed: arguments at most 100 KB, at most 10 calls in flight per server, one session per call, redirects never followed. A local server also has one process per call and no shell.
 
 ## A server with sign-in (OAuth)
 

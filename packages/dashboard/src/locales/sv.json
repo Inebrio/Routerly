@@ -4217,11 +4217,13 @@
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools"
+      "tools": "Tools",
+      "address": "Adress"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Lokal"
     },
     "scope": {
       "off": "Off",
@@ -4232,7 +4234,10 @@
       "loadFailed": "Kunde inte ladda MCP-servrar.",
       "saveFailed": "Kunde inte spara MCP-servern.",
       "deleteFailed": "Kunde inte ta bort MCP-servern.",
-      "discoverFailed": "Servern kunde inte nås."
+      "discoverFailed": "Servern kunde inte nås.",
+      "mcp_stdio_unsupported_platform": "Lokala servrar är inte tillgängliga på Windows.",
+      "envName": "Ogiltigt namn: bokstäver, siffror och _, får inte börja med en siffra.",
+      "headerName": "Ogiltigt namn: endast bokstäver, siffror och bindestreck."
     },
     "form": {
       "titleNew": "Lägg till MCP-server",
@@ -4261,14 +4266,28 @@
       "maxResponseHint": "Ett längre svar från servern nekas.",
       "test": "Testa anslutning",
       "testing": "Testar...",
-      "testOk": "Anslutningen fungerar. Tillgängliga verktyg: {{count}}."
+      "testOk": "Anslutningen fungerar. Tillgängliga verktyg: {{count}}.",
+      "command": "Kommando",
+      "commandChanged": "Kommandot har ändrats: spara och kör sedan ”Upptäck verktyg” igen.",
+      "envHint": "Värden lagras krypterade och visas aldrig igen; lämna ett värde tomt för att behålla det.",
+      "envName": "Variabelnamn",
+      "envValue": "Variabelvärde",
+      "noEnv": "Inga miljövariabler.",
+      "commandHint": "Program som körs på Routerly-maskinen, till exempel npx, node eller uvx.",
+      "args": "Argument",
+      "argsHint": "Ett fält per argument, sparat exakt som det skrivs (mellanslag och radbrytningar inräknade). Hemligheter hör hemma i miljövariabler: argument förblir synliga.",
+      "addEnv": "Lägg till variabel",
+      "addArg": "Lägg till argument",
+      "argN": "Argument {{n}}",
+      "noArgs": "Inga argument."
     },
     "fromCatalog": "Från katalogen: {{name}}",
     "sections": {
       "general": "Allmänt",
       "headers": "Headers",
       "tools": "Verktyg",
-      "oauth": "OAuth-inloggning"
+      "oauth": "OAuth-inloggning",
+      "env": "Miljövariabler"
     },
     "catalog": {
       "title": "Katalog",
@@ -4278,7 +4297,9 @@
       "custom": "En annan server",
       "customHint": "Ange adressen själv.",
       "propose": "Endast poster som nåtts och testats listas. För att föreslå en annan, öppna en issue i projektet.",
-      "applySuggested": "Aktivera de föreslagna verktygen"
+      "applySuggested": "Aktivera de föreslagna verktygen",
+      "stdio": "Lokalt kommando (stdio)",
+      "stdioHint": "Ett program som Routerly startar på sin egen maskin."
     },
     "intro": "MCP-servrarna som Routerly når på uppdrag av dina klienter. Slå på deras verktyg ett i taget, som läs- eller skrivbehörighet; klienterna når dem via en gateway.",
     "oauth": {
@@ -4316,9 +4337,14 @@
         "state_invalid": "Det här auktoriseringsförsöket är okänt eller har gått ut. Starta igen.",
         "access_denied": "Auktoriseringen nekades.",
         "forbidden": "Du har inte längre behörighet att auktorisera MCP-servrar.",
-        "server_not_found": "Servern finns inte längre eller använder inte längre OAuth.",
-        "exchange_failed": "Leverantören nekade auktoriseringen. Starta igen."
-      }
+        "server_not_found": "Servern har under tiden tagits bort eller ändrats. Börja om.",
+        "exchange_failed": "Leverantören nekade auktoriseringen. Starta igen.",
+        "discoveryFailed": "Serverns OAuth-inloggning hittades inte. Kontrollera URL:en och att servern går att nå och använder OAuth."
+      },
+      "dropped": "Auktoriseringen togs bort eftersom serverinställningarna ändrades. Auktorisera den igen."
+    },
+    "security": {
+      "stdioRisk": "Den här servern är ett program som körs på Routerly-maskinen med samma användare som tjänsten: det kan läsa och ändra allt som den användaren kan."
     }
   },
   "mcpGateway": {

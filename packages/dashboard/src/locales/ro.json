@@ -4217,11 +4217,13 @@
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools"
+      "tools": "Tools",
+      "address": "Adresă"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Local"
     },
     "scope": {
       "off": "Off",
@@ -4232,7 +4234,10 @@
       "loadFailed": "Nu s-au putut încărca serverele MCP.",
       "saveFailed": "Nu s-a putut salva serverul MCP.",
       "deleteFailed": "Nu s-a putut elimina serverul MCP.",
-      "discoverFailed": "Serverul nu a putut fi contactat."
+      "discoverFailed": "Serverul nu a putut fi contactat.",
+      "mcp_stdio_unsupported_platform": "Serverele locale nu sunt disponibile pe Windows.",
+      "envName": "Nume invalid: litere, cifre și _, fără a începe cu o cifră.",
+      "headerName": "Nume invalid: doar litere, cifre și cratime."
     },
     "form": {
       "titleNew": "Adaugă server MCP",
@@ -4261,14 +4266,28 @@
       "maxResponseHint": "Un răspuns mai lung de la server este refuzat.",
       "test": "Testează conexiunea",
       "testing": "Se testează...",
-      "testOk": "Conexiunea funcționează. Instrumente oferite: {{count}}."
+      "testOk": "Conexiunea funcționează. Instrumente oferite: {{count}}.",
+      "command": "Comandă",
+      "commandChanged": "Comanda s-a schimbat: salvează, apoi rulează din nou „Descoperă unelte”.",
+      "envHint": "Valorile sunt stocate criptat și nu mai sunt afișate; lasă o valoare goală pentru a o păstra.",
+      "envName": "Numele variabilei",
+      "envValue": "Valoarea variabilei",
+      "noEnv": "Nu există variabile de mediu.",
+      "commandHint": "Programul rulat pe mașina Routerly, de exemplu npx, node sau uvx.",
+      "args": "Argumente",
+      "argsHint": "Un câmp pentru fiecare argument, salvat exact cum este scris (inclusiv spații și rânduri noi). Secretele se pun în variabile de mediu: argumentele rămân vizibile.",
+      "addEnv": "Adaugă variabilă",
+      "addArg": "Adaugă argument",
+      "argN": "Argumentul {{n}}",
+      "noArgs": "Niciun argument."
     },
     "fromCatalog": "Din catalog: {{name}}",
     "sections": {
       "general": "General",
       "headers": "Antete",
       "tools": "Instrumente",
-      "oauth": "Autentificare OAuth"
+      "oauth": "Autentificare OAuth",
+      "env": "Variabile de mediu"
     },
     "catalog": {
       "title": "Catalog",
@@ -4278,7 +4297,9 @@
       "custom": "Alt server",
       "customHint": "Introduceți adresa manual.",
       "propose": "Sunt listate doar intrările care au fost atinse și testate. Pentru a propune alta, deschideți un issue pe proiect.",
-      "applySuggested": "Activează uneltele sugerate"
+      "applySuggested": "Activează uneltele sugerate",
+      "stdio": "Comandă locală (stdio)",
+      "stdioHint": "Un program pe care Routerly îl pornește pe propria mașină."
     },
     "intro": "Serverele MCP la care Routerly accesează în numele clienților tăi. Activează instrumentele lor unul câte unul, ca citire sau scriere; clienții le accesează printr-o poartă.",
     "oauth": {
@@ -4316,9 +4337,14 @@
         "state_invalid": "Această încercare de autorizare este necunoscută sau a expirat. Începe din nou.",
         "access_denied": "Autorizarea a fost refuzată.",
         "forbidden": "Nu mai ai permisiunea de a autoriza servere MCP.",
-        "server_not_found": "Serverul nu mai există sau nu mai folosește OAuth.",
-        "exchange_failed": "Furnizorul a refuzat autorizarea. Începe din nou."
-      }
+        "server_not_found": "Serverul a fost între timp eliminat sau modificat. Începeți din nou.",
+        "exchange_failed": "Furnizorul a refuzat autorizarea. Începe din nou.",
+        "discoveryFailed": "Autentificarea OAuth a acestui server nu a fost găsită. Verificați URL-ul și dacă serverul este accesibil și folosește OAuth."
+      },
+      "dropped": "Autorizarea a fost eliminată deoarece setările serverului s-au schimbat. Autorizați-l din nou."
+    },
+    "security": {
+      "stdioRisk": "Acest server este un program care rulează pe mașina Routerly cu același utilizator ca serviciul: poate citi și modifica tot ce poate acel utilizator."
     }
   },
   "mcpGateway": {

@@ -19,6 +19,7 @@ export const MCP_SERVER_NEW = '/dashboard/mcp/servers/new';
 export const mcpServerPage = (id: string) => `/dashboard/mcp/servers/${encodeURIComponent(id)}`;
 const NEW = MCP_SERVER_NEW;
 const pageOf = (s: McpServerView) => mcpServerPage(s.id);
+const addressOf = (s: McpServerView) => (s.stdio ? [s.stdio.command, ...s.stdio.args].join(' ') : s.url ?? '');
 const toolsOn = (s: McpServerView) => Object.values(s.tools).filter(c => c.enabled).length;
 
 /** Tab "Connected servers" of the MCP Gateway section: the upstream servers Routerly reaches. Twin: the Profiles list. */
@@ -32,7 +33,7 @@ export function McpServersTab() {
   const [error, setError] = useState('');
   const [pendingDelete, setPendingDelete] = useState<McpServerView | null>(null);
 
-  const list = useListTable(servers ?? [], s => s.label, s => `${s.label} ${s.id} ${s.url}`);
+  const list = useListTable(servers ?? [], s => s.label, s => `${s.label} ${s.id} ${addressOf(s)}`);
 
   useEffect(() => {
     if (!canRead) return;
@@ -81,7 +82,7 @@ export function McpServersTab() {
             <thead>
               <tr>
                 <SortableTh label={t('mcpServers.columns.name')} active dir={list.dir} onSort={list.toggleSort} />
-                <th>{t('mcpServers.columns.url')}</th>
+                <th>{t('mcpServers.columns.address')}</th>
                 <th>{t('mcpServers.columns.state')}</th>
                 <th>{t('mcpServers.columns.tools')}</th>
                 <th></th>
@@ -95,7 +96,10 @@ export function McpServersTab() {
                     <code style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{s.id}</code>
                     {s.catalogId && <div className="badge-note">{t('mcpServers.fromCatalog', { name: s.catalogId })}</div>}
                   </td>
-                  <td style={{ maxWidth: 280, overflowWrap: 'anywhere', fontFamily: 'var(--font-mono)', fontSize: '0.78rem' }} title={s.url}>{s.url}</td>
+                  <td style={{ maxWidth: 280, overflowWrap: 'anywhere', fontFamily: 'var(--font-mono)', fontSize: '0.78rem' }} title={addressOf(s)}>
+                    {s.stdio && <span className="badge badge-neutral" style={{ marginInlineEnd: 6 }}>{t('mcpServers.state.local')}</span>}
+                    <span dir="ltr">{addressOf(s)}</span>
+                  </td>
                   <td>
                     <span className={`badge ${s.enabled ? 'badge-success' : 'badge-neutral'}`}>{s.enabled ? t('mcpServers.state.enabled') : t('mcpServers.state.disabled')}</span>
                     {s.oauth && <div style={{ marginTop: 4 }}><span className={`badge ${OAUTH_BADGE[s.oauth.status]}`}>OAuth: {t(`mcpServers.oauth.status.${s.oauth.status}`)}</span></div>}

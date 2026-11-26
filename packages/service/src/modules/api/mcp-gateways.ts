@@ -217,7 +217,7 @@ export const mcpGatewaysRoutes: FastifyPluginAsync = async (fastify) => {
     for (const e of entries) {
       const at = new Date().toISOString();
       if (e.headers.some((h) => h.required)) { results.push({ id: e.id, ok: false, at, error: 'needs a header value: not probed' }); continue; }
-      const probe: McpServerConfig = { id: e.id, label: e.name, url: e.url, enabled: true, tools: {}, timeoutMs: 15_000, maxResponseBytes: 1_000_000, createdAt: at };
+      const probe: McpServerConfig = { id: e.id, label: e.name, transport: 'http', url: e.url, enabled: true, tools: {}, timeoutMs: 15_000, maxResponseBytes: 1_000_000, createdAt: at };
       try {
         // An OAuth server shows its tools only after someone signs in: check that sign-in can be discovered.
         if (e.auth === 'oauth') {

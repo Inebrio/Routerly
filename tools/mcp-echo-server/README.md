@@ -17,3 +17,13 @@ Lo stesso `/mcp` protetto da un Authorization Server in memoria: discovery, regi
 - `GET /admin/stats` mostra token emessi, rinnovi e revoche; `POST /admin/revoke-all` toglie ogni accesso.
 
 Il log stampa i token emessi: serve solo al collaudo.
+
+## Trasporto stdio
+
+`--stdio` avvia lo stesso server su stdin/stdout, con in più `sleep` (`{ "ms": 5000 }`) per le prove di timeout.
+
+Per collegarlo come server locale (comando e argomenti) vedi `docs/guides/mcp-gateway.md`, «Local servers (stdio)». Installazione in una cartella dedicata:
+
+    npm install --install-links --prefix /var/lib/routerly-mcp-echo <repo>/tools/mcp-echo-server
+
+L'utente del service deve poter leggere la cartella.

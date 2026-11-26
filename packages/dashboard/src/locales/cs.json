@@ -4217,11 +4217,13 @@
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools"
+      "tools": "Tools",
+      "address": "Adresa"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Místní"
     },
     "scope": {
       "off": "Off",
@@ -4232,7 +4234,10 @@
       "loadFailed": "Nepodařilo se načíst MCP servery.",
       "saveFailed": "Nepodařilo se uložit MCP server.",
       "deleteFailed": "Nepodařilo se odebrat MCP server.",
-      "discoverFailed": "Server nebyl dostupný."
+      "discoverFailed": "Server nebyl dostupný.",
+      "mcp_stdio_unsupported_platform": "Místní servery nejsou ve Windows k dispozici.",
+      "envName": "Neplatný název: písmena, číslice a _, nesmí začínat číslicí.",
+      "headerName": "Neplatný název: pouze písmena, číslice a pomlčky."
     },
     "form": {
       "titleNew": "Přidat MCP server",
@@ -4261,14 +4266,28 @@
       "maxResponseHint": "Delší odpověď od serveru je odmítnuta.",
       "test": "Otestovat připojení",
       "testing": "Testování...",
-      "testOk": "Připojení funguje. Nabízené nástroje: {{count}}."
+      "testOk": "Připojení funguje. Nabízené nástroje: {{count}}.",
+      "command": "Příkaz",
+      "commandChanged": "Příkaz se změnil: uložte a poté znovu spusťte „Najít nástroje“.",
+      "envHint": "Hodnoty jsou uloženy šifrovaně a znovu se nezobrazí; ponechte hodnotu prázdnou pro zachování.",
+      "envName": "Název proměnné",
+      "envValue": "Hodnota proměnné",
+      "noEnv": "Žádné proměnné prostředí.",
+      "commandHint": "Program, který se spustí na počítači s Routerly, například npx, node nebo uvx.",
+      "args": "Argumenty",
+      "argsHint": "Jedno pole na argument, uložené přesně tak, jak je napsáno (včetně mezer a zalomení řádků). Tajné údaje patří do proměnných prostředí: argumenty zůstávají viditelné.",
+      "addEnv": "Přidat proměnnou",
+      "addArg": "Přidat argument",
+      "argN": "Argument {{n}}",
+      "noArgs": "Žádné argumenty."
     },
     "fromCatalog": "Z katalogu: {{name}}",
     "sections": {
       "general": "Obecné",
       "headers": "Hlavičky",
       "tools": "Nástroje",
-      "oauth": "OAuth přihlášení"
+      "oauth": "OAuth přihlášení",
+      "env": "Proměnné prostředí"
     },
     "catalog": {
       "title": "Katalog",
@@ -4278,7 +4297,9 @@
       "custom": "Jiný server",
       "customHint": "Zadejte adresu ručně.",
       "propose": "Jsou uvedeny pouze položky, na které se dalo dosáhnout a které byly otestovány. Chcete-li navrhnout jinou, otevřete issue na projektu.",
-      "applySuggested": "Zapnout navržené nástroje"
+      "applySuggested": "Zapnout navržené nástroje",
+      "stdio": "Místní příkaz (stdio)",
+      "stdioHint": "Program, který Routerly spouští na vlastním počítači."
     },
     "intro": "MCP servery, na které Routerly přistupuje jménem vašich klientů. Zapínejte jejich nástroje jednotlivě jako čtení nebo zápis; klienti k nim přistupují přes bránu.",
     "oauth": {
@@ -4316,9 +4337,14 @@
         "state_invalid": "Tento pokus o autorizaci je neznámý nebo vypršel. Začněte znovu.",
         "access_denied": "Autorizace byla odepřena.",
         "forbidden": "Už nemáte oprávnění autorizovat servery MCP.",
-        "server_not_found": "Server již neexistuje nebo už nepoužívá OAuth.",
-        "exchange_failed": "Poskytovatel autorizaci odmítl. Začněte znovu."
-      }
+        "server_not_found": "Server byl mezitím odstraněn nebo změněn. Začněte znovu.",
+        "exchange_failed": "Poskytovatel autorizaci odmítl. Začněte znovu.",
+        "discoveryFailed": "Přihlášení OAuth tohoto serveru se nepodařilo najít. Zkontrolujte URL a to, že je server dostupný a používá OAuth."
+      },
+      "dropped": "Autorizace byla odebrána, protože se změnilo nastavení serveru. Autorizujte jej znovu."
+    },
+    "security": {
+      "stdioRisk": "Tento server je program běžící na počítači s Routerly pod stejným uživatelem jako služba: může číst a měnit vše, co tento uživatel."
     }
   },
   "mcpGateway": {

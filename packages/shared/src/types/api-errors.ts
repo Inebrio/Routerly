@@ -35,6 +35,7 @@ export const API_ERROR_CODES = [
   'mcp_server_oauth_not_configured',
   'mcp_server_oauth_discovery_failed',
   'mcp_server_oauth_client_required',
+  'mcp_stdio_unsupported_platform',
   'mcp_gateway_not_found',
   'mcp_gateway_exists',
   'mcp_gateway_secret_not_found',

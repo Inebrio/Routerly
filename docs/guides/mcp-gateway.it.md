@@ -24,7 +24,7 @@ Offre due strumenti di sola lettura: `echo` (restituisce `text`) e `add` (somma 
 
 ## 2. Collegalo
 
-**Dashboard**: MCP Gateway › Server collegati › **Aggiungi server MCP** › **Server di prova Routerly (echo)** dal catalogo. Il modulo è precompilato: nome, identificatore `echo`, URL `http://localhost:4790/mcp`. Salva, poi **Scopri strumenti** e **Accendi gli strumenti suggeriti** (`echo` in Lettura) e salva di nuovo.
+**Dashboard**: MCP Gateway › Server collegati › **Aggiungi server MCP** › **Server di prova Routerly (echo)** dal catalogo. Il modulo è precompilato: nome, identificatore `echo`, URL `http://localhost:4790/mcp`. Salva, poi **Rileva strumenti** e **Accendi gli strumenti suggeriti** (`echo` in Lettura) e salva di nuovo.
 
 **CLI**:
 
@@ -77,6 +77,30 @@ routerly mcp-server discover firmato
 ```
 
 I servizi reali (Linear, Notion, Sentry, Atlassian, …) si aggiungono allo stesso modo con **Un altro server**, il loro URL MCP e **Usa OAuth**. L'account usato è quello di chi autorizza: tutti i client del gateway agiscono con quello. I token sono cifrati, rinnovati da Routerly e mai visibili ai client. Prima imposta l'**URL pubblico** di Routerly. Dettagli: [OAuth](../concepts/mcp-gateway.md#oauth).
+
+## Server locali (stdio)
+
+Un server locale è un processo che Routerly avvia sulla propria macchina. Non è disponibile su Windows. Si collega qualsiasi server MCP: comando, argomenti e variabili d'ambiente, come in qualunque client MCP.
+
+**Rischio.** Il processo gira con **lo stesso utente del servizio**: può leggere e modificare tutto ciò che quell'utente può, configurazione di Routerly compresa. Dai `mcpgw:manage` solo a chi lasceresti eseguire un programma su quella macchina. Non c'è shell; il processo riceve `HOME`, `LOGNAME`, `PATH`, `SHELL`, `TERM`, `USER` più le sue variabili. Nel `PATH` c'è per prima la cartella del Node.js con cui gira Routerly. I valori delle variabili sono cifrati e non tornano mai; gli argomenti invece sono visibili.
+
+1. Per provare, installa il server di prova nella sua cartella sulla macchina di Routerly:
+
+```bash
+npm install --install-links --prefix /var/lib/routerly-mcp-echo <repo>/tools/mcp-echo-server
+```
+
+2. Dashboard: **Aggiungi server MCP** › **Comando locale (stdio)**, comando `node`, con **Aggiungi argomento** due argomenti, `/var/lib/routerly-mcp-echo/node_modules/routerly-mcp-echo/index.mjs` e `--stdio`, Salva, **Rileva strumenti**. CLI:
+
+```bash
+routerly mcp-server add local-echo --stdio node --arg /var/lib/routerly-mcp-echo/node_modules/routerly-mcp-echo/index.mjs --arg --stdio
+routerly mcp-server discover local-echo
+routerly mcp-server tool enable local-echo echo
+```
+
+Con `npx`: comando `npx`, argomenti `--prefix`, `/var/lib/routerly-mcp-echo`, `--no-install`, `routerly-mcp-echo`, `--stdio`. Un server pubblicato non va installato: `npx` con `-y` e il nome del pacchetto.
+
+3. Esponi `local-echo/echo` su un gateway e chiama `local-echo__echo`. Un processo per chiamata, al massimo 10 chiamate insieme per server.
 
 ## Cosa si configura e cosa è fisso
 

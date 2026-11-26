@@ -17,7 +17,7 @@ const run = (...args: string[]) => { const c = makeMcpServerCommand(); c.exitOve
 const out = () => { const l: string[] = []; vi.spyOn(console, 'log').mockImplementation((...a) => l.push(a.join(' '))); return l; };
 
 const view: McpServerView = {
-  id: 'files', label: 'Files', url: 'https://mcp.example.com/mcp', enabled: true, headerNames: ['Authorization'], 
+  id: 'files', label: 'Files', transport: 'http', url: 'https://mcp.example.com/mcp', enabled: true, headerNames: ['Authorization'], 
   tools: { read_file: { enabled: true, scope: 'read' } }, timeoutMs: 30000, maxResponseBytes: 1e6, createdAt: 'x',
   discovered: { at: 'x', tools: [{ name: 'read_file', inputSchema: {} }, { name: 'delete_file', inputSchema: {} }] },
 };
@@ -116,11 +116,71 @@ describe('routerly mcp-server oauth', () => {
     expect(lines.join('\n')).toContain('Not connected');
   });
 
+  it('disconnect on a server never authorized says so, without warnings', async () => {
+    mockApi.mockResolvedValue({ removed: false, remoteRevoked: false });
+    const lines = out();
+    await run('oauth', 'disconnect', 'files', '--yes');
+    expect(lines.join('\n')).toContain('nothing to disconnect');
+    expect(lines.join('\n')).not.toContain('did not confirm');
+  });
+
+  it('update says when the server is left without authorization', async () => {
+    mockApi.mockResolvedValue(oauthView);
+    const lines = out();
+    await run('update', 'files', '--url', 'https://other.example.com/mcp');
+    expect(lines.join('\n')).toContain('not authorized');
+  });
+
   it('disconnect --yes deletes the authorization and says when the provider did not confirm', async () => {
-    mockApi.mockResolvedValue({ remoteRevoked: false });
+    mockApi.mockResolvedValue({ removed: true, remoteRevoked: false });
     const lines = out();
     await run('oauth', 'disconnect', 'files', '--yes');
     expect(mockApi).toHaveBeenCalledWith('DELETE', '/api/mcp-servers/files/oauth');
     expect(lines.join('\n')).toContain('did not confirm');
+  });
+});
+
+describe('routerly mcp-server, local (stdio) servers', () => {
+  const { url: _url, ...noUrl } = view;
+  const local: McpServerView = { ...noUrl, transport: 'stdio', headerNames: [], stdio: { command: 'npx', args: ['-y', 'pkg'], envNames: ['TOKEN', 'OLD'] } };
+
+  it('add --stdio sends command, arguments in order (dashes included) and env, prints the risk and no value', async () => {
+    mockApi.mockResolvedValue(local);
+    const lines = out();
+    await run('add', 'repo', '--stdio', 'npx', '--arg', '-y', '--arg', 'pkg', '--arg', '--stdio', '--env', 'TOKEN=s3cret=x');
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/mcp-servers', { id: 'repo', label: 'repo', transport: 'stdio', stdio: { command: 'npx', args: ['-y', 'pkg', '--stdio'], env: { TOKEN: 's3cret=x' } } });
+    expect(lines.join('\n')).toContain('runs on the Routerly machine');
+    expect(lines.join('\n')).not.toContain('s3cret');
+  });
+
+  it('update changes only what is named: env keeps the other stored values, arguments are replaced or cleared', async () => {
+    mockApi.mockResolvedValue(local);
+    out();
+    await run('update', 'repo', '--remove-env', 'OLD', '--env', 'NEW=1');
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', '/api/mcp-servers/repo', { stdio: { env: { TOKEN: null, NEW: '1' } } });
+    await run('update', 'repo', '--arg', 'other');
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', '/api/mcp-servers/repo', { stdio: { args: ['other'] } });
+    await run('update', 'repo', '--stdio', 'node', '--clear-args');
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', '/api/mcp-servers/repo', { stdio: { command: 'node', args: [] } });
+  });
+
+  it('--stdio excludes --url, and --arg/--env need --stdio', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(run('add', 'x', '--stdio', 'npx', '--url', 'https://a.b/mcp')).rejects.toThrow('exit');
+    await expect(run('add', 'x', '--url', 'https://a.b/mcp', '--env', 'A=1')).rejects.toThrow('exit');
+    await expect(run('add', 'x', '--url', 'https://a.b/mcp', '--arg', 'a')).rejects.toThrow('exit');
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+
+  it('list and show tell transport, command line and variable names', async () => {
+    mockApi.mockResolvedValueOnce([local]).mockResolvedValueOnce(local);
+    const lines = out();
+    await run('list');
+    await run('show', 'repo');
+    const text = lines.join('\n');
+    expect(text).toContain('stdio');
+    expect(text).toContain('npx -y pkg');
+    expect(text).toContain('TOKEN, OLD');
   });
 });

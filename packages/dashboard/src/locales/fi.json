@@ -4217,11 +4217,13 @@
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools"
+      "tools": "Tools",
+      "address": "Osoite"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Paikallinen"
     },
     "scope": {
       "off": "Off",
@@ -4232,7 +4234,10 @@
       "loadFailed": "MCP-palvelimia ei voitu ladata.",
       "saveFailed": "MCP-palvelinta ei voitu tallentaa.",
       "deleteFailed": "MCP-palvelinta ei voitu poistaa.",
-      "discoverFailed": "Palvelimeen ei saatu yhteyttä."
+      "discoverFailed": "Palvelimeen ei saatu yhteyttä.",
+      "mcp_stdio_unsupported_platform": "Paikalliset palvelimet eivät ole saatavilla Windows-järjestelmässä.",
+      "envName": "Virheellinen nimi: kirjaimet, numerot ja _, ei saa alkaa numerolla.",
+      "headerName": "Virheellinen nimi: vain kirjaimet, numerot ja yhdysmerkit."
     },
     "form": {
       "titleNew": "Lisää MCP-palvelin",
@@ -4261,14 +4266,28 @@
       "maxResponseHint": "Palvelimen pidempi vastaus hylätään.",
       "test": "Testaa yhteys",
       "testing": "Testataan...",
-      "testOk": "Yhteys toimii. Tarjolla olevat työkalut: {{count}}."
+      "testOk": "Yhteys toimii. Tarjolla olevat työkalut: {{count}}.",
+      "command": "Komento",
+      "commandChanged": "Komento muuttui: tallenna ja suorita sitten ”Tunnista työkalut” uudelleen.",
+      "envHint": "Arvot tallennetaan salattuina eikä niitä näytetä uudelleen; jätä arvo tyhjäksi säilyttääksesi sen.",
+      "envName": "Muuttujan nimi",
+      "envValue": "Muuttujan arvo",
+      "noEnv": "Ei ympäristömuuttujia.",
+      "commandHint": "Routerly-koneella suoritettava ohjelma, esimerkiksi npx, node tai uvx.",
+      "args": "Argumentit",
+      "argsHint": "Yksi kenttä argumenttia kohden, tallennetaan täsmälleen kirjoitetussa muodossa (välilyönnit ja rivinvaihdot mukaan lukien). Salaisuudet kuuluvat ympäristömuuttujiin: argumentit näkyvät.",
+      "addEnv": "Lisää muuttuja",
+      "addArg": "Lisää argumentti",
+      "argN": "Argumentti {{n}}",
+      "noArgs": "Ei argumentteja."
     },
     "fromCatalog": "Katalogista: {{name}}",
     "sections": {
       "general": "Yleiset",
       "headers": "Otsikot",
       "tools": "Työkalut",
-      "oauth": "OAuth-kirjautuminen"
+      "oauth": "OAuth-kirjautuminen",
+      "env": "Ympäristömuuttujat"
     },
     "catalog": {
       "title": "Luettelo",
@@ -4278,7 +4297,9 @@
       "custom": "Toinen palvelin",
       "customHint": "Syötä osoite itse.",
       "propose": "Listataan vain saavutetut ja testatut merkinnät. Ehdottaaksesi toista, avaa issue projektissa.",
-      "applySuggested": "Ota ehdotetut työkalut käyttöön"
+      "applySuggested": "Ota ehdotetut työkalut käyttöön",
+      "stdio": "Paikallinen komento (stdio)",
+      "stdioHint": "Ohjelma, jonka Routerly käynnistää omalla koneellaan."
     },
     "intro": "MCP-palvelimet, joihin Routerly yhdistää asiakkaidesi puolesta. Ota työkalut käyttöön yksitellen luku- tai kirjoitusoikeudella; asiakkaat pääsevät niihin yhdyskäytävän kautta.",
     "oauth": {
@@ -4316,9 +4337,14 @@
         "state_invalid": "Tämä valtuutusyritys on tuntematon tai vanhentunut. Aloita uudelleen.",
         "access_denied": "Valtuutus evättiin.",
         "forbidden": "Sinulla ei enää ole oikeutta valtuuttaa MCP-palvelimia.",
-        "server_not_found": "Palvelin ei enää ole olemassa tai ei enää käytä OAuthia.",
-        "exchange_failed": "Palveluntarjoaja hylkäsi valtuutuksen. Aloita uudelleen."
-      }
+        "server_not_found": "Palvelin poistettiin tai sitä muutettiin sillä välin. Aloita alusta.",
+        "exchange_failed": "Palveluntarjoaja hylkäsi valtuutuksen. Aloita uudelleen.",
+        "discoveryFailed": "Palvelimen OAuth-kirjautumista ei löytynyt. Tarkista URL ja että palvelin on tavoitettavissa ja käyttää OAuthia."
+      },
+      "dropped": "Valtuutus poistettiin, koska palvelimen asetukset muuttuivat. Valtuuta se uudelleen."
+    },
+    "security": {
+      "stdioRisk": "Tämä palvelin on ohjelma, joka toimii Routerly-koneella samalla käyttäjällä kuin palvelu: se voi lukea ja muuttaa kaikkea, mitä kyseinen käyttäjä voi."
     }
   },
   "mcpGateway": {

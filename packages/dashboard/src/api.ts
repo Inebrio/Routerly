@@ -1608,13 +1608,16 @@ export function setPlaygroundDebugLayout(layout: PlaygroundDebugLayout): void {
 }
 
 // ── MCP servers (gateway) ────────────────────────────────────────────────────
-import type { McpServerView, McpGatewayView, McpGatewaySecretView, McpCatalogEntry, McpGatewayAccess } from '@routerly/shared';
-export type { McpServerView, McpGatewayView, McpGatewaySecretView, McpCatalogEntry, McpGatewayAccess };
+import type { McpServerView, McpGatewayView, McpGatewaySecretView, McpCatalogEntry, McpGatewayAccess, McpTransport } from '@routerly/shared';
+export type { McpTransport, McpServerView, McpGatewayView, McpGatewaySecretView, McpCatalogEntry, McpGatewayAccess };
 
 export interface McpServerBody {
   id?: string;
   label?: string;
+  transport?: McpTransport;
   url?: string;
+  /** Local server: a null value keeps the stored one; names not listed are removed. */
+  stdio?: { command: string; args: string[]; env: Record<string, string | null> };
   enabled?: boolean;
   /** A null value keeps the stored value of that header; names not listed are removed. */
   headers?: Record<string, string | null>;
@@ -1629,7 +1632,7 @@ export interface McpServerBody {
 export const startMcpOAuth = (id: string) =>
   request<{ authorizationUrl: string; redirectUri: string }>(`/mcp-servers/${encodeURIComponent(id)}/oauth/start`, { method: 'POST' });
 export const disconnectMcpOAuth = (id: string) =>
-  request<{ remoteRevoked: boolean }>(`/mcp-servers/${encodeURIComponent(id)}/oauth`, { method: 'DELETE' });
+  request<{ removed: boolean; remoteRevoked: boolean }>(`/mcp-servers/${encodeURIComponent(id)}/oauth`, { method: 'DELETE' });
 export const getMcpOAuthRedirectUri = () => request<{ redirectUri: string; publicUrlWarning: boolean }>('/mcp-servers/oauth/redirect-uri');
 export const getMcpServers = () => request<McpServerView[]>('/mcp-servers');
 export const getMcpServer = (id: string) => request<McpServerView>(`/mcp-servers/${encodeURIComponent(id)}`);

@@ -47,47 +47,79 @@ interface Pending {
   serverId: string; user: { id: string; email: string }; verifier: string; redirectUri: string; exp: number
   authorizationServerUrl: string; metadata?: AuthorizationServerMetadata; resource?: string; scope?: string
   client: { id: string; secret?: string; dynamic: boolean }
+  /** The server was deleted, changed or disconnected while the consent page was open. */
+  cancelled?: true
 }
 // ponytail: single-use state kept in memory (10 min), lost on restart, like the SSO one; a shared store if ever clustered.
 const pending = new Map<string, Pending>()
 const sweep = () => { for (const [k, p] of pending) if (p.exp < Date.now()) pending.delete(k) }
 
-export async function startOAuth(server: McpServerConfig, user: { id: string; email: string }): Promise<{ authorizationUrl: string; redirectUri: string }> {
-  const fetchFn = fetcher(server)
-  const redirectUri = await oauthCallbackUri()
-  const failed = (e: unknown) => new OAuthError('mcp_server_oauth_discovery_failed', `OAuth discovery for "${server.id}" failed: ${(e as Error).message.slice(0, 200)}`)
+/** Why a step of the sign-in failed, in words: never the raw body of a page that is not an OAuth answer. */
+function cause(e: unknown): string {
+  const err = e as Error & { cause?: { code?: string; message?: string } }
+  if (err.name === 'TimeoutError' || err.name === 'AbortError') return 'no answer in time'
+  if (err.message === 'fetch failed') return `cannot connect (${err.cause?.code ?? err.cause?.message ?? 'network error'})`
+  if (err.name === 'SyntaxError' || err.name === 'ZodError') return 'the answer is not valid OAuth metadata'
+  return err.message.split('\n')[0]!.slice(0, 200)
+}
 
-  const info = await discoverOAuthServerInfo(server.url, { fetchFn }).catch((e) => { throw failed(e) })
+export async function startOAuth(server: McpServerConfig, user: { id: string; email: string }): Promise<{ authorizationUrl: string; redirectUri: string }> {
+  // The SDK swallows network errors and treats every non-answer as "no metadata": what the network said is kept here.
+  let network: unknown
+  let status = 0
+  const base = fetcher(server)
+  const fetchFn: typeof fetch = async (input, init) => {
+    try {
+      const res = await base(input, init)
+      status = res.status
+      return res
+    } catch (e) {
+      network = e
+      status = 0
+      throw e
+    }
+  }
+  const redirectUri = await oauthCallbackUri()
+  const failed = (why: string) => new OAuthError('mcp_server_oauth_discovery_failed', `OAuth discovery for "${server.id}" failed: ${why}`)
+
+  const info = await discoverOAuthServerInfo(server.url!, { fetchFn }).catch((e) => { throw failed(cause(e)) })
   const { authorizationServerUrl, authorizationServerMetadata: metadata, resourceMetadata } = info
+  // Without metadata there is no authorization server to talk to: unreachable, or a server without OAuth.
+  if (!metadata) throw failed(network ? cause(network) : `no OAuth metadata at ${new URL(authorizationServerUrl).origin}: check the URL and that the server uses OAuth`)
   const scope = server.auth?.scope || resourceMetadata?.scopes_supported?.join(' ')
 
   let client: Pending['client']
   if (server.auth?.clientId) {
     client = { id: server.auth.clientId, ...(server.auth.clientSecret ? { secret: server.auth.clientSecret } : {}), dynamic: false }
   } else {
+    const needsClient = (why: string) => new OAuthError('mcp_server_oauth_client_required', `The authorization server ${why}: create an OAuth client there and set its client ID`)
+    if (!metadata.registration_endpoint) throw needsClient('does not register clients')
+    status = 0
     // ponytail: registers a new client at every sign-in; reuse it if a provider ever limits registrations.
     try {
       const reg = await registerClient(authorizationServerUrl, {
-        ...(metadata ? { metadata } : {}), fetchFn, ...(scope ? { scope } : {}),
+        metadata, fetchFn, ...(scope ? { scope } : {}),
         clientMetadata: { client_name: 'Routerly', redirect_uris: [redirectUri], grant_types: ['authorization_code', 'refresh_token'], response_types: ['code'], token_endpoint_auth_method: 'none' },
       })
       client = { id: reg.client_id, ...(reg.client_secret ? { secret: encryptCredential(reg.client_secret) } : {}), dynamic: true }
     } catch (e) {
-      throw new OAuthError('mcp_server_oauth_client_required', `The authorization server did not register Routerly (${(e as Error).message.slice(0, 150)}): create an OAuth client there and set its client ID`)
+      // A refusal is a 4xx answer; anything else (no answer, 429, 5xx, garbage) is the server failing.
+      if (status >= 400 && status < 500 && status !== 429) throw needsClient(`refused to register Routerly (HTTP ${status})`)
+      throw failed(`client registration: ${status ? `HTTP ${status}` : cause(e)}`)
     }
   }
 
   const state = randomBytes(24).toString('base64url')
   const resource = resourceMetadata?.resource
   const started = await startAuthorization(authorizationServerUrl, {
-    ...(metadata ? { metadata } : {}), clientInformation: { client_id: client.id }, redirectUrl: redirectUri, state,
+    metadata, clientInformation: { client_id: client.id }, redirectUrl: redirectUri, state,
     ...(scope ? { scope } : {}), ...(resource ? { resource: new URL(resource) } : {}),
-  }).catch((e) => { throw failed(e) })
+  }).catch((e) => { throw failed(cause(e)) })
 
   sweep()
   pending.set(state, {
     serverId: server.id, user, verifier: started.codeVerifier, redirectUri, exp: Date.now() + 600_000,
-    authorizationServerUrl, client, ...(metadata ? { metadata } : {}), ...(resource ? { resource } : {}), ...(scope ? { scope } : {}),
+    authorizationServerUrl, client, metadata, ...(resource ? { resource } : {}), ...(scope ? { scope } : {}),
   })
   return { authorizationUrl: started.authorizationUrl.toString(), redirectUri }
 }
@@ -144,7 +176,8 @@ async function revoke(server: McpServerConfig, s: McpOAuthState, token: string |
 
 /** Forgets the authorization of a server (and revokes it). Local removal never depends on the remote answer. */
 export async function disconnectOAuth(server: McpServerConfig): Promise<{ removed: boolean; remoteRevoked: boolean }> {
-  for (const [k, p] of pending) if (p.serverId === server.id) pending.delete(k)
+  // Kept, not removed: the callback can say why, and audit who tried.
+  for (const p of pending.values()) if (p.serverId === server.id) p.cancelled = true
   let old: McpOAuthState | undefined
   await updateConfig('mcpOauth', (all) => {
     old = all[server.id]

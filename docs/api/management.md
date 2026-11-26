@@ -3285,7 +3285,7 @@ Returns `200 OK` on success or an error with details. Prefer `POST /api/notifica
 
 ## MCP gateway
 
-Connected MCP servers, gateways (endpoints offered to MCP clients), their secrets and the server catalog. See [MCP Gateway](../concepts/mcp-gateway.md). Header values and secret values are never returned after creation: responses carry `headerNames` and, for secrets, a `snippet` only. Errors follow `{ error, message, fields? }`.
+Connected MCP servers, gateways (endpoints offered to MCP clients), their secrets and the server catalog. See [MCP Gateway](../concepts/mcp-gateway.md). Header, environment and secret values are never returned after creation: responses carry `headerNames`, `stdio.envNames` and, for secrets, a `snippet` only. Errors follow `{ error, message, fields? }`.
 
 ### MCP servers
 
@@ -3293,17 +3293,19 @@ Connected MCP servers, gateways (endpoints offered to MCP clients), their secret
 |---|---|---|---|
 | `GET` | `/api/mcp-servers` | `mcpgw:read` | List |
 | `GET` | `/api/mcp-servers/:id` | `mcpgw:read` | `404 mcp_server_not_found` |
-| `POST` | `/api/mcp-servers` | `mcpgw:manage` | Body `{ id, label, url, headers?, tools?, timeoutMs?, maxResponseBytes?, catalogId?, enabled? }`. `id` is `[a-z0-9-]{1,40}`, fixed. `409 mcp_server_exists`, `400 validation_failed` (also for a URL that is not `http`/`https`; every address is allowed: LAN, localhost, link-local). A server has no limits and no security profile |
-| `PUT` | `/api/mcp-servers/:id` | `mcpgw:manage` | Partial body. `headers`: a `null` value keeps the stored value, names not listed are removed. `tools`: `{ "<tool>": { enabled, scope: "read"\|"write" } }`; a tool not listed is off |
+| `POST` | `/api/mcp-servers` | `mcpgw:manage` | Body `{ id, label, transport?: "http"\|"stdio" (default http), url (http), headers? (http), stdio: { command, args?, env? } (stdio), tools?, timeoutMs?, maxResponseBytes?, catalogId?, enabled? }`. `id` is `[a-z0-9-]{1,40}`, fixed. `409 mcp_server_exists`, `400 validation_failed` (also for a URL that is not `http`/`https`; every address is allowed: LAN, localhost, link-local; `url`/`headers` on a stdio server or `stdio` on an HTTP one), `422 mcp_stdio_unsupported_platform` (Windows). A server has no limits and no security profile |
+| `PUT` | `/api/mcp-servers/:id` | `mcpgw:manage` | Partial body. `headers`: a `null` value keeps the stored value, names not listed are removed. `stdio`: `{ command?, args?, env? }`, what is not sent is kept, `env` works like `headers`. `transport` is fixed (`422`). `tools`: `{ "<tool>": { enabled, scope: "read"\|"write" } }`; a tool not listed is off |
 | `DELETE` | `/api/mcp-servers/:id` | `mcpgw:manage` | `204`; the server also leaves every gateway that exposed it |
-| `POST` | `/api/mcp-servers/:id/discover` | `mcpgw:manage` | Asks the upstream for its tools and stores them; `502 mcp_server_unreachable` |
+| `POST` | `/api/mcp-servers/:id/discover` | `mcpgw:manage` | Asks the upstream for its tools and stores them; `502 mcp_server_unreachable` (for a local server the message ends with the last stderr lines, variable values masked) |
 | `POST` | `/api/mcp-servers/:id/test` | `mcpgw:manage` | Same connection, lists the tool names, stores nothing |
 | `GET` | `/api/mcp-servers/oauth/redirect-uri` | `mcpgw:read` | `{ redirectUri, publicUrlWarning }`, built on the public URL |
-| `POST` | `/api/mcp-servers/:id/oauth/start` | `mcpgw:manage` | `{ authorizationUrl, redirectUri, publicUrlWarning }`. `422 mcp_server_oauth_not_configured` (OAuth off), `502 mcp_server_oauth_discovery_failed`, `422 mcp_server_oauth_client_required` (no dynamic registration and no `auth.clientId`) |
+| `POST` | `/api/mcp-servers/:id/oauth/start` | `mcpgw:manage` | `{ authorizationUrl, redirectUri, publicUrlWarning }`. `422 mcp_server_oauth_not_configured` (OAuth off), `502 mcp_server_oauth_discovery_failed` (server unreachable, no OAuth metadata, or the registration fails with no answer or a 429/5xx), `422 mcp_server_oauth_client_required` on `auth.clientId` (the authorization server was reached and has no dynamic registration, or refuses it) |
 | `GET` | `/api/mcp-servers/oauth/callback` | public | Where the authorization server sends the browser back; the single-use `state` (10 minutes) names server and user. Redirects to the dashboard only: `/dashboard/mcp/servers/:id?oauth=connected` or `?oauth_error=state_invalid\|access_denied\|forbidden\|server_not_found\|exchange_failed` |
-| `DELETE` | `/api/mcp-servers/:id/oauth` | `mcpgw:manage` | Forgets the authorization and revokes it: `{ remoteRevoked }` |
+| `DELETE` | `/api/mcp-servers/:id/oauth` | `mcpgw:manage` | Forgets the authorization and revokes it: `{ removed, remoteRevoked }`; `removed: false` = there was no authorization |
 
 **OAuth** ([how it works](../concepts/mcp-gateway.md#oauth)). `POST` and `PUT` accept `auth: { type: "oauth", clientId?, clientSecret?, scope? }`; `auth: null` turns it off. `clientSecret`: `null` keeps the stored one, omitted removes it. With `auth` set, an `Authorization` header is refused (`400 validation_failed`). Responses carry `auth` with `hasClientSecret` instead of the secret, and `oauth: { status: "not_connected"\|"connected"\|"reauth_required", issuer?, scopes?, connectedAt?, connectedBy?, expiresAt?, client? }`; never a token. `discover` and `test` answer `422 mcp_server_oauth_required` when the server is not authorized.
+
+The view of a local server has `transport: "stdio"` and `stdio: { command, args, envNames }`: arguments are returned as written, variable values never. See [Transports](../concepts/mcp-gateway.md#transports).
 
 ### MCP gateways and secrets
 

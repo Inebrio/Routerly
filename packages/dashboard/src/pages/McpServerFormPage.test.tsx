@@ -170,6 +170,102 @@ describe('McpServerFormPage', () => {
     expect(screen.getByRole('radiogroup', { name: 'Access to query-docs' }).querySelector('[aria-checked="true"]')).toHaveTextContent('Read');
     expect(screen.getByRole('radiogroup', { name: 'Access to other' }).querySelector('[aria-checked="true"]')).toHaveTextContent('Off');
   });
+
+  // The `:id` route reuses the page that created the server: the button must come back.
+  it('after creating, the server page is usable: Save is enabled again', async () => {
+    mCreate.mockResolvedValue({ ...server, id: 'new-one' });
+    mGet.mockResolvedValue({ ...server, id: 'new-one' });
+    const user = userEvent.setup();
+    renderAt('/dashboard/mcp/servers/new');
+    await user.click(await screen.findByRole('button', { name: /Another server/ }));
+    await user.type(await screen.findByLabelText('Name'), 'New');
+    await user.type(screen.getByLabelText('Identifier'), 'new-one');
+    await user.type(screen.getByLabelText(/URL \(Streamable/), 'https://x.example.com/mcp');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await screen.findByRole('heading', { name: 'MCP server: Files' });
+    expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
+  });
+
+  it('local server: command, one field per argument and free environment variables; no URL', async () => {
+    mCreate.mockResolvedValue({ ...server, id: 'loc' });
+    const user = userEvent.setup();
+    renderAt('/dashboard/mcp/servers/new');
+    await user.click(await screen.findByRole('button', { name: /Local command/ }));
+    expect(screen.queryByLabelText(/URL \(Streamable/)).toBeNull();
+    expect(screen.getByRole('note')).toHaveTextContent('Routerly machine');
+    expect(screen.getByText('No arguments.')).toBeInTheDocument();
+    await user.type(screen.getByLabelText('Name'), 'Loc');
+    await user.type(screen.getByLabelText('Identifier'), 'loc');
+    await user.type(screen.getByLabelText('Command'), 'npx');
+    for (const a of ['-y', '@scope/server', '/tmp/a b']) {
+      await user.click(screen.getByRole('button', { name: /Add argument/ }));
+      const fields = screen.getAllByLabelText(/^Argument \d+$/);
+      await user.type(fields[fields.length - 1]!, a);
+    }
+    // An empty variable is a value too.
+    await user.click(screen.getByRole('button', { name: /Add variable/ }));
+    await user.type(screen.getByLabelText('Variable name'), 'API_TOKEN');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mCreate).toHaveBeenCalled());
+    const body = mCreate.mock.calls[0]![0] as Record<string, unknown>;
+    expect(body).toMatchObject({ transport: 'stdio', stdio: { command: 'npx', args: ['-y', '@scope/server', '/tmp/a b'], env: { API_TOKEN: '' } } });
+    expect(body).not.toHaveProperty('url');
+    expect(body).not.toHaveProperty('headers');
+  });
+
+  // Return 2, D1: arguments with line breaks, empty strings and spaces came back rewritten.
+  const tricky = ['-c', 'cd /tmp\nexec node /srv/index.mjs --stdio', '', '  spazi  '];
+  const localServer = () => {
+    const { url: _u, ...rest } = server;
+    return { ...rest, transport: 'stdio', headerNames: [], stdio: { command: 'sh', args: tricky, envNames: ['API_TOKEN'] } };
+  };
+
+  it('local server edit: switching on one tool saves the arguments exactly as stored', async () => {
+    mGet.mockResolvedValue(localServer());
+    mUpdate.mockResolvedValue(server);
+    const user = userEvent.setup();
+    renderAt('/dashboard/mcp/servers/files');
+    const fields = await screen.findAllByLabelText(/^Argument \d+$/);
+    expect(fields.map(f => (f as HTMLTextAreaElement).value)).toEqual(tricky);
+    expect(screen.queryByText(/Command changed/)).toBeNull();
+    await user.click(screen.getByRole('radiogroup', { name: /delete_file/ }).querySelector('[aria-checked="false"]')!);
+    expect(screen.queryByText(/Command changed/)).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mUpdate).toHaveBeenCalled());
+    const body = mUpdate.mock.calls[0]![1] as { stdio: { args: string[] } };
+    expect(body.stdio.args).toEqual(tricky);
+    expect(body).toMatchObject({ stdio: { command: 'sh', env: { API_TOKEN: null } } });
+  });
+
+  it('local server edit: adding or removing an argument asks to discover again', async () => {
+    mGet.mockResolvedValue(localServer());
+    mUpdate.mockResolvedValue(server);
+    const user = userEvent.setup();
+    renderAt('/dashboard/mcp/servers/files');
+    await screen.findAllByLabelText(/^Argument \d+$/);
+    await user.click(screen.getAllByRole('button', { name: 'Remove' })[2]!);
+    expect(screen.getByText(/Command changed/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Add argument/ }));
+    await user.type(screen.getAllByLabelText(/^Argument \d+$/)[3]!, '--x');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mUpdate).toHaveBeenCalled());
+    expect((mUpdate.mock.calls[0]![1] as { stdio: { args: string[] } }).stdio.args).toEqual(['-c', tricky[1], '  spazi  ', '--x']);
+  });
+
+  it('a rejected field is shown under it, translated; the summary only points there', async () => {
+    mGet.mockResolvedValue(localServer());
+    mUpdate.mockRejectedValue(Object.assign(new Error('Invalid MCP server'), { code: 'validation_failed', fields: [{ path: 'stdio.env.BAD-NAME', message: 'Invalid environment variable name' }] }));
+    const user = userEvent.setup();
+    renderAt('/dashboard/mcp/servers/files');
+    await screen.findAllByLabelText(/^Argument \d+$/);
+    await user.click(screen.getByRole('button', { name: /Add variable/ }));
+    await user.type(screen.getAllByLabelText('Variable name')[1]!, 'BAD-NAME');
+    await user.type(screen.getAllByLabelText('Variable value')[1]!, 'x');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText(/Invalid name: letters, digits and _/)).toBeInTheDocument();
+    expect(screen.getByText(/check the fields marked in red/)).toBeInTheDocument();
+    expect(screen.queryByText('Invalid MCP server')).toBeNull();
+  });
 });
 
 describe('McpServerFormPage OAuth', () => {
@@ -198,12 +294,37 @@ describe('McpServerFormPage OAuth', () => {
     renderAt('/dashboard/mcp/servers/files');
     await user.click(await screen.findByRole('button', { name: 'Authorize' }));
     expect(await screen.findByText(/does not register clients/)).toBeInTheDocument();
-    expect(screen.getByLabelText('Client ID')).toBeInTheDocument();
+    const field = screen.getByLabelText('Client ID');
+    expect(field).toHaveAttribute('aria-invalid', 'true');
+    expect(field).toHaveFocus();
+    expect(field.parentElement).toHaveTextContent(/does not register clients/);
+    await user.type(field, 'c1');
+    expect(screen.queryByText(/does not register clients/)).toBeNull();
+  });
+
+  it('a failed discovery is said as such, without asking for a client', async () => {
+    mGet.mockResolvedValue(oauth());
+    vi.mocked(startMcpOAuth).mockRejectedValue(Object.assign(new Error('x'), { code: 'mcp_server_oauth_discovery_failed' }));
+    const user = userEvent.setup();
+    renderAt('/dashboard/mcp/servers/files');
+    await user.click(await screen.findByRole('button', { name: 'Authorize' }));
+    expect(await screen.findByText(/Cannot find the OAuth sign-in/)).toBeInTheDocument();
+    expect(screen.queryByLabelText('Client ID')).toBeNull();
+  });
+
+  it('says when a save dropped the authorization', async () => {
+    mGet.mockResolvedValue(connected);
+    mUpdate.mockResolvedValue(oauth());
+    const user = userEvent.setup();
+    renderAt('/dashboard/mcp/servers/files');
+    await user.type(await screen.findByLabelText('URL (Streamable HTTP)'), '2');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText(/authorization was removed/)).toBeInTheDocument();
   });
 
   it('shows who authorized, disconnects after confirmation, and reports the return from the provider once', async () => {
     mGet.mockResolvedValue(connected);
-    vi.mocked(disconnectMcpOAuth).mockResolvedValue({ remoteRevoked: true });
+    vi.mocked(disconnectMcpOAuth).mockResolvedValue({ removed: true, remoteRevoked: true });
     const user = userEvent.setup();
     const router = renderAt('/dashboard/mcp/servers/files?oauth=connected');
     expect(await screen.findByText(/The server is authorized/)).toBeInTheDocument();

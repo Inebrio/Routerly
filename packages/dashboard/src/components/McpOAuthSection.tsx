@@ -9,6 +9,7 @@ import { Toggle } from './Toggle';
 import { AdvancedSettings } from './AdvancedSettings';
 import { ConfirmDialog } from './ConfirmDialog';
 import { CopyBlock } from './CopyBlock';
+import type { useFieldErrors } from '../hooks/useFieldErrors';
 
 export interface OAuthDraft { on: boolean; clientId: string; secret: string; secretStored: boolean; removeSecret: boolean; scope: string }
 
@@ -36,15 +37,18 @@ interface Props {
   /** Unsaved changes: signing in would use the stored settings, not what is on screen. */
   dirty: boolean;
   onDisconnected: () => void;
+  /** Field errors of the form: a refusal about the client is shown under Client ID. */
+  fields: ReturnType<typeof useFieldErrors>;
+  /** The last save dropped the authorization. */
+  dropped?: boolean;
 }
 
 /** "OAuth sign-in" of a connected MCP server: switch, state, authorize/disconnect; the client settings are secondary. Twin: SsoSettings. */
-export function McpOAuthSection({ server, draft, onChange, canManage, dirty, onDisconnected }: Props) {
-  const { t } = useTranslation();
+export function McpOAuthSection({ server, draft, onChange, canManage, dirty, onDisconnected, fields, dropped }: Props) {
+  const { t, i18n } = useTranslation();
   const [redirect, setRedirect] = useState<{ redirectUri: string; publicUrlWarning: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [clientError, setClientError] = useState('');
   const [notice, setNotice] = useState('');
   const [confirming, setConfirming] = useState(false);
   const patch = (p: Partial<OAuthDraft>) => onChange({ ...draft, ...p });
@@ -58,13 +62,15 @@ export function McpOAuthSection({ server, draft, onChange, canManage, dirty, onD
   const blocked = !server?.auth || dirty;
 
   async function authorize() {
-    setBusy(true); setError(''); setClientError(''); setNotice('');
+    setBusy(true); setError(''); setNotice(''); fields.reset();
     try {
       const r = await startMcpOAuth(server!.id);
       window.location.assign(r.authorizationUrl);
     } catch (e) {
       const err = e as ApiError;
-      if (err.code === 'mcp_server_oauth_client_required') setClientError(t('mcpServers.oauth.errors.clientRequired'));
+      if (err.code === 'mcp_server_oauth_client_required') {
+        fields.fromError({ fields: [{ path: 'auth.clientId', message: t('mcpServers.oauth.errors.clientRequired') }] });
+      } else if (err.code === 'mcp_server_oauth_discovery_failed') setError(t('mcpServers.oauth.errors.discoveryFailed'));
       else setError(`${t('mcpServers.oauth.errors.startFailed')} ${err.message}`);
       setBusy(false);
     }
@@ -74,7 +80,7 @@ export function McpOAuthSection({ server, draft, onChange, canManage, dirty, onD
     setConfirming(false); setBusy(true); setError(''); setNotice('');
     try {
       const r = await disconnectMcpOAuth(server!.id);
-      if (!r.remoteRevoked) setNotice(t('mcpServers.oauth.notRevoked'));
+      if (r.removed && !r.remoteRevoked) setNotice(t('mcpServers.oauth.notRevoked'));
       onDisconnected();
     } catch (e) { setError(e instanceof Error ? e.message : t('mcpServers.errors.saveFailed')); }
     finally { setBusy(false); }
@@ -91,8 +97,8 @@ export function McpOAuthSection({ server, draft, onChange, canManage, dirty, onD
             <span className={`badge ${OAUTH_BADGE[status]}`}>{t(`mcpServers.oauth.status.${status}`)}</span>
             {server?.oauth?.connectedAt && (
               <span className="badge-note">
-                {t('mcpServers.oauth.authorizedBy', { email: server.oauth.connectedBy, date: new Date(server.oauth.connectedAt).toLocaleString() })}
-                {server.oauth.expiresAt && ` · ${t('mcpServers.oauth.expires', { date: new Date(server.oauth.expiresAt).toLocaleString() })}`}
+                {t('mcpServers.oauth.authorizedBy', { email: server.oauth.connectedBy, date: new Date(server.oauth.connectedAt).toLocaleString(i18n.language) })}
+                {server.oauth.expiresAt && ` · ${t('mcpServers.oauth.expires', { date: new Date(server.oauth.expiresAt).toLocaleString(i18n.language) })}`}
               </span>
             )}
           </div>
@@ -112,16 +118,17 @@ export function McpOAuthSection({ server, draft, onChange, canManage, dirty, onD
           )}
           {redirect?.publicUrlWarning && <div className="notice-warning" role="alert" style={{ marginTop: 12 }}>{t('mcpServers.oauth.publicUrlWarning')}</div>}
           {error && <div className="form-error" role="alert" style={{ marginTop: 12 }}>{error}</div>}
-          {clientError && <div className="form-error" role="alert" style={{ marginTop: 12 }}>{clientError}</div>}
         </>
       )}
+      {dropped && <div className="notice-warning" role="status" style={{ marginTop: 12 }}>{t('mcpServers.oauth.dropped')}</div>}
       {notice && <div className="notice-info" role="status" style={{ marginTop: 12 }}>{notice}</div>}
       {draft.on && (
-        <AdvancedSettings forceOpen={!!clientError} testId="oauth-advanced">
+        <AdvancedSettings forceOpen={!!fields.errors['auth.clientId']} testId="oauth-advanced">
           <div className="form-row">
             <div className="form-group">
               <label className="form-label" htmlFor="mcps-oauth-client">{t('mcpServers.oauth.clientId')}</label>
-              <input id="mcps-oauth-client" className="form-input" value={draft.clientId} onChange={e => patch({ clientId: e.target.value })} />
+              <input id="mcps-oauth-client" autoFocus={!!fields.errors['auth.clientId']} className="form-input" value={draft.clientId} onChange={e => { fields.clear('auth.clientId'); patch({ clientId: e.target.value }); }} {...fields.invalid('auth.clientId')} />
+              {fields.fieldError('auth.clientId')}
               <p className="form-hint">{t('mcpServers.oauth.clientIdHint')}</p>
             </div>
             <div className="form-group">

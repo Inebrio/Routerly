@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import type { Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { createServer } from 'node:net'
+import { createServer as createHttp } from 'node:http'
 import Fastify from 'fastify'
 
 // The real service code against the real test server of tools/mcp-echo-server (OAuth mode), config in memory.
@@ -46,7 +47,7 @@ async function fixture(opts: { ttl?: number; dcr?: boolean } = {}) {
   return { url: `${base}/mcp`, stats: async () => (await (await fetch(`${base}/admin/stats`)).json()) as { issued: number; refreshes: number; revoked: number }, revokeAll: () => fetch(`${base}/admin/revoke-all`, { method: 'POST' }), close: () => new Promise((ok) => http.close(ok)) }
 }
 
-const server = (url: string, over: Record<string, unknown> = {}) => ({ id: 'demo', label: 'Demo', url, enabled: true, tools: {}, auth: { type: 'oauth' as const }, timeoutMs: 5000, maxResponseBytes: 1_000_000, createdAt: 'x', ...over })
+const server = (url: string, over: Record<string, unknown> = {}) => ({ id: 'demo', label: 'Demo', transport: 'http' as const, url, enabled: true, tools: {}, auth: { type: 'oauth' as const }, timeoutMs: 5000, maxResponseBytes: 1_000_000, createdAt: 'x', ...over })
 const auth = { authorization: 'Bearer t' }
 let app: ReturnType<typeof Fastify>
 let fx: Awaited<ReturnType<typeof fixture>>
@@ -126,7 +127,7 @@ describe('MCP server OAuth', () => {
   it('disconnect revokes at the provider; changing the URL or deleting the server forgets it', async () => {
     await connect()
     const res = await app.inject({ method: 'DELETE', url: '/api/mcp-servers/demo/oauth', headers: auth })
-    expect(res.json()).toEqual({ remoteRevoked: true })
+    expect(res.json()).toEqual({ removed: true, remoteRevoked: true })
     expect((await fx.stats()).revoked).toBe(1)
     expect((await view()).oauth.status).toBe('not_connected')
     await connect()
@@ -164,5 +165,61 @@ describe('MCP server OAuth', () => {
     await app.inject({ method: 'PUT', url: '/api/mcp-servers/demo', headers: auth, payload: { auth: null } })
     const off = await app.inject({ method: 'POST', url: '/api/mcp-servers/demo/oauth/start', headers: auth })
     expect(off.json().error).toBe('mcp_server_oauth_not_configured')
+  })
+
+  const start = async (url: string) => {
+    store['mcpServers'] = [server(url)]
+    return app.inject({ method: 'POST', url: '/api/mcp-servers/demo/oauth/start', headers: auth })
+  }
+  /** A server that answers HTML 404 everywhere; with `register`, it also publishes metadata and answers /register with that status. */
+  const other = async (register?: number) => {
+    const http = createHttp((req, res) => {
+      const base = `http://${req.headers.host}`
+      if (register && req.url?.startsWith('/.well-known/oauth-authorization-server')) {
+        return res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({
+          issuer: base, authorization_endpoint: `${base}/authorize`, token_endpoint: `${base}/token`, registration_endpoint: `${base}/register`, response_types_supported: ['code'],
+        }))
+      }
+      res.writeHead(register && req.url === '/register' ? register : 404, { 'content-type': 'text/html' }).end('<!doctype html><h1>nope</h1>')
+    })
+    await new Promise<void>((ok) => http.listen(0, ok))
+    return { url: `http://localhost:${(http.address() as AddressInfo).port}/mcp`, close: () => http.close() }
+  }
+
+  it('reports a server that is down or has no OAuth as a failed discovery, never as a missing client', async () => {
+    const plain = await other()
+    for (const url of [`http://localhost:${await freePort()}/mcp`, 'https://nope-886.invalid/mcp', plain.url]) {
+      const res = await start(url)
+      expect([res.statusCode, res.json().error]).toEqual([502, 'mcp_server_oauth_discovery_failed'])
+      expect(res.body).not.toContain('<')
+      expect(res.json().fields).toBeUndefined()
+    }
+    plain.close()
+  })
+
+  it('asks for a client only when the authorization server refuses the registration', async () => {
+    for (const [status, expected] of [[403, [422, 'mcp_server_oauth_client_required']], [503, [502, 'mcp_server_oauth_discovery_failed']]] as const) {
+      const as = await other(status)
+      const res = await start(as.url)
+      expect([res.statusCode, res.json().error]).toEqual(expected)
+      expect(res.body).not.toContain('<')
+      as.close()
+    }
+  })
+
+  it('says there was nothing to disconnect', async () => {
+    const res = await app.inject({ method: 'DELETE', url: '/api/mcp-servers/demo/oauth', headers: auth })
+    expect(res.json()).toEqual({ removed: false, remoteRevoked: false })
+  })
+
+  it('tells that the server changed or is gone when that happens during the consent', async () => {
+    const changed = await consent()
+    await app.inject({ method: 'PUT', url: '/api/mcp-servers/demo', headers: auth, payload: { url: `${fx.url}?x=1` } })
+    expect(await callback(changed)).toBe('/dashboard/mcp/servers/demo?oauth_error=server_not_found')
+    store['mcpServers'] = [server(fx.url)]
+    const gone = await consent()
+    await app.inject({ method: 'DELETE', url: '/api/mcp-servers/demo', headers: auth })
+    expect(await callback(gone)).toBe('/dashboard/mcp/servers/demo?oauth_error=server_not_found')
+    expect(store['mcpOauth']).toEqual({})
   })
 })

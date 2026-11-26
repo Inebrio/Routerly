@@ -4218,11 +4218,13 @@
       "name": "Server",
       "url": "URL",
       "state": "Stato",
-      "tools": "Strumenti"
+      "tools": "Strumenti",
+      "address": "Indirizzo"
     },
     "state": {
       "enabled": "Attivo",
-      "disabled": "Spento"
+      "disabled": "Spento",
+      "local": "Locale"
     },
     "scope": {
       "off": "No",
@@ -4233,7 +4235,10 @@
       "loadFailed": "Impossibile caricare i server MCP.",
       "saveFailed": "Impossibile salvare il server MCP.",
       "deleteFailed": "Impossibile rimuovere il server MCP.",
-      "discoverFailed": "Il server non è raggiungibile."
+      "discoverFailed": "Il server non è raggiungibile.",
+      "mcp_stdio_unsupported_platform": "I server locali non sono disponibili su Windows.",
+      "envName": "Nome non valido: lettere, cifre e _, senza iniziare con una cifra.",
+      "headerName": "Nome non valido: solo lettere, cifre e trattini."
     },
     "form": {
       "titleNew": "Aggiungi server MCP",
@@ -4262,14 +4267,28 @@
       "maxResponseHint": "Una risposta più lunga del server viene rifiutata.",
       "test": "Prova la connessione",
       "testing": "Prova in corso...",
-      "testOk": "La connessione funziona. Strumenti offerti: {{count}}."
+      "testOk": "La connessione funziona. Strumenti offerti: {{count}}.",
+      "command": "Comando",
+      "commandChanged": "Comando cambiato: salva e poi esegui di nuovo «Rileva strumenti».",
+      "envHint": "I valori sono salvati cifrati e non vengono più mostrati; lascia vuoto per conservarli.",
+      "envName": "Nome della variabile",
+      "envValue": "Valore della variabile",
+      "noEnv": "Nessuna variabile d’ambiente.",
+      "commandHint": "Programma da eseguire sulla macchina di Routerly, per esempio npx, node o uvx.",
+      "args": "Argomenti",
+      "argsHint": "Un campo per argomento, salvato esattamente come scritto (spazi e a capo compresi). I segreti vanno nelle variabili d’ambiente: gli argomenti restano visibili.",
+      "addEnv": "Aggiungi variabile",
+      "addArg": "Aggiungi argomento",
+      "argN": "Argomento {{n}}",
+      "noArgs": "Nessun argomento."
     },
     "fromCatalog": "Dal catalogo: {{name}}",
     "sections": {
       "general": "Generale",
       "headers": "Intestazioni",
       "tools": "Strumenti",
-      "oauth": "Accesso OAuth"
+      "oauth": "Accesso OAuth",
+      "env": "Variabili d’ambiente"
     },
     "catalog": {
       "title": "Catalogo",
@@ -4279,7 +4298,9 @@
       "custom": "Un altro server",
       "customHint": "Inserisci tu l'indirizzo.",
       "propose": "Sono elencate solo le voci raggiunte e provate. Per proporne un'altra, apri una segnalazione sul progetto.",
-      "applySuggested": "Accendi gli strumenti suggeriti"
+      "applySuggested": "Accendi gli strumenti suggeriti",
+      "stdio": "Comando locale (stdio)",
+      "stdioHint": "Un programma che Routerly avvia sulla propria macchina."
     },
     "intro": "I server MCP che Routerly raggiunge per conto dei tuoi client. Accendi i loro strumenti uno per uno, in lettura o scrittura; i client li raggiungono tramite un gateway.",
     "oauth": {
@@ -4317,9 +4338,14 @@
         "state_invalid": "Questo tentativo di autorizzazione è sconosciuto o scaduto. Ricomincia.",
         "access_denied": "L’autorizzazione è stata negata.",
         "forbidden": "Non hai più il permesso di autorizzare server MCP.",
-        "server_not_found": "Il server non esiste più o non usa più OAuth.",
-        "exchange_failed": "Il fornitore ha rifiutato l’autorizzazione. Ricomincia."
-      }
+        "server_not_found": "Il server è stato rimosso o modificato nel frattempo. Ricomincia.",
+        "exchange_failed": "Il fornitore ha rifiutato l’autorizzazione. Ricomincia.",
+        "discoveryFailed": "Impossibile trovare l'accesso OAuth di questo server. Controlla l'URL e che il server sia raggiungibile e usi OAuth."
+      },
+      "dropped": "L'autorizzazione è stata rimossa perché le impostazioni del server sono cambiate. Autorizzalo di nuovo."
+    },
+    "security": {
+      "stdioRisk": "Questo server è un programma eseguito sulla macchina di Routerly con lo stesso utente del servizio: può leggere e modificare tutto ciò che quell’utente può."
     }
   },
   "mcpGateway": {
