@@ -84,8 +84,14 @@ attempt, answers nonsense, is not allowed by the privacy requirements, or its
 mean confidence is below `minConfidence`, the ranking is made with the `default` algorithm
 and the trace says why (`decision.defaultApplied`, `decision.reason`: `unavailable`
 when no decision model answered, `uncertain` when the confidence is below
-`minConfidence`, `skipped` when the model was not asked; `decision.message` has
-the detail).
+`minConfidence`, `skipped` when the model was not asked). `decision.code` names
+the cause: `no_model`, `not_found`, `not_decision_model`, `privacy_ineligible`,
+`timeout`, `unreachable`, `upstream_error` (the provider answered with an error),
+`unusable_answer`, or, when skipped, `few_candidates`, `too_many_candidates`
+(with `decision.max`) and `no_signal`; each entry of `decision.attempts` has the
+`code` of its model too. The dashboard shows the code in the operator's language;
+`decision.message` and `attempts[].reason` keep the raw service or provider text
+for logs and scripts.
 
 **Latency, cost and data.** One extra call to the decision model for every
 routed request while the algorithm is selected (measured on `jev-latest`: about

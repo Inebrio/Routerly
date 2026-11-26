@@ -529,12 +529,27 @@
       "noChange": "Önceki adıma göre değişiklik yok",
       "changesFromPrevious": "Önceki adıma göre değişiklikler",
       "decisionBy": "Sıralama karar modeli {{model}} tarafından yapıldı, güven {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Karar modeli",
       "decisionDefault": "Varsayılan algoritma uygulandı: {{reason}}",
       "decisionReason": {
         "unavailable": "karar modeli yanıt vermedi ({{message}})",
         "uncertain": "karar modeli çok güvensizdi (güven {{confidence}}%)",
         "skipped": "karar modeline sorulmadı ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "yapılandırılmış karar modeli yok",
+        "not_found": "model bulunamadı",
+        "not_decision_model": "model bir karar modeli değil",
+        "privacy_ineligible": "gizlilik gereksinimleri nedeniyle hariç tutuldu",
+        "timeout": "zaman sınırı aşıldı",
+        "unreachable": "hizmete ulaşılamıyor",
+        "upstream_error": "sağlayıcı bir hatayla yanıt verdi",
+        "unusable_answer": "yanıt kullanılamadı",
+        "few_candidates": "ikiden az aday, karar verilecek bir şey yok",
+        "too_many_candidates": "{{max}} adaydan fazla",
+        "no_signal": "hiçbir politika adayları ayırt etmiyor"
+      },
+      "providerError": "Sağlayıcı yanıtı"
     },
     "rankingAlgorithm": {
       "title": "Sıralama algoritması",
@@ -2612,7 +2627,7 @@
         "timeout": "Zaman aşımı",
         "timeoutHint": "(ms, isteğe bağlı — varsayılan 60000)",
         "notSet": "Ayarlanmadı",
-        "decisionHint": "Bu sağlayıcının fiyatı yayımlanmadığı için alanlar isteğe bağlıdır. Boş bırakılırsa fiyat izlenmez: çağrılarının fiyatı olmaz.",
+        "decisionHint": "Boş bırakılırsa fiyat izlenmez: çağrılarının fiyatı olmaz.",
         "untracked": "Fiyat izlenmiyor",
         "untrackedHint": "Yayımlanmış fiyatı olmayan sanal modeller için (örneğin OmniRoute takma adları). Ücretsiz (0) ile aynı şey değildir.",
         "untrackedLimits": "Bu modele yapılan çağrıların fiyatı yoktur ve maliyet sınırlarına sayılmaz. Token ve istek sınırları geçerli olmaya devam eder."

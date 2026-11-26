@@ -264,6 +264,15 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - CLI no-TTY test under load (ROUT-893) — `packages/cli/src/prompt-no-tty.test.ts` «auth login without --password exits 1…» failed once in the full suite run by `rtr advance` (25/11/2026, no CLI change) and passed alone (3/3, 4s). It spawns the real CLI through `tsx` and depends on process timing. Status: open.
 - Dashboard tests under load (ROUT-889) — `ModelFormPage.test.tsx` «read-only without model:write» failed once in the full suite (`findByRole('note')`), then passed alone twice (186/186). Good looks like: stable under a loaded runner. Status: open.
 
+## Added by ROUT-299 (TypeSafe demo data, 25/11/2026)
+- CLI `model add` — the `providerEndpoints` map (`packages/cli/src/commands/model.ts`) still writes by hand the endpoints of openai, anthropic, gemini and ollama; gemini differs from `providers.json`. `typesafe` and `omniroute` now read `providersConf`; the others should follow once their values are reconciled. Status: open.
+- Provider endpoints — `typesafe` now has its entry in `shared/src/conf/providers.json` (endpoint only, models in the built-in catalog), so it is the reference for the missing `fireworks` / `cerebras` entries above. Status: fixed for typesafe.
+
+- Decision causes in the trace — the ranking recap and `decision:error` now carry a `code` that the dashboard translates (return 2 of the Test, 26/11). Still raw: the call configuration policies (`call-config-policies.ts`, `CallPolicyAttempt.reason` and `p.error`) show the service's English text in the «Modelli provati» line and the error of a policy (`TraceEntryRenderer.tsx`, `isCallConfig` block); they should use the same `DecisionFailureCode` from `decision/reserves.ts`. Status: open.
+- Orchestrator trace in Usage — «Punteggi policy» shows «Nessun dato di policy (il record potrebbe essere danneggiato...)» because `orchestrator:recap` does not carry the policies (Test 26/11, box .31). Status: open.
+- CLI `router routing update --routing-model X` — does not configure the `llm` policy: once enabled without `--config` it fails with «routingModelId not configured», while `routing show` prints «Routing model: X» (Test 26/11, box .31). Status: open, to verify.
+- Test boxes — `/root/config.bak905` on .31 and `/root/config.bak-ROUT-299` on .33 are configuration copies left by test sessions (they hold configuration secrets); the restore from golden was blocked by the rtr hook. Status: open, to clean with the next golden restore.
+
 ## Added by ROUT-897 (selectable models, 25/11/2026)
 - API errors on the model-writing routes — `model_not_selectable` follows the contract, its neighbours on the same routes do not: `unknownModelError`, `parseCompactor`, `rankingDecisionError`, `validateRoutingModels` and the experiment schema errors still answer `{ error: "<sentence>" }`. Where: `modules/api/api.ts`, `profiles.ts`, `experiments.ts`. Status: open.
 - Selectors still offer models that the save now refuses — router Routing tab, routing policies, ranking and routing profiles fixed with ROUT-898 (call configuration and rewrite already use the same builder). Still own options, offering every model: `SecurityRulesEditor.tsx`, `components/modelOptions.ts` (passthrough exceptions), experiments, token restrictions. What good looks like: `modelOptions` / `toModelOptions` with `keep`. Status: open (ROUT-899).
@@ -288,6 +297,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - The back-link header of create/edit pages is inline markup repeated in MCP server, notification channel and integration pages (shared `PageHeader` is ROUT-873). Status: open.
 
 - The whole `mcpServers.*` namespace (and part of the other newer namespaces) is still English in about 39 locales. ROUT-878 translated only the strings it reuses (`common.headerRows.*`, `settings.integrations.*`). Where: `packages/dashboard/src/locales`. Status: open.
+- CLI «Enable with» hint — after `connections add` the printed `routerly model enable --connection <label> --new` does not quote a label with spaces («TypeSafe AI – modelli decisionali»), so the copied command fails. Status: open.
 - i18n — router › Routing in `it`: «No routing policies configured.» is hard-coded English in `components/RoutingPoliciesEditor.tsx` (the embedding section was translated with ROUT-898). Evidence: `/opt/routerly/evidence/ROUT-894/dev2/router-routing-it-dark.png`. Found ROUT-894. Status: open.
 - Tests — `test/docs-version.test.ts` copies the whole `docs/` tree and takes about 170 s alone; in the full suite on a loaded machine it exceeds its 300 s timeout (seen with ROUT-894, load ~10; passes alone, 6/6). Good looks like: a small fixture tree. Status: open.
 

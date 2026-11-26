@@ -529,12 +529,27 @@
       "noChange": "Aucun changement depuis l'étape précédente",
       "changesFromPrevious": "Modifications depuis l'étape précédente",
       "decisionBy": "Classé par le modèle de décision {{model}}, confiance {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Modèle de décision",
       "decisionDefault": "Algorithme par défaut appliqué : {{reason}}",
       "decisionReason": {
         "unavailable": "le modèle de décision n'a pas répondu ({{message}})",
         "uncertain": "le modèle de décision était trop incertain (confiance {{confidence}}%)",
         "skipped": "le modèle de décision n'a pas été consulté ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "aucun modèle de décision configuré",
+        "not_found": "modèle introuvable",
+        "not_decision_model": "le modèle n'est pas un modèle de décision",
+        "privacy_ineligible": "exclu par les exigences de confidentialité",
+        "timeout": "délai dépassé",
+        "unreachable": "service injoignable",
+        "upstream_error": "le fournisseur a répondu par une erreur",
+        "unusable_answer": "la réponse est inutilisable",
+        "few_candidates": "moins de deux candidats, rien à arbitrer",
+        "too_many_candidates": "plus de {{max}} candidats",
+        "no_signal": "aucune policy ne distingue les candidats"
+      },
+      "providerError": "Réponse du fournisseur"
     },
     "rankingAlgorithm": {
       "title": "Algorithme de classement",
@@ -2612,7 +2627,7 @@
         "timeout": "Délai d'attente",
         "timeoutHint": "(ms, optionnel — par défaut 60000)",
         "notSet": "Non défini",
-        "decisionHint": "Le prix de ce fournisseur n'est pas publié, les champs sont donc facultatifs. Laissés vides, le prix n'est pas suivi : ses appels n'ont pas de prix.",
+        "decisionHint": "Laissés vides, le prix n'est pas suivi : ses appels n'ont pas de prix.",
         "untracked": "Prix non suivi",
         "untrackedHint": "Pour les modèles virtuels sans prix publié (par exemple les alias OmniRoute). Ce n'est pas la même chose que gratuit (0).",
         "untrackedLimits": "Les appels à ce modèle n'ont pas de prix et ne comptent pas dans les limites de coût. Les limites de tokens et de requêtes s'appliquent toujours."

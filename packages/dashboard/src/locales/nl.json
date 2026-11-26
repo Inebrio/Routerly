@@ -529,12 +529,27 @@
       "noChange": "Geen wijziging ten opzichte van de vorige stap",
       "changesFromPrevious": "Wijzigingen ten opzichte van de vorige stap",
       "decisionBy": "Gerangschikt door beslissingsmodel {{model}}, vertrouwen {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Beslissingsmodel",
       "decisionDefault": "Standaardalgoritme toegepast: {{reason}}",
       "decisionReason": {
         "unavailable": "het beslissingsmodel gaf geen antwoord ({{message}})",
         "uncertain": "het beslissingsmodel was te onzeker (vertrouwen {{confidence}}%)",
         "skipped": "het beslismodel is niet geraadpleegd ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "geen beslissingsmodel geconfigureerd",
+        "not_found": "model niet gevonden",
+        "not_decision_model": "het model is geen beslissingsmodel",
+        "privacy_ineligible": "uitgesloten door de privacyvereisten",
+        "timeout": "tijdslimiet bereikt",
+        "unreachable": "dienst niet bereikbaar",
+        "upstream_error": "de provider antwoordde met een fout",
+        "unusable_answer": "het antwoord was niet bruikbaar",
+        "few_candidates": "minder dan twee kandidaten, niets te beslissen",
+        "too_many_candidates": "meer dan {{max}} kandidaten",
+        "no_signal": "geen policy onderscheidt de kandidaten"
+      },
+      "providerError": "Antwoord van de provider"
     },
     "rankingAlgorithm": {
       "title": "Ranking-algoritme",
@@ -2612,7 +2627,7 @@
         "timeout": "Time-out",
         "timeoutHint": "(ms, optioneel — standaard 60000)",
         "notSet": "Niet ingesteld",
-        "decisionHint": "De prijs van deze provider is niet gepubliceerd, dus de velden zijn optioneel. Leeg gelaten wordt de prijs niet bijgehouden: de aanroepen krijgen geen prijs.",
+        "decisionHint": "Leeg gelaten wordt de prijs niet bijgehouden: de aanroepen krijgen geen prijs.",
         "untracked": "Prijs niet bijgehouden",
         "untrackedHint": "Voor virtuele modellen zonder gepubliceerde prijs (bijvoorbeeld de OmniRoute-aliassen). Niet hetzelfde als gratis (0).",
         "untrackedLimits": "Aanroepen van dit model krijgen geen prijs en tellen niet mee in kostenlimieten. Token- en verzoeklimieten blijven gelden."

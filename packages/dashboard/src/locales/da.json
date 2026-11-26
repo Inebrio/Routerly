@@ -529,12 +529,27 @@
       "noChange": "Ingen ændring fra det forrige trin",
       "changesFromPrevious": "Ændringer fra det forrige trin",
       "decisionBy": "Rangeret af beslutningsmodel {{model}}, konfidens {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Beslutningsmodel",
       "decisionDefault": "Standardalgoritme anvendt: {{reason}}",
       "decisionReason": {
         "unavailable": "beslutningsmodellen svarede ikke ({{message}})",
         "uncertain": "beslutningsmodellen var for usikker (konfidens {{confidence}}%)",
         "skipped": "beslutningsmodellen blev ikke spurgt ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "ingen beslutningsmodel konfigureret",
+        "not_found": "model ikke fundet",
+        "not_decision_model": "modellen er ikke en beslutningsmodel",
+        "privacy_ineligible": "udelukket af privatlivskravene",
+        "timeout": "tidsgrænse nået",
+        "unreachable": "tjenesten kan ikke nås",
+        "upstream_error": "udbyderen svarede med en fejl",
+        "unusable_answer": "svaret kunne ikke bruges",
+        "few_candidates": "færre end to kandidater, intet at afgøre",
+        "too_many_candidates": "flere end {{max}} kandidater",
+        "no_signal": "ingen politik skelner mellem kandidaterne"
+      },
+      "providerError": "Udbyderens svar"
     },
     "rankingAlgorithm": {
       "title": "Rangeringsalgoritme",
@@ -2612,7 +2627,7 @@
         "timeout": "Timeout",
         "timeoutHint": "(ms, valgfrit — standard 60000)",
         "notSet": "Ikke sat",
-        "decisionHint": "Denne udbyders pris er ikke offentliggjort, så felterne er valgfrie. Lades de tomme, spores prisen ikke: kaldene får ingen pris.",
+        "decisionHint": "Lades de tomme, spores prisen ikke: kaldene får ingen pris.",
         "untracked": "Pris spores ikke",
         "untrackedHint": "Til virtuelle modeller uden offentliggjort pris (for eksempel OmniRoute-aliasser). Ikke det samme som gratis (0).",
         "untrackedLimits": "Kald til denne model får ingen pris og tæller ikke med i omkostningsgrænser. Grænser for tokens og forespørgsler gælder stadig."

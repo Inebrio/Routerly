@@ -529,12 +529,27 @@
       "noChange": "Ingen ändring från föregående steg",
       "changesFromPrevious": "Ändringar från föregående steg",
       "decisionBy": "Rangordnad av beslutsmodell {{model}}, konfidens {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Beslutsmodell",
       "decisionDefault": "Standardalgoritm tillämpad: {{reason}}",
       "decisionReason": {
         "unavailable": "beslutsmodellen svarade inte ({{message}})",
         "uncertain": "beslutsmodellen var för osäker (konfidens {{confidence}}%)",
         "skipped": "beslutsmodellen tillfrågades inte ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "ingen beslutsmodell konfigurerad",
+        "not_found": "modellen hittades inte",
+        "not_decision_model": "modellen är inte en beslutsmodell",
+        "privacy_ineligible": "utesluten av integritetskraven",
+        "timeout": "tidsgränsen nåddes",
+        "unreachable": "tjänsten kan inte nås",
+        "upstream_error": "leverantören svarade med ett fel",
+        "unusable_answer": "svaret gick inte att använda",
+        "few_candidates": "färre än två kandidater, inget att avgöra",
+        "too_many_candidates": "fler än {{max}} kandidater",
+        "no_signal": "ingen policy skiljer kandidaterna åt"
+      },
+      "providerError": "Leverantörens svar"
     },
     "rankingAlgorithm": {
       "title": "Rankningsalgoritm",
@@ -2612,7 +2627,7 @@
         "timeout": "Timeout",
         "timeoutHint": "(ms, valfritt — standard 60000)",
         "notSet": "Ej angivet",
-        "decisionHint": "Den här leverantörens pris är inte publicerat, så fälten är valfria. Lämnas de tomma spåras inte priset: anropen får inget pris.",
+        "decisionHint": "Lämnas de tomma spåras inte priset: anropen får inget pris.",
         "untracked": "Pris spåras inte",
         "untrackedHint": "För virtuella modeller utan publicerat pris (till exempel OmniRoutes alias). Inte samma sak som gratis (0).",
         "untrackedLimits": "Anrop till den här modellen får inget pris och räknas inte i kostnadsgränser. Gränser för tokens och förfrågningar gäller fortfarande."

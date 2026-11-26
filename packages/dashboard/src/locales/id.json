@@ -529,12 +529,27 @@
       "noChange": "Tidak ada perubahan dari langkah sebelumnya",
       "changesFromPrevious": "Perubahan dari langkah sebelumnya",
       "decisionBy": "Diurutkan oleh model keputusan {{model}}, tingkat kepercayaan {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Model keputusan",
       "decisionDefault": "Algoritme default diterapkan: {{reason}}",
       "decisionReason": {
         "unavailable": "model keputusan tidak menjawab ({{message}})",
         "uncertain": "model keputusan terlalu tidak yakin (tingkat kepercayaan {{confidence}}%)",
         "skipped": "model keputusan tidak ditanya ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "tidak ada model keputusan yang dikonfigurasi",
+        "not_found": "model tidak ditemukan",
+        "not_decision_model": "model ini bukan model keputusan",
+        "privacy_ineligible": "dikecualikan oleh persyaratan privasi",
+        "timeout": "batas waktu tercapai",
+        "unreachable": "layanan tidak dapat dijangkau",
+        "upstream_error": "penyedia menjawab dengan galat",
+        "unusable_answer": "jawaban tidak dapat digunakan",
+        "few_candidates": "kurang dari dua kandidat, tidak ada yang perlu diputuskan",
+        "too_many_candidates": "lebih dari {{max}} kandidat",
+        "no_signal": "tidak ada kebijakan yang membedakan kandidat"
+      },
+      "providerError": "Jawaban penyedia"
     },
     "rankingAlgorithm": {
       "title": "Algoritma peringkat",
@@ -2612,7 +2627,7 @@
         "timeout": "Batas Waktu",
         "timeoutHint": "(ms, opsional — default 60000)",
         "notSet": "Belum disetel",
-        "decisionHint": "Harga penyedia ini tidak dipublikasikan, jadi kolomnya opsional. Jika dikosongkan, harga tidak dilacak: panggilannya tidak memiliki harga.",
+        "decisionHint": "Jika dikosongkan, harga tidak dilacak: panggilannya tidak memiliki harga.",
         "untracked": "Harga tidak dilacak",
         "untrackedHint": "Untuk model virtual tanpa harga yang dipublikasikan (misalnya alias OmniRoute). Tidak sama dengan gratis (0).",
         "untrackedLimits": "Panggilan ke model ini tidak memiliki harga dan tidak dihitung dalam batas biaya. Batas token dan permintaan tetap berlaku."
