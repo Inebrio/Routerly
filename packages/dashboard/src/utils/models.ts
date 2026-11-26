@@ -1,13 +1,14 @@
-import { isDecisionModel, isModelRoutable, modelKind, isUsableKind, modelStatus, MODEL_STATUSES, type ModelKind as UpstreamKind, type ModelStatus } from '@routerly/shared';
+import { PASSTHROUGH_MODEL_ID, isDecisionModel, isEmbeddingModel, isModelRoutable, modelKind, isUsableKind, modelStatus, MODEL_STATUSES, type ModelKind as UpstreamKind, type ModelStatus } from '@routerly/shared';
 import type { Model } from '../api';
 import type { SelectOption } from '../components/SearchableSelect';
 
-/** What a selector offers: chat models serve requests, decision models answer predefined questions (never chat). */
-export type ModelKind = 'chat' | 'decision';
+/** What a selector offers: chat models serve requests, embedding models serve embeddings, decision models answer predefined questions. */
+export type ModelKind = 'chat' | 'embedding' | 'decision';
 
-/** The models a selector of the given kind may offer. The one place that tells the two kinds apart on the dashboard. */
-export const modelsOfKind = (models: Model[], kind: ModelKind): Model[] =>
-  models.filter(m => (kind === 'decision') === isDecisionModel(m));
+const kindForSelectors = (m: Model): ModelKind => (isDecisionModel(m) ? 'decision' : isEmbeddingModel(m) ? 'embedding' : 'chat');
+
+/** The models a selector of the given kind may offer. The one place that tells the kinds apart on the dashboard. */
+export const modelsOfKind = (models: Model[], kind: ModelKind): Model[] => models.filter(m => kindForSelectors(m) === kind);
 
 /** The model id (`<connection>/<model>`) is the one label every selector shows; the provider goes in the description. */
 export const modelLabel = (m: Pick<Model, 'id'>): string => m.id;
@@ -35,6 +36,24 @@ export function toModelOptions(pool: Model[] | undefined, keep: string[] = [], a
 /** Same, from the whole list and the kind. Decision features pass kind 'decision'. */
 export const modelOptions = (models: Model[] | undefined, kind: ModelKind, keep: string[] = []): SelectOption[] =>
   toModelOptions(models && modelsOfKind(models, kind), keep, models);
+
+/**
+ * Options among the models of one router (`ids`, in the router's order): routable ones of `kind`, plus the
+ * current values `keep` that are not offered, `blocked` with the reason. The passthrough sentinel is not a
+ * model and stays. With the list not read, the ids come back without judgment.
+ */
+export function routerModelOptions(models: Model[] | undefined, ids: string[], kind: ModelKind | 'any', keep: string[] = []): SelectOption[] {
+  const plain = (id: string): SelectOption => ({ value: id, label: id });
+  if (!models) return [...new Set([...ids, ...keep])].filter(Boolean).map(plain);
+  const fits = (m: Model) => kind === 'any' || kindForSelectors(m) === kind;
+  const offered = ids.flatMap(id => {
+    if (id === PASSTHROUGH_MODEL_ID) return [plain(id)];
+    return toModelOptions(models.filter(m => m.id === id && fits(m)));
+  });
+  // A good model that is just not one of `ids` has no reason to show: it is left out.
+  const judged = keep.filter(id => id !== PASSTHROUGH_MODEL_ID && (ids.includes(id) || !models.some(m => m.id === id && fits(m) && isModelRoutable(m))));
+  return [...offered, ...toModelOptions([], judged.filter(id => !offered.some(o => o.value === id)), models)];
+}
 
 /** The state and its rule live in shared: the same answer here, in the CLI and in the service. */
 export { modelStatus, MODEL_STATUSES };

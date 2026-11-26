@@ -5,7 +5,7 @@ import { updateRouter, getProfiles, assignRouterProfiles, getRouterPrivacy, prev
 import { modelsOfKind, toModelOptions } from '../../utils/models';
 import { useModelList } from '../../hooks/useModelList';
 import { BlockedModelNotice, ModelListNotice } from '../../components/BlockedModelNotice';
-import { PASSTHROUGH_MODEL_ID, isModelRoutable, DEFAULT_RANKING_ALGORITHM, type RankingAlgorithmId, type RankingDecisionConfig, type RoutingPolicy, type PrivacyRequirements, type RouterPrivacyDiagnostics } from '@routerly/shared';
+import { PASSTHROUGH_MODEL_ID, isModelRoutable, DEFAULT_RANKING_ALGORITHM, type RankingAlgorithmId, type RankingDecisionConfig, type RoutingPolicy, type PrivacyRequirements, type RouterPrivacyDiagnostics, isEmbeddingModel } from '@routerly/shared';
 import { useRouter } from './RouterLayout';
 import { useAuth } from '../../AuthContext';
 import { SearchableSelect } from '../../components/SearchableSelect';
@@ -48,10 +48,10 @@ export function RouterRoutingTab() {
   const { can } = useAuth();
   const canWrite = can('router:write');
   const canReadPrivacy = can('router:read');
-  // The one read of the tab: `models` is the whole list (undefined while loading or on error), `availableModels` the chat pool.
-  const { models, state: modelsState } = useModelList();
-  const availableModels = modelsOfKind(models ?? [], 'chat');
-  const loading = modelsState === 'loading';
+  // The one read of the tab: `models` is the whole list (undefined while loading, on error or without model:read).
+  const canReadModels = can('model:read');
+  const { models, state: modelsState } = useModelList(canReadModels);
+  const loading = canReadModels && modelsState === 'loading';
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [err, setErr] = useState('');
@@ -225,8 +225,8 @@ export function RouterRoutingTab() {
 
   // --- Target Models Handlers ---
   // Only models that receive traffic are offered; the ids already saved stay as they are.
-  const targetPool = availableModels.filter(m => !m.capabilities?.embedding);
-  const embeddingPool = availableModels.filter(m => m.capabilities?.embedding === true);
+  const targetPool = modelsOfKind(models ?? [], 'chat');
+  const embeddingPool = modelsOfKind(models ?? [], 'embedding');
   const freeTargets = targetPool.filter(m => isModelRoutable(m) && !targetModels.some(tm => tm.modelId === m.id));
   function addTargetModel() {
     const firstAvailableId = freeTargets[0]?.id ?? '';
@@ -246,7 +246,7 @@ export function RouterRoutingTab() {
   }
 
   // Embedding models live in router.models too (one source of truth) but are edited in their own section.
-  const isEmbeddingId = (id: string) => availableModels.some(m => m.id === id && m.capabilities?.embedding === true);
+  const isEmbeddingId = (id: string) => (models ?? []).some(m => m.id === id && isEmbeddingModel(m));
   function addEmbeddingModel(modelId: string) {
     if (!modelId) return;
     setTargetModels(prev => [...prev, { internalId: Math.random().toString(36).substring(7), modelId, prompt: '' }]);
@@ -693,7 +693,8 @@ export function RouterRoutingTab() {
         <PassthroughExceptionsCard
           rows={exceptions}
           onChange={rows => { setExceptions(rows); setServerExceptionErrors({}); }}
-          models={availableModels}
+          models={models}
+          modelsState={modelsState}
           realTargetIds={realTargetIds}
           errors={shownExceptionErrors}
           readOnly={!canWrite}

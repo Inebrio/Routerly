@@ -1,20 +1,21 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Trash2, AlertTriangle } from 'lucide-react';
 import {
-  getModels,
   type GuardrailRule,
   type GuardrailRuleType,
   type GuardrailTarget,
   type ModerationGuardConfig,
-  type Model,
   type PiiEntity,
   type PiiPolicy,
   type RegexGuardConfig,
   type SemanticGuardConfig,
   type TopicGuardConfig,
 } from '../api';
-import { modelsOfKind } from '../utils/models';
+import { modelOptions, type ModelKind } from '../utils/models';
+import { useModelList, type ModelList } from '../hooks/useModelList';
+import { ModelListNotice } from './BlockedModelNotice';
+import { useAuth } from '../AuthContext';
 import { blocksResponseStreaming } from '@routerly/shared';
 import { SearchableSelect } from './SearchableSelect';
 import { MultiSelect } from './MultiSelect';
@@ -379,10 +380,43 @@ function RegexFields({ rule, onChange, regexErrors }: {
   );
 }
 
-function SemanticFields({ rule, onChange, modelOptions }: {
+/** The model of a rule and its reserves: routable models of the kind; the saved ones stay, flagged. */
+function RuleModels({ list, kind, label, placeholder, primary, fallbacks, onPrimary, onFallbacks }: {
+  list: ModelList;
+  kind: ModelKind;
+  label: string;
+  placeholder: string;
+  primary: string;
+  fallbacks: string[];
+  onPrimary: (id: string) => void;
+  onFallbacks: (ids: string[]) => void;
+}) {
+  const { t } = useTranslation();
+  const options = modelOptions(list.models, kind, [primary, ...fallbacks]);
+  return (
+    <>
+      <div className="form-group" style={{ marginBottom: 0 }}>
+        <label className="form-label" style={{ fontSize: '0.75rem' }}>{label}</label>
+        <SearchableSelect ariaLabel={label} options={options} value={primary} onChange={onPrimary} placeholder={placeholder} />
+        <ModelListNotice state={list.state} empty={modelOptions(list.models, kind).length === 0} />
+      </div>
+      <div className="form-group" style={{ marginBottom: 0 }}>
+        <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('common.securityRules.fallbackModelsLabel')}</label>
+        <MultiSelect
+          options={options.filter(o => o.value !== primary)}
+          value={fallbacks}
+          onChange={onFallbacks}
+          placeholder={t('common.securityRules.fallbackModelsPlaceholder')}
+        />
+      </div>
+    </>
+  );
+}
+
+function SemanticFields({ rule, onChange, list }: {
   rule: RuleWithId;
   onChange: (r: RuleWithId) => void;
-  modelOptions: { value: string; label: string }[];
+  list: ModelList;
 }) {
   const { t } = useTranslation();
   const cfg = rule.config as SemanticGuardConfig;
@@ -393,24 +427,16 @@ function SemanticFields({ rule, onChange, modelOptions }: {
         <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('common.securityRules.target')}</label>
         <TargetSelector value={rule.target} onChange={t => onChange({ ...rule, target: t })} />
       </div>
-      <div className="form-group" style={{ marginBottom: 0 }}>
-        <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('common.securityRules.embeddingModel')}</label>
-        <SearchableSelect
-          options={modelOptions}
-          value={cfg.embeddingModelId}
-          onChange={v => onChange({ ...rule, config: { ...cfg, embeddingModelId: v } })}
-          placeholder={t('common.securityRules.embeddingModelPlaceholder')}
-        />
-      </div>
-      <div className="form-group" style={{ marginBottom: 0 }}>
-        <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('common.securityRules.fallbackModelsLabel')}</label>
-        <MultiSelect
-          options={modelOptions.filter(o => o.value !== cfg.embeddingModelId)}
-          value={cfg.fallbackModelIds ?? []}
-          onChange={v => onChange({ ...rule, config: { ...cfg, fallbackModelIds: v } })}
-          placeholder={t('common.securityRules.fallbackModelsPlaceholder')}
-        />
-      </div>
+      <RuleModels
+        list={list}
+        kind="embedding"
+        label={t('common.securityRules.embeddingModel')}
+        placeholder={t('common.securityRules.embeddingModelPlaceholder')}
+        primary={cfg.embeddingModelId}
+        fallbacks={cfg.fallbackModelIds ?? []}
+        onPrimary={v => onChange({ ...rule, config: { ...cfg, embeddingModelId: v } })}
+        onFallbacks={v => onChange({ ...rule, config: { ...cfg, fallbackModelIds: v } })}
+      />
       <div className="form-group" style={{ marginBottom: 0 }}>
         <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('common.securityRules.exampleTextsLabel')}</label>
         <textarea
@@ -438,10 +464,10 @@ function SemanticFields({ rule, onChange, modelOptions }: {
   );
 }
 
-function TopicFields({ rule, onChange, modelOptions }: {
+function TopicFields({ rule, onChange, list }: {
   rule: RuleWithId;
   onChange: (r: RuleWithId) => void;
-  modelOptions: { value: string; label: string }[];
+  list: ModelList;
 }) {
   const { t } = useTranslation();
   const cfg = rule.config as TopicGuardConfig;
@@ -453,24 +479,16 @@ function TopicFields({ rule, onChange, modelOptions }: {
         <ScopeSelector rule={rule} onChange={onChange} />
       </div>
       {rule.target && (<>
-      <div className="form-group" style={{ marginBottom: 0 }}>
-        <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('common.securityRules.judgeModel')}</label>
-        <SearchableSelect
-          options={modelOptions}
-          value={cfg.modelId ?? ''}
-          onChange={v => onChange({ ...rule, config: { ...cfg, modelId: v } })}
-          placeholder={t('common.securityRules.judgeModelPlaceholder')}
-        />
-      </div>
-      <div className="form-group" style={{ marginBottom: 0 }}>
-        <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('common.securityRules.fallbackModelsLabel')}</label>
-        <MultiSelect
-          options={modelOptions.filter(o => o.value !== cfg.modelId)}
-          value={cfg.fallbackModelIds ?? []}
-          onChange={v => onChange({ ...rule, config: { ...cfg, fallbackModelIds: v } })}
-          placeholder={t('common.securityRules.fallbackModelsPlaceholder')}
-        />
-      </div>
+      <RuleModels
+        list={list}
+        kind="chat"
+        label={t('common.securityRules.judgeModel')}
+        placeholder={t('common.securityRules.judgeModelPlaceholder')}
+        primary={cfg.modelId ?? ''}
+        fallbacks={cfg.fallbackModelIds ?? []}
+        onPrimary={v => onChange({ ...rule, config: { ...cfg, modelId: v } })}
+        onFallbacks={v => onChange({ ...rule, config: { ...cfg, fallbackModelIds: v } })}
+      />
       </>)}
       <div className="form-group" style={{ marginBottom: 0 }}>
         <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('common.securityRules.allowedTopicsLabel')}</label>
@@ -498,10 +516,10 @@ function TopicFields({ rule, onChange, modelOptions }: {
   );
 }
 
-function ModerationFields({ rule, onChange, modelOptions, instructionsError }: {
+function ModerationFields({ rule, onChange, list, instructionsError }: {
   rule: RuleWithId;
   onChange: (r: RuleWithId) => void;
-  modelOptions: { value: string; label: string }[];
+  list: ModelList;
   instructionsError: boolean;
 }) {
   const { t } = useTranslation();
@@ -514,24 +532,16 @@ function ModerationFields({ rule, onChange, modelOptions, instructionsError }: {
         <ScopeSelector rule={rule} onChange={onChange} />
       </div>
       {rule.target && (<>
-      <div className="form-group" style={{ marginBottom: 0 }}>
-        <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('common.securityRules.judgeModel')}</label>
-        <SearchableSelect
-          options={modelOptions}
-          value={cfg.modelId ?? ''}
-          onChange={v => onChange({ ...rule, config: { ...cfg, modelId: v } })}
-          placeholder={t('common.securityRules.judgeModelPlaceholder')}
-        />
-      </div>
-      <div className="form-group" style={{ marginBottom: 0 }}>
-        <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('common.securityRules.fallbackModelsLabel')}</label>
-        <MultiSelect
-          options={modelOptions.filter(o => o.value !== cfg.modelId)}
-          value={cfg.fallbackModelIds ?? []}
-          onChange={v => onChange({ ...rule, config: { ...cfg, fallbackModelIds: v } })}
-          placeholder={t('common.securityRules.fallbackModelsPlaceholder')}
-        />
-      </div>
+      <RuleModels
+        list={list}
+        kind="chat"
+        label={t('common.securityRules.judgeModel')}
+        placeholder={t('common.securityRules.judgeModelPlaceholder')}
+        primary={cfg.modelId ?? ''}
+        fallbacks={cfg.fallbackModelIds ?? []}
+        onPrimary={v => onChange({ ...rule, config: { ...cfg, modelId: v } })}
+        onFallbacks={v => onChange({ ...rule, config: { ...cfg, fallbackModelIds: v } })}
+      />
       <div className="form-group" style={{ marginBottom: 0 }}>
         <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('common.securityRules.harmThresholdLabel')} <strong>{threshold.toFixed(2)}</strong></label>
         <input
@@ -574,13 +584,12 @@ function ModerationFields({ rule, onChange, modelOptions, instructionsError }: {
 
 // ── Single rule card ──────────────────────────────────────────────────────────
 
-function RuleCard({ rule, onChange, onDelete, regexErrors, modelOptions, embeddingModelOptions, instructionsError }: {
+function RuleCard({ rule, onChange, onDelete, regexErrors, list, instructionsError }: {
   rule: RuleWithId;
   onChange: (r: RuleWithId) => void;
   onDelete: () => void;
   regexErrors: number[];
-  modelOptions: { value: string; label: string }[];
-  embeddingModelOptions: { value: string; label: string }[];
+  list: ModelList;
   instructionsError: boolean;
 }) {
   const { t } = useTranslation();
@@ -635,9 +644,9 @@ function RuleCard({ rule, onChange, onDelete, regexErrors, modelOptions, embeddi
       </div>
 
       {rule.type === 'regex'      && <RegexFields      rule={rule} onChange={onChange} regexErrors={regexErrors} />}
-      {rule.type === 'semantic'   && <SemanticFields   rule={rule} onChange={onChange} modelOptions={embeddingModelOptions} />}
-      {rule.type === 'topic'      && <TopicFields      rule={rule} onChange={onChange} modelOptions={modelOptions} />}
-      {rule.type === 'moderation' && <ModerationFields rule={rule} onChange={onChange} modelOptions={modelOptions} instructionsError={instructionsError} />}
+      {rule.type === 'semantic'   && <SemanticFields   rule={rule} onChange={onChange} list={list} />}
+      {rule.type === 'topic'      && <TopicFields      rule={rule} onChange={onChange} list={list} />}
+      {rule.type === 'moderation' && <ModerationFields rule={rule} onChange={onChange} list={list} instructionsError={instructionsError} />}
     </div>
   );
 }
@@ -743,26 +752,14 @@ interface SecurityRulesEditorProps {
  */
 export function SecurityRulesEditor({ rules, setRules, piiPolicies, setPiiPolicies }: SecurityRulesEditorProps) {
   const { t } = useTranslation();
-  const [allModels, setAllModels] = useState<Model[]>([]);
-
-  useEffect(() => {
-    void getModels().then(m => setAllModels(m));
-  }, []);
+  const { can } = useAuth();
+  const list = useModelList(can('model:read'));
 
   const { regexErrorsByRule, moderationErrorIds } = validateSecurityRules(rules);
 
   // Section-level guardrail warnings (both banners live at the top of the section)
   const hasResponseBlockingRule = blocksResponseStreaming(rules);
   const hasInjectingRule = rules.some(r => r.inject === true && r.enabled !== false && !r.target);
-
-  // ponytail: embedding-only models can't act as chat judges — exclude them
-  const chatModels = modelsOfKind(allModels, 'chat');
-  const modelOptions = chatModels
-    .filter(m => m.capabilities?.embedding !== true)
-    .map(m => ({ value: m.id, label: m.name || m.id }));
-  const embeddingModelOptions = chatModels
-    .filter(m => m.capabilities?.embedding === true)
-    .map(m => ({ value: m.id, label: m.name || m.id }));
 
   return (
     <>
@@ -795,8 +792,7 @@ export function SecurityRulesEditor({ rules, setRules, piiPolicies, setPiiPolici
                 onChange={updated => setRules(prev => prev.map(x => x._id === r._id ? updated : x))}
                 onDelete={() => setRules(prev => prev.filter(x => x._id !== r._id))}
                 regexErrors={regexErrorsByRule[r._id] ?? []}
-                modelOptions={modelOptions}
-                embeddingModelOptions={embeddingModelOptions}
+                list={list}
                 instructionsError={moderationErrorIds.has(r._id)}
               />
             ))}

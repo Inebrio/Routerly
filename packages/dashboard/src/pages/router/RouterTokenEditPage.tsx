@@ -3,7 +3,10 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Plus, X } from 'lucide-react';
-import { updateRouterToken, getModels } from '../../api';
+import { updateRouterToken } from '../../api';
+import { useModelList } from '../../hooks/useModelList';
+import { routerModelOptions } from '../../utils/models';
+import { BlockedModelNotice, ModelListNotice } from '../../components/BlockedModelNotice';
 import type { Model, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit } from '../../api';
 import { useRouter } from './RouterLayout';
 import { LabelInput } from './RouterTokenTab';
@@ -144,9 +147,7 @@ export function RouterTokenEditPage() {
 
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState('');
-  const [allModels, setAllModels] = useState<Model[]>([]);
-
-  useEffect(() => { getModels().then(setAllModels).catch(() => {}); }, []);
+  const { models, state: modelsState } = useModelList(can('model:read'));
 
   // Form state: per-model limit overrides
   const [editModels, setEditModels] = useState<EditModel[]>([]);
@@ -180,6 +181,12 @@ export function RouterTokenEditPage() {
   }, [editingToken]);
 
   if (!router || !editingToken) return null;
+
+  // Targets that receive traffic (any kind: limits apply to embeddings too); one with a saved
+  // override stays, flagged, so it can still be read and removed.
+  const rowOptions = routerModelOptions(models, (router.models ?? []).map(m => m.modelId), 'any', (editingToken.models ?? []).map(m => m.modelId));
+  const blockedOf = new Map(rowOptions.map(o => [o.value, o.blocked]));
+  const rows = (router.models ?? []).filter(m => blockedOf.has(m.modelId));
 
   async function handleUpdate(e: React.FormEvent) {
     e.preventDefault(); setErr(''); setLoading(true);
@@ -325,10 +332,12 @@ export function RouterTokenEditPage() {
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {router.models.map(pm => {
+                {rows.length === 0 && <ModelListNotice state={modelsState} empty />}
+                {rows.map(pm => {
                   const override = editModels.find(m => m.modelId === pm.modelId);
                   const isEnabled = !!override;
-                  const fullModel = allModels.find(m => m.id === pm.modelId);
+                  const fullModel = models?.find(m => m.id === pm.modelId);
+                  const blocked = blockedOf.get(pm.modelId);
                   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
                   const inheritedLabel = inheritedLimitLabel(t, pm as any, fullModel);
                   const activeCount = override?.limitRows.filter(r => r.value !== '').length ?? 0;
@@ -358,6 +367,7 @@ export function RouterTokenEditPage() {
                           </span>
                         )}
                       </label>
+                      {blocked && <div style={{ padding: '0 14px 10px' }}><BlockedModelNotice reason={blocked} /></div>}
 
                       {isEnabled && (
                         <div style={{ padding: '0 14px 14px' }}>

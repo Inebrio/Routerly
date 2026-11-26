@@ -12,6 +12,7 @@ import { AdvancedSettings } from './AdvancedSettings';
 import { SearchableSelect } from './SearchableSelect';
 import { Toggle } from './Toggle';
 import { useModelList } from '../hooks/useModelList';
+import { useAuth } from '../AuthContext';
 import { ModelListNotice } from './BlockedModelNotice';
 import { modelOptions } from '../utils/models';
 
@@ -102,7 +103,8 @@ export function CallConfigEditor({ value, onChange: onChangeProp, readOnly = fal
   const [previewOutput, setPreviewOutput] = useState('');
   const ranges = callValueRanges(cfg);
   const outputSet = cfg.thresholds?.mediumFromOutputTokens !== undefined || cfg.thresholds?.highFromOutputTokens !== undefined;
-  const { models, state: modelsState } = useModelList();
+  const { can } = useAuth();
+  const { models, state: modelsState } = useModelList(can('model:read'));
   const policies = allPolicies(cfg);
   const simple = simpleFromCallSettings(cfg.tiers);
   const custom = simple === 'custom' ? customCallSettings(cfg.tiers) : [];

@@ -3,11 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Plus, X, Copy, Check } from 'lucide-react';
 import {
-  createExperiment, updateExperiment, getRouters, getModels,
+  createExperiment, updateExperiment, getRouters,
   type CreateExperimentBody, type ExperimentRotation, type ExperimentStickyKey,
-  type ExperimentVariant, type Model, type Router,
+  type ExperimentVariant, type Router,
 } from '../../api';
-import { modelsOfKind } from '../../utils/models';
+import { modelOptions } from '../../utils/models';
+import { useModelList } from '../../hooks/useModelList';
+import { ModelListNotice } from '../../components/BlockedModelNotice';
 import {
   EXPERIMENT_ROTATIONS, ROTATION_CATALOG, STICKY_KEYS, STICKY_KEY_CATALOG,
   DEFAULT_MIN_SAMPLES_PER_VARIANT, variantShares,
@@ -57,7 +59,7 @@ export function ExperimentConfigTab() {
   );
 
   const [routers, setRouters] = useState<Router[]>([]);
-  const [models, setModels] = useState<Model[]>([]);
+  const { models, state: modelsState } = useModelList(can('model:read'));
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
   const [saved, setSaved] = useState(false);
@@ -67,8 +69,8 @@ export function ExperimentConfigTab() {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    Promise.all([getRouters(), getModels()])
-      .then(([ps, ms]) => { setRouters(ps); setModels(modelsOfKind(ms, 'chat')); })
+    getRouters()
+      .then(setRouters)
       .catch(e => setErr(e instanceof Error ? e.message : t('experiments.config.errors.loadRoutersFailed')));
   }, []);
 
@@ -287,8 +289,9 @@ export function ExperimentConfigTab() {
                 value={judgeModelId}
                 disabled={readOnly}
                 onChange={setJudgeModelId}
-                options={models.map(m => ({ value: m.id, label: m.name, description: m.provider }))}
+                options={modelOptions(models, 'chat', [judgeModelId])}
               />
+              <ModelListNotice state={modelsState} empty={modelOptions(models, 'chat').length === 0} />
             </div>
             <div className="form-group">
               <label className="form-label" htmlFor="exp-criteria">{t('experiments.config.judge.criteria')}</label>
