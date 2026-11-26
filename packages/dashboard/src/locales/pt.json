@@ -50,7 +50,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "Pode visualizar isto mas não alterar: é necessária a permissão {{permission}}.",
     "time": {
       "secondsAgo": "há {{count}} segundo",
       "secondsAgo_other": "há {{count}} segundos",
@@ -176,8 +176,8 @@
       "thisStepRunsOn": "Este passo executa em",
       "defaultCheckpoint": "Ponto de verificação predefinido",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+        "notInstalled": "A dependência opcional @huggingface/transformers não está instalada no host do serviço. Esta etapa não está disponível até que seja instalada e o serviço reiniciado.",
+        "loadFailed": "A dependência opcional está instalada, mas a sua biblioteca nativa não pode ser carregada no host do serviço (por exemplo, um binário apenas glibc numa imagem Alpine). Esta etapa não está disponível neste host."
       },
       "checkpointAria": "checkpoint LLMLingua-2",
       "checkpointsNote": "Checkpoints no host do serviço. São partilhados: cada router que escolhe um utiliza o mesmo download.",
@@ -256,8 +256,8 @@
         "scoreInvalid": "A pontuação de compactação deve estar entre 0 e 1."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "Próximo do limite a partir de (utilização 0–1)",
+        "penalty": "Penalização perto do limite (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Modelos de recurso",
@@ -347,11 +347,11 @@
       "injectionWarningBody": "Uma ou mais regras injetam a sua instrução no prompt do sistema do pedido de saída, portanto a carga enviada ao fornecedor é modificada. Nenhuma chamada adicional do modelo é feita e nada é bloqueado; o modelo de servição auto-impõe a instrução.",
       "streamingDisabledWarningTitle": "Streaming desativado para este router",
       "streamingDisabledWarningBody": "Uma ou mais regras estão configuradas para bloquear respostas (destino: resposta ou ambos). Como a resposta inteira deve ser inspecionada antes de uma decisão de bloqueio, Routerly segura a resposta na íntegra antes de devolvê-la ao cliente. O streaming não está disponível enquanto uma regra de bloqueio de resposta está ativa; os clientes receberão a resposta completa de uma vez em vez de em pedaços incrementais.",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "piiMode": "Modo",
+      "piiModeRedact": "Ocultar",
+      "piiModeReversible": "Reversível",
+      "piiModeRedactHint": "As correspondências são substituídas por um rótulo fixo e não podem ser recuperadas.",
+      "piiModeReversibleHint": "As correspondências são substituídas por placeholders como [EMAIL_1]; a resposta que recebe contém os valores originais. O mapeamento vive na memória apenas durante um pedido. Imagens, áudio e ficheiros não são analisados, e rotas de passthrough integras recusam o pedido (422).",
       "invalidRegexLines": "Regex inválida na(s) linha(s): {{lines}}",
       "policyN": "Política {{n}}",
       "customPatterns": "Padrões personalizados (regex, um por linha)",
@@ -4150,7 +4150,7 @@
       "fromProfile": "Do perfil",
       "fromProfileHint": "O perfil associado \"{{label}}\" adiciona estes requisitos. Eles são combinados com os do router: aplica-se a combinação mais restritiva.",
       "mergeNote": "Os requisitos do router e do seu perfil associado são combinados; aplica-se o mais restritivo.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "Um destino que não satisfaz todos os requisitos não recebe pedidos. Se nenhum destino for elegível, o router responde a cada pedido com um erro (503). Verifique a elegibilidade abaixo antes de guardar."
     },
     "eligibility": {
       "title": "Elegibilidade do destino",
@@ -4178,13 +4178,13 @@
         "ranking-decision": "Classificação por modelo de decisão"
       },
       "passthrough": "O encaminhamento Passthrough nunca é elegível enquanto os requisitos de privacidade estiverem ativos: utiliza a credencial do cliente, pelo que o Routerly não pode conhecer o seu plano, região ou retenção. Apenas os modelos próprios deste router são elegíveis.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "Cada destino é verificado face aos requisitos acima usando as claims de privacidade declaradas na sua ligação ou modelo. Claims desconhecidas nunca satisfazem um requisito.",
+      "blockingTitle": "Nenhum destino é elegível.",
+      "blocking": "Guardado assim, o router recusa cada pedido com um erro (503). Declare as claims em falta nos destinos abaixo, ou relaxe os requisitos.",
+      "summary": "{{eligible}} de {{total}} destinos recebem pedidos.",
+      "otherExcluded": "{{count}} destino(s) excluído(s) com outra função (routing, guardrail, semantic intent) apenas perde essa função.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "Declarar claims"
     },
     "reason": {
       "retention_unknown": "Retenção desconhecida",

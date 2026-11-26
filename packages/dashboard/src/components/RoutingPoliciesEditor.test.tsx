@@ -88,7 +88,7 @@ describe('a policy type the editor has no form for (ROUT-894)', () => {
     const config = { mode: 'models', model: 'typesafe/jev-latest', minConfidence: 0.4 };
     const decision: PolicyItem = { internalId: mkPolicyId(), type: 'decision', enabled: true, config };
     render(<Harness initial={[decision, ctx()]} />);
-    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('switch'));
     expect(latest[0]).toEqual(decision);
   });
 });

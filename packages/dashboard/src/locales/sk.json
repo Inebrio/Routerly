@@ -50,7 +50,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "Môžete to zobraziť, ale nemôžete to zmeniť: vyžaduje sa oprávnenie {{permission}}.",
     "time": {
       "secondsAgo": "pred {{count}} sekundou",
       "secondsAgo_other": "pred {{count}} sekundami",
@@ -176,8 +176,8 @@
       "thisStepRunsOn": "Tento krok beží na",
       "defaultCheckpoint": "Predvolený kontrolný bod",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+        "notInstalled": "Nepovinná závislosť @huggingface/transformers nie je nainštalovaná na hostiteľovi služby. Tento krok nie je dostupný, kým nebude nainštalovaná a služba reštartovaná.",
+        "loadFailed": "Nepovinná závislosť je nainštalovaná, ale jej natívna knižnica sa nedá načítať na hostiteľovi služby (napríklad binárny súbor len pre glibc na Alpine image). Tento krok nie je na tomto hostiteľovi dostupný."
       },
       "checkpointAria": "Kontrolný bod LLMLingua-2",
       "checkpointsNote": "Kontrolné body na hostiteľovi služby. Sú zdieľané: každý router, ktorý si vyberie jeden, používa to isté sťahovanie.",
@@ -256,8 +256,8 @@
         "scoreInvalid": "Skóre kompakcie musí byť medzi 0 a 1."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "Blízko limitu od (použitý podiel 0–1)",
+        "penalty": "Pokuta blízko limitu (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Záložné modely",
@@ -347,11 +347,11 @@
       "injectionWarningBody": "Jedno alebo viac pravidiel vstrieknu svoju inštrukciu do systémovej výzvy odchádzajúcej požiadavky, takže tovar odoslaný poskytovateľovi je upravený. Neuskutočňuje sa žiadne ďalšie volanie modelu a nič sa nezablokuje; podávajúci model sám si vynucuje inštrukciu.",
       "streamingDisabledWarningTitle": "Streamovanie je zakázané pre tento smerovací modul",
       "streamingDisabledWarningBody": "Jedno alebo viac pravidiel je nakonfigurované na zablokovaní odpovedí (cieľ: odpoveď alebo oboje). Pretože musí byť celá odpoveď skontrolovaná pred rozhodnutím o blokovani, Routerly zadržiava odpoveď v plnom rozsahu pred vrátením klientovi. Streamovanie nie je dostupné, pokiaľ je aktívne pravidlo blokujúce odpoveď; klienti budú namiesto inkrementálnych kúskov dostávať úplnú odpoveď naraz.",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "piiMode": "Režim",
+      "piiModeRedact": "Cenzurovať",
+      "piiModeReversible": "Reverzibilné",
+      "piiModeRedactHint": "Zhodné údaje sú nahradené pevnou značkou a nie je možné ich obnoviť.",
+      "piiModeReversibleHint": "Zhodné údaje sú nahradené zástupcami ako [EMAIL_1]; odpoveď, ktorú dostanete, obsahuje pôvodné hodnoty. Mapovanie je uložené v pamäti len pre jedno požiadavku. Obrázky, zvuk a súbory sa neskenujú a routy Passthrough odmietajú požiadavku (422).",
       "invalidRegexLines": "Neplatný regex na riadku: {{lines}}",
       "policyN": "Politika {{n}}",
       "customPatterns": "Vlastné vzory (regex, jeden na riadok)",
@@ -4150,7 +4150,7 @@
       "fromProfile": "Z profilu",
       "fromProfileHint": "Priradený profil \"{{label}}\" pridáva tieto požiadavky. Sú zlúčené so samotným routerom: platí prísnejšia kombinácia.",
       "mergeNote": "Požiadavky routera a priradeného profilu sú zlúčené; platí prísnejšia.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "Cieľ, ktorý nesplní všetky požiadavky, nedostane žiadne požiadavky. Ak nie je žiadny cieľ oprávnený, router odpovie na každú požiadavku chybou (503). Pred uložením skontrolujte oprávnenosť nižšie."
     },
     "eligibility": {
       "title": "Spôsobilosť cieľa",
@@ -4178,13 +4178,13 @@
         "ranking-decision": "Zoradenie rozhodovacím modelom"
       },
       "passthrough": "Passthrough presmerovanie nikdy nie je oprávnené, kým sú aktívne požiadavky na súkromie: používa vlastné poverenia klienta, takže Routerly nevie jeho plán, región ani uchovávanie. Iba modely tohto routera sú oprávnené.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "Každý cieľ sa kontroluje voči vyššie uvedeným požiadavkám na základe vyhlásených súkromnostných nárokov na jeho pripojení alebo modeli. Neznáme nároky nikdy nesplnia požiadavku.",
+      "blockingTitle": "Žiadny cieľ nie je oprávnený.",
+      "blocking": "Uložené takto, router odmieta každú požiadavku s chybou (503). Vyhláste chýbajúce nároky na cieľoch nižšie alebo zmiernite požiadavky.",
+      "summary": "{{eligible}} z {{total}} cieľov prijíma požiadavky.",
+      "otherExcluded": "{{count}} vylúčených cieľov s inou rolou (routing, guardrail, semantic intent) stratí iba túto funkciu.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "Vyhlásiť nároky"
     },
     "reason": {
       "retention_unknown": "Neznáme uchovávanie",

@@ -50,7 +50,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "आप इसे देख सकते हैं लेकिन बदल नहीं सकते: इसके लिए {{permission}} अनुमति की आवश्यकता होती है।",
     "time": {
       "secondsAgo": "{{count}} सेकंड पहले",
       "secondsAgo_other": "{{count}} सेकंड पहले",
@@ -176,8 +176,8 @@
       "thisStepRunsOn": "यह चरण चलता है",
       "defaultCheckpoint": "डिफ़ॉल्ट चेकपॉइंट",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+        "notInstalled": "वैकल्पिक @huggingface/transformers निर्भरता सेवा होस्ट पर इंस्टॉल नहीं है। यह चरण तब तक उपलब्ध नहीं है जब तक इसे इंस्टॉल न किया जाए और सेवा पुनः शुरू न हो।",
+        "loadFailed": "वैकल्पिक निर्भरता इंस्टॉल है, लेकिन इसकी नेटिव लाइब्रेरी सेवा होस्ट पर लोड नहीं हो सकती (उदाहरण के लिए Alpine इमेज पर केवल glibc बाइनरी)। यह चरण इस होस्ट पर उपलब्ध नहीं है।"
       },
       "checkpointAria": "LLMLingua-2 चेकपॉइंट",
       "checkpointsNote": "सेवा होस्ट पर चेकपॉइंट। ये साझा किए जाते हैं: हर Router जो इसे चुनता है, वही डाउनलोड उपयोग करता है।",
@@ -256,8 +256,8 @@
         "scoreInvalid": "संकुचन अंक 0 और 1 के बीच होना चाहिए।"
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "सीमा के करीब (उपयोग की गई हिस्सेदारी 0–1)",
+        "penalty": "सीमा के करीब जुर्माना (0–1)"
       },
       "settings": {
         "fallbackModelIds": "फ़ॉलबैक मॉडल",
@@ -347,11 +347,11 @@
       "injectionWarningBody": "एक या अधिक नियम आउटगोइंग अनुरोध के सिस्टम प्रॉम्प्ट में अपना निर्देश इंजेक्ट करते हैं, इसलिए प्रदाता को भेजा गया पेलोड संशोधित होता है। कोई अतिरिक्त मॉडल कॉल नहीं किया जाता है और कुछ भी अवरुद्ध नहीं है; सेवा प्रदान करने वाला मॉडल स्वयं निर्देश को लागू करता है।",
       "streamingDisabledWarningTitle": "इस राउटर के लिए स्ट्रीमिंग अक्षम है",
       "streamingDisabledWarningBody": "एक या अधिक नियम प्रतिक्रियाओं (लक्ष्य: प्रतिक्रिया या दोनों) को ब्लॉक करने के लिए कॉन्फ़िगर किए गए हैं। पूर्ण प्रतिक्रिया का निरीक्षण करने से पहले एक अवरोधन निर्णय किया जा सकता है, Routerly प्रतिक्रिया को पूर्ण रूप में रखता है इससे पहले कि इसे क्लाइंट को वापस करे। जब तक कोई प्रतिक्रिया-अवरोधन नियम सक्रिय है, स्ट्रीमिंग उपलब्ध नहीं है; क्लाइंट को पूर्ण प्रतिक्रिया बजाय वर्धमान चंक्स के बजाय एक बार में प्राप्त होगी।",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "piiMode": "मोड",
+      "piiModeRedact": "छुपाएं",
+      "piiModeReversible": "पलटने योग्य",
+      "piiModeRedactHint": "मेल खाते को एक निश्चित लेबल से बदला जाता है और इसे पुनः प्राप्त नहीं किया जा सकता।",
+      "piiModeReversibleHint": "मेल खातों को [EMAIL_1] जैसे प्लेसहोल्डरों से बदला जाता है; आपको जो उत्तर मिलता है उसमें मूल मान वापस होते हैं। मैपिंग केवल एक अनुरोध के लिए मेमोरी में रहती है। छवियां, ऑडियो और फ़ाइलें स्कैन नहीं की जातीं, और शाब्दिक Passthrough маршруट अनुरोध को अस्वीकार करते हैं (422)।",
       "invalidRegexLines": "पंक्ति में अमान्य regex: {{lines}}",
       "policyN": "नीति {{n}}",
       "customPatterns": "कस्टम पैटर्न (regex, प्रति पंक्ति एक)",
@@ -4150,7 +4150,7 @@
       "fromProfile": "प्रोफ़ाइल से",
       "fromProfileHint": "बंधी हुई प्रोफ़ाइल \"{{label}}\" ये आवश्यकताएँ जोड़ती है। इन्हें राउटर की अपनी आवश्यकताओं के साथ मिलाया जाता है: सबसे कड़ा संयोजन लागू होता है।",
       "mergeNote": "राउटर और उसकी बंधी हुई प्रोफ़ाइल की आवश्यकताएँ मिलाई जाती हैं; सबसे कड़ी लागू होती है।",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "जो गंतव्य हर आवश्यकता को पूरा नहीं करता, उसे कोई अनुरोध प्राप्त नहीं होते। यदि कोई गंतव्य पात्र नहीं है, तो router हर अनुरोध का उत्तर त्रुटि (503) के साथ देता है। सहेजने से पहले पात्रता नीचे जांचें।"
     },
     "eligibility": {
       "title": "गंतव्य पात्रता",
@@ -4178,13 +4178,13 @@
         "ranking-decision": "निर्णय मॉडल से रैंकिंग"
       },
       "passthrough": "जब गोपनीयता आवश्यकताएँ सक्रिय हों तो Passthrough फॉरवर्ड कभी पात्र नहीं होता: यह ग्राहक के अपने क्रेडेंशियल का उपयोग करता है, इसलिए Routerly इसकी योजना, क्षेत्र या प्रतिधारण नहीं जान सकता। केवल इस राउटर के अपने मॉडल पात्र हैं।",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "प्रत्येक गंतव्य को ऊपर की आवश्यकताओं के खिलाफ इसके कनेक्शन या मॉडल पर घोषित गोपनीयता दावों के अनुसार जांचा जाता है। अज्ञात दावे कभी भी कोई आवश्यकता पूरी नहीं करते।",
+      "blockingTitle": "कोई गंतव्य पात्र नहीं है।",
+      "blocking": "ऐसे सहेजे जाने पर, router हर अनुरोध को त्रुटि (503) के साथ अस्वीकार करता है। नीचे दिए गए गंतव्यों पर गायब दावों को घोषित करें, या आवश्यकताओं को कमजोर करें।",
+      "summary": "{{total}} में से {{eligible}} गंतव्य अनुरोध प्राप्त करते हैं।",
+      "otherExcluded": "{{count}} अन्य भूमिका (routing, guardrail, semantic intent) वाले बहिष्कृत गंतव्य केवल उस फ़ंक्शन को खो देते हैं।",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "दावे घोषित करें"
     },
     "reason": {
       "retention_unknown": "प्रतिधारण अज्ञात",

@@ -50,7 +50,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "Maaari mo itong tingnan ngunit hindi mababago: nangangailangan ito ng {{permission}} na pahintulot.",
     "time": {
       "secondsAgo": "{{count}} segundo ang nakalipas",
       "secondsAgo_other": "{{count}} segundo ang nakalipas",
@@ -176,8 +176,8 @@
       "thisStepRunsOn": "Tumatakbo ang hakbang na ito sa",
       "defaultCheckpoint": "Default na checkpoint",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+        "notInstalled": "Hindi naka-install ang opsyonal na @huggingface/transformers dependency sa service host. Hindi magagamit ang hakbang na ito hanggang mai-install ito at ma-restart ang serbisyo.",
+        "loadFailed": "Naka-install ang opsyonal na dependency, ngunit hindi ma-load ang native library nito sa service host (halimbawa, glibc-only binary sa Alpine image). Hindi magagamit ang hakbang na ito sa host na ito."
       },
       "checkpointAria": "LLMLingua-2 checkpoint",
       "checkpointsNote": "Mga checkpoint sa host ng serbisyo. Sila ay pinagsasaluhan: bawat router na pumipili ay gumagamit ng parehong pag-download.",
@@ -256,8 +256,8 @@
         "scoreInvalid": "Dapat nasa pagitan ng 0 at 1 ang iskor ng pag-compact."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "Malapit sa limitasyon mula sa (ginamit na bahagi 0–1)",
+        "penalty": "Parusa malapit sa limitasyon (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Mga fallback model",
@@ -283,8 +283,8 @@
         "onExhausted": "Kapag naubos ang libreng quota",
         "onExhaustedHint": "Kapag naubos na ang libreng quota, susubukan lang ang modelo kung walang ibang available.",
         "exclude": "Gamitin lang bilang huling opsyon",
-        "base": "Base score",
-        "baseScore": "Base score (0–1)"
+        "base": "Pangunahing puntos",
+        "baseScore": "Pangunahing puntos (0–1)"
       },
       "modelPreference": {
         "whenClientPicks": "Kapag pumili ng modelo ang client",
@@ -347,11 +347,11 @@
       "injectionWarningBody": "Isa o higit pang rule ang nagtuturok ng kanilang tagubilin sa system prompt ng papalabas na request, kaya binago ang payload na ipinapadala sa provider. Walang karagdagang model call ang gagawin at walang hinaharang; ang naghahatid na model ang mismong nagpapatupad ng tagubilin.",
       "streamingDisabledWarningTitle": "Naka-disable ang streaming para sa router na ito",
       "streamingDisabledWarningBody": "Isa o higit pang rule ang nakakonfigure upang hadlangan ang mga response (target: response o pareho). Dahil kailangang suriin nang buo ang buong response bago gumawa ng desisyon sa pagharang, hinahawakan ng Routerly ang response sa kabuuan bago ito ibalik sa client. Hindi available ang streaming habang aktibo ang isang rule na humaharang sa response; makakatanggap ang mga client ng kumpletong response nang sabay-sabay sa halip na paunti-unti.",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "piiMode": "Paraan",
+      "piiModeRedact": "Itago",
+      "piiModeReversible": "Mabaliktad",
+      "piiModeRedactHint": "Ang mga tugma ay pinapalitan ng isang nakapirming label at hindi maaaring maibalik.",
+      "piiModeReversibleHint": "Ang mga tugma ay pinapalitan ng mga placeholder tulad ng [EMAIL_1]; ang sagot na matatanggap mo ay may orihinal na mga halaga pabalik. Ang mapping ay nananatili sa memorya para sa isang kahilingan lamang. Hindi sinusuri ang mga larawan, audio, at mga file, at tinatanggihan ng verbatim pass-through routes ang kahilingan (422).",
       "invalidRegexLines": "Di-wastong regex sa linya: {{lines}}",
       "policyN": "Patakaran {{n}}",
       "customPatterns": "Pasadyang mga pattern (regex, isa sa bawat linya)",
@@ -3518,7 +3518,7 @@
       "noMessages": "Walang mensahe pa.",
       "debugTurns": "Debug ({{count}} turn)",
       "debugTurns_other": "Debug ({{count}} turn)",
-      "guardrailTokensTitle": "Guardrail judge tokens",
+      "guardrailTokensTitle": "Mga token ng guardrail judge",
       "stop": "Ihinto",
       "inputPlaceholder": "Ipadala ang parehong mensahe sa dalawang model..."
     }
@@ -4150,7 +4150,7 @@
       "fromProfile": "Mula sa profile",
       "fromProfileHint": "Idinadagdag ng naka-bind na profile na \"{{label}}\" ang mga pangangailangan na ito. Pinagsasama ito sa router mismo: ang pinakamahigpit na kumbinasyon ang umiiral.",
       "mergeNote": "Pinagsasama ang mga pangangailangan ng router at ng naka-bind na profile nito; ang pinakamahigpit ang umiiral.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "Ang isang destinasyon na hindi natutugunan ang bawat kahilingan ay hindi tumatanggap ng mga kahilingan. Kung walang karapat-dapat na destinasyon, sinasagot ng router ang bawat kahilingan na may error (503). Suriin muna ang pagiging karapat-dapat sa ibaba bago mag-save."
     },
     "eligibility": {
       "title": "Karapat-dapat na destinasyon",
@@ -4178,13 +4178,13 @@
         "ranking-decision": "Pagraranggo gamit ang modelo ng pagpapasya"
       },
       "passthrough": "Ang Passthrough forward ay hindi kailanman karapat-dapat habang aktibo ang mga kinakailangan sa privacy: ginagamit nito ang sariling kredensyal ng kliyente, kaya't hindi malalaman ng Routerly ang plano, rehiyon o pagpapanatili nito. Tanging ang sariling mga modelo ng router na ito ang karapat-dapat.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "Sinusuri ang bawat destinasyon laban sa mga kahilingang nasa itaas gamit ang privacy claims na dinideklara sa koneksyon o model nito. Hindi kailanman natutugunan ng mga hindi kilalang claim ang kinakailangan.",
+      "blockingTitle": "Walang karapat-dapat na destinasyon.",
+      "blocking": "Naka-save nang ganito, tinatanggihan ng router ang bawat kahilingan na may error (503). Ideklara ang mga nawawalang claim sa mga destinasyon sa ibaba, o paluwagin ang mga kahilingan.",
+      "summary": "{{eligible}} sa {{total}} na mga destinasyon ang tumatanggap ng mga kahilingan.",
+      "otherExcluded": "{{count}} na mga destinasyong hindi kasama sa isa pang tungkulin (routing, guardrail, semantic intent) ay nawawalan lamang ng tungkuling iyon.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "Ideklara ang mga claim"
     },
     "reason": {
       "retention_unknown": "Hindi alam ang pagpapanatili",

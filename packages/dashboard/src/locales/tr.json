@@ -50,7 +50,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "Bunu görüntüleyebilirsiniz ancak değiştiremezsiniz: bu işlem için {{permission}} izni gereklidir.",
     "time": {
       "secondsAgo": "{{count}} saniye önce",
       "secondsAgo_other": "{{count}} saniye önce",
@@ -176,8 +176,8 @@
       "thisStepRunsOn": "Bu adım şu üzerinde çalışır",
       "defaultCheckpoint": "Varsayılan kontrol noktası",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+        "notInstalled": "İsteğe bağlı @huggingface/transformers bağımlılığı hizmet sunucusunda yüklü değil. Bu adım, yüklenip hizmet yeniden başlatılana kadar kullanılamaz.",
+        "loadFailed": "İsteğe bağlı bağımlılık yüklendi, ancak yerel kütüphanesi hizmet sunucusunda yüklenemiyor (örneğin Alpine görüntüsünde yalnızca glibc ikili dosyası). Bu adım bu sunucuda kullanılamaz."
       },
       "checkpointAria": "LLMLingua-2 kontrol noktası",
       "checkpointsNote": "Hizmet sunucusundaki kontrol noktaları. Paylaşımlıdır: her router birini seçerse aynı indirmeyi kullanır.",
@@ -256,8 +256,8 @@
         "scoreInvalid": "Birleştirme puanı 0 ile 1 arasında olmalıdır."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "Sınıra yakın (kullanılan pay 0–1)",
+        "penalty": "Sınıra yakın ceza (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Yedek modeller",
@@ -347,11 +347,11 @@
       "injectionWarningBody": "Bir veya daha fazla kural, talimatlı giden isteğin sistem istemine enjekte eder, bu nedenle sağlayıcıya gönderilen yük değiştirilir. Ek model çağrısı yapılmaz ve hiçbir şey engellenmez; servis modeli talimatı kendi uygular.",
       "streamingDisabledWarningTitle": "Bu yönlendirici için akış devre dışı bırakıldı",
       "streamingDisabledWarningBody": "Bir veya daha fazla kural yanıtları bloklayacak şekilde yapılandırılmıştır (hedef: yanıt veya her ikisi). Tüm yanıtın engelleme kararından önce denetlenmesi gerektiğinden, Routerly, istemciye döndürmeden önce yanıtı tam olarak tutar. Yanıt bloklayan bir kural etkin olsa da akış kullanılamaz; istemciler tam yanıtı tek seferde almak yerine artımlı parçalar halinde alırlar.",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "piiMode": "Mod",
+      "piiModeRedact": "Sansürle",
+      "piiModeReversible": "Tersinir",
+      "piiModeRedactHint": "Eşleşmeler sabit bir etiketle değiştirilir ve geri alınamaz.",
+      "piiModeReversibleHint": "Eşleşmeler [EMAIL_1] gibi yer tutucularla değiştirilir; aldığınız cevap orijinal değerleri içerir. Eşleme yalnızca bir istek süresince bellekte saklanır. Görüntüler, ses ve dosyalar taranmaz ve kelimesi kelimesine Passthrough rotaları isteği reddeder (422).",
       "invalidRegexLines": "Satırda geçersiz regex: {{lines}}",
       "policyN": "Politika {{n}}",
       "customPatterns": "Özel desenler (regex, satır başına bir)",
@@ -4150,7 +4150,7 @@
       "fromProfile": "Profilden",
       "fromProfileHint": "Bağlı \"{{label}}\" profili bu gereklilikleri ekler. Bunlar Routerly'nin kendi gereksinimleri ile birleştirilir: en katı kombinasyon geçerlidir.",
       "mergeNote": "Routerly'nin ve bağlı profilinin gereksinimleri birleştirilir; en katı olan uygulanır.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "Her gereksinimi karşılamayan hedef hiç istek almaz. Uygun hedef yoksa router her isteğe hata ile (503) cevap verir. Kaydetmeden önce uygunluğu aşağıda kontrol edin."
     },
     "eligibility": {
       "title": "Hedef uygunluğu",
@@ -4170,7 +4170,7 @@
       "loading": "Uygunluk yükleniyor...",
       "role": {
         "candidate": "Aday",
-        "routing-llm": "Routing LLM",
+        "routing-llm": "Yönlendirme LLM'si",
         "guardrail": "Guardrail",
         "semantic-intent": "Anlamsal niyet",
         "call-config": "Çağrı yapılandırması",
@@ -4178,13 +4178,13 @@
         "ranking-decision": "Karar modeliyle sıralama"
       },
       "passthrough": "Passthrough iletimi, gizlilik gereksinimleri etkinken asla uygun değildir: istemcinin kendi kimlik bilgilerini kullanır, bu nedenle Routerly planını, bölgesini veya saklama bilgisini bilemez. Sadece bu routerın kendi modelleri uygundur.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "Her hedef, bağlantısında veya modelinde beyan edilen gizlilik hakları kullanılarak yukarıdaki gereksinimlere karşı kontrol edilir. Bilinmeyen haklar asla bir gereksinimi karşılamaz.",
+      "blockingTitle": "Hiçbir hedef uygunda değil.",
+      "blocking": "Böyle kaydedildiğinde, router her isteği hata ile (503) reddeder. Aşağıdaki hedeflerde eksik hak beyan edin ya da gereksinimleri gevşetin.",
+      "summary": "{{total}} hedeften {{eligible}} tanesi istek alır.",
+      "otherExcluded": "{{count}} başka işlevi olmayan (yönlendirme, koruyucu, semantik amaç) farklı roldeki hariç tutulmuş hedef yalnızca o işlevi kaybeder.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "Hakları beyan et"
     },
     "reason": {
       "retention_unknown": "Saklama süresi bilinmiyor",

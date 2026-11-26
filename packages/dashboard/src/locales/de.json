@@ -50,7 +50,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "Sie können dies ansehen, aber nicht ändern: Es erfordert die Berechtigung {{permission}}.",
     "time": {
       "secondsAgo": "vor {{count}} Sekunde",
       "secondsAgo_other": "vor {{count}} Sekunden",
@@ -176,8 +176,8 @@
       "thisStepRunsOn": "Dieser Schritt läuft auf",
       "defaultCheckpoint": "Standard-Checkpoint",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+        "notInstalled": "Die optionale @huggingface/transformers Abhängigkeit ist auf dem Service-Host nicht installiert. Dieser Schritt ist erst verfügbar, wenn sie installiert und der Service neu gestartet wurde.",
+        "loadFailed": "Die optionale Abhängigkeit ist installiert, aber ihre native Bibliothek kann auf dem Service-Host nicht geladen werden (zum Beispiel eine glibc-only Binärdatei in einem Alpine-Image). Dieser Schritt ist auf diesem Host nicht verfügbar."
       },
       "checkpointAria": "LLMLingua-2 Checkpoint",
       "checkpointsNote": "Checkpoints auf dem Service-Host. Sie werden geteilt: Jeder Router, der einen auswählt, verwendet denselben Download.",
@@ -256,8 +256,8 @@
         "scoreInvalid": "Der Kompaktierungswert muss zwischen 0 und 1 liegen."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "Nahe am Limit (genutzter Anteil 0–1)",
+        "penalty": "Strafe nahe Limit (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Fallback-Modelle",
@@ -347,11 +347,11 @@
       "injectionWarningBody": "Eine oder mehrere Regeln injizieren ihre Anweisung in den System-Prompt der ausgehenden Anfrage, wodurch die an den Anbieter gesendete Payload verändert wird. Es wird kein zusätzlicher Modellaufruf ausgeführt und nichts wird blockiert; das ausliefernde Modell setzt die Anweisung selbst durch.",
       "streamingDisabledWarningTitle": "Streaming für diesen Router deaktiviert",
       "streamingDisabledWarningBody": "Eine oder mehrere Regeln sind so konfiguriert, dass sie Antworten blockieren (Ziel: Antwort oder beides). Da die gesamte Antwort geprüft werden muss, bevor eine Blockierentscheidung getroffen werden kann, hält Routerly die Antwort vollständig zurück, bevor sie an den Client zurückgegeben wird. Streaming ist nicht verfügbar, während eine antwortblockierende Regel aktiv ist; Clients erhalten die vollständige Antwort auf einmal statt in inkrementellen Blöcken.",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "piiMode": "Modus",
+      "piiModeRedact": "Schwärzen",
+      "piiModeReversible": "Umkehrbar",
+      "piiModeRedactHint": "Übereinstimmungen werden durch ein festes Label ersetzt und können nicht wiederhergestellt werden.",
+      "piiModeReversibleHint": "Übereinstimmungen werden durch Platzhalter wie [EMAIL_1] ersetzt; die Antwort, die Sie erhalten, enthält die Originalwerte zurück. Die Zuordnung wird nur für eine Anfrage im Speicher gehalten. Bilder, Audio und Dateien werden nicht gescannt, und Passthrough-Routen verweigern die Anfrage (422).",
       "invalidRegexLines": "Ungültiger Regex in Zeile(n): {{lines}}",
       "policyN": "Richtlinie {{n}}",
       "customPatterns": "Eigene Muster (Regex, eins pro Zeile)",
@@ -4150,7 +4150,7 @@
       "fromProfile": "Aus Profil",
       "fromProfileHint": "Das gebundene Profil \"{{label}}\" fügt diese Anforderungen hinzu. Sie werden mit den eigenen des Routers zusammengeführt: Die strengste Kombination gilt.",
       "mergeNote": "Anforderungen des Routers und des gebundenen Profils werden zusammengeführt; die strengste gilt.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "Ein Ziel, das nicht alle Anforderungen erfüllt, erhält keine Anfragen. Wenn kein Ziel berechtigt ist, beantwortet der Router jede Anfrage mit einem Fehler (503). Überprüfen Sie die Berechtigung unten, bevor Sie speichern."
     },
     "eligibility": {
       "title": "Zielberechtigung",
@@ -4178,13 +4178,13 @@
         "ranking-decision": "Ranking per Entscheidungsmodell"
       },
       "passthrough": "Passthrough forward ist niemals berechtigt, solange Datenschutzanforderungen aktiv sind: Es verwendet die eigenen Anmeldeinformationen des Clients, daher kann Routerly nicht seinen Plan, seine Region oder seine Aufbewahrung kennen. Nur die eigenen Modelle dieses Routers sind berechtigt.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "Jedes Ziel wird anhand der oben genannten Anforderungen geprüft, basierend auf den auf seiner Verbindung oder seinem Modell deklarierten Datenschutzansprüchen. Unbekannte Ansprüche erfüllen niemals eine Anforderung.",
+      "blockingTitle": "Kein Ziel ist berechtigt.",
+      "blocking": "So gespeichert lehnt der Router jede Anfrage mit einem Fehler (503) ab. Erklären Sie die fehlenden Ansprüche für die untenstehenden Ziele oder lockern Sie die Anforderungen.",
+      "summary": "{{eligible}} von {{total}} Zielen erhalten Anfragen.",
+      "otherExcluded": "{{count}} ausgeschlossenes Ziel mit einer anderen Rolle (Routing, Guardrail, semantische Absicht) verliert nur diese Funktion.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "Ansprüche deklarieren"
     },
     "reason": {
       "retention_unknown": "Aufbewahrung unbekannt",

@@ -1006,7 +1006,7 @@ export function TestPage() {
                       value={systemPrompt} onChange={e => setSystemPrompt(e.target.value)} />
                   </div>
                 )}
-                <div style={{ padding: '6px 16px 10px', display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+                <div className="playground-params" style={{ padding: '6px 16px 10px', display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     <label style={{ fontSize: '0.75rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{t('playground.model')}</label>
                     <SearchableSelect
@@ -1025,12 +1025,12 @@ export function TestPage() {
                     checked={streamingDisabled ? false : streamEnabled}
                     disabled={streamingDisabled}
                     onChange={setStreamEnabled}
-                    label={<>
+                    label={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, whiteSpace: 'nowrap' }}>
                       {t('playground.stream')}
                       {streamingDisabled && (
-                        <AlertTriangle size={12} style={{ color: 'var(--warning)', marginInlineStart: 5 }} aria-label={t('playground.streamingDisabled.ariaLabel')} />
+                        <AlertTriangle size={12} style={{ color: 'var(--warning)' }} aria-label={t('playground.streamingDisabled.ariaLabel')} />
                       )}
-                    </>}
+                    </span>}
                   />
                   {messages.length > 0 && (
                     <button type="button" className="btn btn-secondary btn-sm" style={{ marginInlineStart: 'auto' }} onClick={() => { setMessages([]); setShowRaw({}); setDebugTraceHistory([]); }}>{t('playground.clear')}</button>

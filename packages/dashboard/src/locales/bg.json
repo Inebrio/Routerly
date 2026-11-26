@@ -347,9 +347,9 @@
       "injectionWarningBody": "Едно или повече правила инжектират инструкцията си в системния промпт на изходящата заявка, така че съдържанието, изпратено до доставчика, е модифицирано. Не се прави допълнителен модел на извикване и нищо не се блокира; обслужващият модел сам изпълнява инструкцията.",
       "streamingDisabledWarningTitle": "Поточното предаване е деактивирано за този рутер",
       "streamingDisabledWarningBody": "Едно или повече правила са конфигурирани да блокират отговори (цел: отговор или и двете). Тъй като целият отговор трябва да бъде проверен, преди да се вземе решение за блокиране, Routerly задържа целия отговор, преди да го върне на клиента. Поточно предаване не е налично, докато е активно правило за блокиране на отговори; клиентите ще получат пълния отговор наведнъж, вместо на постепенни части.",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
+      "piiMode": "Режим",
+      "piiModeRedact": "Маскиране",
+      "piiModeReversible": "Обратим",
       "piiModeRedactHint": "Съвпаденията се заменят с фиксиран етикет и не могат да бъдат възстановени.",
       "piiModeReversibleHint": "Съвпаденията се заменят с маркери като [EMAIL_1]; получавате обратно оригиналните стойности. Препратката се съхранява в памет за една заявка. Изображения, аудио и файлове не се сканират, а verbatim pass-through маршрути отказват заявката (422).",
       "invalidRegexLines": "Невалиден regex на ред: {{lines}}",
@@ -4149,7 +4149,7 @@
       "fromProfile": "От профил",
       "fromProfileHint": "Свързаният профил \"{{label}}\" добавя тези изисквания. Те се сливат със собствени на Routerly: прилага се най-строгото.",
       "mergeNote": "Изискванията на Routerly и свързания му профил се сливат; прилага се най-строгото.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "Местоназначение, което не отговаря на всички изисквания, не получава заявки. Ако няма подходящо местоназначение, рутерът връща грешка (503) за всяка заявка. Проверете допустимостта по-долу преди запис."
     },
     "eligibility": {
       "title": "Право за използване на дестинация",
@@ -4177,13 +4177,13 @@
         "ranking-decision": "Класиране с модел за решения"
       },
       "passthrough": "Passthrough препращането никога не е допустимо докато изискванията за поверителност са активни: то използва собствения идентификатор на клиента, затова Routerly не може да знае неговия план, регион или задържане. Само собствените модели на този Router са допустими.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "Всяко местоназначение се проверява спрямо горните изисквания, използвайки декларациите за поверителност, посочени в връзката или модела. Непознатите претенции никога не удовлетворяват изискване.",
+      "blockingTitle": "Няма подходящо местоназначение.",
+      "blocking": "Запазено така, рутерът отказва всяка заявка с грешка (503). Декларирайте липсващите претенции за местоназначенията по-долу или отслабете изискванията.",
+      "summary": "{{eligible}} от {{total}} местоназначения получават заявки.",
+      "otherExcluded": "{{count}} изключени местоназначения с друга роля (routing, guardrail, semantic intent) губят само тази функция.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "Декларирай претенции"
     },
     "reason": {
       "retention_unknown": "Задържането е неизвестно",

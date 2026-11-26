@@ -50,7 +50,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "Ви можете переглядати це, але не змінювати: для цього потрібен дозвіл {{permission}}.",
     "time": {
       "secondsAgo": "{{count}} секунду тому",
       "secondsAgo_other": "{{count}} секунд тому",
@@ -176,8 +176,8 @@
       "thisStepRunsOn": "Цей крок запускається на",
       "defaultCheckpoint": "Контрольна точка за замовчуванням",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+        "notInstalled": "Необов’язкова залежність @huggingface/transformers не встановлена на хості сервісу. Цей крок недоступний, доки вона не буде встановлена та сервіс не буде перезапущено.",
+        "loadFailed": "Необов’язкова залежність встановлена, але її нативна бібліотека не може бути завантажена на хості сервісу (наприклад, бінарний файл лише для glibc у образі Alpine). Цей крок недоступний на цьому хості."
       },
       "checkpointAria": "контрольна точка LLMLingua-2",
       "checkpointsNote": "Контрольні точки на хості сервісу. Вони спільні: кожен router, що їх вибирає, використовує те саме завантаження.",
@@ -256,8 +256,8 @@
         "scoreInvalid": "Оцінка ущільнення має бути між 0 та 1."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "Поблизу ліміту від (використана частка 0–1)",
+        "penalty": "Штраф поблизу ліміту (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Резервні моделі",
@@ -347,11 +347,11 @@
       "injectionWarningBody": "Одне або більше правил впорскують свою інструкцію в системну підказку вихідного запиту, тому корисне навантаження, надіслане постачальнику, змінено. Додатковий виклик моделі не здійснюється, і ніщо не блокується; модель, яка обслуговує, самостійно застосовує інструкцію.",
       "streamingDisabledWarningTitle": "Потокова передача відключена для цього маршрутизатора",
       "streamingDisabledWarningBody": "Одне або більше правил налаштовані на блокування відповідей (ціль: відповідь або обидві). Оскільки вся відповідь повинна бути проінспектована перед прийняттям рішення про блокування, Routerly утримує відповідь повністю перед поверненням її клієнту. Потокова передача недоступна, коли активно правило блокування відповідей; клієнти отримуватимуть повну відповідь за один раз замість поступових фрагментів.",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "piiMode": "Режим",
+      "piiModeRedact": "Маскувати",
+      "piiModeReversible": "Зворотний",
+      "piiModeRedactHint": "Відповідності замінюються на фіксовану позначку і не можуть бути відновлені.",
+      "piiModeReversibleHint": "Відповідності замінюються на заповнювачі, такі як [EMAIL_1]; відповідь, яку ви отримуєте, містить оригінальні значення. Відповідність зберігається в пам’яті лише для одного запиту. Зображення, аудіо та файли не скануються, а маршрути Passthrough з verbatim відмовляють у запиті (422).",
       "invalidRegexLines": "Недійсний регулярний вираз у рядку: {{lines}}",
       "policyN": "Політика {{n}}",
       "customPatterns": "Користувацькі шаблони (регекс, один на рядок)",
@@ -4150,7 +4150,7 @@
       "fromProfile": "З профілю",
       "fromProfileHint": "Пов’язаний профіль «{{label}}» додає ці вимоги. Вони об’єднуються з власними вимогами роутера: застосовується найсуворіше поєднання.",
       "mergeNote": "Вимоги роутера та пов’язаного профілю об’єднуються; застосовується найсуворіша.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "Призначення, що не відповідає кожній вимозі, не отримує запити. Якщо жодне призначення не є придатним, роутер відповідає на всі запити помилкою (503). Перевірте відповідність нижче перед збереженням."
     },
     "eligibility": {
       "title": "Право на призначення",
@@ -4178,13 +4178,13 @@
         "ranking-decision": "Ранжування моделлю рішень"
       },
       "passthrough": "Переспрямування Passthrough ніколи не підходить, коли активні вимоги конфіденційності: використовується власний обліковий запис клієнта, тому Routerly не може знати його план, регіон або період збереження. Лише власні моделі цього роутера є придатними.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "Кожне призначення перевіряється на відповідність вищезазначеним вимогам за допомогою приватних заяв на його підключенні або моделі. Невідомі вимоги ніколи не задовольняють вимогу.",
+      "blockingTitle": "Жодне призначення не є придатним.",
+      "blocking": "Збережено так, роутер відмовляє у кожному запиті з помилкою (503). Заявіть відсутні вимоги на призначеннях нижче або послабте вимоги.",
+      "summary": "{{eligible}} із {{total}} призначень отримують запити.",
+      "otherExcluded": "{{count}} виключене(их) призначення(нь) з іншою роллю (routing, guardrail, semantic intent) втрачають лише цю функцію.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "Заявити вимоги"
     },
     "reason": {
       "retention_unknown": "Зберігання невідоме",

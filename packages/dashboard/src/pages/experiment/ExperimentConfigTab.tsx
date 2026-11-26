@@ -157,7 +157,7 @@ export function ExperimentConfigTab() {
   const readOnly = !canManage;
 
   return (
-    <form onSubmit={handleSubmit} className="stack">
+    <form onSubmit={handleSubmit}>
       {readOnly && <div className="form-note" role="note">{t('common.readOnlyNotice', { permission: 'experiments:manage' })}</div>}
       {err && <div className="form-error" role="alert">{err}</div>}
       {saved && (
@@ -219,7 +219,7 @@ export function ExperimentConfigTab() {
           columns={[
             { label: t('experiments.config.variants.columns.router'), width: 'minmax(180px, 2fr)' },
             { label: t('experiments.config.variants.columns.label'), width: 'minmax(120px, 1fr)' },
-            ...(rotation === 'weighted' ? [{ label: t('experiments.config.variants.columns.weight'), width: 'minmax(100px, 120px)' }] : []),
+            ...(rotation === 'weighted' ? [{ label: t('experiments.config.variants.columns.weight'), width: 'minmax(130px, 150px)' }] : []),
           ]}
           emptyTitle={t('experiments.config.variants.empty')}
           removeLabel={t('experiments.config.variants.remove')}
@@ -241,15 +241,15 @@ export function ExperimentConfigTab() {
                 onChange={e => setVariant(i, { name: e.target.value })}
               />,
               ...(rotation === 'weighted' ? [(
-                <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <input
                     className="form-input" type="number" min={0} step="any" value={v.weight} disabled={readOnly}
                     aria-label={t('experiments.config.variants.weightAriaLabel', { index: i + 1 })} placeholder={t('experiments.config.variants.weightPlaceholder')}
                     onChange={e => setVariant(i, { weight: e.target.value })}
                   />
-                  <div className="form-hint" style={{ textAlign: 'end' }}>
+                  <span className="form-hint" style={{ margin: 0, minWidth: '4ch', textAlign: 'end' }}>
                     {shares[i] !== undefined ? `${Math.round(shares[i]! * 100)}%` : ''}
-                  </div>
+                  </span>
                 </div>
               )] : []),
             ],

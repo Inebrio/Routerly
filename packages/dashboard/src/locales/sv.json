@@ -50,7 +50,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "Du kan visa detta men inte ändra det: det kräver {{permission}}-behörighet.",
     "time": {
       "secondsAgo": "{{count}} sekund sedan",
       "secondsAgo_other": "{{count}} sekunder sedan",
@@ -176,10 +176,10 @@
       "thisStepRunsOn": "Denna steg körs på",
       "defaultCheckpoint": "Standardkontrollpunkt",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+        "notInstalled": "Det valfria @huggingface/transformers-biblioteket är inte installerat på tjänstvärden. Detta steg är otillgängligt tills det är installerat och tjänsten har startats om.",
+        "loadFailed": "Det valfria beroendet är installerat, men dess inbyggda bibliotek kan inte laddas på tjänstvärden (t.ex. en glibc-endast binär i en Alpine-miljö). Detta steg är otillgängligt på denna värd."
       },
-      "checkpointAria": "LLMLingua-2 checkpoint",
+      "checkpointAria": "LLMLingua-2 kontrollpunkt",
       "checkpointsNote": "Checkpoints på tjänstvärden. De delas: varje router som väljer en använder samma nedladdning.",
       "defaultBadge": "standard",
       "download": "Ladda ner",
@@ -256,8 +256,8 @@
         "scoreInvalid": "Kompakteringspoängen måste vara mellan 0 och 1."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "Närapå gräns från (använd andel 0–1)",
+        "penalty": "Straff nära gräns (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Reservmodeller",
@@ -347,11 +347,11 @@
       "injectionWarningBody": "En eller flera regler injicerar sin instruktion i den utgående förfrågningens systemprompt, så lasten som skickas till providern modifieras. Inget ytterligare modellsamtal görs och ingenting blockeras; servingsmodellen tillämpar instruktionen själv.",
       "streamingDisabledWarningTitle": "Streaming inaktiverad för denna router",
       "streamingDisabledWarningBody": "En eller flera regler är konfigurerade för att blockera svar (mål: svar eller båda). Eftersom hela svaret måste inspekteras innan ett blockeringsbeslut kan fattas, håller Routerly svaret i sin helhet före det returneras till klienten. Streaming är inte tillgängligt medan en svarblockeringsregel är aktiv; klienter får det kompletta svaret på en gång istället för i inkrementella bitar.",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "piiMode": "Läge",
+      "piiModeRedact": "Dölja",
+      "piiModeReversible": "Omvändbar",
+      "piiModeRedactHint": "Matchningar ersätts med en fast etikett och kan inte återställas.",
+      "piiModeReversibleHint": "Matchningar ersätts med platshållare som [EMAIL_1]; svaret du får innehåller de ursprungliga värdena återställda. Mappningen finns i minnet endast för en förfrågan. Bilder, ljud och filer skannas inte, och rutter med ordagrann Passthrough vägrar förfrågan (422).",
       "invalidRegexLines": "Ogiltigt regex på rad: {{lines}}",
       "policyN": "Policy {{n}}",
       "customPatterns": "Anpassade mönster (regex, ett per rad)",
@@ -4150,7 +4150,7 @@
       "fromProfile": "Från profil",
       "fromProfileHint": "Den bundna profilen \"{{label}}\" lägger till dessa krav. De sammanslås med routerns egna: den striktaste kombinationen gäller.",
       "mergeNote": "Krav från routern och dess bundna profil sammanslås; det striktaste gäller.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "En destination som inte uppfyller alla krav får inga förfrågningar. Om ingen destination är behörig svarar router varje förfrågan med ett fel (503). Kontrollera behörigheten nedan innan du sparar."
     },
     "eligibility": {
       "title": "Destinationens behörighet",
@@ -4178,13 +4178,13 @@
         "ranking-decision": "Rangordning med beslutsmodell"
       },
       "passthrough": "Passthrough-vidarebefordran är aldrig behörig medan sekretesskrav är aktiva: den använder klientens egna legitimationsuppgifter, så Routerly kan inte känna till dess plan, region eller lagringstid. Endast denna routers egna modeller är behöriga.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "Varje destination kontrolleras mot kraven ovan med hjälp av de sekretesspåståenden som deklarerats på dess anslutning eller modell. Okända påståenden uppfyller aldrig ett krav.",
+      "blockingTitle": "Ingen destination är behörig.",
+      "blocking": "Sparad så här vägrar router varje förfrågan med ett fel (503). Ange de saknade påståendena på destinationerna nedan eller mildra kraven.",
+      "summary": "{{eligible}} av {{total}} destinationer tar emot förfrågningar.",
+      "otherExcluded": "{{count}} uteslutna destination(er) med en annan roll (routing, guardrail, semantic intent) förlorar endast den funktionen.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "Ange påståenden"
     },
     "reason": {
       "retention_unknown": "Lagringstid okänd",

@@ -50,7 +50,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "Du kan se dette, men ikke ændre det: det kræver {{permission}}-tilladelsen.",
     "time": {
       "secondsAgo": "{{count}} sekund siden",
       "secondsAgo_other": "{{count}} sekunder siden",
@@ -176,8 +176,8 @@
       "thisStepRunsOn": "Dette trin køres på",
       "defaultCheckpoint": "Standard-checkpoint",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+        "notInstalled": "Den valgfrie @huggingface/transformers afhængighed er ikke installeret på serviceværten. Dette trin er ikke tilgængeligt, før den er installeret og servicen genstartet.",
+        "loadFailed": "Den valgfrie afhængighed er installeret, men dens native bibliotek kan ikke indlæses på serviceværten (for eksempel en glibc-only binær på et Alpine-image). Dette trin er ikke tilgængeligt på denne vært."
       },
       "checkpointAria": "LLMLingua-2 tjekpunkt",
       "checkpointsNote": "Checkpoints på serviceværten. De er delte: enhver Router, der vælger en, bruger den samme download.",
@@ -256,8 +256,8 @@
         "scoreInvalid": "Komprimeringsscore skal være mellem 0 og 1."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "Nær grænsen fra (brugt andel 0–1)",
+        "penalty": "Penalty nær grænsen (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Reservemodeller",
@@ -347,11 +347,11 @@
       "injectionWarningBody": "En eller flere regler injicerer deres instruktion i den udgående forespørgsels systemprompt, så de data, der sendes til udbyderen, ændres. Der foretages intet yderligere modelkald, og intet blokeres; den betjenende model efterlever selv instruktionen.",
       "streamingDisabledWarningTitle": "Streaming deaktiveret for denne router",
       "streamingDisabledWarningBody": "En eller flere regler er konfigureret til at blokere svar (mål: svar eller begge). Da hele svaret skal inspiceres, før en blokeringsbeslutning kan træffes, holder Routerly svaret tilbage i sin helhed, før det returneres til klienten. Streaming er ikke tilgængelig, mens en svarblokerende regel er aktiv; klienter modtager hele svaret på én gang i stedet for i inkrementelle bidder.",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "piiMode": "Tilstand",
+      "piiModeRedact": "Maskér",
+      "piiModeReversible": "Ophævelig",
+      "piiModeRedactHint": "Match erstattes med en fast label og kan ikke genskabes.",
+      "piiModeReversibleHint": "Match erstattes med pladsholdere som [EMAIL_1]; svaret, du modtager, har de oprindelige værdier tilbage. Mappingen findes kun i hukommelsen for én forespørgsel. Billeder, lyd og filer scannes ikke, og direkte passthrough-ruter afviser anmodningen (422).",
       "invalidRegexLines": "Ugyldigt regex på linje: {{lines}}",
       "policyN": "Politik {{n}}",
       "customPatterns": "Brugerdefinerede mønstre (regex, én pr. linje)",
@@ -4150,7 +4150,7 @@
       "fromProfile": "Fra profil",
       "fromProfileHint": "Den tilknyttede profil \"{{label}}\" tilføjer disse krav. De kombineres med routerens egne: den strengeste kombination gælder.",
       "mergeNote": "Kravene fra routeren og dens tilknyttede profil kombineres; den strengeste gælder.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "En destination, der ikke opfylder alle krav, modtager ingen anmodninger. Hvis ingen destination er berettiget, svarer routeren på enhver anmodning med en fejl (503). Tjek berettigelsen nedenfor før du gemmer."
     },
     "eligibility": {
       "title": "Destinationens berettigelse",
@@ -4178,13 +4178,13 @@
         "ranking-decision": "Rangering med beslutningsmodel"
       },
       "passthrough": "Passthrough-forwarding er aldrig berettiget, mens privatlivskrav er aktive: den bruger klientens egne legitimationsoplysninger, så Routerly kan ikke kende dens plan, region eller opbevaring. Kun denne routers egne modeller er berettigede.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "Hver destination kontrolleres mod kravene ovenfor ved brug af de privatlivskrav, der er angivet på dens forbindelse eller model. Ukendte krav opfylder aldrig et krav.",
+      "blockingTitle": "Ingen destination er berettiget.",
+      "blocking": "Gemmes sådan, afviser routeren enhver anmodning med en fejl (503). Angiv de manglende krav på destinationerne nedenfor, eller lemp kravene.",
+      "summary": "{{eligible}} ud af {{total}} destinationer modtager anmodninger.",
+      "otherExcluded": "{{count}} udelukket(e) destination(er) med en anden rolle (routing, guardrail, semantisk intention) mister kun den funktion.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "Angiv krav"
     },
     "reason": {
       "retention_unknown": "Opbevaring ukendt",

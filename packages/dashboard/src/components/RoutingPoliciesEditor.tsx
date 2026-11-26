@@ -260,7 +260,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                         />
                         {!(policy.config?.autoRouting /* v8 ignore next */ ?? true) && (
                           <div style={{ marginTop: 12 }}>
-                            <FormField label={<>{t('common.routingPolicies.additionalPromptInfoLabel')} <span className="text-muted">({t('common.connectionFields.optional')})</span></>}>
+                            <FormField label={<>{t('common.routingPolicies.additionalPromptInfoLabel')} <span className="text-muted">{t('common.connectionFields.optional')}</span></>}>
                               <textarea
                                 className="form-input"
                                 rows={3}

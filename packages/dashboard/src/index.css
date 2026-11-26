@@ -434,6 +434,9 @@ input, select, textarea { font-family: inherit; }
 /* Compact input of a toolbar. */
 .form-input--compact { width: 180px; padding: 5px 10px; font-size: 0.82rem; }
 
+/* Playground parameter bar: shared controls at the size of the bar. */
+.playground-params .checkbox, .playground-params .toggle { font-size: 0.75rem; color: var(--text-muted); }
+
 /* Playground chat bubbles and attached images. */
 .chat-bubble { max-width: 85%; }
 .chat-image { max-width: 200px; border-radius: 8px; }

@@ -50,7 +50,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "Megtekinthető, de nem módosítható: ehhez a {{permission}} engedély szükséges.",
     "time": {
       "secondsAgo": "{{count}} másodperccel ezelőtt",
       "secondsAgo_other": "{{count}} másodperccel ezelőtt",
@@ -176,8 +176,8 @@
       "thisStepRunsOn": "Ez a lépés fut",
       "defaultCheckpoint": "Alapértelmezett ellenőrzési pont",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+        "notInstalled": "Az opcionális @huggingface/transformers függőség nincs telepítve a szolgáltatáshéten. Ez a lépés addig nem elérhető, amíg nincs telepítve és a szolgáltatás újraindítva.",
+        "loadFailed": "Az opcionális függőség telepítve van, de natív könyvtárát a szolgáltatáshéten nem lehet betölteni (például csak glibc-bináris Alpine képen). Ez a lépés ezen a hoszton nem elérhető."
       },
       "checkpointAria": "LLMLingua-2 ellenőrzőpont",
       "checkpointsNote": "Ellenőrzőpontok a szolgáltató gépen. Megosztottak: minden router ugyanazt a letöltést használja, ha kiválasztja.",
@@ -256,8 +256,8 @@
         "scoreInvalid": "A tömörítési pontszám 0 és 1 között kell legyen."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "Közel a limithez (használt rész 0–1)",
+        "penalty": "Büntetés közel a limithez (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Tartalék modellek",
@@ -347,11 +347,11 @@
       "injectionWarningBody": "Egy vagy több szabály injektálja az utasítást a kimenő kérés rendszerüzenetébe, így az szervezethez küldött teteje módosul. Nincs további modellhívás, és semmi sem kerül letiltásra; a kiszolgáló modell az utasítást önkényes végzi.",
       "streamingDisabledWarningTitle": "Streaming letiltva ehhez az útválasztóhoz",
       "streamingDisabledWarningBody": "Egy vagy több szabály úgy van konfigurálva, hogy blokkolja a válaszokat (cél: válasz vagy mindkettő). Mivel a teljes választ meg kell vizsgálni a blokkolási döntés előtt, Routerly teljes körűen megtartja a választ az ügyfélnek való visszaküldés előtt. Streaming nem érhető el, amíg egy válaszblokkoló szabály aktív; az ügyfelek a teljes választ egyetlen lépésben kapják meg, nem növekményes darabokban.",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "piiMode": "Mód",
+      "piiModeRedact": "Eltakarás",
+      "piiModeReversible": "Visszafordítható",
+      "piiModeRedactHint": "A találatok rögzített címkével helyettesülnek, és nem állíthatók vissza.",
+      "piiModeReversibleHint": "A találatok helyőrzőkkel vannak helyettesítve, például [EMAIL_1]; a válaszban az eredeti értékek szerepelnek visszaállítva. A leképezés csak egy kérést tárol memóriában. Képek, hangok és fájlok nincsenek átvizsgálva, és a verbatim passthrough útvonalak elutasítják a kérést (422).",
       "invalidRegexLines": "Érvénytelen regex a(z) {{lines}}. sorban",
       "policyN": "Házirend {{n}}",
       "customPatterns": "Egyéni minták (regex, egy soronként egy)",
@@ -4150,7 +4150,7 @@
       "fromProfile": "Profilból",
       "fromProfileHint": "A kötött profil \"{{label}}\" ezeket a követelményeket adja hozzá. Ezek összeolvadnak a router saját követelményeivel: a legszigorúbb kombináció érvényesül.",
       "mergeNote": "A router és a hozzá kötött profil követelményei összeolvadnak; a legszigorúbb érvényesül.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "A célpont, amely nem tesz eleget minden követelménynek, nem kap kéréseket. Ha nincs jogosult célpont, a router minden kérést hibával (503) válaszol. Ellenőrizd az jogosultságot lent mentés előtt."
     },
     "eligibility": {
       "title": "Célhely jogosultság",
@@ -4178,13 +4178,13 @@
         "ranking-decision": "Rangsorolás döntési modellel"
       },
       "passthrough": "Passthrough továbbítás akkor sem jogosult, ha adatvédelmi követelmények aktívak: az ügyfél saját hitelesítő adatait használja, így a Routerly nem ismeri a terveit, régióját vagy megtartását. Csak ennek a routernek a saját modelljei jogosultak.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "Minden célpont ellenőrizve van a fenti követelmények alapján az adott kapcsolat vagy modell adatvédelmi igényei szerint. Ismeretlen igények soha nem elégítik ki a követelményeket.",
+      "blockingTitle": "Egyetlen célpont sem jogosult.",
+      "blocking": "Így mentve a router minden kérést elutasít hibával (503). Jelentsd az alábbi célpontokon a hiányzó igényeket vagy lazíts a követelményeken.",
+      "summary": "{{eligible}} a {{total}} célpont közül kap kéréseket.",
+      "otherExcluded": "{{count}} kizárt célpont más szerepkör miatt (routing, guardrail, szemantikai szándék), csak azt a funkcióját veszti el.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "Igények jelentése"
     },
     "reason": {
       "retention_unknown": "Megtartás ismeretlen",

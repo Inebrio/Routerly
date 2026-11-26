@@ -50,7 +50,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "Вы можете просматривать, но не изменять это: требуется разрешение {{permission}}.",
     "time": {
       "secondsAgo": "{{count}} секунду назад",
       "secondsAgo_other": "{{count}} секунд назад",
@@ -176,8 +176,8 @@
       "thisStepRunsOn": "Этот шаг выполняется на",
       "defaultCheckpoint": "Контрольная точка по умолчанию",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+        "notInstalled": "Необязательная зависимость @huggingface/transformers не установлена на хосте сервиса. Этот шаг недоступен, пока она не будет установлена и сервис не перезапущен.",
+        "loadFailed": "Необязательная зависимость установлена, но её нативная библиотека не может быть загружена на хосте сервиса (например, бинарный файл только для glibc на образе Alpine). Этот шаг недоступен на этом хосте."
       },
       "checkpointAria": "Контрольная точка LLMLingua-2",
       "checkpointsNote": "Контрольные точки на хосте сервиса. Они общие: каждый роутер, который выбирает одну, использует ту же загрузку.",
@@ -256,8 +256,8 @@
         "scoreInvalid": "Оценка сжатия должна быть между 0 и 1."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "Близко к лимиту от (используемая доля 0–1)",
+        "penalty": "Штраф за приближение к лимиту (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Резервные модели",
@@ -347,11 +347,11 @@
       "injectionWarningBody": "Одно или несколько правил вводят свою инструкцию в системную подсказку исходящего запроса, поэтому полезная нагрузка, отправляемая провайдеру, изменяется. Не производится дополнительный вызов модели, и ничего не блокируется; обслуживающая модель самостоятельно применяет инструкцию.",
       "streamingDisabledWarningTitle": "Потоковая передача отключена для этого маршрутизатора",
       "streamingDisabledWarningBody": "Одно или несколько правила настроены на блокирование ответов (цель: ответ или оба). Поскольку весь ответ должен быть проверен перед принятием решения о блокировке, Routerly удерживает ответ полностью перед его возвратом клиенту. Потоковая передача недоступна при активном правиле блокировки ответов; клиенты получат полный ответ сразу, а не постепенно.",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "piiMode": "Режим",
+      "piiModeRedact": "Маскировать",
+      "piiModeReversible": "Обратимый",
+      "piiModeRedactHint": "Совпадения заменяются фиксированной меткой и не могут быть восстановлены.",
+      "piiModeReversibleHint": "Совпадения заменяются заполнителями, например [EMAIL_1]; ответ содержит оригинальные значения обратно. Карта соответствий хранится в памяти только для одного запроса. Изображения, аудио и файлы не сканируются, а маршруты с дословной передачей отклоняют запрос (422).",
       "invalidRegexLines": "Недопустимое регулярное выражение в строке: {{lines}}",
       "policyN": "Политика {{n}}",
       "customPatterns": "Пользовательские шаблоны (регулярные выражения, по одному в строке)",
@@ -4150,7 +4150,7 @@
       "fromProfile": "Из профиля",
       "fromProfileHint": "Привязанный профиль \"{{label}}\" добавляет эти требования. Они объединяются с требованиями роутера: применяется самый строгий вариант.",
       "mergeNote": "Требования роутера и привязанного профиля объединены; применяется самый строгий вариант.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "Назначение, которое не удовлетворяет всем требованиям, не получает запросов. Если нет подходящих назначений, роутер отвечает на каждый запрос ошибкой (503). Проверьте соответствие ниже перед сохранением."
     },
     "eligibility": {
       "title": "Доступность назначения",
@@ -4178,13 +4178,13 @@
         "ranking-decision": "Ранжирование моделью решений"
       },
       "passthrough": "Passthrough никогда не доступен при активных требованиях к конфиденциальности: используется собственная учётная запись клиента, поэтому Routerly не может знать его план, регион или период хранения. Доступны только модели самого роутера.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "Каждое назначение проверяется на соответствие приведённым выше требованиям с учётом утверждений конфиденциальности, объявленных в его подключении или модели. Неизвестные утверждения никогда не удовлетворяют требованиям.",
+      "blockingTitle": "Нет подходящих назначений.",
+      "blocking": "Сохранено так, роутер отвергает каждый запрос с ошибкой (503). Укажите отсутствующие утверждения для назначений ниже или ослабьте требования.",
+      "summary": "{{eligible}} из {{total}} назначений получают запросы.",
+      "otherExcluded": "{{count}} исключённых назначений с другой ролью (маршрутизация, защитные правила, семантическое намерение) только теряют эту функцию.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "Задать утверждения"
     },
     "reason": {
       "retention_unknown": "Период хранения неизвестен",

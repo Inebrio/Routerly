@@ -50,7 +50,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "คุณสามารถดูได้แต่ไม่สามารถแก้ไข: ต้องใช้สิทธิ์ {{permission}}",
     "time": {
       "secondsAgo": "{{count}} วินาทีที่แล้ว",
       "secondsAgo_other": "{{count}} วินาทีที่แล้ว",
@@ -176,8 +176,8 @@
       "thisStepRunsOn": "ขั้นตอนนี้ทำงานบน",
       "defaultCheckpoint": "จุดตรวจสอบเริ่มต้น",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+        "notInstalled": "ยังไม่ได้ติดตั้ง dependency ทางเลือก @huggingface/transformers บนโฮสต์บริการ ขั้นตอนนี้จึงไม่สามารถใช้ได้จนกว่าจะติดตั้งและรีสตาร์ทบริการ",
+        "loadFailed": "การติดตั้ง dependency เป็นทางเลือกแล้ว แต่ไม่สามารถโหลดไลบรารีเนทีฟบนโฮสต์บริการได้ (เช่น ไบนารี glibc-only บน Alpine image) ขั้นตอนนี้จึงไม่สามารถใช้ได้บนโฮสต์นี้"
       },
       "checkpointAria": "จุดตรวจสอบ LLMLingua-2",
       "checkpointsNote": "จุดตรวจสอบบนโฮสต์บริการ พวกมันถูกแชร์: ทุก Router ที่เลือกจะใช้การดาวน์โหลดเดียวกัน",
@@ -256,8 +256,8 @@
         "scoreInvalid": "คะแนนการย่อขนาดต้องอยู่ระหว่าง 0 ถึง 1"
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "ใกล้ขีดจำกัดจาก (ส่วนที่ใช้ 0–1)",
+        "penalty": "โทษใกล้ขีดจำกัด (0–1)"
       },
       "settings": {
         "fallbackModelIds": "โมเดลสำรอง",
@@ -347,11 +347,11 @@
       "injectionWarningBody": "หนึ่งหรือมากกว่านั้นกฎฉีดคำแนะนำของตัวเองลงในพรอมต์ระบบของคำขอที่ออกไป ดังนั้นเพย์โหลดที่ส่งให้ผู้ให้บริการจึงถูกแก้ไข ไม่มีการโทรรุ่นเพิ่มเติมและไม่มีการบล็อก โมเดลการให้บริการจะบังคับใช้คำแนะนำ",
       "streamingDisabledWarningTitle": "ปิดการใช้งานสตรีมมิ่งสำหรับเราเตอร์นี้",
       "streamingDisabledWarningBody": "หนึ่งหรือมากกว่านั้นกฎได้รับการกำหนดค่าเพื่อบล็อกการตอบกลับ (เป้าหมาย: การตอบกลับหรือทั้งสองอย่าง) เนื่องจากต้องตรวจสอบการตอบกลับทั้งหมดก่อนที่จะสามารถตัดสินใจบล็อก Routerly จึงค้างการตอบกลับแบบเต็มก่อนส่งคืน การสตรีมไม่พร้อมใช้งานในขณะที่กฎบล็อกการตอบกลับใช้งานอยู่ ไคลเอนต์จะได้รับการตอบสนองที่สมบูรณ์ทั้งหมดในคราวเดียว",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "piiMode": "โหมด",
+      "piiModeRedact": "ปกปิด",
+      "piiModeReversible": "กลับสู่ต้นฉบับได้",
+      "piiModeRedactHint": "ข้อมูลที่ตรงกันจะถูกแทนที่ด้วยป้ายกำกับคงที่และไม่สามารถกู้คืนได้",
+      "piiModeReversibleHint": "ข้อมูลที่ตรงกันจะถูกแทนที่ด้วยตัวแทน เช่น [EMAIL_1]; คำตอบที่คุณได้รับจะมีค่าต้นฉบับคืนกลับ การแมปนี้จะเก็บไว้ในหน่วยความจำเพียงคำขอเดียว ภาพ เสียง และไฟล์ จะไม่ถูกสแกน และเส้นทาง passthrough แบบ verbatim จะปฏิเสธคำขอ (422)",
       "invalidRegexLines": "regex ไม่ถูกต้องในบรรทัด: {{lines}}",
       "policyN": "นโยบาย {{n}}",
       "customPatterns": "รูปแบบกำหนดเอง (regex, หนึ่งรายการต่อบรรทัด)",
@@ -4150,7 +4150,7 @@
       "fromProfile": "จากโปรไฟล์",
       "fromProfileHint": "โปรไฟล์ที่ผูก \"{{label}}\" เพิ่มข้อกำหนดเหล่านี้ ซึ่งจะถูกรวมกับข้อกำหนดของ Router โดยใช้เงื่อนไขที่เข้มงวดที่สุด",
       "mergeNote": "ข้อกำหนดของ Router และโปรไฟล์ที่ผูกถูกผสานรวม; ใช้เงื่อนไขที่เข้มงวดที่สุด",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "จุดหมายปลายทางที่ไม่ตรงกับข้อกำหนดทุกข้อจะไม่ได้รับคำขอใดๆ หากไม่มีจุดหมายปลายทางใดมีสิทธิ์ Router จะตอบทุกคำขอด้วยข้อผิดพลาด (503) โปรดตรวจสอบสิทธิ์ด้านล่างก่อนบันทึก"
     },
     "eligibility": {
       "title": "ความเหมาะสมของปลายทาง",
@@ -4178,13 +4178,13 @@
         "ranking-decision": "การจัดอันดับด้วยโมเดลตัดสินใจ"
       },
       "passthrough": "การส่งต่อแบบ Passthrough ไม่มีสิทธิ์ใช้งานเมื่อมีข้อกำหนดด้านความเป็นส่วนตัว: เพราะใช้ข้อมูลรับรองของลูกค้าเอง Routerly จึงไม่สามารถรู้แผน, ภูมิภาค หรือการเก็บข้อมูลได้ แบบจำลองของเราเตอร์นี้เท่านั้นที่มีสิทธิ์",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "แต่ละจุดหมายปลายทางถูกตรวจสอบกับข้อกำหนดข้างต้นโดยใช้ข้อมูลความเป็นส่วนตัวที่ประกาศไว้ในการเชื่อมต่อหรือโมเดล ข้อมูลที่ไม่ทราบจะไม่เคยตรงกับข้อกำหนด",
+      "blockingTitle": "ไม่มีจุดหมายปลายทางใดที่มีสิทธิ์",
+      "blocking": "เมื่อบันทึกเช่นนี้ Router จะปฏิเสธคำขอทุกคำขอด้วยข้อผิดพลาด (503) โปรดระบุข้อมูลที่ขาดหายบนจุดหมายปลายทางด้านล่างหรือผ่อนปรนข้อกำหนด",
+      "summary": "{{eligible}} จาก {{total}} จุดหมายปลายทางได้รับคำขอ",
+      "otherExcluded": "{{count}} จุดหมายปลายทางที่ถูกตัดสิทธิ์ด้วยบทบาทอื่น (routing, guardrail, semantic intent) จะสูญเสียเพียงหน้าที่นั้นเท่านั้น",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "ระบุข้อมูล"
     },
     "reason": {
       "retention_unknown": "ไม่ทราบระยะเวลาการเก็บข้อมูล",

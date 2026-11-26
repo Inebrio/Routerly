@@ -50,7 +50,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "您可以查看但无法更改：需要 {{permission}} 权限。",
     "time": {
       "secondsAgo": "{{count}} 秒前",
       "secondsAgo_other": "{{count}} 秒前",
@@ -176,8 +176,8 @@
       "thisStepRunsOn": "此步骤运行于",
       "defaultCheckpoint": "默认检查点",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+        "notInstalled": "服务主机上未安装可选的 @huggingface/transformers 依赖。安装并重启服务后此步骤才可用。",
+        "loadFailed": "可选依赖已安装，但其本地库无法在服务主机上加载（例如，Alpine 镜像上的仅 glibc 二进制）。此步骤在此主机上不可用。"
       },
       "checkpointAria": "LLMLingua-2 检查点",
       "checkpointsNote": "服务主机上的检查点。这些是共享的：每个选择它的路由器使用相同的下载。",
@@ -256,8 +256,8 @@
         "scoreInvalid": "压缩得分必须介于0和1之间。"
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "接近限额（已用份额 0–1）",
+        "penalty": "接近限额时的惩罚（0–1）"
       },
       "settings": {
         "fallbackModelIds": "备用模型",
@@ -347,11 +347,11 @@
       "injectionWarningBody": "一个或多个规则将其指令注入到传出请求的系统提示中，因此发送给提供商的有效负载被修改。不进行额外的模型调用，也不会阻止任何内容；提供模型自我强制执行指令。",
       "streamingDisabledWarningTitle": "此路由器的流禁用",
       "streamingDisabledWarningBody": "一个或多个规则配置为阻止响应(目标: 响应或两者)。因为必须在做出阻止决定之前检查整个响应，Routerly在返回给客户端之前完整保持响应。响应阻止规则处于活跃状态时流媒体不可用；客户端将立即收到完整响应而不是增量块。",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "piiMode": "模式",
+      "piiModeRedact": "遮蔽",
+      "piiModeReversible": "可逆",
+      "piiModeRedactHint": "匹配项将被替换为固定标签，无法恢复。",
+      "piiModeReversibleHint": "匹配项将被替换为类似 [EMAIL_1] 的占位符；您收到的答案中带有原始值。映射仅在一次请求的内存中存在。图片、音频和文件不被扫描，逐字 Passthrough 路由会拒绝请求（422）。",
       "invalidRegexLines": "第 {{lines}} 行的正则表达式无效",
       "policyN": "策略 {{n}}",
       "customPatterns": "自定义模式（正则表达式，每行一个）",
@@ -4150,7 +4150,7 @@
       "fromProfile": "来自配置文件",
       "fromProfileHint": "绑定的配置文件“{{label}}”添加了这些要求。它们会与路由器自身的要求合并；以最严格者为准。",
       "mergeNote": "路由器和其绑定配置文件的要求合并后，以最严格者为准。",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "不满足所有要求的目的地不会接收请求。如果没有目标符合条件，路由器所有请求都会以错误（503）响应。保存前请检查以下条件。"
     },
     "eligibility": {
       "title": "目的地资格",
@@ -4178,13 +4178,13 @@
         "ranking-decision": "决策模型排序"
       },
       "passthrough": "只要隐私要求生效，Passthrough 转发永远不合格：它使用客户端自己的凭证，Routerly 无法知道其计划、区域或保存期限。只有本路由器自己的模型才合格。",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "每个目的地都会根据其连接或模型声明的隐私声明与上述要求进行检查。未知声明永远不会满足要求。",
+      "blockingTitle": "没有符合条件的目的地。",
+      "blocking": "如此保存后，路由器会以错误（503）拒绝所有请求。请在下方目的地声明缺失的声明，或放宽要求。",
+      "summary": "{{eligible}} / {{total}} 个目的地接收请求。",
+      "otherExcluded": "{{count}} 个具有其他角色（路由、护栏、语义意图）的被排除目的地仅失去该功能。",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "声明声明项"
     },
     "reason": {
       "retention_unknown": "保存期限未知",

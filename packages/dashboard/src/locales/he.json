@@ -50,7 +50,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "ניתן לצפות בזה אך לא לשנות: דרוש הרשאת {{permission}}.",
     "time": {
       "secondsAgo": "לפני {{count}} שנייה",
       "secondsAgo_other": "לפני {{count}} שניות",
@@ -176,8 +176,8 @@
       "thisStepRunsOn": "שלב זה רץ על",
       "defaultCheckpoint": "נקודת בדיקה מוגדרת כברירת מחדל",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+        "notInstalled": "התלות האופציונלית @huggingface/transformers אינה מותקנת במארח השירות. שלב זה אינו זמין עד להתקנתה והפעלה מחדש של השירות.",
+        "loadFailed": "התלות האופציונלית מותקנת, אך לא ניתן לטעון את הספרייה המקומית שלה במארח השירות (לדוגמה בינארי glibc-only בתמונה Alpine). שלב זה אינו זמין במארח זה."
       },
       "checkpointAria": "נקודת שמירה LLMLingua-2",
       "checkpointsNote": "נקודות שמירה במארח השירות. הן משותפות: כל Router שבוחר באחת משתמש באותה הורדה.",
@@ -256,8 +256,8 @@
         "scoreInvalid": "ציון הדחיסה חייב להיות בין 0 ל-1."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "קרוב למגבלה מתוך (נתון בשימוש 0–1)",
+        "penalty": "עונש קרוב למגבלה (0–1)"
       },
       "settings": {
         "fallbackModelIds": "מודלי גיבוי",
@@ -347,11 +347,11 @@
       "injectionWarningBody": "כלל אחד או יותר מזריק את ההוראה שלו לפרומפט המערכת של הבקשה היוצאת, כך שהמטען הנשלח לספק משתנה. לא מתבצעת קריאת מודל נוספת ולא נחסם דבר; המודל המשרת מיישם את ההוראה בעצמו.",
       "streamingDisabledWarningTitle": "הזרמה מכובה עבור נתב זה",
       "streamingDisabledWarningBody": "כלל אחד או יותר מוגדרים לחסום תגובות (מטרה: תגובה או שניהם). מכיוון שיש לבדוק את התגובה המלאה לפני שניתן להחליט על חסימה, Routerly שומר את התגובה במלואה לפני החזרתה ללקוח. הזרמה אינה זמינה כשכלל חוסם תגובות פעיל; הלקוחות יקבלו את התגובה המלאה בבת אחת במקום בחלקים הדרגתיים.",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "piiMode": "מצב",
+      "piiModeRedact": "טשטוש",
+      "piiModeReversible": "הפיך",
+      "piiModeRedactHint": "ההתאמות מוחלפות בתווית קבועה ואינן ניתנות לשחזור.",
+      "piiModeReversibleHint": "ההתאמות מוחלפות במזהים כגון [EMAIL_1]; התשובה שתקבל מכילה את הערכים המקוריים. המיפוי נשמר בזיכרון לבקשה אחת בלבד. תמונות, אודיו וקבצים אינם נסרקים, ונתיבים של Passthrough מדויקים דוחים את הבקשה (422).",
       "invalidRegexLines": "ביטוי רגולרי לא תקין בשורה: {{lines}}",
       "policyN": "מדיניות {{n}}",
       "customPatterns": "תבניות מותאמות (regex, אחת בכל שורה)",
@@ -4150,7 +4150,7 @@
       "fromProfile": "מהפרופיל",
       "fromProfileHint": "הפרופיל המקושר \"{{label}}\" מוסיף דרישות אלה. הן מתמזגות עם דרישות ה-Router עצמו: מתקבלת השילוב המחמיר ביותר.",
       "mergeNote": "דרישות ה-Router והפרופיל המקושר מתמזגות; מתקבלת הדרישה המחמירה ביותר.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "יעד שאינו עומד בכל דרישה אינו מקבל בקשות. אם אין יעד זכאי, ה-router עונה לכל בקשה עם שגיאה (503). בדוק את הזכאות למטה לפני שמירה."
     },
     "eligibility": {
       "title": "התאמת יעד",
@@ -4178,13 +4178,13 @@
         "ranking-decision": "דירוג באמצעות מודל החלטה"
       },
       "passthrough": "העברה ב-Passthrough לעולם אינה מתאימה בזמן שדרישות פרטיות פעילות: היא משתמשת באישור של הלקוח עצמו, ולכן Routerly אינו יכול לדעת את התוכנית, האזור או השמירה שלה. רק מודלים של Router זה מתאימים.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "כל יעד נבדק מול הדרישות לעיל באמצעות הטענות הפרטיות המוצהרות בחיבור או בדגם שלו. טענות לא מוכרות אף פעם אינן עונות על דרישה.",
+      "blockingTitle": "אין יעד זכאי.",
+      "blocking": "שמור כך וה-router יסרב לכל בקשה עם שגיאה (503). הכרז על הטענות החסרות על היעדים למטה, או הקל בדרישות.",
+      "summary": "{{eligible}} מתוך {{total}} יעדים מקבלים בקשות.",
+      "otherExcluded": "{{count}} יעד/ים מוחרגים עם תפקיד אחר (ניתוב, גדר שומר, כוונה סמנטית) מאבדים רק את התפקיד הזה.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "הכרז טענות"
     },
     "reason": {
       "retention_unknown": "שמירה לא ידועה",

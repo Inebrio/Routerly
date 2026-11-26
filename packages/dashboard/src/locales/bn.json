@@ -50,7 +50,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "আপনি এটি দেখতে পারেন কিন্তু পরিবর্তন করতে পারবেন না: এর জন্য {{permission}} অনুমতি প্রয়োজন।",
     "time": {
       "secondsAgo": "{{count}} সেকেন্ড আগে",
       "secondsAgo_other": "{{count}} সেকেন্ড আগে",
@@ -176,8 +176,8 @@
       "thisStepRunsOn": "এই ধাপ চলে",
       "defaultCheckpoint": "ডিফল্ট চেকপয়েন্ট",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+        "notInstalled": "ঐচ্ছিক @huggingface/transformers নির্ভরতা সার্ভিস হোস্টে ইনস্টল নেই। এটি ইনস্টল এবং সার্ভিস পুনরায় চালু করা না পর্যন্ত এই ধাপটি উপলব্ধ নয়।",
+        "loadFailed": "ঐচ্ছিক নির্ভরতা ইনস্টল করা হয়েছে, তবে এর নিজস্ব লাইব্রেরি সার্ভিস হোস্টে লোড করা যাবে না (যেমন Alpine ইমেজে শুধু glibc-বিনারি)। এই ধাপটি এই হোস্টে উপলব্ধ নয়।"
       },
       "checkpointAria": "LLMLingua-2 চেকপয়েন্ট",
       "checkpointsNote": "সার্ভিস হোস্টে চেকপয়েন্ট। এগুলো শেয়ার করা হয়: প্রতিটি router যেটি একটি বেছে নেয় একই ডাউনলোড ব্যবহার করে।",
@@ -256,8 +256,8 @@
         "scoreInvalid": "সংকুচনের স্কোর 0 এবং 1 এর মধ্যে হতে হবে।"
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "সীমার কাছে (ব্যবহৃত অংশ 0–1)",
+        "penalty": "সীমার কাছে জরিমানা (0–1)"
       },
       "settings": {
         "fallbackModelIds": "ফলব্যাক মডেল",
@@ -347,11 +347,11 @@
       "injectionWarningBody": "এক বা একাধিক নিয়ম বহিরাগত অনুরোধের সিস্টেম প্রম্পটে তাদের নির্দেশ ইনজেক্ট করে, তাই প্রদানকারীর কাছে পাঠানো পেলোড পরিবর্তিত হয়। কোন অতিরিক্ত মডেল কল করা হয় না এবং কিছু ব্লক করা হয় না; পরিবেশন মডেল নিজে নির্দেশ প্রয়োগ করে।",
       "streamingDisabledWarningTitle": "এই রাউটারের জন্য স্ট্রিমিং অক্ষম",
       "streamingDisabledWarningBody": "এক বা একাধিক নিয়ম প্রতিক্রিয়াগুলি ব্লক করার জন্য কনফিগার করা হয়েছে (লক্ষ্য: প্রতিক্রিয়া বা উভয়)। সম্পূর্ণ প্রতিক্রিয়া একটি ব্লকিং সিদ্ধান্তের আগে পরিদর্শন করা হবে বলে, Routerly সম্পূর্ণ প্রতিক্রিয়া ধরে রাখে তারপর এটি ক্লায়েন্টের কাছে ফেরত দেয়। স্ট্রিমিং একটি প্রতিক্রিয়া-ব্লকিং নিয়ম সক্রিয় থাকাকালীন উপলব্ধ নয়; ক্লায়েন্টরা বর্ধিত খণ্ডগুলির পরিবর্তে একবারে সম্পূর্ণ প্রতিক্রিয়া পাবে।",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "piiMode": "মোড",
+      "piiModeRedact": "মাস্ক করুন",
+      "piiModeReversible": "রিভার্সিবল",
+      "piiModeRedactHint": "ম্যাচগুলি একটি স্থির লেবেলে প্রতিস্থাপিত হয় এবং পুনরুদ্ধার করা যায় না।",
+      "piiModeReversibleHint": "ম্যাচগুলি [EMAIL_1] এর মতো প্লেসহোল্ডারে প্রতিস্থাপিত হয়; আপনি যে উত্তর পাবেন তাতে মূল মান ফেরত থাকবে। ম্যাপিং কেবল একটি অনুরোধের জন্য মেমরিতে থাকে। ছবি, অডিও এবং ফাইল স্ক্যান করা হয় না, এবং verbatim passthrough রুট অনুরোধ প্রত্যাখ্যান করে (422)।",
       "invalidRegexLines": "লাইনে অবৈধ regex: {{lines}}",
       "policyN": "নীতি {{n}}",
       "customPatterns": "কাস্টম প্যাটার্ন (regex, প্রতি লাইনে একটি)",
@@ -4150,7 +4150,7 @@
       "fromProfile": "প্রোফাইল থেকে",
       "fromProfileHint": "সংযুক্ত প্রোফাইল \"{{label}}\" এই প্রয়োজনীয়তাগুলো যোগ করে। সেগুলো রাউটারের নিজস্ব প্রয়োজনীয়তার সাথে মিশ্রিত হয়: সবচেয়ে কঠোর সংমিশ্রণ প্রযোজ্য হয়।",
       "mergeNote": "রাউটার এবং এর সংযুক্ত প্রোফাইলের প্রয়োজনীয়তাসমূহ মিশ্রিত হয়; সবচেয়ে কঠোরটি প্রযোজ্য।",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "যে ডেস্টিনেশন প্রতিটি চাহিদা পূরণ করে না, সেটি কোন অনুরোধ পায় না। যদি কোন ডেস্টিনেশন যোগ্য না হয়, তবে router প্রতিটি অনুরোধকে একটি ত্রুটি (503) সহ উত্তর দেয়। সংরক্ষণ করার আগে নিচে যোগ্যতা যাচাই করুন।"
     },
     "eligibility": {
       "title": "গন্তব্য যোগ্যতা",
@@ -4178,13 +4178,13 @@
         "ranking-decision": "সিদ্ধান্ত মডেল দিয়ে র‍্যাঙ্কিং"
       },
       "passthrough": "প্রাইভেসি শর্ত সক্রিয় থাকাকালীন Passthrough ফরওয়ার্ড কখনোই উপযুক্ত নয়: এটি ক্লায়েন্টের নিজের ক্রেডেনশিয়াল ব্যবহার করে, তাই Routerly এর পরিকল্পনা, অঞ্চল বা রিটেনশন জানতে পারে না। শুধুমাত্র এই Router-এর নিজস্ব মডেলগুলি উপযুক্ত।",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "প্রতিটি ডেস্টিনেশন উপরের চাহিদাগুলোর বিরুদ্ধে যাচাই করা হয় তার সংযোগ বা মডেলে ঘোষিত প্রাইভেসি দাবির মাধ্যমে। অজানা দাবি কখনও কোন চাহিদা পূরণ করে না।",
+      "blockingTitle": "কোন ডেস্টিনেশন যোগ্য নয়।",
+      "blocking": "এইরকম সংরক্ষিত, router প্রতিটি অনুরোধকে একটি ত্রুটি (503) সহ প্রত্যাখ্যান করে। নিচের ডেস্টিনেশনগুলিতে অনুপস্থিত দাবি ঘোষণা করুন, অথবা চাহিদাগুলো শিথিল করুন।",
+      "summary": "{{total}} ডেস্টিনেশনের মধ্যে {{eligible}} অনুরোধ পায়।",
+      "otherExcluded": "{{count}}টি অন্যান্য ভূমিকা (routing, guardrail, semantic intent) সহ বাদ দেওয়া ডেস্টিনেশন শুধুমাত্র ওই ফাংশন হারায়।",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "দাবি ঘোষণা করুন"
     },
     "reason": {
       "retention_unknown": "রিটেনশন অজানা",

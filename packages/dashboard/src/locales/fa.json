@@ -50,7 +50,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "می‌توانید این را مشاهده کنید اما تغییر دهید: این به اجازه {{permission}} نیاز دارد.",
     "time": {
       "secondsAgo": "{{count}} ثانیه پیش",
       "secondsAgo_other": "{{count}} ثانیه پیش",
@@ -176,8 +176,8 @@
       "thisStepRunsOn": "این مرحله روی این اجرا می‌شود",
       "defaultCheckpoint": "نقطه بازرسی پیش‌فرض",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+        "notInstalled": "وابستگی اختیاری @huggingface/transformers روی میزبان سرویس نصب نشده است. این مرحله تا زمان نصب و راه‌اندازی مجدد سرویس در دسترس نیست.",
+        "loadFailed": "وابستگی اختیاری نصب شده است، اما کتابخانه بومی آن در میزبان سرویس بارگذاری نمی‌شود (برای مثال یک باینری فقط glibc روی تصویر Alpine). این مرحله در این میزبان در دسترس نیست."
       },
       "checkpointAria": "چک‌پوینت LLMLingua-2",
       "checkpointsNote": "چک‌پوینت‌ها روی میزبان سرویس هستند و مشترکند: هر روتر که یکی را انتخاب کند، همان دانلود را استفاده می‌کند.",
@@ -256,8 +256,8 @@
         "scoreInvalid": "امتیاز فشردگی باید بین ۰ و ۱ باشد."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "نزدیک به حد از (سهم مصرف‌شده ۰–۱)",
+        "penalty": "جریمه نزدیک به حد (۰–۱)"
       },
       "settings": {
         "fallbackModelIds": "مدل‌های جایگزین",
@@ -347,11 +347,11 @@
       "injectionWarningBody": "یک یا چند قاعده دستورالعمل خود را در پرامپت سیستمی درخواست خروجی تزریق می‌کنند، بنابراین بار ارسالی به ارائه‌دهنده تغییر می‌کند. هیچ فراخوانی مدل اضافی انجام نمی‌شود و چیزی مسدود نمی‌شود؛ مدل سرویس‌دهنده خود دستورالعمل را اجرا می‌کند.",
       "streamingDisabledWarningTitle": "استریم برای این روتر غیرفعال است",
       "streamingDisabledWarningBody": "یک یا چند قاعده برای مسدود کردن پاسخ‌ها پیکربندی شده‌اند (هدف: پاسخ یا هر دو). چون کل پاسخ باید پیش از تصمیم مسدودسازی بررسی شود، روترلی پاسخ را به‌طور کامل نگه می‌دارد پیش از بازگرداندن آن به کلاینت. استریم زمانی که یک قاعده مسدودکننده پاسخ فعال است در دسترس نیست؛ کلاینت‌ها به‌جای دریافت تدریجی، پاسخ کامل را یک‌جا دریافت می‌کنند.",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "piiMode": "حالت",
+      "piiModeRedact": "پنهان کردن",
+      "piiModeReversible": "قابل برگشت",
+      "piiModeRedactHint": "مطابقت‌ها با برچسب ثابت جایگزین می‌شوند و قابل بازیابی نیستند.",
+      "piiModeReversibleHint": "مطابقت‌ها با نگاره‌های جایگزین مانند [EMAIL_1] جایگزین می‌شوند؛ پاسخی که دریافت می‌کنید مقدار اصلی را دارد. نگاشت فقط برای یک درخواست در حافظه زنده است. تصاویر، صوت و فایل‌ها اسکن نمی‌شوند و مسیرهای passthrough دقیق درخواست را رد می‌کنند (۴۲۲).",
       "invalidRegexLines": "regex نامعتبر در خط: {{lines}}",
       "policyN": "سیاست {{n}}",
       "customPatterns": "الگوهای دلخواه (regex، یکی در هر خط)",
@@ -4150,7 +4150,7 @@
       "fromProfile": "از پروفایل",
       "fromProfileHint": "پروفایل مرتبط \"{{label}}\" این نیازمندی‌ها را اضافه می‌کند. آنها با نیازمندی‌های خود Router ادغام می‌شوند: سخت‌گیرانه‌ترین ترکیب اعمال می‌شود.",
       "mergeNote": "نیازمندی‌های Router و پروفایل مرتبط آن ادغام می‌شوند؛ سخت‌گیرانه‌ترین اعمال می‌شود.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "یک مقصد که تمام نیازها را برآورده نکند، هیچ درخواستی دریافت نمی‌کند. اگر هیچ مقصدی واجد شرایط نباشد، روتر تمام درخواست‌ها را با خطا (۵۰۳) پاسخ می‌دهد. قبل از ذخیره، صلاحیت را زیر بررسی کنید."
     },
     "eligibility": {
       "title": "شایستگی مقصد",
@@ -4178,13 +4178,13 @@
         "ranking-decision": "رتبه‌بندی با مدل تصمیم"
       },
       "passthrough": "فوروارد Passthrough هرگز در حالی که الزامات حریم خصوصی فعال است مجاز نیست: زیرا از اعتبارنامه خود مشتری استفاده می‌کند و Routerly نمی‌تواند برنامه، منطقه یا نگهداری آن را بداند. تنها مدل‌های خود این روتر مجاز هستند.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "هر مقصد با استفاده از ادعاهای حفظ حریم خصوصی اعلام‌شده در اتصال یا مدل آن در برابر نیازهای بالا بررسی می‌شود. ادعاهای ناشناخته هیچ‌گاه یک نیاز را برآورده نمی‌کنند.",
+      "blockingTitle": "هیچ مقصدی واجد شرایط نیست.",
+      "blocking": "ذخیره شده به این صورت، روتر تمام درخواست‌ها را با خطا (۵۰۳) رد می‌کند. ادعاهای گم‌شده در مقصدهای زیر را اعلام کنید یا نیازها را کاهش دهید.",
+      "summary": "{{eligible}} از {{total}} مقصد درخواست دریافت می‌کنند.",
+      "otherExcluded": "{{count}} مقصد حذف‌شده با نقش دیگری (مسیریابی، گاردریل، قصد معنایی) فقط آن عملکرد را از دست می‌دهند.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "اعلام ادعاها"
     },
     "reason": {
       "retention_unknown": "نگهداری نامشخص",

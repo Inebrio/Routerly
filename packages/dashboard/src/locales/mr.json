@@ -50,7 +50,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "आपण हे पाहू शकता पण बदलू शकत नाही: यासाठी {{permission}} परवानगी आवश्यक आहे.",
     "time": {
       "secondsAgo": "{{count}} सेकंड पहले",
       "secondsAgo_other": "{{count}} सेकंड पहले",
@@ -176,8 +176,8 @@
       "thisStepRunsOn": "यह चरण इस पर चलता है",
       "defaultCheckpoint": "डिफॉल्ट चेकपॉइंट",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+        "notInstalled": "ऐच्छिक @huggingface/transformers dependency सेवा होस्टवर स्थापित नाही. हा टप्पा ते स्थापित होईपर्यंत आणि सेवा पुन्हा सुरू न होईपर्यंत उपलब्ध नाही.",
+        "loadFailed": "ऐच्छिक dependency स्थापित आहे, पण तिचे native लायब्ररी सेवा होस्टवर लोड करता येत नाही (उदाहरणार्थ, Alpine इमेजवर glibc-फक्त बायनरी). हा टप्पा ह्या होस्टवर उपलब्ध नाही."
       },
       "checkpointAria": "LLMLingua-2 चेकपॉइंट",
       "checkpointsNote": "सेवा होस्टवरील चेकपॉइंट्स. हे सामायिक आहेत: प्रत्येक Router ज्याला एक निवडतो तोच डाउनलोड वापरतो.",
@@ -256,8 +256,8 @@
         "scoreInvalid": "कंम्पॅक्शन गुण 0 आणि 1 मधील असणे आवश्यक आहे."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "मर्यादेच्या जवळ (वापरलेली वाटा 0–1)",
+        "penalty": "मर्यादेजवळ दंड (0–1)"
       },
       "settings": {
         "fallbackModelIds": "फॉलबॅक मॉडेल",
@@ -347,11 +347,11 @@
       "injectionWarningBody": "एक या अधिक नीतियां आउटपुट अनुरोध के सिस्टम प्रॉम्प्ट में अपने निर्देश को इंजेक्ट करती हैं, इसलिए प्रदाता को भेजा गया पेलोड संशोधित होता है। कोई अतिरिक्त मॉडल कॉल नहीं किया जाता है और कुछ भी ब्लॉक नहीं किया जाता है; सेवा प्रदान करने वाला मॉडल निर्देश को स्वयं-लागू करता है।",
       "streamingDisabledWarningTitle": "इस राउटर के लिए स्ट्रीमिंग अक्षम",
       "streamingDisabledWarningBody": "एक या अधिक नीतियां प्रतिक्रिया को ब्लॉक करने के लिए कॉन्फ़िगर की जाती हैं (लक्ष्य: प्रतिक्रिया या दोनों)। क्योंकि पूरी प्रतिक्रिया को ब्लॉकिंग निर्णय से पहले निरीक्षण किया जाना चाहिए, Routerly क्लाइंट को वापस करने से पहले पूरी प्रतिक्रिया को होल्ड करता है। जब कोई प्रतिक्रिया-ब्लॉकिंग नियम सक्रिय हो तो स्ट्रीमिंग उपलब्ध नहीं है; क्लाइंट पूरी प्रतिक्रिया एक साथ प्राप्त करेंगे बजाय वृद्धिशील चंक्स के।",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "piiMode": " मोड",
+      "piiModeRedact": "लपवा",
+      "piiModeReversible": "परतण्यायोग्य",
+      "piiModeRedactHint": "जुळणारी माहिती एका निश्चित लेबलने बदली जाते आणि पुनर्प्राप्त होऊ शकत नाही.",
+      "piiModeReversibleHint": "जुळणाऱ्या माहितीचे जागी [EMAIL_1] सारखे प्लेसहोल्डर ठेवले जातात; आपल्याला मिळालेल्या उत्तरात मूळ मूल्ये परत असतात. नकाशा फक्त एका विनंतीसाठी स्मरणशक्तीत राहतो. प्रतिमा, ऑडिओ आणि फायली तपासल्या जात नाहीत, आणि verbatim passthrough मार्ग विनंती नाकारतात (422).",
       "invalidRegexLines": "ओळीत अवैध regex: {{lines}}",
       "policyN": "धोरण {{n}}",
       "customPatterns": "सानुकूल पॅटर्न (regex, प्रत्येक ओळीत एक)",
@@ -4150,7 +4150,7 @@
       "fromProfile": "प्रोफाइलमधून",
       "fromProfileHint": "बांधलेला प्रोफाइल \"{{label}}\" हे आवश्यकताही जोडतो. ते Routerly च्या स्वतःच्या सोबत एकत्रित होतात: कडक संयोजन लागू होते.",
       "mergeNote": "राऊटर आणि त्याच्या बाइंड केलेल्या प्रोफाइलच्या गरजा एकत्र केल्या गेलेल्या आहेत; कडकतम लागू होते.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "प्रत्येक आवश्यकता पूर्ण न करणाऱ्या गंतव्याला विनंत्या मिळत नाहीत. जर कोणतेही गंतव्य पात्र नसेल, तर Router सर्व विनंत्यांना त्रुटी (503) सह उत्तर देतो. जतन करण्यापूर्वी पात्रता खाली तपासा."
     },
     "eligibility": {
       "title": "गंतव्य पात्रता",
@@ -4178,13 +4178,13 @@
         "ranking-decision": "निर्णय मॉडेलद्वारे क्रमवारी"
       },
       "passthrough": "गोपनीयता गरजा सक्रिय असताना Passthrough फॉरवर्ड कधीही पात्र नसते: हे क्लायंटच्या स्वतःच्या क्रेडेन्शियलचा वापर करते, त्यामुळे Routerly ला त्याच्या योजना, प्रदेश किंवा रिटेंशन माहित नसते. फक्त या राऊटरचे स्वतःचे मॉडेल पात्र आहेत.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "प्रत्येक गंतव्य वरील आवश्यकतांवर त्याच्या कनेक्शन किंवा मॉडेलवर जाहीर केलेल्या गोपनीयता दाव्यांच्या आधारे तपासले जाते. अज्ञात दावे कधीही आवश्यकता पूर्ण करत नाहीत.",
+      "blockingTitle": "कोणतेही गंतव्य पात्र नाही.",
+      "blocking": "असे जतन केल्यास, Router सर्व विनंत्या त्रुटीसह नाकारतो (503). खालील गंतव्यांवर गहाळ दावे जाहीर करा किंवा आवश्यकता कमी करा.",
+      "summary": "{{eligible}} पैकी {{total}} गंतव्ये विनंत्या प्राप्त करतात.",
+      "otherExcluded": "{{count}} वेगळ्या भूमिकेच्या (राऊटिंग, गार्डरेल, सेमॅंटिक उद्देश) गंतव्ये फक्त तीच कार्यक्षमता गमावतात.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "दावे जाहीर करा"
     },
     "reason": {
       "retention_unknown": "रिटेंशन अज्ञात",

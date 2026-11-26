@@ -50,7 +50,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "Voit tarkastella tätä, mutta et muuttaa sitä: se vaatii {{permission}}-oikeuden.",
     "time": {
       "secondsAgo": "{{count}} sekunti sitten",
       "secondsAgo_other": "{{count}} sekuntia sitten",
@@ -176,8 +176,8 @@
       "thisStepRunsOn": "Tämä vaihe suoritetaan",
       "defaultCheckpoint": "Oletustarkistuspiste",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+        "notInstalled": "Valinnainen @huggingface/transformers-riippuvuus ei ole asennettu palvelimen isäntäkoneelle. Tämä vaihe ei ole käytettävissä, ennen kuin se on asennettu ja palvelu käynnistetty uudelleen.",
+        "loadFailed": "Valinnainen riippuvuus on asennettu, mutta sen natiivikirjastoa ei voi ladata palvelimen isäntäkoneella (esimerkiksi glibc-yhteensopiva binaari Alpine-kuvassa). Tämä vaihe ei ole käytettävissä tällä isännällä."
       },
       "checkpointAria": "LLMLingua-2 tarkistuspiste",
       "checkpointsNote": "Tarkistuspisteet palvelimen isännällä. Ne ovat jaettuja: jokainen reititin, joka valitsee yhden, käyttää samaa latausta.",
@@ -256,8 +256,8 @@
         "scoreInvalid": "Pakkauspisteiden on oltava välillä 0–1."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "Lähellä rajaa (käytetty osuus 0–1)",
+        "penalty": "Rangaistus lähellä rajaa (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Varamallit",
@@ -347,11 +347,11 @@
       "injectionWarningBody": "Yksi tai useampi sääntö lisää oman ohjeensa lähtevän pyynnön järjestelmäkehotteeseen, joten palveluntarjoajalle lähetettävä sisältö muuttuu. Ylimääräisiä mallikutsuja ei tehdä eikä mitään estetä; palveleva malli noudattaa ohjetta itse.",
       "streamingDisabledWarningTitle": "Suoratoisto pois käytöstä tälle reitittimelle",
       "streamingDisabledWarningBody": "Yksi tai useampi sääntö on määritetty estämään vastauksia (kohde: response tai both). Koska koko vastaus on tarkastettava ennen estopäätöksen tekemistä, Routerly pidättää vastauksen kokonaisuudessaan ennen sen palauttamista asiakkaalle. Suoratoisto ei ole käytettävissä, kun vastausta estävä sääntö on aktiivinen; asiakkaat saavat koko vastauksen kerralla eikä osissa.",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "piiMode": "Tila",
+      "piiModeRedact": "Peitä",
+      "piiModeReversible": "Käännettävä",
+      "piiModeRedactHint": "Vastineet korvataan kiinteällä tunnisteella eikä niitä voi palauttaa.",
+      "piiModeReversibleHint": "Vastineet korvataan paikkamerkeillä, kuten [EMAIL_1]; saatavalla vastauksessa ovat alkuperäiset arvot. Mappings tallennetaan muistiin vain yhden pyynnön ajaksi. Kuvia, ääntä ja tiedostoja ei skannata, ja suorat Passthrough-reitit hylkäävät pyynnön (422).",
       "invalidRegexLines": "Virheellinen regex riveillä: {{lines}}",
       "policyN": "Sääntö {{n}}",
       "customPatterns": "Mukautetut mallit (regex, yksi per rivi)",
@@ -4150,7 +4150,7 @@
       "fromProfile": "Profiilista",
       "fromProfileHint": "Sidottu profiili \"{{label}}\" lisää nämä vaatimukset. Ne yhdistetään reitittimen omiin vaatimuksiin: tiukin yhdistelmä pätee.",
       "mergeNote": "Reitittimen ja sidotun profiilin vaatimukset yhdistetään; tiukin pätee.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "Kohde, joka ei täytä jokaista vaatimusta, ei saa pyyntöjä. Jos yksikään kohde ei ole kelpoinen, reititin vastaa jokaiseen pyyntöön virheellä (503). Tarkista kelpoisuus alla ennen tallennusta."
     },
     "eligibility": {
       "title": "Kohteen kelpoisuus",
@@ -4178,13 +4178,13 @@
         "ranking-decision": "Päätösmallin järjestys"
       },
       "passthrough": "Passthrough-välitys ei ole koskaan kelvollinen, kun yksityisyysvaatimukset ovat aktiivisina: se käyttää asiakkaan omaa tunnistetta, joten Routerly ei voi tietää sen suunnitelmaa, aluetta tai säilytystä. Vain tämän reitittimen omat mallit ovat kelvollisia.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "Jokainen kohde tarkistetaan yllä olevia vaatimuksia vastaan käyttämällä sen yhteydessä tai mallissa ilmoitettuja tietosuojavaatimuksia. Tuntemattomat vaatimukset eivät koskaan täytä vaatimusta.",
+      "blockingTitle": "Yksikään kohde ei täytä vaatimuksia.",
+      "blocking": "Tallennettuna näin reititin kieltäytyy kaikista pyynnöistä virheellä (503). Ilmoita puuttuvat vaatimukset alla olevilla kohteilla tai lievennä vaatimuksia.",
+      "summary": "{{eligible}} kohdetta {{total}}:sta vastaanottaa pyyntöjä.",
+      "otherExcluded": "{{count}} toisella roolilla (reititys, suojakaista, semanttinen intentio) oleva pois suljettu kohde menettää vain kyseisen toiminnon.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "Ilmoita vaatimukset"
     },
     "reason": {
       "retention_unknown": "Säilytysaika tuntematon",

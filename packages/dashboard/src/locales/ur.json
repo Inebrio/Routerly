@@ -50,7 +50,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "آپ یہ دیکھ سکتے ہیں لیکن تبدیل نہیں کر سکتے: اس کے لیے {{permission}} اجازت درکار ہے۔",
     "time": {
       "secondsAgo": "{{count}} سیکنڈ پہلے",
       "secondsAgo_other": "{{count}} سیکنڈ پہلے",
@@ -176,8 +176,8 @@
       "thisStepRunsOn": "یہ قدم اس پر چلتا ہے",
       "defaultCheckpoint": "ڈیفالٹ چیک پوائنٹ",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+        "notInstalled": "اختیاری @huggingface/transformers انحصار سروس میزبان پر نصب نہیں ہے۔ یہ قدم دستیاب نہیں ہوگا جب تک کہ اسے نصب نہ کیا جائے اور سروس کو دوبارہ شروع نہ کیا جائے۔",
+        "loadFailed": "اختیاری انحصار نصب ہے، لیکن اس کی مقامی لائبریری سروس میزبان پر لوڈ نہیں ہو سکتی (مثال کے طور پر Alpine امیج پر glibc-صرف بائنری)۔ یہ قدم اس میزبان پر دستیاب نہیں ہے۔"
       },
       "checkpointAria": "LLMLingua-2 چیک پوائنٹ",
       "checkpointsNote": "سروس ہوسٹ پر چیک پوائنٹس۔ یہ مشترکہ ہیں: ہر Router جو ایک منتخب کرتا ہے وہی ڈاؤن لوڈ استعمال کرتا ہے۔",
@@ -256,8 +256,8 @@
         "scoreInvalid": "کمپیکشن اسکور 0 اور 1 کے درمیان ہونا چاہیے۔"
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "حد کے قریب (استعمال شدہ حصہ 0–1)",
+        "penalty": "حد کے قریب سزا (0–1)"
       },
       "settings": {
         "fallbackModelIds": "متبادل ماڈلز",
@@ -347,11 +347,11 @@
       "injectionWarningBody": "ایک یا زیادہ اصول اپنی ہدایت کو باہر جانے والی درخواست کے سسٹم پروموٹ میں انجیکٹ کرتے ہیں، لہذا فراہم کنندہ کو بھیجا گیا پے لوڈ ترمیم شدہ ہے۔ کوئی اضافی ماڈل کال نہیں بنائیا جاتا اور کچھ حجب نہیں کیا جاتا؛ ماڈل خود ہدایت کو لاگو کرتا ہے۔",
       "streamingDisabledWarningTitle": "اس روٹر کے لیے سٹریمنگ غیر فعال ہے",
       "streamingDisabledWarningBody": "ایک یا زیادہ اصول ردعمل (ہدف: ردعمل یا دونوں) حجب کرنے کے لیے کنفیگر شدہ ہیں۔ مکمل ردعمل کو حجب کرنے سے پہلے معائنہ کیا جانا چاہیے، Routerly ردعمل کو مکمل طور پر کلائنٹ کو واپسی سے پہلے رکھتا ہے۔ ردعمل حجب کرنے والا اصول فعال ہوتو سٹریمنگ دستیاب نہیں ہے۔",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "piiMode": "موڈ",
+      "piiModeRedact": "چھپائیں",
+      "piiModeReversible": "قابلِ واپسی",
+      "piiModeRedactHint": "ملاپ کو ایک مقررہ لیبل سے بدل دیا جاتا ہے اور اسے بازیافت نہیں کیا جا سکتا۔",
+      "piiModeReversibleHint": "ملاپ کو [EMAIL_1] جیسے جگہ داروں سے بدل دیا جاتا ہے؛ آپ کو ملنے والا جواب اصل اقدار کے ساتھ ہوتا ہے۔ نقشہ سازی صرف ایک درخواست کے لیے میموری میں رہتی ہے۔ تصاویر، آڈیو، اور فائلیں اسکین نہیں کی جاتیں، اور verbatim پاس تھرو راستے درخواست کو مسترد کرتے ہیں (422)۔",
       "invalidRegexLines": "لائن میں غلط regex: {{lines}}",
       "policyN": "پالیسیاں {{n}}",
       "customPatterns": "حسب ضرورت پیٹرنز (regex، ہر لائن میں ایک)",
@@ -4150,7 +4150,7 @@
       "fromProfile": "پروفائل سے",
       "fromProfileHint": "متعلقہ پروفائل \"{{label}}\" یہ شرائط شامل کرتا ہے۔ یہ روٹر کی اپنی شرائط کے ساتھ ضم ہوتے ہیں: سخت ترین ملاپ لاگو ہوتا ہے۔",
       "mergeNote": "روٹر اور اس کی متعلقہ پروفائل کی شرائط ضم کی گئی ہیں؛ سخت ترین لاگو ہوتا ہے۔",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "جو منزل ہر تقاضا پورا نہیں کرتی اسے کوئی درخواست موصول نہیں ہوتی۔ اگر کوئی منزل اہل نہیں، تو router ہر درخواست کا جواب خطا (503) کے ساتھ دیتا ہے۔ بچانے سے پہلے نیچے اہلیت چیک کریں۔"
     },
     "eligibility": {
       "title": "منزل کی اہلیت",
@@ -4178,13 +4178,13 @@
         "ranking-decision": "فیصلہ ماڈل سے درجہ بندی"
       },
       "passthrough": "جب پرائیویسی شرائط فعال ہوں تو Passthrough فارورڈ کبھی اہل نہیں ہوتا: یہ کلائنٹ کے اپنے اسناد استعمال کرتا ہے، اس لیے Routerly اس کا منصوبہ، علاقہ یا محفوظ کرنے کا دورانیہ نہیں جان سکتا۔ صرف اس روٹر کے اپنے ماڈلز اہل ہیں۔",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "ہر منزل کو اوپر دیے گئے تقاضوں کے خلاف اس کی کنکشن یا ماڈل پر ظاہر کردہ پرائیویسی دعووں کے ذریعے چیک کیا جاتا ہے۔ نامعلوم دعوے کبھی بھی تقاضوں کو پورا نہیں کرتے۔",
+      "blockingTitle": "کوئی مقصد اہل نہیں ہے۔",
+      "blocking": "ایسا محفوظ کرنے پر، router ہر درخواست کو ایک خطا (503) کے ساتھ رد کر دیتا ہے۔ نیچے مقامات پر گمشدہ دعوے ظاہر کریں، یا تقاضے نرم کریں۔",
+      "summary": "{{total}} میں سے {{eligible}} منزلیں درخواستیں وصول کرتی ہیں۔",
+      "otherExcluded": "{{count}} دیگر کردار (روٹنگ، گارڈریل، معنوی قصد) والے خارج شدہ منزل(یں) صرف وہ فنکشن کھو دیتے ہیں۔",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "دعوے ظاہر کریں"
     },
     "reason": {
       "retention_unknown": "حفاظت نامعلوم",

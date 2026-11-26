@@ -50,7 +50,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "நீங்கள் இதைப் பார்க்க முடியும் ஆனால் மாற்ற முடியாது: இது {{permission}} அனுமதியை எடுக்கும்.",
     "time": {
       "secondsAgo": "{{count}} நொடி முன்",
       "secondsAgo_other": "{{count}} நொடிகள் முன்",
@@ -176,10 +176,10 @@
       "thisStepRunsOn": "இந்த படி இல் இயங்கும்",
       "defaultCheckpoint": "முன்னிருப்பு செக்பாயிண்ட்",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+        "notInstalled": "விருப்ப @huggingface/transformers தொடர்பு சேவை ஹோஸ்டில் நிறுவப்படவில்லை. இது நிறுவப்பட்டு சேவை மறுதொடக்கப்படும் வரை இந்த கட்டம் கிடைக்காது.",
+        "loadFailed": "விருப்பத் தொடர்பு நிறுவப்பட்டுள்ளது, ஆனால் அதன் இயல்புநிலை நூலகத்தை சேவை ஹோஸ்டில் ஏற்ற முடியவில்லை (உதாரணமாக, அல்பைன் படத்தில் glibc-அடைந்த பைனரி). இந்த கட்டம் இந்த ஹோஸ்டில் கிடைக்கவில்லை."
       },
-      "checkpointAria": "LLMLingua-2 checkpoint",
+      "checkpointAria": "LLMLingua-2 செக்பாயிண்ட்",
       "checkpointsNote": "சேவையகத்தில் சேமிப்புள்ள checkpoint-கள். அவை பகிரப்பட்டவை: எந்த Router-யும் ஒன்றை தேர்ந்தெடுக்கும் போது அதே பதிவிறக்கம் பயன்படுத்தப்படுகிறது.",
       "defaultBadge": "விருப்ப நிலை",
       "download": "பதிவிறக்கு",
@@ -256,8 +256,8 @@
         "scoreInvalid": "சுருக்கல் மதிப்பெண் 0 மற்றும் 1 இடையே இருக்க வேண்டும்."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "வரம்புக்கருகே (பயன்படுத்தப்பட்ட பங்கில் 0–1)",
+        "penalty": "வரம்புக்கருகே பரிதாபம் (0–1)"
       },
       "settings": {
         "fallbackModelIds": "மாற்று மாதிரிகள்",
@@ -347,11 +347,11 @@
       "injectionWarningBody": "ஒன்று அல்லது அதிக விதிகளைக் தக்கம் வெளிச்சமுக்திறக்கு அவற்றின் உத்தரவுக்கொண்ட உத்தரவை நிலைநிறுத்தி, வழங்குநர் வெளிச்சமுக்திறக்கு அனுப்பிய வேண்டாம் ஈதர் உங்கள் மாறிய செய்யப்படுகிறது. கூடுதல் மாதிரி அழைப்பு உருவாக்கப்படுகிறது மற்றும் தொண்டு கூறிக்குதி முடக்கப்பட்டுக்கொள்ளும் வேண்டும் செயல்பாடு கூறிக்குதி தெளிவாக.",
       "streamingDisabledWarningTitle": "ஸ்ட்ரீமிங் இந்த திசையாக்குபவர்க்கு முடக்கப்பட்டது",
       "streamingDisabledWarningBody": "ஒன்று அல்லது அதிக விதிகளைக் தக்கம் வைக்க பதிலுக்கும் (லக்ష்য: பதிலுக்கும் அல்லது இரண்டு). முழு பதிலுக்கும் முன்னிரீக்ஷணம் அதேசமயத்திலும் முடிவு தீர்வு செய்ய முடியும் செய்ய, Routerly சோளம் உள்ள பதிலுக்கும் கொண்ட கிளையன்ட் திரும்ப. ஸ்ட்ரீமிங் இல்லை சக்தியுள்ள அபூர்வ ஒரு பதிலுக்கும் மாற்றுக் கொள்கை்க கட்ட்கப்பட்டுக்கொள்ளும் வேண்டும் செயல்பாடு கூறிக்குதி அதைக் கொண்ட கிளையன்ட் பெற்றுக் வெறு பெண் திரும்ப மாற्றும்.",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "piiMode": "முறை",
+      "piiModeRedact": "மறை",
+      "piiModeReversible": "மீண்டும் மாற்றக்கூடியது",
+      "piiModeRedactHint": "இணைப்புகள் நிலையான லேபலில் மாற்றப்படுகின்றன மற்றும் மீட்டெடுக்க முடியாது.",
+      "piiModeReversibleHint": "இணைப்புகள் [EMAIL_1] போன்ற சூழியர்களால் மாற்றப்படுகின்றன; நீங்கள் பெறும் பதில் ஆரம்ப நிலைகளை மீண்டும் கொண்டுள்ளது. நகமை ஒரு கேள்விக்கான நினைவகத்தில் மட்டுமே இருக்கும். படங்கள், ஒலி மற்றும் கோப்புகள் பரிசோதிக்கப்படுவதில்லை, மற்றும் நேரடியாக Passthrough பாதைகள் கோரிக்கையை மறுக்கின்றன (422).",
       "invalidRegexLines": "வரியில் தவறான regex: {{lines}}",
       "policyN": "கட்டளை {{n}}",
       "customPatterns": "தனிப்பயன் மாதிரிகள் (regex, ஒவ்வொரு வரியிலும் ஒன்று)",
@@ -4150,7 +4150,7 @@
       "fromProfile": "சுயவிவரத்திலிருந்து",
       "fromProfileHint": "இணைக்கப்பட்ட சுயவிவரம் \"{{label}}\" இந்த தேவைகளைக் கூட்டுகிறது. அவை ராட்டரின் சொந்த தேவைகளுடன் இணைக்கப்படுகின்றன: கடுமையானது பொருந்தும்.",
       "mergeNote": "ராட்டரும் அதன் இணைக்கப்பட்ட சுயவிவரமும் தேவைகள் இணைக்கப்படுகின்றன; கடுமையானது பொருந்தும்.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "ஒவ்வொரு தேவையையும் பூர்த்தி செய்யாத இலக்கு கோரிக்கைகளை பெறாது. யாரும் தகுதியான இலக்கு இல்லாவிட்டால், router அனைத்து கோரிக்கைகளையும் பிழை (503) உடன் பதிலளிக்கும். சேமிக்கும் முன் கீழே உள்ள தகுதியை சரிபார்க்கவும்."
     },
     "eligibility": {
       "title": "இலக்க destinuym தகுதி",
@@ -4178,13 +4178,13 @@
         "ranking-decision": "முடிவு மாதிரி தரவரிசை"
       },
       "passthrough": "தனியுரிமை தேவைகள் செயல்படுவதைத் தொடர்ந்து Passthrough முன்னோக்கிச் செல்ல தகுதியில்லை: இது கிளையன்ட் சொந்த அடையாளத்தைக் கொண்டு செயல்படுகிறது, ஆகவே Routerly அதன் திட்டம், பிராந்தியம் அல்லது வைத்திருப்பை அறிய முடியாது. இந்த ராட்டரின் சொந்த மாதிரிகள் மட்டும் தகுதியுடையன.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "ஒவ்வொரு இலக்கையும் அதற்கு இணைந்த அல்லது மாதிரியில் வெளிப்படுத்தப்பட்ட தனியுரிமை உரிமைகளைக் கொண்டு மேலே உள்ள தேவைகளுக்கு எதிராக சரிபார்க்கப்படுகிறது. தெரியாத உரிமைகள் தேவையை பூர்த்தி செய்யாது.",
+      "blockingTitle": "யாரும் தகுதியான இலக்கு இல்லை.",
+      "blocking": "இவ்வாறு சேமிக்கப்பட்டால், router அனைத்து கோரிக்கைகளையும் ஒரு பிழை (503) உடன் மறுக்கும். கீழே உள்ள இலக்குகளில் காணாமல் போன உரிமைகளை அறிவிக்கவும் அல்லது தேவைபாடுகளை சுமுகப்படுத்தவும்.",
+      "summary": "{{eligible}} இலக்குகள் {{total}} இலக்குகளிலிருந்து கோரிக்கைகளை பெறுகின்றன.",
+      "otherExcluded": "{{count}} வேறு பாத்திரம் கொண்ட (routing, guardrail, semantic intent) தவிர்க்கப்பட்ட இலக்கு(கள்) அந்த செயல்பாட்டையே இழக்கின்றன.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "உரிமைகளை அறிவிக்கவும்"
     },
     "reason": {
       "retention_unknown": "வைத்திருப்பு தெரியவில்லை",

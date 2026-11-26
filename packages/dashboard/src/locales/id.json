@@ -50,7 +50,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "Anda dapat melihat ini tetapi tidak dapat mengubahnya: diperlukan izin {{permission}}.",
     "time": {
       "secondsAgo": "{{count}} detik yang lalu",
       "secondsAgo_other": "{{count}} detik yang lalu",
@@ -176,8 +176,8 @@
       "thisStepRunsOn": "Langkah ini berjalan di",
       "defaultCheckpoint": "Checkpoint default",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+        "notInstalled": "Dependensi opsional @huggingface/transformers tidak diinstal di host layanan. Langkah ini tidak tersedia sampai diinstal dan layanan dimulai ulang.",
+        "loadFailed": "Dependensi opsional telah diinstal, tetapi perpustakaan native-nya tidak dapat dimuat di host layanan (misalnya binary glibc-only pada image Alpine). Langkah ini tidak tersedia di host ini."
       },
       "checkpointAria": "Checkpoint LLMLingua-2",
       "checkpointsNote": "Checkpoint pada host layanan. Mereka dibagikan: setiap router yang memilihnya menggunakan unduhan yang sama.",
@@ -256,8 +256,8 @@
         "scoreInvalid": "Skor kompaksi harus antara 0 dan 1."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "Mendekati batas dari (bagian yang digunakan 0–1)",
+        "penalty": "Denda mendekati batas (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Model cadangan",
@@ -348,10 +348,10 @@
       "streamingDisabledWarningTitle": "Streaming dinonaktifkan untuk router ini",
       "streamingDisabledWarningBody": "Satu atau lebih aturan dikonfigurasi untuk memblokir respons (target: respons atau keduanya). Karena seluruh respons harus diperiksa sebelum keputusan pemblokiran dapat dibuat, Routerly menahan respons sepenuhnya sebelum mengembalikannya ke klien. Streaming tidak tersedia saat aturan pemblokiran respons aktif; klien akan menerima respons lengkap sekaligus bukan dalam potongan inkremental.",
       "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422).",
+      "piiModeRedact": "Sembunyikan",
+      "piiModeReversible": "Dapat dibalik",
+      "piiModeRedactHint": "Kecocokan diganti dengan label tetap dan tidak dapat dipulihkan.",
+      "piiModeReversibleHint": "Kecocokan diganti dengan placeholder seperti [EMAIL_1]; jawaban yang Anda terima memiliki nilai asli kembali. Pemetaan hanya disimpan dalam memori untuk satu permintaan. Gambar, audio, dan file tidak dipindai, dan rute passthrough verbatim menolak permintaan (422).",
       "invalidRegexLines": "Regex tidak valid pada baris: {{lines}}",
       "policyN": "Kebijakan {{n}}",
       "customPatterns": "Pola kustom (regex, satu per baris)",
@@ -4150,7 +4150,7 @@
       "fromProfile": "Dari profil",
       "fromProfileHint": "Profil terkait \"{{label}}\" menambah persyaratan ini. Mereka digabungkan dengan milik router: kombinasi paling ketat diterapkan.",
       "mergeNote": "Persyaratan router dan profil terkait digabung; yang paling ketat diterapkan.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "Tujuan yang tidak memenuhi setiap persyaratan tidak menerima permintaan. Jika tidak ada tujuan yang memenuhi syarat, router menjawab setiap permintaan dengan kesalahan (503). Periksa kelayakan di bawah sebelum menyimpan."
     },
     "eligibility": {
       "title": "Kelayakan tujuan",
@@ -4178,13 +4178,13 @@
         "ranking-decision": "Pemeringkatan dengan model keputusan"
       },
       "passthrough": "Pengalihan Passthrough tidak pernah layak saat persyaratan privasi aktif: ini menggunakan kredensial klien sendiri, jadi Routerly tidak dapat mengetahui rencana, wilayah, atau retensinya. Hanya model router ini sendiri yang layak.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "Setiap tujuan diperiksa terhadap persyaratan di atas menggunakan klaim privasi yang dinyatakan pada koneksi atau modelnya. Klaim yang tidak diketahui tidak pernah memenuhi persyaratan.",
+      "blockingTitle": "Tidak ada tujuan yang memenuhi syarat.",
+      "blocking": "Disimpan seperti ini, router menolak setiap permintaan dengan kesalahan (503). Nyatakan klaim yang hilang pada tujuan di bawah, atau longgarkan persyaratannya.",
+      "summary": "{{eligible}} dari {{total}} tujuan menerima permintaan.",
+      "otherExcluded": "{{count}} tujuan dikecualikan dengan peran lain (routing, guardrail, semantic intent) hanya kehilangan fungsi tersebut.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "Nyatakan klaim"
     },
     "reason": {
       "retention_unknown": "Retensi tidak diketahui",
