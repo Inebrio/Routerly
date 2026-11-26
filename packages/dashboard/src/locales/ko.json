@@ -586,6 +586,25 @@
       "reserveLabel": "예비 {{n}}",
       "remove": "모델 제거"
     },
+    "blockedModel": {
+      "badge": {
+        "missing": "찾을 수 없음",
+        "wrong_kind": "맞지 않는 유형"
+      },
+      "hint": {
+        "disabled": "이 모델은 비활성화되어 트래픽을 받지 않습니다. '모델'에서 다시 활성화하거나 다른 모델을 선택하세요.",
+        "new": "이 모델은 아직 활성화되지 않아 트래픽을 받지 않습니다. '모델'에서 활성화하거나 다른 모델을 선택하세요.",
+        "unavailable": "공급자가 지금 이 모델을 제공하지 않아 트래픽을 받지 않습니다. 다른 모델을 선택하세요.",
+        "connection_disabled": "연결이 비활성화되어 트래픽을 받지 않습니다. '연결'에서 다시 활성화하거나 다른 모델을 선택하세요.",
+        "orphan": "연결이 더 이상 없어 트래픽을 받지 않습니다. 다른 모델을 선택하세요.",
+        "missing": "이 모델은 더 이상 없습니다. 다른 모델을 선택하세요.",
+        "wrong_kind": "이 유형의 모델은 이 기능에 맞지 않습니다. 다른 모델을 선택하세요."
+      },
+      "openModels": "모델 열기",
+      "openConnections": "연결 열기",
+      "none": "선택할 수 있는 모델이 없습니다. '모델'에서 하나를 활성화하세요.",
+      "loadError": "모델을 불러올 수 없습니다. 페이지를 새로 고치세요."
+    },
     "headerRows": {
       "name": "헤더 이름",
       "value": "헤더 값",
@@ -1795,9 +1814,7 @@
         "empty": "구성된 대상 모델이 없습니다.",
         "addTarget": "대상 모델 추가",
         "passthroughLabel": "패스스루 (원시 전달)",
-        "passthroughNotRemovable": "패스스루 항목은 제거할 수 없습니다",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "패스스루 항목은 제거할 수 없습니다"
       },
       "exceptions": {
         "title": "예외",

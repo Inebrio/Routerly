@@ -586,6 +586,25 @@
       "reserveLabel": "dự phòng {{n}}",
       "remove": "Xóa mô hình"
     },
+    "blockedModel": {
+      "badge": {
+        "missing": "Không tìm thấy",
+        "wrong_kind": "Loại không phù hợp"
+      },
+      "hint": {
+        "disabled": "Mô hình này đã bị tắt và không nhận lưu lượng. Bật lại trong Mô hình hoặc chọn mô hình khác.",
+        "new": "Mô hình này chưa được bật và không nhận lưu lượng. Bật trong Mô hình hoặc chọn mô hình khác.",
+        "unavailable": "Nhà cung cấp hiện không cung cấp mô hình này nên nó không nhận lưu lượng. Chọn mô hình khác.",
+        "connection_disabled": "Kết nối của nó đã bị tắt nên nó không nhận lưu lượng. Bật lại trong Kết nối hoặc chọn mô hình khác.",
+        "orphan": "Kết nối của nó không còn tồn tại nên nó không nhận lưu lượng. Chọn mô hình khác.",
+        "missing": "Mô hình này không còn tồn tại. Chọn mô hình khác.",
+        "wrong_kind": "Loại mô hình này không phù hợp với chức năng. Chọn mô hình khác."
+      },
+      "openModels": "Mở Mô hình",
+      "openConnections": "Mở Kết nối",
+      "none": "Không có mô hình nào để chọn: bật một mô hình trong Mô hình.",
+      "loadError": "Không tải được danh sách mô hình. Hãy tải lại trang."
+    },
     "headerRows": {
       "name": "Tên header",
       "value": "Giá trị header",
@@ -1795,9 +1814,7 @@
         "empty": "Chưa cấu hình mô hình mục tiêu nào.",
         "addTarget": "Thêm mô hình mục tiêu",
         "passthroughLabel": "Chuyển tiếp trực tiếp (chuyển tiếp thô)",
-        "passthroughNotRemovable": "Không thể xóa mục chuyển tiếp trực tiếp",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "Không thể xóa mục chuyển tiếp trực tiếp"
       },
       "exceptions": {
         "title": "Ngoại lệ",

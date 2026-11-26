@@ -586,6 +586,25 @@
       "reserveLabel": "záloha {{n}}",
       "remove": "Odstrániť model"
     },
+    "blockedModel": {
+      "badge": {
+        "missing": "Nenájdený",
+        "wrong_kind": "Nevhodný typ"
+      },
+      "hint": {
+        "disabled": "Tento model je vypnutý a nedostáva žiadnu prevádzku. Zapnite ho v Modeloch alebo vyberte iný.",
+        "new": "Tento model ešte nie je zapnutý a nedostáva žiadnu prevádzku. Zapnite ho v Modeloch alebo vyberte iný.",
+        "unavailable": "Poskytovateľ tento model teraz neponúka, takže nedostáva prevádzku. Vyberte iný.",
+        "connection_disabled": "Jeho pripojenie je vypnuté, takže nedostáva prevádzku. Zapnite ho v Pripojeniach alebo vyberte iný.",
+        "orphan": "Jeho pripojenie už neexistuje, takže nedostáva prevádzku. Vyberte iný.",
+        "missing": "Tento model už neexistuje. Vyberte iný.",
+        "wrong_kind": "Tento typ modelu sa na túto funkciu nehodí. Vyberte iný."
+      },
+      "openModels": "Otvoriť Modely",
+      "openConnections": "Otvoriť Pripojenia",
+      "none": "Nedá sa vybrať žiadny model: zapnite niektorý v Modeloch.",
+      "loadError": "Modely sa nepodarilo načítať. Obnovte stránku."
+    },
     "headerRows": {
       "name": "Názov hlavičky",
       "value": "Hodnota hlavičky",
@@ -1795,9 +1814,7 @@
         "empty": "Žiadne cieľové modely nie sú nakonfigurované.",
         "addTarget": "Pridať cieľový model",
         "passthroughLabel": "Priechod (nespracované predanie)",
-        "passthroughNotRemovable": "Položku priechodu nemožno odstrániť",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "Položku priechodu nemožno odstrániť"
       },
       "exceptions": {
         "title": "Výnimky",

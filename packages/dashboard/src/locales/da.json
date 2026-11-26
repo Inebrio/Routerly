@@ -586,6 +586,25 @@
       "reserveLabel": "reserve {{n}}",
       "remove": "Fjern model"
     },
+    "blockedModel": {
+      "badge": {
+        "missing": "Ikke fundet",
+        "wrong_kind": "Forkert type"
+      },
+      "hint": {
+        "disabled": "Denne model er deaktiveret og modtager ingen trafik. Aktivér den igen under Modeller, eller vælg en anden.",
+        "new": "Denne model er endnu ikke aktiveret og modtager ingen trafik. Aktivér den under Modeller, eller vælg en anden.",
+        "unavailable": "Udbyderen tilbyder ikke denne model lige nu, så den modtager ingen trafik. Vælg en anden.",
+        "connection_disabled": "Dens forbindelse er deaktiveret, så den modtager ingen trafik. Aktivér den igen under Forbindelser, eller vælg en anden.",
+        "orphan": "Dens forbindelse findes ikke længere, så den modtager ingen trafik. Vælg en anden.",
+        "missing": "Denne model findes ikke længere. Vælg en anden.",
+        "wrong_kind": "Denne type model passer ikke til funktionen. Vælg en anden."
+      },
+      "openModels": "Åbn Modeller",
+      "openConnections": "Åbn Forbindelser",
+      "none": "Ingen model kan vælges: aktivér en under Modeller.",
+      "loadError": "Modellerne kunne ikke indlæses. Genindlæs siden."
+    },
     "headerRows": {
       "name": "Headernavn",
       "value": "Headerværdi",
@@ -1795,9 +1814,7 @@
         "empty": "Ingen målmodeller konfigureret.",
         "addTarget": "Tilføj målmodel",
         "passthroughLabel": "Gennemstrømning (rå videresendelse)",
-        "passthroughNotRemovable": "Gennemstrømningsposten kan ikke fjernes",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "Gennemstrømningsposten kan ikke fjernes"
       },
       "exceptions": {
         "title": "Undtagelser",

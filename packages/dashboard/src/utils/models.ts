@@ -1,4 +1,4 @@
-import { isDecisionModel, modelKind, isUsableKind, modelStatus, MODEL_STATUSES, type ModelKind as UpstreamKind, type ModelStatus } from '@routerly/shared';
+import { isDecisionModel, isModelRoutable, modelKind, isUsableKind, modelStatus, MODEL_STATUSES, type ModelKind as UpstreamKind, type ModelStatus } from '@routerly/shared';
 import type { Model } from '../api';
 import type { SelectOption } from '../components/SearchableSelect';
 
@@ -12,12 +12,29 @@ export const modelsOfKind = (models: Model[], kind: ModelKind): Model[] =>
 /** The model id (`<connection>/<model>`) is the one label every selector shows; the provider goes in the description. */
 export const modelLabel = (m: Pick<Model, 'id'>): string => m.id;
 
-/** Options for a model selector: id as label, provider as description. Decision features pass kind 'decision'. */
-export const modelOptions = (models: Model[], kind: ModelKind): SelectOption[] =>
-  modelsOfKind(models, kind).map(m => ({ value: m.id, label: modelLabel(m), description: m.provider }));
+/** Why a current value receives no traffic or does not fit the selector. */
+export type BlockedReason = Exclude<ModelStatus, 'enabled'> | 'missing' | 'wrong_kind';
 
-/** Same, from an already filtered list (embedding models, all models). */
-export const toModelOptions = (models: Model[]): SelectOption[] => models.map(m => ({ value: m.id, label: modelLabel(m), description: m.provider }));
+/**
+ * Options of a model selector (id as label, provider as description): routable models of `pool` only.
+ * `keep` are the current values: one that is not offered comes back `blocked` with the reason, judged on
+ * the whole list `all`. With `all` undefined (loading or error) it is kept as it is, without judgment.
+ */
+export function toModelOptions(pool: Model[] | undefined, keep: string[] = [], all: Model[] | undefined = pool): SelectOption[] {
+  const options: SelectOption[] = (pool ?? []).filter(isModelRoutable).map(m => ({ value: m.id, label: modelLabel(m), description: m.provider }));
+  for (const id of new Set(keep)) {
+    if (!id || options.some(o => o.value === id)) continue;
+    if (!all) { options.push({ value: id, label: id }); continue; }
+    const m = all.find(x => x.id === id);
+    const status = m && modelStatus(m);
+    options.push({ value: id, label: id, ...(m ? { description: m.provider } : {}), blocked: !status ? 'missing' : status === 'enabled' ? 'wrong_kind' : status });
+  }
+  return options;
+}
+
+/** Same, from the whole list and the kind. Decision features pass kind 'decision'. */
+export const modelOptions = (models: Model[] | undefined, kind: ModelKind, keep: string[] = []): SelectOption[] =>
+  toModelOptions(models && modelsOfKind(models, kind), keep, models);
 
 /** The state and its rule live in shared: the same answer here, in the CLI and in the service. */
 export { modelStatus, MODEL_STATUSES };

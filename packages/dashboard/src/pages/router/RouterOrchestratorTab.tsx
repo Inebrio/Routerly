@@ -214,7 +214,8 @@ export function RouterOrchestratorTab() {
           <RoutingPoliciesEditor
             policies={policies}
             setPolicies={setPolicies}
-            availableModels={[]}
+            models={[]}
+            modelsState="loaded"
             allowedTypes={ORCHESTRATOR_POLICY_TYPES}
             kind="orchestrator"
           />

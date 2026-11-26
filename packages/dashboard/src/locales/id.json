@@ -586,6 +586,25 @@
       "reserveLabel": "cadangan {{n}}",
       "remove": "Hapus model"
     },
+    "blockedModel": {
+      "badge": {
+        "missing": "Tidak ditemukan",
+        "wrong_kind": "Jenis tidak sesuai"
+      },
+      "hint": {
+        "disabled": "Model ini dinonaktifkan dan tidak menerima lalu lintas. Aktifkan lagi di Model atau pilih yang lain.",
+        "new": "Model ini belum diaktifkan dan tidak menerima lalu lintas. Aktifkan di Model atau pilih yang lain.",
+        "unavailable": "Penyedia sedang tidak menawarkan model ini, sehingga tidak menerima lalu lintas. Pilih yang lain.",
+        "connection_disabled": "Koneksinya dinonaktifkan, sehingga tidak menerima lalu lintas. Aktifkan lagi di Koneksi atau pilih yang lain.",
+        "orphan": "Koneksinya sudah tidak ada, sehingga tidak menerima lalu lintas. Pilih yang lain.",
+        "missing": "Model ini sudah tidak ada. Pilih yang lain.",
+        "wrong_kind": "Jenis model ini tidak cocok untuk fungsi ini. Pilih yang lain."
+      },
+      "openModels": "Buka Model",
+      "openConnections": "Buka Koneksi",
+      "none": "Tidak ada model yang bisa dipilih: aktifkan salah satu di Model.",
+      "loadError": "Model tidak dapat dimuat. Muat ulang halaman."
+    },
     "headerRows": {
       "name": "Nama header",
       "value": "Nilai header",
@@ -1795,9 +1814,7 @@
         "empty": "Tidak ada model target yang dikonfigurasi.",
         "addTarget": "Tambah Model Target",
         "passthroughLabel": "Pass-through (penerusan mentah)",
-        "passthroughNotRemovable": "Entri pass-through tidak dapat dihapus",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "Entri pass-through tidak dapat dihapus"
       },
       "exceptions": {
         "title": "Pengecualian",

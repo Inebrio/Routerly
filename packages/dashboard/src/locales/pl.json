@@ -586,6 +586,25 @@
       "reserveLabel": "rezerwa {{n}}",
       "remove": "Usuń model"
     },
+    "blockedModel": {
+      "badge": {
+        "missing": "Nie znaleziono",
+        "wrong_kind": "Niewłaściwy typ"
+      },
+      "hint": {
+        "disabled": "Ten model jest wyłączony i nie otrzymuje ruchu. Włącz go ponownie w Modelach lub wybierz inny.",
+        "new": "Ten model nie jest jeszcze włączony i nie otrzymuje ruchu. Włącz go w Modelach lub wybierz inny.",
+        "unavailable": "Dostawca nie oferuje teraz tego modelu, więc nie otrzymuje on ruchu. Wybierz inny.",
+        "connection_disabled": "Jego połączenie jest wyłączone, więc nie otrzymuje ruchu. Włącz je ponownie w Połączeniach lub wybierz inny.",
+        "orphan": "Jego połączenie już nie istnieje, więc nie otrzymuje ruchu. Wybierz inny.",
+        "missing": "Ten model już nie istnieje. Wybierz inny.",
+        "wrong_kind": "Ten typ modelu nie pasuje do tej funkcji. Wybierz inny."
+      },
+      "openModels": "Otwórz Modele",
+      "openConnections": "Otwórz Połączenia",
+      "none": "Brak modeli do wyboru: włącz któryś w Modelach.",
+      "loadError": "Nie udało się wczytać modeli. Odśwież stronę."
+    },
     "headerRows": {
       "name": "Nazwa nagłówka",
       "value": "Wartość nagłówka",
@@ -1795,9 +1814,7 @@
         "empty": "Nie skonfigurowano modeli docelowych.",
         "addTarget": "Dodaj model docelowy",
         "passthroughLabel": "Przepuszczenie (surowe przekazanie)",
-        "passthroughNotRemovable": "Nie można usunąć wpisu przepuszczenia",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "Nie można usunąć wpisu przepuszczenia"
       },
       "exceptions": {
         "title": "Wyjątki",

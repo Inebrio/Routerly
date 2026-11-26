@@ -586,6 +586,25 @@
       "reserveLabel": "varalla {{n}}",
       "remove": "Poista malli"
     },
+    "blockedModel": {
+      "badge": {
+        "missing": "Ei löydy",
+        "wrong_kind": "Väärä tyyppi"
+      },
+      "hint": {
+        "disabled": "Tämä malli on poistettu käytöstä eikä saa liikennettä. Ota se uudelleen käyttöön kohdassa Mallit tai valitse toinen.",
+        "new": "Tätä mallia ei ole vielä otettu käyttöön, eikä se saa liikennettä. Ota se käyttöön kohdassa Mallit tai valitse toinen.",
+        "unavailable": "Palveluntarjoaja ei tarjoa mallia juuri nyt, joten se ei saa liikennettä. Valitse toinen.",
+        "connection_disabled": "Mallin yhteys on poistettu käytöstä, joten se ei saa liikennettä. Ota yhteys käyttöön kohdassa Yhteydet tai valitse toinen.",
+        "orphan": "Mallin yhteyttä ei enää ole, joten se ei saa liikennettä. Valitse toinen.",
+        "missing": "Tätä mallia ei enää ole. Valitse toinen.",
+        "wrong_kind": "Tämä mallityyppi ei sovi toimintoon. Valitse toinen."
+      },
+      "openModels": "Avaa Mallit",
+      "openConnections": "Avaa Yhteydet",
+      "none": "Yhtään mallia ei voi valita: ota jokin käyttöön kohdassa Mallit.",
+      "loadError": "Malleja ei voitu ladata. Lataa sivu uudelleen."
+    },
     "headerRows": {
       "name": "Otsakkeen nimi",
       "value": "Otsakkeen arvo",
@@ -1795,9 +1814,7 @@
         "empty": "Kohdemalleja ei ole määritetty.",
         "addTarget": "Lisää kohdemalli",
         "passthroughLabel": "Läpivienti (raakavälitys)",
-        "passthroughNotRemovable": "Läpivientimerkintää ei voi poistaa",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "Läpivientimerkintää ei voi poistaa"
       },
       "exceptions": {
         "title": "Poikkeukset",

@@ -586,6 +586,25 @@
       "reserveLabel": "tartalék {{n}}",
       "remove": "Modell eltávolítása"
     },
+    "blockedModel": {
+      "badge": {
+        "missing": "Nem található",
+        "wrong_kind": "Nem megfelelő típus"
+      },
+      "hint": {
+        "disabled": "Ez a modell le van tiltva, és nem kap forgalmat. Engedélyezze újra a Modellek között, vagy válasszon másikat.",
+        "new": "Ez a modell még nincs engedélyezve, és nem kap forgalmat. Engedélyezze a Modellek között, vagy válasszon másikat.",
+        "unavailable": "A szolgáltató most nem kínálja ezt a modellt, ezért nem kap forgalmat. Válasszon másikat.",
+        "connection_disabled": "A kapcsolata le van tiltva, ezért nem kap forgalmat. Engedélyezze újra a Kapcsolatok között, vagy válasszon másikat.",
+        "orphan": "A kapcsolata már nem létezik, ezért nem kap forgalmat. Válasszon másikat.",
+        "missing": "Ez a modell már nem létezik. Válasszon másikat.",
+        "wrong_kind": "Ez a modelltípus nem illik ehhez a funkcióhoz. Válasszon másikat."
+      },
+      "openModels": "Modellek megnyitása",
+      "openConnections": "Kapcsolatok megnyitása",
+      "none": "Nincs választható modell: engedélyezzen egyet a Modellek között.",
+      "loadError": "A modelleket nem sikerült betölteni. Töltse újra az oldalt."
+    },
     "headerRows": {
       "name": "Fejléc neve",
       "value": "Fejléc értéke",
@@ -1795,9 +1814,7 @@
         "empty": "Nincsenek konfigurált célmodellek.",
         "addTarget": "Célmodell Hozzáadása",
         "passthroughLabel": "Áteresztés (nyers továbbítás)",
-        "passthroughNotRemovable": "Az áteresztő bejegyzés nem távolítható el",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "Az áteresztő bejegyzés nem távolítható el"
       },
       "exceptions": {
         "title": "Kivételek",

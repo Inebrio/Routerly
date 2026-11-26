@@ -586,6 +586,25 @@
       "reserveLabel": "reserba {{n}}",
       "remove": "Alisin ang modelo"
     },
+    "blockedModel": {
+      "badge": {
+        "missing": "Hindi nahanap",
+        "wrong_kind": "Hindi angkop na uri"
+      },
+      "hint": {
+        "disabled": "Naka-disable ang modelong ito at walang natatanggap na traffic. I-enable muli sa Mga Modelo o pumili ng iba.",
+        "new": "Hindi pa naka-enable ang modelong ito at walang natatanggap na traffic. I-enable sa Mga Modelo o pumili ng iba.",
+        "unavailable": "Hindi ito iniaalok ng provider sa ngayon, kaya walang natatanggap na traffic. Pumili ng iba.",
+        "connection_disabled": "Naka-disable ang koneksyon nito, kaya walang natatanggap na traffic. I-enable muli sa Mga Koneksyon o pumili ng iba.",
+        "orphan": "Wala na ang koneksyon nito, kaya walang natatanggap na traffic. Pumili ng iba.",
+        "missing": "Wala na ang modelong ito. Pumili ng iba.",
+        "wrong_kind": "Hindi bagay ang uri ng modelong ito sa function na ito. Pumili ng iba."
+      },
+      "openModels": "Buksan ang Mga Modelo",
+      "openConnections": "Buksan ang Mga Koneksyon",
+      "none": "Walang mapipiling modelo: mag-enable ng isa sa Mga Modelo.",
+      "loadError": "Hindi ma-load ang mga modelo. I-reload ang pahina."
+    },
     "headerRows": {
       "name": "Pangalan ng header",
       "value": "Halaga ng header",
@@ -1795,9 +1814,7 @@
         "empty": "Walang nakakonfigureng target model.",
         "addTarget": "Magdagdag ng Target Model",
         "passthroughLabel": "Pass-through (hilaw na pagpasa)",
-        "passthroughNotRemovable": "Hindi maaaring alisin ang pass-through entry",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "Hindi maaaring alisin ang pass-through entry"
       },
       "exceptions": {
         "title": "Mga exception",

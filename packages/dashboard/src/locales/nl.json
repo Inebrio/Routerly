@@ -586,6 +586,25 @@
       "reserveLabel": "reserve {{n}}",
       "remove": "Model verwijderen"
     },
+    "blockedModel": {
+      "badge": {
+        "missing": "Niet gevonden",
+        "wrong_kind": "Verkeerd type"
+      },
+      "hint": {
+        "disabled": "Dit model is uitgeschakeld en ontvangt geen verkeer. Schakel het weer in bij Modellen of kies een ander.",
+        "new": "Dit model is nog niet ingeschakeld en ontvangt geen verkeer. Schakel het in bij Modellen of kies een ander.",
+        "unavailable": "De aanbieder biedt dit model nu niet aan, dus het ontvangt geen verkeer. Kies een ander.",
+        "connection_disabled": "De verbinding is uitgeschakeld, dus het model ontvangt geen verkeer. Schakel die weer in bij Verbindingen of kies een ander.",
+        "orphan": "De verbinding bestaat niet meer, dus het model ontvangt geen verkeer. Kies een ander.",
+        "missing": "Dit model bestaat niet meer. Kies een ander.",
+        "wrong_kind": "Dit type model past niet bij deze functie. Kies een ander."
+      },
+      "openModels": "Modellen openen",
+      "openConnections": "Verbindingen openen",
+      "none": "Geen model te kiezen: schakel er een in bij Modellen.",
+      "loadError": "De modellen konden niet worden geladen. Herlaad de pagina."
+    },
     "headerRows": {
       "name": "Headernaam",
       "value": "Headerwaarde",
@@ -1795,9 +1814,7 @@
         "empty": "Geen doelmodellen geconfigureerd.",
         "addTarget": "Doelmodel toevoegen",
         "passthroughLabel": "Doorgeven (ruwe doorsturing)",
-        "passthroughNotRemovable": "De doorgeefinvoer kan niet worden verwijderd",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "De doorgeefinvoer kan niet worden verwijderd"
       },
       "exceptions": {
         "title": "Uitzonderingen",

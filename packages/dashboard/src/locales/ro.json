@@ -586,6 +586,25 @@
       "reserveLabel": "rezervă {{n}}",
       "remove": "Elimină modelul"
     },
+    "blockedModel": {
+      "badge": {
+        "missing": "Negăsit",
+        "wrong_kind": "Tip nepotrivit"
+      },
+      "hint": {
+        "disabled": "Acest model este dezactivat și nu primește trafic. Reactivați-l în Modele sau alegeți altul.",
+        "new": "Acest model nu este încă activat și nu primește trafic. Activați-l în Modele sau alegeți altul.",
+        "unavailable": "Furnizorul nu oferă acest model acum, deci nu primește trafic. Alegeți altul.",
+        "connection_disabled": "Conexiunea sa este dezactivată, deci nu primește trafic. Reactivați-o în Conexiuni sau alegeți altul.",
+        "orphan": "Conexiunea sa nu mai există, deci nu primește trafic. Alegeți altul.",
+        "missing": "Acest model nu mai există. Alegeți altul.",
+        "wrong_kind": "Acest tip de model nu se potrivește acestei funcții. Alegeți altul."
+      },
+      "openModels": "Deschide Modele",
+      "openConnections": "Deschide Conexiuni",
+      "none": "Niciun model nu poate fi selectat: activați unul în Modele.",
+      "loadError": "Modelele nu au putut fi încărcate. Reîncărcați pagina."
+    },
     "headerRows": {
       "name": "Numele antetului",
       "value": "Valoarea antetului",
@@ -1795,9 +1814,7 @@
         "empty": "Niciun model țintă configurat.",
         "addTarget": "Adaugă model țintă",
         "passthroughLabel": "Transmitere directă (redirecționare brută)",
-        "passthroughNotRemovable": "Intrarea de transmitere directă nu poate fi eliminată",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "Intrarea de transmitere directă nu poate fi eliminată"
       },
       "exceptions": {
         "title": "Excepții",

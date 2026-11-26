@@ -586,6 +586,25 @@
       "reserveLabel": "Reserve {{n}}",
       "remove": "Modell entfernen"
     },
+    "blockedModel": {
+      "badge": {
+        "missing": "Nicht gefunden",
+        "wrong_kind": "Falscher Typ"
+      },
+      "hint": {
+        "disabled": "Dieses Modell ist deaktiviert und erhält keinen Datenverkehr. Aktiviere es unter Modelle oder wähle ein anderes.",
+        "new": "Dieses Modell ist noch nicht aktiviert und erhält keinen Datenverkehr. Aktiviere es unter Modelle oder wähle ein anderes.",
+        "unavailable": "Der Anbieter bietet dieses Modell derzeit nicht an, es erhält keinen Datenverkehr. Wähle ein anderes.",
+        "connection_disabled": "Seine Verbindung ist deaktiviert, es erhält keinen Datenverkehr. Aktiviere sie unter Verbindungen oder wähle ein anderes.",
+        "orphan": "Seine Verbindung existiert nicht mehr, es erhält keinen Datenverkehr. Wähle ein anderes.",
+        "missing": "Dieses Modell existiert nicht mehr. Wähle ein anderes.",
+        "wrong_kind": "Dieser Modelltyp passt nicht zu dieser Funktion. Wähle ein anderes."
+      },
+      "openModels": "Modelle öffnen",
+      "openConnections": "Verbindungen öffnen",
+      "none": "Kein Modell wählbar: Aktiviere eines unter Modelle.",
+      "loadError": "Die Modelle konnten nicht geladen werden. Lade die Seite neu."
+    },
     "headerRows": {
       "name": "Header-Name",
       "value": "Header-Wert",
@@ -1795,9 +1814,7 @@
         "empty": "Keine Zielmodelle konfiguriert.",
         "addTarget": "Zielmodell hinzufügen",
         "passthroughLabel": "Durchleitung (unveränderte Weiterleitung)",
-        "passthroughNotRemovable": "Der Durchleitungseintrag kann nicht entfernt werden",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "Der Durchleitungseintrag kann nicht entfernt werden"
       },
       "exceptions": {
         "title": "Ausnahmen",

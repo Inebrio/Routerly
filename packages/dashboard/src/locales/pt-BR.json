@@ -586,6 +586,25 @@
       "reserveLabel": "reserva {{n}}",
       "remove": "Remover modelo"
     },
+    "blockedModel": {
+      "badge": {
+        "missing": "Não encontrado",
+        "wrong_kind": "Tipo inadequado"
+      },
+      "hint": {
+        "disabled": "Este modelo está desativado e não recebe tráfego. Reative-o em Modelos ou escolha outro.",
+        "new": "Este modelo ainda não está ativado e não recebe tráfego. Ative-o em Modelos ou escolha outro.",
+        "unavailable": "O provedor não oferece este modelo agora, então ele não recebe tráfego. Escolha outro.",
+        "connection_disabled": "A conexão dele está desativada, então ele não recebe tráfego. Reative-a em Conexões ou escolha outro.",
+        "orphan": "A conexão dele não existe mais, então ele não recebe tráfego. Escolha outro.",
+        "missing": "Este modelo não existe mais. Escolha outro.",
+        "wrong_kind": "Este tipo de modelo não serve para esta função. Escolha outro."
+      },
+      "openModels": "Abrir Modelos",
+      "openConnections": "Abrir Conexões",
+      "none": "Nenhum modelo selecionável: ative um em Modelos.",
+      "loadError": "Não foi possível carregar os modelos. Recarregue a página."
+    },
     "headerRows": {
       "name": "Nome do cabeçalho",
       "value": "Valor do cabeçalho",
@@ -1795,9 +1814,7 @@
         "empty": "Nenhum modelo de destino configurado.",
         "addTarget": "Adicionar Modelo de Destino",
         "passthroughLabel": "Passagem direta (encaminhamento bruto)",
-        "passthroughNotRemovable": "A entrada de passagem direta não pode ser removida",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "A entrada de passagem direta não pode ser removida"
       },
       "exceptions": {
         "title": "Exceções",
