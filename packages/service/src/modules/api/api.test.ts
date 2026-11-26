@@ -15290,9 +15290,35 @@ describe('Optimizers API', () => {
     for (const cfg of bad) {
       const res = await putPolicies(app, cfg)
       expect(res.statusCode).toBe(400)
-      expect((res.json() as { error: string }).error).toContain('Invalid context policy config')
+      const body = res.json() as { error: string; message: string; fields: { path: string }[] }
+      expect(body.error).toBe('validation_failed')
+      expect(body.message).toContain('Invalid policy config')
+      expect(body.fields[0]!.path).toMatch(/^policies\[0\]\.config/)
     }
     await app.close()
+  })
+
+  it('PUT and POST /api/routers validate the window-pacing config (ROUT-572): 400 with the field path, 200 when valid', async () => {
+    authAs(adminUser)
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const put = (config: unknown) => app.inject({
+      method: 'PUT', url: '/api/routers/p1', headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ name: 'Test', models: [], policies: [{ type: 'window-pacing', enabled: true, ...(config === undefined ? {} : { config }) }] }),
+    })
+    const bad = await put({ gain: -1, gian: 2 })
+    expect(bad.statusCode).toBe(400)
+    expect(bad.json()).toMatchObject({ error: 'validation_failed', fields: expect.arrayContaining([expect.objectContaining({ path: 'policies[0].config.gain' }), expect.objectContaining({ path: 'policies[0].config.gian' })]) })
+    expect((await put({ kinds: ['session', 'session'] })).statusCode).toBe(400)
+    expect((await put({ kinds: ['session'], gain: 2, nearReset: 0.3 })).statusCode).toBe(200)
+    expect((await put(undefined)).statusCode).toBe(200)
+    const post = await app.inject({
+      method: 'POST', url: '/api/routers', headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ name: 'New', models: [], policies: [{ type: 'window-pacing', enabled: true, config: { minElapsed: 0.9 } }] }),
+    })
+    await app.close()
+    expect(post.statusCode).toBe(400)
+    expect(post.json().fields[0].path).toBe('policies[0].config.minElapsed')
   })
 
   it('POST /api/routers validates the context policy config (201 valid, 400 invalid)', async () => {

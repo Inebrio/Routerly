@@ -93,6 +93,30 @@ function Pill({ text, color }: { text: string; color: string }) {
   );
 }
 
+const PCT = (v: unknown) => `${Math.round(Number(v) * 100)}%`;
+
+const POLICY_DETAIL_KNOWN = new Set(['window', 'expected', 'used', 'quota_source', 'stale', 'config_invalid', 'kind']);
+/** Row fields that are not facts: the score itself. */
+const POLICY_ROW_OWN = new Set(['model', 'point', 'contribution', 'priceUnknown', 'detail']);
+
+/** Facts a policy reported for one candidate (`detail` plus any extra field of the row), with translated labels where known. */
+function PolicyDetailFacts({ detail }: { detail: Record<string, unknown> }) {
+  const { t } = useTranslation();
+  const d = (k: string) => t(`common.trace.policyDetail.${k}`);
+  const items: Array<[string, React.ReactNode]> = [];
+  if (detail.window != null) items.push([d('window'), String(detail.window)]);
+  if (detail.expected != null) items.push([d('expected'), PCT(detail.expected)]);
+  if (detail.used != null) items.push([d('used'), PCT(detail.used)]);
+  if (detail.quota_source != null) items.push([t('connections.form.quota.live.source'), t(`connections.form.quota.live.origin_${String(detail.quota_source)}`, { defaultValue: String(detail.quota_source) })]);
+  if (detail.stale === true) items.push([t('connections.form.quota.live.stale'), t('common.routingPolicies.settings.yes')]);
+  if (detail.config_invalid === true) items.push([d('configInvalid'), t('common.routingPolicies.settings.yes')]);
+  // Fields of other policies (quota-first, quota-reserve) have no label yet: shown under their own name, never dropped.
+  for (const [k, v] of Object.entries(detail)) {
+    if (!POLICY_DETAIL_KNOWN.has(k) && v != null && v !== '') items.push([k, typeof v === 'object' ? JSON.stringify(v) : String(v)]);
+  }
+  return items.length > 0 ? <Facts items={items} /> : null;
+}
+
 /** Long text to read in full: height-limited and scrollable in place, never folded away (ROUT-855). */
 function TextBlock({ title, text, style }: { title: string; text: string; style?: React.CSSProperties }) {
   return (
@@ -146,6 +170,7 @@ const POLICY_TYPE_LABEL_KEY: Record<string, string> = {
   'llm': 'common.trace.policyType.llm',
   'rate-limit': 'common.trace.policyType.rateLimit',
   'budget-remaining': 'common.trace.policyType.budgetRemaining',
+  'window-pacing': 'common.trace.policyType.windowPacing',
   'semantic-intent': 'common.trace.policyType.semanticIntent',
   'model-preference': 'common.trace.policyType.modelPreference',
   'quota-first': 'common.trace.policyType.quotaFirst',
@@ -243,12 +268,13 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isPrivacyRouter  = e.message === 'router:privacy';
   const isPrivacyChecked = e.message === 'privacy:checked';
   const isPrivacyBlocked = e.message === 'privacy:blocked';
+  const isPolicyResult = e.message.startsWith('policy:result:') && Array.isArray(e.details?.routing);
   const isDecisionCall = e.message === 'decision:ok' || e.message === 'decision:error';
   // Events that draw their own titled box: the generic message header would repeat it.
   const isSelfTitled = isRecap || isCacheEmbedding || isCacheHit || isCacheMiss || isGuardrailTriggered
     || isGuardrailEvaluated || isGuardrailInjected || isPiiScrubbed || isPiiEvaluated
     || isOptimizerStep || isCompactorCheck || isCompactorStep || isRewrite || isBudgetChecked || isEgressSent || isCallConfig
-    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isDecisionCall;
+    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isPolicyResult || isDecisionCall;
 
   const labelColor = isError ? 'var(--danger)' : isGuardrailTriggered ? '#ef4444' : isGuardrailEvaluated ? '#fb923c' : isPiiScrubbed ? '#f97316' : isPiiEvaluated ? '#34d399' : isThinking ? '#a78bfa' : isModelPrompt ? '#c4b5fd' : isRecap ? '#34d399' : isCacheEmbedding ? '#38bdf8' : isCacheHit ? '#10b981' : isCacheMiss ? '#f59e0b' : 'var(--accent)';
   const hasDetails = e.details != null && Object.keys(e.details).length > 0;
@@ -908,6 +934,40 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
             <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
               {(e.details.reasons as string[]).map(r => t(`privacy.reason.${r}`)).join(', ')}
             </div>
+          )}
+        </Box>
+
+      ) : isPolicyResult ? (
+        <Box
+          color="#34d399"
+          title={policyTypeLabel(t, String(e.details?.type ?? e.message.slice('policy:result:'.length)))}
+          badge={e.details?.weight != null ? <Pill text={t('common.trace.weight', { value: Number(e.details.weight).toFixed(2) })} color="#94a3b8" /> : undefined}
+        >
+          {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
+          {(e.details.routing as any[]).map((r: any, i: number) => (
+            <div key={i} data-testid="policy-result-row" style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.model}</span>
+                {r.priceUnknown === true && <Pill text={t('common.trace.policyDetail.priceUnknown')} color="#94a3b8" />}
+                <ScoreBar value={r.point} />
+              </div>
+              <PolicyDetailFacts detail={{ ...Object.fromEntries(Object.entries(r).filter(([k]) => !POLICY_ROW_OWN.has(k))), ...(r.detail ?? {}) }} />
+            </div>
+          ))}
+          {Array.isArray(e.details?.unscored) && e.details.unscored.length > 0 && (
+            <div data-testid="policy-result-unscored" style={{ display: 'flex', flexDirection: 'column', gap: 2, borderTop: '1px solid var(--border)', paddingTop: 4 }}>
+              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>{t('common.trace.policyDetail.unscored')}</span>
+              {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
+              {(e.details.unscored as any[]).map((u: any, i: number) => (
+                <div key={i} style={{ display: 'flex', gap: 8, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                  <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.model}</span>
+                  <span>{t(`common.trace.policyDetail.reason.${String(u.reason)}`, { defaultValue: String(u.reason) })}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          {(Array.isArray(e.details?.excludes) || Array.isArray(e.details?.demotes)) && (
+            <DetailFacts data={{ excludes: e.details.excludes?.join(', '), demotes: e.details.demotes?.join(', ') }} />
           )}
         </Box>
 

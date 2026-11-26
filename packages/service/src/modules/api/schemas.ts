@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { COMPACTOR_POLICY_IDS, REWRITE_BACKENDS, REWRITE_INTENSITIES, type RoutingPolicy, LLMLINGUA_CHECKPOINTS, OPTIMIZER_CATALOG, type OptimizerId } from '@routerly/shared';
+import { COMPACTOR_POLICY_IDS, REWRITE_BACKENDS, REWRITE_INTENSITIES, type RoutingPolicy, LLMLINGUA_CHECKPOINTS, OPTIMIZER_CATALOG, type OptimizerId, windowPacingConfigIssues } from '@routerly/shared';
 
 /**
  * Zod schemas for the router config shapes that more than one route file has
@@ -169,15 +169,31 @@ export const contextPolicyConfigSchema = z.object({
   compactScore: z.number().min(0).max(1).optional(),
 });
 
-/** Error message for the first invalid `context` policy config in a router's policies, or null. */
-export function contextPolicyConfigError(policies: RoutingPolicy[] | undefined): string | null {
-  if (!Array.isArray(policies)) return null;
-  for (const p of policies) {
-    if (p?.type !== 'context' || p.config === undefined || p.config === null) continue;
-    const r = contextPolicyConfigSchema.safeParse(p.config);
-    if (!r.success) return `Invalid context policy config: ${r.error.issues.map(i => `${i.path.join('.') || 'config'}: ${i.message}`).join('; ')}`;
-  }
-  return null;
+/**
+ * Invalid fields of the policy configs in a router's policies (`context`, `window-pacing`), as
+ * `policies[i].config.<field>` paths of the error contract. Empty = valid. The window-pacing rules
+ * come from shared (the CLI and the dashboard use the same function).
+ */
+export function policyConfigFields(policies: RoutingPolicy[] | undefined): { path: string; message: string }[] {
+  if (!Array.isArray(policies)) return [];
+  const out: { path: string; message: string }[] = [];
+  policies.forEach((p, i) => {
+    if (p?.config === undefined || p.config === null) return;
+    const base = `policies[${i}].config`;
+    if (p.type === 'context') {
+      const r = contextPolicyConfigSchema.safeParse(p.config);
+      if (!r.success) r.error.issues.forEach(is => out.push({ path: [base, ...is.path].join('.'), message: is.message }));
+    } else if (p.type === 'window-pacing') {
+      windowPacingConfigIssues(p.config).forEach(is => out.push({ path: is.path ? `${base}.${is.path}` : base, message: is.message }));
+    }
+  });
+  return out;
+}
+
+/** 400 body (error contract) for the invalid policy configs of a router, or null when valid. */
+export function policyConfigErrorBody(policies: RoutingPolicy[] | undefined): { error: 'validation_failed'; message: string; fields: { path: string; message: string }[] } | null {
+  const fields = policyConfigFields(policies);
+  return fields.length === 0 ? null : { error: 'validation_failed', message: `Invalid policy config: ${fields.map(f => `${f.path}: ${f.message}`).join('; ')}`, fields };
 }
 
 /**

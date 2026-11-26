@@ -228,6 +228,7 @@
         "llm": "Sera ya Njia ya AI",
         "rate-limit": "Sera ya Kikomo cha Kiwango",
         "budget-remaining": "Sera ya Bajeti Iliyoenbaki",
+        "window-pacing": "Sera la Siasa ya Dirisha",
         "semantic-intent": "Sera ya Mujibu wa Maana",
         "health": "Sera ya Afya",
         "context": "Sera ya Muktadha",
@@ -249,6 +250,7 @@
         "rate-limit": "Vimiza modeli na kiwango cha juu cha simu za karibuni kupunguza hatari ya kufikia vikomo vya mtoa huduma kiwango (HTTP 429). Anagumza kizingiti cha ngumu ambacho kulazimisha alama kuwa 0.",
         "fairness": "Sambaza trafiki kwa kulingana kwa kuzuia modeli ambayo zilikubaliana na simu nyingi za kunyimwa hivi karibuni. Inafanya kama kitanzi kidogo cha mzunguko kupinga mzigo wa kukazana kwenye modeli moja.",
         "budget-remaining": "Weka alama ya modeli kulingana na hadhi ya bajeti iliyoenbaki katika vikomo vyote vimesanidiwa. Upendelee modeli na chumba zaidi kabla ya kizingiti chao kufa, kusambaza matumizi kwa matangazo.",
+        "window-pacing": "Hudhibiti matumizi ya dirisha la kibali cha mtoa huduma (muda wa kikao, siku, wiki, mwezi): hupendelea mifano iliyo chini ya kasi inayotarajiwa, hasa karibu na upya, na hupitia ile iliyopita. Hutumia kibali halisi cha mtoa huduma inapopatikana; bila data alama ni ya kawaida.",
         "semantic-intent": "Kigawa ombi kwa mujibu wa maana kwa kutumia kuingiza, kisha kuzuia anwani ya wagombea kwa modeli waliosema mujibu huo. Mamilano ya imani kuwa mgeuza ng'ombe-patu orodha; mamilano makali ya mkutano wa juu 2 omiato; maombi yasiyojulikana kupita wagombea wote kupitia.",
         "model-preference": "Wakati mteja anaomba modeli mahususi (sio routerly/ada), gawia alama ya ziada kwa modeli hiyo. Wakati hakuna upendeleo unayotaka, sera hayana. Msimamo katika orodha udhibiti kiasi cha upendeleo inayazani dhidi ya sera nyingine.",
         "quota-first": "Hupendelea modeli ambazo muunganisho wake bado una kiwango cha bure. Kikiisha, modeli hupata alama ya msingi au hujaribiwa kama chaguo la mwisho tu.",
@@ -266,6 +268,31 @@
       "budgetRemaining": {
         "nearLimit": "Karibu na kikomo kutoka (sehemu iliyotumika 0–1)",
         "penalty": "Adhabu karibu na kikomo (0–1)"
+      },
+      "windowPacing": {
+        "gain": "Ukuwasha",
+        "nearReset": "Ukaribu wa upya chini (mgawanyo wa muda 0–1)",
+        "nearResetBoost": "Ongeza nguvu wakati upya uko karibu",
+        "minElapsed": "Puuzilia mwanzo wa dirisha (sehemu ya muda 0–0.5)",
+        "kinds": "Dirisha zinazozingatiwa",
+        "kindsPlaceholder": "Kikao, siku, wiki na mwezi",
+        "kind": {
+          "session": "Kikao",
+          "daily": "Siku",
+          "weekly": "Wiki",
+          "monthly": "Mwezi",
+          "rolling": "Inayoendelea (urefu katika jina la dirisha)"
+        },
+        "errors": {
+          "invalid": "Mipangilio ya dirisha si halali.",
+          "outOfRange": "{{field}} lazima iwe kati ya {{min}} na {{max}}.",
+          "notANumber": "{{field}} lazima iwe nambari.",
+          "unknownKey": "Mpangilio usiojulikana “{{key}}”.",
+          "invalidKind": "Aina hii ya dirisha si halali.",
+          "duplicateKind": "Aina ya dirisha imeorodheshwa mara mbili.",
+          "emptyKinds": "Chagua angalau aina moja ya dirisha.",
+          "notAnObject": "Mipangilio lazima yawe object."
+        }
       },
       "settings": {
         "fallbackModelIds": "Modeli mbadala",
@@ -486,6 +513,7 @@
         "llm": "Njia ya AI",
         "rateLimit": "Kikomo cha Kiwango",
         "budgetRemaining": "Bajeti Iliyoenbaki",
+        "windowPacing": "Sera ya Dirisha",
         "semanticIntent": "Mujibu wa Maana",
         "modelPreference": "Upendeleo wa Modeli",
         "quotaFirst": "Kiasi kwanza"
@@ -597,6 +625,20 @@
         "unavailable": "mfano wa maamuzi haukujibu ({{message}})",
         "uncertain": "mfano wa maamuzi haukuwa na uhakika wa kutosha (uhakika {{confidence}}%)",
         "skipped": "modeli ya maamuzi haikuulizwa ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Dirisha",
+        "expected": "Matumizi yanayotarajiwa",
+        "used": "Imetumika",
+        "configInvalid": "Mipangilio yaliyohifadhiwa hayako sahihi, thamani za msingi zimetumika",
+        "priceUnknown": "Bei haijawekwa",
+        "unscored": "Haijapimwa na sera hii",
+        "reason": {
+          "no_connection": "hakuna muunganisho",
+          "no_data": "hakuna data ya kikomo",
+          "read_error": "data ya kikomo haikuweza kusomwa",
+          "no_usable_window": "hakuna dirisha la kulinganisha"
+        }
       },
       "decisionCode": {
         "no_model": "hakuna modeli ya maamuzi iliyosanidiwa",

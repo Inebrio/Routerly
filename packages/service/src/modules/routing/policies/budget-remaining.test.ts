@@ -58,6 +58,14 @@ describe('budgetRemainingPolicy', () => {
     expect(result.routing[0]!.minHeadroom).toBeCloseTo(0.5, 4)
   })
 
+  it('quota_source and stale of the bottleneck go in `detail`, which the trace copies (ROUT-572)', async () => {
+    mockReadConfig.mockResolvedValue([{ id: 'p1' }])
+    mockGetLimitUsageSnapshot.mockResolvedValue([{ metric: 'cost', window: 'daily', value: 10, current: 9, remaining: 1, source: 'estimated' as const, quotaSource: 'declared', stale: true } as never])
+    const r = (await budgetRemainingPolicy(makeInput([{ model: makeModel('a') }], 'p1'))).routing[0]!
+    expect(r.detail).toEqual({ quota_source: 'declared', stale: true })
+    expect(r.quota_source).toBeUndefined()
+  })
+
   it('picks the minimum headroom across multiple snapshots', async () => {
     mockReadConfig.mockResolvedValue([{ id: 'p1' }])
     mockGetLimitUsageSnapshot.mockResolvedValue([

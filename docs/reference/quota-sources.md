@@ -11,7 +11,7 @@ For a window key such as `unified-5h`, the first valid source answers:
 3. `declared`: a reading the operator typed in (`quota.declared[]`). Valid until its `resetsAt` or `declaredAt + ttlSec` (default 24 h).
 4. `measured`: Routerly's own usage records (the estimate used before this feature). Always available.
 
-A source that has a value that is no longer valid is skipped and the answer is marked `stale`. Absent sources are skipped silently (`stale` false). Every limit snapshot of a limit with a `providerWindow` carries `quotaSource` (`header | declared | measured`) and `stale`; the `budget-remaining` routing trace reports them as `quota_source` and `stale` for the tightest limit of each candidate.
+A source that has a value that is no longer valid is skipped and the answer is marked `stale`. Absent sources are skipped silently (`stale` false). Every limit snapshot of a limit with a `providerWindow` carries `quotaSource` (`header | declared | measured`) and `stale`; the `budget-remaining` routing trace reports them as `quota_source` and `stale` in the `detail` of each candidate's entry (the tightest limit), and so does [`window-pacing`](../concepts/routing.md#window-pacing) for its tightest window; the dashboard shows them in the call's detail in Usage.
 
 ## `ProviderQuotaSource` (reading the windows)
 

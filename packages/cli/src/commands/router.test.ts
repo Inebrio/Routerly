@@ -1831,6 +1831,28 @@ describe('routing policy enable', () => {
     expect(mockApi).not.toHaveBeenCalled();
   });
 
+  it('window-pacing: a valid --config is sent (ROUT-572)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'enable', 'my-api', 'window-pacing', '--config', '{"kinds":["session","weekly"],"gain":2}']);
+    const body = mockApi.mock.calls.find(c => c[0] === 'PUT')![2] as { policies: Array<{ type: string; config: unknown }> };
+    expect(body.policies[0]).toMatchObject({ type: 'window-pacing', config: { kinds: ['session', 'weekly'], gain: 2 } });
+  });
+
+  it('window-pacing: an invalid --config prints the same text as the API and exits 1 without saving (ROUT-572)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    const errs: string[] = [];
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    const errSpy = vi.spyOn(console, 'error').mockImplementation((...a) => { errs.push(a.join(' ')); });
+    await expect(
+      makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'enable', 'my-api', 'window-pacing', '--config', '{"gain":-1,"gian":1}']),
+    ).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(mockApi.mock.calls.some(c => c[0] === 'PUT')).toBe(false);
+    expect(errs.join('\n')).toContain('config.gain: gain must be between 0.1 and 10');
+    expect(errs.join('\n')).toContain('config.gian: unknown setting "gian"');
+    exitSpy.mockRestore(); errSpy.mockRestore();
+  });
+
   it('enables existing disabled policy', async () => {
     const router = { ...baseRouter, policies: [{ type: 'health' as const, enabled: false }] };
     mockApi.mockResolvedValueOnce([router]).mockResolvedValueOnce(undefined);

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Plus, Trash2, GripVertical, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { CONTEXT_POLICY_DEFAULTS, type ContextPolicyConfig } from '@routerly/shared';
+import { CONTEXT_POLICY_DEFAULTS, WINDOW_PACING_DEFAULTS, WINDOW_PACING_KINDS, WINDOW_PACING_RANGES, type ContextPolicyConfig } from '@routerly/shared';
 import type { Model, RoutingPolicy } from '../api';
 import { SearchableSelect } from './SearchableSelect';
 import { ModelFallbackList } from './ModelFallbackList';
@@ -10,7 +10,8 @@ import { AdvancedSettings } from './AdvancedSettings';
 import { isModelRoutable } from '@routerly/shared';
 import type { ModelsState } from '../hooks/useModelList';
 import { modelOptions } from '../utils/models';
-import { contextPolicyError } from './routingPolicyValidation';
+import { contextPolicyError, windowPacingProblems } from './routingPolicyValidation';
+import { MultiSelect } from './MultiSelect';
 import { Toggle } from './Toggle';
 import { FormField } from './FormField';
 import { EmptyState } from './EmptyState';
@@ -19,7 +20,7 @@ export type PolicyItem = RoutingPolicy & {
   internalId: string;
 };
 
-export const ALL_POLICY_TYPES = ['health', 'context', 'capability', 'budget-remaining', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference', 'quota-first'] as const;
+export const ALL_POLICY_TYPES = ['health', 'context', 'capability', 'budget-remaining', 'window-pacing', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference', 'quota-first'] as const;
 
 export function policyLabel(t: TFunction, type: string): string {
   return t(`common.routingPolicies.labels.${type}`, { defaultValue: `${type} Policy` });
@@ -649,6 +650,59 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                       </AdvancedSettings>
                     </div>
                   )}
+                  {policy.type === 'window-pacing' && policy.enabled && (() => {
+                    // Parameters live in the closed "Advanced settings" (L13); they open by themselves with a custom value or an error.
+                    const cfg = (policy.config ?? {}) as Record<string, unknown>;
+                    const problems = windowPacingProblems(cfg);
+                    const kindsValue = Array.isArray(cfg.kinds) ? (cfg.kinds as string[]) : [];
+                    const fieldLabel = (f: string) => t(`common.routingPolicies.windowPacing.${f}`);
+                    const errorOf = (f: string) => problems.filter(pr => pr.path === f).map(pr => t(pr.key, { ...pr.params, field: fieldLabel(f), defaultValue: '' })).join(' ') || undefined;
+                    const numField = (key: 'gain' | 'nearReset' | 'nearResetBoost' | 'minElapsed', step: number) => {
+                      const { min, max } = WINDOW_PACING_RANGES[key];
+                      return (
+                        <div className="field-max" key={key}>
+                          <FormField label={fieldLabel(key)} error={errorOf(key)}>
+                            <input
+                              type="number" min={min} max={max} step={step}
+                              className="form-input"
+                              placeholder={String(WINDOW_PACING_DEFAULTS[key])}
+                              value={cfg[key] === undefined ? '' : String(cfg[key])}
+                              onChange={e => updatePolicyConfig(idx, { [key]: e.target.value === '' ? undefined : Number(e.target.value) })}
+                              onMouseDown={e => e.stopPropagation()}
+                            />
+                          </FormField>
+                        </div>
+                      );
+                    };
+                    return (
+                      <div style={{ paddingLeft: 30 }}>
+                        <AdvancedSettings
+                          testId={`window-pacing-advanced-${idx}`}
+                          forceOpen={problems.length > 0 || Object.values(cfg).some(v => v !== undefined)}
+                        >
+                          <div className="stack" style={{ gap: 12 }} data-testid={`window-pacing-params-${idx}`}>
+                            <div className="field-max">
+                              <FormField label={fieldLabel('kinds')} error={errorOf('kinds')}>
+                                <MultiSelect
+                                  options={WINDOW_PACING_KINDS.map(k => ({ value: k, label: t(`common.routingPolicies.windowPacing.kind.${k}`) }))}
+                                  value={kindsValue}
+                                  placeholder={t('common.routingPolicies.windowPacing.kindsPlaceholder')}
+                                  onChange={v => updatePolicyConfig(idx, { kinds: v.length === 0 ? undefined : v })}
+                                />
+                              </FormField>
+                            </div>
+                            {numField('gain', 0.1)}
+                            {numField('nearReset', 0.05)}
+                            {numField('nearResetBoost', 0.1)}
+                            {numField('minElapsed', 0.01)}
+                            {problems.filter(pr => !['kinds', 'gain', 'nearReset', 'nearResetBoost', 'minElapsed'].includes(pr.path)).map((pr, k) => (
+                              <p key={k} className="form-error" role="alert" style={{ margin: 0 }}>{t(pr.key, pr.params)}</p>
+                            ))}
+                          </div>
+                        </AdvancedSettings>
+                      </div>
+                    );
+                  })()}
                   {policy.type === 'quota-first' && policy.enabled && (
                     <div style={{ paddingLeft: 30 }}>
                       <div className="field-max">

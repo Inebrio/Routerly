@@ -228,6 +228,7 @@
         "llm": "AI 라우팅 정책",
         "rate-limit": "요청 제한 정책",
         "budget-remaining": "남은 예산 정책",
+        "window-pacing": "윈도 페이싱 정책",
         "semantic-intent": "의미론적 의도 정책",
         "health": "상태 정책",
         "context": "문맥 정책",
@@ -249,6 +250,7 @@
         "rate-limit": "높은 최근 호출 빈도를 가진 모델에 페널티를 주어 제공업체 요청 제한(HTTP 429)을 초과할 위험을 줄입니다. 점수를 0으로 강제하는 구성 가능한 하드 임계값을 지원합니다.",
         "fairness": "최근에 더 많은 성공적인 호출을 받은 모델에 페널티를 주어 트래픽을 균등하게 배포합니다. 단일 모델에 부하가 집중되는 것을 방지하는 소프트 라운드 로빈 역할을 합니다.",
         "budget-remaining": "모든 구성된 제한에 걸친 남은 예산 여유를 기반으로 모델에 점수를 매깁니다. 임계값에 도달하기 전에 더 많은 여유가 있는 모델을 선호하므로 소비를 사전에 분산합니다.",
+        "window-pacing": "공급자 할당량 윈도우(세션, 일, 주, 월)의 소비 속도를 조절합니다. 예상 페이스 아래인 윈도우, 특히 리셋 시기에 가까운 모델을 선호하고, 페이스를 앞서는 모델은 회피합니다. 실제 공급자 할당량 데이터가 있을 때 사용하며, 데이터 없이는 점수가 중립입니다.",
         "semantic-intent": "임베딩을 사용하여 의미론적 의도로 요청을 분류하고 후보자 풀을 해당 의도로 매핑된 모델로 제한합니다. 신뢰도가 높은 일치는 풀을 하드 필터합니다. 모호한 일치는 상위 2개 풀을 병합합니다. 알 수 없는 요청은 모든 후보를 통과시킵니다.",
         "model-preference": "클라이언트가 특정 모델을 요청할 때(routerly/ada 아님) 해당 모델에 구성 가능한 보너스 점수를 부여합니다. 기본 설정이 표현되지 않으면 정책은 기권합니다. 리스트의 위치는 기본 설정이 다른 정책에 대해 얼마나 많은 무게를 가지는지를 제어합니다.",
         "quota-first": "연결에 무료 할당량이 남아 있는 모델을 우선합니다. 소진되면 모델은 기본 점수를 받거나 마지막 수단으로만 시도됩니다.",
@@ -266,6 +268,31 @@
       "budgetRemaining": {
         "nearLimit": "한계 근처 (사용 비율 0–1)",
         "penalty": "한계 근처 페널티 (0–1)"
+      },
+      "windowPacing": {
+        "gain": "급격도",
+        "nearReset": "리셋 근처 하한 (시간 비율 0–1)",
+        "nearResetBoost": "리셋 근처일 때 부스트",
+        "minElapsed": "윈도우 시작 무시(시간 비율 0–0.5)",
+        "kinds": "대상 윈도우",
+        "kindsPlaceholder": "세션, 일, 주, 월",
+        "kind": {
+          "session": "세션",
+          "daily": "일",
+          "weekly": "주",
+          "monthly": "월",
+          "rolling": "롤링(윈도우 이름에 길이 포함)"
+        },
+        "errors": {
+          "invalid": "윈도우 페이싱 설정이 유효하지 않습니다.",
+          "outOfRange": "{{field}}는 {{min}}과 {{max}} 사이여야 합니다.",
+          "notANumber": "{{field}}는 숫자여야 합니다.",
+          "unknownKey": "알 수 없는 설정 “{{key}}”입니다.",
+          "invalidKind": "이 윈도우 종류는 유효하지 않습니다.",
+          "duplicateKind": "동일한 윈도우 종류가 중복되어 있습니다.",
+          "emptyKinds": "최소 하나의 윈도우 종류를 선택하세요.",
+          "notAnObject": "설정은 객체여야 합니다."
+        }
       },
       "settings": {
         "fallbackModelIds": "대체 모델",
@@ -486,6 +513,7 @@
         "llm": "AI 라우팅",
         "rateLimit": "요청 제한",
         "budgetRemaining": "남은 예산",
+        "windowPacing": "윈도 페이싱",
         "semanticIntent": "의미론적 의도",
         "modelPreference": "모델 기본 설정",
         "quotaFirst": "할당량 우선"
@@ -597,6 +625,20 @@
         "unavailable": "결정 모델이 응답하지 않았습니다 ({{message}})",
         "uncertain": "결정 모델이 너무 불확실했습니다 (신뢰도 {{confidence}}%)",
         "skipped": "결정 모델에 묻지 않았습니다 ({{message}})"
+      },
+      "policyDetail": {
+        "window": "윈도우",
+        "expected": "예상 사용량",
+        "used": "사용됨",
+        "configInvalid": "저장된 설정이 유효하지 않아 기본값이 사용되었습니다.",
+        "priceUnknown": "가격 미설정",
+        "unscored": "이 정책으로 평가되지 않음",
+        "reason": {
+          "no_connection": "연결 없음",
+          "no_data": "쿼터 데이터 없음",
+          "read_error": "쿼터를 읽을 수 없음",
+          "no_usable_window": "비교할 윈도우 없음"
+        }
       },
       "decisionCode": {
         "no_model": "구성된 의사결정 모델이 없습니다",

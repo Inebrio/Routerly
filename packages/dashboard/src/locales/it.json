@@ -228,6 +228,7 @@
         "llm": "Policy di routing AI",
         "rate-limit": "Policy di limitazione della frequenza",
         "budget-remaining": "Policy budget residuo",
+        "window-pacing": "Policy ritmo finestre",
         "semantic-intent": "Policy intent semantico",
         "health": "Policy di salute",
         "context": "Policy di contesto",
@@ -249,6 +250,7 @@
         "rate-limit": "Penalizza i modelli con un'alta frequenza di chiamate recenti, per riducere il rischio di raggiungere i limiti di frequenza del provider (HTTP 429). Supporta una soglia rigida configurabile che forza il punteggio a 0.",
         "fairness": "Distribuisce il traffico in modo uniforme penalizzando i modelli che hanno recentemente ricevuto più chiamate riuscite. Agisce come un round-robin morbido per evitare che il carico si concentri su un unico modello.",
         "budget-remaining": "Valuta i modelli in base al margine di budget residuo su tutti i limiti configurati. Favorisce i modelli con più margine prima di raggiungere le loro soglie, distribuendo il consumo in modo proattivo.",
+        "window-pacing": "Regola il consumo delle finestre di quota del provider (sessione, giorno, settimana, mese): favorisce i modelli la cui finestra è sotto il ritmo atteso, soprattutto vicino al reset, ed evita quelli che corrono più veloci. Usa la quota reale del provider quando c'è; senza dati il punteggio è neutro.",
         "semantic-intent": "Classifica la richiesta per intent semantico usando gli embedding, poi restringe il pool di candidati ai modelli associati a quell'intent. Le corrispondenze certe filtrano il pool in modo rigido; quelle ambigue uniscono i primi due pool; le richieste sconosciute lasciano passare tutti i candidati.",
         "model-preference": "Se il client richiede un modello specifico (diverso da routerly/ada), assegna a quel modello un bonus configurabile. Se non viene espressa alcuna preferenza, la policy non interviene. La posizione nella lista determina quanto pesa la preferenza rispetto alle altre policy.",
         "quota-first": "Preferisce i modelli la cui connessione ha ancora quota gratuita. A quota esaurita il modello riceve il punteggio base oppure è tentato solo come ultima scelta.",
@@ -266,6 +268,31 @@
       "budgetRemaining": {
         "nearLimit": "Vicino al limite da (quota usata 0–1)",
         "penalty": "Penalità vicino al limite (0–1)"
+      },
+      "windowPacing": {
+        "gain": "Pendenza",
+        "nearReset": "Reset vicino sotto (quota di tempo 0–1)",
+        "nearResetBoost": "Maggiorazione a reset vicino",
+        "minElapsed": "Ignora l'inizio di una finestra (quota di tempo 0–0,5)",
+        "kinds": "Finestre considerate",
+        "kindsPlaceholder": "Sessione, giorno, settimana e mese",
+        "kind": {
+          "session": "Sessione",
+          "daily": "Giorno",
+          "weekly": "Settimana",
+          "monthly": "Mese",
+          "rolling": "Mobile (durata nel nome della finestra)"
+        },
+        "errors": {
+          "invalid": "Le impostazioni del ritmo delle finestre non sono valide.",
+          "outOfRange": "{{field}} deve essere tra {{min}} e {{max}}.",
+          "notANumber": "{{field}} deve essere un numero.",
+          "unknownKey": "Impostazione sconosciuta «{{key}}».",
+          "invalidKind": "Questo tipo di finestra non è valido.",
+          "duplicateKind": "Un tipo di finestra è elencato due volte.",
+          "emptyKinds": "Scegli almeno un tipo di finestra.",
+          "notAnObject": "Le impostazioni devono essere un oggetto."
+        }
       },
       "settings": {
         "fallbackModelIds": "Modelli di riserva",
@@ -486,6 +513,7 @@
         "llm": "Routing AI",
         "rateLimit": "Limitazione di frequenza",
         "budgetRemaining": "Budget residuo",
+        "windowPacing": "Ritmo finestre",
         "semanticIntent": "Intent semantico",
         "modelPreference": "Preferenza modello",
         "quotaFirst": "Quota prima"
@@ -597,6 +625,20 @@
         "unavailable": "il modello decisionale non ha risposto ({{message}})",
         "uncertain": "il modello decisionale era troppo incerto (sicurezza {{confidence}}%)",
         "skipped": "il modello decisionale non è stato interpellato ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Finestra",
+        "expected": "Consumo atteso",
+        "used": "Consumato",
+        "configInvalid": "Impostazioni salvate non valide, usati i valori di default",
+        "priceUnknown": "Prezzo non impostato",
+        "unscored": "Non valutati da questa policy",
+        "reason": {
+          "no_connection": "nessuna connessione",
+          "no_data": "nessun dato di quota",
+          "read_error": "quota non leggibile",
+          "no_usable_window": "nessuna finestra da confrontare"
+        }
       },
       "decisionCode": {
         "no_model": "nessun modello decisionale configurato",

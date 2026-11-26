@@ -228,6 +228,7 @@
         "llm": "AI-routingpolitik",
         "rate-limit": "Ratebegrænsningspolitik",
         "budget-remaining": "Resterende budget-politik",
+        "window-pacing": "Vinduesstyringspolitik",
         "semantic-intent": "Semantisk hensigtspolitik",
         "health": "Sundhedspolitik",
         "context": "Kontekstpolitik",
@@ -249,6 +250,7 @@
         "rate-limit": "Straffer modeller med en høj nylig opkaldsfrekvens for at reducere risikoen for at nå udbyderens ratebegrænsninger (HTTP 429). Understøtter en konfigurerbar hård tærskel, der tvinger score til 0.",
         "fairness": "Fordeler trafik jævnt ved at straffe modeller, der har fået flere succesfulde opkald på det seneste. Fungerer som en blød round-robin for at forhindre, at belastning koncentreres på en enkelt model.",
         "budget-remaining": "Bedømmer modeller baseret på resterende budgetmargin over alle konfigurerede grænser. Foretrækker modeller med mere plads, før deres tærskler nås, hvilket spreder forbruget proaktivt.",
+        "window-pacing": "Styrer forbruget af udbyderkvotevinduer (session, dag, uge, måned): foretrækker modeller, hvis vindue er under forventet tempo, især tæt på nulstilling, og undgår dem, der ligger foran. Bruger den faktiske udbyderkvote, når tilgængelig; uden data er scoren neutral.",
         "semantic-intent": "Klassificerer forespørgslen efter semantisk hensigt ved brug af embeddings og begrænser derefter kandidatpuljen til de modeller, der er tilknyttet den hensigt. Sikre match filtrerer puljen hårdt; tvetydige match sammenlægger de to bedste puljer; ukendte forespørgsler lader alle kandidater passere igennem.",
         "model-preference": "Når klienten anmoder om en specifik model (ikke routerly/ada), tildeles den model en konfigurerbar bonusscore. Når ingen præference udtrykkes, afstår politikken. Placeringen i listen styrer, hvor meget præferencen vægter mod andre politikker.",
         "quota-first": "Foretrækker modeller, hvis forbindelse stadig har gratis kvote. Når den er brugt op, får modellen basisscoren eller forsøges kun som sidste udvej.",
@@ -266,6 +268,31 @@
       "budgetRemaining": {
         "nearLimit": "Nær grænsen fra (brugt andel 0–1)",
         "penalty": "Penalty nær grænsen (0–1)"
+      },
+      "windowPacing": {
+        "gain": "Stejlhed",
+        "nearReset": "Nulstil nær under (tidsandel 0–1)",
+        "nearResetBoost": "Boost når nulstilling nærmer sig",
+        "minElapsed": "Ignorer starten af et vindue (tidsandel 0–0,5)",
+        "kinds": "Medtagne vinduer",
+        "kindsPlaceholder": "Session, dag, uge og måned",
+        "kind": {
+          "session": "Session",
+          "daily": "Dag",
+          "weekly": "Uge",
+          "monthly": "Måned",
+          "rolling": "Rullende (længde i vinduets navn)"
+        },
+        "errors": {
+          "invalid": "Indstillingerne for vindues-pacing er ikke gyldige.",
+          "outOfRange": "{{field}} skal være mellem {{min}} og {{max}}.",
+          "notANumber": "{{field}} skal være et tal.",
+          "unknownKey": "Ukendt indstilling “{{key}}”.",
+          "invalidKind": "Denne vinduestype er ikke gyldig.",
+          "duplicateKind": "En vinduestype er angivet to gange.",
+          "emptyKinds": "Vælg mindst én vinduestype.",
+          "notAnObject": "Indstillingerne skal være et objekt."
+        }
       },
       "settings": {
         "fallbackModelIds": "Reservemodeller",
@@ -486,6 +513,7 @@
         "llm": "AI-routing",
         "rateLimit": "Ratebegrænsning",
         "budgetRemaining": "Resterende budget",
+        "windowPacing": "Vinduesstyring",
         "semanticIntent": "Semantisk hensigt",
         "modelPreference": "Modelpræference",
         "quotaFirst": "Kvote først"
@@ -597,6 +625,20 @@
         "unavailable": "beslutningsmodellen svarede ikke ({{message}})",
         "uncertain": "beslutningsmodellen var for usikker (konfidens {{confidence}}%)",
         "skipped": "beslutningsmodellen blev ikke spurgt ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Vindue",
+        "expected": "Forventet brug",
+        "used": "Brugt",
+        "configInvalid": "Gemte indstillinger er ugyldige, standardværdier bruges",
+        "priceUnknown": "Pris ikke angivet",
+        "unscored": "Ikke vurderet af denne politik",
+        "reason": {
+          "no_connection": "ingen forbindelse",
+          "no_data": "ingen kvotedata",
+          "read_error": "kvoten kunne ikke læses",
+          "no_usable_window": "intet vindue at sammenligne med"
+        }
       },
       "decisionCode": {
         "no_model": "ingen beslutningsmodel konfigureret",

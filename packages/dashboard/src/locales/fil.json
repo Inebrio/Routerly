@@ -228,6 +228,7 @@
         "llm": "Patakaran sa AI Routing",
         "rate-limit": "Patakaran sa Rate Limit",
         "budget-remaining": "Patakaran sa Natitirang Budget",
+        "window-pacing": "Patakaran sa Window Pacing",
         "semantic-intent": "Patakaran sa Semantic Intent",
         "health": "Patakaran sa Kalusugan",
         "context": "Patakaran sa Konteksto",
@@ -249,6 +250,7 @@
         "rate-limit": "Pinaparusahan ang mga model na may mataas na kamakailang dalas ng tawag upang bawasan ang panganib ng pag-abot sa rate limit ng provider (HTTP 429). Sinusuportahan ang isang naikonfigureng hard threshold na pumipwersa sa score na 0.",
         "fairness": "Pantay-pantay na ipinamamahagi ang trapiko sa pamamagitan ng pagparusa sa mga model na nakatanggap ng mas maraming matagumpay na tawag kamakailan. Kumikilos bilang soft round-robin upang maiwasan ang konsentrasyon ng load sa isang model.",
         "budget-remaining": "Nagtatakda ng score sa mga model batay sa natitirang budget headroom sa lahat ng nakakonfigureng limitasyon. Pinapaboran ang mga model na may mas maraming espasyo bago maabot ang kanilang threshold, kusang ipinamamahagi ang pagkonsumo.",
+        "window-pacing": "Pinapabagal ang paggamit ng quota windows ng provider (session, araw, linggo, buwan): inuuna ang mga modelo na ang window ay mas mababa sa inaasahang bilis, lalo na bago mag-reset, at iniiwasan ang mga nangunguna rito. Ginagamit ang totoong quota ng provider kapag available; kung walang datos, neutral ang iskor.",
         "semantic-intent": "Iniuri ang request ayon sa semantikong intent gamit ang embeddings, pagkatapos ay ipinipigil ang pool ng kandidato sa mga model na naka-map sa intent na iyon. Ang tiwalang tugma ay hard-filter sa pool; ang malabong tugma ay pinagsasama ang top-2 pools; ang hindi kilalang request ay pinapasa lahat ng kandidato.",
         "model-preference": "Kapag humingi ang client ng partikular na model (hindi routerly/ada), nagbibigay ng naikonfigureng bonus score sa model na iyon. Kapag walang preference na naipahayag, hindi kumikilos ang patakaran. Ang posisyon sa listahan ay kontrolado kung gaano ito bumibigat laban sa iba pang patakaran.",
         "quota-first": "Mas pinipili ang mga modelong may natitira pang libreng quota ang koneksyon. Kapag naubos, makakakuha ang modelo ng base score o susubukan lang bilang huling opsyon.",
@@ -266,6 +268,31 @@
       "budgetRemaining": {
         "nearLimit": "Malapit sa limitasyon mula sa (ginamit na bahagi 0–1)",
         "penalty": "Parusa malapit sa limitasyon (0–1)"
+      },
+      "windowPacing": {
+        "gain": "Tapang",
+        "nearReset": "Malapit na mag-reset sa ibaba (time share 0–1)",
+        "nearResetBoost": "Pagsulong kapag malapit nang mag-reset",
+        "minElapsed": "Laktawan ang simula ng window (bahagi ng oras 0–0.5)",
+        "kinds": "Mga window na isinasaalang-alang",
+        "kindsPlaceholder": "Sesyon, araw, linggo at buwan",
+        "kind": {
+          "session": "Sesyon",
+          "daily": "Araw",
+          "weekly": "Linggo",
+          "monthly": "Buwan",
+          "rolling": "Rolling (haba sa pangalan ng window)"
+        },
+        "errors": {
+          "invalid": "Hindi wasto ang mga setting ng window pacing.",
+          "outOfRange": "{{field}} ay dapat nasa pagitan ng {{min}} at {{max}}.",
+          "notANumber": "{{field}} ay dapat isang numero.",
+          "unknownKey": "Hindi kilalang setting “{{key}}”.",
+          "invalidKind": "Hindi wasto ang uri ng window.",
+          "duplicateKind": "Nabanggit nang dalawang beses ang isang uri ng window.",
+          "emptyKinds": "Pumili ng hindi bababa sa isang uri ng window.",
+          "notAnObject": "Ang mga setting ay dapat isang object."
+        }
       },
       "settings": {
         "fallbackModelIds": "Mga fallback model",
@@ -486,6 +513,7 @@
         "llm": "AI Routing",
         "rateLimit": "Limitasyon ng Rate",
         "budgetRemaining": "Natitirang Budget",
+        "windowPacing": "Bilis ng window",
         "semanticIntent": "Semantikong Layunin",
         "modelPreference": "Kagustuhan ng Model",
         "quotaFirst": "Quota muna"
@@ -597,6 +625,20 @@
         "unavailable": "hindi sumagot ang modelo ng desisyon ({{message}})",
         "uncertain": "masyadong hindi tiyak ang modelo ng desisyon (kumpiyansa {{confidence}}%)",
         "skipped": "hindi tinanong ang decision model ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Window",
+        "expected": "Inaasahang paggamit",
+        "used": "Ginamit",
+        "configInvalid": "Hindi wasto ang naka-save na mga setting; ginamit ang default",
+        "priceUnknown": "Walang naka-set na presyo",
+        "unscored": "Hindi nasusukat ng polisiyang ito",
+        "reason": {
+          "no_connection": "walang koneksyon",
+          "no_data": "walang datos ng quota",
+          "read_error": "hindi mabasa ang quota",
+          "no_usable_window": "walang window na maihahambing"
+        }
       },
       "decisionCode": {
         "no_model": "walang naka-configure na decision model",

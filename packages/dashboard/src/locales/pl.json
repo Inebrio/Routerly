@@ -228,6 +228,7 @@
         "llm": "Polityka routingu AI",
         "rate-limit": "Polityka ograniczenia częstotliwości",
         "budget-remaining": "Polityka pozostałego budżetu",
+        "window-pacing": "Polityka rytmu okna",
         "semantic-intent": "Polityka semantycznej intencji",
         "health": "Polityka zdrowia",
         "context": "Polityka kontekstu",
@@ -249,6 +250,7 @@
         "rate-limit": "Karze modele z wysoką ostatnią częstością wywołań, aby zmniejszyć ryzyko osiągnięcia limitów szybkości dostawcy (HTTP 429). Obsługuje konfigurowalny twardy próg, który wymusza wynik 0.",
         "fairness": "Rozdzielą ruch równomiernie karząc modele, które niedawno otrzymały więcej pomyślnych wywołań. Działa jako miękkie round-robin, aby zapobiec skupieniu się obciążenia na jednym modelu.",
         "budget-remaining": "Ocenia modele na podstawie pozostałego zakresu budżetu we wszystkich skonfigurowanych limitach. Preferuje modele z większym miejscem przed osiągnięciem ich progów, rozłożenie konsumpcji proaktywnie.",
+        "window-pacing": "Kontroluje zużycie limitów dostawcy (sesja, dzień, tydzień, miesiąc): preferuje modele z limitem poniżej oczekiwanego tempa, zwłaszcza przed resetem, i unika tych przekraczających tempo. Używa rzeczywistego limitu gdy dostępny; bez danych wynik jest neutralny.",
         "semantic-intent": "Klasyfikuje żądanie według semantycznej intencji za pomocą osadzania, a następnie ogranicza pulę kandydatów do modeli mapowanych na tę intencję. Pewne dopasowania twardy-filtrują pulę; niewyraźne dopasowania łączą pule top-2; nieznane żądania przechodzą wszystkich kandydatów.",
         "model-preference": "Gdy klient prosi o określony model (nie routerly/ada), przyznaje konfigurowalną premię wynikową dla tego modelu. Gdy preferencja nie jest wyrażona, polityka wstrzymuje się. Pozycja na liście kontroluje, jak bardzo preferencja waży względem innych polityk.",
         "quota-first": "Preferuje modele, których połączenie ma jeszcze darmowy limit. Po jego wyczerpaniu model dostaje wynik bazowy albo jest próbowany tylko w ostateczności.",
@@ -266,6 +268,31 @@
       "budgetRemaining": {
         "nearLimit": "Blisko limitu od (używany udział 0–1)",
         "penalty": "Kara blisko limitu (0–1)"
+      },
+      "windowPacing": {
+        "gain": "Stromość",
+        "nearReset": "Reset blisko poniżej (udział czasu 0–1)",
+        "nearResetBoost": "Wzmocnienie przy bliskim resecie",
+        "minElapsed": "Ignoruj początek okna (udział czasu 0–0,5)",
+        "kinds": "Uwzględniane okna",
+        "kindsPlaceholder": "Sesja, dzień, tydzień i miesiąc",
+        "kind": {
+          "session": "Sesja",
+          "daily": "Dzień",
+          "weekly": "Tydzień",
+          "monthly": "Miesiąc",
+          "rolling": "Przesuwane (długość w nazwie okna)"
+        },
+        "errors": {
+          "invalid": "Ustawienia sterowania oknem są nieprawidłowe.",
+          "outOfRange": "{{field}} musi być między {{min}} a {{max}}.",
+          "notANumber": "{{field}} musi być liczbą.",
+          "unknownKey": "Nieznane ustawienie “{{key}}”.",
+          "invalidKind": "Ten typ okna jest nieprawidłowy.",
+          "duplicateKind": "Ten rodzaj okna podano dwukrotnie.",
+          "emptyKinds": "Wybierz co najmniej jeden rodzaj okna.",
+          "notAnObject": "Ustawienia muszą być obiektem."
+        }
       },
       "settings": {
         "fallbackModelIds": "Modele zapasowe",
@@ -486,6 +513,7 @@
         "llm": "Routing AI",
         "rateLimit": "Limit szybkości",
         "budgetRemaining": "Pozostały budżet",
+        "windowPacing": "Rytm okna",
         "semanticIntent": "Intencja semantyczna",
         "modelPreference": "Preferencja modelu",
         "quotaFirst": "Najpierw limit"
@@ -597,6 +625,20 @@
         "unavailable": "model decyzyjny nie odpowiedział ({{message}})",
         "uncertain": "model decyzyjny był zbyt niepewny (pewność {{confidence}}%)",
         "skipped": "nie zapytano modelu decyzyjnego ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Okno",
+        "expected": "Oczekiwane użycie",
+        "used": "Użyte",
+        "configInvalid": "Zapisane ustawienia są nieprawidłowe, użyto domyślnych",
+        "priceUnknown": "Cena nie ustawiona",
+        "unscored": "Nie oceniane przez tę politykę",
+        "reason": {
+          "no_connection": "brak połączenia",
+          "no_data": "brak danych o limicie",
+          "read_error": "nie można odczytać limitu",
+          "no_usable_window": "brak okna do porównania"
+        }
       },
       "decisionCode": {
         "no_model": "nie skonfigurowano modelu decyzyjnego",

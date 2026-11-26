@@ -228,6 +228,7 @@
         "llm": "Politika AI směrování",
         "rate-limit": "Politika omezení rychlosti",
         "budget-remaining": "Politika zbývajícího rozpočtu",
+        "window-pacing": "Politika řízení oken",
         "semantic-intent": "Politika sémantického záměru",
         "health": "Politika zdraví",
         "context": "Politika kontextu",
@@ -249,6 +250,7 @@
         "rate-limit": "Penalizuje modely s vysokou nedávnou frekvencí volání, aby se snížilo riziko dosažení limitů poskytovatele (HTTP 429). Podporuje konfigurovatelnou tvrdou hranici, která vynutí skóre 0.",
         "fairness": "Rozděluje provoz rovnoměrně tím, že penalizuje modely, které v poslední době obdržely více úspěšných volání. Funguje jako mírný round-robin, aby se zátěž nekoncentrovala na jeden model.",
         "budget-remaining": "Hodnotí modely na základě zbývající rezervy rozpočtu ve všech nastavených limitech. Preferuje modely s větší rezervou před dosažením prahové hodnoty, čímž proaktivně rozkládá spotřebu.",
+        "window-pacing": "Řídí spotřebu kvót poskytovatele (relace, den, týden, měsíc): preferuje modely, jejichž okno je pod očekávaným tempem, zejména blízko resetu, a vyhýbá se těm, které jsou před ním. Používá skutečnou kvótu poskytovatele, pokud je dostupná; bez dat je skóre neutrální.",
         "semantic-intent": "Klasifikuje požadavek podle sémantického záměru pomocí embeddingů, poté omezí pool kandidátů na modely mapované na tento záměr. Jisté shody pool tvrdě filtrují; nejednoznačné shody sloučí dva nejlepší pooly; neznámé požadavky propustí všechny kandidáty.",
         "model-preference": "Když klient požaduje konkrétní model (nikoli routerly/ada), udělí tomuto modelu konfigurovatelný bonus ke skóre. Když není vyjádřena žádná preference, politika se zdrží hlasování. Pozice v seznamu určuje, jak velkou váhu má preference oproti ostatním politikám.",
         "quota-first": "Upřednostňuje modely, jejichž připojení má ještě bezplatnou kvótu. Po vyčerpání dostane model základní skóre nebo se zkusí jen jako poslední možnost.",
@@ -266,6 +268,31 @@
       "budgetRemaining": {
         "nearLimit": "Blízko limitu od (použitý podíl 0–1)",
         "penalty": "Penalizace blízko limitu (0–1)"
+      },
+      "windowPacing": {
+        "gain": "Strmost",
+        "nearReset": "Reset blízko níže (časový podíl 0–1)",
+        "nearResetBoost": "Zvýšení při blízkém resetu",
+        "minElapsed": "Ignorovat začátek okna (časový podíl 0–0,5)",
+        "kinds": "Zahrnutá okna",
+        "kindsPlaceholder": "Sezení, den, týden a měsíc",
+        "kind": {
+          "session": "Sezení",
+          "daily": "Den",
+          "weekly": "Týden",
+          "monthly": "Měsíc",
+          "rolling": "Klouzavé (délka v názvu okna)"
+        },
+        "errors": {
+          "invalid": "Nastavení řízení oken není platné.",
+          "outOfRange": "{{field}} musí být mezi {{min}} a {{max}}.",
+          "notANumber": "{{field}} musí být číslem.",
+          "unknownKey": "Neznámé nastavení „{{key}}“.",
+          "invalidKind": "Tento typ okna není platný.",
+          "duplicateKind": "Typ okna je uveden dvakrát.",
+          "emptyKinds": "Vyberte alespoň jeden typ okna.",
+          "notAnObject": "Nastavení musí být objektem."
+        }
       },
       "settings": {
         "fallbackModelIds": "Záložní modely",
@@ -486,6 +513,7 @@
         "llm": "AI směrování",
         "rateLimit": "Omezení rychlosti",
         "budgetRemaining": "Zbývající rozpočet",
+        "windowPacing": "Řízení oken",
         "semanticIntent": "Sémantický záměr",
         "modelPreference": "Preference modelu",
         "quotaFirst": "Nejdřív kvóta"
@@ -597,6 +625,20 @@
         "unavailable": "rozhodovací model neodpověděl ({{message}})",
         "uncertain": "rozhodovací model byl příliš nejistý (důvěra {{confidence}}%)",
         "skipped": "rozhodovací model nebyl dotázán ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Okno",
+        "expected": "Očekávané použití",
+        "used": "Použito",
+        "configInvalid": "Uložená nastavení nejsou platná, použity výchozí hodnoty",
+        "priceUnknown": "Cena není nastavena",
+        "unscored": "Touto politikou nehodnoceno",
+        "reason": {
+          "no_connection": "žádné připojení",
+          "no_data": "žádná data o kvótě",
+          "read_error": "kvótu se nepodařilo načíst",
+          "no_usable_window": "žádné okno ke srovnání"
+        }
       },
       "decisionCode": {
         "no_model": "není nastaven žádný rozhodovací model",

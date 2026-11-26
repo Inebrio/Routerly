@@ -228,6 +228,7 @@
         "llm": "AI-reitityskäytäntö",
         "rate-limit": "Nopeusrajoituskäytäntö",
         "budget-remaining": "Jäljellä olevan budjetin käytäntö",
+        "window-pacing": "Ikkunan tasauspolitiikka",
         "semantic-intent": "Semanttisen aikomuksen käytäntö",
         "health": "Kuntokäytäntö",
         "context": "Kontekstikäytäntö",
@@ -249,6 +250,7 @@
         "rate-limit": "Rankaisee malleja, joiden viimeaikainen kutsutiheys on korkea, vähentääkseen palveluntarjoajan nopeusrajojen (HTTP 429) osumisen riskiä. Tukee säädettävää kovaa kynnystä, joka pakottaa pisteen 0:ksi.",
         "fairness": "Jakaa liikenteen tasaisesti rankaisemalla malleja, jotka ovat saaneet viimeksi enemmän onnistuneita kutsuja. Toimii pehmeänä vuorotteluna estääkseen kuormaa keskittymästä yhteen malliin.",
         "budget-remaining": "Pisteyttää mallit jäljellä olevan budjettivaran perusteella kaikkien määritettyjen rajojen osalta. Suosii malleja, joilla on enemmän varaa ennen kynnysten täyttymistä, jakaen kulutusta ennakoivasti.",
+        "window-pacing": "Rajoittaa palveluntarjoajan kiintiöikkunoiden (istunto, päivä, viikko, kuukausi) kulutusta: suosii malleja, joiden ikkunan kulutus on odotettua hitaampaa, erityisesti nollauksen läheisyydessä, ja välttää etukäteen kuluttavia. Käyttää todellista palveluntarjoajan kiintiötä saatavuuden mukaan; ilman dataa piste on neutraali.",
         "semantic-intent": "Luokittelee pyynnön semanttisen aikomuksen perusteella upotuksia käyttäen ja rajoittaa ehdokasjoukon tähän aikomukseen kartoitettuihin malleihin. Varmat osumat suodattavat joukon kovin; epäselvät osumat yhdistävät kaksi parasta joukkoa; tuntemattomat pyynnöt läpäisevät kaikki ehdokkaat.",
         "model-preference": "Kun asiakas pyytää tiettyä mallia (ei routerly/ada), myöntää sille säädettävän lisäpisteen. Kun mieltymystä ei ilmaista, käytäntö pidättyy. Sijainti listassa määrittää, kuinka paljon mieltymys painaa muihin käytäntöihin verrattuna.",
         "quota-first": "Suosii malleja, joiden yhteydellä on vielä ilmaista kiintiötä. Kun se loppuu, malli saa peruspistemäärän tai sitä kokeillaan vain viimeisenä keinona.",
@@ -266,6 +268,31 @@
       "budgetRemaining": {
         "nearLimit": "Lähellä rajaa (käytetty osuus 0–1)",
         "penalty": "Rangaistus lähellä rajaa (0–1)"
+      },
+      "windowPacing": {
+        "gain": "Jyrkkyys",
+        "nearReset": "Nollauksen lähestyessä alle (aikajako 0–1)",
+        "nearResetBoost": "Tehostus nollauksen lähestyessä",
+        "minElapsed": "Ohita ikkunan alku (aikaosuus 0–0,5)",
+        "kinds": "Huomioitavat ikkunat",
+        "kindsPlaceholder": "Istunto, päivä, viikko ja kuukausi",
+        "kind": {
+          "session": "Istunto",
+          "daily": "Päivä",
+          "weekly": "Viikko",
+          "monthly": "Kuukausi",
+          "rolling": "Liukuva (pituus ikkunan nimessä)"
+        },
+        "errors": {
+          "invalid": "Ikkunoiden ajoitusasetukset eivät ole kelvolliset.",
+          "outOfRange": "{{field}}:n on oltava välillä {{min}}–{{max}}.",
+          "notANumber": "{{field}} on oltava numero.",
+          "unknownKey": "Tuntematon asetus “{{key}}”.",
+          "invalidKind": "Tämä ikkunatyyppi ei ole kelvollinen.",
+          "duplicateKind": "Ikkunatyyppi on lueteltu kahteen kertaan.",
+          "emptyKinds": "Valitse vähintään yksi ikkunatyyppi.",
+          "notAnObject": "Asetusten on oltava objekti."
+        }
       },
       "settings": {
         "fallbackModelIds": "Varamallit",
@@ -486,6 +513,7 @@
         "llm": "AI-reititys",
         "rateLimit": "Nopeusrajoitus",
         "budgetRemaining": "Jäljellä oleva budjetti",
+        "windowPacing": "Ikkunan tasaus",
         "semanticIntent": "Semanttinen aikomus",
         "modelPreference": "Mallimieltymys",
         "quotaFirst": "Kiintiö ensin"
@@ -597,6 +625,20 @@
         "unavailable": "päätösmalli ei vastannut ({{message}})",
         "uncertain": "päätösmalli oli liian epävarma (luottamus {{confidence}}%)",
         "skipped": "päätösmallilta ei kysytty ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Ikkuna",
+        "expected": "Odotettu käyttö",
+        "used": "Käytetty",
+        "configInvalid": "Tallennetut asetukset eivät ole kelvollisia, käytetään oletusarvoja",
+        "priceUnknown": "Hinta määrittämättä",
+        "unscored": "Ei pisteytetty tämän politiikan mukaan",
+        "reason": {
+          "no_connection": "ei yhteyttä",
+          "no_data": "ei kiintiötietoja",
+          "read_error": "kiintiötä ei voitu lukea",
+          "no_usable_window": "ei vertailtavaa ikkunaa"
+        }
       },
       "decisionCode": {
         "no_model": "päätösmallia ei ole määritetty",

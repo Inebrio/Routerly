@@ -1466,6 +1466,57 @@ describe('TraceEntryRenderer — ranking decision (ROUT-299)', () => {
   });
 });
 
+describe('TraceEntryRenderer — policy:result (ROUT-572)', () => {
+  const entry = {
+    message: 'policy:result:window-pacing', panel: 'response',
+    details: {
+      type: 'window-pacing', weight: 2,
+      routing: [
+        { model: 'sonnet', point: 0.9, contribution: 1.8, detail: { window: 'unified-7d', kind: 'weekly', expected: 0.5, used: 0.1, quota_source: 'declared', stale: true } },
+      ],
+      unscored: [{ model: 'local', reason: 'no_data' }],
+    },
+  };
+
+  it('shows the facts of each candidate with translated labels, no raw keys and no JSON', () => {
+    const { container } = render(<TraceEntryRenderer entry={entry as never} />);
+    const text = container.textContent ?? '';
+    expect(text).toContain('sonnet');
+    expect(text).toContain('unified-7d');
+    expect(text).toContain('50%');
+    expect(text).toContain('10%');
+    expect(text).toContain('Declared');
+    expect(text).toMatch(/stale/i);
+    expect(text).not.toContain('quota_source');
+    expect(text).not.toContain('{');
+  });
+
+  it('lists the candidates the policy did not score, with the reason in words', () => {
+    render(<TraceEntryRenderer entry={entry as never} />);
+    const un = screen.getByTestId('policy-result-unscored');
+    expect(un.textContent).toContain('local');
+    expect(un.textContent).toContain('no quota data');
+    expect(un.textContent).not.toContain('no_data');
+  });
+
+  it('keeps the extra fields of other policies (quota-first) and the demoted models visible', () => {
+    const qf = {
+      message: 'policy:result:quota-first', panel: 'response',
+      details: {
+        type: 'quota-first', weight: 1,
+        routing: [{ model: 'free', point: 0.5, contribution: 0.5, quota_state: 'exhausted', quota_source: 'header', remaining: 0, limit: 100 }],
+        demotes: ['free'],
+      },
+    };
+    const { container } = render(<TraceEntryRenderer entry={qf as never} />);
+    const text = container.textContent ?? '';
+    expect(text).toContain('exhausted');
+    expect(text).toContain('Response header');
+    expect(text).toContain('demotes');
+    expect(text).not.toContain('contribution');
+  });
+});
+
 describe('TraceEntryRenderer — decision model call entries (ROUT-299)', () => {
   it('decision:error: titled box, readable status and error, never the raw runtime message', () => {
     render(<TraceEntryRenderer entry={{ message: 'decision:error', details: { model: 'typesafe/jev-latest', latencyMs: 1, timedOut: false, error: 'fetch failed' } }} />);
