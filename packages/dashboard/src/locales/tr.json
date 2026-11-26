@@ -579,6 +579,25 @@
       "reserveLabel": "yedek {{n}}",
       "remove": "Modeli kaldır"
     },
+    "blockedModel": {
+      "badge": {
+        "missing": "Bulunamadı",
+        "wrong_kind": "Uygun olmayan tür"
+      },
+      "hint": {
+        "disabled": "Bu model devre dışı ve trafik almıyor. Modeller'den yeniden etkinleştirin veya başka birini seçin.",
+        "new": "Bu model henüz etkin değil ve trafik almıyor. Modeller'den etkinleştirin veya başka birini seçin.",
+        "unavailable": "Sağlayıcı bu modeli şu anda sunmuyor, bu yüzden trafik almıyor. Başka birini seçin.",
+        "connection_disabled": "Bağlantısı devre dışı, bu yüzden trafik almıyor. Bağlantılar'dan yeniden etkinleştirin veya başka birini seçin.",
+        "orphan": "Bağlantısı artık yok, bu yüzden trafik almıyor. Başka birini seçin.",
+        "missing": "Bu model artık yok. Başka birini seçin.",
+        "wrong_kind": "Bu model türü bu işleve uygun değil. Başka birini seçin."
+      },
+      "openModels": "Modeller'i aç",
+      "openConnections": "Bağlantılar'ı aç",
+      "none": "Seçilebilecek model yok: Modeller'den birini etkinleştirin.",
+      "loadError": "Modeller yüklenemedi. Sayfayı yeniden yükleyin."
+    },
     "headerRows": {
       "name": "Başlık adı",
       "value": "Başlık değeri",
@@ -1788,9 +1807,7 @@
         "empty": "Hiçbir hedef model yapılandırılmadı.",
         "addTarget": "Hedef Model Ekle",
         "passthroughLabel": "Doğrudan geçiş (ham iletim)",
-        "passthroughNotRemovable": "Doğrudan geçiş girdisi kaldırılamaz",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "Doğrudan geçiş girdisi kaldırılamaz"
       },
       "exceptions": {
         "title": "İstisnalar",

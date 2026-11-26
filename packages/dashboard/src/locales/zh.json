@@ -579,6 +579,25 @@
       "reserveLabel": "备用 {{n}}",
       "remove": "移除模型"
     },
+    "blockedModel": {
+      "badge": {
+        "missing": "未找到",
+        "wrong_kind": "类型不适用"
+      },
+      "hint": {
+        "disabled": "此模型已停用，不会接收流量。请在“模型”中重新启用，或选择其他模型。",
+        "new": "此模型尚未启用，不会接收流量。请在“模型”中启用，或选择其他模型。",
+        "unavailable": "提供商目前不提供此模型，因此不会接收流量。请选择其他模型。",
+        "connection_disabled": "其连接已停用，因此不会接收流量。请在“连接”中重新启用，或选择其他模型。",
+        "orphan": "其连接已不存在，因此不会接收流量。请选择其他模型。",
+        "missing": "此模型已不存在。请选择其他模型。",
+        "wrong_kind": "此类型的模型不适用于该功能。请选择其他模型。"
+      },
+      "openModels": "打开“模型”",
+      "openConnections": "打开“连接”",
+      "none": "没有可选择的模型：请在“模型”中启用一个。",
+      "loadError": "无法加载模型。请刷新页面。"
+    },
     "headerRows": {
       "name": "请求头名称",
       "value": "请求头值",
@@ -1788,9 +1807,7 @@
         "empty": "未配置目标模型。",
         "addTarget": "添加目标模型",
         "passthroughLabel": "直通(原始转发)",
-        "passthroughNotRemovable": "直通条目无法删除",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "直通条目无法删除"
       },
       "exceptions": {
         "title": "例外",

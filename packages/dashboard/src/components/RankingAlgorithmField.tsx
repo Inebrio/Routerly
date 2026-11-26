@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RANKING_ALGORITHMS, DEFAULT_RANKING_ALGORITHM, RANKING_DECISION_MIN_CONFIDENCE, type RankingAlgorithmId, type RankingDecisionConfig } from '@routerly/shared';
 import { SearchableSelect } from './SearchableSelect';
 import { AdvancedSettings } from './AdvancedSettings';
 import { ModelFallbackList } from './ModelFallbackList';
 import DecisionEgressNotice from './DecisionEgressNotice';
-import { getModels, type Model } from '../api';
+import type { Model } from '../api';
+import { BlockedModelNotice, ModelListNotice } from './BlockedModelNotice';
+import { useModelList, type ModelsState } from '../hooks/useModelList';
 import { modelOptions } from '../utils/models';
 
 /** True when the decision-model settings differ (the hosts use it for the dirty check and the payload). */
@@ -35,6 +36,9 @@ interface Props {
   readOnly?: boolean;
   /** Where the shown value comes from, when it is not the entity itself. */
   source?: 'profile';
+  /** A host that already reads the model list passes it; otherwise the field reads it. */
+  models?: Model[] | undefined;
+  modelsState?: ModelsState;
 }
 
 /**
@@ -43,18 +47,21 @@ interface Props {
  * profiles; shown above "Routing Policies". Mirrors CallConfigEditor for the
  * inherited-from-profile state (read-only + badge).
  */
-export function RankingAlgorithmField({ value, onChange, decision, onDecisionChange, context = 'router', readOnly = false, source }: Props) {
+export function RankingAlgorithmField({ value, onChange, decision, onDecisionChange, context = 'router', readOnly = false, source, models: hostModels, modelsState: hostState }: Props) {
   const { t } = useTranslation();
   const id = value ?? DEFAULT_RANKING_ALGORITHM;
   const descKey = context === 'orchestrator' ? 'orchestratorDescription' : 'description';
   const inherited = readOnly && source === 'profile';
-  const [models, setModels] = useState<Model[]>([]);
-  useEffect(() => { if (id === 'decision-model' && !readOnly) getModels().then(setModels).catch(() => setModels([])); }, [id, readOnly]);
-  const decisionOptions = modelOptions(models, 'decision');
+  const own = useModelList(id === 'decision-model' && !hostState);
+  const { models, state } = hostState ? { models: hostModels, state: hostState } : own;
+  const ids = toIds(decision);
+  const decisionOptions = modelOptions(models, 'decision', ids);
+  const blocked = decisionOptions.filter(o => o.blocked && ids.includes(o.value));
   const pick = (next: RankingAlgorithmId) => {
     onChange?.(next);
     // Choosing the algorithm pre-selects the first decision model, so the setting is valid at once.
-    if (next === 'decision-model' && !decision && decisionOptions[0]) onDecisionChange?.({ model: decisionOptions[0].value });
+    const first = decisionOptions.find(o => !o.blocked);
+    if (next === 'decision-model' && !decision && first) onDecisionChange?.({ model: first.value });
   };
   return (
     <div className="form-group" data-testid="ranking-algorithm-field">
@@ -82,7 +89,9 @@ export function RankingAlgorithmField({ value, onChange, decision, onDecisionCha
           <label className="form-label">{t('common.rankingAlgorithm.decisionModels')}</label>
           {readOnly ? (
             <>
-              <p style={{ fontSize: '0.85rem', margin: 0 }}>{toIds(decision).join(' › ') || t('common.rankingAlgorithm.noDecisionModel')}</p>
+              <p style={{ fontSize: '0.85rem', margin: 0 }}>{ids.join(' › ') || t('common.rankingAlgorithm.noDecisionModel')}</p>
+              {blocked.map(o => <BlockedModelNotice key={o.value} reason={o.blocked!} id={o.value} />)}
+              {state === 'error' && <ModelListNotice state={state} empty={false} />}
               {decision && (
                 <p style={{ fontSize: '0.85rem', margin: '8px 0 0' }} data-testid="ranking-min-confidence-value">
                   {t('common.rankingAlgorithm.minConfidence')}: {asPercent(decision.minConfidence ?? RANKING_DECISION_MIN_CONFIDENCE)}%
@@ -92,14 +101,14 @@ export function RankingAlgorithmField({ value, onChange, decision, onDecisionCha
           ) : (
             <>
               <ModelFallbackList
-                ids={toIds(decision)}
+                ids={ids}
+                modelsState={state}
                 onChange={ids => onDecisionChange?.(fromIds(ids, decision))}
                 options={decisionOptions}
                 ariaLabel={t('common.rankingAlgorithm.decisionModels')}
                 keepOne
                 testId="ranking-decision-fallback"
               />
-              {decisionOptions.length === 0 && <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 8 }}>{t('common.rankingAlgorithm.noDecisionModel')}</p>}
               <div style={{ marginTop: 8 }}><DecisionEgressNotice /></div>
               {decision && (
                 <AdvancedSettings testId="ranking-advanced" forceOpen={decision.minConfidence !== undefined}>

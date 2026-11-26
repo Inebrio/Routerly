@@ -579,6 +579,25 @@
       "reserveLabel": "reserve {{n}}",
       "remove": "Fjern modell"
     },
+    "blockedModel": {
+      "badge": {
+        "missing": "Ikke funnet",
+        "wrong_kind": "Feil type"
+      },
+      "hint": {
+        "disabled": "Denne modellen er deaktivert og får ingen trafikk. Aktiver den igjen under Modeller, eller velg en annen.",
+        "new": "Denne modellen er ikke aktivert ennå og får ingen trafikk. Aktiver den under Modeller, eller velg en annen.",
+        "unavailable": "Leverandøren tilbyr ikke denne modellen nå, så den får ingen trafikk. Velg en annen.",
+        "connection_disabled": "Tilkoblingen er deaktivert, så modellen får ingen trafikk. Aktiver den igjen under Tilkoblinger, eller velg en annen.",
+        "orphan": "Tilkoblingen finnes ikke lenger, så modellen får ingen trafikk. Velg en annen.",
+        "missing": "Denne modellen finnes ikke lenger. Velg en annen.",
+        "wrong_kind": "Denne modelltypen passer ikke til funksjonen. Velg en annen."
+      },
+      "openModels": "Åpne Modeller",
+      "openConnections": "Åpne Tilkoblinger",
+      "none": "Ingen modell kan velges: aktiver en under Modeller.",
+      "loadError": "Kunne ikke laste inn modellene. Last siden på nytt."
+    },
     "headerRows": {
       "name": "Headernavn",
       "value": "Headerverdi",
@@ -1788,9 +1807,7 @@
         "empty": "Ingen målmodeller konfigurert.",
         "addTarget": "Legg til målmodell",
         "passthroughLabel": "Gjennomstrømning (rå videresending)",
-        "passthroughNotRemovable": "Gjennomstrømningsoppføringen kan ikke fjernes",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "Gjennomstrømningsoppføringen kan ikke fjernes"
       },
       "exceptions": {
         "title": "Unntak",

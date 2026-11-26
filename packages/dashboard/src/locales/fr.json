@@ -579,6 +579,25 @@
       "reserveLabel": "secours {{n}}",
       "remove": "Supprimer le modèle"
     },
+    "blockedModel": {
+      "badge": {
+        "missing": "Introuvable",
+        "wrong_kind": "Type inadapté"
+      },
+      "hint": {
+        "disabled": "Ce modèle est désactivé et ne reçoit aucun trafic. Réactivez-le dans Modèles ou choisissez-en un autre.",
+        "new": "Ce modèle n'est pas encore activé et ne reçoit aucun trafic. Activez-le dans Modèles ou choisissez-en un autre.",
+        "unavailable": "Le fournisseur ne propose pas ce modèle actuellement : il ne reçoit aucun trafic. Choisissez-en un autre.",
+        "connection_disabled": "Sa connexion est désactivée : il ne reçoit aucun trafic. Réactivez-la dans Connexions ou choisissez-en un autre.",
+        "orphan": "Sa connexion n'existe plus : il ne reçoit aucun trafic. Choisissez-en un autre.",
+        "missing": "Ce modèle n'existe plus. Choisissez-en un autre.",
+        "wrong_kind": "Ce type de modèle ne convient pas à cette fonction. Choisissez-en un autre."
+      },
+      "openModels": "Ouvrir Modèles",
+      "openConnections": "Ouvrir Connexions",
+      "none": "Aucun modèle sélectionnable : activez-en un dans Modèles.",
+      "loadError": "Impossible de charger les modèles. Rechargez la page."
+    },
     "headerRows": {
       "name": "Nom de l’en-tête",
       "value": "Valeur de l’en-tête",
@@ -1788,9 +1807,7 @@
         "empty": "Aucun modèle cible configuré.",
         "addTarget": "Ajouter un modèle cible",
         "passthroughLabel": "Transfert direct (retransmission brute)",
-        "passthroughNotRemovable": "L'entrée de transfert direct ne peut pas être supprimée",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "L'entrée de transfert direct ne peut pas être supprimée"
       },
       "exceptions": {
         "title": "Exceptions",

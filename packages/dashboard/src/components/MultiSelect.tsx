@@ -1,10 +1,14 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { X, ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { BlockedModelNotice } from './BlockedModelNotice';
+import type { BlockedReason } from '../utils/models';
 
 export interface Option {
   value: string;
   label: string;
+  /** Selected value that receives no traffic (ROUT-898): warned about, never offered. */
+  blocked?: BlockedReason;
 }
 
 interface MultiSelectProps {
@@ -32,8 +36,8 @@ export function MultiSelect({ options, value, onChange, placeholder, disabled, a
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const selectedOptions = value.map(v => options.find(o => o.value === v) || { value: v, label: v });
-  const unselectedOptions = options.filter(o => !value.includes(o.value));
+  const selectedOptions: Option[] = value.map(v => options.find(o => o.value === v) || { value: v, label: v });
+  const unselectedOptions = options.filter(o => !o.blocked && !value.includes(o.value));
 
   const toggleOption = (val: string) => {
     if (disabled) return;
@@ -42,7 +46,8 @@ export function MultiSelect({ options, value, onChange, placeholder, disabled, a
   };
 
   return (
-    <div ref={containerRef} style={{ position: 'relative', width: '100%' }}>
+    <div ref={containerRef} style={{ width: '100%' }}>
+    <div style={{ position: 'relative' }}>
       <div
         className={`form-input ${disabled ? 'disabled' : ''}`}
         style={{
@@ -129,6 +134,8 @@ export function MultiSelect({ options, value, onChange, placeholder, disabled, a
           )}
         </div>
       )}
+    </div>
+      {selectedOptions.map(o => o.blocked && <BlockedModelNotice key={o.value} reason={o.blocked} id={o.label} />)}
     </div>
   );
 }

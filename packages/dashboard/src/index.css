@@ -1468,6 +1468,9 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
 .sortable-list.compact .sortable-row { align-items: center; padding: 8px 10px; }
 .sortable-list.compact .sortable-handle, .sortable-list.compact .sortable-order, .sortable-list.compact .sortable-actions { padding-top: 0; }
 .sortable-list.compact .sortable-order { flex-direction: row; gap: 0; }
+/* Help line under a model selector: blocked current value, empty or unreadable list (ROUT-898). */
+.model-notice { margin: 4px 0 0; font-size: 0.75rem; line-height: 1.6; color: var(--text-muted); overflow-wrap: anywhere; }
+.model-notice a { color: var(--accent); }
 .model-fallback-row { display: flex; align-items: center; gap: 8px; }
 .model-fallback-badge { flex: 0 0 84px; text-align: center; }
 /* Narrow container (phone): handle, arrows and remove on the first line; the selector takes a full line, the badge follows it (ROUT-889). */

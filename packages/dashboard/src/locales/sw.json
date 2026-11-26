@@ -579,6 +579,25 @@
       "reserveLabel": "akiba {{n}}",
       "remove": "Ondoa modeli"
     },
+    "blockedModel": {
+      "badge": {
+        "missing": "Haikupatikana",
+        "wrong_kind": "Aina isiyofaa"
+      },
+      "hint": {
+        "disabled": "Modeli hii imezimwa na haipokei trafiki. Iwashe tena katika Modeli au chagua nyingine.",
+        "new": "Modeli hii bado haijawashwa na haipokei trafiki. Iwashe katika Modeli au chagua nyingine.",
+        "unavailable": "Mtoa huduma haitoi modeli hii kwa sasa, kwa hivyo haipokei trafiki. Chagua nyingine.",
+        "connection_disabled": "Muunganisho wake umezimwa, kwa hivyo haipokei trafiki. Uwashe tena katika Miunganisho au chagua nyingine.",
+        "orphan": "Muunganisho wake haupo tena, kwa hivyo haipokei trafiki. Chagua nyingine.",
+        "missing": "Modeli hii haipo tena. Chagua nyingine.",
+        "wrong_kind": "Aina hii ya modeli haifai kazi hii. Chagua nyingine."
+      },
+      "openModels": "Fungua Modeli",
+      "openConnections": "Fungua Miunganisho",
+      "none": "Hakuna modeli inayoweza kuchaguliwa: washa moja katika Modeli.",
+      "loadError": "Imeshindwa kupakia modeli. Pakia ukurasa upya."
+    },
     "headerRows": {
       "name": "Jina la kichwa",
       "value": "Thamani ya kichwa",
@@ -1788,9 +1807,7 @@
         "empty": "Hakuna modeli za lengwa zilizosanidiwa.",
         "addTarget": "Ongeza Modeli ya Lengwa",
         "passthroughLabel": "Pass-through (usambazaji ghafi)",
-        "passthroughNotRemovable": "Kipengee cha pass-through hakiwezi kuondolewa",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "Kipengee cha pass-through hakiwezi kuondolewa"
       },
       "exceptions": {
         "title": "Vighairi",

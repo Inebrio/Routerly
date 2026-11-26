@@ -1,0 +1,61 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { SearchableSelect } from './SearchableSelect';
+import { MultiSelect } from './MultiSelect';
+import { fireEvent } from '@testing-library/react';
+import type { BlockedReason } from '../utils/models';
+
+let allowed = true;
+vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: () => allowed }) }));
+
+beforeEach(() => { allowed = true; });
+const opts = (blocked: BlockedReason) => [{ value: 'ok', label: 'ok' }, { value: 'x', label: 'x', blocked }];
+
+describe('SearchableSelect with a blocked value (ROUT-898)', () => {
+  const show = (blocked: BlockedReason, value = 'x') =>
+    render(<MemoryRouter><SearchableSelect options={opts(blocked)} value={value} onChange={vi.fn()} /></MemoryRouter>);
+
+  it('shows the value with badge, one help line and the link to Models', () => {
+    show('disabled');
+    expect(screen.getByRole('combobox')).toHaveTextContent('x');
+    const note = screen.getByTestId('blocked-model-notice');
+    expect(note.querySelector('.badge-warning')).toHaveTextContent('Disabled');
+    expect(note).toHaveTextContent(/receives no traffic/);
+    expect(screen.getByRole('link', { name: 'Open Models' })).toHaveAttribute('href', '/dashboard/models');
+  });
+  it('connection disabled links to Connections', () => {
+    show('connection_disabled');
+    expect(screen.getByRole('link', { name: 'Open Connections' })).toHaveAttribute('href', '/dashboard/connections');
+  });
+  it('no permission: text without link', () => {
+    allowed = false;
+    show('disabled');
+    expect(screen.getByTestId('blocked-model-notice')).toBeInTheDocument();
+    expect(screen.queryByRole('link')).toBeNull();
+  });
+  it('missing and wrong kind have their own badge and no link', () => {
+    const { unmount } = show('missing');
+    expect(screen.getByTestId('blocked-model-notice')).toHaveTextContent('Not found');
+    expect(screen.queryByRole('link')).toBeNull();
+    unmount();
+    show('wrong_kind');
+    expect(screen.getByTestId('blocked-model-notice')).toHaveTextContent('Wrong type');
+  });
+  it('never lists a blocked option, and no notice for a routable value', () => {
+    show('disabled', 'ok');
+    expect(screen.queryByTestId('blocked-model-notice')).toBeNull();
+    fireEvent.click(screen.getByRole('combobox'));
+    expect(screen.getAllByRole('option').map(o => o.textContent)).toEqual(['ok']);
+  });
+});
+
+describe('MultiSelect with a blocked value (ROUT-898)', () => {
+  it('keeps the chip, warns, and never offers a blocked option', () => {
+    render(<MemoryRouter><MultiSelect options={[...opts('disabled'), { value: 'y', label: 'y', blocked: 'disabled' as const }]} value={['x']} onChange={vi.fn()} ariaLabel="m" /></MemoryRouter>);
+    expect(screen.getByRole('button', { name: /remove x/i })).toBeInTheDocument();
+    expect(screen.getByTestId('blocked-model-notice')).toHaveTextContent('x');
+    fireEvent.click(screen.getByRole('button', { name: 'm' }));
+    expect(screen.getAllByRole('option').map(o => o.textContent)).toEqual(['ok']);
+  });
+});
