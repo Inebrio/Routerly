@@ -39,7 +39,7 @@ import { testModelConfig, classifyTestError } from '../provider/model-test.js';
 import { mapLimit } from '../../lib/map-limit.js';
 import { runConformance } from '../conformance/runner.js';
 import { invokerFor } from '../conformance/invoker.js';
-import { rankingAlgorithmSchema, rankingDecisionError, rankingDecisionSchema } from './ranking-decision.js';
+import { decisionPolicyFields, rankingAlgorithmSchema, rankingDecisionError, rankingDecisionSchema } from './ranking-decision.js';
 import { listEffectiveModels, listEffectiveModelsIncludingDisabled, listOrphanModels } from '../provider/list-effective.js';
 import { deleteInstances, findModelUsages } from './instance-delete.js';
 
@@ -1863,6 +1863,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     {
       const err = unknownPolicyTypeError(req.body.policies) ?? await unknownModelError(req.body.models ?? []);
       if (err) return reply.status(400).send({ error: err });
+      // An orchestrator refuses the policy type itself, below.
+      const decisionError = kind === 'orchestrator' ? undefined : await decisionPolicyFields(req.body.policies);
+      if (decisionError) return reply.status(400).send(decisionError);
     }
 
     // Normalize `models` for the resolved kind before it's used for both storage
@@ -2080,6 +2083,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         stored,
       );
       if (routingModelsError) return reply.status(400).send({ error: routingModelsError });
+      const decisionError = (parsedKind.data ?? stored.kind) === 'orchestrator' ? undefined : await decisionPolicyFields(req.body.policies, stored.policies);
+      if (decisionError) return reply.status(400).send(decisionError);
       if (req.body.models !== undefined) {
         const err = await unknownModelError(req.body.models, (stored.models ?? []).map(m => m.modelId));
         if (err) return reply.status(400).send({ error: err });

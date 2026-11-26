@@ -83,6 +83,16 @@ describe('budget-remaining near-limit penalty (ROUT-683)', () => {
   });
 });
 
+describe('a policy type the editor has no form for (ROUT-894)', () => {
+  it('keeps a decision policy set by CLI as it is while another one is edited', () => {
+    const config = { mode: 'models', model: 'typesafe/jev-latest', minConfidence: 0.4 };
+    const decision: PolicyItem = { internalId: mkPolicyId(), type: 'decision', enabled: true, config };
+    render(<Harness initial={[decision, ctx()]} />);
+    fireEvent.click(screen.getByRole('checkbox'));
+    expect(latest[0]).toEqual(decision);
+  });
+});
+
 describe('AI routing policy defaults never start with a non routable model (ROUT-898)', () => {
   const models = [{ id: 'off', provider: 'p', enabled: false }, { id: 'on', provider: 'p' }, { id: 'off2', provider: 'p', enabled: false }] as never;
   function Add({ ids }: { ids: string[] }) {

@@ -228,7 +228,8 @@
         "fairness": "Méltányosság Szabályzat",
         "cheapest": "Legolcsóbb Szabályzat",
         "model-preference": "Modell Preferencia Szabályzat",
-        "quota-first": "Quota-first szabály"
+        "quota-first": "Quota-first szabály",
+        "decision": "Döntési szabályzat"
       },
       "descriptions": {
         "context": "Modellek pontozása az elérhető kontextusablak alapján. 0-t rendel azokhoz a modellekhez, amelyek kontextusablaka kisebb az becsült kéréshossznál, megelőzve a csonkítási hibákat.",
@@ -242,7 +243,8 @@
         "budget-remaining": "Modellek pontozása a maradék költségvetési tartalék alapján az összes konfigurált korlát között. Azokat a modelleket részesíti előnyben, amelyeknek több hely van az küszöbértékei előtt, proaktívan terítve a fogyasztást.",
         "semantic-intent": "A kérést szemantikai szándék szerint osztályozza beágyazásokkal, majd az adott szándékra leképezett modellekre korlátozza a jelöltkészletet. A magabiztos egyezések kemény szűrőzésűek; a kétértelmű egyezések az első 2 készletet egyesítik; az ismeretlen kérések az összes jelöltet átmennek.",
         "model-preference": "Amikor az ügyfél egy adott modellt kér (nem routerly/ada), egy konfigurálható bónusz-pontszámot ad az adott modellnek. Ha semmilyen preferencia nincs kifejezve, a szabályzat tartózkodik. A lista pozíciója azt szabályozza, hogy a preferencia mennyire súlyozódik más szabályzatokkal szemben.",
-        "quota-first": "Előnyben részesíti azokat a modelleket, amelyek kapcsolatának még van ingyenes kerete. Ha elfogy, a modell az alappontszámot kapja, vagy csak végső esetben próbálkozik vele."
+        "quota-first": "Előnyben részesíti azokat a modelleket, amelyek kapcsolatának még van ingyenes kerete. Ha elfogy, a modell az alappontszámot kapja, vagy csak végső esetben próbálkozik vele.",
+        "decision": "Egy döntési modell minden jelöltet pontoz a kérés alapján. Ha bizonytalan vagy nem válaszol, a szabályzat nem avatkozik be."
       },
       "selectModel": "Modell kiválasztása",
       "context": {
@@ -270,7 +272,12 @@
         "minSamples": "Minimális mintaszám",
         "pseudoCounts": "Pszeudo-számlálók",
         "yes": "igen",
-        "no": "nem"
+        "no": "nem",
+        "mode": "Mód",
+        "modeModels": "Modellek",
+        "model": "Modell",
+        "timeoutMs": "Maximum várakozás (ms)",
+        "minConfidence": "Minimális bizonyosság"
       },
       "quotaFirst": {
         "onExhausted": "Ha az ingyenes keret kimerült",
@@ -4166,7 +4173,9 @@
         "routing-llm": "Routing LLM",
         "guardrail": "Védősín",
         "semantic-intent": "Szemantikai szándék",
-        "call-config": "Hívás konfiguráció"
+        "call-config": "Hívás konfiguráció",
+        "decision-policy": "Döntési szabályzat",
+        "ranking-decision": "Rangsorolás döntési modellel"
       },
       "passthrough": "Passthrough továbbítás akkor sem jogosult, ha adatvédelmi követelmények aktívak: az ügyfél saját hitelesítő adatait használja, így a Routerly nem ismeri a terveit, régióját vagy megtartását. Csak ennek a routernek a saját modelljei jogosultak.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

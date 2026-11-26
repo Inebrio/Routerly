@@ -228,7 +228,8 @@
         "fairness": "Politică de echitate",
         "cheapest": "Politică cea mai ieftină",
         "model-preference": "Politică de preferință model",
-        "quota-first": "Politica quota-first"
+        "quota-first": "Politica quota-first",
+        "decision": "Politică de decizie"
       },
       "descriptions": {
         "context": "Notează modelele pe baza ferestrei de context disponibile. Atribuie 0 modelelor a căror fereastră de context este mai mică decât lungimea estimată a cererii, prevenind erorile de trunchiere.",
@@ -242,7 +243,8 @@
         "budget-remaining": "Notează modelele pe baza spațiului bugetar rămas pe toate limitele configurate. Preferă modelele cu mai mult spațiu înainte ca pragurile lor să fie atinse, răspândindu-se consumul în mod proactiv.",
         "semantic-intent": "Clasifică cererea după intenție semantică folosind înglobări, apoi restricționează grupul de candidați la modelele mapate la acea intenție. Potriviri sigure filtrează greu grupul; potriviri ambigui fuzionează grupurile top-2; cererile necunoscute trec prin toți candidații.",
         "model-preference": "Când clientul solicită un model specific (nu routerly/ada), acordă o scor de bonus configurabil acelui model. Când nicio preferință nu este exprimată, politica se abține. Poziția din listă controlează cât de mult preferința cântărește împotriva altor politici.",
-        "quota-first": "Preferă modelele a căror conexiune mai are cotă gratuită. La epuizare, modelul primește scorul de bază sau este încercat doar ca ultimă soluție."
+        "quota-first": "Preferă modelele a căror conexiune mai are cotă gratuită. La epuizare, modelul primește scorul de bază sau este încercat doar ca ultimă soluție.",
+        "decision": "Un model de decizie evaluează fiecare candidat pentru cerere. Dacă nu este sigur sau nu răspunde, politica nu intervine."
       },
       "selectModel": "Selectează model",
       "context": {
@@ -270,7 +272,12 @@
         "minSamples": "Număr minim de eșantioane",
         "pseudoCounts": "Pseudo-numărători",
         "yes": "da",
-        "no": "nu"
+        "no": "nu",
+        "mode": "Mod",
+        "modeModels": "Modele",
+        "model": "Model",
+        "timeoutMs": "Așteptați cel mult (ms)",
+        "minConfidence": "Încredere minimă"
       },
       "quotaFirst": {
         "onExhausted": "Când cota gratuită este epuizată",
@@ -4166,7 +4173,9 @@
         "routing-llm": "Routing LLM",
         "guardrail": "Barieră de protecție",
         "semantic-intent": "Intent semantic",
-        "call-config": "Configurare apel"
+        "call-config": "Configurare apel",
+        "decision-policy": "Politică de decizie",
+        "ranking-decision": "Clasare cu model de decizie"
       },
       "passthrough": "Redirectarea Passthrough nu este niciodată eligibilă când cerințele de confidențialitate sunt active: folosește propriul credential al clientului, deci Routerly nu poate ști planul, regiunea sau retenția sa. Sunt eligibile doar modelele acestui router.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

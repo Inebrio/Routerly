@@ -228,7 +228,8 @@
         "fairness": "Fairness-politik",
         "cheapest": "Billigst-politik",
         "model-preference": "Modelpræferencepolitik",
-        "quota-first": "Quota-first-politik"
+        "quota-first": "Quota-first-politik",
+        "decision": "Beslutningspolitik"
       },
       "descriptions": {
         "context": "Bedømmer modeller baseret på tilgængeligt kontekstvindue. Giver 0 til modeller, hvis kontekstvindue er mindre end den estimerede forespørgselslængde, hvilket forhindrer afkortningsfejl.",
@@ -242,7 +243,8 @@
         "budget-remaining": "Bedømmer modeller baseret på resterende budgetmargin over alle konfigurerede grænser. Foretrækker modeller med mere plads, før deres tærskler nås, hvilket spreder forbruget proaktivt.",
         "semantic-intent": "Klassificerer forespørgslen efter semantisk hensigt ved brug af embeddings og begrænser derefter kandidatpuljen til de modeller, der er tilknyttet den hensigt. Sikre match filtrerer puljen hårdt; tvetydige match sammenlægger de to bedste puljer; ukendte forespørgsler lader alle kandidater passere igennem.",
         "model-preference": "Når klienten anmoder om en specifik model (ikke routerly/ada), tildeles den model en konfigurerbar bonusscore. Når ingen præference udtrykkes, afstår politikken. Placeringen i listen styrer, hvor meget præferencen vægter mod andre politikker.",
-        "quota-first": "Foretrækker modeller, hvis forbindelse stadig har gratis kvote. Når den er brugt op, får modellen basisscoren eller forsøges kun som sidste udvej."
+        "quota-first": "Foretrækker modeller, hvis forbindelse stadig har gratis kvote. Når den er brugt op, får modellen basisscoren eller forsøges kun som sidste udvej.",
+        "decision": "En beslutningsmodel vurderer hver kandidat i forhold til forespørgslen. Er den usikker eller svarer den ikke, griber politikken ikke ind."
       },
       "selectModel": "Vælg model",
       "context": {
@@ -270,7 +272,12 @@
         "minSamples": "Minimum antal prøver",
         "pseudoCounts": "Pseudotællinger",
         "yes": "ja",
-        "no": "nej"
+        "no": "nej",
+        "mode": "Tilstand",
+        "modeModels": "Modeller",
+        "model": "Model",
+        "timeoutMs": "Vent højst (ms)",
+        "minConfidence": "Mindste sikkerhed"
       },
       "quotaFirst": {
         "onExhausted": "Når den gratis kvote er opbrugt",
@@ -4166,7 +4173,9 @@
         "routing-llm": "Routing LLM",
         "guardrail": "Sikkerhedslinje",
         "semantic-intent": "Semantisk intention",
-        "call-config": "Kaldkonfiguration"
+        "call-config": "Kaldkonfiguration",
+        "decision-policy": "Beslutningspolitik",
+        "ranking-decision": "Rangering med beslutningsmodel"
       },
       "passthrough": "Passthrough-forwarding er aldrig berettiget, mens privatlivskrav er aktive: den bruger klientens egne legitimationsoplysninger, så Routerly kan ikke kende dens plan, region eller opbevaring. Kun denne routers egne modeller er berettigede.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

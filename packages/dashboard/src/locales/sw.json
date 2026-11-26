@@ -228,7 +228,8 @@
         "fairness": "Sera ya Haki",
         "cheapest": "Sera ya Ngumu Kabisa",
         "model-preference": "Sera ya Upendeleo wa Modeli",
-        "quota-first": "Sera ya quota-first"
+        "quota-first": "Sera ya quota-first",
+        "decision": "Sera ya uamuzi"
       },
       "descriptions": {
         "context": "Weka alama ya modeli kulingana na dirisha la muktadha linalodumu. Gawia 0 kwa modeli ambayo dirisha la muktadha ni ndogo kuliko urefu wa onyo uliotarajiwa, kuzuia hitilafu za kughairi.",
@@ -242,7 +243,8 @@
         "budget-remaining": "Weka alama ya modeli kulingana na hadhi ya bajeti iliyoenbaki katika vikomo vyote vimesanidiwa. Upendelee modeli na chumba zaidi kabla ya kizingiti chao kufa, kusambaza matumizi kwa matangazo.",
         "semantic-intent": "Kigawa ombi kwa mujibu wa maana kwa kutumia kuingiza, kisha kuzuia anwani ya wagombea kwa modeli waliosema mujibu huo. Mamilano ya imani kuwa mgeuza ng'ombe-patu orodha; mamilano makali ya mkutano wa juu 2 omiato; maombi yasiyojulikana kupita wagombea wote kupitia.",
         "model-preference": "Wakati mteja anaomba modeli mahususi (sio routerly/ada), gawia alama ya ziada kwa modeli hiyo. Wakati hakuna upendeleo unayotaka, sera hayana. Msimamo katika orodha udhibiti kiasi cha upendeleo inayazani dhidi ya sera nyingine.",
-        "quota-first": "Hupendelea modeli ambazo muunganisho wake bado una kiwango cha bure. Kikiisha, modeli hupata alama ya msingi au hujaribiwa kama chaguo la mwisho tu."
+        "quota-first": "Hupendelea modeli ambazo muunganisho wake bado una kiwango cha bure. Kikiisha, modeli hupata alama ya msingi au hujaribiwa kama chaguo la mwisho tu.",
+        "decision": "Modeli ya maamuzi hutathmini kila mgombea kulingana na ombi. Ikiwa haina uhakika au haijibu, sera haiingilii."
       },
       "selectModel": "Chagua modeli",
       "context": {
@@ -270,7 +272,12 @@
         "minSamples": "Sampuli za chini",
         "pseudoCounts": "Hesabu bandia",
         "yes": "ndiyo",
-        "no": "hapana"
+        "no": "hapana",
+        "mode": "Hali",
+        "modeModels": "Modeli",
+        "model": "Modeli",
+        "timeoutMs": "Subiri kwa muda wa juu (ms)",
+        "minConfidence": "Uhakika wa chini"
       },
       "quotaFirst": {
         "onExhausted": "Kiasi cha bure kikiisha",
@@ -4166,7 +4173,9 @@
         "routing-llm": "LLM ya njia",
         "guardrail": "Mwongozo wa usalama",
         "semantic-intent": "Nia semantiki",
-        "call-config": "Mpangilio wa maombi"
+        "call-config": "Mpangilio wa maombi",
+        "decision-policy": "Sera ya uamuzi",
+        "ranking-decision": "Upangaji kwa modeli ya uamuzi"
       },
       "passthrough": "Upelekaji wa Passthrough hauwezi kamwe kuwa halali wakati mahitaji ya faragha yakiendelea: hutumia vyeti vya mteja binafsi, kwa hivyo Routerly haiwezi kujua mpango wake, eneo au uhifadhi. Ni modeli za router hii pekee ndio halali.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

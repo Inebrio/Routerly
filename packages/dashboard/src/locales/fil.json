@@ -228,7 +228,8 @@
         "fairness": "Patakaran sa Patas na Pamamaraan",
         "cheapest": "Patakaran sa Pinakamurang",
         "model-preference": "Patakaran sa Kagustuhan ng Model",
-        "quota-first": "Patakarang quota-first"
+        "quota-first": "Patakarang quota-first",
+        "decision": "Patakaran sa pagpapasya"
       },
       "descriptions": {
         "context": "Nagtatakda ng score sa mga model batay sa available na context window. Nagbibigay ng 0 sa mga model kung mas maliit ang context window kaysa sa tinatayang haba ng request, iniiwasan ang truncation errors.",
@@ -242,7 +243,8 @@
         "budget-remaining": "Nagtatakda ng score sa mga model batay sa natitirang budget headroom sa lahat ng nakakonfigureng limitasyon. Pinapaboran ang mga model na may mas maraming espasyo bago maabot ang kanilang threshold, kusang ipinamamahagi ang pagkonsumo.",
         "semantic-intent": "Iniuri ang request ayon sa semantikong intent gamit ang embeddings, pagkatapos ay ipinipigil ang pool ng kandidato sa mga model na naka-map sa intent na iyon. Ang tiwalang tugma ay hard-filter sa pool; ang malabong tugma ay pinagsasama ang top-2 pools; ang hindi kilalang request ay pinapasa lahat ng kandidato.",
         "model-preference": "Kapag humingi ang client ng partikular na model (hindi routerly/ada), nagbibigay ng naikonfigureng bonus score sa model na iyon. Kapag walang preference na naipahayag, hindi kumikilos ang patakaran. Ang posisyon sa listahan ay kontrolado kung gaano ito bumibigat laban sa iba pang patakaran.",
-        "quota-first": "Mas pinipili ang mga modelong may natitira pang libreng quota ang koneksyon. Kapag naubos, makakakuha ang modelo ng base score o susubukan lang bilang huling opsyon."
+        "quota-first": "Mas pinipili ang mga modelong may natitira pang libreng quota ang koneksyon. Kapag naubos, makakakuha ang modelo ng base score o susubukan lang bilang huling opsyon.",
+        "decision": "Sinusuri ng modelong pangdesisyon ang bawat kandidato para sa kahilingan. Kung hindi ito sigurado o hindi sumagot, hindi makikialam ang patakaran."
       },
       "selectModel": "Piliin ang model",
       "context": {
@@ -270,7 +272,12 @@
         "minSamples": "Pinakamababang sample",
         "pseudoCounts": "Mga pseudo-count",
         "yes": "oo",
-        "no": "hindi"
+        "no": "hindi",
+        "mode": "Mode",
+        "modeModels": "Mga modelo",
+        "model": "Modelo",
+        "timeoutMs": "Maghintay nang hindi hihigit (ms)",
+        "minConfidence": "Pinakamababang kumpiyansa"
       },
       "quotaFirst": {
         "onExhausted": "Kapag naubos ang libreng quota",
@@ -4166,7 +4173,9 @@
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
         "semantic-intent": "Semantikong layunin",
-        "call-config": "Konfigurasyon ng tawag"
+        "call-config": "Konfigurasyon ng tawag",
+        "decision-policy": "Patakaran sa pagpapasya",
+        "ranking-decision": "Pagraranggo gamit ang modelo ng pagpapasya"
       },
       "passthrough": "Ang Passthrough forward ay hindi kailanman karapat-dapat habang aktibo ang mga kinakailangan sa privacy: ginagamit nito ang sariling kredensyal ng kliyente, kaya't hindi malalaman ng Routerly ang plano, rehiyon o pagpapanatili nito. Tanging ang sariling mga modelo ng router na ito ang karapat-dapat.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
