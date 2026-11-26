@@ -208,6 +208,34 @@ Dashboard: routing policies editor (router or routing profile) › model prefere
 
 **Config:** `{"bonus": 0.8, "required": false}`. **Use when:** clients name a model on purpose and you want that choice respected unless other policies weigh against it, or, with `required`, always (model pickers).
 
+### `decision`
+
+Asks a [decision model](decision-providers.md) how well every candidate fits the request. One call, one score question per candidate (`unsuitable`, `poor fit`, `acceptable`, `good fit`, `best fit`). For each candidate the model reads its name, the routing guidance written for it on the Router (the same text the `llm` policy reads) and its declared capabilities (vision, tools, thinking, context window). Points are the score divided by the best score: the best candidate gets 1. The policy then weighs in the ranking like every other, by its position.
+
+```json
+{ "mode": "models", "model": "typesafe/jev-latest", "fallbackModelIds": [], "minConfidence": 0.6, "timeoutMs": 8000 }
+```
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `mode` | none, required | `models`: score every candidate of the Router. |
+| `model` | none, required | The decision model. |
+| `fallbackModelIds` | none | Reserve decision models, tried in order when the main one fails or answers something unusable (max 10). |
+| `minConfidence` | `0.6` | Below this confidence of the best candidate's score the policy abstains (0..1). |
+| `timeoutMs` | `8000` | Total wait for all the models together (500..120000). |
+
+**Abstention.** When it cannot judge, the policy gives every candidate the same score: the engine ignores it and the other policies decide. It never excludes a model and never fails the request. The trace entry `decision-policy:result` says why:
+
+- `uncertain`: confidence below `minConfidence`, or every candidate got the same score;
+- `unavailable`: no model answered (error, timeout, wrong key, unusable answer, not allowed by the privacy requirements);
+- `skipped`: fewer than two candidates, or no valid config (for example the decision model was deleted).
+
+**Cost and latency.** Each attempt is one call to the decision model before the request is forwarded. It is recorded as a `routing` usage record: reports show it apart from the client's spend. A model with no price has no tracked cost.
+
+**Data sent to the provider of the decision model.** The text of the last user message (at most 3000 characters, system reminders removed), the number of messages, tools, images and attachments, and for each candidate its name, routing guidance (at most 400 characters) and capabilities. Privacy requirements apply to the decision model and its reserves (role `decision-policy` in the privacy diagnostics).
+
+This is not the `decision` policy of the [call configuration](#call-configuration), which chooses how a model is called, nor the [`decision-model` ranking algorithm](#ranking-algorithm), which arbitrates between the results of the policies. Orchestrators do not support it. **Use when:** the right model depends on what the request asks and you can describe each model in a sentence.
+
 ### `semantic-intent`
 
 Classifies each incoming request by semantic intent using embeddings, then restricts the candidate pool to the models you have mapped to that intent.
@@ -421,10 +449,6 @@ Notes:
 - Each decision is recorded in the usage trace as a `router:fallback` entry (strategy, action, model, reason). It never contains request content or credentials, and no header or payload on the wire changes.
 - `abort` trades availability for predictability: use it only when answering from a different model is not acceptable.
 - The built-in **Fast** profile uses `retry-after-cooldown` and the others use `next-best`; these now behave as declared. The strategy is editable from the dashboard and the CLI (`--fallback-strategy`) on user profiles.
-
-### Model chosen by the client (`honorRequestedModel`)
-
-By default the model named in a request is only a preference (the `model-preference` policy adds a bonus), so a router with several models may answer with another one. Clients with a model picker (Claude Desktop Cowork) need the picked model to be the served one. Per router, off by default: with it on, a request that names a model of the router is served by that model only (no fallback to others), a name that is not a model of the router is a `404`, and `routerly/ada` or an absent model keeps automatic routing. Dashboard: router › **General** › Advanced settings › *Model chosen by the client*. CLI: `routerly router edit <router> --honor-requested-model` (`--no-honor-requested-model` to turn it off). API: `honorRequestedModel` on `PUT /api/routers/:id`.
 
 ### Same model during tool use (`keepModelInToolLoop`)
 

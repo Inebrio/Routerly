@@ -217,7 +217,8 @@
         "fairness": "Rättvissprincip",
         "cheapest": "Billigaste prancip",
         "model-preference": "Modellpreferensprincip",
-        "quota-first": "Quota-first-policy"
+        "quota-first": "Quota-first-policy",
+        "decision": "Beslutspolicy"
       },
       "descriptions": {
         "context": "Poängsätter modeller baserat på tillgänglig kontextfönster. Tilldelar 0 till modeller vars kontextfönster är mindre än den beräknade förfrågningslängden, vilket förhindrar trunkningsfel.",
@@ -231,7 +232,8 @@
         "budget-remaining": "Poängsätter modeller baserat på återstående budgetutrymme över alla konfigurerade gränser. Föredrar modeller med mer plats innan deras tröskelvärden träffas, vilket sprider förbrukningen proaktivt.",
         "semantic-intent": "Klassificerar förfrågningen efter semantisk avsikt med inbäddningar, begränsar sedan kandidatpoolen till de modeller som är mappade till den avsikten. Säkra matchningar hårdfiltrerar poolen; tvetydiga matchningar sammanfogar top-2-pooler; okända förfrågningar passerar alla kandidater genom.",
         "model-preference": "När klienten begär en specifik modell (inte routerly/ada) ger en konfigurerbar bonuspoäng till den modellen. När ingen preferens uttrycks stå principen neutral. Positionen i listan kontrollerar hur mycket preferensen väger mot andra principer.",
-        "quota-first": "Föredrar modeller vars anslutning fortfarande har gratis kvot. När den är slut får modellen baspoängen eller prövas bara som sista utväg."
+        "quota-first": "Föredrar modeller vars anslutning fortfarande har gratis kvot. När den är slut får modellen baspoängen eller prövas bara som sista utväg.",
+        "decision": "En beslutsmodell bedömer varje kandidat för förfrågan. Är den osäker eller inte svarar ingriper policyn inte."
       },
       "selectModel": "Välj modell",
       "context": {
@@ -259,7 +261,12 @@
         "minSamples": "Minsta antal prover",
         "pseudoCounts": "Pseudoräkningar",
         "yes": "ja",
-        "no": "nej"
+        "no": "nej",
+        "mode": "Läge",
+        "modeModels": "Modeller",
+        "model": "Modell",
+        "timeoutMs": "Vänta högst (ms)",
+        "minConfidence": "Lägsta säkerhet"
       },
       "quotaFirst": {
         "onExhausted": "När den gratis kvoten är slut",
@@ -1740,9 +1747,6 @@
         "moderationFallback": "Reserv vid moderering",
         "moderationFallbackHint": "När en leverantör avvisar en begäran av skäl som rör innehållspolicyn (med ett fel eller en avvisningsmarkering i svaret) provas en annan modell i denna router hos en annan leverantör (högst två). Av: klienten får det ursprungliga avvisandet. Den avvisade prompten skickas till ersättningsmodellen.",
         "moderationFallbackToggle": "Byt modell vid modereringsavvisning",
-        "honorRequestedModel": "Modell vald av klienten",
-        "honorRequestedModelHint": "Vissa klienter låter användaren välja modell, till exempel väljaren i Claude Desktop Cowork. På: förfrågan går till exakt den modell som klienten valde, om det är en av den här routerns modeller; annars får klienten ett felmeddelande \"modell inte tillgänglig\". Av: routningen väljer modellen, och klientens val räknas bara om routningsprofilen använder 'Modellpreferensprincip'. \"routerly/ada\" låter alltid routningen välja.",
-        "honorRequestedModelToggle": "Använd alltid klientens valda modell",
         "keepModelInToolLoop": "Samma modell under verktygsanvändning",
         "keepModelInToolLoopHint": "När modellen använder ett verktyg (till exempel en webbsökning) körs det av klienten som skickar tillbaka resultatet som en ny förfrågan, så ett svar kan kräva flera rundor. På: varje runda skickas till den modell som valdes i första rundan, utan ny routning, så svaret byter inte modell halvvägs och blir snabbare. Om den modellen inte längre är tillgänglig väljer routningen igen. Av: varje runda routas på nytt och en annan modell kan svara.",
         "keepModelInToolLoopToggle": "Behåll samma modell för varje runda",
@@ -4103,7 +4107,9 @@
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
         "semantic-intent": "Semantisk avsikt",
-        "call-config": "Anropskonfiguration"
+        "call-config": "Anropskonfiguration",
+        "decision-policy": "Beslutspolicy",
+        "ranking-decision": "Rangordning med beslutsmodell"
       },
       "passthrough": "Passthrough-vidarebefordran är aldrig behörig medan sekretesskrav är aktiva: den använder klientens egna legitimationsuppgifter, så Routerly kan inte känna till dess plan, region eller lagringstid. Endast denna routers egna modeller är behöriga.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

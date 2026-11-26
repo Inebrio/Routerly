@@ -217,7 +217,8 @@
         "fairness": "Reiluuskäytäntö",
         "cheapest": "Halvin-käytäntö",
         "model-preference": "Mallimieltymyskäytäntö",
-        "quota-first": "Quota-first-käytäntö"
+        "quota-first": "Quota-first-käytäntö",
+        "decision": "Päätöskäytäntö"
       },
       "descriptions": {
         "context": "Pisteyttää mallit käytettävissä olevan kontekstiikkunan perusteella. Antaa pisteen 0 malleille, joiden kontekstiikkuna on pienempi kuin arvioitu pyynnön pituus, mikä estää katkeamisvirheet.",
@@ -231,7 +232,8 @@
         "budget-remaining": "Pisteyttää mallit jäljellä olevan budjettivaran perusteella kaikkien määritettyjen rajojen osalta. Suosii malleja, joilla on enemmän varaa ennen kynnysten täyttymistä, jakaen kulutusta ennakoivasti.",
         "semantic-intent": "Luokittelee pyynnön semanttisen aikomuksen perusteella upotuksia käyttäen ja rajoittaa ehdokasjoukon tähän aikomukseen kartoitettuihin malleihin. Varmat osumat suodattavat joukon kovin; epäselvät osumat yhdistävät kaksi parasta joukkoa; tuntemattomat pyynnöt läpäisevät kaikki ehdokkaat.",
         "model-preference": "Kun asiakas pyytää tiettyä mallia (ei routerly/ada), myöntää sille säädettävän lisäpisteen. Kun mieltymystä ei ilmaista, käytäntö pidättyy. Sijainti listassa määrittää, kuinka paljon mieltymys painaa muihin käytäntöihin verrattuna.",
-        "quota-first": "Suosii malleja, joiden yhteydellä on vielä ilmaista kiintiötä. Kun se loppuu, malli saa peruspistemäärän tai sitä kokeillaan vain viimeisenä keinona."
+        "quota-first": "Suosii malleja, joiden yhteydellä on vielä ilmaista kiintiötä. Kun se loppuu, malli saa peruspistemäärän tai sitä kokeillaan vain viimeisenä keinona.",
+        "decision": "Päätösmalli pisteyttää jokaisen ehdokkaan pyynnön perusteella. Jos se on epävarma tai ei vastaa, käytäntö ei puutu valintaan."
       },
       "selectModel": "Valitse malli",
       "context": {
@@ -259,7 +261,12 @@
         "minSamples": "Näytteiden vähimmäismäärä",
         "pseudoCounts": "Näennäislaskennat",
         "yes": "kyllä",
-        "no": "ei"
+        "no": "ei",
+        "mode": "Tila",
+        "modeModels": "Mallit",
+        "model": "Malli",
+        "timeoutMs": "Odota enintään (ms)",
+        "minConfidence": "Vähimmäisvarmuus"
       },
       "quotaFirst": {
         "onExhausted": "Kun ilmainen kiintiö on käytetty",
@@ -1740,9 +1747,6 @@
         "moderationFallback": "Varavaihtoehto moderoinnissa",
         "moderationFallbackHint": "Kun palveluntarjoaja hylkää pyynnön sisältökäytännön vuoksi (virheellä tai hylkäysmerkinnällä vastauksessa), kokeillaan tämän reitittimen toista mallia eri palveluntarjoajalla (enintään kaksi). Pois: asiakas saa alkuperäisen hylkäyksen. Hylätty kehote lähetetään korvaavalle mallille.",
         "moderationFallbackToggle": "Vaihda mallia moderointihylkäyksessä",
-        "honorRequestedModel": "Asiakkaan valitsema malli",
-        "honorRequestedModelHint": "Jotkin asiakkaat antavat käyttäjän valita mallin, esimerkiksi valitsin Claude Desktop Coworkissa. Päällä: pyyntö lähetetään täsmälleen siihen malliin, jonka asiakas valitsi, jos se on yhden tämän Routerin malleista; muussa tapauksessa asiakkaalle tulee virhe \"mallia ei ole saatavilla\". Pois: reititys valitsee mallin, ja asiakkaan valinta huomioidaan vain, jos reititysprofiili käyttää 'Mallimieltymyskäytäntö'. \"routerly/ada\" antaa aina reitityksen valita.",
-        "honorRequestedModelToggle": "Käytä aina asiakkaan valitsemaa mallia",
         "keepModelInToolLoop": "Sama malli työkalun käytön aikana",
         "keepModelInToolLoopHint": "Kun malli käyttää työkalua (esimerkiksi verkkohakua), asiakas suorittaa sen ja lähettää tuloksen takaisin uutena pyyntönä, joten yksi vastaus voi vaatia useita kierroksia. Päällä: jokainen kierros menee siihen malliin, joka valittiin ensimmäisellä kierroksella, ilman uudelleenreititystä, joten vastaus ei vaihda mallia kesken ja on nopeampi. Jos kyseinen malli ei ole enää saatavilla, reititys valitsee uudelleen. Pois: jokainen kierros reititetään uudelleen, ja eri malli voi vastata.",
         "keepModelInToolLoopToggle": "Pidä sama malli jokaisella kierroksella",
@@ -4103,7 +4107,9 @@
         "routing-llm": "Reitityksen LLM",
         "guardrail": "Turvareuna",
         "semantic-intent": "Semanttinen tarkoitus",
-        "call-config": "Kutsun määritys"
+        "call-config": "Kutsun määritys",
+        "decision-policy": "Päätöskäytäntö",
+        "ranking-decision": "Päätösmallin järjestys"
       },
       "passthrough": "Passthrough-välitys ei ole koskaan kelvollinen, kun yksityisyysvaatimukset ovat aktiivisina: se käyttää asiakkaan omaa tunnistetta, joten Routerly ei voi tietää sen suunnitelmaa, aluetta tai säilytystä. Vain tämän reitittimen omat mallit ovat kelvollisia.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

@@ -217,7 +217,8 @@
         "fairness": "Politique d'équité",
         "cheapest": "Politique du moins cher",
         "model-preference": "Politique de préférence de modèle",
-        "quota-first": "Politique quota-first"
+        "quota-first": "Politique quota-first",
+        "decision": "Politique de décision"
       },
       "descriptions": {
         "context": "Note les modèles en fonction de la fenêtre de contexte disponible. Attribue 0 aux modèles dont la fenêtre de contexte est plus petite que la longueur estimée de la requête, prévenant les erreurs de troncature.",
@@ -231,7 +232,8 @@
         "budget-remaining": "Note les modèles en fonction de la marge budgétaire restante sur toutes les limites configurées. Préfère les modèles avec plus de marge avant que leurs seuils ne soient atteints, propageant la consommation de manière proactive.",
         "semantic-intent": "Classifie la requête par intention sémantique utilisant les incorporations, puis restreint le pool de candidats aux modèles mappés à cette intention. Les correspondances confiantes filtrent dur le pool ; les correspondances ambiguës fusionnent les 2 meilleurs pools ; les requêtes inconnues passent tous les candidats.",
         "model-preference": "Quand le client demande un modèle spécifique (pas routerly/ada), attribue un score bonus configurable à ce modèle. Quand aucune préférence n'est exprimée, la politique s'abstient. La position dans la liste contrôle le poids de la préférence contre d'autres politiques.",
-        "quota-first": "Privilégie les modèles dont la connexion a encore du quota gratuit. Une fois épuisé, le modèle reçoit le score de base ou n'est essayé qu'en dernier recours."
+        "quota-first": "Privilégie les modèles dont la connexion a encore du quota gratuit. Une fois épuisé, le modèle reçoit le score de base ou n'est essayé qu'en dernier recours.",
+        "decision": "Un modèle de décision note chaque candidat pour la requête. S’il n’est pas sûr ou ne répond pas, la politique n’intervient pas."
       },
       "selectModel": "Sélectionner un modèle",
       "context": {
@@ -259,7 +261,12 @@
         "minSamples": "Échantillons minimum",
         "pseudoCounts": "Pseudo-comptes",
         "yes": "oui",
-        "no": "non"
+        "no": "non",
+        "mode": "Mode",
+        "modeModels": "Modèles",
+        "model": "Modèle",
+        "timeoutMs": "Attendre au maximum (ms)",
+        "minConfidence": "Confiance minimale"
       },
       "quotaFirst": {
         "onExhausted": "Quand le quota gratuit est épuisé",
@@ -1740,9 +1747,6 @@
         "moderationFallback": "Repli en cas de modération",
         "moderationFallbackHint": "Lorsqu'un fournisseur refuse une requête pour des raisons de politique de contenu (par une erreur ou un marqueur de refus dans sa réponse), un autre modèle de ce routeur chez un fournisseur différent est essayé (deux au maximum). Désactivé : le client reçoit le refus d'origine. Le prompt refusé est envoyé au modèle de remplacement.",
         "moderationFallbackToggle": "Changer de modèle en cas de refus de modération",
-        "honorRequestedModel": "Modèle choisi par le client",
-        "honorRequestedModelHint": "Certains clients laissent l'utilisateur choisir le modèle, par exemple le sélecteur dans Claude Desktop Cowork. Activé : la requête est envoyée exactement vers le modèle choisi par le client, si c'est l'un des modèles de ce Router ; sinon, le client reçoit une erreur « modèle non disponible ». Désactivé : le routage choisit le modèle, et le choix du client ne compte que si le profil de routage utilise la 'Politique de préférence de modèle'. routerly/ada laisse toujours le choix au routage.",
-        "honorRequestedModelToggle": "Toujours utiliser le modèle choisi par le client",
         "keepModelInToolLoop": "Même modèle pendant l'utilisation d'un outil",
         "keepModelInToolLoopHint": "Quand le modèle utilise un outil (par exemple une recherche web), le client lance l'outil et renvoie le résultat comme une nouvelle requête, donc une réponse peut nécessiter plusieurs tours. Activé : chaque tour est envoyé au modèle choisi lors du premier tour, sans nouveau routage, de sorte que la réponse ne change pas de modèle en cours et que c'est plus rapide. Si ce modèle n'est plus disponible, le routage choisit à nouveau. Désactivé : chaque tour est routé de nouveau et un modèle différent peut répondre.",
         "keepModelInToolLoopToggle": "Garder le même modèle pour chaque tour",
@@ -4103,7 +4107,9 @@
         "routing-llm": "LLM de routage",
         "guardrail": "Barrière de sécurité",
         "semantic-intent": "Intention sémantique",
-        "call-config": "Configuration des appels"
+        "call-config": "Configuration des appels",
+        "decision-policy": "Politique de décision",
+        "ranking-decision": "Classement par modèle de décision"
       },
       "passthrough": "Le transfert Passthrough n'est jamais éligible tant que les exigences de confidentialité sont actives : il utilise les propres identifiants du client, donc Routerly ne peut pas connaître son plan, sa région ou sa rétention. Seuls les modèles propres à ce routeur sont éligibles.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

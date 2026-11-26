@@ -217,7 +217,8 @@
         "fairness": "Fairness Policy",
         "cheapest": "Cheapest Policy",
         "model-preference": "Model Preference Policy",
-        "quota-first": "Quota-first policy"
+        "quota-first": "Quota-first policy",
+        "decision": "Decision Policy"
       },
       "descriptions": {
         "context": "Scores models based on available context window. Assigns 0 to models whose context window is smaller than the estimated request length, preventing truncation errors.",
@@ -231,7 +232,8 @@
         "budget-remaining": "Scores models based on remaining budget headroom across all configured limits. Prefers models with more room before their thresholds are hit, spreading consumption proactively.",
         "semantic-intent": "Classifies the request by semantic intent using embeddings, then restricts the candidate pool to the models mapped to that intent. Confident matches hard-filter the pool; ambiguous matches merge top-2 pools; unknown requests pass all candidates through.",
         "model-preference": "When the client requests a specific model (not routerly/ada), awards a configurable bonus score to that model. When no preference is expressed, the policy abstains. Position in the list controls how much the preference weighs against other policies.",
-        "quota-first": "Prefers models whose connection still has free quota. When it runs out, the model gets the base score or is tried only as a last resort."
+        "quota-first": "Prefers models whose connection still has free quota. When it runs out, the model gets the base score or is tried only as a last resort.",
+        "decision": "A decision model scores every candidate for the request. If it is unsure or does not answer, the policy abstains."
       },
       "selectModel": "Select model",
       "context": {
@@ -259,7 +261,12 @@
         "minSamples": "Minimum samples",
         "pseudoCounts": "Pseudo-counts",
         "yes": "yes",
-        "no": "no"
+        "no": "no",
+        "mode": "Mode",
+        "modeModels": "Models",
+        "model": "Model",
+        "timeoutMs": "Wait at most (ms)",
+        "minConfidence": "Minimum confidence"
       },
       "quotaFirst": {
         "onExhausted": "When free quota is exhausted",
@@ -1740,9 +1747,6 @@
         "moderationFallback": "Moderation fallback",
         "moderationFallbackHint": "When a provider refuses a request for content-policy reasons (an error or a refusal marker in its answer), try another model of this router on a different provider (at most two). Off: the client receives the original refusal. The refused prompt is sent to the substitute model.",
         "moderationFallbackToggle": "Switch model on moderation refusal",
-        "honorRequestedModel": "Model chosen by the client",
-        "honorRequestedModelHint": "Some clients let the user pick the model, for example the picker in Claude Desktop Cowork. On: the request goes to exactly the model the client chose, if it is one of this router's models; otherwise the client gets a \"model not available\" error. Off: routing chooses the model, and the client's choice only counts if the routing profile uses the \"Model Preference Policy\". \"routerly/ada\" always lets routing choose.",
-        "honorRequestedModelToggle": "Always use the model the client chose",
         "keepModelInToolLoop": "Same model during tool use",
         "keepModelInToolLoopHint": "When the model uses a tool (for example a web search), the client runs it and sends the result back as a new request, so one answer can take several rounds. On: every round goes to the model chosen at the first one, without routing again, so the answer does not change model halfway and is faster. If that model is no longer available, routing chooses again. Off: every round is routed again and a different model may answer.",
         "keepModelInToolLoopToggle": "Keep the same model for every round",
@@ -4102,7 +4106,9 @@
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
         "semantic-intent": "Semantic intent",
-        "call-config": "Call configuration"
+        "call-config": "Call configuration",
+        "decision-policy": "Decision policy",
+        "ranking-decision": "Decision-model ranking"
       },
       "passthrough": "Passthrough forward is never eligible while privacy requirements are active: it uses the client's own credential, so Routerly cannot know its plan, region or retention. Only this router's own models are eligible.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

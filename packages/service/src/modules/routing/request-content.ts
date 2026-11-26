@@ -72,6 +72,13 @@ export function hasImage(request: { messages?: { content?: unknown }[] }): boole
   return imageCount(request) > 0;
 }
 
+/** File e documenti nei messaggi (`file`/`input_file` chat e Responses, `document` Anthropic). */
+export function attachmentCount(request: { messages?: { content?: unknown }[] }): number {
+  return (request.messages ?? []).reduce((n, m) => n + (Array.isArray(m.content)
+    ? (m.content as Block[]).filter(p => p?.type === 'file' || p?.type === 'input_file' || p?.type === 'document').length
+    : 0), 0);
+}
+
 const DIGEST_MAX_CHARS = 3000;
 
 /** La richiesta come la leggono i modelli che decidono (ranking e call configuration): conteggi e ultimo testo utente. */

@@ -217,7 +217,8 @@
         "fairness": "Fairness-Richtlinie",
         "cheapest": "Günstigste-Richtlinie",
         "model-preference": "Modellpräferenz-Richtlinie",
-        "quota-first": "Quota-first-Richtlinie"
+        "quota-first": "Quota-first-Richtlinie",
+        "decision": "Entscheidungsrichtlinie"
       },
       "descriptions": {
         "context": "Bewertet Modelle anhand des verfügbaren Kontextfensters. Weist Modellen, deren Kontextfenster kleiner als die geschätzte Anfragelänge ist, 0 zu, um Trunkierungsfehler zu vermeiden.",
@@ -231,7 +232,8 @@
         "budget-remaining": "Bewertet Modelle anhand des verbleibenden Budgetspielraums über alle konfigurierten Limits. Bevorzugt Modelle mit mehr Spielraum, bevor ihre Schwellenwerte erreicht werden, und verteilt den Verbrauch proaktiv.",
         "semantic-intent": "Klassifiziert die Anfrage nach semantischem Intent mittels Embeddings und beschränkt den Kandidatenpool dann auf die diesem Intent zugeordneten Modelle. Sichere Treffer filtern den Pool hart; mehrdeutige Treffer vereinen die Top-2-Pools; unbekannte Anfragen lassen alle Kandidaten durch.",
         "model-preference": "Wenn der Client ein bestimmtes Modell anfordert (nicht routerly/ada), vergibt sie diesem Modell einen konfigurierbaren Bonuswert. Wenn keine Präferenz geäußert wird, hält sich die Richtlinie zurück. Die Position in der Liste bestimmt, wie stark die Präferenz gegenüber anderen Richtlinien wiegt.",
-        "quota-first": "Bevorzugt Modelle, deren Verbindung noch kostenloses Kontingent hat. Ist es aufgebraucht, erhält das Modell die Basispunktzahl oder wird nur als letzte Option versucht."
+        "quota-first": "Bevorzugt Modelle, deren Verbindung noch kostenloses Kontingent hat. Ist es aufgebraucht, erhält das Modell die Basispunktzahl oder wird nur als letzte Option versucht.",
+        "decision": "Ein Entscheidungsmodell bewertet jeden Kandidaten für die Anfrage. Ist es unsicher oder antwortet es nicht, greift die Richtlinie nicht ein."
       },
       "selectModel": "Modell auswählen",
       "context": {
@@ -259,7 +261,12 @@
         "minSamples": "Mindestanzahl Stichproben",
         "pseudoCounts": "Pseudozählungen",
         "yes": "ja",
-        "no": "nein"
+        "no": "nein",
+        "mode": "Modus",
+        "modeModels": "Modelle",
+        "model": "Modell",
+        "timeoutMs": "Maximale Wartezeit (ms)",
+        "minConfidence": "Mindestsicherheit"
       },
       "quotaFirst": {
         "onExhausted": "Wenn das kostenlose Kontingent aufgebraucht ist",
@@ -1740,9 +1747,6 @@
         "moderationFallback": "Fallback bei Moderation",
         "moderationFallbackHint": "Wenn ein Anbieter eine Anfrage aus Gründen der Inhaltsrichtlinien ablehnt (mit einem Fehler oder einer Ablehnungsmarkierung in der Antwort), wird ein anderes Modell dieses Routers bei einem anderen Anbieter versucht (höchstens zwei). Aus: Der Client erhält die ursprüngliche Ablehnung. Der abgelehnte Prompt wird an das Ersatzmodell gesendet.",
         "moderationFallbackToggle": "Modell bei Moderationsablehnung wechseln",
-        "honorRequestedModel": "Vom Client gewähltes Modell",
-        "honorRequestedModelHint": "Einige Clients lassen den Benutzer das Modell auswählen, zum Beispiel der Picker in Claude Desktop Cowork. Ein: Die Anfrage geht genau an das vom Client gewählte Modell, wenn es zu den Modellen dieses Routers gehört; andernfalls erhält der Client einen Fehler \"Modell nicht verfügbar\". Aus: Das Routing wählt das Modell, und die Wahl des Clients zählt nur, wenn das Routing-Profil die 'Modellpräferenz-Richtlinie' verwendet. 'routerly/ada' lässt immer das Routing wählen.",
-        "honorRequestedModelToggle": "Immer das vom Client gewählte Modell verwenden",
         "keepModelInToolLoop": "Dasselbe Modell während Tool-Nutzung",
         "keepModelInToolLoopHint": "Wenn das Modell ein Tool verwendet (z. B. eine Websuche), führt der Client es aus und sendet das Ergebnis als neue Anfrage zurück, sodass eine Antwort mehrere Runden dauern kann. Ein: Jede Runde geht an das zu Beginn gewählte Modell, ohne erneut geroutet zu werden, sodass das Modell nicht mitten in der Antwort wechselt und die Antwort schneller ist. Falls dieses Modell nicht mehr verfügbar ist, wählt das Routing erneut. Aus: Jede Runde wird wieder geroutet und ein anderes Modell kann antworten.",
         "keepModelInToolLoopToggle": "Dasselbe Modell für jede Runde beibehalten",
@@ -4103,7 +4107,9 @@
         "routing-llm": "Routing LLM",
         "guardrail": "Schutzregel",
         "semantic-intent": "Semantische Absicht",
-        "call-config": "Aufrufkonfiguration"
+        "call-config": "Aufrufkonfiguration",
+        "decision-policy": "Entscheidungsrichtlinie",
+        "ranking-decision": "Ranking per Entscheidungsmodell"
       },
       "passthrough": "Passthrough forward ist niemals berechtigt, solange Datenschutzanforderungen aktiv sind: Es verwendet die eigenen Anmeldeinformationen des Clients, daher kann Routerly nicht seinen Plan, seine Region oder seine Aufbewahrung kennen. Nur die eigenen Modelle dieses Routers sind berechtigt.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

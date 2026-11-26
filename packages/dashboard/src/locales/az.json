@@ -217,7 +217,8 @@
         "fairness": "Ədalətlilik Siyasəti",
         "cheapest": "Ən Ucuz Siyasəti",
         "model-preference": "Model Üstünlüyü Siyasəti",
-        "quota-first": "Quota-first siyasəti"
+        "quota-first": "Quota-first siyasəti",
+        "decision": "Qərar siyasəti"
       },
       "descriptions": {
         "context": "Modelləri mövcud kontekst pəncərəsinə əsasən qiymətləndirir. Kontekst pəncərəsi qiymətləndirilən sorğu uzunluğundan kiçik olan modellərə 0 bal verir, bu da kəsilmə xətalarının qarşısını alır.",
@@ -231,7 +232,8 @@
         "budget-remaining": "Modelləri bütün konfiqurasiya edilmiş limitlər üzrə qalan büdcə marjasına əsasən qiymətləndirir. Hədlərinə çatmadan daha çox yeri olan modellərə üstünlük verir, istehlakı proaktiv şəkildə yayır.",
         "semantic-intent": "Embeddinglərdən istifadə edərək sorğunu semantik niyyətə görə təsnif edir, sonra namizəd hovuzunu həmin niyyətə uyğunlaşdırılmış modellərlə məhdudlaşdırır. Əminlikli uyğunluqlar hovuzu sərt filtrləyir; qeyri-müəyyən uyğunluqlar ən yaxşı iki hovuzu birləşdirir; naməlum sorğular bütün namizədləri keçirir.",
         "model-preference": "Müştəri xüsusi model tələb etdikdə (routerly/ada deyil), həmin modelə konfiqurasiya edilə bilən bonus bal verir. Heç bir üstünlük ifadə edilmədikdə, siyasət çəkinir. Siyahıdakı yer üstünlüyün digər siyasətlərə nisbətən nə qədər çəkiyə malik olduğunu idarə edir.",
-        "quota-first": "Bağlantısında hələ pulsuz kvota olan modellərə üstünlük verir. Kvota bitdikdə model əsas bal alır və ya yalnız son çarə kimi sınanır."
+        "quota-first": "Bağlantısında hələ pulsuz kvota olan modellərə üstünlük verir. Kvota bitdikdə model əsas bal alır və ya yalnız son çarə kimi sınanır.",
+        "decision": "Qərar modeli hər namizədi sorğuya görə qiymətləndirir. Əmin deyilsə və ya cavab vermirsə, siyasət müdaxilə etmir."
       },
       "selectModel": "Model seçin",
       "context": {
@@ -259,7 +261,12 @@
         "minSamples": "Minimum nümunə sayı",
         "pseudoCounts": "Psevdo-saylar",
         "yes": "bəli",
-        "no": "xeyr"
+        "no": "xeyr",
+        "mode": "Rejim",
+        "modeModels": "Modellər",
+        "model": "Model",
+        "timeoutMs": "Ən çox gözləmə (ms)",
+        "minConfidence": "Minimum etibarlılıq"
       },
       "quotaFirst": {
         "onExhausted": "Pulsuz kvota bitdikdə",
@@ -1740,9 +1747,6 @@
         "moderationFallback": "Moderasiyada ehtiyat model",
         "moderationFallbackHint": "Provayder sorğunu məzmun siyasəti səbəbindən rədd etdikdə (xəta ilə və ya cavabda imtina işarəsi ilə), bu router-in fərqli provayderdəki başqa modeli sınanır (ən çox iki). Söndürülüb: müştəri ilkin imtinanı alır. Rədd edilmiş prompt əvəzedici modelə göndərilir.",
         "moderationFallbackToggle": "Moderasiya imtinasında modeli dəyiş",
-        "honorRequestedModel": "Müştərinin seçdiyi model",
-        "honorRequestedModelHint": "Bəzi müştəri tətbiqləri istifadəçiyə modeli seçməyə imkan verir, məsələn Claude Desktop Cowork-dakı seçici. Açıq: sorğu məhz istifadəçinin seçdiyi modelə göndərilir, əgər o, bu Router-in modellərindən biridir; əks halda istifadəçi \"model mövcud deyil\" xətası alır. Bağlı: yönləndirmə modeli seçir və istifadəçinin seçimi yalnız yönləndirmə profili 'Model Üstünlüyü Siyasəti'-ni istifadə etdikdə nəzərə alınır. \"routerly/ada\" həmişə yönləndirmənin seçməsinə imkan verir.",
-        "honorRequestedModelToggle": "Həmişə müştərinin seçdiyi modeldən istifadə et",
         "keepModelInToolLoop": "Alət istifadəsi zamanı eyni model",
         "keepModelInToolLoopHint": "Model alətdən istifadə etdikdə (məsələn, veb axtarışı), müştəri onu işə salır və nəticəni yeni sorğu kimi geri göndərir, buna görə cavab bir neçə tur ala bilər. Açıq: hər tur ilk turda seçilmiş modelə göndərilir, yönləndirmə yenidən aparılmır; beləliklə cavab yarı yolda model dəyişdirmir və daha sürətlidir. Əgər həmin model artıq mövcud deyilsə, yönləndirmə yenidən seçir. Bağlı: hər tur yenidən yönləndirilir və fərqli model cavab verə bilər.",
         "keepModelInToolLoopToggle": "Hər tur üçün eyni modeli saxla",
@@ -4102,7 +4106,9 @@
         "routing-llm": "Yönləndirmə LLM",
         "guardrail": "Qoruyucu çəpər",
         "semantic-intent": "Semantik niyyət",
-        "call-config": "Çağırış konfiqurasiyası"
+        "call-config": "Çağırış konfiqurasiyası",
+        "decision-policy": "Qərar siyasəti",
+        "ranking-decision": "Qərar modeli ilə sıralama"
       },
       "passthrough": "Passthrough forward gizlilik tələbləri aktiv olduqda heç vaxt uyğun deyil: bu, müştərinin öz identifikasiya məlumatını istifadə edir, buna görə Routerly onun planını, bölgəsini və saxlanmasını bilə bilməz. Yalnız bu routerin öz modelləri uyğun gəlir.",
       "intro": "Hər bir hədəf yuxarıdakı tələblərə gizlilik iddiaları ilə uyğun olaraq yoxlanılır. Məlum olmayan iddialar heç vaxt tələbi ödəyə bilməz.",
