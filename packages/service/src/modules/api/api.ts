@@ -1779,6 +1779,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // `Limit[]` — same cast-after-parse pattern as guardrails/pii below.
     const candidates = parsedCandidates.data as OrchestratorCandidateRef[] | undefined;
     const kind: RouterKind = parsedKind.data ?? 'router';
+    // quota-reserve is a routing policy: orchestrators and passthrough routers never run it.
+    if (req.body.quotaPriority === true && kind !== 'router') return reply.status(400).send({ error: 'validation_failed', message: 'quotaPriority only applies to routers of kind router', fields: [{ path: 'quotaPriority', message: 'only routers of kind router use routing policies' }] });
     const trimmedName = req.body.name.trim();
     if (!trimmedName) return reply.status(400).send({ error: 'Router name cannot be empty' });
     let guardrails: GuardrailConfig | undefined;
@@ -2056,6 +2058,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       // Absent kind = keep the router's existing kind (default 'router'), same fallback
       // pattern as autoRouting/timeoutMs below — not a reset to plain router on every edit.
       const kind: RouterKind = parsedKind.data ?? routers[index]!.kind ?? 'router';
+      if (req.body.quotaPriority === true && kind !== 'router') throw new ConfigUpdateAbort(400, { error: 'validation_failed', message: 'quotaPriority only applies to routers of kind router', fields: [{ path: 'quotaPriority', message: 'only routers of kind router use routing policies' }] });
       // Passthrough names are scoped to Passthroughs only — see the create route.
       const namesake = kind === 'passthrough'
         ? routers.some(p => p.id !== req.params.id && p.kind === 'passthrough' && p.name.trim().toLowerCase() === trimmedName.toLowerCase())
@@ -2172,7 +2175,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         }
         traceCaptureChange = req.body.traceContent;
       }
-      const { guardrails: _g, pii: _p, optimizers: _o, compactor: _co, rewrite: _rw, notifications: _n, kind: _k, candidates: _c, exceptions: _e, callConfig: existingCallConfig, privacyRequirements: existingPrivacy, ...existing } = routers[index]!;
+      const { guardrails: _g, pii: _p, optimizers: _o, compactor: _co, rewrite: _rw, notifications: _n, kind: _k, candidates: _c, exceptions: _e, quotaPriority: storedQuotaPriority, callConfig: existingCallConfig, privacyRequirements: existingPrivacy, ...existing } = routers[index]!;
+      const nextQuotaPriority = req.body.quotaPriority ?? storedQuotaPriority;
       const nextCallConfig = callConfigUpdate === undefined ? existingCallConfig : callConfigUpdate ?? undefined;
       const nextPrivacy = privacyUpdate === undefined ? existingPrivacy : privacyUpdate ?? undefined;
       updated = {
@@ -2193,7 +2197,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         ...(req.body.traceContent !== undefined ? { traceContent: req.body.traceContent } : {}),
         ...(req.body.moderationFallback !== undefined ? { moderationFallback: req.body.moderationFallback } : {}),
         ...(req.body.honorRequestedModel !== undefined ? { honorRequestedModel: req.body.honorRequestedModel } : {}),
-        ...(req.body.quotaPriority !== undefined ? { quotaPriority: req.body.quotaPriority } : {}),
+        // A kind switch away from router drops the flag, like the passthrough exceptions above.
+        ...(kind === 'router' && nextQuotaPriority !== undefined ? { quotaPriority: nextQuotaPriority } : {}),
         ...(req.body.keepModelInToolLoop !== undefined ? { keepModelInToolLoop: req.body.keepModelInToolLoop } : {}),
         ...guardrailsUpdate,
         ...piiUpdate,

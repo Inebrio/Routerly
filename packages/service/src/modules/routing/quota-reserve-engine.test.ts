@@ -42,6 +42,13 @@ describe('demotes (quota-reserve)', () => {
     // The lone non-demoted winner and the demoted fallback both score 0.5 in their own group: not a tie.
     expect((result.details as any).tiedWinners).toBeUndefined()
     expect((r.trace.find(t => t.message === 'router:recap')!.details as any).tie).toBeUndefined()
+    // The recap scores come from all candidates, not from each one-model group (that would be 0.5 and 0.5).
+    expect((r.trace.find(t => t.message === 'router:recap')!.details as any).final).toEqual([
+      { rank: 1, model: 'pay', score: 0.1 },
+      { rank: 2, model: 'quota', score: 1, demoted: true },
+    ])
+    // cheapest tells the two apart, so it is not reported as abstained (quota-reserve gives both 0.5).
+    expect(emit.mock.calls.find(c => c[0].message === 'router:abstained')![0].details.policies).toEqual(['quota-reserve'])
   })
 
   it('asks the decision model once, on the non-demoted group; demoted ranked by default algorithm', async () => {

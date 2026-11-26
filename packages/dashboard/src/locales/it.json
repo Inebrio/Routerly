@@ -230,7 +230,7 @@
         "rate-limit": "Penalizza i modelli con un'alta frequenza di chiamate recenti, per riducere il rischio di raggiungere i limiti di frequenza del provider (HTTP 429). Supporta una soglia rigida configurabile che forza il punteggio a 0.",
         "fairness": "Distribuisce il traffico in modo uniforme penalizzando i modelli che hanno recentemente ricevuto più chiamate riuscite. Agisce come un round-robin morbido per evitare che il carico si concentri su un unico modello.",
         "budget-remaining": "Valuta i modelli in base al margine di budget residuo su tutti i limiti configurati. Favorisce i modelli con più margine prima di raggiungere le loro soglie, distribuendo il consumo in modo proattivo.",
-        "quota-reserve": "Conserva l'ultima parte della quota del provider per i router prioritari. Sotto la riserva, gli altri router passano al modello basato sulla quota dopo i pay-per-use; il modello non viene mai escluso e nessuna richiesta viene bloccata.",
+        "quota-reserve": "Conserva l'ultima parte della quota del provider per i router prioritari. Sotto la riserva, gli altri router provano prima i modelli pay-per-use e solo dopo il modello a quota; il modello non viene mai escluso e nessuna richiesta viene bloccata.",
         "semantic-intent": "Classifica la richiesta per intent semantico usando gli embedding, poi restringe il pool di candidati ai modelli associati a quell'intent. Le corrispondenze certe filtrano il pool in modo rigido; quelle ambigue uniscono i primi due pool; le richieste sconosciute lasciano passare tutti i candidati.",
         "model-preference": "Se il client richiede un modello specifico (diverso da routerly/ada), assegna a quel modello un bonus configurabile. Se non viene espressa alcuna preferenza, la policy non interviene. La posizione nella lista determina quanto pesa la preferenza rispetto alle altre policy.",
         "quota-first": "Preferisce i modelli la cui connessione ha ancora quota gratuita. A quota esaurita il modello riceve il punteggio base oppure è tentato solo come ultima scelta."
@@ -593,6 +593,18 @@
       "primary": "principale",
       "reserveLabel": "riserva {{n}}",
       "remove": "Rimuovi modello"
+    },
+    "quotaWindows": {
+      "unified-5h": "Sessione di 5 ore",
+      "session": "Sessione",
+      "unified-7d": "Settimanale (7 giorni)",
+      "weekly": "Settimanale",
+      "daily": "Giornaliera",
+      "monthly": "Mensile",
+      "requests": "Richieste al minuto",
+      "tokens": "Token al minuto",
+      "input-tokens": "Token in ingresso al minuto",
+      "output-tokens": "Token in uscita al minuto"
     }
   },
   "profile": {
@@ -1694,7 +1706,7 @@
         "keepModelInToolLoopHint": "Quando il modello usa uno strumento (ad esempio una ricerca web), il client lo esegue e rimanda il risultato con una nuova richiesta: una sola risposta può richiedere più giri. Acceso: tutti i giri vanno al modello scelto al primo, senza rifare il routing; la risposta non cambia modello a metà ed è più rapida. Se quel modello nel frattempo non è disponibile, il routing sceglie di nuovo. Spento: ogni giro è instradato da capo e può rispondere un modello diverso.",
         "keepModelInToolLoopToggle": "Mantieni lo stesso modello per tutti i giri",
         "quotaPriority": "Priorità quota",
-        "quotaPriorityHint": "Un router prioritario continua a utilizzare un modello basato sulla quota anche al di sotto della riserva prevista dalla policy Riserva di quota; gli altri router passano lì a un modello pay-per-use. Conta solo quando il router usa quella policy.",
+        "quotaPriorityHint": "Un router prioritario continua a usare un modello a quota anche sotto la riserva della policy Riserva di quota; sotto la riserva, gli altri router provano prima i modelli pay-per-use. Conta solo quando il router usa quella policy.",
         "quotaPriorityToggle": "Router prioritario per la quota",
         "notificationChannels": "Canali di notifica",
         "notificationChannelsHint": "Invia gli eventi di questo router anche a questi canali, oltre a quelli che corrispondono globalmente.",

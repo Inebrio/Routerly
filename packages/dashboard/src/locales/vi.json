@@ -233,7 +233,7 @@
         "semantic-intent": "Phân loại yêu cầu theo ý định ngữ nghĩa bằng cách sử dụng nhúng, sau đó giới hạn nhóm ứng cử viên cho các mô hình được ánh xạ tới ý định đó. Các trận đấu tự tin lọc cứng nhóm; các trận đấu không rõ ràng hợp nhất nhóm top-2; yêu cầu chưa biết vượt qua tất cả các ứng cử viên.",
         "model-preference": "Khi khách hàng yêu cầu một mô hình cụ thể (không routerly/ada), trao một điểm bonus có thể cấu hình cho mô hình đó. Khi không có sở thích nào được bày tỏ, chính sách sẽ tình nguyện. Vị trí trong danh sách kiểm soát bao nhiêu sở thích có trọng lượng so với các chính sách khác.",
         "quota-first": "Ưu tiên các mô hình mà kết nối còn hạn mức miễn phí. Khi hết, mô hình nhận điểm cơ sở hoặc chỉ được thử như lựa chọn cuối cùng.",
-        "quota-reserve": "Giữ phần cuối cùng của hạn ngạch nhà cung cấp cho các router ưu tiên. Dưới mức dự trữ, các router khác chuyển mô hình dựa trên hạn ngạch sang sau các mô hình pay-per-use; mô hình này không bị loại bỏ và không có yêu cầu nào bị chặn."
+        "quota-reserve": "Dành riêng phần cuối của hạn ngạch nhà cung cấp cho các router ưu tiên. Dưới mức dự trữ, các router khác thử các mô hình pay-per-use trước và chỉ sau đó mới dùng mô hình theo hạn ngạch; mô hình không bao giờ bị loại và không yêu cầu nào bị chặn."
       },
       "selectModel": "Chọn mô hình",
       "context": {
@@ -593,6 +593,18 @@
       "primary": "chính",
       "reserveLabel": "dự phòng {{n}}",
       "remove": "Xóa mô hình"
+    },
+    "quotaWindows": {
+      "unified-5h": "Phiên 5 giờ",
+      "session": "Phiên",
+      "unified-7d": "Hằng tuần (7 ngày)",
+      "weekly": "Hằng tuần",
+      "daily": "Hằng ngày",
+      "monthly": "Hằng tháng",
+      "requests": "Yêu cầu mỗi phút",
+      "tokens": "Token mỗi phút",
+      "input-tokens": "Token đầu vào mỗi phút",
+      "output-tokens": "Token đầu ra mỗi phút"
     }
   },
   "profile": {
@@ -1694,7 +1706,7 @@
         "keepModelInToolLoopHint": "Khi mô hình sử dụng một công cụ (ví dụ tìm kiếm web), khách hàng chạy công cụ đó và gửi kết quả trở lại như một yêu cầu mới, vì vậy một câu trả lời có thể cần nhiều vòng. Bật: mỗi vòng sẽ được gửi đến mô hình đã được chọn ở vòng đầu, không định tuyến lại, nên câu trả lời không đổi sang mô hình khác giữa chừng và nhanh hơn. Nếu mô hình đó không còn sẵn có, định tuyến sẽ chọn lại. Tắt: mỗi vòng được định tuyến lại và có thể có một mô hình khác trả lời.",
         "keepModelInToolLoopToggle": "Giữ cùng mô hình cho mọi vòng",
         "quotaPriority": "Ưu tiên hạn ngạch",
-        "quotaPriorityHint": "Một router ưu tiên sẽ tiếp tục dùng mô hình dựa trên hạn ngạch ngay cả khi vượt quá phần dự trữ của Chính sách Dự trữ hạn ngạch; các router khác chuyển sang mô hình pay-per-use ở đó. Việc này chỉ có ý nghĩa khi router đó sử dụng chính sách đó.",
+        "quotaPriorityHint": "Router ưu tiên tiếp tục dùng mô hình theo hạn ngạch ngay cả dưới mức dự trữ của chính sách Dự trữ hạn ngạch; dưới mức dự trữ, các router khác thử các mô hình pay-per-use trước. Điều này chỉ có tác dụng khi router dùng chính sách đó.",
         "quotaPriorityToggle": "Router ưu tiên cho hạn ngạch",
         "notificationChannels": "Kênh thông báo",
         "notificationChannelsHint": "Ngoài các kênh phù hợp toàn cục, cũng gửi sự kiện của router này đến các kênh này.",

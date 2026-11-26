@@ -1,10 +1,16 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import type { ConnectionQuota, DeclaredQuotaWindow, QuotaWindowStatus } from '@routerly/shared';
 import { getConnectionQuota } from '../api';
 import { SearchableSelect } from './SearchableSelect';
 
 const WINDOWS = ['unified-5h', 'unified-7d', 'daily', 'monthly', 'requests', 'tokens', 'input-tokens'];
+/** Readable name of a provider quota window key (`monthly`, `unified-5h`, `requests`...); an unknown key shows as is. */
+export function quotaWindowLabel(t: TFunction, key: string): string {
+  return t(`common.quotaWindows.${key}`, { defaultValue: key });
+}
+
 const SUB: React.CSSProperties = { display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: 4 };
 const ERR: React.CSSProperties = { fontSize: '0.72rem', color: 'var(--danger)', marginTop: 4 };
 
@@ -58,7 +64,7 @@ export function QuotaSourcesEditor({ value, onChange, readOnly = false }: { valu
         <span style={SUB}>{t('connections.form.quota.freeWindow')}</span>
         <SearchableSelect ariaLabel={t('connections.form.quota.freeWindow')} value={q.freeWindow ?? ''} disabled={readOnly}
           onChange={v => { const { freeWindow: _f, ...rest } = q; onChange(v ? { ...rest, freeWindow: v } : rest); }}
-          options={[{ value: '', label: t('connections.form.quota.freeWindowNone') }, ...[...new Set([...WINDOWS, ...(q.freeWindow ? [q.freeWindow] : [])])].map(w => ({ value: w, label: w }))]} />
+          options={[{ value: '', label: t('connections.form.quota.freeWindowNone') }, ...[...new Set([...WINDOWS, ...(q.freeWindow ? [q.freeWindow] : [])])].map(w => ({ value: w, label: quotaWindowLabel(t, w) }))]} />
         <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('connections.form.quota.freeWindowHint')}</div>
       </div>
       <span className="form-label">{t('connections.form.quota.declared')}</span>
@@ -70,7 +76,7 @@ export function QuotaSourcesEditor({ value, onChange, readOnly = false }: { valu
             <div>
               <span style={SUB}>{t('connections.form.quota.window')}</span>
               <SearchableSelect ariaLabel={t('connections.form.quota.window')} value={d.window} disabled={readOnly}
-                onChange={v => patch(i, { window: v })} options={WINDOWS.map(w => ({ value: w, label: w }))} />
+                onChange={v => patch(i, { window: v })} options={[...new Set([...WINDOWS, d.window])].map(w => ({ value: w, label: quotaWindowLabel(t, w) }))} />
             </div>
             <div>
               <span style={SUB}>{t('connections.form.quota.unit')}</span>
@@ -143,7 +149,7 @@ export function QuotaReadings({ connectionId }: { connectionId: string }) {
           <tbody>
             {windows.map(w => (
               <tr key={w.window}>
-                <td>{w.window}</td>
+                <td>{quotaWindowLabel(t, w.window)}</td>
                 <td>{fmt(w.used)} / {fmt(w.limit)} {t(`connections.form.quota.live.unit_${w.unit}`)}</td>
                 <td>{fmt(w.remaining)}</td>
                 <td>{w.resetsAt ? w.resetsAt.slice(0, 16).replace('T', ' ') + ' UTC' : '-'}</td>

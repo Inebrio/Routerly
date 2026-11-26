@@ -16401,13 +16401,13 @@ describe('PUT /api/routers/:id — honorRequestedModel (ROUT-693)', () => {
 })
 
 describe('router quotaPriority and the quota-reserve policy config (ROUT-573)', () => {
-  const call = async (method: 'POST' | 'PUT', payload: unknown, user: Record<string, unknown> = adminUser) => {
+  const call = async (method: 'POST' | 'PUT', payload: unknown, user: Record<string, unknown> = adminUser, stored: Record<string, unknown> = {}) => {
     setupAdminAuth()
     if (user !== adminUser) vi.mocked(mockVerifyToken).mockReturnValue({ sub: 'viewer-id' } as any)
     mockReadConfig.mockImplementation(async (t: string) => {
       if (t === 'users') return [user]
       if (t === 'roles') return []
-      if (t === 'routers') return method === 'PUT' ? [{ id: 'r1', name: 'R', tokens: [], members: [], models: [], policies: [] }] : []
+      if (t === 'routers') return method === 'PUT' ? [{ id: 'r1', name: 'R', tokens: [], members: [], models: [], policies: [], ...stored }] : []
       return []
     })
     mockWriteConfig.mockResolvedValue(undefined)
@@ -16432,6 +16432,27 @@ describe('router quotaPriority and the quota-reserve policy config (ROUT-573)', 
       expect(res.statusCode).toBe(400)
       expect(res.json()).toEqual({ error: 'validation_failed', message: 'Invalid quotaPriority', fields: [{ path: 'quotaPriority', message: 'expected a boolean' }] })
     }
+  })
+
+  it('rejects quotaPriority true on passthrough and orchestrator routers, which never run routing policies', async () => {
+    const fields = [{ path: 'quotaPriority', message: 'only routers of kind router use routing policies' }]
+    for (const kind of ['passthrough', 'orchestrator']) {
+      const post = await call('POST', { name: 'X', kind, quotaPriority: true })
+      expect(post.statusCode).toBe(400)
+      expect(post.json().fields).toEqual(fields)
+      const put = await call('PUT', { quotaPriority: true }, adminUser, { kind })
+      expect(put.statusCode).toBe(400)
+      expect(put.json().fields).toEqual(fields)
+    }
+    // false is harmless: the dashboard sends the form value for every kind.
+    expect((await call('PUT', { quotaPriority: false }, adminUser, { kind: 'orchestrator' })).statusCode).toBe(200)
+  })
+
+  it('drops a stored quotaPriority when the router leaves kind router', async () => {
+    const res = await call('PUT', { kind: 'orchestrator' }, adminUser, { quotaPriority: true })
+    expect(res.statusCode).toBe(200)
+    expect(res.json().quotaPriority).toBeUndefined()
+    expect((await call('PUT', { name: 'R2' }, adminUser, { quotaPriority: true })).json().quotaPriority).toBe(true)
   })
 
   it('returns 403 without router:write', async () => {

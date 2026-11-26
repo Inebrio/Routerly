@@ -233,7 +233,7 @@
         "semantic-intent": "Classificeert het verzoek op basis van semantische intentie met behulp van insluitingen, beperkt vervolgens de kandidaatpool tot de modellen die aan die intentie zijn gekoppeld. Zekere overeenkomsten hard-filteren de pool; dubbelzinnige overeenkomsten voegen top-2-pools samen; onbekende verzoeken geven alle kandidaten door.",
         "model-preference": "Wanneer de client een specifiek model aanvraagt (niet routerly/ada), geeft een configureerbare bonuspunten aan dat model. Wanneer geen voorkeur wordt uitgedrukt, onthouden het beleid zich. De positie in de lijst bepaalt hoeveel de voorkeur weegt tegen ander beleid.",
         "quota-first": "Geeft voorrang aan modellen waarvan de verbinding nog gratis tegoed heeft. Is dat op, dan krijgt het model de basisscore of wordt het alleen als laatste redmiddel geprobeerd.",
-        "quota-reserve": "Bevat het laatste deel van een provider-quota voor de prioriteitsrouters. Onder de reserve verplaatsen de andere routers het quota-gebaseerde model naar de pay-per-use-varianten; het model wordt nooit uitgesloten en geen enkel verzoek wordt geblokkeerd."
+        "quota-reserve": "Reserveert het laatste deel van een providerquota voor de prioriteitsrouters. Onder de reserve proberen de andere routers eerst de pay-per-use-modellen en pas daarna het quotagebaseerde model; het model wordt nooit uitgesloten en geen enkel verzoek wordt geblokkeerd."
       },
       "selectModel": "Model selecteren",
       "context": {
@@ -593,6 +593,18 @@
       "primary": "primair",
       "reserveLabel": "reserve {{n}}",
       "remove": "Model verwijderen"
+    },
+    "quotaWindows": {
+      "unified-5h": "Sessie van 5 uur",
+      "session": "Sessie",
+      "unified-7d": "Wekelijks (7 dagen)",
+      "weekly": "Wekelijks",
+      "daily": "Dagelijks",
+      "monthly": "Maandelijks",
+      "requests": "Verzoeken per minuut",
+      "tokens": "Tokens per minuut",
+      "input-tokens": "Invoertokens per minuut",
+      "output-tokens": "Uitvoertokens per minuut"
     }
   },
   "profile": {
@@ -1694,7 +1706,7 @@
         "keepModelInToolLoopHint": "Wanneer het model een tool gebruikt (bijvoorbeeld een webzoekopdracht), voert de client die uit en stuurt het resultaat terug als een nieuw verzoek, waardoor één antwoord meerdere rondes kan duren. Aan: elke ronde wordt naar het in de eerste ronde gekozen model gestuurd, zonder opnieuw te routeren, zodat het antwoord niet halverwege van model wisselt en sneller is. Als dat model niet langer beschikbaar is, kiest Routering opnieuw. Uit: elke ronde wordt opnieuw gerouteerd en een ander model kan antwoorden.",
         "keepModelInToolLoopToggle": "Bij elke ronde hetzelfde model gebruiken",
         "quotaPriority": "Quota-prioriteit",
-        "quotaPriorityHint": "Een prioriteitsrouter blijft een quota-gebaseerd model gebruiken, zelfs onder de reserve van het Quotareserve-beleid; de andere routers schakelen daar over naar een pay-per-use-model. Het maakt alleen uit wanneer de router dat beleid gebruikt.",
+        "quotaPriorityHint": "Een prioriteitsrouter blijft een quotagebaseerd model gebruiken, ook onder de reserve van het beleid Quotareserve; onder de reserve proberen de andere routers eerst de pay-per-use-modellen. Het telt alleen als de router dat beleid gebruikt.",
         "quotaPriorityToggle": "Prioriteitsrouter voor de quota",
         "notificationChannels": "Notificatiekanalen",
         "notificationChannelsHint": "Stuur ook de gebeurtenissen van deze router naar deze kanalen, naast de kanalen die globaal overeenkomen.",

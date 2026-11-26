@@ -233,7 +233,7 @@
         "semantic-intent": "A kérést szemantikai szándék szerint osztályozza beágyazásokkal, majd az adott szándékra leképezett modellekre korlátozza a jelöltkészletet. A magabiztos egyezések kemény szűrőzésűek; a kétértelmű egyezések az első 2 készletet egyesítik; az ismeretlen kérések az összes jelöltet átmennek.",
         "model-preference": "Amikor az ügyfél egy adott modellt kér (nem routerly/ada), egy konfigurálható bónusz-pontszámot ad az adott modellnek. Ha semmilyen preferencia nincs kifejezve, a szabályzat tartózkodik. A lista pozíciója azt szabályozza, hogy a preferencia mennyire súlyozódik más szabályzatokkal szemben.",
         "quota-first": "Előnyben részesíti azokat a modelleket, amelyek kapcsolatának még van ingyenes kerete. Ha elfogy, a modell az alappontszámot kapja, vagy csak végső esetben próbálkozik vele.",
-        "quota-reserve": "Megőrzi a szolgáltató kvótájának utolsó részét a priority routers számára. A tartalékon túl a többi router a kvóta-alapú modellt a pay-per-use modellek után alkalmazza; a modell soha nem kerül kizárásra, és egyetlen kérés sem kerül blokkolva."
+        "quota-reserve": "A szolgáltatói kvóta utolsó részét a prioritásos routereknek tartja fenn. A tartalék alatt a többi router először a pay-per-use modelleket próbálja, és csak utánuk a kvótás modellt; a modell sosem kerül kizárásra, és egyetlen kérés sem blokkolódik."
       },
       "selectModel": "Modell kiválasztása",
       "context": {
@@ -593,6 +593,18 @@
       "primary": "fő",
       "reserveLabel": "tartalék {{n}}",
       "remove": "Modell eltávolítása"
+    },
+    "quotaWindows": {
+      "unified-5h": "5 órás munkamenet",
+      "session": "Munkamenet",
+      "unified-7d": "Heti (7 nap)",
+      "weekly": "Heti",
+      "daily": "Napi",
+      "monthly": "Havi",
+      "requests": "Kérés percenként",
+      "tokens": "Token percenként",
+      "input-tokens": "Bemeneti token percenként",
+      "output-tokens": "Kimeneti token percenként"
     }
   },
   "profile": {
@@ -1694,7 +1706,7 @@
         "keepModelInToolLoopHint": "Amikor a modell eszközt használ (például webkeresést), az ügyfél futtatja azt és visszaküldi az eredményt új kérésként, így egy válasz több fordulót is igénybe vehet. Be: minden forduló abba a modellbe megy, amelyet az első fordulóban választottak, az útválasztás nem fut újra, így a válasz nem vált modellt menet közben és gyorsabb. Ha az a modell már nem érhető el, az útválasztás újra dönt. Ki: minden fordulót újra útválasztanak, és esetleg más modell válaszol.",
         "keepModelInToolLoopToggle": "Ugyanaz a modell minden fordulóban",
         "quotaPriority": "Kvóta prioritás",
-        "quotaPriorityHint": "A Prioritás router továbbra is kvóta-alapú modellt használ a Kvóta tartalék politika tartaléka alatt; a többi router ott a pay-per-use modellre vált. Csak akkor számít, ha a router ezt a politikát használja.",
+        "quotaPriorityHint": "A prioritásos router a Kvóta tartalék politika tartaléka alatt is tovább használja a kvótás modellt; a tartalék alatt a többi router először a pay-per-use modelleket próbálja. Csak akkor számít, ha a router ezt a politikát használja.",
         "quotaPriorityToggle": "Prioritás router a kvótához",
         "notificationChannels": "Értesítési csatornák",
         "notificationChannelsHint": "A router eseményeit ezen csatornákra is küldje el, a globálisan megfelelők mellett.",

@@ -687,7 +687,7 @@ routerly router edit <router> [options]
 | `--no-trace-content` | Record metadata only: no prompts, no answers (default) |
 | `--honor-requested-model` | Always serve the model the client chose (id `provider/model`) when it is a model of the router; any other name gets a 404 `model_not_available` (for clients with a model picker, e.g. Claude Desktop Cowork) |
 | `--no-honor-requested-model` | Let routing choose; the client's name only counts if the routing profile has the `model-preference` policy (default) |
-| `--quota-priority` | Priority router for the `quota-reserve` policy: keeps using a quota-based model below the reserve threshold (see `routerly router routing policy enable <router> quota-reserve --config '{"reservePercent":20}'`) |
+| `--quota-priority` | Priority router for the `quota-reserve` policy: keeps using a quota-based model below the reserve threshold. Routers of kind `router` only: the API rejects it on a passthrough or orchestrator router (see `routerly router routing policy enable <router> quota-reserve --config '{"reservePercent":20}'`) |
 | `--no-quota-priority` | Not a priority router: below the threshold the quota-based model goes last (default) |
 | `--keep-model-in-tool-loop` | Send every round of a tool-use exchange (the client sends back a tool result and asks again) to the model chosen at the first round, without routing again |
 | `--no-keep-model-in-tool-loop` | Route every round of a tool-use exchange again; the model may change between rounds (default) |

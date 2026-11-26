@@ -233,7 +233,7 @@
         "semantic-intent": "Luokittelee pyynnön semanttisen aikomuksen perusteella upotuksia käyttäen ja rajoittaa ehdokasjoukon tähän aikomukseen kartoitettuihin malleihin. Varmat osumat suodattavat joukon kovin; epäselvät osumat yhdistävät kaksi parasta joukkoa; tuntemattomat pyynnöt läpäisevät kaikki ehdokkaat.",
         "model-preference": "Kun asiakas pyytää tiettyä mallia (ei routerly/ada), myöntää sille säädettävän lisäpisteen. Kun mieltymystä ei ilmaista, käytäntö pidättyy. Sijainti listassa määrittää, kuinka paljon mieltymys painaa muihin käytäntöihin verrattuna.",
         "quota-first": "Suosii malleja, joiden yhteydellä on vielä ilmaista kiintiötä. Kun se loppuu, malli saa peruspistemäärän tai sitä kokeillaan vain viimeisenä keinona.",
-        "quota-reserve": "Pitää toimittajan kiintiön viimeisen osan etusijajärjestyksen reitittimille. Varaus alapuolella muut reitittimet siirtyvät kiintiöihin perustuvasta mallista pay-per-use -malliin; mallia ei koskaan evätä pois eikä pyyntöä estetä."
+        "quota-reserve": "Varaa palveluntarjoajan kiintiön viimeisen osan prioriteettireitittimille. Varauksen alapuolella muut reitittimet kokeilevat ensin pay-per-use-malleja ja vasta niiden jälkeen kiintiöpohjaista mallia; mallia ei koskaan suljeta pois eikä yhtään pyyntöä estetä."
       },
       "selectModel": "Valitse malli",
       "context": {
@@ -593,6 +593,18 @@
       "primary": "ensisijainen",
       "reserveLabel": "varalla {{n}}",
       "remove": "Poista malli"
+    },
+    "quotaWindows": {
+      "unified-5h": "5 tunnin istunto",
+      "session": "Istunto",
+      "unified-7d": "Viikoittainen (7 päivää)",
+      "weekly": "Viikoittainen",
+      "daily": "Päivittäinen",
+      "monthly": "Kuukausittainen",
+      "requests": "Pyyntöä minuutissa",
+      "tokens": "Tokenia minuutissa",
+      "input-tokens": "Syötetokenia minuutissa",
+      "output-tokens": "Tulostetokenia minuutissa"
     }
   },
   "profile": {
@@ -1694,7 +1706,7 @@
         "keepModelInToolLoopHint": "Kun malli käyttää työkalua (esimerkiksi verkkohakua), asiakas suorittaa sen ja lähettää tuloksen takaisin uutena pyyntönä, joten yksi vastaus voi vaatia useita kierroksia. Päällä: jokainen kierros menee siihen malliin, joka valittiin ensimmäisellä kierroksella, ilman uudelleenreititystä, joten vastaus ei vaihda mallia kesken ja on nopeampi. Jos kyseinen malli ei ole enää saatavilla, reititys valitsee uudelleen. Pois: jokainen kierros reititetään uudelleen, ja eri malli voi vastata.",
         "keepModelInToolLoopToggle": "Pidä sama malli jokaisella kierroksella",
         "quotaPriority": "Kiintiöprioriteetti",
-        "quotaPriorityHint": "Prioriteettireititin käyttää kiintiöperustaista mallia jopa kiintiön varauksen alapuolella; muut reitittimet siirtyvät pay-per-use -malliin siellä. Tämä vaikuttaa ainoastaan silloin, kun reititin käyttää kyseistä politiikkaa.",
+        "quotaPriorityHint": "Prioriteettireititin käyttää kiintiöpohjaista mallia myös Kiintiövaraus-käytännön varauksen alapuolella; varauksen alapuolella muut reitittimet kokeilevat ensin pay-per-use-malleja. Tällä on merkitystä vain, kun reititin käyttää kyseistä käytäntöä.",
         "quotaPriorityToggle": "Kiintiöprioriteettireititin",
         "notificationChannels": "Ilmoituskanavat",
         "notificationChannelsHint": "Lähetä myös tämän reitittimen tapahtumat näihin kanaviin, lisäksi globaaleihin sopiviin kanaviin.",

@@ -1443,6 +1443,8 @@ describe('TraceEntryRenderer — quota-reserve (ROUT-573)', () => {
     expect(screen.getByText('moved last')).toBeTruthy();
     expect(screen.getByText('expired value')).toBeTruthy();
     expect(screen.getByText('Declared')).toBeTruthy();
+    expect(screen.getByText('Weekly (7 days)')).toBeTruthy();
+    expect(screen.queryByText('unified-7d')).toBeNull();
     expect(screen.getByText('10 %')).toBeTruthy();
     expect(screen.getByText('18 USD')).toBeTruthy();
     expect(screen.getByText('No quota data')).toBeTruthy();
@@ -1453,6 +1455,7 @@ describe('TraceEntryRenderer — quota-reserve (ROUT-573)', () => {
       <TraceEntryRenderer entry={{ message: 'policy:result:quota-reserve', details: { routing: [{ model: 'm', quota_source: 'measured', window: 'monthly', remainingPercent: 5, reservePercent: 20, demoted: true, extraCostPerMillion: null }] } }} />
     );
     expect(screen.getByText('price unknown')).toBeTruthy();
+    expect(screen.getByText('Monthly')).toBeTruthy();
     cleanup();
     render(<TraceEntryRenderer entry={{ message: 'router:demotes', details: { demoted: { m: ['quota-reserve'] } } }} />);
     expect(screen.getByText('Models moved last')).toBeTruthy();

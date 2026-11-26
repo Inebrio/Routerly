@@ -22,7 +22,7 @@ import type { TraceEntry } from '@routerly/shared';
 import type { TracePanel } from '../trace/store.js';
 import { CUSTOM_PROFILE_ID, resolveRoutingProfile } from './profiles/store.js';
 import { evaluatePrivacy, isActive, mergeRequirements } from './privacy.js';
-import { RANKING_MAP, resolveRankingAlgorithm } from './ranking/index.js';
+import { RANKING_MAP, resolveRankingAlgorithm, weightedPolicyMean } from './ranking/index.js';
 import { isToolLoopContinuation, recallToolLoopModel } from './routingMemoryStore.js';
 import { callConfigTraceDetails, pickCallConfig, type CallDecision } from './call-config.js';
 import { decideCallConfig } from './call-config-policies.js';
@@ -558,8 +558,14 @@ export async function routeRequest(
   const first = await rank(kept.length > 0 ? kept : scoringCandidates, rankingAlgorithm, true);
   const last = kept.length > 0 && demotedCands.length > 0 ? await rank(demotedCands, DEFAULT_RANKING_ALGORITHM, false) : undefined;
   const finalCandidates = last ? [...first.models, ...last.models] : first.models;
-  const scored = last ? [...first.scored, ...last.scored] : first.scored;
-  const abstained = first.abstained;
+  // Shown scores after a split: ranked alone, a group of one model makes every policy abstain (0.5 each),
+  // so the recap uses the weighted mean over all candidates; a decision-model answer keeps its own scores.
+  const all = last ? weightedPolicyMean(scoringCandidates.map(c => c.model.id), successfulResults) : undefined;
+  const decided = !!first.decision && !first.decision.defaultApplied;
+  const withAllMean = (list: typeof first.scored) => list.map(s => ({ ...s, score: +(all!.scores.get(s.model) ?? s.score).toFixed(4) }));
+  const scored = last ? [...(decided ? first.scored : withAllMean(first.scored)), ...withAllMean(last.scored)] : first.scored;
+  // Same reason for the abstained list: a policy is abstained only when it cannot tell any candidate apart.
+  const abstained = all && !decided ? all.abstained : first.abstained;
   const rankingDecision = first.decision;
 
   if (abstained.length > 0) {

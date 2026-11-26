@@ -233,7 +233,7 @@
         "semantic-intent": "Mengklasifikasikan permintaan berdasarkan intent semantik menggunakan embedding, kemudian membatasi pool kandidat ke model yang dipetakan ke intent tersebut. Kecocokan percaya diri menyaring pool dengan keras; kecocokan ambigu menggabungkan top-2 pool; permintaan tidak dikenal melewatkan semua kandidat.",
         "model-preference": "Ketika klien meminta model spesifik (bukan routerly/ada), memberikan skor bonus yang dapat dikonfigurasi ke model tersebut. Ketika tidak ada preferensi yang dinyatakan, kebijakan menjauh. Posisi dalam daftar mengontrol seberapa banyak preferensi berinvestasi melawan kebijakan lain.",
         "quota-first": "Mengutamakan model yang koneksinya masih punya kuota gratis. Saat habis, model mendapat skor dasar atau hanya dicoba sebagai pilihan terakhir.",
-        "quota-reserve": "Menjaga bagian terakhir kuota penyedia untuk router prioritas. Di bawah cadangan, router lain beralih ke model berbasis kuota setelah model pay-per-use; model ini tidak pernah dikecualikan dan tidak ada permintaan yang diblokir."
+        "quota-reserve": "Mencadangkan bagian terakhir kuota penyedia untuk router prioritas. Di bawah cadangan, router lain mencoba model pay-per-use terlebih dahulu dan baru setelahnya model berbasis kuota; model tidak pernah dikecualikan dan tidak ada permintaan yang diblokir."
       },
       "selectModel": "Pilih model",
       "context": {
@@ -593,6 +593,18 @@
       "primary": "utama",
       "reserveLabel": "cadangan {{n}}",
       "remove": "Hapus model"
+    },
+    "quotaWindows": {
+      "unified-5h": "Sesi 5 jam",
+      "session": "Sesi",
+      "unified-7d": "Mingguan (7 hari)",
+      "weekly": "Mingguan",
+      "daily": "Harian",
+      "monthly": "Bulanan",
+      "requests": "Permintaan per menit",
+      "tokens": "Token per menit",
+      "input-tokens": "Token input per menit",
+      "output-tokens": "Token output per menit"
     }
   },
   "profile": {
@@ -1694,7 +1706,7 @@
         "keepModelInToolLoopHint": "Saat model menggunakan alat (misalnya pencarian web), klien menjalankan alat tersebut dan mengirim hasilnya kembali sebagai permintaan baru, sehingga satu jawaban bisa memerlukan beberapa putaran. Aktif: setiap putaran dikirim ke model yang dipilih pada putaran pertama, tanpa routing lagi, jadi jawabannya tidak berpindah model di tengah dan proses lebih cepat. Jika model tersebut tidak lagi tersedia, routing akan memilih lagi. Nonaktif: setiap putaran dirutekan lagi dan model yang berbeda mungkin menjawab.",
         "keepModelInToolLoopToggle": "Pertahankan model yang sama untuk setiap putaran",
         "quotaPriority": "Prioritas kuota",
-        "quotaPriorityHint": "Router prioritas tetap menggunakan model berbasis kuota meskipun berada di bawah cadangan Kebijakan Cadangan Kuota; router lain beralih ke model pay-per-use di sana. Hal ini hanya relevan ketika router menggunakan kebijakan tersebut.",
+        "quotaPriorityHint": "Router prioritas tetap menggunakan model berbasis kuota bahkan di bawah cadangan kebijakan Cadangan Kuota; di bawah cadangan, router lain mencoba model pay-per-use terlebih dahulu. Ini hanya berlaku saat router menggunakan kebijakan tersebut.",
         "quotaPriorityToggle": "Router prioritas untuk kuota",
         "notificationChannels": "Saluran notifikasi",
         "notificationChannelsHint": "Juga kirimkan acara router ini ke saluran ini, selain saluran yang sesuai secara global.",

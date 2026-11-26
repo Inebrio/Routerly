@@ -233,7 +233,7 @@
         "semantic-intent": "Iniuri ang request ayon sa semantikong intent gamit ang embeddings, pagkatapos ay ipinipigil ang pool ng kandidato sa mga model na naka-map sa intent na iyon. Ang tiwalang tugma ay hard-filter sa pool; ang malabong tugma ay pinagsasama ang top-2 pools; ang hindi kilalang request ay pinapasa lahat ng kandidato.",
         "model-preference": "Kapag humingi ang client ng partikular na model (hindi routerly/ada), nagbibigay ng naikonfigureng bonus score sa model na iyon. Kapag walang preference na naipahayag, hindi kumikilos ang patakaran. Ang posisyon sa listahan ay kontrolado kung gaano ito bumibigat laban sa iba pang patakaran.",
         "quota-first": "Mas pinipili ang mga modelong may natitira pang libreng quota ang koneksyon. Kapag naubos, makakakuha ang modelo ng base score o susubukan lang bilang huling opsyon.",
-        "quota-reserve": "Pinananatili ang huling bahagi ng quota ng provider para sa mga priority router. Sa ilalim ng Reserve, lilipat ang ibang router sa modelo na batay sa quota pagkatapos ng pay-per-use; ang modelo ay hindi kailanman aalisin at walang kahilingan ang mapipigilan."
+        "quota-reserve": "Inilalaan ang huling bahagi ng quota ng provider para sa mga priority router. Kapag bumaba sa reserba, sinusubukan muna ng ibang router ang mga modelong pay-per-use at saka lang ang modelong may quota; hindi kailanman inaalis ang modelo at walang request na hinaharang."
       },
       "selectModel": "Piliin ang model",
       "context": {
@@ -593,6 +593,18 @@
       "primary": "pangunahing",
       "reserveLabel": "reserba {{n}}",
       "remove": "Alisin ang modelo"
+    },
+    "quotaWindows": {
+      "unified-5h": "5-oras na sesyon",
+      "session": "Sesyon",
+      "unified-7d": "Lingguhan (7 araw)",
+      "weekly": "Lingguhan",
+      "daily": "Araw-araw",
+      "monthly": "Buwanan",
+      "requests": "Mga request kada minuto",
+      "tokens": "Mga token kada minuto",
+      "input-tokens": "Mga input token kada minuto",
+      "output-tokens": "Mga output token kada minuto"
     }
   },
   "profile": {
@@ -1694,7 +1706,7 @@
         "keepModelInToolLoopHint": "Kapag ang modelo ay gumamit ng tool (halimbawa isang web search), pinapatakbo ito ng kliyente at isinusumite ang resulta bilang bagong kahilingan, kaya ang isang sagot ay maaaring tumagal ng ilang hakbang. On: bawat hakbang ay ipinapadala sa modelong pinili noong una, nang hindi inuulit ang routing, kaya hindi magbabago ang modelo sa kalagitnaan at mas mabilis ang tugon. Kung hindi na available ang modelong iyon, pipiliin muli ng routing. Off: bawat hakbang ay daraan muli sa routing at maaaring ibang modelo ang sasagot.",
         "keepModelInToolLoopToggle": "Panatilihin ang parehong modelo sa bawat hakbang",
         "quotaPriority": "Prayoridad ng quota",
-        "quotaPriorityHint": "Isang router na may prayoridad ang patuloy na gumagamit ng quota-based na modelo kahit lampas pa sa Reserve ng Patakaran ng Reserba ng Quota; ang ibang router ay lilipat sa modelo pay-per-use doon. Mahalaga lamang ito kapag ginagamit ng router ang patakarang iyon.",
+        "quotaPriorityHint": "Patuloy na gumagamit ang priority router ng modelong may quota kahit bumaba sa reserba ng patakarang Reserba ng Quota; kapag bumaba sa reserba, sinusubukan muna ng ibang router ang mga modelong pay-per-use. Mahalaga lang ito kapag ginagamit ng router ang patakarang iyon.",
         "quotaPriorityToggle": "Priority router para sa quota",
         "notificationChannels": "Mga notification channel",
         "notificationChannelsHint": "Ipapadala rin ang mga event ng router na ito sa mga channel na ito, bukod pa sa mga channel na tugma sa global.",

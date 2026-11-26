@@ -233,7 +233,7 @@
         "semantic-intent": "Mengklasifikasikan permintaan berdasarkan niat semantik menggunakan embedding, kemudian membatasi kumpulan kandidat ke model yang dipetakan ke niat itu. Kecocokan percaya diri hard-filter kumpulan; kecocokan ambigu menggabungkan kumpulan top-2; permintaan yang tidak diketahui melewatkan semua kandidat.",
         "model-preference": "Ketika klien meminta model spesifik (bukan routerly/ada), memberikan skor bonus yang dapat dikonfigurasi ke model itu. Ketika tidak ada preferensi yang dinyatakan, kebijakan abstain. Posisi dalam daftar mengontrol seberapa banyak preferensi ditimbang terhadap kebijakan lain.",
         "quota-first": "Mengutamakan model yang sambungannya masih ada kuota percuma. Apabila habis, model mendapat skor asas atau hanya dicuba sebagai pilihan terakhir.",
-        "quota-reserve": "Menyimpan bahagian terakhir kuota penyedia untuk router keutamaan. Di bawah rizab, router lain beralih kepada model berasaskan kuota selepas pay-per-use; model ini tidak pernah dikecualikan dan tiada permintaan disekat."
+        "quota-reserve": "Merizabkan bahagian terakhir kuota penyedia untuk router keutamaan. Di bawah rizab, router lain mencuba model pay-per-use dahulu dan hanya selepas itu model berasaskan kuota; model tidak pernah dikecualikan dan tiada permintaan disekat."
       },
       "selectModel": "Pilih model",
       "context": {
@@ -593,6 +593,18 @@
       "primary": "utama",
       "reserveLabel": "simpanan {{n}}",
       "remove": "Buang model"
+    },
+    "quotaWindows": {
+      "unified-5h": "Sesi 5 jam",
+      "session": "Sesi",
+      "unified-7d": "Mingguan (7 hari)",
+      "weekly": "Mingguan",
+      "daily": "Harian",
+      "monthly": "Bulanan",
+      "requests": "Permintaan seminit",
+      "tokens": "Token seminit",
+      "input-tokens": "Token input seminit",
+      "output-tokens": "Token output seminit"
     }
   },
   "profile": {
@@ -1694,7 +1706,7 @@
         "keepModelInToolLoopHint": "Apabila model menggunakan alat (contohnya carian web), klien menjalankannya dan menghantar keputusan kembali sebagai permintaan baru, jadi satu jawapan boleh mengambil beberapa pusingan. Hidup: setiap pusingan dihantar ke model yang dipilih pada pusingan pertama, tanpa routing lagi, jadi jawapan tidak bertukar model di tengah dan lebih pantas. Jika model itu tidak lagi tersedia, routing akan memilih semula. Mati: setiap pusingan dirouting semula dan model yang berbeza mungkin menjawab.",
         "keepModelInToolLoopToggle": "Gunakan model yang sama untuk setiap pusingan",
         "quotaPriority": "Keutamaan kuota",
-        "quotaPriorityHint": "Router keutamaan terus menggunakan model berasaskan kuota walaupun di bawah rizab Polisi Rizab Kuota; router lain beralih kepada model pay-per-use di sana. Ia hanya relevan apabila router menggunakan polisi itu.",
+        "quotaPriorityHint": "Router keutamaan terus menggunakan model berasaskan kuota walaupun di bawah rizab polisi Rizab Kuota; di bawah rizab, router lain mencuba model pay-per-use dahulu. Ia hanya penting apabila router menggunakan polisi itu.",
         "quotaPriorityToggle": "Router keutamaan untuk kuota",
         "notificationChannels": "Saluran notifikasi",
         "notificationChannelsHint": "Hantar juga acara penghala ini ke saluran ini, selain saluran yang sepadan secara global.",

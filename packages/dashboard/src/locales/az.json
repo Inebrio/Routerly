@@ -233,7 +233,7 @@
         "semantic-intent": "Embeddinglərdən istifadə edərək sorğunu semantik niyyətə görə təsnif edir, sonra namizəd hovuzunu həmin niyyətə uyğunlaşdırılmış modellərlə məhdudlaşdırır. Əminlikli uyğunluqlar hovuzu sərt filtrləyir; qeyri-müəyyən uyğunluqlar ən yaxşı iki hovuzu birləşdirir; naməlum sorğular bütün namizədləri keçirir.",
         "model-preference": "Müştəri xüsusi model tələb etdikdə (routerly/ada deyil), həmin modelə konfiqurasiya edilə bilən bonus bal verir. Heç bir üstünlük ifadə edilmədikdə, siyasət çəkinir. Siyahıdakı yer üstünlüyün digər siyasətlərə nisbətən nə qədər çəkiyə malik olduğunu idarə edir.",
         "quota-first": "Bağlantısında hələ pulsuz kvota olan modellərə üstünlük verir. Kvota bitdikdə model əsas bal alır və ya yalnız son çarə kimi sınanır.",
-        "quota-reserve": "Provayder kvotasının son hissəsini prioritet routerlar üçün saxlayır. Rezervdən aşağıda, digər routerlar kvota əsasında olan modeli pay-per-use-lərdən sonra tətbiq edir; model heç vaxt istisna edilməz və heç bir tələbin icrası bloklanmır."
+        "quota-reserve": "Provayder kvotasının son hissəsini prioritet routerlar üçün saxlayır. Rezervdən aşağıda digər routerlar əvvəlcə pay-per-use modellərini, yalnız sonra kvotalı modeli sınayır; model heç vaxt istisna edilmir və heç bir sorğu bloklanmır."
       },
       "selectModel": "Model seçin",
       "context": {
@@ -593,6 +593,18 @@
       "primary": "əsas",
       "reserveLabel": "ehtiyat {{n}}",
       "remove": "Modeli çıxar"
+    },
+    "quotaWindows": {
+      "unified-5h": "5 saatlıq sessiya",
+      "session": "Sessiya",
+      "unified-7d": "Həftəlik (7 gün)",
+      "weekly": "Həftəlik",
+      "daily": "Gündəlik",
+      "monthly": "Aylıq",
+      "requests": "Dəqiqədə sorğular",
+      "tokens": "Dəqiqədə tokenlər",
+      "input-tokens": "Dəqiqədə giriş tokenləri",
+      "output-tokens": "Dəqiqədə çıxış tokenləri"
     }
   },
   "profile": {
@@ -1694,7 +1706,7 @@
         "keepModelInToolLoopHint": "Model alətdən istifadə etdikdə (məsələn, veb axtarışı), müştəri onu işə salır və nəticəni yeni sorğu kimi geri göndərir, buna görə cavab bir neçə tur ala bilər. Açıq: hər tur ilk turda seçilmiş modelə göndərilir, yönləndirmə yenidən aparılmır; beləliklə cavab yarı yolda model dəyişdirmir və daha sürətlidir. Əgər həmin model artıq mövcud deyilsə, yönləndirmə yenidən seçir. Bağlı: hər tur yenidən yönləndirilir və fərqli model cavab verə bilər.",
         "keepModelInToolLoopToggle": "Hər tur üçün eyni modeli saxla",
         "quotaPriority": "Kvota prioriteti",
-        "quotaPriorityHint": "Bir prioritet router kvota əsasında olan modeli Kvota Rezervasiya siyasətinin rezervindən aşağıda da davam etdirir; digər routerlar orada pay-per-use modelinə keçir. Bu yalnız router həmin siyasəti istifadə etdikdə əhəmiyyətlidir.",
+        "quotaPriorityHint": "Prioritet router Kvota Rezervi siyasətinin rezervindən aşağıda da kvotalı modeldən istifadəyə davam edir; rezervdən aşağıda digər routerlar əvvəlcə pay-per-use modellərini sınayır. Bu, yalnız router həmin siyasətdən istifadə etdikdə önəmlidir.",
         "quotaPriorityToggle": "Kvota üçün prioritet router",
         "notificationChannels": "Bildiriş kanalları",
         "notificationChannelsHint": "Bu router-ın hadisələrini də bu kanallara göndərin, qlobal olaraq uyğun gələn kanallara əlavə.",

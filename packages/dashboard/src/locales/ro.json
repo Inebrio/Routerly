@@ -233,7 +233,7 @@
         "semantic-intent": "Clasifică cererea după intenție semantică folosind înglobări, apoi restricționează grupul de candidați la modelele mapate la acea intenție. Potriviri sigure filtrează greu grupul; potriviri ambigui fuzionează grupurile top-2; cererile necunoscute trec prin toți candidații.",
         "model-preference": "Când clientul solicită un model specific (nu routerly/ada), acordă o scor de bonus configurabil acelui model. Când nicio preferință nu este exprimată, politica se abține. Poziția din listă controlează cât de mult preferința cântărește împotriva altor politici.",
         "quota-first": "Preferă modelele a căror conexiune mai are cotă gratuită. La epuizare, modelul primește scorul de bază sau este încercat doar ca ultimă soluție.",
-        "quota-reserve": "Păstrează partea finală din cota furnizorului pentru routerele prioritare. În afara rezervei, celelalte routere trec la modelul bazat pe cotă după cele pay-per-use; modelul nu este niciodată exclus și nicio cerere nu este blocată."
+        "quota-reserve": "Rezervă ultima parte a cotei furnizorului pentru routerele prioritare. Sub pragul rezervei, celelalte routere încearcă mai întâi modelele pay-per-use și abia apoi modelul bazat pe cotă; modelul nu este niciodată exclus și nicio cerere nu este blocată."
       },
       "selectModel": "Selectează model",
       "context": {
@@ -593,6 +593,18 @@
       "primary": "principal",
       "reserveLabel": "rezervă {{n}}",
       "remove": "Elimină modelul"
+    },
+    "quotaWindows": {
+      "unified-5h": "Sesiune de 5 ore",
+      "session": "Sesiune",
+      "unified-7d": "Săptămânal (7 zile)",
+      "weekly": "Săptămânal",
+      "daily": "Zilnic",
+      "monthly": "Lunar",
+      "requests": "Cereri pe minut",
+      "tokens": "Tokenuri pe minut",
+      "input-tokens": "Tokenuri de intrare pe minut",
+      "output-tokens": "Tokenuri de ieșire pe minut"
     }
   },
   "profile": {
@@ -1694,7 +1706,7 @@
         "keepModelInToolLoopHint": "Când modelul folosește un instrument (de exemplu o căutare web), clientul execută instrumentul și trimite rezultatul înapoi ca o nouă cerere, astfel încât un răspuns poate necesita mai multe runde. On: fiecare rundă ajunge la modelul ales în prima rundă, fără a trece din nou prin rutare, astfel răspunsul nu își schimbă modelul la jumătate și este mai rapid. Dacă acel model nu mai este disponibil, rutarea alege din nou. Off: fiecare rundă este rutată din nou și un model diferit poate răspunde.",
         "keepModelInToolLoopToggle": "Păstrează același model pentru fiecare rundă",
         "quotaPriority": "Prioritate pentru cotă",
-        "quotaPriorityHint": "Un router cu prioritate păstrează folosirea unui model bazat pe cotă chiar sub limita rezervei politicii Rezervă de cotă; celelalte routere trec la un model pay-per-use acolo. Contează doar atunci când routerul utilizează acea politică.",
+        "quotaPriorityHint": "Un router prioritar continuă să folosească un model bazat pe cotă chiar și sub pragul rezervei politicii Rezervă de cotă; sub pragul rezervei, celelalte routere încearcă mai întâi modelele pay-per-use. Contează doar când routerul folosește acea politică.",
         "quotaPriorityToggle": "Router cu prioritate pentru cotă",
         "notificationChannels": "Canale de notificare",
         "notificationChannelsHint": "Trimiteți evenimentele acestui router și către aceste canale, pe lângă cele care se potrivesc global.",

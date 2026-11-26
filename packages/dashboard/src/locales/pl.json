@@ -233,7 +233,7 @@
         "semantic-intent": "Klasyfikuje żądanie według semantycznej intencji za pomocą osadzania, a następnie ogranicza pulę kandydatów do modeli mapowanych na tę intencję. Pewne dopasowania twardy-filtrują pulę; niewyraźne dopasowania łączą pule top-2; nieznane żądania przechodzą wszystkich kandydatów.",
         "model-preference": "Gdy klient prosi o określony model (nie routerly/ada), przyznaje konfigurowalną premię wynikową dla tego modelu. Gdy preferencja nie jest wyrażona, polityka wstrzymuje się. Pozycja na liście kontroluje, jak bardzo preferencja waży względem innych polityk.",
         "quota-first": "Preferuje modele, których połączenie ma jeszcze darmowy limit. Po jego wyczerpaniu model dostaje wynik bazowy albo jest próbowany tylko w ostateczności.",
-        "quota-reserve": "Zachowuje ostatnią część kwoty dostawcy dla routerów priorytetowych. Poniżej rezerwy inne routery przechodzą na model oparty na kwotach po modelu pay-per-use; model nigdy nie jest wykluczany i żadne żądanie nie jest blokowane."
+        "quota-reserve": "Rezerwuje ostatnią część kwoty dostawcy dla routerów priorytetowych. Poniżej rezerwy pozostałe routery najpierw próbują modeli pay-per-use, a dopiero po nich modelu z kwotą; model nigdy nie jest wykluczany i żadne żądanie nie jest blokowane."
       },
       "selectModel": "Wybierz model",
       "context": {
@@ -593,6 +593,18 @@
       "primary": "główny",
       "reserveLabel": "rezerwa {{n}}",
       "remove": "Usuń model"
+    },
+    "quotaWindows": {
+      "unified-5h": "Sesja 5-godzinna",
+      "session": "Sesja",
+      "unified-7d": "Tygodniowe (7 dni)",
+      "weekly": "Tygodniowe",
+      "daily": "Dzienne",
+      "monthly": "Miesięczne",
+      "requests": "Żądania na minutę",
+      "tokens": "Tokeny na minutę",
+      "input-tokens": "Tokeny wejściowe na minutę",
+      "output-tokens": "Tokeny wyjściowe na minutę"
     }
   },
   "profile": {
@@ -1694,7 +1706,7 @@
         "keepModelInToolLoopHint": "Gdy model korzysta z narzędzia (na przykład wyszukiwarki internetowej), klient uruchamia je i odsyła wynik jako nowe żądanie, więc jedna odpowiedź może wymagać kilku rund. Włączone: każda runda trafia do modelu wybranego w pierwszej rundzie, bez ponownego routingu, dzięki czemu odpowiedź nie zmienia modelu w trakcie i jest szybsza. Jeśli ten model nie będzie już dostępny, routing wybierze ponownie. Wyłączone: każda runda jest ponownie kierowana przez routing i odpowiedź może pochodzić od innego modelu.",
         "keepModelInToolLoopToggle": "Używaj tego samego modelu w każdej rundzie",
         "quotaPriority": "Priorytet kwotowy",
-        "quotaPriorityHint": "Priorytet router utrzymuje model oparty na kwotach nawet poniżej rezerwy polityki Rezerwy kwotowej; inne routery przechodzą na model pay-per-use. Ma to znaczenie tylko wtedy, gdy router korzysta z tej polityki.",
+        "quotaPriorityHint": "Router priorytetowy nadal używa modelu z kwotą nawet poniżej rezerwy polityki Rezerwa kwotowa; poniżej rezerwy pozostałe routery najpierw próbują modeli pay-per-use. Ma to znaczenie tylko wtedy, gdy router korzysta z tej polityki.",
         "quotaPriorityToggle": "Priorytet router dla kwot",
         "notificationChannels": "Kanały powiadomień",
         "notificationChannelsHint": "Wysyłaj zdarzenia tego routera również do tych kanałów, oprócz kanałów globalnych.",

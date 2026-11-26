@@ -233,7 +233,7 @@
         "semantic-intent": "İstemi anlamsal niyete göre gömme kullanılarak sınıflandırır, ardından aday havuzunu bu niyete eşlenen modellerle sınırlar. Güvenli eşleşmeler havuzu sabit filtreler; belirsiz eşleşmeler en iyi 2 havuzu birleştirir; bilinmeyen istekler tüm adayları geçirir.",
         "model-preference": "İstemci belirli bir model talep ettiğinde (routerly/ada değil), bu modele yapılandırılabilir bir bonus puan verir. Tercih ifade edilmediğinde, ilke uyuşmazlıktan kaçınır. Listedeki konum, tercihsel ağırlığını diğer ilkeler karşısında kontrol eder.",
         "quota-first": "Bağlantısında hâlâ ücretsiz kota olan modelleri tercih eder. Kota bittiğinde model temel puanı alır veya yalnızca son çare olarak denenir.",
-        "quota-reserve": "Bir sağlayıcının kotasının son kısmını öncelikli yönlendiriciler için saklar. Rezervin altında, diğer yönlendiriciler kota tabanlı modeli pay-per-use olanların ardından taşır; model asla hariç tutulmaz ve hiçbir istek engellenmez."
+        "quota-reserve": "Sağlayıcı kotasının son kısmını öncelikli yönlendiricilere ayırır. Rezervin altında diğer yönlendiriciler önce pay-per-use modelleri dener, kota tabanlı modeli ancak onlardan sonra kullanır; model asla hariç tutulmaz ve hiçbir istek engellenmez."
       },
       "selectModel": "Model seç",
       "context": {
@@ -593,6 +593,18 @@
       "primary": "ana",
       "reserveLabel": "yedek {{n}}",
       "remove": "Modeli kaldır"
+    },
+    "quotaWindows": {
+      "unified-5h": "5 saatlik oturum",
+      "session": "Oturum",
+      "unified-7d": "Haftalık (7 gün)",
+      "weekly": "Haftalık",
+      "daily": "Günlük",
+      "monthly": "Aylık",
+      "requests": "Dakika başına istek",
+      "tokens": "Dakika başına token",
+      "input-tokens": "Dakika başına girdi tokenı",
+      "output-tokens": "Dakika başına çıktı tokenı"
     }
   },
   "profile": {
@@ -1694,7 +1706,7 @@
         "keepModelInToolLoopHint": "Model bir aracı kullandığında (örneğin bir web araması), istemci aracı çalıştırır ve sonucu yeni bir istek olarak gönderir; bu nedenle bir yanıt birkaç tur sürebilir. Açık: her tur, ilk turda seçilen modele gider, tekrar yönlendirme yapılmaz; böylece yanıt yarıda model değiştirmez ve daha hızlı olur. Eğer o model artık kullanılamıyorsa, yönlendirme tekrar seçer. Kapalı: her tur tekrar yönlendirilir ve farklı bir model yanıtlayabilir.",
         "keepModelInToolLoopToggle": "Her turda aynı modeli kullan",
         "quotaPriority": "Kota Önceliği",
-        "quotaPriorityHint": "Bir öncelikli router, Kota Rezerv Politikası rezervinin altında bile kota tabanlı modeli kullanmaya devam eder; diğer routerlar orada pay-per-use modeline geçer. Bu durum yalnızca router bu politikayı kullandığında önemlidir.",
+        "quotaPriorityHint": "Öncelikli bir yönlendirici, Kota Rezervi politikasının rezervinin altında da kota tabanlı modeli kullanmaya devam eder; rezervin altında diğer yönlendiriciler önce pay-per-use modelleri dener. Bu yalnızca yönlendirici bu politikayı kullandığında önemlidir.",
         "quotaPriorityToggle": "Kota için öncelikli router",
         "notificationChannels": "Bildirim kanalları",
         "notificationChannelsHint": "Bu router'ın olaylarını, global olarak eşleşen kanallara ek olarak bu kanallara da gönder.",

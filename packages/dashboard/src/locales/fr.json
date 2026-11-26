@@ -233,7 +233,7 @@
         "semantic-intent": "Classifie la requête par intention sémantique utilisant les incorporations, puis restreint le pool de candidats aux modèles mappés à cette intention. Les correspondances confiantes filtrent dur le pool ; les correspondances ambiguës fusionnent les 2 meilleurs pools ; les requêtes inconnues passent tous les candidats.",
         "model-preference": "Quand le client demande un modèle spécifique (pas routerly/ada), attribue un score bonus configurable à ce modèle. Quand aucune préférence n'est exprimée, la politique s'abstient. La position dans la liste contrôle le poids de la préférence contre d'autres politiques.",
         "quota-first": "Privilégie les modèles dont la connexion a encore du quota gratuit. Une fois épuisé, le modèle reçoit le score de base ou n'est essayé qu'en dernier recours.",
-        "quota-reserve": "Conserve la dernière partie du quota du fournisseur pour les routeurs prioritaires. En dessous de la réserve, les autres routeurs déplacent le modèle basé sur le quota après les modèles pay-per-use; le modèle n'est jamais exclu et aucune requête n'est bloquée."
+        "quota-reserve": "Réserve la dernière partie du quota du fournisseur aux routeurs prioritaires. Sous la réserve, les autres routeurs essaient d'abord les modèles pay-per-use et seulement ensuite le modèle à quota ; le modèle n'est jamais exclu et aucune requête n'est bloquée."
       },
       "selectModel": "Sélectionner un modèle",
       "context": {
@@ -593,6 +593,18 @@
       "primary": "principal",
       "reserveLabel": "secours {{n}}",
       "remove": "Supprimer le modèle"
+    },
+    "quotaWindows": {
+      "unified-5h": "Session de 5 heures",
+      "session": "Session",
+      "unified-7d": "Hebdomadaire (7 jours)",
+      "weekly": "Hebdomadaire",
+      "daily": "Quotidienne",
+      "monthly": "Mensuelle",
+      "requests": "Requêtes par minute",
+      "tokens": "Tokens par minute",
+      "input-tokens": "Tokens d'entrée par minute",
+      "output-tokens": "Tokens de sortie par minute"
     }
   },
   "profile": {
@@ -1694,7 +1706,7 @@
         "keepModelInToolLoopHint": "Quand le modèle utilise un outil (par exemple une recherche web), le client lance l'outil et renvoie le résultat comme une nouvelle requête, donc une réponse peut nécessiter plusieurs tours. Activé : chaque tour est envoyé au modèle choisi lors du premier tour, sans nouveau routage, de sorte que la réponse ne change pas de modèle en cours et que c'est plus rapide. Si ce modèle n'est plus disponible, le routage choisit à nouveau. Désactivé : chaque tour est routé de nouveau et un modèle différent peut répondre.",
         "keepModelInToolLoopToggle": "Garder le même modèle pour chaque tour",
         "quotaPriority": "Priorité du quota",
-        "quotaPriorityHint": "Un routeur prioritaire continue d'utiliser un modèle basé sur le quota même sous la réserve de la politique de quota; les autres routeurs basculent là-bas vers un modèle pay-per-use. Cela n'a d'importance que lorsque le routeur utilise cette politique.",
+        "quotaPriorityHint": "Un routeur prioritaire continue d'utiliser un modèle à quota même sous la réserve de la politique Réserve de quota ; sous la réserve, les autres routeurs essaient d'abord les modèles pay-per-use. Cela ne compte que si le routeur utilise cette politique.",
         "quotaPriorityToggle": "Routeur prioritaire pour le quota",
         "notificationChannels": "Canaux de notification",
         "notificationChannelsHint": "Envoyez également les événements de ce routeur à ces canaux, en plus des canaux globaux correspondants.",

@@ -233,7 +233,7 @@
         "semantic-intent": "Klassifiziert die Anfrage nach semantischem Intent mittels Embeddings und beschränkt den Kandidatenpool dann auf die diesem Intent zugeordneten Modelle. Sichere Treffer filtern den Pool hart; mehrdeutige Treffer vereinen die Top-2-Pools; unbekannte Anfragen lassen alle Kandidaten durch.",
         "model-preference": "Wenn der Client ein bestimmtes Modell anfordert (nicht routerly/ada), vergibt sie diesem Modell einen konfigurierbaren Bonuswert. Wenn keine Präferenz geäußert wird, hält sich die Richtlinie zurück. Die Position in der Liste bestimmt, wie stark die Präferenz gegenüber anderen Richtlinien wiegt.",
         "quota-first": "Bevorzugt Modelle, deren Verbindung noch kostenloses Kontingent hat. Ist es aufgebraucht, erhält das Modell die Basispunktzahl oder wird nur als letzte Option versucht.",
-        "quota-reserve": "Beinhaltet den letzten Teil des Anbieterkontingents für die Prioritätsrouter. Unterhalb der Reserve verschieben die übrigen Router das kontingentbasierte Modell nach dem pay-per-use-Modell; das Modell wird nie ausgeschlossen und keine Anfrage wird blockiert."
+        "quota-reserve": "Reserviert den letzten Teil eines Anbieterkontingents für die Prioritätsrouter. Unterhalb der Reserve versuchen die übrigen Router zuerst die Pay-per-use-Modelle und erst danach das kontingentbasierte Modell; das Modell wird nie ausgeschlossen und keine Anfrage wird blockiert."
       },
       "selectModel": "Modell auswählen",
       "context": {
@@ -593,6 +593,18 @@
       "primary": "Hauptmodell",
       "reserveLabel": "Reserve {{n}}",
       "remove": "Modell entfernen"
+    },
+    "quotaWindows": {
+      "unified-5h": "5-Stunden-Sitzung",
+      "session": "Sitzung",
+      "unified-7d": "Wöchentlich (7 Tage)",
+      "weekly": "Wöchentlich",
+      "daily": "Täglich",
+      "monthly": "Monatlich",
+      "requests": "Anfragen pro Minute",
+      "tokens": "Tokens pro Minute",
+      "input-tokens": "Eingabe-Tokens pro Minute",
+      "output-tokens": "Ausgabe-Tokens pro Minute"
     }
   },
   "profile": {
@@ -1694,7 +1706,7 @@
         "keepModelInToolLoopHint": "Wenn das Modell ein Tool verwendet (z. B. eine Websuche), führt der Client es aus und sendet das Ergebnis als neue Anfrage zurück, sodass eine Antwort mehrere Runden dauern kann. Ein: Jede Runde geht an das zu Beginn gewählte Modell, ohne erneut geroutet zu werden, sodass das Modell nicht mitten in der Antwort wechselt und die Antwort schneller ist. Falls dieses Modell nicht mehr verfügbar ist, wählt das Routing erneut. Aus: Jede Runde wird wieder geroutet und ein anderes Modell kann antworten.",
         "keepModelInToolLoopToggle": "Dasselbe Modell für jede Runde beibehalten",
         "quotaPriority": "Kontingentpriorität",
-        "quotaPriorityHint": "Ein Prioritätsrouter verwendet weiterhin ein kontingentbasiertes Modell, auch unterhalb der Reserve der Kontingent-Reserve-Richtlinie; die anderen Router wechseln dort zu einem Pay-per-use-Modell. Es ist nur relevant, wenn der Router diese Richtlinie verwendet.",
+        "quotaPriorityHint": "Ein Prioritätsrouter verwendet ein kontingentbasiertes Modell auch unterhalb der Reserve der Richtlinie Kontingent-Reserve weiter; unterhalb der Reserve versuchen die übrigen Router zuerst die Pay-per-use-Modelle. Das ist nur relevant, wenn der Router diese Richtlinie verwendet.",
         "quotaPriorityToggle": "Prioritätsrouter für das Kontingent",
         "notificationChannels": "Benachrichtigungskanäle",
         "notificationChannelsHint": "Sende außerdem die Ereignisse dieses Routers an diese Kanäle, zusätzlich zu den Kanälen, die global übereinstimmen.",

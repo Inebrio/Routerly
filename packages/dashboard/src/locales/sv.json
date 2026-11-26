@@ -233,7 +233,7 @@
         "semantic-intent": "Klassificerar förfrågningen efter semantisk avsikt med inbäddningar, begränsar sedan kandidatpoolen till de modeller som är mappade till den avsikten. Säkra matchningar hårdfiltrerar poolen; tvetydiga matchningar sammanfogar top-2-pooler; okända förfrågningar passerar alla kandidater genom.",
         "model-preference": "När klienten begär en specifik modell (inte routerly/ada) ger en konfigurerbar bonuspoäng till den modellen. När ingen preferens uttrycks stå principen neutral. Positionen i listan kontrollerar hur mycket preferensen väger mot andra principer.",
         "quota-first": "Föredrar modeller vars anslutning fortfarande har gratis kvot. När den är slut får modellen baspoängen eller prövas bara som sista utväg.",
-        "quota-reserve": "Behåller den sista delen av en leverantörs kvot för prioriterade routrar. Under kvotreserven flyttas de övriga routrarna till den kvotbaserade modellen efter pay-per-use-routrarna; modellen exkluderas aldrig och inga förfrågningar blockeras."
+        "quota-reserve": "Reserverar den sista delen av en leverantörs kvot för de prioriterade routrarna. Under reserven provar de övriga routrarna pay-per-use-modellerna först och den kvotbaserade modellen efteråt; modellen utesluts aldrig och ingen förfrågan blockeras."
       },
       "selectModel": "Välj modell",
       "context": {
@@ -593,6 +593,18 @@
       "primary": "huvud",
       "reserveLabel": "reserv {{n}}",
       "remove": "Ta bort modell"
+    },
+    "quotaWindows": {
+      "unified-5h": "5-timmarssession",
+      "session": "Session",
+      "unified-7d": "Veckovis (7 dagar)",
+      "weekly": "Veckovis",
+      "daily": "Daglig",
+      "monthly": "Månatlig",
+      "requests": "Förfrågningar per minut",
+      "tokens": "Tokens per minut",
+      "input-tokens": "Indatatokens per minut",
+      "output-tokens": "Utdatatokens per minut"
     }
   },
   "profile": {
@@ -1694,7 +1706,7 @@
         "keepModelInToolLoopHint": "När modellen använder ett verktyg (till exempel en webbsökning) körs det av klienten som skickar tillbaka resultatet som en ny förfrågan, så ett svar kan kräva flera rundor. På: varje runda skickas till den modell som valdes i första rundan, utan ny routning, så svaret byter inte modell halvvägs och blir snabbare. Om den modellen inte längre är tillgänglig väljer routningen igen. Av: varje runda routas på nytt och en annan modell kan svara.",
         "keepModelInToolLoopToggle": "Behåll samma modell för varje runda",
         "quotaPriority": "Kvotprioritet",
-        "quotaPriorityHint": "En prioriterad router fortsätter använda en kvotbaserad modell även under kvotreserven i kvotreserve-policyn; de övriga router flyttar där till pay-per-use-modell. Det är endast viktigt när routern använder den policyn.",
+        "quotaPriorityHint": "En prioriterad router fortsätter att använda en kvotbaserad modell även under reserven i policyn Kvotreserv; under reserven provar de övriga routrarna pay-per-use-modellerna först. Det spelar bara roll när routern använder den policyn.",
         "quotaPriorityToggle": "Prioriterad router för kvoten",
         "notificationChannels": "Notifikationskanaler",
         "notificationChannelsHint": "Skicka även denna routers händelser till dessa kanaler, utöver de kanaler som matchar globalt.",

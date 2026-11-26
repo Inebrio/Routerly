@@ -4,6 +4,7 @@ import type { TFunction } from 'i18next';
 import { CallSettingsText, CallSkippedText } from './CallConfigEditor';
 
 import { privacyRequirementsText } from './PrivacyRequirementsEditor';
+import { quotaWindowLabel } from './QuotaSourcesEditor';
 
 /** A network failure of the decision service as the raw runtime message ("fetch failed", ECONNREFUSED...) is not for the operator. */
 const NETWORK_ERROR = /fetch failed|failed to fetch|econn|enotfound|eai_again|etimedout|socket|network/i;
@@ -876,7 +877,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
                   {r.stale === true && <Pill text={t('common.trace.quota.stale')} color="#f59e0b" />}
                   <Facts items={[
                     [t('common.trace.quota.source'), t(`common.trace.quota.source${String(r.quota_source).charAt(0).toUpperCase()}${String(r.quota_source).slice(1)}`, { defaultValue: String(r.quota_source) })],
-                    [t('common.trace.quota.window'), String(r.window)],
+                    [t('common.trace.quota.window'), quotaWindowLabel(t, String(r.window))],
                     [t('common.trace.quota.remaining'), `${r.remainingPercent} %`],
                     [t('common.trace.quota.reserve'), `${r.reservePercent} %`],
                     ...(r.demoted

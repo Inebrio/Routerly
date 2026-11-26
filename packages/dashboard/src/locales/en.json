@@ -233,7 +233,7 @@
         "semantic-intent": "Classifies the request by semantic intent using embeddings, then restricts the candidate pool to the models mapped to that intent. Confident matches hard-filter the pool; ambiguous matches merge top-2 pools; unknown requests pass all candidates through.",
         "model-preference": "When the client requests a specific model (not routerly/ada), awards a configurable bonus score to that model. When no preference is expressed, the policy abstains. Position in the list controls how much the preference weighs against other policies.",
         "quota-first": "Prefers models whose connection still has free quota. When it runs out, the model gets the base score or is tried only as a last resort.",
-        "quota-reserve": "Keeps the last part of a provider quota for the priority routers. Below the reserve, the other routers move the quota-based model after the pay-per-use ones; the model is never excluded and no request is blocked."
+        "quota-reserve": "Keeps the last part of a provider quota for the priority routers. Below the reserve, the other routers try the pay-per-use models first and the quota-based model only after them; the model is never excluded and no request is blocked."
       },
       "selectModel": "Select model",
       "context": {
@@ -593,6 +593,18 @@
       "primary": "main",
       "reserveLabel": "reserve {{n}}",
       "remove": "Remove model"
+    },
+    "quotaWindows": {
+      "unified-5h": "5-hour session",
+      "session": "Session",
+      "unified-7d": "Weekly (7 days)",
+      "weekly": "Weekly",
+      "daily": "Daily",
+      "monthly": "Monthly",
+      "requests": "Requests per minute",
+      "tokens": "Tokens per minute",
+      "input-tokens": "Input tokens per minute",
+      "output-tokens": "Output tokens per minute"
     }
   },
   "profile": {
@@ -1694,7 +1706,7 @@
         "keepModelInToolLoopHint": "When the model uses a tool (for example a web search), the client runs it and sends the result back as a new request, so one answer can take several rounds. On: every round goes to the model chosen at the first one, without routing again, so the answer does not change model halfway and is faster. If that model is no longer available, routing chooses again. Off: every round is routed again and a different model may answer.",
         "keepModelInToolLoopToggle": "Keep the same model for every round",
         "quotaPriority": "Quota priority",
-        "quotaPriorityHint": "A priority router keeps using a quota-based model even below the reserve of the Quota Reserve policy; the other routers move to a pay-per-use model there. It only matters when the router uses that policy.",
+        "quotaPriorityHint": "A priority router keeps using a quota-based model even below the reserve of the Quota Reserve policy; below the reserve, the other routers try the pay-per-use models first. It only matters when the router uses that policy.",
         "quotaPriorityToggle": "Priority router for the quota",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",

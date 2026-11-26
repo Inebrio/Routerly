@@ -233,7 +233,7 @@
         "semantic-intent": "Klasifikuje požadavek podle sémantického záměru pomocí embeddingů, poté omezí pool kandidátů na modely mapované na tento záměr. Jisté shody pool tvrdě filtrují; nejednoznačné shody sloučí dva nejlepší pooly; neznámé požadavky propustí všechny kandidáty.",
         "model-preference": "Když klient požaduje konkrétní model (nikoli routerly/ada), udělí tomuto modelu konfigurovatelný bonus ke skóre. Když není vyjádřena žádná preference, politika se zdrží hlasování. Pozice v seznamu určuje, jak velkou váhu má preference oproti ostatním politikám.",
         "quota-first": "Upřednostňuje modely, jejichž připojení má ještě bezplatnou kvótu. Po vyčerpání dostane model základní skóre nebo se zkusí jen jako poslední možnost.",
-        "quota-reserve": "Udržuje poslední část kvóty poskytovatele pro prioritní routery. Pod rezervou se ostatní routery přesouvají na model založený na kvótách po modelech pay-per-use; model není nikdy vyloučen a žádný požadavek není blokován."
+        "quota-reserve": "Vyhrazuje poslední část kvóty poskytovatele pro prioritní routery. Pod rezervou ostatní routery nejprve zkoušejí modely pay-per-use a teprve po nich model s kvótou; model není nikdy vyloučen a žádný požadavek není blokován."
       },
       "selectModel": "Vybrat model",
       "context": {
@@ -593,6 +593,18 @@
       "primary": "hlavní",
       "reserveLabel": "záloha {{n}}",
       "remove": "Odebrat model"
+    },
+    "quotaWindows": {
+      "unified-5h": "5hodinová relace",
+      "session": "Relace",
+      "unified-7d": "Týdenní (7 dní)",
+      "weekly": "Týdenní",
+      "daily": "Denní",
+      "monthly": "Měsíční",
+      "requests": "Požadavky za minutu",
+      "tokens": "Tokeny za minutu",
+      "input-tokens": "Vstupní tokeny za minutu",
+      "output-tokens": "Výstupní tokeny za minutu"
     }
   },
   "profile": {
@@ -1694,7 +1706,7 @@
         "keepModelInToolLoopHint": "Když model používá nástroj (například webové vyhledávání), klient ho spustí a pošle výsledek zpět jako nový požadavek, takže jedna odpověď může proběhnout ve několika kolech. Zapnuto: každé kolo jde modelu zvolenému v prvním kole, bez opětovného směrování, takže se model během odpovědi nezmění a je to rychlejší. Pokud ten model už není dostupný, směrování vybere nový. Vypnuto: každé kolo se znovu směruje a odpovědět může jiný model.",
         "keepModelInToolLoopToggle": "Udržet stejný model pro každé kolo",
         "quotaPriority": "Priorita kvót",
-        "quotaPriorityHint": "Prioritní router nadále používá model založený na kvótách i pod rezervou politiky Kvótová rezerva; ostatní routery se tam přesouvají na model pay-per-use. Záleží pouze na tom, zda router tuto politiku používá.",
+        "quotaPriorityHint": "Prioritní router dál používá model s kvótou i pod rezervou politiky Kvótová rezerva; pod rezervou ostatní routery nejprve zkoušejí modely pay-per-use. Má význam jen tehdy, když router tuto politiku používá.",
         "quotaPriorityToggle": "Prioritní router pro kvótu",
         "notificationChannels": "Notifikační kanály",
         "notificationChannelsHint": "Posílat události tohoto routeru i do těchto kanálů, kromě těch, které platí globálně.",
