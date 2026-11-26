@@ -137,9 +137,9 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Settings › Catalog — reorder arrows are 12 px, faint, and not the shared `SortableList` (entry above); ROUT-633 only gave them and the remove button accessible names. Evidence: `/opt/routerly/evidence/ROUT-633/dev2/catalog-dark-390.png`. Status: open.
 
 ## Added by ROUT-693 (Claude Desktop Cowork 3P, 18/11/2026)
-- Cowork end-to-end — the session inside Claude Desktop (3P configuration screen names, picker, streaming, tool loop, background-task model names such as `claude-haiku-*` that the app may send and that `honorRequestedModel` answers 404) was not run: it needs macOS/Windows with the app. Where: `docs/integrations/clients/claude-desktop.md`. Status: open, to verify on a real client.
-- Router creation parity — `POST /api/routers` and `routerly router create` do not accept `honorRequestedModel` (same gap as `moderationFallback`). Status: open.
-- i18n — the new `routers.general.form.honorRequestedModel*` keys are translated only in `en` and `it`. Status: open.
+- Cowork end-to-end — the session inside Claude Desktop (3P configuration screen names, picker, streaming, tool loop, background-task model names such as `claude-haiku-*` that the app may send and that `model-preference` with `required` answers 404) was not run: it needs macOS/Windows with the app. Where: `docs/integrations/clients/claude-desktop.md`. Status: open, to verify on a real client.
+- Router creation parity — the per-router client-model option was not accepted by `POST /api/routers` and `routerly router create`. Status: closed by ROUT-905 (option removed; the same gap for `moderationFallback` stays open).
+- i18n — the keys of the per-router client-model option were translated only in `en` and `it`. Status: closed by ROUT-905 (keys removed).
 
 ## Added by ROUT-730 (19/11/2026)
 - Flaky timing test — `usageNdjson.test.ts` "read cost does not grow with history" asserts an absolute time (`< 5` ms per read). On the shared devbox (load average 9.6 on 3 cores) it measured 6.3 ms and turned the full suite red during `rtr advance`; run alone it passes. Where: `packages/service/src/modules/config/usageNdjson.test.ts:312`. Fixed (ROUT-730, 19/11/2026): the warm re-read is compared with the first full-parse read of the same file (`< cold/5`; measured cold 518 ms, warm 4.6 ms under load 9.8). Status: closed.
@@ -252,7 +252,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 
 ## Added by ROUT-904 (model-preference required, 25/11/2026)
 - Policy config values — only the `context` policy config is validated; a `model-preference` config with `required: "true"` (a string) is accepted and silently ignored. Where: `routing/router.ts`, API router and profile routes. Status: open.
-- Client-chosen model under cooldown — when the only model the client asked for is removed by the resilience filter, the answer is `429` «Usage limit exceeded for every model of this router», which names the wrong cause (same with `honorRequestedModel`). Where: `routing/router.ts` `scoreCandidates`. Status: open.
+- Required client model under cooldown — when the only model the client asked for is removed by the resilience filter, the answer is `429` «Usage limit exceeded for every model of this router», which names the wrong cause (case: `model-preference` with `required`). Where: `routing/router.ts` `scoreCandidates`. Status: open.
 - Routing policies editor — the policy settings blocks use inline styles and a `label` without `htmlFor` (each control carries its own `aria-label`). Where: `dashboard/src/components/RoutingPoliciesEditor.tsx`. Status: open.
 
 - Dashboard tests under load (ROUT-889) — `ModelFormPage.test.tsx` «read-only without model:write» failed once in the full suite (`findByRole('note')`), then passed alone twice (186/186). Seen again in ROUT-893 (load ~12, no dashboard change); a second run failed instead `App.test.tsx` «MFA banner for a role without settings:read» (passes alone, 71/71). Good looks like: stable under a loaded runner. Status: open.
