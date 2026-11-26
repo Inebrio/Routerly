@@ -29,6 +29,12 @@ describe('EffectivePolicies (ROUT-685)', () => {
     expect(screen.getByText('Decision Policy')).toBeInTheDocument();
     expect(screen.getByText('Mode: Models · Model: ts/jev-latest · Fallback models: ts2/jev-latest · Wait at most (ms): 4000 · Minimum confidence: 0.6')).toBeInTheDocument();
   });
+  it('names window kinds in the editor words, not as stored keys (ROUT-572)', () => {
+    render(<EffectivePolicies policies={[
+      { type: 'window-pacing', enabled: true, config: { kinds: ['session', 'weekly', 'rolling', 'custom'], gain: 2 } },
+    ]} />);
+    expect(screen.getByText('Windows considered: Session, Week, Rolling (length in the window name), custom · Steepness: 2')).toBeInTheDocument();
+  });
   it('says there are no policies', () => {
     render(<EffectivePolicies policies={[]} />);
     expect(screen.getByText('No policies')).toBeInTheDocument();
