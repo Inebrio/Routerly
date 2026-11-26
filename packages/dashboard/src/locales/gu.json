@@ -312,6 +312,7 @@
         "no": "ના",
         "mode": "મોડ",
         "modeModels": "મોડલ",
+        "modeIntents": "ઇરાદા",
         "model": "મોડેલ",
         "timeoutMs": "મહત્તમ રાહ (ms)",
         "minConfidence": "લઘુતમ વિશ્વાસ",

@@ -312,6 +312,7 @@
         "no": "خیر",
         "mode": "حالت",
         "modeModels": "مدل‌ها",
+        "modeIntents": "قصدها",
         "model": "مدل",
         "timeoutMs": "حداکثر زمان انتظار (میلی‌ثانیه)",
         "minConfidence": "حداقل اطمینان",

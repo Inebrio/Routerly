@@ -312,6 +312,7 @@
         "no": "nei",
         "mode": "Modus",
         "modeModels": "Modeller",
+        "modeIntents": "Hensikter",
         "model": "Modell",
         "timeoutMs": "Vent maks (ms)",
         "minConfidence": "Minste sikkerhet",

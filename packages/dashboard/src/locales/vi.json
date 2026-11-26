@@ -312,6 +312,7 @@
         "no": "không",
         "mode": "Chế độ",
         "modeModels": "Các mô hình",
+        "modeIntents": "Các ý định",
         "model": "Mô hình",
         "timeoutMs": "Chờ tối đa (ms)",
         "minConfidence": "Độ tin cậy tối thiểu",

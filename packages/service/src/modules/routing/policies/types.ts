@@ -62,6 +62,11 @@ export interface PolicyOutput {
   unscored?: { model: string; reason: string }[];
   /** Models moved after all the others in the final order, never removed from the pool (they stay a last resort). Excludes win over demotes. */
   demotes?: string[];
+  /**
+   * The excludes are a soft hard-filter (ROUT-895): when they would remove every candidate together with the other
+   * policies' excludes, the engine ignores them and says so (`router:excludes-ignored`), never failing the request.
+   */
+  yieldingExcludes?: boolean;
 }
 
 /** Interfaccia che ogni policy deve implementare */

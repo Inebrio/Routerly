@@ -312,6 +312,7 @@
         "no": "non",
         "mode": "Mode",
         "modeModels": "Modèles",
+        "modeIntents": "Intentions",
         "model": "Modèle",
         "timeoutMs": "Attendre au maximum (ms)",
         "minConfidence": "Confiance minimale",

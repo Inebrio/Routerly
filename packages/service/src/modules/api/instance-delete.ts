@@ -1,6 +1,6 @@
 import type { ModelUsage } from '@routerly/shared';
 import { readConfig, writeConfig } from '../config/loader.js';
-import { LABEL_KEYS, mentions } from './model-refs.js';
+import { isLabelEntry, mentions } from './model-refs.js';
 
 export type InstanceDeleteResult =
   | { ok: true; detached: ModelUsage[] }
@@ -25,7 +25,7 @@ export function stripModelRefs<T>(value: T, ids: Set<string>): T {
   if (!value || typeof value !== 'object') return value;
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(value)) {
-    if (LABEL_KEYS.has(k)) out[k] = v;
+    if (isLabelEntry(k, v)) out[k] = v;
     else if (!(typeof v === 'string' && ids.has(v))) out[k] = stripModelRefs(v, ids);
   }
   for (const slot of MODEL_SLOTS) {

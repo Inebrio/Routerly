@@ -312,6 +312,7 @@
         "no": "nem",
         "mode": "Mód",
         "modeModels": "Modellek",
+        "modeIntents": "Szándékok",
         "model": "Modell",
         "timeoutMs": "Maximum várakozás (ms)",
         "minConfidence": "Minimális bizonyosság",

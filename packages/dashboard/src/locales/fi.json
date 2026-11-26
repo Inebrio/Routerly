@@ -312,6 +312,7 @@
         "no": "ei",
         "mode": "Tila",
         "modeModels": "Mallit",
+        "modeIntents": "Aikeet",
         "model": "Malli",
         "timeoutMs": "Odota enintään (ms)",
         "minConfidence": "Vähimmäisvarmuus",

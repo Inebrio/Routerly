@@ -251,21 +251,36 @@ Asks a [decision model](decision-providers.md) how well every candidate fits the
 
 | Field | Default | Meaning |
 |-------|---------|---------|
-| `mode` | none, required | `models`: score every candidate of the Router. |
+| `mode` | none, required | `models`: score every candidate of the Router. `intents`: pick the intent of the request and keep its models (below). |
 | `model` | none, required | The decision model. |
 | `fallbackModelIds` | none | Reserve decision models, tried in order when the main one fails or answers something unusable (max 10). |
-| `minConfidence` | `0.6` | Below this confidence of the best candidate's score the policy abstains (0..1). |
+| `minConfidence` | `0.6` | Below this confidence the policy abstains (0..1). In `models` the confidence of the best candidate's score; in `intents` the confidence of the chosen intent. |
 | `timeoutMs` | `8000` | Total wait for all the models together (500..120000). |
+| `intents` | none | Mode `intents` only: a map from intent name to `{ "examples": [...], "candidate_models": [...] }`, the same shape as the [`semantic-intent`](#semantic-intent) intents. |
 
-**Abstention.** When it cannot judge, the policy gives every candidate the same score: the engine ignores it and the other policies decide. It never excludes a model and never fails the request. The trace entry `decision-policy:result` says why:
+**Mode `intents`.** The decision model answers one question: which intent the request belongs to, one option per intent (its name and examples, cut at 600 characters) or none. The intents are the operator's words, so the same intents can serve `semantic-intent` as well; that policy is not changed. Then:
+
+- an intent recognised with a confidence at or above `minConfidence` **excludes** the candidates that are not in its `candidate_models`; the candidates left keep the same point, so the choice among them stays with the other policies (cheapest, performance, and so on);
+- the policy abstains with the reason in the trace, and excludes nothing: `uncertain` (confidence below `minConfidence`), `no_intent` (the answer is none), `no_candidate` (no model of the intent is an active candidate of the Router: the policy never excludes every candidate), `unavailable` and `skipped` (no intent configured).
+- An excluded model is not a reserve either: it is not used as a fallback for this request. If the exclusions of this policy, together with the others, would remove every candidate, the engine ignores this policy's exclusions, keeps serving, and the trace has `router:excludes-ignored` with `reason: "would_exclude_all"`.
+
+```json
+{ "mode": "intents", "model": "typesafe/jev-latest", "intents": {
+    "customer support": { "examples": ["I want a refund", "my order is late"], "candidate_models": ["openai/gpt-4o", "openai/gpt-4o-mini"] },
+    "development": { "examples": ["fix this function"], "candidate_models": ["openai/gpt-4o"] } } }
+```
+
+**Abstention (mode `models`).** When it cannot judge, the policy gives every candidate the same score: the engine ignores it and the other policies decide. It never excludes a model and never fails the request. The trace entry `decision-policy:result` says why:
 
 - `uncertain`: confidence below `minConfidence`, or every candidate got the same score;
 - `unavailable`: no model answered (error, timeout, wrong key, unusable answer, not allowed by the privacy requirements);
 - `skipped`: fewer than two candidates, or no valid config (for example the decision model was deleted).
 
+The reasons of mode `intents` are listed above. In both modes the trace entry `decision-policy:result` carries `mode`, the model that answered, the confidence and the threshold in force, and the tokens of the call.
+
 **Cost and latency.** Each attempt is one call to the decision model before the request is forwarded. It is recorded as a `routing` usage record: reports show it apart from the client's spend. A model with no price has no tracked cost.
 
-**Data sent to the provider of the decision model.** The text of the last user message (at most 3000 characters, system reminders removed), the number of messages, tools, images and attachments, and for each candidate its name, routing guidance (at most 400 characters) and capabilities. Privacy requirements apply to the decision model and its reserves (role `decision-policy` in the privacy diagnostics).
+**Data sent to the provider of the decision model.** The text of the last user message (at most 3000 characters, system reminders removed), the number of messages, tools, images and attachments, and for each candidate its name, routing guidance (at most 400 characters) and capabilities. Mode `intents` sends the same request text, and the names and examples of the intents instead of the candidates. Privacy requirements apply to the decision model and its reserves (role `decision-policy` in the privacy diagnostics).
 
 This is not the `decision` policy of the [call configuration](#call-configuration), which chooses how a model is called, nor the [`decision-model` ranking algorithm](#ranking-algorithm), which arbitrates between the results of the policies. Orchestrators do not support it. **Use when:** the right model depends on what the request asks and you can describe each model in a sentence.
 
