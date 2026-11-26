@@ -217,7 +217,8 @@
         "fairness": "Adillik İlkesi",
         "cheapest": "En Ucuz İlkesi",
         "model-preference": "Model Tercihi İlkesi",
-        "quota-first": "Quota-first politikası"
+        "quota-first": "Quota-first politikası",
+        "decision": "Karar politikası"
       },
       "descriptions": {
         "context": "Modelleri mevcut bağlam penceresine göre puanlar. Bağlam penceresi tahmini istek uzunluğundan daha küçük olan modellere 0 atar, kesme hatalarını önler.",
@@ -231,7 +232,8 @@
         "budget-remaining": "Tüm yapılandırılan limitler arasında kalan bütçe boşluğuna göre modelleri puanlar. Eşik değerlerine vurulmadan önce daha fazla oda olan modelleri tercih eder, tüketimi proaktif olarak yaymak.",
         "semantic-intent": "İstemi anlamsal niyete göre gömme kullanılarak sınıflandırır, ardından aday havuzunu bu niyete eşlenen modellerle sınırlar. Güvenli eşleşmeler havuzu sabit filtreler; belirsiz eşleşmeler en iyi 2 havuzu birleştirir; bilinmeyen istekler tüm adayları geçirir.",
         "model-preference": "İstemci belirli bir model talep ettiğinde (routerly/ada değil), bu modele yapılandırılabilir bir bonus puan verir. Tercih ifade edilmediğinde, ilke uyuşmazlıktan kaçınır. Listedeki konum, tercihsel ağırlığını diğer ilkeler karşısında kontrol eder.",
-        "quota-first": "Bağlantısında hâlâ ücretsiz kota olan modelleri tercih eder. Kota bittiğinde model temel puanı alır veya yalnızca son çare olarak denenir."
+        "quota-first": "Bağlantısında hâlâ ücretsiz kota olan modelleri tercih eder. Kota bittiğinde model temel puanı alır veya yalnızca son çare olarak denenir.",
+        "decision": "Bir karar modeli her adayı isteğe göre puanlar. Emin değilse veya yanıt vermezse ilke müdahale etmez."
       },
       "selectModel": "Model seç",
       "context": {
@@ -259,7 +261,12 @@
         "minSamples": "Minimum örnek sayısı",
         "pseudoCounts": "Sahte sayımlar",
         "yes": "evet",
-        "no": "hayır"
+        "no": "hayır",
+        "mode": "Mod",
+        "modeModels": "Modeller",
+        "model": "Model",
+        "timeoutMs": "En fazla bekle (ms)",
+        "minConfidence": "Asgari güven"
       },
       "quotaFirst": {
         "onExhausted": "Ücretsiz kota bittiğinde",
@@ -593,6 +600,25 @@
       "primary": "ana",
       "reserveLabel": "yedek {{n}}",
       "remove": "Modeli kaldır"
+    },
+    "blockedModel": {
+      "badge": {
+        "missing": "Bulunamadı",
+        "wrong_kind": "Uygun olmayan tür"
+      },
+      "hint": {
+        "disabled": "Bu model devre dışı ve trafik almıyor. Modeller'den yeniden etkinleştirin veya başka birini seçin.",
+        "new": "Bu model henüz etkin değil ve trafik almıyor. Modeller'den etkinleştirin veya başka birini seçin.",
+        "unavailable": "Sağlayıcı bu modeli şu anda sunmuyor, bu yüzden trafik almıyor. Başka birini seçin.",
+        "connection_disabled": "Bağlantısı devre dışı, bu yüzden trafik almıyor. Bağlantılar'dan yeniden etkinleştirin veya başka birini seçin.",
+        "orphan": "Bağlantısı artık yok, bu yüzden trafik almıyor. Başka birini seçin.",
+        "missing": "Bu model artık yok. Başka birini seçin.",
+        "wrong_kind": "Bu model türü bu işleve uygun değil. Başka birini seçin."
+      },
+      "openModels": "Modeller'i aç",
+      "openConnections": "Bağlantılar'ı aç",
+      "none": "Seçilebilecek model yok: Modeller'den birini etkinleştirin.",
+      "loadError": "Modeller yüklenemedi. Sayfayı yeniden yükleyin."
     },
     "headerRows": {
       "name": "Başlık adı",
@@ -1736,9 +1762,6 @@
         "moderationFallback": "Moderasyonda yedek model",
         "moderationFallbackHint": "Bir sağlayıcı bir isteği içerik politikası nedeniyle reddettiğinde (bir hatayla veya yanıtta bir ret işaretiyle), bu router'ın farklı bir sağlayıcıdaki başka bir modeli denenir (en fazla iki). Kapalı: istemci orijinal reddi alır. Reddedilen istem yedek modele gönderilir.",
         "moderationFallbackToggle": "Moderasyon reddinde model değiştir",
-        "honorRequestedModel": "İstemcinin seçtiği model",
-        "honorRequestedModelHint": "Bazı istemciler kullanıcının modeli seçmesine izin verir; örneğin Claude Desktop Cowork'taki seçim aracı. Açık: istek, istemcinin seçtiği modele tam olarak gönderilir, eğer bu Router'ın modellerinden biri ise; aksi takdirde istemci \"model mevcut değil\" hatası alır. Kapalı: modeli yönlendirme seçer ve istemcinin seçimi yalnızca yönlendirme profili \"Model Tercihi İlkesi\"ni kullanıyorsa dikkate alınır. \"routerly/ada\" her zaman yönlendirmenin seçmesine izin verir.",
-        "honorRequestedModelToggle": "İstemcinin seçtiği modeli her zaman kullan",
         "keepModelInToolLoop": "Araç kullanımı sırasında aynı model",
         "keepModelInToolLoopHint": "Model bir aracı kullandığında (örneğin bir web araması), istemci aracı çalıştırır ve sonucu yeni bir istek olarak gönderir; bu nedenle bir yanıt birkaç tur sürebilir. Açık: her tur, ilk turda seçilen modele gider, tekrar yönlendirme yapılmaz; böylece yanıt yarıda model değiştirmez ve daha hızlı olur. Eğer o model artık kullanılamıyorsa, yönlendirme tekrar seçer. Kapalı: her tur tekrar yönlendirilir ve farklı bir model yanıtlayabilir.",
         "keepModelInToolLoopToggle": "Her turda aynı modeli kullan",
@@ -1803,9 +1826,7 @@
         "empty": "Hiçbir hedef model yapılandırılmadı.",
         "addTarget": "Hedef Model Ekle",
         "passthroughLabel": "Doğrudan geçiş (ham iletim)",
-        "passthroughNotRemovable": "Doğrudan geçiş girdisi kaldırılamaz",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "Doğrudan geçiş girdisi kaldırılamaz"
       },
       "exceptions": {
         "title": "İstisnalar",
@@ -4101,7 +4122,9 @@
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
         "semantic-intent": "Anlamsal niyet",
-        "call-config": "Çağrı yapılandırması"
+        "call-config": "Çağrı yapılandırması",
+        "decision-policy": "Karar politikası",
+        "ranking-decision": "Karar modeliyle sıralama"
       },
       "passthrough": "Passthrough iletimi, gizlilik gereksinimleri etkinken asla uygun değildir: istemcinin kendi kimlik bilgilerini kullanır, bu nedenle Routerly planını, bölgesini veya saklama bilgisini bilemez. Sadece bu routerın kendi modelleri uygundur.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

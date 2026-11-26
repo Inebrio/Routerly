@@ -61,7 +61,6 @@ Shows and lets you edit:
 - **Slug** — URL-safe identifier (read-only after creation)
 - **Timeout (TTFT)** — how long a model attempt may take to produce its first token, in milliseconds. Without streaming the first token arrives with the whole response, so the limit covers the full answer. Defaults to `30000`; `0` waits as long as the provider takes
 - **Trace content** — off by default. Traces always record metadata (models, scores, guardrail outcomes, tokens, cost, latency); turn **Capture prompts and answers** on to also record the message contents. They are stored with the usage record, shown in the [Usage](usage.md#trace-view) trace view and the [Playground](playground.md#debug), included in [exported traces](settings.md#exporting-traces), and visible only to users with the `trace:read` permission (changing the switch needs `trace:capture`). CLI equivalent: `routerly router edit <router> --trace-content`
-- **Model chosen by the client** — off by default (router kind only). Some clients let the user pick the model (for example the picker in Claude Desktop Cowork). On: the request goes to exactly that model if it is one of this router's models; any other name gets a 404 `model_not_available`, and `routerly/ada` always lets routing choose. Off: routing chooses the model, and the client's name only counts if the routing profile has the *Model preference* policy (a score bonus, not a rule). CLI equivalent: `routerly router edit <router> --honor-requested-model`
 - **Same model during tool use** — off by default (router kind only). When the model uses a tool (for example a web search) the client runs it and sends the result back as a new request, so one answer can take several rounds. On: every round goes to the model chosen at the first one, without routing again, so the answer does not change model halfway and is faster; if that model is no longer available, routing chooses again. Off: every round is routed again and a different model may answer. CLI equivalent: `routerly router edit <router> --keep-model-in-tool-loop`.
 - **Moderation fallback** — off by default (router kind only). When a provider refuses a request for content-policy reasons, the router tries a model on a different provider instead of returning the refusal. The refused prompt **is sent to the substitute model**. How it works, what is detected and its limits: [Moderation fallback](../concepts/routing.md#moderation-fallback). CLI equivalent: `routerly router edit <router> --moderation-fallback`
 - **Notification channels** — optional per-router override: tick external notification channels (webhook, email, native…) that also receive this router's events, in addition to the channels matching globally. Shown only to users with the `notification:write` permission. CLI equivalent: `routerly router edit <router> --notification-channel <channel>`
@@ -102,6 +101,22 @@ it). **Custom** always shows this router's own stored policies, unchanged. To
 start them from a profile, use **Copy into custom**; when custom policies
 already exist it asks for confirmation before replacing them, and the copy is
 still unsaved until you save.
+
+### Which models the selectors offer
+
+Every model selector of this tab (target and embedding models, the `llm` and `semantic-intent`
+policy models with their reserves, the ranking decision model) offers only models that receive
+traffic. Disabled, new, unavailable and orphaned models, and models on a disabled connection, are
+not listed.
+
+A value already saved that no longer receives traffic stays where it is, with a warning badge
+(**Disabled**, **New**, **Unavailable**, **Connection disabled**, **Orphaned**, **Not found** or
+**Wrong type**), one line that says why and, for a disabled model or connection, a link to Models or
+Connections (shown to users who can open that page). Saving does not remove it. A new `llm` policy
+starts without the router's default routing models that receive no traffic.
+
+With nothing to choose the tab says «No model can be selected: enable one in Models». If the model
+list cannot be read it says so, and the saved values stay as they are.
 
 ### Ranking Algorithm
 

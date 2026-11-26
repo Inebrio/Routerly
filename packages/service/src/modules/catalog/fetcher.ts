@@ -2,7 +2,6 @@ import { createHash } from 'node:crypto';
 import semver from 'semver';
 import { CAPABILITY_KEYS, CATALOG_VERIFICATION_KINDS, isVerifiedCatalogModel, modelKind, providersConf } from '@routerly/shared';
 import type { ModelCapabilities, ModelKind, ProviderRepo } from '@routerly/shared';
-import VERIFIED_REGISTRY from './verified.json' with { type: 'json' };
 
 interface IndexJson {
   schemaVersion: number;
@@ -84,46 +83,6 @@ const BUILTIN_CATALOG: ProviderCatalog = {
 
 /** A model the catalog proposes and imports (see isVerifiedCatalogModel). Tracking of models already imported ignores this. */
 export const isProposable = (m: ProviderCatalog[string]['models'][number]): boolean => isVerifiedCatalogModel(m);
-
-/**
- * What a verification run measured for one model (ROUT-870). The stamp is valid only for these values:
- * it applies to a catalog entry of the same type and the same prices, never to anything else.
- */
-export interface VerificationRecord {
-  at: string;
-  how: string[];
-  kind: ModelKind;
-  inputPerMillion: number;
-  outputPerMillion: number;
-  /** URL of the official price list the prices were read from. */
-  priceSource: string;
-}
-export interface ProviderRegistry {
-  verified: Record<string, VerificationRecord>;
-  /** Models the provider no longer serves: 404 on a real call AND absent from the provider's own list. */
-  removed: Record<string, { at: string; reason: string }>;
-}
-/** The default catalog's entry for a provider with the registry applied: removed models out, matching records stamped. */
-function applyRegistry(provider: string, entry: ProviderCatalog[string], quiet = false): ProviderCatalog[string] {
-  const reg = REGISTRY[provider];
-  if (!reg || !Array.isArray(entry?.models)) return entry;
-  // copy, never mutate the cached repo catalog
-  return { ...entry, models: entry.models.flatMap(m => {
-    if (m.verified) return [m]; // a stamp the published catalog carries wins over the registry
-    if (Object.hasOwn(reg.removed, m.id)) return [];
-    const rec = Object.hasOwn(reg.verified, m.id) ? reg.verified[m.id] : undefined;
-    if (!rec) return [m];
-    if (rec.kind !== modelKind(m) || rec.inputPerMillion !== m.input || rec.outputPerMillion !== m.output) {
-      if (!quiet) console.warn(`[catalog] ${provider}/${m.id}: verification record does not match catalog entry (type or price changed), model stays unverified`);
-      return [m];
-    }
-    return [{ ...m, verified: { at: rec.at, how: rec.how } }];
-  }) };
-}
-
-/** Registry shipped with the product (written by `npm run verify:catalog -- --registry`): it describes only the default catalog. */
-// ponytail: tied to the release until the published catalog carries the stamps (ROUT-884); then it is emptied.
-const REGISTRY: Record<string, ProviderRegistry> = VERIFIED_REGISTRY as Record<string, ProviderRegistry>;
 
 const KNOWN_FLAGS: ReadonlySet<string> = new Set([...CAPABILITY_KEYS, 'functionCalling']);
 
@@ -274,24 +233,16 @@ class CatalogFetcher {
 
     // First repo in the list wins on conflict: apply from last to first so earlier rows override
     const merged: ProviderCatalog = { ...BUILTIN_CATALOG };
-    const fromDefault = new Set<string>(); // providers whose entry comes from the default catalog: the only one the registry describes
     for (const repo of [...this.repos].reverse()) {
       const cat = this.repoCatalog.get(repo.url);
-      if (!cat || !repo.enabled) continue;
-      Object.assign(merged, cat);
-      for (const provider of Object.keys(cat)) {
-        if (repo.url === DEFAULT_REPO.url) fromDefault.add(provider); else fromDefault.delete(provider);
-      }
-    }
-    for (const [provider, entry] of Object.entries(merged)) {
-      if (fromDefault.has(provider)) merged[provider] = applyRegistry(provider, entry);
+      if (cat && repo.enabled) Object.assign(merged, cat);
     }
     // Per repo: how many of its models are proposable and when the latest was verified (Settings, `catalog status`).
     for (const repo of this.repos) {
       const cat = this.repoCatalog.get(repo.url);
       const st = this.repoStatus.get(repo.url);
       if (!cat || !repo.enabled || !st) continue;
-      const models = Object.entries(cat).flatMap(([p, e]) => (repo.url === DEFAULT_REPO.url ? applyRegistry(p, e, true) : e)?.models ?? []).filter(m => !m.deprecated);
+      const models = Object.values(cat).flatMap(e => e?.models ?? []).filter(m => !m.deprecated);
       const proposable = models.filter(isProposable);
       st.totalModels = models.length;
       st.verifiedModels = proposable.length;

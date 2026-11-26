@@ -217,7 +217,8 @@
         "fairness": "Politika spravodlivosti",
         "cheapest": "Politika najnižšej ceny",
         "model-preference": "Politika uprednostňovania modelu",
-        "quota-first": "Politika quota-first"
+        "quota-first": "Politika quota-first",
+        "decision": "Rozhodovacia politika"
       },
       "descriptions": {
         "context": "Boduje modely na základe dostupného kontextového okna. Prideľuje 0 modelom, ktorých kontextové okno je menšie ako odhadovaná dĺžka požiadavky, čím sa zabráni chybám skracovania.",
@@ -231,7 +232,8 @@
         "budget-remaining": "Boduje modely na základe zvyšného rozpočtového priestoru vo všetkých nakonfigurovaných limitoch. Uprednostňuje modely s viac miesta pred ich prahmi, proaktívne šíri spotrebu.",
         "semantic-intent": "Klasifikuje požiadavku podľa sémantického zámeru pomocou vkladania, potom obmedzuje pool kandidátov na modely mapované na ten zámer. Istý zhody tvrdý filter pool; neisté zhody spájajú najlepšie 2 poolya; neznáme požiadavky prechádzajú všetci kandidáti.",
         "model-preference": "Keď klient požaduje konkrétny model (nie routerly/ada), udeľuje nastavovateľný bonusový skóre tomuto modelu. Keď nie je vyjadrená žiadna preferencia, politika sa zdržiava. Pozícia v zozname určuje, koľko preferencia váži oproti iným politikám.",
-        "quota-first": "Uprednostňuje modely, ktorých pripojenie má ešte bezplatnú kvótu. Po vyčerpaní dostane model základné skóre alebo sa skúsi len ako posledná možnosť."
+        "quota-first": "Uprednostňuje modely, ktorých pripojenie má ešte bezplatnú kvótu. Po vyčerpaní dostane model základné skóre alebo sa skúsi len ako posledná možnosť.",
+        "decision": "Rozhodovací model hodnotí každého kandidáta vzhľadom na požiadavku. Ak si nie je istý alebo neodpovie, politika nezasahuje."
       },
       "selectModel": "Vybrať model",
       "context": {
@@ -259,7 +261,12 @@
         "minSamples": "Minimálny počet vzoriek",
         "pseudoCounts": "Pseudopočty",
         "yes": "áno",
-        "no": "nie"
+        "no": "nie",
+        "mode": "Režim",
+        "modeModels": "Modely",
+        "model": "Model",
+        "timeoutMs": "Čakať maximálne (ms)",
+        "minConfidence": "Minimálna istota"
       },
       "quotaFirst": {
         "onExhausted": "Keď je bezplatná kvóta vyčerpaná",
@@ -593,6 +600,25 @@
       "primary": "hlavný",
       "reserveLabel": "záloha {{n}}",
       "remove": "Odstrániť model"
+    },
+    "blockedModel": {
+      "badge": {
+        "missing": "Nenájdený",
+        "wrong_kind": "Nevhodný typ"
+      },
+      "hint": {
+        "disabled": "Tento model je vypnutý a nedostáva žiadnu prevádzku. Zapnite ho v Modeloch alebo vyberte iný.",
+        "new": "Tento model ešte nie je zapnutý a nedostáva žiadnu prevádzku. Zapnite ho v Modeloch alebo vyberte iný.",
+        "unavailable": "Poskytovateľ tento model teraz neponúka, takže nedostáva prevádzku. Vyberte iný.",
+        "connection_disabled": "Jeho pripojenie je vypnuté, takže nedostáva prevádzku. Zapnite ho v Pripojeniach alebo vyberte iný.",
+        "orphan": "Jeho pripojenie už neexistuje, takže nedostáva prevádzku. Vyberte iný.",
+        "missing": "Tento model už neexistuje. Vyberte iný.",
+        "wrong_kind": "Tento typ modelu sa na túto funkciu nehodí. Vyberte iný."
+      },
+      "openModels": "Otvoriť Modely",
+      "openConnections": "Otvoriť Pripojenia",
+      "none": "Nedá sa vybrať žiadny model: zapnite niektorý v Modeloch.",
+      "loadError": "Modely sa nepodarilo načítať. Obnovte stránku."
     },
     "headerRows": {
       "name": "Názov hlavičky",
@@ -1736,9 +1762,6 @@
         "moderationFallback": "Náhrada pri moderovaní",
         "moderationFallbackHint": "Keď poskytovateľ odmietne požiadavku z dôvodu zásad obsahu (chybou alebo značkou odmietnutia v odpovedi), skúsi sa iný model tohto routera u iného poskytovateľa (najviac dva). Vypnuté: klient dostane pôvodné odmietnutie. Odmietnutý prompt sa odošle náhradnému modelu.",
         "moderationFallbackToggle": "Pri odmietnutí moderovaním prepnúť model",
-        "honorRequestedModel": "Model vybraný klientom",
-        "honorRequestedModelHint": "Niektoré klientské aplikácie umožňujú používateľovi vybrať model, napríklad volič v Claude Desktop Cowork. Zapnuté: požiadavka ide presne na model, ktorý používateľ zvolil, ak je tento model jedným z modelov tohto Routeru; inak klient dostane chybu \"model nie je dostupný\". Vypnuté: model vyberá smerovanie a voľba klienta sa započítava len v prípade, že profil smerovania používa 'Politika uprednostňovania modelu'. routerly/ada vždy necháva výber modelu na smerovaní.",
-        "honorRequestedModelToggle": "Vždy použiť model vybraný klientom",
         "keepModelInToolLoop": "Rovnaký model počas používania nástroja",
         "keepModelInToolLoopHint": "Keď model používa nástroj (napríklad webové vyhľadávanie), klient ho spustí a pošle výsledok späť ako novú požiadavku, takže odpoveď môže vyžadovať niekoľko kôl. Zapnuté: každé kolo ide modelu zvolenému v prvom kole bez opätovného smerovania, takže model sa počas odpovede nezmení a proces je rýchlejší. Ak už tento model nie je dostupný, smerovanie vyberie model znova. Vypnuté: každé kolo sa opäť smeruje a odpoveď môže poskytnúť iný model.",
         "keepModelInToolLoopToggle": "Použiť rovnaký model pre každé kolo",
@@ -1803,9 +1826,7 @@
         "empty": "Žiadne cieľové modely nie sú nakonfigurované.",
         "addTarget": "Pridať cieľový model",
         "passthroughLabel": "Priechod (nespracované predanie)",
-        "passthroughNotRemovable": "Položku priechodu nemožno odstrániť",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "Položku priechodu nemožno odstrániť"
       },
       "exceptions": {
         "title": "Výnimky",
@@ -4101,7 +4122,9 @@
         "routing-llm": "Routing LLM",
         "guardrail": "Ochranná brzda",
         "semantic-intent": "Sémantický zámer",
-        "call-config": "Konfigurácia volaní"
+        "call-config": "Konfigurácia volaní",
+        "decision-policy": "Rozhodovacia politika",
+        "ranking-decision": "Zoradenie rozhodovacím modelom"
       },
       "passthrough": "Passthrough presmerovanie nikdy nie je oprávnené, kým sú aktívne požiadavky na súkromie: používa vlastné poverenia klienta, takže Routerly nevie jeho plán, región ani uchovávanie. Iba modely tohto routera sú oprávnené.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

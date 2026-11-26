@@ -217,7 +217,8 @@
         "fairness": "Fairness-politik",
         "cheapest": "Billigst-politik",
         "model-preference": "Modelpræferencepolitik",
-        "quota-first": "Quota-first-politik"
+        "quota-first": "Quota-first-politik",
+        "decision": "Beslutningspolitik"
       },
       "descriptions": {
         "context": "Bedømmer modeller baseret på tilgængeligt kontekstvindue. Giver 0 til modeller, hvis kontekstvindue er mindre end den estimerede forespørgselslængde, hvilket forhindrer afkortningsfejl.",
@@ -231,7 +232,8 @@
         "budget-remaining": "Bedømmer modeller baseret på resterende budgetmargin over alle konfigurerede grænser. Foretrækker modeller med mere plads, før deres tærskler nås, hvilket spreder forbruget proaktivt.",
         "semantic-intent": "Klassificerer forespørgslen efter semantisk hensigt ved brug af embeddings og begrænser derefter kandidatpuljen til de modeller, der er tilknyttet den hensigt. Sikre match filtrerer puljen hårdt; tvetydige match sammenlægger de to bedste puljer; ukendte forespørgsler lader alle kandidater passere igennem.",
         "model-preference": "Når klienten anmoder om en specifik model (ikke routerly/ada), tildeles den model en konfigurerbar bonusscore. Når ingen præference udtrykkes, afstår politikken. Placeringen i listen styrer, hvor meget præferencen vægter mod andre politikker.",
-        "quota-first": "Foretrækker modeller, hvis forbindelse stadig har gratis kvote. Når den er brugt op, får modellen basisscoren eller forsøges kun som sidste udvej."
+        "quota-first": "Foretrækker modeller, hvis forbindelse stadig har gratis kvote. Når den er brugt op, får modellen basisscoren eller forsøges kun som sidste udvej.",
+        "decision": "En beslutningsmodel vurderer hver kandidat i forhold til forespørgslen. Er den usikker eller svarer den ikke, griber politikken ikke ind."
       },
       "selectModel": "Vælg model",
       "context": {
@@ -259,7 +261,12 @@
         "minSamples": "Minimum antal prøver",
         "pseudoCounts": "Pseudotællinger",
         "yes": "ja",
-        "no": "nej"
+        "no": "nej",
+        "mode": "Tilstand",
+        "modeModels": "Modeller",
+        "model": "Model",
+        "timeoutMs": "Vent højst (ms)",
+        "minConfidence": "Mindste sikkerhed"
       },
       "quotaFirst": {
         "onExhausted": "Når den gratis kvote er opbrugt",
@@ -593,6 +600,25 @@
       "primary": "primær",
       "reserveLabel": "reserve {{n}}",
       "remove": "Fjern model"
+    },
+    "blockedModel": {
+      "badge": {
+        "missing": "Ikke fundet",
+        "wrong_kind": "Forkert type"
+      },
+      "hint": {
+        "disabled": "Denne model er deaktiveret og modtager ingen trafik. Aktivér den igen under Modeller, eller vælg en anden.",
+        "new": "Denne model er endnu ikke aktiveret og modtager ingen trafik. Aktivér den under Modeller, eller vælg en anden.",
+        "unavailable": "Udbyderen tilbyder ikke denne model lige nu, så den modtager ingen trafik. Vælg en anden.",
+        "connection_disabled": "Dens forbindelse er deaktiveret, så den modtager ingen trafik. Aktivér den igen under Forbindelser, eller vælg en anden.",
+        "orphan": "Dens forbindelse findes ikke længere, så den modtager ingen trafik. Vælg en anden.",
+        "missing": "Denne model findes ikke længere. Vælg en anden.",
+        "wrong_kind": "Denne type model passer ikke til funktionen. Vælg en anden."
+      },
+      "openModels": "Åbn Modeller",
+      "openConnections": "Åbn Forbindelser",
+      "none": "Ingen model kan vælges: aktivér en under Modeller.",
+      "loadError": "Modellerne kunne ikke indlæses. Genindlæs siden."
     },
     "headerRows": {
       "name": "Headernavn",
@@ -1736,9 +1762,6 @@
         "moderationFallback": "Fallback ved moderation",
         "moderationFallbackHint": "Når en udbyder afviser en anmodning af hensyn til indholdspolitikken (med en fejl eller en afvisningsmarkør i svaret), forsøges en anden model i denne router hos en anden udbyder (højst to). Fra: klienten modtager den oprindelige afvisning. Den afviste prompt sendes til erstatningsmodellen.",
         "moderationFallbackToggle": "Skift model ved moderationsafvisning",
-        "honorRequestedModel": "Model valgt af klienten",
-        "honorRequestedModelHint": "Nogle klienter lader brugeren vælge modellen, for eksempel vælgeren i Claude Desktop Cowork. Til: anmodningen sendes præcis til den model, som klienten valgte, hvis den er en af denne routers modeller; ellers får klienten en fejl om, at modellen ikke er tilgængelig. Fra: routingen vælger modellen, og klientens valg tæller kun, hvis routingprofilen bruger 'Modelpræferencepolitik'. 'routerly/ada' lader altid routingen vælge.",
-        "honorRequestedModelToggle": "Brug altid klientens valgte model",
         "keepModelInToolLoop": "Samme model under værktøjsbrug",
         "keepModelInToolLoopHint": "Når modellen bruger et værktøj (for eksempel en websøgning), udfører klienten det og sender resultatet tilbage som en ny anmodning, så et svar kan tage flere runder. Til: hver runde går til den model, der blev valgt i første runde, uden routing igen, så svaret ikke skifter model undervejs og bliver hurtigere. Hvis den model ikke længere er tilgængelig, vælger routingen igen. Fra: hver runde rutes igen, og en anden model kan svare.",
         "keepModelInToolLoopToggle": "Brug samme model i hver runde",
@@ -1803,9 +1826,7 @@
         "empty": "Ingen målmodeller konfigureret.",
         "addTarget": "Tilføj målmodel",
         "passthroughLabel": "Gennemstrømning (rå videresendelse)",
-        "passthroughNotRemovable": "Gennemstrømningsposten kan ikke fjernes",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "Gennemstrømningsposten kan ikke fjernes"
       },
       "exceptions": {
         "title": "Undtagelser",
@@ -4101,7 +4122,9 @@
         "routing-llm": "Routing LLM",
         "guardrail": "Sikkerhedslinje",
         "semantic-intent": "Semantisk intention",
-        "call-config": "Kaldkonfiguration"
+        "call-config": "Kaldkonfiguration",
+        "decision-policy": "Beslutningspolitik",
+        "ranking-decision": "Rangering med beslutningsmodel"
       },
       "passthrough": "Passthrough-forwarding er aldrig berettiget, mens privatlivskrav er aktive: den bruger klientens egne legitimationsoplysninger, så Routerly kan ikke kende dens plan, region eller opbevaring. Kun denne routers egne modeller er berettigede.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

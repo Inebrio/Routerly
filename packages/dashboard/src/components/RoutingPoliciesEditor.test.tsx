@@ -9,7 +9,7 @@ let latest: PolicyItem[] = [];
 function Harness({ initial, context }: { initial: PolicyItem[]; context?: 'router' | 'orchestrator' }) {
   const [policies, setPolicies] = useState(initial);
   latest = policies;
-  return <RoutingPoliciesEditor policies={policies} setPolicies={setPolicies} availableModels={[]} {...(context && { kind: context })} />;
+  return <RoutingPoliciesEditor policies={policies} setPolicies={setPolicies} models={[]} modelsState="loaded" {...(context && { kind: context })} />;
 }
 
 const ctx = (config?: Record<string, unknown>): PolicyItem => ({ internalId: mkPolicyId(), type: 'context', enabled: true, ...(config && { config }) });
@@ -74,6 +74,40 @@ describe('budget-remaining near-limit penalty (ROUT-683)', () => {
     fireEvent.change(near!, { target: { value: '0.8' } });
     fireEvent.change(penalty!, { target: { value: '0.5' } });
     expect(latest[0]!.config).toMatchObject({ nearLimit: 0.8, penalty: 0.5 });
+  });
+});
+
+describe('a policy type the editor has no form for (ROUT-894)', () => {
+  it('keeps a decision policy set by CLI as it is while another one is edited', () => {
+    const config = { mode: 'models', model: 'typesafe/jev-latest', minConfidence: 0.4 };
+    const decision: PolicyItem = { internalId: mkPolicyId(), type: 'decision', enabled: true, config };
+    render(<Harness initial={[decision, ctx()]} />);
+    fireEvent.click(screen.getByRole('checkbox'));
+    expect(latest[0]).toEqual(decision);
+  });
+});
+
+describe('AI routing policy defaults never start with a non routable model (ROUT-898)', () => {
+  const models = [{ id: 'off', provider: 'p', enabled: false }, { id: 'on', provider: 'p' }, { id: 'off2', provider: 'p', enabled: false }] as never;
+  function Add({ ids }: { ids: string[] }) {
+    const [policies, setPolicies] = useState<PolicyItem[]>([]);
+    latest = policies;
+    return <RoutingPoliciesEditor policies={policies} setPolicies={setPolicies} models={models} modelsState="loaded" llmDefaults={{ routingModelId: ids[0]!, fallbackModelIds: ids.slice(1) }} />;
+  }
+  const addLlm = () => {
+    fireEvent.click(screen.getByRole('combobox'));
+    fireEvent.click(screen.getByRole('option', { name: /ai routing|llm/i }));
+  };
+  it('keeps only the routable defaults', () => {
+    render(<Add ids={['off', 'on']} />);
+    addLlm();
+    expect(latest[0]!.config).toMatchObject({ routingModelId: 'on', fallbackModelIds: [] });
+  });
+  it('no routable default: one empty row', () => {
+    render(<Add ids={['off', 'off2']} />);
+    addLlm();
+    expect(latest[0]!.config).toMatchObject({ routingModelId: '', fallbackModelIds: [] });
+    expect(screen.getByTestId('llm-fallback').querySelectorAll('[role="combobox"]')).toHaveLength(1);
   });
 });
 
