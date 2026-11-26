@@ -238,7 +238,8 @@
         "cheapest": "Patakaran sa Pinakamurang",
         "model-preference": "Patakaran sa Kagustuhan ng Model",
         "quota-first": "Patakarang quota-first",
-        "decision": "Patakaran sa pagpapasya"
+        "decision": "Patakaran sa pagpapasya",
+        "quota-reserve": "Patakaran ng Quota Reserve"
       },
       "descriptions": {
         "context": "Nagtatakda ng score sa mga model batay sa available na context window. Nagbibigay ng 0 sa mga model kung mas maliit ang context window kaysa sa tinatayang haba ng request, iniiwasan ang truncation errors.",
@@ -254,7 +255,8 @@
         "semantic-intent": "Iniuri ang request ayon sa semantikong intent gamit ang embeddings, pagkatapos ay ipinipigil ang pool ng kandidato sa mga model na naka-map sa intent na iyon. Ang tiwalang tugma ay hard-filter sa pool; ang malabong tugma ay pinagsasama ang top-2 pools; ang hindi kilalang request ay pinapasa lahat ng kandidato.",
         "model-preference": "Kapag humingi ang client ng partikular na model (hindi routerly/ada), nagbibigay ng naikonfigureng bonus score sa model na iyon. Kapag walang preference na naipahayag, hindi kumikilos ang patakaran. Ang posisyon sa listahan ay kontrolado kung gaano ito bumibigat laban sa iba pang patakaran.",
         "quota-first": "Mas pinipili ang mga modelong may natitira pang libreng quota ang koneksyon. Kapag naubos, makakakuha ang modelo ng base score o susubukan lang bilang huling opsyon.",
-        "decision": "Sinusuri ng modelong pangdesisyon ang bawat kandidato para sa kahilingan. Kung hindi ito sigurado o hindi sumagot, hindi makikialam ang patakaran."
+        "decision": "Sinusuri ng modelong pangdesisyon ang bawat kandidato para sa kahilingan. Kung hindi ito sigurado o hindi sumagot, hindi makikialam ang patakaran.",
+        "quota-reserve": "Inilalaan ang huling bahagi ng quota ng provider para sa mga priority router. Kapag bumaba sa reserba, sinusubukan muna ng ibang router ang mga modelong pay-per-use at saka lang ang modelong may quota; hindi kailanman inaalis ang modelo at walang request na hinaharang."
       },
       "selectModel": "Piliin ang model",
       "context": {
@@ -312,7 +314,8 @@
         "modeModels": "Mga modelo",
         "model": "Modelo",
         "timeoutMs": "Maghintay nang hindi hihigit (ms)",
-        "minConfidence": "Pinakamababang kumpiyansa"
+        "minConfidence": "Pinakamababang kumpiyansa",
+        "reservePercent": "Reserba (% ng quota)"
       },
       "quotaFirst": {
         "onExhausted": "Kapag naubos ang libreng quota",
@@ -516,7 +519,8 @@
         "windowPacing": "Bilis ng window",
         "semanticIntent": "Semantikong Layunin",
         "modelPreference": "Kagustuhan ng Model",
-        "quotaFirst": "Quota muna"
+        "quotaFirst": "Quota muna",
+        "quotaReserve": "Reserba ng Quota"
       },
       "systemPrompt": "system prompt",
       "responseText": "teksto ng tugon",
@@ -653,7 +657,26 @@
         "too_many_candidates": "higit sa {{max}} na kandidato",
         "no_signal": "walang patakarang nagpapaiba sa mga kandidato"
       },
-      "providerError": "Sagot ng provider"
+      "providerError": "Sagot ng provider",
+      "quota": {
+        "sourceMeasured": "Sinukat ng Routerly",
+        "demotesTitle": "Mga modelo na inilipat bilang huli",
+        "window": "Panahon",
+        "noData": "Walang datos ng quota",
+        "reserve": "Reserva",
+        "title": "Reserba ng Quota",
+        "source": "Pinagmulan",
+        "extraCost": "Karagdagang gastos kada 1M tokens",
+        "kept": "Nananatili",
+        "stale": "luma na halaga",
+        "priceUnknown": "Presyo hindi kilala",
+        "remaining": "Nalalabi",
+        "demotesBy": "ni",
+        "sourceDeclared": "Itinakda",
+        "demoted": "Inilipat bilang huli",
+        "priority": "Router na may prayoridad",
+        "sourceHeader": "Header ng provider"
+      }
     },
     "rankingAlgorithm": {
       "title": "Algorithm ng pagraranggo",
@@ -730,7 +753,19 @@
       "stored": "Naka-save – iwang blangko para panatilihin",
       "add": "Magdagdag ng header"
     },
-    "notApplicable": "hindi naaangkop"
+    "notApplicable": "hindi naaangkop",
+    "quotaWindows": {
+      "unified-5h": "5-oras na sesyon",
+      "tokens": "Mga token kada minuto",
+      "weekly": "Lingguhan",
+      "daily": "Araw-araw",
+      "session": "Sesyon",
+      "requests": "Mga request kada minuto",
+      "monthly": "Buwanan",
+      "output-tokens": "Mga output token kada minuto",
+      "input-tokens": "Mga input token kada minuto",
+      "unified-7d": "Lingguhan (7 araw)"
+    }
   },
   "profile": {
     "header": {
@@ -1874,7 +1909,10 @@
         "saveChanges": "I-save ang mga Pagbabago",
         "createRouter": "Gumawa ng Router",
         "createOrchestrator": "Lumikha ng Orchestrator",
-        "createPassthrough": "Lumikha ng Passthrough"
+        "createPassthrough": "Lumikha ng Passthrough",
+        "quotaPriorityHint": "Patuloy na gumagamit ang priority router ng modelong may quota kahit bumaba sa reserba ng patakarang Reserba ng Quota; kapag bumaba sa reserba, sinusubukan muna ng ibang router ang mga modelong pay-per-use. Mahalaga lang ito kapag ginagamit ng router ang patakarang iyon.",
+        "quotaPriority": "Prayoridad ng quota",
+        "quotaPriorityToggle": "Priority router para sa quota"
       }
     },
     "orchestrator": {

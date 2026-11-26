@@ -238,7 +238,8 @@
         "cheapest": "Policy modello più economico",
         "model-preference": "Policy preferenza modello",
         "quota-first": "Policy quota-first",
-        "decision": "Policy decisionale"
+        "decision": "Policy decisionale",
+        "quota-reserve": "Policy di riserva della quota"
       },
       "descriptions": {
         "context": "Valuta i modelli in base alla finestra di contesto disponibile. Assegna 0 ai modelli la cui finestra di contesto è inferiore alla lunghezza stimata della richiesta, per evitare errori di troncamento.",
@@ -254,7 +255,8 @@
         "semantic-intent": "Classifica la richiesta per intent semantico usando gli embedding, poi restringe il pool di candidati ai modelli associati a quell'intent. Le corrispondenze certe filtrano il pool in modo rigido; quelle ambigue uniscono i primi due pool; le richieste sconosciute lasciano passare tutti i candidati.",
         "model-preference": "Se il client richiede un modello specifico (diverso da routerly/ada), assegna a quel modello un bonus configurabile. Se non viene espressa alcuna preferenza, la policy non interviene. La posizione nella lista determina quanto pesa la preferenza rispetto alle altre policy.",
         "quota-first": "Preferisce i modelli la cui connessione ha ancora quota gratuita. A quota esaurita il modello riceve il punteggio base oppure è tentato solo come ultima scelta.",
-        "decision": "Un modello decisionale valuta ogni candidato rispetto alla richiesta. Se è incerto o non risponde, la policy non interviene."
+        "decision": "Un modello decisionale valuta ogni candidato rispetto alla richiesta. Se è incerto o non risponde, la policy non interviene.",
+        "quota-reserve": "Conserva l'ultima parte della quota del provider per i router prioritari. Sotto la riserva, gli altri router provano prima i modelli pay-per-use e solo dopo il modello a quota; il modello non viene mai escluso e nessuna richiesta viene bloccata."
       },
       "selectModel": "Seleziona modello",
       "context": {
@@ -312,7 +314,8 @@
         "modeModels": "Modelli",
         "model": "Modello",
         "timeoutMs": "Attendi al massimo (ms)",
-        "minConfidence": "Sicurezza minima"
+        "minConfidence": "Sicurezza minima",
+        "reservePercent": "Riserva (% della quota)"
       },
       "quotaFirst": {
         "onExhausted": "A quota gratuita esaurita",
@@ -516,7 +519,8 @@
         "windowPacing": "Ritmo finestre",
         "semanticIntent": "Intent semantico",
         "modelPreference": "Preferenza modello",
-        "quotaFirst": "Quota prima"
+        "quotaFirst": "Quota prima",
+        "quotaReserve": "Riserva di quota"
       },
       "systemPrompt": "System prompt",
       "responseText": "Testo risposta",
@@ -653,7 +657,26 @@
         "too_many_candidates": "più di {{max}} candidati",
         "no_signal": "nessuna policy distingue i candidati"
       },
-      "providerError": "Risposta del provider"
+      "providerError": "Risposta del provider",
+      "quota": {
+        "sourceMeasured": "Misurato da Routerly",
+        "demotesTitle": "Modelli spostati per ultimi",
+        "window": "Finestra",
+        "noData": "Nessun dato sulla quota",
+        "reserve": "Riserva",
+        "title": "Riserva di quota",
+        "source": "Origine",
+        "extraCost": "Costo extra per 1M token",
+        "kept": "mantenuto",
+        "stale": "valore scaduto",
+        "priceUnknown": "Prezzo sconosciuto",
+        "remaining": "Rimanente",
+        "demotesBy": "da",
+        "sourceDeclared": "Dichiarato",
+        "demoted": "spostato all'ultimo",
+        "priority": "Router prioritario",
+        "sourceHeader": "Intestazione del provider"
+      }
     },
     "rankingAlgorithm": {
       "title": "Algoritmo di ranking",
@@ -730,7 +753,19 @@
       "stored": "Salvato – lascia vuoto per mantenerlo",
       "add": "Aggiungi intestazione"
     },
-    "notApplicable": "non applicabile"
+    "notApplicable": "non applicabile",
+    "quotaWindows": {
+      "unified-5h": "Sessione di 5 ore",
+      "tokens": "Token al minuto",
+      "weekly": "Settimanale",
+      "daily": "Giornaliera",
+      "session": "Sessione",
+      "requests": "Richieste al minuto",
+      "monthly": "Mensile",
+      "output-tokens": "Token in uscita al minuto",
+      "input-tokens": "Token in ingresso al minuto",
+      "unified-7d": "Settimanale (7 giorni)"
+    }
   },
   "profile": {
     "header": {
@@ -1874,7 +1909,10 @@
         "saveChanges": "Salva modifiche",
         "createRouter": "Crea router",
         "createOrchestrator": "Crea Orchestrator",
-        "createPassthrough": "Crea Passthrough"
+        "createPassthrough": "Crea Passthrough",
+        "quotaPriorityHint": "Un router prioritario continua a usare un modello a quota anche sotto la riserva della policy Riserva di quota; sotto la riserva, gli altri router provano prima i modelli pay-per-use. Conta solo quando il router usa quella policy.",
+        "quotaPriority": "Priorità quota",
+        "quotaPriorityToggle": "Router prioritario per la quota"
       }
     },
     "orchestrator": {

@@ -238,7 +238,8 @@
         "cheapest": "Sera ya Ngumu Kabisa",
         "model-preference": "Sera ya Upendeleo wa Modeli",
         "quota-first": "Sera ya quota-first",
-        "decision": "Sera ya uamuzi"
+        "decision": "Sera ya uamuzi",
+        "quota-reserve": "Sera ya Kuhifadhi Kiwango"
       },
       "descriptions": {
         "context": "Weka alama ya modeli kulingana na dirisha la muktadha linalodumu. Gawia 0 kwa modeli ambayo dirisha la muktadha ni ndogo kuliko urefu wa onyo uliotarajiwa, kuzuia hitilafu za kughairi.",
@@ -254,7 +255,8 @@
         "semantic-intent": "Kigawa ombi kwa mujibu wa maana kwa kutumia kuingiza, kisha kuzuia anwani ya wagombea kwa modeli waliosema mujibu huo. Mamilano ya imani kuwa mgeuza ng'ombe-patu orodha; mamilano makali ya mkutano wa juu 2 omiato; maombi yasiyojulikana kupita wagombea wote kupitia.",
         "model-preference": "Wakati mteja anaomba modeli mahususi (sio routerly/ada), gawia alama ya ziada kwa modeli hiyo. Wakati hakuna upendeleo unayotaka, sera hayana. Msimamo katika orodha udhibiti kiasi cha upendeleo inayazani dhidi ya sera nyingine.",
         "quota-first": "Hupendelea modeli ambazo muunganisho wake bado una kiwango cha bure. Kikiisha, modeli hupata alama ya msingi au hujaribiwa kama chaguo la mwisho tu.",
-        "decision": "Modeli ya maamuzi hutathmini kila mgombea kulingana na ombi. Ikiwa haina uhakika au haijibu, sera haiingilii."
+        "decision": "Modeli ya maamuzi hutathmini kila mgombea kulingana na ombi. Ikiwa haina uhakika au haijibu, sera haiingilii.",
+        "quota-reserve": "Huhifadhi sehemu ya mwisho ya quota ya mtoa huduma kwa ajili ya router za kipaumbele. Chini ya hifadhi, router nyingine hujaribu kwanza modeli za pay-per-use na baada ya hapo tu modeli inayotegemea quota; modeli haiondolewi kamwe na hakuna ombi linalozuiwa."
       },
       "selectModel": "Chagua modeli",
       "context": {
@@ -312,7 +314,8 @@
         "modeModels": "Modeli",
         "model": "Modeli",
         "timeoutMs": "Subiri kwa muda wa juu (ms)",
-        "minConfidence": "Uhakika wa chini"
+        "minConfidence": "Uhakika wa chini",
+        "reservePercent": "Hifadhi (% ya quota)"
       },
       "quotaFirst": {
         "onExhausted": "Kiasi cha bure kikiisha",
@@ -516,7 +519,8 @@
         "windowPacing": "Sera ya Dirisha",
         "semanticIntent": "Mujibu wa Maana",
         "modelPreference": "Upendeleo wa Modeli",
-        "quotaFirst": "Kiasi kwanza"
+        "quotaFirst": "Kiasi kwanza",
+        "quotaReserve": "Hifadhi ya Kiwango"
       },
       "systemPrompt": "onyo la mfumo",
       "responseText": "maandishi ya jibu",
@@ -653,7 +657,26 @@
         "too_many_candidates": "zaidi ya wagombea {{max}}",
         "no_signal": "hakuna sera inayowatofautisha wagombea"
       },
-      "providerError": "Jibu la mtoa huduma"
+      "providerError": "Jibu la mtoa huduma",
+      "quota": {
+        "sourceMeasured": "Imepimwa na Routerly",
+        "demotesTitle": "Modeli zilizohamishwa mwishoni",
+        "window": "Dirisha",
+        "noData": "Hakuna data ya quota",
+        "reserve": "Hifadhi",
+        "title": "Hifadhi ya Kiwango",
+        "source": "Chanzo",
+        "extraCost": "Gharama ya ziada kwa kila 1M ya tokeni",
+        "kept": "imehifadhiwa",
+        "stale": "Thamani iliyokwisha muda",
+        "priceUnknown": "Bei haijulikani",
+        "remaining": "Baki",
+        "demotesBy": "na",
+        "sourceDeclared": "Imebainishwa",
+        "demoted": "alihamishwa mwisho",
+        "priority": "Router wa Kipaumbele",
+        "sourceHeader": "Kichwa cha mtoa huduma"
+      }
     },
     "rankingAlgorithm": {
       "title": "Algoriti ya upangaji",
@@ -730,7 +753,19 @@
       "stored": "Imehifadhiwa – acha wazi ili ibaki",
       "add": "Ongeza kichwa"
     },
-    "notApplicable": "haiendani"
+    "notApplicable": "haiendani",
+    "quotaWindows": {
+      "unified-5h": "Kipindi cha saa 5",
+      "tokens": "Tokeni kwa dakika",
+      "weekly": "Kila wiki",
+      "daily": "Kila siku",
+      "session": "Kipindi",
+      "requests": "Maombi kwa dakika",
+      "monthly": "Kila mwezi",
+      "output-tokens": "Tokeni za kutoa kwa dakika",
+      "input-tokens": "Tokeni za kuingiza kwa dakika",
+      "unified-7d": "Kila wiki (siku 7)"
+    }
   },
   "profile": {
     "header": {
@@ -1874,7 +1909,10 @@
         "saveChanges": "Kutengeneza Mabadiliko",
         "createRouter": "Tengeneza Njia",
         "createOrchestrator": "Tengeneza Mtandao",
-        "createPassthrough": "Tengeneza Passthrough"
+        "createPassthrough": "Tengeneza Passthrough",
+        "quotaPriorityHint": "Router ya kipaumbele huendelea kutumia modeli inayotegemea quota hata chini ya hifadhi ya sera ya Hifadhi ya Kiwango; chini ya hifadhi, router nyingine hujaribu kwanza modeli za pay-per-use. Hili lina maana tu router inapotumia sera hiyo.",
+        "quotaPriority": "Kipaumbele cha quota",
+        "quotaPriorityToggle": "Router wa kipaumbele kwa quota"
       }
     },
     "orchestrator": {

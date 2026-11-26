@@ -626,8 +626,17 @@ export interface RouterModelRef {
   thresholds?: BudgetThresholds;
 }
 
-export const ROUTING_POLICY_TYPES = ['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'window-pacing', 'semantic-intent', 'model-preference', 'quota-first', 'decision'] as const;
+export const ROUTING_POLICY_TYPES = ['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'window-pacing', 'semantic-intent', 'model-preference', 'quota-first', 'quota-reserve', 'decision'] as const;
 export type RoutingPolicyType = typeof ROUTING_POLICY_TYPES[number];
+
+/** Share of a quota window, in percent, kept for priority routers by the `quota-reserve` policy when its config sets none. */
+export const QUOTA_RESERVE_DEFAULT_PERCENT = 20;
+
+/** Config of the `quota-reserve` routing policy (ROUT-573). */
+export interface QuotaReserveConfig {
+  /** Integer 0-100. Below this remaining share of a quota window, routers without `quotaPriority` leave the quota-based model for a pay-per-use one. Absent = 20. */
+  reservePercent?: number;
+}
 
 export interface RoutingPolicy {
   type: RoutingPolicyType;
@@ -1489,6 +1498,11 @@ export interface RouterConfig {
    * different provider (at most two). Off by default: the client gets the original error.
    */
   moderationFallback?: boolean;
+  /**
+   * Priority router for the `quota-reserve` policy (ROUT-573): it keeps using a quota-based model
+   * below the reserve threshold, while the other routers try pay-per-use models first. Absent = false.
+   */
+  quotaPriority?: boolean;
   /**
    * When the request continues a tool-call loop (last message is a tool result), serve the model
    * chosen at the first round of the turn without scoring again. Off by default.

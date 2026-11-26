@@ -238,7 +238,8 @@
         "cheapest": "Politică cea mai ieftină",
         "model-preference": "Politică de preferință model",
         "quota-first": "Politica quota-first",
-        "decision": "Politică de decizie"
+        "decision": "Politică de decizie",
+        "quota-reserve": "Politică de rezervă a cotei"
       },
       "descriptions": {
         "context": "Notează modelele pe baza ferestrei de context disponibile. Atribuie 0 modelelor a căror fereastră de context este mai mică decât lungimea estimată a cererii, prevenind erorile de trunchiere.",
@@ -254,7 +255,8 @@
         "semantic-intent": "Clasifică cererea după intenție semantică folosind înglobări, apoi restricționează grupul de candidați la modelele mapate la acea intenție. Potriviri sigure filtrează greu grupul; potriviri ambigui fuzionează grupurile top-2; cererile necunoscute trec prin toți candidații.",
         "model-preference": "Când clientul solicită un model specific (nu routerly/ada), acordă o scor de bonus configurabil acelui model. Când nicio preferință nu este exprimată, politica se abține. Poziția din listă controlează cât de mult preferința cântărește împotriva altor politici.",
         "quota-first": "Preferă modelele a căror conexiune mai are cotă gratuită. La epuizare, modelul primește scorul de bază sau este încercat doar ca ultimă soluție.",
-        "decision": "Un model de decizie evaluează fiecare candidat pentru cerere. Dacă nu este sigur sau nu răspunde, politica nu intervine."
+        "decision": "Un model de decizie evaluează fiecare candidat pentru cerere. Dacă nu este sigur sau nu răspunde, politica nu intervine.",
+        "quota-reserve": "Rezervă ultima parte a cotei furnizorului pentru routerele prioritare. Sub pragul rezervei, celelalte routere încearcă mai întâi modelele pay-per-use și abia apoi modelul bazat pe cotă; modelul nu este niciodată exclus și nicio cerere nu este blocată."
       },
       "selectModel": "Selectează model",
       "context": {
@@ -312,7 +314,8 @@
         "modeModels": "Modele",
         "model": "Model",
         "timeoutMs": "Așteptați cel mult (ms)",
-        "minConfidence": "Încredere minimă"
+        "minConfidence": "Încredere minimă",
+        "reservePercent": "Procent de rezervă din cotă"
       },
       "quotaFirst": {
         "onExhausted": "Când cota gratuită este epuizată",
@@ -516,7 +519,8 @@
         "windowPacing": "Ritm fereastră",
         "semanticIntent": "Intenție semantică",
         "modelPreference": "Preferință model",
-        "quotaFirst": "Cota mai întâi"
+        "quotaFirst": "Cota mai întâi",
+        "quotaReserve": "Rezervă de cotă"
       },
       "systemPrompt": "instrucțiune de sistem",
       "responseText": "text răspuns",
@@ -653,7 +657,26 @@
         "too_many_candidates": "peste {{max}} candidați",
         "no_signal": "nicio politică nu deosebește candidații"
       },
-      "providerError": "Răspunsul furnizorului"
+      "providerError": "Răspunsul furnizorului",
+      "quota": {
+        "sourceMeasured": "Măsurat de Routerly",
+        "demotesTitle": "Modelele mutate ca ultimele",
+        "window": "Fereastră",
+        "noData": "Nu există date despre cotă",
+        "reserve": "Rezervă",
+        "title": "Rezervă de cotă",
+        "source": "Sursă",
+        "extraCost": "Cost suplimentar la fiecare 1M de tokeni",
+        "kept": "păstrat",
+        "stale": "Valoare expirată",
+        "priceUnknown": "Preț necunoscut",
+        "remaining": "Rămase",
+        "demotesBy": "de",
+        "sourceDeclared": "Declarat",
+        "demoted": "mutat pe ultimul loc",
+        "priority": "Router cu prioritate",
+        "sourceHeader": "Antet furnizorului"
+      }
     },
     "rankingAlgorithm": {
       "title": "Algoritmul de clasificare",
@@ -730,7 +753,19 @@
       "stored": "Salvat – lăsați gol pentru a păstra",
       "add": "Adăugare antet"
     },
-    "notApplicable": "nu este aplicabil"
+    "notApplicable": "nu este aplicabil",
+    "quotaWindows": {
+      "unified-5h": "Sesiune de 5 ore",
+      "tokens": "Tokenuri pe minut",
+      "weekly": "Săptămânal",
+      "daily": "Zilnic",
+      "session": "Sesiune",
+      "requests": "Cereri pe minut",
+      "monthly": "Lunar",
+      "output-tokens": "Tokenuri de ieșire pe minut",
+      "input-tokens": "Tokenuri de intrare pe minut",
+      "unified-7d": "Săptămânal (7 zile)"
+    }
   },
   "profile": {
     "header": {
@@ -1874,7 +1909,10 @@
         "saveChanges": "Salvează modificări",
         "createRouter": "Creează router",
         "createOrchestrator": "Creează Orchestrator",
-        "createPassthrough": "Creează Passthrough"
+        "createPassthrough": "Creează Passthrough",
+        "quotaPriorityHint": "Un router prioritar continuă să folosească un model bazat pe cotă chiar și sub pragul rezervei politicii Rezervă de cotă; sub pragul rezervei, celelalte routere încearcă mai întâi modelele pay-per-use. Contează doar când routerul folosește acea politică.",
+        "quotaPriority": "Prioritate pentru cotă",
+        "quotaPriorityToggle": "Router cu prioritate pentru cotă"
       }
     },
     "orchestrator": {

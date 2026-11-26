@@ -238,7 +238,8 @@
         "cheapest": "Polityka najtańszego",
         "model-preference": "Polityka preferencji modelu",
         "quota-first": "Polityka quota-first",
-        "decision": "Polityka decyzyjna"
+        "decision": "Polityka decyzyjna",
+        "quota-reserve": "Polityka rezerwy kwotowej"
       },
       "descriptions": {
         "context": "Ocenia modele na podstawie dostępnego okna kontekstu. Przypisuje 0 modelom, których okno kontekstu jest mniejsze niż szacunkowa długość żądania, zapobiegając błędom obcinania.",
@@ -254,7 +255,8 @@
         "semantic-intent": "Klasyfikuje żądanie według semantycznej intencji za pomocą osadzania, a następnie ogranicza pulę kandydatów do modeli mapowanych na tę intencję. Pewne dopasowania twardy-filtrują pulę; niewyraźne dopasowania łączą pule top-2; nieznane żądania przechodzą wszystkich kandydatów.",
         "model-preference": "Gdy klient prosi o określony model (nie routerly/ada), przyznaje konfigurowalną premię wynikową dla tego modelu. Gdy preferencja nie jest wyrażona, polityka wstrzymuje się. Pozycja na liście kontroluje, jak bardzo preferencja waży względem innych polityk.",
         "quota-first": "Preferuje modele, których połączenie ma jeszcze darmowy limit. Po jego wyczerpaniu model dostaje wynik bazowy albo jest próbowany tylko w ostateczności.",
-        "decision": "Model decyzyjny ocenia każdego kandydata względem żądania. Gdy nie ma pewności lub nie odpowiada, polityka nie ingeruje."
+        "decision": "Model decyzyjny ocenia każdego kandydata względem żądania. Gdy nie ma pewności lub nie odpowiada, polityka nie ingeruje.",
+        "quota-reserve": "Rezerwuje ostatnią część kwoty dostawcy dla routerów priorytetowych. Poniżej rezerwy pozostałe routery najpierw próbują modeli pay-per-use, a dopiero po nich modelu z kwotą; model nigdy nie jest wykluczany i żadne żądanie nie jest blokowane."
       },
       "selectModel": "Wybierz model",
       "context": {
@@ -312,7 +314,8 @@
         "modeModels": "Modele",
         "model": "Model",
         "timeoutMs": "Czekaj maksymalnie (ms)",
-        "minConfidence": "Minimalna pewność"
+        "minConfidence": "Minimalna pewność",
+        "reservePercent": "Rezerwa (% kwoty)"
       },
       "quotaFirst": {
         "onExhausted": "Gdy darmowy limit się wyczerpie",
@@ -516,7 +519,8 @@
         "windowPacing": "Rytm okna",
         "semanticIntent": "Intencja semantyczna",
         "modelPreference": "Preferencja modelu",
-        "quotaFirst": "Najpierw limit"
+        "quotaFirst": "Najpierw limit",
+        "quotaReserve": "Rezerwa kwotowa"
       },
       "systemPrompt": "systemowy prompt",
       "responseText": "tekst odpowiedzi",
@@ -653,7 +657,26 @@
         "too_many_candidates": "więcej niż {{max}} kandydatów",
         "no_signal": "żadna polityka nie odróżnia kandydatów"
       },
-      "providerError": "Odpowiedź dostawcy"
+      "providerError": "Odpowiedź dostawcy",
+      "quota": {
+        "sourceMeasured": "Mierzone przez Routerly",
+        "demotesTitle": "Modele przeniesione na koniec",
+        "window": "Okno",
+        "noData": "Brak danych dotyczących kwot",
+        "reserve": "Rezerwa",
+        "title": "Rezerwa kwotowa",
+        "source": "Źródło",
+        "extraCost": "Dodatkowy koszt za 1M tokenów",
+        "kept": "Zachowany",
+        "stale": "Wygasła wartość",
+        "priceUnknown": "Cena nieznana",
+        "remaining": "Pozostało",
+        "demotesBy": "przez",
+        "sourceDeclared": "Zadeklarowano",
+        "demoted": "Przesunięty na ostatnie miejsce",
+        "priority": "Priorytet router",
+        "sourceHeader": "Nagłówek dostawcy"
+      }
     },
     "rankingAlgorithm": {
       "title": "Algorytm rankingu",
@@ -730,7 +753,19 @@
       "stored": "Zapisane – zostaw puste, aby zachować",
       "add": "Dodaj nagłówek"
     },
-    "notApplicable": "nie dotyczy"
+    "notApplicable": "nie dotyczy",
+    "quotaWindows": {
+      "unified-5h": "Sesja 5-godzinna",
+      "tokens": "Tokeny na minutę",
+      "weekly": "Tygodniowe",
+      "daily": "Dzienne",
+      "session": "Sesja",
+      "requests": "Żądania na minutę",
+      "monthly": "Miesięczne",
+      "output-tokens": "Tokeny wyjściowe na minutę",
+      "input-tokens": "Tokeny wejściowe na minutę",
+      "unified-7d": "Tygodniowe (7 dni)"
+    }
   },
   "profile": {
     "header": {
@@ -1874,7 +1909,10 @@
         "saveChanges": "Zapisz zmiany",
         "createRouter": "Utwórz router",
         "createOrchestrator": "Utwórz Orchestrator",
-        "createPassthrough": "Utwórz Passthrough"
+        "createPassthrough": "Utwórz Passthrough",
+        "quotaPriorityHint": "Router priorytetowy nadal używa modelu z kwotą nawet poniżej rezerwy polityki Rezerwa kwotowa; poniżej rezerwy pozostałe routery najpierw próbują modeli pay-per-use. Ma to znaczenie tylko wtedy, gdy router korzysta z tej polityki.",
+        "quotaPriority": "Priorytet kwotowy",
+        "quotaPriorityToggle": "Priorytet router dla kwot"
       }
     },
     "orchestrator": {

@@ -34,6 +34,7 @@ const SETTING_LABELS: Record<string, string> = {
   minElapsed: 'windowPacing.minElapsed',
   windowMinutes: 'settings.windowMinutes',
   bonus: 'settings.bonus',
+  reservePercent: 'settings.reservePercent',
   required: 'modelPreference.requiredSetting',
   circuitBreaker: 'settings.circuitBreaker',
   halfLifeMinutes: 'settings.halfLifeMinutes',

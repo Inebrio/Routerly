@@ -83,6 +83,27 @@ describe('budget-remaining near-limit penalty (ROUT-683)', () => {
   });
 });
 
+describe('quota-reserve reserve percentage (ROUT-573)', () => {
+  it('stores an integer 0-100, clamps, and omits the value when emptied (default 20 shown as placeholder)', () => {
+    render(<Harness initial={[{ internalId: mkPolicyId(), type: 'quota-reserve', enabled: true }]} />);
+    // L13: the threshold is a parameter, kept in the closed Advanced settings.
+    expect(screen.queryByRole('spinbutton')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /advanced settings/i }));
+    const input = screen.getByRole('spinbutton') as HTMLInputElement;
+    expect(input.placeholder).toBe('20');
+    fireEvent.change(input, { target: { value: '35.4' } });
+    expect(latest[0]!.config).toEqual({ reservePercent: 35 });
+    fireEvent.change(input, { target: { value: '250' } });
+    expect(latest[0]!.config).toEqual({ reservePercent: 100 });
+    fireEvent.change(input, { target: { value: '' } });
+    expect(latest[0]!.config!.reservePercent).toBeUndefined();
+  });
+
+  it('opens the Advanced settings by itself when a custom reserve is saved', () => {
+    render(<Harness initial={[{ internalId: mkPolicyId(), type: 'quota-reserve', enabled: true, config: { reservePercent: 30 } }]} />);
+    expect((screen.getByRole('spinbutton') as HTMLInputElement).value).toBe('30');
+  });
+});
 describe('window-pacing config (ROUT-572)', () => {
   const wp = (config?: Record<string, unknown>): PolicyItem => ({ internalId: mkPolicyId(), type: 'window-pacing', enabled: true, ...(config && { config }) });
 

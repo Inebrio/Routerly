@@ -169,8 +169,13 @@ export const contextPolicyConfigSchema = z.object({
   compactScore: z.number().min(0).max(1).optional(),
 });
 
+/** Config of the `quota-reserve` routing policy (QuotaReserveConfig, ROUT-573). */
+export const quotaReserveConfigSchema = z.object({
+  reservePercent: z.number().int().min(0).max(100).optional(),
+});
+
 /**
- * Invalid fields of the policy configs in a router's policies (`context`, `window-pacing`), as
+ * Invalid fields of the policy configs in a router's policies (`context`, `window-pacing`, `quota-reserve`), as
  * `policies[i].config.<field>` paths of the error contract. Empty = valid. The window-pacing rules
  * come from shared (the CLI and the dashboard use the same function).
  */
@@ -182,6 +187,9 @@ export function policyConfigFields(policies: RoutingPolicy[] | undefined): { pat
     const base = `policies[${i}].config`;
     if (p.type === 'context') {
       const r = contextPolicyConfigSchema.safeParse(p.config);
+      if (!r.success) r.error.issues.forEach(is => out.push({ path: [base, ...is.path].join('.'), message: is.message }));
+    } else if (p.type === 'quota-reserve') {
+      const r = quotaReserveConfigSchema.safeParse(p.config);
       if (!r.success) r.error.issues.forEach(is => out.push({ path: [base, ...is.path].join('.'), message: is.message }));
     } else if (p.type === 'window-pacing') {
       windowPacingConfigIssues(p.config).forEach(is => out.push({ path: is.path ? `${base}.${is.path}` : base, message: is.message }));

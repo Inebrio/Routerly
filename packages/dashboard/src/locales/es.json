@@ -238,7 +238,8 @@
         "cheapest": "Política de menor costo",
         "model-preference": "Política de preferencia de modelo",
         "quota-first": "Política quota-first",
-        "decision": "Política de decisión"
+        "decision": "Política de decisión",
+        "quota-reserve": "Política de Reserva de Cuota"
       },
       "descriptions": {
         "context": "Puntúa los modelos según la ventana de contexto disponible. Asigna 0 a los modelos cuya ventana de contexto es más pequeña que la longitud estimada de la solicitud, evitando errores de truncamiento.",
@@ -254,7 +255,8 @@
         "semantic-intent": "Clasifica la solicitud por intención semántica usando incrustaciones y luego restringe el grupo de candidatos a los modelos asignados a esa intención. Las coincidencias seguras filtran el grupo; las ambiguas combinan los dos mejores grupos; las desconocidas dejan pasar todos los candidatos.",
         "model-preference": "Cuando el cliente solicita un modelo específico (no routerly/ada), otorga una bonificación configurable a ese modelo. Cuando no se expresa preferencia, la política se abstiene. La posición en la lista controla cuánto pesa la preferencia frente a otras políticas.",
         "quota-first": "Prefiere los modelos cuya conexión aún tiene cuota gratuita. Al agotarse, el modelo recibe la puntuación base o se intenta solo como último recurso.",
-        "decision": "Un modelo de decisión puntúa cada candidato para la solicitud. Si no está seguro o no responde, la política no interviene."
+        "decision": "Un modelo de decisión puntúa cada candidato para la solicitud. Si no está seguro o no responde, la política no interviene.",
+        "quota-reserve": "Reserva la última parte de la cuota del proveedor para los routers prioritarios. Por debajo de la reserva, los demás routers prueban primero los modelos pay-per-use y solo después el modelo con cuota; el modelo nunca se excluye y ninguna solicitud se bloquea."
       },
       "selectModel": "Seleccionar modelo",
       "context": {
@@ -312,7 +314,8 @@
         "modeModels": "Modelos",
         "model": "Modelo",
         "timeoutMs": "Esperar como máximo (ms)",
-        "minConfidence": "Confianza mínima"
+        "minConfidence": "Confianza mínima",
+        "reservePercent": "Reserva (% de la cuota)"
       },
       "quotaFirst": {
         "onExhausted": "Cuando la cuota gratuita se agota",
@@ -516,7 +519,8 @@
         "windowPacing": "Ritmo de Ventana",
         "semanticIntent": "Intención semántica",
         "modelPreference": "Preferencia de modelo",
-        "quotaFirst": "Cuota primero"
+        "quotaFirst": "Cuota primero",
+        "quotaReserve": "Reserva de cuota"
       },
       "systemPrompt": "instrucción del sistema",
       "responseText": "texto de la respuesta",
@@ -653,7 +657,26 @@
         "too_many_candidates": "más de {{max}} candidatos",
         "no_signal": "ninguna política distingue a los candidatos"
       },
-      "providerError": "Respuesta del proveedor"
+      "providerError": "Respuesta del proveedor",
+      "quota": {
+        "sourceMeasured": "Medido por Routerly",
+        "demotesTitle": "Modelos movidos al último",
+        "window": "Ventana",
+        "noData": "Sin datos de cuota",
+        "reserve": "Reserva",
+        "title": "Reserva de cuota",
+        "source": "Fuente",
+        "extraCost": "Costo extra por 1M tokens",
+        "kept": "mantenido",
+        "stale": "valor caducado",
+        "priceUnknown": "precio desconocido",
+        "remaining": "Restante",
+        "demotesBy": "por",
+        "sourceDeclared": "Declarado",
+        "demoted": "movido al último",
+        "priority": "router de prioridad",
+        "sourceHeader": "Encabezado del proveedor"
+      }
     },
     "rankingAlgorithm": {
       "title": "Algoritmo de clasificación",
@@ -730,7 +753,19 @@
       "stored": "Guardado: déjalo vacío para conservarlo",
       "add": "Añadir cabecera"
     },
-    "notApplicable": "no aplicable"
+    "notApplicable": "no aplicable",
+    "quotaWindows": {
+      "unified-5h": "Sesión de 5 horas",
+      "tokens": "Tokens por minuto",
+      "weekly": "Semanal",
+      "daily": "Diaria",
+      "session": "Sesión",
+      "requests": "Solicitudes por minuto",
+      "monthly": "Mensual",
+      "output-tokens": "Tokens de salida por minuto",
+      "input-tokens": "Tokens de entrada por minuto",
+      "unified-7d": "Semanal (7 días)"
+    }
   },
   "profile": {
     "header": {
@@ -1874,7 +1909,10 @@
         "saveChanges": "Guardar cambios",
         "createRouter": "Crear enrutador",
         "createOrchestrator": "Crear orquestador",
-        "createPassthrough": "Crear passthrough"
+        "createPassthrough": "Crear passthrough",
+        "quotaPriorityHint": "Un router prioritario sigue usando un modelo con cuota incluso por debajo de la reserva de la política Reserva de cuota; por debajo de la reserva, los demás routers prueban primero los modelos pay-per-use. Solo cuenta cuando el router usa esa política.",
+        "quotaPriority": "Prioridad de cuota",
+        "quotaPriorityToggle": "router de prioridad para la cuota"
       }
     },
     "orchestrator": {

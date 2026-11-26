@@ -238,7 +238,8 @@
         "cheapest": "Günstigste-Richtlinie",
         "model-preference": "Modellpräferenz-Richtlinie",
         "quota-first": "Quota-first-Richtlinie",
-        "decision": "Entscheidungsrichtlinie"
+        "decision": "Entscheidungsrichtlinie",
+        "quota-reserve": "Kontingent-Reserve-Richtlinie"
       },
       "descriptions": {
         "context": "Bewertet Modelle anhand des verfügbaren Kontextfensters. Weist Modellen, deren Kontextfenster kleiner als die geschätzte Anfragelänge ist, 0 zu, um Trunkierungsfehler zu vermeiden.",
@@ -254,7 +255,8 @@
         "semantic-intent": "Klassifiziert die Anfrage nach semantischem Intent mittels Embeddings und beschränkt den Kandidatenpool dann auf die diesem Intent zugeordneten Modelle. Sichere Treffer filtern den Pool hart; mehrdeutige Treffer vereinen die Top-2-Pools; unbekannte Anfragen lassen alle Kandidaten durch.",
         "model-preference": "Wenn der Client ein bestimmtes Modell anfordert (nicht routerly/ada), vergibt sie diesem Modell einen konfigurierbaren Bonuswert. Wenn keine Präferenz geäußert wird, hält sich die Richtlinie zurück. Die Position in der Liste bestimmt, wie stark die Präferenz gegenüber anderen Richtlinien wiegt.",
         "quota-first": "Bevorzugt Modelle, deren Verbindung noch kostenloses Kontingent hat. Ist es aufgebraucht, erhält das Modell die Basispunktzahl oder wird nur als letzte Option versucht.",
-        "decision": "Ein Entscheidungsmodell bewertet jeden Kandidaten für die Anfrage. Ist es unsicher oder antwortet es nicht, greift die Richtlinie nicht ein."
+        "decision": "Ein Entscheidungsmodell bewertet jeden Kandidaten für die Anfrage. Ist es unsicher oder antwortet es nicht, greift die Richtlinie nicht ein.",
+        "quota-reserve": "Reserviert den letzten Teil eines Anbieterkontingents für die Prioritätsrouter. Unterhalb der Reserve versuchen die übrigen Router zuerst die Pay-per-use-Modelle und erst danach das kontingentbasierte Modell; das Modell wird nie ausgeschlossen und keine Anfrage wird blockiert."
       },
       "selectModel": "Modell auswählen",
       "context": {
@@ -312,7 +314,8 @@
         "modeModels": "Modelle",
         "model": "Modell",
         "timeoutMs": "Maximale Wartezeit (ms)",
-        "minConfidence": "Mindestsicherheit"
+        "minConfidence": "Mindestsicherheit",
+        "reservePercent": "Reserve (% des Kontingents)"
       },
       "quotaFirst": {
         "onExhausted": "Wenn das kostenlose Kontingent aufgebraucht ist",
@@ -516,7 +519,8 @@
         "windowPacing": "Fenster-Taktung",
         "semanticIntent": "Semantischer Intent",
         "modelPreference": "Modellpräferenz",
-        "quotaFirst": "Kontingent zuerst"
+        "quotaFirst": "Kontingent zuerst",
+        "quotaReserve": "Kontingent-Reserve"
       },
       "systemPrompt": "System-Prompt",
       "responseText": "Antworttext",
@@ -653,7 +657,26 @@
         "too_many_candidates": "mehr als {{max}} Kandidaten",
         "no_signal": "keine Policy unterscheidet die Kandidaten"
       },
-      "providerError": "Antwort des Anbieters"
+      "providerError": "Antwort des Anbieters",
+      "quota": {
+        "sourceMeasured": "Vom Routerly gemessen",
+        "demotesTitle": "Zuletzt verschobene Modelle",
+        "window": "Zeitfenster",
+        "noData": "Keine Kontingentdaten",
+        "reserve": "Reserve",
+        "title": "Kontingent-Reserve",
+        "source": "Quelle",
+        "extraCost": "Zusatzkosten pro 1M Token",
+        "kept": "Beibehalten",
+        "stale": "Veralteter Wert",
+        "priceUnknown": "Preis unbekannt",
+        "remaining": "Verbleibend",
+        "demotesBy": "von",
+        "sourceDeclared": "Deklariert",
+        "demoted": "Zuletzt verschoben",
+        "priority": "Prioritätsrouter",
+        "sourceHeader": "Anbieter-Header"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking-Algorithmus",
@@ -730,7 +753,19 @@
       "stored": "Gespeichert – leer lassen zum Beibehalten",
       "add": "Header hinzufügen"
     },
-    "notApplicable": "nicht anwendbar"
+    "notApplicable": "nicht anwendbar",
+    "quotaWindows": {
+      "unified-5h": "5-Stunden-Sitzung",
+      "tokens": "Tokens pro Minute",
+      "weekly": "Wöchentlich",
+      "daily": "Täglich",
+      "session": "Sitzung",
+      "requests": "Anfragen pro Minute",
+      "monthly": "Monatlich",
+      "output-tokens": "Ausgabe-Tokens pro Minute",
+      "input-tokens": "Eingabe-Tokens pro Minute",
+      "unified-7d": "Wöchentlich (7 Tage)"
+    }
   },
   "profile": {
     "header": {
@@ -1874,7 +1909,10 @@
         "saveChanges": "Änderungen speichern",
         "createRouter": "Router erstellen",
         "createOrchestrator": "Orchestrator erstellen",
-        "createPassthrough": "Passthrough erstellen"
+        "createPassthrough": "Passthrough erstellen",
+        "quotaPriorityHint": "Ein Prioritätsrouter verwendet ein kontingentbasiertes Modell auch unterhalb der Reserve der Richtlinie Kontingent-Reserve weiter; unterhalb der Reserve versuchen die übrigen Router zuerst die Pay-per-use-Modelle. Das ist nur relevant, wenn der Router diese Richtlinie verwendet.",
+        "quotaPriority": "Kontingentpriorität",
+        "quotaPriorityToggle": "Prioritätsrouter für das Kontingent"
       }
     },
     "orchestrator": {

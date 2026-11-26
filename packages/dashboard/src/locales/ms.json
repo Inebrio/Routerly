@@ -238,7 +238,8 @@
         "cheapest": "Kebijakan Termurah",
         "model-preference": "Kebijakan Preferensi Model",
         "quota-first": "Dasar quota-first",
-        "decision": "Dasar keputusan"
+        "decision": "Dasar keputusan",
+        "quota-reserve": "Polisi Rizab Kuota"
       },
       "descriptions": {
         "context": "Mencetak model berdasarkan jendela konteks yang tersedia. Memberikan 0 ke model yang jendela konteksnya lebih kecil dari perkiraan panjang permintaan, mencegah kesalahan pemotongan.",
@@ -254,7 +255,8 @@
         "semantic-intent": "Mengklasifikasikan permintaan berdasarkan niat semantik menggunakan embedding, kemudian membatasi kumpulan kandidat ke model yang dipetakan ke niat itu. Kecocokan percaya diri hard-filter kumpulan; kecocokan ambigu menggabungkan kumpulan top-2; permintaan yang tidak diketahui melewatkan semua kandidat.",
         "model-preference": "Ketika klien meminta model spesifik (bukan routerly/ada), memberikan skor bonus yang dapat dikonfigurasi ke model itu. Ketika tidak ada preferensi yang dinyatakan, kebijakan abstain. Posisi dalam daftar mengontrol seberapa banyak preferensi ditimbang terhadap kebijakan lain.",
         "quota-first": "Mengutamakan model yang sambungannya masih ada kuota percuma. Apabila habis, model mendapat skor asas atau hanya dicuba sebagai pilihan terakhir.",
-        "decision": "Model keputusan menilai setiap calon bagi permintaan. Jika ia tidak pasti atau tidak menjawab, dasar tidak campur tangan."
+        "decision": "Model keputusan menilai setiap calon bagi permintaan. Jika ia tidak pasti atau tidak menjawab, dasar tidak campur tangan.",
+        "quota-reserve": "Merizabkan bahagian terakhir kuota penyedia untuk router keutamaan. Di bawah rizab, router lain mencuba model pay-per-use dahulu dan hanya selepas itu model berasaskan kuota; model tidak pernah dikecualikan dan tiada permintaan disekat."
       },
       "selectModel": "Pilih model",
       "context": {
@@ -312,7 +314,8 @@
         "modeModels": "Model",
         "model": "Model",
         "timeoutMs": "Tunggu paling lama (ms)",
-        "minConfidence": "Keyakinan minimum"
+        "minConfidence": "Keyakinan minimum",
+        "reservePercent": "Rizab (% daripada kuota)"
       },
       "quotaFirst": {
         "onExhausted": "Apabila kuota percuma habis",
@@ -516,7 +519,8 @@
         "windowPacing": "Pengawalan Tingkap",
         "semanticIntent": "Niat Semantik",
         "modelPreference": "Preferensi Model",
-        "quotaFirst": "Kuota dahulu"
+        "quotaFirst": "Kuota dahulu",
+        "quotaReserve": "Rizab Kuota"
       },
       "systemPrompt": "prompt sistem",
       "responseText": "teks respons",
@@ -653,7 +657,26 @@
         "too_many_candidates": "lebih daripada {{max}} calon",
         "no_signal": "tiada dasar yang membezakan calon"
       },
-      "providerError": "Jawapan pembekal"
+      "providerError": "Jawapan pembekal",
+      "quota": {
+        "sourceMeasured": "Diukur oleh Routerly",
+        "demotesTitle": "Model yang dipindahkan terakhir",
+        "window": "Jendela",
+        "noData": "Tiada data kuota",
+        "reserve": "Rizab",
+        "title": "Rizab Kuota",
+        "source": "Sumber",
+        "extraCost": "Kos tambahan per 1M token",
+        "kept": "disimpan",
+        "stale": "nilai kedaluwarsa",
+        "priceUnknown": "harga tidak diketahui",
+        "remaining": "Baki",
+        "demotesBy": "oleh",
+        "sourceDeclared": "Dinyatakan",
+        "demoted": "diturunkan terakhir",
+        "priority": "Router keutamaan",
+        "sourceHeader": "Header Penyedia"
+      }
     },
     "rankingAlgorithm": {
       "title": "Algoritma penarafan",
@@ -730,7 +753,19 @@
       "stored": "Disimpan – biarkan kosong untuk kekalkan",
       "add": "Tambah pengepala"
     },
-    "notApplicable": "tidak berkenaan"
+    "notApplicable": "tidak berkenaan",
+    "quotaWindows": {
+      "unified-5h": "Sesi 5 jam",
+      "tokens": "Token seminit",
+      "weekly": "Mingguan",
+      "daily": "Harian",
+      "session": "Sesi",
+      "requests": "Permintaan seminit",
+      "monthly": "Bulanan",
+      "output-tokens": "Token output seminit",
+      "input-tokens": "Token input seminit",
+      "unified-7d": "Mingguan (7 hari)"
+    }
   },
   "profile": {
     "header": {
@@ -1874,7 +1909,10 @@
         "saveChanges": "Simpan Perubahan",
         "createRouter": "Buat Router",
         "createOrchestrator": "Buat Orchestrator",
-        "createPassthrough": "Buat Passthrough"
+        "createPassthrough": "Buat Passthrough",
+        "quotaPriorityHint": "Router keutamaan terus menggunakan model berasaskan kuota walaupun di bawah rizab polisi Rizab Kuota; di bawah rizab, router lain mencuba model pay-per-use dahulu. Ia hanya penting apabila router menggunakan polisi itu.",
+        "quotaPriority": "Keutamaan kuota",
+        "quotaPriorityToggle": "Router keutamaan untuk kuota"
       }
     },
     "orchestrator": {

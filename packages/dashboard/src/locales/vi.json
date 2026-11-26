@@ -238,7 +238,8 @@
         "cheapest": "Chính sách rẻ nhất",
         "model-preference": "Chính sách ưa thích mô hình",
         "quota-first": "Chính sách quota-first",
-        "decision": "Chính sách quyết định"
+        "decision": "Chính sách quyết định",
+        "quota-reserve": "Chính sách Dự trữ hạn ngạch"
       },
       "descriptions": {
         "context": "Cho điểm mô hình dựa trên cửa sổ ngữ cảnh có sẵn. Gán 0 cho các mô hình có cửa sổ ngữ cảnh nhỏ hơn độ dài yêu cầu ước tính, ngăn chặn lỗi cắt ngắn.",
@@ -254,7 +255,8 @@
         "semantic-intent": "Phân loại yêu cầu theo ý định ngữ nghĩa bằng cách sử dụng nhúng, sau đó giới hạn nhóm ứng cử viên cho các mô hình được ánh xạ tới ý định đó. Các trận đấu tự tin lọc cứng nhóm; các trận đấu không rõ ràng hợp nhất nhóm top-2; yêu cầu chưa biết vượt qua tất cả các ứng cử viên.",
         "model-preference": "Khi khách hàng yêu cầu một mô hình cụ thể (không routerly/ada), trao một điểm bonus có thể cấu hình cho mô hình đó. Khi không có sở thích nào được bày tỏ, chính sách sẽ tình nguyện. Vị trí trong danh sách kiểm soát bao nhiêu sở thích có trọng lượng so với các chính sách khác.",
         "quota-first": "Ưu tiên các mô hình mà kết nối còn hạn mức miễn phí. Khi hết, mô hình nhận điểm cơ sở hoặc chỉ được thử như lựa chọn cuối cùng.",
-        "decision": "Mô hình quyết định chấm điểm từng ứng viên theo yêu cầu. Nếu không chắc chắn hoặc không phản hồi, chính sách không can thiệp."
+        "decision": "Mô hình quyết định chấm điểm từng ứng viên theo yêu cầu. Nếu không chắc chắn hoặc không phản hồi, chính sách không can thiệp.",
+        "quota-reserve": "Dành riêng phần cuối của hạn ngạch nhà cung cấp cho các router ưu tiên. Dưới mức dự trữ, các router khác thử các mô hình pay-per-use trước và chỉ sau đó mới dùng mô hình theo hạn ngạch; mô hình không bao giờ bị loại và không yêu cầu nào bị chặn."
       },
       "selectModel": "Chọn mô hình",
       "context": {
@@ -312,7 +314,8 @@
         "modeModels": "Các mô hình",
         "model": "Mô hình",
         "timeoutMs": "Chờ tối đa (ms)",
-        "minConfidence": "Độ tin cậy tối thiểu"
+        "minConfidence": "Độ tin cậy tối thiểu",
+        "reservePercent": "Dự trữ (% của hạn ngạch)"
       },
       "quotaFirst": {
         "onExhausted": "Khi hạn mức miễn phí đã hết",
@@ -516,7 +519,8 @@
         "windowPacing": "Điều Chỉnh Cửa Sổ",
         "semanticIntent": "Ý định ngữ nghĩa",
         "modelPreference": "Ưa thích mô hình",
-        "quotaFirst": "Hạn mức trước"
+        "quotaFirst": "Hạn mức trước",
+        "quotaReserve": "Dự trữ hạn ngạch"
       },
       "systemPrompt": "nhắc hệ thống",
       "responseText": "văn bản phản hồi",
@@ -653,7 +657,26 @@
         "too_many_candidates": "hơn {{max}} ứng viên",
         "no_signal": "không chính sách nào phân biệt được các ứng viên"
       },
-      "providerError": "Phản hồi của nhà cung cấp"
+      "providerError": "Phản hồi của nhà cung cấp",
+      "quota": {
+        "sourceMeasured": "Đo bằng Routerly",
+        "demotesTitle": "Các mô hình được đưa xuống cuối",
+        "window": "Khoảng thời gian",
+        "noData": "Không có dữ liệu hạn ngạch",
+        "reserve": "Dự trữ",
+        "title": "Dự trữ hạn ngạch",
+        "source": "Nguồn",
+        "extraCost": "Phí thêm cho 1M token",
+        "kept": "giữ lại",
+        "stale": "Giá trị đã hết hạn",
+        "priceUnknown": "giá không xác định",
+        "remaining": "Còn lại",
+        "demotesBy": "bởi",
+        "sourceDeclared": "Khai báo",
+        "demoted": "được đẩy xuống cuối",
+        "priority": "router ưu tiên",
+        "sourceHeader": "Tiêu đề nhà cung cấp"
+      }
     },
     "rankingAlgorithm": {
       "title": "Thuật toán xếp hạng",
@@ -730,7 +753,19 @@
       "stored": "Đã lưu – để trống để giữ nguyên",
       "add": "Thêm header"
     },
-    "notApplicable": "không áp dụng"
+    "notApplicable": "không áp dụng",
+    "quotaWindows": {
+      "unified-5h": "Phiên 5 giờ",
+      "tokens": "Token mỗi phút",
+      "weekly": "Hằng tuần",
+      "daily": "Hằng ngày",
+      "session": "Phiên",
+      "requests": "Yêu cầu mỗi phút",
+      "monthly": "Hằng tháng",
+      "output-tokens": "Token đầu ra mỗi phút",
+      "input-tokens": "Token đầu vào mỗi phút",
+      "unified-7d": "Hằng tuần (7 ngày)"
+    }
   },
   "profile": {
     "header": {
@@ -1874,7 +1909,10 @@
         "saveChanges": "Lưu các thay đổi",
         "createRouter": "Tạo bộ định tuyến",
         "createOrchestrator": "Tạo Orchestrator",
-        "createPassthrough": "Tạo Passthrough"
+        "createPassthrough": "Tạo Passthrough",
+        "quotaPriorityHint": "Router ưu tiên tiếp tục dùng mô hình theo hạn ngạch ngay cả dưới mức dự trữ của chính sách Dự trữ hạn ngạch; dưới mức dự trữ, các router khác thử các mô hình pay-per-use trước. Điều này chỉ có tác dụng khi router dùng chính sách đó.",
+        "quotaPriority": "Ưu tiên hạn ngạch",
+        "quotaPriorityToggle": "Router ưu tiên cho hạn ngạch"
       }
     },
     "orchestrator": {

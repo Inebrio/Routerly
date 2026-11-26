@@ -238,7 +238,8 @@
         "cheapest": "最安値ポリシー",
         "model-preference": "モデル設定ポリシー",
         "quota-first": "quota-first ポリシー",
-        "decision": "判定ポリシー"
+        "decision": "判定ポリシー",
+        "quota-reserve": "クォータリザーブ ポリシー"
       },
       "descriptions": {
         "context": "利用可能なコンテキストウィンドウに基づいてモデルをスコアします。推定リクエスト長より小さいコンテキストウィンドウを持つモデルに0を割り当て、切り詰めエラーを防ぎます。",
@@ -254,7 +255,8 @@
         "semantic-intent": "埋め込みを使用してセマンティックインテントによってリクエストを分類し、候補プールをそのインテントにマップされたモデルに限定します。確実なマッチはプールをハードフィルターします。曖昧なマッチはトップ2プールをマージします。未知のリクエストはすべての候補をパススルーします。",
         "model-preference": "クライアントが特定のモデルをリクエストする場合(routerly/adaではない)、カスタマイズ可能なボーナススコアをそのモデルに授与します。設定が表現されていない場合、ポリシーは棄権します。リスト内の位置は、設定が他のポリシーに対してどの程度の重み付けをするかを制御します。",
         "quota-first": "接続にまだ無料枠が残っているモデルを優先します。使い切ると、モデルは基本スコアになるか、最後の手段としてのみ試行されます。",
-        "decision": "意思決定モデルがリクエストに対して各候補を採点します。確信がない場合や応答がない場合、このポリシーは関与しません。"
+        "decision": "意思決定モデルがリクエストに対して各候補を採点します。確信がない場合や応答がない場合、このポリシーは関与しません。",
+        "quota-reserve": "プロバイダーのクォータの最後の部分を優先 router 用に確保します。リザーブを下回ると、他の router はまず pay-per-use のモデルを試し、その後にクォータ制のモデルを使います。モデルが除外されることはなく、リクエストがブロックされることもありません。"
       },
       "selectModel": "モデルを選択",
       "context": {
@@ -312,7 +314,8 @@
         "modeModels": "モデル",
         "model": "モデル",
         "timeoutMs": "最大待機時間（ms）",
-        "minConfidence": "最低信頼度"
+        "minConfidence": "最低信頼度",
+        "reservePercent": "リザーブ（クォータの割合）"
       },
       "quotaFirst": {
         "onExhausted": "無料枠が尽きたとき",
@@ -516,7 +519,8 @@
         "windowPacing": "ウィンドウペーシング",
         "semanticIntent": "セマンティックインテント",
         "modelPreference": "モデル設定",
-        "quotaFirst": "枠優先"
+        "quotaFirst": "枠優先",
+        "quotaReserve": "クォータリザーブ"
       },
       "systemPrompt": "システムプロンプト",
       "responseText": "レスポンステキスト",
@@ -653,7 +657,26 @@
         "too_many_candidates": "候補が{{max}}件を超えています",
         "no_signal": "候補を区別するポリシーがありません"
       },
-      "providerError": "プロバイダーの応答"
+      "providerError": "プロバイダーの応答",
+      "quota": {
+        "sourceMeasured": "Routerly による測定",
+        "demotesTitle": "最後に移動したモデル",
+        "window": "ウィンドウ",
+        "noData": "クォータデータなし",
+        "reserve": "リザーブ",
+        "title": "クォータリザーブ",
+        "source": "提供元",
+        "extraCost": "1M トークンあたりの追加コスト",
+        "kept": "保持済み",
+        "stale": "期限切れの値",
+        "priceUnknown": "価格不明",
+        "remaining": "残り",
+        "demotesBy": "によって",
+        "sourceDeclared": "宣言済み",
+        "demoted": "最後に移動",
+        "priority": "優先 router",
+        "sourceHeader": "提供元ヘッダ"
+      }
     },
     "rankingAlgorithm": {
       "title": "ランキングアルゴリズム",
@@ -730,7 +753,19 @@
       "stored": "保存済み – 維持するには空欄のまま",
       "add": "ヘッダーを追加"
     },
-    "notApplicable": "該当なし"
+    "notApplicable": "該当なし",
+    "quotaWindows": {
+      "unified-5h": "5時間セッション",
+      "tokens": "1分あたりのトークン数",
+      "weekly": "週次",
+      "daily": "日次",
+      "session": "セッション",
+      "requests": "1分あたりのリクエスト数",
+      "monthly": "月次",
+      "output-tokens": "1分あたりの出力トークン数",
+      "input-tokens": "1分あたりの入力トークン数",
+      "unified-7d": "週次（7日間）"
+    }
   },
   "profile": {
     "header": {
@@ -1874,7 +1909,10 @@
         "saveChanges": "変更を保存",
         "createRouter": "ルーター作成",
         "createOrchestrator": "オーケストレーターを作成",
-        "createPassthrough": "パススルーを作成"
+        "createPassthrough": "パススルーを作成",
+        "quotaPriorityHint": "優先 router は、クォータリザーブ ポリシーのリザーブを下回ってもクォータ制のモデルを使い続けます。リザーブを下回ると、他の router はまず pay-per-use のモデルを試します。router がこのポリシーを使う場合にのみ意味があります。",
+        "quotaPriority": "クォータ優先度",
+        "quotaPriorityToggle": "クォータの優先 router"
       }
     },
     "orchestrator": {

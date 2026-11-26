@@ -11,6 +11,8 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Added
+- Routing policy `quota-reserve` (ROUT-573): keeps the end of a provider quota window for priority routers. Below `reservePercent` (default 20) of the tightest session/daily/weekly/monthly window, routers without `quotaPriority` try the pay-per-use models first and the quota-based model only after them (rate-limit windows are not quota); never blocks a request. Trace with `quota_source`, `stale`, `demoted` and extra cost per million. New engine outcome `demotes`; router field `quotaPriority` (API, `router create|edit --quota-priority`, General tab); policy editor field `reservePercent`. `quotaPriority: true` on a passthrough or orchestrator router is a `400`. The dashboard names quota windows in every language (trace, quota sources selectors, current readings) instead of the raw key.
 ### Changed
 
 - Dashboard controls (ROUT-879): the routing policies, security rules, optimizer steps, privacy requirements, experiment configuration and Playground toolbar use the portal's standard controls (switches, checkbox groups, searchable selects, labelled fields, row grid); policy parameters and thresholds are under **Advanced settings**; texts that were fixed English are translated in every language. Every control on those screens has an accessible name, and labels, hints and errors are linked to selects too. Searchable selects work from the keyboard (arrows move, Enter picks without submitting the form, Escape and Tab close); in read-only views **Advanced settings** are shown open so thresholds stay readable. No change to the API, the CLI or saved data.

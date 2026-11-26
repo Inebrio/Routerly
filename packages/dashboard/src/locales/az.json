@@ -238,7 +238,8 @@
         "cheapest": "Ən Ucuz Siyasəti",
         "model-preference": "Model Üstünlüyü Siyasəti",
         "quota-first": "Quota-first siyasəti",
-        "decision": "Qərar siyasəti"
+        "decision": "Qərar siyasəti",
+        "quota-reserve": "Kvota Rezervasiya Siyasəti"
       },
       "descriptions": {
         "context": "Modelləri mövcud kontekst pəncərəsinə əsasən qiymətləndirir. Kontekst pəncərəsi qiymətləndirilən sorğu uzunluğundan kiçik olan modellərə 0 bal verir, bu da kəsilmə xətalarının qarşısını alır.",
@@ -254,7 +255,8 @@
         "semantic-intent": "Embeddinglərdən istifadə edərək sorğunu semantik niyyətə görə təsnif edir, sonra namizəd hovuzunu həmin niyyətə uyğunlaşdırılmış modellərlə məhdudlaşdırır. Əminlikli uyğunluqlar hovuzu sərt filtrləyir; qeyri-müəyyən uyğunluqlar ən yaxşı iki hovuzu birləşdirir; naməlum sorğular bütün namizədləri keçirir.",
         "model-preference": "Müştəri xüsusi model tələb etdikdə (routerly/ada deyil), həmin modelə konfiqurasiya edilə bilən bonus bal verir. Heç bir üstünlük ifadə edilmədikdə, siyasət çəkinir. Siyahıdakı yer üstünlüyün digər siyasətlərə nisbətən nə qədər çəkiyə malik olduğunu idarə edir.",
         "quota-first": "Bağlantısında hələ pulsuz kvota olan modellərə üstünlük verir. Kvota bitdikdə model əsas bal alır və ya yalnız son çarə kimi sınanır.",
-        "decision": "Qərar modeli hər namizədi sorğuya görə qiymətləndirir. Əmin deyilsə və ya cavab vermirsə, siyasət müdaxilə etmir."
+        "decision": "Qərar modeli hər namizədi sorğuya görə qiymətləndirir. Əmin deyilsə və ya cavab vermirsə, siyasət müdaxilə etmir.",
+        "quota-reserve": "Provayder kvotasının son hissəsini prioritet routerlar üçün saxlayır. Rezervdən aşağıda digər routerlar əvvəlcə pay-per-use modellərini, yalnız sonra kvotalı modeli sınayır; model heç vaxt istisna edilmir və heç bir sorğu bloklanmır."
       },
       "selectModel": "Model seçin",
       "context": {
@@ -312,7 +314,8 @@
         "modeModels": "Modellər",
         "model": "Model",
         "timeoutMs": "Ən çox gözləmə (ms)",
-        "minConfidence": "Minimum etibarlılıq"
+        "minConfidence": "Minimum etibarlılıq",
+        "reservePercent": "Rezerv (% kvotadan)"
       },
       "quotaFirst": {
         "onExhausted": "Pulsuz kvota bitdikdə",
@@ -516,7 +519,8 @@
         "windowPacing": "Pəncərə Nizamı",
         "semanticIntent": "Semantik Niyyət",
         "modelPreference": "Model Üstünlüyü",
-        "quotaFirst": "Əvvəlcə kvota"
+        "quotaFirst": "Əvvəlcə kvota",
+        "quotaReserve": "Kvota Rezervi"
       },
       "systemPrompt": "sistem sorğusu",
       "responseText": "cavab mətni",
@@ -653,7 +657,26 @@
         "too_many_candidates": "{{max}} namizəddən çox",
         "no_signal": "heç bir siyasət namizədləri fərqləndirmir"
       },
-      "providerError": "Provayderin cavabı"
+      "providerError": "Provayderin cavabı",
+      "quota": {
+        "sourceMeasured": "Routerly tərəfindən ölçülmüş",
+        "demotesTitle": "Sonuncu köçürülən modellər",
+        "window": "Pəncərə",
+        "noData": "Kvota məlumatı yoxdur",
+        "reserve": "Rezerv",
+        "title": "Kvota rezervi",
+        "source": "Mənbə",
+        "extraCost": "1M token başına əlavə xərc",
+        "kept": "saxlandı",
+        "stale": "keçmiş dəyər",
+        "priceUnknown": "Qiymət məlum deyil",
+        "remaining": "Qalan",
+        "demotesBy": "tarafından",
+        "sourceDeclared": "Deklarasiya olunmuş",
+        "demoted": "sonuncu kimi köçürüldü",
+        "priority": "Prioritet router",
+        "sourceHeader": "Provayder başlığı"
+      }
     },
     "rankingAlgorithm": {
       "title": "Sıralama alqoritmi",
@@ -730,7 +753,19 @@
       "stored": "Saxlanılıb – saxlamaq üçün boş qoyun",
       "add": "Başlıq əlavə et"
     },
-    "notApplicable": "uyğun deyil"
+    "notApplicable": "uyğun deyil",
+    "quotaWindows": {
+      "unified-5h": "5 saatlıq sessiya",
+      "tokens": "Dəqiqədə tokenlər",
+      "weekly": "Həftəlik",
+      "daily": "Gündəlik",
+      "session": "Sessiya",
+      "requests": "Dəqiqədə sorğular",
+      "monthly": "Aylıq",
+      "output-tokens": "Dəqiqədə çıxış tokenləri",
+      "input-tokens": "Dəqiqədə giriş tokenləri",
+      "unified-7d": "Həftəlik (7 gün)"
+    }
   },
   "profile": {
     "header": {
@@ -1874,7 +1909,10 @@
         "saveChanges": "Dəyişiklikləri Saxla",
         "createRouter": "Router Yarat",
         "createOrchestrator": "Orkestrator Yarat",
-        "createPassthrough": "Passthrough Yarat"
+        "createPassthrough": "Passthrough Yarat",
+        "quotaPriorityHint": "Prioritet router Kvota Rezervi siyasətinin rezervindən aşağıda da kvotalı modeldən istifadəyə davam edir; rezervdən aşağıda digər routerlar əvvəlcə pay-per-use modellərini sınayır. Bu, yalnız router həmin siyasətdən istifadə etdikdə önəmlidir.",
+        "quotaPriority": "Kvota prioriteti",
+        "quotaPriorityToggle": "Kvota üçün prioritet router"
       }
     },
     "orchestrator": {

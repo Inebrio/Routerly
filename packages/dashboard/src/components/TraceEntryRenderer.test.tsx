@@ -1429,6 +1429,41 @@ describe('TraceEntryRenderer — nothing folded (ROUT-855)', () => {
   });
 });
 
+describe('TraceEntryRenderer — quota-reserve (ROUT-573)', () => {
+  it('shows source, stale, window, remaining and extra cost of a demoted model; no data for the other', () => {
+    render(
+      <TraceEntryRenderer entry={{
+        message: 'policy:result:quota-reserve',
+        details: { routing: [
+          { model: 'anthropic/sonnet', point: 0.5, quota_source: 'declared', stale: true, window: 'unified-7d', remainingPercent: 10, reservePercent: 20, priority: false, demoted: true, extraCostPerMillion: 18 },
+          { model: 'openai/gpt', point: 0.5 },
+        ] },
+      }} />
+    );
+    expect(screen.getByText('anthropic/sonnet')).toBeTruthy();
+    expect(screen.getByText('moved last')).toBeTruthy();
+    expect(screen.getByText('expired value')).toBeTruthy();
+    expect(screen.getByText('Declared')).toBeTruthy();
+    expect(screen.getByText('Weekly (7 days)')).toBeTruthy();
+    expect(screen.queryByText('unified-7d')).toBeNull();
+    expect(screen.getByText('10 %')).toBeTruthy();
+    expect(screen.getByText('18 USD')).toBeTruthy();
+    expect(screen.getByText('No quota data')).toBeTruthy();
+  });
+
+  it('shows price unknown instead of zero, and the demotes entry', () => {
+    render(
+      <TraceEntryRenderer entry={{ message: 'policy:result:quota-reserve', details: { routing: [{ model: 'm', quota_source: 'measured', window: 'monthly', remainingPercent: 5, reservePercent: 20, demoted: true, extraCostPerMillion: null }] } }} />
+    );
+    expect(screen.getByText('price unknown')).toBeTruthy();
+    expect(screen.getByText('Monthly')).toBeTruthy();
+    cleanup();
+    render(<TraceEntryRenderer entry={{ message: 'router:demotes', details: { demoted: { m: ['quota-reserve'] } } }} />);
+    expect(screen.getByText('Models moved last')).toBeTruthy();
+    expect(screen.getByText(/Quota Reserve/)).toBeTruthy();
+  });
+});
+
 describe('TraceEntryRenderer — ranking decision (ROUT-299)', () => {
   const recap = (decision: Record<string, unknown>) => render(
     <TraceEntryRenderer entry={{ message: 'router:recap', details: { rankingAlgorithm: 'decision-model', decision, final: [{ rank: 1, model: 'a', score: 1 }], policies: [] } }} />,

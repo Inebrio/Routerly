@@ -17,13 +17,14 @@ import { windowPacingPolicy } from './policies/window-pacing.js';
 import { semanticIntentPolicy } from './policies/semantic-intent.js';
 import { modelPreferencePolicy } from './policies/model-preference.js';
 import { quotaFirstPolicy } from './policies/quota-first.js';
+import { quotaReservePolicy } from './policies/quota-reserve.js';
 import { decisionPolicy } from './policies/decision.js';
 import type { PolicyFn, PolicyRoutingEntry } from './policies/types.js';
 import type { TraceEntry } from '@routerly/shared';
 import type { TracePanel } from '../trace/store.js';
 import { CUSTOM_PROFILE_ID, resolveRoutingProfile } from './profiles/store.js';
 import { evaluatePrivacy, isActive, mergeRequirements } from './privacy.js';
-import { RANKING_MAP, resolveRankingAlgorithm } from './ranking/index.js';
+import { RANKING_MAP, resolveRankingAlgorithm, weightedPolicyMean } from './ranking/index.js';
 import { isToolLoopContinuation, recallToolLoopModel } from './routingMemoryStore.js';
 import { callConfigTraceDetails, pickCallConfig, type CallDecision } from './call-config.js';
 import { decideCallConfig } from './call-config-policies.js';
@@ -67,6 +68,7 @@ const POLICY_MAP: Record<string, PolicyFn> = {
   'semantic-intent': semanticIntentPolicy,
   'model-preference': modelPreferencePolicy,
   'quota-first': quotaFirstPolicy,
+  'quota-reserve': quotaReservePolicy,
   decision: decisionPolicy,
 };
 
@@ -553,7 +555,9 @@ export async function routeRequest(
   if (sc.bypass) return withCallConfig(sc.bypass);
   const { scoringCandidates, rankingAlgorithm, successfulResults, scoringIds, policyExcludes, demoteReasons, excludeReasons, failedPolicies, trace: preTrace } = sc;
 
-  const rank = (cands: typeof scoringCandidates) => RANKING_MAP[rankingAlgorithm]({
+  // The decision model (if any) is asked once, on the non-demoted group; the demoted are last-resort
+  // fallbacks ranked with the deterministic default algorithm (no second model call).
+  const rank = (cands: typeof scoringCandidates, algorithm: typeof rankingAlgorithm, withDecision: boolean) => RANKING_MAP[algorithm]({
     scoringCandidates: cands,
     successfulResults,
     selector: profile.selector,
@@ -561,18 +565,24 @@ export async function routeRequest(
       routerId: router.id,
       ...(conversationId !== undefined ? { conversationId } : {}),
     },
-    ...(profile.rankingDecision ? { decision: profile.rankingDecision } : {}),
+    ...(withDecision && profile.rankingDecision ? { decision: profile.rankingDecision } : {}),
     env: { request, router, ...(token ? { token } : {}), ...(traceId ? { traceId } : {}), ...(emit ? { emit } : {}), ...(log ? { log } : {}), ...(privacyExtra ? { privacy: privacyExtra } : {}) },
   });
   // Demoted models are ranked apart and placed after the others: the winner is chosen among the
   // non-demoted ones, the demoted stay as the last fallbacks (all demoted = normal ranking).
   const kept = scoringCandidates.filter(c => !demoteReasons.has(c.model.id));
   const demotedCands = scoringCandidates.filter(c => demoteReasons.has(c.model.id));
-  const first = await rank(kept.length > 0 ? kept : scoringCandidates);
-  const last = kept.length > 0 && demotedCands.length > 0 ? await rank(demotedCands) : undefined;
+  const first = await rank(kept.length > 0 ? kept : scoringCandidates, rankingAlgorithm, true);
+  const last = kept.length > 0 && demotedCands.length > 0 ? await rank(demotedCands, DEFAULT_RANKING_ALGORITHM, false) : undefined;
   const finalCandidates = last ? [...first.models, ...last.models] : first.models;
-  const scored = last ? [...first.scored, ...last.scored] : first.scored;
-  const abstained = first.abstained;
+  // Shown scores after a split: ranked alone, a group of one model makes every policy abstain (0.5 each),
+  // so the recap uses the weighted mean over all candidates; a decision-model answer keeps its own scores.
+  const all = last ? weightedPolicyMean(scoringCandidates.map(c => c.model.id), successfulResults) : undefined;
+  const decided = !!first.decision && !first.decision.defaultApplied;
+  const withAllMean = (list: typeof first.scored) => list.map(s => ({ ...s, score: +(all!.scores.get(s.model) ?? s.score).toFixed(4) }));
+  const scored = last ? [...(decided ? first.scored : withAllMean(first.scored)), ...withAllMean(last.scored)] : first.scored;
+  // Same reason for the abstained list: a policy is abstained only when it cannot tell any candidate apart.
+  const abstained = all && !decided ? all.abstained : first.abstained;
   const rankingDecision = first.decision;
 
   if (abstained.length > 0) {
@@ -581,8 +591,9 @@ export async function routeRequest(
   }
 
   const TIED_TOLERANCE = 0.0001;
-  const topScore = Math.max(0, ...scored.map(c => c.score));
-  const tiedWinners = scored.filter(c => Math.abs(c.score - topScore) < TIED_TOLERANCE);
+  // A tie is among the winner's group only: a demoted model is never tied with the winner.
+  const topScore = Math.max(0, ...first.scored.map(c => c.score));
+  const tiedWinners = first.scored.filter(c => Math.abs(c.score - topScore) < TIED_TOLERANCE);
   const hasTie = tiedWinners.length > 1;
 
   log?.info(

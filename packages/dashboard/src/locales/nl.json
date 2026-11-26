@@ -238,7 +238,8 @@
         "cheapest": "Goedkoopste beleid",
         "model-preference": "Model voorkeurbeleid",
         "quota-first": "Quota-first-beleid",
-        "decision": "Beslissingsbeleid"
+        "decision": "Beslissingsbeleid",
+        "quota-reserve": "Quotareservebeleid"
       },
       "descriptions": {
         "context": "Scores modellen op basis van beschikbare contextvenster. Wijst 0 toe aan modellen waarvan het contextvenster kleiner is dan de geschatte aanvraaglengte, waardoor truncatiefouten worden voorkomen.",
@@ -254,7 +255,8 @@
         "semantic-intent": "Classificeert het verzoek op basis van semantische intentie met behulp van insluitingen, beperkt vervolgens de kandidaatpool tot de modellen die aan die intentie zijn gekoppeld. Zekere overeenkomsten hard-filteren de pool; dubbelzinnige overeenkomsten voegen top-2-pools samen; onbekende verzoeken geven alle kandidaten door.",
         "model-preference": "Wanneer de client een specifiek model aanvraagt (niet routerly/ada), geeft een configureerbare bonuspunten aan dat model. Wanneer geen voorkeur wordt uitgedrukt, onthouden het beleid zich. De positie in de lijst bepaalt hoeveel de voorkeur weegt tegen ander beleid.",
         "quota-first": "Geeft voorrang aan modellen waarvan de verbinding nog gratis tegoed heeft. Is dat op, dan krijgt het model de basisscore of wordt het alleen als laatste redmiddel geprobeerd.",
-        "decision": "Een beslissingsmodel beoordeelt elke kandidaat voor het verzoek. Is het onzeker of antwoordt het niet, dan grijpt het beleid niet in."
+        "decision": "Een beslissingsmodel beoordeelt elke kandidaat voor het verzoek. Is het onzeker of antwoordt het niet, dan grijpt het beleid niet in.",
+        "quota-reserve": "Reserveert het laatste deel van een providerquota voor de prioriteitsrouters. Onder de reserve proberen de andere routers eerst de pay-per-use-modellen en pas daarna het quotagebaseerde model; het model wordt nooit uitgesloten en geen enkel verzoek wordt geblokkeerd."
       },
       "selectModel": "Model selecteren",
       "context": {
@@ -312,7 +314,8 @@
         "modeModels": "Modellen",
         "model": "Model",
         "timeoutMs": "Wacht maximaal (ms)",
-        "minConfidence": "Minimale zekerheid"
+        "minConfidence": "Minimale zekerheid",
+        "reservePercent": "Reserve (percentage van de quota)"
       },
       "quotaFirst": {
         "onExhausted": "Als het gratis quotum op is",
@@ -516,7 +519,8 @@
         "windowPacing": "Vensterplanning",
         "semanticIntent": "Semantische intentie",
         "modelPreference": "Modelvoorkeur",
-        "quotaFirst": "Quotum eerst"
+        "quotaFirst": "Quotum eerst",
+        "quotaReserve": "Quotareserve"
       },
       "systemPrompt": "systeemprompt",
       "responseText": "antwoordtekst",
@@ -653,7 +657,26 @@
         "too_many_candidates": "meer dan {{max}} kandidaten",
         "no_signal": "geen policy onderscheidt de kandidaten"
       },
-      "providerError": "Antwoord van de provider"
+      "providerError": "Antwoord van de provider",
+      "quota": {
+        "sourceMeasured": "Gemeten door Routerly",
+        "demotesTitle": "Modellen verplaatst als laatste",
+        "window": "Periode",
+        "noData": "Geen quota-gegevens",
+        "reserve": "Reserve",
+        "title": "Quotareserve",
+        "source": "Bron",
+        "extraCost": "Extra kosten per 1M tokens",
+        "kept": "behouden",
+        "stale": "verlopen waarde",
+        "priceUnknown": "prijs onbekend",
+        "remaining": "Resterend",
+        "demotesBy": "door",
+        "sourceDeclared": "Opgegeven",
+        "demoted": "als laatste verplaatst",
+        "priority": "Prioriteitsrouter",
+        "sourceHeader": "Provider-koptekst"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking-algoritme",
@@ -730,7 +753,19 @@
       "stored": "Opgeslagen – leeg laten om te behouden",
       "add": "Header toevoegen"
     },
-    "notApplicable": "niet van toepassing"
+    "notApplicable": "niet van toepassing",
+    "quotaWindows": {
+      "unified-5h": "Sessie van 5 uur",
+      "tokens": "Tokens per minuut",
+      "weekly": "Wekelijks",
+      "daily": "Dagelijks",
+      "session": "Sessie",
+      "requests": "Verzoeken per minuut",
+      "monthly": "Maandelijks",
+      "output-tokens": "Uitvoertokens per minuut",
+      "input-tokens": "Invoertokens per minuut",
+      "unified-7d": "Wekelijks (7 dagen)"
+    }
   },
   "profile": {
     "header": {
@@ -1874,7 +1909,10 @@
         "saveChanges": "Wijzigingen opslaan",
         "createRouter": "Router aanmaken",
         "createOrchestrator": "Orchestrator maken",
-        "createPassthrough": "Passthrough maken"
+        "createPassthrough": "Passthrough maken",
+        "quotaPriorityHint": "Een prioriteitsrouter blijft een quotagebaseerd model gebruiken, ook onder de reserve van het beleid Quotareserve; onder de reserve proberen de andere routers eerst de pay-per-use-modellen. Het telt alleen als de router dat beleid gebruikt.",
+        "quotaPriority": "Quota-prioriteit",
+        "quotaPriorityToggle": "Prioriteitsrouter voor de quota"
       }
     },
     "orchestrator": {

@@ -238,7 +238,8 @@
         "cheapest": "Politika nejlevnějšího",
         "model-preference": "Politika preference modelu",
         "quota-first": "Politika quota-first",
-        "decision": "Rozhodovací politika"
+        "decision": "Rozhodovací politika",
+        "quota-reserve": "Politika rezervy kvót"
       },
       "descriptions": {
         "context": "Hodnotí modely na základě dostupného kontextového okna. Přiřadí 0 modelům, jejichž kontextové okno je menší než odhadovaná délka požadavku, čímž se předchází chybám z oříznutí.",
@@ -254,7 +255,8 @@
         "semantic-intent": "Klasifikuje požadavek podle sémantického záměru pomocí embeddingů, poté omezí pool kandidátů na modely mapované na tento záměr. Jisté shody pool tvrdě filtrují; nejednoznačné shody sloučí dva nejlepší pooly; neznámé požadavky propustí všechny kandidáty.",
         "model-preference": "Když klient požaduje konkrétní model (nikoli routerly/ada), udělí tomuto modelu konfigurovatelný bonus ke skóre. Když není vyjádřena žádná preference, politika se zdrží hlasování. Pozice v seznamu určuje, jak velkou váhu má preference oproti ostatním politikám.",
         "quota-first": "Upřednostňuje modely, jejichž připojení má ještě bezplatnou kvótu. Po vyčerpání dostane model základní skóre nebo se zkusí jen jako poslední možnost.",
-        "decision": "Rozhodovací model hodnotí každého kandidáta vzhledem k požadavku. Pokud si není jistý nebo neodpoví, politika nezasahuje."
+        "decision": "Rozhodovací model hodnotí každého kandidáta vzhledem k požadavku. Pokud si není jistý nebo neodpoví, politika nezasahuje.",
+        "quota-reserve": "Vyhrazuje poslední část kvóty poskytovatele pro prioritní routery. Pod rezervou ostatní routery nejprve zkoušejí modely pay-per-use a teprve po nich model s kvótou; model není nikdy vyloučen a žádný požadavek není blokován."
       },
       "selectModel": "Vybrat model",
       "context": {
@@ -312,7 +314,8 @@
         "modeModels": "Modely",
         "model": "Model",
         "timeoutMs": "Čekat maximálně (ms)",
-        "minConfidence": "Minimální jistota"
+        "minConfidence": "Minimální jistota",
+        "reservePercent": "Rezerva (% kvóty)"
       },
       "quotaFirst": {
         "onExhausted": "Když je bezplatná kvóta vyčerpána",
@@ -516,7 +519,8 @@
         "windowPacing": "Řízení oken",
         "semanticIntent": "Sémantický záměr",
         "modelPreference": "Preference modelu",
-        "quotaFirst": "Nejdřív kvóta"
+        "quotaFirst": "Nejdřív kvóta",
+        "quotaReserve": "Kvótová rezerva"
       },
       "systemPrompt": "systémový prompt",
       "responseText": "text odpovědi",
@@ -653,7 +657,26 @@
         "too_many_candidates": "více než {{max}} kandidátů",
         "no_signal": "žádná politika kandidáty nerozlišuje"
       },
-      "providerError": "Odpověď poskytovatele"
+      "providerError": "Odpověď poskytovatele",
+      "quota": {
+        "sourceMeasured": "Měřeno Routerly",
+        "demotesTitle": "Modely posunuté na konec",
+        "window": "Časové okno",
+        "noData": "Žádná data o kvótách",
+        "reserve": "Rezerva",
+        "title": "Kvótová rezerva",
+        "source": "Zdroj",
+        "extraCost": "Další náklady za 1M tokenů",
+        "kept": "Ponecháno",
+        "stale": "Expirovaná hodnota",
+        "priceUnknown": "cena neznámá",
+        "remaining": "Zbývá",
+        "demotesBy": "podle",
+        "sourceDeclared": "Deklarováno",
+        "demoted": "Přesunuto na konec",
+        "priority": "Prioritní router",
+        "sourceHeader": "Hlavička poskytovatele"
+      }
     },
     "rankingAlgorithm": {
       "title": "Algoritmus řazení",
@@ -730,7 +753,19 @@
       "stored": "Uloženo – ponechte prázdné pro zachování",
       "add": "Přidat hlavičku"
     },
-    "notApplicable": "není relevantní"
+    "notApplicable": "není relevantní",
+    "quotaWindows": {
+      "unified-5h": "5hodinová relace",
+      "tokens": "Tokeny za minutu",
+      "weekly": "Týdenní",
+      "daily": "Denní",
+      "session": "Relace",
+      "requests": "Požadavky za minutu",
+      "monthly": "Měsíční",
+      "output-tokens": "Výstupní tokeny za minutu",
+      "input-tokens": "Vstupní tokeny za minutu",
+      "unified-7d": "Týdenní (7 dní)"
+    }
   },
   "profile": {
     "header": {
@@ -1874,7 +1909,10 @@
         "saveChanges": "Uložit změny",
         "createRouter": "Vytvořit router",
         "createOrchestrator": "Vytvořit Orchestrator",
-        "createPassthrough": "Vytvořit Passthrough"
+        "createPassthrough": "Vytvořit Passthrough",
+        "quotaPriorityHint": "Prioritní router dál používá model s kvótou i pod rezervou politiky Kvótová rezerva; pod rezervou ostatní routery nejprve zkoušejí modely pay-per-use. Má význam jen tehdy, když router tuto politiku používá.",
+        "quotaPriority": "Priorita kvót",
+        "quotaPriorityToggle": "Prioritní router pro kvótu"
       }
     },
     "orchestrator": {

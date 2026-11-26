@@ -16389,6 +16389,77 @@ describe('PUT /api/routers/:id — moderationFallback (ROUT-630)', () => {
   })
 })
 
+describe('router quotaPriority and the quota-reserve policy config (ROUT-573)', () => {
+  const call = async (method: 'POST' | 'PUT', payload: unknown, user: Record<string, unknown> = adminUser, stored: Record<string, unknown> = {}) => {
+    setupAdminAuth()
+    if (user !== adminUser) vi.mocked(mockVerifyToken).mockReturnValue({ sub: 'viewer-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [user]
+      if (t === 'roles') return []
+      if (t === 'routers') return method === 'PUT' ? [{ id: 'r1', name: 'R', tokens: [], members: [], models: [], policies: [], ...stored }] : []
+      return []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const res = await app.inject({ method, url: method === 'PUT' ? '/api/routers/r1' : '/api/routers', headers: { ...adminAuthHeaders(), 'content-type': 'application/json' }, payload: JSON.stringify(payload) })
+    await app.close()
+    return res
+  }
+
+  it('POST and PUT persist the boolean; PUT leaves it untouched when omitted', async () => {
+    const created = await call('POST', { name: 'Prio', quotaPriority: true })
+    expect(created.statusCode).toBe(201)
+    expect(created.json().quotaPriority).toBe(true)
+    const on = await call('PUT', { quotaPriority: true })
+    expect(on.json().quotaPriority).toBe(true)
+    expect((await call('PUT', { name: 'R2' })).json().quotaPriority).toBeUndefined()
+  })
+
+  it('rejects a non-boolean with 400 validation_failed on POST and PUT', async () => {
+    for (const m of ['POST', 'PUT'] as const) {
+      const res = await call(m, { name: 'X', quotaPriority: 'yes' })
+      expect(res.statusCode).toBe(400)
+      expect(res.json()).toEqual({ error: 'validation_failed', message: 'Invalid quotaPriority', fields: [{ path: 'quotaPriority', message: 'expected a boolean' }] })
+    }
+  })
+
+  it('rejects quotaPriority true on passthrough and orchestrator routers, which never run routing policies', async () => {
+    const fields = [{ path: 'quotaPriority', message: 'only routers of kind router use routing policies' }]
+    for (const kind of ['passthrough', 'orchestrator']) {
+      const post = await call('POST', { name: 'X', kind, quotaPriority: true })
+      expect(post.statusCode).toBe(400)
+      expect(post.json().fields).toEqual(fields)
+      const put = await call('PUT', { quotaPriority: true }, adminUser, { kind })
+      expect(put.statusCode).toBe(400)
+      expect(put.json().fields).toEqual(fields)
+    }
+    // false is harmless: the dashboard sends the form value for every kind.
+    expect((await call('PUT', { quotaPriority: false }, adminUser, { kind: 'orchestrator' })).statusCode).toBe(200)
+  })
+
+  it('drops a stored quotaPriority when the router leaves kind router', async () => {
+    const res = await call('PUT', { kind: 'orchestrator' }, adminUser, { quotaPriority: true })
+    expect(res.statusCode).toBe(200)
+    expect(res.json().quotaPriority).toBeUndefined()
+    expect((await call('PUT', { name: 'R2' }, adminUser, { quotaPriority: true })).json().quotaPriority).toBe(true)
+  })
+
+  it('returns 403 without router:write', async () => {
+    expect((await call('PUT', { quotaPriority: true }, { ...adminUser, id: 'viewer-id', roleId: 'viewer' })).statusCode).toBe(403)
+  })
+
+  it('accepts a quota-reserve policy and rejects a reservePercent outside 0-100 or not an integer', async () => {
+    const ok = await call('PUT', { policies: [{ type: 'quota-reserve', enabled: true, config: { reservePercent: 20 } }] })
+    expect(ok.statusCode).toBe(200)
+    for (const reservePercent of [101, -1, 12.5, 'x']) {
+      const bad = await call('PUT', { policies: [{ type: 'quota-reserve', enabled: true, config: { reservePercent } }] })
+      expect(bad.statusCode).toBe(400)
+      expect(bad.json().error).toBe('validation_failed')
+      expect(bad.json().fields[0].path).toBe('policies[0].config.reservePercent')
+    }
+  })
+})
+
 // ─── ROUT-439: captured prompt/response text ──────────────────────────────────
 
 describe('trace content capture (ROUT-439)', () => {

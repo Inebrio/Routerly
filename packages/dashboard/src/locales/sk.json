@@ -238,7 +238,8 @@
         "cheapest": "Politika najnižšej ceny",
         "model-preference": "Politika uprednostňovania modelu",
         "quota-first": "Politika quota-first",
-        "decision": "Rozhodovacia politika"
+        "decision": "Rozhodovacia politika",
+        "quota-reserve": "Politika rezervy kvót"
       },
       "descriptions": {
         "context": "Boduje modely na základe dostupného kontextového okna. Prideľuje 0 modelom, ktorých kontextové okno je menšie ako odhadovaná dĺžka požiadavky, čím sa zabráni chybám skracovania.",
@@ -254,7 +255,8 @@
         "semantic-intent": "Klasifikuje požiadavku podľa sémantického zámeru pomocou vkladania, potom obmedzuje pool kandidátov na modely mapované na ten zámer. Istý zhody tvrdý filter pool; neisté zhody spájajú najlepšie 2 poolya; neznáme požiadavky prechádzajú všetci kandidáti.",
         "model-preference": "Keď klient požaduje konkrétny model (nie routerly/ada), udeľuje nastavovateľný bonusový skóre tomuto modelu. Keď nie je vyjadrená žiadna preferencia, politika sa zdržiava. Pozícia v zozname určuje, koľko preferencia váži oproti iným politikám.",
         "quota-first": "Uprednostňuje modely, ktorých pripojenie má ešte bezplatnú kvótu. Po vyčerpaní dostane model základné skóre alebo sa skúsi len ako posledná možnosť.",
-        "decision": "Rozhodovací model hodnotí každého kandidáta vzhľadom na požiadavku. Ak si nie je istý alebo neodpovie, politika nezasahuje."
+        "decision": "Rozhodovací model hodnotí každého kandidáta vzhľadom na požiadavku. Ak si nie je istý alebo neodpovie, politika nezasahuje.",
+        "quota-reserve": "Vyhradzuje poslednú časť kvóty poskytovateľa pre prioritné smerovače. Pod rezervou ostatné smerovače najprv skúšajú modely pay-per-use a až po nich kvótový model; model nie je nikdy vylúčený a žiadna požiadavka nie je blokovaná."
       },
       "selectModel": "Vybrať model",
       "context": {
@@ -312,7 +314,8 @@
         "modeModels": "Modely",
         "model": "Model",
         "timeoutMs": "Čakať maximálne (ms)",
-        "minConfidence": "Minimálna istota"
+        "minConfidence": "Minimálna istota",
+        "reservePercent": "Rezervné percento z kvóty"
       },
       "quotaFirst": {
         "onExhausted": "Keď je bezplatná kvóta vyčerpaná",
@@ -516,7 +519,8 @@
         "windowPacing": "Riadenie okna",
         "semanticIntent": "Sémantický zámer",
         "modelPreference": "Uprednostňovanie modelu",
-        "quotaFirst": "Najprv kvóta"
+        "quotaFirst": "Najprv kvóta",
+        "quotaReserve": "Kvótová rezerva"
       },
       "systemPrompt": "systémová výzva",
       "responseText": "text odpovede",
@@ -653,7 +657,26 @@
         "too_many_candidates": "viac ako {{max}} kandidátov",
         "no_signal": "žiadna politika kandidátov nerozlišuje"
       },
-      "providerError": "Odpoveď poskytovateľa"
+      "providerError": "Odpoveď poskytovateľa",
+      "quota": {
+        "sourceMeasured": "Merané Routerly",
+        "demotesTitle": "Modely presunuté na koniec",
+        "window": "Okno",
+        "noData": "Žiadne údaje o kvótach",
+        "reserve": "Rezerva",
+        "title": "Kvótová rezerva",
+        "source": "Zdroj",
+        "extraCost": "Dodatočné náklady na 1M tokenov",
+        "kept": "zachované",
+        "stale": "Zastaralá hodnota",
+        "priceUnknown": "neznáma cena",
+        "remaining": "Zostáva",
+        "demotesBy": "podľa",
+        "sourceDeclared": "Uvedené",
+        "demoted": "presunuté na koniec",
+        "priority": "Prioritný smerovač",
+        "sourceHeader": "Hlavička poskytovateľa"
+      }
     },
     "rankingAlgorithm": {
       "title": "Algoritmus hodnotenia",
@@ -730,7 +753,19 @@
       "stored": "Uložené – nechajte prázdne na zachovanie",
       "add": "Pridať hlavičku"
     },
-    "notApplicable": "nepoužiteľné"
+    "notApplicable": "nepoužiteľné",
+    "quotaWindows": {
+      "unified-5h": "5-hodinová relácia",
+      "tokens": "Tokeny za minútu",
+      "weekly": "Týždenné",
+      "daily": "Denné",
+      "session": "Relácia",
+      "requests": "Požiadavky za minútu",
+      "monthly": "Mesačné",
+      "output-tokens": "Výstupné tokeny za minútu",
+      "input-tokens": "Vstupné tokeny za minútu",
+      "unified-7d": "Týždenné (7 dní)"
+    }
   },
   "profile": {
     "header": {
@@ -1874,7 +1909,10 @@
         "saveChanges": "Uložiť zmeny",
         "createRouter": "Vytvoriť smerovací modul",
         "createOrchestrator": "Vytvoriť Orchestrator",
-        "createPassthrough": "Vytvoriť Passthrough"
+        "createPassthrough": "Vytvoriť Passthrough",
+        "quotaPriorityHint": "Prioritný smerovač ďalej používa kvótový model aj pod rezervou politiky Kvótová rezerva; pod rezervou ostatné smerovače najprv skúšajú modely pay-per-use. Má to význam, len keď smerovač túto politiku používa.",
+        "quotaPriority": "Priorita kvóty",
+        "quotaPriorityToggle": "Prioritný smerovač pre kvótu"
       }
     },
     "orchestrator": {

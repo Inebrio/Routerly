@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Plus, Trash2, GripVertical, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { CONTEXT_POLICY_DEFAULTS, WINDOW_PACING_DEFAULTS, WINDOW_PACING_KINDS, WINDOW_PACING_RANGES, type ContextPolicyConfig } from '@routerly/shared';
+import { CONTEXT_POLICY_DEFAULTS, WINDOW_PACING_DEFAULTS, WINDOW_PACING_KINDS, WINDOW_PACING_RANGES, QUOTA_RESERVE_DEFAULT_PERCENT, type ContextPolicyConfig } from '@routerly/shared';
 import type { Model, RoutingPolicy } from '../api';
 import { SearchableSelect } from './SearchableSelect';
 import { ModelFallbackList } from './ModelFallbackList';
@@ -20,7 +20,7 @@ export type PolicyItem = RoutingPolicy & {
   internalId: string;
 };
 
-export const ALL_POLICY_TYPES = ['health', 'context', 'capability', 'budget-remaining', 'window-pacing', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference', 'quota-first'] as const;
+export const ALL_POLICY_TYPES = ['health', 'context', 'capability', 'budget-remaining', 'window-pacing', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference', 'quota-first', 'quota-reserve'] as const;
 
 export function policyLabel(t: TFunction, type: string): string {
   return t(`common.routingPolicies.labels.${type}`, { defaultValue: `${type} Policy` });
@@ -725,6 +725,21 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                             placeholder="0.5"
                             value={policy.config?.baseScore ?? ''}
                             onChange={e => updatePolicyConfig(idx, { baseScore: e.target.value === '' ? undefined : Number(e.target.value) })}
+                            onMouseDown={e => e.stopPropagation()}
+                          />)}
+                      </AdvancedSettings>
+                    </div>
+                  )}
+                  {policy.type === 'quota-reserve' && policy.enabled && (
+                    <div style={{ paddingLeft: 30 }}>
+                      <AdvancedSettings testId={`advanced-settings-quota-reserve-${idx}`} forceOpen={policy.config?.reservePercent !== undefined}>
+                        {numberField(t('common.routingPolicies.settings.reservePercent'),
+                          <input
+                            type="number" min={0} max={100} step={1}
+                            className="form-input"
+                            placeholder={String(QUOTA_RESERVE_DEFAULT_PERCENT)}
+                            value={policy.config?.reservePercent ?? ''}
+                            onChange={e => updatePolicyConfig(idx, { reservePercent: e.target.value === '' ? undefined : Math.min(100, Math.max(0, Math.round(Number(e.target.value)))) })}
                             onMouseDown={e => e.stopPropagation()}
                           />)}
                       </AdvancedSettings>

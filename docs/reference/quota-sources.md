@@ -21,7 +21,7 @@ Read it:
 - API `GET /api/connections/{id}/quota` (`connections:read`) returns `{ windows: [...] }`, one entry per window with the fields above plus `stale`. The `measured` entries come from the limits with a `providerWindow` of the connection's models (first limit per window).
 - CLI `routerly connections quota <connection> [--json]`.
 - Dashboard: connection form, "Current readings" under the quota sources (saved connections only).
-- Policies in code: `getConnectionQuotaWindows(connectionId)` in `modules/budget`.
+- Policies in code: `getConnectionQuotaWindows(connectionId)` in `modules/budget`. Consumer: the [`quota-reserve`](../concepts/routing.md#quota-reserve) policy, which counts only windows of kind session, daily, weekly and monthly as quota (not the `rolling` rate-limit ones).
 
 ## Configuration (per connection)
 

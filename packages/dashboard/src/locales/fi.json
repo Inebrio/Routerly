@@ -238,7 +238,8 @@
         "cheapest": "Halvin-käytäntö",
         "model-preference": "Mallimieltymyskäytäntö",
         "quota-first": "Quota-first-käytäntö",
-        "decision": "Päätöskäytäntö"
+        "decision": "Päätöskäytäntö",
+        "quota-reserve": "Kiintiövarauspolitiikka"
       },
       "descriptions": {
         "context": "Pisteyttää mallit käytettävissä olevan kontekstiikkunan perusteella. Antaa pisteen 0 malleille, joiden kontekstiikkuna on pienempi kuin arvioitu pyynnön pituus, mikä estää katkeamisvirheet.",
@@ -254,7 +255,8 @@
         "semantic-intent": "Luokittelee pyynnön semanttisen aikomuksen perusteella upotuksia käyttäen ja rajoittaa ehdokasjoukon tähän aikomukseen kartoitettuihin malleihin. Varmat osumat suodattavat joukon kovin; epäselvät osumat yhdistävät kaksi parasta joukkoa; tuntemattomat pyynnöt läpäisevät kaikki ehdokkaat.",
         "model-preference": "Kun asiakas pyytää tiettyä mallia (ei routerly/ada), myöntää sille säädettävän lisäpisteen. Kun mieltymystä ei ilmaista, käytäntö pidättyy. Sijainti listassa määrittää, kuinka paljon mieltymys painaa muihin käytäntöihin verrattuna.",
         "quota-first": "Suosii malleja, joiden yhteydellä on vielä ilmaista kiintiötä. Kun se loppuu, malli saa peruspistemäärän tai sitä kokeillaan vain viimeisenä keinona.",
-        "decision": "Päätösmalli pisteyttää jokaisen ehdokkaan pyynnön perusteella. Jos se on epävarma tai ei vastaa, käytäntö ei puutu valintaan."
+        "decision": "Päätösmalli pisteyttää jokaisen ehdokkaan pyynnön perusteella. Jos se on epävarma tai ei vastaa, käytäntö ei puutu valintaan.",
+        "quota-reserve": "Varaa palveluntarjoajan kiintiön viimeisen osan prioriteettireitittimille. Varauksen alapuolella muut reitittimet kokeilevat ensin pay-per-use-malleja ja vasta niiden jälkeen kiintiöpohjaista mallia; mallia ei koskaan suljeta pois eikä yhtään pyyntöä estetä."
       },
       "selectModel": "Valitse malli",
       "context": {
@@ -312,7 +314,8 @@
         "modeModels": "Mallit",
         "model": "Malli",
         "timeoutMs": "Odota enintään (ms)",
-        "minConfidence": "Vähimmäisvarmuus"
+        "minConfidence": "Vähimmäisvarmuus",
+        "reservePercent": "Varaus (% kiintiöstä)"
       },
       "quotaFirst": {
         "onExhausted": "Kun ilmainen kiintiö on käytetty",
@@ -516,7 +519,8 @@
         "windowPacing": "Ikkunan tasaus",
         "semanticIntent": "Semanttinen aikomus",
         "modelPreference": "Mallimieltymys",
-        "quotaFirst": "Kiintiö ensin"
+        "quotaFirst": "Kiintiö ensin",
+        "quotaReserve": "Kiintiövaraus"
       },
       "systemPrompt": "järjestelmäkehote",
       "responseText": "vastausteksti",
@@ -653,7 +657,26 @@
         "too_many_candidates": "yli {{max}} ehdokasta",
         "no_signal": "mikään käytäntö ei erota ehdokkaita"
       },
-      "providerError": "Palveluntarjoajan vastaus"
+      "providerError": "Palveluntarjoajan vastaus",
+      "quota": {
+        "sourceMeasured": "Routerly mittaama",
+        "demotesTitle": "Mallit siirretty viimeiseksi",
+        "window": "Ikkuna",
+        "noData": "Ei kiintiötietoja",
+        "reserve": "Varaus",
+        "title": "Kiintiövaraus",
+        "source": "Lähde",
+        "extraCost": "Lisäkustannus per 1M tokenia",
+        "kept": "pidetty",
+        "stale": "vanhentunut arvo",
+        "priceUnknown": "Hinta tuntematon",
+        "remaining": "Jäljellä",
+        "demotesBy": "mukaan",
+        "sourceDeclared": "Ilmoitettu",
+        "demoted": "siirretty viimeiseksi",
+        "priority": "Prioriteettireititin",
+        "sourceHeader": "Tarjoajan otsikko"
+      }
     },
     "rankingAlgorithm": {
       "title": "Sijoitusalgoritmi",
@@ -730,7 +753,19 @@
       "stored": "Tallennettu – jätä tyhjäksi säilyttääksesi",
       "add": "Lisää otsake"
     },
-    "notApplicable": "ei sovellettavissa"
+    "notApplicable": "ei sovellettavissa",
+    "quotaWindows": {
+      "unified-5h": "5 tunnin istunto",
+      "tokens": "Tokenia minuutissa",
+      "weekly": "Viikoittainen",
+      "daily": "Päivittäinen",
+      "session": "Istunto",
+      "requests": "Pyyntöä minuutissa",
+      "monthly": "Kuukausittainen",
+      "output-tokens": "Tulostetokenia minuutissa",
+      "input-tokens": "Syötetokenia minuutissa",
+      "unified-7d": "Viikoittainen (7 päivää)"
+    }
   },
   "profile": {
     "header": {
@@ -1874,7 +1909,10 @@
         "saveChanges": "Tallenna muutokset",
         "createRouter": "Luo reititin",
         "createOrchestrator": "Luo Orkestroija",
-        "createPassthrough": "Luo Passthrough"
+        "createPassthrough": "Luo Passthrough",
+        "quotaPriorityHint": "Prioriteettireititin käyttää kiintiöpohjaista mallia myös Kiintiövaraus-käytännön varauksen alapuolella; varauksen alapuolella muut reitittimet kokeilevat ensin pay-per-use-malleja. Tällä on merkitystä vain, kun reititin käyttää kyseistä käytäntöä.",
+        "quotaPriority": "Kiintiöprioriteetti",
+        "quotaPriorityToggle": "Kiintiöprioriteettireititin"
       }
     },
     "orchestrator": {

@@ -238,7 +238,8 @@
         "cheapest": "Billigste policy",
         "model-preference": "Modellpreferansepolicy",
         "quota-first": "Quota-first-policy",
-        "decision": "Beslutningspolicy"
+        "decision": "Beslutningspolicy",
+        "quota-reserve": "Kvotereserve-policy"
       },
       "descriptions": {
         "context": "Poengsum-modeller basert på tilgjengelig kontekstvindu. Tildeler 0 til modeller hvis kontekstvindu er mindre enn estimert forespørselslengde, for å forhindre avkuttingsfeil.",
@@ -254,7 +255,8 @@
         "semantic-intent": "Klassifiserer forespørselen etter semantisk intensjon ved hjelp av innbygginger, og begrenser deretter kandidatpoolen til modellene som er kartlagt til den intensjonen. Trygge kamper hard-filter poolen; tvetydige kamper slår sammen topp-2-pooler; ukjente forespørsler sender alle kandidater gjennom.",
         "model-preference": "Når klienten ber om en spesifikk modell (ikke routerly/ada), tildeler den en konfigurerbar bonuspoeng til den modellen. Når ingen preferanse er uttrykt, avstår policyen. Posisjon i listen kontrollerer hvor mye preferansen veier mot andre policyer.",
         "quota-first": "Foretrekker modeller hvis tilkobling fortsatt har gratis kvote. Når den er brukt opp, får modellen basispoengsummen eller forsøkes bare som siste utvei.",
-        "decision": "En beslutningsmodell vurderer hver kandidat for forespørselen. Er den usikker eller svarer den ikke, griper ikke policyen inn."
+        "decision": "En beslutningsmodell vurderer hver kandidat for forespørselen. Er den usikker eller svarer den ikke, griper ikke policyen inn.",
+        "quota-reserve": "Reserverer den siste delen av en leverandørkvote for prioritets-routerne. Under reserven prøver de andre routerne pay-per-use-modellene først og den kvotebaserte modellen etterpå; modellen blir aldri utelukket, og ingen forespørsel blokkeres."
       },
       "selectModel": "Velg modell",
       "context": {
@@ -312,7 +314,8 @@
         "modeModels": "Modeller",
         "model": "Modell",
         "timeoutMs": "Vent maks (ms)",
-        "minConfidence": "Minste sikkerhet"
+        "minConfidence": "Minste sikkerhet",
+        "reservePercent": "Reserver (% av kvoten)"
       },
       "quotaFirst": {
         "onExhausted": "Når den gratis kvoten er brukt opp",
@@ -516,7 +519,8 @@
         "windowPacing": "Vinduetempo",
         "semanticIntent": "Semantisk intensjon",
         "modelPreference": "Modellpreferanse",
-        "quotaFirst": "Kvote først"
+        "quotaFirst": "Kvote først",
+        "quotaReserve": "Kvotereserve"
       },
       "systemPrompt": "systemmeldingen",
       "responseText": "svarenekst",
@@ -653,7 +657,26 @@
         "too_many_candidates": "flere enn {{max}} kandidater",
         "no_signal": "ingen policy skiller kandidatene fra hverandre"
       },
-      "providerError": "Leverandørens svar"
+      "providerError": "Leverandørens svar",
+      "quota": {
+        "sourceMeasured": "Målt av Routerly",
+        "demotesTitle": "Modeller flyttet sist",
+        "window": "Tidsvindu",
+        "noData": "Ingen kvotadata",
+        "reserve": "Reservert andel",
+        "title": "Kvotereserve",
+        "source": "Kilde",
+        "extraCost": "Ekstra kostnad per 1M tokens",
+        "kept": "Beholdt",
+        "stale": "utløpt verdi",
+        "priceUnknown": "pris ukjent",
+        "remaining": "Gjenstående",
+        "demotesBy": "av",
+        "sourceDeclared": "Oppgitt",
+        "demoted": "flyttet sist",
+        "priority": "Prioritets-router",
+        "sourceHeader": "Leverandøroverskrift"
+      }
     },
     "rankingAlgorithm": {
       "title": "Rangeringsalgoritme",
@@ -730,7 +753,19 @@
       "stored": "Lagret – la stå tomt for å beholde",
       "add": "Legg til header"
     },
-    "notApplicable": "ikke aktuelt"
+    "notApplicable": "ikke aktuelt",
+    "quotaWindows": {
+      "unified-5h": "5-timers økt",
+      "tokens": "Tokens per minutt",
+      "weekly": "Ukentlig",
+      "daily": "Daglig",
+      "session": "Økt",
+      "requests": "Forespørsler per minutt",
+      "monthly": "Månedlig",
+      "output-tokens": "Utdata-tokens per minutt",
+      "input-tokens": "Inndata-tokens per minutt",
+      "unified-7d": "Ukentlig (7 dager)"
+    }
   },
   "profile": {
     "header": {
@@ -1874,7 +1909,10 @@
         "saveChanges": "Lagre endringer",
         "createRouter": "Opprett ruter",
         "createOrchestrator": "Opprett orkestrator",
-        "createPassthrough": "Opprett passthrough"
+        "createPassthrough": "Opprett passthrough",
+        "quotaPriorityHint": "En prioritets-router fortsetter å bruke en kvotebasert modell også under reserven i policyen Kvotereserve; under reserven prøver de andre routerne pay-per-use-modellene først. Det har bare betydning når routeren bruker den policyen.",
+        "quotaPriority": "Kvotaprioritet",
+        "quotaPriorityToggle": "Prioritets-router for kvoten"
       }
     },
     "orchestrator": {
