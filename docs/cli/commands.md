@@ -2522,11 +2522,17 @@ routerly spend-groups delete team-a
 
 Manage the connected MCP servers of the [MCP gateway](../concepts/mcp-gateway.md) (not the personal tokens of `routerly mcp`). Tools stay off until enabled. Header values are stored encrypted and never printed. Permissions: `mcpgw:read` to list/show, `mcpgw:manage` for the rest. Every upstream address is allowed (LAN, localhost, link-local); only `http` and `https` URLs. A server has no limits and no security profile: limits belong to [gateway secrets](#routerly-mcp-gateway).
 
+`--stdio <command>` creates a [local server](../concepts/mcp-gateway.md#transports): any program on the Routerly machine, with one `--arg` per argument (dashes included) and one `--env NAME=value` per variable. It excludes `--url`, `--header` and `--from-catalog`, and prints the risk notice. In `update`, `--arg` replaces all arguments, `--clear-args` removes them, `--env`/`--remove-env` keep the other stored variables. `list` and `show` print transport and command line.
+
+```bash
+routerly mcp-server add demo --stdio npx --arg -y --arg @modelcontextprotocol/server-everything --env API_TOKEN=abc
+```
+
 ```bash
 routerly mcp-server list [--json]
 routerly mcp-server show <id> [--json]
-routerly mcp-server add <id> [--url <url> | --from-catalog <entry>] [--label <l>] [--header Name=value]... [--timeout-ms <ms>]
-routerly mcp-server update <id> [--label] [--url] [--enable|--disable] [--header Name=value]... [--remove-header Name]...
+routerly mcp-server add <id> [--url <url> | --from-catalog <entry> | --stdio <command>] [--label <l>] [--header Name=value]... [--arg <value>]... [--env NAME=value]... [--timeout-ms <ms>]
+routerly mcp-server update <id> [--label] [--url] [--enable|--disable] [--header Name=value]... [--remove-header Name]... [--stdio <command>] [--arg <value>]... [--clear-args] [--env NAME=value]... [--remove-env NAME]...
 routerly mcp-server remove <id>
 routerly mcp-server discover <id>
 routerly mcp-server test <id>

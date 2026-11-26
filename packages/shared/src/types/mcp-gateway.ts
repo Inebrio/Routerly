@@ -14,14 +14,20 @@ export interface McpGatewayToolConfig {
 export interface McpDiscoveredTool { name: string; description?: string; inputSchema: unknown }
 
 /**
- * An upstream MCP server (Streamable HTTP). `id` is a slug fixed at creation and is
- * the prefix of the tool names clients see: `<id>__<tool>`. Header values are stored
- * encrypted and never returned by the API (`headerNames` only).
+ * An upstream MCP server: Streamable HTTP, or a local stdio process Routerly starts (ROUT-829).
+ * `id` is a slug fixed at creation and is the prefix of the tool names clients see:
+ * `<id>__<tool>`. Header and environment values are stored encrypted and never returned by the
+ * API (names only).
  */
 export interface McpServerConfig {
   id: string;
   label: string;
-  url: string;
+  /** Fixed at creation. */
+  transport: McpTransport;
+  /** `http` only. */
+  url?: string;
+  /** `stdio` only: what to run. */
+  stdio?: McpStdioConfig;
   enabled: boolean;
   /** Stored encrypted (aes-256-gcm); never returned. */
   headers?: Record<string, string>;
@@ -87,8 +93,20 @@ export interface McpCatalogEntry {
   verified: { at: string; how: string; toolsSeen: string[] };
 }
 
-/** What the management API returns: no header values, only their names. */
-export type McpServerView = Omit<McpServerConfig, 'headers'> & { headerNames: string[] };
+export type McpTransport = 'http' | 'stdio';
+
+/** A local process, written as any MCP client writes it: executable, arguments, environment. No shell. */
+export interface McpStdioConfig {
+  command: string;
+  args: string[];
+  /** Stored encrypted; never returned. */
+  env?: Record<string, string>;
+}
+
+export type McpStdioView = Omit<McpStdioConfig, 'env'> & { envNames: string[] };
+
+/** What the management API returns: no header or environment values, only their names. */
+export type McpServerView = Omit<McpServerConfig, 'headers' | 'stdio'> & { headerNames: string[]; stdio?: McpStdioView };
 
 /** Prefix of a gateway secret; it never authenticates anything else. */
 export const MCP_GATEWAY_SECRET_PREFIX = 'sk-rt-mcpgw-';

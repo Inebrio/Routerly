@@ -4283,11 +4283,13 @@
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools"
+      "tools": "Tools",
+      "address": "Adres"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Lokaal"
     },
     "scope": {
       "off": "Off",
@@ -4298,7 +4300,10 @@
       "loadFailed": "Kan de MCP-servers niet laden.",
       "saveFailed": "Kan de MCP-server niet opslaan.",
       "deleteFailed": "Kan de MCP-server niet verwijderen.",
-      "discoverFailed": "De server kon niet worden bereikt."
+      "discoverFailed": "De server kon niet worden bereikt.",
+      "mcp_stdio_unsupported_platform": "Lokale servers zijn niet beschikbaar op Windows.",
+      "envName": "Ongeldige naam: letters, cijfers en _, niet beginnend met een cijfer.",
+      "headerName": "Ongeldige naam: alleen letters, cijfers en streepjes."
     },
     "form": {
       "titleNew": "MCP-server toevoegen",
@@ -4327,13 +4332,27 @@
       "maxResponseHint": "Een langer antwoord van de server wordt geweigerd.",
       "test": "Verbinding testen",
       "testing": "Testen...",
-      "testOk": "De verbinding werkt. Aangeboden tools: {{count}}."
+      "testOk": "De verbinding werkt. Aangeboden tools: {{count}}.",
+      "command": "Opdracht",
+      "commandChanged": "Opdracht gewijzigd: sla op en voer daarna ‘Tools ontdekken’ opnieuw uit.",
+      "envHint": "Waarden worden versleuteld opgeslagen en nooit meer getoond; laat een waarde leeg om die te behouden.",
+      "envName": "Naam van variabele",
+      "envValue": "Waarde van variabele",
+      "noEnv": "Geen omgevingsvariabelen.",
+      "commandHint": "Programma dat op de Routerly-machine draait, bijvoorbeeld npx, node of uvx.",
+      "args": "Argumenten",
+      "argsHint": "Eén veld per argument, precies opgeslagen zoals geschreven (spaties en regeleinden inbegrepen). Geheimen horen in omgevingsvariabelen: argumenten blijven zichtbaar.",
+      "addEnv": "Variabele toevoegen",
+      "addArg": "Argument toevoegen",
+      "argN": "Argument {{n}}",
+      "noArgs": "Geen argumenten."
     },
     "fromCatalog": "Uit de catalogus: {{name}}",
     "sections": {
       "general": "Algemeen",
       "headers": "Headers",
-      "tools": "Tools"
+      "tools": "Tools",
+      "env": "Omgevingsvariabelen"
     },
     "catalog": {
       "title": "Catalogus",
@@ -4343,9 +4362,14 @@
       "custom": "Een andere server",
       "customHint": "Voer zelf het adres in.",
       "propose": "Er worden alleen vermeldingen getoond die bereikbaar en getest zijn. Wil je er een ander voorstellen, open dan een issue in het project.",
-      "applySuggested": "Schakel de voorgestelde tools in"
+      "applySuggested": "Schakel de voorgestelde tools in",
+      "stdio": "Lokale opdracht (stdio)",
+      "stdioHint": "Een programma dat Routerly op zijn eigen machine start."
     },
-    "intro": "De MCP-servers die Routerly namens je cliënten bereikt. Schakel hun tools één voor één in als lees- of schrijftoegang; cliënten bereiken ze via een gateway."
+    "intro": "De MCP-servers die Routerly namens je cliënten bereikt. Schakel hun tools één voor één in als lees- of schrijftoegang; cliënten bereiken ze via een gateway.",
+    "security": {
+      "stdioRisk": "Deze server is een programma dat op de Routerly-machine draait onder dezelfde gebruiker als de service: het kan alles lezen en wijzigen wat die gebruiker kan."
+    }
   },
   "mcpGateway": {
     "title": "MCP Gateway",

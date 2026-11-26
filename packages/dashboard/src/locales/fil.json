@@ -4283,11 +4283,13 @@
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools"
+      "tools": "Tools",
+      "address": "Address"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Lokal"
     },
     "scope": {
       "off": "Off",
@@ -4298,7 +4300,10 @@
       "loadFailed": "Hindi ma-load ang mga MCP server.",
       "saveFailed": "Hindi masave ang MCP server.",
       "deleteFailed": "Hindi maalis ang MCP server.",
-      "discoverFailed": "Hindi maabot ang server."
+      "discoverFailed": "Hindi maabot ang server.",
+      "mcp_stdio_unsupported_platform": "Hindi available ang mga lokal na server sa Windows.",
+      "envName": "Di-wastong pangalan: mga titik, numero at _, hindi nagsisimula sa numero.",
+      "headerName": "Di-wastong pangalan: mga titik, numero at gitling lamang."
     },
     "form": {
       "titleNew": "Magdagdag ng MCP server",
@@ -4327,13 +4332,27 @@
       "maxResponseHint": "Tinatanggihan ang mas mahabang sagot mula sa server.",
       "test": "Subukan ang koneksyon",
       "testing": "Sinusubukan...",
-      "testOk": "Gumagana ang koneksyon. Mga tool na inaalok: {{count}}."
+      "testOk": "Gumagana ang koneksyon. Mga tool na inaalok: {{count}}.",
+      "command": "Command",
+      "commandChanged": "Nagbago ang command: i-save, pagkatapos ay patakbuhin muli ang \"Hanapin ang mga tool\".",
+      "envHint": "Naka-encrypt na iniimbak ang mga halaga at hindi na muling ipinapakita; iwanang blangko ang halaga para mapanatili ito.",
+      "envName": "Pangalan ng variable",
+      "envValue": "Halaga ng variable",
+      "noEnv": "Walang environment variable.",
+      "commandHint": "Programang patatakbuhin sa makina ng Routerly, halimbawa npx, node o uvx.",
+      "args": "Mga argumento",
+      "argsHint": "Isang field bawat argument, sine-save nang eksakto gaya ng pagkakasulat (kasama ang mga espasyo at line break). Ilagay ang mga sikreto sa environment variables: nananatiling nakikita ang mga argument.",
+      "addEnv": "Magdagdag ng variable",
+      "addArg": "Magdagdag ng argument",
+      "argN": "Argument {{n}}",
+      "noArgs": "Walang argument."
     },
     "fromCatalog": "Mula sa katalogo: {{name}}",
     "sections": {
       "general": "Pangkalahatan",
       "headers": "Mga header",
-      "tools": "Mga tool"
+      "tools": "Mga tool",
+      "env": "Mga environment variable"
     },
     "catalog": {
       "title": "Katalogo",
@@ -4343,9 +4362,14 @@
       "custom": "Ibang server",
       "customHint": "Ilagay ang address nang manu-mano.",
       "propose": "Ang nakalista lamang ay mga entry na naabot at nasubukan. Para magmungkahi ng iba, magbukas ng isyu sa proyekto.",
-      "applySuggested": "I-on ang mga mungkahing tool"
+      "applySuggested": "I-on ang mga mungkahing tool",
+      "stdio": "Lokal na command (stdio)",
+      "stdioHint": "Isang program na pinapatakbo ng Routerly sa sarili nitong machine."
     },
-    "intro": "Ang mga MCP server na naaabot ng Routerly para sa iyong mga kliyente. I-on ang kanilang mga tool isa-isa bilang read o write; ina-access ng mga kliyente ang mga ito sa pamamagitan ng gateway."
+    "intro": "Ang mga MCP server na naaabot ng Routerly para sa iyong mga kliyente. I-on ang kanilang mga tool isa-isa bilang read o write; ina-access ng mga kliyente ang mga ito sa pamamagitan ng gateway.",
+    "security": {
+      "stdioRisk": "Ang server na ito ay program na tumatakbo sa machine ng Routerly gamit ang parehong user ng serbisyo: kaya nitong basahin at baguhin ang anumang kaya ng user na iyon."
+    }
   },
   "mcpGateway": {
     "title": "MCP Gateway",

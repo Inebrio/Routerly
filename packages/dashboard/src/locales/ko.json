@@ -4283,11 +4283,13 @@
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools"
+      "tools": "Tools",
+      "address": "주소"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "로컬"
     },
     "scope": {
       "off": "Off",
@@ -4298,7 +4300,10 @@
       "loadFailed": "MCP 서버를 불러올 수 없습니다.",
       "saveFailed": "MCP 서버를 저장할 수 없습니다.",
       "deleteFailed": "MCP 서버를 삭제할 수 없습니다.",
-      "discoverFailed": "서버에 연결할 수 없습니다."
+      "discoverFailed": "서버에 연결할 수 없습니다.",
+      "mcp_stdio_unsupported_platform": "Windows에서는 로컬 서버를 사용할 수 없습니다.",
+      "envName": "잘못된 이름: 문자, 숫자, _만 사용하며 숫자로 시작할 수 없습니다.",
+      "headerName": "잘못된 이름: 문자, 숫자, 하이픈만 사용할 수 있습니다."
     },
     "form": {
       "titleNew": "MCP 서버 추가",
@@ -4327,13 +4332,27 @@
       "maxResponseHint": "서버의 더 긴 응답은 거부됩니다.",
       "test": "연결 테스트",
       "testing": "테스트 중...",
-      "testOk": "연결이 정상입니다. 제공되는 도구: {{count}}."
+      "testOk": "연결이 정상입니다. 제공되는 도구: {{count}}.",
+      "command": "명령",
+      "commandChanged": "명령이 변경되었습니다. 저장한 다음 \"도구 탐색\"을 다시 실행하세요.",
+      "envHint": "값은 암호화되어 저장되며 다시 표시되지 않습니다. 값을 유지하려면 비워 두세요.",
+      "envName": "변수 이름",
+      "envValue": "변수 값",
+      "noEnv": "환경 변수가 없습니다.",
+      "commandHint": "Routerly 컴퓨터에서 실행할 프로그램입니다. 예: npx, node, uvx.",
+      "args": "인수",
+      "argsHint": "인수마다 필드 하나, 입력한 그대로 저장됩니다(공백과 줄바꿈 포함). 비밀 값은 환경 변수에 넣으세요. 인수는 계속 표시됩니다.",
+      "addEnv": "변수 추가",
+      "addArg": "인수 추가",
+      "argN": "인수 {{n}}",
+      "noArgs": "인수가 없습니다."
     },
     "fromCatalog": "카탈로그에서: {{name}}",
     "sections": {
       "general": "일반",
       "headers": "헤더",
-      "tools": "도구"
+      "tools": "도구",
+      "env": "환경 변수"
     },
     "catalog": {
       "title": "카탈로그",
@@ -4343,9 +4362,14 @@
       "custom": "다른 서버",
       "customHint": "주소를 직접 입력하세요.",
       "propose": "접근 및 테스트된 항목만 나열됩니다. 다른 항목을 제안하려면 프로젝트에 이슈를 열어 주세요.",
-      "applySuggested": "제안된 도구 켜기"
+      "applySuggested": "제안된 도구 켜기",
+      "stdio": "로컬 명령 (stdio)",
+      "stdioHint": "Routerly가 자체 머신에서 실행하는 프로그램입니다."
     },
-    "intro": "Routerly가 클라이언트를 대신해 접근하는 MCP 서버들입니다. 각 도구를 읽기 또는 쓰기로 하나씩 활성화하세요. 클라이언트는 게이트웨이를 통해 접근합니다."
+    "intro": "Routerly가 클라이언트를 대신해 접근하는 MCP 서버들입니다. 각 도구를 읽기 또는 쓰기로 하나씩 활성화하세요. 클라이언트는 게이트웨이를 통해 접근합니다.",
+    "security": {
+      "stdioRisk": "이 서버는 Routerly 머신에서 서비스와 동일한 사용자로 실행되는 프로그램입니다. 해당 사용자가 읽고 변경할 수 있는 모든 것을 읽고 변경할 수 있습니다."
+    }
   },
   "mcpGateway": {
     "title": "MCP 게이트웨이",

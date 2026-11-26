@@ -4283,11 +4283,13 @@
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools"
+      "tools": "Tools",
+      "address": "Anwani"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Ya ndani"
     },
     "scope": {
       "off": "Off",
@@ -4298,7 +4300,10 @@
       "loadFailed": "Imeshindikana kupakia seva za MCP.",
       "saveFailed": "Imeshindikana kuhifadhi seva ya MCP.",
       "deleteFailed": "Imeshindikana kuondoa seva ya MCP.",
-      "discoverFailed": "Seva haikupatikana."
+      "discoverFailed": "Seva haikupatikana.",
+      "mcp_stdio_unsupported_platform": "Seva za ndani hazipatikani kwenye Windows.",
+      "envName": "Jina batili: herufi, tarakimu na _, lisianze na tarakimu.",
+      "headerName": "Jina batili: herufi, tarakimu na vistari tu."
     },
     "form": {
       "titleNew": "Ongeza seva ya MCP",
@@ -4327,13 +4332,27 @@
       "maxResponseHint": "Jibu ndefu kutoka kwa seva linakataliwa.",
       "test": "Jaribu muunganisho",
       "testing": "Inajaribu...",
-      "testOk": "Muunganisho unafanya kazi. Zana zilizotolewa: {{count}}."
+      "testOk": "Muunganisho unafanya kazi. Zana zilizotolewa: {{count}}.",
+      "command": "Amri",
+      "commandChanged": "Amri imebadilika: hifadhi, kisha endesha \"Gundua zana\" tena.",
+      "envHint": "Thamani huhifadhiwa zikiwa zimesimbwa na hazionyeshwi tena; acha thamani tupu ili kuibakiza.",
+      "envName": "Jina la kigezo",
+      "envValue": "Thamani ya kigezo",
+      "noEnv": "Hakuna vigezo vya mazingira.",
+      "commandHint": "Programu ya kuendeshwa kwenye mashine ya Routerly, kwa mfano npx, node au uvx.",
+      "args": "Hoja za amri",
+      "argsHint": "Sehemu moja kwa kila hoja, huhifadhiwa kama ilivyoandikwa (pamoja na nafasi na mistari mipya). Siri ziwekwe kwenye vigezo vya mazingira: hoja hubaki zikionekana.",
+      "addEnv": "Ongeza kigezo",
+      "addArg": "Ongeza hoja",
+      "argN": "Hoja {{n}}",
+      "noArgs": "Hakuna hoja."
     },
     "fromCatalog": "Kutoka kwenye katalogi: {{name}}",
     "sections": {
       "general": "Msingi",
       "headers": "Vichwa",
-      "tools": "Zana"
+      "tools": "Zana",
+      "env": "Vigezo vya mazingira"
     },
     "catalog": {
       "title": "Katalogi",
@@ -4343,9 +4362,14 @@
       "custom": "Seva nyingine",
       "customHint": "Ingiza anwani mwenyewe.",
       "propose": "Ni rekodi ambazo zilifikika na kujaribiwa tu ndizo zimetajwa. Ili kupendekeza nyingine, fungua issue kwenye mradi.",
-      "applySuggested": "Washa zana zilizopendekezwa"
+      "applySuggested": "Washa zana zilizopendekezwa",
+      "stdio": "Amri ya ndani (stdio)",
+      "stdioHint": "Programu ambayo Routerly huianzisha kwenye mashine yake yenyewe."
     },
-    "intro": "Seva za MCP ambazo Routerly inawafikia kwa niaba ya wateja wako. Washa zana zao moja baada ya nyingine kama kusoma au kuandika; wateja huzipata kupitia mlango."
+    "intro": "Seva za MCP ambazo Routerly inawafikia kwa niaba ya wateja wako. Washa zana zao moja baada ya nyingine kama kusoma au kuandika; wateja huzipata kupitia mlango.",
+    "security": {
+      "stdioRisk": "Seva hii ni programu inayoendeshwa kwenye mashine ya Routerly kwa mtumiaji yule yule wa huduma: inaweza kusoma na kubadilisha chochote ambacho mtumiaji huyo anaweza."
+    }
   },
   "mcpGateway": {
     "title": "MCP Gateway",

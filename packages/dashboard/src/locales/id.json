@@ -4283,11 +4283,13 @@
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools"
+      "tools": "Tools",
+      "address": "Alamat"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Lokal"
     },
     "scope": {
       "off": "Off",
@@ -4298,7 +4300,10 @@
       "loadFailed": "Tidak dapat memuat server MCP.",
       "saveFailed": "Tidak dapat menyimpan server MCP.",
       "deleteFailed": "Tidak dapat menghapus server MCP.",
-      "discoverFailed": "Server tidak dapat dijangkau."
+      "discoverFailed": "Server tidak dapat dijangkau.",
+      "mcp_stdio_unsupported_platform": "Server lokal tidak tersedia di Windows.",
+      "envName": "Nama tidak valid: huruf, angka, dan _, tidak diawali angka.",
+      "headerName": "Nama tidak valid: hanya huruf, angka, dan tanda hubung."
     },
     "form": {
       "titleNew": "Tambah server MCP",
@@ -4327,13 +4332,27 @@
       "maxResponseHint": "Jawaban yang lebih panjang dari server ditolak.",
       "test": "Uji koneksi",
       "testing": "Menguji...",
-      "testOk": "Koneksi berhasil. Alat tersedia: {{count}}."
+      "testOk": "Koneksi berhasil. Alat tersedia: {{count}}.",
+      "command": "Perintah",
+      "commandChanged": "Perintah berubah: simpan, lalu jalankan \"Temukan tools\" lagi.",
+      "envHint": "Nilai disimpan terenkripsi dan tidak pernah ditampilkan lagi; kosongkan nilai untuk mempertahankannya.",
+      "envName": "Nama variabel",
+      "envValue": "Nilai variabel",
+      "noEnv": "Tidak ada variabel lingkungan.",
+      "commandHint": "Program yang dijalankan di mesin Routerly, misalnya npx, node, atau uvx.",
+      "args": "Argumen",
+      "argsHint": "Satu kolom per argumen, disimpan persis seperti ditulis (termasuk spasi dan baris baru). Rahasia diletakkan di variabel lingkungan: argumen tetap terlihat.",
+      "addEnv": "Tambah variabel",
+      "addArg": "Tambah argumen",
+      "argN": "Argumen {{n}}",
+      "noArgs": "Tidak ada argumen."
     },
     "fromCatalog": "Dari katalog: {{name}}",
     "sections": {
       "general": "Umum",
       "headers": "Header",
-      "tools": "Alat"
+      "tools": "Alat",
+      "env": "Variabel lingkungan"
     },
     "catalog": {
       "title": "Katalog",
@@ -4343,9 +4362,14 @@
       "custom": "Server lain",
       "customHint": "Masukkan alamat sendiri.",
       "propose": "Hanya entri yang dapat dijangkau dan diuji yang tercantum. Untuk mengusulkan entri lain, buka an issue di proyek.",
-      "applySuggested": "Aktifkan alat yang disarankan"
+      "applySuggested": "Aktifkan alat yang disarankan",
+      "stdio": "Perintah lokal (stdio)",
+      "stdioHint": "Program yang dijalankan Routerly di mesinnya sendiri."
     },
-    "intro": "Server MCP yang dijangkau Routerly atas nama klien Anda. Nyalakan alatnya satu per satu sebagai akses baca atau tulis; klien mengaksesnya melalui gerbang."
+    "intro": "Server MCP yang dijangkau Routerly atas nama klien Anda. Nyalakan alatnya satu per satu sebagai akses baca atau tulis; klien mengaksesnya melalui gerbang.",
+    "security": {
+      "stdioRisk": "Server ini adalah program yang berjalan di mesin Routerly dengan pengguna yang sama dengan layanan: ia dapat membaca dan mengubah apa pun yang dapat dilakukan pengguna tersebut."
+    }
   },
   "mcpGateway": {
     "title": "MCP Gateway",

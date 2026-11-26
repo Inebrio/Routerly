@@ -155,3 +155,63 @@ describe('/api/mcp-servers', () => {
     expect(res.json().error).toBe('mcp_server_unreachable')
   })
 })
+
+describe('/api/mcp-servers, local (stdio) servers', () => {
+  const local = () => stored({ transport: 'stdio', url: undefined, headers: undefined, stdio: { command: 'npx', args: ['-y', 'pkg'], env: { TOKEN: 'enc:hunter2' } } })
+  async function send(method: 'GET' | 'POST' | 'PUT', url: string, headers: Record<string, string>, payload?: object) {
+    const app = await buildApp()
+    const res = await app.inject({ method, url, headers, ...(payload ? { payload } : {}) })
+    await app.close()
+    return res
+  }
+  const create = (stdio: object, extra: object = {}) =>
+    send('POST', '/api/mcp-servers', authWith('mcpgw:manage'), { id: 'l', label: 'L', transport: 'stdio', stdio, ...extra })
+
+  it('connects any command with any argument and variable, stores env encrypted and returns names only', async () => {
+    const res = await create({ command: '/opt/x/my-server', args: ['--root', '/'], env: { TOKEN: 'hunter2', NODE_OPTIONS: '--x' } })
+    expect(res.statusCode).toBe(201)
+    expect(written()[0]).toMatchObject({ transport: 'stdio', stdio: { command: '/opt/x/my-server', args: ['--root', '/'], env: { TOKEN: 'enc:hunter2' } } })
+    expect(written()[0]).not.toHaveProperty('url')
+    expect(res.json().stdio).toEqual({ command: '/opt/x/my-server', args: ['--root', '/'], envNames: ['TOKEN', 'NODE_OPTIONS'] })
+    expect(res.body).not.toContain('hunter2')
+  })
+
+  it('needs a command and a usable variable name; a value to keep must exist', async () => {
+    expect((await create({})).json().fields[0].path).toBe('stdio.command')
+    expect((await create({ command: 'x', env: { 'bad name': 'v' } })).statusCode).toBe(400)
+    expect((await create({ command: 'x', env: { TOKEN: null } })).json().fields[0].path).toBe('stdio.env.TOKEN')
+  })
+
+  it('keeps the two transports apart and the transport fixed', async () => {
+    expect((await create({ command: 'x' }, { url: 'https://x.test/mcp' })).json().fields[0].path).toBe('url')
+    expect((await create({ command: 'x' }, { headers: { A: 'b' } })).json().fields[0].path).toBe('headers')
+    const http = await send('POST', '/api/mcp-servers', authWith('mcpgw:manage'), { id: 'h', label: 'H', url: 'https://x.test/mcp', stdio: { command: 'x' } })
+    expect(http.json().fields[0].path).toBe('stdio')
+    const change = await send('PUT', '/api/mcp-servers/demo', authWith('mcpgw:manage', [local()]), { transport: 'http', url: 'https://x.test/mcp' })
+    expect(change.statusCode).toBe(422)
+    expect(change.json().fields[0].path).toBe('transport')
+  })
+
+  it('update changes only what is sent; a null value keeps the stored one', async () => {
+    const res = await send('PUT', '/api/mcp-servers/demo', authWith('mcpgw:manage', [local()]), { stdio: { args: ['other'] } })
+    expect(res.statusCode).toBe(200)
+    expect(written()[0].stdio).toEqual({ command: 'npx', args: ['other'], env: { TOKEN: 'enc:hunter2' } })
+    mockWrite.mockClear()
+    await send('PUT', '/api/mcp-servers/demo', authWith('mcpgw:manage', [local()]), { stdio: { env: { TOKEN: null, NEW: 'v' } } })
+    expect(written()[0].stdio).toEqual({ command: 'npx', args: ['-y', 'pkg'], env: { TOKEN: 'enc:hunter2', NEW: 'enc:v' } })
+  })
+
+  it('needs mcpgw:manage to say what runs, and refuses Windows', async () => {
+    const viewer = await send('POST', '/api/mcp-servers', authWith('mcpgw:read'), { id: 'l', label: 'L', transport: 'stdio', stdio: { command: 'x' } })
+    expect(viewer.statusCode).toBe(403)
+    const real = process.platform
+    Object.defineProperty(process, 'platform', { value: 'win32' })
+    try {
+      const res = await create({ command: 'x' })
+      expect(res.statusCode).toBe(422)
+      expect(res.json().error).toBe('mcp_stdio_unsupported_platform')
+    } finally {
+      Object.defineProperty(process, 'platform', { value: real })
+    }
+  })
+})

@@ -4283,11 +4283,13 @@
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools"
+      "tools": "Tools",
+      "address": "Address"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Local"
     },
     "scope": {
       "off": "Off",
@@ -4298,7 +4300,10 @@
       "loadFailed": "Could not load the MCP servers.",
       "saveFailed": "Could not save the MCP server.",
       "deleteFailed": "Could not remove the MCP server.",
-      "discoverFailed": "The server could not be reached."
+      "discoverFailed": "The server could not be reached.",
+      "mcp_stdio_unsupported_platform": "Local servers are not available on Windows.",
+      "envName": "Invalid name: letters, digits and _, not starting with a digit.",
+      "headerName": "Invalid name: letters, digits and dashes only."
     },
     "form": {
       "titleNew": "Add MCP server",
@@ -4327,13 +4332,27 @@
       "maxResponseHint": "A longer answer from the server is refused.",
       "test": "Test connection",
       "testing": "Testing...",
-      "testOk": "The connection works. Tools offered: {{count}}."
+      "testOk": "The connection works. Tools offered: {{count}}.",
+      "command": "Command",
+      "commandChanged": "Command changed: save, then run Discover tools again.",
+      "envHint": "Values are stored encrypted and never shown again; leave a value empty to keep it.",
+      "envName": "Variable name",
+      "envValue": "Variable value",
+      "noEnv": "No environment variables.",
+      "commandHint": "Program to run on the Routerly machine, for example npx, node or uvx.",
+      "args": "Arguments",
+      "argsHint": "One field per argument, kept exactly as written (spaces and line breaks included). Put secrets in environment variables: arguments stay visible.",
+      "addEnv": "Add variable",
+      "addArg": "Add argument",
+      "argN": "Argument {{n}}",
+      "noArgs": "No arguments."
     },
     "fromCatalog": "From the catalog: {{name}}",
     "sections": {
       "general": "General",
       "headers": "Headers",
-      "tools": "Tools"
+      "tools": "Tools",
+      "env": "Environment variables"
     },
     "catalog": {
       "title": "Catalog",
@@ -4343,9 +4362,14 @@
       "custom": "Another server",
       "customHint": "Enter the address yourself.",
       "propose": "Only entries that were reached and tested are listed. To propose another one, open an issue on the project.",
-      "applySuggested": "Switch on the suggested tools"
+      "applySuggested": "Switch on the suggested tools",
+      "stdio": "Local command (stdio)",
+      "stdioHint": "A program Routerly starts on its own machine."
     },
-    "intro": "The MCP servers Routerly reaches on behalf of your clients. Switch their tools on one by one, as read or write; clients reach them through a gateway."
+    "intro": "The MCP servers Routerly reaches on behalf of your clients. Switch their tools on one by one, as read or write; clients reach them through a gateway.",
+    "security": {
+      "stdioRisk": "This server is a program running on the Routerly machine with the same user as the service: it can read and change whatever that user can."
+    }
   },
   "mcpGateway": {
     "title": "MCP Gateway",

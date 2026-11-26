@@ -4283,11 +4283,13 @@
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools"
+      "tools": "Tools",
+      "address": "Adresse"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Lokal"
     },
     "scope": {
       "off": "Off",
@@ -4298,7 +4300,10 @@
       "loadFailed": "Die MCP-Server konnten nicht geladen werden.",
       "saveFailed": "Der MCP-Server konnte nicht gespeichert werden.",
       "deleteFailed": "Der MCP-Server konnte nicht entfernt werden.",
-      "discoverFailed": "Der Server konnte nicht erreicht werden."
+      "discoverFailed": "Der Server konnte nicht erreicht werden.",
+      "mcp_stdio_unsupported_platform": "Lokale Server sind unter Windows nicht verfügbar.",
+      "envName": "Ungültiger Name: Buchstaben, Ziffern und _, nicht mit einer Ziffer beginnend.",
+      "headerName": "Ungültiger Name: nur Buchstaben, Ziffern und Bindestriche."
     },
     "form": {
       "titleNew": "MCP-Server hinzufügen",
@@ -4327,13 +4332,27 @@
       "maxResponseHint": "Eine längere Antwort des Servers wird abgelehnt.",
       "test": "Verbindung testen",
       "testing": "Teste...",
-      "testOk": "Die Verbindung funktioniert. Verfügbare Tools: {{count}}."
+      "testOk": "Die Verbindung funktioniert. Verfügbare Tools: {{count}}.",
+      "command": "Befehl",
+      "commandChanged": "Befehl geändert: Speichern Sie und führen Sie dann „Tools entdecken“ erneut aus.",
+      "envHint": "Werte werden verschlüsselt gespeichert und nie wieder angezeigt; lassen Sie einen Wert leer, um ihn zu behalten.",
+      "envName": "Variablenname",
+      "envValue": "Variablenwert",
+      "noEnv": "Keine Umgebungsvariablen.",
+      "commandHint": "Programm, das auf dem Routerly-Rechner ausgeführt wird, zum Beispiel npx, node oder uvx.",
+      "args": "Argumente",
+      "argsHint": "Ein Feld pro Argument, genau so gespeichert, wie es geschrieben ist (inklusive Leerzeichen und Zeilenumbrüchen). Geheimnisse gehören in Umgebungsvariablen: Argumente bleiben sichtbar.",
+      "addEnv": "Variable hinzufügen",
+      "addArg": "Argument hinzufügen",
+      "argN": "Argument {{n}}",
+      "noArgs": "Keine Argumente."
     },
     "fromCatalog": "Aus dem Katalog: {{name}}",
     "sections": {
       "general": "Allgemein",
       "headers": "Header",
-      "tools": "Tools"
+      "tools": "Tools",
+      "env": "Umgebungsvariablen"
     },
     "catalog": {
       "title": "Katalog",
@@ -4343,9 +4362,14 @@
       "custom": "Anderer Server",
       "customHint": "Geben Sie die Adresse selbst ein.",
       "propose": "Es werden nur Einträge aufgeführt, die erreicht und getestet wurden. Um einen anderen vorzuschlagen, eröffnen Sie ein Issue im Projekt.",
-      "applySuggested": "Vorgeschlagene Tools aktivieren"
+      "applySuggested": "Vorgeschlagene Tools aktivieren",
+      "stdio": "Lokaler Befehl (stdio)",
+      "stdioHint": "Ein Programm, das Routerly auf dem eigenen Rechner startet."
     },
-    "intro": "Die MCP-Server, auf die Routerly im Auftrag Ihrer Clients zugreift. Schalten Sie deren Tools einzeln ein, als Lese- oder Schreibzugriff; Clients erreichen sie über ein Gateway."
+    "intro": "Die MCP-Server, auf die Routerly im Auftrag Ihrer Clients zugreift. Schalten Sie deren Tools einzeln ein, als Lese- oder Schreibzugriff; Clients erreichen sie über ein Gateway.",
+    "security": {
+      "stdioRisk": "Dieser Server ist ein Programm, das auf dem Routerly-Rechner unter demselben Benutzer wie der Dienst läuft: Es kann alles lesen und ändern, was dieser Benutzer darf."
+    }
   },
   "mcpGateway": {
     "title": "MCP-Gateway",

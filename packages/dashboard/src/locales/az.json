@@ -4282,11 +4282,13 @@
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools"
+      "tools": "Tools",
+      "address": "Ünvan"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Lokal"
     },
     "scope": {
       "off": "Off",
@@ -4297,7 +4299,10 @@
       "loadFailed": "MCP serverlərini yükləmək mümkün olmadı.",
       "saveFailed": "MCP serverini yadda saxlamaq mümkün olmadı.",
       "deleteFailed": "MCP serverini silmək mümkün olmadı.",
-      "discoverFailed": "Serverə qoşulmaq mümkün olmadı."
+      "discoverFailed": "Serverə qoşulmaq mümkün olmadı.",
+      "mcp_stdio_unsupported_platform": "Lokal serverlər Windows-da əlçatan deyil.",
+      "envName": "Yanlış ad: hərflər, rəqəmlər və _, rəqəmlə başlaya bilməz.",
+      "headerName": "Yanlış ad: yalnız hərflər, rəqəmlər və defislər."
     },
     "form": {
       "titleNew": "MCP server əlavə et",
@@ -4326,13 +4331,27 @@
       "maxResponseHint": "Serverdən gələn daha uzun cavab rədd edilir.",
       "test": "Bağlantını sına",
       "testing": "Yoxlanılır...",
-      "testOk": "Əlaqə işləyir. Təklif olunan alətlər: {{count}}."
+      "testOk": "Əlaqə işləyir. Təklif olunan alətlər: {{count}}.",
+      "command": "Əmr",
+      "commandChanged": "Əmr dəyişdi: yadda saxlayın, sonra \"Alətləri aşkarla\" əməliyyatını yenidən işə salın.",
+      "envHint": "Dəyərlər şifrəli saxlanır və bir daha göstərilmir; saxlamaq üçün dəyəri boş buraxın.",
+      "envName": "Dəyişənin adı",
+      "envValue": "Dəyişənin dəyəri",
+      "noEnv": "Mühit dəyişəni yoxdur.",
+      "commandHint": "Routerly maşınında işə salınacaq proqram, məsələn npx, node və ya uvx.",
+      "args": "Arqumentlər",
+      "argsHint": "Hər arqument üçün bir sahə, yazıldığı kimi saxlanılır (boşluqlar və sətir keçidləri daxil). Sirlər mühit dəyişənlərinə yazılır: arqumentlər görünən qalır.",
+      "addEnv": "Dəyişən əlavə et",
+      "addArg": "Arqument əlavə et",
+      "argN": "Arqument {{n}}",
+      "noArgs": "Arqument yoxdur."
     },
     "fromCatalog": "Kataloqdan: {{name}}",
     "sections": {
       "general": "Ümumi",
       "headers": "Başlıqlar",
-      "tools": "Alətlər"
+      "tools": "Alətlər",
+      "env": "Mühit dəyişənləri"
     },
     "catalog": {
       "title": "Kataloq",
@@ -4342,9 +4361,14 @@
       "custom": "Başqa server",
       "customHint": "Ünvanı özünüz daxil edin.",
       "propose": "Yalnız çatılan və test edilmiş qeydlər göstərilir. Başqasını təklif etmək üçün layihədə issue açın.",
-      "applySuggested": "Təklif olunan alətləri aktiv et"
+      "applySuggested": "Təklif olunan alətləri aktiv et",
+      "stdio": "Lokal əmr (stdio)",
+      "stdioHint": "Routerly-nin öz maşınında işə saldığı proqram."
     },
-    "intro": "Routerly-nin müştəriləriniz adından əlaqə qurduğu MCP serverləri. Alətlərini oxuma və yazma olaraq tək-tək aktivləşdirin; müştərilər onlara keçid vasitəsilə çatır."
+    "intro": "Routerly-nin müştəriləriniz adından əlaqə qurduğu MCP serverləri. Alətlərini oxuma və yazma olaraq tək-tək aktivləşdirin; müştərilər onlara keçid vasitəsilə çatır.",
+    "security": {
+      "stdioRisk": "Bu server Routerly maşınında xidmətlə eyni istifadəçi ilə işləyən proqramdır: həmin istifadəçinin oxuya və dəyişə bildiyi hər şeyi oxuya və dəyişə bilər."
+    }
   },
   "mcpGateway": {
     "title": "MCP Gateway",

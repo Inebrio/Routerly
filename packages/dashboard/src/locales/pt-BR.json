@@ -4283,11 +4283,13 @@
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools"
+      "tools": "Tools",
+      "address": "Endereço"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Local"
     },
     "scope": {
       "off": "Off",
@@ -4298,7 +4300,10 @@
       "loadFailed": "Não foi possível carregar os servidores MCP.",
       "saveFailed": "Não foi possível salvar o servidor MCP.",
       "deleteFailed": "Não foi possível remover o servidor MCP.",
-      "discoverFailed": "Não foi possível acessar o servidor."
+      "discoverFailed": "Não foi possível acessar o servidor.",
+      "mcp_stdio_unsupported_platform": "Servidores locais não estão disponíveis no Windows.",
+      "envName": "Nome inválido: letras, dígitos e _, sem começar com dígito.",
+      "headerName": "Nome inválido: apenas letras, dígitos e hifens."
     },
     "form": {
       "titleNew": "Adicionar servidor MCP",
@@ -4327,13 +4332,27 @@
       "maxResponseHint": "Uma resposta maior do servidor será recusada.",
       "test": "Testar conexão",
       "testing": "Testando...",
-      "testOk": "A conexão funciona. Ferramentas oferecidas: {{count}}."
+      "testOk": "A conexão funciona. Ferramentas oferecidas: {{count}}.",
+      "command": "Comando",
+      "commandChanged": "Comando alterado: salve e execute \"Descobrir ferramentas\" novamente.",
+      "envHint": "Os valores são armazenados criptografados e nunca mais são exibidos; deixe um valor vazio para mantê-lo.",
+      "envName": "Nome da variável",
+      "envValue": "Valor da variável",
+      "noEnv": "Nenhuma variável de ambiente.",
+      "commandHint": "Programa executado na máquina do Routerly, por exemplo npx, node ou uvx.",
+      "args": "Argumentos",
+      "argsHint": "Um campo por argumento, salvo exatamente como escrito (espaços e quebras de linha incluídos). Segredos vão nas variáveis de ambiente: os argumentos ficam visíveis.",
+      "addEnv": "Adicionar variável",
+      "addArg": "Adicionar argumento",
+      "argN": "Argumento {{n}}",
+      "noArgs": "Nenhum argumento."
     },
     "fromCatalog": "Do catálogo: {{name}}",
     "sections": {
       "general": "Geral",
       "headers": "Cabeçalhos",
-      "tools": "Ferramentas"
+      "tools": "Ferramentas",
+      "env": "Variáveis de ambiente"
     },
     "catalog": {
       "title": "Catálogo",
@@ -4343,9 +4362,14 @@
       "custom": "Outro servidor",
       "customHint": "Insira o endereço manualmente.",
       "propose": "Só são listadas entradas que foram alcançadas e testadas. Para propor outra, abra uma issue no projeto.",
-      "applySuggested": "Ativar as ferramentas sugeridas"
+      "applySuggested": "Ativar as ferramentas sugeridas",
+      "stdio": "Comando local (stdio)",
+      "stdioHint": "Um programa que o Routerly inicia na própria máquina."
     },
-    "intro": "Os servidores MCP que o Routerly acessa em nome dos seus clientes. Ative as ferramentas deles uma a uma, como leitura ou escrita; os clientes acessam-nas através de um gateway."
+    "intro": "Os servidores MCP que o Routerly acessa em nome dos seus clientes. Ative as ferramentas deles uma a uma, como leitura ou escrita; os clientes acessam-nas através de um gateway.",
+    "security": {
+      "stdioRisk": "Este servidor é um programa executado na máquina do Routerly com o mesmo usuário do serviço: ele pode ler e alterar tudo o que esse usuário puder."
+    }
   },
   "mcpGateway": {
     "title": "Gateway MCP",

@@ -27,11 +27,13 @@ The secret creation page shows the value **once**, with the wiring for the clien
 
 ## Connected servers tab
 
-Table: name and identifier (with *From the catalog: …*), URL, state, tools on. **Add MCP server** opens the **catalog** (verified entries as tiles with *Verified on <date>*, plus *Another server*); picking one pre-fills name, an identifier (a suffix is proposed when taken), URL, the headers to fill with how to get each value. The same entry can be added several times.
+Table: name and identifier (with *From the catalog: …*), Address (URL, or command line), state, tools on. **Add MCP server** opens the **catalog** (verified entries as tiles with *Verified on <date>*, plus *Another server*); picking one pre-fills name, an identifier (a suffix is proposed when taken), URL, the headers to fill with how to get each value. The same entry can be added several times.
 
 ## Server page (`/dashboard/mcp/servers/<id>`)
 
 Sections: **General** (timeout and response cap under **Advanced settings**, closed), **Headers** (values write-only, shown as *Stored*), **Tools** (Off / Read / Write per tool, **Test connection**, **Discover tools**, **Switch on the suggested tools** for catalog servers). A server has no limits and no security profile: limits belong to gateway secrets.
+
+A **local** server (tile **Local command (stdio)** next to *Another server*) has, in General, a warning that it runs on the Routerly machine, **Command** and **Arguments** (one field per argument, **Add argument**; each is saved exactly as written, spaces and line breaks included); **Environment variables** instead of Headers (name and write-only value). In the list the **Address** column shows its command line with the badge **Local**.
 
 ## Usage
 

@@ -4283,11 +4283,13 @@
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools"
+      "tools": "Tools",
+      "address": "地址"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "本地"
     },
     "scope": {
       "off": "Off",
@@ -4298,7 +4300,10 @@
       "loadFailed": "无法加载 MCP 服务器。",
       "saveFailed": "无法保存 MCP 服务器。",
       "deleteFailed": "无法移除 MCP 服务器。",
-      "discoverFailed": "无法连接到服务器。"
+      "discoverFailed": "无法连接到服务器。",
+      "mcp_stdio_unsupported_platform": "Windows 上不支持本地服务器。",
+      "envName": "名称无效:仅限字母、数字和 _,且不能以数字开头。",
+      "headerName": "名称无效:仅限字母、数字和连字符。"
     },
     "form": {
       "titleNew": "添加 MCP 服务器",
@@ -4327,13 +4332,27 @@
       "maxResponseHint": "来自服务器的更长响应将被拒绝。",
       "test": "测试连接",
       "testing": "测试中...",
-      "testOk": "连接正常。提供的工具：{{count}}。"
+      "testOk": "连接正常。提供的工具：{{count}}。",
+      "command": "命令",
+      "commandChanged": "命令已更改：请保存，然后重新运行“发现工具”。",
+      "envHint": "值会加密存储且不再显示；留空则保留原值。",
+      "envName": "变量名",
+      "envValue": "变量值",
+      "noEnv": "没有环境变量。",
+      "commandHint": "在 Routerly 所在机器上运行的程序，例如 npx、node 或 uvx。",
+      "args": "参数",
+      "argsHint": "每个参数一个字段,按原样保存(包括空格和换行)。机密请放在环境变量中:参数始终可见。",
+      "addEnv": "添加变量",
+      "addArg": "添加参数",
+      "argN": "参数 {{n}}",
+      "noArgs": "没有参数。"
     },
     "fromCatalog": "来自目录：{{name}}",
     "sections": {
       "general": "常规",
       "headers": "头部",
-      "tools": "工具"
+      "tools": "工具",
+      "env": "环境变量"
     },
     "catalog": {
       "title": "目录",
@@ -4343,9 +4362,14 @@
       "custom": "其他服务器",
       "customHint": "手动输入地址。",
       "propose": "仅列出已可访问并测试过的条目。要提议其它条目，请在项目中提交 issue。",
-      "applySuggested": "启用建议的工具"
+      "applySuggested": "启用建议的工具",
+      "stdio": "本地命令 (stdio)",
+      "stdioHint": "由 Routerly 在其自身机器上启动的程序。"
     },
-    "intro": "这些是 Routerly 代表您的客户端访问的 MCP 服务器。将它们的工具逐一开启为读取或写入；客户端通过网关访问这些服务器。"
+    "intro": "这些是 Routerly 代表您的客户端访问的 MCP 服务器。将它们的工具逐一开启为读取或写入；客户端通过网关访问这些服务器。",
+    "security": {
+      "stdioRisk": "此服务器是在 Routerly 机器上以与服务相同的用户运行的程序：该用户能读取和修改的内容，它都可以。"
+    }
   },
   "mcpGateway": {
     "title": "MCP 网关",
