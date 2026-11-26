@@ -6,7 +6,7 @@
  * It writes nothing in the Routerly configuration and never renews an OAuth token.
  *
  *   npm run verify:catalog --workspace=packages/service -- --catalog <providers.json> --credentials <json provider→file>
- *     [--provider p,q] [--prices <official.json>] [--registry <verified.json>] [--write <catalog-to-publish.json>]
+ *     [--provider p,q] [--prices <official.json>] [--registry <registry.json>] [--write <catalog-to-publish.json>]
  *     [--report <prefix>]
  *
  * A stamp in the catalog written by `--write` comes only from the resulting registry: every `verified` of the input is
@@ -16,13 +16,34 @@
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { modelKind, type ModelInstance, type ModelTestResult, type ProviderConnection, type EffectiveModel } from '@routerly/shared';
+import { modelKind, type ModelInstance, type ModelTestResult, type ProviderConnection, type EffectiveModel, type ModelKind } from '@routerly/shared';
 import { resolveEffectiveModel } from '../modules/provider/resolve.js';
 import { testModelConfig } from '../modules/provider/model-test.js';
 import { mapLimit } from '../lib/map-limit.js';
-import type { ProviderCatalog, ProviderRegistry, VerificationRecord } from '../modules/catalog/fetcher.js';
+import type { ProviderCatalog } from '../modules/catalog/fetcher.js';
 
 type Entry = ProviderCatalog[string]['models'][number];
+
+/**
+ * What a verification run measured for one model (ROUT-870). The stamp is valid only for these values:
+ * it applies to a catalog entry of the same type and the same prices, never to anything else.
+ */
+export interface VerificationRecord {
+  at: string;
+  how: string[];
+  kind: ModelKind;
+  inputPerMillion: number;
+  outputPerMillion: number;
+  /** URL of the official price list the prices were read from. */
+  priceSource: string;
+  /** Day the price was last read on that page (absent on records written before ROUT-884). */
+  priceRead?: string;
+}
+export interface ProviderRegistry {
+  verified: Record<string, VerificationRecord>;
+  /** Models the provider no longer serves: 404 on a real call AND absent from the provider's own list. */
+  removed: Record<string, { at: string; reason: string }>;
+}
 export type Registry = Record<string, ProviderRegistry>;
 /** Facts read on the provider's official list: `source` is the URL of the page, `at` the day it was read. */
 export type OfficialPrices = Record<string, Record<string, { input: number; output: number; source: string; at?: string; read?: string }>>;
@@ -228,7 +249,7 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<void
     registry: { type: 'string' }, write: { type: 'string' }, report: { type: 'string' },
   } });
   if (!a.catalog || !a.credentials) {
-    process.stderr.write('Usage: verify:catalog --catalog <providers.json> --credentials <json provider→file> [--provider p,q] [--prices file] [--registry verified.json] [--write file] [--report prefix]\n');
+    process.stderr.write('Usage: verify:catalog --catalog <providers.json> --credentials <json provider→file> [--provider p,q] [--prices file] [--registry registry.json] [--write file] [--report prefix]\n');
     process.exit(2);
   }
   const files = readJson<Record<string, string>>(a.credentials);
