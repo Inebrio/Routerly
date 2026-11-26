@@ -47,7 +47,7 @@ const points = (out: { routing: { model: string; point: number }[] }) => out.rou
 
 beforeEach(() => {
   vi.clearAllMocks()
-  vi.mocked(listEffectiveModels).mockResolvedValue([decisionModel('jev'), decisionModel('jev2'), chat('a')])
+  vi.mocked(listEffectiveModels).mockResolvedValue([decisionModel('jev'), decisionModel('jev2'), chat('a')] as never)
 })
 
 describe('decision policy, models mode', () => {
