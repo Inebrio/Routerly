@@ -253,17 +253,6 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ moderationFallback: true })));
   });
 
-  it('saves the requested-model toggle (ROUT-693)', async () => {
-    renderTab();
-    await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
-    await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
-    const sw = await screen.findByRole('switch', { name: /Always use the model the client chose/i });
-    expect((sw as HTMLInputElement).checked).toBe(false);
-    await userEvent.click(sw);
-    await userEvent.click(screen.getByRole('button', { name: /Save Changes/i }));
-    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ honorRequestedModel: true })));
-  });
-
   it('saves the tool-loop toggle (ROUT-764)', async () => {
     const { setRouter } = renderTab();
     await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));

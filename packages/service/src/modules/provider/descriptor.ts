@@ -12,7 +12,7 @@ export interface CompatProfile {
   /**
    * The provider wants the previous assistant turn's reasoning back in `field` (ROUT-704): it is restored
    * from what the gateway remembered. If it is still missing and the provider rejects that (`disableWith`
-   * set), and the client chose no reasoning mode (`clientFields` all unset), `disableWith` is merged in.
+   * set), and the client asked for no reasoning mode (`clientFields` all unset), `disableWith` is merged in.
    */
   reasoningPassback?: { field: string; clientFields: string[]; disableWith?: Record<string, unknown> };
   /**

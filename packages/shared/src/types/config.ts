@@ -1487,13 +1487,6 @@ export interface RouterConfig {
    */
   moderationFallback?: boolean;
   /**
-   * Serve the model named in the request when it is a model of this router (id `provider/model`),
-   * instead of letting the routing policies choose; a name that is not a model of this router
-   * is answered 404. `routerly/ada` or no model keeps automatic routing. Off by default.
-   * For clients that show a model picker (Claude Desktop Cowork).
-   */
-  honorRequestedModel?: boolean;
-  /**
    * When the request continues a tool-call loop (last message is a tool result), serve the model
    * chosen at the first round of the turn without scoring again. Off by default.
    */
