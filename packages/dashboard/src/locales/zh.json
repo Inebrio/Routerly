@@ -528,7 +528,21 @@
         "unavailable": "决策模型未返回答案（{{message}}）",
         "uncertain": "决策模型不够确定（置信度 {{confidence}}%）",
         "skipped": "未询问决策模型（{{message}}）"
-      }
+      },
+      "decisionCode": {
+        "no_model": "未配置决策模型",
+        "not_found": "未找到模型",
+        "not_decision_model": "该模型不是决策模型",
+        "privacy_ineligible": "因隐私要求被排除",
+        "timeout": "已超时",
+        "unreachable": "无法连接服务",
+        "upstream_error": "提供商返回了错误",
+        "unusable_answer": "无法使用该回答",
+        "few_candidates": "候选少于两个，无需裁决",
+        "too_many_candidates": "候选超过 {{max}} 个",
+        "no_signal": "没有策略能区分这些候选"
+      },
+      "providerError": "提供商的回答"
     },
     "rankingAlgorithm": {
       "title": "排名算法",

@@ -528,7 +528,21 @@
         "unavailable": "نموذج القرار لم يرد ({{message}})",
         "uncertain": "كان نموذج القرار غير متأكد بدرجة كافية (الثقة {{confidence}}%)",
         "skipped": "لم يُستشر نموذج القرار ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "لم يُهيّأ أي نموذج قرار",
+        "not_found": "النموذج غير موجود",
+        "not_decision_model": "النموذج ليس نموذج قرار",
+        "privacy_ineligible": "مستبعد بموجب متطلبات الخصوصية",
+        "timeout": "انتهت المهلة",
+        "unreachable": "تعذّر الوصول إلى الخدمة",
+        "upstream_error": "ردّ المزوّد بخطأ",
+        "unusable_answer": "تعذّر استخدام الإجابة",
+        "few_candidates": "أقل من مرشحَين، لا شيء للمفاضلة",
+        "too_many_candidates": "أكثر من {{max}} مرشحين",
+        "no_signal": "لا توجد سياسة تميّز بين المرشحين"
+      },
+      "providerError": "ردّ المزوّد"
     },
     "rankingAlgorithm": {
       "title": "خوارزمية الترتيب",

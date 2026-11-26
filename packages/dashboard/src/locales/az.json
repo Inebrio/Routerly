@@ -528,7 +528,21 @@
         "unavailable": "qərar modeli cavab vermədi ({{message}})",
         "uncertain": "qərar modeli çox əmin deyildi (etibar {{confidence}}%)",
         "skipped": "qərar modelinə müraciət edilmədi ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "konfiqurasiya edilmiş qərar modeli yoxdur",
+        "not_found": "model tapılmadı",
+        "not_decision_model": "model qərar modeli deyil",
+        "privacy_ineligible": "məxfilik tələbləri ilə istisna edildi",
+        "timeout": "vaxt limiti bitdi",
+        "unreachable": "xidmət əlçatan deyil",
+        "upstream_error": "provayder xəta ilə cavab verdi",
+        "unusable_answer": "cavabdan istifadə etmək mümkün olmadı",
+        "few_candidates": "ikidən az namizəd, qərar veriləcək bir şey yoxdur",
+        "too_many_candidates": "{{max}} namizəddən çox",
+        "no_signal": "heç bir siyasət namizədləri fərqləndirmir"
+      },
+      "providerError": "Provayderin cavabı"
     },
     "rankingAlgorithm": {
       "title": "Sıralama alqoritmi",

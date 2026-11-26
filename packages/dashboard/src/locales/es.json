@@ -528,7 +528,21 @@
         "unavailable": "el modelo de decisión no respondió ({{message}})",
         "uncertain": "el modelo de decisión tenía demasiada incertidumbre (confianza {{confidence}}%)",
         "skipped": "no se consultó al modelo de decisión ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "ningún modelo de decisión configurado",
+        "not_found": "modelo no encontrado",
+        "not_decision_model": "el modelo no es un modelo de decisión",
+        "privacy_ineligible": "excluido por los requisitos de privacidad",
+        "timeout": "tiempo agotado",
+        "unreachable": "servicio inaccesible",
+        "upstream_error": "el proveedor respondió con un error",
+        "unusable_answer": "la respuesta no se pudo usar",
+        "few_candidates": "menos de dos candidatos, nada que arbitrar",
+        "too_many_candidates": "más de {{max}} candidatos",
+        "no_signal": "ninguna política distingue a los candidatos"
+      },
+      "providerError": "Respuesta del proveedor"
     },
     "rankingAlgorithm": {
       "title": "Algoritmo de clasificación",

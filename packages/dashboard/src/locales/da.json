@@ -528,7 +528,21 @@
         "unavailable": "beslutningsmodellen svarede ikke ({{message}})",
         "uncertain": "beslutningsmodellen var for usikker (konfidens {{confidence}}%)",
         "skipped": "beslutningsmodellen blev ikke spurgt ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "ingen beslutningsmodel konfigureret",
+        "not_found": "model ikke fundet",
+        "not_decision_model": "modellen er ikke en beslutningsmodel",
+        "privacy_ineligible": "udelukket af privatlivskravene",
+        "timeout": "tidsgrænse nået",
+        "unreachable": "tjenesten kan ikke nås",
+        "upstream_error": "udbyderen svarede med en fejl",
+        "unusable_answer": "svaret kunne ikke bruges",
+        "few_candidates": "færre end to kandidater, intet at afgøre",
+        "too_many_candidates": "flere end {{max}} kandidater",
+        "no_signal": "ingen politik skelner mellem kandidaterne"
+      },
+      "providerError": "Udbyderens svar"
     },
     "rankingAlgorithm": {
       "title": "Rangeringsalgoritme",

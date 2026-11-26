@@ -528,7 +528,21 @@
         "unavailable": "mfano wa maamuzi haukujibu ({{message}})",
         "uncertain": "mfano wa maamuzi haukuwa na uhakika wa kutosha (uhakika {{confidence}}%)",
         "skipped": "modeli ya maamuzi haikuulizwa ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "hakuna modeli ya maamuzi iliyosanidiwa",
+        "not_found": "modeli haikupatikana",
+        "not_decision_model": "modeli hii si modeli ya maamuzi",
+        "privacy_ineligible": "imeondolewa na masharti ya faragha",
+        "timeout": "muda umeisha",
+        "unreachable": "huduma haipatikani",
+        "upstream_error": "mtoa huduma amejibu kwa hitilafu",
+        "unusable_answer": "jibu halikuweza kutumika",
+        "few_candidates": "chini ya wagombea wawili, hakuna cha kuamua",
+        "too_many_candidates": "zaidi ya wagombea {{max}}",
+        "no_signal": "hakuna sera inayowatofautisha wagombea"
+      },
+      "providerError": "Jibu la mtoa huduma"
     },
     "rankingAlgorithm": {
       "title": "Algoriti ya upangaji",

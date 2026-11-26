@@ -528,7 +528,21 @@
         "unavailable": "mô hình quyết định không trả lời ({{message}})",
         "uncertain": "mô hình quyết định không đủ chắc chắn (độ tin cậy {{confidence}}%)",
         "skipped": "không hỏi mô hình quyết định ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "chưa cấu hình mô hình quyết định nào",
+        "not_found": "không tìm thấy mô hình",
+        "not_decision_model": "mô hình này không phải mô hình quyết định",
+        "privacy_ineligible": "bị loại theo yêu cầu quyền riêng tư",
+        "timeout": "đã hết thời gian chờ",
+        "unreachable": "không thể kết nối dịch vụ",
+        "upstream_error": "nhà cung cấp trả về lỗi",
+        "unusable_answer": "không thể dùng câu trả lời",
+        "few_candidates": "ít hơn hai ứng viên, không có gì để phân xử",
+        "too_many_candidates": "hơn {{max}} ứng viên",
+        "no_signal": "không chính sách nào phân biệt được các ứng viên"
+      },
+      "providerError": "Phản hồi của nhà cung cấp"
     },
     "rankingAlgorithm": {
       "title": "Thuật toán xếp hạng",

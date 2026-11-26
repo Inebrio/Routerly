@@ -528,7 +528,21 @@
         "unavailable": "päätösmalli ei vastannut ({{message}})",
         "uncertain": "päätösmalli oli liian epävarma (luottamus {{confidence}}%)",
         "skipped": "päätösmallilta ei kysytty ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "päätösmallia ei ole määritetty",
+        "not_found": "mallia ei löytynyt",
+        "not_decision_model": "malli ei ole päätösmalli",
+        "privacy_ineligible": "yksityisyysvaatimukset sulkivat pois",
+        "timeout": "aikaraja ylittyi",
+        "unreachable": "palveluun ei saada yhteyttä",
+        "upstream_error": "palveluntarjoaja vastasi virheellä",
+        "unusable_answer": "vastausta ei voitu käyttää",
+        "few_candidates": "alle kaksi ehdokasta, ei ratkaistavaa",
+        "too_many_candidates": "yli {{max}} ehdokasta",
+        "no_signal": "mikään käytäntö ei erota ehdokkaita"
+      },
+      "providerError": "Palveluntarjoajan vastaus"
     },
     "rankingAlgorithm": {
       "title": "Sijoitusalgoritmi",

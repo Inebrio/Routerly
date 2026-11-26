@@ -528,7 +528,21 @@
         "unavailable": "karar modeli yanıt vermedi ({{message}})",
         "uncertain": "karar modeli çok güvensizdi (güven {{confidence}}%)",
         "skipped": "karar modeline sorulmadı ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "yapılandırılmış karar modeli yok",
+        "not_found": "model bulunamadı",
+        "not_decision_model": "model bir karar modeli değil",
+        "privacy_ineligible": "gizlilik gereksinimleri nedeniyle hariç tutuldu",
+        "timeout": "zaman sınırı aşıldı",
+        "unreachable": "hizmete ulaşılamıyor",
+        "upstream_error": "sağlayıcı bir hatayla yanıt verdi",
+        "unusable_answer": "yanıt kullanılamadı",
+        "few_candidates": "ikiden az aday, karar verilecek bir şey yok",
+        "too_many_candidates": "{{max}} adaydan fazla",
+        "no_signal": "hiçbir politika adayları ayırt etmiyor"
+      },
+      "providerError": "Sağlayıcı yanıtı"
     },
     "rankingAlgorithm": {
       "title": "Sıralama algoritması",

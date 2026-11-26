@@ -528,7 +528,21 @@
         "unavailable": "hindi sumagot ang modelo ng desisyon ({{message}})",
         "uncertain": "masyadong hindi tiyak ang modelo ng desisyon (kumpiyansa {{confidence}}%)",
         "skipped": "hindi tinanong ang decision model ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "walang naka-configure na decision model",
+        "not_found": "hindi nahanap ang model",
+        "not_decision_model": "hindi decision model ang model na ito",
+        "privacy_ineligible": "hindi isinama dahil sa mga kinakailangan sa privacy",
+        "timeout": "naubos ang oras",
+        "unreachable": "hindi maabot ang serbisyo",
+        "upstream_error": "sumagot ang provider nang may error",
+        "unusable_answer": "hindi magamit ang sagot",
+        "few_candidates": "kulang sa dalawang kandidato, walang pagpapasyahan",
+        "too_many_candidates": "higit sa {{max}} na kandidato",
+        "no_signal": "walang patakarang nagpapaiba sa mga kandidato"
+      },
+      "providerError": "Sagot ng provider"
     },
     "rankingAlgorithm": {
       "title": "Algorithm ng pagraranggo",

@@ -528,7 +528,21 @@
         "unavailable": "het beslissingsmodel gaf geen antwoord ({{message}})",
         "uncertain": "het beslissingsmodel was te onzeker (vertrouwen {{confidence}}%)",
         "skipped": "het beslismodel is niet geraadpleegd ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "geen beslissingsmodel geconfigureerd",
+        "not_found": "model niet gevonden",
+        "not_decision_model": "het model is geen beslissingsmodel",
+        "privacy_ineligible": "uitgesloten door de privacyvereisten",
+        "timeout": "tijdslimiet bereikt",
+        "unreachable": "dienst niet bereikbaar",
+        "upstream_error": "de provider antwoordde met een fout",
+        "unusable_answer": "het antwoord was niet bruikbaar",
+        "few_candidates": "minder dan twee kandidaten, niets te beslissen",
+        "too_many_candidates": "meer dan {{max}} kandidaten",
+        "no_signal": "geen policy onderscheidt de kandidaten"
+      },
+      "providerError": "Antwoord van de provider"
     },
     "rankingAlgorithm": {
       "title": "Ranking-algoritme",

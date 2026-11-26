@@ -5,9 +5,24 @@ import { CallSettingsText, CallSkippedText } from './CallConfigEditor';
 
 import { privacyRequirementsText } from './PrivacyRequirementsEditor';
 
-/** A network failure of the decision service as the raw runtime message ("fetch failed", ECONNREFUSED...) is not for the operator. */
+/**
+ * Words for why a decision model gave no usable answer (ROUT-299): the service sends a code, the raw runtime or
+ * provider message is never the operator's text. A record written before the code existed falls back on its message.
+ */
 const NETWORK_ERROR = /fetch failed|failed to fetch|econn|enotfound|eai_again|etimedout|socket|network/i;
-const decisionErrorText = (t: TFunction, message: string): string => (NETWORK_ERROR.test(message) ? t('models.table.test.code.unreachable') : message);
+const TIMEOUT_ERROR = /timeout|timed out|aborted/i;
+const decisionCauseText = (t: TFunction, code: unknown, message: unknown, max?: unknown): string => {
+  const raw = String(message ?? '');
+  const known = typeof code === 'string' ? code : NETWORK_ERROR.test(raw) ? 'unreachable' : TIMEOUT_ERROR.test(raw) ? 'timeout' : '';
+  return known ? t(`common.trace.decisionCode.${known}`, { defaultValue: raw, max }) : raw;
+};
+/** One model tried, as "model (status: cause)"; a timeout's status already says it all. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped trace payload
+const decisionAttemptText = (t: TFunction, a: any): string => {
+  const status = t(`callConfig.trace.attemptStatus.${String(a.status)}`);
+  const cause = a.status === 'timeout' || (!a.code && !a.reason) ? '' : decisionCauseText(t, a.code, a.reason);
+  return `${String(a.model)} (${status}${cause ? `: ${cause}` : ''})`;
+};
 
 /**
  * TraceEntryRenderer
@@ -428,13 +443,13 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               style={{ fontSize: '0.8rem', color: e.details.decision.defaultApplied ? '#fbbf24' : 'var(--text-secondary)' }}
             >
               {e.details.decision.defaultApplied
-                ? t('common.trace.decisionDefault', { reason: t(`common.trace.decisionReason.${e.details.decision.reason}`, { defaultValue: '', message: decisionErrorText(t, e.details.decision.message ?? ''), confidence: Math.round((e.details.decision.confidence ?? 0) * 100) }) })
+                ? t('common.trace.decisionDefault', { reason: t(`common.trace.decisionReason.${e.details.decision.reason}`, { defaultValue: '', message: decisionCauseText(t, e.details.decision.code, e.details.decision.message, e.details.decision.max), confidence: Math.round((e.details.decision.confidence ?? 0) * 100) }) })
                 : t('common.trace.decisionBy', { model: e.details.decision.model, confidence: Math.round((e.details.decision.confidence ?? 0) * 100), ms: e.details.decision.latencyMs })}
               {/* Which models were asked, in order: shows which reserve took over, or why none did. */}
               {Array.isArray(e.details.decision.attempts) && (e.details.decision.attempts.length > 1 || (e.details.decision.attempts[0] && e.details.decision.attempts[0].status !== 'ok')) && (
                 <div data-testid="trace-ranking-decision-attempts" style={{ color: 'var(--text-muted)', marginTop: 2 }}>
                   {t('callConfig.trace.attempts')}: {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped trace payload */}
-                  {e.details.decision.attempts.map((a: any) => `${String(a.model)} (${t(`callConfig.trace.attemptStatus.${String(a.status)}`)}${a.reason ? `: ${decisionErrorText(t, String(a.reason))}` : ''})`).join(' → ')}
+                  {e.details.decision.attempts.map((a: any) => decisionAttemptText(t, a)).join(' → ')}
                 </div>
               )}
             </div>
@@ -900,7 +915,8 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
         // One call to a decision model (ROUT-299): the same words as the recap's "Models tried" line, never the raw runtime error.
         const failed = e.message === 'decision:error';
         const color = failed ? '#ef4444' : '#a78bfa';
-        const status = failed ? (e.details?.timedOut ? 'timeout' : 'failed') : 'ok';
+        const status = failed ? (e.details?.timedOut || e.details?.code === 'timeout' ? 'timeout' : 'failed') : 'ok';
+        const code = e.details?.code ?? (status === 'timeout' ? 'timeout' : undefined);
         return (
           <Box color={color} title={t('common.trace.decisionCall')} badge={<Pill text={t(`callConfig.trace.attemptStatus.${status}`)} color={color} />}>
             <Facts items={[
@@ -909,8 +925,13 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               ...(e.details?.inputTokens != null ? [[t('usage.record.fields.inputTokens'), String(e.details.inputTokens)] as [string, React.ReactNode]] : []),
               ...(e.details?.outputTokens != null ? [[t('usage.record.fields.outputTokens'), String(e.details.outputTokens)] as [string, React.ReactNode]] : []),
             ]} />
-            {failed && e.details?.error && (
-              <div data-testid="trace-decision-error" style={{ fontSize: '0.78rem', color: 'var(--danger)' }}>{decisionErrorText(t, String(e.details.error))}</div>
+            {/* The badge already says "too slow"; any other failure gets its cause in words. */}
+            {failed && status !== 'timeout' && e.details?.error && (
+              <div data-testid="trace-decision-error" style={{ fontSize: '0.78rem', color: 'var(--danger)' }}>{decisionCauseText(t, code, e.details.error)}</div>
+            )}
+            {/* An error the provider answered with: its own words are what the operator needs to fix a key or a quota. */}
+            {failed && code === 'upstream_error' && e.details?.error && (
+              <Facts items={[[t('common.trace.providerError'), <span style={{ fontFamily: 'monospace' }}>{String(e.details.error)}</span>]]} />
             )}
           </Box>
         );

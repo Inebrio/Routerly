@@ -528,7 +528,21 @@
         "unavailable": "意思決定モデルが応答しませんでした（{{message}}）",
         "uncertain": "意思決定モデルは確信が得られませんでした（信頼度 {{confidence}}%）",
         "skipped": "意思決定モデルには問い合わせていません ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "意思決定モデルが設定されていません",
+        "not_found": "モデルが見つかりません",
+        "not_decision_model": "このモデルは意思決定モデルではありません",
+        "privacy_ineligible": "プライバシー要件により除外",
+        "timeout": "時間切れ",
+        "unreachable": "サービスに接続できません",
+        "upstream_error": "プロバイダーがエラーを返しました",
+        "unusable_answer": "回答を利用できませんでした",
+        "few_candidates": "候補が2つ未満のため判定不要",
+        "too_many_candidates": "候補が{{max}}件を超えています",
+        "no_signal": "候補を区別するポリシーがありません"
+      },
+      "providerError": "プロバイダーの応答"
     },
     "rankingAlgorithm": {
       "title": "ランキングアルゴリズム",

@@ -528,7 +528,21 @@
         "unavailable": "model keputusan tidak menjawab ({{message}})",
         "uncertain": "model keputusan terlalu tidak pasti (keyakinan {{confidence}}%)",
         "skipped": "model keputusan tidak ditanya ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "tiada model keputusan dikonfigurasikan",
+        "not_found": "model tidak ditemui",
+        "not_decision_model": "model ini bukan model keputusan",
+        "privacy_ineligible": "dikecualikan oleh keperluan privasi",
+        "timeout": "had masa dicapai",
+        "unreachable": "perkhidmatan tidak dapat dicapai",
+        "upstream_error": "pembekal menjawab dengan ralat",
+        "unusable_answer": "jawapan tidak dapat digunakan",
+        "few_candidates": "kurang daripada dua calon, tiada apa untuk diputuskan",
+        "too_many_candidates": "lebih daripada {{max}} calon",
+        "no_signal": "tiada dasar yang membezakan calon"
+      },
+      "providerError": "Jawapan pembekal"
     },
     "rankingAlgorithm": {
       "title": "Algoritma penarafan",

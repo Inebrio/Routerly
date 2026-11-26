@@ -528,7 +528,21 @@
         "unavailable": "מודל ההחלטה לא השיב ({{message}})",
         "uncertain": "מודל ההחלטה לא היה בטוח מספיק (רמת ביטחון {{confidence}}%)",
         "skipped": "מודל ההחלטה לא נשאל ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "לא הוגדר מודל החלטה",
+        "not_found": "המודל לא נמצא",
+        "not_decision_model": "המודל אינו מודל החלטה",
+        "privacy_ineligible": "הוחרג על ידי דרישות הפרטיות",
+        "timeout": "תם הזמן",
+        "unreachable": "השירות אינו זמין",
+        "upstream_error": "הספק השיב בשגיאה",
+        "unusable_answer": "לא ניתן היה להשתמש בתשובה",
+        "few_candidates": "פחות משני מועמדים, אין מה להכריע",
+        "too_many_candidates": "יותר מ-{{max}} מועמדים",
+        "no_signal": "אף מדיניות אינה מבחינה בין המועמדים"
+      },
+      "providerError": "תשובת הספק"
     },
     "rankingAlgorithm": {
       "title": "אלגוריתם דירוג",

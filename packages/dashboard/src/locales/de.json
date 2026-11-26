@@ -528,7 +528,21 @@
         "unavailable": "Das Entscheidungsmodell hat nicht geantwortet ({{message}})",
         "uncertain": "Das Entscheidungsmodell war zu unsicher (Konfidenz {{confidence}}%)",
         "skipped": "Das Entscheidungsmodell wurde nicht befragt ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "kein Entscheidungsmodell konfiguriert",
+        "not_found": "Modell nicht gefunden",
+        "not_decision_model": "das Modell ist kein Entscheidungsmodell",
+        "privacy_ineligible": "durch die Datenschutzanforderungen ausgeschlossen",
+        "timeout": "Zeitlimit erreicht",
+        "unreachable": "Dienst nicht erreichbar",
+        "upstream_error": "der Anbieter hat mit einem Fehler geantwortet",
+        "unusable_answer": "die Antwort war nicht verwendbar",
+        "few_candidates": "weniger als zwei Kandidaten, nichts zu entscheiden",
+        "too_many_candidates": "mehr als {{max}} Kandidaten",
+        "no_signal": "keine Policy unterscheidet die Kandidaten"
+      },
+      "providerError": "Antwort des Anbieters"
     },
     "rankingAlgorithm": {
       "title": "Ranking-Algorithmus",

@@ -528,7 +528,21 @@
         "unavailable": "rozhodovací model neodpovedal ({{message}})",
         "uncertain": "rozhodovací model bol príliš neistý (istota {{confidence}}%)",
         "skipped": "rozhodovací model nebol oslovený ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "nie je nastavený žiadny rozhodovací model",
+        "not_found": "model sa nenašiel",
+        "not_decision_model": "model nie je rozhodovací model",
+        "privacy_ineligible": "vylúčený požiadavkami na súkromie",
+        "timeout": "vypršal časový limit",
+        "unreachable": "služba je nedostupná",
+        "upstream_error": "poskytovateľ odpovedal chybou",
+        "unusable_answer": "odpoveď sa nedala použiť",
+        "few_candidates": "menej ako dvaja kandidáti, nie je čo rozhodovať",
+        "too_many_candidates": "viac ako {{max}} kandidátov",
+        "no_signal": "žiadna politika kandidátov nerozlišuje"
+      },
+      "providerError": "Odpoveď poskytovateľa"
     },
     "rankingAlgorithm": {
       "title": "Algoritmus hodnotenia",

@@ -528,7 +528,21 @@
         "unavailable": "a döntési modell nem válaszolt ({{message}})",
         "uncertain": "a döntési modell túl bizonytalan volt (bizalom {{confidence}}%)",
         "skipped": "a döntési modellt nem kérdezte meg ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "nincs beállított döntési modell",
+        "not_found": "a modell nem található",
+        "not_decision_model": "a modell nem döntési modell",
+        "privacy_ineligible": "az adatvédelmi követelmények kizárták",
+        "timeout": "lejárt az időkorlát",
+        "unreachable": "a szolgáltatás nem érhető el",
+        "upstream_error": "a szolgáltató hibával válaszolt",
+        "unusable_answer": "a válasz nem használható",
+        "few_candidates": "kettőnél kevesebb jelölt, nincs mit eldönteni",
+        "too_many_candidates": "több mint {{max}} jelölt",
+        "no_signal": "egyik szabályzat sem különbözteti meg a jelölteket"
+      },
+      "providerError": "A szolgáltató válasza"
     },
     "rankingAlgorithm": {
       "title": "Rangsorolási algoritmus",
