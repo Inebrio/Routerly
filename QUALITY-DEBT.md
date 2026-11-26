@@ -193,7 +193,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - MCP gateway limits are per server only; a limit per token (as models have) is not built. Status: fixed in ROUT-588 v2: limits per server and per gateway secret (`McpGatewaySecret.limits`), same `snapshotLimits`, the tighter wins.
 - MCP gateway SSRF guard checks the resolved address at connect time and is not pinned to the socket. Status: closed by decision in ROUT-588 v2: the owner allows every address (LAN, localhost, link-local, 25/11), so there is no address guard to pin; redirects stay refused.
 - MCP gateway calls limit reads the whole activity file per call and counts successes after the fact: a burst can overshoot by the in-flight calls. Good looks like: an indexed counter or a reservation. Status: partly fixed in ROUT-828 (in-flight calls are reserved, upstream errors count, one process only; the activity file is still read per call and per gateway view). Open: the index.
-- MCP connected server limits show no consumption (server list, page and `mcp-server show` print the limit only), unlike gateway secrets, spend groups and models. Good looks like: `usage` on the server view, drawn with `LimitUsageList`. Status: open (seen in ROUT-828).
+- MCP connected server limits show no consumption (server list, page and `mcp-server show` print the limit only), unlike gateway secrets, spend groups and models. Status: closed by decision (owner, 26/11: an MCP server has no limits; limits live on gateway secrets, which show consumption).
 - `fmtLimit` lowercases the period but not the rolling unit ("2 chiamate ogni 1 Minuto", `components/LimitRowsEditor.tsx`). Good looks like: a plural-aware unit in the sentence form. Status: fixed in ROUT-828 (`Intl.NumberFormat` unit style).
 - `limitSchema` accepts a rolling window with `rollingAmount` ≤ 0 (`modules/budget/limit-schema.ts`). Good looks like: positive integer. Status: partly fixed in ROUT-828 (MCP limits, `mcpCallsLimits`); open for models, router tokens, connections and spend groups.
 - Shared limit editor and `session`/`days` windows: `limitToRow`/`fmtLimit` (`components/LimitRowsEditor.tsx`) read them as a monthly period. MCP limits refuse them since ROUT-828; spend groups and orchestrator candidates still accept them through the API. Good looks like: refused there too, or represented in the editor. Status: open (seen in ROUT-828).
@@ -320,7 +320,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Routing policies editor — the intents help sentence was hard-coded English. Status: fixed in ROUT-879.
 
 ## Added by ROUT-878 (Integrations pages, 25/11/2026)
-- MCP servers list still has text row buttons instead of `RowAction` icons (rule of 23/11) and no row click; its form uses raw checkboxes instead of `Toggle`. Where: `pages/McpServersPage.tsx`, `McpServerFormPage.tsx`. Status: open.
+- MCP servers list still has text row buttons instead of `RowAction` icons (rule of 23/11) and no row click; its form uses raw checkboxes instead of `Toggle`. Where: `pages/McpServersPage.tsx`, `McpServerFormPage.tsx`. Status: list fixed in ROUT-588 (`McpServersTab`: `RowAction` icons, `useRowLink`); form raw checkboxes still open.
 - `routerly integrations add --name` stores a `name` that no type, schema or screen knows, and there is no `integrations update` in the CLI (edit exists on API and dashboard only). Tracked in ROUT-908. Status: open.
 - Field messages of the error contract are the service's English text (zod), shown as they are under the field in a translated dashboard (Integrations, Settings › General). Good looks like: a message code per field issue, translated by the surfaces. Status: open.
 - `docs/api/management.md` still shows a `name` field in the integration examples. Status: open (ROUT-908).
@@ -348,7 +348,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 
 ## Found during ROUT-828 (26/11/2026)
 - `LimitUsageList` (reset time) formats dates with the browser locale, not the dashboard language: with an English browser and the Italian dashboard the secret page reads "si azzera il 11/27/2026, 12:00:00 AM". Evidence: `/opt/routerly/evidence/ROUT-828/dev-r3-secret-edit-it-dark.png`. Not fixed here.
-- MCP Gateway wording (owner's correction of 26/11 on ROUT-588): the tabs still read "Gateways" and "Connected servers"; the owner asked for "Server" and a name coherent with the Provider tabs. To be applied by ROUT-588 together with the "gateway" vocabulary of the pages.
+- MCP Gateway wording (owner's correction of 26/11 on ROUT-588): the tabs read "Server" and "Connections" (the Provider label `app.nav.connections`) in every locale. Status: fixed in ROUT-588 (the "gateway" vocabulary of the pages is unchanged).
 
 ## Added by ROUT-886 (MCP server OAuth, 26/11/2026)
 - MCP catalog entry names are one string in `mcp-catalog.json`: «Server di prova Routerly» and «Server di prova Routerly (OAuth)» stay Italian in every language. Good looks like: `name` localized like `description`. Status: open (found by the test of ROUT-886).
@@ -359,7 +359,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Dynamic client registration creates a new client at every sign-in; the provider keeps the old ones. Good looks like: reuse while issuer and redirect URI are unchanged. Status: open.
 - Catalog has no real OAuth service (Linear, Notion, Sentry, Atlassian): listing needs an account to see their tools (ROUT-912). Status: open.
 
-- ARCHITECTURE.md §4 «MCP gateway» still describes server limits and security profiles (`securityProfileId`, `security.ts`) that are no longer in the code. Good looks like: text matching ROUT-828/588 v2. Status: open (seen in ROUT-886).
+- ARCHITECTURE.md §4 «MCP gateway» still describes server limits and security profiles (`securityProfileId`, `security.ts`) that are no longer in the code. Good looks like: text matching ROUT-828/588 v2. Status: fixed in ROUT-588 (text matches the code after 828, 829, 886).
 
 ## Found during ROUT-829 (26/11/2026)
 - A local MCP server whose process exits before reading stdin (wrong command line) surfaces only as `write EPIPE` in Test connection, Discover and the CLI: nothing says the process exited nor shows its stderr. Evidence: test of return 2, `/opt/routerly/evidence/ROUT-829/args-roundtrip-cae51ec4.txt`. Status: open.
