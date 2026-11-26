@@ -31,7 +31,8 @@
       "connectApp": "اتصال برنامه",
       "help": "راهنما",
       "signOut": "خروج",
-      "spendGroups": "گروه‌های هزینه"
+      "spendGroups": "گروه‌های هزینه",
+      "mcp": "درگاه MCP"
     },
     "banner": {
       "permissionWarning": "برخی فایلهای تنظیمات دسترسی گسترده دارند ({{files}})، اما سیستم و درخواستها همچنان کار می‌کنند. آن را از تنظیمات → امنیت درست کنید، یا هنگام نیاز از سیستم فایل میزبان درست کنید.",
@@ -130,14 +131,21 @@
         "period": "دوره",
         "rolling": "متحرک"
       },
+      "errors": {
+        "value": "عددی بزرگ‌تر از 0 وارد کنید یا محدودیت را حذف کنید.",
+        "amount": "یک عدد صحیح بزرگ‌تر از 0 وارد کنید."
+      },
       "fmt": {
         "requests": "{{value}} درخواست",
         "inputTokens": "{{value}} توکن ورودی",
         "outputTokens": "{{value}} توکن خروجی",
         "totalTokens": "{{value}} توکن کل",
-        "everyRolling": "{{metric}} هر {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} هر {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "استفاده شده: {{used}}",
+      "reached": "سقف رسید",
+      "resets": "بازنشانی {{date}}"
     },
     "savings": {
       "title": "چه چیزی مسیریابی صرفه‌جویی کرد",
@@ -1083,9 +1091,9 @@
         "experimentsManage": "آزمایش‌ها – مدیریت",
         "traceCapture": "محتوای ردپا – فعال‌سازی و حذف",
         "traceRead": "محتوای ردپا – مشاهده",
-        "mcpgwRead": "MCP servers – Read",
-        "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools",
+        "mcpgwRead": "سرورهای MCP – مشاهده",
+        "mcpgwManage": "سرورهای MCP – مدیریت",
+        "mcpgwUse": "گیت‌وی MCP – استفاده از ابزارها",
         "spendGroupsRead": "گروه‌های هزینه – مشاهده",
         "spendGroupsManage": "گروه‌های هزینه – مدیریت"
       },
@@ -1526,8 +1534,7 @@
       "users": "کاربران",
       "roles": "نقش‌ها",
       "audit": "گزارش رسیدگی",
-      "about": "درباره",
-      "mcpServers": "MCP servers"
+      "about": "درباره"
     },
     "sso": {
       "title": "ورود یکپارچه (OIDC)",
@@ -3214,7 +3221,8 @@
         "guardrail": "محافظ",
         "judge": "داور",
         "compaction": "فشرده‌سازی",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "تکمیل",
@@ -3362,7 +3370,10 @@
       "uncorrelatedHint": "این رویداد شناسه ردیابی ندارد، بنابراین به تنهایی نمایش داده می‌شود و هرگز با درخواست دیگری ترکیب نمی‌شود.",
       "unknownCost": "هزینه نامشخص",
       "noRouter": "روتر وجود ندارد",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "درگاه",
+      "anonymous": "ناشناس",
+      "byUser": "توکن شخصی"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3635,9 +3646,9 @@
       "experimentsManage": "آزمایش‌ها – مدیریت",
       "traceCapture": "محتوای ردگیری – فعال‌سازی و حذف",
       "traceRead": "محتوای ردگیری – مشاهده",
-      "mcpgwRead": "MCP servers – Read",
-      "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools",
+      "mcpgwRead": "سرورهای MCP – مشاهده",
+      "mcpgwManage": "سرورهای MCP – مدیریت",
+      "mcpgwUse": "گیت‌وی MCP – استفاده از ابزارها",
       "spendGroupsRead": "گروه‌های هزینه – مشاهده",
       "spendGroupsManage": "گروه‌های هزینه – مدیریت"
     },
@@ -3951,7 +3962,6 @@
     "intro": {
       "what": "تعیین می‌کند مدل انتخاب‌شده چگونه فراخوانی شود: تلاش، حداکثر توکن‌های خروجی و تفصیل، بر اساس درخواست."
     },
-    "tierRange": {},
     "preview": {
       "title": "پیش‌نمایش",
       "tokens": "توکن‌های ورودی درخواست نمونه",
@@ -4001,7 +4011,6 @@
     "outputThresholdUnused": "استفاده نمی‌شود",
     "outputThresholdsHint": "اختیاری. آن‌ها توکن‌های خروجی را که مشتری درخواست می‌کند (حداکثر توکن‌ها) می‌شمارند: رده بالاتر بین ورودی و خروجی برنده است. برای شمارش فقط توکن‌های ورودی، خالی بگذارید.",
     "valuesCombined": "مقادیر ترکیب‌شده از سیاست‌ها",
-    "hint": "بگذارید Routerly تلاش، حداکثر توکن‌های خروجی و سطح تفصیل را برای هر درخواست بر اساس برآورد پیچیدگی تنظیم کند. به طور پیش‌فرض خاموش است: وقتی خاموش است، تماس بالا‌دستی تغییر نمی‌کند.",
     "apply": {
       "title": "چه تنظیماتی اعمال شوند",
       "intro": "انتخاب کنید Router در هر فراخوانی چه چیزی را تنظیم کند؛ بقیه دست‌نخورده می‌ماند.",
@@ -4023,7 +4032,8 @@
       "thresholds": "آستانه‌های توکن",
       "output": "محدودیت توکن خروجی",
       "client": "مقادیر ارسال‌شده توسط کلاینت"
-    }
+    },
+    "hint": "بگذارید Routerly تلاش، حداکثر توکن‌های خروجی و سطح تفصیل را برای هر درخواست بر اساس برآورد پیچیدگی تنظیم کند. به طور پیش‌فرض خاموش است: وقتی خاموش است، تماس بالا‌دستی تغییر نمی‌کند."
   },
   "privacy": {
     "title": "حریم خصوصی",
@@ -4188,29 +4198,26 @@
   },
   "mcpServers": {
     "title": "MCP servers",
-    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
-    "add": "Add MCP server",
-    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
-    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
-    "noPermission": "You do not have permission to see MCP servers.",
+    "add": "افزودن سرور MCP",
+    "empty": "هنوز هیچ سرور MCP اضافه نشده است. یکی اضافه کنید تا کاربران بتوانند ابزارهای آن را از طریق Routerly استفاده کنند.",
+    "readOnly": "شما فقط می‌توانید مشاهده کنید؛ تغییر نیازمند دسترسی mcpgw:manage است.",
+    "noPermission": "شما مجوز مشاهده سرورهای MCP را ندارید.",
     "edit": "Edit",
     "view": "مشاهده",
     "delete": "Delete",
     "save": "Save",
     "saving": "Saving…",
     "close": "Close",
-    "enable": "Turn on",
-    "disable": "Turn off",
-    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
-    "toolsOn": "{{on}} of {{total}} on",
-    "notDiscovered": "Tools not discovered yet",
-    "noLimit": "No limit",
+    "enable": "روشن کردن",
+    "disable": "خاموش کردن",
+    "confirmDelete": "سرور MCP \"{{name}}\" حذف شود؟ دسترسی کاربران به ابزارهای آن فوراً قطع می‌شود.",
+    "toolsOn": "{{on}} از {{total}} فعال",
+    "notDiscovered": "ابزارها هنوز شناسایی نشده‌اند",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools",
-      "limit": "Calls limit"
+      "tools": "Tools"
     },
     "state": {
       "enabled": "On",
@@ -4222,33 +4229,159 @@
       "write": "Write"
     },
     "errors": {
-      "loadFailed": "Could not load the MCP servers.",
-      "saveFailed": "Could not save the MCP server.",
-      "deleteFailed": "Could not remove the MCP server.",
-      "discoverFailed": "The server could not be reached."
+      "loadFailed": "امکان بارگذاری سرورهای MCP وجود ندارد.",
+      "saveFailed": "امکان ذخیره سرور MCP وجود ندارد.",
+      "deleteFailed": "امکان حذف سرور MCP وجود ندارد.",
+      "discoverFailed": "امکان دسترسی به سرور وجود ندارد."
     },
     "form": {
-      "titleNew": "Add MCP server",
+      "titleNew": "افزودن سرور MCP",
       "titleEdit": "MCP server: {{name}}",
       "label": "Name",
       "id": "Identifier",
-      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "idHint": "حروف کوچک، اعداد و خط تیره. پس از ایجاد ثابت است؛ قبل از نام ابزارها قرار می‌گیرد.",
       "url": "URL (Streamable HTTP)",
-      "allowPrivate": "Allow private network",
-      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
-      "headers": "Headers sent to the server",
-      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "timeout": "Timeout (seconds)",
-      "limits": "Calls limit",
-      "enabled": "Server on",
+      "headers": "هدرهای ارسالی به سرور",
+      "headersHint": "برای احراز هویت سرور. مقادیر رمزنگاری و دیگر نمایش داده نمی‌شوند؛ برای نگه داشتن مقدار، خالی بگذارید.",
+      "timeout": "مهلت (ثانیه)",
+      "limits": "محدودیت درخواست‌ها",
+      "enabled": "سرور فعال",
       "tools": "Tools",
-      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
-      "discover": "Discover tools",
-      "discovering": "Asking the server…",
-      "noTools": "The server offers no tools.",
-      "toolAccess": "Access to {{name}}",
-      "missingUpstream": "no longer offered by the server",
-      "back": "بازگشت به سرورهای MCP"
+      "toolsHint": "ابزارها تا وقتی روشن نشوند فعال نیستند. Write نشانگر ابزاری است که چیزی را تغییر می‌دهد: درخواست‌هایش ثبت می‌شود.",
+      "discover": "شناسایی ابزارها",
+      "discovering": "در حال پرس و جو از سرور…",
+      "noTools": "سرور هیچ ابزاری ارائه نمی‌دهد.",
+      "toolAccess": "دسترسی به {{name}}",
+      "missingUpstream": "دیگر توسط سرور ارائه نمی‌شود",
+      "back": "بازگشت به سرورهای MCP",
+      "urlHint": "تمام آدرس‌ها مجاز هستند: شبکه داخلی (LAN)، localhost و link-local. فقط کسی که سرور را مدیریت می‌کند، آدرس را تنظیم می‌کند، هرگز کلاینت.",
+      "noHeaders": "بدون هدر.",
+      "timeoutHint": "درخواست‌هایی که طولانی‌تر شوند قطع شده و به‌عنوان خطا ثبت می‌شوند.",
+      "maxResponse": "حداکثر پاسخ (KB)",
+      "maxResponseHint": "پاسخ طولانی‌تر از این از سرور رد می‌شود.",
+      "test": "تست اتصال",
+      "testing": "در حال تست...",
+      "testOk": "ارتباط برقرار است. ابزارهای ارائه‌شده: {{count}}."
+    },
+    "fromCatalog": "از کاتالوگ: {{name}}",
+    "sections": {
+      "general": "عمومی",
+      "headers": "هدرها",
+      "tools": "ابزارها"
+    },
+    "catalog": {
+      "title": "فهرست",
+      "subtitle": "با یک سرور MCP شناخته‌شده شروع کنید، یا آدرس خود را وارد کنید.",
+      "desc": "یک سرور انتخاب کنید: نام، آدرس، headerها و ابزارهای پیشنهادی پر می‌شوند. می‌توانید همان مورد را چند بار اضافه کنید، مثلاً با کلیدهای متفاوت.",
+      "verified": "تأیید‌شده در {{date}}",
+      "custom": "سرور دیگر",
+      "customHint": "آدرس را خودتان وارد کنید.",
+      "propose": "فقط مواردی که قابل دسترسی و تست شده‌اند فهرست می‌شوند. برای پیشنهاد سرور دیگری، یک issue در پروژه باز کنید.",
+      "applySuggested": "ابزارهای پیشنهادی را فعال کنید"
+    },
+    "intro": "سرورهای MCP که Routerly از طرف مشتریان شما به آن‌ها دسترسی دارد. ابزارهای آن‌ها را یکی‌یکی به‌عنوان خواندنی یا نوشتنی روشن کنید؛ کلاینت‌ها از طریق یک درگاه به آن‌ها دسترسی پیدا می‌کنند."
+  },
+  "mcpGateway": {
+    "title": "دروازه MCP",
+    "subtitle": "نقاط پایانی ارائه‌شده به کلاینت‌های MCP، و سرورهای MCP که Routerly به آن‌ها دسترسی دارد. نقش‌ها تعیین می‌کنند چه کسی می‌تواند این بخش را پیکربندی کند؛ حالت دسترسی هر دروازه تعیین می‌کند چه کسی می‌تواند آن را فراخوانی کند.",
+    "tabs": {
+      "gateways": "دروازه‌ها",
+      "servers": "سرورهای متصل"
+    },
+    "columns": {
+      "name": "دروازه",
+      "endpoint": "نقطهٔ پایانی",
+      "access": "دسترسی",
+      "state": "وضعیت",
+      "exposes": "ابزارهای ارائه‌شده",
+      "secrets": "اسرار"
+    },
+    "access": {
+      "secrets": "با اسرار",
+      "open": "باز",
+      "desc": "چه کسانی می‌توانند این دروازه را فراخوانی کنند. اسرار اعتبارنامه‌هایی برای کلاینت‌های MCP هستند و جدا از توکن‌های شخصی کاربران می‌باشند.",
+      "secretsHint": "کلاینت‌ها باید یکی از اسرار دروازه را ارسال کنند. توکن شخصی که مجوز mcpgw:use را دارد نیز کار می‌کند.",
+      "openWarning": "دسترسی باز: هر کسی که به این نقطهٔ پایانی دسترسی داشته باشد می‌تواند ابزارهای ارائه‌شده را بدون احراز هویت فراخوانی کند. فراخوانی‌ها به‌صورت ناشناس ثبت می‌شوند. سرورهای روی LAN یا localhost شما از طریق آن قابل دسترسی می‌شوند.",
+      "confirmOpen": "آیا می‌خواهید این دروازه را باز کنید؟ هر کسی که به این نقطهٔ پایانی دسترسی داشته باشد می‌تواند ابزارهای ارائه‌شده را بدون احراز هویت فراخوانی کند و فراخوانی‌ها به‌صورت ناشناس ثبت می‌شوند.",
+      "confirmOpenButton": "باز کن"
+    },
+    "gateways": {
+      "intro": "دروازه یک نقطهٔ پایان با نام است که برخی ابزارهای سرورهای متصل شما را به کلاینت‌های MCP ارائه می‌کند.",
+      "add": "افزودن دروازه",
+      "empty": "هنوز دروازه‌ای وجود ندارد. یک سرور متصل اضافه کنید، سپس یک دروازه بسازید تا ابزارهای آن را به کلاینت‌های MCP ارائه کنید.",
+      "exposesCount": "ابزارها: {{tools}} · سرورها: {{servers}}",
+      "noSecretsNeeded": "لازم نیست",
+      "confirmDelete": "درگاه \"{{name}}\" حذف شود؟ secretهای آن فوراً از کار می‌افتند."
+    },
+    "sections": {
+      "general": "عمومی",
+      "access": "دسترسی",
+      "exposure": "ابزارهای در دسترس",
+      "secrets": "رمزها",
+      "connect": "اتصال یک کلاینت"
+    },
+    "form": {
+      "back": "بازگشت به درگاه MCP",
+      "titleNew": "افزودن درگاه",
+      "titleEdit": "درگاه: {{name}}",
+      "subtitle": "نقطه‌پایانی که کلاینت‌ها به آن متصل می‌شوند و ابزارهایی که ارائه می‌دهد.",
+      "idHint": "حروف کوچک، ارقام و خط تیره. پس از ایجاد ثابت است؛ بخشی از آدرس نقطه‌پایان می‌باشد.",
+      "enabled": "درگاه فعال",
+      "exposureDesc": "ابزارهایی را که این درگاه ارائه می‌دهد انتخاب کنید. فقط ابزارهایی که روی سرورشان روشن هستند قابل انتخاب‌اند؛ ابزاری که سرور بعداً خاموش کند از درگاه ناپدید می‌شود.",
+      "noServers": "هنوز سروری متصل نشده است.",
+      "toolOff": "در سرور غیرفعال"
+    },
+    "secrets": {
+      "add": "افزودن رمز",
+      "desc": "هر کلاینت رمز مخصوص به خود را دارد. یک‌بار نمایش داده می‌شود، فقط به‌صورت هش ذخیره می‌شود، و می‌توان آن را به‌تنهایی ابطال کرد: درخواست بعدی با آن رد می‌شود.",
+      "openNote": "این درگاه باز است: رمزها لازم نیستند. رمزهای موجود همچنان تماس‌دهنده‌ها را در لاگ تماس شناسایی می‌کنند.",
+      "empty": "هیچ رمزی وجود ندارد. بدون آن، کلاینت‌ها نمی‌توانند این درگاه را فراخوانی کنند.",
+      "name": "نام",
+      "value": "مقدار",
+      "created": "ایجاد شده",
+      "expires": "انقضا",
+      "lastUsed": "آخرین استفاده",
+      "never": "هرگز",
+      "neverUsed": "هرگز استفاده نشده",
+      "expired": "منقضی‌شده",
+      "expiresIn": "{{days}} روز مانده",
+      "scoped": "محدود ({{count}})",
+      "wholeGateway": "کل درگاه",
+      "revoke": "ابطال",
+      "confirmRevoke": "راز \"{{name}}\" را ابطال می‌کنید؟ کلاینت‌هایی که از آن استفاده می‌کنند از درخواست بعدی رد خواهند شد.",
+      "back": "بازگشت به درگاه",
+      "newTitle": "افزودن رمز",
+      "newSubtitle": "یک اعتبار برای کلاینت MCP درگاه \"{{name}}\".",
+      "namePlaceholder": "مثلاً Claude Desktop of Anna",
+      "nameHint": "نام کلاینت را در لاگ تماس مشخص می‌کند. لازم نیست یکتا باشد.",
+      "expiryHint": "برای رمزی که هرگز منقضی نمی‌شود خالی بگذارید.",
+      "narrow": "این رمز را به برخی ابزارها محدود کنید",
+      "noTools": "درگاه هنوز هیچ ابزاری ارائه نمی‌دهد.",
+      "limitsHint": "فقط برای این کلید محاسبه می‌شود.",
+      "create": "ایجاد کلید",
+      "shownOnce": "هم‌اکنون کلید را کپی کنید. دوباره نمایش داده نخواهد شد: فقط هش آن ذخیره می‌شود، بنابراین در صورت گم‌شدن باید کلید را جایگزین کنید.",
+      "done": "انجام شد",
+      "scopeColumn": "دامنه",
+      "limitsColumn": "محدودیت‌ها (مصرف‌شده)",
+      "noLimits": "بدون محدودیت",
+      "edit": "ویرایش",
+      "editTitle": "رمز: {{name}}",
+      "editSubtitle": "اعتبارنامه {{snippet}}… متعلق به دروازه \"{{name}}\". مقدار آن قابل نمایش یا تغییر نیست.",
+      "notFound": "رمز یافت نشد."
+    },
+    "connect": {
+      "desc": "کلاینت MCP را به endpoint اشاره کنید و کلید را در هدر Authorization ارسال کنید. ابتدا با سرور نمونه امتحان کنید (راهنما را ببینید).",
+      "endpoint": "Endpoint",
+      "config": "پیکربندی کلاینت",
+      "configHint": "برای کلاینت‌هایی که سرور راه دور را همراه با هدرها می‌پذیرند (مثل Cursor، Claude Desktop از طریق mcp-remote و دیگران).",
+      "curl": "تست سریع با curl",
+      "placeholder": "<کلید شما>"
+    },
+    "errors": {
+      "loadFailed": "بارگذاری درگاه‌های MCP ممکن نشد.",
+      "saveFailed": "ذخیره درگاه MCP ممکن نشد.",
+      "deleteFailed": "حذف درگاه MCP ممکن نشد.",
+      "revokeFailed": "ابطال کلید ممکن نشد."
     }
   },
   "spendGroups": {
@@ -4267,8 +4400,6 @@
       },
       "noRouters": "بدون Router",
       "noLimits": "بدون محدودیت: این گروه هیچ چیزی را مسدود نمی‌کند",
-      "used": "استفاده شده: {{used}}",
-      "reached": "سقف رسید",
       "edit": "ویرایش",
       "delete": "حذف",
       "deleteConfirm": "گروه هزینه «{{name}}» حذف شود؟ Routerهای آن دیگر با این گروه محدود نخواهند شد.",

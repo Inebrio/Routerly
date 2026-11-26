@@ -3,7 +3,8 @@ import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
 import { SPEND_GROUP_METRICS } from '@routerly/shared';
-import type { Limit, LimitMetric, LimitPeriod, RollingUnit, RouterConfig, SpendGroupConfig, SpendGroupUsage } from '@routerly/shared';
+import { describeLimit, parseLimit, PERIODS } from './_limits.js';
+import type { Limit, RouterConfig, SpendGroupConfig, SpendGroupUsage } from '@routerly/shared';
 
 type GroupView = SpendGroupConfig & { usage: SpendGroupUsage[] };
 
@@ -27,9 +28,6 @@ interface Opts {
   json?: boolean;
 }
 
-const PERIODS: LimitPeriod[] = ['hourly', 'daily', 'weekly', 'monthly', 'yearly'];
-const UNITS: RollingUnit[] = ['second', 'minute', 'hour', 'day', 'week', 'month'];
-
 function fail(message: string): never {
   console.error(chalk.red(message));
   process.exit(1);
@@ -40,31 +38,9 @@ function handleError(err: unknown): never {
   return fail(String(err));
 }
 
-/** `<metric>:period:<period>:<value>` or `<metric>:rolling:<amount>:<unit>:<value>`. */
-export function parseGroupLimit(spec: string, previous: Limit[] = []): Limit[] {
-  const [metric, type, ...rest] = spec.split(':');
-  const bad = (why: string) => fail(`Invalid --limit "${spec}": ${why}. Expected <metric>:period:<period>:<value> or <metric>:rolling:<amount>:<unit>:<value>.`);
-  if (!SPEND_GROUP_METRICS.includes(metric as never)) bad(`metric must be one of ${SPEND_GROUP_METRICS.join(', ')}`);
-  const num = (v: string | undefined) => { const n = Number(v); return v !== undefined && v !== '' && Number.isFinite(n) && n > 0 ? n : bad('numbers must be greater than 0'); };
-  if (type === 'period') {
-    const [period, value] = rest;
-    if (!PERIODS.includes(period as LimitPeriod)) bad(`period must be one of ${PERIODS.join(', ')}`);
-    return [...previous, { metric: metric as LimitMetric, windowType: 'period', period: period as LimitPeriod, value: num(value) }];
-  }
-  if (type === 'rolling') {
-    const [amount, unit, value] = rest;
-    if (!UNITS.includes(unit as RollingUnit)) bad(`unit must be one of ${UNITS.join(', ')}`);
-    return [...previous, { metric: metric as LimitMetric, windowType: 'rolling', rollingAmount: num(amount), rollingUnit: unit as RollingUnit, value: num(value) }];
-  }
-  return bad('window must be "period" or "rolling"');
-}
+export const parseGroupLimit = (spec: string, previous: Limit[] = []): Limit[] => parseLimit(spec, previous, SPEND_GROUP_METRICS);
 
 const collect = (value: string, previous: string[] = []) => [...previous, value];
-
-export function describeLimit(l: Limit): string {
-  const v = l.metric === 'cost' ? `$${l.value}` : `${l.value} ${l.metric.replace('_', ' ')}`;
-  return l.windowType === 'rolling' ? `${v} / rolling ${l.rollingAmount} ${l.rollingUnit}` : `${v} / ${l.period}`;
-}
 
 /** Cost is money, never the raw float of the usage log; other metrics are plain counts. */
 export function fmtUsed(metric: string, n: number): string {

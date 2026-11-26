@@ -31,7 +31,8 @@
       "connectApp": "Tilslut app",
       "help": "Hjælp",
       "signOut": "Log ud",
-      "spendGroups": "Forbrugsgrupper"
+      "spendGroups": "Forbrugsgrupper",
+      "mcp": "MCP-gateway"
     },
     "banner": {
       "permissionWarning": "Nogle konfigurationsfiler har tilladende adgang ({{files}}). Start og anmodninger virker stadig. Fix det fra Indstillinger → Sikkerhed, eller fra værtsfilsystemet når det passer.",
@@ -130,14 +131,21 @@
         "period": "Periode",
         "rolling": "Rullende"
       },
+      "errors": {
+        "value": "Angiv et tal større end 0, eller fjern grænsen.",
+        "amount": "Angiv et helt tal større end 0."
+      },
       "fmt": {
         "requests": "{{value}} forespørgsler",
         "inputTokens": "{{value}} input-tokens",
         "outputTokens": "{{value}} output-tokens",
         "totalTokens": "{{value}} tokens i alt",
-        "everyRolling": "{{metric}} hver {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} hver {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "brugt: {{used}}",
+      "reached": "Loft nået",
+      "resets": "nulstilles {{date}}"
     },
     "savings": {
       "title": "Hvad routing sparede",
@@ -1083,9 +1091,9 @@
         "experimentsManage": "Eksperimenter – Administrer",
         "traceCapture": "Trace-indhold – Aktivér og slet",
         "traceRead": "Trace-indhold – Vis",
-        "mcpgwRead": "MCP servers – Read",
-        "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools",
+        "mcpgwRead": "MCP-servere – Læs",
+        "mcpgwManage": "MCP-servere – Administrer",
+        "mcpgwUse": "MCP-gateway – Brug værktøjer",
         "spendGroupsRead": "Forbrugsgrupper – Læs",
         "spendGroupsManage": "Forbrugsgrupper – Administrér"
       },
@@ -1526,8 +1534,7 @@
       "users": "Brugere",
       "roles": "Roller",
       "audit": "Revisionslog",
-      "about": "Om",
-      "mcpServers": "MCP servers"
+      "about": "Om"
     },
     "sso": {
       "title": "Enkeltlogin (OIDC)",
@@ -3214,7 +3221,8 @@
         "guardrail": "Barriere",
         "judge": "Bedømmer",
         "compaction": "Kompaktering",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "completion",
@@ -3362,7 +3370,10 @@
       "uncorrelatedHint": "Denne hændelse har ikke noget trace-id, så den vises alene og bliver aldrig slået sammen med en anden anmodning.",
       "unknownCost": "Omkostning ukendt",
       "noRouter": "Ingen router",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "Gateway",
+      "anonymous": "Anonym",
+      "byUser": "Personligt token"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3635,9 +3646,9 @@
       "experimentsManage": "Eksperimenter – Administrer",
       "traceCapture": "Sporingsindhold – Aktivér og slet",
       "traceRead": "Sporingsindhold – Vis",
-      "mcpgwRead": "MCP servers – Read",
-      "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools",
+      "mcpgwRead": "MCP-servere – Læs",
+      "mcpgwManage": "MCP-servere – Administrer",
+      "mcpgwUse": "MCP-gateway – Brug værktøjer",
       "spendGroupsRead": "Forbrugsgrupper – Læs",
       "spendGroupsManage": "Forbrugsgrupper – Administrér"
     },
@@ -3951,7 +3962,6 @@
     "intro": {
       "what": "Bestemmer HVORDAN den valgte model kaldes: indsats, maks output-token og detaljeringsgrad, ud fra anmodningen."
     },
-    "tierRange": {},
     "preview": {
       "title": "Forhåndsvisning",
       "tokens": "Indgående tokener i eksempelanmodningen",
@@ -4001,7 +4011,6 @@
     "outputThresholdUnused": "Ikke brugt",
     "outputThresholdsHint": "Valgfrit. De tæller de udgående tokener, som klienten anmoder om (max_tokens): det højere niveau mellem input og output vinder. Lad stå tomt for kun at tælle de indgående tokener.",
     "valuesCombined": "værdier kombineret fra politikkerne",
-    "hint": "Lad routeren indstille indsats, max output tokens og detaljeringsgrad for hver forespørgsel baseret på dens estimerede kompleksitet. Standard er slået fra: når det er fra, ændres opkaldet opstrøms ikke.",
     "apply": {
       "title": "Hvad der anvendes",
       "intro": "Vælg, hvad routeren sætter ved hvert kald; resten røres ikke.",
@@ -4023,7 +4032,8 @@
       "thresholds": "Token-tærskler",
       "output": "Grænse for output-token",
       "client": "Værdier, klienten allerede har sendt"
-    }
+    },
+    "hint": "Lad routeren indstille indsats, max output tokens og detaljeringsgrad for hver forespørgsel baseret på dens estimerede kompleksitet. Standard er slået fra: når det er fra, ændres opkaldet opstrøms ikke."
   },
   "privacy": {
     "title": "Privatliv",
@@ -4188,29 +4198,26 @@
   },
   "mcpServers": {
     "title": "MCP servers",
-    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
-    "add": "Add MCP server",
-    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
-    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
-    "noPermission": "You do not have permission to see MCP servers.",
+    "add": "Tilføj MCP-server",
+    "empty": "Ingen MCP-servere endnu. Tilføj én for at lade klienter bruge dens værktøjer via Routerly.",
+    "readOnly": "Du kan se dette, men ikke ændre det: det kræver mcpgw:manage-tilladelsen.",
+    "noPermission": "Du har ikke tilladelse til at se MCP-servere.",
     "edit": "Edit",
     "view": "Vis",
     "delete": "Delete",
     "save": "Save",
     "saving": "Saving…",
     "close": "Close",
-    "enable": "Turn on",
-    "disable": "Turn off",
-    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
-    "toolsOn": "{{on}} of {{total}} on",
-    "notDiscovered": "Tools not discovered yet",
-    "noLimit": "No limit",
+    "enable": "Slå til",
+    "disable": "Slå fra",
+    "confirmDelete": "Fjern MCP-serveren \"{{name}}\"? Klienter mister straks dens værktøjer.",
+    "toolsOn": "{{on}} af {{total}} aktiveret",
+    "notDiscovered": "Værktøjer ikke fundet endnu",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools",
-      "limit": "Calls limit"
+      "tools": "Tools"
     },
     "state": {
       "enabled": "On",
@@ -4222,33 +4229,159 @@
       "write": "Write"
     },
     "errors": {
-      "loadFailed": "Could not load the MCP servers.",
-      "saveFailed": "Could not save the MCP server.",
-      "deleteFailed": "Could not remove the MCP server.",
-      "discoverFailed": "The server could not be reached."
+      "loadFailed": "Kunne ikke indlæse MCP-serverne.",
+      "saveFailed": "Kunne ikke gemme MCP-serveren.",
+      "deleteFailed": "Kunne ikke fjerne MCP-serveren.",
+      "discoverFailed": "Serveren kunne ikke kontaktes."
     },
     "form": {
-      "titleNew": "Add MCP server",
+      "titleNew": "Tilføj MCP-server",
       "titleEdit": "MCP server: {{name}}",
       "label": "Name",
       "id": "Identifier",
-      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "idHint": "Små bogstaver, cifre og bindestreger. Fastlagt ved oprettelse; den præfikser værktøjsnavne.",
       "url": "URL (Streamable HTTP)",
-      "allowPrivate": "Allow private network",
-      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
-      "headers": "Headers sent to the server",
-      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "timeout": "Timeout (seconds)",
-      "limits": "Calls limit",
-      "enabled": "Server on",
+      "headers": "Headers sendt til serveren",
+      "headersHint": "Til dens godkendelse. Værdier gemmes krypteret og vises aldrig igen; lad værdien stå tom for at beholde den.",
+      "timeout": "Timeout (sekunder)",
+      "limits": "Kaldsgrænse",
+      "enabled": "Server til",
       "tools": "Tools",
-      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
-      "discover": "Discover tools",
-      "discovering": "Asking the server…",
-      "noTools": "The server offers no tools.",
-      "toolAccess": "Access to {{name}}",
-      "missingUpstream": "no longer offered by the server",
-      "back": "Tilbage til MCP-servere"
+      "toolsHint": "Værktøjer er deaktiverede indtil du slår dem til. Skriv markerer et værktøj der ændrer andet: dets kald logføres.",
+      "discover": "Find værktøjer",
+      "discovering": "Spørger serveren…",
+      "noTools": "Serveren tilbyder ingen værktøjer.",
+      "toolAccess": "Adgang til {{name}}",
+      "missingUpstream": "tilbydes ikke længere af serveren",
+      "back": "Tilbage til MCP-servere",
+      "urlHint": "Alle adresser er tilladt: LAN, localhost og link-local. Kun den, der administrerer serveren, sætter URL'en, aldrig klienten.",
+      "noHeaders": "Ingen headers.",
+      "timeoutHint": "Et kald, der tager længere tid, afbrydes og logges som en fejl.",
+      "maxResponse": "Maks. svarstørrelse (KB)",
+      "maxResponseHint": "Et længere svar fra serveren afvises.",
+      "test": "Test forbindelse",
+      "testing": "Tester...",
+      "testOk": "Forbindelsen virker. Tilgængelige værktøjer: {{count}}."
+    },
+    "fromCatalog": "Fra kataloget: {{name}}",
+    "sections": {
+      "general": "Generelt",
+      "headers": "Headers",
+      "tools": "Værktøjer"
+    },
+    "catalog": {
+      "title": "Katalog",
+      "subtitle": "Start fra en kendt MCP-server, eller indtast din egen.",
+      "desc": "Vælg en server: navn, adresse, headers og foreslåede værktøjer udfyldes. Du kan tilføje samme post flere gange, f.eks. med forskellige nøgler.",
+      "verified": "Bekræftet den {{date}}",
+      "custom": "En anden server",
+      "customHint": "Indtast adressen selv.",
+      "propose": "Kun poster, der blev nået og testet, er listet. For at foreslå en anden, opret en issue på projektet.",
+      "applySuggested": "Aktivér de foreslåede værktøjer"
+    },
+    "intro": "MCP-servere, som Routerly når på vegne af dine klienter. Slå deres værktøjer til én ad gangen som læse- eller skriveadgang; klienter når dem via en gateway."
+  },
+  "mcpGateway": {
+    "title": "MCP Gateway",
+    "subtitle": "Endepunkter, der tilbydes MCP-klienter, og de MCP-servere, som Routerly kontakter for disse. Roller bestemmer, hvem der kan konfigurere dette område; adgangstilstanden for hver gateway bestemmer, hvem der kan kalde den.",
+    "tabs": {
+      "gateways": "Gateways",
+      "servers": "Tilsluttede servere"
+    },
+    "columns": {
+      "name": "Gateway",
+      "endpoint": "Endepunkt",
+      "access": "Adgang",
+      "state": "Status",
+      "exposes": "Eksponerer",
+      "secrets": "Hemmelige nøgler"
+    },
+    "access": {
+      "secrets": "Med hemmelige nøgler",
+      "open": "Åben",
+      "desc": "Hvem må kalde denne gateway. Hemmelige nøgler er legitimationsoplysninger for MCP-klienter, adskilt fra brugernes personlige tokens.",
+      "secretsHint": "Klienter skal sende en af gatewayens hemmelige nøgler. Et personligt token med tilladelsen mcpgw:use virker også.",
+      "openWarning": "Åben adgang: enhver, der kan nå dette endepunkt, kan kalde de eksponerede værktøjer uden legitimationsoplysninger. Kald registreres som anonyme. Servere på dit LAN eller localhost bliver tilgængelige gennem det.",
+      "confirmOpen": "Gør denne gateway åben? Enhver, der kan nå endepunktet, vil kunne kalde de eksponerede værktøjer uden legitimationsoplysninger, og kald registreres som anonyme.",
+      "confirmOpenButton": "Gør den åben"
+    },
+    "gateways": {
+      "intro": "En gateway er et endepunkt med et navn, der tilbyder nogle værktøjer fra dine tilsluttede servere til MCP-klienter.",
+      "add": "Tilføj gateway",
+      "empty": "Ingen gateways endnu. Tilføj en tilsluttet server, og opret derefter en gateway for at tilbyde dens værktøjer til MCP-klienter.",
+      "exposesCount": "Værktøjer: {{tools}} · Servere: {{servers}}",
+      "noSecretsNeeded": "ikke nødvendigt",
+      "confirmDelete": "Fjern gateway \"{{name}}\"? Dens hemmelige nøgler holder op med at virke med det samme."
+    },
+    "sections": {
+      "general": "Generelt",
+      "access": "Adgang",
+      "exposure": "Eksponerede værktøjer",
+      "secrets": "Hemmeligheder",
+      "connect": "Tilslut en klient"
+    },
+    "form": {
+      "back": "Tilbage til MCP Gateway",
+      "titleNew": "Tilføj gateway",
+      "titleEdit": "Gateway: {{name}}",
+      "subtitle": "Det endpoint klienter forbinder til, og de værktøjer, det tilbyder.",
+      "idHint": "Små bogstaver, tal og bindestreger. Fastsat efter oprettelse; det er en del af endpoint-adressen.",
+      "enabled": "Gateway aktiv",
+      "exposureDesc": "Vælg hvilke værktøjer denne gateway tilbyder. Kun værktøjer, der er slået til på deres server, kan vælges; et værktøj, som serveren senere slår fra, forsvinder fra gatewayen.",
+      "noServers": "Ingen tilsluttede servere endnu.",
+      "toolOff": "slået fra på serveren"
+    },
+    "secrets": {
+      "add": "Tilføj hemmelighed",
+      "desc": "Hver klient får sin egen hemmelighed. Den vises én gang, gemmes kun som et hash, og kan ophæves individuelt: næste forespørgsel med den bliver afvist.",
+      "openNote": "Denne gateway er åben: hemmeligheder er ikke påkrævet. Eksisterende hemmeligheder identificerer stadig deres kaldere i kaldloggen.",
+      "empty": "Ingen hemmeligheder. Uden en kan klienter ikke kalde denne gateway.",
+      "name": "Navn",
+      "value": "Værdi",
+      "created": "Oprettet",
+      "expires": "Udløber",
+      "lastUsed": "Sidst brugt",
+      "never": "aldrig",
+      "neverUsed": "aldrig brugt",
+      "expired": "Udløbet",
+      "expiresIn": "{{days}} dage tilbage",
+      "scoped": "Begrænset ({{count}})",
+      "wholeGateway": "Hele gatewayen",
+      "revoke": "Tilbagekald",
+      "confirmRevoke": "Tilbagekald hemmeligheden \"{{name}}\"? Klienter, der bruger den, nægtes adgang fra næste forespørgsel.",
+      "back": "Tilbage til gatewayen",
+      "newTitle": "Tilføj hemmelighed",
+      "newSubtitle": "En legitimationsoplysning for en MCP-klient til gatewayen \"{{name}}\".",
+      "namePlaceholder": "f.eks. Claude Desktop (Anna)",
+      "nameHint": "Navngiver klienten i kaldloggen. Det behøver ikke være unikt.",
+      "expiryHint": "Lad være tomt for en hemmelighed, der aldrig udløber.",
+      "narrow": "Begræns denne hemmelighed til nogle værktøjer",
+      "noTools": "Gatewayen udstiller endnu ingen værktøjer.",
+      "limitsHint": "Talt kun for denne hemmelighed.",
+      "create": "Opret hemmelig nøgle",
+      "shownOnce": "Kopiér hemmeligheden nu. Den vil ikke blive vist igen: kun en hash gemmes, så en mistet hemmelighed skal erstattes.",
+      "done": "Færdig",
+      "scopeColumn": "Omfang",
+      "limitsColumn": "Grænser (brugt)",
+      "noLimits": "Ingen grænse",
+      "edit": "Rediger",
+      "editTitle": "Hemmelighed: {{name}}",
+      "editSubtitle": "Legitimationsoplysning {{snippet}}… til gatewayen \"{{name}}\". Værdien kan ikke vises eller ændres.",
+      "notFound": "Hemmelighed ikke fundet."
+    },
+    "connect": {
+      "desc": "Peg MCP-klienten mod endepunktet og send hemmeligheden i Authorization header. Prøv det først med eksempelserveren (se guiden).",
+      "endpoint": "Endepunkt",
+      "config": "Klientkonfiguration",
+      "configHint": "Til klienter, der angiver en fjernserver med headers (Cursor, Claude Desktop via mcp-remote og andre).",
+      "curl": "Hurtig test med curl",
+      "placeholder": "<din secret>"
+    },
+    "errors": {
+      "loadFailed": "Kunne ikke indlæse MCP-gateways.",
+      "saveFailed": "Kunne ikke gemme MCP-gatewayen.",
+      "deleteFailed": "Kunne ikke fjerne MCP-gatewayen.",
+      "revokeFailed": "Kunne ikke tilbagekalde hemmeligheden."
     }
   },
   "spendGroups": {
@@ -4267,8 +4400,6 @@
       },
       "noRouters": "Ingen Routers",
       "noLimits": "Ingen grænser: denne gruppe blokerer intet",
-      "used": "brugt: {{used}}",
-      "reached": "Loft nået",
       "edit": "Rediger",
       "delete": "Slet",
       "deleteConfirm": "Slet forbrugsgruppe \"{{name}}\"? Dens Routers bliver ikke længere begrænset af den.",

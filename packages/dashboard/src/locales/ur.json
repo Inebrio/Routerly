@@ -31,7 +31,8 @@
       "connectApp": "ایپ کو منسلک کریں",
       "help": "مدد",
       "signOut": "سائن آؤٹ",
-      "spendGroups": "خرچ کے گروپس"
+      "spendGroups": "خرچ کے گروپس",
+      "mcp": "MCP گیٹ وے"
     },
     "banner": {
       "permissionWarning": "کچھ تشکیل فائلوں کے پاس اجازت والی رسائی ہے ({{files}})۔ شروعات اور درخواستیں ابھی بھی کام کر رہی ہیں۔ اسے سیٹنگز → سیکیورٹی سے ٹھیک کریں، یا جب سہولت سے ہو تو ہوسٹ فائل سسٹم سے ٹھیک کریں۔",
@@ -130,14 +131,21 @@
         "period": "مدت",
         "rolling": "رولنگ"
       },
+      "errors": {
+        "value": "0 سے بڑا عدد درج کریں، یا حد ہٹا دیں۔",
+        "amount": "0 سے بڑا صحیح عدد درج کریں۔"
+      },
       "fmt": {
         "requests": "{{value}} درخواستیں",
         "inputTokens": "{{value}} ان پٹ ٹوکنز",
         "outputTokens": "{{value}} آؤٹ پٹ ٹوکنز",
         "totalTokens": "{{value}} کل ٹوکنز",
-        "everyRolling": "{{metric}} ہر {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} ہر {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "استعمال شدہ: {{used}}",
+      "reached": "حد پوری ہو گئی",
+      "resets": "{{date}} کو ری سیٹ ہوتا ہے"
     },
     "savings": {
       "title": "روٹنگ نے کیا بچایا",
@@ -1083,9 +1091,9 @@
         "experimentsManage": "تجربات – منظم کریں",
         "traceCapture": "ٹریس مواد – فعال کریں اور حذف کریں",
         "traceRead": "ٹریس مواد – دیکھیں",
-        "mcpgwRead": "MCP servers – Read",
-        "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools",
+        "mcpgwRead": "MCP سرورز – دیکھیں",
+        "mcpgwManage": "MCP سرورز – انتظام کریں",
+        "mcpgwUse": "MCP گیٹ وے – ٹولز استعمال کریں",
         "spendGroupsRead": "خرچ کے گروپس – دیکھیں",
         "spendGroupsManage": "خرچ کے گروپس – انتظام کریں"
       },
@@ -1526,8 +1534,7 @@
       "users": "صارفین",
       "roles": "کردار",
       "audit": "آڈٹ لاگ",
-      "about": "بارے میں",
-      "mcpServers": "MCP servers"
+      "about": "بارے میں"
     },
     "sso": {
       "title": "سنگل سائن آن (OIDC)",
@@ -3214,7 +3221,8 @@
         "guardrail": "حفاظت",
         "judge": "جج",
         "compaction": "کمپیکشن",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "مکمل",
@@ -3362,7 +3370,10 @@
       "uncorrelatedHint": "یہ ایونٹ کسی ٹریس ID کے بغیر ہے، اس لیے اسے اکیلا دکھایا جاتا ہے اور کبھی بھی کسی اور درخواست کے ساتھ ضم نہیں کیا جاتا۔",
       "unknownCost": "لاگت نامعلوم",
       "noRouter": "کوئی router نہیں",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "گیٹ وے",
+      "anonymous": "گمنام",
+      "byUser": "ذاتی ٹوکن"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3635,9 +3646,9 @@
       "experimentsManage": "تجربات – منظم کریں",
       "traceCapture": "ٹریس مواد – فعال اور حذف کریں",
       "traceRead": "ٹریس مواد – دیکھیں",
-      "mcpgwRead": "MCP servers – Read",
-      "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools",
+      "mcpgwRead": "MCP سرورز – دیکھیں",
+      "mcpgwManage": "MCP سرورز – انتظام کریں",
+      "mcpgwUse": "MCP گیٹ وے – ٹولز استعمال کریں",
       "spendGroupsRead": "خرچ کے گروپس – دیکھیں",
       "spendGroupsManage": "خرچ کے گروپس – انتظام کریں"
     },
@@ -3951,7 +3962,6 @@
     "intro": {
       "what": "طے کرتا ہے کہ منتخب ماڈل کو کیسے کال کیا جائے: کوشش، زیادہ سے زیادہ آؤٹ پٹ ٹوکنز اور تفصیل، درخواست کے مطابق۔"
     },
-    "tierRange": {},
     "preview": {
       "title": "پیش نظارہ",
       "tokens": "مثالی درخواست کے ان پٹ ٹوکنز",
@@ -4001,7 +4011,6 @@
     "outputThresholdUnused": "استعمال نہیں",
     "outputThresholdsHint": "اختیاری۔ یہ کلائنٹ کے مانگے گئے آؤٹ پٹ ٹوکنز (زیادہ سے زیادہ ٹوکنز) کو گنتی ہیں: ان پٹ اور آؤٹ پٹ میں سے جو درجہ زیادہ ہو وہ لاگو ہوگا۔ صرف ان پٹ ٹوکنز کو گننے کے لیے خالی چھوڑ دیں۔",
     "valuesCombined": "قدریں پالیسیوں سے یکجا کی گئیں",
-    "hint": "روٹر کو ہر درخواست کے لئے کوشش، زیادہ سے زیادہ آؤٹ پٹ ٹوکنز اور وضاحت طے کرنے دیں، اس کی اندازہ شدہ پیچیدگی کی بنیاد پر۔ ڈیفالٹ طور پر بند: جب بند ہو، اپ اسٹریم کال میں کوئی تبدیلی نہیں کی جاتی۔",
     "apply": {
       "title": "کیا لاگو کریں",
       "intro": "منتخب کریں کہ Router ہر کال پر کیا سیٹ کرے؛ باقی کو چھوا نہیں جاتا۔",
@@ -4023,7 +4032,8 @@
       "thresholds": "ٹوکن کی حدیں",
       "output": "آؤٹ پٹ ٹوکن کی حد",
       "client": "کلائنٹ کی طرف سے پہلے سے بھیجی گئی قدریں"
-    }
+    },
+    "hint": "روٹر کو ہر درخواست کے لئے کوشش، زیادہ سے زیادہ آؤٹ پٹ ٹوکنز اور وضاحت طے کرنے دیں، اس کی اندازہ شدہ پیچیدگی کی بنیاد پر۔ ڈیفالٹ طور پر بند: جب بند ہو، اپ اسٹریم کال میں کوئی تبدیلی نہیں کی جاتی۔"
   },
   "privacy": {
     "title": "رازداری",
@@ -4188,29 +4198,26 @@
   },
   "mcpServers": {
     "title": "MCP servers",
-    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
-    "add": "Add MCP server",
-    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
-    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
-    "noPermission": "You do not have permission to see MCP servers.",
+    "add": "MCP سرور شامل کریں",
+    "empty": "ابھی تک کوئی MCP سرور نہیں۔ کلائنٹس کو اس کے ٹولز Routerly کے ذریعے استعمال کرنے دینے کے لیے ایک شامل کریں۔",
+    "readOnly": "آپ اس کو دیکھ سکتے ہیں لیکن تبدیل نہیں کر سکتے: اس کے لیے mcpgw:manage اجازت درکار ہے۔",
+    "noPermission": "آپ کو MCP سرور دیکھنے کی اجازت نہیں ہے۔",
     "edit": "Edit",
     "view": "دیکھیں",
     "delete": "Delete",
     "save": "Save",
     "saving": "Saving…",
     "close": "Close",
-    "enable": "Turn on",
-    "disable": "Turn off",
-    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
-    "toolsOn": "{{on}} of {{total}} on",
-    "notDiscovered": "Tools not discovered yet",
-    "noLimit": "No limit",
+    "enable": "چالو کریں",
+    "disable": "بند کریں",
+    "confirmDelete": "کیا آپ \"{{name}}\" MCP سرور کو ہٹانا چاہتے ہیں؟ کلائنٹس فوراً اس کے ٹولز کھو دیں گے۔",
+    "toolsOn": "{{on}} میں سے {{total}} آن",
+    "notDiscovered": "ٹولز ابھی تک تلاش نہیں کیے گئے",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools",
-      "limit": "Calls limit"
+      "tools": "Tools"
     },
     "state": {
       "enabled": "On",
@@ -4222,33 +4229,159 @@
       "write": "Write"
     },
     "errors": {
-      "loadFailed": "Could not load the MCP servers.",
-      "saveFailed": "Could not save the MCP server.",
-      "deleteFailed": "Could not remove the MCP server.",
-      "discoverFailed": "The server could not be reached."
+      "loadFailed": "MCP سرور لوڈ نہیں ہو سکے۔",
+      "saveFailed": "MCP سرور محفوظ نہیں ہو سکا۔",
+      "deleteFailed": "MCP سرور کو ہٹایا نہیں جا سکا۔",
+      "discoverFailed": "سرور تک رسائی نہیں ہو سکی۔"
     },
     "form": {
-      "titleNew": "Add MCP server",
+      "titleNew": "MCP سرور شامل کریں",
       "titleEdit": "MCP server: {{name}}",
       "label": "Name",
       "id": "Identifier",
-      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "idHint": "چھوٹے حروف، اعداد اور ڈیشز۔ بننے کے بعد تبدیل نہیں ہوتا؛ یہ ٹول کے نام سے پہلے آتا ہے۔",
       "url": "URL (Streamable HTTP)",
-      "allowPrivate": "Allow private network",
-      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
-      "headers": "Headers sent to the server",
-      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "timeout": "Timeout (seconds)",
-      "limits": "Calls limit",
-      "enabled": "Server on",
+      "headers": "سرور کو بھیجے جانے والے ہیڈر",
+      "headersHint": "اس کی تصدیق کے لیے۔ قدریں مرموز شدہ محفوظ کی جاتی ہیں اور دوبارہ نہیں دکھائی جاتیں؛ برقرار رکھنے کے لیے قدر کو خالی چھوڑیں۔",
+      "timeout": "ٹائم آؤٹ (سیکنڈز)",
+      "limits": "کالز کی حد",
+      "enabled": "سرور آن",
       "tools": "Tools",
-      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
-      "discover": "Discover tools",
-      "discovering": "Asking the server…",
-      "noTools": "The server offers no tools.",
-      "toolAccess": "Access to {{name}}",
-      "missingUpstream": "no longer offered by the server",
-      "back": "MCP سرورز پر واپس جائیں"
+      "toolsHint": "جب تک آپ انہیں آن نہیں کرتے، ٹولز بند ہیں۔ Write ان ٹولز کو نشان زد کرتا ہے جو کہیں اور تبدیلی کرتا ہے: اس کی کالز آڈیٹ کی جاتی ہیں۔",
+      "discover": "ٹولز تلاش کریں",
+      "discovering": "سرور سے پوچھا جا رہا ہے…",
+      "noTools": "سرور کوئی ٹول فراہم نہیں کرتا۔",
+      "toolAccess": "{{name}} تک رسائی",
+      "missingUpstream": "سرور مزید فراہم نہیں کرتا",
+      "back": "MCP سرورز پر واپس جائیں",
+      "urlHint": "ہر پتہ اجازت یافتہ ہے: LAN، localhost اور link-local۔ صرف سرور کا منتظم URL سیٹ کرتا ہے، کلائنٹ کبھی نہیں۔",
+      "noHeaders": "کوئی ہیڈرز نہیں۔",
+      "timeoutHint": "جو کال زیادہ وقت لے گی اسے منقطع کر کے بطور خرابی لاگ کیا جاتا ہے۔",
+      "maxResponse": "جواب کی حد (KB)",
+      "maxResponseHint": "سرور سے طویل جواب کو مسترد کر دیا جاتا ہے۔",
+      "test": "کنکشن کی جانچ",
+      "testing": "جانچ ہو رہی ہے...",
+      "testOk": "کنکشن کام کر رہا ہے۔ دستیاب ٹولز: {{count}}."
+    },
+    "fromCatalog": "کیٹلاگ سے: {{name}}",
+    "sections": {
+      "general": "عمومی",
+      "headers": "ہیڈرز",
+      "tools": "ٹولز"
+    },
+    "catalog": {
+      "title": "کیٹلاگ",
+      "subtitle": "کسی معلوم MCP سرور سے شروع کریں، یا اپنا پتہ درج کریں۔",
+      "desc": "ایک سرور منتخب کریں: نام، پتہ، ہیڈرز اور تجویز کردہ ٹولز خود بخود بھر دیے جائیں گے۔ آپ ایک ہی اندراج کئی بار شامل کر سکتے ہیں، مثال کے طور پر مختلف keys کے ساتھ۔",
+      "verified": "تصدیق شدہ: {{date}}",
+      "custom": "کوئی اور سرور",
+      "customHint": "پتہ خود درج کریں۔",
+      "propose": "فہرست میں صرف وہ اندراج شامل ہیں جن تک رسائی ہوئی اور جن کا ٹیسٹ کیا گیا۔ کسی اور اندراج کی تجویز دینے کے لیے پروجیکٹ پر ایک ایشو کھولیں۔",
+      "applySuggested": "تجویز کردہ ٹولز فعال کریں"
+    },
+    "intro": "وہ MCP سرورز جن تک Routerly آپ کے کلائنٹس کی جانب سے رسائی کرتا ہے۔ ان کے ٹولز کو ایک ایک کر کے آن کریں، بطور پڑھنے یا لکھنے؛ کلائنٹس ان تک گیٹ وے کے ذریعے پہنچتے ہیں۔"
+  },
+  "mcpGateway": {
+    "title": "MCP گیٹ وے",
+    "subtitle": "MCP کلائنٹس کو پیش کیے جانے والے اینڈپوائنٹس، اور وہ MCP سرور جن تک Routerly رسائی حاصل کرتا ہے۔ رولز طے کرتے ہیں کہ کون اس علاقے کو کنفیگر کر سکتا ہے؛ ہر گیٹ وے کا رسائی موڈ طے کرتا ہے کہ کون اسے کال کر سکتا ہے۔",
+    "tabs": {
+      "gateways": "گیٹ ویز",
+      "servers": "منسلک سرورز"
+    },
+    "columns": {
+      "name": "گیٹ وے",
+      "endpoint": "اینڈپوائنٹ",
+      "access": "رسائی",
+      "state": "حالت",
+      "exposes": "نمائش کرتا ہے",
+      "secrets": "سیکرٹس"
+    },
+    "access": {
+      "secrets": "سیکرٹس کے ساتھ",
+      "open": "کھلا",
+      "desc": "کون اس گیٹ وے کو کال کر سکتا ہے۔ سیکرٹس MCP کلائنٹس کے لیے اسناد ہیں، جو صارفین کے ذاتی ٹوکنز سے الگ ہیں۔",
+      "secretsHint": "کلائنٹس کو گیٹ وے میں سے ایک سیکرٹ بھیجنا ہوگا۔ mcpgw:use اجازت کے ساتھ ذاتی ٹوکن بھی کام کرے گا۔",
+      "openWarning": "کھلا رسائی: جو بھی اس اینڈپوائنٹ تک پہنچ سکتا ہے وہ بغیر کسی اسناد کے نمائش شدہ ٹولز کو کال کر سکتا ہے۔ کالیں بطور گمنام ریکارڈ ہوتی ہیں۔ آپ کے LAN یا localhost کے سرور اس کے ذریعے قابل رسائی ہو سکتے ہیں۔",
+      "confirmOpen": "کیا اس گیٹ وے کو کھلا بنائیں؟ جو بھی اینڈپوائنٹ تک پہنچ سکے وہ بغیر اسناد کے نمائش شدہ ٹولز کو کال کر سکے گا، اور کالیں بطور گمنام ریکارڈ ہوں گی۔",
+      "confirmOpenButton": "اسے کھلا کریں"
+    },
+    "gateways": {
+      "intro": "گیٹ وے ایک نام والا اینڈپوائنٹ ہے جو آپ کے منسلک سرورز کے کچھ ٹولز MCP کلائنٹس کو پیش کرتا ہے۔",
+      "add": "گیٹ وے شامل کریں",
+      "empty": "ابھی کوئی گیٹ وے نہیں۔ ایک منسلک سرور شامل کریں، پھر اس کے ٹولز MCP کلائنٹس کو پیش کرنے کے لیے گیٹ وے بنائیں۔",
+      "exposesCount": "ٹولز: {{tools}} · سرورز: {{servers}}",
+      "noSecretsNeeded": "ضرورت نہیں",
+      "confirmDelete": "گیٹ وے \"{{name}}\" کو ہٹائیں؟ اس کے سیکرٹس فوری طور پر کام کرنا بند کر دیں گے۔"
+    },
+    "sections": {
+      "general": "عمومی",
+      "access": "رسائی",
+      "exposure": "دکھائے گئے ٹولز",
+      "secrets": "خفیہ",
+      "connect": "کلائنٹ جوڑیں"
+    },
+    "form": {
+      "back": "MCP Gateway پر واپس جائیں",
+      "titleNew": "گیٹ وے شامل کریں",
+      "titleEdit": "گیٹ وے: {{name}}",
+      "subtitle": "وہ اینڈپوائنٹ جس سے کلائنٹس جڑتے ہیں، اور جو ٹولز یہ پیش کرتا ہے۔",
+      "idHint": "چھوٹے حروف، اعداد اور ڈیش۔ بننے کے بعد تبدیل نہیں ہوگا؛ یہ اینڈپوائنٹ کے پتے کا حصہ ہے۔",
+      "enabled": "گیٹ وے فعال",
+      "exposureDesc": "اس گیٹ وے کے لیے دستیاب ٹولز منتخب کریں۔ صرف وہ ٹولز منتخب کیے جا سکتے ہیں جو سرور پر آن ہوں؛ اگر بعد میں سرور کوئی ٹول بند کر دے تو وہ گیٹ وے سے غائب ہو جائے گا۔",
+      "noServers": "ابھی کوئی منسلک سرور نہیں۔",
+      "toolOff": "سرور پر بند"
+    },
+    "secrets": {
+      "add": "راز شامل کریں",
+      "desc": "ہر کلائنٹ کو اس کا اپنا راز ملتا ہے۔ یہ صرف ایک بار دکھایا جاتا ہے، صرف ہیش کے طور پر محفوظ ہوتا ہے، اور اسے الگ سے منسوخ کیا جا سکتا ہے: اس کے بعد جو بھی درخواست اسی راز کے ساتھ آئے، مسترد کر دی جائے گی۔",
+      "openNote": "یہ گیٹ وے کھلا ہے: راز درکار نہیں۔ موجودہ راز پھر بھی کال لاگ میں ان کے کالرز کی شناخت کرتے ہیں۔",
+      "empty": "کوئی راز موجود نہیں۔ بغیر راز کے کلائنٹس اس گیٹ وے کو کال نہیں کر سکتے۔",
+      "name": "نام",
+      "value": "قدر",
+      "created": "تخلیق شدہ",
+      "expires": "میعاد ختم",
+      "lastUsed": "آخری استعمال",
+      "never": "کبھی نہیں",
+      "neverUsed": "کبھی استعمال نہیں ہوا",
+      "expired": "ختم شدہ",
+      "expiresIn": "{{days}} دن باقی",
+      "scoped": "محدود ({{count}})",
+      "wholeGateway": "پورا گیٹ وے",
+      "revoke": "منسوخ کریں",
+      "confirmRevoke": "کیا راز \"{{name}}\" منسوخ کیا جائے؟ جو کلائنٹس اس کا استعمال کر رہے ہیں اُن کی اگلی درخواست پر انکار کر دیا جائے گا۔",
+      "back": "گیٹ وے پر واپس جائیں",
+      "newTitle": "راز شامل کریں",
+      "newSubtitle": "گیٹ وے \"{{name}}\" کے لیے ایک MCP کلائنٹ کی سند۔",
+      "namePlaceholder": "مثلاً Claude Desktop of Anna",
+      "nameHint": "کال لاگ میں کلائنٹ کا نام بتاتا ہے۔ یہ منفرد ہونا ضروری نہیں۔",
+      "expiryHint": "کبھی ختم نہ ہونے والا راز چاہیں تو خالی چھوڑیں۔",
+      "narrow": "اس راز کو کچھ ٹولز تک محدود کریں",
+      "noTools": "گیٹ وے ابھی کوئی ٹول پیش نہیں کرتا۔",
+      "limitsHint": "صرف اسی راز کے لیے شمار کیا جاتا ہے.",
+      "create": "راز بنائیں",
+      "shownOnce": "اب راز کی کاپی کریں۔ اسے دوبارہ نہیں دکھایا جائے گا: صرف ایک ہیش محفوظ کیا جاتا ہے، اس لیے کھو جانے والا راز تبدیل کرنا پڑے گا۔",
+      "done": "ہو گیا",
+      "scopeColumn": "دائرہ کار",
+      "limitsColumn": "حدود (استعمال شدہ)",
+      "noLimits": "کوئی حد نہیں",
+      "edit": "ترمیم کریں",
+      "editTitle": "سیکرٹ: {{name}}",
+      "editSubtitle": "گیٹ وے \"{{name}}\" کی اسناد {{snippet}}…۔ اس کی قدر دکھائی یا تبدیل نہیں کی جا سکتی۔",
+      "notFound": "سیکرٹ نہیں ملا۔"
+    },
+    "connect": {
+      "desc": "MCP کلائنٹ کو اینڈپوائنٹ کی طرف اشارہ کریں اور راز کو Authorization ہیڈر میں بھیجیں۔ پہلے اسے مثال سرور کے ساتھ آزمائیں (رہنما دیکھیں).",
+      "endpoint": "اینڈپوائنٹ",
+      "config": "کلائنٹ کی تشکیل",
+      "configHint": "ان کلائنٹس کے لیے جو ہیڈرز کے ساتھ دور دراز سرور لیتے ہیں (Cursor، Claude Desktop (mcp-remote کے ذریعے) اور دیگر).",
+      "curl": "curl کے ساتھ فوری ٹیسٹ",
+      "placeholder": "<آپ کا راز>"
+    },
+    "errors": {
+      "loadFailed": "MCP گیٹ ویز لوڈ نہیں ہو سکیں۔",
+      "saveFailed": "MCP گیٹ وے کو محفوظ نہیں کیا جا سکا۔",
+      "deleteFailed": "MCP گیٹ وے کو ہٹایا نہیں جا سکا۔",
+      "revokeFailed": "راز منسوخ نہیں کیا جا سکا۔"
     }
   },
   "spendGroups": {
@@ -4267,8 +4400,6 @@
       },
       "noRouters": "کوئی روٹر نہیں",
       "noLimits": "کوئی حد نہیں: یہ گروپ کچھ بھی نہیں روکتا",
-      "used": "استعمال شدہ: {{used}}",
-      "reached": "حد پوری ہو گئی",
       "edit": "ترمیم کریں",
       "delete": "حذف کریں",
       "deleteConfirm": "خرچ گروپ \"{{name}}\" حذف کریں؟ اس کے روٹرز اب اس سے محدود نہیں رہیں گے۔",

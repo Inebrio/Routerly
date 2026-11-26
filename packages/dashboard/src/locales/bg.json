@@ -31,7 +31,8 @@
       "connectApp": "Свързване на приложение",
       "help": "Помощ",
       "signOut": "Изход",
-      "spendGroups": "Групи на разходи"
+      "spendGroups": "Групи на разходи",
+      "mcp": "MCP шлюз"
     },
     "banner": {
       "permissionWarning": "Някои конфигурационни файлове имат разрешителни достъп ({{files}}). Стартирането и заявките все още работят. Оправете го от Настройки → Сигурност, или от хостовата файлова система, когато е удобно.",
@@ -130,14 +131,21 @@
         "period": "Период",
         "rolling": "Плаващо"
       },
+      "errors": {
+        "value": "Въведете число, по-голямо от 0, или премахнете лимита.",
+        "amount": "Въведете цяло число, по-голямо от 0."
+      },
       "fmt": {
         "requests": "{{value}} заявки",
         "inputTokens": "{{value}} входни токени",
         "outputTokens": "{{value}} изходни токени",
         "totalTokens": "{{value}} общо токени",
-        "everyRolling": "{{metric}} на всеки {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} на всеки {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "използвано: {{used}}",
+      "reached": "Лимитът е достигнат",
+      "resets": "нулира се на {{date}}"
     },
     "savings": {
       "title": "Какво спести маршрутизирането",
@@ -1083,9 +1091,9 @@
         "experimentsManage": "Експерименти – Управление",
         "traceCapture": "Съдържание на трасето – Позволи и изтрий",
         "traceRead": "Съдържание на трасето – Преглед",
-        "mcpgwRead": "MCP servers – Read",
-        "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools",
+        "mcpgwRead": "MCP сървъри – Преглед",
+        "mcpgwManage": "MCP сървъри – Управление",
+        "mcpgwUse": "MCP gateway – Използване на инструменти",
         "spendGroupsRead": "Групи на разходи – Четене",
         "spendGroupsManage": "Групи на разходи – Управление"
       },
@@ -1526,8 +1534,7 @@
       "users": "Потребители",
       "roles": "Роли",
       "audit": "Одитен лог",
-      "about": "За приложението",
-      "mcpServers": "MCP servers"
+      "about": "За приложението"
     },
     "sso": {
       "title": "Единен вход (OIDC)",
@@ -3214,7 +3221,8 @@
         "guardrail": "Ограничител",
         "judge": "Съдия",
         "compaction": "Компактиране",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "завършване",
@@ -3362,7 +3370,10 @@
       "uncorrelatedHint": "Това събитие няма trace id, затова се показва самостоятелно и никога не се слива с друга заявка.",
       "unknownCost": "Разходът е неизвестен",
       "noRouter": "Няма маршрутизатор",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "Шлюз",
+      "anonymous": "Анонимен",
+      "byUser": "Личен токен"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3635,9 +3646,9 @@
       "experimentsManage": "Експерименти – Управление",
       "traceCapture": "Съдържание на проследяването – Активиране и изтриване",
       "traceRead": "Съдържание на проследяването – Преглед",
-      "mcpgwRead": "MCP servers – Read",
-      "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools",
+      "mcpgwRead": "MCP сървъри – Преглед",
+      "mcpgwManage": "MCP сървъри – Управление",
+      "mcpgwUse": "MCP gateway – Използване на инструменти",
       "spendGroupsRead": "Групи на разходи – Четене",
       "spendGroupsManage": "Групи на разходи – Управление"
     },
@@ -3951,7 +3962,6 @@
     "intro": {
       "what": "Определя КАК се извиква избраният модел: усилие, максимален брой изходни токени и детайлност, според заявката."
     },
-    "tierRange": {},
     "preview": {
       "title": "Преглед",
       "tokens": "Входни токени на примерната заявка",
@@ -4187,29 +4197,26 @@
   },
   "mcpServers": {
     "title": "MCP servers",
-    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
-    "add": "Add MCP server",
-    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
-    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
-    "noPermission": "You do not have permission to see MCP servers.",
+    "add": "Добавяне на MCP сървър",
+    "empty": "Още няма MCP сървъри. Добавете един, за да могат клиентите да използват неговите инструменти през Routerly.",
+    "readOnly": "Можете само да преглеждате, не и да редактирате: изисква правото mcpgw:manage.",
+    "noPermission": "Нямате права да виждате MCP сървъри.",
     "edit": "Edit",
     "view": "Преглед",
     "delete": "Delete",
     "save": "Save",
     "saving": "Saving…",
     "close": "Close",
-    "enable": "Turn on",
-    "disable": "Turn off",
-    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
-    "toolsOn": "{{on}} of {{total}} on",
-    "notDiscovered": "Tools not discovered yet",
-    "noLimit": "No limit",
+    "enable": "Включи",
+    "disable": "Изключи",
+    "confirmDelete": "Да се премахне MCP сървърът „{{name}}“? Клиентите веднага ще загубят достъп до неговите инструменти.",
+    "toolsOn": "{{on}} от {{total}} включени",
+    "notDiscovered": "Инструментите още не са открити",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools",
-      "limit": "Calls limit"
+      "tools": "Tools"
     },
     "state": {
       "enabled": "On",
@@ -4221,33 +4228,159 @@
       "write": "Write"
     },
     "errors": {
-      "loadFailed": "Could not load the MCP servers.",
-      "saveFailed": "Could not save the MCP server.",
-      "deleteFailed": "Could not remove the MCP server.",
-      "discoverFailed": "The server could not be reached."
+      "loadFailed": "Неуспешно зареждане на MCP сървърите.",
+      "saveFailed": "Неуспешно запазване на MCP сървъра.",
+      "deleteFailed": "Неуспешно премахване на MCP сървъра.",
+      "discoverFailed": "Сървърът не може да бъде достигнат."
     },
     "form": {
-      "titleNew": "Add MCP server",
+      "titleNew": "Добавяне на MCP сървър",
       "titleEdit": "MCP server: {{name}}",
       "label": "Name",
       "id": "Identifier",
-      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "idHint": "Малки букви, цифри и тирета. Фиксира се при създаване; добавя се като префикс на имената на инструментите.",
       "url": "URL (Streamable HTTP)",
-      "allowPrivate": "Allow private network",
-      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
-      "headers": "Headers sent to the server",
-      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "timeout": "Timeout (seconds)",
-      "limits": "Calls limit",
-      "enabled": "Server on",
+      "headers": "Хедъри, изпращани към сървъра",
+      "headersHint": "За автентикация. Стойностите се пазят криптирано и не се показват отново; оставете празно, за да го запазите.",
+      "timeout": "Таймаут (секунди)",
+      "limits": "Лимит на заявки",
+      "enabled": "Сървърът е включен",
       "tools": "Tools",
-      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
-      "discover": "Discover tools",
-      "discovering": "Asking the server…",
-      "noTools": "The server offers no tools.",
-      "toolAccess": "Access to {{name}}",
-      "missingUpstream": "no longer offered by the server",
-      "back": "Назад към MCP сървърите"
+      "toolsHint": "Инструментите са изключени, докато не ги включите. Write отбелязва инструмент, който променя нещо другаде: тези заявки се одитират.",
+      "discover": "Открий инструменти",
+      "discovering": "Свързване със сървъра…",
+      "noTools": "Сървърът не предлага инструменти.",
+      "toolAccess": "Достъп до {{name}}",
+      "missingUpstream": "вече не се предлага от сървъра",
+      "back": "Назад към MCP сървърите",
+      "urlHint": "Всички адреси са позволени: LAN, localhost и link-local. Само администраторът на сървъра задава URL адреса, никога клиентът.",
+      "noHeaders": "Няма заглавки.",
+      "timeoutHint": "Извикване, което отнеме повече време, се прекъсва и записва като грешка.",
+      "maxResponse": "Лимит за отговор (KB)",
+      "maxResponseHint": "По-дълъг отговор от сървъра се отхвърля.",
+      "test": "Тествай връзката",
+      "testing": "Тестване...",
+      "testOk": "Връзката работи. Предлагани инструменти: {{count}}."
+    },
+    "fromCatalog": "От каталога: {{name}}",
+    "sections": {
+      "general": "Общи",
+      "headers": "Заглавки",
+      "tools": "Инструменти"
+    },
+    "catalog": {
+      "title": "Каталог",
+      "subtitle": "Започнете от известен MCP сървър или въведете свой.",
+      "desc": "Изберете сървър: име, адрес, headers и предложени инструменти са попълнени. Можете да добавите един и същи запис няколко пъти, например с различни ключове.",
+      "verified": "Потвърдено на {{date}}",
+      "custom": "Друг сървър",
+      "customHint": "Въведете адреса ръчно.",
+      "propose": "Изброени са само записите, до които е достигнато и са тествани. За да предложите друг, отворете issue в проекта.",
+      "applySuggested": "Включете предложените инструменти"
+    },
+    "intro": "MCP сървърите, до които Routerly достига от името на вашите клиенти. Включвайте инструментите им един по един, като задавате права за четене или запис; клиентите ги достигат чрез шлюз."
+  },
+  "mcpGateway": {
+    "title": "MCP шлюз",
+    "subtitle": "Крайни точки, които се предлагат на MCP клиентите, и MCP сървърите, до които Routerly достига за тях. Ролите решават кой може да конфигурира тази област; режимът на достъп на всеки шлюз определя кой може да го извиква.",
+    "tabs": {
+      "gateways": "Шлюзове",
+      "servers": "Свързани сървъри"
+    },
+    "columns": {
+      "name": "Шлюз",
+      "endpoint": "Крайна точка",
+      "access": "Достъп",
+      "state": "Състояние",
+      "exposes": "Предлага",
+      "secrets": "Тайни"
+    },
+    "access": {
+      "secrets": "С тайни",
+      "open": "Отворен",
+      "desc": "Кой може да извиква този шлюз. Тайните са удостоверения за MCP клиентите, отделни от личните токени на потребителите.",
+      "secretsHint": "Клиентите трябва да изпратят една от тайните на шлюза. Личен токен с разрешение mcpgw:use също работи.",
+      "openWarning": "Отворен достъп: всеки, който може да достигне тази крайна точка, може да извика предлаганите инструменти без идентификационни данни. Повикванията се записват като анонимни. Сървъри в LAN или localhost стават достъпни чрез него.",
+      "confirmOpen": "Да направите ли този шлюз отворен? Всеки, който може да достигне тази крайна точка, ще може да извиква предлаганите инструменти без идентификационни данни, а повикванията ще се записват като анонимни.",
+      "confirmOpenButton": "Направете го отворен"
+    },
+    "gateways": {
+      "intro": "Шлюз е крайна точка с име, която предлага някои инструменти от свързаните ви сървъри на MCP клиентите.",
+      "add": "Добавете шлюз",
+      "empty": "Все още няма шлюзове. Добавете свързан сървър, после създайте шлюз, за да предложите инструментите му на MCP клиентите.",
+      "exposesCount": "Инструменти: {{tools}} · Сървъри: {{servers}}",
+      "noSecretsNeeded": "не е необходим",
+      "confirmDelete": "Премахване на шлюза \"{{name}}\"? Неговите тайни спират да работят незабавно."
+    },
+    "sections": {
+      "general": "Общи",
+      "access": "Достъп",
+      "exposure": "Предоставени инструменти",
+      "secrets": "Тайни",
+      "connect": "Свързване на клиент"
+    },
+    "form": {
+      "back": "Обратно към MCP шлюза",
+      "titleNew": "Добавяне на шлюз",
+      "titleEdit": "Шлюз: {{name}}",
+      "subtitle": "Крайна точка, към която се свързват клиентите, и инструментите, които предлага.",
+      "idHint": "Малки букви, цифри и тирета. Фиксира се след създаване; част е от адреса на крайната точка.",
+      "enabled": "Шлюз активен",
+      "exposureDesc": "Изберете инструментите, които този шлюз предлага. Можете да изберете само инструменти, включени на техния сървър; ако сървърът по-късно изключи даден инструмент, той изчезва от шлюза.",
+      "noServers": "Все още няма свързани сървъри.",
+      "toolOff": "изключен на сървъра"
+    },
+    "secrets": {
+      "add": "Добави тайна",
+      "desc": "Всеки клиент получава своя тайна. Тя се показва веднъж, съхранява се само като хеш и може да бъде оттеглена самостоятелно: следващата заявка с нея ще бъде отказана.",
+      "openNote": "Този шлюз е отворен: тайни не са необходими. Съществуващите тайни все пак идентифицират подателите им в дневника на повикванията.",
+      "empty": "Няма тайни. Без тайна клиентите не могат да извикват този шлюз.",
+      "name": "Име",
+      "value": "Стойност",
+      "created": "Създадено",
+      "expires": "Изтича",
+      "lastUsed": "Последно използване",
+      "never": "никога",
+      "neverUsed": "никога не е използвана",
+      "expired": "Изтекла",
+      "expiresIn": "{{days}} дни останали",
+      "scoped": "Ограничено ({{count}})",
+      "wholeGateway": "Целият шлюз",
+      "revoke": "Оттегли",
+      "confirmRevoke": "Оттегли ли тайната \"{{name}}\"? Клиентите, използващи я, ще бъдат отказвани от следващата заявка.",
+      "back": "Обратно към шлюза",
+      "newTitle": "Добавяне на тайна",
+      "newSubtitle": "Удостоверение за MCP клиент на шлюза \"{{name}}\".",
+      "namePlaceholder": "напр. Claude Desktop на Anna",
+      "nameHint": "Името идентифицира клиента в дневника на повикванията. Не трябва да е уникално.",
+      "expiryHint": "Оставете празно за тайна, която никога не изтича.",
+      "narrow": "Ограничете тази тайна до определени инструменти",
+      "noTools": "Шлюзът все още не предоставя инструменти.",
+      "limitsHint": "Брои се само за този секрет.",
+      "create": "Създай секрет",
+      "shownOnce": "Копирайте секрета сега. Той няма да бъде показан отново: съхранява се само хеш, така че изгубен секрет трябва да се замени.",
+      "done": "Готово",
+      "scopeColumn": "Обхват",
+      "limitsColumn": "Лимити (използвани)",
+      "noLimits": "Без лимит",
+      "edit": "Редактиране",
+      "editTitle": "Тайна: {{name}}",
+      "editSubtitle": "Идентификационни данни {{snippet}}… на gateway \"{{name}}\". Стойността им не може да бъде показана или променена.",
+      "notFound": "Тайната не е намерена."
+    },
+    "connect": {
+      "desc": "Насочете MCP клиента към крайната точка и изпратете секрета в хедъра Authorization. Опитайте първо с примерния сървър (вижте ръководството).",
+      "endpoint": "Крайна точка",
+      "config": "Конфигурация на клиента",
+      "configHint": "За клиенти, които посочват отдалечен сървър с хедъри (Cursor, Claude Desktop чрез mcp-remote и други).",
+      "curl": "Бърз тест с curl",
+      "placeholder": "<вашият secret>"
+    },
+    "errors": {
+      "loadFailed": "Не могат да се заредят MCP шлюзовете.",
+      "saveFailed": "Не успя да се запази MCP шлюзът.",
+      "deleteFailed": "Не успя да се премахне MCP шлюзът.",
+      "revokeFailed": "Не успя да се оттегли секретът."
     }
   },
   "spendGroups": {
@@ -4266,8 +4399,6 @@
       },
       "noRouters": "Няма Routerly",
       "noLimits": "Няма лимити: тази група не ограничава нищо",
-      "used": "използвано: {{used}}",
-      "reached": "Лимитът е достигнат",
       "edit": "Редактиране",
       "delete": "Изтриване",
       "deleteConfirm": "Да се изтрие ли група на разходи „{{name}}“? Нейните Routerly вече няма да са ограничени от нея.",

@@ -31,7 +31,8 @@
       "connectApp": "એપ્લિકેશન કનેક્ટ કરો",
       "help": "મદદ",
       "signOut": "સાઇન આઉટ",
-      "spendGroups": "ખર્ચ જૂથો"
+      "spendGroups": "ખર્ચ જૂથો",
+      "mcp": "MCP ગેટવે"
     },
     "banner": {
       "permissionWarning": "કેટલીક કોન્ફિગરેશન ફાઇલોને પરવાનગીધારક accessધરાવે છે ({{files}})। સ્ટાર્ટআપ અને વિનંતીઓ હજી પણ કાર્ય કરે છે. તેને સેટિંગ્સ → સુરક્ષા થી ઠીક કરો, અથવા જ્યારે અનુકૂળ હોય ત્યારે હોસ્ટ ફાઇલસિસ્ટમથી ઠીક કરો.",
@@ -130,14 +131,21 @@
         "period": "સમયગાળો",
         "rolling": "રોલિંગ"
       },
+      "errors": {
+        "value": "0 કરતાં મોટી સંખ્યા દાખલ કરો, અથવા મર્યાદા દૂર કરો.",
+        "amount": "0 કરતાં મોટી પૂર્ણ સંખ્યા દાખલ કરો."
+      },
       "fmt": {
         "requests": "{{value}} વિનંતીઓ",
         "inputTokens": "{{value}} ઇનપુટ ટોકન્સ",
         "outputTokens": "{{value}} આઉટપુટ ટોકન્સ",
         "totalTokens": "{{value}} કુલ ટોકન્સ",
-        "everyRolling": "{{metric}} દર {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} દર {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "વપરાયું: {{used}}",
+      "reached": "મર્યાદા પહોંચી",
+      "resets": "{{date}} પર ફરી સેટ થાય છે"
     },
     "savings": {
       "title": "રૂટિંગ શું બચાયું છે",
@@ -1083,9 +1091,9 @@
         "experimentsManage": "પ્રયોગો – સંચાલિત કરો",
         "traceCapture": "ટ્રેસ સામગ્રી – સક્રિય અને કાઢી નાખો",
         "traceRead": "ટ્રેસ સામગ્રી – જુઓ",
-        "mcpgwRead": "MCP servers – Read",
-        "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools",
+        "mcpgwRead": "MCP સર્વર્સ – જોવા માટે",
+        "mcpgwManage": "MCP સર્વર્સ – સંચાલન કરો",
+        "mcpgwUse": "MCP ગેટવે – ટૂલ્સ વાપરો",
         "spendGroupsRead": "ખર્ચ જૂથો – વાંચો",
         "spendGroupsManage": "ખર્ચ જૂથો – મેનેજ કરો"
       },
@@ -1526,8 +1534,7 @@
       "users": "વપરાશકર્તાઓ",
       "roles": "ભૂમિકાઓ",
       "audit": "અડિટ લોગ",
-      "about": "વિશે",
-      "mcpServers": "MCP servers"
+      "about": "વિશે"
     },
     "sso": {
       "title": "સિંગલ સાઇન-ઓન (OIDC)",
@@ -3214,7 +3221,8 @@
         "guardrail": "ગાર્ડરેલ",
         "judge": "જજ",
         "compaction": "સંકોચન",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "પૂર્ણતા",
@@ -3362,7 +3370,10 @@
       "uncorrelatedHint": "આ ઘટના પાસે ટ્રેસ આઈડી નથી, તેથી તે એકલી બતાવવામાં આવે છે અને કોઈ બીજી વિનંતિ સાથે મર્જ થતું નથી.",
       "unknownCost": "લાગત અજ્ઞાત",
       "noRouter": "કોઈ રાઉટર નથી",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "ગેટવે",
+      "anonymous": "અનામી",
+      "byUser": "વ્યક્તિગત ટોકન"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3635,9 +3646,9 @@
       "experimentsManage": "પ્રયોગો – સંચાલિત કરો",
       "traceCapture": "ટ્રેસ સામગ્રી – સક્રિય કરો અને કાઢી નાખો",
       "traceRead": "ટ્રેસ સામગ્રી – જુઓ",
-      "mcpgwRead": "MCP servers – Read",
-      "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools",
+      "mcpgwRead": "MCP સર્વર્સ – જોવા માટે",
+      "mcpgwManage": "MCP સર્વર્સ – સંચાલન કરો",
+      "mcpgwUse": "MCP ગેટવે – ટૂલ્સ વાપરો",
       "spendGroupsRead": "ખર્ચ જૂથો – વાંચો",
       "spendGroupsManage": "ખર્ચ જૂથો – મેનેજ કરો"
     },
@@ -3951,7 +3962,6 @@
     "intro": {
       "what": "પસંદ કરેલા મોડેલને કેવી રીતે કૉલ કરવું તે નક્કી કરે છે: પ્રયત્ન, મહત્તમ આઉટપુટ ટોકન અને વિવરણીતા, વિનંતી મુજબ."
     },
-    "tierRange": {},
     "preview": {
       "title": "પૂર્વદર્શન",
       "tokens": "ઉદાહરણ વિનંતીના ઇનપુટ ટોકન",
@@ -4001,7 +4011,6 @@
     "outputThresholdUnused": "વપરાયો નથી",
     "outputThresholdsHint": "વૈકલ્પિક. આ તેઓ ગણે છે જે આઉટપુટ ટોકન ગ્રાહક માગે છે (મહત્તમ ટોકન): ઇનપુટ અને આઉટપુટમાંથી ઊંચો સ્તર પસંદ થાય છે. ફક્ત ઇનપુટ ટોકન ગણી લેવા માટે ખાલી છોડી દો.",
     "valuesCombined": "મૂલ્યો નીતિઓમાંથી સંયુક્ત",
-    "hint": "રૂટર દરેક વિનંતી માટે તેનો અંદાજિત જટિલતા આધારે પ્રયત્ન, મહત્તમ આઉટપુટ ટોકન અને વર્બોઝનેસ સેટ કરે. ડિફોલ્ટ મુજબ બંધ: જ્યારે બંધ હોય, ત્યારે અપસ્ટ્રીમ કોલ બદલાતો નથી.",
     "apply": {
       "title": "શું લાગુ કરવું",
       "intro": "દરેક કૉલ પર router શું સેટ કરે તે પસંદ કરો; બાકીનું જેમ છે તેમ રહે છે.",
@@ -4023,7 +4032,8 @@
       "thresholds": "ટોકન મર્યાદાઓ",
       "output": "આઉટપુટ ટોકન મર્યાદા",
       "client": "ક્લાયન્ટ દ્વારા પહેલેથી મોકલેલ મૂલ્યો"
-    }
+    },
+    "hint": "રૂટર દરેક વિનંતી માટે તેનો અંદાજિત જટિલતા આધારે પ્રયત્ન, મહત્તમ આઉટપુટ ટોકન અને વર્બોઝનેસ સેટ કરે. ડિફોલ્ટ મુજબ બંધ: જ્યારે બંધ હોય, ત્યારે અપસ્ટ્રીમ કોલ બદલાતો નથી."
   },
   "privacy": {
     "title": "નિજતા",
@@ -4188,29 +4198,26 @@
   },
   "mcpServers": {
     "title": "MCP servers",
-    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
-    "add": "Add MCP server",
-    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
-    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
-    "noPermission": "You do not have permission to see MCP servers.",
+    "add": "MCP સર્વર ઉમેરો",
+    "empty": "હજી કોઈ MCP સર્વર્સ નથી. Routerly મારફતે ક્લાયન્ટ્સ તેના ટૂલ્સ વાપરી શકે તેથી એક ઉમેરો.",
+    "readOnly": "તમે આ જોઈ શકો પણ બદલાવી શકો નહીં: તે માટે mcpgw:manage પરવાનગી જોઈએ.",
+    "noPermission": "તમે MCP સર્વર્સ જોવા માટે પરવાનગી ધરાવતા નથી.",
     "edit": "Edit",
     "view": "જુઓ",
     "delete": "Delete",
     "save": "Save",
     "saving": "Saving…",
     "close": "Close",
-    "enable": "Turn on",
-    "disable": "Turn off",
-    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
-    "toolsOn": "{{on}} of {{total}} on",
-    "notDiscovered": "Tools not discovered yet",
-    "noLimit": "No limit",
+    "enable": "ચાલુ કરો",
+    "disable": "બંધ કરો",
+    "confirmDelete": "MCP સર્વર \"{{name}}\" દૂર કરશો? ક્લાયન્ટ્સને તુરંત તેના ટૂલ્સ ગુમાશે.",
+    "toolsOn": "{{total}} પૈકી {{on}} ચાલુ છે",
+    "notDiscovered": "ટૂલ્સ હજુ શોધાયા નથી",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools",
-      "limit": "Calls limit"
+      "tools": "Tools"
     },
     "state": {
       "enabled": "On",
@@ -4222,33 +4229,159 @@
       "write": "Write"
     },
     "errors": {
-      "loadFailed": "Could not load the MCP servers.",
-      "saveFailed": "Could not save the MCP server.",
-      "deleteFailed": "Could not remove the MCP server.",
-      "discoverFailed": "The server could not be reached."
+      "loadFailed": "MCP સર્વર્સ લોડી શક્યા નથી.",
+      "saveFailed": "MCP સર્વર સંગ્રહાઈ શક્યું નથી.",
+      "deleteFailed": "MCP સર્વર દૂર કરી શકાયું નથી.",
+      "discoverFailed": "સર્વર પહોંચી શક્યું નથી."
     },
     "form": {
-      "titleNew": "Add MCP server",
+      "titleNew": "MCP સર્વર ઉમેરો",
       "titleEdit": "MCP server: {{name}}",
       "label": "Name",
       "id": "Identifier",
-      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "idHint": "નાનુંક્ષરો, અંક અને ડેશ. બનાવ્યા પછી બદલાઈ શકશે નહીં; તે ટૂલ નામોનો પૂર્વગુણ થઇ જાય છે.",
       "url": "URL (Streamable HTTP)",
-      "allowPrivate": "Allow private network",
-      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
-      "headers": "Headers sent to the server",
-      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "timeout": "Timeout (seconds)",
-      "limits": "Calls limit",
-      "enabled": "Server on",
+      "headers": "સર્વરને મોકલાતા હેડર્સ",
+      "headersHint": "તેનુ પ્રમાણીકરણ માટે. મૂલ્યો એન્ક્રિપ્ટેડ સંગ્રહાય છે અને ફરીથી બતાવવામાં આવતાં નથી; સાચવવા માટે મૂલ્ય ખાલી રાખો.",
+      "timeout": "ટાઈમઆઉટ (સેકન્ડમાં)",
+      "limits": "કોલ્સ મર્યાદા",
+      "enabled": "સર્વર ચાલુ",
       "tools": "Tools",
-      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
-      "discover": "Discover tools",
-      "discovering": "Asking the server…",
-      "noTools": "The server offers no tools.",
-      "toolAccess": "Access to {{name}}",
-      "missingUpstream": "no longer offered by the server",
-      "back": "MCP સર્વર્સ પર પાછા જાઓ"
+      "toolsHint": "ટૂલ્સ ચાલુ સુધી બંધ છે. Write એ એવા ટૂલ તરીકે ચિહ્નિત છે જે ક્યાંક બીજું બદલે છે: તેના કોલ્સનું પણ ઓડિટ થાય છે.",
+      "discover": "ટૂલ્સ શોધો",
+      "discovering": "સર્વરને પૂછી રહ્યા છીએ…",
+      "noTools": "સર્વર કોઈ ટૂલ્સ આપવામાં આપતું નથી.",
+      "toolAccess": "{{name}} માટે પ્રવേശ",
+      "missingUpstream": "સર્વર દ્વારા હવે આપવામાં આવતું નથી",
+      "back": "MCP સર્વર્સ પર પાછા જાઓ",
+      "urlHint": "દરેક સરનામું મંજૂર છે: LAN, localhost અને લિંક-લોકલ. માત્ર સર્વરનું સંચાલન કરનાર જ URL સેટ કરે છે, ક્લાઈન્ટ ક્યારેય નહીં.",
+      "noHeaders": "કોઈ હેડર્સ નથી.",
+      "timeoutHint": "જો કૉલ વધુ સમય લે છે તો તેને કાપી નાંખવામાં આવશે અને ભૂल તરીકે લોગ કરવામાં આવશે.",
+      "maxResponse": "પ્રતિસાદ મર્યાદા (KB)",
+      "maxResponseHint": "સર્વરનો વધુ લાંબો જવાબ નકારી દેવામાં આવે છે.",
+      "test": "કનેક્શન તપાસો",
+      "testing": "પરીક્ષણ...",
+      "testOk": "કનેક્શન કાર્ય કરે છે. ઉપલબ્ધ ટૂલ્સ: {{count}}."
+    },
+    "fromCatalog": "કૅટલોગમાંથી: {{name}}",
+    "sections": {
+      "general": "સામાન્ય",
+      "headers": "હેડર્સ",
+      "tools": "ટૂલ્સ"
+    },
+    "catalog": {
+      "title": "કેટાલોગ",
+      "subtitle": "પરિચિત MCP સર્વરથી શરૂ કરો, અથવા તમારું સરનામું દાખલ કરો.",
+      "desc": "સર્વર પસંદ કરો: નામ, સરનામું, headers અને સૂચવાયેલા ટૂલ્સ ભરી દેવામાં આવશે. તમે એક જ એન્ટ્રી અનેક વખત ઉમેરી શકો છો, ઉદાહરણ તરીકે અલગ કીઓ સાથે.",
+      "verified": "પ્રમાણિત: {{date}}",
+      "custom": "બીજું સર્વર",
+      "customHint": "સરનામું જાતે દાખલ કરો.",
+      "propose": "માત્ર તે એન્ટ્રીઓ સૂચિમાં દાખલ થાય છે જેએ પહોંચી અને ટેસ્ટ કરવામાં આવી છે. બીજું પ્રસ્તાવ કરવા માટે પ્રોજેક્ટ પર ઈશ્યૂ ખોલો.",
+      "applySuggested": "સૂચવાયેલા ટૂલ્સ ચાલુ કરો"
+    },
+    "intro": "આ એ MCP સર્વરો છે જેને Routerly તમારા ક્લાયન્ટ્સ તરફથી ઍક્સેસ કરે છે. તેમના ટૂલ્સને એક-એક કરીને વાંચવા અથવા લખવા તરીકે ચાલુ કરો; ક્લાયન્ટ્સ તેમને ગેટવે મારફતે પહોંચે છે."
+  },
+  "mcpGateway": {
+    "title": "MCP ગેટવે",
+    "subtitle": "MCP ક્લાયન્ટ્સને ઓફર કરાયેલા એન્ડપોઈન્ટ અને તે માટે Routerly પહોંચી રહેલા MCP સર્વર્સ. રોલ્સ નિર્ધારણ કરે છે કે કોણ આ ક્ષેત્રને રૂપરેખાંકિત કરી શકે છે; દરેક ગેટવેનો ઍક્સેસ મોડ નક્કી કરે છે કે કોણ તેને કૉલ કરી શકે છે.",
+    "tabs": {
+      "gateways": "ગેટવે",
+      "servers": "જોડાયેલા સર્વર્સ"
+    },
+    "columns": {
+      "name": "ગેટવે",
+      "endpoint": "એન્ડપોઈન્ટ",
+      "access": "ઍક્સેસ",
+      "state": "સ્થિતિ",
+      "exposes": "એક્સપોઝ કરે છે",
+      "secrets": "સીક્રેટ્સ"
+    },
+    "access": {
+      "secrets": "સીક્રેટ્સ સાથે",
+      "open": "ખુલ્લું",
+      "desc": "કોણ આ ગેટવેને કૉલ કરી શકે છે. સીક્રેટ્સ MCP ક્લાયન્ટ્સ માટે ક્રેડેનશિયલ્સ છે, જે વપરાશકર્તાઓના પર્સનલ ટોકન્સથી અલગ છે.",
+      "secretsHint": "ક્લાયન્ટ્સને ગેટવેના કોઈ એક સીક્રેટ મોકલવું જરૂરી છે. mcpgw:use પરમિશન ધરાવતો પર્સનલ ટોકન પણ ચાલે છે.",
+      "openWarning": "ખુલ્લો ઍક્સેસ: જે કોઈપણ આ એન્ડપોઈન્ટ સુધી પહોંચી શકે તે કોઈ ક્રેડેનશિયલ વગર એક્સપોઝ કરેલા ટૂલ્સને કૉલ કરી શકે છે. કૉલો અનામિક તરીકે રેકોર્ડ થાય છે. તમારી LAN અથવા localhost上的 સર્વરો તેના માધ્યમથી પહોંચવા યોગ્ય બની શકે છે.",
+      "confirmOpen": "આ ગેટવે ખોલવો? એન્ડપોઈન્ટ સુધી પહોંચી શકે તે કોઈપણ ક્રેડેનશિયલ વિના એક્સપોઝ કરેલા ટૂલ્સને કૉલ કરી શકે છે, અને કૉલો અનામિક તરીકે રેકોર્ડ થશે.",
+      "confirmOpenButton": "ખુલ્લું બનાવો"
+    },
+    "gateways": {
+      "intro": "ગેટવે એ નામવાળું એન્ડપોઈન્ટ છે જે તમારા જોડાયેલા સર્વરોની કેટલીક ટૂલ્સ MCP ક્લાયન્ટ્સને ઓફર કરે છે.",
+      "add": "ગેટવે ઉમેરો",
+      "empty": "અજ_BE સહ ગેટવે નથી. એક જોડાયેલ સર્વર ઉમેરો, પછી તેના ટૂલ્સ MCP ક્લાયન્ટ્સને ઓફર કરવા ગેટવે બનાવો.",
+      "exposesCount": "ટૂલ્સ: {{tools}} · સર્વર્સ: {{servers}}",
+      "noSecretsNeeded": "જરૂર નથી",
+      "confirmDelete": "ગેટવે \"{{name}}\" દૂર કરશો? તેની સીક્રેટ્સ તરેત જ કામ કરવા બંધ થઇ જશે."
+    },
+    "sections": {
+      "general": "સામાન્ય",
+      "access": "પ્રવેશ",
+      "exposure": "પ્રદર્શિત સાધનો",
+      "secrets": "રહસ્યો",
+      "connect": "એક ક્લાયન્ટ જોડો"
+    },
+    "form": {
+      "back": "MCP Gateway પર પાછા",
+      "titleNew": "ગેટવે ઉમેરો",
+      "titleEdit": "ગેટવે: {{name}}",
+      "subtitle": "જેમ સાથે ક્લાયન્ટો જોડાય છે અને જે સાધનો તે પ્રદાન કરે છે.",
+      "idHint": "નાનાં અક્ષરો, અંકો અને ડેશ. બનાવ્યા પછી બદલાય નહીં; તે એન્ડપોઇન્ટ સરનામાનો ભાગ છે.",
+      "enabled": "ગેટવે ચાલુ",
+      "exposureDesc": "આ ગેટવે કયા સાધનો આપે તે પસંદ કરો. ફક્ત તે સાધનો પસંદ કરી શકાય જે તેમના સર્વર પર ચાલુ છે; જે સાધન સર્વર પછી બંધ કરે તે ગેટવેમાંથી ગાયબ થઇ જશે.",
+      "noServers": "હજી સુધી કોઈ કનેક્ટ થયેલા સર્વર નથી.",
+      "toolOff": "સર્વર પર બંધ"
+    },
+    "secrets": {
+      "add": "રહસ્ય ઉમેરો",
+      "desc": "પ્રત્યેક ક્લાયન્ટને તેમાંનું પોતાનું રહસ્ય મળે છે. તેને એક જ વખત બતાવવામાં આવે છે, ફક્ત હેશ તરીકે સંગ્રહિત થાય છે, અને અલગથી રદ કરી શકાય છે: તે રદ થતા પછી તેનો ઉપયોગ કરતી આવતા વિનંતી નકારી આપવામાં આવશે.",
+      "openNote": "આ ગેટવે ખુલ્લું છે: રહસ્યોની જરૂર નથી. વર્તમાન રહસ્યો હજી પણ કોલ લૉગમાં તેમના કૉલર્સને ઓળખવે છે.",
+      "empty": "કોઇ રહસ્યો નથી. રહસ્ય વગર ક્લાયન્ટો આ ગેટવેને કૉલ કરી શકશે નહીં.",
+      "name": "નામ",
+      "value": "મૂલ્ય",
+      "created": "બનાવવામાં આવ્યું",
+      "expires": "સમાપ્ત થાય છે",
+      "lastUsed": "છેલ્લે ઉપયોગ",
+      "never": "ક્યારેય નથી",
+      "neverUsed": "ક્યારેય ઉપયોગ થયેલ નથી",
+      "expired": "સમાપ્ત",
+      "expiresIn": "{{days}} દિવસ બાકી",
+      "scoped": "મર્યાદિત ({{count}})",
+      "wholeGateway": "પૂર્ણ ગેટવે",
+      "revoke": "રદ કરો",
+      "confirmRevoke": "રહસ્ય \"{{name}}\" રદ કરશો? તે રહસ્ય વાપરતા ક્લાયન્ટોને આગામી વિનંતી પર નકારી આપવામાં આવશે.",
+      "back": "ગેટવે પર પાછા",
+      "newTitle": "રહસ્ય ઉમેરો",
+      "newSubtitle": "ગેટવે \"{{name}}\" ના MCP ક્લાયન્ટ માટેનું એક પ્રમાણપત્ર.",
+      "namePlaceholder": "ઉદાહરણ: Anna ના Claude Desktop",
+      "nameHint": "કોલ લૉગમાં ક્લાયન્ટને નામ આપે છે. અનન્ય હોવું જરૂરી નથી.",
+      "expiryHint": "જે રહસ્ય ક્યારેય સમાપ્ત ન થાય તે માટે ખાલી રાખો.",
+      "narrow": "આ રહસ્યને અમુક સાધનો માટે સીમિત કરો",
+      "noTools": "ગેટવે હજી કોઈ સાધન પ્રદર્શિત કરતો નથી.",
+      "limitsHint": "ફક્ત આ સિક્રેટ માટે ગણવામાં આવશે.",
+      "create": "સિક્રેટ બનાવો",
+      "shownOnce": "સિક્રેટ હવે કૉપિ કરો. તે ફરી બતાવવામાં આવશે નહીં: માત્ર હેશ જ સંગ્રહિત થાય છે, તેથી ગુમ થયેલો સિક્રેટ બદલવો પડશે.",
+      "done": "પૂર્ણ",
+      "scopeColumn": "સ્કોપ",
+      "limitsColumn": "મર્યાદા (વપરાયેલ)",
+      "noLimits": "કોઈ મર્યાદા નથી",
+      "edit": "સંપાદિત કરો",
+      "editTitle": "સિક્રેટ: {{name}}",
+      "editSubtitle": "ગેટવે \"{{name}}\" નું ક્રેડેન્શિયલ {{snippet}}… તેની કિંમત બતાવી કે બદલી શકાતી નથી.",
+      "notFound": "સિક્રેટ મળ્યું નથી."
+    },
+    "connect": {
+      "desc": "MCP ક્લાયન્ટને એન્ડપોઇન્ટ પર મૂકો અને Authorization હેડરમાં સિક્રેટ મોકલો. પહેલાં ઉદાહરણ સર્વર સાથે પ્રયાસ કરો (માર્ગદર્શિકા જુઓ).",
+      "endpoint": "એન્ડપોઇન્ટ",
+      "config": "ક્લાયન્ટ કૉન્ફિગરેશન",
+      "configHint": "એવા ક્લાયન્ટ માટે જે રિમોટ સર્વર અને હેડર્સ લે છે (Cursor, Claude Desktop through mcp-remote, અને અન્ય).",
+      "curl": "curl સાથે ઝડપી પરીક્ષણ",
+      "placeholder": "<તમારો secret>"
+    },
+    "errors": {
+      "loadFailed": "MCP ગેટવે લોડ કરવામાં નિષ્ફળ રહ્યા.",
+      "saveFailed": "MCP ગેટવે સાચવવામાં નિષ્ફળ રહ્યા.",
+      "deleteFailed": "MCP ગેટવે કાઢવામાં નિષ્ફળ રહ્યા.",
+      "revokeFailed": "સિક્રેટ રદ કરવામાં નિષ્ફળ રહ્યા."
     }
   },
   "spendGroups": {
@@ -4267,8 +4400,6 @@
       },
       "noRouters": " કોઈ રાઉટર નથી",
       "noLimits": "કોઈ મર્યાદા નથી: આ જૂથ કશું અવરોધતું નથી",
-      "used": "વપરાયું: {{used}}",
-      "reached": "મર્યાદા પહોંચી",
       "edit": "સંપાદન કરો",
       "delete": "કાઢી નાખો",
       "deleteConfirm": "\"{{name}}\" ખર્ચ જૂથ કાઢી નાખવું? તેના રાઉટર હવે તેની મર્યાદા હેઠળ નહીં રહે.",

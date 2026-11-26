@@ -1,0 +1,136 @@
+[
+  {
+    "id": "routerly-echo",
+    "name": "Server di prova Routerly (echo)",
+    "description": {
+      "en": "Local test server shipped with Routerly (tools echo and add). Start it with node tools/mcp-echo-server/index.mjs.",
+      "it": "Server di prova locale incluso in Routerly (strumenti echo e add). Avvialo con node tools/mcp-echo-server/index.mjs."
+    },
+    "url": "http://localhost:4790/mcp",
+    "headers": [],
+    "tools": {
+      "echo": "read"
+    },
+    "verified": {
+      "at": "2026-11-25",
+      "how": "avviato dal repository e interrogato con discoverTools",
+      "toolsSeen": [
+        "echo",
+        "add"
+      ]
+    }
+  },
+  {
+    "id": "deepwiki",
+    "name": "DeepWiki",
+    "description": {
+      "en": "Documentation and Q&A about public GitHub repositories. No authentication.",
+      "it": "Documentazione e domande sui repository GitHub pubblici. Nessuna autenticazione."
+    },
+    "url": "https://mcp.deepwiki.com/mcp",
+    "headers": [],
+    "tools": {
+      "ask_wiki_question": "read",
+      "read_wiki_contents": "read",
+      "read_wiki_structure": "read"
+    },
+    "docsUrl": "https://docs.devin.ai/work-with-devin/deepwiki-mcp",
+    "verified": {
+      "at": "2026-11-25",
+      "how": "discoverTools (stesso codice del gateway) dal devbox di sviluppo; da riconfermare con `routerly mcp-server catalog verify` sulla box di test",
+      "toolsSeen": [
+        "ask_wiki_question",
+        "read_wiki_contents",
+        "read_wiki_structure"
+      ]
+    }
+  },
+  {
+    "id": "context7",
+    "name": "Context7",
+    "description": {
+      "en": "Up-to-date library documentation. An API key is optional and raises the rate limit.",
+      "it": "Documentazione aggiornata delle librerie. La chiave API è facoltativa e alza il limite di richieste."
+    },
+    "url": "https://mcp.context7.com/mcp",
+    "headers": [
+      {
+        "name": "CONTEXT7_API_KEY",
+        "required": false,
+        "howToGet": {
+          "en": "Create a key in the Context7 dashboard (context7.com).",
+          "it": "Crea una chiave nella dashboard di Context7 (context7.com)."
+        }
+      }
+    ],
+    "tools": {
+      "resolve-library-id": "read",
+      "query-docs": "read"
+    },
+    "docsUrl": "https://context7.com",
+    "verified": {
+      "at": "2026-11-25",
+      "how": "discoverTools (stesso codice del gateway) dal devbox di sviluppo; da riconfermare con `routerly mcp-server catalog verify` sulla box di test",
+      "toolsSeen": [
+        "resolve-library-id",
+        "query-docs"
+      ]
+    }
+  },
+  {
+    "id": "cloudflare-docs",
+    "name": "Cloudflare Docs",
+    "description": {
+      "en": "Search the Cloudflare documentation. No authentication.",
+      "it": "Ricerca nella documentazione di Cloudflare. Nessuna autenticazione."
+    },
+    "url": "https://docs.mcp.cloudflare.com/mcp",
+    "headers": [],
+    "tools": {
+      "search_cloudflare_documentation": "read"
+    },
+    "docsUrl": "https://github.com/cloudflare/mcp-server-cloudflare",
+    "verified": {
+      "at": "2026-11-25",
+      "how": "discoverTools (stesso codice del gateway) dal devbox di sviluppo; da riconfermare con `routerly mcp-server catalog verify` sulla box di test",
+      "toolsSeen": [
+        "search_cloudflare_documentation",
+        "migrate_pages_to_workers_guide"
+      ]
+    }
+  },
+  {
+    "id": "huggingface",
+    "name": "Hugging Face",
+    "description": {
+      "en": "Search models, datasets and Spaces on the Hugging Face Hub. Works without a token for public data.",
+      "it": "Cerca modelli, dataset e Spaces sul Hub di Hugging Face. Senza token per i dati pubblici."
+    },
+    "url": "https://huggingface.co/mcp",
+    "headers": [
+      {
+        "name": "Authorization",
+        "required": false,
+        "howToGet": {
+          "en": "Optional: Bearer <token> from huggingface.co/settings/tokens (read access).",
+          "it": "Facoltativo: Bearer <token> da huggingface.co/settings/tokens (sola lettura)."
+        }
+      }
+    ],
+    "tools": {
+      "hub_repo_search": "read",
+      "hub_repo_details": "read"
+    },
+    "docsUrl": "https://huggingface.co/docs/hub/agents-mcp",
+    "verified": {
+      "at": "2026-11-25",
+      "how": "discoverTools (stesso codice del gateway) dal devbox di sviluppo; da riconfermare con `routerly mcp-server catalog verify` sulla box di test",
+      "toolsSeen": [
+        "hf_whoami",
+        "hub_repo_search",
+        "hub_repo_details",
+        "hf_fs"
+      ]
+    }
+  }
+]

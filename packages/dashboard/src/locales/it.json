@@ -31,7 +31,8 @@
       "connectApp": "Connetti app",
       "help": "Assistenza",
       "signOut": "Esci",
-      "spendGroups": "Gruppi di spesa"
+      "spendGroups": "Gruppi di spesa",
+      "mcp": "MCP Gateway"
     },
     "banner": {
       "permissionWarning": "Alcuni file di configurazione hanno permessi troppo permissivi ({{files}}). Avvio e richieste funzionano comunque. Correggilo da Impostazioni → Sicurezza, oppure sul filesystem dell'host quando puoi.",
@@ -130,14 +131,21 @@
         "period": "Periodo",
         "rolling": "Scorrevole"
       },
+      "errors": {
+        "value": "Inserisci un numero maggiore di 0, oppure rimuovi il limite.",
+        "amount": "Inserisci un numero intero maggiore di 0."
+      },
       "fmt": {
         "requests": "{{value}} chiamate",
         "inputTokens": "{{value}} token in ingresso",
         "outputTokens": "{{value}} token in uscita",
         "totalTokens": "{{value}} token totali",
-        "everyRolling": "{{metric}} ogni {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} ogni {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "usato: {{used}}",
+      "reached": "Limite raggiunto",
+      "resets": "si azzera il {{date}}"
     },
     "savings": {
       "title": "Cosa ha risparmiato il routing",
@@ -1526,8 +1534,7 @@
       "users": "Utenti",
       "roles": "Ruoli",
       "audit": "Log di audit",
-      "about": "Informazioni",
-      "mcpServers": "Server MCP"
+      "about": "Informazioni"
     },
     "sso": {
       "title": "Single sign-on (OIDC)",
@@ -3214,7 +3221,8 @@
         "guardrail": "Guardrail",
         "judge": "Valutatore",
         "compaction": "Compattazione",
-        "rewrite": "Riscrittura"
+        "rewrite": "Riscrittura",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "Completamento",
@@ -3362,7 +3370,10 @@
       "uncorrelatedHint": "Questo evento non ha ID di traccia, quindi viene mostrato da solo e mai unito ad un’altra richiesta.",
       "unknownCost": "Costo sconosciuto",
       "noRouter": "Nessun router",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "Gateway",
+      "anonymous": "Anonimo",
+      "byUser": "Token personale"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4001,7 +4012,6 @@
     "outputThresholdUnused": "Non usato",
     "outputThresholdsHint": "Opzionale. Contano i token di output richiesti dal client (token massimi): vince il livello più alto tra input e output. Lascia vuoto per contare solo i token di input.",
     "valuesCombined": "valori combinati dalle regole",
-    "hint": "Lascia che il router imposti effort, token massimi in output e verbosity di ogni richiesta, in base alla complessità stimata. Disattivata di default: quando è spenta, la chiamata verso il provider non cambia.",
     "apply": {
       "title": "Cosa applicare",
       "intro": "Scegli cosa imposta il router su ogni chiamata; il resto non viene toccato.",
@@ -4023,7 +4033,8 @@
       "thresholds": "Soglie dei token",
       "output": "Limite dei token in uscita",
       "client": "Valori già inviati dal client"
-    }
+    },
+    "hint": "Lascia che il router imposti effort, token massimi in output e verbosity di ogni richiesta, in base alla complessità stimata. Disattivata di default: quando è spenta, la chiamata verso il provider non cambia."
   },
   "privacy": {
     "title": "Privacy",
@@ -4188,7 +4199,6 @@
   },
   "mcpServers": {
     "title": "Server MCP",
-    "intro": "Server MCP che Routerly raggiunge per conto dei tuoi client. I client usano un solo endpoint; ogni strumento attivato appare come <server>__<strumento> ed è soggetto a permessi, limiti e registro delle chiamate.",
     "add": "Aggiungi server MCP",
     "empty": "Nessun server MCP. Aggiungine uno per far usare i suoi strumenti ai client tramite Routerly.",
     "readOnly": "Puoi vederlo ma non modificarlo: serve il permesso mcpgw:manage.",
@@ -4204,13 +4214,11 @@
     "confirmDelete": "Rimuovere il server MCP \"{{name}}\"? I client perdono subito i suoi strumenti.",
     "toolsOn": "{{on}} di {{total}} attivi",
     "notDiscovered": "Strumenti non ancora rilevati",
-    "noLimit": "Nessun limite",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "Stato",
-      "tools": "Strumenti",
-      "limit": "Limite chiamate"
+      "tools": "Strumenti"
     },
     "state": {
       "enabled": "Attivo",
@@ -4234,8 +4242,6 @@
       "id": "Identificativo",
       "idHint": "Lettere minuscole, cifre e trattini. Non cambia dopo la creazione; fa da prefisso ai nomi degli strumenti.",
       "url": "URL (Streamable HTTP)",
-      "allowPrivate": "Consenti rete privata",
-      "allowPrivateHint": "Spento di default: Routerly rifiuta server su loopback, rete locale o indirizzi metadata del cloud. Attivalo solo per un server tuo.",
       "headers": "Header inviati al server",
       "headersHint": "Per la sua autenticazione. I valori sono cifrati e non si rivedono più; lascia vuoto un valore per mantenerlo.",
       "timeout": "Timeout (secondi)",
@@ -4248,7 +4254,135 @@
       "noTools": "Il server non offre strumenti.",
       "toolAccess": "Accesso a {{name}}",
       "missingUpstream": "non più offerto dal server",
-      "back": "Torna ai server MCP"
+      "back": "Torna ai server MCP",
+      "urlHint": "Tutti gli indirizzi sono consentiti: LAN, localhost e link-local. L'URL lo imposta solo chi gestisce il server, mai il client.",
+      "noHeaders": "Nessuna intestazione.",
+      "timeoutHint": "Una chiamata più lenta viene interrotta e registrata come errore.",
+      "maxResponse": "Tetto della risposta (KB)",
+      "maxResponseHint": "Una risposta più lunga del server viene rifiutata.",
+      "test": "Prova la connessione",
+      "testing": "Prova in corso...",
+      "testOk": "La connessione funziona. Strumenti offerti: {{count}}."
+    },
+    "fromCatalog": "Dal catalogo: {{name}}",
+    "sections": {
+      "general": "Generale",
+      "headers": "Intestazioni",
+      "tools": "Strumenti"
+    },
+    "catalog": {
+      "title": "Catalogo",
+      "subtitle": "Parti da un server MCP noto, oppure inserisci il tuo.",
+      "desc": "Scegli un server: nome, indirizzo, intestazioni e strumenti suggeriti sono già compilati. Puoi aggiungere la stessa voce più volte, per esempio con chiavi diverse.",
+      "verified": "Verificato il {{date}}",
+      "custom": "Un altro server",
+      "customHint": "Inserisci tu l'indirizzo.",
+      "propose": "Sono elencate solo le voci raggiunte e provate. Per proporne un'altra, apri una segnalazione sul progetto.",
+      "applySuggested": "Accendi gli strumenti suggeriti"
+    },
+    "intro": "I server MCP che Routerly raggiunge per conto dei tuoi client. Accendi i loro strumenti uno per uno, in lettura o scrittura; i client li raggiungono tramite un gateway."
+  },
+  "mcpGateway": {
+    "title": "MCP Gateway",
+    "subtitle": "Gli endpoint offerti ai client MCP e i server MCP che Routerly raggiunge per loro. I ruoli decidono chi configura quest'area; la modalità di accesso di ogni gateway decide chi può chiamarlo.",
+    "tabs": {
+      "gateways": "Gateway",
+      "servers": "Server collegati"
+    },
+    "columns": {
+      "name": "Gateway",
+      "endpoint": "Endpoint",
+      "access": "Accesso",
+      "state": "Stato",
+      "exposes": "Espone",
+      "secrets": "Secret"
+    },
+    "access": {
+      "secrets": "Con secret",
+      "open": "Aperto",
+      "desc": "Chi può chiamare questo gateway. I secret sono credenziali per i client MCP, separate dai token personali degli utenti.",
+      "secretsHint": "I client devono inviare uno dei secret del gateway. Funziona anche un token personale con il permesso mcpgw:use.",
+      "openWarning": "Accesso aperto: chiunque raggiunga questo endpoint può chiamare gli strumenti esposti, senza credenziali. Le chiamate vengono registrate come anonime. Attraverso il gateway diventano raggiungibili i server della tua LAN o di localhost.",
+      "confirmOpen": "Rendere aperto questo gateway? Chiunque raggiunga l'endpoint potrà chiamare gli strumenti esposti senza credenziali e le chiamate saranno registrate come anonime.",
+      "confirmOpenButton": "Rendilo aperto"
+    },
+    "gateways": {
+      "intro": "Un gateway è un endpoint con un nome che offre ai client MCP alcuni strumenti dei tuoi server collegati.",
+      "add": "Aggiungi gateway",
+      "empty": "Nessun gateway. Collega un server, poi crea un gateway per offrire i suoi strumenti ai client MCP.",
+      "exposesCount": "Strumenti: {{tools}} · Server: {{servers}}",
+      "noSecretsNeeded": "non servono",
+      "confirmDelete": "Rimuovere il gateway \"{{name}}\"? I suoi secret smettono di funzionare subito."
+    },
+    "sections": {
+      "general": "Generale",
+      "access": "Accesso",
+      "exposure": "Strumenti esposti",
+      "secrets": "Secret",
+      "connect": "Collega un client"
+    },
+    "form": {
+      "back": "Torna a MCP Gateway",
+      "titleNew": "Aggiungi gateway",
+      "titleEdit": "Gateway: {{name}}",
+      "subtitle": "L'endpoint a cui si collegano i client e gli strumenti che offre.",
+      "idHint": "Lettere minuscole, cifre e trattini. Non cambia dopo la creazione: fa parte dell'indirizzo dell'endpoint.",
+      "enabled": "Gateway attivo",
+      "exposureDesc": "Scegli gli strumenti che questo gateway offre. Si possono scegliere solo quelli accesi sul loro server; uno spento in seguito dal server sparisce dal gateway.",
+      "noServers": "Nessun server collegato.",
+      "toolOff": "spento sul server"
+    },
+    "secrets": {
+      "add": "Aggiungi secret",
+      "desc": "Ogni client ha il suo secret. Viene mostrato una sola volta, conservato solo come hash e si revoca da solo: la richiesta successiva con quel secret viene rifiutata.",
+      "openNote": "Questo gateway è aperto: i secret non servono. Quelli esistenti continuano a identificare chi chiama nel registro delle chiamate.",
+      "empty": "Nessun secret. Senza, i client non possono chiamare questo gateway.",
+      "name": "Nome",
+      "value": "Valore",
+      "created": "Creato",
+      "expires": "Scadenza",
+      "lastUsed": "Ultimo uso",
+      "never": "mai",
+      "neverUsed": "mai usato",
+      "expired": "Scaduto",
+      "expiresIn": "{{days}} g rimasti",
+      "scoped": "Limitato ({{count}})",
+      "wholeGateway": "Tutto il gateway",
+      "revoke": "Revoca",
+      "confirmRevoke": "Revocare il secret \"{{name}}\"? I client che lo usano vengono rifiutati dalla richiesta successiva.",
+      "back": "Torna al gateway",
+      "newTitle": "Aggiungi secret",
+      "newSubtitle": "Una credenziale per un client MCP del gateway \"{{name}}\".",
+      "namePlaceholder": "es. Claude Desktop di Anna",
+      "nameHint": "Nomina il client nel registro delle chiamate. Non deve essere unico.",
+      "expiryHint": "Lascia vuoto per un secret che non scade.",
+      "narrow": "Limita questo secret ad alcuni strumenti",
+      "noTools": "Il gateway non espone ancora strumenti.",
+      "limitsHint": "Conteggiato solo per questo secret.",
+      "create": "Crea secret",
+      "shownOnce": "Copia il secret adesso. Non verrà mostrato di nuovo: si conserva solo l'hash, quindi un secret perso va sostituito.",
+      "done": "Fatto",
+      "scopeColumn": "Ambito",
+      "limitsColumn": "Limiti (usati)",
+      "noLimits": "Nessun limite",
+      "edit": "Modifica",
+      "editTitle": "Secret: {{name}}",
+      "editSubtitle": "Credenziale {{snippet}}… del gateway «{{name}}». Il valore non si può mostrare né cambiare.",
+      "notFound": "Secret non trovato."
+    },
+    "connect": {
+      "desc": "Punta il client MCP all'endpoint e invia il secret nell'intestazione Authorization. Provalo prima con il server di esempio (vedi la guida).",
+      "endpoint": "Endpoint",
+      "config": "Configurazione del client",
+      "configHint": "Per i client che accettano un server remoto con intestazioni (Cursor, Claude Desktop tramite mcp-remote e altri).",
+      "curl": "Prova rapida con curl",
+      "placeholder": "<il tuo secret>"
+    },
+    "errors": {
+      "loadFailed": "Impossibile caricare i gateway MCP.",
+      "saveFailed": "Impossibile salvare il gateway MCP.",
+      "deleteFailed": "Impossibile rimuovere il gateway MCP.",
+      "revokeFailed": "Impossibile revocare il secret."
     }
   },
   "spendGroups": {
@@ -4267,8 +4401,6 @@
       },
       "noRouters": "Nessun router",
       "noLimits": "Nessun limite: il gruppo non blocca nulla",
-      "used": "usato: {{used}}",
-      "reached": "Limite raggiunto",
       "edit": "Modifica",
       "delete": "Elimina",
       "deleteConfirm": "Eliminare il gruppo di spesa \"{{name}}\"? I suoi router non hanno più il suo tetto.",
