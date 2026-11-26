@@ -330,3 +330,5 @@ Format: **area — defect — what good looks like — where (file or screen) �
 ## Found during ROUT-829 (26/11/2026)
 - A local MCP server whose process exits before reading stdin (wrong command line) surfaces only as `write EPIPE` in Test connection, Discover and the CLI: nothing says the process exited nor shows its stderr. Evidence: test of return 2, `/opt/routerly/evidence/ROUT-829/args-roundtrip-cae51ec4.txt`. Status: open.
 - Fixed with ROUT-829: `.badge` broke mid-word inside cells with `overflow-wrap: anywhere` (now `white-space: nowrap` in the shared rule); `mcpServers.form.label/id/titleEdit` were English in `ar`; the server form dropped a new environment variable with an empty value.
+- `routerly mcp-server list` (Address column) joins the arguments of a local server with spaces, so an empty argument or leading spaces are not visible (`show --json` is exact). Found by the test of return 3. Status: open.
+- Fixed with ROUT-829 (return 3): `mcpServers.form.commandChanged` in `it` and the Italian guide `docs/guides/mcp-gateway.it.md` named the button «Scopri strumenti» instead of «Rileva strumenti».

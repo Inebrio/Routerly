@@ -4269,7 +4269,7 @@
       "testing": "Prova in corso...",
       "testOk": "La connessione funziona. Strumenti offerti: {{count}}.",
       "command": "Comando",
-      "commandChanged": "Comando cambiato: salva e poi esegui di nuovo «Scopri strumenti».",
+      "commandChanged": "Comando cambiato: salva e poi esegui di nuovo «Rileva strumenti».",
       "envHint": "I valori sono salvati cifrati e non vengono più mostrati; lascia vuoto per conservarli.",
       "envName": "Nome della variabile",
       "envValue": "Valore della variabile",
