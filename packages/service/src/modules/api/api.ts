@@ -13,19 +13,21 @@ import { checkPermissions, fixPermissions, isBypassActive } from '../config/perm
 import { createSessionToken, verifyToken, generateRawToken } from '../auth/jwt.js';
 import { generateTotpSecret, verifyTotp, generateBackupCodes, hashBackupCode } from '../auth/totp.js';
 import type { ModelTestResult } from '@routerly/shared';
-import type { RankingAlgorithmId, RankingDecisionConfig, RouterConfig, RouterToken, UserConfig, RoleConfig, Permission, PricingTier, TokenCost, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, CompactorConfig, RewriteConfig, Message, UsageByModelEntry, SavingsSummary, UsageSeries, ChannelProvider, ResilienceState, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, CallConfig, PassthroughException, PrivacyMetadata, PrivacyRequirements } from '@routerly/shared';
+import type { RankingAlgorithmId, RankingDecisionConfig, RouterConfig, RouterToken, UserConfig, RoleConfig, Permission, PricingTier, TokenCost, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, CompactorConfig, RewriteConfig, Message, UsageByModelEntry, SavingsSummary, UsageSeries, ChannelProvider, ResilienceState, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, Integration, IntegrationTestResult, CallConfig, PassthroughException, PrivacyMetadata, PrivacyRequirements } from '@routerly/shared';
 import { validateOrchestratorCandidates } from '../routing/validate-orchestrator.js';
 import { validateOrchestratorPolicies } from '../routing/validate-orchestrator-policies.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
+import { modelNotSelectableBody } from './model-refs.js';
 import { validatePassthroughModels, validatePassthroughExceptions, normalizeExceptionIds, newExceptionId } from '../routing/validate-passthrough.js';
 import { resilienceKeys } from '../resilience/keys.js';
 import { getResilienceStore } from '../resilience/index.js';
 import { getProviderDescriptor } from '../provider/descriptor.js';
-import { ROUTING_POLICY_TYPES, isDecisionModel, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, suggestConnectionLabel, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES } from '@routerly/shared';
+import { ROUTING_POLICY_TYPES, isDecisionModel, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, MODEL_STATUSES, modelStatus, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, suggestConnectionLabel, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES } from '@routerly/shared';
 import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
 import { catalogFetcher, isProposable } from '../catalog/fetcher.js';
 import { syncModelsFromCatalog, syncConnectionsFromCatalog, catalogListEntry, notifyAvailability } from '../catalog/sync.js';
 import { z } from 'zod';
+import { firstPrometheus } from '../observability/metrics.js';
 import { getTrace, getTraceRouterId, isTraceOpen } from '../trace/store.js';
 import { stripStoredTraceContent } from '../config/usageNdjson.js';
 import { setTraceLogLevel } from '../trace/console.js';
@@ -271,7 +273,7 @@ function inferFieldOverrides(
 const MODEL_SAFE_FIELDS = [
   'id', 'name', 'provider', 'connectionId', 'endpoint', 'upstreamModelId',
   'cost', 'contextWindow', 'limits', 'globalThresholds', 'capabilities', 'timeout',
-  'fieldOverrides', 'catalogDefaults', 'privacy', 'effectivePrivacy', 'enabled', 'source', 'isNew', 'unavailable', 'unavailableBy', 'orphan', 'conformance',
+  'fieldOverrides', 'catalogDefaults', 'privacy', 'effectivePrivacy', 'enabled', 'source', 'isNew', 'unavailable', 'unavailableBy', 'orphan', 'conformance', 'connectionEnabled',
   // Non-secret connection config fields (identifiers/region/resource names, not credentials)
   'awsAccessKeyId', 'awsRegion', 'azureResourceName', 'azureDeploymentId', 'azureApiVersion',
   'vertexProjectId', 'vertexLocation',
@@ -415,6 +417,21 @@ const notificationsConfigSchema = z.object({
 }).passthrough();
 
 const REDACT_MARKER = '********';
+
+export const INTEGRATION_TEST_TIMEOUT_MS = 10_000;
+
+/** AbortController + setTimeout, not AbortSignal.timeout: fake timers can drive it in tests. */
+async function fetchWithTimeout(url: string, init: RequestInit): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), INTEGRATION_TEST_TIMEOUT_MS);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+
 
 /** SSRF guard on the delivery URL of a channel; returns the error message, or null when fine. */
 function channelUrlError(channel: Record<string, unknown>): string | null {
@@ -1067,13 +1084,19 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // MODELS
   // ══════════════════════════════════════════════════════════════════════════════
 
-  fastify.get('/api/models', async (req, reply) => {
+  fastify.get<{ Querystring: { status?: string } }>('/api/models', async (req, reply) => {
     if (!requirePerm(req, 'model:read', reply)) return;
+    const { status } = req.query;
+    if (status !== undefined && !(MODEL_STATUSES as readonly string[]).includes(status)) {
+      const message = `status must be one of: ${MODEL_STATUSES.join(', ')}`;
+      return reply.status(400).send({ error: 'validation_failed', message, fields: [{ path: 'status', message }] });
+    }
     const models = await listEffectiveModelsIncludingDisabled();
     // Orphans (connection gone) are listed too, so they can be seen and removed.
     const orphans = await listOrphanModels();
     // Strip secrets before sending to client (use /api/models/:id/apikey to retrieve)
-    return reply.send([...models, ...orphans].map(redactModelSecrets));
+    const all = [...models, ...orphans];
+    return reply.send((status === undefined ? all : all.filter(m => modelStatus(m) === status)).map(redactModelSecrets));
   });
 
   // Bulk enable/disable. Acting on a model clears its `isNew` mark. All-or-nothing: one unknown id writes nothing.
@@ -1904,6 +1927,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (contextPolicyError) return reply.status(400).send({ error: contextPolicyError });
     const routingModelsError = await validateRoutingModels(req.body);
     if (routingModelsError) return reply.status(400).send({ error: routingModelsError });
+    // Exception targets must be among `models`, checked there; `match` is a client-side name, not a reference.
+    const notSelectable = await modelNotSelectableBody({ ...req.body, exceptions: undefined });
+    if (notSelectable) return reply.status(400).send(notSelectable);
     let createdRouter: RouterConfig = router;
     const finalRouters = await updateConfig('routers', (routers) => {
       // Passthrough names are scoped to Passthroughs only — a Passthrough is
@@ -2058,6 +2084,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         const err = await unknownModelError(req.body.models, (stored.models ?? []).map(m => m.modelId));
         if (err) return reply.status(400).send({ error: err });
       }
+      const notSelectable = await modelNotSelectableBody({ ...req.body, exceptions: undefined }, stored);
+      if (notSelectable) return reply.status(400).send(notSelectable);
     }
 
     // Everything that reads or validates against the stored router list — the
@@ -2251,6 +2279,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       if (stored) {
         const modelsError = await validateRoutingModels({ guardrails: guardrailsParsed }, stored);
         if (modelsError) return reply.status(400).send({ error: modelsError });
+        const notSelectable = await modelNotSelectableBody({ guardrails: guardrailsParsed }, stored);
+        if (notSelectable) return reply.status(400).send(notSelectable);
       }
     }
     let piiParsed: PiiConfig | undefined;
@@ -2474,6 +2504,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
     const parsed = updateTokenBodySchema.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid token', parsed.error));
+    if (parsed.data.models !== undefined) {
+      const stored = (await readConfig('routers')).find(r => r.id === req.params.id);
+      const notSelectable = stored && await modelNotSelectableBody({ models: parsed.data.models }, stored);
+      if (notSelectable) return reply.status(400).send(notSelectable);
+    }
 
     let updatedToken!: RouterToken;
     await updateConfig('routers', (routers) => {
@@ -3438,10 +3473,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (netPatch.prometheusAuthToken !== undefined) {
       updated.prometheusAuthToken = netPatch.prometheusAuthToken || undefined;
     }
-    // A prometheus integration overrides the flat fields in /metrics: keep it in sync.
+    // The Prometheus integration in force overrides the flat fields in /metrics: keep it in sync (only the first one counts).
     if (netPatch.metricsEnabled !== undefined || netPatch.prometheusAuthToken !== undefined) {
+      const inForce = firstPrometheus(updated.integrations ?? []);
       updated.integrations = (updated.integrations ?? []).map((i) => {
-        if (i.type !== 'prometheus') return i;
+        if (i !== inForce) return i;
         const next = { ...i } as PrometheusIntegration;
         if (netPatch.metricsEnabled !== undefined) next.enabled = netPatch.metricsEnabled;
         if (netPatch.prometheusAuthToken !== undefined) {
@@ -4021,6 +4057,27 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     z.object({ type: z.literal('webhook'),    enabled: z.boolean().optional(), url: httpUrl, secret: z.string().optional(), headers: z.record(z.string(), z.string()).optional(), traces: tracesSchema }).passthrough(),
   ]);
 
+  /** Optional secrets can be removed with `null`; a required one cannot (the integration would not work). */
+  const OPTIONAL_INTEGRATION_SECRETS = ['prometheus.authToken', 'webhook.secret'];
+
+  const integrationNotFound = (id: string) => ({ error: 'integration_not_found', message: `Integration "${id}" not found` });
+
+  /**
+   * `metricsEnabled` and `prometheusAuthToken` are derived from the Prometheus integration in force.
+   * Call it before every write that changes `integrations`.
+   */
+  function syncFlatMetrics(next: Integration[], prev: Integration[]): Partial<Settings> {
+    const prom = firstPrometheus(next);
+    if (prom) return { metricsEnabled: prom.enabled !== false, prometheusAuthToken: prom.authToken || undefined } as Partial<Settings>;
+    // ROUT-553: removing the last one turns /metrics off (the legacy flat flag would otherwise keep it open).
+    return firstPrometheus(prev) ? { metricsEnabled: false } : {};
+  }
+
+  async function writeIntegrations(settings: Settings, next: Integration[]) {
+    await writeConfig('settings', { ...settings, ...syncFlatMetrics(next, settings.integrations ?? []), integrations: next } as Settings);
+    resetTraceExportCache();
+  }
+
   // ─── GET /api/integrations ────────────────────────────────────────────────────
   fastify.get('/api/integrations', async (req, reply) => {
     if (!requirePerm(req, 'settings:write', reply)) return;
@@ -4035,7 +4092,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const settings = await readConfig('settings');
     const integrations = (settings.integrations ?? []) as unknown as Record<string, unknown>[];
     const intg = integrations.find(i => i['id'] === req.params.id);
-    if (!intg) return reply.status(404).send({ error: `Integration "${req.params.id}" not found` });
+    if (!intg) return reply.status(404).send(integrationNotFound(req.params.id));
     return reply.send(redactIntegration(intg));
   });
 
@@ -4043,13 +4100,15 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.post<{ Body: Record<string, unknown> }>('/api/integrations', async (req, reply) => {
     if (!requirePerm(req, 'settings:write', reply)) return;
     const parsed = integrationSchema.safeParse(req.body);
-    if (!parsed.success) {
-      return reply.status(400).send({ error: parsed.error.issues[0]!.message });
-    }
-    const intg = { ...parsed.data, id: randomUUID(), enabled: parsed.data.enabled ?? true };
+    if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid integration', parsed.error));
     const settings = await readConfig('settings');
-    await writeConfig('settings', { ...settings, integrations: [...(settings.integrations ?? []), intg] } as Settings);
-    resetTraceExportCache();
+    const existing = settings.integrations ?? [];
+    if (parsed.data.type === 'prometheus' && firstPrometheus(existing)) {
+      const message = 'A Prometheus integration already exists: /metrics uses only one.';
+      return reply.status(409).send({ error: 'integration_exists', message, fields: [{ path: 'type', message: 'only one is allowed' }] });
+    }
+    const intg = { ...parsed.data, id: randomUUID(), enabled: parsed.data.enabled ?? true } as unknown as Integration;
+    await writeIntegrations(settings, [...existing, intg]);
     return reply.status(201).send(redactIntegration(intg as unknown as Record<string, unknown>));
   });
 
@@ -4059,23 +4118,24 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const settings = await readConfig('settings');
     const integrations = ((settings.integrations ?? []) as unknown) as Record<string, unknown>[];
     const idx = integrations.findIndex(i => i['id'] === req.params.id);
-    if (idx === -1) return reply.status(404).send({ error: `Integration "${req.params.id}" not found` });
+    if (idx === -1) return reply.status(404).send(integrationNotFound(req.params.id));
     const stored = integrations[idx]!;
     const secrets = INTEGRATION_SECRET_FIELDS[stored['type'] as string] ?? []; // stored type always in schema
     const body = req.body;
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
-      return reply.status(400).send({ error: 'Request body must be a JSON object' });
-    }
-    for (const key of ['url', 'endpoint']) {
-      if (key in body && !httpUrl.safeParse(body[key]).success) {
-        return reply.status(400).send({ error: `${key}: must be a valid http(s) URL` });
-      }
+      const message = 'Request body must be a JSON object';
+      return reply.status(400).send({ error: 'validation_failed', message, fields: [] });
     }
     const merged: Record<string, unknown> = { ...stored };
     for (const [key, val] of Object.entries(body)) {
       if (key === 'id' || key === 'type') continue;
       if (secrets.includes(key)) {
-        if (typeof val === 'string' && val.length > 0 && val !== REDACT_MARKER) merged[key] = val;
+        if (val === null) {
+          if (OPTIONAL_INTEGRATION_SECRETS.includes(`${stored['type']}.${key}`)) delete merged[key];
+          else merged[key] = val; // rejected by the schema below
+        } else if (typeof val !== 'string') {
+          merged[key] = val;
+        } else if (val.length > 0 && val !== REDACT_MARKER) merged[key] = val;
       } else if (key === 'headers' && val && typeof val === 'object') {
         // Masked values come back from the dashboard round-trip: keep the stored value for that header.
         const old = (stored['headers'] ?? {}) as Record<string, string>;
@@ -4089,10 +4149,16 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         merged[key] = val;
       }
     }
+    // Switching on/off or changing the trace export checks only what was sent: a record saved by an
+    // older version with an invalid value must still be switchable. Any other change checks the whole result.
+    const toggleOnly = Object.keys(body).every(k => k === 'enabled' || k === 'traces');
+    const checked = toggleOnly
+      ? z.object({ enabled: z.boolean().optional(), traces: tracesSchema }).safeParse(body)
+      : integrationSchema.safeParse(merged);
+    if (!checked.success) return reply.status(400).send(validationFailedBody('Invalid integration', checked.error));
     const updated = [...integrations];
     updated[idx] = merged;
-    await writeConfig('settings', { ...settings, integrations: updated } as unknown as Settings);
-    resetTraceExportCache();
+    await writeIntegrations(settings, updated as unknown as Integration[]);
     return reply.send(redactIntegration(merged));
   });
 
@@ -4101,15 +4167,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'settings:write', reply)) return;
     const settings = await readConfig('settings');
     const integrations = settings.integrations ?? [];
-    const filtered = integrations.filter(i => (i as unknown as { id: string }).id !== req.params.id);
-    if (filtered.length === integrations.length) {
-      return reply.status(404).send({ error: `Integration "${req.params.id}" not found` });
-    }
-    // ROUT-553: removing the last Prometheus integration turns /metrics off (the legacy flat flag would otherwise keep it open).
-    const isProm = (list: unknown[]) => list.some(i => (i as { type: string }).type === 'prometheus');
-    const metricsOff = isProm(integrations) && !isProm(filtered) ? { metricsEnabled: false } : {};
-    await writeConfig('settings', { ...settings, ...metricsOff, integrations: filtered } as Settings);
-    resetTraceExportCache();
+    const filtered = integrations.filter(i => i.id !== req.params.id);
+    if (filtered.length === integrations.length) return reply.status(404).send(integrationNotFound(req.params.id));
+    await writeIntegrations(settings, filtered);
     return reply.status(204).send();
   });
 
@@ -4118,31 +4178,39 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'settings:write', reply)) return;
     const settings = await readConfig('settings');
     const intg = (settings.integrations ?? []).find(i => (i as unknown as { id: string }).id === req.params.id) as Record<string, unknown> | undefined;
-    if (!intg) return reply.status(404).send({ error: `Integration "${req.params.id}" not found` });
+    if (!intg) return reply.status(404).send(integrationNotFound(req.params.id));
 
     const type = intg['type'] as string;
 
+    const answer = (result: IntegrationTestResult) => reply.send(result);
+    const failed = (err: unknown) => {
+      const timedOut = (err as Error).name === 'AbortError';
+      return answer(timedOut
+        ? { ok: false, code: 'timeout', message: `No answer within ${INTEGRATION_TEST_TIMEOUT_MS / 1000} s.` }
+        : { ok: false, code: 'unreachable', message: (err as Error).message });
+    };
+    const outcome = (res: { ok: boolean; status: number }, okCode: 'reachable' | 'accepted', okMessage: string, label: string) => answer(res.ok
+      ? { ok: true, code: okCode, status: res.status, message: okMessage }
+      : { ok: false, code: 'http_error', status: res.status, message: `${label} returned HTTP ${res.status}` });
+
     if (type === 'prometheus') {
-      const enabled = intg['enabled'] as boolean | undefined;
-      return reply.send(enabled
-        ? { ok: true,  message: 'Prometheus metrics endpoint is enabled.' }
-        : { ok: false, message: 'Integration is disabled.' });
+      return answer(intg['enabled']
+        ? { ok: true,  code: 'metrics_enabled', message: 'Prometheus metrics endpoint is enabled.' }
+        : { ok: false, code: 'disabled', message: 'Integration is disabled.' });
     }
 
     if (type === 'otel') {
       const endpoint = intg['endpoint'] as string;
       const headers = (intg['headers'] as Record<string, string> | undefined) ?? {};
       try {
-        const res = await fetch(otlpSignalUrl(endpoint, 'metrics'), {
+        const res = await fetchWithTimeout(otlpSignalUrl(endpoint, 'metrics'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', ...headers },
           body: JSON.stringify({ resourceMetrics: [] }),
         });
-        return reply.send(res.ok
-          ? { ok: true,  message: 'OTEL endpoint is reachable.' }
-          : { ok: false, message: `OTEL endpoint returned HTTP ${res.status}` });
+        return outcome(res, 'reachable', 'OTEL endpoint is reachable.', 'OTEL endpoint');
       } catch (err) {
-        return reply.send({ ok: false, message: (err as Error).message });
+        return failed(err);
       }
     }
 
@@ -4150,14 +4218,15 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const apiKey = intg['apiKey'] as string;
       const site   = intg['site']   as string;
       try {
-        const res = await fetch(`https://api.${site}/api/v1/validate`, {
+        const res = await fetchWithTimeout(`https://api.${site}/api/v1/validate`, {
           headers: { 'DD-API-KEY': apiKey },
         });
-        if (res.status === 200)  return reply.send({ ok: true,  message: 'Datadog API key is valid.' });
-        if (res.status === 403)  return reply.send({ ok: false, message: 'Invalid Datadog API key.' });
-        return reply.send({ ok: false, message: `Datadog API returned HTTP ${res.status}` });
+        const status = res.status;
+        if (status === 200) return answer({ ok: true, code: 'key_valid', status, message: 'Datadog API key is valid.' });
+        if (status === 403) return answer({ ok: false, code: 'key_invalid', status, message: 'Invalid Datadog API key.' });
+        return answer({ ok: false, code: 'http_error', status, message: `Datadog API returned HTTP ${status}` });
       } catch (err) {
-        return reply.send({ ok: false, message: (err as Error).message });
+        return failed(err);
       }
     }
 
@@ -4166,16 +4235,14 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const username = intg['username'] as string;
       const apiKey   = intg['apiKey']   as string;
       try {
-        const res = await fetch(url, {
+        const res = await fetchWithTimeout(url, {
           method: 'POST',
           headers: remoteWriteHeaders(username, apiKey),
           body: encodeRemoteWrite([{ name: 'routerly_connection_test', help: '', type: 'gauge', samples: [{ labels: {}, value: 1 }] }]),
         });
-        return reply.send(res.ok
-          ? { ok: true,  message: 'Grafana remote_write endpoint accepted a test write.' }
-          : { ok: false, message: `Grafana endpoint returned HTTP ${res.status}` });
+        return outcome(res, 'accepted', 'Grafana remote_write endpoint accepted a test write.', 'Grafana endpoint');
       } catch (err) {
-        return reply.send({ ok: false, message: (err as Error).message });
+        return failed(err);
       }
     }
 
@@ -4187,18 +4254,19 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       try {
         // Authenticated write of one test point: /health is unauthenticated and
         // would not catch a wrong token, org or bucket. Works with write-only tokens.
-        const res = await fetch(`${url}/api/v2/write?org=${encodeURIComponent(org)}&bucket=${encodeURIComponent(bucket)}&precision=s`, {
+        const res = await fetchWithTimeout(`${url}/api/v2/write?org=${encodeURIComponent(org)}&bucket=${encodeURIComponent(bucket)}&precision=s`, {
           method: 'POST',
           headers: { 'Authorization': `Token ${token}`, 'Content-Type': 'text/plain; charset=utf-8' },
           body: `routerly_connection_test value=1 ${Math.floor(Date.now() / 1000)}`,
         });
-        if (res.ok) return reply.send({ ok: true, message: 'InfluxDB accepted a test write (token, org and bucket are valid).' });
-        if (res.status === 401) return reply.send({ ok: false, message: 'Invalid InfluxDB token (HTTP 401).' });
-        if (res.status === 403) return reply.send({ ok: false, message: 'InfluxDB token has no write permission on this bucket (HTTP 403).' });
-        if (res.status === 404) return reply.send({ ok: false, message: `InfluxDB organization "${org}" or bucket "${bucket}" not found (HTTP 404).` });
-        return reply.send({ ok: false, message: `InfluxDB write returned HTTP ${res.status}` });
+        const status = res.status;
+        if (res.ok) return answer({ ok: true, code: 'accepted', status, message: 'InfluxDB accepted a test write (token, org and bucket are valid).' });
+        if (status === 401) return answer({ ok: false, code: 'unauthorized', status, message: 'Invalid InfluxDB token (HTTP 401).' });
+        if (status === 403) return answer({ ok: false, code: 'forbidden', status, message: 'InfluxDB token has no write permission on this bucket (HTTP 403).' });
+        if (status === 404) return answer({ ok: false, code: 'not_found', status, message: `InfluxDB organization "${org}" or bucket "${bucket}" not found (HTTP 404).` });
+        return answer({ ok: false, code: 'http_error', status, message: `InfluxDB write returned HTTP ${status}` });
       } catch (err) {
-        return reply.send({ ok: false, message: (err as Error).message });
+        return failed(err);
       }
     }
 
@@ -4212,12 +4280,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         reqHeaders['X-Routerly-Signature'] = `sha256=${createHmac('sha256', secret).update(payload).digest('hex')}`;
       }
       try {
-        const res = await fetch(url, { method: 'POST', headers: reqHeaders, body: payload });
-        return reply.send(res.ok
-          ? { ok: true,  message: 'Webhook responded successfully.' }
-          : { ok: false, message: `Webhook returned HTTP ${res.status}` });
+        const res = await fetchWithTimeout(url, { method: 'POST', headers: reqHeaders, body: payload });
+        return outcome(res, 'reachable', 'Webhook responded successfully.', 'Webhook');
       } catch (err) {
-        return reply.send({ ok: false, message: (err as Error).message });
+        return failed(err);
       }
     }
 

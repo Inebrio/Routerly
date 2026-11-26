@@ -2,11 +2,11 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { CAPABILITY_KEYS, PROVIDERS, providersConf, hasPrice, isDecisionModel, modelKind, normalizeCapabilities } from '@routerly/shared';
+import { CAPABILITY_KEYS, MODEL_STATUSES, PROVIDERS, providersConf, hasPrice, isDecisionModel, modelKind, normalizeCapabilities } from '@routerly/shared';
 import type { ModelTestResult, ModelCapabilities, ModelConfig, ConformanceResult, TokenCost, Limit, PricingTier, CatalogField, ModelInstance, ModelUsage } from '@routerly/shared';
 import { fmtUsd } from '../lib/fmt.js';
 import { readPrivacyArg, printPrivacy } from '../lib/privacy.js';
-import { connectionNotFound, describeTest, modelStatus, resolveConnection, routersUsingModel } from '../lib/model-status.js';
+import { connectionNotFound, describeTest, modelStatusText, resolveConnection, routersUsingModel } from '../lib/model-status.js';
 import { ask } from '../prompt.js';
 
 const RESETTABLE_FIELDS: readonly CatalogField[] = ['inputPerMillion', 'outputPerMillion', 'cachePerMillion', 'cacheWritePerMillion', 'pricingTiers', 'contextWindow', 'capabilities'];
@@ -14,19 +14,6 @@ const RESETTABLE_FIELDS: readonly CatalogField[] = ['inputPerMillion', 'outputPe
 /** What a model is for (chat, embedding, realtime...): same rule as the dashboard, from the upstream id and the capabilities. */
 const kindOfModel = (m: { id: string; upstreamModelId?: string; capabilities?: ModelCapabilities }): string =>
   modelKind({ id: m.upstreamModelId ?? (m.id.includes('/') ? m.id.slice(m.id.indexOf('/') + 1) : m.id), capabilities: m.capabilities });
-
-const MODEL_STATUS_FILTERS = ['enabled', 'disabled', 'new', 'unavailable', 'orphan'] as const;
-type ModelStatusFilter = typeof MODEL_STATUS_FILTERS[number];
-
-function matchesStatus(m: { enabled?: boolean; isNew?: boolean; unavailable?: unknown; orphan?: boolean }, status: ModelStatusFilter): boolean {
-  switch (status) {
-    case 'enabled': return m.enabled !== false && !m.unavailable && !m.orphan;
-    case 'orphan': return m.orphan === true;
-    case 'disabled': return m.enabled === false;
-    case 'new': return m.isNew === true;
-    case 'unavailable': return !!m.unavailable;
-  }
-}
 
 export function limitWindowLabel(l: Limit): string {
   if (l.windowType === 'period') return String(l.period);
@@ -260,7 +247,7 @@ export function makeModelCommand(): Command {
   cmd.command('list')
     .description('List all registered models')
     .option('--connection <idOrLabel>', 'Only the models of this connection')
-    .option('--status <status>', `Only models in this state (${MODEL_STATUS_FILTERS.join('|')}; "disabled" includes new models)`)
+    .option('--status <status>', `Only models in this state (${MODEL_STATUSES.join('|')}; "enabled" = can receive traffic)`)
     .option('--json', 'Output raw JSON (adds a "status" field)')
     .addHelpText('after', `
 Examples:
@@ -269,10 +256,11 @@ Examples:
 `)
     .action(async (opts: { connection?: string; status?: string; json?: boolean }) => {
       try {
-        if (opts.status && !(MODEL_STATUS_FILTERS as readonly string[]).includes(opts.status)) {
-          throw new Error(`--status must be one of: ${MODEL_STATUS_FILTERS.join(', ')}`);
+        if (opts.status && !(MODEL_STATUSES as readonly string[]).includes(opts.status)) {
+          throw new Error(`--status must be one of: ${MODEL_STATUSES.join(', ')}`);
         }
-        let models = await api<ModelConfig[]>('GET', '/api/models');
+        // The service filters: one rule for what each state means.
+        let models = await api<ModelConfig[]>('GET', opts.status ? `/api/models?status=${opts.status}` : '/api/models');
         const conn = opts.connection ? await resolveConnection(opts.connection) : undefined;
         // GET /api/models only ever returns legacy standalone models (no connectionId field).
         // Models migrated to the connection/instance system keep the same id as their
@@ -289,7 +277,6 @@ Examples:
         // Availability flags: the instance wins over the flat model (same rule as `model show`).
         const flagsOf = (m: ModelConfig) => ({ ...(m as ModelConfig & Partial<ModelInstance>), ...instanceById.get(m.id) });
         if (conn) models = models.filter(m => (connectionByModelId.get(m.id) ?? (m as { connectionId?: string }).connectionId) === conn.id);
-        if (opts.status) models = models.filter(m => matchesStatus(flagsOf(m), opts.status as ModelStatusFilter));
 
         if (opts.json) {
           console.log(JSON.stringify(models.map(m => {
@@ -301,7 +288,7 @@ Examples:
               ...(f.isNew !== undefined ? { isNew: f.isNew } : {}),
               ...(f.source !== undefined ? { source: f.source } : {}),
               ...(f.unavailable !== undefined ? { unavailable: f.unavailable } : {}),
-              status: modelStatus(f),
+              status: modelStatusText(f),
               kind: kindOfModel(f),
             };
           }), null, 2));
@@ -325,7 +312,7 @@ Examples:
               ? chalk.green('catalog')
               : '';
           const connectionId = connectionByModelId.get(m.id) ?? chalk.gray('-');
-          table.push([m.id, m.provider, kindOfModel(flagsOf(m)), m.endpoint, priceCell(m, m.cost?.inputPerMillion), priceCell(m, m.cost?.outputPerMillion), catalogLabel, modelStatus(flagsOf(m)), capabilitiesLabel(m.capabilities), conformanceLabel(m.conformance), connectionId]);
+          table.push([m.id, m.provider, kindOfModel(flagsOf(m)), m.endpoint, priceCell(m, m.cost?.inputPerMillion), priceCell(m, m.cost?.outputPerMillion), catalogLabel, modelStatusText(flagsOf(m)), capabilitiesLabel(m.capabilities), conformanceLabel(m.conformance), connectionId]);
         }
         console.log(table.toString());
       } catch (err) {
@@ -368,7 +355,7 @@ Examples:
 
       console.log(chalk.bold(`\nModel: ${m.id}`));
       console.log(line('Provider', m.provider));
-      console.log(line('Status', modelStatus(m as ModelConfig & Partial<ModelInstance>)));
+      console.log(line('Status', modelStatusText(m as ModelConfig & Partial<ModelInstance>)));
       const usedBy = await routersUsingModel(m.id);
       if (usedBy.length) console.log(line('Used by routers', usedBy.join(', ')));
       console.log(line('Endpoint', m.endpoint ?? ''));

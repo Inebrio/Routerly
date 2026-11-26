@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { estimateInputTokens, hasImage, lastUserText, systemText, textOfContent } from './request-content.js';
+import { estimateInputTokens, hasImage, imageCount, requestDigest, lastUserText, systemText, textOfContent } from './request-content.js';
 
 const big = 'x'.repeat(4000);
 
@@ -33,5 +33,24 @@ describe('request-content (chat e Anthropic)', () => {
     expect(systemText({ messages: [{ role: 'system', content: 'S' }] })).toBe('S');
     expect(systemText({})).toBe('');
     expect(textOfContent(undefined)).toBe('');
+  });
+});
+
+describe('requestDigest', () => {
+  const text = { messages: [{ role: 'user', content: '<system-reminder>x</system-reminder>ciao' }], tools: [{}] };
+  const images = { messages: [{ role: 'user', content: [{ type: 'text', text: 'ciao' }, { type: 'image_url' }, { type: 'image' }] }], tools: [{}] };
+
+  it('is the same text with and without images', () => {
+    expect(requestDigest(text)).toBe('Request (1 messages, 1 tools):\nciao');
+    expect(requestDigest(images)).toBe('Request (1 messages, 1 tools):\nciao');
+  });
+
+  it('cuts the text at 3000 characters', () => {
+    expect(requestDigest({ messages: [{ role: 'user', content: 'a'.repeat(4000) }] })).toBe(`Request (1 messages, 0 tools):\n${'a'.repeat(3000)}`);
+  });
+
+  it('counts images apart', () => {
+    expect([imageCount(text), imageCount(images)]).toEqual([0, 2]);
+    expect([hasImage(text), hasImage(images)]).toEqual([false, true]);
   });
 });

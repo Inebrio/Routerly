@@ -405,13 +405,13 @@ routerly auth login --sso
 ### `routerly model list`
 
 ```
-routerly model list [--connection <idOrLabel>] [--status <enabled|disabled|new|unavailable>] [--json]
+routerly model list [--connection <idOrLabel>] [--status <enabled|disabled|new|unavailable|connection_disabled|orphan>] [--json]
 ```
 
 | Option | Description |
 |--------|-------------|
 | `--connection <idOrLabel>` | Only the models of this connection |
-| `--status <status>` | Only models in this state: `enabled` (routable), `disabled` (includes new models), `new` (loaded from the catalog and not yet enabled or disabled), `unavailable` (withdrawn from the catalog) |
+| `--status <status>` | Only models in this state (filtered by the service): `enabled` (can receive traffic), `disabled`, `new` (loaded from the catalog, not yet enabled; no longer part of `disabled`), `unavailable` (withdrawn by the catalog or by a test), `connection_disabled` (its connection is disabled), `orphan` (its connection was deleted) |
 | `--json` | Print the models as JSON. Each entry has `enabled`, `connectionId`, `status` and, when set, `isNew`, `source`, `unavailable` and `limits` |
 
 ```bash
@@ -583,7 +583,7 @@ routerly model enable --connection openai --new
 routerly model disable openai/gpt-4o
 ```
 
-`model list` and `model show` display a Status (`enabled`, `disabled`, `new`, `unavailable (removed|deprecated|not offered by the provider|kind no router can use)`; `model list` also has a **Type** column and `kind` in `--json`). `model edit --reset <fields>` returns catalog-tracked fields (`inputPerMillion`, `outputPerMillion`, `cachePerMillion`, `cacheWritePerMillion`, `pricingTiers`, `contextWindow`, `capabilities`; comma-separated) to the catalog value.
+`model list` and `model show` display a Status (`enabled`, `disabled`, `new`, `connection disabled`, `orphan (connection missing)`, `unavailable (removed|deprecated|not offered by the provider|kind no router can use)`; `model list` also has a **Type** column and `kind` in `--json`). `model edit --reset <fields>` returns catalog-tracked fields (`inputPerMillion`, `outputPerMillion`, `cachePerMillion`, `cacheWritePerMillion`, `pricingTiers`, `contextWindow`, `capabilities`; comma-separated) to the catalog value.
 
 ### `routerly model limits`
 
@@ -779,8 +779,11 @@ Available types: `health`, `context`, `capability`, `budget-remaining`, `rate-li
 routerly router routing policy enable my-api quota-first --config '{"onExhausted":"last-resort"}'
 routerly router routing policy enable my-api health
 routerly router routing policy enable my-api llm --config '{"memoryCount":3}'
+routerly router routing policy enable my-api model-preference --config '{"required":true}'
 routerly router routing policy enable my-api context --config '{"allowCompaction":true,"feasibilityRatio":2}'
 ```
+
+The `model-preference` policy accepts `bonus` (0 to 1) and `required` (boolean, default false): with `required: true` only the model named by the client is served, see [`model-preference`](../concepts/routing.md#model-preference).
 
 With a router bound to a routing profile, `enable` prints the same stderr warning as `disable` and `reorder` (see below).
 
@@ -1057,6 +1060,12 @@ routerly router model add my-api anthropic/claude-opus-4-6 --prompt "Use for com
 | Option | Description |
 |--------|-------------|
 | `--prompt <text>` | Routing guidance for the LLM routing policy (not sent upstream) |
+
+A model that cannot receive traffic (disabled, new, unavailable, or on a disabled or deleted connection) cannot be added: exit code `1` with the reason and what to do. The same applies to every command that writes a model into a router, profile or experiment ([`model_not_selectable`](../api/management.md#selecting-a-model-model_not_selectable)). Models already saved there stay.
+
+```
+Error: Model "openai/gpt-5.1" cannot be selected: it is disabled. Enable it in Models (routerly model enable openai/gpt-5.1) or choose another model.
+```
 
 Rejects `__passthrough__` (exit 1) — the pass-through entry cannot be added
 manually. A model id that is not in the model registry is still added, with a

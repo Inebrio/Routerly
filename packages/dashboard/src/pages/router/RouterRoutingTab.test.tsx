@@ -335,7 +335,11 @@ describe('RouterRoutingTab — add / remove policies', () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'model-preference');
-    await waitFor(() => screen.getByText(/Bonus/));
+    await waitFor(() => screen.getByText('When the client picks a model'));
+    // the bonus is a parameter: inside the closed Advanced settings (L13)
+    expect(screen.queryByText(/Bonus \(/)).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: /advanced settings/i }));
+    screen.getByText(/Bonus \(/);
   });
 
   it('adds a quota-first policy and shows its options', async () => {
@@ -957,6 +961,7 @@ describe('RouterRoutingTab — model-preference policy fields', () => {
       ...mockRouter,
       policies: [{ type: 'model-preference', enabled: true }],
     });
+    await userEvent.click(await screen.findByRole('button', { name: /advanced settings/i }));
     await waitFor(() => screen.getByDisplayValue('1'));
     const input = screen.getByDisplayValue('1') as HTMLInputElement;
     await userEvent.clear(input);

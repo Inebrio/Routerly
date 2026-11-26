@@ -1486,3 +1486,18 @@ describe('unhandledrejection for mfa_required', () => {
     expect(fire(new Error('x'))).toBe(false);
   });
 });
+
+describe('model_not_selectable (ROUT-897)', () => {
+  it('says which models and why in the operator language', async () => {
+    const { getModels } = await api();
+    const body = { error: 'model_not_selectable', message: 'Model "openai/a" cannot be selected', fields: [
+      { path: 'models[0].modelId', message: 'model disabled', modelId: 'openai/a', status: 'disabled' },
+      { path: 'models[1].modelId', message: 'connection disabled', modelId: 'x/b', status: 'connection_disabled' },
+    ] };
+    (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({ status: 400, ok: false, text: vi.fn().mockResolvedValue(JSON.stringify(body)) } as unknown as Response);
+    await expect(getModels()).rejects.toMatchObject({
+      code: 'model_not_selectable',
+      message: 'These models cannot receive traffic: openai/a (Disabled), x/b (Connection disabled). Enable them in Models or choose others.',
+    });
+  });
+});

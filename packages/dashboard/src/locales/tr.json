@@ -267,6 +267,14 @@
         "exclude": "Yalnızca son çare olarak kullan",
         "base": "Temel puan",
         "baseScore": "Temel puan (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "İstemci bir model seçtiğinde",
+        "prefer": "Onu tercih et",
+        "only": "Yalnızca onu kullan",
+        "preferHint": "O model bonus alır; diğer politikalar yine de başka bir model seçebilir.",
+        "onlyHint": "Yalnızca o model yanıt verir, başka politika çalışmaz; yönlendiricide olmayan ad 404 döner.",
+        "requiredSetting": "Yalnızca istemcinin modeli"
       }
     },
     "securityRules": {
@@ -571,6 +579,12 @@
       "primary": "ana",
       "reserveLabel": "yedek {{n}}",
       "remove": "Modeli kaldır"
+    },
+    "headerRows": {
+      "name": "Başlık adı",
+      "value": "Başlık değeri",
+      "stored": "Kayıtlı – korumak için boş bırakın",
+      "add": "Başlık ekle"
     }
   },
   "profile": {
@@ -1259,7 +1273,6 @@
         "sampleRateHint": "1 her isteği dışa aktarır, 0.1 onuncu."
       },
       "optional": "(isteğe bağlı)",
-      "headersHint": "(isteğe bağlı, satır başına bir: Anahtar: Değer)",
       "fields": {
         "prometheus": {
           "bearerToken": "Taşıyıcı Jetonu",
@@ -1306,20 +1319,64 @@
         "loadFailed": "Entegrasyonları yüklemek başarısız oldu",
         "updateFailed": "Entegrasyonu güncellemek başarısız oldu",
         "saveFailed": "Entegrasyonu kaydetmek başarısız oldu",
-        "deleteFailed": "Entegrasyonu silmek başarısız oldu"
+        "deleteFailed": "Entegrasyonu silmek başarısız oldu",
+        "notFound": "Bu entegrasyon yok veya silinmiş."
       },
       "empty": "Henüz hiçbir entegrasyon yapılandırılmadı.",
       "enabled": "Etkin",
       "testing": "Test edilmekte…",
       "test": "Test",
-      "removeConfirm": "Kaldır?",
-      "remove": "Kaldır",
-      "cancel": "İptal",
-      "removeTooltip": "Entegrasyonu kaldır",
       "saving": "Kaydediliyor…",
       "save": "Kaydet",
       "addButton": "Entegrasyon Ekle",
-      "noPermission": "Entegrasyonları görüntüleme izniniz yok."
+      "noPermission": "Entegrasyonları görüntüleme izniniz yok.",
+      "intro": "Routerly metriklerini ve istek izlerini izleme araçlarınıza gönderin.",
+      "columns": {
+        "type": "Tür",
+        "destination": "Hedef",
+        "traces": "İzler",
+        "state": "Durum"
+      },
+      "notInUse": "Kullanılmıyor: /metrics ilk Prometheus entegrasyonunu kullanır.",
+      "tracesState": {
+        "on": "Açık (%{{percent}})",
+        "off": "Kapalı",
+        "unavailable": "Kullanılamıyor"
+      },
+      "confirmDelete": "{{destination}} hedefine giden {{type}} entegrasyonu silinsin mi? Routerly artık oraya veri göndermez.",
+      "form": {
+        "pickTitle": "Entegrasyon ekle",
+        "pickSubtitle": "Verilerin nereye gönderileceğini seçin.",
+        "titleNew": "Yeni {{type}} entegrasyonu",
+        "alreadyConfigured": "Zaten yapılandırılmış.",
+        "openExisting": "Aç",
+        "testSaved": "Denemek için değişiklikleri kaydedin: deneme kayıtlı yapılandırmayı kullanır.",
+        "willBeRemoved": "Kaydettiğinizde kaldırılacak",
+        "undo": "Geri al"
+      },
+      "testResult": {
+        "metrics_enabled": "Prometheus metrik uç noktası açık.",
+        "disabled": "Bu entegrasyon kapalı.",
+        "reachable": "Hedef yanıt verdi.",
+        "accepted": "Hedef bir deneme yazımını kabul etti.",
+        "key_valid": "API anahtarı geçerli.",
+        "key_invalid": "API anahtarı geçerli değil.",
+        "unauthorized": "Belirteç geçerli değil.",
+        "forbidden": "Belirtecin bu bucket için yazma izni yok.",
+        "not_found": "“{{org}}” kuruluşu veya “{{bucket}}” bucket’ı bulunamadı.",
+        "http_error": "Hedef HTTP {{status}} ile yanıt verdi.",
+        "timeout": "Zamanında yanıt gelmedi.",
+        "unreachable": "Hedefe ulaşılamıyor.",
+        "unknown": "Deneme tanınmayan bir sonuçla bitti."
+      },
+      "edit": "Düzenle",
+      "enable": "Aç",
+      "disable": "Kapat",
+      "delete": "Sil",
+      "state": {
+        "enabled": "Açık",
+        "disabled": "Kapalı"
+      }
     },
     "catalog": {
       "moveUp": "Yukarı taşı",
@@ -2688,19 +2745,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Etkin",
+        "disabled": "Devre dışı",
+        "new": "Yeni",
+        "unavailable": "Kullanılamıyor",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "sağlayıcıda mevcut değil"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Sahipsiz",
+        "orphanHint": "Bu modelin bağlantısı artık mevcut değil. Yönlendirme yapamaz: kaldırın.",
         "usedBy": "Kullananlar: {{routers}}",
-        "byTest": "testle tespit edildi"
+        "byTest": "testle tespit edildi",
+        "connection_disabled": "Bağlantı devre dışı",
+        "connectionDisabledHint": "Bu modelin bağlantısı devre dışı: trafik almıyor. Bağlantıyı etkinleştirin."
       },
       "state": {
         "enable": "Enable",
@@ -4142,10 +4201,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",
@@ -4224,5 +4279,8 @@
     "noneVerified": "Bu katalogda doğrulanmış model yok: hiçbir model önerilmiyor. Yine de modelleri sağlayıcının kendi sunduğu listeden ekleyebilirsiniz.",
     "propose": "Model öner",
     "syncNotVerified": "{{count}} katalog modeli doğrulanmadı ve önerilmedi."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Bu modeller trafik alamaz: {{models}}. Modeller sayfasında etkinleştirin veya başkalarını seçin."
   }
 }

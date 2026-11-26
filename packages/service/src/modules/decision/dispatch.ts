@@ -1,4 +1,5 @@
 import type { ModelConfig, TraceEntry } from '@routerly/shared';
+import { calculateCost } from '../../lib/cost.js';
 import { typesafeDecide } from './typesafe.js';
 import type { DecisionOptions, DecisionQuestion, DecisionResult, SafeDecision } from './types.js';
 
@@ -29,11 +30,12 @@ export async function decideSafe(model: ModelConfig, state: string, questions: R
 /**
  * The one trace entry every feature emits for a decision call, so cost, latency and failure look the same
  * wherever a decision model is used. A failure is a normal entry (the request was served anyway).
+ * `totalCostUsd` is the cost of its usage record: 0 on a failure, null when the price is not tracked.
  */
 export function decisionTraceEntry(model: ModelConfig, outcome: SafeDecision): TraceEntry {
   if (outcome.ok) {
     const { inputTokens, outputTokens, latencyMs } = outcome.result;
-    return { panel: 'router-response', message: 'decision:ok', details: { model: model.id, latencyMs, inputTokens, outputTokens } };
+    return { panel: 'router-response', message: 'decision:ok', details: { model: model.id, latencyMs, inputTokens, outputTokens, totalCostUsd: calculateCost(inputTokens, outputTokens, model) } };
   }
-  return { panel: 'router-response', message: 'decision:error', details: { model: model.id, latencyMs: outcome.latencyMs, timedOut: outcome.timedOut, error: outcome.error } };
+  return { panel: 'router-response', message: 'decision:error', details: { model: model.id, latencyMs: outcome.latencyMs, timedOut: outcome.timedOut, error: outcome.error, totalCostUsd: 0 } };
 }

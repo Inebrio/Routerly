@@ -50,6 +50,7 @@ export function resolveEffectiveModel(
     name: upstreamModelId,
     provider: connection.providerId as Provider,
     connectionId: connection.id,
+    connectionEnabled: connection.enabled !== false,
     endpoint: connectionEndpoint(connection),
     ...((connection.credentials as Partial<EffectiveModel>) || {}),
     upstreamModelId,

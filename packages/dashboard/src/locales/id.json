@@ -267,6 +267,14 @@
         "exclude": "Gunakan hanya sebagai pilihan terakhir",
         "base": "Skor dasar",
         "baseScore": "Skor dasar (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Saat klien memilih model",
+        "prefer": "Utamakan",
+        "only": "Gunakan hanya itu",
+        "preferHint": "Model itu mendapat bonus; kebijakan lain masih bisa memilih model berbeda.",
+        "onlyHint": "Hanya model itu yang melayani dan kebijakan lain tidak berjalan; nama yang tidak ada di router mendapat 404.",
+        "requiredSetting": "Hanya model dari klien"
       }
     },
     "securityRules": {
@@ -571,6 +579,12 @@
       "primary": "utama",
       "reserveLabel": "cadangan {{n}}",
       "remove": "Hapus model"
+    },
+    "headerRows": {
+      "name": "Nama header",
+      "value": "Nilai header",
+      "stored": "Tersimpan – biarkan kosong untuk mempertahankan",
+      "add": "Tambah header"
     }
   },
   "profile": {
@@ -1259,7 +1273,6 @@
         "sampleRateHint": "1 mengekspor setiap permintaan, 0.1 satu dari sepuluh."
       },
       "optional": "(opsional)",
-      "headersHint": "(opsional, satu per baris: Kunci: Nilai)",
       "fields": {
         "prometheus": {
           "bearerToken": "Token Bearer",
@@ -1306,20 +1319,64 @@
         "loadFailed": "Gagal memuat integrasi",
         "updateFailed": "Gagal memperbarui integrasi",
         "saveFailed": "Gagal menyimpan integrasi",
-        "deleteFailed": "Gagal menghapus integrasi"
+        "deleteFailed": "Gagal menghapus integrasi",
+        "notFound": "Integrasi ini tidak ada atau sudah dihapus."
       },
       "empty": "Belum ada integrasi yang dikonfigurasi.",
       "enabled": "Diaktifkan",
       "testing": "Menguji…",
       "test": "Test",
-      "removeConfirm": "Hapus?",
-      "remove": "Hapus",
-      "cancel": "Batal",
-      "removeTooltip": "Hapus integrasi",
       "saving": "Menyimpan…",
       "save": "Simpan",
       "addButton": "Tambah Integrasi",
-      "noPermission": "Anda tidak memiliki izin untuk melihat integrasi."
+      "noPermission": "Anda tidak memiliki izin untuk melihat integrasi.",
+      "intro": "Kirim metrik Routerly dan jejak permintaan ke alat pemantauan Anda.",
+      "columns": {
+        "type": "Jenis",
+        "destination": "Tujuan",
+        "traces": "Jejak",
+        "state": "Status"
+      },
+      "notInUse": "Tidak dipakai: /metrics memakai integrasi Prometheus pertama.",
+      "tracesState": {
+        "on": "Aktif ({{percent}}%)",
+        "off": "Nonaktif",
+        "unavailable": "Tidak tersedia"
+      },
+      "confirmDelete": "Hapus integrasi {{type}} ke {{destination}}? Routerly berhenti mengirim data ke sana.",
+      "form": {
+        "pickTitle": "Tambah integrasi",
+        "pickSubtitle": "Pilih ke mana data dikirim.",
+        "titleNew": "Integrasi {{type}} baru",
+        "alreadyConfigured": "Sudah dikonfigurasi.",
+        "openExisting": "Buka",
+        "testSaved": "Simpan perubahan untuk mengujinya: pengujian memakai konfigurasi tersimpan.",
+        "willBeRemoved": "Akan dihapus saat disimpan",
+        "undo": "Urungkan"
+      },
+      "testResult": {
+        "metrics_enabled": "Endpoint metrik Prometheus aktif.",
+        "disabled": "Integrasi ini dinonaktifkan.",
+        "reachable": "Tujuan merespons.",
+        "accepted": "Tujuan menerima penulisan uji.",
+        "key_valid": "Kunci API valid.",
+        "key_invalid": "Kunci API tidak valid.",
+        "unauthorized": "Token tidak valid.",
+        "forbidden": "Token tidak memiliki izin tulis pada bucket ini.",
+        "not_found": "Organisasi “{{org}}” atau bucket “{{bucket}}” tidak ditemukan.",
+        "http_error": "Tujuan merespons dengan HTTP {{status}}.",
+        "timeout": "Tidak ada respons tepat waktu.",
+        "unreachable": "Tujuan tidak dapat dijangkau.",
+        "unknown": "Pengujian selesai dengan hasil yang tidak dikenal."
+      },
+      "edit": "Edit",
+      "enable": "Aktifkan",
+      "disable": "Nonaktifkan",
+      "delete": "Hapus",
+      "state": {
+        "enabled": "Aktif",
+        "disabled": "Nonaktif"
+      }
     },
     "catalog": {
       "moveUp": "Pindah ke atas",
@@ -2688,19 +2745,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Aktif",
+        "disabled": "Nonaktif",
+        "new": "Baru",
+        "unavailable": "Tidak tersedia",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "tidak tersedia di penyedia"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Yatim",
+        "orphanHint": "Koneksi model ini sudah tidak ada. Model tidak dapat merutekan: hapus.",
         "usedBy": "Digunakan oleh: {{routers}}",
-        "byTest": "terdeteksi oleh uji"
+        "byTest": "terdeteksi oleh uji",
+        "connection_disabled": "Koneksi nonaktif",
+        "connectionDisabledHint": "Koneksi model ini dinonaktifkan: model tidak menerima trafik. Aktifkan koneksinya."
       },
       "state": {
         "enable": "Enable",
@@ -4142,10 +4201,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",
@@ -4224,5 +4279,8 @@
     "noneVerified": "Katalog ini tidak memiliki model terverifikasi: tidak ada model yang diusulkan. Model tetap dapat ditambahkan dari daftar yang ditawarkan penyedia itu sendiri.",
     "propose": "Usulkan model",
     "syncNotVerified": "{{count}} model katalog belum diverifikasi dan tidak diusulkan."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Model berikut tidak dapat menerima trafik: {{models}}. Aktifkan di halaman Model atau pilih yang lain."
   }
 }

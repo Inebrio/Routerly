@@ -267,6 +267,14 @@
         "exclude": "استخدمه كخيار أخير فقط",
         "base": "الدرجة الأساسية",
         "baseScore": "الدرجة الأساسية (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "عندما يختار العميل نموذجًا",
+        "prefer": "تفضيله",
+        "only": "استخدامه هو فقط",
+        "preferHint": "يحصل ذلك النموذج على مكافأة؛ ويمكن للسياسات الأخرى اختيار نموذج غيره.",
+        "onlyHint": "يُقدَّم ذلك النموذج فقط ولا تعمل أي سياسة أخرى؛ الاسم غير الموجود في الموجّه يُرجع 404.",
+        "requiredSetting": "نموذج العميل فقط"
       }
     },
     "securityRules": {
@@ -571,6 +579,12 @@
       "primary": "رئيسي",
       "reserveLabel": "احتياطي {{n}}",
       "remove": "إزالة النموذج"
+    },
+    "headerRows": {
+      "name": "اسم الترويسة",
+      "value": "قيمة الترويسة",
+      "stored": "محفوظة – اتركها فارغة للإبقاء عليها",
+      "add": "إضافة ترويسة"
     }
   },
   "profile": {
@@ -1259,7 +1273,6 @@
         "sampleRateHint": "1 يصدّر كل طلب، 0.1 طلبًا واحدًا من كل عشرة."
       },
       "optional": "(اختياري)",
-      "headersHint": "(اختياري، واحد لكل سطر: المفتاح: القيمة)",
       "fields": {
         "prometheus": {
           "bearerToken": "رمز Bearer",
@@ -1306,20 +1319,64 @@
         "loadFailed": "تعذّر تحميل التكاملات",
         "updateFailed": "تعذّر تحديث التكامل",
         "saveFailed": "تعذّر حفظ التكامل",
-        "deleteFailed": "تعذّر حذف التكامل"
+        "deleteFailed": "تعذّر حذف التكامل",
+        "notFound": "هذا التكامل غير موجود أو تم حذفه."
       },
       "empty": "لا توجد تكاملات مُعدّة بعد.",
       "enabled": "مفعّل",
       "testing": "جارٍ الاختبار…",
       "test": "اختبار",
-      "removeConfirm": "هل تريد الإزالة؟",
-      "remove": "إزالة",
-      "cancel": "إلغاء",
-      "removeTooltip": "إزالة التكامل",
       "saving": "جارٍ الحفظ…",
       "save": "حفظ",
       "addButton": "إضافة تكامل",
-      "noPermission": "ليس لديك إذن لعرض التكاملات."
+      "noPermission": "ليس لديك إذن لعرض التكاملات.",
+      "intro": "أرسل مقاييس Routerly وآثار الطلبات إلى أدوات المراقبة لديك.",
+      "columns": {
+        "type": "النوع",
+        "destination": "الوجهة",
+        "traces": "الآثار",
+        "state": "الحالة"
+      },
+      "notInUse": "غير مستخدم: يستخدم /metrics أول تكامل Prometheus.",
+      "tracesState": {
+        "on": "مفعّلة ({{percent}}%)",
+        "off": "متوقفة",
+        "unavailable": "غير متاحة"
+      },
+      "confirmDelete": "هل تريد حذف تكامل {{type}} إلى {{destination}}؟ سيتوقف Routerly عن إرسال البيانات إليه.",
+      "form": {
+        "pickTitle": "إضافة تكامل",
+        "pickSubtitle": "اختر وجهة إرسال البيانات.",
+        "titleNew": "تكامل {{type}} جديد",
+        "alreadyConfigured": "مُعدّ بالفعل.",
+        "openExisting": "افتحه",
+        "testSaved": "احفظ التغييرات لاختبارها: يستخدم الاختبار الإعدادات المحفوظة.",
+        "willBeRemoved": "سيُزال عند الحفظ",
+        "undo": "تراجع"
+      },
+      "testResult": {
+        "metrics_enabled": "نقطة مقاييس Prometheus مفعّلة.",
+        "disabled": "هذا التكامل معطّل.",
+        "reachable": "استجابت الوجهة.",
+        "accepted": "قبلت الوجهة عملية كتابة تجريبية.",
+        "key_valid": "مفتاح API صالح.",
+        "key_invalid": "مفتاح API غير صالح.",
+        "unauthorized": "الرمز غير صالح.",
+        "forbidden": "الرمز لا يملك صلاحية الكتابة في هذا الحاوي.",
+        "not_found": "لم يُعثر على المؤسسة «{{org}}» أو الحاوي «{{bucket}}».",
+        "http_error": "استجابت الوجهة بـ HTTP {{status}}.",
+        "timeout": "لم تصل استجابة في الوقت المحدد.",
+        "unreachable": "تعذّر الوصول إلى الوجهة.",
+        "unknown": "انتهى الاختبار بنتيجة غير معروفة."
+      },
+      "edit": "تعديل",
+      "enable": "تشغيل",
+      "disable": "إيقاف",
+      "delete": "حذف",
+      "state": {
+        "enabled": "مفعّل",
+        "disabled": "متوقف"
+      }
     },
     "catalog": {
       "moveUp": "نقل لأعلى",
@@ -2688,19 +2745,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "مفعّل",
+        "disabled": "معطّل",
+        "new": "جديد",
+        "unavailable": "غير متاح",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "غير متوفر من المزود"
         },
-        "orphan": "Orphan",
+        "orphan": "يتيم",
         "orphanHint": "الاتصال المرتبط بهذا النموذج لم يعد موجودًا. لا يمكنه التوجيه: قم بإزالته.",
         "usedBy": "يستخدمه: {{routers}}",
-        "byTest": "اكتُشف بالاختبار"
+        "byTest": "اكتُشف بالاختبار",
+        "connection_disabled": "الاتصال معطّل",
+        "connectionDisabledHint": "الاتصال الخاص بهذا النموذج معطّل: لا يستقبل أي حركة. فعّل الاتصال."
       },
       "state": {
         "enable": "Enable",
@@ -4141,10 +4200,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",
@@ -4223,5 +4278,8 @@
     "noneVerified": "لا يحتوي هذا الكتالوج على نماذج تم التحقق منها: لا يتم اقتراح أي نموذج. ما زال بإمكانك إضافة النماذج من القائمة التي يوفرها المزوّد نفسه.",
     "propose": "اقتراح نموذج",
     "syncNotVerified": "{{count}} من نماذج الكتالوج لم يتم التحقق منها ولم يتم اقتراحها."
+  },
+  "apiErrors": {
+    "model_not_selectable": "لا يمكن لهذه النماذج استقبال الحركة: {{models}}. فعّلها من صفحة النماذج أو اختر غيرها."
   }
 }

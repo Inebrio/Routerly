@@ -215,6 +215,15 @@ describe('ProfileFormPage — clone', () => {
     expect(screen.getByRole('button', { name: /create profile/i })).toBeInTheDocument();
   });
 
+  it('saves a copy naming its source, so the models it already holds are not refused (ROUT-897)', async () => {
+    const user = userEvent.setup();
+    mockCreateProfile.mockResolvedValue({});
+    renderPage('/dashboard/routers/profiles/new?base=opt');
+    await waitFor(() => expect(screen.getByLabelText('Label')).toHaveValue('Opt copy'));
+    await user.click(screen.getByRole('button', { name: /create profile/i }));
+    await waitFor(() => expect(mockCreateProfile).toHaveBeenCalledWith(expect.objectContaining({ baseId: 'opt' })));
+  });
+
   it('cloning an optimizer profile prefills its steps', async () => {
     renderPage('/dashboard/routers/profiles/new?base=opt');
     await waitFor(() => expect(screen.getByTestId('optimizer-editor')).toBeInTheDocument());

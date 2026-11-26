@@ -4,6 +4,7 @@ import { z } from 'zod';
 import type { ExperimentConfig, ExperimentVariant, Permission, RouterToken } from '@routerly/shared';
 import { EXPERIMENT_ROTATIONS, STICKY_KEYS } from '@routerly/shared';
 import { readConfig, writeConfig } from '../config/loader.js';
+import { modelNotSelectableBody } from './model-refs.js';
 import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
 import { computeExperimentMetrics } from '../experiments/metrics.js';
@@ -142,6 +143,9 @@ export const experimentsRoutes: FastifyPluginAsync = async (fastify) => {
     const unknown = await unknownRouters(parsed.data.variants.map(v => v.routerId));
     if (unknown.length > 0) return reply.status(404).send({ error: 'router_not_found', routerIds: unknown });
 
+    const notSelectable = await modelNotSelectableBody({ judge: parsed.data.judge });
+    if (notSelectable) return reply.status(400).send(notSelectable);
+
     const token = newToken();
     const experiment: ExperimentConfig = {
       id: randomUUID(),
@@ -178,6 +182,8 @@ export const experimentsRoutes: FastifyPluginAsync = async (fastify) => {
     }
 
     const d = parsed.data;
+    const notSelectable = await modelNotSelectableBody({ judge: d.judge }, current);
+    if (notSelectable) return reply.status(400).send(notSelectable);
     const updated: ExperimentConfig = {
       ...current,
       ...(d.name !== undefined ? { name: d.name } : {}),

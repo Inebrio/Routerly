@@ -26,13 +26,15 @@ import {
 } from '@routerly/shared';
 import { calculateCost } from '../../lib/cost.js';
 import { decideSafe, decisionTraceEntry } from '../decision/dispatch.js';
+import { trackDecisionCall } from '../decision/reserves.js';
 import { listEffectiveModels } from '../provider/list-effective.js';
 import { isReasoningModel, REASONING_HEADROOM_TOKENS } from '../provider/judge-sampling.js';
 import { llmChat, type LLMCallContext } from '../reverse-proxy/execute.js';
 import { decideCallTier, type CallDecision } from './call-config.js';
 import { evaluatePrivacy, isActive, mergeRequirements, resolvePrivacyRequirements } from './privacy.js';
 import { weightedPolicyMean } from './ranking/index.js';
-import { lastUserText, stripSystemReminders } from './request-content.js';
+import { trackUsage } from '../usage/tracker.js';
+import { requestDigest } from './request-content.js';
 
 /**
  * Call-configuration policies (ROUT-841). Same model as the routing policies: an ordered list, positional
@@ -89,9 +91,9 @@ export interface CallPolicyDeps {
   chat: typeof llmChat;
   decide: typeof decideSafe;
   requirements: (router: RouterConfig) => Promise<PrivacyRequirements>;
+  /** Records a decision call; the llm policy is recorded by `llmChat`. */
+  track: typeof trackUsage;
 }
-
-const MAX_CONTENT_CHARS = 3000;
 
 /** 1 for the recommended tier, 0.4 for the next one, 0 for the farthest: a near miss still counts. */
 export function pointsForTier(tier: CallTier): Record<CallTier, number> {
@@ -121,12 +123,6 @@ const TIER_HELP =
   'low: simple, factual or mechanical request, a short direct answer is enough. ' +
   'medium: needs some reasoning, a few steps, or moderate detail. ' +
   'high: hard problem, multi-step reasoning, deep analysis or long structured output.';
-
-function requestDigest(request: ChatCompletionRequest): string {
-  const text = stripSystemReminders(lastUserText(request)).slice(0, MAX_CONTENT_CHARS);
-  const tools = Array.isArray(request.tools) ? request.tools.length : 0;
-  return `Request (${request.messages?.length ?? 0} messages, ${tools} tools):\n${text}`;
-}
 
 function timeoutAfter(ms: number): { promise: Promise<never>; cancel: () => void } {
   let timer: NodeJS.Timeout | undefined;
@@ -284,6 +280,9 @@ function decisionRunner(request: ChatCompletionRequest, env: CallPolicyEnv, deps
     }
     const outcome = await deps.decide(model, requestDigest(request), questions, { timeoutMs, signal });
     env.emit?.(decisionTraceEntry(model, outcome));
+    // Recorded before the outcome is judged (also an aborted or unusable call was sent), and never awaited:
+    // this runner races the attempt's deadline.
+    void trackDecisionCall(model, outcome, { routerId: env.router.id, token: env.token, traceId: env.traceId }, deps.track);
     if (!outcome.ok) throw Object.assign(new Error(outcome.error), outcome.timedOut ? { name: 'TimeoutError' } : {});
     const answer = outcome.result.answers['complexity'];
     if (answer?.type !== 'choice' || !(CALL_TIERS as readonly string[]).includes(answer.choice)) throw new Error('unusable answer (no tier)');
@@ -309,6 +308,7 @@ function decisionRunner(request: ChatCompletionRequest, env: CallPolicyEnv, deps
       model: model.id,
       inputTokens: outcome.result.inputTokens,
       outputTokens: outcome.result.outputTokens,
+      ...(cost => (cost === null ? {} : { costUsd: cost }))(calculateCost(outcome.result.inputTokens, outcome.result.outputTokens, model)),
     };
   };
 }
@@ -332,6 +332,7 @@ export async function decideCallConfig(
     chat: llmChat,
     decide: decideSafe,
     requirements: resolvePrivacyRequirements,
+    track: trackUsage,
     ...env.deps,
   };
 

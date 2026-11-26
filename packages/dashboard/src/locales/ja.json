@@ -267,6 +267,14 @@
         "exclude": "最後の手段としてのみ使う",
         "base": "基本スコア",
         "baseScore": "基本スコア（0–1）"
+      },
+      "modelPreference": {
+        "whenClientPicks": "クライアントがモデルを指定した場合",
+        "prefer": "優先する",
+        "only": "そのモデルのみ使う",
+        "preferHint": "そのモデルにボーナスが付きます。他のポリシーが別のモデルを選ぶこともあります。",
+        "onlyHint": "そのモデルだけが応答し、他のポリシーは実行されません。ルーターにない名前は 404 になります。",
+        "requiredSetting": "クライアント指定のモデルのみ"
       }
     },
     "securityRules": {
@@ -571,6 +579,12 @@
       "primary": "メイン",
       "reserveLabel": "予備 {{n}}",
       "remove": "モデルを削除"
+    },
+    "headerRows": {
+      "name": "ヘッダー名",
+      "value": "ヘッダーの値",
+      "stored": "保存済み – 維持するには空欄のまま",
+      "add": "ヘッダーを追加"
     }
   },
   "profile": {
@@ -1259,7 +1273,6 @@
         "sampleRateHint": "1はすべてのリクエストをエクスポート、0.1は10個に1つ。"
       },
       "optional": "(オプション)",
-      "headersHint": "(オプション、1行に1つ: キー: 値)",
       "fields": {
         "prometheus": {
           "bearerToken": "ベアラートークン",
@@ -1306,20 +1319,64 @@
         "loadFailed": "統合の読み込みに失敗しました",
         "updateFailed": "統合の更新に失敗しました",
         "saveFailed": "統合の保存に失敗しました",
-        "deleteFailed": "統合の削除に失敗しました"
+        "deleteFailed": "統合の削除に失敗しました",
+        "notFound": "この連携は存在しないか、削除されています。"
       },
       "empty": "統合がまだ構成されていません。",
       "enabled": "有効",
       "testing": "テスト中...",
       "test": "テスト",
-      "removeConfirm": "削除しますか?",
-      "remove": "削除",
-      "cancel": "キャンセル",
-      "removeTooltip": "統合を削除",
       "saving": "保存中...",
       "save": "保存",
       "addButton": "統合を追加",
-      "noPermission": "連携を表示する権限がありません。"
+      "noPermission": "連携を表示する権限がありません。",
+      "intro": "Routerly のメトリクスとリクエストのトレースを監視ツールに送信します。",
+      "columns": {
+        "type": "種類",
+        "destination": "送信先",
+        "traces": "トレース",
+        "state": "状態"
+      },
+      "notInUse": "未使用: /metrics は最初の Prometheus 連携を使用します。",
+      "tracesState": {
+        "on": "オン（{{percent}}%）",
+        "off": "オフ",
+        "unavailable": "対象外"
+      },
+      "confirmDelete": "{{destination}} への {{type}} 連携を削除しますか？Routerly はデータの送信を停止します。",
+      "form": {
+        "pickTitle": "連携を追加",
+        "pickSubtitle": "データの送信先を選択してください。",
+        "titleNew": "新しい {{type}} 連携",
+        "alreadyConfigured": "設定済みです。",
+        "openExisting": "開く",
+        "testSaved": "テストするには変更を保存してください。テストは保存済みの設定を使います。",
+        "willBeRemoved": "保存時に削除されます",
+        "undo": "元に戻す"
+      },
+      "testResult": {
+        "metrics_enabled": "Prometheus メトリクスのエンドポイントは有効です。",
+        "disabled": "この連携は無効です。",
+        "reachable": "送信先が応答しました。",
+        "accepted": "送信先がテスト書き込みを受け付けました。",
+        "key_valid": "API キーは有効です。",
+        "key_invalid": "API キーは無効です。",
+        "unauthorized": "トークンは無効です。",
+        "forbidden": "トークンにこのバケットへの書き込み権限がありません。",
+        "not_found": "組織「{{org}}」またはバケット「{{bucket}}」が見つかりません。",
+        "http_error": "送信先が HTTP {{status}} を返しました。",
+        "timeout": "時間内に応答がありません。",
+        "unreachable": "送信先に到達できません。",
+        "unknown": "テストは不明な結果で終了しました。"
+      },
+      "edit": "編集",
+      "enable": "オンにする",
+      "disable": "オフにする",
+      "delete": "削除",
+      "state": {
+        "enabled": "オン",
+        "disabled": "オフ"
+      }
     },
     "catalog": {
       "moveUp": "上へ移動",
@@ -2688,19 +2745,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "有効",
+        "disabled": "無効",
+        "new": "新規",
+        "unavailable": "利用不可",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "プロバイダーで利用できません"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "孤立",
+        "orphanHint": "このモデルの接続はもう存在しません。ルーティングできないため、削除してください。",
         "usedBy": "使用元: {{routers}}",
-        "byTest": "テストで検出"
+        "byTest": "テストで検出",
+        "connection_disabled": "接続が無効",
+        "connectionDisabledHint": "このモデルの接続は無効です。トラフィックを受け取りません。接続を有効にしてください。"
       },
       "state": {
         "enable": "Enable",
@@ -4142,10 +4201,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",
@@ -4224,5 +4279,8 @@
     "noneVerified": "このカタログには検証済みモデルがありません。提案されるモデルはありません。プロバイダー自身が提供する一覧からモデルを追加することは可能です。",
     "propose": "モデルを提案する",
     "syncNotVerified": "カタログのモデル {{count}} 件は未検証のため、提案されませんでした。"
+  },
+  "apiErrors": {
+    "model_not_selectable": "次のモデルはトラフィックを受け取れません: {{models}}。モデル画面で有効にするか、別のモデルを選んでください。"
   }
 }

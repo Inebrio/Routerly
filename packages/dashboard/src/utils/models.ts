@@ -1,4 +1,4 @@
-import { isDecisionModel, modelKind, isUsableKind, type ModelKind as UpstreamKind } from '@routerly/shared';
+import { isDecisionModel, modelKind, isUsableKind, modelStatus, MODEL_STATUSES, type ModelKind as UpstreamKind, type ModelStatus } from '@routerly/shared';
 import type { Model } from '../api';
 import type { SelectOption } from '../components/SearchableSelect';
 
@@ -19,18 +19,12 @@ export const modelOptions = (models: Model[], kind: ModelKind): SelectOption[] =
 /** Same, from an already filtered list (embedding models, all models). */
 export const toModelOptions = (models: Model[]): SelectOption[] => models.map(m => ({ value: m.id, label: modelLabel(m), description: m.provider }));
 
-export type ModelStatus = 'enabled' | 'disabled' | 'new' | 'unavailable' | 'orphan';
+/** The state and its rule live in shared: the same answer here, in the CLI and in the service. */
+export { modelStatus, MODEL_STATUSES };
+export type { ModelStatus };
 export const MODEL_STATUS_BADGE: Record<ModelStatus, string> = {
-  enabled: 'badge-success', disabled: 'badge-neutral', new: 'badge-completion', unavailable: 'badge-error', orphan: 'badge-error',
+  enabled: 'badge-success', disabled: 'badge-neutral', new: 'badge-completion', unavailable: 'badge-error', connection_disabled: 'badge-neutral', orphan: 'badge-error',
 };
-
-/** Display status of a model (contract C2): unavailable > new > disabled > enabled. Shared by the models list and the provider tree. */
-export function modelStatus(m: Model): ModelStatus {
-  if (m.orphan) return 'orphan';
-  if (m.unavailable) return 'unavailable';
-  if (m.isNew && m.enabled === false) return 'new';
-  return m.enabled === false ? 'disabled' : 'enabled';
-}
 
 /** What a model is for (chat, embedding, realtime...): the shared `modelKind` on the model's upstream id and capabilities. */
 export const kindOf = (m: Model): UpstreamKind => modelKind({ id: m.upstreamModelId ?? (m.id.includes('/') ? m.id.slice(m.id.indexOf('/') + 1) : m.id), capabilities: m.capabilities });
