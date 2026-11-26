@@ -3,11 +3,11 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 
-vi.mock('../api', () => ({ getMcpServer: vi.fn(), getMcpServers: vi.fn(), getMcpCatalog: vi.fn(), testMcpServer: vi.fn(), createMcpServer: vi.fn(), updateMcpServer: vi.fn(), discoverMcpServer: vi.fn() }));
+vi.mock('../api', () => ({ getMcpServer: vi.fn(), getMcpServers: vi.fn(), getMcpCatalog: vi.fn(), testMcpServer: vi.fn(), createMcpServer: vi.fn(), updateMcpServer: vi.fn(), discoverMcpServer: vi.fn(), startMcpOAuth: vi.fn(), disconnectMcpOAuth: vi.fn(), getMcpOAuthRedirectUri: vi.fn() }));
 vi.mock('../AuthContext', () => ({ useAuth: vi.fn() }));
 
 import { McpServerFormPage } from './McpServerFormPage';
-import { getMcpServer, getMcpServers, getMcpCatalog, testMcpServer, createMcpServer, updateMcpServer, discoverMcpServer } from '../api';
+import { getMcpServer, getMcpServers, getMcpCatalog, testMcpServer, createMcpServer, updateMcpServer, discoverMcpServer, startMcpOAuth, disconnectMcpOAuth, getMcpOAuthRedirectUri } from '../api';
 import { useAuth } from '../AuthContext';
 
 const mGet = vi.mocked(getMcpServer as (...a: unknown[]) => Promise<unknown>);
@@ -51,6 +51,7 @@ beforeEach(() => {
   mServers.mockResolvedValue([server]);
   mCatalog.mockResolvedValue([entry]);
   setAuth(['mcpgw:read', 'mcpgw:manage']);
+  vi.mocked(getMcpOAuthRedirectUri).mockResolvedValue({ redirectUri: 'http://localhost:3000/api/mcp-servers/oauth/callback', publicUrlWarning: false });
 });
 
 describe('McpServerFormPage', () => {
@@ -168,5 +169,59 @@ describe('McpServerFormPage', () => {
     await user.click(await screen.findByRole('button', { name: /Switch on the suggested tools/ }));
     expect(screen.getByRole('radiogroup', { name: 'Access to query-docs' }).querySelector('[aria-checked="true"]')).toHaveTextContent('Read');
     expect(screen.getByRole('radiogroup', { name: 'Access to other' }).querySelector('[aria-checked="true"]')).toHaveTextContent('Off');
+  });
+});
+
+describe('McpServerFormPage OAuth', () => {
+  const oauth = (over: Record<string, unknown> = {}) => ({ ...server, headerNames: [], auth: { type: 'oauth', hasClientSecret: false }, oauth: { status: 'not_connected' }, ...over });
+  const connected = oauth({ oauth: { status: 'connected', connectedBy: 'admin@x', connectedAt: '2026-11-26T10:00:00Z' } });
+
+  it('is off by default and turning it on sends auth, staying on the page to authorize', async () => {
+    mGet.mockResolvedValue({ ...server, headerNames: [] });
+    mUpdate.mockResolvedValue(oauth());
+    const user = userEvent.setup();
+    const router = renderAt('/dashboard/mcp/servers/files');
+    const toggle = await screen.findByRole('switch', { name: 'Use OAuth' });
+    expect(toggle).not.toBeChecked();
+    await user.click(toggle);
+    expect(screen.getByRole('button', { name: 'Authorize' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Authorize' })).toBeEnabled());
+    expect(mUpdate.mock.calls[0]![1]).toMatchObject({ auth: { type: 'oauth' } });
+    expect(router.state.location.pathname).toBe('/dashboard/mcp/servers/files');
+  });
+
+  it('shows the missing client under the advanced settings, opened', async () => {
+    mGet.mockResolvedValue(oauth());
+    vi.mocked(startMcpOAuth).mockRejectedValue(Object.assign(new Error('x'), { code: 'mcp_server_oauth_client_required' }));
+    const user = userEvent.setup();
+    renderAt('/dashboard/mcp/servers/files');
+    await user.click(await screen.findByRole('button', { name: 'Authorize' }));
+    expect(await screen.findByText(/does not register clients/)).toBeInTheDocument();
+    expect(screen.getByLabelText('Client ID')).toBeInTheDocument();
+  });
+
+  it('shows who authorized, disconnects after confirmation, and reports the return from the provider once', async () => {
+    mGet.mockResolvedValue(connected);
+    vi.mocked(disconnectMcpOAuth).mockResolvedValue({ remoteRevoked: true });
+    const user = userEvent.setup();
+    const router = renderAt('/dashboard/mcp/servers/files?oauth=connected');
+    expect(await screen.findByText(/The server is authorized/)).toBeInTheDocument();
+    await waitFor(() => expect(router.state.location.search).toBe(''));
+    expect(screen.getByText(/Authorized by admin@x/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Disconnect' }));
+    mGet.mockResolvedValue(oauth());
+    const buttons = screen.getAllByRole('button', { name: 'Disconnect' });
+    await user.click(buttons[buttons.length - 1]!);
+    expect(await screen.findByText('Not connected')).toBeInTheDocument();
+    expect(disconnectMcpOAuth).toHaveBeenCalledWith('files');
+  });
+
+  it('without manage shows the state and no action', async () => {
+    setAuth(['mcpgw:read']);
+    mGet.mockResolvedValue(connected);
+    renderAt('/dashboard/mcp/servers/files');
+    expect(await screen.findByText('Connected')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Authorize|Disconnect/ })).toBeNull();
   });
 });

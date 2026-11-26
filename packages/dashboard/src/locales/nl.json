@@ -4267,7 +4267,8 @@
     "sections": {
       "general": "Algemeen",
       "headers": "Headers",
-      "tools": "Tools"
+      "tools": "Tools",
+      "oauth": "OAuth-aanmelding"
     },
     "catalog": {
       "title": "Catalogus",
@@ -4279,7 +4280,46 @@
       "propose": "Er worden alleen vermeldingen getoond die bereikbaar en getest zijn. Wil je er een ander voorstellen, open dan een issue in het project.",
       "applySuggested": "Schakel de voorgestelde tools in"
     },
-    "intro": "De MCP-servers die Routerly namens je cliënten bereikt. Schakel hun tools één voor één in als lees- of schrijftoegang; cliënten bereiken ze via een gateway."
+    "intro": "De MCP-servers die Routerly namens je cliënten bereikt. Schakel hun tools één voor één in als lees- of schrijftoegang; cliënten bereiken ze via een gateway.",
+    "oauth": {
+      "intro": "Voor servers die je vragen om in te loggen in plaats van een sleutel in een header te sturen.",
+      "use": "OAuth gebruiken",
+      "status": {
+        "not_connected": "Niet verbonden",
+        "connected": "Verbonden",
+        "reauth_required": "Opnieuw machtigen vereist"
+      },
+      "authorizedBy": "Gemaakt door {{email}} op {{date}}",
+      "expires": "token verloopt {{date}}",
+      "sharedAccount": "Elke gateway-client handelt op deze server met het account dat hem heeft gemachtigd.",
+      "authorize": "Machtigen",
+      "reauthorize": "Opnieuw machtigen",
+      "disconnect": "Verbreken",
+      "saveFirst": "Sla de server eerst op.",
+      "confirmDisconnect": "\"{{name}}\" verbreken? Gateway-clients kunnen de tools ervan niet meer aanroepen tot iemand hem opnieuw machtigt.",
+      "notRevoked": "Hier verbroken, maar de provider heeft de intrekking niet bevestigd: verwijder Routerly ook daar uit je account.",
+      "connected": "De server is gemachtigd. Je kunt nu de tools ervan ontdekken.",
+      "publicUrlWarning": "De publieke URL van Routerly wijst naar localhost: na het inloggen komt je browser hier niet terug. Stel de publieke URL in bij Instellingen.",
+      "clientId": "Client-ID",
+      "clientIdHint": "Laat leeg: Routerly registreert zichzelf.",
+      "clientSecret": "Client-geheim",
+      "secretKept": "Opgeslagen: laat leeg om het te behouden",
+      "removeSecret": "Het opgeslagen geheim verwijderen",
+      "scope": "Scopes",
+      "scopeHint": "Laat leeg om te vragen wat de server adverteert.",
+      "redirectUri": "Redirect-URI",
+      "redirectUriHint": "Voer deze in waar je de client handmatig aanmaakt.",
+      "errors": {
+        "required": "Machtig de server eerst.",
+        "startFailed": "Kon de machtiging niet starten.",
+        "clientRequired": "Deze server registreert geen clients: maak een OAuth-client aan bij de provider en voer de client-ID in bij de geavanceerde instellingen.",
+        "state_invalid": "Deze machtigingspoging is onbekend of verlopen. Begin opnieuw.",
+        "access_denied": "De machtiging is geweigerd.",
+        "forbidden": "Je hebt geen toestemming meer om MCP-servers te machtigen.",
+        "server_not_found": "De server bestaat niet meer of gebruikt geen OAuth meer.",
+        "exchange_failed": "De provider heeft de autorisatie geweigerd. Begin opnieuw."
+      }
+    }
   },
   "mcpGateway": {
     "title": "MCP Gateway",

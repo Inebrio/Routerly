@@ -1,4 +1,5 @@
 import type { FastifyPluginAsync } from 'fastify';
+import { discoverOAuthServerInfo } from '@modelcontextprotocol/sdk/client/auth.js';
 import { z } from 'zod';
 import { MCP_GATEWAY_SECRET_PREFIX, mcpCatalog, type McpGatewayConfig, type McpGatewaySecret, type McpGatewayView, type McpGatewaySecretView, type Limit, type McpServerConfig } from '@routerly/shared';
 import { readConfig, updateConfig } from '../config/loader.js';
@@ -218,6 +219,13 @@ export const mcpGatewaysRoutes: FastifyPluginAsync = async (fastify) => {
       if (e.headers.some((h) => h.required)) { results.push({ id: e.id, ok: false, at, error: 'needs a header value: not probed' }); continue; }
       const probe: McpServerConfig = { id: e.id, label: e.name, url: e.url, enabled: true, tools: {}, timeoutMs: 15_000, maxResponseBytes: 1_000_000, createdAt: at };
       try {
+        // An OAuth server shows its tools only after someone signs in: check that sign-in can be discovered.
+        if (e.auth === 'oauth') {
+          const { authorizationServerMetadata: m } = await discoverOAuthServerInfo(e.url, { fetchFn: (u, i) => fetch(u, { ...i, signal: AbortSignal.timeout(15_000) }) });
+          if (!m) throw new Error('no OAuth metadata');
+          results.push({ id: e.id, ok: true, at, toolsSeen: [], missing: [] });
+          continue;
+        }
         const tools = (await discoverTools(probe)).map((t) => t.name);
         results.push({ id: e.id, ok: true, at, toolsSeen: tools, missing: e.tools && Object.keys(e.tools).filter((n) => !tools.includes(n)) });
       } catch (x) {

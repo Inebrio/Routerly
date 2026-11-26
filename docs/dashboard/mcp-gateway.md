@@ -31,7 +31,7 @@ Table: name and identifier (with *From the catalog: …*), URL, state, tools on.
 
 ## Server page (`/dashboard/mcp/servers/<id>`)
 
-Sections: **General** (timeout and response cap under **Advanced settings**, closed), **Headers** (values write-only, shown as *Stored*), **Tools** (Off / Read / Write per tool, **Test connection**, **Discover tools**, **Switch on the suggested tools** for catalog servers). A server has no limits and no security profile: limits belong to gateway secrets.
+Sections: **General** (timeout and response cap under **Advanced settings**, closed), **Headers** (values write-only, shown as *Stored*), **OAuth sign-in** (**Use OAuth**; state *Not connected* / *Connected* / *Needs authorization again*, who authorized it, **Authorize** and **Disconnect**; client ID, secret, scopes and redirect URI under **Advanced settings**; save the server before authorizing — see [OAuth](../concepts/mcp-gateway.md#oauth)), **Tools** (Off / Read / Write per tool, **Test connection**, **Discover tools**, **Switch on the suggested tools** for catalog servers). A server has no limits and no security profile: limits belong to gateway secrets.
 
 ## Usage
 

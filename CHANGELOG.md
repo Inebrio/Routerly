@@ -11,6 +11,10 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Added
+
+- MCP Gateway, OAuth sign-in for connected servers (ROUT-886): MCP authorization (OAuth 2.1: discovery, dynamic client registration or a hand-made client, PKCE), tokens encrypted in `config/mcp-oauth.json`, refreshed once before expiry, revoked on disconnect. Off by default. API `auth` on `/api/mcp-servers`, `POST /:id/oauth/start`, `GET /oauth/callback` (public), `DELETE /:id/oauth`, codes `mcp_server_oauth_*`; CLI `routerly mcp-server --oauth…` and `mcp-server oauth connect|status|disconnect`; section **OAuth sign-in** on the server page; test server `tools/mcp-echo-server --oauth`.
+
 ### Changed
 
 - Catalog verification (ROUT-884): `verify:catalog` builds every `verified` stamp from its own registry (a stamp already in the input is dropped), a stamp not confirmed expires after 7 days (price read included), an upstream error is now transient, a rejected or missing key keeps previous stamps for 7 days. Exit codes: 0, 1 (a verified model stopped answering), 3 (key problem or expired stamp), 2 (script failed). `--report` JSON is now `{ version: 2, today, exit, providers }`. The verification registry shipped with the service (`verified.json`) is removed: verification records come only from the catalog file.

@@ -4267,7 +4267,8 @@
     "sections": {
       "general": "Allgemein",
       "headers": "Header",
-      "tools": "Tools"
+      "tools": "Tools",
+      "oauth": "OAuth-Anmeldung"
     },
     "catalog": {
       "title": "Katalog",
@@ -4279,7 +4280,46 @@
       "propose": "Es werden nur Einträge aufgeführt, die erreicht und getestet wurden. Um einen anderen vorzuschlagen, eröffnen Sie ein Issue im Projekt.",
       "applySuggested": "Vorgeschlagene Tools aktivieren"
     },
-    "intro": "Die MCP-Server, auf die Routerly im Auftrag Ihrer Clients zugreift. Schalten Sie deren Tools einzeln ein, als Lese- oder Schreibzugriff; Clients erreichen sie über ein Gateway."
+    "intro": "Die MCP-Server, auf die Routerly im Auftrag Ihrer Clients zugreift. Schalten Sie deren Tools einzeln ein, als Lese- oder Schreibzugriff; Clients erreichen sie über ein Gateway.",
+    "oauth": {
+      "intro": "Für Server, die Sie zur Anmeldung auffordern, anstatt einen Schlüssel in einem Header zu senden.",
+      "use": "OAuth verwenden",
+      "status": {
+        "not_connected": "Nicht verbunden",
+        "connected": "Verbunden",
+        "reauth_required": "Erfordert erneute Autorisierung"
+      },
+      "authorizedBy": "Autorisierung durch {{email}} am {{date}}",
+      "expires": "Token läuft am {{date}} ab",
+      "sharedAccount": "Jeder Gateway-Client agiert auf diesem Server mit dem Konto, das ihn autorisiert hat.",
+      "authorize": "Autorisieren",
+      "reauthorize": "Erneut autorisieren",
+      "disconnect": "Trennen",
+      "saveFirst": "Speichern Sie den Server zuerst.",
+      "confirmDisconnect": "„{{name}}“ trennen? Gateway-Clients können seine Tools nicht mehr aufrufen, bis jemand es erneut autorisiert.",
+      "notRevoked": "Hier getrennt, aber der Anbieter hat die Widerrufung nicht bestätigt: Entfernen Sie Routerly auch in Ihrem Konto dort.",
+      "connected": "Der Server ist autorisiert. Sie können jetzt seine Tools entdecken.",
+      "publicUrlWarning": "Die öffentliche URL von Routerly zeigt auf localhost:. Nach der Anmeldung kehrt Ihr Browser nicht hierher zurück. Legen Sie die öffentliche URL in den Einstellungen fest.",
+      "clientId": "Client-ID",
+      "clientIdHint": "Leer lassen: Routerly registriert sich selbst.",
+      "clientSecret": "Client-Geheimnis",
+      "secretKept": "Gespeichert: leer lassen, um es zu behalten",
+      "removeSecret": "Gespeichertes Geheimnis entfernen",
+      "scope": "Scopes",
+      "scopeHint": "Leer lassen, um die vom Server angebotenen Scopes anzufragen.",
+      "redirectUri": "Redirect-URI",
+      "redirectUriHint": "Geben Sie sie dort ein, wo Sie den Client manuell erstellen.",
+      "errors": {
+        "required": "Autorisieren Sie zuerst den Server.",
+        "startFailed": "Die Autorisierung konnte nicht gestartet werden.",
+        "clientRequired": "Dieser Server registriert keine Clients: Erstellen Sie beim Anbieter einen OAuth-Client und geben Sie dessen Client-ID in den erweiterten Einstellungen ein.",
+        "state_invalid": "Dieser Autorisierungsversuch ist unbekannt oder abgelaufen. Erneut starten.",
+        "access_denied": "Die Autorisierung wurde verweigert.",
+        "forbidden": "Sie haben keine Berechtigung mehr, MCP-Server zu autorisieren.",
+        "server_not_found": "Der Server existiert nicht mehr oder verwendet OAuth nicht mehr.",
+        "exchange_failed": "Der Anbieter hat die Autorisierung abgelehnt. Erneut starten."
+      }
+    }
   },
   "mcpGateway": {
     "title": "MCP-Gateway",

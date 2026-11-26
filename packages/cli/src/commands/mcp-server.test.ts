@@ -90,3 +90,37 @@ describe('routerly mcp-server', () => {
     expect(mockApi).toHaveBeenCalledWith('POST', '/api/mcp-servers/files/test');
   });
 });
+
+describe('routerly mcp-server oauth', () => {
+  const oauthView: McpServerView = { ...view, headerNames: [], auth: { type: 'oauth', clientId: 'c1', hasClientSecret: true }, oauth: { status: 'not_connected' } };
+
+  it('add --oauth sends auth; update keeps the stored secret; --no-oauth turns it off', async () => {
+    mockApi.mockResolvedValue(oauthView);
+    out();
+    await run('add', 'files', '--url', 'https://mcp.example.com/mcp', '--oauth');
+    expect(mockApi).toHaveBeenLastCalledWith('POST', '/api/mcp-servers', expect.objectContaining({ auth: { type: 'oauth' } }));
+    await run('update', 'files', '--oauth-scope', 'read');
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', '/api/mcp-servers/files', { auth: { type: 'oauth', clientId: 'c1', scope: 'read', clientSecret: null } });
+    await run('update', 'files', '--no-oauth');
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', '/api/mcp-servers/files', { auth: null });
+    await run('update', 'files', '--label', 'x');
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', '/api/mcp-servers/files', { label: 'x' });
+  });
+
+  it('connect prints the address and status uses the dashboard words', async () => {
+    mockApi.mockImplementation(async (m: string) => (m === 'POST' ? { authorizationUrl: 'https://as.example.com/authorize?x', redirectUri: 'http://x/cb' } : oauthView));
+    const lines = out();
+    await run('oauth', 'connect', 'files', '--no-wait');
+    await run('oauth', 'status', 'files');
+    expect(lines.join('\n')).toContain('https://as.example.com/authorize?x');
+    expect(lines.join('\n')).toContain('Not connected');
+  });
+
+  it('disconnect --yes deletes the authorization and says when the provider did not confirm', async () => {
+    mockApi.mockResolvedValue({ remoteRevoked: false });
+    const lines = out();
+    await run('oauth', 'disconnect', 'files', '--yes');
+    expect(mockApi).toHaveBeenCalledWith('DELETE', '/api/mcp-servers/files/oauth');
+    expect(lines.join('\n')).toContain('did not confirm');
+  });
+});

@@ -4267,7 +4267,8 @@
     "sections": {
       "general": "一般",
       "headers": "ヘッダー",
-      "tools": "ツール"
+      "tools": "ツール",
+      "oauth": "OAuthサインイン"
     },
     "catalog": {
       "title": "カタログ",
@@ -4279,7 +4280,46 @@
       "propose": "到達しテストされたエントリのみが一覧表示されます。別のサーバーを提案するには、プロジェクトの issue を開いてください。",
       "applySuggested": "推奨ツールを有効にする"
     },
-    "intro": "Routerly がクライアントに代わって到達する MCP サーバーです。ツールを読み取り専用または書き込み可能として個別に有効にしてください。クライアントはゲートウェイを通じてそれらに到達します。"
+    "intro": "Routerly がクライアントに代わって到達する MCP サーバーです。ツールを読み取り専用または書き込み可能として個別に有効にしてください。クライアントはゲートウェイを通じてそれらに到達します。",
+    "oauth": {
+      "intro": "ヘッダーでキーを送信する代わりにサインインを求めるサーバー向けです。",
+      "use": "OAuthを使用",
+      "status": {
+        "not_connected": "未接続",
+        "connected": "接続済み",
+        "reauth_required": "再認証が必要"
+      },
+      "authorizedBy": "{{email}}が{{date}}に認証",
+      "expires": "トークンの有効期限: {{date}}",
+      "sharedAccount": "すべてのゲートウェイクライアントは、このサーバーを認証したアカウントで操作します。",
+      "authorize": "認証",
+      "reauthorize": "再認証",
+      "disconnect": "切断",
+      "saveFirst": "先にサーバーを保存してください。",
+      "confirmDisconnect": "「{{name}}」を切断しますか？誰かが再認証するまで、ゲートウェイクライアントはそのツールを呼び出せなくなります。",
+      "notRevoked": "ここでは切断されましたが、プロバイダーは取り消しを確認しませんでした。そちらのアカウントからもRouterlyを削除してください。",
+      "connected": "サーバーが認証されました。ツールを検出できるようになりました。",
+      "publicUrlWarning": "Routerlyの公開URLがlocalhostを指しています。サインイン後にブラウザがここへ戻りません。設定で公開URLを指定してください。",
+      "clientId": "Client ID",
+      "clientIdHint": "空欄の場合、Routerlyが自身を登録します。",
+      "clientSecret": "クライアントシークレット",
+      "secretKept": "保存済み: 保持する場合は空のままにしてください",
+      "removeSecret": "保存されたシークレットを削除",
+      "scope": "スコープ",
+      "scopeHint": "サーバーが通知する内容を要求する場合は空のままにしてください。",
+      "redirectUri": "リダイレクトURI",
+      "redirectUriHint": "クライアントを手動で作成する場所に入力してください。",
+      "errors": {
+        "required": "先にサーバーを承認してください。",
+        "startFailed": "認可を開始できませんでした。",
+        "clientRequired": "このサーバーはクライアントを登録しません。プロバイダーでOAuthクライアントを作成し、詳細設定にそのクライアントIDを入力してください。",
+        "state_invalid": "この認可の試行は不明または期限切れです。もう一度やり直してください。",
+        "access_denied": "認可が拒否されました。",
+        "forbidden": "MCPサーバーを認可する権限がなくなりました。",
+        "server_not_found": "サーバーは存在しないか、OAuthを使用していません。",
+        "exchange_failed": "プロバイダーが認可を拒否しました。もう一度やり直してください。"
+      }
+    }
   },
   "mcpGateway": {
     "title": "MCP ゲートウェイ",

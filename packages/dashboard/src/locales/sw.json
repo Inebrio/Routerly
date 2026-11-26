@@ -4267,7 +4267,8 @@
     "sections": {
       "general": "Msingi",
       "headers": "Vichwa",
-      "tools": "Zana"
+      "tools": "Zana",
+      "oauth": "Kuingia kwa OAuth"
     },
     "catalog": {
       "title": "Katalogi",
@@ -4279,7 +4280,46 @@
       "propose": "Ni rekodi ambazo zilifikika na kujaribiwa tu ndizo zimetajwa. Ili kupendekeza nyingine, fungua issue kwenye mradi.",
       "applySuggested": "Washa zana zilizopendekezwa"
     },
-    "intro": "Seva za MCP ambazo Routerly inawafikia kwa niaba ya wateja wako. Washa zana zao moja baada ya nyingine kama kusoma au kuandika; wateja huzipata kupitia mlango."
+    "intro": "Seva za MCP ambazo Routerly inawafikia kwa niaba ya wateja wako. Washa zana zao moja baada ya nyingine kama kusoma au kuandika; wateja huzipata kupitia mlango.",
+    "oauth": {
+      "intro": "Kwa seva zinazokuomba uingie badala ya kutuma ufunguo kwenye kichwa.",
+      "use": "Tumia OAuth",
+      "status": {
+        "not_connected": "Haijaunganishwa",
+        "connected": "Imeunganishwa",
+        "reauth_required": "Inahitaji idhini tena"
+      },
+      "authorizedBy": "Imeidhinishwa na {{email}} tarehe {{date}}",
+      "expires": "tokeni inaisha {{date}}",
+      "sharedAccount": "Kila mteja wa lango hufanya kazi kwenye seva hii kwa akaunti iliyoiidhinisha.",
+      "authorize": "Idhinisha",
+      "reauthorize": "Idhinisha tena",
+      "disconnect": "Tenganisha",
+      "saveFirst": "Hifadhi seva kwanza.",
+      "confirmDisconnect": "Tenganisha \"{{name}}\"? Wateja wa lango hawawezi tena kuita zana zake hadi mtu aidhinishe tena.",
+      "notRevoked": "Imetenganishwa hapa, lakini mtoa huduma hakuthibitisha kufutwa: ondoa Routerly kwenye akaunti yako huko pia.",
+      "connected": "Seva imeidhinishwa. Sasa unaweza kugundua zana zake.",
+      "publicUrlWarning": "URL ya umma ya Routerly inaelekeza localhost: baada ya kuingia, kivinjari chako hakitakurudi hapa. Weka URL ya umma kwenye Mipangilio.",
+      "clientId": "Client ID",
+      "clientIdHint": "Acha wazi: Routerly hujisajili yenyewe.",
+      "clientSecret": "Siri ya mteja",
+      "secretKept": "Imehifadhiwa: acha wazi ili kuihifadhi",
+      "removeSecret": "Ondoa siri iliyohifadhiwa",
+      "scope": "Wigo",
+      "scopeHint": "Acha wazi ili kuomba kile ambacho seva inatangaza.",
+      "redirectUri": "URI ya uelekezaji upya",
+      "redirectUriHint": "Iingize mahali unapounda mteja kwa mkono.",
+      "errors": {
+        "required": "Idhinisha seva kwanza.",
+        "startFailed": "Imeshindwa kuanzisha uidhinishaji.",
+        "clientRequired": "Seva hii haisajili wateja: unda mteja wa OAuth kwa mtoa huduma na uingize kitambulisho cha mteja katika mipangilio ya kina.",
+        "state_invalid": "Jaribio hili la uidhinishaji halijulikani au limeisha muda wake. Anza tena.",
+        "access_denied": "Uidhinishaji umekataliwa.",
+        "forbidden": "Huna tena ruhusa ya kuidhinisha seva za MCP.",
+        "server_not_found": "Seva haipo tena au haitumii OAuth tena.",
+        "exchange_failed": "Mtoa huduma alikataa uidhinishaji. Anza tena."
+      }
+    }
   },
   "mcpGateway": {
     "title": "MCP Gateway",

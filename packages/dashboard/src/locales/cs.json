@@ -4267,7 +4267,8 @@
     "sections": {
       "general": "Obecné",
       "headers": "Hlavičky",
-      "tools": "Nástroje"
+      "tools": "Nástroje",
+      "oauth": "OAuth přihlášení"
     },
     "catalog": {
       "title": "Katalog",
@@ -4279,7 +4280,46 @@
       "propose": "Jsou uvedeny pouze položky, na které se dalo dosáhnout a které byly otestovány. Chcete-li navrhnout jinou, otevřete issue na projektu.",
       "applySuggested": "Zapnout navržené nástroje"
     },
-    "intro": "MCP servery, na které Routerly přistupuje jménem vašich klientů. Zapínejte jejich nástroje jednotlivě jako čtení nebo zápis; klienti k nim přistupují přes bránu."
+    "intro": "MCP servery, na které Routerly přistupuje jménem vašich klientů. Zapínejte jejich nástroje jednotlivě jako čtení nebo zápis; klienti k nim přistupují přes bránu.",
+    "oauth": {
+      "intro": "Pro servery, které vás požádají o přihlášení místo zaslání klíče v hlavičce.",
+      "use": "Použít OAuth",
+      "status": {
+        "not_connected": "Nepřipojeno",
+        "connected": "Připojeno",
+        "reauth_required": "Vyžaduje opětovnou autorizaci"
+      },
+      "authorizedBy": "Autorizováno uživatelem {{email}} dne {{date}}",
+      "expires": "token vyprší {{date}}",
+      "sharedAccount": "Každý klient gateway na tomto serveru jedná pod účtem, který jej autorizoval.",
+      "authorize": "Autorizovat",
+      "reauthorize": "Autorizovat znovu",
+      "disconnect": "Odpojit",
+      "saveFirst": "Nejdříve uložte server.",
+      "confirmDisconnect": "Odpojit „{{name}}“? Klienti brány nebudou moci volat jeho nástroje, dokud jej někdo znovu neautorizuje.",
+      "notRevoked": "Zde bylo odpojeno, ale poskytovatel nepotvrdil zrušení oprávnění: odstraňte tam také Routerly ze svého účtu.",
+      "connected": "Server je autorizován. Nyní můžete prozkoumat jeho nástroje.",
+      "publicUrlWarning": "Veřejná URL Routerly ukazuje na localhost:; po přihlášení se váš prohlížeč sem nevrátí. Nastavte veřejnou URL v Nastavení.",
+      "clientId": "Client ID",
+      "clientIdHint": "Nechte prázdné: Routerly se zaregistruje sama.",
+      "clientSecret": "Tajný klíč klienta",
+      "secretKept": "Uloženo: ponechte prázdné, chcete-li ho zachovat.",
+      "removeSecret": "Odstranit uložený tajný klíč",
+      "scope": "Oprávnění",
+      "scopeHint": "Nechte prázdné, aby se požadovalo to, co server uvádí.",
+      "redirectUri": "Přesměrovací URI",
+      "redirectUriHint": "Zadejte ji tam, kde klienta vytvoříte ručně.",
+      "errors": {
+        "required": "Nejprve autorizujte server.",
+        "startFailed": "Nepodařilo se zahájit autorizaci.",
+        "clientRequired": "Tento server neregistruje klienty: vytvořte u poskytovatele OAuth klienta a zadejte jeho ID klienta v pokročilém nastavení.",
+        "state_invalid": "Tento pokus o autorizaci je neznámý nebo vypršel. Začněte znovu.",
+        "access_denied": "Autorizace byla odepřena.",
+        "forbidden": "Už nemáte oprávnění autorizovat servery MCP.",
+        "server_not_found": "Server již neexistuje nebo už nepoužívá OAuth.",
+        "exchange_failed": "Poskytovatel autorizaci odmítl. Začněte znovu."
+      }
+    }
   },
   "mcpGateway": {
     "title": "MCP brána",

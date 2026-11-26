@@ -4267,7 +4267,8 @@
     "sections": {
       "general": "Umum",
       "headers": "Header",
-      "tools": "Alat"
+      "tools": "Alat",
+      "oauth": "Masuk dengan OAuth"
     },
     "catalog": {
       "title": "Katalog",
@@ -4279,7 +4280,46 @@
       "propose": "Hanya entri yang dapat dijangkau dan diuji yang tercantum. Untuk mengusulkan entri lain, buka an issue di proyek.",
       "applySuggested": "Aktifkan alat yang disarankan"
     },
-    "intro": "Server MCP yang dijangkau Routerly atas nama klien Anda. Nyalakan alatnya satu per satu sebagai akses baca atau tulis; klien mengaksesnya melalui gerbang."
+    "intro": "Server MCP yang dijangkau Routerly atas nama klien Anda. Nyalakan alatnya satu per satu sebagai akses baca atau tulis; klien mengaksesnya melalui gerbang.",
+    "oauth": {
+      "intro": "Untuk server yang meminta Anda masuk alih-alih mengirim kunci di header.",
+      "use": "Gunakan OAuth",
+      "status": {
+        "not_connected": "Belum terhubung",
+        "connected": "Terhubung",
+        "reauth_required": "Perlu otorisasi ulang"
+      },
+      "authorizedBy": "Diotorisasi oleh {{email}} pada {{date}}",
+      "expires": "token kedaluwarsa {{date}}",
+      "sharedAccount": "Setiap klien gateway bertindak pada server ini dengan akun yang mengotorisasinya.",
+      "authorize": "Otorisasi",
+      "reauthorize": "Otorisasi lagi",
+      "disconnect": "Putuskan",
+      "saveFirst": "Simpan server terlebih dahulu.",
+      "confirmDisconnect": "Putuskan \"{{name}}\"? Klien gateway tidak dapat lagi memanggil alatnya sampai seseorang mengotorisasinya lagi.",
+      "notRevoked": "Terputus di sini, tetapi penyedia tidak mengonfirmasi pencabutan: hapus juga Routerly dari akun Anda di sana.",
+      "connected": "Server telah diotorisasi. Anda sekarang dapat menemukan alatnya.",
+      "publicUrlWarning": "URL publik Routerly mengarah ke localhost: setelah masuk, browser Anda tidak akan kembali ke sini. Atur URL publik di Pengaturan.",
+      "clientId": "Client ID",
+      "clientIdHint": "Biarkan kosong: Routerly mendaftar sendiri.",
+      "clientSecret": "Client secret",
+      "secretKept": "Tersimpan: biarkan kosong untuk mempertahankannya",
+      "removeSecret": "Hapus secret yang tersimpan",
+      "scope": "Scope",
+      "scopeHint": "Biarkan kosong untuk meminta sesuai yang diiklankan server.",
+      "redirectUri": "Redirect URI",
+      "redirectUriHint": "Masukkan di tempat Anda membuat klien secara manual.",
+      "errors": {
+        "required": "Otorisasi server terlebih dahulu.",
+        "startFailed": "Tidak dapat memulai otorisasi.",
+        "clientRequired": "Server ini tidak mendaftarkan klien: buat klien OAuth di penyedia dan masukkan client ID-nya di pengaturan lanjutan.",
+        "state_invalid": "Percobaan otorisasi ini tidak dikenal atau kedaluwarsa. Mulai lagi.",
+        "access_denied": "Otorisasi ditolak.",
+        "forbidden": "Anda tidak lagi memiliki izin untuk mengotorisasi server MCP.",
+        "server_not_found": "Server tidak lagi ada atau tidak lagi menggunakan OAuth.",
+        "exchange_failed": "Penyedia menolak otorisasi. Mulai lagi."
+      }
+    }
   },
   "mcpGateway": {
     "title": "MCP Gateway",

@@ -8,6 +8,8 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { RowAction } from '../components/RowAction';
 import { EmptyState } from '../components/EmptyState';
 import { useRowLink } from '../hooks/useRowLink';
+import { OAUTH_BADGE } from '../components/McpOAuthSection';
+import { McpOAuthReturnNotice } from '../components/McpOAuthReturnNotice';
 import { useListTable } from '../hooks/useListTable';
 import { TableSearch } from '../components/TableSearch';
 import { SortableTh } from '../components/SortableTh';
@@ -56,6 +58,7 @@ export function McpServersTab() {
   return (
     <div>
       <p style={{ color: 'var(--text-secondary)', margin: '0 0 16px' }}>{t('mcpServers.intro')}</p>
+      <McpOAuthReturnNotice />
       {error && <div className="form-error" role="alert" style={{ marginBottom: 16 }}>{error}</div>}
       <div className="toolbar">
         <span className="toolbar-title">{t('mcpServers.title')} ({servers.length})</span>
@@ -93,7 +96,10 @@ export function McpServersTab() {
                     {s.catalogId && <div className="badge-note">{t('mcpServers.fromCatalog', { name: s.catalogId })}</div>}
                   </td>
                   <td style={{ maxWidth: 280, overflowWrap: 'anywhere', fontFamily: 'var(--font-mono)', fontSize: '0.78rem' }} title={s.url}>{s.url}</td>
-                  <td><span className={`badge ${s.enabled ? 'badge-success' : 'badge-neutral'}`}>{s.enabled ? t('mcpServers.state.enabled') : t('mcpServers.state.disabled')}</span></td>
+                  <td>
+                    <span className={`badge ${s.enabled ? 'badge-success' : 'badge-neutral'}`}>{s.enabled ? t('mcpServers.state.enabled') : t('mcpServers.state.disabled')}</span>
+                    {s.oauth && <div style={{ marginTop: 4 }}><span className={`badge ${OAUTH_BADGE[s.oauth.status]}`}>OAuth: {t(`mcpServers.oauth.status.${s.oauth.status}`)}</span></div>}
+                  </td>
                   <td>{s.discovered
                     ? t('mcpServers.toolsOn', { on: toolsOn(s), total: s.discovered.tools.length })
                     : <span className="badge-note">{t('mcpServers.notDiscovered')}</span>}</td>

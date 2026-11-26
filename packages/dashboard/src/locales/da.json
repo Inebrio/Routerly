@@ -4267,7 +4267,8 @@
     "sections": {
       "general": "Generelt",
       "headers": "Headers",
-      "tools": "Værktøjer"
+      "tools": "Værktøjer",
+      "oauth": "OAuth-login"
     },
     "catalog": {
       "title": "Katalog",
@@ -4279,7 +4280,46 @@
       "propose": "Kun poster, der blev nået og testet, er listet. For at foreslå en anden, opret en issue på projektet.",
       "applySuggested": "Aktivér de foreslåede værktøjer"
     },
-    "intro": "MCP-servere, som Routerly når på vegne af dine klienter. Slå deres værktøjer til én ad gangen som læse- eller skriveadgang; klienter når dem via en gateway."
+    "intro": "MCP-servere, som Routerly når på vegne af dine klienter. Slå deres værktøjer til én ad gangen som læse- eller skriveadgang; klienter når dem via en gateway.",
+    "oauth": {
+      "intro": "For servere, der beder dig logge ind i stedet for at sende en nøgle i en HTTP-header.",
+      "use": "Brug OAuth",
+      "status": {
+        "not_connected": "Ikke forbundet",
+        "connected": "Forbundet",
+        "reauth_required": "Kræver autorisation igen"
+      },
+      "authorizedBy": "Autoriseret af {{email}} den {{date}}",
+      "expires": "token udløber {{date}}",
+      "sharedAccount": "Hver gateway-klient handler på denne server med den konto, der autoriserede den.",
+      "authorize": "Godkend",
+      "reauthorize": "Godkend igen",
+      "disconnect": "Afbryd forbindelse",
+      "saveFirst": "Gem serveren først.",
+      "confirmDisconnect": "Afbryd forbindelse til \"{{name}}\"? Gateway-klienter kan ikke længere kalde dens værktøjer, indtil nogen godkender den igen.",
+      "notRevoked": "Afbrydelsen er registreret her, men udbyderen bekræftede ikke tilbagekaldelsen: fjern også Routerly fra din konto hos udbyderen.",
+      "connected": "Serveren er godkendt. Du kan nu opdage dens værktøjer.",
+      "publicUrlWarning": "Den offentlige URL for Routerly peger på localhost: efter login vil din browser ikke vende tilbage hertil. Angiv den offentlige URL i Indstillinger.",
+      "clientId": "Klient-id",
+      "clientIdHint": "Lad stå tomt: Routerly registrerer den automatisk.",
+      "clientSecret": "Klienthemmelighed",
+      "secretKept": "Gemt: lad stå tomt for at beholde den",
+      "removeSecret": "Fjern den gemte hemmelighed",
+      "scope": "Scopes",
+      "scopeHint": "Lad stå tomt for at anmode om det, serveren annoncerer.",
+      "redirectUri": "Redirect-URI",
+      "redirectUriHint": "Indtast den, hvor du opretter klienten manuelt.",
+      "errors": {
+        "required": "Godkend serveren først.",
+        "startFailed": "Kunne ikke starte godkendelsen.",
+        "clientRequired": "Denne server registrerer ikke klienter: opret en OAuth-klient hos udbyderen og indtast dens klient-id i avancerede indstillinger.",
+        "state_invalid": "Dette godkendelsesforsøg er ukendt eller udløbet. Prøv igen.",
+        "access_denied": "Godkendelsen blev afvist.",
+        "forbidden": "Du har ikke længere tilladelse til at godkende MCP-servere.",
+        "server_not_found": "Serveren findes ikke længere eller bruger ikke længere OAuth.",
+        "exchange_failed": "Udbyderen afviste godkendelsen. Prøv igen."
+      }
+    }
   },
   "mcpGateway": {
     "title": "MCP Gateway",

@@ -3298,6 +3298,12 @@ Connected MCP servers, gateways (endpoints offered to MCP clients), their secret
 | `DELETE` | `/api/mcp-servers/:id` | `mcpgw:manage` | `204`; the server also leaves every gateway that exposed it |
 | `POST` | `/api/mcp-servers/:id/discover` | `mcpgw:manage` | Asks the upstream for its tools and stores them; `502 mcp_server_unreachable` |
 | `POST` | `/api/mcp-servers/:id/test` | `mcpgw:manage` | Same connection, lists the tool names, stores nothing |
+| `GET` | `/api/mcp-servers/oauth/redirect-uri` | `mcpgw:read` | `{ redirectUri, publicUrlWarning }`, built on the public URL |
+| `POST` | `/api/mcp-servers/:id/oauth/start` | `mcpgw:manage` | `{ authorizationUrl, redirectUri, publicUrlWarning }`. `422 mcp_server_oauth_not_configured` (OAuth off), `502 mcp_server_oauth_discovery_failed`, `422 mcp_server_oauth_client_required` (no dynamic registration and no `auth.clientId`) |
+| `GET` | `/api/mcp-servers/oauth/callback` | public | Where the authorization server sends the browser back; the single-use `state` (10 minutes) names server and user. Redirects to the dashboard only: `/dashboard/mcp/servers/:id?oauth=connected` or `?oauth_error=state_invalid\|access_denied\|forbidden\|server_not_found\|exchange_failed` |
+| `DELETE` | `/api/mcp-servers/:id/oauth` | `mcpgw:manage` | Forgets the authorization and revokes it: `{ remoteRevoked }` |
+
+**OAuth** ([how it works](../concepts/mcp-gateway.md#oauth)). `POST` and `PUT` accept `auth: { type: "oauth", clientId?, clientSecret?, scope? }`; `auth: null` turns it off. `clientSecret`: `null` keeps the stored one, omitted removes it. With `auth` set, an `Authorization` header is refused (`400 validation_failed`). Responses carry `auth` with `hasClientSecret` instead of the secret, and `oauth: { status: "not_connected"\|"connected"\|"reauth_required", issuer?, scopes?, connectedAt?, connectedBy?, expiresAt?, client? }`; never a token. `discover` and `test` answer `422 mcp_server_oauth_required` when the server is not authorized.
 
 ### MCP gateways and secrets
 
@@ -3316,13 +3322,13 @@ Connected MCP servers, gateways (endpoints offered to MCP clients), their secret
 | Method | Path | Permission | Notes |
 |---|---|---|---|
 | `GET` | `/api/mcp-catalog` | `mcpgw:read` | Known servers: URL, headers to fill (with instructions), suggested tools, `verified { at, how, toolsSeen }` |
-| `POST` | `/api/mcp-catalog/verify` | `mcpgw:manage` | Body `{ id? }`. Reaches the entries with the gateway's own `discoverTools` and returns `[{ id, ok, toolsSeen?, error? }]`. Entries that need a header value are not probed |
+| `POST` | `/api/mcp-catalog/verify` | `mcpgw:manage` | Body `{ id? }`. Reaches the entries with the gateway's own `discoverTools` and returns `[{ id, ok, toolsSeen?, error? }]`. Entries that need a header value are not probed; for OAuth entries only the sign-in discovery is checked |
 
 ### The gateway endpoint
 
 `POST /mcp/gateways/:id` (Streamable HTTP, stateless, protocol format; not under `/api`). `Authorization: Bearer <secret>` or a personal MCP token with `mcpgw:use`; no credential only on an open gateway. `401` for any wrong credential (same body), `404` for an unknown or disabled gateway.
 
-Audit actions: `mcp-server:create|update|delete|discover|test|tool`, `mcp-gateway:create|update|delete|access|secret-create|secret-update|secret-revoke|auth`, `mcp-catalog:verify`. Calls are activity events with `gatewayId`, `serverId`, `secretId`/`secretName` or `anonymous`, outcome and duration, visible in the [Usage timeline](#timeline) (`kind: mcp`).
+Audit actions: `mcp-server:create|update|delete|discover|test|tool|oauth-start|oauth-connect|oauth-disconnect|oauth-reauth-required`, `mcp-gateway:create|update|delete|access|secret-create|secret-update|secret-revoke|auth`, `mcp-catalog:verify`. Calls are activity events with `gatewayId`, `serverId`, `secretId`/`secretName` or `anonymous`, outcome and duration, visible in the [Usage timeline](#timeline) (`kind: mcp`).
 
 ## Integrations
 

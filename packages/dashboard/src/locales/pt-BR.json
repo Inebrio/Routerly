@@ -4267,7 +4267,8 @@
     "sections": {
       "general": "Geral",
       "headers": "Cabeçalhos",
-      "tools": "Ferramentas"
+      "tools": "Ferramentas",
+      "oauth": "Login com OAuth"
     },
     "catalog": {
       "title": "Catálogo",
@@ -4279,7 +4280,46 @@
       "propose": "Só são listadas entradas que foram alcançadas e testadas. Para propor outra, abra uma issue no projeto.",
       "applySuggested": "Ativar as ferramentas sugeridas"
     },
-    "intro": "Os servidores MCP que o Routerly acessa em nome dos seus clientes. Ative as ferramentas deles uma a uma, como leitura ou escrita; os clientes acessam-nas através de um gateway."
+    "intro": "Os servidores MCP que o Routerly acessa em nome dos seus clientes. Ative as ferramentas deles uma a uma, como leitura ou escrita; os clientes acessam-nas através de um gateway.",
+    "oauth": {
+      "intro": "Para servidores que pedem login em vez de uma chave em um cabeçalho.",
+      "use": "Usar OAuth",
+      "status": {
+        "not_connected": "Não conectado",
+        "connected": "Conectado",
+        "reauth_required": "Requer autorização novamente"
+      },
+      "authorizedBy": "Autorizado por {{email}} em {{date}}",
+      "expires": "token expira em {{date}}",
+      "sharedAccount": "Todo cliente do gateway atua neste servidor com a conta que o autorizou.",
+      "authorize": "Autorizar",
+      "reauthorize": "Autorizar novamente",
+      "disconnect": "Desconectar",
+      "saveFirst": "Salve o servidor primeiro.",
+      "confirmDisconnect": "Desconectar \"{{name}}\"? Os clientes do gateway não poderão mais chamar as ferramentas dele até que alguém o autorize novamente.",
+      "notRevoked": "Desconectado aqui, mas o provedor não confirmou a revogação: remova o Routerly da sua conta lá também.",
+      "connected": "O servidor está autorizado. Agora você pode descobrir as ferramentas dele.",
+      "publicUrlWarning": "A URL pública do Routerly aponta para localhost: após fazer login, seu navegador não retornará aqui. Defina a URL pública nas Configurações.",
+      "clientId": "Client ID",
+      "clientIdHint": "Deixe vazio: o Routerly se registra sozinho.",
+      "clientSecret": "Client secret",
+      "secretKept": "Salvo: deixe vazio para mantê-lo",
+      "removeSecret": "Remover o secret salvo",
+      "scope": "Escopos",
+      "scopeHint": "Deixe vazio para solicitar o que o servidor anuncia.",
+      "redirectUri": "URI de redirecionamento",
+      "redirectUriHint": "Informe-a onde você cria o cliente manualmente.",
+      "errors": {
+        "required": "Autorize o servidor primeiro.",
+        "startFailed": "Não foi possível iniciar a autorização.",
+        "clientRequired": "Este servidor não registra clientes: crie um cliente OAuth no provedor e insira o client ID dele nas configurações avançadas.",
+        "state_invalid": "Esta tentativa de autorização é desconhecida ou expirou. Comece de novo.",
+        "access_denied": "A autorização foi negada.",
+        "forbidden": "Você não tem mais permissão para autorizar servidores MCP.",
+        "server_not_found": "O servidor não existe mais ou não usa mais OAuth.",
+        "exchange_failed": "O provedor recusou a autorização. Comece de novo."
+      }
+    }
   },
   "mcpGateway": {
     "title": "Gateway MCP",

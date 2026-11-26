@@ -4267,7 +4267,8 @@
     "sections": {
       "general": "General",
       "headers": "Headers",
-      "tools": "Tools"
+      "tools": "Tools",
+      "oauth": "OAuth sign-in"
     },
     "catalog": {
       "title": "Catalog",
@@ -4279,7 +4280,46 @@
       "propose": "Only entries that were reached and tested are listed. To propose another one, open an issue on the project.",
       "applySuggested": "Switch on the suggested tools"
     },
-    "intro": "The MCP servers Routerly reaches on behalf of your clients. Switch their tools on one by one, as read or write; clients reach them through a gateway."
+    "intro": "The MCP servers Routerly reaches on behalf of your clients. Switch their tools on one by one, as read or write; clients reach them through a gateway.",
+    "oauth": {
+      "intro": "For servers that ask you to sign in instead of sending a key in a header.",
+      "use": "Use OAuth",
+      "status": {
+        "not_connected": "Not connected",
+        "connected": "Connected",
+        "reauth_required": "Needs authorization again"
+      },
+      "authorizedBy": "Authorized by {{email}} on {{date}}",
+      "expires": "token expires {{date}}",
+      "sharedAccount": "Every gateway client acts on this server with the account that authorized it.",
+      "authorize": "Authorize",
+      "reauthorize": "Authorize again",
+      "disconnect": "Disconnect",
+      "saveFirst": "Save the server first.",
+      "confirmDisconnect": "Disconnect \"{{name}}\"? Gateway clients can no longer call its tools until someone authorizes it again.",
+      "notRevoked": "Disconnected here, but the provider did not confirm the revocation: remove Routerly from your account there too.",
+      "connected": "The server is authorized. You can now discover its tools.",
+      "publicUrlWarning": "The public URL of Routerly points to localhost: after signing in, your browser will not come back here. Set the public URL in Settings.",
+      "clientId": "Client ID",
+      "clientIdHint": "Leave empty: Routerly registers itself.",
+      "clientSecret": "Client secret",
+      "secretKept": "Saved: leave empty to keep it",
+      "removeSecret": "Remove the saved secret",
+      "scope": "Scopes",
+      "scopeHint": "Leave empty to ask for what the server advertises.",
+      "redirectUri": "Redirect URI",
+      "redirectUriHint": "Enter it where you create the client by hand.",
+      "errors": {
+        "required": "Authorize the server first.",
+        "startFailed": "Could not start the authorization.",
+        "clientRequired": "This server does not register clients: create an OAuth client at the provider and enter its client ID in the advanced settings.",
+        "state_invalid": "This authorization attempt is unknown or expired. Start again.",
+        "access_denied": "The authorization was denied.",
+        "forbidden": "You no longer have permission to authorize MCP servers.",
+        "server_not_found": "The server no longer exists or no longer uses OAuth.",
+        "exchange_failed": "The provider refused the authorization. Start again."
+      }
+    }
   },
   "mcpGateway": {
     "title": "MCP Gateway",

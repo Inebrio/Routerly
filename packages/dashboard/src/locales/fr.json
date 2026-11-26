@@ -4267,7 +4267,8 @@
     "sections": {
       "general": "Général",
       "headers": "En-têtes",
-      "tools": "Outils"
+      "tools": "Outils",
+      "oauth": "Connexion OAuth"
     },
     "catalog": {
       "title": "Catalogue",
@@ -4279,7 +4280,46 @@
       "propose": "Seules les entrées qui ont été atteintes et testées sont listées. Pour en proposer une autre, ouvrez une issue sur le projet.",
       "applySuggested": "Activer les outils suggérés"
     },
-    "intro": "Les serveurs MCP que Routerly contacte au nom de vos clients. Activez leurs outils un par un, en lecture ou en écriture ; les clients y accèdent via une passerelle."
+    "intro": "Les serveurs MCP que Routerly contacte au nom de vos clients. Activez leurs outils un par un, en lecture ou en écriture ; les clients y accèdent via une passerelle.",
+    "oauth": {
+      "intro": "Pour les serveurs qui vous demandent de vous authentifier au lieu d'envoyer une clé dans un en‑tête HTTP.",
+      "use": "Utiliser OAuth",
+      "status": {
+        "not_connected": "Non connecté",
+        "connected": "Connecté",
+        "reauth_required": "Nécessite une nouvelle autorisation"
+      },
+      "authorizedBy": "Autorisé par {{email}} le {{date}}",
+      "expires": "Le token expire {{date}}",
+      "sharedAccount": "Chaque client de la passerelle agit sur ce serveur avec le compte qui l'a autorisé.",
+      "authorize": "Autoriser",
+      "reauthorize": "Autoriser à nouveau",
+      "disconnect": "Déconnecter",
+      "saveFirst": "Enregistrez d'abord le serveur.",
+      "confirmDisconnect": "Déconnecter \"{{name}}\" ? Les clients de la passerelle ne peuvent plus appeler ses outils tant que quelqu'un ne l'a pas autorisé à nouveau.",
+      "notRevoked": "Déconnecté ici, mais le fournisseur n'a pas confirmé la révocation : retirez également Routerly de votre compte chez le fournisseur.",
+      "connected": "Le serveur est autorisé. Vous pouvez maintenant découvrir ses outils.",
+      "publicUrlWarning": "L'URL publique de Routerly pointe vers localhost: après la connexion, votre navigateur ne reviendra pas ici. Définissez l'URL publique dans les Paramètres.",
+      "clientId": "ID client",
+      "clientIdHint": "Laissez vide : Routerly s'enregistre automatiquement.",
+      "clientSecret": "Secret client",
+      "secretKept": "Enregistré : laissez vide pour le conserver",
+      "removeSecret": "Supprimer le secret enregistré",
+      "scope": "Scopes",
+      "scopeHint": "Laissez vide pour demander ce que le serveur annonce.",
+      "redirectUri": "URI de redirection",
+      "redirectUriHint": "Saisissez-la là où vous créez le client manuellement.",
+      "errors": {
+        "required": "Autorisez d'abord le serveur.",
+        "startFailed": "Impossible de démarrer l'autorisation.",
+        "clientRequired": "Ce serveur n'enregistre pas de clients : créez un client OAuth chez le fournisseur et saisissez son ID client dans les paramètres avancés.",
+        "state_invalid": "Cette tentative d'autorisation est inconnue ou expirée. Recommencez.",
+        "access_denied": "L'autorisation a été refusée.",
+        "forbidden": "Vous n'avez plus les droits pour autoriser les serveurs MCP.",
+        "server_not_found": "Le serveur n'existe plus ou n'utilise plus OAuth.",
+        "exchange_failed": "Le fournisseur a refusé l'autorisation. Recommencez."
+      }
+    }
   },
   "mcpGateway": {
     "title": "Passerelle MCP",

@@ -1001,6 +1001,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (req.url === '/api/auth/2fa/verify') return;
     if (req.url.startsWith('/api/setup/')) return;
     if (req.url.startsWith('/api/auth/sso/')) return; // SSO login flow (ROUT-626)
+    if (req.url.startsWith('/api/mcp-servers/oauth/callback')) return; // OAuth redirect from an MCP authorization server (ROUT-886)
     // System info is public but reduced; a valid session gets the full payload, a stale/invalid token is treated as anonymous (ROUT-408).
     const isInfo = req.url.split('?')[0] === '/api/system/info';
     const unauth = () => (isInfo ? undefined : reply.status(401).send({ error: 'Unauthorized' }));

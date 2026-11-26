@@ -4267,7 +4267,8 @@
     "sections": {
       "general": "Všeobecné",
       "headers": "Hlavičky",
-      "tools": "Nástroje"
+      "tools": "Nástroje",
+      "oauth": "Prihlásenie cez OAuth"
     },
     "catalog": {
       "title": "Katalóg",
@@ -4279,7 +4280,46 @@
       "propose": "Zoznam obsahuje len záznamy, ktoré boli dosiahnuté a otestované. Ak chcete navrhnúť ďalší, otvorte issue v projekte.",
       "applySuggested": "Zapnúť navrhované nástroje"
     },
-    "intro": "MCP servery, ku ktorým Routerly pristupuje v mene vašich klientov. Prepnite ich nástroje jednotlivo na čítanie alebo zápis; klienti k nim pristupujú cez bránu."
+    "intro": "MCP servery, ku ktorým Routerly pristupuje v mene vašich klientov. Prepnite ich nástroje jednotlivo na čítanie alebo zápis; klienti k nim pristupujú cez bránu.",
+    "oauth": {
+      "intro": "Pre servery, ktoré vyžadujú prihlásenie namiesto odoslania kľúča v hlavičke.",
+      "use": "Použiť OAuth",
+      "status": {
+        "not_connected": "Nepripojené",
+        "connected": "Pripojené",
+        "reauth_required": "Vyžaduje opätovnú autorizáciu"
+      },
+      "authorizedBy": "Autorizoval {{email}} dňa {{date}}",
+      "expires": "token vyprší {{date}}",
+      "sharedAccount": "Každý klient brány koná na tomto serveri s účtom, ktorý ho autorizoval.",
+      "authorize": "Autorizovať",
+      "reauthorize": "Autorizovať znova",
+      "disconnect": "Odpojiť",
+      "saveFirst": "Najprv server uložte.",
+      "confirmDisconnect": "Odpojiť „{{name}}“? Klienti brány už nebudú môcť volať jeho nástroje, kým ho niekto znova neautorizuje.",
+      "notRevoked": "Odpojené tu, ale poskytovateľ nepotvrdil odvolanie: odstráňte Routerly aj zo svojho účtu u poskytovateľa.",
+      "connected": "Server je autorizovaný. Teraz môžete objaviť jeho nástroje.",
+      "publicUrlWarning": "Verejná URL adresa Routerly ukazuje na localhost: po prihlásení sa váš prehliadač sem nevráti. Nastavte verejnú URL adresu v Nastaveniach.",
+      "clientId": "Client ID",
+      "clientIdHint": "Ponechajte prázdne: Routerly sa zaregistruje sám.",
+      "clientSecret": "Client secret",
+      "secretKept": "Uložené: ponechajte prázdne, aby sa zachovalo",
+      "removeSecret": "Odstrániť uložené tajomstvo",
+      "scope": "Rozsahy",
+      "scopeHint": "Ponechajte prázdne, ak chcete požiadať o to, čo server inzeruje.",
+      "redirectUri": "Redirect URI",
+      "redirectUriHint": "Zadajte ho tam, kde klienta vytvárate ručne.",
+      "errors": {
+        "required": "Najprv server autorizujte.",
+        "startFailed": "Autorizáciu nebolo možné spustiť.",
+        "clientRequired": "Tento server neregistruje klientov: vytvorte OAuth klienta u poskytovateľa a zadajte jeho client ID v rozšírených nastaveniach.",
+        "state_invalid": "Tento pokus o autorizáciu je neznámy alebo vypršal. Spustite ho znova.",
+        "access_denied": "Autorizácia bola zamietnutá.",
+        "forbidden": "Už nemáte povolenie autorizovať MCP servery.",
+        "server_not_found": "Server už neexistuje alebo už nepoužíva OAuth.",
+        "exchange_failed": "Poskytovateľ odmietol autorizáciu. Spustite ju znova."
+      }
+    }
   },
   "mcpGateway": {
     "title": "MCP brána",

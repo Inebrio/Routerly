@@ -5,19 +5,23 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, RefreshCw, PlugZap, Check } from 'lucide-react';
 import {
   getMcpServer, getMcpServers, createMcpServer, updateMcpServer, discoverMcpServer, testMcpServer, getMcpCatalog,
-  type McpServerView, type McpServerBody, type McpCatalogEntry,
+  type McpServerView, type McpServerBody, type McpCatalogEntry, type ApiError,
 } from '../api';
 import { useAuth } from '../AuthContext';
 import { useUnsavedChanges, UnsavedChangesModal } from '../hooks/useUnsavedChanges';
 import { HeaderRowsEditor, type HeaderRow } from '../components/HeaderRowsEditor';
 import { AdvancedSettings } from '../components/AdvancedSettings';
+import { McpOAuthSection, oauthDraft, oauthBody, type OAuthDraft } from '../components/McpOAuthSection';
+import { McpOAuthReturnNotice } from '../components/McpOAuthReturnNotice';
 
 type Scope = 'off' | 'read' | 'write';
 interface Draft {
   id: string; label: string; url: string; enabled: boolean; timeoutSec: string; maxResponseKb: string;
-  headers: HeaderRow[]; tools: Record<string, Scope>; catalogId?: string;
+  headers: HeaderRow[]; tools: Record<string, Scope>; catalogId?: string; oauth: OAuthDraft;
 }
 
+/** Catalog tiles hold several lines (name, description, badges): stacked, not side by side. */
+const TILE = { flexDirection: 'column', alignItems: 'flex-start', textAlign: 'start' } as const;
 const SLUG = /^[a-z0-9-]{1,40}$/;
 const LIST = '/dashboard/mcp/servers';
 const SCOPES: Scope[] = ['off', 'read', 'write'];
@@ -28,6 +32,7 @@ function toDraft(s?: McpServerView): Draft {
     headers: (s?.headerNames ?? []).map(name => ({ name, value: '', stored: true })),
     tools: Object.fromEntries(Object.entries(s?.tools ?? {}).filter(([, c]) => c.enabled).map(([n, c]) => [n, c.scope])),
     ...(s?.catalogId ? { catalogId: s.catalogId } : {}),
+    oauth: oauthDraft(s),
   };
 }
 
@@ -38,6 +43,7 @@ function draftFromEntry(e: McpCatalogEntry, lang: string, taken: string[]): Draf
   const help = (h: McpCatalogEntry['headers'][number]) => (lang.startsWith('it') ? h.howToGet.it : h.howToGet.en);
   return {
     ...toDraft(), id, label: e.name, url: e.url, catalogId: e.id,
+    oauth: { ...oauthDraft(), on: e.auth === 'oauth' },
     headers: e.headers.map(h => ({ name: h.name, value: '', stored: false, help: help(h) })),
   };
 }
@@ -94,11 +100,18 @@ export function McpServerFormPage() {
   const entry = catalog.find(e => e.id === draft.catalogId);
   const entryText = (e: McpCatalogEntry) => (lang.startsWith('it') ? e.description.it : e.description.en);
 
+  const upstreamError = (e: unknown) => ((e as ApiError).code === 'mcp_server_oauth_required'
+    ? t('mcpServers.oauth.errors.required')
+    : e instanceof Error ? e.message : t('mcpServers.errors.discoverFailed'));
+
+  /** After a disconnect the stored server changed, the form did not. */
+  const reload = () => { if (id) getMcpServer(id).then(setCurrent).catch(() => {}); };
+
   async function discover() {
     if (!current) return;
     setDiscovering(true); setDiscoverError('');
     try { setCurrent(await discoverMcpServer(current.id)); }
-    catch (e) { setDiscoverError(e instanceof Error ? e.message : t('mcpServers.errors.discoverFailed')); }
+    catch (e) { setDiscoverError(upstreamError(e)); reload(); }
     finally { setDiscovering(false); }
   }
 
@@ -106,7 +119,7 @@ export function McpServerFormPage() {
     if (!current) return;
     setTesting(true); setTestMsg(null);
     try { const r = await testMcpServer(current.id); setTestMsg({ ok: true, text: t('mcpServers.form.testOk', { count: r.tools.length }) }); }
-    catch (e) { setTestMsg({ ok: false, text: e instanceof Error ? e.message : t('mcpServers.errors.discoverFailed') }); }
+    catch (e) { setTestMsg({ ok: false, text: upstreamError(e) }); reload(); }
     finally { setTesting(false); }
   }
 
@@ -125,6 +138,8 @@ export function McpServerFormPage() {
       label: draft.label.trim(), url: draft.url.trim(), enabled: draft.enabled,
       timeoutMs: Math.round((parseFloat(draft.timeoutSec) || 30) * 1000), maxResponseBytes: Math.round((parseFloat(draft.maxResponseKb) || 1000) * 1000),
       headers,
+      // OAuth off on a server that never had it is not a change: leave the field out.
+      ...(draft.oauth.on || current?.auth ? { auth: oauthBody(draft.oauth) } : {}),
       tools: Object.fromEntries(Object.entries(draft.tools).filter(([, s]) => s !== 'off').map(([n, s]) => [n, { enabled: true, scope: s as 'read' | 'write' }])),
     };
     try {
@@ -132,8 +147,10 @@ export function McpServerFormPage() {
         const created = await createMcpServer({ ...body, id: draft.id, ...(draft.catalogId ? { catalogId: draft.catalogId } : {}) });
         leaveSaved(`/dashboard/mcp/servers/${encodeURIComponent(created.id)}`);
       } else {
-        await updateMcpServer(id, body);
-        leaveSaved(LIST);
+        const saved = await updateMcpServer(id, body);
+        // Still to authorize: the next step is on this page.
+        if (saved?.auth && saved.oauth?.status !== 'connected') { setCurrent(saved); setDraft(toDraft(saved)); setDirty(false); setSaving(false); }
+        else leaveSaved(LIST);
       }
     } catch (err) { setError(err instanceof Error ? err.message : t('mcpServers.errors.saveFailed')); setSaving(false); }
   }
@@ -163,14 +180,15 @@ export function McpServerFormPage() {
             <div className="provider-group">
               <div className="provider-grid" role="group" aria-label={t('mcpServers.catalog.title')} style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))' }}>
                 {catalog.map(e => (
-                  <button key={e.id} type="button" className="provider-tile" disabled={!canManage}
+                  <button key={e.id} type="button" className="provider-tile" style={TILE} disabled={!canManage}
                     onClick={() => { setDraft(draftFromEntry(e, lang, taken)); setStarted(true); setDirty(true); }}>
                     <div style={{ color: 'var(--text-primary)' }}>{e.name}</div>
                     <div style={{ fontWeight: 400, fontSize: '0.75rem', marginTop: 4 }}>{entryText(e)}</div>
+                    {e.auth === 'oauth' && <div style={{ marginTop: 6 }}><span className="badge badge-neutral">OAuth</span></div>}
                     <div className="badge-note" style={{ marginTop: 6 }}>{t('mcpServers.catalog.verified', { date: e.verified.at })}</div>
                   </button>
                 ))}
-                <button type="button" className="provider-tile" disabled={!canManage} onClick={() => setStarted(true)}>
+                <button type="button" className="provider-tile" style={TILE} disabled={!canManage} onClick={() => setStarted(true)}>
                   <div style={{ color: 'var(--text-primary)' }}>{t('mcpServers.catalog.custom')}</div>
                   <div style={{ fontWeight: 400, fontSize: '0.75rem', marginTop: 4 }}>{t('mcpServers.catalog.customHint')}</div>
                 </button>
@@ -195,6 +213,7 @@ export function McpServerFormPage() {
         {current?.catalogId && <p>{t('mcpServers.fromCatalog', { name: current.catalogId })}</p>}
       </div>
       <div className="page-body">
+        <McpOAuthReturnNotice />
         <form onSubmit={save} autoComplete="off" style={{ maxWidth: 800 }}>
           {!canManage && <div className="form-note" role="note">{t('common.readOnlyNotice', { permission: 'mcpgw:manage' })}</div>}
           <fieldset className="form-lock" disabled={!canManage}>
@@ -243,6 +262,8 @@ export function McpServerFormPage() {
               <p className="section-desc">{t('mcpServers.form.headersHint')}</p>
               <HeaderRowsEditor rows={draft.headers} readOnly={!canManage} empty={t('mcpServers.form.noHeaders')} onChange={headers => patch({ headers })} />
             </div>
+
+            <McpOAuthSection server={current} draft={draft.oauth} onChange={oauth => patch({ oauth })} canManage={canManage} dirty={dirty} onDisconnected={reload} />
 
             {!creating && (
               <div className="form-section">

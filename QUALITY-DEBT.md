@@ -326,3 +326,12 @@ Format: **area — defect — what good looks like — where (file or screen) �
 ## Found during ROUT-828 (26/11/2026)
 - `LimitUsageList` (reset time) formats dates with the browser locale, not the dashboard language: with an English browser and the Italian dashboard the secret page reads "si azzera il 11/27/2026, 12:00:00 AM". Evidence: `/opt/routerly/evidence/ROUT-828/dev-r3-secret-edit-it-dark.png`. Not fixed here.
 - MCP Gateway wording (owner's correction of 26/11 on ROUT-588): the tabs still read "Gateways" and "Connected servers"; the owner asked for "Server" and a name coherent with the Provider tabs. To be applied by ROUT-588 together with the "gateway" vocabulary of the pages.
+
+## Added by ROUT-886 (MCP server OAuth, 26/11/2026)
+- One account per connected server, shared by every gateway client: no per-user token. Good looks like: a token per user or per secret. Status: open.
+- Token refresh is single-flight and sign-in state is in memory: one service process only; a restart during a sign-in loses it. Status: open.
+- Authorization endpoints come from remote metadata and no address is filtered, like server URLs (owner, 26/11: no security profile on MCP servers). Status: closed by decision.
+- Dynamic client registration creates a new client at every sign-in; the provider keeps the old ones. Good looks like: reuse while issuer and redirect URI are unchanged. Status: open.
+- Catalog has no real OAuth service (Linear, Notion, Sentry, Atlassian): listing needs an account to see their tools (ROUT-912). Status: open.
+
+- ARCHITECTURE.md §4 «MCP gateway» still describes server limits and security profiles (`securityProfileId`, `security.ts`) that are no longer in the code. Good looks like: text matching ROUT-828/588 v2. Status: open (seen in ROUT-886).

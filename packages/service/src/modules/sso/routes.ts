@@ -6,6 +6,7 @@ import { readConfig, updateConfig } from '../config/loader.js'
 import { getEffectiveRoles, resolvePermissions } from '../auth/roles.js'
 import { createSessionToken, generateRawToken } from '../auth/jwt.js'
 import { logAudit } from '../audit/logger.js'
+import { localhostWarning, publicRedirectUri } from '../../lib/public-url.js'
 import { authorizationUrl, discover, exchangeCode, OidcError, pkcePair, verifyIdToken, type OidcMetadata } from './oidc.js'
 import { groupsOf, resolveAccess, SSO_SESSION_MAX_HOURS_DEFAULT } from './mapping.js'
 
@@ -58,8 +59,6 @@ function backTo(returnTo: string, params: Record<string, string>): string {
   return returnTo.startsWith('/') ? `${u.pathname}${u.search}` : u.toString()
 }
 
-const isLoopback = (ip: string) => ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1'
-
 const mappingSchema = z.object({
   group: z.string().trim().min(1).max(200),
   roleId: z.string().trim().min(1),
@@ -83,13 +82,7 @@ const view = (c: SsoConfig | undefined) => {
   return { ...rest, groupsClaim: c.groupsClaim ?? 'groups', sessionMaxHours: c.sessionMaxHours ?? SSO_SESSION_MAX_HOURS_DEFAULT, clientSecretSet: !!clientSecret }
 }
 
-async function redirectUri(): Promise<string> {
-  const base = ((await readConfig('settings')).publicUrl ?? 'http://localhost:3000').replace(/\/+$/, '')
-  return `${base}/api/auth/sso/callback`
-}
-
-/** The redirect URI points at localhost but the admin is not on this machine: the IdP would send users back to the wrong place. */
-const localhostWarning = (uri: string, req: FastifyRequest) => /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/.test(uri) && !isLoopback(req.ip)
+const redirectUri = () => publicRedirectUri('/api/auth/sso/callback')
 
 /**
  * Create or update the account of this IdP identity, with role and routers from its groups.
@@ -224,7 +217,7 @@ export const ssoRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.get('/api/sso/config', async (req, reply) => {
     if (!can(req, 'settings:read', reply)) return
     const uri = await redirectUri()
-    return reply.send({ ...view((await readConfig('settings')).sso), redirectUri: uri, publicUrlWarning: localhostWarning(uri, req) })
+    return reply.send({ ...view((await readConfig('settings')).sso), redirectUri: uri, publicUrlWarning: localhostWarning(uri, req.ip) })
   })
 
   fastify.put('/api/sso/config', async (req, reply) => {
@@ -263,7 +256,7 @@ export const ssoRoutes: FastifyPluginAsync = async (fastify) => {
     cached.clear()
     void logAudit({ userId: req.dashUser!.id, email: req.dashUser!.email, endpoint: 'PUT /api/sso/config', action: 'sso:config', result: 'success', details: { enabled: saved.enabled, mappings: saved.mappings.length } })
     const uri = await redirectUri()
-    return reply.send({ ...view(saved), redirectUri: uri, publicUrlWarning: localhostWarning(uri, req) })
+    return reply.send({ ...view(saved), redirectUri: uri, publicUrlWarning: localhostWarning(uri, req.ip) })
   })
 
   // Reachability check for the form: does the issuer publish a valid discovery document?

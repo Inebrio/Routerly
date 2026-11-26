@@ -4267,7 +4267,8 @@
     "sections": {
       "general": "כללי",
       "headers": "כותרות",
-      "tools": "כלים"
+      "tools": "כלים",
+      "oauth": "התחברות OAuth"
     },
     "catalog": {
       "title": "קטלוג",
@@ -4279,7 +4280,46 @@
       "propose": "נכללות רק כניסות שהושגו ונבדקו. כדי להציע כניסה אחרת, פתח issue בפרויקט.",
       "applySuggested": "הפעל את הכלים המוצעים"
     },
-    "intro": "שרתי MCP שאליהם Routerly ניגש מטעם הלקוחות שלך. הפעל כל כלי בנפרד כקריאה בלבד או לכתיבה; הלקוחות פונים אליהם דרך שער."
+    "intro": "שרתי MCP שאליהם Routerly ניגש מטעם הלקוחות שלך. הפעל כל כלי בנפרד כקריאה בלבד או לכתיבה; הלקוחות פונים אליהם דרך שער.",
+    "oauth": {
+      "intro": "לשרתים שמבקשים ממך להתחבר במקום לשלוח מפתח בכותרת.",
+      "use": "השתמש ב‑OAuth",
+      "status": {
+        "not_connected": "לא מחובר",
+        "connected": "מחובר",
+        "reauth_required": "נדרש אישור מחדש"
+      },
+      "authorizedBy": "מאושר על ידי {{email}} ב־{{date}}",
+      "expires": "הטוקן יפוג ב־{{date}}.",
+      "sharedAccount": "כל לקוח gateway פועל מול שרת זה בשם החשבון שאישר אותו.",
+      "authorize": "אשר",
+      "reauthorize": "אשר מחדש",
+      "disconnect": "נתק",
+      "saveFirst": "שמור את השרת קודם.",
+      "confirmDisconnect": "נתק את \"{{name}}\"? לקוחות ה‑gateway לא יוכלו עוד לקרוא לכלים שלו עד שמישהו יאשר אותו שוב.",
+      "notRevoked": "התנתק כאן, אבל הספק לא אישר את הביטול: הסר גם את Routerly מהחשבון שלך שם.",
+      "connected": "השרת מאושר. כעת ניתן לגלות את הכלים שלו.",
+      "publicUrlWarning": "ה‑public URL של Routerly מפנה ל‑localhost: לאחר ההתחברות, הדפדפן שלך לא יחזור לכאן. קבע את ה‑public URL בהגדרות.",
+      "clientId": "Client ID",
+      "clientIdHint": "השאר ריק: Routerly ירשום את עצמו.",
+      "clientSecret": "Client secret",
+      "secretKept": "נשמר: השאר ריק כדי לשמור אותו.",
+      "removeSecret": "הסר את הסוד השמור",
+      "scope": "טווחי הרשאה",
+      "scopeHint": "השאר ריק כדי לבקש את מה שהשרת מפרסם.",
+      "redirectUri": "URI להפניה",
+      "redirectUriHint": "הזן אותה במקום שבו יוצרים את הלקוח באופן ידני.",
+      "errors": {
+        "required": "אשר את השרת תחילה.",
+        "startFailed": "לא ניתן היה להתחיל את ההרשאה.",
+        "clientRequired": "שרת זה אינו רושם לקוחות: צור לקוח OAuth אצל הספק והזן את מזהה הלקוח בהגדרות המתקדמות.",
+        "state_invalid": "ניסיון ההרשאה הזה אינו ידוע או שפג תוקפו. התחל שוב.",
+        "access_denied": "ההרשאה נדחתה.",
+        "forbidden": "אין לך יותר הרשאה לאשר שרתי MCP.",
+        "server_not_found": "השרת כבר לא קיים או אינו משתמש יותר ב-OAuth.",
+        "exchange_failed": "הספק סירב לאשר את ההרשאה. התחל שוב."
+      }
+    }
   },
   "mcpGateway": {
     "title": "שער MCP",

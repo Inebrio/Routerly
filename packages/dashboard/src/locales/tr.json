@@ -4267,7 +4267,8 @@
     "sections": {
       "general": "Genel",
       "headers": "Başlıklar",
-      "tools": "Araçlar"
+      "tools": "Araçlar",
+      "oauth": "OAuth oturum açma"
     },
     "catalog": {
       "title": "Katalog",
@@ -4279,7 +4280,46 @@
       "propose": "Yalnızca erişilip test edilmiş girdiler listelenir. Başka bir sunucu önermek için projede bir issue açın.",
       "applySuggested": "Önerilen araçları etkinleştir"
     },
-    "intro": "Routerly'nin istemcileriniz adına eriştiği MCP sunucuları. Araçlarını okuma veya yazma olarak tek tek açın; istemciler bunlara bir ağ geçidi üzerinden ulaşır."
+    "intro": "Routerly'nin istemcileriniz adına eriştiği MCP sunucuları. Araçlarını okuma veya yazma olarak tek tek açın; istemciler bunlara bir ağ geçidi üzerinden ulaşır.",
+    "oauth": {
+      "intro": "Bir başlıkta anahtar göndermek yerine oturum açmanızı isteyen sunucular için.",
+      "use": "OAuth kullan",
+      "status": {
+        "not_connected": "Bağlı değil",
+        "connected": "Bağlı",
+        "reauth_required": "Yeniden yetkilendirme gerekiyor"
+      },
+      "authorizedBy": "{{date}} tarihinde {{email}} tarafından yetkilendirildi",
+      "expires": "belirtecin süresi {{date}} tarihinde doluyor",
+      "sharedAccount": "Her ağ geçidi istemcisi bu sunucuda, onu yetkilendiren hesapla işlem yapar.",
+      "authorize": "Yetkilendir",
+      "reauthorize": "Yeniden yetkilendir",
+      "disconnect": "Bağlantıyı kes",
+      "saveFirst": "Önce sunucuyu kaydedin.",
+      "confirmDisconnect": "\"{{name}}\" bağlantısı kesilsin mi? Biri onu yeniden yetkilendirene kadar ağ geçidi istemcileri araçlarını çağıramaz.",
+      "notRevoked": "Burada bağlantı kesildi, ancak sağlayıcı iptali doğrulamadı: Routerly'yi oradaki hesabınızdan da kaldırın.",
+      "connected": "Sunucu yetkilendirildi. Artık araçlarını keşfedebilirsiniz.",
+      "publicUrlWarning": "Routerly'nin genel URL'si localhost'a işaret ediyor: oturum açtıktan sonra tarayıcınız buraya geri dönmeyecek. Genel URL'yi Ayarlar'da belirleyin.",
+      "clientId": "İstemci Kimliği",
+      "clientIdHint": "Boş bırakın: Routerly kendini kaydeder.",
+      "clientSecret": "Client secret",
+      "secretKept": "Kaydedildi: korumak için boş bırakın",
+      "removeSecret": "Kaydedilen gizli değeri kaldır",
+      "scope": "Kapsamlar",
+      "scopeHint": "Sunucunun duyurduğu kapsamları istemek için boş bırakın.",
+      "redirectUri": "Redirect URI",
+      "redirectUriHint": "İstemciyi elle oluşturduğunuz yere bunu girin.",
+      "errors": {
+        "required": "Önce sunucuyu yetkilendirin.",
+        "startFailed": "Yetkilendirme başlatılamadı.",
+        "clientRequired": "Bu sunucu istemcileri kaydetmez: sağlayıcıda bir OAuth istemcisi oluşturun ve istemci kimliğini gelişmiş ayarlara girin.",
+        "state_invalid": "Bu yetkilendirme denemesi bilinmiyor veya süresi dolmuş. Yeniden başlatın.",
+        "access_denied": "Yetkilendirme reddedildi.",
+        "forbidden": "Artık MCP sunucularını yetkilendirme izniniz yok.",
+        "server_not_found": "Sunucu artık mevcut değil veya artık OAuth kullanmıyor.",
+        "exchange_failed": "Sağlayıcı yetkilendirmeyi reddetti. Yeniden başlatın."
+      }
+    }
   },
   "mcpGateway": {
     "title": "MCP Ağ Geçidi",

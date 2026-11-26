@@ -1622,8 +1622,15 @@ export interface McpServerBody {
   timeoutMs?: number;
   maxResponseBytes?: number;
   catalogId?: string;
+  /** OAuth sign-in; `null` turns it off, a `null` secret keeps the stored one. */
+  auth?: { type: 'oauth'; clientId?: string; clientSecret?: string | null; scope?: string } | null;
 }
 
+export const startMcpOAuth = (id: string) =>
+  request<{ authorizationUrl: string; redirectUri: string }>(`/mcp-servers/${encodeURIComponent(id)}/oauth/start`, { method: 'POST' });
+export const disconnectMcpOAuth = (id: string) =>
+  request<{ remoteRevoked: boolean }>(`/mcp-servers/${encodeURIComponent(id)}/oauth`, { method: 'DELETE' });
+export const getMcpOAuthRedirectUri = () => request<{ redirectUri: string; publicUrlWarning: boolean }>('/mcp-servers/oauth/redirect-uri');
 export const getMcpServers = () => request<McpServerView[]>('/mcp-servers');
 export const getMcpServer = (id: string) => request<McpServerView>(`/mcp-servers/${encodeURIComponent(id)}`);
 export const createMcpServer = (body: McpServerBody) =>

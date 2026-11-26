@@ -4267,7 +4267,8 @@
     "sections": {
       "general": "常规",
       "headers": "头部",
-      "tools": "工具"
+      "tools": "工具",
+      "oauth": "OAuth 登录"
     },
     "catalog": {
       "title": "目录",
@@ -4279,7 +4280,46 @@
       "propose": "仅列出已可访问并测试过的条目。要提议其它条目，请在项目中提交 issue。",
       "applySuggested": "启用建议的工具"
     },
-    "intro": "这些是 Routerly 代表您的客户端访问的 MCP 服务器。将它们的工具逐一开启为读取或写入；客户端通过网关访问这些服务器。"
+    "intro": "这些是 Routerly 代表您的客户端访问的 MCP 服务器。将它们的工具逐一开启为读取或写入；客户端通过网关访问这些服务器。",
+    "oauth": {
+      "intro": "适用于要求你登录而不是在请求头中发送密钥的服务器。",
+      "use": "使用 OAuth",
+      "status": {
+        "not_connected": "未连接",
+        "connected": "已连接",
+        "reauth_required": "需要重新授权"
+      },
+      "authorizedBy": "由 {{email}} 于 {{date}} 授权",
+      "expires": "token 于 {{date}} 过期",
+      "sharedAccount": "每个网关客户端都会以授权该服务器的账户身份操作此服务器。",
+      "authorize": "授权",
+      "reauthorize": "重新授权",
+      "disconnect": "断开连接",
+      "saveFirst": "请先保存服务器。",
+      "confirmDisconnect": "断开“{{name}}”？在有人再次授权之前，网关客户端将无法再调用其工具。",
+      "notRevoked": "已在此处断开连接，但提供商未确认撤销：请同时在你的账户中移除 Routerly。",
+      "connected": "服务器已授权。现在可以发现其工具。",
+      "publicUrlWarning": "Routerly 的公共 URL 指向 localhost：登录后，你的浏览器将无法返回此处。请在设置中设置公共 URL。",
+      "clientId": "Client ID",
+      "clientIdHint": "留空：Routerly 会自行注册。",
+      "clientSecret": "Client secret",
+      "secretKept": "已保存：留空以保留",
+      "removeSecret": "移除已保存的密钥",
+      "scope": "作用域",
+      "scopeHint": "留空则请求服务器声明的作用域。",
+      "redirectUri": "重定向 URI",
+      "redirectUriHint": "在手动创建客户端的位置填写此项。",
+      "errors": {
+        "required": "请先授权该服务器。",
+        "startFailed": "无法启动授权。",
+        "clientRequired": "此服务器不注册客户端：请在提供商处创建 OAuth 客户端，并在高级设置中输入其客户端 ID。",
+        "state_invalid": "此授权尝试未知或已过期。请重新开始。",
+        "access_denied": "授权已被拒绝。",
+        "forbidden": "你已无权授权 MCP 服务器。",
+        "server_not_found": "该服务器已不存在或不再使用 OAuth。",
+        "exchange_failed": "提供商拒绝了授权。请重新开始。"
+      }
+    }
   },
   "mcpGateway": {
     "title": "MCP 网关",

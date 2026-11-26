@@ -2,8 +2,10 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import type { McpDiscoveredTool, McpServerConfig } from '@routerly/shared'
 import { decryptCredential } from '../../../lib/crypto-cred.js'
+import { UpstreamError } from './errors.js'
+import { accessToken, requireReauth } from './oauth.js'
 
-export class UpstreamError extends Error {}
+export { UpstreamError }
 
 /**
  * Every address is allowed, LAN, localhost and link-local included (Carlo, 25/11): the URL is fixed by
@@ -13,17 +15,41 @@ export class UpstreamError extends Error {}
 const noRedirectFetch: typeof fetch = (input, init) => fetch(input, { ...init, redirect: 'error' })
 
 /** Connects, runs `fn`, always closes. One short-lived session per call (stateless gateway). */
-async function withUpstream<T>(server: McpServerConfig, fn: (c: Client) => Promise<T>): Promise<T> {
+async function session<T>(server: McpServerConfig, fn: (c: Client) => Promise<T>, bearer: string | undefined, onStatus: (status: number) => void): Promise<T> {
   const headers = Object.fromEntries(Object.entries(server.headers ?? {}).map(([k, v]) => [k, decryptCredential(v)]))
-  const transport = new StreamableHTTPClientTransport(new URL(server.url), { requestInit: { headers }, fetch: noRedirectFetch })
+  if (bearer) headers['Authorization'] = `Bearer ${bearer}`
+  const watched: typeof fetch = async (input, init) => { const res = await noRedirectFetch(input, init); onStatus(res.status); return res }
+  const transport = new StreamableHTTPClientTransport(new URL(server.url), { requestInit: { headers }, fetch: watched })
   const client = new Client({ name: 'routerly-gateway', version: '0.6.1' })
   try {
     await client.connect(transport as Parameters<typeof client.connect>[0], { timeout: server.timeoutMs })
     return await fn(client)
   } catch (err) {
-    throw new UpstreamError(`Upstream MCP server "${server.id}" failed: ${(err as Error).message.slice(0, 200)}`)
+    let message = (err as Error).message
+    // An upstream may echo the request back in its error: the token must not travel with it.
+    if (bearer) message = message.replaceAll(bearer, '[redacted]')
+    throw new UpstreamError(`Upstream MCP server "${server.id}" failed: ${message.slice(0, 200)}`)
   } finally {
     await client.close().catch(() => {})
+  }
+}
+
+/**
+ * `session` with the server's OAuth token. A 401 means the upstream did not run the call: refresh and
+ * try once more; a second 401 means the authorization is no longer good.
+ */
+async function withUpstream<T>(server: McpServerConfig, fn: (c: Client) => Promise<T>): Promise<T> {
+  if (!server.auth) return session(server, fn, undefined, () => {})
+  let auth = await accessToken(server)
+  for (let attempt = 0; ; attempt++) {
+    let rejected = false
+    try {
+      return await session(server, fn, auth.token, (status) => { if (status === 401) rejected = true })
+    } catch (err) {
+      if (!rejected) throw err
+      if (attempt) { await requireReauth(server, auth.generation); throw err }
+      auth = await accessToken(server, auth.token)
+    }
   }
 }
 

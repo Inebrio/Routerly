@@ -4267,7 +4267,8 @@
     "sections": {
       "general": "Yleiset",
       "headers": "Otsikot",
-      "tools": "Työkalut"
+      "tools": "Työkalut",
+      "oauth": "OAuth-kirjautuminen"
     },
     "catalog": {
       "title": "Luettelo",
@@ -4279,7 +4280,46 @@
       "propose": "Listataan vain saavutetut ja testatut merkinnät. Ehdottaaksesi toista, avaa issue projektissa.",
       "applySuggested": "Ota ehdotetut työkalut käyttöön"
     },
-    "intro": "MCP-palvelimet, joihin Routerly yhdistää asiakkaidesi puolesta. Ota työkalut käyttöön yksitellen luku- tai kirjoitusoikeudella; asiakkaat pääsevät niihin yhdyskäytävän kautta."
+    "intro": "MCP-palvelimet, joihin Routerly yhdistää asiakkaidesi puolesta. Ota työkalut käyttöön yksitellen luku- tai kirjoitusoikeudella; asiakkaat pääsevät niihin yhdyskäytävän kautta.",
+    "oauth": {
+      "intro": "Palvelimille, jotka pyytävät sinua kirjautumaan sisään sen sijaan, että avain lähetettäisiin HTTP-otsakkeessa.",
+      "use": "Käytä OAuth",
+      "status": {
+        "not_connected": "Ei yhdistetty",
+        "connected": "Yhdistetty",
+        "reauth_required": "Tarvitsee uudelleenvaltuutuksen"
+      },
+      "authorizedBy": "Valtuutettu käyttäjän {{email}} toimesta {{date}}",
+      "expires": "token vanhenee {{date}}",
+      "sharedAccount": "Jokainen gateway-asiakas toimii tällä palvelimella sen tilin nimissä, joka valtuutti sen.",
+      "authorize": "Valtuuta",
+      "reauthorize": "Valtuuta uudelleen",
+      "disconnect": "Katkaise yhteys",
+      "saveFirst": "Tallenna palvelin ensin.",
+      "confirmDisconnect": "Katkaistaanko yhteys \"{{name}}\"? Gateway-asiakkaat eivät voi enää kutsua sen työkaluja, ennen kuin joku valtuuttaa sen uudelleen.",
+      "notRevoked": "Yhteys katkaistu täällä, mutta palveluntarjoaja ei vahvistanut peruuttamista: poista Routerly myös tililtäsi siellä.",
+      "connected": "Palvelin on valtuutettu. Voit nyt löytää sen työkalut.",
+      "publicUrlWarning": "Routerlyn julkinen URL osoittaa localhostiin: kirjautumisen jälkeen selaimesi ei palaa tänne. Aseta julkinen URL Asetuksissa.",
+      "clientId": "Client ID",
+      "clientIdHint": "Jätä tyhjäksi: Routerly rekisteröi itsensä.",
+      "clientSecret": "Client secret",
+      "secretKept": "Tallennettu: jätä tyhjäksi säilyttääksesi sen.",
+      "removeSecret": "Poista tallennettu salaisuus",
+      "scope": "Scopes",
+      "scopeHint": "Jätä tyhjäksi kysyäksesi sitä, mitä palvelin ilmoittaa.",
+      "redirectUri": "Redirect URI",
+      "redirectUriHint": "Syötä se siihen, missä luot clientin käsin.",
+      "errors": {
+        "required": "Valtuuta palvelin ensin.",
+        "startFailed": "Valtuutuksen aloittaminen epäonnistui.",
+        "clientRequired": "Tämä palvelin ei rekisteröi asiakassovelluksia: luo OAuth-asiakassovellus palveluntarjoajalla ja anna sen Client ID lisäasetuksiin.",
+        "state_invalid": "Tämä valtuutusyritys on tuntematon tai vanhentunut. Aloita uudelleen.",
+        "access_denied": "Valtuutus evättiin.",
+        "forbidden": "Sinulla ei enää ole oikeutta valtuuttaa MCP-palvelimia.",
+        "server_not_found": "Palvelin ei enää ole olemassa tai ei enää käytä OAuthia.",
+        "exchange_failed": "Palveluntarjoaja hylkäsi valtuutuksen. Aloita uudelleen."
+      }
+    }
   },
   "mcpGateway": {
     "title": "MCP‑käytävä",

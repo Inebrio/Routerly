@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Server MCP di prova (Streamable HTTP, senza stato): strumenti `echo` e `add`.
 // Uso: node tools/mcp-echo-server/index.mjs [--port 4790]
+//      node tools/mcp-echo-server/index.mjs --oauth [--port 4791] [--token-ttl <s>] [--no-dcr] [--redirect-uri <url>]
 import http from 'node:http'
 import { Server } from '@modelcontextprotocol/sdk/server/index.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
@@ -23,13 +24,30 @@ function build() {
   return s
 }
 
-const arg = process.argv.indexOf('--port')
-const port = Number(arg > 0 ? process.argv[arg + 1] : process.env.PORT ?? 4790)
-http.createServer(async (req, res) => {
-  if (req.method !== 'POST' || !req.url?.startsWith('/mcp')) { res.writeHead(405).end(); return }
-  let body = ''
-  for await (const c of req) body += c
+const opt = (name) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : undefined }
+const oauth = process.argv.includes('--oauth')
+const port = Number(opt('--port') ?? process.env.PORT ?? (oauth ? 4791 : 4790))
+
+async function mcp(req, res, body) {
+  if (req.method !== 'POST') { res.writeHead(405).end(); return }
   const t = new StreamableHTTPServerTransport({ enableJsonResponse: true })
   await build().connect(t)
-  await t.handleRequest(req, res, JSON.parse(body || '{}'))
-}).listen(port, () => console.log(`routerly-mcp-echo: http://localhost:${port}/mcp`))
+  await t.handleRequest(req, res, body)
+}
+const ready = () => console.log(`routerly-mcp-echo: http://localhost:${port}/mcp${oauth ? ' (OAuth)' : ''}`)
+
+if (oauth) {
+  const { oauthApp } = await import('./oauth.mjs')
+  oauthApp({
+    port, ttl: Number(opt('--token-ttl') ?? 3600), dcr: !process.argv.includes('--no-dcr'),
+    redirectUri: opt('--redirect-uri') ?? 'http://localhost:3000/api/mcp-servers/oauth/callback',
+    handleMcp: (req, res) => mcp(req, res, req.body),
+  }).listen(port, ready)
+} else {
+  http.createServer(async (req, res) => {
+    if (!req.url?.startsWith('/mcp')) { res.writeHead(405).end(); return }
+    let body = ''
+    for await (const c of req) body += c
+    await mcp(req, res, JSON.parse(body || '{}'))
+  }).listen(port, ready)
+}

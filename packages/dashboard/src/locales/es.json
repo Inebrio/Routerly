@@ -4267,7 +4267,8 @@
     "sections": {
       "general": "General",
       "headers": "Encabezados",
-      "tools": "Herramientas"
+      "tools": "Herramientas",
+      "oauth": "Inicio de sesión OAuth"
     },
     "catalog": {
       "title": "Catálogo",
@@ -4279,7 +4280,46 @@
       "propose": "Solo se listan entradas que se alcanzaron y probaron. Para proponer otra, abre un issue en el proyecto.",
       "applySuggested": "Activar las herramientas sugeridas"
     },
-    "intro": "Los servidores MCP a los que Routerly accede en nombre de tus clientes. Activa sus herramientas una por una, como solo lectura o lectura/escritura; los clientes acceden a ellas a través de una pasarela."
+    "intro": "Los servidores MCP a los que Routerly accede en nombre de tus clientes. Activa sus herramientas una por una, como solo lectura o lectura/escritura; los clientes acceden a ellas a través de una pasarela.",
+    "oauth": {
+      "intro": "Para servidores que te piden iniciar sesión en lugar de enviar una clave en un encabezado.",
+      "use": "Usar OAuth",
+      "status": {
+        "not_connected": "No conectado",
+        "connected": "Conectado",
+        "reauth_required": "Requiere autorización nuevamente"
+      },
+      "authorizedBy": "Autorizado por {{email}} el {{date}}",
+      "expires": "El token expira {{date}}",
+      "sharedAccount": "Cada cliente del gateway actúa en este servidor con la cuenta que lo autorizó.",
+      "authorize": "Autorizar",
+      "reauthorize": "Autorizar nuevamente",
+      "disconnect": "Desconectar",
+      "saveFirst": "Guarda el servidor primero.",
+      "confirmDisconnect": "¿Desconectar \"{{name}}\"? Los clientes del gateway ya no podrán llamar a sus herramientas hasta que alguien lo autorice de nuevo.",
+      "notRevoked": "Desconectado aquí, pero el proveedor no confirmó la revocación: elimina Routerly de tu cuenta allí también.",
+      "connected": "El servidor está autorizado. Ahora puedes descubrir sus herramientas.",
+      "publicUrlWarning": "La URL pública de Routerly apunta a localhost: después de iniciar sesión, tu navegador no volverá aquí. Establece la URL pública en Configuración.",
+      "clientId": "ID del cliente",
+      "clientIdHint": "Deja vacío: Routerly se registra automáticamente.",
+      "clientSecret": "Secreto del cliente",
+      "secretKept": "Guardado: deja vacío para conservarlo",
+      "removeSecret": "Eliminar el secreto guardado",
+      "scope": "Alcances",
+      "scopeHint": "Deja vacío para solicitar lo que el servidor anuncia.",
+      "redirectUri": "URI de redirección",
+      "redirectUriHint": "Introdúcela donde crees el cliente manualmente.",
+      "errors": {
+        "required": "Autoriza el servidor primero.",
+        "startFailed": "No se pudo iniciar la autorización.",
+        "clientRequired": "Este servidor no registra clientes: crea un cliente OAuth en el proveedor y introduce su ID del cliente en la configuración avanzada.",
+        "state_invalid": "Este intento de autorización es desconocido o ha caducado. Empieza de nuevo.",
+        "access_denied": "La autorización fue denegada.",
+        "forbidden": "Ya no tienes permiso para autorizar servidores MCP.",
+        "server_not_found": "El servidor ya no existe o ya no utiliza OAuth.",
+        "exchange_failed": "El proveedor rechazó la autorización. Intenta de nuevo."
+      }
+    }
   },
   "mcpGateway": {
     "title": "Pasarela MCP",
