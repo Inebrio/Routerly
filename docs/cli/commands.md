@@ -775,10 +775,13 @@ Enable a policy type (adds it to the stack if not present). Optionally pass `--c
 
 Available types: `health`, `context`, `capability`, `budget-remaining`, `rate-limit`, `llm`, `performance`, `fairness`, `cheapest`, `semantic-intent`, `model-preference`, `quota-first`
 
+The `decision` policy needs `mode` (`models`) and `model` (a decision model); see [routing policies](../concepts/routing.md#decision). `policy list` and `router show` print its models, reserves and the threshold in force (`minConfidence=0.6 (default)` when not set). An invalid config is refused with the field that is wrong.
+
 ```bash
 routerly router routing policy enable my-api quota-first --config '{"onExhausted":"last-resort"}'
 routerly router routing policy enable my-api health
 routerly router routing policy enable my-api llm --config '{"memoryCount":3}'
+routerly router routing policy enable my-api decision --config '{"mode":"models","model":"typesafe/jev-latest","minConfidence":0.6,"timeoutMs":4000}'
 routerly router routing policy enable my-api model-preference --config '{"required":true}'
 routerly router routing policy enable my-api context --config '{"allowCompaction":true,"feasibilityRatio":2}'
 ```

@@ -217,7 +217,8 @@
         "fairness": "Fairness-Richtlinie",
         "cheapest": "Günstigste-Richtlinie",
         "model-preference": "Modellpräferenz-Richtlinie",
-        "quota-first": "Quota-first-Richtlinie"
+        "quota-first": "Quota-first-Richtlinie",
+        "decision": "Entscheidungsrichtlinie"
       },
       "descriptions": {
         "context": "Bewertet Modelle anhand des verfügbaren Kontextfensters. Weist Modellen, deren Kontextfenster kleiner als die geschätzte Anfragelänge ist, 0 zu, um Trunkierungsfehler zu vermeiden.",
@@ -231,7 +232,8 @@
         "budget-remaining": "Bewertet Modelle anhand des verbleibenden Budgetspielraums über alle konfigurierten Limits. Bevorzugt Modelle mit mehr Spielraum, bevor ihre Schwellenwerte erreicht werden, und verteilt den Verbrauch proaktiv.",
         "semantic-intent": "Klassifiziert die Anfrage nach semantischem Intent mittels Embeddings und beschränkt den Kandidatenpool dann auf die diesem Intent zugeordneten Modelle. Sichere Treffer filtern den Pool hart; mehrdeutige Treffer vereinen die Top-2-Pools; unbekannte Anfragen lassen alle Kandidaten durch.",
         "model-preference": "Wenn der Client ein bestimmtes Modell anfordert (nicht routerly/ada), vergibt sie diesem Modell einen konfigurierbaren Bonuswert. Wenn keine Präferenz geäußert wird, hält sich die Richtlinie zurück. Die Position in der Liste bestimmt, wie stark die Präferenz gegenüber anderen Richtlinien wiegt.",
-        "quota-first": "Bevorzugt Modelle, deren Verbindung noch kostenloses Kontingent hat. Ist es aufgebraucht, erhält das Modell die Basispunktzahl oder wird nur als letzte Option versucht."
+        "quota-first": "Bevorzugt Modelle, deren Verbindung noch kostenloses Kontingent hat. Ist es aufgebraucht, erhält das Modell die Basispunktzahl oder wird nur als letzte Option versucht.",
+        "decision": "Ein Entscheidungsmodell bewertet jeden Kandidaten für die Anfrage. Ist es unsicher oder antwortet es nicht, greift die Richtlinie nicht ein."
       },
       "selectModel": "Modell auswählen",
       "context": {
@@ -259,7 +261,12 @@
         "minSamples": "Mindestanzahl Stichproben",
         "pseudoCounts": "Pseudozählungen",
         "yes": "ja",
-        "no": "nein"
+        "no": "nein",
+        "mode": "Modus",
+        "modeModels": "Modelle",
+        "model": "Modell",
+        "timeoutMs": "Maximale Wartezeit (ms)",
+        "minConfidence": "Mindestsicherheit"
       },
       "quotaFirst": {
         "onExhausted": "Wenn das kostenlose Kontingent aufgebraucht ist",
@@ -4103,7 +4110,9 @@
         "routing-llm": "Routing LLM",
         "guardrail": "Schutzregel",
         "semantic-intent": "Semantische Absicht",
-        "call-config": "Aufrufkonfiguration"
+        "call-config": "Aufrufkonfiguration",
+        "decision-policy": "Entscheidungsrichtlinie",
+        "ranking-decision": "Ranking per Entscheidungsmodell"
       },
       "passthrough": "Passthrough forward ist niemals berechtigt, solange Datenschutzanforderungen aktiv sind: Es verwendet die eigenen Anmeldeinformationen des Clients, daher kann Routerly nicht seinen Plan, seine Region oder seine Aufbewahrung kennen. Nur die eigenen Modelle dieses Routers sind berechtigt.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

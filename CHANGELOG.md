@@ -14,6 +14,9 @@ the change itself — never reconstructed after the fact. See
 ### Changed
 
 - Catalog verification (ROUT-884): `verify:catalog` builds every `verified` stamp from its own registry (a stamp already in the input is dropped), a stamp not confirmed expires after 7 days (price read included), an upstream error is now transient, a rejected or missing key keeps previous stamps for 7 days. Exit codes: 0, 1 (a verified model stopped answering), 3 (key problem or expired stamp), 2 (script failed). `--report` JSON is now `{ version: 2, today, exit, providers }`.
+### Added
+
+- **`decision` routing policy** (ROUT-894): a decision model scores every candidate of the router in one call (name, routing guidance, capabilities) and the scores weigh in the ranking like any other policy. Config `{ mode: "models", model, fallbackModelIds?, minConfidence? (default 0.6), timeoutMs? }`, nothing on by default. It abstains (`uncertain`, `unavailable`, `skipped`) and never fails the request; calls are `routing` usage records. API: router and routing profile writes answer `400 validation_failed` with `fields` on an invalid config; privacy diagnostics gain the roles `decision-policy` and `ranking-decision`; trace `policy:result:decision` carries `score` and `confidence`, plus `decision-policy:result`. CLI: `router routing policy enable <router> decision --config …`; `policy list` and `router show` print models as a comma list and the threshold in force. Dashboard: the two new role names in the privacy table; name, description and effective settings of the policy are translated in every language (no editor yet).
 
 ### Fixed
 

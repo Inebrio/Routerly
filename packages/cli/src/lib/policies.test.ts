@@ -7,6 +7,13 @@ describe('policies helpers (ROUT-685)', () => {
     expect(formatPolicyConfig(undefined)).toBe('-');
     expect(formatPolicyConfig({})).toBe('-');
   });
+  it('lists model arrays as a comma list and shows the effective threshold of the decision policy (ROUT-894)', () => {
+    expect(formatPolicyConfig({ mode: 'models', model: 't/jev', fallbackModelIds: ['t/a', 't/b'] }, 'decision'))
+      .toBe('mode=models, model=t/jev, fallbackModelIds=t/a,t/b, minConfidence=0.6 (default)');
+    expect(formatPolicyConfig({ model: 't/jev', minConfidence: 0.3 }, 'decision')).toBe('model=t/jev, minConfidence=0.3');
+    expect(formatPolicyConfig(undefined, 'decision')).toBe('-');
+    expect(policyLines([{ type: 'decision', enabled: true, config: { model: 'j' } }])).toEqual(['decision (enabled) model=j, minConfidence=0.6 (default)']);
+  });
   it('names a profile and lists policies', () => {
     expect(formatProfileRef({ id: 'p', label: 'Fast', version: 2, builtin: false })).toBe('Fast (p, v2)');
     expect(policyLines([{ type: 'health', enabled: true }, { type: 'llm', enabled: false, config: { m: 1 } }])).toEqual(['health (enabled) -', 'llm (disabled) m=1']);
