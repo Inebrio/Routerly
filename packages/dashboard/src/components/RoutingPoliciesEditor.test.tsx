@@ -88,6 +88,15 @@ describe('window-pacing config (ROUT-572)', () => {
     expect(screen.getAllByRole('spinbutton')).toHaveLength(4);
   });
 
+  it('puts the four numeric rows in one grid, so inputs line up whatever the label length (L13)', () => {
+    render(<Harness initial={[wp()]} />);
+    fireEvent.click(screen.getByRole('button', { name: /advanced/i }));
+    const grid = screen.getByTestId('window-pacing-params-0');
+    expect(grid.style.display).toBe('grid');
+    expect(grid.style.gridTemplateColumns).toBe('max-content 80px');
+    for (const input of screen.getAllByRole('spinbutton')) expect(input.parentElement).toBe(grid);
+  });
+
   it('stores the numeric parameters; placeholders are the defaults; an emptied field drops the key', () => {
     render(<Harness initial={[wp()]} />);
     fireEvent.click(screen.getByRole('button', { name: /advanced/i }));

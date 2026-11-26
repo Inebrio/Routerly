@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Fragment, useState } from 'react';
 import { Plus, Trash2, GripVertical, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -817,24 +817,23 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
                     const numField = (key: 'gain' | 'nearReset' | 'nearResetBoost' | 'minElapsed', step: number) => {
                       const { min, max } = WINDOW_PACING_RANGES[key];
                       const errs = errorsOf(key);
+                      // One grid for the four rows: the label column takes the widest label, so every input lines up (L13).
                       return (
-                        <div key={key} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap', minWidth: 220 }}>{fieldLabel(key)}</label>
-                            <input
-                              type="number" min={min} max={max} step={step}
-                              className="form-input"
-                              aria-label={fieldLabel(key)}
-                              aria-invalid={errs.length > 0}
-                              style={{ width: 80, padding: '4px 8px', fontSize: '0.8rem' }}
-                              placeholder={String(WINDOW_PACING_DEFAULTS[key])}
-                              value={cfg[key] === undefined ? '' : String(cfg[key])}
-                              onChange={e => updatePolicyConfig(idx, { [key]: e.target.value === '' ? undefined : Number(e.target.value) })}
-                              onMouseDown={e => e.stopPropagation()}
-                            />
-                          </div>
-                          {errs.map((m, k) => <div key={k} className="form-error" role="alert" style={{ margin: 0 }}>{m}</div>)}
-                        </div>
+                        <Fragment key={key}>
+                          <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{fieldLabel(key)}</label>
+                          <input
+                            type="number" min={min} max={max} step={step}
+                            className="form-input"
+                            aria-label={fieldLabel(key)}
+                            aria-invalid={errs.length > 0}
+                            style={{ width: 80, padding: '4px 8px', fontSize: '0.8rem' }}
+                            placeholder={String(WINDOW_PACING_DEFAULTS[key])}
+                            value={cfg[key] === undefined ? '' : String(cfg[key])}
+                            onChange={e => updatePolicyConfig(idx, { [key]: e.target.value === '' ? undefined : Number(e.target.value) })}
+                            onMouseDown={e => e.stopPropagation()}
+                          />
+                          {errs.map((m, k) => <div key={k} className="form-error" role="alert" style={{ margin: 0, gridColumn: '1 / -1' }}>{m}</div>)}
+                        </Fragment>
                       );
                     };
                     const kindErrors = errorsOf('kinds');
@@ -856,10 +855,12 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
                               />
                               {kindErrors.map((m, k) => <div key={k} className="form-error" role="alert" style={{ margin: 0 }}>{m}</div>)}
                             </div>
-                            {numField('gain', 0.1)}
-                            {numField('nearReset', 0.05)}
-                            {numField('nearResetBoost', 0.1)}
-                            {numField('minElapsed', 0.01)}
+                            <div data-testid={`window-pacing-params-${idx}`} style={{ display: 'grid', gridTemplateColumns: 'max-content 80px', alignItems: 'center', columnGap: 8, rowGap: 10 }}>
+                              {numField('gain', 0.1)}
+                              {numField('nearReset', 0.05)}
+                              {numField('nearResetBoost', 0.1)}
+                              {numField('minElapsed', 0.01)}
+                            </div>
                             {problems.filter(pr => !['kinds', 'gain', 'nearReset', 'nearResetBoost', 'minElapsed'].includes(pr.path)).map((pr, k) => (
                               <div key={k} className="form-error" role="alert" style={{ margin: 0 }}>{t(pr.key, pr.params)}</div>
                             ))}
