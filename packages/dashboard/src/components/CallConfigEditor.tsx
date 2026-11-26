@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import type { TFunction } from 'i18next';
@@ -11,7 +11,8 @@ import { ModelFallbackList } from './ModelFallbackList';
 import { AdvancedSettings } from './AdvancedSettings';
 import { SearchableSelect } from './SearchableSelect';
 import { Toggle } from './Toggle';
-import { getModels, type Model } from '../api';
+import { useModelList } from '../hooks/useModelList';
+import { ModelListNotice } from './BlockedModelNotice';
 import { modelOptions } from '../utils/models';
 
 /** The stored list, completed with the types not listed yet (switched off, after the others) so all three are always visible and orderable. */
@@ -101,8 +102,7 @@ export function CallConfigEditor({ value, onChange: onChangeProp, readOnly = fal
   const [previewOutput, setPreviewOutput] = useState('');
   const ranges = callValueRanges(cfg);
   const outputSet = cfg.thresholds?.mediumFromOutputTokens !== undefined || cfg.thresholds?.highFromOutputTokens !== undefined;
-  const [models, setModels] = useState<Model[]>([]);
-  useEffect(() => { getModels().then(setModels).catch(() => setModels([])); }, []);
+  const { models, state: modelsState } = useModelList();
   const policies = allPolicies(cfg);
   const simple = simpleFromCallSettings(cfg.tiers);
   const custom = simple === 'custom' ? customCallSettings(cfg.tiers) : [];
@@ -221,8 +221,9 @@ export function CallConfigEditor({ value, onChange: onChangeProp, readOnly = fal
                         clearable
                         placeholder={t('common.routingPolicies.selectModel')}
                         disabled={readOnly}
-                        options={modelOptions(models, p.type === 'decision' ? 'decision' : 'chat')}
+                        options={modelOptions(models, p.type === 'decision' ? 'decision' : 'chat', policyModelIds(p).slice(0, 1))}
                       />
+                      <ModelListNotice state={modelsState} empty={modelOptions(models, p.type === 'decision' ? 'decision' : 'chat').length === 0} />
                       {!p.config?.model && <div className="form-error" role="alert">{t('callConfig.error.policy_model_required')}</div>}
                     </div>
                   )}
@@ -328,7 +329,9 @@ export function CallConfigEditor({ value, onChange: onChangeProp, readOnly = fal
                   <ModelFallbackList
                     ids={policyModelIds(p).slice(1)}
                     onChange={ids => patchPolicy(i, { ids: [p.config?.model ?? '', ...ids] })}
-                    options={modelOptions(models, p.type === 'decision' ? 'decision' : 'chat').filter(o => o.value !== p.config?.model)}
+                    options={modelOptions(models, p.type === 'decision' ? 'decision' : 'chat', policyModelIds(p).slice(1))}
+                    taken={policyModelIds(p).slice(0, 1)}
+                    modelsState={modelsState}
                     ariaLabel={`${t(`callConfig.policies.type.${p.type}`)} ${t('callConfig.policies.reserves')}`}
                     disabled={readOnly}
                     keepOne={false}

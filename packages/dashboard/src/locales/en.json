@@ -570,6 +570,25 @@
       "primary": "main",
       "reserveLabel": "reserve {{n}}",
       "remove": "Remove model"
+    },
+    "blockedModel": {
+      "badge": {
+        "missing": "Not found",
+        "wrong_kind": "Wrong type"
+      },
+      "hint": {
+        "disabled": "This model is disabled and receives no traffic. Enable it again in Models or choose another one.",
+        "new": "This model is not enabled yet and receives no traffic. Enable it in Models or choose another one.",
+        "unavailable": "The provider does not offer this model now, so it receives no traffic. Choose another one.",
+        "connection_disabled": "Its connection is disabled, so it receives no traffic. Enable it again in Connections or choose another one.",
+        "orphan": "Its connection no longer exists, so it receives no traffic. Choose another one.",
+        "missing": "This model no longer exists. Choose another one.",
+        "wrong_kind": "This type of model does not fit this function. Choose another one."
+      },
+      "openModels": "Open Models",
+      "openConnections": "Open Connections",
+      "none": "No model can be selected: enable one in Models.",
+      "loadError": "Could not load the models. Reload the page."
     }
   },
   "profile": {
@@ -1731,9 +1750,7 @@
         "empty": "No target models configured.",
         "addTarget": "Add Target Model",
         "passthroughLabel": "Pass-through (raw forward)",
-        "passthroughNotRemovable": "The pass-through entry cannot be removed",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "The pass-through entry cannot be removed"
       },
       "exceptions": {
         "title": "Exceptions",

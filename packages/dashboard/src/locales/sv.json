@@ -570,6 +570,25 @@
       "primary": "huvud",
       "reserveLabel": "reserv {{n}}",
       "remove": "Ta bort modell"
+    },
+    "blockedModel": {
+      "badge": {
+        "missing": "Hittades inte",
+        "wrong_kind": "Fel typ"
+      },
+      "hint": {
+        "disabled": "Den här modellen är inaktiverad och får ingen trafik. Aktivera den igen under Modeller eller välj en annan.",
+        "new": "Den här modellen är inte aktiverad ännu och får ingen trafik. Aktivera den under Modeller eller välj en annan.",
+        "unavailable": "Leverantören erbjuder inte modellen just nu, så den får ingen trafik. Välj en annan.",
+        "connection_disabled": "Anslutningen är inaktiverad, så modellen får ingen trafik. Aktivera den igen under Anslutningar eller välj en annan.",
+        "orphan": "Anslutningen finns inte längre, så modellen får ingen trafik. Välj en annan.",
+        "missing": "Den här modellen finns inte längre. Välj en annan.",
+        "wrong_kind": "Den här modelltypen passar inte funktionen. Välj en annan."
+      },
+      "openModels": "Öppna Modeller",
+      "openConnections": "Öppna Anslutningar",
+      "none": "Ingen modell kan väljas: aktivera en under Modeller.",
+      "loadError": "Modellerna kunde inte läsas in. Ladda om sidan."
     }
   },
   "profile": {
@@ -1731,9 +1750,7 @@
         "empty": "Inga målmodeller konfigurerade.",
         "addTarget": "Lägg till målmodell",
         "passthroughLabel": "Genomströmning (rå vidarebefordran)",
-        "passthroughNotRemovable": "Genomströmningsposten kan inte tas bort",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "Genomströmningsposten kan inte tas bort"
       },
       "exceptions": {
         "title": "Undantag",

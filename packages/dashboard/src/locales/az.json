@@ -570,6 +570,25 @@
       "primary": "əsas",
       "reserveLabel": "ehtiyat {{n}}",
       "remove": "Modeli çıxar"
+    },
+    "blockedModel": {
+      "badge": {
+        "missing": "Tapılmadı",
+        "wrong_kind": "Uyğun olmayan növ"
+      },
+      "hint": {
+        "disabled": "Bu model söndürülüb və trafik almır. Onu Modellər bölməsində yenidən aktivləşdirin və ya başqasını seçin.",
+        "new": "Bu model hələ aktiv deyil və trafik almır. Onu Modellər bölməsində aktivləşdirin və ya başqasını seçin.",
+        "unavailable": "Provayder hazırda bu modeli təklif etmir, ona görə trafik almır. Başqasını seçin.",
+        "connection_disabled": "Onun bağlantısı söndürülüb, ona görə trafik almır. Bağlantıları bölməsində yenidən aktivləşdirin və ya başqasını seçin.",
+        "orphan": "Onun bağlantısı artıq mövcud deyil, ona görə trafik almır. Başqasını seçin.",
+        "missing": "Bu model artıq mövcud deyil. Başqasını seçin.",
+        "wrong_kind": "Bu model növü bu funksiyaya uyğun deyil. Başqasını seçin."
+      },
+      "openModels": "Modelləri aç",
+      "openConnections": "Bağlantıları aç",
+      "none": "Seçilə bilən model yoxdur: Modellər bölməsində birini aktivləşdirin.",
+      "loadError": "Modellər yüklənmədi. Səhifəni yeniləyin."
     }
   },
   "profile": {
@@ -1731,9 +1750,7 @@
         "empty": "Hədəf model konfiqurasiya edilməyib.",
         "addTarget": "Hədəf Model Əlavə Et",
         "passthroughLabel": "Ötürmə (xam yönləndirmə)",
-        "passthroughNotRemovable": "Ötürmə girişi silinə bilməz",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "Ötürmə girişi silinə bilməz"
       },
       "exceptions": {
         "title": "İstisnalar",

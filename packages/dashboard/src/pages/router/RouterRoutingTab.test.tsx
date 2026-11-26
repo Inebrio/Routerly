@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor, act, fireEvent, within } from '@testing-library/react';
+import { render, screen, waitFor, act, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route, Outlet } from 'react-router-dom';
 import { RouterRoutingTab } from './RouterRoutingTab';
@@ -45,7 +45,7 @@ vi.mock('../../components/SearchableSelect', () => ({
     placeholder,
     disabled,
   }: {
-    options: { value: string; label: string }[];
+    options: { value: string; label: string; blocked?: string }[];
     value: string;
     onChange: (v: string) => void;
     placeholder?: string;
@@ -58,7 +58,7 @@ vi.mock('../../components/SearchableSelect', () => ({
       disabled={disabled}
     >
       <option value="">—</option>
-      {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+      {options.map(o => <option key={o.value} value={o.value} data-blocked={o.blocked}>{o.label}</option>)}
     </select>
   ),
 }));
@@ -1542,8 +1542,8 @@ describe('RouterRoutingTab — drag-and-drop event handlers', () => {
     const { fireEvent, within } = await import('@testing-library/react');
     fireEvent.click(within(screen.getByTestId('sem-fallback')).getByRole('button', { name: 'Move item 2 up' }));
     const values = Array.from(screen.getByTestId('sem-fallback').querySelectorAll('[data-testid="searchable-Select model"]')).map(el => (el as HTMLSelectElement).value);
-    // ada-002 is not in the mocked pool, so its select shows empty: the order still flipped.
-    expect(values).toEqual(['', 'openai/text-embedding-3-small']);
+    // ada-002 is not in the mocked pool: it stays as the current value (ROUT-898) and the order flips.
+    expect(values).toEqual(['openai/text-embedding-ada-002', 'openai/text-embedding-3-small']);
   });
 
   it('dragEnter with same idx is a no-op (no reorder)', async () => {
@@ -2463,21 +2463,60 @@ describe('RouterRoutingTab — ranking algorithm', () => {
   });
 });
 
-// ── Disabled / unavailable targets (ROUT-437) ─────────────────────────────────
+// ── Non routable models (ROUT-898, replaces the ROUT-437 suffix) ────────────────
 
-describe('RouterRoutingTab — disabled and unavailable target models', () => {
-  it('flags a disabled or unavailable target in its row and in the picker label', async () => {
-    mockGetModels.mockResolvedValue([
-      chatModel,
-      makeModel({ id: 'openai/gpt-4o-mini', enabled: false }),
-      makeModel({ id: 'openai/gpt-old', unavailable: 'removed' }),
+describe('RouterRoutingTab — non routable models', () => {
+  const models = [
+    chatModel,
+    chatModel2,
+    makeModel({ id: 'openai/off', enabled: false }),
+    makeModel({ id: 'openai/never-used', enabled: false }),
+    makeModel({ id: 'openai/noconn', connectionEnabled: false }),
+    makeModel({ id: 'openai/emb-off', capabilities: { embedding: true }, enabled: false }),
+    makeModel({ id: 'openai/emb-never', capabilities: { embedding: true }, connectionEnabled: false }),
+    embeddingModel,
+  ];
+  const router = { ...mockRouter, models: [{ modelId: 'openai/off' }, { modelId: 'openai/emb-off' }] };
+  const optionsOf = (el: HTMLElement) => Array.from(el.querySelectorAll('option')).filter(o => o.value);
+
+  it('offers only routable models; the current value stays, marked blocked, without suffix', async () => {
+    mockGetModels.mockResolvedValue(models);
+    renderTab(router);
+    const target = await screen.findByTestId('searchable-Select model');
+    expect(optionsOf(target).map(o => [o.value, o.dataset['blocked'] ?? ''])).toEqual([
+      ['openai/gpt-4o', ''], ['openai/gpt-4o-mini', ''], ['openai/off', 'disabled'],
     ]);
-    renderTab({ ...mockRouter, models: [{ modelId: 'openai/gpt-4o-mini' }, { modelId: 'openai/gpt-old' }] });
-    await waitFor(() => expect(screen.getAllByText('Disabled').length).toBeGreaterThan(0));
-    expect(screen.getAllByText('Unavailable').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('openai/gpt-4o-mini (Disabled)').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('openai/gpt-old (Unavailable)').length).toBeGreaterThan(0);
-    expect(screen.queryByText('openai/gpt-4o (Disabled)')).toBeNull();
+    expect(optionsOf(screen.getByTestId('searchable-Add embedding model')).map(o => o.value)).toEqual(['openai/text-embedding-3-small']);
+    expect(screen.getByTestId('embedding-models-section')).toHaveTextContent('openai/emb-off');
+    expect(within(screen.getByTestId('embedding-models-section')).getByTestId('blocked-model-notice')).toHaveTextContent('Disabled');
+    expect(document.body.textContent).not.toContain('(Disabled)');
+  });
+
+  it('add target takes the first routable free model and the save keeps the blocked ids', async () => {
+    mockGetModels.mockResolvedValue(models);
+    mockUpdateRouter.mockResolvedValue(router);
+    renderTab(router);
+    await userEvent.click(await screen.findByRole('button', { name: /add target model/i }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save Routing Configuration' }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    expect((mockUpdateRouter.mock.calls[mockUpdateRouter.mock.calls.length - 1]![1] as { models: unknown }).models).toEqual([
+      { modelId: 'openai/off' }, { modelId: 'openai/emb-off' }, { modelId: 'openai/gpt-4o' },
+    ]);
+  });
+
+  it('nothing selectable: message, add disabled', async () => {
+    mockGetModels.mockResolvedValue([makeModel({ id: 'openai/off', enabled: false })]);
+    renderTab({ ...mockRouter, models: [] });
+    expect((await screen.findAllByText(/no model can be selected/i)).length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: /add target model/i })).toBeDisabled();
+  });
+
+  it('read error: its own message, never "no model can be selected"', async () => {
+    mockGetModels.mockRejectedValue(new Error('boom'));
+    renderTab(router);
+    expect((await screen.findAllByText(/could not load the models/i)).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/no model can be selected/i)).toBeNull();
+    expect(screen.getByRole('button', { name: /add target model/i })).toBeDisabled();
   });
 });
 

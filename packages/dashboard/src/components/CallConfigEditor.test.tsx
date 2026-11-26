@@ -3,12 +3,13 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { CallConfigEditor, callConfigError } from './CallConfigEditor';
+import { getModels } from '../api';
 
 vi.mock('../api', () => ({
-  getModels: () => Promise.resolve([
+  getModels: vi.fn(() => Promise.resolve([
     { id: 'openai/gpt-5-nano', provider: 'openai', enabled: true },
     { id: 'local/decider', provider: 'local', enabled: true, capabilities: { decision: true } },
-  ]),
+  ])),
 }));
 
 const on = { enabled: true, tiers: { low: { effort: 'low' as const } } };
@@ -310,5 +311,15 @@ describe('CallConfigEditor — policies (ROUT-841, ROUT-865)', () => {
   it('read-only disables the policy switches', () => {
     render(<CallConfigEditor value={simpleOn} onChange={vi.fn()} readOnly />);
     expect(screen.getByRole('switch', { name: /^AI assessment/ })).toBeDisabled();
+  });
+});
+
+describe('CallConfigEditor — models unreadable (ROUT-898)', () => {
+  it('shows the load error and keeps the current model, not "Not found"', async () => {
+    vi.mocked(getModels).mockRejectedValueOnce(new Error('boom'));
+    render(<CallConfigEditor value={llmCfg()} onChange={vi.fn()} />);
+    expect((await screen.findAllByText(/could not load the models/i)).length).toBeGreaterThan(0);
+    expect(screen.getByTitle('openai/gpt-5-nano')).toBeInTheDocument();
+    expect(screen.queryByText('Not found')).toBeNull();
   });
 });

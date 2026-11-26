@@ -103,6 +103,22 @@ start them from a profile, use **Copy into custom**; when custom policies
 already exist it asks for confirmation before replacing them, and the copy is
 still unsaved until you save.
 
+### Which models the selectors offer
+
+Every model selector of this tab (target and embedding models, the `llm` and `semantic-intent`
+policy models with their reserves, the ranking decision model) offers only models that receive
+traffic. Disabled, new, unavailable and orphaned models, and models on a disabled connection, are
+not listed.
+
+A value already saved that no longer receives traffic stays where it is, with a warning badge
+(**Disabled**, **New**, **Unavailable**, **Connection disabled**, **Orphaned**, **Not found** or
+**Wrong type**), one line that says why and, for a disabled model or connection, a link to Models or
+Connections (shown to users who can open that page). Saving does not remove it. A new `llm` policy
+starts without the router's default routing models that receive no traffic.
+
+With nothing to choose the tab says «No model can be selected: enable one in Models». If the model
+list cannot be read it says so, and the saved values stay as they are.
+
 ### Ranking Algorithm
 
 Above the policy editor, a **Ranking algorithm** select chooses how policy

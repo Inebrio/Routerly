@@ -570,6 +570,25 @@
       "primary": "principale",
       "reserveLabel": "riserva {{n}}",
       "remove": "Rimuovi modello"
+    },
+    "blockedModel": {
+      "badge": {
+        "missing": "Non trovato",
+        "wrong_kind": "Tipo non adatto"
+      },
+      "hint": {
+        "disabled": "Modello disabilitato: non riceve traffico. Riattivalo in Modelli o scegline un altro.",
+        "new": "Modello non ancora abilitato: non riceve traffico. Abilitalo in Modelli o scegline un altro.",
+        "unavailable": "Il provider ora non offre questo modello, quindi non riceve traffico. Scegline un altro.",
+        "connection_disabled": "La sua connessione è disabilitata, quindi non riceve traffico. Riattivala in Connessioni o scegline un altro.",
+        "orphan": "La sua connessione non esiste più, quindi non riceve traffico. Scegline un altro.",
+        "missing": "Questo modello non esiste più. Scegline un altro.",
+        "wrong_kind": "Tipo di modello non adatto a questa funzione: scegline un altro."
+      },
+      "openModels": "Apri Modelli",
+      "openConnections": "Apri Connessioni",
+      "none": "Nessun modello selezionabile: abilitane uno in Modelli.",
+      "loadError": "Impossibile caricare i modelli. Ricarica la pagina."
     }
   },
   "profile": {
@@ -1731,9 +1750,7 @@
         "empty": "Nessun modello di destinazione configurato.",
         "addTarget": "Aggiungi modello di destinazione",
         "passthroughLabel": "Pass-through (inoltro grezzo)",
-        "passthroughNotRemovable": "La voce pass-through non può essere rimossa",
-        "disabled": "Disabilitato",
-        "unavailable": "Non disponibile"
+        "passthroughNotRemovable": "La voce pass-through non può essere rimossa"
       },
       "exceptions": {
         "title": "Eccezioni",

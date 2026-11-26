@@ -570,6 +570,25 @@
       "primary": "principal",
       "reserveLabel": "reserva {{n}}",
       "remove": "Eliminar modelo"
+    },
+    "blockedModel": {
+      "badge": {
+        "missing": "No encontrado",
+        "wrong_kind": "Tipo no adecuado"
+      },
+      "hint": {
+        "disabled": "Este modelo está desactivado y no recibe tráfico. Reactívelo en Modelos o elija otro.",
+        "new": "Este modelo aún no está activado y no recibe tráfico. Actívelo en Modelos o elija otro.",
+        "unavailable": "El proveedor no ofrece este modelo ahora, así que no recibe tráfico. Elija otro.",
+        "connection_disabled": "Su conexión está desactivada, así que no recibe tráfico. Reactívela en Conexiones o elija otro.",
+        "orphan": "Su conexión ya no existe, así que no recibe tráfico. Elija otro.",
+        "missing": "Este modelo ya no existe. Elija otro.",
+        "wrong_kind": "Este tipo de modelo no sirve para esta función. Elija otro."
+      },
+      "openModels": "Abrir Modelos",
+      "openConnections": "Abrir Conexiones",
+      "none": "Ningún modelo seleccionable: active uno en Modelos.",
+      "loadError": "No se pudieron cargar los modelos. Recargue la página."
     }
   },
   "profile": {
@@ -1731,9 +1750,7 @@
         "empty": "No hay modelos objetivo configurados.",
         "addTarget": "Añadir modelo objetivo",
         "passthroughLabel": "Paso directo (reenvío sin procesar)",
-        "passthroughNotRemovable": "No se puede eliminar la entrada de paso directo",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "No se puede eliminar la entrada de paso directo"
       },
       "exceptions": {
         "title": "Excepciones",
