@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SearchableSelect } from './SearchableSelect';
 import { ConfirmDialog } from './ConfirmDialog';
-import { ReadOnlyContext } from './AdvancedSettings';
+import { ReadOnlyContext } from './readOnlyContext';
 
 /** Shown while the profile/custom choice differs from what is stored. */
 export function PendingProfileNotice({ profileLabel, none = false, onDiscard }: { profileLabel: string | null; none?: boolean; onDiscard: () => void }) {

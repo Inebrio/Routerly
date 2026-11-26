@@ -14,7 +14,8 @@ import {
 import { SearchableSelect } from './SearchableSelect';
 import { Toggle } from './Toggle';
 import { FormField } from './FormField';
-import { AdvancedSettings, ReadOnlyContext } from './AdvancedSettings';
+import { AdvancedSettings } from './AdvancedSettings';
+import { ReadOnlyContext } from './readOnlyContext';
 import { EmptyState } from './EmptyState';
 
 /** Reversibility, said in one word next to the optimizer's name. */

@@ -1,12 +1,7 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useState, type ReactNode } from 'react';
+import { ReadOnlyContext } from './readOnlyContext';
 import { ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-
-/**
- * Set by read-only wrappers (ReadOnlyFieldset and the like), which block clicks: the section then shows its
- * content open, so whoever can only read still sees thresholds and parameters (ROUT-879).
- */
-export const ReadOnlyContext = createContext(false);
 
 interface AdvancedSettingsProps {
   children: ReactNode;
