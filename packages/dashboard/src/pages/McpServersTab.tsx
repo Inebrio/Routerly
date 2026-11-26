@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Plus, ShieldOff, Plug, Edit2, Eye, Power, PowerOff, Trash2 } from 'lucide-react';
+import { Search, Plus, ShieldOff, Plug, Edit2, Eye, Power, PowerOff, Trash2 } from 'lucide-react';
 import { getMcpServers, updateMcpServer, deleteMcpServer, type McpServerView } from '../api';
 import { useAuth } from '../AuthContext';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { RowAction } from '../components/RowAction';
 import { EmptyState } from '../components/EmptyState';
 import { useRowLink } from '../hooks/useRowLink';
-import { fmtLimit } from '../components/LimitRowsEditor';
+import { useListTable } from '../hooks/useListTable';
+import { TableSearch } from '../components/TableSearch';
+import { SortableTh } from '../components/SortableTh';
+import { Pagination } from '../components/Pagination';
 
 export const MCP_SERVER_NEW = '/dashboard/mcp/servers/new';
 export const mcpServerPage = (id: string) => `/dashboard/mcp/servers/${encodeURIComponent(id)}`;
@@ -26,6 +29,8 @@ export function McpServersTab() {
   const [servers, setServers] = useState<McpServerView[] | null>(null);
   const [error, setError] = useState('');
   const [pendingDelete, setPendingDelete] = useState<McpServerView | null>(null);
+
+  const list = useListTable(servers ?? [], s => s.label, s => `${s.label} ${s.id} ${s.url}`);
 
   useEffect(() => {
     if (!canRead) return;
@@ -50,32 +55,37 @@ export function McpServersTab() {
 
   return (
     <div>
-      <div className="toolbar">
-        <span className="toolbar-title" style={{ fontWeight: 400, color: 'var(--text-secondary)' }}>{t('mcpServers.intro')}</span>
-        {canManage
-          ? <Link to={NEW} className="btn btn-primary"><Plus size={15} /> {t('mcpServers.add')}</Link>
-          : <span className="badge-note">{t('mcpServers.readOnly')}</span>}
-      </div>
+      <p style={{ color: 'var(--text-secondary)', margin: '0 0 16px' }}>{t('mcpServers.intro')}</p>
       {error && <div className="form-error" role="alert" style={{ marginBottom: 16 }}>{error}</div>}
+      <div className="toolbar">
+        <span className="toolbar-title">{t('mcpServers.title')} ({servers.length})</span>
+        <div className="toolbar-actions">
+          <TableSearch value={list.search} onChange={list.setSearch} label={t('common.search')} clearLabel={t('connections.tree.searchClear')} />
+          {canManage
+            ? <Link to={NEW} className="btn btn-primary"><Plus size={16} /> {t('mcpServers.add')}</Link>
+            : <span className="badge-note">{t('mcpServers.readOnly')}</span>}
+        </div>
+      </div>
 
       {servers.length === 0 ? (
         <EmptyState icon={<Plug size={40} />} title={t('mcpServers.empty')} actions={canManage ? <Link to={NEW} className="btn btn-primary"><Plus size={15} /> {t('mcpServers.add')}</Link> : undefined} />
+      ) : list.found === 0 ? (
+        <div className="empty-state"><Search size={40} /><p>{t('common.noResults')}</p></div>
       ) : (
-        <div className="table-wrap">
-          <table>
+        <>
+        <div className="table-wrap" style={{ overflowX: 'auto' }}>
+          <table className="table-compact">
             <thead>
               <tr>
-                <th>{t('mcpServers.columns.name')}</th>
+                <SortableTh label={t('mcpServers.columns.name')} active dir={list.dir} onSort={list.toggleSort} />
                 <th>{t('mcpServers.columns.url')}</th>
                 <th>{t('mcpServers.columns.state')}</th>
                 <th>{t('mcpServers.columns.tools')}</th>
-                <th>{t('mcpServers.columns.security')}</th>
-                <th>{t('mcpServers.columns.limit')}</th>
                 <th></th>
               </tr>
             </thead>
             <tbody>
-              {servers.map(s => (
+              {list.rows.map(s => (
                 <tr key={s.id} {...rowLink(pageOf(s))}>
                   <td style={{ maxWidth: 220, overflowWrap: 'anywhere' }}>
                     <div>{s.label}</div>
@@ -87,8 +97,6 @@ export function McpServersTab() {
                   <td>{s.discovered
                     ? t('mcpServers.toolsOn', { on: toolsOn(s), total: s.discovered.tools.length })
                     : <span className="badge-note">{t('mcpServers.notDiscovered')}</span>}</td>
-                  <td>{s.securityProfileId ? <span className="badge badge-neutral">{s.securityProfileId}</span> : <span className="badge-note">{t('mcpServers.noProfile')}</span>}</td>
-                  <td>{s.limits?.length ? s.limits.map(l => fmtLimit(t, l)).join(', ') : <span className="badge-note">{t('mcpServers.noLimit')}</span>}</td>
                   <td className="cell-actions" onClick={e => e.stopPropagation()}>
                     {canManage ? (
                       <>
@@ -105,6 +113,8 @@ export function McpServersTab() {
             </tbody>
           </table>
         </div>
+        <Pagination page={list.page} totalPages={list.totalPages} onPage={list.setPage} />
+        </>
       )}
 
       {pendingDelete && (

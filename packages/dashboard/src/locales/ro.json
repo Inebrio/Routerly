@@ -3337,9 +3337,7 @@
       "cost": "Cost",
       "gateway": "Poartă",
       "anonymous": "Anonim",
-      "byUser": "Token personal",
-      "security": "Securitate: {{request}} / {{response}}",
-      "securityHint": "Profil de securitate {{profile}}: argumente / rezultat"
+      "byUser": "Token personal"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3367,11 +3365,6 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
-    },
-    "securityState": {
-      "none": "niciunul",
-      "passed": "ok",
-      "blocked": "blocat"
     }
   },
   "playground": {
@@ -4182,14 +4175,11 @@
     "confirmDelete": "Eliminați serverul MCP „{{name}}”? Clienții își pierd imediat accesul la uneltele acestuia.",
     "toolsOn": "{{on}} din {{total}} activate",
     "notDiscovered": "Unelte încă nedescoperite",
-    "noLimit": "Fără limită",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools",
-      "limit": "Limită apeluri",
-      "security": "Profil de securitate"
+      "tools": "Tools"
     },
     "state": {
       "enabled": "On",
@@ -4235,50 +4225,11 @@
       "testing": "Se testează...",
       "testOk": "Conexiunea funcționează. Instrumente oferite: {{count}}."
     },
-    "introServers": "Serverele MCP la care Routerly accesează în numele clienților tăi. Activează instrumentele lor unul câte unul, ca citire sau scriere; clienții le accesează printr-o poartă.",
     "fromCatalog": "Din catalog: {{name}}",
-    "noProfile": "Fără profil",
     "sections": {
       "general": "General",
       "headers": "Antete",
-      "limits": "Limite și temporizare",
-      "fixed": "Valori fixe",
-      "security": "Securitate",
       "tools": "Instrumente"
-    },
-    "limitsDesc": "Limită de apeluri pe perioadă sau fereastră glisantă, calculată pe apelurile care ajung la server, inclusiv cele eșuate. Timeout-ul și limita de răspuns protejează gateway-ul de servere lente sau supradimensionate.",
-    "fixed": {
-      "desc": "Setat de Routerly, neconfigurabil aici.",
-      "maxArgs": {
-        "name": "Argumente",
-        "value": "Cel mult 100 KB, verificat conform schemei instrumentului"
-      },
-      "inflight": {
-        "name": "Apeluri concurrente",
-        "value": "Cel mult 10 pe server"
-      },
-      "session": {
-        "name": "Conexiune",
-        "value": "O sesiune scurtă pe apel"
-      },
-      "redirects": {
-        "name": "Redirecționări",
-        "value": "Niciodată urmărite"
-      },
-      "network": {
-        "name": "Rețea",
-        "value": "Toate adresele permise (LAN, localhost, link-local)"
-      }
-    },
-    "security": {
-      "desc": "Un profil de securitate (Profiles, Security) verifică argumentele trimise serverului și textul pe care îl returnează. Un instrument de mai jos poate folosi un alt profil.",
-      "profile": "Profil de securitate",
-      "none": "Fără profil",
-      "inherit": "La fel ca serverul",
-      "toolProfile": "Profil de securitate pentru {{name}}",
-      "missing": "Acest profil nu mai există: apelurile sunt blocate până când alegi altul sau îl elimini.",
-      "notApplicable": "Se aplică: detectarea injecțiilor și reguli regex pe argumente, reguli regex pe rezultat. Nu se aplică pentru MCP: verificări semantice, de subiect și de moderare (acestea necesită un model judge), injectare de instrucțiuni în prompt (nu există system prompt) și politici PII (argumentele și rezultatele circulă în clar).",
-      "needsProfilesRead": "necesită permisiunea profiles:read pentru a modifica"
     },
     "catalog": {
       "title": "Catalog",
@@ -4289,7 +4240,8 @@
       "customHint": "Introduceți adresa manual.",
       "propose": "Sunt listate doar intrările care au fost atinse și testate. Pentru a propune alta, deschideți un issue pe proiect.",
       "applySuggested": "Activează uneltele sugerate"
-    }
+    },
+    "intro": "Serverele MCP la care Routerly accesează în numele clienților tăi. Activează instrumentele lor unul câte unul, ca citire sau scriere; clienții le accesează printr-o poartă."
   },
   "mcpGateway": {
     "title": "MCP Gateway",
@@ -4367,13 +4319,13 @@
       "expiryHint": "Lăsați gol pentru un secret care nu expiră.",
       "narrow": "Limitează acest secret la anumite instrumente",
       "noTools": "Gateway-ul nu expune încă instrumente.",
-      "limitsHint": "Se numără doar pentru acest secret; se aplică și limita serverului, iar cea mai strictă prevalează.",
+      "limitsHint": "Se numără doar pentru acest secret.",
       "create": "Creează secret",
       "shownOnce": "Copiază secretul acum. Nu va mai fi afișat: doar un hash este stocat, deci un secret pierdut trebuie înlocuit.",
       "done": "Gata",
       "scopeColumn": "Domeniu",
       "limitsColumn": "Limite (utilizate)",
-      "noLimits": "Fără limită: se aplică doar cea a serverului",
+      "noLimits": "Fără limită",
       "edit": "Editează",
       "editTitle": "Secret: {{name}}",
       "editSubtitle": "Acreditare {{snippet}}… a gateway-ului \"{{name}}\". Valoarea sa nu poate fi afișată sau modificată.",

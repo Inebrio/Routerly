@@ -1,13 +1,11 @@
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import type { Limit, McpServerConfig, McpServerView, Permission, ApiErrorBody } from '@routerly/shared';
+import type { McpServerConfig, McpServerView, Permission, ApiErrorBody } from '@routerly/shared';
 import { MCP_GATEWAY_DEFAULT_MAX_RESPONSE_BYTES, MCP_GATEWAY_DEFAULT_TIMEOUT_MS } from '@routerly/shared';
 import { readConfig, updateConfig, writeConfig } from '../config/loader.js';
 import { logAudit } from '../audit/logger.js';
-import { mcpCallsLimits } from '../budget/limit-schema.js';
 import { encryptCredential } from '../../lib/crypto-cred.js';
 import { validationFailedBody } from './schemas.js';
-import { getSecurityProfile } from '../routing/profiles/store.js';
 import { discoverTools, UpstreamError } from '../mcp/gateway/upstream.js';
 
 // Management API for upstream MCP servers (the gateway). Error contract: { error, message, fields? }.
@@ -41,15 +39,13 @@ const base = {
   enabled: z.boolean(),
   // A null value keeps the stored value of that header; names not listed are removed.
   headers: z.record(z.string().regex(/^[A-Za-z0-9-]{1,100}$/, 'Invalid header name'), z.string().max(4000).nullable()),
-  tools: z.record(z.string().min(1).max(200), z.object({ enabled: z.boolean(), scope: z.enum(['read', 'write']), securityProfileId: z.string().min(1).max(100).nullable().optional() })),
-  securityProfileId: z.string().min(1).max(100).nullable(),
+  tools: z.record(z.string().min(1).max(200), z.object({ enabled: z.boolean(), scope: z.enum(['read', 'write']) })),
   catalogId: z.string().regex(/^[a-z0-9-]{1,40}$/),
-  limits: mcpCallsLimits,
   timeoutMs: z.number().int().min(1000).max(300_000),
   maxResponseBytes: z.number().int().min(1000).max(50_000_000),
 };
 const createSchema = z.object({ id: z.string().regex(/^[a-z0-9-]{1,40}$/, 'id must be lowercase letters, digits and dashes'), ...base }).partial({
-  enabled: true, headers: true, tools: true, limits: true, timeoutMs: true, maxResponseBytes: true, securityProfileId: true, catalogId: true,
+  enabled: true, headers: true, tools: true, timeoutMs: true, maxResponseBytes: true, catalogId: true,
 });
 const patchSchema = z.object(base).partial().refine((b) => Object.keys(b).length > 0, 'At least one field must be provided');
 
@@ -64,20 +60,11 @@ function mergeHeaders(input: Record<string, string | null>, current: Record<stri
   return { headers: out };
 }
 
-/** A security profile bound to a server or a tool must exist (422 with the field otherwise). */
-async function missingProfile(ids: Array<string | null | undefined>, paths: string[]): Promise<HeaderIssue | null> {
-  for (let i = 0; i < ids.length; i++) {
-    const id = ids[i];
-    if (id && !(await getSecurityProfile(id))) return { path: paths[i]!, message: `Security profile "${id}" not found` };
-  }
-  return null;
-}
-
 /** Audit detail of the tool switches that changed (names and scopes only). */
 function toolChanges(before: McpServerConfig['tools'], after: McpServerConfig['tools']): Array<Record<string, unknown>> {
   return Object.keys({ ...before, ...after }).flatMap((name) => {
     const a = before[name], b = after[name];
-    return JSON.stringify(a) === JSON.stringify(b) ? [] : [{ tool: name, from: a ? (a.enabled ? a.scope : 'off') : 'new', to: b ? (b.enabled ? b.scope : 'off') : 'removed', ...(b?.securityProfileId !== a?.securityProfileId ? { securityProfileId: b?.securityProfileId ?? null } : {}) }];
+    return JSON.stringify(a) === JSON.stringify(b) ? [] : [{ tool: name, from: a ? (a.enabled ? a.scope : 'off') : 'new', to: b ? (b.enabled ? b.scope : 'off') : 'removed' }];
   });
 }
 
@@ -99,18 +86,16 @@ export const mcpServersRoutes: FastifyPluginAsync = async (fastify) => {
     const parsed = createSchema.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid MCP server', parsed.error));
     const b = parsed.data;
-    const bad = await missingProfile([b.securityProfileId, ...Object.values(b.tools ?? {}).map((t) => t.securityProfileId)], ['securityProfileId', ...Object.keys(b.tools ?? {}).map((n) => `tools.${n}.securityProfileId`)]);
-    if (bad) return reply.status(422).send({ ...err('validation_failed', bad.message), fields: [bad] });
     const servers = await readConfig('mcpServers');
     if (servers.some((s) => s.id === b.id)) return reply.status(409).send(err('mcp_server_exists', `MCP server "${b.id}" already exists`));
     const merged0 = mergeHeaders(b.headers ?? {});
     if ('issue' in merged0) return reply.status(400).send({ ...err('validation_failed', merged0.issue.message), fields: [merged0.issue] });
     const server: McpServerConfig = {
       id: b.id, label: b.label, url: b.url, enabled: b.enabled ?? true, headers: merged0.headers,
-      tools: b.tools ?? {}, ...(b.limits ? { limits: b.limits as Limit[] } : {}),
+      tools: b.tools ?? {},
       timeoutMs: b.timeoutMs ?? MCP_GATEWAY_DEFAULT_TIMEOUT_MS,
       maxResponseBytes: b.maxResponseBytes ?? MCP_GATEWAY_DEFAULT_MAX_RESPONSE_BYTES,
-      securityProfileId: b.securityProfileId ?? null, ...(b.catalogId ? { catalogId: b.catalogId } : {}), createdAt: new Date().toISOString(),
+      ...(b.catalogId ? { catalogId: b.catalogId } : {}), createdAt: new Date().toISOString(),
     };
     await writeConfig('mcpServers', [...servers, server]);
     audit(req, 'mcp-server:create', 'success', { id: server.id, url: server.url });
@@ -131,8 +116,6 @@ export const mcpServersRoutes: FastifyPluginAsync = async (fastify) => {
       if ('issue' in merged) return reply.status(400).send({ ...err('validation_failed', merged.issue.message), fields: [merged.issue] });
       next.headers = merged.headers;
     }
-    const bad = await missingProfile([next.securityProfileId, ...Object.values(next.tools).map((t) => t.securityProfileId)], ['securityProfileId', ...Object.keys(next.tools).map((n) => `tools.${n}.securityProfileId`)]);
-    if (bad) return reply.status(422).send({ ...err('validation_failed', bad.message), fields: [bad] });
     await writeConfig('mcpServers', servers.map((s) => (s.id === next.id ? next : s)));
     audit(req, 'mcp-server:update', 'success', { id: next.id, fields: Object.keys(parsed.data), ...(parsed.data.url ? { url: next.url } : {}) });
     const changes = toolChanges(current.tools, next.tools);

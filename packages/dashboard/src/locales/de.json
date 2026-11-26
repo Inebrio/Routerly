@@ -3337,9 +3337,7 @@
       "cost": "Cost",
       "gateway": "Gateway",
       "anonymous": "Anonym",
-      "byUser": "Persönliches Token",
-      "security": "Sicherheit: {{request}} / {{response}}",
-      "securityHint": "Sicherheitsprofil {{profile}}: Argumente / Ergebnis"
+      "byUser": "Persönliches Token"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3367,11 +3365,6 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
-    },
-    "securityState": {
-      "none": "keine",
-      "passed": "ok",
-      "blocked": "blockiert"
     }
   },
   "playground": {
@@ -4182,14 +4175,11 @@
     "confirmDelete": "MCP-Server \"{{name}}\" entfernen? Clients verlieren sofort Zugriff auf dessen Tools.",
     "toolsOn": "{{on}} von {{total}} aktiviert",
     "notDiscovered": "Tools noch nicht entdeckt",
-    "noLimit": "Kein Limit",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools",
-      "limit": "Aufruflimit",
-      "security": "Sicherheitsprofil"
+      "tools": "Tools"
     },
     "state": {
       "enabled": "On",
@@ -4235,50 +4225,11 @@
       "testing": "Teste...",
       "testOk": "Die Verbindung funktioniert. Verfügbare Tools: {{count}}."
     },
-    "introServers": "Die MCP-Server, auf die Routerly im Auftrag Ihrer Clients zugreift. Schalten Sie deren Tools einzeln ein, als Lese- oder Schreibzugriff; Clients erreichen sie über ein Gateway.",
     "fromCatalog": "Aus dem Katalog: {{name}}",
-    "noProfile": "Kein Profil",
     "sections": {
       "general": "Allgemein",
       "headers": "Header",
-      "limits": "Limits und Zeitlimits",
-      "fixed": "Feste Werte",
-      "security": "Sicherheit",
       "tools": "Tools"
-    },
-    "limitsDesc": "Begrenzung der Aufrufe pro Zeitraum oder gleitendem Fenster, gezählt auf die Aufrufe, die den Server erreichen, fehlgeschlagene eingeschlossen. Timeout und Antwort-Obergrenze schützen das Gateway vor langsamen oder überdimensionierten Servern.",
-    "fixed": {
-      "desc": "Von Routerly festgelegt, hier nicht konfigurierbar.",
-      "maxArgs": {
-        "name": "Argumente",
-        "value": "Höchstens 100 KB, anhand des Schemas des Tools geprüft."
-      },
-      "inflight": {
-        "name": "Gleichzeitige Aufrufe",
-        "value": "Maximal 10 pro Server"
-      },
-      "session": {
-        "name": "Verbindung",
-        "value": "Eine kurze Sitzung pro Aufruf"
-      },
-      "redirects": {
-        "name": "Weiterleitungen",
-        "value": "Werden nie gefolgt"
-      },
-      "network": {
-        "name": "Netzwerk",
-        "value": "Alle Adressen erlaubt (LAN, localhost, link-local)"
-      }
-    },
-    "security": {
-      "desc": "Ein Sicherheitsprofil (Profile, Sicherheit) prüft die an den Server gesendeten Argumente und den zurückgegebenen Text. Ein unten stehendes Tool kann ein anderes Profil verwenden.",
-      "profile": "Sicherheitsprofil",
-      "none": "Kein Profil",
-      "inherit": "Wie beim Server",
-      "toolProfile": "Sicherheitsprofil von {{name}}",
-      "missing": "Dieses Profil existiert nicht mehr: Aufrufe werden blockiert, bis Sie ein anderes auswählen oder es entfernen.",
-      "notApplicable": "Gilt: Injection-Erkennung und Regex-Regeln bei den Argumenten, Regex-Regeln beim Ergebnis. Gilt nicht für MCP: semantische, thematische und Moderationsprüfungen (benötigen ein Richtermodell), Prompt Injection von Anweisungen (es gibt keinen Systemprompt) und PII-Richtlinien (Argumente und Ergebnisse werden im Klartext übertragen).",
-      "needsProfilesRead": "erfordert die Berechtigung profiles:read zum Ändern"
     },
     "catalog": {
       "title": "Katalog",
@@ -4289,7 +4240,8 @@
       "customHint": "Geben Sie die Adresse selbst ein.",
       "propose": "Es werden nur Einträge aufgeführt, die erreicht und getestet wurden. Um einen anderen vorzuschlagen, eröffnen Sie ein Issue im Projekt.",
       "applySuggested": "Vorgeschlagene Tools aktivieren"
-    }
+    },
+    "intro": "Die MCP-Server, auf die Routerly im Auftrag Ihrer Clients zugreift. Schalten Sie deren Tools einzeln ein, als Lese- oder Schreibzugriff; Clients erreichen sie über ein Gateway."
   },
   "mcpGateway": {
     "title": "MCP-Gateway",
@@ -4367,13 +4319,13 @@
       "expiryHint": "Leer lassen für ein Geheimnis, das nie abläuft.",
       "narrow": "Dieses Geheimnis auf bestimmte Tools beschränken",
       "noTools": "Das Gateway stellt noch keine Tools bereit.",
-      "limitsHint": "Gilt nur für dieses Geheimnis; das Server-Limit gilt ebenfalls und das strengere hat Vorrang.",
+      "limitsHint": "Gilt nur für dieses Geheimnis.",
       "create": "Geheimnis erstellen",
       "shownOnce": "Kopiere das Geheimnis jetzt. Es wird nicht erneut angezeigt: es wird nur ein Hash gespeichert, daher muss ein verlorenes Geheimnis ersetzt werden.",
       "done": "Fertig",
       "scopeColumn": "Geltungsbereich",
       "limitsColumn": "Limits (verwendet)",
-      "noLimits": "Kein Limit: nur das des Servers gilt",
+      "noLimits": "Kein Limit",
       "edit": "Bearbeiten",
       "editTitle": "Secret: {{name}}",
       "editSubtitle": "Anmeldedaten {{snippet}}… des Gateways \"{{name}}\". Der Wert kann weder angezeigt noch geändert werden.",

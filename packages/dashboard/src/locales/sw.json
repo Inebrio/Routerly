@@ -3337,9 +3337,7 @@
       "cost": "Cost",
       "gateway": "Mlango",
       "anonymous": "Bila jina",
-      "byUser": "Token ya kibinafsi",
-      "security": "Usalama: {{request}} / {{response}}",
-      "securityHint": "Wasifu wa usalama {{profile}}: vigezo / matokeo"
+      "byUser": "Token ya kibinafsi"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3367,11 +3365,6 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
-    },
-    "securityState": {
-      "none": "hakuna",
-      "passed": "sawa",
-      "blocked": "imezuiwa"
     }
   },
   "playground": {
@@ -4182,14 +4175,11 @@
     "confirmDelete": "Ondoa seva ya MCP \"{{name}}\"? Wateja watapoteza zana zake mara moja.",
     "toolsOn": "{{on}} kati ya {{total}} zimewashwa",
     "notDiscovered": "Zana bado hazijagunduliwa",
-    "noLimit": "Hakuna kikomo",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools",
-      "limit": "Kikomo cha miito",
-      "security": "Wasifu wa usalama"
+      "tools": "Tools"
     },
     "state": {
       "enabled": "On",
@@ -4235,50 +4225,11 @@
       "testing": "Inajaribu...",
       "testOk": "Muunganisho unafanya kazi. Zana zilizotolewa: {{count}}."
     },
-    "introServers": "Seva za MCP ambazo Routerly inawafikia kwa niaba ya wateja wako. Washa zana zao moja baada ya nyingine kama kusoma au kuandika; wateja huzipata kupitia mlango.",
     "fromCatalog": "Kutoka kwenye katalogi: {{name}}",
-    "noProfile": "Hakuna wasifu",
     "sections": {
       "general": "Msingi",
       "headers": "Vichwa",
-      "limits": "Vikomo na muda",
-      "fixed": "Thamani za kudumu",
-      "security": "Usalama",
       "tools": "Zana"
-    },
-    "limitsDesc": "Kikomo cha simu kwa kipindi au dirisha linalozunguka, hukihesabu simu zinazofika kwa seva, zikiwemo zilizoshindwa. Muda wa kusubiri na kikomo cha majibu hulinda lango dhidi ya seva za polepole au kubwa kupita kiasi.",
-    "fixed": {
-      "desc": "Imepangwa na Routerly, haiwezi kubadilishwa hapa.",
-      "maxArgs": {
-        "name": "Vigezo",
-        "value": "Si zaidi ya 100 KB, inakaguliwa dhidi ya skema ya zana"
-      },
-      "inflight": {
-        "name": "Miito sambamba",
-        "value": "Si zaidi ya 10 kwa kila seva"
-      },
-      "session": {
-        "name": "Muunganisho",
-        "value": "Kikao kimoja kifupi kwa kila ombi"
-      },
-      "redirects": {
-        "name": "Uelekezo",
-        "value": "Hazifuatiwi kamwe"
-      },
-      "network": {
-        "name": "Mtandao",
-        "value": "Anwani zote zinakubaliwa (LAN, localhost, link-local)"
-      }
-    },
-    "security": {
-      "desc": "Wasifu wa usalama (Profiles, Security) hukagua hoja zinazotumwa kwa seva na maandishi yanayorejeshwa. Chombo hapa chini kinaweza kutumia wasifu mwingine.",
-      "profile": "Wasifu wa usalama",
-      "none": "Hakuna wasifu",
-      "inherit": "Sawa na seva",
-      "toolProfile": "Wasifu wa usalama wa {{name}}",
-      "missing": "Wasifu huu haupo tena: maombi yamezuiliwa hadi uchague mwingine au uondoe chaguo.",
-      "notApplicable": "Inatumika: kugundua sindikizo na sheria za regex kwenye hoja, sheria za regex kwenye matokeo. Haitumiki kwa MCP: ukaguzi wa maana, mada na uangalizi wa maadili (zinahitaji modeli ya hukumu), sindikizo la maagizo ya prompt (hakuna system prompt) na sera za PII (hoja na matokeo hupitishwa wazi).",
-      "needsProfilesRead": "inahitaji ruhusa profiles:read ili kubadilisha"
     },
     "catalog": {
       "title": "Katalogi",
@@ -4289,7 +4240,8 @@
       "customHint": "Ingiza anwani mwenyewe.",
       "propose": "Ni rekodi ambazo zilifikika na kujaribiwa tu ndizo zimetajwa. Ili kupendekeza nyingine, fungua issue kwenye mradi.",
       "applySuggested": "Washa zana zilizopendekezwa"
-    }
+    },
+    "intro": "Seva za MCP ambazo Routerly inawafikia kwa niaba ya wateja wako. Washa zana zao moja baada ya nyingine kama kusoma au kuandika; wateja huzipata kupitia mlango."
   },
   "mcpGateway": {
     "title": "MCP Gateway",
@@ -4367,13 +4319,13 @@
       "expiryHint": "Acha tupu kwa siri isiyoisha kamwe.",
       "narrow": "Weka kikomo kwa siri hii kwa zana fulani",
       "noTools": "Mlango bado haujatoa zana yoyote.",
-      "limitsHint": "Inahesabiwa kwa siri hii pekee; kikomo cha seva pia kinatumika na ile ngumu zaidi ndio itatumika.",
+      "limitsHint": "Inahesabiwa kwa siri hii pekee.",
       "create": "Unda siri",
       "shownOnce": "Nakili siri sasa. Haitaonyeshwa tena: hifadhiwa tu kama hash, hivyo siri iliyopotea lazima ibadilishwe.",
       "done": "Imekamilika",
       "scopeColumn": "Wigo",
       "limitsColumn": "Vikomo (vilivyotumika)",
-      "noLimits": "Hakuna kikomo: kinatumika cha seva pekee",
+      "noLimits": "Hakuna kikomo",
       "edit": "Hariri",
       "editTitle": "Siri: {{name}}",
       "editSubtitle": "Kitambulisho {{snippet}}… cha lango \"{{name}}\". Thamani yake haiwezi kuonyeshwa au kubadilishwa.",

@@ -3337,9 +3337,7 @@
       "cost": "Cost",
       "gateway": "Gateway",
       "anonymous": "Hindi kilala",
-      "byUser": "Personal na token",
-      "security": "Seguridad: {{request}} / {{response}}",
-      "securityHint": "Profile ng seguridad {{profile}}: mga argumento / resulta"
+      "byUser": "Personal na token"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3367,11 +3365,6 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
-    },
-    "securityState": {
-      "none": "wala",
-      "passed": "ok",
-      "blocked": "hinadlangan"
     }
   },
   "playground": {
@@ -4182,14 +4175,11 @@
     "confirmDelete": "Alisin ang MCP server \"{{name}}\"? Mawawala agad ang mga tool nito sa mga kliyente.",
     "toolsOn": "{{on}} ng {{total}} naka-on",
     "notDiscovered": "Hindi pa natutuklasan ang mga tool",
-    "noLimit": "Walang limitasyon",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools",
-      "limit": "Limitasyon ng tawag",
-      "security": "Profile ng seguridad"
+      "tools": "Tools"
     },
     "state": {
       "enabled": "On",
@@ -4235,50 +4225,11 @@
       "testing": "Sinusubukan...",
       "testOk": "Gumagana ang koneksyon. Mga tool na inaalok: {{count}}."
     },
-    "introServers": "Ang mga MCP server na naaabot ng Routerly para sa iyong mga kliyente. I-on ang kanilang mga tool isa-isa bilang read o write; ina-access ng mga kliyente ang mga ito sa pamamagitan ng gateway.",
     "fromCatalog": "Mula sa katalogo: {{name}}",
-    "noProfile": "Walang profile",
     "sections": {
       "general": "Pangkalahatan",
       "headers": "Mga header",
-      "limits": "Mga limitasyon at oras",
-      "fixed": "Nakatakdang halaga",
-      "security": "Seguridad",
       "tools": "Mga tool"
-    },
-    "limitsDesc": "Limitasyon ng mga tawag bawat panahon o rolling window, binibilang sa mga tawag na umabot sa server, kasama ang mga nabigo. Pinoprotektahan ng timeout at response cap ang gateway mula sa mabagal o sobrang laking mga server.",
-    "fixed": {
-      "desc": "Itinakda ng Routerly, hindi maaaring baguhin dito.",
-      "maxArgs": {
-        "name": "Mga argumento",
-        "value": "Hindi lalampas sa 100 KB, sinusuri ayon sa schema ng tool"
-      },
-      "inflight": {
-        "name": "Sabay-sabay na tawag",
-        "value": "Hindi hihigit sa 10 bawat server"
-      },
-      "session": {
-        "name": "Koneksyon",
-        "value": "Isang maikling sesyon bawat tawag"
-      },
-      "redirects": {
-        "name": "Redirects",
-        "value": "Hindi sinusunod kailanman"
-      },
-      "network": {
-        "name": "Network",
-        "value": "Lahat ng address ay pinapayagan (LAN, localhost, link-local)"
-      }
-    },
-    "security": {
-      "desc": "Sinusuri ng isang profile ng seguridad (Profiles, Security) ang mga argumentong ipinapadala sa server at ang tekstong ibinabalik nito. Maaaring gumamit ang isang tool sa ibaba ng ibang profile.",
-      "profile": "Profile ng seguridad",
-      "none": "Walang profile",
-      "inherit": "Gaya ng server",
-      "toolProfile": "Profile ng seguridad ng {{name}}",
-      "missing": "Wala na ang profile na ito: na-block ang mga tawag hanggang pumili ka ng iba o i-clear ito.",
-      "notApplicable": "Nalalapat: pagtukoy ng injection at regex na mga patakaran sa mga argumento, regex na mga patakaran sa resulta. Hindi nalalapat sa MCP: semantic, topic at moderation na mga pagsusuri (kailangan ng judge model), prompt injection ng mga instruction (walang system prompt) at mga patakaran sa PII (malinaw na dumadaan ang mga argumento at resulta).",
-      "needsProfilesRead": "kailangan ang profiles:read na permiso para mabago"
     },
     "catalog": {
       "title": "Katalogo",
@@ -4289,7 +4240,8 @@
       "customHint": "Ilagay ang address nang manu-mano.",
       "propose": "Ang nakalista lamang ay mga entry na naabot at nasubukan. Para magmungkahi ng iba, magbukas ng isyu sa proyekto.",
       "applySuggested": "I-on ang mga mungkahing tool"
-    }
+    },
+    "intro": "Ang mga MCP server na naaabot ng Routerly para sa iyong mga kliyente. I-on ang kanilang mga tool isa-isa bilang read o write; ina-access ng mga kliyente ang mga ito sa pamamagitan ng gateway."
   },
   "mcpGateway": {
     "title": "MCP Gateway",
@@ -4367,13 +4319,13 @@
       "expiryHint": "Iwanang blangko para sa lihim na hindi kailanman mag-e-expire.",
       "narrow": "Limitahan ang lihim na ito sa ilang tool",
       "noTools": "Wala pang inilalantad na mga tool ang gateway.",
-      "limitsHint": "Binibilang para sa sekreto na ito lamang; umiiral din ang limitasyon ng server at ang mas mahigpit ang mananaig.",
+      "limitsHint": "Binibilang para sa sekreto na ito lamang.",
       "create": "Lumikha ng sekreto",
       "shownOnce": "Kopyahin ang sekreto ngayon. Hindi na ito muling ipapakita: nakaimbak lamang ang hash, kaya kung mawala ang sekreto kailangan itong palitan.",
       "done": "Tapos na",
       "scopeColumn": "Saklaw",
       "limitsColumn": "Mga Limitasyon (nagamit)",
-      "noLimits": "Walang limitasyon: ang sa server lang ang nalalapat",
+      "noLimits": "Walang limitasyon",
       "edit": "I-edit",
       "editTitle": "Lihim: {{name}}",
       "editSubtitle": "Kredensyal na {{snippet}}… ng gateway na \"{{name}}\". Hindi maipapakita o mababago ang halaga nito.",

@@ -3337,9 +3337,7 @@
       "cost": "Cost",
       "gateway": "ゲートウェイ",
       "anonymous": "匿名",
-      "byUser": "個人トークン",
-      "security": "セキュリティ: {{request}} / {{response}}",
-      "securityHint": "セキュリティプロファイル {{profile}}: 引数 / 結果"
+      "byUser": "個人トークン"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3367,11 +3365,6 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
-    },
-    "securityState": {
-      "none": "なし",
-      "passed": "通過",
-      "blocked": "ブロック済み"
     }
   },
   "playground": {
@@ -4182,14 +4175,11 @@
     "confirmDelete": "MCPサーバー「{{name}}」を削除しますか？クライアントはそのツールをすぐに利用できなくなります。",
     "toolsOn": "{{total}}中{{on}}オン",
     "notDiscovered": "ツールはまだ検出されていません",
-    "noLimit": "制限なし",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools",
-      "limit": "コール制限",
-      "security": "セキュリティプロファイル"
+      "tools": "Tools"
     },
     "state": {
       "enabled": "On",
@@ -4235,50 +4225,11 @@
       "testing": "テスト中...",
       "testOk": "接続は正常です。提供されるツール: {{count}}。"
     },
-    "introServers": "Routerly がクライアントに代わって到達する MCP サーバーです。ツールを読み取り専用または書き込み可能として個別に有効にしてください。クライアントはゲートウェイを通じてそれらに到達します。",
     "fromCatalog": "カタログから: {{name}}",
-    "noProfile": "プロファイルなし",
     "sections": {
       "general": "一般",
       "headers": "ヘッダー",
-      "limits": "制限とタイミング",
-      "fixed": "固定値",
-      "security": "セキュリティ",
       "tools": "ツール"
-    },
-    "limitsDesc": "期間またはローリングウィンドウごとの呼び出し上限。サーバーに到達した呼び出しを対象にカウントされ、失敗したものも含まれます。タイムアウトとレスポンス上限は、遅いサーバーや過大なサイズのサーバーからゲートウェイを保護します。",
-    "fixed": {
-      "desc": "Routerly によって設定され、ここでは変更できません。",
-      "maxArgs": {
-        "name": "引数",
-        "value": "最大100 KB。ツールのスキーマに対して検証されます。"
-      },
-      "inflight": {
-        "name": "同時呼び出し数",
-        "value": "サーバーあたり最大10件"
-      },
-      "session": {
-        "name": "接続",
-        "value": "呼び出しごとに短いセッションを1つ"
-      },
-      "redirects": {
-        "name": "リダイレクト",
-        "value": "追従しない"
-      },
-      "network": {
-        "name": "ネットワーク",
-        "value": "すべてのアドレスが許可（LAN、localhost、リンクローカル）"
-      }
-    },
-    "security": {
-      "desc": "セキュリティプロファイル（Profiles、Security）はサーバーに送る引数と返されるテキストを検査します。下のツールは別のプロファイルを使用できます。",
-      "profile": "セキュリティプロファイル",
-      "none": "プロファイルなし",
-      "inherit": "サーバーと同じ",
-      "toolProfile": "{{name}} のセキュリティプロファイル",
-      "missing": "このプロファイルは存在しません：別のプロファイルを選択するかクリアするまで呼び出しはブロックされます。",
-      "notApplicable": "適用範囲：引数に対するインジェクション検出および正規表現ルール、結果に対する正規表現ルール。MCPには適用されません：セマンティック、トピック、モデレーションチェック（判定モデルが必要）、指示のプロンプトインジェクション（system promptが存在しない）、およびPIIポリシー（引数と結果はそのまま通過します）。",
-      "needsProfilesRead": "変更するには profiles:read 権限が必要です"
     },
     "catalog": {
       "title": "カタログ",
@@ -4289,7 +4240,8 @@
       "customHint": "アドレスを手入力してください。",
       "propose": "到達しテストされたエントリのみが一覧表示されます。別のサーバーを提案するには、プロジェクトの issue を開いてください。",
       "applySuggested": "推奨ツールを有効にする"
-    }
+    },
+    "intro": "Routerly がクライアントに代わって到達する MCP サーバーです。ツールを読み取り専用または書き込み可能として個別に有効にしてください。クライアントはゲートウェイを通じてそれらに到達します。"
   },
   "mcpGateway": {
     "title": "MCP ゲートウェイ",
@@ -4367,13 +4319,13 @@
       "expiryHint": "無期限のシークレットにするには空のままにしてください。",
       "narrow": "このシークレットを特定のツールに限定する",
       "noTools": "このゲートウェイはまだツールを公開していません。",
-      "limitsHint": "このシークレットのみでカウントされます。サーバー側の制限も適用され、より厳しい方が優先されます。",
+      "limitsHint": "このシークレットのみでカウントされます。",
       "create": "シークレットを作成",
       "shownOnce": "今すぐシークレットをコピーしてください。再表示はされません：ハッシュのみが保存されるため、紛失した場合はシークレットを再作成する必要があります。",
       "done": "完了",
       "scopeColumn": "スコープ",
       "limitsColumn": "上限（使用量）",
-      "noLimits": "上限なし: サーバー側の上限のみ適用",
+      "noLimits": "上限なし",
       "edit": "編集",
       "editTitle": "シークレット: {{name}}",
       "editSubtitle": "ゲートウェイ \"{{name}}\" の認証情報 {{snippet}}…。その値は表示も変更もできません。",

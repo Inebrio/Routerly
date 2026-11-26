@@ -3337,9 +3337,7 @@
       "cost": "Cost",
       "gateway": "Átjáró",
       "anonymous": "Névtelen",
-      "byUser": "Személyes token",
-      "security": "Biztonság: {{request}} / {{response}}",
-      "securityHint": "Biztonsági profil {{profile}}: argumentumok / eredmény"
+      "byUser": "Személyes token"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3367,11 +3365,6 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
-    },
-    "securityState": {
-      "none": "nincs",
-      "passed": "ok",
-      "blocked": "blokkolva"
     }
   },
   "playground": {
@@ -4182,14 +4175,11 @@
     "confirmDelete": "Eltávolítja az MCP szervert: \"{{name}}\"? Az ügyfelek azonnal elveszítik az eszközeit.",
     "toolsOn": "{{on}} / {{total}} bekapcsolva",
     "notDiscovered": "Az eszközök még nincsenek felfedezve",
-    "noLimit": "Nincs limit",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools",
-      "limit": "Híváslimit",
-      "security": "Biztonsági profil"
+      "tools": "Tools"
     },
     "state": {
       "enabled": "On",
@@ -4235,50 +4225,11 @@
       "testing": "Tesztelés...",
       "testOk": "A kapcsolat működik. Elérhető eszközök: {{count}}."
     },
-    "introServers": "Azok az MCP szerverek, amelyeket a Routerly az ügyfeleid nevében ér el. Kapcsold be az eszközeiket egyenként, olvasásra vagy írásra; az ügyfelek egy átjárón keresztül érik el azokat.",
     "fromCatalog": "A katalógusból: {{name}}",
-    "noProfile": "Nincs profil",
     "sections": {
       "general": "Általános",
       "headers": "Fejlécek",
-      "limits": "Korlátok és időkorlátok",
-      "fixed": "Rögzített értékek",
-      "security": "Biztonság",
       "tools": "Eszközök"
-    },
-    "limitsDesc": "Hívási korlát periódusonként vagy gördülő időablakban, a szervert elérő hívások alapján számolva, a sikerteleneket is beleértve. Az időtúllépés és a válaszméret-korlát megvédi a gateway-t a lassú vagy túlméretezett szerverektől.",
-    "fixed": {
-      "desc": "A Routerly állítja be, itt nem konfigurálható.",
-      "maxArgs": {
-        "name": "Argumentumok",
-        "value": "Legfeljebb 100 KB, az eszköz sémája alapján ellenőrizve"
-      },
-      "inflight": {
-        "name": "Párhuzamos hívások",
-        "value": "Szerverenként legfeljebb 10"
-      },
-      "session": {
-        "name": "Kapcsolat",
-        "value": "Hívásonként egy rövid munkamenet"
-      },
-      "redirects": {
-        "name": "Átirányítások",
-        "value": "Sosem követjük"
-      },
-      "network": {
-        "name": "Hálózat",
-        "value": "Minden cím engedélyezett (LAN, localhost, link-local)"
-      }
-    },
-    "security": {
-      "desc": "Egy biztonsági profil (Profilok, Biztonság) ellenőrzi a szervernek küldött argumentumokat és a visszaadott szöveget. Az alábbi eszköz egy másik profilt is használhat.",
-      "profile": "Biztonsági profil",
-      "none": "Nincs profil",
-      "inherit": "Ugyanaz, mint a szerveré",
-      "toolProfile": "A {{name}} biztonsági profilja",
-      "missing": "Ez a profil már nem létezik: a hívások blokkolva vannak, amíg nem választasz másikat, vagy nem törlöd.",
-      "notApplicable": "Alkalmazva: injekció felismerés és reguláris kifejezés szabályok az argumentumokon, reguláris kifejezés szabályok az eredményen. Nem vonatkozik MCP-re: szemantikus, témakör és moderációs ellenőrzések (ehhez bíró modell szükséges), prompt injekció utasításokkal (nincs system prompt) és PII szabályzatok (argumentumok és eredmények titkosítatlanul mennek át).",
-      "needsProfilesRead": "a módosításhoz szükséges a profiles:read jogosultság"
     },
     "catalog": {
       "title": "Katalógus",
@@ -4289,7 +4240,8 @@
       "customHint": "Add meg a címet.",
       "propose": "Csak azok a bejegyzések szerepelnek, amelyeket elértek és teszteltek. Ha egy másikat javasolnál, nyiss egy issue-t a projekthez.",
       "applySuggested": "Kapcsold be a javasolt eszközöket"
-    }
+    },
+    "intro": "Azok az MCP szerverek, amelyeket a Routerly az ügyfeleid nevében ér el. Kapcsold be az eszközeiket egyenként, olvasásra vagy írásra; az ügyfelek egy átjárón keresztül érik el azokat."
   },
   "mcpGateway": {
     "title": "MCP átjáró",
@@ -4367,13 +4319,13 @@
       "expiryHint": "Hagyja üresen, ha a titok soha nem jár le.",
       "narrow": "Korlátozza ezt a titkot bizonyos eszközökre",
       "noTools": "Az átjáró még nem kínál eszközöket.",
-      "limitsHint": "Csak ehhez a titokhoz számít; a szerver korlátja is érvényes, és a szigorúbb érvényesül.",
+      "limitsHint": "Csak ehhez a titokhoz számít.",
       "create": "Titok létrehozása",
       "shownOnce": "Másold le a titkot most. Nem lesz újra megjelenítve: csak a hash kerül tárolásra, így elvesztett titkot cserélni kell.",
       "done": "Kész",
       "scopeColumn": "Hatókör",
       "limitsColumn": "Korlátok (felhasznált)",
-      "noLimits": "Nincs korlát: csak a szerveré érvényes",
+      "noLimits": "Nincs korlát",
       "edit": "Szerkesztés",
       "editTitle": "Titok: {{name}}",
       "editSubtitle": "A(z) \"{{name}}\" gateway {{snippet}}… hitelesítő adata. Az értéke nem jeleníthető meg és nem módosítható.",

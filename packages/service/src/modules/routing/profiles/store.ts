@@ -135,11 +135,6 @@ export async function resolveSecurityProfile(
   };
 }
 
-/** A security profile by id (overlay or built-in), or undefined when missing or of another kind. */
-export function getSecurityProfile(id: string): Promise<SecurityProfile | undefined> {
-  return resolveOfKind<SecurityProfile>(id, 'security');
-}
-
 /**
  * Returns the router as the request pipeline should see it: inline optimizer
  * and security config replaced by whatever the bound profiles say.

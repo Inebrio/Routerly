@@ -3337,9 +3337,7 @@
       "cost": "Cost",
       "gateway": "Gerbang",
       "anonymous": "Anonim",
-      "byUser": "Token pribadi",
-      "security": "Keamanan: {{request}} / {{response}}",
-      "securityHint": "Profil keamanan {{profile}}: argumen / hasil"
+      "byUser": "Token pribadi"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3367,11 +3365,6 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
-    },
-    "securityState": {
-      "none": "tidak ada",
-      "passed": "ok",
-      "blocked": "diblokir"
     }
   },
   "playground": {
@@ -4182,14 +4175,11 @@
     "confirmDelete": "Hapus server MCP \"{{name}}\"? Klien akan segera kehilangan akses ke tools-nya.",
     "toolsOn": "{{on}} dari {{total}} aktif",
     "notDiscovered": "Tools belum ditemukan",
-    "noLimit": "Tidak ada batas",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools",
-      "limit": "Batas panggilan",
-      "security": "Profil keamanan"
+      "tools": "Tools"
     },
     "state": {
       "enabled": "On",
@@ -4235,50 +4225,11 @@
       "testing": "Menguji...",
       "testOk": "Koneksi berhasil. Alat tersedia: {{count}}."
     },
-    "introServers": "Server MCP yang dijangkau Routerly atas nama klien Anda. Nyalakan alatnya satu per satu sebagai akses baca atau tulis; klien mengaksesnya melalui gerbang.",
     "fromCatalog": "Dari katalog: {{name}}",
-    "noProfile": "Tidak ada profil",
     "sections": {
       "general": "Umum",
       "headers": "Header",
-      "limits": "Batas dan waktu",
-      "fixed": "Nilai tetap",
-      "security": "Keamanan",
       "tools": "Alat"
-    },
-    "limitsDesc": "Batas panggilan per periode atau jendela bergulir, dihitung dari panggilan yang mencapai server, termasuk yang gagal. Timeout dan batas respons melindungi gateway dari server yang lambat atau berukuran berlebihan.",
-    "fixed": {
-      "desc": "Ditetapkan oleh Routerly, tidak dapat dikonfigurasi di sini.",
-      "maxArgs": {
-        "name": "Argumen",
-        "value": "Maksimal 100 KB, diperiksa terhadap skema alat"
-      },
-      "inflight": {
-        "name": "Panggilan bersamaan",
-        "value": "Maksimal 10 per server"
-      },
-      "session": {
-        "name": "Koneksi",
-        "value": "Satu sesi singkat per panggilan"
-      },
-      "redirects": {
-        "name": "Pengalihan",
-        "value": "Tidak pernah diikuti"
-      },
-      "network": {
-        "name": "Jaringan",
-        "value": "Semua alamat diizinkan (LAN, localhost, link-local)"
-      }
-    },
-    "security": {
-      "desc": "Profil keamanan (Profiles, Security) memeriksa argumen yang dikirim ke server dan teks yang dikembalikan. Alat di bawah dapat menggunakan profil lain.",
-      "profile": "Profil keamanan",
-      "none": "Tidak ada profil",
-      "inherit": "Sama seperti server",
-      "toolProfile": "Profil keamanan dari {{name}}",
-      "missing": "Profil ini tidak lagi ada: pemanggilan diblokir sampai Anda memilih yang lain atau mengosongkannya.",
-      "notApplicable": "Berlaku: deteksi injeksi dan aturan regex pada argumen, aturan regex pada hasil. Tidak berlaku untuk MCP: pemeriksaan semantik, topik, dan moderasi (membutuhkan model penilai), injeksi perintah prompt (tidak ada system prompt), dan kebijakan PII (argumen dan hasil dikirimkan secara terbuka).",
-      "needsProfilesRead": "memerlukan izin profiles:read untuk mengubah"
     },
     "catalog": {
       "title": "Katalog",
@@ -4289,7 +4240,8 @@
       "customHint": "Masukkan alamat sendiri.",
       "propose": "Hanya entri yang dapat dijangkau dan diuji yang tercantum. Untuk mengusulkan entri lain, buka an issue di proyek.",
       "applySuggested": "Aktifkan alat yang disarankan"
-    }
+    },
+    "intro": "Server MCP yang dijangkau Routerly atas nama klien Anda. Nyalakan alatnya satu per satu sebagai akses baca atau tulis; klien mengaksesnya melalui gerbang."
   },
   "mcpGateway": {
     "title": "MCP Gateway",
@@ -4367,13 +4319,13 @@
       "expiryHint": "Kosongkan untuk rahasia yang tidak pernah kedaluwarsa.",
       "narrow": "Batasi rahasia ini ke beberapa alat",
       "noTools": "Gateway belum menyediakan alat apa pun.",
-      "limitsHint": "Dihitung hanya untuk rahasia ini; batas server juga berlaku — yang paling ketat akan menentukan.",
+      "limitsHint": "Dihitung hanya untuk rahasia ini.",
       "create": "Buat rahasia",
       "shownOnce": "Salin rahasia sekarang. Ini tidak akan ditampilkan lagi: hanya hash yang disimpan, jadi jika rahasia hilang harus diganti.",
       "done": "Selesai",
       "scopeColumn": "Cakupan",
       "limitsColumn": "Batas (terpakai)",
-      "noLimits": "Tanpa batas: hanya batas server yang berlaku",
+      "noLimits": "Tanpa batas",
       "edit": "Edit",
       "editTitle": "Secret: {{name}}",
       "editSubtitle": "Kredensial {{snippet}}… milik gateway \"{{name}}\". Nilainya tidak dapat ditampilkan atau diubah.",

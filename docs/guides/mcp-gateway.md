@@ -19,7 +19,7 @@ It offers two read-only tools: `echo` (returns `text`) and `add` (sums `a` and `
 
 ## 2. Connect it
 
-**Dashboard**: MCP Gateway › Connected servers › **Add MCP server** › **Server di prova Routerly (echo)** from the catalog. The form is pre-filled: name `Server di prova Routerly (echo)`, identifier `echo`, URL `http://localhost:4790/mcp`, a limit of 60 calls per hour. Save, then **Discover tools** and **Switch on the suggested tools** (`echo` as Read). Save again.
+**Dashboard**: MCP Gateway › Connected servers › **Add MCP server** › **Server di prova Routerly (echo)** from the catalog. The form is pre-filled: name `Server di prova Routerly (echo)`, identifier `echo`, URL `http://localhost:4790/mcp`. Save, then **Discover tools** and **Switch on the suggested tools** (`echo` as Read). Save again.
 
 **CLI**:
 
@@ -65,7 +65,7 @@ The answer to the second call contains `ciao`. For Cursor and similar clients, p
 
 ## Settings you can change, and what is fixed
 
-Configurable: calls limit (period or rolling window) on the server and on each secret, timeout, response cap, tool Off/Read/Write, security profile (server and per tool), access mode, exposure, secret name, expiry and scope. Fixed: arguments at most 100 KB, at most 10 calls in flight per server, one session per call, redirects never followed.
+Configurable: calls limit (period or rolling window) of each secret, timeout, response cap, tool Off/Read/Write, access mode, exposure, secret name, expiry and scope. Fixed: arguments at most 100 KB, at most 10 calls in flight per server, one session per call, redirects never followed.
 
 ## Other catalog entries
 

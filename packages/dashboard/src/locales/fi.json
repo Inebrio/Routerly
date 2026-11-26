@@ -3337,9 +3337,7 @@
       "cost": "Cost",
       "gateway": "Yhdyskäytävä",
       "anonymous": "Anonyymi",
-      "byUser": "Henkilökohtainen token",
-      "security": "Tietoturva: {{request}} / {{response}}",
-      "securityHint": "Tietoturvaprofiili {{profile}}: argumentit / tulos"
+      "byUser": "Henkilökohtainen token"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3367,11 +3365,6 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
-    },
-    "securityState": {
-      "none": "ei",
-      "passed": "ok",
-      "blocked": "estetty"
     }
   },
   "playground": {
@@ -4182,14 +4175,11 @@
     "confirmDelete": "Poistetaanko MCP-palvelin \"{{name}}\"? Asiakkaat menettävät sen työkalut välittömästi.",
     "toolsOn": "{{on}} / {{total}} päällä",
     "notDiscovered": "Työkaluja ei ole vielä tunnistettu",
-    "noLimit": "Ei rajaa",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools",
-      "limit": "Kutsuraja",
-      "security": "Tietoturvaprofiili"
+      "tools": "Tools"
     },
     "state": {
       "enabled": "On",
@@ -4235,50 +4225,11 @@
       "testing": "Testataan...",
       "testOk": "Yhteys toimii. Tarjolla olevat työkalut: {{count}}."
     },
-    "introServers": "MCP-palvelimet, joihin Routerly yhdistää asiakkaidesi puolesta. Ota työkalut käyttöön yksitellen luku- tai kirjoitusoikeudella; asiakkaat pääsevät niihin yhdyskäytävän kautta.",
     "fromCatalog": "Katalogista: {{name}}",
-    "noProfile": "Ei profiilia",
     "sections": {
       "general": "Yleiset",
       "headers": "Otsikot",
-      "limits": "Rajoitukset ja ajoitus",
-      "fixed": "Kiinteät arvot",
-      "security": "Tietoturva",
       "tools": "Työkalut"
-    },
-    "limitsDesc": "Kutsujen raja jaksoa tai liukuvaa ikkunaa kohden, laskettuna palvelimelle saapuvista kutsuista, myös epäonnistuneista. Aikakatkaisu ja vastauksen kokoraja suojaavat yhdyskäytävää hitailta tai liian suurilta palvelimilta.",
-    "fixed": {
-      "desc": "Määritetään Routerlyssä, ei muokattavissa täällä.",
-      "maxArgs": {
-        "name": "Argumentit",
-        "value": "Enintään 100 KB, tarkistetaan työkalun skeemaa vastaan."
-      },
-      "inflight": {
-        "name": "Samanaikaiset kutsut",
-        "value": "Enintään 10 palvelinta kohti"
-      },
-      "session": {
-        "name": "Yhteys",
-        "value": "Yksi lyhyt istunto kutakin kutsua kohden"
-      },
-      "redirects": {
-        "name": "Uudelleenohjaukset",
-        "value": "Ei seurata"
-      },
-      "network": {
-        "name": "Verkko",
-        "value": "Kaikki osoitteet sallittu (LAN, localhost, link-local)"
-      }
-    },
-    "security": {
-      "desc": "Turvallisuusprofiili (Profiilit, Turvallisuus) tarkistaa palvelimelle lähetetyt argumentit ja sen palauttaman tekstin. Alla oleva työkalu voi käyttää toista profiilia.",
-      "profile": "Turvallisuusprofiili",
-      "none": "Ei profiilia",
-      "inherit": "Sama kuin palvelimella",
-      "toolProfile": "Työkalun {{name}} turvallisuusprofiili",
-      "missing": "Tätä profiilia ei enää ole: kutsut estetään, kunnes valitset toisen tai tyhjennät sen.",
-      "notApplicable": "Soveltaa: injektiotunnistus ja säännöt sallituille sanoille argumenteissa, säännöt sallituille sanoille tuloksessa. Ei sovellu MCP:lle: semanttiset, aihe- ja moderointitarkistukset (vaativat arvioijamallin), ohjeistusten prompt-injektio (ei ole järjestelmäpromptia) eikä henkilötietokäytännöt (argumentit ja tulokset kulkevat selväkielisinä).",
-      "needsProfilesRead": "vaatii profiles:read‑oikeuden muokkaamiseen"
     },
     "catalog": {
       "title": "Luettelo",
@@ -4289,7 +4240,8 @@
       "customHint": "Syötä osoite itse.",
       "propose": "Listataan vain saavutetut ja testatut merkinnät. Ehdottaaksesi toista, avaa issue projektissa.",
       "applySuggested": "Ota ehdotetut työkalut käyttöön"
-    }
+    },
+    "intro": "MCP-palvelimet, joihin Routerly yhdistää asiakkaidesi puolesta. Ota työkalut käyttöön yksitellen luku- tai kirjoitusoikeudella; asiakkaat pääsevät niihin yhdyskäytävän kautta."
   },
   "mcpGateway": {
     "title": "MCP‑käytävä",
@@ -4367,13 +4319,13 @@
       "expiryHint": "Jätä tyhjäksi, jos salaisuus ei koskaan vanhene.",
       "narrow": "Rajoita tämän salaisuuden käyttö tiettyihin työkaluihin",
       "noTools": "Gateway ei vielä tarjoa työkaluja.",
-      "limitsHint": "Lasketaan vain tälle salaisuudelle; palvelimen raja on myös voimassa, ja tiukempi raja ratkaisee.",
+      "limitsHint": "Lasketaan vain tälle salaisuudelle.",
       "create": "Luo salaisuus",
       "shownOnce": "Kopioi salaisuus nyt. Sitä ei näytetä uudelleen: tallennamme vain hajautusarvon, joten kadonnut salaisuus on korvattava.",
       "done": "Valmis",
       "scopeColumn": "Laajuus",
       "limitsColumn": "Rajat (käytetty)",
-      "noLimits": "Ei rajaa: vain palvelimen oma raja pätee",
+      "noLimits": "Ei rajaa",
       "edit": "Muokkaa",
       "editTitle": "Salaisuus: {{name}}",
       "editSubtitle": "Yhdyskäytävän \"{{name}}\" tunnistetieto {{snippet}}…. Sen arvoa ei voi näyttää eikä muuttaa.",

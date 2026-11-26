@@ -9,8 +9,6 @@ export type McpGatewayToolScope = 'read' | 'write';
 export interface McpGatewayToolConfig {
   enabled: boolean;
   scope: McpGatewayToolScope;
-  /** Security profile for this tool; absent = inherit the server's. */
-  securityProfileId?: string | null | undefined;
 }
 
 export interface McpDiscoveredTool { name: string; description?: string; inputSchema: unknown }
@@ -30,12 +28,8 @@ export interface McpServerConfig {
   tools: Record<string, McpGatewayToolConfig>;
   /** Tools the upstream advertised at the last discovery. */
   discovered?: { at: string; tools: McpDiscoveredTool[] };
-  /** Only the `calls` metric applies to an MCP server. */
-  limits?: Limit[];
   timeoutMs: number;
   maxResponseBytes: number;
-  /** Security profile (Profiles > Security) applied to arguments and results; null/absent = none. */
-  securityProfileId?: string | null;
   /** Catalog entry this server was created from (several servers may share one). */
   catalogId?: string;
   createdAt: string;
@@ -88,7 +82,6 @@ export interface McpCatalogEntry {
   headers: Array<{ name: string; required: boolean; howToGet: { en: string; it: string } }>;
   /** Suggested tool switches (name -> scope). */
   tools: Record<string, McpGatewayToolScope>;
-  limits?: Limit[];
   docsUrl?: string;
   /** Mandatory: only entries reached from a test installation are listed. */
   verified: { at: string; how: string; toolsSeen: string[] };

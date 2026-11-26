@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Plus, Plug, Edit2, Eye, Power, PowerOff, Trash2, ShieldAlert } from 'lucide-react';
+import { Search, Plus, Plug, Edit2, Eye, Power, PowerOff, Trash2, ShieldAlert } from 'lucide-react';
 import { getMcpGateways, updateMcpGateway, deleteMcpGateway, type McpGatewayView } from '../api';
 import { useAuth } from '../AuthContext';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { RowAction } from '../components/RowAction';
 import { EmptyState } from '../components/EmptyState';
 import { useRowLink } from '../hooks/useRowLink';
+import { useListTable } from '../hooks/useListTable';
+import { TableSearch } from '../components/TableSearch';
+import { SortableTh } from '../components/SortableTh';
+import { Pagination } from '../components/Pagination';
 
 export const MCP_GATEWAY_NEW = '/dashboard/mcp/gateways/new';
 export const mcpGatewayPage = (id: string) => `/dashboard/mcp/gateways/${encodeURIComponent(id)}`;
@@ -21,6 +25,8 @@ export function McpGatewaysTab() {
   const [gateways, setGateways] = useState<McpGatewayView[] | null>(null);
   const [error, setError] = useState('');
   const [pendingDelete, setPendingDelete] = useState<McpGatewayView | null>(null);
+
+  const list = useListTable(gateways ?? [], g => g.label, g => `${g.label} ${g.id} ${g.endpoint}`);
 
   useEffect(() => {
     getMcpGateways().then(setGateways).catch(e => { setGateways([]); setError(e instanceof Error ? e.message : t('mcpGateway.errors.loadFailed')); });
@@ -44,22 +50,29 @@ export function McpGatewaysTab() {
 
   return (
     <div>
-      <div className="toolbar">
-        <span className="toolbar-title" style={{ fontWeight: 400, color: 'var(--text-secondary)' }}>{t('mcpGateway.gateways.intro')}</span>
-        {canManage
-          ? <Link to={MCP_GATEWAY_NEW} className="btn btn-primary"><Plus size={15} /> {t('mcpGateway.gateways.add')}</Link>
-          : <span className="badge-note">{t('mcpServers.readOnly')}</span>}
-      </div>
+      <p style={{ color: 'var(--text-secondary)', margin: '0 0 16px' }}>{t('mcpGateway.gateways.intro')}</p>
       {error && <div className="form-error" role="alert" style={{ marginBottom: 16 }}>{error}</div>}
+      <div className="toolbar">
+        <span className="toolbar-title">{t('mcpGateway.tabs.gateways')} ({gateways.length})</span>
+        <div className="toolbar-actions">
+          <TableSearch value={list.search} onChange={list.setSearch} label={t('common.search')} clearLabel={t('connections.tree.searchClear')} />
+          {canManage
+            ? <Link to={MCP_GATEWAY_NEW} className="btn btn-primary"><Plus size={16} /> {t('mcpGateway.gateways.add')}</Link>
+            : <span className="badge-note">{t('mcpServers.readOnly')}</span>}
+        </div>
+      </div>
 
       {gateways.length === 0 ? (
         <EmptyState icon={<Plug size={40} />} title={t('mcpGateway.gateways.empty')} actions={canManage ? <Link to={MCP_GATEWAY_NEW} className="btn btn-primary"><Plus size={15} /> {t('mcpGateway.gateways.add')}</Link> : undefined} />
+      ) : list.found === 0 ? (
+        <div className="empty-state"><Search size={40} /><p>{t('common.noResults')}</p></div>
       ) : (
-        <div className="table-wrap">
-          <table>
+        <>
+        <div className="table-wrap" style={{ overflowX: 'auto' }}>
+          <table className="table-compact">
             <thead>
               <tr>
-                <th>{t('mcpGateway.columns.name')}</th>
+                <SortableTh label={t('mcpGateway.columns.name')} active dir={list.dir} onSort={list.toggleSort} />
                 <th>{t('mcpGateway.columns.endpoint')}</th>
                 <th>{t('mcpGateway.columns.access')}</th>
                 <th>{t('mcpGateway.columns.state')}</th>
@@ -69,7 +82,7 @@ export function McpGatewaysTab() {
               </tr>
             </thead>
             <tbody>
-              {gateways.map(g => (
+              {list.rows.map(g => (
                 <tr key={g.id} {...rowLink(mcpGatewayPage(g.id))}>
                   <td style={{ maxWidth: 220, overflowWrap: 'anywhere' }}>
                     <div>{g.label}</div>
@@ -98,6 +111,8 @@ export function McpGatewaysTab() {
             </tbody>
           </table>
         </div>
+        <Pagination page={list.page} totalPages={list.totalPages} onPage={list.setPage} />
+        </>
       )}
 
       {pendingDelete && (

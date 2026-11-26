@@ -3337,9 +3337,7 @@
       "cost": "Cost",
       "gateway": "게이트웨이",
       "anonymous": "익명",
-      "byUser": "개인 토큰",
-      "security": "보안: {{request}} / {{response}}",
-      "securityHint": "보안 프로필 {{profile}}: 인수 / 결과"
+      "byUser": "개인 토큰"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3367,11 +3365,6 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
-    },
-    "securityState": {
-      "none": "없음",
-      "passed": "통과",
-      "blocked": "차단됨"
     }
   },
   "playground": {
@@ -4182,14 +4175,11 @@
     "confirmDelete": "MCP 서버 \"{{name}}\"을(를) 삭제하시겠습니까? 클라이언트는 즉시 해당 도구를 사용할 수 없습니다.",
     "toolsOn": "{{total}}개 중 {{on}}개 켜짐",
     "notDiscovered": "아직 도구가 탐색되지 않음",
-    "noLimit": "제한 없음",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools",
-      "limit": "호출 제한",
-      "security": "보안 프로필"
+      "tools": "Tools"
     },
     "state": {
       "enabled": "On",
@@ -4235,50 +4225,11 @@
       "testing": "테스트 중...",
       "testOk": "연결이 정상입니다. 제공되는 도구: {{count}}."
     },
-    "introServers": "Routerly가 클라이언트를 대신해 접근하는 MCP 서버들입니다. 각 도구를 읽기 또는 쓰기로 하나씩 활성화하세요. 클라이언트는 게이트웨이를 통해 접근합니다.",
     "fromCatalog": "카탈로그에서: {{name}}",
-    "noProfile": "프로필 없음",
     "sections": {
       "general": "일반",
       "headers": "헤더",
-      "limits": "제한 및 타이밍",
-      "fixed": "고정 값",
-      "security": "보안",
       "tools": "도구"
-    },
-    "limitsDesc": "기간 또는 롤링 윈도우당 호출 한도로, 서버에 도달한 호출을 기준으로 산정되며 실패한 호출도 포함됩니다. 타임아웃과 응답 상한은 느리거나 과대한 서버로부터 게이트웨이를 보호합니다.",
-    "fixed": {
-      "desc": "Routerly에서 설정하며 여기서는 구성할 수 없습니다.",
-      "maxArgs": {
-        "name": "인수",
-        "value": "최대 100 KB, 도구의 스키마에 따라 검사됩니다."
-      },
-      "inflight": {
-        "name": "동시 호출",
-        "value": "서버당 최대 10개"
-      },
-      "session": {
-        "name": "연결",
-        "value": "호출당 하나의 단기 세션"
-      },
-      "redirects": {
-        "name": "리디렉션",
-        "value": "따라가지 않음"
-      },
-      "network": {
-        "name": "네트워크",
-        "value": "모든 주소 허용 (LAN, localhost, 링크-로컬)"
-      }
-    },
-    "security": {
-      "desc": "보안 프로필(프로필, 보안)은 서버로 전송되는 인수와 서버가 반환하는 텍스트를 검사합니다. 아래 도구는 다른 프로필을 사용할 수 있습니다.",
-      "profile": "보안 프로필",
-      "none": "프로필 없음",
-      "inherit": "서버와 동일",
-      "toolProfile": "{{name}}의 보안 프로필",
-      "missing": "이 프로필은 더 이상 존재하지 않습니다: 다른 프로필을 선택하거나 지울 때까지 호출이 차단됩니다.",
-      "notApplicable": "적용: 인젝션 탐지 및 인자에 대한 정규식 규칙, 결과에 대한 정규식 규칙. MCP에는 적용되지 않음: 의미론적, 주제 및 모더레이션 검사(판정 모델 필요), 지침에 대한 프롬프트 인젝션(시스템 프롬프트 없음), PII 정책(인자와 결과가 평문으로 전달됨).",
-      "needsProfilesRead": "변경하려면 profiles:read 권한이 필요합니다"
     },
     "catalog": {
       "title": "카탈로그",
@@ -4289,7 +4240,8 @@
       "customHint": "주소를 직접 입력하세요.",
       "propose": "접근 및 테스트된 항목만 나열됩니다. 다른 항목을 제안하려면 프로젝트에 이슈를 열어 주세요.",
       "applySuggested": "제안된 도구 켜기"
-    }
+    },
+    "intro": "Routerly가 클라이언트를 대신해 접근하는 MCP 서버들입니다. 각 도구를 읽기 또는 쓰기로 하나씩 활성화하세요. 클라이언트는 게이트웨이를 통해 접근합니다."
   },
   "mcpGateway": {
     "title": "MCP 게이트웨이",
@@ -4367,13 +4319,13 @@
       "expiryHint": "비워두면 만료되지 않습니다.",
       "narrow": "이 시크릿을 일부 도구로 제한",
       "noTools": "이 게이트웨이는 아직 노출된 도구가 없습니다.",
-      "limitsHint": "이 시크릿에 대해서만 계산됩니다. 서버의 제한도 적용되며 더 엄격한 제한이 우선합니다.",
+      "limitsHint": "이 시크릿에 대해서만 계산됩니다.",
       "create": "시크릿 생성",
       "shownOnce": "지금 시크릿을 복사하세요. 다시 표시되지 않습니다: 해시만 저장되므로 분실한 시크릿은 교체해야 합니다.",
       "done": "완료",
       "scopeColumn": "범위",
       "limitsColumn": "한도 (사용량)",
-      "noLimits": "한도 없음: 서버의 한도만 적용됩니다",
+      "noLimits": "한도 없음",
       "edit": "편집",
       "editTitle": "시크릿: {{name}}",
       "editSubtitle": "게이트웨이 \"{{name}}\"의 자격 증명 {{snippet}}…입니다. 값은 표시하거나 변경할 수 없습니다.",

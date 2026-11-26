@@ -4,42 +4,34 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, RefreshCw, PlugZap, Check } from 'lucide-react';
 import {
-  getMcpServer, getMcpServers, createMcpServer, updateMcpServer, discoverMcpServer, testMcpServer, getMcpCatalog, getProfiles,
-  type McpServerView, type McpServerBody, type McpCatalogEntry, type Profile,
+  getMcpServer, getMcpServers, createMcpServer, updateMcpServer, discoverMcpServer, testMcpServer, getMcpCatalog,
+  type McpServerView, type McpServerBody, type McpCatalogEntry,
 } from '../api';
 import { useAuth } from '../AuthContext';
 import { useUnsavedChanges, UnsavedChangesModal } from '../hooks/useUnsavedChanges';
 import { HeaderRowsEditor, type HeaderRow } from '../components/HeaderRowsEditor';
-import { LimitRowsEditor, limitsToRows, limitRowsToLimits, fmtLimit, type LimitRow } from '../components/LimitRowsEditor';
-import { SearchableSelect } from '../components/SearchableSelect';
+import { AdvancedSettings } from '../components/AdvancedSettings';
 
 type Scope = 'off' | 'read' | 'write';
 interface Draft {
   id: string; label: string; url: string; enabled: boolean; timeoutSec: string; maxResponseKb: string;
-  headers: HeaderRow[]; limits: LimitRow[]; tools: Record<string, Scope>; toolProfiles: Record<string, string>;
-  securityProfileId: string; catalogId?: string;
+  headers: HeaderRow[]; tools: Record<string, Scope>; catalogId?: string;
 }
 
 const SLUG = /^[a-z0-9-]{1,40}$/;
 const LIST = '/dashboard/mcp/servers';
 const SCOPES: Scope[] = ['off', 'read', 'write'];
-/** Values the service fixes (not configurable): shown read-only on the page and documented. */
-const FIXED = ['maxArgs', 'inflight', 'session', 'redirects', 'network'] as const;
-
 function toDraft(s?: McpServerView): Draft {
   return {
     id: s?.id ?? '', label: s?.label ?? '', url: s?.url ?? '', enabled: s?.enabled ?? true,
     timeoutSec: String((s?.timeoutMs ?? 30000) / 1000), maxResponseKb: String(Math.round((s?.maxResponseBytes ?? 1_000_000) / 1000)),
     headers: (s?.headerNames ?? []).map(name => ({ name, value: '', stored: true })),
-    limits: limitsToRows(s?.limits),
     tools: Object.fromEntries(Object.entries(s?.tools ?? {}).filter(([, c]) => c.enabled).map(([n, c]) => [n, c.scope])),
-    toolProfiles: Object.fromEntries(Object.entries(s?.tools ?? {}).flatMap(([n, c]) => (c.securityProfileId ? [[n, c.securityProfileId]] : []))),
-    securityProfileId: s?.securityProfileId ?? '',
     ...(s?.catalogId ? { catalogId: s.catalogId } : {}),
   };
 }
 
-/** A catalog entry becomes a pre-filled draft: name, suggested id, URL, headers to fill (with how to get the value), suggested limit. */
+/** A catalog entry becomes a pre-filled draft: name, suggested id, URL, headers to fill (with how to get the value). */
 function draftFromEntry(e: McpCatalogEntry, lang: string, taken: string[]): Draft {
   let id = e.id, n = 2;
   while (taken.includes(id)) id = `${e.id}-${n++}`;
@@ -47,7 +39,6 @@ function draftFromEntry(e: McpCatalogEntry, lang: string, taken: string[]): Draf
   return {
     ...toDraft(), id, label: e.name, url: e.url, catalogId: e.id,
     headers: e.headers.map(h => ({ name: h.name, value: '', stored: false, help: help(h) })),
-    limits: limitsToRows(e.limits),
   };
 }
 
@@ -77,14 +68,11 @@ export function McpServerFormPage() {
   const [catalog, setCatalog] = useState<McpCatalogEntry[]>([]);
   const [taken, setTaken] = useState<string[]>([]);
   const [started, setStarted] = useState(!creating); // creating: false until a catalog entry or "custom" is picked
-  const [profiles, setProfiles] = useState<Profile[] | null>(null);
   const { isBlocked, proceed, reset } = useUnsavedChanges(dirty);
-  const canProfiles = can('profiles:read');
   const lang = i18n.language ?? 'en';
 
   useEffect(() => {
     getMcpCatalog().then(setCatalog).catch(() => setCatalog([]));
-    if (canProfiles) getProfiles('security').then(setProfiles).catch(() => setProfiles([]));
   }, []);
   useEffect(() => {
     if (!creating) return;
@@ -136,10 +124,8 @@ export function McpServerFormPage() {
     const body: McpServerBody = {
       label: draft.label.trim(), url: draft.url.trim(), enabled: draft.enabled,
       timeoutMs: Math.round((parseFloat(draft.timeoutSec) || 30) * 1000), maxResponseBytes: Math.round((parseFloat(draft.maxResponseKb) || 1000) * 1000),
-      headers, limits: limitRowsToLimits(draft.limits), securityProfileId: draft.securityProfileId || null,
-      tools: Object.fromEntries(Object.entries(draft.tools).filter(([, s]) => s !== 'off').map(([n, s]) => [n, {
-        enabled: true, scope: s as 'read' | 'write', ...(draft.toolProfiles[n] ? { securityProfileId: draft.toolProfiles[n] } : {}),
-      }])),
+      headers,
+      tools: Object.fromEntries(Object.entries(draft.tools).filter(([, s]) => s !== 'off').map(([n, s]) => [n, { enabled: true, scope: s as 'read' | 'write' }])),
     };
     try {
       if (creating) {
@@ -199,15 +185,7 @@ export function McpServerFormPage() {
 
   const discovered = current?.discovered?.tools ?? [];
   const missing = Object.keys(draft.tools).filter(n => !discovered.some(d => d.name === n));
-  const profileOptions = (profiles ?? []).map(p => ({ value: p.id, label: p.label }));
-  const profileLabel = (pid: string) => profiles?.find(p => p.id === pid)?.label ?? pid;
   const suggestedAvailable = entry && discovered.some(d => d.name in entry.tools);
-
-  const profileSelect = (value: string, onChange: (v: string) => void, ariaLabel: string, placeholder: string) => (
-    canProfiles && canManage
-      ? <SearchableSelect options={profileOptions} value={value} onChange={onChange} clearable ariaLabel={ariaLabel} placeholder={placeholder} />
-      : <span className="badge-note">{value ? profileLabel(value) : placeholder}{!canProfiles ? ` · ${t('mcpServers.security.needsProfilesRead')}` : ''}</span>
-  );
 
   return (
     <>
@@ -244,53 +222,26 @@ export function McpServerFormPage() {
                 <input type="checkbox" checked={draft.enabled} onChange={e => patch({ enabled: e.target.checked })} />
                 {t('mcpServers.form.enabled')}
               </label>
+              <AdvancedSettings>
+                <div className="form-row">
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="mcps-timeout">{t('mcpServers.form.timeout')}</label>
+                    <input id="mcps-timeout" className="form-input" type="number" min="1" max="300" value={draft.timeoutSec} onChange={e => patch({ timeoutSec: e.target.value })} />
+                    <p className="form-hint">{t('mcpServers.form.timeoutHint')}</p>
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="mcps-maxresp">{t('mcpServers.form.maxResponse')}</label>
+                    <input id="mcps-maxresp" className="form-input" type="number" min="1" max="50000" value={draft.maxResponseKb} onChange={e => patch({ maxResponseKb: e.target.value })} />
+                    <p className="form-hint">{t('mcpServers.form.maxResponseHint')}</p>
+                  </div>
+                </div>
+              </AdvancedSettings>
             </div>
 
             <div className="form-section">
               <h3 className="section-title">{t('mcpServers.sections.headers')}</h3>
               <p className="section-desc">{t('mcpServers.form.headersHint')}</p>
               <HeaderRowsEditor rows={draft.headers} readOnly={!canManage} empty={t('mcpServers.form.noHeaders')} onChange={headers => patch({ headers })} />
-            </div>
-
-            <div className="form-section">
-              <h3 className="section-title">{t('mcpServers.sections.limits')}</h3>
-              <p className="section-desc">{t('mcpServers.limitsDesc')}</p>
-              <div className="form-group">
-                <span className="form-label">{t('mcpServers.form.limits')}</span>
-                {!canManage ? <p>{draft.limits.length ? limitRowsToLimits(draft.limits).map(l => fmtLimit(t, l)).join(', ') : t('mcpServers.noLimit')}</p>
-                  : <LimitRowsEditor rows={draft.limits} metrics={['calls']} onChange={limits => patch({ limits })} />}
-              </div>
-              <div className="form-row">
-                <div className="form-group">
-                  <label className="form-label" htmlFor="mcps-timeout">{t('mcpServers.form.timeout')}</label>
-                  <input id="mcps-timeout" className="form-input" type="number" min="1" max="300" value={draft.timeoutSec} onChange={e => patch({ timeoutSec: e.target.value })} />
-                  <p className="form-hint">{t('mcpServers.form.timeoutHint')}</p>
-                </div>
-                <div className="form-group">
-                  <label className="form-label" htmlFor="mcps-maxresp">{t('mcpServers.form.maxResponse')}</label>
-                  <input id="mcps-maxresp" className="form-input" type="number" min="1" max="50000" value={draft.maxResponseKb} onChange={e => patch({ maxResponseKb: e.target.value })} />
-                  <p className="form-hint">{t('mcpServers.form.maxResponseHint')}</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="form-section">
-              <h3 className="section-title">{t('mcpServers.sections.fixed')}</h3>
-              <p className="section-desc">{t('mcpServers.fixed.desc')}</p>
-              <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'max-content 1fr', gap: '6px 16px', fontSize: '0.85rem' }}>
-                {FIXED.map(k => (<div key={k} style={{ display: 'contents' }}><dt style={{ color: 'var(--text-secondary)' }}>{t(`mcpServers.fixed.${k}.name`)}</dt><dd style={{ margin: 0 }}>{t(`mcpServers.fixed.${k}.value`)}</dd></div>))}
-              </dl>
-            </div>
-
-            <div className="form-section">
-              <h3 className="section-title">{t('mcpServers.sections.security')}</h3>
-              <p className="section-desc">{t('mcpServers.security.desc')}</p>
-              <div className="form-group">
-                <label className="form-label">{t('mcpServers.security.profile')}</label>
-                {profileSelect(draft.securityProfileId, v => patch({ securityProfileId: v }), t('mcpServers.security.profile'), t('mcpServers.security.none'))}
-                {draft.securityProfileId && profiles && !profiles.some(p => p.id === draft.securityProfileId) && <p className="form-error">{t('mcpServers.security.missing')}</p>}
-              </div>
-              <div className="notice-info">{t('mcpServers.security.notApplicable')}</div>
             </div>
 
             {!creating && (
@@ -324,12 +275,6 @@ export function McpServerFormPage() {
                         <code>{tool.name}</code>
                         {tool.description && <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{tool.description.slice(0, 140)}</div>}
                       </div>
-                      {value !== 'off' && (
-                        <div style={{ width: 220 }}>
-                          {profileSelect(draft.toolProfiles[tool.name] ?? '', v => patch({ toolProfiles: { ...draft.toolProfiles, [tool.name]: v } }),
-                            t('mcpServers.security.toolProfile', { name: tool.name }), t('mcpServers.security.inherit'))}
-                        </div>
-                      )}
                       <div className="segmented" role="radiogroup" aria-label={t('mcpServers.form.toolAccess', { name: tool.name })}>
                         {SCOPES.map(s => (
                           <button key={s} type="button" role="radio" aria-checked={value === s}

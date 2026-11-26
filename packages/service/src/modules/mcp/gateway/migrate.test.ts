@@ -15,16 +15,25 @@ const v1 = (over: object = {}) => ({ id: 'a', label: 'A', url: 'http://10.0.0.5/
 beforeEach(() => { for (const k of Object.keys(db)) delete db[k]; backups.length = 0 })
 
 describe('migrateMcpGateway', () => {
-  it('drops allowPrivateNetwork, keeps everything else, states no profile, backs up first', async () => {
+  it('drops allowPrivateNetwork, keeps everything else, backs up first', async () => {
     db['mcpServers'] = [v1(), v1({ id: 'b', allowPrivateNetwork: false })]
     await migrateMcpGateway()
     expect(backups).toEqual(['mcpServers:mcp-v2'])
     for (const s of db['mcpServers']) {
       expect(s).not.toHaveProperty('allowPrivateNetwork')
-      expect(s.securityProfileId).toBeNull()
+      expect(s).not.toHaveProperty('securityProfileId')
       expect(s.headers).toEqual({ K: 'enc:v' })
       expect(s.tools.echo).toEqual({ enabled: true, scope: 'read' })
     }
+  })
+
+  it('drops the limits and security profiles of the server and of its tools', async () => {
+    db['mcpServers'] = [v1({ allowPrivateNetwork: undefined, securityProfileId: 'sec', limits: [{ metric: 'calls', windowType: 'period', period: 'daily', value: 3 }], tools: { echo: { enabled: true, scope: 'write', securityProfileId: 'sec' } } })]
+    await migrateMcpGateway()
+    const s = db['mcpServers'][0]
+    expect(s).not.toHaveProperty('securityProfileId')
+    expect(s).not.toHaveProperty('limits')
+    expect(s.tools.echo).toEqual({ enabled: true, scope: 'write' })
   })
 
   it('is idempotent: a second run changes nothing and makes no backup', async () => {

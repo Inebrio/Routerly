@@ -11,14 +11,6 @@
     "tools": {
       "echo": "read"
     },
-    "limits": [
-      {
-        "metric": "calls",
-        "value": 60,
-        "windowType": "period",
-        "period": "hourly"
-      }
-    ],
     "verified": {
       "at": "2026-11-25",
       "how": "avviato dal repository e interrogato con discoverTools",

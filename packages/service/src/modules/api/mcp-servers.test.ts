@@ -38,7 +38,7 @@ function authWith(perm: string, servers: any[] = []) {
 }
 const stored = (over: Record<string, any> = {}) => ({
   id: 'demo', label: 'Demo', url: 'http://127.0.0.1:9/mcp', enabled: true, headers: { 'X-Key': 'enc:hunter2' }, tools: {},
-  timeoutMs: 30000, maxResponseBytes: 1000000, securityProfileId: null, createdAt: 'x', ...over,
+  timeoutMs: 30000, maxResponseBytes: 1000000, createdAt: 'x', ...over,
 })
 const written = () => mockWrite.mock.calls.find((c) => c[0] === 'mcpServers')![1] as any[]
 
@@ -69,7 +69,6 @@ describe('/api/mcp-servers', () => {
     expect(res.body).not.toContain('hunter2')
     expect(written()[0].headers['X-Key']).toBe('enc:hunter2')
     expect(written()[0].tools).toEqual({})
-    expect(written()[0].securityProfileId).toBeNull()
     expect(written()[0]).not.toHaveProperty('allowPrivateNetwork')
   })
 
@@ -80,12 +79,13 @@ describe('/api/mcp-servers', () => {
     expect(res.statusCode).toBe(201)
   })
 
-  it('refuses a security profile that does not exist, with the field', async () => {
+  it('takes no limits and no security profile: an MCP server has neither', async () => {
     const app = await buildApp()
-    const res = await app.inject({ method: 'POST', url: '/api/mcp-servers', headers: authWith('mcpgw:manage'), payload: { id: 'p', label: 'P', url: 'http://127.0.0.1:4790/mcp', securityProfileId: 'nope' } })
+    const res = await app.inject({ method: 'POST', url: '/api/mcp-servers', headers: authWith('mcpgw:manage'), payload: { id: 'p', label: 'P', url: 'http://127.0.0.1:4790/mcp', securityProfileId: 'sec', limits: [{ metric: 'calls', windowType: 'period', period: 'daily', value: 5 }] } })
     await app.close()
-    expect(res.statusCode).toBe(422)
-    expect(res.json().fields[0].path).toBe('securityProfileId')
+    expect(res.statusCode).toBe(201)
+    expect(written()[0]).not.toHaveProperty('securityProfileId')
+    expect(written()[0]).not.toHaveProperty('limits')
   })
 
   it('validates input (400 with fields), rejects duplicate (409) and private URL (422)', async () => {
@@ -113,7 +113,7 @@ describe('/api/mcp-servers', () => {
   it('updates: null header value keeps the stored one, unlisted header is removed, tools can be enabled', async () => {
     const app = await buildApp()
     const res = await app.inject({ method: 'PUT', url: '/api/mcp-servers/demo', headers: authWith('mcpgw:manage', [stored({ headers: { 'X-Key': 'enc:hunter2', 'X-Old': 'enc:old' } })]),
-      payload: { headers: { 'X-Key': null, 'X-New': 'n' }, tools: { echo: { enabled: true, scope: 'write' } }, limits: [{ metric: 'calls', windowType: 'period', period: 'daily', value: 5 }] } })
+      payload: { headers: { 'X-Key': null, 'X-New': 'n' }, tools: { echo: { enabled: true, scope: 'write' } } } })
     await app.close()
     expect(res.statusCode).toBe(200)
     expect(written()[0].headers).toEqual({ 'X-Key': 'enc:hunter2', 'X-New': 'enc:n' })
@@ -129,22 +129,11 @@ describe('/api/mcp-servers', () => {
     expect(call?.details).toMatchObject({ id: 'demo', changes: [{ tool: 'echo', from: 'read', to: 'write' }] })
   })
 
-  it('refuses a non-calls limit and keeping a header that does not exist', async () => {
+  it('refuses keeping a header that does not exist', async () => {
     const app = await buildApp()
-    const h = authWith('mcpgw:manage', [stored()])
-    const a = await app.inject({ method: 'PUT', url: '/api/mcp-servers/demo', headers: h, payload: { limits: [{ metric: 'cost', windowType: 'period', period: 'daily', value: 5 }] } })
-    const b = await app.inject({ method: 'PUT', url: '/api/mcp-servers/demo', headers: h, payload: { headers: { 'X-Missing': null } } })
-    await app.close()
-    expect(a.statusCode).toBe(400)
-    expect(b.statusCode).toBe(400)
-  })
-
-  it('refuses a session window, naming the field (ROUT-828)', async () => {
-    const app = await buildApp()
-    const res = await app.inject({ method: 'PUT', url: '/api/mcp-servers/demo', headers: authWith('mcpgw:manage', [stored()]), payload: { limits: [{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 9 }] } })
+    const res = await app.inject({ method: 'PUT', url: '/api/mcp-servers/demo', headers: authWith('mcpgw:manage', [stored()]), payload: { headers: { 'X-Missing': null } } })
     await app.close()
     expect(res.statusCode).toBe(400)
-    expect(res.json().fields).toMatchObject([{ path: 'limits[0].windowType' }])
   })
 
   it('404s an unknown id and deletes a known one', async () => {

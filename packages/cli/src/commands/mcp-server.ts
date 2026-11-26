@@ -2,8 +2,7 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { describeLimit, parseLimit } from './_limits.js';
-import type { McpServerView, Limit, McpCatalogEntry } from '@routerly/shared';
+import type { McpServerView, McpCatalogEntry } from '@routerly/shared';
 
 // `routerly mcp-server`: upstream MCP servers reached through the gateway (not the
 // client-facing `routerly mcp` tokens). Tools are off until enabled.
@@ -30,25 +29,21 @@ function parseHeaders(specs: string[] = []): Record<string, string> {
   }));
 }
 
-const parseCallsLimit = (spec: string, previous: Limit[] = []): Limit[] => parseLimit(spec, previous, ['calls']);
-
 function describe(s: McpServerView): void {
   console.log(`${chalk.bold(s.label)} (${s.id}) ${s.enabled ? chalk.green('enabled') : chalk.yellow('disabled')}`);
   console.log(`URL:      ${s.url}${s.catalogId ? chalk.gray(` (from catalog: ${s.catalogId})`) : ''}`);
-  console.log(`Security: ${s.securityProfileId ?? 'no profile'}`);
   console.log(`Headers:  ${s.headerNames.length ? s.headerNames.join(', ') + chalk.gray(' (values hidden)') : '-'}`);
-  console.log(`Limits:   ${s.limits?.length ? s.limits.map(describeLimit).join(', ') : 'none'}`);
   if (!s.discovered) {
     console.log(chalk.yellow(`No tools discovered yet. Run: routerly mcp-server discover ${s.id}`));
     return;
   }
-  const table = new Table({ head: ['Tool', 'State', 'Security profile', 'Description'] });
+  const table = new Table({ head: ['Tool', 'State', 'Description'] });
   for (const t of s.discovered.tools) {
     const c = s.tools[t.name];
-    table.push([t.name, c?.enabled ? chalk.green(`on (${c.scope})`) : chalk.gray('off'), c?.securityProfileId ?? chalk.gray('inherit'), (t.description ?? '').slice(0, 60)]);
+    table.push([t.name, c?.enabled ? chalk.green(`on (${c.scope})`) : chalk.gray('off'), (t.description ?? '').slice(0, 60)]);
   }
   for (const name of Object.keys(s.tools)) {
-    if (!s.discovered.tools.some((t) => t.name === name)) table.push([name, chalk.red('missing upstream'), '', '']);
+    if (!s.discovered.tools.some((t) => t.name === name)) table.push([name, chalk.red('missing upstream'), '']);
   }
   console.log(table.toString());
 }
@@ -79,19 +74,15 @@ export function makeMcpServerCommand(): Command {
       } catch (err) { handleError(err); }
     });
 
-  const limitOptions = (c: Command) => c
-    .option('--limit <spec>', 'A calls limit: calls:period:<period>:<n> or calls:rolling:<amount>:<unit>:<n>. Repeatable', parseCallsLimit);
-
-  limitOptions(cmd.command('add <id>').description('Add an upstream MCP server (Streamable HTTP). Its tools stay off until enabled.')
+  cmd.command('add <id>').description('Add an upstream MCP server (Streamable HTTP). Its tools stay off until enabled.')
     .option('--url <url>', 'Upstream MCP endpoint (http or https); optional with --from-catalog')
     .option('--from-catalog <entry>', 'Start from a catalog entry (URL, headers to fill, suggested tools); see: routerly mcp-server catalog list')
-    .option('--security-profile <id>', 'Security profile applied to arguments and results (Profiles > Security)')
     .option('--label <label>', 'Display name (default: the id)')
     .option('--header <Name=value>', 'Header sent to the upstream, e.g. Authorization=Bearer ... (repeatable; stored encrypted)', collect)
     .option('--timeout-ms <ms>', 'Per-call timeout')
     .option('--json', 'Output raw JSON')
-    .addHelpText('after', '\nEvery upstream address is allowed (LAN, localhost, link-local); only http and https URLs.\nExamples:\n  routerly mcp-server add files --url https://mcp.example.com/mcp --header "Authorization=Bearer abc"\n  routerly mcp-server add wiki --from-catalog deepwiki\n  routerly mcp-server discover files\n  routerly mcp-server tool enable files read_file'))
-    .action(async (id: string, o: { limit?: Limit[]; url?: string; fromCatalog?: string; securityProfile?: string; label?: string; header?: string[]; timeoutMs?: string; json?: boolean }) => {
+    .addHelpText('after', '\nEvery upstream address is allowed (LAN, localhost, link-local); only http and https URLs.\nExamples:\n  routerly mcp-server add files --url https://mcp.example.com/mcp --header "Authorization=Bearer abc"\n  routerly mcp-server add wiki --from-catalog deepwiki\n  routerly mcp-server discover files\n  routerly mcp-server tool enable files read_file')
+    .action(async (id: string, o: { url?: string; fromCatalog?: string; label?: string; header?: string[]; timeoutMs?: string; json?: boolean }) => {
       try {
         const entry = o.fromCatalog ? (await api<McpCatalogEntry[]>('GET', '/api/mcp-catalog')).find((e) => e.id === o.fromCatalog) : undefined;
         if (o.fromCatalog && !entry) fail(`Catalog entry "${o.fromCatalog}" not found. Run: routerly mcp-server catalog list`);
@@ -103,9 +94,7 @@ export function makeMcpServerCommand(): Command {
         const s = await api<McpServerView>('POST', '/api/mcp-servers', {
           id, label: o.label ?? entry?.name ?? id, url, headers,
           ...(entry ? { catalogId: entry.id } : {}),
-          ...(o.securityProfile ? { securityProfileId: o.securityProfile } : {}),
           ...(o.timeoutMs ? { timeoutMs: Number(o.timeoutMs) } : {}),
-          ...(o.limit ?? entry?.limits ? { limits: o.limit ?? entry?.limits } : {}),
         });
         if (entry && Object.keys(entry.tools).length) {
           console.log(chalk.gray(`Suggested tools for ${entry.name}: ${Object.entries(entry.tools).map(([n, sc]) => `${n} (${sc})`).join(', ')}. Run discover, then "tool enable".`));
@@ -115,23 +104,17 @@ export function makeMcpServerCommand(): Command {
       } catch (err) { handleError(err); }
     });
 
-  limitOptions(cmd.command('update <id>').description('Change an MCP server. Headers not mentioned keep their value.')
+  cmd.command('update <id>').description('Change an MCP server. Headers not mentioned keep their value.')
     .option('--label <label>').option('--url <url>')
     .option('--enable', 'Turn the server on').option('--disable', 'Turn the server off (its tools disappear from clients)')
     .option('--header <Name=value>', 'Set or replace a header (repeatable)', collect)
     .option('--remove-header <Name>', 'Remove a header (repeatable)', collect)
-    .option('--security-profile <id>', 'Security profile applied to arguments and results').option('--no-security-profile', 'Remove the security profile')
-    .option('--clear-limits', 'Remove all limits')
-    .option('--json', 'Output raw JSON'))
-    .action(async (id: string, o: { limit?: Limit[]; clearLimits?: boolean; label?: string; url?: string; enable?: boolean; disable?: boolean; header?: string[]; removeHeader?: string[]; securityProfile?: string | false; json?: boolean }) => {
+    .option('--json', 'Output raw JSON')
+    .action(async (id: string, o: { label?: string; url?: string; enable?: boolean; disable?: boolean; header?: string[]; removeHeader?: string[]; json?: boolean }) => {
       try {
-        if (o.limit && o.clearLimits) fail('--limit and --clear-limits cannot be used together.');
-        const limits = o.clearLimits ? [] : o.limit;
         const body: Record<string, unknown> = {
           ...(o.label ? { label: o.label } : {}), ...(o.url ? { url: o.url } : {}),
           ...(o.enable ? { enabled: true } : {}), ...(o.disable ? { enabled: false } : {}),
-          ...(typeof o.securityProfile === 'string' ? { securityProfileId: o.securityProfile } : {}), ...(o.securityProfile === false ? { securityProfileId: null } : {}),
-          ...(limits ? { limits } : {}),
         };
         if (o.header?.length || o.removeHeader?.length) {
           const current = await api<McpServerView>('GET', `/api/mcp-servers/${encodeURIComponent(id)}`);
@@ -178,18 +161,6 @@ export function makeMcpServerCommand(): Command {
       try {
         const current = await api<McpServerView>('GET', `/api/mcp-servers/${encodeURIComponent(id)}`);
         await setTool(id, name, false, current.tools[name]?.scope ?? 'read');
-      } catch (err) { handleError(err); }
-    });
-
-  tool.command('profile <id> <tool> [profile]').description('Security profile of one tool (replaces the server one); omit the profile to inherit the server\'s')
-    .action(async (id: string, name: string, profile?: string) => {
-      try {
-        const current = await api<McpServerView>('GET', `/api/mcp-servers/${encodeURIComponent(id)}`);
-        const cfg = current.tools[name];
-        if (!cfg) fail(`Tool "${name}" is not configured on "${id}". Enable it first.`);
-        const { securityProfileId: _old, ...rest } = cfg;
-        await api('PUT', `/api/mcp-servers/${encodeURIComponent(id)}`, { tools: { ...current.tools, [name]: { ...rest, ...(profile ? { securityProfileId: profile } : {}) } } });
-        console.log(chalk.green(profile ? `Tool ${id}__${name} uses security profile ${profile}.` : `Tool ${id}__${name} inherits the server's security profile.`));
       } catch (err) { handleError(err); }
     });
 

@@ -1,5 +1,7 @@
 # ROUT-588: security review of the MCP gateway
 
+> **Update (ROUT-828, owner's decision of 26/11):** an MCP server no longer has security profiles or limits of its own. What this review says about them does not apply any more; limits exist on gateway secrets only.
+
 Required by the owner before closing release 0.6.1. This document is the model of the threats, what stops each one, the test that proves it (unit/integration, in this repository) and the checks that must be repeated on the test box with evidence in `/opt/routerly/evidence/ROUT-588/`. Status of each line: **U** = proven by an automated test in the repository, **B** = to prove on the box in the Test phase.
 
 ## Surfaces

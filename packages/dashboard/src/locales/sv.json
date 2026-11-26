@@ -3337,9 +3337,7 @@
       "cost": "Cost",
       "gateway": "Gateway",
       "anonymous": "Anonym",
-      "byUser": "Personligt token",
-      "security": "Säkerhet: {{request}} / {{response}}",
-      "securityHint": "Säkerhetsprofil {{profile}}: argument / resultat"
+      "byUser": "Personligt token"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3367,11 +3365,6 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
-    },
-    "securityState": {
-      "none": "ingen",
-      "passed": "ok",
-      "blocked": "blockerat"
     }
   },
   "playground": {
@@ -4182,14 +4175,11 @@
     "confirmDelete": "Ta bort MCP-servern \"{{name}}\"? Klienter förlorar dess verktyg direkt.",
     "toolsOn": "{{on}} av {{total}} påslagna",
     "notDiscovered": "Verktyg inte upptäckta än",
-    "noLimit": "Ingen gräns",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools",
-      "limit": "Anropsgräns",
-      "security": "Säkerhetsprofil"
+      "tools": "Tools"
     },
     "state": {
       "enabled": "On",
@@ -4235,50 +4225,11 @@
       "testing": "Testar...",
       "testOk": "Anslutningen fungerar. Tillgängliga verktyg: {{count}}."
     },
-    "introServers": "MCP-servrarna som Routerly når på uppdrag av dina klienter. Slå på deras verktyg ett i taget, som läs- eller skrivbehörighet; klienterna når dem via en gateway.",
     "fromCatalog": "Från katalogen: {{name}}",
-    "noProfile": "Ingen profil",
     "sections": {
       "general": "Allmänt",
       "headers": "Headers",
-      "limits": "Begränsningar och tidsgränser",
-      "fixed": "Fasta värden",
-      "security": "Säkerhet",
       "tools": "Verktyg"
-    },
-    "limitsDesc": "Anropsgräns per period eller rullande fönster, räknat på de anrop som når servern, inklusive misslyckade. Timeout och svarsgräns skyddar gatewayen mot långsamma eller överdimensionerade servrar.",
-    "fixed": {
-      "desc": "Angivet av Routerly, kan inte konfigureras här.",
-      "maxArgs": {
-        "name": "Argument",
-        "value": "Högst 100 KB, kontrolleras mot verktygets schema"
-      },
-      "inflight": {
-        "name": "Samtidiga anrop",
-        "value": "Högst 10 per server"
-      },
-      "session": {
-        "name": "Anslutning",
-        "value": "En kort session per anrop"
-      },
-      "redirects": {
-        "name": "Omdirigeringar",
-        "value": "Följs aldrig"
-      },
-      "network": {
-        "name": "Nätverk",
-        "value": "Alla adresser tillåtna (LAN, localhost, länk-lokal)"
-      }
-    },
-    "security": {
-      "desc": "En säkerhetsprofil (Profiler, Säkerhet) kontrollerar argumenten som skickas till servern och texten den returnerar. Ett verktyg nedan kan använda en annan profil.",
-      "profile": "Säkerhetsprofil",
-      "none": "Ingen profil",
-      "inherit": "Samma som servern",
-      "toolProfile": "Säkerhetsprofil för {{name}}",
-      "missing": "Denna profil finns inte längre: anrop blockeras tills du väljer en annan eller tar bort den.",
-      "notApplicable": "Gäller: injektionsdetektion och regex-regler på argumenten, regex-regler på resultatet. Gäller inte för MCP: semantiska-, ämnes- och modereringskontroller (de kräver en domarmodell), promptinjektion av instruktioner (det finns ingen systemprompt) och PII-policyer (argument och resultat skickas i klartext).",
-      "needsProfilesRead": "behöver behörigheten profiles:read för att ändra"
     },
     "catalog": {
       "title": "Katalog",
@@ -4289,7 +4240,8 @@
       "customHint": "Ange adressen själv.",
       "propose": "Endast poster som nåtts och testats listas. För att föreslå en annan, öppna en issue i projektet.",
       "applySuggested": "Aktivera de föreslagna verktygen"
-    }
+    },
+    "intro": "MCP-servrarna som Routerly når på uppdrag av dina klienter. Slå på deras verktyg ett i taget, som läs- eller skrivbehörighet; klienterna når dem via en gateway."
   },
   "mcpGateway": {
     "title": "MCP-gateway",
@@ -4367,13 +4319,13 @@
       "expiryHint": "Lämna tomt för en hemlighet som aldrig går ut.",
       "narrow": "Begränsa denna hemlighet till vissa verktyg",
       "noTools": "Gatewayn exponerar inga verktyg ännu.",
-      "limitsHint": "Räknas bara för denna hemlighet; serverns gräns gäller också och den strängare av dem vinner.",
+      "limitsHint": "Räknas bara för denna hemlighet.",
       "create": "Skapa hemlighet",
       "shownOnce": "Kopiera hemligheten nu. Den visas inte igen: endast en hash lagras, så en förlorad hemlighet måste ersättas.",
       "done": "Klart",
       "scopeColumn": "Omfattning",
       "limitsColumn": "Gränser (använda)",
-      "noLimits": "Ingen gräns: endast serverns gäller",
+      "noLimits": "Ingen gräns",
       "edit": "Redigera",
       "editTitle": "Hemlighet: {{name}}",
       "editSubtitle": "Autentiseringsuppgift {{snippet}}… för gatewayen \"{{name}}\". Dess värde kan inte visas eller ändras.",

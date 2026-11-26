@@ -3337,9 +3337,7 @@
       "cost": "Cost",
       "gateway": "网关",
       "anonymous": "匿名",
-      "byUser": "个人令牌",
-      "security": "安全：{{request}} / {{response}}",
-      "securityHint": "安全配置文件 {{profile}}：参数 / 结果"
+      "byUser": "个人令牌"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3367,11 +3365,6 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
-    },
-    "securityState": {
-      "none": "无",
-      "passed": "通过",
-      "blocked": "已阻止"
     }
   },
   "playground": {
@@ -4182,14 +4175,11 @@
     "confirmDelete": "移除 MCP 服务器 \"{{name}}\"？客户端将立即失去其工具。",
     "toolsOn": "{{on}} / {{total}} 已开启",
     "notDiscovered": "尚未发现工具",
-    "noLimit": "无限制",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools",
-      "limit": "调用限制",
-      "security": "安全配置文件"
+      "tools": "Tools"
     },
     "state": {
       "enabled": "On",
@@ -4235,50 +4225,11 @@
       "testing": "测试中...",
       "testOk": "连接正常。提供的工具：{{count}}。"
     },
-    "introServers": "这些是 Routerly 代表您的客户端访问的 MCP 服务器。将它们的工具逐一开启为读取或写入；客户端通过网关访问这些服务器。",
     "fromCatalog": "来自目录：{{name}}",
-    "noProfile": "无配置文件",
     "sections": {
       "general": "常规",
       "headers": "头部",
-      "limits": "限制与超时",
-      "fixed": "固定值",
-      "security": "安全",
       "tools": "工具"
-    },
-    "limitsDesc": "每个周期或滚动窗口内的调用限制，按到达服务器的调用计数，失败的调用也计入。超时和响应上限可保护网关免受缓慢或过大服务器的影响。",
-    "fixed": {
-      "desc": "由 Routerly 设置，无法在此处配置。",
-      "maxArgs": {
-        "name": "参数",
-        "value": "最多 100 KB，会根据工具的模式进行校验。"
-      },
-      "inflight": {
-        "name": "并发调用数",
-        "value": "每台服务器最多 10 个"
-      },
-      "session": {
-        "name": "连接",
-        "value": "每次调用一个短连接"
-      },
-      "redirects": {
-        "name": "重定向",
-        "value": "从不跟随"
-      },
-      "network": {
-        "name": "网络",
-        "value": "允许所有地址（局域网、localhost、本地链路）"
-      }
-    },
-    "security": {
-      "desc": "安全配置文件（Profiles、Security）会检查发送给服务器的参数及其返回的文本。下方的工具可以使用另一个配置文件。",
-      "profile": "安全配置文件",
-      "none": "无配置文件",
-      "inherit": "与服务器相同",
-      "toolProfile": "{{name}} 的安全配置文件",
-      "missing": "此配置文件不再存在：在您选择另一个或清除之前，调用将被阻止。",
-      "notApplicable": "适用范围：对参数进行注入检测和正则规则，对结果应用正则规则。不适用于 MCP：语义、主题和内容审核（需要裁判模型）、指令提示词注入（无系统提示词）以及 PII 策略（参数和结果均为明文）。",
-      "needsProfilesRead": "需要 profiles:read 权限才能更改"
     },
     "catalog": {
       "title": "目录",
@@ -4289,7 +4240,8 @@
       "customHint": "手动输入地址。",
       "propose": "仅列出已可访问并测试过的条目。要提议其它条目，请在项目中提交 issue。",
       "applySuggested": "启用建议的工具"
-    }
+    },
+    "intro": "这些是 Routerly 代表您的客户端访问的 MCP 服务器。将它们的工具逐一开启为读取或写入；客户端通过网关访问这些服务器。"
   },
   "mcpGateway": {
     "title": "MCP 网关",
@@ -4367,13 +4319,13 @@
       "expiryHint": "留空表示密钥永不过期。",
       "narrow": "将此密钥限制为某些工具",
       "noTools": "该网关尚未公开任何工具。",
-      "limitsHint": "仅计入此密钥；服务器的限制也适用，以更严格者为准。",
+      "limitsHint": "仅计入此密钥。",
       "create": "创建密钥",
       "shownOnce": "请现在复制密钥。它将不再显示：系统仅存储哈希，丢失后必须替换。",
       "done": "完成",
       "scopeColumn": "范围",
       "limitsColumn": "限制（已用）",
-      "noLimits": "无限制：仅适用服务器自身的限制",
+      "noLimits": "无限制",
       "edit": "编辑",
       "editTitle": "密钥：{{name}}",
       "editSubtitle": "网关 \"{{name}}\" 的凭据 {{snippet}}…。其值无法显示或更改。",

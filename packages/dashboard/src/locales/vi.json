@@ -3337,9 +3337,7 @@
       "cost": "Cost",
       "gateway": "Cổng",
       "anonymous": "Ẩn danh",
-      "byUser": "Token cá nhân",
-      "security": "Bảo mật: {{request}} / {{response}}",
-      "securityHint": "Hồ sơ bảo mật {{profile}}: tham số / kết quả"
+      "byUser": "Token cá nhân"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3367,11 +3365,6 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
-    },
-    "securityState": {
-      "none": "không có",
-      "passed": "ok",
-      "blocked": "bị chặn"
     }
   },
   "playground": {
@@ -4182,14 +4175,11 @@
     "confirmDelete": "Xóa máy chủ MCP \"{{name}}\"? Khách sẽ mất quyền truy cập công cụ ngay lập tức.",
     "toolsOn": "{{on}} / {{total}} đã bật",
     "notDiscovered": "Chưa khám phá công cụ nào",
-    "noLimit": "Không giới hạn",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools",
-      "limit": "Giới hạn lượt gọi",
-      "security": "Hồ sơ bảo mật"
+      "tools": "Tools"
     },
     "state": {
       "enabled": "On",
@@ -4235,50 +4225,11 @@
       "testing": "Đang kiểm tra...",
       "testOk": "Kết nối hoạt động. Công cụ có sẵn: {{count}}."
     },
-    "introServers": "Các máy chủ MCP mà Routerly truy cập thay mặt cho khách hàng của bạn. Bật lần lượt các công cụ của chúng ở chế độ đọc hoặc ghi; khách hàng truy cập chúng thông qua một cổng.",
     "fromCatalog": "Từ danh mục: {{name}}",
-    "noProfile": "Không có hồ sơ",
     "sections": {
       "general": "Chung",
       "headers": "Tiêu đề",
-      "limits": "Giới hạn và thời gian",
-      "fixed": "Giá trị cố định",
-      "security": "Bảo mật",
       "tools": "Công cụ"
-    },
-    "limitsDesc": "Giới hạn số lần gọi theo chu kỳ hoặc cửa sổ trượt, được tính trên các lần gọi đến được máy chủ, bao gồm cả các lần thất bại. Thời gian chờ và giới hạn phản hồi bảo vệ cổng kết nối khỏi các máy chủ chậm hoặc quá lớn.",
-    "fixed": {
-      "desc": "Được Routerly thiết lập, không thể cấu hình tại đây.",
-      "maxArgs": {
-        "name": "Tham số",
-        "value": "Tối đa 100 KB, được kiểm tra theo schema của công cụ"
-      },
-      "inflight": {
-        "name": "Cuộc gọi đồng thời",
-        "value": "Tối đa 10 mỗi máy chủ"
-      },
-      "session": {
-        "name": "Kết nối",
-        "value": "Một phiên ngắn cho mỗi cuộc gọi"
-      },
-      "redirects": {
-        "name": "Chuyển hướng",
-        "value": "Không theo chuyển hướng"
-      },
-      "network": {
-        "name": "Mạng",
-        "value": "Cho phép tất cả địa chỉ (LAN, localhost, link-local)"
-      }
-    },
-    "security": {
-      "desc": "Một cấu hình bảo mật (Profiles, Security) kiểm tra các đối số gửi đến máy chủ và văn bản máy chủ trả về. Công cụ bên dưới có thể dùng một cấu hình khác.",
-      "profile": "Cấu hình bảo mật",
-      "none": "Không có cấu hình",
-      "inherit": "Giống như máy chủ",
-      "toolProfile": "Cấu hình bảo mật của {{name}}",
-      "missing": "Cấu hình này không còn tồn tại: các cuộc gọi bị chặn cho đến khi bạn chọn cấu hình khác hoặc xóa nó.",
-      "notApplicable": "Áp dụng: phát hiện injection và quy tắc regex trên tham số, quy tắc regex trên kết quả. Không áp dụng cho MCP: kiểm tra ngữ nghĩa, chủ đề và kiểm duyệt (cần mô hình judge), prompt injection của hướng dẫn (không có system prompt) và chính sách PII (tham số và kết quả truyền dưới dạng rõ ràng).",
-      "needsProfilesRead": "cần quyền profiles:read để thay đổi"
     },
     "catalog": {
       "title": "Danh mục",
@@ -4289,7 +4240,8 @@
       "customHint": "Nhập địa chỉ thủ công.",
       "propose": "Chỉ các mục đã truy cập và kiểm tra mới được liệt kê. Để đề xuất mục khác, mở một issue trên dự án.",
       "applySuggested": "Bật các công cụ được đề xuất"
-    }
+    },
+    "intro": "Các máy chủ MCP mà Routerly truy cập thay mặt cho khách hàng của bạn. Bật lần lượt các công cụ của chúng ở chế độ đọc hoặc ghi; khách hàng truy cập chúng thông qua một cổng."
   },
   "mcpGateway": {
     "title": "Cổng MCP",
@@ -4367,13 +4319,13 @@
       "expiryHint": "Để trống để bí mật không bao giờ hết hạn.",
       "narrow": "Giới hạn bí mật này cho một số công cụ",
       "noTools": "Cổng này chưa cung cấp công cụ nào.",
-      "limitsHint": "Được tính chỉ cho secret này; giới hạn của server cũng áp dụng và giới hạn chặt hơn sẽ được chọn.",
+      "limitsHint": "Được tính chỉ cho secret này.",
       "create": "Tạo secret",
       "shownOnce": "Sao chép secret ngay bây giờ. Nó sẽ không được hiển thị lại: chỉ một hash được lưu, nên nếu mất secret thì phải thay thế.",
       "done": "Xong",
       "scopeColumn": "Phạm vi",
       "limitsColumn": "Giới hạn (đã dùng)",
-      "noLimits": "Không có giới hạn: chỉ giới hạn của máy chủ được áp dụng",
+      "noLimits": "Không có giới hạn",
       "edit": "Sửa",
       "editTitle": "Bí mật: {{name}}",
       "editSubtitle": "Thông tin xác thực {{snippet}}… của cổng kết nối \"{{name}}\". Giá trị của nó không thể được hiển thị hoặc thay đổi.",

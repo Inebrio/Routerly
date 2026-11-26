@@ -3337,9 +3337,7 @@
       "cost": "Cost",
       "gateway": "Gerbang",
       "anonymous": "Tanpa nama",
-      "byUser": "Token peribadi",
-      "security": "Keselamatan: {{request}} / {{response}}",
-      "securityHint": "Profil keselamatan {{profile}}: argumen / hasil"
+      "byUser": "Token peribadi"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3367,11 +3365,6 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
-    },
-    "securityState": {
-      "none": "tiada",
-      "passed": "ok",
-      "blocked": "disekat"
     }
   },
   "playground": {
@@ -4182,14 +4175,11 @@
     "confirmDelete": "Buang pelayan MCP \"{{name}}\"? Klien akan kehilangan alatnya serta-merta.",
     "toolsOn": "{{on}} daripada {{total}} dihidupkan",
     "notDiscovered": "Alat belum ditemui lagi",
-    "noLimit": "Tiada had",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools",
-      "limit": "Had panggilan",
-      "security": "Profil keselamatan"
+      "tools": "Tools"
     },
     "state": {
       "enabled": "On",
@@ -4235,50 +4225,11 @@
       "testing": "Menguji...",
       "testOk": "Sambungan berfungsi. Alat ditawarkan: {{count}}."
     },
-    "introServers": "Pelayan MCP yang dicapai Routerly bagi pihak pelanggan anda. Hidupkan alat mereka satu persatu, sebagai baca atau tulis; pelanggan mengaksesnya melalui gerbang.",
     "fromCatalog": "Daripada katalog: {{name}}",
-    "noProfile": "Tiada profil",
     "sections": {
       "general": "Umum",
       "headers": "Header",
-      "limits": "Had dan masa",
-      "fixed": "Nilai tetap",
-      "security": "Keselamatan",
       "tools": "Alat"
-    },
-    "limitsDesc": "Had panggilan setiap tempoh atau tetingkap bergolek, dikira pada panggilan yang sampai ke pelayan, termasuk yang gagal. Timeout dan had respons melindungi gateway daripada pelayan yang perlahan atau bersaiz berlebihan.",
-    "fixed": {
-      "desc": "Ditetapkan oleh Routerly, tidak boleh dikonfigurasikan di sini.",
-      "maxArgs": {
-        "name": "Argumen",
-        "value": "Paling banyak 100 KB, diperiksa mengikut skema alat"
-      },
-      "inflight": {
-        "name": "Panggilan serentak",
-        "value": "Paling banyak 10 setiap pelayan"
-      },
-      "session": {
-        "name": "Sambungan",
-        "value": "Satu sesi pendek bagi setiap panggilan"
-      },
-      "redirects": {
-        "name": "Pengalihan",
-        "value": "Tidak pernah diikuti"
-      },
-      "network": {
-        "name": "Rangkaian",
-        "value": "Semua alamat dibenarkan (LAN, localhost, link-local)"
-      }
-    },
-    "security": {
-      "desc": "Profil keselamatan (Profil, Keselamatan) memeriksa argumen yang dihantar ke pelayan dan teks yang dikembalikan. Alat di bawah boleh menggunakan profil lain.",
-      "profile": "Profil keselamatan",
-      "none": "Tiada profil",
-      "inherit": "Sama seperti pelayan",
-      "toolProfile": "Profil keselamatan bagi {{name}}",
-      "missing": "Profil ini tidak lagi wujud: panggilan disekat sehingga anda memilih yang lain atau mengosongkannya.",
-      "notApplicable": "Diterapkan: pengesanan suntikan dan peraturan regex pada argumen, peraturan regex pada hasil. Tidak terpakai untuk MCP: semakan semantik, topik dan moderasi (memerlukan model penilai), suntikan arahan prompt (tiada system prompt) dan polisi PII (argumen serta hasil dihantar secara jelas).",
-      "needsProfilesRead": "memerlukan kebenaran profiles:read untuk menukar"
     },
     "catalog": {
       "title": "Katalog",
@@ -4289,7 +4240,8 @@
       "customHint": "Masukkan alamat sendiri.",
       "propose": "Hanya entri yang telah dicapai dan diuji disenaraikan. Untuk mencadangkan yang lain, buka isu pada projek.",
       "applySuggested": "Aktifkan alat yang disyorkan"
-    }
+    },
+    "intro": "Pelayan MCP yang dicapai Routerly bagi pihak pelanggan anda. Hidupkan alat mereka satu persatu, sebagai baca atau tulis; pelanggan mengaksesnya melalui gerbang."
   },
   "mcpGateway": {
     "title": "Gerbang MCP",
@@ -4367,13 +4319,13 @@
       "expiryHint": "Biarkan kosong untuk rahsia yang tidak pernah luput.",
       "narrow": "Hadkan rahsia ini kepada beberapa alat",
       "noTools": "Gateway ini belum mendedahkan sebarang alat.",
-      "limitsHint": "Dihitung hanya untuk rahsia ini; had pelayan juga dikenakan dan yang lebih ketat akan digunakan.",
+      "limitsHint": "Dihitung hanya untuk rahsia ini.",
       "create": "Buat rahsia",
       "shownOnce": "Salin rahsia sekarang. Ia tidak akan dipaparkan lagi: hanya hash yang disimpan, jadi rahsia yang hilang mesti diganti.",
       "done": "Selesai",
       "scopeColumn": "Skop",
       "limitsColumn": "Had (digunakan)",
-      "noLimits": "Tiada had: hanya had pelayan yang terpakai",
+      "noLimits": "Tiada had",
       "edit": "Edit",
       "editTitle": "Rahsia: {{name}}",
       "editSubtitle": "Kelayakan {{snippet}}… bagi gateway \"{{name}}\". Nilainya tidak boleh dipaparkan atau diubah.",

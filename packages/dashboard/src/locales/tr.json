@@ -3337,9 +3337,7 @@
       "cost": "Cost",
       "gateway": "Ağ Geçidi",
       "anonymous": "Anonim",
-      "byUser": "Kişisel belirteç",
-      "security": "Güvenlik: {{request}} / {{response}}",
-      "securityHint": "Güvenlik profili {{profile}}: argümanlar / sonuç"
+      "byUser": "Kişisel belirteç"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3367,11 +3365,6 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
-    },
-    "securityState": {
-      "none": "yok",
-      "passed": "tamam",
-      "blocked": "engellendi"
     }
   },
   "playground": {
@@ -4182,14 +4175,11 @@
     "confirmDelete": "\"{{name}}\" MCP sunucusunu kaldırmak istiyor musunuz? İstemciler araçlarını hemen kaybeder.",
     "toolsOn": "{{total}} içerisinden {{on}} açık",
     "notDiscovered": "Araçlar henüz keşfedilmedi",
-    "noLimit": "Limit yok",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools",
-      "limit": "Çağrı limiti",
-      "security": "Güvenlik profili"
+      "tools": "Tools"
     },
     "state": {
       "enabled": "On",
@@ -4235,50 +4225,11 @@
       "testing": "Test ediliyor...",
       "testOk": "Bağlantı çalışıyor. Sunulan araçlar: {{count}}."
     },
-    "introServers": "Routerly'nin istemcileriniz adına eriştiği MCP sunucuları. Araçlarını okuma veya yazma olarak tek tek açın; istemciler bunlara bir ağ geçidi üzerinden ulaşır.",
     "fromCatalog": "Katalogdan: {{name}}",
-    "noProfile": "Profil yok",
     "sections": {
       "general": "Genel",
       "headers": "Başlıklar",
-      "limits": "Sınırlar ve zamanlama",
-      "fixed": "Sabit değerler",
-      "security": "Güvenlik",
       "tools": "Araçlar"
-    },
-    "limitsDesc": "Dönem veya kayan pencere başına çağrı limiti; sunucuya ulaşan çağrılar üzerinden sayılır, başarısız olanlar dahil. Zaman aşımı ve yanıt üst sınırı, ağ geçidini yavaş veya aşırı büyük sunuculara karşı korur.",
-    "fixed": {
-      "desc": "Routerly tarafından ayarlanır, burada yapılandırılamaz.",
-      "maxArgs": {
-        "name": "Argümanlar",
-        "value": "En fazla 100 KB, aracın şemasına göre doğrulanır"
-      },
-      "inflight": {
-        "name": "Eşzamanlı çağrılar",
-        "value": "Her sunucu için en fazla 10"
-      },
-      "session": {
-        "name": "Bağlantı",
-        "value": "Çağrı başına bir kısa oturum"
-      },
-      "redirects": {
-        "name": "Yönlendirmeler",
-        "value": "Asla takip edilmez"
-      },
-      "network": {
-        "name": "Ağ",
-        "value": "Tüm adreslere izin verilir (LAN, localhost, link-local)"
-      }
-    },
-    "security": {
-      "desc": "Bir güvenlik profili (Profiller, Güvenlik) sunucuya gönderilen argümanları ve sunucunun döndürdüğü metni denetler. Aşağıdaki bir araç farklı bir profil kullanabilir.",
-      "profile": "Güvenlik profili",
-      "none": "Profil yok",
-      "inherit": "Sunucuyla aynı",
-      "toolProfile": "{{name}} için güvenlik profili",
-      "missing": "Bu profil artık mevcut değil: başka bir profil seçene kadar veya profili temizleyene kadar çağrılar engellenir.",
-      "notApplicable": "Uygulanır: enjeksiyon tespiti ve argümanlarda regex kuralları, sonuçta regex kuralları. MCP'ye uygulanmaz: semantik, konu ve moderasyon kontrolleri (bir judge model gerekir), talimatların prompt enjeksiyonu (system prompt yoktur) ve KKB (PII) politikaları (argümanlar ve sonuçlar açık geçer).",
-      "needsProfilesRead": "değiştirmek için profiles:read iznine ihtiyaç duyar"
     },
     "catalog": {
       "title": "Katalog",
@@ -4289,7 +4240,8 @@
       "customHint": "Adresi kendiniz girin.",
       "propose": "Yalnızca erişilip test edilmiş girdiler listelenir. Başka bir sunucu önermek için projede bir issue açın.",
       "applySuggested": "Önerilen araçları etkinleştir"
-    }
+    },
+    "intro": "Routerly'nin istemcileriniz adına eriştiği MCP sunucuları. Araçlarını okuma veya yazma olarak tek tek açın; istemciler bunlara bir ağ geçidi üzerinden ulaşır."
   },
   "mcpGateway": {
     "title": "MCP Ağ Geçidi",
@@ -4367,13 +4319,13 @@
       "expiryHint": "Süresi hiç dolmayacak bir gizli anahtar için boş bırakın.",
       "narrow": "Bu gizli anahtarı bazı araçlarla sınırlayın",
       "noTools": "Geçit henüz araç sunmuyor.",
-      "limitsHint": "Sadece bu gizli değer için sayılır; sunucunun limiti de geçerlidir ve daha kısıtlayıcı olan uygulanır.",
+      "limitsHint": "Sadece bu gizli değer için sayılır.",
       "create": "Gizli oluştur",
       "shownOnce": "Gizli anahtarı şimdi kopyalayın. Bir daha gösterilmeyecek: yalnızca bir hash saklanır; kaybolursa yenilenmesi gerekir.",
       "done": "Tamam",
       "scopeColumn": "Kapsam",
       "limitsColumn": "Limitler (kullanılan)",
-      "noLimits": "Limit yok: yalnızca sunucununki geçerli",
+      "noLimits": "Limit yok",
       "edit": "Düzenle",
       "editTitle": "Gizli değer: {{name}}",
       "editSubtitle": "\"{{name}}\" ağ geçidinin {{snippet}}… kimlik bilgisi. Değeri gösterilemez veya değiştirilemez.",

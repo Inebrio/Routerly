@@ -3337,9 +3337,7 @@
       "cost": "Cost",
       "gateway": "Gateway",
       "anonymous": "Anoniem",
-      "byUser": "Persoonlijk token",
-      "security": "Beveiliging: {{request}} / {{response}}",
-      "securityHint": "Beveiligingsprofiel {{profile}}: argumenten / resultaat"
+      "byUser": "Persoonlijk token"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3367,11 +3365,6 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
-    },
-    "securityState": {
-      "none": "geen",
-      "passed": "ok",
-      "blocked": "geblokkeerd"
     }
   },
   "playground": {
@@ -4182,14 +4175,11 @@
     "confirmDelete": "MCP-server \"{{name}}\" verwijderen? Clients verliezen direct toegang tot deze tools.",
     "toolsOn": "{{on}} van {{total}} aan",
     "notDiscovered": "Tools nog niet ontdekt",
-    "noLimit": "Geen limiet",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools",
-      "limit": "Oproepenlimiet",
-      "security": "Beveiligingsprofiel"
+      "tools": "Tools"
     },
     "state": {
       "enabled": "On",
@@ -4235,50 +4225,11 @@
       "testing": "Testen...",
       "testOk": "De verbinding werkt. Aangeboden tools: {{count}}."
     },
-    "introServers": "De MCP-servers die Routerly namens je cliënten bereikt. Schakel hun tools één voor één in als lees- of schrijftoegang; cliënten bereiken ze via een gateway.",
     "fromCatalog": "Uit de catalogus: {{name}}",
-    "noProfile": "Geen profiel",
     "sections": {
       "general": "Algemeen",
       "headers": "Headers",
-      "limits": "Limieten en timing",
-      "fixed": "Vaste waarden",
-      "security": "Beveiliging",
       "tools": "Tools"
-    },
-    "limitsDesc": "Limiet op aanroepen per periode of rollend venster, geteld op de aanroepen die de server bereiken, inclusief mislukte. Timeout en responslimiet beschermen de gateway tegen trage of te grote servers.",
-    "fixed": {
-      "desc": "Ingesteld door Routerly, hier niet aan te passen.",
-      "maxArgs": {
-        "name": "Argumenten",
-        "value": "Maximaal 100 KB, gecontroleerd aan de hand van het schema van de tool"
-      },
-      "inflight": {
-        "name": "Gelijktijdige oproepen",
-        "value": "Maximaal 10 per server"
-      },
-      "session": {
-        "name": "Verbinding",
-        "value": "Eén korte sessie per oproep"
-      },
-      "redirects": {
-        "name": "Redirects",
-        "value": "Nooit gevolgd"
-      },
-      "network": {
-        "name": "Netwerk",
-        "value": "Alle adressen toegestaan (LAN, localhost, link-local)"
-      }
-    },
-    "security": {
-      "desc": "Een beveiligingsprofiel (Profielen, Beveiliging) controleert de argumenten die naar de server worden gestuurd en de tekst die deze teruggeeft. Een tool hieronder kan een ander profiel gebruiken.",
-      "profile": "Beveiligingsprofiel",
-      "none": "Geen profiel",
-      "inherit": "Zelfde als de server",
-      "toolProfile": "Beveiligingsprofiel van {{name}}",
-      "missing": "Dit profiel bestaat niet meer: oproepen worden geblokkeerd totdat je een ander kiest of het verwijdert.",
-      "notApplicable": "Toegepast: injectiedetectie en regex-regels op de argumenten, regex-regels op het resultaat. Niet van toepassing op MCP: semantische, onderwerp- en moderatiecontroles (deze vereisen een judge model), promptinjectie van instructies (er is geen systeem prompt) en PII-beleid (argumenten en resultaten worden onversleuteld doorgegeven).",
-      "needsProfilesRead": "heeft de profiles:read-permissie nodig om te wijzigen"
     },
     "catalog": {
       "title": "Catalogus",
@@ -4289,7 +4240,8 @@
       "customHint": "Voer zelf het adres in.",
       "propose": "Er worden alleen vermeldingen getoond die bereikbaar en getest zijn. Wil je er een ander voorstellen, open dan een issue in het project.",
       "applySuggested": "Schakel de voorgestelde tools in"
-    }
+    },
+    "intro": "De MCP-servers die Routerly namens je cliënten bereikt. Schakel hun tools één voor één in als lees- of schrijftoegang; cliënten bereiken ze via een gateway."
   },
   "mcpGateway": {
     "title": "MCP Gateway",
@@ -4367,13 +4319,13 @@
       "expiryHint": "Laat leeg voor een geheim dat nooit verloopt.",
       "narrow": "Beperk dit geheim tot bepaalde tools",
       "noTools": "De gateway biedt nog geen tools aan.",
-      "limitsHint": "Telt alleen voor dit geheim; de limiet van de server geldt ook en de strengere limiet heeft voorrang.",
+      "limitsHint": "Telt alleen voor dit geheim.",
       "create": "Geheim aanmaken",
       "shownOnce": "Kopieer het geheim nu. Het wordt niet opnieuw weergegeven: er wordt alleen een hash opgeslagen, dus een verloren geheim moet worden vervangen.",
       "done": "Klaar",
       "scopeColumn": "Bereik",
       "limitsColumn": "Limieten (gebruikt)",
-      "noLimits": "Geen limiet: alleen die van de server geldt",
+      "noLimits": "Geen limiet",
       "edit": "Bewerken",
       "editTitle": "Secret: {{name}}",
       "editSubtitle": "Referentie {{snippet}}… van de gateway \"{{name}}\". De waarde kan niet worden getoond of gewijzigd.",

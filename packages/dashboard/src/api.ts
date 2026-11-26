@@ -1619,11 +1619,9 @@ export interface McpServerBody {
   enabled?: boolean;
   /** A null value keeps the stored value of that header; names not listed are removed. */
   headers?: Record<string, string | null>;
-  tools?: Record<string, { enabled: boolean; scope: 'read' | 'write'; securityProfileId?: string | null }>;
-  limits?: Limit[];
+  tools?: Record<string, { enabled: boolean; scope: 'read' | 'write' }>;
   timeoutMs?: number;
   maxResponseBytes?: number;
-  securityProfileId?: string | null;
   catalogId?: string;
 }
 

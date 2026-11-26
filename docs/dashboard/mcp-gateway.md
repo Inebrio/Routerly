@@ -11,7 +11,7 @@ Creating, editing, turning on/off, deleting, revoking, discovering and testing n
 
 ## Gateways tab
 
-Table: name and identifier, endpoint, **access** (*With secrets* or *Open*: the open badge is a text with a warning icon, not only a colour), state, how many tools and servers it exposes, how many secrets. Visible **Edit**, **Turn on/off**, **Delete** buttons (**View** only without `mcpgw:manage`); the row opens the gateway.
+Both lists filter by name, sort by name and page, like the Provider lists. Table: name and identifier, endpoint, **access** (*With secrets* or *Open*: the open badge is a text with a warning icon, not only a colour), state, how many tools and servers it exposes, how many secrets. Visible **Edit**, **Turn on/off**, **Delete** buttons (**View** only without `mcpgw:manage`); the row opens the gateway.
 
 ## Gateway page (`/dashboard/mcp/gateways/<id>`)
 
@@ -27,12 +27,12 @@ The secret creation page shows the value **once**, with the wiring for the clien
 
 ## Connected servers tab
 
-Table: name and identifier (with *From the catalog: …*), URL, state, tools on, security profile, calls limit. **Add MCP server** opens the **catalog** (verified entries as tiles with *Verified on <date>*, plus *Another server*); picking one pre-fills name, an identifier (a suffix is proposed when taken), URL, the headers to fill with how to get each value, and the suggested limit. The same entry can be added several times.
+Table: name and identifier (with *From the catalog: …*), URL, state, tools on. **Add MCP server** opens the **catalog** (verified entries as tiles with *Verified on <date>*, plus *Another server*); picking one pre-fills name, an identifier (a suffix is proposed when taken), URL, the headers to fill with how to get each value. The same entry can be added several times.
 
 ## Server page (`/dashboard/mcp/servers/<id>`)
 
-Sections always visible: **General**, **Headers** (values write-only, shown as *Stored*), **Limits and timing** (calls limit editor, timeout, response cap), **Fixed values** (read-only: arguments 100 KB, 10 concurrent calls, one session per call, redirects never followed, network), **Security** (profile; policies that do and do not apply to MCP), **Tools** (Off / Read / Write per tool, profile per tool, **Test connection**, **Discover tools**, **Switch on the suggested tools** for catalog servers). Without `profiles:read` the profile is shown read-only with the reason.
+Sections: **General** (timeout and response cap under **Advanced settings**, closed), **Headers** (values write-only, shown as *Stored*), **Tools** (Off / Read / Write per tool, **Test connection**, **Discover tools**, **Switch on the suggested tools** for catalog servers). A server has no limits and no security profile: limits belong to gateway secrets.
 
 ## Usage
 
-MCP calls are rows of the Calls list marked **MCP** with the gateway, the tool and the caller (secret name, *Personal token*, or **Anonymous**), and the outcome of the security checks. Filter **MCP** in the Caller filter.
+MCP calls are rows of the Calls list marked **MCP** with the gateway, the tool and the caller (secret name, *Personal token*, or **Anonymous**). Filter **MCP** in the Caller filter.

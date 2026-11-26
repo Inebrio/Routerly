@@ -3337,9 +3337,7 @@
       "cost": "Cost",
       "gateway": "Gateway",
       "anonymous": "Anonym",
-      "byUser": "Personlig token",
-      "security": "Sikkerhet: {{request}} / {{response}}",
-      "securityHint": "Sikkerhetsprofil {{profile}}: argumenter / resultat"
+      "byUser": "Personlig token"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3367,11 +3365,6 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
-    },
-    "securityState": {
-      "none": "ingen",
-      "passed": "ok",
-      "blocked": "blokkert"
     }
   },
   "playground": {
@@ -4182,14 +4175,11 @@
     "confirmDelete": "Fjern MCP-serveren \"{{name}}\"? Klienter mister tilgang til verktøyene umiddelbart.",
     "toolsOn": "{{on}} av {{total}} på",
     "notDiscovered": "Verktøy ikke oppdaget ennå",
-    "noLimit": "Ingen grense",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools",
-      "limit": "Kallgrense",
-      "security": "Sikkerhetsprofil"
+      "tools": "Tools"
     },
     "state": {
       "enabled": "On",
@@ -4235,50 +4225,11 @@
       "testing": "Tester...",
       "testOk": "Tilkoblingen fungerer. Tilgjengelige verktøy: {{count}}."
     },
-    "introServers": "MCP-serverne som Routerly når på vegne av klientene dine. Slå på verktøyene deres én etter én som lese- eller skrivetilgang; klientene får tilgang til dem via en gateway.",
     "fromCatalog": "Fra katalogen: {{name}}",
-    "noProfile": "Ingen profil",
     "sections": {
       "general": "Generelt",
       "headers": "Headere",
-      "limits": "Begrensninger og tidsinnstillinger",
-      "fixed": "Faste verdier",
-      "security": "Sikkerhet",
       "tools": "Verktøy"
-    },
-    "limitsDesc": "Grense for antall kall per periode eller rullerende vindu, talt på kallene som når serveren, inkludert mislykkede. Tidsavbrudd og responsgrense beskytter gatewayen mot trege eller overdimensjonerte servere.",
-    "fixed": {
-      "desc": "Angitt av Routerly, ikke konfigurerbart her.",
-      "maxArgs": {
-        "name": "Argumenter",
-        "value": "Maks 100 KB, sjekkes mot verktøyets skjema"
-      },
-      "inflight": {
-        "name": "Samtidige kall",
-        "value": "Maks 10 per server"
-      },
-      "session": {
-        "name": "Tilkobling",
-        "value": "Én kort tilkobling per kall"
-      },
-      "redirects": {
-        "name": "Omdirigeringer",
-        "value": "Følger aldri"
-      },
-      "network": {
-        "name": "Nettverk",
-        "value": "Alle adresser tillatt (LAN, localhost, link-local)"
-      }
-    },
-    "security": {
-      "desc": "En sikkerhetsprofil (Profiler, Sikkerhet) sjekker argumentene som sendes til serveren og teksten den returnerer. Et verktøy nedenfor kan bruke en annen profil.",
-      "profile": "Sikkerhetsprofil",
-      "none": "Ingen profil",
-      "inherit": "Samme som serveren",
-      "toolProfile": "Sikkerhetsprofil for {{name}}",
-      "missing": "Denne profilen finnes ikke lenger: anrop blokkeres til du velger en annen eller fjerner den.",
-      "notApplicable": "Gjelder: injeksjonsdeteksjon og regex-regler på argumentene, regex-regler på resultatet. Gjelder ikke for MCP: semantiske, emne- og moderasjonskontroller (de krever en dommermodell), promptinjeksjon av instruksjoner (det finnes ingen systemprompt) og PII-policyer (argumenter og resultater går i klartekst).",
-      "needsProfilesRead": "krever tillatelsen profiles:read for å endre"
     },
     "catalog": {
       "title": "Katalog",
@@ -4289,7 +4240,8 @@
       "customHint": "Skriv inn adressen selv.",
       "propose": "Bare oppføringer som ble nådd og testet er listet. For å foreslå en annen, åpne en issue i prosjektet.",
       "applySuggested": "Slå på de foreslåtte verktøyene"
-    }
+    },
+    "intro": "MCP-serverne som Routerly når på vegne av klientene dine. Slå på verktøyene deres én etter én som lese- eller skrivetilgang; klientene får tilgang til dem via en gateway."
   },
   "mcpGateway": {
     "title": "MCP-gateway",
@@ -4367,13 +4319,13 @@
       "expiryHint": "La stå tomt for en hemmelighet som aldri utløper.",
       "narrow": "Begrens denne hemmeligheten til noen verktøy",
       "noTools": "Gatewayen eksponerer ingen verktøy ennå.",
-      "limitsHint": "Telles kun for denne hemmeligheten; serverens grense gjelder også, og den strengeste av dem gjelder.",
+      "limitsHint": "Telles kun for denne hemmeligheten.",
       "create": "Opprett hemmelighet",
       "shownOnce": "Kopier hemmeligheten nå. Den vises ikke igjen: bare en hash lagres, så en tapt hemmelighet må erstattes.",
       "done": "Ferdig",
       "scopeColumn": "Omfang",
       "limitsColumn": "Grenser (brukt)",
-      "noLimits": "Ingen grense: bare serverens gjelder",
+      "noLimits": "Ingen grense",
       "edit": "Rediger",
       "editTitle": "Hemmelighet: {{name}}",
       "editSubtitle": "Legitimasjon {{snippet}}… for gatewayen \"{{name}}\". Verdien kan ikke vises eller endres.",

@@ -16,9 +16,8 @@ const mDelete = vi.mocked(deleteMcpServer as (...a: unknown[]) => Promise<unknow
 
 const server = {
   id: 'files', label: 'Files', url: 'https://mcp.example.com/mcp', enabled: true, headerNames: ['Authorization'],
-  securityProfileId: null, timeoutMs: 30000, maxResponseBytes: 1e6, createdAt: 'x',
+  timeoutMs: 30000, maxResponseBytes: 1e6, createdAt: 'x',
   tools: { read_file: { enabled: true, scope: 'read' } },
-  limits: [{ metric: 'calls', windowType: 'period', period: 'hourly', value: 2 }],
   discovered: { at: 'x', tools: [{ name: 'read_file', description: 'Read a file', inputSchema: {} }, { name: 'delete_file', inputSchema: {} }] },
 };
 
@@ -34,12 +33,13 @@ beforeEach(() => {
 });
 
 describe('McpServersTab', () => {
-  it('lists servers with state, tools on and the calls limit, never header values', async () => {
+  it('lists servers with state and tools on, never header values or an unresolved text key', async () => {
     renderPage();
     expect(await screen.findByText('Files')).toBeInTheDocument();
     expect(screen.getByText('1 of 2 on')).toBeInTheDocument();
     expect(screen.getByText('https://mcp.example.com/mcp')).toBeInTheDocument();
-    expect(screen.getByText(/2 calls/)).toBeInTheDocument();
+    expect(screen.queryByText(/mcpServers\./)).toBeNull();
+    expect(screen.queryByRole('columnheader', { name: /limit|security/i })).toBeNull();
   });
 
   it('every row action is a visible labelled control; edit and add lead to their own page (no row menu)', async () => {
@@ -50,6 +50,20 @@ describe('McpServersTab', () => {
     expect(screen.getByRole('button', { name: 'Delete Files' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Add MCP server/ })).toHaveAttribute('href', '/dashboard/mcp/servers/new');
     expect(screen.queryByRole('menu')).toBeNull();
+  });
+
+  it('filters by name or address and sorts by name, like the Provider lists', async () => {
+    mGet.mockResolvedValue([server, { ...server, id: 'wiki', label: 'Alpha', url: 'https://wiki.example.com/mcp' }]);
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Files');
+    expect(screen.getAllByRole('row')[1]).toHaveTextContent('Alpha');
+    await user.click(screen.getByRole('button', { name: 'Server' }));
+    expect(screen.getAllByRole('row')[1]).toHaveTextContent('Files');
+    await user.type(screen.getByRole('searchbox'), 'wiki.example');
+    expect(screen.queryByText('Files')).toBeNull();
+    await user.type(screen.getByRole('searchbox'), 'zzz');
+    expect(screen.getByText('No results')).toBeInTheDocument();
   });
 
   it('turns a server off from its row and shows the new state', async () => {

@@ -3337,9 +3337,7 @@
       "cost": "Cost",
       "gateway": "Brána",
       "anonymous": "Anonymný",
-      "byUser": "Osobný token",
-      "security": "Bezpečnosť: {{request}} / {{response}}",
-      "securityHint": "Bezpečnostný profil {{profile}}: argumenty / výsledok"
+      "byUser": "Osobný token"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3367,11 +3365,6 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
-    },
-    "securityState": {
-      "none": "žiadne",
-      "passed": "ok",
-      "blocked": "zablokované"
     }
   },
   "playground": {
@@ -4182,14 +4175,11 @@
     "confirmDelete": "Odstrániť MCP server \"{{name}}\"? Klienti okamžite stratia jeho nástroje.",
     "toolsOn": "{{on}} z {{total}} zapnutých",
     "notDiscovered": "Nástroje ešte neboli zistené",
-    "noLimit": "Bez limitu",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools",
-      "limit": "Limit hovorov",
-      "security": "Bezpečnostný profil"
+      "tools": "Tools"
     },
     "state": {
       "enabled": "On",
@@ -4235,50 +4225,11 @@
       "testing": "Testovanie...",
       "testOk": "Pripojenie funguje. Ponúkané nástroje: {{count}}."
     },
-    "introServers": "MCP servery, ku ktorým Routerly pristupuje v mene vašich klientov. Prepnite ich nástroje jednotlivo na čítanie alebo zápis; klienti k nim pristupujú cez bránu.",
     "fromCatalog": "Z katalógu: {{name}}",
-    "noProfile": "Bez profilu",
     "sections": {
       "general": "Všeobecné",
       "headers": "Hlavičky",
-      "limits": "Limity a časovanie",
-      "fixed": "Pevné hodnoty",
-      "security": "Bezpečnosť",
       "tools": "Nástroje"
-    },
-    "limitsDesc": "Limit volaní na obdobie alebo posuvné okno, počítané z volaní, ktoré dosiahnu server, vrátane neúspešných. Časový limit a limit odpovede chránia bránu pred pomalými alebo príliš veľkými servermi.",
-    "fixed": {
-      "desc": "Nastavené Routerly, tu sa nedajú upravovať.",
-      "maxArgs": {
-        "name": "Argumenty",
-        "value": "Najviac 100 KB, kontrolované podľa schémy nástroja"
-      },
-      "inflight": {
-        "name": "Súbežné volania",
-        "value": "Najviac 10 na server"
-      },
-      "session": {
-        "name": "Pripojenie",
-        "value": "Jedno krátke pripojenie na volanie"
-      },
-      "redirects": {
-        "name": "Presmerovania",
-        "value": "Nikdy sa nesledujú"
-      },
-      "network": {
-        "name": "Sieť",
-        "value": "Všetky adresy povolené (LAN, localhost, link-local)"
-      }
-    },
-    "security": {
-      "desc": "Bezpečnostný profil (Profily, Bezpečnosť) kontroluje argumenty odosielané serveru a text, ktorý vracia. Nástroj nižšie môže používať iný profil.",
-      "profile": "Bezpečnostný profil",
-      "none": "Žiadny profil",
-      "inherit": "Rovnaký ako server",
-      "toolProfile": "Bezpečnostný profil pre {{name}}",
-      "missing": "Tento profil už neexistuje: volania sú zablokované, kým nevyberiete iný alebo ho nevymažete.",
-      "notApplicable": "Platí: detekcia injekcií a regex pravidlá na argumentoch, regex pravidlá na výsledku. Nepoužíva sa na MCP: sémantické, tematické a moderovacie kontroly (vyžadujú hodnotiaci model), prompt injection inštrukcií (neexistuje systémový prompt) a PII politiky (argumenty a výsledky prechádzajú v čitateľnej forme).",
-      "needsProfilesRead": "na zmenu vyžaduje povolenie profiles:read"
     },
     "catalog": {
       "title": "Katalóg",
@@ -4289,7 +4240,8 @@
       "customHint": "Zadajte adresu manuálne.",
       "propose": "Zoznam obsahuje len záznamy, ktoré boli dosiahnuté a otestované. Ak chcete navrhnúť ďalší, otvorte issue v projekte.",
       "applySuggested": "Zapnúť navrhované nástroje"
-    }
+    },
+    "intro": "MCP servery, ku ktorým Routerly pristupuje v mene vašich klientov. Prepnite ich nástroje jednotlivo na čítanie alebo zápis; klienti k nim pristupujú cez bránu."
   },
   "mcpGateway": {
     "title": "MCP brána",
@@ -4367,13 +4319,13 @@
       "expiryHint": "Nechajte prázdne pre tajný kľúč, ktorý nikdy nevyprší.",
       "narrow": "Obmedziť tento tajný kľúč na niektoré nástroje",
       "noTools": "Brána ešte neponúka žiadne nástroje.",
-      "limitsHint": "Počíta sa iba pre tento tajný kľúč; platí aj limit servera a rozhoduje prísnejší.",
+      "limitsHint": "Počíta sa iba pre tento tajný kľúč.",
       "create": "Vytvoriť tajný kľúč",
       "shownOnce": "Skopírujte tajný kľúč teraz. Nebude zobrazený znova: uložený je len jeho hash, takže v prípade straty ho treba nahradiť.",
       "done": "Hotovo",
       "scopeColumn": "Rozsah",
       "limitsColumn": "Limity (použité)",
-      "noLimits": "Bez limitu: platí iba limit servera",
+      "noLimits": "Bez limitu",
       "edit": "Upraviť",
       "editTitle": "Tajný údaj: {{name}}",
       "editSubtitle": "Poverenie {{snippet}}… brány \"{{name}}\". Jeho hodnotu nie je možné zobraziť ani zmeniť.",

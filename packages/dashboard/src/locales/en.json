@@ -3337,9 +3337,7 @@
       "cost": "Cost",
       "gateway": "Gateway",
       "anonymous": "Anonymous",
-      "byUser": "Personal token",
-      "security": "Security: {{request}} / {{response}}",
-      "securityHint": "Security profile {{profile}}: arguments / result"
+      "byUser": "Personal token"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3367,11 +3365,6 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
-    },
-    "securityState": {
-      "none": "none",
-      "passed": "ok",
-      "blocked": "blocked"
     }
   },
   "playground": {
@@ -4182,14 +4175,11 @@
     "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
     "toolsOn": "{{on}} of {{total}} on",
     "notDiscovered": "Tools not discovered yet",
-    "noLimit": "No limit",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools",
-      "limit": "Calls limit",
-      "security": "Security profile"
+      "tools": "Tools"
     },
     "state": {
       "enabled": "On",
@@ -4235,50 +4225,11 @@
       "testing": "Testing...",
       "testOk": "The connection works. Tools offered: {{count}}."
     },
-    "introServers": "The MCP servers Routerly reaches on behalf of your clients. Switch their tools on one by one, as read or write; clients reach them through a gateway.",
     "fromCatalog": "From the catalog: {{name}}",
-    "noProfile": "No profile",
     "sections": {
       "general": "General",
       "headers": "Headers",
-      "limits": "Limits and timing",
-      "fixed": "Fixed values",
-      "security": "Security",
       "tools": "Tools"
-    },
-    "limitsDesc": "Calls limit per period or rolling window, counted on the calls that reach the server, failed ones included. Timeout and response cap protect the gateway from slow or oversized servers.",
-    "fixed": {
-      "desc": "Set by Routerly, not configurable here.",
-      "maxArgs": {
-        "name": "Arguments",
-        "value": "At most 100 KB, checked against the tool's schema"
-      },
-      "inflight": {
-        "name": "Concurrent calls",
-        "value": "At most 10 per server"
-      },
-      "session": {
-        "name": "Connection",
-        "value": "One short session per call"
-      },
-      "redirects": {
-        "name": "Redirects",
-        "value": "Never followed"
-      },
-      "network": {
-        "name": "Network",
-        "value": "All addresses allowed (LAN, localhost, link-local)"
-      }
-    },
-    "security": {
-      "desc": "A security profile (Profiles, Security) checks the arguments sent to the server and the text it returns. A tool below can use another profile.",
-      "profile": "Security profile",
-      "none": "No profile",
-      "inherit": "Same as the server",
-      "toolProfile": "Security profile of {{name}}",
-      "missing": "This profile no longer exists: calls are blocked until you pick another or clear it.",
-      "notApplicable": "Applies: injection detection and regex rules on the arguments, regex rules on the result. Does not apply to MCP: semantic, topic and moderation checks (they need a judge model), prompt injection of instructions (there is no system prompt) and PII policies (arguments and results pass in clear).",
-      "needsProfilesRead": "needs the profiles:read permission to change"
     },
     "catalog": {
       "title": "Catalog",
@@ -4289,7 +4240,8 @@
       "customHint": "Enter the address yourself.",
       "propose": "Only entries that were reached and tested are listed. To propose another one, open an issue on the project.",
       "applySuggested": "Switch on the suggested tools"
-    }
+    },
+    "intro": "The MCP servers Routerly reaches on behalf of your clients. Switch their tools on one by one, as read or write; clients reach them through a gateway."
   },
   "mcpGateway": {
     "title": "MCP Gateway",
@@ -4367,13 +4319,13 @@
       "expiryHint": "Leave empty for a secret that never expires.",
       "narrow": "Limit this secret to some tools",
       "noTools": "The gateway exposes no tools yet.",
-      "limitsHint": "Counted for this secret only; the limit of the server also applies and the tighter one wins.",
+      "limitsHint": "Counted for this secret only.",
       "create": "Create secret",
       "shownOnce": "Copy the secret now. It will not be shown again: only a hash is stored, so a lost secret must be replaced.",
       "done": "Done",
       "scopeColumn": "Scope",
       "limitsColumn": "Limits (used)",
-      "noLimits": "No limit: only the server's applies",
+      "noLimits": "No limit",
       "edit": "Edit",
       "editTitle": "Secret: {{name}}",
       "editSubtitle": "Credential {{snippet}}… of the gateway \"{{name}}\". Its value cannot be shown or changed.",

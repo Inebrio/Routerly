@@ -3,11 +3,11 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 
-vi.mock('../api', () => ({ getMcpServer: vi.fn(), getMcpServers: vi.fn(), getMcpCatalog: vi.fn(), getProfiles: vi.fn(), testMcpServer: vi.fn(), createMcpServer: vi.fn(), updateMcpServer: vi.fn(), discoverMcpServer: vi.fn() }));
+vi.mock('../api', () => ({ getMcpServer: vi.fn(), getMcpServers: vi.fn(), getMcpCatalog: vi.fn(), testMcpServer: vi.fn(), createMcpServer: vi.fn(), updateMcpServer: vi.fn(), discoverMcpServer: vi.fn() }));
 vi.mock('../AuthContext', () => ({ useAuth: vi.fn() }));
 
 import { McpServerFormPage } from './McpServerFormPage';
-import { getMcpServer, getMcpServers, getMcpCatalog, getProfiles, testMcpServer, createMcpServer, updateMcpServer, discoverMcpServer } from '../api';
+import { getMcpServer, getMcpServers, getMcpCatalog, testMcpServer, createMcpServer, updateMcpServer, discoverMcpServer } from '../api';
 import { useAuth } from '../AuthContext';
 
 const mGet = vi.mocked(getMcpServer as (...a: unknown[]) => Promise<unknown>);
@@ -16,7 +16,6 @@ const mUpdate = vi.mocked(updateMcpServer as (...a: unknown[]) => Promise<unknow
 const mDiscover = vi.mocked(discoverMcpServer as (...a: unknown[]) => Promise<unknown>);
 const mServers = vi.mocked(getMcpServers as () => Promise<unknown>);
 const mCatalog = vi.mocked(getMcpCatalog as () => Promise<unknown>);
-const mProfiles = vi.mocked(getProfiles as (...a: unknown[]) => Promise<unknown>);
 const mTest = vi.mocked(testMcpServer as (...a: unknown[]) => Promise<unknown>);
 
 const entry = {
@@ -27,7 +26,7 @@ const entry = {
 
 const server = {
   id: 'files', label: 'Files', url: 'https://mcp.example.com/mcp', enabled: true, headerNames: ['Authorization'],
-  securityProfileId: null, timeoutMs: 30000, maxResponseBytes: 1e6, createdAt: 'x',
+  timeoutMs: 30000, maxResponseBytes: 1e6, createdAt: 'x',
   tools: { read_file: { enabled: true, scope: 'read' } },
   discovered: { at: 'x', tools: [{ name: 'read_file', description: 'Read a file', inputSchema: {} }, { name: 'delete_file', inputSchema: {} }] },
 };
@@ -51,7 +50,6 @@ beforeEach(() => {
   mGet.mockResolvedValue(server);
   mServers.mockResolvedValue([server]);
   mCatalog.mockResolvedValue([entry]);
-  mProfiles.mockResolvedValue([{ id: 'strict', kind: 'security', label: 'Strict', builtin: false }]);
   setAuth(['mcpgw:read', 'mcpgw:manage']);
 });
 
@@ -70,7 +68,7 @@ describe('McpServerFormPage', () => {
     expect(screen.queryByRole('button', { name: /Discover tools/ })).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/dashboard/mcp/servers/new-one'));
-    expect(mCreate.mock.calls[0]![0]).toMatchObject({ id: 'new-one', label: 'New', url: 'https://x.example.com/mcp', headers: { Authorization: 'Bearer abc' }, tools: {}, limits: [] });
+    expect(mCreate.mock.calls[0]![0]).toMatchObject({ id: 'new-one', label: 'New', url: 'https://x.example.com/mcp', headers: { Authorization: 'Bearer abc' }, tools: {} });
     expect(screen.queryByText('Unsaved Changes')).toBeNull();
   });
 
@@ -143,31 +141,15 @@ describe('McpServerFormPage', () => {
     expect(mCreate.mock.calls[0]![0]).toMatchObject({ id: 'context7-2', catalogId: 'context7', headers: {} });
   });
 
-  it('the page shows the fixed values read-only, and no allow-private-network option exists', async () => {
-    renderAt('/dashboard/mcp/servers/files');
-    expect(await screen.findByText('At most 10 per server')).toBeInTheDocument();
-    expect(screen.getByText(/All addresses allowed/)).toBeInTheDocument();
-    expect(screen.queryByText(/Allow private network/i)).toBeNull();
-  });
-
-  it('security profile: server-level and per-tool profile are saved; clearing sends null', async () => {
-    setAuth(['mcpgw:read', 'mcpgw:manage', 'profiles:read']);
-    mGet.mockResolvedValue({ ...server, securityProfileId: 'strict' });
-    mUpdate.mockResolvedValue(server);
+  it('has no limit and no security profile section; timeout and response cap sit under Advanced settings, closed', async () => {
     const user = userEvent.setup();
     renderAt('/dashboard/mcp/servers/files');
-    expect(await screen.findByText('Strict')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Save' }));
-    await screen.findByText('LIST PAGE');
-    expect(mUpdate.mock.calls[0]![1]).toMatchObject({ securityProfileId: 'strict' });
-  });
-
-  it('without profiles:read the profile is shown read-only with the reason, and the form still works', async () => {
-    mProfiles.mockClear();
-    renderAt('/dashboard/mcp/servers/files');
     await screen.findByRole('heading', { name: 'MCP server: Files' });
-    expect(screen.getAllByText(/needs the profiles:read permission/).length).toBeGreaterThan(0);
-    expect(mProfiles).not.toHaveBeenCalled();
+    expect(screen.queryByText(/limit|security profile|fixed values/i)).toBeNull();
+    expect(screen.queryByLabelText(/Timeout/)).toBeNull();
+    await user.click(screen.getByRole('button', { name: /Advanced settings/ }));
+    expect(screen.getByLabelText(/Timeout/)).toHaveValue(30);
+    expect(screen.getByLabelText(/Response cap/)).toHaveValue(1000);
   });
 
   it('test connection reports the result without saving', async () => {
