@@ -60,18 +60,20 @@ A demo shows the decision-model ranking algorithm working on real traffic. The c
 ```bash
 # language of the instance: every user without a personal choice opens in Italian
 routerly service configure --default-language it
+# Model ids are `<connection name at creation>/<model>`, so the demo connection is added with its final name:
+# the decision model is `TypeSafe AI – modelli decisionali/jev-latest` (en dash, quote it in the shell).
 # A connection added from the catalog already holds `jev-latest` (disabled, new): enable it, do not import it again.
-# Model ids take the connection name at creation (`typesafe/jev-latest`), so add with the default name and rename after.
-# Already there? Skip the `add` and the rename.
+# Already there? Skip the `add` (`routerly model list` shows the id to use).
+JEV="TypeSafe AI – modelli decisionali/jev-latest"
 if ! routerly connections list --json | grep -q '"typesafe"'; then
-  routerly connections add --provider-id typesafe --api-key "$TYPESAFE_API_KEY"
-  routerly connections edit typesafe --label "TypeSafe AI – modelli decisionali"   # the model id does not change
+  routerly connections add --provider-id typesafe --label "TypeSafe AI – modelli decisionali" --api-key "$TYPESAFE_API_KEY"
 fi
-routerly model enable typesafe/jev-latest
-routerly model test typesafe/jev-latest                   # must answer ok (type decision); on error do not go on
+routerly model enable "$JEV"
+routerly model test "$JEV"                                # must answer ok (type decision); on error do not go on
 
 routerly router create --name demo-modello-decisionale    # prints the router token once: keep it for the requests
 # five real chat models of the instance (`routerly model list`); swap an id the instance does not have
+routerly model enable openai/gpt-5-mini
 for m in openai/gpt-5-nano openai/gpt-5-mini anthropic/claude-haiku-4-5 deepseek/deepseek-chat gemini/gemini-3.5-flash; do
   routerly router model add demo-modello-decisionale "$m"
 done
@@ -79,7 +81,7 @@ done
 for p in cheapest capability context health performance; do
   routerly router routing policy enable demo-modello-decisionale "$p"
 done
-routerly router routing update demo-modello-decisionale --ranking-algorithm decision-model --ranking-model typesafe/jev-latest
+routerly router routing update demo-modello-decisionale --ranking-algorithm decision-model --ranking-model "$JEV"
 ```
 
 There is no fallback decision model: TypeSafe publishes one verified decision model (`jev-latest`), so the fallback is the default ranking algorithm (the request is served and the trace says so). Send a few real requests and open one in Usage: the trace shows the ranking decided by the model, its confidence, latency and tokens. The decision cost appears as routing cost in the reports.
