@@ -600,7 +600,6 @@ export const updateRouter = (id: string, data: {
   notifications?: { channels: string[] } | null;
   traceContent?: boolean;
   moderationFallback?: boolean;
-  honorRequestedModel?: boolean;
   keepModelInToolLoop?: boolean;
   callConfig?: CallConfig;
   privacyRequirements?: PrivacyRequirements | null;
@@ -1609,8 +1608,8 @@ export function setPlaygroundDebugLayout(layout: PlaygroundDebugLayout): void {
 }
 
 // ── MCP servers (gateway) ────────────────────────────────────────────────────
-import type { McpServerView } from '@routerly/shared';
-export type { McpServerView };
+import type { McpServerView, McpGatewayView, McpGatewaySecretView, McpCatalogEntry, McpGatewayAccess } from '@routerly/shared';
+export type { McpServerView, McpGatewayView, McpGatewaySecretView, McpCatalogEntry, McpGatewayAccess };
 
 export interface McpServerBody {
   id?: string;
@@ -1620,9 +1619,9 @@ export interface McpServerBody {
   /** A null value keeps the stored value of that header; names not listed are removed. */
   headers?: Record<string, string | null>;
   tools?: Record<string, { enabled: boolean; scope: 'read' | 'write' }>;
-  limits?: Limit[];
   timeoutMs?: number;
-  allowPrivateNetwork?: boolean;
+  maxResponseBytes?: number;
+  catalogId?: string;
 }
 
 export const getMcpServers = () => request<McpServerView[]>('/mcp-servers');
@@ -1635,3 +1634,37 @@ export const deleteMcpServer = (id: string) =>
   request<void>(`/mcp-servers/${encodeURIComponent(id)}`, { method: 'DELETE' });
 export const discoverMcpServer = (id: string) =>
   request<McpServerView>(`/mcp-servers/${encodeURIComponent(id)}/discover`, { method: 'POST' });
+export const testMcpServer = (id: string) =>
+  request<{ ok: boolean; tools: string[] }>(`/mcp-servers/${encodeURIComponent(id)}/test`, { method: 'POST' });
+
+// ── MCP gateways, their secrets and the server catalog ───────────────────────
+export interface McpGatewayBody {
+  id?: string;
+  label?: string;
+  enabled?: boolean;
+  access?: McpGatewayAccess;
+  /** Needed (true) to switch to open access: the operator confirms the risk. */
+  confirmOpen?: boolean;
+  exposes?: Record<string, string[]>;
+}
+export interface McpSecretBody {
+  name?: string;
+  expiresAt?: string | null;
+  scope?: Record<string, string[]> | null;
+  limits?: Limit[];
+}
+const gw = (id: string) => `/mcp-gateways/${encodeURIComponent(id)}`;
+export const getMcpGateways = () => request<McpGatewayView[]>('/mcp-gateways');
+export const getMcpGateway = (id: string) => request<McpGatewayView>(gw(id));
+export const createMcpGateway = (body: McpGatewayBody) =>
+  request<McpGatewayView>('/mcp-gateways', { method: 'POST', body: JSON.stringify(body) });
+export const updateMcpGateway = (id: string, body: McpGatewayBody) =>
+  request<McpGatewayView>(gw(id), { method: 'PUT', body: JSON.stringify(body) });
+export const deleteMcpGateway = (id: string) => request<void>(gw(id), { method: 'DELETE' });
+export const createMcpGatewaySecret = (id: string, body: McpSecretBody) =>
+  request<{ secret: McpGatewaySecretView; value: string }>(`${gw(id)}/secrets`, { method: 'POST', body: JSON.stringify(body) });
+export const updateMcpGatewaySecret = (id: string, secretId: string, body: Partial<Omit<McpSecretBody, 'expiresAt' | 'scope'>> & { expiresAt?: string | null; scope?: Record<string, string[]> | null }) =>
+  request<McpGatewaySecretView>(`${gw(id)}/secrets/${encodeURIComponent(secretId)}`, { method: 'PUT', body: JSON.stringify(body) });
+export const revokeMcpGatewaySecret = (id: string, secretId: string) =>
+  request<void>(`${gw(id)}/secrets/${encodeURIComponent(secretId)}`, { method: 'DELETE' });
+export const getMcpCatalog = () => request<McpCatalogEntry[]>('/mcp-catalog');

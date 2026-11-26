@@ -84,8 +84,14 @@ attempt, answers nonsense, is not allowed by the privacy requirements, or its
 mean confidence is below `minConfidence`, the ranking is made with the `default` algorithm
 and the trace says why (`decision.defaultApplied`, `decision.reason`: `unavailable`
 when no decision model answered, `uncertain` when the confidence is below
-`minConfidence`, `skipped` when the model was not asked; `decision.message` has
-the detail).
+`minConfidence`, `skipped` when the model was not asked). `decision.code` names
+the cause: `no_model`, `not_found`, `not_decision_model`, `privacy_ineligible`,
+`timeout`, `unreachable`, `upstream_error` (the provider answered with an error),
+`unusable_answer`, or, when skipped, `few_candidates`, `too_many_candidates`
+(with `decision.max`) and `no_signal`; each entry of `decision.attempts` has the
+`code` of its model too. The dashboard shows the code in the operator's language;
+`decision.message` and `attempts[].reason` keep the raw service or provider text
+for logs and scripts.
 
 **Latency, cost and data.** One extra call to the decision model for every
 routed request while the algorithm is selected (measured on `jev-latest`: about
@@ -449,10 +455,6 @@ Notes:
 - Each decision is recorded in the usage trace as a `router:fallback` entry (strategy, action, model, reason). It never contains request content or credentials, and no header or payload on the wire changes.
 - `abort` trades availability for predictability: use it only when answering from a different model is not acceptable.
 - The built-in **Fast** profile uses `retry-after-cooldown` and the others use `next-best`; these now behave as declared. The strategy is editable from the dashboard and the CLI (`--fallback-strategy`) on user profiles.
-
-### Model chosen by the client (`honorRequestedModel`)
-
-By default the model named in a request is only a preference (the `model-preference` policy adds a bonus), so a router with several models may answer with another one. Clients with a model picker (Claude Desktop Cowork) need the picked model to be the served one. Per router, off by default: with it on, a request that names a model of the router is served by that model only (no fallback to others), a name that is not a model of the router is a `404`, and `routerly/ada` or an absent model keeps automatic routing. Dashboard: router › **General** › Advanced settings › *Model chosen by the client*. CLI: `routerly router edit <router> --honor-requested-model` (`--no-honor-requested-model` to turn it off). API: `honorRequestedModel` on `PUT /api/routers/:id`.
 
 ### Same model during tool use (`keepModelInToolLoop`)
 

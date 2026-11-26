@@ -31,7 +31,8 @@
       "connectApp": "Podłącz aplikację",
       "help": "Pomoc",
       "signOut": "Wyloguj się",
-      "spendGroups": "Grupy wydatków"
+      "spendGroups": "Grupy wydatków",
+      "mcp": "Brama MCP"
     },
     "banner": {
       "permissionWarning": "Kilka plików konfiguracyjnych ma permisywny dostęp ({{files}}). Uruchamianie i żądania nadal działają. Napraw to z Ustawienia → Bezpieczeństwo, lub z systemu plików hosta, gdy jest to wygodne.",
@@ -130,14 +131,21 @@
         "period": "Okres",
         "rolling": "Przesuwaną"
       },
+      "errors": {
+        "value": "Wpisz liczbę większą od 0 lub usuń limit.",
+        "amount": "Wpisz liczbę całkowitą większą od 0."
+      },
       "fmt": {
         "requests": "{{value}} żądań",
         "inputTokens": "{{value}} tokenów wejściowych",
         "outputTokens": "{{value}} tokenów wyjściowych",
         "totalTokens": "{{value}} tokenów razem",
-        "everyRolling": "{{metric}} każdy {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} każdy {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "wykorzystano: {{used}}",
+      "reached": "Limit osiągnięty",
+      "resets": "resetuje się {{date}}"
     },
     "savings": {
       "title": "Co routing zaoszczędził",
@@ -583,12 +591,27 @@
       "noChange": "Bez zmian względem poprzedniego kroku",
       "changesFromPrevious": "Zmiany względem poprzedniego kroku",
       "decisionBy": "Uszeregowano przez model decyzyjny {{model}}, pewność {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Model decyzyjny",
       "decisionDefault": "Zastosowano domyślny algorytm: {{reason}}",
       "decisionReason": {
         "unavailable": "model decyzyjny nie odpowiedział ({{message}})",
         "uncertain": "model decyzyjny był zbyt niepewny (pewność {{confidence}}%)",
         "skipped": "nie zapytano modelu decyzyjnego ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "nie skonfigurowano modelu decyzyjnego",
+        "not_found": "nie znaleziono modelu",
+        "not_decision_model": "model nie jest modelem decyzyjnym",
+        "privacy_ineligible": "wykluczony przez wymagania prywatności",
+        "timeout": "przekroczono limit czasu",
+        "unreachable": "usługa nieosiągalna",
+        "upstream_error": "dostawca odpowiedział błędem",
+        "unusable_answer": "odpowiedzi nie dało się użyć",
+        "few_candidates": "mniej niż dwóch kandydatów, nie ma czego rozstrzygać",
+        "too_many_candidates": "więcej niż {{max}} kandydatów",
+        "no_signal": "żadna polityka nie odróżnia kandydatów"
+      },
+      "providerError": "Odpowiedź dostawcy"
     },
     "rankingAlgorithm": {
       "title": "Algorytm rankingu",
@@ -1123,9 +1146,9 @@
         "experimentsManage": "Eksperymenty – Zarządzaj",
         "traceCapture": "Zawartość śladów – Włączanie i usuwanie",
         "traceRead": "Zawartość śladów – Podgląd",
-        "mcpgwRead": "MCP servers – Read",
-        "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools",
+        "mcpgwRead": "Serwery MCP – odczyt",
+        "mcpgwManage": "Serwery MCP – zarządzanie",
+        "mcpgwUse": "MCP gateway – użycie narzędzi",
         "spendGroupsRead": "Grupy wydatków – odczyt",
         "spendGroupsManage": "Grupy wydatków – zarządzanie"
       },
@@ -1566,8 +1589,7 @@
       "users": "Użytkownicy",
       "roles": "Role",
       "audit": "Dziennik audytu",
-      "about": "O programie",
-      "mcpServers": "MCP servers"
+      "about": "O programie"
     },
     "sso": {
       "title": "Logowanie jednokrotne (OIDC)",
@@ -1802,9 +1824,6 @@
         "moderationFallback": "Zastępstwo przy moderacji",
         "moderationFallbackHint": "Gdy dostawca odrzuca żądanie z powodu zasad dotyczących treści (błędem lub znacznikiem odmowy w odpowiedzi), próbowany jest inny model tego routera u innego dostawcy (najwyżej dwa). Wyłączone: klient otrzymuje pierwotną odmowę. Odrzucony prompt jest wysyłany do modelu zastępczego.",
         "moderationFallbackToggle": "Zmień model przy odmowie moderacji",
-        "honorRequestedModel": "Model wybrany przez klienta",
-        "honorRequestedModelHint": "Niektóre aplikacje klienckie pozwalają użytkownikowi wybrać model, na przykład selektor w Claude Desktop Cowork. Włączone: żądanie trafia dokładnie do modelu, który wybrał klient, jeśli jest on jednym z modeli tego Routera; w przeciwnym razie klient otrzyma błąd \"model niedostępny\". Wyłączone: routing wybiera model, a wybór klienta ma znaczenie tylko wtedy, gdy profil routingu używa \"Polityka preferencji modelu\". \"routerly/ada\" zawsze pozwala routingowi wybrać.",
-        "honorRequestedModelToggle": "Zawsze używaj modelu wybranego przez klienta",
         "keepModelInToolLoop": "Ten sam model podczas korzystania z narzędzia",
         "keepModelInToolLoopHint": "Gdy model korzysta z narzędzia (na przykład wyszukiwarki internetowej), klient uruchamia je i odsyła wynik jako nowe żądanie, więc jedna odpowiedź może wymagać kilku rund. Włączone: każda runda trafia do modelu wybranego w pierwszej rundzie, bez ponownego routingu, dzięki czemu odpowiedź nie zmienia modelu w trakcie i jest szybsza. Jeśli ten model nie będzie już dostępny, routing wybierze ponownie. Wyłączone: każda runda jest ponownie kierowana przez routing i odpowiedź może pochodzić od innego modelu.",
         "keepModelInToolLoopToggle": "Używaj tego samego modelu w każdej rundzie",
@@ -2670,7 +2689,7 @@
         "timeout": "Limit czasu",
         "timeoutHint": "(ms, opcjonalne — domyślnie 60000)",
         "notSet": "Nie ustawiono",
-        "decisionHint": "Cena tego dostawcy nie jest opublikowana, więc pola są opcjonalne. Pozostawione puste oznaczają brak śledzenia ceny: wywołania nie mają ceny.",
+        "decisionHint": "Pozostawione puste oznaczają brak śledzenia ceny: wywołania nie mają ceny.",
         "untracked": "Cena bez śledzenia",
         "untrackedHint": "Dla modeli wirtualnych bez opublikowanej ceny (na przykład aliasy OmniRoute). To nie to samo co bezpłatny (0).",
         "untrackedLimits": "Wywołania tego modelu nie mają ceny i nie liczą się do limitów kosztów. Limity tokenów i żądań nadal obowiązują."
@@ -3263,7 +3282,8 @@
         "guardrail": "Zabezpieczenie",
         "judge": "Sędzia",
         "compaction": "Kompaktowanie",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "uzupełnienie",
@@ -3411,7 +3431,10 @@
       "uncorrelatedHint": "To zdarzenie nie ma ID śladu, więc jest wyświetlane osobno i nigdy nie łączy się z innym żądaniem.",
       "unknownCost": "Koszt nieznany",
       "noRouter": "Brak routera",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "Brama",
+      "anonymous": "Anonimowy",
+      "byUser": "Token osobisty"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3688,9 +3711,9 @@
       "experimentsManage": "Eksperymenty – Zarządzaj",
       "traceCapture": "Przechwytywanie śladu – Włącz i usuń",
       "traceRead": "Przeglądanie zawartości śladu",
-      "mcpgwRead": "MCP servers – Read",
-      "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools",
+      "mcpgwRead": "Serwery MCP – odczyt",
+      "mcpgwManage": "Serwery MCP – zarządzanie",
+      "mcpgwUse": "MCP gateway – użycie narzędzi",
       "spendGroupsRead": "Grupy wydatków – odczyt",
       "spendGroupsManage": "Grupy wydatków – zarządzanie"
     },
@@ -4004,7 +4027,6 @@
     "intro": {
       "what": "Określa, JAK wywoływany jest wybrany model: wysiłek, maksymalna liczba tokenów wyjściowych i szczegółowość, w zależności od żądania."
     },
-    "tierRange": {},
     "preview": {
       "title": "Podgląd",
       "tokens": "Tokeny wejściowe przykładowego żądania",
@@ -4054,7 +4076,6 @@
     "outputThresholdUnused": "Nie używane",
     "outputThresholdsHint": "Opcjonalne. Liczą tokeny wyjściowe, o które klient prosi (maks. tokeny): wygrywa wyższy poziom między wejściem a wyjściem. Pozostaw puste, aby liczyć tylko tokeny wejściowe.",
     "valuesCombined": "wartości połączone z polityk",
-    "hint": "Pozwól Routerowi ustawić effort, maksymalną liczbę tokenów wyjściowych i szczegółowość dla każdego żądania na podstawie szacowanej złożoności. Domyślnie wyłączone: kiedy wyłączone, wywołanie upstream nie jest zmieniane.",
     "apply": {
       "title": "Co zastosować",
       "intro": "Wybierz, co Router ustawia przy każdym wywołaniu; reszta pozostaje bez zmian.",
@@ -4076,7 +4097,8 @@
       "thresholds": "Progi tokenów",
       "output": "Limit tokenów wyjściowych",
       "client": "Wartości już wysłane przez klienta"
-    }
+    },
+    "hint": "Pozwól Routerowi ustawić effort, maksymalną liczbę tokenów wyjściowych i szczegółowość dla każdego żądania na podstawie szacowanej złożoności. Domyślnie wyłączone: kiedy wyłączone, wywołanie upstream nie jest zmieniane."
   },
   "privacy": {
     "title": "Prywatność",
@@ -4241,29 +4263,26 @@
   },
   "mcpServers": {
     "title": "MCP servers",
-    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
-    "add": "Add MCP server",
-    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
-    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
-    "noPermission": "You do not have permission to see MCP servers.",
+    "add": "Dodaj serwer MCP",
+    "empty": "Brak serwerów MCP. Dodaj jeden, aby klienci mogli korzystać z jego narzędzi przez Routerly.",
+    "readOnly": "Możesz to tylko przeglądać, nie zmieniać: wymaga uprawnienia mcpgw:manage.",
+    "noPermission": "Nie masz uprawnień do przeglądania serwerów MCP.",
     "edit": "Edit",
     "view": "Wyświetl",
     "delete": "Delete",
     "save": "Save",
     "saving": "Saving…",
     "close": "Close",
-    "enable": "Turn on",
-    "disable": "Turn off",
-    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
-    "toolsOn": "{{on}} of {{total}} on",
-    "notDiscovered": "Tools not discovered yet",
-    "noLimit": "No limit",
+    "enable": "Włącz",
+    "disable": "Wyłącz",
+    "confirmDelete": "Usunąć serwer MCP \"{{name}}\"? Klienci natychmiast tracą jego narzędzia.",
+    "toolsOn": "{{on}} z {{total}} włączone",
+    "notDiscovered": "Narzędzia jeszcze niewykryte",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools",
-      "limit": "Calls limit"
+      "tools": "Tools"
     },
     "state": {
       "enabled": "On",
@@ -4275,33 +4294,159 @@
       "write": "Write"
     },
     "errors": {
-      "loadFailed": "Could not load the MCP servers.",
-      "saveFailed": "Could not save the MCP server.",
-      "deleteFailed": "Could not remove the MCP server.",
-      "discoverFailed": "The server could not be reached."
+      "loadFailed": "Nie udało się załadować serwerów MCP.",
+      "saveFailed": "Nie udało się zapisać serwera MCP.",
+      "deleteFailed": "Nie udało się usunąć serwera MCP.",
+      "discoverFailed": "Nie można połączyć się z serwerem."
     },
     "form": {
-      "titleNew": "Add MCP server",
+      "titleNew": "Dodaj serwer MCP",
       "titleEdit": "MCP server: {{name}}",
       "label": "Name",
       "id": "Identifier",
-      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "idHint": "Małe litery, cyfry i myślniki. Ustalane raz – prefix dla nazw narzędzi.",
       "url": "URL (Streamable HTTP)",
-      "allowPrivate": "Allow private network",
-      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
-      "headers": "Headers sent to the server",
-      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "timeout": "Timeout (seconds)",
-      "limits": "Calls limit",
-      "enabled": "Server on",
+      "headers": "Nagłówki wysyłane do serwera",
+      "headersHint": "Do jego uwierzytelniania. Wartości są szyfrowane i nigdy nie będą widoczne ponownie; zostaw pole puste, by zachować.",
+      "timeout": "Limit czasu (sekundy)",
+      "limits": "Limit wywołań",
+      "enabled": "Serwer włączony",
       "tools": "Tools",
-      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
-      "discover": "Discover tools",
-      "discovering": "Asking the server…",
-      "noTools": "The server offers no tools.",
-      "toolAccess": "Access to {{name}}",
-      "missingUpstream": "no longer offered by the server",
-      "back": "Wróć do serwerów MCP"
+      "toolsHint": "Narzędzia są wyłączone, dopóki ich nie włączysz. Write oznacza narzędzie zmieniające dane: jego użycie jest audytowane.",
+      "discover": "Wykryj narzędzia",
+      "discovering": "Zapytanie do serwera…",
+      "noTools": "Serwer nie oferuje narzędzi.",
+      "toolAccess": "Dostęp do {{name}}",
+      "missingUpstream": "już nie oferowane przez serwer",
+      "back": "Wróć do serwerów MCP",
+      "urlHint": "Dozwolony jest każdy adres: LAN, localhost oraz link-local. Tylko administrator serwera ustawia adres URL, nigdy klient.",
+      "noHeaders": "Brak nagłówków.",
+      "timeoutHint": "Wywołanie trwające dłużej zostanie przerwane i zalogowane jako błąd.",
+      "maxResponse": "Limit odpowiedzi (KB)",
+      "maxResponseHint": "Dłuższa odpowiedź serwera zostanie odrzucona.",
+      "test": "Test połączenia",
+      "testing": "Testowanie...",
+      "testOk": "Połączenie działa. Oferowane narzędzia: {{count}}."
+    },
+    "fromCatalog": "Z katalogu: {{name}}",
+    "sections": {
+      "general": "Ogólne",
+      "headers": "Nagłówki",
+      "tools": "Narzędzia"
+    },
+    "catalog": {
+      "title": "Katalog",
+      "subtitle": "Rozpocznij od znanego serwera MCP lub podaj własny.",
+      "desc": "Wybierz serwer: nazwa, adres, nagłówki i sugerowane narzędzia zostaną wypełnione. Możesz dodać ten sam wpis wielokrotnie, na przykład z różnymi kluczami.",
+      "verified": "Zweryfikowano: {{date}}",
+      "custom": "Inny serwer",
+      "customHint": "Wprowadź adres samodzielnie.",
+      "propose": "Wymienione są tylko wpisy, do których się dotarto i które przetestowano. Aby zaproponować inny, otwórz zgłoszenie w repozytorium projektu.",
+      "applySuggested": "Włącz sugerowane narzędzia"
+    },
+    "intro": "Serwery MCP, do których Routerly łączy się w imieniu twoich klientów. Włączaj ich narzędzia pojedynczo, jako do odczytu lub zapisu; klienci łączą się z nimi przez bramę."
+  },
+  "mcpGateway": {
+    "title": "Brama MCP",
+    "subtitle": "Punkty końcowe oferowane klientom MCP oraz serwery MCP, do których Routerly się łączy. Role decydują, kto może konfigurować ten obszar; tryb dostępu każdej bramy decyduje, kto może ją wywoływać.",
+    "tabs": {
+      "gateways": "Bramy",
+      "servers": "Połączone serwery"
+    },
+    "columns": {
+      "name": "Brama",
+      "endpoint": "Punkt końcowy",
+      "access": "Dostęp",
+      "state": "Stan",
+      "exposes": "Udostępnia",
+      "secrets": "Sekrety"
+    },
+    "access": {
+      "secrets": "Z sekretami",
+      "open": "Otwarty",
+      "desc": "Kto może wywoływać tę bramę. Sekrety to poświadczenia dla klientów MCP, oddzielne od osobistych tokenów użytkowników.",
+      "secretsHint": "Klienci muszą przesłać jeden z sekretów bramy. Działa też osobisty token z uprawnieniem mcpgw:use.",
+      "openWarning": "Otwarty dostęp: każdy, kto dotrze do tego punktu końcowego, może wywoływać udostępnione narzędzia bez poświadczeń. Wywołania są rejestrowane jako anonimowe. Serwery w Twojej sieci LAN lub localhost stają się przez to osiągalne.",
+      "confirmOpen": "Ustawić tę bramę jako otwartą? Każdy, kto dotrze do punktu końcowego, będzie mógł wywoływać udostępnione narzędzia bez poświadczeń, a wywołania będą rejestrowane jako anonimowe.",
+      "confirmOpenButton": "Ustaw jako otwartą"
+    },
+    "gateways": {
+      "intro": "Brama to punkt końcowy z nazwą, który oferuje klientom MCP niektóre narzędzia z Twoich podłączonych serwerów.",
+      "add": "Dodaj bramę",
+      "empty": "Jeszcze brak bram. Dodaj podłączony serwer, a następnie utwórz bramę, aby udostępnić jego narzędzia klientom MCP.",
+      "exposesCount": "Narzędzia: {{tools}} · Serwery: {{servers}}",
+      "noSecretsNeeded": "nie wymagane",
+      "confirmDelete": "Usunąć bramę \"{{name}}\"? Jej sekrety przestaną działać natychmiast."
+    },
+    "sections": {
+      "general": "Ogólne",
+      "access": "Dostęp",
+      "exposure": "Udostępnione narzędzia",
+      "secrets": "Sekrety",
+      "connect": "Połącz klienta"
+    },
+    "form": {
+      "back": "Powrót do bramki MCP",
+      "titleNew": "Dodaj bramkę",
+      "titleEdit": "Bramka: {{name}}",
+      "subtitle": "Punkt końcowy, z którym łączą się klienci, oraz narzędzia, które udostępnia.",
+      "idHint": "Małe litery, cyfry i myślniki. Po utworzeniu nie można zmienić; jest częścią adresu punktu końcowego.",
+      "enabled": "Bramka włączona",
+      "exposureDesc": "Wybierz narzędzia, które udostępnia ta bramka. Można wybrać tylko narzędzia włączone na ich serwerze; narzędzie, które serwer później wyłączy, zniknie z bramki.",
+      "noServers": "Brak połączonych serwerów.",
+      "toolOff": "wyłączone na serwerze"
+    },
+    "secrets": {
+      "add": "Dodaj sekret",
+      "desc": "Każdy klient otrzymuje własny sekret. Jest wyświetlany tylko raz, przechowywany wyłącznie jako hash i może zostać odwołany osobno: następne żądanie z jego użyciem zostanie odrzucone.",
+      "openNote": "Ta bramka jest otwarta: sekrety nie są potrzebne. Istniejące sekrety nadal identyfikują wywołujących je w dzienniku połączeń.",
+      "empty": "Brak sekretów. Bez sekretu klienci nie mogą wywoływać tej bramki.",
+      "name": "Nazwa",
+      "value": "Wartość",
+      "created": "Utworzono",
+      "expires": "Wygasa",
+      "lastUsed": "Ostatnio użyty",
+      "never": "nigdy",
+      "neverUsed": "nigdy nie użyto",
+      "expired": "Wygasły",
+      "expiresIn": "{{days}} dni pozostało",
+      "scoped": "Ograniczony ({{count}})",
+      "wholeGateway": "Cała bramka",
+      "revoke": "Unieważnij",
+      "confirmRevoke": "Unieważnić sekret \"{{name}}\"? Następne żądanie z jego użyciem zostanie odrzucone.",
+      "back": "Powrót do bramki",
+      "newTitle": "Dodaj sekret",
+      "newSubtitle": "Poświadczenie dla klienta MCP bramki \"{{name}}\".",
+      "namePlaceholder": "np. Claude Desktop Anny",
+      "nameHint": "Nazywa klienta w dzienniku połączeń. Nie musi być unikalna.",
+      "expiryHint": "Pozostaw puste dla sekretu, który nigdy nie wygasa.",
+      "narrow": "Ogranicz ten sekret do wybranych narzędzi",
+      "noTools": "Bramka jeszcze nie udostępnia żadnych narzędzi.",
+      "limitsHint": "Liczone tylko dla tego sekretu.",
+      "create": "Utwórz sekret",
+      "shownOnce": "Skopiuj teraz sekret. Nie zostanie pokazany ponownie: przechowywany jest tylko jego skrót, więc utracony sekret trzeba będzie zastąpić.",
+      "done": "Gotowe",
+      "scopeColumn": "Zakres",
+      "limitsColumn": "Limity (wykorzystane)",
+      "noLimits": "Brak limitu",
+      "edit": "Edytuj",
+      "editTitle": "Sekret: {{name}}",
+      "editSubtitle": "Poświadczenie {{snippet}}… bramy \"{{name}}\". Jego wartości nie można wyświetlić ani zmienić.",
+      "notFound": "Nie znaleziono sekretu."
+    },
+    "connect": {
+      "desc": "Skieruj klienta MCP na punkt końcowy i wyślij sekret w nagłówku Authorization. Najpierw przetestuj to na przykładowym serwerze (patrz przewodnik).",
+      "endpoint": "Punkt końcowy",
+      "config": "Konfiguracja klienta",
+      "configHint": "Dla klientów, które przyjmują zdalny serwer z nagłówkami (Cursor, Claude Desktop przez mcp-remote i inne).",
+      "curl": "Szybki test za pomocą curl",
+      "placeholder": "<twój sekret>"
+    },
+    "errors": {
+      "loadFailed": "Nie udało się załadować bram MCP.",
+      "saveFailed": "Nie udało się zapisać bramy MCP.",
+      "deleteFailed": "Nie udało się usunąć bramy MCP.",
+      "revokeFailed": "Nie udało się unieważnić sekretu."
     }
   },
   "spendGroups": {
@@ -4320,8 +4465,6 @@
       },
       "noRouters": "Brak Routerów",
       "noLimits": "Brak limitów: ta grupa niczego nie blokuje",
-      "used": "wykorzystano: {{used}}",
-      "reached": "Limit osiągnięty",
       "edit": "Edytuj",
       "delete": "Usuń",
       "deleteConfirm": "Usunąć grupę wydatków \"{{name}}\"? Jej Routery nie będą już ograniczane tym limitem.",

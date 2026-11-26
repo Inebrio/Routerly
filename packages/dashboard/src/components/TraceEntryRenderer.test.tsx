@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
+import i18n from '../i18n';
 import { TraceEntryRenderer } from './TraceEntryRenderer';
 
 // ponytail: test only the new guardrail/PII rendering paths added in BUG-1
@@ -1440,9 +1441,10 @@ describe('TraceEntryRenderer — ranking decision (ROUT-299)', () => {
   });
 
   it('model not asked: says so with the reason, no made-up confidence', () => {
-    recap({ reason: 'skipped', message: 'no policy tells the candidates apart: nothing to arbitrate', defaultApplied: true, attempts: [], latencyMs: 0 });
+    recap({ reason: 'skipped', code: 'no_signal', message: 'raw service words', defaultApplied: true, attempts: [], latencyMs: 0 });
     const text = screen.getByTestId('trace-ranking-decision').textContent ?? '';
-    expect(text).toContain('was not asked (no policy tells the candidates apart');
+    expect(text).toContain('was not asked (no policy tells the candidates apart)');
+    expect(text).not.toContain('raw service words');
     expect(text).not.toContain('%');
     cleanup();
   });
@@ -1452,7 +1454,7 @@ describe('TraceEntryRenderer — ranking decision (ROUT-299)', () => {
       { model: 'a', status: 'failed', reason: 'fetch failed', latencyMs: 10 }, { model: 'b', status: 'ok', latencyMs: 80 },
     ] });
     const text = screen.getByTestId('trace-ranking-decision-attempts').textContent ?? '';
-    expect(text).toMatch(/a \(.*: Provider not reachable\) → b \(/);
+    expect(text).toMatch(/a \(.*: service unreachable\) → b \(/);
     expect(text).not.toContain('fetch failed');
     cleanup();
   });
@@ -1462,4 +1464,106 @@ describe('TraceEntryRenderer — ranking decision (ROUT-299)', () => {
     expect(screen.getByTestId('trace-ranking-decision').textContent).not.toContain('fetch failed');
     cleanup();
   });
+});
+
+describe('TraceEntryRenderer — decision model call entries (ROUT-299)', () => {
+  it('decision:error: titled box, readable status and error, never the raw runtime message', () => {
+    render(<TraceEntryRenderer entry={{ message: 'decision:error', details: { model: 'typesafe/jev-latest', latencyMs: 1, timedOut: false, error: 'fetch failed' } }} />);
+    expect(screen.getByText('Decision model')).toBeTruthy();
+    expect(screen.getByText('failed')).toBeTruthy();
+    expect(screen.getByText('typesafe/jev-latest')).toBeTruthy();
+    expect(screen.getByTestId('trace-decision-error').textContent).toBe('service unreachable');
+    expect(document.body.textContent).not.toContain('fetch failed');
+    expect(document.body.textContent).not.toContain('decision:error');
+    expect(document.body.textContent).not.toContain('timedOut');
+    cleanup();
+  });
+
+  it('decision:error after a timeout: the badge says "too slow", no raw abort message', () => {
+    render(<TraceEntryRenderer entry={{ message: 'decision:error', details: { model: 'm', latencyMs: 500, timedOut: true, code: 'timeout', error: 'The operation was aborted due to timeout' } }} />);
+    expect(screen.getByText('too slow')).toBeTruthy();
+    expect(screen.queryByTestId('trace-decision-error')).toBeNull();
+    expect(document.body.textContent).not.toContain('aborted');
+    cleanup();
+  });
+
+  it('decision:error answered by the provider: the cause in words, the provider text labelled as its answer', () => {
+    render(<TraceEntryRenderer entry={{ message: 'decision:error', details: { model: 'm', latencyMs: 30, timedOut: false, code: 'upstream_error', error: 'HTTP 401: invalid api key' } }} />);
+    expect(screen.getByTestId('trace-decision-error').textContent).toBe('the provider answered with an error');
+    expect(document.body.textContent).toContain('Provider answer HTTP 401: invalid api key');
+    cleanup();
+  });
+
+  it('decision:ok: model, latency and tokens, no error line', () => {
+    render(<TraceEntryRenderer entry={{ message: 'decision:ok', details: { model: 'typesafe/jev-latest', latencyMs: 183, inputTokens: 420, outputTokens: 3 } }} />);
+    expect(screen.getByText('answered')).toBeTruthy();
+    expect(document.body.textContent).toContain('183 ms');
+    expect(document.body.textContent).toContain('420');
+    expect(screen.queryByTestId('trace-decision-error')).toBeNull();
+    cleanup();
+  });
+});
+
+// Return 2 of the Test (26/11): in the Italian dashboard no English text of the service may reach the operator.
+describe('TraceEntryRenderer — decision causes in Italian (ROUT-299)', () => {
+  const recap = (decision: Record<string, unknown>) => render(
+    <TraceEntryRenderer entry={{ message: 'router:recap', details: { rankingAlgorithm: 'decision-model', decision, final: [{ rank: 1, model: 'a', score: 1 }], policies: [] } }} />,
+  );
+  const inItalian = async (fn: () => void) => {
+    await i18n.changeLanguage('it');
+    try { fn(); } finally { cleanup(); await i18n.changeLanguage('en'); }
+  };
+
+  it('timeout: the recap and the attempts say it in Italian', () => inItalian(() => {
+    recap({ reason: 'unavailable', code: 'timeout', message: 'The operation was aborted due to timeout', defaultApplied: true, latencyMs: 501,
+      attempts: [{ model: 'typesafe/jev-latest', status: 'timeout', code: 'timeout', latencyMs: 501 }] });
+    const text = screen.getByTestId('trace-ranking-decision').textContent ?? '';
+    expect(text).toContain("Applicato l'algoritmo predefinito: il modello decisionale non ha risposto (tempo scaduto)");
+    expect(screen.getByTestId('trace-ranking-decision-attempts').textContent).toContain('typesafe/jev-latest (troppo lento)');
+    expect(text).not.toMatch(/aborted|timeout/);
+  }));
+
+  it('timeout of a record without code: still Italian', () => inItalian(() => {
+    recap({ reason: 'unavailable', message: 'The operation was aborted due to timeout', defaultApplied: true, latencyMs: 501, attempts: [] });
+    expect(screen.getByTestId('trace-ranking-decision').textContent).toContain('non ha risposto (tempo scaduto)');
+  }));
+
+  it('decision:error box after a timeout: only "troppo lento"', () => inItalian(() => {
+    render(<TraceEntryRenderer entry={{ message: 'decision:error', details: { model: 'm', latencyMs: 500, timedOut: true, code: 'timeout', error: 'The operation was aborted due to timeout' } }} />);
+    expect(screen.getByText('troppo lento')).toBeTruthy();
+    expect(document.body.textContent).not.toContain('aborted');
+  }));
+
+  it.each([
+    ['skipped', 'no_signal', 'non è stato interpellato (nessuna policy distingue i candidati)'],
+    ['skipped', 'few_candidates', 'non è stato interpellato (meno di due candidati, niente da arbitrare)'],
+    ['skipped', 'too_many_candidates', 'non è stato interpellato (più di 10 candidati)'],
+    ['unavailable', 'no_model', 'non ha risposto (nessun modello decisionale configurato)'],
+    ['unavailable', 'not_found', 'non ha risposto (modello non trovato)'],
+    ['unavailable', 'not_decision_model', 'non ha risposto (il modello non è un modello decisionale)'],
+    ['unavailable', 'privacy_ineligible', 'non ha risposto (escluso dai requisiti di privacy)'],
+    ['unavailable', 'unreachable', 'non ha risposto (servizio non raggiungibile)'],
+    ['unavailable', 'upstream_error', 'non ha risposto (il provider ha risposto con un errore)'],
+    ['unavailable', 'unusable_answer', 'non ha risposto (risposta non utilizzabile)'],
+  ])('%s / %s: Italian text, never the service message', (reason, code, expected) => inItalian(() => {
+    recap({ reason, code, max: 10, message: 'english words from the service', defaultApplied: true, attempts: [], latencyMs: 0 });
+    const text = screen.getByTestId('trace-ranking-decision').textContent ?? '';
+    expect(text).toContain(expected);
+    expect(text).not.toContain('english words');
+  }));
+
+  it('attempts: every skipped or failed cause in Italian', () => inItalian(() => {
+    recap({ reason: 'unavailable', code: 'unusable_answer', message: 'x', defaultApplied: true, latencyMs: 9, attempts: [
+      { model: 'a', status: 'skipped', code: 'not_found', reason: 'model a not found', latencyMs: 0 },
+      { model: 'b', status: 'skipped', code: 'privacy_ineligible', reason: 'privacy_ineligible: b (retention)', latencyMs: 0 },
+      { model: 'c', status: 'failed', code: 'upstream_error', reason: 'HTTP 500', latencyMs: 4 },
+      { model: 'd', status: 'failed', code: 'unusable_answer', reason: 'unusable answer (a pair has no choice)', latencyMs: 5 },
+    ] });
+    const text = screen.getByTestId('trace-ranking-decision-attempts').textContent ?? '';
+    expect(text).toContain('a (saltato: modello non trovato)');
+    expect(text).toContain('b (saltato: escluso dai requisiti di privacy)');
+    expect(text).toContain('c (fallito: il provider ha risposto con un errore)');
+    expect(text).toContain('d (fallito: risposta non utilizzabile)');
+    expect(text).not.toMatch(/not found|unusable answer|HTTP 500|privacy_ineligible/);
+  }));
 });

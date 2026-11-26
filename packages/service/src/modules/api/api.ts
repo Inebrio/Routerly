@@ -22,7 +22,7 @@ import { validatePassthroughModels, validatePassthroughExceptions, normalizeExce
 import { resilienceKeys } from '../resilience/keys.js';
 import { getResilienceStore } from '../resilience/index.js';
 import { getProviderDescriptor } from '../provider/descriptor.js';
-import { ROUTING_POLICY_TYPES, isDecisionModel, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, MODEL_STATUSES, modelStatus, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, suggestConnectionLabel, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES } from '@routerly/shared';
+import { ROUTING_POLICY_TYPES, isDecisionModel, isEmbeddingModel, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, MODEL_STATUSES, modelStatus, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, suggestConnectionLabel, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES } from '@routerly/shared';
 import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
 import { catalogFetcher, isProposable } from '../catalog/fetcher.js';
 import { syncModelsFromCatalog, syncConnectionsFromCatalog, catalogListEntry, notifyAvailability } from '../catalog/sync.js';
@@ -61,6 +61,7 @@ import { profilesRoutes } from './profiles.js';
 import { experimentsRoutes } from './experiments.js';
 import { spendGroupsRoutes } from './spend-groups.js';
 import { mcpServersRoutes } from './mcp-servers.js';
+import { mcpGatewaysRoutes } from './mcp-gateways.js';
 import { mcpApiRoutes } from './mcp.js';
 import { accessTokenRoutes } from '../tokens/routes.js';
 import { ssoRoutes } from '../sso/routes.js';
@@ -744,6 +745,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   await fastify.register(experimentsRoutes);
   await fastify.register(spendGroupsRoutes);
   await fastify.register(mcpServersRoutes);
+  await fastify.register(mcpGatewaysRoutes);
   await fastify.register(mcpApiRoutes);
   await fastify.register(accessTokenRoutes);
   await fastify.register(ssoRoutes);
@@ -1631,7 +1633,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const orphan = (await listOrphanModels()).some(m => m.id === req.params.id);
       return reply.status(orphan ? 409 : 404).send({ error: orphan ? ORPHAN_MESSAGE : 'Not found' });
     }
-    if (model.capabilities?.embedding === true || isDecisionModel(model)) {
+    if (isEmbeddingModel(model) || isDecisionModel(model)) {
       return reply.status(400).send({ error: 'Conformance runs only on chat models' });
     }
     const result = await runConformance(invokerFor(model, req.log), model.capabilities);
@@ -1989,7 +1991,6 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       notifications?: { channels: string[] } | null;
       traceContent?: boolean;
       moderationFallback?: boolean;
-      honorRequestedModel?: boolean;
       keepModelInToolLoop?: boolean;
       kind?: RouterKind;
       candidates?: OrchestratorCandidateRef[];
@@ -2046,9 +2047,6 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (rejectInvalidTimeout(req.body.timeoutMs, reply)) return;
     if (req.body.moderationFallback !== undefined && typeof req.body.moderationFallback !== 'boolean') {
       return reply.status(400).send({ error: 'validation_failed', message: 'Invalid moderationFallback', fields: [{ path: 'moderationFallback', message: 'expected a boolean' }] });
-    }
-    if (req.body.honorRequestedModel !== undefined && typeof req.body.honorRequestedModel !== 'boolean') {
-      return reply.status(400).send({ error: 'validation_failed', message: 'Invalid honorRequestedModel', fields: [{ path: 'honorRequestedModel', message: 'expected a boolean' }] });
     }
     if (req.body.keepModelInToolLoop !== undefined && typeof req.body.keepModelInToolLoop !== 'boolean') {
       return reply.status(400).send({ error: 'validation_failed', message: 'Invalid keepModelInToolLoop', fields: [{ path: 'keepModelInToolLoop', message: 'expected a boolean' }] });
@@ -2244,7 +2242,6 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         // Absent = leave as is; the flag gates prompt/answer capture in traces.
         ...(req.body.traceContent !== undefined ? { traceContent: req.body.traceContent } : {}),
         ...(req.body.moderationFallback !== undefined ? { moderationFallback: req.body.moderationFallback } : {}),
-        ...(req.body.honorRequestedModel !== undefined ? { honorRequestedModel: req.body.honorRequestedModel } : {}),
         ...(req.body.keepModelInToolLoop !== undefined ? { keepModelInToolLoop: req.body.keepModelInToolLoop } : {}),
         ...guardrailsUpdate,
         ...piiUpdate,
@@ -3011,7 +3008,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const baselineIds = activeModels
         // An embedding model cannot answer a completion call, so repricing the
         // routed traffic on one is meaningless: it never becomes a baseline.
-        .filter(m => inPlay.has(m.id) && m.capabilities?.embedding !== true && !isDecisionModel(m))
+        .filter(m => inPlay.has(m.id) && !isEmbeddingModel(m) && !isDecisionModel(m))
         .filter(m => m.cost !== undefined && (m.cost.inputPerMillion > 0 || m.cost.outputPerMillion > 0))
         .map(m => m.id);
       const computed = computeSavings(filtered, allModels, baselineIds);

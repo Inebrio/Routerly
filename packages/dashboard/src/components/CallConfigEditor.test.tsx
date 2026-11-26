@@ -5,6 +5,9 @@ import { MemoryRouter } from 'react-router-dom';
 import { CallConfigEditor, callConfigError } from './CallConfigEditor';
 import { getModels } from '../api';
 
+let canReadModels = true;
+vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: (p: string) => p !== 'model:read' || canReadModels }) }));
+
 vi.mock('../api', () => ({
   getModels: vi.fn(() => Promise.resolve([
     { id: 'openai/gpt-5-nano', provider: 'openai', enabled: true },
@@ -321,5 +324,33 @@ describe('CallConfigEditor — models unreadable (ROUT-898)', () => {
     expect((await screen.findAllByText(/could not load the models/i)).length).toBeGreaterThan(0);
     expect(screen.getByTitle('openai/gpt-5-nano')).toBeInTheDocument();
     expect(screen.queryByText('Not found')).toBeNull();
+  });
+});
+
+describe('CallConfigEditor model selectors (ROUT-899)', () => {
+  const models = [
+    { id: 'ok', provider: 'openai' }, { id: 'off', provider: 'openai', enabled: false },
+    { id: 'noconn', provider: 'openai', connectionEnabled: false }, { id: 'emb', provider: 'openai', capabilities: { embedding: true } },
+  ];
+  const show = (config: object) => render(<MemoryRouter><CallConfigEditor value={llmCfg(config)} onChange={vi.fn()} /></MemoryRouter>);
+
+  it('hides non-routable and embedding models; a disabled main model and reserve keep their value with a notice', async () => {
+    vi.mocked(getModels).mockResolvedValueOnce(models as never);
+    show({ model: 'off', fallbackModelIds: ['noconn'] });
+    expect((await screen.findAllByTestId('blocked-model-notice')).length).toBeGreaterThan(0);
+    openAdvanced();
+    expect(screen.getAllByTestId('blocked-model-notice')).toHaveLength(2);
+    fireEvent.click(within(screen.getByTestId('call-config-model-llm')).getByRole('combobox'));
+    expect(screen.getAllByRole('option').map(o => o.textContent)).toEqual(['okopenai']);
+  });
+
+  it('without model:read no request is made and the saved id stays without judgment', () => {
+    canReadModels = false;
+    vi.mocked(getModels).mockClear();
+    show({ model: 'off' });
+    expect(getModels).not.toHaveBeenCalled();
+    expect(within(screen.getByTestId('call-config-model-llm')).getByRole('combobox')).toHaveTextContent('off');
+    expect(screen.queryByTestId('blocked-model-notice')).toBeNull();
+    canReadModels = true;
   });
 });

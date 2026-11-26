@@ -1,4 +1,4 @@
-import { DEFAULT_RANKING_ALGORITHM, callConfigInactiveReason, isDecisionModel, PASSTHROUGH_MODEL_ID, type ChatCompletionRequest, type FallbackStrategyType, type ModelConfig, type RouterConfig, type RouterToken, type ResilienceStore, type RankingAlgorithmId, type RoutingCandidate, type RoutingProfile, type PrivacyRequirements, type PrivacyReason } from '@routerly/shared';
+import { DEFAULT_RANKING_ALGORITHM, callConfigInactiveReason, isDecisionModel, isEmbeddingModel, PASSTHROUGH_MODEL_ID, type ChatCompletionRequest, type FallbackStrategyType, type ModelConfig, type RouterConfig, type RouterToken, type ResilienceStore, type RankingAlgorithmId, type RoutingCandidate, type RoutingProfile, type PrivacyRequirements, type PrivacyReason } from '@routerly/shared';
 import { listEffectiveModels } from '../provider/list-effective.js';
 import { isAllowed, getViolatedLimits } from '../budget/budget.js';
 import type { LimitSnapshot } from '../budget/budget.js';
@@ -136,7 +136,7 @@ export async function scoreCandidates(
         return null;
       }
       // An embedding model is kept in the router for /v1/embeddings clients: it never serves chat.
-      if (model.capabilities?.embedding === true) {
+      if (isEmbeddingModel(model)) {
         embeddingModelIds.push(ref.modelId);
         return null;
       }
@@ -165,12 +165,11 @@ export async function scoreCandidates(
     throw new Error(`no_models_available: router has no resolvable models (referenced: [${router.models.map(m => m.modelId).join(', ')}])`);
   }
 
-  // ── Modello richiesto (honorRequestedModel, model-preference required) ────
-  // Opt-in per router o per profilo (policy model-preference abilitata con config.required): il nome
-  // scelto dal client (picker) e' servito cosi' com'e', senza lasciare la scelta alle policy. Un nome che non e' un modello del router e' un errore.
+  // ── Modello richiesto (model-preference required) ────────────────────────
+  // Opt-in della policy model-preference abilitata con config.required: il nome scelto dal client (picker)
+  // e' servito cosi' com'e', senza lasciare la scelta alle policy. Un nome che non e' un modello del router e' un errore.
   // Message prefix `model_not_available` is pattern-matched by routing/index.ts.
-  const requiredByPolicy = enabledPolicies.some(p => p.type === 'model-preference' && p.config?.required === true);
-  const clientModelRequired = (router.honorRequestedModel === true || requiredByPolicy)
+  const clientModelRequired = enabledPolicies.some(p => p.type === 'model-preference' && p.config?.required === true)
     && router.kind !== 'passthrough' && !!request.model && request.model !== 'routerly/ada';
   if (clientModelRequired) {
     const wanted = candidates.filter(c => c.model.id === request.model);
@@ -300,8 +299,7 @@ export async function scoreCandidates(
 
   // ── Bypass diretto se rimane un solo candidato valido ────────────────────
   // Modello imposto dalla policy: nessuna policy gira, la trace dice perche'.
-  const forced = clientModelRequired && requiredByPolicy;
-  if (forced || pinned || validCandidates.length === 1) {
+  if (clientModelRequired || pinned || validCandidates.length === 1) {
      
     const only = pinned ?? validCandidates[0]!;
     log?.info(
@@ -314,7 +312,7 @@ export async function scoreCandidates(
       : [];
     const bypassEntry = te('router-response', 'router:result', {
       final: [singleResult, ...fallbacks].map(r => ({ model: r.model, weight: r.weight, hasPrompt: !!r.prompt })),
-      note: forced ? 'client_model_required' : pinned ? 'tool_loop_model_kept' : 'single_candidate_bypass',
+      note: clientModelRequired ? 'client_model_required' : pinned ? 'tool_loop_model_kept' : 'single_candidate_bypass',
     });
     emit?.(bypassEntry);
     const bypass: RouteResult = {

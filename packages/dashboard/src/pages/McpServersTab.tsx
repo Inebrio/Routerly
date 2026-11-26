@@ -1,24 +1,36 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Plus, ShieldOff, Plug, Edit2, Eye, Power, PowerOff, Trash2 } from 'lucide-react';
+import { Search, Plus, ShieldOff, Plug, Edit2, Eye, Power, PowerOff, Trash2 } from 'lucide-react';
 import { getMcpServers, updateMcpServer, deleteMcpServer, type McpServerView } from '../api';
 import { useAuth } from '../AuthContext';
 import { ConfirmDialog } from '../components/ConfirmDialog';
-import { fmtLimit } from '../components/LimitRowsEditor';
+import { RowAction } from '../components/RowAction';
+import { EmptyState } from '../components/EmptyState';
+import { useRowLink } from '../hooks/useRowLink';
+import { useListTable } from '../hooks/useListTable';
+import { TableSearch } from '../components/TableSearch';
+import { SortableTh } from '../components/SortableTh';
+import { Pagination } from '../components/Pagination';
 
-const NEW = '/dashboard/settings/mcp-servers/new';
-const pageOf = (s: McpServerView) => `/dashboard/settings/mcp-servers/${encodeURIComponent(s.id)}`;
+export const MCP_SERVER_NEW = '/dashboard/mcp/servers/new';
+export const mcpServerPage = (id: string) => `/dashboard/mcp/servers/${encodeURIComponent(id)}`;
+const NEW = MCP_SERVER_NEW;
+const pageOf = (s: McpServerView) => mcpServerPage(s.id);
 const toolsOn = (s: McpServerView) => Object.values(s.tools).filter(c => c.enabled).length;
 
-export function McpServersPage() {
+/** Tab "Connected servers" of the MCP Gateway section: the upstream servers Routerly reaches. Twin: the Profiles list. */
+export function McpServersTab() {
   const { t } = useTranslation();
+  const rowLink = useRowLink();
   const { can } = useAuth();
   const canRead = can('mcpgw:read');
   const canManage = can('mcpgw:manage');
   const [servers, setServers] = useState<McpServerView[] | null>(null);
   const [error, setError] = useState('');
   const [pendingDelete, setPendingDelete] = useState<McpServerView | null>(null);
+
+  const list = useListTable(servers ?? [], s => s.label, s => `${s.label} ${s.id} ${s.url}`);
 
   useEffect(() => {
     if (!canRead) return;
@@ -43,66 +55,66 @@ export function McpServersPage() {
 
   return (
     <div>
-      <div className="toolbar">
-        <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.875rem', flex: 1 }}>{t('mcpServers.intro')}</p>
-        {canManage
-          ? <Link to={NEW} className="btn btn-primary"><Plus size={15} /> {t('mcpServers.add')}</Link>
-          : <span className="badge-note">{t('mcpServers.readOnly')}</span>}
-      </div>
+      <p style={{ color: 'var(--text-secondary)', margin: '0 0 16px' }}>{t('mcpServers.intro')}</p>
       {error && <div className="form-error" role="alert" style={{ marginBottom: 16 }}>{error}</div>}
+      <div className="toolbar">
+        <span className="toolbar-title">{t('mcpServers.title')} ({servers.length})</span>
+        <div className="toolbar-actions">
+          <TableSearch value={list.search} onChange={list.setSearch} label={t('common.search')} clearLabel={t('connections.tree.searchClear')} />
+          {canManage
+            ? <Link to={NEW} className="btn btn-primary"><Plus size={16} /> {t('mcpServers.add')}</Link>
+            : <span className="badge-note">{t('mcpServers.readOnly')}</span>}
+        </div>
+      </div>
 
       {servers.length === 0 ? (
-        <div className="empty-state">
-          <Plug size={40} />
-          <p>{t('mcpServers.empty')}</p>
-          {canManage && <Link to={NEW} className="btn btn-primary"><Plus size={15} /> {t('mcpServers.add')}</Link>}
-        </div>
+        <EmptyState icon={<Plug size={40} />} title={t('mcpServers.empty')} actions={canManage ? <Link to={NEW} className="btn btn-primary"><Plus size={15} /> {t('mcpServers.add')}</Link> : undefined} />
+      ) : list.found === 0 ? (
+        <div className="empty-state"><Search size={40} /><p>{t('common.noResults')}</p></div>
       ) : (
+        <>
         <div className="table-wrap" style={{ overflowX: 'auto' }}>
-          <table style={{ minWidth: 760 }}>
+          <table className="table-compact">
             <thead>
               <tr>
-                <th>{t('mcpServers.columns.name')}</th>
+                <SortableTh label={t('mcpServers.columns.name')} active dir={list.dir} onSort={list.toggleSort} />
                 <th>{t('mcpServers.columns.url')}</th>
                 <th>{t('mcpServers.columns.state')}</th>
                 <th>{t('mcpServers.columns.tools')}</th>
-                <th>{t('mcpServers.columns.limit')}</th>
                 <th></th>
               </tr>
             </thead>
             <tbody>
-              {servers.map(s => (
-                <tr key={s.id}>
+              {list.rows.map(s => (
+                <tr key={s.id} {...rowLink(pageOf(s))}>
                   <td style={{ maxWidth: 220, overflowWrap: 'anywhere' }}>
                     <div>{s.label}</div>
                     <code style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{s.id}</code>
+                    {s.catalogId && <div className="badge-note">{t('mcpServers.fromCatalog', { name: s.catalogId })}</div>}
                   </td>
                   <td style={{ maxWidth: 280, overflowWrap: 'anywhere', fontFamily: 'var(--font-mono)', fontSize: '0.78rem' }} title={s.url}>{s.url}</td>
                   <td><span className={`badge ${s.enabled ? 'badge-success' : 'badge-neutral'}`}>{s.enabled ? t('mcpServers.state.enabled') : t('mcpServers.state.disabled')}</span></td>
                   <td>{s.discovered
                     ? t('mcpServers.toolsOn', { on: toolsOn(s), total: s.discovered.tools.length })
                     : <span className="badge-note">{t('mcpServers.notDiscovered')}</span>}</td>
-                  <td>{s.limits?.length ? s.limits.map(l => fmtLimit(t, l)).join(', ') : <span className="badge-note">{t('mcpServers.noLimit')}</span>}</td>
-                  <td style={{ textAlign: 'end' }}>
-                    <div style={{ display: 'inline-flex', flexWrap: 'wrap', gap: 6, justifyContent: 'flex-end' }}>
-                      {canManage ? (
-                        <>
-                          <Link to={pageOf(s)} className="btn btn-sm btn-secondary" aria-label={`${t('mcpServers.edit')} ${s.label}`}><Edit2 size={14} /> {t('mcpServers.edit')}</Link>
-                          <button type="button" className="btn btn-sm btn-secondary" onClick={() => void toggleEnabled(s)} aria-label={`${s.enabled ? t('mcpServers.disable') : t('mcpServers.enable')} ${s.label}`}>
-                            {s.enabled ? <PowerOff size={14} /> : <Power size={14} />} {s.enabled ? t('mcpServers.disable') : t('mcpServers.enable')}
-                          </button>
-                          <button type="button" className="btn btn-sm btn-danger" onClick={() => setPendingDelete(s)} aria-label={`${t('mcpServers.delete')} ${s.label}`}><Trash2 size={14} /> {t('mcpServers.delete')}</button>
-                        </>
-                      ) : (
-                        <Link to={pageOf(s)} className="btn btn-sm btn-secondary" aria-label={`${t('mcpServers.view')} ${s.label}`}><Eye size={14} /> {t('mcpServers.view')}</Link>
-                      )}
-                    </div>
+                  <td className="cell-actions" onClick={e => e.stopPropagation()}>
+                    {canManage ? (
+                      <>
+                        <RowAction to={pageOf(s)} label={t('mcpServers.edit')} name={`${t('mcpServers.edit')} ${s.label}`} icon={<Edit2 size={14} />} />
+                        <RowAction onClick={() => void toggleEnabled(s)} label={s.enabled ? t('mcpServers.disable') : t('mcpServers.enable')} name={`${s.enabled ? t('mcpServers.disable') : t('mcpServers.enable')} ${s.label}`} icon={s.enabled ? <PowerOff size={14} /> : <Power size={14} />} />
+                        <RowAction danger onClick={() => setPendingDelete(s)} label={t('mcpServers.delete')} name={`${t('mcpServers.delete')} ${s.label}`} icon={<Trash2 size={14} />} />
+                      </>
+                    ) : (
+                      <RowAction to={pageOf(s)} label={t('mcpServers.view')} name={`${t('mcpServers.view')} ${s.label}`} icon={<Eye size={14} />} />
+                    )}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+        <Pagination page={list.page} totalPages={list.totalPages} onPage={list.setPage} />
+        </>
       )}
 
       {pendingDelete && (

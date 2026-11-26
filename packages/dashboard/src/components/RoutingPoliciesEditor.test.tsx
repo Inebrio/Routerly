@@ -140,3 +140,14 @@ describe('model-preference required (ROUT-904)', () => {
     expect(latest[0]!.config!.required).toBeUndefined();
   });
 });
+
+describe('chat and embedding selectors do not mix (ROUT-899)', () => {
+  const models = [{ id: 'chat', provider: 'p' }, { id: 'emb', provider: 'p', capabilities: { embedding: true } }] as never;
+  const offered = (type: 'llm' | 'semantic-intent', testId: string) => {
+    render(<RoutingPoliciesEditor policies={[{ internalId: mkPolicyId(), type, enabled: true, config: {} }]} setPolicies={() => {}} models={models} modelsState="loaded" />);
+    fireEvent.click(screen.getByTestId(testId).querySelector('[role="combobox"]')!);
+    return screen.getAllByRole('option').map(o => o.textContent);
+  };
+  it('the llm policy offers no embedding model', () => { expect(offered('llm', 'llm-fallback')).toEqual(['chatp']); });
+  it('the semantic-intent policy offers embedding models only', () => { expect(offered('semantic-intent', 'sem-fallback')).toEqual(['embp']); });
+});

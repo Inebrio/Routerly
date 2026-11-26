@@ -485,6 +485,9 @@ export interface ModelCapabilities {
 /** True for a decision model (answers predefined questions, cannot serve chat). The one place that reads the flag. */
 export const isDecisionModel = (m: { capabilities?: ModelCapabilities | null | undefined } | undefined): boolean => m?.capabilities?.decision === true;
 
+/** True for an embedding model as routing treats it (the flag, never a guess from the id). */
+export const isEmbeddingModel = (m: { capabilities?: ModelCapabilities | null | undefined } | undefined): boolean => m?.capabilities?.embedding === true;
+
 /** True when the model has a tracked price (absent `cost` = not tracked, `0` = free). The one place that reads it. */
 export const hasPrice = (m: { cost?: TokenCost | null | undefined }): m is { cost: TokenCost } => m.cost != null;
 
@@ -1486,13 +1489,6 @@ export interface RouterConfig {
    * different provider (at most two). Off by default: the client gets the original error.
    */
   moderationFallback?: boolean;
-  /**
-   * Serve the model named in the request when it is a model of this router (id `provider/model`),
-   * instead of letting the routing policies choose; a name that is not a model of this router
-   * is answered 404. `routerly/ada` or no model keeps automatic routing. Off by default.
-   * For clients that show a model picker (Claude Desktop Cowork).
-   */
-  honorRequestedModel?: boolean;
   /**
    * When the request continues a tool-call loop (last message is a tool result), serve the model
    * chosen at the first round of the turn without scoring again. Off by default.

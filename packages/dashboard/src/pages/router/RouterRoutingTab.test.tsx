@@ -2562,3 +2562,16 @@ describe('RouterRoutingTab — embedding models for clients', () => {
     expect((mockUpdateRouter.mock.calls[0]![1] as { models: unknown }).models).toEqual([{ modelId: 'openai/gpt-4o' }]);
   });
 });
+
+describe('embedding targets stay in their own section (ROUT-899 non regression)', () => {
+  it('a saved embedding target is not among the chat targets and cannot be added twice', async () => {
+    mockGetModels.mockResolvedValue([chatModel, embeddingModel]);
+    renderTab({ ...mockRouter, models: [{ modelId: 'openai/text-embedding-3-small' }] });
+    const section = await screen.findByTestId('embedding-models-section');
+    await waitFor(() => expect(section.textContent).toContain('openai/text-embedding-3-small'));
+    expect(screen.queryByTestId('searchable-Select model')).toBeNull();
+    expect(Array.from(section.querySelectorAll('option')).map(o => o.value)).not.toContain('openai/text-embedding-3-small');
+    expect(section.textContent).not.toContain('No embedding models for clients');
+    expect(screen.getByText(/No target models configured/)).toBeInTheDocument();
+  });
+});

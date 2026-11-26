@@ -14,7 +14,7 @@ vi.mock('../../components/SearchableSelect', () => ({
   }) => (
     <select aria-label={ariaLabel} value={value} onChange={e => onChange(e.target.value)} disabled={disabled}>
       <option value="">-</option>
-      {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+      {options.map(o => <option key={o.value} value={o.value} data-blocked={(o as { blocked?: string }).blocked}>{o.label}</option>)}
     </select>
   ),
 }));
@@ -70,7 +70,7 @@ function renderTab(router: Record<string, unknown>) {
 }
 
 beforeEach(() => {
-  setAuth(['optimizers:read', 'optimizers:manage', 'router:write']);
+  setAuth(['optimizers:read', 'optimizers:manage', 'router:write', 'model:read']);
   mockGetModels.mockResolvedValue([{ id: 'openai/gpt-4o-mini', name: 'mini', provider: 'openai', endpoint: '', cost: { inputPerMillion: 0, outputPerMillion: 0 }, contextWindow: 128000 }]);
   mockUpdate.mockResolvedValue({ ...withCompactor });
 });
@@ -245,5 +245,33 @@ describe('RouterCompactorTab', () => {
     await user.type(target, '5');
     await user.click(screen.getByRole('button', { name: 'Save' }));
     expect(mockUpdate).not.toHaveBeenCalled();
+  });
+});
+
+describe('RouterCompactorTab summary model (ROUT-899)', () => {
+  const m = (id: string, extra: object = {}) => ({ id, provider: 'openai', ...extra });
+  const models = [m('ok'), m('off', { enabled: false }), m('emb', { capabilities: { embedding: true } })];
+  const cfg = { ...base, compactor: { ...withCompactor.compactor, summaryModelId: 'off' } };
+  const offered = () => Array.from((screen.getByLabelText('Summary model') as HTMLSelectElement).options)
+    .slice(1).map(o => (o.dataset['blocked'] ? `${o.value}:${o.dataset['blocked']}` : o.value));
+
+  it('offers routable chat models; the disabled saved one is blocked and saved unchanged, also with the policy off', async () => {
+    mockGetModels.mockResolvedValue(models);
+    const user = userEvent.setup();
+    renderTab(cfg);
+    await screen.findByDisplayValue('70');
+    expect(screen.getByLabelText('Summary model')).toBeDisabled();
+    expect(offered()).toEqual(['ok', 'off:disabled']);
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
+    expect((mockUpdate.mock.calls[0] as [string, { compactor: { summaryModelId: string } }])[1].compactor.summaryModelId).toBe('off');
+  });
+
+  it('without model:read the tab renders, with no request', async () => {
+    setAuth(['optimizers:read']);
+    renderTab(cfg);
+    expect(await screen.findByDisplayValue('70')).toBeInTheDocument();
+    expect(mockGetModels).not.toHaveBeenCalled();
+    expect(offered()).toEqual(['off']);
   });
 });

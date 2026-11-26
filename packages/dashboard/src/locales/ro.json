@@ -31,7 +31,8 @@
       "connectApp": "Conectează aplicație",
       "help": "Ajutor",
       "signOut": "Ieșire",
-      "spendGroups": "Grupuri de cheltuieli"
+      "spendGroups": "Grupuri de cheltuieli",
+      "mcp": "Poartă MCP"
     },
     "banner": {
       "permissionWarning": "Unele fișiere de configurare au acces permisiv ({{files}}). Pornirea și cererile continuă să funcționeze. Remediați din Setări → Securitate, sau din sistemul de fișiere al gazdei când este convenabil.",
@@ -130,14 +131,21 @@
         "period": "Perioadă",
         "rolling": "Continuu"
       },
+      "errors": {
+        "value": "Introduceți un număr mai mare decât 0 sau eliminați limita.",
+        "amount": "Introduceți un număr întreg mai mare decât 0."
+      },
       "fmt": {
         "requests": "{{value}} cereri",
         "inputTokens": "{{value}} jetoane de intrare",
         "outputTokens": "{{value}} jetoane de ieșire",
         "totalTokens": "{{value}} jetoane totale",
-        "everyRolling": "{{metric}} fiecare {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} fiecare {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "utilizat: {{used}}",
+      "reached": "Limită atinsă",
+      "resets": "se resetează {{date}}"
     },
     "savings": {
       "title": "Ce a salvat rutarea",
@@ -583,12 +591,27 @@
       "noChange": "Nicio modificare față de pasul anterior",
       "changesFromPrevious": "Modificări față de pasul anterior",
       "decisionBy": "Clasificat de modelul de decizie {{model}}, încredere {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Model de decizie",
       "decisionDefault": "S-a aplicat algoritmul implicit: {{reason}}",
       "decisionReason": {
         "unavailable": "modelul de decizie nu a răspuns ({{message}})",
         "uncertain": "modelul de decizie a fost prea nesigur (încredere {{confidence}}%)",
         "skipped": "modelul de decizie nu a fost consultat ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "niciun model de decizie configurat",
+        "not_found": "modelul nu a fost găsit",
+        "not_decision_model": "modelul nu este un model de decizie",
+        "privacy_ineligible": "exclus de cerințele de confidențialitate",
+        "timeout": "limita de timp a fost atinsă",
+        "unreachable": "serviciul nu poate fi accesat",
+        "upstream_error": "furnizorul a răspuns cu o eroare",
+        "unusable_answer": "răspunsul nu a putut fi folosit",
+        "few_candidates": "mai puțin de doi candidați, nimic de arbitrat",
+        "too_many_candidates": "peste {{max}} candidați",
+        "no_signal": "nicio politică nu deosebește candidații"
+      },
+      "providerError": "Răspunsul furnizorului"
     },
     "rankingAlgorithm": {
       "title": "Algoritmul de clasificare",
@@ -1123,9 +1146,9 @@
         "experimentsManage": "Experimente – Gestionare",
         "traceCapture": "Conținut trasări – Permite și șterge",
         "traceRead": "Conținut trasări – Vizualizează",
-        "mcpgwRead": "MCP servers – Read",
-        "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools",
+        "mcpgwRead": "Servere MCP – Citire",
+        "mcpgwManage": "Servere MCP – Administrare",
+        "mcpgwUse": "MCP gateway – Utilizare unelte",
         "spendGroupsRead": "Grupuri de cheltuieli – Citire",
         "spendGroupsManage": "Grupuri de cheltuieli – Administrare"
       },
@@ -1566,8 +1589,7 @@
       "users": "Utilizatori",
       "roles": "Roluri",
       "audit": "Jurnal audit",
-      "about": "Despre",
-      "mcpServers": "MCP servers"
+      "about": "Despre"
     },
     "sso": {
       "title": "Autentificare unică (OIDC)",
@@ -1802,9 +1824,6 @@
         "moderationFallback": "Rezervă la moderare",
         "moderationFallbackHint": "Când un furnizor refuză o cerere din motive de politică de conținut (printr-o eroare sau un marcaj de refuz în răspuns), se încearcă un alt model al acestui router la un furnizor diferit (cel mult două). Dezactivat: clientul primește refuzul original. Promptul refuzat este trimis modelului înlocuitor.",
         "moderationFallbackToggle": "Schimbă modelul la refuzul moderării",
-        "honorRequestedModel": "Model ales de client",
-        "honorRequestedModelHint": "Unii clienți permit utilizatorului să aleagă modelul, de exemplu selectorul din Claude Desktop Cowork. On: cererea este trimisă exact către modelul ales de client, dacă acesta este unul dintre modelele acestui Router; altfel clientul primește o eroare „model indisponibil”. Off: rutarea alege modelul, iar alegerea clientului contează doar dacă profilul de rutare folosește 'Politică de preferință model'. \"routerly/ada\" lasă întotdeauna rutarea să aleagă.",
-        "honorRequestedModelToggle": "Folosește întotdeauna modelul ales de client",
         "keepModelInToolLoop": "Același model în timpul utilizării instrumentelor",
         "keepModelInToolLoopHint": "Când modelul folosește un instrument (de exemplu o căutare web), clientul execută instrumentul și trimite rezultatul înapoi ca o nouă cerere, astfel încât un răspuns poate necesita mai multe runde. On: fiecare rundă ajunge la modelul ales în prima rundă, fără a trece din nou prin rutare, astfel răspunsul nu își schimbă modelul la jumătate și este mai rapid. Dacă acel model nu mai este disponibil, rutarea alege din nou. Off: fiecare rundă este rutată din nou și un model diferit poate răspunde.",
         "keepModelInToolLoopToggle": "Păstrează același model pentru fiecare rundă",
@@ -2670,7 +2689,7 @@
         "timeout": "Timeout",
         "timeoutHint": "(ms, opțional — implicit 60000)",
         "notSet": "Nedefinit",
-        "decisionHint": "Prețul acestui furnizor nu este publicat, deci câmpurile sunt opționale. Lăsate goale, prețul nu este urmărit: apelurile sale nu au preț.",
+        "decisionHint": "Lăsate goale, prețul nu este urmărit: apelurile sale nu au preț.",
         "untracked": "Preț neurmărit",
         "untrackedHint": "Pentru modele virtuale fără preț publicat (de exemplu aliasurile OmniRoute). Nu înseamnă același lucru cu gratuit (0).",
         "untrackedLimits": "Apelurile către acest model nu au preț și nu se numără în limitele de cost. Limitele de tokeni și de cereri se aplică în continuare."
@@ -3263,7 +3282,8 @@
         "guardrail": "Protecție",
         "judge": "Judecător",
         "compaction": "Compactare",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "completare",
@@ -3411,7 +3431,10 @@
       "uncorrelatedHint": "Acest eveniment nu are ID de trace, așadar este afișat singur și nu este combinat cu altă cerere.",
       "unknownCost": "Cost necunoscut",
       "noRouter": "Fără router",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "Poartă",
+      "anonymous": "Anonim",
+      "byUser": "Token personal"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3688,9 +3711,9 @@
       "experimentsManage": "Experimente – Gestionare",
       "traceCapture": "Capturare conținut trace – Activare și ștergere",
       "traceRead": "Conținut trace – Vizualizare",
-      "mcpgwRead": "MCP servers – Read",
-      "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools",
+      "mcpgwRead": "Servere MCP – Citire",
+      "mcpgwManage": "Servere MCP – Administrare",
+      "mcpgwUse": "MCP gateway – Utilizare unelte",
       "spendGroupsRead": "Grupuri de cheltuieli – Citire",
       "spendGroupsManage": "Grupuri de cheltuieli – Administrare"
     },
@@ -4004,7 +4027,6 @@
     "intro": {
       "what": "Decide CUM este apelat modelul ales: efort, maxim tokeni ieșire și verbozitate, în funcție de cerere."
     },
-    "tierRange": {},
     "preview": {
       "title": "Previzualizare",
       "tokens": "Tokeni de intrare ai cererii exemplu",
@@ -4054,7 +4076,6 @@
     "outputThresholdUnused": "Neutilizat",
     "outputThresholdsHint": "Opțional. Contorizează tokenii de ieșire pe care clientul îi cere (maxim tokeni): câștigă nivelul mai înalt dintre intrare și ieșire. Lăsați gol pentru a contoriza doar tokenii de intrare.",
     "valuesCombined": "Valori combinate din politici",
-    "hint": "Permite routerului să seteze efortul, numărul maxim de tokeni de ieșire și nivelul de detaliu pentru fiecare cerere, bazat pe complexitatea estimată. Implicit oprit: când este oprit, apelul upstream nu este modificat.",
     "apply": {
       "title": "Ce se aplică",
       "intro": "Alege ce setează Router-ul la fiecare apel; restul rămâne neschimbat.",
@@ -4076,7 +4097,8 @@
       "thresholds": "Praguri de tokeni",
       "output": "Limită de tokeni de ieșire",
       "client": "Valori deja trimise de client"
-    }
+    },
+    "hint": "Permite routerului să seteze efortul, numărul maxim de tokeni de ieșire și nivelul de detaliu pentru fiecare cerere, bazat pe complexitatea estimată. Implicit oprit: când este oprit, apelul upstream nu este modificat."
   },
   "privacy": {
     "title": "Confidențialitate",
@@ -4241,29 +4263,26 @@
   },
   "mcpServers": {
     "title": "MCP servers",
-    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
-    "add": "Add MCP server",
-    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
-    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
-    "noPermission": "You do not have permission to see MCP servers.",
+    "add": "Adaugă server MCP",
+    "empty": "Niciun server MCP încă. Adaugă unul pentru ca clienții să poată folosi uneltele acestuia prin Routerly.",
+    "readOnly": "Poți doar vizualiza, nu și modifica: necesită permisiunea mcpgw:manage.",
+    "noPermission": "Nu aveți permisiunea de a vedea serverele MCP.",
     "edit": "Edit",
     "view": "Vizualizare",
     "delete": "Delete",
     "save": "Save",
     "saving": "Saving…",
     "close": "Close",
-    "enable": "Turn on",
-    "disable": "Turn off",
-    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
-    "toolsOn": "{{on}} of {{total}} on",
-    "notDiscovered": "Tools not discovered yet",
-    "noLimit": "No limit",
+    "enable": "Pornește",
+    "disable": "Oprește",
+    "confirmDelete": "Eliminați serverul MCP „{{name}}”? Clienții își pierd imediat accesul la uneltele acestuia.",
+    "toolsOn": "{{on}} din {{total}} activate",
+    "notDiscovered": "Unelte încă nedescoperite",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools",
-      "limit": "Calls limit"
+      "tools": "Tools"
     },
     "state": {
       "enabled": "On",
@@ -4275,33 +4294,159 @@
       "write": "Write"
     },
     "errors": {
-      "loadFailed": "Could not load the MCP servers.",
-      "saveFailed": "Could not save the MCP server.",
-      "deleteFailed": "Could not remove the MCP server.",
-      "discoverFailed": "The server could not be reached."
+      "loadFailed": "Nu s-au putut încărca serverele MCP.",
+      "saveFailed": "Nu s-a putut salva serverul MCP.",
+      "deleteFailed": "Nu s-a putut elimina serverul MCP.",
+      "discoverFailed": "Serverul nu a putut fi contactat."
     },
     "form": {
-      "titleNew": "Add MCP server",
+      "titleNew": "Adaugă server MCP",
       "titleEdit": "MCP server: {{name}}",
       "label": "Name",
       "id": "Identifier",
-      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "idHint": "Litere mici, cifre și cratime. Rămâne neschimbat după creare; prefixează numele uneltelor.",
       "url": "URL (Streamable HTTP)",
-      "allowPrivate": "Allow private network",
-      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
-      "headers": "Headers sent to the server",
-      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "timeout": "Timeout (seconds)",
-      "limits": "Calls limit",
-      "enabled": "Server on",
+      "headers": "Antete trimise către server",
+      "headersHint": "Pentru autentificarea sa. Valorile sunt stocate criptat și nu vor mai fi afișate; lăsați valoarea goală pentru a o păstra.",
+      "timeout": "Timeout (secunde)",
+      "limits": "Limită apeluri",
+      "enabled": "Server pornit",
       "tools": "Tools",
-      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
-      "discover": "Discover tools",
-      "discovering": "Asking the server…",
-      "noTools": "The server offers no tools.",
-      "toolAccess": "Access to {{name}}",
-      "missingUpstream": "no longer offered by the server",
-      "back": "Înapoi la serverele MCP"
+      "toolsHint": "Uneltele sunt inactive până le activezi. Write marchează o unealtă care modifică alte zone: apelurile sale sunt auditate.",
+      "discover": "Descoperă unelte",
+      "discovering": "Se întreabă serverul…",
+      "noTools": "Serverul nu oferă unelte.",
+      "toolAccess": "Acces la {{name}}",
+      "missingUpstream": "nu mai este oferit de server",
+      "back": "Înapoi la serverele MCP",
+      "urlHint": "Toate adresele sunt permise: LAN, localhost și link-local. Doar cel care administrează serverul setează URL-ul, niciodată clientul.",
+      "noHeaders": "Fără antete.",
+      "timeoutHint": "Un apel care durează mai mult este întrerupt și înregistrat ca eroare.",
+      "maxResponse": "Limită răspuns (KB)",
+      "maxResponseHint": "Un răspuns mai lung de la server este refuzat.",
+      "test": "Testează conexiunea",
+      "testing": "Se testează...",
+      "testOk": "Conexiunea funcționează. Instrumente oferite: {{count}}."
+    },
+    "fromCatalog": "Din catalog: {{name}}",
+    "sections": {
+      "general": "General",
+      "headers": "Antete",
+      "tools": "Instrumente"
+    },
+    "catalog": {
+      "title": "Catalog",
+      "subtitle": "Porniți de la un server MCP cunoscut sau introduceți unul propriu.",
+      "desc": "Alegeți un server: numele, adresa, header-ele și uneltele sugerate sunt completate. Puteți adăuga aceeași intrare de mai multe ori, de exemplu cu chei diferite.",
+      "verified": "Verificat la {{date}}",
+      "custom": "Alt server",
+      "customHint": "Introduceți adresa manual.",
+      "propose": "Sunt listate doar intrările care au fost atinse și testate. Pentru a propune alta, deschideți un issue pe proiect.",
+      "applySuggested": "Activează uneltele sugerate"
+    },
+    "intro": "Serverele MCP la care Routerly accesează în numele clienților tăi. Activează instrumentele lor unul câte unul, ca citire sau scriere; clienții le accesează printr-o poartă."
+  },
+  "mcpGateway": {
+    "title": "MCP Gateway",
+    "subtitle": "Endpoint-urile oferite clienților MCP și serverele MCP la care Routerly se conectează pentru ele. Rolurile decid cine poate configura această zonă; modul de acces al fiecărui gateway decide cine îl poate apela.",
+    "tabs": {
+      "gateways": "Gateway-uri",
+      "servers": "Servere conectate"
+    },
+    "columns": {
+      "name": "Gateway",
+      "endpoint": "Endpoint",
+      "access": "Acces",
+      "state": "Stare",
+      "exposes": "Expune",
+      "secrets": "Secrete"
+    },
+    "access": {
+      "secrets": "Cu secrete",
+      "open": "Deschis",
+      "desc": "Cine poate apela acest gateway. Secretele sunt credențiale pentru clienții MCP, separate de token-urile personale ale utilizatorilor.",
+      "secretsHint": "Clienții trebuie să trimită unul dintre secretele gateway-ului. Un token personal cu permisiunea mcpgw:use funcționează, de asemenea.",
+      "openWarning": "Acces deschis: oricine poate ajunge la acest endpoint poate apela uneltele expuse, fără credențiale. Apelurile sunt înregistrate ca anonime. Serverele din LAN-ul tău sau localhost devin accesibile prin acesta.",
+      "confirmOpen": "Să faceți acest gateway deschis? Oricine poate ajunge la endpoint va putea apela uneltele expuse fără credențiale, iar apelurile vor fi înregistrate ca anonime.",
+      "confirmOpenButton": "Deschide-l"
+    },
+    "gateways": {
+      "intro": "Un gateway este un endpoint cu un nume care oferă anumite unelte ale serverelor conectate clienților MCP.",
+      "add": "Adaugă gateway",
+      "empty": "Nu există încă gateway-uri. Adaugă un server conectat, apoi creează un gateway pentru a-i oferi uneltele clienților MCP.",
+      "exposesCount": "Unelte: {{tools}} · Servere: {{servers}}",
+      "noSecretsNeeded": "nu este necesar",
+      "confirmDelete": "Eliminați gateway-ul \"{{name}}\"? Secretele sale încetează să mai funcționeze imediat."
+    },
+    "sections": {
+      "general": "General",
+      "access": "Acces",
+      "exposure": "Instrumente expuse",
+      "secrets": "Secrete",
+      "connect": "Conectează un client"
+    },
+    "form": {
+      "back": "Înapoi la MCP Gateway",
+      "titleNew": "Adaugă gateway",
+      "titleEdit": "Gateway: {{name}}",
+      "subtitle": "Punctul final la care se conectează clienții și instrumentele pe care le oferă.",
+      "idHint": "Litere mici, cifre și cratime. Fixat după creare; face parte din adresa endpoint-ului.",
+      "enabled": "Gateway activ",
+      "exposureDesc": "Alege instrumentele pe care le oferă acest gateway. Pot fi alese doar instrumentele activate pe serverul lor; un instrument dezactivat ulterior pe server dispare din gateway.",
+      "noServers": "Nu există servere conectate încă.",
+      "toolOff": "dezactivat pe server"
+    },
+    "secrets": {
+      "add": "Adaugă secret",
+      "desc": "Fiecărui client i se atribuie un secret propriu. Este afișat o singură dată, stocat doar ca hash și poate fi revocat individual: următoarea cerere care îl folosește va fi refuzată.",
+      "openNote": "Acest gateway este deschis: secretele nu sunt necesare. Secretele existente încă identifică apelanții în jurnalul de apeluri.",
+      "empty": "Nu există secrete. Fără unul, clienții nu pot apela acest gateway.",
+      "name": "Nume",
+      "value": "Valoare",
+      "created": "Creat",
+      "expires": "Expiră",
+      "lastUsed": "Ultima utilizare",
+      "never": "niciodată",
+      "neverUsed": "niciodată folosit",
+      "expired": "Expirat",
+      "expiresIn": "{{days}} zile rămase",
+      "scoped": "Limitat ({{count}})",
+      "wholeGateway": "Întregul gateway",
+      "revoke": "Revocă",
+      "confirmRevoke": "Revoci secretul \"{{name}}\"? Clienții care îl folosesc vor fi refuzați de la următoarea cerere.",
+      "back": "Înapoi la gateway",
+      "newTitle": "Adaugă secret",
+      "newSubtitle": "O acreditare pentru un client MCP al gateway-ului \"{{name}}\".",
+      "namePlaceholder": "ex. Claude Desktop al Annei",
+      "nameHint": "Numele clientului în jurnalul de apeluri. Nu trebuie să fie unic.",
+      "expiryHint": "Lăsați gol pentru un secret care nu expiră.",
+      "narrow": "Limitează acest secret la anumite instrumente",
+      "noTools": "Gateway-ul nu expune încă instrumente.",
+      "limitsHint": "Se numără doar pentru acest secret.",
+      "create": "Creează secret",
+      "shownOnce": "Copiază secretul acum. Nu va mai fi afișat: doar un hash este stocat, deci un secret pierdut trebuie înlocuit.",
+      "done": "Gata",
+      "scopeColumn": "Domeniu",
+      "limitsColumn": "Limite (utilizate)",
+      "noLimits": "Fără limită",
+      "edit": "Editează",
+      "editTitle": "Secret: {{name}}",
+      "editSubtitle": "Acreditare {{snippet}}… a gateway-ului \"{{name}}\". Valoarea sa nu poate fi afișată sau modificată.",
+      "notFound": "Secretul nu a fost găsit."
+    },
+    "connect": {
+      "desc": "Direcționează clientul MCP către endpoint și trimite secretul în antetul Authorization. Încearcă mai întâi cu serverul de exemplu (vezi ghidul).",
+      "endpoint": "Endpoint",
+      "config": "Configurare client",
+      "configHint": "Pentru clienți care acceptă un server la distanță cu antete (Cursor, Claude Desktop prin mcp-remote și alții).",
+      "curl": "Test rapid cu curl",
+      "placeholder": "<secretul tău>"
+    },
+    "errors": {
+      "loadFailed": "Nu s-au putut încărca gateway-urile MCP.",
+      "saveFailed": "Nu s-a putut salva gateway-ul MCP.",
+      "deleteFailed": "Nu s-a putut elimina gateway-ul MCP.",
+      "revokeFailed": "Nu s-a putut revoca secretul."
     }
   },
   "spendGroups": {
@@ -4320,8 +4465,6 @@
       },
       "noRouters": "Fără routeri",
       "noLimits": "Fără limite: acest grup nu blochează nimic",
-      "used": "utilizat: {{used}}",
-      "reached": "Limită atinsă",
       "edit": "Editează",
       "delete": "Șterge",
       "deleteConfirm": "Ștergi grupul de cheltuieli \"{{name}}\"? Routerii săi nu vor mai fi limitați de el.",

@@ -1,8 +1,10 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { RankingAlgorithmField, rankingDecisionDiffers } from './RankingAlgorithmField';
 import { getModels } from '../api';
 
+vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: () => true }) }));
 vi.mock('../api', () => ({
   getModels: vi.fn(async () => [
     { id: 'jev', name: 'Jev', provider: 'typesafe', capabilities: { decision: true } },
@@ -80,7 +82,7 @@ describe('RankingAlgorithmField — non routable decision models (ROUT-898)', ()
   });
   it('read-only warns on a disabled model', async () => {
     vi.mocked(getModels).mockResolvedValueOnce([m('off', { enabled: false })] as never);
-    render(<RankingAlgorithmField value="decision-model" decision={{ model: 'off' }} readOnly source="profile" />);
+    render(<MemoryRouter><RankingAlgorithmField value="decision-model" decision={{ model: 'off' }} readOnly source="profile" /></MemoryRouter>);
     expect(await screen.findByTestId('blocked-model-notice')).toHaveTextContent('Disabled');
   });
   it('load error: message, value stays, not judged as not found', async () => {

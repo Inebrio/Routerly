@@ -31,7 +31,8 @@
       "connectApp": "ऐप को कनेक्ट करें",
       "help": "मदद",
       "signOut": "साइन आउट",
-      "spendGroups": "खर्च समूह"
+      "spendGroups": "खर्च समूह",
+      "mcp": "MCP गेटवे"
     },
     "banner": {
       "permissionWarning": "कुछ कॉन्फ़िगरेशन फाइलों के पास अनुमत एक्सेस है ({{files}})। स्टार्टअप और अनुरोध अभी भी काम करते हैं। इसे सेटिंग्स → सुरक्षा से ठीक करें, या जब सुविधाजनक हो तो होस्ट फाइलसिस्टेम से ठीक करें।",
@@ -130,14 +131,21 @@
         "period": "अवधि",
         "rolling": "रोलिंग"
       },
+      "errors": {
+        "value": "0 से बड़ी संख्या दर्ज करें, या सीमा हटाएँ।",
+        "amount": "0 से बड़ी पूर्ण संख्या दर्ज करें।"
+      },
       "fmt": {
         "requests": "{{value}} अनुरोध",
         "inputTokens": "{{value}} इनपुट टोकन",
         "outputTokens": "{{value}} आउटपुट टोकन",
         "totalTokens": "{{value}} कुल टोकन",
-        "everyRolling": "{{metric}} हर {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} हर {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "उपयोग किया गया: {{used}}",
+      "reached": "सीमा पूरी हुई",
+      "resets": "{{date}} को रीसेट होता है"
     },
     "savings": {
       "title": "क्या राउटिंग ने बचाया",
@@ -583,12 +591,27 @@
       "noChange": "पिछले चरण से कोई बदलाव नहीं",
       "changesFromPrevious": "पिछले चरण से बदलाव",
       "decisionBy": "निर्णय मॉडल {{model}} द्वारा रैंक किया गया, आत्मविश्वास {{confidence}}%, {{ms}} ms",
+      "decisionCall": "निर्णय मॉडल",
       "decisionDefault": "डिफ़ॉल्ट एल्गोरिदम लागू किया गया: {{reason}}",
       "decisionReason": {
         "unavailable": "निर्णय मॉडल ने उत्तर नहीं दिया ({{message}})",
         "uncertain": "निर्णय मॉडल बहुत अनिश्चित था (आत्मविश्वास {{confidence}}%)",
         "skipped": "निर्णय मॉडल से नहीं पूछा गया ({{message}})"
-      }
+      },
+      "decisionCode": {
+        "no_model": "कोई निर्णय मॉडल कॉन्फ़िगर नहीं है",
+        "not_found": "मॉडल नहीं मिला",
+        "not_decision_model": "यह मॉडल निर्णय मॉडल नहीं है",
+        "privacy_ineligible": "गोपनीयता आवश्यकताओं के कारण बाहर रखा गया",
+        "timeout": "समय सीमा समाप्त",
+        "unreachable": "सेवा तक पहुँच नहीं",
+        "upstream_error": "प्रदाता ने त्रुटि के साथ उत्तर दिया",
+        "unusable_answer": "उत्तर का उपयोग नहीं किया जा सका",
+        "few_candidates": "दो से कम उम्मीदवार, तय करने को कुछ नहीं",
+        "too_many_candidates": "{{max}} से अधिक उम्मीदवार",
+        "no_signal": "कोई नीति उम्मीदवारों में अंतर नहीं करती"
+      },
+      "providerError": "प्रदाता का उत्तर"
     },
     "rankingAlgorithm": {
       "title": "रैंकिंग एल्गोरिथ्म",
@@ -1123,9 +1146,9 @@
         "experimentsManage": "प्रयोग — प्रबंधन",
         "traceCapture": "ट्रेस कंटेंट – सक्षम करें और हटाएं",
         "traceRead": "ट्रेस कंटेंट – देखें",
-        "mcpgwRead": "MCP servers – Read",
-        "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools",
+        "mcpgwRead": "MCP सर्वर – पढ़ें",
+        "mcpgwManage": "MCP सर्वर – प्रबंधन करें",
+        "mcpgwUse": "MCP गेटवे – टूल्स का उपयोग करें",
         "spendGroupsRead": "खर्च समूह – पढ़ें",
         "spendGroupsManage": "खर्च समूह – प्रबंधन"
       },
@@ -1566,8 +1589,7 @@
       "users": "उपयोगकर्ता",
       "roles": "भूमिकाएं",
       "audit": "ऑडिट लॉग",
-      "about": "के बारे में",
-      "mcpServers": "MCP servers"
+      "about": "के बारे में"
     },
     "sso": {
       "title": "सिंगल साइन-ऑन (OIDC)",
@@ -1802,9 +1824,6 @@
         "moderationFallback": "मॉडरेशन पर वैकल्पिक मॉडल",
         "moderationFallbackHint": "जब कोई प्रदाता सामग्री नीति के कारण किसी अनुरोध को अस्वीकार करता है (किसी त्रुटि या उत्तर में अस्वीकृति चिह्न के साथ), तो इस राउटर का कोई दूसरा मॉडल किसी अलग प्रदाता पर आज़माया जाता है (अधिकतम दो)। बंद: क्लाइंट को मूल अस्वीकृति मिलती है। अस्वीकृत प्रॉम्प्ट स्थानापन्न मॉडल को भेजा जाता है।",
         "moderationFallbackToggle": "मॉडरेशन अस्वीकृति पर मॉडल बदलें",
-        "honorRequestedModel": "क्लाइंट द्वारा चुना गया मॉडल",
-        "honorRequestedModelHint": "कुछ क्लाइंट उपयोगकर्ता को मॉडल चुनने देते हैं, उदाहरण के लिए Claude Desktop Cowork में चयनकर्ता। चालू: अनुरोध बिल्कुल उसी मॉडल पर जाएगा जिसे क्लाइंट ने चुना था, यदि वह इस Router के मॉडलों में से एक है; अन्यथा क्लाइंट को \"model not available\" त्रुटि मिलेगी। बंद: राउटिंग मॉडल चुनती है, और क्लाइंट की पसंद केवल तभी मायने रखती है जब राउटिंग प्रोफ़ाइल 'मॉडल प्राथमिकता नीति' का उपयोग करती है। routerly/ada हमेशा राउटिंग को चुनने देता है।",
-        "honorRequestedModelToggle": "हमेशा क्लाइंट द्वारा चुना गया मॉडल ही उपयोग करें",
         "keepModelInToolLoop": "टूल उपयोग के दौरान एक ही मॉडल",
         "keepModelInToolLoopHint": "जब मॉडल कोई टूल इस्तेमाल करता है (उदाहरण के लिए वेब सर्च), क्लाइंट उसे चलाता है और परिणाम को नए अनुरोध के रूप में वापस भेजता है, इसलिए एक उत्तर कई राउंड ले सकता है। चालू: हर राउंड पहले राउंड में चुने गए मॉडल पर ही जाता है, फिर से राउटिंग नहीं की जाती, जिससे उत्तर बीच में मॉडल बदलने के बजाय तेज़ होता है। यदि वह मॉडल अब उपलब्ध नहीं है तो राउटिंग फिर से मॉडल चुन लेगा। बंद: हर राउंड को फिर से राउट किया जाता है और अलग मॉडल उत्तर दे सकता है।",
         "keepModelInToolLoopToggle": "हर राउंड के लिए एक ही मॉडल रखें",
@@ -2670,7 +2689,7 @@
         "timeout": "समय सीमा समाप्त",
         "timeoutHint": "(मिलीसेकंड, वैकल्पिक — डिफ़ॉल्ट 60000)",
         "notSet": "सेट नहीं किया गया",
-        "decisionHint": "इस प्रदाता की कीमत प्रकाशित नहीं है, इसलिए फ़ील्ड वैकल्पिक हैं। खाली छोड़ने पर कीमत ट्रैक नहीं होती: उसकी कॉल की कोई कीमत नहीं लगती।",
+        "decisionHint": "खाली छोड़ने पर कीमत ट्रैक नहीं होती: उसकी कॉल की कोई कीमत नहीं लगती।",
         "untracked": "कीमत ट्रैक नहीं की जाती",
         "untrackedHint": "उन वर्चुअल मॉडल के लिए जिनकी कीमत प्रकाशित नहीं है (जैसे OmniRoute के उपनाम)। यह मुफ़्त (0) के समान नहीं है।",
         "untrackedLimits": "इस मॉडल की कॉल की कोई कीमत नहीं लगती और वे लागत सीमा में नहीं गिनी जातीं। टोकन और अनुरोध की सीमाएँ फिर भी लागू रहती हैं।"
@@ -3263,7 +3282,8 @@
         "guardrail": "गार्डरेल",
         "judge": "न्यायाधीश",
         "compaction": "संपीड़न",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "पूर्णता",
@@ -3411,7 +3431,10 @@
       "uncorrelatedHint": "इस इवेंट में कोई ट्रेस आईडी नहीं है, इसलिए इसे अकेले दिखाया जाता है और इसे किसी अन्य अनुरोध के साथ कभी जोड़ा नहीं जाता।",
       "unknownCost": "लागत अज्ञात",
       "noRouter": "कोई राउटर नहीं",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "गेटवे",
+      "anonymous": "गुमनाम",
+      "byUser": "व्यक्तिगत टोकन"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3688,9 +3711,9 @@
       "experimentsManage": "प्रयोग — प्रबंधन",
       "traceCapture": "ट्रेस सामग्री – सक्षम करें और हटाएं",
       "traceRead": "ट्रेस सामग्री – देखें",
-      "mcpgwRead": "MCP servers – Read",
-      "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools",
+      "mcpgwRead": "MCP सर्वर – पढ़ें",
+      "mcpgwManage": "MCP सर्वर – प्रबंधन करें",
+      "mcpgwUse": "MCP गेटवे – टूल्स का उपयोग करें",
       "spendGroupsRead": "खर्च समूह – पढ़ें",
       "spendGroupsManage": "खर्च समूह – प्रबंधन"
     },
@@ -4004,7 +4027,6 @@
     "intro": {
       "what": "तय करता है कि चुने गए मॉडल को कैसे कॉल किया जाए: प्रयास, अधिकतम आउटपुट टोकन और विवरण, अनुरोध के आधार पर।"
     },
-    "tierRange": {},
     "preview": {
       "title": "पूर्वावलोकन",
       "tokens": "उदाहरण अनुरोध के इनपुट टोकन",
@@ -4054,7 +4076,6 @@
     "outputThresholdUnused": "प्रयुक्त नहीं",
     "outputThresholdsHint": "वैकल्पिक। वे उन आउटपुट टोकनों को गिनते हैं जिन्हें ग्राहक माँगता है (अधिकतम टोकन): इनपुट और आउटपुट में से उच्चतर स्तर जीतता है। केवल इनपुट टोकन गिनने के लिए खाली छोड़ें।",
     "valuesCombined": "नीतियों से संयोजित मान",
-    "hint": "राउटर प्रत्येक अनुरोध के लिए प्रयास, अधिकतम आउटपुट टोकन और विस्तृतता सेट करे, इसकी अनुमानित जटिलता के आधार पर। डिफ़ॉल्ट रूप से बंद: जब बंद हो, अपस्ट्रीम कॉल में कोई बदलाव नहीं किया जाता।",
     "apply": {
       "title": "क्या लागू करें",
       "intro": "चुनें कि router हर कॉल पर क्या सेट करे; बाकी अछूता रहता है।",
@@ -4076,7 +4097,8 @@
       "thresholds": "टोकन सीमाएँ",
       "output": "आउटपुट टोकन सीमा",
       "client": "क्लाइंट द्वारा पहले से भेजे गए मान"
-    }
+    },
+    "hint": "राउटर प्रत्येक अनुरोध के लिए प्रयास, अधिकतम आउटपुट टोकन और विस्तृतता सेट करे, इसकी अनुमानित जटिलता के आधार पर। डिफ़ॉल्ट रूप से बंद: जब बंद हो, अपस्ट्रीम कॉल में कोई बदलाव नहीं किया जाता।"
   },
   "privacy": {
     "title": "गोपनीयता",
@@ -4241,29 +4263,26 @@
   },
   "mcpServers": {
     "title": "MCP servers",
-    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
-    "add": "Add MCP server",
-    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
-    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
-    "noPermission": "You do not have permission to see MCP servers.",
+    "add": "MCP सर्वर जोड़ें",
+    "empty": "अभी तक कोई MCP सर्वर नहीं है। क्लाइंट्स को उसके टूल्स Routerly के ज़रिए उपयोग करने देने के लिए एक जोड़ें।",
+    "readOnly": "आप इसे देख सकते हैं, बदल नहीं सकते: इसके लिए mcpgw:manage अनुमति चाहिए।",
+    "noPermission": "आपको MCP सर्वर देखने की अनुमति नहीं है।",
     "edit": "Edit",
     "view": "देखें",
     "delete": "Delete",
     "save": "Save",
     "saving": "Saving…",
     "close": "Close",
-    "enable": "Turn on",
-    "disable": "Turn off",
-    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
-    "toolsOn": "{{on}} of {{total}} on",
-    "notDiscovered": "Tools not discovered yet",
-    "noLimit": "No limit",
+    "enable": "चालू करें",
+    "disable": "बंद करें",
+    "confirmDelete": "क्या MCP सर्वर \"{{name}}\" हटाना है? क्लाइंट्स उसके टूल्स तुरंत खो देंगे।",
+    "toolsOn": "{{on}} में से {{total}} चालू",
+    "notDiscovered": "टूल्स अब तक खोजे नहीं गए हैं",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
-      "tools": "Tools",
-      "limit": "Calls limit"
+      "tools": "Tools"
     },
     "state": {
       "enabled": "On",
@@ -4275,33 +4294,159 @@
       "write": "Write"
     },
     "errors": {
-      "loadFailed": "Could not load the MCP servers.",
-      "saveFailed": "Could not save the MCP server.",
-      "deleteFailed": "Could not remove the MCP server.",
-      "discoverFailed": "The server could not be reached."
+      "loadFailed": "MCP सर्वर लोड नहीं किए जा सके।",
+      "saveFailed": "MCP सर्वर सहेजा नहीं जा सका।",
+      "deleteFailed": "MCP सर्वर हटाया नहीं जा सका।",
+      "discoverFailed": "सर्वर तक पहुँचा नहीं जा सका।"
     },
     "form": {
-      "titleNew": "Add MCP server",
+      "titleNew": "MCP सर्वर जोड़ें",
       "titleEdit": "MCP server: {{name}}",
       "label": "Name",
       "id": "Identifier",
-      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "idHint": "छोटे अक्षर, अंक और डैश। एक बार बनाने पर फिक्स; यह टूल नाम से पहले आता है।",
       "url": "URL (Streamable HTTP)",
-      "allowPrivate": "Allow private network",
-      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
-      "headers": "Headers sent to the server",
-      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "timeout": "Timeout (seconds)",
-      "limits": "Calls limit",
-      "enabled": "Server on",
+      "headers": "सर्वर को भेजे जाने वाले हैडर",
+      "headersHint": "इसके प्रमाणीकरण के लिए। मान एन्क्रिप्टेड स्टोर होते हैं और दोबारा नहीं दिखेंगे; मान को खाली छोड़ने पर यह बना रहेगा।",
+      "timeout": "समयसीमा (सेकंड में)",
+      "limits": "कॉल सीमा",
+      "enabled": "सर्वर चालू",
       "tools": "Tools",
-      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
-      "discover": "Discover tools",
-      "discovering": "Asking the server…",
-      "noTools": "The server offers no tools.",
-      "toolAccess": "Access to {{name}}",
-      "missingUpstream": "no longer offered by the server",
-      "back": "MCP सर्वर पर वापस जाएँ"
+      "toolsHint": "टूल्स तब तक बंद रहते हैं जब तक आप उन्हें ऑन न करें। 'Write' चिह्न वाला टूल अन्य जगहों को बदलता है: उसकी कॉल ऑडिट की जाती है।",
+      "discover": "टूल्स खोजें",
+      "discovering": "सर्वर से पूछ रहे हैं…",
+      "noTools": "सर्वर कोई टूल्स नहीं देता।",
+      "toolAccess": "{{name}} तक पहुंच",
+      "missingUpstream": "अब सर्वर द्वारा उपलब्ध नहीं",
+      "back": "MCP सर्वर पर वापस जाएँ",
+      "urlHint": "हर पता अनुमति है: LAN, localhost और लिंक-लोकल। केवल जो सर्वर को प्रबंधित करता है वह URL सेट करता है, कभी भी क्लाइंट नहीं।",
+      "noHeaders": "कोई हेडर नहीं।",
+      "timeoutHint": "लंबा चलने वाला कॉल काट दिया जाता है और त्रुटि के रूप में लॉग किया जाता है।",
+      "maxResponse": "प्रतिक्रिया सीमा (KB)",
+      "maxResponseHint": "सर्वर का लंबा उत्तर अस्वीकार कर दिया जाता है।",
+      "test": "कनेक्शन जाँचें",
+      "testing": "परीक्षण हो रहा है...",
+      "testOk": "कनेक्शन काम कर रहा है। उपलब्ध टूल: {{count}}।"
+    },
+    "fromCatalog": "कैटलॉग से: {{name}}",
+    "sections": {
+      "general": "सामान्य",
+      "headers": "हेडर",
+      "tools": "टूल"
+    },
+    "catalog": {
+      "title": "कैटलॉग",
+      "subtitle": "किसी ज्ञात MCP सर्वर से शुरू करें, या अपना पता दर्ज करें।",
+      "desc": "एक सर्वर चुनें: नाम, पता, headers और सुझाए गए टूल भर दिए जाएंगे। आप एक ही प्रविष्टि कई बार जोड़ सकते हैं, उदाहरण के लिए अलग-अलग keys के साथ।",
+      "verified": "{{date}} पर सत्यापित",
+      "custom": "दूसरा सर्वर",
+      "customHint": "पता स्वयं दर्ज करें।",
+      "propose": "केवल वे प्रविष्टियाँ सूचीबद्ध हैं जिन तक पहुँचा गया और परखा गया। किसी अन्य का प्रस्ताव करने के लिये, प्रोजेक्ट पर एक इश्यू खोलें।",
+      "applySuggested": "सुझाए गए टूल चालू करें"
+    },
+    "intro": "वे MCP सर्वर जिन तक Routerly आपके क्लाइंट्स की ओर से पहुँचता है। उनके टूल्स को एक-एक करके पढ़ने या लिखने के रूप में चालू करें; क्लाइंट्स उन्हें एक गेटवे के माध्यम से पहुँचते हैं।"
+  },
+  "mcpGateway": {
+    "title": "MCP गेटवे",
+    "subtitle": "MCP क्लाइंट्स को दिए गए एंडपॉइंट्स, और उन तक Routerly द्वारा पहुँचने वाले MCP सर्वर्स। रोल यह तय करते हैं कि इस क्षेत्र को कौन कॉन्फ़िगर कर सकता है; प्रत्येक गेटवे का access mode तय करता है कि कौन इसे कॉल कर सकता है।",
+    "tabs": {
+      "gateways": "गेटवे",
+      "servers": "कनेक्टेड सर्वर्स"
+    },
+    "columns": {
+      "name": "गेटवे",
+      "endpoint": "एंडपॉइंट",
+      "access": "पहुंच",
+      "state": "स्थिति",
+      "exposes": "प्रस्तुत करता है",
+      "secrets": "सीक्रेट्स"
+    },
+    "access": {
+      "secrets": "सीक्रेट्स के साथ",
+      "open": "खुला",
+      "desc": "कौन इस गेटवे को कॉल कर सकता है। Secrets MCP क्लाइंट्स के लिए प्रमाण-पत्र हैं, जो उपयोगकर्ताओं के व्यक्तिगत टोकनों से अलग हैं।",
+      "secretsHint": "क्लाइंट्स को गेटवे के किसी एक secret को भेजना होगा। mcpgw:use अनुमति वाला व्यक्तिगत टोकन भी काम करता है।",
+      "openWarning": "खुला एक्सेस: जो कोई भी इस एंडपॉइंट तक पहुँच सकता है, बिना प्रमाण-पत्र के exposed टूल्स को कॉल कर सकता है। कॉल अनाम के रूप में रिकॉर्ड होते हैं। आपकी LAN या localhost पर मौजूद सर्वर इसके माध्यम से पहुँचने योग्य हो जाते हैं।",
+      "confirmOpen": "क्या इस गेटवे को खुला बनाना है? जो कोई भी एंडपॉइंट तक पहुँच सकेगा, बिना प्रमाण-पत्र के exposed टूल्स को कॉल कर सकेगा, और कॉल अनाम के रूप में रिकॉर्ड होंगी।",
+      "confirmOpenButton": "इसे खुला करें"
+    },
+    "gateways": {
+      "intro": "एक गेटवे एक नामित एंडपॉइंट है जो आपके कनेक्टेड सर्वर्स के कुछ टूल MCP क्लाइंट्स को उपलब्ध कराता है।",
+      "add": "गेटवे जोड़ें",
+      "empty": "अभी कोई गेटवे नहीं। एक कनेक्टेड सर्वर जोड़ें, फिर उसके टूल MCP क्लाइंट्स को देने के लिए गेटवे बनाएं।",
+      "exposesCount": "टूल्स: {{tools}} · सर्वर्स: {{servers}}",
+      "noSecretsNeeded": "आवश्यक नहीं",
+      "confirmDelete": "गेटवे \"{{name}}\" हटाएँ? इसके secrets तुरंत काम करना बंद कर देंगे।"
+    },
+    "sections": {
+      "general": "सामान्य",
+      "access": "पहुँच",
+      "exposure": "प्रदर्शित टूल",
+      "secrets": "सीक्रेट्स",
+      "connect": "क्लाइंट कनेक्ट करें"
+    },
+    "form": {
+      "back": "MCP गेटवे पर लौटें",
+      "titleNew": "गेटवे जोड़ें",
+      "titleEdit": "गेटवे: {{name}}",
+      "subtitle": "वह एंडपॉइंट जिससे क्लाइंट जुड़ते हैं, और जो टूल यह पेश करता है।",
+      "idHint": "छोटे अक्षर, अंक और डैश। बन जाने के बाद स्थिर; यह एंडपॉइंट पते का हिस्सा होगा।",
+      "enabled": "गेटवे चालू",
+      "exposureDesc": "उन टूल्स का चयन करें जिन्हें यह गेटवे प्रदान करेगा। केवल वही टूल चुने जा सकते हैं जो उनके सर्वर पर चालू हों; यदि सर्वर बाद में किसी टूल को बंद कर देता है तो वह गेटवे से हट जाएगा।",
+      "noServers": "अभी तक कोई कनेक्टेड सर्वर नहीं।",
+      "toolOff": "सर्वर पर बंद"
+    },
+    "secrets": {
+      "add": "सीक्रेट जोड़ें",
+      "desc": "प्रत्येक क्लाइंट को इसका अपना सीक्रेट मिलता है। यह एक बार दिखाया जाता है, केवल हैश के रूप में संग्रहीत होता है, और इसे अलग से रद्द किया जा सकता है: इसके बाद इस सीक्रेट के साथ की गई अगली अनुरोध अस्वीकृत कर दी जाएगी।",
+      "openNote": "यह गेटवे खुला है: सीक्रेट की आवश्यकता नहीं है। मौजूदा सीक्रेट फिर भी कॉल लॉग में उनके कॉलर्स की पहचान करते हैं।",
+      "empty": "कोई सीक्रेट नहीं। बिना सीक्रेट के क्लाइंट इस गेटवे को कॉल नहीं कर सकते।",
+      "name": "नाम",
+      "value": "मान",
+      "created": "बनाया गया",
+      "expires": "समाप्त",
+      "lastUsed": "अंतिम उपयोग",
+      "never": "कभी नहीं",
+      "neverUsed": "कभी उपयोग नहीं हुआ",
+      "expired": "समाप्त",
+      "expiresIn": "{{days}} d शेष",
+      "scoped": "सीमित ({{count}})",
+      "wholeGateway": "पूरा गेटवे",
+      "revoke": "रद्द करें",
+      "confirmRevoke": "क्या सीक्रेट \"{{name}}\" रद्द करें? इसे उपयोग करने वाले क्लाइंटों का अगला अनुरोध अस्वीकृत कर दिया जाएगा।",
+      "back": "गेटवे पर वापस",
+      "newTitle": "सीक्रेट जोड़ें",
+      "newSubtitle": "गेटवे \"{{name}}\" के एक MCP क्लाइंट के लिए एक क्रेडेंशियल।",
+      "namePlaceholder": "उदा.: Claude Desktop of Anna",
+      "nameHint": "कॉल लॉग में क्लाइंट का नाम बताता है। यह अद्वितीय होने की आवश्यकता नहीं है।",
+      "expiryHint": "कभी समाप्त न होने वाले सीक्रेट के लिए इसे खाली छोड़ें।",
+      "narrow": "इस सीक्रेट को कुछ टूल्स तक सीमित करें",
+      "noTools": "गेटवे अभी कोई टूल पेश नहीं करता।",
+      "limitsHint": "केवल इस सीक्रेट के लिए गिना जाता है।",
+      "create": "सीक्रेट बनाएं",
+      "shownOnce": "अब सीक्रेट कॉपी कर लें। यह फिर दिखाई नहीं देगा: केवल एक हैश संग्रहीत किया जाता है, इसलिए खो जाने पर सीक्रेट को बदलना होगा।",
+      "done": "हो गया",
+      "scopeColumn": "स्कोप",
+      "limitsColumn": "सीमाएँ (उपयोग)",
+      "noLimits": "कोई सीमा नहीं",
+      "edit": "संपादित करें",
+      "editTitle": "सीक्रेट: {{name}}",
+      "editSubtitle": "गेटवे \"{{name}}\" का क्रेडेंशियल {{snippet}}…। इसका मान दिखाया या बदला नहीं जा सकता।",
+      "notFound": "सीक्रेट नहीं मिला।"
+    },
+    "connect": {
+      "desc": "MCP क्लाइंट को एंडपॉइंट पर निर्देशित करें और Authorization हेडर में सीक्रेट भेजें। पहले इसे उदाहरण सर्वर के साथ आज़माएँ (गाइड देखें)।",
+      "endpoint": "एंडपॉइंट",
+      "config": "क्लाइंट कॉन्फ़िगरेशन",
+      "configHint": "उन क्लाइंट्स के लिए जो हेडर्स के साथ रिमोट सर्वर लेते हैं (Cursor, Claude Desktop through mcp-remote, और अन्य)।",
+      "curl": "curl के साथ त्वरित परीक्षण",
+      "placeholder": "<आपका सीक्रेट>"
+    },
+    "errors": {
+      "loadFailed": "MCP गेटवे लोड नहीं हो सके।",
+      "saveFailed": "MCP गेटवे सहेजा नहीं जा सका।",
+      "deleteFailed": "MCP गेटवे हटाया नहीं जा सका।",
+      "revokeFailed": "सीक्रेट रद्द नहीं किया जा सका।"
     }
   },
   "spendGroups": {
@@ -4320,8 +4465,6 @@
       },
       "noRouters": "कोई राउटर नहीं",
       "noLimits": "कोई सीमा नहीं: यह समूह कुछ भी नहीं रोकता",
-      "used": "उपयोग किया गया: {{used}}",
-      "reached": "सीमा पूरी हुई",
       "edit": "संपादित करें",
       "delete": "हटाएं",
       "deleteConfirm": "खर्च समूह \"{{name}}\" हटाएं? इसके राउटर अब इससे सीमित नहीं होंगे।",

@@ -26,6 +26,17 @@ export const limitSchema = z.object({
   if (l.windowType === 'rolling') need(l.rollingAmount !== undefined && l.rollingUnit !== undefined, 'rollingAmount', 'rollingAmount and rollingUnit are required for a rolling limit');
 });
 
+/**
+ * Limits of an MCP server or gateway secret: `calls` only, calendar period or rolling window.
+ * Session and day-count windows are refused: the CLI and the dashboard editor cannot express them.
+ */
+export const mcpCallsLimits = z.array(limitSchema.superRefine((l, ctx) => {
+  const bad = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message });
+  if (l.metric !== 'calls') bad('metric', 'only the "calls" metric applies to MCP limits');
+  if (l.windowType !== 'period' && l.windowType !== 'rolling') bad('windowType', 'windowType must be "period" or "rolling"');
+  if (l.windowType === 'rolling' && l.rollingAmount !== undefined && !(Number.isInteger(l.rollingAmount) && l.rollingAmount > 0)) bad('rollingAmount', 'rollingAmount must be a positive integer');
+}));
+
 /** Validates a limits array; returns a clear message for the first problem, null when valid. */
 export function validateLimits(limits: unknown): string | null {
   const r = z.array(limitSchema).safeParse(limits);

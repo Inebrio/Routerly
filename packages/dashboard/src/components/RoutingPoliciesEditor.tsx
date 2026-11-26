@@ -9,7 +9,7 @@ import { ModelFallbackList } from './ModelFallbackList';
 import { AdvancedSettings } from './AdvancedSettings';
 import { isModelRoutable } from '@routerly/shared';
 import type { ModelsState } from '../hooks/useModelList';
-import { modelOptions, modelsOfKind, toModelOptions } from '../utils/models';
+import { modelOptions } from '../utils/models';
 import { contextPolicyError } from './routingPolicyValidation';
 import { Toggle } from './Toggle';
 import { FormField } from './FormField';
@@ -363,7 +363,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                       {/* --- Embedding Model --- */}
                       <div>
                         <label className="form-label">{t('common.routingPolicies.embeddingModels')}</label>
-                        <ModelFallbackList ids={getSemModelIds(policy)} onChange={ids => setSemModelIds(idx, ids)} options={toModelOptions(models && modelsOfKind(models, 'chat').filter(m => m.capabilities?.embedding === true), getSemModelIds(policy), models)} modelsState={modelsState} ariaLabel={t('common.routingPolicies.embeddingModels')} keepOne testId="sem-fallback" rowIdPrefix="sem-model-row" />
+                        <ModelFallbackList ids={getSemModelIds(policy)} onChange={ids => setSemModelIds(idx, ids)} options={modelOptions(models, 'embedding', getSemModelIds(policy))} modelsState={modelsState} ariaLabel={t('common.routingPolicies.embeddingModels')} keepOne testId="sem-fallback" rowIdPrefix="sem-model-row" />
                       </div>
 
                       {/* --- Intents: one open card each --- */}

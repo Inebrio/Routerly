@@ -31,6 +31,7 @@ const sidebars: SidebarsConfig = {
         'concepts/compactor',
         'concepts/experiments',
         'concepts/mcp',
+        'concepts/mcp-gateway',
       ],
     },
     {
@@ -53,6 +54,7 @@ const sidebars: SidebarsConfig = {
         'dashboard/connections',
         'dashboard/routers',
         'dashboard/profiles',
+        'dashboard/mcp-gateway',
         'dashboard/usage',
         'dashboard/experiments',
         'dashboard/spend-groups',
@@ -87,6 +89,7 @@ const sidebars: SidebarsConfig = {
         'guides/self-hosting',
         'guides/claude-subscription',
         'guides/mcp-clients',
+        'guides/mcp-gateway',
         'guides/compare-model-prices',
         'guides/pii-protection',
       ],

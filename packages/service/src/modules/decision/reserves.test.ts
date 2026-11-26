@@ -58,7 +58,7 @@ describe('decideWithReserves', () => {
     const eu = dm('b', { effectivePrivacy: { retention: { value: 'zero', source: 'operator', verifiedAt: '2026-01-01' } } })
     const { run, decide } = setup([ok], { privacy: { zeroRetention: true } }, [dm('a'), eu])
     const out = await run(['a', 'b'])
-    expect(out.attempts[0]).toMatchObject({ model: 'a', status: 'skipped' })
+    expect(out.attempts[0]).toMatchObject({ model: 'a', status: 'skipped', code: 'privacy_ineligible' })
     expect(out.attempts[0]!.reason).toMatch(/^privacy_ineligible: a/)
     expect(decide.mock.calls.every(c => (c[0] as ModelConfig).id !== 'a')).toBe(true)
   })
@@ -79,7 +79,8 @@ describe('decideWithReserves', () => {
     const { run, env, decide } = setup([], { timeoutMs: 20 })
     env.deps!.decide = (async () => { await new Promise(r => setTimeout(r, 40)); return fail('slow', true) }) as never
     const out = await run(['a', 'b'])
-    expect(out).toMatchObject({ ok: false, message: 'slow' })
+    expect(out).toMatchObject({ ok: false, code: 'timeout', message: 'slow' })
+    expect(out.attempts[0]).toMatchObject({ code: 'timeout' })
     expect(attemptsOf(out)).toEqual([['a', 'timeout']])
     expect(decide).not.toHaveBeenCalled()
   })
@@ -89,7 +90,7 @@ describe('decideWithReserves', () => {
     const one = setup([ok, ok], { interpret: () => (n++ === 0 ? { ok: false, reason: 'unusable' } : { ok: true, value: 'v' }) })
     expect(attemptsOf(await one.run(['a', 'b']))).toEqual([['a', 'failed'], ['b', 'ok']])
     const none = setup([ok, ok], { interpret: () => ({ ok: false, reason: 'unusable' }) })
-    expect(await none.run(['a', 'b'])).toMatchObject({ ok: false, message: 'unusable' })
+    expect(await none.run(['a', 'b'])).toMatchObject({ ok: false, code: 'unusable_answer', message: 'unusable', attempts: [{ code: 'unusable_answer' }, { code: 'unusable_answer' }] })
   })
 
   it('does not wait for the record: a slow or failing write changes nothing', async () => {
@@ -103,7 +104,7 @@ describe('decideWithReserves', () => {
   })
 
   it('never throws: no model, unreadable models or requirements', async () => {
-    expect(await setup([]).run([])).toMatchObject({ ok: false, message: 'no decision model configured', attempts: [] })
+    expect(await setup([]).run([])).toMatchObject({ ok: false, code: 'no_model', message: 'no decision model configured', attempts: [] })
     const m = setup([])
     m.env.deps!.models = async () => { throw new Error('config unreadable') }
     expect(await m.run(['a'])).toMatchObject({ ok: false, message: 'config unreadable' })

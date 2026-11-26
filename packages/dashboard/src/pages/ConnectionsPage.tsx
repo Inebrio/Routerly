@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
-import { Plus, Trash2, Edit2, Plug, ShieldOff, Search, X, Power, PowerOff, Telescope, ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react';
+import { Plus, Trash2, Edit2, Plug, ShieldOff, Search, Power, PowerOff, Telescope, ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react';
 import {
   getConnections, deleteConnection, updateConnection, getModels, getProviderHealth, getUsage,
   type Connection, type Model, type ProviderHealth,
@@ -9,6 +9,7 @@ import {
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { ModelTable, type StatusFilter } from '../components/ModelTable';
 import { Pagination } from '../components/Pagination';
+import { TableSearch } from '../components/TableSearch';
 import { RowAction } from '../components/RowAction';
 import { useRowLink } from '../hooks/useRowLink';
 import { ProviderBadge } from '../components/ProviderBadge';
@@ -178,22 +179,7 @@ export function ConnectionsPage() {
             <div className="toolbar">
               <span className="toolbar-title">{t('connections.list.count', { count: connections.length })}</span>
               <div className="toolbar-actions">
-                <div style={{ position: 'relative' }}>
-                  <Search size={14} style={{ position: 'absolute', insetInlineStart: 9, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
-                  <input
-                    type="search"
-                    value={search}
-                    onChange={e => setSearch(e.target.value)}
-                    placeholder={t('connections.tree.search')}
-                    aria-label={t('connections.tree.search')}
-                    style={{ paddingInlineStart: 28, paddingInlineEnd: search ? 28 : 10, height: 32, fontSize: '0.85rem', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', width: '100%', maxWidth: 280, minWidth: 0 }}
-                  />
-                  {search && (
-                    <button className="btn-icon" onClick={() => setSearch('')} aria-label={t('connections.tree.searchClear')} style={{ position: 'absolute', insetInlineEnd: 2, top: '50%', transform: 'translateY(-50%)' }}>
-                      <X size={13} />
-                    </button>
-                  )}
-                </div>
+                <TableSearch value={search} onChange={setSearch} label={t('connections.tree.search')} clearLabel={t('connections.tree.searchClear')} />
                 {canManage && (
                   <Link to="/dashboard/connections/new" className="btn btn-primary"><Plus size={16} /> {t('connections.list.addConnection')}</Link>
                 )}

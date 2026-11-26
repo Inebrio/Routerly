@@ -34,6 +34,11 @@ The conversation history is maintained for the duration of the browser session a
 
 Use the **Single** / **Compare** toggle (top right) to switch between a single-model chat and a side-by-side comparison view.
 
+### Model Selector
+
+Offers the chat targets of the token's router that receive traffic. With no choice, the request names
+the first of them. When none receives traffic the page says so and **Send** is disabled.
+
 ### Model Display
 
 The model actually used is shown above each assistant response. If routing assigned a different model than expected, this is where you'll see it.

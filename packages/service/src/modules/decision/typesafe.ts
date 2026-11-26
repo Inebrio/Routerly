@@ -1,4 +1,4 @@
-import type { ModelConfig } from '@routerly/shared';
+import { providersConf, type ModelConfig } from '@routerly/shared';
 import type { DecisionAnswer, DecisionOptions, DecisionQuestion, DecisionResult } from './types.js';
 
 // Spec: https://docs.typesafe.ai/api.md (checked 2026-11-05)
@@ -33,7 +33,7 @@ export async function typesafeDecide(
   opts: DecisionOptions = {},
 ): Promise<DecisionResult> {
   const t0 = Date.now();
-  const base = (model.endpoint ?? 'https://api.typesafe.ai/v1').replace(/\/+$/, '');
+  const base = (model.endpoint ?? providersConf.typesafe.endpoint).replace(/\/+$/, '');
   // /v1 is part of the default endpoint; the vendor path is /v1/systemone.
   const url = `${base.replace(/\/v1$/, '')}/v1/systemone`;
   const res = await fetch(url, {
