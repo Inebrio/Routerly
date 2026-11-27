@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 
@@ -158,13 +158,12 @@ describe('ModelDiscoveryPage — loaded state', () => {
     expect(screen.queryByText('128k')).not.toBeNull();
   });
 
-  it('says the catalog lists only verified models and when it was verified (ROUT-870)', async () => {
+  it('shows no notice about the catalog: the page lists the models only (ROUT-870)', async () => {
     mockGetCatalog.mockResolvedValue([makeEntry({ verified: { at: '2026-11-23', how: ['call', 'type', 'price'] } })]);
     renderPage();
-    const note = await screen.findByRole('note');
-    expect(note.textContent).toContain('lists only verified models');
-    expect(within(note).getByRole('link', { name: 'Propose a model' }).getAttribute('href')).toBe('https://github.com/Inebrio/Routerly-Providers/issues/new');
-    expect(note.textContent).not.toContain('Last verified: —');
+    await waitFor(() => expect(screen.queryByText('gpt-4o')).not.toBeNull());
+    expect(screen.queryByRole('note')).toBeNull();
+    expect(screen.queryByText(/lists only verified models/)).toBeNull();
   });
 
   it('shows total count when no filter active', async () => {

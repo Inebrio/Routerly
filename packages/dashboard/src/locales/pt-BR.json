@@ -4158,10 +4158,6 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "O catálogo lista apenas modelos verificados: uma chamada real foi respondida, o tipo do modelo foi confirmado e os preços foram conferidos na tabela de preços oficial do provedor. Última verificação: {{date}}.",
-    "noVerified": "O catálogo ainda não tem modelos verificados para {{provider}}, portanto não propõe nenhum. Adicione modelos a partir da lista que o próprio provedor oferece.",
-    "noneVerified": "Este catálogo não tem modelos verificados: nenhum modelo é proposto. Ainda é possível adicionar modelos a partir da lista que o próprio provedor oferece.",
-    "propose": "Propor um modelo",
     "syncNotVerified": "{{count}} modelos do catálogo não estão verificados e não foram propostos."
   }
 }

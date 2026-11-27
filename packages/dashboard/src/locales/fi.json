@@ -4158,10 +4158,6 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Luettelossa on vain vahvistettuja malleja: todellinen kutsu sai vastauksen, mallin tyyppi vahvistettiin ja hinnat tarkistettiin palveluntarjoajan virallisesta hinnastosta. Viimeksi vahvistettu: {{date}}.",
-    "noVerified": "Luettelossa ei vielä ole vahvistettuja malleja palveluntarjoajalle {{provider}}, joten se ei ehdota yhtään. Lisää mallit palveluntarjoajan itse tarjoamasta luettelosta.",
-    "noneVerified": "Tässä luettelossa ei ole vahvistettuja malleja: yhtään mallia ei ehdoteta. Malleja voi silti lisätä palveluntarjoajan itse tarjoamasta luettelosta.",
-    "propose": "Ehdota mallia",
     "syncNotVerified": "{{count}} luettelon mallia ei ole vahvistettu, eikä niitä ehdotettu."
   }
 }

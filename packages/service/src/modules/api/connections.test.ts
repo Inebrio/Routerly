@@ -1299,6 +1299,8 @@ describe('catalog per connection: GET /api/connections/:id/catalog, POST /api/co
     const none = await call('GET', '/api/connections/c9/catalog')
     expect(none.statusCode).toBe(422)
     expect(none.json()).toMatchObject({ error: 'connection_without_catalog' })
+    expect(none.json().message).toContain('add the model by hand')
+    expect(none.json().message).not.toContain('lists only verified')
     expect((await call('GET', '/api/connections/zz/catalog')).statusCode).toBe(404)
     setup([], ['connections:read'])
     expect((await call('GET', '/api/connections/c1/catalog')).statusCode).toBe(403)

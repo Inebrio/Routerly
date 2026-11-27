@@ -4157,10 +4157,6 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Kataloqda yalnız yoxlanılmış modellər göstərilir: real sorğuya cavab verilib, modelin növü təsdiqlənib və qiymətlər provayderin rəsmi qiymət siyahısında yoxlanılıb. Son yoxlama: {{date}}.",
-    "noVerified": "Kataloqda hələ {{provider}} üçün yoxlanılmış model yoxdur, buna görə heç bir model təklif etmir. Modelləri provayderin özünün təqdim etdiyi siyahıdan əlavə edin.",
-    "noneVerified": "Bu kataloqda yoxlanılmış model yoxdur: heç bir model təklif olunmur. Modelləri yenə də provayderin özünün təqdim etdiyi siyahıdan əlavə edə bilərsiniz.",
-    "propose": "Model təklif et",
     "syncNotVerified": "{{count}} kataloq modeli yoxlanılmayıb və təklif olunmayıb."
   }
 }

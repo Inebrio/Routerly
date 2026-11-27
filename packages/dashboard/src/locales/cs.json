@@ -4158,10 +4158,6 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Katalog uvádí pouze ověřené modely: skutečné volání vrátilo odpověď, typ modelu byl potvrzen a ceny byly zkontrolovány v oficiálním ceníku poskytovatele. Poslední ověření: {{date}}.",
-    "noVerified": "Katalog zatím nemá žádné ověřené modely pro {{provider}}, proto žádné nenabízí. Přidejte modely ze seznamu, který nabízí sám poskytovatel.",
-    "noneVerified": "Tento katalog neobsahuje žádné ověřené modely: žádný model se nenabízí. Modely lze přesto přidat ze seznamu, který nabízí sám poskytovatel.",
-    "propose": "Navrhnout model",
     "syncNotVerified": "{{count}} modelů katalogu není ověřeno a nebylo navrženo."
   }
 }

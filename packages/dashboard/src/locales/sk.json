@@ -4158,10 +4158,6 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Katalóg uvádza iba overené modely: skutočné volanie vrátilo odpoveď, typ modelu bol potvrdený a ceny boli skontrolované v oficiálnom cenníku poskytovateľa. Posledné overenie: {{date}}.",
-    "noVerified": "Katalóg zatiaľ nemá žiadne overené modely pre {{provider}}, preto žiadne neponúka. Pridajte modely zo zoznamu, ktorý ponúka samotný poskytovateľ.",
-    "noneVerified": "Tento katalóg neobsahuje žiadne overené modely: žiadny model sa neponúka. Modely možno aj tak pridať zo zoznamu, ktorý ponúka samotný poskytovateľ.",
-    "propose": "Navrhnúť model",
     "syncNotVerified": "{{count}} modelov katalógu nie je overených a neboli navrhnuté."
   }
 }

@@ -4158,10 +4158,6 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Catalogul listează doar modele verificate: un apel real a primit răspuns, tipul modelului a fost confirmat, iar prețurile au fost verificate în lista oficială de prețuri a furnizorului. Ultima verificare: {{date}}.",
-    "noVerified": "Catalogul nu are încă modele verificate pentru {{provider}}, așa că nu propune niciunul. Adăugați modele din lista oferită chiar de furnizor.",
-    "noneVerified": "Acest catalog nu are modele verificate: nu se propune niciun model. Puteți totuși adăuga modele din lista oferită chiar de furnizor.",
-    "propose": "Propune un model",
     "syncNotVerified": "{{count}} modele din catalog nu sunt verificate și nu au fost propuse."
   }
 }

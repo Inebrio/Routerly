@@ -4158,10 +4158,6 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Katalog hanya mencantumkan model yang telah diverifikasi: panggilan nyata dijawab, tipe model dikonfirmasi, dan harga diperiksa pada daftar harga resmi penyedia. Terakhir diverifikasi: {{date}}.",
-    "noVerified": "Katalog belum memiliki model terverifikasi untuk {{provider}}, sehingga tidak mengusulkan model apa pun. Tambahkan model dari daftar yang ditawarkan penyedia itu sendiri.",
-    "noneVerified": "Katalog ini tidak memiliki model terverifikasi: tidak ada model yang diusulkan. Model tetap dapat ditambahkan dari daftar yang ditawarkan penyedia itu sendiri.",
-    "propose": "Usulkan model",
     "syncNotVerified": "{{count}} model katalog belum diverifikasi dan tidak diusulkan."
   }
 }

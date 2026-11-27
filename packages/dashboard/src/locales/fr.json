@@ -4158,10 +4158,6 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Le catalogue ne répertorie que des modèles vérifiés : un appel réel a reçu une réponse, le type de modèle a été confirmé et les prix ont été contrôlés sur la grille tarifaire officielle du fournisseur. Dernière vérification : {{date}}.",
-    "noVerified": "Le catalogue n'a pas encore de modèles vérifiés pour {{provider}} et n'en propose donc aucun. Ajoutez des modèles depuis la liste proposée par le fournisseur lui-même.",
-    "noneVerified": "Ce catalogue n'a aucun modèle vérifié : aucun modèle n'est proposé. Vous pouvez tout de même ajouter des modèles depuis la liste proposée par le fournisseur lui-même.",
-    "propose": "Proposer un modèle",
     "syncNotVerified": "{{count}} modèles du catalogue ne sont pas vérifiés et n'ont pas été proposés."
   }
 }
