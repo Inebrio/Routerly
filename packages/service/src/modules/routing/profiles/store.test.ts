@@ -477,8 +477,8 @@ describe('security switch (ROUT-924)', () => {
 
   it('absent or false: inline guardrails and PII are not applied, with or without a profile', async () => {
     const { applyProfiles } = await import('./store.js')
-    for (const flag of [undefined, false]) {
-      const applied = await applyProfiles(router({ securityEnabled: flag, guardrails: inline, pii: innerPii }))
+    for (const extra of [{}, { securityEnabled: false }]) {
+      const applied = await applyProfiles(router({ ...extra, guardrails: inline, pii: innerPii }))
       expect(applied.guardrails).toBeUndefined()
       expect(applied.pii).toBeUndefined()
     }
