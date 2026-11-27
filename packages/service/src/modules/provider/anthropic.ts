@@ -23,6 +23,10 @@ function clientEffort(value: unknown, model: ModelConfig): 'low' | 'medium' | 'h
 }
 
 export class AnthropicAdapter implements ProviderAdapter {
+  /** Last change to the upstream body before it is sent (chat, stream, messages). Subclasses adjust per upstream. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
+  protected finalizeParams(_params: any): void {}
+
   protected getClient(model: ModelConfig): Anthropic {
     const apiKey = model.apiKey ?? '';
     return new Anthropic({
@@ -302,6 +306,7 @@ export class AnthropicAdapter implements ProviderAdapter {
 
     this.applyThinkingAndEffort(params, model, opts, request);
     this.applyPromptCaching(params);
+    this.finalizeParams(params);
 
     const { data: response, response: raw } = await client.messages.create(params).withResponse();
     opts?.onResponseHeaders?.(forwardableResponseHeaders(raw.headers as unknown as Headers));
@@ -378,6 +383,7 @@ export class AnthropicAdapter implements ProviderAdapter {
 
     this.applyThinkingAndEffort(params, model, opts, request);
     this.applyPromptCaching(params);
+    this.finalizeParams(params);
 
     const { data, response: raw } = await (client.messages.create(params, opts?.signal ? { signal: opts.signal } : undefined) as unknown as { withResponse(): Promise<{ data: unknown; response: Response }> }).withResponse();
     opts?.onResponseHeaders?.(forwardableResponseHeaders(raw.headers));
@@ -541,6 +547,7 @@ export class AnthropicAdapter implements ProviderAdapter {
     const { model: _m, stream: _s, ...rest } = request as any;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
     const params: any = { ...rest, model: upstreamModel, stream: false };
+    this.finalizeParams(params);
     const response = await client.messages.create(params);
     return response as unknown as MessagesResponse;
   }
@@ -552,6 +559,7 @@ export class AnthropicAdapter implements ProviderAdapter {
     const { model: _m, stream: _s, ...rest } = request as any;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
     const params: any = { ...rest, model: upstreamModel, stream: true };
+    this.finalizeParams(params);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
     const stream = await client.messages.create(params) as unknown as AsyncIterable<any>;
     for await (const event of stream) {
