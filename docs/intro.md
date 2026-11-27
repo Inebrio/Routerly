@@ -116,12 +116,12 @@ Verified on 2026-11-11 against each project's public documentation (links in the
 | Routing | 15 composable policies, profiles, orchestrators | load balancing, fallbacks, retries | failover, key and provider load balancing | fallbacks, retries, weighted load balancing | sort by price, throughput or latency; fallbacks on |
 | Budgets | per model, router, token | per key, team, user, tag | virtual keys, teams, customers | not stated | not stated |
 | Guardrails | rules, judge, PII | content filters, PII masking | enterprise offering | 40+ prebuilt checks | not stated |
-| MCP | management server only, not a tool gateway | tool gateway | client and server | separate MCP gateway | not stated |
+| MCP | tool gateway (HTTP and stdio servers; gateway secrets with call limits; call log) and management server | tool gateway | client and server | separate MCP gateway | not stated |
 | SSO | OIDC (group mapping to roles and routers) | Enterprise | OAuth/OIDC, enterprise | not stated | not stated |
 | Published latency overhead | none | not stated | 11 µs at 5k RPS (own benchmark) | not stated | not stated |
 | Source | [README](https://github.com/Inebrio/Routerly#how-it-compares) | [docs](https://docs.litellm.ai/docs/simple_proxy) | [repo](https://github.com/maximhq/bifrost) | [repo](https://github.com/Portkey-AI/gateway) | [docs](https://openrouter.ai/docs/features/provider-routing) |
 
-**When to pick something else.** Pick Bifrost if published gateway overhead is your deciding figure. Pick LiteLLM if you need SSO or team budget management today. Pick OpenRouter if you want one hosted account and no server to run. Pick Portkey if you want its prebuilt guardrail library or an MCP tool gateway.
+**When to pick something else.** Pick Bifrost if published gateway overhead is your deciding figure. Pick LiteLLM if you need SSO or team budget management today. Pick OpenRouter if you want one hosted account and no server to run. Pick Portkey if you want its prebuilt guardrail library.
 
 These gateways overlap with Routerly and are not mutually exclusive: anything that speaks the OpenAI or Anthropic API can be registered behind Routerly as a custom provider.
 
