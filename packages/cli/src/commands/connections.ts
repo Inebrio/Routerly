@@ -459,9 +459,10 @@ Sources are tried in order: header, declared, measured. A value past its validit
     .description("List the built-in catalog models of a connection's provider, marking those already on the connection")
     .option('--json', 'Output raw JSON (entries with `present`)')
     .addHelpText('after', `
-A provider without a catalog (custom, azure-openai...) answers with an error: add its models by hand with:
-  routerly model add --id <name>/<model> --provider custom --connection <connection> --input-price <usd> --output-price <usd>
-  (or --price-untracked when the upstream publishes no price; 0 means free)
+A provider without a catalog (custom, azure-openai, deepinfra, zerogpu...) answers with an error: add its models by hand with:
+  routerly model add --id <name>/<model> --provider <provider> --connection <connection> --input-price <usd> --output-price <usd>
+  (<provider> is the connection's provider, e.g. deepinfra; use custom only for a custom connection.
+   or --price-untracked when the upstream publishes no price; 0 means free)
 Import catalog models with: routerly connections import <connection> <model...>
 `)
     .action(async (idOrLabel: string, opts: { json?: boolean }) => {
