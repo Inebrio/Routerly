@@ -513,16 +513,6 @@
         "routerOverhead": "Router overhead",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "AI मार्गनिर्देशन",
-        "rateLimit": "दर मर्यादा",
-        "budgetRemaining": "बजेट शेष",
-        "windowPacing": "विंडो पेसिंग",
-        "semanticIntent": "सिमांटिक उद्देश",
-        "modelPreference": "मॉडेल प्राधान्य",
-        "quotaFirst": "आधी कोटा",
-        "quotaReserve": "कोटा राखीव"
-      },
       "systemPrompt": "सिस्टम प्रॉम्प्ट",
       "responseText": "प्रतिक्रिया मजकूर",
       "responseJson": "response JSON",
@@ -1919,7 +1909,7 @@
         "createRouter": "Create Router",
         "createOrchestrator": "ऑर्केस्ट्रेटर तयार करा",
         "createPassthrough": "पास-थ्रू तयार करा",
-        "quotaPriorityHint": "प्राधान्य router कोटा राखीव धोरणाच्या राखीवच्या खालीही कोटा-आधारित मॉडेल वापरत राहतो; राखीवच्या खाली इतर router आधी pay-per-use मॉडेल वापरून पाहतात. router ते धोरण वापरतो तेव्हाच याला महत्त्व असते.",
+        "quotaPriorityHint": "प्राधान्य router \"$t(common.routingPolicies.labels.quota-reserve)\" च्या राखीवच्या खालीही कोटा-आधारित मॉडेल वापरत राहतो; राखीवच्या खाली इतर router आधी pay-per-use मॉडेल वापरून पाहतात. router ते धोरण वापरतो तेव्हाच याला महत्त्व असते.",
         "quotaPriority": "कोटा प्राधान्य",
         "quotaPriorityToggle": "कोटा साठी प्राधान्य router"
       }
@@ -2540,7 +2530,7 @@
           "origin_measured": "Routerly ने मोजले"
         },
         "freeWindow": "मोफत कोट्याची विंडो",
-        "freeWindowHint": "या कनेक्शनची ती विंडो ज्यात मोफत कोटा आहे, quota-first धोरण ती वाचते. रिकामे = मोफत कोटा नाही.",
+        "freeWindowHint": "या कनेक्शनची ती विंडो ज्यात मोफत कोटा आहे, \"$t(common.routingPolicies.labels.quota-first)\" धोरण ती वाचते. रिकामे = मोफत कोटा नाही.",
         "freeWindowNone": "काहीही नाही"
       }
     },
@@ -3928,7 +3918,7 @@
           },
           "retry-after-cooldown": {
             "label": "कूलडाउन नंतर पुन्हा प्रयत्न करा",
-            "description": "2 सेकंद थांबा आणि त्याच मॉडेलन पुन्हा प्रयत्न करा, प्रति विनंती जास्तीत जास्त दोन वेळा, नंतर पुढील मॉडेलकडे जा. हेल्थ पॉलिसीद्वारे कूलडाउनवर ठेवलेले मॉडेल पुन्हा प्रयत्न केले जात नाहीत."
+            "description": "2 सेकंद थांबा आणि त्याच मॉडेलन पुन्हा प्रयत्न करा, प्रति विनंती जास्तीत जास्त दोन वेळा, नंतर पुढील मॉडेलकडे जा. \"$t(common.routingPolicies.labels.health)\" धोरणाद्वारे कूलडाउनवर ठेवलेले मॉडेल पुन्हा प्रयत्न केले जात नाहीत."
           },
           "abort": {
             "label": "Abort",
@@ -4291,7 +4281,7 @@
         "guardrail": "गार्डरेळ",
         "semantic-intent": "अर्थपूर्ण हेतू",
         "call-config": "कॉल कॉन्फिगरेशन",
-        "decision-policy": "निर्णय धोरण",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "निर्णय मॉडेलद्वारे क्रमवारी"
       },
       "passthrough": "गोपनीयता गरजा सक्रिय असताना Passthrough फॉरवर्ड कधीही पात्र नसते: हे क्लायंटच्या स्वतःच्या क्रेडेन्शियलचा वापर करते, त्यामुळे Routerly ला त्याच्या योजना, प्रदेश किंवा रिटेंशन माहित नसते. फक्त या राऊटरचे स्वतःचे मॉडेल पात्र आहेत.",

@@ -513,16 +513,6 @@
         "routerOverhead": "Reitittimen lisäkuormitus",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "AI-reititys",
-        "rateLimit": "Nopeusrajoitus",
-        "budgetRemaining": "Jäljellä oleva budjetti",
-        "windowPacing": "Ikkunan tasaus",
-        "semanticIntent": "Semanttinen aikomus",
-        "modelPreference": "Mallimieltymys",
-        "quotaFirst": "Kiintiö ensin",
-        "quotaReserve": "Kiintiövaraus"
-      },
       "systemPrompt": "järjestelmäkehote",
       "responseText": "vastausteksti",
       "responseJson": "vastaus-JSON",
@@ -1919,7 +1909,7 @@
         "createRouter": "Luo reititin",
         "createOrchestrator": "Luo Orkestroija",
         "createPassthrough": "Luo Passthrough",
-        "quotaPriorityHint": "Prioriteettireititin käyttää kiintiöpohjaista mallia myös Kiintiövaraus-käytännön varauksen alapuolella; varauksen alapuolella muut reitittimet kokeilevat ensin pay-per-use-malleja. Tällä on merkitystä vain, kun reititin käyttää kyseistä käytäntöä.",
+        "quotaPriorityHint": "Prioriteettireititin käyttää kiintiöpohjaista mallia myös „$t(common.routingPolicies.labels.quota-reserve)“-käytännön varauksen alapuolella; varauksen alapuolella muut reitittimet kokeilevat ensin pay-per-use-malleja. Tällä on merkitystä vain, kun reititin käyttää kyseistä käytäntöä.",
         "quotaPriority": "Kiintiöprioriteetti",
         "quotaPriorityToggle": "Kiintiöprioriteettireititin"
       }
@@ -2540,7 +2530,7 @@
           "origin_measured": "Mitattu Routerlyn toimesta"
         },
         "freeWindow": "Ilmaisen kiintiön ikkuna",
-        "freeWindowHint": "Tämän yhteyden ikkuna, jossa ilmainen kiintiö on; quota-first-käytäntö lukee sen. Tyhjä = ei ilmaista kiintiötä.",
+        "freeWindowHint": "Tämän yhteyden ikkuna, jossa ilmainen kiintiö on; „$t(common.routingPolicies.labels.quota-first)“-käytäntö lukee sen. Tyhjä = ei ilmaista kiintiötä.",
         "freeWindowNone": "Ei mitään"
       }
     },
@@ -3928,7 +3918,7 @@
           },
           "retry-after-cooldown": {
             "label": "Yritä uudelleen jäähdytyksen jälkeen",
-            "description": "Odota 2 sekuntia ja yritä samaa mallia uudelleen, enintään kahdesti per pyyntö, siirry sitten seuraavaan malliin. Mallit, jotka terveystila on laittanut jäähdytystilaan, eivät saa uudelleenyritettäviä."
+            "description": "Odota 2 sekuntia ja yritä samaa mallia uudelleen, enintään kahdesti per pyyntö, siirry sitten seuraavaan malliin. Mallit, jotka „$t(common.routingPolicies.labels.health)“-käytäntö on laittanut jäähdytystilaan, eivät saa uudelleenyrityksiä."
           },
           "abort": {
             "label": "Abort",
@@ -4291,7 +4281,7 @@
         "guardrail": "Turvareuna",
         "semantic-intent": "Semanttinen tarkoitus",
         "call-config": "Kutsun määritys",
-        "decision-policy": "Päätöskäytäntö",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Päätösmallin järjestys"
       },
       "passthrough": "Passthrough-välitys ei ole koskaan kelvollinen, kun yksityisyysvaatimukset ovat aktiivisina: se käyttää asiakkaan omaa tunnistetta, joten Routerly ei voi tietää sen suunnitelmaa, aluetta tai säilytystä. Vain tämän reitittimen omat mallit ovat kelvollisia.",

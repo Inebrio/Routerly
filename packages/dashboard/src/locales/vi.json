@@ -228,7 +228,7 @@
         "llm": "Chính sách định tuyến AI",
         "rate-limit": "Chính sách giới hạn tỷ lệ",
         "budget-remaining": "Chính sách ngân sách còn lại",
-        "window-pacing": "Chính Sách Điều Chỉnh Cửa Sổ",
+        "window-pacing": "Chính sách điều chỉnh cửa sổ",
         "semantic-intent": "Chính sách ý định ngữ nghĩa",
         "health": "Chính sách sức khỏe",
         "context": "Chính sách ngữ cảnh",
@@ -239,7 +239,7 @@
         "model-preference": "Chính sách ưa thích mô hình",
         "quota-first": "Chính sách quota-first",
         "decision": "Chính sách quyết định",
-        "quota-reserve": "Chính sách Dự trữ hạn ngạch"
+        "quota-reserve": "Chính sách dự trữ hạn ngạch"
       },
       "descriptions": {
         "context": "Cho điểm mô hình dựa trên cửa sổ ngữ cảnh có sẵn. Gán 0 cho các mô hình có cửa sổ ngữ cảnh nhỏ hơn độ dài yêu cầu ước tính, ngăn chặn lỗi cắt ngắn.",
@@ -512,16 +512,6 @@
         "optimizers": "Trình tối ưu hóa",
         "routerOverhead": "Tính chế độ bộ định tuyến",
         "compactor": "Compactor"
-      },
-      "policyType": {
-        "llm": "Định tuyến AI",
-        "rateLimit": "Giới hạn tỷ lệ",
-        "budgetRemaining": "Ngân sách còn lại",
-        "windowPacing": "Điều Chỉnh Cửa Sổ",
-        "semanticIntent": "Ý định ngữ nghĩa",
-        "modelPreference": "Ưa thích mô hình",
-        "quotaFirst": "Hạn mức trước",
-        "quotaReserve": "Dự trữ hạn ngạch"
       },
       "systemPrompt": "nhắc hệ thống",
       "responseText": "văn bản phản hồi",
@@ -1919,7 +1909,7 @@
         "createRouter": "Tạo bộ định tuyến",
         "createOrchestrator": "Tạo Orchestrator",
         "createPassthrough": "Tạo Passthrough",
-        "quotaPriorityHint": "Router ưu tiên tiếp tục dùng mô hình theo hạn ngạch ngay cả dưới mức dự trữ của chính sách Dự trữ hạn ngạch; dưới mức dự trữ, các router khác thử các mô hình pay-per-use trước. Điều này chỉ có tác dụng khi router dùng chính sách đó.",
+        "quotaPriorityHint": "Router ưu tiên tiếp tục dùng mô hình theo hạn ngạch ngay cả dưới mức dự trữ của «$t(common.routingPolicies.labels.quota-reserve)»; dưới mức dự trữ, các router khác thử các mô hình pay-per-use trước. Điều này chỉ có tác dụng khi router dùng chính sách đó.",
         "quotaPriority": "Ưu tiên hạn ngạch",
         "quotaPriorityToggle": "Router ưu tiên cho hạn ngạch"
       }
@@ -2540,7 +2530,7 @@
           "origin_measured": "Được đo bởi Routerly"
         },
         "freeWindow": "Cửa sổ hạn mức miễn phí",
-        "freeWindowHint": "Cửa sổ của kết nối này chứa hạn mức miễn phí, do chính sách quota-first đọc. Để trống = không có hạn mức miễn phí.",
+        "freeWindowHint": "Cửa sổ của kết nối này chứa hạn mức miễn phí, do chính sách «$t(common.routingPolicies.labels.quota-first)» đọc. Để trống = không có hạn mức miễn phí.",
         "freeWindowNone": "Không"
       }
     },
@@ -3928,7 +3918,7 @@
           },
           "retry-after-cooldown": {
             "label": "Thử lại sau thời gian chờ",
-            "description": "Chờ 2 giây và thử lại cùng mô hình, tối đa hai lần cho mỗi yêu cầu, sau đó chuyển sang mô hình tiếp theo. Các mô hình bị chính sách sức khỏe đặt ở trạng thái chờ không được thử lại."
+            "description": "Chờ 2 giây và thử lại cùng mô hình, tối đa hai lần cho mỗi yêu cầu, sau đó chuyển sang mô hình tiếp theo. Các mô hình bị chính sách «$t(common.routingPolicies.labels.health)» đặt ở trạng thái chờ không được thử lại."
           },
           "abort": {
             "label": "Abort",
@@ -4291,7 +4281,7 @@
         "guardrail": "Hàng rào bảo vệ",
         "semantic-intent": "Ý định ngữ nghĩa",
         "call-config": "Cấu hình cuộc gọi",
-        "decision-policy": "Chính sách quyết định",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Xếp hạng bằng mô hình quyết định"
       },
       "passthrough": "Chuyển tiếp Passthrough không bao giờ đủ điều kiện khi có yêu cầu bảo mật đang hoạt động: nó sử dụng thông tin xác thực của khách hàng, nên Routerly không thể biết kế hoạch, vùng hoặc lưu giữ của nó. Chỉ các mô hình riêng của router này đủ điều kiện.",

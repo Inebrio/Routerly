@@ -513,16 +513,6 @@
         "routerOverhead": "Router-Overhead",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "KI-Routing",
-        "rateLimit": "Ratenbegrenzung",
-        "budgetRemaining": "Restbudget",
-        "windowPacing": "Fenster-Taktung",
-        "semanticIntent": "Semantischer Intent",
-        "modelPreference": "Modellpräferenz",
-        "quotaFirst": "Kontingent zuerst",
-        "quotaReserve": "Kontingent-Reserve"
-      },
       "systemPrompt": "System-Prompt",
       "responseText": "Antworttext",
       "responseJson": "Antwort-JSON",
@@ -1919,7 +1909,7 @@
         "createRouter": "Router erstellen",
         "createOrchestrator": "Orchestrator erstellen",
         "createPassthrough": "Passthrough erstellen",
-        "quotaPriorityHint": "Ein Prioritätsrouter verwendet ein kontingentbasiertes Modell auch unterhalb der Reserve der Richtlinie Kontingent-Reserve weiter; unterhalb der Reserve versuchen die übrigen Router zuerst die Pay-per-use-Modelle. Das ist nur relevant, wenn der Router diese Richtlinie verwendet.",
+        "quotaPriorityHint": "Ein Prioritätsrouter verwendet ein kontingentbasiertes Modell auch unterhalb der Reserve von „$t(common.routingPolicies.labels.quota-reserve)“ weiter; unterhalb der Reserve versuchen die übrigen Router zuerst die Pay-per-use-Modelle. Das ist nur relevant, wenn der Router diese Richtlinie verwendet.",
         "quotaPriority": "Kontingentpriorität",
         "quotaPriorityToggle": "Prioritätsrouter für das Kontingent"
       }
@@ -2540,7 +2530,7 @@
           "origin_measured": "Von Routerly gemessen"
         },
         "freeWindow": "Fenster des kostenlosen Kontingents",
-        "freeWindowHint": "Fenster dieser Verbindung mit dem kostenlosen Kontingent, gelesen von der quota-first-Richtlinie. Leer = kein kostenloses Kontingent.",
+        "freeWindowHint": "Fenster dieser Verbindung mit dem kostenlosen Kontingent, gelesen von „$t(common.routingPolicies.labels.quota-first)“. Leer = kein kostenloses Kontingent.",
         "freeWindowNone": "Keines"
       }
     },
@@ -3928,7 +3918,7 @@
           },
           "retry-after-cooldown": {
             "label": "Nach Cooldown erneut versuchen",
-            "description": "Warten Sie 2 Sekunden und versuchen Sie dasselbe Modell erneut, höchstens zweimal pro Anfrage, dann wechseln Sie zum nächsten Modell. Modelle, die von der Gesundheitsrichtlinie auf Cooldown gesetzt wurden, werden nicht erneut versucht."
+            "description": "Warten Sie 2 Sekunden und versuchen Sie dasselbe Modell erneut, höchstens zweimal pro Anfrage, dann wechseln Sie zum nächsten Modell. Modelle, die von „$t(common.routingPolicies.labels.health)“ auf Cooldown gesetzt wurden, werden nicht erneut versucht."
           },
           "abort": {
             "label": "Abort",
@@ -4291,7 +4281,7 @@
         "guardrail": "Schutzregel",
         "semantic-intent": "Semantische Absicht",
         "call-config": "Aufrufkonfiguration",
-        "decision-policy": "Entscheidungsrichtlinie",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Ranking per Entscheidungsmodell"
       },
       "passthrough": "Passthrough forward ist niemals berechtigt, solange Datenschutzanforderungen aktiv sind: Es verwendet die eigenen Anmeldeinformationen des Clients, daher kann Routerly nicht seinen Plan, seine Region oder seine Aufbewahrung kennen. Nur die eigenen Modelle dieses Routers sind berechtigt.",

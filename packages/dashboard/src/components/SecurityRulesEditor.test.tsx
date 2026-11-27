@@ -4,6 +4,7 @@ import type { PiiPolicy } from '@routerly/shared';
 import { SecurityRulesEditor, type RuleWithId } from './SecurityRulesEditor';
 import { getModels } from '../api';
 import { MemoryRouter } from 'react-router-dom';
+import { ruleSideText } from './SecurityRulesEditor';
 
 let canReadModels = true;
 vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: (p: string) => p !== 'model:read' || canReadModels }) }));
@@ -97,5 +98,15 @@ describe('SecurityRulesEditor model selectors (ROUT-899)', () => {
     expect(getModels).not.toHaveBeenCalled();
     expect(screen.getByRole('combobox', { name: 'Judge model' })).toHaveTextContent('off');
     expect(screen.queryByTestId('blocked-model-notice')).toBeNull();
+  });
+});
+
+describe('ruleSideText (ROUT-918): the sides a rule acts on, as the editor reads them', () => {
+  const t = (k: string, d: string) => ({ 'common.securityRules.side.request': 'Request', 'common.securityRules.side.response': 'Response', 'common.securityRules.side.inject': 'Inject' } as Record<string, string>)[k] ?? d;
+  it('request, response, both and inject-only rules', () => {
+    expect(ruleSideText(t, { type: 'regex', target: 'request', block: true, log: true, config: { patterns: [] } } as never)).toBe('Request');
+    expect(ruleSideText(t, { type: 'regex', target: 'response', block: true, log: true, config: { patterns: [] } } as never)).toBe('Response');
+    expect(ruleSideText(t, { type: 'topic', target: 'both', block: true, log: true, config: {} } as never)).toBe('Request, Response');
+    expect(ruleSideText(t, { type: 'topic', inject: true, log: true, config: {} } as never)).toBe('Inject');
   });
 });

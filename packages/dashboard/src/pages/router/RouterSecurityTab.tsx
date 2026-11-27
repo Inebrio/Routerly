@@ -18,7 +18,7 @@ import { PendingProfileNotice, ReadOnlyFieldset, StartFromProfile } from '../../
 import { useProfileDraft } from '../../hooks/useProfileDraft';
 import {
   SecurityRulesEditor,
-  RULE_TYPE_LABELS,
+  ruleSideText,
   normalizeGuardActions,
   validateSecurityRules,
   type RuleWithId,
@@ -215,7 +215,7 @@ export function RouterSecurityTab() {
                 {effective.guardrails.detectInjection && <li>{t('profiles.list.summary.injection')}</li>}
                 {effective.guardrails.rules.map((r, i) => (
                   <li key={`rule-${i}`}>
-                    {RULE_TYPE_LABELS[r.type] ?? r.type} ({r.target})
+                    {t(`common.securityRules.ruleType.${r.type}`, { defaultValue: r.type })} ({ruleSideText(t, r)})
                     {r.block === true ? t('routers.security.profileSelect.blockingSuffix') : ''}
                     {r.enabled === false ? t('routers.security.profileSelect.disabledSuffix') : ''}
                   </li>

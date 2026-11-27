@@ -225,21 +225,21 @@
       "addIntentPlaceholder": "Ongeza mujibu na bofya Enter…",
       "addPolicyPlaceholder": "Ongeza sera...",
       "labels": {
-        "llm": "Sera ya Njia ya AI",
-        "rate-limit": "Sera ya Kikomo cha Kiwango",
-        "budget-remaining": "Sera ya Bajeti Iliyoenbaki",
-        "window-pacing": "Sera la Siasa ya Dirisha",
-        "semantic-intent": "Sera ya Mujibu wa Maana",
-        "health": "Sera ya Afya",
-        "context": "Sera ya Muktadha",
-        "capability": "Sera ya Uwezo",
-        "performance": "Sera ya Utendaji",
-        "fairness": "Sera ya Haki",
-        "cheapest": "Sera ya Ngumu Kabisa",
-        "model-preference": "Sera ya Upendeleo wa Modeli",
+        "llm": "Sera ya njia ya AI",
+        "rate-limit": "Sera ya kikomo cha kiwango",
+        "budget-remaining": "Sera ya bajeti iliyoenbaki",
+        "window-pacing": "Sera la siasa ya dirisha",
+        "semantic-intent": "Sera ya mujibu wa maana",
+        "health": "Sera ya afya",
+        "context": "Sera ya muktadha",
+        "capability": "Sera ya uwezo",
+        "performance": "Sera ya utendaji",
+        "fairness": "Sera ya haki",
+        "cheapest": "Sera ya ngumu kabisa",
+        "model-preference": "Sera ya upendeleo wa modeli",
         "quota-first": "Sera ya quota-first",
         "decision": "Sera ya uamuzi",
-        "quota-reserve": "Sera ya Kuhifadhi Kiwango"
+        "quota-reserve": "Sera ya kuhifadhi kiwango"
       },
       "descriptions": {
         "context": "Weka alama ya modeli kulingana na dirisha la muktadha linalodumu. Gawia 0 kwa modeli ambayo dirisha la muktadha ni ndogo kuliko urefu wa onyo uliotarajiwa, kuzuia hitilafu za kughairi.",
@@ -512,16 +512,6 @@
         "optimizers": "Waboreshaji",
         "routerOverhead": "Kuzidisha njia",
         "compactor": "Compactor"
-      },
-      "policyType": {
-        "llm": "Njia ya AI",
-        "rateLimit": "Kikomo cha Kiwango",
-        "budgetRemaining": "Bajeti Iliyoenbaki",
-        "windowPacing": "Sera ya Dirisha",
-        "semanticIntent": "Mujibu wa Maana",
-        "modelPreference": "Upendeleo wa Modeli",
-        "quotaFirst": "Kiasi kwanza",
-        "quotaReserve": "Hifadhi ya Kiwango"
       },
       "systemPrompt": "onyo la mfumo",
       "responseText": "maandishi ya jibu",
@@ -1919,7 +1909,7 @@
         "createRouter": "Tengeneza Njia",
         "createOrchestrator": "Tengeneza Mtandao",
         "createPassthrough": "Tengeneza Passthrough",
-        "quotaPriorityHint": "Router ya kipaumbele huendelea kutumia modeli inayotegemea quota hata chini ya hifadhi ya sera ya Hifadhi ya Kiwango; chini ya hifadhi, router nyingine hujaribu kwanza modeli za pay-per-use. Hili lina maana tu router inapotumia sera hiyo.",
+        "quotaPriorityHint": "Router ya kipaumbele huendelea kutumia modeli inayotegemea quota hata chini ya hifadhi ya sera \"$t(common.routingPolicies.labels.quota-reserve)\"; chini ya hifadhi, router nyingine hujaribu kwanza modeli za pay-per-use. Hili lina maana tu router inapotumia sera hiyo.",
         "quotaPriority": "Kipaumbele cha quota",
         "quotaPriorityToggle": "Router wa kipaumbele kwa quota"
       }
@@ -2540,7 +2530,7 @@
           "origin_measured": "Imehesabiwa na Routerly"
         },
         "freeWindow": "Dirisha la kiasi cha bure",
-        "freeWindowHint": "Dirisha la muunganisho huu lenye kiasi cha bure, linalosomwa na sera ya quota-first. Tupu = hakuna kiasi cha bure.",
+        "freeWindowHint": "Dirisha la muunganisho huu lenye kiasi cha bure, linalosomwa na sera \"$t(common.routingPolicies.labels.quota-first)\". Tupu = hakuna kiasi cha bure.",
         "freeWindowNone": "Hakuna"
       }
     },
@@ -3928,7 +3918,7 @@
           },
           "retry-after-cooldown": {
             "label": "Jaribu tena baada ya kupumzika",
-            "description": "Subiri sekunde 2 na jaribu tena mfano huo huo, mara mbili kwa maombi, kisha hamia kwenye mfano unaofuata. Modeli zilizo katika hatua ya kupumzika kwa sera ya afya hazijajaribiwa tena."
+            "description": "Subiri sekunde 2 na jaribu tena mfano huo huo, mara mbili kwa maombi, kisha hamia kwenye mfano unaofuata. Modeli zilizowekwa katika hatua ya kupumzika na sera \"$t(common.routingPolicies.labels.health)\" hazijajaribiwa tena."
           },
           "abort": {
             "label": "Abort",
@@ -4291,7 +4281,7 @@
         "guardrail": "Mwongozo wa usalama",
         "semantic-intent": "Nia semantiki",
         "call-config": "Mpangilio wa maombi",
-        "decision-policy": "Sera ya uamuzi",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Upangaji kwa modeli ya uamuzi"
       },
       "passthrough": "Upelekaji wa Passthrough hauwezi kamwe kuwa halali wakati mahitaji ya faragha yakiendelea: hutumia vyeti vya mteja binafsi, kwa hivyo Routerly haiwezi kujua mpango wake, eneo au uhifadhi. Ni modeli za router hii pekee ndio halali.",

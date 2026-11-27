@@ -513,16 +513,6 @@
         "routerOverhead": "روٹر کا اوپری حصہ",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "AI روٹنگ",
-        "rateLimit": "شرح حد",
-        "budgetRemaining": "باقی بجٹ",
-        "windowPacing": "ونڈو پیسنگ",
-        "semanticIntent": "سیمانٹک مقصد",
-        "modelPreference": "ماڈل ترجیح",
-        "quotaFirst": "پہلے کوٹہ",
-        "quotaReserve": "کوٹہ ریزرو"
-      },
       "systemPrompt": "سسٹم پروموٹ",
       "responseText": "ردعمل کا متن",
       "responseJson": "ردعمل JSON",
@@ -1919,7 +1909,7 @@
         "createRouter": "روٹر بنائیں",
         "createOrchestrator": "آرکسٹریٹر بنائیں",
         "createPassthrough": "Passthrough بنائیں",
-        "quotaPriorityHint": "ترجیحی router کوٹہ ریزرو پالیسی کے ریزرو سے نیچے بھی کوٹے پر مبنی ماڈل استعمال کرتا رہتا ہے؛ ریزرو سے نیچے، دوسرے routers پہلے pay-per-use ماڈلز آزماتے ہیں۔ یہ صرف تب اہم ہے جب router وہ پالیسی استعمال کرے۔",
+        "quotaPriorityHint": "ترجیحی router \"$t(common.routingPolicies.labels.quota-reserve)\" کے ریزرو سے نیچے بھی کوٹے پر مبنی ماڈل استعمال کرتا رہتا ہے؛ ریزرو سے نیچے، دوسرے routers پہلے pay-per-use ماڈلز آزماتے ہیں۔ یہ صرف تب اہم ہے جب router وہ پالیسی استعمال کرے۔",
         "quotaPriority": "کوٹے کی ترجیح",
         "quotaPriorityToggle": "کوٹے کے لیے ترجیحی router"
       }
@@ -2540,7 +2530,7 @@
           "origin_measured": "Routerly کی طرف سے ماپا گیا"
         },
         "freeWindow": "مفت کوٹے کی ونڈو",
-        "freeWindowHint": "اس کنکشن کی وہ ونڈو جس میں مفت کوٹہ ہے، جسے quota-first پالیسی پڑھتی ہے۔ خالی = مفت کوٹہ نہیں۔",
+        "freeWindowHint": "اس کنکشن کی وہ ونڈو جس میں مفت کوٹہ ہے، جسے \"$t(common.routingPolicies.labels.quota-first)\" پالیسی پڑھتی ہے۔ خالی = مفت کوٹہ نہیں۔",
         "freeWindowNone": "کوئی نہیں"
       }
     },
@@ -3928,7 +3918,7 @@
           },
           "retry-after-cooldown": {
             "label": "کول ڈاؤن کے بعد دوبارہ کوشش کریں",
-            "description": "2 سیکنڈ انتظار کریں اور ایک ہی ماڈل کو زیادہ سے زیادہ دو بار درخواست میں دوبارہ کوشش کریں، پھر اگلے ماڈل پر جائیں۔ صحت کی پالیسی جن ماڈلز کو کول ڈاؤن پر رکھا ہے ان کی دوبارہ کوشش نہیں کی جاتی۔"
+            "description": "2 سیکنڈ انتظار کریں اور ایک ہی ماڈل کو زیادہ سے زیادہ دو بار درخواست میں دوبارہ کوشش کریں، پھر اگلے ماڈل پر جائیں۔ \"$t(common.routingPolicies.labels.health)\" پالیسی جن ماڈلز کو کول ڈاؤن پر رکھا ہے ان کی دوبارہ کوشش نہیں کی جاتی۔"
           },
           "abort": {
             "label": "Abort",
@@ -4291,7 +4281,7 @@
         "guardrail": "گارڈریل",
         "semantic-intent": "معنوی ارادہ",
         "call-config": "کال کی ترتیب",
-        "decision-policy": "فیصلہ پالیسی",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "فیصلہ ماڈل سے درجہ بندی"
       },
       "passthrough": "جب پرائیویسی شرائط فعال ہوں تو Passthrough فارورڈ کبھی اہل نہیں ہوتا: یہ کلائنٹ کے اپنے اسناد استعمال کرتا ہے، اس لیے Routerly اس کا منصوبہ، علاقہ یا محفوظ کرنے کا دورانیہ نہیں جان سکتا۔ صرف اس روٹر کے اپنے ماڈلز اہل ہیں۔",

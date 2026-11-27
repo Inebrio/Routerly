@@ -513,16 +513,6 @@
         "routerOverhead": "路由器开销",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "AI路由",
-        "rateLimit": "速率限制",
-        "budgetRemaining": "预算剩余",
-        "windowPacing": "窗口节奏",
-        "semanticIntent": "语义意图",
-        "modelPreference": "模型偏好",
-        "quotaFirst": "额度优先",
-        "quotaReserve": "配额保留"
-      },
       "systemPrompt": "系统提示",
       "responseText": "响应文本",
       "responseJson": "响应JSON",
@@ -1919,7 +1909,7 @@
         "createRouter": "创建路由器",
         "createOrchestrator": "创建编排器",
         "createPassthrough": "创建直通",
-        "quotaPriorityHint": "优先路由在低于配额保留策略的保留额度时仍继续使用基于配额的模型；低于保留额度时，其他路由先尝试按使用付费的模型。仅当路由使用该策略时才有意义。",
+        "quotaPriorityHint": "优先路由在低于「$t(common.routingPolicies.labels.quota-reserve)」保留额度时仍继续使用基于配额的模型；低于保留额度时，其他路由先尝试按使用付费的模型。仅当路由使用该策略时才有意义。",
         "quotaPriority": "配额优先级",
         "quotaPriorityToggle": "配额优先路由"
       }
@@ -2540,7 +2530,7 @@
           "origin_measured": "由 Routerly 测量"
         },
         "freeWindow": "免费额度窗口",
-        "freeWindowHint": "此连接中承载免费额度的窗口，由 quota-first 策略读取。留空 = 无免费额度。",
+        "freeWindowHint": "此连接中承载免费额度的窗口，由「$t(common.routingPolicies.labels.quota-first)」策略读取。留空 = 无免费额度。",
         "freeWindowNone": "无"
       }
     },
@@ -3928,7 +3918,7 @@
           },
           "retry-after-cooldown": {
             "label": "冷却后重试",
-            "description": "等待2秒后重试相同模型，每次请求最多重试两次，然后转到下一个模型。被健康策略禁用的模型不重试。"
+            "description": "等待2秒后重试相同模型，每次请求最多重试两次，然后转到下一个模型。被「$t(common.routingPolicies.labels.health)」策略置于冷却的模型不重试。"
           },
           "abort": {
             "label": "Abort",
@@ -4291,7 +4281,7 @@
         "guardrail": "安全阈值",
         "semantic-intent": "语义意图",
         "call-config": "调用配置",
-        "decision-policy": "决策策略",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "决策模型排序"
       },
       "passthrough": "只要隐私要求生效，Passthrough 转发永远不合格：它使用客户端自己的凭证，Routerly 无法知道其计划、区域或保存期限。只有本路由器自己的模型才合格。",

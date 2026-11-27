@@ -594,7 +594,7 @@ describe('TraceEntryRenderer — router:recap fallback paths', () => {
         },
       }} />
     );
-    expect(screen.getByText('AI Routing')).toBeTruthy();
+    expect(screen.getByText('AI routing policy')).toBeTruthy();
     expect(screen.getAllByText(/openai\/gpt-4o/).length).toBeGreaterThan(0);
   });
 
@@ -614,10 +614,10 @@ describe('TraceEntryRenderer — router:recap fallback paths', () => {
         },
       }} />
     );
-    expect(screen.getByText('Rate Limit')).toBeTruthy();
-    expect(screen.getByText('Budget Remaining')).toBeTruthy();
-    expect(screen.getByText('Semantic Intent')).toBeTruthy();
-    expect(screen.getByText('Model Preference')).toBeTruthy();
+    expect(screen.getByText('Rate limit policy')).toBeTruthy();
+    expect(screen.getByText('Budget remaining policy')).toBeTruthy();
+    expect(screen.getByText('Semantic intent policy')).toBeTruthy();
+    expect(screen.getByText('Model preference policy')).toBeTruthy();
     expect(screen.getByText('custom-policy')).toBeTruthy();
   });
 
@@ -1115,7 +1115,7 @@ describe('TraceEntryRenderer — other entry types', () => {
         },
       }} />
     );
-    expect(screen.getByText('AI Routing')).toBeTruthy();
+    expect(screen.getByText('AI routing policy')).toBeTruthy();
   });
 
   it('renders router:recap all-scores with score fallback (line 305 s.point ?? s.score)', () => {
@@ -1460,7 +1460,7 @@ describe('TraceEntryRenderer — quota-reserve (ROUT-573)', () => {
     cleanup();
     render(<TraceEntryRenderer entry={{ message: 'router:demotes', details: { demoted: { m: ['quota-reserve'] } } }} />);
     expect(screen.getByText('Models moved last')).toBeTruthy();
-    expect(screen.getByText(/Quota Reserve/)).toBeTruthy();
+    expect(screen.getByText(/Quota reserve policy/)).toBeTruthy();
   });
 });
 
@@ -1652,4 +1652,14 @@ describe('TraceEntryRenderer — decision causes in Italian (ROUT-299)', () => {
     expect(text).toContain('d (fallito: risposta non utilizzabile)');
     expect(text).not.toMatch(/not found|unusable answer|HTTP 500|privacy_ineligible/);
   }));
+});
+
+describe('TraceEntryRenderer — policy names (ROUT-918)', () => {
+  it('the policy:result panel title is the policy name from the one label key; an unknown type shows its id', () => {
+    render(<TraceEntryRenderer entry={{ message: 'policy:result:decision', panel: 'response', details: { type: 'decision', weight: 1, routing: [] } }} />);
+    expect(screen.getByText('Decision policy')).toBeTruthy();
+    cleanup();
+    render(<TraceEntryRenderer entry={{ message: 'policy:result:custom-policy', panel: 'response', details: { type: 'custom-policy', weight: 1, routing: [] } }} />);
+    expect(screen.getByText('custom-policy')).toBeTruthy();
+  });
 });

@@ -513,16 +513,6 @@
         "routerOverhead": "Routerbelastning",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "AI-routning",
-        "rateLimit": "Hastighetsbegränsning",
-        "budgetRemaining": "Återstående budget",
-        "windowPacing": "Fönsterpacing",
-        "semanticIntent": "Semantisk avsikt",
-        "modelPreference": "Modellpreferens",
-        "quotaFirst": "Kvot först",
-        "quotaReserve": "Kvotreserv"
-      },
       "systemPrompt": "systemprompt",
       "responseText": "svarstext",
       "responseJson": "svar JSON",
@@ -1919,7 +1909,7 @@
         "createRouter": "Skapa router",
         "createOrchestrator": "Skapa orkestrator",
         "createPassthrough": "Skapa passthrough",
-        "quotaPriorityHint": "En prioriterad router fortsätter att använda en kvotbaserad modell även under reserven i policyn Kvotreserv; under reserven provar de övriga routrarna pay-per-use-modellerna först. Det spelar bara roll när routern använder den policyn.",
+        "quotaPriorityHint": "En prioriterad router fortsätter att använda en kvotbaserad modell även under reserven i policyn „$t(common.routingPolicies.labels.quota-reserve)“; under reserven provar de övriga routrarna pay-per-use-modellerna först. Det spelar bara roll när routern använder den policyn.",
         "quotaPriority": "Kvotprioritet",
         "quotaPriorityToggle": "Prioriterad router för kvoten"
       }
@@ -2540,7 +2530,7 @@
           "origin_measured": "Mätt av Routerly"
         },
         "freeWindow": "Fönster för gratis kvot",
-        "freeWindowHint": "Fönster på denna anslutning med den gratis kvoten, läst av quota-first-policyn. Tomt = ingen gratis kvot.",
+        "freeWindowHint": "Fönster på denna anslutning med den gratis kvoten, läst av policyn „$t(common.routingPolicies.labels.quota-first)“. Tomt = ingen gratis kvot.",
         "freeWindowNone": "Ingen"
       }
     },
@@ -3928,7 +3918,7 @@
           },
           "retry-after-cooldown": {
             "label": "Försök igen efter nedkylning",
-            "description": "Vänta 2 sekunder och försök samma modell igen, högst två gånger per begäran, gå sedan vidare till nästa modell. Modeller som hälso-policy har satt i nedkylning försöks inte igen."
+            "description": "Vänta 2 sekunder och försök samma modell igen, högst två gånger per begäran, gå sedan vidare till nästa modell. Modeller som policyn „$t(common.routingPolicies.labels.health)“ har satt i nedkylning försöks inte igen."
           },
           "abort": {
             "label": "Abort",
@@ -4291,7 +4281,7 @@
         "guardrail": "Guardrail",
         "semantic-intent": "Semantisk avsikt",
         "call-config": "Anropskonfiguration",
-        "decision-policy": "Beslutspolicy",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Rangordning med beslutsmodell"
       },
       "passthrough": "Passthrough-vidarebefordran är aldrig behörig medan sekretesskrav är aktiva: den använder klientens egna legitimationsuppgifter, så Routerly kan inte känna till dess plan, region eller lagringstid. Endast denna routers egna modeller är behöriga.",

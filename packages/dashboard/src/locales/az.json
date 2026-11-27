@@ -225,21 +225,21 @@
       "addIntentPlaceholder": "Niyyət əlavə edin və Enter basın…",
       "addPolicyPlaceholder": "Siyasət əlavə edin...",
       "labels": {
-        "llm": "AI Yönləndirmə Siyasəti",
-        "rate-limit": "Sürət Limiti Siyasəti",
-        "budget-remaining": "Qalan Büdcə Siyasəti",
-        "window-pacing": "Pəncərə Nizamı Siyasəti",
-        "semantic-intent": "Semantik Niyyət Siyasəti",
-        "health": "Sağlamlıq Siyasəti",
-        "context": "Kontekst Siyasəti",
-        "capability": "Qabiliyyət Siyasəti",
-        "performance": "Performans Siyasəti",
-        "fairness": "Ədalətlilik Siyasəti",
-        "cheapest": "Ən Ucuz Siyasəti",
-        "model-preference": "Model Üstünlüyü Siyasəti",
+        "llm": "AI yönləndirmə siyasəti",
+        "rate-limit": "Sürət limiti siyasəti",
+        "budget-remaining": "Qalan büdcə siyasəti",
+        "window-pacing": "Pəncərə nizamı siyasəti",
+        "semantic-intent": "Semantik niyyət siyasəti",
+        "health": "Sağlamlıq siyasəti",
+        "context": "Kontekst siyasəti",
+        "capability": "Qabiliyyət siyasəti",
+        "performance": "Performans siyasəti",
+        "fairness": "Ədalətlilik siyasəti",
+        "cheapest": "Ən ucuz siyasəti",
+        "model-preference": "Model üstünlüyü siyasəti",
         "quota-first": "Quota-first siyasəti",
         "decision": "Qərar siyasəti",
-        "quota-reserve": "Kvota Rezervasiya Siyasəti"
+        "quota-reserve": "Kvota rezervasiya siyasəti"
       },
       "descriptions": {
         "context": "Modelləri mövcud kontekst pəncərəsinə əsasən qiymətləndirir. Kontekst pəncərəsi qiymətləndirilən sorğu uzunluğundan kiçik olan modellərə 0 bal verir, bu da kəsilmə xətalarının qarşısını alır.",
@@ -512,16 +512,6 @@
         "optimizers": "Optimizatorlar",
         "routerOverhead": "Router yükü",
         "compactor": "Compactor"
-      },
-      "policyType": {
-        "llm": "AI Yönləndirmə",
-        "rateLimit": "Sürət Limiti",
-        "budgetRemaining": "Qalan Büdcə",
-        "windowPacing": "Pəncərə Nizamı",
-        "semanticIntent": "Semantik Niyyət",
-        "modelPreference": "Model Üstünlüyü",
-        "quotaFirst": "Əvvəlcə kvota",
-        "quotaReserve": "Kvota Rezervi"
       },
       "systemPrompt": "sistem sorğusu",
       "responseText": "cavab mətni",
@@ -1919,7 +1909,7 @@
         "createRouter": "Router Yarat",
         "createOrchestrator": "Orkestrator Yarat",
         "createPassthrough": "Passthrough Yarat",
-        "quotaPriorityHint": "Prioritet router Kvota Rezervi siyasətinin rezervindən aşağıda da kvotalı modeldən istifadəyə davam edir; rezervdən aşağıda digər routerlar əvvəlcə pay-per-use modellərini sınayır. Bu, yalnız router həmin siyasətdən istifadə etdikdə önəmlidir.",
+        "quotaPriorityHint": "Prioritet router \"$t(common.routingPolicies.labels.quota-reserve)\" rezervindən aşağıda da kvotalı modeldən istifadəyə davam edir; rezervdən aşağıda digər routerlar əvvəlcə pay-per-use modellərini sınayır. Bu, yalnız router həmin siyasətdən istifadə etdikdə önəmlidir.",
         "quotaPriority": "Kvota prioriteti",
         "quotaPriorityToggle": "Kvota üçün prioritet router"
       }
@@ -2540,7 +2530,7 @@
           "origin_measured": "Routerly tərəfindən ölçülmüş"
         },
         "freeWindow": "Pulsuz kvota pəncərəsi",
-        "freeWindowHint": "Bu bağlantının pulsuz kvotanı saxlayan pəncərəsi; quota-first siyasəti oxuyur. Boş = pulsuz kvota yoxdur.",
+        "freeWindowHint": "Bu bağlantının pulsuz kvotanı saxlayan pəncərəsi; \"$t(common.routingPolicies.labels.quota-first)\" siyasəti oxuyur. Boş = pulsuz kvota yoxdur.",
         "freeWindowNone": "Yoxdur"
       }
     },
@@ -3928,7 +3918,7 @@
           },
           "retry-after-cooldown": {
             "label": "Soyuma müddətindən sonra yenidən cəhd et",
-            "description": "2 saniyə gözləyin və eyni modelə yenidən cəhd edin, hər müraciət üçün ən çox iki dəfə, sonra növbəti modelə keçin. Sağlamlıq siyasətinin soyuma müddətinə qoyduğu modellərə yenidən cəhd edilmir."
+            "description": "2 saniyə gözləyin və eyni modelə yenidən cəhd edin, hər müraciət üçün ən çox iki dəfə, sonra növbəti modelə keçin. \"$t(common.routingPolicies.labels.health)\" siyasətinin soyuma müddətinə qoyduğu modellərə yenidən cəhd edilmir."
           },
           "abort": {
             "label": "Abort",
@@ -4290,7 +4280,7 @@
         "guardrail": "Qoruyucu çəpər",
         "semantic-intent": "Semantik niyyət",
         "call-config": "Çağırış konfiqurasiyası",
-        "decision-policy": "Qərar siyasəti",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Qərar modeli ilə sıralama"
       },
       "passthrough": "Passthrough forward gizlilik tələbləri aktiv olduqda heç vaxt uyğun deyil: bu, müştərinin öz identifikasiya məlumatını istifadə edir, buna görə Routerly onun planını, bölgəsini və saxlanmasını bilə bilməz. Yalnız bu routerin öz modelləri uyğun gəlir.",

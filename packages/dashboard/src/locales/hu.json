@@ -225,18 +225,18 @@
       "addIntentPlaceholder": "Adjon hozzá egy szándékot és nyomja meg az Enter billentyűt…",
       "addPolicyPlaceholder": "Szabályzat hozzáadása...",
       "labels": {
-        "llm": "AI Útválasztási Szabályzat",
-        "rate-limit": "Sebességkorlát Szabályzat",
-        "budget-remaining": "Maradék Költségvetés Szabályzat",
+        "llm": "AI útválasztási szabályzat",
+        "rate-limit": "Sebességkorlát szabályzat",
+        "budget-remaining": "Maradék költségvetés szabályzat",
         "window-pacing": "Ablak tempópolitika",
-        "semantic-intent": "Szemantikai Szándék Szabályzat",
-        "health": "Egészség Szabályzat",
-        "context": "Kontextus Szabályzat",
-        "capability": "Képesség Szabályzat",
-        "performance": "Teljesítmény Szabályzat",
-        "fairness": "Méltányosság Szabályzat",
-        "cheapest": "Legolcsóbb Szabályzat",
-        "model-preference": "Modell Preferencia Szabályzat",
+        "semantic-intent": "Szemantikai szándék szabályzat",
+        "health": "Egészség szabályzat",
+        "context": "Kontextus szabályzat",
+        "capability": "Képesség szabályzat",
+        "performance": "Teljesítmény szabályzat",
+        "fairness": "Méltányosság szabályzat",
+        "cheapest": "Legolcsóbb szabályzat",
+        "model-preference": "Modell preferencia szabályzat",
         "quota-first": "Quota-first szabály",
         "decision": "Döntési szabályzat",
         "quota-reserve": "Kvóta tartalék politika"
@@ -512,16 +512,6 @@
         "optimizers": "Optimalizálók",
         "routerOverhead": "Útválasztó terhelés",
         "compactor": "Compactor"
-      },
-      "policyType": {
-        "llm": "AI Útválasztás",
-        "rateLimit": "Sebességkorlát",
-        "budgetRemaining": "Maradék Költségvetés",
-        "windowPacing": "Ablak tempó",
-        "semanticIntent": "Szemantikai Szándék",
-        "modelPreference": "Modell Preferencia",
-        "quotaFirst": "Először a keret",
-        "quotaReserve": "Kvóta tartalék"
       },
       "systemPrompt": "rendszer üzenete",
       "responseText": "válasz szövege",
@@ -1919,7 +1909,7 @@
         "createRouter": "Útválasztó Létrehozása",
         "createOrchestrator": "Orchestrator létrehozása",
         "createPassthrough": "Passthrough létrehozása",
-        "quotaPriorityHint": "A prioritásos router a Kvóta tartalék politika tartaléka alatt is tovább használja a kvótás modellt; a tartalék alatt a többi router először a pay-per-use modelleket próbálja. Csak akkor számít, ha a router ezt a politikát használja.",
+        "quotaPriorityHint": "A prioritásos router a „$t(common.routingPolicies.labels.quota-reserve)” tartaléka alatt is tovább használja a kvótás modellt; a tartalék alatt a többi router először a pay-per-use modelleket próbálja. Csak akkor számít, ha a router ezt a politikát használja.",
         "quotaPriority": "Kvóta prioritás",
         "quotaPriorityToggle": "Prioritás router a kvótához"
       }
@@ -2540,7 +2530,7 @@
           "origin_measured": "Routerly által mért"
         },
         "freeWindow": "Ingyenes keret ablaka",
-        "freeWindowHint": "A kapcsolat ingyenes keretet tartalmazó ablaka, amelyet a quota-first szabály olvas. Üres = nincs ingyenes keret.",
+        "freeWindowHint": "A kapcsolat ingyenes keretet tartalmazó ablaka, amelyet a „$t(common.routingPolicies.labels.quota-first)” politika olvas. Üres = nincs ingyenes keret.",
         "freeWindowNone": "Nincs"
       }
     },
@@ -3928,7 +3918,7 @@
           },
           "retry-after-cooldown": {
             "label": "Ismétlés hűtési idő után",
-            "description": "Várjon 2 másodpercet, majd próbálja ugyanazt a modellt újra, legfeljebb kétszer kérésenként, majd lépjen a következő modellre. A health policy által hűtési időre helyezett modelleket nem próbálja újra."
+            "description": "Várjon 2 másodpercet, majd próbálja ugyanazt a modellt újra, legfeljebb kétszer kérésenként, majd lépjen a következő modellre. A „$t(common.routingPolicies.labels.health)” politika által hűtési időre helyezett modelleket nem próbálja újra."
           },
           "abort": {
             "label": "Abort",
@@ -4291,7 +4281,7 @@
         "guardrail": "Védősín",
         "semantic-intent": "Szemantikai szándék",
         "call-config": "Hívás konfiguráció",
-        "decision-policy": "Döntési szabályzat",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Rangsorolás döntési modellel"
       },
       "passthrough": "Passthrough továbbítás akkor sem jogosult, ha adatvédelmi követelmények aktívak: az ügyfél saját hitelesítő adatait használja, így a Routerly nem ismeri a terveit, régióját vagy megtartását. Csak ennek a routernek a saját modelljei jogosultak.",

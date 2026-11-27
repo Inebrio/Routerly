@@ -513,16 +513,6 @@
         "routerOverhead": "Narzut routera",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "Routing AI",
-        "rateLimit": "Limit szybkości",
-        "budgetRemaining": "Pozostały budżet",
-        "windowPacing": "Rytm okna",
-        "semanticIntent": "Intencja semantyczna",
-        "modelPreference": "Preferencja modelu",
-        "quotaFirst": "Najpierw limit",
-        "quotaReserve": "Rezerwa kwotowa"
-      },
       "systemPrompt": "systemowy prompt",
       "responseText": "tekst odpowiedzi",
       "responseJson": "odpowiedź JSON",
@@ -1919,7 +1909,7 @@
         "createRouter": "Utwórz router",
         "createOrchestrator": "Utwórz Orchestrator",
         "createPassthrough": "Utwórz Passthrough",
-        "quotaPriorityHint": "Router priorytetowy nadal używa modelu z kwotą nawet poniżej rezerwy polityki Rezerwa kwotowa; poniżej rezerwy pozostałe routery najpierw próbują modeli pay-per-use. Ma to znaczenie tylko wtedy, gdy router korzysta z tej polityki.",
+        "quotaPriorityHint": "Router priorytetowy nadal używa modelu z kwotą nawet poniżej rezerwy polityki „$t(common.routingPolicies.labels.quota-reserve)”; poniżej rezerwy pozostałe routery najpierw próbują modeli pay-per-use. Ma to znaczenie tylko wtedy, gdy router korzysta z tej polityki.",
         "quotaPriority": "Priorytet kwotowy",
         "quotaPriorityToggle": "Priorytet router dla kwot"
       }
@@ -2540,7 +2530,7 @@
           "origin_measured": "Zmierzono przez Routerly"
         },
         "freeWindow": "Okno darmowego limitu",
-        "freeWindowHint": "Okno tego połączenia z darmowym limitem, odczytywane przez politykę quota-first. Puste = brak darmowego limitu.",
+        "freeWindowHint": "Okno tego połączenia z darmowym limitem, odczytywane przez politykę „$t(common.routingPolicies.labels.quota-first)”. Puste = brak darmowego limitu.",
         "freeWindowNone": "Brak"
       }
     },
@@ -3928,7 +3918,7 @@
           },
           "retry-after-cooldown": {
             "label": "Ponów po okresie odczekiwania",
-            "description": "Odczekaj 2 sekundy i spróbuj ponownie ten sam model, maksymalnie dwa razy na żądanie, następnie przejdź do kolejnego modelu. Modele objęte politką zdrowia w okresie odczekiwania nie są powtarzane."
+            "description": "Odczekaj 2 sekundy i spróbuj ponownie ten sam model, maksymalnie dwa razy na żądanie, następnie przejdź do kolejnego modelu. Modele objęte polityką „$t(common.routingPolicies.labels.health)” w okresie odczekiwania nie są powtarzane."
           },
           "abort": {
             "label": "Abort",
@@ -4291,7 +4281,7 @@
         "guardrail": "Bariera ochronna",
         "semantic-intent": "Intencja semantyczna",
         "call-config": "Konfiguracja wywołań",
-        "decision-policy": "Polityka decyzyjna",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Ranking modelem decyzyjnym"
       },
       "passthrough": "Przekazywanie Passthrough nigdy nie jest dopuszczalne, gdy aktywne są wymagania prywatności: używa własnych poświadczeń klienta, więc Routerly nie może znać jego planu, regionu ani retencji. Dopuszczalne są tylko modele tego routera.",

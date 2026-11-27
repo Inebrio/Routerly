@@ -225,21 +225,21 @@
       "addIntentPlaceholder": "Tambah niat dan tekan Enter…",
       "addPolicyPlaceholder": "Tambah kebijakan...",
       "labels": {
-        "llm": "Kebijakan Routing AI",
-        "rate-limit": "Kebijakan Batas Laju",
-        "budget-remaining": "Kebijakan Anggaran Tersisa",
-        "window-pacing": "Dasar Pengawalan Tingkap",
-        "semantic-intent": "Kebijakan Niat Semantik",
-        "health": "Kebijakan Kesehatan",
-        "context": "Kebijakan Konteks",
-        "capability": "Kebijakan Kemampuan",
-        "performance": "Kebijakan Performa",
-        "fairness": "Kebijakan Keadilan",
-        "cheapest": "Kebijakan Termurah",
-        "model-preference": "Kebijakan Preferensi Model",
+        "llm": "Kebijakan routing AI",
+        "rate-limit": "Kebijakan batas laju",
+        "budget-remaining": "Kebijakan anggaran tersisa",
+        "window-pacing": "Dasar pengawalan tingkap",
+        "semantic-intent": "Kebijakan niat semantik",
+        "health": "Kebijakan kesehatan",
+        "context": "Kebijakan konteks",
+        "capability": "Kebijakan kemampuan",
+        "performance": "Kebijakan performa",
+        "fairness": "Kebijakan keadilan",
+        "cheapest": "Kebijakan termurah",
+        "model-preference": "Kebijakan preferensi model",
         "quota-first": "Dasar quota-first",
         "decision": "Dasar keputusan",
-        "quota-reserve": "Polisi Rizab Kuota"
+        "quota-reserve": "Polisi rizab kuota"
       },
       "descriptions": {
         "context": "Mencetak model berdasarkan jendela konteks yang tersedia. Memberikan 0 ke model yang jendela konteksnya lebih kecil dari perkiraan panjang permintaan, mencegah kesalahan pemotongan.",
@@ -512,16 +512,6 @@
         "optimizers": "Pengoptimal",
         "routerOverhead": "Overhead router",
         "compactor": "Compactor"
-      },
-      "policyType": {
-        "llm": "Routing AI",
-        "rateLimit": "Batas Laju",
-        "budgetRemaining": "Anggaran Tersisa",
-        "windowPacing": "Pengawalan Tingkap",
-        "semanticIntent": "Niat Semantik",
-        "modelPreference": "Preferensi Model",
-        "quotaFirst": "Kuota dahulu",
-        "quotaReserve": "Rizab Kuota"
       },
       "systemPrompt": "prompt sistem",
       "responseText": "teks respons",
@@ -1919,7 +1909,7 @@
         "createRouter": "Buat Router",
         "createOrchestrator": "Buat Orchestrator",
         "createPassthrough": "Buat Passthrough",
-        "quotaPriorityHint": "Router keutamaan terus menggunakan model berasaskan kuota walaupun di bawah rizab polisi Rizab Kuota; di bawah rizab, router lain mencuba model pay-per-use dahulu. Ia hanya penting apabila router menggunakan polisi itu.",
+        "quotaPriorityHint": "Router keutamaan terus menggunakan model berasaskan kuota walaupun di bawah rizab \"$t(common.routingPolicies.labels.quota-reserve)\"; di bawah rizab, router lain mencuba model pay-per-use dahulu. Ia hanya penting apabila router menggunakan polisi itu.",
         "quotaPriority": "Keutamaan kuota",
         "quotaPriorityToggle": "Router keutamaan untuk kuota"
       }
@@ -2540,7 +2530,7 @@
           "origin_measured": "Diukur oleh Routerly"
         },
         "freeWindow": "Tetingkap kuota percuma",
-        "freeWindowHint": "Tetingkap sambungan ini yang memegang kuota percuma, dibaca oleh dasar quota-first. Kosong = tiada kuota percuma.",
+        "freeWindowHint": "Tetingkap sambungan ini yang memegang kuota percuma, dibaca oleh dasar \"$t(common.routingPolicies.labels.quota-first)\". Kosong = tiada kuota percuma.",
         "freeWindowNone": "Tiada"
       }
     },
@@ -3928,7 +3918,7 @@
           },
           "retry-after-cooldown": {
             "label": "Cuba lagi selepas penyejukan",
-            "description": "Tunggu 2 saat dan cuba model yang sama lagi, maksimum dua kali setiap permintaan, kemudian beralih ke model seterusnya. Model yang dasar kesihatan letakkan dalam penyejukan tidak dicuba lagi."
+            "description": "Tunggu 2 saat dan cuba model yang sama lagi, maksimum dua kali setiap permintaan, kemudian beralih ke model seterusnya. Model yang dasar \"$t(common.routingPolicies.labels.health)\" letakkan dalam penyejukan tidak dicuba lagi."
           },
           "abort": {
             "label": "Abort",
@@ -4291,7 +4281,7 @@
         "guardrail": "Guardrail",
         "semantic-intent": "Niat semantik",
         "call-config": "Konfigurasi panggilan",
-        "decision-policy": "Dasar keputusan",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Pemeringkatan model keputusan"
       },
       "passthrough": "Forward Passthrough tidak pernah layak apabila keperluan privasi aktif: ia menggunakan kelayakan sendiri pelanggan, maka Routerly tidak dapat mengetahui pelan, wilayah atau pengekalan. Hanya model milik router ini sahaja layak.",

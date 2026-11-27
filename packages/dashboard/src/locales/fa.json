@@ -513,16 +513,6 @@
         "routerOverhead": "سربار روتر",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "مسیریابی هوش مصنوعی",
-        "rateLimit": "محدودیت نرخ",
-        "budgetRemaining": "باقی‌مانده بودجه",
-        "windowPacing": "تنظیم پنجره",
-        "semanticIntent": "قصد معنایی",
-        "modelPreference": "ترجیح مدل",
-        "quotaFirst": "اول سهمیه",
-        "quotaReserve": "رزرو سهمیه"
-      },
       "systemPrompt": "پرامپت سیستمی",
       "responseText": "متن پاسخ",
       "responseJson": "JSON پاسخ",
@@ -1919,7 +1909,7 @@
         "createRouter": "ایجاد روتر",
         "createOrchestrator": "ارکستریتور ایجاد کنید",
         "createPassthrough": "Passthrough ایجاد کنید",
-        "quotaPriorityHint": "روتر دارای اولویت حتی زیر رزرو سیاست رزرو سهمیه به استفاده از مدل مبتنی بر سهمیه ادامه می‌دهد؛ زیر رزرو، سایر روترها ابتدا مدل‌های pay-per-use را امتحان می‌کنند. این فقط زمانی اهمیت دارد که روتر از آن سیاست استفاده کند.",
+        "quotaPriorityHint": "روتر دارای اولویت حتی زیر رزرو سیاست «$t(common.routingPolicies.labels.quota-reserve)» به استفاده از مدل مبتنی بر سهمیه ادامه می‌دهد؛ زیر رزرو، سایر روترها ابتدا مدل‌های pay-per-use را امتحان می‌کنند. این فقط زمانی اهمیت دارد که روتر از آن سیاست استفاده کند.",
         "quotaPriority": "اولویت سهمیه",
         "quotaPriorityToggle": "روتر با اولویت برای سهمیه"
       }
@@ -2540,7 +2530,7 @@
           "origin_measured": "اندازه‌گیری‌شده توسط Routerly"
         },
         "freeWindow": "پنجره سهمیه رایگان",
-        "freeWindowHint": "پنجره این اتصال که سهمیه رایگان را دارد و سیاست quota-first آن را می‌خواند. خالی = بدون سهمیه رایگان.",
+        "freeWindowHint": "پنجره این اتصال که سهمیه رایگان را دارد و سیاست «$t(common.routingPolicies.labels.quota-first)» آن را می‌خواند. خالی = بدون سهمیه رایگان.",
         "freeWindowNone": "هیچ"
       }
     },
@@ -3928,7 +3918,7 @@
           },
           "retry-after-cooldown": {
             "label": "تلاش مجدد پس از زمان استراحت",
-            "description": "دو ثانیه صبر کن و همان مدل را دوباره امتحان کن، حداکثر دو بار در هر درخواست، سپس به مدل بعدی برو. مدل‌هایی که سیاست سلامت روی زمان استراحت گذاشته است، دوباره تلاش نمی‌شوند."
+            "description": "دو ثانیه صبر کن و همان مدل را دوباره امتحان کن، حداکثر دو بار در هر درخواست، سپس به مدل بعدی برو. مدل‌هایی که سیاست «$t(common.routingPolicies.labels.health)» روی زمان استراحت گذاشته است، دوباره تلاش نمی‌شوند."
           },
           "abort": {
             "label": "Abort",
@@ -4291,7 +4281,7 @@
         "guardrail": "Guardrail",
         "semantic-intent": "نیت معنایی",
         "call-config": "پیکربندی تماس",
-        "decision-policy": "خط‌مشی تصمیم",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "رتبه‌بندی با مدل تصمیم"
       },
       "passthrough": "فوروارد Passthrough هرگز در حالی که الزامات حریم خصوصی فعال است مجاز نیست: زیرا از اعتبارنامه خود مشتری استفاده می‌کند و Routerly نمی‌تواند برنامه، منطقه یا نگهداری آن را بداند. تنها مدل‌های خود این روتر مجاز هستند.",

@@ -228,7 +228,7 @@
         "llm": "Política de enrutamiento por IA",
         "rate-limit": "Política de límite de tasa",
         "budget-remaining": "Política de presupuesto restante",
-        "window-pacing": "Política de Ritmo de Ventana",
+        "window-pacing": "Política de ritmo de ventana",
         "semantic-intent": "Política de intención semántica",
         "health": "Política de estado",
         "context": "Política de contexto",
@@ -239,7 +239,7 @@
         "model-preference": "Política de preferencia de modelo",
         "quota-first": "Política quota-first",
         "decision": "Política de decisión",
-        "quota-reserve": "Política de Reserva de Cuota"
+        "quota-reserve": "Política de reserva de cuota"
       },
       "descriptions": {
         "context": "Puntúa los modelos según la ventana de contexto disponible. Asigna 0 a los modelos cuya ventana de contexto es más pequeña que la longitud estimada de la solicitud, evitando errores de truncamiento.",
@@ -512,16 +512,6 @@
         "optimizers": "Optimizadores",
         "routerOverhead": "Sobrecarga del enrutador",
         "compactor": "Compactor"
-      },
-      "policyType": {
-        "llm": "Enrutamiento por IA",
-        "rateLimit": "Límite de tasa",
-        "budgetRemaining": "Presupuesto restante",
-        "windowPacing": "Ritmo de Ventana",
-        "semanticIntent": "Intención semántica",
-        "modelPreference": "Preferencia de modelo",
-        "quotaFirst": "Cuota primero",
-        "quotaReserve": "Reserva de cuota"
       },
       "systemPrompt": "instrucción del sistema",
       "responseText": "texto de la respuesta",
@@ -1919,7 +1909,7 @@
         "createRouter": "Crear enrutador",
         "createOrchestrator": "Crear orquestador",
         "createPassthrough": "Crear passthrough",
-        "quotaPriorityHint": "Un router prioritario sigue usando un modelo con cuota incluso por debajo de la reserva de la política Reserva de cuota; por debajo de la reserva, los demás routers prueban primero los modelos pay-per-use. Solo cuenta cuando el router usa esa política.",
+        "quotaPriorityHint": "Un router prioritario sigue usando un modelo con cuota incluso por debajo de la reserva de la política «$t(common.routingPolicies.labels.quota-reserve)»; por debajo de la reserva, los demás routers prueban primero los modelos pay-per-use. Solo cuenta cuando el router usa esa política.",
         "quotaPriority": "Prioridad de cuota",
         "quotaPriorityToggle": "router de prioridad para la cuota"
       }
@@ -2540,7 +2530,7 @@
           "origin_measured": "Medido por Routerly"
         },
         "freeWindow": "Ventana de la cuota gratuita",
-        "freeWindowHint": "Ventana de esta conexión que contiene la cuota gratuita, leída por la política quota-first. Vacío = sin cuota gratuita.",
+        "freeWindowHint": "Ventana de esta conexión que contiene la cuota gratuita, leída por la política «$t(common.routingPolicies.labels.quota-first)». Vacío = sin cuota gratuita.",
         "freeWindowNone": "Ninguna"
       }
     },
@@ -3928,7 +3918,7 @@
           },
           "retry-after-cooldown": {
             "label": "Reintentar después del enfriamiento",
-            "description": "Esperar 2 segundos y reintentar el mismo modelo, como máximo dos veces por solicitud, luego pasar al siguiente modelo. No se reintentan los modelos que la política de salud ha puesto en enfriamiento."
+            "description": "Esperar 2 segundos y reintentar el mismo modelo, como máximo dos veces por solicitud, luego pasar al siguiente modelo. No se reintentan los modelos que la política «$t(common.routingPolicies.labels.health)» ha puesto en enfriamiento."
           },
           "abort": {
             "label": "Abort",
@@ -4291,7 +4281,7 @@
         "guardrail": "Guardrail",
         "semantic-intent": "Intención semántica",
         "call-config": "Configuración de llamadas",
-        "decision-policy": "Política de decisión",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Clasificación con modelo de decisión"
       },
       "passthrough": "El reenvío Passthrough nunca es elegible mientras los requisitos de privacidad están activos: usa las credenciales del cliente, por lo que Routerly no puede conocer su plan, región o retención. Solo los modelos propios de este router son elegibles.",

@@ -225,21 +225,21 @@
       "addIntentPlaceholder": "Adicionar intenção e pressionar Enter…",
       "addPolicyPlaceholder": "Adicionar uma política...",
       "labels": {
-        "llm": "Política de Roteamento por IA",
-        "rate-limit": "Política de Limite de Taxa",
-        "budget-remaining": "Política de Orçamento Restante",
-        "window-pacing": "Política de Ritmo da Janela",
-        "semantic-intent": "Política de Intenção Semântica",
-        "health": "Política de Saúde",
-        "context": "Política de Contexto",
-        "capability": "Política de Capacidade",
-        "performance": "Política de Desempenho",
-        "fairness": "Política de Equidade",
-        "cheapest": "Política de Mais Barato",
-        "model-preference": "Política de Preferência de Modelo",
+        "llm": "Política de roteamento por IA",
+        "rate-limit": "Política de limite de taxa",
+        "budget-remaining": "Política de orçamento restante",
+        "window-pacing": "Política de ritmo da janela",
+        "semantic-intent": "Política de intenção semântica",
+        "health": "Política de saúde",
+        "context": "Política de contexto",
+        "capability": "Política de capacidade",
+        "performance": "Política de desempenho",
+        "fairness": "Política de equidade",
+        "cheapest": "Política de mais barato",
+        "model-preference": "Política de preferência de modelo",
         "quota-first": "Política quota-first",
         "decision": "Política de decisão",
-        "quota-reserve": "Política de Reserva de quota"
+        "quota-reserve": "Política de reserva de quota"
       },
       "descriptions": {
         "context": "Pontua modelos com base na janela de contexto disponível. Atribui 0 a modelos cuja janela de contexto é menor que o comprimento estimado da solicitação, prevenindo erros de truncamento.",
@@ -512,16 +512,6 @@
         "optimizers": "Otimizadores",
         "routerOverhead": "Overhead do roteador",
         "compactor": "Compactor"
-      },
-      "policyType": {
-        "llm": "Roteamento por IA",
-        "rateLimit": "Limite de Taxa",
-        "budgetRemaining": "Orçamento Restante",
-        "windowPacing": "Ritmo da Janela",
-        "semanticIntent": "Intenção Semântica",
-        "modelPreference": "Preferência de Modelo",
-        "quotaFirst": "Cota primeiro",
-        "quotaReserve": "Reserva de quota"
       },
       "systemPrompt": "prompt do sistema",
       "responseText": "texto de resposta",
@@ -1919,7 +1909,7 @@
         "createRouter": "Criar Roteador",
         "createOrchestrator": "Criar Orquestrador",
         "createPassthrough": "Criar Passthrough",
-        "quotaPriorityHint": "Um router prioritário continua usando um modelo com quota mesmo abaixo da reserva da política Reserva de quota; abaixo da reserva, os outros routers tentam primeiro os modelos pay-per-use. Só conta quando o router usa essa política.",
+        "quotaPriorityHint": "Um router prioritário continua usando um modelo com cota mesmo abaixo da reserva da política «$t(common.routingPolicies.labels.quota-reserve)»; abaixo da reserva, os outros routers tentam primeiro os modelos pay-per-use. Só conta quando o router usa essa política.",
         "quotaPriority": "Prioridade de quota",
         "quotaPriorityToggle": "Roteador prioritário para a quota"
       }
@@ -2540,7 +2530,7 @@
           "origin_measured": "Medido pelo Routerly"
         },
         "freeWindow": "Janela da cota gratuita",
-        "freeWindowHint": "Janela desta conexão que contém a cota gratuita, lida pela política quota-first. Vazio = sem cota gratuita.",
+        "freeWindowHint": "Janela desta conexão que contém a cota gratuita, lida pela política «$t(common.routingPolicies.labels.quota-first)». Vazio = sem cota gratuita.",
         "freeWindowNone": "Nenhuma"
       }
     },
@@ -3928,7 +3918,7 @@
           },
           "retry-after-cooldown": {
             "label": "Repetir após cooldown",
-            "description": "Aguardar 2 segundos e tentar o mesmo modelo, no máximo duas vezes por requisição, depois passar para o próximo modelo. Modelos em cooldown pela política de saúde não são re-tentados."
+            "description": "Aguardar 2 segundos e tentar o mesmo modelo, no máximo duas vezes por requisição, depois passar para o próximo modelo. Modelos em cooldown pela política «$t(common.routingPolicies.labels.health)» não são tentados novamente."
           },
           "abort": {
             "label": "Abort",
@@ -4291,7 +4281,7 @@
         "guardrail": "Guardrail",
         "semantic-intent": "Intenção semântica",
         "call-config": "Configuração de chamadas",
-        "decision-policy": "Política de decisão",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Classificação por modelo de decisão"
       },
       "passthrough": "O encaminhamento Passthrough nunca é elegível enquanto os requisitos de privacidade estiverem ativos: ele usa a credencial do próprio cliente, então Routerly não pode conhecer seu plano, região ou retenção. Apenas os próprios modelos deste router são elegíveis.",

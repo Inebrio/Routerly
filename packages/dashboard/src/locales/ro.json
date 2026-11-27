@@ -513,16 +513,6 @@
         "routerOverhead": "Suprasarcina router-ului",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "Rutare IA",
-        "rateLimit": "Limită de rată",
-        "budgetRemaining": "Buget rămas",
-        "windowPacing": "Ritm fereastră",
-        "semanticIntent": "Intenție semantică",
-        "modelPreference": "Preferință model",
-        "quotaFirst": "Cota mai întâi",
-        "quotaReserve": "Rezervă de cotă"
-      },
       "systemPrompt": "instrucțiune de sistem",
       "responseText": "text răspuns",
       "responseJson": "JSON răspuns",
@@ -1919,7 +1909,7 @@
         "createRouter": "Creează router",
         "createOrchestrator": "Creează Orchestrator",
         "createPassthrough": "Creează Passthrough",
-        "quotaPriorityHint": "Un router prioritar continuă să folosească un model bazat pe cotă chiar și sub pragul rezervei politicii Rezervă de cotă; sub pragul rezervei, celelalte routere încearcă mai întâi modelele pay-per-use. Contează doar când routerul folosește acea politică.",
+        "quotaPriorityHint": "Un router prioritar continuă să folosească un model bazat pe cotă chiar și sub pragul rezervei politicii „$t(common.routingPolicies.labels.quota-reserve)”; sub pragul rezervei, celelalte routere încearcă mai întâi modelele pay-per-use. Contează doar când routerul folosește acea politică.",
         "quotaPriority": "Prioritate pentru cotă",
         "quotaPriorityToggle": "Router cu prioritate pentru cotă"
       }
@@ -2540,7 +2530,7 @@
           "origin_measured": "Măsurat de Routerly"
         },
         "freeWindow": "Fereastra cotei gratuite",
-        "freeWindowHint": "Fereastra acestei conexiuni care conține cota gratuită, citită de politica quota-first. Gol = fără cotă gratuită.",
+        "freeWindowHint": "Fereastra acestei conexiuni care conține cota gratuită, citită de politica „$t(common.routingPolicies.labels.quota-first)”. Gol = fără cotă gratuită.",
         "freeWindowNone": "Niciuna"
       }
     },
@@ -3928,7 +3918,7 @@
           },
           "retry-after-cooldown": {
             "label": "Retrial după cooldown",
-            "description": "Așteptați 2 secunde și încercați din nou același model, cel mult de două ori pe cerere, apoi treceți la următorul model. Modelele puse pe cooldown de politica de sănătate nu sunt retestate."
+            "description": "Așteptați 2 secunde și încercați din nou același model, cel mult de două ori pe cerere, apoi treceți la următorul model. Modelele puse pe cooldown de politica „$t(common.routingPolicies.labels.health)” nu sunt retestate."
           },
           "abort": {
             "label": "Abort",
@@ -4291,7 +4281,7 @@
         "guardrail": "Barieră de protecție",
         "semantic-intent": "Intent semantic",
         "call-config": "Configurare apel",
-        "decision-policy": "Politică de decizie",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Clasare cu model de decizie"
       },
       "passthrough": "Redirectarea Passthrough nu este niciodată eligibilă când cerințele de confidențialitate sunt active: folosește propriul credential al clientului, deci Routerly nu poate ști planul, regiunea sau retenția sa. Sunt eligibile doar modelele acestui router.",

@@ -513,16 +513,6 @@
         "routerOverhead": "תקורת נתב",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "ניתוב AI",
-        "rateLimit": "הגבלת קצב",
-        "budgetRemaining": "תקציב נותר",
-        "windowPacing": "קצב חלון",
-        "semanticIntent": "כוונה סמנטית",
-        "modelPreference": "עדיפות מודל",
-        "quotaFirst": "מכסה קודם",
-        "quotaReserve": "שמירת מכסה"
-      },
       "systemPrompt": "פרומפט מערכת",
       "responseText": "טקסט התגובה",
       "responseJson": "JSON של התגובה",
@@ -1919,7 +1909,7 @@
         "createRouter": "צור נתב",
         "createOrchestrator": "צור אורקסטרטור",
         "createPassthrough": "צור Passthrough",
-        "quotaPriorityHint": "נתב בעל עדיפות ממשיך להשתמש במודל המבוסס על מכסה גם מתחת לעתודה של מדיניות שמירת מכסה; מתחת לעתודה, הנתבים האחרים מנסים קודם את מודלי ה-pay-per-use. הדבר רלוונטי רק כשהנתב משתמש במדיניות זו.",
+        "quotaPriorityHint": "נתב בעל עדיפות ממשיך להשתמש במודל המבוסס על מכסה גם מתחת לעתודה של \"$t(common.routingPolicies.labels.quota-reserve)\"; מתחת לעתודה, הנתבים האחרים מנסים קודם את מודלי ה-pay-per-use. הדבר רלוונטי רק כשהנתב משתמש במדיניות זו.",
         "quotaPriority": "עדיפות מכסה",
         "quotaPriorityToggle": "עדיפות router עבור המכסה"
       }
@@ -2540,7 +2530,7 @@
           "origin_measured": "מדוד על ידי Routerly"
         },
         "freeWindow": "חלון המכסה החינמית",
-        "freeWindowHint": "החלון של חיבור זה שמחזיק את המכסה החינמית, נקרא על ידי מדיניות quota-first. ריק = אין מכסה חינמית.",
+        "freeWindowHint": "החלון של חיבור זה שמחזיק את המכסה החינמית, נקרא על ידי מדיניות \"$t(common.routingPolicies.labels.quota-first)\". ריק = אין מכסה חינמית.",
         "freeWindowNone": "ללא"
       }
     },
@@ -3928,7 +3918,7 @@
           },
           "retry-after-cooldown": {
             "label": "נסה שנית לאחר cooldown",
-            "description": "המתן 2 שניות ונסה שוב את אותו המודל, עד פעמיים לבקשה, ואז עבור למודל הבא. מודלים שהמדיניות הבריאותית שמה על cooldown לא ינסו שנית."
+            "description": "המתן 2 שניות ונסה שוב את אותו המודל, עד פעמיים לבקשה, ואז עבור למודל הבא. מודלים שמדיניות \"$t(common.routingPolicies.labels.health)\" שמה עליהם cooldown לא ינסו שנית."
           },
           "abort": {
             "label": "Abort",
@@ -4291,7 +4281,7 @@
         "guardrail": "מיגון",
         "semantic-intent": "כוונה סמנטית",
         "call-config": "הגדרת קריאה",
-        "decision-policy": "מדיניות החלטה",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "דירוג באמצעות מודל החלטה"
       },
       "passthrough": "העברה ב-Passthrough לעולם אינה מתאימה בזמן שדרישות פרטיות פעילות: היא משתמשת באישור של הלקוח עצמו, ולכן Routerly אינו יכול לדעת את התוכנית, האזור או השמירה שלה. רק מודלים של Router זה מתאימים.",

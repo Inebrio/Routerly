@@ -225,21 +225,21 @@
       "addIntentPlaceholder": "Aggiungi intent e premi Invio…",
       "addPolicyPlaceholder": "Aggiungi policy...",
       "labels": {
-        "llm": "Policy di routing AI",
-        "rate-limit": "Policy di limitazione della frequenza",
-        "budget-remaining": "Policy budget residuo",
-        "window-pacing": "Policy ritmo finestre",
-        "semantic-intent": "Policy intent semantico",
-        "health": "Policy di salute",
-        "context": "Policy di contesto",
-        "capability": "Policy di capacità",
-        "performance": "Policy di performance",
-        "fairness": "Policy di equità",
-        "cheapest": "Policy modello più economico",
-        "model-preference": "Policy preferenza modello",
-        "quota-first": "Policy quota-first",
-        "decision": "Policy decisionale",
-        "quota-reserve": "Policy di riserva della quota"
+        "llm": "Routing AI",
+        "rate-limit": "Limite di frequenza",
+        "budget-remaining": "Budget residuo",
+        "window-pacing": "Ritmo delle finestre",
+        "semantic-intent": "Intent semantico",
+        "health": "Salute",
+        "context": "Contesto",
+        "capability": "Capacità",
+        "performance": "Prestazioni",
+        "fairness": "Equità",
+        "cheapest": "Modello più economico",
+        "model-preference": "Preferenza del modello",
+        "quota-first": "Prima la quota",
+        "decision": "Decisione",
+        "quota-reserve": "Riserva di quota"
       },
       "descriptions": {
         "context": "Valuta i modelli in base alla finestra di contesto disponibile. Assegna 0 ai modelli la cui finestra di contesto è inferiore alla lunghezza stimata della richiesta, per evitare errori di troncamento.",
@@ -512,16 +512,6 @@
         "optimizers": "Optimizer",
         "routerOverhead": "Overhead del router",
         "compactor": "Compactor"
-      },
-      "policyType": {
-        "llm": "Routing AI",
-        "rateLimit": "Limitazione di frequenza",
-        "budgetRemaining": "Budget residuo",
-        "windowPacing": "Ritmo finestre",
-        "semanticIntent": "Intent semantico",
-        "modelPreference": "Preferenza modello",
-        "quotaFirst": "Quota prima",
-        "quotaReserve": "Riserva di quota"
       },
       "systemPrompt": "System prompt",
       "responseText": "Testo risposta",
@@ -1919,7 +1909,7 @@
         "createRouter": "Crea router",
         "createOrchestrator": "Crea Orchestrator",
         "createPassthrough": "Crea Passthrough",
-        "quotaPriorityHint": "Un router prioritario continua a usare un modello a quota anche sotto la riserva della policy Riserva di quota; sotto la riserva, gli altri router provano prima i modelli pay-per-use. Conta solo quando il router usa quella policy.",
+        "quotaPriorityHint": "Un router prioritario continua a usare un modello a quota anche sotto la riserva della policy «$t(common.routingPolicies.labels.quota-reserve)»; sotto la riserva, gli altri router provano prima i modelli pay-per-use. Conta solo quando il router usa quella policy.",
         "quotaPriority": "Priorità quota",
         "quotaPriorityToggle": "Router prioritario per la quota"
       }
@@ -2540,7 +2530,7 @@
           "origin_measured": "Misurato da Routerly"
         },
         "freeWindow": "Finestra della quota gratuita",
-        "freeWindowHint": "Finestra di questa connessione che contiene la quota gratuita, letta dalla policy quota-first. Vuoto = nessuna quota gratuita.",
+        "freeWindowHint": "Finestra di questa connessione che contiene la quota gratuita, letta dalla policy «$t(common.routingPolicies.labels.quota-first)». Vuoto = nessuna quota gratuita.",
         "freeWindowNone": "Nessuna"
       }
     },
@@ -3928,7 +3918,7 @@
           },
           "retry-after-cooldown": {
             "label": "Riprova dopo cooldown",
-            "description": "Attendi 2 secondi e riprova lo stesso modello, massimo due volte per richiesta, poi passa al modello successivo. I modelli messi in cooldown dalla policy di salute non vengono riprovati."
+            "description": "Attendi 2 secondi e riprova lo stesso modello, massimo due volte per richiesta, poi passa al modello successivo. I modelli messi in cooldown dalla policy «$t(common.routingPolicies.labels.health)» non vengono riprovati."
           },
           "abort": {
             "label": "Abort",
@@ -4292,7 +4282,7 @@
         "guardrail": "Guardrail",
         "semantic-intent": "Intento semantico",
         "call-config": "Configurazione delle chiamate",
-        "decision-policy": "Policy decisionale",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Classifica con modello decisionale"
       },
       "passthrough": "Il passthrough non è mai idoneo con requisiti di privacy attivi: usa la credenziale del client, quindi Routerly non conosce piano, regione o conservazione. Sono idonei solo i modelli propri del router.",

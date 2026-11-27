@@ -513,16 +513,6 @@
         "routerOverhead": "Režie routeru",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "AI směrování",
-        "rateLimit": "Omezení rychlosti",
-        "budgetRemaining": "Zbývající rozpočet",
-        "windowPacing": "Řízení oken",
-        "semanticIntent": "Sémantický záměr",
-        "modelPreference": "Preference modelu",
-        "quotaFirst": "Nejdřív kvóta",
-        "quotaReserve": "Kvótová rezerva"
-      },
       "systemPrompt": "systémový prompt",
       "responseText": "text odpovědi",
       "responseJson": "JSON odpovědi",
@@ -1919,7 +1909,7 @@
         "createRouter": "Vytvořit router",
         "createOrchestrator": "Vytvořit Orchestrator",
         "createPassthrough": "Vytvořit Passthrough",
-        "quotaPriorityHint": "Prioritní router dál používá model s kvótou i pod rezervou politiky Kvótová rezerva; pod rezervou ostatní routery nejprve zkoušejí modely pay-per-use. Má význam jen tehdy, když router tuto politiku používá.",
+        "quotaPriorityHint": "Prioritní router dál používá model s kvótou i pod rezervou politiky „$t(common.routingPolicies.labels.quota-reserve)“; pod rezervou ostatní routery nejprve zkoušejí modely pay-per-use. Má význam jen tehdy, když router tuto politiku používá.",
         "quotaPriority": "Priorita kvót",
         "quotaPriorityToggle": "Prioritní router pro kvótu"
       }
@@ -2540,7 +2530,7 @@
           "origin_measured": "Měřeno Routerly"
         },
         "freeWindow": "Okno bezplatné kvóty",
-        "freeWindowHint": "Okno tohoto připojení s bezplatnou kvótou, které čte politika quota-first. Prázdné = žádná bezplatná kvóta.",
+        "freeWindowHint": "Okno tohoto připojení s bezplatnou kvótou, které čte politika „$t(common.routingPolicies.labels.quota-first)“. Prázdné = žádná bezplatná kvóta.",
         "freeWindowNone": "Žádné"
       }
     },
@@ -3928,7 +3918,7 @@
           },
           "retry-after-cooldown": {
             "label": "Opakovat po vyčkání",
-            "description": "Počkejte 2 sekundy a zkuste stejný model, nejvýše dvakrát na jeden požadavek, poté přejděte na další model. Modely v režimu vyčkávání health policy se neopakují."
+            "description": "Počkejte 2 sekundy a zkuste stejný model, nejvýše dvakrát na jeden požadavek, poté přejděte na další model. Modely, které dala do vyčkávání politika „$t(common.routingPolicies.labels.health)“, se neopakují."
           },
           "abort": {
             "label": "Abort",
@@ -4291,7 +4281,7 @@
         "guardrail": "Ochranný prvek",
         "semantic-intent": "Sémantický záměr",
         "call-config": "Konfigurace volání",
-        "decision-policy": "Rozhodovací politika",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Řazení rozhodovacím modelem"
       },
       "passthrough": "Passthrough přesměrování není nikdy způsobilé, dokud jsou aktivní požadavky na ochranu soukromí: používá klientovy vlastní přihlašovací údaje, takže Routerly nemůže znát jeho plán, region ani uchovávání. Způsobilé jsou pouze modely tohoto routeru.",

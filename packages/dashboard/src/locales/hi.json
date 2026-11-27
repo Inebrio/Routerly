@@ -513,16 +513,6 @@
         "routerOverhead": "राउटर ओवरहेड",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "AI राउटिंग",
-        "rateLimit": "दर सीमा",
-        "budgetRemaining": "बजट शेष",
-        "windowPacing": "विंडो पेसिंग",
-        "semanticIntent": "सिमेंटिक इरादा",
-        "modelPreference": "मॉडल प्राथमिकता",
-        "quotaFirst": "पहले कोटा",
-        "quotaReserve": "क्वोटा रिज़र्व"
-      },
       "systemPrompt": "सिस्टम प्रॉम्प्ट",
       "responseText": "प्रतिक्रिया पाठ",
       "responseJson": "प्रतिक्रिया JSON",
@@ -1919,7 +1909,7 @@
         "createRouter": "राउटर बनाएं",
         "createOrchestrator": "ऑर्केस्ट्रेटर बनाएं",
         "createPassthrough": "पास-थ्रू बनाएं",
-        "quotaPriorityHint": "प्राथमिकता वाला router क्वोटा रिज़र्व नीति के रिज़र्व से नीचे भी क्वोटा-आधारित मॉडल का उपयोग जारी रखता है; रिज़र्व से नीचे, बाकी routers पहले pay-per-use मॉडल आज़माते हैं। यह केवल तब मायने रखता है जब router उस नीति का उपयोग करता है।",
+        "quotaPriorityHint": "प्राथमिकता वाला router \"$t(common.routingPolicies.labels.quota-reserve)\" के रिज़र्व से नीचे भी क्वोटा-आधारित मॉडल का उपयोग जारी रखता है; रिज़र्व से नीचे, बाकी routers पहले pay-per-use मॉडल आज़माते हैं। यह केवल तब मायने रखता है जब router उस नीति का उपयोग करता है।",
         "quotaPriority": "क्वोटा प्राथमिकता",
         "quotaPriorityToggle": "Quota के लिए प्राथमिक router"
       }
@@ -2540,7 +2530,7 @@
           "origin_measured": "Routerly द्वारा मापा गया"
         },
         "freeWindow": "मुफ़्त कोटा विंडो",
-        "freeWindowHint": "इस कनेक्शन की वह विंडो जिसमें मुफ़्त कोटा है, जिसे quota-first नीति पढ़ती है। खाली = कोई मुफ़्त कोटा नहीं।",
+        "freeWindowHint": "इस कनेक्शन की वह विंडो जिसमें मुफ़्त कोटा है, जिसे \"$t(common.routingPolicies.labels.quota-first)\" नीति पढ़ती है। खाली = कोई मुफ़्त कोटा नहीं।",
         "freeWindowNone": "कोई नहीं"
       }
     },
@@ -3928,7 +3918,7 @@
           },
           "retry-after-cooldown": {
             "label": "कूलडाउन के बाद पुनः प्रयास करें",
-            "description": "2 सेकंड प्रतीक्षा करें और एक ही मॉडल को अधिकतम दो बार प्रति अनुरोध पुनः प्रयास करें, फिर अगले मॉडल पर जाएं। स्वास्थ्य नीति द्वारा कूलडाउन पर रखे गए मॉडल को पुनः प्रयास नहीं किया जाता।"
+            "description": "2 सेकंड प्रतीक्षा करें और एक ही मॉडल को अधिकतम दो बार प्रति अनुरोध पुनः प्रयास करें, फिर अगले मॉडल पर जाएं। \"$t(common.routingPolicies.labels.health)\" नीति द्वारा कूलडाउन पर रखे गए मॉडल को पुनः प्रयास नहीं किया जाता।"
           },
           "abort": {
             "label": "Abort",
@@ -4291,7 +4281,7 @@
         "guardrail": "गार्डरिल",
         "semantic-intent": "सांकेतिक उद्देश्य",
         "call-config": "कॉल कॉन्फ़िगरेशन",
-        "decision-policy": "निर्णय नीति",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "निर्णय मॉडल से रैंकिंग"
       },
       "passthrough": "जब गोपनीयता आवश्यकताएँ सक्रिय हों तो Passthrough फॉरवर्ड कभी पात्र नहीं होता: यह ग्राहक के अपने क्रेडेंशियल का उपयोग करता है, इसलिए Routerly इसकी योजना, क्षेत्र या प्रतिधारण नहीं जान सकता। केवल इस राउटर के अपने मॉडल पात्र हैं।",

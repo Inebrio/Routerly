@@ -239,7 +239,7 @@
         "model-preference": "মডেল পছন্দ নীতি",
         "quota-first": "quota-first নীতি",
         "decision": "সিদ্ধান্ত নীতি",
-        "quota-reserve": "Quota Reserve নীতি"
+        "quota-reserve": "Quota reserve নীতি"
       },
       "descriptions": {
         "context": "মডেলগুলিকে উপলব্ধ প্রসঙ্গ উইন্ডোর উপর ভিত্তি করে স্কোর করে। যে মডেলগুলির প্রসঙ্গ উইন্ডো অনুমানিত অনুরোধ দৈর্ঘ্যের চেয়ে ছোট তাদের 0 নির্ধারণ করে, ছোটকরণ ত্রুটি প্রতিরোধ করে।",
@@ -512,16 +512,6 @@
         "optimizers": "অপ্টিমাইজার",
         "routerOverhead": "রাউটার ওভারহেড",
         "compactor": "Compactor"
-      },
-      "policyType": {
-        "llm": "এআই রাউটিং",
-        "rateLimit": "হার সীমা",
-        "budgetRemaining": "বাকি বাজেট",
-        "windowPacing": "উইন্ডো পেসিং",
-        "semanticIntent": "সিমান্টিক অভিপ্রায়",
-        "modelPreference": "মডেল পছন্দ",
-        "quotaFirst": "আগে কোটা",
-        "quotaReserve": "কোয়াটা রিজার্ভ"
       },
       "systemPrompt": "সিস্টেম প্রম্পট",
       "responseText": "প্রতিক্রিয়া পাঠ্য",
@@ -1919,7 +1909,7 @@
         "createRouter": "রাউটার তৈরি করুন",
         "createOrchestrator": "অর্কেস্ট্রেটর তৈরি করুন",
         "createPassthrough": "পাস-থ্রু তৈরি করুন",
-        "quotaPriorityHint": "অগ্রাধিকার router কোয়াটা রিজার্ভ নীতির রিজার্ভের নিচেও কোয়াটা-ভিত্তিক মডেল ব্যবহার করে যায়; রিজার্ভের নিচে অন্য routers আগে pay-per-use মডেলগুলো চেষ্টা করে। router সেই নীতি ব্যবহার করলেই কেবল এটি প্রযোজ্য।",
+        "quotaPriorityHint": "অগ্রাধিকার router \"$t(common.routingPolicies.labels.quota-reserve)\"-এর রিজার্ভের নিচেও কোটা-ভিত্তিক মডেল ব্যবহার করে যায়; রিজার্ভের নিচে অন্য routers আগে pay-per-use মডেলগুলো চেষ্টা করে। router সেই নীতি ব্যবহার করলেই কেবল এটি প্রযোজ্য।",
         "quotaPriority": "কোয়াটা অগ্রাধিকার",
         "quotaPriorityToggle": "কোয়াটা-এর জন্য priority router"
       }
@@ -2540,7 +2530,7 @@
           "origin_measured": "Routerly দ্বারা মাপা"
         },
         "freeWindow": "বিনামূল্যের কোটার উইন্ডো",
-        "freeWindowHint": "এই সংযোগের যে উইন্ডোতে বিনামূল্যের কোটা আছে, quota-first নীতি তা পড়ে। খালি = বিনামূল্যের কোটা নেই।",
+        "freeWindowHint": "এই সংযোগের যে উইন্ডোতে বিনামূল্যের কোটা আছে, \"$t(common.routingPolicies.labels.quota-first)\" তা পড়ে। খালি = বিনামূল্যের কোটা নেই।",
         "freeWindowNone": "কিছু নয়"
       }
     },
@@ -3928,7 +3918,7 @@
           },
           "retry-after-cooldown": {
             "label": "কুলডাউন পর পুনরায় চেষ্টা করুন",
-            "description": "২ সেকেন্ড অপেক্ষা করুন এবং একই মডেল সর্বোচ্চ দুবার চেষ্টা করুন, তারপর পরবর্তী মডেল যান। স্বাস্থ্য নীতি কুলডাউনে রাখা মডেলগুলো পুনরায় চেষ্টা করা হয় না।"
+            "description": "২ সেকেন্ড অপেক্ষা করুন এবং একই মডেল সর্বোচ্চ দুবার চেষ্টা করুন, তারপর পরবর্তী মডেল যান। \"$t(common.routingPolicies.labels.health)\" নীতি কুলডাউনে রাখা মডেলগুলো পুনরায় চেষ্টা করা হয় না।"
           },
           "abort": {
             "label": "Abort",
@@ -4291,7 +4281,7 @@
         "guardrail": "গার্ড্রেল",
         "semantic-intent": "সেমানটিক ইন্টেন্ট",
         "call-config": "কল কনফিগারেশন",
-        "decision-policy": "সিদ্ধান্ত নীতি",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "সিদ্ধান্ত মডেল দিয়ে র‍্যাঙ্কিং"
       },
       "passthrough": "প্রাইভেসি শর্ত সক্রিয় থাকাকালীন Passthrough ফরওয়ার্ড কখনোই উপযুক্ত নয়: এটি ক্লায়েন্টের নিজের ক্রেডেনশিয়াল ব্যবহার করে, তাই Routerly এর পরিকল্পনা, অঞ্চল বা রিটেনশন জানতে পারে না। শুধুমাত্র এই Router-এর নিজস্ব মডেলগুলি উপযুক্ত।",

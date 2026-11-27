@@ -513,16 +513,6 @@
         "routerOverhead": "Router-overhead",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "AI-routing",
-        "rateLimit": "Ratebegrænsning",
-        "budgetRemaining": "Resterende budget",
-        "windowPacing": "Vinduesstyring",
-        "semanticIntent": "Semantisk hensigt",
-        "modelPreference": "Modelpræference",
-        "quotaFirst": "Kvote først",
-        "quotaReserve": "Kvotareserve"
-      },
       "systemPrompt": "systemprompt",
       "responseText": "svartekst",
       "responseJson": "svar-JSON",
@@ -1919,7 +1909,7 @@
         "createRouter": "Opret router",
         "createOrchestrator": "Opret orkestrering",
         "createPassthrough": "Opret passthrough",
-        "quotaPriorityHint": "En prioritets-router bliver ved med at bruge en kvotebaseret model, også under reserven i politikken Kvotareserve; under reserven prøver de øvrige routere pay-per-use-modellerne først. Det har kun betydning, når routeren bruger den politik.",
+        "quotaPriorityHint": "En prioritets-router bliver ved med at bruge en kvotebaseret model, også under reserven i politikken „$t(common.routingPolicies.labels.quota-reserve)“; under reserven prøver de øvrige routere pay-per-use-modellerne først. Det har kun betydning, når routeren bruger den politik.",
         "quotaPriority": "Kvotaprioritet",
         "quotaPriorityToggle": "Prioritets-router til kvoten"
       }
@@ -2540,7 +2530,7 @@
           "origin_measured": "Målt af Routerly"
         },
         "freeWindow": "Vindue for gratis kvote",
-        "freeWindowHint": "Vindue på denne forbindelse med den gratis kvote, læst af quota-first-politikken. Tomt = ingen gratis kvote.",
+        "freeWindowHint": "Vindue på denne forbindelse med den gratis kvote, læst af politikken „$t(common.routingPolicies.labels.quota-first)“. Tomt = ingen gratis kvote.",
         "freeWindowNone": "Ingen"
       }
     },
@@ -3928,7 +3918,7 @@
           },
           "retry-after-cooldown": {
             "label": "Prøv igen efter cooldown",
-            "description": "Vent 2 sekunder og prøv den samme model igen, højst to gange per anmodning, og gå derefter til den næste model. Modeller, som sundhedspolitikken har sat i cooldown, forsøges ikke igen."
+            "description": "Vent 2 sekunder og prøv den samme model igen, højst to gange per anmodning, og gå derefter til den næste model. Modeller, som politikken „$t(common.routingPolicies.labels.health)“ har sat i cooldown, forsøges ikke igen."
           },
           "abort": {
             "label": "Abort",
@@ -4291,7 +4281,7 @@
         "guardrail": "Sikkerhedslinje",
         "semantic-intent": "Semantisk intention",
         "call-config": "Kaldkonfiguration",
-        "decision-policy": "Beslutningspolitik",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Rangering med beslutningsmodel"
       },
       "passthrough": "Passthrough-forwarding er aldrig berettiget, mens privatlivskrav er aktive: den bruger klientens egne legitimationsoplysninger, så Routerly kan ikke kende dens plan, region eller opbevaring. Kun denne routers egne modeller er berettigede.",

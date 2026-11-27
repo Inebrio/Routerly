@@ -225,21 +225,21 @@
       "addIntentPlaceholder": "Niyet ekle ve Enter tuşuna basın...",
       "addPolicyPlaceholder": "İlke ekle...",
       "labels": {
-        "llm": "AI Yönlendirme İlkesi",
-        "rate-limit": "Hız Sınırı İlkesi",
-        "budget-remaining": "Kalan Bütçe İlkesi",
-        "window-pacing": "Pencere Zamanlama Politikası",
-        "semantic-intent": "Anlamsal Niyet İlkesi",
-        "health": "Sağlık İlkesi",
-        "context": "Bağlam İlkesi",
-        "capability": "Yetenek İlkesi",
-        "performance": "Performans İlkesi",
-        "fairness": "Adillik İlkesi",
-        "cheapest": "En Ucuz İlkesi",
-        "model-preference": "Model Tercihi İlkesi",
+        "llm": "AI yönlendirme ilkesi",
+        "rate-limit": "Hız sınırı ilkesi",
+        "budget-remaining": "Kalan bütçe ilkesi",
+        "window-pacing": "Pencere zamanlama politikası",
+        "semantic-intent": "Anlamsal niyet ilkesi",
+        "health": "Sağlık ilkesi",
+        "context": "Bağlam ilkesi",
+        "capability": "Yetenek ilkesi",
+        "performance": "Performans ilkesi",
+        "fairness": "Adillik ilkesi",
+        "cheapest": "En ucuz ilkesi",
+        "model-preference": "Model tercihi ilkesi",
         "quota-first": "Quota-first politikası",
         "decision": "Karar politikası",
-        "quota-reserve": "Kota Rezerv Politikası"
+        "quota-reserve": "Kota rezerv politikası"
       },
       "descriptions": {
         "context": "Modelleri mevcut bağlam penceresine göre puanlar. Bağlam penceresi tahmini istek uzunluğundan daha küçük olan modellere 0 atar, kesme hatalarını önler.",
@@ -512,16 +512,6 @@
         "optimizers": "İyileştiriciler",
         "routerOverhead": "Yönlendirici ek yükü",
         "compactor": "Compactor"
-      },
-      "policyType": {
-        "llm": "AI Yönlendirme",
-        "rateLimit": "Hız Sınırı",
-        "budgetRemaining": "Kalan Bütçe",
-        "windowPacing": "Pencere Zamanlama",
-        "semanticIntent": "Anlamsal Niyet",
-        "modelPreference": "Model Tercihi",
-        "quotaFirst": "Önce kota",
-        "quotaReserve": "Kota Rezervi"
       },
       "systemPrompt": "sistem istemi",
       "responseText": "yanıt metni",
@@ -1919,7 +1909,7 @@
         "createRouter": "Yönlendirici Oluştur",
         "createOrchestrator": "Orkestratör Oluştur",
         "createPassthrough": "Passthrough Oluştur",
-        "quotaPriorityHint": "Öncelikli bir yönlendirici, Kota Rezervi politikasının rezervinin altında da kota tabanlı modeli kullanmaya devam eder; rezervin altında diğer yönlendiriciler önce pay-per-use modelleri dener. Bu yalnızca yönlendirici bu politikayı kullandığında önemlidir.",
+        "quotaPriorityHint": "Öncelikli bir yönlendirici, „$t(common.routingPolicies.labels.quota-reserve)“ rezervinin altında da kota tabanlı modeli kullanmaya devam eder; rezervin altında diğer yönlendiriciler önce pay-per-use modelleri dener. Bu yalnızca yönlendirici bu politikayı kullandığında önemlidir.",
         "quotaPriority": "Kota Önceliği",
         "quotaPriorityToggle": "Kota için öncelikli router"
       }
@@ -2540,7 +2530,7 @@
           "origin_measured": "Routerly tarafından ölçüldü"
         },
         "freeWindow": "Ücretsiz kota penceresi",
-        "freeWindowHint": "Bu bağlantının ücretsiz kotayı taşıyan penceresi; quota-first politikası okur. Boş = ücretsiz kota yok.",
+        "freeWindowHint": "Bu bağlantının ücretsiz kotayı taşıyan penceresi; „$t(common.routingPolicies.labels.quota-first)“ ilkesi okur. Boş = ücretsiz kota yok.",
         "freeWindowNone": "Yok"
       }
     },
@@ -3928,7 +3918,7 @@
           },
           "retry-after-cooldown": {
             "label": "Soğuma süresi sonrası yeniden dene",
-            "description": "2 saniye bekleyip aynı modeli en fazla iki kez dener, sonra bir sonraki modele geçer. Sağlık politikası tarafından soğuma süresine alınan modeller yeniden denenmez."
+            "description": "2 saniye bekleyip aynı modeli en fazla iki kez dener, sonra bir sonraki modele geçer. „$t(common.routingPolicies.labels.health)“ ilkesi tarafından soğuma süresine alınan modeller yeniden denenmez."
           },
           "abort": {
             "label": "Abort",
@@ -4291,7 +4281,7 @@
         "guardrail": "Guardrail",
         "semantic-intent": "Anlamsal niyet",
         "call-config": "Çağrı yapılandırması",
-        "decision-policy": "Karar politikası",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Karar modeliyle sıralama"
       },
       "passthrough": "Passthrough iletimi, gizlilik gereksinimleri etkinken asla uygun değildir: istemcinin kendi kimlik bilgilerini kullanır, bu nedenle Routerly planını, bölgesini veya saklama bilgisini bilemez. Sadece bu routerın kendi modelleri uygundur.",

@@ -513,16 +513,6 @@
         "routerOverhead": "ルーターオーバーヘッド",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "AIルーティング",
-        "rateLimit": "レート制限",
-        "budgetRemaining": "予算残高",
-        "windowPacing": "ウィンドウペーシング",
-        "semanticIntent": "セマンティックインテント",
-        "modelPreference": "モデル設定",
-        "quotaFirst": "枠優先",
-        "quotaReserve": "クォータリザーブ"
-      },
       "systemPrompt": "システムプロンプト",
       "responseText": "レスポンステキスト",
       "responseJson": "レスポンスJSON",
@@ -1919,7 +1909,7 @@
         "createRouter": "ルーター作成",
         "createOrchestrator": "オーケストレーターを作成",
         "createPassthrough": "パススルーを作成",
-        "quotaPriorityHint": "優先 router は、クォータリザーブ ポリシーのリザーブを下回ってもクォータ制のモデルを使い続けます。リザーブを下回ると、他の router はまず pay-per-use のモデルを試します。router がこのポリシーを使う場合にのみ意味があります。",
+        "quotaPriorityHint": "優先 router は、「$t(common.routingPolicies.labels.quota-reserve)」のリザーブを下回ってもクォータ制のモデルを使い続けます。リザーブを下回ると、他の router はまず pay-per-use のモデルを試します。router がそのポリシーを使う場合にのみ意味があります。",
         "quotaPriority": "クォータ優先度",
         "quotaPriorityToggle": "クォータの優先 router"
       }
@@ -2540,7 +2530,7 @@
           "origin_measured": "Routerly によって測定"
         },
         "freeWindow": "無料枠のウィンドウ",
-        "freeWindowHint": "この接続で無料枠を保持するウィンドウ。quota-first ポリシーが読み取ります。空 = 無料枠なし。",
+        "freeWindowHint": "この接続で無料枠を保持するウィンドウ。「$t(common.routingPolicies.labels.quota-first)」が読み取ります。空 = 無料枠なし。",
         "freeWindowNone": "なし"
       }
     },
@@ -3928,7 +3918,7 @@
           },
           "retry-after-cooldown": {
             "label": "クールダウン後に再試行",
-            "description": "2秒待って同じモデルを最大2回まで再試行し、それでもダメなら次のモデルに移ります。ヘルスポリシーによりクールダウン中のモデルへの再試行はしません。"
+            "description": "2秒待って同じモデルを最大2回まで再試行し、それでもダメなら次のモデルに移ります。「$t(common.routingPolicies.labels.health)」によりクールダウン中のモデルへの再試行はしません。"
           },
           "abort": {
             "label": "Abort",
@@ -4291,7 +4281,7 @@
         "guardrail": "ガードレール",
         "semantic-intent": "セマンティックインテント",
         "call-config": "呼び出し設定",
-        "decision-policy": "判定ポリシー",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "判定モデルによるランキング"
       },
       "passthrough": "プライバシー要件が有効な間はPassthrough転送は決して適格ではありません: クライアント自身の認証情報を使用するため、Routerlyはプラン、地域、保持を知ることができません。このルーター自身のモデルのみが適格です。",

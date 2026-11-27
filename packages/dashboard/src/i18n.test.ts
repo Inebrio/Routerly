@@ -152,3 +152,53 @@ describe('every routing policy type has a name and a description', () => {
     expect(policies.descriptions[type]).toBeTruthy();
   });
 });
+
+// ROUT-918 (ROUT-891): a policy name has one i18n key, and names are sentence case: only the first word
+// of a sentence is capitalised; proper names, brands and acronyms are exempt (allowlist below).
+const SENTENCE_CASE_ALLOWED = ['Routerly', 'Claude Code', 'Claude Desktop', 'Claude', 'Codex', 'Cursor', 'Cline', 'Continue', 'Zed', 'Anthropic', 'Ollama', 'Gemini', 'Mistral', 'Google', 'Gmail', 'Azure', 'Amazon', 'Microsoft Teams', 'Slack', 'Discord', 'Twilio', 'Grafana Cloud', 'Prometheus', 'Datadog', 'MCP gateway'];
+/** Title Case: a word after the first of a segment, or a part after a hyphen, that starts with a capital followed by lowercase and has no other capital. */
+export function sentenceCaseViolations(value: string): string[] {
+  let s = value.replace(/\{\{[^}]*\}\}/g, ' ').replace(/\$t\([^)]*\)/g, ' ').replace(/<[^>]+>/g, ' ').replace(/`[^`]*`/g, ' ');
+  for (const phrase of SENTENCE_CASE_ALLOWED) s = s.split(phrase).join(' ');
+  const bad: string[] = [];
+  for (const segment of s.split(/[.!?:;()|/→—–«»"“”\n]/)) {
+    segment.trim().split(/\s+/).filter(Boolean).forEach((word, i) => {
+      // the first word of a segment may start with a capital; a part after a hyphen never may
+      word.split('-').slice(i === 0 ? 1 : 0).forEach(part => {
+        if (/^[A-Z][a-z]/.test(part) && !/[A-Z]/.test(part.slice(1))) bad.push(word);
+      });
+    });
+  }
+  return bad;
+}
+describe('ROUT-918 policy names in sentence case', () => {
+  it('the checker fails Title Case and passes sentence case, brands and acronyms', () => {
+    expect(sentenceCaseViolations('Model Preference Policy')).not.toEqual([]);
+    expect(sentenceCaseViolations('Quota-First')).not.toEqual([]);
+    expect(sentenceCaseViolations('Model preference policy')).toEqual([]);
+    expect(sentenceCaseViolations('Quota-first policy')).toEqual([]);
+    expect(sentenceCaseViolations('Claude Code settings')).toEqual([]);
+    expect(sentenceCaseViolations('OpenAI API key')).toEqual([]);
+  });
+  for (const code of ['en', 'it']) {
+    it(`${code}: routing policy, security rule and PII names are sentence case`, () => {
+      const c = JSON.parse(readFileSync(join(__dirname, 'locales', `${code}.json`), 'utf-8')).common;
+      const names = [...Object.values(c.routingPolicies.labels), ...Object.values(c.securityRules.ruleType), ...Object.values(c.securityRules.piiEntity)] as string[];
+      expect(names.flatMap(v => sentenceCaseViolations(v).map(w => `${v} -> ${w}`))).toEqual([]);
+    });
+  }
+  it('every locale: one key per policy name, no trace copy left', () => {
+    for (const file of readdirSync(join(__dirname, 'locales')).filter(f => f.endsWith('.json'))) {
+      const c = JSON.parse(readFileSync(join(__dirname, 'locales', file), 'utf-8')).common;
+      expect(c.trace?.policyType, file).toBeUndefined();
+    }
+  });
+  it('every locale: the policy name placeholders in texts resolve to a name, never a raw $t( key', () => {
+    const keys = ['routers.general.form.quotaPriorityHint', 'connections.form.quota.freeWindowHint', 'profiles.form.fallbackStrategy.options.retry-after-cooldown.description', 'privacy.eligibility.role.decision-policy'];
+    for (const file of readdirSync(join(__dirname, 'locales')).filter(f => f.endsWith('.json'))) {
+      const code = file.replace(/\.json$/, '');
+      const t = i18n.getFixedT(code);
+      for (const k of keys) expect(t(k), `${code} ${k}`).not.toContain('$t(');
+    }
+  });
+});

@@ -227,8 +227,8 @@ describe('RouterRoutingTab — loads existing policies', () => {
   it('renders pre-existing policies', async () => {
     renderTab(mockRouterWithPolicies);
     await waitFor(() => {
-      expect(screen.queryByText('Health Policy')).not.toBeNull();
-      expect(screen.queryByText('Cheapest Policy')).not.toBeNull();
+      expect(screen.queryByText('Health policy')).not.toBeNull();
+      expect(screen.queryByText('Cheapest policy')).not.toBeNull();
     });
   });
 
@@ -243,7 +243,7 @@ describe('RouterRoutingTab — loads existing policies', () => {
 
   it('shows correct name for llm policy type', async () => {
     renderTab(mockRouterWithLlmPolicy);
-    await waitFor(() => screen.getByText('AI Routing Policy'));
+    await waitFor(() => screen.getByText('AI routing policy'));
   });
 
   it('shows correct name for rate-limit policy type', async () => {
@@ -251,7 +251,7 @@ describe('RouterRoutingTab — loads existing policies', () => {
       ...mockRouter,
       policies: [{ type: 'rate-limit', enabled: true }],
     });
-    await waitFor(() => screen.getByText('Rate Limit Policy'));
+    await waitFor(() => screen.getByText('Rate limit policy'));
   });
 
   it('shows correct name for budget-remaining policy type', async () => {
@@ -259,7 +259,7 @@ describe('RouterRoutingTab — loads existing policies', () => {
       ...mockRouter,
       policies: [{ type: 'budget-remaining', enabled: true }],
     });
-    await waitFor(() => screen.getByText('Budget Remaining Policy'));
+    await waitFor(() => screen.getByText('Budget remaining policy'));
   });
 
   it('shows correct name for semantic-intent policy type', async () => {
@@ -267,7 +267,7 @@ describe('RouterRoutingTab — loads existing policies', () => {
       ...mockRouter,
       policies: [{ type: 'semantic-intent', enabled: true, config: { embedding_model: '', intents: {} } }],
     });
-    await waitFor(() => screen.getByText('Semantic Intent Policy'));
+    await waitFor(() => screen.getByText('Semantic intent policy'));
   });
 
   it('router without policies key → empty array (no crash)', async () => {
@@ -311,28 +311,28 @@ describe('RouterRoutingTab — add / remove policies', () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'health');
-    await waitFor(() => screen.getByText('Health Policy'));
+    await waitFor(() => screen.getByText('Health policy'));
   });
 
   it('adds a performance policy', async () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'performance');
-    await waitFor(() => screen.getByText('Performance Policy'));
+    await waitFor(() => screen.getByText('Performance policy'));
   });
 
   it('adds a context policy', async () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'context');
-    await waitFor(() => screen.getByText('Context Policy'));
+    await waitFor(() => screen.getByText('Context policy'));
   });
 
   it('adds a capability policy', async () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'capability');
-    await waitFor(() => screen.getByText('Capability Policy'));
+    await waitFor(() => screen.getByText('Capability policy'));
   });
 
   it('adds a fairness policy and shows window input', async () => {
@@ -378,14 +378,14 @@ describe('RouterRoutingTab — add / remove policies', () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'budget-remaining');
-    await waitFor(() => screen.getByText('Budget Remaining Policy'));
+    await waitFor(() => screen.getByText('Budget remaining policy'));
   });
 
   it('adds a cheapest policy', async () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'cheapest');
-    await waitFor(() => screen.getByText('Cheapest Policy'));
+    await waitFor(() => screen.getByText('Cheapest policy'));
   });
 
   it('removes a policy via the remove button', async () => {
@@ -1460,7 +1460,7 @@ describe('RouterRoutingTab — drag-and-drop event handlers', () => {
         { type: 'cheapest', enabled: true },
       ],
     });
-    await waitFor(() => screen.getByText('Health Policy'));
+    await waitFor(() => screen.getByText('Health policy'));
     const policyRows = document.querySelectorAll('[id^="policy-row-"]');
     const { fireEvent } = await import('@testing-library/react');
     // dragStart on row 0
@@ -1470,7 +1470,7 @@ describe('RouterRoutingTab — drag-and-drop event handlers', () => {
     // dragEnd on row 0
     fireEvent.dragEnd(policyRows[0]!);
     // No crash
-    expect(screen.queryByText('Health Policy')).not.toBeNull();
+    expect(screen.queryByText('Health policy')).not.toBeNull();
   });
 
   it('target model drag handlers do not crash', async () => {
@@ -1541,14 +1541,14 @@ describe('RouterRoutingTab — drag-and-drop event handlers', () => {
         { type: 'cheapest', enabled: true },
       ],
     });
-    await waitFor(() => screen.getByText('Health Policy'));
+    await waitFor(() => screen.getByText('Health policy'));
     const { fireEvent } = await import('@testing-library/react');
     const policyRows = document.querySelectorAll('[id^="policy-row-"]');
     fireEvent.dragStart(policyRows[0]!, { dataTransfer: { effectAllowed: '' } });
     // dragEnter on the same row (idx 0) — should be no-op
     fireEvent.dragEnter(policyRows[0]!);
     fireEvent.dragEnd(policyRows[0]!);
-    expect(screen.queryByText('Health Policy')).not.toBeNull();
+    expect(screen.queryByText('Health policy')).not.toBeNull();
   });
 });
 
@@ -2030,14 +2030,14 @@ describe('RouterRoutingTab — onDragEnterPolicy with no active drag', () => {
         { type: 'cheapest', enabled: true },
       ],
     });
-    await waitFor(() => screen.getByText('Health Policy'));
+    await waitFor(() => screen.getByText('Health policy'));
     const { fireEvent } = await import('@testing-library/react');
     const policyRows = document.querySelectorAll('[id^="policy-row-"]');
     // dragEnter without setting draggedPolicyIdx first → null check fires early return
     fireEvent.dragEnter(policyRows[0]!);
     // No crash, policies unchanged
-    expect(screen.queryByText('Health Policy')).not.toBeNull();
-    expect(screen.queryByText('Cheapest Policy')).not.toBeNull();
+    expect(screen.queryByText('Health policy')).not.toBeNull();
+    expect(screen.queryByText('Cheapest policy')).not.toBeNull();
   });
 });
 
@@ -2260,7 +2260,7 @@ describe('RouterRoutingTab — routing profile assignment', () => {
     await waitFor(getProfileSelect);
     await userEvent.click(screen.getByRole('button', { name: 'Custom' }));
     // 'auto' carries a cheapest policy; it must NOT replace the stored health policy
-    await waitFor(() => screen.getByText('Health Policy', { selector: '*' }));
+    await waitFor(() => screen.getByText('Health policy', { selector: '*' }));
     expect(screen.queryByText(/Scores models inversely proportional/)).toBeNull();
   });
 
@@ -2311,15 +2311,15 @@ describe('RouterRoutingTab — policy allow-list by router kind', () => {
     const select = await screen.findByTestId('searchable-Add a policy...');
     const optionLabels = Array.from(select.querySelectorAll('option')).map(o => o.textContent);
 
-    expect(optionLabels).toContain('Health Policy');
-    expect(optionLabels).toContain('Rate Limit Policy');
-    expect(optionLabels).toContain('Fairness Policy');
-    expect(optionLabels).not.toContain('Cheapest Policy');
-    expect(optionLabels).not.toContain('Context Policy');
-    expect(optionLabels).not.toContain('Capability Policy');
-    expect(optionLabels).not.toContain('AI Routing Policy');
-    expect(optionLabels).not.toContain('Semantic Intent Policy');
-    expect(optionLabels).not.toContain('Model Preference Policy');
+    expect(optionLabels).toContain('Health policy');
+    expect(optionLabels).toContain('Rate limit policy');
+    expect(optionLabels).toContain('Fairness policy');
+    expect(optionLabels).not.toContain('Cheapest policy');
+    expect(optionLabels).not.toContain('Context policy');
+    expect(optionLabels).not.toContain('Capability policy');
+    expect(optionLabels).not.toContain('AI routing policy');
+    expect(optionLabels).not.toContain('Semantic intent policy');
+    expect(optionLabels).not.toContain('Model preference policy');
   });
 
   it('offers all policy types for a plain router', async () => {
@@ -2327,8 +2327,8 @@ describe('RouterRoutingTab — policy allow-list by router kind', () => {
     const select = await screen.findByTestId('searchable-Add a policy...');
     const optionLabels = Array.from(select.querySelectorAll('option')).map(o => o.textContent);
 
-    expect(optionLabels).toContain('Cheapest Policy');
-    expect(optionLabels).toContain('Health Policy');
+    expect(optionLabels).toContain('Cheapest policy');
+    expect(optionLabels).toContain('Health policy');
   });
 });
 
@@ -2383,13 +2383,13 @@ describe('RouterRoutingTab — ranking algorithm', () => {
   it('lists the profile policies read-only in profile mode (ROUT-685)', async () => {
     renderTab({ ...mockRouter, routingProfileId: 'auto', policies: [] });
     const list = await screen.findByTestId('profile-policies');
-    expect(list).toHaveTextContent('Cheapest Policy');
+    expect(list).toHaveTextContent('Cheapest policy');
   });
 
   it('without profiles:read the saved profile policies still come from the router (ROUT-685)', async () => {
     mockGetProfiles.mockRejectedValue(new Error('forbidden'));
     renderTab({ ...mockRouter, routingProfileId: 'auto', policies: [], effectiveRouting: { routingProfile: { id: 'auto', label: 'Auto', version: 1, builtin: true }, optimizerProfile: null, policies: [{ type: 'health', enabled: true }], policiesSource: 'profile', rankingAlgorithm: 'default' } });
-    expect(await screen.findByTestId('profile-policies')).toHaveTextContent('Health Policy');
+    expect(await screen.findByTestId('profile-policies')).toHaveTextContent('Health policy');
   });
 
   it('shows the profile algorithm as a disabled field with a "from profile" badge', async () => {

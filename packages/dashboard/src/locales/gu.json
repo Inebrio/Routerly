@@ -513,16 +513,6 @@
         "routerOverhead": "રાઉટર ઓવરહેડ",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "AI રૂટિંગ",
-        "rateLimit": "રેટ લિમિટ",
-        "budgetRemaining": "બાકી બજેટ",
-        "windowPacing": "વિન્ડો પેસિંગ",
-        "semanticIntent": "સમર્થક ઉદ્દેશ્ય",
-        "modelPreference": "મોડલ પ્રાધાન્યતા",
-        "quotaFirst": "પહેલાં ક્વોટા",
-        "quotaReserve": "ક્વોટા રિઝર્વ"
-      },
       "systemPrompt": "સિસ્ટમ પ્રોમ્પ્ટ",
       "responseText": "પ્રતિક્રિયા ટેક્સ્ટ",
       "responseJson": "પ્રતિક્રિયા JSON",
@@ -1919,7 +1909,7 @@
         "createRouter": "રાઉટર બનાવો",
         "createOrchestrator": "ઓર્કેસ્ટ્રેટર બનાવો",
         "createPassthrough": "પાસથ્રુ બનાવો",
-        "quotaPriorityHint": "પ્રાથમિકતા ધરાવતું router ક્વોટા રિઝર્વ નીતિના રિઝર્વથી નીચે પણ ક્વોટા-આધારિત મોડેલનો ઉપયોગ ચાલુ રાખે છે; રિઝર્વથી નીચે, અન્ય router પહેલા pay-per-use મોડેલ અજમાવે છે. આ ફક્ત ત્યારે જ લાગુ પડે છે જ્યારે router તે નીતિનો ઉપયોગ કરે.",
+        "quotaPriorityHint": "પ્રાથમિકતા ધરાવતું router \"$t(common.routingPolicies.labels.quota-reserve)\" નીતિના રિઝર્વથી નીચે પણ ક્વોટા-આધારિત મોડેલનો ઉપયોગ ચાલુ રાખે છે; રિઝર્વથી નીચે, અન્ય router પહેલા pay-per-use મોડેલ અજમાવે છે. આ ફક્ત ત્યારે જ લાગુ પડે છે જ્યારે router તે નીતિનો ઉપયોગ કરે.",
         "quotaPriority": "ક્વોટા પ્રાથમિકતા",
         "quotaPriorityToggle": "ક્વોટા માટે પ્રાથમિક router ટૉગલ"
       }
@@ -2540,7 +2530,7 @@
           "origin_measured": "Routerly દ્વારા માપાયેલ"
         },
         "freeWindow": "મફત ક્વોટા વિન્ડો",
-        "freeWindowHint": "આ કનેક્શનની જે વિન્ડોમાં મફત ક્વોટા છે, જેને quota-first નીતિ વાંચે છે. ખાલી = મફત ક્વોટા નથી.",
+        "freeWindowHint": "આ કનેક્શનની જે વિન્ડોમાં મફત ક્વોટા છે, જેને \"$t(common.routingPolicies.labels.quota-first)\" નીતિ વાંચે છે. ખાલી = મફત ક્વોટા નથી.",
         "freeWindowNone": "કોઈ નહીં"
       }
     },
@@ -3928,7 +3918,7 @@
           },
           "retry-after-cooldown": {
             "label": "શાંતિ પછી ફરી પ્રયત્ન કરો",
-            "description": "2 સેકંડ રાહ જોઈને એક જ મોડલ પર મહત્તમ બે વારો ફરીથી પ્રયત્ન કરો, પછી આગળના મોડલ પર જાઓ. આરોગ્ય નીતિ દ્વારા કૂલડાઉનમાં મૂકાયેલા મોડલ ફરીથી પ્રયત્ન નહીં થાય."
+            "description": "2 સેકંડ રાહ જોઈને એક જ મોડલ પર મહત્તમ બે વારો ફરીથી પ્રયત્ન કરો, પછી આગળના મોડલ પર જાઓ. \"$t(common.routingPolicies.labels.health)\" નીતિ દ્વારા કૂલડાઉનમાં મૂકાયેલા મોડલ ફરીથી પ્રયત્ન નહીં થાય."
           },
           "abort": {
             "label": "Abort",
@@ -4291,7 +4281,7 @@
         "guardrail": "ગાર્ડરેલ",
         "semantic-intent": "સેમેન્ટિક ઇરાદો",
         "call-config": "કૉલ કૉન્ફિગરેશન",
-        "decision-policy": "નિર્ણય નીતિ",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "નિર્ણય મોડેલ દ્વારા રેન્કિંગ"
       },
       "passthrough": "પ્રાઈવસી જરૂરીયાતો સક્રિય હોઈ ત્યારે Passthrough ફોરવર્ડ ક્યારેય પાત્ર નથી: તે ક્લાઈન્ટનું પોતાનું પ્રમાણપત્ર વપરાવે છે, તેથી Routerly તેની યોજના, વિસ્તાર અથવા રિટેન્શન વિશે જાણ નહીં શકે. ફક્ત આ રાઉટરના પોતાના મોડેલો પાત્ર છે.",

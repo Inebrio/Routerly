@@ -225,21 +225,21 @@
       "addIntentPlaceholder": "Magdagdag ng intent at pindutin ang Enter…",
       "addPolicyPlaceholder": "Magdagdag ng patakaran...",
       "labels": {
-        "llm": "Patakaran sa AI Routing",
-        "rate-limit": "Patakaran sa Rate Limit",
-        "budget-remaining": "Patakaran sa Natitirang Budget",
-        "window-pacing": "Patakaran sa Window Pacing",
-        "semantic-intent": "Patakaran sa Semantic Intent",
-        "health": "Patakaran sa Kalusugan",
-        "context": "Patakaran sa Konteksto",
-        "capability": "Patakaran sa Kakayahan",
-        "performance": "Patakaran sa Pagganap",
-        "fairness": "Patakaran sa Patas na Pamamaraan",
-        "cheapest": "Patakaran sa Pinakamurang",
-        "model-preference": "Patakaran sa Kagustuhan ng Model",
+        "llm": "Patakaran sa AI routing",
+        "rate-limit": "Patakaran sa rate limit",
+        "budget-remaining": "Patakaran sa natitirang budget",
+        "window-pacing": "Patakaran sa window pacing",
+        "semantic-intent": "Patakaran sa semantic intent",
+        "health": "Patakaran sa kalusugan",
+        "context": "Patakaran sa konteksto",
+        "capability": "Patakaran sa kakayahan",
+        "performance": "Patakaran sa pagganap",
+        "fairness": "Patakaran sa patas na pamamaraan",
+        "cheapest": "Patakaran sa pinakamurang",
+        "model-preference": "Patakaran sa kagustuhan ng model",
         "quota-first": "Patakarang quota-first",
         "decision": "Patakaran sa pagpapasya",
-        "quota-reserve": "Patakaran ng Quota Reserve"
+        "quota-reserve": "Patakaran ng quota reserve"
       },
       "descriptions": {
         "context": "Nagtatakda ng score sa mga model batay sa available na context window. Nagbibigay ng 0 sa mga model kung mas maliit ang context window kaysa sa tinatayang haba ng request, iniiwasan ang truncation errors.",
@@ -512,16 +512,6 @@
         "optimizers": "Mga Optimizer",
         "routerOverhead": "Overhead ng router",
         "compactor": "Compactor"
-      },
-      "policyType": {
-        "llm": "AI Routing",
-        "rateLimit": "Limitasyon ng Rate",
-        "budgetRemaining": "Natitirang Budget",
-        "windowPacing": "Bilis ng window",
-        "semanticIntent": "Semantikong Layunin",
-        "modelPreference": "Kagustuhan ng Model",
-        "quotaFirst": "Quota muna",
-        "quotaReserve": "Reserba ng Quota"
       },
       "systemPrompt": "system prompt",
       "responseText": "teksto ng tugon",
@@ -1919,7 +1909,7 @@
         "createRouter": "Gumawa ng Router",
         "createOrchestrator": "Lumikha ng Orchestrator",
         "createPassthrough": "Lumikha ng Passthrough",
-        "quotaPriorityHint": "Patuloy na gumagamit ang priority router ng modelong may quota kahit bumaba sa reserba ng patakarang Reserba ng Quota; kapag bumaba sa reserba, sinusubukan muna ng ibang router ang mga modelong pay-per-use. Mahalaga lang ito kapag ginagamit ng router ang patakarang iyon.",
+        "quotaPriorityHint": "Patuloy na gumagamit ang priority router ng modelong may quota kahit bumaba sa reserba ng \"$t(common.routingPolicies.labels.quota-reserve)\"; kapag bumaba sa reserba, sinusubukan muna ng ibang router ang mga modelong pay-per-use. Mahalaga lang ito kapag ginagamit ng router ang patakarang iyon.",
         "quotaPriority": "Prayoridad ng quota",
         "quotaPriorityToggle": "Priority router para sa quota"
       }
@@ -2540,7 +2530,7 @@
           "origin_measured": "Sinukat ng Routerly"
         },
         "freeWindow": "Window ng libreng quota",
-        "freeWindowHint": "Window ng koneksyong ito na may libreng quota, binabasa ng patakarang quota-first. Walang laman = walang libreng quota.",
+        "freeWindowHint": "Window ng koneksyong ito na may libreng quota, binabasa ng patakarang \"$t(common.routingPolicies.labels.quota-first)\". Walang laman = walang libreng quota.",
         "freeWindowNone": "Wala"
       }
     },
@@ -3928,7 +3918,7 @@
           },
           "retry-after-cooldown": {
             "label": "Subukang muli pagkatapos ng cooldown",
-            "description": "Maghintay ng 2 segundo at subukang muli ang parehong modelo, hanggang dalawang beses sa bawat kahilingan, pagkatapos ay lumipat sa susunod na modelo. Ang mga modelong inilagay ng health policy sa cooldown ay hindi muling sinusubukan."
+            "description": "Maghintay ng 2 segundo at subukang muli ang parehong modelo, hanggang dalawang beses sa bawat kahilingan, pagkatapos ay lumipat sa susunod na modelo. Ang mga modelong inilagay ng patakarang \"$t(common.routingPolicies.labels.health)\" sa cooldown ay hindi muling sinusubukan."
           },
           "abort": {
             "label": "Abort",
@@ -4291,7 +4281,7 @@
         "guardrail": "Guardrail",
         "semantic-intent": "Semantikong layunin",
         "call-config": "Konfigurasyon ng tawag",
-        "decision-policy": "Patakaran sa pagpapasya",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Pagraranggo gamit ang modelo ng pagpapasya"
       },
       "passthrough": "Ang Passthrough forward ay hindi kailanman karapat-dapat habang aktibo ang mga kinakailangan sa privacy: ginagamit nito ang sariling kredensyal ng kliyente, kaya't hindi malalaman ng Routerly ang plano, rehiyon o pagpapanatili nito. Tanging ang sariling mga modelo ng router na ito ang karapat-dapat.",
