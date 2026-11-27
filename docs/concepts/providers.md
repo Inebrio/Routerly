@@ -25,12 +25,12 @@ https://raw.githubusercontent.com/Inebrio/Routerly-Providers/main/
 
 When fetching the catalog, Routerly applies the following resolution order:
 
-1. **Channel override** — if configured for a repo, use the named channel (e.g. `stable`, `latest`)
-2. **Semver range match** — select the catalog version matching your Routerly version (e.g. `^0.3.0`)
-3. **Default channel fallback** — if no semver match, use the repo's default channel
+1. **Channel** — the channel configured for the repository (e.g. `stable`, `latest`, `next`), or the `default` of its `index.json` when none is configured
+2. **Semver range match** — only when that gives no file: the range of `versions` matching your Routerly version (e.g. `>=0.3.0`)
+3. **Default channel fallback** — if no range matches, the `default` channel
 4. **Direct fallback** — only when `index.json` is missing (HTTP 404, 403 or 410) or names no file for this version, load `providers.json` from the repo root. Any other failure of `index.json` (server error, timeout, network, not JSON) is reported as an error on `index.json` and `providers.json` is not requested. When both fail, the error names both causes (e.g. `index.json: HTTP 404; providers.json: HTTP 404`). The dashboard shows the cause in the repository row and when a repository is added; the same rule applies to the probe.
 
-Catalog files (`providers/providers.YYYYMMDDHHMMSS.json`) are updated in place: a price or model refresh overwrites the file and changes its SHA-256 checksum and `updatedAt` in `index.json`. A second file exists only when a different version range needs a different catalog. Routerly verifies the checksum after download. The default catalog carries no per-model `notes`, so a model is listed by its id.
+Catalog files (`providers/providers.YYYYMMDDHHMMSS.json`) are updated in place: a price or model refresh overwrites the file and changes its SHA-256 checksum and `updatedAt` in `index.json`. A second file exists only when a different version range needs a different catalog. Routerly verifies the checksum after download. The default catalog carries no per-model `notes`, so a model is listed by its id. While a Routerly version is not released yet, its own file (more capabilities and context windows, providers that released versions do not read) is on the `next` channel of the default catalog.
 
 ### Verified models only
 
