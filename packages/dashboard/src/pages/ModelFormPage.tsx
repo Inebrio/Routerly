@@ -358,9 +358,10 @@ export function ModelFormPage() {
           // Initialize new — honour ?provider=&modelId= from discovery, fall back to openai default
           // ponytail: reuse handleProviderChange logic inline to avoid calling a function that also resets form state mid-init
           const matchedConnection = prefillConnection ? conns.find(c => c.id === prefillConnection) : undefined;
+          // A connection's provider is kept even when the catalog lacks it (ROUT-858): the picker shows it.
           const provider: Provider = (prefillProvider && catProviders.includes(prefillProvider))
             ? prefillProvider
-            : (matchedConnection && catProviders.includes(matchedConnection.providerId))
+            : matchedConnection
               ? (matchedConnection.providerId as Provider)
               : 'openai';
 
