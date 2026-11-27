@@ -165,7 +165,7 @@ export function makeCatalogCommand(): Command {
     .action(async (url: string, opts: { json?: boolean }) => {
       try {
         if (!isHttpUrl(url)) fail(`Invalid repository URL (http or https required): ${url}`);
-        const res = await api<{ ok: boolean; error?: string }>('GET', `/api/catalog/probe?url=${encodeURIComponent(url)}`);
+        const res = await api<{ ok: boolean; error?: string; errorCauses?: unknown[] }>('GET', `/api/catalog/probe?url=${encodeURIComponent(url)}`);
         if (opts.json) console.log(JSON.stringify(res, null, 2));
         else console.log(res.ok ? chalk.green('ok') : chalk.red(`error: ${res.error ?? 'unknown'}`));
         if (!res.ok) process.exit(1);

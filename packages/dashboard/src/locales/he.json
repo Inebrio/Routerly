@@ -1596,7 +1596,15 @@
       "removeConfirm": "להסיר את המאגר \"{{url}}\"?",
       "channelDefault": "ברירת המחדל של המאגר",
       "verifiedOf": "{{verified}} מתוך {{total}} מודלים אומתו. אימות אחרון: {{date}}.",
-      "verifiedNone": "0 מתוך {{total}} מודלים אומתו: לא מוצע אף מודל."
+      "verifiedNone": "0 מתוך {{total}} מודלים אומתו: לא מוצע אף מודל.",
+      "causes": {
+        "http_error": "{{file}}: סטטוס HTTP {{status}}",
+        "timeout": "{{file}}: אין תשובה בזמן",
+        "unreachable": "{{file}}: השרת אינו נגיש",
+        "invalid_content": "{{file}}: אינו קטלוג תקין",
+        "checksum_mismatch": "{{file}}: ערך הבדיקה (checksum) אינו תואם",
+        "no_file": "index.json: אין קובץ לגרסה {{version}}"
+      }
     },
     "about": {
       "headings": {

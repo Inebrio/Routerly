@@ -1596,7 +1596,15 @@
       "removeConfirm": "مخزن «{{url}}» حذف شود؟",
       "channelDefault": "پیش‌فرض مخزن",
       "verifiedOf": "{{verified}} از {{total}} مدل تأیید شده است. آخرین تأیید: {{date}}.",
-      "verifiedNone": "0 از {{total}} مدل تأیید شده است: هیچ مدلی پیشنهاد نمی‌شود."
+      "verifiedNone": "0 از {{total}} مدل تأیید شده است: هیچ مدلی پیشنهاد نمی‌شود.",
+      "causes": {
+        "http_error": "{{file}}: وضعیت HTTP {{status}}",
+        "timeout": "{{file}}: پاسخی در زمان مقرر نیامد",
+        "unreachable": "{{file}}: میزبان در دسترس نیست",
+        "invalid_content": "{{file}}: کاتالوگ معتبر نیست",
+        "checksum_mismatch": "{{file}}: checksum مطابقت ندارد",
+        "no_file": "index.json: فایلی برای نسخه {{version}} وجود ندارد"
+      }
     },
     "about": {
       "headings": {

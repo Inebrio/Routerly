@@ -1596,7 +1596,15 @@
       "removeConfirm": "Repository \"{{url}}\" દૂર કરો?",
       "channelDefault": "રિપોઝિટરી ડિફૉલ્ટ",
       "verifiedOf": "{{total}} માંથી {{verified}} મોડેલ ચકાસાયેલા છે. છેલ્લે ચકાસણી: {{date}}.",
-      "verifiedNone": "{{total}} માંથી 0 મોડેલ ચકાસાયેલા છે: કોઈ મોડેલ સૂચવાતું નથી."
+      "verifiedNone": "{{total}} માંથી 0 મોડેલ ચકાસાયેલા છે: કોઈ મોડેલ સૂચવાતું નથી.",
+      "causes": {
+        "http_error": "{{file}}: HTTP સ્થિતિ {{status}}",
+        "timeout": "{{file}}: નિર્ધારિત સમયમાં જવાબ નથી",
+        "unreachable": "{{file}}: હોસ્ટ સુધી પહોંચી શકાતું નથી",
+        "invalid_content": "{{file}}: માન્ય કૅટલૉગ નથી",
+        "checksum_mismatch": "{{file}}: checksum મેળ ખાતો નથી",
+        "no_file": "index.json: આવૃત્તિ {{version}} માટે કોઈ ફાઇલ નથી"
+      }
     },
     "about": {
       "headings": {

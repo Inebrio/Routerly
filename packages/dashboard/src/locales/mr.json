@@ -1596,7 +1596,15 @@
       "removeConfirm": "\"{{url}}\" संग्रह काढून टाका?",
       "channelDefault": "रिपॉझिटरी डीफॉल्ट",
       "verifiedOf": "{{total}} पैकी {{verified}} मॉडेल सत्यापित आहेत. शेवटचे सत्यापन: {{date}}.",
-      "verifiedNone": "{{total}} पैकी 0 मॉडेल सत्यापित आहेत: कोणतेही मॉडेल सुचवले जात नाही."
+      "verifiedNone": "{{total}} पैकी 0 मॉडेल सत्यापित आहेत: कोणतेही मॉडेल सुचवले जात नाही.",
+      "causes": {
+        "http_error": "{{file}}: HTTP स्थिती {{status}}",
+        "timeout": "{{file}}: ठरलेल्या वेळेत प्रतिसाद नाही",
+        "unreachable": "{{file}}: होस्टपर्यंत पोहोचता येत नाही",
+        "invalid_content": "{{file}}: वैध कॅटलॉग नाही",
+        "checksum_mismatch": "{{file}}: checksum जुळत नाही",
+        "no_file": "index.json: आवृत्ती {{version}}साठी फाइल नाही"
+      }
     },
     "about": {
       "headings": {

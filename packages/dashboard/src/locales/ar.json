@@ -1596,7 +1596,15 @@
       "removeConfirm": "هل تريد إزالة المستودع \"{{url}}\"؟",
       "channelDefault": "افتراضي المستودع",
       "verifiedOf": "تم التحقق من {{verified}} من أصل {{total}} نموذج. آخر تحقق: {{date}}.",
-      "verifiedNone": "تم التحقق من 0 من أصل {{total}} نموذج: لا يتم اقتراح أي نموذج."
+      "verifiedNone": "تم التحقق من 0 من أصل {{total}} نموذج: لا يتم اقتراح أي نموذج.",
+      "causes": {
+        "http_error": "{{file}}: الحالة {{status}}",
+        "timeout": "{{file}}: لا توجد استجابة في الوقت المحدد",
+        "unreachable": "{{file}}: الخادم غير قابل للوصول",
+        "invalid_content": "{{file}}: ليس كتالوجاً صالحاً",
+        "checksum_mismatch": "{{file}}: المجموع الاختباري (checksum) غير مطابق",
+        "no_file": "index.json: لا يوجد ملف للإصدار {{version}}"
+      }
     },
     "about": {
       "headings": {

@@ -94,6 +94,7 @@ vi.mock('../catalog/fetcher.js', () => ({
     setRepos: vi.fn(),
     invalidate: vi.fn(),
     getStatus: vi.fn().mockReturnValue([]),
+    probe: vi.fn().mockResolvedValue({ ok: true }),
   },
 }))
 
@@ -14753,70 +14754,38 @@ describe('GET /api/catalog/probe', () => {
     expect(JSON.parse(res.body).error).toBe('url required')
   })
 
-  it('returns { ok: true } when index.json is accessible (lines 731-736)', async () => {
-    setupAdminAuth()
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({ providers: [] }),
-    }))
+  // The route hands the URL and the Routerly version to the fetcher, which reads the repository like the sync
+  // (its causes and fallback are tested in fetcher.test.ts) and answers with its result unchanged (ROUT-831).
 
+  it('returns the fetcher probe result unchanged', async () => {
+    setupAdminAuth()
+    mockCatalogFetcher.probe.mockResolvedValueOnce({ ok: true })
     const app = await buildApp()
     const res = await app.inject({ method: 'GET', url: '/api/catalog/probe?url=https://example.com/repo/', headers: adminAuthHeaders() })
     await app.close()
-    vi.unstubAllGlobals()
 
     expect(res.statusCode).toBe(200)
-    expect(JSON.parse(res.body)).toMatchObject({ ok: true })
+    expect(JSON.parse(res.body)).toEqual({ ok: true })
+    expect(mockCatalogFetcher.probe).toHaveBeenCalledWith('https://example.com/repo/', expect.any(String))
   })
 
-  it('returns { ok: false } when index.json returns non-ok status (line 734 true branch)', async () => {
+  it('returns { ok: false, error, errorCauses } from the fetcher', async () => {
     setupAdminAuth()
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
-      ok: false,
-      status: 404,
-    }))
-
+    const failure = {
+      ok: false as const,
+      error: 'index.json: HTTP 404; providers.json: HTTP 404',
+      errorCauses: [
+        { code: 'http_error' as const, file: 'index.json', status: 404 },
+        { code: 'http_error' as const, file: 'providers.json', status: 404 },
+      ],
+    }
+    mockCatalogFetcher.probe.mockResolvedValueOnce(failure)
     const app = await buildApp()
     const res = await app.inject({ method: 'GET', url: '/api/catalog/probe?url=https://example.com/repo/', headers: adminAuthHeaders() })
     await app.close()
-    vi.unstubAllGlobals()
 
     expect(res.statusCode).toBe(200)
-    const body = JSON.parse(res.body)
-    expect(body.ok).toBe(false)
-    expect(body.error).toContain('404')
-  })
-
-  it('returns { ok: false, error } on fetch throw (line 737-739 catch branch)', async () => {
-    setupAdminAuth()
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('network error')))
-
-    const app = await buildApp()
-    const res = await app.inject({ method: 'GET', url: '/api/catalog/probe?url=https://example.com/', headers: adminAuthHeaders() })
-    await app.close()
-    vi.unstubAllGlobals()
-
-    expect(res.statusCode).toBe(200)
-    const body = JSON.parse(res.body)
-    expect(body.ok).toBe(false)
-    expect(body.error).toBe('network error')
-  })
-
-  it('appends slash to url when missing (line 732 false branch — url does not end with /)', async () => {
-    setupAdminAuth()
-    const mockFetch = vi.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({}),
-    })
-    vi.stubGlobal('fetch', mockFetch)
-
-    const app = await buildApp()
-    await app.inject({ method: 'GET', url: '/api/catalog/probe?url=https://example.com/repo', headers: adminAuthHeaders() })
-    await app.close()
-    vi.unstubAllGlobals()
-
-    // Called with trailing slash appended
-    expect(mockFetch).toHaveBeenCalledWith('https://example.com/repo/index.json')
+    expect(JSON.parse(res.body)).toEqual(failure)
   })
 
   it('returns 403 without settings:write permission', async () => {

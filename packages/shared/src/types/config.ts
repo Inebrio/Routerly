@@ -1779,6 +1779,20 @@ export interface ProviderRepo {
   enabled: boolean;
 }
 
+/** Causes of a failed catalog repository read (`/api/catalog/status`, `/api/catalog/probe`); surfaces translate the code. */
+export const CATALOG_ERROR_CODES = ['http_error', 'timeout', 'unreachable', 'invalid_content', 'checksum_mismatch', 'no_file'] as const;
+export type CatalogErrorCode = (typeof CATALOG_ERROR_CODES)[number];
+
+export interface CatalogErrorCause {
+  code: CatalogErrorCode;
+  /** File that failed: `index.json`, the channel file or `providers.json`. */
+  file: string;
+  /** HTTP status, for `http_error`. */
+  status?: number;
+  /** Routerly version the index had no file for, for `no_file`. */
+  version?: string;
+}
+
 // ─── Update channels ─────────────────────────────────────────────────────────
 
 /** Update channels an instance can follow, by their current names. */

@@ -1596,7 +1596,15 @@
       "removeConfirm": "Xóa kho lưu trữ \"{{url}}\"?",
       "channelDefault": "Mặc định của kho",
       "verifiedOf": "Đã xác minh {{verified}}/{{total}} mô hình. Xác minh lần cuối: {{date}}.",
-      "verifiedNone": "Đã xác minh 0/{{total}} mô hình: không có mô hình nào được đề xuất."
+      "verifiedNone": "Đã xác minh 0/{{total}} mô hình: không có mô hình nào được đề xuất.",
+      "causes": {
+        "http_error": "{{file}}: trạng thái HTTP {{status}}",
+        "timeout": "{{file}}: không có phản hồi kịp thời",
+        "unreachable": "{{file}}: không thể truy cập máy chủ",
+        "invalid_content": "{{file}}: không phải danh mục hợp lệ",
+        "checksum_mismatch": "{{file}}: checksum không khớp",
+        "no_file": "index.json: không có tệp cho phiên bản {{version}}"
+      }
     },
     "about": {
       "headings": {

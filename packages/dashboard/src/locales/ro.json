@@ -1596,7 +1596,15 @@
       "removeConfirm": "Elimini depozitul \"{{url}}\"?",
       "channelDefault": "Implicit al depozitului",
       "verifiedOf": "{{verified}} din {{total}} modele verificate. Ultima verificare: {{date}}.",
-      "verifiedNone": "0 din {{total}} modele verificate: nu se propune niciun model."
+      "verifiedNone": "0 din {{total}} modele verificate: nu se propune niciun model.",
+      "causes": {
+        "http_error": "{{file}}: stare HTTP {{status}}",
+        "timeout": "{{file}}: niciun răspuns la timp",
+        "unreachable": "{{file}}: serverul nu poate fi accesat",
+        "invalid_content": "{{file}}: nu este un catalog valid",
+        "checksum_mismatch": "{{file}}: suma de control nu corespunde",
+        "no_file": "index.json: niciun fișier pentru versiunea {{version}}"
+      }
     },
     "about": {
       "headings": {

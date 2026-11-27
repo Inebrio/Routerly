@@ -1596,7 +1596,15 @@
       "removeConfirm": "Видалити сховище \"{{url}}\"?",
       "channelDefault": "Типовий для репозиторію",
       "verifiedOf": "Перевірено моделей: {{verified}} із {{total}}. Остання перевірка: {{date}}.",
-      "verifiedNone": "Перевірено моделей: 0 із {{total}}. Жодна модель не пропонується."
+      "verifiedNone": "Перевірено моделей: 0 із {{total}}. Жодна модель не пропонується.",
+      "causes": {
+        "http_error": "{{file}}: статус HTTP {{status}}",
+        "timeout": "{{file}}: немає відповіді вчасно",
+        "unreachable": "{{file}}: хост недоступний",
+        "invalid_content": "{{file}}: некоректний каталог",
+        "checksum_mismatch": "{{file}}: контрольна сума не збігається",
+        "no_file": "index.json: немає файлу для версії {{version}}"
+      }
     },
     "about": {
       "headings": {

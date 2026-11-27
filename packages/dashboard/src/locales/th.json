@@ -1596,7 +1596,15 @@
       "removeConfirm": "ลบที่เก็บ \"{{url}}\"?",
       "channelDefault": "ค่าเริ่มต้นของที่เก็บ",
       "verifiedOf": "ตรวจสอบแล้ว {{verified}} จาก {{total}} โมเดล ตรวจสอบล่าสุด: {{date}}",
-      "verifiedNone": "ตรวจสอบแล้ว 0 จาก {{total}} โมเดล: ไม่มีการเสนอโมเดลใด ๆ"
+      "verifiedNone": "ตรวจสอบแล้ว 0 จาก {{total}} โมเดล: ไม่มีการเสนอโมเดลใด ๆ",
+      "causes": {
+        "http_error": "{{file}}: สถานะ HTTP {{status}}",
+        "timeout": "{{file}}: ไม่มีการตอบกลับทันเวลา",
+        "unreachable": "{{file}}: เข้าถึงโฮสต์ไม่ได้",
+        "invalid_content": "{{file}}: ไม่ใช่แคตตาล็อกที่ถูกต้อง",
+        "checksum_mismatch": "{{file}}: checksum ไม่ตรงกัน",
+        "no_file": "index.json: ไม่มีไฟล์สำหรับเวอร์ชัน {{version}}"
+      }
     },
     "about": {
       "headings": {

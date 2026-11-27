@@ -1596,7 +1596,15 @@
       "removeConfirm": "Ta bort arkiv \"{{url}}\"?",
       "channelDefault": "Repositoriets standard",
       "verifiedOf": "{{verified}} av {{total}} modeller verifierade. Senast verifierad: {{date}}.",
-      "verifiedNone": "0 av {{total}} modeller verifierade: ingen modell föreslås."
+      "verifiedNone": "0 av {{total}} modeller verifierade: ingen modell föreslås.",
+      "causes": {
+        "http_error": "{{file}}: HTTP-status {{status}}",
+        "timeout": "{{file}}: inget svar i tid",
+        "unreachable": "{{file}}: värden kan inte nås",
+        "invalid_content": "{{file}}: inte en giltig katalog",
+        "checksum_mismatch": "{{file}}: checksumman stämmer inte",
+        "no_file": "index.json: ingen fil för version {{version}}"
+      }
     },
     "about": {
       "headings": {

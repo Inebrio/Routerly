@@ -1596,7 +1596,15 @@
       "removeConfirm": "Удалить репозиторий \"{{url}}\"?",
       "channelDefault": "По умолчанию репозитория",
       "verifiedOf": "Проверено моделей: {{verified}} из {{total}}. Последняя проверка: {{date}}.",
-      "verifiedNone": "Проверено моделей: 0 из {{total}}. Ни одна модель не предлагается."
+      "verifiedNone": "Проверено моделей: 0 из {{total}}. Ни одна модель не предлагается.",
+      "causes": {
+        "http_error": "{{file}}: статус HTTP {{status}}",
+        "timeout": "{{file}}: нет ответа вовремя",
+        "unreachable": "{{file}}: хост недоступен",
+        "invalid_content": "{{file}}: это не корректный каталог",
+        "checksum_mismatch": "{{file}}: контрольная сумма не совпадает",
+        "no_file": "index.json: нет файла для версии {{version}}"
+      }
     },
     "about": {
       "headings": {

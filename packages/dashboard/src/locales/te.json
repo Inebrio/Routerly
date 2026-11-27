@@ -1596,7 +1596,15 @@
       "removeConfirm": "భాండారం \"{{url}}\" తీసివేయండి?",
       "channelDefault": "రిపోజిటరీ డిఫాల్ట్",
       "verifiedOf": "{{total}} మోడల్స్‌లో {{verified}} ధృవీకరించబడ్డాయి. చివరి ధృవీకరణ: {{date}}.",
-      "verifiedNone": "{{total}} మోడల్స్‌లో 0 ధృవీకరించబడ్డాయి: ఏ మోడల్ సూచించబడదు."
+      "verifiedNone": "{{total}} మోడల్స్‌లో 0 ధృవీకరించబడ్డాయి: ఏ మోడల్ సూచించబడదు.",
+      "causes": {
+        "http_error": "{{file}}: HTTP స్థితి {{status}}",
+        "timeout": "{{file}}: సమయానికి స్పందన లేదు",
+        "unreachable": "{{file}}: హోస్ట్ చేరుకోలేము",
+        "invalid_content": "{{file}}: చెల్లుబాటు అయ్యే కేటలాగ్ కాదు",
+        "checksum_mismatch": "{{file}}: checksum సరిపోలడం లేదు",
+        "no_file": "index.json: వెర్షన్ {{version}} కోసం ఫైల్ లేదు"
+      }
     },
     "about": {
       "headings": {

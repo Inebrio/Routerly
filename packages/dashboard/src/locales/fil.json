@@ -1596,7 +1596,15 @@
       "removeConfirm": "Alisin ang repository \"{{url}}\"?",
       "channelDefault": "Default ng repository",
       "verifiedOf": "{{verified}} sa {{total}} modelo ang na-verify. Huling na-verify: {{date}}.",
-      "verifiedNone": "0 sa {{total}} modelo ang na-verify: walang iminumungkahing modelo."
+      "verifiedNone": "0 sa {{total}} modelo ang na-verify: walang iminumungkahing modelo.",
+      "causes": {
+        "http_error": "{{file}}: HTTP status {{status}}",
+        "timeout": "{{file}}: walang sagot sa takdang oras",
+        "unreachable": "{{file}}: hindi maabot ang host",
+        "invalid_content": "{{file}}: hindi wastong katalogo",
+        "checksum_mismatch": "{{file}}: hindi tugma ang checksum",
+        "no_file": "index.json: walang file para sa bersyon {{version}}"
+      }
     },
     "about": {
       "headings": {

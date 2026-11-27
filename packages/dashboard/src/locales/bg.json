@@ -1596,7 +1596,15 @@
       "removeConfirm": "Премахване на хранилището „{{url}}“?",
       "channelDefault": "По подразбиране на хранилището",
       "verifiedOf": "{{verified}} от {{total}} модела са проверени. Последна проверка: {{date}}.",
-      "verifiedNone": "0 от {{total}} модела са проверени: не се предлага нито един модел."
+      "verifiedNone": "0 от {{total}} модела са проверени: не се предлага нито един модел.",
+      "causes": {
+        "http_error": "{{file}}: HTTP статус {{status}}",
+        "timeout": "{{file}}: няма отговор навреме",
+        "unreachable": "{{file}}: хостът не е достъпен",
+        "invalid_content": "{{file}}: не е валиден каталог",
+        "checksum_mismatch": "{{file}}: контролната сума не съвпада",
+        "no_file": "index.json: няма файл за версия {{version}}"
+      }
     },
     "about": {
       "headings": {

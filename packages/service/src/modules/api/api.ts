@@ -1723,15 +1723,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'settings:write', reply)) return;
     const url = (req.query as { url?: string }).url;
     if (!url) return reply.status(400).send({ error: 'url required' });
-    try {
-      const base = url.endsWith('/') ? url : url + '/';
-      const res = await fetch(base + 'index.json');
-      if (!res.ok) return reply.send({ ok: false, error: `index.json: HTTP ${res.status}` });
-      await res.json();
-      return reply.send({ ok: true });
-    } catch (e) {
-      return reply.send({ ok: false, error: (e as Error).message });
-    }
+    return reply.send(await catalogFetcher.probe(url, pkgVersion));
   });
 
   // ══════════════════════════════════════════════════════════════════════════════

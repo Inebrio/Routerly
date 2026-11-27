@@ -1596,7 +1596,15 @@
       "removeConfirm": "Fjern repository \"{{url}}\"?",
       "channelDefault": "Repositoriets standard",
       "verifiedOf": "{{verified}} av {{total}} modeller verifisert. Sist verifisert: {{date}}.",
-      "verifiedNone": "0 av {{total}} modeller verifisert: ingen modell foreslås."
+      "verifiedNone": "0 av {{total}} modeller verifisert: ingen modell foreslås.",
+      "causes": {
+        "http_error": "{{file}}: HTTP-status {{status}}",
+        "timeout": "{{file}}: ingen svar i tide",
+        "unreachable": "{{file}}: verten kan ikke nås",
+        "invalid_content": "{{file}}: ikke en gyldig katalog",
+        "checksum_mismatch": "{{file}}: sjekksummen stemmer ikke",
+        "no_file": "index.json: ingen fil for versjon {{version}}"
+      }
     },
     "about": {
       "headings": {

@@ -305,6 +305,13 @@ describe('catalog repos probe/edit/move', () => {
     expect(exit).toHaveBeenCalledWith(1);
   });
 
+  it('probe --json prints the causes of the failure (ROUT-831)', async () => {
+    mockApi.mockResolvedValueOnce({ ok: false, error: 'index.json: HTTP 500', errorCauses: [{ code: 'http_error', file: 'index.json', status: 500 }] });
+    await expect(run('probe', 'https://a.example/', '--json')).rejects.toThrow('exit');
+    expect(console.log).toHaveBeenCalledWith(expect.stringContaining('"errorCauses"'));
+    expect(console.log).toHaveBeenCalledWith(expect.stringContaining('"code": "http_error"'));
+  });
+
   it('probe rejects non-http url without calling the API', async () => {
     await expect(run('probe', 'ftp://x')).rejects.toThrow('exit');
     expect(mockApi).not.toHaveBeenCalled();

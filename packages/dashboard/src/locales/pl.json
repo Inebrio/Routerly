@@ -1596,7 +1596,15 @@
       "removeConfirm": "Usunąć repozytorium \"{{url}}\"?",
       "channelDefault": "Domyślny repozytorium",
       "verifiedOf": "Zweryfikowano {{verified}} z {{total}} modeli. Ostatnia weryfikacja: {{date}}.",
-      "verifiedNone": "Zweryfikowano 0 z {{total}} modeli: żaden model nie jest proponowany."
+      "verifiedNone": "Zweryfikowano 0 z {{total}} modeli: żaden model nie jest proponowany.",
+      "causes": {
+        "http_error": "{{file}}: status HTTP {{status}}",
+        "timeout": "{{file}}: brak odpowiedzi na czas",
+        "unreachable": "{{file}}: serwer jest nieosiągalny",
+        "invalid_content": "{{file}}: nieprawidłowy katalog",
+        "checksum_mismatch": "{{file}}: suma kontrolna się nie zgadza",
+        "no_file": "index.json: brak pliku dla wersji {{version}}"
+      }
     },
     "about": {
       "headings": {

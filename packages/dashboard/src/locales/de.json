@@ -1596,7 +1596,15 @@
       "removeConfirm": "Repository \"{{url}}\" entfernen?",
       "channelDefault": "Standard des Repositorys",
       "verifiedOf": "{{verified}} von {{total}} Modellen verifiziert. Zuletzt verifiziert: {{date}}.",
-      "verifiedNone": "0 von {{total}} Modellen verifiziert: Es wird kein Modell vorgeschlagen."
+      "verifiedNone": "0 von {{total}} Modellen verifiziert: Es wird kein Modell vorgeschlagen.",
+      "causes": {
+        "http_error": "{{file}}: HTTP-Status {{status}}",
+        "timeout": "{{file}}: keine Antwort rechtzeitig",
+        "unreachable": "{{file}}: Host nicht erreichbar",
+        "invalid_content": "{{file}}: kein gültiger Katalog",
+        "checksum_mismatch": "{{file}}: Prüfsumme stimmt nicht überein",
+        "no_file": "index.json: keine Datei für Version {{version}}"
+      }
     },
     "about": {
       "headings": {

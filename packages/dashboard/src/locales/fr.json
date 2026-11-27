@@ -1596,7 +1596,15 @@
       "removeConfirm": "Supprimer le référentiel \"{{url}}\" ?",
       "channelDefault": "Par défaut du dépôt",
       "verifiedOf": "{{verified}} modèles vérifiés sur {{total}}. Dernière vérification : {{date}}.",
-      "verifiedNone": "0 modèle vérifié sur {{total}} : aucun modèle n'est proposé."
+      "verifiedNone": "0 modèle vérifié sur {{total}} : aucun modèle n'est proposé.",
+      "causes": {
+        "http_error": "{{file}}: statut HTTP {{status}}",
+        "timeout": "{{file}}: pas de réponse à temps",
+        "unreachable": "{{file}}: hôte injoignable",
+        "invalid_content": "{{file}}: catalogue non valide",
+        "checksum_mismatch": "{{file}}: la somme de contrôle ne correspond pas",
+        "no_file": "index.json: aucun fichier pour la version {{version}}"
+      }
     },
     "about": {
       "headings": {
