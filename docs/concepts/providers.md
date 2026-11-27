@@ -30,7 +30,7 @@ When fetching the catalog, Routerly applies the following resolution order:
 3. **Default channel fallback** — if no semver match, use the repo's default channel
 4. **Direct fallback** — if all else fails, load `providers.json` directly from the repo root
 
-Each catalog file is timestamped as an immutable snapshot (format: `providers/providers.YYYYMMDDHHMMSS.json`) and verified with SHA-256 checksums after download.
+Catalog files (`providers/providers.YYYYMMDDHHMMSS.json`) are updated in place: a price or model refresh overwrites the file and changes its SHA-256 checksum and `updatedAt` in `index.json`. A second file exists only when a different version range needs a different catalog. Routerly verifies the checksum after download. The default catalog carries no per-model `notes`, so a model is listed by its id.
 
 ### Verified models only
 

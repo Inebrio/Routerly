@@ -14,6 +14,7 @@ the change itself — never reconstructed after the fact. See
 ### Changed
 
 - Catalog verification (ROUT-884): `verify:catalog` builds every `verified` stamp from its own registry (a stamp already in the input is dropped), a stamp not confirmed expires after 7 days (price read included), an upstream error is now transient, a rejected or missing key keeps previous stamps for 7 days. Exit codes: 0, 1 (a verified model stopped answering), 3 (key problem or expired stamp), 2 (script failed). `--report` JSON is now `{ version: 2, today, exit, providers }`. The verification registry shipped with the service (`verified.json`) is removed: verification records come only from the catalog file.
+- Default catalog (ROUT-884): the daily job updates the catalog file in place, keeps one file per version range and publishes no per-model `notes` (models are listed by id).
 
 ### Added
 
