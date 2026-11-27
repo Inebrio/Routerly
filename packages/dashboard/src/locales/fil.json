@@ -164,11 +164,11 @@
       "routed": "Nairuta: {{value}}",
       "saved": "Naitipid: {{value}}",
       "usdThisPeriod": "USD sa panahong ito",
-      "unpriced_one": "{{count}} call without a price not included",
-      "unpriced_other": "{{count}} calls without a price not included",
+      "unpriced_one": "{{count}} na tawag na walang presyo na hindi kasama",
+      "unpriced_other": "{{count}} na mga tawag na walang presyo na hindi kasama",
       "tokensUnknown_one": "{{count}} tawag na walang bilang ng token ay hindi kasama",
       "tokensUnknown_other": "{{count}} tawag na walang bilang ng token ay hindi kasama",
-      "unknownCost": "No price known for these calls",
+      "unknownCost": "Walang alam na presyo para sa mga tawag na ito",
       "savedVsAlways": "{{value}} naitipid ({{percent}}%) laban sa palaging {{model}}",
       "tokens": "Tokens",
       "in": "In: {{value}}",
@@ -238,7 +238,7 @@
         "cheapest": "Patakaran sa Pinakamurang",
         "model-preference": "Patakaran sa Kagustuhan ng Model",
         "quota-first": "Patakarang quota-first",
-        "decision": "Patakaran sa pagpapasya",
+        "decision": "Modelo ng desisyon",
         "quota-reserve": "Patakaran ng Quota Reserve"
       },
       "descriptions": {
@@ -255,7 +255,7 @@
         "semantic-intent": "Iniuri ang request ayon sa semantikong intent gamit ang embeddings, pagkatapos ay ipinipigil ang pool ng kandidato sa mga model na naka-map sa intent na iyon. Ang tiwalang tugma ay hard-filter sa pool; ang malabong tugma ay pinagsasama ang top-2 pools; ang hindi kilalang request ay pinapasa lahat ng kandidato.",
         "model-preference": "Kapag humingi ang client ng partikular na model (hindi routerly/ada), nagbibigay ng naikonfigureng bonus score sa model na iyon. Kapag walang preference na naipahayag, hindi kumikilos ang patakaran. Ang posisyon sa listahan ay kontrolado kung gaano ito bumibigat laban sa iba pang patakaran.",
         "quota-first": "Mas pinipili ang mga modelong may natitira pang libreng quota ang koneksyon. Kapag naubos, makakakuha ang modelo ng base score o susubukan lang bilang huling opsyon.",
-        "decision": "Sinusuri ng modelong pangdesisyon ang bawat kandidato para sa kahilingan. Kung hindi ito sigurado o hindi sumagot, hindi makikialam ang patakaran.",
+        "decision": "Hinuhusgahan ng isang modelo ng desisyon ang kahilingan. Sa Models mode, isinikor nito ang bawat kandidato; sa Intents mode, kinikilala nito ang kategorya at inaalis ang mga kandidatong nasa labas nito. Kung hindi ito sigurado o hindi ito sumagot, hindi kumikilos ang patakaran.",
         "quota-reserve": "Inilalaan ang huling bahagi ng quota ng provider para sa mga priority router. Kapag bumaba sa reserba, sinusubukan muna ng ibang router ang mga modelong pay-per-use at saka lang ang modelong may quota; hindi kailanman inaalis ang modelo at walang request na hinaharang."
       },
       "selectModel": "Piliin ang model",
@@ -347,15 +347,24 @@
       "noExamples": "Walang mga halimbawa pa. Magdagdag ng mga kinatawang parirala sa ibaba.",
       "noPolicies": "Walang na-configure na routing policies.",
       "nonePlaceholder": "wala",
-      "thinkingHint": "Kung pinagana at sinusuportahan ito ng routing model, ginagamit ang pinalawig na pag-iisip para sa mas tumpak na mga desisyon sa routing. Malaki ang pagtaas sa latency nito."
+      "thinkingHint": "Kung pinagana at sinusuportahan ito ng routing model, ginagamit ang pinalawig na pag-iisip para sa mas tumpak na mga desisyon sa routing. Malaki ang pagtaas sa latency nito.",
+      "decision": {
+        "addModel": "Magdagdag ng modelo ng desisyon",
+        "modePick": "Piliin kung paano hinuhusgahan ng modelo ang kahilingan.",
+        "modelsHint": "Isinikor nito ang bawat kandidato ng router. Ang mga iskor nito ay tumitimbang kasama ng iba pang patakaran.",
+        "intentsModeHint": "Kinikilala nito ang kategorya ng kahilingan at pinapanatili lamang ang mga kandidato ng kategoryang iyon.",
+        "intentsHint": "Ang bawat intent ay nagpapangkat ng mga halimbawang parirala ng isang kategorya. Itakda ang mga kandidatong modelo ng bawat intent sa Routing tab ng router.",
+        "guidanceHint": "Nalalapat din sa patakarang ito ang gabay kada modelo ng Models tab.",
+        "minConfidenceHint": "Sa ibaba ng kumpiyansang ito, hindi kumikilos ang patakaran."
+      }
     },
     "securityRules": {
       "applyTo": "Ilapat sa",
       "streamingBufferSize": "Laki ng streaming buffer (mga karakter)",
       "entityTypes": "Mga uri ng entity",
       "target": "Target",
-      "embeddingModel": "Embedding model",
-      "judgeModel": "Judge model",
+      "embeddingModel": "Modelo ng embedding",
+      "judgeModel": "Modelo ng hukom",
       "contentGuardrails": "Mga Patnubay sa Nilalaman",
       "piiPolicies": "Mga PII Policy",
       "addSecurityPolicyPlaceholder": "Magdagdag ng security policy...",
@@ -521,7 +530,8 @@
         "semanticIntent": "Semantikong Layunin",
         "modelPreference": "Kagustuhan ng Model",
         "quotaFirst": "Quota muna",
-        "quotaReserve": "Reserba ng Quota"
+        "quotaReserve": "Reserba ng Quota",
+        "decision": "Modelo ng desisyon"
       },
       "systemPrompt": "system prompt",
       "responseText": "teksto ng tugon",
@@ -546,7 +556,7 @@
       "weight": "timbang {{value}}",
       "allScores": "lahat ng score",
       "noPolicyData": "Walang policy data (maaaring sira ang record o mula sa lumang bersyon)",
-      "noPolicyScores": "No policy produced scores",
+      "noPolicyScores": "Walang patakarang gumawa ng mga iskor",
       "requestGuardrailBlocked": "NAHARANGAN ANG REQUEST GUARDRAIL",
       "requestGuardrailTriggered": "NAKIPAG-TRIGGER ANG REQUEST GUARDRAIL",
       "responseGuardrailBlocked": "NAHARANGAN ANG RESPONSE GUARDRAIL",
@@ -578,8 +588,8 @@
       "saved": "naitipid",
       "tok": "{{value}} tok",
       "reason": "dahilan",
-      "budgetBlocked": "BUDGET BLOCKED",
-      "budgetOk": "BUDGET OK",
+      "budgetBlocked": "NAHARANG ANG BADYET",
+      "budgetOk": "AYOS ANG BADYET",
       "egressSent": "EGRESS Ipinadala",
       "status": "status",
       "encoding": "encoding",
@@ -587,28 +597,28 @@
       "bytes": "bytes",
       "policiesFailed": "Nabigo ang mga patakaran at hindi isinama sa ranggo",
       "rankingAlgorithm": "Algorithm ng pagraranggo",
-      "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "orchestratorRecap": "RANKING NG ORCHESTRATOR",
       "capturedText": "Na-capture na teksto",
       "compactor": {
-        "check": "COMPACTOR CHECK",
+        "check": "PAGSUSURI NG COMPACTOR",
         "step": "COMPACTOR {{id}}",
         "model": "model",
         "window": "window",
         "target": "target",
         "estimated": "estimated",
         "thinkingStripped": "isipin na tinanggal",
-        "summaryModel": "summary model",
-        "summaryCost": "summary cost",
+        "summaryModel": "modelo ng buod",
+        "summaryCost": "gastos sa buod",
         "cached": "cached"
       },
-      "piiMasked": "PII MASKED (reversible)",
+      "piiMasked": "NAKA-MASK ANG PII (reversible)",
       "rewrite": {
         "title": "Rewrite",
-        "model": "Rewrite model",
-        "version": "Transformation version",
-        "cost": "Extra cost",
-        "verification": "Watermark verification",
-        "unavailable": "unavailable (no official detector)"
+        "model": "Modelo ng rewrite",
+        "version": "Bersyon ng transpormasyon",
+        "cost": "Karagdagang gastos",
+        "verification": "Beripikasyon ng watermark",
+        "unavailable": "hindi magagamit (walang opisyal na detector)"
       },
       "fact": {
         "stream": "Streaming",
@@ -677,6 +687,24 @@
         "demoted": "Inilipat bilang huli",
         "priority": "Router na may prayoridad",
         "sourceHeader": "Header ng provider"
+      },
+      "decisionPolicy": {
+        "title": "Patakaran sa desisyon",
+        "abstained": "Hindi kumilos",
+        "mode": {
+          "models": "Mga modelo",
+          "intents": "Mga intent"
+        },
+        "confidence": "Kumpiyansa / threshold",
+        "intent": "Nakilalang intent",
+        "kept": "Mga natirang modelo",
+        "reason": {
+          "uncertain": "Masyadong hindi tiyak: hindi kumilos ang patakaran.",
+          "unavailable": "Hindi maabot ang modelo ng desisyon o hindi ito sumagot sa oras.",
+          "skipped": "Hindi nalalapat ang patakaran sa kahilingang ito.",
+          "no_intent": "Walang intent na tugma sa kahilingan.",
+          "no_candidate": "Walang aktibong modelo ng nakilalang intent sa router na ito."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1188,9 +1216,9 @@
         "systemShutdown": "Sistema – Pagsara",
         "systemUpdateAvailable": "System – Available ang Update",
         "systemPermissionsUnsafe": "Sistema – Hindi Ligtas na mga Pahintulot ng File",
-        "quotaThresholdReached": "Budget – Model Quota Near Limit",
-        "quotaExhausted": "Budget – Model Quota Exhausted",
-        "quotaReset": "Budget – Model Quota Reset"
+        "quotaThresholdReached": "Badyet – Malapit Nang Maabot ang Quota ng Modelo",
+        "quotaExhausted": "Badyet – Naubos ang Quota ng Modelo",
+        "quotaReset": "Badyet – Na-reset ang Quota ng Modelo"
       },
       "removeChannelTooltip": "Alisin ang channel",
       "removeChannelConfirm": "Alisin ang channel?",
@@ -1729,7 +1757,7 @@
       "tokenCount": "1 token",
       "tokenCount_other": "{{count}} na token",
       "editRouter": "I-edit ang router",
-      "connectRouter": "How to connect",
+      "connectRouter": "Paano kumonekta",
       "deleteRouter": "Burahin ang router",
       "deleteConfirm": "Burahin ang router na ito?",
       "errors": {
@@ -1960,7 +1988,7 @@
       "targetModels": {
         "heading": "Mga Target Model",
         "hint": "Tukuyin ang pool ng mga model na sasala at pipiliin ng mga Patakaran. Ang opsyonal na mga prompt ay nagtuturo sa AI Router kung kailan pipiliin ang bawat model.",
-        "endpointModel": "Endpoint Model",
+        "endpointModel": "Model ng Endpoint",
         "selectModel": "Piliin ang model",
         "promptDefinition": "Kahulugan ng Prompt",
         "promptPlaceholder": "Ilarawan nang eksakto kung kailan at bakit dapat piliin ng router ang model na ito...",
@@ -1996,12 +2024,12 @@
         "readOnly": "Maaari mong tingnan ang mga patakarang ito ngunit hindi baguhin: nangangailangan ito ng router:write permission."
       },
       "embeddingModels": {
-        "heading": "Embedding models for clients",
-        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "heading": "Mga embedding model para sa mga client",
+        "hint": "Mga embedding model na tinatawag ng iyong mga client sa pamamagitan ng router na ito sa /v1/embeddings (halimbawa para bumuo ng vector database). Hindi kailanman ginagamit ang mga ito upang sagutin ang mga chat request. Pinipili ng mga internal policy ang sarili nilang embedding model sa mga setting ng policy.",
         "badge": "Embedding",
-        "empty": "No embedding models for clients.",
-        "add": "Add embedding model",
-        "remove": "Remove embedding model"
+        "empty": "Walang embedding model para sa mga client.",
+        "add": "Magdagdag ng embedding model",
+        "remove": "Alisin ang embedding model"
       }
     },
     "optimizer": {
@@ -2038,7 +2066,7 @@
         "modelWithContext": "{{id}} ({{k}}k na konteksto)",
         "noModelOption": "Walang model",
         "modelHint": "Ang mga hakbang na nagbabawas upang umagap sa context window ay kailangang malaman kung aling window. Kung walang model, nilalaktawan ang mga ito, tulad lamang ng gagawin sa isang request na nagbabanggit ng model na walang alam ang Routerly ng window.",
-        "sampleAriaLabel": "Sample prompt",
+        "sampleAriaLabel": "Sample na prompt",
         "samplePlaceholder": "I-paste ang sample user message...",
         "runButton": "Patakbuhin ang Preview",
         "running": "Tumatakbo...",
@@ -2205,8 +2233,8 @@
         "removeFailed": "Error sa pag-alis ng miyembro"
       },
       "access": {
-        "creator": "Creator (does not restrict)",
-        "assigned": "Assigned (limits to its routers)"
+        "creator": "Creator (hindi naglilimita)",
+        "assigned": "Assigned (nililimitahan sa mga router nito)"
       }
     },
     "security": {
@@ -2227,10 +2255,10 @@
         "noneHint": "Walang guardrail at walang patakaran sa PII ang inilalapat sa router na ito. Ang mga panuntunan na naka-save sa ilalim ng Custom ay pinananatili ngunit hindi ginagamit."
       },
       "effective": {
-        "title": "Applies on this router",
-        "empty": "Nothing: no guardrail and no PII redaction.",
-        "loading": "Loading what applies",
-        "failed": "Could not load what applies on this router"
+        "title": "Nalalapat sa router na ito",
+        "empty": "Wala: walang guardrail at walang PII redaction.",
+        "loading": "Niloload ang nalalapat",
+        "failed": "Hindi ma-load ang nalalapat sa router na ito"
       },
       "saveButton": "I-save ang Mga Setting ng Seguridad",
       "saved": "Na-save!",
@@ -2331,11 +2359,11 @@
     "rewrite": {
       "title": "Response rewrite",
       "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
-      "noPermission": "You don't have permission to view the response rewrite.",
+      "noPermission": "Wala kang pahintulot na tingnan ang response rewrite.",
       "model": "Rewrite model",
-      "noModel": "Choose a model",
+      "noModel": "Pumili ng model",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
+      "privacy": "Privacy: ang teksto ng sagot (nilinis na ng mga PII rule) ay ipinapadala sa rewrite model. Sa isang remote na model, lumalabas ito sa iyong infrastructure. Suriin ang mga termino ng paggamit ng provider at ang iyong mga tungkulin sa transparency (EU AI Act) bago i-publish ang na-rewrite na teksto.",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",
@@ -2343,34 +2371,34 @@
         "strong": "Strong"
       },
       "timeout": "Timeout (ms)",
-      "maxInput": "Longest answer to rewrite (characters)",
-      "maxOutput": "Longest rewrite accepted (characters)",
-      "maxCost": "Extra cost cap per rewrite (USD)",
-      "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
-      "streamMaxChars": "Streaming: characters held before the rewrite",
-      "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
+      "maxInput": "Pinakamahabang sagot na i-rewrite (mga character)",
+      "maxOutput": "Pinakamahabang rewrite na tinatanggap (mga character)",
+      "maxCost": "Cap sa karagdagang gastos bawat rewrite (USD)",
+      "maxCostHint": "Walang laman: walang cap. Nilalaktawan ang rewrite na maaaring gumastos nang higit pa.",
+      "streamMaxChars": "Streaming: mga character na hinahawakan bago ang rewrite",
+      "streamTimeout": "Streaming: oras na ibinibigay upang kolektahin ang sagot (ms)",
       "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
       "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
       "errors": {
-        "loadFailed": "Failed to load models",
-        "saveFailed": "Error saving rewrite",
-        "modelRequired": "Pick a rewrite model.",
-        "invalidNumber": "Enter a positive number."
+        "loadFailed": "Nabigong i-load ang mga model",
+        "saveFailed": "Error sa pag-save ng rewrite",
+        "modelRequired": "Pumili ng rewrite model.",
+        "invalidNumber": "Maglagay ng positibong numero."
       },
       "defaultValue": "Default: {{value}}.",
-      "intensityHint": "How much the wording changes.",
-      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
-      "maxInputHint": "Longer answers are delivered as they are.",
-      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
-      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
-      "streamTimeoutHint": "Over it, the original is delivered.",
+      "intensityHint": "Gaano kalaki ang pagbabago sa pananalita.",
+      "timeoutHint": "Oras na ibinibigay para sa isang rewrite; kapag lumampas, ang orihinal ang ihahatid.",
+      "maxInputHint": "Ang mas mahahabang sagot ay ihahatid nang ganito na lang.",
+      "maxOutputHint": "Ang mas mahabang rewrite ay itinatapon at ang orihinal ang ihahatid.",
+      "streamMaxCharsHint": "Teksto ng sagot na hinahawakan bago magsimula ang rewrite.",
+      "streamTimeoutHint": "Lumipas na ito, ang orihinal ang ihahatid.",
       "policies": {
         "answer": {
-          "title": "Rewrite the answer",
-          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+          "title": "Isulat muli ang sagot",
+          "description": "Isinusulat muli ang huling sagot sa teksto gamit ang model sa ibaba. Naka-off: ang mga sagot ay ihahatid kung ano ang mga ito, walang dagdag na tawag at walang dagdag na gastos."
         }
       },
       "groups": {
@@ -2544,14 +2572,14 @@
       "addModel": "Magdagdag ng modelo",
       "discover": "Tuklasin ang mga modelo",
       "orphans": "Mga modelong walang koneksyon ({{count}})",
-      "search": "Filter connections and models…",
-      "searchClear": "Clear filter",
-      "noMatch": "No connection or model matches the filter.",
-      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog"
+      "search": "I-filter ang mga koneksyon at model…",
+      "searchClear": "I-clear ang filter",
+      "noMatch": "Walang koneksyon o model na tumutugma sa filter.",
+      "loadFailed": "Hindi ma-load ang mga model o health; maaaring hindi kumpleto ang tree.",
+      "importFromCatalog": "I-import mula sa catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Hindi mahanap ang koneksyon."
     }
   },
   "models": {
@@ -2613,29 +2641,29 @@
         "range": "{{start}}–{{end}} sa {{count}}"
       },
       "import": {
-        "importTitle": "Import into {{label}}",
-        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to Connections",
+        "importTitle": "I-import sa {{label}}",
+        "importSubtitle": "Piliin ang mga model ng {{provider}} na idadagdag sa koneksyong ito. Mananatili ka rito pagkatapos ng import.",
+        "backToConnections": "Bumalik sa Connections",
         "selected": "{{count}} selected",
-        "importSelected": "Import selected",
+        "importSelected": "I-import ang napili",
         "clearSelection": "Clear",
-        "selectPage": "Select the models of this page",
+        "selectPage": "Piliin ang mga model ng pahinang ito",
         "selectRow": "Select {{id}}",
         "importing": "Importing…",
-        "imported": "{{count}} models imported into {{label}}.",
-        "importedNone": "No model imported.",
+        "imported": "{{count}} model ang na-import sa {{label}}.",
+        "importedNone": "Walang model na na-import.",
         "skipped": "Skipped: {{list}}",
-        "importFailed": "Import failed: {{error}}",
+        "importFailed": "Nabigo ang import: {{error}}",
         "skipReason": {
-          "not_in_catalog": "not in the catalog",
-          "id_taken": "id already used",
-          "already_present": "already on this connection"
+          "not_in_catalog": "wala sa catalog",
+          "id_taken": "ginagamit na ang id",
+          "already_present": "nasa koneksyong ito na"
         },
-        "connectionNotFound": "Connection not found.",
-        "present": "Already imported",
-        "enableNow": "Enable right away",
-        "goToModels": "Go to the models of this connection",
-        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
+        "connectionNotFound": "Hindi mahanap ang koneksyon.",
+        "present": "Na-import na",
+        "enableNow": "I-enable agad",
+        "goToModels": "Pumunta sa mga model ng koneksyong ito",
+        "readOnly": "Read-only: ang pag-import ay nangangailangan ng pahintulot na pamahalaan ang mga koneksyon at magsulat ng mga model."
       }
     },
     "form": {
@@ -2711,7 +2739,7 @@
         "decisionModelHint": "Ang modelong ito ay sumasagot sa mga tanong gamit ang mga naunang itinakdang pagpipilian (hindi ito gumagawa ng teksto). Hindi ito maaaring gamitin para sa chat requests at hindi kabilang sa listahan ng mga modelo para sa chat.",
         "notDeclared": "Hindi idineklara",
         "source": "Source",
-        "sourceUndeclared": "Source not declared",
+        "sourceUndeclared": "Hindi idineklara ang source",
         "yes": "Oo",
         "no": "Hindi",
         "catalog": "Catalog",
@@ -2791,25 +2819,25 @@
         "metric": "Metric",
         "type": "Uri",
         "addLimit": "Magdagdag ng limitasyon",
-        "windowSession": "Session (hours from first use)",
-        "windowDays": "N days from a start date",
-        "sessionHours": "Session length (hours)",
-        "periodDays": "Days / start date",
-        "anchorDate": "First period starts",
+        "windowSession": "Session (mga oras mula sa unang paggamit)",
+        "windowDays": "N araw mula sa petsa ng simula",
+        "sessionHours": "Haba ng session (mga oras)",
+        "periodDays": "Mga araw / petsa ng simula",
+        "anchorDate": "Nagsisimula ang unang period",
         "status": {
           "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
-          "resetsAt": "Resets at",
+          "resetsAt": "Nagre-reset sa",
           "source": "Source",
-          "source_estimated": "Estimated by Routerly",
-          "source_provider": "Read from provider"
+          "source_estimated": "Tantiya ng Routerly",
+          "source_provider": "Binasa mula sa provider"
         },
-        "providerUnits": "Provider units",
-        "unitsPerCall": "Units per call",
-        "globalScope": "Shared by all routers (provider quota)",
-        "global": "all routers",
-        "providerWindow": "Provider window (real data)",
+        "providerUnits": "Mga unit ng provider",
+        "unitsPerCall": "Mga unit kada tawag",
+        "globalScope": "Ibinabahagi ng lahat ng router (quota ng provider)",
+        "global": "lahat ng router",
+        "providerWindow": "Window ng provider (totoong data)",
         "reference": "Source"
       },
       "providerLabels": {
@@ -2822,7 +2850,7 @@
     },
     "page": {
       "title": "Mga Model",
-      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
+      "subtitle": "Pumili ng mga modelo mula sa anumang provider at baguhin silang sabay. Magdagdag, mag-edit, mag-clone at mag-delete ng isang modelo mula sa pahina ng provider nito.",
       "noPermission": "Wala kang pahintulot na tingnan ang mga modelo.",
       "tabs": {
         "models": "Mga Model",
@@ -3382,7 +3410,7 @@
         "totalCalls": "Kabuuang Tawag",
         "completionCalls": "Mga Completion Call",
         "routerCalls": "Mga Router Call",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Mga tawag para sa desisyon ng routing-policy (llm, semantic-intent), hindi mga na-rutang request",
         "guardrailCalls": "Mga Guardrail Call",
         "blockedCalls": "Mga Nahadlangang Tawag",
         "errors": "Mga Error"
@@ -3396,8 +3424,8 @@
         "successRate": "Rate ng tagumpay",
         "avgLatency": "Karaniwang pagkaantala",
         "p95Latency": "P95 pagkaantala",
-        "inputTokens": "Input tokens",
-        "outputTokens": "Output tokens",
+        "inputTokens": "Mga input token",
+        "outputTokens": "Mga output token",
         "costPer1k": "Gastos / 1K",
         "cost": "Gastos (USD)",
         "bestCostPerformance": "Pinakamahusay na cost-performance",
@@ -3406,8 +3434,8 @@
       "recentCalls": {
         "title": "Mga Kamakailang Tawag",
         "pendingFallbacks": "Then: {{models}}",
-        "pendingSummaryCached": "Compactor summary from cache",
-        "pendingSummaryComputed": "Compactor summary computed"
+        "pendingSummaryCached": "Compactor summary mula sa cache",
+        "pendingSummaryComputed": "Na-compute ang compactor summary"
       },
       "pagination": {
         "previous": "Nauna",
@@ -3439,8 +3467,8 @@
         "model": "Model",
         "callType": "Uri ng Tawag",
         "requestType": "Uri ng Request",
-        "inputTokens": "Input Tokens",
-        "outputTokens": "Output Tokens",
+        "inputTokens": "Mga Input Token",
+        "outputTokens": "Mga Output Token",
         "totalTokens": "Kabuuang Tokens",
         "costUsd": "Gastos (USD)",
         "costUnknown": "Hindi Kilala",
@@ -3470,8 +3498,8 @@
         "tokens": "Tokens bago → pagkatapos",
         "step": "Step",
         "noSteps": "Walang compaction step na tumakbo.",
-        "summaryModel": "Summary model",
-        "summaryCost": "Summary cost",
+        "summaryModel": "Modelo ng summary",
+        "summaryCost": "Gastos sa summary",
         "summaryCached": "cached"
       }
     }
@@ -3506,8 +3534,8 @@
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "clientAborted": "Client disconnected",
-      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
+      "clientAborted": "Nadiskonekta ang client",
+      "clientAbortedHint": "Naiwan ng client ang koneksyon bago matapos ang stream. Natapos ang tawag sa provider at sinisingil ito.",
       "uncorrelated": "Hindi magkakaugnay",
       "uncorrelatedHint": "Ang event na ito ay walang trace id, kaya ipinapakita ito nang mag-isa at hindi kailanman hinahalo sa ibang kahilingan.",
       "unknownCost": "Hindi alam ang halaga",
@@ -3530,17 +3558,17 @@
     "live": {
       "live": "Live",
       "paused": "Paused",
-      "hint": "Requests still being served appear first and update as each step happens.",
-      "inProgress": "In progress",
+      "hint": "Ang mga request na ine-serve pa ay lumalabas muna at nag-a-update habang nangyayari ang bawat hakbang.",
+      "inProgress": "Kasalukuyang ginagawa",
       "detail": "Details",
-      "noSteps": "No steps recorded yet.",
+      "noSteps": "Wala pang naitalang hakbang.",
       "stage": {
         "routing": "Routing",
-        "attempt": "Attempt {{n}} sent",
-        "streaming": "Attempt {{n}} answering",
-        "retrying": "Trying the next model",
+        "attempt": "Ipinadala ang pagtatangka {{n}}",
+        "streaming": "Sumasagot ang pagtatangka {{n}}",
+        "retrying": "Sinusubukan ang susunod na modelo",
         "completing": "Completing",
-        "guardrail": "Checking guardrails",
+        "guardrail": "Sinusuri ang mga guardrail",
         "working": "Working"
       }
     }
@@ -3616,10 +3644,10 @@
       "resize": "Baguhin ang laki ng debug panel"
     },
     "compare": {
-      "modelLabel": "Model {{label}}:",
+      "modelLabel": "Modelo {{label}}:",
       "modelSelectPlaceholder": "Piliin ang model...",
       "noMessages": "Walang mensahe pa.",
-      "debugTurns": "Debug ({{count}} turn)",
+      "debugTurns": "I-debug ({{count}} turn)",
       "debugTurns_other": "Debug ({{count}} turn)",
       "guardrailTokensTitle": "Mga token ng guardrail judge",
       "stop": "Ihinto",
@@ -4179,8 +4207,7 @@
       "thresholds": "Mga threshold ng token",
       "output": "Limitasyon ng output token",
       "client": "Mga value na naipadala na ng client"
-    },
-    "hint": "Hayaan ang router ang magtakda ng pagsisikap, max output tokens at pagiging masalimuot para sa bawat request, batay sa tinatayang pagiging kumplikado nito. Naka-off bilang default: kapag naka-off, ang upstream call ay hindi binabago."
+    }
   },
   "privacy": {
     "title": "Pribado",
@@ -4214,19 +4241,19 @@
       "regionPlaceholder": "hal. eu, us, eu-west-1",
       "referencePlaceholder": "URL o tala (huwag kailanman sekreto)",
       "expiresPlaceholder": "default: 365 araw pagkatapos ng pagpapatunay",
-      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
-      "verifiedAtHint": "The day you checked this claim.",
-      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
-      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
-      "expiresDefault": "Default: 365 days after verification."
+      "sourceHint": "Na-verify: sinuri mo ito laban sa mga tuntunin ng provider o sa iyong kontrata. Operator: sarili mong setting o pahayag.",
+      "verifiedAtHint": "Ang araw na sinuri mo ang claim na ito.",
+      "expiresHint": "Iwang blangko para sa default: wasto 365 araw pagkatapos ng petsa ng pag-verify. Pagkatapos nito, itinuturing na unknown ang claim.",
+      "referenceHint": "Saan nagmula ang claim: isang URL o maikling tala. Hindi kailanman isang secret.",
+      "expiresDefault": "Default: 365 araw pagkatapos ng pag-verify."
     },
     "metadata": {
       "hint": "Ang ipinangako ng provider para sa koneksyong ito. Ang hindi itinalagang katangian ay hindi kilala at hindi kailanman pumapasa sa pangangailangan.",
       "inherited": "Namana mula sa koneksyon: {{value}}",
       "inheritedNone": "Hindi ipinahayag sa koneksyon (hindi kilala)",
       "ownHint": "Ang pagdeklara ng halaga dito ay papalitan ang koneksyon para sa modelong ito.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
-      "inheritedOverride": "Overrides the connection ({{value}})"
+      "usedBy": "Sinusuri ang mga claim na ito laban sa mga privacy requirement ng bawat router na gumagamit ng modelong ito (router, Routing tab). Kung walang nakasaad na claim, hindi kasama ang modelo kapag kinakailangan ito ng isang router.",
+      "inheritedOverride": "Ino-override ang koneksyon ({{value}})"
     },
     "errors": {
       "invalid": "Ayusin ang mga error sa privacy metadata bago mag-save.",
@@ -4318,14 +4345,14 @@
       "call": "Tawag"
     },
     "effects": {
-      "title": "Effect on routers",
-      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
-      "notUsed": "Not used by any router with requirements.",
-      "eligible": "satisfies the requirements",
-      "excluded": "is excluded",
-      "open": "Open Routing tab",
-      "loadFailed": "Could not load the effect on routers."
+      "title": "Epekto sa mga router",
+      "hint": "Mga router na may privacy requirement at kung paano nila hinuhusgahan ang deklarasyong ito (naka-save na bersyon).",
+      "none": "Wala pang router na may privacy requirement. Itakda ang mga ito sa Routing tab ng router.",
+      "notUsed": "Hindi ginagamit ng anumang router na may mga requirement.",
+      "eligible": "natutugunan ang mga requirement",
+      "excluded": "hindi kasama",
+      "open": "Buksan ang Routing tab",
+      "loadFailed": "Hindi ma-load ang epekto sa mga router."
     }
   },
   "permissionPicker": {

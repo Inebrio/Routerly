@@ -238,7 +238,7 @@
         "cheapest": "Cheapest Policy",
         "model-preference": "Model Preference Policy",
         "quota-first": "Quota-first policy",
-        "decision": "Decision Policy",
+        "decision": "Decision model",
         "quota-reserve": "Quota Reserve Policy"
       },
       "descriptions": {
@@ -255,7 +255,7 @@
         "semantic-intent": "Classifies the request by semantic intent using embeddings, then restricts the candidate pool to the models mapped to that intent. Confident matches hard-filter the pool; ambiguous matches merge top-2 pools; unknown requests pass all candidates through.",
         "model-preference": "When the client requests a specific model (not routerly/ada), awards a configurable bonus score to that model. When no preference is expressed, the policy abstains. Position in the list controls how much the preference weighs against other policies.",
         "quota-first": "Prefers models whose connection still has free quota. When it runs out, the model gets the base score or is tried only as a last resort.",
-        "decision": "A decision model scores every candidate for the request. If it is unsure or does not answer, the policy abstains.",
+        "decision": "A decision model judges the request. In Models mode it scores each candidate; in Intents mode it recognises the category and excludes the candidates outside it. If it is unsure or does not answer, the policy does not act.",
         "quota-reserve": "Keeps the last part of a provider quota for the priority routers. Below the reserve, the other routers try the pay-per-use models first and the quota-based model only after them; the model is never excluded and no request is blocked."
       },
       "selectModel": "Select model",
@@ -347,7 +347,16 @@
       "noExamples": "No examples yet. Add representative phrases below.",
       "noPolicies": "No routing policies configured.",
       "nonePlaceholder": "none",
-      "thinkingHint": "If enabled and the routing model supports it, extended thinking is used for more accurate routing decisions. This increases latency significantly."
+      "thinkingHint": "If enabled and the routing model supports it, extended thinking is used for more accurate routing decisions. This increases latency significantly.",
+      "decision": {
+        "addModel": "Add a decision model",
+        "modePick": "Choose how the model judges the request.",
+        "modelsHint": "It scores each candidate of the router. Its scores weigh together with the other policies.",
+        "intentsModeHint": "It recognises the category of the request and keeps only the candidates of that category.",
+        "intentsHint": "Each intent groups example phrases of one category. Set the candidate models of each intent on the router's Routing tab.",
+        "guidanceHint": "The per-model guidance of the Models tab applies to this policy too.",
+        "minConfidenceHint": "Below this confidence the policy does not act."
+      }
     },
     "securityRules": {
       "applyTo": "Apply to",
@@ -521,7 +530,8 @@
         "semanticIntent": "Semantic Intent",
         "modelPreference": "Model Preference",
         "quotaFirst": "Quota First",
-        "quotaReserve": "Quota Reserve"
+        "quotaReserve": "Quota Reserve",
+        "decision": "Decision model"
       },
       "systemPrompt": "system prompt",
       "responseText": "response text",
@@ -677,6 +687,24 @@
         "demoted": "moved last",
         "priority": "Priority router",
         "sourceHeader": "Provider header"
+      },
+      "decisionPolicy": {
+        "title": "Decision policy",
+        "abstained": "Did not act",
+        "mode": {
+          "models": "Models",
+          "intents": "Intents"
+        },
+        "confidence": "Confidence / threshold",
+        "intent": "Intent recognised",
+        "kept": "Models left",
+        "reason": {
+          "uncertain": "Too uncertain: the policy did not act.",
+          "unavailable": "The decision model is not reachable or did not answer in time.",
+          "skipped": "The policy does not apply to this request.",
+          "no_intent": "The request fits no intent.",
+          "no_candidate": "No model of the recognised intent is active on this router."
+        }
       }
     },
     "rankingAlgorithm": {

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from './RoutingPoliciesEditor';
 import { contextPolicyError, policiesConfigError } from './routingPolicyValidation';
 
@@ -159,14 +160,14 @@ describe('a policy type the editor has no form for (ROUT-894)', () => {
   it('keeps a decision policy set by CLI as it is while another one is edited', () => {
     const config = { mode: 'models', model: 'typesafe/jev-latest', minConfidence: 0.4 };
     const decision: PolicyItem = { internalId: mkPolicyId(), type: 'decision', enabled: true, config };
-    render(<Harness initial={[decision, ctx()]} />);
+    render(<MemoryRouter><Harness initial={[decision, ctx()]} /></MemoryRouter>);
     fireEvent.click(screen.getByRole('switch'));
     expect(latest[0]).toEqual(decision);
   });
   it('keeps the intents of a decision policy in mode intents while another one is edited (ROUT-895)', () => {
     const config = { mode: 'intents', model: 'typesafe/jev-latest', intents: { 'customer support': { examples: ['refund'], candidate_models: ['openai/gpt-4o'] } } };
     const decision: PolicyItem = { internalId: mkPolicyId(), type: 'decision', enabled: true, config };
-    render(<Harness initial={[decision, ctx()]} />);
+    render(<MemoryRouter><Harness initial={[decision, ctx()]} /></MemoryRouter>);
     fireEvent.click(screen.getByRole('switch'));
     expect(latest[0]).toEqual(decision);
   });
@@ -229,4 +230,89 @@ describe('chat and embedding selectors do not mix (ROUT-899)', () => {
   };
   it('the llm policy offers no embedding model', () => { expect(offered('llm', 'llm-fallback')).toEqual(['chatp']); });
   it('the semantic-intent policy offers embedding models only', () => { expect(offered('semantic-intent', 'sem-fallback')).toEqual(['embp']); });
+});
+
+describe('decision policy form (ROUT-896)', () => {
+  const decisionModels = [
+    { id: 'typesafe/jev', provider: 'typesafe', capabilities: { decision: true } },
+    { id: 'typesafe/ada', provider: 'typesafe', capabilities: { decision: true } },
+    { id: 'chat', provider: 'p' },
+  ] as never;
+  // The form links to the models page when there is no decision model: a router is needed.
+  const renderWith = (initial: PolicyItem[], models: never = decisionModels) => {
+    let captured: PolicyItem[] = initial;
+    const Host = () => {
+      const [policies, setPolicies] = useState(initial);
+      captured = policies;
+      return <RoutingPoliciesEditor policies={policies} setPolicies={setPolicies} models={models} modelsState="loaded" />;
+    };
+    render(<MemoryRouter><Host /></MemoryRouter>);
+    return () => captured;
+  };
+  const dec = (config?: Record<string, unknown>): PolicyItem => ({ internalId: mkPolicyId(), type: 'decision', enabled: true, ...(config && { config }) });
+  const modeButton = (name: 'Models' | 'Intents') => screen.getByRole('button', { name, pressed: false }) as HTMLButtonElement;
+
+  it('is offered among the policy types, with its translated name', () => {
+    renderWith([]);
+    fireEvent.click(screen.getByRole('combobox', { name: /add a policy/i }));
+    expect(screen.getAllByRole('option').some(o => o.textContent?.startsWith('Decision model'))).toBe(true);
+  });
+
+  it('a new policy picks no mode: neither button is pressed and the model is the only setting in view', () => {
+    renderWith([dec()]);
+    expect(screen.getByTestId('decision-mode-0').querySelectorAll('[aria-pressed="true"]')).toHaveLength(0);
+    expect(screen.getByText('Choose how the model judges the request.')).toBeTruthy();
+  });
+
+  it('stores the mode when the operator picks one, and reflects it', () => {
+    const get = renderWith([dec({ model: 'typesafe/jev' })]);
+    fireEvent.click(modeButton('Intents'));
+    expect(get()[0]!.config).toEqual({ model: 'typesafe/jev', mode: 'intents' });
+    expect(screen.getByTestId('decision-intents-0')).toBeTruthy();
+    fireEvent.click(modeButton('Models'));
+    expect(get()[0]!.config).toEqual({ model: 'typesafe/jev', mode: 'models' });
+  });
+
+  it('the decision model is one choice from the decision models only', () => {
+    renderWith([dec()]);
+    fireEvent.click(screen.getByRole('combobox', { name: 'Model' }));
+    const offered = screen.getAllByRole('option').map(o => o.textContent);
+    expect(offered).toHaveLength(2);
+    expect(offered.every(o => o!.startsWith('typesafe/'))).toBe(true);
+  });
+
+  it('with no decision model it shows an empty state that leads to the models page, not an empty select', () => {
+    renderWith([dec()], [{ id: 'chat', provider: 'p' }] as never);
+    expect(screen.queryByRole('combobox', { name: 'Model' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Add a decision model' }).getAttribute('href')).toBe('/dashboard/models/new');
+  });
+
+  it('keeps the reserves, the threshold as a percentage and the wait time in Advanced settings', () => {
+    const get = renderWith([dec({ model: 'typesafe/jev', mode: 'models' })]);
+    expect(screen.queryByRole('spinbutton')).toBeNull();
+    openAdvanced();
+    fireEvent.click(screen.getByRole('button', { name: 'Add Fallback Model' }));
+    expect(get()[0]!.config).toEqual({ model: 'typesafe/jev', mode: 'models', fallbackModelIds: ['typesafe/ada'] });
+    const [confidence, timeout] = screen.getAllByRole('spinbutton') as HTMLInputElement[];
+    fireEvent.change(confidence!, { target: { value: '45' } });
+    expect(get()[0]!.config).toMatchObject({ minConfidence: 0.45 });
+    fireEvent.change(timeout!, { target: { value: '4000' } });
+    expect(get()[0]!.config).toMatchObject({ timeoutMs: 4000 });
+    fireEvent.change(confidence!, { target: { value: '' } });
+    expect(get()[0]!.config!.minConfidence).toBeUndefined();
+  });
+
+  it('intents mode reuses the shared intents editor: adding an intent stores it with no candidate yet', () => {
+    const get = renderWith([dec({ model: 'typesafe/jev', mode: 'intents' })]);
+    const addIntent = screen.getByPlaceholderText('Add intent and press Enter…');
+    fireEvent.change(addIntent, { target: { value: 'Customer Support' } });
+    fireEvent.keyDown(addIntent, { key: 'Enter' });
+    expect(get()[0]!.config!.intents).toEqual({ customer_support: { examples: [], candidate_models: [] } });
+    expect(screen.getByTestId('intent-card-customer_support')).toBeTruthy();
+  });
+
+  it('shows the egress notice of the decision model', () => {
+    renderWith([dec({ model: 'typesafe/jev', mode: 'models' })]);
+    expect(screen.getByText(/external service/i)).toBeTruthy();
+  });
 });

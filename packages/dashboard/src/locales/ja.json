@@ -164,11 +164,11 @@
       "routed": "ルーティング: {{value}}",
       "saved": "節約: {{value}}",
       "usdThisPeriod": "この期間のUSD",
-      "unpriced_one": "{{count}} call without a price not included",
-      "unpriced_other": "{{count}} calls without a price not included",
+      "unpriced_one": "{{count}} 件の価格不明の呼び出しは含まれていません",
+      "unpriced_other": "{{count}} 件の価格不明の呼び出しは含まれていません",
       "tokensUnknown_one": "トークン数のない呼び出し {{count}} 件は含まれていません",
       "tokensUnknown_other": "トークン数のない呼び出し {{count}} 件は含まれていません",
-      "unknownCost": "No price known for these calls",
+      "unknownCost": "これらの呼び出しの価格は不明です",
       "savedVsAlways": "{{value}}節約({{percent}}%) 常に{{model}}との比較",
       "tokens": "トークン",
       "in": "入力: {{value}}",
@@ -238,7 +238,7 @@
         "cheapest": "最安値ポリシー",
         "model-preference": "モデル設定ポリシー",
         "quota-first": "quota-first ポリシー",
-        "decision": "判定ポリシー",
+        "decision": "判定モデル",
         "quota-reserve": "クォータリザーブ ポリシー"
       },
       "descriptions": {
@@ -255,7 +255,7 @@
         "semantic-intent": "埋め込みを使用してセマンティックインテントによってリクエストを分類し、候補プールをそのインテントにマップされたモデルに限定します。確実なマッチはプールをハードフィルターします。曖昧なマッチはトップ2プールをマージします。未知のリクエストはすべての候補をパススルーします。",
         "model-preference": "クライアントが特定のモデルをリクエストする場合(routerly/adaではない)、カスタマイズ可能なボーナススコアをそのモデルに授与します。設定が表現されていない場合、ポリシーは棄権します。リスト内の位置は、設定が他のポリシーに対してどの程度の重み付けをするかを制御します。",
         "quota-first": "接続にまだ無料枠が残っているモデルを優先します。使い切ると、モデルは基本スコアになるか、最後の手段としてのみ試行されます。",
-        "decision": "意思決定モデルがリクエストに対して各候補を採点します。確信がない場合や応答がない場合、このポリシーは関与しません。",
+        "decision": "判定モデルがリクエストを評価します。Models モードでは各候補をスコアリングし、Intents モードではカテゴリを認識して、そのカテゴリ外の候補を除外します。確信が持てない場合や応答がない場合、ポリシーは動作しません。",
         "quota-reserve": "プロバイダーのクォータの最後の部分を優先 router 用に確保します。リザーブを下回ると、他の router はまず pay-per-use のモデルを試し、その後にクォータ制のモデルを使います。モデルが除外されることはなく、リクエストがブロックされることもありません。"
       },
       "selectModel": "モデルを選択",
@@ -347,7 +347,16 @@
       "noExamples": "まだ例がありません。以下に代表的なフレーズを追加してください。",
       "noPolicies": "ルーティングポリシーが設定されていません。",
       "nonePlaceholder": "なし",
-      "thinkingHint": "有効かつルーティングモデルが対応していれば、拡張思考が使用され、より正確なルーティング判断が可能になります。これによりレイテンシが大幅に増加します。"
+      "thinkingHint": "有効かつルーティングモデルが対応していれば、拡張思考が使用され、より正確なルーティング判断が可能になります。これによりレイテンシが大幅に増加します。",
+      "decision": {
+        "addModel": "判定モデルを追加",
+        "modePick": "モデルがリクエストを判定する方法を選択してください。",
+        "modelsHint": "ルーターの各候補をスコアリングします。そのスコアは他のポリシーと合わせて重み付けされます。",
+        "intentsModeHint": "リクエストのカテゴリを認識し、そのカテゴリの候補のみを保持します。",
+        "intentsHint": "各インテントは1つのカテゴリの例文をまとめたものです。各インテントの候補モデルはルーターの Routing タブで設定します。",
+        "guidanceHint": "Models タブのモデルごとのガイダンスは、このポリシーにも適用されます。",
+        "minConfidenceHint": "この信頼度を下回ると、ポリシーは動作しません。"
+      }
     },
     "securityRules": {
       "applyTo": "に適用",
@@ -521,7 +530,8 @@
         "semanticIntent": "セマンティックインテント",
         "modelPreference": "モデル設定",
         "quotaFirst": "枠優先",
-        "quotaReserve": "クォータリザーブ"
+        "quotaReserve": "クォータリザーブ",
+        "decision": "判定モデル"
       },
       "systemPrompt": "システムプロンプト",
       "responseText": "レスポンステキスト",
@@ -546,7 +556,7 @@
       "weight": "重み{{value}}",
       "allScores": "すべてのスコア",
       "noPolicyData": "ポリシーデータなし(レコードが破損しているか、古いバージョンからの可能性があります)",
-      "noPolicyScores": "No policy produced scores",
+      "noPolicyScores": "スコアを生成したポリシーはありません",
       "requestGuardrailBlocked": "リクエストガードレールがブロック",
       "requestGuardrailTriggered": "リクエストガードレールがトリガー",
       "responseGuardrailBlocked": "レスポンスガードレールがブロック",
@@ -601,14 +611,14 @@
         "summaryCost": "サマリーコスト",
         "cached": "cached"
       },
-      "piiMasked": "PII MASKED (reversible)",
+      "piiMasked": "PII マスク済み (可逆)",
       "rewrite": {
         "title": "Rewrite",
-        "model": "Rewrite model",
-        "version": "Transformation version",
-        "cost": "Extra cost",
-        "verification": "Watermark verification",
-        "unavailable": "unavailable (no official detector)"
+        "model": "書き換えモデル",
+        "version": "変換バージョン",
+        "cost": "追加コスト",
+        "verification": "ウォーターマーク検証",
+        "unavailable": "利用不可 (公式の検出器なし)"
       },
       "fact": {
         "stream": "ストリーミング",
@@ -677,6 +687,24 @@
         "demoted": "最後に移動",
         "priority": "優先 router",
         "sourceHeader": "提供元ヘッダ"
+      },
+      "decisionPolicy": {
+        "title": "判定ポリシー",
+        "abstained": "動作しませんでした",
+        "mode": {
+          "models": "Models",
+          "intents": "Intents"
+        },
+        "confidence": "信頼度 / しきい値",
+        "intent": "認識されたインテント",
+        "kept": "残ったモデル",
+        "reason": {
+          "uncertain": "不確実性が高すぎます: ポリシーは動作しませんでした。",
+          "unavailable": "判定モデルに到達できないか、時間内に応答がありませんでした。",
+          "skipped": "このポリシーはこのリクエストには適用されません。",
+          "no_intent": "リクエストはいずれのインテントにも該当しません。",
+          "no_candidate": "認識されたインテントのモデルがこのルーターで有効になっていません。"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1188,9 +1216,9 @@
         "systemShutdown": "システム – シャットダウン",
         "systemUpdateAvailable": "システム – 更新利用可能",
         "systemPermissionsUnsafe": "システム – 安全でないファイル権限",
-        "quotaThresholdReached": "Budget – Model Quota Near Limit",
-        "quotaExhausted": "Budget – Model Quota Exhausted",
-        "quotaReset": "Budget – Model Quota Reset"
+        "quotaThresholdReached": "予算 – モデルクォータ上限間近",
+        "quotaExhausted": "予算 – モデルクォータ枯渇",
+        "quotaReset": "予算 – モデルクォータリセット"
       },
       "removeChannelTooltip": "チャネルを削除",
       "removeChannelConfirm": "チャネルを削除しますか?",
@@ -1729,7 +1757,7 @@
       "tokenCount": "1トークン",
       "tokenCount_other": "{{count}}トークン",
       "editRouter": "ルーターを編集",
-      "connectRouter": "How to connect",
+      "connectRouter": "接続方法",
       "deleteRouter": "ルーターを削除",
       "deleteConfirm": "このルーターを削除しますか?",
       "errors": {
@@ -1996,12 +2024,12 @@
         "readOnly": "これらのルールは閲覧可能ですが変更できません：router:write の権限が必要です。"
       },
       "embeddingModels": {
-        "heading": "Embedding models for clients",
-        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "heading": "クライアント用Embeddingモデル",
+        "hint": "クライアントがこのRouter経由で/v1/embeddingsにて呼び出すEmbeddingモデルです（例：ベクトルデータベースの構築）。チャットリクエストへの応答には使用されません。内部ポリシーはポリシー設定で独自のEmbeddingモデルを選択します。",
         "badge": "Embedding",
-        "empty": "No embedding models for clients.",
-        "add": "Add embedding model",
-        "remove": "Remove embedding model"
+        "empty": "クライアント用Embeddingモデルがありません。",
+        "add": "Embeddingモデルを追加",
+        "remove": "Embeddingモデルを削除"
       }
     },
     "optimizer": {
@@ -2205,8 +2233,8 @@
         "removeFailed": "メンバー削除エラー"
       },
       "access": {
-        "creator": "Creator (does not restrict)",
-        "assigned": "Assigned (limits to its routers)"
+        "creator": "作成者（制限なし）",
+        "assigned": "割り当て済み（所属Routerに限定）"
       }
     },
     "security": {
@@ -2227,10 +2255,10 @@
         "noneHint": "このルーターにはガードレールやPIIポリシーが適用されません。カスタムに保存されたルールは保持されますが使用されません。"
       },
       "effective": {
-        "title": "Applies on this router",
-        "empty": "Nothing: no guardrail and no PII redaction.",
-        "loading": "Loading what applies",
-        "failed": "Could not load what applies on this router"
+        "title": "このRouterに適用中",
+        "empty": "なし：ガードレールもPIIマスキングもありません。",
+        "loading": "適用内容を読み込み中",
+        "failed": "このRouterに適用される内容を読み込めませんでした"
       },
       "saveButton": "セキュリティ設定を保存",
       "saved": "保存されました!",
@@ -2329,48 +2357,48 @@
       "noPolicies": "ポリシーなし"
     },
     "rewrite": {
-      "title": "Response rewrite",
+      "title": "レスポンス書き換え",
       "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
-      "noPermission": "You don't have permission to view the response rewrite.",
-      "model": "Rewrite model",
-      "noModel": "Choose a model",
+      "noPermission": "レスポンス書き換えを表示する権限がありません。",
+      "model": "書き換えモデル",
+      "noModel": "モデルを選択",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
+      "privacy": "プライバシー：回答テキスト（PIIルールで既にクリーンアップ済み）は書き換えモデルに送信されます。リモートモデルの場合、インフラ外に出ます。書き換えテキストを公開する前に、プロバイダの利用規約と透明性に関する義務（EU AI Act）を確認してください。",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",
         "medium": "Medium",
         "strong": "Strong"
       },
-      "timeout": "Timeout (ms)",
-      "maxInput": "Longest answer to rewrite (characters)",
-      "maxOutput": "Longest rewrite accepted (characters)",
-      "maxCost": "Extra cost cap per rewrite (USD)",
-      "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
-      "streamMaxChars": "Streaming: characters held before the rewrite",
-      "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
+      "timeout": "タイムアウト（ms）",
+      "maxInput": "書き換える回答の最大長（文字）",
+      "maxOutput": "受け入れる書き換えの最大長（文字）",
+      "maxCost": "書き換えあたりの追加コスト上限（USD）",
+      "maxCostHint": "空欄：上限なし。コストが上限を超える可能性のある書き換えはスキップされます。",
+      "streamMaxChars": "ストリーミング：書き換え前に保持する文字数",
+      "streamTimeout": "ストリーミング：回答の収集に許される時間（ms）",
       "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
       "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
       "errors": {
-        "loadFailed": "Failed to load models",
-        "saveFailed": "Error saving rewrite",
-        "modelRequired": "Pick a rewrite model.",
-        "invalidNumber": "Enter a positive number."
+        "loadFailed": "モデルの読み込みに失敗しました",
+        "saveFailed": "書き換えの保存エラー",
+        "modelRequired": "書き換えモデルを選択してください。",
+        "invalidNumber": "正の数を入力してください。"
       },
-      "defaultValue": "Default: {{value}}.",
-      "intensityHint": "How much the wording changes.",
-      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
-      "maxInputHint": "Longer answers are delivered as they are.",
-      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
-      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
-      "streamTimeoutHint": "Over it, the original is delivered.",
+      "defaultValue": "デフォルト：{{value}}。",
+      "intensityHint": "文言がどの程度変化するか。",
+      "timeoutHint": "1回の書き換えに許される時間。超えると元の回答が配信されます。",
+      "maxInputHint": "これより長い回答はそのまま配信されます。",
+      "maxOutputHint": "これより長い書き換えは破棄され、元の回答が配信されます。",
+      "streamMaxCharsHint": "書き換え開始前に保持する回答テキスト。",
+      "streamTimeoutHint": "超えると元の回答が配信されます。",
       "policies": {
         "answer": {
-          "title": "Rewrite the answer",
-          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+          "title": "回答を書き換え",
+          "description": "以下のモデルで最終テキスト回答を書き換えます。オフ:回答はそのまま配信され、追加の呼び出しも追加コストも発生しません。"
         }
       },
       "groups": {
@@ -2544,14 +2572,14 @@
       "addModel": "モデルを追加",
       "discover": "モデルを検出",
       "orphans": "接続のないモデル ({{count}})",
-      "search": "Filter connections and models…",
-      "searchClear": "Clear filter",
-      "noMatch": "No connection or model matches the filter.",
-      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog"
+      "search": "接続とモデルを絞り込む…",
+      "searchClear": "絞り込みを解除",
+      "noMatch": "絞り込みに一致する接続またはモデルはありません。",
+      "loadFailed": "モデルまたはヘルス情報を読み込めませんでした。ツリーが不完全な可能性があります。",
+      "importFromCatalog": "カタログからインポート"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "接続が見つかりません。"
     }
   },
   "models": {
@@ -2613,29 +2641,29 @@
         "range": "{{count}}中{{start}}–{{end}}"
       },
       "import": {
-        "importTitle": "Import into {{label}}",
-        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to Connections",
+        "importTitle": "{{label}} にインポート",
+        "importSubtitle": "この接続に追加する {{provider}} モデルを選択してください。インポート後もこの画面に留まります。",
+        "backToConnections": "接続に戻る",
         "selected": "{{count}} selected",
-        "importSelected": "Import selected",
+        "importSelected": "選択分をインポート",
         "clearSelection": "Clear",
-        "selectPage": "Select the models of this page",
+        "selectPage": "このページのモデルを選択",
         "selectRow": "Select {{id}}",
         "importing": "Importing…",
-        "imported": "{{count}} models imported into {{label}}.",
-        "importedNone": "No model imported.",
+        "imported": "{{count}} 件のモデルを {{label}} にインポートしました。",
+        "importedNone": "インポートされたモデルはありません。",
         "skipped": "Skipped: {{list}}",
-        "importFailed": "Import failed: {{error}}",
+        "importFailed": "インポートに失敗しました:{{error}}",
         "skipReason": {
-          "not_in_catalog": "not in the catalog",
-          "id_taken": "id already used",
-          "already_present": "already on this connection"
+          "not_in_catalog": "カタログに存在しません",
+          "id_taken": "ID が既に使用されています",
+          "already_present": "この接続に既に存在します"
         },
-        "connectionNotFound": "Connection not found.",
-        "present": "Already imported",
-        "enableNow": "Enable right away",
-        "goToModels": "Go to the models of this connection",
-        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
+        "connectionNotFound": "接続が見つかりません。",
+        "present": "インポート済み",
+        "enableNow": "すぐに有効化",
+        "goToModels": "この接続のモデルへ移動",
+        "readOnly": "読み取り専用:インポートには接続の管理とモデルの書き込み権限が必要です。"
       }
     },
     "form": {
@@ -2711,7 +2739,7 @@
         "decisionModelHint": "このモデルは事前に決められた選択肢で質問に答えます（テキスト生成はしません）。チャットリクエストには対応できず、チャットモデル一覧から除外されます。",
         "notDeclared": "未宣言",
         "source": "Source",
-        "sourceUndeclared": "Source not declared",
+        "sourceUndeclared": "ソースが宣言されていません",
         "yes": "はい",
         "no": "いいえ",
         "catalog": "カタログ",
@@ -2791,25 +2819,25 @@
         "metric": "メトリック",
         "type": "タイプ",
         "addLimit": "制限を追加",
-        "windowSession": "Session (hours from first use)",
-        "windowDays": "N days from a start date",
-        "sessionHours": "Session length (hours)",
-        "periodDays": "Days / start date",
-        "anchorDate": "First period starts",
+        "windowSession": "セッション(初回使用からの時間)",
+        "windowDays": "開始日から N 日",
+        "sessionHours": "セッション長(時間)",
+        "periodDays": "日数 / 開始日",
+        "anchorDate": "最初の期間の開始",
         "status": {
           "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
-          "resetsAt": "Resets at",
+          "resetsAt": "リセット日時",
           "source": "Source",
-          "source_estimated": "Estimated by Routerly",
-          "source_provider": "Read from provider"
+          "source_estimated": "Routerly による推定",
+          "source_provider": "プロバイダーから取得"
         },
-        "providerUnits": "Provider units",
-        "unitsPerCall": "Units per call",
-        "globalScope": "Shared by all routers (provider quota)",
-        "global": "all routers",
-        "providerWindow": "Provider window (real data)",
+        "providerUnits": "プロバイダー単位",
+        "unitsPerCall": "呼び出しあたりの単位",
+        "globalScope": "すべての Router で共有(プロバイダークォータ)",
+        "global": "すべての Router",
+        "providerWindow": "プロバイダーウィンドウ(実データ)",
         "reference": "Source"
       },
       "providerLabels": {
@@ -2822,7 +2850,7 @@
     },
     "page": {
       "title": "モデル",
-      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
+      "subtitle": "任意のプロバイダーからモデルを選択し、まとめて変更できます。単一のモデルの追加、編集、複製、削除はそのプロバイダーのページから行えます。",
       "noPermission": "モデルを見る権限がありません。",
       "tabs": {
         "models": "モデル",
@@ -3382,7 +3410,7 @@
         "totalCalls": "総呼び出し",
         "completionCalls": "補完呼び出し",
         "routerCalls": "ルーター呼び出し",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "ルーティングポリシーの判定呼び出し（llm、semantic-intent）であり、ルーティングされたリクエストではありません",
         "guardrailCalls": "ガードレール呼び出し",
         "blockedCalls": "ブロックされた呼び出し",
         "errors": "エラー"
@@ -3406,8 +3434,8 @@
       "recentCalls": {
         "title": "最近の呼び出し",
         "pendingFallbacks": "Then: {{models}}",
-        "pendingSummaryCached": "Compactor summary from cache",
-        "pendingSummaryComputed": "Compactor summary computed"
+        "pendingSummaryCached": "キャッシュからの Compactor サマリー",
+        "pendingSummaryComputed": "Compactor サマリーを算出"
       },
       "pagination": {
         "previous": "前へ",
@@ -3506,8 +3534,8 @@
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "clientAborted": "Client disconnected",
-      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
+      "clientAborted": "クライアントが切断しました",
+      "clientAbortedHint": "ストリームが終了する前にクライアントが接続を切断しました。プロバイダー呼び出しは完了しており、課金されます。",
       "uncorrelated": "相関なし",
       "uncorrelatedHint": "このイベントはトレースIDを持たないため、単独で表示され、他のリクエストと統合されません。",
       "unknownCost": "コスト不明",
@@ -3530,17 +3558,17 @@
     "live": {
       "live": "Live",
       "paused": "Paused",
-      "hint": "Requests still being served appear first and update as each step happens.",
-      "inProgress": "In progress",
+      "hint": "処理中のリクエストが先頭に表示され、各ステップの進行に合わせて更新されます。",
+      "inProgress": "進行中",
       "detail": "Details",
-      "noSteps": "No steps recorded yet.",
+      "noSteps": "まだステップが記録されていません。",
       "stage": {
         "routing": "Routing",
-        "attempt": "Attempt {{n}} sent",
-        "streaming": "Attempt {{n}} answering",
-        "retrying": "Trying the next model",
+        "attempt": "試行 {{n}} を送信しました",
+        "streaming": "試行 {{n}} が応答中",
+        "retrying": "次のモデルを試行中",
         "completing": "Completing",
-        "guardrail": "Checking guardrails",
+        "guardrail": "ガードレールを確認中",
         "working": "Working"
       }
     }
@@ -4179,8 +4207,7 @@
       "thresholds": "トークンの閾値",
       "output": "出力トークンの上限",
       "client": "クライアントが送信済みの値"
-    },
-    "hint": "ルーターが推定した複雑さに基づいて、各リクエストの労力、最大出力トークン数、冗長性を設定します。デフォルトはオフ：オフの場合、上流呼び出しは変更されません。"
+    }
   },
   "privacy": {
     "title": "プライバシー",
@@ -4214,19 +4241,19 @@
       "regionPlaceholder": "例: eu, us, eu-west-1",
       "referencePlaceholder": "URL またはメモ（秘密情報ではありません）",
       "expiresPlaceholder": "デフォルト: 検証から365日後",
-      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
-      "verifiedAtHint": "The day you checked this claim.",
-      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
-      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
-      "expiresDefault": "Default: 365 days after verification."
+      "sourceHint": "検証済み: プロバイダーの規約または契約と照合して確認済みです。オペレーター: ご自身の設定または主張です。",
+      "verifiedAtHint": "この主張を確認した日。",
+      "expiresHint": "空欄の場合はデフォルト（確認日から 365 日間有効）になります。その後、この主張は不明として扱われます。",
+      "referenceHint": "主張の出典（URL または短いメモ）。秘密情報は記載しないでください。",
+      "expiresDefault": "デフォルト: 検証から 365 日間。"
     },
     "metadata": {
       "hint": "プロバイダーがこの接続に対して約束する内容。未設定のプロパティは不明であり、要件を満たすことはありません。",
       "inherited": "接続から継承: {{value}}",
       "inheritedNone": "接続で宣言されていません（不明）",
       "ownHint": "ここで値を宣言すると、このモデルの接続設定を上書きします。",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
-      "inheritedOverride": "Overrides the connection ({{value}})"
+      "usedBy": "これらの主張は、このモデルを使用する各 Router のプライバシー要件（Router の「ルーティング」タブ）と照合されます。主張が宣言されていない場合、Router がその主張を要求するとモデルは除外されます。",
+      "inheritedOverride": "接続の設定（{{value}}）を上書きします"
     },
     "errors": {
       "invalid": "保存する前にプライバシーメタデータのエラーを修正してください。",
@@ -4318,14 +4345,14 @@
       "call": "コール"
     },
     "effects": {
-      "title": "Effect on routers",
-      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
-      "notUsed": "Not used by any router with requirements.",
-      "eligible": "satisfies the requirements",
-      "excluded": "is excluded",
-      "open": "Open Routing tab",
-      "loadFailed": "Could not load the effect on routers."
+      "title": "Router への影響",
+      "hint": "プライバシー要件を持つ Router と、この宣言に対する判定（保存済みバージョン）。",
+      "none": "プライバシー要件を設定した Router はまだありません。Router の「ルーティング」タブで設定してください。",
+      "notUsed": "要件を持つ Router では使用されていません。",
+      "eligible": "要件を満たしています",
+      "excluded": "除外されています",
+      "open": "「ルーティング」タブを開く",
+      "loadFailed": "Router への影響を読み込めませんでした。"
     }
   },
   "permissionPicker": {
@@ -4392,7 +4419,7 @@
       "label": "Name",
       "id": "Identifier",
       "idHint": "小文字英字、数字、ハイフンのみ。作成後は変更できません。ツール名の先頭に付きます。",
-      "url": "URL (Streamable HTTP)",
+      "url": "URL（Streamable HTTP）",
       "headers": "サーバーに送信するヘッダー",
       "headersHint": "認証用です。値は暗号化して保存され、再表示されません。空欄にするとそのまま保持します。",
       "timeout": "タイムアウト（秒）",
@@ -4468,7 +4495,7 @@
       "notRevoked": "ここでは切断されましたが、プロバイダーは取り消しを確認しませんでした。そちらのアカウントからもRouterlyを削除してください。",
       "connected": "サーバーが認証されました。ツールを検出できるようになりました。",
       "publicUrlWarning": "Routerlyの公開URLがlocalhostを指しています。サインイン後にブラウザがここへ戻りません。設定で公開URLを指定してください。",
-      "clientId": "Client ID",
+      "clientId": "クライアント ID",
       "clientIdHint": "空欄の場合、Routerlyが自身を登録します。",
       "clientSecret": "クライアントシークレット",
       "secretKept": "保存済み: 保持する場合は空のままにしてください",

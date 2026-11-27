@@ -164,11 +164,11 @@
       "routed": "נותב: {{value}}",
       "saved": "נחסך: {{value}}",
       "usdThisPeriod": "דולר בתקופה זו",
-      "unpriced_one": "{{count}} call without a price not included",
-      "unpriced_other": "{{count}} calls without a price not included",
+      "unpriced_one": "{{count}} קריאה ללא מחיר לא נכללה",
+      "unpriced_other": "{{count}} קריאות ללא מחיר לא נכללו",
       "tokensUnknown_one": "{{count}} קריאה ללא ספירת טוקנים לא נכללה",
       "tokensUnknown_other": "{{count}} קריאות ללא ספירת טוקנים לא נכללו",
-      "unknownCost": "No price known for these calls",
+      "unknownCost": "אין מחיר ידוע לקריאות אלה",
       "savedVsAlways": "נחסכו {{value}} ({{percent}}%) בהשוואה לשליחה תמידית ל{{model}}",
       "tokens": "טוקנים",
       "in": "קלט: {{value}}",
@@ -238,7 +238,7 @@
         "cheapest": "מדיניות הזול ביותר",
         "model-preference": "מדיניות עדיפות מודל",
         "quota-first": "מדיניות quota-first",
-        "decision": "מדיניות החלטה",
+        "decision": "מודל החלטה",
         "quota-reserve": "מדיניות שמירת מכסה"
       },
       "descriptions": {
@@ -255,7 +255,7 @@
         "semantic-intent": "מסווגת את הבקשה לפי כוונה סמנטית באמצעות הטמעות, ואז מגבילה את מאגר המועמדים למודלים שממופים לכוונה זו. התאמות בטוחות מסננות קשות את המאגר; התאמות לא ברורות ממזגות את שני המאגרים העליונים; בקשות לא ידועות מעבירות את כל המועמדים.",
         "model-preference": "כשהלקוח מבקש מודל ספציפי (לא routerly/ada), מעניקה ניקוד בונוס מוגדר לאותו מודל. כשלא מובעת העדפה, המדיניות נמנעת. המקום ברשימה קובע כמה ההעדפה שוקלת מול מדיניות אחרות.",
         "quota-first": "מעדיף מודלים שלחיבור שלהם עדיין יש מכסה חינמית. כשהיא נגמרת, המודל מקבל את הציון הבסיסי או מנוסה רק כמוצא אחרון.",
-        "decision": "מודל החלטה מדרג כל מועמד ביחס לבקשה. אם אינו בטוח או אינו עונה, המדיניות לא מתערבת.",
+        "decision": "מודל החלטה בוחן את הבקשה. במצב Models הוא מדרג כל מועמד; במצב Intents הוא מזהה את הקטגוריה ומחריג את המועמדים שמחוצה לה. אם אינו בטוח או אינו עונה, המדיניות אינה פועלת.",
         "quota-reserve": "שומר את החלק האחרון של מכסת הספק עבור הנתבים בעלי העדיפות. מתחת לעתודה, הנתבים האחרים מנסים קודם את מודלי ה-pay-per-use ורק אחריהם את המודל המבוסס על מכסה; המודל לעולם אינו מוחרג ואף בקשה אינה נחסמת."
       },
       "selectModel": "בחר מודל",
@@ -347,7 +347,16 @@
       "noExamples": "עדיין אין דוגמאות. הוסף ביטויים מייצגים למטה.",
       "noPolicies": "לא הוגדרו מדיניות ניתוב.",
       "nonePlaceholder": "ללא",
-      "thinkingHint": "אם מופעל והמודל תומך בכך, משתמשים בחשיבה מורחבת להחלטות ניתוב מדויקות יותר. זה מעלה את זמן ההשהיה באופן משמעותי."
+      "thinkingHint": "אם מופעל והמודל תומך בכך, משתמשים בחשיבה מורחבת להחלטות ניתוב מדויקות יותר. זה מעלה את זמן ההשהיה באופן משמעותי.",
+      "decision": {
+        "addModel": "הוסף מודל החלטה",
+        "modePick": "בחר כיצד המודל בוחן את הבקשה.",
+        "modelsHint": "הוא מדרג כל מועמד של ה-Router. הדירוגים שלו נשקלים יחד עם המדיניות האחרות.",
+        "intentsModeHint": "הוא מזהה את הקטגוריה של הבקשה ומשאיר רק את המועמדים של אותה קטגוריה.",
+        "intentsHint": "כל כוונה מקבצת משפטי דוגמה של קטגוריה אחת. הגדר את מודלי המועמדים של כל כוונה בלשונית Routing של ה-Router.",
+        "guidanceHint": "ההנחיות לכל מודל בלשונית Models חלות גם על מדיניות זו.",
+        "minConfidenceHint": "מתחת לרמת ביטחון זו המדיניות אינה פועלת."
+      }
     },
     "securityRules": {
       "applyTo": "החל על",
@@ -521,7 +530,8 @@
         "semanticIntent": "כוונה סמנטית",
         "modelPreference": "עדיפות מודל",
         "quotaFirst": "מכסה קודם",
-        "quotaReserve": "שמירת מכסה"
+        "quotaReserve": "שמירת מכסה",
+        "decision": "מודל החלטה"
       },
       "systemPrompt": "פרומפט מערכת",
       "responseText": "טקסט התגובה",
@@ -546,7 +556,7 @@
       "weight": "משקל {{value}}",
       "allScores": "כל הניקודים",
       "noPolicyData": "אין נתוני מדיניות (הרשומה עשויה להיות פגומה או מגרסה ישנה יותר)",
-      "noPolicyScores": "No policy produced scores",
+      "noPolicyScores": "אף מדיניות לא הפיקה דירוגים",
       "requestGuardrailBlocked": "מעקה בקשה חסם",
       "requestGuardrailTriggered": "מעקה בקשה הופעל",
       "responseGuardrailBlocked": "מעקה תגובה חסם",
@@ -601,14 +611,14 @@
         "summaryCost": "עלות סיכום",
         "cached": "cached"
       },
-      "piiMasked": "PII MASKED (reversible)",
+      "piiMasked": "PII MASKED (הפיך)",
       "rewrite": {
         "title": "Rewrite",
-        "model": "Rewrite model",
-        "version": "Transformation version",
-        "cost": "Extra cost",
-        "verification": "Watermark verification",
-        "unavailable": "unavailable (no official detector)"
+        "model": "מודל שכתוב",
+        "version": "גרסת הטרנספורמציה",
+        "cost": "עלות נוספת",
+        "verification": "אימות סימן מים",
+        "unavailable": "לא זמין (אין גלאי רשמי)"
       },
       "fact": {
         "stream": "הזרמה",
@@ -677,6 +687,24 @@
         "demoted": "הועבר לאחרון",
         "priority": "נתב עדיפות",
         "sourceHeader": "כותרת הספק"
+      },
+      "decisionPolicy": {
+        "title": "מדיניות החלטה",
+        "abstained": "לא פעל",
+        "mode": {
+          "models": "Models",
+          "intents": "Intents"
+        },
+        "confidence": "ביטחון / סף",
+        "intent": "כוונה שזוהתה",
+        "kept": "מודלים שנותרו",
+        "reason": {
+          "uncertain": "לא בטוח מספיק: המדיניות לא פעלה.",
+          "unavailable": "מודל ההחלטה אינו נגיש או לא ענה בזמן.",
+          "skipped": "המדיניות אינה חלה על בקשה זו.",
+          "no_intent": "הבקשה אינה מתאימה לאף כוונה.",
+          "no_candidate": "אף מודל של הכוונה שזוהתה אינו פעיל ב-Router זה."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1188,9 +1216,9 @@
         "systemShutdown": "מערכת – כיבוי",
         "systemUpdateAvailable": "מערכת – עדכון זמין",
         "systemPermissionsUnsafe": "מערכת – הרשאות קבצים לא בטוחות",
-        "quotaThresholdReached": "Budget – Model Quota Near Limit",
-        "quotaExhausted": "Budget – Model Quota Exhausted",
-        "quotaReset": "Budget – Model Quota Reset"
+        "quotaThresholdReached": "תקציב – מכסת מודל קרובה לגבול",
+        "quotaExhausted": "תקציב – מכסת המודל מוצתה",
+        "quotaReset": "תקציב – מכסת המודל אופסה"
       },
       "removeChannelTooltip": "הסר ערוץ",
       "removeChannelConfirm": "להסיר את הערוץ?",
@@ -1729,7 +1757,7 @@
       "tokenCount": "טוקן אחד",
       "tokenCount_other": "{{count}} טוקנים",
       "editRouter": "ערוך נתב",
-      "connectRouter": "How to connect",
+      "connectRouter": "איך להתחבר",
       "deleteRouter": "מחק נתב",
       "deleteConfirm": "למחוק נתב זה?",
       "errors": {
@@ -1996,12 +2024,12 @@
         "readOnly": "אפשר רק לצפות בכלליים אלה, לא לשנות: נדרש הרשאת router:write."
       },
       "embeddingModels": {
-        "heading": "Embedding models for clients",
-        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "heading": "מודלי embedding ללקוחות",
+        "hint": "מודלי embedding שהלקוחות שלך קוראים להם דרך ה-Router הזה ב-/v1/embeddings (לדוגמה כדי לבנות מסד נתונים וקטורי). הם לעולם אינם משמשים למענה לבקשות צ׳אט. מדיניות פנימית בוחרת מודל embedding משלה בהגדרות המדיניות.",
         "badge": "Embedding",
-        "empty": "No embedding models for clients.",
-        "add": "Add embedding model",
-        "remove": "Remove embedding model"
+        "empty": "אין מודלי embedding ללקוחות.",
+        "add": "הוסף מודל embedding",
+        "remove": "הסר מודל embedding"
       }
     },
     "optimizer": {
@@ -2205,8 +2233,8 @@
         "removeFailed": "שגיאה בהסרת חבר"
       },
       "access": {
-        "creator": "Creator (does not restrict)",
-        "assigned": "Assigned (limits to its routers)"
+        "creator": "יוצר (לא מגביל)",
+        "assigned": "מוקצה (מוגבל ל-Routers שלו)"
       }
     },
     "security": {
@@ -2227,10 +2255,10 @@
         "noneHint": "אין כללים לשמירה או מדיניות PII החלים על הרוטר הזה. הכללים ששמורים תחת Custom נשמרים אך לא בשימוש."
       },
       "effective": {
-        "title": "Applies on this router",
-        "empty": "Nothing: no guardrail and no PII redaction.",
-        "loading": "Loading what applies",
-        "failed": "Could not load what applies on this router"
+        "title": "חל על ה-Router הזה",
+        "empty": "כלום: אין guardrail ואין הסתרת PII.",
+        "loading": "טוען מה חל",
+        "failed": "לא ניתן היה לטעון מה חל על ה-Router הזה"
       },
       "saveButton": "שמור הגדרות אבטחה",
       "saved": "נשמר!",
@@ -2329,48 +2357,48 @@
       "noPolicies": "אין מדיניות"
     },
     "rewrite": {
-      "title": "Response rewrite",
+      "title": "שכתוב התשובה",
       "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
-      "noPermission": "You don't have permission to view the response rewrite.",
-      "model": "Rewrite model",
-      "noModel": "Choose a model",
+      "noPermission": "אין לך הרשאה לצפות בשכתוב התשובה.",
+      "model": "מודל שכתוב",
+      "noModel": "בחר מודל",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
+      "privacy": "פרטיות: טקסט התשובה (כבר נוקה על ידי כללי ה-PII) נשלח למודל השכתוב. עם מודל מרוחק, הוא יוצא מהתשתית שלך. בדוק את תנאי השימוש של הספק ואת חובות השקיפות שלך (EU AI Act) לפני פרסום טקסט משוכתב.",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",
         "medium": "Medium",
         "strong": "Strong"
       },
-      "timeout": "Timeout (ms)",
-      "maxInput": "Longest answer to rewrite (characters)",
-      "maxOutput": "Longest rewrite accepted (characters)",
-      "maxCost": "Extra cost cap per rewrite (USD)",
-      "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
-      "streamMaxChars": "Streaming: characters held before the rewrite",
-      "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
+      "timeout": "פסק זמן (מ״ש)",
+      "maxInput": "התשובה הארוכה ביותר לשכתוב (תווים)",
+      "maxOutput": "השכתוב הארוך ביותר שמתקבל (תווים)",
+      "maxCost": "מגבלת עלות נוספת לכל שכתוב (USD)",
+      "maxCostHint": "ריק: ללא מגבלה. שכתוב שעלול לעלות יותר יידלג.",
+      "streamMaxChars": "סטרימינג: תווים שנשמרים לפני השכתוב",
+      "streamTimeout": "סטרימינג: הזמן המותר לאיסוף התשובה (מ״ש)",
       "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
       "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
       "errors": {
-        "loadFailed": "Failed to load models",
-        "saveFailed": "Error saving rewrite",
-        "modelRequired": "Pick a rewrite model.",
-        "invalidNumber": "Enter a positive number."
+        "loadFailed": "טעינת המודלים נכשלה",
+        "saveFailed": "שגיאה בשמירת השכתוב",
+        "modelRequired": "בחר מודל שכתוב.",
+        "invalidNumber": "הזן מספר חיובי."
       },
-      "defaultValue": "Default: {{value}}.",
-      "intensityHint": "How much the wording changes.",
-      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
-      "maxInputHint": "Longer answers are delivered as they are.",
-      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
-      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
-      "streamTimeoutHint": "Over it, the original is delivered.",
+      "defaultValue": "ברירת מחדל: {{value}}.",
+      "intensityHint": "כמה הניסוח משתנה.",
+      "timeoutHint": "הזמן המותר לשכתוב אחד; מעבר לכך נמסרת התשובה המקורית.",
+      "maxInputHint": "תשובות ארוכות יותר נמסרות כפי שהן.",
+      "maxOutputHint": "שכתוב ארוך יותר נזרק והמקור נמסר.",
+      "streamMaxCharsHint": "טקסט התשובה שנשמר לפני שהשכתוב מתחיל.",
+      "streamTimeoutHint": "מעבר לכך נמסר המקור.",
       "policies": {
         "answer": {
-          "title": "Rewrite the answer",
-          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+          "title": "שכתב את התשובה",
+          "description": "משכתב את תשובת הטקסט הסופית עם המודל שלמטה. כבוי: התשובות נמסרות כפי שהן, ללא קריאה נוספת וללא עלות נוספת."
         }
       },
       "groups": {
@@ -2544,14 +2572,14 @@
       "addModel": "הוסף מודל",
       "discover": "גלה מודלים",
       "orphans": "מודלים ללא חיבור ({{count}})",
-      "search": "Filter connections and models…",
-      "searchClear": "Clear filter",
-      "noMatch": "No connection or model matches the filter.",
-      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog"
+      "search": "סינון חיבורים ומודלים…",
+      "searchClear": "ניקוי הסינון",
+      "noMatch": "אין חיבור או מודל שמתאים לסינון.",
+      "loadFailed": "לא ניתן היה לטעון מודלים או מצב בריאות; ייתכן שהעץ חלקי.",
+      "importFromCatalog": "ייבוא מהקטלוג"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "החיבור לא נמצא."
     }
   },
   "models": {
@@ -2613,29 +2641,29 @@
         "range": "{{start}}–{{end}} מתוך {{count}}"
       },
       "import": {
-        "importTitle": "Import into {{label}}",
-        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to Connections",
+        "importTitle": "ייבוא אל {{label}}",
+        "importSubtitle": "בחרו את מודלי {{provider}} להוספה לחיבור זה. תישארו כאן לאחר הייבוא.",
+        "backToConnections": "חזרה לחיבורים",
         "selected": "{{count}} selected",
-        "importSelected": "Import selected",
+        "importSelected": "ייבוא הנבחרים",
         "clearSelection": "Clear",
-        "selectPage": "Select the models of this page",
+        "selectPage": "בחירת המודלים בעמוד זה",
         "selectRow": "Select {{id}}",
         "importing": "Importing…",
-        "imported": "{{count}} models imported into {{label}}.",
-        "importedNone": "No model imported.",
+        "imported": "{{count}} מודלים יובאו אל {{label}}.",
+        "importedNone": "לא יובאו מודלים.",
         "skipped": "Skipped: {{list}}",
-        "importFailed": "Import failed: {{error}}",
+        "importFailed": "הייבוא נכשל: {{error}}",
         "skipReason": {
-          "not_in_catalog": "not in the catalog",
-          "id_taken": "id already used",
-          "already_present": "already on this connection"
+          "not_in_catalog": "לא בקטלוג",
+          "id_taken": "המזהה כבר בשימוש",
+          "already_present": "כבר בחיבור זה"
         },
-        "connectionNotFound": "Connection not found.",
-        "present": "Already imported",
-        "enableNow": "Enable right away",
-        "goToModels": "Go to the models of this connection",
-        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
+        "connectionNotFound": "החיבור לא נמצא.",
+        "present": "כבר יובא",
+        "enableNow": "הפעלה מיידית",
+        "goToModels": "מעבר למודלים של חיבור זה",
+        "readOnly": "לקריאה בלבד: הייבוא דורש הרשאה לניהול חיבורים ולכתיבת מודלים."
       }
     },
     "form": {
@@ -2711,7 +2739,7 @@
         "decisionModelHint": "מודל זה עונה על שאלות עם אפשרויות מוגדרות מראש (אינו מייצר טקסט). אינו יכול לשרת בקשות צ'אט ויוצא מרשימות מודלי צ'אט.",
         "notDeclared": "לא הוצהר",
         "source": "Source",
-        "sourceUndeclared": "Source not declared",
+        "sourceUndeclared": "המקור לא הוצהר",
         "yes": "כן",
         "no": "לא",
         "catalog": "קטלוג",
@@ -2791,25 +2819,25 @@
         "metric": "מדד",
         "type": "סוג",
         "addLimit": "הוסף מגבלה",
-        "windowSession": "Session (hours from first use)",
-        "windowDays": "N days from a start date",
-        "sessionHours": "Session length (hours)",
-        "periodDays": "Days / start date",
-        "anchorDate": "First period starts",
+        "windowSession": "הפעלה (שעות מהשימוש הראשון)",
+        "windowDays": "N ימים מתאריך התחלה",
+        "sessionHours": "אורך ההפעלה (שעות)",
+        "periodDays": "ימים / תאריך התחלה",
+        "anchorDate": "התקופה הראשונה מתחילה",
         "status": {
           "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
-          "resetsAt": "Resets at",
+          "resetsAt": "מתאפס ב",
           "source": "Source",
-          "source_estimated": "Estimated by Routerly",
-          "source_provider": "Read from provider"
+          "source_estimated": "מוערך על ידי Routerly",
+          "source_provider": "נקרא מהספק"
         },
-        "providerUnits": "Provider units",
-        "unitsPerCall": "Units per call",
-        "globalScope": "Shared by all routers (provider quota)",
-        "global": "all routers",
-        "providerWindow": "Provider window (real data)",
+        "providerUnits": "יחידות ספק",
+        "unitsPerCall": "יחידות לקריאה",
+        "globalScope": "משותף לכל ה-Routers (מכסת ספק)",
+        "global": "כל ה-Routers",
+        "providerWindow": "חלון הספק (נתונים אמיתיים)",
         "reference": "Source"
       },
       "providerLabels": {
@@ -2822,7 +2850,7 @@
     },
     "page": {
       "title": "מודלים",
-      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
+      "subtitle": "בחרו מודלים מכל ספק ושנו אותם יחד. הוסיפו, ערכו, שכפלו ומחקו מודל בודד מעמוד הספק שלו.",
       "noPermission": "אין לך הרשאה לצפות בדגמים.",
       "tabs": {
         "models": "מודלים",
@@ -3382,7 +3410,7 @@
         "totalCalls": "סך הקריאות",
         "completionCalls": "קריאות השלמה",
         "routerCalls": "קריאות נתב",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "קריאות החלטת מדיניות ניתוב (llm, semantic-intent), לא בקשות מנותבות",
         "guardrailCalls": "קריאות מעקה",
         "blockedCalls": "קריאות חסומות",
         "errors": "שגיאות"
@@ -3406,8 +3434,8 @@
       "recentCalls": {
         "title": "קריאות אחרונות",
         "pendingFallbacks": "Then: {{models}}",
-        "pendingSummaryCached": "Compactor summary from cache",
-        "pendingSummaryComputed": "Compactor summary computed"
+        "pendingSummaryCached": "סיכום Compactor מהמטמון",
+        "pendingSummaryComputed": "סיכום Compactor חושב"
       },
       "pagination": {
         "previous": "הקודם",
@@ -3506,8 +3534,8 @@
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "clientAborted": "Client disconnected",
-      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
+      "clientAborted": "הלקוח התנתק",
+      "clientAbortedHint": "הלקוח ניתק את החיבור לפני שהזרם הסתיים. קריאת הספק הושלמה ומחויבת.",
       "uncorrelated": "לא מקושר",
       "uncorrelatedHint": "אירוע זה אינו מכיל מזהה עקבות, ולכן מוצג לבד ולעולם לא מאוחד עם בקשה אחרת.",
       "unknownCost": "עלות לא ידועה",
@@ -3530,17 +3558,17 @@
     "live": {
       "live": "Live",
       "paused": "Paused",
-      "hint": "Requests still being served appear first and update as each step happens.",
-      "inProgress": "In progress",
+      "hint": "בקשות שעדיין מטופלות מופיעות ראשונות ומתעדכנות עם כל שלב.",
+      "inProgress": "בתהליך",
       "detail": "Details",
-      "noSteps": "No steps recorded yet.",
+      "noSteps": "לא נרשמו שלבים עדיין.",
       "stage": {
         "routing": "Routing",
-        "attempt": "Attempt {{n}} sent",
-        "streaming": "Attempt {{n}} answering",
-        "retrying": "Trying the next model",
+        "attempt": "ניסיון {{n}} נשלח",
+        "streaming": "ניסיון {{n}} עונה",
+        "retrying": "מנסה את המודל הבא",
         "completing": "Completing",
-        "guardrail": "Checking guardrails",
+        "guardrail": "בודק guardrails",
         "working": "Working"
       }
     }
@@ -4179,8 +4207,7 @@
       "thresholds": "ספי טוקנים",
       "output": "מגבלת טוקני פלט",
       "client": "ערכים שכבר נשלחו על ידי הלקוח"
-    },
-    "hint": "אפשר ל-Router להגדיר מאמץ, מספר מקסימלי של טוקנים לפלט וריבוי מילים לכל בקשה, בהתבסס על המורכבות המשוערת שלה. כבוי כברירת מחדל: כשהגדרה כבויה, הקריאה למקור לא משתנה."
+    }
   },
   "privacy": {
     "title": "פרטיות",
@@ -4214,19 +4241,19 @@
       "regionPlaceholder": "למשל eu, us, eu-west-1",
       "referencePlaceholder": "URL או הערה (לעולם לא סוד)",
       "expiresPlaceholder": "ברירת מחדל: 365 ימים לאחר האימות",
-      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
-      "verifiedAtHint": "The day you checked this claim.",
-      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
-      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
-      "expiresDefault": "Default: 365 days after verification."
+      "sourceHint": "מאומת: בדקת זאת מול תנאי הספק או החוזה שלך. Operator: ההגדרה או ההצהרה שלך.",
+      "verifiedAtHint": "היום שבו בדקת את ההצהרה הזו.",
+      "expiresHint": "השאר ריק לברירת המחדל: תקף 365 ימים מיום האימות. לאחר מכן ההצהרה נחשבת לא ידועה.",
+      "referenceHint": "מאיפה ההצהרה מגיעה: כתובת URL או הערה קצרה. לעולם לא סוד.",
+      "expiresDefault": "ברירת מחדל: 365 ימים לאחר האימות."
     },
     "metadata": {
       "hint": "מה שספק מתחייב אליו עבור חיבור זה. מאפיין לא מוגדר הוא לא ידוע ולעולם לא מקיים דרישה.",
       "inherited": "יורש מהחיבור: {{value}}",
       "inheritedNone": "לא הוצהר בחיבור (לא ידוע)",
       "ownHint": "הצהרת ערך כאן מחליפה את החיבור עבור דגם זה.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
-      "inheritedOverride": "Overrides the connection ({{value}})"
+      "usedBy": "הצהרות אלה נבדקות מול דרישות הפרטיות של כל Router שמשתמש במודל זה (Router, לשונית Routing). ללא הצהרה מוצהרת המודל נכלל בכל פעם ש-Router דורש זאת.",
+      "inheritedOverride": "דורס את החיבור ({{value}})"
     },
     "errors": {
       "invalid": "תקן את שגיאות המטא-נתונים לפני השמירה.",
@@ -4318,14 +4345,14 @@
       "call": "שיחה"
     },
     "effects": {
-      "title": "Effect on routers",
-      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
-      "notUsed": "Not used by any router with requirements.",
-      "eligible": "satisfies the requirements",
-      "excluded": "is excluded",
-      "open": "Open Routing tab",
-      "loadFailed": "Could not load the effect on routers."
+      "title": "השפעה על Routers",
+      "hint": "Routers עם דרישות פרטיות ואיך הם שופטים את ההצהרה הזו (גרסה שמורה).",
+      "none": "לאף Router אין עדיין דרישות פרטיות. הגדר אותן בלשונית Routing של ה-Router.",
+      "notUsed": "לא בשימוש על ידי אף Router עם דרישות.",
+      "eligible": "עומד בדרישות",
+      "excluded": "מוחרג",
+      "open": "פתח לשונית Routing",
+      "loadFailed": "לא ניתן לטעון את ההשפעה על Routers."
     }
   },
   "permissionPicker": {

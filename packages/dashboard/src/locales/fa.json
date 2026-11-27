@@ -164,11 +164,11 @@
       "routed": "مسیریابی‌شده: {{value}}",
       "saved": "صرفه‌جویی‌شده: {{value}}",
       "usdThisPeriod": "دلار در این دوره",
-      "unpriced_one": "{{count}} call without a price not included",
-      "unpriced_other": "{{count}} calls without a price not included",
+      "unpriced_one": "{{count}} فراخوانی بدون قیمت شامل نشده",
+      "unpriced_other": "{{count}} فراخوانی بدون قیمت شامل نشده",
       "tokensUnknown_one": "{{count}} فراخوانی بدون شمار توکن لحاظ نشده است",
       "tokensUnknown_other": "{{count}} فراخوانی بدون شمار توکن لحاظ نشده است",
-      "unknownCost": "No price known for these calls",
+      "unknownCost": "قیمتی برای این فراخوانی‌ها مشخص نیست",
       "savedVsAlways": "{{value}} صرفه‌جویی ({{percent}}٪) در مقایسه با همیشه {{model}}",
       "tokens": "توکن‌ها",
       "in": "ورودی: {{value}}",
@@ -238,7 +238,7 @@
         "cheapest": "سیاست ارزان‌ترین",
         "model-preference": "سیاست ترجیح مدل",
         "quota-first": "سیاست quota-first",
-        "decision": "خط‌مشی تصمیم",
+        "decision": "مدل تصمیم‌گیر",
         "quota-reserve": "سیاست رزرو سهمیه"
       },
       "descriptions": {
@@ -255,7 +255,7 @@
         "semantic-intent": "درخواست را بر اساس قصد معنایی با استفاده از امبدینگ‌ها طبقه‌بندی می‌کند، سپس مجموعه گزینه‌ها را به مدل‌های نگاشت‌شده به آن قصد محدود می‌کند. تطبیق‌های مطمئن مجموعه را به‌طور سخت فیلتر می‌کنند؛ تطبیق‌های مبهم دو مجموعه برتر را ادغام می‌کنند؛ درخواست‌های ناشناخته همه گزینه‌ها را عبور می‌دهند.",
         "model-preference": "وقتی کلاینت مدل خاصی را درخواست می‌کند (نه routerly/ada)، امتیاز پاداش قابل تنظیمی به آن مدل می‌دهد. وقتی هیچ ترجیحی بیان نشود، سیاست خودداری می‌کند. موقعیت در فهرست کنترل می‌کند که این ترجیح چقدر در برابر سایر سیاست‌ها وزن دارد.",
         "quota-first": "مدل‌هایی را ترجیح می‌دهد که اتصالشان هنوز سهمیه رایگان دارد. با تمام‌شدن آن، مدل امتیاز پایه می‌گیرد یا فقط به‌عنوان آخرین گزینه امتحان می‌شود.",
-        "decision": "مدل تصمیم‌گیر هر نامزد را نسبت به درخواست ارزیابی می‌کند. اگر مطمئن نباشد یا پاسخ ندهد، این سیاست دخالت نمی‌کند.",
+        "decision": "یک مدل تصمیم‌گیر درخواست را ارزیابی می‌کند. در حالت Models هر گزینه را امتیاز می‌دهد؛ در حالت Intents دسته را تشخیص می‌دهد و گزینه‌های خارج از آن را حذف می‌کند. اگر مطمئن نباشد یا پاسخ ندهد، سیاست کاری انجام نمی‌دهد.",
         "quota-reserve": "بخش پایانی سهمیهٔ ارائه‌دهنده را برای روترهای دارای اولویت نگه می‌دارد. زیر رزرو، سایر روترها ابتدا مدل‌های pay-per-use را امتحان می‌کنند و فقط پس از آن‌ها مدل مبتنی بر سهمیه را؛ مدل هرگز کنار گذاشته نمی‌شود و هیچ درخواستی مسدود نمی‌شود."
       },
       "selectModel": "انتخاب مدل",
@@ -347,7 +347,16 @@
       "noExamples": "هنوز هیچ نمونه‌ای نیست. عبارات نماینده را پایین اضافه کنید.",
       "noPolicies": "هیچ سیاست مسیریابی پیکربندی نشده است.",
       "nonePlaceholder": "هیچ",
-      "thinkingHint": "اگر فعال باشد و مدل مسیریابی از آن پشتیبانی کند، تفکر بیشتر برای تصمیمات دقیق‌تر مسیریابی استفاده می‌شود. این به طور قابل توجهی تأخیر را افزایش می‌دهد."
+      "thinkingHint": "اگر فعال باشد و مدل مسیریابی از آن پشتیبانی کند، تفکر بیشتر برای تصمیمات دقیق‌تر مسیریابی استفاده می‌شود. این به طور قابل توجهی تأخیر را افزایش می‌دهد.",
+      "decision": {
+        "addModel": "افزودن مدل تصمیم‌گیر",
+        "modePick": "نحوهٔ ارزیابی درخواست توسط مدل را انتخاب کنید.",
+        "modelsHint": "هر گزینهٔ روتر را امتیاز می‌دهد. امتیازهای آن همراه با سایر سیاست‌ها وزن‌دهی می‌شود.",
+        "intentsModeHint": "دستهٔ درخواست را تشخیص می‌دهد و فقط گزینه‌های همان دسته را نگه می‌دارد.",
+        "intentsHint": "هر intent نمونه‌عبارت‌های یک دسته را گروه‌بندی می‌کند. مدل‌های گزینهٔ هر intent را در زبانهٔ Routing روتر تنظیم کنید.",
+        "guidanceHint": "راهنمای هر مدل در زبانهٔ Models نیز برای این سیاست اعمال می‌شود.",
+        "minConfidenceHint": "پایین‌تر از این اطمینان، سیاست کاری انجام نمی‌دهد."
+      }
     },
     "securityRules": {
       "applyTo": "اعمال بر",
@@ -521,7 +530,8 @@
         "semanticIntent": "قصد معنایی",
         "modelPreference": "ترجیح مدل",
         "quotaFirst": "اول سهمیه",
-        "quotaReserve": "رزرو سهمیه"
+        "quotaReserve": "رزرو سهمیه",
+        "decision": "مدل تصمیم‌گیر"
       },
       "systemPrompt": "پرامپت سیستمی",
       "responseText": "متن پاسخ",
@@ -546,7 +556,7 @@
       "weight": "وزن {{value}}",
       "allScores": "همه امتیازها",
       "noPolicyData": "داده سیاست موجود نیست (رکورد ممکن است خراب یا از نسخه قدیمی‌تر باشد)",
-      "noPolicyScores": "No policy produced scores",
+      "noPolicyScores": "هیچ سیاستی امتیاز تولید نکرد",
       "requestGuardrailBlocked": "محافظ درخواست مسدود کرد",
       "requestGuardrailTriggered": "محافظ درخواست فعال شد",
       "responseGuardrailBlocked": "محافظ پاسخ مسدود کرد",
@@ -601,14 +611,14 @@
         "summaryCost": "هزینه خلاصه‌سازی",
         "cached": "cached"
       },
-      "piiMasked": "PII MASKED (reversible)",
+      "piiMasked": "PII پوشانده شد (برگشت‌پذیر)",
       "rewrite": {
         "title": "Rewrite",
-        "model": "Rewrite model",
-        "version": "Transformation version",
-        "cost": "Extra cost",
-        "verification": "Watermark verification",
-        "unavailable": "unavailable (no official detector)"
+        "model": "مدل بازنویسی",
+        "version": "نسخهٔ تبدیل",
+        "cost": "هزینهٔ اضافی",
+        "verification": "تأیید واترمارک",
+        "unavailable": "در دسترس نیست (بدون آشکارساز رسمی)"
       },
       "fact": {
         "stream": "پخش جریانی",
@@ -677,6 +687,24 @@
         "demoted": "منتقل شد به آخرین جایگاه",
         "priority": "روتر با اولویت",
         "sourceHeader": "سرصفحه ارائه‌دهنده"
+      },
+      "decisionPolicy": {
+        "title": "سیاست تصمیم‌گیری",
+        "abstained": "اقدامی انجام نداد",
+        "mode": {
+          "models": "Models",
+          "intents": "Intents"
+        },
+        "confidence": "اطمینان / آستانه",
+        "intent": "intent تشخیص‌داده‌شده",
+        "kept": "مدل‌های باقی‌مانده",
+        "reason": {
+          "uncertain": "اطمینان کافی نبود: سیاست کاری انجام نداد.",
+          "unavailable": "مدل تصمیم‌گیر در دسترس نیست یا به‌موقع پاسخ نداد.",
+          "skipped": "این سیاست برای این درخواست اعمال نمی‌شود.",
+          "no_intent": "درخواست با هیچ intentی مطابقت ندارد.",
+          "no_candidate": "هیچ مدلی از intent تشخیص‌داده‌شده روی این روتر فعال نیست."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1188,9 +1216,9 @@
         "systemShutdown": "سیستم – خاموش‌شدن",
         "systemUpdateAvailable": "سیستم – به‌روزرسانی در دسترس",
         "systemPermissionsUnsafe": "سیستم – دسترسی‌های ناامن فایل",
-        "quotaThresholdReached": "Budget – Model Quota Near Limit",
-        "quotaExhausted": "Budget – Model Quota Exhausted",
-        "quotaReset": "Budget – Model Quota Reset"
+        "quotaThresholdReached": "بودجه – سهمیهٔ مدل نزدیک به حد",
+        "quotaExhausted": "بودجه – سهمیهٔ مدل تمام شد",
+        "quotaReset": "بودجه – بازنشانی سهمیهٔ مدل"
       },
       "removeChannelTooltip": "حذف کانال",
       "removeChannelConfirm": "کانال حذف شود؟",
@@ -1729,7 +1757,7 @@
       "tokenCount": "۱ توکن",
       "tokenCount_other": "{{count}} توکن",
       "editRouter": "ویرایش روتر",
-      "connectRouter": "How to connect",
+      "connectRouter": "نحوهٔ اتصال",
       "deleteRouter": "حذف روتر",
       "deleteConfirm": "این روتر حذف شود؟",
       "errors": {
@@ -1996,12 +2024,12 @@
         "readOnly": "شما می‌توانید این قواعد را مشاهده کنید اما تغییر ندهید: این نیاز به مجوز router:write دارد."
       },
       "embeddingModels": {
-        "heading": "Embedding models for clients",
-        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "heading": "مدل‌های امبدینگ برای کلاینت‌ها",
+        "hint": "مدل‌های امبدینگی که کلاینت‌های شما از طریق این Router روی /v1/embeddings فراخوانی می‌کنند (برای نمونه برای ساخت پایگاه داده برداری). این مدل‌ها هرگز برای پاسخ به درخواست‌های چت استفاده نمی‌شوند. سیاست‌های داخلی مدل امبدینگ خود را در تنظیمات سیاست انتخاب می‌کنند.",
         "badge": "Embedding",
-        "empty": "No embedding models for clients.",
-        "add": "Add embedding model",
-        "remove": "Remove embedding model"
+        "empty": "هیچ مدل امبدینگی برای کلاینت‌ها وجود ندارد.",
+        "add": "افزودن مدل امبدینگ",
+        "remove": "حذف مدل امبدینگ"
       }
     },
     "optimizer": {
@@ -2205,8 +2233,8 @@
         "removeFailed": "خطا در حذف عضو"
       },
       "access": {
-        "creator": "Creator (does not restrict)",
-        "assigned": "Assigned (limits to its routers)"
+        "creator": "سازنده (محدود نمی‌کند)",
+        "assigned": "اختصاص‌یافته (محدود به Routerهای خود)"
       }
     },
     "security": {
@@ -2227,10 +2255,10 @@
         "noneHint": "هیچ Guardrail و سیاست PII روی این Router اعمال نمی‌شود. قواعد ذخیره‌شده تحت Custom نگه داشته می‌شوند اما استفاده نمی‌شوند."
       },
       "effective": {
-        "title": "Applies on this router",
-        "empty": "Nothing: no guardrail and no PII redaction.",
-        "loading": "Loading what applies",
-        "failed": "Could not load what applies on this router"
+        "title": "اعمال‌شده روی این Router",
+        "empty": "هیچ‌چیز: نه guardrail و نه پاک‌سازی PII.",
+        "loading": "در حال بارگذاری موارد اعمال‌شده",
+        "failed": "بارگذاری موارد اعمال‌شده روی این Router ممکن نشد"
       },
       "saveButton": "ذخیره تنظیمات امنیتی",
       "saved": "ذخیره شد!",
@@ -2329,48 +2357,48 @@
       "noPolicies": "هیچ سیاستی وجود ندارد"
     },
     "rewrite": {
-      "title": "Response rewrite",
+      "title": "بازنویسی پاسخ",
       "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
-      "noPermission": "You don't have permission to view the response rewrite.",
-      "model": "Rewrite model",
-      "noModel": "Choose a model",
+      "noPermission": "شما مجوز مشاهده بازنویسی پاسخ را ندارید.",
+      "model": "مدل بازنویسی",
+      "noModel": "یک مدل انتخاب کنید",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
+      "privacy": "حریم خصوصی: متن پاسخ (که پیش‌تر با قواعد PII پاک شده) به مدل بازنویسی ارسال می‌شود. با یک مدل راه دور، از زیرساخت شما خارج می‌شود. پیش از انتشار متن بازنویسی‌شده، شرایط استفاده ارائه‌دهنده و الزامات شفافیت خود (EU AI Act) را بررسی کنید.",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",
         "medium": "Medium",
         "strong": "Strong"
       },
-      "timeout": "Timeout (ms)",
-      "maxInput": "Longest answer to rewrite (characters)",
-      "maxOutput": "Longest rewrite accepted (characters)",
-      "maxCost": "Extra cost cap per rewrite (USD)",
-      "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
-      "streamMaxChars": "Streaming: characters held before the rewrite",
-      "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
+      "timeout": "مهلت (میلی‌ثانیه)",
+      "maxInput": "طولانی‌ترین پاسخ برای بازنویسی (نویسه)",
+      "maxOutput": "طولانی‌ترین بازنویسی پذیرفته‌شده (نویسه)",
+      "maxCost": "سقف هزینه اضافی در هر بازنویسی (USD)",
+      "maxCostHint": "خالی: بدون سقف. بازنویسی‌ای که ممکن است بیشتر هزینه بردارد نادیده گرفته می‌شود.",
+      "streamMaxChars": "جریان‌دهی: نویسه‌های نگه‌داشته‌شده پیش از بازنویسی",
+      "streamTimeout": "جریان‌دهی: زمان مجاز برای جمع‌آوری پاسخ (میلی‌ثانیه)",
       "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
       "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
       "errors": {
-        "loadFailed": "Failed to load models",
-        "saveFailed": "Error saving rewrite",
-        "modelRequired": "Pick a rewrite model.",
-        "invalidNumber": "Enter a positive number."
+        "loadFailed": "بارگذاری مدل‌ها ناموفق بود",
+        "saveFailed": "خطا در ذخیره بازنویسی",
+        "modelRequired": "یک مدل بازنویسی انتخاب کنید.",
+        "invalidNumber": "یک عدد مثبت وارد کنید."
       },
-      "defaultValue": "Default: {{value}}.",
-      "intensityHint": "How much the wording changes.",
-      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
-      "maxInputHint": "Longer answers are delivered as they are.",
-      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
-      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
-      "streamTimeoutHint": "Over it, the original is delivered.",
+      "defaultValue": "پیش‌فرض: {{value}}.",
+      "intensityHint": "میزان تغییر عبارت‌پردازی.",
+      "timeoutHint": "زمان مجاز برای یک بازنویسی؛ در صورت تجاوز، متن اصلی تحویل داده می‌شود.",
+      "maxInputHint": "پاسخ‌های طولانی‌تر همان‌گونه که هستند تحویل داده می‌شوند.",
+      "maxOutputHint": "بازنویسی طولانی‌تر کنار گذاشته می‌شود و متن اصلی تحویل داده می‌شود.",
+      "streamMaxCharsHint": "متن پاسخ نگه‌داشته‌شده پیش از شروع بازنویسی.",
+      "streamTimeoutHint": "در صورت تجاوز، متن اصلی تحویل داده می‌شود.",
       "policies": {
         "answer": {
-          "title": "Rewrite the answer",
-          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+          "title": "بازنویسی پاسخ",
+          "description": "متن نهایی پاسخ را با مدل زیر بازنویسی می‌کند. خاموش: پاسخ‌ها همان‌گونه که هستند تحویل داده می‌شوند، بدون فراخوانی اضافی و بدون هزینه اضافی."
         }
       },
       "groups": {
@@ -2544,14 +2572,14 @@
       "addModel": "افزودن مدل",
       "discover": "کشف مدل‌ها",
       "orphans": "مدل‌های بدون اتصال ({{count}})",
-      "search": "Filter connections and models…",
-      "searchClear": "Clear filter",
-      "noMatch": "No connection or model matches the filter.",
-      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog"
+      "search": "فیلتر اتصال‌ها و مدل‌ها…",
+      "searchClear": "پاک کردن فیلتر",
+      "noMatch": "هیچ اتصال یا مدلی با فیلتر مطابقت ندارد.",
+      "loadFailed": "مدل‌ها یا وضعیت سلامت بارگذاری نشدند؛ درخت ممکن است ناقص باشد.",
+      "importFromCatalog": "ورود از کاتالوگ"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "اتصال پیدا نشد."
     }
   },
   "models": {
@@ -2613,29 +2641,29 @@
         "range": "{{start}}–{{end}} از {{count}}"
       },
       "import": {
-        "importTitle": "Import into {{label}}",
-        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to Connections",
+        "importTitle": "ورود به {{label}}",
+        "importSubtitle": "مدل‌های {{provider}} را برای افزودن به این اتصال انتخاب کنید. پس از ورود در همین صفحه می‌مانید.",
+        "backToConnections": "بازگشت به اتصال‌ها",
         "selected": "{{count}} selected",
-        "importSelected": "Import selected",
+        "importSelected": "ورود موارد انتخاب‌شده",
         "clearSelection": "Clear",
-        "selectPage": "Select the models of this page",
+        "selectPage": "انتخاب مدل‌های این صفحه",
         "selectRow": "Select {{id}}",
         "importing": "Importing…",
-        "imported": "{{count}} models imported into {{label}}.",
-        "importedNone": "No model imported.",
+        "imported": "{{count}} مدل به {{label}} وارد شد.",
+        "importedNone": "هیچ مدلی وارد نشد.",
         "skipped": "Skipped: {{list}}",
-        "importFailed": "Import failed: {{error}}",
+        "importFailed": "ورود ناموفق بود: {{error}}",
         "skipReason": {
-          "not_in_catalog": "not in the catalog",
-          "id_taken": "id already used",
-          "already_present": "already on this connection"
+          "not_in_catalog": "در کاتالوگ نیست",
+          "id_taken": "شناسه قبلاً استفاده شده",
+          "already_present": "از قبل روی این اتصال است"
         },
-        "connectionNotFound": "Connection not found.",
-        "present": "Already imported",
-        "enableNow": "Enable right away",
-        "goToModels": "Go to the models of this connection",
-        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
+        "connectionNotFound": "اتصال پیدا نشد.",
+        "present": "قبلاً وارد شده",
+        "enableNow": "فعال‌سازی فوری",
+        "goToModels": "رفتن به مدل‌های این اتصال",
+        "readOnly": "فقط‌خواندنی: ورود نیازمند دسترسی برای مدیریت اتصال‌ها و نوشتن مدل‌هاست."
       }
     },
     "form": {
@@ -2711,7 +2739,7 @@
         "decisionModelHint": "این مدل به سوالات با گزینه‌های از پیش تعریف شده پاسخ می‌دهد (متن تولید نمی‌کند). نمی‌تواند درخواست‌های چت را دریافت کند و از لیست مدل‌های چت حذف شده است.",
         "notDeclared": "اعلام نشده",
         "source": "Source",
-        "sourceUndeclared": "Source not declared",
+        "sourceUndeclared": "منبع اعلام نشده",
         "yes": "بله",
         "no": "خیر",
         "catalog": "کاتالوگ",
@@ -2791,25 +2819,25 @@
         "metric": "معیار",
         "type": "نوع",
         "addLimit": "افزودن محدودیت",
-        "windowSession": "Session (hours from first use)",
-        "windowDays": "N days from a start date",
-        "sessionHours": "Session length (hours)",
-        "periodDays": "Days / start date",
-        "anchorDate": "First period starts",
+        "windowSession": "نشست (ساعت از نخستین استفاده)",
+        "windowDays": "N روز از تاریخ شروع",
+        "sessionHours": "طول نشست (ساعت)",
+        "periodDays": "روزها / تاریخ شروع",
+        "anchorDate": "دوره نخست آغاز می‌شود",
         "status": {
           "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
-          "resetsAt": "Resets at",
+          "resetsAt": "بازنشانی در",
           "source": "Source",
-          "source_estimated": "Estimated by Routerly",
-          "source_provider": "Read from provider"
+          "source_estimated": "تخمینی از Routerly",
+          "source_provider": "خوانده‌شده از ارائه‌دهنده"
         },
-        "providerUnits": "Provider units",
-        "unitsPerCall": "Units per call",
-        "globalScope": "Shared by all routers (provider quota)",
-        "global": "all routers",
-        "providerWindow": "Provider window (real data)",
+        "providerUnits": "واحدهای ارائه‌دهنده",
+        "unitsPerCall": "واحد در هر فراخوانی",
+        "globalScope": "مشترک میان همه روترها (سهمیه ارائه‌دهنده)",
+        "global": "همه روترها",
+        "providerWindow": "پنجره ارائه‌دهنده (داده واقعی)",
         "reference": "Source"
       },
       "providerLabels": {
@@ -2822,7 +2850,7 @@
     },
     "page": {
       "title": "مدل‌ها",
-      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
+      "subtitle": "مدل‌ها را از هر ارائه‌دهنده‌ای انتخاب و آن‌ها را با هم تغییر دهید. یک مدل را از صفحه ارائه‌دهنده‌اش بیفزایید، ویرایش، کلون یا حذف کنید.",
       "noPermission": "شما اجازه مشاهده مدل‌ها را ندارید.",
       "tabs": {
         "models": "مدل‌ها",
@@ -3382,7 +3410,7 @@
         "totalCalls": "کل فراخوانی‌ها",
         "completionCalls": "فراخوانی‌های تکمیل",
         "routerCalls": "فراخوانی‌های روتر",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "فراخوانی‌های تصمیم سیاست مسیریابی (llm، semantic-intent)، نه درخواست‌های مسیریابی‌شده",
         "guardrailCalls": "فراخوانی‌های محافظ",
         "blockedCalls": "فراخوانی‌های مسدود",
         "errors": "خطاها"
@@ -3406,8 +3434,8 @@
       "recentCalls": {
         "title": "فراخوانی‌های اخیر",
         "pendingFallbacks": "Then: {{models}}",
-        "pendingSummaryCached": "Compactor summary from cache",
-        "pendingSummaryComputed": "Compactor summary computed"
+        "pendingSummaryCached": "خلاصه Compactor از حافظه نهان",
+        "pendingSummaryComputed": "خلاصه Compactor محاسبه شد"
       },
       "pagination": {
         "previous": "قبلی",
@@ -3506,8 +3534,8 @@
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "clientAborted": "Client disconnected",
-      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
+      "clientAborted": "کلاینت قطع شد",
+      "clientAbortedHint": "کلاینت پیش از پایان جریان، اتصال را قطع کرد. فراخوانی ارائه‌دهنده کامل شد و صورت‌حساب می‌شود.",
       "uncorrelated": "غیر همبسته",
       "uncorrelatedHint": "این رویداد شناسه ردیابی ندارد، بنابراین به تنهایی نمایش داده می‌شود و هرگز با درخواست دیگری ترکیب نمی‌شود.",
       "unknownCost": "هزینه نامشخص",
@@ -3530,17 +3558,17 @@
     "live": {
       "live": "Live",
       "paused": "Paused",
-      "hint": "Requests still being served appear first and update as each step happens.",
-      "inProgress": "In progress",
+      "hint": "درخواست‌هایی که هنوز در حال سرویس‌دهی هستند ابتدا نمایش داده می‌شوند و با رخ دادن هر مرحله به‌روز می‌شوند.",
+      "inProgress": "در حال انجام",
       "detail": "Details",
-      "noSteps": "No steps recorded yet.",
+      "noSteps": "هنوز هیچ مرحله‌ای ثبت نشده است.",
       "stage": {
         "routing": "Routing",
-        "attempt": "Attempt {{n}} sent",
-        "streaming": "Attempt {{n}} answering",
-        "retrying": "Trying the next model",
+        "attempt": "تلاش {{n}} ارسال شد",
+        "streaming": "تلاش {{n}} در حال پاسخ‌دهی",
+        "retrying": "امتحان مدل بعدی",
         "completing": "Completing",
-        "guardrail": "Checking guardrails",
+        "guardrail": "بررسی محافظ‌ها",
         "working": "Working"
       }
     }
@@ -4179,8 +4207,7 @@
       "thresholds": "آستانه‌های توکن",
       "output": "محدودیت توکن خروجی",
       "client": "مقادیر ارسال‌شده توسط کلاینت"
-    },
-    "hint": "بگذارید Routerly تلاش، حداکثر توکن‌های خروجی و سطح تفصیل را برای هر درخواست بر اساس برآورد پیچیدگی تنظیم کند. به طور پیش‌فرض خاموش است: وقتی خاموش است، تماس بالا‌دستی تغییر نمی‌کند."
+    }
   },
   "privacy": {
     "title": "حریم خصوصی",
@@ -4214,19 +4241,19 @@
       "regionPlaceholder": "مثلاً eu، us، eu-west-1",
       "referencePlaceholder": "URL یا یادداشت (هرگز یک راز نیست)",
       "expiresPlaceholder": "پیش‌فرض: ۳۶۵ روز بعد از تأیید",
-      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
-      "verifiedAtHint": "The day you checked this claim.",
-      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
-      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
-      "expiresDefault": "Default: 365 days after verification."
+      "sourceHint": "تأییدشده: شما آن را با شرایط ارائه‌دهنده یا قرارداد خود بررسی کرده‌اید. اپراتور: تنظیم یا ادعای خودتان.",
+      "verifiedAtHint": "تاریخی که این ادعا را بررسی کرده‌اید.",
+      "expiresHint": "برای پیش‌فرض خالی بگذارید: ۳۶۵ روز پس از تاریخ تأیید معتبر است. پس از آن، ادعا ناشناخته محسوب می‌شود.",
+      "referenceHint": "منبع ادعا: یک URL یا یادداشت کوتاه. هرگز یک راز نباشد.",
+      "expiresDefault": "پیش‌فرض: ۳۶۵ روز پس از تأیید."
     },
     "metadata": {
       "hint": "متعهدات ارائه‌دهنده برای این اتصال. خصوصیتی که تنظیم نشده باشد ناشناخته است و هرگز نیازمندی را برآورده نمی‌کند.",
       "inherited": "به ارث رسیده از اتصال: {{value}}",
       "inheritedNone": "اعلام نشده در اتصال (ناشناخته)",
       "ownHint": "اعلام یک مقدار اینجا اتصال برای این مدل را بازنویسی می‌کند.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
-      "inheritedOverride": "Overrides the connection ({{value}})"
+      "usedBy": "این ادعاها در برابر الزامات حریم خصوصی هر روتری که از این مدل استفاده می‌کند بررسی می‌شوند (روتر، زبانه Routing). بدون ادعای اعلام‌شده، هرگاه روتری آن را الزامی کند، مدل کنار گذاشته می‌شود.",
+      "inheritedOverride": "اتصال ({{value}}) را بازنویسی می‌کند"
     },
     "errors": {
       "invalid": "قبل از ذخیره خطاهای متادیتای حریم خصوصی را اصلاح کنید.",
@@ -4318,14 +4345,14 @@
       "call": "تماس"
     },
     "effects": {
-      "title": "Effect on routers",
-      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
-      "notUsed": "Not used by any router with requirements.",
-      "eligible": "satisfies the requirements",
-      "excluded": "is excluded",
-      "open": "Open Routing tab",
-      "loadFailed": "Could not load the effect on routers."
+      "title": "تأثیر بر روترها",
+      "hint": "روترهای دارای الزامات حریم خصوصی و نحوهٔ ارزیابی آن‌ها از این اعلامیه (نسخهٔ ذخیره‌شده).",
+      "none": "هنوز هیچ روتری الزامات حریم خصوصی ندارد. آن‌ها را در زبانهٔ Routing روتر تنظیم کنید.",
+      "notUsed": "توسط هیچ روتری با الزامات استفاده نمی‌شود.",
+      "eligible": "الزامات را برآورده می‌کند",
+      "excluded": "کنار گذاشته می‌شود",
+      "open": "باز کردن زبانهٔ Routing",
+      "loadFailed": "بارگذاری تأثیر بر روترها ممکن نشد."
     }
   },
   "permissionPicker": {

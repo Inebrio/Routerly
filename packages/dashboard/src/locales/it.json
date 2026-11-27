@@ -238,7 +238,7 @@
         "cheapest": "Policy modello più economico",
         "model-preference": "Policy preferenza modello",
         "quota-first": "Policy quota-first",
-        "decision": "Policy decisionale",
+        "decision": "Modello decisionale",
         "quota-reserve": "Policy di riserva della quota"
       },
       "descriptions": {
@@ -255,7 +255,7 @@
         "semantic-intent": "Classifica la richiesta per intent semantico usando gli embedding, poi restringe il pool di candidati ai modelli associati a quell'intent. Le corrispondenze certe filtrano il pool in modo rigido; quelle ambigue uniscono i primi due pool; le richieste sconosciute lasciano passare tutti i candidati.",
         "model-preference": "Se il client richiede un modello specifico (diverso da routerly/ada), assegna a quel modello un bonus configurabile. Se non viene espressa alcuna preferenza, la policy non interviene. La posizione nella lista determina quanto pesa la preferenza rispetto alle altre policy.",
         "quota-first": "Preferisce i modelli la cui connessione ha ancora quota gratuita. A quota esaurita il modello riceve il punteggio base oppure è tentato solo come ultima scelta.",
-        "decision": "Un modello decisionale valuta ogni candidato rispetto alla richiesta. Se è incerto o non risponde, la policy non interviene.",
+        "decision": "Un modello decisionale giudica la richiesta. In modo Modelli dà un punteggio a ogni candidato; in modo Intenti riconosce la categoria ed esclude i modelli fuori categoria. Se è incerto o non risponde, la policy non interviene.",
         "quota-reserve": "Conserva l'ultima parte della quota del provider per i router prioritari. Sotto la riserva, gli altri router provano prima i modelli pay-per-use e solo dopo il modello a quota; il modello non viene mai escluso e nessuna richiesta viene bloccata."
       },
       "selectModel": "Seleziona modello",
@@ -347,7 +347,16 @@
       "noExamples": "Ancora nessun esempio. Aggiungi qui sotto frasi rappresentative.",
       "noPolicies": "Nessuna policy di routing configurata.",
       "nonePlaceholder": "nessuno",
-      "thinkingHint": "Se attivo e il modello di routing lo supporta, usa il ragionamento esteso per decisioni di routing più accurate. Aumenta molto la latenza."
+      "thinkingHint": "Se attivo e il modello di routing lo supporta, usa il ragionamento esteso per decisioni di routing più accurate. Aumenta molto la latenza.",
+      "decision": {
+        "addModel": "Aggiungi un modello decisionale",
+        "modePick": "Scegli come il modello giudica la richiesta.",
+        "modelsHint": "Dà un punteggio a ogni candidato del router. I punteggi pesano insieme alle altre policy.",
+        "intentsModeHint": "Riconosce la categoria della richiesta e tiene solo i candidati di quella categoria.",
+        "intentsHint": "Ogni intento raggruppa frasi d'esempio di una categoria. Imposta i modelli candidati di ogni intento nella scheda Routing del router.",
+        "guidanceHint": "Le indicazioni per modello della scheda Modelli valgono anche per questa policy.",
+        "minConfidenceHint": "Sotto questa confidenza la policy non interviene."
+      }
     },
     "securityRules": {
       "applyTo": "Applica a",
@@ -521,7 +530,8 @@
         "semanticIntent": "Intent semantico",
         "modelPreference": "Preferenza modello",
         "quotaFirst": "Quota prima",
-        "quotaReserve": "Riserva di quota"
+        "quotaReserve": "Riserva di quota",
+        "decision": "Modello decisionale"
       },
       "systemPrompt": "System prompt",
       "responseText": "Testo risposta",
@@ -677,6 +687,24 @@
         "demoted": "spostato all'ultimo",
         "priority": "Router prioritario",
         "sourceHeader": "Intestazione del provider"
+      },
+      "decisionPolicy": {
+        "title": "Policy decisionale",
+        "abstained": "Non intervenuta",
+        "mode": {
+          "models": "Modelli",
+          "intents": "Intenti"
+        },
+        "confidence": "Confidenza / soglia",
+        "intent": "Intento riconosciuto",
+        "kept": "Modelli rimasti",
+        "reason": {
+          "uncertain": "Troppo incerta: la policy non è intervenuta.",
+          "unavailable": "Il modello decisionale non è raggiungibile o non ha risposto in tempo.",
+          "skipped": "La policy non si applica a questa richiesta.",
+          "no_intent": "La richiesta non rientra in nessun intento.",
+          "no_candidate": "Nessun modello dell'intento riconosciuto è attivo su questo router."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1145,7 +1173,7 @@
         },
         "google": {
           "label": "Google / Gmail",
-          "description": "Gmail via OAuth2"
+          "description": "Gmail tramite OAuth2"
         },
         "webhook": {
           "label": "Webhook",
@@ -1157,7 +1185,7 @@
         },
         "teams": {
           "label": "Microsoft Teams",
-          "description": "Teams Incoming Webhook"
+          "description": "Webhook in ingresso di Teams"
         },
         "pagerduty": {
           "label": "PagerDuty",
@@ -1680,7 +1708,7 @@
       "secretKept": "Salvato — lascia vuoto per mantenerlo",
       "secretNone": "Nessuno (client pubblico, PKCE)",
       "removeSecret": "Rimuovi il secret salvato",
-      "redirectUri": "Redirect URI",
+      "redirectUri": "URI di reindirizzamento",
       "redirectUriHint": "Registra questo indirizzo presso l'identity provider come redirect consentito.",
       "groupsClaim": "Claim dei gruppi",
       "groupsClaimHint": "Claim dell'ID token che elenca i gruppi dell'utente.",
@@ -3506,8 +3534,8 @@
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "clientAborted": "Client disconnected",
-      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
+      "clientAborted": "Client disconnesso",
+      "clientAbortedHint": "Il client ha interrotto la connessione prima della fine dello stream. La chiamata al provider è stata completata e viene fatturata.",
       "uncorrelated": "Non correlato",
       "uncorrelatedHint": "Questo evento non ha ID di traccia, quindi viene mostrato da solo e mai unito ad un’altra richiesta.",
       "unknownCost": "Costo sconosciuto",
@@ -4109,7 +4137,6 @@
     "intro": {
       "what": "Decide COME viene chiamato il modello scelto: sforzo, token massimi in output e verbosità, in base alla richiesta."
     },
-    "tierRange": {},
     "preview": {
       "title": "Anteprima",
       "tokens": "Token di input della richiesta di esempio",
@@ -4180,8 +4207,7 @@
       "thresholds": "Soglie dei token",
       "output": "Limite dei token in uscita",
       "client": "Valori già inviati dal client"
-    },
-    "hint": "Lascia che il router imposti effort, token massimi in output e verbosity di ogni richiesta, in base alla complessità stimata. Disattivata di default: quando è spenta, la chiamata verso il provider non cambia."
+    }
   },
   "privacy": {
     "title": "Privacy",

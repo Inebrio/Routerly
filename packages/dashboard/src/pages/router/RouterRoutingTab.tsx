@@ -42,6 +42,10 @@ function serverFieldErrors(fields: { path: string; message: string }[], rows: Ex
   return out;
 }
 
+/** The policy whose intents the target models are associated with: semantic-intent, or decision in mode intents (ROUT-896). */
+const isIntentPolicy = (p: { type: string; enabled: boolean; config?: Record<string, unknown> }): boolean =>
+  p.enabled && (p.type === 'semantic-intent' || (p.type === 'decision' && p.config?.mode === 'intents'));
+
 export function RouterRoutingTab() {
   const { t } = useTranslation();
   const { router, setRouter } = useRouter();
@@ -174,7 +178,7 @@ export function RouterRoutingTab() {
   // --- Semantic Intent / Model association helpers ---
   function getIntentsForModel(modelId: string): Set<string> {
     const result = new Set<string>();
-    const semPolicy = policies.find(p => p.type === 'semantic-intent' && p.enabled);
+    const semPolicy = policies.find(isIntentPolicy);
     /* v8 ignore next */
     if (!semPolicy) return result;
     /* v8 ignore next */
@@ -186,7 +190,7 @@ export function RouterRoutingTab() {
   }
 
   function toggleIntentForModel(modelId: string, intentKey: string) {
-    const semPolicyIdx = policies.findIndex(p => p.type === 'semantic-intent' && p.enabled);
+    const semPolicyIdx = policies.findIndex(isIntentPolicy);
     /* v8 ignore next */
     if (semPolicyIdx === -1) return;
     const semPolicy = policies[semPolicyIdx]!;
@@ -368,7 +372,7 @@ export function RouterRoutingTab() {
   const showPromptInput = isAiRoutingEnabled && !isAutoRoutingEnabled;
 
   // Intent chips edit the policy config, so they only show for this router's own policies.
-  const semanticIntentPolicy = profileAssigned ? undefined : policies.find(p => p.type === 'semantic-intent' && p.enabled);
+  const semanticIntentPolicy = profileAssigned ? undefined : policies.find(isIntentPolicy);
   const isSemanticIntentEnabled = !!semanticIntentPolicy;
   const semanticIntents = isSemanticIntentEnabled
     ? (semanticIntentPolicy!.config?.intents ?? {}) as Record<string, { examples: string[]; candidate_models: string[] }>

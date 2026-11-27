@@ -176,6 +176,7 @@ const POLICY_TYPE_LABEL_KEY: Record<string, string> = {
   'model-preference': 'common.trace.policyType.modelPreference',
   'quota-first': 'common.trace.policyType.quotaFirst',
   'quota-reserve': 'common.trace.policyType.quotaReserve',
+  'decision': 'common.trace.policyType.decision',
 };
 
 function policyTypeLabel(t: TFunction, type: string): string {
@@ -274,11 +275,12 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isDemotes = e.message === 'router:demotes';
   const isPolicyResult = e.message.startsWith('policy:result:') && Array.isArray(e.details?.routing);
   const isDecisionCall = e.message === 'decision:ok' || e.message === 'decision:error';
+  const isDecisionPolicy = e.message === 'decision-policy:result';
   // Events that draw their own titled box: the generic message header would repeat it.
   const isSelfTitled = isRecap || isCacheEmbedding || isCacheHit || isCacheMiss || isGuardrailTriggered
     || isGuardrailEvaluated || isGuardrailInjected || isPiiScrubbed || isPiiEvaluated
     || isOptimizerStep || isCompactorCheck || isCompactorStep || isRewrite || isBudgetChecked || isEgressSent || isCallConfig
-    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes || isPolicyResult || isDecisionCall;
+    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes || isPolicyResult || isDecisionCall || isDecisionPolicy;
 
   const labelColor = isError ? 'var(--danger)' : isGuardrailTriggered ? '#ef4444' : isGuardrailEvaluated ? '#fb923c' : isPiiScrubbed ? '#f97316' : isPiiEvaluated ? '#34d399' : isThinking ? '#a78bfa' : isModelPrompt ? '#c4b5fd' : isRecap ? '#34d399' : isCacheEmbedding ? '#38bdf8' : isCacheHit ? '#10b981' : isCacheMiss ? '#f59e0b' : 'var(--accent)';
   const hasDetails = e.details != null && Object.keys(e.details).length > 0;
@@ -1013,7 +1015,39 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           )}
         </Box>
 
-      ) : isDecisionCall ? (() => {
+      ) : isDecisionPolicy ? (() => {
+        // The decision policy's own verdict (ROUT-896): the model, confidence against threshold, the intent it saw and the
+        // reason it abstained in words. The per-candidate scores are the policy:result:decision rows above.
+        const d = e.details ?? {};
+        const abstained = d.abstained === true;
+        const color = abstained ? '#94a3b8' : '#a78bfa';
+        const intents: Array<{ intent: string; probability: number }> = Array.isArray(d.intents) ? d.intents : [];
+        const attempts: unknown[] = Array.isArray(d.attempts) ? d.attempts : [];
+        return (
+          <Box color={color} title={t('common.trace.decisionPolicy.title')} badge={<Pill text={abstained ? t('common.trace.decisionPolicy.abstained') : t(`common.trace.decisionPolicy.mode.${String(d.mode ?? 'models')}`)} color={color} />}>
+            <Facts items={[
+              ...(d.model ? [[t('common.trace.model'), String(d.model)] as [string, React.ReactNode]] : []),
+              ...(d.confidence != null ? [[t('common.trace.decisionPolicy.confidence'), `${PCT(d.confidence)} / ${PCT(d.minConfidence)}`] as [string, React.ReactNode]] : []),
+              ...(d.intent ? [[t('common.trace.decisionPolicy.intent'), String(d.intent)] as [string, React.ReactNode]] : []),
+              ...(Array.isArray(d.kept) ? [[t('common.trace.decisionPolicy.kept'), d.kept.join(', ')] as [string, React.ReactNode]] : []),
+              ...(d.latencyMs != null ? [[t('usage.record.fields.latency'), t('common.trace.ms', { value: String(d.latencyMs) })] as [string, React.ReactNode]] : []),
+            ]} />
+            {intents.length > 0 && (
+              <Facts items={intents.map(x => [x.intent, PCT(x.probability)] as [string, React.ReactNode])} />
+            )}
+            {abstained && (
+              <div data-testid="trace-decision-policy-reason" style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                {t(`common.trace.decisionPolicy.reason.${String(d.reason ?? 'unavailable')}`, { defaultValue: String(d.message ?? '') })}
+              </div>
+            )}
+            {attempts.length > 0 && (
+              <div data-testid="trace-decision-policy-attempts" style={{ color: 'var(--text-muted)', marginTop: 2, fontSize: '0.78rem' }}>
+                {attempts.map((a: any) => decisionAttemptText(t, a)).join(' → ')}
+              </div>
+            )}
+          </Box>
+        );
+      })() : isDecisionCall ? (() => {
         // One call to a decision model (ROUT-299): the same words as the recap's "Models tried" line, never the raw runtime error.
         const failed = e.message === 'decision:error';
         const color = failed ? '#ef4444' : '#a78bfa';

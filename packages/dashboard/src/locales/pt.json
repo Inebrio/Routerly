@@ -164,11 +164,11 @@
       "routed": "Encaminhado: {{value}}",
       "saved": "Economizado: {{value}}",
       "usdThisPeriod": "USD neste período",
-      "unpriced_one": "{{count}} call without a price not included",
-      "unpriced_other": "{{count}} calls without a price not included",
+      "unpriced_one": "{{count}} chamada sem preço não incluída",
+      "unpriced_other": "{{count}} chamadas sem preço não incluídas",
       "tokensUnknown_one": "{{count}} chamada sem contagem de tokens excluída",
       "tokensUnknown_other": "{{count}} chamadas sem contagem de tokens excluídas",
-      "unknownCost": "No price known for these calls",
+      "unknownCost": "Sem preço conhecido para estas chamadas",
       "savedVsAlways": "{{value}} economizado ({{percent}}%) vs sempre {{model}}",
       "tokens": "Tokens",
       "in": "Entrada: {{value}}",
@@ -238,7 +238,7 @@
         "cheapest": "Política de Mais Barato",
         "model-preference": "Política de Preferência de Modelo",
         "quota-first": "Política quota-first",
-        "decision": "Política de decisão",
+        "decision": "Modelo de decisão",
         "quota-reserve": "Política de Reserva de quota"
       },
       "descriptions": {
@@ -255,7 +255,7 @@
         "semantic-intent": "Classifica o pedido por intenção semântica usando incorporações, depois restringe o conjunto de candidatos aos modelos mapeados para essa intenção. Correspondências confiantes filtram rigidamente o conjunto; correspondências ambíguas mesclam os 2 melhores conjuntos; pedidos desconhecidos passam todos os candidatos.",
         "model-preference": "Quando o cliente solicita um modelo específico (não routerly/ada), atribui uma pontuação de bónus configurável a esse modelo. Quando nenhuma preferência é expressa, a política abstém-se. A posição na lista controla o peso da preferência contra outras políticas.",
         "quota-first": "Prefere os modelos cuja ligação ainda tem quota gratuita. Ao esgotar-se, o modelo recebe a pontuação base ou só é tentado como último recurso.",
-        "decision": "Um modelo de decisão avalia cada candidato para o pedido. Se não tiver certeza ou não responder, a política não interfere.",
+        "decision": "Um modelo de decisão avalia o pedido. No modo Modelos, pontua cada candidato; no modo Intenções, reconhece a categoria e exclui os candidatos fora dela. Se estiver inseguro ou não responder, a política não atua.",
         "quota-reserve": "Mantém a última parte da quota do fornecedor para os routers prioritários. Abaixo da reserva, os outros routers tentam primeiro os modelos pay-per-use e só depois o modelo com quota; o modelo nunca é excluído e nenhum pedido é bloqueado."
       },
       "selectModel": "Selecionar modelo",
@@ -347,7 +347,16 @@
       "noExamples": "Ainda sem exemplos. Adicione frases representativas abaixo.",
       "noPolicies": "Nenhuma política de routing configurada.",
       "nonePlaceholder": "nenhum",
-      "thinkingHint": "Se ativado e o modelo de routing suportar, é usado pensamento alargado para decisões de routing mais precisas. Isto aumenta significativamente a latência."
+      "thinkingHint": "Se ativado e o modelo de routing suportar, é usado pensamento alargado para decisões de routing mais precisas. Isto aumenta significativamente a latência.",
+      "decision": {
+        "addModel": "Adicionar um modelo de decisão",
+        "modePick": "Escolha como o modelo avalia o pedido.",
+        "modelsHint": "Pontua cada candidato do router. As suas pontuações são ponderadas em conjunto com as outras políticas.",
+        "intentsModeHint": "Reconhece a categoria do pedido e mantém apenas os candidatos dessa categoria.",
+        "intentsHint": "Cada intenção agrupa frases de exemplo de uma categoria. Defina os modelos candidatos de cada intenção no separador Encaminhamento do router.",
+        "guidanceHint": "As orientações por modelo do separador Modelos também se aplicam a esta política.",
+        "minConfidenceHint": "Abaixo desta confiança, a política não atua."
+      }
     },
     "securityRules": {
       "applyTo": "Aplicar a",
@@ -521,7 +530,8 @@
         "semanticIntent": "Intenção Semântica",
         "modelPreference": "Preferência de Modelo",
         "quotaFirst": "Quota primeiro",
-        "quotaReserve": "Reserva de quota"
+        "quotaReserve": "Reserva de quota",
+        "decision": "Modelo de decisão"
       },
       "systemPrompt": "prompt do sistema",
       "responseText": "texto da resposta",
@@ -546,7 +556,7 @@
       "weight": "peso {{value}}",
       "allScores": "todas as pontuações",
       "noPolicyData": "Sem dados de política (registo pode estar corrompido ou de versão anterior)",
-      "noPolicyScores": "No policy produced scores",
+      "noPolicyScores": "Nenhuma política produziu pontuações",
       "requestGuardrailBlocked": "PROTEÇÃO DE PEDIDO BLOQUEADA",
       "requestGuardrailTriggered": "PROTEÇÃO DE PEDIDO ACIONADA",
       "responseGuardrailBlocked": "PROTEÇÃO DE RESPOSTA BLOQUEADA",
@@ -601,14 +611,14 @@
         "summaryCost": "custo do resumo",
         "cached": "cached"
       },
-      "piiMasked": "PII MASKED (reversible)",
+      "piiMasked": "PII MASCARADA (reversível)",
       "rewrite": {
         "title": "Rewrite",
-        "model": "Rewrite model",
-        "version": "Transformation version",
-        "cost": "Extra cost",
-        "verification": "Watermark verification",
-        "unavailable": "unavailable (no official detector)"
+        "model": "Modelo de reescrita",
+        "version": "Versão da transformação",
+        "cost": "Custo adicional",
+        "verification": "Verificação da marca de água",
+        "unavailable": "indisponível (sem detetor oficial)"
       },
       "fact": {
         "stream": "Streaming",
@@ -677,6 +687,24 @@
         "demoted": "despromovido",
         "priority": "Prioridade router",
         "sourceHeader": "Cabeçalho do fornecedor"
+      },
+      "decisionPolicy": {
+        "title": "Política de decisão",
+        "abstained": "Não atuou",
+        "mode": {
+          "models": "Modelos",
+          "intents": "Intenções"
+        },
+        "confidence": "Confiança / limiar",
+        "intent": "Intenção reconhecida",
+        "kept": "Modelos restantes",
+        "reason": {
+          "uncertain": "Demasiado incerto: a política não atuou.",
+          "unavailable": "O modelo de decisão não está acessível ou não respondeu a tempo.",
+          "skipped": "A política não se aplica a este pedido.",
+          "no_intent": "O pedido não corresponde a nenhuma intenção.",
+          "no_candidate": "Nenhum modelo da intenção reconhecida está ativo neste router."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1188,9 +1216,9 @@
         "systemShutdown": "Sistema – Encerramento",
         "systemUpdateAvailable": "Sistema – Atualização Disponível",
         "systemPermissionsUnsafe": "Sistema – Permissões de ficheiro inseguras",
-        "quotaThresholdReached": "Budget – Model Quota Near Limit",
-        "quotaExhausted": "Budget – Model Quota Exhausted",
-        "quotaReset": "Budget – Model Quota Reset"
+        "quotaThresholdReached": "Orçamento – Quota do modelo quase no limite",
+        "quotaExhausted": "Orçamento – Quota do modelo esgotada",
+        "quotaReset": "Orçamento – Quota do modelo reposta"
       },
       "removeChannelTooltip": "Remover canal",
       "removeChannelConfirm": "Remover canal?",
@@ -1996,12 +2024,12 @@
         "readOnly": "Pode ver estas regras mas não as pode alterar: é necessária a permissão router:write."
       },
       "embeddingModels": {
-        "heading": "Embedding models for clients",
-        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "heading": "Modelos de embedding para clientes",
+        "hint": "Modelos de embedding que os seus clientes invocam através deste router em /v1/embeddings (por exemplo, para criar uma base de dados vetorial). Nunca são usados para responder a pedidos de chat. As políticas internas escolhem o seu próprio modelo de embedding nas definições da política.",
         "badge": "Embedding",
-        "empty": "No embedding models for clients.",
-        "add": "Add embedding model",
-        "remove": "Remove embedding model"
+        "empty": "Sem modelos de embedding para clientes.",
+        "add": "Adicionar modelo de embedding",
+        "remove": "Remover modelo de embedding"
       }
     },
     "optimizer": {
@@ -2205,8 +2233,8 @@
         "removeFailed": "Erro ao remover membro"
       },
       "access": {
-        "creator": "Creator (does not restrict)",
-        "assigned": "Assigned (limits to its routers)"
+        "creator": "Criador (não restringe)",
+        "assigned": "Atribuído (limita aos seus routers)"
       }
     },
     "security": {
@@ -2227,10 +2255,10 @@
         "noneHint": "Não se aplica nenhum guardrail nem política PII neste router. As regras guardadas em Personalizado são mantidas mas não usadas."
       },
       "effective": {
-        "title": "Applies on this router",
-        "empty": "Nothing: no guardrail and no PII redaction.",
-        "loading": "Loading what applies",
-        "failed": "Could not load what applies on this router"
+        "title": "Aplica-se neste router",
+        "empty": "Nada: sem guardrail e sem redação de PII.",
+        "loading": "A carregar o que se aplica",
+        "failed": "Não foi possível carregar o que se aplica neste router"
       },
       "saveButton": "Guardar Definições de Segurança",
       "saved": "Guardado!",
@@ -2329,48 +2357,48 @@
       "noPolicies": "Nenhuma política"
     },
     "rewrite": {
-      "title": "Response rewrite",
+      "title": "Reescrita da resposta",
       "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
-      "noPermission": "You don't have permission to view the response rewrite.",
-      "model": "Rewrite model",
-      "noModel": "Choose a model",
+      "noPermission": "Não tem permissão para ver a reescrita da resposta.",
+      "model": "Modelo de reescrita",
+      "noModel": "Escolha um modelo",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
+      "privacy": "Privacidade: o texto da resposta (já limpo pelas regras de PII) é enviado ao modelo de reescrita. Com um modelo remoto, sai da sua infraestrutura. Verifique os termos de utilização do fornecedor e as suas obrigações de transparência (Regulamento IA da UE) antes de publicar texto reescrito.",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",
         "medium": "Medium",
         "strong": "Strong"
       },
-      "timeout": "Timeout (ms)",
-      "maxInput": "Longest answer to rewrite (characters)",
-      "maxOutput": "Longest rewrite accepted (characters)",
-      "maxCost": "Extra cost cap per rewrite (USD)",
-      "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
-      "streamMaxChars": "Streaming: characters held before the rewrite",
-      "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
+      "timeout": "Tempo limite (ms)",
+      "maxInput": "Resposta mais longa a reescrever (caracteres)",
+      "maxOutput": "Reescrita mais longa aceite (caracteres)",
+      "maxCost": "Limite de custo extra por reescrita (USD)",
+      "maxCostHint": "Vazio: sem limite. Uma reescrita que possa custar mais é ignorada.",
+      "streamMaxChars": "Streaming: caracteres retidos antes da reescrita",
+      "streamTimeout": "Streaming: tempo permitido para recolher a resposta (ms)",
       "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
       "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
       "errors": {
-        "loadFailed": "Failed to load models",
-        "saveFailed": "Error saving rewrite",
-        "modelRequired": "Pick a rewrite model.",
-        "invalidNumber": "Enter a positive number."
+        "loadFailed": "Falha ao carregar os modelos",
+        "saveFailed": "Erro ao guardar a reescrita",
+        "modelRequired": "Escolha um modelo de reescrita.",
+        "invalidNumber": "Introduza um número positivo."
       },
-      "defaultValue": "Default: {{value}}.",
-      "intensityHint": "How much the wording changes.",
-      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
-      "maxInputHint": "Longer answers are delivered as they are.",
-      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
-      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
-      "streamTimeoutHint": "Over it, the original is delivered.",
+      "defaultValue": "Predefinição: {{value}}.",
+      "intensityHint": "Quanto a formulação muda.",
+      "timeoutHint": "Tempo permitido para uma reescrita; ultrapassado esse tempo, é entregue o original.",
+      "maxInputHint": "Respostas mais longas são entregues como estão.",
+      "maxOutputHint": "Uma reescrita mais longa é descartada e é entregue o original.",
+      "streamMaxCharsHint": "Texto da resposta retido antes de começar a reescrita.",
+      "streamTimeoutHint": "Ultrapassado esse tempo, é entregue o original.",
       "policies": {
         "answer": {
-          "title": "Rewrite the answer",
-          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+          "title": "Reescrever a resposta",
+          "description": "Reescreve a resposta final em texto com o modelo abaixo. Desativado: as respostas são entregues como estão, sem chamada extra e sem custo extra."
         }
       },
       "groups": {
@@ -2544,14 +2572,14 @@
       "addModel": "Adicionar modelo",
       "discover": "Descobrir modelos",
       "orphans": "Modelos sem ligação ({{count}})",
-      "search": "Filter connections and models…",
-      "searchClear": "Clear filter",
-      "noMatch": "No connection or model matches the filter.",
-      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog"
+      "search": "Filtrar ligações e modelos…",
+      "searchClear": "Limpar filtro",
+      "noMatch": "Nenhuma ligação ou modelo corresponde ao filtro.",
+      "loadFailed": "Não foi possível carregar os modelos ou o estado de saúde; a árvore pode estar incompleta.",
+      "importFromCatalog": "Importar do catálogo"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Ligação não encontrada."
     }
   },
   "models": {
@@ -2613,29 +2641,29 @@
         "range": "{{start}}–{{end}} de {{count}}"
       },
       "import": {
-        "importTitle": "Import into {{label}}",
-        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to Connections",
+        "importTitle": "Importar para {{label}}",
+        "importSubtitle": "Escolhe os modelos {{provider}} a adicionar a esta ligação. Ficas aqui após a importação.",
+        "backToConnections": "Voltar às ligações",
         "selected": "{{count}} selected",
-        "importSelected": "Import selected",
+        "importSelected": "Importar selecionados",
         "clearSelection": "Clear",
-        "selectPage": "Select the models of this page",
+        "selectPage": "Selecionar os modelos desta página",
         "selectRow": "Select {{id}}",
         "importing": "Importing…",
-        "imported": "{{count}} models imported into {{label}}.",
-        "importedNone": "No model imported.",
+        "imported": "{{count}} modelos importados para {{label}}.",
+        "importedNone": "Nenhum modelo importado.",
         "skipped": "Skipped: {{list}}",
-        "importFailed": "Import failed: {{error}}",
+        "importFailed": "Falha na importação: {{error}}",
         "skipReason": {
-          "not_in_catalog": "not in the catalog",
-          "id_taken": "id already used",
-          "already_present": "already on this connection"
+          "not_in_catalog": "não está no catálogo",
+          "id_taken": "id já utilizado",
+          "already_present": "já existe nesta ligação"
         },
-        "connectionNotFound": "Connection not found.",
-        "present": "Already imported",
-        "enableNow": "Enable right away",
-        "goToModels": "Go to the models of this connection",
-        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
+        "connectionNotFound": "Ligação não encontrada.",
+        "present": "Já importado",
+        "enableNow": "Ativar de imediato",
+        "goToModels": "Ir para os modelos desta ligação",
+        "readOnly": "Só de leitura: a importação requer permissão para gerir ligações e escrever modelos."
       }
     },
     "form": {
@@ -2711,7 +2739,7 @@
         "decisionModelHint": "Este modelo responde a perguntas com opções predefinidas (não gera texto). Não pode servir pedidos de chat e está excluído das listas de modelos para chat.",
         "notDeclared": "Não declarada",
         "source": "Source",
-        "sourceUndeclared": "Source not declared",
+        "sourceUndeclared": "Origem não declarada",
         "yes": "Sim",
         "no": "Não",
         "catalog": "Catálogo",
@@ -2791,25 +2819,25 @@
         "metric": "Métrica",
         "type": "Tipo",
         "addLimit": "Adicionar limite",
-        "windowSession": "Session (hours from first use)",
-        "windowDays": "N days from a start date",
-        "sessionHours": "Session length (hours)",
-        "periodDays": "Days / start date",
-        "anchorDate": "First period starts",
+        "windowSession": "Sessão (horas desde a primeira utilização)",
+        "windowDays": "N dias a partir de uma data de início",
+        "sessionHours": "Duração da sessão (horas)",
+        "periodDays": "Dias / data de início",
+        "anchorDate": "Início do primeiro período",
         "status": {
           "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
-          "resetsAt": "Resets at",
+          "resetsAt": "Reinicia às",
           "source": "Source",
-          "source_estimated": "Estimated by Routerly",
-          "source_provider": "Read from provider"
+          "source_estimated": "Estimado pelo Routerly",
+          "source_provider": "Lido do fornecedor"
         },
-        "providerUnits": "Provider units",
-        "unitsPerCall": "Units per call",
-        "globalScope": "Shared by all routers (provider quota)",
-        "global": "all routers",
-        "providerWindow": "Provider window (real data)",
+        "providerUnits": "Unidades do fornecedor",
+        "unitsPerCall": "Unidades por chamada",
+        "globalScope": "Partilhado por todos os routers (quota do fornecedor)",
+        "global": "todos os routers",
+        "providerWindow": "Janela do fornecedor (dados reais)",
         "reference": "Source"
       },
       "providerLabels": {
@@ -2822,7 +2850,7 @@
     },
     "page": {
       "title": "Modelos",
-      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
+      "subtitle": "Seleciona modelos de qualquer fornecedor e altera-os em conjunto. Adiciona, edita, clona e elimina um modelo individual a partir da página do respetivo fornecedor.",
       "noPermission": "Não tem permissão para ver os modelos.",
       "tabs": {
         "models": "Modelos",
@@ -3382,7 +3410,7 @@
         "totalCalls": "Total de Chamadas",
         "completionCalls": "Chamadas de Conclusão",
         "routerCalls": "Chamadas de Router",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Chamadas de decisão da política de encaminhamento (llm, semantic-intent), não pedidos encaminhados",
         "guardrailCalls": "Chamadas de Proteção",
         "blockedCalls": "Chamadas Bloqueadas",
         "errors": "Erros"
@@ -3406,8 +3434,8 @@
       "recentCalls": {
         "title": "Chamadas Recentes",
         "pendingFallbacks": "Then: {{models}}",
-        "pendingSummaryCached": "Compactor summary from cache",
-        "pendingSummaryComputed": "Compactor summary computed"
+        "pendingSummaryCached": "Resumo do compactor a partir da cache",
+        "pendingSummaryComputed": "Resumo do compactor calculado"
       },
       "pagination": {
         "previous": "Anterior",
@@ -3506,8 +3534,8 @@
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "clientAborted": "Client disconnected",
-      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
+      "clientAborted": "Cliente desligado",
+      "clientAbortedHint": "O cliente fechou a ligação antes de o stream terminar. A chamada ao fornecedor foi concluída e é cobrada.",
       "uncorrelated": "Sem correlação",
       "uncorrelatedHint": "Este evento não tem id de rastreio, por isso é mostrado sozinho e nunca combinado com outro pedido.",
       "unknownCost": "Custo desconhecido",
@@ -3530,17 +3558,17 @@
     "live": {
       "live": "Live",
       "paused": "Paused",
-      "hint": "Requests still being served appear first and update as each step happens.",
-      "inProgress": "In progress",
+      "hint": "Os pedidos ainda em processamento aparecem primeiro e são atualizados à medida que cada passo acontece.",
+      "inProgress": "Em curso",
       "detail": "Details",
-      "noSteps": "No steps recorded yet.",
+      "noSteps": "Ainda não há passos registados.",
       "stage": {
         "routing": "Routing",
-        "attempt": "Attempt {{n}} sent",
-        "streaming": "Attempt {{n}} answering",
-        "retrying": "Trying the next model",
+        "attempt": "Tentativa {{n}} enviada",
+        "streaming": "Tentativa {{n}} a responder",
+        "retrying": "A tentar o modelo seguinte",
         "completing": "Completing",
-        "guardrail": "Checking guardrails",
+        "guardrail": "A verificar guardrails",
         "working": "Working"
       }
     }
@@ -4179,8 +4207,7 @@
       "thresholds": "Limiares de tokens",
       "output": "Limite de tokens de saída",
       "client": "Valores já enviados pelo cliente"
-    },
-    "hint": "Deixa o router definir esforço, máximo de tokens de saída e verbosidade de cada pedido, com base na complexidade estimada. Desativada por defeito: desligada, a chamada ao fornecedor não muda."
+    }
   },
   "privacy": {
     "title": "Privacidade",
@@ -4214,19 +4241,19 @@
       "regionPlaceholder": "ex. eu, us, eu-west-1",
       "referencePlaceholder": "URL ou nota (nunca um segredo)",
       "expiresPlaceholder": "padrão: 365 dias após verificação",
-      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
-      "verifiedAtHint": "The day you checked this claim.",
-      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
-      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
-      "expiresDefault": "Default: 365 days after verification."
+      "sourceHint": "Verificado: confirmaste nos termos do fornecedor ou no teu contrato. Operador: definição ou declaração tua.",
+      "verifiedAtHint": "O dia em que verificaste esta declaração.",
+      "expiresHint": "Deixa vazio para usar o predefinido: válido 365 dias após a data de verificação. Após isso, a declaração conta como desconhecida.",
+      "referenceHint": "De onde vem a declaração: um URL ou uma nota curta. Nunca um segredo.",
+      "expiresDefault": "Predefinido: 365 dias após a verificação."
     },
     "metadata": {
       "hint": "O que o fornecedor compromete para esta ligação. Uma propriedade não definida é desconhecida e nunca satisfaz um requisito.",
       "inherited": "Herdado da ligação: {{value}}",
       "inheritedNone": "Não declarado na ligação (desconhecido)",
       "ownHint": "Declarar um valor aqui substitui a ligação para este modelo.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
-      "inheritedOverride": "Overrides the connection ({{value}})"
+      "usedBy": "Estas declarações são verificadas face aos requisitos de privacidade de cada router que usa este modelo (router, separador Routing). Sem uma declaração definida, o modelo é excluído sempre que um router o exija.",
+      "inheritedOverride": "Substitui a ligação ({{value}})"
     },
     "errors": {
       "invalid": "Corrija os erros nos metadados de privacidade antes de guardar.",
@@ -4318,14 +4345,14 @@
       "call": "Chamada"
     },
     "effects": {
-      "title": "Effect on routers",
-      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
-      "notUsed": "Not used by any router with requirements.",
-      "eligible": "satisfies the requirements",
-      "excluded": "is excluded",
-      "open": "Open Routing tab",
-      "loadFailed": "Could not load the effect on routers."
+      "title": "Efeito nos routers",
+      "hint": "Routers com requisitos de privacidade e como avaliam esta declaração (versão guardada).",
+      "none": "Ainda nenhum router tem requisitos de privacidade. Define-os no separador Routing do router.",
+      "notUsed": "Não é usado por nenhum router com requisitos.",
+      "eligible": "cumpre os requisitos",
+      "excluded": "é excluído",
+      "open": "Abrir separador Routing",
+      "loadFailed": "Não foi possível carregar o efeito nos routers."
     }
   },
   "permissionPicker": {

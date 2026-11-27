@@ -164,11 +164,11 @@
       "routed": "Reititetty: {{value}}",
       "saved": "Säästetty: {{value}}",
       "usdThisPeriod": "USD tällä jaksolla",
-      "unpriced_one": "{{count}} call without a price not included",
-      "unpriced_other": "{{count}} calls without a price not included",
+      "unpriced_one": "{{count}} kutsu ilman hintaa, ei laskettu mukaan",
+      "unpriced_other": "{{count}} kutsua ilman hintaa, ei laskettu mukaan",
       "tokensUnknown_one": "{{count}} kutsua ilman token-määrää ei ole mukana",
       "tokensUnknown_other": "{{count}} kutsua ilman token-määrää ei ole mukana",
-      "unknownCost": "No price known for these calls",
+      "unknownCost": "Näiden kutsujen hintaa ei tunneta",
       "savedVsAlways": "{{value}} säästetty ({{percent}} %) vs. aina {{model}}",
       "tokens": "Tokenit",
       "in": "Sisään: {{value}}",
@@ -238,7 +238,7 @@
         "cheapest": "Halvin-käytäntö",
         "model-preference": "Mallimieltymyskäytäntö",
         "quota-first": "Quota-first-käytäntö",
-        "decision": "Päätöskäytäntö",
+        "decision": "Päätösmalli",
         "quota-reserve": "Kiintiövarauspolitiikka"
       },
       "descriptions": {
@@ -255,7 +255,7 @@
         "semantic-intent": "Luokittelee pyynnön semanttisen aikomuksen perusteella upotuksia käyttäen ja rajoittaa ehdokasjoukon tähän aikomukseen kartoitettuihin malleihin. Varmat osumat suodattavat joukon kovin; epäselvät osumat yhdistävät kaksi parasta joukkoa; tuntemattomat pyynnöt läpäisevät kaikki ehdokkaat.",
         "model-preference": "Kun asiakas pyytää tiettyä mallia (ei routerly/ada), myöntää sille säädettävän lisäpisteen. Kun mieltymystä ei ilmaista, käytäntö pidättyy. Sijainti listassa määrittää, kuinka paljon mieltymys painaa muihin käytäntöihin verrattuna.",
         "quota-first": "Suosii malleja, joiden yhteydellä on vielä ilmaista kiintiötä. Kun se loppuu, malli saa peruspistemäärän tai sitä kokeillaan vain viimeisenä keinona.",
-        "decision": "Päätösmalli pisteyttää jokaisen ehdokkaan pyynnön perusteella. Jos se on epävarma tai ei vastaa, käytäntö ei puutu valintaan.",
+        "decision": "Päätösmalli arvioi pyynnön. Models-tilassa se pisteyttää jokaisen ehdokkaan; Intents-tilassa se tunnistaa kategorian ja sulkee pois sen ulkopuoliset ehdokkaat. Jos se on epävarma tai ei vastaa, käytäntö ei toimi.",
         "quota-reserve": "Varaa palveluntarjoajan kiintiön viimeisen osan prioriteettireitittimille. Varauksen alapuolella muut reitittimet kokeilevat ensin pay-per-use-malleja ja vasta niiden jälkeen kiintiöpohjaista mallia; mallia ei koskaan suljeta pois eikä yhtään pyyntöä estetä."
       },
       "selectModel": "Valitse malli",
@@ -347,7 +347,16 @@
       "noExamples": "Ei vielä esimerkkejä. Lisää alla edustavia lauseita.",
       "noPolicies": "Ei reitityskäytäntöjä määritelty.",
       "nonePlaceholder": "ei mitään",
-      "thinkingHint": "Jos otettu käyttöön ja reititysmalli tukee sitä, käytetään laajennettua ajattelua tarkempien reitityspäätösten tekemiseksi. Tämä lisää viivettä merkittävästi."
+      "thinkingHint": "Jos otettu käyttöön ja reititysmalli tukee sitä, käytetään laajennettua ajattelua tarkempien reitityspäätösten tekemiseksi. Tämä lisää viivettä merkittävästi.",
+      "decision": {
+        "addModel": "Lisää päätösmalli",
+        "modePick": "Valitse, miten malli arvioi pyynnön.",
+        "modelsHint": "Se pisteyttää reitittimen jokaisen ehdokkaan. Sen pisteet vaikuttavat yhdessä muiden käytäntöjen kanssa.",
+        "intentsModeHint": "Se tunnistaa pyynnön kategorian ja säilyttää vain kyseisen kategorian ehdokkaat.",
+        "intentsHint": "Jokainen intentio ryhmittelee yhden kategorian esimerkkilauseet. Aseta kunkin intention ehdokasmallit reitittimen Routing-välilehdellä.",
+        "guidanceHint": "Models-välilehden mallikohtainen ohjeistus koskee myös tätä käytäntöä.",
+        "minConfidenceHint": "Tämän varmuuden alapuolella käytäntö ei toimi."
+      }
     },
     "securityRules": {
       "applyTo": "Kohdistetaan",
@@ -521,7 +530,8 @@
         "semanticIntent": "Semanttinen aikomus",
         "modelPreference": "Mallimieltymys",
         "quotaFirst": "Kiintiö ensin",
-        "quotaReserve": "Kiintiövaraus"
+        "quotaReserve": "Kiintiövaraus",
+        "decision": "Päätösmalli"
       },
       "systemPrompt": "järjestelmäkehote",
       "responseText": "vastausteksti",
@@ -546,7 +556,7 @@
       "weight": "paino {{value}}",
       "allScores": "kaikki pisteet",
       "noPolicyData": "Ei käytäntötietoja (tallenne voi olla vioittunut tai vanhemmasta versiosta)",
-      "noPolicyScores": "No policy produced scores",
+      "noPolicyScores": "Mikään käytäntö ei tuottanut pisteitä",
       "requestGuardrailBlocked": "PYYNNÖN SUOJAKAIDE ESTI",
       "requestGuardrailTriggered": "PYYNNÖN SUOJAKAIDE LAUKESI",
       "responseGuardrailBlocked": "VASTAUKSEN SUOJAKAIDE ESTI",
@@ -601,14 +611,14 @@
         "summaryCost": "yhteenvetokustannus",
         "cached": "cached"
       },
-      "piiMasked": "PII MASKED (reversible)",
+      "piiMasked": "PII MASKOITU (palautettavissa)",
       "rewrite": {
         "title": "Rewrite",
-        "model": "Rewrite model",
-        "version": "Transformation version",
-        "cost": "Extra cost",
-        "verification": "Watermark verification",
-        "unavailable": "unavailable (no official detector)"
+        "model": "Uudelleenkirjoitusmalli",
+        "version": "Muunnoksen versio",
+        "cost": "Lisäkustannus",
+        "verification": "Vesileiman varmennus",
+        "unavailable": "ei saatavilla (ei virallista tunnistinta)"
       },
       "fact": {
         "stream": "Suoratoisto",
@@ -677,6 +687,24 @@
         "demoted": "siirretty viimeiseksi",
         "priority": "Prioriteettireititin",
         "sourceHeader": "Tarjoajan otsikko"
+      },
+      "decisionPolicy": {
+        "title": "Päätöskäytäntö",
+        "abstained": "Ei toiminut",
+        "mode": {
+          "models": "Models",
+          "intents": "Intents"
+        },
+        "confidence": "Varmuus / kynnys",
+        "intent": "Tunnistettu intentio",
+        "kept": "Jäljelle jääneet mallit",
+        "reason": {
+          "uncertain": "Liian epävarma: käytäntö ei toiminut.",
+          "unavailable": "Päätösmalli ei ole tavoitettavissa tai ei vastannut ajoissa.",
+          "skipped": "Käytäntö ei koske tätä pyyntöä.",
+          "no_intent": "Pyyntö ei sovi mihinkään intentioon.",
+          "no_candidate": "Yksikään tunnistetun intention malli ei ole aktiivinen tässä reitittimessä."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1188,9 +1216,9 @@
         "systemShutdown": "Järjestelmä – Sammutus",
         "systemUpdateAvailable": "Järjestelmä – Päivitys saatavilla",
         "systemPermissionsUnsafe": "Järjestelmä – turvattomat tiedosto-oikeudet",
-        "quotaThresholdReached": "Budget – Model Quota Near Limit",
-        "quotaExhausted": "Budget – Model Quota Exhausted",
-        "quotaReset": "Budget – Model Quota Reset"
+        "quotaThresholdReached": "Budjetti – Mallin kiintiö lähellä rajaa",
+        "quotaExhausted": "Budjetti – Mallin kiintiö käytetty loppuun",
+        "quotaReset": "Budjetti – Mallin kiintiö nollattu"
       },
       "removeChannelTooltip": "Poista kanava",
       "removeChannelConfirm": "Poistetaanko kanava?",
@@ -1729,7 +1757,7 @@
       "tokenCount": "1 tunnus",
       "tokenCount_other": "{{count}} tokenia",
       "editRouter": "Muokkaa reititintä",
-      "connectRouter": "How to connect",
+      "connectRouter": "Näin yhdistät",
       "deleteRouter": "Poista reititin",
       "deleteConfirm": "Poistetaanko tämä reititin?",
       "errors": {
@@ -1996,12 +2024,12 @@
         "readOnly": "Voit katsella näitä sääntöjä, mutta et muuttaa niitä: se vaatii router:write-oikeuden."
       },
       "embeddingModels": {
-        "heading": "Embedding models for clients",
-        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "heading": "Asiakkaiden upotusmallit",
+        "hint": "Upotusmallit, joita asiakkaasi kutsuvat tämän reitittimen kautta polulla /v1/embeddings (esimerkiksi vektoritietokannan rakentamiseen). Niitä ei koskaan käytetä chat-pyyntöjen vastaamiseen. Sisäiset käytännöt valitsevat omat upotusmallinsa käytännön asetuksissa.",
         "badge": "Embedding",
-        "empty": "No embedding models for clients.",
-        "add": "Add embedding model",
-        "remove": "Remove embedding model"
+        "empty": "Ei asiakkaiden upotusmalleja.",
+        "add": "Lisää upotusmalli",
+        "remove": "Poista upotusmalli"
       }
     },
     "optimizer": {
@@ -2205,8 +2233,8 @@
         "removeFailed": "Virhe poistettaessa jäsentä"
       },
       "access": {
-        "creator": "Creator (does not restrict)",
-        "assigned": "Assigned (limits to its routers)"
+        "creator": "Luoja (ei rajoita)",
+        "assigned": "Määritetty (rajoittuu sen reitittimiin)"
       }
     },
     "security": {
@@ -2227,10 +2255,10 @@
         "noneHint": "Tälle reitittimelle ei sovelleta guardrail- tai PII-käytäntöä. Customiin tallennetut säännöt säilyvät, mutta niitä ei käytetä."
       },
       "effective": {
-        "title": "Applies on this router",
-        "empty": "Nothing: no guardrail and no PII redaction.",
-        "loading": "Loading what applies",
-        "failed": "Could not load what applies on this router"
+        "title": "Voimassa tässä reitittimessä",
+        "empty": "Ei mitään: ei suojakaidetta eikä PII-poistoa.",
+        "loading": "Ladataan voimassa olevia asetuksia",
+        "failed": "Tässä reitittimessä voimassa olevia asetuksia ei voitu ladata"
       },
       "saveButton": "Tallenna turvallisuusasetukset",
       "saved": "Tallennettu!",
@@ -2329,48 +2357,48 @@
       "noPolicies": "Ei käytäntöjä"
     },
     "rewrite": {
-      "title": "Response rewrite",
+      "title": "Vastauksen uudelleenkirjoitus",
       "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
-      "noPermission": "You don't have permission to view the response rewrite.",
-      "model": "Rewrite model",
-      "noModel": "Choose a model",
+      "noPermission": "Sinulla ei ole oikeutta tarkastella vastauksen uudelleenkirjoitusta.",
+      "model": "Uudelleenkirjoitusmalli",
+      "noModel": "Valitse malli",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
+      "privacy": "Tietosuoja: vastauksen teksti (jo PII-säännöillä puhdistettu) lähetetään uudelleenkirjoitusmallille. Etämallin kanssa se poistuu infrastruktuuristasi. Tarkista palveluntarjoajan käyttöehdot ja läpinäkyvyysvelvoitteesi (EU AI Act) ennen uudelleenkirjoitetun tekstin julkaisemista.",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",
         "medium": "Medium",
         "strong": "Strong"
       },
-      "timeout": "Timeout (ms)",
-      "maxInput": "Longest answer to rewrite (characters)",
-      "maxOutput": "Longest rewrite accepted (characters)",
-      "maxCost": "Extra cost cap per rewrite (USD)",
-      "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
-      "streamMaxChars": "Streaming: characters held before the rewrite",
-      "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
+      "timeout": "Aikakatkaisu (ms)",
+      "maxInput": "Pisin uudelleenkirjoitettava vastaus (merkkiä)",
+      "maxOutput": "Pisin hyväksytty uudelleenkirjoitus (merkkiä)",
+      "maxCost": "Lisäkustannusten yläraja per uudelleenkirjoitus (USD)",
+      "maxCostHint": "Tyhjä: ei ylärajaa. Uudelleenkirjoitus, joka voisi maksaa enemmän, ohitetaan.",
+      "streamMaxChars": "Suoratoisto: merkkiä pidetään ennen uudelleenkirjoitusta",
+      "streamTimeout": "Suoratoisto: vastauksen keräämiseen käytettävä aika (ms)",
       "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
       "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
       "errors": {
-        "loadFailed": "Failed to load models",
-        "saveFailed": "Error saving rewrite",
-        "modelRequired": "Pick a rewrite model.",
-        "invalidNumber": "Enter a positive number."
+        "loadFailed": "Mallien lataus epäonnistui",
+        "saveFailed": "Virhe uudelleenkirjoituksen tallennuksessa",
+        "modelRequired": "Valitse uudelleenkirjoitusmalli.",
+        "invalidNumber": "Anna positiivinen luku."
       },
-      "defaultValue": "Default: {{value}}.",
-      "intensityHint": "How much the wording changes.",
-      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
-      "maxInputHint": "Longer answers are delivered as they are.",
-      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
-      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
-      "streamTimeoutHint": "Over it, the original is delivered.",
+      "defaultValue": "Oletus: {{value}}.",
+      "intensityHint": "Kuinka paljon sanamuoto muuttuu.",
+      "timeoutHint": "Yhden uudelleenkirjoituksen sallittu aika; ylityttyä alkuperäinen toimitetaan.",
+      "maxInputHint": "Pidemmät vastaukset toimitetaan sellaisenaan.",
+      "maxOutputHint": "Pidempi uudelleenkirjoitus hylätään ja alkuperäinen toimitetaan.",
+      "streamMaxCharsHint": "Vastausteksti, joka pidetään ennen uudelleenkirjoituksen alkua.",
+      "streamTimeoutHint": "Ylityttyä alkuperäinen toimitetaan.",
       "policies": {
         "answer": {
-          "title": "Rewrite the answer",
-          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+          "title": "Kirjoita vastaus uudelleen",
+          "description": "Kirjoittaa lopullisen tekstivastauksen uudelleen alla olevalla mallilla. Pois: vastaukset toimitetaan sellaisenaan, ilman lisäkutsua ja lisäkustannuksia."
         }
       },
       "groups": {
@@ -2544,14 +2572,14 @@
       "addModel": "Lisää malli",
       "discover": "Etsi malleja",
       "orphans": "Mallit ilman yhteyttä ({{count}})",
-      "search": "Filter connections and models…",
-      "searchClear": "Clear filter",
-      "noMatch": "No connection or model matches the filter.",
-      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog"
+      "search": "Suodata yhteyksiä ja malleja…",
+      "searchClear": "Tyhjennä suodatin",
+      "noMatch": "Mikään yhteys tai malli ei vastaa suodatinta.",
+      "loadFailed": "Malleja tai tilaa ei voitu ladata; puu voi olla puutteellinen.",
+      "importFromCatalog": "Tuo luettelosta"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Yhteyttä ei löytynyt."
     }
   },
   "models": {
@@ -2613,29 +2641,29 @@
         "range": "{{start}}–{{end}} / {{count}}"
       },
       "import": {
-        "importTitle": "Import into {{label}}",
-        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to Connections",
+        "importTitle": "Tuo kohteeseen {{label}}",
+        "importSubtitle": "Valitse {{provider}}-mallit, jotka lisätään tähän yhteyteen. Pysyt täällä tuonnin jälkeen.",
+        "backToConnections": "Takaisin Yhteyksiin",
         "selected": "{{count}} selected",
-        "importSelected": "Import selected",
+        "importSelected": "Tuo valitut",
         "clearSelection": "Clear",
-        "selectPage": "Select the models of this page",
+        "selectPage": "Valitse tämän sivun mallit",
         "selectRow": "Select {{id}}",
         "importing": "Importing…",
-        "imported": "{{count}} models imported into {{label}}.",
-        "importedNone": "No model imported.",
+        "imported": "{{count}} mallia tuotu kohteeseen {{label}}.",
+        "importedNone": "Mallia ei tuotu.",
         "skipped": "Skipped: {{list}}",
-        "importFailed": "Import failed: {{error}}",
+        "importFailed": "Tuonti epäonnistui: {{error}}",
         "skipReason": {
-          "not_in_catalog": "not in the catalog",
-          "id_taken": "id already used",
-          "already_present": "already on this connection"
+          "not_in_catalog": "ei luettelossa",
+          "id_taken": "tunnus on jo käytössä",
+          "already_present": "jo tässä yhteydessä"
         },
-        "connectionNotFound": "Connection not found.",
-        "present": "Already imported",
-        "enableNow": "Enable right away",
-        "goToModels": "Go to the models of this connection",
-        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
+        "connectionNotFound": "Yhteyttä ei löytynyt.",
+        "present": "Jo tuotu",
+        "enableNow": "Ota heti käyttöön",
+        "goToModels": "Siirry tämän yhteyden malleihin",
+        "readOnly": "Vain luku: tuonti vaatii oikeuden hallita yhteyksiä ja kirjoittaa malleja."
       }
     },
     "form": {
@@ -2711,7 +2739,7 @@
         "decisionModelHint": "Tämä malli vastaa kysymyksiin ennalta määritellyillä vaihtoehdoilla (se ei generoi tekstiä). Se ei voi palvella chat-pyyntöjä ja se on poissuljettu chat-mallilistauksista.",
         "notDeclared": "Ei ilmoitettu",
         "source": "Source",
-        "sourceUndeclared": "Source not declared",
+        "sourceUndeclared": "Lähdettä ei ilmoitettu",
         "yes": "Kyllä",
         "no": "Ei",
         "catalog": "Luettelo",
@@ -2791,25 +2819,25 @@
         "metric": "Mittari",
         "type": "Tyyppi",
         "addLimit": "Lisää raja",
-        "windowSession": "Session (hours from first use)",
-        "windowDays": "N days from a start date",
-        "sessionHours": "Session length (hours)",
-        "periodDays": "Days / start date",
-        "anchorDate": "First period starts",
+        "windowSession": "Istunto (tuntia ensimmäisestä käytöstä)",
+        "windowDays": "N päivää alkamispäivästä",
+        "sessionHours": "Istunnon pituus (tuntia)",
+        "periodDays": "Päivät / alkamispäivä",
+        "anchorDate": "Ensimmäinen jakso alkaa",
         "status": {
           "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
-          "resetsAt": "Resets at",
+          "resetsAt": "Nollautuu",
           "source": "Source",
-          "source_estimated": "Estimated by Routerly",
-          "source_provider": "Read from provider"
+          "source_estimated": "Routerly arvioi",
+          "source_provider": "Luettu tarjoajalta"
         },
-        "providerUnits": "Provider units",
-        "unitsPerCall": "Units per call",
-        "globalScope": "Shared by all routers (provider quota)",
-        "global": "all routers",
-        "providerWindow": "Provider window (real data)",
+        "providerUnits": "Tarjoajan yksiköt",
+        "unitsPerCall": "Yksikköä per kutsu",
+        "globalScope": "Jaettu kaikkien reitittimien kesken (tarjoajan kiintiö)",
+        "global": "kaikki reitittimet",
+        "providerWindow": "Tarjoajan ikkuna (todellinen data)",
         "reference": "Source"
       },
       "providerLabels": {
@@ -2822,7 +2850,7 @@
     },
     "page": {
       "title": "Mallit",
-      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
+      "subtitle": "Valitse malleja mistä tahansa tarjoajasta ja muuta niitä yhdessä. Lisää, muokkaa, kloonaa ja poista yksittäinen malli sen tarjoajasivulta.",
       "noPermission": "Sinulla ei ole oikeuksia tarkastella malleja.",
       "tabs": {
         "models": "Mallit",
@@ -3382,7 +3410,7 @@
         "totalCalls": "Kutsuja yhteensä",
         "completionCalls": "Täydennyskutsut",
         "routerCalls": "Reitityskutsut",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Reitityskäytännön päätöskutsut (llm, semantic-intent), ei reititettyjä pyyntöjä",
         "guardrailCalls": "Suojakaidekutsut",
         "blockedCalls": "Estetyt kutsut",
         "errors": "Virheet"
@@ -3406,8 +3434,8 @@
       "recentCalls": {
         "title": "Viimeisimmät kutsut",
         "pendingFallbacks": "Then: {{models}}",
-        "pendingSummaryCached": "Compactor summary from cache",
-        "pendingSummaryComputed": "Compactor summary computed"
+        "pendingSummaryCached": "Tiivistäjäyhteenveto välimuistista",
+        "pendingSummaryComputed": "Tiivistäjäyhteenveto laskettu"
       },
       "pagination": {
         "previous": "Edellinen",
@@ -3506,8 +3534,8 @@
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "clientAborted": "Client disconnected",
-      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
+      "clientAborted": "Asiakas katkaisi yhteyden",
+      "clientAbortedHint": "Asiakas katkaisi yhteyden ennen virran päättymistä. Tarjoajakutsu suoritettiin loppuun ja veloitetaan.",
       "uncorrelated": "Ei korreloitu",
       "uncorrelatedHint": "Tämä tapahtuma ei sisällä jälkitunnusta, joten se näytetään yksinään eikä sitä koskaan yhdistetä toiseen pyyntöön.",
       "unknownCost": "Kustannus tuntematon",
@@ -3530,17 +3558,17 @@
     "live": {
       "live": "Live",
       "paused": "Paused",
-      "hint": "Requests still being served appear first and update as each step happens.",
-      "inProgress": "In progress",
+      "hint": "Palveltavana olevat pyynnöt näkyvät ensin ja päivittyvät jokaisen vaiheen kohdalla.",
+      "inProgress": "Käynnissä",
       "detail": "Details",
-      "noSteps": "No steps recorded yet.",
+      "noSteps": "Ei vielä kirjattuja vaiheita.",
       "stage": {
         "routing": "Routing",
-        "attempt": "Attempt {{n}} sent",
-        "streaming": "Attempt {{n}} answering",
-        "retrying": "Trying the next model",
+        "attempt": "Yritys {{n}} lähetetty",
+        "streaming": "Yritys {{n}} vastaa",
+        "retrying": "Kokeillaan seuraavaa mallia",
         "completing": "Completing",
-        "guardrail": "Checking guardrails",
+        "guardrail": "Tarkistetaan suojakaiteita",
         "working": "Working"
       }
     }
@@ -4179,8 +4207,7 @@
       "thresholds": "Tokenkynnykset",
       "output": "Ulostulotokenien raja",
       "client": "Asiakkaan jo lähettämät arvot"
-    },
-    "hint": "Anna reitittimen asettaa ponnistelun määrä, max-lähtötunnukset ja laajuus jokaiselle pyynnölle oletetun monimutkaisuuden perusteella. Oletuksena pois päältä: pois päältä ollessa ylöspäin menevä kutsu ei muutu."
+    }
   },
   "privacy": {
     "title": "Tietosuoja",
@@ -4214,19 +4241,19 @@
       "regionPlaceholder": "esim. eu, us, eu-west-1",
       "referencePlaceholder": "URL tai merkintä (ei koskaan salasana)",
       "expiresPlaceholder": "oletus: 365 päivää vahvistuksesta",
-      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
-      "verifiedAtHint": "The day you checked this claim.",
-      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
-      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
-      "expiresDefault": "Default: 365 days after verification."
+      "sourceHint": "Vahvistettu: tarkistit sen tarjoajan ehtoja tai sopimustasi vasten. Operaattori: oma asetuksesi tai väitteesi.",
+      "verifiedAtHint": "Päivä, jolloin tarkistit tämän väitteen.",
+      "expiresHint": "Jätä tyhjäksi oletukseksi: voimassa 365 päivää vahvistuspäivästä. Sen jälkeen väite katsotaan tuntemattomaksi.",
+      "referenceHint": "Mistä väite on peräisin: URL-osoite tai lyhyt muistiinpano. Ei koskaan salaisuus.",
+      "expiresDefault": "Oletus: 365 päivää vahvistuksesta."
     },
     "metadata": {
       "hint": "Mitä palveluntarjoaja sitoutuu tähän yhteyteen. Asettamaton ominaisuus on tuntematon eikä se koskaan täytä vaatimusta.",
       "inherited": "Peritty yhteydestä: {{value}}",
       "inheritedNone": "Ei ilmoitettu yhteydessä (tuntematon)",
       "ownHint": "Arvon ilmoittaminen tässä korvaa yhteyden kyseiselle mallille.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
-      "inheritedOverride": "Overrides the connection ({{value}})"
+      "usedBy": "Nämä väitteet tarkistetaan jokaisen tätä mallia käyttävän reitittimen tietosuojavaatimuksia vasten (reititin, Routing-välilehti). Ilman ilmoitettua väitettä malli jätetään pois aina, kun reititin sitä vaatii.",
+      "inheritedOverride": "Ohittaa yhteyden ({{value}})"
     },
     "errors": {
       "invalid": "Korjaa tietosuojaan liittyvät virheet ennen tallennusta.",
@@ -4318,14 +4345,14 @@
       "call": "Kutsu"
     },
     "effects": {
-      "title": "Effect on routers",
-      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
-      "notUsed": "Not used by any router with requirements.",
-      "eligible": "satisfies the requirements",
-      "excluded": "is excluded",
-      "open": "Open Routing tab",
-      "loadFailed": "Could not load the effect on routers."
+      "title": "Vaikutus reitittimiin",
+      "hint": "Reitittimet, joilla on tietosuojavaatimuksia, ja miten ne arvioivat tämän ilmoituksen (tallennettu versio).",
+      "none": "Yhdelläkään reitittimellä ei ole vielä tietosuojavaatimuksia. Aseta ne reitittimen Routing-välilehdellä.",
+      "notUsed": "Ei minkään vaatimuksia sisältävän reitittimen käytössä.",
+      "eligible": "täyttää vaatimukset",
+      "excluded": "jätetään pois",
+      "open": "Avaa Routing-välilehti",
+      "loadFailed": "Vaikutusta reitittimiin ei voitu ladata."
     }
   },
   "permissionPicker": {

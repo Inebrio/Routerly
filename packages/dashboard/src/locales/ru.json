@@ -164,11 +164,11 @@
       "routed": "Маршрутизировано: {{value}}",
       "saved": "Сэкономлено: {{value}}",
       "usdThisPeriod": "USD за этот период",
-      "unpriced_one": "{{count}} call without a price not included",
-      "unpriced_other": "{{count}} calls without a price not included",
+      "unpriced_one": "{{count}} вызов без цены не учтён",
+      "unpriced_other": "{{count}} вызовов без цены не учтены",
       "tokensUnknown_one": "{{count}} вызов без числа токенов не учтён",
       "tokensUnknown_other": "{{count}} вызовов без числа токенов не учтено",
-      "unknownCost": "No price known for these calls",
+      "unknownCost": "Цена этих вызовов неизвестна",
       "savedVsAlways": "{{value}} сэкономлено ({{percent}}%) vs всегда {{model}}",
       "tokens": "Токены",
       "in": "Вход: {{value}}",
@@ -238,7 +238,7 @@
         "cheapest": "Политика самой дешёвой",
         "model-preference": "Политика предпочтения модели",
         "quota-first": "Политика quota-first",
-        "decision": "Политика решений",
+        "decision": "Модель принятия решений",
         "quota-reserve": "Политика резерва квоты"
       },
       "descriptions": {
@@ -255,7 +255,7 @@
         "semantic-intent": "Классифицирует запрос по семантическому намерению с использованием внедрений, а затем ограничивает пул кандидатов моделями, сопоставленными с этим намерением. Уверенные совпадения жёстко фильтруют пул; неоднозначные совпадения объединяют лучшие 2 пула; неизвестные запросы пропускают всех кандидатов.",
         "model-preference": "Когда клиент запрашивает определённую модель (не routerly/ada), присваивает настраиваемый бонус к этой модели. Когда предпочтение не выражено, политика воздерживается. Позиция в списке контролирует, насколько предпочтение имеет вес против других политик.",
         "quota-first": "Предпочитает модели, у подключения которых ещё есть бесплатная квота. Когда она исчерпана, модель получает базовый балл или пробуется только в крайнем случае.",
-        "decision": "Модель принятия решений оценивает каждого кандидата для запроса. Если она не уверена или не отвечает, политика не вмешивается.",
+        "decision": "Модель принятия решений оценивает запрос. В режиме Models она оценивает каждого кандидата; в режиме Intents она распознаёт категорию и исключает кандидатов вне неё. Если она не уверена или не отвечает, политика не действует.",
         "quota-reserve": "Резервирует последнюю часть квоты провайдера для приоритетных маршрутизаторов. Ниже резерва остальные маршрутизаторы сначала пробуют модели pay-per-use и только после них модель с квотой; модель никогда не исключается, и ни один запрос не блокируется."
       },
       "selectModel": "Выбрать модель",
@@ -347,7 +347,16 @@
       "noExamples": "Пока нет примеров. Добавьте типичные фразы ниже.",
       "noPolicies": "Политики роутинга не настроены.",
       "nonePlaceholder": "нет",
-      "thinkingHint": "Если включено и модель поддерживает, используется расширенное обдумывание для более точных решений роутинга. Это значительно увеличивает задержку."
+      "thinkingHint": "Если включено и модель поддерживает, используется расширенное обдумывание для более точных решений роутинга. Это значительно увеличивает задержку.",
+      "decision": {
+        "addModel": "Добавить модель принятия решений",
+        "modePick": "Выберите, как модель оценивает запрос.",
+        "modelsHint": "Она оценивает каждого кандидата роутера. Её оценки суммируются с другими политиками.",
+        "intentsModeHint": "Она распознаёт категорию запроса и оставляет только кандидатов этой категории.",
+        "intentsHint": "Каждый интент объединяет примеры фраз одной категории. Задайте модели-кандидаты каждого интента на вкладке Routing роутера.",
+        "guidanceHint": "Индивидуальные указания для моделей на вкладке Models также применяются к этой политике.",
+        "minConfidenceHint": "Ниже этой уверенности политика не действует."
+      }
     },
     "securityRules": {
       "applyTo": "Применить к",
@@ -521,7 +530,8 @@
         "semanticIntent": "Семантическое намерение",
         "modelPreference": "Предпочтение модели",
         "quotaFirst": "Сначала квота",
-        "quotaReserve": "Резерв квоты"
+        "quotaReserve": "Резерв квоты",
+        "decision": "Модель принятия решений"
       },
       "systemPrompt": "системная подсказка",
       "responseText": "текст ответа",
@@ -546,7 +556,7 @@
       "weight": "вес {{value}}",
       "allScores": "все оценки",
       "noPolicyData": "Нет данных политики (запись может быть повреждена или из более старой версии)",
-      "noPolicyScores": "No policy produced scores",
+      "noPolicyScores": "Ни одна политика не дала оценок",
       "requestGuardrailBlocked": "БЛОКИРОВКА ЗАЩИТЫ ЗАПРОСА",
       "requestGuardrailTriggered": "ТРИГГЕР ЗАЩИТЫ ЗАПРОСА",
       "responseGuardrailBlocked": "БЛОКИРОВКА ЗАЩИТЫ ОТВЕТА",
@@ -601,14 +611,14 @@
         "summaryCost": "стоимость сводки",
         "cached": "cached"
       },
-      "piiMasked": "PII MASKED (reversible)",
+      "piiMasked": "PII ЗАМАСКИРОВАНЫ (обратимо)",
       "rewrite": {
         "title": "Rewrite",
-        "model": "Rewrite model",
-        "version": "Transformation version",
-        "cost": "Extra cost",
-        "verification": "Watermark verification",
-        "unavailable": "unavailable (no official detector)"
+        "model": "Модель переписывания",
+        "version": "Версия преобразования",
+        "cost": "Дополнительная стоимость",
+        "verification": "Проверка водяного знака",
+        "unavailable": "недоступно (нет официального детектора)"
       },
       "fact": {
         "stream": "Потоковая передача",
@@ -677,6 +687,24 @@
         "demoted": "перемещён в конец",
         "priority": "Приоритетный маршрутизатор",
         "sourceHeader": "Заголовок провайдера"
+      },
+      "decisionPolicy": {
+        "title": "Политика принятия решений",
+        "abstained": "Не действовала",
+        "mode": {
+          "models": "Models",
+          "intents": "Intents"
+        },
+        "confidence": "Уверенность / порог",
+        "intent": "Распознанный интент",
+        "kept": "Оставшиеся модели",
+        "reason": {
+          "uncertain": "Слишком низкая уверенность: политика не действовала.",
+          "unavailable": "Модель принятия решений недоступна или не ответила вовремя.",
+          "skipped": "Политика не применяется к этому запросу.",
+          "no_intent": "Запрос не соответствует ни одному интенту.",
+          "no_candidate": "Ни одна модель распознанного интента не активна на этом роутере."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1157,7 +1185,7 @@
         },
         "teams": {
           "label": "Microsoft Teams",
-          "description": "Teams Incoming Webhook"
+          "description": "Входящий вебхук Teams"
         },
         "pagerduty": {
           "label": "PagerDuty",
@@ -1165,7 +1193,7 @@
         },
         "discord": {
           "label": "Discord",
-          "description": "Discord Webhook"
+          "description": "Вебхук Discord"
         }
       },
       "events": {
@@ -1188,9 +1216,9 @@
         "systemShutdown": "Система – Выключение",
         "systemUpdateAvailable": "Система – Обновление доступно",
         "systemPermissionsUnsafe": "Система – небезопасные права на файлы",
-        "quotaThresholdReached": "Budget – Model Quota Near Limit",
-        "quotaExhausted": "Budget – Model Quota Exhausted",
-        "quotaReset": "Budget – Model Quota Reset"
+        "quotaThresholdReached": "Бюджет – квота модели близка к лимиту",
+        "quotaExhausted": "Бюджет – квота модели исчерпана",
+        "quotaReset": "Бюджет – квота модели сброшена"
       },
       "removeChannelTooltip": "Удалить канал",
       "removeChannelConfirm": "Удалить канал?",
@@ -1729,7 +1757,7 @@
       "tokenCount": "1 токен",
       "tokenCount_other": "{{count}} токенов",
       "editRouter": "Редактировать маршрутизатор",
-      "connectRouter": "How to connect",
+      "connectRouter": "Как подключиться",
       "deleteRouter": "Удалить маршрутизатор",
       "deleteConfirm": "Удалить этот маршрутизатор?",
       "errors": {
@@ -1996,12 +2024,12 @@
         "readOnly": "Вы можете просматривать эти правила, но не изменять их: для этого требуется разрешение router:write."
       },
       "embeddingModels": {
-        "heading": "Embedding models for clients",
-        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "heading": "Embedding-модели для клиентов",
+        "hint": "Embedding-модели, которые ваши клиенты вызывают через этот Router на /v1/embeddings (например, для создания векторной базы данных). Они никогда не используются для ответов на чат-запросы. Внутренние политики выбирают собственную embedding-модель в настройках политики.",
         "badge": "Embedding",
-        "empty": "No embedding models for clients.",
-        "add": "Add embedding model",
-        "remove": "Remove embedding model"
+        "empty": "Нет embedding-моделей для клиентов.",
+        "add": "Добавить embedding-модель",
+        "remove": "Удалить embedding-модель"
       }
     },
     "optimizer": {
@@ -2205,8 +2233,8 @@
         "removeFailed": "Ошибка удаления члена"
       },
       "access": {
-        "creator": "Creator (does not restrict)",
-        "assigned": "Assigned (limits to its routers)"
+        "creator": "Создатель (не ограничивает)",
+        "assigned": "Назначенный (ограничивает своими Router)"
       }
     },
     "security": {
@@ -2227,10 +2255,10 @@
         "noneHint": "На этот роутер не распространяются защиты и политика в отношении ПДН. Правила, сохранённые в разделе «Пользовательские», сохраняются, но не применяются."
       },
       "effective": {
-        "title": "Applies on this router",
-        "empty": "Nothing: no guardrail and no PII redaction.",
-        "loading": "Loading what applies",
-        "failed": "Could not load what applies on this router"
+        "title": "Действует на этом Router",
+        "empty": "Ничего: нет ни guardrail, ни редактирования PII.",
+        "loading": "Загрузка действующих настроек",
+        "failed": "Не удалось загрузить действующие на этом Router настройки"
       },
       "saveButton": "Сохранить параметры безопасности",
       "saved": "Сохранено!",
@@ -2329,48 +2357,48 @@
       "noPolicies": "Нет политик"
     },
     "rewrite": {
-      "title": "Response rewrite",
+      "title": "Перезапись ответа",
       "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
-      "noPermission": "You don't have permission to view the response rewrite.",
-      "model": "Rewrite model",
-      "noModel": "Choose a model",
+      "noPermission": "У вас нет разрешения на просмотр перезаписи ответа.",
+      "model": "Модель перезаписи",
+      "noModel": "Выберите модель",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
+      "privacy": "Конфиденциальность: текст ответа (уже очищенный правилами PII) передаётся модели перезаписи. При использовании удалённой модели он покидает вашу инфраструктуру. Перед публикацией перезаписанного текста ознакомьтесь с условиями использования провайдера и вашими обязательствами по прозрачности (EU AI Act).",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",
         "medium": "Medium",
         "strong": "Strong"
       },
-      "timeout": "Timeout (ms)",
-      "maxInput": "Longest answer to rewrite (characters)",
-      "maxOutput": "Longest rewrite accepted (characters)",
-      "maxCost": "Extra cost cap per rewrite (USD)",
-      "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
-      "streamMaxChars": "Streaming: characters held before the rewrite",
-      "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
+      "timeout": "Тайм-аут (мс)",
+      "maxInput": "Максимальная длина ответа для перезаписи (символы)",
+      "maxOutput": "Максимальная принимаемая длина перезаписи (символы)",
+      "maxCost": "Лимит дополнительных затрат на одну перезапись (USD)",
+      "maxCostHint": "Пусто: без лимита. Перезапись, которая может стоить больше, пропускается.",
+      "streamMaxChars": "Стриминг: символов, удерживаемых до перезаписи",
+      "streamTimeout": "Стриминг: время на сбор ответа (мс)",
       "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
       "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
       "errors": {
-        "loadFailed": "Failed to load models",
-        "saveFailed": "Error saving rewrite",
-        "modelRequired": "Pick a rewrite model.",
-        "invalidNumber": "Enter a positive number."
+        "loadFailed": "Не удалось загрузить модели",
+        "saveFailed": "Ошибка сохранения перезаписи",
+        "modelRequired": "Выберите модель перезаписи.",
+        "invalidNumber": "Введите положительное число."
       },
-      "defaultValue": "Default: {{value}}.",
-      "intensityHint": "How much the wording changes.",
-      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
-      "maxInputHint": "Longer answers are delivered as they are.",
-      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
-      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
-      "streamTimeoutHint": "Over it, the original is delivered.",
+      "defaultValue": "По умолчанию: {{value}}.",
+      "intensityHint": "Насколько сильно меняются формулировки.",
+      "timeoutHint": "Время на одну перезапись; по его истечении отдаётся оригинал.",
+      "maxInputHint": "Более длинные ответы отдаются как есть.",
+      "maxOutputHint": "Более длинная перезапись отбрасывается и отдаётся оригинал.",
+      "streamMaxCharsHint": "Текст ответа, удерживаемый до начала перезаписи.",
+      "streamTimeoutHint": "Сверх этого отдаётся оригинал.",
       "policies": {
         "answer": {
-          "title": "Rewrite the answer",
-          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+          "title": "Переписать ответ",
+          "description": "Переписывает финальный текстовый ответ с помощью модели ниже. Выкл.: ответы отдаются как есть, без дополнительного вызова и без дополнительных затрат."
         }
       },
       "groups": {
@@ -2544,14 +2572,14 @@
       "addModel": "Добавить модель",
       "discover": "Обнаружить модели",
       "orphans": "Модели без подключения ({{count}})",
-      "search": "Filter connections and models…",
-      "searchClear": "Clear filter",
-      "noMatch": "No connection or model matches the filter.",
-      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog"
+      "search": "Фильтр подключений и моделей…",
+      "searchClear": "Сбросить фильтр",
+      "noMatch": "Ни одно подключение или модель не соответствует фильтру.",
+      "loadFailed": "Не удалось загрузить модели или состояние; дерево может быть неполным.",
+      "importFromCatalog": "Импорт из каталога"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Подключение не найдено."
     }
   },
   "models": {
@@ -2613,29 +2641,29 @@
         "range": "{{start}}–{{end}} из {{count}}"
       },
       "import": {
-        "importTitle": "Import into {{label}}",
-        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to Connections",
+        "importTitle": "Импорт в {{label}}",
+        "importSubtitle": "Выберите модели {{provider}} для добавления в это подключение. После импорта вы останетесь здесь.",
+        "backToConnections": "Назад к подключениям",
         "selected": "{{count}} selected",
-        "importSelected": "Import selected",
+        "importSelected": "Импортировать выбранные",
         "clearSelection": "Clear",
-        "selectPage": "Select the models of this page",
+        "selectPage": "Выбрать модели этой страницы",
         "selectRow": "Select {{id}}",
         "importing": "Importing…",
-        "imported": "{{count}} models imported into {{label}}.",
-        "importedNone": "No model imported.",
+        "imported": "Импортировано моделей: {{count}} в {{label}}.",
+        "importedNone": "Ни одна модель не импортирована.",
         "skipped": "Skipped: {{list}}",
-        "importFailed": "Import failed: {{error}}",
+        "importFailed": "Ошибка импорта: {{error}}",
         "skipReason": {
-          "not_in_catalog": "not in the catalog",
-          "id_taken": "id already used",
-          "already_present": "already on this connection"
+          "not_in_catalog": "нет в каталоге",
+          "id_taken": "id уже используется",
+          "already_present": "уже есть в этом подключении"
         },
-        "connectionNotFound": "Connection not found.",
-        "present": "Already imported",
-        "enableNow": "Enable right away",
-        "goToModels": "Go to the models of this connection",
-        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
+        "connectionNotFound": "Подключение не найдено.",
+        "present": "Уже импортировано",
+        "enableNow": "Включить сразу",
+        "goToModels": "Перейти к моделям этого подключения",
+        "readOnly": "Только чтение: для импорта нужны права на управление подключениями и запись моделей."
       }
     },
     "form": {
@@ -2711,7 +2739,7 @@
         "decisionModelHint": "Эта модель отвечает на вопросы с заранее определёнными вариантами (не генерирует текст). Она не может обслуживать чат-запросы и исключена из списка чат-моделей.",
         "notDeclared": "Не заявлено",
         "source": "Source",
-        "sourceUndeclared": "Source not declared",
+        "sourceUndeclared": "Источник не указан",
         "yes": "Да",
         "no": "Нет",
         "catalog": "Каталог",
@@ -2791,25 +2819,25 @@
         "metric": "Метрика",
         "type": "Тип",
         "addLimit": "Добавить лимит",
-        "windowSession": "Session (hours from first use)",
-        "windowDays": "N days from a start date",
-        "sessionHours": "Session length (hours)",
-        "periodDays": "Days / start date",
-        "anchorDate": "First period starts",
+        "windowSession": "Сессия (часы с первого использования)",
+        "windowDays": "N дней с даты начала",
+        "sessionHours": "Длительность сессии (часы)",
+        "periodDays": "Дни / дата начала",
+        "anchorDate": "Начало первого периода",
         "status": {
           "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
-          "resetsAt": "Resets at",
+          "resetsAt": "Сброс в",
           "source": "Source",
-          "source_estimated": "Estimated by Routerly",
-          "source_provider": "Read from provider"
+          "source_estimated": "Оценено Routerly",
+          "source_provider": "Получено от провайдера"
         },
-        "providerUnits": "Provider units",
-        "unitsPerCall": "Units per call",
-        "globalScope": "Shared by all routers (provider quota)",
-        "global": "all routers",
-        "providerWindow": "Provider window (real data)",
+        "providerUnits": "Единицы провайдера",
+        "unitsPerCall": "Единиц на вызов",
+        "globalScope": "Общая для всех роутеров (квота провайдера)",
+        "global": "все роутеры",
+        "providerWindow": "Окно провайдера (реальные данные)",
         "reference": "Source"
       },
       "providerLabels": {
@@ -2822,7 +2850,7 @@
     },
     "page": {
       "title": "Модели",
-      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
+      "subtitle": "Выбирайте модели любого провайдера и меняйте их вместе. Добавляйте, редактируйте, клонируйте и удаляйте отдельную модель со страницы её провайдера.",
       "noPermission": "У вас нет разрешения на просмотр моделей.",
       "tabs": {
         "models": "Модели",
@@ -3382,7 +3410,7 @@
         "totalCalls": "Всего вызовов",
         "completionCalls": "Вызовы завершения",
         "routerCalls": "Вызовы маршрутизатора",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Вызовы для принятия решений маршрутизирующей политикой (llm, semantic-intent), не маршрутизированные запросы",
         "guardrailCalls": "Вызовы защиты",
         "blockedCalls": "Заблокированные вызовы",
         "errors": "Ошибки"
@@ -3406,8 +3434,8 @@
       "recentCalls": {
         "title": "Недавние вызовы",
         "pendingFallbacks": "Then: {{models}}",
-        "pendingSummaryCached": "Compactor summary from cache",
-        "pendingSummaryComputed": "Compactor summary computed"
+        "pendingSummaryCached": "Сводка Compactor из кэша",
+        "pendingSummaryComputed": "Сводка Compactor вычислена"
       },
       "pagination": {
         "previous": "Предыдущая",
@@ -3506,8 +3534,8 @@
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "clientAborted": "Client disconnected",
-      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
+      "clientAborted": "Клиент отключился",
+      "clientAbortedHint": "Клиент разорвал соединение до окончания потока. Вызов провайдера завершён и будет оплачен.",
       "uncorrelated": "Без корреляции",
       "uncorrelatedHint": "Это событие не содержит trace id, поэтому показывается отдельно и не объединяется с другим запросом.",
       "unknownCost": "Стоимость неизвестна",
@@ -3530,17 +3558,17 @@
     "live": {
       "live": "Live",
       "paused": "Paused",
-      "hint": "Requests still being served appear first and update as each step happens.",
-      "inProgress": "In progress",
+      "hint": "Запросы, которые ещё обслуживаются, отображаются первыми и обновляются по мере выполнения каждого шага.",
+      "inProgress": "Выполняется",
       "detail": "Details",
-      "noSteps": "No steps recorded yet.",
+      "noSteps": "Шаги пока не записаны.",
       "stage": {
         "routing": "Routing",
-        "attempt": "Attempt {{n}} sent",
-        "streaming": "Attempt {{n}} answering",
-        "retrying": "Trying the next model",
+        "attempt": "Попытка {{n}} отправлена",
+        "streaming": "Попытка {{n}} отвечает",
+        "retrying": "Пробуем следующую модель",
         "completing": "Completing",
-        "guardrail": "Checking guardrails",
+        "guardrail": "Проверка guardrails",
         "working": "Working"
       }
     }
@@ -4179,8 +4207,7 @@
       "thresholds": "Пороги токенов",
       "output": "Лимит выходных токенов",
       "client": "Значения, уже отправленные клиентом"
-    },
-    "hint": "Позвольте Routerly установить уровень усилий, максимальное количество выходных токенов и подробность для каждого запроса, основываясь на ожидаемой сложности. По умолчанию отключено: когда выключено, параметры upstream вызова не меняются."
+    }
   },
   "privacy": {
     "title": "Конфиденциальность",
@@ -4214,19 +4241,19 @@
       "regionPlaceholder": "например, eu, us, eu-west-1",
       "referencePlaceholder": "URL или заметка (никогда не секрет)",
       "expiresPlaceholder": "по умолчанию: 365 дней после проверки",
-      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
-      "verifiedAtHint": "The day you checked this claim.",
-      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
-      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
-      "expiresDefault": "Default: 365 days after verification."
+      "sourceHint": "Проверено: вы сверили это с условиями провайдера или вашим договором. Оператор: ваша собственная настройка или утверждение.",
+      "verifiedAtHint": "Дата, когда вы проверили это утверждение.",
+      "expiresHint": "Оставьте пустым для значения по умолчанию: действительно 365 дней после даты проверки. После этого утверждение считается неизвестным.",
+      "referenceHint": "Откуда взято утверждение: URL или короткая заметка. Никогда не секрет.",
+      "expiresDefault": "По умолчанию: 365 дней после проверки."
     },
     "metadata": {
       "hint": "Что провайдер гарантирует для этого соединения. Неустановленное свойство неизвестно и никогда не соответствует требованию.",
       "inherited": "Наследуется из соединения: {{value}}",
       "inheritedNone": "Не указано в соединении (неизвестно)",
       "ownHint": "Объявление значения здесь переопределяет соединение для этой модели.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
-      "inheritedOverride": "Overrides the connection ({{value}})"
+      "usedBy": "Эти утверждения проверяются на соответствие требованиям к приватности каждого роутера, использующего эту модель (роутер, вкладка Routing). Без объявленного утверждения модель исключается всякий раз, когда роутер этого требует.",
+      "inheritedOverride": "Переопределяет connection ({{value}})"
     },
     "errors": {
       "invalid": "Исправьте ошибки метаданных конфиденциальности перед сохранением.",
@@ -4318,14 +4345,14 @@
       "call": "Вызов"
     },
     "effects": {
-      "title": "Effect on routers",
-      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
-      "notUsed": "Not used by any router with requirements.",
-      "eligible": "satisfies the requirements",
-      "excluded": "is excluded",
-      "open": "Open Routing tab",
-      "loadFailed": "Could not load the effect on routers."
+      "title": "Влияние на роутеры",
+      "hint": "Роутеры с требованиями к приватности и то, как они оценивают эту декларацию (сохранённая версия).",
+      "none": "Ни у одного роутера пока нет требований к приватности. Задайте их на вкладке Routing роутера.",
+      "notUsed": "Не используется ни одним роутером с требованиями.",
+      "eligible": "удовлетворяет требованиям",
+      "excluded": "исключается",
+      "open": "Открыть вкладку Routing",
+      "loadFailed": "Не удалось загрузить влияние на роутеры."
     }
   },
   "permissionPicker": {

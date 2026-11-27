@@ -238,7 +238,7 @@
         "cheapest": "Ən Ucuz Siyasəti",
         "model-preference": "Model Üstünlüyü Siyasəti",
         "quota-first": "Quota-first siyasəti",
-        "decision": "Qərar siyasəti",
+        "decision": "Qərar modeli",
         "quota-reserve": "Kvota Rezervasiya Siyasəti"
       },
       "descriptions": {
@@ -255,7 +255,7 @@
         "semantic-intent": "Embeddinglərdən istifadə edərək sorğunu semantik niyyətə görə təsnif edir, sonra namizəd hovuzunu həmin niyyətə uyğunlaşdırılmış modellərlə məhdudlaşdırır. Əminlikli uyğunluqlar hovuzu sərt filtrləyir; qeyri-müəyyən uyğunluqlar ən yaxşı iki hovuzu birləşdirir; naməlum sorğular bütün namizədləri keçirir.",
         "model-preference": "Müştəri xüsusi model tələb etdikdə (routerly/ada deyil), həmin modelə konfiqurasiya edilə bilən bonus bal verir. Heç bir üstünlük ifadə edilmədikdə, siyasət çəkinir. Siyahıdakı yer üstünlüyün digər siyasətlərə nisbətən nə qədər çəkiyə malik olduğunu idarə edir.",
         "quota-first": "Bağlantısında hələ pulsuz kvota olan modellərə üstünlük verir. Kvota bitdikdə model əsas bal alır və ya yalnız son çarə kimi sınanır.",
-        "decision": "Qərar modeli hər namizədi sorğuya görə qiymətləndirir. Əmin deyilsə və ya cavab vermirsə, siyasət müdaxilə etmir.",
+        "decision": "Qərar modeli sorğunu qiymətləndirir. Models rejimində hər namizədi bal ilə qiymətləndirir; Intents rejimində kateqoriyanı tanıyır və ondan kənarda olan namizədləri istisna edir. Əgər əmin deyilsə və ya cavab vermirsə, siyasət tətbiq olunmur.",
         "quota-reserve": "Provayder kvotasının son hissəsini prioritet routerlar üçün saxlayır. Rezervdən aşağıda digər routerlar əvvəlcə pay-per-use modellərini, yalnız sonra kvotalı modeli sınayır; model heç vaxt istisna edilmir və heç bir sorğu bloklanmır."
       },
       "selectModel": "Model seçin",
@@ -347,7 +347,16 @@
       "noExamples": "Hələ nümunə yoxdur. Aşağıda nümayəndə ifadələr əlavə edin.",
       "noPolicies": "Heç bir routing siyasəti konfiqurasiya olunmayıb.",
       "nonePlaceholder": "heç biri",
-      "thinkingHint": "Aktiv edildikdə və routing modeli bunu dəstəkləyirsə, daha dəqiq yönləndirmə qərarları üçün genişləndirilmiş düşünmə istifadə olunur. Bu gecikməni əhəmiyyətli dərəcədə artırır."
+      "thinkingHint": "Aktiv edildikdə və routing modeli bunu dəstəkləyirsə, daha dəqiq yönləndirmə qərarları üçün genişləndirilmiş düşünmə istifadə olunur. Bu gecikməni əhəmiyyətli dərəcədə artırır.",
+      "decision": {
+        "addModel": "Qərar modeli əlavə et",
+        "modePick": "Modelin sorğunu necə qiymətləndirəcəyini seçin.",
+        "modelsHint": "Router-in hər namizədini bal ilə qiymətləndirir. Balları digər siyasətlərlə birlikdə çəkilir.",
+        "intentsModeHint": "Sorğunun kateqoriyasını tanıyır və yalnız həmin kateqoriyanın namizədlərini saxlayır.",
+        "intentsHint": "Hər intent bir kateqoriyanın nümunə ifadələrini qruplaşdırır. Hər intentin namizəd modellərini router-in Routing tabında təyin edin.",
+        "guidanceHint": "Models tabının hər model üzrə göstərişi bu siyasətə də aiddir.",
+        "minConfidenceHint": "Bu etimad səviyyəsindən aşağıda siyasət tətbiq olunmur."
+      }
     },
     "securityRules": {
       "applyTo": "Tətbiq et",
@@ -521,7 +530,8 @@
         "semanticIntent": "Semantik Niyyət",
         "modelPreference": "Model Üstünlüyü",
         "quotaFirst": "Əvvəlcə kvota",
-        "quotaReserve": "Kvota Rezervi"
+        "quotaReserve": "Kvota Rezervi",
+        "decision": "Qərar modeli"
       },
       "systemPrompt": "sistem sorğusu",
       "responseText": "cavab mətni",
@@ -677,6 +687,24 @@
         "demoted": "sonuncu kimi köçürüldü",
         "priority": "Prioritet router",
         "sourceHeader": "Provayder başlığı"
+      },
+      "decisionPolicy": {
+        "title": "Qərar siyasəti",
+        "abstained": "Tətbiq olunmadı",
+        "mode": {
+          "models": "Models",
+          "intents": "Intents"
+        },
+        "confidence": "Etimad / hədd",
+        "intent": "Tanınan intent",
+        "kept": "Qalan modellər",
+        "reason": {
+          "uncertain": "Çox qeyri-müəyyən: siyasət tətbiq olunmadı.",
+          "unavailable": "Qərar modeli əlçatan deyil və ya vaxtında cavab vermədi.",
+          "skipped": "Siyasət bu sorğuya aid deyil.",
+          "no_intent": "Sorğu heç bir intentə uyğun gəlmir.",
+          "no_candidate": "Tanınan intentin heç bir modeli bu router-də aktiv deyil."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -3530,17 +3558,17 @@
     "live": {
       "live": "Live",
       "paused": "Paused",
-      "hint": "Requests still being served appear first and update as each step happens.",
-      "inProgress": "In progress",
+      "hint": "Hələ də xidmət göstərilən sorğular birinci görünür və hər addım baş verdikcə yenilənir.",
+      "inProgress": "Davam edir",
       "detail": "Details",
-      "noSteps": "No steps recorded yet.",
+      "noSteps": "Hələ heç bir addım qeydə alınmayıb.",
       "stage": {
         "routing": "Routing",
-        "attempt": "Attempt {{n}} sent",
-        "streaming": "Attempt {{n}} answering",
-        "retrying": "Trying the next model",
+        "attempt": "Cəhd {{n}} göndərildi",
+        "streaming": "Cəhd {{n}} cavab verir",
+        "retrying": "Növbəti model sınanılır",
         "completing": "Completing",
-        "guardrail": "Checking guardrails",
+        "guardrail": "Guardrail-lər yoxlanılır",
         "working": "Working"
       }
     }

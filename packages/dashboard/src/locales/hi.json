@@ -164,11 +164,11 @@
       "routed": "राउट किया गया: {{value}}",
       "saved": "बचाया गया: {{value}}",
       "usdThisPeriod": "इस अवधि में USD",
-      "unpriced_one": "{{count}} call without a price not included",
-      "unpriced_other": "{{count}} calls without a price not included",
+      "unpriced_one": "{{count}} कॉल बिना मूल्य के, शामिल नहीं",
+      "unpriced_other": "{{count}} कॉल बिना मूल्य के, शामिल नहीं",
       "tokensUnknown_one": "{{count}} कॉल बिना टोकन गिनती के शामिल नहीं",
       "tokensUnknown_other": "{{count}} कॉल बिना टोकन गिनती के शामिल नहीं",
-      "unknownCost": "No price known for these calls",
+      "unknownCost": "इन कॉल्स के लिए कोई मूल्य ज्ञात नहीं",
       "savedVsAlways": "{{value}} बचाया गया ({{percent}}%) बनाम हमेशा {{model}}",
       "tokens": "टोकन",
       "in": "में: {{value}}",
@@ -238,7 +238,7 @@
         "cheapest": "सबसे सस्ता नीति",
         "model-preference": "मॉडल प्राथमिकता नीति",
         "quota-first": "quota-first नीति",
-        "decision": "निर्णय नीति",
+        "decision": "निर्णय मॉडल",
         "quota-reserve": "क्वोटा रिज़र्व नीति"
       },
       "descriptions": {
@@ -255,7 +255,7 @@
         "semantic-intent": "एम्बेडिंग का उपयोग करके सिमेंटिक इरादे द्वारा अनुरोध को वर्गीकृत करता है, फिर उम्मीदवार पूल को उस इरादे से मैप किए गए मॉडल तक सीमित करता है। आत्मविश्वास मैच पूल को कठोरता से फ़िल्टर करते हैं; अस्पष्ट मैच शीर्ष-2 पूल को मर्ज करते हैं; अज्ञात अनुरोध सभी उम्मीदवारों को पारित करते हैं।",
         "model-preference": "जब क्लाइंट एक विशिष्ट मॉडल का अनुरोध करता है (routerly/ada नहीं), तो उस मॉडल को एक कॉन्फ़िगर करने योग्य बोनस स्कोर प्रदान करता है। जब कोई प्राथमिकता व्यक्त नहीं की जाती है, तो नीति दूर हो जाती है। सूची में स्थिति नियंत्रित करती है कि प्राथमिकता अन्य नीतियों के विरुद्ध कितना वजन करती है।",
         "quota-first": "उन मॉडलों को प्राथमिकता देता है जिनके कनेक्शन में अभी मुफ़्त कोटा बचा है। कोटा खत्म होने पर मॉडल को बेस स्कोर मिलता है या उसे केवल अंतिम विकल्प के रूप में आज़माया जाता है।",
-        "decision": "निर्णय मॉडल अनुरोध के लिए हर उम्मीदवार को अंक देता है। यदि वह आश्वस्त न हो या उत्तर न दे, तो नीति हस्तक्षेप नहीं करती।",
+        "decision": "एक निर्णय मॉडल अनुरोध का आकलन करता है। Models मोड में यह प्रत्येक उम्मीदवार को स्कोर करता है; Intents मोड में यह श्रेणी को पहचानता है और उससे बाहर के उम्मीदवारों को बाहर कर देता है। यदि यह अनिश्चित है या उत्तर नहीं देता, तो नीति कार्य नहीं करती।",
         "quota-reserve": "प्रदाता के क्वोटा का अंतिम हिस्सा प्राथमिकता वाले routers के लिए आरक्षित रखता है। रिज़र्व से नीचे, बाकी routers पहले pay-per-use मॉडल आज़माते हैं और उनके बाद ही क्वोटा-आधारित मॉडल; मॉडल कभी बाहर नहीं किया जाता और कोई अनुरोध अवरुद्ध नहीं होता।"
       },
       "selectModel": "मॉडल चुनें",
@@ -347,7 +347,16 @@
       "noExamples": "अभी तक कोई उदाहरण नहीं। नीचे प्रतिनिधि वाक्यांश जोड़ें।",
       "noPolicies": "कोई रूटिंग नीतियाँ कॉन्फ़िगर नहीं की गई हैं।",
       "nonePlaceholder": "कोई नहीं",
-      "thinkingHint": "यदि सक्षम है और रूटिंग मॉडल इसका समर्थन करता है, तो अधिक सटीक रूटिंग निर्णयों के लिए विस्तारित सोच का उपयोग किया जाता है। इससे विलंबता काफी बढ़ जाती है।"
+      "thinkingHint": "यदि सक्षम है और रूटिंग मॉडल इसका समर्थन करता है, तो अधिक सटीक रूटिंग निर्णयों के लिए विस्तारित सोच का उपयोग किया जाता है। इससे विलंबता काफी बढ़ जाती है।",
+      "decision": {
+        "addModel": "एक निर्णय मॉडल जोड़ें",
+        "modePick": "चुनें कि मॉडल अनुरोध का आकलन कैसे करे।",
+        "modelsHint": "यह राउटर के प्रत्येक उम्मीदवार को स्कोर करता है। इसके स्कोर अन्य नीतियों के साथ मिलकर भारित होते हैं।",
+        "intentsModeHint": "यह अनुरोध की श्रेणी को पहचानता है और केवल उस श्रेणी के उम्मीदवारों को रखता है।",
+        "intentsHint": "प्रत्येक इंटेंट एक श्रेणी के उदाहरण वाक्यांशों को समूहित करता है। प्रत्येक इंटेंट के उम्मीदवार मॉडल राउटर के Routing टैब पर सेट करें।",
+        "guidanceHint": "Models टैब की प्रति-मॉडल मार्गदर्शिका इस नीति पर भी लागू होती है।",
+        "minConfidenceHint": "इस विश्वास स्तर से नीचे नीति कार्य नहीं करती।"
+      }
     },
     "securityRules": {
       "applyTo": "लागू करें",
@@ -521,7 +530,8 @@
         "semanticIntent": "सिमेंटिक इरादा",
         "modelPreference": "मॉडल प्राथमिकता",
         "quotaFirst": "पहले कोटा",
-        "quotaReserve": "क्वोटा रिज़र्व"
+        "quotaReserve": "क्वोटा रिज़र्व",
+        "decision": "निर्णय मॉडल"
       },
       "systemPrompt": "सिस्टम प्रॉम्प्ट",
       "responseText": "प्रतिक्रिया पाठ",
@@ -546,7 +556,7 @@
       "weight": "वजन {{value}}",
       "allScores": "सभी स्कोर",
       "noPolicyData": "कोई नीति डेटा नहीं (रिकॉर्ड भ्रष्ट हो सकता है या पुराने संस्करण से हो सकता है)",
-      "noPolicyScores": "No policy produced scores",
+      "noPolicyScores": "किसी नीति ने स्कोर उत्पन्न नहीं किए",
       "requestGuardrailBlocked": "अनुरोध गार्डरेल अवरुद्ध",
       "requestGuardrailTriggered": "अनुरोध गार्डरेल ट्रिगर किया गया",
       "responseGuardrailBlocked": "प्रतिक्रिया गार्डरेल अवरुद्ध",
@@ -601,14 +611,14 @@
         "summaryCost": "सारांश लागत",
         "cached": "cached"
       },
-      "piiMasked": "PII MASKED (reversible)",
+      "piiMasked": "PII MASKED (प्रतिवर्ती)",
       "rewrite": {
         "title": "Rewrite",
-        "model": "Rewrite model",
-        "version": "Transformation version",
-        "cost": "Extra cost",
-        "verification": "Watermark verification",
-        "unavailable": "unavailable (no official detector)"
+        "model": "रीराइट मॉडल",
+        "version": "रूपांतरण संस्करण",
+        "cost": "अतिरिक्त लागत",
+        "verification": "वॉटरमार्क सत्यापन",
+        "unavailable": "अनुपलब्ध (कोई आधिकारिक डिटेक्टर नहीं)"
       },
       "fact": {
         "stream": "स्ट्रीमिंग",
@@ -677,6 +687,24 @@
         "demoted": "सबसे अंत में बदला गया",
         "priority": "प्राथमिक router",
         "sourceHeader": "प्रदाता शीर्षक"
+      },
+      "decisionPolicy": {
+        "title": "निर्णय नीति",
+        "abstained": "कार्य नहीं किया",
+        "mode": {
+          "models": "Models",
+          "intents": "Intents"
+        },
+        "confidence": "विश्वास / थ्रेसहोल्ड",
+        "intent": "इंटेंट पहचाना गया",
+        "kept": "शेष मॉडल",
+        "reason": {
+          "uncertain": "बहुत अनिश्चित: नीति ने कार्य नहीं किया।",
+          "unavailable": "निर्णय मॉडल पहुँच योग्य नहीं है या समय पर उत्तर नहीं दिया।",
+          "skipped": "यह नीति इस अनुरोध पर लागू नहीं होती।",
+          "no_intent": "अनुरोध किसी इंटेंट में नहीं बैठता।",
+          "no_candidate": "पहचाने गए इंटेंट का कोई भी मॉडल इस राउटर पर सक्रिय नहीं है।"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1188,9 +1216,9 @@
         "systemShutdown": "सिस्टम — शटडाउन",
         "systemUpdateAvailable": "सिस्टम — अपडेट उपलब्ध",
         "systemPermissionsUnsafe": "सिस्टम – असुरक्षित फ़ाइल अनुमतियाँ",
-        "quotaThresholdReached": "Budget – Model Quota Near Limit",
-        "quotaExhausted": "Budget – Model Quota Exhausted",
-        "quotaReset": "Budget – Model Quota Reset"
+        "quotaThresholdReached": "बजट – मॉडल कोटा सीमा के निकट",
+        "quotaExhausted": "बजट – मॉडल कोटा समाप्त",
+        "quotaReset": "बजट – मॉडल कोटा रीसेट"
       },
       "removeChannelTooltip": "चैनल हटाएं",
       "removeChannelConfirm": "चैनल हटाएं?",
@@ -1729,7 +1757,7 @@
       "tokenCount": "1 टोकन",
       "tokenCount_other": "{{count}} टोकन",
       "editRouter": "राउटर संपादित करें",
-      "connectRouter": "How to connect",
+      "connectRouter": "कैसे कनेक्ट करें",
       "deleteRouter": "राउटर हटाएं",
       "deleteConfirm": "इस राउटर को हटाएं?",
       "errors": {
@@ -1996,12 +2024,12 @@
         "readOnly": "आप इन नियमों को देख सकते हैं लेकिन उन्हें बदल नहीं सकते: इसके लिए router:write अनुमति आवश्यक है।"
       },
       "embeddingModels": {
-        "heading": "Embedding models for clients",
-        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "heading": "क्लाइंट के लिए embedding मॉडल",
+        "hint": "वे embedding मॉडल जिन्हें आपके क्लाइंट इस Router के माध्यम से /v1/embeddings पर कॉल करते हैं (उदाहरण के लिए वेक्टर डेटाबेस बनाने के लिए)। इनका उपयोग कभी भी चैट अनुरोधों का उत्तर देने के लिए नहीं किया जाता। आंतरिक पॉलिसियाँ पॉलिसी सेटिंग्स में अपना embedding मॉडल चुनती हैं।",
         "badge": "Embedding",
-        "empty": "No embedding models for clients.",
-        "add": "Add embedding model",
-        "remove": "Remove embedding model"
+        "empty": "क्लाइंट के लिए कोई embedding मॉडल नहीं।",
+        "add": "embedding मॉडल जोड़ें",
+        "remove": "embedding मॉडल हटाएँ"
       }
     },
     "optimizer": {
@@ -2205,8 +2233,8 @@
         "removeFailed": "सदस्य हटाने में त्रुटि"
       },
       "access": {
-        "creator": "Creator (does not restrict)",
-        "assigned": "Assigned (limits to its routers)"
+        "creator": "निर्माता (प्रतिबंधित नहीं करता)",
+        "assigned": "असाइन किया गया (अपने Router तक सीमित)"
       }
     },
     "security": {
@@ -2227,10 +2255,10 @@
         "noneHint": "इस Router पर कोई गार्डरेल या PII नीति लागू नहीं है। Custom के तहत सहेजे गए नियम रखे जाते हैं पर उपयोग नहीं होते।"
       },
       "effective": {
-        "title": "Applies on this router",
-        "empty": "Nothing: no guardrail and no PII redaction.",
-        "loading": "Loading what applies",
-        "failed": "Could not load what applies on this router"
+        "title": "इस Router पर लागू",
+        "empty": "कुछ नहीं: कोई गार्डरेल और कोई PII रिडैक्शन नहीं।",
+        "loading": "क्या लागू है, लोड हो रहा है",
+        "failed": "इस Router पर क्या लागू है, लोड नहीं हो सका"
       },
       "saveButton": "सुरक्षा सेटिंग्स सहेजें",
       "saved": "सहेजा गया!",
@@ -2329,48 +2357,48 @@
       "noPolicies": "कोई नीति नहीं"
     },
     "rewrite": {
-      "title": "Response rewrite",
+      "title": "उत्तर का पुनर्लेखन",
       "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
-      "noPermission": "You don't have permission to view the response rewrite.",
-      "model": "Rewrite model",
-      "noModel": "Choose a model",
+      "noPermission": "आपके पास उत्तर के पुनर्लेखन को देखने की अनुमति नहीं है।",
+      "model": "पुनर्लेखन मॉडल",
+      "noModel": "एक मॉडल चुनें",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
+      "privacy": "गोपनीयता: उत्तर का टेक्स्ट (PII नियमों द्वारा पहले ही साफ़ किया गया) पुनर्लेखन मॉडल को जाता है। रिमोट मॉडल के साथ, यह आपके इंफ्रास्ट्रक्चर से बाहर जाता है। पुनर्लिखित टेक्स्ट प्रकाशित करने से पहले प्रदाता की उपयोग शर्तें और अपने पारदर्शिता दायित्व (EU AI Act) जाँचें।",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",
         "medium": "Medium",
         "strong": "Strong"
       },
-      "timeout": "Timeout (ms)",
-      "maxInput": "Longest answer to rewrite (characters)",
-      "maxOutput": "Longest rewrite accepted (characters)",
-      "maxCost": "Extra cost cap per rewrite (USD)",
-      "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
-      "streamMaxChars": "Streaming: characters held before the rewrite",
-      "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
+      "timeout": "टाइमआउट (ms)",
+      "maxInput": "पुनर्लेखन के लिए सबसे लंबा उत्तर (अक्षर)",
+      "maxOutput": "स्वीकृत सबसे लंबा पुनर्लेखन (अक्षर)",
+      "maxCost": "प्रति पुनर्लेखन अतिरिक्त लागत सीमा (USD)",
+      "maxCostHint": "खाली: कोई सीमा नहीं। जो पुनर्लेखन अधिक लागत ले सकता है, वह छोड़ दिया जाता है।",
+      "streamMaxChars": "स्ट्रीमिंग: पुनर्लेखन से पहले रखे गए अक्षर",
+      "streamTimeout": "स्ट्रीमिंग: उत्तर एकत्र करने का अनुमत समय (ms)",
       "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
       "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
       "errors": {
-        "loadFailed": "Failed to load models",
-        "saveFailed": "Error saving rewrite",
-        "modelRequired": "Pick a rewrite model.",
-        "invalidNumber": "Enter a positive number."
+        "loadFailed": "मॉडल लोड करने में विफल",
+        "saveFailed": "पुनर्लेखन सहेजने में त्रुटि",
+        "modelRequired": "एक पुनर्लेखन मॉडल चुनें।",
+        "invalidNumber": "एक धनात्मक संख्या दर्ज करें।"
       },
-      "defaultValue": "Default: {{value}}.",
-      "intensityHint": "How much the wording changes.",
-      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
-      "maxInputHint": "Longer answers are delivered as they are.",
-      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
-      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
-      "streamTimeoutHint": "Over it, the original is delivered.",
+      "defaultValue": "डिफ़ॉल्ट: {{value}}।",
+      "intensityHint": "शब्दों में कितना परिवर्तन होता है।",
+      "timeoutHint": "एक पुनर्लेखन के लिए अनुमत समय; इससे अधिक होने पर मूल टेक्स्ट दिया जाता है।",
+      "maxInputHint": "लंबे उत्तर जैसे हैं वैसे ही दिए जाते हैं।",
+      "maxOutputHint": "लंबा पुनर्लेखन छोड़ दिया जाता है और मूल दिया जाता है।",
+      "streamMaxCharsHint": "पुनर्लेखन शुरू होने से पहले रखा गया उत्तर टेक्स्ट।",
+      "streamTimeoutHint": "इससे अधिक होने पर मूल दिया जाता है।",
       "policies": {
         "answer": {
-          "title": "Rewrite the answer",
-          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+          "title": "उत्तर का पुनर्लेखन करें",
+          "description": "अंतिम टेक्स्ट उत्तर को नीचे दिए गए मॉडल से पुनर्लिखित करता है। बंद: उत्तर जैसे हैं वैसे ही दिए जाते हैं, बिना अतिरिक्त कॉल और बिना अतिरिक्त लागत।"
         }
       },
       "groups": {
@@ -2544,14 +2572,14 @@
       "addModel": "मॉडल जोड़ें",
       "discover": "मॉडल खोजें",
       "orphans": "बिना कनेक्शन वाले मॉडल ({{count}})",
-      "search": "Filter connections and models…",
-      "searchClear": "Clear filter",
-      "noMatch": "No connection or model matches the filter.",
-      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog"
+      "search": "कनेक्शन और मॉडल फ़िल्टर करें…",
+      "searchClear": "फ़िल्टर साफ़ करें",
+      "noMatch": "कोई कनेक्शन या मॉडल फ़िल्टर से मेल नहीं खाता।",
+      "loadFailed": "मॉडल या हेल्थ लोड नहीं हो सके; ट्री अपूर्ण हो सकता है।",
+      "importFromCatalog": "कैटलॉग से आयात करें"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "कनेक्शन नहीं मिला।"
     }
   },
   "models": {
@@ -2613,29 +2641,29 @@
         "range": "{{count}} का {{start}}–{{end}}"
       },
       "import": {
-        "importTitle": "Import into {{label}}",
-        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to Connections",
+        "importTitle": "{{label}} में आयात करें",
+        "importSubtitle": "इस कनेक्शन में जोड़ने के लिए {{provider}} मॉडल चुनें। आयात के बाद आप यहीं रहेंगे।",
+        "backToConnections": "कनेक्शन पर वापस जाएँ",
         "selected": "{{count}} selected",
-        "importSelected": "Import selected",
+        "importSelected": "चयनित आयात करें",
         "clearSelection": "Clear",
-        "selectPage": "Select the models of this page",
+        "selectPage": "इस पृष्ठ के मॉडल चुनें",
         "selectRow": "Select {{id}}",
         "importing": "Importing…",
-        "imported": "{{count}} models imported into {{label}}.",
-        "importedNone": "No model imported.",
+        "imported": "{{count}} मॉडल {{label}} में आयात किए गए।",
+        "importedNone": "कोई मॉडल आयात नहीं हुआ।",
         "skipped": "Skipped: {{list}}",
-        "importFailed": "Import failed: {{error}}",
+        "importFailed": "आयात विफल: {{error}}",
         "skipReason": {
-          "not_in_catalog": "not in the catalog",
-          "id_taken": "id already used",
-          "already_present": "already on this connection"
+          "not_in_catalog": "कैटलॉग में नहीं है",
+          "id_taken": "id पहले से उपयोग में है",
+          "already_present": "पहले से इस कनेक्शन पर है"
         },
-        "connectionNotFound": "Connection not found.",
-        "present": "Already imported",
-        "enableNow": "Enable right away",
-        "goToModels": "Go to the models of this connection",
-        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
+        "connectionNotFound": "कनेक्शन नहीं मिला।",
+        "present": "पहले से आयातित",
+        "enableNow": "तुरंत सक्षम करें",
+        "goToModels": "इस कनेक्शन के मॉडल पर जाएँ",
+        "readOnly": "केवल-पढ़ने योग्य: आयात के लिए कनेक्शन प्रबंधित करने और मॉडल लिखने की अनुमति चाहिए।"
       }
     },
     "form": {
@@ -2711,7 +2739,7 @@
         "decisionModelHint": "यह मॉडल पूर्वनिर्धारित विकल्पों के साथ प्रश्नों का उत्तर देता है (यह पाठ उत्पन्न नहीं करता)। यह चैट अनुरोधों की सेवा नहीं कर सकता और चैट मॉडल सूचियों से बाहर रखा गया है।",
         "notDeclared": "घोषित नहीं",
         "source": "Source",
-        "sourceUndeclared": "Source not declared",
+        "sourceUndeclared": "स्रोत घोषित नहीं",
         "yes": "हाँ",
         "no": "नहीं",
         "catalog": "कैटलॉग",
@@ -2791,25 +2819,25 @@
         "metric": "मीट्रिक",
         "type": "प्रकार",
         "addLimit": "सीमा जोड़ें",
-        "windowSession": "Session (hours from first use)",
-        "windowDays": "N days from a start date",
-        "sessionHours": "Session length (hours)",
-        "periodDays": "Days / start date",
-        "anchorDate": "First period starts",
+        "windowSession": "सत्र (पहले उपयोग से घंटे)",
+        "windowDays": "आरंभ तिथि से N दिन",
+        "sessionHours": "सत्र अवधि (घंटे)",
+        "periodDays": "दिन / आरंभ तिथि",
+        "anchorDate": "पहली अवधि शुरू होती है",
         "status": {
           "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
-          "resetsAt": "Resets at",
+          "resetsAt": "रीसेट होगा",
           "source": "Source",
-          "source_estimated": "Estimated by Routerly",
-          "source_provider": "Read from provider"
+          "source_estimated": "Routerly द्वारा अनुमानित",
+          "source_provider": "प्रदाता से पढ़ा गया"
         },
-        "providerUnits": "Provider units",
-        "unitsPerCall": "Units per call",
-        "globalScope": "Shared by all routers (provider quota)",
-        "global": "all routers",
-        "providerWindow": "Provider window (real data)",
+        "providerUnits": "प्रदाता इकाइयाँ",
+        "unitsPerCall": "प्रति कॉल इकाइयाँ",
+        "globalScope": "सभी राउटर साझा करते हैं (प्रदाता कोटा)",
+        "global": "सभी राउटर",
+        "providerWindow": "प्रदाता विंडो (वास्तविक डेटा)",
         "reference": "Source"
       },
       "providerLabels": {
@@ -2822,7 +2850,7 @@
     },
     "page": {
       "title": "मॉडल",
-      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
+      "subtitle": "किसी भी प्रदाता से मॉडल चुनें और उन्हें एक साथ बदलें। किसी एकल मॉडल को उसके प्रदाता पृष्ठ से जोड़ें, संपादित करें, क्लोन करें और हटाएँ।",
       "noPermission": "आपके पास मॉडल देखने की अनुमति नहीं है।",
       "tabs": {
         "models": "मॉडल",
@@ -3382,7 +3410,7 @@
         "totalCalls": "कुल कॉल",
         "completionCalls": "पूर्णता कॉल",
         "routerCalls": "राउटर कॉल",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "रूटिंग-नीति निर्णय कॉल (llm, semantic-intent), रूट किए गए अनुरोध नहीं",
         "guardrailCalls": "गार्डरेल कॉल",
         "blockedCalls": "अवरुद्ध कॉल",
         "errors": "त्रुटियां"
@@ -3406,8 +3434,8 @@
       "recentCalls": {
         "title": "हाल के कॉल",
         "pendingFallbacks": "Then: {{models}}",
-        "pendingSummaryCached": "Compactor summary from cache",
-        "pendingSummaryComputed": "Compactor summary computed"
+        "pendingSummaryCached": "कैश से Compactor सारांश",
+        "pendingSummaryComputed": "Compactor सारांश की गणना की गई"
       },
       "pagination": {
         "previous": "पिछला",
@@ -3506,8 +3534,8 @@
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "clientAborted": "Client disconnected",
-      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
+      "clientAborted": "क्लाइंट डिस्कनेक्ट हो गया",
+      "clientAbortedHint": "स्ट्रीम समाप्त होने से पहले क्लाइंट ने कनेक्शन छोड़ दिया। प्रदाता कॉल पूरा हुआ और उसका बिल है।",
       "uncorrelated": "असंबंधित",
       "uncorrelatedHint": "इस इवेंट में कोई ट्रेस आईडी नहीं है, इसलिए इसे अकेले दिखाया जाता है और इसे किसी अन्य अनुरोध के साथ कभी जोड़ा नहीं जाता।",
       "unknownCost": "लागत अज्ञात",
@@ -3530,17 +3558,17 @@
     "live": {
       "live": "Live",
       "paused": "Paused",
-      "hint": "Requests still being served appear first and update as each step happens.",
-      "inProgress": "In progress",
+      "hint": "अभी भी सेवा में लंबित अनुरोध पहले दिखाई देते हैं और हर चरण होने पर अपडेट होते हैं।",
+      "inProgress": "प्रगति पर",
       "detail": "Details",
-      "noSteps": "No steps recorded yet.",
+      "noSteps": "अभी तक कोई चरण दर्ज नहीं है।",
       "stage": {
         "routing": "Routing",
-        "attempt": "Attempt {{n}} sent",
-        "streaming": "Attempt {{n}} answering",
-        "retrying": "Trying the next model",
+        "attempt": "प्रयास {{n}} भेजा गया",
+        "streaming": "प्रयास {{n}} उत्तर दे रहा है",
+        "retrying": "अगला मॉडल आज़माया जा रहा है",
         "completing": "Completing",
-        "guardrail": "Checking guardrails",
+        "guardrail": "गार्डरेल जाँचे जा रहे हैं",
         "working": "Working"
       }
     }
@@ -4179,8 +4207,7 @@
       "thresholds": "टोकन सीमाएँ",
       "output": "आउटपुट टोकन सीमा",
       "client": "क्लाइंट द्वारा पहले से भेजे गए मान"
-    },
-    "hint": "राउटर प्रत्येक अनुरोध के लिए प्रयास, अधिकतम आउटपुट टोकन और विस्तृतता सेट करे, इसकी अनुमानित जटिलता के आधार पर। डिफ़ॉल्ट रूप से बंद: जब बंद हो, अपस्ट्रीम कॉल में कोई बदलाव नहीं किया जाता।"
+    }
   },
   "privacy": {
     "title": "गोपनीयता",
@@ -4214,19 +4241,19 @@
       "regionPlaceholder": "जैसे eu, us, eu-west-1",
       "referencePlaceholder": "URL या नोट (कभी भी एक गुप्त नहीं)",
       "expiresPlaceholder": "डिफ़ॉल्ट: सत्यापन के 365 दिन बाद",
-      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
-      "verifiedAtHint": "The day you checked this claim.",
-      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
-      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
-      "expiresDefault": "Default: 365 days after verification."
+      "sourceHint": "सत्यापित: आपने इसे प्रदाता की शर्तों या अपने अनुबंध के विरुद्ध जाँचा। ऑपरेटर: आपकी स्वयं की सेटिंग या दावा।",
+      "verifiedAtHint": "जिस दिन आपने इस दावे की जाँच की।",
+      "expiresHint": "डिफ़ॉल्ट के लिए खाली छोड़ें: सत्यापन-तिथि के 365 दिन बाद तक मान्य। उसके बाद दावा अज्ञात माना जाता है।",
+      "referenceHint": "दावा कहाँ से आता है: एक URL या संक्षिप्त नोट। कभी भी कोई रहस्य नहीं।",
+      "expiresDefault": "डिफ़ॉल्ट: सत्यापन के 365 दिन बाद।"
     },
     "metadata": {
       "hint": "इस कनेक्शन के लिए प्रदाता जो प्रतिबद्ध है। एक अनसेट प्रॉपर्टी अज्ञात होती है और कभी भी आवश्यकता पूरी नहीं करती।",
       "inherited": "कनेक्शन से विरासत में मिला: {{value}}",
       "inheritedNone": "कनेक्शन पर घोषित नहीं (अज्ञात)",
       "ownHint": "यहाँ मान घोषित करना इस मॉडल के लिए कनेक्शन को ओवरराइड करता है।",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
-      "inheritedOverride": "Overrides the connection ({{value}})"
+      "usedBy": "इन दावों को इस मॉडल का उपयोग करने वाले प्रत्येक राउटर की गोपनीयता आवश्यकताओं के विरुद्ध जाँचा जाता है (राउटर, राउटिंग टैब)। बिना घोषित दावे के मॉडल को बाहर रखा जाता है जब भी कोई राउटर इसकी आवश्यकता रखता है।",
+      "inheritedOverride": "कनेक्शन को ओवरराइड करता है ({{value}})"
     },
     "errors": {
       "invalid": "सहेजने से पहले गोपनीयता मेटाडेटा त्रुटियों को ठीक करें।",
@@ -4318,14 +4345,14 @@
       "call": "कॉल"
     },
     "effects": {
-      "title": "Effect on routers",
-      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
-      "notUsed": "Not used by any router with requirements.",
-      "eligible": "satisfies the requirements",
-      "excluded": "is excluded",
-      "open": "Open Routing tab",
-      "loadFailed": "Could not load the effect on routers."
+      "title": "राउटर पर प्रभाव",
+      "hint": "गोपनीयता आवश्यकताओं वाले राउटर और वे इस घोषणा को कैसे आँकते हैं (सहेजा गया संस्करण)।",
+      "none": "अभी तक किसी राउटर की गोपनीयता आवश्यकताएँ नहीं हैं। उन्हें राउटर के राउटिंग टैब में सेट करें।",
+      "notUsed": "आवश्यकताओं वाले किसी भी राउटर द्वारा उपयोग नहीं किया गया।",
+      "eligible": "आवश्यकताएँ पूरी करता है",
+      "excluded": "बाहर रखा गया है",
+      "open": "राउटिंग टैब खोलें",
+      "loadFailed": "राउटर पर प्रभाव लोड नहीं हो सका।"
     }
   },
   "permissionPicker": {
@@ -4468,14 +4495,14 @@
       "notRevoked": "यहाँ डिस्कनेक्ट किया गया है, लेकिन प्रदाता ने रद्द करने की पुष्टि नहीं की: वहां भी अपने खाते से Routerly को हटाएँ।",
       "connected": "सर्वर अधिकृत है। आप अब इसके टूल्स खोज सकते हैं।",
       "publicUrlWarning": "Routerly का public URL localhost: की ओर इशारा करता है; साइन-इन करने के बाद आपका ब्राउज़र यहाँ वापस नहीं आएगा। Settings में public URL सेट करें।",
-      "clientId": "Client ID",
+      "clientId": "क्लाइंट ID",
       "clientIdHint": "खाली छोड़ें: Routerly स्वयं पंजीकरण करता है।",
-      "clientSecret": "Client secret",
+      "clientSecret": "क्लाइंट सीक्रेट",
       "secretKept": "सहेजा गया: इसे बनाए रखने के लिए खाली छोड़ें।",
       "removeSecret": "सहेजा गया secret हटा दें",
       "scope": "स्कोप्स",
       "scopeHint": "सर्वर जो विज्ञापित करता है वही माँगने के लिए खाली छोड़ें।",
-      "redirectUri": "Redirect URI",
+      "redirectUri": "रीडायरेक्ट URI",
       "redirectUriHint": "इसे उस जगह दर्ज करें जहाँ आप मैन्युअल रूप से क्लाइंट बनाते हैं।",
       "errors": {
         "required": "पहले सर्वर को अधिकृत करें।",

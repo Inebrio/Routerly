@@ -164,11 +164,11 @@
       "routed": "Routad: {{value}}",
       "saved": "Sparad: {{value}}",
       "usdThisPeriod": "USD denna period",
-      "unpriced_one": "{{count}} call without a price not included",
-      "unpriced_other": "{{count}} calls without a price not included",
+      "unpriced_one": "{{count}} anrop utan pris ingår inte",
+      "unpriced_other": "{{count}} anrop utan pris ingår inte",
       "tokensUnknown_one": "{{count}} anrop utan tokenantal ingår inte",
       "tokensUnknown_other": "{{count}} anrop utan tokenantal ingår inte",
-      "unknownCost": "No price known for these calls",
+      "unknownCost": "Inget pris känt för dessa anrop",
       "savedVsAlways": "{{value}} sparad ({{percent}}%) mot alltid {{model}}",
       "tokens": "Tokens",
       "in": "In: {{value}}",
@@ -238,7 +238,7 @@
         "cheapest": "Billigaste prancip",
         "model-preference": "Modellpreferensprincip",
         "quota-first": "Quota-first-policy",
-        "decision": "Beslutspolicy",
+        "decision": "Beslutsmodell",
         "quota-reserve": "Kvotreservpolicy"
       },
       "descriptions": {
@@ -255,7 +255,7 @@
         "semantic-intent": "Klassificerar förfrågningen efter semantisk avsikt med inbäddningar, begränsar sedan kandidatpoolen till de modeller som är mappade till den avsikten. Säkra matchningar hårdfiltrerar poolen; tvetydiga matchningar sammanfogar top-2-pooler; okända förfrågningar passerar alla kandidater genom.",
         "model-preference": "När klienten begär en specifik modell (inte routerly/ada) ger en konfigurerbar bonuspoäng till den modellen. När ingen preferens uttrycks stå principen neutral. Positionen i listan kontrollerar hur mycket preferensen väger mot andra principer.",
         "quota-first": "Föredrar modeller vars anslutning fortfarande har gratis kvot. När den är slut får modellen baspoängen eller prövas bara som sista utväg.",
-        "decision": "En beslutsmodell bedömer varje kandidat för förfrågan. Är den osäker eller inte svarar ingriper policyn inte.",
+        "decision": "En beslutsmodell bedömer begäran. I läget Models poängsätter den varje kandidat; i läget Intents känner den igen kategorin och utesluter kandidaterna utanför den. Om den är osäker eller inte svarar agerar policyn inte.",
         "quota-reserve": "Reserverar den sista delen av en leverantörs kvot för de prioriterade routrarna. Under reserven provar de övriga routrarna pay-per-use-modellerna först och den kvotbaserade modellen efteråt; modellen utesluts aldrig och ingen förfrågan blockeras."
       },
       "selectModel": "Välj modell",
@@ -347,7 +347,16 @@
       "noExamples": "Inga exempel än. Lägg till representativa fraser nedan.",
       "noPolicies": "Inga routingpolicyer konfigurerade.",
       "nonePlaceholder": "ingen",
-      "thinkingHint": "Om aktiverad och routingmodellen stödjer det används förlängd tänkande för noggrannare routingbeslut. Detta ökar latensen avsevärt."
+      "thinkingHint": "Om aktiverad och routingmodellen stödjer det används förlängd tänkande för noggrannare routingbeslut. Detta ökar latensen avsevärt.",
+      "decision": {
+        "addModel": "Lägg till en beslutsmodell",
+        "modePick": "Välj hur modellen bedömer begäran.",
+        "modelsHint": "Den poängsätter varje kandidat i routern. Dess poäng vägs samman med de andra policyerna.",
+        "intentsModeHint": "Den känner igen kategorin för begäran och behåller endast kandidaterna i den kategorin.",
+        "intentsHint": "Varje intent grupperar exempelfraser från en kategori. Ange kandidatmodellerna för varje intent på routerns flik Routing.",
+        "guidanceHint": "Vägledningen per modell på fliken Models gäller även för denna policy.",
+        "minConfidenceHint": "Under denna konfidens agerar policyn inte."
+      }
     },
     "securityRules": {
       "applyTo": "Gäller för",
@@ -521,7 +530,8 @@
         "semanticIntent": "Semantisk avsikt",
         "modelPreference": "Modellpreferens",
         "quotaFirst": "Kvot först",
-        "quotaReserve": "Kvotreserv"
+        "quotaReserve": "Kvotreserv",
+        "decision": "Beslutsmodell"
       },
       "systemPrompt": "systemprompt",
       "responseText": "svarstext",
@@ -546,7 +556,7 @@
       "weight": "vikt {{value}}",
       "allScores": "alla poäng",
       "noPolicyData": "Ingen principdata (posten kan vara skadad eller från äldre version)",
-      "noPolicyScores": "No policy produced scores",
+      "noPolicyScores": "Ingen policy gav poäng",
       "requestGuardrailBlocked": "FÖRFRÅGAN SKYDDSKONTROLL BLOCKERAD",
       "requestGuardrailTriggered": "FÖRFRÅGAN SKYDDSKONTROLL UTLÖST",
       "responseGuardrailBlocked": "SVAR SKYDDSKONTROLL BLOCKERAD",
@@ -601,14 +611,14 @@
         "summaryCost": "sammanfattningskostnad",
         "cached": "cached"
       },
-      "piiMasked": "PII MASKED (reversible)",
+      "piiMasked": "PII MASKERAD (reversibel)",
       "rewrite": {
         "title": "Rewrite",
-        "model": "Rewrite model",
-        "version": "Transformation version",
-        "cost": "Extra cost",
-        "verification": "Watermark verification",
-        "unavailable": "unavailable (no official detector)"
+        "model": "Omskrivningsmodell",
+        "version": "Transformationsversion",
+        "cost": "Extra kostnad",
+        "verification": "Vattenmärkesverifiering",
+        "unavailable": "ej tillgänglig (ingen officiell detektor)"
       },
       "fact": {
         "stream": "Streaming",
@@ -677,6 +687,24 @@
         "demoted": "flyttad sist",
         "priority": "Prioriterad router",
         "sourceHeader": "Leverantörsrubrik"
+      },
+      "decisionPolicy": {
+        "title": "Beslutspolicy",
+        "abstained": "Agerade inte",
+        "mode": {
+          "models": "Models",
+          "intents": "Intents"
+        },
+        "confidence": "Konfidens / tröskel",
+        "intent": "Intent igenkänd",
+        "kept": "Modeller kvar",
+        "reason": {
+          "uncertain": "För osäker: policyn agerade inte.",
+          "unavailable": "Beslutsmodellen är inte nåbar eller svarade inte i tid.",
+          "skipped": "Policyn gäller inte för denna begäran.",
+          "no_intent": "Begäran matchar ingen intent.",
+          "no_candidate": "Ingen modell för den igenkända intenten är aktiv på denna router."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1188,9 +1216,9 @@
         "systemShutdown": "System – Avstängning",
         "systemUpdateAvailable": "System – Uppdatering tillgänglig",
         "systemPermissionsUnsafe": "System – Osäkra filrättigheter",
-        "quotaThresholdReached": "Budget – Model Quota Near Limit",
-        "quotaExhausted": "Budget – Model Quota Exhausted",
-        "quotaReset": "Budget – Model Quota Reset"
+        "quotaThresholdReached": "Budget – Modellkvot nära gränsen",
+        "quotaExhausted": "Budget – Modellkvot förbrukad",
+        "quotaReset": "Budget – Modellkvot återställd"
       },
       "removeChannelTooltip": "Ta bort kanal",
       "removeChannelConfirm": "Ta bort kanal?",
@@ -1729,7 +1757,7 @@
       "tokenCount": "1 token",
       "tokenCount_other": "{{count}} tokens",
       "editRouter": "Redigera router",
-      "connectRouter": "How to connect",
+      "connectRouter": "Så ansluter du",
       "deleteRouter": "Ta bort router",
       "deleteConfirm": "Ta bort denna router?",
       "errors": {
@@ -1996,12 +2024,12 @@
         "readOnly": "Du kan se dessa regler men inte ändra dem: det kräver router:write behörighet."
       },
       "embeddingModels": {
-        "heading": "Embedding models for clients",
-        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "heading": "Embedding-modeller för klienter",
+        "hint": "Embedding-modeller som dina klienter anropar via denna router på /v1/embeddings (till exempel för att bygga en vektordatabas). De används aldrig för att besvara chattförfrågningar. Interna policyer väljer sin egen embedding-modell i policyinställningarna.",
         "badge": "Embedding",
-        "empty": "No embedding models for clients.",
-        "add": "Add embedding model",
-        "remove": "Remove embedding model"
+        "empty": "Inga embedding-modeller för klienter.",
+        "add": "Lägg till embedding-modell",
+        "remove": "Ta bort embedding-modell"
       }
     },
     "optimizer": {
@@ -2205,8 +2233,8 @@
         "removeFailed": "Fel vid borttagning av medlem"
       },
       "access": {
-        "creator": "Creator (does not restrict)",
-        "assigned": "Assigned (limits to its routers)"
+        "creator": "Skapare (begränsar inte)",
+        "assigned": "Tilldelad (begränsas till sina routrar)"
       }
     },
     "security": {
@@ -2227,10 +2255,10 @@
         "noneHint": "Inga skyddsväggar och ingen PII-policy gäller för denna router. Reglerna sparade under Anpassad behålls men används inte."
       },
       "effective": {
-        "title": "Applies on this router",
-        "empty": "Nothing: no guardrail and no PII redaction.",
-        "loading": "Loading what applies",
-        "failed": "Could not load what applies on this router"
+        "title": "Gäller på denna router",
+        "empty": "Inget: ingen guardrail och ingen PII-maskering.",
+        "loading": "Läser in vad som gäller",
+        "failed": "Kunde inte läsa in vad som gäller på denna router"
       },
       "saveButton": "Spara säkerhetsinställningar",
       "saved": "Sparad!",
@@ -2329,13 +2357,13 @@
       "noPolicies": "Inga principer"
     },
     "rewrite": {
-      "title": "Response rewrite",
+      "title": "Omskrivning av svar",
       "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
-      "noPermission": "You don't have permission to view the response rewrite.",
-      "model": "Rewrite model",
-      "noModel": "Choose a model",
+      "noPermission": "Du har inte behörighet att visa omskrivningen av svar.",
+      "model": "Omskrivningsmodell",
+      "noModel": "Välj en modell",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
+      "privacy": "Integritet: svarstexten (redan rensad av PII-reglerna) skickas till omskrivningsmodellen. Med en extern modell lämnar den din infrastruktur. Kontrollera leverantörens användarvillkor och dina transparenskrav (EU AI Act) innan du publicerar omskriven text.",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",
@@ -2343,34 +2371,34 @@
         "strong": "Strong"
       },
       "timeout": "Timeout (ms)",
-      "maxInput": "Longest answer to rewrite (characters)",
-      "maxOutput": "Longest rewrite accepted (characters)",
-      "maxCost": "Extra cost cap per rewrite (USD)",
-      "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
-      "streamMaxChars": "Streaming: characters held before the rewrite",
-      "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
+      "maxInput": "Längsta svar att skriva om (tecken)",
+      "maxOutput": "Längsta accepterade omskrivning (tecken)",
+      "maxCost": "Kostnadstak per omskrivning (USD)",
+      "maxCostHint": "Tomt: inget tak. En omskrivning som kan kosta mer hoppas över.",
+      "streamMaxChars": "Strömning: tecken som hålls kvar före omskrivningen",
+      "streamTimeout": "Strömning: tid som tillåts för att samla in svaret (ms)",
       "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
       "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
       "errors": {
-        "loadFailed": "Failed to load models",
-        "saveFailed": "Error saving rewrite",
-        "modelRequired": "Pick a rewrite model.",
-        "invalidNumber": "Enter a positive number."
+        "loadFailed": "Det gick inte att läsa in modeller",
+        "saveFailed": "Fel vid sparande av omskrivning",
+        "modelRequired": "Välj en omskrivningsmodell.",
+        "invalidNumber": "Ange ett positivt tal."
       },
-      "defaultValue": "Default: {{value}}.",
-      "intensityHint": "How much the wording changes.",
-      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
-      "maxInputHint": "Longer answers are delivered as they are.",
-      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
-      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
-      "streamTimeoutHint": "Over it, the original is delivered.",
+      "defaultValue": "Standard: {{value}}.",
+      "intensityHint": "Hur mycket formuleringen ändras.",
+      "timeoutHint": "Tid som tillåts för en omskrivning; överskrids den levereras originalet.",
+      "maxInputHint": "Längre svar levereras som de är.",
+      "maxOutputHint": "En längre omskrivning kastas och originalet levereras.",
+      "streamMaxCharsHint": "Svarstext som hålls kvar innan omskrivningen startar.",
+      "streamTimeoutHint": "Överskrids den levereras originalet.",
       "policies": {
         "answer": {
-          "title": "Rewrite the answer",
-          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+          "title": "Skriv om svaret",
+          "description": "Skriver om det slutliga textsvaret med modellen nedan. Av: svar levereras som de är, utan extra anrop och utan extra kostnad."
         }
       },
       "groups": {
@@ -2544,14 +2572,14 @@
       "addModel": "Lägg till modell",
       "discover": "Upptäck modeller",
       "orphans": "Modeller utan anslutning ({{count}})",
-      "search": "Filter connections and models…",
-      "searchClear": "Clear filter",
-      "noMatch": "No connection or model matches the filter.",
-      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog"
+      "search": "Filtrera anslutningar och modeller…",
+      "searchClear": "Rensa filter",
+      "noMatch": "Ingen anslutning eller modell matchar filtret.",
+      "loadFailed": "Modeller eller hälsostatus kunde inte läsas in; trädet kan vara ofullständigt.",
+      "importFromCatalog": "Importera från katalogen"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Anslutningen hittades inte."
     }
   },
   "models": {
@@ -2613,29 +2641,29 @@
         "range": "{{start}}–{{end}} av {{count}}"
       },
       "import": {
-        "importTitle": "Import into {{label}}",
-        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to Connections",
+        "importTitle": "Importera till {{label}}",
+        "importSubtitle": "Välj de {{provider}}-modeller som ska läggas till i den här anslutningen. Du stannar här efter importen.",
+        "backToConnections": "Tillbaka till Anslutningar",
         "selected": "{{count}} selected",
-        "importSelected": "Import selected",
+        "importSelected": "Importera valda",
         "clearSelection": "Clear",
-        "selectPage": "Select the models of this page",
+        "selectPage": "Välj modellerna på den här sidan",
         "selectRow": "Select {{id}}",
         "importing": "Importing…",
-        "imported": "{{count}} models imported into {{label}}.",
-        "importedNone": "No model imported.",
+        "imported": "{{count}} modeller importerade till {{label}}.",
+        "importedNone": "Ingen modell importerad.",
         "skipped": "Skipped: {{list}}",
-        "importFailed": "Import failed: {{error}}",
+        "importFailed": "Importen misslyckades: {{error}}",
         "skipReason": {
-          "not_in_catalog": "not in the catalog",
-          "id_taken": "id already used",
-          "already_present": "already on this connection"
+          "not_in_catalog": "inte i katalogen",
+          "id_taken": "id:t används redan",
+          "already_present": "finns redan på den här anslutningen"
         },
-        "connectionNotFound": "Connection not found.",
-        "present": "Already imported",
-        "enableNow": "Enable right away",
-        "goToModels": "Go to the models of this connection",
-        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
+        "connectionNotFound": "Anslutningen hittades inte.",
+        "present": "Redan importerad",
+        "enableNow": "Aktivera direkt",
+        "goToModels": "Gå till modellerna för den här anslutningen",
+        "readOnly": "Skrivskyddad: import kräver behörighet att hantera anslutningar och att skriva modeller."
       }
     },
     "form": {
@@ -2711,7 +2739,7 @@
         "decisionModelHint": "Denna modell svarar på frågor med fördefinierade alternativ (genererar inte text). Den kan inte hantera chattförfrågningar och exkluderas från chattmodelllistor.",
         "notDeclared": "Inte angiven",
         "source": "Source",
-        "sourceUndeclared": "Source not declared",
+        "sourceUndeclared": "Källa ej angiven",
         "yes": "Ja",
         "no": "Nej",
         "catalog": "Katalog",
@@ -2791,25 +2819,25 @@
         "metric": "Mätvärde",
         "type": "Typ",
         "addLimit": "Lägg till begränsning",
-        "windowSession": "Session (hours from first use)",
-        "windowDays": "N days from a start date",
-        "sessionHours": "Session length (hours)",
-        "periodDays": "Days / start date",
-        "anchorDate": "First period starts",
+        "windowSession": "Session (timmar från första användning)",
+        "windowDays": "N dagar från ett startdatum",
+        "sessionHours": "Sessionens längd (timmar)",
+        "periodDays": "Dagar / startdatum",
+        "anchorDate": "Första perioden börjar",
         "status": {
           "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
-          "resetsAt": "Resets at",
+          "resetsAt": "Återställs kl.",
           "source": "Source",
-          "source_estimated": "Estimated by Routerly",
-          "source_provider": "Read from provider"
+          "source_estimated": "Uppskattat av Routerly",
+          "source_provider": "Läst från leverantören"
         },
-        "providerUnits": "Provider units",
-        "unitsPerCall": "Units per call",
-        "globalScope": "Shared by all routers (provider quota)",
-        "global": "all routers",
-        "providerWindow": "Provider window (real data)",
+        "providerUnits": "Leverantörens enheter",
+        "unitsPerCall": "Enheter per anrop",
+        "globalScope": "Delas av alla routrar (leverantörskvot)",
+        "global": "alla routrar",
+        "providerWindow": "Leverantörens fönster (verklig data)",
         "reference": "Source"
       },
       "providerLabels": {
@@ -2822,7 +2850,7 @@
     },
     "page": {
       "title": "Modeller",
-      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
+      "subtitle": "Välj modeller från valfri leverantör och ändra dem tillsammans. Lägg till, redigera, klona och ta bort en enskild modell från dess leverantörssida.",
       "noPermission": "Du har inte behörighet att visa modeller.",
       "tabs": {
         "models": "Modeller",
@@ -3107,7 +3135,7 @@
       "variants": {
         "title": "Varianter",
         "desc": "Varje variant är en befintlig router, tagen i sin helhet: dess modeller, routning och skyddskontroller tillämpas alla. Ett test behöver minst två.",
-        "routerAriaLabel": "Variant {{index}} router",
+        "routerAriaLabel": "Router för variant {{index}}",
         "routerPlaceholder": "Välj en router",
         "labelAriaLabel": "Variant {{index}} etikett",
         "labelPlaceholder": "Etikett (valfritt)",
@@ -3382,7 +3410,7 @@
         "totalCalls": "Totalt samtal",
         "completionCalls": "Completion-samtal",
         "routerCalls": "Routersamtal",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Anrop för beslut av routingpolicy (llm, semantic-intent), inte routade förfrågningar",
         "guardrailCalls": "Skyddskontrollsamtal",
         "blockedCalls": "Blockerade samtal",
         "errors": "Fel"
@@ -3406,8 +3434,8 @@
       "recentCalls": {
         "title": "Senaste samtal",
         "pendingFallbacks": "Then: {{models}}",
-        "pendingSummaryCached": "Compactor summary from cache",
-        "pendingSummaryComputed": "Compactor summary computed"
+        "pendingSummaryCached": "Compactor-sammanfattning från cache",
+        "pendingSummaryComputed": "Compactor-sammanfattning beräknad"
       },
       "pagination": {
         "previous": "Föregående",
@@ -3506,8 +3534,8 @@
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "clientAborted": "Client disconnected",
-      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
+      "clientAborted": "Klienten kopplade från",
+      "clientAbortedHint": "Klienten bröt anslutningen innan strömmen tog slut. Leverantörsanropet slutfördes och debiteras.",
       "uncorrelated": "Ej korrelerad",
       "uncorrelatedHint": "Denna händelse har inget spår-ID, så den visas ensam och slås aldrig samman med en annan förfrågan.",
       "unknownCost": "Kostnad okänd",
@@ -3530,17 +3558,17 @@
     "live": {
       "live": "Live",
       "paused": "Paused",
-      "hint": "Requests still being served appear first and update as each step happens.",
-      "inProgress": "In progress",
+      "hint": "Förfrågningar som fortfarande hanteras visas först och uppdateras när varje steg inträffar.",
+      "inProgress": "Pågår",
       "detail": "Details",
-      "noSteps": "No steps recorded yet.",
+      "noSteps": "Inga steg registrerade ännu.",
       "stage": {
         "routing": "Routing",
-        "attempt": "Attempt {{n}} sent",
-        "streaming": "Attempt {{n}} answering",
-        "retrying": "Trying the next model",
+        "attempt": "Försök {{n}} skickat",
+        "streaming": "Försök {{n}} svarar",
+        "retrying": "Testar nästa modell",
         "completing": "Completing",
-        "guardrail": "Checking guardrails",
+        "guardrail": "Kontrollerar guardrails",
         "working": "Working"
       }
     }
@@ -4179,8 +4207,7 @@
       "thresholds": "Tokentrösklar",
       "output": "Gräns för outputtokens",
       "client": "Värden som klienten redan skickat"
-    },
-    "hint": "Låt router ställa in effort, max output tokens och verbosity för varje förfrågan baserat på dess uppskattade komplexitet. Avstängt som standard: när avstängt ändras inte anropet upstream."
+    }
   },
   "privacy": {
     "title": "Integritet",
@@ -4214,19 +4241,19 @@
       "regionPlaceholder": "t.ex. eu, us, eu-west-1",
       "referencePlaceholder": "URL eller anmärkning (aldrig en hemlighet)",
       "expiresPlaceholder": "standard: 365 dagar efter verifiering",
-      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
-      "verifiedAtHint": "The day you checked this claim.",
-      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
-      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
-      "expiresDefault": "Default: 365 days after verification."
+      "sourceHint": "Verifierad: du har kontrollerat det mot leverantörens villkor eller ditt avtal. Operatör: din egen inställning eller ditt eget påstående.",
+      "verifiedAtHint": "Dagen du kontrollerade detta påstående.",
+      "expiresHint": "Lämna tomt för standard: giltigt 365 dagar efter verifieringsdatumet. Därefter räknas påståendet som okänt.",
+      "referenceHint": "Var påståendet kommer från: en URL eller en kort anteckning. Aldrig en hemlighet.",
+      "expiresDefault": "Standard: 365 dagar efter verifiering."
     },
     "metadata": {
       "hint": "Vad leverantören åtar sig för denna anslutning. En ej angiven egenskap är okänd och uppfyller aldrig ett krav.",
       "inherited": "Ärvd från anslutningen: {{value}}",
       "inheritedNone": "Ej angiven på anslutningen (okänd)",
       "ownHint": "Att ange ett värde här åsidosätter anslutningen för denna modell.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
-      "inheritedOverride": "Overrides the connection ({{value}})"
+      "usedBy": "Dessa uppgifter kontrolleras mot sekretesskraven för varje router som använder den här modellen (router, fliken Routing). Utan en deklarerad uppgift utesluts modellen närhelst en router kräver det.",
+      "inheritedOverride": "Åsidosätter anslutningen ({{value}})"
     },
     "errors": {
       "invalid": "Åtgärda felen i sekretessmetadata innan du sparar.",
@@ -4276,7 +4303,7 @@
       "loading": "Läser in behörighet...",
       "role": {
         "candidate": "Kandidat",
-        "routing-llm": "Routing LLM",
+        "routing-llm": "Routing-LLM",
         "guardrail": "Guardrail",
         "semantic-intent": "Semantisk avsikt",
         "call-config": "Anropskonfiguration",
@@ -4318,14 +4345,14 @@
       "call": "Anrop"
     },
     "effects": {
-      "title": "Effect on routers",
-      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
-      "notUsed": "Not used by any router with requirements.",
-      "eligible": "satisfies the requirements",
-      "excluded": "is excluded",
-      "open": "Open Routing tab",
-      "loadFailed": "Could not load the effect on routers."
+      "title": "Påverkan på routrar",
+      "hint": "Routrar med sekretesskrav och hur de bedömer denna deklaration (sparad version).",
+      "none": "Ingen router har sekretesskrav ännu. Ange dem på routerns flik Routing.",
+      "notUsed": "Används inte av någon router med krav.",
+      "eligible": "uppfyller kraven",
+      "excluded": "utesluts",
+      "open": "Öppna fliken Routing",
+      "loadFailed": "Det gick inte att läsa in påverkan på routrar."
     }
   },
   "permissionPicker": {

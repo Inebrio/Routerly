@@ -164,11 +164,11 @@
       "routed": "روٹ شدہ: {{value}}",
       "saved": "بچایا: {{value}}",
       "usdThisPeriod": "اس مدت میں USD",
-      "unpriced_one": "{{count}} call without a price not included",
-      "unpriced_other": "{{count}} calls without a price not included",
+      "unpriced_one": "{{count}} کال بغیر قیمت کے شامل نہیں",
+      "unpriced_other": "{{count}} کالیں بغیر قیمت کے شامل نہیں",
       "tokensUnknown_one": "{{count}} کال بغیر ٹوکن شمار کے شامل نہیں",
       "tokensUnknown_other": "{{count}} کالز بغیر ٹوکن شمار کے شامل نہیں",
-      "unknownCost": "No price known for these calls",
+      "unknownCost": "ان کالوں کے لیے کوئی قیمت معلوم نہیں",
       "savedVsAlways": "{{value}} بچایا ({{percent}}%) بمقابلہ ہمیشہ {{model}}",
       "tokens": "ٹوکنز",
       "in": "اندر: {{value}}",
@@ -238,7 +238,7 @@
         "cheapest": "سب سے سستی پالیسی",
         "model-preference": "ماڈل ترجیح پالیسی",
         "quota-first": "quota-first پالیسی",
-        "decision": "فیصلہ پالیسی",
+        "decision": "فیصلہ ماڈل",
         "quota-reserve": "کوٹہ ریزرو پالیسی"
       },
       "descriptions": {
@@ -255,7 +255,7 @@
         "semantic-intent": "ایمبیڈنگ کا استعمال کرتے ہوئے درخواست کو سیمانٹک مقصد سے درجہ بندی کرتا ہے، پھر امیدواروں کے پول کو اس مقصد سے منسلک ماڈلز تک محدود کرتا ہے۔ متانی مماثلت مشکل فلٹر۔",
         "model-preference": "جب کلائنٹ ایک مخصوص ماڈل درخواست کرتا ہے (روٹرلی/ایڈا نہیں)، تو اس ماڈل کو ایک قابل تبدیلی بونس اسکور دیتا ہے۔",
         "quota-first": "ان ماڈلز کو ترجیح دیتا ہے جن کے کنکشن میں ابھی مفت کوٹہ باقی ہے۔ ختم ہونے پر ماڈل کو بنیادی اسکور ملتا ہے یا اسے صرف آخری آپشن کے طور پر آزمایا جاتا ہے۔",
-        "decision": "فیصلہ ساز ماڈل درخواست کے لیے ہر امیدوار کو اسکور دیتا ہے۔ اگر وہ پُریقین نہ ہو یا جواب نہ دے تو پالیسی مداخلت نہیں کرتی۔",
+        "decision": "ایک فیصلہ ماڈل درخواست کا جائزہ لیتا ہے۔ Models موڈ میں یہ ہر امیدوار کو اسکور کرتا ہے؛ Intents موڈ میں یہ زمرے کو پہچانتا ہے اور اس سے باہر کے امیدواروں کو خارج کرتا ہے۔ اگر یہ غیر یقینی ہو یا جواب نہ دے تو پالیسی عمل نہیں کرتی۔",
         "quota-reserve": "فراہم کنندہ کے کوٹے کا آخری حصہ ترجیحی routers کے لیے محفوظ رکھتا ہے۔ ریزرو سے نیچے، دوسرے routers پہلے pay-per-use ماڈلز آزماتے ہیں اور ان کے بعد ہی کوٹے پر مبنی ماڈل؛ ماڈل کبھی خارج نہیں ہوتا اور کوئی درخواست بلاک نہیں ہوتی۔"
       },
       "selectModel": "ماڈل منتخب کریں",
@@ -347,7 +347,16 @@
       "noExamples": "ابھی کوئی مثالیں نہیں۔ نیچے نمائندہ جملے شامل کریں۔",
       "noPolicies": "کوئی routing پالیسی ترتیب دی گئی نہیں ہے۔",
       "nonePlaceholder": "کوئی نہیں",
-      "thinkingHint": "اگر فعال کیا گیا اور routing ماڈل اس کی حمایت کرتا ہے، تو درست routing فیصلوں کے لیے وسیع سوچ کا استعمال کیا جاتا ہے۔ اس سے لیٹینسی نمایاں طور پر بڑھ جاتی ہے۔"
+      "thinkingHint": "اگر فعال کیا گیا اور routing ماڈل اس کی حمایت کرتا ہے، تو درست routing فیصلوں کے لیے وسیع سوچ کا استعمال کیا جاتا ہے۔ اس سے لیٹینسی نمایاں طور پر بڑھ جاتی ہے۔",
+      "decision": {
+        "addModel": "فیصلہ ماڈل شامل کریں",
+        "modePick": "منتخب کریں کہ ماڈل درخواست کا جائزہ کیسے لے۔",
+        "modelsHint": "یہ روٹر کے ہر امیدوار کو اسکور کرتا ہے۔ اس کے اسکور دیگر پالیسیوں کے ساتھ مل کر وزن رکھتے ہیں۔",
+        "intentsModeHint": "یہ درخواست کا زمرہ پہچانتا ہے اور صرف اسی زمرے کے امیدوار رکھتا ہے۔",
+        "intentsHint": "ہر نیت ایک زمرے کے مثال جملوں کو گروپ کرتی ہے۔ ہر نیت کے امیدوار ماڈلز روٹر کے Routing ٹیب پر مقرر کریں۔",
+        "guidanceHint": "Models ٹیب کی فی ماڈل رہنمائی اس پالیسی پر بھی لاگو ہوتی ہے۔",
+        "minConfidenceHint": "اس اعتماد سے نیچے پالیسی عمل نہیں کرتی۔"
+      }
     },
     "securityRules": {
       "applyTo": "پر لاگو کریں",
@@ -521,7 +530,8 @@
         "semanticIntent": "سیمانٹک مقصد",
         "modelPreference": "ماڈل ترجیح",
         "quotaFirst": "پہلے کوٹہ",
-        "quotaReserve": "کوٹہ ریزرو"
+        "quotaReserve": "کوٹہ ریزرو",
+        "decision": "فیصلہ ماڈل"
       },
       "systemPrompt": "سسٹم پروموٹ",
       "responseText": "ردعمل کا متن",
@@ -546,7 +556,7 @@
       "weight": "وزن {{value}}",
       "allScores": "تمام اسکور",
       "noPolicyData": "کوئی پالیسی کا ڈیٹا نہیں (ریکارڈ خراب ہو سکتا ہے یا پرانے ورژن سے)",
-      "noPolicyScores": "No policy produced scores",
+      "noPolicyScores": "کسی پالیسی نے اسکور پیدا نہیں کیے",
       "requestGuardrailBlocked": "درخواست کے حفاظات سے حجب شدہ",
       "requestGuardrailTriggered": "درخواست کے حفاظات سے متحرک",
       "responseGuardrailBlocked": "ردعمل کے حفاظات سے حجب شدہ",
@@ -601,14 +611,14 @@
         "summaryCost": "خلاصہ قیمت",
         "cached": "cached"
       },
-      "piiMasked": "PII MASKED (reversible)",
+      "piiMasked": "PII ماسک شدہ (قابلِ واپسی)",
       "rewrite": {
         "title": "Rewrite",
-        "model": "Rewrite model",
-        "version": "Transformation version",
-        "cost": "Extra cost",
-        "verification": "Watermark verification",
-        "unavailable": "unavailable (no official detector)"
+        "model": "ری رائٹ ماڈل",
+        "version": "تبدیلی کا ورژن",
+        "cost": "اضافی لاگت",
+        "verification": "واٹر مارک کی تصدیق",
+        "unavailable": "دستیاب نہیں (کوئی سرکاری ڈیٹیکٹر نہیں)"
       },
       "fact": {
         "stream": "اسٹریمنگ",
@@ -677,6 +687,24 @@
         "demoted": "آخری پر منتقل کیا گیا",
         "priority": "ترجیحی router",
         "sourceHeader": "فراہم کنندہ ہیڈر"
+      },
+      "decisionPolicy": {
+        "title": "فیصلہ پالیسی",
+        "abstained": "عمل نہیں کیا",
+        "mode": {
+          "models": "Models",
+          "intents": "Intents"
+        },
+        "confidence": "اعتماد / حد",
+        "intent": "نیت کی شناخت ہوئی",
+        "kept": "باقی ماڈلز",
+        "reason": {
+          "uncertain": "حد سے زیادہ غیر یقینی: پالیسی نے عمل نہیں کیا۔",
+          "unavailable": "فیصلہ ماڈل تک رسائی نہیں یا اس نے وقت پر جواب نہیں دیا۔",
+          "skipped": "پالیسی اس درخواست پر لاگو نہیں ہوتی۔",
+          "no_intent": "درخواست کسی نیت سے مطابقت نہیں رکھتی۔",
+          "no_candidate": "شناخت شدہ نیت کا کوئی بھی ماڈل اس روٹر پر فعال نہیں۔"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1188,9 +1216,9 @@
         "systemShutdown": "سسٹم – بند",
         "systemUpdateAvailable": "سسٹم – اپ ڈیٹ دستیاب",
         "systemPermissionsUnsafe": "سسٹم – غیر محفوظ فائل کی اجازتیں",
-        "quotaThresholdReached": "Budget – Model Quota Near Limit",
-        "quotaExhausted": "Budget – Model Quota Exhausted",
-        "quotaReset": "Budget – Model Quota Reset"
+        "quotaThresholdReached": "بجٹ – ماڈل کوٹہ حد کے قریب",
+        "quotaExhausted": "بجٹ – ماڈل کوٹہ ختم",
+        "quotaReset": "بجٹ – ماڈل کوٹہ ری سیٹ"
       },
       "removeChannelTooltip": "چینل ہٹائیں",
       "removeChannelConfirm": "چینل ہٹائیں؟",
@@ -1729,7 +1757,7 @@
       "tokenCount": "1 ٹوکن",
       "tokenCount_other": "{{count}} ٹوکنز",
       "editRouter": "روٹر ترمیم کریں",
-      "connectRouter": "How to connect",
+      "connectRouter": "کیسے جڑیں",
       "deleteRouter": "روٹر حذف کریں",
       "deleteConfirm": "یہ روٹر حذف کریں؟",
       "errors": {
@@ -1996,12 +2024,12 @@
         "readOnly": "آپ یہ قواعد دیکھ سکتے ہیں لیکن ان میں تبدیلی نہیں کر سکتے: اس کے لیے router:write اجازت درکار ہے۔"
       },
       "embeddingModels": {
-        "heading": "Embedding models for clients",
-        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "heading": "کلائنٹس کے لیے ایمبیڈنگ ماڈلز",
+        "hint": "وہ ایمبیڈنگ ماڈلز جنہیں آپ کے کلائنٹس اس روٹر کے ذریعے /v1/embeddings پر کال کرتے ہیں (مثلاً ویکٹر ڈیٹا بیس بنانے کے لیے)۔ یہ چیٹ درخواستوں کے جواب کے لیے کبھی استعمال نہیں ہوتے۔ اندرونی پالیسیاں اپنی ایمبیڈنگ ماڈل پالیسی کی ترتیبات میں منتخب کرتی ہیں۔",
         "badge": "Embedding",
-        "empty": "No embedding models for clients.",
-        "add": "Add embedding model",
-        "remove": "Remove embedding model"
+        "empty": "کلائنٹس کے لیے کوئی ایمبیڈنگ ماڈل نہیں۔",
+        "add": "ایمبیڈنگ ماڈل شامل کریں",
+        "remove": "ایمبیڈنگ ماڈل ہٹائیں"
       }
     },
     "optimizer": {
@@ -2205,8 +2233,8 @@
         "removeFailed": "رکن ہٹانے میں خرابی"
       },
       "access": {
-        "creator": "Creator (does not restrict)",
-        "assigned": "Assigned (limits to its routers)"
+        "creator": "تخلیق کار (محدود نہیں کرتا)",
+        "assigned": "تفویض شدہ (اپنے روٹرز تک محدود)"
       }
     },
     "security": {
@@ -2227,10 +2255,10 @@
         "noneHint": "اس روٹر پر کوئی گارڈریل اور کوئی PII پالیسی لاگو نہیں ہے۔ Custom کے تحت محفوظ قوانین رکھے جاتے ہیں لیکن استعمال نہیں کیے جاتے۔"
       },
       "effective": {
-        "title": "Applies on this router",
-        "empty": "Nothing: no guardrail and no PII redaction.",
-        "loading": "Loading what applies",
-        "failed": "Could not load what applies on this router"
+        "title": "اس روٹر پر لاگو",
+        "empty": "کچھ نہیں: نہ کوئی گارڈ ریل اور نہ ہی PII ری ڈیکشن۔",
+        "loading": "جو لاگو ہے وہ لوڈ ہو رہا ہے",
+        "failed": "اس روٹر پر لاگو ہونے والی چیزیں لوڈ نہیں ہو سکیں"
       },
       "saveButton": "سیکیورٹی سیٹنگز محفوظ کریں",
       "saved": "محفوظ!",
@@ -2329,48 +2357,48 @@
       "noPolicies": "کوئی پالیسی نہیں"
     },
     "rewrite": {
-      "title": "Response rewrite",
+      "title": "جواب کی ری رائٹ",
       "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
-      "noPermission": "You don't have permission to view the response rewrite.",
-      "model": "Rewrite model",
-      "noModel": "Choose a model",
+      "noPermission": "آپ کو جواب کی ری رائٹ دیکھنے کی اجازت نہیں ہے۔",
+      "model": "ری رائٹ ماڈل",
+      "noModel": "ایک ماڈل منتخب کریں",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
+      "privacy": "رازداری: جواب کا متن (جو PII قواعد کے ذریعے پہلے ہی صاف ہو چکا ہے) ری رائٹ ماڈل کو جاتا ہے۔ ریموٹ ماڈل کے ساتھ، یہ آپ کے انفراسٹرکچر سے باہر جاتا ہے۔ ری رائٹ شدہ متن شائع کرنے سے پہلے فراہم کنندہ کی شرائط استعمال اور اپنی شفافیت کی ذمہ داریاں (EU AI Act) چیک کریں۔",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",
         "medium": "Medium",
         "strong": "Strong"
       },
-      "timeout": "Timeout (ms)",
-      "maxInput": "Longest answer to rewrite (characters)",
-      "maxOutput": "Longest rewrite accepted (characters)",
-      "maxCost": "Extra cost cap per rewrite (USD)",
-      "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
-      "streamMaxChars": "Streaming: characters held before the rewrite",
-      "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
+      "timeout": "ٹائم آؤٹ (ms)",
+      "maxInput": "ری رائٹ کے لیے سب سے لمبا جواب (حروف)",
+      "maxOutput": "قبول شدہ سب سے لمبی ری رائٹ (حروف)",
+      "maxCost": "فی ری رائٹ اضافی لاگت کی حد (USD)",
+      "maxCostHint": "خالی: کوئی حد نہیں۔ جس ری رائٹ پر زیادہ لاگت آ سکتی ہو وہ چھوڑ دی جاتی ہے۔",
+      "streamMaxChars": "اسٹریمنگ: ری رائٹ سے پہلے رکھے گئے حروف",
+      "streamTimeout": "اسٹریمنگ: جواب جمع کرنے کے لیے دیا گیا وقت (ms)",
       "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
       "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
       "errors": {
-        "loadFailed": "Failed to load models",
-        "saveFailed": "Error saving rewrite",
-        "modelRequired": "Pick a rewrite model.",
-        "invalidNumber": "Enter a positive number."
+        "loadFailed": "ماڈلز لوڈ کرنے میں ناکامی",
+        "saveFailed": "ری رائٹ محفوظ کرنے میں خرابی",
+        "modelRequired": "ری رائٹ ماڈل منتخب کریں۔",
+        "invalidNumber": "مثبت عدد درج کریں۔"
       },
-      "defaultValue": "Default: {{value}}.",
-      "intensityHint": "How much the wording changes.",
-      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
-      "maxInputHint": "Longer answers are delivered as they are.",
-      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
-      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
-      "streamTimeoutHint": "Over it, the original is delivered.",
+      "defaultValue": "ڈیفالٹ: {{value}}۔",
+      "intensityHint": "الفاظ کتنی تبدیلی سے بدلتے ہیں۔",
+      "timeoutHint": "ایک ری رائٹ کے لیے دیا گیا وقت؛ اس سے زیادہ ہونے پر اصل جواب دیا جاتا ہے۔",
+      "maxInputHint": "لمبے جواب جیسے ہیں ویسے ہی دیے جاتے ہیں۔",
+      "maxOutputHint": "لمبی ری رائٹ مسترد کر دی جاتی ہے اور اصل جواب دیا جاتا ہے۔",
+      "streamMaxCharsHint": "ری رائٹ شروع ہونے سے پہلے رکھا گیا جواب کا متن۔",
+      "streamTimeoutHint": "اس سے زیادہ ہونے پر اصل جواب دیا جاتا ہے۔",
       "policies": {
         "answer": {
-          "title": "Rewrite the answer",
-          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+          "title": "جواب دوبارہ لکھیں",
+          "description": "نیچے دیے گئے ماڈل کے ساتھ حتمی متنی جواب دوبارہ لکھتا ہے۔ بند: جوابات جیسے ہیں ویسے ہی دیے جاتے ہیں، کوئی اضافی کال اور کوئی اضافی لاگت نہیں۔"
         }
       },
       "groups": {
@@ -2544,14 +2572,14 @@
       "addModel": "ماڈل شامل کریں",
       "discover": "ماڈلز دریافت کریں",
       "orphans": "بغیر کنکشن کے ماڈلز ({{count}})",
-      "search": "Filter connections and models…",
-      "searchClear": "Clear filter",
-      "noMatch": "No connection or model matches the filter.",
-      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog"
+      "search": "کنکشنز اور ماڈلز فلٹر کریں…",
+      "searchClear": "فلٹر صاف کریں",
+      "noMatch": "کوئی کنکشن یا ماڈل فلٹر سے مطابقت نہیں رکھتا۔",
+      "loadFailed": "ماڈلز یا صحت لوڈ نہیں ہو سکی؛ درخت نامکمل ہو سکتا ہے۔",
+      "importFromCatalog": "کیٹلاگ سے درآمد کریں"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "کنکشن نہیں ملا۔"
     }
   },
   "models": {
@@ -2613,29 +2641,29 @@
         "range": "{{start}}–{{end}} میں {{count}}"
       },
       "import": {
-        "importTitle": "Import into {{label}}",
-        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to Connections",
+        "importTitle": "{{label}} میں درآمد کریں",
+        "importSubtitle": "اس کنکشن میں شامل کرنے کے لیے {{provider}} ماڈلز منتخب کریں۔ درآمد کے بعد آپ یہیں رہیں گے۔",
+        "backToConnections": "کنکشنز پر واپس",
         "selected": "{{count}} selected",
-        "importSelected": "Import selected",
+        "importSelected": "منتخب درآمد کریں",
         "clearSelection": "Clear",
-        "selectPage": "Select the models of this page",
+        "selectPage": "اس صفحے کے ماڈلز منتخب کریں",
         "selectRow": "Select {{id}}",
         "importing": "Importing…",
-        "imported": "{{count}} models imported into {{label}}.",
-        "importedNone": "No model imported.",
+        "imported": "{{count}} ماڈلز {{label}} میں درآمد ہوئے۔",
+        "importedNone": "کوئی ماڈل درآمد نہیں ہوا۔",
         "skipped": "Skipped: {{list}}",
-        "importFailed": "Import failed: {{error}}",
+        "importFailed": "درآمد ناکام: {{error}}",
         "skipReason": {
-          "not_in_catalog": "not in the catalog",
-          "id_taken": "id already used",
-          "already_present": "already on this connection"
+          "not_in_catalog": "کیٹلاگ میں نہیں",
+          "id_taken": "id پہلے ہی استعمال شدہ",
+          "already_present": "پہلے ہی اس کنکشن پر"
         },
-        "connectionNotFound": "Connection not found.",
-        "present": "Already imported",
-        "enableNow": "Enable right away",
-        "goToModels": "Go to the models of this connection",
-        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
+        "connectionNotFound": "کنکشن نہیں ملا۔",
+        "present": "پہلے ہی درآمد شدہ",
+        "enableNow": "فوراً فعال کریں",
+        "goToModels": "اس کنکشن کے ماڈلز پر جائیں",
+        "readOnly": "صرف پڑھنے کے لیے: درآمد کے لیے کنکشنز کے انتظام اور ماڈلز لکھنے کی اجازت درکار ہے۔"
       }
     },
     "form": {
@@ -2711,7 +2739,7 @@
         "decisionModelHint": "یہ ماڈل پہلے سے متعین اختیارات کے ساتھ سوالات کے جواب دیتا ہے (یہ ٹیکسٹ جنریٹ نہیں کرتا)۔ یہ چیٹ ریکویسٹز کو خدمت نہیں دے سکتا اور چیٹ ماڈل فہرستوں سے خارج ہے۔",
         "notDeclared": "اعلان نہیں کیا",
         "source": "Source",
-        "sourceUndeclared": "Source not declared",
+        "sourceUndeclared": "ماخذ اعلان نہیں کیا گیا",
         "yes": "ہاں",
         "no": "نہیں",
         "catalog": "کیٹلاگ",
@@ -2791,25 +2819,25 @@
         "metric": "میٹرک",
         "type": "قسم",
         "addLimit": "حد شامل کریں",
-        "windowSession": "Session (hours from first use)",
-        "windowDays": "N days from a start date",
-        "sessionHours": "Session length (hours)",
-        "periodDays": "Days / start date",
-        "anchorDate": "First period starts",
+        "windowSession": "سیشن (پہلے استعمال سے گھنٹے)",
+        "windowDays": "آغاز کی تاریخ سے N دن",
+        "sessionHours": "سیشن کی مدت (گھنٹے)",
+        "periodDays": "دن / آغاز کی تاریخ",
+        "anchorDate": "پہلی مدت شروع ہوتی ہے",
         "status": {
           "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
-          "resetsAt": "Resets at",
+          "resetsAt": "دوبارہ ترتیب پائے گا",
           "source": "Source",
-          "source_estimated": "Estimated by Routerly",
-          "source_provider": "Read from provider"
+          "source_estimated": "Routerly کی طرف سے تخمینہ",
+          "source_provider": "فراہم کنندہ سے پڑھا گیا"
         },
-        "providerUnits": "Provider units",
-        "unitsPerCall": "Units per call",
-        "globalScope": "Shared by all routers (provider quota)",
-        "global": "all routers",
-        "providerWindow": "Provider window (real data)",
+        "providerUnits": "فراہم کنندہ کی اکائیاں",
+        "unitsPerCall": "فی کال اکائیاں",
+        "globalScope": "تمام راؤٹرز میں مشترک (فراہم کنندہ کوٹہ)",
+        "global": "تمام راؤٹرز",
+        "providerWindow": "فراہم کنندہ ونڈو (اصل ڈیٹا)",
         "reference": "Source"
       },
       "providerLabels": {
@@ -2822,7 +2850,7 @@
     },
     "page": {
       "title": "ماڈلز",
-      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
+      "subtitle": "کسی بھی provider سے ماڈلز منتخب کریں اور انہیں ایک ساتھ تبدیل کریں۔ کسی ایک ماڈل کو اس کے provider صفحے سے شامل، ترمیم، کلون اور حذف کریں۔",
       "noPermission": "آپ کو ماڈلز دیکھنے کی اجازت نہیں ہے۔",
       "tabs": {
         "models": "ماڈلز",
@@ -3382,7 +3410,7 @@
         "totalCalls": "کل کالیں",
         "completionCalls": "مکمل کالیں",
         "routerCalls": "روٹر کالیں",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "روٹنگ پالیسی کے فیصلے کی کالز (llm, semantic-intent)، روٹ شدہ درخواستیں نہیں",
         "guardrailCalls": "حفاظت کالیں",
         "blockedCalls": "حجب شدہ کالیں",
         "errors": "خرابیاں"
@@ -3406,8 +3434,8 @@
       "recentCalls": {
         "title": "حالیہ کالیں",
         "pendingFallbacks": "Then: {{models}}",
-        "pendingSummaryCached": "Compactor summary from cache",
-        "pendingSummaryComputed": "Compactor summary computed"
+        "pendingSummaryCached": "کیشے سے Compactor خلاصہ",
+        "pendingSummaryComputed": "Compactor خلاصہ شمار کیا گیا"
       },
       "pagination": {
         "previous": "پچھلا",
@@ -3506,8 +3534,8 @@
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "clientAborted": "Client disconnected",
-      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
+      "clientAborted": "کلائنٹ منقطع ہو گیا",
+      "clientAbortedHint": "کلائنٹ نے اسٹریم ختم ہونے سے پہلے کنکشن بند کر دیا۔ provider کال مکمل ہوئی اور اس کا بل لگایا گیا۔",
       "uncorrelated": "ناقابل ربط",
       "uncorrelatedHint": "یہ ایونٹ کسی ٹریس ID کے بغیر ہے، اس لیے اسے اکیلا دکھایا جاتا ہے اور کبھی بھی کسی اور درخواست کے ساتھ ضم نہیں کیا جاتا۔",
       "unknownCost": "لاگت نامعلوم",
@@ -3530,17 +3558,17 @@
     "live": {
       "live": "Live",
       "paused": "Paused",
-      "hint": "Requests still being served appear first and update as each step happens.",
-      "inProgress": "In progress",
+      "hint": "ابھی تک پیش کی جا رہی درخواستیں پہلے دکھائی دیتی ہیں اور ہر مرحلے کے ساتھ اپ ڈیٹ ہوتی ہیں۔",
+      "inProgress": "جاری ہے",
       "detail": "Details",
-      "noSteps": "No steps recorded yet.",
+      "noSteps": "ابھی تک کوئی مرحلہ ریکارڈ نہیں ہوا۔",
       "stage": {
         "routing": "Routing",
-        "attempt": "Attempt {{n}} sent",
-        "streaming": "Attempt {{n}} answering",
-        "retrying": "Trying the next model",
+        "attempt": "کوشش {{n}} بھیجی گئی",
+        "streaming": "کوشش {{n}} جواب دے رہی ہے",
+        "retrying": "اگلا ماڈل آزمایا جا رہا ہے",
         "completing": "Completing",
-        "guardrail": "Checking guardrails",
+        "guardrail": "guardrails کی جانچ ہو رہی ہے",
         "working": "Working"
       }
     }
@@ -4179,8 +4207,7 @@
       "thresholds": "ٹوکن کی حدیں",
       "output": "آؤٹ پٹ ٹوکن کی حد",
       "client": "کلائنٹ کی طرف سے پہلے سے بھیجی گئی قدریں"
-    },
-    "hint": "روٹر کو ہر درخواست کے لئے کوشش، زیادہ سے زیادہ آؤٹ پٹ ٹوکنز اور وضاحت طے کرنے دیں، اس کی اندازہ شدہ پیچیدگی کی بنیاد پر۔ ڈیفالٹ طور پر بند: جب بند ہو، اپ اسٹریم کال میں کوئی تبدیلی نہیں کی جاتی۔"
+    }
   },
   "privacy": {
     "title": "رازداری",
@@ -4214,19 +4241,19 @@
       "regionPlaceholder": "مثلاً eu، us، eu-west-1",
       "referencePlaceholder": "URL یا نوٹ (کبھی راز نہیں)",
       "expiresPlaceholder": "ڈیفالٹ: تصدیق کے 365 دن بعد",
-      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
-      "verifiedAtHint": "The day you checked this claim.",
-      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
-      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
-      "expiresDefault": "Default: 365 days after verification."
+      "sourceHint": "تصدیق شدہ: آپ نے اسے provider کی شرائط یا اپنے معاہدے کے خلاف جانچا۔ آپریٹر: آپ کی اپنی ترتیب یا دعویٰ۔",
+      "verifiedAtHint": "وہ دن جب آپ نے یہ دعویٰ جانچا۔",
+      "expiresHint": "ڈیفالٹ کے لیے خالی چھوڑیں: تصدیق کی تاریخ سے 365 دن تک کارآمد۔ اس کے بعد دعویٰ نامعلوم سمجھا جاتا ہے۔",
+      "referenceHint": "دعویٰ کہاں سے آیا: ایک URL یا مختصر نوٹ۔ کبھی کوئی خفیہ چیز نہیں۔",
+      "expiresDefault": "ڈیفالٹ: تصدیق کے 365 دن بعد۔"
     },
     "metadata": {
       "hint": "جو فراہم کنندہ اس کنکشن کے لیے وعدہ کرتا ہے۔ ایک غیر سیٹ پراپرٹی نامعلوم ہوتی ہے اور کبھی بھی تقاضا پورا نہیں کرتی۔",
       "inherited": "کنکشن سے وراثت میں ملا: {{value}}",
       "inheritedNone": "کنکشن پر اعلان نہیں کیا گیا (نامعلوم)",
       "ownHint": "یہاں قدر کا اعلان اس ماڈل کے لیے کنکشن کو اوور رائیڈ کرتا ہے۔",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
-      "inheritedOverride": "Overrides the connection ({{value}})"
+      "usedBy": "یہ دعوے ہر اس router کی پرائیویسی تقاضوں کے خلاف جانچے جاتے ہیں جو یہ ماڈل استعمال کرتا ہے (router، Routing ٹیب)۔ بغیر کسی اعلان شدہ دعویٰ کے، جب بھی کوئی router اس کی ضرورت رکھتا ہے تو ماڈل خارج کر دیا جاتا ہے۔",
+      "inheritedOverride": "کنکشن ({{value}}) کو اوور رائیڈ کرتا ہے"
     },
     "errors": {
       "invalid": "محفوظ کرنے سے پہلے رازداری کے میٹا ڈیٹا کی غلطیاں درست کریں۔",
@@ -4318,14 +4345,14 @@
       "call": "کال"
     },
     "effects": {
-      "title": "Effect on routers",
-      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
-      "notUsed": "Not used by any router with requirements.",
-      "eligible": "satisfies the requirements",
-      "excluded": "is excluded",
-      "open": "Open Routing tab",
-      "loadFailed": "Could not load the effect on routers."
+      "title": "routers پر اثر",
+      "hint": "پرائیویسی تقاضوں والے routers اور وہ اس اعلان کا کیسے جائزہ لیتے ہیں (محفوظ شدہ ورژن)۔",
+      "none": "ابھی تک کسی router کی کوئی پرائیویسی تقاضا نہیں ہے۔ انہیں router کے Routing ٹیب میں سیٹ کریں۔",
+      "notUsed": "تقاضوں والے کسی router کی طرف سے استعمال نہیں ہوتا۔",
+      "eligible": "تقاضے پورے کرتا ہے",
+      "excluded": "خارج کر دیا گیا ہے",
+      "open": "Routing ٹیب کھولیں",
+      "loadFailed": "routers پر اثر لوڈ نہیں ہو سکا۔"
     }
   },
   "permissionPicker": {

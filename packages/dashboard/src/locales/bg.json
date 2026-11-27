@@ -238,7 +238,7 @@
         "cheapest": "Политика за най-евтин",
         "model-preference": "Политика за предпочитан модел",
         "quota-first": "Политика quota-first",
-        "decision": "Политика за решения",
+        "decision": "Модел за решения",
         "quota-reserve": "Политика за резервиране на квота"
       },
       "descriptions": {
@@ -255,7 +255,7 @@
         "semantic-intent": "Класифицира заявката по семантично намерение чрез вграждания, след което ограничава пула от кандидати до моделите, картографирани към това намерение. Уверените съвпадения филтрират строго пула; неясните обединяват топ-2 пула; неизвестните заявки пропускат всички кандидати.",
         "model-preference": "Когато клиентът поиска конкретен модел (не routerly/ada), присвоява конфигурируем бонус на този модел. Когато не е изразено предпочитание, политиката се въздържа. Позицията в списъка контролира колко тежи предпочитанието спрямо другите политики.",
         "quota-first": "Предпочита модели, чиято връзка още има безплатна квота. При изчерпване моделът получава базова оценка или се опитва само като последна възможност.",
-        "decision": "Модел за решения оценява всеки кандидат спрямо заявката. Ако не е сигурен или не отговори, политиката не се намесва.",
+        "decision": "Моделът за решения преценява заявката. В режим Models оценява всеки кандидат; в режим Intents разпознава категорията и изключва кандидатите извън нея. Ако не е сигурен или не отговори, политиката не действа.",
         "quota-reserve": "Запазва последната част от квотата на доставчика за приоритетните routers. Под резерва останалите routers първо опитват моделите pay-per-use и едва след тях модела с квота; моделът никога не се изключва и нито една заявка не се блокира."
       },
       "selectModel": "Избор на модел",
@@ -347,7 +347,16 @@
       "noExamples": "Все още няма примери. Добавете представителни фрази по-долу.",
       "noPolicies": "Не са конфигурирани политики за маршрутизиране.",
       "nonePlaceholder": "няма",
-      "thinkingHint": "Ако е включено и моделът за маршрутизиране го поддържа, се използва разширено мислене за по-точни решения за маршрутизиране. Това значително увеличава латентността."
+      "thinkingHint": "Ако е включено и моделът за маршрутизиране го поддържа, се използва разширено мислене за по-точни решения за маршрутизиране. Това значително увеличава латентността.",
+      "decision": {
+        "addModel": "Добавяне на модел за решения",
+        "modePick": "Изберете как моделът преценява заявката.",
+        "modelsHint": "Оценява всеки кандидат на рутера. Оценките му се претеглят заедно с другите политики.",
+        "intentsModeHint": "Разпознава категорията на заявката и запазва само кандидатите от тази категория.",
+        "intentsHint": "Всяко намерение групира примерни фрази от една категория. Задайте кандидат-моделите за всяко намерение в раздела Routing на рутера.",
+        "guidanceHint": "Насоките за отделните модели от раздела Models важат и за тази политика.",
+        "minConfidenceHint": "Под тази увереност политиката не действа."
+      }
     },
     "securityRules": {
       "applyTo": "Прилагане към",
@@ -521,7 +530,8 @@
         "semanticIntent": "Семантично намерение",
         "modelPreference": "Предпочитан модел",
         "quotaFirst": "Първо квотата",
-        "quotaReserve": "Квотен резерв"
+        "quotaReserve": "Квотен резерв",
+        "decision": "Модел за решения"
       },
       "systemPrompt": "системен промпт",
       "responseText": "текст на отговора",
@@ -677,6 +687,24 @@
         "demoted": "преместен на последно място",
         "priority": "Приоритетен router",
         "sourceHeader": "Заглавие на доставчика"
+      },
+      "decisionPolicy": {
+        "title": "Политика за решения",
+        "abstained": "Не действа",
+        "mode": {
+          "models": "Models",
+          "intents": "Intents"
+        },
+        "confidence": "Увереност / праг",
+        "intent": "Разпознато намерение",
+        "kept": "Оставащи модели",
+        "reason": {
+          "uncertain": "Твърде несигурно: политиката не действа.",
+          "unavailable": "Моделът за решения не е достъпен или не отговори навреме.",
+          "skipped": "Политиката не се прилага за тази заявка.",
+          "no_intent": "Заявката не съответства на никое намерение.",
+          "no_candidate": "Нито един модел от разпознатото намерение не е активен на този рутер."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1188,9 +1216,9 @@
         "systemShutdown": "Система – Спиране",
         "systemUpdateAvailable": "Система – Налична актуализация",
         "systemPermissionsUnsafe": "Системни – небезопасни разрешения за файлове.",
-        "quotaThresholdReached": "Budget – Model Quota Near Limit",
-        "quotaExhausted": "Budget – Model Quota Exhausted",
-        "quotaReset": "Budget – Model Quota Reset"
+        "quotaThresholdReached": "Бюджет – Квотата на модела е близо до лимита",
+        "quotaExhausted": "Бюджет – Квотата на модела е изчерпана",
+        "quotaReset": "Бюджет – Квотата на модела е нулирана"
       },
       "removeChannelTooltip": "Премахване на канал",
       "removeChannelConfirm": "Премахване на канала?",
@@ -1729,7 +1757,7 @@
       "tokenCount": "1 токен",
       "tokenCount_other": "{{count}} токена",
       "editRouter": "Редактиране на рутер",
-      "connectRouter": "How to connect",
+      "connectRouter": "Как да се свържа",
       "deleteRouter": "Изтриване на рутер",
       "deleteConfirm": "Изтриване на този рутер?",
       "errors": {
@@ -2545,13 +2573,13 @@
       "discover": "Откриване на модели",
       "orphans": "Модели без връзка ({{count}})",
       "search": "Филтриране на връзките и моделите…",
-      "searchClear": "Clear filter",
-      "noMatch": "No connection or model matches the filter.",
-      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog"
+      "searchClear": "Изчистване на филтъра",
+      "noMatch": "Няма връзка или модел, отговарящи на филтъра.",
+      "loadFailed": "Моделите или състоянието не можаха да се заредят; дървото може да е непълно.",
+      "importFromCatalog": "Импортиране от каталога"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Връзката не е намерена."
     }
   },
   "models": {
@@ -2613,29 +2641,29 @@
         "range": "{{start}}–{{end}} от {{count}}"
       },
       "import": {
-        "importTitle": "Import into {{label}}",
-        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to Connections",
+        "importTitle": "Импортиране в {{label}}",
+        "importSubtitle": "Изберете моделите на {{provider}}, които да добавите към тази връзка. Оставате тук след импортирането.",
+        "backToConnections": "Обратно към връзките",
         "selected": "{{count}} selected",
-        "importSelected": "Import selected",
+        "importSelected": "Импортирай избраните",
         "clearSelection": "Clear",
-        "selectPage": "Select the models of this page",
+        "selectPage": "Изберете моделите от тази страница",
         "selectRow": "Select {{id}}",
         "importing": "Importing…",
-        "imported": "{{count}} models imported into {{label}}.",
-        "importedNone": "No model imported.",
+        "imported": "{{count}} модела импортирани в {{label}}.",
+        "importedNone": "Не е импортиран модел.",
         "skipped": "Skipped: {{list}}",
-        "importFailed": "Import failed: {{error}}",
+        "importFailed": "Импортирането не бе успешно: {{error}}",
         "skipReason": {
-          "not_in_catalog": "not in the catalog",
-          "id_taken": "id already used",
-          "already_present": "already on this connection"
+          "not_in_catalog": "не е в каталога",
+          "id_taken": "id вече е използвано",
+          "already_present": "вече е на тази връзка"
         },
-        "connectionNotFound": "Connection not found.",
-        "present": "Already imported",
-        "enableNow": "Enable right away",
-        "goToModels": "Go to the models of this connection",
-        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
+        "connectionNotFound": "Връзката не е намерена.",
+        "present": "Вече импортиран",
+        "enableNow": "Активирай веднага",
+        "goToModels": "Към моделите на тази връзка",
+        "readOnly": "Само за четене: импортирането изисква разрешение за управление на връзки и за запис на модели."
       }
     },
     "form": {
@@ -2711,7 +2739,7 @@
         "decisionModelHint": "Този модел отговаря на въпроси с предварително зададени опции (не генерира текст). Не може да обслужва чат заявки и е изключен от списъците с чат модели.",
         "notDeclared": "Не е декларирано",
         "source": "Source",
-        "sourceUndeclared": "Source not declared",
+        "sourceUndeclared": "Източникът не е деклариран",
         "yes": "Да",
         "no": "Не",
         "catalog": "Каталог",
@@ -2791,25 +2819,25 @@
         "metric": "Метрика",
         "type": "Тип",
         "addLimit": "Добавяне на лимит",
-        "windowSession": "Session (hours from first use)",
-        "windowDays": "N days from a start date",
-        "sessionHours": "Session length (hours)",
-        "periodDays": "Days / start date",
-        "anchorDate": "First period starts",
+        "windowSession": "Сесия (часове от първата употреба)",
+        "windowDays": "N дни от начална дата",
+        "sessionHours": "Продължителност на сесията (часове)",
+        "periodDays": "Дни / начална дата",
+        "anchorDate": "Първият период започва",
         "status": {
           "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
-          "resetsAt": "Resets at",
+          "resetsAt": "Нулира се в",
           "source": "Source",
-          "source_estimated": "Estimated by Routerly",
-          "source_provider": "Read from provider"
+          "source_estimated": "Изчислено от Routerly",
+          "source_provider": "Прочетено от доставчика"
         },
-        "providerUnits": "Provider units",
-        "unitsPerCall": "Units per call",
-        "globalScope": "Shared by all routers (provider quota)",
-        "global": "all routers",
-        "providerWindow": "Provider window (real data)",
+        "providerUnits": "Единици на доставчика",
+        "unitsPerCall": "Единици на извикване",
+        "globalScope": "Споделено от всички рутери (квота на доставчика)",
+        "global": "всички рутери",
+        "providerWindow": "Прозорец на доставчика (реални данни)",
         "reference": "Source"
       },
       "providerLabels": {
@@ -2822,7 +2850,7 @@
     },
     "page": {
       "title": "Модели",
-      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
+      "subtitle": "Изберете модели от който и да е доставчик и ги променете заедно. Добавяйте, редактирайте, клонирайте и изтривайте отделен модел от страницата на доставчика му.",
       "noPermission": "Нямате разрешение да преглеждате модели.",
       "tabs": {
         "models": "Модели",
@@ -3382,7 +3410,7 @@
         "totalCalls": "Общо заявки",
         "completionCalls": "Заявки за завършване",
         "routerCalls": "Заявки на рутера",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Извиквания за решения на правилата за маршрутизиране (llm, semantic-intent), а не маршрутизирани заявки",
         "guardrailCalls": "Заявки на ограничителя",
         "blockedCalls": "Блокирани заявки",
         "errors": "Грешки"
@@ -3406,8 +3434,8 @@
       "recentCalls": {
         "title": "Скорошни заявки",
         "pendingFallbacks": "Then: {{models}}",
-        "pendingSummaryCached": "Compactor summary from cache",
-        "pendingSummaryComputed": "Compactor summary computed"
+        "pendingSummaryCached": "Обобщение на компактора от кеша",
+        "pendingSummaryComputed": "Обобщение на компактора, изчислено"
       },
       "pagination": {
         "previous": "Предишна",
@@ -3506,8 +3534,8 @@
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "clientAborted": "Client disconnected",
-      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
+      "clientAborted": "Клиентът се разкачи",
+      "clientAbortedHint": "Клиентът прекъсна връзката, преди потокът да приключи. Извикването към доставчика завърши и е таксувано.",
       "uncorrelated": "Несвързани",
       "uncorrelatedHint": "Това събитие няма trace id, затова се показва самостоятелно и никога не се слива с друга заявка.",
       "unknownCost": "Разходът е неизвестен",
@@ -3530,17 +3558,17 @@
     "live": {
       "live": "Live",
       "paused": "Paused",
-      "hint": "Requests still being served appear first and update as each step happens.",
-      "inProgress": "In progress",
+      "hint": "Заявките, които все още се обслужват, се показват първи и се обновяват при всяка стъпка.",
+      "inProgress": "В процес",
       "detail": "Details",
-      "noSteps": "No steps recorded yet.",
+      "noSteps": "Все още няма записани стъпки.",
       "stage": {
         "routing": "Routing",
-        "attempt": "Attempt {{n}} sent",
-        "streaming": "Attempt {{n}} answering",
-        "retrying": "Trying the next model",
+        "attempt": "Изпратен опит {{n}}",
+        "streaming": "Опит {{n}} отговаря",
+        "retrying": "Опитване на следващия модел",
         "completing": "Completing",
-        "guardrail": "Checking guardrails",
+        "guardrail": "Проверка на guardrails",
         "working": "Working"
       }
     }
@@ -4213,19 +4241,19 @@
       "regionPlaceholder": "напр. eu, us, eu-west-1",
       "referencePlaceholder": "URL или бележка (никога не е тайна)",
       "expiresPlaceholder": "по подразбиране: 365 дни след верификация",
-      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
-      "verifiedAtHint": "The day you checked this claim.",
-      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
-      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
-      "expiresDefault": "Default: 365 days after verification."
+      "sourceHint": "Потвърдено: проверили сте го спрямо условията на доставчика или вашия договор. Оператор: ваша собствена настройка или твърдение.",
+      "verifiedAtHint": "Датата, на която сте проверили това твърдение.",
+      "expiresHint": "Оставете празно за стойността по подразбиране: валидно 365 дни след датата на проверка. След това твърдението се счита за неизвестно.",
+      "referenceHint": "Откъде идва твърдението: URL или кратка бележка. Никога не тайна.",
+      "expiresDefault": "По подразбиране: 365 дни след проверка."
     },
     "metadata": {
       "hint": "Какво се ангажира доставчикът за това свързване. Неустановено свойство е неизвестно и никога не удовлетворява изискване.",
       "inherited": "Наследено от връзката: {{value}}",
       "inheritedNone": "Не е декларирано във връзката (неизвестно)",
       "ownHint": "Декларирането на стойност тук презаписва връзката за този модел.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
-      "inheritedOverride": "Overrides the connection ({{value}})"
+      "usedBy": "Тези твърдения се проверяват спрямо изискванията за поверителност на всеки router, който използва този модел (router, раздел Routing). Без декларирано твърдение моделът се изключва, когато някой router го изисква.",
+      "inheritedOverride": "Заменя връзката ({{value}})"
     },
     "errors": {
       "invalid": "Поправете грешките в поверителните метаданни, преди да запазите.",
@@ -4317,14 +4345,14 @@
       "call": "Обаждане"
     },
     "effects": {
-      "title": "Effect on routers",
-      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
-      "notUsed": "Not used by any router with requirements.",
-      "eligible": "satisfies the requirements",
-      "excluded": "is excluded",
-      "open": "Open Routing tab",
-      "loadFailed": "Could not load the effect on routers."
+      "title": "Влияние върху router-ите",
+      "hint": "Router-и с изисквания за поверителност и как оценяват тази декларация (запазена версия).",
+      "none": "Все още няма router с изисквания за поверителност. Задайте ги в раздел Routing на router-а.",
+      "notUsed": "Не се използва от router с изисквания.",
+      "eligible": "отговаря на изискванията",
+      "excluded": "е изключен",
+      "open": "Отвори раздел Routing",
+      "loadFailed": "Влиянието върху router-ите не можа да бъде заредено."
     }
   },
   "permissionPicker": {

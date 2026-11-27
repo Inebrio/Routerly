@@ -164,11 +164,11 @@
       "routed": "రూట్ చేసారు: {{value}}",
       "saved": "సేవ్ చేసారు: {{value}}",
       "usdThisPeriod": "USD ఈ కాలంలో",
-      "unpriced_one": "{{count}} call without a price not included",
-      "unpriced_other": "{{count}} calls without a price not included",
+      "unpriced_one": "{{count}} ధర లేని కాల్ చేర్చబడలేదు",
+      "unpriced_other": "{{count}} ధర లేని కాల్స్ చేర్చబడలేదు",
       "tokensUnknown_one": "{{count}} టోకెన్ సంఖ్య లేని కాల్ చేర్చలేదు",
       "tokensUnknown_other": "{{count}} టోకెన్ సంఖ్య లేని కాల్స్ చేర్చలేదు",
-      "unknownCost": "No price known for these calls",
+      "unknownCost": "ఈ కాల్స్కు ధర తెలియదు",
       "savedVsAlways": "{{value}} సేవ్ చేసారు ({{percent}}%) vs ఎప్పుడూ {{model}}",
       "tokens": "టోకెన్‌లు",
       "in": "In: {{value}}",
@@ -238,7 +238,7 @@
         "cheapest": "చcheapest విధానం",
         "model-preference": "మోడల్ ఇష్టపరిచిన విధానం",
         "quota-first": "quota-first విధానం",
-        "decision": "నిర్ణయ విధానం",
+        "decision": "నిర్ణయ మోడల్",
         "quota-reserve": "క్వోటా రిజర్వ్ పాలసీ"
       },
       "descriptions": {
@@ -255,7 +255,7 @@
         "semantic-intent": "ఎంబెడింగ్‌ల ఉపయోగించి సెమాంటిక్ ఉద్దేశ్యం ద్వారా అభ్యర్థనను వర్గీకరిస్తుంది, ఆ ఉద్దేశ్యానికి మ్యాప్ చేసిన మోడల్‌లకు అభ్యర్థీ పూల్‌ను పరిమితం చేస్తుంది. నిశ్చితమైన ఉపసరాలు పూల్‌ను కఠినంగా ఫిల్టర్ చేస్తాయి; అస్పష్టమైన ఉపసరాలు టాప్-2 పూల్‌లను విలీనం చేస్తాయి; తెలియని అభ్యర్థనలు అన్ని అభ్యర్థులను పాస్ చేస్తాయి.",
         "model-preference": "క్లయింట్ నిర్దిష్ట మోడల్‌ను అభ్యర్థించినప్పుడు (routerly/ada కాకుండా), ఆ మోడల్‌కు కాన్ఫిగర్‌బుల్ బోనస్ స్కోర్‌ను అందిస్తుంది. ఎటువంటి ఆదరణ వ్యక్త చేయకపోతే, విధానం దూరంగా ఉంటుంది. జాబితాలో స్థానం ఇతర విధానాలకు వ్యతిరేకంగా ఆదరణ ఎంత బరువుకు నియంత్రిస్తుంది.",
         "quota-first": "కనెక్షన్‌లో ఇంకా ఉచిత కోటా ఉన్న మోడల్స్‌కు ప్రాధాన్యత ఇస్తుంది. అది అయిపోయినప్పుడు మోడల్‌కు బేస్ స్కోర్ వస్తుంది లేదా చివరి ప్రత్యామ్నాయంగా మాత్రమే ప్రయత్నించబడుతుంది.",
-        "decision": "నిర్ణయ మోడల్ అభ్యర్థనకు అనుగుణంగా ప్రతి అభ్యర్థిని అంచనా వేస్తుంది. ఖచ్చితంగా లేకపోతే లేదా సమాధానం ఇవ్వకపోతే విధానం జోక్యం చేసుకోదు.",
+        "decision": "నిర్ణయ మోడల్ అభ్యర్థనను అంచనా వేస్తుంది. Models మోడ్లో ఇది ప్రతి అభ్యర్థికి స్కోరు ఇస్తుంది; Intents మోడ్లో ఇది వర్గాన్ని గుర్తిస్తుంది మరియు దాని వెలుపల ఉన్న అభ్యర్థులను మినహాయిస్తుంది. అది అనిశ్చితంగా ఉంటే లేదా సమాధానం ఇవ్వకపోతే, పాలసీ చర్య తీసుకోదు.",
         "quota-reserve": "ప్రొవైడర్ క్వోటాలో చివరి భాగాన్ని ప్రాధాన్యత రౌటర్ల కోసం కేటాయిస్తుంది. రిజర్వ్ కంటే తక్కువైనప్పుడు, ఇతర రౌటర్లు ముందుగా pay-per-use మోడళ్లను ప్రయత్నిస్తాయి, ఆ తర్వాతే క్వోటా-ఆధారిత మోడల్‌ను; మోడల్ ఎప్పుడూ మినహాయించబడదు, ఏ అభ్యర్థనా నిరోధించబడదు."
       },
       "selectModel": "మోడల్‌ను ఎంచుకోండి",
@@ -347,7 +347,16 @@
       "noExamples": "ఇంక మొదటి ఉదాహరణలు లేవు. క్రింద ప్రతినిధి వాక్యాలను జోడించండి.",
       "noPolicies": "ఏ రూటింగ్ విధానాలు కాన్ఫిగర్ చేయబడలేదు.",
       "nonePlaceholder": "ఏంటి లేదు",
-      "thinkingHint": "ఇది ఎనేబుల్ అయి, రూటింగ్ మోడల్ దీనిని మద్దతిచ్చినట్లైతే, మరింత ఖచ్చితమైన రూటింగ్ నిర్ణయాల కొరకు పొడిగించిన ఆలోచన ఉపయోగిస్తారు. ఇది ఆలస్యం ఎంతో పెంచుతుంది."
+      "thinkingHint": "ఇది ఎనేబుల్ అయి, రూటింగ్ మోడల్ దీనిని మద్దతిచ్చినట్లైతే, మరింత ఖచ్చితమైన రూటింగ్ నిర్ణయాల కొరకు పొడిగించిన ఆలోచన ఉపయోగిస్తారు. ఇది ఆలస్యం ఎంతో పెంచుతుంది.",
+      "decision": {
+        "addModel": "నిర్ణయ మోడల్ను జోడించండి",
+        "modePick": "మోడల్ అభ్యర్థనను ఎలా అంచనా వేస్తుందో ఎంచుకోండి.",
+        "modelsHint": "ఇది రౌటర్లోని ప్రతి అభ్యర్థికి స్కోరు ఇస్తుంది. దాని స్కోర్లు ఇతర పాలసీలతో కలిసి తూకం వేయబడతాయి.",
+        "intentsModeHint": "ఇది అభ్యర్థన యొక్క వర్గాన్ని గుర్తిస్తుంది మరియు ఆ వర్గానికి చెందిన అభ్యర్థులను మాత్రమే ఉంచుతుంది.",
+        "intentsHint": "ప్రతి ఇంటెంట్ ఒక వర్గానికి చెందిన ఉదాహరణ పదబంధాలను సమూహపరుస్తుంది. ప్రతి ఇంటెంట్ యొక్క అభ్యర్థి మోడళ్లను రౌటర్ యొక్క Routing ట్యాబ్లో సెట్ చేయండి.",
+        "guidanceHint": "Models ట్యాబ్ యొక్క ప్రతి-మోడల్ మార్గదర్శకం ఈ పాలసీకి కూడా వర్తిస్తుంది.",
+        "minConfidenceHint": "ఈ విశ్వాస స్థాయి కంటే తక్కువగా ఉంటే పాలసీ చర్య తీసుకోదు."
+      }
     },
     "securityRules": {
       "applyTo": "దీనికి వర్తించండి",
@@ -521,7 +530,8 @@
         "semanticIntent": "సెమాంటిక్ ఉద్దేశ్యం",
         "modelPreference": "మోడల్ ఇష్టపరిచిన",
         "quotaFirst": "ముందు కోటా",
-        "quotaReserve": "క్వోటా రిజర్వ్"
+        "quotaReserve": "క్వోటా రిజర్వ్",
+        "decision": "నిర్ణయ మోడల్"
       },
       "systemPrompt": "సిస్టమ్ ప్రాంప్ట్",
       "responseText": "ప్రతిస్పందన కూర్పు",
@@ -546,7 +556,7 @@
       "weight": "బరువు {{value}}",
       "allScores": "అన్ని స్కోర్‌లు",
       "noPolicyData": "విధాన డేటా లేదు (రికార్డ్ చెడిపోయి ఉండవచ్చు లేదా పాత సంస్కరణ నుండి)",
-      "noPolicyScores": "No policy produced scores",
+      "noPolicyScores": "ఏ పాలసీ స్కోర్లను ఉత్పత్తి చేయలేదు",
       "requestGuardrailBlocked": "అభ్యర్థన గార్డ్‌రెయిల్ బ్లాక్ చేసారు",
       "requestGuardrailTriggered": "అభ్యర్థన గార్డ్‌రెయిల్ ట్రిగర్ చేసారు",
       "responseGuardrailBlocked": "ప్రతిస్పందన గార్డ్‌రెయిల్ బ్లాక్ చేసారు",
@@ -601,14 +611,14 @@
         "summaryCost": "సారాంశ ఖర్చు",
         "cached": "cached"
       },
-      "piiMasked": "PII MASKED (reversible)",
+      "piiMasked": "PII మాస్క్ చేయబడింది (రివర్సిబుల్)",
       "rewrite": {
         "title": "Rewrite",
-        "model": "Rewrite model",
-        "version": "Transformation version",
-        "cost": "Extra cost",
-        "verification": "Watermark verification",
-        "unavailable": "unavailable (no official detector)"
+        "model": "రీరైట్ మోడల్",
+        "version": "పరివర్తన సంస్కరణ",
+        "cost": "అదనపు ఖర్చు",
+        "verification": "వాటర్మార్క్ ధృవీకరణ",
+        "unavailable": "అందుబాటులో లేదు (అధికారిక డిటెక్టర్ లేదు)"
       },
       "fact": {
         "stream": "స్ట్రీమింగ్",
@@ -677,6 +687,24 @@
         "demoted": "చివరి స్థానానికి తరలించబడింది",
         "priority": "ప్రాధాన్యత రౌటర్",
         "sourceHeader": "ప్రొవाइडర్ హెడర్"
+      },
+      "decisionPolicy": {
+        "title": "నిర్ణయ పాలసీ",
+        "abstained": "చర్య తీసుకోలేదు",
+        "mode": {
+          "models": "Models",
+          "intents": "Intents"
+        },
+        "confidence": "విశ్వాసం / థ్రెషోల్డ్",
+        "intent": "గుర్తించిన ఇంటెంట్",
+        "kept": "మిగిలిన మోడళ్లు",
+        "reason": {
+          "uncertain": "చాలా అనిశ్చితం: పాలసీ చర్య తీసుకోలేదు.",
+          "unavailable": "నిర్ణయ మోడల్ చేరుకోలేము లేదా సమయానికి సమాధానం ఇవ్వలేదు.",
+          "skipped": "ఈ అభ్యర్థనకు పాలసీ వర్తించదు.",
+          "no_intent": "అభ్యర్థన ఏ ఇంటెంట్కు సరిపోదు.",
+          "no_candidate": "గుర్తించిన ఇంటెంట్కు చెందిన ఏ మోడల్ ఈ రౌటర్లో యాక్టివ్గా లేదు."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1188,9 +1216,9 @@
         "systemShutdown": "సిస్టమ్ – నిష్క్రియం చేసారు",
         "systemUpdateAvailable": "సిస్టమ్ – నవీకరణ అందుబాటులో ఉంది",
         "systemPermissionsUnsafe": "సిస్టమ్ – సురక్షితం కాని ఫైల్ అనుమతులు",
-        "quotaThresholdReached": "Budget – Model Quota Near Limit",
-        "quotaExhausted": "Budget – Model Quota Exhausted",
-        "quotaReset": "Budget – Model Quota Reset"
+        "quotaThresholdReached": "బడ్జెట్ – మోడల్ కోటా పరిమితికి దగ్గరగా",
+        "quotaExhausted": "బడ్జెట్ – మోడల్ కోటా పూర్తయింది",
+        "quotaReset": "బడ్జెట్ – మోడల్ కోటా రీసెట్"
       },
       "removeChannelTooltip": "సరిభాగం తీసివేయండి",
       "removeChannelConfirm": "సరిభాగం తీసివేయండి?",
@@ -1729,7 +1757,7 @@
       "tokenCount": "1 టోకెన్",
       "tokenCount_other": "{{count}} టోకెన్‌లు",
       "editRouter": "రౌటర్ సవరించండి",
-      "connectRouter": "How to connect",
+      "connectRouter": "ఎలా కనెక్ట్ చేయాలి",
       "deleteRouter": "రౌటర్ తొలగించండి",
       "deleteConfirm": "ఈ రౌటర్‌ను తొలగించండి?",
       "errors": {
@@ -1996,12 +2024,12 @@
         "readOnly": "ఈ నియమాలను చూడగలరు కానీ మార్చలేరు: ఇది router:write అనుమతి అవసరమవుతుంది."
       },
       "embeddingModels": {
-        "heading": "Embedding models for clients",
-        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "heading": "క్లయింట్ల కోసం ఎంబెడ్డింగ్ మోడళ్లు",
+        "hint": "మీ క్లయింట్లు ఈ రౌటర్ ద్వారా /v1/embeddings పై పిలిచే ఎంబెడ్డింగ్ మోడళ్లు (ఉదాహరణకు వెక్టర్ డేటాబేస్ నిర్మించడానికి). అవి చాట్ అభ్యర్థనలకు సమాధానం ఇవ్వడానికి ఎప్పుడూ ఉపయోగించబడవు. అంతర్గత పాలసీలు పాలసీ సెట్టింగ్స్లో తమ సొంత ఎంబెడ్డింగ్ మోడల్ను ఎంచుకుంటాయి.",
         "badge": "Embedding",
-        "empty": "No embedding models for clients.",
-        "add": "Add embedding model",
-        "remove": "Remove embedding model"
+        "empty": "క్లయింట్ల కోసం ఎంబెడ్డింగ్ మోడళ్లు లేవు.",
+        "add": "ఎంబెడ్డింగ్ మోడల్ జోడించండి",
+        "remove": "ఎంబెడ్డింగ్ మోడల్ తీసివేయండి"
       }
     },
     "optimizer": {
@@ -2205,8 +2233,8 @@
         "removeFailed": "సభ్యుని తీసివేయటంలో ఉద్దాటన"
       },
       "access": {
-        "creator": "Creator (does not restrict)",
-        "assigned": "Assigned (limits to its routers)"
+        "creator": "సృష్టికర్త (పరిమితి చేయదు)",
+        "assigned": "కేటాయించబడింది (దాని రౌటర్లకు పరిమితం చేస్తుంది)"
       }
     },
     "security": {
@@ -2227,10 +2255,10 @@
         "noneHint": "ఈ రౌటర్‌పై ఎటువంటి గార్డిరైల్ లేదా PII విధానాలు వర్తించవు. Custom కింద సేవ్ చేసిన నియమాలు ఉంటాయి కానీ ఉపయోగించబడవు."
       },
       "effective": {
-        "title": "Applies on this router",
-        "empty": "Nothing: no guardrail and no PII redaction.",
-        "loading": "Loading what applies",
-        "failed": "Could not load what applies on this router"
+        "title": "ఈ రౌటర్పై వర్తిస్తుంది",
+        "empty": "ఏమీ లేదు: గార్డ్రైల్ లేదు మరియు PII రిడాక్షన్ లేదు.",
+        "loading": "ఏది వర్తిస్తుందో లోడ్ అవుతోంది",
+        "failed": "ఈ రౌటర్పై ఏది వర్తిస్తుందో లోడ్ చేయలేకపోయాము"
       },
       "saveButton": "భద్రత సెట్టింగ్‌లను సేవ చేయండి",
       "saved": "సేవ చేసారు!",
@@ -2329,48 +2357,48 @@
       "noPolicies": "విధానాలు లేవు"
     },
     "rewrite": {
-      "title": "Response rewrite",
+      "title": "ప్రతిస్పందన పునర్లేఖనం",
       "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
-      "noPermission": "You don't have permission to view the response rewrite.",
-      "model": "Rewrite model",
-      "noModel": "Choose a model",
+      "noPermission": "ప్రతిస్పందన పునర్లేఖనాన్ని చూడటానికి మీకు అనుమతి లేదు.",
+      "model": "పునర్లేఖన మోడల్",
+      "noModel": "మోడల్ను ఎంచుకోండి",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
+      "privacy": "గోప్యత: సమాధాన వచనం (PII నియమాల ద్వారా ఇప్పటికే శుభ్రం చేయబడింది) పునర్లేఖన మోడల్కు వెళ్తుంది. రిమోట్ మోడల్తో, అది మీ మౌలిక సదుపాయాన్ని విడిచిపెడుతుంది. పునర్లేఖనం చేసిన వచనాన్ని ప్రచురించే ముందు ప్రదాత వినియోగ నిబంధనలు మరియు మీ పారదర్శకత బాధ్యతలను (EU AI Act) తనిఖీ చేయండి.",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",
         "medium": "Medium",
         "strong": "Strong"
       },
-      "timeout": "Timeout (ms)",
-      "maxInput": "Longest answer to rewrite (characters)",
-      "maxOutput": "Longest rewrite accepted (characters)",
-      "maxCost": "Extra cost cap per rewrite (USD)",
-      "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
-      "streamMaxChars": "Streaming: characters held before the rewrite",
-      "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
+      "timeout": "సమయ పరిమితి (ms)",
+      "maxInput": "పునర్లేఖనం చేయాల్సిన పొడవైన సమాధానం (అక్షరాలు)",
+      "maxOutput": "అంగీకరించిన పొడవైన పునర్లేఖనం (అక్షరాలు)",
+      "maxCost": "ప్రతి పునర్లేఖనానికి అదనపు ఖర్చు పరిమితి (USD)",
+      "maxCostHint": "ఖాళీ: పరిమితి లేదు. ఎక్కువ ఖర్చు అయ్యే పునర్లేఖనం దాటవేయబడుతుంది.",
+      "streamMaxChars": "స్ట్రీమింగ్: పునర్లేఖనానికి ముందు నిలిపి ఉంచే అక్షరాలు",
+      "streamTimeout": "స్ట్రీమింగ్: సమాధానం సేకరించడానికి అనుమతించిన సమయం (ms)",
       "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
       "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
       "errors": {
-        "loadFailed": "Failed to load models",
-        "saveFailed": "Error saving rewrite",
-        "modelRequired": "Pick a rewrite model.",
-        "invalidNumber": "Enter a positive number."
+        "loadFailed": "మోడళ్లను లోడ్ చేయడంలో విఫలమైంది",
+        "saveFailed": "పునర్లేఖనాన్ని సేవ్ చేయడంలో లోపం",
+        "modelRequired": "పునర్లేఖన మోడల్ను ఎంచుకోండి.",
+        "invalidNumber": "ధనాత్మక సంఖ్యను నమోదు చేయండి."
       },
-      "defaultValue": "Default: {{value}}.",
-      "intensityHint": "How much the wording changes.",
-      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
-      "maxInputHint": "Longer answers are delivered as they are.",
-      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
-      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
-      "streamTimeoutHint": "Over it, the original is delivered.",
+      "defaultValue": "డిఫాల్ట్: {{value}}.",
+      "intensityHint": "పదాలు ఎంత మారతాయో.",
+      "timeoutHint": "ఒక పునర్లేఖనానికి అనుమతించిన సమయం; దానిని మించితే అసలైనది అందించబడుతుంది.",
+      "maxInputHint": "పొడవైన సమాధానాలు ఉన్నట్లుగానే అందించబడతాయి.",
+      "maxOutputHint": "పొడవైన పునర్లేఖనం విస్మరించబడుతుంది మరియు అసలైనది అందించబడుతుంది.",
+      "streamMaxCharsHint": "పునర్లేఖనం ప్రారంభమయ్యే ముందు నిలిపి ఉంచే సమాధాన వచనం.",
+      "streamTimeoutHint": "దానిని మించితే, అసలైనది అందించబడుతుంది.",
       "policies": {
         "answer": {
-          "title": "Rewrite the answer",
-          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+          "title": "సమాధానాన్ని పునర్లేఖనం చేయండి",
+          "description": "క్రింది మోడల్తో తుది వచన సమాధానాన్ని పునర్లేఖనం చేస్తుంది. ఆఫ్: సమాధానాలు ఉన్నట్లుగానే అందించబడతాయి, అదనపు కాల్ లేదు మరియు అదనపు ఖర్చు లేదు."
         }
       },
       "groups": {
@@ -2544,14 +2572,14 @@
       "addModel": "మోడల్ జోడించు",
       "discover": "మోడల్‌లను కనుగొను",
       "orphans": "కనెక్షన్ లేని మోడల్‌లు ({{count}})",
-      "search": "Filter connections and models…",
-      "searchClear": "Clear filter",
-      "noMatch": "No connection or model matches the filter.",
-      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog"
+      "search": "కనెక్షన్లు మరియు మోడళ్లను ఫిల్టర్ చేయండి…",
+      "searchClear": "ఫిల్టర్ క్లియర్ చేయండి",
+      "noMatch": "ఫిల్టర్కు ఏ కనెక్షన్ లేదా మోడల్ సరిపోలలేదు.",
+      "loadFailed": "మోడల్లు లేదా హెల్త్ లోడ్ చేయలేకపోయాం; ట్రీ అసంపూర్ణంగా ఉండవచ్చు.",
+      "importFromCatalog": "కేటలాగ్ నుండి ఇంపోర్ట్ చేయండి"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "కనెక్షన్ కనుగొనబడలేదు."
     }
   },
   "models": {
@@ -2613,29 +2641,29 @@
         "range": "{{start}}–{{end}} / {{count}}"
       },
       "import": {
-        "importTitle": "Import into {{label}}",
-        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to Connections",
+        "importTitle": "{{label}}లోకి ఇంపోర్ట్ చేయండి",
+        "importSubtitle": "ఈ కనెక్షన్కు జోడించాల్సిన {{provider}} మోడల్లను ఎంచుకోండి. ఇంపోర్ట్ తర్వాత మీరు ఇక్కడే ఉంటారు.",
+        "backToConnections": "కనెక్షన్లకు తిరిగి వెళ్లండి",
         "selected": "{{count}} selected",
-        "importSelected": "Import selected",
+        "importSelected": "ఎంచుకున్నవి ఇంపోర్ట్ చేయండి",
         "clearSelection": "Clear",
-        "selectPage": "Select the models of this page",
+        "selectPage": "ఈ పేజీ మోడల్లను ఎంచుకోండి",
         "selectRow": "Select {{id}}",
         "importing": "Importing…",
-        "imported": "{{count}} models imported into {{label}}.",
-        "importedNone": "No model imported.",
+        "imported": "{{count}} మోడల్లు {{label}}లోకి ఇంపోర్ట్ అయ్యాయి.",
+        "importedNone": "ఏ మోడల్ ఇంపోర్ట్ కాలేదు.",
         "skipped": "Skipped: {{list}}",
-        "importFailed": "Import failed: {{error}}",
+        "importFailed": "ఇంపోర్ట్ విఫలమైంది: {{error}}",
         "skipReason": {
-          "not_in_catalog": "not in the catalog",
-          "id_taken": "id already used",
-          "already_present": "already on this connection"
+          "not_in_catalog": "కేటలాగ్లో లేదు",
+          "id_taken": "id ఇప్పటికే వాడుకలో ఉంది",
+          "already_present": "ఇప్పటికే ఈ కనెక్షన్లో ఉంది"
         },
-        "connectionNotFound": "Connection not found.",
-        "present": "Already imported",
-        "enableNow": "Enable right away",
-        "goToModels": "Go to the models of this connection",
-        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
+        "connectionNotFound": "కనెక్షన్ కనుగొనబడలేదు.",
+        "present": "ఇప్పటికే ఇంపోర్ట్ చేయబడింది",
+        "enableNow": "వెంటనే ఎనేబుల్ చేయండి",
+        "goToModels": "ఈ కనెక్షన్ మోడల్లకు వెళ్లండి",
+        "readOnly": "రీడ్-ఓన్లీ: ఇంపోర్ట్ చేయడానికి కనెక్షన్లను నిర్వహించే మరియు మోడల్లను రాసే అనుమతి అవసరం."
       }
     },
     "form": {
@@ -2711,7 +2739,7 @@
         "decisionModelHint": "ఈ మోడల్ ముందే నిర్ణీత ఎంపికలతో ప్రశ్నలకు సమాధానం ఇస్తుంది (పాఠ్యాన్ని సృష్టించదు). ఇది చాట్ అభ్యర్థనలను అందించలేని కారణంగా చాట్ మోడల్ జాబితాల నుండి మినహాయించబడింది.",
         "notDeclared": "ప్రకటించలేదు",
         "source": "Source",
-        "sourceUndeclared": "Source not declared",
+        "sourceUndeclared": "మూలం ప్రకటించబడలేదు",
         "yes": "అవును",
         "no": "కాదు",
         "catalog": "కేటలాగ్",
@@ -2791,25 +2819,25 @@
         "metric": "మెట్రిక్",
         "type": "రకం",
         "addLimit": "సీమ జోడించండి",
-        "windowSession": "Session (hours from first use)",
-        "windowDays": "N days from a start date",
-        "sessionHours": "Session length (hours)",
-        "periodDays": "Days / start date",
-        "anchorDate": "First period starts",
+        "windowSession": "సెషన్ (మొదటి వాడకం నుండి గంటలు)",
+        "windowDays": "ప్రారంభ తేదీ నుండి N రోజులు",
+        "sessionHours": "సెషన్ నిడివి (గంటలు)",
+        "periodDays": "రోజులు / ప్రారంభ తేదీ",
+        "anchorDate": "మొదటి వ్యవధి ప్రారంభం",
         "status": {
           "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
-          "resetsAt": "Resets at",
+          "resetsAt": "రీసెట్ అయ్యే సమయం",
           "source": "Source",
-          "source_estimated": "Estimated by Routerly",
-          "source_provider": "Read from provider"
+          "source_estimated": "Routerly అంచనా వేసింది",
+          "source_provider": "ప్రొవైడర్ నుండి చదవబడింది"
         },
-        "providerUnits": "Provider units",
-        "unitsPerCall": "Units per call",
-        "globalScope": "Shared by all routers (provider quota)",
-        "global": "all routers",
-        "providerWindow": "Provider window (real data)",
+        "providerUnits": "ప్రొవైడర్ యూనిట్లు",
+        "unitsPerCall": "ప్రతి కాల్కు యూనిట్లు",
+        "globalScope": "అన్ని రౌటర్లు పంచుకుంటాయి (ప్రొవైడర్ కోటా)",
+        "global": "అన్ని రౌటర్లు",
+        "providerWindow": "ప్రొవైడర్ విండో (నిజమైన డేటా)",
         "reference": "Source"
       },
       "providerLabels": {
@@ -2822,7 +2850,7 @@
     },
     "page": {
       "title": "మోడల్‌లు",
-      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
+      "subtitle": "ఏదైనా ప్రొవైడర్ నుండి మోడల్లను ఎంచుకుని వాటిని కలిసి మార్చండి. ఒకే మోడల్ను దాని ప్రొవైడర్ పేజీ నుండి జోడించండి, సవరించండి, క్లోన్ చేయండి మరియు తొలగించండి.",
       "noPermission": "మీకు మోడల్స్ ని చూడడానికి అనుమతి లేదు.",
       "tabs": {
         "models": "మోడల్‌లు",
@@ -3382,7 +3410,7 @@
         "totalCalls": "మొత్తం కాల్‌లు",
         "completionCalls": "సంపూర్ణం కాల్‌లు",
         "routerCalls": "రౌటర్ కాల్‌లు",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "రౌటింగ్-పాలసీ నిర్ణయ కాల్స్ (llm, semantic-intent), రౌట్ చేయబడిన అభ్యర్థనలు కావు",
         "guardrailCalls": "గార్డ్‌రెయిల్ కాల్‌లు",
         "blockedCalls": "బ్లాక్ కాల్‌లు",
         "errors": "ఉద్దాటనలు"
@@ -3406,8 +3434,8 @@
       "recentCalls": {
         "title": "ఇటీవల కాల్‌లు",
         "pendingFallbacks": "Then: {{models}}",
-        "pendingSummaryCached": "Compactor summary from cache",
-        "pendingSummaryComputed": "Compactor summary computed"
+        "pendingSummaryCached": "కాష్ నుండి కాంపాక్టర్ సారాంశం",
+        "pendingSummaryComputed": "కంపాక్టర్ సారాంశం లెక్కించబడింది"
       },
       "pagination": {
         "previous": "మునుపటి",
@@ -3506,8 +3534,8 @@
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "clientAborted": "Client disconnected",
-      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
+      "clientAborted": "క్లయింట్ డిస్‌కనెక్ట్ అయింది",
+      "clientAbortedHint": "స్ట్రీమ్ ముగిసే ముందే క్లయింట్ కనెక్షన్‌ను తెంచుకుంది. ప్రొవైడర్ కాల్ పూర్తయింది మరియు బిల్ చేయబడింది.",
       "uncorrelated": "సంబంధం లేదు",
       "uncorrelatedHint": "ఈ ఈవెంట్ లో ట్రేస్ ID లేదు, కాబట్టి ఇది ఒంటరిగా ప్రదర్శించబడుతుంది మరియు మరొక అభ్యర్థనతో మిళితం చేయబడదు.",
       "unknownCost": "ఖర్చు తెలియదు",
@@ -3530,17 +3558,17 @@
     "live": {
       "live": "Live",
       "paused": "Paused",
-      "hint": "Requests still being served appear first and update as each step happens.",
-      "inProgress": "In progress",
+      "hint": "ఇంకా సేవ చేయబడుతున్న అభ్యర్థనలు మొదట కనిపిస్తాయి మరియు ప్రతి దశ జరిగినప్పుడు నవీకరించబడతాయి.",
+      "inProgress": "ప్రగతిలో ఉంది",
       "detail": "Details",
-      "noSteps": "No steps recorded yet.",
+      "noSteps": "ఇంకా ఎలాంటి దశలు నమోదు కాలేదు.",
       "stage": {
         "routing": "Routing",
-        "attempt": "Attempt {{n}} sent",
-        "streaming": "Attempt {{n}} answering",
-        "retrying": "Trying the next model",
+        "attempt": "ప్రయత్నం {{n}} పంపబడింది",
+        "streaming": "ప్రయత్నం {{n}} సమాధానం ఇస్తోంది",
+        "retrying": "తదుపరి మోడల్‌ను ప్రయత్నిస్తోంది",
         "completing": "Completing",
-        "guardrail": "Checking guardrails",
+        "guardrail": "గార్డ్‌రైల్స్ తనిఖీ చేస్తోంది",
         "working": "Working"
       }
     }
@@ -4179,8 +4207,7 @@
       "thresholds": "టోకన్ పరిమితులు",
       "output": "అవుట్‌పుట్ టోకన్ పరిమితి",
       "client": "క్లయింట్ ఇప్పటికే పంపిన విలువలు"
-    },
-    "hint": "ప్రతి అభ్యర్థన కోసం సాందర్భాన్ని అంచనా వేసి రౌటర్ కష్టతరత, గరిష్ట అవుట్‌పుట్ టోకన్లు మరియు verbosity ను సెట్ చేసుకోనివ్వండి. డిఫాల్ట్‌గా ఆఫ్: ఆఫ్ అయినప్పుడు, అప్‌స్ట్రీమ్ కాల్ మారదు."
+    }
   },
   "privacy": {
     "title": "గోప్యత",
@@ -4214,19 +4241,19 @@
       "regionPlaceholder": "ఉదా: eu, us, eu-west-1",
       "referencePlaceholder": "URL లేదా గమనిక (ఎప్పుడూ రహస్యం కాదు)",
       "expiresPlaceholder": "డిఫాల్ట్: ధృవీకరించబడిన తర్వాత 365 రోజులు",
-      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
-      "verifiedAtHint": "The day you checked this claim.",
-      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
-      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
-      "expiresDefault": "Default: 365 days after verification."
+      "sourceHint": "ధృవీకరించబడింది: మీరు దీన్ని ప్రొవైడర్ నిబంధనలు లేదా మీ ఒప్పందంతో సరిపోల్చి తనిఖీ చేశారు. ఆపరేటర్: మీ స్వంత సెట్టింగ్ లేదా ప్రకటన.",
+      "verifiedAtHint": "మీరు ఈ ప్రకటనను తనిఖీ చేసిన రోజు.",
+      "expiresHint": "డిఫాల్ట్ కోసం ఖాళీగా ఉంచండి: ధృవీకరించిన తేదీ తర్వాత 365 రోజులు చెల్లుబాటు అవుతుంది. ఆ తర్వాత ప్రకటన తెలియనిదిగా పరిగణించబడుతుంది.",
+      "referenceHint": "ప్రకటన ఎక్కడి నుండి వస్తుంది: ఒక URL లేదా చిన్న గమనిక. ఎప్పుడూ రహస్యం కాదు.",
+      "expiresDefault": "డిఫాల్ట్: ధృవీకరణ తర్వాత 365 రోజులు."
     },
     "metadata": {
       "hint": "ఈ కనెక్షన్ కోసం ప్రొవైడర్ మనోనిబంధన. సెట్ చేయని ప్రాపర్టీ తెలియని మరియు ఏవైనా అవసరాలను తీరుస్తేనని ఉండదు.",
       "inherited": "కనెక్షన్ నుండి వారసత్వం: {{value}}",
       "inheritedNone": "కనెక్షన్ పై ప్రకటించబడలేదు (తెలియదు)",
       "ownHint": "ఇక్కడ విలువ ప్రకటించడం ఈ మోడల్ కోసం కనెక్షన్‌ను ఓవర్‌రైడ్ చేస్తుంది.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
-      "inheritedOverride": "Overrides the connection ({{value}})"
+      "usedBy": "ఈ ప్రకటనలు ఈ మోడల్‌ను ఉపయోగించే ప్రతి రౌటర్ యొక్క గోప్యతా అవసరాలతో సరిపోల్చి తనిఖీ చేయబడతాయి (రౌటర్, రూటింగ్ ట్యాబ్). ప్రకటించిన ప్రకటన లేకుంటే, రౌటర్ దీన్ని అవసరపడినప్పుడు మోడల్ మినహాయించబడుతుంది.",
+      "inheritedOverride": "కనెక్షన్‌ను ఓవర్‌రైడ్ చేస్తుంది ({{value}})"
     },
     "errors": {
       "invalid": "సేవ్ చేయక ముందు గోప్యత మెటాడేటా దోషాలను సరిచూడండి.",
@@ -4318,14 +4345,14 @@
       "call": "కాల్"
     },
     "effects": {
-      "title": "Effect on routers",
-      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
-      "notUsed": "Not used by any router with requirements.",
-      "eligible": "satisfies the requirements",
-      "excluded": "is excluded",
-      "open": "Open Routing tab",
-      "loadFailed": "Could not load the effect on routers."
+      "title": "రౌటర్లపై ప్రభావం",
+      "hint": "గోప్యతా అవసరాలు ఉన్న రౌటర్లు మరియు ఈ ప్రకటనను అవి ఎలా అంచనా వేస్తాయి (సేవ్ చేసిన సంస్కరణ).",
+      "none": "ఇంకా ఏ రౌటర్‌కూ గోప్యతా అవసరాలు లేవు. వాటిని రౌటర్ యొక్క రూటింగ్ ట్యాబ్‌లో సెట్ చేయండి.",
+      "notUsed": "అవసరాలు ఉన్న ఏ రౌటర్ ద్వారా ఉపయోగించబడలేదు.",
+      "eligible": "అవసరాలను తీరుస్తుంది",
+      "excluded": "మినహాయించబడింది",
+      "open": "రూటింగ్ ట్యాబ్ తెరవండి",
+      "loadFailed": "రౌటర్లపై ప్రభావాన్ని లోడ్ చేయలేకపోయింది."
     }
   },
   "permissionPicker": {

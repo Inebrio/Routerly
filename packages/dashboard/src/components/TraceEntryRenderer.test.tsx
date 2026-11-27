@@ -1653,3 +1653,34 @@ describe('TraceEntryRenderer — decision causes in Italian (ROUT-299)', () => {
     expect(text).not.toMatch(/not found|unusable answer|HTTP 500|privacy_ineligible/);
   }));
 });
+
+describe('TraceEntryRenderer — decision-policy:result (ROUT-896)', () => {
+  it('shows the model, confidence against threshold and the intent, never raw JSON', () => {
+    render(<TraceEntryRenderer entry={{ message: 'decision-policy:result', details: { mode: 'intents', model: 'typesafe/jev', intent: 'customer_support', confidence: 0.81, minConfidence: 0.6, kept: ['openai/gpt-4o'], latencyMs: 412, intents: [{ intent: 'customer_support', probability: 0.81 }, { intent: 'sales', probability: 0.1 }], noneProbability: 0.09 } }} />);
+    expect(screen.getByText('Decision policy')).toBeTruthy();
+    expect(screen.getByText('Intents')).toBeTruthy();
+    expect(screen.getByText('typesafe/jev')).toBeTruthy();
+    expect(screen.getByText('81% / 60%')).toBeTruthy();
+    expect(screen.getAllByText('customer_support')).toHaveLength(2);
+    expect(screen.getByText('openai/gpt-4o')).toBeTruthy();
+    expect(screen.queryByText(/"confidence"/)).toBeNull();
+  });
+
+  it('says in words why the policy abstained, and the attempts of the decision model', () => {
+    render(<TraceEntryRenderer entry={{ message: 'decision-policy:result', details: { abstained: true, reason: 'uncertain', message: 'confidence 0.4 below 0.6', model: 'typesafe/jev', confidence: 0.4, minConfidence: 0.6, attempts: [{ model: 'typesafe/jev', status: 'ok' }] } }} />);
+    expect(screen.getByTestId('trace-decision-policy-reason').textContent).toBe('Too uncertain: the policy did not act.');
+    expect(screen.getByText('Did not act')).toBeTruthy();
+    expect(screen.getByTestId('trace-decision-policy-attempts').textContent).toContain('typesafe/jev');
+  });
+
+  it('an unreachable decision model is named as such, not with the raw runtime message', () => {
+    render(<TraceEntryRenderer entry={{ message: 'decision-policy:result', details: { abstained: true, reason: 'unavailable', message: 'fetch failed ECONNREFUSED 10.0.0.1:443', attempts: [] } }} />);
+    expect(screen.getByTestId('trace-decision-policy-reason').textContent).toBe('The decision model is not reachable or did not answer in time.');
+    expect(screen.queryByText(/ECONNREFUSED/)).toBeNull();
+  });
+
+  it('a skipped evaluation says the policy does not apply', () => {
+    render(<TraceEntryRenderer entry={{ message: 'decision-policy:result', details: { abstained: true, reason: 'skipped', message: 'fewer than two candidates' } }} />);
+    expect(screen.getByTestId('trace-decision-policy-reason').textContent).toBe('The policy does not apply to this request.');
+  });
+});
