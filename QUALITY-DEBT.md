@@ -308,7 +308,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - i18n — `models.page.status.reason.removed|deprecated` and `models.page.state.*` are still English in many locales (seen while translating the status labels). Status: open.
 
 ## Added by ROUT-894 (decision routing policy, 26/11/2026)
-- Dashboard — a `decision` routing policy set by API or CLI has no form in the policies editor (name, description and effective settings are translated; the editor keeps its config on save). Evidence: `ALL_POLICY_TYPES` in `components/RoutingPoliciesEditor.tsx`. Status: open, covered by ROUT-896.
+- Dashboard — a `decision` routing policy set by API or CLI has no form in the policies editor (name, description and effective settings are translated; the editor keeps its config on save). Evidence: `ALL_POLICY_TYPES` in `components/RoutingPoliciesEditor.tsx`. Status: fixed in ROUT-896 (form in `components/DecisionPolicyFields.tsx`, translated in every locale).
 - Privacy eligibility panel — intro, blocking warning and «Declare claims» are still in English in `de` (to count in the other locales). Evidence: `/opt/routerly/evidence/ROUT-894/dev/privacy-ruoli-de-dark.png`. Found ROUT-894. Status: open.
 
 ## Found during ROUT-898 (26/11/2026)
@@ -368,3 +368,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Fixed with ROUT-829: `.badge` broke mid-word inside cells with `overflow-wrap: anywhere` (now `white-space: nowrap` in the shared rule); `mcpServers.form.label/id/titleEdit` were English in `ar`; the server form dropped a new environment variable with an empty value.
 - `routerly mcp-server list` (Address column) joins the arguments of a local server with spaces, so an empty argument or leading spaces are not visible (`show --json` is exact). Found by the test of return 3. Status: open.
 - Fixed with ROUT-829 (return 3): `mcpServers.form.commandChanged` in `it` and the Italian guide `docs/guides/mcp-gateway.it.md` named the button «Scopri strumenti» instead of «Rileva strumenti».
+
+## Added by ROUT-896 (decision policy dashboard, 27/11/2026)
+- Intents of a `decision` policy in mode intents cannot be associated with candidate models on a routing profile: the chips live on the router's Routing tab only (a profile is applied to many routers, so no router set is known there). A profile with mode intents saves without candidates, and the router's validation then asks for them. Where: `pages/router/RouterRoutingTab.tsx` (`isIntentPolicy`), `components/IntentsEditor.tsx`. Status: open.
+- Routing policy form — the `semantic-intent` and `decision` intents rows are one shared component (`IntentsEditor`), but the per-candidate chips are not part of it: they stay in the router tab. Where: `components/IntentsEditor.tsx`. Status: open.
