@@ -1596,7 +1596,15 @@
       "removeConfirm": "भंडार \"{{url}}\" हटाएं?",
       "channelDefault": "रिपॉज़िटरी डिफ़ॉल्ट",
       "verifiedOf": "{{total}} में से {{verified}} मॉडल सत्यापित हैं। अंतिम सत्यापन: {{date}}।",
-      "verifiedNone": "{{total}} में से 0 मॉडल सत्यापित हैं: कोई मॉडल प्रस्तावित नहीं किया जाता।"
+      "verifiedNone": "{{total}} में से 0 मॉडल सत्यापित हैं: कोई मॉडल प्रस्तावित नहीं किया जाता।",
+      "causes": {
+        "http_error": "{{file}}: HTTP स्थिति {{status}}",
+        "timeout": "{{file}}: तय समय में जवाब नहीं आया",
+        "unreachable": "{{file}}: होस्ट तक पहुँच नहीं हो सकी",
+        "invalid_content": "{{file}}: मान्य कैटलॉग नहीं है",
+        "checksum_mismatch": "{{file}}: checksum मेल नहीं खाता",
+        "no_file": "index.json: संस्करण {{version}} के लिए कोई फ़ाइल नहीं है"
+      }
     },
     "about": {
       "headings": {

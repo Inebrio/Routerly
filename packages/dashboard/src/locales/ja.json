@@ -1596,7 +1596,15 @@
       "removeConfirm": "リポジトリ\"{{url}}\"を削除しますか?",
       "channelDefault": "リポジトリの既定",
       "verifiedOf": "{{total}} 件中 {{verified}} 件のモデルが検証済みです。最終検証日: {{date}}。",
-      "verifiedNone": "{{total}} 件中 0 件のモデルが検証済み: 提案されるモデルはありません。"
+      "verifiedNone": "{{total}} 件中 0 件のモデルが検証済み: 提案されるモデルはありません。",
+      "causes": {
+        "http_error": "{{file}}: HTTPステータス {{status}}",
+        "timeout": "{{file}}: 時間内に応答がありません",
+        "unreachable": "{{file}}: ホストに接続できません",
+        "invalid_content": "{{file}}: 有効なカタログではありません",
+        "checksum_mismatch": "{{file}}: チェックサムが一致しません",
+        "no_file": "index.json: バージョン {{version}} 用のファイルがありません"
+      }
     },
     "about": {
       "headings": {

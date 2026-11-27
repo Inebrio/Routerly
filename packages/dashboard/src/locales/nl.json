@@ -1596,7 +1596,15 @@
       "removeConfirm": "Repository \"{{url}}\" verwijderen?",
       "channelDefault": "Standaard van de repository",
       "verifiedOf": "{{verified}} van {{total}} modellen geverifieerd. Laatst geverifieerd: {{date}}.",
-      "verifiedNone": "0 van {{total}} modellen geverifieerd: er wordt geen model voorgesteld."
+      "verifiedNone": "0 van {{total}} modellen geverifieerd: er wordt geen model voorgesteld.",
+      "causes": {
+        "http_error": "{{file}}: HTTP-status {{status}}",
+        "timeout": "{{file}}: geen antwoord op tijd",
+        "unreachable": "{{file}}: host niet bereikbaar",
+        "invalid_content": "{{file}}: geen geldige catalogus",
+        "checksum_mismatch": "{{file}}: checksum komt niet overeen",
+        "no_file": "index.json: geen bestand voor versie {{version}}"
+      }
     },
     "about": {
       "headings": {

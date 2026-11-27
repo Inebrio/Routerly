@@ -1,6 +1,6 @@
 import { routerUsesModel } from '@routerly/shared';
 import i18n from './i18n';
-import type { ApiErrorField, UpdateErrorCode } from '@routerly/shared';
+import type { ApiErrorField, CatalogErrorCause, UpdateErrorCode } from '@routerly/shared';
 import type { ModelKind, ModelUsage, ModelTestResult, QuotaWindowStatus, CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, ConnectionQuota, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendGroupUsage } from '@routerly/shared';
 export type { PermissionCheckStatus } from '@routerly/shared';
 export type { PrivacyMetadata, PrivacyRequirements, PrivacyClaim, PrivacyReason, PrivacyClaimView, RouterPrivacyDiagnostics } from '@routerly/shared';
@@ -395,7 +395,7 @@ export type ProviderCatalog = Record<string, {
 
 export const getProviders = () => request<ProviderCatalog>('/providers');
 export const refreshCatalog = () => request<RepoStatus[]>('/catalog/refresh', { method: 'POST' });
-export const probeRepo = (url: string) => request<{ ok: boolean; error?: string }>(`/catalog/probe?url=${encodeURIComponent(url)}`);
+export const probeRepo = (url: string) => request<{ ok: boolean; error?: string; errorCauses?: CatalogErrorCause[] }>(`/catalog/probe?url=${encodeURIComponent(url)}`);
 
 export interface RepoStatus {
   url: string;
@@ -404,6 +404,8 @@ export interface RepoStatus {
   updatedAt: string | null;
   lastChecked: string | null;
   error: string | null;
+  /** Why the last read failed: translated by code in the dashboard, `error` is the English text for logs. */
+  errorCauses?: CatalogErrorCause[];
   /** Non-deprecated models of the repository, how many are verified and when the latest was (set by the service). */
   totalModels?: number;
   verifiedModels?: number;

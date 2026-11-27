@@ -1596,7 +1596,15 @@
       "removeConfirm": "저장소 \"{{url}}\"을 제거하시겠어요?",
       "channelDefault": "저장소 기본값",
       "verifiedOf": "모델 {{total}}개 중 {{verified}}개 검증됨. 마지막 검증: {{date}}.",
-      "verifiedNone": "모델 {{total}}개 중 0개 검증됨: 제안되는 모델이 없습니다."
+      "verifiedNone": "모델 {{total}}개 중 0개 검증됨: 제안되는 모델이 없습니다.",
+      "causes": {
+        "http_error": "{{file}}: HTTP 상태 {{status}}",
+        "timeout": "{{file}}: 제시간에 응답이 없습니다",
+        "unreachable": "{{file}}: 호스트에 연결할 수 없습니다",
+        "invalid_content": "{{file}}: 올바른 카탈로그가 아닙니다",
+        "checksum_mismatch": "{{file}}: 체크섬이 일치하지 않습니다",
+        "no_file": "index.json: 버전 {{version}}용 파일이 없습니다"
+      }
     },
     "about": {
       "headings": {

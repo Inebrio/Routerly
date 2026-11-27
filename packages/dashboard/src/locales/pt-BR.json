@@ -1596,7 +1596,15 @@
       "removeConfirm": "Remover repositório \"{{url}}\"?",
       "channelDefault": "Padrão do repositório",
       "verifiedOf": "{{verified}} de {{total}} modelos verificados. Última verificação: {{date}}.",
-      "verifiedNone": "0 de {{total}} modelos verificados: nenhum modelo é proposto."
+      "verifiedNone": "0 de {{total}} modelos verificados: nenhum modelo é proposto.",
+      "causes": {
+        "http_error": "{{file}}: status HTTP {{status}}",
+        "timeout": "{{file}}: sem resposta a tempo",
+        "unreachable": "{{file}}: host inacessível",
+        "invalid_content": "{{file}}: não é um catálogo válido",
+        "checksum_mismatch": "{{file}}: o checksum não confere",
+        "no_file": "index.json: nenhum arquivo para a versão {{version}}"
+      }
     },
     "about": {
       "headings": {

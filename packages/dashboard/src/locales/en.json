@@ -1596,7 +1596,15 @@
       "removeConfirm": "Remove repository \"{{url}}\"?",
       "channelDefault": "Repository default",
       "verifiedOf": "{{verified}} of {{total}} models verified. Last verified: {{date}}.",
-      "verifiedNone": "0 of {{total}} models verified: no model is proposed."
+      "verifiedNone": "0 of {{total}} models verified: no model is proposed.",
+      "causes": {
+        "http_error": "{{file}}: HTTP {{status}}",
+        "timeout": "{{file}}: no answer in time",
+        "unreachable": "{{file}}: host not reachable",
+        "invalid_content": "{{file}}: not a valid catalog",
+        "checksum_mismatch": "{{file}}: checksum does not match",
+        "no_file": "index.json: no file for version {{version}}"
+      }
     },
     "about": {
       "headings": {

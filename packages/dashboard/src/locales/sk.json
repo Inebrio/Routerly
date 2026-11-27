@@ -1596,7 +1596,15 @@
       "removeConfirm": "Odstrániť úložisko \"{{url}}\"?",
       "channelDefault": "Predvolený repozitára",
       "verifiedOf": "Overených {{verified}} z {{total}} modelov. Posledné overenie: {{date}}.",
-      "verifiedNone": "Overených 0 z {{total}} modelov: žiadny model sa neponúka."
+      "verifiedNone": "Overených 0 z {{total}} modelov: žiadny model sa neponúka.",
+      "causes": {
+        "http_error": "{{file}}: stav HTTP {{status}}",
+        "timeout": "{{file}}: odpoveď nepricho včas",
+        "unreachable": "{{file}}: server nie je dostupný",
+        "invalid_content": "{{file}}: neplatný katalóg",
+        "checksum_mismatch": "{{file}}: kontrolný súčet nesedí",
+        "no_file": "index.json: pre verziu {{version}} nie je súbor"
+      }
     },
     "about": {
       "headings": {

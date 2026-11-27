@@ -1596,7 +1596,15 @@
       "removeConfirm": "Poistetaanko repositorio \"{{url}}\"?",
       "channelDefault": "Repositorion oletus",
       "verifiedOf": "{{verified}} / {{total}} mallia vahvistettu. Viimeksi vahvistettu: {{date}}.",
-      "verifiedNone": "0 / {{total}} mallia vahvistettu: yhtään mallia ei ehdoteta."
+      "verifiedNone": "0 / {{total}} mallia vahvistettu: yhtään mallia ei ehdoteta.",
+      "causes": {
+        "http_error": "{{file}}: HTTP-tila {{status}}",
+        "timeout": "{{file}}: ei vastausta ajoissa",
+        "unreachable": "{{file}}: palvelinta ei tavoiteta",
+        "invalid_content": "{{file}}: ei kelvollinen luettelo",
+        "checksum_mismatch": "{{file}}: tarkistussumma ei täsmää",
+        "no_file": "index.json: ei tiedostoa versiolle {{version}}"
+      }
     },
     "about": {
       "headings": {

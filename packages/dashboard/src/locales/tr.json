@@ -1596,7 +1596,15 @@
       "removeConfirm": "\"{{url}}\" deposunu kaldır?",
       "channelDefault": "Deponun varsayılanı",
       "verifiedOf": "{{total}} modelden {{verified}} tanesi doğrulandı. Son doğrulama: {{date}}.",
-      "verifiedNone": "{{total}} modelden 0 tanesi doğrulandı: hiçbir model önerilmiyor."
+      "verifiedNone": "{{total}} modelden 0 tanesi doğrulandı: hiçbir model önerilmiyor.",
+      "causes": {
+        "http_error": "{{file}}: HTTP durumu {{status}}",
+        "timeout": "{{file}}: zamanında yanıt yok",
+        "unreachable": "{{file}}: sunucuya ulaşılamıyor",
+        "invalid_content": "{{file}}: geçerli bir katalog değil",
+        "checksum_mismatch": "{{file}}: sağlama toplamı eşleşmiyor",
+        "no_file": "index.json: {{version}} sürümü için dosya yok"
+      }
     },
     "about": {
       "headings": {

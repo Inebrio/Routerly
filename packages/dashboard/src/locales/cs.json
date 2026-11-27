@@ -1596,7 +1596,15 @@
       "removeConfirm": "Odstranit repozitář „{{url}}“?",
       "channelDefault": "Výchozí repozitáře",
       "verifiedOf": "Ověřeno {{verified}} z {{total}} modelů. Poslední ověření: {{date}}.",
-      "verifiedNone": "Ověřeno 0 z {{total}} modelů: žádný model se nenabízí."
+      "verifiedNone": "Ověřeno 0 z {{total}} modelů: žádný model se nenabízí.",
+      "causes": {
+        "http_error": "{{file}}: stav HTTP {{status}}",
+        "timeout": "{{file}}: bez odpovědi včas",
+        "unreachable": "{{file}}: server není dostupný",
+        "invalid_content": "{{file}}: není platný katalog",
+        "checksum_mismatch": "{{file}}: kontrolní součet nesouhlasí",
+        "no_file": "index.json: pro verzi {{version}} není žádný soubor"
+      }
     },
     "about": {
       "headings": {

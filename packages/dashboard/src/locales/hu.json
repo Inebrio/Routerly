@@ -1596,7 +1596,15 @@
       "removeConfirm": "\"{{url}}\" adattár eltávolítása?",
       "channelDefault": "A tároló alapértelmezése",
       "verifiedOf": "{{total}} modellből {{verified}} ellenőrizve. Utolsó ellenőrzés: {{date}}.",
-      "verifiedNone": "{{total}} modellből 0 ellenőrizve: egyetlen modellt sem javasol."
+      "verifiedNone": "{{total}} modellből 0 ellenőrizve: egyetlen modellt sem javasol.",
+      "causes": {
+        "http_error": "{{file}}: HTTP-állapot {{status}}",
+        "timeout": "{{file}}: nem érkezett válasz időben",
+        "unreachable": "{{file}}: a kiszolgáló nem érhető el",
+        "invalid_content": "{{file}}: nem érvényes katalógus",
+        "checksum_mismatch": "{{file}}: az ellenőrző összeg nem egyezik",
+        "no_file": "index.json: nincs fájl a(z) {{version}} verzióhoz"
+      }
     },
     "about": {
       "headings": {

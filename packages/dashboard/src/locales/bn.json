@@ -1596,7 +1596,15 @@
       "removeConfirm": "সংগ্রহস্থল \"{{url}}\" সরাবেন?",
       "channelDefault": "রিপোজিটরির ডিফল্ট",
       "verifiedOf": "{{total}}টির মধ্যে {{verified}}টি মডেল যাচাই করা হয়েছে। সর্বশেষ যাচাই: {{date}}।",
-      "verifiedNone": "{{total}}টির মধ্যে 0টি মডেল যাচাই করা হয়েছে: কোনো মডেল প্রস্তাব করা হচ্ছে না।"
+      "verifiedNone": "{{total}}টির মধ্যে 0টি মডেল যাচাই করা হয়েছে: কোনো মডেল প্রস্তাব করা হচ্ছে না।",
+      "causes": {
+        "http_error": "{{file}}: HTTP স্ট্যাটাস {{status}}",
+        "timeout": "{{file}}: নির্দিষ্ট সময়ে সাড়া নেই",
+        "unreachable": "{{file}}: হোস্টে পৌঁছানো যাচ্ছে না",
+        "invalid_content": "{{file}}: বৈধ ক্যাটালগ নয়",
+        "checksum_mismatch": "{{file}}: চেকসাম মিলছে না",
+        "no_file": "index.json: সংস্করণ {{version}}-এর জন্য কোনো ফাইল নেই"
+      }
     },
     "about": {
       "headings": {

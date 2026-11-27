@@ -1596,7 +1596,15 @@
       "removeConfirm": "\"{{url}}\" anbarı silinsin?",
       "channelDefault": "Repozitoriyanın standartı",
       "verifiedOf": "{{total}} modeldən {{verified}} yoxlanılıb. Son yoxlama: {{date}}.",
-      "verifiedNone": "{{total}} modeldən 0 yoxlanılıb: heç bir model təklif olunmur."
+      "verifiedNone": "{{total}} modeldən 0 yoxlanılıb: heç bir model təklif olunmur.",
+      "causes": {
+        "http_error": "{{file}}: HTTP statusu {{status}}",
+        "timeout": "{{file}}: vaxtında cavab yoxdur",
+        "unreachable": "{{file}}: host əlçatmazdır",
+        "invalid_content": "{{file}}: etibarlı kataloq deyil",
+        "checksum_mismatch": "{{file}}: checksum uyğun gəlmir",
+        "no_file": "index.json: {{version}} versiyası üçün fayl yoxdur"
+      }
     },
     "about": {
       "headings": {

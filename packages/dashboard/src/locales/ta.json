@@ -1596,7 +1596,15 @@
       "removeConfirm": "\"{{url}}\" களஞ்சியம் நீக்க?",
       "channelDefault": "களஞ்சிய இயல்புநிலை",
       "verifiedOf": "{{total}} மாடல்களில் {{verified}} சரிபார்க்கப்பட்டன. கடைசி சரிபார்ப்பு: {{date}}.",
-      "verifiedNone": "{{total}} மாடல்களில் 0 சரிபார்க்கப்பட்டன: எந்த மாடலும் பரிந்துரைக்கப்படவில்லை."
+      "verifiedNone": "{{total}} மாடல்களில் 0 சரிபார்க்கப்பட்டன: எந்த மாடலும் பரிந்துரைக்கப்படவில்லை.",
+      "causes": {
+        "http_error": "{{file}}: HTTP நிலை {{status}}",
+        "timeout": "{{file}}: குறித்த நேரத்தில் பதில் இல்லை",
+        "unreachable": "{{file}}: ஹோஸ்ட் அணுக முடியவில்லை",
+        "invalid_content": "{{file}}: சரியான பட்டியல் அல்ல",
+        "checksum_mismatch": "{{file}}: checksum பொருந்தவில்லை",
+        "no_file": "index.json: பதிப்பு {{version}}க்கான கோப்பு இல்லை"
+      }
     },
     "about": {
       "headings": {

@@ -1596,7 +1596,15 @@
       "removeConfirm": "ریپوزٹری \"{{url}}\" ہٹائیں؟",
       "channelDefault": "ریپوزیٹری کا ڈیفالٹ",
       "verifiedOf": "{{total}} میں سے {{verified}} ماڈلز کی تصدیق ہو چکی ہے۔ آخری تصدیق: {{date}}۔",
-      "verifiedNone": "{{total}} میں سے 0 ماڈلز کی تصدیق ہوئی ہے: کوئی ماڈل تجویز نہیں کیا جاتا۔"
+      "verifiedNone": "{{total}} میں سے 0 ماڈلز کی تصدیق ہوئی ہے: کوئی ماڈل تجویز نہیں کیا جاتا۔",
+      "causes": {
+        "http_error": "{{file}}: HTTP اسٹیٹس {{status}}",
+        "timeout": "{{file}}: مقررہ وقت میں جواب نہیں آیا",
+        "unreachable": "{{file}}: ہوسٹ تک رسائی نہیں ہو سکی",
+        "invalid_content": "{{file}}: درست کیٹلاگ نہیں ہے",
+        "checksum_mismatch": "{{file}}: checksum مطابقت نہیں رکھتا",
+        "no_file": "index.json: ورژن {{version}} کے لیے کوئی فائل نہیں"
+      }
     },
     "about": {
       "headings": {

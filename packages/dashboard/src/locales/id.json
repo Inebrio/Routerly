@@ -1596,7 +1596,15 @@
       "removeConfirm": "Hapus repositori \"{{url}}\"?",
       "channelDefault": "Bawaan repositori",
       "verifiedOf": "{{verified}} dari {{total}} model terverifikasi. Terakhir diverifikasi: {{date}}.",
-      "verifiedNone": "0 dari {{total}} model terverifikasi: tidak ada model yang diusulkan."
+      "verifiedNone": "0 dari {{total}} model terverifikasi: tidak ada model yang diusulkan.",
+      "causes": {
+        "http_error": "{{file}}: status HTTP {{status}}",
+        "timeout": "{{file}}: tidak ada respons tepat waktu",
+        "unreachable": "{{file}}: host tidak dapat dijangkau",
+        "invalid_content": "{{file}}: bukan katalog yang valid",
+        "checksum_mismatch": "{{file}}: checksum tidak cocok",
+        "no_file": "index.json: tidak ada file untuk versi {{version}}"
+      }
     },
     "about": {
       "headings": {
