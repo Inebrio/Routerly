@@ -2248,6 +2248,15 @@
         "assignFailed": "Kushindwa kugawia wasifu wa usalama",
         "saveFailed": "Hitilafu kutengeneza mipangilio ya usalama",
         "noProfileAvailable": "Hakuna wasifu wa usalama linalodumisha. Tengeneza moja kutoka ukurasa wa Wasifu."
+      },
+      "enable": "Washa usalama",
+      "offHint": "Imezimwa: hakuna ukaguzi wa guardrail au PII unaoendeshwa, maombi hutumwa jinsi yalivyo. Sheria, sera za PII na wasifu zilizohifadhiwa zinabaki; washa usalama ili kuziendesha tena.",
+      "confirmOff": {
+        "message": "Kuzima usalama kunasimamisha ukaguzi wa guardrail na PII kwenye router hii. Maombi yatatumwa bila hizo.",
+        "counts": "Sheria: {{rules}} · sera za PII: {{pii}}",
+        "profile": "Wasifu: {{profile}}",
+        "fallback": "Haikuweza kuhesabu kitakachosimamishwa. Maombi yatatumwa bila ukaguzi wa guardrail na PII.",
+        "confirm": "Zima usalama"
       }
     },
     "profileDraft": {

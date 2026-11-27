@@ -2248,6 +2248,15 @@
         "assignFailed": "Gagal menetapkan profil keamanan",
         "saveFailed": "Kesalahan menyimpan pengaturan keamanan",
         "noProfileAvailable": "Tidak ada profil keamanan yang tersedia. Buat satu dari halaman Profil."
+      },
+      "enable": "Aktifkan keamanan",
+      "offHint": "Mati: tidak ada pemeriksaan guardrail atau PII yang berjalan, permintaan dikirim apa adanya. Aturan, kebijakan PII, dan profil yang tersimpan tetap disimpan; nyalakan keamanan untuk menjalankannya lagi.",
+      "confirmOff": {
+        "message": "Mematikan keamanan menghentikan pemeriksaan guardrail dan PII di router ini. Permintaan dikirim tanpanya.",
+        "counts": "Aturan: {{rules}} · kebijakan PII: {{pii}}",
+        "profile": "Profil: {{profile}}",
+        "fallback": "Tidak dapat menghitung apa yang akan berhenti. Permintaan dikirim tanpa pemeriksaan guardrail dan PII.",
+        "confirm": "Matikan keamanan"
       }
     },
     "profileDraft": {

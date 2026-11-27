@@ -523,6 +523,17 @@ Configure request filtering and data protection for this router.
 
 **Required permission:** `router:update`
 
+### Security switch
+
+The block at the top of the tab, **Enable security**, switches guardrails and PII on or off,
+like the Optimizer tab. Off, the tab shows only the switch and a note: no guardrail and no PII
+policy runs on the router, and the saved rules, PII policies and profile are kept. Turning it
+on again brings them back as they were. Turning it off from on opens a confirmation first, which
+says how many rules and PII policies stop (or the profile that stops applying). Cancel changes
+nothing. Saving while off sends only the switch and the confirmation, and drops a pending profile
+change or local edit. Without `router:write` the switch is visible and disabled. See the
+[API field](../api/management.md#security-switch) and `routerly router edit --security`.
+
 ### Security Profile
 
 A **Profile** / **Custom** switch at the top of the tab decides where the

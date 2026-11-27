@@ -2248,6 +2248,15 @@
         "assignFailed": "Güvenlik profilini atama başarısız oldu",
         "saveFailed": "Güvenlik ayarlarını kaydetme hatası",
         "noProfileAvailable": "Hiçbir güvenlik profili kullanılamaz. Profiller sayfasından bir tane oluşturun."
+      },
+      "enable": "Güvenliği etkinleştir",
+      "offHint": "Kapalı: hiçbir guardrail veya PII denetimi çalışmaz, istekler olduğu gibi gönderilir. Kayıtlı kurallar, PII politikaları ve profil korunur; yeniden çalıştırmak için güvenliği açın.",
+      "confirmOff": {
+        "message": "Güvenliği kapatmak bu yönlendiricideki guardrail ve PII denetimlerini durdurur. İstekler bunlar olmadan gönderilir.",
+        "counts": "Kurallar: {{rules}} · PII politikaları: {{pii}}",
+        "profile": "Profil: {{profile}}",
+        "fallback": "Durdurulacakların sayısı hesaplanamadı. İstekler guardrail ve PII denetimleri olmadan gönderilir.",
+        "confirm": "Güvenliği kapat"
       }
     },
     "profileDraft": {

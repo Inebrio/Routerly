@@ -42,7 +42,8 @@ async function destinationModels(router: RouterConfig): Promise<Array<{ modelId:
     add(p.config?.routingModelId, 'routing-llm');
     for (const id of p.config?.fallbackModelIds ?? router.fallbackRoutingModelIds ?? []) add(id, 'routing-llm');
   }
-  for (const rule of router.guardrails?.rules ?? []) {
+  // Guardrails that are switched off (ROUT-924) send nothing, so their models are not listed.
+  for (const rule of router.securityEnabled === true ? router.guardrails?.rules ?? [] : []) {
     if (rule.enabled === false) continue;
     const cfg = rule.config as { modelId?: string; embeddingModelId?: string; fallbackModelIds?: string[] };
     add(rule.type === 'semantic' ? cfg.embeddingModelId : cfg.modelId, 'guardrail');

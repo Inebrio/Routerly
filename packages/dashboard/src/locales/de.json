@@ -2248,6 +2248,15 @@
         "assignFailed": "Zuweisen des Sicherheitsprofils fehlgeschlagen",
         "saveFailed": "Fehler beim Speichern der Sicherheitseinstellungen",
         "noProfileAvailable": "Kein Sicherheitsprofil verfügbar. Erstelle eines auf der Profile-Seite."
+      },
+      "enable": "Sicherheit aktivieren",
+      "offHint": "Aus: Es läuft keine Guardrail- oder PII-Prüfung, Anfragen gehen unverändert weiter. Gespeicherte Regeln, PII-Richtlinien und Profil bleiben erhalten; schalte die Sicherheit ein, um sie wieder auszuführen.",
+      "confirmOff": {
+        "message": "Wenn du die Sicherheit ausschaltest, stoppen die Guardrail- und PII-Prüfungen auf diesem Router. Anfragen werden ohne sie gesendet.",
+        "counts": "Regeln: {{rules}} · PII-Richtlinien: {{pii}}",
+        "profile": "Profil: {{profile}}",
+        "fallback": "Die betroffenen Elemente konnten nicht gezählt werden. Anfragen werden ohne Guardrail- und PII-Prüfungen gesendet.",
+        "confirm": "Sicherheit ausschalten"
       }
     },
     "profileDraft": {

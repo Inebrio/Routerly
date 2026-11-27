@@ -9,6 +9,7 @@ import { resolveRankingAlgorithm, weightedPolicyMean, type RankingDecisionTrace 
 import { rankWithDecisionModel, type DecisionRankEnv } from './ranking/decision-model.js';
 import { decayWeightedErrorScore, decayWeightedLatencyAverage, relativeLatencyScore, ratioScore, shareScore } from './policies/scoring.js';
 import { privacyRefusal } from './privacy.js';
+import { applyProfiles } from './profiles/store.js';
 
 // Same policy types, same config keys and defaults as the plain-Router policies these
 // are adapted from (health.ts, rate-limit.ts, fairness.ts, performance.ts, and the
@@ -308,7 +309,9 @@ export async function forwardToRouter(
     delete ctx.privacyBlocked;
     const savedRouter = ctx.router;
     const savedRouterId = ctx.routerId;
-    ctx.router = target;
+    // The candidate's own switches and bound profiles decide its lanes (ROUT-924): its guardrails and PII config
+    // are read by the verbatim and OAuth lanes, so it goes through applyProfiles like any router.
+    ctx.router = await applyProfiles(target);
     ctx.routerId = target.id;
     try {
       await pipeline.runPhase('routing.prepare', ctx);

@@ -2248,6 +2248,15 @@
         "assignFailed": "Turvallisuusprofiilin liittäminen epäonnistui",
         "saveFailed": "Virhe tallennettaessa turvallisuusasetuksia",
         "noProfileAvailable": "Turvallisuusprofiilia ei ole saatavilla. Luo yksi Profiilit-sivulla."
+      },
+      "enable": "Ota turvallisuus käyttöön",
+      "offHint": "Pois: mitään guardrail- tai PII-tarkistusta ei suoriteta, pyynnöt lähetetään sellaisinaan. Tallennetut säännöt, PII-käytännöt ja profiili säilyvät; ota turvallisuus käyttöön, jotta ne toimivat taas.",
+      "confirmOff": {
+        "message": "Turvallisuuden poistaminen pois päältä pysäyttää tämän reitittimen guardrail- ja PII-tarkistukset. Pyynnöt lähetetään ilman niitä.",
+        "counts": "Säännöt: {{rules}} · PII-käytännöt: {{pii}}",
+        "profile": "Profiili: {{profile}}",
+        "fallback": "Pysäytettävien määrää ei voitu laskea. Pyynnöt lähetetään ilman guardrail- ja PII-tarkistuksia.",
+        "confirm": "Poista turvallisuus käytöstä"
       }
     },
     "profileDraft": {

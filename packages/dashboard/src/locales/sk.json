@@ -2248,6 +2248,15 @@
         "assignFailed": "Nepodarilo sa priradiť profil bezpečnosti",
         "saveFailed": "Chyba pri ukladaní nastavení bezpečnosti",
         "noProfileAvailable": "Žiadny profil bezpečnosti k dispozícií. Vytvorte jeden zo stránky Profily."
+      },
+      "enable": "Zapnúť zabezpečenie",
+      "offHint": "Vypnuté: nebeží žiadna kontrola guardrail ani PII, požiadavky sa odosielajú bez zmeny. Uložené pravidlá, PII zásady a profil zostanú zachované; zapnite zabezpečenie, aby sa znova spustili.",
+      "confirmOff": {
+        "message": "Vypnutie zabezpečenia zastaví kontroly guardrail a PII na tomto routeri. Požiadavky sa odošlú bez nich.",
+        "counts": "Pravidlá: {{rules}} · PII zásady: {{pii}}",
+        "profile": "Profil: {{profile}}",
+        "fallback": "Nepodarilo sa spočítať, čo by sa zastavilo. Požiadavky sa odošlú bez kontrol guardrail a PII.",
+        "confirm": "Vypnúť zabezpečenie"
       }
     },
     "profileDraft": {

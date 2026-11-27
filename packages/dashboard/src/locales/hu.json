@@ -2248,6 +2248,15 @@
         "assignFailed": "Nem sikerült a biztonsági profil hozzárendelése",
         "saveFailed": "Hiba a biztonsági beállítások mentésénél",
         "noProfileAvailable": "Nincsenek elérhető biztonsági profilok. Hozzon létre egyet a Profilok oldalon."
+      },
+      "enable": "Biztonság bekapcsolása",
+      "offHint": "Ki: nem fut guardrail- vagy PII-ellenőrzés, a kérések változtatás nélkül mennek tovább. A mentett szabályok, PII-szabályzatok és profil megmaradnak; kapcsold be a biztonságot, hogy újra fussanak.",
+      "confirmOff": {
+        "message": "A biztonság kikapcsolása leállítja a guardrail- és PII-ellenőrzéseket ezen a routeren. A kérések ezek nélkül mennek tovább.",
+        "counts": "Szabályok: {{rules}} · PII-szabályzatok: {{pii}}",
+        "profile": "Profil: {{profile}}",
+        "fallback": "Nem sikerült megszámolni, mi állna le. A kérések guardrail- és PII-ellenőrzések nélkül mennek tovább.",
+        "confirm": "Biztonság kikapcsolása"
       }
     },
     "profileDraft": {

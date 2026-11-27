@@ -209,9 +209,18 @@ function printProfileLines(eff: RouterEffectiveRouting, indent: string): void {
 }
 
 interface SecurityPreview {
-  pipeline: { kind: 'profile' | 'custom' | 'none'; profileId?: string; label: string };
+  pipeline: { kind: 'disabled' | 'profile' | 'custom' | 'none'; profileId?: string; label: string };
   guardrails: { rules: { type: string; target?: string; block?: boolean; enabled?: boolean }[] };
   pii: { policies: { target?: string; mode?: string; enabled?: boolean }[] };
+  /** What acts on a request: enabled rules (injection detection counts as one) and enabled PII policies. */
+  active: { rules: number; piiPolicies: number };
+}
+
+/** Saved while security is off: the change is stored and acts only after `router edit --security` (ROUT-924). */
+function warnIfSecurityOff(router: RouterConfig): void {
+  if (router.securityEnabled !== true) {
+    console.log(chalk.yellow(`security is off on "${router.name}": saved, but it acts only after: routerly router edit ${router.name} --security`));
+  }
 }
 
 /** What the service resolves for a request on this router (same code as the request pipeline). */
@@ -228,6 +237,10 @@ async function printSecurityPipeline(routerId: string): Promise<void> {
     return;
   }
   const { pipeline } = sec;
+  if (pipeline.kind === 'disabled') {
+    console.log(chalk.gray(`    Status:     `) + 'disabled (no guardrail or PII runs; change with router edit --security)');
+    return;
+  }
   console.log(chalk.gray(`    Profile:    `) + (pipeline.kind === 'none'
     ? 'none (no profile)'
     : pipeline.kind === 'profile' ? `${pipeline.label} (${pipeline.profileId})` : 'custom'));
@@ -2131,6 +2144,7 @@ Examples:
         console.log(chalk.gray(`  Moderation fallback: `) + (router.moderationFallback ? 'on' : 'off'));
         console.log(chalk.gray(`  Quota priority: `) + (router.quotaPriority ? 'yes (keeps using quota-based models below the reserve of the quota-reserve policy)' : 'no'));
         console.log(chalk.gray(`  Optimizers: `) + (router.optimizersEnabled === true ? 'on' : 'off (no optimizer runs; change with router edit --optimizers)'));
+        console.log(chalk.gray(`  Security:   `) + (router.securityEnabled === true ? 'on' : 'off (no guardrail or PII runs; change with router edit --security)'));
         console.log(chalk.gray(`  Same model during tool use: `) + (router.keepModelInToolLoop ? 'on (all rounds go to the model chosen at the first)' : 'off (every round is routed again)'));
         console.log(chalk.gray(`  Notify:  `) + (router.notifications?.channels.length ? router.notifications.channels.join(', ') : chalk.gray('(global channels only)')));
 
@@ -2315,7 +2329,7 @@ Units:    second | minute | hour | day | week | month
 
   // ── router edit ─────────────────────────────────────────────────────────────
   cmd.command('edit <router>')
-    .description('Edit router name, timeout, trace content capture, moderation fallback, model keeping during tool use or the optimizers switch')
+    .description('Edit router name, timeout, trace content capture, moderation fallback, model keeping during tool use, the optimizers switch or the security switch')
     .addHelpText('after', `
 Examples:
   routerly router edit my-api --name "My Production API"
@@ -2331,6 +2345,9 @@ Examples:
   routerly router edit my-api --no-keep-model-in-tool-loop
   routerly router edit my-api --optimizers
   routerly router edit my-api --no-optimizers
+  routerly router edit my-api --security
+  routerly router edit my-api --no-security
+  routerly router edit my-api --no-security --yes
 
   # Replace an orchestrator's candidates, in priority order (first = highest priority)
   routerly router edit my-api --candidate <router-id-1> --candidate <router-id-2>
@@ -2361,6 +2378,9 @@ Units:    second | minute | hour | day | week | month
     .option('--no-quota-priority', 'Not a priority router: below the threshold the quota-based model goes last (default)')
     .option('--optimizers', 'Run the optimizer pipeline on this router (off by default; the saved optimizer configuration is kept either way)')
     .option('--no-optimizers', 'Run no optimizer on this router; the saved optimizer configuration is kept')
+    .option('--security', 'Run guardrails and PII on this router (off by default; the saved configuration is kept either way)')
+    .option('--no-security', 'Run no guardrail or PII on this router after confirmation; the saved configuration is kept')
+    .option('--yes', 'Confirm turning security off without asking')
     .option('--keep-model-in-tool-loop', 'Send every round of a tool-use exchange (the client sends back a tool result and asks again) to the model chosen at the first round, without routing again')
     .option('--no-keep-model-in-tool-loop', 'Route every round of a tool-use exchange again; the model may change between rounds (default)')
     .option('--notification-channel <idOrName>', 'Also send this router\'s events to a notification channel (repeatable); replaces the existing override', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
@@ -2369,21 +2389,39 @@ Units:    second | minute | hour | day | week | month
     .option('--candidate-limit <spec>', 'Usage limit for a candidate router (repeatable); requires --candidate; see below for spec format', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     // --trace-content declared before --no-trace-content, so an untouched flag stays
     // undefined and leaves the stored value alone.
-    .action(async (nameOrId: string, opts: { name?: string; timeout?: string; traceContent?: boolean; moderationFallback?: boolean; quotaPriority?: boolean; keepModelInToolLoop?: boolean; optimizers?: boolean; notificationChannel: string[]; notificationChannels?: boolean; candidate: string[]; candidateLimit: string[] }, command: Command) => {
+    .action(async (nameOrId: string, opts: { name?: string; timeout?: string; traceContent?: boolean; moderationFallback?: boolean; quotaPriority?: boolean; keepModelInToolLoop?: boolean; optimizers?: boolean; security?: boolean; yes?: boolean; notificationChannel: string[]; notificationChannels?: boolean; candidate: string[]; candidateLimit: string[] }, command: Command) => {
       const traceContent = opts.traceContent;
       const moderationFallback = opts.moderationFallback;
       rejectBothFlags(command, '--quota-priority', '--no-quota-priority');
       rejectBothFlags(command, '--optimizers', '--no-optimizers');
+      rejectBothFlags(command, '--security', '--no-security');
       const quotaPriority = opts.quotaPriority;
       const keepModelInToolLoop = opts.keepModelInToolLoop;
       const optimizersEnabled = opts.optimizers;
+      const securityEnabled = opts.security;
       const clearChannels = opts.notificationChannels === false;
-      if (!opts.name && opts.timeout === undefined && traceContent === undefined && moderationFallback === undefined && quotaPriority === undefined && keepModelInToolLoop === undefined && optimizersEnabled === undefined && !opts.candidate.length && !opts.candidateLimit.length && !opts.notificationChannel.length && !clearChannels) {
-        console.error(chalk.red('Provide at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --keep-model-in-tool-loop, --optimizers / --no-optimizers or --candidate (or --candidate-limit, --notification-channel, --no-notification-channels).'));
+      if (!opts.name && opts.timeout === undefined && traceContent === undefined && moderationFallback === undefined && quotaPriority === undefined && keepModelInToolLoop === undefined && optimizersEnabled === undefined && securityEnabled === undefined && !opts.candidate.length && !opts.candidateLimit.length && !opts.notificationChannel.length && !clearChannels) {
+        console.error(chalk.red('Provide at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --keep-model-in-tool-loop, --optimizers / --no-optimizers, --security / --no-security or --candidate (or --candidate-limit, --notification-channel, --no-notification-channels).'));
         process.exit(1);
       }
       try {
         const router = await resolveRouter(nameOrId);
+        // Turning security off from on is confirmed before anything is written (ROUT-924). Nothing is sent
+        // when the answer is no, not even the other options of this command.
+        let confirmDisableSecurity = false;
+        if (securityEnabled === false && router.securityEnabled === true) {
+          const sec = await api<SecurityPreview>('POST', '/api/security/preview', { routerId: router.id });
+          console.log(chalk.yellow(`Turning security off on "${router.name}" stops ${sec.active.rules} rule(s) and ${sec.active.piiPolicies} PII polic${sec.active.piiPolicies === 1 ? 'y' : 'ies'}.`));
+          if (!opts.yes) {
+            if (!process.stdin.isTTY) {
+              console.error(chalk.red('Turning security off needs confirmation: run in a terminal or pass --yes. Nothing was changed.'));
+              process.exit(1);
+            }
+            const { ok } = await ask([{ type: 'confirm', name: 'ok', message: `Turn security off on "${router.name}"?`, default: false }]) as { ok: boolean };
+            if (!ok) return void console.log('Cancelled.');
+          }
+          confirmDisableSecurity = true;
+        }
         // --candidate given → full replace of the router's candidates array (mirrors
         // --fallback-models' replace semantics elsewhere in this file). Kind is fixed
         // at creation and not editable here — the server still owns the invariant that
@@ -2420,6 +2458,7 @@ Units:    second | minute | hour | day | week | month
           ...(quotaPriority !== undefined ? { quotaPriority } : {}),
           ...(keepModelInToolLoop !== undefined ? { keepModelInToolLoop } : {}),
           ...(optimizersEnabled !== undefined ? { optimizersEnabled } : {}),
+          ...(securityEnabled !== undefined ? { securityEnabled, ...(confirmDisableSecurity ? { confirmDisableSecurity: true } : {}) } : {}),
           ...(notifications !== undefined ? { notifications } : {}),
           ...(candidates !== undefined ? { candidates } : {}),
         });
@@ -2538,6 +2577,7 @@ Examples:
 
         await api<void>('PATCH', `/api/routers/${encodeURIComponent(router.id)}/guardrails`, { guardrails: updated });
         console.log(chalk.green(`Guardrails updated for "${router.name}".`));
+        warnIfSecurityOff(router);
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
@@ -2646,6 +2686,7 @@ pass-through routes (those answer 422 instead of sending the value).
         policies.push(policy);
         await api<void>('PATCH', `/api/routers/${encodeURIComponent(router.id)}/guardrails`, { pii: { policies } });
         console.log(chalk.green(`PII policy added to "${router.name}".`));
+        warnIfSecurityOff(router);
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
@@ -2671,6 +2712,7 @@ Examples:
         const policies = before.filter((_, i) => i !== index);
         await api<void>('PATCH', `/api/routers/${encodeURIComponent(router.id)}/guardrails`, { pii: { policies } });
         console.log(chalk.green(`PII policy #${index} removed from "${router.name}".`));
+        warnIfSecurityOff(router);
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
