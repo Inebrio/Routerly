@@ -78,7 +78,7 @@ import * as llmlingua2Model from '../optimizers/llmlingua2/model.js';
 import { computeSavings, computeSeries } from '../usage/savings.js';
 import { readActivity } from '../usage/activity.js';
 import { listInFlight } from '../trace/inflight.js';
-import { getModelLimitStatus } from '../budget/budget.js';
+import { getModelLimitStatus, startOfPeriod } from '../budget/budget.js';
 import { groupTimeline, filterGroups, timelineTotals, knownCost, unpricedCalls, unknownTokenCalls } from '../usage/timeline.js';
 import { isClientConfiguratorEnabled } from '../clients/module.js';
 import {
@@ -347,13 +347,8 @@ function periodWindow(period: string, from?: string, to?: string): { since: Date
   const now = new Date();
   let since = new Date(0);
   let until = new Date(now.getTime() + 86400000); // tomorrow
-  if (period === 'daily') { since = new Date(now); since.setHours(0, 0, 0, 0); }
-  else if (period === 'weekly') {
-    since = new Date(now);
-    const d = since.getDay();
-    since.setDate(since.getDate() - (d === 0 ? 6 : d - 1));
-    since.setHours(0, 0, 0, 0);
-  } else if (period === 'monthly') { since = new Date(now); since.setDate(1); since.setHours(0, 0, 0, 0); }
+  // Calendar periods: the budget's own UTC windows (one definition, budget.ts).
+  if (period === 'daily' || period === 'weekly' || period === 'monthly') since = startOfPeriod(period, now);
   else if (period === 'custom') {
     if (from) {
       since = new Date(from);
@@ -3821,19 +3816,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const { period = 'monthly', routerId, from, to } = req.query;
 
     const now = new Date();
-    let since = new Date(0);
-    let until = new Date(now.getTime() + 86400000);
-    if (period === 'daily') { since = new Date(now); since.setHours(0, 0, 0, 0); }
-    else if (period === 'weekly') {
-      since = new Date(now);
-      const d = since.getDay();
-      since.setDate(since.getDate() - (d === 0 ? 6 : d - 1));
-      since.setHours(0, 0, 0, 0);
-    } else if (period === 'monthly') { since = new Date(now); since.setDate(1); since.setHours(0, 0, 0, 0); }
-    else if (period === 'custom') {
-      if (from) { since = new Date(from); if (from.length <= 10) since.setHours(0, 0, 0, 0); }
-      if (to) { until = new Date(to); if (to.length <= 10) until.setHours(23, 59, 59, 999); }
-    }
+    const { since, until } = periodWindow(period, from, to);
 
     let filtered = records.filter(r => {
       const ts = new Date(r.timestamp);
