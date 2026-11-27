@@ -226,7 +226,7 @@
       "addPolicyPlaceholder": "Een beleid toevoegen...",
       "labels": {
         "llm": "AI-routeringsbeleid",
-        "rate-limit": "Snelheidsbeperking Beleid",
+        "rate-limit": "Snelheidsbeperking beleid",
         "budget-remaining": "Resterende budgetbeleid",
         "window-pacing": "Vensterplannerbeleid",
         "semantic-intent": "Semantisch intentiebeleid",
@@ -513,16 +513,6 @@
         "routerOverhead": "Router overhead",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "AI-routering",
-        "rateLimit": "Snelheidsbeperking",
-        "budgetRemaining": "Resterende budget",
-        "windowPacing": "Vensterplanning",
-        "semanticIntent": "Semantische intentie",
-        "modelPreference": "Modelvoorkeur",
-        "quotaFirst": "Quotum eerst",
-        "quotaReserve": "Quotareserve"
-      },
       "systemPrompt": "systeemprompt",
       "responseText": "antwoordtekst",
       "responseJson": "antwoord JSON",
@@ -665,7 +655,6 @@
         "window": "Periode",
         "noData": "Geen quota-gegevens",
         "reserve": "Reserve",
-        "title": "Quotareserve",
         "source": "Bron",
         "extraCost": "Extra kosten per 1M tokens",
         "kept": "behouden",
@@ -692,7 +681,7 @@
         "decision-model": {
           "label": "Beslissingsmodel",
           "description": "Een beslissingsmodel ontvangt het verzoek en de resultaten van alle policies en rangschikt elke kandidaat. Als het geen antwoord kan geven of te onzeker is, gebruikt het in plaats daarvan het standaardalgoritme.",
-          "orchestratorDescription": "Een beslissingsmodel ontvangt het verzoek en de signalen van elke kandidaat-router (health, rate, fairness, performance, budget) en rangschikt ze. Als het geen antwoord kan geven of te onzeker is, gebruikt het in plaats daarvan het standaardalgoritme."
+          "orchestratorDescription": "Een beslissingsmodel ontvangt het verzoek en de signalen van elke kandidaat-router (\"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\", \"$t(common.routingPolicies.labels.budget-remaining)\") en rangschikt ze. Als het geen antwoord kan geven of te onzeker is, gebruikt het in plaats daarvan het standaardalgoritme."
         }
       },
       "fromProfileHint": "Getoond op basis van het toegewezen routeringsprofiel. Wijzig dit op de profielpagina.",
@@ -1919,7 +1908,7 @@
         "createRouter": "Router aanmaken",
         "createOrchestrator": "Orchestrator maken",
         "createPassthrough": "Passthrough maken",
-        "quotaPriorityHint": "Een prioriteitsrouter blijft een quotagebaseerd model gebruiken, ook onder de reserve van het beleid Quotareserve; onder de reserve proberen de andere routers eerst de pay-per-use-modellen. Het telt alleen als de router dat beleid gebruikt.",
+        "quotaPriorityHint": "Een prioriteitsrouter blijft een quotagebaseerd model gebruiken, ook onder de reserve van \"$t(common.routingPolicies.labels.quota-reserve)\"; onder de reserve proberen de andere routers eerst de pay-per-use-modellen. Het telt alleen als de router dat beleid gebruikt.",
         "quotaPriority": "Quota-prioriteit",
         "quotaPriorityToggle": "Prioriteitsrouter voor de quota"
       }
@@ -1929,7 +1918,7 @@
       "candidateRouters": "Kandidaat-routers",
       "candidateRoutersHint": "De routers waar deze Orchestrator verzoeken naar stuurt. Gewicht beïnvloedt hoe vaak elke kandidaat wordt gekozen; alleen de naam, ID, gewicht en optionele per-kandidaat limieten worden hier weergegeven.",
       "routingPolicies": "Routeringsbeleid",
-      "routingPoliciesHint": "Een Orchestrator beoordeelt elke kandidaat-Router als geheel, dus hier gelden alleen status-, snelheids- en billijkheidsbeleid. Andere beleidstypen kiezen uit de eigen modellen van een router, die een Orchestrator niet heeft.",
+      "routingPoliciesHint": "Een orchestrator beoordeelt elke kandidaat-router als geheel, dus hier gelden alleen deze beleidsregels: \"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\" en \"$t(common.routingPolicies.labels.budget-remaining)\". De andere beleidstypen kiezen uit de eigen modellen van een router, die een orchestrator niet heeft.",
       "router": "Router",
       "selectRouter": "Router selecteren",
       "weight": "Gewicht",
@@ -2312,7 +2301,7 @@
         "loadFailed": "Modellen laden mislukt",
         "saveFailed": "Fout bij opslaan compactor",
         "targetRange": "Doel moet een heel getal zijn tussen 10 en 100.",
-        "summaryModelRequired": "Kies een samenvattingsmodel: het LLM-samenvattingsbeleid is ingeschakeld."
+        "summaryModelRequired": "Kies een samenvattingsmodel: het beleid \"$t(routers.compactor.policy.llm-summary.label)\" is ingeschakeld."
       },
       "modeHints": {
         "never": "Beleidsregels worden nooit uitgevoerd.",
@@ -2551,7 +2540,7 @@
           "origin_measured": "Gemeten door Routerly"
         },
         "freeWindow": "Venster van het gratis quotum",
-        "freeWindowHint": "Venster van deze verbinding met het gratis quotum, gelezen door het quota-first-beleid. Leeg = geen gratis quotum.",
+        "freeWindowHint": "Venster van deze verbinding met het gratis quotum, gelezen door het beleid \"$t(common.routingPolicies.labels.quota-first)\". Leeg = geen gratis quotum.",
         "freeWindowNone": "Geen"
       }
     },
@@ -3403,7 +3392,7 @@
         "totalCalls": "Totale oproepen",
         "completionCalls": "Voltooiingsoproepen",
         "routerCalls": "Routeroproepen",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls (\"$t(common.routingPolicies.labels.llm)\", \"$t(common.routingPolicies.labels.semantic-intent)\"), not routed requests",
         "guardrailCalls": "Garantieoproepen",
         "blockedCalls": "Geblokkeerde oproepen",
         "errors": "Fouten"
@@ -3939,7 +3928,7 @@
           },
           "retry-after-cooldown": {
             "label": "Opnieuw proberen na afkoelperiode",
-            "description": "Wacht 2 seconden en probeer hetzelfde model opnieuw, maximaal twee keer per verzoek, daarna naar het volgende model. Modellen die door het gezondheidsbeleid op cooldown zijn geplaatst, worden niet opnieuw geprobeerd."
+            "description": "Wacht 2 seconden en probeer hetzelfde model opnieuw, maximaal twee keer per verzoek, daarna naar het volgende model. Modellen die door het beleid \"$t(common.routingPolicies.labels.health)\" op cooldown zijn gezet, worden niet opnieuw geprobeerd."
           },
           "abort": {
             "label": "Abort",
@@ -4300,9 +4289,9 @@
         "candidate": "Kandidaat",
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
-        "semantic-intent": "Semantische intentie",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Oproepconfiguratie",
-        "decision-policy": "Beslissingsbeleid",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Rangschikking met beslissingsmodel"
       },
       "passthrough": "Passthrough-vooruitzending komt nooit in aanmerking terwijl privacyvereisten actief zijn: het gebruikt de eigen referentie van de cliënt, dus Routerly kan het plan, de regio of retentie niet kennen. Alleen de eigen modellen van deze router komen in aanmerking.",
@@ -4310,7 +4299,7 @@
       "blockingTitle": "Geen bestemming is geschikt.",
       "blocking": "Op deze manier opgeslagen weigert de router elk verzoek met een foutmelding (503). Verklaar de ontbrekende claims op de bestemmingen hieronder, of versoepel de vereisten.",
       "summary": "{{eligible}} van {{total}} bestemmingen ontvangen verzoeken.",
-      "otherExcluded": "{{count}} uitgesloten bestemming(en) met een andere rol (routing, guardrail, semantische intentie) verliezen alleen die functie.",
+      "otherExcluded": "{{count}} uitgesloten bestemming(en) met een andere rol (\"$t(privacy.eligibility.role.routing-llm)\", \"$t(privacy.eligibility.role.guardrail)\", \"$t(privacy.eligibility.role.semantic-intent)\") verliezen alleen die functie.",
       "fix": "Fix",
       "declare": "Claims declareren"
     },

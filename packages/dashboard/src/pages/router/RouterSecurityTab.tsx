@@ -21,7 +21,7 @@ import { FeatureSwitch } from '../../components/FeatureSwitch';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import {
   SecurityRulesEditor,
-  RULE_TYPE_LABELS,
+  ruleSideText,
   normalizeGuardActions,
   validateSecurityRules,
   type RuleWithId,
@@ -271,13 +271,13 @@ export function RouterSecurityTab() {
                 {effective.guardrails.detectInjection && <li>{t('profiles.list.summary.injection')}</li>}
                 {effective.guardrails.rules.map((r, i) => (
                   <li key={`rule-${i}`}>
-                    {RULE_TYPE_LABELS[r.type] ?? r.type} ({r.target})
+                    {t(`common.securityRules.ruleType.${r.type}`, { defaultValue: r.type })} ({ruleSideText(t, r)})
                     {r.block === true ? t('routers.security.profileSelect.blockingSuffix') : ''}
                     {r.enabled === false ? t('routers.security.profileSelect.disabledSuffix') : ''}
                   </li>
                 ))}
                 {effective.pii.policies.map((p, i) => (
-                  <li key={`pii-${i}`}>{t('routers.security.profileSelect.piiRedaction', { target: p.target })}{p.mode === 'reversible' ? ` · ${t('common.securityRules.piiModeReversible')}` : ''}{p.enabled === false ? t('routers.security.profileSelect.disabledSuffix') : ''}</li>
+                  <li key={`pii-${i}`}>{t('routers.security.profileSelect.piiRedaction', { target: ruleSideText(t, { target: p.target } as GuardrailRule) })}{p.mode === 'reversible' ? ` · ${t('common.securityRules.piiModeReversible')}` : ''}{p.enabled === false ? t('routers.security.profileSelect.disabledSuffix') : ''}</li>
                 ))}
               </ul>
             )}

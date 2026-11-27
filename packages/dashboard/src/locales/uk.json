@@ -513,16 +513,6 @@
         "routerOverhead": "Накладні витрати маршрутизатора",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "Маршрутизація ШІ",
-        "rateLimit": "Обмеження частоти",
-        "budgetRemaining": "Залишок бюджету",
-        "windowPacing": "Темп вікна",
-        "semanticIntent": "Семантичний намір",
-        "modelPreference": "Переважу моделі",
-        "quotaFirst": "Спершу квота",
-        "quotaReserve": "Резерв квоти"
-      },
       "systemPrompt": "системна підказка",
       "responseText": "текст відповіді",
       "responseJson": "JSON відповіді",
@@ -665,7 +655,6 @@
         "window": "Вікно",
         "noData": "Дані квоти відсутні",
         "reserve": "Резерв",
-        "title": "Резерв квоти",
         "source": "Джерело",
         "extraCost": "Додаткова вартість за 1M токенів",
         "kept": "залишено",
@@ -692,7 +681,7 @@
         "decision-model": {
           "label": "Модель прийняття рішень",
           "description": "Модель прийняття рішень отримує запит та результати всіх політик і ранжує кожного кандидата. Якщо вона не може відповісти або занадто невпевнена, замість неї застосовується алгоритм за замовчуванням.",
-          "orchestratorDescription": "Модель прийняття рішень отримує запит і сигнали кожного кандидата router (health, rate, fairness, performance, budget) і ранжує їх. Якщо вона не може відповісти або занадто невпевнена, замість неї застосовується алгоритм за замовчуванням."
+          "orchestratorDescription": "Модель прийняття рішень отримує запит і сигнали кожного кандидата router («$t(common.routingPolicies.labels.health)», «$t(common.routingPolicies.labels.rate-limit)», «$t(common.routingPolicies.labels.fairness)», «$t(common.routingPolicies.labels.performance)», «$t(common.routingPolicies.labels.budget-remaining)») і ранжує їх. Якщо вона не може відповісти або занадто невпевнена, замість неї застосовується алгоритм за замовчуванням."
         }
       },
       "fromProfileHint": "Показано відповідно до призначеного профілю маршрутизації. Змініть на сторінці профілю.",
@@ -1919,7 +1908,7 @@
         "createRouter": "Створити маршрутизатор",
         "createOrchestrator": "Створити оркестратор",
         "createPassthrough": "Створити passthrough",
-        "quotaPriorityHint": "Пріоритетний маршрутизатор і далі використовує модель із квотою навіть нижче резерву політики «Резерв квоти»; нижче резерву інші маршрутизатори спершу пробують моделі pay-per-use. Це важливо, лише коли маршрутизатор використовує цю політику.",
+        "quotaPriorityHint": "Пріоритетний маршрутизатор і далі використовує модель із квотою навіть нижче резерву «$t(common.routingPolicies.labels.quota-reserve)»; нижче резерву інші маршрутизатори спершу пробують моделі pay-per-use. Це важливо, лише коли маршрутизатор використовує цю політику.",
         "quotaPriority": "Пріоритет квоти",
         "quotaPriorityToggle": "Пріоритетний маршрутизатор для квоти"
       }
@@ -1929,7 +1918,7 @@
       "candidateRouters": "Маршрутизатори-кандидати",
       "candidateRoutersHint": "Маршрутизатори, до яких цей оркестратор передає запити. Вага впливає на те, як часто кожен кандидат обирається; тільки його назва, ідентифікатор, вага та опціональні обмеження для кожного кандидата показуються тут.",
       "routingPolicies": "Політики маршрутизації",
-      "routingPoliciesHint": "Оркестратор оцінює кожен маршрутизатор-кандидат як ціле, тому тут застосовуються лише політики здоров'я, обмеження швидкості та справедливості. Інші типи політик вибирають із власних моделей маршрутизатора, яких орк не має.",
+      "routingPoliciesHint": "Оркестратор оцінює кожен маршрутизатор-кандидат цілком, тому тут застосовуються лише ці політики: «$t(common.routingPolicies.labels.health)», «$t(common.routingPolicies.labels.rate-limit)», «$t(common.routingPolicies.labels.fairness)», «$t(common.routingPolicies.labels.performance)» і «$t(common.routingPolicies.labels.budget-remaining)». Інші типи політик вибирають серед власних моделей маршрутизатора, яких оркестратор не має.",
       "router": "Маршрутизатор",
       "selectRouter": "Виберіть маршрутизатор",
       "weight": "Вага",
@@ -2312,7 +2301,7 @@
         "loadFailed": "Не вдалося завантажити моделі",
         "saveFailed": "Помилка збереження компактора",
         "targetRange": "Ціль має бути цілим числом від 10 до 100.",
-        "summaryModelRequired": "Виберіть модель узагальнення: увімкнено політику підсумовування LLM."
+        "summaryModelRequired": "Виберіть модель для підсумку: політику «$t(routers.compactor.policy.llm-summary.label)» увімкнено."
       },
       "modeHints": {
         "never": "Політики ніколи не запускаються.",
@@ -2551,7 +2540,7 @@
           "origin_measured": "Виміряно Routerly"
         },
         "freeWindow": "Вікно безкоштовної квоти",
-        "freeWindowHint": "Вікно цього з'єднання з безкоштовною квотою, яке читає політика quota-first. Порожньо = немає безкоштовної квоти.",
+        "freeWindowHint": "Вікно цього з’єднання з безкоштовною квотою, яке читає політика «$t(common.routingPolicies.labels.quota-first)». Порожньо = немає безкоштовної квоти.",
         "freeWindowNone": "Немає"
       }
     },
@@ -3403,7 +3392,7 @@
         "totalCalls": "Загальні виклики",
         "completionCalls": "Виклики завершення",
         "routerCalls": "Виклики маршрутизатора",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls («$t(common.routingPolicies.labels.llm)», «$t(common.routingPolicies.labels.semantic-intent)»), not routed requests",
         "guardrailCalls": "Виклики охоронної системи",
         "blockedCalls": "Заблоковані виклики",
         "errors": "Помилки"
@@ -3939,7 +3928,7 @@
           },
           "retry-after-cooldown": {
             "label": "Повторити після затримки",
-            "description": "Почекати 2 секунди і повторити ту ж модель, не більше двох разів на запит, потім перейти до наступної моделі. Моделі, які політика здоров'я поставила у затримку, не повторюються."
+            "description": "Почекати 2 секунди і повторити ту ж модель, не більше двох разів на запит, потім перейти до наступної моделі. Моделі, які політика «$t(common.routingPolicies.labels.health)» поставила у затримку, не повторюються."
           },
           "abort": {
             "label": "Abort",
@@ -4300,9 +4289,9 @@
         "candidate": "Кандидат",
         "routing-llm": "Маршрутизуючий LLM",
         "guardrail": "Обмежувач",
-        "semantic-intent": "Семантичний намір",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Налаштування викликів",
-        "decision-policy": "Політика рішень",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Ранжування моделлю рішень"
       },
       "passthrough": "Переспрямування Passthrough ніколи не підходить, коли активні вимоги конфіденційності: використовується власний обліковий запис клієнта, тому Routerly не може знати його план, регіон або період збереження. Лише власні моделі цього роутера є придатними.",
@@ -4310,7 +4299,7 @@
       "blockingTitle": "Жодне призначення не є придатним.",
       "blocking": "Збережено так, роутер відмовляє у кожному запиті з помилкою (503). Заявіть відсутні вимоги на призначеннях нижче або послабте вимоги.",
       "summary": "{{eligible}} із {{total}} призначень отримують запити.",
-      "otherExcluded": "{{count}} виключене(их) призначення(нь) з іншою роллю (routing, guardrail, semantic intent) втрачають лише цю функцію.",
+      "otherExcluded": "{{count}} виключене(их) призначення(нь) з іншою роллю («$t(privacy.eligibility.role.routing-llm)», «$t(privacy.eligibility.role.guardrail)», «$t(privacy.eligibility.role.semantic-intent)») втрачають лише цю функцію.",
       "fix": "Fix",
       "declare": "Заявити вимоги"
     },

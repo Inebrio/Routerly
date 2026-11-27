@@ -239,7 +239,7 @@
         "model-preference": "মডেল পছন্দ নীতি",
         "quota-first": "quota-first নীতি",
         "decision": "সিদ্ধান্ত নীতি",
-        "quota-reserve": "Quota Reserve নীতি"
+        "quota-reserve": "Quota reserve নীতি"
       },
       "descriptions": {
         "context": "মডেলগুলিকে উপলব্ধ প্রসঙ্গ উইন্ডোর উপর ভিত্তি করে স্কোর করে। যে মডেলগুলির প্রসঙ্গ উইন্ডো অনুমানিত অনুরোধ দৈর্ঘ্যের চেয়ে ছোট তাদের 0 নির্ধারণ করে, ছোটকরণ ত্রুটি প্রতিরোধ করে।",
@@ -513,16 +513,6 @@
         "routerOverhead": "রাউটার ওভারহেড",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "এআই রাউটিং",
-        "rateLimit": "হার সীমা",
-        "budgetRemaining": "বাকি বাজেট",
-        "windowPacing": "উইন্ডো পেসিং",
-        "semanticIntent": "সিমান্টিক অভিপ্রায়",
-        "modelPreference": "মডেল পছন্দ",
-        "quotaFirst": "আগে কোটা",
-        "quotaReserve": "কোয়াটা রিজার্ভ"
-      },
       "systemPrompt": "সিস্টেম প্রম্পট",
       "responseText": "প্রতিক্রিয়া পাঠ্য",
       "responseJson": "প্রতিক্রিয়া JSON",
@@ -665,7 +655,6 @@
         "window": "উইন্ডো",
         "noData": "কোয়াটা তথ্য পাওয়া যায়নি",
         "reserve": "সংরক্ষণ",
-        "title": "কোয়াটা রিজার্ভ",
         "source": "উৎস",
         "extraCost": "1M টোকেন প্রতি অতিরিক্ত খরচ",
         "kept": "রাখা হয়েছে",
@@ -692,7 +681,7 @@
         "decision-model": {
           "label": "সিদ্ধান্ত মডেল",
           "description": "একটি সিদ্ধান্ত মডেল অনুরোধ এবং সব নীতির ফলাফলগুলি গ্রহণ করে এবং প্রতিটি প্রার্থীকে র‍্যাংক করে। যদি এটি উত্তর দিতে না পারে বা খুব অনিশ্চিত থাকে, তাহলে ডিফল্ট অ্যালগরিদমটি র‍্যাংক করে।",
-          "orchestratorDescription": "একটি সিদ্ধান্ত মডেল অনুরোধ এবং প্রতিটি প্রার্থী রাউটার-এর সিগন্যাল (স্বাস্থ্য, হার, ন্যায্যতা, কার্যক্ষমতা, বাজেট) গ্রহণ করে এবং তাদের র‍্যাংক করে। যদি এটি উত্তর দিতে না পারে বা খুব অনিশ্চিত থাকে, তাহলে ডিফল্ট অ্যালগরিদমটি র‍্যাংক করে।"
+          "orchestratorDescription": "একটি সিদ্ধান্ত মডেল অনুরোধ এবং প্রতিটি প্রার্থী রাউটার-এর সিগন্যাল (\"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\", \"$t(common.routingPolicies.labels.budget-remaining)\") গ্রহণ করে এবং তাদের র‍্যাংক করে। যদি এটি উত্তর দিতে না পারে বা খুব অনিশ্চিত থাকে, তাহলে ডিফল্ট অ্যালগরিদমটি র‍্যাংক করে।"
         }
       },
       "fromProfileHint": "নির্ধারিত রাউটিং প্রোফাইল থেকে দেখানো হয়েছে। প্রোফাইল পৃষ্ঠায় এটি পরিবর্তন করুন।",
@@ -1919,7 +1908,7 @@
         "createRouter": "রাউটার তৈরি করুন",
         "createOrchestrator": "অর্কেস্ট্রেটর তৈরি করুন",
         "createPassthrough": "পাস-থ্রু তৈরি করুন",
-        "quotaPriorityHint": "অগ্রাধিকার router কোয়াটা রিজার্ভ নীতির রিজার্ভের নিচেও কোয়াটা-ভিত্তিক মডেল ব্যবহার করে যায়; রিজার্ভের নিচে অন্য routers আগে pay-per-use মডেলগুলো চেষ্টা করে। router সেই নীতি ব্যবহার করলেই কেবল এটি প্রযোজ্য।",
+        "quotaPriorityHint": "অগ্রাধিকার router \"$t(common.routingPolicies.labels.quota-reserve)\"-এর রিজার্ভের নিচেও কোটা-ভিত্তিক মডেল ব্যবহার করে যায়; রিজার্ভের নিচে অন্য routers আগে pay-per-use মডেলগুলো চেষ্টা করে। router সেই নীতি ব্যবহার করলেই কেবল এটি প্রযোজ্য।",
         "quotaPriority": "কোয়াটা অগ্রাধিকার",
         "quotaPriorityToggle": "কোয়াটা-এর জন্য priority router"
       }
@@ -1929,7 +1918,7 @@
       "candidateRouters": "প্রার্থী রাউটার",
       "candidateRoutersHint": "এই অর্কেস্ট্রেটর যে রাউটারগুলিতে অনুরোধ ফরওয়ার্ড করে। ওজন প্রভাবিত করে কত ঘন ঘন প্রতিটি প্রার্থী বেছে নেওয়া হয়; শুধুমাত্র তার নাম, আইডি, ওজন এবং ঐচ্ছিক প্রতি-প্রার্থী সীমা দেখানো।",
       "routingPolicies": "রুটিং নীতি",
-      "routingPoliciesHint": "একটি অর্কেস্ট্রেটর প্রতিটি প্রার্থী রাউটারকে একটি সামগ্রিক হিসাবে স্কোর করে, তাই এখানে শুধুমাত্র স্বাস্থ্য, হার সীমা এবং ন্যায্যতা নীতি প্রযোজ্য। অন্যান্য নীতির ধরনগুলি একটি রাউটারের নিজস্ব মডেলগুলির মধ্যে নির্বাচন করে, যা একটি অর্কেস্ট্রেটরের কাছে নেই।",
+      "routingPoliciesHint": "একটি অর্কেস্ট্রেটর প্রতিটি প্রার্থী router-কে সামগ্রিকভাবে স্কোর করে, তাই এখানে শুধু এই নীতিগুলি প্রযোজ্য: \"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\" এবং \"$t(common.routingPolicies.labels.budget-remaining)\"। অন্য নীতির ধরনগুলি router-এর নিজস্ব মডেলের মধ্যে বেছে নেয়, আর অর্কেস্ট্রেটরের কোনো মডেল নেই।",
       "router": "রাউটার",
       "selectRouter": "রাউটার নির্বাচন করুন",
       "weight": "ওজন",
@@ -2312,7 +2301,7 @@
         "loadFailed": "মডেল লোড করতে ব্যর্থ",
         "saveFailed": "কোম্প্যাক্টর সংরক্ষণে ত্রুটি",
         "targetRange": "লক্ষ্য হতে হবে ১০ থেকে ১০০ এর মধ্যে একটি পূর্ণসংখ্যা।",
-        "summaryModelRequired": "একটি সারাংশ মডেল নির্বাচন করুন: LLM সারাংশ নীতি সক্রিয় হয়েছে।"
+        "summaryModelRequired": "একটি সারাংশ মডেল বেছে নিন: \"$t(routers.compactor.policy.llm-summary.label)\" নীতি চালু আছে।"
       },
       "modeHints": {
         "never": "নীতিমালা কখনও চলে না।",
@@ -2551,7 +2540,7 @@
           "origin_measured": "Routerly দ্বারা মাপা"
         },
         "freeWindow": "বিনামূল্যের কোটার উইন্ডো",
-        "freeWindowHint": "এই সংযোগের যে উইন্ডোতে বিনামূল্যের কোটা আছে, quota-first নীতি তা পড়ে। খালি = বিনামূল্যের কোটা নেই।",
+        "freeWindowHint": "এই সংযোগের যে উইন্ডোতে বিনামূল্যের কোটা আছে, \"$t(common.routingPolicies.labels.quota-first)\" তা পড়ে। খালি = বিনামূল্যের কোটা নেই।",
         "freeWindowNone": "কিছু নয়"
       }
     },
@@ -3403,7 +3392,7 @@
         "totalCalls": "মোট কল",
         "completionCalls": "সমাপ্তি কল",
         "routerCalls": "রাউটার কল",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls (\"$t(common.routingPolicies.labels.llm)\", \"$t(common.routingPolicies.labels.semantic-intent)\"), not routed requests",
         "guardrailCalls": "গার্ডরেইল কল",
         "blockedCalls": "ব্লক করা কল",
         "errors": "ত্রুটি"
@@ -3939,7 +3928,7 @@
           },
           "retry-after-cooldown": {
             "label": "কুলডাউন পর পুনরায় চেষ্টা করুন",
-            "description": "২ সেকেন্ড অপেক্ষা করুন এবং একই মডেল সর্বোচ্চ দুবার চেষ্টা করুন, তারপর পরবর্তী মডেল যান। স্বাস্থ্য নীতি কুলডাউনে রাখা মডেলগুলো পুনরায় চেষ্টা করা হয় না।"
+            "description": "২ সেকেন্ড অপেক্ষা করুন এবং একই মডেল সর্বোচ্চ দুবার চেষ্টা করুন, তারপর পরবর্তী মডেল যান। \"$t(common.routingPolicies.labels.health)\" নীতি কুলডাউনে রাখা মডেলগুলো পুনরায় চেষ্টা করা হয় না।"
           },
           "abort": {
             "label": "Abort",
@@ -4300,9 +4289,9 @@
         "candidate": "প্রার্থী",
         "routing-llm": "রাউটিং LLM",
         "guardrail": "গার্ড্রেল",
-        "semantic-intent": "সেমানটিক ইন্টেন্ট",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "কল কনফিগারেশন",
-        "decision-policy": "সিদ্ধান্ত নীতি",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "সিদ্ধান্ত মডেল দিয়ে র‍্যাঙ্কিং"
       },
       "passthrough": "প্রাইভেসি শর্ত সক্রিয় থাকাকালীন Passthrough ফরওয়ার্ড কখনোই উপযুক্ত নয়: এটি ক্লায়েন্টের নিজের ক্রেডেনশিয়াল ব্যবহার করে, তাই Routerly এর পরিকল্পনা, অঞ্চল বা রিটেনশন জানতে পারে না। শুধুমাত্র এই Router-এর নিজস্ব মডেলগুলি উপযুক্ত।",
@@ -4310,7 +4299,7 @@
       "blockingTitle": "কোন ডেস্টিনেশন যোগ্য নয়।",
       "blocking": "এইরকম সংরক্ষিত, router প্রতিটি অনুরোধকে একটি ত্রুটি (503) সহ প্রত্যাখ্যান করে। নিচের ডেস্টিনেশনগুলিতে অনুপস্থিত দাবি ঘোষণা করুন, অথবা চাহিদাগুলো শিথিল করুন।",
       "summary": "{{total}} ডেস্টিনেশনের মধ্যে {{eligible}} অনুরোধ পায়।",
-      "otherExcluded": "{{count}}টি অন্যান্য ভূমিকা (routing, guardrail, semantic intent) সহ বাদ দেওয়া ডেস্টিনেশন শুধুমাত্র ওই ফাংশন হারায়।",
+      "otherExcluded": "{{count}}টি অন্যান্য ভূমিকা (\"$t(privacy.eligibility.role.routing-llm)\", \"$t(privacy.eligibility.role.guardrail)\", \"$t(privacy.eligibility.role.semantic-intent)\") সহ বাদ দেওয়া ডেস্টিনেশন শুধুমাত্র ওই ফাংশন হারায়।",
       "fix": "Fix",
       "declare": "দাবি ঘোষণা করুন"
     },

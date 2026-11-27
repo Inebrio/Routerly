@@ -225,21 +225,21 @@
       "addIntentPlaceholder": "Magdagdag ng intent at pindutin ang Enter…",
       "addPolicyPlaceholder": "Magdagdag ng patakaran...",
       "labels": {
-        "llm": "Patakaran sa AI Routing",
-        "rate-limit": "Patakaran sa Rate Limit",
-        "budget-remaining": "Patakaran sa Natitirang Budget",
-        "window-pacing": "Patakaran sa Window Pacing",
-        "semantic-intent": "Patakaran sa Semantic Intent",
-        "health": "Patakaran sa Kalusugan",
-        "context": "Patakaran sa Konteksto",
-        "capability": "Patakaran sa Kakayahan",
-        "performance": "Patakaran sa Pagganap",
-        "fairness": "Patakaran sa Patas na Pamamaraan",
-        "cheapest": "Patakaran sa Pinakamurang",
-        "model-preference": "Patakaran sa Kagustuhan ng Model",
+        "llm": "Patakaran sa AI routing",
+        "rate-limit": "Patakaran sa rate limit",
+        "budget-remaining": "Patakaran sa natitirang budget",
+        "window-pacing": "Patakaran sa window pacing",
+        "semantic-intent": "Patakaran sa semantic intent",
+        "health": "Patakaran sa kalusugan",
+        "context": "Patakaran sa konteksto",
+        "capability": "Patakaran sa kakayahan",
+        "performance": "Patakaran sa pagganap",
+        "fairness": "Patakaran sa patas na pamamaraan",
+        "cheapest": "Patakaran sa pinakamurang",
+        "model-preference": "Patakaran sa kagustuhan ng model",
         "quota-first": "Patakarang quota-first",
         "decision": "Patakaran sa pagpapasya",
-        "quota-reserve": "Patakaran ng Quota Reserve"
+        "quota-reserve": "Patakaran ng quota reserve"
       },
       "descriptions": {
         "context": "Nagtatakda ng score sa mga model batay sa available na context window. Nagbibigay ng 0 sa mga model kung mas maliit ang context window kaysa sa tinatayang haba ng request, iniiwasan ang truncation errors.",
@@ -513,16 +513,6 @@
         "routerOverhead": "Overhead ng router",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "AI Routing",
-        "rateLimit": "Limitasyon ng Rate",
-        "budgetRemaining": "Natitirang Budget",
-        "windowPacing": "Bilis ng window",
-        "semanticIntent": "Semantikong Layunin",
-        "modelPreference": "Kagustuhan ng Model",
-        "quotaFirst": "Quota muna",
-        "quotaReserve": "Reserba ng Quota"
-      },
       "systemPrompt": "system prompt",
       "responseText": "teksto ng tugon",
       "responseJson": "response JSON",
@@ -665,7 +655,6 @@
         "window": "Panahon",
         "noData": "Walang datos ng quota",
         "reserve": "Reserva",
-        "title": "Reserba ng Quota",
         "source": "Pinagmulan",
         "extraCost": "Karagdagang gastos kada 1M tokens",
         "kept": "Nananatili",
@@ -692,7 +681,7 @@
         "decision-model": {
           "label": "Modelo ng desisyon",
           "description": "Tumatanggap ang modelo ng desisyon ng kahilingan at ng mga resulta ng lahat ng mga polisiya, at niraranggo ang bawat kandidato. Kung hindi ito makasagot o masyadong hindi tiyak, ang default na algorithm ang magraranggo.",
-          "orchestratorDescription": "Tumatanggap ang modelo ng desisyon ng kahilingan at ng mga signal ng bawat kandidatong router (health, rate, fairness, performance, budget) at niraranggo ang mga ito. Kung hindi ito makasagot o masyadong hindi tiyak, ang default na algorithm ang magraranggo."
+          "orchestratorDescription": "Tumatanggap ang modelo ng desisyon ng kahilingan at ng mga signal ng bawat kandidatong router (\"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\", \"$t(common.routingPolicies.labels.budget-remaining)\") at niraranggo ang mga ito. Kung hindi ito makasagot o masyadong hindi tiyak, ang default na algorithm ang magraranggo."
         }
       },
       "fromProfileHint": "Ipinapakita mula sa naka-assign na routing profile. Baguhin ito sa pahina ng profile.",
@@ -1919,7 +1908,7 @@
         "createRouter": "Gumawa ng Router",
         "createOrchestrator": "Lumikha ng Orchestrator",
         "createPassthrough": "Lumikha ng Passthrough",
-        "quotaPriorityHint": "Patuloy na gumagamit ang priority router ng modelong may quota kahit bumaba sa reserba ng patakarang Reserba ng Quota; kapag bumaba sa reserba, sinusubukan muna ng ibang router ang mga modelong pay-per-use. Mahalaga lang ito kapag ginagamit ng router ang patakarang iyon.",
+        "quotaPriorityHint": "Patuloy na gumagamit ang priority router ng modelong may quota kahit bumaba sa reserba ng \"$t(common.routingPolicies.labels.quota-reserve)\"; kapag bumaba sa reserba, sinusubukan muna ng ibang router ang mga modelong pay-per-use. Mahalaga lang ito kapag ginagamit ng router ang patakarang iyon.",
         "quotaPriority": "Prayoridad ng quota",
         "quotaPriorityToggle": "Priority router para sa quota"
       }
@@ -1929,7 +1918,7 @@
       "candidateRouters": "Mga Kandidatong Router",
       "candidateRoutersHint": "Ang mga router na ipinapasa ng Orchestrator na ito ng mga request. Ang timbang ay nakakaapekto kung gaano kadalas napipili ang bawat kandidato; ang pangalan lamang, id, timbang, at opsyonal na per-candidate na limitasyon nito ang ipinapakita dito.",
       "routingPolicies": "Mga Patakaran sa Pag-route",
-      "routingPoliciesHint": "Ang isang Orchestrator ay nagsuscore ng bawat candidate Router bilang isang kabuuan, kaya dito ay nag-apply lamang ang mga patakaran sa kalusugan, rate limit, at katapatan. Ang ibang uri ng patakaran ay pumipili mula sa sariling mga modelo ng isang router, na walang Orchestrator.",
+      "routingPoliciesHint": "Sinusuri ng orchestrator ang bawat kandidatong router nang buo, kaya ang mga patakarang ito lamang ang gumagana rito: \"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\" at \"$t(common.routingPolicies.labels.budget-remaining)\". Pumipili ang ibang uri ng patakaran mula sa sariling mga modelo ng router, na wala sa orchestrator.",
       "router": "Router",
       "selectRouter": "Piliin ang router",
       "weight": "Timbang",
@@ -2312,7 +2301,7 @@
         "loadFailed": "Nabigong mag-load ng mga modelo",
         "saveFailed": "Error sa pag-save ng compactor",
         "targetRange": "Ang target ay dapat isang buong bilang mula 10 hanggang 100.",
-        "summaryModelRequired": "Pumili ng modelo ng buod: naka-enable ang patakaran ng LLM summary."
+        "summaryModelRequired": "Pumili ng modelo para sa buod: naka-enable ang patakarang \"$t(routers.compactor.policy.llm-summary.label)\"."
       },
       "modeHints": {
         "never": "Hindi kailanman tatakbo ang mga patakaran.",
@@ -2551,7 +2540,7 @@
           "origin_measured": "Sinukat ng Routerly"
         },
         "freeWindow": "Window ng libreng quota",
-        "freeWindowHint": "Window ng koneksyong ito na may libreng quota, binabasa ng patakarang quota-first. Walang laman = walang libreng quota.",
+        "freeWindowHint": "Window ng koneksyong ito na may libreng quota, binabasa ng patakarang \"$t(common.routingPolicies.labels.quota-first)\". Walang laman = walang libreng quota.",
         "freeWindowNone": "Wala"
       }
     },
@@ -3403,7 +3392,7 @@
         "totalCalls": "Kabuuang Tawag",
         "completionCalls": "Mga Completion Call",
         "routerCalls": "Mga Router Call",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls (\"$t(common.routingPolicies.labels.llm)\", \"$t(common.routingPolicies.labels.semantic-intent)\"), not routed requests",
         "guardrailCalls": "Mga Guardrail Call",
         "blockedCalls": "Mga Nahadlangang Tawag",
         "errors": "Mga Error"
@@ -3939,7 +3928,7 @@
           },
           "retry-after-cooldown": {
             "label": "Subukang muli pagkatapos ng cooldown",
-            "description": "Maghintay ng 2 segundo at subukang muli ang parehong modelo, hanggang dalawang beses sa bawat kahilingan, pagkatapos ay lumipat sa susunod na modelo. Ang mga modelong inilagay ng health policy sa cooldown ay hindi muling sinusubukan."
+            "description": "Maghintay ng 2 segundo at subukang muli ang parehong modelo, hanggang dalawang beses sa bawat kahilingan, pagkatapos ay lumipat sa susunod na modelo. Ang mga modelong inilagay ng patakarang \"$t(common.routingPolicies.labels.health)\" sa cooldown ay hindi muling sinusubukan."
           },
           "abort": {
             "label": "Abort",
@@ -4300,9 +4289,9 @@
         "candidate": "Kandidato",
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
-        "semantic-intent": "Semantikong layunin",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Konfigurasyon ng tawag",
-        "decision-policy": "Patakaran sa pagpapasya",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Pagraranggo gamit ang modelo ng pagpapasya"
       },
       "passthrough": "Ang Passthrough forward ay hindi kailanman karapat-dapat habang aktibo ang mga kinakailangan sa privacy: ginagamit nito ang sariling kredensyal ng kliyente, kaya't hindi malalaman ng Routerly ang plano, rehiyon o pagpapanatili nito. Tanging ang sariling mga modelo ng router na ito ang karapat-dapat.",
@@ -4310,7 +4299,7 @@
       "blockingTitle": "Walang karapat-dapat na destinasyon.",
       "blocking": "Naka-save nang ganito, tinatanggihan ng router ang bawat kahilingan na may error (503). Ideklara ang mga nawawalang claim sa mga destinasyon sa ibaba, o paluwagin ang mga kahilingan.",
       "summary": "{{eligible}} sa {{total}} na mga destinasyon ang tumatanggap ng mga kahilingan.",
-      "otherExcluded": "{{count}} na mga destinasyong hindi kasama sa isa pang tungkulin (routing, guardrail, semantic intent) ay nawawalan lamang ng tungkuling iyon.",
+      "otherExcluded": "{{count}} na mga destinasyong hindi kasama sa isa pang tungkulin (\"$t(privacy.eligibility.role.routing-llm)\", \"$t(privacy.eligibility.role.guardrail)\", \"$t(privacy.eligibility.role.semantic-intent)\") ay nawawalan lamang ng tungkuling iyon.",
       "fix": "Fix",
       "declare": "Ideklara ang mga claim"
     },

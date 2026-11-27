@@ -209,12 +209,12 @@ describe('RouterOrchestratorTab — routing policies (allow-list, orchestrator-c
     const select = await screen.findByTestId('searchable-Add a policy...');
     const optionLabels = Array.from(select.querySelectorAll('option')).map(o => o.textContent);
 
-    expect(optionLabels).toContain('Health Policy');
-    expect(optionLabels).toContain('Rate Limit Policy');
-    expect(optionLabels).toContain('Fairness Policy');
-    expect(optionLabels).not.toContain('Cheapest Policy');
-    expect(optionLabels).not.toContain('Semantic Intent Policy');
-    expect(optionLabels).not.toContain('AI Routing Policy');
+    expect(optionLabels).toContain('Health policy');
+    expect(optionLabels).toContain('Rate limit policy');
+    expect(optionLabels).toContain('Fairness policy');
+    expect(optionLabels).not.toContain('Cheapest policy');
+    expect(optionLabels).not.toContain('Semantic intent policy');
+    expect(optionLabels).not.toContain('AI routing policy');
   });
 
   it('adds a policy and includes it in the save payload', async () => {
@@ -235,7 +235,7 @@ describe('RouterOrchestratorTab — routing policies (allow-list, orchestrator-c
   it('loads existing orchestrator policies into the editor', async () => {
     const withPolicies = { ...orchestrator, policies: [{ type: 'health', enabled: true }] };
     renderTab(withPolicies);
-    await waitFor(() => expect(screen.getByText('Health Policy')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Health policy')).toBeTruthy());
   });
 });
 

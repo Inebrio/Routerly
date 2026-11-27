@@ -513,16 +513,6 @@
         "routerOverhead": "النفقات العامة للموجّه",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "التوجيه بالذكاء الاصطناعي",
-        "rateLimit": "تقييد المعدل",
-        "budgetRemaining": "الميزانية المتبقية",
-        "windowPacing": "توقيت النافذة",
-        "semanticIntent": "النية الدلالية",
-        "modelPreference": "تفضيل النموذج",
-        "quotaFirst": "الحصة أولاً",
-        "quotaReserve": "حجز الحصة"
-      },
       "systemPrompt": "مطالبة النظام",
       "responseText": "نص الاستجابة",
       "responseJson": "JSON الاستجابة",
@@ -665,7 +655,6 @@
         "window": "نافذة",
         "noData": "لا توجد بيانات الحصة",
         "reserve": "حجز",
-        "title": "حجز الحصة",
         "source": "المصدر",
         "extraCost": "تكلفة إضافية لكل 1M من الرموز",
         "kept": "تم الاحتفاظ به",
@@ -692,7 +681,7 @@
         "decision-model": {
           "label": "نموذج القرار",
           "description": "يتلقى نموذج القرار الطلب ونتائج جميع السياسات، ويصنّف كل مرشح. إذا لم يتمكن من الإجابة أو كان غير متأكد بما يكفي، فإن الخوارزمية الافتراضية تقوم بالتصنيف بدلاً منه.",
-          "orchestratorDescription": "يتلقى نموذج القرار الطلب وإشارات كل راوتر مرشح (الحالة، المعدل، العدل، الأداء، الميزانية) ويصنّفها. إذا لم يتمكن من الإجابة أو كان غير متأكد بما يكفي، فإن الخوارزمية الافتراضية تقوم بالتصنيف بدلاً منه."
+          "orchestratorDescription": "يتلقى نموذج القرار الطلب وإشارات كل راوتر مرشح (\"$t(common.routingPolicies.labels.health)\"، \"$t(common.routingPolicies.labels.rate-limit)\"، \"$t(common.routingPolicies.labels.fairness)\"، \"$t(common.routingPolicies.labels.performance)\"، \"$t(common.routingPolicies.labels.budget-remaining)\") ويصنّفها. إذا لم يتمكن من الإجابة أو كان غير متأكد بما يكفي، فإن الخوارزمية الافتراضية تقوم بالتصنيف بدلاً منه."
         }
       },
       "fromProfileHint": "معروض من ملف التوجيه المعين. قم بتغييره في صفحة الملف الشخصي.",
@@ -1919,7 +1908,7 @@
         "createRouter": "إنشاء موجّه",
         "createOrchestrator": "إنشاء منسّق",
         "createPassthrough": "إنشاء تمرير مباشر",
-        "quotaPriorityHint": "يواصل جهاز التوجيه ذو الأولوية استخدام نموذج قائم على الحصة حتى تحت احتياطي سياسة حجز الحصة؛ أما تحت الاحتياطي فتجرّب أجهزة التوجيه الأخرى نماذج pay-per-use أولاً. لا يهم ذلك إلا عندما يستخدم جهاز التوجيه هذه السياسة.",
+        "quotaPriorityHint": "يواصل جهاز التوجيه ذو الأولوية استخدام نموذج قائم على الحصة حتى تحت احتياطي \"$t(common.routingPolicies.labels.quota-reserve)\"؛ أما تحت الاحتياطي فتجرّب أجهزة التوجيه الأخرى نماذج pay-per-use أولاً. لا يهم ذلك إلا عندما يستخدم جهاز التوجيه هذه السياسة.",
         "quotaPriority": "أولوية الحصة",
         "quotaPriorityToggle": "router ذو الأولوية للحصة"
       }
@@ -1929,7 +1918,7 @@
       "candidateRouters": "الموجّهات المرشحة",
       "candidateRoutersHint": "الموجّهات التي يعيد هذا المنسّق توجيه الطلبات إليها. يؤثر الوزن على مدى تكرار اختيار كل مرشح؛ تُعرض هنا فقط اسمه ومعرّفه ووزنه والحدود الاختيارية الخاصة به.",
       "routingPolicies": "سياسات التوجيه",
-      "routingPoliciesHint": "يسجل جهاز تنسيق كل موجه مرشح ككل، لذلك تنطبق فقط سياسات الصحة وحد المعدل والإنصاف هنا. أنواع السياسات الأخرى تختار من بين نماذج جهاز التوجيه الخاص بها، والتي لا يمتلكها جهاز التنسيق.",
+      "routingPoliciesHint": "يقيّم المنسّق كل موجّه مرشّح ككل، لذلك تنطبق هنا هذه السياسات فقط: \"$t(common.routingPolicies.labels.health)\"، \"$t(common.routingPolicies.labels.rate-limit)\"، \"$t(common.routingPolicies.labels.fairness)\"، \"$t(common.routingPolicies.labels.performance)\" و\"$t(common.routingPolicies.labels.budget-remaining)\". أنواع السياسات الأخرى تختار من بين نماذج الموجّه نفسه، وليس للمنسّق نماذج.",
       "router": "الموجّه",
       "selectRouter": "اختر موجّهًا",
       "weight": "الوزن",
@@ -2312,7 +2301,7 @@
         "loadFailed": "فشل في تحميل النماذج",
         "saveFailed": "خطأ في حفظ المضغّط",
         "targetRange": "يجب أن يكون الهدف رقمًا صحيحًا من 10 إلى 100.",
-        "summaryModelRequired": "اختر نموذج ملخص: تم تمكين سياسة ملخص LLM."
+        "summaryModelRequired": "اختر نموذج التلخيص: سياسة \"$t(routers.compactor.policy.llm-summary.label)\" مفعّلة."
       },
       "modeHints": {
         "never": "السياسات لا تعمل أبدًا.",
@@ -2551,7 +2540,7 @@
           "origin_measured": "قياس بواسطة Routerly"
         },
         "freeWindow": "نافذة الحصة المجانية",
-        "freeWindowHint": "نافذة هذا الاتصال التي تحمل الحصة المجانية وتقرؤها سياسة quota-first. فارغ = لا حصة مجانية.",
+        "freeWindowHint": "نافذة هذا الاتصال التي تحمل الحصة المجانية وتقرؤها سياسة \"$t(common.routingPolicies.labels.quota-first)\". فارغ = لا حصة مجانية.",
         "freeWindowNone": "لا شيء"
       }
     },
@@ -3403,7 +3392,7 @@
         "totalCalls": "إجمالي الطلبات",
         "completionCalls": "طلبات الإكمال",
         "routerCalls": "طلبات الموجّه",
-        "routerCallsHint": "دعوات قرارات سياسة التوجيه (llm، النوايا الدلالية)، وليست الطلبات الموجهة",
+        "routerCallsHint": "دعوات قرارات سياسة التوجيه (\"$t(common.routingPolicies.labels.llm)\"، \"$t(common.routingPolicies.labels.semantic-intent)\")، وليست الطلبات الموجهة",
         "guardrailCalls": "طلبات الحاجز الأمني",
         "blockedCalls": "الطلبات المحظورة",
         "errors": "الأخطاء"
@@ -3939,7 +3928,7 @@
           },
           "retry-after-cooldown": {
             "label": "أعد المحاولة بعد فترة انتظار",
-            "description": "انتظر ثانيتين وأعد محاولة نفس النموذج، مرتين كحد أقصى لكل طلب، ثم انتقل إلى النموذج التالي. النماذج التي وضعتها سياسة الصحة في فترة انتظار لا يُعاد تجربتها."
+            "description": "انتظر ثانيتين وأعد محاولة نفس النموذج، مرتين كحد أقصى لكل طلب، ثم انتقل إلى النموذج التالي. النماذج التي وضعتها سياسة \"$t(common.routingPolicies.labels.health)\" في فترة انتظار لا يُعاد تجربتها."
           },
           "abort": {
             "label": "Abort",
@@ -4299,9 +4288,9 @@
         "candidate": "مرشح",
         "routing-llm": "LLM التوجيهي",
         "guardrail": "إطار الحماية",
-        "semantic-intent": "نية دلالية",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "تكوين الاستدعاء",
-        "decision-policy": "سياسة القرار",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "الترتيب بنموذج القرار"
       },
       "passthrough": "Passthrough forward غير مؤهل أبداً بينما تكون متطلبات الخصوصية سارية: فهو يستخدم اعتماد العميل الخاص، لذا لا يمكن لـ Routerly معرفة خطته أو نطاقه أو احتفاظه. فقط نماذج هذا Router نفسها هي المؤهلة.",
@@ -4309,7 +4298,7 @@
       "blockingTitle": "لا وجهة مؤهلة.",
       "blocking": "بعد الحفظ هكذا، يرفض الراوتر كل طلب بخطأ (503). أعلن عن الادعاءات المفقودة في الوجهات أدناه، أو خفّض المتطلبات.",
       "summary": "{{eligible}} من {{total}} الوجهات تتلقى الطلبات.",
-      "otherExcluded": "{{count}} وجهة/وجهات مستبعدة بدور آخر (التوجيه، الحاجز، النية الدلالية) تفقد فقط تلك الوظيفة.",
+      "otherExcluded": "{{count}} وجهة/وجهات مستبعدة بدور آخر (\"$t(privacy.eligibility.role.routing-llm)\"، \"$t(privacy.eligibility.role.guardrail)\"، \"$t(privacy.eligibility.role.semantic-intent)\") تفقد فقط تلك الوظيفة.",
       "fix": "Fix",
       "declare": "اعلن عن الادعاءات"
     },

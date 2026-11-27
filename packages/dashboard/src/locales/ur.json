@@ -513,16 +513,6 @@
         "routerOverhead": "روٹر کا اوپری حصہ",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "AI روٹنگ",
-        "rateLimit": "شرح حد",
-        "budgetRemaining": "باقی بجٹ",
-        "windowPacing": "ونڈو پیسنگ",
-        "semanticIntent": "سیمانٹک مقصد",
-        "modelPreference": "ماڈل ترجیح",
-        "quotaFirst": "پہلے کوٹہ",
-        "quotaReserve": "کوٹہ ریزرو"
-      },
       "systemPrompt": "سسٹم پروموٹ",
       "responseText": "ردعمل کا متن",
       "responseJson": "ردعمل JSON",
@@ -665,7 +655,6 @@
         "window": "ونڈو",
         "noData": "کوٹہ کا کوئی ڈیٹا نہیں",
         "reserve": "ریزرو",
-        "title": "کوٹہ ریزرو",
         "source": "ذریعہ",
         "extraCost": "1M ٹوکنز فی اضافی لاگت",
         "kept": "برقرار رکھا گیا",
@@ -692,7 +681,7 @@
         "decision-model": {
           "label": "فیصلہ کرنے والا ماڈل",
           "description": "ایک فیصلہ کرنے والا ماڈل درخواست اور تمام پالیسیوں کے نتائج وصول کرتا ہے، اور ہر امیدوار کو درجہ دیتا ہے۔ اگر یہ جواب نہیں دے سکتا یا بہت غیر یقینی ہو تو، ڈیفالٹ الگورتھم اس کی جگہ درجہ بندی کرتا ہے۔",
-          "orchestratorDescription": "ایک فیصلہ کرنے والا ماڈل درخواست اور ہر امیدوار روٹر کے سگنلز (صحت، ریٹ، انصاف، کارکردگی، بجٹ) وصول کرتا ہے اور انہیں درجہ دیتا ہے۔ اگر یہ جواب نہیں دے سکتا یا بہت غیر یقینی ہو تو، ڈیفالٹ الگورتھم درجہ بندی کرے گا۔"
+          "orchestratorDescription": "ایک فیصلہ کرنے والا ماڈل درخواست اور ہر امیدوار روٹر کے سگنلز (\"$t(common.routingPolicies.labels.health)\"، \"$t(common.routingPolicies.labels.rate-limit)\"، \"$t(common.routingPolicies.labels.fairness)\"، \"$t(common.routingPolicies.labels.performance)\"، \"$t(common.routingPolicies.labels.budget-remaining)\") وصول کرتا ہے اور انہیں درجہ دیتا ہے۔ اگر یہ جواب نہیں دے سکتا یا بہت غیر یقینی ہو تو، ڈیفالٹ الگورتھم درجہ بندی کرے گا۔"
         }
       },
       "fromProfileHint": "متعین شدہ روٹنگ پروفائل سے دکھایا گیا۔ اسے پروفائل صفحے پر تبدیل کریں۔",
@@ -1919,7 +1908,7 @@
         "createRouter": "روٹر بنائیں",
         "createOrchestrator": "آرکسٹریٹر بنائیں",
         "createPassthrough": "Passthrough بنائیں",
-        "quotaPriorityHint": "ترجیحی router کوٹہ ریزرو پالیسی کے ریزرو سے نیچے بھی کوٹے پر مبنی ماڈل استعمال کرتا رہتا ہے؛ ریزرو سے نیچے، دوسرے routers پہلے pay-per-use ماڈلز آزماتے ہیں۔ یہ صرف تب اہم ہے جب router وہ پالیسی استعمال کرے۔",
+        "quotaPriorityHint": "ترجیحی router \"$t(common.routingPolicies.labels.quota-reserve)\" کے ریزرو سے نیچے بھی کوٹے پر مبنی ماڈل استعمال کرتا رہتا ہے؛ ریزرو سے نیچے، دوسرے routers پہلے pay-per-use ماڈلز آزماتے ہیں۔ یہ صرف تب اہم ہے جب router وہ پالیسی استعمال کرے۔",
         "quotaPriority": "کوٹے کی ترجیح",
         "quotaPriorityToggle": "کوٹے کے لیے ترجیحی router"
       }
@@ -1929,7 +1918,7 @@
       "candidateRouters": "امیدوار روٹرز",
       "candidateRoutersHint": "روٹرز جو یہ Orchestrator درخواستوں کو بھیجتا ہے۔ وزن اثر کرتا ہے کتنی بار ہر امیدوار منتخب ہوتا ہے؛ صرف اس کا نام، id، وزن اور اختیاری فی امیدوار حدود دکھائے جاتے ہیں۔",
       "routingPolicies": "راؤٹنگ پالیسیں",
-      "routingPoliciesHint": "ایک Orchestrator ہر امیدوار Router کو مکمل طور پر اسکور کرتا ہے، اس لیے یہاں صرف صحت، شرح کی حد اور منصفانہ پالیسیں لاگو ہوتی ہیں۔ دوسری پالیسی کی اقسام ایک Router کے اپنے ماڈل سے منتخب کرتی ہیں، جو Orchestrator کے پاس نہیں ہے۔",
+      "routingPoliciesHint": "Orchestrator ہر امیدوار router کو مجموعی طور پر اسکور کرتا ہے، اس لیے یہاں صرف یہ پالیسیاں لاگو ہوتی ہیں: \"$t(common.routingPolicies.labels.health)\"، \"$t(common.routingPolicies.labels.rate-limit)\"، \"$t(common.routingPolicies.labels.fairness)\"، \"$t(common.routingPolicies.labels.performance)\" اور \"$t(common.routingPolicies.labels.budget-remaining)\"۔ دوسری پالیسی اقسام router کے اپنے ماڈلز میں سے انتخاب کرتی ہیں، جو orchestrator کے پاس نہیں ہوتے۔",
       "router": "روٹر",
       "selectRouter": "روٹر منتخب کریں",
       "weight": "وزن",
@@ -2312,7 +2301,7 @@
         "loadFailed": "ماڈلز لوڈ کرنے میں ناکامی",
         "saveFailed": "کمپیکٹر محفوظ کرنے میں خرابی",
         "targetRange": "ہدف 10 سے 100 کے درمیان پورا عدد ہونا چاہیے۔",
-        "summaryModelRequired": "خلاصہ ماڈل منتخب کریں: LLM خلاصہ پالیسی فعال ہے۔"
+        "summaryModelRequired": "خلاصہ ماڈل منتخب کریں: \"$t(routers.compactor.policy.llm-summary.label)\" پالیسی فعال ہے۔"
       },
       "modeHints": {
         "never": "پالیسیاں کبھی نہیں چلتیں۔",
@@ -2551,7 +2540,7 @@
           "origin_measured": "Routerly کی طرف سے ماپا گیا"
         },
         "freeWindow": "مفت کوٹے کی ونڈو",
-        "freeWindowHint": "اس کنکشن کی وہ ونڈو جس میں مفت کوٹہ ہے، جسے quota-first پالیسی پڑھتی ہے۔ خالی = مفت کوٹہ نہیں۔",
+        "freeWindowHint": "اس کنکشن کی وہ ونڈو جس میں مفت کوٹہ ہے، جسے \"$t(common.routingPolicies.labels.quota-first)\" پالیسی پڑھتی ہے۔ خالی = مفت کوٹہ نہیں۔",
         "freeWindowNone": "کوئی نہیں"
       }
     },
@@ -3403,7 +3392,7 @@
         "totalCalls": "کل کالیں",
         "completionCalls": "مکمل کالیں",
         "routerCalls": "روٹر کالیں",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls (\"$t(common.routingPolicies.labels.llm)\", \"$t(common.routingPolicies.labels.semantic-intent)\"), not routed requests",
         "guardrailCalls": "حفاظت کالیں",
         "blockedCalls": "حجب شدہ کالیں",
         "errors": "خرابیاں"
@@ -3939,7 +3928,7 @@
           },
           "retry-after-cooldown": {
             "label": "کول ڈاؤن کے بعد دوبارہ کوشش کریں",
-            "description": "2 سیکنڈ انتظار کریں اور ایک ہی ماڈل کو زیادہ سے زیادہ دو بار درخواست میں دوبارہ کوشش کریں، پھر اگلے ماڈل پر جائیں۔ صحت کی پالیسی جن ماڈلز کو کول ڈاؤن پر رکھا ہے ان کی دوبارہ کوشش نہیں کی جاتی۔"
+            "description": "2 سیکنڈ انتظار کریں اور ایک ہی ماڈل کو زیادہ سے زیادہ دو بار درخواست میں دوبارہ کوشش کریں، پھر اگلے ماڈل پر جائیں۔ \"$t(common.routingPolicies.labels.health)\" پالیسی جن ماڈلز کو کول ڈاؤن پر رکھا ہے ان کی دوبارہ کوشش نہیں کی جاتی۔"
           },
           "abort": {
             "label": "Abort",
@@ -4300,9 +4289,9 @@
         "candidate": "امیدوار",
         "routing-llm": "راؤٹنگ LLM",
         "guardrail": "گارڈریل",
-        "semantic-intent": "معنوی ارادہ",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "کال کی ترتیب",
-        "decision-policy": "فیصلہ پالیسی",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "فیصلہ ماڈل سے درجہ بندی"
       },
       "passthrough": "جب پرائیویسی شرائط فعال ہوں تو Passthrough فارورڈ کبھی اہل نہیں ہوتا: یہ کلائنٹ کے اپنے اسناد استعمال کرتا ہے، اس لیے Routerly اس کا منصوبہ، علاقہ یا محفوظ کرنے کا دورانیہ نہیں جان سکتا۔ صرف اس روٹر کے اپنے ماڈلز اہل ہیں۔",
@@ -4310,7 +4299,7 @@
       "blockingTitle": "کوئی مقصد اہل نہیں ہے۔",
       "blocking": "ایسا محفوظ کرنے پر، router ہر درخواست کو ایک خطا (503) کے ساتھ رد کر دیتا ہے۔ نیچے مقامات پر گمشدہ دعوے ظاہر کریں، یا تقاضے نرم کریں۔",
       "summary": "{{total}} میں سے {{eligible}} منزلیں درخواستیں وصول کرتی ہیں۔",
-      "otherExcluded": "{{count}} دیگر کردار (روٹنگ، گارڈریل، معنوی قصد) والے خارج شدہ منزل(یں) صرف وہ فنکشن کھو دیتے ہیں۔",
+      "otherExcluded": "{{count}} دیگر کردار (\"$t(privacy.eligibility.role.routing-llm)\"، \"$t(privacy.eligibility.role.guardrail)\"، \"$t(privacy.eligibility.role.semantic-intent)\") والے خارج شدہ منزل(یں) صرف وہ فنکشن کھو دیتے ہیں۔",
       "fix": "Fix",
       "declare": "دعوے ظاہر کریں"
     },

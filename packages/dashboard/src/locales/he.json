@@ -513,16 +513,6 @@
         "routerOverhead": "תקורת נתב",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "ניתוב AI",
-        "rateLimit": "הגבלת קצב",
-        "budgetRemaining": "תקציב נותר",
-        "windowPacing": "קצב חלון",
-        "semanticIntent": "כוונה סמנטית",
-        "modelPreference": "עדיפות מודל",
-        "quotaFirst": "מכסה קודם",
-        "quotaReserve": "שמירת מכסה"
-      },
       "systemPrompt": "פרומפט מערכת",
       "responseText": "טקסט התגובה",
       "responseJson": "JSON של התגובה",
@@ -665,7 +655,6 @@
         "window": "חלון",
         "noData": "אין נתוני מכסה",
         "reserve": "שמירה",
-        "title": "שמירת מכסה",
         "source": "מקור",
         "extraCost": "עלות נוספת לכל 1M טוקנים",
         "kept": "הושאר",
@@ -692,7 +681,7 @@
         "decision-model": {
           "label": "מודל החלטה",
           "description": "מודל החלטה מקבל את הבקשה ואת תוצאות כל המדיניות, ומדרג את כל המועמדים. אם הוא לא יכול לענות או שאינו מספיק בטוח, האלגוריתם המוגדר כברירת מחדל יבצע את הדירוג במקום.",
-          "orchestratorDescription": "מודל החלטה מקבל את הבקשה ואת האיתותים של כל router המועמד (health, rate, fairness, performance, budget) ומדרג אותם. אם הוא לא יכול לענות או שאינו מספיק בטוח, האלגוריתם המוגדר כברירת מחדל יבצע את הדירוג במקום."
+          "orchestratorDescription": "מודל החלטה מקבל את הבקשה ואת האיתותים של כל router המועמד (\"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\", \"$t(common.routingPolicies.labels.budget-remaining)\") ומדרג אותם. אם הוא לא יכול לענות או שאינו מספיק בטוח, האלגוריתם המוגדר כברירת מחדל יבצע את הדירוג במקום."
         }
       },
       "fromProfileHint": "מוצג מהפרופיל ההפניה שהוקצה. שנו אותו בדף הפרופיל.",
@@ -1919,7 +1908,7 @@
         "createRouter": "צור נתב",
         "createOrchestrator": "צור אורקסטרטור",
         "createPassthrough": "צור Passthrough",
-        "quotaPriorityHint": "נתב בעל עדיפות ממשיך להשתמש במודל המבוסס על מכסה גם מתחת לעתודה של מדיניות שמירת מכסה; מתחת לעתודה, הנתבים האחרים מנסים קודם את מודלי ה-pay-per-use. הדבר רלוונטי רק כשהנתב משתמש במדיניות זו.",
+        "quotaPriorityHint": "נתב בעל עדיפות ממשיך להשתמש במודל המבוסס על מכסה גם מתחת לעתודה של \"$t(common.routingPolicies.labels.quota-reserve)\"; מתחת לעתודה, הנתבים האחרים מנסים קודם את מודלי ה-pay-per-use. הדבר רלוונטי רק כשהנתב משתמש במדיניות זו.",
         "quotaPriority": "עדיפות מכסה",
         "quotaPriorityToggle": "עדיפות router עבור המכסה"
       }
@@ -1929,7 +1918,7 @@
       "candidateRouters": "נתבים מועמדים",
       "candidateRoutersHint": "הנתבים שהמתאם הזה מעביר להם בקשות. המשקל משפיע על התדירות שבה כל מועמד נבחר; רק שמו, מזההו, המשקל שלו ומגבלות אופציונליות לפי מועמד מוצגים כאן.",
       "routingPolicies": "מדיניות נתיבות",
-      "routingPoliciesHint": "ממלא תפקיד מעריך כל ראוטר מועמד כשלם, לכן רק מדיניות בריאות, מגבלת שיעור והוגנות חלים כאן. סוגי מדיניות אחרים בוחרים בין המודלים של ראוטר, שאין להם ממלא תפקיד.",
+      "routingPoliciesHint": "מתזמר מעריך כל נתב מועמד כשלם, ולכן חלות כאן רק המדיניות האלה: \"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\" ו\"$t(common.routingPolicies.labels.budget-remaining)\". סוגי המדיניות האחרים בוחרים מבין המודלים של הנתב עצמו, ולמתזמר אין מודלים.",
       "router": "נתב",
       "selectRouter": "בחר נתב",
       "weight": "משקל",
@@ -2312,7 +2301,7 @@
         "loadFailed": "טעינת הדגמים נכשלה",
         "saveFailed": "שגיאה בשמירת המכווץ",
         "targetRange": "המטרה חייבת להיות מספר שלם בין 10 ל-100.",
-        "summaryModelRequired": "בחר דגם סיכום: מדיניות סיכום LLM מופעלת."
+        "summaryModelRequired": "בחרו מודל לסיכום: המדיניות \"$t(routers.compactor.policy.llm-summary.label)\" מופעלת."
       },
       "modeHints": {
         "never": "המדיניות לעולם לא רצה.",
@@ -2551,7 +2540,7 @@
           "origin_measured": "מדוד על ידי Routerly"
         },
         "freeWindow": "חלון המכסה החינמית",
-        "freeWindowHint": "החלון של חיבור זה שמחזיק את המכסה החינמית, נקרא על ידי מדיניות quota-first. ריק = אין מכסה חינמית.",
+        "freeWindowHint": "החלון של חיבור זה שמחזיק את המכסה החינמית, נקרא על ידי מדיניות \"$t(common.routingPolicies.labels.quota-first)\". ריק = אין מכסה חינמית.",
         "freeWindowNone": "ללא"
       }
     },
@@ -3403,7 +3392,7 @@
         "totalCalls": "סך הקריאות",
         "completionCalls": "קריאות השלמה",
         "routerCalls": "קריאות נתב",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls (\"$t(common.routingPolicies.labels.llm)\", \"$t(common.routingPolicies.labels.semantic-intent)\"), not routed requests",
         "guardrailCalls": "קריאות מעקה",
         "blockedCalls": "קריאות חסומות",
         "errors": "שגיאות"
@@ -3939,7 +3928,7 @@
           },
           "retry-after-cooldown": {
             "label": "נסה שנית לאחר cooldown",
-            "description": "המתן 2 שניות ונסה שוב את אותו המודל, עד פעמיים לבקשה, ואז עבור למודל הבא. מודלים שהמדיניות הבריאותית שמה על cooldown לא ינסו שנית."
+            "description": "המתן 2 שניות ונסה שוב את אותו המודל, עד פעמיים לבקשה, ואז עבור למודל הבא. מודלים שמדיניות \"$t(common.routingPolicies.labels.health)\" שמה עליהם cooldown לא ינסו שנית."
           },
           "abort": {
             "label": "Abort",
@@ -4300,9 +4289,9 @@
         "candidate": "מועמד",
         "routing-llm": "הפניית LLM",
         "guardrail": "מיגון",
-        "semantic-intent": "כוונה סמנטית",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "הגדרת קריאה",
-        "decision-policy": "מדיניות החלטה",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "דירוג באמצעות מודל החלטה"
       },
       "passthrough": "העברה ב-Passthrough לעולם אינה מתאימה בזמן שדרישות פרטיות פעילות: היא משתמשת באישור של הלקוח עצמו, ולכן Routerly אינו יכול לדעת את התוכנית, האזור או השמירה שלה. רק מודלים של Router זה מתאימים.",
@@ -4310,7 +4299,7 @@
       "blockingTitle": "אין יעד זכאי.",
       "blocking": "שמור כך וה-router יסרב לכל בקשה עם שגיאה (503). הכרז על הטענות החסרות על היעדים למטה, או הקל בדרישות.",
       "summary": "{{eligible}} מתוך {{total}} יעדים מקבלים בקשות.",
-      "otherExcluded": "{{count}} יעד/ים מוחרגים עם תפקיד אחר (ניתוב, גדר שומר, כוונה סמנטית) מאבדים רק את התפקיד הזה.",
+      "otherExcluded": "{{count}} יעד/ים מוחרגים עם תפקיד אחר (\"$t(privacy.eligibility.role.routing-llm)\", \"$t(privacy.eligibility.role.guardrail)\", \"$t(privacy.eligibility.role.semantic-intent)\") מאבדים רק את התפקיד הזה.",
       "fix": "Fix",
       "declare": "הכרז טענות"
     },

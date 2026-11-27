@@ -513,16 +513,6 @@
         "routerOverhead": "திசையாக்குபவர் சூழல் நேரம்",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "AI திசையாக்கல்",
-        "rateLimit": "வீத வரம்பு",
-        "budgetRemaining": "மீதமுள்ள பட்ஜெட்",
-        "windowPacing": "விண்டோ வேகம்",
-        "semanticIntent": "சொற்பொருள் உதிரம்",
-        "modelPreference": "மாதிரி முன்னுரிமை",
-        "quotaFirst": "முதலில் ஒதுக்கீடு",
-        "quotaReserve": "குவாடா ரிசர்வு"
-      },
       "systemPrompt": "கணினி தூண்டல்",
       "responseText": "பதிலுக்கும் உரை",
       "responseJson": "பதிலுக்கும் JSON",
@@ -665,7 +655,6 @@
         "window": "ஜன்னல்",
         "noData": "குவாடா தரவு இல்லை",
         "reserve": "ரிசர்வ்",
-        "title": "குவாடா ரிசர்வு",
         "source": "மூலம்",
         "extraCost": "1M டோக்கன்களுக்கான கூடுதல் செலவு",
         "kept": "வைக்கப்படுவது",
@@ -692,7 +681,7 @@
         "decision-model": {
           "label": "தீர்மான மாடல்",
           "description": "ஒரு தீர்மான மாடல் கோரிக்கையையும் அனைத்து கொள்கைகளின் முடிவுகளையும் பெறுகிறது மற்றும் ஒவ்வொரு தேர்வையும் வரிசைப்படுத்துகிறது. அது பதிலளிக்க முடியவில்லையோ அல்லது மிகவும் உறுதிப்படியாக இல்லையென்றால், இயல்புநிலை ஆல்கோரிதம் பதிலாக வரிசைப்படுத்தும்.",
-          "orchestratorDescription": "ஒரு தீர்மான மாடல் கோரிக்கையையும் ஒவ்வொரு வேட்பாளர் ரூட்டரின் சிக்னல்களையும் (ஆரோக்கியம், வீதம், நேர்மை, செயல்திறன், பட்ஜெட்) பெறுகிறது மற்றும் அவற்றை வரிசைப்படுத்துகிறது. அது பதிலளிக்க முடியவில்லையோ அல்லது மிகவும் உறுதிப்படியாக இல்லையென்றால், இயல்புநிலை ஆல்கோரிதம் பதிலாக வரிசைப்படுத்தும்."
+          "orchestratorDescription": "ஒரு தீர்மான மாடல் கோரிக்கையையும் ஒவ்வொரு வேட்பாளர் ரூட்டரின் சிக்னல்களையும் (\"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\", \"$t(common.routingPolicies.labels.budget-remaining)\") பெறுகிறது மற்றும் அவற்றை வரிசைப்படுத்துகிறது. அது பதிலளிக்க முடியவில்லையோ அல்லது மிகவும் உறுதிப்படியாக இல்லையென்றால், இயல்புநிலை ஆல்கோரிதம் பதிலாக வரிசைப்படுத்தும்."
         }
       },
       "fromProfileHint": "ஒதுக்கப்பட்ட விருப்பப்படிவத்திலிருந்து காட்டப்படுகிறது. விருப்பப்படிவ பக்கத்தில் மாற்றவும்.",
@@ -1919,7 +1908,7 @@
         "createRouter": "திசையாக்குபவர் உருவாக்க",
         "createOrchestrator": "ஆர்கெஸ்ட்ரேட்டர் உருவாக்கவும்",
         "createPassthrough": "பாஸ்-த்ரு உருவாக்கவும்",
-        "quotaPriorityHint": "முன்னுரிமை router, குவாடா ரிசர்வு கொள்கையின் ரிசர்வுக்குக் கீழேயும் quota-அடிப்படையிலான மாடலைத் தொடர்ந்து பயன்படுத்துகிறது; ரிசர்வுக்குக் கீழே, பிற router-கள் முதலில் pay-per-use மாடல்களை முயல்கின்றன. router அந்தக் கொள்கையைப் பயன்படுத்தும்போது மட்டுமே இது பொருந்தும்.",
+        "quotaPriorityHint": "முன்னுரிமை router, \"$t(common.routingPolicies.labels.quota-reserve)\" கொள்கையின் ரிசர்வுக்குக் கீழேயும் quota-அடிப்படையிலான மாடலைத் தொடர்ந்து பயன்படுத்துகிறது; ரிசர்வுக்குக் கீழே, பிற router-கள் முதலில் pay-per-use மாடல்களை முயல்கின்றன. router அந்தக் கொள்கையைப் பயன்படுத்தும்போது மட்டுமே இது பொருந்தும்.",
         "quotaPriority": "Quota முன்னுரிமை",
         "quotaPriorityToggle": "Quota க்கான முன்னுரிமை ரௌட்டர்"
       }
@@ -1929,7 +1918,7 @@
       "candidateRouters": "பொறுத்தம் திசையாக்குபவர்கள்",
       "candidateRoutersHint": "இந்த அயஸ்கரணி பறித கோரிக்கைகள் திசையாக்குபவர்கள். எடை பொறுத்தம் தேர்ந்தெடுக்கப்பட்ட எப்பொழுது; பெயர், id, எடை மற்றும் விரும்பत்தகாய ஒவ்வொரு-பொறுத்தம் வரம்புகள் கூறிக்குதி।",
       "routingPolicies": "திறக்கும் கொள்கைகள்",
-      "routingPoliciesHint": "ஒர்கெஸ்ட்ரேட்டர் ஒவ்வொரு வேட்பாளர் ரூட்டரையும் முழுவதுமாக மதிப்பிடுகிறது, எனவே இங்கே சுகாதாரம், விகிதம் வரம்பு மற்றும் நியாயம் கொள்கைகள் மட்டுமே பொருந்தும். மற்ற கொள்கை வகைகள் ஒரு ரூட்டரின் சொந்த மாதிரிகளிலிருந்து தேர்வு செய்கின்றன, அவை ஆர்கெஸ்ட்ரேட்டரிடம் இல்லை.",
+      "routingPoliciesHint": "ஆர்கெஸ்ட்ரேட்டர் ஒவ்வொரு வேட்பாளர் router-ஐயும் முழுமையாக மதிப்பிடுகிறது, எனவே இங்கே இந்தக் கொள்கைகள் மட்டுமே பொருந்தும்: \"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\", \"$t(common.routingPolicies.labels.budget-remaining)\". மற்ற கொள்கை வகைகள் router-இன் சொந்த மாடல்களில் இருந்து தேர்வு செய்கின்றன; ஆர்கெஸ்ட்ரேட்டரிடம் மாடல்கள் இல்லை.",
       "router": "திசையாக்குபவர்",
       "selectRouter": "திசையாக்குபவர் தேர்ந்தெடு",
       "weight": "எடை",
@@ -2312,7 +2301,7 @@
         "loadFailed": "மாதிரிகள் ஏற்றப்படுவதில் தோல்வி",
         "saveFailed": "குறைப்பான் சேமிப்பதில் பிழை",
         "targetRange": "இலக்கு 10 నుంచి 100 வரையிலான முழு எண் ஆக இருக்க வேண்டும்.",
-        "summaryModelRequired": "சுருக்க மாதிரியை தேர்ந்து கொள்ளவும்: LLM சுருக்கக் கொள்கை இயங்குகிறது."
+        "summaryModelRequired": "சுருக்க மாடலைத் தேர்ந்தெடுக்கவும்: \"$t(routers.compactor.policy.llm-summary.label)\" கொள்கை இயக்கத்தில் உள்ளது."
       },
       "modeHints": {
         "never": "கொள்கைகள் ஒருபோதும் இயங்காது.",
@@ -2551,7 +2540,7 @@
           "origin_measured": "Routerly மூலம் அளவிடப்பட்டது"
         },
         "freeWindow": "இலவச ஒதுக்கீட்டு சாளரம்",
-        "freeWindowHint": "இந்த இணைப்பின் இலவச ஒதுக்கீடு உள்ள சாளரம்; quota-first கொள்கை படிக்கிறது. காலி = இலவச ஒதுக்கீடு இல்லை.",
+        "freeWindowHint": "இந்த இணைப்பின் இலவச ஒதுக்கீடு உள்ள சாளரம்; \"$t(common.routingPolicies.labels.quota-first)\" கொள்கை படிக்கிறது. காலி = இலவச ஒதுக்கீடு இல்லை.",
         "freeWindowNone": "எதுவுமில்லை"
       }
     },
@@ -3403,7 +3392,7 @@
         "totalCalls": "कुल कॉल",
         "completionCalls": "समापन कॉल",
         "routerCalls": "रूटर कॉल",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls (\"$t(common.routingPolicies.labels.llm)\", \"$t(common.routingPolicies.labels.semantic-intent)\"), not routed requests",
         "guardrailCalls": "गार्डरेल कॉल",
         "blockedCalls": "ब्लॉक किए गए कॉल",
         "errors": "त्रुटियाँ"
@@ -3939,7 +3928,7 @@
           },
           "retry-after-cooldown": {
             "label": "சேவை ஓய்வுக்குப்பிறகு மீண்டும் முயற்சி செய்",
-            "description": "2 விநாடிகள் காத்திருந்து அதே மாடலை அதிகபட்சம் இரண்டு முறைகள் முயற்சி செய், அப்பொழுது அடுத்த மாடலைச் செல்லவும். சுகாதார கொள்கை ஓய்வுக்கு வைக்கப்பட்ட மாடல்கள் மீண்டும் முயற்சி செய்யப்பட மாட்டாது."
+            "description": "2 விநாடிகள் காத்திருந்து அதே மாடலை அதிகபட்சம் இரண்டு முறைகள் முயற்சி செய், அப்பொழுது அடுத்த மாடலைச் செல்லவும். \"$t(common.routingPolicies.labels.health)\" கொள்கை ஓய்வுக்கு வைக்கப்பட்ட மாடல்கள் மீண்டும் முயற்சி செய்யப்பட மாட்டாது."
           },
           "abort": {
             "label": "Abort",
@@ -4300,9 +4289,9 @@
         "candidate": "அரசு வேட்பாளர்",
         "routing-llm": "ரூட்டிங் LLM",
         "guardrail": "பாதுகாவல்துறை",
-        "semantic-intent": "அர்த்த நோக்கம்",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "அழைப்பு கட்டமைப்பு",
-        "decision-policy": "முடிவுக் கொள்கை",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "முடிவு மாதிரி தரவரிசை"
       },
       "passthrough": "தனியுரிமை தேவைகள் செயல்படுவதைத் தொடர்ந்து Passthrough முன்னோக்கிச் செல்ல தகுதியில்லை: இது கிளையன்ட் சொந்த அடையாளத்தைக் கொண்டு செயல்படுகிறது, ஆகவே Routerly அதன் திட்டம், பிராந்தியம் அல்லது வைத்திருப்பை அறிய முடியாது. இந்த ராட்டரின் சொந்த மாதிரிகள் மட்டும் தகுதியுடையன.",
@@ -4310,7 +4299,7 @@
       "blockingTitle": "யாரும் தகுதியான இலக்கு இல்லை.",
       "blocking": "இவ்வாறு சேமிக்கப்பட்டால், router அனைத்து கோரிக்கைகளையும் ஒரு பிழை (503) உடன் மறுக்கும். கீழே உள்ள இலக்குகளில் காணாமல் போன உரிமைகளை அறிவிக்கவும் அல்லது தேவைபாடுகளை சுமுகப்படுத்தவும்.",
       "summary": "{{eligible}} இலக்குகள் {{total}} இலக்குகளிலிருந்து கோரிக்கைகளை பெறுகின்றன.",
-      "otherExcluded": "{{count}} வேறு பாத்திரம் கொண்ட (routing, guardrail, semantic intent) தவிர்க்கப்பட்ட இலக்கு(கள்) அந்த செயல்பாட்டையே இழக்கின்றன.",
+      "otherExcluded": "{{count}} வேறு பாத்திரம் கொண்ட (\"$t(privacy.eligibility.role.routing-llm)\", \"$t(privacy.eligibility.role.guardrail)\", \"$t(privacy.eligibility.role.semantic-intent)\") தவிர்க்கப்பட்ட இலக்கு(கள்) அந்த செயல்பாட்டையே இழக்கின்றன.",
       "fix": "Fix",
       "declare": "உரிமைகளை அறிவிக்கவும்"
     },

@@ -225,21 +225,21 @@
       "addIntentPlaceholder": "Add intent and press Enter…",
       "addPolicyPlaceholder": "Add a policy...",
       "labels": {
-        "llm": "AI Routing Policy",
-        "rate-limit": "Rate Limit Policy",
-        "budget-remaining": "Budget Remaining Policy",
-        "window-pacing": "Window Pacing Policy",
-        "semantic-intent": "Semantic Intent Policy",
-        "health": "Health Policy",
-        "context": "Context Policy",
-        "capability": "Capability Policy",
-        "performance": "Performance Policy",
-        "fairness": "Fairness Policy",
-        "cheapest": "Cheapest Policy",
-        "model-preference": "Model Preference Policy",
+        "llm": "AI routing policy",
+        "rate-limit": "Rate limit policy",
+        "budget-remaining": "Budget remaining policy",
+        "window-pacing": "Window pacing policy",
+        "semantic-intent": "Semantic intent policy",
+        "health": "Health policy",
+        "context": "Context policy",
+        "capability": "Capability policy",
+        "performance": "Performance policy",
+        "fairness": "Fairness policy",
+        "cheapest": "Cheapest policy",
+        "model-preference": "Model preference policy",
         "quota-first": "Quota-first policy",
-        "decision": "Decision Policy",
-        "quota-reserve": "Quota Reserve Policy"
+        "decision": "Decision policy",
+        "quota-reserve": "Quota reserve policy"
       },
       "descriptions": {
         "context": "Scores models based on available context window. Assigns 0 to models whose context window is smaller than the estimated request length, preventing truncation errors.",
@@ -513,16 +513,6 @@
         "routerOverhead": "Router overhead",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "AI Routing",
-        "rateLimit": "Rate Limit",
-        "budgetRemaining": "Budget Remaining",
-        "windowPacing": "Window Pacing",
-        "semanticIntent": "Semantic Intent",
-        "modelPreference": "Model Preference",
-        "quotaFirst": "Quota First",
-        "quotaReserve": "Quota Reserve"
-      },
       "systemPrompt": "system prompt",
       "responseText": "response text",
       "responseJson": "response JSON",
@@ -665,7 +655,6 @@
         "window": "Window",
         "noData": "No quota data",
         "reserve": "Reserve",
-        "title": "Quota reserve",
         "source": "Source",
         "extraCost": "Extra cost per 1M tokens",
         "kept": "kept",
@@ -692,7 +681,7 @@
         "decision-model": {
           "label": "Decision model",
           "description": "A decision model receives the request and the results of all the policies, and ranks every candidate. If it cannot answer or is too unsure, the default algorithm ranks instead.",
-          "orchestratorDescription": "A decision model receives the request and the signals of each candidate router (health, rate, fairness, performance, budget) and ranks them. If it cannot answer or is too unsure, the default algorithm ranks instead."
+          "orchestratorDescription": "A decision model receives the request and the signals of each candidate router (\"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\", \"$t(common.routingPolicies.labels.budget-remaining)\") and ranks them. If it cannot answer or is too unsure, the default algorithm ranks instead."
         }
       },
       "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
@@ -1919,7 +1908,7 @@
         "createRouter": "Create Router",
         "createOrchestrator": "Create Orchestrator",
         "createPassthrough": "Create Passthrough",
-        "quotaPriorityHint": "A priority router keeps using a quota-based model even below the reserve of the Quota Reserve policy; below the reserve, the other routers try the pay-per-use models first. It only matters when the router uses that policy.",
+        "quotaPriorityHint": "A priority router keeps using a quota-based model even below the reserve of \"$t(common.routingPolicies.labels.quota-reserve)\"; below the reserve, the other routers try the pay-per-use models first. It only matters when the router uses that policy.",
         "quotaPriority": "Quota priority",
         "quotaPriorityToggle": "Priority router for the quota"
       }
@@ -1929,7 +1918,7 @@
       "candidateRouters": "Candidate Routers",
       "candidateRoutersHint": "The routers this Orchestrator forwards requests to. Weight influences how often each candidate is picked; only its name, id, weight and optional per-candidate limits are shown here.",
       "routingPolicies": "Routing Policies",
-      "routingPoliciesHint": "An Orchestrator scores each candidate Router as a whole, so only health, rate limit, fairness, performance and budget remaining policies apply here. The other policy types pick among a router's own models, which an Orchestrator has none of.",
+      "routingPoliciesHint": "An orchestrator scores each candidate router as a whole, so only these policies apply here: \"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\" and \"$t(common.routingPolicies.labels.budget-remaining)\". The other policy types pick among a router's own models, which an orchestrator does not have.",
       "router": "Router",
       "selectRouter": "Select router",
       "weight": "Weight",
@@ -2312,7 +2301,7 @@
         "loadFailed": "Failed to load models",
         "saveFailed": "Error saving compactor",
         "targetRange": "Target must be a whole number from 10 to 100.",
-        "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+        "summaryModelRequired": "Pick a summary model: the \"$t(routers.compactor.policy.llm-summary.label)\" policy is enabled."
       },
       "modeHints": {
         "never": "Policies never run.",
@@ -2551,7 +2540,7 @@
           "origin_measured": "Measured by Routerly"
         },
         "freeWindow": "Free quota window",
-        "freeWindowHint": "Window of this connection that holds the free quota, read by the quota-first policy. Empty = no free quota.",
+        "freeWindowHint": "Window of this connection that holds the free quota, read by \"$t(common.routingPolicies.labels.quota-first)\". Empty = no free quota.",
         "freeWindowNone": "None"
       }
     },
@@ -3403,7 +3392,7 @@
         "totalCalls": "Total Calls",
         "completionCalls": "Completion Calls",
         "routerCalls": "Router Calls",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls (\"$t(common.routingPolicies.labels.llm)\", \"$t(common.routingPolicies.labels.semantic-intent)\"), not routed requests",
         "guardrailCalls": "Guardrail Calls",
         "blockedCalls": "Blocked Calls",
         "errors": "Errors"
@@ -3939,7 +3928,7 @@
           },
           "retry-after-cooldown": {
             "label": "Retry after cooldown",
-            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the health policy has put on cooldown are not retried."
+            "description": "Wait 2 seconds and retry the same model, at most twice per request, then move to the next model. Models the \"$t(common.routingPolicies.labels.health)\" has put on cooldown are not retried."
           },
           "abort": {
             "label": "Abort",
@@ -4300,9 +4289,9 @@
         "candidate": "Candidate",
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
-        "semantic-intent": "Semantic intent",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Call configuration",
-        "decision-policy": "Decision policy",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Decision-model ranking"
       },
       "passthrough": "Passthrough forward is never eligible while privacy requirements are active: it uses the client's own credential, so Routerly cannot know its plan, region or retention. Only this router's own models are eligible.",
@@ -4310,7 +4299,7 @@
       "blockingTitle": "No destination is eligible.",
       "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
       "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (\"$t(privacy.eligibility.role.routing-llm)\", \"$t(privacy.eligibility.role.guardrail)\", \"$t(privacy.eligibility.role.semantic-intent)\") only lose that function.",
       "fix": "Fix",
       "declare": "Declare claims"
     },

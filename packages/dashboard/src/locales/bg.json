@@ -513,16 +513,6 @@
         "routerOverhead": "Режийни разходи на рутера",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "AI маршрутизиране",
-        "rateLimit": "Ограничение на честотата",
-        "budgetRemaining": "Остатъчен бюджет",
-        "windowPacing": "Планиране на прозореца",
-        "semanticIntent": "Семантично намерение",
-        "modelPreference": "Предпочитан модел",
-        "quotaFirst": "Първо квотата",
-        "quotaReserve": "Квотен резерв"
-      },
       "systemPrompt": "системен промпт",
       "responseText": "текст на отговора",
       "responseJson": "JSON на отговора",
@@ -665,7 +655,6 @@
         "window": "Период",
         "noData": "Няма данни за квотата",
         "reserve": "Резерв",
-        "title": "Квотен резерв",
         "source": "Източник",
         "extraCost": "Допълнителни разходи за 1M токени",
         "kept": "запазено",
@@ -692,7 +681,7 @@
         "decision-model": {
           "label": "Модел за вземане на решения",
           "description": "Моделът за вземане на решения получава заявката и резултатите от всички политики и подрежда всеки кандидат. Ако не може да отговори или е твърде несигурен, вместо това се използва стандартният алгоритъм за подреждане.",
-          "orchestratorDescription": "Моделът за вземане на решения получава заявката и сигналите за всеки кандидат-Router (състояние, честота, справедливост, производителност, бюджет) и ги подрежда. Ако не може да отговори или е твърде несигурен, вместо това се използва стандартният алгоритъм за подреждане."
+          "orchestratorDescription": "Моделът за вземане на решения получава заявката и сигналите за всеки кандидат-Router („$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“, „$t(common.routingPolicies.labels.budget-remaining)“) и ги подрежда. Ако не може да отговори или е твърде несигурен, вместо това се използва стандартният алгоритъм за подреждане."
         }
       },
       "fromProfileHint": "Показано от назначен профил за маршрутизиране. Променете го на страницата с профила.",
@@ -1919,7 +1908,7 @@
         "createRouter": "Създаване на рутер",
         "createOrchestrator": "Създай оркестратор",
         "createPassthrough": "Създай пропускащ",
-        "quotaPriorityHint": "Приоритетният router продължава да използва модел с квота дори под резерва на политиката Квотен резерв; под резерва останалите routers първо опитват моделите pay-per-use. Има значение само когато router използва тази политика.",
+        "quotaPriorityHint": "Приоритетният router продължава да използва модел с квота дори под резерва на „$t(common.routingPolicies.labels.quota-reserve)“; под резерва останалите routers първо опитват моделите pay-per-use. Има значение само когато router използва тази политика.",
         "quotaPriority": "Квотен приоритет",
         "quotaPriorityToggle": "Приоритет router за квотата"
       }
@@ -1929,7 +1918,7 @@
       "candidateRouters": "Кандидатни рутери",
       "candidateRoutersHint": "Рутерите, към които този оркестратор препраща заявки. Тежестта влияе колко често се избира всеки кандидат; тук се показват само неговите име, идентификатор, тежест и допълнителни лимити за конкретния кандидат.",
       "routingPolicies": "Политики на маршрутизиране",
-      "routingPoliciesHint": "Оркестратор оценява всеки кандидат маршрутизатор като целое, така че тук се прилагат само политики за здравословност, ограничение на скоростта и справедливост. Другите типове политики избират между собствените модели на маршрутизатора, които оркестратор няма.",
+      "routingPoliciesHint": "Оркестраторът оценява всеки кандидат router като цяло, затова тук се прилагат само тези политики: „$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“ и „$t(common.routingPolicies.labels.budget-remaining)“. Другите видове политики избират между собствените модели на router, а оркестраторът няма модели.",
       "router": "Рутер",
       "selectRouter": "Избор на рутер",
       "weight": "Тежест",
@@ -2312,7 +2301,7 @@
         "loadFailed": "Неуспешно зареждане на модели",
         "saveFailed": "Грешка при запазване на компресора",
         "targetRange": "Целта трябва да бъде цяло число от 10 до 100.",
-        "summaryModelRequired": "Изберете модел за обобщение: активирана е политика за обобщение от LLM."
+        "summaryModelRequired": "Изберете модел за обобщение: политиката „$t(routers.compactor.policy.llm-summary.label)“ е активна."
       },
       "modeHints": {
         "never": "Политиките никога не се изпълняват.",
@@ -2551,7 +2540,7 @@
           "origin_measured": "Измерено от Routerly"
         },
         "freeWindow": "Прозорец на безплатната квота",
-        "freeWindowHint": "Прозорец на тази връзка с безплатната квота, четен от политиката quota-first. Празно = няма безплатна квота.",
+        "freeWindowHint": "Прозорец на тази връзка с безплатната квота, четен от политиката „$t(common.routingPolicies.labels.quota-first)“. Празно = няма безплатна квота.",
         "freeWindowNone": "Няма"
       }
     },
@@ -3403,7 +3392,7 @@
         "totalCalls": "Общо заявки",
         "completionCalls": "Заявки за завършване",
         "routerCalls": "Заявки на рутера",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls („$t(common.routingPolicies.labels.llm)“, „$t(common.routingPolicies.labels.semantic-intent)“), not routed requests",
         "guardrailCalls": "Заявки на ограничителя",
         "blockedCalls": "Блокирани заявки",
         "errors": "Грешки"
@@ -3939,7 +3928,7 @@
           },
           "retry-after-cooldown": {
             "label": "Опитай отново след изчакване",
-            "description": "Изчака 2 секунди и опитай същия модел отново, най-много два пъти на заявка, после преминава към следващия модел. Моделите, поставени в изчакване от здравната политика, не се опитват повторно."
+            "description": "Изчака 2 секунди и опитай същия модел отново, най-много два пъти на заявка, после преминава към следващия модел. Моделите, поставени в изчакване от политиката „$t(common.routingPolicies.labels.health)“, не се опитват повторно."
           },
           "abort": {
             "label": "Abort",
@@ -4299,9 +4288,9 @@
         "candidate": "Кандидат",
         "routing-llm": "Рутинг LLM",
         "guardrail": "Ограничител",
-        "semantic-intent": "Семантичен замисъл",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Конфигурация на повикването",
-        "decision-policy": "Политика за решения",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Класиране с модел за решения"
       },
       "passthrough": "Passthrough препращането никога не е допустимо докато изискванията за поверителност са активни: то използва собствения идентификатор на клиента, затова Routerly не може да знае неговия план, регион или задържане. Само собствените модели на този Router са допустими.",
@@ -4309,7 +4298,7 @@
       "blockingTitle": "Няма подходящо местоназначение.",
       "blocking": "Запазено така, рутерът отказва всяка заявка с грешка (503). Декларирайте липсващите претенции за местоназначенията по-долу или отслабете изискванията.",
       "summary": "{{eligible}} от {{total}} местоназначения получават заявки.",
-      "otherExcluded": "{{count}} изключени местоназначения с друга роля (routing, guardrail, semantic intent) губят само тази функция.",
+      "otherExcluded": "{{count}} изключени местоназначения с друга роля („$t(privacy.eligibility.role.routing-llm)“, „$t(privacy.eligibility.role.guardrail)“, „$t(privacy.eligibility.role.semantic-intent)“) губят само тази функция.",
       "fix": "Fix",
       "declare": "Декларирай претенции"
     },

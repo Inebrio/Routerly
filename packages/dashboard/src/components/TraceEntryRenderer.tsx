@@ -5,6 +5,7 @@ import { CallSettingsText, CallSkippedText } from './CallConfigEditor';
 
 import { privacyRequirementsText } from './PrivacyRequirementsEditor';
 import { quotaWindowLabel } from './QuotaSourcesEditor';
+import { policyLabel } from './RoutingPoliciesEditor';
 
 /**
  * Words for why a decision model gave no usable answer (ROUT-299): the service sends a code, the raw runtime or
@@ -166,22 +167,6 @@ const COMPACTOR_COLORS: Record<string, string> = {
   'target-missed': '#f59e0b', 'skipped-class': '#94a3b8' /* stored records only: no longer produced since ROUT-866 */, 'skipped': '#94a3b8', 'unchecked': '#94a3b8',
   'disabled': '#94a3b8', 'failed': '#ef4444',
 };
-
-const POLICY_TYPE_LABEL_KEY: Record<string, string> = {
-  'llm': 'common.trace.policyType.llm',
-  'rate-limit': 'common.trace.policyType.rateLimit',
-  'budget-remaining': 'common.trace.policyType.budgetRemaining',
-  'window-pacing': 'common.trace.policyType.windowPacing',
-  'semantic-intent': 'common.trace.policyType.semanticIntent',
-  'model-preference': 'common.trace.policyType.modelPreference',
-  'quota-first': 'common.trace.policyType.quotaFirst',
-  'quota-reserve': 'common.trace.policyType.quotaReserve',
-};
-
-function policyTypeLabel(t: TFunction, type: string): string {
-  const key = POLICY_TYPE_LABEL_KEY[type];
-  return key ? t(key) : type;
-}
 
 /** Plain text of one chat message: a string, or the text parts of a multimodal content array. */
 function messageText(content: unknown): string {
@@ -513,7 +498,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
               {e.details.failedPolicies.map((fp: any, i: number) => (
                 <div key={i} style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                  <strong>{policyTypeLabel(t, fp.type)}</strong>: {fp.error}
+                  <strong>{policyLabel(t, fp.type)}</strong>: {fp.error}
                 </div>
               ))}
             </div>
@@ -526,8 +511,8 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               {e.details.policies.map((p: any, i: number) => (
                 <div key={i} style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: p.scores?.length > 1 ? 4 : 0 }}>
-                    <span style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)', textTransform: 'capitalize' }}>
-                      {policyTypeLabel(t, p.type)}
+                    <span style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                      {policyLabel(t, p.type)}
                     </span>
                     <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('common.trace.weight', { value: p.weight?.toFixed(2) })}</span>
                   </div>
@@ -905,7 +890,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
         </Box>
 
       ) : isQuotaReserve ? (
-        <Box color="#8b5cf6" title={t('common.trace.quota.title')}>
+        <Box color="#8b5cf6" title={policyLabel(t, 'quota-reserve')}>
           {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
           {(Array.isArray(e.details?.routing) ? e.details.routing as any[] : []).map((r, i) => (
             <div key={i} style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '4px 10px', fontSize: '0.78rem' }}>
@@ -937,7 +922,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           {Object.entries((e.details?.demoted ?? {}) as Record<string, string[]>).map(([model, by]) => (
             <div key={model} style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', fontSize: '0.78rem' }}>
               <Pill text={model} color="#f59e0b" />
-              <span style={{ color: 'var(--text-muted)' }}>{t('common.trace.quota.demotesBy')} {by.map(p => policyTypeLabel(t, p)).join(', ')}</span>
+              <span style={{ color: 'var(--text-muted)' }}>{t('common.trace.quota.demotesBy')} {by.map(p => policyLabel(t, p)).join(', ')}</span>
             </div>
           ))}
         </Box>
@@ -982,7 +967,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
       ) : isPolicyResult ? (
         <Box
           color="#34d399"
-          title={policyTypeLabel(t, String(e.details?.type ?? e.message.slice('policy:result:'.length)))}
+          title={policyLabel(t, String(e.details?.type ?? e.message.slice('policy:result:'.length)))}
           badge={e.details?.weight != null ? <Pill text={t('common.trace.weight', { value: Number(e.details.weight).toFixed(2) })} color="#94a3b8" /> : undefined}
         >
           {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}

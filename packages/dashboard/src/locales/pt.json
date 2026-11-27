@@ -225,21 +225,21 @@
       "addIntentPlaceholder": "Adicionar intenção e pressionar Enter…",
       "addPolicyPlaceholder": "Adicionar uma política...",
       "labels": {
-        "llm": "Política de Encaminhamento de IA",
-        "rate-limit": "Política de Limite de Taxa",
-        "budget-remaining": "Política de Orçamento Restante",
-        "window-pacing": "Política de Ritmo da Janela",
-        "semantic-intent": "Política de Intenção Semântica",
-        "health": "Política de Saúde",
-        "context": "Política de Contexto",
-        "capability": "Política de Capacidade",
-        "performance": "Política de Desempenho",
-        "fairness": "Política de Justiça",
-        "cheapest": "Política de Mais Barato",
-        "model-preference": "Política de Preferência de Modelo",
+        "llm": "Política de encaminhamento de IA",
+        "rate-limit": "Política de limite de taxa",
+        "budget-remaining": "Política de orçamento restante",
+        "window-pacing": "Política de ritmo da janela",
+        "semantic-intent": "Política de intenção semântica",
+        "health": "Política de saúde",
+        "context": "Política de contexto",
+        "capability": "Política de capacidade",
+        "performance": "Política de desempenho",
+        "fairness": "Política de justiça",
+        "cheapest": "Política de mais barato",
+        "model-preference": "Política de preferência de modelo",
         "quota-first": "Política quota-first",
         "decision": "Política de decisão",
-        "quota-reserve": "Política de Reserva de quota"
+        "quota-reserve": "Política de reserva de quota"
       },
       "descriptions": {
         "context": "Avalia modelos com base na janela de contexto disponível. Atribui 0 a modelos cuja janela de contexto é menor que o comprimento estimado do pedido, prevenindo erros de truncamento.",
@@ -513,16 +513,6 @@
         "routerOverhead": "Sobrecarga do router",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "Encaminhamento de IA",
-        "rateLimit": "Limite de Taxa",
-        "budgetRemaining": "Orçamento Restante",
-        "windowPacing": "Ritmo da Janela",
-        "semanticIntent": "Intenção Semântica",
-        "modelPreference": "Preferência de Modelo",
-        "quotaFirst": "Quota primeiro",
-        "quotaReserve": "Reserva de quota"
-      },
       "systemPrompt": "prompt do sistema",
       "responseText": "texto da resposta",
       "responseJson": "JSON da resposta",
@@ -665,7 +655,6 @@
         "window": "Janela",
         "noData": "Sem dados de quota",
         "reserve": "Reserva",
-        "title": "Reserva de quota",
         "source": "Origem",
         "extraCost": "Custo extra por 1M tokens",
         "kept": "mantido",
@@ -692,7 +681,7 @@
         "decision-model": {
           "label": "Modelo de decisão",
           "description": "Um modelo de decisão recebe o pedido e os resultados de todas as políticas, e classifica todos os candidatos. Se não conseguir responder ou estiver demasiado incerto, o algoritmo predefinido é usado para classificar.",
-          "orchestratorDescription": "Um modelo de decisão recebe o pedido e os sinais de cada router candidato (saúde, taxa, equidade, desempenho, orçamento) e classifica-os. Se não conseguir responder ou estiver demasiado incerto, o algoritmo predefinido classifica em seu lugar."
+          "orchestratorDescription": "Um modelo de decisão recebe o pedido e os sinais de cada router candidato («$t(common.routingPolicies.labels.health)», «$t(common.routingPolicies.labels.rate-limit)», «$t(common.routingPolicies.labels.fairness)», «$t(common.routingPolicies.labels.performance)», «$t(common.routingPolicies.labels.budget-remaining)») e classifica-os. Se não conseguir responder ou estiver demasiado incerto, o algoritmo predefinido classifica em seu lugar."
         }
       },
       "fromProfileHint": "Mostrado a partir do perfil de encaminhamento atribuído. Altere na página do perfil.",
@@ -1919,7 +1908,7 @@
         "createRouter": "Criar Router",
         "createOrchestrator": "Criar Orquestrador",
         "createPassthrough": "Criar Passthrough",
-        "quotaPriorityHint": "Um router prioritário continua a usar um modelo com quota mesmo abaixo da reserva da política Reserva de quota; abaixo da reserva, os outros routers tentam primeiro os modelos pay-per-use. Só conta quando o router usa essa política.",
+        "quotaPriorityHint": "Um router prioritário continua a usar um modelo com quota mesmo abaixo da reserva da política «$t(common.routingPolicies.labels.quota-reserve)»; abaixo da reserva, os outros routers tentam primeiro os modelos pay-per-use. Só conta quando o router usa essa política.",
         "quotaPriority": "Prioridade quota",
         "quotaPriorityToggle": "Priority router para a quota"
       }
@@ -1929,7 +1918,7 @@
       "candidateRouters": "Routers Candidatos",
       "candidateRoutersHint": "Os routers para os quais este Orquestrador encaminha pedidos. O peso influencia com que frequência cada candidato é escolhido; apenas o seu nome, id, peso e limites opcionais por candidato são mostrados aqui.",
       "routingPolicies": "Políticas de encaminhamento",
-      "routingPoliciesHint": "Um Orchestrator classifica cada Roteador candidato como um todo, portanto apenas políticas de saúde, limite de taxa e equidade se aplicam aqui. Os outros tipos de política escolhem entre os próprios modelos de um roteador, que um Orchestrator não possui.",
+      "routingPoliciesHint": "Um orchestrator avalia cada router candidato como um todo, por isso aqui aplicam-se apenas estas políticas: «$t(common.routingPolicies.labels.health)», «$t(common.routingPolicies.labels.rate-limit)», «$t(common.routingPolicies.labels.fairness)», «$t(common.routingPolicies.labels.performance)» e «$t(common.routingPolicies.labels.budget-remaining)». Os outros tipos de política escolhem entre os modelos próprios de um router, que um orchestrator não tem.",
       "router": "Router",
       "selectRouter": "Selecionar router",
       "weight": "Peso",
@@ -2312,7 +2301,7 @@
         "loadFailed": "Falha ao carregar os modelos",
         "saveFailed": "Erro ao guardar o compactador",
         "targetRange": "O alvo deve ser um número inteiro entre 10 e 100.",
-        "summaryModelRequired": "Escolha um modelo de resumo: a política de resumo LLM está ativada."
+        "summaryModelRequired": "Escolha um modelo de resumo: a política «$t(routers.compactor.policy.llm-summary.label)» está ativada."
       },
       "modeHints": {
         "never": "As políticas nunca são executadas.",
@@ -2551,7 +2540,7 @@
           "origin_measured": "Medido pelo Routerly"
         },
         "freeWindow": "Janela da quota gratuita",
-        "freeWindowHint": "Janela desta ligação que contém a quota gratuita, lida pela política quota-first. Vazio = sem quota gratuita.",
+        "freeWindowHint": "Janela desta ligação que contém a quota gratuita, lida pela política «$t(common.routingPolicies.labels.quota-first)». Vazio = sem quota gratuita.",
         "freeWindowNone": "Nenhuma"
       }
     },
@@ -3403,7 +3392,7 @@
         "totalCalls": "Total de Chamadas",
         "completionCalls": "Chamadas de Conclusão",
         "routerCalls": "Chamadas de Router",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls («$t(common.routingPolicies.labels.llm)», «$t(common.routingPolicies.labels.semantic-intent)»), not routed requests",
         "guardrailCalls": "Chamadas de Proteção",
         "blockedCalls": "Chamadas Bloqueadas",
         "errors": "Erros"
@@ -3939,7 +3928,7 @@
           },
           "retry-after-cooldown": {
             "label": "Tentar novamente após cooldown",
-            "description": "Aguarde 2 segundos e tente o mesmo modelo, no máximo duas vezes por pedido, depois passe para o próximo modelo. Modelos que a política de saúde colocou em cooldown não são tentados novamente."
+            "description": "Aguarde 2 segundos e tente o mesmo modelo, no máximo duas vezes por pedido, depois passe para o próximo modelo. Modelos que a política «$t(common.routingPolicies.labels.health)» colocou em cooldown não são tentados novamente."
           },
           "abort": {
             "label": "Abort",
@@ -4300,9 +4289,9 @@
         "candidate": "Candidato",
         "routing-llm": "LLM de encaminhamento",
         "guardrail": "Limite de segurança",
-        "semantic-intent": "Intenção semântica",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Configuração de chamadas",
-        "decision-policy": "Política de decisão",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Classificação por modelo de decisão"
       },
       "passthrough": "O encaminhamento Passthrough nunca é elegível enquanto os requisitos de privacidade estiverem ativos: utiliza a credencial do cliente, pelo que o Routerly não pode conhecer o seu plano, região ou retenção. Apenas os modelos próprios deste router são elegíveis.",
@@ -4310,7 +4299,7 @@
       "blockingTitle": "Nenhum destino é elegível.",
       "blocking": "Guardado assim, o router recusa cada pedido com um erro (503). Declare as claims em falta nos destinos abaixo, ou relaxe os requisitos.",
       "summary": "{{eligible}} de {{total}} destinos recebem pedidos.",
-      "otherExcluded": "{{count}} destino(s) excluído(s) com outra função (routing, guardrail, semantic intent) apenas perde essa função.",
+      "otherExcluded": "{{count}} destino(s) excluído(s) com outra função («$t(privacy.eligibility.role.routing-llm)», «$t(privacy.eligibility.role.guardrail)», «$t(privacy.eligibility.role.semantic-intent)») apenas perde essa função.",
       "fix": "Fix",
       "declare": "Declarar claims"
     },
