@@ -73,8 +73,8 @@ const BUILTIN_CATALOG: ProviderCatalog = {
   },
   // OmniRoute (ROUT-616, ROUT-547): endpoint from the shared providers.json. The models are the stable routing
   // aliases of OmniRoute (verified on a live 3.8.54): virtual, so no price and no context window. Specific
-  // upstream ids (`ds/...`) depend on the user's OmniRoute and are typed by hand. Same reason as typesafe for not
-  // being in the remote catalog yet: 0.6.0 services do not know the provider (publication: ROUT-876).
+  // upstream ids (`ds/...`) depend on the user's OmniRoute and are typed by hand. The remote catalog lists them too, only
+  // in the files of 0.6.1 and later (ROUT-876): this copy serves installations without network or on the old file.
   omniroute: {
     endpoint: providersConf.omniroute.endpoint,
     models: OMNIROUTE_ALIASES.map(id => ({ id, notes: 'OmniRoute routing alias: virtual model, price not published.', verified: OMNIROUTE_VERIFIED })),
