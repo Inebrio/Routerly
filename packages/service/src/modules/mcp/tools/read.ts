@@ -7,7 +7,7 @@ import {
   OBSERVABILITY,
   CONFIG_STORE,
 } from '../../../core/tokens.js'
-import { isModelRoutable, callConfigInactiveReason } from '@routerly/shared'
+import { isModelRoutable, modelStatus, callConfigInactiveReason } from '@routerly/shared'
 import type { EffectiveModel } from '@routerly/shared'
 import { listEffectiveModelsIncludingDisabled } from '../../provider/list-effective.js'
 import { resolveRoutingProfile } from '../../routing/profiles/store.js'
@@ -23,19 +23,15 @@ import { getMetricsSnapshot, percentile } from '../../observability/metrics-snap
 import type { McpToolEntry } from '../registry.js'
 import { errorResult, jsonResult, resolveRouter, ROUTER_ID_PROPERTY } from './context.js'
 
-/** Same status string as the CLI: what an agent needs to know before picking a model. */
-function modelStatus(m: EffectiveModel): string {
-  if (m.unavailable) return `unavailable (${m.unavailable})`
-  if (m.enabled === false) return m.isNew ? 'new' : 'disabled'
-  return 'enabled'
-}
+/** Same status as the CLI (`unavailable` carries its reason): what an agent needs to know before picking a model. */
+const statusText = (m: EffectiveModel): string => m.unavailable ? `unavailable (${m.unavailable})` : modelStatus(m)
 
 const publicModel = (m: EffectiveModel) => ({
   id: m.id,
   provider: m.provider,
   contextWindow: m.contextWindow,
   enabled: isModelRoutable(m),
-  status: modelStatus(m),
+  status: statusText(m),
 })
 
 /**
@@ -102,7 +98,7 @@ export const getModelInstanceTool: McpToolEntry = {
 export const routePreviewTool: McpToolEntry = {
   name: 'route_preview',
   description:
-    'Preview which model(s) a router would route a request to (ordered candidates + reasoning trace). When the router has an enabled call configuration, also returns callConfig: the complexity tier and the effort / max output tokens / verbosity chosen for it, plus what each candidate would apply or skip (tools are not part of the preview input). For routers of kind router, each candidate also carries a dry compactor decision (fits, would-compact, would-skip, unchecked or disabled) from the estimated input size and the candidate context window; nothing is compacted. For routers of kind orchestrator, returns kind, rankingAlgorithm and candidates (rank, routerId, name, score, same order as the runtime orchestrator:recap) plus skipped candidates (deleted or not of kind router); the per-candidate budget gate is not evaluated. Does not call any provider, except the decision model when the ranking algorithm is decision-model (that call is billed as routing). No secrets are returned.',
+    'Preview which model(s) a router would route a request to (ordered candidates + reasoning trace). When the router has an enabled call configuration, also returns callConfig: the complexity tier and the effort / max output tokens / verbosity chosen for it, plus what each candidate would apply or skip (tools are not part of the preview input). For routers of kind router, each candidate also carries a dry compactor decision (fits, would-compact, would-skip, unchecked or disabled) from the estimated input size and the candidate context window; nothing is compacted. For routers of kind orchestrator, returns kind, rankingAlgorithm and candidates (rank, routerId, name, score, same order as the runtime orchestrator:recap) plus skipped candidates (deleted or not of kind router); the per-candidate budget gate is not evaluated. Does not call any provider, except the models the routing itself asks: the decision model of the decision-model ranking or of the decision routing policy, and the llm routing policy model (those calls are billed as routing). No secrets are returned.',
   inputSchema: {
     type: 'object',
     properties: {

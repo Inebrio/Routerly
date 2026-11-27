@@ -86,7 +86,7 @@ const ORCHESTRATOR_RANKING: Record<RankingAlgorithmId, (scored: OrchestratorScor
   default: async scored => ({ ranked: byQuality(scored) }),
   'decision-model': async (scored, decision, labels) => {
     const unavailable = (d: Omit<RankingDecisionTrace, 'defaultApplied'>) => ({ ranked: byQuality(scored), decision: { ...d, defaultApplied: true } });
-    if (!decision) return unavailable({ reason: 'unavailable', message: 'no decision model configured', attempts: [], latencyMs: 0 });
+    if (!decision) return unavailable({ reason: 'unavailable', code: 'no_model', message: 'no decision model configured', attempts: [], latencyMs: 0 });
     // Same abstention as the model ranking: a signal equal for every candidate router tells them nothing apart.
     const names = [...new Set(scored.flatMap(s => s.signals.map(x => x.name)))];
     const { abstained } = weightedPolicyMean(scored.map(s => s.candidate.routerId), names.map(name => ({
@@ -97,7 +97,7 @@ const ORCHESTRATOR_RANKING: Record<RankingAlgorithmId, (scored: OrchestratorScor
       decision.config,
       decision.env,
     );
-    if (!out.ok) return unavailable({ reason: out.reason, message: out.message, ...(out.confidence !== undefined ? { confidence: out.confidence } : {}), attempts: out.attempts, latencyMs: out.latencyMs });
+    if (!out.ok) return unavailable({ reason: out.reason, ...(out.code ? { code: out.code } : {}), ...(out.max !== undefined ? { max: out.max } : {}), message: out.message, ...(out.confidence !== undefined ? { confidence: out.confidence } : {}), attempts: out.attempts, latencyMs: out.latencyMs });
     const ranked = byQuality(scored.map(s => ({ ...s, quality: out.scores.get(s.candidate.routerId) ?? s.quality })));
     return { ranked, decision: { model: out.model, confidence: out.confidence, defaultApplied: false, attempts: out.attempts, latencyMs: out.latencyMs } };
   },

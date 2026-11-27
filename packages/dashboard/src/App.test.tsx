@@ -536,7 +536,7 @@ describe('Sidebar', () => {
     await waitFor(() => screen.getByText('Experiments'));
     const labels = Array.from(document.querySelectorAll('.sidebar-nav .nav-label')).map(el => el.textContent);
     expect(labels).toEqual([
-      'Overview', 'Providers', 'Routers', 'Spend groups',
+      'Overview', 'Providers', 'Routers', 'MCP Gateway', 'Spend groups',
       'Experiments', 'Usage', 'Playground',
     ]);
     // Connect app is a setup step, not a daily destination: it sits with Settings.

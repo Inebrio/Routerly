@@ -105,6 +105,15 @@ describe('api() Content-Type header', () => {
 });
 
 describe('api() error handling', () => {
+  it('does not repeat the message when a field carries the same text (name conflict)', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false, status: 409, statusText: 'Conflict',
+      json: async () => ({ error: 'conflict', message: 'A spend group named A already exists', fields: [{ path: 'name', message: 'A spend group named A already exists' }] }),
+    }))
+    const { api } = await import('./api.js')
+    await expect(api('POST', '/api/spend-groups', {})).rejects.toMatchObject({ message: 'A spend group named A already exists' })
+  })
+
   it('appends validation details to the ApiError message', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
       ok: false, status: 400, statusText: 'Bad Request',
@@ -128,6 +137,15 @@ describe('api() error handling', () => {
       json: async () => ({ error: 'invalid_call_config', message: 'Invalid callConfig', fields: [{ path: 'thresholds', message: 'medium must be lower than high' }] }),
     }))
     await expect(api('PUT', '/api/routers/r1', {})).rejects.toThrow('Invalid callConfig: thresholds: medium must be lower than high')
+  })
+
+  it('prints only the sentence of model_not_selectable, which already names the models (ROUT-897)', async () => {
+    const message = 'Model "a/b" cannot be selected: it is disabled. Choose another model.'
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false, status: 400, statusText: 'Bad Request',
+      json: async () => ({ error: 'model_not_selectable', message, fields: [{ path: 'models[0].modelId', message: 'model disabled' }] }),
+    }))
+    await expect(api('PUT', '/api/routers/r1', {})).rejects.toThrow(new RegExp('Choose another model\\.$'))
   })
 
   it('reads a zod flatten() object sent as the error itself (profile 400)', async () => {

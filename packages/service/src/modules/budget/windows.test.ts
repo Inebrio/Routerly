@@ -41,9 +41,10 @@ describe('days window', () => {
 
 describe('resetsAt for existing windows', () => {
   it('period monthly resets at next month start; rolling at oldest+duration', () => {
-    const now = new Date(2026, 0, 15, 12)
+    const now = new Date('2026-01-15T12:00:00Z')
     const m = (snapshotLimits([{ metric: 'calls', windowType: 'period', period: 'monthly', value: 5 }], [], now))[0]!
-    expect(new Date(m.resetsAt!).getTime()).toBe(new Date(2026, 1, 1).getTime())
+    // calendar windows are UTC (ROUT-853): the next month starts at 00:00Z, whatever the server zone
+    expect(new Date(m.resetsAt!).toISOString()).toBe('2026-02-01T00:00:00.000Z')
     const r = snapshotLimits([{ metric: 'calls', windowType: 'rolling', rollingAmount: 1, rollingUnit: 'hour', value: 5 }],
       [rec(new Date(now.getTime() - 20 * 60_000).toISOString())], now)[0]!
     expect(new Date(r.resetsAt!).getTime()).toBe(now.getTime() + 40 * 60_000)

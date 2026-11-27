@@ -138,13 +138,14 @@ async function rawRequest<T>(
       return [...(f.formErrors ?? []), ...fields].join('; ');
     };
     const body = data as { error?: string | Flat; message?: string; details?: { message?: string }[] | Flat; fields?: { path?: string; message?: string }[] };
-    // The error contract lists the failing fields in `fields`.
-    const fieldsText = Array.isArray(body.fields) ? body.fields.map(f => (f.path ? `${f.path}: ${f.message}` : f.message)).filter(Boolean).join('; ') : '';
+    // The error contract lists the failing fields in `fields`. A field whose message is the whole message (conflicts) adds nothing.
+    const fieldsText = Array.isArray(body.fields) ? body.fields.filter(f => f.message && f.message !== body.message).map(f => (f.path ? `${f.path}: ${f.message}` : f.message)).join('; ') : '';
     const why = fieldsText || (Array.isArray(body.details) ? body.details.map(d => d.message).filter(Boolean).join('; ') : flat(body.details));
     const text = body.message ?? (typeof body.error === 'string' ? body.error : flat(body.error) || res.statusText);
     // Machine code of the service error contract ({ error: code, message }), when present.
     const code = body.message && typeof body.error === 'string' ? body.error : undefined;
-    throw new ApiError(res.status, why ? `${text}: ${why}` : text, code);
+    // The `model_not_selectable` sentence already names every model and the fix: the field paths would only repeat it.
+    throw new ApiError(res.status, why && code !== 'model_not_selectable' ? `${text}: ${why}` : text, code);
   }
 
   return data as T;

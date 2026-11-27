@@ -5,6 +5,7 @@ import {
   type PrivacyClaimView,
   type PrivacyProperty,
   type PrivacyRequirements,
+  type RankingDecisionConfig,
   type RouterConfig,
   type RouterPrivacyDiagnostics,
 } from '@routerly/shared';
@@ -19,6 +20,9 @@ type Role = Destination['role'];
 
 const PROPERTIES: PrivacyProperty[] = ['retention', 'training', 'region'];
 
+const rankingModels = (ranking: RankingDecisionConfig | undefined): string[] =>
+  ranking ? [ranking.model, ...(ranking.fallbackModelIds ?? [])] : [];
+
 /** Every model a router can send content to, per role, in the documented order (candidates, routing LLM, guardrail, semantic-intent). */
 async function destinationModels(router: RouterConfig): Promise<Array<{ modelId: string; role: Role }>> {
   const out: Array<{ modelId: string; role: Role }> = [];
@@ -29,6 +33,8 @@ async function destinationModels(router: RouterConfig): Promise<Array<{ modelId:
     out.push({ modelId, role });
   };
   const profile = await resolveRoutingProfile(router);
+  // An orchestrator keeps its ranking choice on itself; its candidate routers in their routing profile.
+  const ranking = profile.rankingAlgorithm === 'decision-model' ? profile.rankingDecision : undefined;
   const policies = profile.policies.filter((p) => p.enabled);
 
   for (const ref of router.models ?? []) add(ref.modelId, 'candidate');
@@ -52,6 +58,11 @@ async function destinationModels(router: RouterConfig): Promise<Array<{ modelId:
     }
   }
   for (const p of policies.filter((p) => p.type === 'semantic-intent')) add(p.config?.embedding_model, 'semantic-intent');
+  for (const p of policies.filter((p) => p.type === 'decision')) {
+    add(p.config?.model, 'decision-policy');
+    for (const id of p.config?.fallbackModelIds ?? []) add(id, 'decision-policy');
+  }
+  for (const id of rankingModels(ranking)) add(id, 'ranking-decision');
   return out;
 }
 
@@ -89,13 +100,17 @@ export async function buildPrivacyDiagnostics(router: RouterConfig): Promise<Rou
   }
 
   const destinations: Destination[] = [];
+  const addDestination = (modelId: string, role: Role, requirements: PrivacyRequirements, routerId?: string): void => {
+    const model = byId.get(modelId);
+    if (!model) return;
+    const { eligible, reasons } = isActive(requirements) ? evaluatePrivacy(model.effectivePrivacy, requirements) : { eligible: true, reasons: [] };
+    destinations.push({ modelId, ...(routerId ? { routerId } : {}), role, eligible, reasons, claims: claimsOf(model) });
+  };
   for (const { owner, requirements, routerId } of scopes) {
-    for (const { modelId, role } of await destinationModels(owner)) {
-      const model = byId.get(modelId);
-      if (!model) continue;
-      const { eligible, reasons } = isActive(requirements) ? evaluatePrivacy(model.effectivePrivacy, requirements) : { eligible: true, reasons: [] };
-      destinations.push({ modelId, ...(routerId ? { routerId } : {}), role, eligible, reasons, claims: claimsOf(model) });
-    }
+    for (const { modelId, role } of await destinationModels(owner)) addDestination(modelId, role, requirements, routerId);
+  }
+  if (isOrchestrator && router.rankingAlgorithm === 'decision-model') {
+    for (const id of rankingModels(router.rankingDecision)) addDestination(id, 'ranking-decision', effective);
   }
 
   const active = isActive(effective) || scopes.some((s) => isActive(s.requirements));

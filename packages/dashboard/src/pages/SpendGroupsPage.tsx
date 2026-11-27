@@ -5,10 +5,10 @@ import { Link } from 'react-router-dom';
 import { EmptyState } from '../components/EmptyState';
 import {
   getSpendGroups, getRouters, deleteSpendGroup,
-  type ApiError, type Router, type SpendGroup,
+  type ApiError, type Limit, type Router, type SpendGroup,
 } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
-import { fmtLimit } from '../components/LimitRowsEditor';
+import { LimitUsageList } from '../components/LimitUsageList';
 import { useAuth } from '../AuthContext';
 
 /** Groups in tree order (parent before its children) with their depth, so the list reads as organization > team. */
@@ -23,13 +23,6 @@ function treeOrder(groups: SpendGroup[]): { group: SpendGroup; depth: number }[]
   };
   walk(undefined, 0);
   return out;
-}
-
-/** Cost is money (never the raw float of the usage log); counts are grouped numbers. */
-export function fmtUsed(metric: string, n: number): string {
-  return metric === 'cost'
-    ? `$${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`
-    : n.toLocaleString();
 }
 
 export function SpendGroupsPage() {
@@ -153,18 +146,7 @@ export function SpendGroupsPage() {
                           {g.routerIds.length ? g.routerIds.map(routerName).join(', ') : <span style={{ color: 'var(--text-muted)' }}>{t('spendGroups.list.noRouters')}</span>}
                         </td>
                         <td style={{ fontSize: '0.82rem' }}>
-                          {g.limits.length === 0 && <span style={{ color: 'var(--text-muted)' }}>{t('spendGroups.list.noLimits')}</span>}
-                          {g.limits.map((l, i) => {
-                            const u = g.usage[i];
-                            const reached = !!u && u.remaining <= 0;
-                            return (
-                              <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                                <span>{fmtLimit(t, l as never)}</span>
-                                {u && <span style={{ color: 'var(--text-muted)' }}>{t('spendGroups.list.used', { used: fmtUsed(l.metric, u.current) })}</span>}
-                                {reached && <span className="badge badge-error">{t('spendGroups.list.reached')}</span>}
-                              </div>
-                            );
-                          })}
+                          <LimitUsageList limits={g.limits as Limit[]} usage={g.usage} empty={t('spendGroups.list.noLimits')} />
                         </td>
                         <td>
                           {canManage && (

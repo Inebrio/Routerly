@@ -31,7 +31,8 @@
       "connectApp": "เชื่อมต่ออ่านเป็น",
       "help": "ช่วยเหลือ",
       "signOut": "ออกจากระบบ",
-      "spendGroups": "กลุ่มการใช้จ่าย"
+      "spendGroups": "กลุ่มการใช้จ่าย",
+      "mcp": "MCP เกตเวย์"
     },
     "banner": {
       "permissionWarning": "ไฟล์การตั้งค่าบางไฟล์มีการเข้าถึงที่ได้รับอนุญาต ({{files}})। การเริ่มต้นและคำขอยังคงใช้งานได้ ซ่อมแซมจากการตั้งค่า → ความปลอดภัย หรือจากระบบไฟล์ของโฮสต์เมื่อสะดวก",
@@ -50,7 +51,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "คุณสามารถดูได้แต่ไม่สามารถแก้ไข: ต้องใช้สิทธิ์ {{permission}}",
     "time": {
       "secondsAgo": "{{count}} วินาทีที่แล้ว",
       "secondsAgo_other": "{{count}} วินาทีที่แล้ว",
@@ -130,14 +131,21 @@
         "period": "ช่วงเวลา",
         "rolling": "โรลลิ่ง"
       },
+      "errors": {
+        "value": "ป้อนตัวเลขที่มากกว่า 0 หรือลบขีดจำกัด",
+        "amount": "ป้อนจำนวนเต็มที่มากกว่า 0"
+      },
       "fmt": {
         "requests": "{{value}} คำขอ",
         "inputTokens": "{{value}} โทเค็นอินพุต",
         "outputTokens": "{{value}} โทเค็นเอาต์พุต",
         "totalTokens": "{{value}} โทเค็นทั้งหมด",
-        "everyRolling": "{{metric}} ทุก {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} ทุก {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "ใช้งานแล้ว: {{used}}",
+      "reached": "ถึงขีดจำกัดแล้ว",
+      "resets": "รีเซ็ต {{date}}"
     },
     "savings": {
       "title": "สิ่งที่การกำหนดเส้นทางบันทึก",
@@ -176,9 +184,20 @@
       "thisStepRunsOn": "ขั้นตอนนี้ทำงานบน",
       "defaultCheckpoint": "จุดตรวจสอบเริ่มต้น",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+        "notInstalled": "ยังไม่ได้ติดตั้ง dependency ทางเลือก @huggingface/transformers บนโฮสต์บริการ ขั้นตอนนี้จึงไม่สามารถใช้ได้จนกว่าจะติดตั้งและรีสตาร์ทบริการ",
+        "loadFailed": "การติดตั้ง dependency เป็นทางเลือกแล้ว แต่ไม่สามารถโหลดไลบรารีเนทีฟบนโฮสต์บริการได้ (เช่น ไบนารี glibc-only บน Alpine image) ขั้นตอนนี้จึงไม่สามารถใช้ได้บนโฮสต์นี้"
+      },
+      "checkpointAria": "จุดตรวจสอบ LLMLingua-2",
+      "checkpointsNote": "จุดตรวจสอบบนโฮสต์บริการ พวกมันถูกแชร์: ทุก Router ที่เลือกจะใช้การดาวน์โหลดเดียวกัน",
+      "defaultBadge": "ค่าเริ่มต้น",
+      "download": "ดาวน์โหลด",
+      "downloadingLabel": "กำลังดาวน์โหลด {{label}}",
+      "needsCheckpoint": "ดาวน์โหลดจุดตรวจสอบด้านล่างเพื่อเปิดใช้งานขั้นตอนนี้",
+      "noneInstalled": "ไม่มีตัวเร่งความเร็วติดตั้ง",
+      "notDownloaded": "{{label}} ยังไม่ถูกดาวน์โหลด ดังนั้นขั้นตอนนี้จะถูกข้ามในทุกคำขอ ดาวน์โหลดหรืเลือกจุดตรวจสอบที่มีอยู่",
+      "progressOf": "{{loaded}} จาก {{total}} MB",
+      "retry": "ลองอีกครั้ง",
+      "startFailed": "ไม่สามารถเริ่มการดาวน์โหลดได้"
     },
     "routingPolicies": {
       "title": "นโยบายการกำหนดเส้นทาง",
@@ -209,6 +228,7 @@
         "llm": "นโยบายการกำหนดเส้นทาง AI",
         "rate-limit": "นโยบายขีดจำกัดอัตรา",
         "budget-remaining": "นโยบายงบประมาณคงเหลือ",
+        "window-pacing": "นโยบายการจัดคิวหน้าต่าง",
         "semantic-intent": "นโยบายความตั้งใจเชิงความหมาย",
         "health": "นโยบายสุขภาพ",
         "context": "นโยบายบริบท",
@@ -217,7 +237,9 @@
         "fairness": "นโยบายความเป็นธรรม",
         "cheapest": "นโยบายราคาถูกสุด",
         "model-preference": "นโยบายการตั้งค่ารุ่น",
-        "quota-first": "นโยบาย quota-first"
+        "quota-first": "นโยบาย quota-first",
+        "decision": "นโยบายการตัดสินใจ",
+        "quota-reserve": "นโยบายสงวนโควตา"
       },
       "descriptions": {
         "context": "ให้คะแนนรุ่นตามหน้าต่างบริบทที่มี กำหนด 0 ให้กับรุ่นที่หน้าต่างบริบทมีขนาดเล็กกว่าความยาวคำขอโดยประมาณ เพื่อป้องกันข้อผิดพลาดการตัดแต่ง",
@@ -229,9 +251,12 @@
         "rate-limit": "ลงโทษรุ่นที่มีความถี่การโทรล่าสุดสูงเพื่อลดความเสี่ยงในการกดค่า (HTTP 429) สนับสนุนเกณฑ์การบังคับที่กำหนดได้ซึ่งตั้งค่าคะแนนเป็น 0",
         "fairness": "กระจายการรับส่งข้อมูลอย่างเท่าเทียมกันโดยลงโทษรุ่นที่ได้รับการโทรสำเร็จมากขึ้นเมื่อเร็ว ๆ นี้ ทำหน้าที่เป็นรอบโรบินแบบอ่อนเพื่อป้องกันการโหลดจากการรวมตัวบนรุ่นเดียว",
         "budget-remaining": "ให้คะแนนรุ่นตามเสบียงงบประมาณคงเหลือในทุกลิมิตที่กำหนดค่า ชอบรุ่นที่มีห้องว่างมากขึ้นก่อนที่เกณฑ์จะถูกกระทบ การแพร่กระจายการบริโภคอย่างเชิงรุก",
+        "window-pacing": "จัดคิวการใช้งานโควต้าแต่ละหน้าต่าง (เซสชัน, วัน, สัปดาห์, เดือน): ชอบโมเดลที่ยังใช้โควต้าไม่เกินที่คาดไว้ โดยเฉพาะใกล้รีเซ็ต และหลีกเลี่ยงโมเดลที่ใช้งานเกินไป ใช้โควต้าจริงเมื่อมีข้อมูล; ถ้าไม่มีข้อมูล คะแนนจะเป็นกลาง",
         "semantic-intent": "จำแนกคำขอตามความตั้งใจเชิงความหมายโดยใช้การฝังตัว จากนั้นจำกัดสระสมัครให้เฉพาะรุ่นที่แมปกับความตั้งใจนั้น การจับคู่ที่มั่นใจสูงตัวกรองแบบฮาร์ด การจับคู่ที่คลุมเครือจะรวมสระด้านบน คำขอที่ไม่รู้จักจะส่งผ่านผู้สมัครทั้งหมด",
         "model-preference": "เมื่อไคลเอนต์ขอรุ่นเฉพาะ (ไม่ใช่ routerly/ada) ให้คะแนนโบนัสที่กำหนดค่าได้ให้กับรุ่นนั้น เมื่อไม่แสดงความชอบ นโยบายจะละเว้น ตำแหน่งในรายการควบคุมว่าความชอบถ่วงน้ำหนักเทียบกับนโยบายอื่นๆ มากแค่ไหน",
-        "quota-first": "ให้ความสำคัญกับโมเดลที่การเชื่อมต่อยังมีโควตาฟรี เมื่อโควตาหมด โมเดลจะได้คะแนนพื้นฐาน หรือถูกลองใช้เป็นทางเลือกสุดท้ายเท่านั้น"
+        "quota-first": "ให้ความสำคัญกับโมเดลที่การเชื่อมต่อยังมีโควตาฟรี เมื่อโควตาหมด โมเดลจะได้คะแนนพื้นฐาน หรือถูกลองใช้เป็นทางเลือกสุดท้ายเท่านั้น",
+        "decision": "โมเดลตัดสินใจให้คะแนนตัวเลือกแต่ละตัวตามคำขอ หากไม่มั่นใจหรือไม่ตอบ นโยบายจะไม่แทรกแซง",
+        "quota-reserve": "สงวนส่วนสุดท้ายของโควตาผู้ให้บริการไว้ให้เราเตอร์ที่มีลำดับความสำคัญ เมื่อต่ำกว่าส่วนสงวน เราเตอร์อื่นจะลองโมเดลจ่ายตามการใช้งานก่อน แล้วจึงใช้โมเดลที่อิงโควตา โดยไม่ตัดโมเดลออกและไม่บล็อกคำขอใดๆ"
       },
       "selectModel": "เลือกรุ่น",
       "context": {
@@ -243,8 +268,33 @@
         "scoreInvalid": "คะแนนการย่อขนาดต้องอยู่ระหว่าง 0 ถึง 1"
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "ใกล้ขีดจำกัดจาก (ส่วนที่ใช้ 0–1)",
+        "penalty": "โทษใกล้ขีดจำกัด (0–1)"
+      },
+      "windowPacing": {
+        "gain": "ความชัน",
+        "nearReset": "ใกล้รีเซ็ตต่ำกว่า (เวลาร่วม 0–1)",
+        "nearResetBoost": "เพิ่มเมื่อใกล้รีเซ็ต",
+        "minElapsed": "ละเลยช่วงเริ่มต้นของหน้าต่าง (สัดส่วนเวลา 0–0.5)",
+        "kinds": "หน้าต่างที่พิจารณา",
+        "kindsPlaceholder": "เซสชัน, วัน, สัปดาห์ และ เดือน",
+        "kind": {
+          "session": "เซสชัน",
+          "daily": "วัน",
+          "weekly": "สัปดาห์",
+          "monthly": "เดือน",
+          "rolling": "Rolling (ความยาวระบุในชื่อหน้าต่าง)"
+        },
+        "errors": {
+          "invalid": "การตั้งค่าการจัดเวลาของหน้าต่างไม่ถูกต้อง",
+          "outOfRange": "{{field}} ต้องอยู่ระหว่าง {{min}} ถึง {{max}}.",
+          "notANumber": "{{field}} ต้องเป็นตัวเลข.",
+          "unknownKey": "ไม่รู้จักการตั้งค่า “{{key}}”.",
+          "invalidKind": "ประเภทหน้าต่างนี้ไม่ถูกต้อง.",
+          "duplicateKind": "มีการระบุประเภทหน้าต่างซ้ำกัน.",
+          "emptyKinds": "เลือกประเภทหน้าต่างอย่างน้อยหนึ่งอย่าง.",
+          "notAnObject": "การตั้งค่าต้องเป็นวัตถุ."
+        }
       },
       "settings": {
         "fallbackModelIds": "โมเดลสำรอง",
@@ -259,7 +309,14 @@
         "minSamples": "จำนวนตัวอย่างขั้นต่ำ",
         "pseudoCounts": "การนับเทียม",
         "yes": "ใช่",
-        "no": "ไม่"
+        "no": "ไม่",
+        "mode": "โหมด",
+        "modeModels": "โมเดล",
+        "modeIntents": "เจตนา",
+        "model": "โมเดล",
+        "timeoutMs": "รอสูงสุด (มิลลิวินาที)",
+        "minConfidence": "ความมั่นใจขั้นต่ำ",
+        "reservePercent": "สำรอง (ร้อยละของโควตา)"
       },
       "quotaFirst": {
         "onExhausted": "เมื่อโควตาฟรีหมด",
@@ -267,7 +324,30 @@
         "exclude": "ใช้เป็นทางเลือกสุดท้ายเท่านั้น",
         "base": "คะแนนพื้นฐาน",
         "baseScore": "คะแนนพื้นฐาน (0–1)"
-      }
+      },
+      "modelPreference": {
+        "whenClientPicks": "เมื่อไคลเอนต์เลือกโมเดล",
+        "prefer": "ให้ความสำคัญก่อน",
+        "only": "ใช้เฉพาะโมเดลนั้น",
+        "preferHint": "โมเดลนั้นได้คะแนนโบนัส แต่นโยบายอื่นยังเลือกโมเดลอื่นได้",
+        "onlyHint": "มีเพียงโมเดลนั้นที่ตอบและนโยบายอื่นไม่ทำงาน ชื่อที่ไม่มีในเราเตอร์จะได้ 404",
+        "requiredSetting": "เฉพาะโมเดลของไคลเอนต์"
+      },
+      "ambiguityMarginHint": "ช่องว่างขั้นต่ำระหว่างเจตนาที่ได้คะแนนสูงสุดกับอันดับสอง ถ้าน้อยกว่านี้ การจำแนกจะเป็น \"คลุมเครือ\" และกลุ่มผู้สมัครของทั้งสองเจตนาจะถูกรวมกัน",
+      "autoPlaceholder": "อัตโนมัติ",
+      "confidenceThresholdHint": "คะแนนความคล้ายเชิงมุมอย่างน้อยเพื่อพิจารณาการจำแนกถูกต้อง ต่ำกว่านี้จะถือว่า \"ไม่ทราบ\" และไม่มีการกรอง",
+      "examplesCount": "ตัวอย่าง: {{n}}",
+      "includeReasonHint": "ถ้าเปิดใช้งาน โมเดลกำหนดเส้นทางจะเพิ่มคำอธิบายสั้น ๆ สำหรับแต่ละคะแนน มีประโยชน์สำหรับดีบักแต่เพิ่มโทเคนผลลัพธ์",
+      "intentNamesHint": "ชื่อจะถูกปรับให้อยู่ในรูปแบบมาตรฐานโดยอัตโนมัติ (เช่น \"Customer Support\" เป็น customer_support)",
+      "intentsHint": "เจตนาแต่ละอย่างจะรวบรวมวลีตัวอย่างที่เป็นตัวแทนของประเภทคำขอ ข้อความของผู้ใช้ที่ใกล้เคียงกับตัวอย่างเจตนานั้นจะได้คะแนนสูงกว่า",
+      "maxCompletionTokensHint": "จำกัดโทเคนผลลัพธ์ของโมเดลกำหนดเส้นทาง เว้นว่างไว้เพื่อใช้ค่าเริ่มต้นของผู้ให้บริการ",
+      "maxPromptCharsHint": "จำกัดขนาดพรอมต์การกำหนดเส้นทาง จะเก็บคำขอของผู้ใช้ไว้ก่อน (ส่วนท้าย โดยไม่รวมบล็อกเตือนระบบ); พรอมต์ระบบจะได้ส่วนที่เหลือ เว้นว่างไว้เพื่อไม่จำกัด",
+      "memoryHint": "ถ้าเปิดใช้งาน จะรวมข้อความ N ข้อความล่าสุดจากประวัติการสนทนาในพรอมต์การกำหนดเส้นทางเพื่อให้ Router LLM ได้บริบทเพิ่มเติม",
+      "moreExamples": "แสดงอีก {{n}}",
+      "noExamples": "ยังไม่มีตัวอย่าง เพิ่มวลีที่เป็นตัวแทนด้านล่าง",
+      "noPolicies": "ยังไม่มีนโยบายการกำหนดเส้นทางตั้งค่าไว้",
+      "nonePlaceholder": "ไม่มี",
+      "thinkingHint": "ถ้าเปิดใช้งานและโมเดลสนับสนุน จะใช้เวลาคิดนานขึ้นเพื่อการตัดสินใจกำหนดเส้นทางที่แม่นยำมากขึ้น ซึ่งเพิ่มความล่าช้าอย่างมาก"
     },
     "securityRules": {
       "applyTo": "นำไปใช้กับ",
@@ -306,11 +386,39 @@
       "injectionWarningBody": "หนึ่งหรือมากกว่านั้นกฎฉีดคำแนะนำของตัวเองลงในพรอมต์ระบบของคำขอที่ออกไป ดังนั้นเพย์โหลดที่ส่งให้ผู้ให้บริการจึงถูกแก้ไข ไม่มีการโทรรุ่นเพิ่มเติมและไม่มีการบล็อก โมเดลการให้บริการจะบังคับใช้คำแนะนำ",
       "streamingDisabledWarningTitle": "ปิดการใช้งานสตรีมมิ่งสำหรับเราเตอร์นี้",
       "streamingDisabledWarningBody": "หนึ่งหรือมากกว่านั้นกฎได้รับการกำหนดค่าเพื่อบล็อกการตอบกลับ (เป้าหมาย: การตอบกลับหรือทั้งสองอย่าง) เนื่องจากต้องตรวจสอบการตอบกลับทั้งหมดก่อนที่จะสามารถตัดสินใจบล็อก Routerly จึงค้างการตอบกลับแบบเต็มก่อนส่งคืน การสตรีมไม่พร้อมใช้งานในขณะที่กฎบล็อกการตอบกลับใช้งานอยู่ ไคลเอนต์จะได้รับการตอบสนองที่สมบูรณ์ทั้งหมดในคราวเดียว",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiMode": "โหมด",
+      "piiModeRedact": "ปกปิด",
+      "piiModeReversible": "กลับสู่ต้นฉบับได้",
+      "piiModeRedactHint": "ข้อมูลที่ตรงกันจะถูกแทนที่ด้วยป้ายกำกับคงที่และไม่สามารถกู้คืนได้",
+      "piiModeReversibleHint": "ข้อมูลที่ตรงกันจะถูกแทนที่ด้วยตัวแทน เช่น [EMAIL_1]; คำตอบที่คุณได้รับจะมีค่าต้นฉบับคืนกลับ การแมปนี้จะเก็บไว้ในหน่วยความจำเพียงคำขอเดียว ภาพ เสียง และไฟล์ จะไม่ถูกสแกน และเส้นทาง passthrough แบบ verbatim จะปฏิเสธคำขอ (422)",
+      "invalidRegexLines": "regex ไม่ถูกต้องในบรรทัด: {{lines}}",
+      "policyN": "นโยบาย {{n}}",
+      "customPatterns": "รูปแบบกำหนดเอง (regex, หนึ่งรายการต่อบรรทัด)",
+      "patternsLabel": "รูปแบบ (หนึ่งรายการต่อบรรทัด)",
+      "piiEntity": {
+        "EMAIL": "ที่อยู่อีเมล",
+        "PHONE": "หมายเลขโทรศัพท์",
+        "CREDIT_CARD": "บัตรเครดิต",
+        "SSN": "หมายเลขประกันสังคม",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "คำขอ",
+        "response": "การตอบกลับ",
+        "inject": "ฉีด"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "เชิงความหมาย",
+        "topic": "หัวข้อ",
+        "moderation": "การควบคุม"
+      },
+      "ruleTypeDesc": {
+        "regex": "บล็อกคำขอหรือการตอบกลับที่ตรงกับรูปแบบ regex.",
+        "semantic": "บล็อกเนื้อหาที่มีความหมายคล้ายคลึงกับตัวอย่างที่ให้ไว้.",
+        "topic": "จำกัดการสนทนาให้อยู่ในหัวข้อที่อนุญาต โดยใช้ LLM เป็นผู้ตัดสิน.",
+        "moderation": "บล็อกเนื้อหาที่เป็นอันตรายโดยใช้ LLM สำหรับการควบคุม."
+      }
     },
     "connectionFields": {
       "azureResourceName": "ชื่อทรัพยากร Azure",
@@ -409,9 +517,11 @@
         "llm": "การกำหนดเส้นทาง AI",
         "rateLimit": "ขีดจำกัดอัตรา",
         "budgetRemaining": "งบประมาณคงเหลือ",
+        "windowPacing": "การจัดคิวหน้าต่าง",
         "semanticIntent": "ความตั้งใจเชิงความหมาย",
         "modelPreference": "การตั้งค่ารุ่น",
-        "quotaFirst": "โควตาก่อน"
+        "quotaFirst": "โควตาก่อน",
+        "quotaReserve": "สงวนโควตา"
       },
       "systemPrompt": "พรอมต์ระบบ",
       "responseText": "ข้อความตอบกลับ",
@@ -514,11 +624,59 @@
       "noChange": "ไม่มีการเปลี่ยนแปลงจากขั้นตอนก่อนหน้า",
       "changesFromPrevious": "การเปลี่ยนแปลงจากขั้นตอนก่อนหน้า",
       "decisionBy": "จัดอันดับโดยโมเดลตัดสินใจ {{model}}, ความเชื่อมั่น {{confidence}}%, {{ms}} ms",
+      "decisionCall": "โมเดลตัดสินใจ",
       "decisionDefault": "ใช้อัลกอริทึมเริ่มต้น: {{reason}}",
       "decisionReason": {
         "unavailable": "โมเดลตัดสินใจไม่ตอบกลับ ({{message}})",
         "uncertain": "โมเดลตัดสินใจไม่มั่นใจพอ (ความเชื่อมั่น {{confidence}}%)",
         "skipped": "ไม่ได้สอบถามโมเดลการตัดสินใจ ({{message}})"
+      },
+      "policyDetail": {
+        "window": "หน้าต่าง",
+        "expected": "การใช้ที่คาดไว้",
+        "used": "ใช้แล้ว",
+        "configInvalid": "การตั้งค่าที่บันทึกไม่ถูกต้อง ใช้ค่าเริ่มต้นแทน",
+        "priceUnknown": "ยังไม่ได้ตั้งราคา",
+        "unscored": "นโยบายนี้ไม่ได้ให้คะแนน",
+        "reason": {
+          "no_connection": "ไม่มีการเชื่อมต่อ",
+          "no_data": "ไม่มีข้อมูลโควต้า",
+          "read_error": "ไม่สามารถอ่านโควต้าได้",
+          "no_usable_window": "ไม่มีหน้าต่างสำหรับเปรียบเทียบ"
+        }
+      },
+      "decisionCode": {
+        "no_model": "ไม่ได้กำหนดค่าโมเดลการตัดสินใจ",
+        "not_found": "ไม่พบโมเดล",
+        "not_decision_model": "โมเดลนี้ไม่ใช่โมเดลการตัดสินใจ",
+        "privacy_ineligible": "ถูกตัดออกตามข้อกำหนดความเป็นส่วนตัว",
+        "timeout": "หมดเวลา",
+        "unreachable": "ไม่สามารถเข้าถึงบริการได้",
+        "upstream_error": "ผู้ให้บริการตอบกลับด้วยข้อผิดพลาด",
+        "unusable_answer": "ไม่สามารถใช้คำตอบได้",
+        "few_candidates": "มีผู้สมัครน้อยกว่าสองราย ไม่มีอะไรให้ตัดสิน",
+        "too_many_candidates": "มากกว่า {{max}} ผู้สมัคร",
+        "no_signal": "ไม่มีนโยบายใดแยกแยะผู้สมัครได้"
+      },
+      "providerError": "คำตอบของผู้ให้บริการ",
+      "quota": {
+        "sourceMeasured": "วัดโดย Routerly",
+        "demotesTitle": "โมเดลที่ถูกย้ายไปท้ายสุด",
+        "window": "ช่วงเวลา",
+        "noData": "ไม่มีข้อมูลโควตา",
+        "reserve": "สำรอง",
+        "title": "สงวนโควตา",
+        "source": "แหล่งข้อมูล",
+        "extraCost": "ค่าใช้จ่ายเพิ่มเติมต่อ 1M โทเค็น",
+        "kept": "คงไว้",
+        "stale": "ค่าเก่าหมดอายุ",
+        "priceUnknown": "ราคายังไม่ทราบ",
+        "remaining": "ที่เหลือ",
+        "demotesBy": "โดย",
+        "sourceDeclared": "ที่ระบุ",
+        "demoted": "ถูกย้ายไปอยู่ท้ายสุด",
+        "priority": "เราเตอร์ลำดับความสำคัญ",
+        "sourceHeader": "ส่วนหัวของผู้ให้บริการ"
       }
     },
     "rankingAlgorithm": {
@@ -570,6 +728,44 @@
       "primary": "หลัก",
       "reserveLabel": "สำรอง {{n}}",
       "remove": "ลบโมเดล"
+    },
+    "blockedModel": {
+      "badge": {
+        "missing": "ไม่พบ",
+        "wrong_kind": "ประเภทไม่เหมาะสม"
+      },
+      "hint": {
+        "disabled": "รุ่นนี้ถูกปิดใช้งานและไม่ได้รับทราฟฟิก เปิดใช้งานอีกครั้งในหน้ารุ่นหรือเลือกรุ่นอื่น",
+        "new": "รุ่นนี้ยังไม่ได้เปิดใช้งานและไม่ได้รับทราฟฟิก เปิดใช้งานในหน้ารุ่นหรือเลือกรุ่นอื่น",
+        "unavailable": "ผู้ให้บริการยังไม่มีรุ่นนี้ในขณะนี้ จึงไม่ได้รับทราฟฟิก เลือกรุ่นอื่น",
+        "connection_disabled": "การเชื่อมต่อของรุ่นถูกปิดใช้งาน จึงไม่ได้รับทราฟฟิก เปิดใช้งานอีกครั้งในหน้าการเชื่อมต่อหรือเลือกรุ่นอื่น",
+        "orphan": "การเชื่อมต่อของรุ่นไม่มีอยู่แล้ว จึงไม่ได้รับทราฟฟิก เลือกรุ่นอื่น",
+        "missing": "รุ่นนี้ไม่มีอยู่แล้ว เลือกรุ่นอื่น",
+        "wrong_kind": "รุ่นประเภทนี้ไม่เหมาะกับฟังก์ชันนี้ เลือกรุ่นอื่น"
+      },
+      "openModels": "เปิดหน้ารุ่น",
+      "openConnections": "เปิดหน้าการเชื่อมต่อ",
+      "none": "ไม่มีรุ่นให้เลือก: เปิดใช้งานสักหนึ่งรุ่นในหน้ารุ่น",
+      "loadError": "โหลดรุ่นไม่ได้ โหลดหน้านี้ใหม่"
+    },
+    "headerRows": {
+      "name": "ชื่อเฮดเดอร์",
+      "value": "ค่าเฮดเดอร์",
+      "stored": "บันทึกแล้ว – เว้นว่างเพื่อคงค่าเดิม",
+      "add": "เพิ่มเฮดเดอร์"
+    },
+    "notApplicable": "ไม่สามารถใช้ได้",
+    "quotaWindows": {
+      "unified-5h": "เซสชัน 5 ชั่วโมง",
+      "tokens": "โทเค็นต่อนาที",
+      "weekly": "รายสัปดาห์",
+      "daily": "รายวัน",
+      "session": "เซสชัน",
+      "requests": "คำขอต่อนาที",
+      "monthly": "รายเดือน",
+      "output-tokens": "โทเค็นเอาต์พุตต่อนาที",
+      "input-tokens": "โทเค็นอินพุตต่อนาที",
+      "unified-7d": "รายสัปดาห์ (7 วัน)"
     }
   },
   "profile": {
@@ -1028,9 +1224,9 @@
         "experimentsManage": "การทดลอง - จัดการ",
         "traceCapture": "เนื้อหาแทรซ – เปิดใช้งานและลบ",
         "traceRead": "เนื้อหาแทรซ – ดู",
-        "mcpgwRead": "MCP servers – Read",
-        "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools",
+        "mcpgwRead": "MCP servers – อ่าน",
+        "mcpgwManage": "MCP servers – จัดการ",
+        "mcpgwUse": "MCP gateway – ใช้เครื่องมือ",
         "spendGroupsRead": "กลุ่มการใช้จ่าย – อ่าน",
         "spendGroupsManage": "กลุ่มการใช้จ่าย – จัดการ"
       },
@@ -1258,7 +1454,6 @@
         "sampleRateHint": "1 ส่งออกทุกคำขอ 0.1 หนึ่งในสิบ"
       },
       "optional": "(เลือกได้)",
-      "headersHint": "(เลือกได้ หนึ่งต่อบรรทัด: คีย์: ค่า)",
       "fields": {
         "prometheus": {
           "bearerToken": "โทเค็นผู้บอก",
@@ -1305,20 +1500,64 @@
         "loadFailed": "ไม่สามารถโหลดการรวม",
         "updateFailed": "ไม่สามารถอัปเดตการรวม",
         "saveFailed": "ไม่สามารถบันทึกการรวม",
-        "deleteFailed": "ไม่สามารถลบการรวม"
+        "deleteFailed": "ไม่สามารถลบการรวม",
+        "notFound": "ไม่มีการผสานรวมนี้หรือถูกลบไปแล้ว"
       },
       "empty": "ยังไม่มีการรวมที่กำหนดค่า",
       "enabled": "เปิดใช้งาน",
       "testing": "การทดสอบ…",
       "test": "ทดสอบ",
-      "removeConfirm": "ลบ?",
-      "remove": "ลบ",
-      "cancel": "ยกเลิก",
-      "removeTooltip": "ลบการรวม",
       "saving": "กำลังบันทึก…",
       "save": "บันทึก",
       "addButton": "เพิ่มการรวม",
-      "noPermission": "คุณไม่มีสิทธิ์ดูการเชื่อมต่อ"
+      "noPermission": "คุณไม่มีสิทธิ์ดูการเชื่อมต่อ",
+      "intro": "ส่งเมตริกของ Routerly และเทรซของคำขอไปยังเครื่องมือเฝ้าระวังของคุณ",
+      "columns": {
+        "type": "ประเภท",
+        "destination": "ปลายทาง",
+        "traces": "เทรซ",
+        "state": "สถานะ"
+      },
+      "notInUse": "ไม่ได้ใช้: /metrics ใช้การผสานรวม Prometheus รายการแรก",
+      "tracesState": {
+        "on": "เปิด ({{percent}}%)",
+        "off": "ปิด",
+        "unavailable": "ไม่รองรับ"
+      },
+      "confirmDelete": "ลบการผสานรวม {{type}} ไปยัง {{destination}} หรือไม่ Routerly จะหยุดส่งข้อมูลไปที่นั่น",
+      "form": {
+        "pickTitle": "เพิ่มการผสานรวม",
+        "pickSubtitle": "เลือกปลายทางที่จะส่งข้อมูล",
+        "titleNew": "การผสานรวม {{type}} ใหม่",
+        "alreadyConfigured": "ตั้งค่าไว้แล้ว",
+        "openExisting": "เปิดดู",
+        "testSaved": "บันทึกการเปลี่ยนแปลงก่อนทดสอบ: การทดสอบใช้การตั้งค่าที่บันทึกไว้",
+        "willBeRemoved": "จะถูกลบเมื่อบันทึก",
+        "undo": "เลิกทำ"
+      },
+      "testResult": {
+        "metrics_enabled": "จุดปลายเมตริก Prometheus เปิดอยู่",
+        "disabled": "การผสานรวมนี้ปิดอยู่",
+        "reachable": "ปลายทางตอบกลับแล้ว",
+        "accepted": "ปลายทางรับการเขียนทดสอบแล้ว",
+        "key_valid": "คีย์ API ถูกต้อง",
+        "key_invalid": "คีย์ API ไม่ถูกต้อง",
+        "unauthorized": "โทเค็นไม่ถูกต้อง",
+        "forbidden": "โทเค็นไม่มีสิทธิ์เขียนในบัคเก็ตนี้",
+        "not_found": "ไม่พบองค์กร “{{org}}” หรือบัคเก็ต “{{bucket}}”",
+        "http_error": "ปลายทางตอบกลับด้วย HTTP {{status}}",
+        "timeout": "ไม่ได้รับการตอบกลับทันเวลา",
+        "unreachable": "ติดต่อปลายทางไม่ได้",
+        "unknown": "การทดสอบจบด้วยผลลัพธ์ที่ไม่รู้จัก"
+      },
+      "edit": "แก้ไข",
+      "enable": "เปิด",
+      "disable": "ปิด",
+      "delete": "ลบ",
+      "state": {
+        "enabled": "เปิดอยู่",
+        "disabled": "ปิดอยู่"
+      }
     },
     "catalog": {
       "moveUp": "ย้ายขึ้น",
@@ -1428,8 +1667,7 @@
       "users": "ผู้ใช้",
       "roles": "บทบาท",
       "audit": "บันทึกการตรวจสอบ",
-      "about": "เกี่ยวกับ",
-      "mcpServers": "MCP servers"
+      "about": "เกี่ยวกับ"
     },
     "sso": {
       "title": "การลงชื่อเข้าใช้ครั้งเดียว (OIDC)",
@@ -1664,9 +1902,6 @@
         "moderationFallback": "โมเดลสำรองเมื่อถูกปฏิเสธด้านการกลั่นกรอง",
         "moderationFallbackHint": "เมื่อผู้ให้บริการปฏิเสธคำขอด้วยเหตุผลด้านนโยบายเนื้อหา (ด้วยข้อผิดพลาดหรือเครื่องหมายการปฏิเสธในคำตอบ) จะลองใช้โมเดลอื่นของเราเตอร์นี้จากผู้ให้บริการรายอื่น (ไม่เกินสองตัว) ปิด: ไคลเอนต์จะได้รับการปฏิเสธเดิม พรอมต์ที่ถูกปฏิเสธจะถูกส่งไปยังโมเดลทดแทน",
         "moderationFallbackToggle": "เปลี่ยนโมเดลเมื่อถูกปฏิเสธด้านการกลั่นกรอง",
-        "honorRequestedModel": "โมเดลที่ลูกค้าเลือก",
-        "honorRequestedModelHint": "ไคลเอนต์บางตัวให้ผู้ใช้เลือกโมเดล เช่น ตัวเลือกใน Claude Desktop Cowork. เปิด: คำขอจะถูกส่งไปยังโมเดลที่ลูกค้าเลือกเท่านั้น หากเป็นหนึ่งในโมเดลของ Router นี้; หากไม่ใช่ ลูกค้าจะได้รับข้อผิดพลาด \"โมเดลไม่พร้อมใช้งาน\". ปิด: การกำหนดเส้นทางจะเลือกโมเดลเอง และการเลือกของลูกค้าจะมีผลเฉพาะเมื่อโปรไฟล์การกำหนดเส้นทางใช้ 'นโยบายการตั้งค่ารุ่น'. \"routerly/ada\" จะปล่อยให้การกำหนดเส้นทางเป็นผู้เลือกเสมอ.",
-        "honorRequestedModelToggle": "ใช้โมเดลที่ลูกค้าเลือกเสมอ",
         "keepModelInToolLoop": "ใช้โมเดลเดียวกันขณะใช้เครื่องมือ",
         "keepModelInToolLoopHint": "เมื่อโมเดลใช้เครื่องมือ (เช่น การค้นหาเว็บ) ไคลเอนต์จะเรียกเครื่องมือนั้นและส่งผลลัพธ์กลับมาเป็นคำขอใหม่ ดังนั้นคำตอบหนึ่งชุดอาจต้องผ่านหลายรอบ. เปิด: ทุก ๆ รอบจะถูกส่งไปยังโมเดลที่เลือกในรอบแรกโดยไม่ทำการกำหนดเส้นทางซ้ำ ทำให้โมเดลไม่เปลี่ยนกลางคันและเร็วขึ้น หากโมเดลนั้นไม่สามารถใช้งานได้อีก การกำหนดเส้นทางจะเลือกใหม่. ปิด: ทุก ๆ รอบจะถูกกำหนดเส้นทางใหม่อีกครั้งและอาจมีโมเดลอื่นมาตอบ.",
         "keepModelInToolLoopToggle": "ใช้โมเดลเดียวกันสำหรับทุก ๆ รอบ",
@@ -1675,7 +1910,10 @@
         "saveChanges": "บันทึกการเปลี่ยนแปลง",
         "createRouter": "สร้างเราเตอร์",
         "createOrchestrator": "สร้าง Orchestrator",
-        "createPassthrough": "สร้าง Passthrough"
+        "createPassthrough": "สร้าง Passthrough",
+        "quotaPriorityHint": "เราเตอร์ที่มีลำดับความสำคัญจะใช้โมเดลที่อิงโควตาต่อไปแม้ต่ำกว่าส่วนสงวนของนโยบายสงวนโควตา เมื่อต่ำกว่าส่วนสงวน เราเตอร์อื่นจะลองโมเดลจ่ายตามการใช้งานก่อน มีผลเฉพาะเมื่อเราเตอร์ใช้นโยบายนี้",
+        "quotaPriority": "ลำดับความสำคัญของโควตา",
+        "quotaPriorityToggle": "เราเตอร์ลำดับความสำคัญสำหรับโควตา"
       }
     },
     "orchestrator": {
@@ -1731,9 +1969,7 @@
         "empty": "ยังไม่มีรุ่นเป้าหมายที่ตั้งค่าไว้",
         "addTarget": "เพิ่มรุ่นเป้าหมาย",
         "passthroughLabel": "ส่งผ่านโดยตรง (การส่งต่อแบบดิบ)",
-        "passthroughNotRemovable": "ไม่สามารถลบรายการส่งผ่านโดยตรงได้",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "ไม่สามารถลบรายการส่งผ่านโดยตรงได้"
       },
       "exceptions": {
         "title": "ข้อยกเว้น",
@@ -2534,7 +2770,7 @@
         "timeout": "หมดเวลา",
         "timeoutHint": "(มิลลิวินาที ตัวเลือก — ค่าเริ่มต้น 60000)",
         "notSet": "ยังไม่ได้ตั้งค่า",
-        "decisionHint": "ผู้ให้บริการรายนี้ไม่เผยแพร่ราคา ช่องจึงเป็นตัวเลือก หากเว้นว่างไว้ จะไม่ติดตามราคา: การเรียกจะไม่มีราคา",
+        "decisionHint": "หากเว้นว่างไว้ จะไม่ติดตามราคา: การเรียกจะไม่มีราคา",
         "untracked": "ไม่ติดตามราคา",
         "untrackedHint": "สำหรับโมเดลเสมือนที่ไม่มีราคาเผยแพร่ (เช่น นามแฝงของ OmniRoute) ไม่เหมือนกับฟรี (0)",
         "untrackedLimits": "การเรียกโมเดลนี้ไม่มีราคาและไม่นับรวมในขีดจำกัดค่าใช้จ่าย ขีดจำกัดโทเค็นและคำขอยังคงมีผล"
@@ -2687,19 +2923,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "เปิดใช้งาน",
+        "disabled": "ปิดใช้งาน",
+        "new": "ใหม่",
+        "unavailable": "ไม่พร้อมใช้งาน",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "ผู้ให้บริการไม่มีให้บริการนี้"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "ไม่มีการเชื่อมต่อ",
+        "orphanHint": "การเชื่อมต่อของโมเดลนี้ไม่มีอยู่แล้ว จึงกำหนดเส้นทางไม่ได้: โปรดลบออก",
         "usedBy": "ใช้งานโดย: {{routers}}",
-        "byTest": "ตรวจพบจากการทดสอบ"
+        "byTest": "ตรวจพบจากการทดสอบ",
+        "connection_disabled": "ปิดใช้การเชื่อมต่อ",
+        "connectionDisabledHint": "การเชื่อมต่อของโมเดลนี้ถูกปิดใช้งาน จึงไม่ได้รับทราฟฟิก โปรดเปิดใช้การเชื่อมต่อ"
       },
       "state": {
         "enable": "Enable",
@@ -2864,8 +3102,7 @@
         "minSamples": "การโทรขั้นต่ำต่อตัวแปร",
         "minSamplesHint": "ด้านล่างนี้ แท็บเมตริกมีเครื่องหมายการเปรียบเทียบว่าไม่ยังสรุปได้",
         "rotation": "การหมุน",
-        "stickyOn": "บอง",
-        "stickyKey": "ปุ่มบอง"
+        "stickyOn": "บอง"
       },
       "variants": {
         "title": "ตัวแปร",
@@ -2877,7 +3114,14 @@
         "weightAriaLabel": "น้ำหนักตัวแปร {{index}}",
         "weightPlaceholder": "น้ำหนัก",
         "removeTitle": "ลบตัวแปร {{index}}",
-        "add": "เพิ่มตัวแปร"
+        "add": "เพิ่มตัวแปร",
+        "columns": {
+          "label": "ป้ายชื่อ",
+          "router": "Router",
+          "weight": "น้ำหนัก"
+        },
+        "empty": "ยังไม่มีตัวเลือก",
+        "remove": "ลบตัวแปร"
       },
       "judge": {
         "title": "ผู้พิพากษา",
@@ -3119,7 +3363,8 @@
         "guardrail": "ป้องกัน",
         "judge": "ผู้พิพากษา",
         "compaction": "การบีบอัด",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "การเติมเต็ม",
@@ -3169,7 +3414,8 @@
         "next": "ถัดไป",
         "pageOf": "หน้า {{page}} ของ {{totalPages}}",
         "totalRecords": "({{count}} เรกคอร์ดทั้งหมด)"
-      }
+      },
+      "mcpNote": "การเรียก MCP ไม่มีโทเค็นหรือค่าใช้จ่าย: ยอดรวมและกราฟครอบคลุมเฉพาะการเรียกโมเดล"
     },
     "record": {
       "back": "กลับ",
@@ -3247,9 +3493,9 @@
       "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "สำเร็จ",
+      "error": "ข้อผิดพลาด",
+      "blocked": "ถูกบล็อก",
       "timeout": "Timeout",
       "budget_exceeded": "เกินงบประมาณ"
     },
@@ -3267,7 +3513,10 @@
       "uncorrelatedHint": "เหตุการณ์นี้ไม่มี trace id ดังนั้นจะแสดงแยกเดี่ยวและจะไม่ถูกรวมกับคำขออื่น",
       "unknownCost": "ค่าใช้จ่ายไม่ทราบ",
       "noRouter": "ไม่มี router",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "เกตเวย์",
+      "anonymous": "ไม่ระบุตัวตน",
+      "byUser": "โทเค็นส่วนตัว"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3302,7 +3551,8 @@
     "subtitle": "ทดสอบรุ่น เปรียบเทียบการตอบ และบันทึกพรีเซ็ตพรอมต์",
     "mode": {
       "single": "ผู้ชม",
-      "compare": "เปรียบเทียบ"
+      "compare": "เปรียบเทียบ",
+      "label": "โหมดการดู"
     },
     "token": {
       "label": "โทเค็น:",
@@ -3375,7 +3625,11 @@
       "guardrailTokensTitle": "โทเค็นผู้พิพากษาป้องกัน",
       "stop": "หยุด",
       "inputPlaceholder": "ส่งข้อความเดียวกันไปยังรุ่นทั้งสอง..."
-    }
+    },
+    "send": "ส่ง",
+    "showKey": "แสดงคีย์",
+    "hideKey": "ซ่อนคีย์",
+    "messageLabel": "ข้อความ"
   },
   "help": {
     "title": "ช่วยเหลือและการสนับสนุน",
@@ -3540,9 +3794,9 @@
       "experimentsManage": "การทดลอง - จัดการ",
       "traceCapture": "เนื้อหา Trace – เปิดใช้งานและลบ",
       "traceRead": "เนื้อหา Trace – ดู",
-      "mcpgwRead": "MCP servers – Read",
-      "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools",
+      "mcpgwRead": "MCP servers – อ่าน",
+      "mcpgwManage": "MCP servers – จัดการ",
+      "mcpgwUse": "MCP gateway – ใช้เครื่องมือ",
       "spendGroupsRead": "กลุ่มการใช้จ่าย – อ่าน",
       "spendGroupsManage": "กลุ่มการใช้จ่าย – จัดการ"
     },
@@ -3856,7 +4110,6 @@
     "intro": {
       "what": "กำหนดว่าจะเรียกโมเดลที่เลือกอย่างไร: ความพยายาม จำนวนโทเคนเอาต์พุตสูงสุด และความยาวคำตอบ ตามคำขอ"
     },
-    "tierRange": {},
     "preview": {
       "title": "ตัวอย่าง",
       "tokens": "โทเคนนำเข้าของคำขอตัวอย่าง",
@@ -3906,7 +4159,6 @@
     "outputThresholdUnused": "ไม่ได้ใช้",
     "outputThresholdsHint": "ไม่จำเป็น พวกนี้นับโทเคนเอาต์พุตที่ไคลเอนต์ขอ (จำนวนโทเคนสูงสุด): ระดับที่สูงกว่าระหว่างอินพุตและเอาต์พุตจะถูกใช้ ปล่อยว่างเพื่อให้นับเฉพาะโทเคนนำเข้าเท่านั้น",
     "valuesCombined": "ค่าที่ถูกรวมจากนโยบาย",
-    "hint": "ให้ Router ตั้งค่าระดับความพยายาม จำนวนโทเค็นสูงสุด และความละเอียดสำหรับแต่ละคำขอ ตามความซับซ้อนที่ประเมินไว้ ปิดโดยค่าเริ่มต้น: เมื่อปิด การเรียกต้นทางจะไม่ถูกเปลี่ยนแปลง",
     "apply": {
       "title": "การตั้งค่าที่จะนำไปใช้",
       "intro": "เลือกสิ่งที่ router ตั้งค่าในแต่ละการเรียก ส่วนที่เหลือจะไม่ถูกแตะต้อง",
@@ -3928,7 +4180,8 @@
       "thresholds": "เกณฑ์โทเคน",
       "output": "ขีดจำกัดโทเคนเอาต์พุต",
       "client": "ค่าที่ไคลเอนต์ส่งมาแล้ว"
-    }
+    },
+    "hint": "ให้ Router ตั้งค่าระดับความพยายาม จำนวนโทเค็นสูงสุด และความละเอียดสำหรับแต่ละคำขอ ตามความซับซ้อนที่ประเมินไว้ ปิดโดยค่าเริ่มต้น: เมื่อปิด การเรียกต้นทางจะไม่ถูกเปลี่ยนแปลง"
   },
   "privacy": {
     "title": "ความเป็นส่วนตัว",
@@ -4004,7 +4257,7 @@
       "fromProfile": "จากโปรไฟล์",
       "fromProfileHint": "โปรไฟล์ที่ผูก \"{{label}}\" เพิ่มข้อกำหนดเหล่านี้ ซึ่งจะถูกรวมกับข้อกำหนดของ Router โดยใช้เงื่อนไขที่เข้มงวดที่สุด",
       "mergeNote": "ข้อกำหนดของ Router และโปรไฟล์ที่ผูกถูกผสานรวม; ใช้เงื่อนไขที่เข้มงวดที่สุด",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "จุดหมายปลายทางที่ไม่ตรงกับข้อกำหนดทุกข้อจะไม่ได้รับคำขอใดๆ หากไม่มีจุดหมายปลายทางใดมีสิทธิ์ Router จะตอบทุกคำขอด้วยข้อผิดพลาด (503) โปรดตรวจสอบสิทธิ์ด้านล่างก่อนบันทึก"
     },
     "eligibility": {
       "title": "ความเหมาะสมของปลายทาง",
@@ -4027,16 +4280,18 @@
         "routing-llm": "Routing LLM",
         "guardrail": "ระบบป้องกัน",
         "semantic-intent": "ความหมายตามเจตนา",
-        "call-config": "การตั้งค่าการเรียก"
+        "call-config": "การตั้งค่าการเรียก",
+        "decision-policy": "นโยบายการตัดสินใจ",
+        "ranking-decision": "การจัดอันดับด้วยโมเดลตัดสินใจ"
       },
       "passthrough": "การส่งต่อแบบ Passthrough ไม่มีสิทธิ์ใช้งานเมื่อมีข้อกำหนดด้านความเป็นส่วนตัว: เพราะใช้ข้อมูลรับรองของลูกค้าเอง Routerly จึงไม่สามารถรู้แผน, ภูมิภาค หรือการเก็บข้อมูลได้ แบบจำลองของเราเตอร์นี้เท่านั้นที่มีสิทธิ์",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "แต่ละจุดหมายปลายทางถูกตรวจสอบกับข้อกำหนดข้างต้นโดยใช้ข้อมูลความเป็นส่วนตัวที่ประกาศไว้ในการเชื่อมต่อหรือโมเดล ข้อมูลที่ไม่ทราบจะไม่เคยตรงกับข้อกำหนด",
+      "blockingTitle": "ไม่มีจุดหมายปลายทางใดที่มีสิทธิ์",
+      "blocking": "เมื่อบันทึกเช่นนี้ Router จะปฏิเสธคำขอทุกคำขอด้วยข้อผิดพลาด (503) โปรดระบุข้อมูลที่ขาดหายบนจุดหมายปลายทางด้านล่างหรือผ่อนปรนข้อกำหนด",
+      "summary": "{{eligible}} จาก {{total}} จุดหมายปลายทางได้รับคำขอ",
+      "otherExcluded": "{{count}} จุดหมายปลายทางที่ถูกตัดสิทธิ์ด้วยบทบาทอื่น (routing, guardrail, semantic intent) จะสูญเสียเพียงหน้าที่นั้นเท่านั้น",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "ระบุข้อมูล"
     },
     "reason": {
       "retention_unknown": "ไม่ทราบระยะเวลาการเก็บข้อมูล",
@@ -4091,33 +4346,32 @@
   },
   "mcpServers": {
     "title": "MCP servers",
-    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
-    "add": "Add MCP server",
-    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
-    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
-    "noPermission": "You do not have permission to see MCP servers.",
+    "add": "เพิ่ม MCP server",
+    "empty": "ยังไม่มี MCP server เพิ่มเซิร์ฟเวอร์เพื่อให้ลูกค้าสามารถใช้เครื่องมือผ่าน Routerly ได้",
+    "readOnly": "สามารถดูได้แต่ไม่สามารถแก้ไข ต้องใช้สิทธิ์ mcpgw:manage",
+    "noPermission": "คุณไม่มีสิทธิ์ดู MCP server",
     "edit": "Edit",
     "view": "ดู",
     "delete": "Delete",
     "save": "Save",
     "saving": "Saving…",
     "close": "Close",
-    "enable": "Turn on",
-    "disable": "Turn off",
-    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
-    "toolsOn": "{{on}} of {{total}} on",
-    "notDiscovered": "Tools not discovered yet",
-    "noLimit": "No limit",
+    "enable": "เปิดการใช้งาน",
+    "disable": "ปิดการใช้งาน",
+    "confirmDelete": "ต้องการลบ MCP server \"{{name}}\" หรือไม่? ลูกค้าจะไม่สามารถใช้เครื่องมือของเซิร์ฟเวอร์นี้ได้ทันที",
+    "toolsOn": "เปิดแล้ว {{on}} จาก {{total}}",
+    "notDiscovered": "ยังไม่ได้ค้นหาเครื่องมือ",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Calls limit"
+      "address": "ที่อยู่"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "ในเครื่อง"
     },
     "scope": {
       "off": "Off",
@@ -4125,37 +4379,222 @@
       "write": "Write"
     },
     "errors": {
-      "loadFailed": "Could not load the MCP servers.",
-      "saveFailed": "Could not save the MCP server.",
-      "deleteFailed": "Could not remove the MCP server.",
-      "discoverFailed": "The server could not be reached."
+      "loadFailed": "ไม่สามารถโหลด MCP server ได้",
+      "saveFailed": "ไม่สามารถบันทึก MCP server ได้",
+      "deleteFailed": "ไม่สามารถลบ MCP server ได้",
+      "discoverFailed": "ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้",
+      "mcp_stdio_unsupported_platform": "เซิร์ฟเวอร์ในเครื่องใช้งานบน Windows ไม่ได้",
+      "envName": "ชื่อไม่ถูกต้อง: ตัวอักษร ตัวเลข และ _ และห้ามขึ้นต้นด้วยตัวเลข",
+      "headerName": "ชื่อไม่ถูกต้อง: ตัวอักษร ตัวเลข และขีดกลางเท่านั้น"
     },
     "form": {
-      "titleNew": "Add MCP server",
+      "titleNew": "เพิ่ม MCP server",
       "titleEdit": "MCP server: {{name}}",
       "label": "Name",
       "id": "Identifier",
-      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "idHint": "ใช้อักษรตัวพิมพ์เล็ก ตัวเลข และขีดกลางเท่านั้น สร้างแล้วแก้ไม่ได้; จะเป็นคำนำหน้าชื่อเครื่องมือ",
       "url": "URL (Streamable HTTP)",
-      "allowPrivate": "Allow private network",
-      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
-      "headers": "Headers sent to the server",
-      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
-      "timeout": "Timeout (seconds)",
-      "limits": "Calls limit",
-      "enabled": "Server on",
+      "headers": "Headers ที่ส่งไปยังเซิร์ฟเวอร์",
+      "headersHint": "ใช้สำหรับการยืนยันตัวตน ค่าเหล่านี้จะถูกเข้ารหัสและไม่แสดงอีกครั้ง; เว้นว่างหากต้องการคงค่าเดิมไว้",
+      "timeout": "หมดเวลา (วินาที)",
+      "limits": "ขีดจำกัดการเรียกใช้งาน",
+      "enabled": "เซิร์ฟเวอร์เปิดใช้งาน",
       "tools": "Tools",
-      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
-      "discover": "Discover tools",
-      "discovering": "Asking the server…",
-      "noTools": "The server offers no tools.",
-      "toolAccess": "Access to {{name}}",
-      "missingUpstream": "no longer offered by the server",
-      "back": "กลับไปที่เซิร์ฟเวอร์ MCP"
+      "toolsHint": "เครื่องมือจะไม่เปิดจนกว่าคุณจะเปิดใช้งานเอง กำกับ Write ให้เครื่องมือที่แก้ไขข้อมูล; การใช้งานจะถูกบันทึกตรวจสอบ",
+      "discover": "ค้นหาเครื่องมือ",
+      "discovering": "กำลังติดต่อกับเซิร์ฟเวอร์…",
+      "noTools": "เซิร์ฟเวอร์นี้ไม่มีเครื่องมือ",
+      "toolAccess": "สิทธิ์เข้าถึง {{name}}",
+      "missingUpstream": "ไม่มีในเซิร์ฟเวอร์นี้อีกต่อไป",
+      "back": "กลับไปที่เซิร์ฟเวอร์ MCP",
+      "urlHint": "อนุญาตที่อยู่ทุกประเภท: LAN, localhost และ link-local เฉพาะผู้ดูแลเซิร์ฟเวอร์เท่านั้นที่ตั้งค่า URL ได้ ไม่ใช่ไคลเอนต์",
+      "noHeaders": "ไม่มี headers.",
+      "timeoutHint": "การเรียกที่ใช้เวลานานกว่าจะถูกตัดและบันทึกเป็นข้อผิดพลาด.",
+      "maxResponse": "ขีดจำกัดการตอบกลับ (KB)",
+      "maxResponseHint": "คำตอบจากเซิร์ฟเวอร์ที่ยาวกว่าจะถูกปฏิเสธ.",
+      "test": "ทดสอบการเชื่อมต่อ",
+      "testing": "กำลังทดสอบ...",
+      "testOk": "การเชื่อมต่อใช้งานได้ เครื่องมือที่มี: {{count}}.",
+      "command": "คำสั่ง",
+      "commandChanged": "คำสั่งเปลี่ยนแล้ว: บันทึก แล้วเรียกใช้ \"ค้นหาเครื่องมือ\" อีกครั้ง",
+      "envHint": "ค่าจะถูกเก็บแบบเข้ารหัสและไม่แสดงอีก เว้นค่าว่างไว้เพื่อคงค่าเดิม",
+      "envName": "ชื่อตัวแปร",
+      "envValue": "ค่าตัวแปร",
+      "noEnv": "ไม่มีตัวแปรสภาพแวดล้อม",
+      "commandHint": "โปรแกรมที่จะเรียกใช้บนเครื่อง Routerly เช่น npx, node หรือ uvx",
+      "args": "อาร์กิวเมนต์",
+      "argsHint": "หนึ่งช่องต่อหนึ่งอาร์กิวเมนต์ บันทึกตามที่เขียนทุกประการ (รวมช่องว่างและการขึ้นบรรทัดใหม่) ใส่ความลับในตัวแปรสภาพแวดล้อม: อาร์กิวเมนต์ยังมองเห็นได้",
+      "addEnv": "เพิ่มตัวแปร",
+      "addArg": "เพิ่มอาร์กิวเมนต์",
+      "argN": "อาร์กิวเมนต์ {{n}}",
+      "noArgs": "ไม่มีอาร์กิวเมนต์"
+    },
+    "fromCatalog": "จากแคตตาล็อก: {{name}}",
+    "sections": {
+      "general": "ทั่วไป",
+      "headers": "ส่วนหัว",
+      "tools": "เครื่องมือ",
+      "oauth": "ลงชื่อเข้าใช้ด้วย OAuth",
+      "env": "ตัวแปรสภาพแวดล้อม"
+    },
+    "catalog": {
+      "title": "แคตตาล็อก",
+      "subtitle": "เริ่มจากเซิร์ฟเวอร์ MCP ที่รู้จัก หรือป้อนของคุณเอง.",
+      "desc": "เลือกเซิร์ฟเวอร์: ชื่อ ที่อยู่ headers และเครื่องมือที่แนะนำจะถูกเติมให้ คุณสามารถเพิ่มรายการเดียวกันซ้ำได้หลายครั้ง เช่น ด้วยคีย์ที่ต่างกัน.",
+      "verified": "ยืนยันเมื่อ {{date}}",
+      "custom": "เซิร์ฟเวอร์อื่น",
+      "customHint": "ป้อนที่อยู่ด้วยตัวเอง.",
+      "propose": "จะแสดงเฉพาะรายการที่เข้าถึงและทดสอบแล้วเท่านั้น หากต้องการเสนอรายการอื่น ให้เปิด issue ในโปรเจกต์.",
+      "applySuggested": "เปิดเครื่องมือที่แนะนำ",
+      "stdio": "คำสั่งในเครื่อง (stdio)",
+      "stdioHint": "โปรแกรมที่ Routerly เริ่มทำงานบนเครื่องของตัวเอง"
+    },
+    "intro": "เซิร์ฟเวอร์ MCP ที่ Routerly นำเครื่องมือมาให้ไคลเอนต์ของคุณใช้",
+    "oauth": {
+      "intro": "สำหรับเซิร์ฟเวอร์ที่ขอให้คุณลงชื่อเข้าใช้แทนการส่งคีย์ใน header",
+      "use": "ใช้ OAuth",
+      "status": {
+        "not_connected": "ยังไม่ได้เชื่อมต่อ",
+        "connected": "เชื่อมต่อแล้ว",
+        "reauth_required": "ต้องอนุญาตอีกครั้ง"
+      },
+      "authorizedBy": "ได้รับอนุญาตโดย {{email}} เมื่อ {{date}}",
+      "expires": "โทเค็นหมดอายุ {{date}}",
+      "sharedAccount": "ไคลเอนต์เกตเวย์ทุกตัวจะดำเนินการกับเซิร์ฟเวอร์นี้ด้วยบัญชีที่อนุญาต",
+      "authorize": "อนุญาต",
+      "reauthorize": "อนุญาตอีกครั้ง",
+      "disconnect": "ตัดการเชื่อมต่อ",
+      "saveFirst": "บันทึกเซิร์ฟเวอร์ก่อน",
+      "confirmDisconnect": "ตัดการเชื่อมต่อ \"{{name}}\" หรือไม่? ไคลเอนต์เกตเวย์จะไม่สามารถเรียกเครื่องมือของเซิร์ฟเวอร์นี้ได้จนกว่าจะมีผู้ได้รับอนุญาตอีกครั้ง",
+      "notRevoked": "ตัดการเชื่อมต่อที่นี่แล้ว แต่ผู้ให้บริการไม่ได้ยืนยันการเพิกถอน: โปรดลบ Routerly ออกจากบัญชีของคุณที่นั่นด้วย",
+      "connected": "เซิร์ฟเวอร์ได้รับอนุญาตแล้ว ตอนนี้คุณสามารถค้นหาเครื่องมือของเซิร์ฟเวอร์ได้",
+      "publicUrlWarning": "URL สาธารณะของ Routerly ชี้ไปที่ localhost: หลังจากลงชื่อเข้าใช้ เบราว์เซอร์ของคุณจะไม่กลับมาที่นี่ ตั้งค่า URL สาธารณะในการตั้งค่า",
+      "clientId": "Client ID",
+      "clientIdHint": "เว้นว่างไว้: Routerly จะลงทะเบียนตัวเอง",
+      "clientSecret": "Client secret",
+      "secretKept": "บันทึกแล้ว: เว้นว่างไว้เพื่อเก็บค่าเดิม",
+      "removeSecret": "ลบ secret ที่บันทึกไว้",
+      "scope": "ขอบเขต",
+      "scopeHint": "เว้นว่างไว้เพื่อขอตามที่เซิร์ฟเวอร์ประกาศ",
+      "redirectUri": "Redirect URI",
+      "redirectUriHint": "กรอกที่นี่เมื่อคุณสร้างไคลเอนต์ด้วยตัวเอง",
+      "errors": {
+        "required": "อนุญาตเซิร์ฟเวอร์ก่อน",
+        "startFailed": "ไม่สามารถเริ่มการอนุญาตได้",
+        "clientRequired": "เซิร์ฟเวอร์นี้ไม่ลงทะเบียนไคลเอนต์: สร้างไคลเอนต์ OAuth ที่ผู้ให้บริการและกรอก client ID ในการตั้งค่าขั้นสูง",
+        "state_invalid": "ไม่รู้จักหรือหมดอายุการพยายามอนุญาตนี้ เริ่มใหม่",
+        "access_denied": "การอนุญาตถูกปฏิเสธ",
+        "forbidden": "คุณไม่มีสิทธิ์อนุญาตเซิร์ฟเวอร์ MCP อีกต่อไป",
+        "server_not_found": "เซิร์ฟเวอร์ถูกลบหรือเปลี่ยนแปลงในระหว่างนั้น โปรดเริ่มใหม่",
+        "exchange_failed": "ผู้ให้บริการปฏิเสธการอนุญาต เริ่มใหม่",
+        "discoveryFailed": "ไม่พบการลงชื่อเข้าใช้ OAuth ของเซิร์ฟเวอร์นี้ ตรวจสอบ URL และตรวจว่าเซิร์ฟเวอร์เข้าถึงได้และใช้ OAuth"
+      },
+      "dropped": "การอนุญาตถูกนำออกเพราะการตั้งค่าเซิร์ฟเวอร์เปลี่ยน โปรดอนุญาตอีกครั้ง"
+    },
+    "security": {
+      "stdioRisk": "เซิร์ฟเวอร์นี้เป็นโปรแกรมที่ทำงานบนเครื่อง Routerly ด้วยผู้ใช้เดียวกับบริการ จึงอ่านและเปลี่ยนแปลงทุกอย่างที่ผู้ใช้นั้นทำได้"
+    }
+  },
+  "mcpGateway": {
+    "title": "เกตเวย์ MCP",
+    "tabs": {
+      "gateways": "Server",
+      "servers": "บริการ MCP"
+    },
+    "columns": {
+      "name": "เกตเวย์",
+      "endpoint": "เอ็นด์พอยต์",
+      "access": "การเข้าถึง",
+      "state": "สถานะ",
+      "exposes": "เผยแพร่",
+      "secrets": "ความลับ"
+    },
+    "access": {
+      "secrets": "ต้องใช้ความลับ",
+      "open": "เปิด",
+      "desc": "ใครสามารถเรียกเกตเวย์นี้ได้ ความลับเป็นข้อมูลรับรองสำหรับลูกค้า MCP แยกจากโทเค็นส่วนบุคคลของผู้ใช้.",
+      "secretsHint": "ลูกค้าต้องส่งความลับหนึ่งรายการของเกตเวย์ โทเค็นส่วนบุคคลที่มีสิทธิ์ mcpgw:use ก็ใช้ได้.",
+      "openWarning": "การเข้าถึงแบบเปิด: ผู้ใดก็ตามที่เข้าถึงเอ็นด์พอยต์นี้ได้จะสามารถเรียกใช้เครื่องมือที่เผยไว้ได้โดยไม่ต้องมีข้อมูลรับรอง การเรียกจะถูกบันทึกเป็นนิรนาม เซิร์ฟเวอร์บน LAN หรือ localhost ของคุณจะสามารถเข้าถึงได้ผ่านเกตเวย์นี้.",
+      "confirmOpen": "ต้องการเปลี่ยนเกตเวย์นี้เป็นแบบเปิดหรือไม่? ใครก็ตามที่เข้าถึงเอ็นด์พอยต์นี้ได้จะสามารถเรียกเครื่องมือที่เผยไว้ได้โดยไม่ต้องใช้ข้อมูลรับรอง และการเรียกจะถูกบันทึกเป็นนิรนาม.",
+      "confirmOpenButton": "ตั้งเป็นแบบเปิด"
+    },
+    "gateways": {
+      "intro": "เอนด์พอยต์ที่ให้บริการเครื่องมือ MCP แก่ไคลเอนต์ของคุณ",
+      "add": "เพิ่มเกตเวย์",
+      "empty": "ยังไม่มีเกตเวย์ เพิ่มเซิร์ฟเวอร์ที่เชื่อมต่อก่อน แล้วสร้างเกตเวย์เพื่อเสนอเครื่องมือให้ลูกค้า MCP.",
+      "exposesCount": "เครื่องมือ: {{tools}} · เซิร์ฟเวอร์: {{servers}}",
+      "noSecretsNeeded": "ไม่จำเป็น",
+      "confirmDelete": "ลบเกตเวย์ \"{{name}}\" หรือไม่? ความลับของเกตเวย์นั้นจะหยุดใช้งานทันที."
+    },
+    "sections": {
+      "general": "ทั่วไป",
+      "access": "การเข้าถึง",
+      "exposure": "เครื่องมือที่เปิดเผย",
+      "secrets": "ความลับ",
+      "connect": "เชื่อมต่อไคลเอนต์"
+    },
+    "form": {
+      "back": "กลับไปที่ MCP Gateway",
+      "titleNew": "เพิ่มเกตเวย์",
+      "titleEdit": "เกตเวย์: {{name}}",
+      "subtitle": "จุดเชื่อมต่อที่ไคลเอนต์ใช้ และเครื่องมือที่ให้บริการ",
+      "idHint": "ตัวอักษรเล็ก ตัวเลข และขีดกลาง กำหนดค่าไม่ได้หลังจากสร้างแล้ว; เป็นส่วนหนึ่งของที่อยู่จุดสิ้นสุด",
+      "enabled": "เปิดใช้งานเกตเวย์",
+      "exposureDesc": "เลือกเครื่องมือที่เกตเวย์นี้ให้บริการ—เลือกได้เฉพาะเครื่องมือที่เปิดอยู่บนเซิร์ฟเวอร์; หากเซิร์ฟเวอร์ปิดเครื่องมือภายหลัง เครื่องมือนั้นจะหายจากเกตเวย์",
+      "noServers": "ยังไม่มีเซิร์ฟเวอร์ที่เชื่อมต่อ",
+      "toolOff": "ปิดที่เซิร์ฟเวอร์"
+    },
+    "secrets": {
+      "add": "เพิ่มความลับ",
+      "desc": "แต่ละไคลเอนต์จะมีความลับของตัวเอง แสดงให้เห็นเพียงครั้งเดียว เก็บเป็นแฮชเท่านั้น และสามารถเพิกถอนแยกได้: คำขอถัดไปที่ใช้ความลับนั้นจะถูกปฏิเสธ",
+      "openNote": "เกตเวย์นี้เปิด: ไม่ต้องใช้ความลับ ความลับที่มีอยู่ยังระบุตัวผู้เรียกในบันทึกการเรียกได้",
+      "empty": "ยังไม่มีความลับ หากไม่มี ไคลเอนต์จะไม่สามารถเรียกใช้เกตเวย์นี้ได้",
+      "name": "ชื่อ",
+      "value": "ค่า",
+      "created": "สร้างเมื่อ",
+      "expires": "หมดอายุ",
+      "lastUsed": "ใช้งานครั้งล่าสุด",
+      "never": "ไม่มีกำหนด",
+      "neverUsed": "ไม่เคยใช้งาน",
+      "expired": "หมดอายุ",
+      "expiresIn": "เหลือ {{days}} วัน",
+      "scoped": "จำกัด ({{count}})",
+      "wholeGateway": "ทั้งเกตเวย์",
+      "revoke": "เพิกถอน",
+      "confirmRevoke": "เพิกถอนความลับ \"{{name}}\" หรือไม่? ไคลเอนต์ที่ใช้ความลับนี้จะถูกปฏิเสธในการร้องขอครั้งถัดไป",
+      "back": "กลับไปที่เกตเวย์",
+      "newTitle": "เพิ่มความลับ",
+      "newSubtitle": "ข้อมูลรับรองสำหรับไคลเอนต์ MCP ของเกตเวย์ \"{{name}}\"",
+      "namePlaceholder": "เช่น Claude Desktop ของ Anna",
+      "nameHint": "ชื่อที่แสดงในบันทึกการเรียก ไม่จำเป็นต้องเป็นเอกลักษณ์",
+      "expiryHint": "เว้นว่างไว้หากต้องการให้ความลับไม่หมดอายุ",
+      "narrow": "จำกัดความลับให้ใช้กับเครื่องมือบางตัว",
+      "noTools": "เกตเวย์ยังไม่มีเครื่องมือให้บริการ",
+      "limitsHint": "นับเฉพาะสำหรับความลับนี้เท่านั้น",
+      "create": "สร้างความลับ",
+      "shownOnce": "คัดลอกความลับตอนนี้ จะไม่ถูกแสดงอีก: จะเก็บเพียงแฮชเท่านั้น ดังนั้นหากสูญหายจะต้องถูกแทนที่",
+      "done": "เสร็จแล้ว",
+      "scopeColumn": "ขอบเขต",
+      "limitsColumn": "ขีดจำกัด (ใช้ไป)",
+      "noLimits": "ไม่มีขีดจำกัด",
+      "edit": "แก้ไข",
+      "editTitle": "ความลับ: {{name}}",
+      "editSubtitle": "ข้อมูลรับรอง {{snippet}}… ของเกตเวย์ \"{{name}}\" ไม่สามารถแสดงหรือเปลี่ยนแปลงค่าได้",
+      "notFound": "ไม่พบความลับ"
+    },
+    "connect": {
+      "desc": "ชี้ไคลเอนต์ MCP ไปยังปลายทาง และส่งความลับในหัวข้อ Authorization. ลองทดสอบก่อนกับเซิร์ฟเวอร์ตัวอย่าง (ดูคู่มือ).",
+      "endpoint": "ปลายทาง",
+      "config": "การตั้งค่าไคลเอนต์",
+      "configHint": "สำหรับไคลเอนต์ที่ระบุเซิร์ฟเวอร์ระยะไกลพร้อม headers (Cursor, Claude Desktop ผ่าน mcp-remote และอื่นๆ).",
+      "curl": "ทดสอบด่วนด้วย curl",
+      "placeholder": "<ซีเคร็ตของคุณ>"
+    },
+    "errors": {
+      "loadFailed": "ไม่สามารถโหลดเกตเวย์ MCP ได้",
+      "saveFailed": "ไม่สามารถบันทึกเกตเวย์ MCP ได้",
+      "deleteFailed": "ไม่สามารถลบเกตเวย์ MCP ได้",
+      "revokeFailed": "ไม่สามารถเพิกถอนความลับได้"
     }
   },
   "spendGroups": {
@@ -4174,8 +4613,6 @@
       },
       "noRouters": "ไม่มี router",
       "noLimits": "ไม่มีขีดจำกัด: กลุ่มนี้ไม่บล็อกอะไร",
-      "used": "ใช้งานแล้ว: {{used}}",
-      "reached": "ถึงขีดจำกัดแล้ว",
       "edit": "แก้ไข",
       "delete": "ลบ",
       "deleteConfirm": "ลบกลุ่มการใช้จ่าย \"{{name}}\"? router ในกลุ่มนี้จะไม่ถูกจำกัดโดยมันอีกต่อไป",
@@ -4223,5 +4660,8 @@
     "noneVerified": "แคตตาล็อกนี้ไม่มีโมเดลที่ผ่านการตรวจสอบ: ไม่มีการเสนอโมเดลใด ๆ แต่ยังเพิ่มโมเดลจากรายการที่ผู้ให้บริการเสนอเองได้",
     "propose": "เสนอโมเดล",
     "syncNotVerified": "โมเดลในแคตตาล็อก {{count}} รายการยังไม่ผ่านการตรวจสอบและไม่ได้ถูกเสนอ"
+  },
+  "apiErrors": {
+    "model_not_selectable": "โมเดลเหล่านี้รับทราฟฟิกไม่ได้: {{models}} โปรดเปิดใช้ในหน้าโมเดลหรือเลือกโมเดลอื่น"
   }
 }

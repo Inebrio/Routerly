@@ -36,13 +36,18 @@ Each catalog file is timestamped as an immutable snapshot (format: `providers/pr
 
 The catalog proposes and imports only **verified** models (ROUT-870), in every repository, the default one and custom ones. A model is verified when a real call answered on the endpoint of its type (chat, embeddings or decision), the type is confirmed, and its input/output prices match the provider's official price list. The record is `verified: { at: "<date>", how: ["call", "type", "price"] }`.
 
-- **Where the record comes from.** A catalog file can carry it on each model (see *Custom catalog* below). For the default catalog, until the published Routerly-Providers file carries it, the product ships a registry (`packages/service/src/modules/catalog/verified.json`) with what the check measured: type, prices, the official price list URL and the date. The registry stamps an entry only when the entry has the same type and the same prices; if the published file changes a price, the model becomes unverified by itself. A record in the catalog file wins over the registry. The registry applies only to the default catalog: a custom repository with the same model id does not inherit it.
-- **Removed models.** The registry also lists the models the provider no longer serves (`removed`: the real call answered "model not found" **and** the provider's own model list does not contain it). They disappear from the default catalog; models already imported from them are flagged unavailable by the sync.
+- **Where the record comes from.** The catalog file carries it on each model (see *Custom catalog* below). The default catalog (Routerly-Providers) is verified once a day before it is published; an entry added in any other way has no record, and is not proposed until the daily check confirms it. The product ships no registry of its own.
+- **Built-in entries.** Providers the shared catalog cannot list yet (TypeSafe AI) are built into the service; their models carry the record themselves (`typesafe/jev-latest`: verified on 2026-11-25 with a real decision call and the price of https://docs.typesafe.ai/models).
+- **Removed models.** The daily check takes the models the provider no longer serves out of the default catalog before it is published (the real call answered "model not found" **and** the provider's own model list does not contain it). Models already imported from them are flagged unavailable by the sync.
 - **What is not proposed.** Unverified models are not proposed as new by catalog sync (the sync summary counts them: `notVerified`), are not listed by `GET /api/models/catalog`, `GET /api/connections/:id/catalog`, `routerly model discover` or `routerly connections catalog`, and `models/import` answers `not_verified` for them. The catalog gives them no price or context either: an unverified model added by hand needs its price entered. Models already imported keep being tracked, but an unverified entry never overwrites them.
 - **Models the check cannot test** (Responses-only `-pro`/`codex`, realtime, audio, image) are never verified and never removed (`not_testable:<kind>`). Providers without a key for the check have no verified model yet.
-- **Which providers are checked.** The shipped registry covers `openai`, `anthropic` and `deepseek`. `gemini`, `groq`, `cerebras`, `mistral`, `cohere`, `together`, `fireworks`, `xai` and `perplexity` need only an API key and stay unverified until the check runs with one. `azure-openai`, `bedrock` and `vertex` are not covered: they need a cloud account, a region or project and, on Azure, a deployment name chosen by the operator, so the default catalog never marks them verified. Add their models by hand.
+- **Which providers are checked.** The daily check calls a provider only when it has a key for it.
+  - With a key today: `openai`, `anthropic` and `deepseek`. Only the models whose type and price are confirmed are proposed.
+  - Only a key is missing: `gemini`, `groq`, `cerebras`, `mistral`, `cohere`, `together`, `fireworks`, `xai` and `perplexity`. They stay unverified until the check runs with one (add the provider and its key file to `--credentials`, see *Repeat the check*).
+  - Built into the service, with their own record: `typesafe` and `omniroute`. The OmniRoute aliases are virtual routing models: they have no price and no context window.
+  - Not checked: `azure-openai`, `bedrock` and `vertex` need a cloud account, a region or project and, on Azure, a deployment name chosen by the operator. `anthropic-oauth` and `openai-oauth` sign in with OAuth, not with an API key. `ollama` serves the models installed on your machine. `custom` is your own endpoint. The default catalog never marks their models verified: add them by hand.
 - **Where it is said.** The dashboard (Import from the catalog, connection page, sync result, Settings › Catalog) and the CLI (`model discover`, `connections catalog`, `connections sync`, `catalog status`) say the catalog lists only verified models, when it was last verified, how many models of each repository are verified, and link to propose another model (an issue on github.com/Inebrio/Routerly-Providers). A provider with no verified model points to the list the provider itself offers.
-- **Add models anyway.** Models the catalog does not propose can still be added from the provider's own list (connection page, **Add model**, `routerly connections models <connection>`).
+- **Add models anyway.** A model the catalog does not propose can still be added by hand: connection page, **Add model**, or `routerly model add --connection <connection>`, with the id the provider uses.
 
 #### Custom catalog
 
@@ -61,11 +66,29 @@ The check makes one real call per model (the same test as **Test** on a model), 
 ```bash
 npm run build --workspace=packages/service
 npm run verify:catalog --workspace=packages/service -- --catalog <providers.json> --credentials <provider-to-key-file.json> \
-  [--provider openai,anthropic] [--prices official-prices.json] [--registry packages/service/src/modules/catalog/verified.json] \
+  [--provider openai,anthropic] [--prices official-prices.json] [--registry verify-registry.json] \
   [--write catalog-to-publish.json] [--report report-prefix]
 ```
 
-`--credentials` maps a provider to a file holding its key (never printed). `--prices` takes facts read on the official lists, `{ provider: { model: { input, output, source: "<URL>", read: "<date>" } } }`; a model without a fact is `price_unchecked` and stays unverified. The report lists *no longer answers* (exit code 1), *to retry* (rate limit, network: the previous record stays), *removed*, *never verified* with the reason, and *verified*. A wrong key makes the provider "not verifiable today" and touches nothing. To check one more provider, save its key in a file readable only by you and add `"<provider>": "<path to the file>"` to the `--credentials` file. Two runs on the same day with the same results write the same registry.
+`--credentials` maps a provider to a file holding its key (never printed). `--prices` takes facts read on the official lists, `{ provider: { model: { input, output, source: "<URL>", read: "<date>" } } }`. `--registry` is the file of past results; a missing file is empty.
+
+Rules (a stamp in the `--write` catalog comes only from the resulting registry; any `verified` in the input is dropped):
+
+| Result for a model | Stamp | Report |
+|---|---|---|
+| Call works, type matches, price read in the last 7 days | new, dated today | Verified |
+| Price missing or older than 7 days | none | Prezzo non più confermato (never verified: `price_unchecked`) |
+| Type differs, not a chat model, needs audio, unsupported parameter | none | Non risponde più if it was verified |
+| Model not offered (404) | model removed from the catalog | Non risponde più if it was verified |
+| Cannot be tested (realtime, audio, responses-only) | none | Non provabile col test |
+| Rate limit, unreachable, upstream error | previous stamp kept up to 7 days | Da riprovare, then Timbro scaduto |
+| Key rejected for one model, accepted for others | none | Accesso negato dall'account |
+| Key rejected and nothing answers, or key missing for a provider that had one | previous stamps kept up to 7 days | Chiave non valida o assente |
+| No key ever | none | Provider non verificabili oggi |
+
+Exit code: `0` ok, `1` a verified model stopped answering, `3` a key problem or an expired stamp (wins over `1`), `2` the script failed. `--report <prefix>` writes `<prefix>.md` and `<prefix>.json` in every case. Two runs on the same day with the same results write the same files.
+
+The daily run that publishes the default catalog applies this check before it publishes: it publishes with exit code 0, 1 or 3 and stops with 2.
 
 ### Caching and Refresh
 

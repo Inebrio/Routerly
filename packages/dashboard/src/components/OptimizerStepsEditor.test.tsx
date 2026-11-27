@@ -53,6 +53,7 @@ describe('OptimizerStepsEditor', () => {
 
   it('renders the threshold control inside the row body, not a side column', () => {
     render(<OptimizerStepsEditor rows={rows} setRows={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Advanced settings' }));
     const input = screen.getByLabelText('Recent turns to keep');
     const body = document.querySelector('[data-testid="optimizer-row-body-ccr"]');
     expect(body).toContainElement(input as HTMLElement);
@@ -114,13 +115,13 @@ describe('OptimizerStepsEditor — llmlingua-2 checkpoints', () => {
   it('keeps the step disabled until a checkpoint is downloaded', async () => {
     render(<OptimizerStepsEditor rows={llmRows} setRows={vi.fn()} />);
     await waitFor(() => expect(screen.getByRole('button', { name: /download/i })).toBeInTheDocument());
-    expect(screen.getByRole('checkbox')).toBeDisabled();
+    expect(screen.getByRole('switch')).toBeDisabled();
   });
 
   it('enables the step once a checkpoint is on the host', async () => {
     mockGetModel.mockResolvedValue({ runtimeInstalled: true, runtimeUsable: true, checkpoints: [{ ...checkpoint, state: 'ready' }] });
     render(<OptimizerStepsEditor rows={llmRows} setRows={vi.fn()} />);
-    await waitFor(() => expect(screen.getByRole('checkbox')).toBeEnabled());
+    await waitFor(() => expect(screen.getByRole('switch')).toBeEnabled());
     expect(screen.getByText('Downloaded')).toBeInTheDocument();
   });
 
@@ -203,7 +204,7 @@ describe('OptimizerStepsEditor — llmlingua-2 checkpoints', () => {
     render(<OptimizerStepsEditor rows={[{ id: 'llmlingua-2', enabled: true }]} setRows={vi.fn()} disabled />);
     await waitFor(() => expect(screen.getByText(/ERR_DLOPEN_FAILED/)).toBeInTheDocument());
     expect(screen.getByText(/native library cannot be loaded/i)).toBeInTheDocument();
-    expect(screen.getByRole('checkbox')).toBeDisabled();
+    expect(screen.getByRole('switch')).toBeDisabled();
     expect(screen.queryByRole('button', { name: /download/i })).not.toBeInTheDocument();
   });
 

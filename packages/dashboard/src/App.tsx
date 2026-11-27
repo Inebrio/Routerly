@@ -40,9 +40,13 @@ import { UsagePage } from './pages/UsagePage';
 import { UsageRecordPage } from './pages/UsageRecordPage';
 import { TestPage } from './pages/TestPage';
 import { SettingsPage } from './pages/SettingsPage';
-import { McpServersPage } from './pages/McpServersPage';
+import { McpPage, McpGuard } from './pages/McpPage';
 import { McpServerFormPage } from './pages/McpServerFormPage';
-import { SettingsGeneralTab, SettingsSecurityTab, SettingsAboutTab, SettingsIntegrationsTab, SettingsCatalogTab } from './pages/SettingsPage';
+import { McpGatewayFormPage } from './pages/McpGatewayFormPage';
+import { McpSecretNewPage } from './pages/McpSecretNewPage';
+import { IntegrationsPage } from './pages/IntegrationsPage';
+import { IntegrationFormPage } from './pages/IntegrationFormPage';
+import { SettingsGeneralTab, SettingsSecurityTab, SettingsAboutTab, SettingsCatalogTab } from './pages/SettingsPage';
 import { NotificationChannelListPage } from './pages/NotificationChannelListPage';
 import { NotificationChannelEditPage } from './pages/NotificationChannelEditPage';
 import { NotificationChannelCreatePage } from './pages/NotificationChannelCreatePage';
@@ -68,7 +72,7 @@ import { ExperimentConfigTab } from './pages/experiment/ExperimentConfigTab';
 import { ExperimentMetricsTab } from './pages/experiment/ExperimentMetricsTab';
 import { ExperimentTokenTab } from './pages/experiment/ExperimentTokenTab';
 
-import { LayoutDashboard, FolderOpen, BarChart2, FlaskConical, HelpCircle, Settings as SettingsIcon, UserCircle, LogOut, Sun, Moon, Monitor, PanelLeftClose, PanelLeftOpen, Cloud, Route, AppWindow, Split, Layers } from 'lucide-react';
+import { LayoutDashboard, FolderOpen, BarChart2, FlaskConical, HelpCircle, Settings as SettingsIcon, UserCircle, LogOut, Sun, Moon, Monitor, PanelLeftClose, PanelLeftOpen, Cloud, Route, AppWindow, Split, Layers, Plug } from 'lucide-react';
 import { Logo } from './components/Logo';
 import { ProfileNotificationBadge } from './components/NotificationBell';
 
@@ -174,6 +178,7 @@ function Sidebar({ collapsed, onToggle, version }: { collapsed: boolean; onToggl
     // One Provider entry: the Connections and Models tabs live inside it (ProvidersLayout).
     { to: can('connections:read') ? '/dashboard/connections' : '/dashboard/models', icon: <Cloud size={17} />, label: t('app.nav.providers'), alsoActive: ['/dashboard/connections', '/dashboard/models'] },
     { to: '/dashboard/routers', icon: <FolderOpen size={17} />, label: t('app.nav.routers') },
+    ...(can('mcpgw:read') ? [{ to: '/dashboard/mcp', icon: <Plug size={17} />, label: t('app.nav.mcp') }] : []),
     ...(can('spend-groups:read') ? [{ to: '/dashboard/spend-groups', icon: <Layers size={17} />, label: t('app.nav.spendGroups') }] : []),
     ...(experimentsEnabled ? [{ to: '/dashboard/experiments', icon: <Split size={17} />, label: t('app.nav.experiments') }] : []),
     ...(can('report:read') ? [{ to: '/dashboard/usage', icon: <BarChart2 size={17} />, label: t('app.nav.usage') }] : []),
@@ -571,6 +576,11 @@ function ProtectedShell() {
 }
 
 /** Checks setup status once on first load and redirects to /dashboard/setup if needed. */
+function McpLegacyServerRedirect() {
+  const { id = '' } = useParams<{ id: string }>();
+  return <Navigate to={`/dashboard/mcp/servers/${encodeURIComponent(id)}`} replace />;
+}
+
 function ProtectedLayout() {
   const { user, isLoading } = useAuth();
   const location = useLocation();
@@ -623,6 +633,20 @@ const router = createBrowserRouter([
           { path: 'connections/new', element: <ConnectionFormPage /> },
           { path: 'connections/:id', element: <ConnectionDetailPage /> },
           { path: 'connections/:id/edit', element: <ConnectionFormPage /> },
+          {
+            path: 'mcp',
+            element: <McpGuard />,
+            children: [
+              { index: true, element: <McpPage /> },
+              { path: 'servers', element: <McpPage /> },
+              { path: 'servers/new', element: <McpServerFormPage /> },
+              { path: 'servers/:id', element: <McpServerFormPage /> },
+              { path: 'gateways/new', element: <McpGatewayFormPage /> },
+              { path: 'gateways/:id', element: <McpGatewayFormPage /> },
+              { path: 'gateways/:id/secrets/new', element: <McpSecretNewPage /> },
+              { path: 'gateways/:id/secrets/:secretId', element: <McpSecretNewPage /> },
+            ],
+          },
           // Profiles live inside the Router section; the old top-level URLs keep working.
           { path: 'routers/profiles', element: <ProfilesPage /> },
           { path: 'routers/profiles/new', element: <ProfileFormPage /> },
@@ -732,10 +756,13 @@ const router = createBrowserRouter([
               { path: 'notifications', element: <NotificationChannelListPage /> },
               { path: 'notifications/new', element: <NotificationChannelCreatePage /> },
               { path: 'notifications/:id', element: <NotificationChannelEditPage /> },
-              { path: 'integrations', element: <SettingsIntegrationsTab /> },
-              { path: 'mcp-servers', element: <McpServersPage /> },
-              { path: 'mcp-servers/new', element: <McpServerFormPage /> },
-              { path: 'mcp-servers/:id', element: <McpServerFormPage /> },
+              { path: 'integrations', element: <IntegrationsPage /> },
+              { path: 'integrations/new', element: <IntegrationFormPage /> },
+              { path: 'integrations/:id', element: <IntegrationFormPage /> },
+              // MCP servers moved out of Settings into the MCP Gateway section (ROUT-588).
+              { path: 'mcp-servers', element: <Navigate to="/dashboard/mcp/servers" replace /> },
+              { path: 'mcp-servers/new', element: <Navigate to="/dashboard/mcp/servers/new" replace /> },
+              { path: 'mcp-servers/:id', element: <McpLegacyServerRedirect /> },
               { path: 'catalog', element: <SettingsCatalogTab /> },
               { path: 'users', element: <UsersPage /> },
               { path: 'users/:userId', element: <UserEditPage /> },

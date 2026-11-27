@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import { RANKING_ALGORITHMS, SELECTOR_TYPES } from '@routerly/shared';
-import { rankingDecisionError, rankingDecisionSchema } from './ranking-decision.js';
+import { RANKING_ALGORITHMS, SELECTOR_TYPES, ROUTING_POLICY_TYPES, windowPacingConfigIssues } from '@routerly/shared';
+import { decisionPolicyFields, rankingDecisionError, rankingDecisionSchema } from './ranking-decision.js';
 import type { RoutingProfile } from '@routerly/shared';
 import type { Permission, Profile, ProfileKind, RoutingPolicy } from '@routerly/shared';
 import { readConfig, writeConfig } from '../config/loader.js';
@@ -13,7 +13,8 @@ import { getBuiltin } from '../routing/profiles/presets.js';
 import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.js';
 import { privacyRequirementsSchema } from '../routing/privacy.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
-import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, contextPolicyConfigSchema } from './schemas.js';
+import { modelNotSelectableBody } from './model-refs.js';
+import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, contextPolicyConfigSchema, quotaReserveConfigSchema } from './schemas.js';
 
 // ── Route-local auth helpers (mirrors api.ts/connections.ts; no shared route-helper module exists) ──
 
@@ -40,12 +41,17 @@ function requirePerm(req: FastifyRequest, perm: Permission, reply: FastifyReply)
 // ── Zod schemas ────────────────────────────────────────────────────────────────
 
 const routingPolicySchema = z.object({
-  type: z.enum(['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'semantic-intent', 'model-preference', 'quota-first']),
+  type: z.enum(ROUTING_POLICY_TYPES),
   enabled: z.boolean(),
   config: z.any().optional(),
 }).superRefine((p, ctx) => {
-  if (p.type !== 'context' || p.config === undefined || p.config === null) return;
-  const r = contextPolicyConfigSchema.safeParse(p.config);
+  if (p.config === undefined || p.config === null) return;
+  if (p.type === 'window-pacing') {
+    windowPacingConfigIssues(p.config).forEach(i => ctx.addIssue({ code: 'custom', message: i.message, path: ['config', ...(i.path ? i.path.split(/[.[\]]+/).filter(Boolean).map(x => (/^\d+$/.test(x) ? Number(x) : x)) : [])] }));
+    return;
+  }
+  if (p.type !== 'context' && p.type !== 'quota-reserve') return;
+  const r = (p.type === 'context' ? contextPolicyConfigSchema : quotaReserveConfigSchema).safeParse(p.config);
   if (!r.success) r.error.issues.forEach(i => ctx.addIssue({ ...i, path: ['config', ...i.path] }));
 });
 /** Policy that expresses what each removed selector used to apply; named in the 400 so a client knows how to migrate. */
@@ -198,7 +204,22 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
     if (parsed.data.kind === 'routing') {
       const rankingError = await rankingDecisionError(parsed.data.rankingAlgorithm, parsed.data.rankingDecision);
       if (rankingError) return reply.status(400).send({ error: rankingError });
+      const decisionError = await decisionPolicyFields(parsed.data.policies);
+      if (decisionError) return reply.status(400).send(decisionError);
     }
+
+    // A copy saved from a form names its source: the models the source already holds are not new references.
+    const baseId = (req.body as { baseId?: unknown }).baseId;
+    let base: Profile | undefined;
+    if (baseId !== undefined) {
+      base = (await listProfiles(parsed.data.kind)).find(p => p.id === baseId);
+      if (!base) {
+        const message = `baseId must name an existing ${parsed.data.kind} profile`;
+        return reply.status(400).send({ error: 'validation_failed', message, fields: [{ path: 'baseId', message }] });
+      }
+    }
+    const notSelectable = await modelNotSelectableBody(parsed.data, base);
+    if (notSelectable) return reply.status(400).send(notSelectable);
 
     // `callConfig: null` means "none": the key is never stored.
     const { callConfig: createCallConfig, privacyRequirements: createPrivacy, ...createRest } = parsed.data as typeof parsed.data & { callConfig?: unknown; privacyRequirements?: unknown };
@@ -255,6 +276,8 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
       const next = { ...(current as RoutingProfile), ...(parsed.data as Partial<RoutingProfile>) };
       const rankingError = await rankingDecisionError(next.rankingAlgorithm, next.rankingDecision);
       if (rankingError) return reply.status(400).send({ error: rankingError });
+      const decisionError = await decisionPolicyFields((parsed.data as { policies?: RoutingPolicy[] }).policies, current.policies);
+      if (decisionError) return reply.status(400).send(decisionError);
     }
 
     if (current.kind === 'security' && (parsed.data as { guardrails?: unknown }).guardrails) {
@@ -264,6 +287,9 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
       );
       if (modelsError) return reply.status(400).send({ error: modelsError });
     }
+
+    const notSelectable = await modelNotSelectableBody(parsed.data, current);
+    if (notSelectable) return reply.status(400).send(notSelectable);
 
     // The schema for this kind already rejected every field that does not belong
     // to it, so the parsed body can be merged as-is.

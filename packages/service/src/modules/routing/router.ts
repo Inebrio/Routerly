@@ -1,4 +1,4 @@
-import { DEFAULT_RANKING_ALGORITHM, callConfigInactiveReason, isDecisionModel, PASSTHROUGH_MODEL_ID, type ChatCompletionRequest, type FallbackStrategyType, type ModelConfig, type RouterConfig, type RouterToken, type ResilienceStore, type RankingAlgorithmId, type RoutingCandidate, type RoutingProfile, type PrivacyRequirements, type PrivacyReason } from '@routerly/shared';
+import { DEFAULT_RANKING_ALGORITHM, callConfigInactiveReason, isDecisionModel, isEmbeddingModel, PASSTHROUGH_MODEL_ID, type ChatCompletionRequest, type FallbackStrategyType, type ModelConfig, type RouterConfig, type RouterToken, type ResilienceStore, type RankingAlgorithmId, type RoutingCandidate, type RoutingProfile, type PrivacyRequirements, type PrivacyReason } from '@routerly/shared';
 import { listEffectiveModels } from '../provider/list-effective.js';
 import { isAllowed, getViolatedLimits } from '../budget/budget.js';
 import type { LimitSnapshot } from '../budget/budget.js';
@@ -13,21 +13,24 @@ import { capabilityPolicy } from './policies/capability.js';
 import { rateLimitPolicy } from './policies/rate-limit.js';
 import { fairnessPolicy } from './policies/fairness.js';
 import { budgetRemainingPolicy } from './policies/budget-remaining.js';
+import { windowPacingPolicy } from './policies/window-pacing.js';
 import { semanticIntentPolicy } from './policies/semantic-intent.js';
 import { modelPreferencePolicy } from './policies/model-preference.js';
 import { quotaFirstPolicy } from './policies/quota-first.js';
-import type { PolicyFn } from './policies/types.js';
+import { quotaReservePolicy } from './policies/quota-reserve.js';
+import { decisionPolicy } from './policies/decision.js';
+import type { PolicyFn, PolicyRoutingEntry } from './policies/types.js';
 import type { TraceEntry } from '@routerly/shared';
 import type { TracePanel } from '../trace/store.js';
 import { CUSTOM_PROFILE_ID, resolveRoutingProfile } from './profiles/store.js';
 import { evaluatePrivacy, isActive, mergeRequirements } from './privacy.js';
-import { RANKING_MAP, resolveRankingAlgorithm } from './ranking/index.js';
+import { RANKING_MAP, resolveRankingAlgorithm, weightedPolicyMean } from './ranking/index.js';
 import { isToolLoopContinuation, recallToolLoopModel } from './routingMemoryStore.js';
 import { callConfigTraceDetails, pickCallConfig, type CallDecision } from './call-config.js';
 import { decideCallConfig } from './call-config-policies.js';
 
-/** Extra fields a policy puts on a routing entry that the trace shows as they are (quota-reserve: source, stale, window, extra cost; quota-first: quota_state, remaining, limit, resetsAt). */
-const POLICY_EXTRA_KEYS = ['quota_source', 'stale', 'window', 'remainingPercent', 'reservePercent', 'priority', 'demoted', 'quotaCostPerMillion', 'payPerUseCostPerMillion', 'extraCostPerMillion', 'quota_state', 'remaining', 'limit', 'resetsAt'] as const;
+/** Extra fields a policy puts on a routing entry that the trace shows as they are (decision: score, confidence; quota-reserve: source, stale, window, extra cost; quota-first: quota_state, remaining, limit, resetsAt). */
+const POLICY_EXTRA_KEYS = ['quota_source', 'stale', 'window', 'remainingPercent', 'reservePercent', 'priority', 'demoted', 'quotaCostPerMillion', 'payPerUseCostPerMillion', 'extraCostPerMillion', 'quota_state', 'remaining', 'limit', 'resetsAt', 'score', 'confidence'] as const;
 function policyExtras(e: Record<string, unknown>): Record<string, unknown> {
   return Object.fromEntries(POLICY_EXTRA_KEYS.filter(k => k in e).map(k => [k, e[k]]));
 }
@@ -61,9 +64,12 @@ const POLICY_MAP: Record<string, PolicyFn> = {
   'rate-limit': rateLimitPolicy,
   fairness: fairnessPolicy,
   'budget-remaining': budgetRemainingPolicy,
+  'window-pacing': windowPacingPolicy,
   'semantic-intent': semanticIntentPolicy,
   'model-preference': modelPreferencePolicy,
   'quota-first': quotaFirstPolicy,
+  'quota-reserve': quotaReservePolicy,
+  decision: decisionPolicy,
 };
 
 /**
@@ -75,7 +81,7 @@ const POLICY_MAP: Record<string, PolicyFn> = {
 export interface ScoringResult {
   scoringCandidates: CandidateModel[];
   rankingAlgorithm: RankingAlgorithmId;
-  successfulResults: { type: string; weight: number; routing: { model: string; point: number; priceUnknown?: boolean }[] }[];
+  successfulResults: { type: string; weight: number; routing: { model: string; point: number; priceUnknown?: boolean; detail?: Record<string, string | number | boolean> }[]; unscored?: { model: string; reason: string }[] }[];
   scoringIds: Set<string>;
   policyExcludes: Set<string>;
   /** Candidates moved last by policies (model id -> policy types); never removed, excludes win. */
@@ -134,7 +140,7 @@ export async function scoreCandidates(
         return null;
       }
       // An embedding model is kept in the router for /v1/embeddings clients: it never serves chat.
-      if (model.capabilities?.embedding === true) {
+      if (isEmbeddingModel(model)) {
         embeddingModelIds.push(ref.modelId);
         return null;
       }
@@ -163,11 +169,13 @@ export async function scoreCandidates(
     throw new Error(`no_models_available: router has no resolvable models (referenced: [${router.models.map(m => m.modelId).join(', ')}])`);
   }
 
-  // ── Modello richiesto (honorRequestedModel) ───────────────────────────────
-  // Opt-in per router: il nome scelto dal client (picker) e' servito cosi' com'e', senza
-  // lasciare la scelta alle policy. Un nome che non e' un modello del router e' un errore.
+  // ── Modello richiesto (model-preference required) ────────────────────────
+  // Opt-in della policy model-preference abilitata con config.required: il nome scelto dal client (picker)
+  // e' servito cosi' com'e', senza lasciare la scelta alle policy. Un nome che non e' un modello del router e' un errore.
   // Message prefix `model_not_available` is pattern-matched by routing/index.ts.
-  if (router.honorRequestedModel && router.kind !== 'passthrough' && request.model && request.model !== 'routerly/ada') {
+  const clientModelRequired = enabledPolicies.some(p => p.type === 'model-preference' && p.config?.required === true)
+    && router.kind !== 'passthrough' && !!request.model && request.model !== 'routerly/ada';
+  if (clientModelRequired) {
     const wanted = candidates.filter(c => c.model.id === request.model);
     if (wanted.length === 0) throw new Error(`model_not_available: ${request.model}`);
     candidates = wanted;
@@ -294,7 +302,8 @@ export async function scoreCandidates(
   }
 
   // ── Bypass diretto se rimane un solo candidato valido ────────────────────
-  if (pinned || validCandidates.length === 1) {
+  // Modello imposto dalla policy: nessuna policy gira, la trace dice perche'.
+  if (clientModelRequired || pinned || validCandidates.length === 1) {
      
     const only = pinned ?? validCandidates[0]!;
     log?.info(
@@ -307,7 +316,7 @@ export async function scoreCandidates(
       : [];
     const bypassEntry = te('router-response', 'router:result', {
       final: [singleResult, ...fallbacks].map(r => ({ model: r.model, weight: r.weight, hasPrompt: !!r.prompt })),
-      note: pinned ? 'tool_loop_model_kept' : 'single_candidate_bypass',
+      note: clientModelRequired ? 'client_model_required' : pinned ? 'tool_loop_model_kept' : 'single_candidate_bypass',
     });
     emit?.(bypassEntry);
     const bypass: RouteResult = {
@@ -360,22 +369,27 @@ export async function scoreCandidates(
   const compactorActive = router.compactor !== undefined && router.compactor !== null
     && router.compactor.mode !== 'never' && router.compactor.policies.some(p => p.enabled);
 
+  // The decision policy's own entries (calls, outcome, abstention reason) also go in the returned trace, so
+  // route preview and simulation show them, not only the live stream of a real request.
+  const decisionEntries: TraceEntry[] = [];
+  const emitDecision = (entry: TraceEntry): void => { decisionEntries.push(entry); emit?.(entry); };
+
   // ── Esegue le policy in parallelo ─────────────────────────────────────────
   const policyResults = await Promise.all(
     policiesWithWeight.map(async ({ type, weight, config }) => {
       const fn = POLICY_MAP[type];
       if (!fn) {
         log?.info({ type }, 'routing: unknown policy type, skipping');
-        return { type, weight, routing: [] as { model: string; point: number; priceUnknown?: boolean }[], excludes: [] as string[], demotes: [] as string[], failed: true, error: 'unknown policy type' };
+        return { type, weight, routing: [] as PolicyRoutingEntry[], excludes: [] as string[], yielding: false, unscored: [] as { model: string; reason: string }[], demotes: [] as string[], failed: true, error: 'unknown policy type' };
       }
       try {
-        const out = await fn({ request, candidates: validCandidates, config, compactorActive, ...(log !== undefined ? { log } : {}), ...(emit !== undefined ? { emit } : {}), routerId: router.id, ...(token !== undefined ? { token } : {}), ...(traceId !== undefined ? { traceId } : {}), ...(conversationId !== undefined ? { conversationId } : {}), ...(isActive(privacyRequirements) ? { privacy: privacyRequirements } : {}) });
-        return { type, weight, routing: out.routing, excludes: out.excludes ?? [], demotes: out.demotes ?? [], failed: false, error: undefined as string | undefined };
+        const out = await fn({ request, candidates: validCandidates, config, compactorActive, ...(log !== undefined ? { log } : {}), ...(type === 'decision' ? { emit: emitDecision } : emit !== undefined ? { emit } : {}), routerId: router.id, ...(token !== undefined ? { token } : {}), ...(traceId !== undefined ? { traceId } : {}), ...(conversationId !== undefined ? { conversationId } : {}), ...(isActive(privacyRequirements) ? { privacy: privacyRequirements } : {}) });
+        return { type, weight, routing: out.routing, excludes: out.excludes ?? [], yielding: out.yieldingExcludes === true, unscored: out.unscored ?? [], demotes: out.demotes ?? [], failed: false, error: undefined as string | undefined };
       } catch (err) {
         const errMsg = err instanceof Error ? err.message : String(err);
         log?.info({ type, err: errMsg }, 'routing: policy failed');
         emit?.(te('router-response', `policy:error:${type}`, { type, error: errMsg }));
-        return { type, weight, routing: [] as { model: string; point: number; priceUnknown?: boolean }[], excludes: [] as string[], demotes: [] as string[], failed: true, error: errMsg };
+        return { type, weight, routing: [] as PolicyRoutingEntry[], excludes: [] as string[], yielding: false, unscored: [] as { model: string; reason: string }[], demotes: [] as string[], failed: true, error: errMsg };
       }
     }),
   );
@@ -403,7 +417,9 @@ export async function scoreCandidates(
           contribution: +((typeof e.point === 'number' && !isNaN(e.point) ? e.point : 0.5) * r.weight).toFixed(4),
           ...(e.priceUnknown === true ? { priceUnknown: true } : {}),
           ...policyExtras(e),
+          ...(e.detail ? { detail: e.detail } : {}),
         })),
+        ...(r.unscored.length > 0 ? { unscored: r.unscored } : {}),
         ...(r.excludes.length > 0 ? { excludes: r.excludes } : {}),
         ...(r.demotes.length > 0 ? { demotes: r.demotes } : {}),
       }));
@@ -413,12 +429,25 @@ export async function scoreCandidates(
   // ── Fase 1: raccolta esclusioni hard ──────────────────────────────────────
   const policyExcludes = new Set<string>();
   const excludeReasons = new Map<string, string[]>();
-  for (const r of policyResults) {
-    for (const id of r.excludes) {
+  const addExcludes = (type: string, ids: string[]): void => {
+    for (const id of ids) {
       policyExcludes.add(id);
       if (!excludeReasons.has(id)) excludeReasons.set(id, []);
-      excludeReasons.get(id)!.push(r.type);
+      excludeReasons.get(id)!.push(type);
     }
+  };
+  for (const r of policyResults) if (!r.yielding) addExcludes(r.type, r.excludes);
+  // Yielding excludes (ROUT-895) apply only while some candidate survives them; otherwise they are ignored, said in the trace.
+  const yieldEntries: TraceEntry[] = [];
+  for (const r of policyResults) {
+    if (!r.yielding || r.excludes.length === 0) continue;
+    if (validCandidates.some(c => !policyExcludes.has(c.model.id) && !r.excludes.includes(c.model.id))) {
+      addExcludes(r.type, r.excludes);
+      continue;
+    }
+    const entry = te('router-response', 'router:excludes-ignored', { policy: r.type, models: r.excludes, reason: 'would_exclude_all' });
+    yieldEntries.push(entry);
+    emit?.(entry);
   }
 
   if (policyExcludes.size > 0) {
@@ -462,6 +491,8 @@ export async function scoreCandidates(
     intakeEntry,
     policiesEntry,
     profileEntry,
+    ...decisionEntries,
+    ...yieldEntries,
     ...successfulResults.map(r =>
       te('router-response', `policy:result:${r.type}`, {
         type: r.type,
@@ -474,7 +505,9 @@ export async function scoreCandidates(
             contribution: +(e.point * r.weight).toFixed(4),
             ...(e.priceUnknown === true ? { priceUnknown: true } : {}),
             ...policyExtras(e),
+            ...(e.detail ? { detail: e.detail } : {}),
           })),
+        ...(r.unscored?.some(u => scoringIds.has(u.model)) ? { unscored: r.unscored.filter(u => scoringIds.has(u.model)) } : {}),
       })
     ),
   ];
@@ -536,7 +569,9 @@ export async function routeRequest(
   if (sc.bypass) return withCallConfig(sc.bypass);
   const { scoringCandidates, rankingAlgorithm, successfulResults, scoringIds, policyExcludes, demoteReasons, excludeReasons, failedPolicies, trace: preTrace } = sc;
 
-  const rank = (cands: typeof scoringCandidates) => RANKING_MAP[rankingAlgorithm]({
+  // The decision model (if any) is asked once, on the non-demoted group; the demoted are last-resort
+  // fallbacks ranked with the deterministic default algorithm (no second model call).
+  const rank = (cands: typeof scoringCandidates, algorithm: typeof rankingAlgorithm, withDecision: boolean) => RANKING_MAP[algorithm]({
     scoringCandidates: cands,
     successfulResults,
     selector: profile.selector,
@@ -544,18 +579,24 @@ export async function routeRequest(
       routerId: router.id,
       ...(conversationId !== undefined ? { conversationId } : {}),
     },
-    ...(profile.rankingDecision ? { decision: profile.rankingDecision } : {}),
+    ...(withDecision && profile.rankingDecision ? { decision: profile.rankingDecision } : {}),
     env: { request, router, ...(token ? { token } : {}), ...(traceId ? { traceId } : {}), ...(emit ? { emit } : {}), ...(log ? { log } : {}), ...(privacyExtra ? { privacy: privacyExtra } : {}) },
   });
   // Demoted models are ranked apart and placed after the others: the winner is chosen among the
   // non-demoted ones, the demoted stay as the last fallbacks (all demoted = normal ranking).
   const kept = scoringCandidates.filter(c => !demoteReasons.has(c.model.id));
   const demotedCands = scoringCandidates.filter(c => demoteReasons.has(c.model.id));
-  const first = await rank(kept.length > 0 ? kept : scoringCandidates);
-  const last = kept.length > 0 && demotedCands.length > 0 ? await rank(demotedCands) : undefined;
+  const first = await rank(kept.length > 0 ? kept : scoringCandidates, rankingAlgorithm, true);
+  const last = kept.length > 0 && demotedCands.length > 0 ? await rank(demotedCands, DEFAULT_RANKING_ALGORITHM, false) : undefined;
   const finalCandidates = last ? [...first.models, ...last.models] : first.models;
-  const scored = last ? [...first.scored, ...last.scored] : first.scored;
-  const abstained = first.abstained;
+  // Shown scores after a split: ranked alone, a group of one model makes every policy abstain (0.5 each),
+  // so the recap uses the weighted mean over all candidates; a decision-model answer keeps its own scores.
+  const all = last ? weightedPolicyMean(scoringCandidates.map(c => c.model.id), successfulResults) : undefined;
+  const decided = !!first.decision && !first.decision.defaultApplied;
+  const withAllMean = (list: typeof first.scored) => list.map(s => ({ ...s, score: +(all!.scores.get(s.model) ?? s.score).toFixed(4) }));
+  const scored = last ? [...(decided ? first.scored : withAllMean(first.scored)), ...withAllMean(last.scored)] : first.scored;
+  // Same reason for the abstained list: a policy is abstained only when it cannot tell any candidate apart.
+  const abstained = all && !decided ? all.abstained : first.abstained;
   const rankingDecision = first.decision;
 
   if (abstained.length > 0) {
@@ -564,8 +605,9 @@ export async function routeRequest(
   }
 
   const TIED_TOLERANCE = 0.0001;
-  const topScore = Math.max(0, ...scored.map(c => c.score));
-  const tiedWinners = scored.filter(c => Math.abs(c.score - topScore) < TIED_TOLERANCE);
+  // A tie is among the winner's group only: a demoted model is never tied with the winner.
+  const topScore = Math.max(0, ...first.scored.map(c => c.score));
+  const tiedWinners = first.scored.filter(c => Math.abs(c.score - topScore) < TIED_TOLERANCE);
   const hasTie = tiedWinners.length > 1;
 
   log?.info(

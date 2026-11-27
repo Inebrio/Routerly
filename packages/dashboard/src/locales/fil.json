@@ -31,7 +31,8 @@
       "connectApp": "Ikonekta ang app",
       "help": "Tulong",
       "signOut": "Mag-sign Out",
-      "spendGroups": "Mga pangkat sa paggastos"
+      "spendGroups": "Mga pangkat sa paggastos",
+      "mcp": "MCP Gateway"
     },
     "banner": {
       "permissionWarning": "Ang ilang mga configuration files ay may permissive access ({{files}}). Ang startup at mga requests ay patuloy na gumagana. Ayusin ito mula sa Mga Setting → Seguridad, o mula sa host filesystem kung convenient.",
@@ -50,7 +51,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "Maaari mo itong tingnan ngunit hindi mababago: nangangailangan ito ng {{permission}} na pahintulot.",
     "time": {
       "secondsAgo": "{{count}} segundo ang nakalipas",
       "secondsAgo_other": "{{count}} segundo ang nakalipas",
@@ -130,14 +131,21 @@
         "period": "Panahon",
         "rolling": "Rolling"
       },
+      "errors": {
+        "value": "Maglagay ng numerong mas malaki sa 0, o alisin ang limitasyon.",
+        "amount": "Maglagay ng buong numerong mas malaki sa 0."
+      },
       "fmt": {
         "requests": "{{value}} na request",
         "inputTokens": "{{value}} input token",
         "outputTokens": "{{value}} output token",
         "totalTokens": "{{value}} kabuuang tokens",
-        "everyRolling": "{{metric}} bawat {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} bawat {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "nagamit: {{used}}",
+      "reached": "Naabot na ang limitasyon",
+      "resets": "mag-reset sa {{date}}"
     },
     "savings": {
       "title": "Ang naitipid ng routing",
@@ -176,9 +184,20 @@
       "thisStepRunsOn": "Tumatakbo ang hakbang na ito sa",
       "defaultCheckpoint": "Default na checkpoint",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+        "notInstalled": "Hindi naka-install ang opsyonal na @huggingface/transformers dependency sa service host. Hindi magagamit ang hakbang na ito hanggang mai-install ito at ma-restart ang serbisyo.",
+        "loadFailed": "Naka-install ang opsyonal na dependency, ngunit hindi ma-load ang native library nito sa service host (halimbawa, glibc-only binary sa Alpine image). Hindi magagamit ang hakbang na ito sa host na ito."
+      },
+      "checkpointAria": "LLMLingua-2 checkpoint",
+      "checkpointsNote": "Mga checkpoint sa host ng serbisyo. Sila ay pinagsasaluhan: bawat router na pumipili ay gumagamit ng parehong pag-download.",
+      "defaultBadge": "default",
+      "download": "I-download",
+      "downloadingLabel": "Dina-download ang {{label}}",
+      "needsCheckpoint": "Mag-download ng checkpoint sa ibaba upang paganahin ang hakbang na ito",
+      "noneInstalled": "Walang naka-install na mga optimizer.",
+      "notDownloaded": "Ang {{label}} ay hindi na-download, kaya ang hakbang na ito ay nilalaktawan sa bawat kahilingan. I-download ito, o pumili ng isa na na-download na.",
+      "progressOf": "{{loaded}} ng {{total}} MB",
+      "retry": "Subukang muli",
+      "startFailed": "Nabigong simulan ang pag-download"
     },
     "routingPolicies": {
       "title": "Mga Patakaran sa Routing",
@@ -209,6 +228,7 @@
         "llm": "Patakaran sa AI Routing",
         "rate-limit": "Patakaran sa Rate Limit",
         "budget-remaining": "Patakaran sa Natitirang Budget",
+        "window-pacing": "Patakaran sa Window Pacing",
         "semantic-intent": "Patakaran sa Semantic Intent",
         "health": "Patakaran sa Kalusugan",
         "context": "Patakaran sa Konteksto",
@@ -217,7 +237,9 @@
         "fairness": "Patakaran sa Patas na Pamamaraan",
         "cheapest": "Patakaran sa Pinakamurang",
         "model-preference": "Patakaran sa Kagustuhan ng Model",
-        "quota-first": "Patakarang quota-first"
+        "quota-first": "Patakarang quota-first",
+        "decision": "Patakaran sa pagpapasya",
+        "quota-reserve": "Patakaran ng Quota Reserve"
       },
       "descriptions": {
         "context": "Nagtatakda ng score sa mga model batay sa available na context window. Nagbibigay ng 0 sa mga model kung mas maliit ang context window kaysa sa tinatayang haba ng request, iniiwasan ang truncation errors.",
@@ -229,9 +251,12 @@
         "rate-limit": "Pinaparusahan ang mga model na may mataas na kamakailang dalas ng tawag upang bawasan ang panganib ng pag-abot sa rate limit ng provider (HTTP 429). Sinusuportahan ang isang naikonfigureng hard threshold na pumipwersa sa score na 0.",
         "fairness": "Pantay-pantay na ipinamamahagi ang trapiko sa pamamagitan ng pagparusa sa mga model na nakatanggap ng mas maraming matagumpay na tawag kamakailan. Kumikilos bilang soft round-robin upang maiwasan ang konsentrasyon ng load sa isang model.",
         "budget-remaining": "Nagtatakda ng score sa mga model batay sa natitirang budget headroom sa lahat ng nakakonfigureng limitasyon. Pinapaboran ang mga model na may mas maraming espasyo bago maabot ang kanilang threshold, kusang ipinamamahagi ang pagkonsumo.",
+        "window-pacing": "Pinapabagal ang paggamit ng quota windows ng provider (session, araw, linggo, buwan): inuuna ang mga modelo na ang window ay mas mababa sa inaasahang bilis, lalo na bago mag-reset, at iniiwasan ang mga nangunguna rito. Ginagamit ang totoong quota ng provider kapag available; kung walang datos, neutral ang iskor.",
         "semantic-intent": "Iniuri ang request ayon sa semantikong intent gamit ang embeddings, pagkatapos ay ipinipigil ang pool ng kandidato sa mga model na naka-map sa intent na iyon. Ang tiwalang tugma ay hard-filter sa pool; ang malabong tugma ay pinagsasama ang top-2 pools; ang hindi kilalang request ay pinapasa lahat ng kandidato.",
         "model-preference": "Kapag humingi ang client ng partikular na model (hindi routerly/ada), nagbibigay ng naikonfigureng bonus score sa model na iyon. Kapag walang preference na naipahayag, hindi kumikilos ang patakaran. Ang posisyon sa listahan ay kontrolado kung gaano ito bumibigat laban sa iba pang patakaran.",
-        "quota-first": "Mas pinipili ang mga modelong may natitira pang libreng quota ang koneksyon. Kapag naubos, makakakuha ang modelo ng base score o susubukan lang bilang huling opsyon."
+        "quota-first": "Mas pinipili ang mga modelong may natitira pang libreng quota ang koneksyon. Kapag naubos, makakakuha ang modelo ng base score o susubukan lang bilang huling opsyon.",
+        "decision": "Sinusuri ng modelong pangdesisyon ang bawat kandidato para sa kahilingan. Kung hindi ito sigurado o hindi sumagot, hindi makikialam ang patakaran.",
+        "quota-reserve": "Inilalaan ang huling bahagi ng quota ng provider para sa mga priority router. Kapag bumaba sa reserba, sinusubukan muna ng ibang router ang mga modelong pay-per-use at saka lang ang modelong may quota; hindi kailanman inaalis ang modelo at walang request na hinaharang."
       },
       "selectModel": "Piliin ang model",
       "context": {
@@ -243,8 +268,33 @@
         "scoreInvalid": "Dapat nasa pagitan ng 0 at 1 ang iskor ng pag-compact."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "Malapit sa limitasyon mula sa (ginamit na bahagi 0–1)",
+        "penalty": "Parusa malapit sa limitasyon (0–1)"
+      },
+      "windowPacing": {
+        "gain": "Tapang",
+        "nearReset": "Malapit na mag-reset sa ibaba (time share 0–1)",
+        "nearResetBoost": "Pagsulong kapag malapit nang mag-reset",
+        "minElapsed": "Laktawan ang simula ng window (bahagi ng oras 0–0.5)",
+        "kinds": "Mga window na isinasaalang-alang",
+        "kindsPlaceholder": "Sesyon, araw, linggo at buwan",
+        "kind": {
+          "session": "Sesyon",
+          "daily": "Araw",
+          "weekly": "Linggo",
+          "monthly": "Buwan",
+          "rolling": "Rolling (haba sa pangalan ng window)"
+        },
+        "errors": {
+          "invalid": "Hindi wasto ang mga setting ng window pacing.",
+          "outOfRange": "{{field}} ay dapat nasa pagitan ng {{min}} at {{max}}.",
+          "notANumber": "{{field}} ay dapat isang numero.",
+          "unknownKey": "Hindi kilalang setting “{{key}}”.",
+          "invalidKind": "Hindi wasto ang uri ng window.",
+          "duplicateKind": "Nabanggit nang dalawang beses ang isang uri ng window.",
+          "emptyKinds": "Pumili ng hindi bababa sa isang uri ng window.",
+          "notAnObject": "Ang mga setting ay dapat isang object."
+        }
       },
       "settings": {
         "fallbackModelIds": "Mga fallback model",
@@ -259,15 +309,45 @@
         "minSamples": "Pinakamababang sample",
         "pseudoCounts": "Mga pseudo-count",
         "yes": "oo",
-        "no": "hindi"
+        "no": "hindi",
+        "mode": "Mode",
+        "modeModels": "Mga modelo",
+        "modeIntents": "Mga intent",
+        "model": "Modelo",
+        "timeoutMs": "Maghintay nang hindi hihigit (ms)",
+        "minConfidence": "Pinakamababang kumpiyansa",
+        "reservePercent": "Reserba (% ng quota)"
       },
       "quotaFirst": {
         "onExhausted": "Kapag naubos ang libreng quota",
         "onExhaustedHint": "Kapag naubos na ang libreng quota, susubukan lang ang modelo kung walang ibang available.",
         "exclude": "Gamitin lang bilang huling opsyon",
-        "base": "Base score",
-        "baseScore": "Base score (0–1)"
-      }
+        "base": "Pangunahing puntos",
+        "baseScore": "Pangunahing puntos (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Kapag pumili ng modelo ang client",
+        "prefer": "Unahin ito",
+        "only": "Iyon lang ang gamitin",
+        "preferHint": "May bonus ang modelong iyon; puwede pa ring pumili ng iba ang ibang patakaran.",
+        "onlyHint": "Ang modelong iyon lang ang sasagot at walang ibang patakarang tatakbo; 404 ang pangalang wala sa router.",
+        "requiredSetting": "Modelo lang ng client"
+      },
+      "ambiguityMarginHint": "Minimum na pagitan sa pagitan ng pinakamataas at pangalawang pinakamahusay na intensyon. Kung mas maliit ang margin, ang klasipikasyon ay \"ambiguous\" at pinagsasama ang candidate pools ng parehong intensyon.",
+      "autoPlaceholder": "auto",
+      "confidenceThresholdHint": "Minimum na iskor ng cosine similarity upang ituring na valid ang isang klasipikasyon. Sa ilalim nito, ang resulta ay \"unknown\" at walang pag-filter ang inilalapat.",
+      "examplesCount": "Mga halimbawa: {{n}}",
+      "includeReasonHint": "Kung pinagana, nagdaragdag ang routing model ng maikling paliwanag para sa bawat iskor. Kapaki-pakinabang sa pag-debug ngunit nagpapataas ng mga output token.",
+      "intentNamesHint": "Ang mga pangalan ay awtomatikong ninemormalisa (hal. \"Customer Support\" ay nagiging customer_support).",
+      "intentsHint": "Bawat intensyon ay nag-grupo ng mga halimbawa ng mga pahayag na kumakatawan sa isang kategorya ng mga kahilingan. Kapag mas malapit ang mensahe ng user sa mga halimbawa ng intensyon, mas mataas ang iskor nito.",
+      "maxCompletionTokensHint": "Nililimitahan ang mga output token ng routing model. Iwanang walang laman upang gamitin ang default ng provider.",
+      "maxPromptCharsHint": "Nililimitahan ang laki ng routing prompt. Pinananatili muna ang user request (ang huling bahagi nito, walang mga block ng system-reminder); ang system prompt ay nakakakuha ng natira. Iwanang walang laman para walang limitasyon.",
+      "memoryHint": "Kung pinagana, ang huling N na mga mensahe mula sa kasaysayan ng pag-uusap ay isinasama sa routing prompt upang bigyan ang AI router ng karagdagang konteksto.",
+      "moreExamples": "Ipakita pa ang {{n}}",
+      "noExamples": "Walang mga halimbawa pa. Magdagdag ng mga kinatawang parirala sa ibaba.",
+      "noPolicies": "Walang na-configure na routing policies.",
+      "nonePlaceholder": "wala",
+      "thinkingHint": "Kung pinagana at sinusuportahan ito ng routing model, ginagamit ang pinalawig na pag-iisip para sa mas tumpak na mga desisyon sa routing. Malaki ang pagtaas sa latency nito."
     },
     "securityRules": {
       "applyTo": "Ilapat sa",
@@ -306,11 +386,39 @@
       "injectionWarningBody": "Isa o higit pang rule ang nagtuturok ng kanilang tagubilin sa system prompt ng papalabas na request, kaya binago ang payload na ipinapadala sa provider. Walang karagdagang model call ang gagawin at walang hinaharang; ang naghahatid na model ang mismong nagpapatupad ng tagubilin.",
       "streamingDisabledWarningTitle": "Naka-disable ang streaming para sa router na ito",
       "streamingDisabledWarningBody": "Isa o higit pang rule ang nakakonfigure upang hadlangan ang mga response (target: response o pareho). Dahil kailangang suriin nang buo ang buong response bago gumawa ng desisyon sa pagharang, hinahawakan ng Routerly ang response sa kabuuan bago ito ibalik sa client. Hindi available ang streaming habang aktibo ang isang rule na humaharang sa response; makakatanggap ang mga client ng kumpletong response nang sabay-sabay sa halip na paunti-unti.",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiMode": "Paraan",
+      "piiModeRedact": "Itago",
+      "piiModeReversible": "Mabaliktad",
+      "piiModeRedactHint": "Ang mga tugma ay pinapalitan ng isang nakapirming label at hindi maaaring maibalik.",
+      "piiModeReversibleHint": "Ang mga tugma ay pinapalitan ng mga placeholder tulad ng [EMAIL_1]; ang sagot na matatanggap mo ay may orihinal na mga halaga pabalik. Ang mapping ay nananatili sa memorya para sa isang kahilingan lamang. Hindi sinusuri ang mga larawan, audio, at mga file, at tinatanggihan ng verbatim pass-through routes ang kahilingan (422).",
+      "invalidRegexLines": "Di-wastong regex sa linya: {{lines}}",
+      "policyN": "Patakaran {{n}}",
+      "customPatterns": "Pasadyang mga pattern (regex, isa sa bawat linya)",
+      "patternsLabel": "Mga pattern (isa sa bawat linya)",
+      "piiEntity": {
+        "EMAIL": "Email",
+        "PHONE": "Numero ng telepono",
+        "CREDIT_CARD": "Credit card",
+        "SSN": "Numero ng social security",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "Hiling",
+        "response": "Tugon",
+        "inject": "I-inject"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "Semantiko",
+        "topic": "Paksa",
+        "moderation": "Moderasyon"
+      },
+      "ruleTypeDesc": {
+        "regex": "I-block ang mga kahilingan o tugon na tumutugma sa mga regex pattern.",
+        "semantic": "I-block ang nilalaman na semantikong kahawig ng mga ibinigay na halimbawa.",
+        "topic": "Panatilihin ang pag-uusap sa mga pinapayagang paksa, na hinuhusgahan ng isang LLM.",
+        "moderation": "I-block ang mapanganib na nilalaman gamit ang isang LLM para sa moderasyon."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Pangalan ng Azure Resource",
@@ -409,9 +517,11 @@
         "llm": "AI Routing",
         "rateLimit": "Limitasyon ng Rate",
         "budgetRemaining": "Natitirang Budget",
+        "windowPacing": "Bilis ng window",
         "semanticIntent": "Semantikong Layunin",
         "modelPreference": "Kagustuhan ng Model",
-        "quotaFirst": "Quota muna"
+        "quotaFirst": "Quota muna",
+        "quotaReserve": "Reserba ng Quota"
       },
       "systemPrompt": "system prompt",
       "responseText": "teksto ng tugon",
@@ -514,11 +624,59 @@
       "noChange": "Walang pagbabago mula sa nakaraang hakbang",
       "changesFromPrevious": "Mga pagbabago mula sa nakaraang hakbang",
       "decisionBy": "Niranggo ayon sa modelo ng desisyon {{model}}, kumpiyansa {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Modelo ng desisyon",
       "decisionDefault": "Inilapat ang default na algorithm: {{reason}}",
       "decisionReason": {
         "unavailable": "hindi sumagot ang modelo ng desisyon ({{message}})",
         "uncertain": "masyadong hindi tiyak ang modelo ng desisyon (kumpiyansa {{confidence}}%)",
         "skipped": "hindi tinanong ang decision model ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Window",
+        "expected": "Inaasahang paggamit",
+        "used": "Ginamit",
+        "configInvalid": "Hindi wasto ang naka-save na mga setting; ginamit ang default",
+        "priceUnknown": "Walang naka-set na presyo",
+        "unscored": "Hindi nasusukat ng polisiyang ito",
+        "reason": {
+          "no_connection": "walang koneksyon",
+          "no_data": "walang datos ng quota",
+          "read_error": "hindi mabasa ang quota",
+          "no_usable_window": "walang window na maihahambing"
+        }
+      },
+      "decisionCode": {
+        "no_model": "walang naka-configure na decision model",
+        "not_found": "hindi nahanap ang model",
+        "not_decision_model": "hindi decision model ang model na ito",
+        "privacy_ineligible": "hindi isinama dahil sa mga kinakailangan sa privacy",
+        "timeout": "naubos ang oras",
+        "unreachable": "hindi maabot ang serbisyo",
+        "upstream_error": "sumagot ang provider nang may error",
+        "unusable_answer": "hindi magamit ang sagot",
+        "few_candidates": "kulang sa dalawang kandidato, walang pagpapasyahan",
+        "too_many_candidates": "higit sa {{max}} na kandidato",
+        "no_signal": "walang patakarang nagpapaiba sa mga kandidato"
+      },
+      "providerError": "Sagot ng provider",
+      "quota": {
+        "sourceMeasured": "Sinukat ng Routerly",
+        "demotesTitle": "Mga modelo na inilipat bilang huli",
+        "window": "Panahon",
+        "noData": "Walang datos ng quota",
+        "reserve": "Reserva",
+        "title": "Reserba ng Quota",
+        "source": "Pinagmulan",
+        "extraCost": "Karagdagang gastos kada 1M tokens",
+        "kept": "Nananatili",
+        "stale": "luma na halaga",
+        "priceUnknown": "Presyo hindi kilala",
+        "remaining": "Nalalabi",
+        "demotesBy": "ni",
+        "sourceDeclared": "Itinakda",
+        "demoted": "Inilipat bilang huli",
+        "priority": "Router na may prayoridad",
+        "sourceHeader": "Header ng provider"
       }
     },
     "rankingAlgorithm": {
@@ -570,6 +728,44 @@
       "primary": "pangunahing",
       "reserveLabel": "reserba {{n}}",
       "remove": "Alisin ang modelo"
+    },
+    "blockedModel": {
+      "badge": {
+        "missing": "Hindi nahanap",
+        "wrong_kind": "Hindi angkop na uri"
+      },
+      "hint": {
+        "disabled": "Naka-disable ang modelong ito at walang natatanggap na traffic. I-enable muli sa Mga Modelo o pumili ng iba.",
+        "new": "Hindi pa naka-enable ang modelong ito at walang natatanggap na traffic. I-enable sa Mga Modelo o pumili ng iba.",
+        "unavailable": "Hindi ito iniaalok ng provider sa ngayon, kaya walang natatanggap na traffic. Pumili ng iba.",
+        "connection_disabled": "Naka-disable ang koneksyon nito, kaya walang natatanggap na traffic. I-enable muli sa Mga Koneksyon o pumili ng iba.",
+        "orphan": "Wala na ang koneksyon nito, kaya walang natatanggap na traffic. Pumili ng iba.",
+        "missing": "Wala na ang modelong ito. Pumili ng iba.",
+        "wrong_kind": "Hindi bagay ang uri ng modelong ito sa function na ito. Pumili ng iba."
+      },
+      "openModels": "Buksan ang Mga Modelo",
+      "openConnections": "Buksan ang Mga Koneksyon",
+      "none": "Walang mapipiling modelo: mag-enable ng isa sa Mga Modelo.",
+      "loadError": "Hindi ma-load ang mga modelo. I-reload ang pahina."
+    },
+    "headerRows": {
+      "name": "Pangalan ng header",
+      "value": "Halaga ng header",
+      "stored": "Naka-save – iwang blangko para panatilihin",
+      "add": "Magdagdag ng header"
+    },
+    "notApplicable": "hindi naaangkop",
+    "quotaWindows": {
+      "unified-5h": "5-oras na sesyon",
+      "tokens": "Mga token kada minuto",
+      "weekly": "Lingguhan",
+      "daily": "Araw-araw",
+      "session": "Sesyon",
+      "requests": "Mga request kada minuto",
+      "monthly": "Buwanan",
+      "output-tokens": "Mga output token kada minuto",
+      "input-tokens": "Mga input token kada minuto",
+      "unified-7d": "Lingguhan (7 araw)"
     }
   },
   "profile": {
@@ -1028,9 +1224,9 @@
         "experimentsManage": "Mga Eksperimento – Pamahalaan",
         "traceCapture": "Nilalaman ng Trace – Pahintulutan at tanggalin",
         "traceRead": "Nilalaman ng Trace – Tingnan",
-        "mcpgwRead": "MCP servers – Read",
-        "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools",
+        "mcpgwRead": "MCP server – Basahin",
+        "mcpgwManage": "MCP server – Pamahalaan",
+        "mcpgwUse": "MCP gateway – Gamitin ang mga tool",
         "spendGroupsRead": "Mga pangkat sa paggastos – Basahin",
         "spendGroupsManage": "Mga pangkat sa paggastos – Pamahalaan"
       },
@@ -1258,7 +1454,6 @@
         "sampleRateHint": "Ang 1 ay nag-export ng bawat request, ang 0.1 ay isa sa sampu."
       },
       "optional": "(opsyonal)",
-      "headersHint": "(opsyonal, isa kada linya: Key: Value)",
       "fields": {
         "prometheus": {
           "bearerToken": "Bearer Token",
@@ -1305,20 +1500,64 @@
         "loadFailed": "Nabigong i-load ang mga integration",
         "updateFailed": "Nabigong i-update ang integration",
         "saveFailed": "Nabigong i-save ang integration",
-        "deleteFailed": "Nabigong burahin ang integration"
+        "deleteFailed": "Nabigong burahin ang integration",
+        "notFound": "Wala ang integration na ito o nabura na."
       },
       "empty": "Walang nakakonfigureng integration pa.",
       "enabled": "Pinagana",
       "testing": "Sinusuri…",
       "test": "Test",
-      "removeConfirm": "Alisin?",
-      "remove": "Alisin",
-      "cancel": "Kanselahin",
-      "removeTooltip": "Alisin ang integration",
       "saving": "Sine-save…",
       "save": "I-save",
       "addButton": "Magdagdag ng Integration",
-      "noPermission": "Wala kang pahintulot upang makita ang mga integrasyon."
+      "noPermission": "Wala kang pahintulot upang makita ang mga integrasyon.",
+      "intro": "Ipadala ang mga metric ng Routerly at mga trace ng request sa iyong mga monitoring tool.",
+      "columns": {
+        "type": "Uri",
+        "destination": "Destinasyon",
+        "traces": "Mga trace",
+        "state": "Katayuan"
+      },
+      "notInUse": "Hindi ginagamit: ginagamit ng /metrics ang unang Prometheus integration.",
+      "tracesState": {
+        "on": "Naka-on ({{percent}}%)",
+        "off": "Naka-off",
+        "unavailable": "Hindi available"
+      },
+      "confirmDelete": "Burahin ang {{type}} integration papunta sa {{destination}}? Hihinto ang Routerly sa pagpapadala ng data rito.",
+      "form": {
+        "pickTitle": "Magdagdag ng integration",
+        "pickSubtitle": "Piliin kung saan ipapadala ang data.",
+        "titleNew": "Bagong {{type}} integration",
+        "alreadyConfigured": "Naka-configure na.",
+        "openExisting": "Buksan",
+        "testSaved": "I-save ang mga pagbabago para masubukan: ang naka-save na configuration ang ginagamit ng pagsubok.",
+        "willBeRemoved": "Aalisin kapag nag-save ka",
+        "undo": "Bawiin"
+      },
+      "testResult": {
+        "metrics_enabled": "Naka-on ang Prometheus metrics endpoint.",
+        "disabled": "Naka-off ang integration na ito.",
+        "reachable": "Sumagot ang destinasyon.",
+        "accepted": "Tinanggap ng destinasyon ang pagsubok na pagsulat.",
+        "key_valid": "Wasto ang API key.",
+        "key_invalid": "Hindi wasto ang API key.",
+        "unauthorized": "Hindi wasto ang token.",
+        "forbidden": "Walang pahintulot sumulat ang token sa bucket na ito.",
+        "not_found": "Hindi nakita ang organisasyong “{{org}}” o bucket na “{{bucket}}”.",
+        "http_error": "Sumagot ang destinasyon ng HTTP {{status}}.",
+        "timeout": "Walang sagot sa takdang oras.",
+        "unreachable": "Hindi maabot ang destinasyon.",
+        "unknown": "Natapos ang pagsubok na may hindi kilalang resulta."
+      },
+      "edit": "I-edit",
+      "enable": "I-on",
+      "disable": "I-off",
+      "delete": "Burahin",
+      "state": {
+        "enabled": "Naka-on",
+        "disabled": "Naka-off"
+      }
     },
     "catalog": {
       "moveUp": "Ilipat pataas",
@@ -1428,8 +1667,7 @@
       "users": "Mga User",
       "roles": "Mga Role",
       "audit": "Log ng Audit",
-      "about": "Tungkol",
-      "mcpServers": "MCP servers"
+      "about": "Tungkol"
     },
     "sso": {
       "title": "Single sign-on (SSO, OIDC)",
@@ -1664,9 +1902,6 @@
         "moderationFallback": "Fallback sa moderation",
         "moderationFallbackHint": "Kapag tinanggihan ng isang provider ang request dahil sa patakaran sa nilalaman (sa pamamagitan ng error o marka ng pagtanggi sa sagot nito), susubukan ang ibang model ng router na ito sa ibang provider (hanggang dalawa). Naka-off: matatanggap ng client ang orihinal na pagtanggi. Ipapadala ang tinanggihang prompt sa kapalit na model.",
         "moderationFallbackToggle": "Lumipat ng model kapag tinanggihan ng moderation",
-        "honorRequestedModel": "Modelo na pinili ng kliyente",
-        "honorRequestedModelHint": "May ilang kliyente na pinapayagan ang gumagamit na pumili ng modelo, halimbawa ang picker sa Claude Desktop Cowork. On: ang kahilingan ay ipinapadala eksaktong sa modelong pinili ng kliyente, kung ito ay isa sa mga modelo ng Router na ito; kung hindi, makakatanggap ang kliyente ng error na \"model not available\". Off: ang routing ang pipili ng modelo, at ang pagpili ng kliyente ay mabibilang lamang kung ang routing profile ay gumagamit ng 'Patakaran sa Kagustuhan ng Model'. \"routerly/ada\" ay palaging nagpapahintulot na piliin ng routing.",
-        "honorRequestedModelToggle": "Palaging gamitin ang modelong pinili ng kliyente",
         "keepModelInToolLoop": "Parehong modelo habang ginagamit ang tool",
         "keepModelInToolLoopHint": "Kapag ang modelo ay gumamit ng tool (halimbawa isang web search), pinapatakbo ito ng kliyente at isinusumite ang resulta bilang bagong kahilingan, kaya ang isang sagot ay maaaring tumagal ng ilang hakbang. On: bawat hakbang ay ipinapadala sa modelong pinili noong una, nang hindi inuulit ang routing, kaya hindi magbabago ang modelo sa kalagitnaan at mas mabilis ang tugon. Kung hindi na available ang modelong iyon, pipiliin muli ng routing. Off: bawat hakbang ay daraan muli sa routing at maaaring ibang modelo ang sasagot.",
         "keepModelInToolLoopToggle": "Panatilihin ang parehong modelo sa bawat hakbang",
@@ -1675,7 +1910,10 @@
         "saveChanges": "I-save ang mga Pagbabago",
         "createRouter": "Gumawa ng Router",
         "createOrchestrator": "Lumikha ng Orchestrator",
-        "createPassthrough": "Lumikha ng Passthrough"
+        "createPassthrough": "Lumikha ng Passthrough",
+        "quotaPriorityHint": "Patuloy na gumagamit ang priority router ng modelong may quota kahit bumaba sa reserba ng patakarang Reserba ng Quota; kapag bumaba sa reserba, sinusubukan muna ng ibang router ang mga modelong pay-per-use. Mahalaga lang ito kapag ginagamit ng router ang patakarang iyon.",
+        "quotaPriority": "Prayoridad ng quota",
+        "quotaPriorityToggle": "Priority router para sa quota"
       }
     },
     "orchestrator": {
@@ -1731,9 +1969,7 @@
         "empty": "Walang nakakonfigureng target model.",
         "addTarget": "Magdagdag ng Target Model",
         "passthroughLabel": "Pass-through (hilaw na pagpasa)",
-        "passthroughNotRemovable": "Hindi maaaring alisin ang pass-through entry",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "Hindi maaaring alisin ang pass-through entry"
       },
       "exceptions": {
         "title": "Mga exception",
@@ -2534,7 +2770,7 @@
         "timeout": "Timeout",
         "timeoutHint": "(ms, opsyonal — default 60000)",
         "notSet": "Hindi nakatakda",
-        "decisionHint": "Hindi nailathala ang presyo ng provider na ito, kaya opsyonal ang mga field. Kapag iniwang walang laman, hindi sinusubaybayan ang presyo: walang presyo ang mga tawag nito.",
+        "decisionHint": "Kapag iniwang walang laman, hindi sinusubaybayan ang presyo: walang presyo ang mga tawag nito.",
         "untracked": "Hindi sinusubaybayan ang presyo",
         "untrackedHint": "Para sa mga virtual na modelo na walang nailathalang presyo (halimbawa, ang mga alias ng OmniRoute). Hindi ito katumbas ng libre (0).",
         "untrackedLimits": "Walang presyo ang mga tawag sa modelong ito at hindi ito binibilang sa mga limitasyon sa gastos. Nalalapat pa rin ang mga limitasyon sa token at request."
@@ -2687,19 +2923,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Naka-enable",
+        "disabled": "Naka-disable",
+        "new": "Bago",
+        "unavailable": "Hindi available",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "hindi available sa provider"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Naulila",
+        "orphanHint": "Wala na ang koneksyon ng modelong ito. Hindi ito makakapag-route: alisin ito.",
         "usedBy": "Ginagamit ng: {{routers}}",
-        "byTest": "natukoy ng test"
+        "byTest": "natukoy ng test",
+        "connection_disabled": "Naka-disable ang koneksyon",
+        "connectionDisabledHint": "Naka-disable ang koneksyon ng modelong ito: wala itong natatanggap na traffic. I-enable ang koneksyon."
       },
       "state": {
         "enable": "Enable",
@@ -2864,8 +3102,7 @@
         "minSamples": "Minimum na tawag kada variant",
         "minSamplesHint": "Sa ibaba nito, minarkahan ng Metrics tab ang paghambing bilang hindi pa konklusibo.",
         "rotation": "Rotation",
-        "stickyOn": "Sticky sa",
-        "stickyKey": "Sticky key"
+        "stickyOn": "Sticky sa"
       },
       "variants": {
         "title": "Mga Variant",
@@ -2877,7 +3114,14 @@
         "weightAriaLabel": "Timbang ng Variant {{index}}",
         "weightPlaceholder": "Timbang",
         "removeTitle": "Alisin ang variant {{index}}",
-        "add": "Magdagdag ng variant"
+        "add": "Magdagdag ng variant",
+        "columns": {
+          "label": "Label",
+          "router": "Router",
+          "weight": "Timbang"
+        },
+        "empty": "Walang variant pa.",
+        "remove": "Alisin ang variant"
       },
       "judge": {
         "title": "Judge",
@@ -3119,7 +3363,8 @@
         "guardrail": "Guardrail",
         "judge": "Judge",
         "compaction": "Compaction",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "completion",
@@ -3169,7 +3414,8 @@
         "next": "Susunod",
         "pageOf": "Pahina {{page}} ng {{totalPages}}",
         "totalRecords": "({{count}} kabuuang record)"
-      }
+      },
+      "mcpNote": "Walang token o gastos ang mga tawag sa MCP: mga tawag lang sa modelo ang saklaw ng mga kabuuan at tsart."
     },
     "record": {
       "back": "Bumalik",
@@ -3247,9 +3493,9 @@
       "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
+      "success": "Tagumpay",
       "error": "Error",
-      "blocked": "Blocked",
+      "blocked": "Nahadlangan",
       "timeout": "Timeout",
       "budget_exceeded": "Lumabis ang budget"
     },
@@ -3267,7 +3513,10 @@
       "uncorrelatedHint": "Ang event na ito ay walang trace id, kaya ipinapakita ito nang mag-isa at hindi kailanman hinahalo sa ibang kahilingan.",
       "unknownCost": "Hindi alam ang halaga",
       "noRouter": "Walang router",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "Gateway",
+      "anonymous": "Hindi kilala",
+      "byUser": "Personal na token"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3302,7 +3551,8 @@
     "subtitle": "Subukan ang mga model, ihambing ang mga sagot, at i-save ang mga prompt preset.",
     "mode": {
       "single": "Single",
-      "compare": "Compare"
+      "compare": "Compare",
+      "label": "Paraan ng pagtingin"
     },
     "token": {
       "label": "Token:",
@@ -3372,10 +3622,14 @@
       "noMessages": "Walang mensahe pa.",
       "debugTurns": "Debug ({{count}} turn)",
       "debugTurns_other": "Debug ({{count}} turn)",
-      "guardrailTokensTitle": "Guardrail judge tokens",
+      "guardrailTokensTitle": "Mga token ng guardrail judge",
       "stop": "Ihinto",
       "inputPlaceholder": "Ipadala ang parehong mensahe sa dalawang model..."
-    }
+    },
+    "send": "Ipadala",
+    "showKey": "Ipakita ang key",
+    "hideKey": "Itago ang key",
+    "messageLabel": "Mensahe"
   },
   "help": {
     "title": "Tulong at Suporta",
@@ -3540,9 +3794,9 @@
       "experimentsManage": "Mga Eksperimento – Pamahalaan",
       "traceCapture": "Nilalaman ng trace – Pahintulutan at alisin",
       "traceRead": "Nilalaman ng trace – Tingnan",
-      "mcpgwRead": "MCP servers – Read",
-      "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools",
+      "mcpgwRead": "MCP server – Basahin",
+      "mcpgwManage": "MCP server – Pamahalaan",
+      "mcpgwUse": "MCP gateway – Gamitin ang mga tool",
       "spendGroupsRead": "Mga pangkat sa paggastos – Basahin",
       "spendGroupsManage": "Mga pangkat sa paggastos – Pamahalaan"
     },
@@ -3856,7 +4110,6 @@
     "intro": {
       "what": "Tinutukoy KUNG PAANO tinatawag ang napiling modelo: pagsisikap, pinakamataas na output tokens at dami ng salita, ayon sa request."
     },
-    "tierRange": {},
     "preview": {
       "title": "Paunang tingin",
       "tokens": "Mga input tokens ng halimbawang kahilingan",
@@ -3906,7 +4159,6 @@
     "outputThresholdUnused": "Hindi ginagamit",
     "outputThresholdsHint": "Opsyonal. Binibilang nito ang output tokens na hinihiling ng kliyente (max tokens): ang mas mataas na antas sa pagitan ng input at output ang pipiliin. Iwanang blangko para bilangin lamang ang input tokens.",
     "valuesCombined": "Mga halagang pinagsama mula sa mga patakaran",
-    "hint": "Hayaan ang router ang magtakda ng pagsisikap, max output tokens at pagiging masalimuot para sa bawat request, batay sa tinatayang pagiging kumplikado nito. Naka-off bilang default: kapag naka-off, ang upstream call ay hindi binabago.",
     "apply": {
       "title": "Ano ang ilalapat",
       "intro": "Piliin kung ano ang itatakda ng router sa bawat tawag; hindi ginagalaw ang iba.",
@@ -3928,7 +4180,8 @@
       "thresholds": "Mga threshold ng token",
       "output": "Limitasyon ng output token",
       "client": "Mga value na naipadala na ng client"
-    }
+    },
+    "hint": "Hayaan ang router ang magtakda ng pagsisikap, max output tokens at pagiging masalimuot para sa bawat request, batay sa tinatayang pagiging kumplikado nito. Naka-off bilang default: kapag naka-off, ang upstream call ay hindi binabago."
   },
   "privacy": {
     "title": "Pribado",
@@ -4004,7 +4257,7 @@
       "fromProfile": "Mula sa profile",
       "fromProfileHint": "Idinadagdag ng naka-bind na profile na \"{{label}}\" ang mga pangangailangan na ito. Pinagsasama ito sa router mismo: ang pinakamahigpit na kumbinasyon ang umiiral.",
       "mergeNote": "Pinagsasama ang mga pangangailangan ng router at ng naka-bind na profile nito; ang pinakamahigpit ang umiiral.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "Ang isang destinasyon na hindi natutugunan ang bawat kahilingan ay hindi tumatanggap ng mga kahilingan. Kung walang karapat-dapat na destinasyon, sinasagot ng router ang bawat kahilingan na may error (503). Suriin muna ang pagiging karapat-dapat sa ibaba bago mag-save."
     },
     "eligibility": {
       "title": "Karapat-dapat na destinasyon",
@@ -4027,16 +4280,18 @@
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
         "semantic-intent": "Semantikong layunin",
-        "call-config": "Konfigurasyon ng tawag"
+        "call-config": "Konfigurasyon ng tawag",
+        "decision-policy": "Patakaran sa pagpapasya",
+        "ranking-decision": "Pagraranggo gamit ang modelo ng pagpapasya"
       },
       "passthrough": "Ang Passthrough forward ay hindi kailanman karapat-dapat habang aktibo ang mga kinakailangan sa privacy: ginagamit nito ang sariling kredensyal ng kliyente, kaya't hindi malalaman ng Routerly ang plano, rehiyon o pagpapanatili nito. Tanging ang sariling mga modelo ng router na ito ang karapat-dapat.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "Sinusuri ang bawat destinasyon laban sa mga kahilingang nasa itaas gamit ang privacy claims na dinideklara sa koneksyon o model nito. Hindi kailanman natutugunan ng mga hindi kilalang claim ang kinakailangan.",
+      "blockingTitle": "Walang karapat-dapat na destinasyon.",
+      "blocking": "Naka-save nang ganito, tinatanggihan ng router ang bawat kahilingan na may error (503). Ideklara ang mga nawawalang claim sa mga destinasyon sa ibaba, o paluwagin ang mga kahilingan.",
+      "summary": "{{eligible}} sa {{total}} na mga destinasyon ang tumatanggap ng mga kahilingan.",
+      "otherExcluded": "{{count}} na mga destinasyong hindi kasama sa isa pang tungkulin (routing, guardrail, semantic intent) ay nawawalan lamang ng tungkuling iyon.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "Ideklara ang mga claim"
     },
     "reason": {
       "retention_unknown": "Hindi alam ang pagpapanatili",
@@ -4091,33 +4346,32 @@
   },
   "mcpServers": {
     "title": "MCP servers",
-    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
-    "add": "Add MCP server",
-    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
-    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
-    "noPermission": "You do not have permission to see MCP servers.",
+    "add": "Magdagdag ng MCP server",
+    "empty": "Wala pang MCP server. Magdagdag upang magamit ng mga kliyente ang mga tool nito sa pamamagitan ng Routerly.",
+    "readOnly": "Maaari mong tingnan ngunit hindi baguhin: kailangan nito ang pahintulot na mcpgw:manage.",
+    "noPermission": "Wala kang pahintulot na makita ang mga MCP server.",
     "edit": "Edit",
     "view": "Tingnan",
     "delete": "Delete",
     "save": "Save",
     "saving": "Saving…",
     "close": "Close",
-    "enable": "Turn on",
-    "disable": "Turn off",
-    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
-    "toolsOn": "{{on}} of {{total}} on",
-    "notDiscovered": "Tools not discovered yet",
-    "noLimit": "No limit",
+    "enable": "Buksan",
+    "disable": "Patayin",
+    "confirmDelete": "Alisin ang MCP server \"{{name}}\"? Mawawala agad ang mga tool nito sa mga kliyente.",
+    "toolsOn": "{{on}} ng {{total}} naka-on",
+    "notDiscovered": "Hindi pa natutuklasan ang mga tool",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Calls limit"
+      "address": "Address"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Lokal"
     },
     "scope": {
       "off": "Off",
@@ -4125,37 +4379,222 @@
       "write": "Write"
     },
     "errors": {
-      "loadFailed": "Could not load the MCP servers.",
-      "saveFailed": "Could not save the MCP server.",
-      "deleteFailed": "Could not remove the MCP server.",
-      "discoverFailed": "The server could not be reached."
+      "loadFailed": "Hindi ma-load ang mga MCP server.",
+      "saveFailed": "Hindi masave ang MCP server.",
+      "deleteFailed": "Hindi maalis ang MCP server.",
+      "discoverFailed": "Hindi maabot ang server.",
+      "mcp_stdio_unsupported_platform": "Hindi available ang mga lokal na server sa Windows.",
+      "envName": "Di-wastong pangalan: mga titik, numero at _, hindi nagsisimula sa numero.",
+      "headerName": "Di-wastong pangalan: mga titik, numero at gitling lamang."
     },
     "form": {
-      "titleNew": "Add MCP server",
+      "titleNew": "Magdagdag ng MCP server",
       "titleEdit": "MCP server: {{name}}",
       "label": "Name",
       "id": "Identifier",
-      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "idHint": "Maliliit na letra, numero at gitling. Hindi nababago kapag nalikha; inuuna sa pangalan ng mga tool.",
       "url": "URL (Streamable HTTP)",
-      "allowPrivate": "Allow private network",
-      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
-      "headers": "Headers sent to the server",
-      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
-      "timeout": "Timeout (seconds)",
-      "limits": "Calls limit",
-      "enabled": "Server on",
+      "headers": "Mga header na ipinapadala sa server",
+      "headersHint": "Para sa awtentikasyon. Ang mga halaga ay naka-encrypt at hindi na muling ipapakita; iwanang walang laman ang halaga upang manatili.",
+      "timeout": "Timeout (segundo)",
+      "limits": "Limitasyon ng tawag",
+      "enabled": "Server bukas",
       "tools": "Tools",
-      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
-      "discover": "Discover tools",
-      "discovering": "Asking the server…",
-      "noTools": "The server offers no tools.",
-      "toolAccess": "Access to {{name}}",
-      "missingUpstream": "no longer offered by the server",
-      "back": "Bumalik sa mga MCP server"
+      "toolsHint": "Naka-off ang mga tool hanggang buksan. Ang Write ay tandang ang tool ay nagbabago ng ibang bagay: ina-audit ang tawag nito.",
+      "discover": "Hanapin ang mga tool",
+      "discovering": "Kinakausap ang server…",
+      "noTools": "Walang iniaalok na tool ang server.",
+      "toolAccess": "Access sa {{name}}",
+      "missingUpstream": "hindi na iniaalok ng server",
+      "back": "Bumalik sa mga MCP server",
+      "urlHint": "Pinapayagan ang bawat address: LAN, localhost at link-local. Ang tanging nagmamay-ari ng server lang ang nagtatakda ng URL, hindi ang kliyente.",
+      "noHeaders": "Walang headers.",
+      "timeoutHint": "Ang tawag na tatagal ng mas matagal ay piputulin at itatala bilang error.",
+      "maxResponse": "Limit ng tugon (KB)",
+      "maxResponseHint": "Tinatanggihan ang mas mahabang sagot mula sa server.",
+      "test": "Subukan ang koneksyon",
+      "testing": "Sinusubukan...",
+      "testOk": "Gumagana ang koneksyon. Mga tool na inaalok: {{count}}.",
+      "command": "Command",
+      "commandChanged": "Nagbago ang command: i-save, pagkatapos ay patakbuhin muli ang \"Hanapin ang mga tool\".",
+      "envHint": "Naka-encrypt na iniimbak ang mga halaga at hindi na muling ipinapakita; iwanang blangko ang halaga para mapanatili ito.",
+      "envName": "Pangalan ng variable",
+      "envValue": "Halaga ng variable",
+      "noEnv": "Walang environment variable.",
+      "commandHint": "Programang patatakbuhin sa makina ng Routerly, halimbawa npx, node o uvx.",
+      "args": "Mga argumento",
+      "argsHint": "Isang field bawat argument, sine-save nang eksakto gaya ng pagkakasulat (kasama ang mga espasyo at line break). Ilagay ang mga sikreto sa environment variables: nananatiling nakikita ang mga argument.",
+      "addEnv": "Magdagdag ng variable",
+      "addArg": "Magdagdag ng argument",
+      "argN": "Argument {{n}}",
+      "noArgs": "Walang argument."
+    },
+    "fromCatalog": "Mula sa katalogo: {{name}}",
+    "sections": {
+      "general": "Pangkalahatan",
+      "headers": "Mga header",
+      "tools": "Mga tool",
+      "oauth": "OAuth sign-in",
+      "env": "Mga environment variable"
+    },
+    "catalog": {
+      "title": "Katalogo",
+      "subtitle": "Magsimula mula sa kilalang MCP server, o ilagay ang sarili mong server.",
+      "desc": "Pumili ng server: napupunan ang pangalan, address, headers at mga mungkahing tool. Maaari mong idagdag nang maramihan ang parehong entry, halimbawa gamit ang magkaibang keys.",
+      "verified": "Napatunayan noong {{date}}",
+      "custom": "Ibang server",
+      "customHint": "Ilagay ang address nang manu-mano.",
+      "propose": "Ang nakalista lamang ay mga entry na naabot at nasubukan. Para magmungkahi ng iba, magbukas ng isyu sa proyekto.",
+      "applySuggested": "I-on ang mga mungkahing tool",
+      "stdio": "Lokal na command (stdio)",
+      "stdioHint": "Isang program na pinapatakbo ng Routerly sa sarili nitong machine."
+    },
+    "intro": "Mga MCP server na ang mga tool ay inaalok ng Routerly sa iyong mga client",
+    "oauth": {
+      "intro": "Para sa mga server na hinihiling kang mag-sign in sa halip na magpadala ng key sa isang header.",
+      "use": "Gamitin ang OAuth",
+      "status": {
+        "not_connected": "Hindi konektado",
+        "connected": "Konektado",
+        "reauth_required": "Kailangan muli ng pahintulot"
+      },
+      "authorizedBy": "Pinahintulutan ni {{email}} noong {{date}}",
+      "expires": "mag-e-expire ang token sa {{date}}",
+      "sharedAccount": "Bawat gateway client ay kumikilos sa server na ito gamit ang account na nagpahintulot dito.",
+      "authorize": "Pahintulutan",
+      "reauthorize": "Pahintulutan muli",
+      "disconnect": "Idiskonekta",
+      "saveFirst": "I-save muna ang server.",
+      "confirmDisconnect": "Idiskonekta ang \"{{name}}\"? Hindi na makakatawag ang mga gateway client sa mga tool nito hanggang may mag-authorize muli.",
+      "notRevoked": "Nadiskonekta dito, ngunit hindi kinumpirma ng provider ang pag-revoke: alisin din ang Routerly sa iyong account doon.",
+      "connected": "Awtorisado na ang server. Maaari mo nang tuklasin ang mga tool nito.",
+      "publicUrlWarning": "Ang public URL ng Routerly ay tumuturo sa localhost: pagkatapos mag-sign in, hindi na babalik dito ang iyong browser. Itakda ang public URL sa Settings.",
+      "clientId": "Client ID",
+      "clientIdHint": "Iwanang blangko: magrerehistro mismo ang Routerly.",
+      "clientSecret": "Client secret",
+      "secretKept": "Nai-save: iwanang blangko upang panatilihin ito",
+      "removeSecret": "Alisin ang nai-save na secret",
+      "scope": "Mga scope",
+      "scopeHint": "Iwanang blangko upang hilingin ang inaanunsyo ng server.",
+      "redirectUri": "Redirect URI",
+      "redirectUriHint": "Ilagay ito kung saan ka mismo gumagawa ng client.",
+      "errors": {
+        "required": "Awtorisahin muna ang server.",
+        "startFailed": "Hindi masimulan ang authorization.",
+        "clientRequired": "Hindi nagrerehistro ng client ang server na ito: gumawa ng OAuth client sa provider at ilagay ang client ID nito sa advanced settings.",
+        "state_invalid": "Hindi kilala o nag-expire na ang pagtatangkang ito ng authorization. Simulan muli.",
+        "access_denied": "Tinanggihan ang authorization.",
+        "forbidden": "Wala ka nang pahintulot na mag-authorize ng mga MCP server.",
+        "server_not_found": "Inalis o binago ang server habang nasa proseso. Magsimulang muli.",
+        "exchange_failed": "Tinanggihan ng provider ang authorization. Simulan muli.",
+        "discoveryFailed": "Hindi makita ang OAuth sign-in ng server na ito. Suriin ang URL, at kung naaabot ang server at gumagamit ng OAuth."
+      },
+      "dropped": "Inalis ang awtorisasyon dahil nagbago ang mga setting ng server. Bigyan ito muli ng awtorisasyon."
+    },
+    "security": {
+      "stdioRisk": "Ang server na ito ay program na tumatakbo sa machine ng Routerly gamit ang parehong user ng serbisyo: kaya nitong basahin at baguhin ang anumang kaya ng user na iyon."
+    }
+  },
+  "mcpGateway": {
+    "title": "MCP Gateway",
+    "tabs": {
+      "gateways": "Server",
+      "servers": "Mga serbisyong MCP"
+    },
+    "columns": {
+      "name": "Gateway",
+      "endpoint": "Endpoint",
+      "access": "Access",
+      "state": "Estado",
+      "exposes": "Inilalantad",
+      "secrets": "Mga lihim"
+    },
+    "access": {
+      "secrets": "May mga lihim",
+      "open": "Bukas",
+      "desc": "Sino ang maaaring tumawag sa gateway na ito. Ang mga lihim ay mga kredensyal para sa mga MCP client, hiwalay sa mga personal na token ng mga user.",
+      "secretsHint": "Dapat magpadala ang mga client ng isa sa mga lihim ng gateway. Gumagana rin ang personal token na may permiso mcpgw:use.",
+      "openWarning": "Bukas na access: sinumang makakaabot sa endpoint na ito ay maaaring tumawag sa mga inilantad na tool nang walang kredensyal. Ina-record ang mga tawag bilang anonymous. Magiging maaabot ang mga server sa iyong LAN o localhost sa pamamagitan nito.",
+      "confirmOpen": "Gagawing bukas ang gateway na ito? Sinumang makakaabot sa endpoint ay makakatawag sa mga inilantad na tool nang walang kredensyal, at ang mga tawag ay maire-record bilang anonymous.",
+      "confirmOpenButton": "Gawing bukas"
+    },
+    "gateways": {
+      "intro": "Mga endpoint na nag-aalok ng mga MCP tool sa iyong mga client",
+      "add": "Magdagdag ng gateway",
+      "empty": "Wala pang mga gateway. Magdagdag ng konektadong server, pagkatapos gumawa ng gateway para ialok ang mga tool nito sa mga MCP client.",
+      "exposesCount": "Mga tool: {{tools}} · Mga server: {{servers}}",
+      "noSecretsNeeded": "hindi kinakailangan",
+      "confirmDelete": "Alisin ang gateway \"{{name}}\"? Titigil agad na gumana ang mga lihim nito."
+    },
+    "sections": {
+      "general": "Pangkalahatan",
+      "access": "Pag-access",
+      "exposure": "Mga tool na inilantad",
+      "secrets": "Mga lihim",
+      "connect": "Ikonekta ang kliyente"
+    },
+    "form": {
+      "back": "Bumalik sa MCP Gateway",
+      "titleNew": "Magdagdag ng gateway",
+      "titleEdit": "Gateway: {{name}}",
+      "subtitle": "Ang endpoint na kinakonektahan ng mga kliyente, at ang mga tool na iniaalok nito.",
+      "idHint": "Maliit na titik, mga numero, at gitling. Hindi mababago kapag nalikha; bahagi ito ng address ng endpoint.",
+      "enabled": "Gateway naka-on",
+      "exposureDesc": "Piliin ang mga tool na iniaalok ng gateway na ito. Tanging mga tool na pinagana sa kanilang server ang maaaring piliin; kapag hindi na pinagana ng server ang isang tool, mawawala ito sa gateway.",
+      "noServers": "Wala pang nakakonektang server.",
+      "toolOff": "hindi pinagana sa server"
+    },
+    "secrets": {
+      "add": "Magdagdag ng lihim",
+      "desc": "Bawat kliyente ay magkakaroon ng sariling lihim. Ipinapakita ito isang beses, iniimbak lamang bilang hash, at maaaring bawiin nang hiwalay: ang susunod na kahilingan na gamit ito ay tatanggihan.",
+      "openNote": "Bukás ang gateway na ito: hindi kailangan ng mga lihim. Ang mga umiiral na lihim ay patuloy na kumikilala sa kanilang mga tumatawag sa talaan ng tawag.",
+      "empty": "Walang mga lihim. Kung wala nito, hindi makakatawag ang mga kliyente sa gateway na ito.",
+      "name": "Pangalan",
+      "value": "Halaga",
+      "created": "Nilikha",
+      "expires": "May bisa hanggang",
+      "lastUsed": "Huling ginamit",
+      "never": "hindi kailanman",
+      "neverUsed": "Hindi pa nagamit",
+      "expired": "Nag-expire",
+      "expiresIn": "{{days}} araw na natitira",
+      "scoped": "Limitado ({{count}})",
+      "wholeGateway": "Buong gateway",
+      "revoke": "Bawiin",
+      "confirmRevoke": "Bawiin ang lihim \"{{name}}\"? Ang mga kliyenteng gumagamit nito ay tatanggihan simula sa susunod na kahilingan.",
+      "back": "Bumalik sa gateway",
+      "newTitle": "Magdagdag ng lihim",
+      "newSubtitle": "Isang kredensyal para sa kliyente ng MCP ng gateway \"{{name}}\".",
+      "namePlaceholder": "hal. Claude Desktop ni Anna",
+      "nameHint": "Pinapangalanan ang kliyente sa talaan ng tawag. Hindi ito kailangang maging natatangi.",
+      "expiryHint": "Iwanang blangko para sa lihim na hindi kailanman mag-e-expire.",
+      "narrow": "Limitahan ang lihim na ito sa ilang tool",
+      "noTools": "Wala pang inilalantad na mga tool ang gateway.",
+      "limitsHint": "Binibilang para sa sekreto na ito lamang.",
+      "create": "Lumikha ng sekreto",
+      "shownOnce": "Kopyahin ang sekreto ngayon. Hindi na ito muling ipapakita: nakaimbak lamang ang hash, kaya kung mawala ang sekreto kailangan itong palitan.",
+      "done": "Tapos na",
+      "scopeColumn": "Saklaw",
+      "limitsColumn": "Mga Limitasyon (nagamit)",
+      "noLimits": "Walang limitasyon",
+      "edit": "I-edit",
+      "editTitle": "Lihim: {{name}}",
+      "editSubtitle": "Kredensyal na {{snippet}}… ng gateway na \"{{name}}\". Hindi maipapakita o mababago ang halaga nito.",
+      "notFound": "Hindi natagpuan ang lihim."
+    },
+    "connect": {
+      "desc": "Ituro ang MCP client sa endpoint at ipadala ang sekreto sa Authorization header. Subukan muna ito sa halimbawang server (tingnan ang gabay).",
+      "endpoint": "Endpoint",
+      "config": "Konfigurasyon ng kliyente",
+      "configHint": "Para sa mga kliyenteng tumatanggap ng remote server na may mga header (Cursor, Claude Desktop sa pamamagitan ng mcp-remote, at iba pa).",
+      "curl": "Mabilis na pagsubok gamit ang curl",
+      "placeholder": "<iyong secret>"
+    },
+    "errors": {
+      "loadFailed": "Hindi ma-load ang mga MCP gateway.",
+      "saveFailed": "Hindi ma-save ang MCP gateway.",
+      "deleteFailed": "Hindi matanggal ang MCP gateway.",
+      "revokeFailed": "Hindi ma-revoke ang sekreto."
     }
   },
   "spendGroups": {
@@ -4174,8 +4613,6 @@
       },
       "noRouters": "Walang Router",
       "noLimits": "Walang limitasyon: hindi nito hinaharangan ang anuman",
-      "used": "nagamit: {{used}}",
-      "reached": "Naabot na ang limitasyon",
       "edit": "I-edit",
       "delete": "Tanggalin",
       "deleteConfirm": "Tanggalin ang pangkat sa paggastos na \"{{name}}\"? Ang mga Router nito ay hindi na malilimitahan nito.",
@@ -4223,5 +4660,8 @@
     "noneVerified": "Walang na-verify na modelo ang catalog na ito: walang iminumungkahing modelo. Maaari pa ring magdagdag ng mga modelo mula sa listahang inaalok mismo ng provider.",
     "propose": "Magmungkahi ng modelo",
     "syncNotVerified": "{{count}} modelo ng catalog ang hindi na-verify at hindi iminungkahi."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Hindi makakatanggap ng traffic ang mga modelong ito: {{models}}. I-enable ang mga ito sa Mga Modelo o pumili ng iba."
   }
 }

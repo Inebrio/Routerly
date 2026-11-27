@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SearchableSelect } from './SearchableSelect';
 import { ConfirmDialog } from './ConfirmDialog';
+import { ReadOnlyContext } from './readOnlyContext';
 
 /** Shown while the profile/custom choice differs from what is stored. */
 export function PendingProfileNotice({ profileLabel, none = false, onDiscard }: { profileLabel: string | null; none?: boolean; onDiscard: () => void }) {
@@ -90,7 +91,7 @@ export function ReadOnlyFieldset({ readOnly, children }: { readOnly: boolean; ch
       style={{ border: 0, padding: 0, margin: 0, minWidth: 0, ...(readOnly ? { pointerEvents: 'none' } : {}) }}
       {...(readOnly ? ({ inert: '' } as object) : {})}
     >
-      {children}
+      <ReadOnlyContext.Provider value={readOnly}>{children}</ReadOnlyContext.Provider>
     </fieldset>
   );
 }

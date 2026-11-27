@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
+import i18n from '../i18n';
 import { TraceEntryRenderer } from './TraceEntryRenderer';
 
 // ponytail: test only the new guardrail/PII rendering paths added in BUG-1
@@ -1428,6 +1429,41 @@ describe('TraceEntryRenderer — nothing folded (ROUT-855)', () => {
   });
 });
 
+describe('TraceEntryRenderer — quota-reserve (ROUT-573)', () => {
+  it('shows source, stale, window, remaining and extra cost of a demoted model; no data for the other', () => {
+    render(
+      <TraceEntryRenderer entry={{
+        message: 'policy:result:quota-reserve',
+        details: { routing: [
+          { model: 'anthropic/sonnet', point: 0.5, quota_source: 'declared', stale: true, window: 'unified-7d', remainingPercent: 10, reservePercent: 20, priority: false, demoted: true, extraCostPerMillion: 18 },
+          { model: 'openai/gpt', point: 0.5 },
+        ] },
+      }} />
+    );
+    expect(screen.getByText('anthropic/sonnet')).toBeTruthy();
+    expect(screen.getByText('moved last')).toBeTruthy();
+    expect(screen.getByText('expired value')).toBeTruthy();
+    expect(screen.getByText('Declared')).toBeTruthy();
+    expect(screen.getByText('Weekly (7 days)')).toBeTruthy();
+    expect(screen.queryByText('unified-7d')).toBeNull();
+    expect(screen.getByText('10 %')).toBeTruthy();
+    expect(screen.getByText('18 USD')).toBeTruthy();
+    expect(screen.getByText('No quota data')).toBeTruthy();
+  });
+
+  it('shows price unknown instead of zero, and the demotes entry', () => {
+    render(
+      <TraceEntryRenderer entry={{ message: 'policy:result:quota-reserve', details: { routing: [{ model: 'm', quota_source: 'measured', window: 'monthly', remainingPercent: 5, reservePercent: 20, demoted: true, extraCostPerMillion: null }] } }} />
+    );
+    expect(screen.getByText('price unknown')).toBeTruthy();
+    expect(screen.getByText('Monthly')).toBeTruthy();
+    cleanup();
+    render(<TraceEntryRenderer entry={{ message: 'router:demotes', details: { demoted: { m: ['quota-reserve'] } } }} />);
+    expect(screen.getByText('Models moved last')).toBeTruthy();
+    expect(screen.getByText(/Quota Reserve/)).toBeTruthy();
+  });
+});
+
 describe('TraceEntryRenderer — ranking decision (ROUT-299)', () => {
   const recap = (decision: Record<string, unknown>) => render(
     <TraceEntryRenderer entry={{ message: 'router:recap', details: { rankingAlgorithm: 'decision-model', decision, final: [{ rank: 1, model: 'a', score: 1 }], policies: [] } }} />,
@@ -1440,9 +1476,10 @@ describe('TraceEntryRenderer — ranking decision (ROUT-299)', () => {
   });
 
   it('model not asked: says so with the reason, no made-up confidence', () => {
-    recap({ reason: 'skipped', message: 'no policy tells the candidates apart: nothing to arbitrate', defaultApplied: true, attempts: [], latencyMs: 0 });
+    recap({ reason: 'skipped', code: 'no_signal', message: 'raw service words', defaultApplied: true, attempts: [], latencyMs: 0 });
     const text = screen.getByTestId('trace-ranking-decision').textContent ?? '';
-    expect(text).toContain('was not asked (no policy tells the candidates apart');
+    expect(text).toContain('was not asked (no policy tells the candidates apart)');
+    expect(text).not.toContain('raw service words');
     expect(text).not.toContain('%');
     cleanup();
   });
@@ -1452,7 +1489,7 @@ describe('TraceEntryRenderer — ranking decision (ROUT-299)', () => {
       { model: 'a', status: 'failed', reason: 'fetch failed', latencyMs: 10 }, { model: 'b', status: 'ok', latencyMs: 80 },
     ] });
     const text = screen.getByTestId('trace-ranking-decision-attempts').textContent ?? '';
-    expect(text).toMatch(/a \(.*: Provider not reachable\) → b \(/);
+    expect(text).toMatch(/a \(.*: service unreachable\) → b \(/);
     expect(text).not.toContain('fetch failed');
     cleanup();
   });
@@ -1462,4 +1499,157 @@ describe('TraceEntryRenderer — ranking decision (ROUT-299)', () => {
     expect(screen.getByTestId('trace-ranking-decision').textContent).not.toContain('fetch failed');
     cleanup();
   });
+});
+
+describe('TraceEntryRenderer — policy:result (ROUT-572)', () => {
+  const entry = {
+    message: 'policy:result:window-pacing', panel: 'response',
+    details: {
+      type: 'window-pacing', weight: 2,
+      routing: [
+        { model: 'sonnet', point: 0.9, contribution: 1.8, detail: { window: 'unified-7d', kind: 'weekly', expected: 0.5, used: 0.1, quota_source: 'declared', stale: true } },
+      ],
+      unscored: [{ model: 'local', reason: 'no_data' }],
+    },
+  };
+
+  it('shows the facts of each candidate with translated labels, no raw keys and no JSON', () => {
+    const { container } = render(<TraceEntryRenderer entry={entry as never} />);
+    const text = container.textContent ?? '';
+    expect(text).toContain('sonnet');
+    expect(text).toContain('unified-7d');
+    expect(text).toContain('50%');
+    expect(text).toContain('10%');
+    expect(text).toContain('Declared');
+    expect(text).toMatch(/stale/i);
+    expect(text).not.toContain('quota_source');
+    expect(text).not.toContain('{');
+  });
+
+  it('lists the candidates the policy did not score, with the reason in words', () => {
+    render(<TraceEntryRenderer entry={entry as never} />);
+    const un = screen.getByTestId('policy-result-unscored');
+    expect(un.textContent).toContain('local');
+    expect(un.textContent).toContain('no quota data');
+    expect(un.textContent).not.toContain('no_data');
+  });
+
+  it('keeps the extra fields of other policies (quota-first) and the demoted models visible', () => {
+    const qf = {
+      message: 'policy:result:quota-first', panel: 'response',
+      details: {
+        type: 'quota-first', weight: 1,
+        routing: [{ model: 'free', point: 0.5, contribution: 0.5, quota_state: 'exhausted', quota_source: 'header', remaining: 0, limit: 100 }],
+        demotes: ['free'],
+      },
+    };
+    const { container } = render(<TraceEntryRenderer entry={qf as never} />);
+    const text = container.textContent ?? '';
+    expect(text).toContain('exhausted');
+    expect(text).toContain('Response header');
+    expect(text).toContain('demotes');
+    expect(text).not.toContain('contribution');
+  });
+});
+
+describe('TraceEntryRenderer — decision model call entries (ROUT-299)', () => {
+  it('decision:error: titled box, readable status and error, never the raw runtime message', () => {
+    render(<TraceEntryRenderer entry={{ message: 'decision:error', details: { model: 'typesafe/jev-latest', latencyMs: 1, timedOut: false, error: 'fetch failed' } }} />);
+    expect(screen.getByText('Decision model')).toBeTruthy();
+    expect(screen.getByText('failed')).toBeTruthy();
+    expect(screen.getByText('typesafe/jev-latest')).toBeTruthy();
+    expect(screen.getByTestId('trace-decision-error').textContent).toBe('service unreachable');
+    expect(document.body.textContent).not.toContain('fetch failed');
+    expect(document.body.textContent).not.toContain('decision:error');
+    expect(document.body.textContent).not.toContain('timedOut');
+    cleanup();
+  });
+
+  it('decision:error after a timeout: the badge says "too slow", no raw abort message', () => {
+    render(<TraceEntryRenderer entry={{ message: 'decision:error', details: { model: 'm', latencyMs: 500, timedOut: true, code: 'timeout', error: 'The operation was aborted due to timeout' } }} />);
+    expect(screen.getByText('too slow')).toBeTruthy();
+    expect(screen.queryByTestId('trace-decision-error')).toBeNull();
+    expect(document.body.textContent).not.toContain('aborted');
+    cleanup();
+  });
+
+  it('decision:error answered by the provider: the cause in words, the provider text labelled as its answer', () => {
+    render(<TraceEntryRenderer entry={{ message: 'decision:error', details: { model: 'm', latencyMs: 30, timedOut: false, code: 'upstream_error', error: 'HTTP 401: invalid api key' } }} />);
+    expect(screen.getByTestId('trace-decision-error').textContent).toBe('the provider answered with an error');
+    expect(document.body.textContent).toContain('Provider answer HTTP 401: invalid api key');
+    cleanup();
+  });
+
+  it('decision:ok: model, latency and tokens, no error line', () => {
+    render(<TraceEntryRenderer entry={{ message: 'decision:ok', details: { model: 'typesafe/jev-latest', latencyMs: 183, inputTokens: 420, outputTokens: 3 } }} />);
+    expect(screen.getByText('answered')).toBeTruthy();
+    expect(document.body.textContent).toContain('183 ms');
+    expect(document.body.textContent).toContain('420');
+    expect(screen.queryByTestId('trace-decision-error')).toBeNull();
+    cleanup();
+  });
+});
+
+// Return 2 of the Test (26/11): in the Italian dashboard no English text of the service may reach the operator.
+describe('TraceEntryRenderer — decision causes in Italian (ROUT-299)', () => {
+  const recap = (decision: Record<string, unknown>) => render(
+    <TraceEntryRenderer entry={{ message: 'router:recap', details: { rankingAlgorithm: 'decision-model', decision, final: [{ rank: 1, model: 'a', score: 1 }], policies: [] } }} />,
+  );
+  const inItalian = async (fn: () => void) => {
+    await i18n.changeLanguage('it');
+    try { fn(); } finally { cleanup(); await i18n.changeLanguage('en'); }
+  };
+
+  it('timeout: the recap and the attempts say it in Italian', () => inItalian(() => {
+    recap({ reason: 'unavailable', code: 'timeout', message: 'The operation was aborted due to timeout', defaultApplied: true, latencyMs: 501,
+      attempts: [{ model: 'typesafe/jev-latest', status: 'timeout', code: 'timeout', latencyMs: 501 }] });
+    const text = screen.getByTestId('trace-ranking-decision').textContent ?? '';
+    expect(text).toContain("Applicato l'algoritmo predefinito: il modello decisionale non ha risposto (tempo scaduto)");
+    expect(screen.getByTestId('trace-ranking-decision-attempts').textContent).toContain('typesafe/jev-latest (troppo lento)');
+    expect(text).not.toMatch(/aborted|timeout/);
+  }));
+
+  it('timeout of a record without code: still Italian', () => inItalian(() => {
+    recap({ reason: 'unavailable', message: 'The operation was aborted due to timeout', defaultApplied: true, latencyMs: 501, attempts: [] });
+    expect(screen.getByTestId('trace-ranking-decision').textContent).toContain('non ha risposto (tempo scaduto)');
+  }));
+
+  it('decision:error box after a timeout: only "troppo lento"', () => inItalian(() => {
+    render(<TraceEntryRenderer entry={{ message: 'decision:error', details: { model: 'm', latencyMs: 500, timedOut: true, code: 'timeout', error: 'The operation was aborted due to timeout' } }} />);
+    expect(screen.getByText('troppo lento')).toBeTruthy();
+    expect(document.body.textContent).not.toContain('aborted');
+  }));
+
+  it.each([
+    ['skipped', 'no_signal', 'non è stato interpellato (nessuna policy distingue i candidati)'],
+    ['skipped', 'few_candidates', 'non è stato interpellato (meno di due candidati, niente da arbitrare)'],
+    ['skipped', 'too_many_candidates', 'non è stato interpellato (più di 10 candidati)'],
+    ['unavailable', 'no_model', 'non ha risposto (nessun modello decisionale configurato)'],
+    ['unavailable', 'not_found', 'non ha risposto (modello non trovato)'],
+    ['unavailable', 'not_decision_model', 'non ha risposto (il modello non è un modello decisionale)'],
+    ['unavailable', 'privacy_ineligible', 'non ha risposto (escluso dai requisiti di privacy)'],
+    ['unavailable', 'unreachable', 'non ha risposto (servizio non raggiungibile)'],
+    ['unavailable', 'upstream_error', 'non ha risposto (il provider ha risposto con un errore)'],
+    ['unavailable', 'unusable_answer', 'non ha risposto (risposta non utilizzabile)'],
+  ])('%s / %s: Italian text, never the service message', (reason, code, expected) => inItalian(() => {
+    recap({ reason, code, max: 10, message: 'english words from the service', defaultApplied: true, attempts: [], latencyMs: 0 });
+    const text = screen.getByTestId('trace-ranking-decision').textContent ?? '';
+    expect(text).toContain(expected);
+    expect(text).not.toContain('english words');
+  }));
+
+  it('attempts: every skipped or failed cause in Italian', () => inItalian(() => {
+    recap({ reason: 'unavailable', code: 'unusable_answer', message: 'x', defaultApplied: true, latencyMs: 9, attempts: [
+      { model: 'a', status: 'skipped', code: 'not_found', reason: 'model a not found', latencyMs: 0 },
+      { model: 'b', status: 'skipped', code: 'privacy_ineligible', reason: 'privacy_ineligible: b (retention)', latencyMs: 0 },
+      { model: 'c', status: 'failed', code: 'upstream_error', reason: 'HTTP 500', latencyMs: 4 },
+      { model: 'd', status: 'failed', code: 'unusable_answer', reason: 'unusable answer (a pair has no choice)', latencyMs: 5 },
+    ] });
+    const text = screen.getByTestId('trace-ranking-decision-attempts').textContent ?? '';
+    expect(text).toContain('a (saltato: modello non trovato)');
+    expect(text).toContain('b (saltato: escluso dai requisiti di privacy)');
+    expect(text).toContain('c (fallito: il provider ha risposto con un errore)');
+    expect(text).toContain('d (fallito: risposta non utilizzabile)');
+    expect(text).not.toMatch(/not found|unusable answer|HTTP 500|privacy_ineligible/);
+  }));
 });

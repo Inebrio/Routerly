@@ -19,16 +19,17 @@ Routerly is the self-hosted decision and control layer for your LLM providers. I
 | Feature | Description |
 |---------|-------------|
 | **Routers, orchestrators, passthrough** | A router scores models; an orchestrator forwards to a priority-ordered list of routers; a passthrough forwards the client's own credential to OpenAI or Anthropic |
-| **12 routing policies** | `llm`, `semantic-intent`, `model-preference`, `cheapest`, `health`, `performance`, `capability`, `context`, `budget-remaining`, `rate-limit`, `fairness`, `quota-first`, combined into one ranking, plus reusable routing profiles (`auto`, `cheap`, `fast`, `coding`) |
+| **15 routing policies** | `llm`, `semantic-intent`, `model-preference`, `cheapest`, `health`, `performance`, `capability`, `context`, `budget-remaining`, `window-pacing`, `rate-limit`, `fairness`, `quota-first`, `quota-reserve`, `decision`, combined into one ranking, plus reusable routing profiles (`auto`, `cheap`, `fast`, `coding`) |
 | **Explainable decisions** | Routing trace per request, Playground with trace and cost breakdown, per-call usage records |
 | **Budgets and cost tracking** | Every call priced per token; hard limits (hourly to yearly, rolling windows) at global, router and token level, enforced before the provider is called |
 | **Guardrails and PII scrubbing** | Rule- and judge-based content guardrails and PII policies on requests, responses, or both |
 | **8 token optimizers** | `session-dedup`, `ccr`, `rtk`, `headroom`, `json-table`, `relevance`, `caveman`, `llmlingua-2`; off by default, enabled per router |
 | **Experiments** | A/B test whole routers against each other with no client change |
 | **OpenAI + Anthropic compatible** | `/v1/chat/completions`, `/v1/responses` and `/v1/messages` |
-| **Roles and audit** | Custom roles over 26 granular permissions, two-factor authentication, audit log |
+| **Roles and audit** | Custom roles over 32 granular permissions, two-factor authentication, audit log |
 | **Notifications** | In-app inbox, email (SMTP, SES, SendGrid, Azure, Google) and webhooks (generic, Slack, Teams, PagerDuty, Discord) |
 | **MCP server** | Personal MCP tokens let Claude Code, Cursor, Cline and other MCP clients inspect and adjust Routerly with your permissions |
+| **MCP gateway** | MCP clients use the tools of other MCP servers (HTTP or stdio) through one endpoint, with gateway secrets, call limits and a call log. See [MCP gateway](./concepts/mcp-gateway.md) |
 | **Zero infrastructure** | No database, no Redis: configuration lives in JSON files |
 | **Dashboard, CLI, API** | Every function is available in all three |
 | **Self-updating** | Update check against GitHub Releases every 24 h. Channels: `latest`, `current`, `next`, `develop`. Update from the dashboard or with `routerly update run` |
@@ -113,15 +114,15 @@ Verified on 2026-11-11 against each project's public documentation (links in the
 | License | AGPL-3.0 | MIT, plus paid Enterprise features (SSO/SAML, audit logs) | Apache-2.0 | MIT | not applicable |
 | Needs a database | no, JSON files | yes, Postgres | not stated | not stated | not applicable |
 | Anthropic `/v1/messages` | yes | not stated | yes (`/anthropic`) | Anthropic listed as provider | not stated |
-| Routing | 12 composable policies, profiles, orchestrators | load balancing, fallbacks, retries | failover, key and provider load balancing | fallbacks, retries, weighted load balancing | sort by price, throughput or latency; fallbacks on |
+| Routing | 15 composable policies, profiles, orchestrators | load balancing, fallbacks, retries | failover, key and provider load balancing | fallbacks, retries, weighted load balancing | sort by price, throughput or latency; fallbacks on |
 | Budgets | per model, router, token | per key, team, user, tag | virtual keys, teams, customers | not stated | not stated |
 | Guardrails | rules, judge, PII | content filters, PII masking | enterprise offering | 40+ prebuilt checks | not stated |
-| MCP | management server only, not a tool gateway | tool gateway | client and server | separate MCP gateway | not stated |
+| MCP | tool gateway (HTTP and stdio servers; gateway secrets with call limits; call log) and management server | tool gateway | client and server | separate MCP gateway | not stated |
 | SSO | OIDC (group mapping to roles and routers) | Enterprise | OAuth/OIDC, enterprise | not stated | not stated |
 | Published latency overhead | none | not stated | 11 µs at 5k RPS (own benchmark) | not stated | not stated |
 | Source | [README](https://github.com/Inebrio/Routerly#how-it-compares) | [docs](https://docs.litellm.ai/docs/simple_proxy) | [repo](https://github.com/maximhq/bifrost) | [repo](https://github.com/Portkey-AI/gateway) | [docs](https://openrouter.ai/docs/features/provider-routing) |
 
-**When to pick something else.** Pick Bifrost if published gateway overhead is your deciding figure. Pick LiteLLM if you need SSO or team budget management today. Pick OpenRouter if you want one hosted account and no server to run. Pick Portkey if you want its prebuilt guardrail library or an MCP tool gateway.
+**When to pick something else.** Pick Bifrost if published gateway overhead is your deciding figure. Pick LiteLLM if you need SSO or team budget management today. Pick OpenRouter if you want one hosted account and no server to run. Pick Portkey if you want its prebuilt guardrail library.
 
 These gateways overlap with Routerly and are not mutually exclusive: anything that speaks the OpenAI or Anthropic API can be registered behind Routerly as a custom provider.
 

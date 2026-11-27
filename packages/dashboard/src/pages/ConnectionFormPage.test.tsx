@@ -251,6 +251,15 @@ describe('ConnectionFormPage — provider defaults (T204)', () => {
     expect((screen.getByLabelText(/Load models from the catalog/) as HTMLInputElement).checked).toBe(false);
   });
 
+  it('prefills the TypeSafe AI endpoint from the shared provider list (ROUT-299)', async () => {
+    const user = userEvent.setup();
+    mockGetDescriptors.mockResolvedValue([makeDescriptor(), makeDescriptor({ id: 'typesafe', label: 'TypeSafe AI', supportLevel: 'compatible' })]);
+    renderNew();
+    await waitFor(() => expect(screen.queryByText('Add Connection')).not.toBeNull());
+    await user.click(screen.getByRole('button', { name: 'TypeSafe AI' }));
+    expect(screen.getByDisplayValue('https://api.typesafe.ai/v1')).not.toBeNull();
+  });
+
   it('leaves the endpoint empty for a provider that has no fixed address', async () => {
     const user = userEvent.setup();
     mockGetDescriptors.mockResolvedValue([makeDescriptor(), makeDescriptor({ id: 'bedrock', label: 'AWS Bedrock' })]);

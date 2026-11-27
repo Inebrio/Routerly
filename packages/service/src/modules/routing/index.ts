@@ -8,6 +8,7 @@ import { routeRequest } from './router.js'
 import { evaluatePrivacy, isActive, privacyRefusal, resolveOrchestratorPrivacy, resolvePrivacyRequirements } from './privacy.js'
 import type { CallDecision } from './call-config.js'
 import { migrateProfiles } from './profiles/migrate.js'
+import { migrateClientModelOption } from './profiles/migrate-client-model.js'
 import { addRoutingDecision, isToolLoopContinuation, rememberToolLoopModel } from './routingMemoryStore.js'
 import { forwardPassthroughRaw } from '../api-reverse-proxy/router-passthrough.js'
 import { matchException } from './passthrough-exceptions.js'
@@ -256,6 +257,9 @@ export const routingModule: RouterlyModule = defineModule({
        
       console.log(`[startup] migrated ${migrated} record(s) to the multi-kind profile shape`)
     }
+    // After migrateProfiles: it reads routingProfileId.
+    const clientModel = await migrateClientModelOption()
+    if (clientModel > 0) console.log(`[startup] moved the client-model option of ${clientModel} router(s) to the model-preference policy`)
   },
   register({ container }) {
     container.register(ROUTER, { routeRequest })

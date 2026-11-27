@@ -286,6 +286,23 @@ describe('buildPrivacyDiagnostics', () => {
     expect(await roles(mkc(callConfig({ enabled: false })))).toEqual([])
   })
 
+  it('decision policy and decision-model ranking: their models are destinations, only while in use (ROUT-894)', async () => {
+    seed({ a: undefined, p: undefined, p2: undefined, k: undefined })
+    const decision = (enabled: boolean) => [{ type: 'decision', enabled, config: { mode: 'models', model: 'p', fallbackModelIds: ['p2'] } }]
+    const mkd = (enabled: boolean, algorithm: string) => mk({ models: [{ modelId: 'a' }], policies: decision(enabled) as any, rankingAlgorithm: algorithm as any, rankingDecision: { model: 'k' } })
+    const roles = async (r: RouterConfig) => (await buildPrivacyDiagnostics(r)).destinations.map((x) => `${x.role}:${x.modelId}`)
+    expect(await roles(mkd(true, 'decision-model'))).toEqual(['candidate:a', 'decision-policy:p', 'decision-policy:p2', 'ranking-decision:k'])
+    expect(await roles(mkd(false, 'default'))).toEqual(['candidate:a'])
+  })
+
+  it('orchestrator with the decision-model ranking: its own decision model is a destination (ROUT-894)', async () => {
+    const cand = mk({ id: 'cand', models: [{ modelId: 'a' }] })
+    const orch = mk({ id: 'orch', kind: 'orchestrator', models: [], candidates: [{ routerId: 'cand' }] as any, privacyRequirements: { zeroRetention: true }, rankingAlgorithm: 'decision-model', rankingDecision: { model: 'k' } })
+    seed({ a: undefined, k: undefined }, [cand, orch])
+    const d = await buildPrivacyDiagnostics(orch)
+    expect(d.destinations.find((x) => x.role === 'ranking-decision')).toMatchObject({ modelId: 'k', eligible: false, reasons: ['retention_unknown'] })
+  })
+
   it('flags a passthrough-kind router with the sentinel as unverifiable under active requirements', async () => {
     seed({})
     const r = mk({ kind: 'passthrough', models: [{ modelId: PASSTHROUGH_MODEL_ID }], privacyRequirements: { noTraining: true } })
