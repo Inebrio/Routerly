@@ -479,7 +479,8 @@
         "copyTooltip": "Скопіювати в буфер обміну",
         "copiedLabel": "Скопійовано",
         "copyLabel": "Копіювати"
-      }
+      },
+      "apiKeyTokenLabel": "API-ключ / токен"
     },
     "copyBlock": {
       "copyLabel": "Копіювати",
@@ -666,6 +667,12 @@
         "demoted": "перенесено останніми",
         "priority": "Пріоритетний маршрутизатор",
         "sourceHeader": "Заголовок провайдера"
+      },
+      "panel": {
+        "routerRequest": "Запит до роутера",
+        "routerResponse": "Відповідь роутера",
+        "modelRequest": "Запит до моделі",
+        "modelResponse": "Відповідь моделі"
       }
     },
     "rankingAlgorithm": {
@@ -1651,7 +1658,8 @@
       "errors": {
         "loadFailed": "Не вдалося завантажити налаштування",
         "saveFailed": "Не вдалося зберегти налаштування"
-      }
+      },
+      "filePermissionsHeading": "Дозволи файлів"
     },
     "title": "Налаштування",
     "subtitle": "Конфігурація для Routerly",

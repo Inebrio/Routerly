@@ -479,7 +479,8 @@
         "copyTooltip": "คัดลอกไปยังคลิปบอร์ด",
         "copiedLabel": "คัดลอก",
         "copyLabel": "คัดลอก"
-      }
+      },
+      "apiKeyTokenLabel": "คีย์ API / โทเคน"
     },
     "copyBlock": {
       "copyLabel": "คัดลอก",
@@ -666,6 +667,12 @@
         "demoted": "ถูกย้ายไปอยู่ท้ายสุด",
         "priority": "เราเตอร์ลำดับความสำคัญ",
         "sourceHeader": "ส่วนหัวของผู้ให้บริการ"
+      },
+      "panel": {
+        "routerRequest": "คำขอไปยังราวเตอร์",
+        "routerResponse": "การตอบกลับจากราวเตอร์",
+        "modelRequest": "คำขอไปยังโมเดล",
+        "modelResponse": "การตอบกลับจากโมเดล"
       }
     },
     "rankingAlgorithm": {
@@ -1651,7 +1658,8 @@
       "errors": {
         "loadFailed": "ไม่สามารถโหลดการตั้งค่า",
         "saveFailed": "ไม่สามารถบันทึกการตั้งค่า"
-      }
+      },
+      "filePermissionsHeading": "สิทธิ์การเข้าถึงไฟล์"
     },
     "title": "การตั้งค่า",
     "subtitle": "การกำหนดค่าสำหรับ Routerly",

@@ -479,7 +479,8 @@
         "copyTooltip": "Panoya kopyala",
         "copiedLabel": "Kopyalandı",
         "copyLabel": "Kopyala"
-      }
+      },
+      "apiKeyTokenLabel": "API anahtarı / token"
     },
     "copyBlock": {
       "copyLabel": "Kopyala",
@@ -666,6 +667,12 @@
         "demoted": "son sıraya taşındı",
         "priority": "Öncelikli router",
         "sourceHeader": "Sağlayıcı Başlığı"
+      },
+      "panel": {
+        "routerRequest": "Router isteği",
+        "routerResponse": "Router yanıtı",
+        "modelRequest": "Model isteği",
+        "modelResponse": "Model yanıtı"
       }
     },
     "rankingAlgorithm": {
@@ -1651,7 +1658,8 @@
       "errors": {
         "loadFailed": "Ayarları yüklemek başarısız oldu",
         "saveFailed": "Ayarları kaydetmek başarısız oldu"
-      }
+      },
+      "filePermissionsHeading": "Dosya izinleri"
     },
     "title": "Ayarlar",
     "subtitle": "Routerly için yapılandırma",

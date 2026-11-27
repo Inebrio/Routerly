@@ -479,7 +479,8 @@
         "copyTooltip": "클립보드에 복사",
         "copiedLabel": "복사됨",
         "copyLabel": "복사"
-      }
+      },
+      "apiKeyTokenLabel": "API 키 / 토큰"
     },
     "copyBlock": {
       "copyLabel": "복사",
@@ -666,6 +667,12 @@
         "demoted": "가장 나중으로 이동됨",
         "priority": "우선 라우터",
         "sourceHeader": "프로바이더 헤더"
+      },
+      "panel": {
+        "routerRequest": "라우터 요청",
+        "routerResponse": "라우터 응답",
+        "modelRequest": "모델 요청",
+        "modelResponse": "모델 응답"
       }
     },
     "rankingAlgorithm": {
@@ -1651,7 +1658,8 @@
       "errors": {
         "loadFailed": "설정 로드 실패",
         "saveFailed": "설정 저장 실패"
-      }
+      },
+      "filePermissionsHeading": "파일 권한"
     },
     "title": "설정",
     "subtitle": "Routerly 구성",

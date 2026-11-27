@@ -479,7 +479,8 @@
         "copyTooltip": "Kopiér til udklipsholder",
         "copiedLabel": "Kopieret",
         "copyLabel": "Kopiér"
-      }
+      },
+      "apiKeyTokenLabel": "API-nøgle / token"
     },
     "copyBlock": {
       "copyLabel": "Kopiér",
@@ -666,6 +667,12 @@
         "demoted": "flyttet til sidst",
         "priority": "Prioritets-router",
         "sourceHeader": "Udbyder-header"
+      },
+      "panel": {
+        "routerRequest": "Routerforespørgsel",
+        "routerResponse": "Routersvar",
+        "modelRequest": "Modelforespørgsel",
+        "modelResponse": "Modelsvar"
       }
     },
     "rankingAlgorithm": {
@@ -1651,7 +1658,8 @@
       "errors": {
         "loadFailed": "Kunne ikke indlæse indstillinger",
         "saveFailed": "Kunne ikke gemme indstillinger"
-      }
+      },
+      "filePermissionsHeading": "Filtilladelser"
     },
     "title": "Indstillinger",
     "subtitle": "Konfiguration for Routerly",

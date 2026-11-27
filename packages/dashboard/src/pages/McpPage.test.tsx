@@ -31,7 +31,7 @@ beforeEach(() => {
   setAuth(['mcpgw:read', 'mcpgw:manage']);
 });
 
-describe('MCP Gateway section', () => {
+describe('MCP gateway section', () => {
   it('without mcpgw:read the route sends the user home', async () => {
     setAuth(['model:read']);
     renderAt('/dashboard/mcp');

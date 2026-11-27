@@ -1050,6 +1050,7 @@ export function SettingsAboutTab() {
  * entry point). settings:read gates visibility, settings:write gates the fix.
  */
 function FilePermissionsSection() {
+  const { t } = useTranslation();
   const { can } = useAuth();
   const canRead = can('settings:read');
   const canFix = can('settings:write');
@@ -1116,7 +1117,7 @@ function FilePermissionsSection() {
   return (
     <div style={{ marginBottom: 28 }}>
       <h3 style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
-        <Lock size={13} /> File Permissions
+        <Lock size={13} /> {t('settings.security.filePermissionsHeading')}
       </h3>
 
       <div style={{ padding: '14px 16px', border: '1px solid var(--border)', borderRadius: 8, background: 'var(--bg-elevated)' }}>

@@ -233,7 +233,7 @@ describe('RouterOptimizerTab', () => {
     mockPreview.mockResolvedValueOnce({ estimatedTokensBefore: 10, estimatedTokensAfter: 5, perStep: [], messages: [], pipeline: { kind: 'profile', profileId: 'custom-opt', label: 'Custom opt' } });
     mockPreview.mockResolvedValueOnce({ estimatedTokensBefore: 10, estimatedTokensAfter: 6, perStep: [], messages: [], pipeline: { kind: 'custom', label: 'Custom' } });
     renderStatefulTab({ ...assignedRouter, optimizers: { steps: [{ id: 'ccr', enabled: true }] } });
-    await waitFor(() => expect(screen.getByLabelText('Optimizer Profile')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByLabelText('Optimizer profile')).toBeInTheDocument());
     await user.type(screen.getByPlaceholderText(/sample user message/i), 'hi');
     await user.click(screen.getByRole('button', { name: /run preview/i }));
     expect(await screen.findByText('Pipeline run: Custom opt')).toBeInTheDocument();
@@ -323,7 +323,7 @@ describe('RouterOptimizerTab — optimizer profile assignment', () => {
     renderTab();
     await waitFor(() => expect(screen.getByText('Conversation context reduction')).toBeInTheDocument());
     expect(screen.getByRole('button', { name: /save optimizers/i })).toBeInTheDocument();
-    expect(screen.queryByLabelText('Optimizer Profile')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Optimizer profile')).not.toBeInTheDocument();
   });
 
   it('switching to Profile only drafts the built-in profile: nothing is saved until Save', async () => {
@@ -367,15 +367,15 @@ describe('RouterOptimizerTab — optimizer profile assignment', () => {
     const user = userEvent.setup();
     mockAssignProfile.mockResolvedValue({ ...mockRouter, optimizerProfileId: null });
     renderStatefulTab({ ...mockRouter, optimizerProfileId: 'optimizer-safe' });
-    await waitFor(() => expect(screen.getByLabelText('Optimizer Profile')).toBeInTheDocument());
-    await user.click(screen.getByRole('button', { name: 'clear Optimizer Profile' }));
-    expect(screen.getByLabelText('Optimizer Profile')).toHaveValue('');
+    await waitFor(() => expect(screen.getByLabelText('Optimizer profile')).toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: 'clear Optimizer profile' }));
+    expect(screen.getByLabelText('Optimizer profile')).toHaveValue('');
     await user.click(screen.getByRole('button', { name: /save optimizers/i }));
     await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { optimizer: null }));
     // Stored null: Profile mode stays selected with an empty choice, no pending notice, nothing to clear.
     await waitFor(() => expect(screen.queryByText(/Unsaved change/)).not.toBeInTheDocument());
-    expect(screen.getByLabelText('Optimizer Profile')).toHaveValue('');
-    expect(screen.queryByRole('button', { name: 'clear Optimizer Profile' })).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Optimizer profile')).toHaveValue('');
+    expect(screen.queryByRole('button', { name: 'clear Optimizer profile' })).not.toBeInTheDocument();
     expect(screen.queryByText('Conversation context reduction')).not.toBeInTheDocument();
   });
 
@@ -383,7 +383,7 @@ describe('RouterOptimizerTab — optimizer profile assignment', () => {
     const user = userEvent.setup();
     mockPreview.mockResolvedValueOnce({ estimatedTokensBefore: 10, estimatedTokensAfter: 10, perStep: [], messages: [], pipeline: { kind: 'none', label: 'None' } });
     renderTab({ ...mockRouter, optimizerProfileId: null, optimizers: { steps: [{ id: 'ccr', enabled: true }] } });
-    await waitFor(() => expect(screen.getByLabelText('Optimizer Profile')).toHaveValue(''));
+    await waitFor(() => expect(screen.getByLabelText('Optimizer profile')).toHaveValue(''));
     expect(screen.getByText(/No optimizer runs on this router/)).toBeInTheDocument();
     await user.type(screen.getByPlaceholderText(/sample user message/i), 'hi');
     await user.click(screen.getByRole('button', { name: /run preview/i }));
@@ -396,8 +396,8 @@ describe('RouterOptimizerTab — optimizer profile assignment', () => {
     const user = userEvent.setup();
     mockPreview.mockResolvedValueOnce({ estimatedTokensBefore: 10, estimatedTokensAfter: 10, perStep: [], messages: [], pipeline: { kind: 'custom', label: 'Custom' } });
     renderTab({ ...mockRouter, optimizerProfileId: 'optimizer-safe' });
-    await waitFor(() => expect(screen.getByLabelText('Optimizer Profile')).toBeInTheDocument());
-    await user.click(screen.getByRole('button', { name: 'clear Optimizer Profile' }));
+    await waitFor(() => expect(screen.getByLabelText('Optimizer profile')).toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: 'clear Optimizer profile' }));
     await user.type(screen.getByPlaceholderText(/sample user message/i), 'hi');
     await user.click(screen.getByRole('button', { name: /run preview/i }));
     const [body] = mockPreview.mock.calls[mockPreview.mock.calls.length - 1] as [{ steps?: unknown[] }];
@@ -431,14 +431,14 @@ describe('RouterOptimizerTab — optimizer profile assignment', () => {
 
   it('while assigned, hides the editor and lists the profile steps', async () => {
     renderTab(assignedRouter);
-    await waitFor(() => expect(screen.getByLabelText('Optimizer Profile')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByLabelText('Optimizer profile')).toBeInTheDocument());
     expect(screen.queryByRole('button', { name: /save optimizers/i })).not.toBeInTheDocument();
     expect(screen.getByRole('listitem')).toHaveTextContent('Session dedup');
   });
 
   it('lists built-in and user profiles in the select', async () => {
     renderTab(assignedRouter);
-    const select = await screen.findByLabelText('Optimizer Profile');
+    const select = await screen.findByLabelText('Optimizer profile');
     const labels = Array.from(select.querySelectorAll('option')).map(o => o.textContent);
     expect(labels).toContain('Safe (built-in)');
     expect(labels).toContain('My Pipeline');
@@ -447,7 +447,7 @@ describe('RouterOptimizerTab — optimizer profile assignment', () => {
   it('selecting another profile only drafts it until Save', async () => {
     const user = userEvent.setup();
     renderTab(assignedRouter);
-    const select = await screen.findByLabelText('Optimizer Profile');
+    const select = await screen.findByLabelText('Optimizer profile');
     await user.selectOptions(select, 'custom-opt');
     expect(mockAssignProfile).not.toHaveBeenCalled();
     await user.click(await screen.findByRole('button', { name: /save optimizers/i }));
@@ -458,7 +458,7 @@ describe('RouterOptimizerTab — optimizer profile assignment', () => {
     const user = userEvent.setup();
     mockAssignProfile.mockResolvedValue({ ...mockRouter, optimizers: mockRouter.optimizers });
     renderStatefulTab({ ...assignedRouter, optimizers: { steps: [{ id: 'ccr', enabled: true }] } });
-    await waitFor(() => expect(screen.getByLabelText('Optimizer Profile')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByLabelText('Optimizer profile')).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: 'Custom' }));
     expect(mockAssignProfile).not.toHaveBeenCalled();
     // The stored custom step (ccr), not the profile's session-dedup, is checked.
@@ -516,7 +516,7 @@ describe('RouterOptimizerTab — optimizer profile assignment', () => {
   it('a failed profiles fetch leaves the profile list empty', async () => {
     mockGetProfiles.mockRejectedValue(new Error('nope'));
     renderTab(assignedRouter);
-    const select = await screen.findByLabelText('Optimizer Profile');
+    const select = await screen.findByLabelText('Optimizer profile');
     expect(Array.from(select.querySelectorAll('option')).map(o => (o as HTMLOptionElement).value)).toEqual(['']);
   });
 });

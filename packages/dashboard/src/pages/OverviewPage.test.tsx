@@ -157,19 +157,19 @@ describe('OverviewPage — loaded state', () => {
   it('renders total cost stat card', async () => {
     renderPage();
     await waitFor(() => expect(screen.queryByText('$1.2345')).not.toBeNull());
-    expect(screen.queryByText('Total Cost')).not.toBeNull();
+    expect(screen.queryByText('Total cost')).not.toBeNull();
   });
 
   it('renders total calls stat card', async () => {
     renderPage();
     await waitFor(() => expect(screen.queryByText('100')).not.toBeNull());
-    expect(screen.queryByText('Total Calls')).not.toBeNull();
+    expect(screen.queryByText('Total calls')).not.toBeNull();
   });
 
   it('renders success rate stat card', async () => {
     renderPage();
     await waitFor(() => expect(screen.queryByText('95.0%')).not.toBeNull());
-    expect(screen.queryByText('Success Rate')).not.toBeNull();
+    expect(screen.queryByText('Success rate')).not.toBeNull();
   });
 
   it('renders errors stat card', async () => {
@@ -263,14 +263,14 @@ describe('OverviewPage — loaded state', () => {
     await waitFor(() => expect(screen.queryByText('No cost recorded this period.')).not.toBeNull());
   });
 
-  it('renders Calls by Model table with rows', async () => {
+  it('renders Calls by model table with rows', async () => {
     mockGetUsage.mockResolvedValue(makeStats({
       byModel: {
         'openai/gpt-4o': { calls: 50, errors: 2, cost: 1.5, inputTokens: 5000, outputTokens: 2500, cachedInputTokens: 0 },
       },
     }));
     renderPage();
-    await waitFor(() => expect(screen.queryByText('Calls by Model')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Calls by model')).not.toBeNull());
     // The stubbed tooltip renders the same model id, hence the plural query.
     expect(screen.queryAllByText('openai/gpt-4o').length).toBeGreaterThan(0);
     expect(screen.queryByText('50')).not.toBeNull();
@@ -295,7 +295,7 @@ describe('OverviewPage — loaded state', () => {
       },
     }));
     renderPage();
-    await waitFor(() => expect(screen.queryByText('Calls by Model')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Calls by model')).not.toBeNull());
     // errors=0 → renders '—' in the errors column
     const dashCells = Array.from(document.querySelectorAll('td')).filter(td => td.textContent === '—');
     expect(dashCells.length).toBeGreaterThan(0);
@@ -365,7 +365,7 @@ describe('OverviewPage — cost by model', () => {
     renderPage();
     await waitFor(() => expect(screen.queryByText('Overview')).not.toBeNull());
     // Page still renders without crash
-    expect(screen.queryByText('Total Cost')).not.toBeNull();
+    expect(screen.queryByText('Total cost')).not.toBeNull();
   });
 
   it('does not call getModels without model:read', async () => {
@@ -389,7 +389,7 @@ describe('OverviewPage — cost by model', () => {
     const { container } = renderPage();
     await waitFor(() => expect(screen.queryByText('Overview')).not.toBeNull());
     expect(screen.queryByText(/No permission to view usage data/)).not.toBeNull();
-    expect(screen.queryByText('Total Cost')).toBeNull();
+    expect(screen.queryByText('Total cost')).toBeNull();
     expect(container.querySelector('a[href="/dashboard/usage"]')).toBeNull();
     expect(container.querySelector('a[href="/dashboard/models"]')).not.toBeNull();
     expect(container.querySelector('a[href="/dashboard/routers"]')).not.toBeNull();
@@ -400,7 +400,7 @@ describe('OverviewPage — cost by model', () => {
     mockGetRouters.mockRejectedValue(new Error('routers error'));
     renderPage();
     await waitFor(() => expect(screen.queryByText('Overview')).not.toBeNull());
-    expect(screen.queryByText('Total Cost')).not.toBeNull();
+    expect(screen.queryByText('Total cost')).not.toBeNull();
   });
 });
 
@@ -524,13 +524,13 @@ describe('OverviewPage — savings over time', () => {
     expect(middle.getAttribute('aria-pressed')).toBe('false');
   });
 
-  it('carries the money saved on the Total Cost card, anchored on the costliest baseline', async () => {
+  it('carries the money saved on the Total cost card, anchored on the costliest baseline', async () => {
     mockGetUsage.mockResolvedValue(makeStats({ series: SERIES, savings: SAVINGS }));
     renderPage();
     await waitFor(() => expect(screen.queryByText('$0.0810 saved (90%) vs always gpt-4o')).not.toBeNull());
     // No card of its own: the saving belongs to the number it changes (T201).
     expect(screen.queryByText('Cost saved')).toBeNull();
-    const card = screen.getByText('Total Cost').closest('.stat-card')!;
+    const card = screen.getByText('Total cost').closest('.stat-card')!;
     expect(card.textContent).toContain('$1.2345');
   });
 
@@ -622,16 +622,16 @@ describe('OverviewPage — savings over time', () => {
 describe('OverviewPage — stat card links', () => {
   it('points each stat at the section that explains it', async () => {
     renderPage();
-    await waitFor(() => expect(screen.queryByText('Total Cost')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Total cost')).not.toBeNull());
     const links = Object.fromEntries(
       [...document.querySelectorAll('a.stat-card')]
         .map(a => [a.querySelector('.stat-label')?.textContent, a.getAttribute('href')]),
     );
     expect(links).toEqual({
-      'Total Cost': '/dashboard/usage',
+      'Total cost': '/dashboard/usage',
       Tokens: '/dashboard/usage',
-      'Total Calls': '/dashboard/usage',
-      'Success Rate': '/dashboard/usage',
+      'Total calls': '/dashboard/usage',
+      'Success rate': '/dashboard/usage',
       Errors: '/dashboard/usage',
       Models: '/dashboard/models',
       Routers: '/dashboard/routers',
@@ -682,7 +682,7 @@ describe('OverviewPage — no data', () => {
     renderPage();
     await waitFor(() => expect(screen.queryByText('Routerly has not handled any requests yet')).not.toBeNull());
     expect(screen.getByText(/costs, tokens, savings, reliability/)).toBeInTheDocument();
-    expect(screen.queryByText('Total Calls')).toBeNull();
+    expect(screen.queryByText('Total calls')).toBeNull();
     expect(screen.queryByText('Errors')).toBeNull();
     expect(document.querySelector('table')).toBeNull();
     expect(screen.queryByTestId('bar-chart')).toBeNull();
@@ -738,7 +738,7 @@ describe('OverviewPage — no data', () => {
     renderPage();
     await waitFor(() => expect(screen.queryByText('No requests in this period')).not.toBeNull());
     expect(screen.getByText(/the latest on .*2026/)).toBeInTheDocument();
-    expect(linkHref('Open Usage')).toBe('/dashboard/usage');
+    expect(linkHref('Open usage')).toBe('/dashboard/usage');
     expect(screen.getByRole('button', { name: 'Show all time' })).toBeInTheDocument();
   });
 

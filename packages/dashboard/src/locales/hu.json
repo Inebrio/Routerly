@@ -479,7 +479,8 @@
         "copyTooltip": "Másolás a vágólapra",
         "copiedLabel": "Másolva",
         "copyLabel": "Másolás"
-      }
+      },
+      "apiKeyTokenLabel": "API-kulcs / token"
     },
     "copyBlock": {
       "copyLabel": "Másolás",
@@ -666,6 +667,12 @@
         "demoted": "utolsó helyre került",
         "priority": "Prioritás router",
         "sourceHeader": "Szolgáltató fejléc"
+      },
+      "panel": {
+        "routerRequest": "Router-kérés",
+        "routerResponse": "Router-válasz",
+        "modelRequest": "Modellkérés",
+        "modelResponse": "Modellválasz"
       }
     },
     "rankingAlgorithm": {
@@ -1651,7 +1658,8 @@
       "errors": {
         "loadFailed": "A beállítások betöltése sikertelen",
         "saveFailed": "A beállítások mentése sikertelen"
-      }
+      },
+      "filePermissionsHeading": "Fájljogosultságok"
     },
     "title": "Beállítások",
     "subtitle": "Routerly-konfigurációja",

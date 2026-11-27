@@ -167,7 +167,7 @@ describe('SettingsGeneralTab', () => {
   it('AC5/AC6 shows the Internationalization section and saves the instance default', async () => {
     renderGeneral();
     await screen.findByText('Internationalization');
-    fireEvent.change(screen.getByLabelText('Default Language'), { target: { value: 'de' } });
+    fireEvent.change(screen.getByLabelText('Default language'), { target: { value: 'de' } });
     fireEvent.click(screen.getByRole('button', { name: /Save/ }));
     await waitFor(() => expect(mockUpdateSettings).toHaveBeenCalledWith(expect.objectContaining({ defaultLanguage: 'de' })));
     await screen.findByText(/saved/i);
@@ -177,7 +177,7 @@ describe('SettingsGeneralTab', () => {
     mockUpdateSettings.mockRejectedValue(new Error('Invalid language'));
     renderGeneral();
     await screen.findByText('Internationalization');
-    fireEvent.change(screen.getByLabelText('Default Language'), { target: { value: 'de' } });
+    fireEvent.change(screen.getByLabelText('Default language'), { target: { value: 'de' } });
     fireEvent.click(screen.getByRole('button', { name: /Save/ }));
     await screen.findByText('Invalid language');
   });
@@ -210,25 +210,25 @@ describe('SettingsGeneralTab', () => {
     mockCan = p => p !== 'settings:write';
     renderGeneral();
     await screen.findByText('Internationalization');
-    expect(screen.getByLabelText('Default Language')).toBeDisabled();
+    expect(screen.getByLabelText('Default language')).toBeDisabled();
   });
 
   it('AC1 public URL, retention, log level and telemetry are read-only without settings:write', async () => {
     mockCan = p => p !== 'settings:write';
     renderGeneral();
     await screen.findByText('Internationalization');
-    expect(screen.getByLabelText('Log Level')).toBeDisabled();
+    expect(screen.getByLabelText('Log level')).toBeDisabled();
     expect(document.getElementById('s-publicurl')).toBeDisabled();
     expect(document.getElementById('s-usage-retention-days')).toBeDisabled();
     expect(document.getElementById('s-usage-retention-size')).toBeDisabled();
     expect(screen.getByRole('button', { name: /^Enable$/ })).toBeDisabled();
   });
 
-  it('Save Settings is disabled without settings:write', async () => {
+  it('Save settings is disabled without settings:write', async () => {
     mockCan = p => p !== 'settings:write';
     renderGeneral();
     await screen.findByText('Internationalization');
-    expect(screen.getByRole('button', { name: /Save Settings/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Save settings/i })).toBeDisabled();
   });
 
   it('shows spinner while loading', () => {
@@ -319,7 +319,7 @@ describe('SettingsGeneralTab', () => {
   it('still renders the form when the system info endpoint fails', async () => {
     mockGetSystemInfo.mockRejectedValue(new Error('down'));
     renderGeneral();
-    await waitFor(() => screen.getByRole('button', { name: /Save Settings/i }));
+    await waitFor(() => screen.getByRole('button', { name: /Save settings/i }));
     expect(screen.queryByText('Version')).toBeNull();
   });
 
@@ -366,7 +366,7 @@ describe('SettingsGeneralTab', () => {
     await waitFor(() => screen.getByLabelText('Max age (days)'));
     await userEvent.type(screen.getByLabelText('Max age (days)'), '30');
     await userEvent.type(screen.getByLabelText('Max size (MB)'), '500');
-    await userEvent.click(screen.getByRole('button', { name: /Save Settings/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Save settings/i }));
     await waitFor(() => expect(mockUpdateSettings).toHaveBeenCalled());
     const call = mockUpdateSettings.mock.calls[0]![0] as { usageRetention?: { maxAgeDays?: number; maxSizeMb?: number } };
     expect(call.usageRetention).toEqual({ maxAgeDays: 30, maxSizeMb: 500 });
@@ -378,7 +378,7 @@ describe('SettingsGeneralTab', () => {
     await waitFor(() => screen.getByLabelText('Max age (days)'));
     await userEvent.clear(screen.getByLabelText('Max age (days)'));
     await userEvent.clear(screen.getByLabelText('Max size (MB)'));
-    await userEvent.click(screen.getByRole('button', { name: /Save Settings/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Save settings/i }));
     await waitFor(() => expect(mockUpdateSettings).toHaveBeenCalled());
     const call = mockUpdateSettings.mock.calls[0]![0] as { usageRetention?: { maxAgeDays?: number; maxSizeMb?: number } };
     expect(call.usageRetention).toEqual({});
@@ -386,29 +386,29 @@ describe('SettingsGeneralTab', () => {
 
   it('renders log level select pre-filled with info', async () => {
     renderGeneral();
-    await waitFor(() => screen.getByLabelText('Log Level'));
-    const sel = screen.getByLabelText('Log Level') as HTMLSelectElement;
+    await waitFor(() => screen.getByLabelText('Log level'));
+    const sel = screen.getByLabelText('Log level') as HTMLSelectElement;
     expect(sel.value).toBe('info');
   });
 
   it('renders all log level options', async () => {
     renderGeneral();
-    await waitFor(() => screen.getByLabelText('Log Level'));
-    const sel = screen.getByLabelText('Log Level') as HTMLSelectElement;
+    await waitFor(() => screen.getByLabelText('Log level'));
+    const sel = screen.getByLabelText('Log level') as HTMLSelectElement;
     const values = Array.from(sel.options).map(o => o.value);
     expect(values).toEqual(['trace', 'debug', 'info', 'warn', 'error', 'fatal']);
   });
 
   it('does not render the 2FA toggle — it lives in the Security tab', async () => {
     renderGeneral();
-    await waitFor(() => screen.getByRole('button', { name: /Save Settings/i }));
-    expect(screen.queryByText(/Require Two-Factor Authentication/)).toBeNull();
+    await waitFor(() => screen.getByRole('button', { name: /Save settings/i }));
+    expect(screen.queryByText(/Require two-factor authentication/)).toBeNull();
   });
 
   it('submitting form calls updateSettings with form fields', async () => {
     renderGeneral();
-    await waitFor(() => screen.getByRole('button', { name: /Save Settings/i }));
-    await userEvent.click(screen.getByRole('button', { name: /Save Settings/i }));
+    await waitFor(() => screen.getByRole('button', { name: /Save settings/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Save settings/i }));
     await waitFor(() => expect(mockUpdateSettings).toHaveBeenCalled());
     const call = mockUpdateSettings.mock.calls[0]![0] as Record<string, unknown>;
     expect(call).toHaveProperty('logLevel');
@@ -416,24 +416,24 @@ describe('SettingsGeneralTab', () => {
 
   it('shows saved banner after successful submit', async () => {
     renderGeneral();
-    await waitFor(() => screen.getByRole('button', { name: /Save Settings/i }));
-    await userEvent.click(screen.getByRole('button', { name: /Save Settings/i }));
+    await waitFor(() => screen.getByRole('button', { name: /Save settings/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Save settings/i }));
     await waitFor(() => expect(screen.queryByText('Settings saved successfully.')).not.toBeNull());
   });
 
   it('shows error when updateSettings rejects', async () => {
     mockUpdateSettings.mockRejectedValue(new Error('Save failed'));
     renderGeneral();
-    await waitFor(() => screen.getByRole('button', { name: /Save Settings/i }));
-    await userEvent.click(screen.getByRole('button', { name: /Save Settings/i }));
+    await waitFor(() => screen.getByRole('button', { name: /Save settings/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Save settings/i }));
     await waitFor(() => expect(screen.queryByText('Save failed')).not.toBeNull());
   });
 
   it('shows generic error when updateSettings rejects with non-Error', async () => {
     mockUpdateSettings.mockRejectedValue('oops');
     renderGeneral();
-    await waitFor(() => screen.getByRole('button', { name: /Save Settings/i }));
-    await userEvent.click(screen.getByRole('button', { name: /Save Settings/i }));
+    await waitFor(() => screen.getByRole('button', { name: /Save settings/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Save settings/i }));
     await waitFor(() => expect(screen.queryByText('Failed to save settings')).not.toBeNull());
   });
 
@@ -527,8 +527,8 @@ describe('SettingsGeneralTab', () => {
     const notif = { channels: [{ id: 'ch1', provider: 'dashboard' as const }] };
     mockGetSettings.mockResolvedValue({ ...baseSettings, notifications: notif } as never);
     renderGeneral();
-    await waitFor(() => screen.getByRole('button', { name: /Save Settings/i }));
-    await userEvent.click(screen.getByRole('button', { name: /Save Settings/i }));
+    await waitFor(() => screen.getByRole('button', { name: /Save settings/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Save settings/i }));
     await waitFor(() => expect(mockUpdateSettings).toHaveBeenCalled());
     const call = mockUpdateSettings.mock.calls[0]![0] as Record<string, unknown>;
     expect(call).toHaveProperty('notifications');
@@ -536,8 +536,8 @@ describe('SettingsGeneralTab', () => {
 
   it('changing log level to warn updates form', async () => {
     renderGeneral();
-    await waitFor(() => screen.getByLabelText('Log Level'));
-    const sel = screen.getByLabelText('Log Level') as HTMLSelectElement;
+    await waitFor(() => screen.getByLabelText('Log level'));
+    const sel = screen.getByLabelText('Log level') as HTMLSelectElement;
     await userEvent.selectOptions(sel, 'warn');
     expect(sel.value).toBe('warn');
   });
@@ -561,13 +561,13 @@ describe('SettingsSecurityTab', () => {
   it('viewer without settings:write: checkbox and Save are disabled', async () => {
     mockCan = p => p !== 'settings:write';
     renderSecurity();
-    await waitFor(() => screen.getByText(/Require Two-Factor Authentication/));
+    await waitFor(() => screen.getByText(/Require two-factor authentication/));
     expect(checkbox().disabled).toBe(true);
-    expect((screen.getByText(/Save Settings/).closest('button') as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByText(/Save settings/).closest('button') as HTMLButtonElement).disabled).toBe(true);
   });
 
   function checkbox() {
-    return screen.getByText(/Require Two-Factor Authentication/).closest('label')!
+    return screen.getByText(/Require two-factor authentication/).closest('label')!
       .querySelector('input[type="checkbox"]') as HTMLInputElement;
   }
 
@@ -580,22 +580,22 @@ describe('SettingsSecurityTab', () => {
   it('renders the 2FA toggle pre-filled from settings', async () => {
     mockGetSettings.mockResolvedValue({ ...baseSettings, requireMfa: true } as never);
     renderSecurity();
-    await waitFor(() => screen.getByText(/Require Two-Factor Authentication/));
+    await waitFor(() => screen.getByText(/Require two-factor authentication/));
     expect(checkbox().checked).toBe(true);
   });
 
   it('treats a missing requireMfa as disabled', async () => {
     mockGetSettings.mockResolvedValue({ ...baseSettings, requireMfa: undefined } as never);
     renderSecurity();
-    await waitFor(() => screen.getByText(/Require Two-Factor Authentication/));
+    await waitFor(() => screen.getByText(/Require two-factor authentication/));
     expect(checkbox().checked).toBe(false);
   });
 
   it('saves the toggled value', async () => {
     renderSecurity();
-    await waitFor(() => screen.getByText(/Require Two-Factor Authentication/));
+    await waitFor(() => screen.getByText(/Require two-factor authentication/));
     await userEvent.click(checkbox());
-    await userEvent.click(screen.getByRole('button', { name: /Save Settings/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Save settings/i }));
     await waitFor(() => expect(mockUpdateSettings).toHaveBeenCalledWith({ requireMfa: true }));
     expect(screen.queryByText('Settings saved successfully.')).not.toBeNull();
   });
@@ -605,8 +605,8 @@ describe('SettingsSecurityTab', () => {
     renderSecurity();
     await waitFor(() => expect(screen.queryByText('Network failure')).not.toBeNull());
     // ROUT-442 / ROUT-633: a failed load shows neither the switch (it would look "off") nor Save.
-    expect(screen.queryByText(/Require Two-Factor Authentication/)).toBeNull();
-    expect(screen.queryByText(/Save Settings/)).toBeNull();
+    expect(screen.queryByText(/Require two-factor authentication/)).toBeNull();
+    expect(screen.queryByText(/Save settings/)).toBeNull();
   });
 
   it('ROUT-633 without settings:read shows the no-permission state and does not load', async () => {
@@ -625,26 +625,26 @@ describe('SettingsSecurityTab', () => {
   it('shows an error when saving fails', async () => {
     mockUpdateSettings.mockRejectedValue(new Error('Save failed'));
     renderSecurity();
-    await waitFor(() => screen.getByRole('button', { name: /Save Settings/i }));
-    await userEvent.click(screen.getByRole('button', { name: /Save Settings/i }));
+    await waitFor(() => screen.getByRole('button', { name: /Save settings/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Save settings/i }));
     await waitFor(() => expect(screen.queryByText('Save failed')).not.toBeNull());
   });
 
   it('shows a fallback error when saving rejects with a non-Error', async () => {
     mockUpdateSettings.mockRejectedValue('oops');
     renderSecurity();
-    await waitFor(() => screen.getByRole('button', { name: /Save Settings/i }));
-    await userEvent.click(screen.getByRole('button', { name: /Save Settings/i }));
+    await waitFor(() => screen.getByRole('button', { name: /Save settings/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Save settings/i }));
     await waitFor(() => expect(screen.queryByText('Failed to save settings')).not.toBeNull());
   });
 
-  // ── File Permissions section (RTR-08) ────────────────────────────────────
-  describe('File Permissions section', () => {
+  // ── File permissions section (RTR-08) ────────────────────────────────────
+  describe('File permissions section', () => {
     it('is hidden entirely without settings:read', async () => {
       mockCan = (p) => p !== 'settings:read';
       renderSecurity();
       await screen.findByText("You don't have permission to view settings.");
-      expect(screen.queryByText('File Permissions')).toBeNull();
+      expect(screen.queryByText('File permissions')).toBeNull();
       expect(mockGetPermissionStatus).not.toHaveBeenCalled();
     });
 
@@ -1071,8 +1071,8 @@ describe('SettingsCatalogTab', () => {
 
   it('add repo calls probeRepo and updateSettings on success', async () => {
     renderCatalog();
-    await waitFor(() => screen.getByLabelText('Add Repository'));
-    const input = screen.getByLabelText('Add Repository') as HTMLInputElement;
+    await waitFor(() => screen.getByLabelText('Add repository'));
+    const input = screen.getByLabelText('Add repository') as HTMLInputElement;
     await userEvent.type(input, 'https://newrepo.example.com/');
     const addBtn = screen.getByRole('button', { name: /^Add$/ });
     await userEvent.click(addBtn);
@@ -1083,8 +1083,8 @@ describe('SettingsCatalogTab', () => {
   it('add repo with duplicate URL shows "This URL is already in the list."', async () => {
     mockGetSettings.mockResolvedValue({ ...baseSettings, providerRepos: [defaultRepo] } as never);
     renderCatalog();
-    await waitFor(() => screen.getByLabelText('Add Repository'));
-    const input = screen.getByLabelText('Add Repository') as HTMLInputElement;
+    await waitFor(() => screen.getByLabelText('Add repository'));
+    const input = screen.getByLabelText('Add repository') as HTMLInputElement;
     await userEvent.type(input, defaultRepo.url);
     await userEvent.click(screen.getByRole('button', { name: /^Add$/ }));
     await waitFor(() => expect(screen.queryByText('This URL is already in the list.')).not.toBeNull());
@@ -1098,8 +1098,8 @@ describe('SettingsCatalogTab', () => {
       errorCauses: [{ code: 'http_error', file: 'index.json', status: 404 }, { code: 'http_error', file: 'providers.json', status: 404 }],
     });
     renderCatalog();
-    await waitFor(() => screen.getByLabelText('Add Repository'));
-    const input = screen.getByLabelText('Add Repository') as HTMLInputElement;
+    await waitFor(() => screen.getByLabelText('Add repository'));
+    const input = screen.getByLabelText('Add repository') as HTMLInputElement;
     await userEvent.type(input, 'https://bad.example.com/');
     await userEvent.click(screen.getByRole('button', { name: /^Add$/ }));
     await waitFor(() => expect(screen.queryByText('index.json: HTTP 404; providers.json: HTTP 404')).not.toBeNull());
@@ -1118,8 +1118,8 @@ describe('SettingsCatalogTab', () => {
   it('add repo with probe failure and no error field shows generic error', async () => {
     mockProbeRepo.mockResolvedValue({ ok: false });
     renderCatalog();
-    await waitFor(() => screen.getByLabelText('Add Repository'));
-    const input = screen.getByLabelText('Add Repository') as HTMLInputElement;
+    await waitFor(() => screen.getByLabelText('Add repository'));
+    const input = screen.getByLabelText('Add repository') as HTMLInputElement;
     await userEvent.type(input, 'https://bad.example.com/');
     await userEvent.click(screen.getByRole('button', { name: /^Add$/ }));
     await waitFor(() => expect(screen.queryByText('Could not reach a valid provider catalog at this URL.')).not.toBeNull());
@@ -1128,8 +1128,8 @@ describe('SettingsCatalogTab', () => {
   it('add repo when probeRepo throws shows generic error', async () => {
     mockProbeRepo.mockRejectedValue(new Error('Probe exception'));
     renderCatalog();
-    await waitFor(() => screen.getByLabelText('Add Repository'));
-    const input = screen.getByLabelText('Add Repository') as HTMLInputElement;
+    await waitFor(() => screen.getByLabelText('Add repository'));
+    const input = screen.getByLabelText('Add repository') as HTMLInputElement;
     await userEvent.type(input, 'https://bad.example.com/');
     await userEvent.click(screen.getByRole('button', { name: /^Add$/ }));
     await waitFor(() => expect(screen.queryByText('Could not reach a valid provider catalog at this URL.')).not.toBeNull());
@@ -1137,7 +1137,7 @@ describe('SettingsCatalogTab', () => {
 
   it('add repo submit with empty URL does nothing (button is disabled by required)', async () => {
     renderCatalog();
-    await waitFor(() => screen.getByLabelText('Add Repository'));
+    await waitFor(() => screen.getByLabelText('Add repository'));
     // Submit via form (button is required-blocked by HTML)
     const form = document.querySelector('form[style*="display: flex"]') as HTMLFormElement;
     if (form) {
@@ -1149,8 +1149,8 @@ describe('SettingsCatalogTab', () => {
 
   it('add repo calls refreshCatalog after adding', async () => {
     renderCatalog();
-    await waitFor(() => screen.getByLabelText('Add Repository'));
-    const input = screen.getByLabelText('Add Repository') as HTMLInputElement;
+    await waitFor(() => screen.getByLabelText('Add repository'));
+    const input = screen.getByLabelText('Add repository') as HTMLInputElement;
     await userEvent.type(input, 'https://newrepo.example.com/');
     await userEvent.click(screen.getByRole('button', { name: /^Add$/ }));
     await waitFor(() => expect(mockRefreshCatalog).toHaveBeenCalled());
@@ -1949,10 +1949,10 @@ describe('SettingsPage', () => {
     expect(screen.getByText('General')).toBeTruthy();
     expect(screen.getByText('Notifications')).toBeTruthy();
     expect(screen.getByText('Integrations')).toBeTruthy();
-    expect(screen.getByText('Provider Catalog')).toBeTruthy();
+    expect(screen.getByText('Provider catalog')).toBeTruthy();
     expect(screen.getByText('Users')).toBeTruthy();
     expect(screen.getByText('Roles')).toBeTruthy();
-    expect(screen.getByText('Audit Log')).toBeTruthy();
+    expect(screen.getByText('Audit log')).toBeTruthy();
     expect(screen.getByText('About')).toBeTruthy();
   });
 
@@ -2116,8 +2116,8 @@ describe('SettingsCatalogTab — refreshCatalog catch + persist branches', () =>
     // doRefresh=true is triggered by probeRepo + addRepo
     mockRefreshCatalog.mockRejectedValue(new Error('Catalog refresh failed'));
     renderCatalog();
-    await waitFor(() => screen.getByLabelText('Add Repository'));
-    const input = screen.getByLabelText('Add Repository') as HTMLInputElement;
+    await waitFor(() => screen.getByLabelText('Add repository'));
+    const input = screen.getByLabelText('Add repository') as HTMLInputElement;
     await userEvent.type(input, 'https://new.example.com/catalog/');
     await userEvent.click(screen.getByRole('button', { name: /^Add$/ }));
     // After probeRepo succeeds, persist is called with doRefresh=true
@@ -2137,8 +2137,8 @@ describe('SettingsCatalogTab — refreshCatalog catch + persist branches', () =>
   it('SettingsGeneralTab: form.logLevel undefined uses "info" fallback', async () => {
     mockGetSettings.mockResolvedValue({ ...baseSettings, logLevel: undefined } as never);
     render(<MemoryRouter><SettingsGeneralTab /></MemoryRouter>);
-    await waitFor(() => screen.getByLabelText('Log Level'));
-    const sel = screen.getByLabelText('Log Level') as HTMLSelectElement;
+    await waitFor(() => screen.getByLabelText('Log level'));
+    const sel = screen.getByLabelText('Log level') as HTMLSelectElement;
     // form.logLevel ?? 'info' → 'info' branch
     expect(sel.value).toBe('info');
   });

@@ -236,7 +236,7 @@ export function ConnectionCredentialsFields(props: Props) {
             ? webProviderTokenLabel(t, provider)
             : isSubscriptionProvider(provider)
             ? subscriptionTokenLabel(t, provider)
-            : 'API Key / Token'}
+            : t('common.connectionFields.apiKeyTokenLabel')}
         </label>
         {provider === 'openai-oauth' && oauthTest ? (
           <>

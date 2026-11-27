@@ -479,7 +479,8 @@
         "copyTooltip": "کلپ بورڈ میں کاپی کریں",
         "copiedLabel": "کاپی ہو گیا",
         "copyLabel": "کاپی کریں"
-      }
+      },
+      "apiKeyTokenLabel": "API کلید / ٹوکن"
     },
     "copyBlock": {
       "copyLabel": "کاپی کریں",
@@ -666,6 +667,12 @@
         "demoted": "آخری پر منتقل کیا گیا",
         "priority": "ترجیحی router",
         "sourceHeader": "فراہم کنندہ ہیڈر"
+      },
+      "panel": {
+        "routerRequest": "راؤٹر کی درخواست",
+        "routerResponse": "راؤٹر کا جواب",
+        "modelRequest": "ماڈل کی درخواست",
+        "modelResponse": "ماڈل کا جواب"
       }
     },
     "rankingAlgorithm": {
@@ -1651,7 +1658,8 @@
       "errors": {
         "loadFailed": "سیٹنگز لوڈ کرنے میں ناکام",
         "saveFailed": "سیٹنگز محفوظ کرنے میں ناکام"
-      }
+      },
+      "filePermissionsHeading": "فائل کی اجازتیں"
     },
     "title": "سیٹنگز",
     "subtitle": "Routerly کے لیے کنفیگریشن",

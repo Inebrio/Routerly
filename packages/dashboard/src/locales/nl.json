@@ -479,7 +479,8 @@
         "copyTooltip": "Naar klembord kopiëren",
         "copiedLabel": "Gekopieerd",
         "copyLabel": "Kopiëren"
-      }
+      },
+      "apiKeyTokenLabel": "API-sleutel / token"
     },
     "copyBlock": {
       "copyLabel": "Kopiëren",
@@ -666,6 +667,12 @@
         "demoted": "als laatste verplaatst",
         "priority": "Prioriteitsrouter",
         "sourceHeader": "Provider-koptekst"
+      },
+      "panel": {
+        "routerRequest": "Router-verzoek",
+        "routerResponse": "Router-antwoord",
+        "modelRequest": "Modelverzoek",
+        "modelResponse": "Modelantwoord"
       }
     },
     "rankingAlgorithm": {
@@ -1651,7 +1658,8 @@
       "errors": {
         "loadFailed": "Kan instellingen niet laden",
         "saveFailed": "Kan instellingen niet opslaan"
-      }
+      },
+      "filePermissionsHeading": "Bestandsrechten"
     },
     "title": "Instellingen",
     "subtitle": "Configuratie voor Routerly",

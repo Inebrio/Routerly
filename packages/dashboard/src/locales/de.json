@@ -479,7 +479,8 @@
         "copyTooltip": "In die Zwischenablage kopieren",
         "copiedLabel": "Kopiert",
         "copyLabel": "Kopieren"
-      }
+      },
+      "apiKeyTokenLabel": "API-Schlüssel / Token"
     },
     "copyBlock": {
       "copyLabel": "Kopieren",
@@ -666,6 +667,12 @@
         "demoted": "Zuletzt verschoben",
         "priority": "Prioritätsrouter",
         "sourceHeader": "Anbieter-Header"
+      },
+      "panel": {
+        "routerRequest": "Router-Anfrage",
+        "routerResponse": "Router-Antwort",
+        "modelRequest": "Modell-Anfrage",
+        "modelResponse": "Modell-Antwort"
       }
     },
     "rankingAlgorithm": {
@@ -1651,7 +1658,8 @@
       "errors": {
         "loadFailed": "Einstellungen konnten nicht geladen werden",
         "saveFailed": "Einstellungen konnten nicht gespeichert werden"
-      }
+      },
+      "filePermissionsHeading": "Dateiberechtigungen"
     },
     "title": "Einstellungen",
     "subtitle": "Konfiguration für Routerly",

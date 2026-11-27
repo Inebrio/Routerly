@@ -479,7 +479,8 @@
         "copyTooltip": "Nakili kwenye ubao wa kunakili",
         "copiedLabel": "Kunakiliwa",
         "copyLabel": "Nakili"
-      }
+      },
+      "apiKeyTokenLabel": "Ufunguo wa API / tokeni"
     },
     "copyBlock": {
       "copyLabel": "Nakili",
@@ -666,6 +667,12 @@
         "demoted": "alihamishwa mwisho",
         "priority": "Router wa Kipaumbele",
         "sourceHeader": "Kichwa cha mtoa huduma"
+      },
+      "panel": {
+        "routerRequest": "Ombi kwa router",
+        "routerResponse": "Jibu la router",
+        "modelRequest": "Ombi kwa modeli",
+        "modelResponse": "Jibu la modeli"
       }
     },
     "rankingAlgorithm": {
@@ -1651,7 +1658,8 @@
       "errors": {
         "loadFailed": "Kushindwa kupakia mipangilio",
         "saveFailed": "Kushindwa kuhifadhi mipangilio"
-      }
+      },
+      "filePermissionsHeading": "Ruhusa za faili"
     },
     "title": "Mipangilio",
     "subtitle": "Sanidi kwa Routerly",

@@ -14,11 +14,12 @@ import { ChevronDown, ChevronRight } from 'lucide-react';
 import type { TraceEntry } from '../api';
 import { TraceEntryRenderer } from './TraceEntryRenderer';
 
-const PANEL_LABELS: Record<string, string> = {
-  'router-request':  'Router Request',
-  'router-response': 'Router Response',
-  'request':         'Model Request',
-  'response':        'Model Response',
+// Panel names are i18n keys under common.trace.panel (translated in every locale).
+const PANEL_LABEL_KEYS: Record<string, string> = {
+  'router-request':  'routerRequest',
+  'router-response': 'routerResponse',
+  'request':         'modelRequest',
+  'response':        'modelResponse',
 };
 
 const PANEL_COLORS: Record<string, string> = {
@@ -135,6 +136,7 @@ function PhaseSection({ phase, entries, startedAt, foldable, diffs }: {
  * phase (ROUT-855): the header is plain text and every entry is visible.
  */
 export function TraceLog({ entries, collapsed = false }: { entries: TraceEntry[]; collapsed?: boolean }) {
+  const { t } = useTranslation();
   const detail = entries.filter(e => e.message !== 'trace:recap');
   if (detail.length === 0) return null;
 
@@ -171,7 +173,8 @@ export function TraceLog({ entries, collapsed = false }: { entries: TraceEntry[]
         const panelEntries = detail.filter(e => e.panel === panel);
         if (panelEntries.length === 0) return null;
         /* v8 ignore next */ const color = PANEL_COLORS[panel] ?? '#6b7280';
-        /* v8 ignore next */ const label = PANEL_LABELS[panel] ?? panel;
+        /* v8 ignore next */ const labelKey = PANEL_LABEL_KEYS[panel];
+        /* v8 ignore next */ const label = labelKey ? t(`common.trace.panel.${labelKey}`) : panel;
         return (
           <div key={panel}>
             <div style={{

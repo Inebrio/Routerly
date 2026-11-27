@@ -38,7 +38,7 @@ describe('CallConfigEditor — comprehension (ROUT-841, ROUT-865)', () => {
     expect(screen.queryByLabelText('Medium from (input tokens)')).toBeNull();
     openAdvanced();
     expect(within(screen.getByTestId('call-config-advanced-tokens')).getByLabelText('Medium from (input tokens)')).toHaveValue(3000);
-    expect(screen.getByTestId('call-config-output-thresholds')).toHaveTextContent('Below Medium: low');
+    expect(screen.getByTestId('call-config-output-thresholds')).toHaveTextContent('Below medium: low');
     unmount();
     render(<CallConfigEditor value={{ ...simpleOn, policies: [{ type: 'tokens', enabled: false }] }} onChange={vi.fn()} />);
     openAdvanced();
@@ -53,9 +53,9 @@ describe('CallConfigEditor — comprehension (ROUT-841, ROUT-865)', () => {
   });
   it('preview follows tools: a small request with tools is Medium', () => {
     render(<CallConfigEditor value={simpleOn} onChange={vi.fn()} />);
-    expect(screen.getByTestId('call-config-preview-result')).toHaveTextContent('Tier Low');
+    expect(screen.getByTestId('call-config-preview-result')).toHaveTextContent('tier Low');
     fireEvent.click(screen.getByRole('switch', { name: /with tools/i }));
-    expect(screen.getByTestId('call-config-preview-result')).toHaveTextContent('Tier Medium');
+    expect(screen.getByTestId('call-config-preview-result')).toHaveTextContent('tier Medium');
     expect(screen.getByTestId('call-config-preview-result')).toHaveTextContent('Effort medium');
   });
   it('no level block exists any more: no tier panels, no field labelled by level', () => {
@@ -305,7 +305,7 @@ describe('CallConfigEditor — policies (ROUT-841, ROUT-865)', () => {
     expect(next.thresholds).toEqual({ highFromOutputTokens: 16000 });
     rerender(<CallConfigEditor value={next} onChange={onChange} />);
     fireEvent.change(screen.getByLabelText('Output tokens requested by the example request'), { target: { value: '20000' } });
-    expect(screen.getByTestId('call-config-preview-result')).toHaveTextContent('Tier High');
+    expect(screen.getByTestId('call-config-preview-result')).toHaveTextContent('tier High');
     rerender(<CallConfigEditor value={{ ...simpleOn, thresholds: { mediumFromOutputTokens: 9000, highFromOutputTokens: 9000 } }} onChange={onChange} />);
     expect(screen.getByLabelText('High from (output tokens requested)')).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByRole('alert')).toHaveTextContent('medium threshold must be lower');

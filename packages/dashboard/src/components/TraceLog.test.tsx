@@ -64,10 +64,10 @@ describe('TraceLog', () => {
       { message: 'model:request', panel: 'request', details: {} },
     ]} />);
 
-    expect(screen.getByText('Router Response')).toBeTruthy();
-    expect(screen.getByText('Model Request')).toBeTruthy();
+    expect(screen.getByText('Router response')).toBeTruthy();
+    expect(screen.getByText('Model request')).toBeTruthy();
     // Panels nobody wrote to are left out.
-    expect(screen.queryByText('Router Request')).toBeNull();
+    expect(screen.queryByText('Router request')).toBeNull();
   });
 
   it('still shows an entry that belongs to no phase and no known panel', () => {
@@ -76,7 +76,7 @@ describe('TraceLog', () => {
       { message: 'guardrail:evaluated', panel: 'something-else', details: { target: 'request', rules: [{ rule: 'regex:secret', outcome: 'passed' }] } },
     ]} />);
 
-    expect(screen.getByText('Model Request')).toBeTruthy();
+    expect(screen.getByText('Model request')).toBeTruthy();
     expect(screen.getByText(/regex:secret/)).toBeTruthy();
   });
 

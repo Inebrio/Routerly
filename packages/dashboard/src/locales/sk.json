@@ -479,7 +479,8 @@
         "copyTooltip": "Skopírovať do schránky",
         "copiedLabel": "Skopírované",
         "copyLabel": "Kopírovať"
-      }
+      },
+      "apiKeyTokenLabel": "API kľúč / token"
     },
     "copyBlock": {
       "copyLabel": "Kopírovať",
@@ -666,6 +667,12 @@
         "demoted": "presunuté na koniec",
         "priority": "Prioritný smerovač",
         "sourceHeader": "Hlavička poskytovateľa"
+      },
+      "panel": {
+        "routerRequest": "Požiadavka na router",
+        "routerResponse": "Odpoveď routera",
+        "modelRequest": "Požiadavka na model",
+        "modelResponse": "Odpoveď modelu"
       }
     },
     "rankingAlgorithm": {
@@ -1651,7 +1658,8 @@
       "errors": {
         "loadFailed": "Nepodarilo sa načítať nastavenia",
         "saveFailed": "Nepodarilo sa uložiť nastavenia"
-      }
+      },
+      "filePermissionsHeading": "Oprávnenia súborov"
     },
     "title": "Nastavenia",
     "subtitle": "Konfigurácia pre Routerly",

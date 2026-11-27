@@ -479,7 +479,8 @@
         "copyTooltip": "கிளிப்போர்டுக்கு நகலெடு",
         "copiedLabel": "நகலெடு",
         "copyLabel": "நகலெடு"
-      }
+      },
+      "apiKeyTokenLabel": "API விசை / டோக்கன்"
     },
     "copyBlock": {
       "copyLabel": "நகலெடு",
@@ -666,6 +667,12 @@
         "demoted": "கடைசி இடத்திற்கு நகர்த்தப்பட்டது",
         "priority": "முன்னுரிமை ரௌட்டர்",
         "sourceHeader": "வழங்குபவரின் தலைப்பு"
+      },
+      "panel": {
+        "routerRequest": "ரூட்டர் கோரிக்கை",
+        "routerResponse": "ரூட்டர் பதில்",
+        "modelRequest": "மாடல் கோரிக்கை",
+        "modelResponse": "மாடல் பதில்"
       }
     },
     "rankingAlgorithm": {
@@ -1651,7 +1658,8 @@
       "errors": {
         "loadFailed": "அமைப்புகளை சுமை தவறிவிட்டது",
         "saveFailed": "அமைப்புகளை சேமிக்க தவறிவிட்டது"
-      }
+      },
+      "filePermissionsHeading": "கோப்பு அனுமதிகள்"
     },
     "title": "அமைப்புகள்",
     "subtitle": "Routerly அமைப்பு",

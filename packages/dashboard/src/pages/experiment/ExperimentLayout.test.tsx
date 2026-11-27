@@ -69,7 +69,7 @@ describe('ExperimentLayout', () => {
   it('creates without loading anything and locks the tabs that need a saved experiment', () => {
     renderAt('/dashboard/experiments/new');
     expect(mockGet).not.toHaveBeenCalled();
-    expect(screen.getByRole('heading', { name: 'New Experiment' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'New experiment' })).toBeInTheDocument();
     expect(screen.getByTestId('probe')).toHaveTextContent('no experiment');
     expect(screen.getByRole('tab', { name: /metrics/i })).toHaveAttribute('aria-disabled', 'true');
     // Metrics and Token both need a saved experiment; only Configuration stays live.

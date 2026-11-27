@@ -153,24 +153,108 @@ describe('every routing policy type has a name and a description', () => {
   });
 });
 
-// ROUT-918 (ROUT-891): a policy name has one i18n key, and names are sentence case: only the first word
-// of a sentence is capitalised; proper names, brands and acronyms are exempt (allowlist below).
-const SENTENCE_CASE_ALLOWED = ['Routerly', 'Claude Code', 'Claude Desktop', 'Claude', 'Codex', 'Cursor', 'Cline', 'Continue', 'Zed', 'Anthropic', 'Ollama', 'Gemini', 'Mistral', 'Google', 'Gmail', 'Azure', 'Amazon', 'Microsoft Teams', 'Slack', 'Discord', 'Twilio', 'Grafana Cloud', 'Prometheus', 'Datadog', 'MCP gateway'];
-/** Title Case: a word after the first of a segment, or a part after a hyphen, that starts with a capital followed by lowercase and has no other capital. */
+// ROUT-918 (ROUT-891) and ROUT-919: names and texts are sentence case in English and Italian. Only the first
+// word of a sentence (or of a segment after . ! ? : ; ( ) | / → › – · « » quotes or a line break) is capitalised;
+// proper names, brands and acronyms are exempt through the allowlist below, matched as whole words.
+const SENTENCE_CASE_ALLOWED = [
+  'Routerly', 'Claude Code', 'Claude Desktop', 'Claude Pro', 'Claude', 'Codex', 'Cursor', 'Cline', 'Continue', 'Zed',
+  'Anthropic', 'Ollama', 'Gemini', 'Mistral', 'Google', 'Gmail', 'Azure', 'Amazon', 'Microsoft Teams', 'Slack', 'Discord',
+  'Twilio', 'Grafana Cloud', 'Prometheus', 'Datadog', 'MCP gateway', 'Windows', 'Alpine', 'Docker', 'ChatGPT Plus',
+  'Azure OpenAI Studio', 'LM Studio', 'Google Authenticator', 'Authy', 'AWS Simple Email Service',
+  'Azure Communication Services', 'Teams Incoming Webhook', 'PagerDuty Events API', 'Streamable HTTP', 'Bearer',
+  'Responses API', 'AI Act', 'Anna', 'Press Enter', 'press Enter', 'Premi Invio', 'premi Invio', 'Pro/Max',
+  'English', 'Italian', 'Spanish', 'French', 'German', 'Portuguese', 'Russian', 'Chinese', 'Japanese', 'Korean', 'Arabic',
+  'Dutch', 'Polish', 'Turkish', 'Greek', 'Hindi', 'Swedish',
+];
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const SENTENCE_CASE_ALLOWED_RE = [...SENTENCE_CASE_ALLOWED]
+  .sort((a, b) => b.length - a.length)
+  .map(p => new RegExp(`(?<![\\p{L}\\p{N}])${escapeRe(p)}(?![\\p{L}\\p{N}])`, 'gu'));
+/** Keys whose whole value is exempt: third-party menus and labels quoted as they appear in their product, and
+ *  example input. The test fails when one of them no longer exists. */
+export const SENTENCE_CASE_EXEMPT_KEYS = [
+  'settings.integrations.fields.datadog.description',
+  'settings.integrations.fields.grafana.description',
+  'settings.integrations.fields.grafana.apiKeyHint',
+  'common.mcpClientGuide.hints.cline',
+  'common.connectionFields.webProvider.anthropicInstructions',
+  'profile.security.tfa.setup.step1',
+  'profile.security.tfa.setup.step2',
+  'common.routingPolicies.intentNamesHint',
+];
+/** Title Case words in a value: a word after the first of its segment, or a part after a hyphen, that starts with a
+ *  capital followed by a lowercase letter and has no other capital. Acronyms and interior capitals (OpenAI) pass. */
 export function sentenceCaseViolations(value: string): string[] {
-  let s = value.replace(/\{\{[^}]*\}\}/g, ' ').replace(/\$t\([^)]*\)/g, ' ').replace(/<[^>]+>/g, ' ').replace(/`[^`]*`/g, ' ');
-  for (const phrase of SENTENCE_CASE_ALLOWED) s = s.split(phrase).join(' ');
+  let s = value
+    .replace(/<code>[\s\S]*?<\/code>/g, ' ')
+    .replace(/\{\{[^}]*\}\}/g, ' ')
+    .replace(/\$t\([^)]*\)/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/`[^`]*`/g, ' ');
+  for (const re of SENTENCE_CASE_ALLOWED_RE) s = s.replace(re, ' ');
   const bad: string[] = [];
-  for (const segment of s.split(/[.!?:;()|/→—–«»"“”\n]/)) {
-    segment.trim().split(/\s+/).filter(Boolean).forEach((word, i) => {
-      // the first word of a segment may start with a capital; a part after a hyphen never may
-      word.split('-').slice(i === 0 ? 1 : 0).forEach(part => {
-        if (/^[A-Z][a-z]/.test(part) && !/[A-Z]/.test(part.slice(1))) bad.push(word);
+  for (const segment of s.split(/[.!?:;()|/→›—–·«»"“”\n]/)) {
+    let first = true;
+    for (const word of segment.split(/\s+/).filter(w => /\p{L}/u.test(w))) {
+      word.split('-').forEach((part, j) => {
+        const leading = first && j === 0; // the first word of a segment may be capitalised; a later part never
+        if (!leading && /^\p{Lu}\p{Ll}/u.test(part) && !/\p{Lu}/u.test(part.slice(1))) bad.push(word);
       });
-    });
+      first = false;
+    }
   }
   return bad;
 }
+
+function flattenStrings(o: Record<string, unknown>, prefix = '', out: Record<string, string> = {}): Record<string, string> {
+  for (const [k, v] of Object.entries(o)) {
+    const key = prefix ? `${prefix}.${k}` : k;
+    if (v && typeof v === 'object') flattenStrings(v as Record<string, unknown>, key, out);
+    else if (typeof v === 'string') out[key] = v;
+  }
+  return out;
+}
+
+describe('ROUT-919 sentence case in English and Italian', () => {
+  it('the checker fails Title Case and passes sentence case, brands, acronyms and symbols', () => {
+    for (const bad of ['Save Changes', '+ Add Policy', 'Impostazioni Avanzate', 'Two-Factor Authentication', 'ID Chiave', 'Model Preference Policy', 'Quota-First', 'Provider – Rate Limited']) {
+      expect(sentenceCaseViolations(bad), bad).not.toEqual([]);
+    }
+    for (const good of ['Model preference policy', 'Quota-first policy', 'Claude Code settings', 'OpenAI API key', '● Live', 'Provider – rate limited', '🚧 Beta', 'Settings › General', 'English cinema']) {
+      expect(sentenceCaseViolations(good), good).toEqual([]);
+    }
+  });
+  for (const code of ['en', 'it']) {
+    it(`${code}: no value is in Title Case outside the allowlist and the exempt keys`, () => {
+      const strings = flattenStrings(JSON.parse(readFileSync(join(__dirname, 'locales', `${code}.json`), 'utf-8')));
+      const found = Object.entries(strings)
+        .filter(([key]) => !SENTENCE_CASE_EXEMPT_KEYS.includes(key))
+        .flatMap(([key, value]) => sentenceCaseViolations(value).map(word => `${key}: ${value} -> ${word}`));
+      expect(found).toEqual([]);
+    });
+  }
+  it('the exempt keys exist in English, so a removed key does not leave an exemption behind', () => {
+    const en = flattenStrings(JSON.parse(readFileSync(join(__dirname, 'locales', 'en.json'), 'utf-8')));
+    expect(SENTENCE_CASE_EXEMPT_KEYS.filter(k => !(k in en))).toEqual([]);
+  });
+});
+
+describe('ROUT-919 nested names resolve in every locale', () => {
+  it('every $t(key) reference in every locale points to an existing key, and resolves to text', () => {
+    for (const file of readdirSync(join(__dirname, 'locales')).filter(f => f.endsWith('.json'))) {
+      const code = file.replace(/\.json$/, '');
+      const strings = flattenStrings(JSON.parse(readFileSync(join(__dirname, 'locales', file), 'utf-8')));
+      const t = i18n.getFixedT(code);
+      for (const [key, value] of Object.entries(strings)) {
+        for (const [, ref = ""] of value.matchAll(/\$t\(([^)]+)\)/g)) {
+          expect(ref in strings, `${code} ${key} -> ${ref}`).toBe(true);
+        }
+        if (value.includes('$t(')) expect(t(key), `${code} ${key}`).not.toContain('$t(');
+      }
+    }
+  });
+});
+
 describe('ROUT-918 policy names in sentence case', () => {
   it('the checker fails Title Case and passes sentence case, brands and acronyms', () => {
     expect(sentenceCaseViolations('Model Preference Policy')).not.toEqual([]);

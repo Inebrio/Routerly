@@ -479,7 +479,8 @@
         "copyTooltip": "क्लिपबोर्ड में कॉपी करें",
         "copiedLabel": "कॉपी किया गया",
         "copyLabel": "कॉपी करें"
-      }
+      },
+      "apiKeyTokenLabel": "API कुंजी / टोकन"
     },
     "copyBlock": {
       "copyLabel": "कॉपी करें",
@@ -666,6 +667,12 @@
         "demoted": "सबसे अंत में बदला गया",
         "priority": "प्राथमिक router",
         "sourceHeader": "प्रदाता शीर्षक"
+      },
+      "panel": {
+        "routerRequest": "राउटर अनुरोध",
+        "routerResponse": "राउटर प्रतिक्रिया",
+        "modelRequest": "मॉडल अनुरोध",
+        "modelResponse": "मॉडल प्रतिक्रिया"
       }
     },
     "rankingAlgorithm": {
@@ -1651,7 +1658,8 @@
       "errors": {
         "loadFailed": "सेटिंग्स लोड करने में विफल",
         "saveFailed": "सेटिंग्स सहेजने में विफल"
-      }
+      },
+      "filePermissionsHeading": "फ़ाइल अनुमतियाँ"
     },
     "title": "सेटिंग्स",
     "subtitle": "Routerly के लिए कॉन्फ़िगरेशन",

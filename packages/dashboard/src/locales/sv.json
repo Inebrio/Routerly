@@ -479,7 +479,8 @@
         "copyTooltip": "Kopiera till urklipp",
         "copiedLabel": "Kopierad",
         "copyLabel": "Kopiera"
-      }
+      },
+      "apiKeyTokenLabel": "API-nyckel / token"
     },
     "copyBlock": {
       "copyLabel": "Kopiera",
@@ -666,6 +667,12 @@
         "demoted": "flyttad sist",
         "priority": "Prioriterad router",
         "sourceHeader": "Leverantörsrubrik"
+      },
+      "panel": {
+        "routerRequest": "Routerförfrågan",
+        "routerResponse": "Routersvar",
+        "modelRequest": "Modellförfrågan",
+        "modelResponse": "Modellsvar"
       }
     },
     "rankingAlgorithm": {
@@ -1651,7 +1658,8 @@
       "errors": {
         "loadFailed": "Misslyckades att ladda inställningar",
         "saveFailed": "Misslyckades att spara inställningar"
-      }
+      },
+      "filePermissionsHeading": "Filbehörigheter"
     },
     "title": "Inställningar",
     "subtitle": "Konfiguration för Routerly",

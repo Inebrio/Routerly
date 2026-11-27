@@ -479,7 +479,8 @@
         "copyTooltip": "Sao chép vào bộ nhớ tạm",
         "copiedLabel": "Đã sao chép",
         "copyLabel": "Sao chép"
-      }
+      },
+      "apiKeyTokenLabel": "Khóa API / token"
     },
     "copyBlock": {
       "copyLabel": "Sao chép",
@@ -666,6 +667,12 @@
         "demoted": "được đẩy xuống cuối",
         "priority": "router ưu tiên",
         "sourceHeader": "Tiêu đề nhà cung cấp"
+      },
+      "panel": {
+        "routerRequest": "Yêu cầu tới router",
+        "routerResponse": "Phản hồi của router",
+        "modelRequest": "Yêu cầu tới mô hình",
+        "modelResponse": "Phản hồi của mô hình"
       }
     },
     "rankingAlgorithm": {
@@ -1651,7 +1658,8 @@
       "errors": {
         "loadFailed": "Không thể tải cài đặt",
         "saveFailed": "Không thể lưu cài đặt"
-      }
+      },
+      "filePermissionsHeading": "Quyền truy cập tệp"
     },
     "title": "Cài đặt",
     "subtitle": "Cấu hình cho Routerly",

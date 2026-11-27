@@ -70,7 +70,7 @@ describe('McpServerFormPage', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/dashboard/mcp/servers/new-one'));
     expect(mCreate.mock.calls[0]![0]).toMatchObject({ id: 'new-one', label: 'New', url: 'https://x.example.com/mcp', headers: { Authorization: 'Bearer abc' }, tools: {} });
-    expect(screen.queryByText('Unsaved Changes')).toBeNull();
+    expect(screen.queryByText('Unsaved changes')).toBeNull();
   });
 
   it('edit: keeps a stored header (null), switches a tool to write, saves and goes back to the list', async () => {
@@ -93,7 +93,7 @@ describe('McpServerFormPage', () => {
     renderAt('/dashboard/mcp/servers/files');
     await user.type(await screen.findByLabelText('Name'), ' 2');
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(await screen.findByText('Unsaved Changes')).toBeInTheDocument();
+    expect(await screen.findByText('Unsaved changes')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Stay' }));
     expect(screen.getByLabelText('Name')).toHaveValue('Files 2');
     await user.click(screen.getByRole('button', { name: /Back to MCP servers/ }));

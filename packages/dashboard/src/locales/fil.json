@@ -479,7 +479,8 @@
         "copyTooltip": "Kopyahin sa clipboard",
         "copiedLabel": "Nakopya",
         "copyLabel": "Kopyahin"
-      }
+      },
+      "apiKeyTokenLabel": "API key / token"
     },
     "copyBlock": {
       "copyLabel": "Kopyahin",
@@ -666,6 +667,12 @@
         "demoted": "Inilipat bilang huli",
         "priority": "Router na may prayoridad",
         "sourceHeader": "Header ng provider"
+      },
+      "panel": {
+        "routerRequest": "Kahilingan sa router",
+        "routerResponse": "Tugon ng router",
+        "modelRequest": "Kahilingan sa modelo",
+        "modelResponse": "Tugon ng modelo"
       }
     },
     "rankingAlgorithm": {
@@ -1651,7 +1658,8 @@
       "errors": {
         "loadFailed": "Nabigong i-load ang mga setting",
         "saveFailed": "Nabigong i-save ang mga setting"
-      }
+      },
+      "filePermissionsHeading": "Mga pahintulot sa file"
     },
     "title": "Mga Setting",
     "subtitle": "Konfigurasyon para sa Routerly",

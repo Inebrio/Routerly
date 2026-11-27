@@ -227,17 +227,17 @@ describe('UsersPage — navigation', () => {
 
 // ── Add user modal ─────────────────────────────────────────────────────────────
 
-// ponytail: toolbar has the only "Add User" button before modal opens; after open,
+// ponytail: toolbar has the only "Add user" button before modal opens; after open,
 // two exist (toolbar + submit). Use toolbar scope to open; submit type to submit.
 function getToolbarAddBtn() {
-  return within(document.querySelector('.toolbar') as HTMLElement).getByRole('button', { name: /Add User/ });
+  return within(document.querySelector('.toolbar') as HTMLElement).getByRole('button', { name: /Add user/ });
 }
 function getModalSubmitBtn() {
   return document.querySelector('.modal button[type="submit"]') as HTMLElement;
 }
 
 describe('UsersPage — add user modal', () => {
-  it('shows modal when Add User clicked', async () => {
+  it('shows modal when Add user clicked', async () => {
     renderPage();
     await waitFor(() => getToolbarAddBtn());
     await userEvent.click(getToolbarAddBtn());
@@ -428,7 +428,7 @@ describe('UsersPage — permissions', () => {
     renderPage();
     await waitFor(() => screen.getByText(/don't have permission to view users/i));
     expect(mockGetUsers).not.toHaveBeenCalled();
-    expect(screen.queryByRole('button', { name: /Add User/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Add user/i })).toBeNull();
   });
 
   it('surfaces a load failure instead of rendering an empty list', async () => {
