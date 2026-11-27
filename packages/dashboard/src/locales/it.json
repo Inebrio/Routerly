@@ -3413,7 +3413,8 @@
         "next": "Successivo",
         "pageOf": "Pagina {{page}} di {{totalPages}}",
         "totalRecords": "({{count}} record totali)"
-      }
+      },
+      "mcpNote": "Le chiamate MCP non hanno token né costo: totali e grafici riguardano solo le chiamate ai modelli."
     },
     "record": {
       "back": "Indietro",
@@ -3491,9 +3492,9 @@
       "rewrite": "Riscrittura"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "Successo",
+      "error": "Errore",
+      "blocked": "Bloccato",
       "timeout": "Timeout",
       "budget_exceeded": "Budget superato"
     },
@@ -4448,7 +4449,7 @@
       "stdio": "Comando locale (stdio)",
       "stdioHint": "Un programma che Routerly avvia sulla propria macchina."
     },
-    "intro": "I server MCP che Routerly raggiunge per conto dei tuoi client. Accendi i loro strumenti uno per uno, in lettura o scrittura; i client li raggiungono tramite un gateway.",
+    "intro": "Server MCP di cui Routerly offre gli strumenti ai tuoi client",
     "oauth": {
       "intro": "Per i server che chiedono di accedere con un account invece di una chiave in un’intestazione.",
       "use": "Usa OAuth",
@@ -4496,10 +4497,9 @@
   },
   "mcpGateway": {
     "title": "MCP Gateway",
-    "subtitle": "Gli endpoint offerti ai client MCP e i server MCP che Routerly raggiunge per loro. I ruoli decidono chi configura quest'area; la modalità di accesso di ogni gateway decide chi può chiamarlo.",
     "tabs": {
       "gateways": "Server",
-      "servers": "Connessioni"
+      "servers": "Servizi MCP"
     },
     "columns": {
       "name": "Gateway",
@@ -4519,7 +4519,7 @@
       "confirmOpenButton": "Rendilo aperto"
     },
     "gateways": {
-      "intro": "Un gateway è un endpoint con un nome che offre ai client MCP alcuni strumenti dei tuoi server collegati.",
+      "intro": "Endpoint che offrono strumenti MCP ai tuoi client",
       "add": "Aggiungi gateway",
       "empty": "Nessun gateway. Collega un server, poi crea un gateway per offrire i suoi strumenti ai client MCP.",
       "exposesCount": "Strumenti: {{tools}} · Server: {{servers}}",

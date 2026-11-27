@@ -3413,7 +3413,8 @@
         "next": "Weiter",
         "pageOf": "Seite {{page}} von {{totalPages}}",
         "totalRecords": "({{count}} Datensätze insgesamt)"
-      }
+      },
+      "mcpNote": "MCP-Aufrufe haben weder Tokens noch Kosten: Summen und Diagramme umfassen nur Modellaufrufe."
     },
     "record": {
       "back": "Zurück",
@@ -3491,9 +3492,9 @@
       "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "Erfolg",
+      "error": "Fehler",
+      "blocked": "Blockiert",
       "timeout": "Timeout",
       "budget_exceeded": "Budget überschritten"
     },
@@ -4447,7 +4448,7 @@
       "stdio": "Lokaler Befehl (stdio)",
       "stdioHint": "Ein Programm, das Routerly auf dem eigenen Rechner startet."
     },
-    "intro": "Die MCP-Server, auf die Routerly im Auftrag Ihrer Clients zugreift. Schalten Sie deren Tools einzeln ein, als Lese- oder Schreibzugriff; Clients erreichen sie über ein Gateway.",
+    "intro": "MCP-Server, deren Tools Routerly deinen Clients anbietet",
     "oauth": {
       "intro": "Für Server, die Sie zur Anmeldung auffordern, anstatt einen Schlüssel in einem Header zu senden.",
       "use": "OAuth verwenden",
@@ -4495,10 +4496,9 @@
   },
   "mcpGateway": {
     "title": "MCP-Gateway",
-    "subtitle": "An MCP-Clients angebotene Endpunkte und die MCP-Server, die Routerly dafür erreicht. Rollen legen fest, wer diesen Bereich konfigurieren darf; der Zugriffsmodus jedes Gateways bestimmt, wer es aufrufen kann.",
     "tabs": {
       "gateways": "Server",
-      "servers": "Verbindungen"
+      "servers": "MCP-Dienste"
     },
     "columns": {
       "name": "Gateway",
@@ -4518,7 +4518,7 @@
       "confirmOpenButton": "Offen machen"
     },
     "gateways": {
-      "intro": "Ein Gateway ist ein benannter Endpunkt, der MCP-Clients einige Tools Ihrer verbundenen Server anbietet.",
+      "intro": "Endpunkte, die deinen Clients MCP-Tools anbieten",
       "add": "Gateway hinzufügen",
       "empty": "Noch keine Gateways. Fügen Sie einen verbundenen Server hinzu und erstellen Sie dann ein Gateway, um dessen Tools MCP-Clients anzubieten.",
       "exposesCount": "Tools: {{tools}} · Server: {{servers}}",

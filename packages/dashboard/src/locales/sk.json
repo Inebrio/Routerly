@@ -3413,7 +3413,8 @@
         "next": "Ďalší",
         "pageOf": "Strana {{page}} z {{totalPages}}",
         "totalRecords": "({{count}} celkovo záznamov)"
-      }
+      },
+      "mcpNote": "Volania MCP nemajú tokeny ani cenu: súčty a grafy zahŕňajú len volania modelov."
     },
     "record": {
       "back": "Späť",
@@ -3491,9 +3492,9 @@
       "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "Úspech",
+      "error": "Chyba",
+      "blocked": "Zablokované",
       "timeout": "Timeout",
       "budget_exceeded": "Rozpočet prekročený"
     },
@@ -4447,7 +4448,7 @@
       "stdio": "Lokálny príkaz (stdio)",
       "stdioHint": "Program, ktorý Routerly spúšťa na vlastnom počítači."
     },
-    "intro": "MCP servery, ku ktorým Routerly pristupuje v mene vašich klientov. Prepnite ich nástroje jednotlivo na čítanie alebo zápis; klienti k nim pristupujú cez bránu.",
+    "intro": "Servery MCP, ktorých nástroje Routerly ponúka vašim klientom",
     "oauth": {
       "intro": "Pre servery, ktoré vyžadujú prihlásenie namiesto odoslania kľúča v hlavičke.",
       "use": "Použiť OAuth",
@@ -4495,10 +4496,9 @@
   },
   "mcpGateway": {
     "title": "MCP brána",
-    "subtitle": "Koncové body ponúkané MCP klientom a MCP servery, ku ktorým sa Routerly pripája. Roly rozhodujú, kto môže konfigurovať túto oblasť; režim prístupu každej brány určuje, kto ju môže volať.",
     "tabs": {
       "gateways": "Server",
-      "servers": "Pripojenia"
+      "servers": "Služby MCP"
     },
     "columns": {
       "name": "Brána",
@@ -4518,7 +4518,7 @@
       "confirmOpenButton": "Spraviť otvorenou"
     },
     "gateways": {
-      "intro": "Brána je pomenovaný koncový bod, ktorý ponúka MCP klientom niektoré nástroje vašich pripojených serverov.",
+      "intro": "Koncové body, ktoré ponúkajú vašim klientom nástroje MCP",
       "add": "Pridať bránu",
       "empty": "Zatiaľ žiadne brány. Najprv pridajte pripojený server a potom vytvorte bránu, aby ste jeho nástroje ponúkli MCP klientom.",
       "exposesCount": "Nástroje: {{tools}} · Servery: {{servers}}",

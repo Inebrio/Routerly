@@ -3413,7 +3413,8 @@
         "next": "下一个",
         "pageOf": "第 {{page}} / {{totalPages}} 页",
         "totalRecords": "({{count}} 总记录)"
-      }
+      },
+      "mcpNote": "MCP 调用没有令牌和费用：合计与图表仅统计模型调用。"
     },
     "record": {
       "back": "返回",
@@ -3491,9 +3492,9 @@
       "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "成功",
+      "error": "错误",
+      "blocked": "已阻止",
       "timeout": "Timeout",
       "budget_exceeded": "预算超支"
     },
@@ -4447,7 +4448,7 @@
       "stdio": "本地命令 (stdio)",
       "stdioHint": "由 Routerly 在其自身机器上启动的程序。"
     },
-    "intro": "这些是 Routerly 代表您的客户端访问的 MCP 服务器。将它们的工具逐一开启为读取或写入；客户端通过网关访问这些服务器。",
+    "intro": "Routerly 向您的客户端提供其工具的 MCP 服务器",
     "oauth": {
       "intro": "适用于要求你登录而不是在请求头中发送密钥的服务器。",
       "use": "使用 OAuth",
@@ -4495,10 +4496,9 @@
   },
   "mcpGateway": {
     "title": "MCP 网关",
-    "subtitle": "为 MCP 客户端提供的端点，以及 Routerly 为这些端点所连接的 MCP 服务器。角色决定谁可以配置此区域；每个网关的访问模式决定谁可以调用它。",
     "tabs": {
       "gateways": "Server",
-      "servers": "连接"
+      "servers": "MCP 服务"
     },
     "columns": {
       "name": "网关",
@@ -4518,7 +4518,7 @@
       "confirmOpenButton": "设为开放"
     },
     "gateways": {
-      "intro": "网关是带有名称的端点，将您已连接服务器的部分工具提供给 MCP 客户端。",
+      "intro": "向您的客户端提供 MCP 工具的端点",
       "add": "添加网关",
       "empty": "尚无网关。先添加已连接的服务器，然后创建网关以向 MCP 客户端提供其工具。",
       "exposesCount": "工具：{{tools}} · 服务器：{{servers}}",

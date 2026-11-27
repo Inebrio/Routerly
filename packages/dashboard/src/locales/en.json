@@ -3413,7 +3413,8 @@
         "next": "Next",
         "pageOf": "Page {{page}} of {{totalPages}}",
         "totalRecords": "({{count}} total records)"
-      }
+      },
+      "mcpNote": "MCP calls have no tokens or cost: totals and charts cover model calls only."
     },
     "record": {
       "back": "Back",
@@ -4447,7 +4448,7 @@
       "stdio": "Local command (stdio)",
       "stdioHint": "A program Routerly starts on its own machine."
     },
-    "intro": "The MCP servers Routerly reaches on behalf of your clients. Switch their tools on one by one, as read or write; clients reach them through a gateway.",
+    "intro": "MCP servers whose tools Routerly offers to your clients",
     "oauth": {
       "intro": "For servers that ask you to sign in instead of sending a key in a header.",
       "use": "Use OAuth",
@@ -4495,10 +4496,9 @@
   },
   "mcpGateway": {
     "title": "MCP Gateway",
-    "subtitle": "Endpoints offered to MCP clients, and the MCP servers Routerly reaches for them. Roles decide who can configure this area; the access mode of each gateway decides who can call it.",
     "tabs": {
       "gateways": "Server",
-      "servers": "Connections"
+      "servers": "MCP services"
     },
     "columns": {
       "name": "Gateway",
@@ -4518,7 +4518,7 @@
       "confirmOpenButton": "Make it open"
     },
     "gateways": {
-      "intro": "A gateway is an endpoint with a name that offers some tools of your connected servers to MCP clients.",
+      "intro": "Endpoints that offer MCP tools to your clients",
       "add": "Add gateway",
       "empty": "No gateways yet. Add a connected server, then create a gateway to offer its tools to MCP clients.",
       "exposesCount": "Tools: {{tools}} · Servers: {{servers}}",

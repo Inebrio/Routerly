@@ -3413,7 +3413,8 @@
         "next": "Další",
         "pageOf": "Stránka {{page}} z {{totalPages}}",
         "totalRecords": "(celkem {{count}} záznamů)"
-      }
+      },
+      "mcpNote": "Volání MCP nemají tokeny ani cenu: součty a grafy zahrnují jen volání modelů."
     },
     "record": {
       "back": "Zpět",
@@ -3491,9 +3492,9 @@
       "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "Úspěch",
+      "error": "Chyba",
+      "blocked": "Blokováno",
       "timeout": "Timeout",
       "budget_exceeded": "Překročen rozpočet"
     },
@@ -4447,7 +4448,7 @@
       "stdio": "Místní příkaz (stdio)",
       "stdioHint": "Program, který Routerly spouští na vlastním počítači."
     },
-    "intro": "MCP servery, na které Routerly přistupuje jménem vašich klientů. Zapínejte jejich nástroje jednotlivě jako čtení nebo zápis; klienti k nim přistupují přes bránu.",
+    "intro": "Servery MCP, jejichž nástroje Routerly nabízí vašim klientům",
     "oauth": {
       "intro": "Pro servery, které vás požádají o přihlášení místo zaslání klíče v hlavičce.",
       "use": "Použít OAuth",
@@ -4495,10 +4496,9 @@
   },
   "mcpGateway": {
     "title": "MCP brána",
-    "subtitle": "Koncové body nabízené klientům MCP a MCP servery, ke kterým se Routerly připojuje. Role rozhodují, kdo může tuto oblast konfigurovat; režim přístupu každé brány určuje, kdo ji může volat.",
     "tabs": {
       "gateways": "Server",
-      "servers": "Připojení"
+      "servers": "Služby MCP"
     },
     "columns": {
       "name": "Brána",
@@ -4518,7 +4518,7 @@
       "confirmOpenButton": "Otevřít"
     },
     "gateways": {
-      "intro": "Brána je pojmenovaný koncový bod, který nabízí některé nástroje vašich připojených serverů klientům MCP.",
+      "intro": "Koncové body, které nabízejí vašim klientům nástroje MCP",
       "add": "Přidat bránu",
       "empty": "Zatím žádné brány. Přidejte připojený server a poté vytvořte bránu, která nabídne jeho nástroje klientům MCP.",
       "exposesCount": "Nástroje: {{tools}} · Servery: {{servers}}",

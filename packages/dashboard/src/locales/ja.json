@@ -3413,7 +3413,8 @@
         "next": "次へ",
         "pageOf": "ページ{{page}}/{{totalPages}}",
         "totalRecords": "(合計{{count}}レコード)"
-      }
+      },
+      "mcpNote": "MCP 呼び出しにはトークンも費用もありません。合計とグラフはモデル呼び出しのみが対象です。"
     },
     "record": {
       "back": "戻る",
@@ -3491,9 +3492,9 @@
       "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "成功",
+      "error": "エラー",
+      "blocked": "ブロック",
       "timeout": "Timeout",
       "budget_exceeded": "予算超過"
     },
@@ -4447,7 +4448,7 @@
       "stdio": "ローカルコマンド (stdio)",
       "stdioHint": "Routerly が自身のマシン上で起動するプログラムです。"
     },
-    "intro": "Routerly がクライアントに代わって到達する MCP サーバーです。ツールを読み取り専用または書き込み可能として個別に有効にしてください。クライアントはゲートウェイを通じてそれらに到達します。",
+    "intro": "Routerly がクライアントにツールを提供する MCP サーバー",
     "oauth": {
       "intro": "ヘッダーでキーを送信する代わりにサインインを求めるサーバー向けです。",
       "use": "OAuthを使用",
@@ -4495,10 +4496,9 @@
   },
   "mcpGateway": {
     "title": "MCP ゲートウェイ",
-    "subtitle": "MCP クライアントに提供されるエンドポイントと、それらに対して Routerly が接続する MCP サーバー。ロールがこの領域を設定できるユーザーを決め、各ゲートウェイのアクセスモードが呼び出し可能なユーザーを決めます。",
     "tabs": {
       "gateways": "Server",
-      "servers": "接続"
+      "servers": "MCP サービス"
     },
     "columns": {
       "name": "ゲートウェイ",
@@ -4518,7 +4518,7 @@
       "confirmOpenButton": "公開する"
     },
     "gateways": {
-      "intro": "ゲートウェイは名前付きのエンドポイントで、接続されたサーバーの一部ツールを MCP クライアントに提供します。",
+      "intro": "クライアントに MCP ツールを提供するエンドポイント",
       "add": "ゲートウェイを追加",
       "empty": "まだゲートウェイはありません。接続済みサーバーを追加してから、そのツールを MCP クライアントに提供するゲートウェイを作成してください。",
       "exposesCount": "ツール: {{tools}} · サーバー: {{servers}}",

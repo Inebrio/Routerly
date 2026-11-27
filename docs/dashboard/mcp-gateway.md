@@ -25,7 +25,7 @@ Both lists filter by name, sort by name and page, like the Provider lists. Table
 
 The secret creation page shows the value **once**, with the wiring for the client. A lost secret is replaced, never recovered.
 
-## Connections tab
+## MCP services tab
 
 Table: name and identifier (with *From the catalog: …*), Address (URL, or command line), state, tools on. **Add MCP server** opens the **catalog** (verified entries as tiles with *Verified on <date>*, plus *Another server*); picking one pre-fills name, an identifier (a suffix is proposed when taken), URL, the headers to fill with how to get each value. The same entry can be added several times.
 
@@ -37,4 +37,4 @@ A **local** server (tile **Local command (stdio)** next to *Another server*) has
 
 ## Usage
 
-MCP calls are rows of the Calls list marked **MCP** with the gateway, the tool and the caller (secret name, *Personal token*, or **Anonymous**). Filter **MCP** in the Caller filter.
+MCP calls are rows of the Calls list marked **MCP** with the gateway, the tool and the caller (secret name, *Personal token*, or **Anonymous**). Filter **MCP** in the Caller filter. With that filter the page shows only the Calls list and a note: summary cards, savings chart and model ranking describe model calls, so they are hidden.

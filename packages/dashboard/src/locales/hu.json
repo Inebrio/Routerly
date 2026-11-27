@@ -3413,7 +3413,8 @@
         "next": "Következő",
         "pageOf": "{{page}}. oldal / {{totalPages}}",
         "totalRecords": "({{count}} összes rekord)"
-      }
+      },
+      "mcpNote": "Az MCP-hívásoknak nincs tokenjük és költségük: az összesítések és grafikonok csak a modellhívásokat tartalmazzák."
     },
     "record": {
       "back": "Vissza",
@@ -3491,9 +3492,9 @@
       "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "Siker",
+      "error": "Hiba",
+      "blocked": "Letiltva",
       "timeout": "Timeout",
       "budget_exceeded": "Költségvetés túllépve"
     },
@@ -4447,7 +4448,7 @@
       "stdio": "Helyi parancs (stdio)",
       "stdioHint": "Egy program, amelyet a Routerly a saját gépén indít el."
     },
-    "intro": "Azok az MCP szerverek, amelyeket a Routerly az ügyfeleid nevében ér el. Kapcsold be az eszközeiket egyenként, olvasásra vagy írásra; az ügyfelek egy átjárón keresztül érik el azokat.",
+    "intro": "MCP-szerverek, amelyek eszközeit a Routerly az ügyfeleinek kínálja",
     "oauth": {
       "intro": "Olyan szerverekhez, amelyek bejelentkezést kérnek ahelyett, hogy egy kulcsot küldenének a fejlécben.",
       "use": "OAuth használata",
@@ -4495,10 +4496,9 @@
   },
   "mcpGateway": {
     "title": "MCP átjáró",
-    "subtitle": "Az MCP klienseknek kínált végpontok, és az a MCP szerverek, amelyeket a Routerly elér hozzájuk. A szerepek döntenek, ki konfigurálhatja ezt a területet; az egyes átjárók hozzáférési módja határozza meg, ki hívhatja őket.",
     "tabs": {
       "gateways": "Server",
-      "servers": "Kapcsolatok"
+      "servers": "MCP-szolgáltatások"
     },
     "columns": {
       "name": "Átjáró",
@@ -4518,7 +4518,7 @@
       "confirmOpenButton": "Tedd nyílttá"
     },
     "gateways": {
-      "intro": "Az átjáró egy névvel ellátott végpont, amely a csatlakoztatott szervereid egyes eszközeit kínálja MCP klienseknek.",
+      "intro": "Végpontok, amelyek MCP-eszközöket kínálnak az ügyfeleinek",
       "add": "Átjáró hozzáadása",
       "empty": "Még nincs átjáró. Adj hozzá egy csatlakoztatott szervert, majd hozz létre egy átjárót, hogy annak eszközeit MCP klienseknek kínáld.",
       "exposesCount": "Eszközök: {{tools}} · Szerverek: {{servers}}",

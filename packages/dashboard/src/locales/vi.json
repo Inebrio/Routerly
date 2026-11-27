@@ -3413,7 +3413,8 @@
         "next": "Tiếp theo",
         "pageOf": "Trang {{page}} của {{totalPages}}",
         "totalRecords": "({{count}} bản ghi tổng cộng)"
-      }
+      },
+      "mcpNote": "Lệnh gọi MCP không có token hay chi phí: tổng số và biểu đồ chỉ tính các lệnh gọi mô hình."
     },
     "record": {
       "back": "Quay lại",
@@ -3491,9 +3492,9 @@
       "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "Thành công",
+      "error": "Lỗi",
+      "blocked": "Bị chặn",
       "timeout": "Timeout",
       "budget_exceeded": "Vượt quá ngân sách"
     },
@@ -4447,7 +4448,7 @@
       "stdio": "Lệnh cục bộ (stdio)",
       "stdioHint": "Một chương trình do Routerly khởi chạy trên chính máy của nó."
     },
-    "intro": "Các máy chủ MCP mà Routerly truy cập thay mặt cho khách hàng của bạn. Bật lần lượt các công cụ của chúng ở chế độ đọc hoặc ghi; khách hàng truy cập chúng thông qua một cổng.",
+    "intro": "Các máy chủ MCP có công cụ được Routerly cung cấp cho client của bạn",
     "oauth": {
       "intro": "Dành cho các máy chủ yêu cầu đăng nhập thay vì gửi khóa trong HTTP header.",
       "use": "Dùng OAuth",
@@ -4495,10 +4496,9 @@
   },
   "mcpGateway": {
     "title": "Cổng MCP",
-    "subtitle": "Các endpoint được cung cấp cho client MCP, và các MCP server mà Routerly kết nối cho chúng. Vai trò quyết định ai có thể cấu hình khu vực này; chế độ truy cập của mỗi cổng quyết định ai có thể gọi nó.",
     "tabs": {
       "gateways": "Server",
-      "servers": "Kết nối"
+      "servers": "Dịch vụ MCP"
     },
     "columns": {
       "name": "Cổng",
@@ -4518,7 +4518,7 @@
       "confirmOpenButton": "Đặt thành mở"
     },
     "gateways": {
-      "intro": "Một cổng là một endpoint có tên, cung cấp một số công cụ của các máy chủ bạn đã kết nối cho client MCP.",
+      "intro": "Các endpoint cung cấp công cụ MCP cho client của bạn",
       "add": "Thêm cổng",
       "empty": "Chưa có cổng nào. Thêm một máy chủ đã kết nối, sau đó tạo cổng để cung cấp công cụ của nó cho client MCP.",
       "exposesCount": "Công cụ: {{tools}} · Máy chủ: {{servers}}",

@@ -348,7 +348,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 
 ## Found during ROUT-828 (26/11/2026)
 - `LimitUsageList` (reset time) formats dates with the browser locale, not the dashboard language: with an English browser and the Italian dashboard the secret page reads "si azzera il 11/27/2026, 12:00:00 AM". Evidence: `/opt/routerly/evidence/ROUT-828/dev-r3-secret-edit-it-dark.png`. Not fixed here.
-- MCP Gateway wording (owner's correction of 26/11 on ROUT-588): the tabs read "Server" and "Connections" (the Provider label `app.nav.connections`) in every locale. Status: fixed in ROUT-588 (the "gateway" vocabulary of the pages is unchanged).
+- MCP Gateway wording (owner's correction of 26/11 on ROUT-588): the tabs read "Server" and "MCP services" (translated; distinct from the Providers tab "Connections") in every locale. Status: fixed in ROUT-588 (the "gateway" vocabulary of the pages is unchanged).
 
 ## Added by ROUT-886 (MCP server OAuth, 26/11/2026)
 - MCP catalog entry names are one string in `mcp-catalog.json`: «Server di prova Routerly» and «Server di prova Routerly (OAuth)» stay Italian in every language. Good looks like: `name` localized like `description`. Status: open (found by the test of ROUT-886).
@@ -366,3 +366,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Fixed with ROUT-829: `.badge` broke mid-word inside cells with `overflow-wrap: anywhere` (now `white-space: nowrap` in the shared rule); `mcpServers.form.label/id/titleEdit` were English in `ar`; the server form dropped a new environment variable with an empty value.
 - `routerly mcp-server list` (Address column) joins the arguments of a local server with spaces, so an empty argument or leading spaces are not visible (`show --json` is exact). Found by the test of return 3. Status: open.
 - Fixed with ROUT-829 (return 3): `mcpServers.form.commandChanged` in `it` and the Italian guide `docs/guides/mcp-gateway.it.md` named the button «Scopri strumenti» instead of «Rileva strumenti».
+
+## Found during ROUT-588 (27/11/2026)
+- Usage Calls list: dates follow the browser locale, not the dashboard language (`CallsList` uses `toLocaleString()`), and the period preset reads "This month" in Italian. Evidence: `/opt/routerly/evidence/ROUT-588/dev-r3-usage-mcp-it-dark.png`. Status: open. (Outcome badges in English: fixed in ROUT-588.)
+- Usage Calls list: an MCP call is headed "No router" and "Uncorrelated", labels that describe model requests. Status: open.

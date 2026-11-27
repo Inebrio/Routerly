@@ -3413,7 +3413,8 @@
         "next": "Næste",
         "pageOf": "Side {{page}} af {{totalPages}}",
         "totalRecords": "({{count}} poster i alt)"
-      }
+      },
+      "mcpNote": "MCP-kald har hverken tokens eller omkostning: totaler og diagrammer dækker kun modelkald."
     },
     "record": {
       "back": "Tilbage",
@@ -3491,9 +3492,9 @@
       "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "Succes",
+      "error": "Fejl",
+      "blocked": "Blokeret",
       "timeout": "Timeout",
       "budget_exceeded": "Budget overskredet"
     },
@@ -4447,7 +4448,7 @@
       "stdio": "Lokal kommando (stdio)",
       "stdioHint": "Et program, som Routerly starter på sin egen maskine."
     },
-    "intro": "MCP-servere, som Routerly når på vegne af dine klienter. Slå deres værktøjer til én ad gangen som læse- eller skriveadgang; klienter når dem via en gateway.",
+    "intro": "MCP-servere, hvis værktøjer Routerly tilbyder dine klienter",
     "oauth": {
       "intro": "For servere, der beder dig logge ind i stedet for at sende en nøgle i en HTTP-header.",
       "use": "Brug OAuth",
@@ -4495,10 +4496,9 @@
   },
   "mcpGateway": {
     "title": "MCP Gateway",
-    "subtitle": "Endepunkter, der tilbydes MCP-klienter, og de MCP-servere, som Routerly kontakter for disse. Roller bestemmer, hvem der kan konfigurere dette område; adgangstilstanden for hver gateway bestemmer, hvem der kan kalde den.",
     "tabs": {
       "gateways": "Server",
-      "servers": "Forbindelser"
+      "servers": "MCP-tjenester"
     },
     "columns": {
       "name": "Gateway",
@@ -4518,7 +4518,7 @@
       "confirmOpenButton": "Gør den åben"
     },
     "gateways": {
-      "intro": "En gateway er et endepunkt med et navn, der tilbyder nogle værktøjer fra dine tilsluttede servere til MCP-klienter.",
+      "intro": "Endepunkter, der tilbyder MCP-værktøjer til dine klienter",
       "add": "Tilføj gateway",
       "empty": "Ingen gateways endnu. Tilføj en tilsluttet server, og opret derefter en gateway for at tilbyde dens værktøjer til MCP-klienter.",
       "exposesCount": "Værktøjer: {{tools}} · Servere: {{servers}}",

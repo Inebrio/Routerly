@@ -3413,7 +3413,8 @@
         "next": "Berikutnya",
         "pageOf": "Halaman {{page}} dari {{totalPages}}",
         "totalRecords": "({{count}} total catatan)"
-      }
+      },
+      "mcpNote": "Panggilan MCP tiada token atau kos: jumlah dan carta hanya meliputi panggilan model."
     },
     "record": {
       "back": "Kembali",
@@ -3491,9 +3492,9 @@
       "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "Berhasil",
+      "error": "Kesalahan",
+      "blocked": "Diblokir",
       "timeout": "Timeout",
       "budget_exceeded": "Belanjawan melebihi"
     },
@@ -4447,7 +4448,7 @@
       "stdio": "Arahan setempat (stdio)",
       "stdioHint": "Program yang dimulakan oleh Routerly pada mesinnya sendiri."
     },
-    "intro": "Pelayan MCP yang dicapai Routerly bagi pihak pelanggan anda. Hidupkan alat mereka satu persatu, sebagai baca atau tulis; pelanggan mengaksesnya melalui gerbang.",
+    "intro": "Pelayan MCP yang alatnya ditawarkan Routerly kepada klien anda",
     "oauth": {
       "expires": "token tamat pada {{date}}",
       "sharedAccount": "Setiap klien gateway bertindak ke atas pelayan ini dengan akaun yang memberikannya kebenaran.",
@@ -4495,10 +4496,9 @@
   },
   "mcpGateway": {
     "title": "Gerbang MCP",
-    "subtitle": "Titik akhir yang ditawarkan kepada klien MCP, dan pelayan MCP yang Routerly capai untuknya. Peranan menentukan siapa boleh mengkonfigurasi kawasan ini; mod akses setiap gerbang menentukan siapa boleh memanggilnya.",
     "tabs": {
       "gateways": "Server",
-      "servers": "Sambungan"
+      "servers": "Perkhidmatan MCP"
     },
     "columns": {
       "name": "Gerbang",
@@ -4518,7 +4518,7 @@
       "confirmOpenButton": "Jadikan terbuka"
     },
     "gateways": {
-      "intro": "Gerbang ialah titik akhir bernama yang menawarkan beberapa alat daripada pelayan yang disambungkan kepada klien MCP.",
+      "intro": "Titik akhir yang menawarkan alat MCP kepada klien anda",
       "add": "Tambah gerbang",
       "empty": "Tiada gerbang lagi. Tambah pelayan yang disambungkan, kemudian cipta gerbang untuk menawarkan alatnya kepada klien MCP.",
       "exposesCount": "Alat: {{tools}} · Pelayan: {{servers}}",

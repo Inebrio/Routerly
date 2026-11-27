@@ -19,7 +19,7 @@ It offers two read-only tools: `echo` (returns `text`) and `add` (sums `a` and `
 
 ## 2. Connect it
 
-**Dashboard**: MCP Gateway › Connections › **Add MCP server** › **Server di prova Routerly (echo)** from the catalog. The form is pre-filled: name `Server di prova Routerly (echo)`, identifier `echo`, URL `http://localhost:4790/mcp`. Save, then **Discover tools** and **Switch on the suggested tools** (`echo` as Read). Save again.
+**Dashboard**: MCP Gateway › MCP services › **Add MCP server** › **Server di prova Routerly (echo)** from the catalog. The form is pre-filled: name `Server di prova Routerly (echo)`, identifier `echo`, URL `http://localhost:4790/mcp`. Save, then **Discover tools** and **Switch on the suggested tools** (`echo` as Read). Save again.
 
 **CLI**:
 

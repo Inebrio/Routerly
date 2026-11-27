@@ -62,7 +62,7 @@ export function McpServersTab() {
       <McpOAuthReturnNotice />
       {error && <div className="form-error" role="alert" style={{ marginBottom: 16 }}>{error}</div>}
       <div className="toolbar">
-        <span className="toolbar-title">{t('mcpServers.title')} ({servers.length})</span>
+        <span className="toolbar-title">{t('mcpGateway.tabs.servers')} ({servers.length})</span>
         <div className="toolbar-actions">
           <TableSearch value={list.search} onChange={list.setSearch} label={t('common.search')} clearLabel={t('connections.tree.searchClear')} />
           {canManage
