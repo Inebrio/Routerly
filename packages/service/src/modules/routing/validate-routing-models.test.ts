@@ -10,19 +10,13 @@ vi.mock('../provider/list-effective.js', () => ({
 import { validateRoutingModels } from './validate-routing-models.js'
 
 describe('validateRoutingModels', () => {
-  it('rejects an anthropic-oauth routing model', async () => {
-    const msg = await validateRoutingModels({ routingModelId: 'anthropic-oauth/claude-haiku-5-5' })
-    expect(msg).toMatch(/anthropic-oauth/)
+  it('accepts anthropic-oauth as routing model, llm policy fallback and guardrail judge (ROUT-936)', async () => {
+    expect(await validateRoutingModels({ routingModelId: 'anthropic-oauth/claude-haiku-5-5' })).toBeNull()
+    expect(await validateRoutingModels({ policies: [{ type: 'llm', enabled: true, config: { routingModelId: 'anthropic/claude-haiku-5-5', fallbackModelIds: ['anthropic-oauth/claude-haiku-5-5'] } } as any] })).toBeNull()
+    expect(await validateRoutingModels({ guardrails: { rules: [{ config: { modelId: 'anthropic-oauth/claude-haiku-5-5', fallbackModelIds: [] } }] } })).toBeNull()
   })
-  it('rejects it inside an llm policy fallback list', async () => {
-    const msg = await validateRoutingModels({ policies: [{ type: 'llm', enabled: true, config: { routingModelId: 'anthropic/claude-haiku-5-5', fallbackModelIds: ['anthropic-oauth/claude-haiku-5-5'] } } as any] })
-    expect(msg).toMatch(/anthropic-oauth/)
-  })
-  it('rejects it as guardrail judge or fallback, only when added', async () => {
-    const g = (modelId: string) => ({ guardrails: { rules: [{ config: { modelId, fallbackModelIds: [] } }] } })
-    expect(await validateRoutingModels(g('anthropic-oauth/claude-haiku-5-5'))).toMatch(/anthropic-oauth/)
-    expect(await validateRoutingModels(g('anthropic-oauth/claude-haiku-5-5'), g('anthropic-oauth/claude-haiku-5-5'))).toBeNull()
-    expect(await validateRoutingModels(g('anthropic/claude-haiku-5-5'))).toBeNull()
+  it('rejects an unregistered routing model', async () => {
+    expect(await validateRoutingModels({ routingModelId: 'nope/r' })).toMatch(/Routing model not in the model registry: nope\/r/)
   })
   it('rejects an unregistered guardrail model, fallback or embedding, only when added', async () => {
     const g = (c: object) => ({ guardrails: { rules: [{ config: c }] } })

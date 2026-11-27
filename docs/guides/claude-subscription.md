@@ -65,7 +65,7 @@ routerly model add \
 
 ---
 
-> **Note on the model *Test* button.** Anthropic only accepts subscription tokens from its own Claude Code client. A synthetic request such as the Test button's `ping` (or a generic OpenAI-style chat completion) can be rejected with `This credential is only authorized for use with Claude Code and cannot be used for other API requests.` Routerly shows the provider's error as-is instead of waiting; real Claude Code traffic forwarded through a router is not affected.
+> **Playground, model *Test* and Auto routing.** Anthropic accepts a subscription token on the Claude 5.x models (Sonnet 5.5, Opus 5.5) only when the first system block of the request is the Claude Code identity (`You are Claude Code, Anthropic's official CLI for Claude.`); otherwise it answers `429 rate_limit_error` with the message `Error`. For every request it builds itself (Playground, the model *Test* button, chat completions and Auto routing, Anthropic `/v1/messages` outside pass-through), Routerly puts that identity first and keeps your system prompt after it, so these calls work with the subscription. A subscription model can also be the routing model of a router, an `llm` policy fallback or a guardrail judge. The identity can make the model introduce itself as Claude Code when there is no system prompt. Pass-through traffic from Claude Code is forwarded unchanged, and Claude Code already sends the identity. Connections with an API key (`anthropic`) are not changed.
 
 ## Step 3: Attach the model to a router
 
