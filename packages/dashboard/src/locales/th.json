@@ -1918,7 +1918,7 @@
       "candidateRouters": "เราเตอร์ผู้สมัคร",
       "candidateRoutersHint": "เราเตอร์ที่ผู้บัญชาการนี้ส่งต่อคำขอ น้ำหนักมีอิทธิพลต่อความถี่ของการเลือกแต่ละผู้สมัคร เฉพาะชื่อ ID น้ำหนักและลิมิตต่อผู้สมัครที่ไม่บังคับจะแสดง",
       "routingPolicies": "นโยบายการกำหนดเส้นทาง",
-      "routingPoliciesHint": "Orchestrator ให้คะแนน Router ผู้สมัครแต่ละคนโดยรวม ดังนั้นจึงมีเพียงนโยบายสุขภาพ ขีดจำกัดอัตรา และความเป็นธรรมเท่านั้นที่นำไปใช้ที่นี่ นโยบายประเภทอื่นเลือกจากโมเดลของ router เอง ซึ่ง Orchestrator ไม่มี",
+      "routingPoliciesHint": "Orchestrator ให้คะแนน router ที่เป็นตัวเลือกแต่ละตัวโดยรวม จึงใช้ได้เฉพาะนโยบายเหล่านี้: \"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\" และ \"$t(common.routingPolicies.labels.budget-remaining)\" นโยบายประเภทอื่นเลือกจากโมเดลของ router เอง ซึ่ง orchestrator ไม่มี",
       "router": "เราเตอร์",
       "selectRouter": "เลือกเราเตอร์",
       "weight": "น้ำหนัก",
@@ -2301,7 +2301,7 @@
         "loadFailed": "โหลดโมเดลล้มเหลว",
         "saveFailed": "เกิดข้อผิดพลาดในการบันทึก compactor",
         "targetRange": "เป้าหมายต้องเป็นจำนวนเต็มตั้งแต่ 10 ถึง 100",
-        "summaryModelRequired": "เลือกโมเดลสรุป: นโยบาย LLM summary ถูกเปิดใช้งาน"
+        "summaryModelRequired": "เลือกโมเดลสรุป: นโยบาย \"$t(routers.compactor.policy.llm-summary.label)\" เปิดใช้งานอยู่"
       },
       "modeHints": {
         "never": "นโยบายจะไม่ทำงานเลย",

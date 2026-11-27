@@ -1918,7 +1918,7 @@
       "candidateRouters": "Aday Yönlendiriciler",
       "candidateRoutersHint": "Bu Orkestratörün istekleri ileten yönlendiriciler. Ağırlık, her adayın seçilme sıklığını etkiler; yalnızca adı, kimliği, ağırlığı ve isteğe bağlı adaya özgü limitler gösterilir.",
       "routingPolicies": "Yönlendirme İlkeleri",
-      "routingPoliciesHint": "Bir Orkestratör, her aday Router'ı bütün olarak puanlar, bu nedenle burada yalnızca sağlık, hız sınırı ve adalet ilkeleri geçerlidir. Diğer ilke türleri, bir yönlendiricinin kendi modellerinden seçim yapar, ancak bir Orkestratörün bunları yoktur.",
+      "routingPoliciesHint": "Orkestratör her aday yönlendiriciyi bir bütün olarak puanlar, bu yüzden burada yalnızca şu politikalar geçerlidir: „$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“ ve „$t(common.routingPolicies.labels.budget-remaining)“. Diğer politika türleri yönlendiricinin kendi modelleri arasından seçer; orkestratörün modeli yoktur.",
       "router": "Yönlendirici",
       "selectRouter": "Yönlendirici seç",
       "weight": "Ağırlık",
@@ -2301,7 +2301,7 @@
         "loadFailed": "Modeller yüklenemedi",
         "saveFailed": "Kompaktör kaydedilirken hata oluştu",
         "targetRange": "Hedef 10 ile 100 arasında tam sayı olmalıdır.",
-        "summaryModelRequired": "Bir özet modeli seçin: LLM özet politikası etkin."
+        "summaryModelRequired": "Bir özet modeli seçin: „$t(routers.compactor.policy.llm-summary.label)“ politikası etkin."
       },
       "modeHints": {
         "never": "Politikalar hiç çalışmaz.",

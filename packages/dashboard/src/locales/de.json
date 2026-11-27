@@ -1918,7 +1918,7 @@
       "candidateRouters": "Kandidaten-Router",
       "candidateRoutersHint": "Die Router, an die dieser Orchestrator Anfragen weiterleitet. Die Gewichtung beeinflusst, wie oft jeder Kandidat gewählt wird; hier werden nur Name, ID, Gewichtung und optionale kandidatenspezifische Limits angezeigt.",
       "routingPolicies": "Routing-Richtlinien",
-      "routingPoliciesHint": "Ein Orchestrator bewertet jeden Kandidaten-Router als Ganzes, daher gelten hier nur Integritäts-, Ratenlimit- und Fairness-Richtlinien. Die anderen Richtlinientypen wählen zwischen den eigenen Modellen eines Routers, die ein Orchestrator nicht hat.",
+      "routingPoliciesHint": "Ein Orchestrator bewertet jeden Kandidaten-Router als Ganzes, daher gelten hier nur diese Richtlinien: „$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“ und „$t(common.routingPolicies.labels.budget-remaining)“. Die anderen Richtlinientypen wählen zwischen den eigenen Modellen eines Routers, die ein Orchestrator nicht hat.",
       "router": "Router",
       "selectRouter": "Router auswählen",
       "weight": "Gewichtung",
@@ -2301,7 +2301,7 @@
         "loadFailed": "Modelle konnten nicht geladen werden",
         "saveFailed": "Fehler beim Speichern des Kompaktierers",
         "targetRange": "Das Ziel muss eine ganze Zahl von 10 bis 100 sein.",
-        "summaryModelRequired": "Wählen Sie ein Zusammenfassungsmodell: Die LLM-Zusammenfassungsrichtlinie ist aktiviert."
+        "summaryModelRequired": "Wählen Sie ein Zusammenfassungsmodell: Die Richtlinie „$t(routers.compactor.policy.llm-summary.label)“ ist aktiviert."
       },
       "modeHints": {
         "never": "Richtlinien werden nie ausgeführt.",

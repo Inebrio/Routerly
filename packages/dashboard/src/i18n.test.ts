@@ -203,4 +203,20 @@ describe('ROUT-918 policy names in sentence case', () => {
       expect(t('privacy.eligibility.role.semantic-intent'), code).toBe(t('common.routingPolicies.labels.semantic-intent'));
     }
   });
+  it('every locale: the orchestrator hint names all five orchestrator policies from their keys, and the compactor error names its policy', () => {
+    const types = ['health', 'rate-limit', 'fairness', 'performance', 'budget-remaining'];
+    for (const file of readdirSync(join(__dirname, 'locales')).filter(f => f.endsWith('.json'))) {
+      const code = file.replace(/\.json$/, '');
+      const raw = JSON.parse(readFileSync(join(__dirname, 'locales', file), 'utf-8'));
+      const t = i18n.getFixedT(code);
+      const hint = t('routers.orchestrator.routingPoliciesHint');
+      expect(hint, code).not.toContain('$t(');
+      for (const type of types) {
+        expect(raw.routers.orchestrator.routingPoliciesHint, `${code} ${type}`).toContain(`$t(common.routingPolicies.labels.${type})`);
+        expect(hint, `${code} ${type}`).toContain(t(`common.routingPolicies.labels.${type}`));
+      }
+      expect(raw.routers.compactor.errors.summaryModelRequired, code).toContain('$t(routers.compactor.policy.llm-summary.label)');
+      expect(t('routers.compactor.errors.summaryModelRequired'), code).toContain(t('routers.compactor.policy.llm-summary.label'));
+    }
+  });
 });

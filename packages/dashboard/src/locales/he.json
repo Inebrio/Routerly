@@ -1918,7 +1918,7 @@
       "candidateRouters": "נתבים מועמדים",
       "candidateRoutersHint": "הנתבים שהמתאם הזה מעביר להם בקשות. המשקל משפיע על התדירות שבה כל מועמד נבחר; רק שמו, מזההו, המשקל שלו ומגבלות אופציונליות לפי מועמד מוצגים כאן.",
       "routingPolicies": "מדיניות נתיבות",
-      "routingPoliciesHint": "ממלא תפקיד מעריך כל ראוטר מועמד כשלם, לכן רק מדיניות בריאות, מגבלת שיעור והוגנות חלים כאן. סוגי מדיניות אחרים בוחרים בין המודלים של ראוטר, שאין להם ממלא תפקיד.",
+      "routingPoliciesHint": "מתזמר מעריך כל נתב מועמד כשלם, ולכן חלות כאן רק המדיניות האלה: \"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\" ו\"$t(common.routingPolicies.labels.budget-remaining)\". סוגי המדיניות האחרים בוחרים מבין המודלים של הנתב עצמו, ולמתזמר אין מודלים.",
       "router": "נתב",
       "selectRouter": "בחר נתב",
       "weight": "משקל",
@@ -2301,7 +2301,7 @@
         "loadFailed": "טעינת הדגמים נכשלה",
         "saveFailed": "שגיאה בשמירת המכווץ",
         "targetRange": "המטרה חייבת להיות מספר שלם בין 10 ל-100.",
-        "summaryModelRequired": "בחר דגם סיכום: מדיניות סיכום LLM מופעלת."
+        "summaryModelRequired": "בחרו מודל לסיכום: המדיניות \"$t(routers.compactor.policy.llm-summary.label)\" מופעלת."
       },
       "modeHints": {
         "never": "המדיניות לעולם לא רצה.",

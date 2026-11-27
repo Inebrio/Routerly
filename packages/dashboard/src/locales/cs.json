@@ -1918,7 +1918,7 @@
       "candidateRouters": "Kandidátní routery",
       "candidateRoutersHint": "Routery, na které tento orchestrátor přeposílá požadavky. Váha ovlivňuje, jak často je jednotlivý kandidát vybrán; zde je zobrazen pouze jeho název, ID, váha a volitelné limity na jednotlivého kandidáta.",
       "routingPolicies": "Zásady směrování",
-      "routingPoliciesHint": "Orchestrator hodnotí každý kandidátní Router jako celek, takže zde platí pouze zásady zdraví, limitu sazby a spravedlnosti. Ostatní typy zásad vybírají z vlastních modelů routeru, které orchestrator nemá.",
+      "routingPoliciesHint": "Orchestrator hodnotí každý kandidátní router jako celek, proto zde platí jen tyto politiky: „$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“ a „$t(common.routingPolicies.labels.budget-remaining)“. Ostatní typy politik vybírají mezi vlastními modely routeru, které orchestrator nemá.",
       "router": "Router",
       "selectRouter": "Vybrat router",
       "weight": "Váha",
@@ -2301,7 +2301,7 @@
         "loadFailed": "Nepodařilo se načíst modely",
         "saveFailed": "Chyba při ukládání kompaktoru",
         "targetRange": "Cíl musí být celé číslo od 10 do 100.",
-        "summaryModelRequired": "Vyberte model shrnutí: je povolena zásada LLM shrnutí."
+        "summaryModelRequired": "Vyberte model pro shrnutí: politika „$t(routers.compactor.policy.llm-summary.label)“ je zapnutá."
       },
       "modeHints": {
         "never": "Zásady se nikdy nespustí.",

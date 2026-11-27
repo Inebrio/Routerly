@@ -1918,7 +1918,7 @@
       "candidateRouters": "Router Kandidat",
       "candidateRoutersHint": "Router yang diteruskan Orchestrator ini permintaan ke. Bobot mempengaruhi seberapa sering setiap kandidat dipilih; hanya nama, id, bobot dan batas per-kandidat opsional ditampilkan di sini.",
       "routingPolicies": "Kebijakan Perutean",
-      "routingPoliciesHint": "Orchestrator menilai setiap Router kandidat secara keseluruhan, jadi hanya kebijakan kesehatan, batas laju, dan keadilan yang berlaku di sini. Tipe kebijakan lain memilih dari model router sendiri, yang tidak dimiliki Orchestrator.",
+      "routingPoliciesHint": "Orchestrator menilai setiap router kandidat secara keseluruhan, sehingga hanya kebijakan berikut yang berlaku di sini: „$t(common.routingPolicies.labels.health)”, „$t(common.routingPolicies.labels.rate-limit)”, „$t(common.routingPolicies.labels.fairness)”, „$t(common.routingPolicies.labels.performance)” dan „$t(common.routingPolicies.labels.budget-remaining)”. Jenis kebijakan lain memilih di antara model milik router, yang tidak dimiliki orchestrator.",
       "router": "Router",
       "selectRouter": "Pilih router",
       "weight": "Bobot",
@@ -2301,7 +2301,7 @@
         "loadFailed": "Gagal memuat model",
         "saveFailed": "Kesalahan saat menyimpan compactor",
         "targetRange": "Target harus berupa angka bulat dari 10 sampai 100.",
-        "summaryModelRequired": "Pilih model ringkasan: kebijakan ringkasan LLM diaktifkan."
+        "summaryModelRequired": "Pilih model ringkasan: kebijakan „$t(routers.compactor.policy.llm-summary.label)” aktif."
       },
       "modeHints": {
         "never": "Kebijakan tidak pernah dijalankan.",

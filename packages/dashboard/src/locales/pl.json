@@ -1918,7 +1918,7 @@
       "candidateRouters": "Routery kandydatów",
       "candidateRoutersHint": "Routery, do których ten orkiestrator przekazuje żądania. Waga wpływa na to, jak często każdy kandydat jest wybierany; tutaj pokazywane są tylko nazwa, identyfikator, waga i opcjonalne limity dla kandydata.",
       "routingPolicies": "Zasady routingu",
-      "routingPoliciesHint": "Orkiestra ocenia każdy router kandydata jako całość, więc tutaj mają zastosowanie tylko zasady zdrowia, limitu stawki i uczciwości. Inne typy zasad wybierają spośród własnych modeli routera, których orkiestra nie posiada.",
+      "routingPoliciesHint": "Orkiestrator ocenia każdy kandydujący router jako całość, dlatego obowiązują tu tylko te polityki: „$t(common.routingPolicies.labels.health)”, „$t(common.routingPolicies.labels.rate-limit)”, „$t(common.routingPolicies.labels.fairness)”, „$t(common.routingPolicies.labels.performance)” i „$t(common.routingPolicies.labels.budget-remaining)”. Pozostałe typy polityk wybierają spośród własnych modeli routera, których orkiestrator nie ma.",
       "router": "Router",
       "selectRouter": "Wybierz router",
       "weight": "Waga",
@@ -2301,7 +2301,7 @@
         "loadFailed": "Nie udało się załadować modeli",
         "saveFailed": "Błąd zapisu kompaktora",
         "targetRange": "Cel musi być liczbą całkowitą od 10 do 100.",
-        "summaryModelRequired": "Wybierz model podsumowujący: włączona jest polityka podsumowania LLM."
+        "summaryModelRequired": "Wybierz model podsumowania: polityka „$t(routers.compactor.policy.llm-summary.label)” jest włączona."
       },
       "modeHints": {
         "never": "Zasady nigdy się nie uruchamiają.",

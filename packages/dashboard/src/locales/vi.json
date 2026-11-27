@@ -1918,7 +1918,7 @@
       "candidateRouters": "Bộ định tuyến ứng cử viên",
       "candidateRoutersHint": "Các bộ định tuyến mà Nhạc trưởng này chuyển tiếp yêu cầu đến. Trọng lượng ảnh hưởng đến tần suất chọn mỗi ứng cử viên; chỉ tên, id, trọng lượng và giới hạn tùy chọn theo ứng cử viên của nó được hiển thị ở đây.",
       "routingPolicies": "Chính sách định tuyến",
-      "routingPoliciesHint": "Một Orchestrator chấm điểm mỗi Router ứng cử viên như một toàn thể, vì vậy chỉ các chính sách sức khỏe, giới hạn tỷ lệ và công bằng áp dụng ở đây. Các loại chính sách khác chọn từ các mô hình riêng của bộ định tuyến, mà Orchestrator không có.",
+      "routingPoliciesHint": "Orchestrator chấm điểm từng router ứng viên như một tổng thể, nên ở đây chỉ áp dụng các chính sách sau: «$t(common.routingPolicies.labels.health)», «$t(common.routingPolicies.labels.rate-limit)», «$t(common.routingPolicies.labels.fairness)», «$t(common.routingPolicies.labels.performance)» và «$t(common.routingPolicies.labels.budget-remaining)». Các loại chính sách khác chọn trong các mô hình riêng của router, mà orchestrator không có.",
       "router": "Bộ định tuyến",
       "selectRouter": "Chọn bộ định tuyến",
       "weight": "Trọng lượng",
@@ -2301,7 +2301,7 @@
         "loadFailed": "Tải mô hình thất bại",
         "saveFailed": "Lỗi lưu compactor",
         "targetRange": "Mục tiêu phải là số nguyên từ 10 đến 100.",
-        "summaryModelRequired": "Chọn mô hình tóm tắt: chính sách tóm tắt LLM được bật."
+        "summaryModelRequired": "Chọn mô hình tóm tắt: chính sách «$t(routers.compactor.policy.llm-summary.label)» đang bật."
       },
       "modeHints": {
         "never": "Chính sách không bao giờ chạy.",

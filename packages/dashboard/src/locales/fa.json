@@ -1918,7 +1918,7 @@
       "candidateRouters": "روترهای گزینه",
       "candidateRoutersHint": "روترهایی که این ارکستریتور درخواست‌ها را به آن‌ها ارسال می‌کند. وزن بر تعداد دفعات انتخاب هر گزینه اثر می‌گذارد؛ فقط نام، شناسه، وزن و محدودیت‌های اختیاری هر گزینه در اینجا نشان داده می‌شود.",
       "routingPolicies": "سیاست های مسیریابی",
-      "routingPoliciesHint": "یک Orchestrator هر Router نامزد را به عنوان یک کل امتیاز دهی می کند، بنابراین تنها سیاست های سلامت، حد سرعت و انصاف در اینجا اعمال می شود. سایر انواع سیاست ها از میان مدل های خود Router انتخاب می کنند، که Orchestrator هیچ یک ندارد.",
+      "routingPoliciesHint": "یک ارکستراتور هر router نامزد را به‌صورت کلی امتیاز می‌دهد، بنابراین اینجا فقط این سیاست‌ها اعمال می‌شوند: «$t(common.routingPolicies.labels.health)»، «$t(common.routingPolicies.labels.rate-limit)»، «$t(common.routingPolicies.labels.fairness)»، «$t(common.routingPolicies.labels.performance)» و «$t(common.routingPolicies.labels.budget-remaining)». انواع دیگر سیاست از میان مدل‌های خود router انتخاب می‌کنند و ارکستراتور مدلی ندارد.",
       "router": "روتر",
       "selectRouter": "انتخاب روتر",
       "weight": "وزن",
@@ -2301,7 +2301,7 @@
         "loadFailed": "بارگذاری مدل‌ها ناموفق بود",
         "saveFailed": "خطا در ذخیره compactor",
         "targetRange": "هدف باید عدد صحیحی از ۱۰ تا ۱۰۰ باشد.",
-        "summaryModelRequired": "یک مدل خلاصه‌ساز انتخاب کنید: سیاست خلاصه‌سازی LLM فعال است."
+        "summaryModelRequired": "یک مدل خلاصه‌سازی انتخاب کنید: سیاست «$t(routers.compactor.policy.llm-summary.label)» فعال است."
       },
       "modeHints": {
         "never": "سیاست‌ها هرگز اجرا نمی‌شوند.",

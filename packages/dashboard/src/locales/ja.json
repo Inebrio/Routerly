@@ -1918,7 +1918,7 @@
       "candidateRouters": "候補ルーター",
       "candidateRoutersHint": "このオーケストレーターがリクエストを転送するルーター。重みは各候補がどのくらい頻繁に選択されるかに影響します。ここには名前、ID、重み、およびオプションの候補ごとの制限のみが表示されます。",
       "routingPolicies": "ルーティングポリシー",
-      "routingPoliciesHint": "オーケストレーターは各候補ルーターを全体として採点するため、ここではヘルス、レート制限、および公平性ポリシーのみが適用されます。他のポリシータイプはルーター自体のモデルから選択しますが、オーケストレーターはこれらを持っていません。",
+      "routingPoliciesHint": "オーケストレーターは候補の各 router を全体として評価するため、ここで使えるのは次のポリシーだけです: 「$t(common.routingPolicies.labels.health)」、「$t(common.routingPolicies.labels.rate-limit)」、「$t(common.routingPolicies.labels.fairness)」、「$t(common.routingPolicies.labels.performance)」、「$t(common.routingPolicies.labels.budget-remaining)」。他の種類のポリシーは router 自身のモデルから選びますが、オーケストレーターにはモデルがありません。",
       "router": "ルーター",
       "selectRouter": "ルーターを選択",
       "weight": "重み",
@@ -2301,7 +2301,7 @@
         "loadFailed": "モデルの読み込みに失敗しました",
         "saveFailed": "コンパクターの保存エラー",
         "targetRange": "目標は10から100の整数でなければなりません。",
-        "summaryModelRequired": "要約モデルを選択してください: LLM要約ポリシーが有効です。"
+        "summaryModelRequired": "要約モデルを選択してください: ポリシー「$t(routers.compactor.policy.llm-summary.label)」が有効です。"
       },
       "modeHints": {
         "never": "ポリシーは実行されません。",

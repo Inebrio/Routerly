@@ -1918,7 +1918,7 @@
       "candidateRouters": "الموجّهات المرشحة",
       "candidateRoutersHint": "الموجّهات التي يعيد هذا المنسّق توجيه الطلبات إليها. يؤثر الوزن على مدى تكرار اختيار كل مرشح؛ تُعرض هنا فقط اسمه ومعرّفه ووزنه والحدود الاختيارية الخاصة به.",
       "routingPolicies": "سياسات التوجيه",
-      "routingPoliciesHint": "يسجل جهاز تنسيق كل موجه مرشح ككل، لذلك تنطبق فقط سياسات الصحة وحد المعدل والإنصاف هنا. أنواع السياسات الأخرى تختار من بين نماذج جهاز التوجيه الخاص بها، والتي لا يمتلكها جهاز التنسيق.",
+      "routingPoliciesHint": "يقيّم المنسّق كل موجّه مرشّح ككل، لذلك تنطبق هنا هذه السياسات فقط: \"$t(common.routingPolicies.labels.health)\"، \"$t(common.routingPolicies.labels.rate-limit)\"، \"$t(common.routingPolicies.labels.fairness)\"، \"$t(common.routingPolicies.labels.performance)\" و\"$t(common.routingPolicies.labels.budget-remaining)\". أنواع السياسات الأخرى تختار من بين نماذج الموجّه نفسه، وليس للمنسّق نماذج.",
       "router": "الموجّه",
       "selectRouter": "اختر موجّهًا",
       "weight": "الوزن",
@@ -2301,7 +2301,7 @@
         "loadFailed": "فشل في تحميل النماذج",
         "saveFailed": "خطأ في حفظ المضغّط",
         "targetRange": "يجب أن يكون الهدف رقمًا صحيحًا من 10 إلى 100.",
-        "summaryModelRequired": "اختر نموذج ملخص: تم تمكين سياسة ملخص LLM."
+        "summaryModelRequired": "اختر نموذج التلخيص: سياسة \"$t(routers.compactor.policy.llm-summary.label)\" مفعّلة."
       },
       "modeHints": {
         "never": "السياسات لا تعمل أبدًا.",

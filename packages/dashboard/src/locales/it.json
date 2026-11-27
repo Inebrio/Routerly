@@ -1918,7 +1918,7 @@
       "candidateRouters": "Router candidati",
       "candidateRoutersHint": "I router a cui questo orchestrator instrada le richieste. Il peso influenza quanto spesso viene scelto ogni candidato; qui vengono mostrati solo nome, ID, peso e limiti opzionali specifici del candidato.",
       "routingPolicies": "Criteri di routing",
-      "routingPoliciesHint": "Un orchestrator valuta ogni router candidato nel suo insieme, quindi qui si applicano solo i criteri di integrità, limite di velocità, equità, prestazioni e budget residuo. Gli altri tipi di criteri scelgono tra i modelli propri di un router, che un orchestrator non ha.",
+      "routingPoliciesHint": "Un orchestrator valuta ogni router candidato nel suo insieme, quindi qui si applicano solo queste policy: «$t(common.routingPolicies.labels.health)», «$t(common.routingPolicies.labels.rate-limit)», «$t(common.routingPolicies.labels.fairness)», «$t(common.routingPolicies.labels.performance)» e «$t(common.routingPolicies.labels.budget-remaining)». Gli altri tipi di policy scelgono tra i modelli propri di un router, che un orchestrator non ha.",
       "router": "Router",
       "selectRouter": "Seleziona router",
       "weight": "Peso",
@@ -2301,7 +2301,7 @@
         "loadFailed": "Impossibile caricare i modelli",
         "saveFailed": "Errore nel salvataggio del compactor",
         "targetRange": "Il target deve essere un intero da 10 a 100.",
-        "summaryModelRequired": "Scegli un modello per il riassunto: la policy Riassunto LLM è attiva."
+        "summaryModelRequired": "Scegli un modello per il riassunto: la policy «$t(routers.compactor.policy.llm-summary.label)» è attiva."
       },
       "modeHints": {
         "never": "Le policy non vengono mai eseguite.",

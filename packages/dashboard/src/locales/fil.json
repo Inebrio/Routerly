@@ -1918,7 +1918,7 @@
       "candidateRouters": "Mga Kandidatong Router",
       "candidateRoutersHint": "Ang mga router na ipinapasa ng Orchestrator na ito ng mga request. Ang timbang ay nakakaapekto kung gaano kadalas napipili ang bawat kandidato; ang pangalan lamang, id, timbang, at opsyonal na per-candidate na limitasyon nito ang ipinapakita dito.",
       "routingPolicies": "Mga Patakaran sa Pag-route",
-      "routingPoliciesHint": "Ang isang Orchestrator ay nagsuscore ng bawat candidate Router bilang isang kabuuan, kaya dito ay nag-apply lamang ang mga patakaran sa kalusugan, rate limit, at katapatan. Ang ibang uri ng patakaran ay pumipili mula sa sariling mga modelo ng isang router, na walang Orchestrator.",
+      "routingPoliciesHint": "Sinusuri ng orchestrator ang bawat kandidatong router nang buo, kaya ang mga patakarang ito lamang ang gumagana rito: \"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\" at \"$t(common.routingPolicies.labels.budget-remaining)\". Pumipili ang ibang uri ng patakaran mula sa sariling mga modelo ng router, na wala sa orchestrator.",
       "router": "Router",
       "selectRouter": "Piliin ang router",
       "weight": "Timbang",
@@ -2301,7 +2301,7 @@
         "loadFailed": "Nabigong mag-load ng mga modelo",
         "saveFailed": "Error sa pag-save ng compactor",
         "targetRange": "Ang target ay dapat isang buong bilang mula 10 hanggang 100.",
-        "summaryModelRequired": "Pumili ng modelo ng buod: naka-enable ang patakaran ng LLM summary."
+        "summaryModelRequired": "Pumili ng modelo para sa buod: naka-enable ang patakarang \"$t(routers.compactor.policy.llm-summary.label)\"."
       },
       "modeHints": {
         "never": "Hindi kailanman tatakbo ang mga patakaran.",

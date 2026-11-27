@@ -1918,7 +1918,7 @@
       "candidateRouters": "Njia za Wagombea",
       "candidateRoutersHint": "Njia hii muongeza inambele maombi. Uzani inakufa mara kila wagombea anachaguliwa; tu jina, kitambulisho, uzani na vikomo vya hiari kwa wagombea vinaoonyeshwa hapa.",
       "routingPolicies": "Sera za upelelezi",
-      "routingPoliciesHint": "Orkestreta hutathmini kila Ruta ya mgombea kama jumla, kwa hivyo tu sera za afya, kikomo cha kiwango na haki zinatumika hapa. Aina zingine za sera huchagua kutoka kwa mifumo yenyewe ya ruta, ambayo Orkestreta haina.",
+      "routingPoliciesHint": "Orchestrator hutathmini kila router mgombea kwa ujumla, kwa hivyo sera hizi pekee ndizo zinatumika hapa: \"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\" na \"$t(common.routingPolicies.labels.budget-remaining)\". Aina nyingine za sera huchagua kati ya modeli za router yenyewe, ambazo orchestrator haina.",
       "router": "Njia",
       "selectRouter": "Chagua njia",
       "weight": "Uzani",
@@ -2301,7 +2301,7 @@
         "loadFailed": "Imeshindikana kupakia mifano",
         "saveFailed": "Kosa la kuhifadhi kitenganishi",
         "targetRange": "Lengo lazima liwe nambari kamili kutoka 10 hadi 100.",
-        "summaryModelRequired": "Chagua mfano wa muhtasari: sera ya muhtasari wa LLM imewashwa."
+        "summaryModelRequired": "Chagua modeli ya muhtasari: sera \"$t(routers.compactor.policy.llm-summary.label)\" imewashwa."
       },
       "modeHints": {
         "never": "Sera hazitaendeshwa kamwe.",

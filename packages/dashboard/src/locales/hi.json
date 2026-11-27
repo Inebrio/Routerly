@@ -1918,7 +1918,7 @@
       "candidateRouters": "उम्मीदवार राउटर",
       "candidateRoutersHint": "वह राउटर जो यह ऑर्केस्ट्रेटर अनुरोध को आगे करता है। वजन प्रभावित करता है कि कितनी बार प्रत्येक उम्मीदवार चुना जाता है; केवल इसका नाम, id, वजन और वैकल्पिक प्रति-उम्मीदवार सीमाएं यहां दिखाई जाती हैं।",
       "routingPolicies": "राउटिंग नीतियाँ",
-      "routingPoliciesHint": "एक ऑर्केस्ट्रेटर प्रत्येक उम्मीदवार राउटर को एक पूरे के रूप में स्कोर करता है, इसलिए यहां केवल स्वास्थ्य, दर सीमा और निष्पक्षता नीतियां लागू होती हैं। अन्य नीति प्रकार एक राउटर के अपने मॉडल से चुनते हैं, जो एक ऑर्केस्ट्रेटर के पास नहीं है।",
+      "routingPoliciesHint": "ऑर्केस्ट्रेटर हर उम्मीदवार router को समग्र रूप से स्कोर करता है, इसलिए यहाँ केवल ये नीतियाँ लागू होती हैं: \"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\" और \"$t(common.routingPolicies.labels.budget-remaining)\"। अन्य नीति प्रकार router के अपने मॉडलों में से चुनते हैं, जो ऑर्केस्ट्रेटर के पास नहीं होते।",
       "router": "राउटर",
       "selectRouter": "राउटर चुनें",
       "weight": "वजन",
@@ -2301,7 +2301,7 @@
         "loadFailed": "मॉडल लोड करने में विफल",
         "saveFailed": "Compactor सहेजने में त्रुटि",
         "targetRange": "लक्षित 10 से 100 तक का पूर्णांक होना चाहिए।",
-        "summaryModelRequired": "एक सारांश मॉडल चुनें: LLM सारांश नीति सक्षम है।"
+        "summaryModelRequired": "सारांश मॉडल चुनें: \"$t(routers.compactor.policy.llm-summary.label)\" नीति चालू है।"
       },
       "modeHints": {
         "never": "नीतियाँ कभी नहीं चलतीं।",

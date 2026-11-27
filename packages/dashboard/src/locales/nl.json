@@ -1918,7 +1918,7 @@
       "candidateRouters": "Kandidaat-routers",
       "candidateRoutersHint": "De routers waar deze Orchestrator verzoeken naar stuurt. Gewicht beïnvloedt hoe vaak elke kandidaat wordt gekozen; alleen de naam, ID, gewicht en optionele per-kandidaat limieten worden hier weergegeven.",
       "routingPolicies": "Routeringsbeleid",
-      "routingPoliciesHint": "Een Orchestrator beoordeelt elke kandidaat-Router als geheel, dus hier gelden alleen status-, snelheids- en billijkheidsbeleid. Andere beleidstypen kiezen uit de eigen modellen van een router, die een Orchestrator niet heeft.",
+      "routingPoliciesHint": "Een orchestrator beoordeelt elke kandidaat-router als geheel, dus hier gelden alleen deze beleidsregels: \"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\" en \"$t(common.routingPolicies.labels.budget-remaining)\". De andere beleidstypen kiezen uit de eigen modellen van een router, die een orchestrator niet heeft.",
       "router": "Router",
       "selectRouter": "Router selecteren",
       "weight": "Gewicht",
@@ -2301,7 +2301,7 @@
         "loadFailed": "Modellen laden mislukt",
         "saveFailed": "Fout bij opslaan compactor",
         "targetRange": "Doel moet een heel getal zijn tussen 10 en 100.",
-        "summaryModelRequired": "Kies een samenvattingsmodel: het LLM-samenvattingsbeleid is ingeschakeld."
+        "summaryModelRequired": "Kies een samenvattingsmodel: het beleid \"$t(routers.compactor.policy.llm-summary.label)\" is ingeschakeld."
       },
       "modeHints": {
         "never": "Beleidsregels worden nooit uitgevoerd.",

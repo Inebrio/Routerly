@@ -1918,7 +1918,7 @@
       "candidateRouters": "Enrutadores candidatos",
       "candidateRoutersHint": "Los enrutadores a los que este Orquestador reenvía las solicitudes. El peso influye en la frecuencia con la que se elige cada candidato; aquí solo se muestran su nombre, id, peso y límites opcionales por candidato.",
       "routingPolicies": "Políticas de enrutamiento",
-      "routingPoliciesHint": "Un Orchestrator puntúa cada Router candidato como un todo, por lo que aquí solo se aplican políticas de salud, límite de tasa y equidad. Los otros tipos de políticas eligen entre los propios modelos de un router, que un Orchestrator no tiene.",
+      "routingPoliciesHint": "Un orchestrator puntúa cada router candidato en su conjunto, por lo que aquí solo se aplican estas políticas: «$t(common.routingPolicies.labels.health)», «$t(common.routingPolicies.labels.rate-limit)», «$t(common.routingPolicies.labels.fairness)», «$t(common.routingPolicies.labels.performance)» y «$t(common.routingPolicies.labels.budget-remaining)». Los demás tipos de política eligen entre los modelos propios de un router, que un orchestrator no tiene.",
       "router": "Enrutador",
       "selectRouter": "Seleccionar enrutador",
       "weight": "Peso",
@@ -2301,7 +2301,7 @@
         "loadFailed": "Error al cargar modelos",
         "saveFailed": "Error al guardar el compactador",
         "targetRange": "El objetivo debe ser un número entero entre 10 y 100.",
-        "summaryModelRequired": "Elige un modelo de resumen: la política LLM summary está activada."
+        "summaryModelRequired": "Elige un modelo de resumen: la política «$t(routers.compactor.policy.llm-summary.label)» está activada."
       },
       "modeHints": {
         "never": "Las políticas nunca se ejecutan.",

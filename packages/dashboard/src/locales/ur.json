@@ -1918,7 +1918,7 @@
       "candidateRouters": "امیدوار روٹرز",
       "candidateRoutersHint": "روٹرز جو یہ Orchestrator درخواستوں کو بھیجتا ہے۔ وزن اثر کرتا ہے کتنی بار ہر امیدوار منتخب ہوتا ہے؛ صرف اس کا نام، id، وزن اور اختیاری فی امیدوار حدود دکھائے جاتے ہیں۔",
       "routingPolicies": "راؤٹنگ پالیسیں",
-      "routingPoliciesHint": "ایک Orchestrator ہر امیدوار Router کو مکمل طور پر اسکور کرتا ہے، اس لیے یہاں صرف صحت، شرح کی حد اور منصفانہ پالیسیں لاگو ہوتی ہیں۔ دوسری پالیسی کی اقسام ایک Router کے اپنے ماڈل سے منتخب کرتی ہیں، جو Orchestrator کے پاس نہیں ہے۔",
+      "routingPoliciesHint": "Orchestrator ہر امیدوار router کو مجموعی طور پر اسکور کرتا ہے، اس لیے یہاں صرف یہ پالیسیاں لاگو ہوتی ہیں: \"$t(common.routingPolicies.labels.health)\"، \"$t(common.routingPolicies.labels.rate-limit)\"، \"$t(common.routingPolicies.labels.fairness)\"، \"$t(common.routingPolicies.labels.performance)\" اور \"$t(common.routingPolicies.labels.budget-remaining)\"۔ دوسری پالیسی اقسام router کے اپنے ماڈلز میں سے انتخاب کرتی ہیں، جو orchestrator کے پاس نہیں ہوتے۔",
       "router": "روٹر",
       "selectRouter": "روٹر منتخب کریں",
       "weight": "وزن",
@@ -2301,7 +2301,7 @@
         "loadFailed": "ماڈلز لوڈ کرنے میں ناکامی",
         "saveFailed": "کمپیکٹر محفوظ کرنے میں خرابی",
         "targetRange": "ہدف 10 سے 100 کے درمیان پورا عدد ہونا چاہیے۔",
-        "summaryModelRequired": "خلاصہ ماڈل منتخب کریں: LLM خلاصہ پالیسی فعال ہے۔"
+        "summaryModelRequired": "خلاصہ ماڈل منتخب کریں: \"$t(routers.compactor.policy.llm-summary.label)\" پالیسی فعال ہے۔"
       },
       "modeHints": {
         "never": "پالیسیاں کبھی نہیں چلتیں۔",

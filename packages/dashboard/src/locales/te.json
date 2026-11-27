@@ -1918,7 +1918,7 @@
       "candidateRouters": "అభ్యర్థీ రౌటర్‌లు",
       "candidateRoutersHint": "ఈ ఎర్కెస్ట్రేటర్ ఫారవర్డ్ చేసిన రౌటర్‌లు. బరువు ప్రభావితం చేస్తుంది ఎంత తరచుగా ప్రతిదీ అభ్యర్థీ ఎంపిక చేయబడుతుంది; కేవలం దాని నామం, id, బరువు మరియు ఐచ్ఛిక ప్రతిదీ-అభ్యర్థీ సీమలు చూపబడుతాయి.",
       "routingPolicies": "రూటింగ్ విధానాలు",
-      "routingPoliciesHint": "ఆర్కెస్ట్రేటర్ ప్రతిటි అభ్యర్థి రూటర్‌ను సమగ్రంగా స్కోర్ చేస్తుంది, కాబట్టి ఇక్కడ కేవలం ఆరోగ్యం, రేట్ లిమిట్ మరియు న్యాయత్వ విధానాలు వర్తిస్తాయి. ఇతర విధాన రకాలు రూటర్ యొక్క సొంత నమూనాల నుండి ఎంచుకుంటాయి, ఇవి ఆర్కెస్ట్రేటర్ వద్ద లేవు.",
+      "routingPoliciesHint": "ఆర్కెస్ట్రేటర్ ప్రతి అభ్యర్థి రౌటర్‌ను మొత్తంగా స్కోర్ చేస్తుంది, కాబట్టి ఇక్కడ ఈ పాలసీలు మాత్రమే వర్తిస్తాయి: \"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\", \"$t(common.routingPolicies.labels.budget-remaining)\". ఇతర పాలసీ రకాలు రౌటర్ సొంత మోడళ్ల నుండి ఎంచుకుంటాయి, అవి ఆర్కెస్ట్రేటర్‌కు ఉండవు.",
       "router": "రౌటర్",
       "selectRouter": "రౌటర్‌ను ఎంచుకోండి",
       "weight": "బరువు",
@@ -2301,7 +2301,7 @@
         "loadFailed": "మోడల్స్ లోడ్ చేయడంలో విఫలం",
         "saveFailed": "కంపాక్టర్ సేవ్ చేయడంలో లోపం",
         "targetRange": "లక్ష్యం 10 నుండి 100 మధ్య పూర్తి సంఖ్య కావాలి.",
-        "summaryModelRequired": "సారాంశ మోడల్ ఎంచుకోండి: LLM సారాంశ విధానం ఎనేబుల్ అయింది."
+        "summaryModelRequired": "సారాంశ మోడల్‌ను ఎంచుకోండి: \"$t(routers.compactor.policy.llm-summary.label)\" పాలసీ ఆన్‌లో ఉంది."
       },
       "modeHints": {
         "never": "పాలసీలు ఎప్పుడూ నడవవు.",

@@ -1918,7 +1918,7 @@
       "candidateRouters": "Kandidátni smerovacie moduly",
       "candidateRoutersHint": "Smerovacie moduly, na ktoré tento Orchestrátor presúva požiadavky. Váha vplýva na to, ako často je každý kandidát vybraný; iba jeho názov, ID, váha a voliteľné limity na kandidáta sú tu zobrazené.",
       "routingPolicies": "Politiky smerovania",
-      "routingPoliciesHint": "Orchestrator hodnotí každý Router kandidáta ako celok, takže tu platia iba politiky zdravia, limitu sadzby a spravodlivosti. Ostatné typy politík volia z vlastných modelov smernika, ktoré orchestrator nemá.",
+      "routingPoliciesHint": "Orchestrator hodnotí každý kandidátsky smerovač ako celok, preto tu platia len tieto politiky: „$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“ a „$t(common.routingPolicies.labels.budget-remaining)“. Ostatné typy politík vyberajú spomedzi vlastných modelov smerovača, ktoré orchestrator nemá.",
       "router": "Smerovací modul",
       "selectRouter": "Vybrať smerovací modul",
       "weight": "Váha",
@@ -2301,7 +2301,7 @@
         "loadFailed": "Nepodarilo sa načítať modely",
         "saveFailed": "Chyba pri ukladaní kompakcie",
         "targetRange": "Cieľ musí byť celé číslo od 10 do 100.",
-        "summaryModelRequired": "Vyberte sumárny model: politika LLM sumára je povolená."
+        "summaryModelRequired": "Vyberte model na zhrnutie: politika „$t(routers.compactor.policy.llm-summary.label)“ je zapnutá."
       },
       "modeHints": {
         "never": "Politiky sa nikdy nespúšťajú.",

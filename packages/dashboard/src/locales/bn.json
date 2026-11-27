@@ -1918,7 +1918,7 @@
       "candidateRouters": "প্রার্থী রাউটার",
       "candidateRoutersHint": "এই অর্কেস্ট্রেটর যে রাউটারগুলিতে অনুরোধ ফরওয়ার্ড করে। ওজন প্রভাবিত করে কত ঘন ঘন প্রতিটি প্রার্থী বেছে নেওয়া হয়; শুধুমাত্র তার নাম, আইডি, ওজন এবং ঐচ্ছিক প্রতি-প্রার্থী সীমা দেখানো।",
       "routingPolicies": "রুটিং নীতি",
-      "routingPoliciesHint": "একটি অর্কেস্ট্রেটর প্রতিটি প্রার্থী রাউটারকে একটি সামগ্রিক হিসাবে স্কোর করে, তাই এখানে শুধুমাত্র স্বাস্থ্য, হার সীমা এবং ন্যায্যতা নীতি প্রযোজ্য। অন্যান্য নীতির ধরনগুলি একটি রাউটারের নিজস্ব মডেলগুলির মধ্যে নির্বাচন করে, যা একটি অর্কেস্ট্রেটরের কাছে নেই।",
+      "routingPoliciesHint": "একটি অর্কেস্ট্রেটর প্রতিটি প্রার্থী router-কে সামগ্রিকভাবে স্কোর করে, তাই এখানে শুধু এই নীতিগুলি প্রযোজ্য: \"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\" এবং \"$t(common.routingPolicies.labels.budget-remaining)\"। অন্য নীতির ধরনগুলি router-এর নিজস্ব মডেলের মধ্যে বেছে নেয়, আর অর্কেস্ট্রেটরের কোনো মডেল নেই।",
       "router": "রাউটার",
       "selectRouter": "রাউটার নির্বাচন করুন",
       "weight": "ওজন",
@@ -2301,7 +2301,7 @@
         "loadFailed": "মডেল লোড করতে ব্যর্থ",
         "saveFailed": "কোম্প্যাক্টর সংরক্ষণে ত্রুটি",
         "targetRange": "লক্ষ্য হতে হবে ১০ থেকে ১০০ এর মধ্যে একটি পূর্ণসংখ্যা।",
-        "summaryModelRequired": "একটি সারাংশ মডেল নির্বাচন করুন: LLM সারাংশ নীতি সক্রিয় হয়েছে।"
+        "summaryModelRequired": "একটি সারাংশ মডেল বেছে নিন: \"$t(routers.compactor.policy.llm-summary.label)\" নীতি চালু আছে।"
       },
       "modeHints": {
         "never": "নীতিমালা কখনও চলে না।",

@@ -1918,7 +1918,7 @@
       "candidateRouters": "ઉમેદવાર રાઉટર્સ",
       "candidateRoutersHint": "રાઉટર્સ આ ઓર્કેસ્ટ્રેટર વિનંતીઓ આગળ કરે છે. વજન આધાર કેવી વધતું દરેક ઉમેદવાર પસંદ કરવામાં આવે છે; માત્ર તેનું નામ, id, વજન અને વૈકલ્પિક પ્રતિ-ઉમેદવાર મર્યાદાઓ બતાવવામાં આવે છે.",
       "routingPolicies": "રૂટીંગ પોલિસીઝ",
-      "routingPoliciesHint": "એક ઑર્કેસ્ટ્રેટર પ્રતિેક ઉમેદવાર રાઉટરને સમગ્ર તરીકે સ્કોર કરે છે, તેથી અહીં માત્ર આરોગ્ય, દર મર્યાદા અને નીતિમત્તા નીતિઓ લાગુ થાય છે. અન્ય નીતિ પ્રકારો રાઉટરની પોતાની મોડલ્સમાંથી પસંદ કરે છે, જે ઑર્કેસ્ટ્રેટર પાસે નથી.",
+      "routingPoliciesHint": "ઑર્કેસ્ટ્રેટર દરેક ઉમેદવાર router ને સમગ્ર રીતે સ્કોર કરે છે, તેથી અહીં ફક્ત આ નીતિઓ લાગુ પડે છે: \"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\" અને \"$t(common.routingPolicies.labels.budget-remaining)\". અન્ય નીતિ પ્રકારો router ના પોતાના મોડેલોમાંથી પસંદ કરે છે, જે ઑર્કેસ્ટ્રેટર પાસે નથી.",
       "router": "રાઉટર",
       "selectRouter": "રાઉટર પસંદ કરો",
       "weight": "વજન",
@@ -2301,7 +2301,7 @@
         "loadFailed": "મોડલ લોડ કરવામાં નિષ્ફળ",
         "saveFailed": "કમ્પેક્ટર સાચવવામાં ભૂલ",
         "targetRange": "લક્ષ્ય 10 થી 100 વચ્ચેનું પૂર્ણાંક હોવું જોઈએ.",
-        "summaryModelRequired": "સારાંશ મોડેલ પસંદ કરો: LLM સારાંશ નીતિ સક્રિય છે."
+        "summaryModelRequired": "સારાંશ મોડેલ પસંદ કરો: \"$t(routers.compactor.policy.llm-summary.label)\" નીતિ સક્રિય છે."
       },
       "modeHints": {
         "never": "નીતિઓ ક્યારેય ચાલતી નથી.",

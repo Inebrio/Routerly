@@ -1918,7 +1918,7 @@
       "candidateRouters": "Kandidatrotrar",
       "candidateRoutersHint": "Routrarna som denna Orkestrator vidarebefordrar förfrågningar till. Vikt påverkar hur ofta varje kandidat väljs; endast dess namn, id, vikt och valfria per-kandidat-begränsningar visas här.",
       "routingPolicies": "Routningsprinciper",
-      "routingPoliciesHint": "En Orchestrator betygsätter varje kandidatrouter som helhet, så endast hälso-, hastighetsgräns- och rättviseprinciper gäller här. Andra principtyper väljer från en routers egna modeller, som en Orchestrator inte har.",
+      "routingPoliciesHint": "En orchestrator bedömer varje kandidatrouter som helhet, så bara dessa policyer gäller här: „$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“ och „$t(common.routingPolicies.labels.budget-remaining)“. De andra policytyperna väljer bland en routers egna modeller, som en orchestrator inte har.",
       "router": "Router",
       "selectRouter": "Välj router",
       "weight": "Vikt",
@@ -2301,7 +2301,7 @@
         "loadFailed": "Det gick inte att ladda modeller",
         "saveFailed": "Fel vid sparning av compactor",
         "targetRange": "Målet måste vara ett heltal från 10 till 100.",
-        "summaryModelRequired": "Välj en sammanfattningsmodell: LLM-sammanfattningspolicyn är aktiverad."
+        "summaryModelRequired": "Välj en sammanfattningsmodell: policyn „$t(routers.compactor.policy.llm-summary.label)“ är aktiverad."
       },
       "modeHints": {
         "never": "Policyer körs aldrig.",
