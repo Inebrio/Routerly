@@ -167,6 +167,16 @@ GET /api/models/catalog
 
 Returns the verified, non-deprecated catalog models per provider (see [verified models](../concepts/providers.md#verified-models-only)), each flagged `isConfigured` when already registered and carrying `verified: { at, how }`. It feeds the model picker, so it follows the model permissions, unlike the catalog repository settings routes (`/api/catalog/*`), which need `settings:read` or `settings:write`.
 
+### Probe a Catalog Repository
+
+```
+GET /api/catalog/probe?url=<repository URL>
+```
+
+**Auth**: `settings:write`. Reads the repository the way the sync does (index, then the file it names, checksum included) and changes nothing: no status, no cache, no list. `url` is required (`400` `url required` without it).
+
+**Response `200`:** `{ ok: true }`, or `{ ok: false, error, errorCauses }`: `error` is the English text for logs, `errorCauses` lists each failed file as `{ code, file, status?, version? }` with `code` one of `http_error`, `timeout`, `unreachable`, `invalid_content`, `checksum_mismatch`, `no_file` (`CATALOG_ERROR_CODES` in `shared`). Clients translate the code. The fallback to `providers.json` follows [providers](../concepts/providers.md#how-resolution-works).
+
 ### List Models
 
 ```

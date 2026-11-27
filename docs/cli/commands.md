@@ -76,7 +76,7 @@ Disable a repository without removing it from the list. Disabled repos are not f
 routerly catalog repos probe <url> [--json]
 ```
 
-Check that a URL serves a valid catalog without adding it. Prints `ok` or `error: <cause>`; exit code 1 when the probe fails. Same check as the dashboard "Test" button (`GET /api/catalog/probe`).
+Check that a URL serves a valid catalog without adding it. Prints `ok` or `error: <cause>`; exit code 1 when the probe fails. It reads the repository the way the sync does, with the same fallback rules (see [providers](../concepts/providers.md)); `--json` adds `errorCauses` (one `{ code, file, status?, version? }` per failed file). The dashboard runs the same probe when a repository is added (`GET /api/catalog/probe`); there is no separate Test button.
 
 ### `routerly catalog repos edit`
 

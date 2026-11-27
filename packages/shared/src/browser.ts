@@ -213,7 +213,8 @@ export { SUPPORTED_LANGUAGE_CODES } from './languages.js';
 
 export type { McpGatewayToolScope, McpGatewayToolConfig, McpDiscoveredTool, McpServerConfig, McpServerView, McpOAuthConfig, McpOAuthState, McpOAuthStatus, McpOAuthStatusView, McpGatewaySecret, McpGatewayAccess, McpGatewayConfig, McpGatewaySecretView, McpGatewayView, McpCatalogEntry, McpTransport, McpStdioConfig, McpStdioView } from './types/mcp-gateway.js';
 export { MCP_GATEWAY_DEFAULT_TIMEOUT_MS, MCP_GATEWAY_DEFAULT_MAX_RESPONSE_BYTES, MCP_GATEWAY_TOOL_SEPARATOR, MCP_GATEWAY_SECRET_PREFIX } from './types/mcp-gateway.js';
-export { INTEGRATION_TEST_CODES } from './types/config.js';
+export { INTEGRATION_TEST_CODES, CATALOG_ERROR_CODES } from './types/config.js';
+export type { CatalogErrorCode, CatalogErrorCause } from './types/config.js';
 export type { IntegrationTestCode, IntegrationTestResult } from './types/config.js';
 
 export { WINDOW_PACING_KINDS, WINDOW_PACING_DEFAULTS, WINDOW_PACING_RANGES, windowPacingConfigIssues } from './types/window-pacing.js';

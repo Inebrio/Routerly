@@ -28,7 +28,7 @@ When fetching the catalog, Routerly applies the following resolution order:
 1. **Channel override** — if configured for a repo, use the named channel (e.g. `stable`, `latest`)
 2. **Semver range match** — select the catalog version matching your Routerly version (e.g. `^0.3.0`)
 3. **Default channel fallback** — if no semver match, use the repo's default channel
-4. **Direct fallback** — if all else fails, load `providers.json` directly from the repo root
+4. **Direct fallback** — only when `index.json` is missing (HTTP 404, 403 or 410) or names no file for this version, load `providers.json` from the repo root. Any other failure of `index.json` (server error, timeout, network, not JSON) is reported as an error on `index.json` and `providers.json` is not requested. When both fail, the error names both causes (e.g. `index.json: HTTP 404; providers.json: HTTP 404`). The dashboard shows the cause in the repository row and when a repository is added; the same rule applies to the probe.
 
 Each catalog file is timestamped as an immutable snapshot (format: `providers/providers.YYYYMMDDHHMMSS.json`) and verified with SHA-256 checksums after download.
 

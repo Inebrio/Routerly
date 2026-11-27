@@ -372,3 +372,9 @@ Format: **area — defect — what good looks like — where (file or screen) �
 ## Found during ROUT-588 (27/11/2026)
 - Usage Calls list: dates follow the browser locale, not the dashboard language (`CallsList` uses `toLocaleString()`), and the period preset reads "This month" in Italian. Evidence: `/opt/routerly/evidence/ROUT-588/dev-r3-usage-mcp-it-dark.png`. Status: open. (Outcome badges in English: fixed in ROUT-588.)
 - Usage Calls list: an MCP call is headed "No router" and "Uncorrelated", labels that describe model requests. Status: open.
+
+## Added by ROUT-831 (catalog repository read, 27/11/2026)
+- Catalog daily run — a failure of the run (`no such table: items`, then a missing report script) stayed silent for 12 days: the log says it, nobody is told. Good looks like: the run reports its failure where Carlo reads (Plane or the KB) and a stale catalog is visible in `catalog status`. Where: `/opt/routerly/ops` (catalog-daily), `GET /api/catalog/status`. Status: open.
+- Catalog in memory — the downloaded catalog lives only in memory: after a restart with the repository unreachable, only the built-in entries remain until the next successful read. Good looks like: the last good catalog stored in the config directory with its checksum. Where: `modules/catalog/fetcher.ts`. Status: open.
+- Probe — `GET /api/catalog/probe` without `url` answers `400 {"error":"url required"}`, which is not the error contract (`error` code, `message`). Good looks like: the shape of `ARCHITECTURE.md` §4. Where: `modules/api/api.ts`. Status: open.
+- Catalog errors in the CLI — `catalog repos probe`, `catalog status` and `catalog refresh` print the English text of the server, not the code (the dashboard translates). Good looks like: the same translation of `errorCauses` in the CLI. Where: `packages/cli/src/commands/catalog.ts`. Status: open.
