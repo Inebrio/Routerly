@@ -26,9 +26,10 @@ Routerly is the self-hosted decision and control layer for your LLM providers. I
 | **8 token optimizers** | `session-dedup`, `ccr`, `rtk`, `headroom`, `json-table`, `relevance`, `caveman`, `llmlingua-2`; off by default, enabled per router |
 | **Experiments** | A/B test whole routers against each other with no client change |
 | **OpenAI + Anthropic compatible** | `/v1/chat/completions`, `/v1/responses` and `/v1/messages` |
-| **Roles and audit** | Custom roles over 26 granular permissions, two-factor authentication, audit log |
+| **Roles and audit** | Custom roles over 32 granular permissions, two-factor authentication, audit log |
 | **Notifications** | In-app inbox, email (SMTP, SES, SendGrid, Azure, Google) and webhooks (generic, Slack, Teams, PagerDuty, Discord) |
 | **MCP server** | Personal MCP tokens let Claude Code, Cursor, Cline and other MCP clients inspect and adjust Routerly with your permissions |
+| **MCP gateway** | MCP clients use the tools of other MCP servers (HTTP or stdio) through one endpoint, with gateway secrets, call limits and a call log. See [MCP gateway](./concepts/mcp-gateway.md) |
 | **Zero infrastructure** | No database, no Redis: configuration lives in JSON files |
 | **Dashboard, CLI, API** | Every function is available in all three |
 | **Self-updating** | Update check against GitHub Releases every 24 h. Channels: `latest`, `current`, `next`, `develop`. Update from the dashboard or with `routerly update run` |
