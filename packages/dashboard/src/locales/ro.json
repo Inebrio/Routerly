@@ -3414,7 +3414,8 @@
         "next": "Următor",
         "pageOf": "Pagina {{page}} din {{totalPages}}",
         "totalRecords": "({{count}} înregistrări totale)"
-      }
+      },
+      "mcpNote": "Apelurile MCP nu au tokeni și nici cost: totalurile și graficele includ doar apelurile către modele."
     },
     "record": {
       "back": "Înapoi",
@@ -3492,9 +3493,9 @@
       "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "Succes",
+      "error": "Eroare",
+      "blocked": "Blocat",
       "timeout": "Timeout",
       "budget_exceeded": "Buget depășit"
     },
@@ -4448,7 +4449,7 @@
       "stdio": "Comandă locală (stdio)",
       "stdioHint": "Un program pe care Routerly îl pornește pe propria mașină."
     },
-    "intro": "Serverele MCP la care Routerly accesează în numele clienților tăi. Activează instrumentele lor unul câte unul, ca citire sau scriere; clienții le accesează printr-o poartă.",
+    "intro": "Servere MCP ale căror instrumente Routerly le oferă clienților tăi",
     "oauth": {
       "intro": "Pentru serverele care îți cer să te autentifici în loc să trimită o cheie într-un header.",
       "use": "Folosește OAuth",
@@ -4496,10 +4497,9 @@
   },
   "mcpGateway": {
     "title": "MCP Gateway",
-    "subtitle": "Endpoint-urile oferite clienților MCP și serverele MCP la care Routerly se conectează pentru ele. Rolurile decid cine poate configura această zonă; modul de acces al fiecărui gateway decide cine îl poate apela.",
     "tabs": {
-      "gateways": "Gateway-uri",
-      "servers": "Servere conectate"
+      "gateways": "Server",
+      "servers": "Servicii MCP"
     },
     "columns": {
       "name": "Gateway",
@@ -4519,7 +4519,7 @@
       "confirmOpenButton": "Deschide-l"
     },
     "gateways": {
-      "intro": "Un gateway este un endpoint cu un nume care oferă anumite unelte ale serverelor conectate clienților MCP.",
+      "intro": "Endpointuri care oferă instrumente MCP clienților tăi",
       "add": "Adaugă gateway",
       "empty": "Nu există încă gateway-uri. Adaugă un server conectat, apoi creează un gateway pentru a-i oferi uneltele clienților MCP.",
       "exposesCount": "Unelte: {{tools}} · Servere: {{servers}}",

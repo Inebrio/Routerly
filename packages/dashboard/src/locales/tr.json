@@ -3414,7 +3414,8 @@
         "next": "Sonraki",
         "pageOf": "Sayfa {{page}} / {{totalPages}}",
         "totalRecords": "({{count}} toplam kayıtlar)"
-      }
+      },
+      "mcpNote": "MCP çağrılarının token'ı ve maliyeti yoktur: toplamlar ve grafikler yalnızca model çağrılarını kapsar."
     },
     "record": {
       "back": "Geri",
@@ -3492,9 +3493,9 @@
       "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "Başarı",
+      "error": "Hata",
+      "blocked": "Engellendi",
       "timeout": "Timeout",
       "budget_exceeded": "Bütçe aşıldı"
     },
@@ -4448,7 +4449,7 @@
       "stdio": "Yerel komut (stdio)",
       "stdioHint": "Routerly'nin kendi makinesinde başlattığı bir program."
     },
-    "intro": "Routerly'nin istemcileriniz adına eriştiği MCP sunucuları. Araçlarını okuma veya yazma olarak tek tek açın; istemciler bunlara bir ağ geçidi üzerinden ulaşır.",
+    "intro": "Araçlarını Routerly'nin istemcilerinize sunduğu MCP sunucuları",
     "oauth": {
       "intro": "Bir başlıkta anahtar göndermek yerine oturum açmanızı isteyen sunucular için.",
       "use": "OAuth kullan",
@@ -4496,10 +4497,9 @@
   },
   "mcpGateway": {
     "title": "MCP Ağ Geçidi",
-    "subtitle": "MCP istemcilerine sunulan uç noktalar ve Routerly'nin bunlar için ulaştığı MCP sunucuları. Roller bu alanı kimin yapılandırabileceğini belirler; her ağ geçidinin erişim modu onu kimin çağırabileceğini belirler.",
     "tabs": {
-      "gateways": "Ağ Geçitleri",
-      "servers": "Bağlı sunucular"
+      "gateways": "Server",
+      "servers": "MCP hizmetleri"
     },
     "columns": {
       "name": "Ağ Geçidi",
@@ -4519,7 +4519,7 @@
       "confirmOpenButton": "Açık hale getir"
     },
     "gateways": {
-      "intro": "Bir ağ geçidi, adı olan ve bağlı sunucularınızın bazı araçlarını MCP istemcilerine sunan bir uç noktadır.",
+      "intro": "İstemcilerinize MCP araçları sunan uç noktalar",
       "add": "Ağ geçidi ekle",
       "empty": "Henüz ağ geçidi yok. Önce bir bağlı sunucu ekleyin, sonra araçlarını MCP istemcilerine sunmak için bir ağ geçidi oluşturun.",
       "exposesCount": "Araçlar: {{tools}} · Sunucular: {{servers}}",

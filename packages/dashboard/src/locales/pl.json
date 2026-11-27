@@ -3414,7 +3414,8 @@
         "next": "Następna",
         "pageOf": "Strona {{page}} z {{totalPages}}",
         "totalRecords": "({{count}} rekordy razem)"
-      }
+      },
+      "mcpNote": "Wywołania MCP nie mają tokenów ani kosztu: sumy i wykresy obejmują tylko wywołania modeli."
     },
     "record": {
       "back": "Powrót",
@@ -3492,9 +3493,9 @@
       "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "Powodzenie",
+      "error": "Błąd",
+      "blocked": "Zablokowane",
       "timeout": "Timeout",
       "budget_exceeded": "Przekroczony budżet"
     },
@@ -4448,7 +4449,7 @@
       "stdio": "Polecenie lokalne (stdio)",
       "stdioHint": "Program, który Routerly uruchamia na własnej maszynie."
     },
-    "intro": "Serwery MCP, do których Routerly łączy się w imieniu twoich klientów. Włączaj ich narzędzia pojedynczo, jako do odczytu lub zapisu; klienci łączą się z nimi przez bramę.",
+    "intro": "Serwery MCP, których narzędzia Routerly udostępnia Twoim klientom",
     "oauth": {
       "intro": "Dla serwerów, które wymagają zalogowania zamiast klucza w nagłówku.",
       "use": "Użyj OAuth",
@@ -4496,10 +4497,9 @@
   },
   "mcpGateway": {
     "title": "Brama MCP",
-    "subtitle": "Punkty końcowe oferowane klientom MCP oraz serwery MCP, do których Routerly się łączy. Role decydują, kto może konfigurować ten obszar; tryb dostępu każdej bramy decyduje, kto może ją wywoływać.",
     "tabs": {
-      "gateways": "Bramy",
-      "servers": "Połączone serwery"
+      "gateways": "Server",
+      "servers": "Usługi MCP"
     },
     "columns": {
       "name": "Brama",
@@ -4519,7 +4519,7 @@
       "confirmOpenButton": "Ustaw jako otwartą"
     },
     "gateways": {
-      "intro": "Brama to punkt końcowy z nazwą, który oferuje klientom MCP niektóre narzędzia z Twoich podłączonych serwerów.",
+      "intro": "Punkty końcowe udostępniające Twoim klientom narzędzia MCP",
       "add": "Dodaj bramę",
       "empty": "Jeszcze brak bram. Dodaj podłączony serwer, a następnie utwórz bramę, aby udostępnić jego narzędzia klientom MCP.",
       "exposesCount": "Narzędzia: {{tools}} · Serwery: {{servers}}",

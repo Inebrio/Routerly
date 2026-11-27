@@ -3414,7 +3414,8 @@
         "next": "Suivant",
         "pageOf": "Page {{page}} sur {{totalPages}}",
         "totalRecords": "({{count}} enregistrements au total)"
-      }
+      },
+      "mcpNote": "Les appels MCP n'ont ni jetons ni coût : les totaux et graphiques ne couvrent que les appels aux modèles."
     },
     "record": {
       "back": "Retour",
@@ -3492,9 +3493,9 @@
       "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "Succès",
+      "error": "Erreur",
+      "blocked": "Bloqué",
       "timeout": "Timeout",
       "budget_exceeded": "Budget dépassé"
     },
@@ -4448,7 +4449,7 @@
       "stdio": "Commande locale (stdio)",
       "stdioHint": "Un programme que Routerly lance sur sa propre machine."
     },
-    "intro": "Les serveurs MCP que Routerly contacte au nom de vos clients. Activez leurs outils un par un, en lecture ou en écriture ; les clients y accèdent via une passerelle.",
+    "intro": "Serveurs MCP dont Routerly propose les outils à vos clients",
     "oauth": {
       "intro": "Pour les serveurs qui vous demandent de vous authentifier au lieu d'envoyer une clé dans un en‑tête HTTP.",
       "use": "Utiliser OAuth",
@@ -4496,10 +4497,9 @@
   },
   "mcpGateway": {
     "title": "Passerelle MCP",
-    "subtitle": "Points de terminaison proposés aux clients MCP, et les serveurs MCP que Routerly atteint pour eux. Les rôles déterminent qui peut configurer cette zone ; le mode d'accès de chaque passerelle détermine qui peut l'appeler.",
     "tabs": {
-      "gateways": "Passerelles",
-      "servers": "Serveurs connectés"
+      "gateways": "Server",
+      "servers": "Services MCP"
     },
     "columns": {
       "name": "Passerelle",
@@ -4519,7 +4519,7 @@
       "confirmOpenButton": "Rendre ouverte"
     },
     "gateways": {
-      "intro": "Une passerelle est un point de terminaison nommé qui offre certains outils de vos serveurs connectés aux clients MCP.",
+      "intro": "Points de terminaison qui proposent des outils MCP à vos clients",
       "add": "Ajouter une passerelle",
       "empty": "Pas encore de passerelles. Ajoutez un serveur connecté, puis créez une passerelle pour proposer ses outils aux clients MCP.",
       "exposesCount": "Outils : {{tools}} · Serveurs : {{servers}}",

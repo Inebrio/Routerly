@@ -17,6 +17,12 @@ vi.mock('../../auth/jwt.js', () => ({ createSessionToken: vi.fn(), verifyToken: 
 vi.mock('../../audit/logger.js', () => ({ logAudit: vi.fn().mockResolvedValue(undefined) }))
 vi.mock('../../../lib/crypto-cred.js', () => ({ encryptCredential: (s: string) => `enc:${s}`, decryptCredential: (s: string) => s.replace(/^enc:/, '') }))
 
+// static: loading express and the SDK must not count against the hook timeout on a busy machine
+// @ts-expect-error plain .mjs test server, no types
+import { oauthApp } from '../../../../../../tools/mcp-echo-server/oauth.mjs'
+import { Server as McpServer } from '@modelcontextprotocol/sdk/server/index.js'
+import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
+import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js'
 import { apiRoutes } from '../../api/api.js'
 import { callUpstreamTool, discoverTools } from './upstream.js'
 import { accessToken, disconnectOAuth, expiring, OAuthRequiredError } from './oauth.js'
@@ -25,11 +31,6 @@ const freePort = () => new Promise<number>((ok) => { const s = createServer().li
 
 async function fixture(opts: { ttl?: number; dcr?: boolean } = {}) {
   const port = await freePort()
-  // @ts-expect-error plain .mjs test server, no types
-  const { oauthApp } = await import('../../../../../../tools/mcp-echo-server/oauth.mjs')
-  const { Server: McpServer } = await import('@modelcontextprotocol/sdk/server/index.js')
-  const { StreamableHTTPServerTransport } = await import('@modelcontextprotocol/sdk/server/streamableHttp.js')
-  const { CallToolRequestSchema, ListToolsRequestSchema } = await import('@modelcontextprotocol/sdk/types.js')
   const app = oauthApp({
     port, ...opts, redirectUri: 'http://localhost:3000/api/mcp-servers/oauth/callback', log: () => {},
     handleMcp: async (req: any, res: any) => {

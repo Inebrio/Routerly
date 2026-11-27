@@ -22,7 +22,7 @@ const pageOf = (s: McpServerView) => mcpServerPage(s.id);
 const addressOf = (s: McpServerView) => (s.stdio ? [s.stdio.command, ...s.stdio.args].join(' ') : s.url ?? '');
 const toolsOn = (s: McpServerView) => Object.values(s.tools).filter(c => c.enabled).length;
 
-/** Tab "Connected servers" of the MCP Gateway section: the upstream servers Routerly reaches. Twin: the Profiles list. */
+/** Tab "Connections" of the MCP Gateway section: the upstream servers Routerly reaches. Twin: the Connections list of Providers. */
 export function McpServersTab() {
   const { t } = useTranslation();
   const rowLink = useRowLink();
@@ -62,7 +62,7 @@ export function McpServersTab() {
       <McpOAuthReturnNotice />
       {error && <div className="form-error" role="alert" style={{ marginBottom: 16 }}>{error}</div>}
       <div className="toolbar">
-        <span className="toolbar-title">{t('mcpServers.title')} ({servers.length})</span>
+        <span className="toolbar-title">{t('mcpGateway.tabs.servers')} ({servers.length})</span>
         <div className="toolbar-actions">
           <TableSearch value={list.search} onChange={list.setSearch} label={t('common.search')} clearLabel={t('connections.tree.searchClear')} />
           {canManage

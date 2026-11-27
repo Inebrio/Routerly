@@ -3414,7 +3414,8 @@
         "next": "Berikutnya",
         "pageOf": "Halaman {{page}} dari {{totalPages}}",
         "totalRecords": "({{count}} total catatan)"
-      }
+      },
+      "mcpNote": "Panggilan MCP tidak memiliki token atau biaya: total dan grafik hanya mencakup panggilan model."
     },
     "record": {
       "back": "Kembali",
@@ -3492,9 +3493,9 @@
       "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "Sukses",
+      "error": "Kesalahan",
+      "blocked": "Diblokir",
       "timeout": "Timeout",
       "budget_exceeded": "Anggaran terlampaui"
     },
@@ -4448,7 +4449,7 @@
       "stdio": "Perintah lokal (stdio)",
       "stdioHint": "Program yang dijalankan Routerly di mesinnya sendiri."
     },
-    "intro": "Server MCP yang dijangkau Routerly atas nama klien Anda. Nyalakan alatnya satu per satu sebagai akses baca atau tulis; klien mengaksesnya melalui gerbang.",
+    "intro": "Server MCP yang alatnya ditawarkan Routerly kepada klien Anda",
     "oauth": {
       "intro": "Untuk server yang meminta Anda masuk alih-alih mengirim kunci di header.",
       "use": "Gunakan OAuth",
@@ -4496,10 +4497,9 @@
   },
   "mcpGateway": {
     "title": "MCP Gateway",
-    "subtitle": "Endpoint yang ditawarkan ke klien MCP, dan server MCP yang dijangkau Routerly untuk endpoint tersebut. Peran menentukan siapa yang dapat mengonfigurasi area ini; mode akses setiap gateway menentukan siapa yang dapat memanggilnya.",
     "tabs": {
-      "gateways": "Gateways",
-      "servers": "Server terhubung"
+      "gateways": "Server",
+      "servers": "Layanan MCP"
     },
     "columns": {
       "name": "Gateway",
@@ -4519,7 +4519,7 @@
       "confirmOpenButton": "Jadikan terbuka"
     },
     "gateways": {
-      "intro": "Gateway adalah endpoint bernama yang menawarkan beberapa alat dari server yang terhubung kepada klien MCP.",
+      "intro": "Endpoint yang menawarkan alat MCP kepada klien Anda",
       "add": "Tambahkan gateway",
       "empty": "Belum ada gateway. Tambahkan server terhubung, lalu buat gateway untuk menawarkan alatnya kepada klien MCP.",
       "exposesCount": "Alat: {{tools}} · Server: {{servers}}",

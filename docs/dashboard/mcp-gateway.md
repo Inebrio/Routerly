@@ -9,7 +9,7 @@ Route: `/dashboard/mcp` (sidebar entry **MCP Gateway**, after Routers). Visible 
 
 Creating, editing, turning on/off, deleting, revoking, discovering and testing need `mcpgw:manage`. Without it the buttons are not offered, forms are locked with the reason, and no request fails. The permissions are on the Roles page.
 
-## Gateways tab
+## Server tab
 
 Both lists filter by name, sort by name and page, like the Provider lists. Table: name and identifier, endpoint, **access** (*With secrets* or *Open*: the open badge is a text with a warning icon, not only a colour), state, how many tools and servers it exposes, how many secrets. Visible **Edit**, **Turn on/off**, **Delete** buttons (**View** only without `mcpgw:manage`); the row opens the gateway.
 
@@ -25,7 +25,7 @@ Both lists filter by name, sort by name and page, like the Provider lists. Table
 
 The secret creation page shows the value **once**, with the wiring for the client. A lost secret is replaced, never recovered.
 
-## Connected servers tab
+## MCP services tab
 
 Table: name and identifier (with *From the catalog: …*), Address (URL, or command line), state, tools on. **Add MCP server** opens the **catalog** (verified entries as tiles with *Verified on <date>*, plus *Another server*); picking one pre-fills name, an identifier (a suffix is proposed when taken), URL, the headers to fill with how to get each value. The same entry can be added several times.
 
@@ -37,4 +37,4 @@ A **local** server (tile **Local command (stdio)** next to *Another server*) has
 
 ## Usage
 
-MCP calls are rows of the Calls list marked **MCP** with the gateway, the tool and the caller (secret name, *Personal token*, or **Anonymous**). Filter **MCP** in the Caller filter.
+MCP calls are rows of the Calls list marked **MCP** with the gateway, the tool and the caller (secret name, *Personal token*, or **Anonymous**). Filter **MCP** in the Caller filter. With that filter the page shows only the Calls list and a note: summary cards, savings chart and model ranking describe model calls, so they are hidden.

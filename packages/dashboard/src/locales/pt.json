@@ -3414,7 +3414,8 @@
         "next": "Seguinte",
         "pageOf": "Página {{page}} de {{totalPages}}",
         "totalRecords": "({{count}} registos totais)"
-      }
+      },
+      "mcpNote": "As chamadas MCP não têm tokens nem custo: os totais e gráficos incluem apenas chamadas a modelos."
     },
     "record": {
       "back": "Voltar",
@@ -3492,9 +3493,9 @@
       "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "Sucesso",
+      "error": "Erro",
+      "blocked": "Bloqueado",
       "timeout": "Timeout",
       "budget_exceeded": "Orçamento excedido"
     },
@@ -4448,7 +4449,7 @@
       "stdio": "Comando local (stdio)",
       "stdioHint": "Um programa que o Routerly inicia na sua própria máquina."
     },
-    "intro": "Os servidores MCP a que o Routerly acede em nome dos seus clientes. Ative as suas ferramentas uma a uma, como leitura ou escrita; os clientes acedem-lhes através de uma gateway.",
+    "intro": "Servidores MCP cujas ferramentas o Routerly disponibiliza aos seus clientes",
     "oauth": {
       "intro": "Para servidores que lhe pedem para iniciar sessão em vez de enviar uma chave num cabeçalho.",
       "use": "Utilizar OAuth",
@@ -4496,10 +4497,9 @@
   },
   "mcpGateway": {
     "title": "MCP Gateway",
-    "subtitle": "Endpoints oferecidos a clientes MCP e os servidores MCP que o Routerly contacta para os servir. As funções decidem quem pode configurar esta área; o modo de acesso de cada gateway decide quem pode chamá-lo.",
     "tabs": {
-      "gateways": "Gateways",
-      "servers": "Servidores conectados"
+      "gateways": "Server",
+      "servers": "Serviços MCP"
     },
     "columns": {
       "name": "Gateway",
@@ -4519,7 +4519,7 @@
       "confirmOpenButton": "Tornar aberto"
     },
     "gateways": {
-      "intro": "Um gateway é um endpoint com um nome que oferece algumas ferramentas dos seus servidores conectados a clientes MCP.",
+      "intro": "Endpoints que disponibilizam ferramentas MCP aos seus clientes",
       "add": "Adicionar gateway",
       "empty": "Ainda não há gateways. Adicione um servidor conectado e, depois, crie um gateway para oferecer as suas ferramentas a clientes MCP.",
       "exposesCount": "Ferramentas: {{tools}} · Servidores: {{servers}}",

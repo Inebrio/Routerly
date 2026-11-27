@@ -3414,7 +3414,8 @@
         "next": "Susunod",
         "pageOf": "Pahina {{page}} ng {{totalPages}}",
         "totalRecords": "({{count}} kabuuang record)"
-      }
+      },
+      "mcpNote": "Walang token o gastos ang mga tawag sa MCP: mga tawag lang sa modelo ang saklaw ng mga kabuuan at tsart."
     },
     "record": {
       "back": "Bumalik",
@@ -3492,9 +3493,9 @@
       "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
+      "success": "Tagumpay",
       "error": "Error",
-      "blocked": "Blocked",
+      "blocked": "Nahadlangan",
       "timeout": "Timeout",
       "budget_exceeded": "Lumabis ang budget"
     },
@@ -4448,7 +4449,7 @@
       "stdio": "Lokal na command (stdio)",
       "stdioHint": "Isang program na pinapatakbo ng Routerly sa sarili nitong machine."
     },
-    "intro": "Ang mga MCP server na naaabot ng Routerly para sa iyong mga kliyente. I-on ang kanilang mga tool isa-isa bilang read o write; ina-access ng mga kliyente ang mga ito sa pamamagitan ng gateway.",
+    "intro": "Mga MCP server na ang mga tool ay inaalok ng Routerly sa iyong mga client",
     "oauth": {
       "intro": "Para sa mga server na hinihiling kang mag-sign in sa halip na magpadala ng key sa isang header.",
       "use": "Gamitin ang OAuth",
@@ -4496,10 +4497,9 @@
   },
   "mcpGateway": {
     "title": "MCP Gateway",
-    "subtitle": "Mga endpoint na inaalok sa mga MCP client, at ang mga MCP server na naaabot ng Routerly para dito. Ang mga role ang nagtatakda kung sino ang maaaring mag-configure ng bahaging ito; ang access mode ng bawat gateway ang nagtatakda kung sino ang makakatawag nito.",
     "tabs": {
-      "gateways": "Gateways",
-      "servers": "Mga konektadong server"
+      "gateways": "Server",
+      "servers": "Mga serbisyong MCP"
     },
     "columns": {
       "name": "Gateway",
@@ -4519,7 +4519,7 @@
       "confirmOpenButton": "Gawing bukas"
     },
     "gateways": {
-      "intro": "Ang gateway ay isang endpoint na may pangalan na nag-aalok ng ilang tool mula sa iyong mga konektadong server sa mga MCP client.",
+      "intro": "Mga endpoint na nag-aalok ng mga MCP tool sa iyong mga client",
       "add": "Magdagdag ng gateway",
       "empty": "Wala pang mga gateway. Magdagdag ng konektadong server, pagkatapos gumawa ng gateway para ialok ang mga tool nito sa mga MCP client.",
       "exposesCount": "Mga tool: {{tools}} · Mga server: {{servers}}",

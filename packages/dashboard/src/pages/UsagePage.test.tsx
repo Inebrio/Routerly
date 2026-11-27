@@ -1527,6 +1527,17 @@ describe('UsagePage — type filters follow the traffic (T210)', () => {
   });
 });
 
+describe('UsagePage — MCP filter (ROUT-588)', () => {
+  it('shows no model-call totals, only the note and the calls list', async () => {
+    vi.mocked(getUsage).mockResolvedValue(makeStats());
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: 'MCP' }));
+    expect(await screen.findByText(/MCP calls have no tokens or cost/)).toBeInTheDocument();
+    expect(screen.queryByText('Total Calls')).toBeNull();
+    expect(screen.queryByText('Total Cost')).toBeNull();
+  });
+});
+
 describe('UsagePage — savings (T209)', () => {
   it('asks the service for the series and the totals, one record page wide', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats());

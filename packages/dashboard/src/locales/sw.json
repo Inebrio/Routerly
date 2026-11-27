@@ -3414,7 +3414,8 @@
         "next": "Ijayo",
         "pageOf": "Ukurasa {{page}} wa {{totalPages}}",
         "totalRecords": "({{count}} kukamatia kwa jumla)"
-      }
+      },
+      "mcpNote": "Miito ya MCP haina tokeni wala gharama: jumla na chati zinahusu miito ya modeli pekee."
     },
     "record": {
       "back": "Kurudi",
@@ -3492,9 +3493,9 @@
       "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "Mafanikio",
+      "error": "Hitilafu",
+      "blocked": "Imedhibitiwa",
       "timeout": "Timeout",
       "budget_exceeded": "Bajeti imetokomeza"
     },
@@ -4448,7 +4449,7 @@
       "stdio": "Amri ya ndani (stdio)",
       "stdioHint": "Programu ambayo Routerly huianzisha kwenye mashine yake yenyewe."
     },
-    "intro": "Seva za MCP ambazo Routerly inawafikia kwa niaba ya wateja wako. Washa zana zao moja baada ya nyingine kama kusoma au kuandika; wateja huzipata kupitia mlango.",
+    "intro": "Seva za MCP ambazo zana zake Routerly huwapa wateja wako",
     "oauth": {
       "intro": "Kwa seva zinazokuomba uingie badala ya kutuma ufunguo kwenye kichwa.",
       "use": "Tumia OAuth",
@@ -4496,10 +4497,9 @@
   },
   "mcpGateway": {
     "title": "MCP Gateway",
-    "subtitle": "Endpoints zinazotolewa kwa wateja wa MCP, na seva za MCP ambazo Routerly inawafikia kwa ajili yao. Majukumu yanaamua nani anaweza kusanidi eneo hili; modi ya ufikiaji ya kila gateway inaamua nani anaweza kuitumia.",
     "tabs": {
-      "gateways": "Gateways",
-      "servers": "Seva zilizounganishwa"
+      "gateways": "Server",
+      "servers": "Huduma za MCP"
     },
     "columns": {
       "name": "Gateway",
@@ -4519,7 +4519,7 @@
       "confirmOpenButton": "Fungua iwe wazi"
     },
     "gateways": {
-      "intro": "Gateway ni endpoint yenye jina inayotoa baadhi ya zana za seva zako zilizounganishwa kwa wateja wa MCP.",
+      "intro": "Vituo vinavyowapa wateja wako zana za MCP",
       "add": "Ongeza gateway",
       "empty": "Hakuna gateways bado. Ongeza seva iliyounganishwa, kisha tengeneza gateway ili kutoa zana zake kwa wateja wa MCP.",
       "exposesCount": "Zana: {{tools}} · Seva: {{servers}}",

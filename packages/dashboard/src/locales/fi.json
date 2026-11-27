@@ -3414,7 +3414,8 @@
         "next": "Seuraava",
         "pageOf": "Sivu {{page}} / {{totalPages}}",
         "totalRecords": "(yhteensä {{count}} tietuetta)"
-      }
+      },
+      "mcpNote": "MCP-kutsuilla ei ole tokeneita eikä hintaa: summat ja kaaviot kattavat vain mallikutsut."
     },
     "record": {
       "back": "Takaisin",
@@ -3492,9 +3493,9 @@
       "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "Onnistui",
+      "error": "Virhe",
+      "blocked": "Estetty",
       "timeout": "Timeout",
       "budget_exceeded": "Budjetti ylitetty"
     },
@@ -4448,7 +4449,7 @@
       "stdio": "Paikallinen komento (stdio)",
       "stdioHint": "Ohjelma, jonka Routerly käynnistää omalla koneellaan."
     },
-    "intro": "MCP-palvelimet, joihin Routerly yhdistää asiakkaidesi puolesta. Ota työkalut käyttöön yksitellen luku- tai kirjoitusoikeudella; asiakkaat pääsevät niihin yhdyskäytävän kautta.",
+    "intro": "MCP-palvelimet, joiden työkaluja Routerly tarjoaa asiakkaillesi",
     "oauth": {
       "intro": "Palvelimille, jotka pyytävät sinua kirjautumaan sisään sen sijaan, että avain lähetettäisiin HTTP-otsakkeessa.",
       "use": "Käytä OAuth",
@@ -4496,10 +4497,9 @@
   },
   "mcpGateway": {
     "title": "MCP‑käytävä",
-    "subtitle": "Päätepisteet, joita tarjotaan MCP‑asiakkaille, ja MCP‑palvelimet, joihin Routerly muodostaa yhteyden niitä varten. Roolit päättävät, kuka voi konfiguroida tätä aluetta; kunkin käytävän käyttötila määrää, kuka voi kutsua sitä.",
     "tabs": {
-      "gateways": "Käytävät",
-      "servers": "Yhdistetyt palvelimet"
+      "gateways": "Server",
+      "servers": "MCP-palvelut"
     },
     "columns": {
       "name": "Käytävä",
@@ -4519,7 +4519,7 @@
       "confirmOpenButton": "Tee avoimeksi"
     },
     "gateways": {
-      "intro": "Käytävä on nimetty päätepiste, joka tarjoaa joidenkin yhdistettyjen palvelintesi työkaluja MCP‑asiakkaille.",
+      "intro": "Päätepisteet, jotka tarjoavat MCP-työkaluja asiakkaillesi",
       "add": "Lisää käytävä",
       "empty": "Ei vielä käytäviä. Lisää yhdistetty palvelin ja luo sitten käytävä tarjotaksesi sen työkaluja MCP‑asiakkaille.",
       "exposesCount": "Työkalut: {{tools}} · Palvelimet: {{servers}}",

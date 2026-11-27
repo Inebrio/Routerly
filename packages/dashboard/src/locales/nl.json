@@ -3414,7 +3414,8 @@
         "next": "Volgende",
         "pageOf": "Pagina {{page}} van {{totalPages}}",
         "totalRecords": "({{count}} totale records)"
-      }
+      },
+      "mcpNote": "MCP-aanroepen hebben geen tokens of kosten: totalen en grafieken omvatten alleen modelaanroepen."
     },
     "record": {
       "back": "Terug",
@@ -3492,9 +3493,9 @@
       "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "Succes",
+      "error": "Fout",
+      "blocked": "Geblokkeerd",
       "timeout": "Timeout",
       "budget_exceeded": "Budget overschreden"
     },
@@ -4448,7 +4449,7 @@
       "stdio": "Lokale opdracht (stdio)",
       "stdioHint": "Een programma dat Routerly op zijn eigen machine start."
     },
-    "intro": "De MCP-servers die Routerly namens je cliënten bereikt. Schakel hun tools één voor één in als lees- of schrijftoegang; cliënten bereiken ze via een gateway.",
+    "intro": "MCP-servers waarvan Routerly de tools aan je clients aanbiedt",
     "oauth": {
       "intro": "Voor servers die je vragen om in te loggen in plaats van een sleutel in een header te sturen.",
       "use": "OAuth gebruiken",
@@ -4496,10 +4497,9 @@
   },
   "mcpGateway": {
     "title": "MCP Gateway",
-    "subtitle": "Endpoints aangeboden aan MCP-clients, en de MCP-servers die Routerly daarvoor bereikt. Rollen bepalen wie dit gebied kan configureren; de toegangsmodus van elke gateway bepaalt wie deze kan aanroepen.",
     "tabs": {
-      "gateways": "Gateways",
-      "servers": "Aangesloten servers"
+      "gateways": "Server",
+      "servers": "MCP-diensten"
     },
     "columns": {
       "name": "Gateway",
@@ -4519,7 +4519,7 @@
       "confirmOpenButton": "Open maken"
     },
     "gateways": {
-      "intro": "Een gateway is een endpoint met een naam die enkele tools van je aangesloten servers aanbiedt aan MCP-clients.",
+      "intro": "Endpoints die MCP-tools aan je clients aanbieden",
       "add": "Gateway toevoegen",
       "empty": "Nog geen gateways. Voeg een aangesloten server toe en maak dan een gateway aan om diens tools aan MCP-clients aan te bieden.",
       "exposesCount": "Hulpmiddelen: {{tools}} · Servers: {{servers}}",

@@ -3414,7 +3414,8 @@
         "next": "Növbəti",
         "pageOf": "Səhifə {{page}} / {{totalPages}}",
         "totalRecords": "(cəmi {{count}} qeyd)"
-      }
+      },
+      "mcpNote": "MCP çağırışlarının tokeni və xərci yoxdur: yekunlar və qrafiklər yalnız model çağırışlarını əhatə edir."
     },
     "record": {
       "back": "Geri",
@@ -3492,9 +3493,9 @@
       "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "Uğurlu",
+      "error": "Xəta",
+      "blocked": "Bloklandı",
       "timeout": "Timeout",
       "budget_exceeded": "Büdcə aşılıb"
     },
@@ -4447,7 +4448,7 @@
       "stdio": "Lokal əmr (stdio)",
       "stdioHint": "Routerly-nin öz maşınında işə saldığı proqram."
     },
-    "intro": "Routerly-nin müştəriləriniz adından əlaqə qurduğu MCP serverləri. Alətlərini oxuma və yazma olaraq tək-tək aktivləşdirin; müştərilər onlara keçid vasitəsilə çatır.",
+    "intro": "Routerly-nin alətlərini müştərilərinizə təqdim etdiyi MCP serverləri",
     "oauth": {
       "intro": "Açarı header-də göndərmək əvəzinə daxil olmağı tələb edən serverlər üçün.",
       "use": "OAuth istifadə et",
@@ -4495,10 +4496,9 @@
   },
   "mcpGateway": {
     "title": "MCP Gateway",
-    "subtitle": "MCP klientlərinə təklif olunan endpointlər və Routerly-nin onlara çatdığı MCP serverləri. Rollar bu sahəni kimlərin konfiqurasiya edə biləcəyinə qərar verir; hər gateway-in giriş rejimi kimlərin onu çağıra biləcəyini müəyyən edir.",
     "tabs": {
-      "gateways": "Gatewaylər",
-      "servers": "Qoşulmuş serverlər"
+      "gateways": "Server",
+      "servers": "MCP xidmətləri"
     },
     "columns": {
       "name": "Gateway",
@@ -4518,7 +4518,7 @@
       "confirmOpenButton": "Açıq et"
     },
     "gateways": {
-      "intro": "Gateway bir adla olan endpoint-dir ki, qoşulmuş serverlərinizin bəzi alətlərini MCP klientlərinə təklif edir.",
+      "intro": "Müştərilərinizə MCP alətləri təqdim edən son nöqtələr",
       "add": "Gateway əlavə et",
       "empty": "Hələ heç bir gateway yoxdur. Qoşulmuş bir server əlavə edin, sonra onun alətlərini MCP klientlərinə təklif etmək üçün gateway yaradın.",
       "exposesCount": "Alətlər: {{tools}} · Serverlər: {{servers}}",
