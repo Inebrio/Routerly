@@ -7,31 +7,35 @@ import { groupChain, groupOfRouter, subtreeRouterIds } from './spend-groups.js';
 
 // ─── Window helpers ────────────────────────────────────────────────────────────
 
-/** Start of a calendar-fixed period (resets at natural boundary: midnight, Monday, 1st of month…) */
-function startOfPeriod(period: LimitPeriod, now: Date): Date {
+/**
+ * Start of a calendar-fixed period (resets at natural boundary: midnight UTC, Monday, 1st of month…).
+ * UTC arithmetic: the same window on every host, whatever its time zone or DST (docs/concepts/budgets-and-limits.md).
+ * Shared with the API's period windows (`periodWindow`), so a monthly budget and a monthly report are one window.
+ */
+export function startOfPeriod(period: LimitPeriod, now: Date): Date {
   const d = new Date(now);
   switch (period) {
     case 'hourly':
-      d.setMinutes(0, 0, 0);
+      d.setUTCMinutes(0, 0, 0);
       break;
     case 'daily':
-      d.setHours(0, 0, 0, 0);
+      d.setUTCHours(0, 0, 0, 0);
       break;
     case 'weekly': {
       // ISO week: Monday
-      const day = d.getDay();
+      const day = d.getUTCDay();
       const diff = day === 0 ? -6 : 1 - day;
-      d.setDate(d.getDate() + diff);
-      d.setHours(0, 0, 0, 0);
+      d.setUTCDate(d.getUTCDate() + diff);
+      d.setUTCHours(0, 0, 0, 0);
       break;
     }
     case 'monthly':
-      d.setDate(1);
-      d.setHours(0, 0, 0, 0);
+      d.setUTCDate(1);
+      d.setUTCHours(0, 0, 0, 0);
       break;
     case 'yearly':
-      d.setMonth(0, 1);
-      d.setHours(0, 0, 0, 0);
+      d.setUTCMonth(0, 1);
+      d.setUTCHours(0, 0, 0, 0);
       break;
   }
   return d;
@@ -129,15 +133,15 @@ function applyResolution(level: LevelResolution | null, inherited: Limit[]): Lim
   return level.limits;                                         // replace
 }
 
-/** End of the calendar period that starts at `start` (next natural boundary). */
+/** End of the calendar period that starts at `start` (next natural boundary), UTC like `startOfPeriod`. */
 function endOfPeriod(period: LimitPeriod, start: Date): Date {
   const d = new Date(start);
   switch (period) {
-    case 'hourly':  d.setHours(d.getHours() + 1); break;
-    case 'daily':   d.setDate(d.getDate() + 1); break;
-    case 'weekly':  d.setDate(d.getDate() + 7); break;
-    case 'monthly': d.setMonth(d.getMonth() + 1); break;
-    case 'yearly':  d.setFullYear(d.getFullYear() + 1); break;
+    case 'hourly':  d.setUTCHours(d.getUTCHours() + 1); break;
+    case 'daily':   d.setUTCDate(d.getUTCDate() + 1); break;
+    case 'weekly':  d.setUTCDate(d.getUTCDate() + 7); break;
+    case 'monthly': d.setUTCMonth(d.getUTCMonth() + 1); break;
+    case 'yearly':  d.setUTCFullYear(d.getUTCFullYear() + 1); break;
   }
   return d;
 }
