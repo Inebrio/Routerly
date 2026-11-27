@@ -400,6 +400,7 @@ Examples:
   routerly router routing policy enable my-api health
   routerly router routing policy enable my-api llm --config '{"memoryCount":3}'
   routerly router routing policy enable my-api decision --config '{"mode":"models","model":"typesafe/jev-latest","fallbackModelIds":["typesafe-backup/jev-latest"],"minConfidence":0.6,"timeoutMs":4000}'
+  routerly router routing policy enable my-api decision --config '{"mode":"intents","model":"typesafe/jev-latest","intents":{"customer support":{"examples":["I want a refund"],"candidate_models":["openai/gpt-4o","openai/gpt-4o-mini"]},"development":{"examples":["fix this function"],"candidate_models":["openai/gpt-4o"]}}}'
   routerly router routing policy enable my-api model-preference --config '{"bonus":0.8}'
   routerly router routing policy enable my-api model-preference --config '{"required":true}'
   routerly router routing policy enable my-api quota-first --config '{"onExhausted":"last-resort","baseScore":0.5}'

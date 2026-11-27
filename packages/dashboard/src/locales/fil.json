@@ -312,6 +312,7 @@
         "no": "hindi",
         "mode": "Mode",
         "modeModels": "Mga modelo",
+        "modeIntents": "Mga intent",
         "model": "Modelo",
         "timeoutMs": "Maghintay nang hindi hihigit (ms)",
         "minConfidence": "Pinakamababang kumpiyansa",

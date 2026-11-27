@@ -312,6 +312,7 @@
         "no": "いいえ",
         "mode": "モード",
         "modeModels": "モデル",
+        "modeIntents": "インテント",
         "model": "モデル",
         "timeoutMs": "最大待機時間（ms）",
         "minConfidence": "最低信頼度",

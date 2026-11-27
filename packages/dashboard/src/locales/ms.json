@@ -312,6 +312,7 @@
         "no": "tidak",
         "mode": "Mod",
         "modeModels": "Model",
+        "modeIntents": "Niat",
         "model": "Model",
         "timeoutMs": "Tunggu paling lama (ms)",
         "minConfidence": "Keyakinan minimum",

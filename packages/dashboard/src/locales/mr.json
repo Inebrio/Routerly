@@ -312,6 +312,7 @@
         "no": "नाही",
         "mode": "मोड",
         "modeModels": "मॉडेल",
+        "modeIntents": "हेतू",
         "model": "मॉडेल",
         "timeoutMs": "कमाल प्रतीक्षा (ms)",
         "minConfidence": "किमान विश्वास",

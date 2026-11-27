@@ -312,6 +312,7 @@
         "no": "아니요",
         "mode": "모드",
         "modeModels": "모델",
+        "modeIntents": "인텐트",
         "model": "모델",
         "timeoutMs": "최대 대기 시간(ms)",
         "minConfidence": "최소 신뢰도",

@@ -380,16 +380,16 @@ export async function scoreCandidates(
       const fn = POLICY_MAP[type];
       if (!fn) {
         log?.info({ type }, 'routing: unknown policy type, skipping');
-        return { type, weight, routing: [] as PolicyRoutingEntry[], excludes: [] as string[], unscored: [] as { model: string; reason: string }[], demotes: [] as string[], failed: true, error: 'unknown policy type' };
+        return { type, weight, routing: [] as PolicyRoutingEntry[], excludes: [] as string[], yielding: false, unscored: [] as { model: string; reason: string }[], demotes: [] as string[], failed: true, error: 'unknown policy type' };
       }
       try {
         const out = await fn({ request, candidates: validCandidates, config, compactorActive, ...(log !== undefined ? { log } : {}), ...(type === 'decision' ? { emit: emitDecision } : emit !== undefined ? { emit } : {}), routerId: router.id, ...(token !== undefined ? { token } : {}), ...(traceId !== undefined ? { traceId } : {}), ...(conversationId !== undefined ? { conversationId } : {}), ...(isActive(privacyRequirements) ? { privacy: privacyRequirements } : {}) });
-        return { type, weight, routing: out.routing, excludes: out.excludes ?? [], unscored: out.unscored ?? [], demotes: out.demotes ?? [], failed: false, error: undefined as string | undefined };
+        return { type, weight, routing: out.routing, excludes: out.excludes ?? [], yielding: out.yieldingExcludes === true, unscored: out.unscored ?? [], demotes: out.demotes ?? [], failed: false, error: undefined as string | undefined };
       } catch (err) {
         const errMsg = err instanceof Error ? err.message : String(err);
         log?.info({ type, err: errMsg }, 'routing: policy failed');
         emit?.(te('router-response', `policy:error:${type}`, { type, error: errMsg }));
-        return { type, weight, routing: [] as PolicyRoutingEntry[], excludes: [] as string[], unscored: [] as { model: string; reason: string }[], demotes: [] as string[], failed: true, error: errMsg };
+        return { type, weight, routing: [] as PolicyRoutingEntry[], excludes: [] as string[], yielding: false, unscored: [] as { model: string; reason: string }[], demotes: [] as string[], failed: true, error: errMsg };
       }
     }),
   );
@@ -429,12 +429,25 @@ export async function scoreCandidates(
   // ── Fase 1: raccolta esclusioni hard ──────────────────────────────────────
   const policyExcludes = new Set<string>();
   const excludeReasons = new Map<string, string[]>();
-  for (const r of policyResults) {
-    for (const id of r.excludes) {
+  const addExcludes = (type: string, ids: string[]): void => {
+    for (const id of ids) {
       policyExcludes.add(id);
       if (!excludeReasons.has(id)) excludeReasons.set(id, []);
-      excludeReasons.get(id)!.push(r.type);
+      excludeReasons.get(id)!.push(type);
     }
+  };
+  for (const r of policyResults) if (!r.yielding) addExcludes(r.type, r.excludes);
+  // Yielding excludes (ROUT-895) apply only while some candidate survives them; otherwise they are ignored, said in the trace.
+  const yieldEntries: TraceEntry[] = [];
+  for (const r of policyResults) {
+    if (!r.yielding || r.excludes.length === 0) continue;
+    if (validCandidates.some(c => !policyExcludes.has(c.model.id) && !r.excludes.includes(c.model.id))) {
+      addExcludes(r.type, r.excludes);
+      continue;
+    }
+    const entry = te('router-response', 'router:excludes-ignored', { policy: r.type, models: r.excludes, reason: 'would_exclude_all' });
+    yieldEntries.push(entry);
+    emit?.(entry);
   }
 
   if (policyExcludes.size > 0) {
@@ -479,6 +492,7 @@ export async function scoreCandidates(
     policiesEntry,
     profileEntry,
     ...decisionEntries,
+    ...yieldEntries,
     ...successfulResults.map(r =>
       te('router-response', `policy:result:${r.type}`, {
         type: r.type,

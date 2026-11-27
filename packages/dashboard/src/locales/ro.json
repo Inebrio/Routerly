@@ -312,6 +312,7 @@
         "no": "nu",
         "mode": "Mod",
         "modeModels": "Modele",
+        "modeIntents": "Intenții",
         "model": "Model",
         "timeoutMs": "Așteptați cel mult (ms)",
         "minConfidence": "Încredere minimă",

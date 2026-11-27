@@ -312,6 +312,7 @@
         "no": "否",
         "mode": "模式",
         "modeModels": "模型",
+        "modeIntents": "意图",
         "model": "模型",
         "timeoutMs": "最多等待（毫秒）",
         "minConfidence": "最低置信度",

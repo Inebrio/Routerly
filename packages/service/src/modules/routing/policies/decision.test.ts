@@ -156,7 +156,7 @@ describe('decision policy, models mode', () => {
     ['no config', { config: undefined }, ['a', 'b'], 'mode'],
     ['no mode', { config: { model: 'jev' } }, ['a', 'b'], 'mode'],
     ['no model', { config: { mode: 'models' } }, ['a', 'b'], 'model'],
-    ['unknown mode', { config: { mode: 'intents', model: 'jev' } }, ['a', 'b'], 'mode'],
+    ['unknown mode', { config: { mode: 'bogus', model: 'jev' } }, ['a', 'b'], 'mode'],
   ])('abstains as skipped without calling: %s', async (_n, over, ids, message) => {
     const { inp, result } = input(over as Partial<PolicyInput>, ids)
     const out = await decisionPolicy(inp)
@@ -170,5 +170,129 @@ describe('decision policy, models mode', () => {
     const { inp, result } = input({ candidates: [{ model: chat('a') }, { model: null as never }] })
     await expect(decisionPolicy(inp)).resolves.toBeDefined()
     expect(result()).toMatchObject({ reason: 'unavailable' })
+  })
+})
+
+describe('decision policy, intents mode (ROUT-895)', () => {
+  const intents = {
+    'customer support': { examples: ['I want a refund', 'my order is late'], candidate_models: ['a', 'b'] },
+    development: { examples: ['fix this function'], candidate_models: ['c'] },
+  }
+  const intentConfig = { mode: 'intents', model: 'jev', intents }
+  /** A choice answer: `choice` is an option key (i0, i1 or none). */
+  function choice(c: string, confidence = 0.9, probabilities: Record<string, number> = {}): SafeDecision {
+    return { ok: true, result: { model: 'jev', inputTokens: 80, outputTokens: 4, latencyMs: 9, answers: { intent: { type: 'choice', choice: c, confidence, probabilities } } } }
+  }
+  const run = (over: Partial<PolicyInput> = {}, ids = ['a', 'b', 'c']) => input({ config: intentConfig, ...over }, ids)
+
+  it('keeps the candidates of the recognised intent: the others are excluded, the rest keep the same point', async () => {
+    decide.mockResolvedValue(choice('i0', 0.91, { i0: 0.91, i1: 0.06, none: 0.03 }))
+    const { inp, trace, result } = run()
+    const out = await decisionPolicy(inp)
+    expect(out.routing.map(r => [r.model, r.point])).toEqual([['a', 1], ['b', 1], ['c', 0]])
+    expect(out.excludes).toEqual(['c'])
+    expect(out.yieldingExcludes).toBe(true)
+    expect(result()).toMatchObject({ mode: 'intents', model: 'jev', intent: 'customer support', confidence: 0.91, minConfidence: DECISION_POLICY_MIN_CONFIDENCE, kept: ['a', 'b'] })
+    expect(result()['intents']).toEqual([{ intent: 'customer support', probability: 0.91 }, { intent: 'development', probability: 0.06 }])
+    expect(result()).toMatchObject({ noneProbability: 0.03, inputTokens: 80, outputTokens: 4 })
+    expect(trace.map(e => e.message)).toContain('decision:ok')
+    expect(trackUsage).toHaveBeenCalledWith(expect.objectContaining({ callType: 'routing' }))
+  })
+
+  it('asks one choice: an option per intent (name and examples, cut at 600 characters) plus none with no criterion', async () => {
+    decide.mockResolvedValue(choice('i1'))
+    const long = { ...intents, development: { examples: ['x'.repeat(900)], candidate_models: ['c'] } }
+    const { inp } = run({ config: { ...intentConfig, intents: long } })
+    await decisionPolicy(inp)
+    const questions = decide.mock.calls[0]![2]
+    expect(Object.keys(questions)).toEqual(['intent'])
+    const criteria = questions['intent']!.criteria as Record<string, string | null>
+    expect(Object.keys(criteria)).toEqual(['i0', 'i1', 'none'])
+    expect(criteria['i0']).toBe('customer support: I want a refund; my order is late')
+    expect(criteria['i1']!.length).toBe(600)
+    expect(criteria['none']).toBeNull()
+  })
+
+  it('an intent recognised as development keeps only its model', async () => {
+    decide.mockResolvedValue(choice('i1'))
+    const { inp } = run()
+    const out = await decisionPolicy(inp)
+    expect(out.excludes).toEqual(['a', 'b'])
+    expect(out.routing.map(r => r.point)).toEqual([0, 0, 1])
+  })
+
+  it('no candidate is excluded when all of them belong to the intent: not an abstention', async () => {
+    decide.mockResolvedValue(choice('i0'))
+    const { inp, result } = run({ config: { ...intentConfig, intents: { 'customer support': intents['customer support'] } } }, ['a', 'b'])
+    const out = await decisionPolicy(inp)
+    expect(out.routing.map(r => r.point)).toEqual([1, 1])
+    expect(out.excludes).toBeUndefined()
+    expect(result()['abstained']).toBeUndefined()
+  })
+
+  it('"none" is an abstention with reason no_intent and no exclude', async () => {
+    decide.mockResolvedValue(choice('none', 0.8))
+    const { inp, result } = run()
+    const out = await decisionPolicy(inp)
+    expect(out.routing.map(r => r.point)).toEqual([0.5, 0.5, 0.5])
+    expect(out.excludes).toBeUndefined()
+    expect(result()).toMatchObject({ abstained: true, reason: 'no_intent', confidence: 0.8, model: 'jev' })
+  })
+
+  it('a low confidence is an uncertain abstention, without asking the reserves', async () => {
+    decide.mockResolvedValue(choice('i0', 0.3))
+    const { inp, result } = run({ config: { ...intentConfig, fallbackModelIds: ['jev2'] } })
+    const out = await decisionPolicy(inp)
+    expect(out.excludes).toBeUndefined()
+    expect(out.routing.map(r => r.point)).toEqual([0.5, 0.5, 0.5])
+    expect(result()).toMatchObject({ abstained: true, reason: 'uncertain', confidence: 0.3, minConfidence: DECISION_POLICY_MIN_CONFIDENCE })
+    expect(decide).toHaveBeenCalledTimes(1)
+  })
+
+  it('an intent with no active candidate abstains (no_candidate): never excludes everything', async () => {
+    decide.mockResolvedValue(choice('i0'))
+    const { inp, result } = run({ config: { ...intentConfig, intents: { 'customer support': { examples: ['refund'], candidate_models: ['gone'] } } } })
+    const out = await decisionPolicy(inp)
+    expect(out.excludes).toBeUndefined()
+    expect(result()).toMatchObject({ abstained: true, reason: 'no_candidate' })
+  })
+
+  it('a choice that is not an option is unusable: the reserve is asked', async () => {
+    decide
+      .mockResolvedValueOnce(choice('i9'))
+      .mockResolvedValueOnce(choice('i0'))
+    const { inp, result } = run({ config: { ...intentConfig, fallbackModelIds: ['jev2'] } })
+    const out = await decisionPolicy(inp)
+    expect(decide).toHaveBeenCalledTimes(2)
+    expect(out.excludes).toEqual(['c'])
+    expect(result()).toMatchObject({ mode: 'intents', model: 'jev2', intent: 'customer support' })
+  })
+
+  it('every model failing is an unavailable abstention, with the attempts', async () => {
+    decide.mockResolvedValue(failed('HTTP 503', false))
+    const { inp, result } = run({ config: { ...intentConfig, fallbackModelIds: ['jev2'] } })
+    const out = await decisionPolicy(inp)
+    expect(out.routing.map(r => r.point)).toEqual([0.5, 0.5, 0.5])
+    expect(out.excludes).toBeUndefined()
+    expect(result()).toMatchObject({ abstained: true, reason: 'unavailable', attempts: [{ model: 'jev', status: 'failed' }, { model: 'jev2', status: 'failed' }] })
+  })
+
+  it('an intent name that is "none" or has spaces is routed like any other', async () => {
+    decide.mockResolvedValue(choice('i0'))
+    const { inp } = run({ config: { ...intentConfig, intents: { none: { examples: ['x'], candidate_models: ['a'] }, 'a b': { examples: ['y'], candidate_models: ['b'] } } } })
+    const out = await decisionPolicy(inp)
+    expect(out.excludes).toEqual(['b', 'c'])
+    expect(decide.mock.calls[0]![2]['intent']!.criteria).toMatchObject({ i0: 'none: x', i1: 'a b: y', none: null })
+  })
+
+  it.each([
+    ['no intent', { intents: {} }],
+    ['no intents key', { intents: undefined }],
+  ])('abstains as skipped without calling when there is %s', async (_n, over) => {
+    const { inp, result } = run({ config: { mode: 'intents', model: 'jev', ...over } })
+    const out = await decisionPolicy(inp)
+    expect(out.routing.map(r => r.point)).toEqual([0.5, 0.5, 0.5])
+    expect(result()).toMatchObject({ abstained: true, reason: 'skipped', message: 'no intent configured' })
+    expect(decide).not.toHaveBeenCalled()
   })
 })

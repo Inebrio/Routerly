@@ -312,6 +312,7 @@
         "no": "nej",
         "mode": "Tilstand",
         "modeModels": "Modeller",
+        "modeIntents": "Hensigter",
         "model": "Model",
         "timeoutMs": "Vent højst (ms)",
         "minConfidence": "Mindste sikkerhed",

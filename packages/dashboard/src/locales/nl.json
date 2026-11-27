@@ -312,6 +312,7 @@
         "no": "nee",
         "mode": "Modus",
         "modeModels": "Modellen",
+        "modeIntents": "Intenties",
         "model": "Model",
         "timeoutMs": "Wacht maximaal (ms)",
         "minConfidence": "Minimale zekerheid",

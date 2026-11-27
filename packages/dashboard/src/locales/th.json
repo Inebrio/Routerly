@@ -312,6 +312,7 @@
         "no": "ไม่",
         "mode": "โหมด",
         "modeModels": "โมเดล",
+        "modeIntents": "เจตนา",
         "model": "โมเดล",
         "timeoutMs": "รอสูงสุด (มิลลิวินาที)",
         "minConfidence": "ความมั่นใจขั้นต่ำ",

@@ -312,6 +312,7 @@
         "no": "hayır",
         "mode": "Mod",
         "modeModels": "Modeller",
+        "modeIntents": "Niyetler",
         "model": "Model",
         "timeoutMs": "En fazla bekle (ms)",
         "minConfidence": "Asgari güven",

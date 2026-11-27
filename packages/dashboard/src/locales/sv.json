@@ -312,6 +312,7 @@
         "no": "nej",
         "mode": "Läge",
         "modeModels": "Modeller",
+        "modeIntents": "Avsikter",
         "model": "Modell",
         "timeoutMs": "Vänta högst (ms)",
         "minConfidence": "Lägsta säkerhet",

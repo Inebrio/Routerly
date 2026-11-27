@@ -312,6 +312,7 @@
         "no": "না",
         "mode": "মোড",
         "modeModels": "মডেল",
+        "modeIntents": "উদ্দেশ্য",
         "model": "মডেল",
         "timeoutMs": "সর্বোচ্চ অপেক্ষা করুন (মিলিসেকেন্ড)",
         "minConfidence": "ন্যূনতম আস্থা",

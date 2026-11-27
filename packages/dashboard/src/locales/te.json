@@ -312,6 +312,7 @@
         "no": "కాదు",
         "mode": "మోడ్",
         "modeModels": "మోడళ్లు",
+        "modeIntents": "ఉద్దేశాలు",
         "model": "మోడల్",
         "timeoutMs": "గరిష్టంగా వేచి ఉండే సమయం (ms)",
         "minConfidence": "కనిష్ఠ విశ్వాసం",

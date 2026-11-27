@@ -312,6 +312,7 @@
         "no": "xeyr",
         "mode": "Rejim",
         "modeModels": "Modellər",
+        "modeIntents": "Niyyətlər",
         "model": "Model",
         "timeoutMs": "Ən çox gözləmə (ms)",
         "minConfidence": "Minimum etibarlılıq",

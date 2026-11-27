@@ -49,6 +49,12 @@ const SETTING_LABELS: Record<string, string> = {
 
 const MAX_TEXT = 80;
 
+/** Values of the decision policy `mode` (ROUT-894, ROUT-895): the editor's words for them. */
+const MODE_LABELS: Record<string, string> = {
+  models: 'settings.modeModels',
+  intents: 'settings.modeIntents',
+};
+
 /** Settings whose values are product words, not names the operator typed: shown as the editor shows them. */
 const VALUE_LABELS: Record<string, string> = {
   kinds: 'windowPacing.kind',
@@ -73,7 +79,7 @@ function settings(config: unknown, t: TFunction): string {
   };
   return Object.entries(config as Record<string, unknown>)
     .filter(([, v]) => v !== undefined && v !== null && v !== '')
-    .map(([k, v]) => `${SETTING_LABELS[k] ? t(`common.routingPolicies.${SETTING_LABELS[k]}`) : k}: ${k === 'mode' && v === 'models' ? t('common.routingPolicies.settings.modeModels') : value(k, v)}`)
+    .map(([k, v]) => `${SETTING_LABELS[k] ? t(`common.routingPolicies.${SETTING_LABELS[k]}`) : k}: ${k === 'mode' && MODE_LABELS[String(v)] ? t(`common.routingPolicies.${MODE_LABELS[String(v)]}`) : value(k, v)}`)
     .join(' · ');
 }
 
