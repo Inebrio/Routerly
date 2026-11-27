@@ -221,7 +221,7 @@ export function RouterSecurityTab() {
                   </li>
                 ))}
                 {effective.pii.policies.map((p, i) => (
-                  <li key={`pii-${i}`}>{t('routers.security.profileSelect.piiRedaction', { target: p.target })}{p.mode === 'reversible' ? ` · ${t('common.securityRules.piiModeReversible')}` : ''}{p.enabled === false ? t('routers.security.profileSelect.disabledSuffix') : ''}</li>
+                  <li key={`pii-${i}`}>{t('routers.security.profileSelect.piiRedaction', { target: ruleSideText(t, { target: p.target } as GuardrailRule) })}{p.mode === 'reversible' ? ` · ${t('common.securityRules.piiModeReversible')}` : ''}{p.enabled === false ? t('routers.security.profileSelect.disabledSuffix') : ''}</li>
                 ))}
               </ul>
             )}

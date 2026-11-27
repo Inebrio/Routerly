@@ -2315,7 +2315,7 @@ describe('RouterSecurityTab — security profile assignment', () => {
     expect(screen.queryByText('Content Guardrails')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /save security settings/i })).not.toBeInTheDocument();
     expect(await screen.findByText(/Regex \(Request\), blocking/)).toBeInTheDocument();
-    expect(screen.getByText(/PII redaction \(request\)/)).toBeInTheDocument();
+    expect(screen.getByText(/PII redaction \(Request\)/)).toBeInTheDocument();
     expect(mockPreviewSecurity).toHaveBeenCalledWith({ routerId: 'proj-1', security: 'security-standard' });
   });
 
