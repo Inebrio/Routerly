@@ -655,7 +655,6 @@
         "window": "Окно",
         "noData": "Нет данных по квоте",
         "reserve": "Резерв",
-        "title": "Резерв квоты",
         "source": "Источник",
         "extraCost": "Доп. стоимость за 1M токенов",
         "kept": "оставлено",
@@ -4281,7 +4280,7 @@
         "candidate": "Кандидат",
         "routing-llm": "Роутинг LLM",
         "guardrail": "Ограничитель",
-        "semantic-intent": "Семантический интент",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Конфигурация вызовов",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Ранжирование моделью решений"

@@ -655,7 +655,6 @@
         "window": "Vindue",
         "noData": "Ingen kvotadata",
         "reserve": "Reserve",
-        "title": "Kvotareserve",
         "source": "Kilde",
         "extraCost": "Ekstraomkostning pr. 1M tokens",
         "kept": "Bevart",
@@ -4281,7 +4280,7 @@
         "candidate": "Kandidat",
         "routing-llm": "Routing LLM",
         "guardrail": "Sikkerhedslinje",
-        "semantic-intent": "Semantisk intention",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Kaldkonfiguration",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Rangering med beslutningsmodel"

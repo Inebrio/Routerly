@@ -655,7 +655,6 @@
         "window": "חלון",
         "noData": "אין נתוני מכסה",
         "reserve": "שמירה",
-        "title": "שמירת מכסה",
         "source": "מקור",
         "extraCost": "עלות נוספת לכל 1M טוקנים",
         "kept": "הושאר",
@@ -4281,7 +4280,7 @@
         "candidate": "מועמד",
         "routing-llm": "הפניית LLM",
         "guardrail": "מיגון",
-        "semantic-intent": "כוונה סמנטית",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "הגדרת קריאה",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "דירוג באמצעות מודל החלטה"

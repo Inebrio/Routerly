@@ -655,7 +655,6 @@
         "window": "উইন্ডো",
         "noData": "কোয়াটা তথ্য পাওয়া যায়নি",
         "reserve": "সংরক্ষণ",
-        "title": "কোয়াটা রিজার্ভ",
         "source": "উৎস",
         "extraCost": "1M টোকেন প্রতি অতিরিক্ত খরচ",
         "kept": "রাখা হয়েছে",
@@ -4281,7 +4280,7 @@
         "candidate": "প্রার্থী",
         "routing-llm": "রাউটিং LLM",
         "guardrail": "গার্ড্রেল",
-        "semantic-intent": "সেমানটিক ইন্টেন্ট",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "কল কনফিগারেশন",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "সিদ্ধান্ত মডেল দিয়ে র‍্যাঙ্কিং"

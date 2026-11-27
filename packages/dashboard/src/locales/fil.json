@@ -655,7 +655,6 @@
         "window": "Panahon",
         "noData": "Walang datos ng quota",
         "reserve": "Reserva",
-        "title": "Reserba ng Quota",
         "source": "Pinagmulan",
         "extraCost": "Karagdagang gastos kada 1M tokens",
         "kept": "Nananatili",
@@ -4281,7 +4280,7 @@
         "candidate": "Kandidato",
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
-        "semantic-intent": "Semantikong layunin",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Konfigurasyon ng tawag",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Pagraranggo gamit ang modelo ng pagpapasya"

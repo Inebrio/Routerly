@@ -655,7 +655,6 @@
         "window": "نافذة",
         "noData": "لا توجد بيانات الحصة",
         "reserve": "حجز",
-        "title": "حجز الحصة",
         "source": "المصدر",
         "extraCost": "تكلفة إضافية لكل 1M من الرموز",
         "kept": "تم الاحتفاظ به",
@@ -4280,7 +4279,7 @@
         "candidate": "مرشح",
         "routing-llm": "LLM التوجيهي",
         "guardrail": "إطار الحماية",
-        "semantic-intent": "نية دلالية",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "تكوين الاستدعاء",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "الترتيب بنموذج القرار"

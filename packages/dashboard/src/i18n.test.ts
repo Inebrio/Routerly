@@ -191,6 +191,7 @@ describe('ROUT-918 policy names in sentence case', () => {
     for (const file of readdirSync(join(__dirname, 'locales')).filter(f => f.endsWith('.json'))) {
       const c = JSON.parse(readFileSync(join(__dirname, 'locales', file), 'utf-8')).common;
       expect(c.trace?.policyType, file).toBeUndefined();
+      expect(c.trace?.quota?.title, file).toBeUndefined();
     }
   });
   it('every locale: the policy name placeholders in texts resolve to a name, never a raw $t( key', () => {
@@ -199,6 +200,7 @@ describe('ROUT-918 policy names in sentence case', () => {
       const code = file.replace(/\.json$/, '');
       const t = i18n.getFixedT(code);
       for (const k of keys) expect(t(k), `${code} ${k}`).not.toContain('$t(');
+      expect(t('privacy.eligibility.role.semantic-intent'), code).toBe(t('common.routingPolicies.labels.semantic-intent'));
     }
   });
 });

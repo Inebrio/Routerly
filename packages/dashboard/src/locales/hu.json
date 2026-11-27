@@ -655,7 +655,6 @@
         "window": "ablak",
         "noData": "Nincs kvótaadat",
         "reserve": "Tartalék",
-        "title": "Kvóta-tartalék",
         "source": "Forrás",
         "extraCost": "Extra költség 1M tokenenként",
         "kept": "megtartott",
@@ -4281,7 +4280,7 @@
         "candidate": "Jelölt",
         "routing-llm": "Routing LLM",
         "guardrail": "Védősín",
-        "semantic-intent": "Szemantikai szándék",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Hívás konfiguráció",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Rangsorolás döntési modellel"

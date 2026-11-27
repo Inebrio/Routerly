@@ -655,7 +655,6 @@
         "window": "윈도우",
         "noData": "쿼터 데이터 없음",
         "reserve": "예약",
-        "title": "쿼터 리저브",
         "source": "출처",
         "extraCost": "1M 토큰당 추가 비용",
         "kept": "유지됨",
@@ -4281,7 +4280,7 @@
         "candidate": "후보",
         "routing-llm": "라우팅 LLM",
         "guardrail": "가드레일",
-        "semantic-intent": "의미적 의도",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "호출 구성",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "결정 모델 순위"

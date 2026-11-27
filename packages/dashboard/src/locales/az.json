@@ -655,7 +655,6 @@
         "window": "Pəncərə",
         "noData": "Kvota məlumatı yoxdur",
         "reserve": "Rezerv",
-        "title": "Kvota rezervi",
         "source": "Mənbə",
         "extraCost": "1M token başına əlavə xərc",
         "kept": "saxlandı",
@@ -4280,7 +4279,7 @@
         "candidate": "Namizəd",
         "routing-llm": "Yönləndirmə LLM",
         "guardrail": "Qoruyucu çəpər",
-        "semantic-intent": "Semantik niyyət",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Çağırış konfiqurasiyası",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Qərar modeli ilə sıralama"

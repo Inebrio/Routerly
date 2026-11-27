@@ -1440,6 +1440,7 @@ describe('TraceEntryRenderer — quota-reserve (ROUT-573)', () => {
         ] },
       }} />
     );
+    expect(screen.getByText('Quota reserve policy')).toBeTruthy(); // box title = the policy name (ROUT-918)
     expect(screen.getByText('anthropic/sonnet')).toBeTruthy();
     expect(screen.getByText('moved last')).toBeTruthy();
     expect(screen.getByText('expired value')).toBeTruthy();

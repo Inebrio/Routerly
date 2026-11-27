@@ -655,7 +655,6 @@
         "window": "Window",
         "noData": "No quota data",
         "reserve": "Reserve",
-        "title": "Quota reserve",
         "source": "Source",
         "extraCost": "Extra cost per 1M tokens",
         "kept": "kept",
@@ -4281,7 +4280,7 @@
         "candidate": "Candidate",
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
-        "semantic-intent": "Semantic intent",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Call configuration",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Decision-model ranking"

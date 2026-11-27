@@ -655,7 +655,6 @@
         "window": "विंडो",
         "noData": "क्वोटा डेटा उपलब्ध नहीं है",
         "reserve": "आरक्षित",
-        "title": "क्वोटा रिज़र्व",
         "source": "स्रोत",
         "extraCost": "1M टोकन प्रति अतिरिक्त लागत",
         "kept": "रखा गया",
@@ -4281,7 +4280,7 @@
         "candidate": "उम्मीदवार",
         "routing-llm": "राउटिंग LLM",
         "guardrail": "गार्डरिल",
-        "semantic-intent": "सांकेतिक उद्देश्य",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "कॉल कॉन्फ़िगरेशन",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "निर्णय मॉडल से रैंकिंग"

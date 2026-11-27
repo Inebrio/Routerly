@@ -655,7 +655,6 @@
         "window": "Periode",
         "noData": "Geen quota-gegevens",
         "reserve": "Reserve",
-        "title": "Quotareserve",
         "source": "Bron",
         "extraCost": "Extra kosten per 1M tokens",
         "kept": "behouden",
@@ -4281,7 +4280,7 @@
         "candidate": "Kandidaat",
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
-        "semantic-intent": "Semantische intentie",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Oproepconfiguratie",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Rangschikking met beslissingsmodel"

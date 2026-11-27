@@ -890,7 +890,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
         </Box>
 
       ) : isQuotaReserve ? (
-        <Box color="#8b5cf6" title={t('common.trace.quota.title')}>
+        <Box color="#8b5cf6" title={policyLabel(t, 'quota-reserve')}>
           {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
           {(Array.isArray(e.details?.routing) ? e.details.routing as any[] : []).map((r, i) => (
             <div key={i} style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '4px 10px', fontSize: '0.78rem' }}>

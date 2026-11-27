@@ -655,7 +655,6 @@
         "window": "Dirisha",
         "noData": "Hakuna data ya quota",
         "reserve": "Hifadhi",
-        "title": "Hifadhi ya Kiwango",
         "source": "Chanzo",
         "extraCost": "Gharama ya ziada kwa kila 1M ya tokeni",
         "kept": "imehifadhiwa",
@@ -4281,7 +4280,7 @@
         "candidate": "Mgombea",
         "routing-llm": "LLM ya njia",
         "guardrail": "Mwongozo wa usalama",
-        "semantic-intent": "Nia semantiki",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Mpangilio wa maombi",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Upangaji kwa modeli ya uamuzi"

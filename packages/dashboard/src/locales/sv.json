@@ -655,7 +655,6 @@
         "window": "Fönster",
         "noData": "Inga kvotdata",
         "reserve": "Reserv",
-        "title": "Kvotreserv",
         "source": "Källa",
         "extraCost": "Extra kostnad per 1M tokens",
         "kept": "Bevarad",
@@ -4281,7 +4280,7 @@
         "candidate": "Kandidat",
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
-        "semantic-intent": "Semantisk avsikt",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Anropskonfiguration",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Rangordning med beslutsmodell"

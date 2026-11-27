@@ -655,7 +655,6 @@
         "window": "ウィンドウ",
         "noData": "クォータデータなし",
         "reserve": "リザーブ",
-        "title": "クォータリザーブ",
         "source": "提供元",
         "extraCost": "1M トークンあたりの追加コスト",
         "kept": "保持済み",
@@ -4281,7 +4280,7 @@
         "candidate": "候補",
         "routing-llm": "ルーティングLLM",
         "guardrail": "ガードレール",
-        "semantic-intent": "セマンティックインテント",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "呼び出し設定",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "判定モデルによるランキング"

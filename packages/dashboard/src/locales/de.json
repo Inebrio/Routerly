@@ -655,7 +655,6 @@
         "window": "Zeitfenster",
         "noData": "Keine Kontingentdaten",
         "reserve": "Reserve",
-        "title": "Kontingent-Reserve",
         "source": "Quelle",
         "extraCost": "Zusatzkosten pro 1M Token",
         "kept": "Beibehalten",
@@ -4281,7 +4280,7 @@
         "candidate": "Kandidat",
         "routing-llm": "Routing LLM",
         "guardrail": "Schutzregel",
-        "semantic-intent": "Semantische Absicht",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Aufrufkonfiguration",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Ranking per Entscheidungsmodell"

@@ -655,7 +655,6 @@
         "window": "Вікно",
         "noData": "Дані квоти відсутні",
         "reserve": "Резерв",
-        "title": "Резерв квоти",
         "source": "Джерело",
         "extraCost": "Додаткова вартість за 1M токенів",
         "kept": "залишено",
@@ -4281,7 +4280,7 @@
         "candidate": "Кандидат",
         "routing-llm": "Маршрутизуючий LLM",
         "guardrail": "Обмежувач",
-        "semantic-intent": "Семантичний намір",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Налаштування викликів",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Ранжування моделлю рішень"

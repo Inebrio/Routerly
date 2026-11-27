@@ -655,7 +655,6 @@
         "window": "Fenêtre",
         "noData": "Aucune donnée de quota",
         "reserve": "Réserve",
-        "title": "Réserve de quota",
         "source": "Source",
         "extraCost": "Coût supplémentaire par 1M jetons",
         "kept": "maintenu",
@@ -4281,7 +4280,7 @@
         "candidate": "Candidat",
         "routing-llm": "LLM de routage",
         "guardrail": "Barrière de sécurité",
-        "semantic-intent": "Intention sémantique",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Configuration des appels",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Classement par modèle de décision"

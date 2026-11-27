@@ -655,7 +655,6 @@
         "window": "Periode",
         "noData": "Tidak ada data kuota",
         "reserve": "Cadangan",
-        "title": "Cadangan Kuota",
         "source": "Sumber",
         "extraCost": "Biaya tambahan per 1M token",
         "kept": "dipertahankan",
@@ -4281,7 +4280,7 @@
         "candidate": "Kandidat",
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
-        "semantic-intent": "Niat semantik",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Konfigurasi panggilan",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Pemeringkatan dengan model keputusan"

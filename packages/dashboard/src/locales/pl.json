@@ -655,7 +655,6 @@
         "window": "Okno",
         "noData": "Brak danych dotyczących kwot",
         "reserve": "Rezerwa",
-        "title": "Rezerwa kwotowa",
         "source": "Źródło",
         "extraCost": "Dodatkowy koszt za 1M tokenów",
         "kept": "Zachowany",
@@ -4281,7 +4280,7 @@
         "candidate": "Kandydat",
         "routing-llm": "Routing LLM",
         "guardrail": "Bariera ochronna",
-        "semantic-intent": "Intencja semantyczna",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Konfiguracja wywołań",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Ranking modelem decyzyjnym"

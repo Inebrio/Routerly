@@ -655,7 +655,6 @@
         "window": "Khoảng thời gian",
         "noData": "Không có dữ liệu hạn ngạch",
         "reserve": "Dự trữ",
-        "title": "Dự trữ hạn ngạch",
         "source": "Nguồn",
         "extraCost": "Phí thêm cho 1M token",
         "kept": "giữ lại",
@@ -4281,7 +4280,7 @@
         "candidate": "Ứng viên",
         "routing-llm": "Chuyển hướng LLM",
         "guardrail": "Hàng rào bảo vệ",
-        "semantic-intent": "Ý định ngữ nghĩa",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Cấu hình cuộc gọi",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Xếp hạng bằng mô hình quyết định"

@@ -655,7 +655,6 @@
         "window": "વિન્ડો",
         "noData": "ક્વોટા ડેટા ઉપલબ્ધ નથી",
         "reserve": "રિઝર્વ",
-        "title": "ક્વોટા રિઝર્વ",
         "source": "સ્રોત",
         "extraCost": "1M ટોકન્સ પર વધારાનો ખર્ચ",
         "kept": "રાખ્યું",
@@ -4281,7 +4280,7 @@
         "candidate": "ઉમેદવાર",
         "routing-llm": "રૂટિંગ LLM",
         "guardrail": "ગાર્ડરેલ",
-        "semantic-intent": "સેમેન્ટિક ઇરાદો",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "કૉલ કૉન્ફિગરેશન",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "નિર્ણય મોડેલ દ્વારા રેન્કિંગ"

@@ -655,7 +655,6 @@
         "window": "ஜன்னல்",
         "noData": "குவாடா தரவு இல்லை",
         "reserve": "ரிசர்வ்",
-        "title": "குவாடா ரிசர்வு",
         "source": "மூலம்",
         "extraCost": "1M டோக்கன்களுக்கான கூடுதல் செலவு",
         "kept": "வைக்கப்படுவது",
@@ -4281,7 +4280,7 @@
         "candidate": "அரசு வேட்பாளர்",
         "routing-llm": "ரூட்டிங் LLM",
         "guardrail": "பாதுகாவல்துறை",
-        "semantic-intent": "அர்த்த நோக்கம்",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "அழைப்பு கட்டமைப்பு",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "முடிவு மாதிரி தரவரிசை"

@@ -655,7 +655,6 @@
         "window": "窗口",
         "noData": "暂无配额数据",
         "reserve": "保留",
-        "title": "配额保留",
         "source": "来源",
         "extraCost": "每 1M 个令牌的额外成本",
         "kept": "已保留",
@@ -4281,7 +4280,7 @@
         "candidate": "候选",
         "routing-llm": "路由 LLM",
         "guardrail": "安全阈值",
-        "semantic-intent": "语义意图",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "调用配置",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "决策模型排序"

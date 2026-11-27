@@ -655,7 +655,6 @@
         "window": "Период",
         "noData": "Няма данни за квотата",
         "reserve": "Резерв",
-        "title": "Квотен резерв",
         "source": "Източник",
         "extraCost": "Допълнителни разходи за 1M токени",
         "kept": "запазено",
@@ -4280,7 +4279,7 @@
         "candidate": "Кандидат",
         "routing-llm": "Рутинг LLM",
         "guardrail": "Ограничител",
-        "semantic-intent": "Семантичен замисъл",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Конфигурация на повикването",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Класиране с модел за решения"

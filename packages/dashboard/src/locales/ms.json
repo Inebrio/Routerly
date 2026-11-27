@@ -655,7 +655,6 @@
         "window": "Jendela",
         "noData": "Tiada data kuota",
         "reserve": "Rizab",
-        "title": "Rizab Kuota",
         "source": "Sumber",
         "extraCost": "Kos tambahan per 1M token",
         "kept": "disimpan",
@@ -4281,7 +4280,7 @@
         "candidate": "Calon",
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
-        "semantic-intent": "Niat semantik",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Konfigurasi panggilan",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Pemeringkatan model keputusan"

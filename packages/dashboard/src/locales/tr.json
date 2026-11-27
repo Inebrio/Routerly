@@ -655,7 +655,6 @@
         "window": "Pencere",
         "noData": "Kota verisi yok",
         "reserve": "Rezerv",
-        "title": "Kota Rezervi",
         "source": "Kaynak",
         "extraCost": "1M token başına ek maliyet",
         "kept": "korundu",
@@ -4281,7 +4280,7 @@
         "candidate": "Aday",
         "routing-llm": "Yönlendirme LLM'si",
         "guardrail": "Guardrail",
-        "semantic-intent": "Anlamsal niyet",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Çağrı yapılandırması",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Karar modeliyle sıralama"

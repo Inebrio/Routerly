@@ -655,7 +655,6 @@
         "window": "విండో",
         "noData": "క్వోటా డేటా లేదు",
         "reserve": "రిజర్వ్",
-        "title": "క్వోటా రిజర్వ్",
         "source": "మూలం",
         "extraCost": "1M టోకెన్లకు అదనపు ఖర్చు",
         "kept": "ఉంచబడింది",
@@ -4281,7 +4280,7 @@
         "candidate": "పోటిదారు",
         "routing-llm": "రౌటింగ్ LLM",
         "guardrail": "గార్డ్రెయిల్",
-        "semantic-intent": "సెమాంటిక్ ఉద్దేశ్యం",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "కాల్ కాన్ఫిగరేషన్",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "నిర్ణయ మోడల్ ర్యాంకింగ్"

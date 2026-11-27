@@ -655,7 +655,6 @@
         "window": "Ventana",
         "noData": "Sin datos de cuota",
         "reserve": "Reserva",
-        "title": "Reserva de cuota",
         "source": "Fuente",
         "extraCost": "Costo extra por 1M tokens",
         "kept": "mantenido",
@@ -4281,7 +4280,7 @@
         "candidate": "Candidato",
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
-        "semantic-intent": "Intención semántica",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Configuración de llamadas",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Clasificación con modelo de decisión"

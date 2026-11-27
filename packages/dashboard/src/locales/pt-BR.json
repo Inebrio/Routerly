@@ -655,7 +655,6 @@
         "window": "Janela",
         "noData": "Sem dados de quota",
         "reserve": "Reserva",
-        "title": "Reserva de quota",
         "source": "Fonte",
         "extraCost": "Custo extra por 1M tokens",
         "kept": "mantido",
@@ -4281,7 +4280,7 @@
         "candidate": "Candidato",
         "routing-llm": "Roteamento LLM",
         "guardrail": "Guardrail",
-        "semantic-intent": "Intenção semântica",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Configuração de chamadas",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Classificação por modelo de decisão"

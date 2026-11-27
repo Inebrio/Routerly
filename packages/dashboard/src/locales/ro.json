@@ -655,7 +655,6 @@
         "window": "Fereastră",
         "noData": "Nu există date despre cotă",
         "reserve": "Rezervă",
-        "title": "Rezervă de cotă",
         "source": "Sursă",
         "extraCost": "Cost suplimentar la fiecare 1M de tokeni",
         "kept": "păstrat",
@@ -4281,7 +4280,7 @@
         "candidate": "Candidat",
         "routing-llm": "Routing LLM",
         "guardrail": "Barieră de protecție",
-        "semantic-intent": "Intent semantic",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Configurare apel",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Clasare cu model de decizie"

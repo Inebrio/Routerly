@@ -655,7 +655,6 @@
         "window": "بازۀ زمانی",
         "noData": "داده‌های سهمیه‌ای وجود ندارد",
         "reserve": "رزرو",
-        "title": "رزرو سهمیه",
         "source": "منبع",
         "extraCost": "هزینه اضافی برای هر 1M توکن",
         "kept": "نگه داشته شد",
@@ -4281,7 +4280,7 @@
         "candidate": "نامزد",
         "routing-llm": "مسیر‌یابی LLM",
         "guardrail": "Guardrail",
-        "semantic-intent": "نیت معنایی",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "پیکربندی تماس",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "رتبه‌بندی با مدل تصمیم"

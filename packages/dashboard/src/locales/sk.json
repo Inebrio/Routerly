@@ -655,7 +655,6 @@
         "window": "Okno",
         "noData": "Žiadne údaje o kvótach",
         "reserve": "Rezerva",
-        "title": "Kvótová rezerva",
         "source": "Zdroj",
         "extraCost": "Dodatočné náklady na 1M tokenov",
         "kept": "zachované",
@@ -4281,7 +4280,7 @@
         "candidate": "Kandidát",
         "routing-llm": "Routing LLM",
         "guardrail": "Ochranná brzda",
-        "semantic-intent": "Sémantický zámer",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Konfigurácia volaní",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Zoradenie rozhodovacím modelom"

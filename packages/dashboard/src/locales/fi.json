@@ -655,7 +655,6 @@
         "window": "Ikkuna",
         "noData": "Ei kiintiötietoja",
         "reserve": "Varaus",
-        "title": "Kiintiövaraus",
         "source": "Lähde",
         "extraCost": "Lisäkustannus per 1M tokenia",
         "kept": "pidetty",
@@ -4281,7 +4280,7 @@
         "candidate": "Ehdokas",
         "routing-llm": "Reitityksen LLM",
         "guardrail": "Turvareuna",
-        "semantic-intent": "Semanttinen tarkoitus",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Kutsun määritys",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Päätösmallin järjestys"

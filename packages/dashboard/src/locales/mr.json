@@ -655,7 +655,6 @@
         "window": "विंडो",
         "noData": "कोटा डेटा उपलब्ध नाही",
         "reserve": "राखीव",
-        "title": "कोटा राखीव",
         "source": "स्त्रोत",
         "extraCost": "प्रत्येक 1M टोकनसाठी अतिरिक्त खर्च",
         "kept": "ठेवले",
@@ -4281,7 +4280,7 @@
         "candidate": "प्रत्याशी",
         "routing-llm": "राऊटिंग LLM",
         "guardrail": "गार्डरेळ",
-        "semantic-intent": "अर्थपूर्ण हेतू",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "कॉल कॉन्फिगरेशन",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "निर्णय मॉडेलद्वारे क्रमवारी"

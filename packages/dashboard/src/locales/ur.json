@@ -655,7 +655,6 @@
         "window": "ونڈو",
         "noData": "کوٹہ کا کوئی ڈیٹا نہیں",
         "reserve": "ریزرو",
-        "title": "کوٹہ ریزرو",
         "source": "ذریعہ",
         "extraCost": "1M ٹوکنز فی اضافی لاگت",
         "kept": "برقرار رکھا گیا",
@@ -4281,7 +4280,7 @@
         "candidate": "امیدوار",
         "routing-llm": "راؤٹنگ LLM",
         "guardrail": "گارڈریل",
-        "semantic-intent": "معنوی ارادہ",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "کال کی ترتیب",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "فیصلہ ماڈل سے درجہ بندی"
