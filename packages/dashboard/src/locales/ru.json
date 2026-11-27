@@ -681,7 +681,7 @@
         "decision-model": {
           "label": "Модель принятия решений",
           "description": "Модель принятия решений получает запрос и результаты всех политик и ранжирует всех кандидатов. Если она не может ответить или слишком неуверенна, применяется алгоритм по умолчанию.",
-          "orchestratorDescription": "Модель принятия решений получает запрос и сигналы каждого кандидатного роутера (health, rate, fairness, performance, budget) и ранжирует их. Если она не может ответить или слишком неуверенна, применяется алгоритм по умолчанию."
+          "orchestratorDescription": "Модель принятия решений получает запрос и сигналы каждого кандидатного роутера («$t(common.routingPolicies.labels.health)», «$t(common.routingPolicies.labels.rate-limit)», «$t(common.routingPolicies.labels.fairness)», «$t(common.routingPolicies.labels.performance)», «$t(common.routingPolicies.labels.budget-remaining)») и ранжирует их. Если она не может ответить или слишком неуверенна, применяется алгоритм по умолчанию."
         }
       },
       "fromProfileHint": "Показано из назначенного профиля маршрутизации. Измените на странице профиля.",
@@ -3392,7 +3392,7 @@
         "totalCalls": "Всего вызовов",
         "completionCalls": "Вызовы завершения",
         "routerCalls": "Вызовы маршрутизатора",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls («$t(common.routingPolicies.labels.llm)», «$t(common.routingPolicies.labels.semantic-intent)»), not routed requests",
         "guardrailCalls": "Вызовы защиты",
         "blockedCalls": "Заблокированные вызовы",
         "errors": "Ошибки"
@@ -4299,7 +4299,7 @@
       "blockingTitle": "Нет подходящих назначений.",
       "blocking": "Сохранено так, роутер отвергает каждый запрос с ошибкой (503). Укажите отсутствующие утверждения для назначений ниже или ослабьте требования.",
       "summary": "{{eligible}} из {{total}} назначений получают запросы.",
-      "otherExcluded": "{{count}} исключённых назначений с другой ролью (маршрутизация, защитные правила, семантическое намерение) только теряют эту функцию.",
+      "otherExcluded": "{{count}} исключённых назначений с другой ролью («$t(privacy.eligibility.role.routing-llm)», «$t(privacy.eligibility.role.guardrail)», «$t(privacy.eligibility.role.semantic-intent)») только теряют эту функцию.",
       "fix": "Fix",
       "declare": "Задать утверждения"
     },

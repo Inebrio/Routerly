@@ -681,7 +681,7 @@
         "decision-model": {
           "label": "Päätösmalli",
           "description": "Päätösmalli vastaanottaa pyynnön ja kaikkien politiikkojen tulokset ja järjestää kaikki ehdokkaat. Jos se ei pysty vastaamaan tai on liian epävarma, sen sijaan käytetään oletusalgoritmia.",
-          "orchestratorDescription": "Päätösmalli vastaanottaa pyynnön ja kunkin ehdokas Routerin signaalit (health, rate, fairness, performance, budget) ja järjestää ne. Jos se ei pysty vastaamaan tai on liian epävarma, sen sijaan käytetään oletusalgoritmia."
+          "orchestratorDescription": "Päätösmalli vastaanottaa pyynnön ja kunkin ehdokas Routerin signaalit („$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“, „$t(common.routingPolicies.labels.budget-remaining)“) ja järjestää ne. Jos se ei pysty vastaamaan tai on liian epävarma, sen sijaan käytetään oletusalgoritmia."
         }
       },
       "fromProfileHint": "Näytetään määritellystä reititysprofiilista. Muuta profiilisivulla.",
@@ -3392,7 +3392,7 @@
         "totalCalls": "Kutsuja yhteensä",
         "completionCalls": "Täydennyskutsut",
         "routerCalls": "Reitityskutsut",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls („$t(common.routingPolicies.labels.llm)“, „$t(common.routingPolicies.labels.semantic-intent)“), not routed requests",
         "guardrailCalls": "Suojakaidekutsut",
         "blockedCalls": "Estetyt kutsut",
         "errors": "Virheet"
@@ -4299,7 +4299,7 @@
       "blockingTitle": "Yksikään kohde ei täytä vaatimuksia.",
       "blocking": "Tallennettuna näin reititin kieltäytyy kaikista pyynnöistä virheellä (503). Ilmoita puuttuvat vaatimukset alla olevilla kohteilla tai lievennä vaatimuksia.",
       "summary": "{{eligible}} kohdetta {{total}}:sta vastaanottaa pyyntöjä.",
-      "otherExcluded": "{{count}} toisella roolilla (reititys, suojakaista, semanttinen intentio) oleva pois suljettu kohde menettää vain kyseisen toiminnon.",
+      "otherExcluded": "{{count}} toisella roolilla („$t(privacy.eligibility.role.routing-llm)“, „$t(privacy.eligibility.role.guardrail)“, „$t(privacy.eligibility.role.semantic-intent)“) oleva pois suljettu kohde menettää vain kyseisen toiminnon.",
       "fix": "Fix",
       "declare": "Ilmoita vaatimukset"
     },

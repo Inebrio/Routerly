@@ -681,7 +681,7 @@
         "decision-model": {
           "label": "निर्णय मॉडल",
           "description": "एक निर्णय मॉडल अनुरोध और सभी नीतियों के परिणाम प्राप्त करता है, और हर उम्मीदवार को रैंक करता है। यदि यह उत्तर नहीं दे पाता या बहुत अनिश्चित है, तो डिफ़ॉल्ट एल्गोरिदम रैंक करता है।",
-          "orchestratorDescription": "एक निर्णय मॉडल अनुरोध और प्रत्येक उम्मीदवार router के संकेत (health, rate, fairness, performance, budget) प्राप्त करता है और उन्हें रैंक करता है। यदि यह उत्तर नहीं दे पाता या बहुत अनिश्चित है, तो डिफ़ॉल्ट एल्गोरिदम रैंक करता है।"
+          "orchestratorDescription": "एक निर्णय मॉडल अनुरोध और प्रत्येक उम्मीदवार router के संकेत (\"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\", \"$t(common.routingPolicies.labels.budget-remaining)\") प्राप्त करता है और उन्हें रैंक करता है। यदि यह उत्तर नहीं दे पाता या बहुत अनिश्चित है, तो डिफ़ॉल्ट एल्गोरिदम रैंक करता है।"
         }
       },
       "fromProfileHint": "निर्दिष्ट किए गए routing प्रोफ़ाइल से दिखाया गया। इसे प्रोफ़ाइल पृष्ठ पर बदलें।",
@@ -3392,7 +3392,7 @@
         "totalCalls": "कुल कॉल",
         "completionCalls": "पूर्णता कॉल",
         "routerCalls": "राउटर कॉल",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls (\"$t(common.routingPolicies.labels.llm)\", \"$t(common.routingPolicies.labels.semantic-intent)\"), not routed requests",
         "guardrailCalls": "गार्डरेल कॉल",
         "blockedCalls": "अवरुद्ध कॉल",
         "errors": "त्रुटियां"
@@ -4299,7 +4299,7 @@
       "blockingTitle": "कोई गंतव्य पात्र नहीं है।",
       "blocking": "ऐसे सहेजे जाने पर, router हर अनुरोध को त्रुटि (503) के साथ अस्वीकार करता है। नीचे दिए गए गंतव्यों पर गायब दावों को घोषित करें, या आवश्यकताओं को कमजोर करें।",
       "summary": "{{total}} में से {{eligible}} गंतव्य अनुरोध प्राप्त करते हैं।",
-      "otherExcluded": "{{count}} अन्य भूमिका (routing, guardrail, semantic intent) वाले बहिष्कृत गंतव्य केवल उस फ़ंक्शन को खो देते हैं।",
+      "otherExcluded": "{{count}} अन्य भूमिका (\"$t(privacy.eligibility.role.routing-llm)\", \"$t(privacy.eligibility.role.guardrail)\", \"$t(privacy.eligibility.role.semantic-intent)\") वाले बहिष्कृत गंतव्य केवल उस फ़ंक्शन को खो देते हैं।",
       "fix": "Fix",
       "declare": "दावे घोषित करें"
     },

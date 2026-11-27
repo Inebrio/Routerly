@@ -681,7 +681,7 @@
         "decision-model": {
           "label": "निर्णय मॉडेल",
           "description": "एक निर्णय मॉडेल विनंती आणि सर्व पॉलिसींचे निकाल प्राप्त करते आणि प्रत्येक उमेदवाराचे क्रम ठरवते. जर ते उत्तर देऊ शकत नसेल किंवा खूप अनिश्चित असेल, तर डीफॉल्ट अल्गोरिदम त्याऐवजी क्रम ठरवतो.",
-          "orchestratorDescription": "एक निर्णय मॉडेल विनंती आणि प्रत्येक उमेदवार Router चे संकेत (health, rate, fairness, performance, budget) प्राप्त करते आणि त्यांना क्रमित करते. जर ते उत्तर देऊ शकत नसेल किंवा खूप अनिश्चित असेल, तर डीफॉल्ट अल्गोरिदम त्याऐवजी क्रम ठरवतो."
+          "orchestratorDescription": "एक निर्णय मॉडेल विनंती आणि प्रत्येक उमेदवार Router चे संकेत (\"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\", \"$t(common.routingPolicies.labels.budget-remaining)\") प्राप्त करते आणि त्यांना क्रमित करते. जर ते उत्तर देऊ शकत नसेल किंवा खूप अनिश्चित असेल, तर डीफॉल्ट अल्गोरिदम त्याऐवजी क्रम ठरवतो."
         }
       },
       "fromProfileHint": "नियुक्त राउटिंग प्रोफाईलमधून दाखवलेले. प्रोफाईल पानावर बदल करा.",
@@ -3392,7 +3392,7 @@
         "totalCalls": "एकूण कॉल्स",
         "completionCalls": "पूर्णता कॉल्स",
         "routerCalls": "Router Calls",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls (\"$t(common.routingPolicies.labels.llm)\", \"$t(common.routingPolicies.labels.semantic-intent)\"), not routed requests",
         "guardrailCalls": "गार्डरेल कॉल्स",
         "blockedCalls": "अवरोधित कॉल्स",
         "errors": "Errors"
@@ -4299,7 +4299,7 @@
       "blockingTitle": "कोणतेही गंतव्य पात्र नाही.",
       "blocking": "असे जतन केल्यास, Router सर्व विनंत्या त्रुटीसह नाकारतो (503). खालील गंतव्यांवर गहाळ दावे जाहीर करा किंवा आवश्यकता कमी करा.",
       "summary": "{{eligible}} पैकी {{total}} गंतव्ये विनंत्या प्राप्त करतात.",
-      "otherExcluded": "{{count}} वेगळ्या भूमिकेच्या (राऊटिंग, गार्डरेल, सेमॅंटिक उद्देश) गंतव्ये फक्त तीच कार्यक्षमता गमावतात.",
+      "otherExcluded": "{{count}} वेगळ्या भूमिकेच्या (\"$t(privacy.eligibility.role.routing-llm)\", \"$t(privacy.eligibility.role.guardrail)\", \"$t(privacy.eligibility.role.semantic-intent)\") गंतव्ये फक्त तीच कार्यक्षमता गमावतात.",
       "fix": "Fix",
       "declare": "दावे जाहीर करा"
     },

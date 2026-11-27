@@ -681,7 +681,7 @@
         "decision-model": {
           "label": "Modelo ng desisyon",
           "description": "Tumatanggap ang modelo ng desisyon ng kahilingan at ng mga resulta ng lahat ng mga polisiya, at niraranggo ang bawat kandidato. Kung hindi ito makasagot o masyadong hindi tiyak, ang default na algorithm ang magraranggo.",
-          "orchestratorDescription": "Tumatanggap ang modelo ng desisyon ng kahilingan at ng mga signal ng bawat kandidatong router (health, rate, fairness, performance, budget) at niraranggo ang mga ito. Kung hindi ito makasagot o masyadong hindi tiyak, ang default na algorithm ang magraranggo."
+          "orchestratorDescription": "Tumatanggap ang modelo ng desisyon ng kahilingan at ng mga signal ng bawat kandidatong router (\"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\", \"$t(common.routingPolicies.labels.budget-remaining)\") at niraranggo ang mga ito. Kung hindi ito makasagot o masyadong hindi tiyak, ang default na algorithm ang magraranggo."
         }
       },
       "fromProfileHint": "Ipinapakita mula sa naka-assign na routing profile. Baguhin ito sa pahina ng profile.",
@@ -3392,7 +3392,7 @@
         "totalCalls": "Kabuuang Tawag",
         "completionCalls": "Mga Completion Call",
         "routerCalls": "Mga Router Call",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls (\"$t(common.routingPolicies.labels.llm)\", \"$t(common.routingPolicies.labels.semantic-intent)\"), not routed requests",
         "guardrailCalls": "Mga Guardrail Call",
         "blockedCalls": "Mga Nahadlangang Tawag",
         "errors": "Mga Error"
@@ -4299,7 +4299,7 @@
       "blockingTitle": "Walang karapat-dapat na destinasyon.",
       "blocking": "Naka-save nang ganito, tinatanggihan ng router ang bawat kahilingan na may error (503). Ideklara ang mga nawawalang claim sa mga destinasyon sa ibaba, o paluwagin ang mga kahilingan.",
       "summary": "{{eligible}} sa {{total}} na mga destinasyon ang tumatanggap ng mga kahilingan.",
-      "otherExcluded": "{{count}} na mga destinasyong hindi kasama sa isa pang tungkulin (routing, guardrail, semantic intent) ay nawawalan lamang ng tungkuling iyon.",
+      "otherExcluded": "{{count}} na mga destinasyong hindi kasama sa isa pang tungkulin (\"$t(privacy.eligibility.role.routing-llm)\", \"$t(privacy.eligibility.role.guardrail)\", \"$t(privacy.eligibility.role.semantic-intent)\") ay nawawalan lamang ng tungkuling iyon.",
       "fix": "Fix",
       "declare": "Ideklara ang mga claim"
     },

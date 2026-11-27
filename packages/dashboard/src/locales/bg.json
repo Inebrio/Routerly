@@ -681,7 +681,7 @@
         "decision-model": {
           "label": "Модел за вземане на решения",
           "description": "Моделът за вземане на решения получава заявката и резултатите от всички политики и подрежда всеки кандидат. Ако не може да отговори или е твърде несигурен, вместо това се използва стандартният алгоритъм за подреждане.",
-          "orchestratorDescription": "Моделът за вземане на решения получава заявката и сигналите за всеки кандидат-Router (състояние, честота, справедливост, производителност, бюджет) и ги подрежда. Ако не може да отговори или е твърде несигурен, вместо това се използва стандартният алгоритъм за подреждане."
+          "orchestratorDescription": "Моделът за вземане на решения получава заявката и сигналите за всеки кандидат-Router („$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“, „$t(common.routingPolicies.labels.budget-remaining)“) и ги подрежда. Ако не може да отговори или е твърде несигурен, вместо това се използва стандартният алгоритъм за подреждане."
         }
       },
       "fromProfileHint": "Показано от назначен профил за маршрутизиране. Променете го на страницата с профила.",
@@ -3392,7 +3392,7 @@
         "totalCalls": "Общо заявки",
         "completionCalls": "Заявки за завършване",
         "routerCalls": "Заявки на рутера",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls („$t(common.routingPolicies.labels.llm)“, „$t(common.routingPolicies.labels.semantic-intent)“), not routed requests",
         "guardrailCalls": "Заявки на ограничителя",
         "blockedCalls": "Блокирани заявки",
         "errors": "Грешки"
@@ -4298,7 +4298,7 @@
       "blockingTitle": "Няма подходящо местоназначение.",
       "blocking": "Запазено така, рутерът отказва всяка заявка с грешка (503). Декларирайте липсващите претенции за местоназначенията по-долу или отслабете изискванията.",
       "summary": "{{eligible}} от {{total}} местоназначения получават заявки.",
-      "otherExcluded": "{{count}} изключени местоназначения с друга роля (routing, guardrail, semantic intent) губят само тази функция.",
+      "otherExcluded": "{{count}} изключени местоназначения с друга роля („$t(privacy.eligibility.role.routing-llm)“, „$t(privacy.eligibility.role.guardrail)“, „$t(privacy.eligibility.role.semantic-intent)“) губят само тази функция.",
       "fix": "Fix",
       "declare": "Декларирай претенции"
     },

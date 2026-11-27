@@ -681,7 +681,7 @@
         "decision-model": {
           "label": "Mô hình quyết định",
           "description": "Mô hình quyết định nhận yêu cầu và kết quả của tất cả các chính sách, rồi xếp hạng từng ứng viên. Nếu không thể trả lời hoặc không đủ chắc chắn, thuật toán mặc định sẽ xếp hạng thay thế.",
-          "orchestratorDescription": "Mô hình quyết định nhận yêu cầu và các tín hiệu của từng router ứng viên (sức khỏe, tỷ lệ, công bằng, hiệu năng, ngân sách), rồi xếp hạng chúng. Nếu không thể trả lời hoặc không đủ chắc chắn, thuật toán mặc định sẽ xếp hạng thay thế."
+          "orchestratorDescription": "Mô hình quyết định nhận yêu cầu và các tín hiệu của từng router ứng viên («$t(common.routingPolicies.labels.health)», «$t(common.routingPolicies.labels.rate-limit)», «$t(common.routingPolicies.labels.fairness)», «$t(common.routingPolicies.labels.performance)», «$t(common.routingPolicies.labels.budget-remaining)»), rồi xếp hạng chúng. Nếu không thể trả lời hoặc không đủ chắc chắn, thuật toán mặc định sẽ xếp hạng thay thế."
         }
       },
       "fromProfileHint": "Hiển thị từ hồ sơ định tuyến được gán. Thay đổi nó trên trang hồ sơ.",
@@ -3392,7 +3392,7 @@
         "totalCalls": "Tổng cuộc gọi",
         "completionCalls": "Cuộc gọi hoàn thành",
         "routerCalls": "Cuộc gọi bộ định tuyến",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls («$t(common.routingPolicies.labels.llm)», «$t(common.routingPolicies.labels.semantic-intent)»), not routed requests",
         "guardrailCalls": "Cuộc gọi tường lửa",
         "blockedCalls": "Cuộc gọi bị chặn",
         "errors": "Lỗi"
@@ -4299,7 +4299,7 @@
       "blockingTitle": "Không có điểm đến nào đủ điều kiện.",
       "blocking": "Được lưu như thế này, router sẽ từ chối mọi yêu cầu với lỗi (503). Khai báo các tuyên bố bị thiếu trên các điểm đến bên dưới, hoặc nới lỏng yêu cầu.",
       "summary": "{{eligible}} trong tổng số {{total}} điểm đến nhận yêu cầu.",
-      "otherExcluded": "{{count}} điểm đến bị loại trừ với vai trò khác (định tuyến, rào chắn, ý định ngữ nghĩa) chỉ mất chức năng đó.",
+      "otherExcluded": "{{count}} điểm đến bị loại trừ với vai trò khác («$t(privacy.eligibility.role.routing-llm)», «$t(privacy.eligibility.role.guardrail)», «$t(privacy.eligibility.role.semantic-intent)») chỉ mất chức năng đó.",
       "fix": "Fix",
       "declare": "Khai báo các tuyên bố"
     },

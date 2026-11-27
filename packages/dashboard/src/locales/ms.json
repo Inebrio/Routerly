@@ -681,7 +681,7 @@
         "decision-model": {
           "label": "Model keputusan",
           "description": "Model keputusan menerima permintaan dan keputusan semua polisi, dan memberi peringkat setiap calon. Jika ia tidak dapat menjawab atau terlalu tidak pasti, algoritma lalai yang akan memberi peringkat sebagai gantinya.",
-          "orchestratorDescription": "Model keputusan menerima permintaan dan isyarat bagi setiap Router calon (kesihatan, kadar, kesaksamaan, prestasi, bajet) dan memberi peringkat kepada mereka. Jika ia tidak dapat menjawab atau terlalu tidak pasti, algoritma lalai yang akan memberi peringkat sebagai gantinya."
+          "orchestratorDescription": "Model keputusan menerima permintaan dan isyarat bagi setiap Router calon (\"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\", \"$t(common.routingPolicies.labels.budget-remaining)\") dan memberi peringkat kepada mereka. Jika ia tidak dapat menjawab atau terlalu tidak pasti, algoritma lalai yang akan memberi peringkat sebagai gantinya."
         }
       },
       "fromProfileHint": "Dipaparkan dari profil penghalaan yang ditetapkan. Tukarkannya pada halaman profil.",
@@ -3392,7 +3392,7 @@
         "totalCalls": "Total Panggilan",
         "completionCalls": "Panggilan Penyelesaian",
         "routerCalls": "Panggilan Router",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls (\"$t(common.routingPolicies.labels.llm)\", \"$t(common.routingPolicies.labels.semantic-intent)\"), not routed requests",
         "guardrailCalls": "Panggilan Penjaga",
         "blockedCalls": "Panggilan Diblokir",
         "errors": "Kesalahan"
@@ -4299,7 +4299,7 @@
       "blockingTitle": "Tiada destinasi layak.",
       "blocking": "Disimpan seperti ini, router menolak setiap permintaan dengan ralat (503). Isytiharkan tuntutan yang hilang pada destinasi di bawah, atau longgarkan keperluan.",
       "summary": "{{eligible}} daripada {{total}} destinasi menerima permintaan.",
-      "otherExcluded": "{{count}} destinasi yang dikecualikan dengan peranan lain (routing, guardrail, semantic intent) hanya kehilangan fungsi itu.",
+      "otherExcluded": "{{count}} destinasi yang dikecualikan dengan peranan lain (\"$t(privacy.eligibility.role.routing-llm)\", \"$t(privacy.eligibility.role.guardrail)\", \"$t(privacy.eligibility.role.semantic-intent)\") hanya kehilangan fungsi itu.",
       "fix": "Fix",
       "declare": "Isytiharkan tuntutan"
     },

@@ -681,7 +681,7 @@
         "decision-model": {
           "label": "தீர்மான மாடல்",
           "description": "ஒரு தீர்மான மாடல் கோரிக்கையையும் அனைத்து கொள்கைகளின் முடிவுகளையும் பெறுகிறது மற்றும் ஒவ்வொரு தேர்வையும் வரிசைப்படுத்துகிறது. அது பதிலளிக்க முடியவில்லையோ அல்லது மிகவும் உறுதிப்படியாக இல்லையென்றால், இயல்புநிலை ஆல்கோரிதம் பதிலாக வரிசைப்படுத்தும்.",
-          "orchestratorDescription": "ஒரு தீர்மான மாடல் கோரிக்கையையும் ஒவ்வொரு வேட்பாளர் ரூட்டரின் சிக்னல்களையும் (ஆரோக்கியம், வீதம், நேர்மை, செயல்திறன், பட்ஜெட்) பெறுகிறது மற்றும் அவற்றை வரிசைப்படுத்துகிறது. அது பதிலளிக்க முடியவில்லையோ அல்லது மிகவும் உறுதிப்படியாக இல்லையென்றால், இயல்புநிலை ஆல்கோரிதம் பதிலாக வரிசைப்படுத்தும்."
+          "orchestratorDescription": "ஒரு தீர்மான மாடல் கோரிக்கையையும் ஒவ்வொரு வேட்பாளர் ரூட்டரின் சிக்னல்களையும் (\"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\", \"$t(common.routingPolicies.labels.budget-remaining)\") பெறுகிறது மற்றும் அவற்றை வரிசைப்படுத்துகிறது. அது பதிலளிக்க முடியவில்லையோ அல்லது மிகவும் உறுதிப்படியாக இல்லையென்றால், இயல்புநிலை ஆல்கோரிதம் பதிலாக வரிசைப்படுத்தும்."
         }
       },
       "fromProfileHint": "ஒதுக்கப்பட்ட விருப்பப்படிவத்திலிருந்து காட்டப்படுகிறது. விருப்பப்படிவ பக்கத்தில் மாற்றவும்.",
@@ -3392,7 +3392,7 @@
         "totalCalls": "कुल कॉल",
         "completionCalls": "समापन कॉल",
         "routerCalls": "रूटर कॉल",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls (\"$t(common.routingPolicies.labels.llm)\", \"$t(common.routingPolicies.labels.semantic-intent)\"), not routed requests",
         "guardrailCalls": "गार्डरेल कॉल",
         "blockedCalls": "ब्लॉक किए गए कॉल",
         "errors": "त्रुटियाँ"
@@ -4299,7 +4299,7 @@
       "blockingTitle": "யாரும் தகுதியான இலக்கு இல்லை.",
       "blocking": "இவ்வாறு சேமிக்கப்பட்டால், router அனைத்து கோரிக்கைகளையும் ஒரு பிழை (503) உடன் மறுக்கும். கீழே உள்ள இலக்குகளில் காணாமல் போன உரிமைகளை அறிவிக்கவும் அல்லது தேவைபாடுகளை சுமுகப்படுத்தவும்.",
       "summary": "{{eligible}} இலக்குகள் {{total}} இலக்குகளிலிருந்து கோரிக்கைகளை பெறுகின்றன.",
-      "otherExcluded": "{{count}} வேறு பாத்திரம் கொண்ட (routing, guardrail, semantic intent) தவிர்க்கப்பட்ட இலக்கு(கள்) அந்த செயல்பாட்டையே இழக்கின்றன.",
+      "otherExcluded": "{{count}} வேறு பாத்திரம் கொண்ட (\"$t(privacy.eligibility.role.routing-llm)\", \"$t(privacy.eligibility.role.guardrail)\", \"$t(privacy.eligibility.role.semantic-intent)\") தவிர்க்கப்பட்ட இலக்கு(கள்) அந்த செயல்பாட்டையே இழக்கின்றன.",
       "fix": "Fix",
       "declare": "உரிமைகளை அறிவிக்கவும்"
     },

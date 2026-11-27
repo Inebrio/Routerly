@@ -681,7 +681,7 @@
         "decision-model": {
           "label": "Beslissingsmodel",
           "description": "Een beslissingsmodel ontvangt het verzoek en de resultaten van alle policies en rangschikt elke kandidaat. Als het geen antwoord kan geven of te onzeker is, gebruikt het in plaats daarvan het standaardalgoritme.",
-          "orchestratorDescription": "Een beslissingsmodel ontvangt het verzoek en de signalen van elke kandidaat-router (health, rate, fairness, performance, budget) en rangschikt ze. Als het geen antwoord kan geven of te onzeker is, gebruikt het in plaats daarvan het standaardalgoritme."
+          "orchestratorDescription": "Een beslissingsmodel ontvangt het verzoek en de signalen van elke kandidaat-router (\"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\", \"$t(common.routingPolicies.labels.budget-remaining)\") en rangschikt ze. Als het geen antwoord kan geven of te onzeker is, gebruikt het in plaats daarvan het standaardalgoritme."
         }
       },
       "fromProfileHint": "Getoond op basis van het toegewezen routeringsprofiel. Wijzig dit op de profielpagina.",
@@ -3392,7 +3392,7 @@
         "totalCalls": "Totale oproepen",
         "completionCalls": "Voltooiingsoproepen",
         "routerCalls": "Routeroproepen",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls (\"$t(common.routingPolicies.labels.llm)\", \"$t(common.routingPolicies.labels.semantic-intent)\"), not routed requests",
         "guardrailCalls": "Garantieoproepen",
         "blockedCalls": "Geblokkeerde oproepen",
         "errors": "Fouten"
@@ -4299,7 +4299,7 @@
       "blockingTitle": "Geen bestemming is geschikt.",
       "blocking": "Op deze manier opgeslagen weigert de router elk verzoek met een foutmelding (503). Verklaar de ontbrekende claims op de bestemmingen hieronder, of versoepel de vereisten.",
       "summary": "{{eligible}} van {{total}} bestemmingen ontvangen verzoeken.",
-      "otherExcluded": "{{count}} uitgesloten bestemming(en) met een andere rol (routing, guardrail, semantische intentie) verliezen alleen die functie.",
+      "otherExcluded": "{{count}} uitgesloten bestemming(en) met een andere rol (\"$t(privacy.eligibility.role.routing-llm)\", \"$t(privacy.eligibility.role.guardrail)\", \"$t(privacy.eligibility.role.semantic-intent)\") verliezen alleen die functie.",
       "fix": "Fix",
       "declare": "Claims declareren"
     },

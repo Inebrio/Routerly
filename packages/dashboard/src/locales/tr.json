@@ -681,7 +681,7 @@
         "decision-model": {
           "label": "Karar modeli",
           "description": "Bir karar modeli isteği ve tüm politika sonuçlarını alır ve her adayı sıralar. Yanıt veremezse veya çok güvensizse, varsayılan algoritma sıralama yapar.",
-          "orchestratorDescription": "Bir karar modeli isteği ve her aday yönlendiricinin (sağlık, oran, adillik, performans, bütçe) sinyallerini alır ve onları sıralar. Yanıt veremezse veya çok güvensizse, varsayılan algoritma sıralama yapar."
+          "orchestratorDescription": "Bir karar modeli isteği ve her aday yönlendiricinin („$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“, „$t(common.routingPolicies.labels.budget-remaining)“) sinyallerini alır ve onları sıralar. Yanıt veremezse veya çok güvensizse, varsayılan algoritma sıralama yapar."
         }
       },
       "fromProfileHint": "Atanmış yönlendirme profilinden gösteriliyor. Profili sayfasında değiştirebilirsiniz.",
@@ -3392,7 +3392,7 @@
         "totalCalls": "Toplam Çağrılar",
         "completionCalls": "Tamamlama Çağrıları",
         "routerCalls": "Yönlendirici Çağrıları",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls („$t(common.routingPolicies.labels.llm)“, „$t(common.routingPolicies.labels.semantic-intent)“), not routed requests",
         "guardrailCalls": "Güvenlik Rayı Çağrıları",
         "blockedCalls": "Engellenen Çağrılar",
         "errors": "Hatalar"
@@ -4299,7 +4299,7 @@
       "blockingTitle": "Hiçbir hedef uygunda değil.",
       "blocking": "Böyle kaydedildiğinde, router her isteği hata ile (503) reddeder. Aşağıdaki hedeflerde eksik hak beyan edin ya da gereksinimleri gevşetin.",
       "summary": "{{total}} hedeften {{eligible}} tanesi istek alır.",
-      "otherExcluded": "{{count}} başka işlevi olmayan (yönlendirme, koruyucu, semantik amaç) farklı roldeki hariç tutulmuş hedef yalnızca o işlevi kaybeder.",
+      "otherExcluded": "{{count}} başka işlevi olmayan („$t(privacy.eligibility.role.routing-llm)“, „$t(privacy.eligibility.role.guardrail)“, „$t(privacy.eligibility.role.semantic-intent)“) farklı roldeki hariç tutulmuş hedef yalnızca o işlevi kaybeder.",
       "fix": "Fix",
       "declare": "Hakları beyan et"
     },

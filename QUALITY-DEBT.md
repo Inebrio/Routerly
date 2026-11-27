@@ -396,3 +396,6 @@ Format: **area — defect — what good looks like — where (file or screen) �
 
 ## Raw security rule types and PII entities in the call trace (found by the ROUT-918 Test)
 - In the call detail (Usage > call), the security block shows rule types (`regex`, `topic`, `moderation`) and PII entities (`CREDIT_CARD`, `SSN`) as raw identifiers instead of the `common.securityRules.ruleType.*` / `piiEntity.*` labels used by Router > Security (`packages/dashboard/src/components/TraceEntryRenderer.tsx`, Pill with `r.type` and the entities list). Good looks like: the same label as the Security tab. Found ROUT-918 Test (27/11/2026). Status: open, outside ROUT-918 scope.
+
+## Untranslated Usage hint (found by ROUT-918)
+- `usage.page.stats.routerCallsHint` («Routing-policy decision calls (…), not routed requests») is still the English sentence in 38 of 41 locales (only it, ar, az are translated). Since ROUT-918 the policy names inside it come from `common.routingPolicies.labels.*` and are translated; the rest of the sentence is not. Good looks like: the full sentence translated in every locale. Found ROUT-918 (27/11/2026, key-based sweep of the sentences that list policies). Status: open.

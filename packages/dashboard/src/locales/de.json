@@ -681,7 +681,7 @@
         "decision-model": {
           "label": "Entscheidungsmodell",
           "description": "Ein Entscheidungsmodell erhält die Anfrage und die Ergebnisse aller Richtlinien und sortiert alle Kandidaten. Wenn es nicht antworten kann oder zu unsicher ist, übernimmt stattdessen der Standardalgorithmus das Ranking.",
-          "orchestratorDescription": "Ein Entscheidungsmodell erhält die Anfrage und die Signale jedes Kandidaten-Routers (Zustand, Rate, Fairness, Leistung, Budget) und sortiert diese. Wenn es nicht antworten kann oder zu unsicher ist, übernimmt stattdessen der Standardalgorithmus das Ranking."
+          "orchestratorDescription": "Ein Entscheidungsmodell erhält die Anfrage und die Signale jedes Kandidaten-Routers („$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“, „$t(common.routingPolicies.labels.budget-remaining)“) und sortiert diese. Wenn es nicht antworten kann oder zu unsicher ist, übernimmt stattdessen der Standardalgorithmus das Ranking."
         }
       },
       "fromProfileHint": "Angezeigt aus dem zugewiesenen Routing-Profil. Ändere es auf der Profilseite.",
@@ -3392,7 +3392,7 @@
         "totalCalls": "Gesamtaufrufe",
         "completionCalls": "Completion-Aufrufe",
         "routerCalls": "Router-Aufrufe",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls („$t(common.routingPolicies.labels.llm)“, „$t(common.routingPolicies.labels.semantic-intent)“), not routed requests",
         "guardrailCalls": "Guardrail-Aufrufe",
         "blockedCalls": "Blockierte Aufrufe",
         "errors": "Fehler"
@@ -4299,7 +4299,7 @@
       "blockingTitle": "Kein Ziel ist berechtigt.",
       "blocking": "So gespeichert lehnt der Router jede Anfrage mit einem Fehler (503) ab. Erklären Sie die fehlenden Ansprüche für die untenstehenden Ziele oder lockern Sie die Anforderungen.",
       "summary": "{{eligible}} von {{total}} Zielen erhalten Anfragen.",
-      "otherExcluded": "{{count}} ausgeschlossenes Ziel mit einer anderen Rolle (Routing, Guardrail, semantische Absicht) verliert nur diese Funktion.",
+      "otherExcluded": "{{count}} ausgeschlossenes Ziel mit einer anderen Rolle („$t(privacy.eligibility.role.routing-llm)“, „$t(privacy.eligibility.role.guardrail)“, „$t(privacy.eligibility.role.semantic-intent)“) verliert nur diese Funktion.",
       "fix": "Fix",
       "declare": "Ansprüche deklarieren"
     },

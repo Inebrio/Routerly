@@ -681,7 +681,7 @@
         "decision-model": {
           "label": "Qərar modeli",
           "description": "Qərar modeli sorğunu və bütün siyasətlərin nəticələrini alır və hər bir namizədi sıralayır. Cavab verə bilmədikdə və ya kifayət qədər əmin olmadıqda, əvəzinə standart alqoritm sıralayır.",
-          "orchestratorDescription": "Qərar modeli sorğunu və hər bir namizəd Routerin siqnallarını (sağlamlıq, sürət, ədalətlilik, performans, büdcə) alır və onları sıralayır. Cavab verə bilmədikdə və ya kifayət qədər əmin olmadıqda, əvəzinə standart alqoritm sıralayır."
+          "orchestratorDescription": "Qərar modeli sorğunu və hər bir namizəd Routerin siqnallarını (\"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\", \"$t(common.routingPolicies.labels.budget-remaining)\") alır və onları sıralayır. Cavab verə bilmədikdə və ya kifayət qədər əmin olmadıqda, əvəzinə standart alqoritm sıralayır."
         }
       },
       "fromProfileHint": "Təyin olunmuş yönləndirmə profilindən göstərilir. Onu profil səhifəsində dəyişdirə bilərsiniz.",
@@ -3392,7 +3392,7 @@
         "totalCalls": "Ümumi Çağırışlar",
         "completionCalls": "Tamamlama Çağırışları",
         "routerCalls": "Router Çağırışları",
-        "routerCallsHint": "Yönləndirmə siyasəti qərar çağırışları (llm, semantik niyyət), yönləndirilməmiş sorğular deyil.",
+        "routerCallsHint": "Yönləndirmə siyasəti qərar çağırışları (\"$t(common.routingPolicies.labels.llm)\", \"$t(common.routingPolicies.labels.semantic-intent)\"), yönləndirilməmiş sorğular deyil.",
         "guardrailCalls": "Mühafizə Çağırışları",
         "blockedCalls": "Bloklanmış Çağırışlar",
         "errors": "Xətalar"
@@ -4298,7 +4298,7 @@
       "blockingTitle": "Uyğun hədəf yoxdur.",
       "blocking": "Belə saxlanarsa, router hər sorğunu səhv (503) ilə rədd edir. Aşağıdakı hədəflərdə itkin iddiaları bəyan edin və ya tələbləri yumşaldın.",
       "summary": "{{eligible}} hədəfin {{total}}-i sorğu alır.",
-      "otherExcluded": "{{count}} başqa rolə malik olan çıxarılmış hədəflər yalnız bu funksiyanı itirirlər.",
+      "otherExcluded": "{{count}} başqa rolə (\"$t(privacy.eligibility.role.routing-llm)\", \"$t(privacy.eligibility.role.guardrail)\", \"$t(privacy.eligibility.role.semantic-intent)\") malik olan çıxarılmış hədəflər yalnız bu funksiyanı itirirlər.",
       "fix": "Fix",
       "declare": "İddiaları bəyan edin"
     },

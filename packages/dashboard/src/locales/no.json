@@ -681,7 +681,7 @@
         "decision-model": {
           "label": "Beslutningsmodell",
           "description": "En beslutningsmodell mottar forespørselen og resultatene fra alle policyene, og rangerer alle kandidatene. Hvis den ikke kan svare eller er for usikker, rangerer standardalgoritmen i stedet.",
-          "orchestratorDescription": "En beslutningsmodell mottar forespørselen og signalene fra hver kandidatrouter (helse, rate, rettferdighet, ytelse, budsjett) og rangerer dem. Hvis den ikke kan svare eller er for usikker, rangerer standardalgoritmen i stedet."
+          "orchestratorDescription": "En beslutningsmodell mottar forespørselen og signalene fra hver kandidatrouter („$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“, „$t(common.routingPolicies.labels.budget-remaining)“) og rangerer dem. Hvis den ikke kan svare eller er for usikker, rangerer standardalgoritmen i stedet."
         }
       },
       "fromProfileHint": "Vises fra den tildelte rutingsprofilen. Endre den på profilsiden.",
@@ -3392,7 +3392,7 @@
         "totalCalls": "Totalt anrop",
         "completionCalls": "Ferdigstillelsesanrop",
         "routerCalls": "Ruter-anrop",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls („$t(common.routingPolicies.labels.llm)“, „$t(common.routingPolicies.labels.semantic-intent)“), not routed requests",
         "guardrailCalls": "Sikrings-anrop",
         "blockedCalls": "Blokkerte anrop",
         "errors": "Feil"
@@ -4299,7 +4299,7 @@
       "blockingTitle": "Ingen destinasjon er kvalifisert.",
       "blocking": "Lagrert slik, nekter ruter alle forespørsler med en feil (503). Deklarer de manglende kravene på destinasjonene nedenfor, eller myk opp kravene.",
       "summary": "{{eligible}} av {{total}} destinasjoner mottar forespørsler.",
-      "otherExcluded": "{{count}} utelukket destinasjon(er) med en annen rolle (ruting, guardrail, semantisk intensjon) mister bare den funksjonen.",
+      "otherExcluded": "{{count}} utelukket destinasjon(er) med en annen rolle („$t(privacy.eligibility.role.routing-llm)“, „$t(privacy.eligibility.role.guardrail)“, „$t(privacy.eligibility.role.semantic-intent)“) mister bare den funksjonen.",
       "fix": "Fix",
       "declare": "Deklarer krav"
     },

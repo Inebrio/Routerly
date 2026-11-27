@@ -681,7 +681,7 @@
         "decision-model": {
           "label": "Döntési modell",
           "description": "Egy döntési modell megkapja a kérést és az összes irányelv eredményét, és rangsorolja az összes jelöltet. Ha nem tud válaszolni, vagy túl bizonytalan, az alapértelmezett algoritmus végzi helyette a rangsorolást.",
-          "orchestratorDescription": "Egy döntési modell megkapja a kérést és minden jelölt Router jeleit (állapot, sebesség, méltányosság, teljesítmény, költségvetés), majd rangsorolja őket. Ha nem tud válaszolni, vagy túl bizonytalan, az alapértelmezett algoritmus végzi helyette a rangsorolást."
+          "orchestratorDescription": "Egy döntési modell megkapja a kérést és minden jelölt Router jeleit („$t(common.routingPolicies.labels.health)”, „$t(common.routingPolicies.labels.rate-limit)”, „$t(common.routingPolicies.labels.fairness)”, „$t(common.routingPolicies.labels.performance)”, „$t(common.routingPolicies.labels.budget-remaining)”), majd rangsorolja őket. Ha nem tud válaszolni, vagy túl bizonytalan, az alapértelmezett algoritmus végzi helyette a rangsorolást."
         }
       },
       "fromProfileHint": "A hozzárendelt útválasztási profilból jelenik meg. Változtasd meg a profil oldalán.",
@@ -3392,7 +3392,7 @@
         "totalCalls": "Összes Hívás",
         "completionCalls": "Befejezési Hívások",
         "routerCalls": "Útválasztó Hívások",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls („$t(common.routingPolicies.labels.llm)”, „$t(common.routingPolicies.labels.semantic-intent)”), not routed requests",
         "guardrailCalls": "Örtorny Hívások",
         "blockedCalls": "Letiltott Hívások",
         "errors": "Hibák"
@@ -4299,7 +4299,7 @@
       "blockingTitle": "Egyetlen célpont sem jogosult.",
       "blocking": "Így mentve a router minden kérést elutasít hibával (503). Jelentsd az alábbi célpontokon a hiányzó igényeket vagy lazíts a követelményeken.",
       "summary": "{{eligible}} a {{total}} célpont közül kap kéréseket.",
-      "otherExcluded": "{{count}} kizárt célpont más szerepkör miatt (routing, guardrail, szemantikai szándék), csak azt a funkcióját veszti el.",
+      "otherExcluded": "{{count}} kizárt célpont más szerepkör miatt („$t(privacy.eligibility.role.routing-llm)”, „$t(privacy.eligibility.role.guardrail)”, „$t(privacy.eligibility.role.semantic-intent)”), csak azt a funkcióját veszti el.",
       "fix": "Fix",
       "declare": "Igények jelentése"
     },

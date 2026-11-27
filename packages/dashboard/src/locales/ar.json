@@ -681,7 +681,7 @@
         "decision-model": {
           "label": "نموذج القرار",
           "description": "يتلقى نموذج القرار الطلب ونتائج جميع السياسات، ويصنّف كل مرشح. إذا لم يتمكن من الإجابة أو كان غير متأكد بما يكفي، فإن الخوارزمية الافتراضية تقوم بالتصنيف بدلاً منه.",
-          "orchestratorDescription": "يتلقى نموذج القرار الطلب وإشارات كل راوتر مرشح (الحالة، المعدل، العدل، الأداء، الميزانية) ويصنّفها. إذا لم يتمكن من الإجابة أو كان غير متأكد بما يكفي، فإن الخوارزمية الافتراضية تقوم بالتصنيف بدلاً منه."
+          "orchestratorDescription": "يتلقى نموذج القرار الطلب وإشارات كل راوتر مرشح (\"$t(common.routingPolicies.labels.health)\"، \"$t(common.routingPolicies.labels.rate-limit)\"، \"$t(common.routingPolicies.labels.fairness)\"، \"$t(common.routingPolicies.labels.performance)\"، \"$t(common.routingPolicies.labels.budget-remaining)\") ويصنّفها. إذا لم يتمكن من الإجابة أو كان غير متأكد بما يكفي، فإن الخوارزمية الافتراضية تقوم بالتصنيف بدلاً منه."
         }
       },
       "fromProfileHint": "معروض من ملف التوجيه المعين. قم بتغييره في صفحة الملف الشخصي.",
@@ -3392,7 +3392,7 @@
         "totalCalls": "إجمالي الطلبات",
         "completionCalls": "طلبات الإكمال",
         "routerCalls": "طلبات الموجّه",
-        "routerCallsHint": "دعوات قرارات سياسة التوجيه (llm، النوايا الدلالية)، وليست الطلبات الموجهة",
+        "routerCallsHint": "دعوات قرارات سياسة التوجيه (\"$t(common.routingPolicies.labels.llm)\"، \"$t(common.routingPolicies.labels.semantic-intent)\")، وليست الطلبات الموجهة",
         "guardrailCalls": "طلبات الحاجز الأمني",
         "blockedCalls": "الطلبات المحظورة",
         "errors": "الأخطاء"
@@ -4298,7 +4298,7 @@
       "blockingTitle": "لا وجهة مؤهلة.",
       "blocking": "بعد الحفظ هكذا، يرفض الراوتر كل طلب بخطأ (503). أعلن عن الادعاءات المفقودة في الوجهات أدناه، أو خفّض المتطلبات.",
       "summary": "{{eligible}} من {{total}} الوجهات تتلقى الطلبات.",
-      "otherExcluded": "{{count}} وجهة/وجهات مستبعدة بدور آخر (التوجيه، الحاجز، النية الدلالية) تفقد فقط تلك الوظيفة.",
+      "otherExcluded": "{{count}} وجهة/وجهات مستبعدة بدور آخر (\"$t(privacy.eligibility.role.routing-llm)\"، \"$t(privacy.eligibility.role.guardrail)\"، \"$t(privacy.eligibility.role.semantic-intent)\") تفقد فقط تلك الوظيفة.",
       "fix": "Fix",
       "declare": "اعلن عن الادعاءات"
     },

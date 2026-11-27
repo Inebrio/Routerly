@@ -681,7 +681,7 @@
         "decision-model": {
           "label": "Модель прийняття рішень",
           "description": "Модель прийняття рішень отримує запит та результати всіх політик і ранжує кожного кандидата. Якщо вона не може відповісти або занадто невпевнена, замість неї застосовується алгоритм за замовчуванням.",
-          "orchestratorDescription": "Модель прийняття рішень отримує запит і сигнали кожного кандидата router (health, rate, fairness, performance, budget) і ранжує їх. Якщо вона не може відповісти або занадто невпевнена, замість неї застосовується алгоритм за замовчуванням."
+          "orchestratorDescription": "Модель прийняття рішень отримує запит і сигнали кожного кандидата router («$t(common.routingPolicies.labels.health)», «$t(common.routingPolicies.labels.rate-limit)», «$t(common.routingPolicies.labels.fairness)», «$t(common.routingPolicies.labels.performance)», «$t(common.routingPolicies.labels.budget-remaining)») і ранжує їх. Якщо вона не може відповісти або занадто невпевнена, замість неї застосовується алгоритм за замовчуванням."
         }
       },
       "fromProfileHint": "Показано відповідно до призначеного профілю маршрутизації. Змініть на сторінці профілю.",
@@ -3392,7 +3392,7 @@
         "totalCalls": "Загальні виклики",
         "completionCalls": "Виклики завершення",
         "routerCalls": "Виклики маршрутизатора",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls («$t(common.routingPolicies.labels.llm)», «$t(common.routingPolicies.labels.semantic-intent)»), not routed requests",
         "guardrailCalls": "Виклики охоронної системи",
         "blockedCalls": "Заблоковані виклики",
         "errors": "Помилки"
@@ -4299,7 +4299,7 @@
       "blockingTitle": "Жодне призначення не є придатним.",
       "blocking": "Збережено так, роутер відмовляє у кожному запиті з помилкою (503). Заявіть відсутні вимоги на призначеннях нижче або послабте вимоги.",
       "summary": "{{eligible}} із {{total}} призначень отримують запити.",
-      "otherExcluded": "{{count}} виключене(их) призначення(нь) з іншою роллю (routing, guardrail, semantic intent) втрачають лише цю функцію.",
+      "otherExcluded": "{{count}} виключене(их) призначення(нь) з іншою роллю («$t(privacy.eligibility.role.routing-llm)», «$t(privacy.eligibility.role.guardrail)», «$t(privacy.eligibility.role.semantic-intent)») втрачають лише цю функцію.",
       "fix": "Fix",
       "declare": "Заявити вимоги"
     },

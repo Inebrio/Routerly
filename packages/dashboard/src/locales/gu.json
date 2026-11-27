@@ -681,7 +681,7 @@
         "decision-model": {
           "label": "નિર્ણય મોડેલ",
           "description": "નિર્ણય મોડેલ વિનંતી અને તમામ નીતિઓના પરિણામો પ્રાપ્ત કરે છે અને દરેક ઉમેદવારનું ક્રમબદ્ધ કરે છે. જો તે જવાબ આપી ના શકે અથવા ખૂબ અનિશ્ચિત હોય તો ડિફૉલ્ટ અલ્ગોરિધમ ક્રમ નક્કી કરશે.",
-          "orchestratorDescription": "નિર્ણય મોડેલ વિનંતી અને દરેક ઉમેદવાર રૂટરના સિંઘનો (હેલ્થ, દર, ન્યાયસંગતતા, પ્રદર્શન, બજેટ) પ્રાપ્ત કરે છે અને તેમને ક્રમબદ્ધ કરે છે. જો તે જવાબ આપી ના શકે અથવા ખૂબ અનિશ્ચિત હોય તો ડિફૉલ્ટ અલ્ગોરિધમ ક્રમ નક્કી કરશે."
+          "orchestratorDescription": "નિર્ણય મોડેલ વિનંતી અને દરેક ઉમેદવાર રૂટરના સિંઘનો (\"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\", \"$t(common.routingPolicies.labels.budget-remaining)\") પ્રાપ્ત કરે છે અને તેમને ક્રમબદ્ધ કરે છે. જો તે જવાબ આપી ના શકે અથવા ખૂબ અનિશ્ચિત હોય તો ડિફૉલ્ટ અલ્ગોરિધમ ક્રમ નક્કી કરશે."
         }
       },
       "fromProfileHint": "આ ફાળવાયેલ રૂટિંગ પ્રોફાઈલ પરથી દર્શાવવામાં આવ્યું છે. પ્રોફાઇલ પૃષ્ઠ પર તેને બદલો.",
@@ -3392,7 +3392,7 @@
         "totalCalls": "કુલ કૉલ્સ",
         "completionCalls": "પૂર્ણતા કૉલ્સ",
         "routerCalls": "રાઉટર કૉલ્સ",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls (\"$t(common.routingPolicies.labels.llm)\", \"$t(common.routingPolicies.labels.semantic-intent)\"), not routed requests",
         "guardrailCalls": "ગાર્ડરેલ કૉલ્સ",
         "blockedCalls": "બ્લોક કરાયું કૉલ્સ",
         "errors": "ભૂલો"
@@ -4299,7 +4299,7 @@
       "blockingTitle": "કોઈ સ્થાન યોગ્ય નથી.",
       "blocking": "આ રીતે સંગ્રહિત, રાઉટર દરેક વિનંતિને ભૂલ (503) સાથે નકારે છે. નીચેના સ્થાનોએ ગुम થયેલ દાવાઓ જાહેર કરો, અથવા જરૂરિયાતો નરમ કરો.",
       "summary": "{{total}} માંથી {{eligible}} સ્થાનોએ વિનંતિઓ પ્રાપ્ત થાય છે.",
-      "otherExcluded": "{{count}} અન્ય ભૂમિકા (રાઉટિંગ, ગાર્ડરેલ, સેમેન્ટિક ઇરનેટ) ધરાવતા સિવાયના \"બહાર રાખેલ\" સ્થાનોએ ફક્ત તે કાર્ય ગુમાવે છે.",
+      "otherExcluded": "{{count}} અન્ય ભૂમિકા (\"$t(privacy.eligibility.role.routing-llm)\", \"$t(privacy.eligibility.role.guardrail)\", \"$t(privacy.eligibility.role.semantic-intent)\") ધરાવતા સિવાયના \"બહાર રાખેલ\" સ્થાનોએ ફક્ત તે કાર્ય ગુમાવે છે.",
       "fix": "Fix",
       "declare": "દાવાઓ જાહેર કરો"
     },

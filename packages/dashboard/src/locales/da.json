@@ -681,7 +681,7 @@
         "decision-model": {
           "label": "Beslutningsmodel",
           "description": "En beslutningsmodel modtager anmodningen og resultaterne fra alle politikker og rangerer hver kandidat. Hvis den ikke kan svare eller er for usikker, anvender standardalgoritmen i stedet rangeringen.",
-          "orchestratorDescription": "En beslutningsmodel modtager anmodningen og signalerne fra hver kandidat-router (sundhed, rate, retfærdighed, ydeevne, budget) og rangerer dem. Hvis den ikke kan svare eller er for usikker, anvender standardalgoritmen i stedet rangeringen."
+          "orchestratorDescription": "En beslutningsmodel modtager anmodningen og signalerne fra hver kandidat-router („$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“, „$t(common.routingPolicies.labels.budget-remaining)“) og rangerer dem. Hvis den ikke kan svare eller er for usikker, anvender standardalgoritmen i stedet rangeringen."
         }
       },
       "fromProfileHint": "Vises fra den tildelte routingprofil. Skift det på profilsiden.",
@@ -3392,7 +3392,7 @@
         "totalCalls": "Opkald i alt",
         "completionCalls": "Completion-opkald",
         "routerCalls": "Router-opkald",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls („$t(common.routingPolicies.labels.llm)“, „$t(common.routingPolicies.labels.semantic-intent)“), not routed requests",
         "guardrailCalls": "Barriere-opkald",
         "blockedCalls": "Blokerede opkald",
         "errors": "Fejl"
@@ -4299,7 +4299,7 @@
       "blockingTitle": "Ingen destination er berettiget.",
       "blocking": "Gemmes sådan, afviser routeren enhver anmodning med en fejl (503). Angiv de manglende krav på destinationerne nedenfor, eller lemp kravene.",
       "summary": "{{eligible}} ud af {{total}} destinationer modtager anmodninger.",
-      "otherExcluded": "{{count}} udelukket(e) destination(er) med en anden rolle (routing, guardrail, semantisk intention) mister kun den funktion.",
+      "otherExcluded": "{{count}} udelukket(e) destination(er) med en anden rolle („$t(privacy.eligibility.role.routing-llm)“, „$t(privacy.eligibility.role.guardrail)“, „$t(privacy.eligibility.role.semantic-intent)“) mister kun den funktion.",
       "fix": "Fix",
       "declare": "Angiv krav"
     },

@@ -681,7 +681,7 @@
         "decision-model": {
           "label": "결정 모델",
           "description": "결정 모델은 요청과 모든 정책의 결과를 받아 각 후보의 순위를 매깁니다. 응답할 수 없거나 불확실성이 너무 높으면 대신 기본 알고리즘이 순위를 매깁니다.",
-          "orchestratorDescription": "결정 모델은 요청과 각 후보 라우터의 신호(상태, 비율, 공정성, 성능, 예산)를 받아 이들을 순위화합니다. 응답할 수 없거나 불확실성이 너무 높으면 대신 기본 알고리즘이 순위를 매깁니다."
+          "orchestratorDescription": "결정 모델은 요청과 각 후보 라우터의 신호(\"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\", \"$t(common.routingPolicies.labels.budget-remaining)\")를 받아 이들을 순위화합니다. 응답할 수 없거나 불확실성이 너무 높으면 대신 기본 알고리즘이 순위를 매깁니다."
         }
       },
       "fromProfileHint": "할당된 라우팅 프로필에서 표시됩니다. 프로필 페이지에서 변경하세요.",
@@ -3392,7 +3392,7 @@
         "totalCalls": "총 호출",
         "completionCalls": "완료 호출",
         "routerCalls": "라우터 호출",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls (\"$t(common.routingPolicies.labels.llm)\", \"$t(common.routingPolicies.labels.semantic-intent)\"), not routed requests",
         "guardrailCalls": "가드레일 호출",
         "blockedCalls": "차단된 호출",
         "errors": "오류"
@@ -4299,7 +4299,7 @@
       "blockingTitle": "적합한 대상이 없습니다.",
       "blocking": "이렇게 저장하면 라우터가 모든 요청을 거부하며 오류(503)를 반환합니다. 아래 대상에 누락된 클레임을 선언하거나 요구 사항을 완화하세요.",
       "summary": "전체 {{total}}개 중 {{eligible}}개 대상이 요청을 수신합니다.",
-      "otherExcluded": "{{count}}개의 다른 역할(라우팅, 가드레일, 의미 의도)만 있는 제외 대상은 해당 기능만 상실합니다.",
+      "otherExcluded": "{{count}}개의 다른 역할(\"$t(privacy.eligibility.role.routing-llm)\", \"$t(privacy.eligibility.role.guardrail)\", \"$t(privacy.eligibility.role.semantic-intent)\")만 있는 제외 대상은 해당 기능만 상실합니다.",
       "fix": "Fix",
       "declare": "클레임 선언"
     },

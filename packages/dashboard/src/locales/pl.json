@@ -681,7 +681,7 @@
         "decision-model": {
           "label": "Model decyzyjny",
           "description": "Model decyzyjny otrzymuje żądanie oraz wyniki wszystkich polityk i ustawia ranking każdego kandydata. Jeśli nie potrafi odpowiedzieć lub jest zbyt niepewny, stosowany jest domyślny algorytm.",
-          "orchestratorDescription": "Model decyzyjny otrzymuje żądanie oraz sygnały każdego kandydującego routera (stan, limit, sprawiedliwość, wydajność, budżet) i ustala ich ranking. Jeśli nie może odpowiedzieć lub jest zbyt niepewny, stosowany jest domyślny algorytm."
+          "orchestratorDescription": "Model decyzyjny otrzymuje żądanie oraz sygnały każdego kandydującego routera („$t(common.routingPolicies.labels.health)”, „$t(common.routingPolicies.labels.rate-limit)”, „$t(common.routingPolicies.labels.fairness)”, „$t(common.routingPolicies.labels.performance)”, „$t(common.routingPolicies.labels.budget-remaining)”) i ustala ich ranking. Jeśli nie może odpowiedzieć lub jest zbyt niepewny, stosowany jest domyślny algorytm."
         }
       },
       "fromProfileHint": "Wyświetlane według przypisanego profilu routingu. Zmień to na stronie profilu.",
@@ -3392,7 +3392,7 @@
         "totalCalls": "Wielkich połączeń",
         "completionCalls": "Wywołania uzupełnienia",
         "routerCalls": "Wywołania routera",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls („$t(common.routingPolicies.labels.llm)”, „$t(common.routingPolicies.labels.semantic-intent)”), not routed requests",
         "guardrailCalls": "Wywołania zabezpieczenia",
         "blockedCalls": "Zablokowane wywołania",
         "errors": "Błędy"
@@ -4299,7 +4299,7 @@
       "blockingTitle": "Żaden cel nie jest kwalifikowany.",
       "blocking": "Zapisane w ten sposób, router odrzuca każde żądanie z błędem (503). Zadeklaruj brakujące uprawnienia na poniższych celach lub złagodź wymagania.",
       "summary": "{{eligible}} z {{total}} celów otrzymuje żądania.",
-      "otherExcluded": "{{count}} wykluczony(a) cel(e) z inną rolą (routing, guardrail, semantic intent) traci(tą) tylko tę funkcję.",
+      "otherExcluded": "{{count}} wykluczony(a) cel(e) z inną rolą („$t(privacy.eligibility.role.routing-llm)”, „$t(privacy.eligibility.role.guardrail)”, „$t(privacy.eligibility.role.semantic-intent)”) traci(tą) tylko tę funkcję.",
       "fix": "Fix",
       "declare": "Zadeklaruj uprawnienia"
     },

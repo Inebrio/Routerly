@@ -681,7 +681,7 @@
         "decision-model": {
           "label": "决策模型",
           "description": "决策模型会接收请求和所有策略的结果，并对每个候选项进行排序。如果它无法给出答案或不够确定，则改用默认算法进行排序。",
-          "orchestratorDescription": "决策模型会接收请求以及每个候选 Router 的信号（健康状况、速率、公平性、性能、预算），并对它们进行排序。如果它无法给出答案或不够确定，则改用默认算法进行排序。"
+          "orchestratorDescription": "决策模型会接收请求以及每个候选 Router 的信号（「$t(common.routingPolicies.labels.health)」、「$t(common.routingPolicies.labels.rate-limit)」、「$t(common.routingPolicies.labels.fairness)」、「$t(common.routingPolicies.labels.performance)」、「$t(common.routingPolicies.labels.budget-remaining)」），并对它们进行排序。如果它无法给出答案或不够确定，则改用默认算法进行排序。"
         }
       },
       "fromProfileHint": "显示来自分配的路由配置文件。请在配置文件页面更改。",
@@ -3392,7 +3392,7 @@
         "totalCalls": "总调用",
         "completionCalls": "完成调用",
         "routerCalls": "路由器调用",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls (「$t(common.routingPolicies.labels.llm)」, 「$t(common.routingPolicies.labels.semantic-intent)」), not routed requests",
         "guardrailCalls": "防护栏调用",
         "blockedCalls": "已阻止调用",
         "errors": "错误"
@@ -4299,7 +4299,7 @@
       "blockingTitle": "没有符合条件的目的地。",
       "blocking": "如此保存后，路由器会以错误（503）拒绝所有请求。请在下方目的地声明缺失的声明，或放宽要求。",
       "summary": "{{eligible}} / {{total}} 个目的地接收请求。",
-      "otherExcluded": "{{count}} 个具有其他角色（路由、护栏、语义意图）的被排除目的地仅失去该功能。",
+      "otherExcluded": "{{count}} 个具有其他角色（「$t(privacy.eligibility.role.routing-llm)」、「$t(privacy.eligibility.role.guardrail)」、「$t(privacy.eligibility.role.semantic-intent)」）的被排除目的地仅失去该功能。",
       "fix": "Fix",
       "declare": "声明声明项"
     },

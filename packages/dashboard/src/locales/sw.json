@@ -681,7 +681,7 @@
         "decision-model": {
           "label": "Mfano wa maamuzi",
           "description": "Mfano wa maamuzi hupokea ombi na matokeo ya sera zote, na hupanga wagombea wote. Ikiwa haiwezi kujibu au haijui vya kutosha, algoritimu ya chaguo-msingi ndiyo inayopanga badala yake.",
-          "orchestratorDescription": "Mfano wa maamuzi hupokea ombi na ishara za kila Router mgombea (afya, kiwango, usawa, utendaji, bajeti) na huwapa vipaumbele. Ikiwa haiwezi kujibu au haijui vya kutosha, algoritimu ya chaguo-msingi ndiyo inayopanga badala yake."
+          "orchestratorDescription": "Mfano wa maamuzi hupokea ombi na ishara za kila Router mgombea (\"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\", \"$t(common.routingPolicies.labels.budget-remaining)\") na huwapa vipaumbele. Ikiwa haiwezi kujibu au haijui vya kutosha, algoritimu ya chaguo-msingi ndiyo inayopanga badala yake."
         }
       },
       "fromProfileHint": "Inavyoonyeshwa kutoka kwenye wasifu wa routi uliopo. Badilisha kwenye ukurasa wa wasifu.",
@@ -3392,7 +3392,7 @@
         "totalCalls": "Simu za Jumla",
         "completionCalls": "Simu za Kamatafu",
         "routerCalls": "Simu za Njia",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls (\"$t(common.routingPolicies.labels.llm)\", \"$t(common.routingPolicies.labels.semantic-intent)\"), not routed requests",
         "guardrailCalls": "Simu za Ngiti",
         "blockedCalls": "Simu za Imedhibitiwa",
         "errors": "Hitilafu"
@@ -4299,7 +4299,7 @@
       "blockingTitle": "Hakuna eneo linalofaa.",
       "blocking": "Kuhifadhi hivi, router inakataa kila ombi kwa kosa (503). Taja madai yaliyokosekana kwenye maeneo ya chini, au punguza mahitaji.",
       "summary": "Maeneo {{eligible}} kati ya {{total}} yanapokea maombi.",
-      "otherExcluded": "Maeneo {{count}} yaliyotengwa yenye jukumu jingine (routing, guardrail, semantic intent) hupoteza kazi hiyo pekee.",
+      "otherExcluded": "Maeneo {{count}} yaliyotengwa yenye jukumu jingine (\"$t(privacy.eligibility.role.routing-llm)\", \"$t(privacy.eligibility.role.guardrail)\", \"$t(privacy.eligibility.role.semantic-intent)\") hupoteza kazi hiyo pekee.",
       "fix": "Fix",
       "declare": "Taja madai"
     },

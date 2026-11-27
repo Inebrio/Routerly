@@ -203,6 +203,29 @@ describe('ROUT-918 policy names in sentence case', () => {
       expect(t('privacy.eligibility.role.semantic-intent'), code).toBe(t('common.routingPolicies.labels.semantic-intent'));
     }
   });
+  it('every locale: sentences that list policies or roles name them from their keys', () => {
+    const P = 'common.routingPolicies.labels.';
+    const R = 'privacy.eligibility.role.';
+    const lists: Record<string, string[]> = {
+      'common.rankingAlgorithm.options.decision-model.orchestratorDescription': ['health', 'rate-limit', 'fairness', 'performance', 'budget-remaining'].map(x => P + x),
+      'usage.page.stats.routerCallsHint': [P + 'llm', P + 'semantic-intent'],
+      'privacy.eligibility.otherExcluded': [R + 'routing-llm', R + 'guardrail', R + 'semantic-intent'],
+    };
+    for (const file of readdirSync(join(__dirname, 'locales')).filter(f => f.endsWith('.json'))) {
+      const code = file.replace(/\.json$/, '');
+      const raw = JSON.parse(readFileSync(join(__dirname, 'locales', file), 'utf-8'));
+      const t = i18n.getFixedT(code);
+      for (const [key, refs] of Object.entries(lists)) {
+        const rawText = key.split('.').reduce((o, k) => o?.[k], raw) as string;
+        const text = t(key, { count: 2 });
+        expect(text, `${code} ${key}`).not.toContain('$t(');
+        for (const ref of refs) {
+          expect(rawText, `${code} ${key} ${ref}`).toContain(`$t(${ref})`);
+          expect(text, `${code} ${key} ${ref}`).toContain(t(ref));
+        }
+      }
+    }
+  });
   it('every locale: the orchestrator hint names all five orchestrator policies from their keys, and the compactor error names its policy', () => {
     const types = ['health', 'rate-limit', 'fairness', 'performance', 'budget-remaining'];
     for (const file of readdirSync(join(__dirname, 'locales')).filter(f => f.endsWith('.json'))) {

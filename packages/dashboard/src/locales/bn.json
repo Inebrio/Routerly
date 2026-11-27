@@ -681,7 +681,7 @@
         "decision-model": {
           "label": "সিদ্ধান্ত মডেল",
           "description": "একটি সিদ্ধান্ত মডেল অনুরোধ এবং সব নীতির ফলাফলগুলি গ্রহণ করে এবং প্রতিটি প্রার্থীকে র‍্যাংক করে। যদি এটি উত্তর দিতে না পারে বা খুব অনিশ্চিত থাকে, তাহলে ডিফল্ট অ্যালগরিদমটি র‍্যাংক করে।",
-          "orchestratorDescription": "একটি সিদ্ধান্ত মডেল অনুরোধ এবং প্রতিটি প্রার্থী রাউটার-এর সিগন্যাল (স্বাস্থ্য, হার, ন্যায্যতা, কার্যক্ষমতা, বাজেট) গ্রহণ করে এবং তাদের র‍্যাংক করে। যদি এটি উত্তর দিতে না পারে বা খুব অনিশ্চিত থাকে, তাহলে ডিফল্ট অ্যালগরিদমটি র‍্যাংক করে।"
+          "orchestratorDescription": "একটি সিদ্ধান্ত মডেল অনুরোধ এবং প্রতিটি প্রার্থী রাউটার-এর সিগন্যাল (\"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\", \"$t(common.routingPolicies.labels.budget-remaining)\") গ্রহণ করে এবং তাদের র‍্যাংক করে। যদি এটি উত্তর দিতে না পারে বা খুব অনিশ্চিত থাকে, তাহলে ডিফল্ট অ্যালগরিদমটি র‍্যাংক করে।"
         }
       },
       "fromProfileHint": "নির্ধারিত রাউটিং প্রোফাইল থেকে দেখানো হয়েছে। প্রোফাইল পৃষ্ঠায় এটি পরিবর্তন করুন।",
@@ -3392,7 +3392,7 @@
         "totalCalls": "মোট কল",
         "completionCalls": "সমাপ্তি কল",
         "routerCalls": "রাউটার কল",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls (\"$t(common.routingPolicies.labels.llm)\", \"$t(common.routingPolicies.labels.semantic-intent)\"), not routed requests",
         "guardrailCalls": "গার্ডরেইল কল",
         "blockedCalls": "ব্লক করা কল",
         "errors": "ত্রুটি"
@@ -4299,7 +4299,7 @@
       "blockingTitle": "কোন ডেস্টিনেশন যোগ্য নয়।",
       "blocking": "এইরকম সংরক্ষিত, router প্রতিটি অনুরোধকে একটি ত্রুটি (503) সহ প্রত্যাখ্যান করে। নিচের ডেস্টিনেশনগুলিতে অনুপস্থিত দাবি ঘোষণা করুন, অথবা চাহিদাগুলো শিথিল করুন।",
       "summary": "{{total}} ডেস্টিনেশনের মধ্যে {{eligible}} অনুরোধ পায়।",
-      "otherExcluded": "{{count}}টি অন্যান্য ভূমিকা (routing, guardrail, semantic intent) সহ বাদ দেওয়া ডেস্টিনেশন শুধুমাত্র ওই ফাংশন হারায়।",
+      "otherExcluded": "{{count}}টি অন্যান্য ভূমিকা (\"$t(privacy.eligibility.role.routing-llm)\", \"$t(privacy.eligibility.role.guardrail)\", \"$t(privacy.eligibility.role.semantic-intent)\") সহ বাদ দেওয়া ডেস্টিনেশন শুধুমাত্র ওই ফাংশন হারায়।",
       "fix": "Fix",
       "declare": "দাবি ঘোষণা করুন"
     },

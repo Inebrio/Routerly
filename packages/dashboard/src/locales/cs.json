@@ -681,7 +681,7 @@
         "decision-model": {
           "label": "Rozhodovací model",
           "description": "Rozhodovací model obdrží požadavek a výsledky všech politik a seřadí všechny kandidáty. Pokud nemůže odpovědět nebo je příliš nejistý, použije se místo něj výchozí algoritmus.",
-          "orchestratorDescription": "Rozhodovací model obdrží požadavek a signály každého kandidátského routeru (health, rate, fairness, performance, budget) a seřadí je. Pokud nemůže odpovědět nebo je příliš nejistý, použije se místo něj výchozí algoritmus."
+          "orchestratorDescription": "Rozhodovací model obdrží požadavek a signály každého kandidátského routeru („$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“, „$t(common.routingPolicies.labels.budget-remaining)“) a seřadí je. Pokud nemůže odpovědět nebo je příliš nejistý, použije se místo něj výchozí algoritmus."
         }
       },
       "fromProfileHint": "Zobrazeno z přiřazeného směrovacího profilu. Změňte to na stránce profilu.",
@@ -3392,7 +3392,7 @@
         "totalCalls": "Celkem volání",
         "completionCalls": "Volání dokončení",
         "routerCalls": "Volání routeru",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls („$t(common.routingPolicies.labels.llm)“, „$t(common.routingPolicies.labels.semantic-intent)“), not routed requests",
         "guardrailCalls": "Volání ochranných mechanismů",
         "blockedCalls": "Blokovaná volání",
         "errors": "Chyby"
@@ -4299,7 +4299,7 @@
       "blockingTitle": "Žádný cíl není způsobilý.",
       "blocking": "Uloženo takto, router odmítá každý požadavek s chybou (503). Deklarujte chybějící nároky v cílech níže nebo uvolněte požadavky.",
       "summary": "{{eligible}} z {{total}} cílů přijímá požadavky.",
-      "otherExcluded": "{{count}} vyloučený(é) cíl(e) s jinou rolí (routing, guardrail, semantic intent) pouze ztrácí tuto funkci.",
+      "otherExcluded": "{{count}} vyloučený(é) cíl(e) s jinou rolí („$t(privacy.eligibility.role.routing-llm)“, „$t(privacy.eligibility.role.guardrail)“, „$t(privacy.eligibility.role.semantic-intent)“) pouze ztrácí tuto funkci.",
       "fix": "Fix",
       "declare": "Deklarovat nároky"
     },

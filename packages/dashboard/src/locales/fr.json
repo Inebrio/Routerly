@@ -681,7 +681,7 @@
         "decision-model": {
           "label": "Modèle de décision",
           "description": "Un modèle de décision reçoit la requête et les résultats de toutes les politiques, et classe chaque candidat. S'il ne peut pas répondre ou s'il est trop incertain, l'algorithme par défaut effectue le classement.",
-          "orchestratorDescription": "Un modèle de décision reçoit la requête et les signaux de chaque routeur candidat (santé, taux, équité, performance, budget) et les classe. S'il ne peut pas répondre ou s'il est trop incertain, l'algorithme par défaut effectue le classement."
+          "orchestratorDescription": "Un modèle de décision reçoit la requête et les signaux de chaque routeur candidat (« $t(common.routingPolicies.labels.health) », « $t(common.routingPolicies.labels.rate-limit) », « $t(common.routingPolicies.labels.fairness) », « $t(common.routingPolicies.labels.performance) », « $t(common.routingPolicies.labels.budget-remaining) ») et les classe. S'il ne peut pas répondre ou s'il est trop incertain, l'algorithme par défaut effectue le classement."
         }
       },
       "fromProfileHint": "Affiché d’après le profil de routage assigné. Modifiez-le sur la page du profil.",
@@ -3392,7 +3392,7 @@
         "totalCalls": "Appels totaux",
         "completionCalls": "Appels de complétion",
         "routerCalls": "Appels du routeur",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls (« $t(common.routingPolicies.labels.llm) », « $t(common.routingPolicies.labels.semantic-intent) »), not routed requests",
         "guardrailCalls": "Appels de garde-fou",
         "blockedCalls": "Appels bloqués",
         "errors": "Erreurs"
@@ -4299,7 +4299,7 @@
       "blockingTitle": "Aucune destination n’est éligible.",
       "blocking": "Enregistré ainsi, le routeur refuse chaque requête avec une erreur (503). Déclarez les claims manquants sur les destinations ci-dessous, ou assouplissez les exigences.",
       "summary": "{{eligible}} sur {{total}} destinations reçoivent des requêtes.",
-      "otherExcluded": "{{count}} destination(s) exclue(s) avec un autre rôle (routing, guardrail, semantic intent) perdent seulement cette fonction.",
+      "otherExcluded": "{{count}} destination(s) exclue(s) avec un autre rôle (« $t(privacy.eligibility.role.routing-llm) », « $t(privacy.eligibility.role.guardrail) », « $t(privacy.eligibility.role.semantic-intent) ») perdent seulement cette fonction.",
       "fix": "Fix",
       "declare": "Déclarer les claims"
     },

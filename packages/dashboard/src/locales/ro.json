@@ -681,7 +681,7 @@
         "decision-model": {
           "label": "Model de decizie",
           "description": "Un model de decizie primește cererea și rezultatele tuturor politicilor și ordonează candidații. Dacă nu poate răspunde sau este prea nesigur, algoritmul implicit efectuează ordonarea.",
-          "orchestratorDescription": "Un model de decizie primește cererea și semnalele fiecărui router candidat (stare de sănătate, rată, echitate, performanță, buget) și îi ordonează. Dacă nu poate răspunde sau este prea nesigur, algoritmul implicit efectuează ordonarea."
+          "orchestratorDescription": "Un model de decizie primește cererea și semnalele fiecărui router candidat („$t(common.routingPolicies.labels.health)”, „$t(common.routingPolicies.labels.rate-limit)”, „$t(common.routingPolicies.labels.fairness)”, „$t(common.routingPolicies.labels.performance)”, „$t(common.routingPolicies.labels.budget-remaining)”) și îi ordonează. Dacă nu poate răspunde sau este prea nesigur, algoritmul implicit efectuează ordonarea."
         }
       },
       "fromProfileHint": "Afișat din profilul de rutare asignat. Modifică-l pe pagina profilului.",
@@ -3392,7 +3392,7 @@
         "totalCalls": "Apeluri totale",
         "completionCalls": "Apeluri completare",
         "routerCalls": "Apeluri router",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls („$t(common.routingPolicies.labels.llm)”, „$t(common.routingPolicies.labels.semantic-intent)”), not routed requests",
         "guardrailCalls": "Apeluri protecție",
         "blockedCalls": "Apeluri blocate",
         "errors": "Erori"
@@ -4299,7 +4299,7 @@
       "blockingTitle": "Nicio destinație nu este eligibilă.",
       "blocking": "Salvat astfel, routerul refuză fiecare cerere cu o eroare (503). Declară revendicările lipsă pentru destinațiile de mai jos sau relaxează cerințele.",
       "summary": "{{eligible}} din {{total}} destinații primesc cereri.",
-      "otherExcluded": "{{count}} destinație(i) excluse cu alt rol (routing, guardrail, semantic intent) pierd doar acea funcție.",
+      "otherExcluded": "{{count}} destinație(i) excluse cu alt rol („$t(privacy.eligibility.role.routing-llm)”, „$t(privacy.eligibility.role.guardrail)”, „$t(privacy.eligibility.role.semantic-intent)”) pierd doar acea funcție.",
       "fix": "Fix",
       "declare": "Declară revendicările"
     },

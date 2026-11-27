@@ -681,7 +681,7 @@
         "decision-model": {
           "label": "Model keputusan",
           "description": "Sebuah model keputusan menerima permintaan dan hasil dari semua kebijakan, lalu memberi peringkat setiap kandidat. Jika tidak dapat menjawab atau terlalu ragu, algoritme default yang akan memberi peringkat.",
-          "orchestratorDescription": "Sebuah model keputusan menerima permintaan dan sinyal dari setiap router kandidat (health, rate, fairness, performance, budget) dan memberi peringkat mereka. Jika tidak dapat menjawab atau terlalu ragu, algoritme default yang akan memberi peringkat."
+          "orchestratorDescription": "Sebuah model keputusan menerima permintaan dan sinyal dari setiap router kandidat („$t(common.routingPolicies.labels.health)”, „$t(common.routingPolicies.labels.rate-limit)”, „$t(common.routingPolicies.labels.fairness)”, „$t(common.routingPolicies.labels.performance)”, „$t(common.routingPolicies.labels.budget-remaining)”) dan memberi peringkat mereka. Jika tidak dapat menjawab atau terlalu ragu, algoritme default yang akan memberi peringkat."
         }
       },
       "fromProfileHint": "Ditampilkan dari profil routing yang ditetapkan. Ubah di halaman profil.",
@@ -3392,7 +3392,7 @@
         "totalCalls": "Total Panggilan",
         "completionCalls": "Panggilan Penyelesaian",
         "routerCalls": "Panggilan Router",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls („$t(common.routingPolicies.labels.llm)”, „$t(common.routingPolicies.labels.semantic-intent)”), not routed requests",
         "guardrailCalls": "Panggilan Penjaga",
         "blockedCalls": "Panggilan Diblokir",
         "errors": "Kesalahan"
@@ -4299,7 +4299,7 @@
       "blockingTitle": "Tidak ada tujuan yang memenuhi syarat.",
       "blocking": "Disimpan seperti ini, router menolak setiap permintaan dengan kesalahan (503). Nyatakan klaim yang hilang pada tujuan di bawah, atau longgarkan persyaratannya.",
       "summary": "{{eligible}} dari {{total}} tujuan menerima permintaan.",
-      "otherExcluded": "{{count}} tujuan dikecualikan dengan peran lain (routing, guardrail, semantic intent) hanya kehilangan fungsi tersebut.",
+      "otherExcluded": "{{count}} tujuan dikecualikan dengan peran lain („$t(privacy.eligibility.role.routing-llm)”, „$t(privacy.eligibility.role.guardrail)”, „$t(privacy.eligibility.role.semantic-intent)”) hanya kehilangan fungsi tersebut.",
       "fix": "Fix",
       "declare": "Nyatakan klaim"
     },
