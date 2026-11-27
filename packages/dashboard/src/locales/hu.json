@@ -225,18 +225,18 @@
       "addIntentPlaceholder": "Adjon hozzá egy szándékot és nyomja meg az Enter billentyűt…",
       "addPolicyPlaceholder": "Szabályzat hozzáadása...",
       "labels": {
-        "llm": "AI Útválasztási Szabályzat",
-        "rate-limit": "Sebességkorlát Szabályzat",
-        "budget-remaining": "Maradék Költségvetés Szabályzat",
+        "llm": "AI útválasztási szabályzat",
+        "rate-limit": "Sebességkorlát szabályzat",
+        "budget-remaining": "Maradék költségvetés szabályzat",
         "window-pacing": "Ablak tempópolitika",
-        "semantic-intent": "Szemantikai Szándék Szabályzat",
-        "health": "Egészség Szabályzat",
-        "context": "Kontextus Szabályzat",
-        "capability": "Képesség Szabályzat",
-        "performance": "Teljesítmény Szabályzat",
-        "fairness": "Méltányosság Szabályzat",
-        "cheapest": "Legolcsóbb Szabályzat",
-        "model-preference": "Modell Preferencia Szabályzat",
+        "semantic-intent": "Szemantikai szándék szabályzat",
+        "health": "Egészség szabályzat",
+        "context": "Kontextus szabályzat",
+        "capability": "Képesség szabályzat",
+        "performance": "Teljesítmény szabályzat",
+        "fairness": "Méltányosság szabályzat",
+        "cheapest": "Legolcsóbb szabályzat",
+        "model-preference": "Modell preferencia szabályzat",
         "quota-first": "Quota-first szabály",
         "decision": "Döntési szabályzat",
         "quota-reserve": "Kvóta tartalék politika"
@@ -513,16 +513,6 @@
         "routerOverhead": "Útválasztó terhelés",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "AI Útválasztás",
-        "rateLimit": "Sebességkorlát",
-        "budgetRemaining": "Maradék Költségvetés",
-        "windowPacing": "Ablak tempó",
-        "semanticIntent": "Szemantikai Szándék",
-        "modelPreference": "Modell Preferencia",
-        "quotaFirst": "Először a keret",
-        "quotaReserve": "Kvóta tartalék"
-      },
       "systemPrompt": "rendszer üzenete",
       "responseText": "válasz szövege",
       "responseJson": "válasz JSON",
@@ -665,7 +655,6 @@
         "window": "ablak",
         "noData": "Nincs kvótaadat",
         "reserve": "Tartalék",
-        "title": "Kvóta-tartalék",
         "source": "Forrás",
         "extraCost": "Extra költség 1M tokenenként",
         "kept": "megtartott",
@@ -692,7 +681,7 @@
         "decision-model": {
           "label": "Döntési modell",
           "description": "Egy döntési modell megkapja a kérést és az összes irányelv eredményét, és rangsorolja az összes jelöltet. Ha nem tud válaszolni, vagy túl bizonytalan, az alapértelmezett algoritmus végzi helyette a rangsorolást.",
-          "orchestratorDescription": "Egy döntési modell megkapja a kérést és minden jelölt Router jeleit (állapot, sebesség, méltányosság, teljesítmény, költségvetés), majd rangsorolja őket. Ha nem tud válaszolni, vagy túl bizonytalan, az alapértelmezett algoritmus végzi helyette a rangsorolást."
+          "orchestratorDescription": "Egy döntési modell megkapja a kérést és minden jelölt Router jeleit („$t(common.routingPolicies.labels.health)”, „$t(common.routingPolicies.labels.rate-limit)”, „$t(common.routingPolicies.labels.fairness)”, „$t(common.routingPolicies.labels.performance)”, „$t(common.routingPolicies.labels.budget-remaining)”), majd rangsorolja őket. Ha nem tud válaszolni, vagy túl bizonytalan, az alapértelmezett algoritmus végzi helyette a rangsorolást."
         }
       },
       "fromProfileHint": "A hozzárendelt útválasztási profilból jelenik meg. Változtasd meg a profil oldalán.",
@@ -1919,7 +1908,7 @@
         "createRouter": "Útválasztó Létrehozása",
         "createOrchestrator": "Orchestrator létrehozása",
         "createPassthrough": "Passthrough létrehozása",
-        "quotaPriorityHint": "A prioritásos router a Kvóta tartalék politika tartaléka alatt is tovább használja a kvótás modellt; a tartalék alatt a többi router először a pay-per-use modelleket próbálja. Csak akkor számít, ha a router ezt a politikát használja.",
+        "quotaPriorityHint": "A prioritásos router a „$t(common.routingPolicies.labels.quota-reserve)” tartaléka alatt is tovább használja a kvótás modellt; a tartalék alatt a többi router először a pay-per-use modelleket próbálja. Csak akkor számít, ha a router ezt a politikát használja.",
         "quotaPriority": "Kvóta prioritás",
         "quotaPriorityToggle": "Prioritás router a kvótához"
       }
@@ -1929,7 +1918,7 @@
       "candidateRouters": "Jelölt Útválasztók",
       "candidateRoutersHint": "Az útválasztók, amelyeket ez az Orcesztrálás a kéréseket. A súly befolyásolja, milyen gyakran választódik ki minden jelölt; csak az neve, azonosítója, súlya és opcionális jelölt-specifikus korlátjai jelennek meg itt.",
       "routingPolicies": "Útválasztási szabályzatok",
-      "routingPoliciesHint": "Az Orchestrator minden jelölt Routert egészként értékel, így csak az egészség-, sebesség- és méltányossági szabályzatok vonatkoznak itt. A többi szabályzat-típus az útválasztó saját modelljei közül választ, melyekkel az Orchestrator nem rendelkezik.",
+      "routingPoliciesHint": "Az orchestrator minden jelölt routert egészként pontoz, ezért itt csak ezek a szabályzatok érvényesek: „$t(common.routingPolicies.labels.health)”, „$t(common.routingPolicies.labels.rate-limit)”, „$t(common.routingPolicies.labels.fairness)”, „$t(common.routingPolicies.labels.performance)” és „$t(common.routingPolicies.labels.budget-remaining)”. A többi szabályzattípus a router saját modelljei közül választ, amelyek az orchestratornak nincsenek.",
       "router": "Útválasztó",
       "selectRouter": "Útválasztó kiválasztása",
       "weight": "Súly",
@@ -2312,7 +2301,7 @@
         "loadFailed": "Modellek betöltése sikertelen",
         "saveFailed": "Hiba a kompaktor mentésekor",
         "targetRange": "A célértéknek 10 és 100 közötti egész számnak kell lennie.",
-        "summaryModelRequired": "Válassz összefoglaló modellt: engedélyezve van az LLM összefoglaló szabályzat."
+        "summaryModelRequired": "Válasszon összefoglaló modellt: a „$t(routers.compactor.policy.llm-summary.label)” szabályzat be van kapcsolva."
       },
       "modeHints": {
         "never": "A szabályzatok soha nem futnak.",
@@ -2551,7 +2540,7 @@
           "origin_measured": "Routerly által mért"
         },
         "freeWindow": "Ingyenes keret ablaka",
-        "freeWindowHint": "A kapcsolat ingyenes keretet tartalmazó ablaka, amelyet a quota-first szabály olvas. Üres = nincs ingyenes keret.",
+        "freeWindowHint": "A kapcsolat ingyenes keretet tartalmazó ablaka, amelyet a „$t(common.routingPolicies.labels.quota-first)” politika olvas. Üres = nincs ingyenes keret.",
         "freeWindowNone": "Nincs"
       }
     },
@@ -3403,7 +3392,7 @@
         "totalCalls": "Összes Hívás",
         "completionCalls": "Befejezési Hívások",
         "routerCalls": "Útválasztó Hívások",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls („$t(common.routingPolicies.labels.llm)”, „$t(common.routingPolicies.labels.semantic-intent)”), not routed requests",
         "guardrailCalls": "Örtorny Hívások",
         "blockedCalls": "Letiltott Hívások",
         "errors": "Hibák"
@@ -3939,7 +3928,7 @@
           },
           "retry-after-cooldown": {
             "label": "Ismétlés hűtési idő után",
-            "description": "Várjon 2 másodpercet, majd próbálja ugyanazt a modellt újra, legfeljebb kétszer kérésenként, majd lépjen a következő modellre. A health policy által hűtési időre helyezett modelleket nem próbálja újra."
+            "description": "Várjon 2 másodpercet, majd próbálja ugyanazt a modellt újra, legfeljebb kétszer kérésenként, majd lépjen a következő modellre. A „$t(common.routingPolicies.labels.health)” politika által hűtési időre helyezett modelleket nem próbálja újra."
           },
           "abort": {
             "label": "Abort",
@@ -4300,9 +4289,9 @@
         "candidate": "Jelölt",
         "routing-llm": "Routing LLM",
         "guardrail": "Védősín",
-        "semantic-intent": "Szemantikai szándék",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Hívás konfiguráció",
-        "decision-policy": "Döntési szabályzat",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Rangsorolás döntési modellel"
       },
       "passthrough": "Passthrough továbbítás akkor sem jogosult, ha adatvédelmi követelmények aktívak: az ügyfél saját hitelesítő adatait használja, így a Routerly nem ismeri a terveit, régióját vagy megtartását. Csak ennek a routernek a saját modelljei jogosultak.",
@@ -4310,7 +4299,7 @@
       "blockingTitle": "Egyetlen célpont sem jogosult.",
       "blocking": "Így mentve a router minden kérést elutasít hibával (503). Jelentsd az alábbi célpontokon a hiányzó igényeket vagy lazíts a követelményeken.",
       "summary": "{{eligible}} a {{total}} célpont közül kap kéréseket.",
-      "otherExcluded": "{{count}} kizárt célpont más szerepkör miatt (routing, guardrail, szemantikai szándék), csak azt a funkcióját veszti el.",
+      "otherExcluded": "{{count}} kizárt célpont más szerepkör miatt („$t(privacy.eligibility.role.routing-llm)”, „$t(privacy.eligibility.role.guardrail)”, „$t(privacy.eligibility.role.semantic-intent)”), csak azt a funkcióját veszti el.",
       "fix": "Fix",
       "declare": "Igények jelentése"
     },

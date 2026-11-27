@@ -513,16 +513,6 @@
         "routerOverhead": "Router overhead",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "AI मार्गनिर्देशन",
-        "rateLimit": "दर मर्यादा",
-        "budgetRemaining": "बजेट शेष",
-        "windowPacing": "विंडो पेसिंग",
-        "semanticIntent": "सिमांटिक उद्देश",
-        "modelPreference": "मॉडेल प्राधान्य",
-        "quotaFirst": "आधी कोटा",
-        "quotaReserve": "कोटा राखीव"
-      },
       "systemPrompt": "सिस्टम प्रॉम्प्ट",
       "responseText": "प्रतिक्रिया मजकूर",
       "responseJson": "response JSON",
@@ -665,7 +655,6 @@
         "window": "विंडो",
         "noData": "कोटा डेटा उपलब्ध नाही",
         "reserve": "राखीव",
-        "title": "कोटा राखीव",
         "source": "स्त्रोत",
         "extraCost": "प्रत्येक 1M टोकनसाठी अतिरिक्त खर्च",
         "kept": "ठेवले",
@@ -692,7 +681,7 @@
         "decision-model": {
           "label": "निर्णय मॉडेल",
           "description": "एक निर्णय मॉडेल विनंती आणि सर्व पॉलिसींचे निकाल प्राप्त करते आणि प्रत्येक उमेदवाराचे क्रम ठरवते. जर ते उत्तर देऊ शकत नसेल किंवा खूप अनिश्चित असेल, तर डीफॉल्ट अल्गोरिदम त्याऐवजी क्रम ठरवतो.",
-          "orchestratorDescription": "एक निर्णय मॉडेल विनंती आणि प्रत्येक उमेदवार Router चे संकेत (health, rate, fairness, performance, budget) प्राप्त करते आणि त्यांना क्रमित करते. जर ते उत्तर देऊ शकत नसेल किंवा खूप अनिश्चित असेल, तर डीफॉल्ट अल्गोरिदम त्याऐवजी क्रम ठरवतो."
+          "orchestratorDescription": "एक निर्णय मॉडेल विनंती आणि प्रत्येक उमेदवार Router चे संकेत (\"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\", \"$t(common.routingPolicies.labels.budget-remaining)\") प्राप्त करते आणि त्यांना क्रमित करते. जर ते उत्तर देऊ शकत नसेल किंवा खूप अनिश्चित असेल, तर डीफॉल्ट अल्गोरिदम त्याऐवजी क्रम ठरवतो."
         }
       },
       "fromProfileHint": "नियुक्त राउटिंग प्रोफाईलमधून दाखवलेले. प्रोफाईल पानावर बदल करा.",
@@ -1919,7 +1908,7 @@
         "createRouter": "Create Router",
         "createOrchestrator": "ऑर्केस्ट्रेटर तयार करा",
         "createPassthrough": "पास-थ्रू तयार करा",
-        "quotaPriorityHint": "प्राधान्य router कोटा राखीव धोरणाच्या राखीवच्या खालीही कोटा-आधारित मॉडेल वापरत राहतो; राखीवच्या खाली इतर router आधी pay-per-use मॉडेल वापरून पाहतात. router ते धोरण वापरतो तेव्हाच याला महत्त्व असते.",
+        "quotaPriorityHint": "प्राधान्य router \"$t(common.routingPolicies.labels.quota-reserve)\" च्या राखीवच्या खालीही कोटा-आधारित मॉडेल वापरत राहतो; राखीवच्या खाली इतर router आधी pay-per-use मॉडेल वापरून पाहतात. router ते धोरण वापरतो तेव्हाच याला महत्त्व असते.",
         "quotaPriority": "कोटा प्राधान्य",
         "quotaPriorityToggle": "कोटा साठी प्राधान्य router"
       }
@@ -1929,7 +1918,7 @@
       "candidateRouters": "उमेदवार राउटर",
       "candidateRoutersHint": "राउटर हे आयोजक विनंती पुढे पाठवतो. वजन प्रभावित करतो किती वेळा प्रत्येक उमेदवार निवडला जातो; फक्त त्याचे नाव, id, वजन आणि वैकल्पिक प्रति-उमेदवार मर्यादा दर्शविले जातात.",
       "routingPolicies": "रूटिंग धोरणा",
-      "routingPoliciesHint": "एक ऑर्केस्ट्रेटर प्रत्येक उमेदवार राउटरला संपूर्ण म्हणून स्कोर करतो, त्यामुळे येथे केवळ आरोग्य, दर मर्यादा आणि न्याय धोरणा लागू होतात. इतर नीती प्रकार राउटरचे स्वतःचे मॉडेल निवडतात, जे ऑर्केस्ट्रेटरकडे नाहीत.",
+      "routingPoliciesHint": "ऑर्केस्ट्रेटर प्रत्येक उमेदवार router ला संपूर्णपणे गुण देतो, म्हणून येथे फक्त ही धोरणे लागू होतात: \"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\" आणि \"$t(common.routingPolicies.labels.budget-remaining)\". इतर धोरण प्रकार router च्या स्वतःच्या मॉडेलमधून निवडतात, जी ऑर्केस्ट्रेटरकडे नसतात.",
       "router": "Router",
       "selectRouter": "राउटर निवडा",
       "weight": "Weight",
@@ -2312,7 +2301,7 @@
         "loadFailed": "मॉडेल लोड करण्यात अयशस्वी",
         "saveFailed": "Compactor जतन करण्यात त्रुटी",
         "targetRange": "लक्ष्य 10 ते 100 दरम्यानचा पूर्णांक असणे आवश्यक आहे.",
-        "summaryModelRequired": "सारांश मॉडेल निवडा: LLM सारांश धोरण सक्षम आहे."
+        "summaryModelRequired": "सारांश मॉडेल निवडा: \"$t(routers.compactor.policy.llm-summary.label)\" धोरण सुरू आहे."
       },
       "modeHints": {
         "never": "धोरणे कधीही चालत नाहीत.",
@@ -2551,7 +2540,7 @@
           "origin_measured": "Routerly ने मोजले"
         },
         "freeWindow": "मोफत कोट्याची विंडो",
-        "freeWindowHint": "या कनेक्शनची ती विंडो ज्यात मोफत कोटा आहे, quota-first धोरण ती वाचते. रिकामे = मोफत कोटा नाही.",
+        "freeWindowHint": "या कनेक्शनची ती विंडो ज्यात मोफत कोटा आहे, \"$t(common.routingPolicies.labels.quota-first)\" धोरण ती वाचते. रिकामे = मोफत कोटा नाही.",
         "freeWindowNone": "काहीही नाही"
       }
     },
@@ -3403,7 +3392,7 @@
         "totalCalls": "एकूण कॉल्स",
         "completionCalls": "पूर्णता कॉल्स",
         "routerCalls": "Router Calls",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls (\"$t(common.routingPolicies.labels.llm)\", \"$t(common.routingPolicies.labels.semantic-intent)\"), not routed requests",
         "guardrailCalls": "गार्डरेल कॉल्स",
         "blockedCalls": "अवरोधित कॉल्स",
         "errors": "Errors"
@@ -3939,7 +3928,7 @@
           },
           "retry-after-cooldown": {
             "label": "कूलडाउन नंतर पुन्हा प्रयत्न करा",
-            "description": "2 सेकंद थांबा आणि त्याच मॉडेलन पुन्हा प्रयत्न करा, प्रति विनंती जास्तीत जास्त दोन वेळा, नंतर पुढील मॉडेलकडे जा. हेल्थ पॉलिसीद्वारे कूलडाउनवर ठेवलेले मॉडेल पुन्हा प्रयत्न केले जात नाहीत."
+            "description": "2 सेकंद थांबा आणि त्याच मॉडेलन पुन्हा प्रयत्न करा, प्रति विनंती जास्तीत जास्त दोन वेळा, नंतर पुढील मॉडेलकडे जा. \"$t(common.routingPolicies.labels.health)\" धोरणाद्वारे कूलडाउनवर ठेवलेले मॉडेल पुन्हा प्रयत्न केले जात नाहीत."
           },
           "abort": {
             "label": "Abort",
@@ -4300,9 +4289,9 @@
         "candidate": "प्रत्याशी",
         "routing-llm": "राऊटिंग LLM",
         "guardrail": "गार्डरेळ",
-        "semantic-intent": "अर्थपूर्ण हेतू",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "कॉल कॉन्फिगरेशन",
-        "decision-policy": "निर्णय धोरण",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "निर्णय मॉडेलद्वारे क्रमवारी"
       },
       "passthrough": "गोपनीयता गरजा सक्रिय असताना Passthrough फॉरवर्ड कधीही पात्र नसते: हे क्लायंटच्या स्वतःच्या क्रेडेन्शियलचा वापर करते, त्यामुळे Routerly ला त्याच्या योजना, प्रदेश किंवा रिटेंशन माहित नसते. फक्त या राऊटरचे स्वतःचे मॉडेल पात्र आहेत.",
@@ -4310,7 +4299,7 @@
       "blockingTitle": "कोणतेही गंतव्य पात्र नाही.",
       "blocking": "असे जतन केल्यास, Router सर्व विनंत्या त्रुटीसह नाकारतो (503). खालील गंतव्यांवर गहाळ दावे जाहीर करा किंवा आवश्यकता कमी करा.",
       "summary": "{{eligible}} पैकी {{total}} गंतव्ये विनंत्या प्राप्त करतात.",
-      "otherExcluded": "{{count}} वेगळ्या भूमिकेच्या (राऊटिंग, गार्डरेल, सेमॅंटिक उद्देश) गंतव्ये फक्त तीच कार्यक्षमता गमावतात.",
+      "otherExcluded": "{{count}} वेगळ्या भूमिकेच्या (\"$t(privacy.eligibility.role.routing-llm)\", \"$t(privacy.eligibility.role.guardrail)\", \"$t(privacy.eligibility.role.semantic-intent)\") गंतव्ये फक्त तीच कार्यक्षमता गमावतात.",
       "fix": "Fix",
       "declare": "दावे जाहीर करा"
     },

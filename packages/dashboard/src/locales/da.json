@@ -513,16 +513,6 @@
         "routerOverhead": "Router-overhead",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "AI-routing",
-        "rateLimit": "Ratebegrænsning",
-        "budgetRemaining": "Resterende budget",
-        "windowPacing": "Vinduesstyring",
-        "semanticIntent": "Semantisk hensigt",
-        "modelPreference": "Modelpræference",
-        "quotaFirst": "Kvote først",
-        "quotaReserve": "Kvotareserve"
-      },
       "systemPrompt": "systemprompt",
       "responseText": "svartekst",
       "responseJson": "svar-JSON",
@@ -665,7 +655,6 @@
         "window": "Vindue",
         "noData": "Ingen kvotadata",
         "reserve": "Reserve",
-        "title": "Kvotareserve",
         "source": "Kilde",
         "extraCost": "Ekstraomkostning pr. 1M tokens",
         "kept": "Bevart",
@@ -692,7 +681,7 @@
         "decision-model": {
           "label": "Beslutningsmodel",
           "description": "En beslutningsmodel modtager anmodningen og resultaterne fra alle politikker og rangerer hver kandidat. Hvis den ikke kan svare eller er for usikker, anvender standardalgoritmen i stedet rangeringen.",
-          "orchestratorDescription": "En beslutningsmodel modtager anmodningen og signalerne fra hver kandidat-router (sundhed, rate, retfærdighed, ydeevne, budget) og rangerer dem. Hvis den ikke kan svare eller er for usikker, anvender standardalgoritmen i stedet rangeringen."
+          "orchestratorDescription": "En beslutningsmodel modtager anmodningen og signalerne fra hver kandidat-router („$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“, „$t(common.routingPolicies.labels.budget-remaining)“) og rangerer dem. Hvis den ikke kan svare eller er for usikker, anvender standardalgoritmen i stedet rangeringen."
         }
       },
       "fromProfileHint": "Vises fra den tildelte routingprofil. Skift det på profilsiden.",
@@ -1919,7 +1908,7 @@
         "createRouter": "Opret router",
         "createOrchestrator": "Opret orkestrering",
         "createPassthrough": "Opret passthrough",
-        "quotaPriorityHint": "En prioritets-router bliver ved med at bruge en kvotebaseret model, også under reserven i politikken Kvotareserve; under reserven prøver de øvrige routere pay-per-use-modellerne først. Det har kun betydning, når routeren bruger den politik.",
+        "quotaPriorityHint": "En prioritets-router bliver ved med at bruge en kvotebaseret model, også under reserven i politikken „$t(common.routingPolicies.labels.quota-reserve)“; under reserven prøver de øvrige routere pay-per-use-modellerne først. Det har kun betydning, når routeren bruger den politik.",
         "quotaPriority": "Kvotaprioritet",
         "quotaPriorityToggle": "Prioritets-router til kvoten"
       }
@@ -1929,7 +1918,7 @@
       "candidateRouters": "Kandidatroutere",
       "candidateRoutersHint": "De routere, denne orkestrator videresender forespørgsler til. Vægt påvirker, hvor ofte hver kandidat vælges; kun navn, id, vægt og valgfrie grænser pr. kandidat vises her.",
       "routingPolicies": "Routing-politikker",
-      "routingPoliciesHint": "En Orchestrator scorer hver kandidat Router som helhed, så kun helse-, hastighedsgræns- og fairness-politikker gælder her. De andre politiktyper vælger blandt en routers egne modeller, som en Orchestrator ikke har.",
+      "routingPoliciesHint": "En orchestrator vurderer hver kandidat-router som helhed, så kun disse politikker gælder her: „$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“ og „$t(common.routingPolicies.labels.budget-remaining)“. De andre politiktyper vælger blandt en routers egne modeller, som en orchestrator ikke har.",
       "router": "Router",
       "selectRouter": "Vælg router",
       "weight": "Vægt",
@@ -2312,7 +2301,7 @@
         "loadFailed": "Indlæsning af modeller mislykkedes",
         "saveFailed": "Fejl ved lagring af komprimering",
         "targetRange": "Målet skal være et helt tal fra 10 til 100.",
-        "summaryModelRequired": "Vælg en sammendragsmodel: LLM sammendrags-politikken er aktiveret."
+        "summaryModelRequired": "Vælg en opsummeringsmodel: politikken „$t(routers.compactor.policy.llm-summary.label)“ er slået til."
       },
       "modeHints": {
         "never": "Politikkerne kører aldrig.",
@@ -2551,7 +2540,7 @@
           "origin_measured": "Målt af Routerly"
         },
         "freeWindow": "Vindue for gratis kvote",
-        "freeWindowHint": "Vindue på denne forbindelse med den gratis kvote, læst af quota-first-politikken. Tomt = ingen gratis kvote.",
+        "freeWindowHint": "Vindue på denne forbindelse med den gratis kvote, læst af politikken „$t(common.routingPolicies.labels.quota-first)“. Tomt = ingen gratis kvote.",
         "freeWindowNone": "Ingen"
       }
     },
@@ -3403,7 +3392,7 @@
         "totalCalls": "Opkald i alt",
         "completionCalls": "Completion-opkald",
         "routerCalls": "Router-opkald",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls („$t(common.routingPolicies.labels.llm)“, „$t(common.routingPolicies.labels.semantic-intent)“), not routed requests",
         "guardrailCalls": "Barriere-opkald",
         "blockedCalls": "Blokerede opkald",
         "errors": "Fejl"
@@ -3939,7 +3928,7 @@
           },
           "retry-after-cooldown": {
             "label": "Prøv igen efter cooldown",
-            "description": "Vent 2 sekunder og prøv den samme model igen, højst to gange per anmodning, og gå derefter til den næste model. Modeller, som sundhedspolitikken har sat i cooldown, forsøges ikke igen."
+            "description": "Vent 2 sekunder og prøv den samme model igen, højst to gange per anmodning, og gå derefter til den næste model. Modeller, som politikken „$t(common.routingPolicies.labels.health)“ har sat i cooldown, forsøges ikke igen."
           },
           "abort": {
             "label": "Abort",
@@ -4300,9 +4289,9 @@
         "candidate": "Kandidat",
         "routing-llm": "Routing LLM",
         "guardrail": "Sikkerhedslinje",
-        "semantic-intent": "Semantisk intention",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Kaldkonfiguration",
-        "decision-policy": "Beslutningspolitik",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Rangering med beslutningsmodel"
       },
       "passthrough": "Passthrough-forwarding er aldrig berettiget, mens privatlivskrav er aktive: den bruger klientens egne legitimationsoplysninger, så Routerly kan ikke kende dens plan, region eller opbevaring. Kun denne routers egne modeller er berettigede.",
@@ -4310,7 +4299,7 @@
       "blockingTitle": "Ingen destination er berettiget.",
       "blocking": "Gemmes sådan, afviser routeren enhver anmodning med en fejl (503). Angiv de manglende krav på destinationerne nedenfor, eller lemp kravene.",
       "summary": "{{eligible}} ud af {{total}} destinationer modtager anmodninger.",
-      "otherExcluded": "{{count}} udelukket(e) destination(er) med en anden rolle (routing, guardrail, semantisk intention) mister kun den funktion.",
+      "otherExcluded": "{{count}} udelukket(e) destination(er) med en anden rolle („$t(privacy.eligibility.role.routing-llm)“, „$t(privacy.eligibility.role.guardrail)“, „$t(privacy.eligibility.role.semantic-intent)“) mister kun den funktion.",
       "fix": "Fix",
       "declare": "Angiv krav"
     },

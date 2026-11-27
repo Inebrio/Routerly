@@ -23,7 +23,7 @@ export type PolicyItem = RoutingPolicy & {
 export const ALL_POLICY_TYPES = ['health', 'context', 'capability', 'budget-remaining', 'window-pacing', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference', 'quota-first', 'quota-reserve'] as const;
 
 export function policyLabel(t: TFunction, type: string): string {
-  return t(`common.routingPolicies.labels.${type}`, { defaultValue: `${type} Policy` });
+  return t(`common.routingPolicies.labels.${type}`, { defaultValue: type });
 }
 
 export function policyDescription(t: TFunction, type: string): string {

@@ -228,7 +228,7 @@
         "llm": "Politique de routage IA",
         "rate-limit": "Politique de limitation de débit",
         "budget-remaining": "Politique de budget restant",
-        "window-pacing": "Politique de Rythme de Fenêtre",
+        "window-pacing": "Politique de rythme de fenêtre",
         "semantic-intent": "Politique d'intention sémantique",
         "health": "Politique de santé",
         "context": "Politique de contexte",
@@ -513,16 +513,6 @@
         "routerOverhead": "Surcharge du routeur",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "Routage IA",
-        "rateLimit": "Limitation de débit",
-        "budgetRemaining": "Budget restant",
-        "windowPacing": "Rythme de Fenêtre",
-        "semanticIntent": "Intention sémantique",
-        "modelPreference": "Préférence de modèle",
-        "quotaFirst": "Quota d'abord",
-        "quotaReserve": "Réserve de quota"
-      },
       "systemPrompt": "prompt système",
       "responseText": "texte de réponse",
       "responseJson": "JSON de réponse",
@@ -665,7 +655,6 @@
         "window": "Fenêtre",
         "noData": "Aucune donnée de quota",
         "reserve": "Réserve",
-        "title": "Réserve de quota",
         "source": "Source",
         "extraCost": "Coût supplémentaire par 1M jetons",
         "kept": "maintenu",
@@ -692,7 +681,7 @@
         "decision-model": {
           "label": "Modèle de décision",
           "description": "Un modèle de décision reçoit la requête et les résultats de toutes les politiques, et classe chaque candidat. S'il ne peut pas répondre ou s'il est trop incertain, l'algorithme par défaut effectue le classement.",
-          "orchestratorDescription": "Un modèle de décision reçoit la requête et les signaux de chaque routeur candidat (santé, taux, équité, performance, budget) et les classe. S'il ne peut pas répondre ou s'il est trop incertain, l'algorithme par défaut effectue le classement."
+          "orchestratorDescription": "Un modèle de décision reçoit la requête et les signaux de chaque routeur candidat (« $t(common.routingPolicies.labels.health) », « $t(common.routingPolicies.labels.rate-limit) », « $t(common.routingPolicies.labels.fairness) », « $t(common.routingPolicies.labels.performance) », « $t(common.routingPolicies.labels.budget-remaining) ») et les classe. S'il ne peut pas répondre ou s'il est trop incertain, l'algorithme par défaut effectue le classement."
         }
       },
       "fromProfileHint": "Affiché d’après le profil de routage assigné. Modifiez-le sur la page du profil.",
@@ -1919,7 +1908,7 @@
         "createRouter": "Créer un routeur",
         "createOrchestrator": "Créer un Orchestrateur",
         "createPassthrough": "Créer un Passthrough",
-        "quotaPriorityHint": "Un routeur prioritaire continue d'utiliser un modèle à quota même sous la réserve de la politique Réserve de quota ; sous la réserve, les autres routeurs essaient d'abord les modèles pay-per-use. Cela ne compte que si le routeur utilise cette politique.",
+        "quotaPriorityHint": "Un routeur prioritaire continue d'utiliser un modèle à quota même sous la réserve de la politique « $t(common.routingPolicies.labels.quota-reserve) » ; sous la réserve, les autres routeurs essaient d'abord les modèles pay-per-use. Cela ne compte que si le routeur utilise cette politique.",
         "quotaPriority": "Priorité du quota",
         "quotaPriorityToggle": "Routeur prioritaire pour le quota"
       }
@@ -1929,7 +1918,7 @@
       "candidateRouters": "Routeurs candidats",
       "candidateRoutersHint": "Les routeurs que cet orchestrateur transfère les requêtes. Le poids influence la fréquence à laquelle chaque candidat est sélectionné ; seul son nom, id, poids et limites optionnelles par candidat sont affichés ici.",
       "routingPolicies": "Stratégies de routage",
-      "routingPoliciesHint": "Un Orchestrator note chaque Router candidat dans son ensemble, donc seules les stratégies de santé, de limite de taux et d'équité s'appliquent ici. Les autres types de stratégies choisissent parmi les propres modèles d'un routeur, qu'un Orchestrator ne possède pas.",
+      "routingPoliciesHint": "Un orchestrator note chaque routeur candidat dans son ensemble, donc seules ces politiques s'appliquent ici : « $t(common.routingPolicies.labels.health) », « $t(common.routingPolicies.labels.rate-limit) », « $t(common.routingPolicies.labels.fairness) », « $t(common.routingPolicies.labels.performance) » et « $t(common.routingPolicies.labels.budget-remaining) ». Les autres types de politique choisissent parmi les modèles propres d'un routeur, qu'un orchestrator n'a pas.",
       "router": "Routeur",
       "selectRouter": "Sélectionner un routeur",
       "weight": "Poids",
@@ -2312,7 +2301,7 @@
         "loadFailed": "Échec du chargement des modèles",
         "saveFailed": "Erreur lors de la sauvegarde du compacteur",
         "targetRange": "La cible doit être un nombre entier entre 10 et 100.",
-        "summaryModelRequired": "Choisissez un modèle de résumé : la politique de résumé LLM est activée."
+        "summaryModelRequired": "Choisissez un modèle de résumé : la politique « $t(routers.compactor.policy.llm-summary.label) » est activée."
       },
       "modeHints": {
         "never": "Les politiques ne s'exécutent jamais.",
@@ -2551,7 +2540,7 @@
           "origin_measured": "Mesuré par Routerly"
         },
         "freeWindow": "Fenêtre du quota gratuit",
-        "freeWindowHint": "Fenêtre de cette connexion qui contient le quota gratuit, lue par la politique quota-first. Vide = pas de quota gratuit.",
+        "freeWindowHint": "Fenêtre de cette connexion qui contient le quota gratuit, lue par la politique « $t(common.routingPolicies.labels.quota-first) ». Vide = pas de quota gratuit.",
         "freeWindowNone": "Aucune"
       }
     },
@@ -3403,7 +3392,7 @@
         "totalCalls": "Appels totaux",
         "completionCalls": "Appels de complétion",
         "routerCalls": "Appels du routeur",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls (« $t(common.routingPolicies.labels.llm) », « $t(common.routingPolicies.labels.semantic-intent) »), not routed requests",
         "guardrailCalls": "Appels de garde-fou",
         "blockedCalls": "Appels bloqués",
         "errors": "Erreurs"
@@ -3939,7 +3928,7 @@
           },
           "retry-after-cooldown": {
             "label": "Réessayer après délai",
-            "description": "Attendez 2 secondes et réessayez le même modèle, au maximum deux fois par requête, puis passez au modèle suivant. Les modèles mis en pause par la politique de santé ne sont pas réessayés."
+            "description": "Attendez 2 secondes et réessayez le même modèle, au maximum deux fois par requête, puis passez au modèle suivant. Les modèles mis en pause par la politique « $t(common.routingPolicies.labels.health) » ne sont pas réessayés."
           },
           "abort": {
             "label": "Abort",
@@ -4300,9 +4289,9 @@
         "candidate": "Candidat",
         "routing-llm": "LLM de routage",
         "guardrail": "Barrière de sécurité",
-        "semantic-intent": "Intention sémantique",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Configuration des appels",
-        "decision-policy": "Politique de décision",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Classement par modèle de décision"
       },
       "passthrough": "Le transfert Passthrough n'est jamais éligible tant que les exigences de confidentialité sont actives : il utilise les propres identifiants du client, donc Routerly ne peut pas connaître son plan, sa région ou sa rétention. Seuls les modèles propres à ce routeur sont éligibles.",
@@ -4310,7 +4299,7 @@
       "blockingTitle": "Aucune destination n’est éligible.",
       "blocking": "Enregistré ainsi, le routeur refuse chaque requête avec une erreur (503). Déclarez les claims manquants sur les destinations ci-dessous, ou assouplissez les exigences.",
       "summary": "{{eligible}} sur {{total}} destinations reçoivent des requêtes.",
-      "otherExcluded": "{{count}} destination(s) exclue(s) avec un autre rôle (routing, guardrail, semantic intent) perdent seulement cette fonction.",
+      "otherExcluded": "{{count}} destination(s) exclue(s) avec un autre rôle (« $t(privacy.eligibility.role.routing-llm) », « $t(privacy.eligibility.role.guardrail) », « $t(privacy.eligibility.role.semantic-intent) ») perdent seulement cette fonction.",
       "fix": "Fix",
       "declare": "Déclarer les claims"
     },

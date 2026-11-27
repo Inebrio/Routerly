@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import type { RouterEffectiveRouting, RoutingPolicy } from '@routerly/shared';
 import { profileLabel } from '../utils/profiles';
+import { policyLabel } from './RoutingPoliciesEditor';
 
 /**
  * Label of each policy setting the service reads (`modules/routing/policies`), in the words of the
@@ -90,7 +91,7 @@ function settings(config: unknown, t: TFunction): string {
  */
 export function EffectivePolicies({ policies, compact = false, testId }: { policies: RoutingPolicy[]; compact?: boolean; testId?: string }) {
   const { t } = useTranslation();
-  const name = (p: RoutingPolicy) => t(`common.routingPolicies.labels.${p.type}`, { defaultValue: p.type });
+  const name = (p: RoutingPolicy) => policyLabel(t, p.type);
   if (policies.length === 0) return <span className="text-muted">{t('routers.effective.noPolicies')}</span>;
   if (compact) {
     return (

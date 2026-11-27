@@ -156,14 +156,14 @@ afterEach(() => vi.clearAllMocks());
 describe('RouterOptimizerTab', () => {
   it('renders installed optimizers merged with configured steps, configured first', async () => {
     renderTab();
-    await waitFor(() => expect(screen.getByText('Conversation Context Reduction')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Conversation context reduction')).toBeInTheDocument());
     // configured ccr is enabled, its threshold is shown
     // switches: [0] the optimizers switch, then one per step; ccr first (configured), enabled
     const cbs = screen.getAllByRole('switch');
     expect(cbs[1]).toBeChecked();
     expect(screen.getByDisplayValue('6')).toBeInTheDocument();
     // extras appended, disabled
-    expect(await screen.findByText('Session Dedup')).toBeInTheDocument();
+    expect(await screen.findByText('Session dedup')).toBeInTheDocument();
     expect(await screen.findByText('Caveman')).toBeInTheDocument();
   });
 
@@ -176,7 +176,7 @@ describe('RouterOptimizerTab', () => {
   it('toggling and saving calls updateRouter with the built steps', async () => {
     const user = userEvent.setup();
     renderTab();
-    await waitFor(() => expect(screen.getByText('Session Dedup')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Session dedup')).toBeInTheDocument());
     // enable session-dedup (3rd row: ccr, session-dedup, caveman; [0] is the optimizers switch)
     const cbs = screen.getAllByRole('switch');
     await user.click(cbs[2]!); // session-dedup
@@ -251,7 +251,7 @@ describe('RouterOptimizerTab', () => {
   it('hides edit controls without optimizers:manage', async () => {
     setAuth(['optimizers:read']);
     renderTab();
-    await waitFor(() => expect(screen.getByText('Conversation Context Reduction')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Conversation context reduction')).toBeInTheDocument());
     expect(screen.queryByRole('button', { name: /save optimizers/i })).not.toBeInTheDocument();
     // checkboxes disabled
     expect(screen.getAllByRole('switch')[1]).toBeDisabled();
@@ -260,7 +260,7 @@ describe('RouterOptimizerTab', () => {
   it('hides edit controls with optimizers:manage but without router:write', async () => {
     setAuth(['optimizers:read', 'optimizers:manage']);
     renderTab();
-    await waitFor(() => expect(screen.getByText('Conversation Context Reduction')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Conversation context reduction')).toBeInTheDocument());
     expect(screen.queryByRole('button', { name: /save optimizers/i })).not.toBeInTheDocument();
     expect(screen.getAllByRole('switch')[1]).toBeDisabled();
   });
@@ -321,7 +321,7 @@ function renderStatefulTab(initial: Record<string, unknown>) {
 describe('RouterOptimizerTab — optimizer profile assignment', () => {
   it('starts in custom mode: steps editor and save button visible', async () => {
     renderTab();
-    await waitFor(() => expect(screen.getByText('Conversation Context Reduction')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Conversation context reduction')).toBeInTheDocument());
     expect(screen.getByRole('button', { name: /save optimizers/i })).toBeInTheDocument();
     expect(screen.queryByLabelText('Optimizer Profile')).not.toBeInTheDocument();
   });
@@ -330,7 +330,7 @@ describe('RouterOptimizerTab — optimizer profile assignment', () => {
     const user = userEvent.setup();
     mockUpdateRouter.mockClear();
     renderTab();
-    await waitFor(() => expect(screen.getByText('Conversation Context Reduction')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Conversation context reduction')).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: 'Profile' }));
     expect(await screen.findByRole('status')).toHaveTextContent(/Nothing is applied until you save/);
     expect(mockAssignProfile).not.toHaveBeenCalled();
@@ -344,7 +344,7 @@ describe('RouterOptimizerTab — optimizer profile assignment', () => {
     const user = userEvent.setup();
     mockGetProfiles.mockResolvedValue([sampleProfiles[1]]);
     renderTab();
-    await waitFor(() => expect(screen.getByText('Conversation Context Reduction')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Conversation context reduction')).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: 'Profile' }));
     await user.click(await screen.findByRole('button', { name: /save optimizers/i }));
     await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { optimizer: 'custom-opt' }));
@@ -354,7 +354,7 @@ describe('RouterOptimizerTab — optimizer profile assignment', () => {
     const user = userEvent.setup();
     mockPreview.mockResolvedValueOnce({ estimatedTokensBefore: 10, estimatedTokensAfter: 5, perStep: [], messages: [], pipeline: { kind: 'custom', label: 'Custom' } });
     renderTab();
-    await waitFor(() => expect(screen.getByText('Conversation Context Reduction')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Conversation context reduction')).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: 'Profile' }));
     await user.type(screen.getByPlaceholderText(/sample user message/i), 'hi');
     await user.click(screen.getByRole('button', { name: /run preview/i }));
@@ -376,7 +376,7 @@ describe('RouterOptimizerTab — optimizer profile assignment', () => {
     await waitFor(() => expect(screen.queryByText(/Unsaved change/)).not.toBeInTheDocument());
     expect(screen.getByLabelText('Optimizer Profile')).toHaveValue('');
     expect(screen.queryByRole('button', { name: 'clear Optimizer Profile' })).not.toBeInTheDocument();
-    expect(screen.queryByText('Conversation Context Reduction')).not.toBeInTheDocument();
+    expect(screen.queryByText('Conversation context reduction')).not.toBeInTheDocument();
   });
 
   it('a router stored with null opens in Profile mode with no profile, and the preview runs zero steps', async () => {
@@ -408,11 +408,11 @@ describe('RouterOptimizerTab — optimizer profile assignment', () => {
   it('Discard drops the pending change without any request', async () => {
     const user = userEvent.setup();
     renderTab();
-    await waitFor(() => expect(screen.getByText('Conversation Context Reduction')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Conversation context reduction')).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: 'Profile' }));
     await user.click(await screen.findByRole('button', { name: /discard change/i }));
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
-    expect(screen.getByText('Conversation Context Reduction')).toBeInTheDocument();
+    expect(screen.getByText('Conversation context reduction')).toBeInTheDocument();
     expect(mockAssignProfile).not.toHaveBeenCalled();
   });
 
@@ -420,7 +420,7 @@ describe('RouterOptimizerTab — optimizer profile assignment', () => {
     const user = userEvent.setup();
     mockGetProfiles.mockResolvedValue([]);
     renderTab();
-    await waitFor(() => expect(screen.getByText('Conversation Context Reduction')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Conversation context reduction')).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: 'Profile' }));
     expect(screen.getByText(/No optimizer runs on this router/)).toBeInTheDocument();
     expect(screen.getByText(/this router will use no profile/)).toBeInTheDocument();
@@ -433,7 +433,7 @@ describe('RouterOptimizerTab — optimizer profile assignment', () => {
     renderTab(assignedRouter);
     await waitFor(() => expect(screen.getByLabelText('Optimizer Profile')).toBeInTheDocument());
     expect(screen.queryByRole('button', { name: /save optimizers/i })).not.toBeInTheDocument();
-    expect(screen.getByRole('listitem')).toHaveTextContent('Session Dedup');
+    expect(screen.getByRole('listitem')).toHaveTextContent('Session dedup');
   });
 
   it('lists built-in and user profiles in the select', async () => {
@@ -462,7 +462,7 @@ describe('RouterOptimizerTab — optimizer profile assignment', () => {
     await user.click(screen.getByRole('button', { name: 'Custom' }));
     expect(mockAssignProfile).not.toHaveBeenCalled();
     // The stored custom step (ccr), not the profile's session-dedup, is checked.
-    await waitFor(() => expect(screen.getByText('Conversation Context Reduction')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Conversation context reduction')).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: /save optimizers/i }));
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
     const [, payload] = mockUpdateRouter.mock.calls[0] as [string, { optimizers: { steps: { id: string; enabled: boolean }[] } }];
@@ -475,7 +475,7 @@ describe('RouterOptimizerTab — optimizer profile assignment', () => {
     const user = userEvent.setup();
     mockUpdateRouter.mockClear();
     renderTab();
-    await waitFor(() => expect(screen.getByText('Conversation Context Reduction')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Conversation context reduction')).toBeInTheDocument());
     await user.selectOptions(screen.getByLabelText('Start custom settings from a profile'), 'optimizer-safe');
     await user.click(screen.getByRole('button', { name: /copy into custom/i }));
     expect(screen.getByText(/This replaces the custom settings/)).toBeInTheDocument();
@@ -491,7 +491,7 @@ describe('RouterOptimizerTab — optimizer profile assignment', () => {
   it('clicking the already active mode does nothing', async () => {
     const user = userEvent.setup();
     renderTab();
-    await waitFor(() => expect(screen.getByText('Conversation Context Reduction')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Conversation context reduction')).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: 'Custom' }));
     expect(mockAssignProfile).not.toHaveBeenCalled();
   });
@@ -500,7 +500,7 @@ describe('RouterOptimizerTab — optimizer profile assignment', () => {
     const user = userEvent.setup();
     mockAssignProfile.mockRejectedValue(new Error('assign boom'));
     renderTab();
-    await waitFor(() => expect(screen.getByText('Conversation Context Reduction')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Conversation context reduction')).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: 'Profile' }));
     await user.click(await screen.findByRole('button', { name: /save optimizers/i }));
     await waitFor(() => expect(screen.getByText('assign boom')).toBeInTheDocument());
@@ -509,7 +509,7 @@ describe('RouterOptimizerTab — optimizer profile assignment', () => {
   it('hides the mode switch without optimizers:manage', async () => {
     setAuth(['optimizers:read']);
     renderTab();
-    await waitFor(() => expect(screen.getByText('Conversation Context Reduction')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Conversation context reduction')).toBeInTheDocument());
     expect(screen.queryByRole('button', { name: 'Profile' })).not.toBeInTheDocument();
   });
 
@@ -715,7 +715,7 @@ describe('RouterOptimizerTab — optimizers switch (ROUT-923)', () => {
   it('off: the body and the preview are not shown; the note says what off means', async () => {
     renderTab({ ...mockRouter, optimizersEnabled: false });
     await waitFor(() => expect(screen.getByText(/no optimizer runs/i)).toBeInTheDocument());
-    expect(screen.queryByText('Conversation Context Reduction')).not.toBeInTheDocument();
+    expect(screen.queryByText('Conversation context reduction')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /run preview/i })).not.toBeInTheDocument();
     expect(screen.getByRole('switch', { name: /enable optimizers/i })).not.toBeChecked();
   });
@@ -723,7 +723,7 @@ describe('RouterOptimizerTab — optimizers switch (ROUT-923)', () => {
   it('turning it off and saving sends only the switch, not the saved pipeline', async () => {
     const user = userEvent.setup();
     renderTab();
-    await waitFor(() => expect(screen.getByText('Conversation Context Reduction')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Conversation context reduction')).toBeInTheDocument());
     await user.click(screen.getByRole('switch', { name: /enable optimizers/i }));
     await user.click(screen.getByRole('button', { name: /save optimizers/i }));
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledTimes(1));
@@ -736,7 +736,7 @@ describe('RouterOptimizerTab — optimizers switch (ROUT-923)', () => {
     renderTab({ ...mockRouter, optimizersEnabled: false });
     await waitFor(() => expect(screen.getByRole('switch', { name: /enable optimizers/i })).toBeInTheDocument());
     await user.click(screen.getByRole('switch', { name: /enable optimizers/i }));
-    expect(await screen.findByText('Conversation Context Reduction')).toBeInTheDocument();
+    expect(await screen.findByText('Conversation context reduction')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /save optimizers/i }));
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledTimes(2));
     expect(mockUpdateRouter.mock.calls[0]).toEqual(['proj-1', { name: 'Test', models: mockRouter.models, optimizersEnabled: true }]);

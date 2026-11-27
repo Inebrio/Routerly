@@ -513,16 +513,6 @@
         "routerOverhead": "Režie smerovaciho modulu",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "Smerovanie AI",
-        "rateLimit": "Limit rýchlosti",
-        "budgetRemaining": "Zvyšný rozpočet",
-        "windowPacing": "Riadenie okna",
-        "semanticIntent": "Sémantický zámer",
-        "modelPreference": "Uprednostňovanie modelu",
-        "quotaFirst": "Najprv kvóta",
-        "quotaReserve": "Kvótová rezerva"
-      },
       "systemPrompt": "systémová výzva",
       "responseText": "text odpovede",
       "responseJson": "JSON odpovede",
@@ -665,7 +655,6 @@
         "window": "Okno",
         "noData": "Žiadne údaje o kvótach",
         "reserve": "Rezerva",
-        "title": "Kvótová rezerva",
         "source": "Zdroj",
         "extraCost": "Dodatočné náklady na 1M tokenov",
         "kept": "zachované",
@@ -692,7 +681,7 @@
         "decision-model": {
           "label": "Rozhodovací model",
           "description": "Rozhodovací model prijme požiadavku a výsledky všetkých politík a zoradí kandidátov. Ak nedokáže odpovedať alebo je príliš neistý, použije sa predvolený algoritmus.",
-          "orchestratorDescription": "Rozhodovací model prijme požiadavku a signály pre každý kandidátsky router (health, rate, fairness, performance, budget) a zoradí kandidátov. Ak nedokáže odpovedať alebo je príliš neistý, použije sa predvolený algoritmus."
+          "orchestratorDescription": "Rozhodovací model prijme požiadavku a signály pre každý kandidátsky router („$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“, „$t(common.routingPolicies.labels.budget-remaining)“) a zoradí kandidátov. Ak nedokáže odpovedať alebo je príliš neistý, použije sa predvolený algoritmus."
         }
       },
       "fromProfileHint": "Zobrazené podľa priradeného smerovacieho profilu. Zmeňte ho na stránke profilu.",
@@ -1919,7 +1908,7 @@
         "createRouter": "Vytvoriť smerovací modul",
         "createOrchestrator": "Vytvoriť Orchestrator",
         "createPassthrough": "Vytvoriť Passthrough",
-        "quotaPriorityHint": "Prioritný smerovač ďalej používa kvótový model aj pod rezervou politiky Kvótová rezerva; pod rezervou ostatné smerovače najprv skúšajú modely pay-per-use. Má to význam, len keď smerovač túto politiku používa.",
+        "quotaPriorityHint": "Prioritný smerovač ďalej používa kvótový model aj pod rezervou politiky „$t(common.routingPolicies.labels.quota-reserve)“; pod rezervou ostatné smerovače najprv skúšajú modely pay-per-use. Má to význam, len keď smerovač túto politiku používa.",
         "quotaPriority": "Priorita kvóty",
         "quotaPriorityToggle": "Prioritný smerovač pre kvótu"
       }
@@ -1929,7 +1918,7 @@
       "candidateRouters": "Kandidátni smerovacie moduly",
       "candidateRoutersHint": "Smerovacie moduly, na ktoré tento Orchestrátor presúva požiadavky. Váha vplýva na to, ako často je každý kandidát vybraný; iba jeho názov, ID, váha a voliteľné limity na kandidáta sú tu zobrazené.",
       "routingPolicies": "Politiky smerovania",
-      "routingPoliciesHint": "Orchestrator hodnotí každý Router kandidáta ako celok, takže tu platia iba politiky zdravia, limitu sadzby a spravodlivosti. Ostatné typy politík volia z vlastných modelov smernika, ktoré orchestrator nemá.",
+      "routingPoliciesHint": "Orchestrator hodnotí každý kandidátsky smerovač ako celok, preto tu platia len tieto politiky: „$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“ a „$t(common.routingPolicies.labels.budget-remaining)“. Ostatné typy politík vyberajú spomedzi vlastných modelov smerovača, ktoré orchestrator nemá.",
       "router": "Smerovací modul",
       "selectRouter": "Vybrať smerovací modul",
       "weight": "Váha",
@@ -2312,7 +2301,7 @@
         "loadFailed": "Nepodarilo sa načítať modely",
         "saveFailed": "Chyba pri ukladaní kompakcie",
         "targetRange": "Cieľ musí byť celé číslo od 10 do 100.",
-        "summaryModelRequired": "Vyberte sumárny model: politika LLM sumára je povolená."
+        "summaryModelRequired": "Vyberte model na zhrnutie: politika „$t(routers.compactor.policy.llm-summary.label)“ je zapnutá."
       },
       "modeHints": {
         "never": "Politiky sa nikdy nespúšťajú.",
@@ -2551,7 +2540,7 @@
           "origin_measured": "Merané Routerly"
         },
         "freeWindow": "Okno bezplatnej kvóty",
-        "freeWindowHint": "Okno tohto pripojenia s bezplatnou kvótou, ktoré číta politika quota-first. Prázdne = žiadna bezplatná kvóta.",
+        "freeWindowHint": "Okno tohto pripojenia s bezplatnou kvótou, ktoré číta politika „$t(common.routingPolicies.labels.quota-first)“. Prázdne = žiadna bezplatná kvóta.",
         "freeWindowNone": "Žiadne"
       }
     },
@@ -3403,7 +3392,7 @@
         "totalCalls": "Celkovo volaní",
         "completionCalls": "Volania na doplnenie",
         "routerCalls": "Volania smerovaciho modulu",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls („$t(common.routingPolicies.labels.llm)“, „$t(common.routingPolicies.labels.semantic-intent)“), not routed requests",
         "guardrailCalls": "Volania chránidla",
         "blockedCalls": "Zablokované volania",
         "errors": "Chyby"
@@ -3939,7 +3928,7 @@
           },
           "retry-after-cooldown": {
             "label": "Opakovať po uplynutí časového odstupu",
-            "description": "Počkajte 2 sekundy a opakujte rovnaký model, najviac dvakrát na požiadavku, potom prejdite na ďalší model. Modely, ktoré politika zdravotného stavu dala do časového odstupu, sa neopakujú."
+            "description": "Počkajte 2 sekundy a opakujte rovnaký model, najviac dvakrát na požiadavku, potom prejdite na ďalší model. Modely, ktoré politika „$t(common.routingPolicies.labels.health)“ dala do časového odstupu, sa neopakujú."
           },
           "abort": {
             "label": "Abort",
@@ -4300,9 +4289,9 @@
         "candidate": "Kandidát",
         "routing-llm": "Routing LLM",
         "guardrail": "Ochranná brzda",
-        "semantic-intent": "Sémantický zámer",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Konfigurácia volaní",
-        "decision-policy": "Rozhodovacia politika",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Zoradenie rozhodovacím modelom"
       },
       "passthrough": "Passthrough presmerovanie nikdy nie je oprávnené, kým sú aktívne požiadavky na súkromie: používa vlastné poverenia klienta, takže Routerly nevie jeho plán, región ani uchovávanie. Iba modely tohto routera sú oprávnené.",
@@ -4310,7 +4299,7 @@
       "blockingTitle": "Žiadny cieľ nie je oprávnený.",
       "blocking": "Uložené takto, router odmieta každú požiadavku s chybou (503). Vyhláste chýbajúce nároky na cieľoch nižšie alebo zmiernite požiadavky.",
       "summary": "{{eligible}} z {{total}} cieľov prijíma požiadavky.",
-      "otherExcluded": "{{count}} vylúčených cieľov s inou rolou (routing, guardrail, semantic intent) stratí iba túto funkciu.",
+      "otherExcluded": "{{count}} vylúčených cieľov s inou rolou („$t(privacy.eligibility.role.routing-llm)“, „$t(privacy.eligibility.role.guardrail)“, „$t(privacy.eligibility.role.semantic-intent)“) stratí iba túto funkciu.",
       "fix": "Fix",
       "declare": "Vyhlásiť nároky"
     },

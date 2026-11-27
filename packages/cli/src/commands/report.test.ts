@@ -705,7 +705,7 @@ describe('report savings', () => {
     mockApi.mockResolvedValue(savingsFixture);
     const { out } = await run('savings');
     const text = out.join('\n');
-    expect(text).toContain('Conversation Context Reduction');
+    expect(text).toContain('Conversation context reduction');
     expect(text).toContain('4,200');
     expect(text).toContain('Caveman');
   });

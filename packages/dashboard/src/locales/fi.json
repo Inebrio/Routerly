@@ -513,16 +513,6 @@
         "routerOverhead": "Reitittimen lisäkuormitus",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "AI-reititys",
-        "rateLimit": "Nopeusrajoitus",
-        "budgetRemaining": "Jäljellä oleva budjetti",
-        "windowPacing": "Ikkunan tasaus",
-        "semanticIntent": "Semanttinen aikomus",
-        "modelPreference": "Mallimieltymys",
-        "quotaFirst": "Kiintiö ensin",
-        "quotaReserve": "Kiintiövaraus"
-      },
       "systemPrompt": "järjestelmäkehote",
       "responseText": "vastausteksti",
       "responseJson": "vastaus-JSON",
@@ -665,7 +655,6 @@
         "window": "Ikkuna",
         "noData": "Ei kiintiötietoja",
         "reserve": "Varaus",
-        "title": "Kiintiövaraus",
         "source": "Lähde",
         "extraCost": "Lisäkustannus per 1M tokenia",
         "kept": "pidetty",
@@ -692,7 +681,7 @@
         "decision-model": {
           "label": "Päätösmalli",
           "description": "Päätösmalli vastaanottaa pyynnön ja kaikkien politiikkojen tulokset ja järjestää kaikki ehdokkaat. Jos se ei pysty vastaamaan tai on liian epävarma, sen sijaan käytetään oletusalgoritmia.",
-          "orchestratorDescription": "Päätösmalli vastaanottaa pyynnön ja kunkin ehdokas Routerin signaalit (health, rate, fairness, performance, budget) ja järjestää ne. Jos se ei pysty vastaamaan tai on liian epävarma, sen sijaan käytetään oletusalgoritmia."
+          "orchestratorDescription": "Päätösmalli vastaanottaa pyynnön ja kunkin ehdokas Routerin signaalit („$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“, „$t(common.routingPolicies.labels.budget-remaining)“) ja järjestää ne. Jos se ei pysty vastaamaan tai on liian epävarma, sen sijaan käytetään oletusalgoritmia."
         }
       },
       "fromProfileHint": "Näytetään määritellystä reititysprofiilista. Muuta profiilisivulla.",
@@ -1919,7 +1908,7 @@
         "createRouter": "Luo reititin",
         "createOrchestrator": "Luo Orkestroija",
         "createPassthrough": "Luo Passthrough",
-        "quotaPriorityHint": "Prioriteettireititin käyttää kiintiöpohjaista mallia myös Kiintiövaraus-käytännön varauksen alapuolella; varauksen alapuolella muut reitittimet kokeilevat ensin pay-per-use-malleja. Tällä on merkitystä vain, kun reititin käyttää kyseistä käytäntöä.",
+        "quotaPriorityHint": "Prioriteettireititin käyttää kiintiöpohjaista mallia myös „$t(common.routingPolicies.labels.quota-reserve)“-käytännön varauksen alapuolella; varauksen alapuolella muut reitittimet kokeilevat ensin pay-per-use-malleja. Tällä on merkitystä vain, kun reititin käyttää kyseistä käytäntöä.",
         "quotaPriority": "Kiintiöprioriteetti",
         "quotaPriorityToggle": "Kiintiöprioriteettireititin"
       }
@@ -1929,7 +1918,7 @@
       "candidateRouters": "Ehdokasreitittimet",
       "candidateRoutersHint": "Reitittimet, joille tämä orkestraattori välittää pyynnöt. Paino vaikuttaa siihen, kuinka usein kukin ehdokas valitaan; tässä näkyy vain sen nimi, tunniste, paino ja valinnaiset ehdokaskohtaiset rajat.",
       "routingPolicies": "Reitityskäytännöt",
-      "routingPoliciesHint": "Orkestroija pisteyttää jokaisen ehdokas-Routerin kokonaisuutena, joten vain terveys-, korko- ja oikeudenmukaisuuskäytännöt pätevät tässä. Muut käytäntötyypit valitsevat Routerin omista malleista, joita Orkestroijalla ei ole.",
+      "routingPoliciesHint": "Orkestroija pisteyttää jokaisen ehdokasreitittimen kokonaisuutena, joten tässä pätevät vain nämä käytännöt: „$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“ ja „$t(common.routingPolicies.labels.budget-remaining)“. Muut käytäntötyypit valitsevat reitittimen omista malleista, joita orkestroijalla ei ole.",
       "router": "Reititin",
       "selectRouter": "Valitse reititin",
       "weight": "Paino",
@@ -2312,7 +2301,7 @@
         "loadFailed": "Mallien lataus epäonnistui",
         "saveFailed": "Virhe kompaktorin tallennuksessa",
         "targetRange": "Tavoitteen on oltava kokonaisluku 10–100.",
-        "summaryModelRequired": "Valitse yhteenvetomalli: LLM-yhteenvedon käytäntö on käytössä."
+        "summaryModelRequired": "Valitse tiivistelmämalli: käytäntö „$t(routers.compactor.policy.llm-summary.label)“ on käytössä."
       },
       "modeHints": {
         "never": "Käytäntöjä ei ajeta koskaan.",
@@ -2551,7 +2540,7 @@
           "origin_measured": "Mitattu Routerlyn toimesta"
         },
         "freeWindow": "Ilmaisen kiintiön ikkuna",
-        "freeWindowHint": "Tämän yhteyden ikkuna, jossa ilmainen kiintiö on; quota-first-käytäntö lukee sen. Tyhjä = ei ilmaista kiintiötä.",
+        "freeWindowHint": "Tämän yhteyden ikkuna, jossa ilmainen kiintiö on; „$t(common.routingPolicies.labels.quota-first)“-käytäntö lukee sen. Tyhjä = ei ilmaista kiintiötä.",
         "freeWindowNone": "Ei mitään"
       }
     },
@@ -3403,7 +3392,7 @@
         "totalCalls": "Kutsuja yhteensä",
         "completionCalls": "Täydennyskutsut",
         "routerCalls": "Reitityskutsut",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls („$t(common.routingPolicies.labels.llm)“, „$t(common.routingPolicies.labels.semantic-intent)“), not routed requests",
         "guardrailCalls": "Suojakaidekutsut",
         "blockedCalls": "Estetyt kutsut",
         "errors": "Virheet"
@@ -3939,7 +3928,7 @@
           },
           "retry-after-cooldown": {
             "label": "Yritä uudelleen jäähdytyksen jälkeen",
-            "description": "Odota 2 sekuntia ja yritä samaa mallia uudelleen, enintään kahdesti per pyyntö, siirry sitten seuraavaan malliin. Mallit, jotka terveystila on laittanut jäähdytystilaan, eivät saa uudelleenyritettäviä."
+            "description": "Odota 2 sekuntia ja yritä samaa mallia uudelleen, enintään kahdesti per pyyntö, siirry sitten seuraavaan malliin. Mallit, jotka „$t(common.routingPolicies.labels.health)“-käytäntö on laittanut jäähdytystilaan, eivät saa uudelleenyrityksiä."
           },
           "abort": {
             "label": "Abort",
@@ -4300,9 +4289,9 @@
         "candidate": "Ehdokas",
         "routing-llm": "Reitityksen LLM",
         "guardrail": "Turvareuna",
-        "semantic-intent": "Semanttinen tarkoitus",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Kutsun määritys",
-        "decision-policy": "Päätöskäytäntö",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Päätösmallin järjestys"
       },
       "passthrough": "Passthrough-välitys ei ole koskaan kelvollinen, kun yksityisyysvaatimukset ovat aktiivisina: se käyttää asiakkaan omaa tunnistetta, joten Routerly ei voi tietää sen suunnitelmaa, aluetta tai säilytystä. Vain tämän reitittimen omat mallit ovat kelvollisia.",
@@ -4310,7 +4299,7 @@
       "blockingTitle": "Yksikään kohde ei täytä vaatimuksia.",
       "blocking": "Tallennettuna näin reititin kieltäytyy kaikista pyynnöistä virheellä (503). Ilmoita puuttuvat vaatimukset alla olevilla kohteilla tai lievennä vaatimuksia.",
       "summary": "{{eligible}} kohdetta {{total}}:sta vastaanottaa pyyntöjä.",
-      "otherExcluded": "{{count}} toisella roolilla (reititys, suojakaista, semanttinen intentio) oleva pois suljettu kohde menettää vain kyseisen toiminnon.",
+      "otherExcluded": "{{count}} toisella roolilla („$t(privacy.eligibility.role.routing-llm)“, „$t(privacy.eligibility.role.guardrail)“, „$t(privacy.eligibility.role.semantic-intent)“) oleva pois suljettu kohde menettää vain kyseisen toiminnon.",
       "fix": "Fix",
       "declare": "Ilmoita vaatimukset"
     },

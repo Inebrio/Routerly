@@ -513,16 +513,6 @@
         "routerOverhead": "Router-Overhead",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "KI-Routing",
-        "rateLimit": "Ratenbegrenzung",
-        "budgetRemaining": "Restbudget",
-        "windowPacing": "Fenster-Taktung",
-        "semanticIntent": "Semantischer Intent",
-        "modelPreference": "Modellpräferenz",
-        "quotaFirst": "Kontingent zuerst",
-        "quotaReserve": "Kontingent-Reserve"
-      },
       "systemPrompt": "System-Prompt",
       "responseText": "Antworttext",
       "responseJson": "Antwort-JSON",
@@ -665,7 +655,6 @@
         "window": "Zeitfenster",
         "noData": "Keine Kontingentdaten",
         "reserve": "Reserve",
-        "title": "Kontingent-Reserve",
         "source": "Quelle",
         "extraCost": "Zusatzkosten pro 1M Token",
         "kept": "Beibehalten",
@@ -692,7 +681,7 @@
         "decision-model": {
           "label": "Entscheidungsmodell",
           "description": "Ein Entscheidungsmodell erhält die Anfrage und die Ergebnisse aller Richtlinien und sortiert alle Kandidaten. Wenn es nicht antworten kann oder zu unsicher ist, übernimmt stattdessen der Standardalgorithmus das Ranking.",
-          "orchestratorDescription": "Ein Entscheidungsmodell erhält die Anfrage und die Signale jedes Kandidaten-Routers (Zustand, Rate, Fairness, Leistung, Budget) und sortiert diese. Wenn es nicht antworten kann oder zu unsicher ist, übernimmt stattdessen der Standardalgorithmus das Ranking."
+          "orchestratorDescription": "Ein Entscheidungsmodell erhält die Anfrage und die Signale jedes Kandidaten-Routers („$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“, „$t(common.routingPolicies.labels.budget-remaining)“) und sortiert diese. Wenn es nicht antworten kann oder zu unsicher ist, übernimmt stattdessen der Standardalgorithmus das Ranking."
         }
       },
       "fromProfileHint": "Angezeigt aus dem zugewiesenen Routing-Profil. Ändere es auf der Profilseite.",
@@ -1919,7 +1908,7 @@
         "createRouter": "Router erstellen",
         "createOrchestrator": "Orchestrator erstellen",
         "createPassthrough": "Passthrough erstellen",
-        "quotaPriorityHint": "Ein Prioritätsrouter verwendet ein kontingentbasiertes Modell auch unterhalb der Reserve der Richtlinie Kontingent-Reserve weiter; unterhalb der Reserve versuchen die übrigen Router zuerst die Pay-per-use-Modelle. Das ist nur relevant, wenn der Router diese Richtlinie verwendet.",
+        "quotaPriorityHint": "Ein Prioritätsrouter verwendet ein kontingentbasiertes Modell auch unterhalb der Reserve von „$t(common.routingPolicies.labels.quota-reserve)“ weiter; unterhalb der Reserve versuchen die übrigen Router zuerst die Pay-per-use-Modelle. Das ist nur relevant, wenn der Router diese Richtlinie verwendet.",
         "quotaPriority": "Kontingentpriorität",
         "quotaPriorityToggle": "Prioritätsrouter für das Kontingent"
       }
@@ -1929,7 +1918,7 @@
       "candidateRouters": "Kandidaten-Router",
       "candidateRoutersHint": "Die Router, an die dieser Orchestrator Anfragen weiterleitet. Die Gewichtung beeinflusst, wie oft jeder Kandidat gewählt wird; hier werden nur Name, ID, Gewichtung und optionale kandidatenspezifische Limits angezeigt.",
       "routingPolicies": "Routing-Richtlinien",
-      "routingPoliciesHint": "Ein Orchestrator bewertet jeden Kandidaten-Router als Ganzes, daher gelten hier nur Integritäts-, Ratenlimit- und Fairness-Richtlinien. Die anderen Richtlinientypen wählen zwischen den eigenen Modellen eines Routers, die ein Orchestrator nicht hat.",
+      "routingPoliciesHint": "Ein Orchestrator bewertet jeden Kandidaten-Router als Ganzes, daher gelten hier nur diese Richtlinien: „$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“ und „$t(common.routingPolicies.labels.budget-remaining)“. Die anderen Richtlinientypen wählen zwischen den eigenen Modellen eines Routers, die ein Orchestrator nicht hat.",
       "router": "Router",
       "selectRouter": "Router auswählen",
       "weight": "Gewichtung",
@@ -2312,7 +2301,7 @@
         "loadFailed": "Modelle konnten nicht geladen werden",
         "saveFailed": "Fehler beim Speichern des Kompaktierers",
         "targetRange": "Das Ziel muss eine ganze Zahl von 10 bis 100 sein.",
-        "summaryModelRequired": "Wählen Sie ein Zusammenfassungsmodell: Die LLM-Zusammenfassungsrichtlinie ist aktiviert."
+        "summaryModelRequired": "Wählen Sie ein Zusammenfassungsmodell: Die Richtlinie „$t(routers.compactor.policy.llm-summary.label)“ ist aktiviert."
       },
       "modeHints": {
         "never": "Richtlinien werden nie ausgeführt.",
@@ -2551,7 +2540,7 @@
           "origin_measured": "Von Routerly gemessen"
         },
         "freeWindow": "Fenster des kostenlosen Kontingents",
-        "freeWindowHint": "Fenster dieser Verbindung mit dem kostenlosen Kontingent, gelesen von der quota-first-Richtlinie. Leer = kein kostenloses Kontingent.",
+        "freeWindowHint": "Fenster dieser Verbindung mit dem kostenlosen Kontingent, gelesen von „$t(common.routingPolicies.labels.quota-first)“. Leer = kein kostenloses Kontingent.",
         "freeWindowNone": "Keines"
       }
     },
@@ -3403,7 +3392,7 @@
         "totalCalls": "Gesamtaufrufe",
         "completionCalls": "Completion-Aufrufe",
         "routerCalls": "Router-Aufrufe",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls („$t(common.routingPolicies.labels.llm)“, „$t(common.routingPolicies.labels.semantic-intent)“), not routed requests",
         "guardrailCalls": "Guardrail-Aufrufe",
         "blockedCalls": "Blockierte Aufrufe",
         "errors": "Fehler"
@@ -3939,7 +3928,7 @@
           },
           "retry-after-cooldown": {
             "label": "Nach Cooldown erneut versuchen",
-            "description": "Warten Sie 2 Sekunden und versuchen Sie dasselbe Modell erneut, höchstens zweimal pro Anfrage, dann wechseln Sie zum nächsten Modell. Modelle, die von der Gesundheitsrichtlinie auf Cooldown gesetzt wurden, werden nicht erneut versucht."
+            "description": "Warten Sie 2 Sekunden und versuchen Sie dasselbe Modell erneut, höchstens zweimal pro Anfrage, dann wechseln Sie zum nächsten Modell. Modelle, die von „$t(common.routingPolicies.labels.health)“ auf Cooldown gesetzt wurden, werden nicht erneut versucht."
           },
           "abort": {
             "label": "Abort",
@@ -4300,9 +4289,9 @@
         "candidate": "Kandidat",
         "routing-llm": "Routing LLM",
         "guardrail": "Schutzregel",
-        "semantic-intent": "Semantische Absicht",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Aufrufkonfiguration",
-        "decision-policy": "Entscheidungsrichtlinie",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Ranking per Entscheidungsmodell"
       },
       "passthrough": "Passthrough forward ist niemals berechtigt, solange Datenschutzanforderungen aktiv sind: Es verwendet die eigenen Anmeldeinformationen des Clients, daher kann Routerly nicht seinen Plan, seine Region oder seine Aufbewahrung kennen. Nur die eigenen Modelle dieses Routers sind berechtigt.",
@@ -4310,7 +4299,7 @@
       "blockingTitle": "Kein Ziel ist berechtigt.",
       "blocking": "So gespeichert lehnt der Router jede Anfrage mit einem Fehler (503) ab. Erklären Sie die fehlenden Ansprüche für die untenstehenden Ziele oder lockern Sie die Anforderungen.",
       "summary": "{{eligible}} von {{total}} Zielen erhalten Anfragen.",
-      "otherExcluded": "{{count}} ausgeschlossenes Ziel mit einer anderen Rolle (Routing, Guardrail, semantische Absicht) verliert nur diese Funktion.",
+      "otherExcluded": "{{count}} ausgeschlossenes Ziel mit einer anderen Rolle („$t(privacy.eligibility.role.routing-llm)“, „$t(privacy.eligibility.role.guardrail)“, „$t(privacy.eligibility.role.semantic-intent)“) verliert nur diese Funktion.",
       "fix": "Fix",
       "declare": "Ansprüche deklarieren"
     },

@@ -513,16 +513,6 @@
         "routerOverhead": "Накладные расходы маршрутизатора",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "Маршрутизация ИИ",
-        "rateLimit": "Ограничение скорости",
-        "budgetRemaining": "Оставшийся бюджет",
-        "windowPacing": "Темп окон",
-        "semanticIntent": "Семантическое намерение",
-        "modelPreference": "Предпочтение модели",
-        "quotaFirst": "Сначала квота",
-        "quotaReserve": "Резерв квоты"
-      },
       "systemPrompt": "системная подсказка",
       "responseText": "текст ответа",
       "responseJson": "JSON ответа",
@@ -665,7 +655,6 @@
         "window": "Окно",
         "noData": "Нет данных по квоте",
         "reserve": "Резерв",
-        "title": "Резерв квоты",
         "source": "Источник",
         "extraCost": "Доп. стоимость за 1M токенов",
         "kept": "оставлено",
@@ -692,7 +681,7 @@
         "decision-model": {
           "label": "Модель принятия решений",
           "description": "Модель принятия решений получает запрос и результаты всех политик и ранжирует всех кандидатов. Если она не может ответить или слишком неуверенна, применяется алгоритм по умолчанию.",
-          "orchestratorDescription": "Модель принятия решений получает запрос и сигналы каждого кандидатного роутера (health, rate, fairness, performance, budget) и ранжирует их. Если она не может ответить или слишком неуверенна, применяется алгоритм по умолчанию."
+          "orchestratorDescription": "Модель принятия решений получает запрос и сигналы каждого кандидатного роутера («$t(common.routingPolicies.labels.health)», «$t(common.routingPolicies.labels.rate-limit)», «$t(common.routingPolicies.labels.fairness)», «$t(common.routingPolicies.labels.performance)», «$t(common.routingPolicies.labels.budget-remaining)») и ранжирует их. Если она не может ответить или слишком неуверенна, применяется алгоритм по умолчанию."
         }
       },
       "fromProfileHint": "Показано из назначенного профиля маршрутизации. Измените на странице профиля.",
@@ -1919,7 +1908,7 @@
         "createRouter": "Создать маршрутизатор",
         "createOrchestrator": "Создать оркестратор",
         "createPassthrough": "Создать passthrough",
-        "quotaPriorityHint": "Приоритетный маршрутизатор продолжает использовать модель с квотой даже ниже резерва политики «Резерв квоты»; ниже резерва остальные маршрутизаторы сначала пробуют модели pay-per-use. Это важно, только если маршрутизатор использует эту политику.",
+        "quotaPriorityHint": "Приоритетный маршрутизатор продолжает использовать модель с квотой даже ниже резерва «$t(common.routingPolicies.labels.quota-reserve)»; ниже резерва остальные маршрутизаторы сначала пробуют модели pay-per-use. Это важно, только если маршрутизатор использует эту политику.",
         "quotaPriority": "Приоритет квоты",
         "quotaPriorityToggle": "Приоритетный маршрутизатор для квоты"
       }
@@ -1929,7 +1918,7 @@
       "candidateRouters": "Кандидатные маршрутизаторы",
       "candidateRoutersHint": "Маршрутизаторы, на которые этот оркестратор пробрасывает запросы. Вес влияет на частоту выбора каждого кандидата; здесь показаны только его имя, id, вес и опциональные лимиты для каждого кандидата.",
       "routingPolicies": "Политики маршрутизации",
-      "routingPoliciesHint": "Оркестратор оценивает каждый маршрутизатор-кандидат как целое, поэтому здесь применяются только политики здоровья, ограничения скорости и справедливости. Другие типы политик выбирают из собственных моделей маршрутизатора, которых у оркестратора нет.",
+      "routingPoliciesHint": "Оркестратор оценивает каждый маршрутизатор-кандидат целиком, поэтому здесь применяются только эти политики: «$t(common.routingPolicies.labels.health)», «$t(common.routingPolicies.labels.rate-limit)», «$t(common.routingPolicies.labels.fairness)», «$t(common.routingPolicies.labels.performance)» и «$t(common.routingPolicies.labels.budget-remaining)». Остальные типы политик выбирают среди собственных моделей маршрутизатора, которых у оркестратора нет.",
       "router": "Маршрутизатор",
       "selectRouter": "Выбрать маршрутизатор",
       "weight": "Вес",
@@ -2312,7 +2301,7 @@
         "loadFailed": "Не удалось загрузить модели",
         "saveFailed": "Ошибка при сохранении компактора",
         "targetRange": "Цель должна быть целым числом от 10 до 100.",
-        "summaryModelRequired": "Выберите модель для резюме: включена политика свёртывания LLM."
+        "summaryModelRequired": "Выберите модель для сводки: политика «$t(routers.compactor.policy.llm-summary.label)» включена."
       },
       "modeHints": {
         "never": "Политики никогда не запускаются.",
@@ -2551,7 +2540,7 @@
           "origin_measured": "Измерено Routerly"
         },
         "freeWindow": "Окно бесплатной квоты",
-        "freeWindowHint": "Окно этого соединения с бесплатной квотой, которое читает политика quota-first. Пусто = нет бесплатной квоты.",
+        "freeWindowHint": "Окно этого соединения с бесплатной квотой, которое читает политика «$t(common.routingPolicies.labels.quota-first)». Пусто = нет бесплатной квоты.",
         "freeWindowNone": "Нет"
       }
     },
@@ -3403,7 +3392,7 @@
         "totalCalls": "Всего вызовов",
         "completionCalls": "Вызовы завершения",
         "routerCalls": "Вызовы маршрутизатора",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls («$t(common.routingPolicies.labels.llm)», «$t(common.routingPolicies.labels.semantic-intent)»), not routed requests",
         "guardrailCalls": "Вызовы защиты",
         "blockedCalls": "Заблокированные вызовы",
         "errors": "Ошибки"
@@ -3939,7 +3928,7 @@
           },
           "retry-after-cooldown": {
             "label": "Повторить после паузы",
-            "description": "Подождать 2 секунды и повторить вызов той же модели, максимум два раза за запрос, затем перейти к следующей модели. Модели в режиме паузы по политике здоровья не повторяются."
+            "description": "Подождать 2 секунды и повторить вызов той же модели, максимум два раза за запрос, затем перейти к следующей модели. Модели в режиме паузы по политике «$t(common.routingPolicies.labels.health)» не повторяются."
           },
           "abort": {
             "label": "Abort",
@@ -4300,9 +4289,9 @@
         "candidate": "Кандидат",
         "routing-llm": "Роутинг LLM",
         "guardrail": "Ограничитель",
-        "semantic-intent": "Семантический интент",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Конфигурация вызовов",
-        "decision-policy": "Политика решений",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Ранжирование моделью решений"
       },
       "passthrough": "Passthrough никогда не доступен при активных требованиях к конфиденциальности: используется собственная учётная запись клиента, поэтому Routerly не может знать его план, регион или период хранения. Доступны только модели самого роутера.",
@@ -4310,7 +4299,7 @@
       "blockingTitle": "Нет подходящих назначений.",
       "blocking": "Сохранено так, роутер отвергает каждый запрос с ошибкой (503). Укажите отсутствующие утверждения для назначений ниже или ослабьте требования.",
       "summary": "{{eligible}} из {{total}} назначений получают запросы.",
-      "otherExcluded": "{{count}} исключённых назначений с другой ролью (маршрутизация, защитные правила, семантическое намерение) только теряют эту функцию.",
+      "otherExcluded": "{{count}} исключённых назначений с другой ролью («$t(privacy.eligibility.role.routing-llm)», «$t(privacy.eligibility.role.guardrail)», «$t(privacy.eligibility.role.semantic-intent)») только теряют эту функцию.",
       "fix": "Fix",
       "declare": "Задать утверждения"
     },

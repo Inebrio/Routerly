@@ -27,24 +27,9 @@ import { EmptyState } from './EmptyState';
 
 const ALL_PII_ENTITIES: PiiEntity[] = ['EMAIL', 'PHONE', 'CREDIT_CARD', 'SSN', 'IBAN'];
 
-const PII_LABELS: Record<PiiEntity, string> = {
-  EMAIL: 'Email',
-  PHONE: 'Phone',
-  CREDIT_CARD: 'Credit Card',
-  SSN: 'SSN',
-  IBAN: 'IBAN',
-};
-
 // ── Guardrail rule helpers ────────────────────────────────────────────────────
 
 export type RuleWithId = GuardrailRule & { _id: string };
-
-export const RULE_TYPE_LABELS: Record<GuardrailRuleType, string> = {
-  regex:      'Regex',
-  semantic:   'Semantic',
-  topic:      'Topic',
-  moderation: 'Moderation',
-};
 
 const RULE_TYPE_DESCRIPTIONS: Record<GuardrailRuleType, string> = {
   regex:      'Block requests/responses matching regex patterns.',
@@ -178,7 +163,7 @@ function PiiPolicyCard({
       {/* Streaming buffer — only when response is targeted */}
       <FormField label={t('common.securityRules.entityTypes')}>
         <MultiSelect
-          options={ALL_PII_ENTITIES.map(e => ({ value: e, label: t(`common.securityRules.piiEntity.${e}`, PII_LABELS[e]) }))}
+          options={ALL_PII_ENTITIES.map(e => ({ value: e, label: t(`common.securityRules.piiEntity.${e}`) }))}
           value={[...entities]}
           onChange={v => onChange({ ...policy, entities: v as PiiEntity[] })}
           placeholder={t('common.securityRules.entityTypes')}
@@ -218,6 +203,15 @@ function PiiPolicyCard({
 
 const SIDE_DEFAULTS = { request: 'Request', response: 'Response', inject: 'Inject' } as const;
 const sideLabel = (t: (k: string, d: string) => string, side: keyof typeof SIDE_DEFAULTS) => t(`common.securityRules.side.${side}`, SIDE_DEFAULTS[side]);
+
+/** The sides a rule acts on, as the editor's checkboxes read them: request, response, inject. */
+export function ruleSideText(t: (k: string, d: string) => string, rule: GuardrailRule): string {
+  const sides: string[] = [];
+  if (rule.target === 'request' || rule.target === 'both') sides.push(sideLabel(t, 'request'));
+  if (rule.target === 'response' || rule.target === 'both') sides.push(sideLabel(t, 'response'));
+  if (rule.inject) sides.push(sideLabel(t, 'inject'));
+  return sides.join(', ');
+}
 
 /** A 0-1 threshold of a rule: a parameter, so it lives in Advanced settings (opens on a custom value). */
 function ThresholdField({ label, value, fallback, onChange }: { label: string; value: number | undefined; fallback: number; onChange: (v: number) => void }) {
@@ -556,7 +550,7 @@ function RuleCard({ rule, onChange, onDelete, regexErrors, list, instructionsErr
           border: '1px solid var(--border)',
           color: 'var(--text-secondary)',
         }}>
-          {t(`common.securityRules.ruleType.${rule.type}`, RULE_TYPE_LABELS[rule.type])}
+          {t(`common.securityRules.ruleType.${rule.type}`)}
         </span>
         <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', flex: 1 }}>{scopeLabel}</span>
 
@@ -701,7 +695,7 @@ export function SecurityRulesEditor({ rules, setRules, piiPolicies, setPiiPolici
               <SearchableSelect
                 options={ALL_RULE_TYPES.map(t => ({
                   value: t,
-                  label: tr(`common.securityRules.ruleType.${t}`, RULE_TYPE_LABELS[t]),
+                  label: tr(`common.securityRules.ruleType.${t}`),
                   description: tr(`common.securityRules.ruleTypeDesc.${t}`, RULE_TYPE_DESCRIPTIONS[t]),
                 }))}
                 value=""

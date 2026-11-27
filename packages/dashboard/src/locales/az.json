@@ -225,21 +225,21 @@
       "addIntentPlaceholder": "Niyyət əlavə edin və Enter basın…",
       "addPolicyPlaceholder": "Siyasət əlavə edin...",
       "labels": {
-        "llm": "AI Yönləndirmə Siyasəti",
-        "rate-limit": "Sürət Limiti Siyasəti",
-        "budget-remaining": "Qalan Büdcə Siyasəti",
-        "window-pacing": "Pəncərə Nizamı Siyasəti",
-        "semantic-intent": "Semantik Niyyət Siyasəti",
-        "health": "Sağlamlıq Siyasəti",
-        "context": "Kontekst Siyasəti",
-        "capability": "Qabiliyyət Siyasəti",
-        "performance": "Performans Siyasəti",
-        "fairness": "Ədalətlilik Siyasəti",
-        "cheapest": "Ən Ucuz Siyasəti",
-        "model-preference": "Model Üstünlüyü Siyasəti",
+        "llm": "AI yönləndirmə siyasəti",
+        "rate-limit": "Sürət limiti siyasəti",
+        "budget-remaining": "Qalan büdcə siyasəti",
+        "window-pacing": "Pəncərə nizamı siyasəti",
+        "semantic-intent": "Semantik niyyət siyasəti",
+        "health": "Sağlamlıq siyasəti",
+        "context": "Kontekst siyasəti",
+        "capability": "Qabiliyyət siyasəti",
+        "performance": "Performans siyasəti",
+        "fairness": "Ədalətlilik siyasəti",
+        "cheapest": "Ən ucuz siyasəti",
+        "model-preference": "Model üstünlüyü siyasəti",
         "quota-first": "Quota-first siyasəti",
         "decision": "Qərar siyasəti",
-        "quota-reserve": "Kvota Rezervasiya Siyasəti"
+        "quota-reserve": "Kvota rezervasiya siyasəti"
       },
       "descriptions": {
         "context": "Modelləri mövcud kontekst pəncərəsinə əsasən qiymətləndirir. Kontekst pəncərəsi qiymətləndirilən sorğu uzunluğundan kiçik olan modellərə 0 bal verir, bu da kəsilmə xətalarının qarşısını alır.",
@@ -513,16 +513,6 @@
         "routerOverhead": "Router yükü",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "AI Yönləndirmə",
-        "rateLimit": "Sürət Limiti",
-        "budgetRemaining": "Qalan Büdcə",
-        "windowPacing": "Pəncərə Nizamı",
-        "semanticIntent": "Semantik Niyyət",
-        "modelPreference": "Model Üstünlüyü",
-        "quotaFirst": "Əvvəlcə kvota",
-        "quotaReserve": "Kvota Rezervi"
-      },
       "systemPrompt": "sistem sorğusu",
       "responseText": "cavab mətni",
       "responseJson": "cavab JSON",
@@ -665,7 +655,6 @@
         "window": "Pəncərə",
         "noData": "Kvota məlumatı yoxdur",
         "reserve": "Rezerv",
-        "title": "Kvota rezervi",
         "source": "Mənbə",
         "extraCost": "1M token başına əlavə xərc",
         "kept": "saxlandı",
@@ -692,7 +681,7 @@
         "decision-model": {
           "label": "Qərar modeli",
           "description": "Qərar modeli sorğunu və bütün siyasətlərin nəticələrini alır və hər bir namizədi sıralayır. Cavab verə bilmədikdə və ya kifayət qədər əmin olmadıqda, əvəzinə standart alqoritm sıralayır.",
-          "orchestratorDescription": "Qərar modeli sorğunu və hər bir namizəd Routerin siqnallarını (sağlamlıq, sürət, ədalətlilik, performans, büdcə) alır və onları sıralayır. Cavab verə bilmədikdə və ya kifayət qədər əmin olmadıqda, əvəzinə standart alqoritm sıralayır."
+          "orchestratorDescription": "Qərar modeli sorğunu və hər bir namizəd Routerin siqnallarını (\"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\", \"$t(common.routingPolicies.labels.budget-remaining)\") alır və onları sıralayır. Cavab verə bilmədikdə və ya kifayət qədər əmin olmadıqda, əvəzinə standart alqoritm sıralayır."
         }
       },
       "fromProfileHint": "Təyin olunmuş yönləndirmə profilindən göstərilir. Onu profil səhifəsində dəyişdirə bilərsiniz.",
@@ -1919,7 +1908,7 @@
         "createRouter": "Router Yarat",
         "createOrchestrator": "Orkestrator Yarat",
         "createPassthrough": "Passthrough Yarat",
-        "quotaPriorityHint": "Prioritet router Kvota Rezervi siyasətinin rezervindən aşağıda da kvotalı modeldən istifadəyə davam edir; rezervdən aşağıda digər routerlar əvvəlcə pay-per-use modellərini sınayır. Bu, yalnız router həmin siyasətdən istifadə etdikdə önəmlidir.",
+        "quotaPriorityHint": "Prioritet router \"$t(common.routingPolicies.labels.quota-reserve)\" rezervindən aşağıda da kvotalı modeldən istifadəyə davam edir; rezervdən aşağıda digər routerlar əvvəlcə pay-per-use modellərini sınayır. Bu, yalnız router həmin siyasətdən istifadə etdikdə önəmlidir.",
         "quotaPriority": "Kvota prioriteti",
         "quotaPriorityToggle": "Kvota üçün prioritet router"
       }
@@ -1929,7 +1918,7 @@
       "candidateRouters": "Namizəd Routerlər",
       "candidateRoutersHint": "Bu Orkestratorun sorğuları yönləndirdiyi routerlər. Çəki hər namizədin nə qədər tez-tez seçildiyinə təsir edir; burada yalnız onun adı, ID-si, çəkisi və isteğe bağlı namizəd üzrə limitlər göstərilir.",
       "routingPolicies": "Marşrutlaşdırma Siyasətləri",
-      "routingPoliciesHint": "Bir Orkestr hər bir namizəd Routeri bir tam kimi qiymətləndirir, buna görə də burada yalnız sağlamlıq, sıra limiti və ədalətlilik siyasətləri tətbiq olunur. Digər siyasət növləri routerin öz modelləri arasından seçim edir, bunları Orkestr heç bir şeyə malikdir.",
+      "routingPoliciesHint": "Orkestrator hər namizəd routeri bütöv şəkildə qiymətləndirir, buna görə burada yalnız bu siyasətlər tətbiq olunur: \"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\" və \"$t(common.routingPolicies.labels.budget-remaining)\". Digər siyasət növləri routerin öz modelləri arasından seçir, orkestratorun isə modelləri yoxdur.",
       "router": "Router",
       "selectRouter": "Router seçin",
       "weight": "Çəki",
@@ -2312,7 +2301,7 @@
         "loadFailed": "Modelləri yükləmək mümkün olmadı",
         "saveFailed": "Sıxıcıyı yadda saxlamaq xətası",
         "targetRange": "Hədəf 10-dan 100-ə qədər tam ədəd olmalıdır.",
-        "summaryModelRequired": "Xülasə modelini seçin: LLM xülasə siyasəti aktivdir."
+        "summaryModelRequired": "Xülasə modelini seçin: \"$t(routers.compactor.policy.llm-summary.label)\" siyasəti aktivdir."
       },
       "modeHints": {
         "never": "Siyasətlər heç vaxt işə düşmür.",
@@ -2551,7 +2540,7 @@
           "origin_measured": "Routerly tərəfindən ölçülmüş"
         },
         "freeWindow": "Pulsuz kvota pəncərəsi",
-        "freeWindowHint": "Bu bağlantının pulsuz kvotanı saxlayan pəncərəsi; quota-first siyasəti oxuyur. Boş = pulsuz kvota yoxdur.",
+        "freeWindowHint": "Bu bağlantının pulsuz kvotanı saxlayan pəncərəsi; \"$t(common.routingPolicies.labels.quota-first)\" siyasəti oxuyur. Boş = pulsuz kvota yoxdur.",
         "freeWindowNone": "Yoxdur"
       }
     },
@@ -3403,7 +3392,7 @@
         "totalCalls": "Ümumi Çağırışlar",
         "completionCalls": "Tamamlama Çağırışları",
         "routerCalls": "Router Çağırışları",
-        "routerCallsHint": "Yönləndirmə siyasəti qərar çağırışları (llm, semantik niyyət), yönləndirilməmiş sorğular deyil.",
+        "routerCallsHint": "Yönləndirmə siyasəti qərar çağırışları (\"$t(common.routingPolicies.labels.llm)\", \"$t(common.routingPolicies.labels.semantic-intent)\"), yönləndirilməmiş sorğular deyil.",
         "guardrailCalls": "Mühafizə Çağırışları",
         "blockedCalls": "Bloklanmış Çağırışlar",
         "errors": "Xətalar"
@@ -3939,7 +3928,7 @@
           },
           "retry-after-cooldown": {
             "label": "Soyuma müddətindən sonra yenidən cəhd et",
-            "description": "2 saniyə gözləyin və eyni modelə yenidən cəhd edin, hər müraciət üçün ən çox iki dəfə, sonra növbəti modelə keçin. Sağlamlıq siyasətinin soyuma müddətinə qoyduğu modellərə yenidən cəhd edilmir."
+            "description": "2 saniyə gözləyin və eyni modelə yenidən cəhd edin, hər müraciət üçün ən çox iki dəfə, sonra növbəti modelə keçin. \"$t(common.routingPolicies.labels.health)\" siyasətinin soyuma müddətinə qoyduğu modellərə yenidən cəhd edilmir."
           },
           "abort": {
             "label": "Abort",
@@ -4299,9 +4288,9 @@
         "candidate": "Namizəd",
         "routing-llm": "Yönləndirmə LLM",
         "guardrail": "Qoruyucu çəpər",
-        "semantic-intent": "Semantik niyyət",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Çağırış konfiqurasiyası",
-        "decision-policy": "Qərar siyasəti",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Qərar modeli ilə sıralama"
       },
       "passthrough": "Passthrough forward gizlilik tələbləri aktiv olduqda heç vaxt uyğun deyil: bu, müştərinin öz identifikasiya məlumatını istifadə edir, buna görə Routerly onun planını, bölgəsini və saxlanmasını bilə bilməz. Yalnız bu routerin öz modelləri uyğun gəlir.",
@@ -4309,7 +4298,7 @@
       "blockingTitle": "Uyğun hədəf yoxdur.",
       "blocking": "Belə saxlanarsa, router hər sorğunu səhv (503) ilə rədd edir. Aşağıdakı hədəflərdə itkin iddiaları bəyan edin və ya tələbləri yumşaldın.",
       "summary": "{{eligible}} hədəfin {{total}}-i sorğu alır.",
-      "otherExcluded": "{{count}} başqa rolə malik olan çıxarılmış hədəflər yalnız bu funksiyanı itirirlər.",
+      "otherExcluded": "{{count}} başqa rolə (\"$t(privacy.eligibility.role.routing-llm)\", \"$t(privacy.eligibility.role.guardrail)\", \"$t(privacy.eligibility.role.semantic-intent)\") malik olan çıxarılmış hədəflər yalnız bu funksiyanı itirirlər.",
       "fix": "Fix",
       "declare": "İddiaları bəyan edin"
     },

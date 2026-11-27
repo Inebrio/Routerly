@@ -5,9 +5,9 @@ import { EffectivePolicies, EffectiveProfiles } from './EffectivePolicies';
 describe('EffectivePolicies (ROUT-685)', () => {
   it('shows translated names, settings and the disabled state in words', () => {
     render(<EffectivePolicies policies={[{ type: 'llm', enabled: true, config: { model: 'a/b', n: 2 } }, { type: 'health', enabled: false }]} />);
-    expect(screen.getByText('AI Routing Policy')).toBeInTheDocument();
+    expect(screen.getByText('AI routing policy')).toBeInTheDocument();
     expect(screen.getByText('Model: a/b · n: 2')).toBeInTheDocument();
-    expect(screen.getByText(/Health Policy/).closest('li')!.textContent).toContain('Disabled');
+    expect(screen.getByText(/Health policy/).closest('li')!.textContent).toContain('Disabled');
   });
   it('labels known settings in the editor words and keeps unknown keys as stored', () => {
     render(<EffectivePolicies policies={[
@@ -26,7 +26,7 @@ describe('EffectivePolicies (ROUT-685)', () => {
     render(<EffectivePolicies policies={[
       { type: 'decision', enabled: true, config: { mode: 'models', model: 'ts/jev-latest', fallbackModelIds: ['ts2/jev-latest'], timeoutMs: 4000, minConfidence: 0.6 } },
     ]} />);
-    expect(screen.getByText('Decision Policy')).toBeInTheDocument();
+    expect(screen.getByText('Decision policy')).toBeInTheDocument();
     expect(screen.getByText('Mode: Models · Model: ts/jev-latest · Fallback models: ts2/jev-latest · Wait at most (ms): 4000 · Minimum confidence: 0.6')).toBeInTheDocument();
   });
   it('shows the intents of a decision policy by name and its mode in words (ROUT-895)', () => {

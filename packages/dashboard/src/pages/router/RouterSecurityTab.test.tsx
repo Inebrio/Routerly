@@ -2323,18 +2323,18 @@ describe('RouterSecurityTab — security profile assignment', () => {
     await waitFor(() => expect(screen.getByLabelText('Security Profile')).toBeInTheDocument());
     expect(screen.queryByText('Content Guardrails')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /save security settings/i })).not.toBeInTheDocument();
-    expect(await screen.findByText(/Regex \(request\), blocking/)).toBeInTheDocument();
-    expect(screen.getByText(/PII redaction \(request\)/)).toBeInTheDocument();
+    expect(await screen.findByText(/Regex \(Request\), blocking/)).toBeInTheDocument();
+    expect(screen.getByText(/PII redaction \(Request\)/)).toBeInTheDocument();
     expect(mockPreviewSecurity).toHaveBeenCalledWith({ routerId: 'proj-1', security: 'security-standard' });
   });
 
   it('an unsaved choice is previewed by the service before Save (ROUT-697)', async () => {
     const user = userEvent.setup();
     renderTab(assignedRouter);
-    expect(await screen.findByText(/Regex \(request\), blocking/)).toBeInTheDocument();
+    expect(await screen.findByText(/Regex \(Request\), blocking/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'clear Security Profile' }));
     expect(await screen.findByText('Nothing: no guardrail and no PII redaction.')).toBeInTheDocument();
-    expect(screen.queryByText(/Regex \(request\), blocking/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Regex \(Request\), blocking/)).not.toBeInTheDocument();
     expect(mockPreviewSecurity).toHaveBeenLastCalledWith({ routerId: 'proj-1', security: null });
     expect(mockAssignProfile).not.toHaveBeenCalled();
   });

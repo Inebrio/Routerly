@@ -152,3 +152,94 @@ describe('every routing policy type has a name and a description', () => {
     expect(policies.descriptions[type]).toBeTruthy();
   });
 });
+
+// ROUT-918 (ROUT-891): a policy name has one i18n key, and names are sentence case: only the first word
+// of a sentence is capitalised; proper names, brands and acronyms are exempt (allowlist below).
+const SENTENCE_CASE_ALLOWED = ['Routerly', 'Claude Code', 'Claude Desktop', 'Claude', 'Codex', 'Cursor', 'Cline', 'Continue', 'Zed', 'Anthropic', 'Ollama', 'Gemini', 'Mistral', 'Google', 'Gmail', 'Azure', 'Amazon', 'Microsoft Teams', 'Slack', 'Discord', 'Twilio', 'Grafana Cloud', 'Prometheus', 'Datadog', 'MCP gateway'];
+/** Title Case: a word after the first of a segment, or a part after a hyphen, that starts with a capital followed by lowercase and has no other capital. */
+export function sentenceCaseViolations(value: string): string[] {
+  let s = value.replace(/\{\{[^}]*\}\}/g, ' ').replace(/\$t\([^)]*\)/g, ' ').replace(/<[^>]+>/g, ' ').replace(/`[^`]*`/g, ' ');
+  for (const phrase of SENTENCE_CASE_ALLOWED) s = s.split(phrase).join(' ');
+  const bad: string[] = [];
+  for (const segment of s.split(/[.!?:;()|/→—–«»"“”\n]/)) {
+    segment.trim().split(/\s+/).filter(Boolean).forEach((word, i) => {
+      // the first word of a segment may start with a capital; a part after a hyphen never may
+      word.split('-').slice(i === 0 ? 1 : 0).forEach(part => {
+        if (/^[A-Z][a-z]/.test(part) && !/[A-Z]/.test(part.slice(1))) bad.push(word);
+      });
+    });
+  }
+  return bad;
+}
+describe('ROUT-918 policy names in sentence case', () => {
+  it('the checker fails Title Case and passes sentence case, brands and acronyms', () => {
+    expect(sentenceCaseViolations('Model Preference Policy')).not.toEqual([]);
+    expect(sentenceCaseViolations('Quota-First')).not.toEqual([]);
+    expect(sentenceCaseViolations('Model preference policy')).toEqual([]);
+    expect(sentenceCaseViolations('Quota-first policy')).toEqual([]);
+    expect(sentenceCaseViolations('Claude Code settings')).toEqual([]);
+    expect(sentenceCaseViolations('OpenAI API key')).toEqual([]);
+  });
+  for (const code of ['en', 'it']) {
+    it(`${code}: routing policy, security rule and PII names are sentence case`, () => {
+      const c = JSON.parse(readFileSync(join(__dirname, 'locales', `${code}.json`), 'utf-8')).common;
+      const names = [...Object.values(c.routingPolicies.labels), ...Object.values(c.securityRules.ruleType), ...Object.values(c.securityRules.piiEntity)] as string[];
+      expect(names.flatMap(v => sentenceCaseViolations(v).map(w => `${v} -> ${w}`))).toEqual([]);
+    });
+  }
+  it('every locale: one key per policy name, no trace copy left', () => {
+    for (const file of readdirSync(join(__dirname, 'locales')).filter(f => f.endsWith('.json'))) {
+      const c = JSON.parse(readFileSync(join(__dirname, 'locales', file), 'utf-8')).common;
+      expect(c.trace?.policyType, file).toBeUndefined();
+      expect(c.trace?.quota?.title, file).toBeUndefined();
+    }
+  });
+  it('every locale: the policy name placeholders in texts resolve to a name, never a raw $t( key', () => {
+    const keys = ['routers.general.form.quotaPriorityHint', 'connections.form.quota.freeWindowHint', 'profiles.form.fallbackStrategy.options.retry-after-cooldown.description', 'privacy.eligibility.role.decision-policy'];
+    for (const file of readdirSync(join(__dirname, 'locales')).filter(f => f.endsWith('.json'))) {
+      const code = file.replace(/\.json$/, '');
+      const t = i18n.getFixedT(code);
+      for (const k of keys) expect(t(k), `${code} ${k}`).not.toContain('$t(');
+      expect(t('privacy.eligibility.role.semantic-intent'), code).toBe(t('common.routingPolicies.labels.semantic-intent'));
+    }
+  });
+  it('every locale: sentences that list policies or roles name them from their keys', () => {
+    const P = 'common.routingPolicies.labels.';
+    const R = 'privacy.eligibility.role.';
+    const lists: Record<string, string[]> = {
+      'common.rankingAlgorithm.options.decision-model.orchestratorDescription': ['health', 'rate-limit', 'fairness', 'performance', 'budget-remaining'].map(x => P + x),
+      'usage.page.stats.routerCallsHint': [P + 'llm', P + 'semantic-intent'],
+      'privacy.eligibility.otherExcluded': [R + 'routing-llm', R + 'guardrail', R + 'semantic-intent'],
+    };
+    for (const file of readdirSync(join(__dirname, 'locales')).filter(f => f.endsWith('.json'))) {
+      const code = file.replace(/\.json$/, '');
+      const raw = JSON.parse(readFileSync(join(__dirname, 'locales', file), 'utf-8'));
+      const t = i18n.getFixedT(code);
+      for (const [key, refs] of Object.entries(lists)) {
+        const rawText = key.split('.').reduce((o, k) => o?.[k], raw) as string;
+        const text = t(key, { count: 2 });
+        expect(text, `${code} ${key}`).not.toContain('$t(');
+        for (const ref of refs) {
+          expect(rawText, `${code} ${key} ${ref}`).toContain(`$t(${ref})`);
+          expect(text, `${code} ${key} ${ref}`).toContain(t(ref));
+        }
+      }
+    }
+  });
+  it('every locale: the orchestrator hint names all five orchestrator policies from their keys, and the compactor error names its policy', () => {
+    const types = ['health', 'rate-limit', 'fairness', 'performance', 'budget-remaining'];
+    for (const file of readdirSync(join(__dirname, 'locales')).filter(f => f.endsWith('.json'))) {
+      const code = file.replace(/\.json$/, '');
+      const raw = JSON.parse(readFileSync(join(__dirname, 'locales', file), 'utf-8'));
+      const t = i18n.getFixedT(code);
+      const hint = t('routers.orchestrator.routingPoliciesHint');
+      expect(hint, code).not.toContain('$t(');
+      for (const type of types) {
+        expect(raw.routers.orchestrator.routingPoliciesHint, `${code} ${type}`).toContain(`$t(common.routingPolicies.labels.${type})`);
+        expect(hint, `${code} ${type}`).toContain(t(`common.routingPolicies.labels.${type}`));
+      }
+      expect(raw.routers.compactor.errors.summaryModelRequired, code).toContain('$t(routers.compactor.policy.llm-summary.label)');
+      expect(t('routers.compactor.errors.summaryModelRequired'), code).toContain(t('routers.compactor.policy.llm-summary.label'));
+    }
+  });
+});

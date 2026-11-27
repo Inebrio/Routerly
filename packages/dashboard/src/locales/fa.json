@@ -513,16 +513,6 @@
         "routerOverhead": "سربار روتر",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "مسیریابی هوش مصنوعی",
-        "rateLimit": "محدودیت نرخ",
-        "budgetRemaining": "باقی‌مانده بودجه",
-        "windowPacing": "تنظیم پنجره",
-        "semanticIntent": "قصد معنایی",
-        "modelPreference": "ترجیح مدل",
-        "quotaFirst": "اول سهمیه",
-        "quotaReserve": "رزرو سهمیه"
-      },
       "systemPrompt": "پرامپت سیستمی",
       "responseText": "متن پاسخ",
       "responseJson": "JSON پاسخ",
@@ -665,7 +655,6 @@
         "window": "بازۀ زمانی",
         "noData": "داده‌های سهمیه‌ای وجود ندارد",
         "reserve": "رزرو",
-        "title": "رزرو سهمیه",
         "source": "منبع",
         "extraCost": "هزینه اضافی برای هر 1M توکن",
         "kept": "نگه داشته شد",
@@ -692,7 +681,7 @@
         "decision-model": {
           "label": "مدل تصمیم‌گیری",
           "description": "یک مدل تصمیم‌گیری درخواست و نتایج همهٔ سیاست‌ها را دریافت کرده و هر نامزد را رتبه‌بندی می‌کند. اگر نتواند پاسخ دهد یا بیش از حد نامطمئن باشد، الگوریتم پیش‌فرض به جای آن رتبه‌بندی را انجام می‌دهد.",
-          "orchestratorDescription": "یک مدل تصمیم‌گیری درخواست و سیگنال‌های هر روتر نامزد (سلامت، نرخ، عدالت، عملکرد، بودجه) را دریافت کرده و آن‌ها را رتبه‌بندی می‌کند. اگر نتواند پاسخ دهد یا بیش از حد نامطمئن باشد، الگوریتم پیش‌فرض به جای آن رتبه‌بندی می‌کند."
+          "orchestratorDescription": "یک مدل تصمیم‌گیری درخواست و سیگنال‌های هر روتر نامزد («$t(common.routingPolicies.labels.health)»، «$t(common.routingPolicies.labels.rate-limit)»، «$t(common.routingPolicies.labels.fairness)»، «$t(common.routingPolicies.labels.performance)»، «$t(common.routingPolicies.labels.budget-remaining)») را دریافت کرده و آن‌ها را رتبه‌بندی می‌کند. اگر نتواند پاسخ دهد یا بیش از حد نامطمئن باشد، الگوریتم پیش‌فرض به جای آن رتبه‌بندی می‌کند."
         }
       },
       "fromProfileHint": "نمایش داده شده از پروفایل مسیریابی اختصاص یافته. آن را در صفحه پروفایل تغییر دهید.",
@@ -1919,7 +1908,7 @@
         "createRouter": "ایجاد روتر",
         "createOrchestrator": "ارکستریتور ایجاد کنید",
         "createPassthrough": "Passthrough ایجاد کنید",
-        "quotaPriorityHint": "روتر دارای اولویت حتی زیر رزرو سیاست رزرو سهمیه به استفاده از مدل مبتنی بر سهمیه ادامه می‌دهد؛ زیر رزرو، سایر روترها ابتدا مدل‌های pay-per-use را امتحان می‌کنند. این فقط زمانی اهمیت دارد که روتر از آن سیاست استفاده کند.",
+        "quotaPriorityHint": "روتر دارای اولویت حتی زیر رزرو سیاست «$t(common.routingPolicies.labels.quota-reserve)» به استفاده از مدل مبتنی بر سهمیه ادامه می‌دهد؛ زیر رزرو، سایر روترها ابتدا مدل‌های pay-per-use را امتحان می‌کنند. این فقط زمانی اهمیت دارد که روتر از آن سیاست استفاده کند.",
         "quotaPriority": "اولویت سهمیه",
         "quotaPriorityToggle": "روتر با اولویت برای سهمیه"
       }
@@ -1929,7 +1918,7 @@
       "candidateRouters": "روترهای گزینه",
       "candidateRoutersHint": "روترهایی که این ارکستریتور درخواست‌ها را به آن‌ها ارسال می‌کند. وزن بر تعداد دفعات انتخاب هر گزینه اثر می‌گذارد؛ فقط نام، شناسه، وزن و محدودیت‌های اختیاری هر گزینه در اینجا نشان داده می‌شود.",
       "routingPolicies": "سیاست های مسیریابی",
-      "routingPoliciesHint": "یک Orchestrator هر Router نامزد را به عنوان یک کل امتیاز دهی می کند، بنابراین تنها سیاست های سلامت، حد سرعت و انصاف در اینجا اعمال می شود. سایر انواع سیاست ها از میان مدل های خود Router انتخاب می کنند، که Orchestrator هیچ یک ندارد.",
+      "routingPoliciesHint": "یک ارکستراتور هر router نامزد را به‌صورت کلی امتیاز می‌دهد، بنابراین اینجا فقط این سیاست‌ها اعمال می‌شوند: «$t(common.routingPolicies.labels.health)»، «$t(common.routingPolicies.labels.rate-limit)»، «$t(common.routingPolicies.labels.fairness)»، «$t(common.routingPolicies.labels.performance)» و «$t(common.routingPolicies.labels.budget-remaining)». انواع دیگر سیاست از میان مدل‌های خود router انتخاب می‌کنند و ارکستراتور مدلی ندارد.",
       "router": "روتر",
       "selectRouter": "انتخاب روتر",
       "weight": "وزن",
@@ -2312,7 +2301,7 @@
         "loadFailed": "بارگذاری مدل‌ها ناموفق بود",
         "saveFailed": "خطا در ذخیره compactor",
         "targetRange": "هدف باید عدد صحیحی از ۱۰ تا ۱۰۰ باشد.",
-        "summaryModelRequired": "یک مدل خلاصه‌ساز انتخاب کنید: سیاست خلاصه‌سازی LLM فعال است."
+        "summaryModelRequired": "یک مدل خلاصه‌سازی انتخاب کنید: سیاست «$t(routers.compactor.policy.llm-summary.label)» فعال است."
       },
       "modeHints": {
         "never": "سیاست‌ها هرگز اجرا نمی‌شوند.",
@@ -2551,7 +2540,7 @@
           "origin_measured": "اندازه‌گیری‌شده توسط Routerly"
         },
         "freeWindow": "پنجره سهمیه رایگان",
-        "freeWindowHint": "پنجره این اتصال که سهمیه رایگان را دارد و سیاست quota-first آن را می‌خواند. خالی = بدون سهمیه رایگان.",
+        "freeWindowHint": "پنجره این اتصال که سهمیه رایگان را دارد و سیاست «$t(common.routingPolicies.labels.quota-first)» آن را می‌خواند. خالی = بدون سهمیه رایگان.",
         "freeWindowNone": "هیچ"
       }
     },
@@ -3403,7 +3392,7 @@
         "totalCalls": "کل فراخوانی‌ها",
         "completionCalls": "فراخوانی‌های تکمیل",
         "routerCalls": "فراخوانی‌های روتر",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls («$t(common.routingPolicies.labels.llm)», «$t(common.routingPolicies.labels.semantic-intent)»), not routed requests",
         "guardrailCalls": "فراخوانی‌های محافظ",
         "blockedCalls": "فراخوانی‌های مسدود",
         "errors": "خطاها"
@@ -3939,7 +3928,7 @@
           },
           "retry-after-cooldown": {
             "label": "تلاش مجدد پس از زمان استراحت",
-            "description": "دو ثانیه صبر کن و همان مدل را دوباره امتحان کن، حداکثر دو بار در هر درخواست، سپس به مدل بعدی برو. مدل‌هایی که سیاست سلامت روی زمان استراحت گذاشته است، دوباره تلاش نمی‌شوند."
+            "description": "دو ثانیه صبر کن و همان مدل را دوباره امتحان کن، حداکثر دو بار در هر درخواست، سپس به مدل بعدی برو. مدل‌هایی که سیاست «$t(common.routingPolicies.labels.health)» روی زمان استراحت گذاشته است، دوباره تلاش نمی‌شوند."
           },
           "abort": {
             "label": "Abort",
@@ -4300,9 +4289,9 @@
         "candidate": "نامزد",
         "routing-llm": "مسیر‌یابی LLM",
         "guardrail": "Guardrail",
-        "semantic-intent": "نیت معنایی",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "پیکربندی تماس",
-        "decision-policy": "خط‌مشی تصمیم",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "رتبه‌بندی با مدل تصمیم"
       },
       "passthrough": "فوروارد Passthrough هرگز در حالی که الزامات حریم خصوصی فعال است مجاز نیست: زیرا از اعتبارنامه خود مشتری استفاده می‌کند و Routerly نمی‌تواند برنامه، منطقه یا نگهداری آن را بداند. تنها مدل‌های خود این روتر مجاز هستند.",
@@ -4310,7 +4299,7 @@
       "blockingTitle": "هیچ مقصدی واجد شرایط نیست.",
       "blocking": "ذخیره شده به این صورت، روتر تمام درخواست‌ها را با خطا (۵۰۳) رد می‌کند. ادعاهای گم‌شده در مقصدهای زیر را اعلام کنید یا نیازها را کاهش دهید.",
       "summary": "{{eligible}} از {{total}} مقصد درخواست دریافت می‌کنند.",
-      "otherExcluded": "{{count}} مقصد حذف‌شده با نقش دیگری (مسیریابی، گاردریل، قصد معنایی) فقط آن عملکرد را از دست می‌دهند.",
+      "otherExcluded": "{{count}} مقصد حذف‌شده با نقش دیگری («$t(privacy.eligibility.role.routing-llm)»، «$t(privacy.eligibility.role.guardrail)»، «$t(privacy.eligibility.role.semantic-intent)») فقط آن عملکرد را از دست می‌دهند.",
       "fix": "Fix",
       "declare": "اعلام ادعاها"
     },

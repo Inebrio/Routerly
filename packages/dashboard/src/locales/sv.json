@@ -513,16 +513,6 @@
         "routerOverhead": "Routerbelastning",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "AI-routning",
-        "rateLimit": "Hastighetsbegränsning",
-        "budgetRemaining": "Återstående budget",
-        "windowPacing": "Fönsterpacing",
-        "semanticIntent": "Semantisk avsikt",
-        "modelPreference": "Modellpreferens",
-        "quotaFirst": "Kvot först",
-        "quotaReserve": "Kvotreserv"
-      },
       "systemPrompt": "systemprompt",
       "responseText": "svarstext",
       "responseJson": "svar JSON",
@@ -665,7 +655,6 @@
         "window": "Fönster",
         "noData": "Inga kvotdata",
         "reserve": "Reserv",
-        "title": "Kvotreserv",
         "source": "Källa",
         "extraCost": "Extra kostnad per 1M tokens",
         "kept": "Bevarad",
@@ -692,7 +681,7 @@
         "decision-model": {
           "label": "Beslutsmodell",
           "description": "En beslutsmodell tar emot förfrågan och resultaten från alla policies och rangordnar varje kandidat. Om den inte kan svara eller är för osäker används istället standardalgoritmen.",
-          "orchestratorDescription": "En beslutsmodell tar emot förfrågan och signalerna från varje kandidat-router (hälsa, hastighet, rättvisa, prestanda, budget) och rangordnar dem. Om den inte kan svara eller är för osäker används istället standardalgoritmen."
+          "orchestratorDescription": "En beslutsmodell tar emot förfrågan och signalerna från varje kandidat-router („$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“, „$t(common.routingPolicies.labels.budget-remaining)“) och rangordnar dem. Om den inte kan svara eller är för osäker används istället standardalgoritmen."
         }
       },
       "fromProfileHint": "Visas från den tilldelade routningsprofilen. Ändra det på profilsidan.",
@@ -1919,7 +1908,7 @@
         "createRouter": "Skapa router",
         "createOrchestrator": "Skapa orkestrator",
         "createPassthrough": "Skapa passthrough",
-        "quotaPriorityHint": "En prioriterad router fortsätter att använda en kvotbaserad modell även under reserven i policyn Kvotreserv; under reserven provar de övriga routrarna pay-per-use-modellerna först. Det spelar bara roll när routern använder den policyn.",
+        "quotaPriorityHint": "En prioriterad router fortsätter att använda en kvotbaserad modell även under reserven i policyn „$t(common.routingPolicies.labels.quota-reserve)“; under reserven provar de övriga routrarna pay-per-use-modellerna först. Det spelar bara roll när routern använder den policyn.",
         "quotaPriority": "Kvotprioritet",
         "quotaPriorityToggle": "Prioriterad router för kvoten"
       }
@@ -1929,7 +1918,7 @@
       "candidateRouters": "Kandidatrotrar",
       "candidateRoutersHint": "Routrarna som denna Orkestrator vidarebefordrar förfrågningar till. Vikt påverkar hur ofta varje kandidat väljs; endast dess namn, id, vikt och valfria per-kandidat-begränsningar visas här.",
       "routingPolicies": "Routningsprinciper",
-      "routingPoliciesHint": "En Orchestrator betygsätter varje kandidatrouter som helhet, så endast hälso-, hastighetsgräns- och rättviseprinciper gäller här. Andra principtyper väljer från en routers egna modeller, som en Orchestrator inte har.",
+      "routingPoliciesHint": "En orchestrator bedömer varje kandidatrouter som helhet, så bara dessa policyer gäller här: „$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“ och „$t(common.routingPolicies.labels.budget-remaining)“. De andra policytyperna väljer bland en routers egna modeller, som en orchestrator inte har.",
       "router": "Router",
       "selectRouter": "Välj router",
       "weight": "Vikt",
@@ -2312,7 +2301,7 @@
         "loadFailed": "Det gick inte att ladda modeller",
         "saveFailed": "Fel vid sparning av compactor",
         "targetRange": "Målet måste vara ett heltal från 10 till 100.",
-        "summaryModelRequired": "Välj en sammanfattningsmodell: LLM-sammanfattningspolicyn är aktiverad."
+        "summaryModelRequired": "Välj en sammanfattningsmodell: policyn „$t(routers.compactor.policy.llm-summary.label)“ är aktiverad."
       },
       "modeHints": {
         "never": "Policyer körs aldrig.",
@@ -2551,7 +2540,7 @@
           "origin_measured": "Mätt av Routerly"
         },
         "freeWindow": "Fönster för gratis kvot",
-        "freeWindowHint": "Fönster på denna anslutning med den gratis kvoten, läst av quota-first-policyn. Tomt = ingen gratis kvot.",
+        "freeWindowHint": "Fönster på denna anslutning med den gratis kvoten, läst av policyn „$t(common.routingPolicies.labels.quota-first)“. Tomt = ingen gratis kvot.",
         "freeWindowNone": "Ingen"
       }
     },
@@ -3403,7 +3392,7 @@
         "totalCalls": "Totalt samtal",
         "completionCalls": "Completion-samtal",
         "routerCalls": "Routersamtal",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls („$t(common.routingPolicies.labels.llm)“, „$t(common.routingPolicies.labels.semantic-intent)“), not routed requests",
         "guardrailCalls": "Skyddskontrollsamtal",
         "blockedCalls": "Blockerade samtal",
         "errors": "Fel"
@@ -3939,7 +3928,7 @@
           },
           "retry-after-cooldown": {
             "label": "Försök igen efter nedkylning",
-            "description": "Vänta 2 sekunder och försök samma modell igen, högst två gånger per begäran, gå sedan vidare till nästa modell. Modeller som hälso-policy har satt i nedkylning försöks inte igen."
+            "description": "Vänta 2 sekunder och försök samma modell igen, högst två gånger per begäran, gå sedan vidare till nästa modell. Modeller som policyn „$t(common.routingPolicies.labels.health)“ har satt i nedkylning försöks inte igen."
           },
           "abort": {
             "label": "Abort",
@@ -4300,9 +4289,9 @@
         "candidate": "Kandidat",
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
-        "semantic-intent": "Semantisk avsikt",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Anropskonfiguration",
-        "decision-policy": "Beslutspolicy",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Rangordning med beslutsmodell"
       },
       "passthrough": "Passthrough-vidarebefordran är aldrig behörig medan sekretesskrav är aktiva: den använder klientens egna legitimationsuppgifter, så Routerly kan inte känna till dess plan, region eller lagringstid. Endast denna routers egna modeller är behöriga.",
@@ -4310,7 +4299,7 @@
       "blockingTitle": "Ingen destination är behörig.",
       "blocking": "Sparad så här vägrar router varje förfrågan med ett fel (503). Ange de saknade påståendena på destinationerna nedan eller mildra kraven.",
       "summary": "{{eligible}} av {{total}} destinationer tar emot förfrågningar.",
-      "otherExcluded": "{{count}} uteslutna destination(er) med en annan roll (routing, guardrail, semantic intent) förlorar endast den funktionen.",
+      "otherExcluded": "{{count}} uteslutna destination(er) med en annan roll („$t(privacy.eligibility.role.routing-llm)“, „$t(privacy.eligibility.role.guardrail)“, „$t(privacy.eligibility.role.semantic-intent)“) förlorar endast den funktionen.",
       "fix": "Fix",
       "declare": "Ange påståenden"
     },

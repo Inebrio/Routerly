@@ -161,8 +161,8 @@ describe('RoutersPage — loaded state', () => {
       effectiveRouting: eff([{ type: 'cheapest', enabled: true }, { type: 'health', enabled: false }]),
     })]);
     renderPage();
-    expect(await screen.findByText('Cheapest Policy')).toBeInTheDocument();
-    expect(screen.getByText(/Health Policy · Disabled/)).toBeInTheDocument();
+    expect(await screen.findByText('Cheapest policy')).toBeInTheDocument();
+    expect(screen.getByText(/Health policy · Disabled/)).toBeInTheDocument();
   });
 
   it('shows the policies of the bound routing profile and its name, with no profile request (ROUT-685)', async () => {
@@ -171,7 +171,7 @@ describe('RoutersPage — loaded state', () => {
       effectiveRouting: eff([{ type: 'cheapest', enabled: true }], { routingProfile: { id: 'prof', label: 'Coding personal', version: 4, builtin: false }, policiesSource: 'profile' }),
     })]);
     renderPage();
-    expect(await screen.findByText('Cheapest Policy')).toBeInTheDocument();
+    expect(await screen.findByText('Cheapest policy')).toBeInTheDocument();
     expect(screen.getByText(/Coding personal/)).toBeInTheDocument();
     expect(mockGetProfiles).not.toHaveBeenCalled();
   });

@@ -228,7 +228,7 @@
         "llm": "Chính sách định tuyến AI",
         "rate-limit": "Chính sách giới hạn tỷ lệ",
         "budget-remaining": "Chính sách ngân sách còn lại",
-        "window-pacing": "Chính Sách Điều Chỉnh Cửa Sổ",
+        "window-pacing": "Chính sách điều chỉnh cửa sổ",
         "semantic-intent": "Chính sách ý định ngữ nghĩa",
         "health": "Chính sách sức khỏe",
         "context": "Chính sách ngữ cảnh",
@@ -239,7 +239,7 @@
         "model-preference": "Chính sách ưa thích mô hình",
         "quota-first": "Chính sách quota-first",
         "decision": "Chính sách quyết định",
-        "quota-reserve": "Chính sách Dự trữ hạn ngạch"
+        "quota-reserve": "Chính sách dự trữ hạn ngạch"
       },
       "descriptions": {
         "context": "Cho điểm mô hình dựa trên cửa sổ ngữ cảnh có sẵn. Gán 0 cho các mô hình có cửa sổ ngữ cảnh nhỏ hơn độ dài yêu cầu ước tính, ngăn chặn lỗi cắt ngắn.",
@@ -513,16 +513,6 @@
         "routerOverhead": "Tính chế độ bộ định tuyến",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "Định tuyến AI",
-        "rateLimit": "Giới hạn tỷ lệ",
-        "budgetRemaining": "Ngân sách còn lại",
-        "windowPacing": "Điều Chỉnh Cửa Sổ",
-        "semanticIntent": "Ý định ngữ nghĩa",
-        "modelPreference": "Ưa thích mô hình",
-        "quotaFirst": "Hạn mức trước",
-        "quotaReserve": "Dự trữ hạn ngạch"
-      },
       "systemPrompt": "nhắc hệ thống",
       "responseText": "văn bản phản hồi",
       "responseJson": "phản hồi JSON",
@@ -665,7 +655,6 @@
         "window": "Khoảng thời gian",
         "noData": "Không có dữ liệu hạn ngạch",
         "reserve": "Dự trữ",
-        "title": "Dự trữ hạn ngạch",
         "source": "Nguồn",
         "extraCost": "Phí thêm cho 1M token",
         "kept": "giữ lại",
@@ -692,7 +681,7 @@
         "decision-model": {
           "label": "Mô hình quyết định",
           "description": "Mô hình quyết định nhận yêu cầu và kết quả của tất cả các chính sách, rồi xếp hạng từng ứng viên. Nếu không thể trả lời hoặc không đủ chắc chắn, thuật toán mặc định sẽ xếp hạng thay thế.",
-          "orchestratorDescription": "Mô hình quyết định nhận yêu cầu và các tín hiệu của từng router ứng viên (sức khỏe, tỷ lệ, công bằng, hiệu năng, ngân sách), rồi xếp hạng chúng. Nếu không thể trả lời hoặc không đủ chắc chắn, thuật toán mặc định sẽ xếp hạng thay thế."
+          "orchestratorDescription": "Mô hình quyết định nhận yêu cầu và các tín hiệu của từng router ứng viên («$t(common.routingPolicies.labels.health)», «$t(common.routingPolicies.labels.rate-limit)», «$t(common.routingPolicies.labels.fairness)», «$t(common.routingPolicies.labels.performance)», «$t(common.routingPolicies.labels.budget-remaining)»), rồi xếp hạng chúng. Nếu không thể trả lời hoặc không đủ chắc chắn, thuật toán mặc định sẽ xếp hạng thay thế."
         }
       },
       "fromProfileHint": "Hiển thị từ hồ sơ định tuyến được gán. Thay đổi nó trên trang hồ sơ.",
@@ -1919,7 +1908,7 @@
         "createRouter": "Tạo bộ định tuyến",
         "createOrchestrator": "Tạo Orchestrator",
         "createPassthrough": "Tạo Passthrough",
-        "quotaPriorityHint": "Router ưu tiên tiếp tục dùng mô hình theo hạn ngạch ngay cả dưới mức dự trữ của chính sách Dự trữ hạn ngạch; dưới mức dự trữ, các router khác thử các mô hình pay-per-use trước. Điều này chỉ có tác dụng khi router dùng chính sách đó.",
+        "quotaPriorityHint": "Router ưu tiên tiếp tục dùng mô hình theo hạn ngạch ngay cả dưới mức dự trữ của «$t(common.routingPolicies.labels.quota-reserve)»; dưới mức dự trữ, các router khác thử các mô hình pay-per-use trước. Điều này chỉ có tác dụng khi router dùng chính sách đó.",
         "quotaPriority": "Ưu tiên hạn ngạch",
         "quotaPriorityToggle": "Router ưu tiên cho hạn ngạch"
       }
@@ -1929,7 +1918,7 @@
       "candidateRouters": "Bộ định tuyến ứng cử viên",
       "candidateRoutersHint": "Các bộ định tuyến mà Nhạc trưởng này chuyển tiếp yêu cầu đến. Trọng lượng ảnh hưởng đến tần suất chọn mỗi ứng cử viên; chỉ tên, id, trọng lượng và giới hạn tùy chọn theo ứng cử viên của nó được hiển thị ở đây.",
       "routingPolicies": "Chính sách định tuyến",
-      "routingPoliciesHint": "Một Orchestrator chấm điểm mỗi Router ứng cử viên như một toàn thể, vì vậy chỉ các chính sách sức khỏe, giới hạn tỷ lệ và công bằng áp dụng ở đây. Các loại chính sách khác chọn từ các mô hình riêng của bộ định tuyến, mà Orchestrator không có.",
+      "routingPoliciesHint": "Orchestrator chấm điểm từng router ứng viên như một tổng thể, nên ở đây chỉ áp dụng các chính sách sau: «$t(common.routingPolicies.labels.health)», «$t(common.routingPolicies.labels.rate-limit)», «$t(common.routingPolicies.labels.fairness)», «$t(common.routingPolicies.labels.performance)» và «$t(common.routingPolicies.labels.budget-remaining)». Các loại chính sách khác chọn trong các mô hình riêng của router, mà orchestrator không có.",
       "router": "Bộ định tuyến",
       "selectRouter": "Chọn bộ định tuyến",
       "weight": "Trọng lượng",
@@ -2312,7 +2301,7 @@
         "loadFailed": "Tải mô hình thất bại",
         "saveFailed": "Lỗi lưu compactor",
         "targetRange": "Mục tiêu phải là số nguyên từ 10 đến 100.",
-        "summaryModelRequired": "Chọn mô hình tóm tắt: chính sách tóm tắt LLM được bật."
+        "summaryModelRequired": "Chọn mô hình tóm tắt: chính sách «$t(routers.compactor.policy.llm-summary.label)» đang bật."
       },
       "modeHints": {
         "never": "Chính sách không bao giờ chạy.",
@@ -2551,7 +2540,7 @@
           "origin_measured": "Được đo bởi Routerly"
         },
         "freeWindow": "Cửa sổ hạn mức miễn phí",
-        "freeWindowHint": "Cửa sổ của kết nối này chứa hạn mức miễn phí, do chính sách quota-first đọc. Để trống = không có hạn mức miễn phí.",
+        "freeWindowHint": "Cửa sổ của kết nối này chứa hạn mức miễn phí, do chính sách «$t(common.routingPolicies.labels.quota-first)» đọc. Để trống = không có hạn mức miễn phí.",
         "freeWindowNone": "Không"
       }
     },
@@ -3403,7 +3392,7 @@
         "totalCalls": "Tổng cuộc gọi",
         "completionCalls": "Cuộc gọi hoàn thành",
         "routerCalls": "Cuộc gọi bộ định tuyến",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls («$t(common.routingPolicies.labels.llm)», «$t(common.routingPolicies.labels.semantic-intent)»), not routed requests",
         "guardrailCalls": "Cuộc gọi tường lửa",
         "blockedCalls": "Cuộc gọi bị chặn",
         "errors": "Lỗi"
@@ -3939,7 +3928,7 @@
           },
           "retry-after-cooldown": {
             "label": "Thử lại sau thời gian chờ",
-            "description": "Chờ 2 giây và thử lại cùng mô hình, tối đa hai lần cho mỗi yêu cầu, sau đó chuyển sang mô hình tiếp theo. Các mô hình bị chính sách sức khỏe đặt ở trạng thái chờ không được thử lại."
+            "description": "Chờ 2 giây và thử lại cùng mô hình, tối đa hai lần cho mỗi yêu cầu, sau đó chuyển sang mô hình tiếp theo. Các mô hình bị chính sách «$t(common.routingPolicies.labels.health)» đặt ở trạng thái chờ không được thử lại."
           },
           "abort": {
             "label": "Abort",
@@ -4300,9 +4289,9 @@
         "candidate": "Ứng viên",
         "routing-llm": "Chuyển hướng LLM",
         "guardrail": "Hàng rào bảo vệ",
-        "semantic-intent": "Ý định ngữ nghĩa",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Cấu hình cuộc gọi",
-        "decision-policy": "Chính sách quyết định",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Xếp hạng bằng mô hình quyết định"
       },
       "passthrough": "Chuyển tiếp Passthrough không bao giờ đủ điều kiện khi có yêu cầu bảo mật đang hoạt động: nó sử dụng thông tin xác thực của khách hàng, nên Routerly không thể biết kế hoạch, vùng hoặc lưu giữ của nó. Chỉ các mô hình riêng của router này đủ điều kiện.",
@@ -4310,7 +4299,7 @@
       "blockingTitle": "Không có điểm đến nào đủ điều kiện.",
       "blocking": "Được lưu như thế này, router sẽ từ chối mọi yêu cầu với lỗi (503). Khai báo các tuyên bố bị thiếu trên các điểm đến bên dưới, hoặc nới lỏng yêu cầu.",
       "summary": "{{eligible}} trong tổng số {{total}} điểm đến nhận yêu cầu.",
-      "otherExcluded": "{{count}} điểm đến bị loại trừ với vai trò khác (định tuyến, rào chắn, ý định ngữ nghĩa) chỉ mất chức năng đó.",
+      "otherExcluded": "{{count}} điểm đến bị loại trừ với vai trò khác («$t(privacy.eligibility.role.routing-llm)», «$t(privacy.eligibility.role.guardrail)», «$t(privacy.eligibility.role.semantic-intent)») chỉ mất chức năng đó.",
       "fix": "Fix",
       "declare": "Khai báo các tuyên bố"
     },

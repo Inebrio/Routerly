@@ -513,16 +513,6 @@
         "routerOverhead": "రౌటర్ ఓవర్‌హెడ్",
         "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "AI రూటింగ్",
-        "rateLimit": "రేట్ పరిమితి",
-        "budgetRemaining": "బడ్జెట్ ఉద్రిక్త",
-        "windowPacing": "విండో పేసింగ్",
-        "semanticIntent": "సెమాంటిక్ ఉద్దేశ్యం",
-        "modelPreference": "మోడల్ ఇష్టపరిచిన",
-        "quotaFirst": "ముందు కోటా",
-        "quotaReserve": "క్వోటా రిజర్వ్"
-      },
       "systemPrompt": "సిస్టమ్ ప్రాంప్ట్",
       "responseText": "ప్రతిస్పందన కూర్పు",
       "responseJson": "ప్రతిస్పందన JSON",
@@ -665,7 +655,6 @@
         "window": "విండో",
         "noData": "క్వోటా డేటా లేదు",
         "reserve": "రిజర్వ్",
-        "title": "క్వోటా రిజర్వ్",
         "source": "మూలం",
         "extraCost": "1M టోకెన్లకు అదనపు ఖర్చు",
         "kept": "ఉంచబడింది",
@@ -692,7 +681,7 @@
         "decision-model": {
           "label": "నిర్ణయ మోడల్",
           "description": "ఒక నిర్ణయ మోడల్ అభ్యర్థనను మరియు అన్ని పాలసీల ఫలితాలను తీసుకొని ప్రతి అభ్యర్థిని ర్యాంక్ చేస్తుంది. ఇది సమాధానం ఇవ్వలేకపోతే లేదా చాలా అనిశ్చితి ఉంటే, డిఫాల్ట్ అల్గోరిథమ్ బదులుగా ర్యాంక్ చేస్తుంది.",
-          "orchestratorDescription": "ఒక నిర్ణయ మోడల్ అభ్యర్థనను మరియు ప్రతి అభ్యర్థి router యొక్క సంకేతాలను (health, rate, fairness, performance, budget) తీసుకొని వాటిని ర్యాంక్ చేస్తుంది. ఇది సమాధానం ఇవ్వలేకపోతే లేదా చాలా అనిశ్చితి ఉంటే, డిఫాల్ట్ అల్గోరిథమ్ బదులుగా ర్యాంక్ చేస్తుంది."
+          "orchestratorDescription": "ఒక నిర్ణయ మోడల్ అభ్యర్థనను మరియు ప్రతి అభ్యర్థి router యొక్క సంకేతాలను (\"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\", \"$t(common.routingPolicies.labels.budget-remaining)\") తీసుకొని వాటిని ర్యాంక్ చేస్తుంది. ఇది సమాధానం ఇవ్వలేకపోతే లేదా చాలా అనిశ్చితి ఉంటే, డిఫాల్ట్ అల్గోరిథమ్ బదులుగా ర్యాంక్ చేస్తుంది."
         }
       },
       "fromProfileHint": "కేటాయించిన రౌటింగ్ ప్రొఫైల్ నుండి చూపించబడింది. ప్రొఫైల్ పేజీ లో మార్చండి.",
@@ -1919,7 +1908,7 @@
         "createRouter": "రౌటర్ సృష్టించండి",
         "createOrchestrator": "ఆర్కెస్ట్రేటర్ సృష్టించండి",
         "createPassthrough": "పాస్‌థ్రూ సృష్టించండి",
-        "quotaPriorityHint": "ప్రాధాన్యత రౌటర్ క్వోటా రిజర్వ్ పాలసీ రిజర్వ్ కంటే తక్కువైనా క్వోటా-ఆధారిత మోడల్‌ను ఉపయోగిస్తూనే ఉంటుంది; రిజర్వ్ కంటే తక్కువైనప్పుడు, ఇతర రౌటర్లు ముందుగా pay-per-use మోడళ్లను ప్రయత్నిస్తాయి. రౌటర్ ఆ పాలసీని ఉపయోగించినప్పుడు మాత్రమే ఇది వర్తిస్తుంది.",
+        "quotaPriorityHint": "ప్రాధాన్యత రౌటర్ \"$t(common.routingPolicies.labels.quota-reserve)\" పాలసీ రిజర్వ్ కంటే తక్కువైనా క్వోటా-ఆధారిత మోడల్‌ను ఉపయోగిస్తూనే ఉంటుంది; రిజర్వ్ కంటే తక్కువైనప్పుడు, ఇతర రౌటర్లు ముందుగా pay-per-use మోడళ్లను ప్రయత్నిస్తాయి. రౌటర్ ఆ పాలసీని ఉపయోగించినప్పుడు మాత్రమే ఇది వర్తిస్తుంది.",
         "quotaPriority": "క్వోటా ప్రాధాన్యత",
         "quotaPriorityToggle": "క్వోటా కోసం ప్రాధాన్యత రౌటర్"
       }
@@ -1929,7 +1918,7 @@
       "candidateRouters": "అభ్యర్థీ రౌటర్‌లు",
       "candidateRoutersHint": "ఈ ఎర్కెస్ట్రేటర్ ఫారవర్డ్ చేసిన రౌటర్‌లు. బరువు ప్రభావితం చేస్తుంది ఎంత తరచుగా ప్రతిదీ అభ్యర్థీ ఎంపిక చేయబడుతుంది; కేవలం దాని నామం, id, బరువు మరియు ఐచ్ఛిక ప్రతిదీ-అభ్యర్థీ సీమలు చూపబడుతాయి.",
       "routingPolicies": "రూటింగ్ విధానాలు",
-      "routingPoliciesHint": "ఆర్కెస్ట్రేటర్ ప్రతిటි అభ్యర్థి రూటర్‌ను సమగ్రంగా స్కోర్ చేస్తుంది, కాబట్టి ఇక్కడ కేవలం ఆరోగ్యం, రేట్ లిమిట్ మరియు న్యాయత్వ విధానాలు వర్తిస్తాయి. ఇతర విధాన రకాలు రూటర్ యొక్క సొంత నమూనాల నుండి ఎంచుకుంటాయి, ఇవి ఆర్కెస్ట్రేటర్ వద్ద లేవు.",
+      "routingPoliciesHint": "ఆర్కెస్ట్రేటర్ ప్రతి అభ్యర్థి రౌటర్‌ను మొత్తంగా స్కోర్ చేస్తుంది, కాబట్టి ఇక్కడ ఈ పాలసీలు మాత్రమే వర్తిస్తాయి: \"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\", \"$t(common.routingPolicies.labels.budget-remaining)\". ఇతర పాలసీ రకాలు రౌటర్ సొంత మోడళ్ల నుండి ఎంచుకుంటాయి, అవి ఆర్కెస్ట్రేటర్‌కు ఉండవు.",
       "router": "రౌటర్",
       "selectRouter": "రౌటర్‌ను ఎంచుకోండి",
       "weight": "బరువు",
@@ -2312,7 +2301,7 @@
         "loadFailed": "మోడల్స్ లోడ్ చేయడంలో విఫలం",
         "saveFailed": "కంపాక్టర్ సేవ్ చేయడంలో లోపం",
         "targetRange": "లక్ష్యం 10 నుండి 100 మధ్య పూర్తి సంఖ్య కావాలి.",
-        "summaryModelRequired": "సారాంశ మోడల్ ఎంచుకోండి: LLM సారాంశ విధానం ఎనేబుల్ అయింది."
+        "summaryModelRequired": "సారాంశ మోడల్‌ను ఎంచుకోండి: \"$t(routers.compactor.policy.llm-summary.label)\" పాలసీ ఆన్‌లో ఉంది."
       },
       "modeHints": {
         "never": "పాలసీలు ఎప్పుడూ నడవవు.",
@@ -2551,7 +2540,7 @@
           "origin_measured": "Routerly ద్వారా కొలిచింది"
         },
         "freeWindow": "ఉచిత కోటా విండో",
-        "freeWindowHint": "ఈ కనెక్షన్‌లో ఉచిత కోటా ఉన్న విండో; quota-first విధానం చదువుతుంది. ఖాళీ = ఉచిత కోటా లేదు.",
+        "freeWindowHint": "ఈ కనెక్షన్‌లో ఉచిత కోటా ఉన్న విండో; \"$t(common.routingPolicies.labels.quota-first)\" విధానం చదువుతుంది. ఖాళీ = ఉచిత కోటా లేదు.",
         "freeWindowNone": "ఏదీ లేదు"
       }
     },
@@ -3403,7 +3392,7 @@
         "totalCalls": "మొత్తం కాల్‌లు",
         "completionCalls": "సంపూర్ణం కాల్‌లు",
         "routerCalls": "రౌటర్ కాల్‌లు",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls (\"$t(common.routingPolicies.labels.llm)\", \"$t(common.routingPolicies.labels.semantic-intent)\"), not routed requests",
         "guardrailCalls": "గార్డ్‌రెయిల్ కాల్‌లు",
         "blockedCalls": "బ్లాక్ కాల్‌లు",
         "errors": "ఉద్దాటనలు"
@@ -3939,7 +3928,7 @@
           },
           "retry-after-cooldown": {
             "label": "కూల్‌డౌన్ తర్వాత మళ్లీ ప్రయత్నించండి",
-            "description": "2 సెకన్లు వేచి అదే మోడల్‌ని రెండు సార్లు వరకు ప్రయత్నించి, ఆ తర్వాత తదుపరి మోడల్‌ దగ్గరకు వెళ్ళండి. హెల్త్ పాలసీ కూల్‌డౌన్‌లో పెట్టిన మోడల్స్ మళ్లీ ప్రయత్నించబడవు."
+            "description": "2 సెకన్లు వేచి అదే మోడల్‌ని రెండు సార్లు వరకు ప్రయత్నించి, ఆ తర్వాత తదుపరి మోడల్‌ దగ్గరకు వెళ్ళండి. \"$t(common.routingPolicies.labels.health)\" పాలసీ కూల్‌డౌన్‌లో పెట్టిన మోడల్స్ మళ్లీ ప్రయత్నించబడవు."
           },
           "abort": {
             "label": "Abort",
@@ -4300,9 +4289,9 @@
         "candidate": "పోటిదారు",
         "routing-llm": "రౌటింగ్ LLM",
         "guardrail": "గార్డ్రెయిల్",
-        "semantic-intent": "సెమాంటిక్ ఉద్దేశ్యం",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "కాల్ కాన్ఫిగరేషన్",
-        "decision-policy": "నిర్ణయ విధానం",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "నిర్ణయ మోడల్ ర్యాంకింగ్"
       },
       "passthrough": "ప్రైవసీ అవసరాలు సక్రియమైనప్పుడు, Passthrough ఫార్వర్డ్ ఎప్పుడూ అర్హత కలిగివుండదు: ఇది క్లయింట్ స్వంత క్రెడెన్షియల్ ఉపయోగిస్తుందని, అందువల్ల Routerly దాని ప్లాన్, ప్రాంతం లేదా నిల్వ తెలుసుకోలేం. కేవలం ఈ రౌటరు యొక్క స్వంత మోడల్స్ మాత్రమే అర్హత కలిగి ఉంటాయి.",
@@ -4310,7 +4299,7 @@
       "blockingTitle": "ఏ గమ్యస్థానం అర్హత పొందలేదు.",
       "blocking": "ఇలా సేవ్ చేయబడినప్పుడు, router ప్రతి అభ్యర్థనను దోషంతో (503) తిరస్కరిస్తుంది. క్రింది గమ్యస్థానాలలో లేని క్లెయిమ్లను ప్రకటన చేయండి లేదా అవసరాలను సడలించండి.",
       "summary": "{{total}} గమ్యస్థానాలలో {{eligible}} కి అభ్యర్థనలు అందజేయబడతాయి.",
-      "otherExcluded": "{{count}} ఇతర పాత్ర (రౌటింగ్, గార్డ్‌రైల్, సేమెంటిక్ ఉద్దేశ్యం) గల తప్పిన గమ్యస్థానాలు ఆ పాత్ర మాత్రమే కోల్పోతాయి.",
+      "otherExcluded": "{{count}} ఇతర పాత్ర (\"$t(privacy.eligibility.role.routing-llm)\", \"$t(privacy.eligibility.role.guardrail)\", \"$t(privacy.eligibility.role.semantic-intent)\") గల తప్పిన గమ్యస్థానాలు ఆ పాత్ర మాత్రమే కోల్పోతాయి.",
       "fix": "Fix",
       "declare": "క్లెయిమ్లను ప్రకటించండి"
     },

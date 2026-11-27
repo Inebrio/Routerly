@@ -240,7 +240,7 @@ describe('RouterDashboardTab — what the optimizers removed', () => {
     }));
     renderTab();
     await waitFor(() => expect(screen.getByText('What the optimizers removed')).toBeInTheDocument());
-    expect(screen.getByText('Conversation Context Reduction')).toBeInTheDocument();
+    expect(screen.getByText('Conversation context reduction')).toBeInTheDocument();
     expect(screen.getByText('4,200')).toBeInTheDocument();
     expect(screen.getByText('Caveman')).toBeInTheDocument();
     expect(screen.getByText('3')).toBeInTheDocument();
