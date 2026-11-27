@@ -2062,7 +2062,9 @@
         "saveFailed": "Feil ved lagring av optimisatorer",
         "previewFailed": "Feil ved kjøring av forhåndsvisning",
         "noProfileAvailable": "Ingen optimisator-profil tilgjengelig. Opprett en fra Profiler-siden."
-      }
+      },
+      "enable": "Aktiver optimalisatorer",
+      "offHint": "Av: ingen optimalisator kjører, og forespørsler sendes uendret. Lagret profil og steg beholdes; slå på for å bruke dem igjen."
     },
     "token": {
       "newButton": "Nytt token",

@@ -181,8 +181,43 @@ describe('optimizerProfileId null (profile mode, no profile)', () => {
 
   it('an absent id keeps the custom steps (custom is a different state)', async () => {
     const { applyProfiles } = await import('./store.js')
-    const applied = await applyProfiles(router({ securityProfileId: null, optimizers: { steps: [{ id: 'rtk', enabled: true }] } }))
+    const applied = await applyProfiles(router({ securityProfileId: null, optimizersEnabled: true, optimizers: { steps: [{ id: 'rtk', enabled: true }] } }))
     expect(applied.optimizers).toEqual({ steps: [{ id: 'rtk', enabled: true }] })
+  })
+})
+
+describe('optimizers switch (ROUT-923)', () => {
+  it('off: the bound profile and the custom steps are dropped from the effective router, the stored config is kept', async () => {
+    profilesFixture = [optimizerOverlay]
+    const { applyProfiles } = await import('./store.js')
+    const saved = router({ optimizerProfileId: 'opt-1', optimizers: { steps: [{ id: 'rtk', enabled: true }] } })
+    const applied = await applyProfiles(saved)
+    expect(applied.optimizers).toBeUndefined()
+    expect(saved.optimizers).toEqual({ steps: [{ id: 'rtk', enabled: true }] })
+    expect(saved.optimizerProfileId).toBe('opt-1')
+    profilesFixture = []
+  })
+
+  it('off with custom steps only: no optimizers; security stays applied', async () => {
+    const { applyProfiles } = await import('./store.js')
+    const applied = await applyProfiles(router({ optimizersEnabled: false, optimizers: { steps: [{ id: 'rtk', enabled: true }] }, pii: { policies: [] } }))
+    expect(applied.optimizers).toBeUndefined()
+    expect(applied.pii).toEqual({ policies: [] })
+  })
+
+  it('on: the same pipeline as before the switch existed', async () => {
+    const { applyProfiles } = await import('./store.js')
+    const applied = await applyProfiles(router({ optimizersEnabled: true, optimizers: { steps: [{ id: 'rtk', enabled: true }] } }))
+    expect(applied.optimizers).toEqual({ steps: [{ id: 'rtk', enabled: true }] })
+  })
+
+  it('describeEffectiveRouting: off shows no optimizer profile and no unresolved optimizer id', async () => {
+    profilesFixture = [optimizerOverlay]
+    const { describeEffectiveRouting } = await import('./store.js')
+    const eff = await describeEffectiveRouting(router({ optimizerProfileId: 'opt-1', optimizersEnabled: false }))
+    expect(eff.optimizerProfile).toBeNull()
+    expect(eff.unresolvedOptimizerProfileId).toBeUndefined()
+    profilesFixture = []
   })
 })
 
@@ -212,7 +247,7 @@ describe('resolveSecurityProfile', () => {
 describe('applyProfiles', () => {
   it('returns the very same object when the router binds no profile', async () => {
     const { applyProfiles } = await import('./store.js')
-    const p = router({ optimizers: { steps: [{ id: 'rtk', enabled: true }] } })
+    const p = router({ optimizersEnabled: true, optimizers: { steps: [{ id: 'rtk', enabled: true }] } })
     expect(await applyProfiles(p)).toBe(p)
   })
 
@@ -223,6 +258,7 @@ describe('applyProfiles', () => {
       router({
         optimizerProfileId: 'opt-1',
         securityProfileId: 'sec-1',
+        optimizersEnabled: true,
         optimizers: { steps: [{ id: 'rtk', enabled: true }] },
         pii: { policies: [] },
       }),
@@ -378,7 +414,7 @@ describe('describeEffectiveRouting (ROUT-685)', () => {
   it('bound user profile: names routing and optimizer profile, policy source is the profile', async () => {
     profilesFixture = [routingOverlay, optimizerOverlay]
     const { describeEffectiveRouting } = await import('./store.js')
-    const eff = await describeEffectiveRouting(router({ routingProfileId: 'custom-1', optimizerProfileId: 'opt-1', policies: [{ type: 'cheapest', enabled: true }] }))
+    const eff = await describeEffectiveRouting(router({ routingProfileId: 'custom-1', optimizerProfileId: 'opt-1', optimizersEnabled: true, policies: [{ type: 'cheapest', enabled: true }] }))
     expect(eff.routingProfile).toEqual({ id: 'custom-1', label: 'Custom', version: 2, builtin: false })
     expect(eff.optimizerProfile).toEqual({ id: 'opt-1', label: 'My optimizers', version: 1, builtin: false })
     expect(eff.policies).toEqual(routingOverlay.policies)
@@ -405,7 +441,7 @@ describe('describeEffectiveRouting (ROUT-685)', () => {
 
   it('orphan profile id: default policies shown and the id reported as unresolved', async () => {
     const { describeEffectiveRouting } = await import('./store.js')
-    const eff = await describeEffectiveRouting(router({ routingProfileId: 'ghost', optimizerProfileId: 'ghost-opt' }))
+    const eff = await describeEffectiveRouting(router({ routingProfileId: 'ghost', optimizerProfileId: 'ghost-opt', optimizersEnabled: true }))
     expect(eff.routingProfile).toBeNull()
     expect(eff.unresolvedProfileId).toBe('ghost')
     expect(eff.unresolvedOptimizerProfileId).toBe('ghost-opt')

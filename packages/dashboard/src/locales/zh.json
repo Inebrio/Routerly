@@ -2062,7 +2062,9 @@
         "saveFailed": "保存优化器出错",
         "previewFailed": "运行预览出错",
         "noProfileAvailable": "无可用的优化器配置文件。从配置文件页面创建一个。"
-      }
+      },
+      "enable": "启用优化器",
+      "offHint": "关闭：不运行任何优化器，请求原样发送。已保存的流程和配置文件会保留，重新开启即可恢复。"
     },
     "token": {
       "newButton": "新建令牌",

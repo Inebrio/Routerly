@@ -2062,7 +2062,9 @@
         "saveFailed": "Optimizatorları saxlama xətası",
         "previewFailed": "Önizləməni işə salma xətası",
         "noProfileAvailable": "Optimizator profili mövcud deyil. Profillər səhifəsindən bir yaradın."
-      }
+      },
+      "enable": "Optimizatorları aktiv et",
+      "offHint": "Söndürülüb: heç bir optimizator işləmir, sorğular olduğu kimi göndərilir. Saxlanılmış profil və addımlar qorunur; yenidən istifadə üçün yandırın."
     },
     "token": {
       "newButton": "Yeni Token",

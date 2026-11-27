@@ -2062,7 +2062,9 @@
         "saveFailed": "Kesalahan menyimpan optimizer",
         "previewFailed": "Kesalahan menjalankan pratinjau",
         "noProfileAvailable": "Tidak ada profil optimizer yang tersedia. Buat satu dari halaman Profil."
-      }
+      },
+      "enable": "Aktifkan optimizer",
+      "offHint": "Nonaktif: tidak ada optimizer yang berjalan, permintaan dikirim apa adanya. Profil dan langkah yang tersimpan tetap ada; aktifkan untuk menjalankannya lagi."
     },
     "token": {
       "newButton": "Token Baru",

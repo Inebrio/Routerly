@@ -2062,7 +2062,9 @@
         "saveFailed": "Hiba az optimalizálók mentésénél",
         "previewFailed": "Hiba az előnézet futtatásánál",
         "noProfileAvailable": "Nincsenek elérhető optimalizáló profilok. Hozzon létre egyet a Profilok oldalon."
-      }
+      },
+      "enable": "Optimalizálók engedélyezése",
+      "offHint": "Ki: egyetlen optimalizáló sem fut, a kérések változatlanul mennek el. A mentett profil és lépések megmaradnak; kapcsolja be, hogy újra használja őket."
     },
     "token": {
       "newButton": "Új Token",

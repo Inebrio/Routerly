@@ -597,6 +597,8 @@ export const updateRouter = (id: string, data: {
   guardrails?: GuardrailConfig | null;
   pii?: PiiConfig | null;
   optimizers?: OptimizerConfig | null;
+  /** The optimizers switch (ROUT-923): only `true` runs the pipeline. Needs optimizers:manage. */
+  optimizersEnabled?: boolean;
   compactor?: CompactorConfig | null;
   rewrite?: RewriteConfig | null;
   notifications?: { channels: string[] } | null;
@@ -1514,7 +1516,7 @@ export interface OptimizerPreviewResult {
   estimatedTokensAfter: number;
   perStep: OptimizerPreviewStep[];
   /** Which pipeline ran: the router's assigned profile or its custom steps. */
-  pipeline?: { kind: 'profile' | 'custom' | 'none'; profileId?: string; label: string };
+  pipeline?: { kind: 'profile' | 'custom' | 'none' | 'disabled'; profileId?: string; label: string };
   /** The prompt the whole pipeline would forward. */
   messages: Message[];
 }

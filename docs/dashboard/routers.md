@@ -260,6 +260,17 @@ different from **Custom**, which does use the stored steps. Without
 
 The switch is only shown with `optimizers:manage`.
 
+### Optimizers switch
+
+The block at the top of the tab, **Enable optimizers**, switches the pipeline on or
+off, like the Call settings, Compactor and Rewrite tabs. While it is off the tab shows
+only the switch and a note: no optimizer runs and the request is sent unchanged, and
+the saved pipeline and profile are kept. Turning it back on brings them back as they
+were. It is saved with **Save Optimizers**; saving while off sends only the switch and
+drops a pending profile change. Without `optimizers:manage` the switch is visible and
+disabled. See the [API field](../api/management.md#optimizers-switch) and
+`routerly router edit --optimizers`.
+
 ### Optimizer Rows
 
 All 8 installed optimizers are listed, one per row, in pipeline execution

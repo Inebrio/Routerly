@@ -2044,13 +2044,13 @@ Examples:
 }
 
 
-/** `--quota-priority` with `--no-quota-priority` is a contradiction, not "last one wins". */
-function rejectBothQuotaPriorityFlags(command: Command): void {
+/** A flag with its `--no-` twin is a contradiction, not "last one wins" (`--quota-priority` and `--no-quota-priority`). */
+function rejectBothFlags(command: Command, on: string, off: string): void {
   let root = command;
   while (root.parent) root = root.parent;
   const args = (root as unknown as { rawArgs?: string[] }).rawArgs ?? [];
-  if (args.includes('--quota-priority') && args.includes('--no-quota-priority')) {
-    console.error(chalk.red('--quota-priority and --no-quota-priority cannot be used together.'));
+  if (args.includes(on) && args.includes(off)) {
+    console.error(chalk.red(`${on} and ${off} cannot be used together.`));
     process.exit(1);
   }
 }
@@ -2130,6 +2130,7 @@ Examples:
         console.log(chalk.gray(`  Traces:  `) + (router.traceContent ? 'metadata + content' : 'metadata only'));
         console.log(chalk.gray(`  Moderation fallback: `) + (router.moderationFallback ? 'on' : 'off'));
         console.log(chalk.gray(`  Quota priority: `) + (router.quotaPriority ? 'yes (keeps using quota-based models below the reserve of the quota-reserve policy)' : 'no'));
+        console.log(chalk.gray(`  Optimizers: `) + (router.optimizersEnabled === true ? 'on' : 'off (no optimizer runs; change with router edit --optimizers)'));
         console.log(chalk.gray(`  Same model during tool use: `) + (router.keepModelInToolLoop ? 'on (all rounds go to the model chosen at the first)' : 'off (every round is routed again)'));
         console.log(chalk.gray(`  Notify:  `) + (router.notifications?.channels.length ? router.notifications.channels.join(', ') : chalk.gray('(global channels only)')));
 
@@ -2257,7 +2258,7 @@ Units:    second | minute | hour | day | week | month
     .option('--candidate-limit <spec>', 'Usage limit for a candidate router (repeatable); see below for spec format', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     .action(async (opts: { name: string; timeout?: string; routingModel?: string; autoRouting?: boolean; quotaPriority?: boolean; kind?: string; candidate: string[]; candidateLimit: string[] }, command: Command) => {
       try {
-        rejectBothQuotaPriorityFlags(command);
+        rejectBothFlags(command, '--quota-priority', '--no-quota-priority');
         const body: Record<string, unknown> = {
           name: opts.name,
           timeoutMs: opts.timeout !== undefined ? parseTimeoutOption(opts.timeout) : DEFAULT_ROUTER_TIMEOUT_MS,
@@ -2314,7 +2315,7 @@ Units:    second | minute | hour | day | week | month
 
   // ── router edit ─────────────────────────────────────────────────────────────
   cmd.command('edit <router>')
-    .description('Edit router name, timeout, trace content capture, moderation fallback or model keeping during tool use')
+    .description('Edit router name, timeout, trace content capture, moderation fallback, model keeping during tool use or the optimizers switch')
     .addHelpText('after', `
 Examples:
   routerly router edit my-api --name "My Production API"
@@ -2328,6 +2329,8 @@ Examples:
   routerly router edit my-api --no-quota-priority
   routerly router edit my-api --keep-model-in-tool-loop
   routerly router edit my-api --no-keep-model-in-tool-loop
+  routerly router edit my-api --optimizers
+  routerly router edit my-api --no-optimizers
 
   # Replace an orchestrator's candidates, in priority order (first = highest priority)
   routerly router edit my-api --candidate <router-id-1> --candidate <router-id-2>
@@ -2356,6 +2359,8 @@ Units:    second | minute | hour | day | week | month
     .option('--no-moderation-fallback', 'Return the original moderation refusal to the client (default)')
     .option('--quota-priority', 'Priority router for the quota-reserve policy: keeps using a quota-based model below the reserve threshold, while the other routers try pay-per-use models first (kind router only)')
     .option('--no-quota-priority', 'Not a priority router: below the threshold the quota-based model goes last (default)')
+    .option('--optimizers', 'Run the optimizer pipeline on this router (off by default; the saved optimizer configuration is kept either way)')
+    .option('--no-optimizers', 'Run no optimizer on this router; the saved optimizer configuration is kept')
     .option('--keep-model-in-tool-loop', 'Send every round of a tool-use exchange (the client sends back a tool result and asks again) to the model chosen at the first round, without routing again')
     .option('--no-keep-model-in-tool-loop', 'Route every round of a tool-use exchange again; the model may change between rounds (default)')
     .option('--notification-channel <idOrName>', 'Also send this router\'s events to a notification channel (repeatable); replaces the existing override', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
@@ -2364,15 +2369,17 @@ Units:    second | minute | hour | day | week | month
     .option('--candidate-limit <spec>', 'Usage limit for a candidate router (repeatable); requires --candidate; see below for spec format', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     // --trace-content declared before --no-trace-content, so an untouched flag stays
     // undefined and leaves the stored value alone.
-    .action(async (nameOrId: string, opts: { name?: string; timeout?: string; traceContent?: boolean; moderationFallback?: boolean; quotaPriority?: boolean; keepModelInToolLoop?: boolean; notificationChannel: string[]; notificationChannels?: boolean; candidate: string[]; candidateLimit: string[] }, command: Command) => {
+    .action(async (nameOrId: string, opts: { name?: string; timeout?: string; traceContent?: boolean; moderationFallback?: boolean; quotaPriority?: boolean; keepModelInToolLoop?: boolean; optimizers?: boolean; notificationChannel: string[]; notificationChannels?: boolean; candidate: string[]; candidateLimit: string[] }, command: Command) => {
       const traceContent = opts.traceContent;
       const moderationFallback = opts.moderationFallback;
-      rejectBothQuotaPriorityFlags(command);
+      rejectBothFlags(command, '--quota-priority', '--no-quota-priority');
+      rejectBothFlags(command, '--optimizers', '--no-optimizers');
       const quotaPriority = opts.quotaPriority;
       const keepModelInToolLoop = opts.keepModelInToolLoop;
+      const optimizersEnabled = opts.optimizers;
       const clearChannels = opts.notificationChannels === false;
-      if (!opts.name && opts.timeout === undefined && traceContent === undefined && moderationFallback === undefined && quotaPriority === undefined && keepModelInToolLoop === undefined && !opts.candidate.length && !opts.candidateLimit.length && !opts.notificationChannel.length && !clearChannels) {
-        console.error(chalk.red('Provide at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --keep-model-in-tool-loop or --candidate (or --candidate-limit, --notification-channel, --no-notification-channels).'));
+      if (!opts.name && opts.timeout === undefined && traceContent === undefined && moderationFallback === undefined && quotaPriority === undefined && keepModelInToolLoop === undefined && optimizersEnabled === undefined && !opts.candidate.length && !opts.candidateLimit.length && !opts.notificationChannel.length && !clearChannels) {
+        console.error(chalk.red('Provide at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --keep-model-in-tool-loop, --optimizers / --no-optimizers or --candidate (or --candidate-limit, --notification-channel, --no-notification-channels).'));
         process.exit(1);
       }
       try {
@@ -2412,6 +2419,7 @@ Units:    second | minute | hour | day | week | month
           ...(moderationFallback !== undefined ? { moderationFallback } : {}),
           ...(quotaPriority !== undefined ? { quotaPriority } : {}),
           ...(keepModelInToolLoop !== undefined ? { keepModelInToolLoop } : {}),
+          ...(optimizersEnabled !== undefined ? { optimizersEnabled } : {}),
           ...(notifications !== undefined ? { notifications } : {}),
           ...(candidates !== undefined ? { candidates } : {}),
         });

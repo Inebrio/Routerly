@@ -2062,7 +2062,9 @@
         "saveFailed": "Chyba při ukládání optimalizátorů",
         "previewFailed": "Chyba při spouštění náhledu",
         "noProfileAvailable": "Není k dispozici žádný optimalizační profil. Vytvořte jeden na stránce Profily."
-      }
+      },
+      "enable": "Zapnout optimalizátory",
+      "offHint": "Vypnuto: žádný optimalizátor neběží a požadavky odcházejí beze změny. Uložený profil a kroky se zachovají; zapněte je pro jejich další použití."
     },
     "token": {
       "newButton": "Nový token",

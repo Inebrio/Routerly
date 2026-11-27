@@ -2062,7 +2062,9 @@
         "saveFailed": "Error saving optimizers",
         "previewFailed": "Error running preview",
         "noProfileAvailable": "No optimizer profile available. Create one from the Profiles page."
-      }
+      },
+      "enable": "Enable optimizers",
+      "offHint": "Off: no optimizer runs, requests are sent as they are. The saved pipeline and profile are kept; turn it on to run them again."
     },
     "token": {
       "newButton": "New Token",

@@ -2062,7 +2062,9 @@
         "saveFailed": "Errore durante il salvataggio degli optimizer",
         "previewFailed": "Errore durante l'esecuzione dell'anteprima",
         "noProfileAvailable": "Nessun profilo optimizer disponibile. Creane uno nella pagina Profili."
-      }
+      },
+      "enable": "Attiva gli optimizer",
+      "offHint": "Spenti: nessun optimizer viene eseguito e le richieste partono invariate. Profilo e passaggi salvati restano; riattiva per usarli di nuovo."
     },
     "token": {
       "newButton": "Nuovo token",

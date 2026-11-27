@@ -2062,7 +2062,9 @@
         "saveFailed": "Error al guardar los optimizadores",
         "previewFailed": "Error al ejecutar la vista previa",
         "noProfileAvailable": "No hay ningún perfil de optimizador disponible. Crea uno desde la página de Perfiles."
-      }
+      },
+      "enable": "Activar optimizadores",
+      "offHint": "Desactivados: no se ejecuta ningún optimizador y las solicitudes se envían tal cual. El perfil y los pasos guardados se conservan; actívalos para volver a usarlos."
     },
     "token": {
       "newButton": "Nuevo token",

@@ -2062,7 +2062,9 @@
         "saveFailed": "İyileştiricileri kaydetme hatası",
         "previewFailed": "Önizlemeyi çalıştırma hatası",
         "noProfileAvailable": "Hiçbir iyileştirici profili kullanılamaz. Profiller sayfasından bir tane oluşturun."
-      }
+      },
+      "enable": "Optimizörleri etkinleştir",
+      "offHint": "Kapalı: hiçbir optimizör çalışmaz, istekler olduğu gibi gönderilir. Kayıtlı profil ve adımlar korunur; yeniden kullanmak için açın."
     },
     "token": {
       "newButton": "Yeni Jeton",

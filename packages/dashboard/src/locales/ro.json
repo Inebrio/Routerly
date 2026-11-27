@@ -2062,7 +2062,9 @@
         "saveFailed": "Eroare la salvarea optimizatorilor",
         "previewFailed": "Eroare la rularea previzualizării",
         "noProfileAvailable": "Niciun profil optimizer disponibil. Crea-l din pagina Profile."
-      }
+      },
+      "enable": "Activează optimizatoarele",
+      "offHint": "Oprite: nu rulează niciun optimizator, iar cererile pleacă neschimbate. Profilul și pașii salvați se păstrează; activează-le ca să le folosești din nou."
     },
     "token": {
       "newButton": "Token nou",

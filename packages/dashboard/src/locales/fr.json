@@ -2062,7 +2062,9 @@
         "saveFailed": "Erreur lors de l'enregistrement des optimiseurs",
         "previewFailed": "Erreur lors de l'exécution de l'aperçu",
         "noProfileAvailable": "Aucun profil d'optimiseur disponible. Créez-en un à partir de la page Profils."
-      }
+      },
+      "enable": "Activer les optimiseurs",
+      "offHint": "Désactivés : aucun optimiseur ne s'exécute et les requêtes partent telles quelles. Le profil et les étapes enregistrés sont conservés ; réactivez-les pour les reprendre."
     },
     "token": {
       "newButton": "Nouveau jeton",

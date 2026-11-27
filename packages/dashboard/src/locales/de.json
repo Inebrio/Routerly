@@ -2062,7 +2062,9 @@
         "saveFailed": "Fehler beim Speichern der Optimizer",
         "previewFailed": "Fehler beim Ausführen der Vorschau",
         "noProfileAvailable": "Kein Optimizer-Profil verfügbar. Erstelle eines auf der Profile-Seite."
-      }
+      },
+      "enable": "Optimizer aktivieren",
+      "offHint": "Aus: Es läuft kein Optimizer, Anfragen werden unverändert gesendet. Profil und gespeicherte Schritte bleiben erhalten; einschalten, um sie wieder zu nutzen."
     },
     "token": {
       "newButton": "Neuer Token",
