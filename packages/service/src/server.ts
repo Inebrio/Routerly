@@ -87,6 +87,14 @@ export async function buildServer() {
       reply.removeHeader('vary');
     }
   });
+  // A DELETE with `Content-Type: application/json` and no body (some clients always send the header) is a DELETE
+  // without body: drop the header before parsing, so Fastify does not reject it as an empty JSON body (400 FST_ERR_CTP_EMPTY_JSON_BODY).
+  fastify.addHook('onRequest', async (req) => {
+    if (req.method === 'DELETE' && req.headers['content-type']?.startsWith('application/json')
+        && !req.headers['content-length'] && !req.headers['transfer-encoding']) {
+      delete req.headers['content-type'];
+    }
+  });
 
   // ─── Dashboard static files (served before auth plugin) ───────────────────
   if (settings.dashboardEnabled) {

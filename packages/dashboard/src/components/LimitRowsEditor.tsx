@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18n, { type TFunction } from 'i18next';
 import { X, Plus } from 'lucide-react';
+import { formatBudgetUsd } from '@routerly/shared';
 import type { Limit, LimitMetric, LimitPeriod, RollingUnit } from '../api';
 import { SearchableSelect } from './SearchableSelect';
 
@@ -116,7 +117,7 @@ export function limitRowErrors(r: LimitRow): { amount?: string; value?: string }
 
 export function fmtLimit(t: TFunction, l: Limit): string {
   const metricLabel =
-    l.metric === 'cost'         ? `$${l.value}` :
+    l.metric === 'cost'         ? formatBudgetUsd(Number(l.value)) :
     l.metric === 'calls'        ? t('common.limitRows.fmt.requests', { value: l.value }) :
     l.metric === 'input_tokens' ? t('common.limitRows.fmt.inputTokens', { value: l.value }) :
     l.metric === 'output_tokens'? t('common.limitRows.fmt.outputTokens', { value: l.value }) :

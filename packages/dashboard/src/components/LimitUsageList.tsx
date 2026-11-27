@@ -1,12 +1,11 @@
 import { useTranslation } from 'react-i18next';
+import { formatBudgetUsd } from '@routerly/shared';
 import { fmtLimit } from './LimitRowsEditor';
 import type { Limit } from '../api';
 
-/** Cost is money (never the raw float of the usage log); counts are grouped numbers. */
+/** Cost is money (same formatter as the limit and the CLI); counts are grouped numbers. */
 export function fmtUsed(metric: string, n: number): string {
-  return metric === 'cost'
-    ? `$${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`
-    : n.toLocaleString();
+  return metric === 'cost' ? formatBudgetUsd(n) : n.toLocaleString();
 }
 
 /**
