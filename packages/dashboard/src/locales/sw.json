@@ -2072,7 +2072,9 @@
         "saveFailed": "Hitilafu kutengeneza waboreshaji",
         "previewFailed": "Hitilafu kuendesha muhtasari",
         "noProfileAvailable": "Hakuna wasifu wa mboreshaji linalodumisha. Tengeneza moja kutoka ukurasa wa Wasifu."
-      }
+      },
+      "enable": "Washa viboreshaji",
+      "offHint": "Imezimwa: hakuna kiboreshaji kinachoendeshwa na maombi yanatumwa kama yalivyo. Mfumo na hatua zilizohifadhiwa zinabaki; washa ili kuzitumia tena."
     },
     "token": {
       "newButton": "Ishara Jipya",

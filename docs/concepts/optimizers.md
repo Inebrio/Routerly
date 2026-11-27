@@ -281,6 +281,11 @@ end by `core.test.ts`.
 
 ## Default State
 
+The optimizer pipeline of a router is **off** unless the router's optimizers switch is on
+(`optimizersEnabled`, [dashboard Optimizer tab](../dashboard/routers.md#optimizers-switch),
+`routerly router edit --optimizers`). Saved steps and profiles do nothing while it is off.
+Routers that ran optimizers before the switch existed were switched on once at upgrade.
+
 All 8 optimizers ship **disabled**. A new router's `optimizers.steps` is
 empty. A router must explicitly enable each optimizer id it wants, in the
 order it wants them applied, via its `optimizers.steps` config (see [API:

@@ -2072,7 +2072,9 @@
         "saveFailed": "Fejl ved lagring af optimeringer",
         "previewFailed": "Fejl ved kørsel af forhåndsvisning",
         "noProfileAvailable": "Ingen optimeringsprofil tilgængelig. Opret en fra siden Profiler."
-      }
+      },
+      "enable": "Aktivér optimeringer",
+      "offHint": "Fra: ingen optimering kører, og forespørgsler sendes uændret. Gemt profil og trin bevares; slå til for at bruge dem igen."
     },
     "token": {
       "newButton": "Nyt token",

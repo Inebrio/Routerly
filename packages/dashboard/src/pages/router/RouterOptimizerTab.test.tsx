@@ -21,6 +21,12 @@ vi.mock('../../AuthContext', () => ({
 }));
 
 // ponytail: mock SearchableSelect as a plain <select> so onChange fires on selectOptions
+// ponytail: useBlocker requires a data router; mock the hook so MemoryRouter works
+const mockUseUnsavedChanges = vi.fn((_dirty: boolean) => ({ isBlocked: false, proceed: vi.fn(), reset: vi.fn() }));
+vi.mock('../../hooks/useUnsavedChanges', () => ({
+  useUnsavedChanges: (dirty: boolean) => mockUseUnsavedChanges(dirty),
+  UnsavedChangesModal: () => null,
+}));
 vi.mock('../../components/SearchableSelect', () => ({
   SearchableSelect: ({
     options,
@@ -102,6 +108,7 @@ const mockRouter = {
   id: 'proj-1',
   name: 'Test',
   models: [{ modelId: 'openai/gpt-4o' }],
+  optimizersEnabled: true,
   optimizers: { steps: [{ id: 'ccr', enabled: true, threshold: 6 }] },
 };
 
@@ -151,8 +158,9 @@ describe('RouterOptimizerTab', () => {
     renderTab();
     await waitFor(() => expect(screen.getByText('Conversation Context Reduction')).toBeInTheDocument());
     // configured ccr is enabled, its threshold is shown
+    // switches: [0] the optimizers switch, then one per step; ccr first (configured), enabled
     const cbs = screen.getAllByRole('switch');
-    expect(cbs[0]).toBeChecked(); // ccr first (configured), enabled
+    expect(cbs[1]).toBeChecked();
     expect(screen.getByDisplayValue('6')).toBeInTheDocument();
     // extras appended, disabled
     expect(await screen.findByText('Session Dedup')).toBeInTheDocument();
@@ -169,9 +177,9 @@ describe('RouterOptimizerTab', () => {
     const user = userEvent.setup();
     renderTab();
     await waitFor(() => expect(screen.getByText('Session Dedup')).toBeInTheDocument());
-    // enable session-dedup (3rd row: ccr, session-dedup, caveman)
+    // enable session-dedup (3rd row: ccr, session-dedup, caveman; [0] is the optimizers switch)
     const cbs = screen.getAllByRole('switch');
-    await user.click(cbs[1]!); // session-dedup
+    await user.click(cbs[2]!); // session-dedup
     await user.click(screen.getByRole('button', { name: /save optimizers/i }));
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
     const [, payload] = mockUpdateRouter.mock.calls[0] as [string, { optimizers: { steps: unknown[] } }];
@@ -246,7 +254,7 @@ describe('RouterOptimizerTab', () => {
     await waitFor(() => expect(screen.getByText('Conversation Context Reduction')).toBeInTheDocument());
     expect(screen.queryByRole('button', { name: /save optimizers/i })).not.toBeInTheDocument();
     // checkboxes disabled
-    expect(screen.getAllByRole('switch')[0]).toBeDisabled();
+    expect(screen.getAllByRole('switch')[1]).toBeDisabled();
   });
 
   it('hides edit controls with optimizers:manage but without router:write', async () => {
@@ -254,7 +262,7 @@ describe('RouterOptimizerTab', () => {
     renderTab();
     await waitFor(() => expect(screen.getByText('Conversation Context Reduction')).toBeInTheDocument());
     expect(screen.queryByRole('button', { name: /save optimizers/i })).not.toBeInTheDocument();
-    expect(screen.getAllByRole('switch')[0]).toBeDisabled();
+    expect(screen.getAllByRole('switch')[1]).toBeDisabled();
   });
 
   it('shows permission gate without optimizers:read', async () => {
@@ -265,7 +273,7 @@ describe('RouterOptimizerTab', () => {
 
   it('shows empty state when no optimizers installed and none configured', async () => {
     mockGetInstalled.mockResolvedValue([]);
-    renderTab({ id: 'proj-1', name: 'Test', models: [] });
+    renderTab({ id: 'proj-1', name: 'Test', models: [], optimizersEnabled: true });
     await waitFor(() => expect(screen.getByText(/no optimizers installed/i)).toBeInTheDocument());
   });
 
@@ -700,5 +708,44 @@ describe('RouterOptimizerTab preview models (ROUT-899)', () => {
     renderTab({ ...mockRouter, models: [] });
     const values = await offered();
     await waitFor(() => expect(values()).toEqual(['ok', 'other']));
+  });
+});
+
+describe('RouterOptimizerTab — optimizers switch (ROUT-923)', () => {
+  it('off: the body and the preview are not shown; the note says what off means', async () => {
+    renderTab({ ...mockRouter, optimizersEnabled: false });
+    await waitFor(() => expect(screen.getByText(/no optimizer runs/i)).toBeInTheDocument());
+    expect(screen.queryByText('Conversation Context Reduction')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /run preview/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('switch', { name: /enable optimizers/i })).not.toBeChecked();
+  });
+
+  it('turning it off and saving sends only the switch, not the saved pipeline', async () => {
+    const user = userEvent.setup();
+    renderTab();
+    await waitFor(() => expect(screen.getByText('Conversation Context Reduction')).toBeInTheDocument());
+    await user.click(screen.getByRole('switch', { name: /enable optimizers/i }));
+    await user.click(screen.getByRole('button', { name: /save optimizers/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledTimes(1));
+    const [, payload] = mockUpdateRouter.mock.calls[0] as [string, Record<string, unknown>];
+    expect(payload).toEqual({ name: 'Test', models: mockRouter.models, optimizersEnabled: false });
+  });
+
+  it('turning it on sends the switch first, then the configuration as it is on screen', async () => {
+    const user = userEvent.setup();
+    renderTab({ ...mockRouter, optimizersEnabled: false });
+    await waitFor(() => expect(screen.getByRole('switch', { name: /enable optimizers/i })).toBeInTheDocument());
+    await user.click(screen.getByRole('switch', { name: /enable optimizers/i }));
+    expect(await screen.findByText('Conversation Context Reduction')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /save optimizers/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledTimes(2));
+    expect(mockUpdateRouter.mock.calls[0]).toEqual(['proj-1', { name: 'Test', models: mockRouter.models, optimizersEnabled: true }]);
+  });
+
+  it('without optimizers:manage the switch is visible and disabled', async () => {
+    setAuth(['optimizers:read']);
+    renderTab();
+    await waitFor(() => expect(screen.getByRole('switch', { name: /enable optimizers/i })).toBeInTheDocument());
+    expect(screen.getByRole('switch', { name: /enable optimizers/i })).toBeDisabled();
   });
 });

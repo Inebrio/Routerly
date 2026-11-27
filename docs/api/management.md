@@ -2013,6 +2013,23 @@ The `context` routing policy in a router's or profile's `policies` accepts `conf
 
 The request trace carries `compactor:check` and `compactor:step` entries in the `request` panel (the `trace:recap` summarises them in `details.compactor`: `{ checks, skipped, outcome, modelId, tokensBefore, tokensAfter, steps, applied, savedTokens }`, taken from the last check), and the usage record of a completion carries a `compactor` object (`modelId`, `contextWindow`, `target`, `tokensBefore`, `tokensAfter`, `outcome`, `steps`).
 
+### Optimizers switch (router field, ROUT-923) {#optimizers-switch}
+
+`optimizersEnabled` (boolean) switches the optimizer pipeline of a router on or off.
+Only `true` runs it. Absent or `false` means off: no optimizer runs, the request is sent
+unchanged, and the saved `optimizers` block and the bound optimizer profile are kept
+untouched. A new router is off. `POST /api/routers` and `PUT /api/routers/:id` accept
+it (a non-boolean is `400` `validation_failed` with `fields`), and every router response
+states it explicitly (`true` or `false`, never absent). `PUT` without the field keeps the
+stored value. Changing it requires `optimizers:manage` **in addition to** `router:write`
+(`403` otherwise). `POST /api/optimizers/preview` on an off router without `steps` runs no
+step and reports `pipeline.kind` `"disabled"`; explicit `steps` are previewed as given.
+
+Routers that ran optimizers before this switch existed were switched on once at startup
+(migration `optimizers-enabled-rout-923`, `routers.json` backed up). Routers created or
+edited after that start off. A client that configures `optimizers` must also send
+`optimizersEnabled: true`: configuring is not enough.
+
 ### Optimizers (router field) {#optimizers-router-field}
 
 A router may carry an optional `optimizers` block, accepted by both
