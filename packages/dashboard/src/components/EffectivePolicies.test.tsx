@@ -26,7 +26,7 @@ describe('EffectivePolicies (ROUT-685)', () => {
     render(<EffectivePolicies policies={[
       { type: 'decision', enabled: true, config: { mode: 'models', model: 'ts/jev-latest', fallbackModelIds: ['ts2/jev-latest'], timeoutMs: 4000, minConfidence: 0.6 } },
     ]} />);
-    expect(screen.getByText('Decision Policy')).toBeInTheDocument();
+    expect(screen.getByText('Decision model')).toBeInTheDocument();
     expect(screen.getByText('Mode: Models · Model: ts/jev-latest · Fallback models: ts2/jev-latest · Wait at most (ms): 4000 · Minimum confidence: 0.6')).toBeInTheDocument();
   });
   it('shows the intents of a decision policy by name and its mode in words (ROUT-895)', () => {
