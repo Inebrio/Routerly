@@ -479,7 +479,8 @@
         "copyTooltip": "Mübadilə buferinə kopyala",
         "copiedLabel": "Kopyalandı",
         "copyLabel": "Kopyala"
-      }
+      },
+      "apiKeyTokenLabel": "API açarı / token"
     },
     "copyBlock": {
       "copyLabel": "Kopyala",
@@ -666,6 +667,12 @@
         "demoted": "sonuncu kimi köçürüldü",
         "priority": "Prioritet router",
         "sourceHeader": "Provayder başlığı"
+      },
+      "panel": {
+        "routerRequest": "Router sorğusu",
+        "routerResponse": "Router cavabı",
+        "modelRequest": "Model sorğusu",
+        "modelResponse": "Model cavabı"
       }
     },
     "rankingAlgorithm": {
@@ -1651,7 +1658,8 @@
       "errors": {
         "loadFailed": "Parametrləri yükləmək alınmadı",
         "saveFailed": "Parametrləri saxlamaq alınmadı"
-      }
+      },
+      "filePermissionsHeading": "Fayl icazələri"
     },
     "title": "Parametrlər",
     "subtitle": "Routerly üçün konfiqurasiya",

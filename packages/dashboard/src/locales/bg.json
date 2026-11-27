@@ -479,7 +479,8 @@
         "copyTooltip": "Копиране в клипборда",
         "copiedLabel": "Копирано",
         "copyLabel": "Копиране"
-      }
+      },
+      "apiKeyTokenLabel": "API ключ / токен"
     },
     "copyBlock": {
       "copyLabel": "Копиране",
@@ -666,6 +667,12 @@
         "demoted": "преместен на последно място",
         "priority": "Приоритетен router",
         "sourceHeader": "Заглавие на доставчика"
+      },
+      "panel": {
+        "routerRequest": "Заявка към рутера",
+        "routerResponse": "Отговор от рутера",
+        "modelRequest": "Заявка към модела",
+        "modelResponse": "Отговор от модела"
       }
     },
     "rankingAlgorithm": {
@@ -1651,7 +1658,8 @@
       "errors": {
         "loadFailed": "Зареждането на настройките е неуспешно",
         "saveFailed": "Запазването на настройките е неуспешно"
-      }
+      },
+      "filePermissionsHeading": "Права за достъп до файлове"
     },
     "title": "Настройки",
     "subtitle": "Конфигурация на Routerly",

@@ -479,7 +479,8 @@
         "copyTooltip": "העתק ללוח",
         "copiedLabel": "הועתק",
         "copyLabel": "העתק"
-      }
+      },
+      "apiKeyTokenLabel": "מפתח API / טוקן"
     },
     "copyBlock": {
       "copyLabel": "העתק",
@@ -666,6 +667,12 @@
         "demoted": "הועבר לאחרון",
         "priority": "נתב עדיפות",
         "sourceHeader": "כותרת הספק"
+      },
+      "panel": {
+        "routerRequest": "בקשה ל-router",
+        "routerResponse": "תגובת ה-router",
+        "modelRequest": "בקשה למודל",
+        "modelResponse": "תגובת המודל"
       }
     },
     "rankingAlgorithm": {
@@ -1651,7 +1658,8 @@
       "errors": {
         "loadFailed": "טעינת ההגדרות נכשלה",
         "saveFailed": "שמירת ההגדרות נכשלה"
-      }
+      },
+      "filePermissionsHeading": "הרשאות קבצים"
     },
     "title": "הגדרות",
     "subtitle": "תצורה עבור Routerly",

@@ -210,9 +210,8 @@ export function RouterUsersTab() {
                           fontSize: '0.75rem',
                           background: 'var(--surface-active)',
                           border: '1px solid var(--border)',
-                          textTransform: 'capitalize'
                         }}>
-                          {member.role}
+                          {t(`routers.users.roles.${member.role}`, { defaultValue: member.role })}
                         </span>
                       )}
                     </td>

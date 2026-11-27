@@ -479,7 +479,8 @@
         "copyTooltip": "ક્લીપબોર્ડમાં કોપી કરો",
         "copiedLabel": "કોપી કરાયું",
         "copyLabel": "કોપી કરો"
-      }
+      },
+      "apiKeyTokenLabel": "API કી / ટોકન"
     },
     "copyBlock": {
       "copyLabel": "કોપી કરો",
@@ -666,6 +667,12 @@
         "demoted": "છેલ્લે સ્થાનાંતરિત",
         "priority": "પ્રાથમિક router",
         "sourceHeader": "પ્રદાતા હેડર"
+      },
+      "panel": {
+        "routerRequest": "રાઉટર વિનંતી",
+        "routerResponse": "રાઉટર પ્રતિસાદ",
+        "modelRequest": "મોડલ વિનંતી",
+        "modelResponse": "મોડલ પ્રતિસાદ"
       }
     },
     "rankingAlgorithm": {
@@ -1651,7 +1658,8 @@
       "errors": {
         "loadFailed": "સેટિંગ્સ લોડ નિષ્ફળ",
         "saveFailed": "સેટિંગ્સ સાચવવું નિષ્ફળ"
-      }
+      },
+      "filePermissionsHeading": "ફાઇલ પરવાનગીઓ"
     },
     "title": "સેટિંગ્સ",
     "subtitle": "Routerly માટે કોન્ફિગરેશન",

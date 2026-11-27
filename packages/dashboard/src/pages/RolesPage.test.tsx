@@ -57,7 +57,7 @@ beforeEach(() => {
   mockCanRead = true;
   mockOnly = null;
   mockGetRoles.mockResolvedValue([]);
-  mockCreateRole.mockResolvedValue(makeRole({ id: 'r-new', name: 'New Role' }));
+  mockCreateRole.mockResolvedValue(makeRole({ id: 'r-new', name: 'New role' }));
   mockUpdateRole.mockResolvedValue(makeRole({ name: 'Updated' }));
   mockDeleteRole.mockResolvedValue(undefined);
 });
@@ -93,9 +93,9 @@ describe('RolesPage — error state', () => {
 // ── Empty state ────────────────────────────────────────────────────────────────
 
 describe('RolesPage — empty state', () => {
-  it('renders toolbar with New Role button when no roles', async () => {
+  it('renders toolbar with New role button when no roles', async () => {
     renderPage();
-    await waitFor(() => expect(screen.queryByRole('button', { name: /New Role/ })).not.toBeNull());
+    await waitFor(() => expect(screen.queryByRole('button', { name: /New role/ })).not.toBeNull());
   });
 });
 
@@ -111,30 +111,30 @@ describe('RolesPage — without user:read', () => {
 });
 
 describe('RolesPage — loaded roles', () => {
-  it('hides New Role, Edit and Delete without user:write', async () => {
+  it('hides New role, Edit and Delete without user:write', async () => {
     mockCan = false;
     mockGetRoles.mockResolvedValue([makeRole()]);
     renderPage();
     await waitFor(() => screen.getByText('Operator'));
-    expect(screen.queryByRole('button', { name: /New Role/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /New role/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /Edit/ })).toBeNull();
   });
 
-  it.each(['role:write', 'user:write'])('shows New Role and Edit with only %s', async (perm) => {
+  it.each(['role:write', 'user:write'])('shows New role and Edit with only %s', async (perm) => {
     mockOnly = perm;
     mockGetRoles.mockResolvedValue([makeRole()]);
     renderPage();
     await waitFor(() => screen.getByText('Operator'));
-    expect(screen.queryByRole('button', { name: /New Role/ })).not.toBeNull();
+    expect(screen.queryByRole('button', { name: /New role/ })).not.toBeNull();
     expect(screen.queryByRole('button', { name: /Edit/ })).not.toBeNull();
   });
 
-  it('hides New Role with only router:write', async () => {
+  it('hides New role with only router:write', async () => {
     mockOnly = 'router:write';
     mockGetRoles.mockResolvedValue([makeRole()]);
     renderPage();
     await waitFor(() => screen.getByText('Operator'));
-    expect(screen.queryByRole('button', { name: /New Role/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /New role/ })).toBeNull();
   });
 
   it('renders role name and id', async () => {
@@ -176,52 +176,52 @@ describe('RolesPage — loaded roles', () => {
 // ── Create role ────────────────────────────────────────────────────────────────
 
 describe('RolesPage — create role', () => {
-  it('shows create form when New Role clicked', async () => {
+  it('shows create form when New role clicked', async () => {
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: /New Role/ }));
-    await userEvent.click(screen.getByRole('button', { name: /New Role/ }));
+    await waitFor(() => screen.getByRole('button', { name: /New role/ }));
+    await userEvent.click(screen.getByRole('button', { name: /New role/ }));
     await waitFor(() => expect(screen.queryByPlaceholderText('e.g. operator')).not.toBeNull());
     expect(screen.queryByPlaceholderText('Role name')).not.toBeNull();
   });
 
-  it('hides New Role button while create form is shown', async () => {
+  it('hides New role button while create form is shown', async () => {
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: /New Role/ }));
-    await userEvent.click(screen.getByRole('button', { name: /New Role/ }));
+    await waitFor(() => screen.getByRole('button', { name: /New role/ }));
+    await userEvent.click(screen.getByRole('button', { name: /New role/ }));
     await waitFor(() => expect(screen.queryByPlaceholderText('e.g. operator')).not.toBeNull());
-    expect(screen.queryByRole('button', { name: /New Role/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /New role/ })).toBeNull();
   });
 
   it('cancels create form on Cancel click', async () => {
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: /New Role/ }));
-    await userEvent.click(screen.getByRole('button', { name: /New Role/ }));
+    await waitFor(() => screen.getByRole('button', { name: /New role/ }));
+    await userEvent.click(screen.getByRole('button', { name: /New role/ }));
     await waitFor(() => screen.getByRole('button', { name: /Cancel/ }));
     await userEvent.click(screen.getByRole('button', { name: /Cancel/ }));
     await waitFor(() => expect(screen.queryByPlaceholderText('e.g. operator')).toBeNull());
-    expect(screen.queryByRole('button', { name: /New Role/ })).not.toBeNull();
+    expect(screen.queryByRole('button', { name: /New role/ })).not.toBeNull();
   });
 
   it('submits create and adds role to list', async () => {
     const created = makeRole({ id: 'r-new', name: 'Operator Plus', permissions: [] });
     mockCreateRole.mockResolvedValue(created);
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: /New Role/ }));
-    await userEvent.click(screen.getByRole('button', { name: /New Role/ }));
+    await waitFor(() => screen.getByRole('button', { name: /New role/ }));
+    await userEvent.click(screen.getByRole('button', { name: /New role/ }));
     await waitFor(() => screen.getByPlaceholderText('e.g. operator'));
     await userEvent.type(screen.getByPlaceholderText('e.g. operator'), 'r-new');
     await userEvent.type(screen.getByPlaceholderText('Role name'), 'Operator Plus');
     await userEvent.click(screen.getByRole('button', { name: /Create/ }));
     await waitFor(() => expect(mockCreateRole).toHaveBeenCalled());
-    // role card appears; toolbar "New Role" button also reappears — use getAllByText
+    // role card appears; toolbar "New role" button also reappears — use getAllByText
     await waitFor(() => expect(screen.queryByText('Operator Plus')).not.toBeNull());
   });
 
   it('shows error when createRole throws', async () => {
     mockCreateRole.mockRejectedValue(new Error('Duplicate ID'));
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: /New Role/ }));
-    await userEvent.click(screen.getByRole('button', { name: /New Role/ }));
+    await waitFor(() => screen.getByRole('button', { name: /New role/ }));
+    await userEvent.click(screen.getByRole('button', { name: /New role/ }));
     await waitFor(() => screen.getByPlaceholderText('e.g. operator'));
     await userEvent.click(screen.getByRole('button', { name: /Create/ }));
     await waitFor(() => expect(screen.queryByText('Duplicate ID')).not.toBeNull());
@@ -230,8 +230,8 @@ describe('RolesPage — create role', () => {
   it('shows generic error when createRole throws non-Error', async () => {
     mockCreateRole.mockRejectedValue('oops');
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: /New Role/ }));
-    await userEvent.click(screen.getByRole('button', { name: /New Role/ }));
+    await waitFor(() => screen.getByRole('button', { name: /New role/ }));
+    await userEvent.click(screen.getByRole('button', { name: /New role/ }));
     await waitFor(() => screen.getByPlaceholderText('e.g. operator'));
     await userEvent.click(screen.getByRole('button', { name: /Create/ }));
     await waitFor(() => expect(screen.queryByText('Failed to create role')).not.toBeNull());
@@ -239,8 +239,8 @@ describe('RolesPage — create role', () => {
 
   it('toggles permission checkbox in create form', async () => {
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: /New Role/ }));
-    await userEvent.click(screen.getByRole('button', { name: /New Role/ }));
+    await waitFor(() => screen.getByRole('button', { name: /New role/ }));
+    await userEvent.click(screen.getByRole('button', { name: /New role/ }));
     await waitFor(() => screen.getByPlaceholderText('e.g. operator'));
     const projReadLabel = screen.getByText('Routers – Read').closest('label') as HTMLElement;
     const cb = projReadLabel.querySelector('input[type="checkbox"]') as HTMLInputElement;
@@ -266,13 +266,13 @@ describe('RolesPage — edit role', () => {
     });
   });
 
-  it('hides edit form and clicking New Role hides edit form', async () => {
+  it('hides edit form and clicking New role hides edit form', async () => {
     mockGetRoles.mockResolvedValue([makeRole()]);
     renderPage();
     await waitFor(() => screen.getByRole('button', { name: 'Edit' }));
     await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
-    await waitFor(() => screen.getByRole('button', { name: /New Role/ }));
-    await userEvent.click(screen.getByRole('button', { name: /New Role/ }));
+    await waitFor(() => screen.getByRole('button', { name: /New role/ }));
+    await userEvent.click(screen.getByRole('button', { name: /New role/ }));
     // create form shown, edit form hidden
     await waitFor(() => expect(screen.queryByPlaceholderText('e.g. operator')).not.toBeNull());
   });
@@ -435,7 +435,7 @@ describe('RolesPage — permission labels', () => {
       'Routers – Read', 'Routers – Write', 'Models – Read', 'Models – Write',
       'Users – Read', 'Users – Write', 'Reports – Read', 'Settings – Read',
       'Settings – Write', 'Notifications – Write', 'Tokens – Read', 'Tokens – Write',
-      'Roles – Write', 'Audit Log – Read',
+      'Roles – Write', 'Audit log – Read',
     ];
     for (const label of labels) {
       expect(screen.queryByText(label)).not.toBeNull();

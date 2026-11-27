@@ -84,7 +84,7 @@ describe('IntegrationsPage', () => {
     renderPage();
     const empty = await screen.findByTestId('empty-state');
     expect(within(empty).getAllByRole('link')).toHaveLength(1);
-    expect(within(empty).getByRole('link', { name: /Add Integration/ }).getAttribute('href')).toBe('/dashboard/settings/integrations/new');
+    expect(within(empty).getByRole('link', { name: /Add integration/ }).getAttribute('href')).toBe('/dashboard/settings/integrations/new');
   });
 
   it('load error', async () => {

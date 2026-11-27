@@ -967,20 +967,20 @@ describe('TraceEntryRenderer — other entry types', () => {
       }} />
     );
     expect(screen.getByText('model:success')).toBeTruthy();
-    expect(screen.getByText('Input Tokens')).toBeTruthy();
+    expect(screen.getByText('Input tokens')).toBeTruthy();
     expect(screen.queryByText('system prompt')).toBeNull();
     expect(screen.queryByText('response text')).toBeNull();
     expect(screen.queryByText('response JSON')).toBeNull();
   });
 
-  it('renders a model:success without token count as "Total Tokens: n/a", not a raw flag (ROUT-663)', () => {
+  it('renders a model:success without token count as "Total tokens: n/a", not a raw flag (ROUT-663)', () => {
     render(
       <TraceEntryRenderer entry={{
         message: 'model:success',
         details: { tokensUnknown: true, latencyMs: 28 },
       }} />
     );
-    expect(screen.getByText('Total Tokens')).toBeTruthy();
+    expect(screen.getByText('Total tokens')).toBeTruthy();
     expect(screen.getByText('n/a')).toBeTruthy();
     expect(screen.queryByText('tokensUnknown')).toBeNull();
     expect(screen.queryByText('true')).toBeNull();
@@ -1267,7 +1267,7 @@ describe('TraceEntryRenderer — router:call-config', () => {
     expect(proposal).toHaveTextContent('Max output tokens brought into range, Verbosity ignored (not managed)');
     expect(screen.getByText(/advanced mode/)).toBeTruthy();
     expect(screen.getByTestId('call-config-trace-desired')).toHaveTextContent('Combined from the policies Effort high · Max output tokens 1675');
-    expect(screen.getByTestId('call-config-trace-warning')).toHaveTextContent('Tier Low with effort High');
+    expect(screen.getByTestId('call-config-trace-warning')).toHaveTextContent('Tier low with effort high');
     expect(screen.getByText('Output tokens requested')).toBeTruthy();
     expect(screen.getByText('— / 16000')).toBeTruthy();
     // L10: nothing of this sits inside a collapsible <details>.

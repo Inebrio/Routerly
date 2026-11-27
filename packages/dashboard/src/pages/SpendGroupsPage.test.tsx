@@ -196,7 +196,7 @@ describe('SpendGroupFormPage', () => {
     const router = renderAt('/dashboard/spend-groups/new');
     await user.type(await screen.findByLabelText('Name'), 'Draft');
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(screen.getByText('Unsaved Changes')).toBeInTheDocument();
+    expect(screen.getByText('Unsaved changes')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/dashboard/spend-groups/new');
     await user.click(screen.getByRole('button', { name: 'Leave anyway' }));
     await waitFor(() => expect(router.state.location.pathname).toBe(LIST));

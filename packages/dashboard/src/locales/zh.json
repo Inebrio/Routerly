@@ -479,7 +479,8 @@
         "copyTooltip": "复制到剪贴板",
         "copiedLabel": "已复制",
         "copyLabel": "复制"
-      }
+      },
+      "apiKeyTokenLabel": "API 密钥 / 令牌"
     },
     "copyBlock": {
       "copyLabel": "复制",
@@ -666,6 +667,12 @@
         "demoted": "置于末尾",
         "priority": "优先路由",
         "sourceHeader": "提供商头部"
+      },
+      "panel": {
+        "routerRequest": "路由器请求",
+        "routerResponse": "路由器响应",
+        "modelRequest": "模型请求",
+        "modelResponse": "模型响应"
       }
     },
     "rankingAlgorithm": {
@@ -1651,7 +1658,8 @@
       "errors": {
         "loadFailed": "未能加载设置",
         "saveFailed": "未能保存设置"
-      }
+      },
+      "filePermissionsHeading": "文件权限"
     },
     "title": "设置",
     "subtitle": "Routerly的配置",

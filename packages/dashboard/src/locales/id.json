@@ -479,7 +479,8 @@
         "copyTooltip": "Salin ke clipboard",
         "copiedLabel": "Disalin",
         "copyLabel": "Salin"
-      }
+      },
+      "apiKeyTokenLabel": "Kunci API / token"
     },
     "copyBlock": {
       "copyLabel": "Salin",
@@ -666,6 +667,12 @@
         "demoted": "dipindahkan ke posisi terakhir",
         "priority": "Router prioritas",
         "sourceHeader": "Header Penyedia"
+      },
+      "panel": {
+        "routerRequest": "Permintaan ke router",
+        "routerResponse": "Respons router",
+        "modelRequest": "Permintaan ke model",
+        "modelResponse": "Respons model"
       }
     },
     "rankingAlgorithm": {
@@ -1651,7 +1658,8 @@
       "errors": {
         "loadFailed": "Gagal memuat pengaturan",
         "saveFailed": "Gagal menyimpan pengaturan"
-      }
+      },
+      "filePermissionsHeading": "Izin file"
     },
     "title": "Pengaturan",
     "subtitle": "Konfigurasi untuk Routerly",

@@ -479,7 +479,8 @@
         "copyTooltip": "క్లిప్‌బోర్డ్‌కు కాపీ చేయండి",
         "copiedLabel": "కాపీ చేసారు",
         "copyLabel": "కాపీ చేయండి"
-      }
+      },
+      "apiKeyTokenLabel": "API కీ / టోకెన్"
     },
     "copyBlock": {
       "copyLabel": "కాపీ చేయండి",
@@ -666,6 +667,12 @@
         "demoted": "చివరి స్థానానికి తరలించబడింది",
         "priority": "ప్రాధాన్యత రౌటర్",
         "sourceHeader": "ప్రొవाइडర్ హెడర్"
+      },
+      "panel": {
+        "routerRequest": "రౌటర్ అభ్యర్థన",
+        "routerResponse": "రౌటర్ ప్రతిస్పందన",
+        "modelRequest": "మోడల్ అభ్యర్థన",
+        "modelResponse": "మోడల్ ప్రతిస్పందన"
       }
     },
     "rankingAlgorithm": {
@@ -1651,7 +1658,8 @@
       "errors": {
         "loadFailed": "సెట్టింగ్‌లను లోడ్ చేయడం విఫలమైంది",
         "saveFailed": "సెట్టింగ్‌లను సేవ చేయడం విఫలమైంది"
-      }
+      },
+      "filePermissionsHeading": "ఫైల్ అనుమతులు"
     },
     "title": "సెట్టింగ్‌లు",
     "subtitle": "Routerly కోసం ఆర్డర చేయడం",

@@ -479,7 +479,8 @@
         "copyTooltip": "ক্লিপবোর্ডে অনুলিপি করুন",
         "copiedLabel": "অনুলিপি করা হয়েছে",
         "copyLabel": "অনুলিপি করুন"
-      }
+      },
+      "apiKeyTokenLabel": "API কী / টোকেন"
     },
     "copyBlock": {
       "copyLabel": "অনুলিপি করুন",
@@ -666,6 +667,12 @@
         "demoted": "শেষে স্থানান্তরিত",
         "priority": "প্রাধান্য router",
         "sourceHeader": "প্রদানকারী হেডার"
+      },
+      "panel": {
+        "routerRequest": "রাউটার অনুরোধ",
+        "routerResponse": "রাউটার প্রতিক্রিয়া",
+        "modelRequest": "মডেল অনুরোধ",
+        "modelResponse": "মডেল প্রতিক্রিয়া"
       }
     },
     "rankingAlgorithm": {
@@ -1651,7 +1658,8 @@
       "errors": {
         "loadFailed": "সেটিংস লোড করতে ব্যর্থ",
         "saveFailed": "সেটিংস সংরক্ষণ করতে ব্যর্থ"
-      }
+      },
+      "filePermissionsHeading": "ফাইলের অনুমতি"
     },
     "title": "সেটিংস",
     "subtitle": "Routerly এর জন্য কনফিগারেশন",

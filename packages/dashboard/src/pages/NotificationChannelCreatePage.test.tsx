@@ -22,14 +22,14 @@ vi.mock('./notificationChannelFields', () => ({
     { key: 'dashboard', label: 'Dashboard (in-app inbox)', description: 'Routes events to the in-app inbox' },
     { key: 'smtp',      label: 'SMTP',                     description: 'Custom mail server' },
     { key: 'webhook',   label: 'Webhook',                   description: 'HTTP webhook callback' },
-    { key: 'slack',     label: 'Slack',                     description: 'Slack Bot API' },
+    { key: 'slack',     label: 'Slack',                     description: 'Slack bot API' },
     { key: 'ses',       label: 'Amazon SES',                description: 'AWS Simple Email Service' },
     { key: 'sendgrid',  label: 'SendGrid',                  description: 'Twilio SendGrid' },
-    { key: 'azure',     label: 'Azure Communication',       description: 'Azure Communication Services' },
+    { key: 'azure',     label: 'Azure communication',       description: 'Azure communication Services' },
     { key: 'google',    label: 'Google / Gmail',            description: 'Gmail via OAuth2' },
     { key: 'teams',     label: 'Microsoft Teams',           description: 'Teams Incoming Webhook' },
     { key: 'pagerduty', label: 'PagerDuty',                 description: 'PagerDuty Events API v2' },
-    { key: 'discord',   label: 'Discord',                   description: 'Discord Webhook' },
+    { key: 'discord',   label: 'Discord',                   description: 'Discord webhook' },
   ],
   ChannelEditFields: ({ }: { form: Record<string, unknown>; onChange: (f: string, v: unknown) => void; isEdit: boolean }) =>
     <div data-testid="channel-edit-fields" />,
@@ -87,11 +87,11 @@ describe('NotificationChannelCreatePage — provider picker', () => {
     expect(screen.getByText('Slack')).toBeTruthy();
   });
 
-  it('Back to Notifications button click fires navigate', async () => {
+  it('Back to notifications button click fires navigate', async () => {
     renderPage();
-    await waitFor(() => screen.getByText('Back to Notifications'));
+    await waitFor(() => screen.getByText('Back to notifications'));
     // click the back button in the picker view (line 118)
-    await userEvent.click(screen.getByText('Back to Notifications'));
+    await userEvent.click(screen.getByText('Back to notifications'));
     // MemoryRouter absorbs the navigation; no error means the handler executed
   });
 
@@ -108,7 +108,7 @@ describe('NotificationChannelCreatePage — provider picker', () => {
 describe('NotificationChannelCreatePage — form view', () => {
   async function renderWithProvider(provider = 'dashboard') {
     renderPage(`?provider=${provider}`);
-    await waitFor(() => expect(screen.getByRole('button', { name: /Create Channel/ })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole('button', { name: /Create channel/ })).toBeTruthy());
   }
 
   it('shows form with 3 tabs (SubTabs) when provider is pre-selected', async () => {
@@ -165,14 +165,14 @@ describe('NotificationChannelCreatePage — form view', () => {
 
   it('submits form and navigates on success', async () => {
     await renderWithProvider('webhook');
-    await userEvent.click(screen.getByRole('button', { name: /Create Channel/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Create channel/ }));
     await waitFor(() => expect(mockCreate).toHaveBeenCalled());
   });
 
   it('submit removes empty string fields (line 97)', async () => {
     // webhook buildDefaults has url:'', method:'POST' — url gets deleted, method kept
     await renderWithProvider('webhook');
-    await userEvent.click(screen.getByRole('button', { name: /Create Channel/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Create channel/ }));
     await waitFor(() => expect(mockCreate).toHaveBeenCalled());
     const arg = mockCreate.mock.calls[0]![0] as Record<string, unknown>;
     expect(arg['url']).toBeUndefined();
@@ -183,7 +183,7 @@ describe('NotificationChannelCreatePage — form view', () => {
     await renderWithProvider('webhook');
     await userEvent.click(screen.getByRole('tab', { name: 'Routing' }));
     await userEvent.click(screen.getByTestId('set-events-empty'));
-    await userEvent.click(screen.getByRole('button', { name: /Create Channel/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Create channel/ }));
     await waitFor(() => expect(mockCreate).toHaveBeenCalled());
     const arg = mockCreate.mock.calls[0]![0] as Record<string, unknown>;
     expect(arg['events']).toBeUndefined();
@@ -193,7 +193,7 @@ describe('NotificationChannelCreatePage — form view', () => {
     await renderWithProvider('webhook');
     await userEvent.click(screen.getByRole('tab', { name: 'Routing' }));
     await userEvent.click(screen.getByTestId('set-events-full'));
-    await userEvent.click(screen.getByRole('button', { name: /Create Channel/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Create channel/ }));
     await waitFor(() => expect(mockCreate).toHaveBeenCalled());
     const arg = mockCreate.mock.calls[0]![0] as Record<string, unknown>;
     expect(arg['events']).toEqual(['budget.exceeded']);
@@ -203,7 +203,7 @@ describe('NotificationChannelCreatePage — form view', () => {
     await renderWithProvider('webhook');
     await userEvent.click(screen.getByRole('tab', { name: 'Recipients' }));
     await userEvent.click(screen.getByTestId('set-targets-empty'));
-    await userEvent.click(screen.getByRole('button', { name: /Create Channel/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Create channel/ }));
     await waitFor(() => expect(mockCreate).toHaveBeenCalled());
     const arg = mockCreate.mock.calls[0]![0] as Record<string, unknown>;
     expect(arg['targets']).toBeUndefined();
@@ -213,7 +213,7 @@ describe('NotificationChannelCreatePage — form view', () => {
     await renderWithProvider('webhook');
     await userEvent.click(screen.getByRole('tab', { name: 'Recipients' }));
     await userEvent.click(screen.getByTestId('set-targets-full'));
-    await userEvent.click(screen.getByRole('button', { name: /Create Channel/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Create channel/ }));
     await waitFor(() => expect(mockCreate).toHaveBeenCalled());
     const arg = mockCreate.mock.calls[0]![0] as Record<string, unknown>;
     expect((arg['targets'] as Record<string, unknown>)['roles']).toEqual(['admin']);
@@ -223,7 +223,7 @@ describe('NotificationChannelCreatePage — form view', () => {
     await renderWithProvider('webhook');
     await userEvent.click(screen.getByRole('tab', { name: 'Recipients' }));
     await userEvent.click(screen.getByTestId('set-targets-permissions'));
-    await userEvent.click(screen.getByRole('button', { name: /Create Channel/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Create channel/ }));
     await waitFor(() => expect(mockCreate).toHaveBeenCalled());
     const arg = mockCreate.mock.calls[0]![0] as Record<string, unknown>;
     expect((arg['targets'] as Record<string, unknown>)['permissions']).toEqual(['admin:read']);
@@ -233,7 +233,7 @@ describe('NotificationChannelCreatePage — form view', () => {
     await renderWithProvider('webhook');
     await userEvent.click(screen.getByRole('tab', { name: 'Recipients' }));
     await userEvent.click(screen.getByTestId('set-targets-users'));
-    await userEvent.click(screen.getByRole('button', { name: /Create Channel/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Create channel/ }));
     await waitFor(() => expect(mockCreate).toHaveBeenCalled());
     const arg = mockCreate.mock.calls[0]![0] as Record<string, unknown>;
     expect((arg['targets'] as Record<string, unknown>)['users']).toEqual(['user-1']);
@@ -242,14 +242,14 @@ describe('NotificationChannelCreatePage — form view', () => {
   it('shows error on submit failure', async () => {
     mockCreate.mockRejectedValue(new Error('Server error'));
     await renderWithProvider();
-    await userEvent.click(screen.getByRole('button', { name: /Create Channel/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Create channel/ }));
     await waitFor(() => expect(screen.getByText('Server error')).toBeTruthy());
   });
 
   it('shows fallback error message for non-Error throws', async () => {
     mockCreate.mockRejectedValue('string-error');
     await renderWithProvider();
-    await userEvent.click(screen.getByRole('button', { name: /Create Channel/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Create channel/ }));
     await waitFor(() => expect(screen.getByText('Failed to create')).toBeTruthy());
   });
 });
@@ -260,13 +260,13 @@ describe('NotificationChannelCreatePage — api error resilience', () => {
   it('still renders when getRoles rejects (line 60 catch)', async () => {
     mockGetRoles.mockRejectedValue(new Error('roles unavailable'));
     renderPage('?provider=dashboard');
-    await waitFor(() => expect(screen.getByRole('button', { name: /Create Channel/ })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole('button', { name: /Create channel/ })).toBeTruthy());
   });
 
   it('still renders when getUsers rejects (line 61 catch)', async () => {
     mockGetUsers.mockRejectedValue(new Error('users unavailable'));
     renderPage('?provider=dashboard');
-    await waitFor(() => expect(screen.getByRole('button', { name: /Create Channel/ })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole('button', { name: /Create channel/ })).toBeTruthy());
   });
 });
 
@@ -278,7 +278,7 @@ describe('NotificationChannelCreatePage — provider-specific defaults', () => {
   for (const provider of providers) {
     it(`renders form for provider=${provider}`, async () => {
       renderPage(`?provider=${provider}`);
-      await waitFor(() => expect(screen.getByRole('button', { name: /Create Channel/ })).toBeTruthy());
+      await waitFor(() => expect(screen.getByRole('button', { name: /Create channel/ })).toBeTruthy());
     });
   }
 
@@ -286,7 +286,7 @@ describe('NotificationChannelCreatePage — provider-specific defaults', () => {
     renderPage();
     await waitFor(() => screen.getByText('Slack'));
     await userEvent.click(screen.getByText('Slack'));
-    await waitFor(() => expect(screen.getByRole('button', { name: /Create Channel/ })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole('button', { name: /Create channel/ })).toBeTruthy());
   });
 });
 

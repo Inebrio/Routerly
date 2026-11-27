@@ -30,18 +30,18 @@
       "settings": "Settings",
       "connectApp": "Connect app",
       "help": "Help",
-      "signOut": "Sign Out",
+      "signOut": "Sign out",
       "spendGroups": "Spend groups",
-      "mcp": "MCP Gateway"
+      "mcp": "MCP gateway"
     },
     "banner": {
-      "permissionWarning": "Some configuration files have permissive access ({{files}}). Startup and requests still work. Fix it from Settings → Security, or on the host filesystem when convenient.",
+      "permissionWarning": "Some configuration files have permissive access ({{files}}). Startup and requests still work. Fix it from $t(app.nav.settings) → Security, or on the host filesystem when convenient.",
       "permissionBlocked": "Some data is temporarily unavailable. An administrator has been notified.",
       "dismiss": "Dismiss",
       "updateAvailable": "Routerly v{{latest}} is available. You are on v{{current}}.",
-      "updateLink": "Update in Settings",
+      "updateLink": "Update in $t(app.nav.settings)",
       "mfaRequired": "Two-factor authentication is required for this instance.",
-      "mfaLink": "Set up 2FA in your Profile",
+      "mfaLink": "Set up 2FA in your profile",
       "mfaSuffix": "to secure your account.",
       "telemetryTitle": "Routerly never sends data automatically.",
       "telemetryBody": "Would you like to help by sending anonymous install metrics? Only event type, version, platform, and a random ID, with no personal data and no IP.",
@@ -160,7 +160,7 @@
       "paidModelsInPlay_other": "{{count}} paid models in play",
       "metricCost": "Cost",
       "metricTokens": "Tokens",
-      "totalCost": "Total Cost",
+      "totalCost": "Total cost",
       "routed": "Routed: {{value}}",
       "saved": "Saved: {{value}}",
       "usdThisPeriod": "USD this period",
@@ -200,14 +200,14 @@
       "startFailed": "Failed to start the download"
     },
     "routingPolicies": {
-      "title": "Routing Policies",
+      "title": "Routing policies",
       "subtitle": "Policies determine how requests are routed. They are executed in order from top to bottom.",
       "removePolicy": "Remove policy",
       "disabledBadge": "Disabled",
       "removeIntent": "Remove intent",
       "removeExample": "Remove example",
-      "routingModels": "Routing Models",
-      "embeddingModels": "Embedding Models",
+      "routingModels": "Routing models",
+      "embeddingModels": "Embedding models",
       "maxCompletionTokens": "Max completion tokens",
       "maxPromptChars": "Max prompt chars",
       "similarityThreshold": "Similarity threshold",
@@ -216,10 +216,10 @@
       "confidenceThreshold": "Confidence threshold",
       "ambiguityMargin": "Ambiguity margin",
       "maxCallsPerWindow": "Max calls per window",
-      "addFallbackModel": "Add Fallback Model",
-      "autoRoutingLabel": "Auto Routing",
+      "addFallbackModel": "Add fallback model",
+      "autoRoutingLabel": "Auto routing",
       "autoRoutingHint": "If enabled, traffic is distributed without custom prompts. If disabled, you can write specific prompts instructing the AI when to select each target model.",
-      "additionalPromptInfoLabel": "Additional Prompt Info",
+      "additionalPromptInfoLabel": "Additional prompt info",
       "additionalPromptInfoPlaceholder": "Extra instructions to include in the routing prompt...",
       "addExamplePlaceholder": "Add example and press Enter…",
       "addIntentPlaceholder": "Add intent and press Enter…",
@@ -261,7 +261,7 @@
       "selectModel": "Select model",
       "context": {
         "allowCompaction": "Allow compaction",
-        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the Compactor shrink the request to fit. Only has an effect when the router's Compactor is active.",
+        "allowCompactionHint": "Instead of excluding a model whose context window is too small, let the compactor shrink the request to fit. Only has an effect when the router's compactor is active.",
         "feasibilityRatio": "Feasibility ratio",
         "compactScore": "Compaction score",
         "ratioInvalid": "Feasibility ratio must be greater than 1.",
@@ -356,8 +356,8 @@
       "target": "Target",
       "embeddingModel": "Embedding model",
       "judgeModel": "Judge model",
-      "contentGuardrails": "Content Guardrails",
-      "piiPolicies": "PII Policies",
+      "contentGuardrails": "Content guardrails",
+      "piiPolicies": "PII policies",
       "addSecurityPolicyPlaceholder": "Add a security policy...",
       "removePolicyTooltip": "Remove policy",
       "deleteRuleAriaLabel": "Delete rule",
@@ -377,11 +377,11 @@
       "customInstructionsRequired": "Custom instructions are required.",
       "enabledLabel": "Enabled",
       "contentGuardrailsHint": "Inspect requests and responses against configured rules. Active when at least one rule is configured.",
-      "securityPoliciesHeading": "Security Policies",
+      "securityPoliciesHeading": "Security policies",
       "noSecurityPolicies": "No security policies configured.",
       "piiPoliciesHint": "Detect and mask personal data. Redact policies choose request, response or both; reversible policies mask the request and restore the answer. Each policy controls its own entity set.",
       "noPiiPolicies": "No PII policies configured.",
-      "addPolicyButton": "+ Add Policy",
+      "addPolicyButton": "+ Add policy",
       "injectionWarningTitle": "Request payload modified by injection",
       "injectionWarningBody": "One or more rules inject their instruction into the outgoing request's system prompt, so the payload sent to the provider is modified. No additional model call is made and nothing is blocked; the serving model self-enforces the instruction.",
       "streamingDisabledWarningTitle": "Streaming disabled for this router",
@@ -421,65 +421,66 @@
       }
     },
     "connectionFields": {
-      "azureResourceName": "Azure Resource Name",
+      "azureResourceName": "Azure resource name",
       "azureResourceNamePlaceholder": "myresource",
       "azureResourceNameHint": "The Azure OpenAI resource name (from the Azure portal).",
       "deploymentId": "Deployment ID",
       "deploymentIdPlaceholder": "gpt-4o-deployment",
       "deploymentIdHint": "The deployment name you created in Azure OpenAI Studio.",
-      "azureApiVersionLabel": "API Version",
+      "azureApiVersionLabel": "API version",
       "azureApiVersionDefaultHint": "(default: 2024-02-01)",
       "azureApiVersionPlaceholder": "2024-02-01",
-      "awsRegion": "AWS Region",
+      "awsRegion": "AWS region",
       "awsRegionPlaceholder": "us-east-1",
-      "awsAccessKeyId": "AWS Access Key ID",
+      "awsAccessKeyId": "AWS access key ID",
       "awsAccessKeyIdPlaceholder": "AKIAIOSFODNN7EXAMPLE",
-      "awsSecretAccessKey": "AWS Secret Access Key",
+      "awsSecretAccessKey": "AWS secret access key",
       "awsSecretAccessKeyPlaceholderExisting": "Leave blank to keep existing",
       "awsSecretAccessKeyPlaceholderNew": "wJalrXUtnFEMI/K7MDENG/…",
-      "awsSessionTokenLabel": "Session Token",
+      "awsSessionTokenLabel": "Session token",
       "awsSessionTokenOptionalHint": "(optional, for temporary credentials)",
       "awsSessionTokenPlaceholder": "AQoDYXdz…",
-      "gcpProjectId": "GCP Project ID",
+      "gcpProjectId": "GCP project ID",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "Location",
       "gcpLocationDefaultHint": "(default: us-central1)",
       "gcpLocationPlaceholder": "us-central1",
-      "gcpServiceAccountKeyLabel": "Service Account Key",
+      "gcpServiceAccountKeyLabel": "Service account key",
       "gcpServiceAccountKeyJsonHint": "(JSON)",
       "endpointUrl": "Endpoint URL",
       "optional": "(optional)",
       "webProvider": {
         "unofficialWarningTitle": "Unofficial provider — use at your own risk.",
-        "unofficialWarningBody": "This integration relies on an undocumented internal API that may change or break without notice. It may violate the provider's Terms of Service and could result in account suspension.",
-        "accessTokenLabel": "Access Token",
-        "sessionTokenLabel": "Session Token",
+        "unofficialWarningBody": "This integration relies on an undocumented internal API that may change or break without notice. It may violate the provider's terms of service and could result in account suspension.",
+        "accessTokenLabel": "Access token",
+        "sessionTokenLabel": "Session token",
         "accessTokenPlaceholder": "eyJ…",
         "sessionTokenPlaceholder": "Paste sessionKey cookie value (sk-ant-sid…)",
-        "openaiInstructions": "While logged in to ChatGPT, open <code>https://chatgpt.com/api/auth/session</code> in a new tab. Copy the value of the <code>accessToken</code> field (starts with <code>eyJ</code>). The token is valid for about 10 days; paste a new one when the Test starts failing with 401. For reliable access, also fill in the <strong>cf_clearance</strong> field below.",
+        "openaiInstructions": "While logged in to ChatGPT, open <code>https://chatgpt.com/api/auth/session</code> in a new tab. Copy the value of the <code>accessToken</code> field (starts with <code>eyJ</code>). The token is valid for about 10 days; paste a new one when the test starts failing with 401. For reliable access, also fill in the <strong>cf_clearance</strong> field below.",
         "anthropicInstructions": "<strong>How to get your session key:</strong> While logged in to <code>https://claude.ai</code>, press F12 to open DevTools. Chrome/Edge: <strong>Application</strong> → Cookies → <code>https://claude.ai</code>. Firefox: <strong>Storage</strong> → Cookies → <code>https://claude.ai</code>. Copy the <strong>Value</strong> of the <code>sessionKey</code> cookie (starts with <code>sk-ant-sid</code>, for example <code>sk-ant-sid02-</code>). It is an HttpOnly cookie, so it is not visible from the page console. It stays valid until you log out or it expires; paste a new one if the Test starts failing."
       },
       "subscriptionProvider": {
-        "oauthTokenLabel": "Subscription OAuth Token",
+        "oauthTokenLabel": "Subscription OAuth token",
         "authFilePathLabel": "Auth file path",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (default)",
         "anthropicTitle": "Use your Claude Pro/Max subscription.",
         "anthropicRunCommandStep": "Run this command and copy the token it prints:",
-        "anthropicPasteTokenStep": "Paste the token into the <em>Subscription OAuth Token</em> field below.",
-        "termsNote": "Regenerate when it expires. Subscription use via a gateway may be against the provider's Terms.",
+        "anthropicPasteTokenStep": "Paste the token into the <em>$t(common.connectionFields.subscriptionProvider.oauthTokenLabel)</em> field below.",
+        "termsNote": "Regenerate when it expires. Subscription use via a gateway may be against the provider's terms.",
         "openaiTitle": "Use your ChatGPT Plus/Pro subscription via the Codex app.",
         "openaiLoginStep": "Log in to the Codex desktop app with your ChatGPT Plus/Pro account.",
         "openaiAutoRefreshStep": "Routerly reads your access token from <code>~/.codex/auth.json</code> and refreshes it automatically. No manual copy/paste needed.",
-        "openaiAuthFilePathStep": "Leave the <em>Auth file path</em> field blank to use the default, or enter a custom path if your Codex app stores auth elsewhere.",
-        "openaiTermsNote": "Subscription use via a gateway may be against the provider's Terms."
+        "openaiAuthFilePathStep": "Leave the <em>$t(common.connectionFields.subscriptionProvider.authFilePathLabel)</em> field blank to use the default, or enter a custom path if your Codex app stores auth elsewhere.",
+        "openaiTermsNote": "Subscription use via a gateway may be against the provider's terms."
       },
       "copyCode": {
         "copiedTooltip": "Copied!",
         "copyTooltip": "Copy to clipboard",
         "copiedLabel": "Copied",
         "copyLabel": "Copy"
-      }
+      },
+      "apiKeyTokenLabel": "API key / token"
     },
     "copyBlock": {
       "copyLabel": "Copy",
@@ -500,7 +501,7 @@
       }
     },
     "unsavedChanges": {
-      "title": "Unsaved Changes",
+      "title": "Unsaved changes",
       "message": "You have unsaved changes. If you leave now, your changes will be lost.",
       "stay": "Stay",
       "leaveAnyway": "Leave anyway"
@@ -518,8 +519,8 @@
       "responseJson": "response JSON",
       "cacheEmbeddingCall": "CACHE EMBEDDING CALL",
       "fallbackAttempt": "fallback #{{attempt}}",
-      "embeddingModel": "Embedding Model",
-      "upstreamModel": "Upstream Model",
+      "embeddingModel": "Embedding model",
+      "upstreamModel": "Upstream model",
       "provider": "Provider",
       "source": "Source",
       "endpoint": "Endpoint",
@@ -666,6 +667,12 @@
         "demoted": "moved last",
         "priority": "Priority router",
         "sourceHeader": "Provider header"
+      },
+      "panel": {
+        "routerRequest": "Router request",
+        "routerResponse": "Router response",
+        "modelRequest": "Model request",
+        "modelResponse": "Model response"
       }
     },
     "rankingAlgorithm": {
@@ -688,7 +695,7 @@
       "decisionModels": "Decision model and reserves",
       "minConfidence": "Minimum confidence",
       "minConfidenceHint": "Below this mean confidence of the decision model, the default algorithm ranks the candidates instead. Default: {{value}}%.",
-      "noDecisionModel": "No decision model available. Add one in Models."
+      "noDecisionModel": "No decision model available. Add one in $t(app.nav.models)."
     },
     "clear": "Clear",
     "sortable": {
@@ -706,7 +713,7 @@
       "periodDescDate": "There were requests in other periods; the latest on {{date}}.",
       "periodDescGeneric": "Try a wider period to see earlier requests.",
       "showAll": "Show all time",
-      "openUsage": "Open Usage",
+      "openUsage": "Open usage",
       "sendTest": "Send a test request",
       "connectClient": "Connect a client",
       "needsPermission": "You do not have the permission for this step: ask an administrator."
@@ -724,17 +731,17 @@
         "wrong_kind": "Wrong type"
       },
       "hint": {
-        "disabled": "This model is disabled and receives no traffic. Enable it again in Models or choose another one.",
-        "new": "This model is not enabled yet and receives no traffic. Enable it in Models or choose another one.",
+        "disabled": "This model is disabled and receives no traffic. Enable it again in $t(app.nav.models) or choose another one.",
+        "new": "This model is not enabled yet and receives no traffic. Enable it in $t(app.nav.models) or choose another one.",
         "unavailable": "The provider does not offer this model now, so it receives no traffic. Choose another one.",
-        "connection_disabled": "Its connection is disabled, so it receives no traffic. Enable it again in Connections or choose another one.",
+        "connection_disabled": "Its connection is disabled, so it receives no traffic. Enable it again in $t(app.nav.connections) or choose another one.",
         "orphan": "Its connection no longer exists, so it receives no traffic. Choose another one.",
         "missing": "This model no longer exists. Choose another one.",
         "wrong_kind": "This type of model does not fit this function. Choose another one."
       },
-      "openModels": "Open Models",
-      "openConnections": "Open Connections",
-      "none": "No model can be selected: enable one in Models.",
+      "openModels": "Open models",
+      "openConnections": "Open connections",
+      "none": "No model can be selected: enable one in $t(app.nav.models).",
       "loadError": "Could not load the models. Reload the page."
     },
     "headerRows": {
@@ -759,7 +766,7 @@
   },
   "profile": {
     "header": {
-      "title": "My Profile",
+      "title": "My profile",
       "subtitle": "Manage your account settings"
     },
     "tabs": {
@@ -830,14 +837,14 @@
     "security": {
       "roleLabel": "Role:",
       "password": {
-        "heading": "Change Password",
-        "currentLabel": "Current Password",
-        "newLabel": "New Password",
+        "heading": "Change password",
+        "currentLabel": "Current password",
+        "newLabel": "New password",
         "newPlaceholder": "Minimum 8 characters",
-        "confirmLabel": "Confirm New Password",
+        "confirmLabel": "Confirm new password",
         "success": "Password changed successfully.",
         "saving": "Saving...",
-        "submit": "Change Password",
+        "submit": "Change password",
         "errors": {
           "mismatch": "Passwords do not match.",
           "tooShort": "New password must be at least 8 characters.",
@@ -845,9 +852,9 @@
         }
       },
       "tfa": {
-        "heading": "Two-Factor Authentication",
+        "heading": "Two-factor authentication",
         "notEnabled": "2FA is not enabled. Protect your account with a time-based one-time password.",
-        "enableButton": "Enable Two-Factor Authentication",
+        "enableButton": "Enable two-factor authentication",
         "scanInstructions": "Scan this QR code with your authenticator app (Google Authenticator, Authy, etc.), then enter the 6-digit code to confirm.",
         "qrAlt": "2FA setup QR code",
         "addAccountInstructions": "Open your authenticator app (Google Authenticator, Authy, 1Password, etc.) and add a new account:",
@@ -886,8 +893,8 @@
       },
       "revokeConfirm": "Revoke MCP token \"{{name}}\"? Clients using it stop working immediately.",
       "tokens": {
-        "heading": "MCP Tokens",
-        "newToken": "New Token",
+        "heading": "MCP tokens",
+        "newToken": "New token",
         "description": "Each token acts as you: it exposes exactly the tools your role permits. The full value is shown once, on the page that creates it.",
         "empty": "No MCP tokens yet. Create one to connect an MCP client.",
         "created": "Created",
@@ -897,7 +904,7 @@
         "revokeTitle": "Revoke token"
       },
       "tools": {
-        "heading": "Tools Your Tokens Expose",
+        "heading": "Tools your tokens expose",
         "empty": "Your role grants no MCP tool. Ask an administrator for the permissions you need.",
         "table": {
           "name": "Name",
@@ -908,7 +915,7 @@
         }
       },
       "connect": {
-        "heading": "Connect an MCP Client",
+        "heading": "Connect an MCP client",
         "descriptionPre": "Pick the client you are wiring up, then replace",
         "descriptionPost": "with one of your tokens. Creating a token shows the same snippet with the value already in it.",
         "otherClient": "Any other client",
@@ -920,7 +927,7 @@
       },
       "newToken": {
         "backToMcp": "Back to MCP",
-        "title": "New MCP Token",
+        "title": "New MCP token",
         "subtitle": "The token acts as you: it exposes exactly the tools your role permits.",
         "nameLabel": "Name",
         "namePlaceholder": "laptop",
@@ -1061,9 +1068,9 @@
       },
       "savedSuccess": "Settings saved successfully.",
       "saving": "Saving…",
-      "saveSettings": "Save Settings",
+      "saveSettings": "Save settings",
       "serverInfo": {
-        "heading": "Server Info",
+        "heading": "Server info",
         "readOnly": "Read-only. Host and port come from the environment or the settings file, not from here.",
         "reachableAt": "Reachable at",
         "reachableAtAny": "Reachable at any of these addresses",
@@ -1077,12 +1084,12 @@
         "uptime": "Uptime"
       },
       "runtime": {
-        "heading": "Runtime Settings",
-        "logLevel": "Log Level",
+        "heading": "Runtime settings",
+        "logLevel": "Log level",
         "logLevelHint": "Controls the verbosity of service logs.",
         "publicUrl": "Public URL",
-        "publicUrlHint": "Base URL at which the service is reachable from external clients (e.g. <code>http://192.168.1.10:3000</code>). Used in the <strong>How to connect</strong> section of each router. Useful when the dashboard runs on a different machine or port than the service.",
-        "usageRetention": "Usage Retention",
+        "publicUrlHint": "Base URL at which the service is reachable from external clients (e.g. <code>http://192.168.1.10:3000</code>). Used in the <strong>$t(routers.general.connect.heading)</strong> section of each router. Useful when the dashboard runs on a different machine or port than the service.",
+        "usageRetention": "Usage retention",
         "noLimit": "No limit",
         "maxAgeDays": "Max age (days)",
         "maxSizeMb": "Max size (MB)",
@@ -1092,11 +1099,11 @@
       },
       "internationalization": {
         "heading": "Internationalization",
-        "defaultLanguage": "Default Language",
+        "defaultLanguage": "Default language",
         "defaultLanguageHint": "Dashboard language for users who haven't picked their own yet. Does not override a user's personal choice."
       },
       "telemetry": {
-        "heading": "Anonymous Metrics",
+        "heading": "Anonymous metrics",
         "neverAutomatic": "Routerly never sends data automatically.",
         "noChoice": "You have not made a choice yet.",
         "enabledStatus": "Anonymous install metrics are enabled.",
@@ -1129,7 +1136,7 @@
           "description": "Twilio SendGrid"
         },
         "azure": {
-          "label": "Azure Communication",
+          "label": "Azure communication",
           "description": "Azure Communication Services"
         },
         "google": {
@@ -1142,7 +1149,7 @@
         },
         "slack": {
           "label": "Slack",
-          "description": "Slack Bot API"
+          "description": "Slack bot API"
         },
         "teams": {
           "label": "Microsoft Teams",
@@ -1154,32 +1161,32 @@
         },
         "discord": {
           "label": "Discord",
-          "description": "Discord Webhook"
+          "description": "Discord webhook"
         }
       },
       "events": {
         "providerError": "Provider – Error",
         "providerDegraded": "Provider – Degraded",
         "providerRecovered": "Provider – Recovered",
-        "providerRateLimited": "Provider – Rate Limited",
-        "routingNoCandidates": "Routing – No Candidates",
-        "routingFallbackUsed": "Routing – Fallback Used",
-        "authLoginFailed": "Auth – Login Failed",
-        "authTokenInvalid": "Auth – Token Invalid",
-        "configModelAdded": "Config – Model Added",
-        "configModelDeleted": "Config – Model Deleted",
-        "configRouterCreated": "Config – Router Created",
-        "configRouterDeleted": "Config – Router Deleted",
-        "budgetThresholdReached": "Budget – Threshold Reached",
+        "providerRateLimited": "Provider – Rate limited",
+        "routingNoCandidates": "Routing – No candidates",
+        "routingFallbackUsed": "Routing – Fallback used",
+        "authLoginFailed": "Auth – Login failed",
+        "authTokenInvalid": "Auth – Token invalid",
+        "configModelAdded": "Config – Model added",
+        "configModelDeleted": "Config – Model deleted",
+        "configRouterCreated": "Config – Router created",
+        "configRouterDeleted": "Config – Router deleted",
+        "budgetThresholdReached": "Budget – Threshold reached",
         "budgetExceeded": "Budget – Exceeded",
         "budgetReset": "Budget – Reset",
         "systemStartup": "System – Startup",
         "systemShutdown": "System – Shutdown",
-        "systemUpdateAvailable": "System – Update Available",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions",
-        "quotaThresholdReached": "Budget – Model Quota Near Limit",
-        "quotaExhausted": "Budget – Model Quota Exhausted",
-        "quotaReset": "Budget – Model Quota Reset"
+        "systemUpdateAvailable": "System – Update available",
+        "systemPermissionsUnsafe": "System – Unsafe file permissions",
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset"
       },
       "removeChannelTooltip": "Remove channel",
       "removeChannelConfirm": "Remove channel?",
@@ -1199,14 +1206,14 @@
         "tokenRead": "Tokens – Read",
         "tokenWrite": "Tokens – Write",
         "roleWrite": "Roles – Write",
-        "auditRead": "Audit Log – Read",
+        "auditRead": "Audit log – Read",
         "modulesRead": "Modules – Read",
         "connectionsRead": "Connections – Read",
         "connectionsManage": "Connections – Manage",
         "resilienceRead": "Resilience – Read",
         "resilienceManage": "Resilience – Manage",
-        "profilesRead": "Routing Profiles – Read",
-        "profilesManage": "Routing Profiles – Manage",
+        "profilesRead": "Routing profiles – Read",
+        "profilesManage": "Routing profiles – Manage",
         "optimizersRead": "Optimizers – Read",
         "optimizersManage": "Optimizers – Manage",
         "experimentsRead": "Experiments – Read",
@@ -1243,28 +1250,28 @@
       "fields": {
         "dashboardHint": "Routes matching events to the in-app notification inbox. No credentials required.",
         "labels": {
-          "fromAddress": "From Address",
-          "fromName": "From Name",
+          "fromAddress": "From address",
+          "fromName": "From name",
           "host": "Host",
           "port": "Port",
           "tls": "TLS/SSL",
           "username": "Username",
           "password": "Password",
-          "awsRegion": "AWS Region",
-          "accessKeyId": "Access Key ID",
-          "secretAccessKey": "Secret Access Key",
-          "apiKey": "API Key",
-          "connectionString": "Connection String",
+          "awsRegion": "AWS region",
+          "accessKeyId": "Access key ID",
+          "secretAccessKey": "Secret access key",
+          "apiKey": "API key",
+          "connectionString": "Connection string",
           "clientId": "Client ID",
-          "clientSecret": "Client Secret",
-          "refreshToken": "Refresh Token",
+          "clientSecret": "Client secret",
+          "refreshToken": "Refresh token",
           "url": "URL",
           "method": "Method",
-          "signingSecret": "Signing Secret",
-          "botToken": "Bot Token",
+          "signingSecret": "Signing secret",
+          "botToken": "Bot token",
           "channelId": "Channel ID",
           "webhookUrl": "Webhook URL",
-          "integrationKey": "Integration Key"
+          "integrationKey": "Integration key"
         },
         "values": {
           "enabled": "Enabled",
@@ -1339,7 +1346,7 @@
         "allTypes": "All types",
         "searchPlaceholder": "Filter channels…",
         "searchChannelsPlaceholder": "Search channels…",
-        "addButton": "Add Channel",
+        "addButton": "Add channel",
         "addSearchPlaceholder": "Search channels…",
         "noResults": "No results",
         "emptyTitle": "No notification channels configured yet.",
@@ -1361,19 +1368,19 @@
         }
       },
       "edit": {
-        "backToList": "Back to Notifications",
+        "backToList": "Back to notifications",
         "back": "Back",
         "heading": "Edit {{provider}} channel",
         "subtitle": "Update configuration for this notification channel.",
         "testSection": {
           "title": "Send test",
           "recipientPlaceholder": "recipient@example.com",
-          "sendButton": "Send Test",
+          "sendButton": "Send test",
           "sendingButton": "Sending…",
           "hintEmail": "Leave empty to send to your account email. Test uses the saved channel configuration.",
           "hintOther": "Test uses the saved channel configuration. Save changes first to test updated settings."
         },
-        "saveButton": "Save Changes",
+        "saveButton": "Save changes",
         "savingButton": "Saving…",
         "errors": {
           "loadFailed": "Failed to load",
@@ -1381,33 +1388,33 @@
         }
       },
       "create": {
-        "backToList": "Back to Notifications",
+        "backToList": "Back to notifications",
         "changeType": "Change type",
         "pickerHeading": "Choose a channel type",
         "pickerSubtitle": "Select the notification provider to configure.",
         "heading": "New {{provider}} channel",
         "subtitle": "Configure a new notification channel.",
-        "createButton": "Create Channel",
+        "createButton": "Create channel",
         "creatingButton": "Creating…",
         "errors": {
           "createFailed": "Failed to create"
         }
       },
       "sendTest": "Send test",
-      "fromAddress": "From Address",
+      "fromAddress": "From address",
       "individualUsers": "Individual users",
       "host": "Host",
       "port": "Port",
-      "apiKey": "API Key",
-      "connectionString": "Connection String",
+      "apiKey": "API key",
+      "connectionString": "Connection string",
       "clientId": "Client ID",
-      "clientSecret": "Client Secret",
-      "refreshToken": "Refresh Token",
+      "clientSecret": "Client secret",
+      "refreshToken": "Refresh token",
       "method": "Method",
-      "botToken": "Bot Token",
+      "botToken": "Bot token",
       "channelId": "Channel ID",
       "webhookUrl": "Webhook URL",
-      "integrationKey": "Integration Key"
+      "integrationKey": "Integration key"
     },
     "integrations": {
       "types": {
@@ -1445,7 +1452,7 @@
       "optional": "(optional)",
       "fields": {
         "prometheus": {
-          "bearerToken": "Bearer Token",
+          "bearerToken": "Bearer token",
           "placeholder": "Leave empty for open access",
           "description": "Exposes <code>/metrics</code> in Prometheus text format. Set a token to require Bearer auth."
         },
@@ -1456,17 +1463,17 @@
           "headers": "Headers"
         },
         "datadog": {
-          "apiKey": "API Key",
+          "apiKey": "API key",
           "placeholder": "Your Datadog API key",
           "description": "Found under <strong>Organization Settings → API Keys</strong> in your Datadog account.",
           "site": "Site"
         },
         "grafana": {
-          "remoteWriteUrl": "Remote Write URL",
+          "remoteWriteUrl": "Remote write URL",
           "description": "Found in <strong>Grafana Cloud → Connections → Prometheus → Details</strong> as \"Remote Write Endpoint\".",
           "username": "Username / Stack ID",
           "usernameHint": "Numeric ID shown in the Prometheus connection details.",
-          "apiKey": "API Key / Token",
+          "apiKey": "API key / token",
           "apiKeyHint": "Grafana Cloud token with <strong>MetricsPublisher</strong> role."
         },
         "influxdb": {
@@ -1498,7 +1505,7 @@
       "test": "Test",
       "saving": "Saving…",
       "save": "Save",
-      "addButton": "Add Integration",
+      "addButton": "Add integration",
       "noPermission": "You don't have permission to view integrations.",
       "intro": "Send Routerly metrics and request traces to your monitoring tools.",
       "columns": {
@@ -1558,7 +1565,7 @@
       },
       "saved": "Saved.",
       "refreshed": "Refreshed.",
-      "heading": "Provider Catalog Repositories",
+      "heading": "Provider catalog repositories",
       "refreshing": "Refreshing…",
       "refresh": "Refresh",
       "nextRefresh": "Next: {{date}}",
@@ -1567,7 +1574,7 @@
         "priority": "#",
         "url": "URL",
         "updated": "Updated",
-        "lastCheck": "Last Check",
+        "lastCheck": "Last check",
         "status": "Status",
         "channel": "Channel"
       },
@@ -1579,7 +1586,7 @@
       },
       "edit": "Edit",
       "removeTooltip": "Remove",
-      "addRepository": "Add Repository",
+      "addRepository": "Add repository",
       "checking": "Checking…",
       "add": "Add",
       "removeConfirm": "Remove repository \"{{url}}\"?",
@@ -1600,7 +1607,7 @@
         "application": "Application",
         "runtime": "Runtime",
         "storage": "Storage",
-        "softwareUpdate": "Software Update"
+        "softwareUpdate": "Software update"
       },
       "labels": {
         "version": "Version",
@@ -1643,15 +1650,16 @@
     },
     "security": {
       "authentication": "Authentication",
-      "requireMfa": "Require Two-Factor Authentication for all users",
-      "requireMfaHint": "When enabled, users who have not set up 2FA will see a prompt to do so after logging in. Users can configure 2FA in their Profile page.",
+      "requireMfa": "Require two-factor authentication for all users",
+      "requireMfaHint": "When enabled, users who have not set up 2FA will see a prompt to do so after logging in. Users can configure 2FA in their profile page.",
       "savedSuccess": "Settings saved successfully.",
       "saving": "Saving…",
-      "saveSettings": "Save Settings",
+      "saveSettings": "Save settings",
       "errors": {
         "loadFailed": "Failed to load settings",
         "saveFailed": "Failed to save settings"
-      }
+      },
+      "filePermissionsHeading": "File permissions"
     },
     "title": "Settings",
     "subtitle": "Configuration for Routerly",
@@ -1660,10 +1668,10 @@
       "security": "Security",
       "notifications": "Notifications",
       "integrations": "Integrations",
-      "catalog": "Provider Catalog",
+      "catalog": "Provider catalog",
       "users": "Users",
       "roles": "Roles",
-      "audit": "Audit Log",
+      "audit": "Audit log",
       "about": "About"
     },
     "sso": {
@@ -1703,7 +1711,7 @@
       },
       "sessionMaxHours": "Session length (hours)",
       "sessionMaxHoursHint": "After this many hours from the identity provider login, people must sign in there again. Group changes and removals at the provider take effect then (the session already open can last up to one hour more). From 1 to 720.",
-      "publicUrlWarning": "The redirect URI uses localhost, but you are not on this machine. Set the Public URL first in Settings › General (CLI: routerly service configure --public-url), then register the redirect URI shown here at the identity provider."
+      "publicUrlWarning": "The redirect URI uses localhost, but you are not on this machine. Set the public URL first in $t(app.nav.settings) › General (CLI: routerly service configure --public-url), then register the redirect URI shown here at the identity provider."
     }
   },
   "routers": {
@@ -1712,9 +1720,9 @@
       "subtitle": "Client applications that access Routerly",
       "count": "1 router",
       "count_other": "{{count}} routers",
-      "newRouter": "New Router",
-      "newOrchestrator": "New Orchestrator",
-      "newPassthrough": "New Passthrough",
+      "newRouter": "New router",
+      "newOrchestrator": "New orchestrator",
+      "newPassthrough": "New passthrough",
       "empty": "No routers yet.",
       "emptyFiltered": "No routers of this kind.",
       "columns": {
@@ -1749,9 +1757,9 @@
         "rewrite": "Rewrite",
         "callConfig": "Call settings"
       },
-      "backToRouters": "Back to Routers",
+      "backToRouters": "Back to $t(app.nav.routers)",
       "backToRoutersTitle": "Back to routers",
-      "newRouter": "New Router",
+      "newRouter": "New router",
       "newKind": "New {{kind}}",
       "loading": "Loading...",
       "routerId": "Router ID:",
@@ -1866,17 +1874,17 @@
       },
       "connect": {
         "heading": "How to connect",
-        "intro": "Point any OpenAI or Anthropic SDK at Routerly and use a <tokenLink>router token</tokenLink> as the API key. Replace <code>{{token}}</code> below with yours. Model <code>{{model}}</code> hands the choice to Routerly; any model id from <modelsLink>Models</modelsLink> works too.",
+        "intro": "Point any OpenAI or Anthropic SDK at Routerly and use a <tokenLink>router token</tokenLink> as the API key. Replace <code>{{token}}</code> below with yours. Model <code>{{model}}</code> hands the choice to Routerly; any model id from <modelsLink>models</modelsLink> works too.",
         "openaiSdk": "OpenAI SDK",
         "openaiBaseUrlHint": "Base URL <code>{{baseUrl}}</code>, the same one any \"OpenAI compatible\" provider field takes.",
         "anthropicSdk": "Anthropic SDK",
         "anthropicBaseUrlHint": "Base URL <code>{{baseUrl}}</code>, without the <code>/v1</code>: the SDK adds it.",
         "curl": "curl",
-        "curlHint": "Check the wiring without installing anything, then look for the call in <usageLink>Usage</usageLink>.",
+        "curlHint": "Check the wiring without installing anything, then look for the call in <usageLink>$t(app.nav.usage)</usageLink>.",
         "passthrough": {
           "heading": "How to connect",
           "intro": "Passthrough forwards every request unmodified — use <strong>your own</strong> upstream provider key as the API key, never a Routerly token. Routerly does not store or issue a credential for this router; whatever the client sends goes straight to the provider.",
-          "noLimits": "Budgets and limits do not apply to this router: cost is unknown for Passthrough traffic, so it is never checked against or counted toward any spend limit.",
+          "noLimits": "Budgets and limits do not apply to this router: cost is unknown for passthrough traffic, so it is never checked against or counted toward any spend limit.",
           "openaiTitle": "OpenAI SDK",
           "openaiBase": "Base URL <code>{{url}}</code> — no <code>/v1</code> suffix, the SDK still appends its own path exactly as it would against the real OpenAI API.",
           "anthropicTitle": "Anthropic SDK",
@@ -1886,11 +1894,11 @@
       "form": {
         "kind": "Kind",
         "kindFixedHint": "Fixed once the router is created.",
-        "routerName": "Router Name",
-        "routerNamePlaceholder": "My App",
+        "routerName": "Router name",
+        "routerNamePlaceholder": "My app",
         "passthroughPath": "Path",
         "passthroughPathHint": "Becomes part of the URL clients call: <code>/passthrough/{{path}}/...</code>",
-        "ttftTimeout": "TTFT Timeout (ms)",
+        "ttftTimeout": "TTFT timeout (ms)",
         "ttftTimeoutHint": "If a model does not send the first response byte within this time, Routerly aborts it and tries the next candidate. With streaming it limits the wait for the first chunk; without streaming it limits the wait for the whole response. Set it to 0 to wait as long as the provider takes.",
         "ttftTimeoutLocalWarning": "Local models (Ollama, custom): a cold start can exceed a short timeout and fail with \"Upstream provider error\". Recommended: {{recommended}} ms or more.",
         "traceContent": "Trace content",
@@ -1904,20 +1912,20 @@
         "keepModelInToolLoopToggle": "Keep the same model for every round",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
-        "saveChanges": "Save Changes",
-        "createRouter": "Create Router",
-        "createOrchestrator": "Create Orchestrator",
-        "createPassthrough": "Create Passthrough",
+        "saveChanges": "Save changes",
+        "createRouter": "Create router",
+        "createOrchestrator": "Create orchestrator",
+        "createPassthrough": "Create passthrough",
         "quotaPriorityHint": "A priority router keeps using a quota-based model even below the reserve of \"$t(common.routingPolicies.labels.quota-reserve)\"; below the reserve, the other routers try the pay-per-use models first. It only matters when the router uses that policy.",
         "quotaPriority": "Quota priority",
         "quotaPriorityToggle": "Priority router for the quota"
       }
     },
     "orchestrator": {
-      "notOrchestrator": "This router is not an Orchestrator.",
-      "candidateRouters": "Candidate Routers",
-      "candidateRoutersHint": "The routers this Orchestrator forwards requests to. Weight influences how often each candidate is picked; only its name, id, weight and optional per-candidate limits are shown here.",
-      "routingPolicies": "Routing Policies",
+      "notOrchestrator": "This router is not an orchestrator.",
+      "candidateRouters": "Candidate routers",
+      "candidateRoutersHint": "The routers this orchestrator forwards requests to. Weight influences how often each candidate is picked; only its name, id, weight and optional per-candidate limits are shown here.",
+      "routingPolicies": "Routing policies",
       "routingPoliciesHint": "An orchestrator scores each candidate router as a whole, so only these policies apply here: \"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\" and \"$t(common.routingPolicies.labels.budget-remaining)\". The other policy types pick among a router's own models, which an orchestrator does not have.",
       "router": "Router",
       "selectRouter": "Select router",
@@ -1926,11 +1934,11 @@
       "usageLimits": "Usage limits for this candidate",
       "limitCount": "{{count}} limit",
       "limitCount_other": "{{count}} limits",
-      "usageLimitsHint": "Optional usage limits applied only to requests this Orchestrator forwards to this candidate.",
-      "empty": "No candidate routers yet. An Orchestrator needs at least one before it can forward requests.",
-      "addCandidate": "Add Candidate",
+      "usageLimitsHint": "Optional usage limits applied only to requests this orchestrator forwards to this candidate.",
+      "empty": "No candidate routers yet. An orchestrator needs at least one before it can forward requests.",
+      "addCandidate": "Add candidate",
       "saved": "Saved!",
-      "saveCandidates": "Save Candidates",
+      "saveCandidates": "Save candidates",
       "errors": {
         "loadFailed": "Failed to load routers",
         "saveFailed": "Error saving orchestrator candidates"
@@ -1941,30 +1949,30 @@
         "assignProfileFailed": "Failed to assign routing profile",
         "duplicateTargets": "Target models cannot contain duplicates.",
         "saveFailed": "Error saving router routing",
-        "noProfileAvailable": "No routing profile available. Create one from the Profiles page."
+        "noProfileAvailable": "No routing profile available. Create one from the $t(app.nav.profiles) page."
       },
       "form": {
         "routing": "Routing",
         "routingHint": "Use a shared routing profile, or define this router's own policies. Target models stay configurable either way.",
         "profileMode": "Profile",
         "customMode": "Custom",
-        "routingProfile": "Routing Profile",
+        "routingProfile": "Routing profile",
         "builtinSuffix": "(built-in)",
-        "profileHint": "Policies come from the profile and follow its changes. Edit them on the Profiles page, or use “Copy into custom” in the Custom view to start from a copy of them.",
+        "profileHint": "Policies come from the profile and follow its changes. Edit them on the $t(app.nav.profiles) page, or use “Copy into custom” in the custom view to start from a copy of them.",
         "saved": "Saved!",
-        "saveRoutingConfiguration": "Save Routing Configuration"
+        "saveRoutingConfiguration": "Save routing configuration"
       },
       "targetModels": {
-        "heading": "Target Models",
-        "hint": "Define the pool of models that the Policies will filter and select from. Optional prompts instruct the AI Router on when to pick each model.",
-        "endpointModel": "Endpoint Model",
+        "heading": "Target models",
+        "hint": "Define the pool of models that the policies will filter and select from. Optional prompts instruct the AI router on when to pick each model.",
+        "endpointModel": "Endpoint model",
         "selectModel": "Select model",
-        "promptDefinition": "Prompt Definition",
+        "promptDefinition": "Prompt definition",
         "promptPlaceholder": "Describe exactly when and why the router should pick this model...",
         "intents": "Intents",
         "removeTarget": "Remove target model",
         "empty": "No target models configured.",
-        "addTarget": "Add Target Model",
+        "addTarget": "Add target model",
         "passthroughLabel": "Pass-through (raw forward)",
         "passthroughNotRemovable": "The pass-through entry cannot be removed"
       },
@@ -2010,16 +2018,16 @@
         "custom": "Custom"
       },
       "profileSelect": {
-        "ariaLabel": "Optimizer Profile",
+        "ariaLabel": "Optimizer profile",
         "builtinLabel": "{{label}} (built-in)",
-        "hint": "Steps come from the profile and follow its changes. Edit them on the Profiles page, or use “Copy into custom” in the Custom view to start from a copy of them.",
+        "hint": "Steps come from the profile and follow its changes. Edit them on the $t(app.nav.profiles) page, or use “Copy into custom” in the custom view to start from a copy of them.",
         "disabledSuffix": "(disabled)",
         "thresholdSuffix": ", threshold {{threshold}}",
         "none": "No profile",
-        "noneHint": "No optimizer runs on this router. The steps saved under Custom are kept but not used."
+        "noneHint": "No optimizer runs on this router. The steps saved under custom are kept but not used."
       },
       "customHint": "Drag to reorder, toggle to enable. Some optimizers use a threshold to control how aggressively they trim.",
-      "saveButton": "Save Optimizers",
+      "saveButton": "Save optimizers",
       "saving": "Saving...",
       "saved": "Saved",
       "preview": {
@@ -2037,7 +2045,7 @@
         "modelHint": "Steps that trim to fit a context window need to know which window. Without a model they are skipped, exactly as they would be on a request that names a model Routerly has no window for.",
         "sampleAriaLabel": "Sample prompt",
         "samplePlaceholder": "Paste a sample user message...",
-        "runButton": "Run Preview",
+        "runButton": "Run preview",
         "running": "Running...",
         "before": "Before",
         "after": "After",
@@ -2060,21 +2068,21 @@
         "assignFailed": "Failed to assign optimizer profile",
         "saveFailed": "Error saving optimizers",
         "previewFailed": "Error running preview",
-        "noProfileAvailable": "No optimizer profile available. Create one from the Profiles page."
+        "noProfileAvailable": "No optimizer profile available. Create one from the $t(app.nav.profiles) page."
       },
       "enable": "Enable optimizers",
       "offHint": "Off: no optimizer runs, requests are sent as they are. The saved pipeline and profile are kept; turn it on to run them again."
     },
     "token": {
-      "newButton": "New Token",
+      "newButton": "New token",
       "empty": "No API tokens yet. Create one to start authenticating requests.",
-      "budgetOverrides": "Budget Overrides",
+      "budgetOverrides": "Budget overrides",
       "created": "Created",
       "lastUsed": "Last used",
       "expires": "Expires",
       "never": "Never",
-      "editTitle": "Edit Configuration",
-      "revokeTitle": "Revoke Token",
+      "editTitle": "Edit configuration",
+      "revokeTitle": "Revoke token",
       "revokeConfirm": "Revoke token \"{{snippet}}...\"? Apps using it will stop working immediately.",
       "labelInput": {
         "placeholder": "Search or create a label…",
@@ -2086,7 +2094,7 @@
       },
       "create": {
         "backToTokens": "Back to tokens",
-        "title": "New API Token",
+        "title": "New API token",
         "subtitle": "The full token is shown only once after creation — store it securely.",
         "tokenCreated": "Token created successfully. Copy it now — it won't be shown again.",
         "copied": "Copied!",
@@ -2101,7 +2109,7 @@
         "tagsHint": "Key-value metadata forwarded to usage records (e.g. env=production).",
         "keyPlaceholder": "key",
         "valuePlaceholder": "value",
-        "createButton": "Create Token",
+        "createButton": "Create token",
         "cancel": "Cancel",
         "copyFailed": "Copy failed — please select and copy the token manually.",
         "errors": {
@@ -2109,13 +2117,13 @@
         }
       },
       "edit": {
-        "title": "Edit Token",
+        "title": "Edit token",
         "subtitle": "Update labels and per-model limit overrides for this token.",
         "token": "Token",
         "labels": "Labels",
         "perModelLimits": "Per-model limits",
-        "perModelLimitsHint": "Limits for requests using this token. By default they replace the model and router limits; use Limits mode to stack on them or lift them.",
-        "noTargetModels": "Add target models in the Routing tab first.",
+        "perModelLimitsHint": "Limits for requests using this token. By default they replace the model and router limits; use limits mode to stack on them or lift them.",
+        "noTargetModels": "Add target models in the $t(routers.layout.tabs.routing) tab first.",
         "noOverride": "no override",
         "noLimits": "No limits",
         "noLimitsSet": "No limits set — inheriting from parent. Add a limit below to override.",
@@ -2174,18 +2182,18 @@
       }
     },
     "users": {
-      "title": "Router Members",
+      "title": "Router members",
       "description": "Manage users who have access to this router.",
-      "addButton": "Add Member",
-      "addNewTitle": "Add New Member",
+      "addButton": "Add member",
+      "addNewTitle": "Add new member",
       "selectUserPlaceholder": "Select a user...",
       "addConfirmButton": "Add",
       "cancelButton": "Cancel",
       "empty": "No members found.",
       "removeConfirm": "Are you sure you want to remove this member?",
       "saveTitle": "Save changes",
-      "changeRoleTitle": "Change Role",
-      "removeTitle": "Remove Member",
+      "changeRoleTitle": "Change role",
+      "removeTitle": "Remove member",
       "roles": {
         "viewer": "Viewer",
         "editor": "Editor",
@@ -2216,14 +2224,14 @@
         "custom": "Custom"
       },
       "profileSelect": {
-        "ariaLabel": "Security Profile",
+        "ariaLabel": "Security profile",
         "builtinLabel": "{{label}} (built-in)",
-        "hint": "Guardrails and PII policies come from the profile and follow its changes. Edit them on the Profiles page, or use “Copy into custom” in the Custom view to start from a copy of them.",
+        "hint": "Guardrails and PII policies come from the profile and follow its changes. Edit them on the $t(app.nav.profiles) page, or use “Copy into custom” in the custom view to start from a copy of them.",
         "blockingSuffix": ", blocking",
         "disabledSuffix": ", disabled",
         "piiRedaction": "PII redaction ({{target}})",
         "none": "No profile",
-        "noneHint": "No guardrail and no PII policy apply on this router. The rules saved under Custom are kept but not used."
+        "noneHint": "No guardrail and no PII policy apply on this router. The rules saved under custom are kept but not used."
       },
       "effective": {
         "title": "Applies on this router",
@@ -2231,12 +2239,12 @@
         "loading": "Loading what applies",
         "failed": "Could not load what applies on this router"
       },
-      "saveButton": "Save Security Settings",
+      "saveButton": "Save security settings",
       "saved": "Saved!",
       "errors": {
         "assignFailed": "Failed to assign security profile",
         "saveFailed": "Error saving security settings",
-        "noProfileAvailable": "No security profile available. Create one from the Profiles page."
+        "noProfileAvailable": "No security profile available. Create one from the $t(app.nav.profiles) page."
       },
       "enable": "Enable security",
       "offHint": "Off: no guardrail or PII check runs, requests are sent as they are. The saved rules, PII policies and profile are kept; turn security on to run them again.",
@@ -2407,7 +2415,7 @@
       "noPermission": "You don't have permission to view connections.",
       "count": "{{count}} connection",
       "count_other": "{{count}} connections",
-      "addConnection": "Add Connection",
+      "addConnection": "Add connection",
       "empty": "No connections yet. Add one to get started.",
       "deleteConfirm": "Remove connection \"{{label}}\"? Instances bound to it will stop working.",
       "errors": {
@@ -2451,9 +2459,9 @@
       }
     },
     "form": {
-      "backToConnections": "Back to Connections",
-      "editTitle": "Edit Connection",
-      "addTitle": "Add Connection",
+      "backToConnections": "Back to $t(app.nav.connections)",
+      "editTitle": "Edit connection",
+      "addTitle": "Add connection",
       "createNoPermission": "Your role cannot create connections (requires connections:manage).",
       "enabled": "Enabled",
       "editSubtitle": "Update the provider account settings",
@@ -2564,8 +2572,8 @@
   },
   "models": {
     "discovery": {
-      "backToModels": "Back to Models",
-      "title": "Model Discovery",
+      "backToModels": "Back to $t(app.nav.models)",
+      "title": "Model discovery",
       "subtitle": "Browse available models and add them to your routing configuration",
       "count": "{{count}} models",
       "filteredCount": "{{filtered}} of {{count}}",
@@ -2625,7 +2633,7 @@
       "import": {
         "importTitle": "Import into {{label}}",
         "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to Connections",
+        "backToConnections": "Back to $t(app.nav.connections)",
         "selected": "{{count}} selected",
         "importSelected": "Import selected",
         "clearSelection": "Clear",
@@ -2649,11 +2657,11 @@
       }
     },
     "form": {
-      "backToModels": "Back to Models",
+      "backToModels": "Back to $t(app.nav.models)",
       "title": {
-        "add": "Add Model",
-        "edit": "Edit Model",
-        "clone": "Clone Model"
+        "add": "Add model",
+        "edit": "Edit model",
+        "clone": "Clone model"
       },
       "subtitle": {
         "add": "Register a new LLM provider model",
@@ -2665,7 +2673,7 @@
         "sourceModelNotFound": "Source model not found",
         "loadFailed": "Error loading models",
         "idRequired": "Model ID required",
-        "duplicateId": "Model \"{{id}}\" already exists — set a different Custom ID",
+        "duplicateId": "Model \"{{id}}\" already exists — set a different custom ID",
         "selectConnection": "Select a connection",
         "saveFailed": "Error"
       },
@@ -2683,7 +2691,7 @@
         "unknownError": "Unknown error"
       },
       "identification": {
-        "title": "Model Identification",
+        "title": "Model identification",
         "description": "Unique identifier and provider settings for this model configuration.",
         "routerlyId": "Routerly ID",
         "routerlyIdHintPre": "(optional — default:",
@@ -2698,7 +2706,7 @@
         "upstreamModelHint": "(upstream model ID)",
         "upstreamModelPlaceholder": "e.g. deepseek-r1, mistral-large-latest",
         "upstreamModelDesc": "The model identifier sent to the upstream API endpoint.",
-        "modelPreset": "Model Preset",
+        "modelPreset": "Model preset",
         "customModelOption": "— custom model name —",
         "customModelPlaceholder": "e.g. my-fine-tuned-model"
       },
@@ -2709,7 +2717,7 @@
         "custom": "Custom",
         "connection": "Connection",
         "selectPlaceholder": "— select a connection —",
-        "noneAvailable": "No preconfigured connections for this provider. Switch to Custom, or create one on the Connections page.",
+        "noneAvailable": "No preconfigured connections for this provider. Switch to custom, or create one on the $t(app.nav.connections) page.",
         "editHint": "Editing this connection later updates every model bound to it."
       },
       "capabilities": {
@@ -2775,7 +2783,7 @@
         "cachePerMillion": "Cache read $/1M",
         "cacheWritePerMillion": "Cache write $/1M",
         "optional": "(opt.)",
-        "contextWindow": "Context Window",
+        "contextWindow": "Context window",
         "contextWindowHint": "(tokens, optional)",
         "timeout": "Timeout",
         "timeoutHint": "(ms, optional — default 60000)",
@@ -2826,9 +2834,9 @@
         "anthropicOauth": "Anthropic (Pro/Max subscription)",
         "openaiOauth": "OpenAI (ChatGPT Plus/Pro subscription)"
       },
-      "saveChanges": "Save Changes",
-      "createClone": "Create Clone",
-      "createModel": "Create Model"
+      "saveChanges": "Save changes",
+      "createClone": "Create clone",
+      "createModel": "Create model"
     },
     "page": {
       "title": "Models: bulk edit",
@@ -2853,7 +2861,7 @@
         "undeclaredCapabilities": "Undeclared capabilities"
       },
       "discover": "Discover",
-      "addModel": "Add Model",
+      "addModel": "Add model",
       "deleteConfirm": "Remove model \"{{id}}\"?",
       "empty": {
         "noModels": "No models yet. Add one to get started.",
@@ -2865,7 +2873,7 @@
         "input": "Input $/1M",
         "output": "Output $/1M",
         "cache": "Cache $/1M",
-        "context": "Context Size",
+        "context": "Context size",
         "status": "Status",
         "conformance": "Conformance",
         "endpoint": "Endpoint"
@@ -3052,7 +3060,7 @@
       "noPermission": "You don't have permission to view experiments.",
       "count": "{{count}} experiment",
       "count_other": "{{count}} experiments",
-      "newExperiment": "New Experiment",
+      "newExperiment": "New experiment",
       "empty": "No experiments yet. Create one to compare routers head to head.",
       "deleteConfirm": "Delete experiment \"{{name}}\"? This cannot be undone.",
       "noToken": "No token",
@@ -3074,7 +3082,7 @@
     },
     "layout": {
       "backToExperiments": "Back to experiments",
-      "newExperiment": "New Experiment",
+      "newExperiment": "New experiment",
       "loading": "Loading...",
       "experimentId": "Experiment ID:",
       "disabledTabTitle": "Save the experiment first to unlock this tab",
@@ -3094,8 +3102,8 @@
       "copied": "Copied!",
       "done": "Done",
       "saving": "Saving...",
-      "create": "Create Experiment",
-      "save": "Save Changes",
+      "create": "Create experiment",
+      "save": "Save changes",
       "cancel": "Cancel",
       "trafficSplit": "Traffic split",
       "errors": {
@@ -3110,7 +3118,7 @@
         "optional": "(optional)",
         "descriptionPlaceholder": "What this test is trying to settle",
         "minSamples": "Minimum calls per variant",
-        "minSamplesHint": "Below this, the Metrics tab marks the comparison as not yet conclusive.",
+        "minSamplesHint": "Below this, the metrics tab marks the comparison as not yet conclusive.",
         "rotation": "Rotation",
         "stickyOn": "Sticky on"
       },
@@ -3178,10 +3186,10 @@
       "created": "Token created. Copy it now, it won't be shown again.",
       "copy": "Copy",
       "copied": "Copied!",
-      "newToken": "New Token",
+      "newToken": "New token",
       "empty": "No tokens on this experiment. Create one so clients can call it.",
       "revokeConfirm": "Revoke token \"{{snippet}}...\"? Clients using it stop working immediately.",
-      "revokeTitle": "Revoke Token",
+      "revokeTitle": "Revoke token",
       "errors": {
         "createFailed": "Failed to create the token",
         "revokeFailed": "Failed to revoke the token",
@@ -3197,9 +3205,9 @@
     "title": "Overview",
     "subtitle": "Usage summary and cost breakdown",
     "noPermission": "No permission to view usage data.",
-    "costByModel": "Cost by Model",
+    "costByModel": "Cost by model",
     "noCostRecorded": "No cost recorded this period.",
-    "callsByModel": "Calls by Model",
+    "callsByModel": "Calls by model",
     "columns": {
       "model": "Model",
       "calls": "Calls",
@@ -3207,9 +3215,9 @@
       "cost": "Cost"
     },
     "stats": {
-      "totalCalls": "Total Calls",
+      "totalCalls": "Total calls",
       "callsBreakdown": "{{routing}} routing · {{completion}} completion",
-      "successRate": "Success Rate",
+      "successRate": "Success rate",
       "ofAllRequests": "of all requests",
       "errors": "Errors",
       "failedRequests": "failed requests",
@@ -3238,17 +3246,17 @@
   "login": {
     "emailLabel": "Email",
     "passwordLabel": "Password",
-    "signIn": "Sign In",
+    "signIn": "Sign in",
     "errors": {
       "loginFailed": "Login failed",
       "totpFailed": "2FA verification failed"
     },
     "totp": {
-      "title": "Two-Factor Authentication",
+      "title": "Two-factor authentication",
       "backupPrompt": "Enter a backup code.",
       "appPrompt": "Enter the 6-digit code from your authenticator app.",
-      "backupCodeLabel": "Backup Code",
-      "authenticatorCodeLabel": "Authenticator Code",
+      "backupCodeLabel": "Backup code",
+      "authenticatorCodeLabel": "Authenticator code",
       "verify": "Verify",
       "useAuthenticatorInstead": "Use authenticator app instead",
       "useBackupInstead": "Use a backup code instead"
@@ -3273,13 +3281,13 @@
     "betaNotice": "Routerly is actively evolving. Bugs may occur.",
     "betaFeedback": "Your feedback helps shape what it becomes —",
     "betaLink": "report issues or share ideas",
-    "emailLabel": "Admin Email",
+    "emailLabel": "Admin email",
     "emailPlaceholder": "admin@example.com",
     "passwordLabel": "Password",
     "passwordPlaceholder": "Minimum 8 characters",
-    "confirmLabel": "Confirm Password",
+    "confirmLabel": "Confirm password",
     "confirmPlaceholder": "Re-enter password",
-    "submit": "Create Admin Account",
+    "submit": "Create admin account",
     "errors": {
       "mismatch": "Passwords do not match",
       "tooShort": "Password must be at least 8 characters",
@@ -3351,9 +3359,9 @@
         "caller": "Caller",
         "type": "Type",
         "status": "Status",
-        "allRouters": "All Routers",
-        "allModels": "All Models",
-        "allTokens": "All Tokens",
+        "allRouters": "All routers",
+        "allModels": "All models",
+        "allTokens": "All tokens",
         "resetFilters": "Reset filters",
         "all": "All",
         "success": "Success",
@@ -3389,12 +3397,12 @@
         "retry": "Retry"
       },
       "stats": {
-        "totalCalls": "Total Calls",
-        "completionCalls": "Completion Calls",
-        "routerCalls": "Router Calls",
+        "totalCalls": "Total calls",
+        "completionCalls": "Completion calls",
+        "routerCalls": "Router calls",
         "routerCallsHint": "Routing-policy decision calls (\"$t(common.routingPolicies.labels.llm)\", \"$t(common.routingPolicies.labels.semantic-intent)\"), not routed requests",
-        "guardrailCalls": "Guardrail Calls",
-        "blockedCalls": "Blocked Calls",
+        "guardrailCalls": "Guardrail calls",
+        "blockedCalls": "Blocked calls",
         "errors": "Errors"
       },
       "table": {
@@ -3414,7 +3422,7 @@
         "deleted": "deleted"
       },
       "recentCalls": {
-        "title": "Recent Calls",
+        "title": "Recent calls",
         "pendingFallbacks": "Then: {{models}}",
         "pendingSummaryCached": "Compactor summary from cache",
         "pendingSummaryComputed": "Compactor summary computed"
@@ -3429,8 +3437,8 @@
     },
     "record": {
       "back": "Back",
-      "title": "Call Detail",
-      "notFoundTitle": "Record Not Found",
+      "title": "Call detail",
+      "notFoundTitle": "Record not found",
       "notFoundBody": "Usage record {{id}} could not be loaded.",
       "errors": {
         "loadFailed": "Failed to load record"
@@ -3438,9 +3446,9 @@
       "sections": {
         "identity": "Identity",
         "tokensUnknown": "n/a",
-        "tokensAndCost": "Tokens & Cost",
-        "performanceAndOutcome": "Performance & Outcome",
-        "traceLog": "Trace Log",
+        "tokensAndCost": "Tokens & cost",
+        "performanceAndOutcome": "Performance & outcome",
+        "traceLog": "Trace log",
         "compactor": "Compactor"
       },
       "fields": {
@@ -3448,11 +3456,11 @@
         "router": "Router",
         "token": "Token",
         "model": "Model",
-        "callType": "Call Type",
-        "requestType": "Request Type",
-        "inputTokens": "Input Tokens",
-        "outputTokens": "Output Tokens",
-        "totalTokens": "Total Tokens",
+        "callType": "Call type",
+        "requestType": "Request type",
+        "inputTokens": "Input tokens",
+        "outputTokens": "Output tokens",
+        "totalTokens": "Total tokens",
         "costUsd": "Cost (USD)",
         "costUnknown": "Unknown",
         "latency": "Latency",
@@ -3460,15 +3468,15 @@
         "tokensPerSec": "Tok/s",
         "outcome": "Outcome",
         "timestamp": "Timestamp",
-        "guardrailTriggered": "Guardrail Triggered",
-        "blockedBy": "Blocked By",
-        "piiRedacted": "PII Redacted",
+        "guardrailTriggered": "Guardrail triggered",
+        "blockedBy": "Blocked by",
+        "piiRedacted": "PII redacted",
         "sessionId": "Session ID",
         "endUser": "End user",
         "tags": "Tags",
         "routedBy": "Routed by"
       },
-      "errorMessage": "Error Message",
+      "errorMessage": "Error message",
       "eventCount": "{{count}} event",
       "eventCount_other": "{{count}} events",
       "noTrace": "No trace available. Trace data is captured for new calls only.",
@@ -3599,7 +3607,7 @@
     "clear": "Clear",
     "empty": {
       "noMessages": "No messages yet.",
-      "enterToken": "Enter a Router Token above to start."
+      "enterToken": "Enter a router token above to start."
     },
     "reasoning": "Reasoning",
     "blockedDefault": "This message was blocked by a guardrail.",
@@ -3642,7 +3650,7 @@
     "messageLabel": "Message"
   },
   "help": {
-    "title": "Help & Support",
+    "title": "Help & support",
     "subtitle": "We're here to help — find answers or reach out anytime.",
     "docs": {
       "title": "Documentation",
@@ -3665,7 +3673,7 @@
       "expectedBehaviour": "Expected behaviour",
       "expectedBehaviourHint": "What you expected to see",
       "version": "Routerly version",
-      "versionHint": "Run `routerly --version` or check Settings → About"
+      "versionHint": "Run `routerly --version` or check settings → About"
     },
     "email": {
       "title": "Contact support",
@@ -3686,11 +3694,11 @@
         },
         "routing": {
           "q": "How does model routing work?",
-          "a": "Each router has a routing policy that decides which model receives a request. Policies include round-robin, lowest cost, fastest response, fallback chains, and more. You configure them per router under Routers → Routing."
+          "a": "Each router has a routing policy that decides which model receives a request. Policies include round-robin, lowest cost, fastest response, fallback chains, and more. You configure them per router under $t(app.nav.routers) → Routing."
         },
         "addModel": {
           "q": "How do I add a new AI model?",
-          "a": "Go to Models → Add model. You can add any OpenAI-compatible provider (Ollama, LM Studio, custom endpoints) or a native Anthropic endpoint. Fill in the base URL, API key, and model ID — Routerly will handle the rest."
+          "a": "Go to $t(app.nav.models) → Add model. You can add any OpenAI-compatible provider (Ollama, LM Studio, custom endpoints) or a native Anthropic endpoint. Fill in the base URL, API key, and model ID — Routerly will handle the rest."
         },
         "dataStored": {
           "q": "Is my data stored? Are my prompts logged?",
@@ -3706,7 +3714,7 @@
   "users": {
     "countLabel": "{{count}} user",
     "countLabel_other": "{{count}} users",
-    "addButton": "Add User",
+    "addButton": "Add user",
     "columns": {
       "email": "Email",
       "role": "Role",
@@ -3719,7 +3727,7 @@
     "emptyTitle": "No users yet.",
     "noPermission": "You don't have permission to view users.",
     "modal": {
-      "title": "Add User",
+      "title": "Add user",
       "emailLabel": "Email",
       "emailPlaceholder": "user@example.com",
       "passwordLabel": "Password",
@@ -3728,7 +3736,7 @@
       "roleAdmin": "Admin",
       "roleViewer": "Viewer",
       "cancelButton": "Cancel",
-      "submitButton": "Add User"
+      "submitButton": "Add user"
     },
     "errors": {
       "loadFailed": "Failed to load users",
@@ -3744,12 +3752,12 @@
     }
   },
   "userEdit": {
-    "title": "Edit User",
+    "title": "Edit user",
     "account": "Account",
     "email": "Email",
     "role": "Role",
-    "changePassword": "Change Password",
-    "newPassword": "New Password",
+    "changePassword": "Change password",
+    "newPassword": "New password",
     "newPasswordHint": "(leave blank to keep current)",
     "save": "Save",
     "saved": "Saved!",
@@ -3757,12 +3765,12 @@
       "loadFailed": "Failed to load user",
       "saveFailed": "Failed to save"
     },
-    "ssoManaged": "This account is managed by single sign-on. Email, role and routers follow the identity provider groups at each login; change the group mapping in Settings › Security.",
+    "ssoManaged": "This account is managed by single sign-on. Email, role and routers follow the identity provider groups at each login; change the group mapping in $t(app.nav.settings) › Security.",
     "suspended": "This account is suspended: the last single sign-on login was refused because its groups match no role. Role and routers shown are the last known ones. It works again after the next successful single sign-on login."
   },
   "roles": {
     "toolbarTitle": "Manage roles and permissions. Built-in roles cannot be modified.",
-    "newRole": "New Role",
+    "newRole": "New role",
     "builtin": "built-in",
     "edit": "Edit",
     "deleteConfirm": "Delete this role? Users with this role will be affected.",
@@ -3790,14 +3798,14 @@
       "tokenRead": "Tokens – Read",
       "tokenWrite": "Tokens – Write",
       "roleWrite": "Roles – Write",
-      "auditRead": "Audit Log – Read",
+      "auditRead": "Audit log – Read",
       "modulesRead": "Modules – Read",
       "connectionsRead": "Connections – Read",
       "connectionsManage": "Connections – Manage",
       "resilienceRead": "Resilience – Read",
       "resilienceManage": "Resilience – Manage",
-      "profilesRead": "Routing Profiles – Read",
-      "profilesManage": "Routing Profiles – Manage",
+      "profilesRead": "Routing profiles – Read",
+      "profilesManage": "Routing profiles – Manage",
       "optimizersRead": "Optimizers – Read",
       "optimizersManage": "Optimizers – Manage",
       "experimentsRead": "Experiments – Read",
@@ -3878,7 +3886,7 @@
       "security-complete": "Complete protection"
     },
     "form": {
-      "backToProfiles": "Back to Profiles",
+      "backToProfiles": "Back to $t(app.nav.profiles)",
       "newProfileTitle": {
         "routing": "New routing profile",
         "optimizer": "New optimizer profile",
@@ -3891,14 +3899,14 @@
       "label": "Label",
       "optimizers": "Optimizers",
       "optimizersHint": "Drag to reorder, toggle to enable. They run in order from top to bottom.",
-      "createProfile": "Create Profile",
-      "saveProfile": "Save Profile",
+      "createProfile": "Create profile",
+      "saveProfile": "Save profile",
       "cancel": "Cancel",
       "copySuffix": "{{label}} copy",
       "labelPlaceholders": {
-        "routing": "e.g. My Balanced Routing",
-        "optimizer": "e.g. My Prompt Trimmer",
-        "security": "e.g. My Strict Guardrails"
+        "routing": "e.g. My balanced routing",
+        "optimizer": "e.g. My prompt trimmer",
+        "security": "e.g. My strict guardrails"
       },
       "errors": {
         "notFound": "Profile not found.",
@@ -3945,7 +3953,7 @@
     }
   },
   "connectClient": {
-    "backToConnect": "Back to Connect",
+    "backToConnect": "Back to connect",
     "title": "Connect",
     "docs": "Docs",
     "noClientPrefix": "No client named",
@@ -3965,7 +3973,7 @@
       "replaceToken": "Replace",
       "withRouterToken": "with a router token:",
       "createOne": "create one",
-      "onRoutersPage": "on the Routers page.",
+      "onRoutersPage": "on the $t(app.nav.routers) page.",
       "modelLabel": "Model:",
       "modelHint": "hands the choice to Routerly, any model id from",
       "modelsLink": "Models",
@@ -4013,7 +4021,7 @@
       "apiKeyDescription": "A router token, sent as",
       "or": "or",
       "createOne": "Create one",
-      "onRoutersPage": "on the Routers page.",
+      "onRoutersPage": "on the $t(app.nav.routers) page.",
       "modelDescription": "lets Routerly pick. Any model id from the",
       "modelsLink": "Models",
       "worksToo": "page works too."
@@ -4042,7 +4050,7 @@
     "fromProfile": "From profile",
     "mediumFromTokens": "Medium from (input tokens)",
     "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Below Medium: low. From High: high. With output tokens the higher level wins. Empty = defaults (2000 and 16000).",
+    "thresholdsHint": "Below medium: low. From high: high. With output tokens the higher level wins. Empty = defaults (2000 and 16000).",
     "hardCapWarning": "Hard limit: longer answers are cut off.",
     "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
     "invalidThresholds": "The medium threshold must be lower than the high threshold.",
@@ -4094,7 +4102,7 @@
       },
       "valuesCombined": "Combined from the policies",
       "warning": {
-        "low_tier_high_effort": "Tier Low with effort High: applied, not blocked. Check the advanced-mode proposals or the tier columns."
+        "low_tier_high_effort": "Tier low with effort high: applied, not blocked. Check the advanced-mode proposals or the tier columns."
       },
       "attemptStatus": {
         "ok": "answered",
@@ -4127,8 +4135,8 @@
       "tokensUnit": "input tokens",
       "tools": "with tools",
       "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
-      "mechanicalOnly": "The preview uses the token thresholds only: the model-based policies (in both modes) read the real request and are not simulated here. Try them in the Playground and check them in Usage.",
+      "result": "A request of {{tokens}} tokens is tier {{tier}}. It is called with:",
+      "mechanicalOnly": "The preview uses the token thresholds only: the model-based policies (in both modes) read the real request and are not simulated here. Try them in the $t(app.nav.playground) and check them in $t(app.nav.usage).",
       "outputTokens": "Output tokens requested by the example request",
       "outputTokensPlaceholder": "optional",
       "outputTokensUnit": "output tokens requested"
@@ -4138,8 +4146,8 @@
       "values_single_cap": "{{policy}} is in advanced mode, but the output cap has the same start and end ({{value}}): the model cannot change it.",
       "no_policy_enabled": "No policy is enabled: the request is not modified."
     },
-    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage",
+    "evidence": "To see that it works, open the calls in $t(app.nav.usage): the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
+    "evidenceLink": "Open this router's calls in $t(app.nav.usage)",
     "policies": {
       "title": "Policies that decide the complexity",
       "intro": "The first weighs most. Enabled policies run in parallel.",
@@ -4236,7 +4244,7 @@
       "inherited": "Inherited from the connection: {{value}}",
       "inheritedNone": "Not declared on the connection (unknown)",
       "ownHint": "Declaring a value here overrides the connection for this model.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, $t(routers.layout.tabs.routing) tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -4331,11 +4339,11 @@
     "effects": {
       "title": "Effect on routers",
       "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "none": "No router has privacy requirements yet. Set them in the router's $t(routers.layout.tabs.routing) tab.",
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
-      "open": "Open Routing tab",
+      "open": "Open routing tab",
       "loadFailed": "Could not load the effect on routers."
     }
   },
@@ -4426,7 +4434,7 @@
       "testing": "Testing...",
       "testOk": "The connection works. Tools offered: {{count}}.",
       "command": "Command",
-      "commandChanged": "Command changed: save, then run Discover tools again.",
+      "commandChanged": "Command changed: save, then run discover tools again.",
       "envHint": "Values are stored encrypted and never shown again; leave a value empty to keep it.",
       "envName": "Variable name",
       "envValue": "Variable value",
@@ -4478,7 +4486,7 @@
       "confirmDisconnect": "Disconnect \"{{name}}\"? Gateway clients can no longer call its tools until someone authorizes it again.",
       "notRevoked": "Disconnected here, but the provider did not confirm the revocation: remove Routerly from your account there too.",
       "connected": "The server is authorized. You can now discover its tools.",
-      "publicUrlWarning": "The public URL of Routerly points to localhost: after signing in, your browser will not come back here. Set the public URL in Settings.",
+      "publicUrlWarning": "The public URL of Routerly points to localhost: after signing in, your browser will not come back here. Set the public URL in $t(app.nav.settings).",
       "clientId": "Client ID",
       "clientIdHint": "Leave empty: Routerly registers itself.",
       "clientSecret": "Client secret",
@@ -4506,7 +4514,7 @@
     }
   },
   "mcpGateway": {
-    "title": "MCP Gateway",
+    "title": "MCP gateway",
     "tabs": {
       "gateways": "Server",
       "servers": "MCP services"
@@ -4544,7 +4552,7 @@
       "connect": "Connect a client"
     },
     "form": {
-      "back": "Back to MCP Gateway",
+      "back": "Back to MCP gateway",
       "titleNew": "Add gateway",
       "titleEdit": "Gateway: {{name}}",
       "subtitle": "The endpoint clients connect to, and the tools it offers.",
@@ -4593,7 +4601,7 @@
       "notFound": "Secret not found."
     },
     "connect": {
-      "desc": "Point the MCP client at the endpoint and send the secret in the Authorization header. Try it first with the example server (see the guide).",
+      "desc": "Point the MCP client at the endpoint and send the secret in the authorization header. Try it first with the example server (see the guide).",
       "endpoint": "Endpoint",
       "config": "Client configuration",
       "configHint": "For clients that take a remote server with headers (Cursor, Claude Desktop through mcp-remote, and others).",
@@ -4634,7 +4642,7 @@
           "create": "Create a group and give it a name; nest it under a parent group to model organization > team.",
           "assign": "Assign the routers whose requests must count towards the group.",
           "limit": "Set one or more limits (cost, requests or tokens) over a period or a rolling window.",
-          "watch": "Watch the spend here and open <usageLink>Usage</usageLink> to see the requests; the trace of a refused request names the group that blocked it."
+          "watch": "Watch the spend here and open <usageLink>$t(app.nav.usage)</usageLink> to see the requests; the trace of a refused request names the group that blocked it."
         }
       },
       "emptyAction": "Create the first group"
@@ -4668,6 +4676,6 @@
     "syncNotVerified": "{{count}} catalog models are not verified and were not proposed."
   },
   "apiErrors": {
-    "model_not_selectable": "These models cannot receive traffic: {{models}}. Enable them in Models or choose others."
+    "model_not_selectable": "These models cannot receive traffic: {{models}}. Enable them in $t(app.nav.models) or choose others."
   }
 }

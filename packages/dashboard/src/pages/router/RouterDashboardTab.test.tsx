@@ -367,7 +367,7 @@ describe('RouterDashboardTab — empty period', () => {
       ? makeStats({ records: [{ timestamp: '2026-03-14T10:00:00Z' }] }) : noCalls()));
     expect(await screen.findByText('No requests in this period')).toBeInTheDocument();
     expect(screen.getByText(/the latest on .*2026/)).toBeInTheDocument();
-    expect(href('Open Usage')).toBe('/dashboard/usage');
+    expect(href('Open usage')).toBe('/dashboard/usage');
     const allCall = mockGetUsage.mock.calls.find(c => c[0] === 'all')!;
     expect(allCall.slice(1, 6)).toEqual(['proj-1', undefined, undefined, 1, 1]);
     mockGetUsage.mockResolvedValue(makeStats());

@@ -22,11 +22,11 @@ describe('SearchableSelect with a blocked value (ROUT-898)', () => {
     const note = screen.getByTestId('blocked-model-notice');
     expect(note.querySelector('.badge-warning')).toHaveTextContent('Disabled');
     expect(note).toHaveTextContent(/receives no traffic/);
-    expect(screen.getByRole('link', { name: 'Open Models' })).toHaveAttribute('href', '/dashboard/models');
+    expect(screen.getByRole('link', { name: 'Open models' })).toHaveAttribute('href', '/dashboard/models');
   });
   it('connection disabled links to Connections', () => {
     show('connection_disabled');
-    expect(screen.getByRole('link', { name: 'Open Connections' })).toHaveAttribute('href', '/dashboard/connections');
+    expect(screen.getByRole('link', { name: 'Open connections' })).toHaveAttribute('href', '/dashboard/connections');
   });
   it('no permission: text without link', () => {
     allowed = false;

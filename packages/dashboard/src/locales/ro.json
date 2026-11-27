@@ -479,7 +479,8 @@
         "copyTooltip": "Copiază în clipboard",
         "copiedLabel": "Copiat",
         "copyLabel": "Copiază"
-      }
+      },
+      "apiKeyTokenLabel": "Cheie API / token"
     },
     "copyBlock": {
       "copyLabel": "Copiază",
@@ -666,6 +667,12 @@
         "demoted": "mutat pe ultimul loc",
         "priority": "Router cu prioritate",
         "sourceHeader": "Antet furnizorului"
+      },
+      "panel": {
+        "routerRequest": "Cerere către router",
+        "routerResponse": "Răspuns de la router",
+        "modelRequest": "Cerere către model",
+        "modelResponse": "Răspuns de la model"
       }
     },
     "rankingAlgorithm": {
@@ -1651,7 +1658,8 @@
       "errors": {
         "loadFailed": "Nu s-a putut încărca setările",
         "saveFailed": "Nu s-a putut salva setările"
-      }
+      },
+      "filePermissionsHeading": "Permisiuni fișiere"
     },
     "title": "Setări",
     "subtitle": "Configurație pentru Routerly",

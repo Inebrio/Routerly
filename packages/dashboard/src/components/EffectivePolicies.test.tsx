@@ -17,7 +17,7 @@ describe('EffectivePolicies (ROUT-685)', () => {
     ]} />);
     expect(screen.getByText('Circuit breaker: 0.5 · minSuccessRate: 0.9')).toBeInTheDocument();
     const llm = screen.getByText(/^Thinking: yes/).textContent!;
-    expect(llm).toContain('Memory: no · Fallback models: a, b · Additional Prompt Info: ');
+    expect(llm).toContain('Memory: no · Fallback models: a, b · Additional prompt info: ');
     expect(llm.endsWith('…')).toBe(true);
     expect(llm.length).toBeLessThan(200);
     expect(screen.getByText('Intents: code, chat · Confidence threshold: 0.6')).toBeInTheDocument();

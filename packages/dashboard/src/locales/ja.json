@@ -479,7 +479,8 @@
         "copyTooltip": "クリップボードにコピー",
         "copiedLabel": "コピーしました",
         "copyLabel": "コピー"
-      }
+      },
+      "apiKeyTokenLabel": "APIキー / トークン"
     },
     "copyBlock": {
       "copyLabel": "コピー",
@@ -666,6 +667,12 @@
         "demoted": "最後に移動",
         "priority": "優先 router",
         "sourceHeader": "提供元ヘッダ"
+      },
+      "panel": {
+        "routerRequest": "ルーターへのリクエスト",
+        "routerResponse": "ルーターからのレスポンス",
+        "modelRequest": "モデルへのリクエスト",
+        "modelResponse": "モデルからのレスポンス"
       }
     },
     "rankingAlgorithm": {
@@ -1651,7 +1658,8 @@
       "errors": {
         "loadFailed": "設定の読み込みに失敗しました",
         "saveFailed": "設定の保存に失敗しました"
-      }
+      },
+      "filePermissionsHeading": "ファイルの権限"
     },
     "title": "設定",
     "subtitle": "Routerlyの設定",

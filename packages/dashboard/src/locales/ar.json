@@ -479,7 +479,8 @@
         "copyTooltip": "نسخ إلى الحافظة",
         "copiedLabel": "تم النسخ",
         "copyLabel": "نسخ"
-      }
+      },
+      "apiKeyTokenLabel": "مفتاح API / الرمز"
     },
     "copyBlock": {
       "copyLabel": "نسخ",
@@ -666,6 +667,12 @@
         "demoted": "نُقل للمركز الأخير",
         "priority": "router ذو الأولوية",
         "sourceHeader": "رأس المزود"
+      },
+      "panel": {
+        "routerRequest": "طلب الموجّه",
+        "routerResponse": "استجابة الموجّه",
+        "modelRequest": "طلب النموذج",
+        "modelResponse": "استجابة النموذج"
       }
     },
     "rankingAlgorithm": {
@@ -1651,7 +1658,8 @@
       "errors": {
         "loadFailed": "تعذّر تحميل الإعدادات",
         "saveFailed": "تعذّر حفظ الإعدادات"
-      }
+      },
+      "filePermissionsHeading": "أذونات الملفات"
     },
     "title": "الإعدادات",
     "subtitle": "إعداد Routerly",

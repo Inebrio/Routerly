@@ -147,7 +147,7 @@ describe('ModelDiscoveryPage — empty filtered state', () => {
 describe('ModelDiscoveryPage — loaded state', () => {
   it('renders page header', async () => {
     renderPage();
-    await waitFor(() => expect(screen.queryByText('Model Discovery')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Model discovery')).not.toBeNull());
   });
 
   it('renders model row with id, provider, context', async () => {

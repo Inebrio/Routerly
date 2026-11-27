@@ -129,7 +129,7 @@ describe('RouterLayout — loaded state', () => {
 });
 
 describe('RouterLayout — new router (no id)', () => {
-  it('shows "New Router" heading on the router creation route', () => {
+  it('shows "New router" heading on the router creation route', () => {
     // no API call for new router
     render(
       <MemoryRouter initialEntries={['/dashboard/routers/new/router']}>
@@ -140,11 +140,11 @@ describe('RouterLayout — new router (no id)', () => {
         </Routes>
       </MemoryRouter>
     );
-    expect(screen.getByText('New Router')).toBeTruthy();
+    expect(screen.getByText('New router')).toBeTruthy();
     expect(mockGetRouters).not.toHaveBeenCalled();
   });
 
-  it('shows "New Orchestrator" heading on the orchestrator creation route', () => {
+  it('shows "New orchestrator" heading on the orchestrator creation route', () => {
     render(
       <MemoryRouter initialEntries={['/dashboard/routers/new/orchestrator']}>
         <Routes>
@@ -154,7 +154,7 @@ describe('RouterLayout — new router (no id)', () => {
         </Routes>
       </MemoryRouter>
     );
-    expect(screen.getByText('New Orchestrator')).toBeTruthy();
+    expect(screen.getByText('New orchestrator')).toBeTruthy();
   });
 
   it('disabled tabs show cursor:not-allowed title', () => {

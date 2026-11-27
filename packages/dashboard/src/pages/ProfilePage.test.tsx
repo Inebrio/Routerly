@@ -98,41 +98,41 @@ function renderProfile(tab: 'profile' | 'notifications' | 'tokens' = 'profile') 
   );
 }
 
-// ── Profile tab (Change Password) ─────────────────────────────────────────────
+// ── Profile tab (Change password) ─────────────────────────────────────────────
 
 describe('ProfilePage — change password', () => {
-  it('renders Change Password form', () => {
+  it('renders Change password form', () => {
     renderProfile();
-    expect(screen.getByLabelText('Current Password')).toBeTruthy();
-    expect(screen.getByLabelText('New Password')).toBeTruthy();
-    expect(screen.getByLabelText('Confirm New Password')).toBeTruthy();
+    expect(screen.getByLabelText('Current password')).toBeTruthy();
+    expect(screen.getByLabelText('New password')).toBeTruthy();
+    expect(screen.getByLabelText('Confirm new password')).toBeTruthy();
   });
 
   it('shows error when passwords do not match', async () => {
     renderProfile();
-    await userEvent.type(screen.getByLabelText('Current Password'), 'old123');
-    await userEvent.type(screen.getByLabelText('New Password'), 'newpass1');
-    await userEvent.type(screen.getByLabelText('Confirm New Password'), 'newpass2');
-    await userEvent.click(screen.getByRole('button', { name: /Change Password/ }));
+    await userEvent.type(screen.getByLabelText('Current password'), 'old123');
+    await userEvent.type(screen.getByLabelText('New password'), 'newpass1');
+    await userEvent.type(screen.getByLabelText('Confirm new password'), 'newpass2');
+    await userEvent.click(screen.getByRole('button', { name: /Change password/ }));
     expect(screen.getByText(/Passwords do not match/)).toBeTruthy();
   });
 
   it('shows error when new password is too short', async () => {
     renderProfile();
-    await userEvent.type(screen.getByLabelText('Current Password'), 'old123');
-    await userEvent.type(screen.getByLabelText('New Password'), 'short');
-    await userEvent.type(screen.getByLabelText('Confirm New Password'), 'short');
-    await userEvent.click(screen.getByRole('button', { name: /Change Password/ }));
+    await userEvent.type(screen.getByLabelText('Current password'), 'old123');
+    await userEvent.type(screen.getByLabelText('New password'), 'short');
+    await userEvent.type(screen.getByLabelText('Confirm new password'), 'short');
+    await userEvent.click(screen.getByRole('button', { name: /Change password/ }));
     expect(screen.getByText(/at least 8 characters/)).toBeTruthy();
   });
 
   it('calls updateMe and shows success on valid submit', async () => {
     mockUpdateMe.mockResolvedValue(undefined);
     renderProfile();
-    await userEvent.type(screen.getByLabelText('Current Password'), 'oldpassword');
-    await userEvent.type(screen.getByLabelText('New Password'), 'newpassword1');
-    await userEvent.type(screen.getByLabelText('Confirm New Password'), 'newpassword1');
-    await userEvent.click(screen.getByRole('button', { name: /Change Password/ }));
+    await userEvent.type(screen.getByLabelText('Current password'), 'oldpassword');
+    await userEvent.type(screen.getByLabelText('New password'), 'newpassword1');
+    await userEvent.type(screen.getByLabelText('Confirm new password'), 'newpassword1');
+    await userEvent.click(screen.getByRole('button', { name: /Change password/ }));
     await waitFor(() => expect(screen.getByText(/Password changed successfully/)).toBeTruthy());
     expect(mockUpdateMe).toHaveBeenCalledWith({
       currentPassword: 'oldpassword',
@@ -143,10 +143,10 @@ describe('ProfilePage — change password', () => {
   it('shows API error when updateMe throws', async () => {
     mockUpdateMe.mockRejectedValue(new Error('Wrong current password'));
     renderProfile();
-    await userEvent.type(screen.getByLabelText('Current Password'), 'wrong');
-    await userEvent.type(screen.getByLabelText('New Password'), 'newpassword1');
-    await userEvent.type(screen.getByLabelText('Confirm New Password'), 'newpassword1');
-    await userEvent.click(screen.getByRole('button', { name: /Change Password/ }));
+    await userEvent.type(screen.getByLabelText('Current password'), 'wrong');
+    await userEvent.type(screen.getByLabelText('New password'), 'newpassword1');
+    await userEvent.type(screen.getByLabelText('Confirm new password'), 'newpassword1');
+    await userEvent.click(screen.getByRole('button', { name: /Change password/ }));
     await waitFor(() => expect(screen.getByText(/Wrong current password/)).toBeTruthy());
   });
 });
@@ -156,7 +156,7 @@ describe('ProfilePage — change password', () => {
 describe('ProfilePage — 2FA setup flow', () => {
   it('shows Enable button when 2FA is not enabled', () => {
     renderProfile();
-    expect(screen.getByRole('button', { name: /Enable Two-Factor Authentication/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Enable two-factor authentication/ })).toBeTruthy();
   });
 
   it('shows setup step after clicking Enable', async () => {
@@ -166,7 +166,7 @@ describe('ProfilePage — 2FA setup flow', () => {
       backupCodes: ['aaa', 'bbb'],
     });
     renderProfile();
-    await userEvent.click(screen.getByRole('button', { name: /Enable Two-Factor Authentication/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Enable two-factor authentication/ }));
     await waitFor(() => expect(screen.getByText('TESTSECRET')).toBeTruthy());
     expect(screen.getByText('aaa')).toBeTruthy();
     expect(screen.getByText('bbb')).toBeTruthy();
@@ -179,7 +179,7 @@ describe('ProfilePage — 2FA setup flow', () => {
       backupCodes: [],
     });
     renderProfile();
-    await userEvent.click(screen.getByRole('button', { name: /Enable Two-Factor Authentication/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Enable two-factor authentication/ }));
     const img = await waitFor(() => screen.getByRole('img', { name: '2FA setup QR code' }));
     expect((img as HTMLImageElement).src).toMatch(/^data:/);
   });
@@ -187,7 +187,7 @@ describe('ProfilePage — 2FA setup flow', () => {
   it('shows setup error when setup2fa throws', async () => {
     mockSetup2fa.mockRejectedValue(new Error('Setup failed'));
     renderProfile();
-    await userEvent.click(screen.getByRole('button', { name: /Enable Two-Factor Authentication/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Enable two-factor authentication/ }));
     await waitFor(() => expect(screen.getByText(/Setup failed/)).toBeTruthy());
   });
 
@@ -199,7 +199,7 @@ describe('ProfilePage — 2FA setup flow', () => {
     });
     mockConfirm2fa.mockResolvedValue(undefined);
     renderProfile();
-    await userEvent.click(screen.getByRole('button', { name: /Enable Two-Factor Authentication/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Enable two-factor authentication/ }));
     await waitFor(() => screen.getByLabelText(/Enter code from your app/));
     await userEvent.type(screen.getByLabelText(/Enter code from your app/), '123456');
     await userEvent.click(screen.getByRole('button', { name: 'Activate 2FA' }));
@@ -212,7 +212,7 @@ describe('ProfilePage — 2FA setup flow', () => {
     mockSetup2fa.mockResolvedValue({ secret: 'S', qrUrl: '', backupCodes: [] });
     mockConfirm2fa.mockRejectedValue(new Error('Invalid code'));
     renderProfile();
-    await userEvent.click(screen.getByRole('button', { name: /Enable Two-Factor Authentication/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Enable two-factor authentication/ }));
     await waitFor(() => screen.getByLabelText(/Enter code from your app/));
     await userEvent.type(screen.getByLabelText(/Enter code from your app/), '000000');
     await userEvent.click(screen.getByRole('button', { name: 'Activate 2FA' }));
@@ -222,10 +222,10 @@ describe('ProfilePage — 2FA setup flow', () => {
   it('cancel from setup step returns to idle', async () => {
     mockSetup2fa.mockResolvedValue({ secret: 'S', qrUrl: '', backupCodes: [] });
     renderProfile();
-    await userEvent.click(screen.getByRole('button', { name: /Enable Two-Factor Authentication/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Enable two-factor authentication/ }));
     await waitFor(() => screen.getByRole('button', { name: 'Cancel' }));
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(screen.getByRole('button', { name: /Enable Two-Factor Authentication/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Enable two-factor authentication/ })).toBeTruthy();
   });
 });
 
@@ -262,7 +262,7 @@ describe('ProfilePage — 2FA enabled state', () => {
     await waitFor(() => expect(mockDisable2fa).toHaveBeenCalledWith('654321'));
     expect(updateUserFn).toHaveBeenCalledWith({ totpEnabled: false });
     // Should be back to idle
-    await waitFor(() => expect(screen.getByRole('button', { name: /Enable Two-Factor Authentication/ })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole('button', { name: /Enable two-factor authentication/ })).toBeTruthy());
   });
 
   it('shows error when disable2fa throws', async () => {
@@ -863,7 +863,7 @@ describe('ProfilePage — clipboard and QRCode', () => {
     mockSetup2fa.mockResolvedValue({ secret: 'S', qrUrl: 'otpauth://totp/test', backupCodes: [] });
     mockQRCode.toDataURL.mockRejectedValueOnce(new Error('canvas error'));
     renderProfile();
-    await userEvent.click(screen.getByRole('button', { name: /Enable Two-Factor Authentication/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Enable two-factor authentication/ }));
     // Page should not crash — QR code simply missing, secret shown
     await waitFor(() => expect(screen.getByText('S')).toBeTruthy());
     // No QR image rendered
@@ -873,7 +873,7 @@ describe('ProfilePage — clipboard and QRCode', () => {
   it('Copy backup codes button calls clipboard.writeText', async () => {
     mockSetup2fa.mockResolvedValue({ secret: 'S', qrUrl: '', backupCodes: ['abc', 'def'] });
     renderProfile();
-    await userEvent.click(screen.getByRole('button', { name: /Enable Two-Factor Authentication/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Enable two-factor authentication/ }));
     await waitFor(() => screen.getByText('Copy backup codes'));
     await userEvent.click(screen.getByText('Copy backup codes'));
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith('abc\ndef');
@@ -900,14 +900,14 @@ describe('ProfilePage — clipboard and QRCode', () => {
 // ── Spinner states and non-Error throws ───────────────────────────────────────
 
 describe('ProfilePage — spinner states', () => {
-  it('Change Password button shows spinner while saving', async () => {
+  it('Change password button shows spinner while saving', async () => {
     // Never resolves — keeps pwSaving=true
     mockUpdateMe.mockReturnValue(new Promise(() => {}));
     renderProfile();
-    await userEvent.type(screen.getByLabelText('Current Password'), 'oldpassword');
-    await userEvent.type(screen.getByLabelText('New Password'), 'newpassword1');
-    await userEvent.type(screen.getByLabelText('Confirm New Password'), 'newpassword1');
-    await userEvent.click(screen.getByRole('button', { name: /Change Password/ }));
+    await userEvent.type(screen.getByLabelText('Current password'), 'oldpassword');
+    await userEvent.type(screen.getByLabelText('New password'), 'newpassword1');
+    await userEvent.type(screen.getByLabelText('Confirm new password'), 'newpassword1');
+    await userEvent.click(screen.getByRole('button', { name: /Change password/ }));
     expect(document.querySelector('.spinner')).toBeTruthy();
   });
 
@@ -915,17 +915,17 @@ describe('ProfilePage — spinner states', () => {
     // Throw a plain string (not Error) — hits `'Update failed'` branch
     mockUpdateMe.mockRejectedValue('string error');
     renderProfile();
-    await userEvent.type(screen.getByLabelText('Current Password'), 'old');
-    await userEvent.type(screen.getByLabelText('New Password'), 'newpassword1');
-    await userEvent.type(screen.getByLabelText('Confirm New Password'), 'newpassword1');
-    await userEvent.click(screen.getByRole('button', { name: /Change Password/ }));
+    await userEvent.type(screen.getByLabelText('Current password'), 'old');
+    await userEvent.type(screen.getByLabelText('New password'), 'newpassword1');
+    await userEvent.type(screen.getByLabelText('Confirm new password'), 'newpassword1');
+    await userEvent.click(screen.getByRole('button', { name: /Change password/ }));
     await waitFor(() => expect(screen.getByText('Update failed')).toBeTruthy());
   });
 
   it('setup2fa non-Error throw shows fallback message', async () => {
     mockSetup2fa.mockRejectedValue('string error');
     renderProfile();
-    await userEvent.click(screen.getByRole('button', { name: /Enable Two-Factor Authentication/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Enable two-factor authentication/ }));
     await waitFor(() => expect(screen.getByText('Setup failed')).toBeTruthy());
   });
 
@@ -933,7 +933,7 @@ describe('ProfilePage — spinner states', () => {
     mockSetup2fa.mockResolvedValue({ secret: 'S', qrUrl: '', backupCodes: [] });
     mockConfirm2fa.mockReturnValue(new Promise(() => {}));
     renderProfile();
-    await userEvent.click(screen.getByRole('button', { name: /Enable Two-Factor Authentication/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Enable two-factor authentication/ }));
     await waitFor(() => screen.getByLabelText(/Enter code from your app/));
     await userEvent.type(screen.getByLabelText(/Enter code from your app/), '123456');
     await userEvent.click(screen.getByRole('button', { name: 'Activate 2FA' }));
@@ -944,7 +944,7 @@ describe('ProfilePage — spinner states', () => {
     mockSetup2fa.mockResolvedValue({ secret: 'S', qrUrl: '', backupCodes: [] });
     mockConfirm2fa.mockRejectedValue('string error');
     renderProfile();
-    await userEvent.click(screen.getByRole('button', { name: /Enable Two-Factor Authentication/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Enable two-factor authentication/ }));
     await waitFor(() => screen.getByLabelText(/Enter code from your app/));
     await userEvent.type(screen.getByLabelText(/Enter code from your app/), '000000');
     await userEvent.click(screen.getByRole('button', { name: 'Activate 2FA' }));
@@ -1002,7 +1002,7 @@ describe('ProfilePage — getNotificationInbox catch', () => {
     mockGetInbox.mockRejectedValue(new Error('network'));
     renderProfile('notifications');
     // Falls back to profile tab since notifEnabled becomes false
-    await waitFor(() => expect(screen.getAllByText('Change Password').length).toBeGreaterThan(0));
+    await waitFor(() => expect(screen.getAllByText('Change password').length).toBeGreaterThan(0));
   });
 });
 
@@ -1011,8 +1011,8 @@ describe('ProfilePage — getNotificationInbox catch', () => {
 describe('ProfilePage — tab navigation', () => {
   it('renders Profile tab by default', () => {
     renderProfile('profile');
-    // "Change Password" appears as section heading
-    expect(screen.getAllByText('Change Password').length).toBeGreaterThan(0);
+    // "Change password" appears as section heading
+    expect(screen.getAllByText('Change password').length).toBeGreaterThan(0);
   });
 
   it('renders Notifications tab when initialTab is notifications and inbox enabled', async () => {
@@ -1033,7 +1033,7 @@ describe('ProfilePage — tab navigation', () => {
     renderProfile('notifications');
     await waitFor(() => expect(mockGetInbox).toHaveBeenCalled());
     // Security/profile tab renders instead of the notifications view.
-    await waitFor(() => expect(screen.getAllByText('Change Password').length).toBeGreaterThan(0));
+    await waitFor(() => expect(screen.getAllByText('Change password').length).toBeGreaterThan(0));
     expect(screen.queryByText('No notifications found.')).toBeNull();
   });
 

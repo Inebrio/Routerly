@@ -479,7 +479,8 @@
         "copyTooltip": "کپی به کلیپ‌بورد",
         "copiedLabel": "کپی شد",
         "copyLabel": "کپی"
-      }
+      },
+      "apiKeyTokenLabel": "کلید API / توکن"
     },
     "copyBlock": {
       "copyLabel": "کپی",
@@ -666,6 +667,12 @@
         "demoted": "منتقل شد به آخرین جایگاه",
         "priority": "روتر با اولویت",
         "sourceHeader": "سرصفحه ارائه‌دهنده"
+      },
+      "panel": {
+        "routerRequest": "درخواست روتر",
+        "routerResponse": "پاسخ روتر",
+        "modelRequest": "درخواست مدل",
+        "modelResponse": "پاسخ مدل"
       }
     },
     "rankingAlgorithm": {
@@ -1651,7 +1658,8 @@
       "errors": {
         "loadFailed": "بارگذاری تنظیمات ناموفق بود",
         "saveFailed": "ذخیره تنظیمات ناموفق بود"
-      }
+      },
+      "filePermissionsHeading": "مجوزهای فایل"
     },
     "title": "تنظیمات",
     "subtitle": "پیکربندی روترلی",

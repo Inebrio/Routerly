@@ -479,7 +479,8 @@
         "copyTooltip": "Kopioi leikepöydälle",
         "copiedLabel": "Kopioitu",
         "copyLabel": "Kopioi"
-      }
+      },
+      "apiKeyTokenLabel": "API-avain / token"
     },
     "copyBlock": {
       "copyLabel": "Kopioi",
@@ -666,6 +667,12 @@
         "demoted": "siirretty viimeiseksi",
         "priority": "Prioriteettireititin",
         "sourceHeader": "Tarjoajan otsikko"
+      },
+      "panel": {
+        "routerRequest": "Reitittimen pyyntö",
+        "routerResponse": "Reitittimen vastaus",
+        "modelRequest": "Mallin pyyntö",
+        "modelResponse": "Mallin vastaus"
       }
     },
     "rankingAlgorithm": {
@@ -1651,7 +1658,8 @@
       "errors": {
         "loadFailed": "Asetusten lataaminen epäonnistui",
         "saveFailed": "Asetusten tallentaminen epäonnistui"
-      }
+      },
+      "filePermissionsHeading": "Tiedostojen käyttöoikeudet"
     },
     "title": "Asetukset",
     "subtitle": "Routerlyn asetukset",
