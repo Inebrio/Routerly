@@ -7,7 +7,7 @@ import { useModelList } from '../../hooks/useModelList';
 import { modelOptions } from '../../utils/models';
 import { useRouter } from './RouterLayout';
 import { useAuth } from '../../AuthContext';
-import { Toggle } from '../../components/Toggle';
+import { FeatureSwitch } from '../../components/FeatureSwitch';
 import { SearchableSelect } from '../../components/SearchableSelect';
 import { ModelFallbackList } from '../../components/ModelFallbackList';
 import { AdvancedSettings } from '../../components/AdvancedSettings';
@@ -45,8 +45,9 @@ export function RouterRewriteTab() {
   const [intensity, setIntensity] = useState<RewriteIntensity>(REWRITE_DEFAULTS.intensity);
   const [nums, setNums] = useState<Record<NumKey, string>>({ timeoutMs: '', maxInputChars: '', maxOutputChars: '', streamBufferMaxChars: '', streamBufferTimeoutMs: '' });
   const [maxCost, setMaxCost] = useState('');
-  const { models, state: modelsState } = useModelList(canRead);
-  const loading = canRead && modelsState === 'loading';
+  const canReadModels = canRead && can('model:read');
+  const { models, state: modelsState } = useModelList(canReadModels);
+  const loading = canReadModels && modelsState === 'loading';
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [err, setErr] = useState('');
@@ -149,12 +150,16 @@ export function RouterRewriteTab() {
     <form noValidate onSubmit={e => { e.preventDefault(); void save(); }} style={{ maxWidth: 800 }}>
       {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
 
-      <div className="form-group" data-testid="rewrite-master">
-        <label className="form-label">{t('routers.rewrite.title')}</label>
-        <p className="call-config-note">{t('routers.rewrite.description')}</p>
-        <Toggle checked={enabled} disabled={disabled} label={t('routers.rewrite.policies.answer.title')} onChange={setEnabled} />
-        {!enabled && <div className="call-config-off">{t('routers.rewrite.policies.answer.description')}</div>}
-      </div>
+      <FeatureSwitch
+        testId="rewrite-master"
+        heading={<label className="form-label">{t('routers.rewrite.title')}</label>}
+        description={<p className="call-config-note">{t('routers.rewrite.description')}</p>}
+        label={t('routers.rewrite.policies.answer.title')}
+        checked={enabled}
+        disabled={disabled}
+        onChange={setEnabled}
+        offNote={t('routers.rewrite.policies.answer.description')}
+      />
 
       {enabled && (
         <>

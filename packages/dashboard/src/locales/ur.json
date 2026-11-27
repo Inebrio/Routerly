@@ -31,7 +31,8 @@
       "connectApp": "ایپ کو منسلک کریں",
       "help": "مدد",
       "signOut": "سائن آؤٹ",
-      "spendGroups": "خرچ کے گروپس"
+      "spendGroups": "خرچ کے گروپس",
+      "mcp": "MCP گیٹ وے"
     },
     "banner": {
       "permissionWarning": "کچھ تشکیل فائلوں کے پاس اجازت والی رسائی ہے ({{files}})۔ شروعات اور درخواستیں ابھی بھی کام کر رہی ہیں۔ اسے سیٹنگز → سیکیورٹی سے ٹھیک کریں، یا جب سہولت سے ہو تو ہوسٹ فائل سسٹم سے ٹھیک کریں۔",
@@ -50,7 +51,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "آپ یہ دیکھ سکتے ہیں لیکن تبدیل نہیں کر سکتے: اس کے لیے {{permission}} اجازت درکار ہے۔",
     "time": {
       "secondsAgo": "{{count}} سیکنڈ پہلے",
       "secondsAgo_other": "{{count}} سیکنڈ پہلے",
@@ -130,14 +131,21 @@
         "period": "مدت",
         "rolling": "رولنگ"
       },
+      "errors": {
+        "value": "0 سے بڑا عدد درج کریں، یا حد ہٹا دیں۔",
+        "amount": "0 سے بڑا صحیح عدد درج کریں۔"
+      },
       "fmt": {
         "requests": "{{value}} درخواستیں",
         "inputTokens": "{{value}} ان پٹ ٹوکنز",
         "outputTokens": "{{value}} آؤٹ پٹ ٹوکنز",
         "totalTokens": "{{value}} کل ٹوکنز",
-        "everyRolling": "{{metric}} ہر {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} ہر {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "استعمال شدہ: {{used}}",
+      "reached": "حد پوری ہو گئی",
+      "resets": "{{date}} کو ری سیٹ ہوتا ہے"
     },
     "savings": {
       "title": "روٹنگ نے کیا بچایا",
@@ -176,9 +184,20 @@
       "thisStepRunsOn": "یہ قدم اس پر چلتا ہے",
       "defaultCheckpoint": "ڈیفالٹ چیک پوائنٹ",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+        "notInstalled": "اختیاری @huggingface/transformers انحصار سروس میزبان پر نصب نہیں ہے۔ یہ قدم دستیاب نہیں ہوگا جب تک کہ اسے نصب نہ کیا جائے اور سروس کو دوبارہ شروع نہ کیا جائے۔",
+        "loadFailed": "اختیاری انحصار نصب ہے، لیکن اس کی مقامی لائبریری سروس میزبان پر لوڈ نہیں ہو سکتی (مثال کے طور پر Alpine امیج پر glibc-صرف بائنری)۔ یہ قدم اس میزبان پر دستیاب نہیں ہے۔"
+      },
+      "checkpointAria": "LLMLingua-2 چیک پوائنٹ",
+      "checkpointsNote": "سروس ہوسٹ پر چیک پوائنٹس۔ یہ مشترکہ ہیں: ہر Router جو ایک منتخب کرتا ہے وہی ڈاؤن لوڈ استعمال کرتا ہے۔",
+      "defaultBadge": "ڈیفالٹ",
+      "download": "ڈاؤن لوڈ کریں",
+      "downloadingLabel": "{{label}} ڈاؤن لوڈ ہو رہا ہے",
+      "needsCheckpoint": "اس مرحلے کو فعال کرنے کے لیے نیچے سے ایک چیک پوائنٹ ڈاؤن لوڈ کریں",
+      "noneInstalled": "کوئی optimizer انسٹال نہیں ہے۔",
+      "notDownloaded": "{{label}} ڈاؤن لوڈ شدہ نہیں ہے، اس لیے ہر درخواست پر یہ مرحلہ چھوڑ دیا جاتا ہے۔ اسے ڈاؤن لوڈ کریں، یا کوئی منتخب کریں جو ہو۔",
+      "progressOf": "{{loaded}} از {{total}} MB",
+      "retry": "دوبارہ کوشش کریں",
+      "startFailed": "ڈاؤن لوڈ شروع کرنے میں ناکامی"
     },
     "routingPolicies": {
       "title": "روٹنگ پالیسیز",
@@ -209,6 +228,7 @@
         "llm": "AI روٹنگ پالیسی",
         "rate-limit": "شرح حد پالیسی",
         "budget-remaining": "باقی بجٹ پالیسی",
+        "window-pacing": "ونڈو پیسنگ پالیسی",
         "semantic-intent": "سیمانٹک مقصد پالیسی",
         "health": "صحت پالیسی",
         "context": "سیاق و سباق پالیسی",
@@ -218,7 +238,8 @@
         "cheapest": "سب سے سستی پالیسی",
         "model-preference": "ماڈل ترجیح پالیسی",
         "quota-first": "quota-first پالیسی",
-        "decision": "فیصلہ پالیسی"
+        "decision": "فیصلہ پالیسی",
+        "quota-reserve": "کوٹہ ریزرو پالیسی"
       },
       "descriptions": {
         "context": "دستیاب سیاق و سباق ونڈو کی بنیاد پر ماڈلز کو اسکور کرتا ہے۔ ان ماڈلز کو 0 تفویض کرتا ہے جن کی سیاق و سباق ونڈو متوقع درخواست کی لمبائی سے چھوٹی ہے، ٹرینکیشن کی خرابیوں سے بچاتا ہے۔",
@@ -230,10 +251,12 @@
         "rate-limit": "اونچی حالیہ کال فریکوئنسی والے ماڈلز کو سزا دیتا ہے تاکہ فراہم کنندہ کی شرح حد (HTTP 429) سے ٹکرانے کا خطرہ کم ہو۔ قابل تبدیلی مشکل دہلیز کو سپورٹ کرتا ہے جو اسکور کو 0 پر مجبور کرتا ہے۔",
         "fairness": "حالیہ کامیاب کالیں موصول کرنے والے ماڈلز کو سزا دے کر ٹریفک کو یکساں طریقے سے تقسیم کرتا ہے۔ نرم رائونڈ رابن کے طور پر کام کرتا ہے تاکہ بوجھ ایک ماڈل پر مرکوز نہ ہو۔",
         "budget-remaining": "تمام مقررہ حدود میں باقی بجٹ کے ڈیٹا کی بنیاد پر ماڈلز کو اسکور کرتا ہے۔ زیادہ کمرے والے ماڈلز کو ترجیح دیتا ہے۔",
+        "window-pacing": "پرووائڈر کوٹا ونڈوز (سیشن، دن، ہفتہ، مہینہ) کے استعمال کی رفتار کو کنٹرول کرتا ہے: وہ ماڈلز ترجیح دیتا ہے جن کی ونڈو متوقع رفتار سے کم ہو، خاص طور پر ری سیٹ کے قریب، اور ان سے بچتا ہے جو اس سے آگے ہیں۔ دستیاب ہو تو اصل پرووائڈر کوٹا استعمال کرتا ہے؛ بغیر ڈیٹا اسکور نیوٹرل ہوتا ہے۔",
         "semantic-intent": "ایمبیڈنگ کا استعمال کرتے ہوئے درخواست کو سیمانٹک مقصد سے درجہ بندی کرتا ہے، پھر امیدواروں کے پول کو اس مقصد سے منسلک ماڈلز تک محدود کرتا ہے۔ متانی مماثلت مشکل فلٹر۔",
         "model-preference": "جب کلائنٹ ایک مخصوص ماڈل درخواست کرتا ہے (روٹرلی/ایڈا نہیں)، تو اس ماڈل کو ایک قابل تبدیلی بونس اسکور دیتا ہے۔",
         "quota-first": "ان ماڈلز کو ترجیح دیتا ہے جن کے کنکشن میں ابھی مفت کوٹہ باقی ہے۔ ختم ہونے پر ماڈل کو بنیادی اسکور ملتا ہے یا اسے صرف آخری آپشن کے طور پر آزمایا جاتا ہے۔",
-        "decision": "فیصلہ ساز ماڈل درخواست کے لیے ہر امیدوار کو اسکور دیتا ہے۔ اگر وہ پُریقین نہ ہو یا جواب نہ دے تو پالیسی مداخلت نہیں کرتی۔"
+        "decision": "فیصلہ ساز ماڈل درخواست کے لیے ہر امیدوار کو اسکور دیتا ہے۔ اگر وہ پُریقین نہ ہو یا جواب نہ دے تو پالیسی مداخلت نہیں کرتی۔",
+        "quota-reserve": "فراہم کنندہ کے کوٹے کا آخری حصہ ترجیحی routers کے لیے محفوظ رکھتا ہے۔ ریزرو سے نیچے، دوسرے routers پہلے pay-per-use ماڈلز آزماتے ہیں اور ان کے بعد ہی کوٹے پر مبنی ماڈل؛ ماڈل کبھی خارج نہیں ہوتا اور کوئی درخواست بلاک نہیں ہوتی۔"
       },
       "selectModel": "ماڈل منتخب کریں",
       "context": {
@@ -245,8 +268,33 @@
         "scoreInvalid": "کمپیکشن اسکور 0 اور 1 کے درمیان ہونا چاہیے۔"
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "حد کے قریب (استعمال شدہ حصہ 0–1)",
+        "penalty": "حد کے قریب سزا (0–1)"
+      },
+      "windowPacing": {
+        "gain": "تیزی",
+        "nearReset": "نیچے ری سیٹ کے قریب (وقت کا حصہ 0–1)",
+        "nearResetBoost": "ری سیٹ کے قریب بوسٹ",
+        "minElapsed": "ونڈو کے آغاز کو نظر انداز کریں (وقت کا حصہ 0–0.5)",
+        "kinds": "مدنظر ونڈوز",
+        "kindsPlaceholder": "سیشن، دن، ہفتہ اور ماہ",
+        "kind": {
+          "session": "سیشن",
+          "daily": "دن",
+          "weekly": "ہفتہ",
+          "monthly": "ماہ",
+          "rolling": "رولنگ (لمبائی ونڈو کے نام میں)"
+        },
+        "errors": {
+          "invalid": "ونڈو پیسنگ کی ترتیبات درست نہیں ہیں۔",
+          "outOfRange": "{{field}} کی قدر {{min}} اور {{max}} کے درمیان ہونی چاہیے۔",
+          "notANumber": "{{field}} عدد ہونا چاہیے۔",
+          "unknownKey": "نامعلوم سیٹنگ “{{key}}”۔",
+          "invalidKind": "یہ ونڈو قسم درست نہیں ہے۔",
+          "duplicateKind": "ایک ونڈو قسم دو بار درج ہے۔",
+          "emptyKinds": "کم از کم ایک ونڈو قسم منتخب کریں۔",
+          "notAnObject": "ترتیبات ایک آبجیکٹ ہونی چاہئیں۔"
+        }
       },
       "settings": {
         "fallbackModelIds": "متبادل ماڈلز",
@@ -264,9 +312,11 @@
         "no": "نہیں",
         "mode": "موڈ",
         "modeModels": "ماڈلز",
+        "modeIntents": "نیتیں",
         "model": "ماڈل",
         "timeoutMs": "زیادہ سے زیادہ انتظار (ملی سیکنڈ)",
-        "minConfidence": "کم از کم اعتماد"
+        "minConfidence": "کم از کم اعتماد",
+        "reservePercent": "ریزرو (کوٹہ کا فیصد)"
       },
       "quotaFirst": {
         "onExhausted": "جب مفت کوٹہ ختم ہو جائے",
@@ -282,7 +332,22 @@
         "preferHint": "اس ماڈل کو بونس ملتا ہے؛ دوسری پالیسیاں پھر بھی کوئی اور ماڈل چن سکتی ہیں۔",
         "onlyHint": "صرف وہی ماڈل جواب دیتا ہے اور کوئی دوسری پالیسی نہیں چلتی؛ راؤٹر میں غیر موجود نام پر 404 ملتا ہے۔",
         "requiredSetting": "صرف کلائنٹ کا ماڈل"
-      }
+      },
+      "ambiguityMarginHint": "سب سے بہترین اور دوسرے بہترین نیت کے درمیان کم از کم فرق۔ اگر فرق چھوٹا ہو تو درجہ بندی \"غیر واضح\" ہوگی اور دونوں نیتوں کے امیدوار پولز ضم ہو جائیں گے۔",
+      "autoPlaceholder": "خودکار",
+      "confidenceThresholdHint": "کم از کم کوسائن مماثلت اسکور تاکہ درجہ بندی کو درست سمجھا جائے۔ اس سے کم ہونے پر نتیجہ \"نامعلوم\" ہوگا اور کوئی فلٹرنگ نہیں ہوگی۔",
+      "examplesCount": "مثالیں: {{n}}",
+      "includeReasonHint": "اگر فعال ہو تو routing ماڈل ہر اسکور کے لیے مختصر وضاحت شامل کرتا ہے۔ ڈیبگنگ کے لیے مفید لیکن آؤٹ پٹ ٹوکنز بڑھ جاتے ہیں۔",
+      "intentNamesHint": "نام خودبخود نارملائز کیے جاتے ہیں (جیسے \"Customer Support\" بن جائے customer_support)۔",
+      "intentsHint": "ہر نیت ان مثالوں کا مجموعہ ہے جو درخواستوں کے زمرے کی نمائندگی کرتی ہیں۔ جتنا صارف کا پیغام نیت کی مثالوں کے قریب ہوگا، اس کا اسکور اتنا ہی زیادہ ہوگا۔",
+      "maxCompletionTokensHint": "routing ماڈل کے آؤٹ پٹ ٹوکنز کو محدود کرتا ہے۔ خالی چھوڑیں تاکہ فراہم کنندہ کا ڈیفالٹ استعمال ہو۔",
+      "maxPromptCharsHint": "routing پرامپٹ کے سائز کی حد لگاتا ہے۔ صارف کی درخواست پہلے رکھی جاتی ہے (اس کا آخری حصہ، بغیر سسٹم-رِیمائنڈر بلاکس کے)؛ سسٹم پرامپٹ باقی ملتا ہے۔ کوئی حد نہ لگانے کے لیے خالی چھوڑیں۔",
+      "memoryHint": "اگر فعال کیا جائے، تو گفتگو کی تاریخ کے آخری N پیغامات routing پرامپٹ میں شامل کیے جاتے ہیں تاکہ AI router کو اضافی سیاق و سباق ملے۔",
+      "moreExamples": "{{n}} مزید دکھائیں",
+      "noExamples": "ابھی کوئی مثالیں نہیں۔ نیچے نمائندہ جملے شامل کریں۔",
+      "noPolicies": "کوئی routing پالیسی ترتیب دی گئی نہیں ہے۔",
+      "nonePlaceholder": "کوئی نہیں",
+      "thinkingHint": "اگر فعال کیا گیا اور routing ماڈل اس کی حمایت کرتا ہے، تو درست routing فیصلوں کے لیے وسیع سوچ کا استعمال کیا جاتا ہے۔ اس سے لیٹینسی نمایاں طور پر بڑھ جاتی ہے۔"
     },
     "securityRules": {
       "applyTo": "پر لاگو کریں",
@@ -321,11 +386,39 @@
       "injectionWarningBody": "ایک یا زیادہ اصول اپنی ہدایت کو باہر جانے والی درخواست کے سسٹم پروموٹ میں انجیکٹ کرتے ہیں، لہذا فراہم کنندہ کو بھیجا گیا پے لوڈ ترمیم شدہ ہے۔ کوئی اضافی ماڈل کال نہیں بنائیا جاتا اور کچھ حجب نہیں کیا جاتا؛ ماڈل خود ہدایت کو لاگو کرتا ہے۔",
       "streamingDisabledWarningTitle": "اس روٹر کے لیے سٹریمنگ غیر فعال ہے",
       "streamingDisabledWarningBody": "ایک یا زیادہ اصول ردعمل (ہدف: ردعمل یا دونوں) حجب کرنے کے لیے کنفیگر شدہ ہیں۔ مکمل ردعمل کو حجب کرنے سے پہلے معائنہ کیا جانا چاہیے، Routerly ردعمل کو مکمل طور پر کلائنٹ کو واپسی سے پہلے رکھتا ہے۔ ردعمل حجب کرنے والا اصول فعال ہوتو سٹریمنگ دستیاب نہیں ہے۔",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiMode": "موڈ",
+      "piiModeRedact": "چھپائیں",
+      "piiModeReversible": "قابلِ واپسی",
+      "piiModeRedactHint": "ملاپ کو ایک مقررہ لیبل سے بدل دیا جاتا ہے اور اسے بازیافت نہیں کیا جا سکتا۔",
+      "piiModeReversibleHint": "ملاپ کو [EMAIL_1] جیسے جگہ داروں سے بدل دیا جاتا ہے؛ آپ کو ملنے والا جواب اصل اقدار کے ساتھ ہوتا ہے۔ نقشہ سازی صرف ایک درخواست کے لیے میموری میں رہتی ہے۔ تصاویر، آڈیو، اور فائلیں اسکین نہیں کی جاتیں، اور verbatim پاس تھرو راستے درخواست کو مسترد کرتے ہیں (422)۔",
+      "invalidRegexLines": "لائن میں غلط regex: {{lines}}",
+      "policyN": "پالیسیاں {{n}}",
+      "customPatterns": "حسب ضرورت پیٹرنز (regex، ہر لائن میں ایک)",
+      "patternsLabel": "پیٹرنز (ہر لائن ایک)",
+      "piiEntity": {
+        "EMAIL": "ای میل ایڈریس",
+        "PHONE": "فون نمبر",
+        "CREDIT_CARD": "کریڈٹ کارڈ",
+        "SSN": "سوشل سیکیورٹی نمبر",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "درخواست",
+        "response": "جواب",
+        "inject": "انجیکٹ"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "سیمینٹک",
+        "topic": "موضوع",
+        "moderation": "ماڈریشن"
+      },
+      "ruleTypeDesc": {
+        "regex": "ایسے درخواستیں یا جوابات بلاک کریں جو regex پیٹرنز سے میل کھاتے ہوں۔",
+        "semantic": "ایسا مواد بلاک کریں جو دی گئی مثالوں کے معنوی اعتبار سے مشابہ ہو۔",
+        "topic": "بات چیت کو منظور شدہ موضوعات تک محدود رکھیں، جس کا تعین LLM کرے گا۔",
+        "moderation": "LLM ماڈریشن جج کے ذریعے نقصان دہ مواد کو بلاک کریں۔"
+      }
     },
     "connectionFields": {
       "azureResourceName": "Azure وسائل کا نام",
@@ -424,9 +517,11 @@
         "llm": "AI روٹنگ",
         "rateLimit": "شرح حد",
         "budgetRemaining": "باقی بجٹ",
+        "windowPacing": "ونڈو پیسنگ",
         "semanticIntent": "سیمانٹک مقصد",
         "modelPreference": "ماڈل ترجیح",
-        "quotaFirst": "پہلے کوٹہ"
+        "quotaFirst": "پہلے کوٹہ",
+        "quotaReserve": "کوٹہ ریزرو"
       },
       "systemPrompt": "سسٹم پروموٹ",
       "responseText": "ردعمل کا متن",
@@ -529,11 +624,59 @@
       "noChange": "پچھلے مرحلے سے کوئی تبدیلی نہیں",
       "changesFromPrevious": "پچھلے مرحلے سے تبدیلیاں",
       "decisionBy": "درجہ بندی: فیصلہ کرنے والا ماڈل {{model}}, اعتماد {{confidence}}%, {{ms}} ملی سیکنڈ",
+      "decisionCall": "فیصلہ کرنے والا ماڈل",
       "decisionDefault": "ڈیفالٹ الگورتھم لاگو کیا گیا: {{reason}}",
       "decisionReason": {
         "unavailable": "فیصلہ کرنے والے ماڈل نے جواب نہیں دیا ({{message}})",
         "uncertain": "فیصلہ کرنے والا ماڈل بہت غیر یقینی تھا (اعتماد {{confidence}}%)",
         "skipped": "فیصلہ ماڈل سے نہیں پوچھا گیا ({{message}})"
+      },
+      "policyDetail": {
+        "window": "ونڈو",
+        "expected": "متوقع استعمال",
+        "used": "استعمال شدہ",
+        "configInvalid": "محفوظ ترتیبات درست نہیں، ڈیفالٹس استعمال کیے گئے۔",
+        "priceUnknown": "قیمت مقرر نہیں۔",
+        "unscored": "اس پالیسی کے ذریعے اسکور نہیں ہوا۔",
+        "reason": {
+          "no_connection": "کنکشن نہیں",
+          "no_data": "کوٹا کا ڈیٹا نہیں",
+          "read_error": "کوٹا پڑھا نہیں جا سکا",
+          "no_usable_window": "موازنہ کے لیے کوئی ونڈو نہیں"
+        }
+      },
+      "decisionCode": {
+        "no_model": "کوئی فیصلہ ساز ماڈل کنفیگر نہیں",
+        "not_found": "ماڈل نہیں ملا",
+        "not_decision_model": "یہ ماڈل فیصلہ ساز ماڈل نہیں ہے",
+        "privacy_ineligible": "رازداری کی شرائط کی وجہ سے خارج",
+        "timeout": "وقت کی حد ختم",
+        "unreachable": "سروس تک رسائی ممکن نہیں",
+        "upstream_error": "فراہم کنندہ نے خرابی کے ساتھ جواب دیا",
+        "unusable_answer": "جواب استعمال نہیں ہو سکا",
+        "few_candidates": "دو سے کم امیدوار، فیصلہ کرنے کو کچھ نہیں",
+        "too_many_candidates": "{{max}} سے زیادہ امیدوار",
+        "no_signal": "کوئی پالیسی امیدواروں میں فرق نہیں کرتی"
+      },
+      "providerError": "فراہم کنندہ کا جواب",
+      "quota": {
+        "sourceMeasured": "Routerly کی طرف سے ماپا گیا",
+        "demotesTitle": "آخری پر منتقل ہونے والے ماڈلز",
+        "window": "ونڈو",
+        "noData": "کوٹہ کا کوئی ڈیٹا نہیں",
+        "reserve": "ریزرو",
+        "title": "کوٹہ ریزرو",
+        "source": "ذریعہ",
+        "extraCost": "1M ٹوکنز فی اضافی لاگت",
+        "kept": "برقرار رکھا گیا",
+        "stale": "ختم شدہ قدر",
+        "priceUnknown": "قیمت نامعلوم",
+        "remaining": "باقی",
+        "demotesBy": "کے ذریعے",
+        "sourceDeclared": "اعلان کیا گیا",
+        "demoted": "آخری پر منتقل کیا گیا",
+        "priority": "ترجیحی router",
+        "sourceHeader": "فراہم کنندہ ہیڈر"
       }
     },
     "rankingAlgorithm": {
@@ -610,6 +753,19 @@
       "value": "ہیڈر کی قدر",
       "stored": "محفوظ – برقرار رکھنے کے لیے خالی چھوڑیں",
       "add": "ہیڈر شامل کریں"
+    },
+    "notApplicable": "قابل اطلاق نہیں",
+    "quotaWindows": {
+      "unified-5h": "5 گھنٹے کا سیشن",
+      "tokens": "فی منٹ ٹوکن",
+      "weekly": "ہفتہ وار",
+      "daily": "روزانہ",
+      "session": "سیشن",
+      "requests": "فی منٹ درخواستیں",
+      "monthly": "ماہانہ",
+      "output-tokens": "فی منٹ آؤٹ پٹ ٹوکن",
+      "input-tokens": "فی منٹ ان پٹ ٹوکن",
+      "unified-7d": "ہفتہ وار (7 دن)"
     }
   },
   "profile": {
@@ -1068,9 +1224,9 @@
         "experimentsManage": "تجربات – منظم کریں",
         "traceCapture": "ٹریس مواد – فعال کریں اور حذف کریں",
         "traceRead": "ٹریس مواد – دیکھیں",
-        "mcpgwRead": "MCP servers – Read",
-        "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools",
+        "mcpgwRead": "MCP سرورز – دیکھیں",
+        "mcpgwManage": "MCP سرورز – انتظام کریں",
+        "mcpgwUse": "MCP گیٹ وے – ٹولز استعمال کریں",
         "spendGroupsRead": "خرچ کے گروپس – دیکھیں",
         "spendGroupsManage": "خرچ کے گروپس – انتظام کریں"
       },
@@ -1440,7 +1596,15 @@
       "removeConfirm": "ریپوزٹری \"{{url}}\" ہٹائیں؟",
       "channelDefault": "ریپوزیٹری کا ڈیفالٹ",
       "verifiedOf": "{{total}} میں سے {{verified}} ماڈلز کی تصدیق ہو چکی ہے۔ آخری تصدیق: {{date}}۔",
-      "verifiedNone": "{{total}} میں سے 0 ماڈلز کی تصدیق ہوئی ہے: کوئی ماڈل تجویز نہیں کیا جاتا۔"
+      "verifiedNone": "{{total}} میں سے 0 ماڈلز کی تصدیق ہوئی ہے: کوئی ماڈل تجویز نہیں کیا جاتا۔",
+      "causes": {
+        "http_error": "{{file}}: HTTP اسٹیٹس {{status}}",
+        "timeout": "{{file}}: مقررہ وقت میں جواب نہیں آیا",
+        "unreachable": "{{file}}: ہوسٹ تک رسائی نہیں ہو سکی",
+        "invalid_content": "{{file}}: درست کیٹلاگ نہیں ہے",
+        "checksum_mismatch": "{{file}}: checksum مطابقت نہیں رکھتا",
+        "no_file": "index.json: ورژن {{version}} کے لیے کوئی فائل نہیں"
+      }
     },
     "about": {
       "headings": {
@@ -1511,8 +1675,7 @@
       "users": "صارفین",
       "roles": "کردار",
       "audit": "آڈٹ لاگ",
-      "about": "بارے میں",
-      "mcpServers": "MCP servers"
+      "about": "بارے میں"
     },
     "sso": {
       "title": "سنگل سائن آن (OIDC)",
@@ -1755,7 +1918,10 @@
         "saveChanges": "تبدیلیاں محفوظ کریں",
         "createRouter": "روٹر بنائیں",
         "createOrchestrator": "آرکسٹریٹر بنائیں",
-        "createPassthrough": "Passthrough بنائیں"
+        "createPassthrough": "Passthrough بنائیں",
+        "quotaPriorityHint": "ترجیحی router کوٹہ ریزرو پالیسی کے ریزرو سے نیچے بھی کوٹے پر مبنی ماڈل استعمال کرتا رہتا ہے؛ ریزرو سے نیچے، دوسرے routers پہلے pay-per-use ماڈلز آزماتے ہیں۔ یہ صرف تب اہم ہے جب router وہ پالیسی استعمال کرے۔",
+        "quotaPriority": "کوٹے کی ترجیح",
+        "quotaPriorityToggle": "کوٹے کے لیے ترجیحی router"
       }
     },
     "orchestrator": {
@@ -1906,7 +2072,9 @@
         "saveFailed": "optimizers محفوظ کرنے میں خرابی",
         "previewFailed": "پیش نظارہ چلانے میں خرابی",
         "noProfileAvailable": "کوئی optimizer پروفائل دستیاب نہیں۔ Profiles صفحے سے ایک بنائیں۔"
-      }
+      },
+      "enable": "آپٹیمائزرز فعال کریں",
+      "offHint": "بند: کوئی آپٹیمائزر نہیں چلتا اور درخواستیں جیسی ہیں ویسی ہی بھیجی جاتی ہیں۔ محفوظ شدہ پائپ لائن اور پروفائل برقرار رہتے ہیں؛ دوبارہ استعمال کے لیے آن کریں۔"
     },
     "token": {
       "newButton": "نیا ٹوکن",
@@ -2434,7 +2602,9 @@
         "resetFilters": "فلٹرز ری سیٹ کریں"
       },
       "empty": {
-        "noMatches": "کوئی ماڈلز آپ کے فلٹرز سے مطابقت نہیں رکھتے۔"
+        "noMatches": "کوئی ماڈلز آپ کے فلٹرز سے مطابقت نہیں رکھتے۔",
+        "noneTitle": "پیش کرنے کے لیے کوئی ماڈل نہیں",
+        "noneDesc": "کیٹلاگ میں یہاں پیش کرنے کے لیے کوئی ماڈل نہیں۔ ماڈل خود شامل کریں۔"
       },
       "columns": {
         "model": "ماڈل",
@@ -2612,7 +2782,7 @@
         "timeout": "ٹائم آؤٹ",
         "timeoutHint": "(ms، اختیاری — ڈیفالٹ 60000)",
         "notSet": "سیٹ نہیں کیا گیا",
-        "decisionHint": "اس فراہم کنندہ کی قیمت شائع نہیں ہے، اس لیے فیلڈز اختیاری ہیں۔ خالی چھوڑنے پر قیمت کا سراغ نہیں رکھا جاتا: اس کی کالز کی کوئی قیمت نہیں لگتی۔",
+        "decisionHint": "خالی چھوڑنے پر قیمت کا سراغ نہیں رکھا جاتا: اس کی کالز کی کوئی قیمت نہیں لگتی۔",
         "untracked": "قیمت کا سراغ نہیں رکھا جاتا",
         "untrackedHint": "ایسے ورچوئل ماڈلز کے لیے جن کی قیمت شائع نہیں ہوتی (مثلاً OmniRoute کے عرفی نام)۔ یہ مفت (0) کے برابر نہیں ہے۔",
         "untrackedLimits": "اس ماڈل کی کالز کی کوئی قیمت نہیں لگتی اور وہ لاگت کی حدوں میں شمار نہیں ہوتیں۔ ٹوکن اور درخواست کی حدیں پھر بھی لاگو رہتی ہیں۔"
@@ -2944,8 +3114,7 @@
         "minSamples": "فی حالت کم سے کم کالیں",
         "minSamplesHint": "اس سے نیچے، میٹرکس ٹیب موازنہ کو ابھی انجام نہ دیے ہوئے نشان زد کرتا ہے۔",
         "rotation": "گھمائیں",
-        "stickyOn": "سے سٹیکی",
-        "stickyKey": "سٹیکی کی"
+        "stickyOn": "سے سٹیکی"
       },
       "variants": {
         "title": "حالات",
@@ -2957,7 +3126,14 @@
         "weightAriaLabel": "حالت {{index}} وزن",
         "weightPlaceholder": "وزن",
         "removeTitle": "حالت {{index}} ہٹائیں",
-        "add": "حالت شامل کریں"
+        "add": "حالت شامل کریں",
+        "columns": {
+          "label": "لیبل",
+          "router": "Router",
+          "weight": "وزن"
+        },
+        "empty": "ابھی کوئی ویرینٹس نہیں۔",
+        "remove": "ویرینٹ ہٹائیں"
       },
       "judge": {
         "title": "جج",
@@ -3199,7 +3375,8 @@
         "guardrail": "حفاظت",
         "judge": "جج",
         "compaction": "کمپیکشن",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "مکمل",
@@ -3249,7 +3426,8 @@
         "next": "اگلا",
         "pageOf": "صفحہ {{page}} میں {{totalPages}}",
         "totalRecords": "({{count}} کل ریکارڈز)"
-      }
+      },
+      "mcpNote": "MCP کالز کے نہ ٹوکن ہوتے ہیں نہ لاگت: مجموعے اور چارٹ صرف ماڈل کالز کے ہیں۔"
     },
     "record": {
       "back": "واپس",
@@ -3327,9 +3505,9 @@
       "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "کامیابی",
+      "error": "خرابی",
+      "blocked": "حجب شدہ",
       "timeout": "Timeout",
       "budget_exceeded": "بجٹ سے تجاوز ہو گیا"
     },
@@ -3347,7 +3525,10 @@
       "uncorrelatedHint": "یہ ایونٹ کسی ٹریس ID کے بغیر ہے، اس لیے اسے اکیلا دکھایا جاتا ہے اور کبھی بھی کسی اور درخواست کے ساتھ ضم نہیں کیا جاتا۔",
       "unknownCost": "لاگت نامعلوم",
       "noRouter": "کوئی router نہیں",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "گیٹ وے",
+      "anonymous": "گمنام",
+      "byUser": "ذاتی ٹوکن"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3382,7 +3563,8 @@
     "subtitle": "ماڈلز کو ٹیسٹ کریں، جوابات کا موازنہ کریں، اور پروموٹ پریسیٹس محفوظ کریں۔",
     "mode": {
       "single": "واحد",
-      "compare": "موازنہ کریں"
+      "compare": "موازنہ کریں",
+      "label": "دیکھنے کا طریقہ"
     },
     "token": {
       "label": "ٹوکن:",
@@ -3455,7 +3637,11 @@
       "guardrailTokensTitle": "حفاظت جج ٹوکنز",
       "stop": "رکیں",
       "inputPlaceholder": "دونوں ماڈلز کو بھیجنے کے لیے ایک ہی پیغام..."
-    }
+    },
+    "send": "بھیجیں",
+    "showKey": "کلید دکھائیں",
+    "hideKey": "کلید چھپائیں",
+    "messageLabel": "پیغام"
   },
   "help": {
     "title": "مدد اور سپورٹ",
@@ -3620,9 +3806,9 @@
       "experimentsManage": "تجربات – منظم کریں",
       "traceCapture": "ٹریس مواد – فعال اور حذف کریں",
       "traceRead": "ٹریس مواد – دیکھیں",
-      "mcpgwRead": "MCP servers – Read",
-      "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools",
+      "mcpgwRead": "MCP سرورز – دیکھیں",
+      "mcpgwManage": "MCP سرورز – انتظام کریں",
+      "mcpgwUse": "MCP گیٹ وے – ٹولز استعمال کریں",
       "spendGroupsRead": "خرچ کے گروپس – دیکھیں",
       "spendGroupsManage": "خرچ کے گروپس – انتظام کریں"
     },
@@ -3936,7 +4122,6 @@
     "intro": {
       "what": "طے کرتا ہے کہ منتخب ماڈل کو کیسے کال کیا جائے: کوشش، زیادہ سے زیادہ آؤٹ پٹ ٹوکنز اور تفصیل، درخواست کے مطابق۔"
     },
-    "tierRange": {},
     "preview": {
       "title": "پیش نظارہ",
       "tokens": "مثالی درخواست کے ان پٹ ٹوکنز",
@@ -3986,7 +4171,6 @@
     "outputThresholdUnused": "استعمال نہیں",
     "outputThresholdsHint": "اختیاری۔ یہ کلائنٹ کے مانگے گئے آؤٹ پٹ ٹوکنز (زیادہ سے زیادہ ٹوکنز) کو گنتی ہیں: ان پٹ اور آؤٹ پٹ میں سے جو درجہ زیادہ ہو وہ لاگو ہوگا۔ صرف ان پٹ ٹوکنز کو گننے کے لیے خالی چھوڑ دیں۔",
     "valuesCombined": "قدریں پالیسیوں سے یکجا کی گئیں",
-    "hint": "روٹر کو ہر درخواست کے لئے کوشش، زیادہ سے زیادہ آؤٹ پٹ ٹوکنز اور وضاحت طے کرنے دیں، اس کی اندازہ شدہ پیچیدگی کی بنیاد پر۔ ڈیفالٹ طور پر بند: جب بند ہو، اپ اسٹریم کال میں کوئی تبدیلی نہیں کی جاتی۔",
     "apply": {
       "title": "کیا لاگو کریں",
       "intro": "منتخب کریں کہ Router ہر کال پر کیا سیٹ کرے؛ باقی کو چھوا نہیں جاتا۔",
@@ -4008,7 +4192,8 @@
       "thresholds": "ٹوکن کی حدیں",
       "output": "آؤٹ پٹ ٹوکن کی حد",
       "client": "کلائنٹ کی طرف سے پہلے سے بھیجی گئی قدریں"
-    }
+    },
+    "hint": "روٹر کو ہر درخواست کے لئے کوشش، زیادہ سے زیادہ آؤٹ پٹ ٹوکنز اور وضاحت طے کرنے دیں، اس کی اندازہ شدہ پیچیدگی کی بنیاد پر۔ ڈیفالٹ طور پر بند: جب بند ہو، اپ اسٹریم کال میں کوئی تبدیلی نہیں کی جاتی۔"
   },
   "privacy": {
     "title": "رازداری",
@@ -4084,7 +4269,7 @@
       "fromProfile": "پروفائل سے",
       "fromProfileHint": "متعلقہ پروفائل \"{{label}}\" یہ شرائط شامل کرتا ہے۔ یہ روٹر کی اپنی شرائط کے ساتھ ضم ہوتے ہیں: سخت ترین ملاپ لاگو ہوتا ہے۔",
       "mergeNote": "روٹر اور اس کی متعلقہ پروفائل کی شرائط ضم کی گئی ہیں؛ سخت ترین لاگو ہوتا ہے۔",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "جو منزل ہر تقاضا پورا نہیں کرتی اسے کوئی درخواست موصول نہیں ہوتی۔ اگر کوئی منزل اہل نہیں، تو router ہر درخواست کا جواب خطا (503) کے ساتھ دیتا ہے۔ بچانے سے پہلے نیچے اہلیت چیک کریں۔"
     },
     "eligibility": {
       "title": "منزل کی اہلیت",
@@ -4112,13 +4297,13 @@
         "ranking-decision": "فیصلہ ماڈل سے درجہ بندی"
       },
       "passthrough": "جب پرائیویسی شرائط فعال ہوں تو Passthrough فارورڈ کبھی اہل نہیں ہوتا: یہ کلائنٹ کے اپنے اسناد استعمال کرتا ہے، اس لیے Routerly اس کا منصوبہ، علاقہ یا محفوظ کرنے کا دورانیہ نہیں جان سکتا۔ صرف اس روٹر کے اپنے ماڈلز اہل ہیں۔",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "ہر منزل کو اوپر دیے گئے تقاضوں کے خلاف اس کی کنکشن یا ماڈل پر ظاہر کردہ پرائیویسی دعووں کے ذریعے چیک کیا جاتا ہے۔ نامعلوم دعوے کبھی بھی تقاضوں کو پورا نہیں کرتے۔",
+      "blockingTitle": "کوئی مقصد اہل نہیں ہے۔",
+      "blocking": "ایسا محفوظ کرنے پر، router ہر درخواست کو ایک خطا (503) کے ساتھ رد کر دیتا ہے۔ نیچے مقامات پر گمشدہ دعوے ظاہر کریں، یا تقاضے نرم کریں۔",
+      "summary": "{{total}} میں سے {{eligible}} منزلیں درخواستیں وصول کرتی ہیں۔",
+      "otherExcluded": "{{count}} دیگر کردار (روٹنگ، گارڈریل، معنوی قصد) والے خارج شدہ منزل(یں) صرف وہ فنکشن کھو دیتے ہیں۔",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "دعوے ظاہر کریں"
     },
     "reason": {
       "retention_unknown": "حفاظت نامعلوم",
@@ -4173,33 +4358,32 @@
   },
   "mcpServers": {
     "title": "MCP servers",
-    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
-    "add": "Add MCP server",
-    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
-    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
-    "noPermission": "You do not have permission to see MCP servers.",
+    "add": "MCP سرور شامل کریں",
+    "empty": "ابھی تک کوئی MCP سرور نہیں۔ کلائنٹس کو اس کے ٹولز Routerly کے ذریعے استعمال کرنے دینے کے لیے ایک شامل کریں۔",
+    "readOnly": "آپ اس کو دیکھ سکتے ہیں لیکن تبدیل نہیں کر سکتے: اس کے لیے mcpgw:manage اجازت درکار ہے۔",
+    "noPermission": "آپ کو MCP سرور دیکھنے کی اجازت نہیں ہے۔",
     "edit": "Edit",
     "view": "دیکھیں",
     "delete": "Delete",
     "save": "Save",
     "saving": "Saving…",
     "close": "Close",
-    "enable": "Turn on",
-    "disable": "Turn off",
-    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
-    "toolsOn": "{{on}} of {{total}} on",
-    "notDiscovered": "Tools not discovered yet",
-    "noLimit": "No limit",
+    "enable": "چالو کریں",
+    "disable": "بند کریں",
+    "confirmDelete": "کیا آپ \"{{name}}\" MCP سرور کو ہٹانا چاہتے ہیں؟ کلائنٹس فوراً اس کے ٹولز کھو دیں گے۔",
+    "toolsOn": "{{on}} میں سے {{total}} آن",
+    "notDiscovered": "ٹولز ابھی تک تلاش نہیں کیے گئے",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Calls limit"
+      "address": "پتہ"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "مقامی"
     },
     "scope": {
       "off": "Off",
@@ -4207,33 +4391,222 @@
       "write": "Write"
     },
     "errors": {
-      "loadFailed": "Could not load the MCP servers.",
-      "saveFailed": "Could not save the MCP server.",
-      "deleteFailed": "Could not remove the MCP server.",
-      "discoverFailed": "The server could not be reached."
+      "loadFailed": "MCP سرور لوڈ نہیں ہو سکے۔",
+      "saveFailed": "MCP سرور محفوظ نہیں ہو سکا۔",
+      "deleteFailed": "MCP سرور کو ہٹایا نہیں جا سکا۔",
+      "discoverFailed": "سرور تک رسائی نہیں ہو سکی۔",
+      "mcp_stdio_unsupported_platform": "مقامی سرورز Windows پر دستیاب نہیں ہیں۔",
+      "envName": "غلط نام: حروف، ہندسے اور _، ہندسے سے شروع نہ ہو۔",
+      "headerName": "غلط نام: صرف حروف، ہندسے اور ڈیش۔"
     },
     "form": {
-      "titleNew": "Add MCP server",
+      "titleNew": "MCP سرور شامل کریں",
       "titleEdit": "MCP server: {{name}}",
       "label": "Name",
       "id": "Identifier",
-      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "idHint": "چھوٹے حروف، اعداد اور ڈیشز۔ بننے کے بعد تبدیل نہیں ہوتا؛ یہ ٹول کے نام سے پہلے آتا ہے۔",
       "url": "URL (Streamable HTTP)",
-      "allowPrivate": "Allow private network",
-      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
-      "headers": "Headers sent to the server",
-      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "timeout": "Timeout (seconds)",
-      "limits": "Calls limit",
-      "enabled": "Server on",
+      "headers": "سرور کو بھیجے جانے والے ہیڈر",
+      "headersHint": "اس کی تصدیق کے لیے۔ قدریں مرموز شدہ محفوظ کی جاتی ہیں اور دوبارہ نہیں دکھائی جاتیں؛ برقرار رکھنے کے لیے قدر کو خالی چھوڑیں۔",
+      "timeout": "ٹائم آؤٹ (سیکنڈز)",
+      "limits": "کالز کی حد",
+      "enabled": "سرور آن",
       "tools": "Tools",
-      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
-      "discover": "Discover tools",
-      "discovering": "Asking the server…",
-      "noTools": "The server offers no tools.",
-      "toolAccess": "Access to {{name}}",
-      "missingUpstream": "no longer offered by the server",
-      "back": "MCP سرورز پر واپس جائیں"
+      "toolsHint": "جب تک آپ انہیں آن نہیں کرتے، ٹولز بند ہیں۔ Write ان ٹولز کو نشان زد کرتا ہے جو کہیں اور تبدیلی کرتا ہے: اس کی کالز آڈیٹ کی جاتی ہیں۔",
+      "discover": "ٹولز تلاش کریں",
+      "discovering": "سرور سے پوچھا جا رہا ہے…",
+      "noTools": "سرور کوئی ٹول فراہم نہیں کرتا۔",
+      "toolAccess": "{{name}} تک رسائی",
+      "missingUpstream": "سرور مزید فراہم نہیں کرتا",
+      "back": "MCP سرورز پر واپس جائیں",
+      "urlHint": "ہر پتہ اجازت یافتہ ہے: LAN، localhost اور link-local۔ صرف سرور کا منتظم URL سیٹ کرتا ہے، کلائنٹ کبھی نہیں۔",
+      "noHeaders": "کوئی ہیڈرز نہیں۔",
+      "timeoutHint": "جو کال زیادہ وقت لے گی اسے منقطع کر کے بطور خرابی لاگ کیا جاتا ہے۔",
+      "maxResponse": "جواب کی حد (KB)",
+      "maxResponseHint": "سرور سے طویل جواب کو مسترد کر دیا جاتا ہے۔",
+      "test": "کنکشن کی جانچ",
+      "testing": "جانچ ہو رہی ہے...",
+      "testOk": "کنکشن کام کر رہا ہے۔ دستیاب ٹولز: {{count}}.",
+      "command": "کمانڈ",
+      "commandChanged": "کمانڈ تبدیل ہو گئی: محفوظ کریں، پھر \"ٹولز تلاش کریں\" دوبارہ چلائیں۔",
+      "envHint": "اقدار خفیہ کاری کے ساتھ محفوظ ہوتی ہیں اور دوبارہ نہیں دکھائی جاتیں؛ برقرار رکھنے کے لیے قدر خالی چھوڑیں۔",
+      "envName": "متغیر کا نام",
+      "envValue": "متغیر کی قدر",
+      "noEnv": "کوئی انوائرنمنٹ ویری ایبل نہیں۔",
+      "commandHint": "وہ پروگرام جو Routerly مشین پر چلے گا، مثلاً npx، node یا uvx۔",
+      "args": "آرگیومنٹس",
+      "argsHint": "ہر آرگومنٹ کے لیے ایک فیلڈ، بالکل ویسا ہی محفوظ جیسا لکھا گیا (خالی جگہوں اور نئی سطروں سمیت)۔ راز ماحولیاتی متغیرات میں رکھیں: آرگومنٹس نظر آتے رہتے ہیں۔",
+      "addEnv": "ویری ایبل شامل کریں",
+      "addArg": "آرگومنٹ شامل کریں",
+      "argN": "آرگومنٹ {{n}}",
+      "noArgs": "کوئی آرگومنٹ نہیں۔"
+    },
+    "fromCatalog": "کیٹلاگ سے: {{name}}",
+    "sections": {
+      "general": "عمومی",
+      "headers": "ہیڈرز",
+      "tools": "ٹولز",
+      "oauth": "OAuth سائن اِن",
+      "env": "ماحولیاتی متغیرات"
+    },
+    "catalog": {
+      "title": "کیٹلاگ",
+      "subtitle": "کسی معلوم MCP سرور سے شروع کریں، یا اپنا پتہ درج کریں۔",
+      "desc": "ایک سرور منتخب کریں: نام، پتہ، ہیڈرز اور تجویز کردہ ٹولز خود بخود بھر دیے جائیں گے۔ آپ ایک ہی اندراج کئی بار شامل کر سکتے ہیں، مثال کے طور پر مختلف keys کے ساتھ۔",
+      "verified": "تصدیق شدہ: {{date}}",
+      "custom": "کوئی اور سرور",
+      "customHint": "پتہ خود درج کریں۔",
+      "propose": "فہرست میں صرف وہ اندراج شامل ہیں جن تک رسائی ہوئی اور جن کا ٹیسٹ کیا گیا۔ کسی اور اندراج کی تجویز دینے کے لیے پروجیکٹ پر ایک ایشو کھولیں۔",
+      "applySuggested": "تجویز کردہ ٹولز فعال کریں",
+      "stdio": "مقامی کمانڈ (stdio)",
+      "stdioHint": "ایک پروگرام جسے Routerly اپنی مشین پر شروع کرتا ہے۔"
+    },
+    "intro": "وہ MCP سرورز جن کے ٹولز Routerly آپ کے کلائنٹس کو دیتا ہے",
+    "oauth": {
+      "intro": "ان سرورز کے لیے جو آپ سے ہیڈر میں کلید بھیجنے کے بجائے سائن اِن کرنے کو کہتے ہیں۔",
+      "use": "OAuth استعمال کریں",
+      "status": {
+        "not_connected": "منسلک نہیں",
+        "connected": "منسلک",
+        "reauth_required": "دوبارہ اجازت درکار ہے"
+      },
+      "authorizedBy": "{{date}} کو {{email}} نے اجازت دی",
+      "expires": "ٹوکن کی میعاد {{date}} کو ختم",
+      "sharedAccount": "ہر gateway کلائنٹ اس سرور پر اسی اکاؤنٹ سے کام کرتا ہے جس نے اسے اجازت دی۔",
+      "authorize": "اجازت دیں",
+      "reauthorize": "دوبارہ اجازت دیں",
+      "disconnect": "منقطع کریں",
+      "saveFirst": "پہلے سرور محفوظ کریں۔",
+      "confirmDisconnect": "\"{{name}}\" منقطع کریں؟ gateway کلائنٹس اس کے ٹولز کو اس وقت تک کال نہیں کر سکیں گے جب تک کوئی دوبارہ اجازت نہ دے۔",
+      "notRevoked": "یہاں سے منقطع ہو گیا، لیکن فراہم کنندہ نے منسوخی کی تصدیق نہیں کی: وہاں اپنے اکاؤنٹ سے بھی Routerly ہٹا دیں۔",
+      "connected": "سرور کو اجازت دی گئی ہے۔ اب آپ اس کے ٹولز دریافت کر سکتے ہیں۔",
+      "publicUrlWarning": "Routerly کا عوامی URL localhost کی طرف اشارہ کرتا ہے: سائن اِن کرنے کے بعد آپ کا براؤزر یہاں واپس نہیں آئے گا۔ Settings میں عوامی URL سیٹ کریں۔",
+      "clientId": "Client ID",
+      "clientIdHint": "خالی چھوڑیں: Routerly خود کو رجسٹر کرتا ہے۔",
+      "clientSecret": "کلائنٹ سیکرٹ",
+      "secretKept": "محفوظ ہو گیا: برقرار رکھنے کے لیے خالی چھوڑیں",
+      "removeSecret": "محفوظ شدہ سیکرٹ ہٹائیں",
+      "scope": "اسکوپس",
+      "scopeHint": "سرور جو اشتہار دیتا ہے اس کے لیے درخواست کرنے کے لیے خالی چھوڑیں۔",
+      "redirectUri": "ری ڈائریکٹ URI",
+      "redirectUriHint": "اسے وہاں درج کریں جہاں آپ کلائنٹ دستی طور پر بناتے ہیں۔",
+      "errors": {
+        "required": "پہلے سرور کو اجازت دیں۔",
+        "startFailed": "اجازت شروع نہیں ہو سکی۔",
+        "clientRequired": "یہ سرور کلائنٹس رجسٹر نہیں کرتا: پرووائیڈر پر OAuth کلائنٹ بنائیں اور اس کی کلائنٹ ID ایڈوانسڈ سیٹنگز میں درج کریں۔",
+        "state_invalid": "یہ اجازت کی کوشش نامعلوم یا میعاد ختم ہے۔ دوبارہ شروع کریں۔",
+        "access_denied": "اجازت مسترد کر دی گئی۔",
+        "forbidden": "آپ کو اب MCP سرورز کی اجازت دینے کی اجازت نہیں ہے۔",
+        "server_not_found": "اس دوران سرور ہٹا دیا گیا یا بدل دیا گیا۔ دوبارہ شروع کریں۔",
+        "exchange_failed": "پرووائیڈر نے اجازت سے انکار کر دیا۔ دوبارہ شروع کریں۔",
+        "discoveryFailed": "اس سرور کا OAuth سائن اِن نہیں ملا۔ URL اور یہ کہ سرور قابلِ رسائی ہے اور OAuth استعمال کرتا ہے، جانچیں۔"
+      },
+      "dropped": "سرور کی ترتیبات بدلنے کی وجہ سے اجازت ہٹا دی گئی۔ دوبارہ اجازت دیں۔"
+    },
+    "security": {
+      "stdioRisk": "یہ سرور ایک پروگرام ہے جو Routerly مشین پر سروس والے صارف کے طور پر ہی چلتا ہے: وہ سب کچھ پڑھ اور بدل سکتا ہے جو وہ صارف کر سکتا ہے۔"
+    }
+  },
+  "mcpGateway": {
+    "title": "MCP گیٹ وے",
+    "tabs": {
+      "gateways": "Server",
+      "servers": "MCP خدمات"
+    },
+    "columns": {
+      "name": "گیٹ وے",
+      "endpoint": "اینڈپوائنٹ",
+      "access": "رسائی",
+      "state": "حالت",
+      "exposes": "نمائش کرتا ہے",
+      "secrets": "سیکرٹس"
+    },
+    "access": {
+      "secrets": "سیکرٹس کے ساتھ",
+      "open": "کھلا",
+      "desc": "کون اس گیٹ وے کو کال کر سکتا ہے۔ سیکرٹس MCP کلائنٹس کے لیے اسناد ہیں، جو صارفین کے ذاتی ٹوکنز سے الگ ہیں۔",
+      "secretsHint": "کلائنٹس کو گیٹ وے میں سے ایک سیکرٹ بھیجنا ہوگا۔ mcpgw:use اجازت کے ساتھ ذاتی ٹوکن بھی کام کرے گا۔",
+      "openWarning": "کھلا رسائی: جو بھی اس اینڈپوائنٹ تک پہنچ سکتا ہے وہ بغیر کسی اسناد کے نمائش شدہ ٹولز کو کال کر سکتا ہے۔ کالیں بطور گمنام ریکارڈ ہوتی ہیں۔ آپ کے LAN یا localhost کے سرور اس کے ذریعے قابل رسائی ہو سکتے ہیں۔",
+      "confirmOpen": "کیا اس گیٹ وے کو کھلا بنائیں؟ جو بھی اینڈپوائنٹ تک پہنچ سکے وہ بغیر اسناد کے نمائش شدہ ٹولز کو کال کر سکے گا، اور کالیں بطور گمنام ریکارڈ ہوں گی۔",
+      "confirmOpenButton": "اسے کھلا کریں"
+    },
+    "gateways": {
+      "intro": "آپ کے کلائنٹس کو MCP ٹولز دینے والے اینڈ پوائنٹس",
+      "add": "گیٹ وے شامل کریں",
+      "empty": "ابھی کوئی گیٹ وے نہیں۔ ایک منسلک سرور شامل کریں، پھر اس کے ٹولز MCP کلائنٹس کو پیش کرنے کے لیے گیٹ وے بنائیں۔",
+      "exposesCount": "ٹولز: {{tools}} · سرورز: {{servers}}",
+      "noSecretsNeeded": "ضرورت نہیں",
+      "confirmDelete": "گیٹ وے \"{{name}}\" کو ہٹائیں؟ اس کے سیکرٹس فوری طور پر کام کرنا بند کر دیں گے۔"
+    },
+    "sections": {
+      "general": "عمومی",
+      "access": "رسائی",
+      "exposure": "دکھائے گئے ٹولز",
+      "secrets": "خفیہ",
+      "connect": "کلائنٹ جوڑیں"
+    },
+    "form": {
+      "back": "MCP Gateway پر واپس جائیں",
+      "titleNew": "گیٹ وے شامل کریں",
+      "titleEdit": "گیٹ وے: {{name}}",
+      "subtitle": "وہ اینڈپوائنٹ جس سے کلائنٹس جڑتے ہیں، اور جو ٹولز یہ پیش کرتا ہے۔",
+      "idHint": "چھوٹے حروف، اعداد اور ڈیش۔ بننے کے بعد تبدیل نہیں ہوگا؛ یہ اینڈپوائنٹ کے پتے کا حصہ ہے۔",
+      "enabled": "گیٹ وے فعال",
+      "exposureDesc": "اس گیٹ وے کے لیے دستیاب ٹولز منتخب کریں۔ صرف وہ ٹولز منتخب کیے جا سکتے ہیں جو سرور پر آن ہوں؛ اگر بعد میں سرور کوئی ٹول بند کر دے تو وہ گیٹ وے سے غائب ہو جائے گا۔",
+      "noServers": "ابھی کوئی منسلک سرور نہیں۔",
+      "toolOff": "سرور پر بند"
+    },
+    "secrets": {
+      "add": "راز شامل کریں",
+      "desc": "ہر کلائنٹ کو اس کا اپنا راز ملتا ہے۔ یہ صرف ایک بار دکھایا جاتا ہے، صرف ہیش کے طور پر محفوظ ہوتا ہے، اور اسے الگ سے منسوخ کیا جا سکتا ہے: اس کے بعد جو بھی درخواست اسی راز کے ساتھ آئے، مسترد کر دی جائے گی۔",
+      "openNote": "یہ گیٹ وے کھلا ہے: راز درکار نہیں۔ موجودہ راز پھر بھی کال لاگ میں ان کے کالرز کی شناخت کرتے ہیں۔",
+      "empty": "کوئی راز موجود نہیں۔ بغیر راز کے کلائنٹس اس گیٹ وے کو کال نہیں کر سکتے۔",
+      "name": "نام",
+      "value": "قدر",
+      "created": "تخلیق شدہ",
+      "expires": "میعاد ختم",
+      "lastUsed": "آخری استعمال",
+      "never": "کبھی نہیں",
+      "neverUsed": "کبھی استعمال نہیں ہوا",
+      "expired": "ختم شدہ",
+      "expiresIn": "{{days}} دن باقی",
+      "scoped": "محدود ({{count}})",
+      "wholeGateway": "پورا گیٹ وے",
+      "revoke": "منسوخ کریں",
+      "confirmRevoke": "کیا راز \"{{name}}\" منسوخ کیا جائے؟ جو کلائنٹس اس کا استعمال کر رہے ہیں اُن کی اگلی درخواست پر انکار کر دیا جائے گا۔",
+      "back": "گیٹ وے پر واپس جائیں",
+      "newTitle": "راز شامل کریں",
+      "newSubtitle": "گیٹ وے \"{{name}}\" کے لیے ایک MCP کلائنٹ کی سند۔",
+      "namePlaceholder": "مثلاً Claude Desktop of Anna",
+      "nameHint": "کال لاگ میں کلائنٹ کا نام بتاتا ہے۔ یہ منفرد ہونا ضروری نہیں۔",
+      "expiryHint": "کبھی ختم نہ ہونے والا راز چاہیں تو خالی چھوڑیں۔",
+      "narrow": "اس راز کو کچھ ٹولز تک محدود کریں",
+      "noTools": "گیٹ وے ابھی کوئی ٹول پیش نہیں کرتا۔",
+      "limitsHint": "صرف اسی راز کے لیے شمار کیا جاتا ہے.",
+      "create": "راز بنائیں",
+      "shownOnce": "اب راز کی کاپی کریں۔ اسے دوبارہ نہیں دکھایا جائے گا: صرف ایک ہیش محفوظ کیا جاتا ہے، اس لیے کھو جانے والا راز تبدیل کرنا پڑے گا۔",
+      "done": "ہو گیا",
+      "scopeColumn": "دائرہ کار",
+      "limitsColumn": "حدود (استعمال شدہ)",
+      "noLimits": "کوئی حد نہیں",
+      "edit": "ترمیم کریں",
+      "editTitle": "سیکرٹ: {{name}}",
+      "editSubtitle": "گیٹ وے \"{{name}}\" کی اسناد {{snippet}}…۔ اس کی قدر دکھائی یا تبدیل نہیں کی جا سکتی۔",
+      "notFound": "سیکرٹ نہیں ملا۔"
+    },
+    "connect": {
+      "desc": "MCP کلائنٹ کو اینڈپوائنٹ کی طرف اشارہ کریں اور راز کو Authorization ہیڈر میں بھیجیں۔ پہلے اسے مثال سرور کے ساتھ آزمائیں (رہنما دیکھیں).",
+      "endpoint": "اینڈپوائنٹ",
+      "config": "کلائنٹ کی تشکیل",
+      "configHint": "ان کلائنٹس کے لیے جو ہیڈرز کے ساتھ دور دراز سرور لیتے ہیں (Cursor، Claude Desktop (mcp-remote کے ذریعے) اور دیگر).",
+      "curl": "curl کے ساتھ فوری ٹیسٹ",
+      "placeholder": "<آپ کا راز>"
+    },
+    "errors": {
+      "loadFailed": "MCP گیٹ ویز لوڈ نہیں ہو سکیں۔",
+      "saveFailed": "MCP گیٹ وے کو محفوظ نہیں کیا جا سکا۔",
+      "deleteFailed": "MCP گیٹ وے کو ہٹایا نہیں جا سکا۔",
+      "revokeFailed": "راز منسوخ نہیں کیا جا سکا۔"
     }
   },
   "spendGroups": {
@@ -4252,8 +4625,6 @@
       },
       "noRouters": "کوئی روٹر نہیں",
       "noLimits": "کوئی حد نہیں: یہ گروپ کچھ بھی نہیں روکتا",
-      "used": "استعمال شدہ: {{used}}",
-      "reached": "حد پوری ہو گئی",
       "edit": "ترمیم کریں",
       "delete": "حذف کریں",
       "deleteConfirm": "خرچ گروپ \"{{name}}\" حذف کریں؟ اس کے روٹرز اب اس سے محدود نہیں رہیں گے۔",
@@ -4296,10 +4667,6 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "کیٹلاگ میں صرف تصدیق شدہ ماڈلز درج ہیں: ایک حقیقی کال کا جواب ملا، ماڈل کی قسم کی تصدیق ہوئی اور قیمتیں فراہم کنندہ کی سرکاری قیمت فہرست پر جانچی گئیں۔ آخری تصدیق: {{date}}۔",
-    "noVerified": "کیٹلاگ میں {{provider}} کے لیے ابھی کوئی تصدیق شدہ ماڈل نہیں ہے، اس لیے وہ کوئی ماڈل تجویز نہیں کرتا۔ ماڈلز اس فہرست سے شامل کریں جو فراہم کنندہ خود پیش کرتا ہے۔",
-    "noneVerified": "اس کیٹلاگ میں کوئی تصدیق شدہ ماڈل نہیں ہے: کوئی ماڈل تجویز نہیں کیا جاتا۔ پھر بھی فراہم کنندہ کی اپنی پیش کردہ فہرست سے ماڈلز شامل کیے جا سکتے ہیں۔",
-    "propose": "ماڈل تجویز کریں",
     "syncNotVerified": "کیٹلاگ کے {{count}} ماڈلز کی تصدیق نہیں ہوئی اور انہیں تجویز نہیں کیا گیا۔"
   },
   "apiErrors": {

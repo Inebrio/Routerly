@@ -5,7 +5,8 @@ import { Outlet } from 'react-router-dom';
 import { SectionTabs } from '../components/SectionTabs';
 import { getSettings, updateSettings, getSystemInfo, checkForUpdates, triggerUpdate, getAvailableReleases, refreshCatalog, getCatalogStatus, probeRepo, getPermissionStatus, fixPermissions } from '../api';
 import { deleteTraceContent } from '../api';
-import { isValidUpdateChannel } from '@routerly/shared';
+import { CATALOG_ERROR_CODES, isValidUpdateChannel } from '@routerly/shared';
+import type { CatalogErrorCause } from '@routerly/shared';
 import type { ApiError, Settings, SystemInfo, UpdateInfo, AvailableReleases, ProviderRepo, RepoStatus, UsageRetentionConfig, PermissionCheckStatus } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { SearchableSelect } from '../components/SearchableSelect';
@@ -444,6 +445,16 @@ export function SettingsCatalogTab() {
   const [editError, setEditError] = useState('');
   const [confirmRemoveIdx, setConfirmRemoveIdx] = useState<number | null>(null);
 
+  // Causes are translated by code; the English text of the server is for logs and the CLI only.
+  const causesText = (causes?: CatalogErrorCause[]) => {
+    if (!causes?.length) return t('settings.catalog.errors.unreachable');
+    return causes
+      .map(c => (CATALOG_ERROR_CODES as readonly string[]).includes(c.code)
+        ? t(`settings.catalog.causes.${c.code}`, { file: c.file, status: c.status, version: c.version })
+        : t('settings.catalog.errors.unreachable'))
+      .join('; ');
+  };
+
   useEffect(() => {
     if (!canRead) { setLoading(false); return; }
     Promise.all([
@@ -482,7 +493,7 @@ export function SettingsCatalogTab() {
     try {
       const probe = await probeRepo(url);
       if (!probe.ok) {
-        setAddError(probe.error ?? t('settings.catalog.errors.unreachable'));
+        setAddError(causesText(probe.errorCauses));
         return;
       }
     } catch {
@@ -671,8 +682,7 @@ export function SettingsCatalogTab() {
                   {/* Last checked */}
                   <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{fmtDate(st?.lastChecked ?? null)}</span>
                   {/* Status */}
-                  <span style={{ fontSize: '0.75rem', color: st?.error ? '#ef4444' : repo.enabled ? '#22c55e' : 'var(--text-muted)' }}
-                    title={st?.error ?? ''}>
+                  <span style={{ fontSize: '0.75rem', color: st?.error ? '#ef4444' : repo.enabled ? '#22c55e' : 'var(--text-muted)' }}>
                     {st?.error ? t('settings.catalog.status.error') : repo.enabled ? t('settings.catalog.status.active') : t('settings.catalog.status.disabled')}
                   </span>
                   {/* Actions */}
@@ -683,6 +693,11 @@ export function SettingsCatalogTab() {
                       <Trash2 size={14} />
                     </button>
                   </div>
+                </div>
+              )}
+              {editIdx !== idx && st?.error && (
+                <div style={{ padding: '0 14px 8px 52px', fontSize: '0.72rem', color: 'var(--danger)' }}>
+                  {causesText(st.errorCauses)}
                 </div>
               )}
               {editIdx !== idx && st?.totalModels !== undefined && (
@@ -1258,7 +1273,6 @@ const TABS = [
   { path: 'security',      labelKey: 'settings.tabs.security' },
   { path: 'notifications', labelKey: 'settings.tabs.notifications' },
   { path: 'integrations',  labelKey: 'settings.tabs.integrations' },
-  { path: 'mcp-servers',   labelKey: 'settings.tabs.mcpServers' },
   { path: 'catalog',       labelKey: 'settings.tabs.catalog' },
   { path: 'users',         labelKey: 'settings.tabs.users' },
   { path: 'roles',         labelKey: 'settings.tabs.roles' },

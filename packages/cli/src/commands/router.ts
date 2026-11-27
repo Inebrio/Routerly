@@ -4,7 +4,7 @@ import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
 import { addRankingDecisionOptions, rankingDecisionBody, type RankingDecisionOpts } from '../lib/ranking-decision.js';
 import type { RankingDecisionConfig } from '@routerly/shared';
-import { ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, RANKING_DECISION_MIN_CONFIDENCE, DEFAULT_ROUTER_TIMEOUT_MS, isModelRoutable, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, REWRITE_INTENSITIES, REWRITE_DEFAULTS } from '@routerly/shared';
+import { ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, RANKING_DECISION_MIN_CONFIDENCE, DEFAULT_ROUTER_TIMEOUT_MS, isModelRoutable, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, REWRITE_INTENSITIES, REWRITE_DEFAULTS, windowPacingConfigIssues } from '@routerly/shared';
 import { formatPolicyConfig, formatProfileRef, policyLines } from '../lib/policies.js';
 import { readCallConfigArg, parseCallPolicies, applyPolicyModes, printCallConfig, callConfigWarningLines, previewCallConfigText, previewCallConfig, CALL_CONFIG_EXPLANATION } from '../lib/call-config.js';
 import { readPrivacyArg, formatRequirements, printPrivacyDiagnostics } from '../lib/privacy.js';
@@ -390,6 +390,9 @@ Examples:
   policyCmd.command('enable <router> <type>')
     .description('Enable a routing policy (adds it if not present)')
     .addHelpText('after', `
+window-pacing config (all optional, defaults in brackets): kinds [session,daily,weekly,monthly; rolling only with a length in the key], gain 0.1-10 [1],
+  nearReset 0-1 share of the window [0.2], nearResetBoost 1-5 [1.5], minElapsed 0-0.5 share of the window [0.05]. Unknown keys are rejected.
+
 Policy types: ${ROUTING_POLICY_TYPES.join(', ')}
 Orchestrator routers only support: health, rate-limit, fairness, performance, budget-remaining — the others pick among a router's own models, which an orchestrator has none of.
 
@@ -397,10 +400,13 @@ Examples:
   routerly router routing policy enable my-api health
   routerly router routing policy enable my-api llm --config '{"memoryCount":3}'
   routerly router routing policy enable my-api decision --config '{"mode":"models","model":"typesafe/jev-latest","fallbackModelIds":["typesafe-backup/jev-latest"],"minConfidence":0.6,"timeoutMs":4000}'
+  routerly router routing policy enable my-api decision --config '{"mode":"intents","model":"typesafe/jev-latest","intents":{"customer support":{"examples":["I want a refund"],"candidate_models":["openai/gpt-4o","openai/gpt-4o-mini"]},"development":{"examples":["fix this function"],"candidate_models":["openai/gpt-4o"]}}}'
   routerly router routing policy enable my-api model-preference --config '{"bonus":0.8}'
   routerly router routing policy enable my-api model-preference --config '{"required":true}'
   routerly router routing policy enable my-api quota-first --config '{"onExhausted":"last-resort","baseScore":0.5}'
+  routerly router routing policy enable my-api quota-reserve --config '{"reservePercent":20}'   # priority routers: routerly router edit <router> --quota-priority
   routerly router routing policy enable my-api budget-remaining --config '{"nearLimit":0.8,"penalty":0.5}'
+  routerly router routing policy enable my-api window-pacing --config '{"gain":1,"nearReset":0.2,"nearResetBoost":1.5,"kinds":["session","weekly"]}'
   routerly router routing policy enable my-api context --config '{"allowCompaction":true,"feasibilityRatio":2,"compactScore":0.8}'
   routerly router routing policy enable my-api semantic-intent --config '{"embedding_provider":"openai","embedding_model":"text-embedding-3-small","absolute_threshold":0.60,"ambiguity_threshold":0.08,"intents":{"coding":{"examples":["write a python function"],"candidate_models":["qwen-coder"]}}}'
 `)
@@ -419,6 +425,14 @@ Examples:
         if (opts.config) {
           try { parsedConfig = JSON.parse(opts.config); } catch {
             console.error(chalk.red('Invalid JSON in --config'));
+            process.exit(1);
+          }
+        }
+        // Same rule as the API (shared validator), checked before the PUT: same text, exit 1.
+        if (type === 'window-pacing' && parsedConfig !== undefined) {
+          const issues = windowPacingConfigIssues(parsedConfig);
+          if (issues.length > 0) {
+            console.error(chalk.red(`Error: Invalid policy config: ${issues.map(i => `${i.path ? `config.${i.path}` : 'config'}: ${i.message}`).join('; ')}`));
             process.exit(1);
           }
         }
@@ -2030,6 +2044,17 @@ Examples:
 }
 
 
+/** A flag with its `--no-` twin is a contradiction, not "last one wins" (`--quota-priority` and `--no-quota-priority`). */
+function rejectBothFlags(command: Command, on: string, off: string): void {
+  let root = command;
+  while (root.parent) root = root.parent;
+  const args = (root as unknown as { rawArgs?: string[] }).rawArgs ?? [];
+  if (args.includes(on) && args.includes(off)) {
+    console.error(chalk.red(`${on} and ${off} cannot be used together.`));
+    process.exit(1);
+  }
+}
+
 export function makeRouterCommand(): Command {
   const cmd = new Command('router').description('Manage Routerly routers');
 
@@ -2104,6 +2129,8 @@ Examples:
         if (slowWarn) console.log(chalk.yellow(`  ${slowWarn}`));
         console.log(chalk.gray(`  Traces:  `) + (router.traceContent ? 'metadata + content' : 'metadata only'));
         console.log(chalk.gray(`  Moderation fallback: `) + (router.moderationFallback ? 'on' : 'off'));
+        console.log(chalk.gray(`  Quota priority: `) + (router.quotaPriority ? 'yes (keeps using quota-based models below the reserve of the quota-reserve policy)' : 'no'));
+        console.log(chalk.gray(`  Optimizers: `) + (router.optimizersEnabled === true ? 'on' : 'off (no optimizer runs; change with router edit --optimizers)'));
         console.log(chalk.gray(`  Same model during tool use: `) + (router.keepModelInToolLoop ? 'on (all rounds go to the model chosen at the first)' : 'off (every round is routed again)'));
         console.log(chalk.gray(`  Notify:  `) + (router.notifications?.channels.length ? router.notifications.channels.join(', ') : chalk.gray('(global channels only)')));
 
@@ -2225,10 +2252,13 @@ Units:    second | minute | hour | day | week | month
     .option('--auto-routing', 'Enable auto-routing (default: true)')
     .option('--no-auto-routing', 'Disable auto-routing')
     .option('--kind <kind>', 'Router kind: router | orchestrator | passthrough (default: router). Budgets/limits do not apply to passthrough.')
+    .option('--quota-priority', 'Priority router for the quota-reserve policy: keeps using a quota-based model below the reserve threshold (kind router only)')
+    .option('--no-quota-priority', 'Not a priority router (default)')
     .option('--candidate <routerId>', 'Candidate router for an orchestrator (repeatable); order of repetition sets priority', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     .option('--candidate-limit <spec>', 'Usage limit for a candidate router (repeatable); see below for spec format', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
-    .action(async (opts: { name: string; timeout?: string; routingModel?: string; autoRouting?: boolean; kind?: string; candidate: string[]; candidateLimit: string[] }) => {
+    .action(async (opts: { name: string; timeout?: string; routingModel?: string; autoRouting?: boolean; quotaPriority?: boolean; kind?: string; candidate: string[]; candidateLimit: string[] }, command: Command) => {
       try {
+        rejectBothFlags(command, '--quota-priority', '--no-quota-priority');
         const body: Record<string, unknown> = {
           name: opts.name,
           timeoutMs: opts.timeout !== undefined ? parseTimeoutOption(opts.timeout) : DEFAULT_ROUTER_TIMEOUT_MS,
@@ -2236,6 +2266,7 @@ Units:    second | minute | hour | day | week | month
           models: [],
         };
         if (opts.routingModel) body.routingModelId = opts.routingModel;
+        if (opts.quotaPriority !== undefined) body.quotaPriority = opts.quotaPriority;
         if (opts.kind !== undefined) body.kind = parseKindOption(opts.kind);
         if (opts.candidate.length) body.candidates = opts.candidate.map(parseCandidateSpec);
         if (opts.candidateLimit.length) {
@@ -2284,7 +2315,7 @@ Units:    second | minute | hour | day | week | month
 
   // ── router edit ─────────────────────────────────────────────────────────────
   cmd.command('edit <router>')
-    .description('Edit router name, timeout, trace content capture, moderation fallback or model keeping during tool use')
+    .description('Edit router name, timeout, trace content capture, moderation fallback, model keeping during tool use or the optimizers switch')
     .addHelpText('after', `
 Examples:
   routerly router edit my-api --name "My Production API"
@@ -2294,8 +2325,12 @@ Examples:
   routerly router edit my-api --no-trace-content
   routerly router edit my-api --moderation-fallback
   routerly router edit my-api --no-moderation-fallback
+  routerly router edit my-api --quota-priority
+  routerly router edit my-api --no-quota-priority
   routerly router edit my-api --keep-model-in-tool-loop
   routerly router edit my-api --no-keep-model-in-tool-loop
+  routerly router edit my-api --optimizers
+  routerly router edit my-api --no-optimizers
 
   # Replace an orchestrator's candidates, in priority order (first = highest priority)
   routerly router edit my-api --candidate <router-id-1> --candidate <router-id-2>
@@ -2322,6 +2357,10 @@ Units:    second | minute | hour | day | week | month
     .option('--no-trace-content', 'Record metadata only, no prompts or answers')
     .option('--moderation-fallback', 'When a provider refuses a request for content-policy reasons, try another model of the router on a different provider (at most two)')
     .option('--no-moderation-fallback', 'Return the original moderation refusal to the client (default)')
+    .option('--quota-priority', 'Priority router for the quota-reserve policy: keeps using a quota-based model below the reserve threshold, while the other routers try pay-per-use models first (kind router only)')
+    .option('--no-quota-priority', 'Not a priority router: below the threshold the quota-based model goes last (default)')
+    .option('--optimizers', 'Run the optimizer pipeline on this router (off by default; the saved optimizer configuration is kept either way)')
+    .option('--no-optimizers', 'Run no optimizer on this router; the saved optimizer configuration is kept')
     .option('--keep-model-in-tool-loop', 'Send every round of a tool-use exchange (the client sends back a tool result and asks again) to the model chosen at the first round, without routing again')
     .option('--no-keep-model-in-tool-loop', 'Route every round of a tool-use exchange again; the model may change between rounds (default)')
     .option('--notification-channel <idOrName>', 'Also send this router\'s events to a notification channel (repeatable); replaces the existing override', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
@@ -2330,13 +2369,17 @@ Units:    second | minute | hour | day | week | month
     .option('--candidate-limit <spec>', 'Usage limit for a candidate router (repeatable); requires --candidate; see below for spec format', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     // --trace-content declared before --no-trace-content, so an untouched flag stays
     // undefined and leaves the stored value alone.
-    .action(async (nameOrId: string, opts: { name?: string; timeout?: string; traceContent?: boolean; moderationFallback?: boolean; keepModelInToolLoop?: boolean; notificationChannel: string[]; notificationChannels?: boolean; candidate: string[]; candidateLimit: string[] }) => {
+    .action(async (nameOrId: string, opts: { name?: string; timeout?: string; traceContent?: boolean; moderationFallback?: boolean; quotaPriority?: boolean; keepModelInToolLoop?: boolean; optimizers?: boolean; notificationChannel: string[]; notificationChannels?: boolean; candidate: string[]; candidateLimit: string[] }, command: Command) => {
       const traceContent = opts.traceContent;
       const moderationFallback = opts.moderationFallback;
+      rejectBothFlags(command, '--quota-priority', '--no-quota-priority');
+      rejectBothFlags(command, '--optimizers', '--no-optimizers');
+      const quotaPriority = opts.quotaPriority;
       const keepModelInToolLoop = opts.keepModelInToolLoop;
+      const optimizersEnabled = opts.optimizers;
       const clearChannels = opts.notificationChannels === false;
-      if (!opts.name && opts.timeout === undefined && traceContent === undefined && moderationFallback === undefined && keepModelInToolLoop === undefined && !opts.candidate.length && !opts.candidateLimit.length && !opts.notificationChannel.length && !clearChannels) {
-        console.error(chalk.red('Provide at least --name, --timeout, --trace-content, --moderation-fallback, --keep-model-in-tool-loop or --candidate (or --candidate-limit, --notification-channel, --no-notification-channels).'));
+      if (!opts.name && opts.timeout === undefined && traceContent === undefined && moderationFallback === undefined && quotaPriority === undefined && keepModelInToolLoop === undefined && optimizersEnabled === undefined && !opts.candidate.length && !opts.candidateLimit.length && !opts.notificationChannel.length && !clearChannels) {
+        console.error(chalk.red('Provide at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --keep-model-in-tool-loop, --optimizers / --no-optimizers or --candidate (or --candidate-limit, --notification-channel, --no-notification-channels).'));
         process.exit(1);
       }
       try {
@@ -2374,7 +2417,9 @@ Units:    second | minute | hour | day | week | month
           models: router.models,
           ...(traceContent !== undefined ? { traceContent } : {}),
           ...(moderationFallback !== undefined ? { moderationFallback } : {}),
+          ...(quotaPriority !== undefined ? { quotaPriority } : {}),
           ...(keepModelInToolLoop !== undefined ? { keepModelInToolLoop } : {}),
+          ...(optimizersEnabled !== undefined ? { optimizersEnabled } : {}),
           ...(notifications !== undefined ? { notifications } : {}),
           ...(candidates !== undefined ? { candidates } : {}),
         });

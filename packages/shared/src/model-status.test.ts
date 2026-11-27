@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isModelRoutable, modelStatus } from './types/config.js';
+import { isEmbeddingModel, isModelRoutable, modelStatus } from './types/config.js';
 
 describe('modelStatus / isModelRoutable', () => {
   it.each([
@@ -14,5 +14,13 @@ describe('modelStatus / isModelRoutable', () => {
   ])('%j is %s, routable only when enabled', (model, status) => {
     expect(modelStatus(model)).toBe(status);
     expect(isModelRoutable(model)).toBe(status === 'enabled');
+  });
+});
+
+describe('isEmbeddingModel (ROUT-899)', () => {
+  it('reads the flag routing reads, nothing else', () => {
+    expect(isEmbeddingModel({ capabilities: { embedding: true } })).toBe(true);
+    expect(isEmbeddingModel({ capabilities: {} })).toBe(false);
+    expect(isEmbeddingModel(undefined)).toBe(false);
   });
 });

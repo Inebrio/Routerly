@@ -2,7 +2,7 @@ import { DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, type RankingAlgorithmId,
 import type { CandidateModel } from '../policies/types.js';
 import { SELECTOR_MAP, argmaxSelector } from '../selectors/index.js';
 import type { ScoredCandidate, SelectorContext } from '../selectors/index.js';
-import { rankWithDecisionModel, type DecisionRankEnv, type DecisionRankOutcome } from './decision-model.js';
+import { rankWithDecisionModel, type DecisionRankEnv, type DecisionRankOutcome, type RankingDecisionCode } from './decision-model.js';
 
 export interface RankingInput {
   scoringCandidates: CandidateModel[];
@@ -31,6 +31,10 @@ export interface RankingDecisionTrace {
   defaultApplied: boolean;
   /** Why the default ranked: the decision model gave no answer ('unavailable') or was too unsure ('uncertain'). */
   reason?: 'unavailable' | 'uncertain' | 'skipped';
+  /** The cause as a code the dashboard translates; `message` keeps the raw words for logs and the API. */
+  code?: RankingDecisionCode;
+  /** Most candidates the decision model ranks, with code 'too_many_candidates'. */
+  max?: number;
   message?: string;
   attempts: DecisionRankOutcome['attempts'];
   latencyMs: number;
@@ -114,7 +118,7 @@ const decisionModelRanking: RankingFn = async input => {
   const { scoringCandidates, successfulResults, selector, selectorCtx, decision, env } = input;
   const fallback = (d: Omit<RankingDecisionTrace, 'defaultApplied'> & { reason: 'unavailable' | 'uncertain' | 'skipped' }): RankingOutput =>
     ({ ...defaultRankingSync(input), decision: { ...d, defaultApplied: true } });
-  if (!decision || !env) return fallback({ reason: 'unavailable', message: 'no decision model configured', attempts: [], latencyMs: 0 });
+  if (!decision || !env) return fallback({ reason: 'unavailable', code: 'no_model', message: 'no decision model configured', attempts: [], latencyMs: 0 });
 
   // Same abstention as the default: a policy that gives every candidate one score has no preference, and shown to
   // the decision model it only drowns the policies that do (jev-latest then ranked on its own idea of the models).
@@ -122,10 +126,14 @@ const decisionModelRanking: RankingFn = async input => {
   const informative = successfulResults.filter(r => !abstained.includes(r.type));
   const items = scoringCandidates.map(c => ({
     id: c.model.id,
-    signals: informative.map(r => ({ name: r.type, weight: r.weight, value: r.routing.find(x => x.model === c.model.id)?.point ?? 0.5 })),
+    // A policy with no entry for this candidate (no data) gives no signal: it is not turned into "fair".
+    signals: informative.flatMap(r => {
+      const e = r.routing.find(x => x.model === c.model.id);
+      return e ? [{ name: r.type, weight: r.weight, value: e.point }] : [];
+    }),
   }));
   const out = await rankWithDecisionModel(items, decision, env);
-  if (!out.ok) return fallback({ reason: out.reason, message: out.message, ...(out.confidence !== undefined ? { confidence: out.confidence } : {}), attempts: out.attempts, latencyMs: out.latencyMs });
+  if (!out.ok) return fallback({ reason: out.reason, ...(out.code ? { code: out.code } : {}), ...(out.max !== undefined ? { max: out.max } : {}), message: out.message, ...(out.confidence !== undefined ? { confidence: out.confidence } : {}), attempts: out.attempts, latencyMs: out.latencyMs });
 
   const scored: ScoredCandidate[] = scoringCandidates.map(c => ({
     model: c.model.id,

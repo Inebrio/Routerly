@@ -46,7 +46,7 @@ If it worked, a [star on GitHub](https://github.com/Inebrio/Routerly) helps othe
 
 ## Three recipes
 
-Each recipe is a set of policies on one router. Policies are combined into one ranking; the highest score answers. All twelve are described in [Routing](docs/concepts/routing.md).
+Each recipe is a set of policies on one router. Policies are combined into one ranking; the highest score answers. All thirteen are described in [Routing](docs/concepts/routing.md).
 
 **Cost.** Cheapest model that is healthy.
 ```bash
@@ -142,15 +142,15 @@ Verified on 2026-11-11 against each project's public documentation (links in the
 | License | AGPL-3.0 | MIT, plus paid Enterprise features (SSO/SAML, audit logs) | Apache-2.0 | MIT | not applicable |
 | Needs a database | no, JSON files | yes, Postgres | not stated | not stated | not applicable |
 | Anthropic `/v1/messages` | yes | not stated | yes (`/anthropic`) | Anthropic listed as provider | not stated |
-| Routing | 13 composable policies, profiles, orchestrators | load balancing, fallbacks, retries | failover, key and provider load balancing | fallbacks, retries, weighted load balancing | sort by price, throughput or latency; fallbacks on |
+| Routing | 15 composable policies, profiles, orchestrators | load balancing, fallbacks, retries | failover, key and provider load balancing | fallbacks, retries, weighted load balancing | sort by price, throughput or latency; fallbacks on |
 | Budgets | per model, router, token | per key, team, user, tag | virtual keys, teams, customers | not stated | not stated |
 | Guardrails | rules, judge, PII | content filters, PII masking | enterprise offering | 40+ prebuilt checks | not stated |
-| MCP | management server only, not a tool gateway | tool gateway | client and server | separate MCP gateway | not stated |
+| MCP | tool gateway (HTTP and stdio servers; gateway secrets with call limits; call log) and management server | tool gateway | client and server | separate MCP gateway | not stated |
 | SSO | OIDC (group mapping to roles and routers) | Enterprise | OAuth/OIDC, enterprise | not stated | not stated |
 | Published latency overhead | none | not stated | 11 µs at 5k RPS (own benchmark) | not stated | not stated |
 | Source | this repo | [docs](https://docs.litellm.ai/docs/simple_proxy) | [repo](https://github.com/maximhq/bifrost) | [repo](https://github.com/Portkey-AI/gateway) | [docs](https://openrouter.ai/docs/features/provider-routing) |
 
-**When to pick something else.** Pick Bifrost if published gateway overhead is your deciding figure. Pick LiteLLM if you need SSO or team budget management today. Pick OpenRouter if you want one hosted account and no server to run. Pick Portkey if you want its prebuilt guardrail library or an MCP tool gateway.
+**When to pick something else.** Pick Bifrost if published gateway overhead is your deciding figure. Pick LiteLLM if you need SSO or team budget management today. Pick OpenRouter if you want one hosted account and no server to run. Pick Portkey if you want its prebuilt guardrail library.
 
 ---
 

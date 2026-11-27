@@ -79,7 +79,7 @@ Off by default. Enabling it reveals:
 
 | Field | Notes |
 |-------|-------|
-| **Judge model** | Any configured model |
+| **Judge model** | A chat model that receives traffic; a saved one that receives none stays, with a warning |
 | **Criteria** | Free text, one per line, they go into the judge's prompt |
 | **Share of calls judged (%)** | Percentage of the experiment's calls to score, default 100 |
 

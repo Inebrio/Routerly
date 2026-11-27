@@ -359,6 +359,21 @@ describe('ModelFormPage — ?connection prefill', () => {
     expect(screen.queryByTestId('searchable-— select a connection —')).toBeNull();
   });
 
+  it('keeps the provider of a connection whose provider is missing from the catalog (ROUT-858)', async () => {
+    mockGetConnections.mockResolvedValue([
+      { id: 'conn-di', label: 'My DeepInfra', providerId: 'deepinfra', enabled: true, endpoint: '' },
+    ]);
+    renderPage('/dashboard/models/new?connection=conn-di');
+
+    await waitFor(() => {
+      const all = screen.getAllByRole('combobox') as HTMLSelectElement[];
+      expect(all[0]!.value).toBe('deepinfra');
+      expect(Array.from(all[0]!.options).map(o => o.value)).toContain('deepinfra');
+    });
+    expect(screen.getByText('Preconfigured').className).toContain('active');
+    expect((screen.getByTestId('searchable-— select a connection —') as HTMLSelectElement).value).toBe('conn-di');
+  });
+
   it('unknown ?connection is ignored, falls back to openai default and Custom mode', async () => {
     mockGetConnections.mockResolvedValue([]);
     renderPage('/dashboard/models/new?connection=nope');

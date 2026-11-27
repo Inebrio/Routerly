@@ -744,6 +744,8 @@ describe('router show', () => {
     // ROUT-864: plain wording, off by default
     expect(out).toContain('Same model during tool use:');
     expect(out).toContain('off (every round is routed again)');
+    expect(out).toContain('Optimizers: ');
+    expect(out).toContain('off (no optimizer runs; change with router edit --optimizers)');
   });
 
   it('viewer without user:read: 403 on /api/users degrades to ids, exit 0 (ROUT-801)', async () => {
@@ -1142,7 +1144,31 @@ describe('router edit', () => {
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
-    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('at least --name, --timeout, --trace-content, --moderation-fallback, --keep-model-in-tool-loop or --candidate'));
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --keep-model-in-tool-loop, --optimizers / --no-optimizers or --candidate'));
+  });
+
+  it('sets and clears quotaPriority, and refuses both flags together (ROUT-573)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--quota-priority']);
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ quotaPriority: true }));
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--no-quota-priority']);
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ quotaPriority: false }));
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--quota-priority', '--no-quota-priority'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+  });
+
+  it('turns the optimizers switch on and off, and refuses both flags together (ROUT-923)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--optimizers']);
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ optimizersEnabled: true }));
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--no-optimizers']);
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ optimizersEnabled: false }));
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--optimizers', '--no-optimizers'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
   });
 
   it('turns trace content capture on and back off', async () => {
@@ -1818,7 +1844,7 @@ describe('routing policy enable', () => {
     let help = '';
     const enable = makeCmd().commands.find(c => c.name() === 'routing')!.commands.find(c => c.name() === 'policy')!.commands.find(c => c.name() === 'enable')!;
     enable.configureOutput({ writeOut: (s: string) => { help += s; } }).outputHelp();
-    expect(help).toContain('quota-first, decision');
+    expect(help).toContain('quota-first, quota-reserve, decision');
     expect(help).toContain(`policy enable my-api decision --config '{"mode":"models"`);
   });
 
@@ -1829,6 +1855,28 @@ describe('routing policy enable', () => {
     ).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
     expect(mockApi).not.toHaveBeenCalled();
+  });
+
+  it('window-pacing: a valid --config is sent (ROUT-572)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'enable', 'my-api', 'window-pacing', '--config', '{"kinds":["session","weekly"],"gain":2}']);
+    const body = mockApi.mock.calls.find(c => c[0] === 'PUT')![2] as { policies: Array<{ type: string; config: unknown }> };
+    expect(body.policies[0]).toMatchObject({ type: 'window-pacing', config: { kinds: ['session', 'weekly'], gain: 2 } });
+  });
+
+  it('window-pacing: an invalid --config prints the same text as the API and exits 1 without saving (ROUT-572)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    const errs: string[] = [];
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    const errSpy = vi.spyOn(console, 'error').mockImplementation((...a) => { errs.push(a.join(' ')); });
+    await expect(
+      makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'enable', 'my-api', 'window-pacing', '--config', '{"gain":-1,"gian":1}']),
+    ).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(mockApi.mock.calls.some(c => c[0] === 'PUT')).toBe(false);
+    expect(errs.join('\n')).toContain('config.gain: gain must be between 0.1 and 10');
+    expect(errs.join('\n')).toContain('config.gian: unknown setting "gian"');
+    exitSpy.mockRestore(); errSpy.mockRestore();
   });
 
   it('enables existing disabled policy', async () => {

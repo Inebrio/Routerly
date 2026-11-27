@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import { RANKING_ALGORITHMS, SELECTOR_TYPES, ROUTING_POLICY_TYPES } from '@routerly/shared';
+import { RANKING_ALGORITHMS, SELECTOR_TYPES, ROUTING_POLICY_TYPES, windowPacingConfigIssues } from '@routerly/shared';
 import { decisionPolicyFields, rankingDecisionError, rankingDecisionSchema } from './ranking-decision.js';
 import type { RoutingProfile } from '@routerly/shared';
 import type { Permission, Profile, ProfileKind, RoutingPolicy } from '@routerly/shared';
@@ -14,7 +14,7 @@ import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.
 import { privacyRequirementsSchema } from '../routing/privacy.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
 import { modelNotSelectableBody } from './model-refs.js';
-import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, contextPolicyConfigSchema } from './schemas.js';
+import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, contextPolicyConfigSchema, quotaReserveConfigSchema } from './schemas.js';
 
 // ── Route-local auth helpers (mirrors api.ts/connections.ts; no shared route-helper module exists) ──
 
@@ -45,8 +45,13 @@ const routingPolicySchema = z.object({
   enabled: z.boolean(),
   config: z.any().optional(),
 }).superRefine((p, ctx) => {
-  if (p.type !== 'context' || p.config === undefined || p.config === null) return;
-  const r = contextPolicyConfigSchema.safeParse(p.config);
+  if (p.config === undefined || p.config === null) return;
+  if (p.type === 'window-pacing') {
+    windowPacingConfigIssues(p.config).forEach(i => ctx.addIssue({ code: 'custom', message: i.message, path: ['config', ...(i.path ? i.path.split(/[.[\]]+/).filter(Boolean).map(x => (/^\d+$/.test(x) ? Number(x) : x)) : [])] }));
+    return;
+  }
+  if (p.type !== 'context' && p.type !== 'quota-reserve') return;
+  const r = (p.type === 'context' ? contextPolicyConfigSchema : quotaReserveConfigSchema).safeParse(p.config);
   if (!r.success) r.error.issues.forEach(i => ctx.addIssue({ ...i, path: ['config', ...i.path] }));
 });
 /** Policy that expresses what each removed selector used to apply; named in the 400 so a client knows how to migrate. */

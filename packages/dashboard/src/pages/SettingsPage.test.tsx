@@ -1091,14 +1091,28 @@ describe('SettingsCatalogTab', () => {
     expect(mockProbeRepo).not.toHaveBeenCalled();
   });
 
-  it('add repo with probe failure shows error from probe.error', async () => {
-    mockProbeRepo.mockResolvedValue({ ok: false, error: 'Invalid catalog format' });
+  it('add repo with probe failure shows the translated causes, never the English server text (ROUT-831)', async () => {
+    mockProbeRepo.mockResolvedValue({
+      ok: false,
+      error: 'index.json: HTTP 404; providers.json: HTTP 404',
+      errorCauses: [{ code: 'http_error', file: 'index.json', status: 404 }, { code: 'http_error', file: 'providers.json', status: 404 }],
+    });
     renderCatalog();
     await waitFor(() => screen.getByLabelText('Add Repository'));
     const input = screen.getByLabelText('Add Repository') as HTMLInputElement;
     await userEvent.type(input, 'https://bad.example.com/');
     await userEvent.click(screen.getByRole('button', { name: /^Add$/ }));
-    await waitFor(() => expect(screen.queryByText('Invalid catalog format')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('index.json: HTTP 404; providers.json: HTTP 404')).not.toBeNull());
+    expect(screen.queryByText(/HTTP 404; providers/)).not.toBeNull();
+  });
+
+  it('a repository in error shows its causes as visible text under the row (ROUT-831)', async () => {
+    mockGetCatalogStatus.mockResolvedValue([{
+      url: defaultRepo.url, enabled: true, resolvedFile: null, updatedAt: null, lastChecked: null,
+      error: 'index.json: timeout', errorCauses: [{ code: 'timeout', file: 'index.json' }],
+    }] as never);
+    renderCatalog();
+    await waitFor(() => expect(screen.queryByText('index.json: no answer in time')).not.toBeNull());
   });
 
   it('add repo with probe failure and no error field shows generic error', async () => {

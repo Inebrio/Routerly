@@ -15,6 +15,7 @@ import { PrivacyRequirementsEditor, privacyRequirementsForSave } from '../compon
 import { CallConfigEditor, callConfigError } from '../components/CallConfigEditor';
 import { RankingAlgorithmField, rankingDecisionDiffers } from '../components/RankingAlgorithmField';
 import { SearchableSelect } from '../components/SearchableSelect';
+import { ReadOnlyContext } from '../components/readOnlyContext';
 import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from '../components/RoutingPoliciesEditor';
 import { policiesConfigError } from '../components/routingPolicyValidation';
 import {
@@ -221,6 +222,7 @@ export function ProfileFormPage() {
           </div>
 
           <div style={readOnly ? { pointerEvents: 'none', opacity: 0.7 } : {}}>
+          <ReadOnlyContext.Provider value={readOnly}>
             {/* Each editor prints its own heading, so the form does not repeat it. */}
             {kind === 'routing' && (
               <>
@@ -320,6 +322,7 @@ export function ProfileFormPage() {
                 setPiiPolicies={setPiiPolicies}
               />
             )}
+          </ReadOnlyContext.Provider>
           </div>
 
           {!readOnly && (

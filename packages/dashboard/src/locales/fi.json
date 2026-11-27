@@ -31,7 +31,8 @@
       "connectApp": "Yhdistä sovellus",
       "help": "Ohje",
       "signOut": "Kirjaudu ulos",
-      "spendGroups": "Kulutusryhmät"
+      "spendGroups": "Kulutusryhmät",
+      "mcp": "MCP-yhdyskäytävä"
     },
     "banner": {
       "permissionWarning": "Joillakin asetustiedostoilla on luvallinen pääsy ({{files}}). Käynnistys ja pyynnöt toimivat yhä. Korjaa se Asetukset → Turvallisuus -kohdasta, tai isäntäpalvelimen tiedostojärjestelmästä kun siihen on mahdollisuus.",
@@ -50,7 +51,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "Voit tarkastella tätä, mutta et muuttaa sitä: se vaatii {{permission}}-oikeuden.",
     "time": {
       "secondsAgo": "{{count}} sekunti sitten",
       "secondsAgo_other": "{{count}} sekuntia sitten",
@@ -130,14 +131,21 @@
         "period": "Jakso",
         "rolling": "Liukuva"
       },
+      "errors": {
+        "value": "Anna lukua 0 suurempi arvo tai poista raja.",
+        "amount": "Anna lukua 0 suurempi kokonaisluku."
+      },
       "fmt": {
         "requests": "{{value}} pyyntöä",
         "inputTokens": "{{value}} syötetokenia",
         "outputTokens": "{{value}} tulostetokenia",
         "totalTokens": "{{value}} tokenia yhteensä",
-        "everyRolling": "{{metric}} joka {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} joka {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "käytetty: {{used}}",
+      "reached": "Raja saavutettu",
+      "resets": "nollautuu {{date}}"
     },
     "savings": {
       "title": "Reitityksen säästöt",
@@ -176,9 +184,20 @@
       "thisStepRunsOn": "Tämä vaihe suoritetaan",
       "defaultCheckpoint": "Oletustarkistuspiste",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+        "notInstalled": "Valinnainen @huggingface/transformers-riippuvuus ei ole asennettu palvelimen isäntäkoneelle. Tämä vaihe ei ole käytettävissä, ennen kuin se on asennettu ja palvelu käynnistetty uudelleen.",
+        "loadFailed": "Valinnainen riippuvuus on asennettu, mutta sen natiivikirjastoa ei voi ladata palvelimen isäntäkoneella (esimerkiksi glibc-yhteensopiva binaari Alpine-kuvassa). Tämä vaihe ei ole käytettävissä tällä isännällä."
+      },
+      "checkpointAria": "LLMLingua-2 tarkistuspiste",
+      "checkpointsNote": "Tarkistuspisteet palvelimen isännällä. Ne ovat jaettuja: jokainen reititin, joka valitsee yhden, käyttää samaa latausta.",
+      "defaultBadge": "oletus",
+      "download": "Lataa",
+      "downloadingLabel": "Ladataan {{label}}",
+      "needsCheckpoint": "Lataa alla oleva tarkistuspiste tämän vaiheen ottamiseksi käyttöön",
+      "noneInstalled": "Optimointiohjelmia ei ole asennettu.",
+      "notDownloaded": "{{label}} ei ole ladattu, joten tämä vaihe ohitetaan jokaisessa pyynnössä. Lataa se tai valitse joku ladatuista.",
+      "progressOf": "{{loaded}} / {{total}} Mt",
+      "retry": "Yritä uudelleen",
+      "startFailed": "Latauksen aloittaminen epäonnistui"
     },
     "routingPolicies": {
       "title": "Reitityskäytännöt",
@@ -209,6 +228,7 @@
         "llm": "AI-reitityskäytäntö",
         "rate-limit": "Nopeusrajoituskäytäntö",
         "budget-remaining": "Jäljellä olevan budjetin käytäntö",
+        "window-pacing": "Ikkunan tasauspolitiikka",
         "semantic-intent": "Semanttisen aikomuksen käytäntö",
         "health": "Kuntokäytäntö",
         "context": "Kontekstikäytäntö",
@@ -218,7 +238,8 @@
         "cheapest": "Halvin-käytäntö",
         "model-preference": "Mallimieltymyskäytäntö",
         "quota-first": "Quota-first-käytäntö",
-        "decision": "Päätöskäytäntö"
+        "decision": "Päätöskäytäntö",
+        "quota-reserve": "Kiintiövarauspolitiikka"
       },
       "descriptions": {
         "context": "Pisteyttää mallit käytettävissä olevan kontekstiikkunan perusteella. Antaa pisteen 0 malleille, joiden kontekstiikkuna on pienempi kuin arvioitu pyynnön pituus, mikä estää katkeamisvirheet.",
@@ -230,10 +251,12 @@
         "rate-limit": "Rankaisee malleja, joiden viimeaikainen kutsutiheys on korkea, vähentääkseen palveluntarjoajan nopeusrajojen (HTTP 429) osumisen riskiä. Tukee säädettävää kovaa kynnystä, joka pakottaa pisteen 0:ksi.",
         "fairness": "Jakaa liikenteen tasaisesti rankaisemalla malleja, jotka ovat saaneet viimeksi enemmän onnistuneita kutsuja. Toimii pehmeänä vuorotteluna estääkseen kuormaa keskittymästä yhteen malliin.",
         "budget-remaining": "Pisteyttää mallit jäljellä olevan budjettivaran perusteella kaikkien määritettyjen rajojen osalta. Suosii malleja, joilla on enemmän varaa ennen kynnysten täyttymistä, jakaen kulutusta ennakoivasti.",
+        "window-pacing": "Rajoittaa palveluntarjoajan kiintiöikkunoiden (istunto, päivä, viikko, kuukausi) kulutusta: suosii malleja, joiden ikkunan kulutus on odotettua hitaampaa, erityisesti nollauksen läheisyydessä, ja välttää etukäteen kuluttavia. Käyttää todellista palveluntarjoajan kiintiötä saatavuuden mukaan; ilman dataa piste on neutraali.",
         "semantic-intent": "Luokittelee pyynnön semanttisen aikomuksen perusteella upotuksia käyttäen ja rajoittaa ehdokasjoukon tähän aikomukseen kartoitettuihin malleihin. Varmat osumat suodattavat joukon kovin; epäselvät osumat yhdistävät kaksi parasta joukkoa; tuntemattomat pyynnöt läpäisevät kaikki ehdokkaat.",
         "model-preference": "Kun asiakas pyytää tiettyä mallia (ei routerly/ada), myöntää sille säädettävän lisäpisteen. Kun mieltymystä ei ilmaista, käytäntö pidättyy. Sijainti listassa määrittää, kuinka paljon mieltymys painaa muihin käytäntöihin verrattuna.",
         "quota-first": "Suosii malleja, joiden yhteydellä on vielä ilmaista kiintiötä. Kun se loppuu, malli saa peruspistemäärän tai sitä kokeillaan vain viimeisenä keinona.",
-        "decision": "Päätösmalli pisteyttää jokaisen ehdokkaan pyynnön perusteella. Jos se on epävarma tai ei vastaa, käytäntö ei puutu valintaan."
+        "decision": "Päätösmalli pisteyttää jokaisen ehdokkaan pyynnön perusteella. Jos se on epävarma tai ei vastaa, käytäntö ei puutu valintaan.",
+        "quota-reserve": "Varaa palveluntarjoajan kiintiön viimeisen osan prioriteettireitittimille. Varauksen alapuolella muut reitittimet kokeilevat ensin pay-per-use-malleja ja vasta niiden jälkeen kiintiöpohjaista mallia; mallia ei koskaan suljeta pois eikä yhtään pyyntöä estetä."
       },
       "selectModel": "Valitse malli",
       "context": {
@@ -245,8 +268,33 @@
         "scoreInvalid": "Pakkauspisteiden on oltava välillä 0–1."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "Lähellä rajaa (käytetty osuus 0–1)",
+        "penalty": "Rangaistus lähellä rajaa (0–1)"
+      },
+      "windowPacing": {
+        "gain": "Jyrkkyys",
+        "nearReset": "Nollauksen lähestyessä alle (aikajako 0–1)",
+        "nearResetBoost": "Tehostus nollauksen lähestyessä",
+        "minElapsed": "Ohita ikkunan alku (aikaosuus 0–0,5)",
+        "kinds": "Huomioitavat ikkunat",
+        "kindsPlaceholder": "Istunto, päivä, viikko ja kuukausi",
+        "kind": {
+          "session": "Istunto",
+          "daily": "Päivä",
+          "weekly": "Viikko",
+          "monthly": "Kuukausi",
+          "rolling": "Liukuva (pituus ikkunan nimessä)"
+        },
+        "errors": {
+          "invalid": "Ikkunoiden ajoitusasetukset eivät ole kelvolliset.",
+          "outOfRange": "{{field}}:n on oltava välillä {{min}}–{{max}}.",
+          "notANumber": "{{field}} on oltava numero.",
+          "unknownKey": "Tuntematon asetus “{{key}}”.",
+          "invalidKind": "Tämä ikkunatyyppi ei ole kelvollinen.",
+          "duplicateKind": "Ikkunatyyppi on lueteltu kahteen kertaan.",
+          "emptyKinds": "Valitse vähintään yksi ikkunatyyppi.",
+          "notAnObject": "Asetusten on oltava objekti."
+        }
       },
       "settings": {
         "fallbackModelIds": "Varamallit",
@@ -264,9 +312,11 @@
         "no": "ei",
         "mode": "Tila",
         "modeModels": "Mallit",
+        "modeIntents": "Aikeet",
         "model": "Malli",
         "timeoutMs": "Odota enintään (ms)",
-        "minConfidence": "Vähimmäisvarmuus"
+        "minConfidence": "Vähimmäisvarmuus",
+        "reservePercent": "Varaus (% kiintiöstä)"
       },
       "quotaFirst": {
         "onExhausted": "Kun ilmainen kiintiö on käytetty",
@@ -282,7 +332,22 @@
         "preferHint": "Kyseinen malli saa bonuksen; muut käytännöt voivat silti valita toisen.",
         "onlyHint": "Vain kyseinen malli vastaa eikä muita käytäntöjä ajeta; reitittimestä puuttuva nimi palauttaa 404.",
         "requiredSetting": "Vain asiakkaan malli"
-      }
+      },
+      "ambiguityMarginHint": "Minimiero parhaan ja toiseksi parhaan tarkoituksen välillä. Jos ero on pienempi, luokittelu on \"epäselvä\" ja molempien tarkoitusten ehdokaspoolit yhdistetään.",
+      "autoPlaceholder": "automaattinen",
+      "confidenceThresholdHint": "Minimikohtisuoruuden pistemäärä, jolla luokittelu kelpuutetaan. Alle tämän tulos on \"tuntematon\" eikä suodatusta sovelleta.",
+      "examplesCount": "Esimerkkejä: {{n}}",
+      "includeReasonHint": "Jos otettu käyttöön, reititysmalli lisää lyhyen selityksen jokaiselle arvioinnille. Hyödyllinen virheenkorjaukseen, mutta lisää ulostulevia sanoja.",
+      "intentNamesHint": "Nimet normalisoidaan automaattisesti (esim. \"Customer Support\" muuttuu customer_support).",
+      "intentsHint": "Jokainen tarkoitusryhmä sisältää esimerkkilauseita, jotka edustavat pyyntökategoriaa. Mitä lähempänä käyttäjän viesti on tarkoituksen esimerkkien kaltaisuutta, sitä korkeampi sen pistemäärä on.",
+      "maxCompletionTokensHint": "Rajoittaa reititysmallin ulostulona olevien sanojen määrää. Jätä tyhjäksi käyttääksesi palveluntarjoajan oletusta.",
+      "maxPromptCharsHint": "Rajoittaa reitityskyselyn pituutta merkeissä. Käyttäjän pyyntö pidetään ensimmäisenä (sen loppuosa, ilman järjestelmämuistutuslohkoja); järjestelmän kehotus saa loput. Jätä tyhjäksi, jos ei rajoitusta.",
+      "memoryHint": "Jos otettu käyttöön, viimeiset N keskusteluhistoriaan kuuluvista viesteistä sisällytetään reitityspyyntöön, jotta AI-reitittimelle annetaan lisäkontekstia.",
+      "moreExamples": "Näytä {{n}} lisää",
+      "noExamples": "Ei vielä esimerkkejä. Lisää alla edustavia lauseita.",
+      "noPolicies": "Ei reitityskäytäntöjä määritelty.",
+      "nonePlaceholder": "ei mitään",
+      "thinkingHint": "Jos otettu käyttöön ja reititysmalli tukee sitä, käytetään laajennettua ajattelua tarkempien reitityspäätösten tekemiseksi. Tämä lisää viivettä merkittävästi."
     },
     "securityRules": {
       "applyTo": "Kohdistetaan",
@@ -321,11 +386,39 @@
       "injectionWarningBody": "Yksi tai useampi sääntö lisää oman ohjeensa lähtevän pyynnön järjestelmäkehotteeseen, joten palveluntarjoajalle lähetettävä sisältö muuttuu. Ylimääräisiä mallikutsuja ei tehdä eikä mitään estetä; palveleva malli noudattaa ohjetta itse.",
       "streamingDisabledWarningTitle": "Suoratoisto pois käytöstä tälle reitittimelle",
       "streamingDisabledWarningBody": "Yksi tai useampi sääntö on määritetty estämään vastauksia (kohde: response tai both). Koska koko vastaus on tarkastettava ennen estopäätöksen tekemistä, Routerly pidättää vastauksen kokonaisuudessaan ennen sen palauttamista asiakkaalle. Suoratoisto ei ole käytettävissä, kun vastausta estävä sääntö on aktiivinen; asiakkaat saavat koko vastauksen kerralla eikä osissa.",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiMode": "Tila",
+      "piiModeRedact": "Peitä",
+      "piiModeReversible": "Käännettävä",
+      "piiModeRedactHint": "Vastineet korvataan kiinteällä tunnisteella eikä niitä voi palauttaa.",
+      "piiModeReversibleHint": "Vastineet korvataan paikkamerkeillä, kuten [EMAIL_1]; saatavalla vastauksessa ovat alkuperäiset arvot. Mappings tallennetaan muistiin vain yhden pyynnön ajaksi. Kuvia, ääntä ja tiedostoja ei skannata, ja suorat Passthrough-reitit hylkäävät pyynnön (422).",
+      "invalidRegexLines": "Virheellinen regex riveillä: {{lines}}",
+      "policyN": "Sääntö {{n}}",
+      "customPatterns": "Mukautetut mallit (regex, yksi per rivi)",
+      "patternsLabel": "Mallit (yksi per rivi)",
+      "piiEntity": {
+        "EMAIL": "Sähköpostiosoite",
+        "PHONE": "Puhelinnumero",
+        "CREDIT_CARD": "Luottokortti",
+        "SSN": "Sosiaaliturvatunnus",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "Pyyntö",
+        "response": "Vastaus",
+        "inject": "Injektio"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "Semanttinen",
+        "topic": "Aihe",
+        "moderation": "Moderointi"
+      },
+      "ruleTypeDesc": {
+        "regex": "Estä pyynnöt tai vastaukset, jotka vastaavat regex-malleja.",
+        "semantic": "Estä sisältö, joka on semanttisesti samanlaista kuin annetut esimerkit.",
+        "topic": "Pidä keskustelu sallituissa aiheissa LLM:n arvioinnin perusteella.",
+        "moderation": "Estä haitallinen sisältö LLM-moderoinnilla."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Azure-resurssin nimi",
@@ -424,9 +517,11 @@
         "llm": "AI-reititys",
         "rateLimit": "Nopeusrajoitus",
         "budgetRemaining": "Jäljellä oleva budjetti",
+        "windowPacing": "Ikkunan tasaus",
         "semanticIntent": "Semanttinen aikomus",
         "modelPreference": "Mallimieltymys",
-        "quotaFirst": "Kiintiö ensin"
+        "quotaFirst": "Kiintiö ensin",
+        "quotaReserve": "Kiintiövaraus"
       },
       "systemPrompt": "järjestelmäkehote",
       "responseText": "vastausteksti",
@@ -529,11 +624,59 @@
       "noChange": "Ei muutosta edelliseen vaiheeseen",
       "changesFromPrevious": "Muutokset edelliseen vaiheeseen",
       "decisionBy": "Järjestetty päätösmallin {{model}} mukaan, luottamus {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Päätösmalli",
       "decisionDefault": "Oletusalgoritmi käytössä: {{reason}}",
       "decisionReason": {
         "unavailable": "päätösmalli ei vastannut ({{message}})",
         "uncertain": "päätösmalli oli liian epävarma (luottamus {{confidence}}%)",
         "skipped": "päätösmallilta ei kysytty ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Ikkuna",
+        "expected": "Odotettu käyttö",
+        "used": "Käytetty",
+        "configInvalid": "Tallennetut asetukset eivät ole kelvollisia, käytetään oletusarvoja",
+        "priceUnknown": "Hinta määrittämättä",
+        "unscored": "Ei pisteytetty tämän politiikan mukaan",
+        "reason": {
+          "no_connection": "ei yhteyttä",
+          "no_data": "ei kiintiötietoja",
+          "read_error": "kiintiötä ei voitu lukea",
+          "no_usable_window": "ei vertailtavaa ikkunaa"
+        }
+      },
+      "decisionCode": {
+        "no_model": "päätösmallia ei ole määritetty",
+        "not_found": "mallia ei löytynyt",
+        "not_decision_model": "malli ei ole päätösmalli",
+        "privacy_ineligible": "yksityisyysvaatimukset sulkivat pois",
+        "timeout": "aikaraja ylittyi",
+        "unreachable": "palveluun ei saada yhteyttä",
+        "upstream_error": "palveluntarjoaja vastasi virheellä",
+        "unusable_answer": "vastausta ei voitu käyttää",
+        "few_candidates": "alle kaksi ehdokasta, ei ratkaistavaa",
+        "too_many_candidates": "yli {{max}} ehdokasta",
+        "no_signal": "mikään käytäntö ei erota ehdokkaita"
+      },
+      "providerError": "Palveluntarjoajan vastaus",
+      "quota": {
+        "sourceMeasured": "Routerly mittaama",
+        "demotesTitle": "Mallit siirretty viimeiseksi",
+        "window": "Ikkuna",
+        "noData": "Ei kiintiötietoja",
+        "reserve": "Varaus",
+        "title": "Kiintiövaraus",
+        "source": "Lähde",
+        "extraCost": "Lisäkustannus per 1M tokenia",
+        "kept": "pidetty",
+        "stale": "vanhentunut arvo",
+        "priceUnknown": "Hinta tuntematon",
+        "remaining": "Jäljellä",
+        "demotesBy": "mukaan",
+        "sourceDeclared": "Ilmoitettu",
+        "demoted": "siirretty viimeiseksi",
+        "priority": "Prioriteettireititin",
+        "sourceHeader": "Tarjoajan otsikko"
       }
     },
     "rankingAlgorithm": {
@@ -610,6 +753,19 @@
       "value": "Otsakkeen arvo",
       "stored": "Tallennettu – jätä tyhjäksi säilyttääksesi",
       "add": "Lisää otsake"
+    },
+    "notApplicable": "ei sovellettavissa",
+    "quotaWindows": {
+      "unified-5h": "5 tunnin istunto",
+      "tokens": "Tokenia minuutissa",
+      "weekly": "Viikoittainen",
+      "daily": "Päivittäinen",
+      "session": "Istunto",
+      "requests": "Pyyntöä minuutissa",
+      "monthly": "Kuukausittainen",
+      "output-tokens": "Tulostetokenia minuutissa",
+      "input-tokens": "Syötetokenia minuutissa",
+      "unified-7d": "Viikoittainen (7 päivää)"
     }
   },
   "profile": {
@@ -1068,9 +1224,9 @@
         "experimentsManage": "Kokeilut – Hallinta",
         "traceCapture": "Jäljityksen sisältö – Ota käyttöön ja poista",
         "traceRead": "Jäljityksen sisältö – Näytä",
-        "mcpgwRead": "MCP servers – Read",
-        "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools",
+        "mcpgwRead": "MCP-palvelimet – Näytä",
+        "mcpgwManage": "MCP-palvelimet – Hallinta",
+        "mcpgwUse": "MCP gateway – Käytä työkaluja",
         "spendGroupsRead": "Kulutusryhmät – Luku",
         "spendGroupsManage": "Kulutusryhmät – Hallinta"
       },
@@ -1440,7 +1596,15 @@
       "removeConfirm": "Poistetaanko repositorio \"{{url}}\"?",
       "channelDefault": "Repositorion oletus",
       "verifiedOf": "{{verified}} / {{total}} mallia vahvistettu. Viimeksi vahvistettu: {{date}}.",
-      "verifiedNone": "0 / {{total}} mallia vahvistettu: yhtään mallia ei ehdoteta."
+      "verifiedNone": "0 / {{total}} mallia vahvistettu: yhtään mallia ei ehdoteta.",
+      "causes": {
+        "http_error": "{{file}}: HTTP-tila {{status}}",
+        "timeout": "{{file}}: ei vastausta ajoissa",
+        "unreachable": "{{file}}: palvelinta ei tavoiteta",
+        "invalid_content": "{{file}}: ei kelvollinen luettelo",
+        "checksum_mismatch": "{{file}}: tarkistussumma ei täsmää",
+        "no_file": "index.json: ei tiedostoa versiolle {{version}}"
+      }
     },
     "about": {
       "headings": {
@@ -1511,8 +1675,7 @@
       "users": "Käyttäjät",
       "roles": "Roolit",
       "audit": "Auditointiloki",
-      "about": "Tietoja",
-      "mcpServers": "MCP servers"
+      "about": "Tietoja"
     },
     "sso": {
       "title": "Kertakirjautuminen (OIDC)",
@@ -1755,7 +1918,10 @@
         "saveChanges": "Tallenna muutokset",
         "createRouter": "Luo reititin",
         "createOrchestrator": "Luo Orkestroija",
-        "createPassthrough": "Luo Passthrough"
+        "createPassthrough": "Luo Passthrough",
+        "quotaPriorityHint": "Prioriteettireititin käyttää kiintiöpohjaista mallia myös Kiintiövaraus-käytännön varauksen alapuolella; varauksen alapuolella muut reitittimet kokeilevat ensin pay-per-use-malleja. Tällä on merkitystä vain, kun reititin käyttää kyseistä käytäntöä.",
+        "quotaPriority": "Kiintiöprioriteetti",
+        "quotaPriorityToggle": "Kiintiöprioriteettireititin"
       }
     },
     "orchestrator": {
@@ -1906,7 +2072,9 @@
         "saveFailed": "Virhe tallennettaessa optimoijia",
         "previewFailed": "Virhe suoritettaessa esikatselua",
         "noProfileAvailable": "Optimointiprofiilia ei ole saatavilla. Luo yksi Profiilit-sivulla."
-      }
+      },
+      "enable": "Ota optimoijat käyttöön",
+      "offHint": "Pois: mikään optimoija ei aja, ja pyynnöt lähtevät muuttamattomina. Tallennettu profiili ja vaiheet säilyvät; ota käyttöön, jos haluat käyttää niitä uudelleen."
     },
     "token": {
       "newButton": "Uusi token",
@@ -2434,7 +2602,9 @@
         "resetFilters": "Nollaa suodattimet"
       },
       "empty": {
-        "noMatches": "Mikään malli ei vastaa suodattimiaan."
+        "noMatches": "Mikään malli ei vastaa suodattimiaan.",
+        "noneTitle": "Ei ehdotettavia malleja",
+        "noneDesc": "Luettelossa ei ole tähän mallia ehdotettavaksi. Lisää malli käsin."
       },
       "columns": {
         "model": "Malli",
@@ -2612,7 +2782,7 @@
         "timeout": "Aikakatkaisu",
         "timeoutHint": "(ms, valinnainen — oletus 60000)",
         "notSet": "Ei asetettu",
-        "decisionHint": "Tämän palveluntarjoajan hintaa ei ole julkaistu, joten kentät ovat valinnaisia. Tyhjinä hintaa ei seurata: kutsuille ei lasketa hintaa.",
+        "decisionHint": "Tyhjinä hintaa ei seurata: kutsuille ei lasketa hintaa.",
         "untracked": "Hintaa ei seurata",
         "untrackedHint": "Virtuaalimalleille, joilla ei ole julkaistua hintaa (esimerkiksi OmniRoute-aliakset). Ei sama kuin ilmainen (0).",
         "untrackedLimits": "Tämän mallin kutsuille ei lasketa hintaa, eivätkä ne kuulu kustannusrajoihin. Token- ja pyyntörajoitukset pätevät edelleen."
@@ -2944,8 +3114,7 @@
         "minSamples": "Vähimmäiskutsumäärä per variantti",
         "minSamplesHint": "Tämän alle Mittarit-välilehti merkitsee vertailun ei-vielä-lopulliseksi.",
         "rotation": "Kierto",
-        "stickyOn": "Tahmea kohdistus",
-        "stickyKey": "Tahmea avain"
+        "stickyOn": "Tahmea kohdistus"
       },
       "variants": {
         "title": "Variantit",
@@ -2957,7 +3126,14 @@
         "weightAriaLabel": "Variantin {{index}} paino",
         "weightPlaceholder": "Paino",
         "removeTitle": "Poista variantti {{index}}",
-        "add": "Lisää variantti"
+        "add": "Lisää variantti",
+        "columns": {
+          "label": "Tunniste",
+          "router": "Router",
+          "weight": "Paino"
+        },
+        "empty": "Ei vielä versioita.",
+        "remove": "Poista versio"
       },
       "judge": {
         "title": "Arvioija",
@@ -3199,7 +3375,8 @@
         "guardrail": "Suojakaide",
         "judge": "Arvioija",
         "compaction": "Tiivistys",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "täydennys",
@@ -3249,7 +3426,8 @@
         "next": "Seuraava",
         "pageOf": "Sivu {{page}} / {{totalPages}}",
         "totalRecords": "(yhteensä {{count}} tietuetta)"
-      }
+      },
+      "mcpNote": "MCP-kutsuilla ei ole tokeneita eikä hintaa: summat ja kaaviot kattavat vain mallikutsut."
     },
     "record": {
       "back": "Takaisin",
@@ -3327,9 +3505,9 @@
       "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "Onnistui",
+      "error": "Virhe",
+      "blocked": "Estetty",
       "timeout": "Timeout",
       "budget_exceeded": "Budjetti ylitetty"
     },
@@ -3347,7 +3525,10 @@
       "uncorrelatedHint": "Tämä tapahtuma ei sisällä jälkitunnusta, joten se näytetään yksinään eikä sitä koskaan yhdistetä toiseen pyyntöön.",
       "unknownCost": "Kustannus tuntematon",
       "noRouter": "Ei reititintä",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "Yhdyskäytävä",
+      "anonymous": "Anonyymi",
+      "byUser": "Henkilökohtainen token"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3382,7 +3563,8 @@
     "subtitle": "Testaa malleja, vertaile vastauksia ja tallenna kehote-esiasetuksia.",
     "mode": {
       "single": "Yksittäinen",
-      "compare": "Vertaa"
+      "compare": "Vertaa",
+      "label": "Näkymätila"
     },
     "token": {
       "label": "Token:",
@@ -3455,7 +3637,11 @@
       "guardrailTokensTitle": "Suojakaiteen arviointimallin tokenit",
       "stop": "Pysäytä",
       "inputPlaceholder": "Lähetä samat viestit molemmille malleille..."
-    }
+    },
+    "send": "Lähetä",
+    "showKey": "Näytä avain",
+    "hideKey": "Piilota avain",
+    "messageLabel": "Viesti"
   },
   "help": {
     "title": "Ohje ja tuki",
@@ -3620,9 +3806,9 @@
       "experimentsManage": "Kokeilut – Hallinta",
       "traceCapture": "Jäljityksen sisältö – Ota käyttöön ja poista",
       "traceRead": "Jäljityksen sisältö – Näytä",
-      "mcpgwRead": "MCP servers – Read",
-      "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools",
+      "mcpgwRead": "MCP-palvelimet – Näytä",
+      "mcpgwManage": "MCP-palvelimet – Hallinta",
+      "mcpgwUse": "MCP gateway – Käytä työkaluja",
       "spendGroupsRead": "Kulutusryhmät – Luku",
       "spendGroupsManage": "Kulutusryhmät – Hallinta"
     },
@@ -3936,7 +4122,6 @@
     "intro": {
       "what": "Päättää, MITEN valittua mallia kutsutaan: panostus, suurin ulostulotokeneiden määrä ja yksityiskohtaisuus, pyynnön perusteella."
     },
-    "tierRange": {},
     "preview": {
       "title": "Esikatselu",
       "tokens": "Esimerkkipyynnön syöttötokenit",
@@ -3986,7 +4171,6 @@
     "outputThresholdUnused": "Ei käytössä",
     "outputThresholdsHint": "Valinnainen. Ne laskevat asiakkaan pyytämät ulostulotokenit (enintään pyydetyt tokenit): syötteen ja ulostulon korkeampi taso voittaa. Jätä tyhjäksi, jos haluat laskea vain syötteen tokenit.",
     "valuesCombined": "arvot yhdistetty käytännöistä",
-    "hint": "Anna reitittimen asettaa ponnistelun määrä, max-lähtötunnukset ja laajuus jokaiselle pyynnölle oletetun monimutkaisuuden perusteella. Oletuksena pois päältä: pois päältä ollessa ylöspäin menevä kutsu ei muutu.",
     "apply": {
       "title": "Sovellettavat asetukset",
       "intro": "Valitse, mitä Router asettaa jokaisessa kutsussa; loppuun ei kosketa.",
@@ -4008,7 +4192,8 @@
       "thresholds": "Tokenkynnykset",
       "output": "Ulostulotokenien raja",
       "client": "Asiakkaan jo lähettämät arvot"
-    }
+    },
+    "hint": "Anna reitittimen asettaa ponnistelun määrä, max-lähtötunnukset ja laajuus jokaiselle pyynnölle oletetun monimutkaisuuden perusteella. Oletuksena pois päältä: pois päältä ollessa ylöspäin menevä kutsu ei muutu."
   },
   "privacy": {
     "title": "Tietosuoja",
@@ -4084,7 +4269,7 @@
       "fromProfile": "Profiilista",
       "fromProfileHint": "Sidottu profiili \"{{label}}\" lisää nämä vaatimukset. Ne yhdistetään reitittimen omiin vaatimuksiin: tiukin yhdistelmä pätee.",
       "mergeNote": "Reitittimen ja sidotun profiilin vaatimukset yhdistetään; tiukin pätee.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "Kohde, joka ei täytä jokaista vaatimusta, ei saa pyyntöjä. Jos yksikään kohde ei ole kelpoinen, reititin vastaa jokaiseen pyyntöön virheellä (503). Tarkista kelpoisuus alla ennen tallennusta."
     },
     "eligibility": {
       "title": "Kohteen kelpoisuus",
@@ -4112,13 +4297,13 @@
         "ranking-decision": "Päätösmallin järjestys"
       },
       "passthrough": "Passthrough-välitys ei ole koskaan kelvollinen, kun yksityisyysvaatimukset ovat aktiivisina: se käyttää asiakkaan omaa tunnistetta, joten Routerly ei voi tietää sen suunnitelmaa, aluetta tai säilytystä. Vain tämän reitittimen omat mallit ovat kelvollisia.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "Jokainen kohde tarkistetaan yllä olevia vaatimuksia vastaan käyttämällä sen yhteydessä tai mallissa ilmoitettuja tietosuojavaatimuksia. Tuntemattomat vaatimukset eivät koskaan täytä vaatimusta.",
+      "blockingTitle": "Yksikään kohde ei täytä vaatimuksia.",
+      "blocking": "Tallennettuna näin reititin kieltäytyy kaikista pyynnöistä virheellä (503). Ilmoita puuttuvat vaatimukset alla olevilla kohteilla tai lievennä vaatimuksia.",
+      "summary": "{{eligible}} kohdetta {{total}}:sta vastaanottaa pyyntöjä.",
+      "otherExcluded": "{{count}} toisella roolilla (reititys, suojakaista, semanttinen intentio) oleva pois suljettu kohde menettää vain kyseisen toiminnon.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "Ilmoita vaatimukset"
     },
     "reason": {
       "retention_unknown": "Säilytysaika tuntematon",
@@ -4173,33 +4358,32 @@
   },
   "mcpServers": {
     "title": "MCP servers",
-    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
-    "add": "Add MCP server",
-    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
-    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
-    "noPermission": "You do not have permission to see MCP servers.",
+    "add": "Lisää MCP-palvelin",
+    "empty": "Ei MCP-palvelimia vielä. Lisää yksi, jotta asiakkaat voivat käyttää sen työkaluja Routerlyn kautta.",
+    "readOnly": "Voit tarkastella tätä, muttet muuttaa: vaatii mcpgw:manage-oikeuden.",
+    "noPermission": "Sinulla ei ole oikeutta nähdä MCP-palvelimia.",
     "edit": "Edit",
     "view": "Näytä",
     "delete": "Delete",
     "save": "Save",
     "saving": "Saving…",
     "close": "Close",
-    "enable": "Turn on",
-    "disable": "Turn off",
-    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
-    "toolsOn": "{{on}} of {{total}} on",
-    "notDiscovered": "Tools not discovered yet",
-    "noLimit": "No limit",
+    "enable": "Käynnistä",
+    "disable": "Sammuta",
+    "confirmDelete": "Poistetaanko MCP-palvelin \"{{name}}\"? Asiakkaat menettävät sen työkalut välittömästi.",
+    "toolsOn": "{{on}} / {{total}} päällä",
+    "notDiscovered": "Työkaluja ei ole vielä tunnistettu",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Calls limit"
+      "address": "Osoite"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Paikallinen"
     },
     "scope": {
       "off": "Off",
@@ -4207,33 +4391,222 @@
       "write": "Write"
     },
     "errors": {
-      "loadFailed": "Could not load the MCP servers.",
-      "saveFailed": "Could not save the MCP server.",
-      "deleteFailed": "Could not remove the MCP server.",
-      "discoverFailed": "The server could not be reached."
+      "loadFailed": "MCP-palvelimia ei voitu ladata.",
+      "saveFailed": "MCP-palvelinta ei voitu tallentaa.",
+      "deleteFailed": "MCP-palvelinta ei voitu poistaa.",
+      "discoverFailed": "Palvelimeen ei saatu yhteyttä.",
+      "mcp_stdio_unsupported_platform": "Paikalliset palvelimet eivät ole saatavilla Windows-järjestelmässä.",
+      "envName": "Virheellinen nimi: kirjaimet, numerot ja _, ei saa alkaa numerolla.",
+      "headerName": "Virheellinen nimi: vain kirjaimet, numerot ja yhdysmerkit."
     },
     "form": {
-      "titleNew": "Add MCP server",
+      "titleNew": "Lisää MCP-palvelin",
       "titleEdit": "MCP server: {{name}}",
       "label": "Name",
       "id": "Identifier",
-      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "idHint": "Pienet kirjaimet, numerot ja väliviivat. Kiinteä luomisen jälkeen; se on etuliite työkalujen nimissä.",
       "url": "URL (Streamable HTTP)",
-      "allowPrivate": "Allow private network",
-      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
-      "headers": "Headers sent to the server",
-      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "timeout": "Timeout (seconds)",
-      "limits": "Calls limit",
-      "enabled": "Server on",
+      "headers": "Palvelimelle lähetettävät headerit",
+      "headersHint": "Sen autentikointiin. Arvot tallennetaan salattuna eikä niitä näytetä uudelleen; jätä arvo tyhjäksi säilyttääksesi sen.",
+      "timeout": "Aikakatkaisu (sekuntia)",
+      "limits": "Kutsuraja",
+      "enabled": "Palvelin päällä",
       "tools": "Tools",
-      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
-      "discover": "Discover tools",
-      "discovering": "Asking the server…",
-      "noTools": "The server offers no tools.",
-      "toolAccess": "Access to {{name}}",
-      "missingUpstream": "no longer offered by the server",
-      "back": "Takaisin MCP-palvelimiin"
+      "toolsHint": "Työkalut eivät ole käytössä ennen kuin laitat ne päälle. Write-merkintä osoittaa työkalun, joka muuttaa asioita muualla: sen kutsut kirjataan.",
+      "discover": "Tunnista työkalut",
+      "discovering": "Kysytään palvelimelta…",
+      "noTools": "Palvelin ei tarjoa työkaluja.",
+      "toolAccess": "Pääsy kohteeseen {{name}}",
+      "missingUpstream": "ei ole enää palvelimen tarjoama",
+      "back": "Takaisin MCP-palvelimiin",
+      "urlHint": "Jokainen osoite on sallittu: LAN, localhost ja link-local. Vain palvelimen hallinnoija asettaa URL-osoitteen, ei koskaan asiakas.",
+      "noHeaders": "Ei otsikoita.",
+      "timeoutHint": "Liian pitkä kutsu keskeytetään ja kirjataan virheeksi.",
+      "maxResponse": "Vastauksen enimmäiskoko (KB)",
+      "maxResponseHint": "Palvelimen pidempi vastaus hylätään.",
+      "test": "Testaa yhteys",
+      "testing": "Testataan...",
+      "testOk": "Yhteys toimii. Tarjolla olevat työkalut: {{count}}.",
+      "command": "Komento",
+      "commandChanged": "Komento muuttui: tallenna ja suorita sitten ”Tunnista työkalut” uudelleen.",
+      "envHint": "Arvot tallennetaan salattuina eikä niitä näytetä uudelleen; jätä arvo tyhjäksi säilyttääksesi sen.",
+      "envName": "Muuttujan nimi",
+      "envValue": "Muuttujan arvo",
+      "noEnv": "Ei ympäristömuuttujia.",
+      "commandHint": "Routerly-koneella suoritettava ohjelma, esimerkiksi npx, node tai uvx.",
+      "args": "Argumentit",
+      "argsHint": "Yksi kenttä argumenttia kohden, tallennetaan täsmälleen kirjoitetussa muodossa (välilyönnit ja rivinvaihdot mukaan lukien). Salaisuudet kuuluvat ympäristömuuttujiin: argumentit näkyvät.",
+      "addEnv": "Lisää muuttuja",
+      "addArg": "Lisää argumentti",
+      "argN": "Argumentti {{n}}",
+      "noArgs": "Ei argumentteja."
+    },
+    "fromCatalog": "Katalogista: {{name}}",
+    "sections": {
+      "general": "Yleiset",
+      "headers": "Otsikot",
+      "tools": "Työkalut",
+      "oauth": "OAuth-kirjautuminen",
+      "env": "Ympäristömuuttujat"
+    },
+    "catalog": {
+      "title": "Luettelo",
+      "subtitle": "Aloita tunnetusta MCP‑palvelimesta tai syötä oma.",
+      "desc": "Valitse palvelin: nimi, osoite, otsikot ja ehdotetut työkalut täytetään. Voit lisätä saman merkinnän useita kertoja, esimerkiksi eri avaimilla.",
+      "verified": "Vahvistettu {{date}}",
+      "custom": "Toinen palvelin",
+      "customHint": "Syötä osoite itse.",
+      "propose": "Listataan vain saavutetut ja testatut merkinnät. Ehdottaaksesi toista, avaa issue projektissa.",
+      "applySuggested": "Ota ehdotetut työkalut käyttöön",
+      "stdio": "Paikallinen komento (stdio)",
+      "stdioHint": "Ohjelma, jonka Routerly käynnistää omalla koneellaan."
+    },
+    "intro": "MCP-palvelimet, joiden työkaluja Routerly tarjoaa asiakkaillesi",
+    "oauth": {
+      "intro": "Palvelimille, jotka pyytävät sinua kirjautumaan sisään sen sijaan, että avain lähetettäisiin HTTP-otsakkeessa.",
+      "use": "Käytä OAuth",
+      "status": {
+        "not_connected": "Ei yhdistetty",
+        "connected": "Yhdistetty",
+        "reauth_required": "Tarvitsee uudelleenvaltuutuksen"
+      },
+      "authorizedBy": "Valtuutettu käyttäjän {{email}} toimesta {{date}}",
+      "expires": "token vanhenee {{date}}",
+      "sharedAccount": "Jokainen gateway-asiakas toimii tällä palvelimella sen tilin nimissä, joka valtuutti sen.",
+      "authorize": "Valtuuta",
+      "reauthorize": "Valtuuta uudelleen",
+      "disconnect": "Katkaise yhteys",
+      "saveFirst": "Tallenna palvelin ensin.",
+      "confirmDisconnect": "Katkaistaanko yhteys \"{{name}}\"? Gateway-asiakkaat eivät voi enää kutsua sen työkaluja, ennen kuin joku valtuuttaa sen uudelleen.",
+      "notRevoked": "Yhteys katkaistu täällä, mutta palveluntarjoaja ei vahvistanut peruuttamista: poista Routerly myös tililtäsi siellä.",
+      "connected": "Palvelin on valtuutettu. Voit nyt löytää sen työkalut.",
+      "publicUrlWarning": "Routerlyn julkinen URL osoittaa localhostiin: kirjautumisen jälkeen selaimesi ei palaa tänne. Aseta julkinen URL Asetuksissa.",
+      "clientId": "Client ID",
+      "clientIdHint": "Jätä tyhjäksi: Routerly rekisteröi itsensä.",
+      "clientSecret": "Client secret",
+      "secretKept": "Tallennettu: jätä tyhjäksi säilyttääksesi sen.",
+      "removeSecret": "Poista tallennettu salaisuus",
+      "scope": "Scopes",
+      "scopeHint": "Jätä tyhjäksi kysyäksesi sitä, mitä palvelin ilmoittaa.",
+      "redirectUri": "Redirect URI",
+      "redirectUriHint": "Syötä se siihen, missä luot clientin käsin.",
+      "errors": {
+        "required": "Valtuuta palvelin ensin.",
+        "startFailed": "Valtuutuksen aloittaminen epäonnistui.",
+        "clientRequired": "Tämä palvelin ei rekisteröi asiakassovelluksia: luo OAuth-asiakassovellus palveluntarjoajalla ja anna sen Client ID lisäasetuksiin.",
+        "state_invalid": "Tämä valtuutusyritys on tuntematon tai vanhentunut. Aloita uudelleen.",
+        "access_denied": "Valtuutus evättiin.",
+        "forbidden": "Sinulla ei enää ole oikeutta valtuuttaa MCP-palvelimia.",
+        "server_not_found": "Palvelin poistettiin tai sitä muutettiin sillä välin. Aloita alusta.",
+        "exchange_failed": "Palveluntarjoaja hylkäsi valtuutuksen. Aloita uudelleen.",
+        "discoveryFailed": "Palvelimen OAuth-kirjautumista ei löytynyt. Tarkista URL ja että palvelin on tavoitettavissa ja käyttää OAuthia."
+      },
+      "dropped": "Valtuutus poistettiin, koska palvelimen asetukset muuttuivat. Valtuuta se uudelleen."
+    },
+    "security": {
+      "stdioRisk": "Tämä palvelin on ohjelma, joka toimii Routerly-koneella samalla käyttäjällä kuin palvelu: se voi lukea ja muuttaa kaikkea, mitä kyseinen käyttäjä voi."
+    }
+  },
+  "mcpGateway": {
+    "title": "MCP‑käytävä",
+    "tabs": {
+      "gateways": "Server",
+      "servers": "MCP-palvelut"
+    },
+    "columns": {
+      "name": "Käytävä",
+      "endpoint": "Päätepiste",
+      "access": "Käyttö",
+      "state": "Tila",
+      "exposes": "Tarjoaa",
+      "secrets": "Salaisuudet"
+    },
+    "access": {
+      "secrets": "Salaisuuksia vaaditaan",
+      "open": "Avoin",
+      "desc": "Kuka voi kutsua tätä käytävää. Salaisuudet ovat todennustietoja MCP‑asiakkaille, erillään käyttäjien henkilökohtaisista tokeneista.",
+      "secretsHint": "Asiakkaiden on lähetettävä yksi käytävän salaisuuksista. Henkilökohtainen token, jossa on mcpgw:use‑oikeus, toimii myös.",
+      "openWarning": "Avoin pääsy: kuka tahansa, joka saavuttaa tämän päätepisteen, voi kutsua tarjottuja työkaluja ilman tunnistautumista. Kutsut kirjataan anonyymeina. Tämän kautta LAN‑ tai localhost‑palvelimesi tulevat saavutettaviksi.",
+      "confirmOpen": "Tee tästä käytävästä avoin? Kuka tahansa, joka saavuttaa päätepisteen, voi kutsua tarjottuja työkaluja ilman tunnuksia, ja kutsut kirjataan anonyymeina.",
+      "confirmOpenButton": "Tee avoimeksi"
+    },
+    "gateways": {
+      "intro": "Päätepisteet, jotka tarjoavat MCP-työkaluja asiakkaillesi",
+      "add": "Lisää käytävä",
+      "empty": "Ei vielä käytäviä. Lisää yhdistetty palvelin ja luo sitten käytävä tarjotaksesi sen työkaluja MCP‑asiakkaille.",
+      "exposesCount": "Työkalut: {{tools}} · Palvelimet: {{servers}}",
+      "noSecretsNeeded": "ei tarvita",
+      "confirmDelete": "Poistetaanko käytävä \"{{name}}\"? Sen salaisuudet lakkaavat toimimasta välittömästi."
+    },
+    "sections": {
+      "general": "Yleistä",
+      "access": "Pääsy",
+      "exposure": "Tarjotut työkalut",
+      "secrets": "Salaisuudet",
+      "connect": "Yhdistä asiakas"
+    },
+    "form": {
+      "back": "Takaisin MCP Gatewayyn",
+      "titleNew": "Lisää gateway",
+      "titleEdit": "Gateway: {{name}}",
+      "subtitle": "Päätepiste, johon asiakkaat yhdistävät, ja sen tarjoamat työkalut.",
+      "idHint": "Pienet kirjaimet, numerot ja viivat. Ei voi muuttaa luomisen jälkeen; se on osa päätepisteen osoitetta.",
+      "enabled": "Gateway käytössä",
+      "exposureDesc": "Valitse työkalut, joita tämä gateway tarjoaa. Vain palvelimella päällä olevat työkalut voidaan valita; jos palvelin myöhemmin poistaa työkalun käytöstä, se katoaa gatewaylta.",
+      "noServers": "Ei vielä yhdistettyjä palvelimia.",
+      "toolOff": "palvelimella pois päältä"
+    },
+    "secrets": {
+      "add": "Lisää salaisuus",
+      "desc": "Jokaiselle asiakkaalle annetaan oma salaisuus. Se näytetään kerran, tallennetaan vain hajautusarvona, ja sen voi peruuttaa erikseen: seuraava sitä käyttävä pyyntö hylätään.",
+      "openNote": "Tämä gateway on avoin: salaisuuksia ei tarvita. Olemassa olevat salaisuudet kuitenkin tunnistavat niiden käyttäjät kutsulokissa.",
+      "empty": "Ei salaisuuksia. Ilman salaisuutta asiakkaat eivät voi kutsua tätä gatewayta.",
+      "name": "Nimi",
+      "value": "Arvo",
+      "created": "Luotu",
+      "expires": "Vanhenee",
+      "lastUsed": "Viimeksi käytetty",
+      "never": "ei koskaan",
+      "neverUsed": "ei koskaan käytetty",
+      "expired": "Vanhentunut",
+      "expiresIn": "{{days}} pv jäljellä",
+      "scoped": "Rajoitettu ({{count}})",
+      "wholeGateway": "Koko gateway",
+      "revoke": "Peruuta",
+      "confirmRevoke": "Kumota salaisuus \"{{name}}\"? Asiakkaat, jotka käyttävät sitä, estetään seuraavasta pyynnöstä lähtien.",
+      "back": "Takaisin gatewayyn",
+      "newTitle": "Lisää salaisuus",
+      "newSubtitle": "Tunnus MCP-asiakkaalle gatewaylle \"{{name}}\".",
+      "namePlaceholder": "esim. Claude Desktop (Anna)",
+      "nameHint": "Nimeää asiakkaan kutsulokissa. Sen ei tarvitse olla yksilöllinen.",
+      "expiryHint": "Jätä tyhjäksi, jos salaisuus ei koskaan vanhene.",
+      "narrow": "Rajoita tämän salaisuuden käyttö tiettyihin työkaluihin",
+      "noTools": "Gateway ei vielä tarjoa työkaluja.",
+      "limitsHint": "Lasketaan vain tälle salaisuudelle.",
+      "create": "Luo salaisuus",
+      "shownOnce": "Kopioi salaisuus nyt. Sitä ei näytetä uudelleen: tallennamme vain hajautusarvon, joten kadonnut salaisuus on korvattava.",
+      "done": "Valmis",
+      "scopeColumn": "Laajuus",
+      "limitsColumn": "Rajat (käytetty)",
+      "noLimits": "Ei rajaa",
+      "edit": "Muokkaa",
+      "editTitle": "Salaisuus: {{name}}",
+      "editSubtitle": "Yhdyskäytävän \"{{name}}\" tunnistetieto {{snippet}}…. Sen arvoa ei voi näyttää eikä muuttaa.",
+      "notFound": "Salaisuutta ei löytynyt."
+    },
+    "connect": {
+      "desc": "Ohjaa MCP-asiakas päätepisteeseen ja lähetä salaisuus Authorization-otsakkeessa. Kokeile ensin esimerkkipalvelimella (katso opas).",
+      "endpoint": "Päätepiste",
+      "config": "Asiakasasetukset",
+      "configHint": "Asiakkaille, jotka käyttävät etäpalvelinta otsakkeiden kanssa (Cursor, Claude Desktop mcp-remote:n kautta jne.).",
+      "curl": "Nopea testi curlilla",
+      "placeholder": "<sinun secret>"
+    },
+    "errors": {
+      "loadFailed": "MCP-yhdyskäytäviä ei voitu ladata.",
+      "saveFailed": "MCP-yhdyskäytävää ei voitu tallentaa.",
+      "deleteFailed": "MCP-yhdyskäytävää ei voitu poistaa.",
+      "revokeFailed": "Salaisuuden peruutus epäonnistui."
     }
   },
   "spendGroups": {
@@ -4252,8 +4625,6 @@
       },
       "noRouters": "Ei routereita",
       "noLimits": "Ei rajoja: tämä ryhmä ei estä mitään",
-      "used": "käytetty: {{used}}",
-      "reached": "Raja saavutettu",
       "edit": "Muokkaa",
       "delete": "Poista",
       "deleteConfirm": "Poista kulutusryhmä \"{{name}}\"? Sen routerit eivät enää ole sen rajoituksen alaisia.",
@@ -4296,10 +4667,6 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Luettelossa on vain vahvistettuja malleja: todellinen kutsu sai vastauksen, mallin tyyppi vahvistettiin ja hinnat tarkistettiin palveluntarjoajan virallisesta hinnastosta. Viimeksi vahvistettu: {{date}}.",
-    "noVerified": "Luettelossa ei vielä ole vahvistettuja malleja palveluntarjoajalle {{provider}}, joten se ei ehdota yhtään. Lisää mallit palveluntarjoajan itse tarjoamasta luettelosta.",
-    "noneVerified": "Tässä luettelossa ei ole vahvistettuja malleja: yhtään mallia ei ehdoteta. Malleja voi silti lisätä palveluntarjoajan itse tarjoamasta luettelosta.",
-    "propose": "Ehdota mallia",
     "syncNotVerified": "{{count}} luettelon mallia ei ole vahvistettu, eikä niitä ehdotettu."
   },
   "apiErrors": {

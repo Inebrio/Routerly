@@ -757,6 +757,10 @@
     "endpoint": "",
     "models": []
   },
+  "typesafe": {
+    "endpoint": "https://api.typesafe.ai/v1",
+    "models": []
+  },
   "omniroute": {
     "endpoint": "http://localhost:20128/v1",
     "models": []

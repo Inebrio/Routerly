@@ -4,10 +4,26 @@ import type { TFunction } from 'i18next';
 import { CallSettingsText, CallSkippedText } from './CallConfigEditor';
 
 import { privacyRequirementsText } from './PrivacyRequirementsEditor';
+import { quotaWindowLabel } from './QuotaSourcesEditor';
 
-/** A network failure of the decision service as the raw runtime message ("fetch failed", ECONNREFUSED...) is not for the operator. */
+/**
+ * Words for why a decision model gave no usable answer (ROUT-299): the service sends a code, the raw runtime or
+ * provider message is never the operator's text. A record written before the code existed falls back on its message.
+ */
 const NETWORK_ERROR = /fetch failed|failed to fetch|econn|enotfound|eai_again|etimedout|socket|network/i;
-const decisionErrorText = (t: TFunction, message: string): string => (NETWORK_ERROR.test(message) ? t('models.table.test.code.unreachable') : message);
+const TIMEOUT_ERROR = /timeout|timed out|aborted/i;
+const decisionCauseText = (t: TFunction, code: unknown, message: unknown, max?: unknown): string => {
+  const raw = String(message ?? '');
+  const known = typeof code === 'string' ? code : NETWORK_ERROR.test(raw) ? 'unreachable' : TIMEOUT_ERROR.test(raw) ? 'timeout' : '';
+  return known ? t(`common.trace.decisionCode.${known}`, { defaultValue: raw, max }) : raw;
+};
+/** One model tried, as "model (status: cause)"; a timeout's status already says it all. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped trace payload
+const decisionAttemptText = (t: TFunction, a: any): string => {
+  const status = t(`callConfig.trace.attemptStatus.${String(a.status)}`);
+  const cause = a.status === 'timeout' || (!a.code && !a.reason) ? '' : decisionCauseText(t, a.code, a.reason);
+  return `${String(a.model)} (${status}${cause ? `: ${cause}` : ''})`;
+};
 
 /**
  * TraceEntryRenderer
@@ -78,6 +94,30 @@ function Pill({ text, color }: { text: string; color: string }) {
   );
 }
 
+const PCT = (v: unknown) => `${Math.round(Number(v) * 100)}%`;
+
+const POLICY_DETAIL_KNOWN = new Set(['window', 'expected', 'used', 'quota_source', 'stale', 'config_invalid', 'kind']);
+/** Row fields that are not facts: the score itself. */
+const POLICY_ROW_OWN = new Set(['model', 'point', 'contribution', 'priceUnknown', 'detail']);
+
+/** Facts a policy reported for one candidate (`detail` plus any extra field of the row), with translated labels where known. */
+function PolicyDetailFacts({ detail }: { detail: Record<string, unknown> }) {
+  const { t } = useTranslation();
+  const d = (k: string) => t(`common.trace.policyDetail.${k}`);
+  const items: Array<[string, React.ReactNode]> = [];
+  if (detail.window != null) items.push([d('window'), String(detail.window)]);
+  if (detail.expected != null) items.push([d('expected'), PCT(detail.expected)]);
+  if (detail.used != null) items.push([d('used'), PCT(detail.used)]);
+  if (detail.quota_source != null) items.push([t('connections.form.quota.live.source'), t(`connections.form.quota.live.origin_${String(detail.quota_source)}`, { defaultValue: String(detail.quota_source) })]);
+  if (detail.stale === true) items.push([t('connections.form.quota.live.stale'), t('common.routingPolicies.settings.yes')]);
+  if (detail.config_invalid === true) items.push([d('configInvalid'), t('common.routingPolicies.settings.yes')]);
+  // Fields of other policies (quota-first, quota-reserve) have no label yet: shown under their own name, never dropped.
+  for (const [k, v] of Object.entries(detail)) {
+    if (!POLICY_DETAIL_KNOWN.has(k) && v != null && v !== '') items.push([k, typeof v === 'object' ? JSON.stringify(v) : String(v)]);
+  }
+  return items.length > 0 ? <Facts items={items} /> : null;
+}
+
 /** Long text to read in full: height-limited and scrollable in place, never folded away (ROUT-855). */
 function TextBlock({ title, text, style }: { title: string; text: string; style?: React.CSSProperties }) {
   return (
@@ -131,9 +171,11 @@ const POLICY_TYPE_LABEL_KEY: Record<string, string> = {
   'llm': 'common.trace.policyType.llm',
   'rate-limit': 'common.trace.policyType.rateLimit',
   'budget-remaining': 'common.trace.policyType.budgetRemaining',
+  'window-pacing': 'common.trace.policyType.windowPacing',
   'semantic-intent': 'common.trace.policyType.semanticIntent',
   'model-preference': 'common.trace.policyType.modelPreference',
   'quota-first': 'common.trace.policyType.quotaFirst',
+  'quota-reserve': 'common.trace.policyType.quotaReserve',
 };
 
 function policyTypeLabel(t: TFunction, type: string): string {
@@ -228,11 +270,15 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isPrivacyRouter  = e.message === 'router:privacy';
   const isPrivacyChecked = e.message === 'privacy:checked';
   const isPrivacyBlocked = e.message === 'privacy:blocked';
+  const isQuotaReserve = e.message === 'policy:result:quota-reserve';
+  const isDemotes = e.message === 'router:demotes';
+  const isPolicyResult = e.message.startsWith('policy:result:') && Array.isArray(e.details?.routing);
+  const isDecisionCall = e.message === 'decision:ok' || e.message === 'decision:error';
   // Events that draw their own titled box: the generic message header would repeat it.
   const isSelfTitled = isRecap || isCacheEmbedding || isCacheHit || isCacheMiss || isGuardrailTriggered
     || isGuardrailEvaluated || isGuardrailInjected || isPiiScrubbed || isPiiEvaluated
     || isOptimizerStep || isCompactorCheck || isCompactorStep || isRewrite || isBudgetChecked || isEgressSent || isCallConfig
-    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked;
+    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes || isPolicyResult || isDecisionCall;
 
   const labelColor = isError ? 'var(--danger)' : isGuardrailTriggered ? '#ef4444' : isGuardrailEvaluated ? '#fb923c' : isPiiScrubbed ? '#f97316' : isPiiEvaluated ? '#34d399' : isThinking ? '#a78bfa' : isModelPrompt ? '#c4b5fd' : isRecap ? '#34d399' : isCacheEmbedding ? '#38bdf8' : isCacheHit ? '#10b981' : isCacheMiss ? '#f59e0b' : 'var(--accent)';
   const hasDetails = e.details != null && Object.keys(e.details).length > 0;
@@ -427,13 +473,13 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               style={{ fontSize: '0.8rem', color: e.details.decision.defaultApplied ? '#fbbf24' : 'var(--text-secondary)' }}
             >
               {e.details.decision.defaultApplied
-                ? t('common.trace.decisionDefault', { reason: t(`common.trace.decisionReason.${e.details.decision.reason}`, { defaultValue: '', message: decisionErrorText(t, e.details.decision.message ?? ''), confidence: Math.round((e.details.decision.confidence ?? 0) * 100) }) })
+                ? t('common.trace.decisionDefault', { reason: t(`common.trace.decisionReason.${e.details.decision.reason}`, { defaultValue: '', message: decisionCauseText(t, e.details.decision.code, e.details.decision.message, e.details.decision.max), confidence: Math.round((e.details.decision.confidence ?? 0) * 100) }) })
                 : t('common.trace.decisionBy', { model: e.details.decision.model, confidence: Math.round((e.details.decision.confidence ?? 0) * 100), ms: e.details.decision.latencyMs })}
               {/* Which models were asked, in order: shows which reserve took over, or why none did. */}
               {Array.isArray(e.details.decision.attempts) && (e.details.decision.attempts.length > 1 || (e.details.decision.attempts[0] && e.details.decision.attempts[0].status !== 'ok')) && (
                 <div data-testid="trace-ranking-decision-attempts" style={{ color: 'var(--text-muted)', marginTop: 2 }}>
                   {t('callConfig.trace.attempts')}: {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped trace payload */}
-                  {e.details.decision.attempts.map((a: any) => `${String(a.model)} (${t(`callConfig.trace.attemptStatus.${String(a.status)}`)}${a.reason ? `: ${decisionErrorText(t, String(a.reason))}` : ''})`).join(' → ')}
+                  {e.details.decision.attempts.map((a: any) => decisionAttemptText(t, a)).join(' → ')}
                 </div>
               )}
             </div>
@@ -858,6 +904,44 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           ))}
         </Box>
 
+      ) : isQuotaReserve ? (
+        <Box color="#8b5cf6" title={t('common.trace.quota.title')}>
+          {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
+          {(Array.isArray(e.details?.routing) ? e.details.routing as any[] : []).map((r, i) => (
+            <div key={i} style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '4px 10px', fontSize: '0.78rem' }}>
+              <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{String(r.model)}</span>
+              {r.quota_source == null ? (
+                <span style={{ color: 'var(--text-muted)' }}>{t('common.trace.quota.noData')}</span>
+              ) : (
+                <>
+                  <Pill text={r.demoted ? t('common.trace.quota.demoted') : t('common.trace.quota.kept')} color={r.demoted ? '#f59e0b' : '#4ade80'} />
+                  {r.priority === true && <Pill text={t('common.trace.quota.priority')} color="#0d9488" />}
+                  {r.stale === true && <Pill text={t('common.trace.quota.stale')} color="#f59e0b" />}
+                  <Facts items={[
+                    [t('common.trace.quota.source'), t(`common.trace.quota.source${String(r.quota_source).charAt(0).toUpperCase()}${String(r.quota_source).slice(1)}`, { defaultValue: String(r.quota_source) })],
+                    [t('common.trace.quota.window'), quotaWindowLabel(t, String(r.window))],
+                    [t('common.trace.quota.remaining'), `${r.remainingPercent} %`],
+                    [t('common.trace.quota.reserve'), `${r.reservePercent} %`],
+                    ...(r.demoted
+                      ? [[t('common.trace.quota.extraCost'), r.extraCostPerMillion == null ? t('common.trace.quota.priceUnknown') : `${r.extraCostPerMillion} USD`] as [string, string]]
+                      : []),
+                  ]} />
+                </>
+              )}
+            </div>
+          ))}
+        </Box>
+
+      ) : isDemotes ? (
+        <Box color="#f59e0b" title={t('common.trace.quota.demotesTitle')}>
+          {Object.entries((e.details?.demoted ?? {}) as Record<string, string[]>).map(([model, by]) => (
+            <div key={model} style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', fontSize: '0.78rem' }}>
+              <Pill text={model} color="#f59e0b" />
+              <span style={{ color: 'var(--text-muted)' }}>{t('common.trace.quota.demotesBy')} {by.map(p => policyTypeLabel(t, p)).join(', ')}</span>
+            </div>
+          ))}
+        </Box>
+
       ) : isPrivacyRouter ? (
         <Box color="#0d9488" title={t('privacy.trace.routerTitle')}>
           <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
@@ -895,7 +979,65 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           )}
         </Box>
 
-      ) : isEgressSent ? (
+      ) : isPolicyResult ? (
+        <Box
+          color="#34d399"
+          title={policyTypeLabel(t, String(e.details?.type ?? e.message.slice('policy:result:'.length)))}
+          badge={e.details?.weight != null ? <Pill text={t('common.trace.weight', { value: Number(e.details.weight).toFixed(2) })} color="#94a3b8" /> : undefined}
+        >
+          {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
+          {(e.details.routing as any[]).map((r: any, i: number) => (
+            <div key={i} data-testid="policy-result-row" style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.model}</span>
+                {r.priceUnknown === true && <Pill text={t('common.trace.policyDetail.priceUnknown')} color="#94a3b8" />}
+                <ScoreBar value={r.point} />
+              </div>
+              <PolicyDetailFacts detail={{ ...Object.fromEntries(Object.entries(r).filter(([k]) => !POLICY_ROW_OWN.has(k))), ...(r.detail ?? {}) }} />
+            </div>
+          ))}
+          {Array.isArray(e.details?.unscored) && e.details.unscored.length > 0 && (
+            <div data-testid="policy-result-unscored" style={{ display: 'flex', flexDirection: 'column', gap: 2, borderTop: '1px solid var(--border)', paddingTop: 4 }}>
+              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>{t('common.trace.policyDetail.unscored')}</span>
+              {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
+              {(e.details.unscored as any[]).map((u: any, i: number) => (
+                <div key={i} style={{ display: 'flex', gap: 8, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                  <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.model}</span>
+                  <span>{t(`common.trace.policyDetail.reason.${String(u.reason)}`, { defaultValue: String(u.reason) })}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          {(Array.isArray(e.details?.excludes) || Array.isArray(e.details?.demotes)) && (
+            <DetailFacts data={{ excludes: e.details.excludes?.join(', '), demotes: e.details.demotes?.join(', ') }} />
+          )}
+        </Box>
+
+      ) : isDecisionCall ? (() => {
+        // One call to a decision model (ROUT-299): the same words as the recap's "Models tried" line, never the raw runtime error.
+        const failed = e.message === 'decision:error';
+        const color = failed ? '#ef4444' : '#a78bfa';
+        const status = failed ? (e.details?.timedOut || e.details?.code === 'timeout' ? 'timeout' : 'failed') : 'ok';
+        const code = e.details?.code ?? (status === 'timeout' ? 'timeout' : undefined);
+        return (
+          <Box color={color} title={t('common.trace.decisionCall')} badge={<Pill text={t(`callConfig.trace.attemptStatus.${status}`)} color={color} />}>
+            <Facts items={[
+              ...(e.details?.model ? [[t('common.trace.model'), String(e.details.model)] as [string, React.ReactNode]] : []),
+              ...(e.details?.latencyMs != null ? [[t('usage.record.fields.latency'), t('common.trace.ms', { value: String(e.details.latencyMs) })] as [string, React.ReactNode]] : []),
+              ...(e.details?.inputTokens != null ? [[t('usage.record.fields.inputTokens'), String(e.details.inputTokens)] as [string, React.ReactNode]] : []),
+              ...(e.details?.outputTokens != null ? [[t('usage.record.fields.outputTokens'), String(e.details.outputTokens)] as [string, React.ReactNode]] : []),
+            ]} />
+            {/* The badge already says "too slow"; any other failure gets its cause in words. */}
+            {failed && status !== 'timeout' && e.details?.error && (
+              <div data-testid="trace-decision-error" style={{ fontSize: '0.78rem', color: 'var(--danger)' }}>{decisionCauseText(t, code, e.details.error)}</div>
+            )}
+            {/* An error the provider answered with: its own words are what the operator needs to fix a key or a quota. */}
+            {failed && code === 'upstream_error' && e.details?.error && (
+              <Facts items={[[t('common.trace.providerError'), <span style={{ fontFamily: 'monospace' }}>{String(e.details.error)}</span>]]} />
+            )}
+          </Box>
+        );
+      })() : isEgressSent ? (
         <Box
           color={e.details?.error ? '#ef4444' : '#0ea5e9'}
           title={t('common.trace.egressSent')}

@@ -1,6 +1,6 @@
 import { routerUsesModel } from '@routerly/shared';
 import i18n from './i18n';
-import type { ApiErrorField, UpdateErrorCode } from '@routerly/shared';
+import type { ApiErrorField, CatalogErrorCause, UpdateErrorCode } from '@routerly/shared';
 import type { ModelKind, ModelUsage, ModelTestResult, QuotaWindowStatus, CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, ConnectionQuota, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendGroupUsage } from '@routerly/shared';
 export type { PermissionCheckStatus } from '@routerly/shared';
 export type { PrivacyMetadata, PrivacyRequirements, PrivacyClaim, PrivacyReason, PrivacyClaimView, RouterPrivacyDiagnostics } from '@routerly/shared';
@@ -395,7 +395,7 @@ export type ProviderCatalog = Record<string, {
 
 export const getProviders = () => request<ProviderCatalog>('/providers');
 export const refreshCatalog = () => request<RepoStatus[]>('/catalog/refresh', { method: 'POST' });
-export const probeRepo = (url: string) => request<{ ok: boolean; error?: string }>(`/catalog/probe?url=${encodeURIComponent(url)}`);
+export const probeRepo = (url: string) => request<{ ok: boolean; error?: string; errorCauses?: CatalogErrorCause[] }>(`/catalog/probe?url=${encodeURIComponent(url)}`);
 
 export interface RepoStatus {
   url: string;
@@ -404,6 +404,8 @@ export interface RepoStatus {
   updatedAt: string | null;
   lastChecked: string | null;
   error: string | null;
+  /** Why the last read failed: translated by code in the dashboard, `error` is the English text for logs. */
+  errorCauses?: CatalogErrorCause[];
   /** Non-deprecated models of the repository, how many are verified and when the latest was (set by the service). */
   totalModels?: number;
   verifiedModels?: number;
@@ -466,7 +468,7 @@ export const testModels = (ids: string[]): Promise<TestModelsOutcome> =>
     .catch(e => ({ results: ids.map(id => ({ id, ...failedTest(e) })), marked: [], endpointSuspect: [] }));
 
 export interface RoutingPolicy {
-  type: 'context' | 'cheapest' | 'health' | 'performance' | 'llm' | 'capability' | 'rate-limit' | 'fairness' | 'budget-remaining' | 'semantic-intent' | 'model-preference' | 'quota-first' | 'decision';
+  type: 'context' | 'cheapest' | 'health' | 'performance' | 'llm' | 'capability' | 'rate-limit' | 'fairness' | 'budget-remaining' | 'window-pacing' | 'semantic-intent' | 'model-preference' | 'quota-first' | 'quota-reserve' | 'decision';
   enabled: boolean;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
   config?: any;
@@ -595,11 +597,14 @@ export const updateRouter = (id: string, data: {
   guardrails?: GuardrailConfig | null;
   pii?: PiiConfig | null;
   optimizers?: OptimizerConfig | null;
+  /** The optimizers switch (ROUT-923): only `true` runs the pipeline. Needs optimizers:manage. */
+  optimizersEnabled?: boolean;
   compactor?: CompactorConfig | null;
   rewrite?: RewriteConfig | null;
   notifications?: { channels: string[] } | null;
   traceContent?: boolean;
   moderationFallback?: boolean;
+  quotaPriority?: boolean;
   keepModelInToolLoop?: boolean;
   callConfig?: CallConfig;
   privacyRequirements?: PrivacyRequirements | null;
@@ -1511,7 +1516,7 @@ export interface OptimizerPreviewResult {
   estimatedTokensAfter: number;
   perStep: OptimizerPreviewStep[];
   /** Which pipeline ran: the router's assigned profile or its custom steps. */
-  pipeline?: { kind: 'profile' | 'custom' | 'none'; profileId?: string; label: string };
+  pipeline?: { kind: 'profile' | 'custom' | 'none' | 'disabled'; profileId?: string; label: string };
   /** The prompt the whole pipeline would forward. */
   messages: Message[];
 }
@@ -1608,22 +1613,32 @@ export function setPlaygroundDebugLayout(layout: PlaygroundDebugLayout): void {
 }
 
 // ── MCP servers (gateway) ────────────────────────────────────────────────────
-import type { McpServerView } from '@routerly/shared';
-export type { McpServerView };
+import type { McpServerView, McpGatewayView, McpGatewaySecretView, McpCatalogEntry, McpGatewayAccess, McpTransport } from '@routerly/shared';
+export type { McpTransport, McpServerView, McpGatewayView, McpGatewaySecretView, McpCatalogEntry, McpGatewayAccess };
 
 export interface McpServerBody {
   id?: string;
   label?: string;
+  transport?: McpTransport;
   url?: string;
+  /** Local server: a null value keeps the stored one; names not listed are removed. */
+  stdio?: { command: string; args: string[]; env: Record<string, string | null> };
   enabled?: boolean;
   /** A null value keeps the stored value of that header; names not listed are removed. */
   headers?: Record<string, string | null>;
   tools?: Record<string, { enabled: boolean; scope: 'read' | 'write' }>;
-  limits?: Limit[];
   timeoutMs?: number;
-  allowPrivateNetwork?: boolean;
+  maxResponseBytes?: number;
+  catalogId?: string;
+  /** OAuth sign-in; `null` turns it off, a `null` secret keeps the stored one. */
+  auth?: { type: 'oauth'; clientId?: string; clientSecret?: string | null; scope?: string } | null;
 }
 
+export const startMcpOAuth = (id: string) =>
+  request<{ authorizationUrl: string; redirectUri: string }>(`/mcp-servers/${encodeURIComponent(id)}/oauth/start`, { method: 'POST' });
+export const disconnectMcpOAuth = (id: string) =>
+  request<{ removed: boolean; remoteRevoked: boolean }>(`/mcp-servers/${encodeURIComponent(id)}/oauth`, { method: 'DELETE' });
+export const getMcpOAuthRedirectUri = () => request<{ redirectUri: string; publicUrlWarning: boolean }>('/mcp-servers/oauth/redirect-uri');
 export const getMcpServers = () => request<McpServerView[]>('/mcp-servers');
 export const getMcpServer = (id: string) => request<McpServerView>(`/mcp-servers/${encodeURIComponent(id)}`);
 export const createMcpServer = (body: McpServerBody) =>
@@ -1634,3 +1649,37 @@ export const deleteMcpServer = (id: string) =>
   request<void>(`/mcp-servers/${encodeURIComponent(id)}`, { method: 'DELETE' });
 export const discoverMcpServer = (id: string) =>
   request<McpServerView>(`/mcp-servers/${encodeURIComponent(id)}/discover`, { method: 'POST' });
+export const testMcpServer = (id: string) =>
+  request<{ ok: boolean; tools: string[] }>(`/mcp-servers/${encodeURIComponent(id)}/test`, { method: 'POST' });
+
+// ── MCP gateways, their secrets and the server catalog ───────────────────────
+export interface McpGatewayBody {
+  id?: string;
+  label?: string;
+  enabled?: boolean;
+  access?: McpGatewayAccess;
+  /** Needed (true) to switch to open access: the operator confirms the risk. */
+  confirmOpen?: boolean;
+  exposes?: Record<string, string[]>;
+}
+export interface McpSecretBody {
+  name?: string;
+  expiresAt?: string | null;
+  scope?: Record<string, string[]> | null;
+  limits?: Limit[];
+}
+const gw = (id: string) => `/mcp-gateways/${encodeURIComponent(id)}`;
+export const getMcpGateways = () => request<McpGatewayView[]>('/mcp-gateways');
+export const getMcpGateway = (id: string) => request<McpGatewayView>(gw(id));
+export const createMcpGateway = (body: McpGatewayBody) =>
+  request<McpGatewayView>('/mcp-gateways', { method: 'POST', body: JSON.stringify(body) });
+export const updateMcpGateway = (id: string, body: McpGatewayBody) =>
+  request<McpGatewayView>(gw(id), { method: 'PUT', body: JSON.stringify(body) });
+export const deleteMcpGateway = (id: string) => request<void>(gw(id), { method: 'DELETE' });
+export const createMcpGatewaySecret = (id: string, body: McpSecretBody) =>
+  request<{ secret: McpGatewaySecretView; value: string }>(`${gw(id)}/secrets`, { method: 'POST', body: JSON.stringify(body) });
+export const updateMcpGatewaySecret = (id: string, secretId: string, body: Partial<Omit<McpSecretBody, 'expiresAt' | 'scope'>> & { expiresAt?: string | null; scope?: Record<string, string[]> | null }) =>
+  request<McpGatewaySecretView>(`${gw(id)}/secrets/${encodeURIComponent(secretId)}`, { method: 'PUT', body: JSON.stringify(body) });
+export const revokeMcpGatewaySecret = (id: string, secretId: string) =>
+  request<void>(`${gw(id)}/secrets/${encodeURIComponent(secretId)}`, { method: 'DELETE' });
+export const getMcpCatalog = () => request<McpCatalogEntry[]>('/mcp-catalog');

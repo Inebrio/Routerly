@@ -1226,3 +1226,36 @@ describe('decision policy trace (ROUT-894)', () => {
     expect(emit.mock.calls.filter((c: any) => c[0].message === 'decision-policy:result')).toHaveLength(1)
   })
 })
+
+describe('yielding excludes (ROUT-895)', () => {
+  it('applies a yielding exclude while a candidate survives, and says so', async () => {
+    mockModels([makeModel('m1'), makeModel('m2'), makeModel('m3')])
+    mockIsAllowed.mockResolvedValue(true)
+    mockCapabilityPolicy.mockResolvedValue({ routing: [{ model: 'm1', point: 1 }], excludes: ['m2'], yieldingExcludes: true })
+    const result = await routeRequest(request, makeRouter(['m1', 'm2', 'm3'], [{ type: 'capability', enabled: true }]))
+    expect(result.models.map(m => m.model)).toEqual(expect.arrayContaining(['m1', 'm3']))
+    expect(result.models.map(m => m.model)).not.toContain('m2')
+    expect(result.trace.map(e => e.message)).not.toContain('router:excludes-ignored')
+  })
+
+  it('ignores a yielding exclude that would remove every candidate, and keeps serving; the trace says so', async () => {
+    mockModels([makeModel('m1'), makeModel('m2')])
+    mockIsAllowed.mockResolvedValue(true)
+    mockCapabilityPolicy.mockResolvedValue({ routing: [], excludes: ['m1', 'm2'], yieldingExcludes: true })
+    const emitted: { message: string; details: Record<string, unknown> }[] = []
+    const result = await routeRequest(request, makeRouter(['m1', 'm2'], [{ type: 'capability', enabled: true }]), undefined, e => { emitted.push(e as never) })
+    expect(result.models.map(m => m.model).sort()).toEqual(['m1', 'm2'])
+    expect(emitted.map(e => e.message)).toContain('router:excludes-ignored')
+    expect(result.trace.find(e => e.message === 'router:excludes-ignored')?.details).toEqual({ policy: 'capability', models: ['m1', 'm2'], reason: 'would_exclude_all' })
+  })
+
+  it('a yielding exclude is judged after the hard excludes of other policies: what they left is never emptied', async () => {
+    mockModels([makeModel('m1'), makeModel('m2')])
+    mockIsAllowed.mockResolvedValue(true)
+    mockCapabilityPolicy.mockResolvedValue({ routing: [], excludes: ['m1'] })
+    mockFairnessPolicy.mockResolvedValue({ routing: [], excludes: ['m2'], yieldingExcludes: true })
+    const result = await routeRequest(request, makeRouter(['m1', 'm2'], [{ type: 'capability', enabled: true }, { type: 'fairness', enabled: true }]))
+    expect(result.models.map(m => m.model)).toEqual(['m2'])
+    expect(result.trace.find(e => e.message === 'router:excludes-ignored')?.details).toMatchObject({ policy: 'fairness', models: ['m2'] })
+  })
+})

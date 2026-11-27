@@ -2,15 +2,19 @@ import { PASSTHROUGH_MODEL_ID, modelStatus, type ApiErrorBody, type EffectiveMod
 import { readConfig } from '../config/loader.js';
 import { listEffectiveModelsIncludingDisabled, listOrphanModels } from '../provider/list-effective.js';
 
-/** Keys that name an entity, never a model reference. */
+/**
+ * Keys that name an entity, never a model reference. Only when the value is text: an object under such a key is a
+ * record of user-named entries (an intent called "name", ROUT-895) and is walked like any other.
+ */
 export const LABEL_KEYS = new Set(['id', 'name', 'label', 'description', 'slug']);
+export const isLabelEntry = (key: string, value: unknown): boolean => LABEL_KEYS.has(key) && typeof value === 'string';
 
 /** Every place inside `value` that holds one of `ids`, with its path (`policies[0].config.fallbackModelIds[1]`). */
 export function modelRefs(value: unknown, ids: Set<string>, path = ''): { path: string; id: string }[] {
   if (typeof value === 'string') return ids.has(value) ? [{ path, id: value }] : [];
   if (Array.isArray(value)) return value.flatMap((v, i) => modelRefs(v, ids, `${path}[${i}]`));
   if (!value || typeof value !== 'object') return [];
-  return Object.entries(value).flatMap(([k, v]) => LABEL_KEYS.has(k) ? [] : modelRefs(v, ids, path ? `${path}.${k}` : k));
+  return Object.entries(value).flatMap(([k, v]) => isLabelEntry(k, v) ? [] : modelRefs(v, ids, path ? `${path}.${k}` : k));
 }
 
 export const mentions = (value: unknown, ids: Set<string>): boolean => modelRefs(value, ids).length > 0;

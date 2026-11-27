@@ -9,18 +9,20 @@ import {
   getProfiles,
   assignRouterProfiles,
   previewOptimizers,
-  getModels,
   type InstalledOptimizer,
-  type Model,
   type OptimizerProfile,
   type OptimizerPreviewResult,
 } from '../../api';
-import { modelsOfKind } from '../../utils/models';
+import { modelOptions as chatModelOptions, routerModelOptions } from '../../utils/models';
+import { useModelList } from '../../hooks/useModelList';
+import { ModelListNotice } from '../../components/BlockedModelNotice';
 import { useRouter } from './RouterLayout';
 import { useAuth } from '../../AuthContext';
 import { SearchableSelect } from '../../components/SearchableSelect';
 import { PendingProfileNotice, StartFromProfile } from '../../components/ProfileDraftControls';
 import { useProfileDraft } from '../../hooks/useProfileDraft';
+import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedChanges';
+import { FeatureSwitch } from '../../components/FeatureSwitch';
 import { TextDiff, promptText } from '../../components/TextDiff';
 import {
   OptimizerStepsEditor,
@@ -59,7 +61,7 @@ export function RouterOptimizerTab() {
   // Model the sample is addressed to. Steps that size themselves on a context
   // window read it, so without one they have nothing to fit the prompt into.
   const [previewModel, setPreviewModel] = useState('');
-  const [models, setModels] = useState<Model[]>([]);
+  const { models, state: modelsState } = useModelList(canRead);
   // The prompt the last preview actually ran on, so step 1 has something to diff against.
   const [previewInput, setPreviewInput] = useState<Message[]>([]);
   const [openStep, setOpenStep] = useState<number | null>(null);
@@ -67,6 +69,13 @@ export function RouterOptimizerTab() {
   // Profile/custom choice, local until saved. The custom rows below always show
   // what is stored, whichever mode is selected.
   const draft = useProfileDraft(router?.optimizerProfileId);
+  // The optimizers switch (ROUT-923), local until saved with the rest of the tab.
+  const savedOn = router?.optimizersEnabled === true;
+  const [enabled, setEnabled] = useState(savedOn);
+  useEffect(() => { setEnabled(savedOn); }, [savedOn]);
+  const flagChanged = enabled !== savedOn;
+  // A changed switch or a pending profile is unsaved work: leaving the page asks first.
+  const { isBlocked, proceed, reset } = useUnsavedChanges(flagChanged || draft.isPending);
 
   useEffect(() => {
     if (!canRead) { setLoading(false); return; }
@@ -77,11 +86,6 @@ export function RouterOptimizerTab() {
     getProfiles('optimizer')
       .then(list => setProfiles(list.filter((p): p is OptimizerProfile => p.kind === 'optimizer')))
       .catch(() => setProfiles([]));
-  }, [canRead]);
-
-  useEffect(() => {
-    if (!canRead) return;
-    getModels().then(ms => setModels(modelsOfKind(ms, 'chat'))).catch(() => setModels([]));
   }, [canRead]);
 
   // Merge the router's configured steps (in order) with any installed
@@ -99,17 +103,25 @@ export function RouterOptimizerTab() {
     setSaving(true);
     try {
       let updated;
-      if (draft.isCustom) {
-        const payload: Parameters<typeof updateRouter>[1] = {
-          name: router.name,
-          models: router.models,
-          optimizers: { steps: buildOptimizerSteps(rows) },
-        };
-        updated = await updateRouter(router.id, payload);
-        if (draft.isPending) updated = await assignRouterProfiles(router.id, { optimizer: { mode: 'custom' } });
+      if (!enabled) {
+        // Off: only the switch is sent; the stored configuration is not rewritten, a pending profile change is dropped.
+        updated = await updateRouter(router.id, { name: router.name, models: router.models, optimizersEnabled: false });
+        draft.discard();
       } else {
-        // null = profile mode with no profile; the saved custom steps stay stored but unused.
-        updated = await assignRouterProfiles(router.id, { optimizer: draft.selected ?? null });
+        // Switch first when it changed, so the configuration below is saved as the one the router runs.
+        if (flagChanged) updated = await updateRouter(router.id, { name: router.name, models: router.models, optimizersEnabled: true });
+        if (draft.isCustom) {
+          const payload: Parameters<typeof updateRouter>[1] = {
+            name: router.name,
+            models: router.models,
+            optimizers: { steps: buildOptimizerSteps(rows) },
+          };
+          updated = await updateRouter(router.id, payload);
+          if (draft.isPending) updated = await assignRouterProfiles(router.id, { optimizer: { mode: 'custom' } });
+        } else {
+          // null = profile mode with no profile; the saved custom steps stay stored but unused.
+          updated = await assignRouterProfiles(router.id, { optimizer: draft.selected ?? null });
+        }
       }
       setRouter(updated);
       setSaved(true);
@@ -152,12 +164,13 @@ export function RouterOptimizerTab() {
         routerId: router.id,
         sampleMessages: previewMessages,
         // Saved profile shown: no steps, the service resolves it exactly as live traffic does.
-        // Otherwise the pipeline on screen: the custom rows, or the steps of a not yet saved profile.
-        ...(!draft.isPending && !draft.isCustom ? {} : { steps: pendingSteps() }),
+        // Otherwise the pipeline on screen: the custom rows, or the steps of a not yet saved profile,
+        // and every pipeline shown while the switch is on but not yet saved.
+        ...(!draft.isPending && !draft.isCustom && savedOn ? {} : { steps: pendingSteps() }),
         ...(previewModel ? { model: previewModel } : {}),
       });
       setPreviewInput(previewMessages);
-      setPreviewProfileName(draft.isPending && !draft.isCustom ? (draft.isNone ? t('routers.optimizer.profileSelect.none') : nameOfProfile(assignedProfileId)) : null);
+      setPreviewProfileName(!draft.isCustom && (draft.isPending || !savedOn) ? (draft.isNone ? t('routers.optimizer.profileSelect.none') : nameOfProfile(assignedProfileId)) : null);
       setPreview(result);
     } catch (e) {
       setPreviewErr(e instanceof Error ? e.message : t('routers.optimizer.errors.previewFailed'));
@@ -183,14 +196,16 @@ export function RouterOptimizerTab() {
 
   const savedDelta = preview ? preview.estimatedTokensBefore - preview.estimatedTokensAfter : 0;
 
-  // The models this router can be addressed with, or every configured model
-  // when the router allows all of them. The context window is what makes the
-  // choice matter, so it is on the label.
-  const modelOptions = (router?.models.length ? router.models.map(m => m.modelId) : models.map(m => m.id))
-    .map(id => {
-      const window = models.find(m => m.id === id)?.contextWindow;
-      return { value: id, label: window ? t('routers.optimizer.preview.modelWithContext', { id, k: Math.round(window / 1000) }) : id };
-    });
+  // The routable chat models this router can be addressed with (every one when it has no targets).
+  // The context window is what makes the choice matter, so it is on the label.
+  const targetIds = router?.models.map(m => m.modelId) ?? [];
+  const pool = targetIds.length
+    ? routerModelOptions(models, targetIds, 'chat', [previewModel])
+    : chatModelOptions(models, 'chat', [previewModel]);
+  const modelOptions = pool.map(o => {
+    const window = models?.find(m => m.id === o.value)?.contextWindow;
+    return window ? { ...o, label: t('routers.optimizer.preview.modelWithContext', { id: o.value, k: Math.round(window / 1000) }) } : o;
+  });
 
   const assignedProfileId = draft.selected ?? '';
   const profileAssigned = !draft.isCustom;
@@ -215,9 +230,25 @@ export function RouterOptimizerTab() {
     if (p) setRows(mergeOptimizerRows(p.optimizers.steps, installed));
   }
 
+  // Saving is needed for a changed switch, and for a profile or pipeline change while it is on.
+  const showSave = canManage && (flagChanged || (enabled && (draft.isPending || (!profileAssigned && rows.length > 0))));
+
   return (
+    <>
     <form onSubmit={handleSubmit} style={{ maxWidth: 800 }}>
       {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
+      <FeatureSwitch
+        testId="optimizer-master"
+        heading={<label className="form-label">{t('routers.optimizer.title')}</label>}
+        description={<p className="call-config-note">{t('routers.optimizer.description')}</p>}
+        label={t('routers.optimizer.enable')}
+        checked={enabled}
+        disabled={!canManage}
+        onChange={setEnabled}
+        offNote={t('routers.optimizer.offHint')}
+      />
+
+      {enabled && (<>
       {draft.isPending && (
         <PendingProfileNotice
           profileLabel={draft.isCustom || draft.isNone ? null : nameOfProfile(assignedProfileId)}
@@ -227,11 +258,6 @@ export function RouterOptimizerTab() {
       )}
 
       <div className="form-group">
-        <label className="form-label">{t('routers.optimizer.title')}</label>
-        <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 12 }}>
-          {t('routers.optimizer.description')}
-        </p>
-
         {canManage && (
           <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
             <button
@@ -295,8 +321,9 @@ export function RouterOptimizerTab() {
         )}
 
       </div>
+      </>)}
 
-      {canManage && (draft.isPending || (!profileAssigned && rows.length > 0)) && (
+      {showSave && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 8 }}>
           <button type="button" className="btn btn-primary" disabled={saving} onClick={() => void doSave()}>
             {saving ? t('routers.optimizer.saving') : t('routers.optimizer.saveButton')}
@@ -309,6 +336,7 @@ export function RouterOptimizerTab() {
         </div>
       )}
 
+      {enabled && (<>
       <div style={{ margin: '28px 0 20px', borderTop: '1px solid var(--border)' }} />
 
       {/* Preview token savings */}
@@ -344,6 +372,7 @@ export function RouterOptimizerTab() {
             onChange={v => { setPreviewModel(v); setPreview(null); }}
             options={[{ value: '', label: t('routers.optimizer.preview.noModelOption') }, ...modelOptions]}
           />
+          <ModelListNotice state={modelsState} empty={!modelOptions.some(o => !o.blocked)} />
           <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 6, lineHeight: 1.45 }}>
             {t('routers.optimizer.preview.modelHint')}
           </p>
@@ -480,6 +509,9 @@ export function RouterOptimizerTab() {
           </div>
         )}
       </div>
+      </>)}
     </form>
+    {isBlocked && <UnsavedChangesModal onConfirm={proceed} onCancel={reset} />}
+    </>
   );
 }

@@ -203,18 +203,152 @@ describe('CatalogFetcher', () => {
       expect(await fetcher.get('0.2.0')).toHaveProperty('openai');
     });
 
-    it('aborts a fetch that never answers', async () => {
+    it('aborts a fetch that never answers, and does not fall back to providers.json (ROUT-831)', async () => {
       vi.useFakeTimers();
-      vi.stubGlobal('fetch', (_url: string, init?: RequestInit) => new Promise((_res, rej) => {
-        init?.signal?.addEventListener('abort', () => rej(new Error('aborted')));
+      const requested: string[] = [];
+      vi.stubGlobal('fetch', (url: string, init?: RequestInit) => new Promise((_res, rej) => {
+        requested.push(url);
+        init?.signal?.addEventListener('abort', () => rej(new DOMException('The operation was aborted due to timeout', 'TimeoutError')));
       }));
       const fetcher = await freshFetcher();
       fetcher.setRepos([{ url: 'https://example.com/', enabled: true }]);
       const p = fetcher.get('0.2.0');
       await vi.advanceTimersByTimeAsync(10_000); // index.json
-      await vi.advanceTimersByTimeAsync(10_000); // providers.json
       await p;
-      expect(fetcher.getStatus()[0]?.error).toBe('aborted');
+      expect(requested).toEqual(['https://example.com/index.json']);
+      expect(fetcher.getStatus()[0]?.error).toBe('index.json: timeout');
+      expect(fetcher.getStatus()[0]?.errorCauses).toEqual([{ code: 'timeout', file: 'index.json' }]);
+    });
+  });
+
+  describe('read errors and fallback (ROUT-831)', () => {
+    /** Answers by URL suffix; records every URL asked for. */
+    function stubRepo(answers: Record<string, { status: number; body?: string } | 'throw'>) {
+      const requested: string[] = [];
+      vi.stubGlobal('fetch', async (url: string) => {
+        requested.push(url);
+        const key = Object.keys(answers).find((k) => url.endsWith(k));
+        const a = key !== undefined ? answers[key]! : { status: 404 };
+        if (a === 'throw') throw new TypeError('fetch failed');
+        const body = a.body ?? '';
+        return { ok: a.status >= 200 && a.status < 300, status: a.status, json: async () => JSON.parse(body), text: async () => body };
+      });
+      return requested;
+    }
+    const REPO = [{ url: 'https://example.com/', enabled: true }];
+    const INDEX = JSON.stringify({ schemaVersion: 1, default: 'stable', channels: { stable: 'catalog-1.json' } });
+
+    it('uses providers.json when index.json is missing (404, 403, 410)', async () => {
+      for (const status of [404, 403, 410]) {
+        const requested = stubRepo({ 'index.json': { status }, 'providers.json': { status: 200, body: CATALOG } });
+        const fetcher = await freshFetcher();
+        fetcher.setRepos(REPO);
+        expect(Object.keys(await fetcher.get('0.2.0'))).toContain('openai');
+        expect(requested.at(-1)).toMatch(/providers\.json$/);
+      }
+    });
+
+    it('does not ask for providers.json on a 500 of index.json; the error names the index (no fallback)', async () => {
+      const requested = stubRepo({ 'index.json': { status: 500 }, 'providers.json': { status: 200, body: CATALOG } });
+      const fetcher = await freshFetcher();
+      fetcher.setRepos(REPO);
+      expect(Object.keys(await fetcher.get('0.2.0'))).not.toContain('openai');
+      expect(requested.some((u) => u.endsWith('providers.json'))).toBe(false);
+      expect(fetcher.getStatus()[0]?.error).toBe('index.json: HTTP 500');
+      expect(fetcher.getStatus()[0]?.errorCauses).toEqual([{ code: 'http_error', file: 'index.json', status: 500 }]);
+    });
+
+    it('does not fall back when index.json is not JSON (HTML with 200)', async () => {
+      const requested = stubRepo({ 'index.json': { status: 200, body: '<html>maintenance</html>' }, 'providers.json': { status: 200, body: CATALOG } });
+      const fetcher = await freshFetcher();
+      fetcher.setRepos(REPO);
+      await fetcher.get('0.2.0');
+      expect(requested.some((u) => u.endsWith('providers.json'))).toBe(false);
+      expect(fetcher.getStatus()[0]?.errorCauses).toEqual([{ code: 'invalid_content', file: 'index.json' }]);
+    });
+
+    it('does not fall back on a network error of index.json', async () => {
+      const requested = stubRepo({ 'index.json': 'throw', 'providers.json': { status: 200, body: CATALOG } });
+      const fetcher = await freshFetcher();
+      fetcher.setRepos(REPO);
+      await fetcher.get('0.2.0');
+      expect(requested.some((u) => u.endsWith('providers.json'))).toBe(false);
+      expect(fetcher.getStatus()[0]?.errorCauses).toEqual([{ code: 'unreachable', file: 'index.json' }]);
+    });
+
+    it('falls back when the index names no file for this version', async () => {
+      const onlyOtherVersions = JSON.stringify({ schemaVersion: 1, versions: { '>=9.0.0': 'catalog-9.json' } });
+      stubRepo({ 'index.json': { status: 200, body: onlyOtherVersions }, 'providers.json': { status: 200, body: CATALOG } });
+      const fetcher = await freshFetcher();
+      fetcher.setRepos(REPO);
+      expect(Object.keys(await fetcher.get('0.2.0'))).toContain('openai');
+      expect(fetcher.getStatus()[0]?.resolvedFile).toBe('providers.json');
+    });
+
+    it('when the fallback fails too, reports both causes', async () => {
+      stubRepo({ 'index.json': { status: 404 }, 'providers.json': { status: 404 } });
+      const fetcher = await freshFetcher();
+      fetcher.setRepos(REPO);
+      await fetcher.get('0.2.0');
+      expect(fetcher.getStatus()[0]?.error).toBe('index.json: HTTP 404; providers.json: HTTP 404');
+      expect(fetcher.getStatus()[0]?.errorCauses).toEqual([
+        { code: 'http_error', file: 'index.json', status: 404 },
+        { code: 'http_error', file: 'providers.json', status: 404 },
+      ]);
+    });
+
+    it('a version with no file and no providers.json reports no_file and the missing fallback', async () => {
+      const onlyOtherVersions = JSON.stringify({ schemaVersion: 1, versions: { '>=9.0.0': 'catalog-9.json' } });
+      stubRepo({ 'index.json': { status: 200, body: onlyOtherVersions }, 'providers.json': { status: 404 } });
+      const fetcher = await freshFetcher();
+      fetcher.setRepos(REPO);
+      await fetcher.get('0.2.0');
+      expect(fetcher.getStatus()[0]?.errorCauses).toEqual([
+        { code: 'no_file', file: 'index.json', version: '0.2.0' },
+        { code: 'http_error', file: 'providers.json', status: 404 },
+      ]);
+    });
+
+    it('a file named by a valid index that is missing is an error on that file, with no fallback', async () => {
+      const requested = stubRepo({ 'index.json': { status: 200, body: INDEX }, 'catalog-1.json': { status: 404 }, 'providers.json': { status: 200, body: CATALOG } });
+      const fetcher = await freshFetcher();
+      fetcher.setRepos(REPO);
+      await fetcher.get('0.2.0');
+      expect(requested.some((u) => u.endsWith('providers.json'))).toBe(false);
+      expect(fetcher.getStatus()[0]?.errorCauses).toEqual([{ code: 'http_error', file: 'catalog-1.json', status: 404 }]);
+    });
+
+    it('a file that is not JSON is invalid_content on that file', async () => {
+      stubRepo({ 'index.json': { status: 200, body: INDEX }, 'catalog-1.json': { status: 200, body: 'not json' } });
+      const fetcher = await freshFetcher();
+      fetcher.setRepos(REPO);
+      await fetcher.get('0.2.0');
+      expect(fetcher.getStatus()[0]?.errorCauses).toEqual([{ code: 'invalid_content', file: 'catalog-1.json' }]);
+    });
+
+    it('probe answers like the sync, without touching status or catalog (ROUT-831)', async () => {
+      stubRepo({ 'index.json': { status: 404 }, 'providers.json': { status: 200, body: CATALOG } });
+      const fetcher = await freshFetcher();
+      expect(await fetcher.probe('https://example.com', '0.2.0')).toEqual({ ok: true });
+      expect(fetcher.getStatus()[0]?.lastChecked).toBeNull(); // the probe records nothing in the status
+      expect(Object.keys(await fetcher.get('0.2.0'))).toContain('openai'); // the probe did not cache a catalog
+    });
+
+    it('probe fails on a missing file, a bad checksum and an unreachable host, and reports the causes', async () => {
+      const fetcher = await freshFetcher();
+      stubRepo({ 'index.json': { status: 404 }, 'providers.json': { status: 404 } });
+      expect(await fetcher.probe('https://example.com/', '0.2.0')).toEqual({
+        ok: false,
+        error: 'index.json: HTTP 404; providers.json: HTTP 404',
+        errorCauses: [{ code: 'http_error', file: 'index.json', status: 404 }, { code: 'http_error', file: 'providers.json', status: 404 }],
+      });
+      stubRepo({ 'index.json': { status: 500 } });
+      expect(await fetcher.probe('https://example.com/', '0.2.0')).toMatchObject({ ok: false, errorCauses: [{ code: 'http_error', status: 500 }] });
+      stubRepo({ 'index.json': 'throw' });
+      expect(await fetcher.probe('https://example.com/', '0.2.0')).toMatchObject({ ok: false, errorCauses: [{ code: 'unreachable', file: 'index.json' }] });
+      const sha = sha256('{}');
+      stubRepo({ 'index.json': { status: 200, body: JSON.stringify({ schemaVersion: 1, default: 'stable', channels: { stable: 'catalog-1.json' }, providers: { 'catalog-1.json': { checksum: { sha256: sha } } } }) }, 'catalog-1.json': { status: 200, body: CATALOG } });
+      expect(await fetcher.probe('https://example.com/', '0.2.0')).toMatchObject({ ok: false, errorCauses: [{ code: 'checksum_mismatch', file: 'catalog-1.json' }] });
     });
   });
 
@@ -508,7 +642,11 @@ describe('CatalogFetcher', () => {
       fetcher.setRepos([{ url: 'https://example.com/', enabled: true }]);
       const merged = await fetcher.get('0.2.0');
       expect(merged['openai']).toBeDefined();
-      expect(merged['typesafe']?.models[0]).toMatchObject({ id: 'jev-latest', capabilities: { decision: true } });
+      expect(merged['typesafe']?.endpoint).toBe('https://api.typesafe.ai/v1');
+      expect(merged['typesafe']?.models[0]).toMatchObject({ id: 'jev-latest', capabilities: { decision: true }, input: 0.042, output: 0 });
+      const { isProposable } = await import('./fetcher.js');
+      // Verified (ROUT-299): the catalog proposes it, so a TypeSafe connection loads it instead of "no verified models".
+      expect(isProposable(merged['typesafe']!.models[0]!)).toBe(true);
 
       const remote = JSON.stringify({ typesafe: { endpoint: 'https://r/v1', models: [] } });
       mockFetch({ 'providers.json': { ok: true, body: remote } });

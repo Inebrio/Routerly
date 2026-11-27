@@ -76,7 +76,7 @@ Disable a repository without removing it from the list. Disabled repos are not f
 routerly catalog repos probe <url> [--json]
 ```
 
-Check that a URL serves a valid catalog without adding it. Prints `ok` or `error: <cause>`; exit code 1 when the probe fails. Same check as the dashboard "Test" button (`GET /api/catalog/probe`).
+Check that a URL serves a valid catalog without adding it. Prints `ok` or `error: <cause>`; exit code 1 when the probe fails. It reads the repository the way the sync does, with the same fallback rules (see [providers](../concepts/providers.md)); `--json` adds `errorCauses` (one `{ code, file, status?, version? }` per failed file). The dashboard runs the same probe when a repository is added (`GET /api/catalog/probe`); there is no separate Test button.
 
 ### `routerly catalog repos edit`
 
@@ -687,6 +687,10 @@ routerly router edit <router> [options]
 | `--timeout <ms>` | New time-to-first-token timeout per model attempt, in ms (`0` disables it). Without streaming it bounds the whole response |
 | `--trace-content` | Record prompts and answers in the router's traces |
 | `--no-trace-content` | Record metadata only: no prompts, no answers (default) |
+| `--quota-priority` | Priority router for the `quota-reserve` policy: keeps using a quota-based model below the reserve threshold. Routers of kind `router` only: the API rejects it on a passthrough or orchestrator router (see `routerly router routing policy enable <router> quota-reserve --config '{"reservePercent":20}'`) |
+| `--no-quota-priority` | Not a priority router: below the threshold the quota-based model goes last (default) |
+| `--optimizers` | Run the optimizer pipeline on this router (off by default). The saved optimizer configuration is kept either way |
+| `--no-optimizers` | Run no optimizer on this router; the saved optimizer configuration is kept. Both flags together are an error |
 | `--keep-model-in-tool-loop` | Send every round of a tool-use exchange (the client sends back a tool result and asks again) to the model chosen at the first round, without routing again |
 | `--no-keep-model-in-tool-loop` | Route every round of a tool-use exchange again; the model may change between rounds (default) |
 | `--moderation-fallback` | When a provider refuses a request for content-policy reasons, try another model of the router on a different provider (at most two) |
@@ -770,18 +774,22 @@ List all routing policies with their priority order, enabled status, and configu
 
 Enable a policy type (adds it to the stack if not present). Optionally pass `--config <json>` for policy-specific settings.
 
-Available types: `health`, `context`, `capability`, `budget-remaining`, `rate-limit`, `llm`, `performance`, `fairness`, `cheapest`, `semantic-intent`, `model-preference`, `quota-first`
+Available types: `health`, `context`, `capability`, `budget-remaining`, `window-pacing`, `rate-limit`, `llm`, `performance`, `fairness`, `cheapest`, `semantic-intent`, `model-preference`, `quota-first`, `quota-reserve` (config `{"reservePercent":20}`; priority routers are set with `router edit --quota-priority`)
 
-The `decision` policy needs `mode` (`models`) and `model` (a decision model); see [routing policies](../concepts/routing.md#decision). `policy list` and `router show` print its models, reserves and the threshold in force (`minConfidence=0.6 (default)` when not set). An invalid config is refused with the field that is wrong.
+The `decision` policy needs `mode` (`models` or `intents`) and `model` (a decision model); mode `intents` also needs `intents` (name → `examples` and `candidate_models`). See [routing policies](../concepts/routing.md#decision). `policy list` and `router show` print its models, reserves and the threshold in force (`minConfidence=0.6 (default)` when not set), and the intents as `intents=<name> (<n> examples) -> <models>`. An invalid config is refused with the field that is wrong.
 
 ```bash
 routerly router routing policy enable my-api quota-first --config '{"onExhausted":"last-resort"}'
 routerly router routing policy enable my-api health
 routerly router routing policy enable my-api llm --config '{"memoryCount":3}'
 routerly router routing policy enable my-api decision --config '{"mode":"models","model":"typesafe/jev-latest","minConfidence":0.6,"timeoutMs":4000}'
+routerly router routing policy enable my-api decision --config '{"mode":"intents","model":"typesafe/jev-latest","intents":{"customer support":{"examples":["I want a refund"],"candidate_models":["openai/gpt-4o","openai/gpt-4o-mini"]}}}'
 routerly router routing policy enable my-api model-preference --config '{"required":true}'
 routerly router routing policy enable my-api context --config '{"allowCompaction":true,"feasibilityRatio":2}'
+routerly router routing policy enable my-api window-pacing --config '{"kinds":["session","weekly"],"gain":1.5,"nearReset":0.2}'
 ```
+
+`window-pacing --config` is checked before saving with the same rule as the API: an unknown key (`gian`) or a value out of range prints `Error: Invalid policy config: config.gain: gain must be between 0.1 and 10` and exits with code 1 without saving. Fields and defaults: [routing concepts](../concepts/routing.md#window-pacing).
 
 The `model-preference` policy accepts `bonus` (0 to 1) and `required` (boolean, default false): with `required: true` only the model named by the client is served, see [`model-preference`](../concepts/routing.md#model-preference).
 
@@ -2520,28 +2528,63 @@ routerly spend-groups delete team-a
 
 ## `routerly mcp-server`
 
-Manage the upstream MCP servers reached through the [MCP gateway](../concepts/mcp-gateway.md) (not the client-facing `routerly mcp` tokens). Tools stay off until enabled. Header values are stored encrypted and never printed. Permissions: `mcpgw:read` to list/show, `mcpgw:manage` for the rest.
+Manage the connected MCP servers of the [MCP gateway](../concepts/mcp-gateway.md) (not the personal tokens of `routerly mcp`). Tools stay off until enabled. Header values are stored encrypted and never printed. Permissions: `mcpgw:read` to list/show, `mcpgw:manage` for the rest. Every upstream address is allowed (LAN, localhost, link-local); only `http` and `https` URLs. A server has no limits and no security profile: limits belong to [gateway secrets](#routerly-mcp-gateway).
+
+`--stdio <command>` creates a [local server](../concepts/mcp-gateway.md#transports): any program on the Routerly machine, with one `--arg` per argument (dashes included) and one `--env NAME=value` per variable. It excludes `--url`, `--header` and `--from-catalog`, and prints the risk notice. In `update`, `--arg` replaces all arguments, `--clear-args` removes them, `--env`/`--remove-env` keep the other stored variables. `list` and `show` print transport and command line.
+
+```bash
+routerly mcp-server add demo --stdio npx --arg -y --arg @modelcontextprotocol/server-everything --env API_TOKEN=abc
+```
 
 ```bash
 routerly mcp-server list [--json]
 routerly mcp-server show <id> [--json]
-routerly mcp-server add <id> --url <url> [--label <l>] [--header Name=value]... [--allow-private-network] [--timeout-ms <ms>] [--limit-calls <n> [--limit-period hourly|daily|weekly|monthly|yearly]]
-routerly mcp-server update <id> [--label] [--url] [--enable|--disable] [--header Name=value]... [--remove-header Name]... [--allow-private-network|--no-private-network] [--limit-calls <n>] [--no-limit]
+routerly mcp-server add <id> [--url <url> | --from-catalog <entry> | --stdio <command>] [--label <l>] [--header Name=value]... [--arg <value>]... [--env NAME=value]... [--timeout-ms <ms>]
+routerly mcp-server update <id> [--label] [--url] [--enable|--disable] [--header Name=value]... [--remove-header Name]... [--stdio <command>] [--arg <value>]... [--clear-args] [--env NAME=value]... [--remove-env NAME]...
 routerly mcp-server remove <id>
 routerly mcp-server discover <id>
+routerly mcp-server test <id>
 routerly mcp-server tool enable <id> <tool> [--write]
 routerly mcp-server tool disable <id> <tool>
+routerly mcp-server catalog list|show <entry>|verify [entry]
+routerly mcp-server add <id> --url <url> --oauth [--oauth-client-id <id>] [--oauth-client-secret-stdin] [--oauth-scope <scope>]
+routerly mcp-server update <id> [--oauth|--no-oauth] [--oauth-client-id <id>] [--oauth-client-secret-stdin] [--oauth-scope <scope>]
+routerly mcp-server oauth connect <id> [--no-wait]          # prints the address to approve in a browser
+routerly mcp-server oauth status <id> [--json]
+routerly mcp-server oauth disconnect <id> [--yes]           # forgets and revokes; says so when there was nothing to forget
 ```
-
-Example:
 
 ```bash
-routerly mcp-server add files --url https://mcp.example.com/mcp --header "Authorization=Bearer abc" --limit-calls 500 --limit-period daily
-routerly mcp-server discover files
-routerly mcp-server tool enable files read_file
+routerly mcp-server add wiki --from-catalog deepwiki
+routerly mcp-server discover wiki
+routerly mcp-server tool enable wiki ask_wiki_question
+
+# A server that asks you to sign in
+routerly mcp-server add notes --url https://mcp.example.com/mcp --oauth
+routerly mcp-server oauth connect notes
+routerly mcp-server discover notes
 ```
 
-Clients then see `files__read_file` on `/mcp`.
+## `routerly mcp-gateway`
+
+Manage gateways and their secrets. Permissions as above. A secret value is printed **once**.
+
+```bash
+routerly mcp-gateway list|show <id> [--json]
+routerly mcp-gateway add <id> [--label <l>]                 # access with secrets; nothing exposed yet
+routerly mcp-gateway edit <id> [--label <l>] [--enable|--disable]
+routerly mcp-gateway remove <id>
+routerly mcp-gateway expose <id> <server/tool>...
+routerly mcp-gateway unexpose <id> <server/tool>...
+routerly mcp-gateway open <id> [--yes]                      # OPEN access: asks to confirm
+routerly mcp-gateway close <id>                             # back to secrets
+routerly mcp-gateway secret add <id> <name> [--expires <date>] [--tool <server/tool>]... [--limit <spec>]...
+routerly mcp-gateway secret list <id>
+routerly mcp-gateway secret edit <id> <secretId> [--name] [--expires <date>|--no-expiry] [--limit <spec>]... [--clear-limits]
+routerly mcp-gateway secret revoke <id> <secretId>
+```
+
+Guide: [MCP Gateway, step by step](../guides/mcp-gateway.md).
 
 ## `routerly experiments`
 

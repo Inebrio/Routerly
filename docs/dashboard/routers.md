@@ -118,6 +118,15 @@ starts without the router's default routing models that receive no traffic.
 With nothing to choose the tab says «No model can be selected: enable one in Models». If the model
 list cannot be read it says so, and the saved values stay as they are.
 
+The same rule holds for every other model selector: call settings (policy model and reserves),
+security rules (judge, embedding model and reserves), Compactor summary model, Rewrite models,
+experiment judge, Optimizer preview, Playground, passthrough exceptions and per-token limits.
+Chat selectors offer no embedding model, and embedding selectors offer embedding models only.
+Selectors of one router's models (Playground, preview, exceptions, per-token limits) offer its
+targets that receive traffic. A user without `model:read` sees the saved values, or the router's
+target ids, without any state: the model list is not requested. The filters of Usage, Audit and
+Models keep every model, because they cover past data.
+
 ### Ranking Algorithm
 
 Above the policy editor, a **Ranking algorithm** select chooses how policy
@@ -160,8 +169,8 @@ Passthrough routers show an **Exceptions** card below the model list on the
 Routing tab. Each row has a position ("Rule 2 of 4", plus whether the pattern
 is an exact name or a pattern), a **Model name pattern** (exact and
 case-sensitive, `*` matches any sequence, for example `gpt-4*`) and a
-**Target model** picked from the router's own real models (readable name, id
-as description). Rows are evaluated top to bottom and the first match wins, so
+**Target model** picked from the router's own chat models that receive traffic
+(model id, provider as description). Rows are evaluated top to bottom and the first match wins, so
 the order matters: drag a row by its handle, or use the up and down buttons of
 each row (keyboard and screen readers). **Add exception** appends a row, the
 trash button removes one, and the rows are saved together with the models by
@@ -181,9 +190,15 @@ See [Concepts: Architecture](../concepts/architecture.md#passthrough-exceptions)
 
 Drag policies from the policy panel on the right into the active-policies list on the left. Each policy can be expanded to configure its parameters.
 
-Available policies: `cheapest`, `health`, `performance`, `capability`, `context`, `llm`, `rate-limit`, `fairness`, `budget-remaining`.
+Available policies: `cheapest`, `health`, `performance`, `capability`, `context`, `llm`, `rate-limit`, `fairness`, `budget-remaining`, `window-pacing`.
+
+Each policy keeps its switches and models in view. Numbers and secondary options (windows, thresholds, penalties,
+bonus, memory, thinking) are under that policy's **Advanced settings**, which opens by itself on a saved custom value
+or an error. Yes/no options are switches.
 
 See [Concepts: Routing](../concepts/routing.md) for each policy's behaviour and parameters.
+
+`window-pacing` shows only its switch and a one-line description; **Advanced settings** (closed, opens by itself with a custom value or an error) holds **Windows considered**, **Steepness**, **Reset near below**, **Boost when reset is near** and **Ignore the start of a window**. Empty fields keep the defaults (shown as placeholders). A value out of range or an unknown key shows an inline error and blocks Save. In Usage, the call's routing trace shows, per candidate, the window, expected and used share, the quota source and whether it was stale, and the candidates the policy could not score with the reason.
 
 The `context` policy, when enabled, shows an **Allow compaction** toggle. With it on, **Feasibility ratio** (a number above 1, placeholder 2) and **Compaction score** (0 to 1, placeholder 0.8) appear. Empty fields keep the service defaults. A ratio of 1 or less, or a score outside 0 to 1, blocks the save. The toggle only has an effect when the router's [Compactor](#compactor-tab) is active. The same fields appear in the routing profile form. They are hidden for orchestrators.
 
@@ -245,12 +260,24 @@ different from **Custom**, which does use the stored steps. Without
 
 The switch is only shown with `optimizers:manage`.
 
+### Optimizers switch
+
+The block at the top of the tab, **Enable optimizers**, switches the pipeline on or
+off, like the Call settings, Compactor and Rewrite tabs. While it is off the tab shows
+only the switch and a note: no optimizer runs and the request is sent unchanged, and
+the saved pipeline and profile are kept. Turning it back on brings them back as they
+were. It is saved with **Save Optimizers**; saving while off sends only the switch and
+drops a pending profile change. Without `optimizers:manage` the switch is visible and
+disabled. See the [API field](../api/management.md#optimizers-switch) and
+`routerly router edit --optimizers`.
+
 ### Optimizer Rows
 
 All 8 installed optimizers are listed, one per row, in pipeline execution
 order:
 
-- **Checkbox**: enable/disable this optimizer for the router
+- **Switch**: enable/disable this optimizer for the router. Its threshold, when the optimizer has one, is under the
+  row's **Advanced settings** (open by itself when a value is set)
 - **Name and description**: the optimizer's display name, its class
   (`Lossless.` / `Recoverable.` / `Lossy.`), and a one-line summary of its
   behavior
@@ -279,7 +306,7 @@ optimizer's threshold accepts.
 rather than a separate box elsewhere on the page. It appears only on that
 row, and only once the row is in the pipeline.
 
-Its checkbox stays **disabled until at least one checkpoint is downloaded**:
+Its switch stays **disabled until at least one checkpoint is downloaded**:
 the step is skipped on every request without one, so enabling it would do
 nothing. An already-enabled step stays toggleable, so a pipeline can always
 be turned off.
@@ -335,6 +362,10 @@ The **Prompt** dropdown chooses what to run it against:
 - Any other entry is one of the sample conversations shipped with Routerly.
   Picking one replaces the text box with that conversation, read-only, above
   a line saying which steps it exercises
+
+**Model** (optional) is the model the sample is addressed to: the router's chat
+targets that receive traffic, or every such chat model when the router has no
+target.
 
 Running a fixture is the point of the picker: a hand-typed sentence rarely
 resembles the long, repetitive conversations optimizers work on, so it
@@ -428,7 +459,9 @@ The token value (`sk-rt-…`) is shown **once**. Copy it immediately.
 
 ### Per-Token Limits
 
-Per-token limits let you cap spending for individual applications sharing the same router. The `mode` field controls how the per-token limit interacts with the router-level limit:
+Per-token limits let you cap spending for individual applications sharing the same router. The
+list shows the router's targets that receive traffic; a target that receives none appears only
+when the token already has a limit on it, with the warning, so you can read or remove it. The `mode` field controls how the per-token limit interacts with the router-level limit:
 
 | Mode | Behaviour |
 |------|-----------|
@@ -527,7 +560,7 @@ This is a soft steering feature (no block, no judge call) and is fully transpare
 Each rule card displays:
 - **Type**: rule category (regex, semantic, topic, moderation)
 - **Enabled** toggle: when off, this rule is skipped during evaluation
-- **Scope flags** (topic/moderation only): three independent checkboxes:
+- **Scope flags** (topic/moderation only): a group of three independent checkboxes:
   - **Request**: judge the user messages before they reach the model (hard block + log on trigger)
   - **Inject**: append this rule's instruction to the request system prompt so the model self-enforces (soft steer, no block). For topic rules, injects the allowed-topics description; for moderation, injects the custom instructions (or a built-in default).
   - **Response**: judge the model's response before it reaches the client (hard block + log on trigger)
@@ -536,7 +569,7 @@ Each rule card displays:
 - Judge configuration fields (topic/moderation only; visible when Request and/or Response is checked):
   - **Judge Model**: dropdown of available judge models (filtered to exclude embedding-only models)
   - **Fallback Models** (optional): multi-select of fallback judge models tried in order if the primary is unavailable or errors
-  - **Harm/Topic Threshold**: slider (0-1, default 0.5). For moderation, triggers when score > threshold. For topic, triggers when score < threshold (off-topic).
+  - **Harm/Topic Threshold** (under **Advanced settings**): slider (0-1, default 0.5). For moderation, triggers when score > threshold. For topic, triggers when score < threshold (off-topic).
 - Type-specific configuration fields:
 
 | Type | Config |
@@ -545,6 +578,8 @@ Each rule card displays:
 | **Semantic** | Embedding model ID, optional fallback embedding models (multi-select, tried in order), example phrases to block, similarity threshold (0-1, default 0.82) |
 | **Topic** | Allowed-topics description, score threshold (0-1, default 0.5) |
 | **Moderation** | Custom instructions (required): the policy, written in plain words (for example "Do not talk about English cinema"). The judge rates how strongly the text violates it (0 = complies, 1 = clear violation) and the rule triggers above the threshold (0-1, default 0.5). When `inject` is on, the same text is added to the system prompt. Without custom instructions the built-in harm categories apply. |
+
+Thresholds (similarity, topic, harm) and the streaming buffer of a PII policy are under **Advanced settings**, which opens by itself when a value differs from the default. The PII **Mode** is a select (Redact / Reversible).
 
 ##### Judge response (reason-first scoring)
 

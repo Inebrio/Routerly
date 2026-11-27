@@ -485,6 +485,9 @@ export interface ModelCapabilities {
 /** True for a decision model (answers predefined questions, cannot serve chat). The one place that reads the flag. */
 export const isDecisionModel = (m: { capabilities?: ModelCapabilities | null | undefined } | undefined): boolean => m?.capabilities?.decision === true;
 
+/** True for an embedding model as routing treats it (the flag, never a guess from the id). */
+export const isEmbeddingModel = (m: { capabilities?: ModelCapabilities | null | undefined } | undefined): boolean => m?.capabilities?.embedding === true;
+
 /** True when the model has a tracked price (absent `cost` = not tracked, `0` = free). The one place that reads it. */
 export const hasPrice = (m: { cost?: TokenCost | null | undefined }): m is { cost: TokenCost } => m.cost != null;
 
@@ -623,8 +626,17 @@ export interface RouterModelRef {
   thresholds?: BudgetThresholds;
 }
 
-export const ROUTING_POLICY_TYPES = ['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'semantic-intent', 'model-preference', 'quota-first', 'decision'] as const;
+export const ROUTING_POLICY_TYPES = ['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'window-pacing', 'semantic-intent', 'model-preference', 'quota-first', 'quota-reserve', 'decision'] as const;
 export type RoutingPolicyType = typeof ROUTING_POLICY_TYPES[number];
+
+/** Share of a quota window, in percent, kept for priority routers by the `quota-reserve` policy when its config sets none. */
+export const QUOTA_RESERVE_DEFAULT_PERCENT = 20;
+
+/** Config of the `quota-reserve` routing policy (ROUT-573). */
+export interface QuotaReserveConfig {
+  /** Integer 0-100. Below this remaining share of a quota window, routers without `quotaPriority` leave the quota-based model for a pay-per-use one. Absent = 20. */
+  reservePercent?: number;
+}
 
 export interface RoutingPolicy {
   type: RoutingPolicyType;
@@ -667,19 +679,27 @@ export interface RankingDecisionConfig {
  */
 export const RANKING_DECISION_MIN_CONFIDENCE = 0.5;
 
-/** How the `decision` routing policy judges: 'models' scores every candidate of the router. */
-export const DECISION_POLICY_MODES = ['models'] as const;
+/**
+ * How the `decision` routing policy judges. 'models' scores every candidate of the router (ROUT-894). 'intents' asks
+ * which category the request belongs to and keeps only the candidates of that category (ROUT-895).
+ */
+export const DECISION_POLICY_MODES = ['models', 'intents'] as const;
 export type DecisionPolicyMode = typeof DECISION_POLICY_MODES[number];
 
-/** Settings of the `decision` routing policy (ROUT-894). `mode` has no default: nothing runs unless chosen. */
+/**
+ * Settings of the `decision` routing policy (ROUT-894). `mode` has no default: nothing runs unless chosen.
+ * `intents` (mode 'intents') has the same shape as the `semantic-intent` policy's intents: the operator reuses the same concept.
+ */
 export interface DecisionPolicyConfig extends RankingDecisionConfig {
   mode: DecisionPolicyMode;
+  intents?: Record<string, IntentDefinition> | undefined;
 }
 
 /**
- * Default of the `decision` policy `minConfidence`: the confidence of the best candidate's score. A different quantity
- * from the ranking one (a mean over pair questions). Measured on jev-latest (25/11/2026): clear requests 0.90-0.99,
- * ambiguous ones 0.10-0.17.
+ * Default of the `decision` policy `minConfidence`. Mode 'models': the confidence of the best candidate's score, a
+ * different quantity from the ranking one (a mean over pair questions). Measured on jev-latest (25/11/2026): clear
+ * requests 0.90-0.99, ambiguous ones 0.10-0.17. Mode 'intents': the confidence of the chosen category; measured on
+ * jev-latest (27/11/2026): clear requests >= 0.76, ambiguous ones <= 0.48.
  */
 export const DECISION_POLICY_MIN_CONFIDENCE = 0.6;
 
@@ -1470,7 +1490,13 @@ export interface RouterConfig {
   securityProfileId?: string | null;
   /** @deprecated renamed to routingProfileId; migrated at startup. */
   profileId?: string;
-  /** Prompt/context optimizer pipeline. Presence activates the subsystem; step order = execution order */
+  /**
+   * Optimizers switch (ROUT-923). Only `true` runs the optimizer pipeline; absent or `false` = off,
+   * the saved optimizer configuration is kept untouched. Off by default: never set by a
+   * default, only by the operator or by the one-time migration of existing routers.
+   */
+  optimizersEnabled?: boolean;
+  /** Prompt/context optimizer pipeline. Runs only when `optimizersEnabled` is true; step order = execution order */
   optimizers?: OptimizerConfig;
   /** Per-attempt context compaction and context check. Absent = mode `never`, context check on. Kind `router` only. */
   compactor?: CompactorConfig;
@@ -1486,6 +1512,11 @@ export interface RouterConfig {
    * different provider (at most two). Off by default: the client gets the original error.
    */
   moderationFallback?: boolean;
+  /**
+   * Priority router for the `quota-reserve` policy (ROUT-573): it keeps using a quota-based model
+   * below the reserve threshold, while the other routers try pay-per-use models first. Absent = false.
+   */
+  quotaPriority?: boolean;
   /**
    * When the request continues a tool-call loop (last message is a tool result), serve the model
    * chosen at the first round of the turn without scoring again. Off by default.
@@ -1752,6 +1783,20 @@ export interface ProviderRepo {
   channel?: string;
   /** Whether this repo is active. Disabled repos are kept in config but skipped at fetch time. */
   enabled: boolean;
+}
+
+/** Causes of a failed catalog repository read (`/api/catalog/status`, `/api/catalog/probe`); surfaces translate the code. */
+export const CATALOG_ERROR_CODES = ['http_error', 'timeout', 'unreachable', 'invalid_content', 'checksum_mismatch', 'no_file'] as const;
+export type CatalogErrorCode = (typeof CATALOG_ERROR_CODES)[number];
+
+export interface CatalogErrorCause {
+  code: CatalogErrorCode;
+  /** File that failed: `index.json`, the channel file or `providers.json`. */
+  file: string;
+  /** HTTP status, for `http_error`. */
+  status?: number;
+  /** Routerly version the index had no file for, for `no_file`. */
+  version?: string;
 }
 
 // ─── Update channels ─────────────────────────────────────────────────────────

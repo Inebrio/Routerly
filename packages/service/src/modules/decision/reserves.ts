@@ -2,11 +2,19 @@ import { isDecisionModel, type ModelConfig, type PrivacyRequirements, type Route
 import { listEffectiveModels } from '../provider/list-effective.js';
 import { evaluatePrivacy, isActive, mergeRequirements, resolvePrivacyRequirements } from '../routing/privacy.js';
 import { trackUsage } from '../usage/tracker.js';
-import { decideSafe, decisionTraceEntry } from './dispatch.js';
+import { decideSafe, decisionErrorCode, decisionTraceEntry } from './dispatch.js';
 import type { DecisionQuestion, DecisionResult, SafeDecision } from './types.js';
 
+/**
+ * Why a decision model gave no usable answer, as a code the dashboard translates: `reason` keeps the raw words
+ * (provider error, model id) for logs and the API, never for the operator's screen.
+ */
+export type DecisionFailureCode =
+  | 'no_model' | 'not_found' | 'not_decision_model' | 'privacy_ineligible'
+  | 'timeout' | 'unreachable' | 'upstream_error' | 'unusable_answer';
+
 /** One model tried by `decideWithReserves`, in order. */
-export interface DecisionAttempt { model: string; status: 'ok' | 'failed' | 'timeout' | 'skipped'; reason?: string; latencyMs: number }
+export interface DecisionAttempt { model: string; status: 'ok' | 'failed' | 'timeout' | 'skipped'; code?: DecisionFailureCode; reason?: string; latencyMs: number }
 
 export interface DecisionCallEnv {
   routerId: string;
@@ -63,7 +71,7 @@ export interface DecideReservesEnv<T> {
 
 export type DecideReservesOutcome<T> =
   | { ok: true; model: string; result: DecisionResult; value: T; attempts: DecisionAttempt[]; latencyMs: number }
-  | { ok: false; message: string; attempts: DecisionAttempt[]; latencyMs: number };
+  | { ok: false; code: DecisionFailureCode; message: string; attempts: DecisionAttempt[]; latencyMs: number };
 
 /**
  * Asks a decision model, then its reserves in order: models not found, not decisional or not allowed by the privacy
@@ -79,6 +87,7 @@ export async function decideWithReserves<T>(
   const t0 = Date.now();
   const attempts: DecisionAttempt[] = [];
   let lastMessage = 'no decision model configured';
+  let lastCode: DecisionFailureCode = 'no_model';
   try {
     const decide = env.deps?.decide ?? decideSafe;
     const all = await (env.deps?.models ?? listEffectiveModels)();
@@ -88,20 +97,26 @@ export async function decideWithReserves<T>(
 
     for (let i = 0; i < models.length; i++) {
       const remaining = env.timeoutMs - (Date.now() - t0);
-      if (remaining <= 0) break;
+      if (remaining <= 0) {
+        // The budget ran out before this model could be asked: the operator sees a timeout, not the last skip.
+        lastCode = 'timeout';
+        break;
+      }
       const a0 = Date.now();
       const id = models[i]!;
       const model = all.find(m => m.id === id);
       if (!model || !isDecisionModel(model)) {
         lastMessage = model ? `model ${id} is not a decision model` : `model ${id} not found`;
-        attempts.push({ model: id, status: 'skipped', reason: lastMessage, latencyMs: 0 });
+        lastCode = model ? 'not_decision_model' : 'not_found';
+        attempts.push({ model: id, status: 'skipped', code: lastCode, reason: lastMessage, latencyMs: 0 });
         continue;
       }
       if (isActive(requirements)) {
         const { eligible, reasons } = evaluatePrivacy(model.effectivePrivacy, requirements);
         if (!eligible) {
           lastMessage = `privacy_ineligible: ${model.id} (${reasons.join(', ')})`;
-          attempts.push({ model: model.id, status: 'skipped', reason: lastMessage, latencyMs: 0 });
+          lastCode = 'privacy_ineligible';
+          attempts.push({ model: model.id, status: 'skipped', code: lastCode, reason: lastMessage, latencyMs: 0 });
           continue;
         }
       }
@@ -112,14 +127,16 @@ export async function decideWithReserves<T>(
       void trackDecisionCall(model, outcome, { routerId: env.router.id, token: env.token, traceId: env.traceId, orchestratorId: env.orchestratorId }, env.deps?.track);
       if (!outcome.ok) {
         lastMessage = outcome.error;
-        attempts.push({ model: model.id, status: outcome.timedOut ? 'timeout' : 'failed', ...(outcome.timedOut ? {} : { reason: outcome.error }), latencyMs: Date.now() - a0 });
+        lastCode = decisionErrorCode(outcome);
+        attempts.push({ model: model.id, status: outcome.timedOut ? 'timeout' : 'failed', code: lastCode, ...(outcome.timedOut ? {} : { reason: outcome.error }), latencyMs: Date.now() - a0 });
         env.log?.warn({ model: model.id, error: outcome.error }, 'decision model attempt failed');
         continue;
       }
       const read = env.interpret(outcome.result);
       if (!read.ok) {
         lastMessage = read.reason;
-        attempts.push({ model: model.id, status: 'failed', reason: lastMessage, latencyMs: Date.now() - a0 });
+        lastCode = 'unusable_answer';
+        attempts.push({ model: model.id, status: 'failed', code: lastCode, reason: lastMessage, latencyMs: Date.now() - a0 });
         continue;
       }
       attempts.push({ model: model.id, status: 'ok', latencyMs: Date.now() - a0 });
@@ -127,6 +144,7 @@ export async function decideWithReserves<T>(
     }
   } catch (err) {
     lastMessage = err instanceof Error ? err.message : String(err);
+    lastCode = 'upstream_error';
   }
-  return { ok: false, message: lastMessage, attempts, latencyMs: Date.now() - t0 };
+  return { ok: false, code: lastCode, message: lastMessage, attempts, latencyMs: Date.now() - t0 };
 }

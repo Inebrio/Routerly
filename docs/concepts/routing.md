@@ -84,8 +84,14 @@ attempt, answers nonsense, is not allowed by the privacy requirements, or its
 mean confidence is below `minConfidence`, the ranking is made with the `default` algorithm
 and the trace says why (`decision.defaultApplied`, `decision.reason`: `unavailable`
 when no decision model answered, `uncertain` when the confidence is below
-`minConfidence`, `skipped` when the model was not asked; `decision.message` has
-the detail).
+`minConfidence`, `skipped` when the model was not asked). `decision.code` names
+the cause: `no_model`, `not_found`, `not_decision_model`, `privacy_ineligible`,
+`timeout`, `unreachable`, `upstream_error` (the provider answered with an error),
+`unusable_answer`, or, when skipped, `few_candidates`, `too_many_candidates`
+(with `decision.max`) and `no_signal`; each entry of `decision.attempts` has the
+`code` of its model too. The dashboard shows the code in the operator's language;
+`decision.message` and `attempts[].reason` keep the raw service or provider text
+for logs and scripts.
 
 **Latency, cost and data.** One extra call to the decision model for every
 routed request while the algorithm is selected (measured on `jev-latest`: about
@@ -190,6 +196,33 @@ Scores models by how much of their associated budget is still available. Models 
 
 **Use when:** you have per-model spending limits and want Routerly to naturally prefer models with headroom.
 
+### `window-pacing`
+
+Paces the consumption of the provider's quota windows of each model's connection. For every window it compares the consumed share with the expected pace (`expected = 1 - time left / window length`, from the window's reset time). Under pace the score rises above `0.5`, more when the reset is near (quota that would be lost); over pace it falls below `0.5`, so the window is not exhausted before its reset. A candidate's score is the minimum over its windows. Off by default.
+
+**Missing data is not a penalty.** A candidate with no usable window (no connection, no reading, read error, no reset time, no limit, window just opened, rolling window of unknown length) is not scored: it is absent from the policy's `routing` and listed in `unscored` with the reason (`no_connection`, `no_data`, `read_error`, `no_usable_window`). Its ranking is the mean of the other policies, as if `window-pacing` were not there. Consequences, by design:
+
+- Like every policy, `window-pacing` occupies a position and shifts the weights of the others (the order gives the weight); that is the operator's choice, not an effect of missing data.
+- A policy gives no preference when all the candidates it scored got the same score, so with data on a single candidate (or none) it abstains (`abstained` in the ranking trace) and the final scores are those of the other policies.
+- It weighs only when at least two candidates have valid windows with different scores.
+- If every other policy abstains, a candidate without data gets `0.5`, the score of a model that is on pace: it ranks below a model with quota that would be lost and above one about to exhaust its window. With the decision model (`ROUT-299`) a candidate without data gets no signal for this policy (not "fair").
+
+Values come from the connection's quota sources (provider headers, declared, measured, see [quota sources](../reference/quota-sources.md)). The routing trace (`policy:result:window-pacing`, shown in Usage) carries, per scored candidate, `detail` with `window`, `kind`, `expected`, `used`, `quota_source`, `stale` (and `config_invalid`), plus `unscored`.
+
+**Config (optional, every field has a default; unknown keys are rejected):**
+
+| Field | Range | Default | Meaning |
+|---|---|---|---|
+| `kinds` | `session`, `daily`, `weekly`, `monthly`, `rolling` (no duplicates, not empty) | session, daily, weekly, monthly | Window kinds considered. A `rolling` window counts only when listed and its length is in the key (`...-5h`, `...-7d`). |
+| `gain` | 0.1 to 10 | 1 | Steepness: `score = 0.5 + gain x (expected - used)`, clamped to 0..1. |
+| `nearReset` | 0 to 1 | 0.2 | Share of the window length under which the reset counts as near. |
+| `nearResetBoost` | 1 to 5 | 1.5 | Multiplier of the under-pace gap when the reset is near. |
+| `minElapsed` | 0 to 0.5 | 0.05 | Elapsed share under which the pace says nothing yet (window skipped). |
+
+Window length: a `5h` / `7d` suffix in the window key wins, else session 5 h, daily 24 h, weekly 7 d, monthly 30 d (the real reset time anchors a month of 28-31 days). A saved config that is not valid (file edited by hand) uses the default for each invalid field, logs a warning and marks `config_invalid` in the trace; the request never fails for it. The same rule validates the API (`400 validation_failed` with `fields[].path` such as `policies[0].config.gain`), the CLI (same text, exit 1) and the dashboard (inline error, Save blocked).
+
+**Use when:** you have a subscription with a session window and a weekly cap and want to use what you pay for without hitting the cap early.
+
 ### `quota-first`
 
 Consumes the free allowance of a connection before anything else. The free allowance is the window named by `quota.freeWindow` on the connection (API, `connections edit --quota '{"freeWindow":"daily"}'`, dashboard connection form › Real quota › *Free quota window*); its value comes from the [real-quota sources](../reference/quota-sources.md) (header, then declared, then measured), each with an expiry; an expired value falls to the next source and the trace carries `quota_source` and `stale`.
@@ -218,23 +251,50 @@ Asks a [decision model](decision-providers.md) how well every candidate fits the
 
 | Field | Default | Meaning |
 |-------|---------|---------|
-| `mode` | none, required | `models`: score every candidate of the Router. |
+| `mode` | none, required | `models`: score every candidate of the Router. `intents`: pick the intent of the request and keep its models (below). |
 | `model` | none, required | The decision model. |
 | `fallbackModelIds` | none | Reserve decision models, tried in order when the main one fails or answers something unusable (max 10). |
-| `minConfidence` | `0.6` | Below this confidence of the best candidate's score the policy abstains (0..1). |
+| `minConfidence` | `0.6` | Below this confidence the policy abstains (0..1). In `models` the confidence of the best candidate's score; in `intents` the confidence of the chosen intent. |
 | `timeoutMs` | `8000` | Total wait for all the models together (500..120000). |
+| `intents` | none | Mode `intents` only: a map from intent name to `{ "examples": [...], "candidate_models": [...] }`, the same shape as the [`semantic-intent`](#semantic-intent) intents. |
 
-**Abstention.** When it cannot judge, the policy gives every candidate the same score: the engine ignores it and the other policies decide. It never excludes a model and never fails the request. The trace entry `decision-policy:result` says why:
+**Mode `intents`.** The decision model answers one question: which intent the request belongs to, one option per intent (its name and examples, cut at 600 characters) or none. The intents are the operator's words, so the same intents can serve `semantic-intent` as well; that policy is not changed. Then:
+
+- an intent recognised with a confidence at or above `minConfidence` **excludes** the candidates that are not in its `candidate_models`; the candidates left keep the same point, so the choice among them stays with the other policies (cheapest, performance, and so on);
+- the policy abstains with the reason in the trace, and excludes nothing: `uncertain` (confidence below `minConfidence`), `no_intent` (the answer is none), `no_candidate` (no model of the intent is an active candidate of the Router: the policy never excludes every candidate), `unavailable` and `skipped` (no intent configured).
+- An excluded model is not a reserve either: it is not used as a fallback for this request. If the exclusions of this policy, together with the others, would remove every candidate, the engine ignores this policy's exclusions, keeps serving, and the trace has `router:excludes-ignored` with `reason: "would_exclude_all"`.
+
+```json
+{ "mode": "intents", "model": "typesafe/jev-latest", "intents": {
+    "customer support": { "examples": ["I want a refund", "my order is late"], "candidate_models": ["openai/gpt-4o", "openai/gpt-4o-mini"] },
+    "development": { "examples": ["fix this function"], "candidate_models": ["openai/gpt-4o"] } } }
+```
+
+**Abstention (mode `models`).** When it cannot judge, the policy gives every candidate the same score: the engine ignores it and the other policies decide. It never excludes a model and never fails the request. The trace entry `decision-policy:result` says why:
 
 - `uncertain`: confidence below `minConfidence`, or every candidate got the same score;
 - `unavailable`: no model answered (error, timeout, wrong key, unusable answer, not allowed by the privacy requirements);
 - `skipped`: fewer than two candidates, or no valid config (for example the decision model was deleted).
 
+The reasons of mode `intents` are listed above. In both modes the trace entry `decision-policy:result` carries `mode`, the model that answered, the confidence and the threshold in force, and the tokens of the call.
+
 **Cost and latency.** Each attempt is one call to the decision model before the request is forwarded. It is recorded as a `routing` usage record: reports show it apart from the client's spend. A model with no price has no tracked cost.
 
-**Data sent to the provider of the decision model.** The text of the last user message (at most 3000 characters, system reminders removed), the number of messages, tools, images and attachments, and for each candidate its name, routing guidance (at most 400 characters) and capabilities. Privacy requirements apply to the decision model and its reserves (role `decision-policy` in the privacy diagnostics).
+**Data sent to the provider of the decision model.** The text of the last user message (at most 3000 characters, system reminders removed), the number of messages, tools, images and attachments, and for each candidate its name, routing guidance (at most 400 characters) and capabilities. Mode `intents` sends the same request text, and the names and examples of the intents instead of the candidates. Privacy requirements apply to the decision model and its reserves (role `decision-policy` in the privacy diagnostics).
 
 This is not the `decision` policy of the [call configuration](#call-configuration), which chooses how a model is called, nor the [`decision-model` ranking algorithm](#ranking-algorithm), which arbitrates between the results of the policies. Orchestrators do not support it. **Use when:** the right model depends on what the request asks and you can describe each model in a sentence.
+
+### `quota-reserve`
+
+Keeps the last part of a provider quota for the priority routers. Off by default; it does not change the other policies.
+
+A model is **quota-based** when its connection has a quota window of kind session, daily, weekly or monthly (read through the [quota sources](../reference/quota-sources.md): provider header, declared, measured, with expiry). Rate-limit windows (`requests`, `tokens` per minute) are not quota and are ignored: a pay-per-use connection never counts as quota-based. When the tightest quota window of a quota-based model has less than `reservePercent` left, a router that is **not** a priority router *demotes* the model: it goes after all the others, still available as the last fallback. A router with `quotaPriority` keeps using it. The policy never excludes and never blocks a request: with no quota data, a failed read, or only demoted models, nothing changes.
+
+**Config:** `{"reservePercent": 20}`, integer 0-100 (default 20); in the dashboard it is the **Reserve (% of the quota)** field under the policy's **Advanced settings** (closed by default, open when a value is set). The remaining share equal to the threshold is not below it. **Router setting:** `quotaPriority` (API field, `routerly router edit --quota-priority`, General tab of the router); routers of kind `router` only, since orchestrators and passthrough routers do not run this policy. The trace and the connection page name the window in the dashboard language (for example *Monthly*, *5-hour session*, *Requests per minute*); the API and CLI keep the key (`monthly`, `unified-5h`, `requests`).
+
+**Trace:** per model `quota_source` (`header | declared | measured`), `stale`, the window, `remainingPercent`, `demoted` and, for a demoted model, `extraCostPerMillion`: list price of the cheapest pay-per-use model minus that of the quota model (`null` with `priceUnknown` when a price is missing). The real cost of the call is in the call recap. The policy gives every model the same score (it abstains) and acts only through the demotion, shown in the trace entry `router:demotes`. Not available on orchestrators.
+
+**Use when:** a subscription quota is shared by routers with different importance and the end of the window must stay available for the important work, at the price of a higher pay-per-use cost for the others.
 
 ### `semantic-intent`
 

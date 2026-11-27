@@ -31,7 +31,8 @@
       "connectApp": "Uygulamayı Bağla",
       "help": "Yardım",
       "signOut": "Çıkış Yap",
-      "spendGroups": "Harcama grupları"
+      "spendGroups": "Harcama grupları",
+      "mcp": "MCP Ağ Geçidi"
     },
     "banner": {
       "permissionWarning": "Bazı yapılandırma dosyaları izin verilen erişime sahiptir ({{files}}). Başlatma ve istekler hala çalışıyor. Bunu Ayarlar → Güvenlik bölümünden düzeltin, ya da uygun olduğunda ana bilgisayar dosya sisteminden düzeltin.",
@@ -50,7 +51,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "Bunu görüntüleyebilirsiniz ancak değiştiremezsiniz: bu işlem için {{permission}} izni gereklidir.",
     "time": {
       "secondsAgo": "{{count}} saniye önce",
       "secondsAgo_other": "{{count}} saniye önce",
@@ -130,14 +131,21 @@
         "period": "Dönem",
         "rolling": "Kayan"
       },
+      "errors": {
+        "value": "0’dan büyük bir sayı girin veya sınırı kaldırın.",
+        "amount": "0’dan büyük bir tam sayı girin."
+      },
       "fmt": {
         "requests": "{{value}} istek",
         "inputTokens": "{{value}} giriş jetonu",
         "outputTokens": "{{value}} çıkış jetonu",
         "totalTokens": "{{value}} toplam jeton",
-        "everyRolling": "{{metric}} her {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} her {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "kullanıldı: {{used}}",
+      "reached": "Sınır aşıldı",
+      "resets": "{{date}} tarihinde sıfırlanır"
     },
     "savings": {
       "title": "Ne routing tasarruf ettirdi",
@@ -176,9 +184,20 @@
       "thisStepRunsOn": "Bu adım şu üzerinde çalışır",
       "defaultCheckpoint": "Varsayılan kontrol noktası",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+        "notInstalled": "İsteğe bağlı @huggingface/transformers bağımlılığı hizmet sunucusunda yüklü değil. Bu adım, yüklenip hizmet yeniden başlatılana kadar kullanılamaz.",
+        "loadFailed": "İsteğe bağlı bağımlılık yüklendi, ancak yerel kütüphanesi hizmet sunucusunda yüklenemiyor (örneğin Alpine görüntüsünde yalnızca glibc ikili dosyası). Bu adım bu sunucuda kullanılamaz."
+      },
+      "checkpointAria": "LLMLingua-2 kontrol noktası",
+      "checkpointsNote": "Hizmet sunucusundaki kontrol noktaları. Paylaşımlıdır: her router birini seçerse aynı indirmeyi kullanır.",
+      "defaultBadge": "varsayılan",
+      "download": "İndir",
+      "downloadingLabel": "İndiriliyor {{label}}",
+      "needsCheckpoint": "Bu adımı etkinleştirmek için aşağıdan bir kontrol noktası indir",
+      "noneInstalled": "Yüklü optimizer yok.",
+      "notDownloaded": "{{label}} indirilmedi, bu nedenle bu adım her istek için atlanıyor. İndir veya indirilenlerden biriyle devam et.",
+      "progressOf": "{{loaded}} / {{total}} MB",
+      "retry": "Tekrar dene",
+      "startFailed": "İndirme başlatılamadı"
     },
     "routingPolicies": {
       "title": "Yönlendirme İlkeleri",
@@ -209,6 +228,7 @@
         "llm": "AI Yönlendirme İlkesi",
         "rate-limit": "Hız Sınırı İlkesi",
         "budget-remaining": "Kalan Bütçe İlkesi",
+        "window-pacing": "Pencere Zamanlama Politikası",
         "semantic-intent": "Anlamsal Niyet İlkesi",
         "health": "Sağlık İlkesi",
         "context": "Bağlam İlkesi",
@@ -218,7 +238,8 @@
         "cheapest": "En Ucuz İlkesi",
         "model-preference": "Model Tercihi İlkesi",
         "quota-first": "Quota-first politikası",
-        "decision": "Karar politikası"
+        "decision": "Karar politikası",
+        "quota-reserve": "Kota Rezerv Politikası"
       },
       "descriptions": {
         "context": "Modelleri mevcut bağlam penceresine göre puanlar. Bağlam penceresi tahmini istek uzunluğundan daha küçük olan modellere 0 atar, kesme hatalarını önler.",
@@ -230,10 +251,12 @@
         "rate-limit": "Sağlayıcı hız sınırına (HTTP 429) çarpma riskini azaltmak için son çağrı sıklığı yüksek olan modelleri cezalandırır. Puanı 0 olarak zorlayan yapılandırılabilir bir sabit eşiği destekler.",
         "fairness": "Son başarılı çağrıları daha fazla alan modelleri cezalandırarak trafiği eşit olarak dağıtır. Soft round-robin olarak hareket ederek yükün tek bir modele konsantre olmasını önler.",
         "budget-remaining": "Tüm yapılandırılan limitler arasında kalan bütçe boşluğuna göre modelleri puanlar. Eşik değerlerine vurulmadan önce daha fazla oda olan modelleri tercih eder, tüketimi proaktif olarak yaymak.",
+        "window-pacing": "Sağlayıcı kota pencerelerinin (oturum, gün, hafta, ay) tüketimini zamanlar: penceresi beklenen hızının altında olan modelleri tercih eder, özellikle sıfırlamaya yakın ve önden gidenlerden kaçınır. Mevcutsa gerçek sağlayıcı kotasını kullanır; veri yoksa skor nötrdür.",
         "semantic-intent": "İstemi anlamsal niyete göre gömme kullanılarak sınıflandırır, ardından aday havuzunu bu niyete eşlenen modellerle sınırlar. Güvenli eşleşmeler havuzu sabit filtreler; belirsiz eşleşmeler en iyi 2 havuzu birleştirir; bilinmeyen istekler tüm adayları geçirir.",
         "model-preference": "İstemci belirli bir model talep ettiğinde (routerly/ada değil), bu modele yapılandırılabilir bir bonus puan verir. Tercih ifade edilmediğinde, ilke uyuşmazlıktan kaçınır. Listedeki konum, tercihsel ağırlığını diğer ilkeler karşısında kontrol eder.",
         "quota-first": "Bağlantısında hâlâ ücretsiz kota olan modelleri tercih eder. Kota bittiğinde model temel puanı alır veya yalnızca son çare olarak denenir.",
-        "decision": "Bir karar modeli her adayı isteğe göre puanlar. Emin değilse veya yanıt vermezse ilke müdahale etmez."
+        "decision": "Bir karar modeli her adayı isteğe göre puanlar. Emin değilse veya yanıt vermezse ilke müdahale etmez.",
+        "quota-reserve": "Sağlayıcı kotasının son kısmını öncelikli yönlendiricilere ayırır. Rezervin altında diğer yönlendiriciler önce pay-per-use modelleri dener, kota tabanlı modeli ancak onlardan sonra kullanır; model asla hariç tutulmaz ve hiçbir istek engellenmez."
       },
       "selectModel": "Model seç",
       "context": {
@@ -245,8 +268,33 @@
         "scoreInvalid": "Birleştirme puanı 0 ile 1 arasında olmalıdır."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "Sınıra yakın (kullanılan pay 0–1)",
+        "penalty": "Sınıra yakın ceza (0–1)"
+      },
+      "windowPacing": {
+        "gain": "Eğim",
+        "nearReset": "Yakın Sıfırlama Altında (zaman payı 0–1)",
+        "nearResetBoost": "Sıfırlama Yakınındayken Artış",
+        "minElapsed": "Bir pencerenin başlangıcını yoksay (zaman payı 0–0.5)",
+        "kinds": "Düşünülen pencereler",
+        "kindsPlaceholder": "Oturum, gün, hafta ve ay",
+        "kind": {
+          "session": "Oturum",
+          "daily": "Gün",
+          "weekly": "Hafta",
+          "monthly": "Ay",
+          "rolling": "Kaydırmalı (pencere adında uzunluk)"
+        },
+        "errors": {
+          "invalid": "Pencere zamanlaması ayarları geçersiz.",
+          "outOfRange": "{{field}} {{min}} ile {{max}} arasında olmalı.",
+          "notANumber": "{{field}} bir sayı olmalı.",
+          "unknownKey": "Bilinmeyen ayar “{{key}}”.",
+          "invalidKind": "Bu pencere türü geçerli değil.",
+          "duplicateKind": "Aynı pencere türü iki kez listelenmiş.",
+          "emptyKinds": "En az bir pencere türü seçin.",
+          "notAnObject": "Ayarlar bir nesne olmalı."
+        }
       },
       "settings": {
         "fallbackModelIds": "Yedek modeller",
@@ -264,9 +312,11 @@
         "no": "hayır",
         "mode": "Mod",
         "modeModels": "Modeller",
+        "modeIntents": "Niyetler",
         "model": "Model",
         "timeoutMs": "En fazla bekle (ms)",
-        "minConfidence": "Asgari güven"
+        "minConfidence": "Asgari güven",
+        "reservePercent": "Kota Rezerv Yüzdesi"
       },
       "quotaFirst": {
         "onExhausted": "Ücretsiz kota bittiğinde",
@@ -282,7 +332,22 @@
         "preferHint": "O model bonus alır; diğer politikalar yine de başka bir model seçebilir.",
         "onlyHint": "Yalnızca o model yanıt verir, başka politika çalışmaz; yönlendiricide olmayan ad 404 döner.",
         "requiredSetting": "Yalnızca istemcinin modeli"
-      }
+      },
+      "ambiguityMarginHint": "Birinci ve ikinci en iyi niyet arasındaki minimum fark. Küçükse, sınıflandırma \"belirsiz\" olur ve iki niyetin aday havuzları birleştirilir.",
+      "autoPlaceholder": "otomatik",
+      "confidenceThresholdHint": "Geçerli sınıflandırma için minimum kosinüs benzerliği puanı. Altında, sonuç \"bilinmiyor\" ve filtre uygulanmaz.",
+      "examplesCount": "Örnekler: {{n}}",
+      "includeReasonHint": "Etkinse, yönlendirme modeli her puan için kısa bir açıklama ekler. Hata ayıklama için kullanışlıdır ancak çıktı tokenlarını artırır.",
+      "intentNamesHint": "İsimler otomatik normalleştirilir (örneğin \"Customer Support\" customer_support olur).",
+      "intentsHint": "Her niyet, bir istek kategorisini temsil eden örnek ifadeleri gruplar. Kullanıcı mesajı niyete benzerse puanı yüksek olur.",
+      "maxCompletionTokensHint": "Yönlendirme modeli çıktı tokenlarını sınırlar. Boş bırakılırsa sağlayıcı varsayılanı kullanılır.",
+      "maxPromptCharsHint": "Yönlendirme istemi boyutunu sınırlar. Kullanıcı isteği ilk tutulur (son kısmı, sistem hatırlatma blokları olmadan); sistem istemine kalanlar verilir. Limitsiz için boş bırakın.",
+      "memoryHint": "Etkinleştirilirse, son N mesaj konuşma geçmişinden alınır ve AI yönlendirmesine ek bağlam sağlar.",
+      "moreExamples": "{{n}} daha göster",
+      "noExamples": "Henüz örnek yok. Aşağıya temsilci ifadeler ekleyin.",
+      "noPolicies": "Yönlendirme politikası yapılandırılmamış.",
+      "nonePlaceholder": "yok",
+      "thinkingHint": "Etkin ve yönlendirme modeli destekliyorsa, daha doğru kararlar için genişletilmiş düşünme kullanılır. Bu, gecikmeyi önemli ölçüde artırır."
     },
     "securityRules": {
       "applyTo": "Buna uygula",
@@ -321,11 +386,39 @@
       "injectionWarningBody": "Bir veya daha fazla kural, talimatlı giden isteğin sistem istemine enjekte eder, bu nedenle sağlayıcıya gönderilen yük değiştirilir. Ek model çağrısı yapılmaz ve hiçbir şey engellenmez; servis modeli talimatı kendi uygular.",
       "streamingDisabledWarningTitle": "Bu yönlendirici için akış devre dışı bırakıldı",
       "streamingDisabledWarningBody": "Bir veya daha fazla kural yanıtları bloklayacak şekilde yapılandırılmıştır (hedef: yanıt veya her ikisi). Tüm yanıtın engelleme kararından önce denetlenmesi gerektiğinden, Routerly, istemciye döndürmeden önce yanıtı tam olarak tutar. Yanıt bloklayan bir kural etkin olsa da akış kullanılamaz; istemciler tam yanıtı tek seferde almak yerine artımlı parçalar halinde alırlar.",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiMode": "Mod",
+      "piiModeRedact": "Sansürle",
+      "piiModeReversible": "Tersinir",
+      "piiModeRedactHint": "Eşleşmeler sabit bir etiketle değiştirilir ve geri alınamaz.",
+      "piiModeReversibleHint": "Eşleşmeler [EMAIL_1] gibi yer tutucularla değiştirilir; aldığınız cevap orijinal değerleri içerir. Eşleme yalnızca bir istek süresince bellekte saklanır. Görüntüler, ses ve dosyalar taranmaz ve kelimesi kelimesine Passthrough rotaları isteği reddeder (422).",
+      "invalidRegexLines": "Satırda geçersiz regex: {{lines}}",
+      "policyN": "Politika {{n}}",
+      "customPatterns": "Özel desenler (regex, satır başına bir)",
+      "patternsLabel": "Desenler (satır başına bir)",
+      "piiEntity": {
+        "EMAIL": "E-posta adresi",
+        "PHONE": "Telefon numarası",
+        "CREDIT_CARD": "Kredi kartı",
+        "SSN": "Sosyal güvenlik numarası",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "İstek",
+        "response": "Yanıt",
+        "inject": "Enjekte"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "Anlamsal",
+        "topic": "Konu",
+        "moderation": "Moderatörlük"
+      },
+      "ruleTypeDesc": {
+        "regex": "Regex desenlerle eşleşen istekleri veya yanıtları engelle.",
+        "semantic": "Verilen örneklere anlamsal olarak benzer içeriği engelle.",
+        "topic": "Konuşmayı LLM tarafından değerlendirilen izin verilen konularda tut.",
+        "moderation": "LLM moderasyon yargıcı ile zararlı içeriği engelle."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Azure Kaynak Adı",
@@ -424,9 +517,11 @@
         "llm": "AI Yönlendirme",
         "rateLimit": "Hız Sınırı",
         "budgetRemaining": "Kalan Bütçe",
+        "windowPacing": "Pencere Zamanlama",
         "semanticIntent": "Anlamsal Niyet",
         "modelPreference": "Model Tercihi",
-        "quotaFirst": "Önce kota"
+        "quotaFirst": "Önce kota",
+        "quotaReserve": "Kota Rezervi"
       },
       "systemPrompt": "sistem istemi",
       "responseText": "yanıt metni",
@@ -529,11 +624,59 @@
       "noChange": "Önceki adıma göre değişiklik yok",
       "changesFromPrevious": "Önceki adıma göre değişiklikler",
       "decisionBy": "Sıralama karar modeli {{model}} tarafından yapıldı, güven {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Karar modeli",
       "decisionDefault": "Varsayılan algoritma uygulandı: {{reason}}",
       "decisionReason": {
         "unavailable": "karar modeli yanıt vermedi ({{message}})",
         "uncertain": "karar modeli çok güvensizdi (güven {{confidence}}%)",
         "skipped": "karar modeline sorulmadı ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Pencere",
+        "expected": "Beklenen kullanım",
+        "used": "Kullanılan",
+        "configInvalid": "Kaydedilen ayarlar geçersiz; varsayılanlar kullanıldı",
+        "priceUnknown": "Fiyat belirlenmemiş",
+        "unscored": "Bu politika tarafından puanlanmadı",
+        "reason": {
+          "no_connection": "bağlantı yok",
+          "no_data": "kota verisi yok",
+          "read_error": "kota okunamadı",
+          "no_usable_window": "karşılaştırılacak pencere yok"
+        }
+      },
+      "decisionCode": {
+        "no_model": "yapılandırılmış karar modeli yok",
+        "not_found": "model bulunamadı",
+        "not_decision_model": "model bir karar modeli değil",
+        "privacy_ineligible": "gizlilik gereksinimleri nedeniyle hariç tutuldu",
+        "timeout": "zaman sınırı aşıldı",
+        "unreachable": "hizmete ulaşılamıyor",
+        "upstream_error": "sağlayıcı bir hatayla yanıt verdi",
+        "unusable_answer": "yanıt kullanılamadı",
+        "few_candidates": "ikiden az aday, karar verilecek bir şey yok",
+        "too_many_candidates": "{{max}} adaydan fazla",
+        "no_signal": "hiçbir politika adayları ayırt etmiyor"
+      },
+      "providerError": "Sağlayıcı yanıtı",
+      "quota": {
+        "sourceMeasured": "Routerly tarafından ölçülen",
+        "demotesTitle": "En son taşınan modeller",
+        "window": "Pencere",
+        "noData": "Kota verisi yok",
+        "reserve": "Rezerv",
+        "title": "Kota Rezervi",
+        "source": "Kaynak",
+        "extraCost": "1M token başına ek maliyet",
+        "kept": "korundu",
+        "stale": "Süresi geçmiş değer",
+        "priceUnknown": "fiyat bilinmiyor",
+        "remaining": "Kalan",
+        "demotesBy": "tarafından",
+        "sourceDeclared": "Bildirilmiş",
+        "demoted": "son sıraya taşındı",
+        "priority": "Öncelikli router",
+        "sourceHeader": "Sağlayıcı Başlığı"
       }
     },
     "rankingAlgorithm": {
@@ -610,6 +753,19 @@
       "value": "Başlık değeri",
       "stored": "Kayıtlı – korumak için boş bırakın",
       "add": "Başlık ekle"
+    },
+    "notApplicable": "uygulanamaz",
+    "quotaWindows": {
+      "unified-5h": "5 saatlik oturum",
+      "tokens": "Dakika başına token",
+      "weekly": "Haftalık",
+      "daily": "Günlük",
+      "session": "Oturum",
+      "requests": "Dakika başına istek",
+      "monthly": "Aylık",
+      "output-tokens": "Dakika başına çıktı tokenı",
+      "input-tokens": "Dakika başına girdi tokenı",
+      "unified-7d": "Haftalık (7 gün)"
     }
   },
   "profile": {
@@ -1068,9 +1224,9 @@
         "experimentsManage": "Deneyler – Yönet",
         "traceCapture": "İz içeriği – Etkinleştir ve sil",
         "traceRead": "İz içeriği – Görüntüle",
-        "mcpgwRead": "MCP servers – Read",
-        "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools",
+        "mcpgwRead": "MCP sunucuları – Okuma",
+        "mcpgwManage": "MCP sunucuları – Yönet",
+        "mcpgwUse": "MCP gateway – Araçları kullanma",
         "spendGroupsRead": "Harcama grupları – Okuma",
         "spendGroupsManage": "Harcama grupları – Yönetme"
       },
@@ -1440,7 +1596,15 @@
       "removeConfirm": "\"{{url}}\" deposunu kaldır?",
       "channelDefault": "Deponun varsayılanı",
       "verifiedOf": "{{total}} modelden {{verified}} tanesi doğrulandı. Son doğrulama: {{date}}.",
-      "verifiedNone": "{{total}} modelden 0 tanesi doğrulandı: hiçbir model önerilmiyor."
+      "verifiedNone": "{{total}} modelden 0 tanesi doğrulandı: hiçbir model önerilmiyor.",
+      "causes": {
+        "http_error": "{{file}}: HTTP durumu {{status}}",
+        "timeout": "{{file}}: zamanında yanıt yok",
+        "unreachable": "{{file}}: sunucuya ulaşılamıyor",
+        "invalid_content": "{{file}}: geçerli bir katalog değil",
+        "checksum_mismatch": "{{file}}: sağlama toplamı eşleşmiyor",
+        "no_file": "index.json: {{version}} sürümü için dosya yok"
+      }
     },
     "about": {
       "headings": {
@@ -1511,8 +1675,7 @@
       "users": "Kullanıcılar",
       "roles": "Roller",
       "audit": "Denetim Günlüğü",
-      "about": "Hakkında",
-      "mcpServers": "MCP servers"
+      "about": "Hakkında"
     },
     "sso": {
       "title": "Tek oturum açma (OIDC)",
@@ -1755,7 +1918,10 @@
         "saveChanges": "Değişiklikleri Kaydet",
         "createRouter": "Yönlendirici Oluştur",
         "createOrchestrator": "Orkestratör Oluştur",
-        "createPassthrough": "Passthrough Oluştur"
+        "createPassthrough": "Passthrough Oluştur",
+        "quotaPriorityHint": "Öncelikli bir yönlendirici, Kota Rezervi politikasının rezervinin altında da kota tabanlı modeli kullanmaya devam eder; rezervin altında diğer yönlendiriciler önce pay-per-use modelleri dener. Bu yalnızca yönlendirici bu politikayı kullandığında önemlidir.",
+        "quotaPriority": "Kota Önceliği",
+        "quotaPriorityToggle": "Kota için öncelikli router"
       }
     },
     "orchestrator": {
@@ -1906,7 +2072,9 @@
         "saveFailed": "İyileştiricileri kaydetme hatası",
         "previewFailed": "Önizlemeyi çalıştırma hatası",
         "noProfileAvailable": "Hiçbir iyileştirici profili kullanılamaz. Profiller sayfasından bir tane oluşturun."
-      }
+      },
+      "enable": "Optimizörleri etkinleştir",
+      "offHint": "Kapalı: hiçbir optimizör çalışmaz, istekler olduğu gibi gönderilir. Kayıtlı profil ve adımlar korunur; yeniden kullanmak için açın."
     },
     "token": {
       "newButton": "Yeni Jeton",
@@ -2434,7 +2602,9 @@
         "resetFilters": "Filtreleri Sıfırla"
       },
       "empty": {
-        "noMatches": "Hiçbir model filtreleri eşleştirmez."
+        "noMatches": "Hiçbir model filtreleri eşleştirmez.",
+        "noneTitle": "Önerilecek model yok",
+        "noneDesc": "Katalogda burada önerilecek bir model yok. Modeli elle ekleyin."
       },
       "columns": {
         "model": "Model",
@@ -2612,7 +2782,7 @@
         "timeout": "Zaman aşımı",
         "timeoutHint": "(ms, isteğe bağlı — varsayılan 60000)",
         "notSet": "Ayarlanmadı",
-        "decisionHint": "Bu sağlayıcının fiyatı yayımlanmadığı için alanlar isteğe bağlıdır. Boş bırakılırsa fiyat izlenmez: çağrılarının fiyatı olmaz.",
+        "decisionHint": "Boş bırakılırsa fiyat izlenmez: çağrılarının fiyatı olmaz.",
         "untracked": "Fiyat izlenmiyor",
         "untrackedHint": "Yayımlanmış fiyatı olmayan sanal modeller için (örneğin OmniRoute takma adları). Ücretsiz (0) ile aynı şey değildir.",
         "untrackedLimits": "Bu modele yapılan çağrıların fiyatı yoktur ve maliyet sınırlarına sayılmaz. Token ve istek sınırları geçerli olmaya devam eder."
@@ -2944,8 +3114,7 @@
         "minSamples": "Varyant başına minimum çağrılar",
         "minSamplesHint": "Bunun altında, Metrikler sekmesi karşılaştırmayı henüz sonuç verilmemiş olarak işaretler.",
         "rotation": "Döndürme",
-        "stickyOn": "Yapışkan",
-        "stickyKey": "Yapışkan anahtar"
+        "stickyOn": "Yapışkan"
       },
       "variants": {
         "title": "Varyantlar",
@@ -2957,7 +3126,14 @@
         "weightAriaLabel": "Varyant {{index}} ağırlığı",
         "weightPlaceholder": "Ağırlık",
         "removeTitle": "Varyant {{index}} kaldır",
-        "add": "Varyant Ekle"
+        "add": "Varyant Ekle",
+        "columns": {
+          "label": "Etiket",
+          "router": "Router",
+          "weight": "Ağırlık"
+        },
+        "empty": "Henüz varyant yok.",
+        "remove": "Varyantı kaldır"
       },
       "judge": {
         "title": "Hakim",
@@ -3199,7 +3375,8 @@
         "guardrail": "Güvenlik Rayı",
         "judge": "Hakim",
         "compaction": "Sıkıştırma",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "tamamlama",
@@ -3249,7 +3426,8 @@
         "next": "Sonraki",
         "pageOf": "Sayfa {{page}} / {{totalPages}}",
         "totalRecords": "({{count}} toplam kayıtlar)"
-      }
+      },
+      "mcpNote": "MCP çağrılarının token'ı ve maliyeti yoktur: toplamlar ve grafikler yalnızca model çağrılarını kapsar."
     },
     "record": {
       "back": "Geri",
@@ -3327,9 +3505,9 @@
       "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "Başarı",
+      "error": "Hata",
+      "blocked": "Engellendi",
       "timeout": "Timeout",
       "budget_exceeded": "Bütçe aşıldı"
     },
@@ -3347,7 +3525,10 @@
       "uncorrelatedHint": "Bu olayda iz kimliği yok, bu yüzden yalnız gösterilir ve başka bir istekle asla birleştirilmez.",
       "unknownCost": "Maliyet bilinmiyor",
       "noRouter": "Yönlendirici yok",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "Ağ Geçidi",
+      "anonymous": "Anonim",
+      "byUser": "Kişisel belirteç"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3382,7 +3563,8 @@
     "subtitle": "Modelleri test edin, yanıtları karşılaştırın ve istem ön ayarlarını kaydedin.",
     "mode": {
       "single": "Tek",
-      "compare": "Karşılaştır"
+      "compare": "Karşılaştır",
+      "label": "Görünüm modu"
     },
     "token": {
       "label": "Jeton:",
@@ -3455,7 +3637,11 @@
       "guardrailTokensTitle": "Güvenlik Rayı Hakim Jetonları",
       "stop": "Durdur",
       "inputPlaceholder": "Aynı mesajı her iki modele de gönderin..."
-    }
+    },
+    "send": "Gönder",
+    "showKey": "Anahtarı göster",
+    "hideKey": "Anahtarı gizle",
+    "messageLabel": "Mesaj"
   },
   "help": {
     "title": "Yardım ve Destek",
@@ -3620,9 +3806,9 @@
       "experimentsManage": "Deneyler – Yönet",
       "traceCapture": "İz içerik – Etkinleştir ve sil",
       "traceRead": "İz içerik – Görüntüle",
-      "mcpgwRead": "MCP servers – Read",
-      "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools",
+      "mcpgwRead": "MCP sunucuları – Okuma",
+      "mcpgwManage": "MCP sunucuları – Yönet",
+      "mcpgwUse": "MCP gateway – Araçları kullanma",
       "spendGroupsRead": "Harcama grupları – Okuma",
       "spendGroupsManage": "Harcama grupları – Yönetme"
     },
@@ -3936,7 +4122,6 @@
     "intro": {
       "what": "Seçilen modelin NASIL çağrılacağını belirler: çaba, maks çıktı tokenleri ve ayrıntı düzeyi, isteğe göre."
     },
-    "tierRange": {},
     "preview": {
       "title": "Önizleme",
       "tokens": "Örnek isteğin giriş tokenleri",
@@ -3986,7 +4171,6 @@
     "outputThresholdUnused": "Kullanılmıyor",
     "outputThresholdsHint": "İsteğe bağlı. Bunlar, istemcinin istediği çıktı tokenlerini (max token) sayar: giriş ve çıktı arasında daha yüksek seviye kazanır. Sadece giriş tokenleri sayılacaksa boş bırakın.",
     "valuesCombined": "Kurallardan birleştirilen değerler",
-    "hint": "Router’ın tahmin edilen karmaşıklığına göre her istek için effort, max output tokens ve verbosity’i ayarlamasına izin ver. Varsayılan olarak kapalıdır: kapalıyken, upstream çağrı değiştirilmez.",
     "apply": {
       "title": "Uygulanacak ayarlar",
       "intro": "Router'ın her çağrıda neyi ayarlayacağını seçin; gerisine dokunulmaz.",
@@ -4008,7 +4192,8 @@
       "thresholds": "Token eşikleri",
       "output": "Çıktı token sınırı",
       "client": "İstemcinin zaten gönderdiği değerler"
-    }
+    },
+    "hint": "Router’ın tahmin edilen karmaşıklığına göre her istek için effort, max output tokens ve verbosity’i ayarlamasına izin ver. Varsayılan olarak kapalıdır: kapalıyken, upstream çağrı değiştirilmez."
   },
   "privacy": {
     "title": "Gizlilik",
@@ -4084,7 +4269,7 @@
       "fromProfile": "Profilden",
       "fromProfileHint": "Bağlı \"{{label}}\" profili bu gereklilikleri ekler. Bunlar Routerly'nin kendi gereksinimleri ile birleştirilir: en katı kombinasyon geçerlidir.",
       "mergeNote": "Routerly'nin ve bağlı profilinin gereksinimleri birleştirilir; en katı olan uygulanır.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "Her gereksinimi karşılamayan hedef hiç istek almaz. Uygun hedef yoksa router her isteğe hata ile (503) cevap verir. Kaydetmeden önce uygunluğu aşağıda kontrol edin."
     },
     "eligibility": {
       "title": "Hedef uygunluğu",
@@ -4104,7 +4289,7 @@
       "loading": "Uygunluk yükleniyor...",
       "role": {
         "candidate": "Aday",
-        "routing-llm": "Routing LLM",
+        "routing-llm": "Yönlendirme LLM'si",
         "guardrail": "Guardrail",
         "semantic-intent": "Anlamsal niyet",
         "call-config": "Çağrı yapılandırması",
@@ -4112,13 +4297,13 @@
         "ranking-decision": "Karar modeliyle sıralama"
       },
       "passthrough": "Passthrough iletimi, gizlilik gereksinimleri etkinken asla uygun değildir: istemcinin kendi kimlik bilgilerini kullanır, bu nedenle Routerly planını, bölgesini veya saklama bilgisini bilemez. Sadece bu routerın kendi modelleri uygundur.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "Her hedef, bağlantısında veya modelinde beyan edilen gizlilik hakları kullanılarak yukarıdaki gereksinimlere karşı kontrol edilir. Bilinmeyen haklar asla bir gereksinimi karşılamaz.",
+      "blockingTitle": "Hiçbir hedef uygunda değil.",
+      "blocking": "Böyle kaydedildiğinde, router her isteği hata ile (503) reddeder. Aşağıdaki hedeflerde eksik hak beyan edin ya da gereksinimleri gevşetin.",
+      "summary": "{{total}} hedeften {{eligible}} tanesi istek alır.",
+      "otherExcluded": "{{count}} başka işlevi olmayan (yönlendirme, koruyucu, semantik amaç) farklı roldeki hariç tutulmuş hedef yalnızca o işlevi kaybeder.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "Hakları beyan et"
     },
     "reason": {
       "retention_unknown": "Saklama süresi bilinmiyor",
@@ -4173,33 +4358,32 @@
   },
   "mcpServers": {
     "title": "MCP servers",
-    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
-    "add": "Add MCP server",
-    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
-    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
-    "noPermission": "You do not have permission to see MCP servers.",
+    "add": "MCP sunucusu ekle",
+    "empty": "Henüz MCP sunucusu yok. İstemcilerin araçlarını Routerly üzerinden kullanabilmesi için bir tane ekleyin.",
+    "readOnly": "Bunu görebilir ama değiştiremezsiniz: mcpgw:manage yetkisi gerektirir.",
+    "noPermission": "MCP sunucularını görme yetkiniz yok.",
     "edit": "Edit",
     "view": "Görüntüle",
     "delete": "Delete",
     "save": "Save",
     "saving": "Saving…",
     "close": "Close",
-    "enable": "Turn on",
-    "disable": "Turn off",
-    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
-    "toolsOn": "{{on}} of {{total}} on",
-    "notDiscovered": "Tools not discovered yet",
-    "noLimit": "No limit",
+    "enable": "Aç",
+    "disable": "Kapat",
+    "confirmDelete": "\"{{name}}\" MCP sunucusunu kaldırmak istiyor musunuz? İstemciler araçlarını hemen kaybeder.",
+    "toolsOn": "{{total}} içerisinden {{on}} açık",
+    "notDiscovered": "Araçlar henüz keşfedilmedi",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Calls limit"
+      "address": "Adres"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Yerel"
     },
     "scope": {
       "off": "Off",
@@ -4207,33 +4391,222 @@
       "write": "Write"
     },
     "errors": {
-      "loadFailed": "Could not load the MCP servers.",
-      "saveFailed": "Could not save the MCP server.",
-      "deleteFailed": "Could not remove the MCP server.",
-      "discoverFailed": "The server could not be reached."
+      "loadFailed": "MCP sunucuları yüklenemedi.",
+      "saveFailed": "MCP sunucusu kaydedilemedi.",
+      "deleteFailed": "MCP sunucusu kaldırılamadı.",
+      "discoverFailed": "Sunucuya erişilemedi.",
+      "mcp_stdio_unsupported_platform": "Yerel sunucular Windows üzerinde kullanılamaz.",
+      "envName": "Geçersiz ad: harfler, rakamlar ve _, rakamla başlayamaz.",
+      "headerName": "Geçersiz ad: yalnızca harfler, rakamlar ve tireler."
     },
     "form": {
-      "titleNew": "Add MCP server",
+      "titleNew": "MCP sunucusu ekle",
       "titleEdit": "MCP server: {{name}}",
       "label": "Name",
       "id": "Identifier",
-      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "idHint": "Küçük harf, rakam ve tire. Oluşturulduktan sonra değişmez; araç adlarının önüne eklenir.",
       "url": "URL (Streamable HTTP)",
-      "allowPrivate": "Allow private network",
-      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
-      "headers": "Headers sent to the server",
-      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "timeout": "Timeout (seconds)",
-      "limits": "Calls limit",
-      "enabled": "Server on",
+      "headers": "Sunucuya gönderilen üstbilgiler",
+      "headersHint": "Kimlik doğrulaması için. Değerler şifreli saklanır ve bir daha gösterilmez; bir değeri tutmak için boş bırakın.",
+      "timeout": "Zaman aşımı (saniye)",
+      "limits": "Çağrı limiti",
+      "enabled": "Sunucu açık",
       "tools": "Tools",
-      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
-      "discover": "Discover tools",
-      "discovering": "Asking the server…",
-      "noTools": "The server offers no tools.",
-      "toolAccess": "Access to {{name}}",
-      "missingUpstream": "no longer offered by the server",
-      "back": "MCP sunucularına dön"
+      "toolsHint": "Araçlar, onları açana kadar kapalıdır. Yazma, başka şeyleri değiştiren aracı işaretler: çağrıları denetlenir.",
+      "discover": "Araçları keşfet",
+      "discovering": "Sunucuya soruluyor…",
+      "noTools": "Sunucu herhangi bir araç sunmuyor.",
+      "toolAccess": "{{name}} erişimi",
+      "missingUpstream": "artık sunucu tarafından sunulmuyor",
+      "back": "MCP sunucularına dön",
+      "urlHint": "Her adres izinlidir: LAN, localhost ve link-local. URL'yi yalnızca sunucuyu yöneten kişi ayarlar, asla istemci değil.",
+      "noHeaders": "Başlık yok.",
+      "timeoutHint": "Daha uzun süren çağrı kesilir ve hata olarak kaydedilir.",
+      "maxResponse": "Yanıt sınırı (KB)",
+      "maxResponseHint": "Sunucudan daha uzun bir yanıt reddedilir.",
+      "test": "Bağlantıyı test et",
+      "testing": "Test ediliyor...",
+      "testOk": "Bağlantı çalışıyor. Sunulan araçlar: {{count}}.",
+      "command": "Komut",
+      "commandChanged": "Komut değişti: kaydedin, ardından \"Araçları keşfet\" işlemini yeniden çalıştırın.",
+      "envHint": "Değerler şifreli saklanır ve bir daha gösterilmez; korumak için değeri boş bırakın.",
+      "envName": "Değişken adı",
+      "envValue": "Değişken değeri",
+      "noEnv": "Ortam değişkeni yok.",
+      "commandHint": "Routerly makinesinde çalıştırılacak program, örneğin npx, node veya uvx.",
+      "args": "Argümanlar",
+      "argsHint": "Her argüman için bir alan, yazıldığı gibi aynen kaydedilir (boşluklar ve satır sonları dahil). Gizli bilgiler ortam değişkenlerine konur: argümanlar görünür kalır.",
+      "addEnv": "Değişken ekle",
+      "addArg": "Argüman ekle",
+      "argN": "Argüman {{n}}",
+      "noArgs": "Argüman yok."
+    },
+    "fromCatalog": "Katalogdan: {{name}}",
+    "sections": {
+      "general": "Genel",
+      "headers": "Başlıklar",
+      "tools": "Araçlar",
+      "oauth": "OAuth oturum açma",
+      "env": "Ortam değişkenleri"
+    },
+    "catalog": {
+      "title": "Katalog",
+      "subtitle": "Bilinen bir MCP sunucusundan başlayın veya kendi sunucunuzu girin.",
+      "desc": "Bir sunucu seçin: adı, adresi, başlıkları ve önerilen araçları otomatik doldurulur. Aynı girişi, örneğin farklı anahtarlarla birkaç kez ekleyebilirsiniz.",
+      "verified": "Doğrulandı: {{date}}",
+      "custom": "Başka bir sunucu",
+      "customHint": "Adresi kendiniz girin.",
+      "propose": "Yalnızca erişilip test edilmiş girdiler listelenir. Başka bir sunucu önermek için projede bir issue açın.",
+      "applySuggested": "Önerilen araçları etkinleştir",
+      "stdio": "Yerel komut (stdio)",
+      "stdioHint": "Routerly'nin kendi makinesinde başlattığı bir program."
+    },
+    "intro": "Araçlarını Routerly'nin istemcilerinize sunduğu MCP sunucuları",
+    "oauth": {
+      "intro": "Bir başlıkta anahtar göndermek yerine oturum açmanızı isteyen sunucular için.",
+      "use": "OAuth kullan",
+      "status": {
+        "not_connected": "Bağlı değil",
+        "connected": "Bağlı",
+        "reauth_required": "Yeniden yetkilendirme gerekiyor"
+      },
+      "authorizedBy": "{{date}} tarihinde {{email}} tarafından yetkilendirildi",
+      "expires": "belirtecin süresi {{date}} tarihinde doluyor",
+      "sharedAccount": "Her ağ geçidi istemcisi bu sunucuda, onu yetkilendiren hesapla işlem yapar.",
+      "authorize": "Yetkilendir",
+      "reauthorize": "Yeniden yetkilendir",
+      "disconnect": "Bağlantıyı kes",
+      "saveFirst": "Önce sunucuyu kaydedin.",
+      "confirmDisconnect": "\"{{name}}\" bağlantısı kesilsin mi? Biri onu yeniden yetkilendirene kadar ağ geçidi istemcileri araçlarını çağıramaz.",
+      "notRevoked": "Burada bağlantı kesildi, ancak sağlayıcı iptali doğrulamadı: Routerly'yi oradaki hesabınızdan da kaldırın.",
+      "connected": "Sunucu yetkilendirildi. Artık araçlarını keşfedebilirsiniz.",
+      "publicUrlWarning": "Routerly'nin genel URL'si localhost'a işaret ediyor: oturum açtıktan sonra tarayıcınız buraya geri dönmeyecek. Genel URL'yi Ayarlar'da belirleyin.",
+      "clientId": "İstemci Kimliği",
+      "clientIdHint": "Boş bırakın: Routerly kendini kaydeder.",
+      "clientSecret": "Client secret",
+      "secretKept": "Kaydedildi: korumak için boş bırakın",
+      "removeSecret": "Kaydedilen gizli değeri kaldır",
+      "scope": "Kapsamlar",
+      "scopeHint": "Sunucunun duyurduğu kapsamları istemek için boş bırakın.",
+      "redirectUri": "Redirect URI",
+      "redirectUriHint": "İstemciyi elle oluşturduğunuz yere bunu girin.",
+      "errors": {
+        "required": "Önce sunucuyu yetkilendirin.",
+        "startFailed": "Yetkilendirme başlatılamadı.",
+        "clientRequired": "Bu sunucu istemcileri kaydetmez: sağlayıcıda bir OAuth istemcisi oluşturun ve istemci kimliğini gelişmiş ayarlara girin.",
+        "state_invalid": "Bu yetkilendirme denemesi bilinmiyor veya süresi dolmuş. Yeniden başlatın.",
+        "access_denied": "Yetkilendirme reddedildi.",
+        "forbidden": "Artık MCP sunucularını yetkilendirme izniniz yok.",
+        "server_not_found": "Sunucu bu arada kaldırıldı veya değiştirildi. Yeniden başlayın.",
+        "exchange_failed": "Sağlayıcı yetkilendirmeyi reddetti. Yeniden başlatın.",
+        "discoveryFailed": "Bu sunucunun OAuth oturum açması bulunamadı. URL'yi ve sunucunun erişilebilir olduğunu, OAuth kullandığını denetleyin."
+      },
+      "dropped": "Sunucu ayarları değiştiği için yetkilendirme kaldırıldı. Yeniden yetkilendirin."
+    },
+    "security": {
+      "stdioRisk": "Bu sunucu, Routerly makinesinde hizmetle aynı kullanıcıyla çalışan bir programdır: o kullanıcının okuyup değiştirebildiği her şeyi okuyup değiştirebilir."
+    }
+  },
+  "mcpGateway": {
+    "title": "MCP Ağ Geçidi",
+    "tabs": {
+      "gateways": "Server",
+      "servers": "MCP hizmetleri"
+    },
+    "columns": {
+      "name": "Ağ Geçidi",
+      "endpoint": "Uç Nokta",
+      "access": "Erişim",
+      "state": "Durum",
+      "exposes": "Sunduğu",
+      "secrets": "Gizli bilgiler"
+    },
+    "access": {
+      "secrets": "Gizli bilgilerle",
+      "open": "Açık",
+      "desc": "Bu ağ geçidini kim çağırabilir. Gizli bilgiler MCP istemcileri için kimlik bilgileri olup, kullanıcıların kişisel tokenlarından ayrıdır.",
+      "secretsHint": "İstemciler ağ geçidinin gizli bilgilerinden birini göndermelidir. mcpgw:use iznine sahip kişisel bir token da çalışır.",
+      "openWarning": "Açık erişim: bu uç noktaya erişebilen herkes kimlik bilgisi olmadan sunulan araçları çağırabilir. Çağrular anonim olarak kaydedilir. LAN veya localhost'taki sunucular bu yoldan ulaşılabilir hale gelir.",
+      "confirmOpen": "Bu ağ geçidini açık hale getirmek istiyor musunuz? Uç noktaya erişebilen herkes kimlik bilgisi olmadan sunulan araçları çağırabilecek ve çağrular anonim olarak kaydedilecektir.",
+      "confirmOpenButton": "Açık hale getir"
+    },
+    "gateways": {
+      "intro": "İstemcilerinize MCP araçları sunan uç noktalar",
+      "add": "Ağ geçidi ekle",
+      "empty": "Henüz ağ geçidi yok. Önce bir bağlı sunucu ekleyin, sonra araçlarını MCP istemcilerine sunmak için bir ağ geçidi oluşturun.",
+      "exposesCount": "Araçlar: {{tools}} · Sunucular: {{servers}}",
+      "noSecretsNeeded": "gerekli değil",
+      "confirmDelete": "\"{{name}}\" ağ geçidini kaldırmak istiyor musunuz? Gizli bilgiler derhal devre dışı kalacaktır."
+    },
+    "sections": {
+      "general": "Genel",
+      "access": "Erişim",
+      "exposure": "Sunulan araçlar",
+      "secrets": "Gizli anahtarlar",
+      "connect": "Bir istemci bağla"
+    },
+    "form": {
+      "back": "MCP Gateway'e geri dön",
+      "titleNew": "Geçit ekle",
+      "titleEdit": "Geçit: {{name}}",
+      "subtitle": "İstemcilerin bağlandığı uç nokta ve sunduğu araçlar.",
+      "idHint": "Küçük harfler, rakamlar ve tireler. Oluşturulduktan sonra değiştirilemez; uç nokta adresinin bir parçasıdır.",
+      "enabled": "Geçit açık",
+      "exposureDesc": "Bu geçidin sunacağı araçları seçin. Sadece sunucuda etkin olan araçlar seçilebilir; sunucu daha sonra bir aracı kapatırsa o araç geçitten kaybolur.",
+      "noServers": "Henüz bağlı sunucu yok.",
+      "toolOff": "sunucuda kapalı"
+    },
+    "secrets": {
+      "add": "Gizli anahtar ekle",
+      "desc": "Her istemci kendi gizli anahtarını alır. Bir kez gösterilir, yalnızca hash olarak saklanır ve ayrı ayrı iptal edilebilir: sonraki bu anahtarla yapılan istek reddedilir.",
+      "openNote": "Bu geçit açık: gizli anahtarlara gerek yok. Mevcut gizli anahtarlar yine de çağrı günlüğünde çağıranları tanımlar.",
+      "empty": "Gizli anahtar yok. Bir anahtar olmadan istemciler bu geçidi çağıramaz.",
+      "name": "Ad",
+      "value": "Değer",
+      "created": "Oluşturuldu",
+      "expires": "Sona erme",
+      "lastUsed": "Son kullanım",
+      "never": "asla",
+      "neverUsed": "hiç kullanılmadı",
+      "expired": "Süresi doldu",
+      "expiresIn": "{{days}} g kaldı",
+      "scoped": "Sınırlı ({{count}})",
+      "wholeGateway": "Geçidin tamamı",
+      "revoke": "İptal et",
+      "confirmRevoke": "\"{{name}}\" gizli anahtarını iptal etmek istiyor musunuz? Bunu kullanan istemcilerin bir sonraki isteği reddedilecektir.",
+      "back": "Geçide geri dön",
+      "newTitle": "Gizli anahtar ekle",
+      "newSubtitle": "\"{{name}}\" geçidinin MCP istemcisi için bir kimlik bilgisi.",
+      "namePlaceholder": "örn. Claude Desktop of Anna",
+      "nameHint": "Çağrı kaydında istemciyi adlandırır. Benzersiz olması gerekmez.",
+      "expiryHint": "Süresi hiç dolmayacak bir gizli anahtar için boş bırakın.",
+      "narrow": "Bu gizli anahtarı bazı araçlarla sınırlayın",
+      "noTools": "Geçit henüz araç sunmuyor.",
+      "limitsHint": "Sadece bu gizli değer için sayılır.",
+      "create": "Gizli oluştur",
+      "shownOnce": "Gizli anahtarı şimdi kopyalayın. Bir daha gösterilmeyecek: yalnızca bir hash saklanır; kaybolursa yenilenmesi gerekir.",
+      "done": "Tamam",
+      "scopeColumn": "Kapsam",
+      "limitsColumn": "Limitler (kullanılan)",
+      "noLimits": "Limit yok",
+      "edit": "Düzenle",
+      "editTitle": "Gizli değer: {{name}}",
+      "editSubtitle": "\"{{name}}\" ağ geçidinin {{snippet}}… kimlik bilgisi. Değeri gösterilemez veya değiştirilemez.",
+      "notFound": "Gizli değer bulunamadı."
+    },
+    "connect": {
+      "desc": "MCP istemcisini uç noktaya yönlendirin ve gizli değeri Authorization başlığında gönderin. Önce örnek sunucuyla deneyin (kılavuza bakın).",
+      "endpoint": "Uç Nokta",
+      "config": "İstemci yapılandırması",
+      "configHint": "Başlıklarla uzak bir sunucu alan istemciler için (Cursor, Claude Desktop mcp-remote aracılığıyla ve diğerleri).",
+      "curl": "curl ile hızlı test",
+      "placeholder": "<gizli anahtarınız>"
+    },
+    "errors": {
+      "loadFailed": "MCP ağ geçitleri yüklenemedi.",
+      "saveFailed": "MCP ağ geçidi kaydedilemedi.",
+      "deleteFailed": "MCP ağ geçidi kaldırılamadı.",
+      "revokeFailed": "Gizli anahtar iptal edilemedi."
     }
   },
   "spendGroups": {
@@ -4252,8 +4625,6 @@
       },
       "noRouters": "Router yok",
       "noLimits": "Sınır yok: bu grup hiçbir şeyi engellemiyor",
-      "used": "kullanıldı: {{used}}",
-      "reached": "Sınır aşıldı",
       "edit": "Düzenle",
       "delete": "Sil",
       "deleteConfirm": "Harcama grubu \"{{name}}\" silinsin mi? Bağlantılı Router'lar artık bu grup tarafından sınırlandırılmayacak.",
@@ -4296,10 +4667,6 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Katalog yalnızca doğrulanmış modelleri listeler: gerçek bir çağrı yanıtlandı, model türü doğrulandı ve fiyatlar sağlayıcının resmi fiyat listesinde kontrol edildi. Son doğrulama: {{date}}.",
-    "noVerified": "Katalogda henüz {{provider}} için doğrulanmış model yok, bu yüzden hiçbir model önermiyor. Modelleri sağlayıcının kendi sunduğu listeden ekleyin.",
-    "noneVerified": "Bu katalogda doğrulanmış model yok: hiçbir model önerilmiyor. Yine de modelleri sağlayıcının kendi sunduğu listeden ekleyebilirsiniz.",
-    "propose": "Model öner",
     "syncNotVerified": "{{count}} katalog modeli doğrulanmadı ve önerilmedi."
   },
   "apiErrors": {

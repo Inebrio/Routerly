@@ -33,6 +33,7 @@ export function RouterGeneralTab() {
     timeoutMs: String(DEFAULT_ROUTER_TIMEOUT_MS),
     traceContent: false,
     moderationFallback: false,
+    quotaPriority: false,
     keepModelInToolLoop: false,
     notifyChannels: [] as string[],
   });
@@ -53,6 +54,7 @@ export function RouterGeneralTab() {
         timeoutMs: String(router.timeoutMs ?? DEFAULT_ROUTER_TIMEOUT_MS),
         traceContent: router.traceContent === true,
         moderationFallback: router.moderationFallback === true,
+        quotaPriority: router.quotaPriority === true,
         keepModelInToolLoop: router.keepModelInToolLoop === true,
         notifyChannels: router.notifications?.channels ?? [],
       });
@@ -64,6 +66,7 @@ export function RouterGeneralTab() {
     form.timeoutMs !== String(/* v8 ignore next */ router?.timeoutMs ?? DEFAULT_ROUTER_TIMEOUT_MS) ||
     form.traceContent !== (/* v8 ignore next */ router?.traceContent === true) ||
     form.moderationFallback !== (/* v8 ignore next */ router?.moderationFallback === true) ||
+    form.quotaPriority !== (/* v8 ignore next */ router?.quotaPriority === true) ||
     form.keepModelInToolLoop !== (/* v8 ignore next */ router?.keepModelInToolLoop === true) ||
     form.notifyChannels.join() !== (router?.notifications?.channels ?? []).join();
 
@@ -82,15 +85,16 @@ export function RouterGeneralTab() {
         timeoutMs: parseInt(form.timeoutMs),
         traceContent: form.traceContent,
         moderationFallback: form.moderationFallback,
+        quotaPriority: form.quotaPriority,
         keepModelInToolLoop: form.keepModelInToolLoop,
         ...(channels.length > 0 ? { notifications: form.notifyChannels.length ? { channels: form.notifyChannels } : null } : {}),
       };
       await updateRouter(router.id, payload);
       // Update context and reset form so isDirty becomes false — no navigation needed
       const { notifications: _n, ...rest } = router;
-      const updated = { ...rest, name: form.name, timeoutMs: parseInt(form.timeoutMs), traceContent: form.traceContent, moderationFallback: form.moderationFallback, keepModelInToolLoop: form.keepModelInToolLoop, ...(form.notifyChannels.length ? { notifications: { channels: form.notifyChannels } } : {}) };
+      const updated = { ...rest, name: form.name, timeoutMs: parseInt(form.timeoutMs), traceContent: form.traceContent, moderationFallback: form.moderationFallback, quotaPriority: form.quotaPriority, keepModelInToolLoop: form.keepModelInToolLoop, ...(form.notifyChannels.length ? { notifications: { channels: form.notifyChannels } } : {}) };
       setRouter(updated);
-      setForm(f => ({ ...f, name: updated.name, timeoutMs: String(updated.timeoutMs), traceContent: updated.traceContent, moderationFallback: updated.moderationFallback, keepModelInToolLoop: updated.keepModelInToolLoop }));
+      setForm(f => ({ ...f, name: updated.name, timeoutMs: String(updated.timeoutMs), traceContent: updated.traceContent, moderationFallback: updated.moderationFallback, quotaPriority: updated.quotaPriority, keepModelInToolLoop: updated.keepModelInToolLoop }));
     } catch (err) {
       setErr(err instanceof Error ? err.message : t('routers.general.errors.saveFailed'));
     } finally {
@@ -202,6 +206,18 @@ export function RouterGeneralTab() {
               )}
 
               {(router.kind ?? 'router') === 'router' && (
+                <>
+                <div className="form-group">
+                  <label className="form-label">{t('routers.general.form.quotaPriority')}</label>
+                  <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>
+                    {t('routers.general.form.quotaPriorityHint')}
+                  </p>
+                  <Toggle
+                    checked={form.quotaPriority}
+                    onChange={quotaPriority => setForm(f => ({ ...f, quotaPriority }))}
+                    label={t('routers.general.form.quotaPriorityToggle')}
+                  />
+                </div>
                 <div className="form-group">
                   <label className="form-label">{t('routers.general.form.keepModelInToolLoop')}</label>
                   <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>
@@ -213,6 +229,7 @@ export function RouterGeneralTab() {
                     label={t('routers.general.form.keepModelInToolLoopToggle')}
                   />
                 </div>
+                </>
               )}
 
               {channels.length > 0 && (

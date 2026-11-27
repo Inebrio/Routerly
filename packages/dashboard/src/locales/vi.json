@@ -31,7 +31,8 @@
       "connectApp": "Kết nối ứng dụng",
       "help": "Trợ giúp",
       "signOut": "Đăng xuất",
-      "spendGroups": "Nhóm chi tiêu"
+      "spendGroups": "Nhóm chi tiêu",
+      "mcp": "Cổng MCP"
     },
     "banner": {
       "permissionWarning": "Một số tệp cấu hình có quyền truy cập cho phép ({{files}})। Khởi động và yêu cầu vẫn hoạt động. Sửa nó từ Cài đặt → Bảo mật, hoặc từ hệ thống tệp máy chủ khi thuận tiện.",
@@ -50,7 +51,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "Bạn có thể xem nhưng không thay đổi: nó yêu cầu quyền {{permission}}.",
     "time": {
       "secondsAgo": "{{count}} giây trước",
       "secondsAgo_other": "{{count}} giây trước",
@@ -130,14 +131,21 @@
         "period": "Khoảng thời gian",
         "rolling": "Lăn"
       },
+      "errors": {
+        "value": "Nhập một số lớn hơn 0 hoặc xóa giới hạn.",
+        "amount": "Nhập một số nguyên lớn hơn 0."
+      },
       "fmt": {
         "requests": "{{value}} yêu cầu",
         "inputTokens": "{{value}} token đầu vào",
         "outputTokens": "{{value}} token đầu ra",
         "totalTokens": "{{value}} tổng token",
-        "everyRolling": "{{metric}} mỗi {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} mỗi {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "đã dùng: {{used}}",
+      "reached": "Đã đạt giới hạn",
+      "resets": "đặt lại {{date}}"
     },
     "savings": {
       "title": "Những gì định tuyến đã tiết kiệm",
@@ -176,9 +184,20 @@
       "thisStepRunsOn": "Bước này chạy trên",
       "defaultCheckpoint": "Điểm kiểm tra mặc định",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+        "notInstalled": "Phụ thuộc tùy chọn @huggingface/transformers không được cài đặt trên máy chủ dịch vụ. Bước này không khả dụng cho đến khi được cài đặt và dịch vụ được khởi động lại.",
+        "loadFailed": "Phụ thuộc tùy chọn đã được cài đặt, nhưng thư viện gốc của nó không thể được tải trên máy chủ dịch vụ (ví dụ một nhị phân chỉ dành cho glibc trên ảnh Alpine). Bước này không khả dụng trên máy chủ này."
+      },
+      "checkpointAria": "điểm kiểm tra LLMLingua-2",
+      "checkpointsNote": "Điểm kiểm tra trên máy chủ dịch vụ. Chúng được chia sẻ: mỗi router chọn một dùng chung cùng một bản tải xuống.",
+      "defaultBadge": "mặc định",
+      "download": "Tải xuống",
+      "downloadingLabel": "Đang tải xuống {{label}}",
+      "needsCheckpoint": "Tải xuống một điểm kiểm tra bên dưới để kích hoạt bước này",
+      "noneInstalled": "Chưa cài đặt bộ tối ưu hóa nào.",
+      "notDownloaded": "{{label}} chưa được tải xuống, vì vậy bước này bị bỏ qua trong mỗi yêu cầu. Hãy tải xuống hoặc chọn một điểm kiểm tra khác.",
+      "progressOf": "{{loaded}} trong {{total}} MB",
+      "retry": "Thử lại",
+      "startFailed": "Không thể bắt đầu tải xuống"
     },
     "routingPolicies": {
       "title": "Chính sách định tuyến",
@@ -209,6 +228,7 @@
         "llm": "Chính sách định tuyến AI",
         "rate-limit": "Chính sách giới hạn tỷ lệ",
         "budget-remaining": "Chính sách ngân sách còn lại",
+        "window-pacing": "Chính Sách Điều Chỉnh Cửa Sổ",
         "semantic-intent": "Chính sách ý định ngữ nghĩa",
         "health": "Chính sách sức khỏe",
         "context": "Chính sách ngữ cảnh",
@@ -218,7 +238,8 @@
         "cheapest": "Chính sách rẻ nhất",
         "model-preference": "Chính sách ưa thích mô hình",
         "quota-first": "Chính sách quota-first",
-        "decision": "Chính sách quyết định"
+        "decision": "Chính sách quyết định",
+        "quota-reserve": "Chính sách Dự trữ hạn ngạch"
       },
       "descriptions": {
         "context": "Cho điểm mô hình dựa trên cửa sổ ngữ cảnh có sẵn. Gán 0 cho các mô hình có cửa sổ ngữ cảnh nhỏ hơn độ dài yêu cầu ước tính, ngăn chặn lỗi cắt ngắn.",
@@ -230,10 +251,12 @@
         "rate-limit": "Phạt các mô hình có tần suất gọi gần đây cao để giảm rủi ro chạm đến giới hạn tỷ lệ của nhà cung cấp (HTTP 429). Hỗ trợ ngưỡng cứng có thể cấu hình để buộc điểm bằng 0.",
         "fairness": "Phân phối lưu lượng đều đặn bằng cách phạt các mô hình nhận được nhiều cuộc gọi thành công hơn gần đây. Hoạt động như một vòng lặp mềm để ngăn chặn tải tập trung vào một mô hình duy nhất.",
         "budget-remaining": "Cho điểm mô hình dựa trên độ sâu ngân sách còn lại trên tất cả các giới hạn được cấu hình. Ưa thích các mô hình có phòng trước khi đạt ngưỡng của chúng, trải rộng tiêu thụ một cách chủ động.",
+        "window-pacing": "Điều chỉnh tiêu thụ hạn mức cửa sổ nhà cung cấp (phiên, ngày, tuần, tháng): ưu tiên mô hình có cửa sổ dưới mức tiêu thụ dự kiến, đặc biệt khi gần đến thời điểm đặt lại, và tránh mô hình dùng vượt hạn mức. Sử dụng hạn mức thực của nhà cung cấp khi có; không có dữ liệu điểm số trung tính.",
         "semantic-intent": "Phân loại yêu cầu theo ý định ngữ nghĩa bằng cách sử dụng nhúng, sau đó giới hạn nhóm ứng cử viên cho các mô hình được ánh xạ tới ý định đó. Các trận đấu tự tin lọc cứng nhóm; các trận đấu không rõ ràng hợp nhất nhóm top-2; yêu cầu chưa biết vượt qua tất cả các ứng cử viên.",
         "model-preference": "Khi khách hàng yêu cầu một mô hình cụ thể (không routerly/ada), trao một điểm bonus có thể cấu hình cho mô hình đó. Khi không có sở thích nào được bày tỏ, chính sách sẽ tình nguyện. Vị trí trong danh sách kiểm soát bao nhiêu sở thích có trọng lượng so với các chính sách khác.",
         "quota-first": "Ưu tiên các mô hình mà kết nối còn hạn mức miễn phí. Khi hết, mô hình nhận điểm cơ sở hoặc chỉ được thử như lựa chọn cuối cùng.",
-        "decision": "Mô hình quyết định chấm điểm từng ứng viên theo yêu cầu. Nếu không chắc chắn hoặc không phản hồi, chính sách không can thiệp."
+        "decision": "Mô hình quyết định chấm điểm từng ứng viên theo yêu cầu. Nếu không chắc chắn hoặc không phản hồi, chính sách không can thiệp.",
+        "quota-reserve": "Dành riêng phần cuối của hạn ngạch nhà cung cấp cho các router ưu tiên. Dưới mức dự trữ, các router khác thử các mô hình pay-per-use trước và chỉ sau đó mới dùng mô hình theo hạn ngạch; mô hình không bao giờ bị loại và không yêu cầu nào bị chặn."
       },
       "selectModel": "Chọn mô hình",
       "context": {
@@ -245,8 +268,33 @@
         "scoreInvalid": "Điểm nén phải nằm trong khoảng từ 0 đến 1."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "Gần giới hạn từ (phần đã dùng 0–1)",
+        "penalty": "Hình phạt khi gần giới hạn (0–1)"
+      },
+      "windowPacing": {
+        "gain": "Độ dốc",
+        "nearReset": "Gần đặt lại bên dưới (chia sẻ thời gian 0–1)",
+        "nearResetBoost": "Tăng khi gần đặt lại",
+        "minElapsed": "Bỏ qua phần đầu của cửa sổ (tỷ lệ thời gian 0–0.5)",
+        "kinds": "Các cửa sổ được xét",
+        "kindsPlaceholder": "Phiên, ngày, tuần và tháng",
+        "kind": {
+          "session": "Phiên",
+          "daily": "Ngày",
+          "weekly": "Tuần",
+          "monthly": "Tháng",
+          "rolling": "Trượt (độ dài trong tên cửa sổ)"
+        },
+        "errors": {
+          "invalid": "Thiết lập phân bổ cửa sổ không hợp lệ.",
+          "outOfRange": "{{field}} phải nằm trong khoảng {{min}} đến {{max}}.",
+          "notANumber": "{{field}} phải là một số.",
+          "unknownKey": "Cài đặt “{{key}}” không xác định.",
+          "invalidKind": "Loại cửa sổ này không hợp lệ.",
+          "duplicateKind": "Một loại cửa sổ xuất hiện hai lần.",
+          "emptyKinds": "Chọn ít nhất một loại cửa sổ.",
+          "notAnObject": "Thiết lập phải là một đối tượng."
+        }
       },
       "settings": {
         "fallbackModelIds": "Mô hình dự phòng",
@@ -264,9 +312,11 @@
         "no": "không",
         "mode": "Chế độ",
         "modeModels": "Các mô hình",
+        "modeIntents": "Các ý định",
         "model": "Mô hình",
         "timeoutMs": "Chờ tối đa (ms)",
-        "minConfidence": "Độ tin cậy tối thiểu"
+        "minConfidence": "Độ tin cậy tối thiểu",
+        "reservePercent": "Dự trữ (% của hạn ngạch)"
       },
       "quotaFirst": {
         "onExhausted": "Khi hạn mức miễn phí đã hết",
@@ -282,7 +332,22 @@
         "preferHint": "Mô hình đó được cộng điểm; chính sách khác vẫn có thể chọn mô hình khác.",
         "onlyHint": "Chỉ mô hình đó phản hồi và không chính sách nào khác chạy; tên không có trong router nhận 404.",
         "requiredSetting": "Chỉ mô hình của client"
-      }
+      },
+      "ambiguityMarginHint": "Khoảng cách tối thiểu giữa mục đích đứng đầu và mục đích thứ hai tốt nhất. Nếu khoảng cách nhỏ hơn, phân loại là \"mơ hồ\" và các nhóm ứng viên của cả hai mục đích được gộp lại.",
+      "autoPlaceholder": "tự động",
+      "confidenceThresholdHint": "Điểm tương tự cosine tối thiểu để xem một phân loại là hợp lệ. Dưới mức này, kết quả là \"không xác định\" và không áp dụng lọc.",
+      "examplesCount": "Ví dụ: {{n}}",
+      "includeReasonHint": "Nếu bật, mô hình định tuyến sẽ thêm lời giải thích ngắn gọn cho mỗi điểm số. Hữu ích để gỡ lỗi nhưng tăng số token đầu ra.",
+      "intentNamesHint": "Tên được chuẩn hóa tự động (ví dụ \"Customer Support\" thành customer_support).",
+      "intentsHint": "Mỗi mục đích nhóm các câu ví dụ đại diện cho một loại yêu cầu. Tin nhắn người dùng càng gần với các ví dụ của mục đích, điểm số càng cao.",
+      "maxCompletionTokensHint": "Giới hạn số token đầu ra của mô hình định tuyến. Để trống để dùng mặc định của nhà cung cấp.",
+      "maxPromptCharsHint": "Giới hạn kích thước gợi ý định tuyến. Yêu cầu người dùng được giữ đầu tiên (phần cuối, không bao gồm khối nhắc nhở hệ thống); phần gợi ý hệ thống lấy phần còn lại. Để trống nếu không giới hạn.",
+      "memoryHint": "Nếu bật, N tin nhắn cuối cùng từ lịch sử hội thoại được bao gồm trong gợi ý định tuyến để cung cấp ngữ cảnh bổ sung cho router AI.",
+      "moreExamples": "Hiện thêm {{n}}",
+      "noExamples": "Chưa có ví dụ nào. Thêm các cụm từ đại diện bên dưới.",
+      "noPolicies": "Chưa cấu hình chính sách định tuyến nào.",
+      "nonePlaceholder": "không có",
+      "thinkingHint": "Nếu bật và mô hình định tuyến hỗ trợ, quá trình suy nghĩ mở rộng được sử dụng để quyết định định tuyến chính xác hơn. Điều này làm tăng độ trễ đáng kể."
     },
     "securityRules": {
       "applyTo": "Áp dụng cho",
@@ -321,11 +386,39 @@
       "injectionWarningBody": "Một hoặc nhiều quy tắc tiêm hướng dẫn của họ vào nhắc hệ thống của yêu cầu đi, vì vậy tải trọng được gửi đến nhà cung cấp được sửa đổi. Không thực hiện cuộc gọi mô hình bổ sung và không có gì bị chặn; mô hình phục vụ tự thực thi hướng dẫn.",
       "streamingDisabledWarningTitle": "Truyền phát bị vô hiệu hóa cho bộ định tuyến này",
       "streamingDisabledWarningBody": "Một hoặc nhiều quy tắc được cấu hình để chặn phản hồi (mục tiêu: phản hồi hoặc cả hai). Vì toàn bộ phản hồi phải được kiểm tra trước khi có thể đưa ra quyết định chặn, Routerly giữ phản hồi đầy đủ trước khi trả về cho khách hàng. Truyền phát không khả dụng trong khi một quy tắc chặn phản hồi hoạt động; các khách hàng sẽ nhận được phản hồi hoàn chỉnh cùng một lúc thay vì ở các khúc liên tiếp.",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiMode": "Chế độ",
+      "piiModeRedact": "Che giấu",
+      "piiModeReversible": "Có thể đảo ngược",
+      "piiModeRedactHint": "Các khớp được thay thế bằng nhãn cố định và không thể phục hồi.",
+      "piiModeReversibleHint": "Các khớp được thay thế bằng các chỗ giữ chỗ như [EMAIL_1]; câu trả lời bạn nhận được có giá trị gốc trả lại. Bản đồ được giữ trong bộ nhớ chỉ cho một yêu cầu. Hình ảnh, âm thanh và tập tin không được quét, và các tuyến Passthrough giữ nguyên từ chối yêu cầu (422).",
+      "invalidRegexLines": "Regex không hợp lệ ở dòng: {{lines}}",
+      "policyN": "Chính sách {{n}}",
+      "customPatterns": "Mẫu tùy chỉnh (regex, mỗi mẫu một dòng)",
+      "patternsLabel": "Mẫu (mỗi mẫu một dòng)",
+      "piiEntity": {
+        "EMAIL": "Địa chỉ email",
+        "PHONE": "Số điện thoại",
+        "CREDIT_CARD": "Thẻ tín dụng",
+        "SSN": "Số an sinh xã hội",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "Yêu cầu",
+        "response": "Phản hồi",
+        "inject": "Chèn"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "Ngữ nghĩa",
+        "topic": "Chủ đề",
+        "moderation": "Kiểm duyệt"
+      },
+      "ruleTypeDesc": {
+        "regex": "Chặn các yêu cầu hoặc phản hồi phù hợp với mẫu regex.",
+        "semantic": "Chặn nội dung có ngữ nghĩa tương tự các ví dụ cho trước.",
+        "topic": "Giữ cuộc trò chuyện theo các chủ đề được phép, được đánh giá bởi LLM.",
+        "moderation": "Chặn nội dung có hại với bộ kiểm duyệt LLM."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Tên tài nguyên Azure",
@@ -424,9 +517,11 @@
         "llm": "Định tuyến AI",
         "rateLimit": "Giới hạn tỷ lệ",
         "budgetRemaining": "Ngân sách còn lại",
+        "windowPacing": "Điều Chỉnh Cửa Sổ",
         "semanticIntent": "Ý định ngữ nghĩa",
         "modelPreference": "Ưa thích mô hình",
-        "quotaFirst": "Hạn mức trước"
+        "quotaFirst": "Hạn mức trước",
+        "quotaReserve": "Dự trữ hạn ngạch"
       },
       "systemPrompt": "nhắc hệ thống",
       "responseText": "văn bản phản hồi",
@@ -529,11 +624,59 @@
       "noChange": "Không thay đổi so với bước trước",
       "changesFromPrevious": "Thay đổi so với bước trước",
       "decisionBy": "Được xếp hạng bởi mô hình quyết định {{model}}, độ tin cậy {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Mô hình quyết định",
       "decisionDefault": "Đã áp dụng thuật toán mặc định: {{reason}}",
       "decisionReason": {
         "unavailable": "mô hình quyết định không trả lời ({{message}})",
         "uncertain": "mô hình quyết định không đủ chắc chắn (độ tin cậy {{confidence}}%)",
         "skipped": "không hỏi mô hình quyết định ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Cửa sổ",
+        "expected": "Dự kiến sử dụng",
+        "used": "Đã sử dụng",
+        "configInvalid": "Cài đặt đã lưu không hợp lệ, dùng mặc định",
+        "priceUnknown": "Giá chưa đặt",
+        "unscored": "Không được chấm điểm bởi chính sách này",
+        "reason": {
+          "no_connection": "không có kết nối",
+          "no_data": "không có dữ liệu hạn mức",
+          "read_error": "không thể đọc hạn mức",
+          "no_usable_window": "không có cửa sổ để so sánh"
+        }
+      },
+      "decisionCode": {
+        "no_model": "chưa cấu hình mô hình quyết định nào",
+        "not_found": "không tìm thấy mô hình",
+        "not_decision_model": "mô hình này không phải mô hình quyết định",
+        "privacy_ineligible": "bị loại theo yêu cầu quyền riêng tư",
+        "timeout": "đã hết thời gian chờ",
+        "unreachable": "không thể kết nối dịch vụ",
+        "upstream_error": "nhà cung cấp trả về lỗi",
+        "unusable_answer": "không thể dùng câu trả lời",
+        "few_candidates": "ít hơn hai ứng viên, không có gì để phân xử",
+        "too_many_candidates": "hơn {{max}} ứng viên",
+        "no_signal": "không chính sách nào phân biệt được các ứng viên"
+      },
+      "providerError": "Phản hồi của nhà cung cấp",
+      "quota": {
+        "sourceMeasured": "Đo bằng Routerly",
+        "demotesTitle": "Các mô hình được đưa xuống cuối",
+        "window": "Khoảng thời gian",
+        "noData": "Không có dữ liệu hạn ngạch",
+        "reserve": "Dự trữ",
+        "title": "Dự trữ hạn ngạch",
+        "source": "Nguồn",
+        "extraCost": "Phí thêm cho 1M token",
+        "kept": "giữ lại",
+        "stale": "Giá trị đã hết hạn",
+        "priceUnknown": "giá không xác định",
+        "remaining": "Còn lại",
+        "demotesBy": "bởi",
+        "sourceDeclared": "Khai báo",
+        "demoted": "được đẩy xuống cuối",
+        "priority": "router ưu tiên",
+        "sourceHeader": "Tiêu đề nhà cung cấp"
       }
     },
     "rankingAlgorithm": {
@@ -610,6 +753,19 @@
       "value": "Giá trị header",
       "stored": "Đã lưu – để trống để giữ nguyên",
       "add": "Thêm header"
+    },
+    "notApplicable": "không áp dụng",
+    "quotaWindows": {
+      "unified-5h": "Phiên 5 giờ",
+      "tokens": "Token mỗi phút",
+      "weekly": "Hằng tuần",
+      "daily": "Hằng ngày",
+      "session": "Phiên",
+      "requests": "Yêu cầu mỗi phút",
+      "monthly": "Hằng tháng",
+      "output-tokens": "Token đầu ra mỗi phút",
+      "input-tokens": "Token đầu vào mỗi phút",
+      "unified-7d": "Hằng tuần (7 ngày)"
     }
   },
   "profile": {
@@ -1068,9 +1224,9 @@
         "experimentsManage": "Thí nghiệm - Quản lý",
         "traceCapture": "Nội dung truy vết – Bật và xóa",
         "traceRead": "Nội dung truy vết – Xem",
-        "mcpgwRead": "MCP servers – Read",
-        "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools",
+        "mcpgwRead": "Máy chủ MCP – Xem",
+        "mcpgwManage": "Máy chủ MCP – Quản lý",
+        "mcpgwUse": "Cổng MCP – Sử dụng công cụ",
         "spendGroupsRead": "Nhóm chi tiêu – Xem",
         "spendGroupsManage": "Nhóm chi tiêu – Quản lý"
       },
@@ -1440,7 +1596,15 @@
       "removeConfirm": "Xóa kho lưu trữ \"{{url}}\"?",
       "channelDefault": "Mặc định của kho",
       "verifiedOf": "Đã xác minh {{verified}}/{{total}} mô hình. Xác minh lần cuối: {{date}}.",
-      "verifiedNone": "Đã xác minh 0/{{total}} mô hình: không có mô hình nào được đề xuất."
+      "verifiedNone": "Đã xác minh 0/{{total}} mô hình: không có mô hình nào được đề xuất.",
+      "causes": {
+        "http_error": "{{file}}: trạng thái HTTP {{status}}",
+        "timeout": "{{file}}: không có phản hồi kịp thời",
+        "unreachable": "{{file}}: không thể truy cập máy chủ",
+        "invalid_content": "{{file}}: không phải danh mục hợp lệ",
+        "checksum_mismatch": "{{file}}: checksum không khớp",
+        "no_file": "index.json: không có tệp cho phiên bản {{version}}"
+      }
     },
     "about": {
       "headings": {
@@ -1511,8 +1675,7 @@
       "users": "Người dùng",
       "roles": "Vai trò",
       "audit": "Nhật ký kiểm toán",
-      "about": "Giới thiệu",
-      "mcpServers": "MCP servers"
+      "about": "Giới thiệu"
     },
     "sso": {
       "title": "Đăng nhập một lần (OIDC)",
@@ -1755,7 +1918,10 @@
         "saveChanges": "Lưu các thay đổi",
         "createRouter": "Tạo bộ định tuyến",
         "createOrchestrator": "Tạo Orchestrator",
-        "createPassthrough": "Tạo Passthrough"
+        "createPassthrough": "Tạo Passthrough",
+        "quotaPriorityHint": "Router ưu tiên tiếp tục dùng mô hình theo hạn ngạch ngay cả dưới mức dự trữ của chính sách Dự trữ hạn ngạch; dưới mức dự trữ, các router khác thử các mô hình pay-per-use trước. Điều này chỉ có tác dụng khi router dùng chính sách đó.",
+        "quotaPriority": "Ưu tiên hạn ngạch",
+        "quotaPriorityToggle": "Router ưu tiên cho hạn ngạch"
       }
     },
     "orchestrator": {
@@ -1906,7 +2072,9 @@
         "saveFailed": "Lỗi khi lưu trình tối ưu hóa",
         "previewFailed": "Lỗi khi chạy xem trước",
         "noProfileAvailable": "Không có hồ sơ trình tối ưu hóa nào có sẵn. Tạo một từ trang Hồ sơ."
-      }
+      },
+      "enable": "Bật bộ tối ưu",
+      "offHint": "Tắt: không bộ tối ưu nào chạy, yêu cầu được gửi nguyên trạng. Hồ sơ và các bước đã lưu được giữ lại; bật lại để dùng tiếp."
     },
     "token": {
       "newButton": "Token mới",
@@ -2434,7 +2602,9 @@
         "resetFilters": "Đặt lại bộ lọc"
       },
       "empty": {
-        "noMatches": "Không có mô hình nào phù hợp với bộ lọc của bạn."
+        "noMatches": "Không có mô hình nào phù hợp với bộ lọc của bạn.",
+        "noneTitle": "Không có mô hình để đề xuất",
+        "noneDesc": "Danh mục không có mô hình nào để đề xuất ở đây. Hãy thêm mô hình thủ công."
       },
       "columns": {
         "model": "Mô hình",
@@ -2612,7 +2782,7 @@
         "timeout": "Thời gian chờ",
         "timeoutHint": "(ms, tùy chọn — mặc định 60000)",
         "notSet": "Chưa đặt",
-        "decisionHint": "Giá của nhà cung cấp này không được công bố nên các trường là tùy chọn. Nếu để trống, giá không được theo dõi: các lệnh gọi không có giá.",
+        "decisionHint": "Nếu để trống, giá không được theo dõi: các lệnh gọi không có giá.",
         "untracked": "Không theo dõi giá",
         "untrackedHint": "Dành cho mô hình ảo không có giá công bố (ví dụ các bí danh của OmniRoute). Không giống với miễn phí (0).",
         "untrackedLimits": "Các lệnh gọi tới mô hình này không có giá và không được tính vào giới hạn chi phí. Giới hạn token và yêu cầu vẫn áp dụng."
@@ -2944,8 +3114,7 @@
         "minSamples": "Cuộc gọi tối thiểu trên mỗi biến thể",
         "minSamplesHint": "Dưới cái này, tab Số liệu đánh dấu so sánh chưa đủ thuyết phục.",
         "rotation": "Xoay vòng",
-        "stickyOn": "Dính trên",
-        "stickyKey": "Khóa dính"
+        "stickyOn": "Dính trên"
       },
       "variants": {
         "title": "Các biến thể",
@@ -2957,7 +3126,14 @@
         "weightAriaLabel": "Trọng lượng biến thể {{index}}",
         "weightPlaceholder": "Trọng lượng",
         "removeTitle": "Xóa biến thể {{index}}",
-        "add": "Thêm biến thể"
+        "add": "Thêm biến thể",
+        "columns": {
+          "label": "Nhãn",
+          "router": "Router",
+          "weight": "Trọng số"
+        },
+        "empty": "Chưa có biến thể nào.",
+        "remove": "Xóa biến thể"
       },
       "judge": {
         "title": "Thẩm phán",
@@ -3199,7 +3375,8 @@
         "guardrail": "Tường lửa",
         "judge": "Thẩm phán",
         "compaction": "Nén",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "hoàn thành",
@@ -3249,7 +3426,8 @@
         "next": "Tiếp theo",
         "pageOf": "Trang {{page}} của {{totalPages}}",
         "totalRecords": "({{count}} bản ghi tổng cộng)"
-      }
+      },
+      "mcpNote": "Lệnh gọi MCP không có token hay chi phí: tổng số và biểu đồ chỉ tính các lệnh gọi mô hình."
     },
     "record": {
       "back": "Quay lại",
@@ -3327,9 +3505,9 @@
       "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "Thành công",
+      "error": "Lỗi",
+      "blocked": "Bị chặn",
       "timeout": "Timeout",
       "budget_exceeded": "Vượt quá ngân sách"
     },
@@ -3347,7 +3525,10 @@
       "uncorrelatedHint": "Sự kiện này không chứa trace id, nên được hiển thị riêng lẻ và không bao giờ hợp nhất với yêu cầu khác.",
       "unknownCost": "Chi phí không xác định",
       "noRouter": "Không có router",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "Cổng",
+      "anonymous": "Ẩn danh",
+      "byUser": "Token cá nhân"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3382,7 +3563,8 @@
     "subtitle": "Kiểm tra mô hình, so sánh phản hồi và lưu cài sẵn nhắc.",
     "mode": {
       "single": "Đơn",
-      "compare": "So sánh"
+      "compare": "So sánh",
+      "label": "Chế độ xem"
     },
     "token": {
       "label": "Token:",
@@ -3455,7 +3637,11 @@
       "guardrailTokensTitle": "Token thẩm phán tường lửa",
       "stop": "Dừng",
       "inputPlaceholder": "Gửi tin nhắn tương tự đến cả hai mô hình..."
-    }
+    },
+    "send": "Gửi",
+    "showKey": "Hiện khóa",
+    "hideKey": "Ẩn khóa",
+    "messageLabel": "Tin nhắn"
   },
   "help": {
     "title": "Trợ giúp & Hỗ trợ",
@@ -3620,9 +3806,9 @@
       "experimentsManage": "Thí nghiệm - Quản lý",
       "traceCapture": "Nội dung theo dõi – Bật và xóa",
       "traceRead": "Nội dung theo dõi – Xem",
-      "mcpgwRead": "MCP servers – Read",
-      "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools",
+      "mcpgwRead": "Máy chủ MCP – Xem",
+      "mcpgwManage": "Máy chủ MCP – Quản lý",
+      "mcpgwUse": "Cổng MCP – Sử dụng công cụ",
       "spendGroupsRead": "Nhóm chi tiêu – Xem",
       "spendGroupsManage": "Nhóm chi tiêu – Quản lý"
     },
@@ -3936,7 +4122,6 @@
     "intro": {
       "what": "Quyết định cách gọi mô hình đã chọn: nỗ lực, số token đầu ra tối đa và độ chi tiết, dựa trên yêu cầu."
     },
-    "tierRange": {},
     "preview": {
       "title": "Xem trước",
       "tokens": "Token đầu vào của yêu cầu ví dụ",
@@ -3986,7 +4171,6 @@
     "outputThresholdUnused": "Không dùng",
     "outputThresholdsHint": "Tùy chọn. Chúng đếm token đầu ra mà máy khách yêu cầu (số token tối đa): cấp cao hơn giữa đầu vào và đầu ra sẽ thắng. Để trống để chỉ tính token đầu vào.",
     "valuesCombined": "các giá trị được kết hợp từ các chínhsách",
-    "hint": "Cho phép router thiết lập effort, max output tokens và verbosity cho mỗi yêu cầu, dựa trên độ phức tạp ước tính. Mặc định tắt: khi tắt, cuộc gọi lên nguồn không bị thay đổi.",
     "apply": {
       "title": "Cài đặt áp dụng",
       "intro": "Chọn những gì router đặt ở mỗi lệnh gọi; phần còn lại giữ nguyên.",
@@ -4008,7 +4192,8 @@
       "thresholds": "Ngưỡng token",
       "output": "Giới hạn token đầu ra",
       "client": "Giá trị client đã gửi sẵn"
-    }
+    },
+    "hint": "Cho phép router thiết lập effort, max output tokens và verbosity cho mỗi yêu cầu, dựa trên độ phức tạp ước tính. Mặc định tắt: khi tắt, cuộc gọi lên nguồn không bị thay đổi."
   },
   "privacy": {
     "title": "Quyền riêng tư",
@@ -4084,7 +4269,7 @@
       "fromProfile": "Từ hồ sơ",
       "fromProfileHint": "Hồ sơ ràng buộc \"{{label}}\" thêm các yêu cầu này. Chúng được hợp nhất với yêu cầu riêng của router: áp dụng tổ hợp nghiêm ngặt nhất.",
       "mergeNote": "Yêu cầu của router và hồ sơ ràng buộc được hợp nhất; áp dụng yêu cầu nghiêm ngặt nhất.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "Một điểm đến không đáp ứng mọi yêu cầu sẽ không nhận được yêu cầu nào. Nếu không có điểm đến nào đủ điều kiện, router sẽ trả lời mọi yêu cầu bằng lỗi (503). Kiểm tra đủ điều kiện bên dưới trước khi lưu."
     },
     "eligibility": {
       "title": "Tình trạng đủ điều kiện của đích đến",
@@ -4112,13 +4297,13 @@
         "ranking-decision": "Xếp hạng bằng mô hình quyết định"
       },
       "passthrough": "Chuyển tiếp Passthrough không bao giờ đủ điều kiện khi có yêu cầu bảo mật đang hoạt động: nó sử dụng thông tin xác thực của khách hàng, nên Routerly không thể biết kế hoạch, vùng hoặc lưu giữ của nó. Chỉ các mô hình riêng của router này đủ điều kiện.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "Mỗi điểm đến được kiểm tra dựa trên các yêu cầu ở trên sử dụng các tuyên bố về quyền riêng tư được khai báo trên kết nối hoặc mô hình của nó. Các tuyên bố không biết không bao giờ đáp ứng yêu cầu.",
+      "blockingTitle": "Không có điểm đến nào đủ điều kiện.",
+      "blocking": "Được lưu như thế này, router sẽ từ chối mọi yêu cầu với lỗi (503). Khai báo các tuyên bố bị thiếu trên các điểm đến bên dưới, hoặc nới lỏng yêu cầu.",
+      "summary": "{{eligible}} trong tổng số {{total}} điểm đến nhận yêu cầu.",
+      "otherExcluded": "{{count}} điểm đến bị loại trừ với vai trò khác (định tuyến, rào chắn, ý định ngữ nghĩa) chỉ mất chức năng đó.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "Khai báo các tuyên bố"
     },
     "reason": {
       "retention_unknown": "Không rõ lưu giữ",
@@ -4173,33 +4358,32 @@
   },
   "mcpServers": {
     "title": "MCP servers",
-    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
-    "add": "Add MCP server",
-    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
-    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
-    "noPermission": "You do not have permission to see MCP servers.",
+    "add": "Thêm máy chủ MCP",
+    "empty": "Chưa có máy chủ MCP nào. Thêm một máy chủ để khách truy cập các công cụ qua Routerly.",
+    "readOnly": "Bạn chỉ có thể xem, không được thay đổi: cần quyền mcpgw:manage.",
+    "noPermission": "Bạn không có quyền xem máy chủ MCP.",
     "edit": "Edit",
     "view": "Xem",
     "delete": "Delete",
     "save": "Save",
     "saving": "Saving…",
     "close": "Close",
-    "enable": "Turn on",
-    "disable": "Turn off",
-    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
-    "toolsOn": "{{on}} of {{total}} on",
-    "notDiscovered": "Tools not discovered yet",
-    "noLimit": "No limit",
+    "enable": "Bật",
+    "disable": "Tắt",
+    "confirmDelete": "Xóa máy chủ MCP \"{{name}}\"? Khách sẽ mất quyền truy cập công cụ ngay lập tức.",
+    "toolsOn": "{{on}} / {{total}} đã bật",
+    "notDiscovered": "Chưa khám phá công cụ nào",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Calls limit"
+      "address": "Địa chỉ"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Cục bộ"
     },
     "scope": {
       "off": "Off",
@@ -4207,33 +4391,222 @@
       "write": "Write"
     },
     "errors": {
-      "loadFailed": "Could not load the MCP servers.",
-      "saveFailed": "Could not save the MCP server.",
-      "deleteFailed": "Could not remove the MCP server.",
-      "discoverFailed": "The server could not be reached."
+      "loadFailed": "Không thể tải danh sách máy chủ MCP.",
+      "saveFailed": "Không thể lưu máy chủ MCP.",
+      "deleteFailed": "Không thể xóa máy chủ MCP.",
+      "discoverFailed": "Không thể kết nối đến máy chủ.",
+      "mcp_stdio_unsupported_platform": "Máy chủ cục bộ không khả dụng trên Windows.",
+      "envName": "Tên không hợp lệ: chữ cái, chữ số và _, không bắt đầu bằng chữ số.",
+      "headerName": "Tên không hợp lệ: chỉ chữ cái, chữ số và dấu gạch ngang."
     },
     "form": {
-      "titleNew": "Add MCP server",
+      "titleNew": "Thêm máy chủ MCP",
       "titleEdit": "MCP server: {{name}}",
       "label": "Name",
       "id": "Identifier",
-      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "idHint": "Chỉ chữ thường, số và dấu gạch ngang. Không thay đổi sau khi tạo; sẽ là tiền tố tên công cụ.",
       "url": "URL (Streamable HTTP)",
-      "allowPrivate": "Allow private network",
-      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
-      "headers": "Headers sent to the server",
-      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "timeout": "Timeout (seconds)",
-      "limits": "Calls limit",
-      "enabled": "Server on",
+      "headers": "Các header gửi đến máy chủ",
+      "headersHint": "Dùng để xác thực. Giá trị được mã hóa và không hiển thị lại; để trống nếu muốn giữ nguyên.",
+      "timeout": "Timeout (giây)",
+      "limits": "Giới hạn lượt gọi",
+      "enabled": "Bật máy chủ",
       "tools": "Tools",
-      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
-      "discover": "Discover tools",
-      "discovering": "Asking the server…",
-      "noTools": "The server offers no tools.",
-      "toolAccess": "Access to {{name}}",
-      "missingUpstream": "no longer offered by the server",
-      "back": "Quay lại máy chủ MCP"
+      "toolsHint": "Công cụ sẽ chưa bật cho đến khi bạn kích hoạt. Write đánh dấu công cụ có thay đổi ra ngoài: các lượt gọi sẽ được ghi nhận.",
+      "discover": "Khám phá công cụ",
+      "discovering": "Đang hỏi máy chủ…",
+      "noTools": "Máy chủ không cung cấp công cụ nào.",
+      "toolAccess": "Quyền truy cập {{name}}",
+      "missingUpstream": "không còn được máy chủ cung cấp",
+      "back": "Quay lại máy chủ MCP",
+      "urlHint": "Mọi địa chỉ đều được phép: LAN, localhost và link-local. Chỉ người quản trị máy chủ mới thiết lập URL, không phải khách hàng.",
+      "noHeaders": "Không có tiêu đề.",
+      "timeoutHint": "Cuộc gọi kéo dài hơn sẽ bị cắt và ghi lại là lỗi.",
+      "maxResponse": "Giới hạn phản hồi (KB)",
+      "maxResponseHint": "Câu trả lời dài hơn từ máy chủ sẽ bị từ chối.",
+      "test": "Kiểm tra kết nối",
+      "testing": "Đang kiểm tra...",
+      "testOk": "Kết nối hoạt động. Công cụ có sẵn: {{count}}.",
+      "command": "Lệnh",
+      "commandChanged": "Lệnh đã thay đổi: hãy lưu, rồi chạy lại \"Khám phá công cụ\".",
+      "envHint": "Giá trị được lưu dưới dạng mã hóa và không bao giờ hiển thị lại; để trống để giữ nguyên.",
+      "envName": "Tên biến",
+      "envValue": "Giá trị biến",
+      "noEnv": "Không có biến môi trường.",
+      "commandHint": "Chương trình chạy trên máy Routerly, ví dụ npx, node hoặc uvx.",
+      "args": "Đối số",
+      "argsHint": "Mỗi đối số một trường, lưu đúng như đã viết (kể cả dấu cách và xuống dòng). Bí mật đặt trong biến môi trường: đối số vẫn hiển thị.",
+      "addEnv": "Thêm biến",
+      "addArg": "Thêm đối số",
+      "argN": "Đối số {{n}}",
+      "noArgs": "Không có đối số."
+    },
+    "fromCatalog": "Từ danh mục: {{name}}",
+    "sections": {
+      "general": "Chung",
+      "headers": "Tiêu đề",
+      "tools": "Công cụ",
+      "oauth": "Đăng nhập OAuth",
+      "env": "Biến môi trường"
+    },
+    "catalog": {
+      "title": "Danh mục",
+      "subtitle": "Bắt đầu từ một máy chủ MCP đã biết, hoặc nhập máy chủ của bạn.",
+      "desc": "Chọn một máy chủ: tên, địa chỉ, headers và công cụ đề xuất sẽ được điền sẵn. Bạn có thể thêm cùng một mục nhiều lần, ví dụ với các khóa khác nhau.",
+      "verified": "Đã xác minh vào {{date}}",
+      "custom": "Một máy chủ khác",
+      "customHint": "Nhập địa chỉ thủ công.",
+      "propose": "Chỉ các mục đã truy cập và kiểm tra mới được liệt kê. Để đề xuất mục khác, mở một issue trên dự án.",
+      "applySuggested": "Bật các công cụ được đề xuất",
+      "stdio": "Lệnh cục bộ (stdio)",
+      "stdioHint": "Một chương trình do Routerly khởi chạy trên chính máy của nó."
+    },
+    "intro": "Các máy chủ MCP có công cụ được Routerly cung cấp cho client của bạn",
+    "oauth": {
+      "intro": "Dành cho các máy chủ yêu cầu đăng nhập thay vì gửi khóa trong HTTP header.",
+      "use": "Dùng OAuth",
+      "status": {
+        "not_connected": "Chưa kết nối",
+        "connected": "Đã kết nối",
+        "reauth_required": "Cần ủy quyền lại"
+      },
+      "authorizedBy": "Được ủy quyền bởi {{email}} vào {{date}}",
+      "expires": "token hết hạn {{date}}",
+      "sharedAccount": "Mọi ứng dụng khách gateway tác động lên máy chủ này bằng tài khoản đã ủy quyền.",
+      "authorize": "Ủy quyền",
+      "reauthorize": "Ủy quyền lại",
+      "disconnect": "Ngắt kết nối",
+      "saveFirst": "Hãy lưu máy chủ trước.",
+      "confirmDisconnect": "Ngắt kết nối \"{{name}}\"? Ứng dụng khách gateway sẽ không thể gọi các công cụ của máy chủ này cho đến khi có người ủy quyền lại.",
+      "notRevoked": "Đã ngắt kết nối ở đây, nhưng nhà cung cấp chưa xác nhận thu hồi: hãy xóa Routerly khỏi tài khoản của bạn ở đó nữa.",
+      "connected": "Máy chủ đã được ủy quyền. Bạn có thể khám phá các công cụ của nó.",
+      "publicUrlWarning": "URL công khai của Routerly trỏ tới localhost: sau khi đăng nhập, trình duyệt sẽ không quay lại đây. Hãy đặt URL công khai trong Cài đặt.",
+      "clientId": "Client ID",
+      "clientIdHint": "Để trống: Routerly tự đăng ký.",
+      "clientSecret": "Client secret",
+      "secretKept": "Đã lưu: để trống để giữ nguyên",
+      "removeSecret": "Xóa secret đã lưu",
+      "scope": "Phạm vi",
+      "scopeHint": "Để trống để yêu cầu những gì server công bố.",
+      "redirectUri": "Redirect URI",
+      "redirectUriHint": "Nhập URI này tại nơi bạn tạo client thủ công.",
+      "errors": {
+        "required": "Hãy ủy quyền cho server trước.",
+        "startFailed": "Không thể bắt đầu ủy quyền.",
+        "clientRequired": "Server này không đăng ký client: hãy tạo một OAuth client tại nhà cung cấp và nhập client ID của nó trong cài đặt nâng cao.",
+        "state_invalid": "Lần ủy quyền này không xác định hoặc đã hết hạn. Hãy bắt đầu lại.",
+        "access_denied": "Ủy quyền đã bị từ chối.",
+        "forbidden": "Bạn không còn quyền ủy quyền cho các MCP server.",
+        "server_not_found": "Máy chủ đã bị xóa hoặc thay đổi trong lúc đó. Hãy bắt đầu lại.",
+        "exchange_failed": "Nhà cung cấp đã từ chối ủy quyền. Hãy bắt đầu lại.",
+        "discoveryFailed": "Không tìm thấy đăng nhập OAuth của máy chủ này. Hãy kiểm tra URL, máy chủ có truy cập được và có dùng OAuth không."
+      },
+      "dropped": "Quyền đã bị gỡ vì cài đặt máy chủ thay đổi. Hãy cấp quyền lại."
+    },
+    "security": {
+      "stdioRisk": "Máy chủ này là một chương trình chạy trên máy Routerly với cùng người dùng như dịch vụ: nó có thể đọc và thay đổi mọi thứ mà người dùng đó được phép."
+    }
+  },
+  "mcpGateway": {
+    "title": "Cổng MCP",
+    "tabs": {
+      "gateways": "Server",
+      "servers": "Dịch vụ MCP"
+    },
+    "columns": {
+      "name": "Cổng",
+      "endpoint": "Endpoint",
+      "access": "Truy cập",
+      "state": "Trạng thái",
+      "exposes": "Cung cấp",
+      "secrets": "Bí mật"
+    },
+    "access": {
+      "secrets": "Có bí mật",
+      "open": "Mở",
+      "desc": "Ai có thể gọi cổng này. Secrets là thông tin đăng nhập cho client MCP, tách biệt với token cá nhân của người dùng.",
+      "secretsHint": "Clients phải gửi một trong các bí mật của cổng. Một token cá nhân có quyền mcpgw:use cũng được chấp nhận.",
+      "openWarning": "Truy cập mở: bất kỳ ai có thể tới endpoint này đều có thể gọi các công cụ được phơi bày mà không cần thông tin đăng nhập. Các cuộc gọi được ghi lại là ẩn danh. Các máy chủ trên LAN hoặc localhost của bạn có thể trở nên truy cập được qua cổng này.",
+      "confirmOpen": "Đặt cổng này thành mở? Bất kỳ ai có thể tới endpoint sẽ có thể gọi các công cụ được phơi bày mà không cần thông tin đăng nhập, và các cuộc gọi sẽ được ghi lại là ẩn danh.",
+      "confirmOpenButton": "Đặt thành mở"
+    },
+    "gateways": {
+      "intro": "Các endpoint cung cấp công cụ MCP cho client của bạn",
+      "add": "Thêm cổng",
+      "empty": "Chưa có cổng nào. Thêm một máy chủ đã kết nối, sau đó tạo cổng để cung cấp công cụ của nó cho client MCP.",
+      "exposesCount": "Công cụ: {{tools}} · Máy chủ: {{servers}}",
+      "noSecretsNeeded": "không cần",
+      "confirmDelete": "Xóa cổng \"{{name}}\"? Các bí mật của nó sẽ ngừng hoạt động ngay lập tức."
+    },
+    "sections": {
+      "general": "Chung",
+      "access": "Truy cập",
+      "exposure": "Công cụ công khai",
+      "secrets": "Bí mật",
+      "connect": "Kết nối client"
+    },
+    "form": {
+      "back": "Quay lại MCP Gateway",
+      "titleNew": "Thêm cổng",
+      "titleEdit": "Cổng: {{name}}",
+      "subtitle": "Đây là điểm cuối mà client kết nối tới, và các công cụ nó cung cấp.",
+      "idHint": "Chỉ dùng chữ thường, chữ số và dấu gạch ngang. Không thể thay đổi sau khi tạo; nó là một phần của địa chỉ điểm cuối.",
+      "enabled": "Bật cổng",
+      "exposureDesc": "Chọn các công cụ mà cổng này cung cấp. Chỉ những công cụ được bật trên máy chủ mới có thể chọn; nếu máy chủ tắt công cụ sau này, công cụ đó sẽ biến mất khỏi cổng.",
+      "noServers": "Chưa có máy chủ nào kết nối.",
+      "toolOff": "đã tắt trên máy chủ"
+    },
+    "secrets": {
+      "add": "Thêm bí mật",
+      "desc": "Mỗi client có một bí mật riêng. Bí mật được hiển thị một lần, lưu chỉ dưới dạng băm, và có thể bị thu hồi riêng lẻ: yêu cầu tiếp theo dùng bí mật đó sẽ bị từ chối.",
+      "openNote": "Cổng này là mở: không cần bí mật. Các bí mật hiện có vẫn dùng để nhận diện người gọi trong nhật ký cuộc gọi.",
+      "empty": "Chưa có bí mật. Nếu không có bí mật, client không thể gọi cổng này.",
+      "name": "Tên",
+      "value": "Giá trị",
+      "created": "Đã tạo",
+      "expires": "Hết hạn",
+      "lastUsed": "Lần sử dụng cuối",
+      "never": "không bao giờ",
+      "neverUsed": "chưa từng được dùng",
+      "expired": "Đã hết hạn",
+      "expiresIn": "còn {{days}} ngày",
+      "scoped": "Giới hạn ({{count}})",
+      "wholeGateway": "Toàn bộ cổng",
+      "revoke": "Thu hồi",
+      "confirmRevoke": "Thu hồi bí mật \"{{name}}\"? Các client đang dùng bí mật này sẽ bị từ chối từ yêu cầu tiếp theo.",
+      "back": "Quay về cổng",
+      "newTitle": "Thêm bí mật",
+      "newSubtitle": "Một thông tin đăng nhập cho client MCP của cổng \"{{name}}\".",
+      "namePlaceholder": "ví dụ: Claude Desktop của Anna",
+      "nameHint": "Tên để nhận diện client trong nhật ký cuộc gọi. Không cần phải là duy nhất.",
+      "expiryHint": "Để trống để bí mật không bao giờ hết hạn.",
+      "narrow": "Giới hạn bí mật này cho một số công cụ",
+      "noTools": "Cổng này chưa cung cấp công cụ nào.",
+      "limitsHint": "Được tính chỉ cho secret này.",
+      "create": "Tạo secret",
+      "shownOnce": "Sao chép secret ngay bây giờ. Nó sẽ không được hiển thị lại: chỉ một hash được lưu, nên nếu mất secret thì phải thay thế.",
+      "done": "Xong",
+      "scopeColumn": "Phạm vi",
+      "limitsColumn": "Giới hạn (đã dùng)",
+      "noLimits": "Không có giới hạn",
+      "edit": "Sửa",
+      "editTitle": "Bí mật: {{name}}",
+      "editSubtitle": "Thông tin xác thực {{snippet}}… của cổng kết nối \"{{name}}\". Giá trị của nó không thể được hiển thị hoặc thay đổi.",
+      "notFound": "Không tìm thấy bí mật."
+    },
+    "connect": {
+      "desc": "Trỏ client MCP tới endpoint và gửi secret trong header Authorization. Thử trước với máy chủ ví dụ (xem hướng dẫn).",
+      "endpoint": "Endpoint",
+      "config": "Cấu hình client",
+      "configHint": "Dành cho các client chấp nhận máy chủ từ xa với headers (Cursor, Claude Desktop thông qua mcp-remote, và những ứng dụng khác).",
+      "curl": "Kiểm tra nhanh bằng curl",
+      "placeholder": "<secret của bạn>"
+    },
+    "errors": {
+      "loadFailed": "Không thể tải các MCP gateway.",
+      "saveFailed": "Không thể lưu MCP gateway.",
+      "deleteFailed": "Không thể xóa MCP gateway.",
+      "revokeFailed": "Không thể thu hồi secret."
     }
   },
   "spendGroups": {
@@ -4252,8 +4625,6 @@
       },
       "noRouters": "Không có Router nào",
       "noLimits": "Không giới hạn: nhóm này không chặn gì cả",
-      "used": "đã dùng: {{used}}",
-      "reached": "Đã đạt giới hạn",
       "edit": "Chỉnh sửa",
       "delete": "Xóa",
       "deleteConfirm": "Xóa nhóm chi tiêu \"{{name}}\"? Các Router của nhóm này sẽ không còn bị giới hạn nữa.",
@@ -4296,10 +4667,6 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Danh mục chỉ liệt kê các mô hình đã được xác minh: một lệnh gọi thực đã được phản hồi, loại mô hình đã được xác nhận và giá đã được đối chiếu với bảng giá chính thức của nhà cung cấp. Xác minh lần cuối: {{date}}.",
-    "noVerified": "Danh mục chưa có mô hình đã xác minh nào cho {{provider}} nên không đề xuất mô hình nào. Hãy thêm mô hình từ danh sách do chính nhà cung cấp cung cấp.",
-    "noneVerified": "Danh mục này không có mô hình đã xác minh: không có mô hình nào được đề xuất. Bạn vẫn có thể thêm mô hình từ danh sách do chính nhà cung cấp cung cấp.",
-    "propose": "Đề xuất một mô hình",
     "syncNotVerified": "{{count}} mô hình trong danh mục chưa được xác minh và không được đề xuất."
   },
   "apiErrors": {
