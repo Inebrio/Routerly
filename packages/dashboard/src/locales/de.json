@@ -2274,7 +2274,7 @@
       "title": "Kompaktor",
       "description": "Passt die Anfrage in das Kontextfenster des für jeden Versuch gewählten Modells ein. Läuft nach dem Routing, getrennt von Optimierern.",
       "noPermission": "Sie haben keine Berechtigung, den Kompaktierer zu sehen.",
-      "offHint": "Anfragen werden unverändert gesendet. Aktivieren Sie es, um Anfragen zu komprimieren, die nicht in das Kontextfenster des gewählten Modells passen.",
+      "offHint": "Anfragen werden unverändert gesendet. Aktivieren Sie es, um Anfragen zu komprimieren, die nicht in das Kontextfenster des gewählten Modells passen. Die gespeicherte Konfiguration bleibt erhalten.",
       "enable": "Kompaktierer aktivieren",
       "contextCheck": {
         "label": "Kontextprüfung",

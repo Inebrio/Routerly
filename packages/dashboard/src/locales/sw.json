@@ -2274,7 +2274,7 @@
       "title": "Kibana",
       "description": "Inaingiza ombi ndani ya dirisha la muktadha wa mfano uliochaguliwa kwa kila jaribio. Inaendeshwa baada ya kupangilia maeneo, tofauti na wabunifu.",
       "noPermission": "Huna ruhusa ya kuona kitenganishi.",
-      "offHint": "Maombi hutumwa kama yalivyo. Washa ili kutenganisha maombi ambayo hayafai ndani ya dirisha la muktadha la mfano uliochaguliwa.",
+      "offHint": "Maombi hutumwa kama yalivyo. Washa ili kutenganisha maombi ambayo hayafai ndani ya dirisha la muktadha la mfano uliochaguliwa. Usanidi uliohifadhiwa unabaki.",
       "enable": "Washa kitenganishi",
       "contextCheck": {
         "label": "Kukagua muktadha",

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { Activity, Clock, Coins, LayoutDashboard, PiggyBank, ShieldOff } from 'lucide-react';
-import { optimizerLabel } from '@routerly/shared';
+import { activeCompactor, optimizerLabel } from '@routerly/shared';
 import { getUsage, type UsageStats } from '../../api';
 import { useAuth } from '../../AuthContext';
 import { DateRangePicker, PRESETS, RECENT_PRESETS, parseStoredRange, type DateRange } from '../../components/DateRangePicker';
@@ -270,8 +270,8 @@ export function RouterDashboardTab() {
           )}
 
           {/* What the compactor did (ROUT-729). Older services omit the key: treated as zeros. */}
-          {/* Only the plain router has a compactor; shown when it is on or has data in the period. */}
-          {savings && kind === 'router' && (router?.compactor != null || (savings.compactor?.calls ?? 0) > 0 || (savings.compactor?.summaryCostUsd ?? 0) > 0) && (
+          {/* Only the plain router has a compactor; shown when it is on (enabled) or has data in the period. */}
+          {savings && kind === 'router' && (activeCompactor(router?.compactor) !== undefined || (savings.compactor?.calls ?? 0) > 0 || (savings.compactor?.summaryCostUsd ?? 0) > 0) && (
             <>
               <h3 className="section-title">{t('routers.dashboard.compactor.heading')}</h3>
               {(savings.compactor?.calls ?? 0) === 0 && (savings.compactor?.summaryCostUsd ?? 0) === 0 ? (

@@ -2274,7 +2274,7 @@
       "title": "Sıkıştırıcı",
       "description": "İsteği, her deneme için seçilen modelin bağlam penceresine sığdırır. Yönlendirmeden sonra ve optimize edicilerden ayrı olarak çalışır.",
       "noPermission": "Kompaktörü görüntüleme izniniz yok.",
-      "offHint": "İstekler olduğu gibi gönderilir. Seçilen modelin bağlam penceresine sığmayan istekleri kompakte etmek için etkinleştirin.",
+      "offHint": "İstekler olduğu gibi gönderilir. Seçilen modelin bağlam penceresine sığmayan istekleri kompakte etmek için etkinleştirin. Kayıtlı yapılandırma korunur.",
       "enable": "Kompaktörü etkinleştir",
       "contextCheck": {
         "label": "Bağlam kontrolü",

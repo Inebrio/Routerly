@@ -2274,7 +2274,7 @@
       "title": "Kompaktor",
       "description": "Hər cəhd üçün seçilmiş modelin kontekst pəncərəsinə sorğunu sığdırır. Yönləndirmədən sonra işləyir, optimizatorlardan ayrı.",
       "noPermission": "Sıxıcını görmək üçün icazəniz yoxdur.",
-      "offHint": "Sorğular olduğu kimi göndərilir. Seçilmiş modelin kontekst pəncərəsinə sığmayan sorğuları sıxmaq üçün aktiv et.",
+      "offHint": "Sorğular olduğu kimi göndərilir. Seçilmiş modelin kontekst pəncərəsinə sığmayan sorğuları sıxmaq üçün aktiv et. Saxlanmış konfiqurasiya qorunur.",
       "enable": "Sıxıcını aktiv et",
       "contextCheck": {
         "label": "Kontekst yoxlaması",

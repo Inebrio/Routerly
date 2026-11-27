@@ -2274,7 +2274,7 @@
       "title": "Compactor",
       "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
       "noPermission": "You don't have permission to view the compactor.",
-      "offHint": "Off: requests are sent as they are and only the context check runs. Turn it on to compact requests that do not fit the context window of the chosen model.",
+      "offHint": "Off: requests are sent as they are and only the context check runs. Turn it on to compact requests that do not fit the context window of the chosen model. The saved configuration is kept.",
       "enable": "Enable compactor",
       "contextCheck": {
         "label": "Context check",

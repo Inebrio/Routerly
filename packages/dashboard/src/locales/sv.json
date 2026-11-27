@@ -2274,7 +2274,7 @@
       "title": "Kompaktor",
       "description": "Anpassar förfrågan till kontextfönstret hos den modell som valts för varje försök. Körs efter routing, separat från optimerare.",
       "noPermission": "Du har inte behörighet att se kompaktorn.",
-      "offHint": "Förfrågningar skickas som de är. Aktivera för att komprimera förfrågningar som inte får plats i kontextfönstret för vald modell.",
+      "offHint": "Förfrågningar skickas som de är. Aktivera för att komprimera förfrågningar som inte får plats i kontextfönstret för vald modell. Den sparade konfigurationen behålls.",
       "enable": "Aktivera kompaktor",
       "contextCheck": {
         "label": "Kontextkontroll",

@@ -2274,7 +2274,7 @@
       "title": "Compactor",
       "description": "Memampatkan permintaan agar sesuai dengan jendela konteks model yang dipilih untuk setiap percobaan. Berjalan setelah routing, terpisah dari pengoptimal.",
       "noPermission": "Anda tidak memiliki izin untuk melihat compactor.",
-      "offHint": "Permintaan dikirim apa adanya. Aktifkan untuk memampatkan permintaan yang tidak muat dalam jendela konteks model yang dipilih.",
+      "offHint": "Permintaan dikirim apa adanya. Aktifkan untuk memampatkan permintaan yang tidak muat dalam jendela konteks model yang dipilih. Konfigurasi yang disimpan tetap dipertahankan.",
       "enable": "Aktifkan compactor",
       "contextCheck": {
         "label": "Pemeriksaan konteks",

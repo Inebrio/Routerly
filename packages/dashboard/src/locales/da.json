@@ -2274,7 +2274,7 @@
       "title": "Compactor",
       "description": "Tilpasser forespørgslen til kontekstvinduet for den valgte model for hvert forsøg. Kører efter routing, adskilt fra optimeringer.",
       "noPermission": "Du har ikke tilladelse til at se komprimereren.",
-      "offHint": "Forespørgsler sendes, som de er. Aktiver den for at komprimere forespørgsler, der ikke passer i kontekstvinduet for den valgte model.",
+      "offHint": "Forespørgsler sendes, som de er. Aktiver den for at komprimere forespørgsler, der ikke passer i kontekstvinduet for den valgte model. Den gemte konfiguration bevares.",
       "enable": "Aktivér komprimerer",
       "contextCheck": {
         "label": "Kontekstkontrol",

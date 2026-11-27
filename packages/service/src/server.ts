@@ -20,6 +20,7 @@ import { migrateRolePermissions } from './modules/config/migrate-role-permission
 import { runOnce } from './modules/config/run-once.js';
 import { migrateOptimizersEnabled } from './modules/routing/profiles/migrate-optimizers-enabled.js';
 import { migrateSecurityEnabled } from './modules/routing/profiles/migrate-security-enabled.js';
+import { migrateCompactorEnabled } from './modules/config/migrate-compactor-enabled.js';
 import { migrateRouterStorage, migrateUsageToNdjson, reenableModules } from './modules/config/migrate.js';
 import { secureUsageFile } from './modules/config/usageNdjson.js';
 import { enforceStartupGuard } from './modules/config/permission-guard.js';
@@ -257,6 +258,12 @@ export async function startServer() {
     const { changed, inlineOnly } = await migrateSecurityEnabled();
     if (changed > 0) console.log(`[startup] security: ${changed} router(s) with guardrails or PII running today switched on (routers.json backed up)`);
     if (inlineOnly.length > 0) console.log(`[startup] security: router(s) without a security profile, inline guardrails/PII no longer applied on passthrough and orchestrator candidates: ${inlineOnly.join(', ')}`);
+  });
+
+  // ROUT-926: the compactor flag, same rules as the switches above: a saved block keeps running as enabled.
+  await runOnce('compactor-enabled-rout-926', async () => {
+    const n = await migrateCompactorEnabled();
+    if (n > 0) console.log(`[startup] compactor: ${n} saved router config(s) marked enabled, they keep running (routers.json backed up)`);
   });
 
   if (isMcpStdio()) return;

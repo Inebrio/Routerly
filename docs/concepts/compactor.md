@@ -26,6 +26,7 @@ A router with a compactor shrinks the request before sending it. The configurati
 
 | Field | Default | Meaning |
 |-------|---------|---------|
+| `enabled` | required | `true` runs the compactor. `false` keeps the block but the router behaves as if it had none: no policy runs, the context check is on, and a `context` policy gets no soft compaction. |
 | `mode` | `never` | When to compact (below). |
 | `targetPercent` | `80` | Percent of the model's context window to aim for, 10 to 100. |
 | `policies` | none | Ordered list of `{ id, enabled, keep? }`. List order is execution order. |

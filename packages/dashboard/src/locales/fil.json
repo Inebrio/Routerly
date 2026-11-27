@@ -2274,7 +2274,7 @@
       "title": "Compactor",
       "description": "Ipinapasok ang kahilingan sa konteksto ng window ng model na pinili para sa bawat pagtatangka. Tumatakbo pagkatapos ng routing, hiwalay sa mga optimizer.",
       "noPermission": "Wala kang pahintulot upang tingnan ang compactor.",
-      "offHint": "Ang mga kahilingan ay ipinapadala nang walang pagbabago. Paganahin ito upang paikliin ang mga kahilingan na hindi kasya sa konteksto ng window ng piniling modelo.",
+      "offHint": "Ang mga kahilingan ay ipinapadala nang walang pagbabago. Paganahin ito upang paikliin ang mga kahilingan na hindi kasya sa konteksto ng window ng piniling modelo. Nananatili ang naka-save na configuration.",
       "enable": "Paganahin ang compactor",
       "contextCheck": {
         "label": "Suriin ang konteksto",

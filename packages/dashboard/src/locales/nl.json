@@ -2274,7 +2274,7 @@
       "title": "Compactor",
       "description": "Past het verzoek aan zodat het binnen het contextvenster van het gekozen model voor elke poging past. Loopt na het routeren, apart van optimalisaties.",
       "noPermission": "U hebt geen toestemming om de compactor te bekijken.",
-      "offHint": "Verzoeken worden verzonden zoals ze zijn. Schakel in om verzoeken samen te vatten die niet in het contextvenster van het gekozen model passen.",
+      "offHint": "Verzoeken worden verzonden zoals ze zijn. Schakel in om verzoeken samen te vatten die niet in het contextvenster van het gekozen model passen. De opgeslagen configuratie blijft bewaard.",
       "enable": "Compactor inschakelen",
       "contextCheck": {
         "label": "Contextcontrole",

@@ -2274,7 +2274,7 @@
       "title": "Compactor",
       "description": "Încadrează cererea în fereastra de context a modelului ales pentru fiecare încercare. Rulează după rutare, separat de optimizatori.",
       "noPermission": "Nu ai permisiunea de a vizualiza compactorul.",
-      "offHint": "Cererea este trimisă așa cum este. Activează-l pentru a compacta cererile care nu se potrivesc în fereastra de context a modelului ales.",
+      "offHint": "Cererea este trimisă așa cum este. Activează-l pentru a compacta cererile care nu se potrivesc în fereastra de context a modelului ales. Configurația salvată este păstrată.",
       "enable": "Activează compactorul",
       "contextCheck": {
         "label": "Verificare context",

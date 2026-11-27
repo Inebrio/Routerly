@@ -2274,7 +2274,7 @@
       "title": "Compactor",
       "description": "Sovittaa pyynnön kunkin yrityksen valitun mallin kontekstikenttään. Suoritetaan reitityksen jälkeen, erillään optimointitoiminnoista.",
       "noPermission": "Sinulla ei ole oikeutta nähdä kompaktoria.",
-      "offHint": "Pyynnöt lähetetään sellaisenaan. Ota käyttöön pyynnön kompaktaukseen, jos se ei mahdu valitun mallin kontekstiin.",
+      "offHint": "Pyynnöt lähetetään sellaisenaan. Ota käyttöön pyynnön kompaktaukseen, jos se ei mahdu valitun mallin kontekstiin. Tallennettu asetus säilyy.",
       "enable": "Ota kompaktori käyttöön",
       "contextCheck": {
         "label": "Kontekstintarkistus",

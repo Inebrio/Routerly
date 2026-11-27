@@ -2274,7 +2274,7 @@
       "title": "Compactor",
       "description": "Encaixa o pedido na janela de contexto do modelo escolhido para cada tentativa. Executa-se após o encaminhamento, separado dos otimizadores.",
       "noPermission": "Não tem permissão para ver o compactador.",
-      "offHint": "Os pedidos são enviados tal como estão. Ative-o para compactar pedidos que não cabem na janela de contexto do modelo escolhido.",
+      "offHint": "Os pedidos são enviados tal como estão. Ative-o para compactar pedidos que não cabem na janela de contexto do modelo escolhido. A configuração guardada mantém-se.",
       "enable": "Ativar compactador",
       "contextCheck": {
         "label": "Verificação de contexto",

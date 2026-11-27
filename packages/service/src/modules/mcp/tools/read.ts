@@ -7,7 +7,7 @@ import {
   OBSERVABILITY,
   CONFIG_STORE,
 } from '../../../core/tokens.js'
-import { isModelRoutable, modelStatus, callConfigInactiveReason } from '@routerly/shared'
+import { isModelRoutable, modelStatus, callConfigInactiveReason, activeCompactor } from '@routerly/shared'
 import type { EffectiveModel } from '@routerly/shared'
 import { listEffectiveModelsIncludingDisabled } from '../../provider/list-effective.js'
 import { resolveRoutingProfile } from '../../routing/profiles/store.js'
@@ -159,7 +159,7 @@ export const routePreviewTool: McpToolEntry = {
       models = result.models.map((c, i) => ({
         ...c,
         compactor: previewCompactorDecision(
-          resolved.router.compactor,
+          activeCompactor(resolved.router.compactor),
           estimated,
           windows.get(c.model) || undefined,
           i === result.models.length - 1,
