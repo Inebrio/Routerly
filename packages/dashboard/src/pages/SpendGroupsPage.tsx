@@ -10,6 +10,7 @@ import {
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { LimitUsageList } from '../components/LimitUsageList';
 import { useAuth } from '../AuthContext';
+import { CollapsibleGuide } from '../components/CollapsibleGuide';
 
 /** Groups in tree order (parent before its children) with their depth, so the list reads as organization > team. */
 function treeOrder(groups: SpendGroup[]): { group: SpendGroup; depth: number }[] {
@@ -27,7 +28,7 @@ function treeOrder(groups: SpendGroup[]): { group: SpendGroup; depth: number }[]
 
 export function SpendGroupsPage() {
   const { t } = useTranslation();
-  const { can } = useAuth();
+  const { can, user } = useAuth();
   const canRead = can('spend-groups:read');
   const canManage = can('spend-groups:manage');
 
@@ -75,13 +76,12 @@ export function SpendGroupsPage() {
   );
 
   const intro = (
-    <section className="card" style={{ marginBottom: 20 }} aria-labelledby="spend-groups-intro">
-      <h2 id="spend-groups-intro" style={{ fontSize: '1rem', margin: '0 0 6px' }}>{t('spendGroups.list.intro.title')}</h2>
+    <CollapsibleGuide storageKey={`lr-spend-groups-guide:${user?.id ?? 'anonymous'}`} title={t('spendGroups.list.intro.title')}>
       <p style={{ margin: '0 0 8px', fontSize: '0.88rem' }}>{t('spendGroups.list.intro.body')}</p>
       <ol style={{ margin: 0, paddingLeft: 20, fontSize: '0.85rem', color: 'var(--text-muted)' }}>
         {(['create', 'assign', 'limit', 'watch'] as const).map(k => <li key={k}><Trans i18nKey={`spendGroups.list.intro.steps.${k}`} components={{ usageLink: can('report:read') ? <Link to="/dashboard/usage" className="inline-link" /> : <span /> }} /></li>)}
       </ol>
-    </section>
+    </CollapsibleGuide>
   );
 
   if (!canRead) {
