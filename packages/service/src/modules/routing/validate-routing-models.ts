@@ -46,8 +46,6 @@ export async function validateRoutingModels(next: RoutingModelSource, previous?:
   if (unknown.length > 0) return `Routing model${unknown.length > 1 ? 's' : ''} not in the model registry: ${unknown.join(', ')}`;
   const unknownGuard = [...new Set(guard.filter(id => !byId.has(id)))];
   if (unknownGuard.length > 0) return `Guardrail model${unknownGuard.length > 1 ? 's' : ''} not in the model registry: ${unknownGuard.join(', ')}`;
-  // Anthropic accepts a subscription token only from Claude Code: any scoring or judge call is rejected (429).
-  const oauth = added.filter(id => byId.get(id)?.provider === 'anthropic-oauth');
-  if (oauth.length === 0) return null;
-  return `Routing model${oauth.length > 1 ? 's' : ''} cannot use an anthropic-oauth subscription (only usable pass-through): ${oauth.join(', ')}. Pick a model on an API-key connection.`;
+  // anthropic-oauth models are allowed: the adapter sends the Claude Code identity Anthropic requires (ROUT-936).
+  return null;
 }

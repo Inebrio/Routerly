@@ -181,7 +181,8 @@ Format: **area — defect — what good looks like — where (file or screen) �
 ## Added by ROUT-616 (OmniRoute provider, 23/11/2026)
 - Custom connection «omniroute» — the guide of ROUT-616 asked to keep it as `custom`. Status: fixed in ROUT-547: migrated to provider `omniroute` at startup (same id, key, endpoint, model ids).
 - Provider descriptors — `fireworks` and `cerebras` have an adapter and a default endpoint but no descriptor (not in `GET /api/providers/descriptors`, so no tile in the connection form and the raw id as label); `omniroute` has one and is the reference for the OpenAI-compatible hosted ones. Tracked as ROUT-875. Status: open.
-- Remote provider catalog — `omniroute` (like `typesafe`) lives only in the built-in catalog, because the resolver reads the `default` channel first and 0.6.0 services reject unknown providers. Publication and checksum of `index.json`: ROUT-876. Status: open.
+- Remote provider catalog — `omniroute` lived only in the built-in catalog. Status: fixed in ROUT-876: the daily job writes it (same 12 aliases) in the catalog files of 0.6.1 and later only (`solo_da` in `catalog-sources.json`); the built-in copy stays for installations without network and for those still on the `default` file before the release. `typesafe` is still built-in only. Status of `typesafe`: open.
+- Remote provider catalog — the 0.6.0 resolver prefers the channel set by the operator over `versions`: a 0.6.0 instance pinned to `stable` reads the newest file after a release and lists providers it cannot serve (any new provider, e.g. `omniroute`). Status: open (limit of released versions).
 
 ## Added by ROUT-689 (provider deepinfra, 20/11/2026)
 - Providers fireworks and cerebras (ROUT-367) have an adapter and default endpoint but no provider descriptor and no entry in `providers.json`, so they do not show in the catalog picker; deepinfra was added complete. Status: open. Where: `provider/descriptor.ts`, `shared/src/conf/providers.json`.
