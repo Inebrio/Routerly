@@ -2600,7 +2600,9 @@
         "resetFilters": "Tilbakestill filtrer"
       },
       "empty": {
-        "noMatches": "Ingen modeller samsvarer med filtrene dine."
+        "noMatches": "Ingen modeller samsvarer med filtrene dine.",
+        "noneTitle": "Ingen modeller å foreslå",
+        "noneDesc": "Katalogen har ingen modell å foreslå her. Legg til modellen manuelt."
       },
       "columns": {
         "model": "Modell",
@@ -4663,10 +4665,6 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Katalogen viser bare verifiserte modeller: et ekte kall ble besvart, modelltypen ble bekreftet og prisene ble kontrollert i leverandørens offisielle prisliste. Sist verifisert: {{date}}.",
-    "noVerified": "Katalogen har ennå ingen verifiserte modeller for {{provider}}, så den foreslår ingen. Legg til modeller fra listen leverandøren selv tilbyr.",
-    "noneVerified": "Denne katalogen har ingen verifiserte modeller: ingen modell foreslås. Du kan likevel legge til modeller fra listen leverandøren selv tilbyr.",
-    "propose": "Foreslå en modell",
     "syncNotVerified": "{{count}} katalogmodeller er ikke verifisert og ble ikke foreslått."
   },
   "apiErrors": {

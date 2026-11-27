@@ -561,11 +561,22 @@ describe('connections catalog and import (ROUT-768)', () => {
     expect(out()).toContain('3 models, 1 already on "openai"');
   });
 
-  it('catalog shows the verification date and says the catalog lists only verified models (ROUT-870)', async () => {
+  it('catalog shows the verification date and no notice about the catalog (ROUT-870)', async () => {
     mockWithList(list, () => [{ ...cat[0], verified: { at: '2026-11-23', how: ['call', 'type'] } }]);
     await makeConnectionsCommand().parseAsync(['node', 'routerly', 'catalog', 'openai']);
     expect(out()).toContain('2026-11-23 (call+type)');
-    expect(out()).toContain('lists only verified models');
+    expect(out()).not.toContain('lists only verified models');
+  });
+
+  it('catalog 422 for a provider with no verified model: the error says add by hand, without the notice (ROUT-870)', async () => {
+    const errs: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...a: unknown[]) => { errs.push(a.join(' ')); });
+    vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    mockWithList(list, () => { throw new ApiError(422, 'The catalog has no verified models for provider "openai"; add the model by hand'); });
+    await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'catalog', 'openai'])).rejects.toThrow('exit');
+    const text = errs.join('\n');
+    expect(text).toContain('add the model by hand');
+    expect(text).not.toContain('lists only verified');
   });
 
 

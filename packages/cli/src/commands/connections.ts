@@ -80,7 +80,6 @@ function addCredentialOptions(c: Command): Command {
 }
 
 type CatalogRow = { id: string; contextWindow: number; pricing: { inputPer1kTokens: number; outputPer1kTokens: number } | null; present: boolean; verified?: { at: string; how: string[] } };
-const CATALOG_VERIFIED_NOTE = 'The catalog lists only verified models (real call answered, type confirmed, prices checked on the official list). To propose another model, open an issue on github.com/Inebrio/Routerly-Providers.';
 const catalogOf = (connectionId: string) => api<CatalogRow[]>('GET', `/api/connections/${encodeURIComponent(connectionId)}/catalog`);
 function fail(err: unknown): never {
   if (err instanceof ApiError) console.error(chalk.red(`API error ${err.status}: ${err.message}`));
@@ -476,7 +475,6 @@ Import catalog models with: routerly connections import <connection> <model...>
         }
         console.log(table.toString());
         console.log(chalk.gray(`\n${entries.length} models, ${entries.filter(e => e.present).length} already on "${conn.label ?? idOrLabel}".`));
-        console.log(chalk.gray(CATALOG_VERIFIED_NOTE));
       } catch (err) { fail(err); }
     });
 
@@ -507,7 +505,7 @@ Models already on the connection, unknown to the catalog or whose id is taken ar
           console.log(chalk.green(`✓ ${res.added.length} model${res.added.length === 1 ? '' : 's'} imported into "${conn.label ?? idOrLabel}"${opts.enable ? '' : ' (disabled)'}.`));
           if (res.added.length) console.log(`  Added:   ${res.added.join(', ')}`);
           if (res.skipped.length) console.log(`  Skipped: ${res.skipped.map(s => `${s.upstreamModelId} (${s.reason})`).join(', ')}`);
-          if (res.skipped.some(s => s.reason === 'not_verified')) console.log(chalk.gray(`  not_verified: the catalog lists the model but has not verified it; add it with "routerly model add" instead. ${CATALOG_VERIFIED_NOTE}`));
+          if (res.skipped.some(s => s.reason === 'not_verified')) console.log(chalk.gray(`  not_verified: the catalog lists the model but has not verified it; add it with "routerly model add" instead.`));
         }
         nothing = res.added.length === 0;
       } catch (err) { fail(err); }

@@ -2600,7 +2600,9 @@
         "resetFilters": "Setel ulang filter"
       },
       "empty": {
-        "noMatches": "Tidak ada model yang cocok dengan filter Anda."
+        "noMatches": "Tidak ada model yang cocok dengan filter Anda.",
+        "noneTitle": "Tiada model untuk dicadangkan",
+        "noneDesc": "Katalog tiada model untuk dicadangkan di sini. Tambah model secara manual."
       },
       "columns": {
         "model": "Model",
@@ -4663,10 +4665,6 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Katalog hanya menyenaraikan model yang telah disahkan: panggilan sebenar dijawab, jenis model disahkan dan harga disemak pada senarai harga rasmi penyedia. Terakhir disahkan: {{date}}.",
-    "noVerified": "Katalog belum mempunyai model yang disahkan untuk {{provider}}, jadi tiada model dicadangkan. Tambah model daripada senarai yang ditawarkan oleh penyedia itu sendiri.",
-    "noneVerified": "Katalog ini tiada model yang disahkan: tiada model dicadangkan. Model masih boleh ditambah daripada senarai yang ditawarkan oleh penyedia itu sendiri.",
-    "propose": "Cadangkan model",
     "syncNotVerified": "{{count}} model katalog belum disahkan dan tidak dicadangkan."
   },
   "apiErrors": {

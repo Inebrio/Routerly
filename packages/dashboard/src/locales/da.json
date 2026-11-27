@@ -2600,7 +2600,9 @@
         "resetFilters": "Nulstil filtre"
       },
       "empty": {
-        "noMatches": "Ingen modeller matcher dine filtre."
+        "noMatches": "Ingen modeller matcher dine filtre.",
+        "noneTitle": "Ingen modeller at foreslå",
+        "noneDesc": "Kataloget har ingen model at foreslå her. Tilføj modellen manuelt."
       },
       "columns": {
         "model": "Model",
@@ -4663,10 +4665,6 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Kataloget viser kun verificerede modeller: et rigtigt kald blev besvaret, modeltypen blev bekræftet, og priserne blev kontrolleret i udbyderens officielle prisliste. Senest verificeret: {{date}}.",
-    "noVerified": "Kataloget har endnu ingen verificerede modeller for {{provider}}, så det foreslår ingen. Tilføj modeller fra den liste, udbyderen selv tilbyder.",
-    "noneVerified": "Dette katalog har ingen verificerede modeller: ingen model foreslås. Du kan stadig tilføje modeller fra den liste, udbyderen selv tilbyder.",
-    "propose": "Foreslå en model",
     "syncNotVerified": "{{count}} katalogmodeller er ikke verificerede og blev ikke foreslået."
   },
   "apiErrors": {

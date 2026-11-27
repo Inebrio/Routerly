@@ -1045,7 +1045,6 @@ Examples:
 
       console.log(table.toString());
       console.log(chalk.gray(`\n${entries.length} model${entries.length !== 1 ? 's' : ''} shown. ★ = configured in Routerly.`));
-      console.log(chalk.gray('The catalog lists only verified models (real call answered, type confirmed, prices checked on the official list). To propose another model, open an issue on github.com/Inebrio/Routerly-Providers.'));
     });
 
   return cmd;

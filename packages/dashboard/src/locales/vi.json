@@ -2600,7 +2600,9 @@
         "resetFilters": "Đặt lại bộ lọc"
       },
       "empty": {
-        "noMatches": "Không có mô hình nào phù hợp với bộ lọc của bạn."
+        "noMatches": "Không có mô hình nào phù hợp với bộ lọc của bạn.",
+        "noneTitle": "Không có mô hình để đề xuất",
+        "noneDesc": "Danh mục không có mô hình nào để đề xuất ở đây. Hãy thêm mô hình thủ công."
       },
       "columns": {
         "model": "Mô hình",
@@ -4663,10 +4665,6 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Danh mục chỉ liệt kê các mô hình đã được xác minh: một lệnh gọi thực đã được phản hồi, loại mô hình đã được xác nhận và giá đã được đối chiếu với bảng giá chính thức của nhà cung cấp. Xác minh lần cuối: {{date}}.",
-    "noVerified": "Danh mục chưa có mô hình đã xác minh nào cho {{provider}} nên không đề xuất mô hình nào. Hãy thêm mô hình từ danh sách do chính nhà cung cấp cung cấp.",
-    "noneVerified": "Danh mục này không có mô hình đã xác minh: không có mô hình nào được đề xuất. Bạn vẫn có thể thêm mô hình từ danh sách do chính nhà cung cấp cung cấp.",
-    "propose": "Đề xuất một mô hình",
     "syncNotVerified": "{{count}} mô hình trong danh mục chưa được xác minh và không được đề xuất."
   },
   "apiErrors": {

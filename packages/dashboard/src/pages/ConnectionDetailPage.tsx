@@ -7,19 +7,16 @@ import {
   type Connection, type Model,
 } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
-import CatalogVerifiedNotice from '../components/CatalogVerifiedNotice';
 import { ModelTable, type StatusFilter } from '../components/ModelTable';
 import { ProviderBadge } from '../components/ProviderBadge';
 import { ProviderLogo } from '../components/ProviderLogo';
 import { useAuth } from '../AuthContext';
-import { useProviderLabels } from '../hooks/useProviderLabels';
 import { isVerifiedCatalogModel } from '@routerly/shared';
 
 /** One connection and its models (`/connections/:id`). Every action is a visible button; forms are separate pages. */
 export function ConnectionDetailPage() {
   const { t } = useTranslation();
   const { can } = useAuth();
-  const providerLabel = useProviderLabels();
   const navigate = useNavigate();
   const { id = '' } = useParams<{ id: string }>();
   const canRead = can('connections:read');
@@ -34,8 +31,6 @@ export function ConnectionDetailPage() {
   const [models, setModels] = useState<Model[]>([]);
   const [statusFilter, setStatusFilter] = useState<StatusFilter | ''>('');
   const [hasCatalog, setHasCatalog] = useState(false);
-  const [catalogListed, setCatalogListed] = useState(false);
-  const [verifiedDates, setVerifiedDates] = useState<Array<string | undefined>>([]);
   const [syncing, setSyncing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmDisable, setConfirmDisable] = useState(false);
@@ -57,9 +52,7 @@ export function ConnectionDetailPage() {
             if (!live) return;
             const entries = (p[found.providerId]?.models ?? []).filter(m => !m.deprecated);
             const verified = entries.filter(isVerifiedCatalogModel);
-            setCatalogListed(entries.length > 0);
             setHasCatalog(verified.length > 0);
-            setVerifiedDates(verified.map(m => m.verified?.at));
           }).catch(() => {});
         }
       })
@@ -152,8 +145,6 @@ export function ConnectionDetailPage() {
       <div className="page-body">
         {error && <div className="form-error" role="alert" style={{ marginBottom: 20 }}>{error}</div>}
         {notice && <div role="status" className="form-error" style={{ marginBottom: 20, background: 'rgba(16,185,129,0.08)', color: 'var(--success)', borderColor: 'rgba(16,185,129,0.2)' }}>{notice}</div>}
-
-        {(catalogListed || conn.catalogSync) && <CatalogVerifiedNotice dates={verifiedDates} provider={providerLabel(conn.providerId)} />}
 
         {canManage && (
           <div className="toolbar" style={{ marginBottom: 16 }}>

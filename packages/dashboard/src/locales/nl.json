@@ -2600,7 +2600,9 @@
         "resetFilters": "Filters opnieuw instellen"
       },
       "empty": {
-        "noMatches": "Geen modellen passen bij uw filters."
+        "noMatches": "Geen modellen passen bij uw filters.",
+        "noneTitle": "Geen modellen om voor te stellen",
+        "noneDesc": "De catalogus heeft hier geen model om voor te stellen. Voeg het model handmatig toe."
       },
       "columns": {
         "model": "Model",
@@ -4663,10 +4665,6 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "De catalogus bevat alleen geverifieerde modellen: een echte aanroep kreeg antwoord, het modeltype is bevestigd en de prijzen zijn gecontroleerd in de officiële prijslijst van de provider. Laatst geverifieerd: {{date}}.",
-    "noVerified": "De catalogus heeft nog geen geverifieerde modellen voor {{provider}} en stelt er dus geen voor. Voeg modellen toe uit de lijst die de provider zelf biedt.",
-    "noneVerified": "Deze catalogus heeft geen geverifieerde modellen: er wordt geen model voorgesteld. Je kunt nog steeds modellen toevoegen uit de lijst die de provider zelf biedt.",
-    "propose": "Een model voorstellen",
     "syncNotVerified": "{{count}} catalogusmodellen zijn niet geverifieerd en zijn niet voorgesteld."
   },
   "apiErrors": {

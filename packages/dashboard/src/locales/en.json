@@ -2600,7 +2600,9 @@
         "resetFilters": "Reset filters"
       },
       "empty": {
-        "noMatches": "No models match your filters."
+        "noMatches": "No models match your filters.",
+        "noneTitle": "No models to offer",
+        "noneDesc": "The catalog has no model to offer here. Add the model by hand."
       },
       "columns": {
         "model": "Model",
@@ -4663,10 +4665,6 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "The catalog lists only verified models: a real call answered, the model type was confirmed and prices were checked on the provider's official price list. Last verified: {{date}}.",
-    "noVerified": "The catalog has no verified models for {{provider}} yet, so it proposes none. Add models from the list the provider itself offers.",
-    "noneVerified": "This catalog has no verified models: no model is proposed. Models can still be added from the list the provider itself offers.",
-    "propose": "Propose a model",
     "syncNotVerified": "{{count}} catalog models are not verified and were not proposed."
   },
   "apiErrors": {

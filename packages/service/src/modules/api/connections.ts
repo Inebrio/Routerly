@@ -452,7 +452,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     const models = live.filter(isProposable);
     // An import names its models: one that exists but is not verified is answered per model (`not_verified`), not with this error.
     if (models.length === 0 && !(opts.forImport && live.length > 0)) {
-      return { status: 422 as const, body: { error: 'connection_without_catalog', message: `The catalog has no verified models for provider "${connection.providerId}" yet (it lists only verified models); add the model by hand` } };
+      return { status: 422 as const, body: { error: 'connection_without_catalog', message: `The catalog has no verified models for provider "${connection.providerId}"; add the model by hand` } };
     }
     return { connection, models, live };
   }

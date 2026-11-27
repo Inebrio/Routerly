@@ -2,9 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Search, X, Globe, HardDrive, ArrowLeft, ChevronLeft, ChevronRight, Check, Download, ChevronsUpDown, ChevronUp, ChevronDown, ShieldOff } from 'lucide-react';
-import CatalogVerifiedNotice from '../components/CatalogVerifiedNotice';
-import { useProviderLabels } from '../hooks/useProviderLabels';
 import { getModelCatalog, getConnectionCatalog, getConnections, importCatalogModels, type ApiError, type CatalogEntry, type Connection } from '../api';
+import { EmptyState } from '../components/EmptyState';
 import { MultiSelect } from '../components/MultiSelect';
 import { Toggle } from '../components/Toggle';
 import { useRowSelection } from '../hooks/useRowSelection';
@@ -70,7 +69,6 @@ export function ModelDiscoveryPage() {
   const canImport = !!connectionId && can('model:write') && can('connections:manage');
   const [connection, setConnection] = useState<Connection | null>(null);
   const { selected, toggle: toggleRow, clear: clearSelected, isPageSelected, togglePage } = useRowSelection();
-  const providerLabel = useProviderLabels();
   const [enableNow, setEnableNow] = useState(true);
   const [importing, setImporting] = useState(false);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
@@ -99,13 +97,13 @@ export function ModelDiscoveryPage() {
   }, [connectionId]);
 
   // Connection mode: the catalog of that provider, `present` = already on this connection (shown as isConfigured).
-  // A provider the catalog has no verified models for is not a failure: the notice above says so in the user's language.
+  // A provider the catalog has no verified models for is not a failure: the page shows the empty state below.
   const loadEntries = async (): Promise<CatalogEntry[]> => connectionId
     ? (await getConnectionCatalog(connectionId).catch((e: ApiError) => { if (e.code === 'connection_without_catalog') return []; throw e; }))
       .map(({ present, ...e }) => ({ ...e, isConfigured: present }))
     : getModelCatalog();
   const selectable = (e: CatalogEntry) => !e.isConfigured;
-  // Nothing to filter or list: CatalogVerifiedNotice already explains why the catalog proposes no model.
+  // Nothing to filter or list: the page shows the empty state instead of the filters.
   const nothingProposed = !loading && !error && entries.length === 0;
 
   async function doImport() {
@@ -217,7 +215,6 @@ export function ModelDiscoveryPage() {
         )}
       </div>
       <div className="page-body">
-        <CatalogVerifiedNotice dates={entries.map(e => e.verified?.at)} provider={connection ? providerLabel(connection.providerId) : undefined} />
         {notice && (
           <div role={notice.ok ? 'status' : 'alert'} className={notice.ok ? 'notice-info' : 'form-error'} style={{ marginBottom: 16 }}>
             {notice.text}
@@ -322,7 +319,14 @@ export function ModelDiscoveryPage() {
           <div className="loading-center"><div className="spinner" /></div>
         ) : error ? (
           <div className="empty-state"><p style={{ color: 'var(--error)' }}>{t('models.discovery.loadFailed', { error })}</p></div>
-        ) : nothingProposed ? null : filtered.length === 0 ? (
+        ) : nothingProposed ? (
+          <EmptyState
+            icon={<Globe size={36} style={{ color: 'var(--text-muted)', opacity: 0.5 }} />}
+            title={t('models.discovery.empty.noneTitle')}
+            description={t('models.discovery.empty.noneDesc')}
+            actions={connectionId && can('model:write') && <Link to={`/dashboard/models/new?connection=${encodeURIComponent(connectionId)}&from=connection`} className="btn btn-primary">{t('connections.tree.addModel')}</Link>}
+          />
+        ) : filtered.length === 0 ? (
           <div className="empty-state">
             <Search size={36} style={{ color: 'var(--text-muted)', opacity: 0.5 }} />
             <p>{t('models.discovery.empty.noMatches')}</p>

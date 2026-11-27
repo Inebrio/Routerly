@@ -2600,7 +2600,9 @@
         "resetFilters": "Resetuj filtry"
       },
       "empty": {
-        "noMatches": "Żaden model nie pasuje do Twoich filtrów."
+        "noMatches": "Żaden model nie pasuje do Twoich filtrów.",
+        "noneTitle": "Brak modeli do zaproponowania",
+        "noneDesc": "Katalog nie ma tu modelu do zaproponowania. Dodaj model ręcznie."
       },
       "columns": {
         "model": "Model",
@@ -4663,10 +4665,6 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Katalog zawiera tylko zweryfikowane modele: rzeczywiste wywołanie otrzymało odpowiedź, typ modelu został potwierdzony, a ceny sprawdzono w oficjalnym cenniku dostawcy. Ostatnia weryfikacja: {{date}}.",
-    "noVerified": "Katalog nie ma jeszcze zweryfikowanych modeli dla dostawcy {{provider}}, więc żadnych nie proponuje. Dodaj modele z listy udostępnianej przez samego dostawcę.",
-    "noneVerified": "Ten katalog nie zawiera zweryfikowanych modeli: żaden model nie jest proponowany. Nadal można dodawać modele z listy udostępnianej przez samego dostawcę.",
-    "propose": "Zaproponuj model",
     "syncNotVerified": "{{count}} modeli z katalogu nie jest zweryfikowanych i nie zostało zaproponowanych."
   },
   "apiErrors": {

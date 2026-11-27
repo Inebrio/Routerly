@@ -2600,7 +2600,9 @@
         "resetFilters": "Resetează filtre"
       },
       "empty": {
-        "noMatches": "Niciun model se potrivește cu filtrele tale."
+        "noMatches": "Niciun model se potrivește cu filtrele tale.",
+        "noneTitle": "Niciun model de propus",
+        "noneDesc": "Catalogul nu are aici niciun model de propus. Adaugă modelul manual."
       },
       "columns": {
         "model": "Model",
@@ -4663,10 +4665,6 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Catalogul listează doar modele verificate: un apel real a primit răspuns, tipul modelului a fost confirmat, iar prețurile au fost verificate în lista oficială de prețuri a furnizorului. Ultima verificare: {{date}}.",
-    "noVerified": "Catalogul nu are încă modele verificate pentru {{provider}}, așa că nu propune niciunul. Adăugați modele din lista oferită chiar de furnizor.",
-    "noneVerified": "Acest catalog nu are modele verificate: nu se propune niciun model. Puteți totuși adăuga modele din lista oferită chiar de furnizor.",
-    "propose": "Propune un model",
     "syncNotVerified": "{{count}} modele din catalog nu sunt verificate și nu au fost propuse."
   },
   "apiErrors": {

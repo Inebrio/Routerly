@@ -2600,7 +2600,9 @@
         "resetFilters": "Filtreleri Sıfırla"
       },
       "empty": {
-        "noMatches": "Hiçbir model filtreleri eşleştirmez."
+        "noMatches": "Hiçbir model filtreleri eşleştirmez.",
+        "noneTitle": "Önerilecek model yok",
+        "noneDesc": "Katalogda burada önerilecek bir model yok. Modeli elle ekleyin."
       },
       "columns": {
         "model": "Model",
@@ -4663,10 +4665,6 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Katalog yalnızca doğrulanmış modelleri listeler: gerçek bir çağrı yanıtlandı, model türü doğrulandı ve fiyatlar sağlayıcının resmi fiyat listesinde kontrol edildi. Son doğrulama: {{date}}.",
-    "noVerified": "Katalogda henüz {{provider}} için doğrulanmış model yok, bu yüzden hiçbir model önermiyor. Modelleri sağlayıcının kendi sunduğu listeden ekleyin.",
-    "noneVerified": "Bu katalogda doğrulanmış model yok: hiçbir model önerilmiyor. Yine de modelleri sağlayıcının kendi sunduğu listeden ekleyebilirsiniz.",
-    "propose": "Model öner",
     "syncNotVerified": "{{count}} katalog modeli doğrulanmadı ve önerilmedi."
   },
   "apiErrors": {

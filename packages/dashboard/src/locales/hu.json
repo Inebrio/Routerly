@@ -2600,7 +2600,9 @@
         "resetFilters": "Szűrők Visszaállítása"
       },
       "empty": {
-        "noMatches": "Nincsenek modellek az szűrőkhöz."
+        "noMatches": "Nincsenek modellek az szűrőkhöz.",
+        "noneTitle": "Nincs ajánlható modell",
+        "noneDesc": "A katalógusban nincs itt ajánlható modell. Adja hozzá a modellt kézzel."
       },
       "columns": {
         "model": "Modell",
@@ -4663,10 +4665,6 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "A katalógus csak ellenőrzött modelleket sorol fel: egy valódi hívásra válasz érkezett, a modell típusa megerősítést nyert, az árakat pedig a szolgáltató hivatalos árlistáján ellenőrizték. Utolsó ellenőrzés: {{date}}.",
-    "noVerified": "A katalógusban még nincs ellenőrzött modell a(z) {{provider}} szolgáltatóhoz, ezért nem javasol egyet sem. Adjon hozzá modelleket a szolgáltató saját listájáról.",
-    "noneVerified": "Ez a katalógus nem tartalmaz ellenőrzött modellt: egyetlen modellt sem javasol. Modelleket ettől még hozzáadhat a szolgáltató saját listájáról.",
-    "propose": "Modell javaslata",
     "syncNotVerified": "{{count}} katalógusmodell nincs ellenőrizve, ezért nem lett javasolva."
   },
   "apiErrors": {

@@ -2600,7 +2600,9 @@
         "resetFilters": "I-reset ang mga filter"
       },
       "empty": {
-        "noMatches": "Walang model na tumutugma sa iyong mga filter."
+        "noMatches": "Walang model na tumutugma sa iyong mga filter.",
+        "noneTitle": "Walang modelong maimumungkahi",
+        "noneDesc": "Walang maimumungkahing modelo ang catalog dito. Idagdag nang manu-mano ang modelo."
       },
       "columns": {
         "model": "Model",
@@ -4663,10 +4665,6 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Mga na-verify na modelo lang ang nakalista sa catalog: may sumagot na totoong tawag, nakumpirma ang uri ng modelo at nasuri ang mga presyo sa opisyal na listahan ng presyo ng provider. Huling na-verify: {{date}}.",
-    "noVerified": "Wala pang na-verify na modelo ang catalog para sa {{provider}}, kaya wala itong iminumungkahi. Magdagdag ng mga modelo mula sa listahang inaalok mismo ng provider.",
-    "noneVerified": "Walang na-verify na modelo ang catalog na ito: walang iminumungkahing modelo. Maaari pa ring magdagdag ng mga modelo mula sa listahang inaalok mismo ng provider.",
-    "propose": "Magmungkahi ng modelo",
     "syncNotVerified": "{{count}} modelo ng catalog ang hindi na-verify at hindi iminungkahi."
   },
   "apiErrors": {

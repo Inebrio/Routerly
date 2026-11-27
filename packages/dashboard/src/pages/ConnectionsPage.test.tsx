@@ -298,17 +298,17 @@ describe('ConnectionDetailPage (ROUT-835): connection and models on their own pa
   it('catalog with no verified model for the provider: no import, the notice says so and points to Add model (ROUT-870)', async () => {
     mockGetProviders.mockResolvedValue({ openai: { endpoint: 'x', models: [{ id: 'gpt-a' }, { id: 'gpt-b', verified: { at: '2026-11-24', how: ['call', 'type'] } }] } });
     renderDetail();
-    const note = await screen.findByRole('note');
-    await waitFor(() => expect(note.textContent).toMatch(/no verified models for (OpenAI|openai)/));
-    expect(note.textContent).toContain('Add model');
+    await screen.findByText('gpt-a');
     expect(screen.queryByRole('link', { name: /Import from the catalog/ })).toBeNull();
+    expect(screen.queryByRole('note')).toBeNull();
+    expect(screen.getByRole('link', { name: /Add model/ })).not.toBeNull();
   });
 
-  it('verified catalog: the notice gives the date of the last verification (ROUT-870)', async () => {
+  it('verified catalog: the connection page shows no notice about the catalog (ROUT-870)', async () => {
     renderDetail();
-    const note = await screen.findByRole('note');
-    await waitFor(() => expect(note.textContent).toContain('lists only verified models'));
-    expect(note.textContent).not.toContain('—');
+    await waitFor(() => expect(screen.queryByRole('link', { name: /Import from the catalog/ })).not.toBeNull());
+    expect(screen.queryByRole('note')).toBeNull();
+    expect(screen.queryByText(/lists only verified models/)).toBeNull();
   });
 
 

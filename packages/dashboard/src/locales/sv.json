@@ -2600,7 +2600,9 @@
         "resetFilters": "Återställ filter"
       },
       "empty": {
-        "noMatches": "Inga modeller matchar dina filter."
+        "noMatches": "Inga modeller matchar dina filter.",
+        "noneTitle": "Inga modeller att föreslå",
+        "noneDesc": "Katalogen har inga modeller att föreslå här. Lägg till modellen för hand."
       },
       "columns": {
         "model": "Modell",
@@ -4663,10 +4665,6 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Katalogen visar bara verifierade modeller: ett verkligt anrop besvarades, modelltypen bekräftades och priserna kontrollerades mot leverantörens officiella prislista. Senast verifierad: {{date}}.",
-    "noVerified": "Katalogen har ännu inga verifierade modeller för {{provider}} och föreslår därför inga. Lägg till modeller från listan som leverantören själv erbjuder.",
-    "noneVerified": "Den här katalogen har inga verifierade modeller: ingen modell föreslås. Du kan ändå lägga till modeller från listan som leverantören själv erbjuder.",
-    "propose": "Föreslå en modell",
     "syncNotVerified": "{{count}} katalogmodeller är inte verifierade och föreslogs inte."
   },
   "apiErrors": {

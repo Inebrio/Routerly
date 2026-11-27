@@ -2600,7 +2600,9 @@
         "resetFilters": "重置过滤器"
       },
       "empty": {
-        "noMatches": "没有模型与您的过滤器匹配。"
+        "noMatches": "没有模型与您的过滤器匹配。",
+        "noneTitle": "没有可推荐的模型",
+        "noneDesc": "目录中没有可推荐的模型。请手动添加模型。"
       },
       "columns": {
         "model": "模型",
@@ -4663,10 +4665,6 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "目录仅列出已验证的模型：真实调用已获得响应，模型类型已确认，价格已对照提供商官方价目表核实。最近验证：{{date}}。",
-    "noVerified": "目录中尚无 {{provider}} 的已验证模型，因此不推荐任何模型。请从提供商自己提供的列表中添加模型。",
-    "noneVerified": "此目录没有已验证的模型：不推荐任何模型。仍可从提供商自己提供的列表中添加模型。",
-    "propose": "推荐模型",
     "syncNotVerified": "目录中有 {{count}} 个模型未经验证，未被推荐。"
   },
   "apiErrors": {

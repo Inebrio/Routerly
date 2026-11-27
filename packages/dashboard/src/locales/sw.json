@@ -2600,7 +2600,9 @@
         "resetFilters": "Sezesha Vyombo"
       },
       "empty": {
-        "noMatches": "Hakuna modeli inayolingana na vyombo vyako."
+        "noMatches": "Hakuna modeli inayolingana na vyombo vyako.",
+        "noneTitle": "Hakuna modeli za kupendekeza",
+        "noneDesc": "Katalogi haina modeli ya kupendekeza hapa. Ongeza modeli kwa mkono."
       },
       "columns": {
         "model": "Modeli",
@@ -4663,10 +4665,6 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Katalogi inaorodhesha miundo iliyothibitishwa pekee: simu halisi ilijibiwa, aina ya muundo ilithibitishwa na bei zilikaguliwa kwenye orodha rasmi ya bei ya mtoa huduma. Uthibitishaji wa mwisho: {{date}}.",
-    "noVerified": "Katalogi bado haina miundo iliyothibitishwa ya {{provider}}, kwa hivyo haipendekezi yoyote. Ongeza miundo kutoka kwenye orodha anayotoa mtoa huduma mwenyewe.",
-    "noneVerified": "Katalogi hii haina miundo iliyothibitishwa: hakuna muundo unaopendekezwa. Bado unaweza kuongeza miundo kutoka kwenye orodha anayotoa mtoa huduma mwenyewe.",
-    "propose": "Pendekeza muundo",
     "syncNotVerified": "Miundo {{count}} ya katalogi haijathibitishwa na haikupendekezwa."
   },
   "apiErrors": {
