@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, cleanup } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 
@@ -84,10 +84,24 @@ describe('SpendGroupsPage', () => {
     expect(screen.queryByRole('link', { name: /Create the first group/ })).not.toBeInTheDocument();
   });
 
-  it('explains what spend groups are for, always visible (not an accordion)', async () => {
+  it('explains what spend groups are for, open by default; the title stays visible when folded', async () => {
     renderAt(LIST);
     expect(await screen.findByRole('heading', { name: 'What spend groups are for' })).toBeVisible();
     expect(screen.getByText(/Assign the routers whose requests must count/)).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'What spend groups are for' }));
+    expect(screen.getByRole('heading', { name: 'What spend groups are for' })).toBeVisible();
+    expect(screen.getByText(/Assign the routers whose requests must count/)).not.toBeVisible();
+  });
+
+  it('remembers a folded guide per user across visits', async () => {
+    mockUseAuth.mockReturnValue({ can: (p: string) => p === 'spend-groups:read', user: { id: 'u-7' } } as unknown as ReturnType<typeof useAuth>);
+    renderAt(LIST);
+    await userEvent.click(await screen.findByRole('button', { name: 'What spend groups are for' }));
+    expect(localStorage.getItem('lr-spend-groups-guide:u-7')).toBe('false');
+    cleanup();
+    renderAt(LIST);
+    expect(await screen.findByRole('button', { name: 'What spend groups are for' })).toHaveAttribute('aria-expanded', 'false');
+    localStorage.removeItem('lr-spend-groups-guide:u-7');
   });
 
   it('the intro links Usage, where the requests of the group are, only for who can read it', async () => {
