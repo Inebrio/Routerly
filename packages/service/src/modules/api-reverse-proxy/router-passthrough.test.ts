@@ -302,6 +302,7 @@ describe('routerPassthroughRoutes', () => {
 
     const guardedRouter: RouterConfig = {
       ...plainRouter,
+      securityEnabled: true,
       guardrails: {
         rules: [{ type: 'regex', target: 'request', block: true, config: { patterns: ['SECRET'] }, enabled: true }],
       },
@@ -319,6 +320,31 @@ describe('routerPassthroughRoutes', () => {
     expect(res.json().choices[0].finish_reason).toBe('content_filter');
     expect(mockFetch).not.toHaveBeenCalled();
     expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'blocked' }));
+  });
+
+  // ROUT-924: the unauthenticated lane obeys the security switch and bound profile like the pipeline does.
+  it('off: the same blocking rule is not applied and the request is forwarded unchanged', async () => {
+    const mockFetch = vi.fn().mockResolvedValue(new Response('{"choices":[]}', { status: 200, headers: { 'content-type': 'application/json' } }));
+    vi.stubGlobal('fetch', mockFetch);
+    const guardedRouter: RouterConfig = {
+      ...plainRouter,
+      securityEnabled: false,
+      guardrails: {
+        rules: [{ type: 'regex', target: 'request', block: true, config: { patterns: ['SECRET'] }, enabled: true }],
+      },
+    };
+    const app = await buildApp([guardedRouter]);
+    const res = await app.inject({
+      method: 'POST',
+      url: '/passthrough/my-openai/v1/chat/completions',
+      headers: { authorization: 'Bearer sk-x', 'content-type': 'application/json' },
+      payload: JSON.stringify({ model: 'gpt-4o', messages: [{ role: 'user', content: 'the SECRET word' }] }),
+    });
+    await app.close();
+
+    expect(res.statusCode).toBe(200);
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect(mockTrackUsage).not.toHaveBeenCalledWith(expect.objectContaining({ outcome: 'blocked' }));
   });
 });
 

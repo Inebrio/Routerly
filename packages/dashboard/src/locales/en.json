@@ -2237,6 +2237,15 @@
         "assignFailed": "Failed to assign security profile",
         "saveFailed": "Error saving security settings",
         "noProfileAvailable": "No security profile available. Create one from the Profiles page."
+      },
+      "enable": "Enable security",
+      "offHint": "Off: no guardrail or PII check runs, requests are sent as they are. The saved rules, PII policies and profile are kept; turn security on to run them again.",
+      "confirmOff": {
+        "message": "Turning security off stops the guardrail and PII checks on this router. Requests are sent without them.",
+        "counts": "Rules: {{rules}} · PII policies: {{pii}}",
+        "profile": "Profile: {{profile}}",
+        "fallback": "Could not count what would stop. Requests are sent without guardrails and PII checks.",
+        "confirm": "Turn security off"
       }
     },
     "profileDraft": {

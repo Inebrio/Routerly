@@ -62,7 +62,7 @@ Two more rules:
 
 ## Worked example: `gpt-oss-120b`
 
-Catalog file `providers.20261109050004.json` of [Routerly-Providers](https://github.com/Inebrio/Routerly-Providers), `updatedAt` **2026-11-16** in the catalog index; read again on 2026-11-17 and the four prices below are unchanged from the 2026-10-26 snapshot. Prices in USD per 1M tokens.
+Default catalog [Routerly-Providers](https://github.com/Inebrio/Routerly-Providers), `updatedAt` **2026-11-16** in the catalog index; read again on 2026-11-17 and the four prices below are unchanged from the 2026-10-26 snapshot. Prices in USD per 1M tokens.
 
 | Provider | Catalog id | Input | Output | Cache | Context |
 |----------|------------|-------|--------|-------|---------|

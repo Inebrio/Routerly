@@ -2237,6 +2237,15 @@
         "assignFailed": "Impossible d'assigner le profil de sécurité",
         "saveFailed": "Erreur lors de l'enregistrement des paramètres de sécurité",
         "noProfileAvailable": "Aucun profil de sécurité disponible. Créez-en un à partir de la page Profils."
+      },
+      "enable": "Activer la sécurité",
+      "offHint": "Désactivée : aucun contrôle de garde-fou ni de PII ne s'exécute, les requêtes partent telles quelles. Les règles, politiques PII et profil enregistrés sont conservés ; activez la sécurité pour les appliquer à nouveau.",
+      "confirmOff": {
+        "message": "Désactiver la sécurité arrête les contrôles de garde-fous et de PII sur ce routeur. Les requêtes partent sans eux.",
+        "counts": "Règles : {{rules}} · politiques PII : {{pii}}",
+        "profile": "Profil : {{profile}}",
+        "fallback": "Impossible de compter ce qui s'arrêterait. Les requêtes partent sans contrôles de garde-fous ni de PII.",
+        "confirm": "Désactiver la sécurité"
       }
     },
     "profileDraft": {

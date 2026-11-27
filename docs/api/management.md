@@ -2030,6 +2030,35 @@ Routers that ran optimizers before this switch existed were switched on once at 
 edited after that start off. A client that configures `optimizers` must also send
 `optimizersEnabled: true`: configuring is not enough.
 
+### Security switch (router field, ROUT-924) {#security-switch}
+
+`securityEnabled` (boolean) switches the guardrails and PII policies of a router on or off.
+Only `true` runs them. Absent or `false` means off: no guardrail and no PII policy runs on
+the router, on any lane (the unauthenticated `/passthrough/:slug/*` lane included), and the
+saved `guardrails` and `pii` blocks and the bound security profile are kept untouched. A new
+router is off. `POST /api/routers` and `PUT /api/routers/:id` accept it (a non-boolean is `400`
+`validation_failed` with `fields`), and every router response states it explicitly. `PUT`
+without the field keeps the stored value. Changing it requires `router:write` only.
+
+Turning the switch off from on needs `confirmDisableSecurity: true` in the same request.
+Without it the request is refused with `422` `security_disable_unconfirmed`, `fields`
+pointing at `securityEnabled`, and nothing is written. Turning it on, or turning it off when
+it is already off, needs no confirmation. `confirmDisableSecurity` is not stored.
+
+Each change of the value is audited once: `security:disable` or `security:enable` with the router
+id. `POST /api/security/preview` on an off router without `security` in the body reports
+`pipeline.kind` `"disabled"` and no rules or policies; with a `security` choice it previews
+that choice as it would run with the switch on. Every preview also reports `active`:
+`{ "rules": n, "piiPolicies": m }`, the enabled rules (injection detection counts as one) and
+the enabled PII policies that would act on a request.
+
+The privacy requirements (`privacyRequirements`) do not depend on this switch: they stay in force.
+
+Routers that had guardrails or PII running before this switch existed were switched on once at
+startup (migration `security-enabled-rout-924`, `routers.json` backed up). Routers created or
+edited after that start off. A client that configures `guardrails` or `pii` must also send
+`securityEnabled: true`: configuring is not enough.
+
 ### Optimizers (router field) {#optimizers-router-field}
 
 A router may carry an optional `optimizers` block, accepted by both

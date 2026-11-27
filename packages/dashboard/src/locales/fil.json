@@ -2237,6 +2237,15 @@
         "assignFailed": "Nabigong itakda ang security profile",
         "saveFailed": "Error sa pagsave ng mga setting ng seguridad",
         "noProfileAvailable": "Walang available na security profile. Gumawa ng isa mula sa Profiles page."
+      },
+      "enable": "I-on ang seguridad",
+      "offHint": "Naka-off: walang guardrail o PII check na tumatakbo, ipinapadala ang mga request nang gaya ng dati. Nananatili ang mga naka-save na rule, PII policy, at profile; i-on ang seguridad para patakbuhin ulit ang mga ito.",
+      "confirmOff": {
+        "message": "Ang pag-off ng seguridad ay hihinto sa guardrail at PII check sa router na ito. Ipapadala ang mga request nang wala ang mga ito.",
+        "counts": "Mga rule: {{rules}} · PII policy: {{pii}}",
+        "profile": "Profile: {{profile}}",
+        "fallback": "Hindi mabilang kung ano ang hihinto. Ipapadala ang mga request nang walang guardrail at PII check.",
+        "confirm": "I-off ang seguridad"
       }
     },
     "profileDraft": {

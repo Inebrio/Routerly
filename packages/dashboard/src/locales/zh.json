@@ -2237,6 +2237,15 @@
         "assignFailed": "未能分配安全配置文件",
         "saveFailed": "保存安全设置出错",
         "noProfileAvailable": "无可用的安全配置文件。从配置文件页面创建一个。"
+      },
+      "enable": "启用安全",
+      "offHint": "关闭：不运行任何护栏或 PII 检查，请求按原样发送。已保存的规则、PII 策略和配置文件会保留；开启安全即可重新运行。",
+      "confirmOff": {
+        "message": "关闭安全会停止此路由器上的护栏和 PII 检查。请求将在没有它们的情况下发送。",
+        "counts": "规则：{{rules}} · PII 策略：{{pii}}",
+        "profile": "配置文件：{{profile}}",
+        "fallback": "无法统计将被停止的内容。请求将在没有护栏和 PII 检查的情况下发送。",
+        "confirm": "关闭安全"
       }
     },
     "profileDraft": {

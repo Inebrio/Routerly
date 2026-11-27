@@ -2237,6 +2237,15 @@
         "assignFailed": "Kunne ikke tildele sikkerhetsprofil",
         "saveFailed": "Feil ved lagring av sikkerhetsinnnstillinger",
         "noProfileAvailable": "Ingen sikkerhetsprofil tilgjengelig. Opprett en fra Profiler-siden."
+      },
+      "enable": "Aktiver sikkerhet",
+      "offHint": "Av: ingen guardrail- eller PII-kontroll kjører, forespørsler sendes som de er. Lagrede regler, PII-retningslinjer og profil beholdes; slå på sikkerheten for å kjøre dem igjen.",
+      "confirmOff": {
+        "message": "Hvis du slår av sikkerheten, stopper guardrail- og PII-kontrollene på denne ruteren. Forespørsler sendes uten dem.",
+        "counts": "Regler: {{rules}} · PII-retningslinjer: {{pii}}",
+        "profile": "Profil: {{profile}}",
+        "fallback": "Kunne ikke telle hva som ville stoppe. Forespørsler sendes uten guardrail- og PII-kontroller.",
+        "confirm": "Slå av sikkerhet"
       }
     },
     "profileDraft": {

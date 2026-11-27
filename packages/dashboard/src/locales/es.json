@@ -2237,6 +2237,15 @@
         "assignFailed": "No se pudo asignar el perfil de seguridad",
         "saveFailed": "Error al guardar la configuración de seguridad",
         "noProfileAvailable": "No hay ningún perfil de seguridad disponible. Crea uno desde la página de Perfiles."
+      },
+      "enable": "Activar seguridad",
+      "offHint": "Desactivada: no se ejecuta ningún control de guardrails ni de PII, las solicitudes se envían tal cual. Las reglas, políticas de PII y el perfil guardados se conservan; actívala para volver a ejecutarlos.",
+      "confirmOff": {
+        "message": "Desactivar la seguridad detiene los controles de guardrails y PII de este router. Las solicitudes se envían sin ellos.",
+        "counts": "Reglas: {{rules}} · políticas de PII: {{pii}}",
+        "profile": "Perfil: {{profile}}",
+        "fallback": "No se pudo contar lo que se detendría. Las solicitudes se envían sin controles de guardrails ni de PII.",
+        "confirm": "Desactivar seguridad"
       }
     },
     "profileDraft": {

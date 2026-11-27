@@ -149,8 +149,12 @@ export async function resolveSecurityProfile(
 export async function applyProfiles(router: RouterConfig): Promise<RouterConfig> {
   // Optimizers switch (ROUT-923): anything but `true` drops the pipeline, bound or custom, before the early exit below.
   const noOptimizer = router.optimizersEnabled !== true || router.optimizerProfileId === null;
-  const noSecurity = router.securityProfileId === null;
-  if (!router.optimizerProfileId && !router.securityProfileId && !noOptimizer && !noSecurity) return router;
+  // Security switch (ROUT-924): anything but `true` drops guardrails and PII, bound or custom, before the early exit below.
+  const noSecurity = router.securityEnabled !== true || router.securityProfileId === null;
+  // Nothing to replace or drop: the same router comes back, as before the switches.
+  const dropOptimizers = noOptimizer && router.optimizers !== undefined;
+  const dropSecurity = noSecurity && (router.guardrails !== undefined || router.pii !== undefined);
+  if (!router.optimizerProfileId && !router.securityProfileId && !dropOptimizers && !dropSecurity) return router;
   const [optimizer, security] = await Promise.all([
     noOptimizer ? undefined : resolveOptimizerProfile(router),
     resolveSecurityProfile(router),

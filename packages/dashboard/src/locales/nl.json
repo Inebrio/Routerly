@@ -2237,6 +2237,15 @@
         "assignFailed": "Kan veiligheidsprofiel niet toewijzen",
         "saveFailed": "Fout bij het opslaan van veiligheidsinstellingen",
         "noProfileAvailable": "Geen veiligheidsprofiel beschikbaar. Maak een op de profielenpagina."
+      },
+      "enable": "Beveiliging inschakelen",
+      "offHint": "Uit: er draait geen guardrail- of PII-controle, verzoeken gaan ongewijzigd door. Opgeslagen regels, PII-beleid en profiel blijven bewaard; zet beveiliging aan om ze weer te laten draaien.",
+      "confirmOff": {
+        "message": "Beveiliging uitzetten stopt de guardrail- en PII-controles op deze router. Verzoeken gaan zonder die controles door.",
+        "counts": "Regels: {{rules}} · PII-beleid: {{pii}}",
+        "profile": "Profiel: {{profile}}",
+        "fallback": "Kon niet tellen wat zou stoppen. Verzoeken gaan zonder guardrail- en PII-controles door.",
+        "confirm": "Beveiliging uitzetten"
       }
     },
     "profileDraft": {

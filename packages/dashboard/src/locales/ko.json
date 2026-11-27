@@ -2237,6 +2237,15 @@
         "assignFailed": "보안 프로필 할당 실패",
         "saveFailed": "보안 설정 저장 오류",
         "noProfileAvailable": "사용 가능한 보안 프로필이 없습니다. 프로필 페이지에서 새로 만드세요."
+      },
+      "enable": "보안 켜기",
+      "offHint": "꺼짐: 가드레일이나 PII 검사가 실행되지 않으며 요청은 그대로 전송됩니다. 저장된 규칙, PII 정책, 프로필은 유지되며, 다시 실행하려면 보안을 켜세요.",
+      "confirmOff": {
+        "message": "보안을 끄면 이 라우터의 가드레일과 PII 검사가 멈춥니다. 요청은 이들 없이 전송됩니다.",
+        "counts": "규칙: {{rules}} · PII 정책: {{pii}}",
+        "profile": "프로필: {{profile}}",
+        "fallback": "중단될 항목을 셀 수 없습니다. 요청은 가드레일과 PII 검사 없이 전송됩니다.",
+        "confirm": "보안 끄기"
       }
     },
     "profileDraft": {

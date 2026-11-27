@@ -1144,7 +1144,7 @@ describe('router edit', () => {
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
-    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --keep-model-in-tool-loop, --optimizers / --no-optimizers or --candidate'));
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --keep-model-in-tool-loop, --optimizers / --no-optimizers, --security / --no-security or --candidate'));
   });
 
   it('sets and clears quotaPriority, and refuses both flags together (ROUT-573)', async () => {
@@ -1169,6 +1169,63 @@ describe('router edit', () => {
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--optimizers', '--no-optimizers'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
+  });
+
+  // ROUT-924: the security switch; turning it off from on is confirmed before anything is written.
+  describe('security switch', () => {
+    const onRouter = { ...baseRouter, securityEnabled: true };
+    const preview = { pipeline: { kind: 'custom', label: 'Custom' }, guardrails: { rules: [] }, pii: { policies: [] }, active: { rules: 2, piiPolicies: 1 } };
+    const putCalls = () => mockApi.mock.calls.filter(c => c[0] === 'PUT');
+    const setTty = (value: boolean | undefined) => Object.defineProperty(process.stdin, 'isTTY', { value, configurable: true });
+    const savedTty = process.stdin.isTTY;
+    afterEach(() => { setTty(savedTty); vi.doUnmock('inquirer'); });
+
+    it('--security turns the switch on with no confirmation', async () => {
+      mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+      await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--security']);
+      expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ securityEnabled: true }));
+      expect(mockApi).not.toHaveBeenCalledWith('POST', '/api/security/preview', expect.anything());
+    });
+
+    it('--no-security on a router that is off: no question, the flag only, no confirmation sent', async () => {
+      mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+      await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--no-security']);
+      const [, , body] = putCalls()[0]!;
+      expect(body).toEqual(expect.objectContaining({ securityEnabled: false }));
+      expect(body).not.toHaveProperty('confirmDisableSecurity');
+    });
+
+    it('--no-security --yes on a router that is on: shows what stops, sends the confirmation', async () => {
+      mockApi.mockResolvedValueOnce([onRouter]).mockResolvedValueOnce(preview).mockResolvedValueOnce(undefined);
+      await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--no-security', '--yes']);
+      expect(console.log).toHaveBeenCalledWith(expect.stringContaining('stops 2 rule(s) and 1 PII policy'));
+      expect(mockApi).toHaveBeenCalledWith('POST', '/api/security/preview', { routerId: baseRouter.id });
+      expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ securityEnabled: false, confirmDisableSecurity: true }));
+    });
+
+    it('without a terminal and without --yes: exits 1 and writes nothing', async () => {
+      setTty(false);
+      mockApi.mockResolvedValueOnce([onRouter]).mockResolvedValueOnce(preview);
+      const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+      await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--no-security', '--name', 'renamed'])).rejects.toThrow('exit');
+      expect(exitSpy).toHaveBeenCalledWith(1);
+      expect(putCalls()).toHaveLength(0);
+    });
+
+    it('a refused confirmation prints Cancelled and writes nothing, not even the other options', async () => {
+      setTty(true);
+      vi.doMock('inquirer', () => ({ default: { prompt: vi.fn().mockResolvedValueOnce({ ok: false }) } }));
+      mockApi.mockResolvedValueOnce([onRouter]).mockResolvedValueOnce(preview);
+      await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--no-security', '--name', 'renamed']);
+      expect(console.log).toHaveBeenCalledWith('Cancelled.');
+      expect(putCalls()).toHaveLength(0);
+    });
+
+    it('--security and --no-security together are refused', async () => {
+      const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+      await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--security', '--no-security'])).rejects.toThrow('exit');
+      expect(exitSpy).toHaveBeenCalledWith(1);
+    });
   });
 
   it('turns trace content capture on and back off', async () => {

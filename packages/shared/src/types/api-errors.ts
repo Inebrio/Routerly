@@ -45,6 +45,7 @@ export const API_ERROR_CODES = [
   'router_has_no_token',
   'integration_not_found',
   'integration_exists',
+  'security_disable_unconfirmed',
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 

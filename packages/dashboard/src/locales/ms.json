@@ -2237,6 +2237,15 @@
         "assignFailed": "Gagal menugaskan profil keamanan",
         "saveFailed": "Kesalahan menyimpan pengaturan keamanan",
         "noProfileAvailable": "Tidak ada profil keamanan yang tersedia. Buat satu dari halaman Profil."
+      },
+      "enable": "Aktifkan keselamatan",
+      "offHint": "Mati: tiada semakan guardrail atau PII dijalankan, permintaan dihantar seperti sedia ada. Peraturan, dasar PII dan profil yang disimpan dikekalkan; hidupkan keselamatan untuk menjalankannya semula.",
+      "confirmOff": {
+        "message": "Mematikan keselamatan menghentikan semakan guardrail dan PII pada penghala ini. Permintaan dihantar tanpanya.",
+        "counts": "Peraturan: {{rules}} · dasar PII: {{pii}}",
+        "profile": "Profil: {{profile}}",
+        "fallback": "Tidak dapat mengira apa yang akan terhenti. Permintaan dihantar tanpa semakan guardrail dan PII.",
+        "confirm": "Matikan keselamatan"
       }
     },
     "profileDraft": {

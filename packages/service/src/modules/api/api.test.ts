@@ -16290,12 +16290,26 @@ describe('POST /api/security/preview (ROUT-697)', () => {
     await app.close()
     return res
   }
-  const withCustom = (extra: object = {}) => ({ id: 'r1', name: 'r1', models: [], guardrails: { rules: [customRule] }, pii: { policies: [{ target: 'input' }] }, ...extra })
+  // Switched on by default here: the switch-off cases below override it (ROUT-924).
+  const withCustom = (extra: object = {}) => ({ id: 'r1', name: 'r1', models: [], securityEnabled: true, guardrails: { rules: [customRule] }, pii: { policies: [{ target: 'input' }] }, ...extra })
 
   it('securityProfileId null: zero steps, saved custom rules not applied', async () => {
     const res = await preview(withCustom({ securityProfileId: null }))
     expect(res.statusCode).toBe(200)
-    expect(res.json()).toEqual({ pipeline: { kind: 'none', label: 'None' }, guardrails: { rules: [] }, pii: { policies: [] } })
+    expect(res.json()).toEqual({ pipeline: { kind: 'none', label: 'None' }, guardrails: { rules: [] }, pii: { policies: [] }, active: { rules: 0, piiPolicies: 0 } })
+  })
+
+  it('switched off: no request-time pipeline, no rules, unless a security choice is previewed (ROUT-924)', async () => {
+    const off = await preview(withCustom({ securityEnabled: false }))
+    expect(off.json()).toEqual({ pipeline: { kind: 'disabled', label: 'Disabled' }, guardrails: { rules: [] }, pii: { policies: [] }, active: { rules: 0, piiPolicies: 0 } })
+    const previewed = await preview(withCustom({ securityEnabled: false }), { security: 'sec-1' })
+    expect(previewed.json().pipeline).toEqual({ kind: 'profile', profileId: 'sec-1', label: 'Strict' })
+    expect(previewed.json().guardrails.rules).toEqual([profileRule])
+  })
+
+  it('counts what would act: enabled rules plus injection detection, enabled PII policies', async () => {
+    const res = await preview(withCustom({ guardrails: { detectInjection: true, rules: [customRule, { ...customRule, enabled: false }] }, pii: { policies: [{ target: 'input' }, { target: 'input', enabled: false }] } }))
+    expect(res.json().active).toEqual({ rules: 2, piiPolicies: 1 })
   })
 
   it('no assignment: the saved custom rules', async () => {
@@ -16433,6 +16447,111 @@ describe('router optimizersEnabled switch (ROUT-923)', () => {
       await app.close()
       expect(res.statusCode).toBe(403)
     }
+  })
+})
+
+describe('router securityEnabled switch (ROUT-924)', () => {
+  const guardrails = { rules: [{ type: 'regex', target: 'request', block: true, config: { pattern: 'secret' } }] }
+  const pii = { policies: [{ target: 'request', entities: ['EMAIL'] }] }
+  const call = async (method: 'POST' | 'PUT', payload: unknown, stored: Record<string, unknown> = {}, user: any = adminUser, roles: any[] = []) => {
+    setupAdminAuth()
+    mockVerifyToken.mockReturnValue({ sub: user.id } as any)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [user]
+      if (t === 'roles') return roles
+      if (t === 'routers') return method === 'PUT' ? [{ id: 'r1', name: 'R', tokens: [], members: [], models: [], policies: [], ...stored }] : []
+      return []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const res = await app.inject({ method, url: method === 'PUT' ? '/api/routers/r1' : '/api/routers', headers: { ...adminAuthHeaders(), 'content-type': 'application/json' }, payload: JSON.stringify(payload) })
+    await app.close()
+    return res
+  }
+  const audited = (action: string) => vi.mocked(logAudit).mock.calls.some(([e]) => e.action === action)
+  const stored = { securityEnabled: true, guardrails, pii }
+
+  it('a new router is off; the response states the flag explicitly', async () => {
+    const created = await call('POST', { name: 'Fresh' })
+    expect(created.statusCode).toBe(201)
+    expect(created.json().securityEnabled).toBe(false)
+    expect(created.json().guardrails).toBeUndefined()
+  })
+
+  it('POST with true persists it and audits security:enable', async () => {
+    vi.mocked(logAudit).mockClear()
+    const created = await call('POST', { name: 'On', securityEnabled: true })
+    expect(created.json().securityEnabled).toBe(true)
+    expect(audited('security:enable')).toBe(true)
+  })
+
+  it('PUT turning security off without confirmation is 422 and writes nothing', async () => {
+    mockWriteConfig.mockClear()
+    const res = await call('PUT', { name: 'R', models: [], securityEnabled: false }, stored)
+    expect(res.statusCode).toBe(422)
+    expect(res.json()).toEqual({
+      error: 'security_disable_unconfirmed',
+      message: expect.any(String),
+      fields: [{ path: 'securityEnabled', message: expect.any(String) }],
+    })
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
+  it('PUT turning security off with confirmation writes the flag, keeps the saved config and audits once', async () => {
+    vi.mocked(logAudit).mockClear()
+    const res = await call('PUT', { name: 'R', models: [], securityEnabled: false, confirmDisableSecurity: true }, stored)
+    expect(res.statusCode).toBe(200)
+    expect(res.json().securityEnabled).toBe(false)
+    expect(res.json().guardrails).toEqual(guardrails)
+    expect(res.json().pii).toEqual(pii)
+    expect(audited('security:disable')).toBe(true)
+  })
+
+  it('a second switch-off on a router already off is not confirmed and not audited', async () => {
+    vi.mocked(logAudit).mockClear()
+    const res = await call('PUT', { name: 'R', models: [], securityEnabled: false }, { securityEnabled: false, guardrails })
+    expect(res.statusCode).toBe(200)
+    expect(audited('security:disable')).toBe(false)
+    expect(audited('security:enable')).toBe(false)
+  })
+
+  it('turning on audits security:enable; a PUT without the field changes nothing and audits nothing', async () => {
+    vi.mocked(logAudit).mockClear()
+    const on = await call('PUT', { name: 'R', models: [], securityEnabled: true }, { securityEnabled: false, guardrails })
+    expect(on.json().securityEnabled).toBe(true)
+    expect(audited('security:enable')).toBe(true)
+    vi.mocked(logAudit).mockClear()
+    const same = await call('PUT', { name: 'R' }, stored)
+    expect(same.json().securityEnabled).toBe(true)
+    expect(audited('security:enable') || audited('security:disable')).toBe(false)
+  })
+
+  it('a PUT of the flag alone keeps the saved guardrails and PII', async () => {
+    const res = await call('PUT', { name: 'R', models: [], securityEnabled: true }, { securityEnabled: false, guardrails, pii })
+    expect(res.json().guardrails).toEqual(guardrails)
+    expect(res.json().pii).toEqual(pii)
+  })
+
+  it('rejects a non-boolean with 400 validation_failed on POST and PUT', async () => {
+    for (const m of ['POST', 'PUT'] as const) {
+      const res = await call(m, { name: 'X', securityEnabled: 'yes' })
+      expect(res.statusCode).toBe(400)
+      expect(res.json()).toEqual({ error: 'validation_failed', message: 'Invalid securityEnabled', fields: [{ path: 'securityEnabled', message: 'expected a boolean' }] })
+    }
+  })
+
+  it('router:write alone is enough to switch security off (no optimizers:manage needed)', async () => {
+    const writer = { id: 'w-id', email: 'w@x.com', passwordHash: '$2b$12$h', roleId: 'w', routerIds: [] }
+    const role = { id: 'w', name: 'W', permissions: ['router:write'] }
+    const res = await call('PUT', { name: 'R', models: [], securityEnabled: false, confirmDisableSecurity: true }, stored, writer, [role])
+    expect(res.statusCode).toBe(200)
+  })
+
+  it('a user without router:write gets 403 on PUT', async () => {
+    const viewer = { id: 'v-id', email: 'v@x.com', passwordHash: '$2b$12$h', roleId: 'v', routerIds: [] }
+    const role = { id: 'v', name: 'V', permissions: ['router:read'] }
+    const res = await call('PUT', { name: 'R', models: [], securityEnabled: false, confirmDisableSecurity: true }, stored, viewer, [role])
+    expect(res.statusCode).toBe(403)
   })
 })
 

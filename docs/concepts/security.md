@@ -148,6 +148,15 @@ When a request is blocked by a guardrail, a usage entry is created with `outcome
 
 ---
 
+## Security switch (ROUT-924)
+
+Each router has a security switch, **off by default**. Only a router whose switch is on runs its
+guardrails and PII policies, on every lane: the authenticated request path, orchestrator candidates
+and the unauthenticated `/passthrough/:slug/*` lane. Off, nothing is checked or redacted and nothing
+is written to the trace for them; the saved rules and policies are kept, and turning the switch on
+again runs them as before. Turning it off asks for confirmation (dashboard, CLI `--yes`, API
+`confirmDisableSecurity: true`). The privacy requirements of a router stay in force either way.
+
 ## PII Scrubbing
 
 PII detection and scrubbing uses a list of policies. Each policy defines:

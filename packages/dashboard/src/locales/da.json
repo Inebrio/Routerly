@@ -2237,6 +2237,15 @@
         "assignFailed": "Kunne ikke tildele sikkerhedsprofil",
         "saveFailed": "Fejl ved lagring af sikkerhedsindstillinger",
         "noProfileAvailable": "Ingen sikkerhedsprofil tilgængelig. Opret en fra siden Profiler."
+      },
+      "enable": "Aktivér sikkerhed",
+      "offHint": "Fra: ingen guardrail- eller PII-kontrol kører, anmodninger sendes som de er. Gemte regler, PII-politikker og profil bevares; slå sikkerheden til for at køre dem igen.",
+      "confirmOff": {
+        "message": "Hvis du slår sikkerheden fra, stopper guardrail- og PII-kontrollerne på denne router. Anmodninger sendes uden dem.",
+        "counts": "Regler: {{rules}} · PII-politikker: {{pii}}",
+        "profile": "Profil: {{profile}}",
+        "fallback": "Kunne ikke tælle, hvad der ville stoppe. Anmodninger sendes uden guardrail- og PII-kontroller.",
+        "confirm": "Slå sikkerhed fra"
       }
     },
     "profileDraft": {

@@ -2237,6 +2237,15 @@
         "assignFailed": "Təhlükəsizlik profilini təyin etmək alınmadı",
         "saveFailed": "Təhlükəsizlik parametrlərini saxlama xətası",
         "noProfileAvailable": "Təhlükəsizlik profili mövcud deyil. Profillər səhifəsindən bir yaradın."
+      },
+      "enable": "Təhlükəsizliyi aktivləşdir",
+      "offHint": "Söndürülüb: heç bir guardrail və ya PII yoxlaması işləmir, sorğular olduğu kimi göndərilir. Yadda saxlanmış qaydalar, PII siyasətləri və profil qorunur; onları yenidən işlətmək üçün təhlükəsizliyi yandırın.",
+      "confirmOff": {
+        "message": "Təhlükəsizliyi söndürmək bu router üzrə guardrail və PII yoxlamalarını dayandırır. Sorğular onlarsız göndəriləcək.",
+        "counts": "Qaydalar: {{rules}} · PII siyasətləri: {{pii}}",
+        "profile": "Profil: {{profile}}",
+        "fallback": "Nəyin dayandırılacağını saymaq mümkün olmadı. Sorğular guardrail və PII yoxlamaları olmadan göndəriləcək.",
+        "confirm": "Təhlükəsizliyi söndür"
       }
     },
     "profileDraft": {
