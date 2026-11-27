@@ -20,6 +20,7 @@ import { SearchableSelect } from '../../components/SearchableSelect';
 import { SortableList } from '../../components/SortableList';
 import { AdvancedSettings } from '../../components/AdvancedSettings';
 import { Toggle } from '../../components/Toggle';
+import { FeatureSwitch } from '../../components/FeatureSwitch';
 
 const MODES: CompactorMode[] = ['never', 'if-needed', 'over-threshold', 'always'];
 
@@ -153,12 +154,16 @@ export function RouterCompactorTab() {
     <form onSubmit={e => { e.preventDefault(); void save(); }} style={{ maxWidth: 800 }}>
       {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
 
-      <div className="form-group" data-testid="compactor-master">
-        <label className="form-label">{t('routers.compactor.title')}</label>
-        <p className="call-config-note">{t('routers.compactor.description')}</p>
-        <Toggle checked={enabled} disabled={disabled} label={t('routers.compactor.enable')} onChange={setEnabled} />
-        {!enabled && <div className="call-config-off">{t('routers.compactor.offHint')}</div>}
-      </div>
+      <FeatureSwitch
+        testId="compactor-master"
+        heading={<label className="form-label">{t('routers.compactor.title')}</label>}
+        description={<p className="call-config-note">{t('routers.compactor.description')}</p>}
+        label={t('routers.compactor.enable')}
+        checked={enabled}
+        disabled={disabled}
+        onChange={setEnabled}
+        offNote={t('routers.compactor.offHint')}
+      />
 
       {enabled && (
         <>

@@ -744,6 +744,8 @@ describe('router show', () => {
     // ROUT-864: plain wording, off by default
     expect(out).toContain('Same model during tool use:');
     expect(out).toContain('off (every round is routed again)');
+    expect(out).toContain('Optimizers: ');
+    expect(out).toContain('off (no optimizer runs; change with router edit --optimizers)');
   });
 
   it('viewer without user:read: 403 on /api/users degrades to ids, exit 0 (ROUT-801)', async () => {
@@ -1142,7 +1144,7 @@ describe('router edit', () => {
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
-    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --keep-model-in-tool-loop or --candidate'));
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --keep-model-in-tool-loop, --optimizers / --no-optimizers or --candidate'));
   });
 
   it('sets and clears quotaPriority, and refuses both flags together (ROUT-573)', async () => {
@@ -1154,6 +1156,18 @@ describe('router edit', () => {
     expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ quotaPriority: false }));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--quota-priority', '--no-quota-priority'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+  });
+
+  it('turns the optimizers switch on and off, and refuses both flags together (ROUT-923)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--optimizers']);
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ optimizersEnabled: true }));
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--no-optimizers']);
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ optimizersEnabled: false }));
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--optimizers', '--no-optimizers'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
   });
 

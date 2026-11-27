@@ -2072,7 +2072,9 @@
         "saveFailed": "Fel vid sparande av optimerare",
         "previewFailed": "Fel vid körning av förhandsvisning",
         "noProfileAvailable": "Ingen optimerarprofil tillgänglig. Skapa en från profilsidan."
-      }
+      },
+      "enable": "Aktivera optimerare",
+      "offHint": "Av: ingen optimerare körs och förfrågningar skickas oförändrade. Sparad profil och steg behålls; slå på för att använda dem igen."
     },
     "token": {
       "newButton": "Ny token",

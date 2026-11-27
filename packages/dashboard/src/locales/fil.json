@@ -2072,7 +2072,9 @@
         "saveFailed": "Error sa pagsave ng mga optimizer",
         "previewFailed": "Error sa pagpatakbo ng preview",
         "noProfileAvailable": "Walang available na optimizer profile. Gumawa ng isa mula sa Profiles page."
-      }
+      },
+      "enable": "I-enable ang mga optimizer",
+      "offHint": "Naka-off: walang optimizer na tumatakbo at ipinapadala ang mga request nang hindi binabago. Nananatili ang naka-save na pipeline at profile; i-on para gamitin ulit."
     },
     "token": {
       "newButton": "Bagong Token",

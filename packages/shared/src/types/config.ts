@@ -1490,7 +1490,13 @@ export interface RouterConfig {
   securityProfileId?: string | null;
   /** @deprecated renamed to routingProfileId; migrated at startup. */
   profileId?: string;
-  /** Prompt/context optimizer pipeline. Presence activates the subsystem; step order = execution order */
+  /**
+   * Optimizers switch (ROUT-923). Only `true` runs the optimizer pipeline; absent or `false` = off,
+   * the saved optimizer configuration is kept untouched. Off by default: never set by a
+   * default, only by the operator or by the one-time migration of existing routers.
+   */
+  optimizersEnabled?: boolean;
+  /** Prompt/context optimizer pipeline. Runs only when `optimizersEnabled` is true; step order = execution order */
   optimizers?: OptimizerConfig;
   /** Per-attempt context compaction and context check. Absent = mode `never`, context check on. Kind `router` only. */
   compactor?: CompactorConfig;

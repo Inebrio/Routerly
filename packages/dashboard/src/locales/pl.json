@@ -2072,7 +2072,9 @@
         "saveFailed": "Błąd podczas zapisywania optymalizatorów",
         "previewFailed": "Błąd podczas uruchamiania podglądu",
         "noProfileAvailable": "Brak dostępnego profilu optymalizatora. Utwórz jeden ze strony Profili."
-      }
+      },
+      "enable": "Włącz optymalizatory",
+      "offHint": "Wyłączone: żaden optymalizator nie działa, żądania są wysyłane bez zmian. Zapisany profil i kroki są zachowane; włącz, aby ich znów użyć."
     },
     "token": {
       "newButton": "Nowy token",

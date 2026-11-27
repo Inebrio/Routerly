@@ -2072,7 +2072,9 @@
         "saveFailed": "Fout bij het opslaan van optimizers",
         "previewFailed": "Fout bij het uitvoeren van voorvertoning",
         "noProfileAvailable": "Geen optimizerprofiel beschikbaar. Maak een op de profielenpagina."
-      }
+      },
+      "enable": "Optimizers inschakelen",
+      "offHint": "Uit: er draait geen optimizer en verzoeken gaan ongewijzigd door. Het opgeslagen profiel en de stappen blijven bewaard; zet aan om ze weer te gebruiken."
     },
     "token": {
       "newButton": "Nieuw token",

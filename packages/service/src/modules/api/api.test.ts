@@ -15546,7 +15546,7 @@ describe('Optimizers API', () => {
     authAs(adminUser)
     const base = mockReadConfig.getMockImplementation()!
     mockReadConfig.mockImplementation(async (t: string) =>
-      t === 'routers' ? [{ id: 'pv', name: 'pv', models: [], optimizerProfileId: 'optimizer-safe', optimizers: { steps: [{ id: 'session-dedup', enabled: false }] } }] : base(t))
+      t === 'routers' ? [{ id: 'pv', name: 'pv', models: [], optimizersEnabled: true, optimizerProfileId: 'optimizer-safe', optimizers: { steps: [{ id: 'session-dedup', enabled: false }] } }] : base(t))
     const app = await buildApp()
     const res = await app.inject({
       method: 'POST', url: '/api/optimizers/preview',
@@ -15565,7 +15565,7 @@ describe('Optimizers API', () => {
     authAs(adminUser)
     const base = mockReadConfig.getMockImplementation()!
     mockReadConfig.mockImplementation(async (t: string) =>
-      t === 'routers' ? [{ id: 'pn', name: 'pn', models: [], optimizerProfileId: null, optimizers: { steps: [{ id: 'session-dedup', enabled: true }] } }] : base(t))
+      t === 'routers' ? [{ id: 'pn', name: 'pn', models: [], optimizersEnabled: true, optimizerProfileId: null, optimizers: { steps: [{ id: 'session-dedup', enabled: true }] } }] : base(t))
     const app = await buildApp()
     const res = await app.inject({
       method: 'POST', url: '/api/optimizers/preview',
@@ -15584,7 +15584,7 @@ describe('Optimizers API', () => {
     authAs(adminUser)
     const base = mockReadConfig.getMockImplementation()!
     mockReadConfig.mockImplementation(async (t: string) =>
-      t === 'routers' ? [{ id: 'pc', name: 'pc', models: [], optimizers: { steps: [{ id: 'session-dedup', enabled: false }] } }] : base(t))
+      t === 'routers' ? [{ id: 'pc', name: 'pc', models: [], optimizersEnabled: true, optimizers: { steps: [{ id: 'session-dedup', enabled: false }] } }] : base(t))
     const app = await buildApp()
     const call = (extra: object) => app.inject({
       method: 'POST', url: '/api/optimizers/preview',
@@ -15603,6 +15603,25 @@ describe('Optimizers API', () => {
     expect(saved.pipeline.kind).toBe('custom')
     expect(explicit.perStep.map(s => s.id)).toEqual(['session-dedup'])
     expect(noRouter.statusCode).toBe(400)
+  })
+
+  it('POST /api/optimizers/preview on a router with the optimizers switch off runs no step (ROUT-923)', async () => {
+    installFakeRegistry()
+    authAs(adminUser)
+    const base = mockReadConfig.getMockImplementation()!
+    mockReadConfig.mockImplementation(async (t: string) =>
+      t === 'routers' ? [{ id: 'poff', name: 'poff', models: [], optimizersEnabled: false, optimizers: { steps: [{ id: 'session-dedup', enabled: true }] } }] : base(t))
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'POST', url: '/api/optimizers/preview',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ routerId: 'poff', sampleMessages: [{ role: 'user', content: 'hello there' }] }),
+    })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    const body = res.json() as { perStep: unknown[]; pipeline: { kind: string } }
+    expect(body.perStep).toEqual([])
+    expect(body.pipeline.kind).toBe('disabled')
   })
 
   it('POST /api/optimizers/preview returns 400 for an empty sampleMessages', async () => {
@@ -16355,6 +16374,65 @@ describe('PUT /api/routers/:id — moderationFallback (ROUT-630)', () => {
   it('returns 403 without router:write', async () => {
     const res = await put({ moderationFallback: true }, { ...adminUser, id: 'viewer-id', roleId: 'viewer' })
     expect(res.statusCode).toBe(403)
+  })
+})
+
+describe('router optimizersEnabled switch (ROUT-923)', () => {
+  const call = async (method: 'POST' | 'PUT', payload: unknown, stored: Record<string, unknown> = {}) => {
+    setupAdminAuth()
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      if (t === 'routers') return method === 'PUT' ? [{ id: 'r1', name: 'R', tokens: [], members: [], models: [], policies: [], ...stored }] : []
+      return []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const res = await app.inject({ method, url: method === 'PUT' ? '/api/routers/r1' : '/api/routers', headers: { ...adminAuthHeaders(), 'content-type': 'application/json' }, payload: JSON.stringify(payload) })
+    await app.close()
+    return res
+  }
+
+  it('POST and PUT persist the boolean; the response always states it, false when absent', async () => {
+    const created = await call('POST', { name: 'Opt', optimizersEnabled: true })
+    expect(created.statusCode).toBe(201)
+    expect(created.json().optimizersEnabled).toBe(true)
+    expect((await call('POST', { name: 'Fresh' })).json().optimizersEnabled).toBe(false)
+    expect((await call('PUT', { name: 'R2', optimizersEnabled: true })).json().optimizersEnabled).toBe(true)
+  })
+
+  it('PUT without the field keeps the stored value, and a PUT of the flag alone keeps the saved optimizer config', async () => {
+    const stored = { optimizersEnabled: true, optimizers: { steps: [{ id: 'rtk', enabled: true }] } }
+    const res = await call('PUT', { name: 'R', models: [], optimizersEnabled: false }, stored)
+    expect(res.statusCode).toBe(200)
+    expect(res.json().optimizersEnabled).toBe(false)
+    expect(res.json().optimizers).toEqual({ steps: [{ id: 'rtk', enabled: true }] })
+    expect((await call('PUT', { name: 'R' }, stored)).json().optimizersEnabled).toBe(true)
+  })
+
+  it('rejects a non-boolean with 400 validation_failed on POST and PUT', async () => {
+    for (const m of ['POST', 'PUT'] as const) {
+      const res = await call(m, { name: 'X', optimizersEnabled: 'yes' })
+      expect(res.statusCode).toBe(400)
+      expect(res.json()).toEqual({ error: 'validation_failed', message: 'Invalid optimizersEnabled', fields: [{ path: 'optimizersEnabled', message: 'expected a boolean' }] })
+    }
+  })
+
+  it('returns 403 to a user without optimizers:manage, on POST and PUT', async () => {
+    const pwRole = { id: 'pw', name: 'PW', permissions: ['router:write'] }
+    const pwUser = { id: 'pw-id', email: 'pw@x.com', passwordHash: '$2b$12$h', roleId: 'pw', routerIds: [] }
+    for (const m of ['POST', 'PUT'] as const) {
+      mockVerifyToken.mockReturnValue({ sub: pwUser.id } as any)
+      mockReadConfig.mockImplementation(async (t: string) => (t === 'routers' ? [{ id: 'r1', name: 'R', tokens: [], members: [], models: [] }] : t === 'users' ? [pwUser] : t === 'roles' ? [pwRole] : []))
+      const app = await buildApp()
+      const res = await app.inject({
+        method: m, url: m === 'PUT' ? '/api/routers/r1' : '/api/routers',
+        headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+        payload: JSON.stringify({ name: 'X', models: [], optimizersEnabled: true }),
+      })
+      await app.close()
+      expect(res.statusCode).toBe(403)
+    }
   })
 })
 

@@ -17,6 +17,8 @@ import { apiRoutes } from './modules/api/api.js';
 import { metricsRoutes } from './modules/observability/metrics.js';
 import { initConfigDirs, readConfig, writeConfig, effectivePort } from './modules/config/loader.js';
 import { migrateRolePermissions } from './modules/config/migrate-role-permissions.js';
+import { runOnce } from './modules/config/run-once.js';
+import { migrateOptimizersEnabled } from './modules/routing/profiles/migrate-optimizers-enabled.js';
 import { migrateRouterStorage, migrateUsageToNdjson, reenableModules } from './modules/config/migrate.js';
 import { secureUsageFile } from './modules/config/usageNdjson.js';
 import { enforceStartupGuard } from './modules/config/permission-guard.js';
@@ -240,6 +242,14 @@ export async function startServer() {
   }
 
   const server = await buildServer();
+
+  // ROUT-923: the optimizers switch. Here and not in a module's migrate(): the kernel logs and
+  // continues on a failed module migration, and a failure must stop the boot, never serve with
+  // optimizers switched off by mistake. runOnce records only success, so a failed run is retried.
+  await runOnce('optimizers-enabled-rout-923', async () => {
+    const n = await migrateOptimizersEnabled();
+    if (n > 0) console.log(`[startup] optimizers: ${n} router(s) with optimizers running today switched on (routers.json backed up)`);
+  });
 
   if (isMcpStdio()) return;
 

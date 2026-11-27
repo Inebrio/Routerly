@@ -2072,7 +2072,9 @@
         "saveFailed": "Erro ao guardar otimizadores",
         "previewFailed": "Erro ao executar pré-visualização",
         "noProfileAvailable": "Nenhum perfil de otimizador disponível. Crie um na página Perfis."
-      }
+      },
+      "enable": "Ativar otimizadores",
+      "offHint": "Desligados: nenhum otimizador é executado e os pedidos seguem como estão. O perfil e os passos guardados são mantidos; ative novamente para os usar."
     },
     "token": {
       "newButton": "Novo Token",

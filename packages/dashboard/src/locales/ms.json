@@ -2072,7 +2072,9 @@
         "saveFailed": "Kesalahan menyimpan pengoptimal",
         "previewFailed": "Kesalahan menjalankan pratinjau",
         "noProfileAvailable": "Tidak ada profil pengoptimal yang tersedia. Buat satu dari halaman Profil."
-      }
+      },
+      "enable": "Dayakan pengoptimum",
+      "offHint": "Mati: tiada pengoptimum berjalan dan permintaan dihantar seperti sedia ada. Profil dan langkah yang disimpan dikekalkan; hidupkan semula untuk menggunakannya."
     },
     "token": {
       "newButton": "Token Baru",
