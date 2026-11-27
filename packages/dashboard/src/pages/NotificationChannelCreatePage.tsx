@@ -1,3 +1,4 @@
+import { TypePicker } from '../components/TypePicker';
 import React, { useEffect, useMemo, useState } from 'react';
 import { SubTabs } from '../components/SubTabs';
 import { useTranslation } from 'react-i18next';
@@ -137,21 +138,7 @@ export function NotificationChannelCreatePage() {
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginTop: 4 }}>{t('settings.notifications.create.pickerSubtitle')}</p>
         </div>
 
-        <div style={{ border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden', maxWidth: 500 }}>
-          {channelProviderMeta.map((p, i) => (
-            <button key={p.key} type="button"
-              onClick={() => selectProvider(p.key)}
-              style={{
-                display: 'flex', flexDirection: 'column', width: '100%',
-                padding: '12px 16px', background: 'none', border: 'none',
-                cursor: 'pointer', textAlign: 'left',
-                borderBottom: i < channelProviderMeta.length - 1 ? '1px solid var(--border)' : 'none',
-              }}>
-              <span style={{ fontSize: '0.875rem', fontWeight: 500, color: 'var(--text-primary)' }}>{p.label}</span>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{p.description}</span>
-            </button>
-          ))}
-        </div>
+        <TypePicker options={channelProviderMeta} onPick={key => selectProvider(key as typeof channelProviderMeta[number]['key'])} />
       </>
     );
   }

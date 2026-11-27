@@ -3,12 +3,14 @@ import { useTranslation, Trans } from 'react-i18next';
 import { Save, Plus, Trash2, ChevronDown, ChevronRight, ChevronUp, Globe, BarChart2, GitBranch, Activity, TrendingUp, Database, Webhook, Dog, Copy, Check, Shield, Lock, AlertTriangle, CheckCircle2, ShieldOff } from 'lucide-react';
 import { Outlet } from 'react-router-dom';
 import { SectionTabs } from '../components/SectionTabs';
-import { getSettings, updateSettings, getSystemInfo, checkForUpdates, triggerUpdate, getAvailableReleases, getIntegrations, createIntegration, updateIntegration, deleteIntegration, testIntegration, refreshCatalog, getCatalogStatus, probeRepo, getPermissionStatus, fixPermissions } from '../api';
+import { getSettings, updateSettings, getSystemInfo, checkForUpdates, triggerUpdate, getAvailableReleases, refreshCatalog, getCatalogStatus, probeRepo, getPermissionStatus, fixPermissions } from '../api';
 import { deleteTraceContent } from '../api';
-import { isValidUpdateChannel } from '@routerly/shared';
-import type { ApiError, Settings, SystemInfo, UpdateInfo, AvailableReleases, Integration, IntegrationTraces, IntegrationType, ProviderRepo, RepoStatus, UsageRetentionConfig, PermissionCheckStatus } from '../api';
+import { CATALOG_ERROR_CODES, isValidUpdateChannel } from '@routerly/shared';
+import type { CatalogErrorCause } from '@routerly/shared';
+import type { ApiError, Settings, SystemInfo, UpdateInfo, AvailableReleases, ProviderRepo, RepoStatus, UsageRetentionConfig, PermissionCheckStatus } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { SearchableSelect } from '../components/SearchableSelect';
+import { useFieldErrors } from '../hooks/useFieldErrors';
 import { writeToClipboard } from '../utils/clipboard';
 import { isCaptureMode } from '../utils/captureMode';
 import { SsoSettings } from '../components/SsoSettings';
@@ -121,7 +123,7 @@ export function SettingsGeneralTab() {
   const [copied, setCopied] = useState<string | null>(null);
   const [error, setError] = useState('');
   // Per-field messages from the error contract (`fields[].path`), shown under the field (ROUT-633).
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const { reset: resetFieldErrors, fromError, clear: clearFieldError, invalid, fieldError } = useFieldErrors();
 
   const canRead = can('settings:read');
 
@@ -164,7 +166,7 @@ export function SettingsGeneralTab() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
-    setFieldErrors({});
+    resetFieldErrors();
     setSaving(true);
     setSaved(false);
     try {
@@ -173,33 +175,18 @@ export function SettingsGeneralTab() {
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     } catch (e) {
-      const fields = (e as ApiError).fields ?? [];
-      setFieldErrors(Object.fromEntries(fields.map(f => [f.path, f.message])));
+      const paths = fromError(e);
       // Every message already sits under its field: the summary only points there instead of repeating it.
-      const allInline = fields.length > 0 && fields.every(f => GENERAL_FIELD_PATHS.includes(f.path));
+      const allInline = paths.length > 0 && paths.every(p => GENERAL_FIELD_PATHS.includes(p));
       setError(allInline ? t('settings.general.errors.checkFields') : e instanceof Error ? e.message : t('settings.general.errors.saveSettingsFailed'));
     } finally {
       setSaving(false);
     }
   }
 
-  /** Editing a field clears the server message attached to it (and to its sub-fields). */
-  function clearFieldError(path: string) {
-    setFieldErrors(prev => Object.fromEntries(Object.entries(prev).filter(([p]) => p !== path && !p.startsWith(`${path}.`))));
-  }
-
   function field<K extends keyof Settings>(key: K, value: Settings[K]) {
     clearFieldError(key);
     setForm((f: Partial<Settings>) => ({ ...f, [key]: value }));
-  }
-
-  /** aria wiring + message for a field the service rejected. */
-  function invalid(path: string) {
-    return fieldErrors[path] ? { 'aria-invalid': true as const, 'aria-describedby': `err-${path}` } : {};
-  }
-  function fieldError(path: string) {
-    const message = fieldErrors[path];
-    return message ? <div id={`err-${path}`} className="form-error" style={{ marginTop: 4 }}>{message}</div> : null;
   }
 
   /** Empty input clears that sub-field (omits it from `usageRetention`); a valid number sets it. */
@@ -433,575 +420,6 @@ export function SettingsGeneralTab() {
   );
 }
 
-// ── Integrations tab ─────────────────────────────────────────────────────────
-
-const INTEGRATION_ICONS: Record<IntegrationType, React.ElementType> = {
-  prometheus: BarChart2,
-  otel: GitBranch,
-  datadog: Dog,
-  grafana: TrendingUp,
-  influxdb: Database,
-  webhook: Webhook,
-};
-
-function useIntegrationTypes(): Array<{ type: IntegrationType; label: string; description: string; Icon: React.ElementType }> {
-  const { t } = useTranslation();
-  return (Object.keys(INTEGRATION_ICONS) as IntegrationType[]).map(type => ({
-    type,
-    label: t(`settings.integrations.types.${type}.label`),
-    description: t(`settings.integrations.types.${type}.description`),
-    Icon: INTEGRATION_ICONS[type],
-  }));
-}
-
-const _DATADOG_SITES = ['datadoghq.com', 'datadoghq.eu', 'us3.datadoghq.com', 'us5.datadoghq.com', 'ddog-gov.com'] as const;
-
-/** Convert Record<string, string> to "key: value\nkey: value" for textarea display */
-function headersToText(h?: Record<string, string>): string {
-  if (!h) return '';
-  return Object.entries(h).map(([k, v]) => `${k}: ${v}`).join('\n');
-}
-
-/** Parse "key: value" lines back to Record<string, string> */
-function textToHeaders(text: string): Record<string, string> {
-  const result: Record<string, string> = {};
-  for (const line of text.split('\n')) {
-    const idx = line.indexOf(':');
-    if (idx < 1) continue;
-    const k = line.slice(0, idx).trim();
-    const v = line.slice(idx + 1).trim();
-    if (k) result[k] = v;
-  }
-  return result;
-}
-
-/**
- * Trace export opt-in, offered only by the sinks that can carry a per-request
- * payload (OTLP spans, webhook JSON). Off by default: unlike the 60s metric push
- * this is one outbound request per proxied request.
- */
-function TraceExportFields({ form, onChange }: {
-  form: Record<string, unknown>;
-  onChange: (patch: Record<string, unknown>) => void;
-}) {
-  const { t } = useTranslation();
-  const traces = form.traces as IntegrationTraces | undefined;
-  const enabled = traces?.enabled === true;
-  const rate = traces?.sampleRate;
-
-  return (
-    <div className="form-group">
-      <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
-        <input type="checkbox" checked={enabled} style={{ accentColor: 'var(--primary)' }}
-          onChange={e => onChange({ traces: { enabled: e.target.checked, ...(rate != null ? { sampleRate: rate } : {}) } })} />
-        <span className="form-label" style={{ margin: 0 }}>{t('settings.integrations.traces.label')}</span>
-      </label>
-      <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
-        {t('settings.integrations.traces.description')}
-      </p>
-      {enabled && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8 }}>
-          <label className="form-label" style={{ margin: 0 }}>{t('settings.integrations.traces.sampleRateLabel')}</label>
-          <input className="form-input" type="number" min={0} max={1} step={0.05} style={{ width: 100 }}
-            value={rate ?? 1}
-            onChange={e => {
-              // An emptied field reads as "no sampling", the default, not as "export nothing".
-              const value = e.target.value === '' ? 1 : Number(e.target.value);
-              const clamped = Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 1;
-              onChange({ traces: { enabled: true, sampleRate: clamped } });
-            }} />
-          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('settings.integrations.traces.sampleRateHint')}</span>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function IntegrationIcon({ type, size = 14 }: { type: IntegrationType; size?: number }) {
-  const Icon: React.ElementType = INTEGRATION_ICONS[type] ?? Activity;
-  return <Icon size={size} />;
-}
-
-function integrationFormFields(
-  type: IntegrationType,
-  form: Record<string, unknown>,
-  onChange: (patch: Record<string, unknown>) => void,
-  t: (key: string) => string,
-): React.ReactNode {
-  const f = (key: string) => `settings.integrations.fields.${key}`;
-  switch (type) {
-    case 'prometheus':
-      return (
-        <div className="form-group">
-          <label className="form-label">{t(f('prometheus.bearerToken'))} <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{t('settings.integrations.optional')}</span></label>
-          <input className="form-input" type="password"
-            placeholder={t(f('prometheus.placeholder'))}
-            value={(form.authToken as string) ?? ''}
-            onChange={e => onChange({ authToken: e.target.value || undefined })} />
-          <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
-            <Trans i18nKey={f('prometheus.description')} components={{ code: <code /> }} />
-          </p>
-        </div>
-      );
-    case 'otel':
-      return (
-        <>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 120px', gap: 12 }}>
-            <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">{t(f('otel.endpoint'))}</label>
-              <input className="form-input" type="url"
-                placeholder="http://otel-collector:4318"
-                value={(form.endpoint as string) ?? ''}
-                onChange={e => onChange({ endpoint: e.target.value })}
-                required />
-              <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
-                <Trans i18nKey={f('otel.description')} components={{ code: <code /> }} />
-              </p>
-            </div>
-            <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">{t(f('otel.protocol'))}</label>
-              <SearchableSelect
-                options={[{ value: 'http', label: 'HTTP' }, { value: 'grpc', label: 'gRPC' }]}
-                value={(form.protocol as string) ?? 'http'}
-                onChange={v => onChange({ protocol: v })}
-              />
-            </div>
-          </div>
-          <div className="form-group">
-            <label className="form-label">{t(f('otel.headers'))} <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{t('settings.integrations.headersHint')}</span></label>
-            <textarea className="form-input" rows={3}
-              placeholder={'Authorization: Bearer token\nX-Custom: value'}
-              value={headersToText(form.headers as Record<string, string> | undefined)}
-              onChange={e => onChange({ headers: Object.keys(textToHeaders(e.target.value)).length ? textToHeaders(e.target.value) : undefined })}
-              style={{ resize: 'vertical', fontFamily: 'monospace', fontSize: '0.8rem' }} />
-          </div>
-          <TraceExportFields form={form} onChange={onChange} />
-        </>
-      );
-    case 'datadog':
-      return (
-        <>
-          <div className="form-group">
-            <label className="form-label">{t(f('datadog.apiKey'))}</label>
-            <input className="form-input" type="password"
-              placeholder={t(f('datadog.placeholder'))}
-              value={(form.apiKey as string) ?? ''}
-              onChange={e => onChange({ apiKey: e.target.value })}
-              required />
-            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
-              <Trans i18nKey={f('datadog.description')} components={{ strong: <strong /> }} />
-            </p>
-          </div>
-          <div className="form-group">
-            <label className="form-label">{t(f('datadog.site'))}</label>
-            <SearchableSelect
-              options={[
-                { value: 'datadoghq.com', label: 'datadoghq.com - US1' },
-                { value: 'us3.datadoghq.com', label: 'us3.datadoghq.com - US3' },
-                { value: 'us5.datadoghq.com', label: 'us5.datadoghq.com - US5' },
-                { value: 'datadoghq.eu', label: 'datadoghq.eu - EU' },
-                { value: 'ddog-gov.com', label: 'ddog-gov.com - US1-FED' },
-              ]}
-              value={(form.site as string) ?? 'datadoghq.com'}
-              onChange={v => onChange({ site: v })}
-            />
-          </div>
-        </>
-      );
-    case 'grafana':
-      return (
-        <>
-          <div className="form-group">
-            <label className="form-label">{t(f('grafana.remoteWriteUrl'))}</label>
-            <input className="form-input" type="url"
-              placeholder="https://prometheus-prod-01.grafana.net/api/prom/push"
-              value={(form.url as string) ?? ''}
-              onChange={e => onChange({ url: e.target.value })}
-              required />
-            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
-              <Trans i18nKey={f('grafana.description')} components={{ strong: <strong /> }} />
-            </p>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-            <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">{t(f('grafana.username'))}</label>
-              <input className="form-input"
-                placeholder="123456"
-                value={(form.username as string) ?? ''}
-                onChange={e => onChange({ username: e.target.value })}
-                required />
-              <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
-                {t(f('grafana.usernameHint'))}
-              </p>
-            </div>
-            <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">{t(f('grafana.apiKey'))}</label>
-              <input className="form-input" type="password"
-                placeholder="glc_eyJ..."
-                value={(form.apiKey as string) ?? ''}
-                onChange={e => onChange({ apiKey: e.target.value })}
-                required />
-              <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
-                <Trans i18nKey={f('grafana.apiKeyHint')} components={{ strong: <strong /> }} />
-              </p>
-            </div>
-          </div>
-        </>
-      );
-    case 'influxdb':
-      return (
-        <>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-            <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">{t(f('influxdb.url'))}</label>
-              <input className="form-input" type="url"
-                placeholder="http://localhost:8086"
-                value={(form.url as string) ?? ''}
-                onChange={e => onChange({ url: e.target.value })}
-                required />
-              <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
-                <Trans i18nKey={f('influxdb.urlHint')} components={{ code: <code /> }} />
-              </p>
-            </div>
-            <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">{t(f('influxdb.token'))}</label>
-              <input className="form-input" type="password"
-                placeholder={t(f('influxdb.tokenPlaceholder'))}
-                value={(form.token as string) ?? ''}
-                onChange={e => onChange({ token: e.target.value })}
-                required />
-              <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
-                <Trans i18nKey={f('influxdb.tokenHint')} components={{ strong: <strong /> }} />
-              </p>
-            </div>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-            <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">{t(f('influxdb.org'))}</label>
-              <input className="form-input"
-                placeholder="my-org"
-                value={(form.org as string) ?? ''}
-                onChange={e => onChange({ org: e.target.value })}
-                required />
-            </div>
-            <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">{t(f('influxdb.bucket'))}</label>
-              <input className="form-input"
-                placeholder="metrics"
-                value={(form.bucket as string) ?? ''}
-                onChange={e => onChange({ bucket: e.target.value })}
-                required />
-            </div>
-          </div>
-        </>
-      );
-    case 'webhook':
-      return (
-        <>
-          <div className="form-group">
-            <label className="form-label">{t(f('webhook.url'))}</label>
-            <input className="form-input" type="url"
-              placeholder="https://example.com/metrics-webhook"
-              value={(form.url as string) ?? ''}
-              onChange={e => onChange({ url: e.target.value })}
-              required />
-          </div>
-          <div className="form-group">
-            <label className="form-label">{t(f('webhook.secret'))} <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{t(f('webhook.secretHint'))}</span></label>
-            <input className="form-input" type="password"
-              value={(form.secret as string) ?? ''}
-              onChange={e => onChange({ secret: e.target.value || undefined })} />
-          </div>
-          <div className="form-group">
-            <label className="form-label">{t(f('webhook.headers'))} <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{t('settings.integrations.headersHint')}</span></label>
-            <textarea className="form-input" rows={3}
-              placeholder={'Authorization: Bearer token\nX-Custom: value'}
-              value={headersToText(form.headers as Record<string, string> | undefined)}
-              onChange={e => onChange({ headers: Object.keys(textToHeaders(e.target.value)).length ? textToHeaders(e.target.value) : undefined })}
-              style={{ resize: 'vertical', fontFamily: 'monospace', fontSize: '0.8rem' }} />
-          </div>
-          <TraceExportFields form={form} onChange={onChange} />
-        </>
-      );
-  }
-}
-
-export function SettingsIntegrationsTab() {
-  const { t } = useTranslation();
-  const { can } = useAuth();
-  const integrationTypes = useIntegrationTypes();
-  const [integrations, setIntegrations] = useState<Integration[]>([]);
-  const [loading, setLoading]           = useState(true);
-  const [error, setError]               = useState('');
-  const [addOpen, setAddOpen]           = useState(false);
-  const [collapsed, setCollapsed]       = useState<Record<string, boolean>>({});
-  const [forms, setForms]               = useState<Record<string, Record<string, unknown>>>({});
-  const [saving, setSaving]             = useState<Record<string, boolean>>({});
-  const [testResults, setTestResults]   = useState<Record<string, { ok: boolean; message: string } | 'testing'>>({});
-  const [pendingDelete, setPendingDelete] = useState<string | null>(null);
-  const addRef = useRef<HTMLDivElement>(null);
-
-  // GET /api/integrations requires settings:write.
-  const canList = can('settings:write');
-
-  useEffect(() => {
-    if (!canList) { setLoading(false); return; }
-    getIntegrations()
-      .then(setIntegrations)
-      .catch(e => setError(e instanceof Error ? e.message : t('settings.integrations.errors.loadFailed')))
-      .finally(() => setLoading(false));
-  }, []);
-
-  useEffect(() => {
-    function onOutside(e: MouseEvent) {
-      if (addRef.current && !addRef.current.contains(e.target as Node)) setAddOpen(false);
-    }
-    document.addEventListener('mousedown', onOutside);
-    return () => document.removeEventListener('mousedown', onOutside);
-  }, []);
-
-  function handleAdd(type: IntegrationType) {
-    setAddOpen(false);
-    const id = `draft_${Date.now()}`;
-    const defaults: Record<IntegrationType, Record<string, unknown>> = {
-      prometheus: { type: 'prometheus', enabled: true },
-      otel:       { type: 'otel',       enabled: true, endpoint: '', protocol: 'http' },
-      datadog:    { type: 'datadog',    enabled: true, apiKey: '', site: 'datadoghq.com' },
-      grafana:    { type: 'grafana',    enabled: true, url: '', username: '', apiKey: '' },
-      influxdb:   { type: 'influxdb',   enabled: true, url: '', token: '', org: '', bucket: '' },
-      webhook:    { type: 'webhook',    enabled: true, url: '' },
-    };
-    const draft = { id, ...defaults[type] } as Integration;
-    setIntegrations(prev => [...prev, draft]);
-    setForms(f => ({ ...f, [id]: { ...draft } }));
-    setCollapsed(c => ({ ...c, [id]: false }));
-  }
-
-  async function handleToggleEnabled(integration: Integration) {
-    try {
-      const updated = await updateIntegration(integration.id, { enabled: !integration.enabled });
-      setIntegrations(prev => prev.map(i => i.id === updated.id ? updated : i));
-    } catch (e) {
-      setError(e instanceof Error ? e.message : t('settings.integrations.errors.updateFailed'));
-    }
-  }
-
-  async function handleSave(id: string) {
-    setSaving(s => ({ ...s, [id]: true }));
-    try {
-      /* v8 ignore next */
-      const data = forms[id] ?? {};
-      if (id.startsWith('draft_')) {
-        const created = await createIntegration(data);
-        setIntegrations(prev => prev.map(i => i.id === id ? created : i));
-        setForms(f => { const n = { ...f }; delete n[id]; return n; });
-        setCollapsed(c => { const n = { ...c }; delete n[id]; n[created.id] = true; return n; });
-      } else {
-        const updated = await updateIntegration(id, data);
-        setIntegrations(prev => prev.map(i => i.id === updated.id ? updated : i));
-        setCollapsed(c => ({ ...c, [id]: true }));
-      }
-    } catch (e) {
-      setError(e instanceof Error ? e.message : t('settings.integrations.errors.saveFailed'));
-    } finally {
-      setSaving(s => ({ ...s, [id]: false }));
-    }
-  }
-
-  function handleCancel(id: string) {
-    if (id.startsWith('draft_')) {
-      setIntegrations(prev => prev.filter(i => i.id !== id));
-      setForms(f => { const n = { ...f }; delete n[id]; return n; });
-    } else {
-      setCollapsed(c => ({ ...c, [id]: true }));
-    }
-  }
-
-  async function handleTest(id: string) {
-    setTestResults(r => ({ ...r, [id]: 'testing' }));
-    try {
-      const result = await testIntegration(id);
-      setTestResults(r => ({ ...r, [id]: result }));
-    } catch (e) {
-      setTestResults(r => ({ ...r, [id]: { ok: false, message: e instanceof Error ? e.message : String(e) } }));
-    }
-  }
-
-  async function handleDelete(id: string) {
-    setPendingDelete(null);
-    if (id.startsWith('draft_')) {
-      setIntegrations(prev => prev.filter(i => i.id !== id));
-      setForms(f => { const n = { ...f }; delete n[id]; return n; });
-      return;
-    }
-    try {
-      await deleteIntegration(id);
-      setIntegrations(prev => prev.filter(i => i.id !== id));
-      setForms(f => { const n = { ...f }; delete n[id]; return n; });
-      setTestResults(r => { const n = { ...r }; delete n[id]; return n; });
-    } catch (e) {
-      setError(e instanceof Error ? e.message : t('settings.integrations.errors.deleteFailed'));
-    }
-  }
-
-  function patchForm(id: string, patch: Record<string, unknown>) {
-    /* v8 ignore next */
-    setForms(f => ({ ...f, [id]: { ...(f[id] ?? {}), ...patch } }));
-  }
-
-  if (!canList) return <div className="empty-state"><ShieldOff size={40} /><p>{t('settings.integrations.noPermission')}</p></div>;
-  if (loading) return <div className="loading-center"><div className="spinner" /></div>;
-
-  const cardHeaderStyle: React.CSSProperties = {
-    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-    padding: '10px 14px', background: 'var(--bg-elevated)', borderBottom: '1px solid var(--border)',
-  };
-
-  return (
-    <div style={{ maxWidth: 600 }}>
-      {error && <div className="form-error" style={{ marginBottom: 16 }}>{error}</div>}
-
-      {integrations.length === 0 && !error && (
-        <div style={{ padding: '40px 0 24px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.875rem' }}>
-          {t('settings.integrations.empty')}
-        </div>
-      )}
-
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: integrations.length > 0 ? 16 : 0 }}>
-        {integrations.map(integration => {
-          const meta = integrationTypes.find(it => it.type === integration.type);
-          const isEditing = collapsed[integration.id] === false;
-          const form = forms[integration.id] ?? { ...integration };
-          const testResult = testResults[integration.id];
-          const isSaving = saving[integration.id] ?? false;
-
-          return (
-            <div key={integration.id} style={{ border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden' }}>
-              {/* Card header */}
-              <div style={cardHeaderStyle}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1, minWidth: 0 }}>
-                  <button type="button"
-                    onClick={() => {
-                      if (!isEditing) setForms(f => ({ ...f, [integration.id]: { ...integration } }));
-                      setCollapsed(c => ({ ...c, [integration.id]: isEditing }));
-                    }}
-                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 2, display: 'flex', flexShrink: 0 }}>
-                    {isEditing ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-                  </button>
-                  <span style={{ color: 'var(--accent)', flexShrink: 0, display: 'flex' }}>
-                    <IntegrationIcon type={integration.type} size={14} />
-                  </span>
-                  <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', flexShrink: 0 }}>{meta?.label}</span>
-                  <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontFamily: 'monospace', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {integration.id}
-                  </span>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-                  {/* Enabled toggle */}
-                  <label style={{ display: 'flex', alignItems: 'center', gap: 5, cursor: 'pointer', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                    <input type="checkbox" checked={integration.enabled}
-                      onChange={() => handleToggleEnabled(integration)}
-                      style={{ width: 14, height: 14, cursor: 'pointer' }} />
-                    {t('settings.integrations.enabled')}
-                  </label>
-                  {/* Test button */}
-                  <button type="button" className="btn btn-secondary"
-                    style={{ fontSize: '0.75rem', padding: '3px 10px', whiteSpace: 'nowrap' }}
-                    disabled={testResult === 'testing'}
-                    onClick={() => handleTest(integration.id)}>
-                    {testResult === 'testing'
-                      ? <><div className="spinner" style={{ width: 10, height: 10 }} /> {t('settings.integrations.testing')}</>
-                      : t('settings.integrations.test')}
-                  </button>
-                  {/* Delete */}
-                  {pendingDelete === integration.id ? (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('settings.integrations.removeConfirm')}</span>
-                      <button type="button" onClick={() => handleDelete(integration.id)}
-                        style={{ fontSize: '0.75rem', padding: '2px 8px', borderRadius: 4, border: '1px solid rgba(239,68,68,0.45)', background: 'rgba(239,68,68,0.1)', color: 'rgb(239,68,68)', cursor: 'pointer' }}>
-                        {t('settings.integrations.remove')}
-                      </button>
-                      <button type="button" onClick={() => setPendingDelete(null)}
-                        style={{ fontSize: '0.75rem', padding: '2px 8px', borderRadius: 4, border: '1px solid var(--border)', background: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
-                        {t('settings.integrations.cancel')}
-                      </button>
-                    </div>
-                  ) : (
-                    <button type="button" onClick={() => setPendingDelete(integration.id)} title={t('settings.integrations.removeTooltip')}
-                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 4, display: 'flex', alignItems: 'center' }}>
-                      <Trash2 size={14} />
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {/* Test result inline badge */}
-              {testResult && testResult !== 'testing' && (
-                <div style={{
-                  padding: '6px 14px', fontSize: '0.8rem',
-                  background: testResult.ok ? 'rgba(34,197,94,0.08)' : 'rgba(239,68,68,0.08)',
-                  borderBottom: `1px solid ${testResult.ok ? 'rgba(34,197,94,0.2)' : 'rgba(239,68,68,0.2)'}`,
-                  color: testResult.ok ? '#22c55e' : '#ef4444',
-                }}>
-                  {testResult.ok ? '✓ ' : '✕ '}{testResult.message}
-                </div>
-              )}
-
-              {/* Expanded form */}
-              {isEditing && (
-                <div style={{ padding: 16 }}>
-                  {integrationFormFields(integration.type, form, patch => patchForm(integration.id, patch), t)}
-                  <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
-                    <button type="button" className="btn btn-primary" disabled={isSaving}
-                      style={{ fontSize: '0.83rem' }}
-                      onClick={() => handleSave(integration.id)}>
-                      {isSaving ? <><div className="spinner" style={{ width: 12, height: 12 }} /> {t('settings.integrations.saving')}</> : <><Save size={13} /> {t('settings.integrations.save')}</>}
-                    </button>
-                    <button type="button" className="btn btn-secondary" disabled={isSaving}
-                      style={{ fontSize: '0.83rem' }}
-                      onClick={() => handleCancel(integration.id)}>
-                      {t('settings.integrations.cancel')}
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Add integration dropdown */}
-      {can('settings:write') && <div ref={addRef} style={{ position: 'relative', display: 'inline-block' }}>
-        <button type="button" className="btn btn-secondary"
-          style={{ display: 'flex', alignItems: 'center', gap: 6 }}
-          onClick={() => setAddOpen(o => !o)}>
-          <Plus size={14} /> {t('settings.integrations.addButton')}
-        </button>
-        {addOpen && (
-          <div style={{
-            position: 'absolute', top: '100%', left: 0, marginTop: 6,
-            background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 8,
-            boxShadow: '0 8px 24px rgba(0,0,0,0.35)', minWidth: 260, zIndex: 100, overflow: 'hidden',
-          }}>
-            {integrationTypes.map((it, i) => (
-              <button key={it.type} type="button" onClick={() => handleAdd(it.type)}
-                style={{
-                  display: 'flex', alignItems: 'center', gap: 8, width: '100%',
-                  padding: '10px 14px', background: 'none', border: 'none',
-                  cursor: 'pointer', textAlign: 'left',
-                  borderBottom: i < integrationTypes.length - 1 ? '1px solid var(--border)' : 'none',
-                }}>
-                <it.Icon size={13} style={{ color: 'var(--accent)' }} />
-                <span style={{ fontSize: '0.875rem', fontWeight: 500, color: 'var(--text-primary)' }}>{it.label}</span>
-              </button>
-            ))}
-          </div>
-        )}
-      </div>}
-    </div>
-  );
-}
-
 // ── Catalog tab ──────────────────────────────────────────────────────────────
 
 const DEFAULT_REPO_URL = 'https://raw.githubusercontent.com/Inebrio/Routerly-Providers/main/';
@@ -1026,6 +444,16 @@ export function SettingsCatalogTab() {
   const [editEnabled, setEditEnabled] = useState(true);
   const [editError, setEditError] = useState('');
   const [confirmRemoveIdx, setConfirmRemoveIdx] = useState<number | null>(null);
+
+  // Causes are translated by code; the English text of the server is for logs and the CLI only.
+  const causesText = (causes?: CatalogErrorCause[]) => {
+    if (!causes?.length) return t('settings.catalog.errors.unreachable');
+    return causes
+      .map(c => (CATALOG_ERROR_CODES as readonly string[]).includes(c.code)
+        ? t(`settings.catalog.causes.${c.code}`, { file: c.file, status: c.status, version: c.version })
+        : t('settings.catalog.errors.unreachable'))
+      .join('; ');
+  };
 
   useEffect(() => {
     if (!canRead) { setLoading(false); return; }
@@ -1065,7 +493,7 @@ export function SettingsCatalogTab() {
     try {
       const probe = await probeRepo(url);
       if (!probe.ok) {
-        setAddError(probe.error ?? t('settings.catalog.errors.unreachable'));
+        setAddError(causesText(probe.errorCauses));
         return;
       }
     } catch {
@@ -1228,7 +656,7 @@ export function SettingsCatalogTab() {
                   </label>
                   <div style={{ display: 'flex', gap: 8 }}>
                     <button type="submit" className="btn btn-primary" style={{ fontSize: '0.8rem', padding: '4px 14px' }}>{t('settings.integrations.save')}</button>
-                    <button type="button" className="btn btn-secondary" style={{ fontSize: '0.8rem', padding: '4px 14px' }} onClick={() => setEditIdx(null)}>{t('settings.integrations.cancel')}</button>
+                    <button type="button" className="btn btn-secondary" style={{ fontSize: '0.8rem', padding: '4px 14px' }} onClick={() => setEditIdx(null)}>{t('common.cancel')}</button>
                   </div>
                 </form>
               ) : (
@@ -1254,8 +682,7 @@ export function SettingsCatalogTab() {
                   {/* Last checked */}
                   <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{fmtDate(st?.lastChecked ?? null)}</span>
                   {/* Status */}
-                  <span style={{ fontSize: '0.75rem', color: st?.error ? '#ef4444' : repo.enabled ? '#22c55e' : 'var(--text-muted)' }}
-                    title={st?.error ?? ''}>
+                  <span style={{ fontSize: '0.75rem', color: st?.error ? '#ef4444' : repo.enabled ? '#22c55e' : 'var(--text-muted)' }}>
                     {st?.error ? t('settings.catalog.status.error') : repo.enabled ? t('settings.catalog.status.active') : t('settings.catalog.status.disabled')}
                   </span>
                   {/* Actions */}
@@ -1266,6 +693,11 @@ export function SettingsCatalogTab() {
                       <Trash2 size={14} />
                     </button>
                   </div>
+                </div>
+              )}
+              {editIdx !== idx && st?.error && (
+                <div style={{ padding: '0 14px 8px 52px', fontSize: '0.72rem', color: 'var(--danger)' }}>
+                  {causesText(st.errorCauses)}
                 </div>
               )}
               {editIdx !== idx && st?.totalModels !== undefined && (
@@ -1841,7 +1273,6 @@ const TABS = [
   { path: 'security',      labelKey: 'settings.tabs.security' },
   { path: 'notifications', labelKey: 'settings.tabs.notifications' },
   { path: 'integrations',  labelKey: 'settings.tabs.integrations' },
-  { path: 'mcp-servers',   labelKey: 'settings.tabs.mcpServers' },
   { path: 'catalog',       labelKey: 'settings.tabs.catalog' },
   { path: 'users',         labelKey: 'settings.tabs.users' },
   { path: 'roles',         labelKey: 'settings.tabs.roles' },

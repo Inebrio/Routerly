@@ -11,7 +11,7 @@ For a window key such as `unified-5h`, the first valid source answers:
 3. `declared`: a reading the operator typed in (`quota.declared[]`). Valid until its `resetsAt` or `declaredAt + ttlSec` (default 24 h).
 4. `measured`: Routerly's own usage records (the estimate used before this feature). Always available.
 
-A source that has a value that is no longer valid is skipped and the answer is marked `stale`. Absent sources are skipped silently (`stale` false). Every limit snapshot of a limit with a `providerWindow` carries `quotaSource` (`header | declared | measured`) and `stale`; the `budget-remaining` routing trace reports them as `quota_source` and `stale` for the tightest limit of each candidate.
+A source that has a value that is no longer valid is skipped and the answer is marked `stale`. Absent sources are skipped silently (`stale` false). Every limit snapshot of a limit with a `providerWindow` carries `quotaSource` (`header | declared | measured`) and `stale`; the `budget-remaining` routing trace reports them as `quota_source` and `stale` in the `detail` of each candidate's entry (the tightest limit), and so does [`window-pacing`](../concepts/routing.md#window-pacing) for its tightest window; the dashboard shows them in the call's detail in Usage.
 
 ## `ProviderQuotaSource` (reading the windows)
 
@@ -21,7 +21,7 @@ Read it:
 - API `GET /api/connections/{id}/quota` (`connections:read`) returns `{ windows: [...] }`, one entry per window with the fields above plus `stale`. The `measured` entries come from the limits with a `providerWindow` of the connection's models (first limit per window).
 - CLI `routerly connections quota <connection> [--json]`.
 - Dashboard: connection form, "Current readings" under the quota sources (saved connections only).
-- Policies in code: `getConnectionQuotaWindows(connectionId)` in `modules/budget`.
+- Policies in code: `getConnectionQuotaWindows(connectionId)` in `modules/budget`. Consumer: the [`quota-reserve`](../concepts/routing.md#quota-reserve) policy, which counts only windows of kind session, daily, weekly and monthly as quota (not the `rolling` rate-limit ones).
 
 ## Configuration (per connection)
 
@@ -37,6 +37,8 @@ Read it:
   ]
 }
 ```
+
+`freeWindow` (optional) names the window that is this connection's free allowance, read by the `quota-first` routing policy (see [Routing](../concepts/routing.md#quota-first)). Example: `"freeWindow": "requests"`. Without it the policy treats the connection as having no free quota.
 
 No source performs an extra call to the provider, so there is no read cache or read frequency to configure; `headerMaxAgeSec` and `ttlSec` bound how old a value may be. Credentials are never read from anywhere but the connection, and no header that carries a credential is kept.
 

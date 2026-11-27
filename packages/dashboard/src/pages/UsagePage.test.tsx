@@ -16,7 +16,9 @@ vi.mock('../api', () => ({
 }));
 
 let mockCan = true;
-vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: () => mockCan }) }));
+// `mockDenied`: permissions refused even when `mockCan` grants the rest.
+let mockDenied: string[] = [];
+vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: (p: string) => mockCan && !mockDenied.includes(p) }) }));
 
 // Mock DateRangePicker and MultiSelect to avoid complex UI
 vi.mock('../components/DateRangePicker', () => ({
@@ -1469,6 +1471,7 @@ const SAVINGS = {
 };
 
 describe('UsagePage — type filters follow the traffic (T210)', () => {
+  afterEach(() => { mockDenied = []; });
   it('offers only the callers and types the window holds', async () => {
     vi.mocked(getUsage).mockResolvedValue({
       ...makeStats(),
@@ -1497,6 +1500,7 @@ describe('UsagePage — type filters follow the traffic (T210)', () => {
   });
 
   it('keeps a one-value filter on screen while it is the active one', async () => {
+    mockDenied = ['mcpgw:read']; // with it the Caller group always offers MCP (ROUT-588)
     vi.mocked(getUsage).mockResolvedValue({
       ...makeStats(),
       byCallType: { completion: 10 },
@@ -1514,11 +1518,23 @@ describe('UsagePage — type filters follow the traffic (T210)', () => {
   });
 
   it('survives a service that ships no counts', async () => {
+    mockDenied = ['mcpgw:read']; // with it the Caller group always offers MCP (ROUT-588)
     vi.mocked(getUsage).mockResolvedValue({ ...makeStats(), byCallType: undefined, byRequestType: undefined } as never);
     renderPage();
     await waitFor(() => expect(screen.getByText('Total Calls')).toBeTruthy());
     expect(screen.queryByText('Caller')).toBeNull();
     expect(screen.queryByText('Type')).toBeNull();
+  });
+});
+
+describe('UsagePage — MCP filter (ROUT-588)', () => {
+  it('shows no model-call totals, only the note and the calls list', async () => {
+    vi.mocked(getUsage).mockResolvedValue(makeStats());
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: 'MCP' }));
+    expect(await screen.findByText(/MCP calls have no tokens or cost/)).toBeInTheDocument();
+    expect(screen.queryByText('Total Calls')).toBeNull();
+    expect(screen.queryByText('Total Cost')).toBeNull();
   });
 });
 

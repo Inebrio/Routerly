@@ -26,7 +26,7 @@ const mockUseAuth = vi.mocked(useAuth);
 const setRouter = vi.fn();
 
 const base = { id: 'r1', name: 'Test', kind: 'router', models: [{ modelId: 'openai/gpt-4o' }] };
-const withCfg = { ...base, callConfig: { enabled: true, tiers: { low: { effort: 'low' }, medium: { effort: 'medium' }, high: { effort: 'high' } } } };
+const withCfg = { ...base, callConfig: { enabled: true, policies: [{ type: 'tokens', enabled: true }], tiers: { low: { effort: 'low' }, medium: { effort: 'medium' }, high: { effort: 'high' } } } };
 
 function renderTab(router: Record<string, unknown>) {
   function Wrapper() { return <Outlet context={{ router, setRouter }} />; }
@@ -49,22 +49,21 @@ beforeEach(() => {
 });
 
 describe('RouterCallConfigTab (ROUT-841)', () => {
-  it('explains the feature first: not a routing policy, not automatic', () => {
+  it('explains the feature in one sentence and starts disabled, with no policy on (ROUT-306)', () => {
     renderTab(base);
-    const intro = screen.getByTestId('call-config-intro');
-    expect(intro).toHaveTextContent(/not a routing policy/i);
-    expect(intro).toHaveTextContent(/not automatic/i);
-    expect(intro).toHaveTextContent(/off by default/i);
+    expect(screen.getByTestId('call-config-intro')).toHaveTextContent(/decides HOW the chosen model is called/i);
+    expect(screen.getByRole('switch', { name: /enable call configuration/i })).not.toBeChecked();
+    expect(screen.queryByTestId('call-config-policies')).toBeNull();
   });
 
   it('save sends callConfig only when changed, with identity fields', async () => {
     renderTab(withCfg);
     const save = screen.getByRole('button', { name: /save call settings/i });
     expect(save).toBeDisabled();
-    fireEvent.click(screen.getByRole('switch', { name: 'Apply Verbosity' }));
+    fireEvent.click(screen.getByRole('switch', { name: /^Apply Verbosity/ }));
     await userEvent.click(save);
     await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
-    expect(mockUpdate).toHaveBeenCalledWith('r1', { name: 'Test', models: base.models, callConfig: { enabled: true, tiers: { low: { effort: 'low', verbosity: 'low' }, medium: { effort: 'medium', verbosity: 'medium' }, high: { effort: 'high', verbosity: 'high' } } } });
+    expect(mockUpdate).toHaveBeenCalledWith('r1', { name: 'Test', models: base.models, callConfig: { enabled: true, policies: [{ type: 'tokens', enabled: true }], tiers: { low: { effort: 'low', verbosity: 'low' }, medium: { effort: 'medium', verbosity: 'medium' }, high: { effort: 'high', verbosity: 'high' } } } });
     expect(setRouter).toHaveBeenCalled();
   });
 
@@ -77,12 +76,21 @@ describe('RouterCallConfigTab (ROUT-841)', () => {
   });
 
   it('a config with per-level values saved before shows the notice and can be made automatic, then saved', async () => {
-    renderTab({ ...base, callConfig: { enabled: true, tiers: { low: { effort: 'high' }, high: { effort: 'high' } } } });
+    renderTab({ ...base, callConfig: { enabled: true, policies: [], tiers: { low: { effort: 'high' }, high: { effort: 'high' } } } });
     expect(screen.getByTestId('call-config-custom')).toHaveTextContent('Effort');
     fireEvent.click(screen.getByRole('button', { name: 'Make automatic' }));
     expect(screen.queryByTestId('call-config-custom')).not.toBeInTheDocument();
-    expect(screen.getByRole('switch', { name: 'Apply Effort' })).toBeChecked();
+    expect(screen.getByRole('switch', { name: /^Apply Effort/ })).toBeChecked();
     expect(screen.getByRole('button', { name: /save call settings/i })).not.toBeDisabled();
+  });
+
+  it('a router file edited by hand (on, no policies): one change saves the policies explicitly, all off, and the save is accepted by the API contract', async () => {
+    const { policies: _p, ...noPolicies } = withCfg.callConfig;
+    renderTab({ ...base, callConfig: noPolicies });
+    fireEvent.click(screen.getByRole('switch', { name: /^Apply Verbosity/ }));
+    await userEvent.click(screen.getByRole('button', { name: /save call settings/i }));
+    await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
+    expect((mockUpdate.mock.calls[0]![1] as { callConfig: { policies: unknown } }).callConfig.policies).toEqual([{ type: 'tokens', enabled: false }, { type: 'llm', enabled: false }, { type: 'decision', enabled: false }]);
   });
 
   it('links the evidence in Usage filtered on the router', () => {

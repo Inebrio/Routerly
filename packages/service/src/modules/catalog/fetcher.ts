@@ -1,8 +1,7 @@
 import { createHash } from 'node:crypto';
 import semver from 'semver';
 import { CAPABILITY_KEYS, CATALOG_VERIFICATION_KINDS, isVerifiedCatalogModel, modelKind, providersConf } from '@routerly/shared';
-import type { ModelCapabilities, ModelKind, ProviderRepo } from '@routerly/shared';
-import VERIFIED_REGISTRY from './verified.json' with { type: 'json' };
+import type { CatalogErrorCause, ModelCapabilities, ModelKind, ProviderRepo } from '@routerly/shared';
 
 interface IndexJson {
   schemaVersion: number;
@@ -20,8 +19,9 @@ export type ProviderCatalog = Record<string, {
   endpoint: string;
   models: Array<{
     id: string;
-    input: number;
-    output: number;
+    /** Absent = price not published (ROUT-547): imported as "price not tracked", never as 0. */
+    input?: number;
+    output?: number;
     cache?: number;
     cacheWrite?: number;
     contextWindow?: number;
@@ -46,66 +46,43 @@ export type ProviderCatalog = Record<string, {
   }>;
 }>;
 
+const OMNIROUTE_ALIASES = [
+  'auto', 'auto/best-chat', 'auto/best-coding', 'auto/best-coding-fast', 'auto/best-fast', 'auto/best-reasoning',
+  'auto/coding', 'auto/fast', 'auto/pro-chat', 'auto/pro-coding', 'auto/pro-fast', 'auto/pro-reasoning',
+];
+
+// Verification of the aliases (ROUT-870 rule, ROUT-547): call = `auto` answered on a live OmniRoute 3.8.52 (16/11); type =
+// chat completions; price = OmniRoute publishes none for a virtual alias, so "no price" is the checked price. Whether an
+// alias answers depends on the combos configured in the user's OmniRoute: Test on the model tells (QUALITY-DEBT).
+const OMNIROUTE_VERIFIED = { at: '2026-11-16', how: ['call', 'type', 'price'] };
+
 // ponytail: built-in because released services reject a provider they do not know, so the shared remote
 // catalog must not list it yet; move to Routerly-Providers once every supported release knows `typesafe`.
-// Remote entries override it. Price 0: TypeSafe does not publish one, the operator sets the contract price.
+// Remote entries override it. Verified like the default catalog (ROUT-870), or the catalog would not propose it:
+// real call (model test, type `decision`) and price of https://docs.typesafe.ai/models ($0.042 per million input
+// tokens, output tokens free; `jev-latest` points to jev-1.14.0, 64k context per request).
 const BUILTIN_CATALOG: ProviderCatalog = {
   typesafe: {
-    endpoint: 'https://api.typesafe.ai/v1',
+    endpoint: providersConf.typesafe.endpoint,
     models: [{
-      id: 'jev-latest', input: 0, output: 0,
-      notes: 'Jev decision model. Price not published: set your contract price.',
+      id: 'jev-latest', input: 0.042, output: 0, contextWindow: 64000,
+      notes: 'Jev decision model (alias of the latest stable release). Output tokens are free.',
       capabilities: { decision: true },
+      verified: { at: '2026-11-25', how: ['call', 'type', 'price'] },
     }],
   },
-  // OmniRoute (ROUT-616): endpoint from the shared providers.json, no models (aliases `auto/*` have no price, the
-  // user picks them from the live /v1/models list). Same reason as typesafe for not being in the remote catalog yet:
-  // 0.6.0 services do not know the provider (publication: ROUT-876).
-  omniroute: { endpoint: providersConf.omniroute.endpoint, models: [] },
+  // OmniRoute (ROUT-616, ROUT-547): endpoint from the shared providers.json. The models are the stable routing
+  // aliases of OmniRoute (verified on a live 3.8.54): virtual, so no price and no context window. Specific
+  // upstream ids (`ds/...`) depend on the user's OmniRoute and are typed by hand. Same reason as typesafe for not
+  // being in the remote catalog yet: 0.6.0 services do not know the provider (publication: ROUT-876).
+  omniroute: {
+    endpoint: providersConf.omniroute.endpoint,
+    models: OMNIROUTE_ALIASES.map(id => ({ id, notes: 'OmniRoute routing alias: virtual model, price not published.', verified: OMNIROUTE_VERIFIED })),
+  },
 };
 
 /** A model the catalog proposes and imports (see isVerifiedCatalogModel). Tracking of models already imported ignores this. */
 export const isProposable = (m: ProviderCatalog[string]['models'][number]): boolean => isVerifiedCatalogModel(m);
-
-/**
- * What a verification run measured for one model (ROUT-870). The stamp is valid only for these values:
- * it applies to a catalog entry of the same type and the same prices, never to anything else.
- */
-export interface VerificationRecord {
-  at: string;
-  how: string[];
-  kind: ModelKind;
-  inputPerMillion: number;
-  outputPerMillion: number;
-  /** URL of the official price list the prices were read from. */
-  priceSource: string;
-}
-export interface ProviderRegistry {
-  verified: Record<string, VerificationRecord>;
-  /** Models the provider no longer serves: 404 on a real call AND absent from the provider's own list. */
-  removed: Record<string, { at: string; reason: string }>;
-}
-/** The default catalog's entry for a provider with the registry applied: removed models out, matching records stamped. */
-function applyRegistry(provider: string, entry: ProviderCatalog[string], quiet = false): ProviderCatalog[string] {
-  const reg = REGISTRY[provider];
-  if (!reg || !Array.isArray(entry?.models)) return entry;
-  // copy, never mutate the cached repo catalog
-  return { ...entry, models: entry.models.flatMap(m => {
-    if (m.verified) return [m]; // a stamp the published catalog carries wins over the registry
-    if (Object.hasOwn(reg.removed, m.id)) return [];
-    const rec = Object.hasOwn(reg.verified, m.id) ? reg.verified[m.id] : undefined;
-    if (!rec) return [m];
-    if (rec.kind !== modelKind(m) || rec.inputPerMillion !== m.input || rec.outputPerMillion !== m.output) {
-      if (!quiet) console.warn(`[catalog] ${provider}/${m.id}: verification record does not match catalog entry (type or price changed), model stays unverified`);
-      return [m];
-    }
-    return [{ ...m, verified: { at: rec.at, how: rec.how } }];
-  }) };
-}
-
-/** Registry shipped with the product (written by `npm run verify:catalog -- --registry`): it describes only the default catalog. */
-// ponytail: tied to the release until the published catalog carries the stamps (ROUT-884); then it is emptied.
-const REGISTRY: Record<string, ProviderRegistry> = VERIFIED_REGISTRY as Record<string, ProviderRegistry>;
 
 const KNOWN_FLAGS: ReadonlySet<string> = new Set([...CAPABILITY_KEYS, 'functionCalling']);
 
@@ -159,6 +136,29 @@ const CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 hours
 const RETRY_TTL_MS = 60 * 1000; // a failed repo is retried after 1 minute, not after 6 hours
 const FETCH_TIMEOUT_MS = 10 * 1000;
 
+/** A failed read of a repository; `causes` lists each file that failed, in the order they were tried. */
+export class CatalogFetchError extends Error {
+  constructor(readonly causes: CatalogErrorCause[]) {
+    super(causes.map(describeCause).join('; '));
+    this.name = 'CatalogFetchError';
+  }
+}
+
+/** English text of one cause; the dashboard translates the code instead. */
+function describeCause(c: CatalogErrorCause): string {
+  switch (c.code) {
+    case 'http_error': return `${c.file}: HTTP ${c.status}`;
+    case 'timeout': return `${c.file}: timeout`;
+    case 'unreachable': return `${c.file}: unreachable`;
+    case 'invalid_content': return `${c.file}: invalid JSON`;
+    case 'checksum_mismatch': return `${c.file}: checksum mismatch`;
+    case 'no_file': return `${c.file}: no file for version ${c.version}`;
+  }
+}
+
+/** Index answers that mean "no index here": only then is providers.json tried. */
+const MISSING_INDEX_STATUS: ReadonlySet<number> = new Set([404, 403, 410]);
+
 export interface RepoStatus {
   url: string;
   enabled: boolean;
@@ -166,6 +166,8 @@ export interface RepoStatus {
   updatedAt: string | null;
   lastChecked: string | null;
   error: string | null;
+  /** Why the last read failed, when it did (the dashboard translates these). */
+  errorCauses?: CatalogErrorCause[];
   /** Non-deprecated models of the repository and how many of them are verified; null `verifiedAt` = none. */
   totalModels?: number;
   verifiedModels?: number;
@@ -182,6 +184,35 @@ interface FetchResult {
   resolvedFile: string;
   changed: boolean;
   upstreamMeta: RepoMeta | null;
+}
+
+/** Fetch one file of a repository; any failure is a `CatalogFetchError` with the cause. */
+async function download(url: string, file: string): Promise<string> {
+  let res: Response;
+  try {
+    res = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+  } catch (err) {
+    throw new CatalogFetchError([{ code: isTimeout(err) ? 'timeout' : 'unreachable', file }]);
+  }
+  if (!res.ok) throw new CatalogFetchError([{ code: 'http_error', file, status: res.status }]);
+  try {
+    return await res.text();
+  } catch (err) {
+    throw new CatalogFetchError([{ code: isTimeout(err) ? 'timeout' : 'unreachable', file }]);
+  }
+}
+
+function isTimeout(err: unknown): boolean {
+  const name = (err as { name?: string })?.name;
+  return name === 'TimeoutError' || name === 'AbortError';
+}
+
+function parseJson(text: string, file: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new CatalogFetchError([{ code: 'invalid_content', file }]);
+  }
 }
 
 class CatalogFetcher {
@@ -250,30 +281,27 @@ class CatalogFetcher {
       } catch (err) {
         failed = true;
         const prev = this.repoStatus.get(repo.url);
-        this.repoStatus.set(repo.url, { url: repo.url, enabled: true, resolvedFile: prev?.resolvedFile ?? null, updatedAt: prev?.updatedAt ?? null, lastChecked: checkedAt, error: (err as Error).message });
+        const failure: RepoStatus = {
+          url: repo.url, enabled: true, resolvedFile: prev?.resolvedFile ?? null, updatedAt: prev?.updatedAt ?? null, lastChecked: checkedAt,
+          error: (err as Error).message,
+        };
+        if (err instanceof CatalogFetchError) failure.errorCauses = err.causes;
+        this.repoStatus.set(repo.url, failure);
       }
     }
 
     // First repo in the list wins on conflict: apply from last to first so earlier rows override
     const merged: ProviderCatalog = { ...BUILTIN_CATALOG };
-    const fromDefault = new Set<string>(); // providers whose entry comes from the default catalog: the only one the registry describes
     for (const repo of [...this.repos].reverse()) {
       const cat = this.repoCatalog.get(repo.url);
-      if (!cat || !repo.enabled) continue;
-      Object.assign(merged, cat);
-      for (const provider of Object.keys(cat)) {
-        if (repo.url === DEFAULT_REPO.url) fromDefault.add(provider); else fromDefault.delete(provider);
-      }
-    }
-    for (const [provider, entry] of Object.entries(merged)) {
-      if (fromDefault.has(provider)) merged[provider] = applyRegistry(provider, entry);
+      if (cat && repo.enabled) Object.assign(merged, cat);
     }
     // Per repo: how many of its models are proposable and when the latest was verified (Settings, `catalog status`).
     for (const repo of this.repos) {
       const cat = this.repoCatalog.get(repo.url);
       const st = this.repoStatus.get(repo.url);
       if (!cat || !repo.enabled || !st) continue;
-      const models = Object.entries(cat).flatMap(([p, e]) => (repo.url === DEFAULT_REPO.url ? applyRegistry(p, e, true) : e)?.models ?? []).filter(m => !m.deprecated);
+      const models = Object.values(cat).flatMap(e => e?.models ?? []).filter(m => !m.deprecated);
       const proposable = models.filter(isProposable);
       st.totalModels = models.length;
       st.verifiedModels = proposable.length;
@@ -284,33 +312,41 @@ class CatalogFetcher {
     return merged;
   }
 
+  /**
+   * Read of one repository: the index, then the file it names. The fallback to `providers.json` runs only when the
+   * index is missing (404, 403, 410) or has no file for this version; any other failure of the index is an error.
+   * Used by the sync and by the probe (`probe`), so both give the same answer.
+   */
   private async fetchRepo(repo: ProviderRepo, routerlyVersion: string, prevMeta: RepoMeta | null): Promise<FetchResult> {
     const base = repo.url.endsWith('/') ? repo.url : repo.url + '/';
 
     let filePath: string | null = null;
+    let indexCause: CatalogErrorCause | null = null;
     let checksumExpected: string | null = null;
     let upstreamUpdatedAt: string | null = null;
 
     try {
-      const indexRes = await fetch(base + 'index.json', { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
-      if (indexRes.ok) {
-        const index = await indexRes.json() as IndexJson;
-        filePath = this.resolveFile(index, routerlyVersion, repo.channel);
-        if (filePath) {
-          const meta = index.providers?.[filePath];
-          checksumExpected = meta?.checksum?.sha256 ?? null;
-          upstreamUpdatedAt = meta?.updatedAt ?? null;
-        }
+      const parsed = parseJson(await download(base + 'index.json', 'index.json'), 'index.json');
+      if (!parsed || typeof parsed !== 'object') throw new CatalogFetchError([{ code: 'invalid_content', file: 'index.json' }]);
+      const index = parsed as IndexJson;
+      filePath = this.resolveFile(index, routerlyVersion, repo.channel);
+      if (filePath) {
+        const meta = index.providers?.[filePath];
+        checksumExpected = meta?.checksum?.sha256 ?? null;
+        upstreamUpdatedAt = meta?.updatedAt ?? null;
+      } else {
+        indexCause = { code: 'no_file', file: 'index.json', version: routerlyVersion };
       }
-    } catch {
-      // index.json unavailable, fall through to direct file
+    } catch (err) {
+      if (!(err instanceof CatalogFetchError) || err.causes.length !== 1) throw err;
+      const cause = err.causes[0]!;
+      if (cause.code !== 'http_error' || !MISSING_INDEX_STATUS.has(cause.status ?? 0)) throw err;
+      indexCause = cause;
     }
-
-    if (!filePath) filePath = 'providers.json';
 
     // Skip download if upstream signals no change
     if (
-      upstreamUpdatedAt &&
+      filePath && upstreamUpdatedAt &&
       prevMeta?.upstreamUpdatedAt === upstreamUpdatedAt &&
       prevMeta?.resolvedFile === filePath &&
       this.repoCatalog.has(repo.url)
@@ -318,24 +354,53 @@ class CatalogFetcher {
       return { catalog: null, resolvedFile: filePath, changed: false, upstreamMeta: null };
     }
 
-    const fileRes = await fetch(base + filePath, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
-    if (!fileRes.ok) throw new Error(`Failed to fetch ${base + filePath}: ${fileRes.status}`);
-
-    const text = await fileRes.text();
-
-    if (checksumExpected) {
-      const actual = createHash('sha256').update(text).digest('hex');
-      if (actual !== checksumExpected) {
-        throw new Error(`Checksum mismatch for ${filePath}: expected ${checksumExpected}, got ${actual}`);
-      }
+    if (filePath) {
+      const text = await download(base + filePath, filePath);
+      return this.loaded(text, filePath, checksumExpected, upstreamUpdatedAt);
     }
 
+    // Fallback: the index is missing or names no file. Both causes are reported when providers.json fails too.
+    try {
+      const text = await download(base + 'providers.json', 'providers.json');
+      return this.loaded(text, 'providers.json', null, null);
+    } catch (err) {
+      const causes = err instanceof CatalogFetchError ? err.causes : [];
+      throw new CatalogFetchError([indexCause!, ...causes]);
+    }
+  }
+
+  private loaded(text: string, filePath: string, checksumExpected: string | null, upstreamUpdatedAt: string | null): FetchResult {
+    if (checksumExpected) {
+      const actual = createHash('sha256').update(text).digest('hex');
+      if (actual !== checksumExpected) throw new CatalogFetchError([{ code: 'checksum_mismatch', file: filePath }]);
+    }
+    let catalog: ProviderCatalog;
+    try {
+      catalog = sanitizeCatalog(parseJson(text, filePath) as ProviderCatalog);
+    } catch (err) {
+      if (err instanceof CatalogFetchError) throw err;
+      throw new CatalogFetchError([{ code: 'invalid_content', file: filePath }]);
+    }
     return {
-      catalog: sanitizeCatalog(JSON.parse(text)),
+      catalog,
       resolvedFile: filePath,
       changed: true,
       upstreamMeta: { upstreamUpdatedAt, resolvedFile: filePath },
     };
+  }
+
+  /**
+   * Check that a repository URL serves a catalog the sync can read. Does not touch the cache, the status or the
+   * catalog of the repositories in use.
+   */
+  async probe(url: string, routerlyVersion: string): Promise<{ ok: true } | { ok: false; error: string; errorCauses: CatalogErrorCause[] }> {
+    try {
+      await this.fetchRepo({ url, enabled: true }, routerlyVersion, null);
+      return { ok: true };
+    } catch (err) {
+      if (err instanceof CatalogFetchError) return { ok: false, error: err.message, errorCauses: err.causes };
+      throw err;
+    }
   }
 
   private resolveFile(index: IndexJson, routerlyVersion: string, channelOverride?: string): string | null {

@@ -31,7 +31,8 @@
       "connectApp": "Tətbiqi qoşun",
       "help": "Kömək",
       "signOut": "Çıxış",
-      "spendGroups": "Xərc qrupları"
+      "spendGroups": "Xərc qrupları",
+      "mcp": "MCP Keçidi"
     },
     "banner": {
       "permissionWarning": "Bəzi konfiqurasiya faylları açıq icazələrə malikdir ({{files}}). Başlanğıc və istəklər əks halda işləyir. Bunu Parametrlər → Təhlükəsizlik-dən düzəldin, və ya ehtiyac olduqda hostun faylsistemindən düzəldin.",
@@ -130,14 +131,21 @@
         "period": "Dövr",
         "rolling": "Sürüşkən"
       },
+      "errors": {
+        "value": "0-dan böyük ədəd daxil edin və ya limiti silin.",
+        "amount": "0-dan böyük tam ədəd daxil edin."
+      },
       "fmt": {
         "requests": "{{value}} sorğu",
         "inputTokens": "{{value}} giriş tokeni",
         "outputTokens": "{{value}} çıxış tokeni",
         "totalTokens": "{{value}} ümumi token",
-        "everyRolling": "{{metric}} hər {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} hər {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "istifadə olunub: {{used}}",
+      "reached": "Limit çatılıb",
+      "resets": "{{date}} tarixində sıfırlanır"
     },
     "savings": {
       "title": "Yönləndirmə nə qədər qənaət etdi",
@@ -178,7 +186,18 @@
       "runtime": {
         "notInstalled": "Xidmət hostunda isteğe bağlı @huggingface/transformers asılılığı quraşdırılmayıb. Bu addım quraşdırılıb xidmət yenidən başladılana qədər əlçatmazdır.",
         "loadFailed": "İsteğe bağlı asılılıq quraşdırılıb, amma onun yerli kitabxanası xidmət hostunda yüklənə bilmir (məsələn Alpine görüntüsündə glibc-only ikili). Bu hostda bu addım əlçatmazdır."
-      }
+      },
+      "checkpointAria": "LLMLingua-2 dayanacağı",
+      "checkpointsNote": "Xidmət hostundakı checkpointlər. Bunlar paylaşılır: onu seçən hər Router eyni yükləməni istifadə edir.",
+      "defaultBadge": "varsayılan",
+      "download": "Yüklə",
+      "downloadingLabel": "Yüklənir {{label}}",
+      "needsCheckpoint": "Bu addımı aktiv etmək üçün aşağıdan bir checkpoint yükləyin",
+      "noneInstalled": "Heç bir optimizator quraşdırılmayıb.",
+      "notDownloaded": "{{label}} yüklənməyib, buna görə hər sorğuda bu addım ötürülür. Onu yükləyin və ya yüklənmiş birini seçin.",
+      "progressOf": "{{loaded}} / {{total}} MB",
+      "retry": "Yenidən cəhd et",
+      "startFailed": "Yükləmə başlaya bilmədi"
     },
     "routingPolicies": {
       "title": "Yönləndirmə Siyasətləri",
@@ -209,6 +228,7 @@
         "llm": "AI Yönləndirmə Siyasəti",
         "rate-limit": "Sürət Limiti Siyasəti",
         "budget-remaining": "Qalan Büdcə Siyasəti",
+        "window-pacing": "Pəncərə Nizamı Siyasəti",
         "semantic-intent": "Semantik Niyyət Siyasəti",
         "health": "Sağlamlıq Siyasəti",
         "context": "Kontekst Siyasəti",
@@ -216,7 +236,10 @@
         "performance": "Performans Siyasəti",
         "fairness": "Ədalətlilik Siyasəti",
         "cheapest": "Ən Ucuz Siyasəti",
-        "model-preference": "Model Üstünlüyü Siyasəti"
+        "model-preference": "Model Üstünlüyü Siyasəti",
+        "quota-first": "Quota-first siyasəti",
+        "decision": "Qərar siyasəti",
+        "quota-reserve": "Kvota Rezervasiya Siyasəti"
       },
       "descriptions": {
         "context": "Modelləri mövcud kontekst pəncərəsinə əsasən qiymətləndirir. Kontekst pəncərəsi qiymətləndirilən sorğu uzunluğundan kiçik olan modellərə 0 bal verir, bu da kəsilmə xətalarının qarşısını alır.",
@@ -228,8 +251,12 @@
         "rate-limit": "Provayder sürət limitlərinə (HTTP 429) düşmə riskini azaltmaq üçün son zamanlarda yüksək çağırış tezliyi olan modelləri cəzalandırır. Balı 0-a məcbur edən konfiqurasiya edilə bilən sərt hədi dəstəkləyir.",
         "fairness": "Son zamanlarda daha çox uğurlu çağırış alan modelləri cəzalandıraraq trafiki bərabər paylayır. Yükün bir modeldə cəmlənməsinin qarşısını almaq üçün yumşaq növbə ilə fəaliyyət göstərir.",
         "budget-remaining": "Modelləri bütün konfiqurasiya edilmiş limitlər üzrə qalan büdcə marjasına əsasən qiymətləndirir. Hədlərinə çatmadan daha çox yeri olan modellərə üstünlük verir, istehlakı proaktiv şəkildə yayır.",
+        "window-pacing": "Provayderin kvota pəncərələrinin (sessiya, gün, həftə, ay) istifadəsini nizamlayır: gözlənilən səviyyənin altında olan və xüsusi ilə sıfırlamaya yaxın modellərə üstünlük verir, qabaqda gedənlərdən qaçır. Məlumat olduqda real provayder kvotasından istifadə edir; məlumat yoxdursa, qiymətləndirmə neytraldır.",
         "semantic-intent": "Embeddinglərdən istifadə edərək sorğunu semantik niyyətə görə təsnif edir, sonra namizəd hovuzunu həmin niyyətə uyğunlaşdırılmış modellərlə məhdudlaşdırır. Əminlikli uyğunluqlar hovuzu sərt filtrləyir; qeyri-müəyyən uyğunluqlar ən yaxşı iki hovuzu birləşdirir; naməlum sorğular bütün namizədləri keçirir.",
-        "model-preference": "Müştəri xüsusi model tələb etdikdə (routerly/ada deyil), həmin modelə konfiqurasiya edilə bilən bonus bal verir. Heç bir üstünlük ifadə edilmədikdə, siyasət çəkinir. Siyahıdakı yer üstünlüyün digər siyasətlərə nisbətən nə qədər çəkiyə malik olduğunu idarə edir."
+        "model-preference": "Müştəri xüsusi model tələb etdikdə (routerly/ada deyil), həmin modelə konfiqurasiya edilə bilən bonus bal verir. Heç bir üstünlük ifadə edilmədikdə, siyasət çəkinir. Siyahıdakı yer üstünlüyün digər siyasətlərə nisbətən nə qədər çəkiyə malik olduğunu idarə edir.",
+        "quota-first": "Bağlantısında hələ pulsuz kvota olan modellərə üstünlük verir. Kvota bitdikdə model əsas bal alır və ya yalnız son çarə kimi sınanır.",
+        "decision": "Qərar modeli hər namizədi sorğuya görə qiymətləndirir. Əmin deyilsə və ya cavab vermirsə, siyasət müdaxilə etmir.",
+        "quota-reserve": "Provayder kvotasının son hissəsini prioritet routerlar üçün saxlayır. Rezervdən aşağıda digər routerlar əvvəlcə pay-per-use modellərini, yalnız sonra kvotalı modeli sınayır; model heç vaxt istisna edilmir və heç bir sorğu bloklanmır."
       },
       "selectModel": "Model seçin",
       "context": {
@@ -244,6 +271,31 @@
         "nearLimit": "Limit yaxınlaşır (istifadə olunan pay 0–1)",
         "penalty": "Limit yaxınlığında cəza (0–1)"
       },
+      "windowPacing": {
+        "gain": "Eğimlik",
+        "nearReset": "Sıfırlamaya yaxın aşağı (vaxt payı 0–1)",
+        "nearResetBoost": "Sıfırlama yaxın olanda artım",
+        "minElapsed": "Pəncərənin başlanğıcını nəzərə alma (vaxt payı 0–0.5)",
+        "kinds": "Nəzərə alınan pəncərələr",
+        "kindsPlaceholder": "Sessiya, gün, həftə və ay",
+        "kind": {
+          "session": "Sessiya",
+          "daily": "Gün",
+          "weekly": "Həftə",
+          "monthly": "Ay",
+          "rolling": "Sürüşən (uzunluğu pəncərə adında)"
+        },
+        "errors": {
+          "invalid": "Pəncərə tənzimləmələri etibarlı deyil.",
+          "outOfRange": "{{field}} {{min}} ilə {{max}} arasında olmalıdır.",
+          "notANumber": "{{field}} rəqəm olmalıdır.",
+          "unknownKey": "Naməlum ayar “{{key}}”.",
+          "invalidKind": "Bu pəncərə növü etibarlı deyil.",
+          "duplicateKind": "Eyni pəncərə növü iki dəfə göstərilib.",
+          "emptyKinds": "Ən azı bir pəncərə növü seçin.",
+          "notAnObject": "Tənzimləmələr obyekt olmalıdır."
+        }
+      },
       "settings": {
         "fallbackModelIds": "Ehtiyat modellər",
         "embeddingProvider": "Embedding provayderi",
@@ -257,8 +309,45 @@
         "minSamples": "Minimum nümunə sayı",
         "pseudoCounts": "Psevdo-saylar",
         "yes": "bəli",
-        "no": "xeyr"
-      }
+        "no": "xeyr",
+        "mode": "Rejim",
+        "modeModels": "Modellər",
+        "modeIntents": "Niyyətlər",
+        "model": "Model",
+        "timeoutMs": "Ən çox gözləmə (ms)",
+        "minConfidence": "Minimum etibarlılıq",
+        "reservePercent": "Rezerv (% kvotadan)"
+      },
+      "quotaFirst": {
+        "onExhausted": "Pulsuz kvota bitdikdə",
+        "onExhaustedHint": "Pulsuz kvota bitdikdə model yalnız başqa model mövcud olmadıqda sınanır.",
+        "exclude": "Yalnız son çarə kimi istifadə et",
+        "base": "Əsas bal",
+        "baseScore": "Əsas bal (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Müştəri model seçdikdə",
+        "prefer": "Üstünlük ver",
+        "only": "Yalnız onu istifadə et",
+        "preferHint": "Həmin model bonus alır; digər siyasətlər yenə də başqa model seçə bilər.",
+        "onlyHint": "Yalnız həmin model xidmət edir, digər siyasətlər işləmir; routerdə olmayan ad 404 qaytarır.",
+        "requiredSetting": "Yalnız müştərinin modeli"
+      },
+      "ambiguityMarginHint": "Ən yaxşı və ikinci-yaxşı niyyət arasındakı minimum fərq. Əgər bu fərq daha kiçikdirsə, təsnifat \"ambiguous\" sayılır və hər iki niyyətin namizədlər hovuzları birləşdirilir.",
+      "autoPlaceholder": "avtomatik",
+      "confidenceThresholdHint": "Təsnifatı etibarlı saymaq üçün minimum kosinüs oxşarlıq skoru. Bunun altındakı nəticə \"unknown\" sayılır və filtr tətbiq edilmir.",
+      "examplesCount": "Nümunələr: {{n}}",
+      "includeReasonHint": "Aktiv edildikdə, routing model hər skor üçün qısa izahat əlavə edir. Səhv ayıklama üçün faydalıdır, lakin çıxış tokenlərinin sayını artırır.",
+      "intentNamesHint": "Adlar avtomatik normalizə edilir (məs., \"Customer Support\" customer_support olur).",
+      "intentsHint": "Hər bir niyyət sorğu kateqoriyasını təmsil edən nümunə ifadələri qruplaşdırır. İstifadəçi mesajı niyyətin nümunələrinə nə qədər yaxın olarsa, onun skoru bir o qədər yüksək olar.",
+      "maxCompletionTokensHint": "Routing modelinin çıxış tokenlərini məhdudlaşdırır. Boş buraxın ki, provayderin varsayılanı istifadə edilsin.",
+      "maxPromptCharsHint": "Routing promptunun ölçüsünü məhdudlaşdırır. İstifadəçi sorğusu əvvəlcə saxlanılır (onun quyruğu, sistem xatırlatma blokları olmadan); sistem promptu qalanı alır. Məhdudiyyətsiz üçün boş buraxın.",
+      "memoryHint": "Aktiv edildikdə, söhbət tarixçəsindən son N mesaj routing promptuna daxil edilir və AI router-ə əlavə kontekst verir.",
+      "moreExamples": "Daha {{n}} göstər",
+      "noExamples": "Hələ nümunə yoxdur. Aşağıda nümayəndə ifadələr əlavə edin.",
+      "noPolicies": "Heç bir routing siyasəti konfiqurasiya olunmayıb.",
+      "nonePlaceholder": "heç biri",
+      "thinkingHint": "Aktiv edildikdə və routing modeli bunu dəstəkləyirsə, daha dəqiq yönləndirmə qərarları üçün genişləndirilmiş düşünmə istifadə olunur. Bu gecikməni əhəmiyyətli dərəcədə artırır."
     },
     "securityRules": {
       "applyTo": "Tətbiq et",
@@ -297,11 +386,39 @@
       "injectionWarningBody": "Bir və ya bir neçə qayda öz təlimatını gedən sorğunun sistem sorğusuna yeridir, buna görə provayderə göndərilən yük dəyişdirilir. Əlavə model çağırışı edilmir və heç nə bloklanmır; xidmət göstərən model təlimatı özü tətbiq edir.",
       "streamingDisabledWarningTitle": "Bu router üçün axın deaktiv edilib",
       "streamingDisabledWarningBody": "Bir və ya bir neçə qayda cavabları bloklamaq üçün konfiqurasiya edilib (hədəf: cavab və ya hər ikisi). Bloklama qərarı verilməzdən əvvəl bütün cavab yoxlanmalı olduğundan, Routerly cavabı müştəriyə qaytarmadan əvvəl tam saxlayır. Cavab bloklayan qayda aktiv olduqda axın mövcud deyil; müştərilər cavabı hissə-hissə deyil, bütöv şəkildə alacaq.",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
+      "piiMode": "Rejim",
+      "piiModeRedact": "Gizlət",
+      "piiModeReversible": "Qaytarıla bilən",
       "piiModeRedactHint": "PII uyğunluqları sabit etiketlərlə əvəz olunur və bərpa edilə bilməz.",
-      "piiModeReversibleHint": "PII uyğunluqları [EMAIL_1] kimi yer tutucularla əvəz olunur; aldığınız cavab orijinal dəyərlərə geri qayıdar. Xəritə yalnız bir sorğu üçün yadda saxlanılır. Şəkillər, səs və fayllar skan edilir, və verbatim pass-through routes tələbi rədd edir (422)."
+      "piiModeReversibleHint": "PII uyğunluqları [EMAIL_1] kimi yer tutucularla əvəz olunur; aldığınız cavab orijinal dəyərlərə geri qayıdar. Xəritə yalnız bir sorğu üçün yadda saxlanılır. Şəkillər, səs və fayllar skan edilir, və verbatim pass-through routes tələbi rədd edir (422).",
+      "invalidRegexLines": "Sətirdə yanlış regex: {{lines}}",
+      "policyN": "Siyasət {{n}}",
+      "customPatterns": "Xüsusi nümunələr (regex, hər sətrə bir)",
+      "patternsLabel": "Nümunələr (hər sətrə bir)",
+      "piiEntity": {
+        "EMAIL": "E-poçt ünvanı",
+        "PHONE": "Telefon nömrəsi",
+        "CREDIT_CARD": "Kredit kartı",
+        "SSN": "Sosial sığorta nömrəsi",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "İstək",
+        "response": "Cavab",
+        "inject": "İnjeksiya"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "Semantik",
+        "topic": "Mövzu",
+        "moderation": "Moderasiya"
+      },
+      "ruleTypeDesc": {
+        "regex": "Regex nümunələrinə uyğun gələn istəkləri və cavabları blokla.",
+        "semantic": "Verilmiş nümunələrə semantik olaraq oxşar məzmunu blokla.",
+        "topic": "Müzakirəni LLM tərəfindən qiymətləndirilən icazə verilən mövzular daxilində saxla.",
+        "moderation": "Zərərli məzmunu LLM əsaslı moderasiya qiymətləndiricisi ilə blokla."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Azure Resurs Adı",
@@ -400,8 +517,11 @@
         "llm": "AI Yönləndirmə",
         "rateLimit": "Sürət Limiti",
         "budgetRemaining": "Qalan Büdcə",
+        "windowPacing": "Pəncərə Nizamı",
         "semanticIntent": "Semantik Niyyət",
-        "modelPreference": "Model Üstünlüyü"
+        "modelPreference": "Model Üstünlüyü",
+        "quotaFirst": "Əvvəlcə kvota",
+        "quotaReserve": "Kvota Rezervi"
       },
       "systemPrompt": "sistem sorğusu",
       "responseText": "cavab mətni",
@@ -502,7 +622,62 @@
         "outputPerMillion": "Milyon üçün çıxış qiyməti"
       },
       "noChange": "Əvvəlki addımdan dəyişiklik yoxdur",
-      "changesFromPrevious": "Əvvəlki addımdan dəyişikliklər"
+      "changesFromPrevious": "Əvvəlki addımdan dəyişikliklər",
+      "decisionBy": "Qərar modeli {{model}} tərəfindən sıralandı, etibar {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Qərar modeli",
+      "decisionDefault": "Standart alqoritm tətbiq edildi: {{reason}}",
+      "decisionReason": {
+        "unavailable": "qərar modeli cavab vermədi ({{message}})",
+        "uncertain": "qərar modeli çox əmin deyildi (etibar {{confidence}}%)",
+        "skipped": "qərar modelinə müraciət edilmədi ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Pəncərə",
+        "expected": "Gözlənilən istifadə",
+        "used": "İstifadə olunub",
+        "configInvalid": "Saxlanmış tənzimləmələr etibarlı deyil, standart dəyərlər istifadə edildi",
+        "priceUnknown": "Qiymət təyin edilməyib",
+        "unscored": "Bu siyasət tərəfindən qiymətləndirilməyib",
+        "reason": {
+          "no_connection": "əlaqə yoxdur",
+          "no_data": "kvota məlumatı yoxdur",
+          "read_error": "kvota oxuna bilmədi",
+          "no_usable_window": "müqayisə üçün pəncərə yoxdur"
+        }
+      },
+      "decisionCode": {
+        "no_model": "konfiqurasiya edilmiş qərar modeli yoxdur",
+        "not_found": "model tapılmadı",
+        "not_decision_model": "model qərar modeli deyil",
+        "privacy_ineligible": "məxfilik tələbləri ilə istisna edildi",
+        "timeout": "vaxt limiti bitdi",
+        "unreachable": "xidmət əlçatan deyil",
+        "upstream_error": "provayder xəta ilə cavab verdi",
+        "unusable_answer": "cavabdan istifadə etmək mümkün olmadı",
+        "few_candidates": "ikidən az namizəd, qərar veriləcək bir şey yoxdur",
+        "too_many_candidates": "{{max}} namizəddən çox",
+        "no_signal": "heç bir siyasət namizədləri fərqləndirmir"
+      },
+      "providerError": "Provayderin cavabı",
+      "quota": {
+        "sourceMeasured": "Routerly tərəfindən ölçülmüş",
+        "demotesTitle": "Sonuncu köçürülən modellər",
+        "window": "Pəncərə",
+        "noData": "Kvota məlumatı yoxdur",
+        "reserve": "Rezerv",
+        "title": "Kvota rezervi",
+        "source": "Mənbə",
+        "extraCost": "1M token başına əlavə xərc",
+        "kept": "saxlandı",
+        "stale": "keçmiş dəyər",
+        "priceUnknown": "Qiymət məlum deyil",
+        "remaining": "Qalan",
+        "demotesBy": "tarafından",
+        "sourceDeclared": "Deklarasiya olunmuş",
+        "demoted": "sonuncu kimi köçürüldü",
+        "priority": "Prioritet router",
+        "sourceHeader": "Provayder başlığı"
+      }
     },
     "rankingAlgorithm": {
       "title": "Sıralama alqoritmi",
@@ -513,9 +688,18 @@
           "label": "Default",
           "description": "Siyasət ballarının çəkili orta qiyməti, ən yüksək bal əvvəl.",
           "orchestratorDescription": "Siyasət keyfiyyət ballarının çəkili ortalaması namizədləri Router-ları ardıcıllıqla yerləşdirir."
+        },
+        "decision-model": {
+          "label": "Qərar modeli",
+          "description": "Qərar modeli sorğunu və bütün siyasətlərin nəticələrini alır və hər bir namizədi sıralayır. Cavab verə bilmədikdə və ya kifayət qədər əmin olmadıqda, əvəzinə standart alqoritm sıralayır.",
+          "orchestratorDescription": "Qərar modeli sorğunu və hər bir namizəd Routerin siqnallarını (sağlamlıq, sürət, ədalətlilik, performans, büdcə) alır və onları sıralayır. Cavab verə bilmədikdə və ya kifayət qədər əmin olmadıqda, əvəzinə standart alqoritm sıralayır."
         }
       },
-      "fromProfileHint": "Təyin olunmuş yönləndirmə profilindən göstərilir. Onu profil səhifəsində dəyişdirə bilərsiniz."
+      "fromProfileHint": "Təyin olunmuş yönləndirmə profilindən göstərilir. Onu profil səhifəsində dəyişdirə bilərsiniz.",
+      "decisionModels": "Qərar modeli və ehtiyatlar",
+      "minConfidence": "Minimum etibarlılıq",
+      "minConfidenceHint": "Qərar modelinin orta etibarlılığı bundan aşağı olduqda namizədləri standart alqoritm sıralayır. Standart: {{value}}%.",
+      "noDecisionModel": "Heç bir qərar modeli mövcud deyil. Birini Modellər bölməsinə əlavə edin."
     },
     "clear": "Təmizlə",
     "sortable": {
@@ -542,7 +726,46 @@
     "modelFallback": {
       "hint": "Birinci model əsas modeldir. Digərləri ehtiyat modellərdir və əsas model uğursuz olduqda və ya çox yavaş olduqda sırasıyla sınanır.",
       "primary": "əsas",
+      "reserveLabel": "ehtiyat {{n}}",
       "remove": "Modeli çıxar"
+    },
+    "blockedModel": {
+      "badge": {
+        "missing": "Tapılmadı",
+        "wrong_kind": "Uyğun olmayan növ"
+      },
+      "hint": {
+        "disabled": "Bu model söndürülüb və trafik almır. Onu Modellər bölməsində yenidən aktivləşdirin və ya başqasını seçin.",
+        "new": "Bu model hələ aktiv deyil və trafik almır. Onu Modellər bölməsində aktivləşdirin və ya başqasını seçin.",
+        "unavailable": "Provayder hazırda bu modeli təklif etmir, ona görə trafik almır. Başqasını seçin.",
+        "connection_disabled": "Onun bağlantısı söndürülüb, ona görə trafik almır. Bağlantıları bölməsində yenidən aktivləşdirin və ya başqasını seçin.",
+        "orphan": "Onun bağlantısı artıq mövcud deyil, ona görə trafik almır. Başqasını seçin.",
+        "missing": "Bu model artıq mövcud deyil. Başqasını seçin.",
+        "wrong_kind": "Bu model növü bu funksiyaya uyğun deyil. Başqasını seçin."
+      },
+      "openModels": "Modelləri aç",
+      "openConnections": "Bağlantıları aç",
+      "none": "Seçilə bilən model yoxdur: Modellər bölməsində birini aktivləşdirin.",
+      "loadError": "Modellər yüklənmədi. Səhifəni yeniləyin."
+    },
+    "headerRows": {
+      "name": "Başlıq adı",
+      "value": "Başlıq dəyəri",
+      "stored": "Saxlanılıb – saxlamaq üçün boş qoyun",
+      "add": "Başlıq əlavə et"
+    },
+    "notApplicable": "uyğun deyil",
+    "quotaWindows": {
+      "unified-5h": "5 saatlıq sessiya",
+      "tokens": "Dəqiqədə tokenlər",
+      "weekly": "Həftəlik",
+      "daily": "Gündəlik",
+      "session": "Sessiya",
+      "requests": "Dəqiqədə sorğular",
+      "monthly": "Aylıq",
+      "output-tokens": "Dəqiqədə çıxış tokenləri",
+      "input-tokens": "Dəqiqədə giriş tokenləri",
+      "unified-7d": "Həftəlik (7 gün)"
     }
   },
   "profile": {
@@ -1001,9 +1224,9 @@
         "experimentsManage": "Eksperimentlər – İdarə et",
         "traceCapture": "İz məzmunu – Aktivləşdirmək və silmək",
         "traceRead": "İz məzmunu – Baxmaq",
-        "mcpgwRead": "MCP servers – Read",
-        "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools",
+        "mcpgwRead": "MCP serverlər – Bax",
+        "mcpgwManage": "MCP serverlər – İdarə et",
+        "mcpgwUse": "MCP gateway – Alətlərdən istifadə et",
         "spendGroupsRead": "Xərc qrupları – Baxmaq",
         "spendGroupsManage": "Xərc qrupları – İdarə etmək"
       },
@@ -1231,7 +1454,6 @@
         "sampleRateHint": "1 hər sorğuyu ixrac edir, 0.1 hər ondan birini."
       },
       "optional": "(isteğe bağlı)",
-      "headersHint": "(isteğe bağlı, hər sətirdə bir: Key: Value)",
       "fields": {
         "prometheus": {
           "bearerToken": "Bearer Token",
@@ -1278,20 +1500,64 @@
         "loadFailed": "İnteqrasiyaları yükləmək alınmadı",
         "updateFailed": "İnteqrasiyanı yeniləmək alınmadı",
         "saveFailed": "İnteqrasiyanı saxlamaq alınmadı",
-        "deleteFailed": "İnteqrasiyanı silmək alınmadı"
+        "deleteFailed": "İnteqrasiyanı silmək alınmadı",
+        "notFound": "Bu inteqrasiya mövcud deyil və ya silinib."
       },
       "empty": "Hələ heç bir inteqrasiya konfiqurasiya edilməyib.",
       "enabled": "Aktiv",
       "testing": "Sınanır…",
       "test": "Sına",
-      "removeConfirm": "Silinsin?",
-      "remove": "Sil",
-      "cancel": "Ləğv et",
-      "removeTooltip": "İnteqrasiyanı sil",
       "saving": "Saxlanılır…",
       "save": "Saxla",
       "addButton": "İnteqrasiya Əlavə Et",
-      "noPermission": "İnteqrasiyaları görmək üçün icazəniz yoxdur."
+      "noPermission": "İnteqrasiyaları görmək üçün icazəniz yoxdur.",
+      "intro": "Routerly metriklərini və sorğu izlərini monitorinq alətlərinizə göndərin.",
+      "columns": {
+        "type": "Növ",
+        "destination": "Təyinat",
+        "traces": "İzlər",
+        "state": "Vəziyyət"
+      },
+      "notInUse": "İstifadə olunmur: /metrics birinci Prometheus inteqrasiyasından istifadə edir.",
+      "tracesState": {
+        "on": "Aktiv ({{percent}}%)",
+        "off": "Söndürülüb",
+        "unavailable": "Mövcud deyil"
+      },
+      "confirmDelete": "{{destination}} ünvanına olan {{type}} inteqrasiyası silinsin? Routerly ora daha məlumat göndərmir.",
+      "form": {
+        "pickTitle": "İnteqrasiya əlavə et",
+        "pickSubtitle": "Məlumatların hara göndəriləcəyini seçin.",
+        "titleNew": "Yeni {{type}} inteqrasiyası",
+        "alreadyConfigured": "Artıq qurulub.",
+        "openExisting": "Aç",
+        "testSaved": "Sınaqdan keçirmək üçün dəyişiklikləri yadda saxlayın: sınaq saxlanmış konfiqurasiyadan istifadə edir.",
+        "willBeRemoved": "Yadda saxlayanda silinəcək",
+        "undo": "Geri qaytar"
+      },
+      "testResult": {
+        "metrics_enabled": "Prometheus metrik son nöqtəsi aktivdir.",
+        "disabled": "Bu inteqrasiya söndürülüb.",
+        "reachable": "Təyinat cavab verdi.",
+        "accepted": "Təyinat sınaq yazısını qəbul etdi.",
+        "key_valid": "API açarı etibarlıdır.",
+        "key_invalid": "API açarı etibarsızdır.",
+        "unauthorized": "Token etibarsızdır.",
+        "forbidden": "Tokenin bu bucket üçün yazma icazəsi yoxdur.",
+        "not_found": "“{{org}}” təşkilatı və ya “{{bucket}}” bucket-i tapılmadı.",
+        "http_error": "Təyinat HTTP {{status}} ilə cavab verdi.",
+        "timeout": "Vaxtında cavab gəlmədi.",
+        "unreachable": "Təyinata çatmaq mümkün deyil.",
+        "unknown": "Sınaq tanınmayan nəticə ilə bitdi."
+      },
+      "edit": "Redaktə et",
+      "enable": "Aktivləşdir",
+      "disable": "Söndür",
+      "delete": "Sil",
+      "state": {
+        "enabled": "Aktiv",
+        "disabled": "Söndürülüb"
+      }
     },
     "catalog": {
       "moveUp": "Yuxarı köçür",
@@ -1330,7 +1596,15 @@
       "removeConfirm": "\"{{url}}\" anbarı silinsin?",
       "channelDefault": "Repozitoriyanın standartı",
       "verifiedOf": "{{total}} modeldən {{verified}} yoxlanılıb. Son yoxlama: {{date}}.",
-      "verifiedNone": "{{total}} modeldən 0 yoxlanılıb: heç bir model təklif olunmur."
+      "verifiedNone": "{{total}} modeldən 0 yoxlanılıb: heç bir model təklif olunmur.",
+      "causes": {
+        "http_error": "{{file}}: HTTP statusu {{status}}",
+        "timeout": "{{file}}: vaxtında cavab yoxdur",
+        "unreachable": "{{file}}: host əlçatmazdır",
+        "invalid_content": "{{file}}: etibarlı kataloq deyil",
+        "checksum_mismatch": "{{file}}: checksum uyğun gəlmir",
+        "no_file": "index.json: {{version}} versiyası üçün fayl yoxdur"
+      }
     },
     "about": {
       "headings": {
@@ -1401,8 +1675,7 @@
       "users": "İstifadəçilər",
       "roles": "Rollar",
       "audit": "Audit Jurnalı",
-      "about": "Haqqında",
-      "mcpServers": "MCP servers"
+      "about": "Haqqında"
     },
     "sso": {
       "title": "Vahid giriş (OIDC)",
@@ -1637,9 +1910,6 @@
         "moderationFallback": "Moderasiyada ehtiyat model",
         "moderationFallbackHint": "Provayder sorğunu məzmun siyasəti səbəbindən rədd etdikdə (xəta ilə və ya cavabda imtina işarəsi ilə), bu router-in fərqli provayderdəki başqa modeli sınanır (ən çox iki). Söndürülüb: müştəri ilkin imtinanı alır. Rədd edilmiş prompt əvəzedici modelə göndərilir.",
         "moderationFallbackToggle": "Moderasiya imtinasında modeli dəyiş",
-        "honorRequestedModel": "Müştərinin seçdiyi model",
-        "honorRequestedModelHint": "Bəzi müştəri tətbiqləri istifadəçiyə modeli seçməyə imkan verir, məsələn Claude Desktop Cowork-dakı seçici. Açıq: sorğu məhz istifadəçinin seçdiyi modelə göndərilir, əgər o, bu Router-in modellərindən biridir; əks halda istifadəçi \"model mövcud deyil\" xətası alır. Bağlı: yönləndirmə modeli seçir və istifadəçinin seçimi yalnız yönləndirmə profili 'Model Üstünlüyü Siyasəti'-ni istifadə etdikdə nəzərə alınır. \"routerly/ada\" həmişə yönləndirmənin seçməsinə imkan verir.",
-        "honorRequestedModelToggle": "Həmişə müştərinin seçdiyi modeldən istifadə et",
         "keepModelInToolLoop": "Alət istifadəsi zamanı eyni model",
         "keepModelInToolLoopHint": "Model alətdən istifadə etdikdə (məsələn, veb axtarışı), müştəri onu işə salır və nəticəni yeni sorğu kimi geri göndərir, buna görə cavab bir neçə tur ala bilər. Açıq: hər tur ilk turda seçilmiş modelə göndərilir, yönləndirmə yenidən aparılmır; beləliklə cavab yarı yolda model dəyişdirmir və daha sürətlidir. Əgər həmin model artıq mövcud deyilsə, yönləndirmə yenidən seçir. Bağlı: hər tur yenidən yönləndirilir və fərqli model cavab verə bilər.",
         "keepModelInToolLoopToggle": "Hər tur üçün eyni modeli saxla",
@@ -1648,7 +1918,10 @@
         "saveChanges": "Dəyişiklikləri Saxla",
         "createRouter": "Router Yarat",
         "createOrchestrator": "Orkestrator Yarat",
-        "createPassthrough": "Passthrough Yarat"
+        "createPassthrough": "Passthrough Yarat",
+        "quotaPriorityHint": "Prioritet router Kvota Rezervi siyasətinin rezervindən aşağıda da kvotalı modeldən istifadəyə davam edir; rezervdən aşağıda digər routerlar əvvəlcə pay-per-use modellərini sınayır. Bu, yalnız router həmin siyasətdən istifadə etdikdə önəmlidir.",
+        "quotaPriority": "Kvota prioriteti",
+        "quotaPriorityToggle": "Kvota üçün prioritet router"
       }
     },
     "orchestrator": {
@@ -1704,9 +1977,7 @@
         "empty": "Hədəf model konfiqurasiya edilməyib.",
         "addTarget": "Hədəf Model Əlavə Et",
         "passthroughLabel": "Ötürmə (xam yönləndirmə)",
-        "passthroughNotRemovable": "Ötürmə girişi silinə bilməz",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "Ötürmə girişi silinə bilməz"
       },
       "exceptions": {
         "title": "İstisnalar",
@@ -2105,9 +2376,6 @@
       "streamMaxCharsHint": "Cavab mətni rewrite başlamazdan əvvəl saxlanılır.",
       "streamTimeoutHint": "Vaxtı aşarsa orijinal çatdırılır.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Cavabı yenidən yazın.",
           "description": "Son mətn cavabını aşağıdakı model ilə yenidən yazır. Off: cavablar olduğu kimi çatdırılır, əlavə çağırış və əlavə xərc olmadan."
@@ -2115,16 +2383,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "Nə yenidən yazılır və nə qədər müddət üçün."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "İstifadəçi yayım istədikdə cavablar necə saxlanılır."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "rewrite çağırışı üçün sərf edilən məbləğ məhdudiyyəti."
+          "title": "Cost"
         }
       }
     },
@@ -2273,7 +2538,10 @@
           "origin_header": "Cavab başlığı",
           "origin_declared": "Bəyan edilmiş",
           "origin_measured": "Routerly tərəfindən ölçülmüş"
-        }
+        },
+        "freeWindow": "Pulsuz kvota pəncərəsi",
+        "freeWindowHint": "Bu bağlantının pulsuz kvotanı saxlayan pəncərəsi; quota-first siyasəti oxuyur. Boş = pulsuz kvota yoxdur.",
+        "freeWindowNone": "Yoxdur"
       }
     },
     "tree": {
@@ -2332,7 +2600,9 @@
         "resetFilters": "Filtrləri sıfırla"
       },
       "empty": {
-        "noMatches": "Filtrlərinizə uyğun model yoxdur."
+        "noMatches": "Filtrlərinizə uyğun model yoxdur.",
+        "noneTitle": "Təklif ediləcək model yoxdur",
+        "noneDesc": "Kataloqda burada təklif ediləcək model yoxdur. Modeli əl ilə əlavə edin."
       },
       "columns": {
         "model": "Model",
@@ -2430,8 +2700,7 @@
         "upstreamModelDesc": "Yuxarı axın API endpoint-inə göndərilən model identifikatoru.",
         "modelPreset": "Model Şablonu",
         "customModelOption": "— xüsusi model adı —",
-        "customModelPlaceholder": "məs. my-fine-tuned-model",
-        "upstreamPriceNote": "Qiyməti dərc olunmamış modellər (məsələn, ləqəblər) 0 qiymətlə qeydiyyata alına bilər: onların xərci izlənilmir."
+        "customModelPlaceholder": "məs. my-fine-tuned-model"
       },
       "connection": {
         "title": "Bağlantı detalları",
@@ -2511,7 +2780,10 @@
         "timeout": "Zaman Aşımı",
         "timeoutHint": "(ms, optional — varsayılan 60000)",
         "notSet": "Təyin edilməyib",
-        "decisionHint": "Bu təminatçının qiyməti dərc olunmayıb, ona görə sahələr seçimlidir. Boş saxlanarsa, zənglərinə heç bir xərc aid edilmir (0 kimi saxlanılır, əsl qiymət deyil)."
+        "decisionHint": "Boş qalsa, qiymət izlənmir: çağırışların qiyməti olmur.",
+        "untracked": "Qiymət izlənmir",
+        "untrackedHint": "Dərc olunmuş qiyməti olmayan virtual modellər üçün (məsələn, OmniRoute ləqəbləri). Pulsuz (0) ilə eyni deyil.",
+        "untrackedLimits": "Bu modelə çağırışların qiyməti yoxdur və xərc limitlərinə daxil edilmir. Token və sorğu limitləri yenə də qüvvədədir."
       },
       "tiers": {
         "title": "Əlavə — Qiymət pillələri",
@@ -2661,19 +2933,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Aktivdir",
+        "disabled": "Deaktivdir",
+        "new": "Yeni",
+        "unavailable": "Əlçatan deyil",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "provayderdə mövcud deyil"
         },
-        "orphan": "Orphan",
+        "orphan": "Sahibsiz",
         "orphanHint": "Bu modelin bağlantısı artıq mövcud deyil. O yönləndirə bilmir: onu silin.",
         "usedBy": "İstifadə edənlər: {{routers}}",
-        "byTest": "testlə aşkarlandı"
+        "byTest": "testlə aşkarlandı",
+        "connection_disabled": "Bağlantı deaktivdir",
+        "connectionDisabledHint": "Bu modelin bağlantısı deaktivdir: o, trafik qəbul etmir. Bağlantını aktivləşdirin."
       },
       "state": {
         "enable": "Enable",
@@ -2766,7 +3040,9 @@
           "profile": "Profil",
           "experiment": "Eksperiment"
         }
-      }
+      },
+      "untracked": "İzlənmir",
+      "untrackedHint": "Qiymət izlənmir: çağırışların qiyməti yoxdur və xərc limitlərinə daxil edilmir. Bu pulsuz model (0) deyil."
     }
   },
   "experiments": {
@@ -2836,8 +3112,7 @@
         "minSamples": "Variant üzrə minimum çağırış",
         "minSamplesHint": "Bundan aşağı olduqda, Metrikalar tabı müqayisəni hələ qəti olmayan kimi qeyd edir.",
         "rotation": "Növbələşmə",
-        "stickyOn": "Yapışqan aktiv",
-        "stickyKey": "Yapışqan açar"
+        "stickyOn": "Yapışqan aktiv"
       },
       "variants": {
         "title": "Variantlar",
@@ -2849,7 +3124,14 @@
         "weightAriaLabel": "Variant {{index}} çəkisi",
         "weightPlaceholder": "Çəki",
         "removeTitle": "Variant {{index}}-i sil",
-        "add": "Variant əlavə et"
+        "add": "Variant əlavə et",
+        "columns": {
+          "label": "Etiket",
+          "router": "Router",
+          "weight": "Çəki"
+        },
+        "empty": "Hələ variant yoxdur.",
+        "remove": "Variantı sil"
       },
       "judge": {
         "title": "Qiymətləndirici",
@@ -3091,7 +3373,8 @@
         "guardrail": "Mühafizə",
         "judge": "Qiymətləndirici",
         "compaction": "Sıxılma",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "tamamlama",
@@ -3141,7 +3424,8 @@
         "next": "Növbəti",
         "pageOf": "Səhifə {{page}} / {{totalPages}}",
         "totalRecords": "(cəmi {{count}} qeyd)"
-      }
+      },
+      "mcpNote": "MCP çağırışlarının tokeni və xərci yoxdur: yekunlar və qrafiklər yalnız model çağırışlarını əhatə edir."
     },
     "record": {
       "back": "Geri",
@@ -3219,9 +3503,9 @@
       "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "Uğurlu",
+      "error": "Xəta",
+      "blocked": "Bloklandı",
       "timeout": "Timeout",
       "budget_exceeded": "Büdcə aşılıb"
     },
@@ -3239,7 +3523,10 @@
       "uncorrelatedHint": "Bu hadisənin heç bir iz ID-si yoxdur, buna görə tək göstərilir və heç bir sorğu ilə birləşdirilmir.",
       "unknownCost": "Maliyet məlum deyil",
       "noRouter": "Router yoxdur",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "Keçid",
+      "anonymous": "Anonim",
+      "byUser": "Şəxsi token"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3274,7 +3561,8 @@
     "subtitle": "Modelləri sınayın, cavabları müqayisə edin və sorğu şablonlarını saxlayın.",
     "mode": {
       "single": "Tək",
-      "compare": "Müqayisə"
+      "compare": "Müqayisə",
+      "label": "Baxış rejimi"
     },
     "token": {
       "label": "Token:",
@@ -3347,7 +3635,11 @@
       "guardrailTokensTitle": "Mühafizə qiymətləndirici tokenləri",
       "stop": "Dayandır",
       "inputPlaceholder": "Eyni mesajı hər iki modelə göndərin..."
-    }
+    },
+    "send": "Göndər",
+    "showKey": "Açarı göstər",
+    "hideKey": "Açarı gizlət",
+    "messageLabel": "Mesaj"
   },
   "help": {
     "title": "Kömək və Dəstək",
@@ -3512,9 +3804,9 @@
       "experimentsManage": "Eksperimentlər – İdarə et",
       "traceCapture": "İstiqamət məzmunu – Aktivləşdir və sil",
       "traceRead": "İstiqamət məzmunu – Bax",
-      "mcpgwRead": "MCP servers – Read",
-      "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools",
+      "mcpgwRead": "MCP serverlər – Bax",
+      "mcpgwManage": "MCP serverlər – İdarə et",
+      "mcpgwUse": "MCP gateway – Alətlərdən istifadə et",
       "spendGroupsRead": "Xərc qrupları – Baxmaq",
       "spendGroupsManage": "Xərc qrupları – İdarə etmək"
     },
@@ -3566,7 +3858,8 @@
       "summary": {
         "routing": "Aktiv siyasətlər: {{n}} · {{selector}}",
         "optimizer": "Aktiv addımlar: {{n}}",
-        "security": "Qoruyucu çərçivələr: {{rules}} · PII siyasətləri: {{pii}}"
+        "security": "Qoruyucu çərçivələr: {{rules}} · PII siyasətləri: {{pii}}",
+        "injection": "İnyeksiya aşkarlanması: aktiv"
       }
     },
     "builtinLabels": {
@@ -3578,7 +3871,11 @@
       "optimizer-balanced": "Balanslı",
       "optimizer-aggressive": "Aqressiv",
       "balanced": "Balanslı",
-      "offline": "Oflayn"
+      "offline": "Oflayn",
+      "security-injection": "İnyeksiya qalxanı",
+      "security-pii": "PII gizlədilməsi",
+      "security-pii-reversible": "PII maskalanması (geri qaytarıla bilən)",
+      "security-complete": "Tam qoruma"
     },
     "form": {
       "backToProfiles": "Profillərə qayıt",
@@ -3639,6 +3936,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "Daxil olan sorğularda prompt inyeksiyası cəhdlərini bloklayır. Sorğu və cavabların məzmununu dəyişmir.",
+      "security-pii": "Sorğu və cavablarda e-poçtları, telefon nömrələrini, kart nömrələrini, SSN və IBAN-ları yertutanlarla əvəz edir.",
+      "security-pii-reversible": "Sorğulardakı şəxsi məlumatları maskalayır və müştəriyə qaytarılan cavabda bərpa edir.",
+      "security-complete": "Prompt inyeksiyasının bloklanması və sorğu ilə cavablarda şəxsi məlumatların gizlədilməsi."
     }
   },
   "connectClient": {
@@ -3714,6 +4017,21 @@
       "modelDescription": "seçimi Routerly-yə həvalə edir. Bura",
       "modelsLink": "Modellər",
       "worksToo": "səhifəsindəki hər hansı model ID-si də işləyir."
+    },
+    "examples": {
+      "title": "Kod nümunələri",
+      "description": "Dilin üçün yapışdırmağa hazır kod. Endpoint və model artıq doldurulub; tokenu Router-dən götürdüyün biriylə əvəz et.",
+      "router": "Router",
+      "noRouter": "Heç bir Router seçilməyib",
+      "language": "Dil",
+      "variant": "Çağırış növü",
+      "variants": {
+        "simple": "Sadə çağırış",
+        "streaming": "Axın",
+        "tools": "Alətlər"
+      },
+      "tokenLink": "{{name}} üçün tokenləri yarat və ya bax",
+      "routersLink": "Token yaratmaq üçün bir Router seç"
     }
   },
   "callConfig": {
@@ -3724,8 +4042,8 @@
     "fromProfile": "Profildən",
     "mediumFromTokens": "Orta üçün (giriş tokenləri)",
     "highFromTokens": "Yüksək üçün (giriş tokenləri)",
-    "thresholdsHint": "Təxminən giriş tokenləri orta həddin altında olduqda çətinlik Aşağıdır; yüksək hədddən etibarən Yüksəkdir. Varsayılanlar üçün boş buraxın (2000 və 16000).",
-    "hardCapWarning": "Maksimum çıxış tokenləri sərt limitdir: limiti aşan cavablar kəsilir (finish_reason length / stop_reason max_tokens). Anthropic-də bu həmçinin thinking üçün də limit qoyur.",
+    "thresholdsHint": "Orta səviyyədən aşağı: aşağı. Yüksəkdən: yüksək. Çıxış tokenləri ilə daha yüksək səviyyə qalib gəlir. Boş = standart (2000 və 16000).",
+    "hardCapWarning": "Sərt limit: daha uzun cavablar kəsilir.",
     "invalidMax": "Maksimum çıxış tokenləri {{min}} ilə {{max}} arasında tam ədəd olmalıdır.",
     "invalidThresholds": "Orta hədd yüksək hədddən aşağı olmalıdır.",
     "tier": {
@@ -3784,7 +4102,10 @@
         "timeout": "çox yavaşdır",
         "skipped": "atlandı"
       },
-      "attempts": "Sınaqdan keçirilən modellər"
+      "attempts": "Sınaqdan keçirilən modellər",
+      "inactive": {
+        "no_policy": "Çağrı konfiqurasiyası açıqdır, amma heç bir siyasət aktiv deyil: sorğu dəyişdirilmir."
+      }
     },
     "editProfile": "Profili redaktə et",
     "error": {
@@ -3797,12 +4118,8 @@
       "invalid_policy_fallback": "Ehtiyat modellər bir-birindən və əsas modeldən fərqli olmalıdır."
     },
     "intro": {
-      "what": "Çağrı konfiqurasiyası seçilmiş modelin NƏCƏ çağırılacağına qərar verir: Səy, maksimum çıxış tokenləri və detallılıq, hər sorğunun təxmin edilən ölçüsünə görə.",
-      "notPolicy": "Bu yönləndirmə siyasəti deyil (siyasətlər hansı modelin cavab verəcəyini seçir) və avtomatik deyil: siz onu aktiv edib aşağıda ən azı bir ayarı doldurana qədər heç nə etmir. Varsayılan olaraq deaktivdir.",
-      "when": "Qısa sorğuları ucuz və sürətli saxlamaq, uzun və ya alət istifadə edən sorğulara daha çox məkan vermək üçün istifadə edin."
+      "what": "Seçilmiş modelin NECƏ çağırılacağını müəyyən edir: səy, maksimum çıxış tokenləri və detallılıq, sorğuya uyğun olaraq."
     },
-    "howTier": "Hər sorğu təxmin edilən giriş tokenlərinə əsasən bir səviyyəyə yerləşdirilir: Aşağı {{mediumFromTokens}}-dan aşağı, Orta {{mediumFromTokens}}-dan (və ya alətlərlə olan hər sorğu), Yüksək {{highFromTokens}}-dan. Həmin səviyyənin ayarları çağırışa tətbiq edilir.",
-    "tierRange": {},
     "preview": {
       "title": "Önizləmə",
       "tokens": "Nümunə sorğunun giriş tokenləri",
@@ -3817,25 +4134,25 @@
     },
     "warning": {
       "values_nothing_to_propose": "{{policy}} inkişaf etmiş rejimdedir, amma heç bir parametr tətbiq olunmayıb: təklif edəcək heç nə yoxdur, yalnız səviyyəni seçir.",
-      "values_single_cap": "{{policy}} inkişaf etmiş rejimdedir, amma çıxış həddi başlanğıc və son qiymətləri eynidir ({{value}}): model bunu dəyişə bilməz."
+      "values_single_cap": "{{policy}} inkişaf etmiş rejimdedir, amma çıxış həddi başlanğıc və son qiymətləri eynidir ({{value}}): model bunu dəyişə bilməz.",
+      "no_policy_enabled": "Heç bir siyasət aktiv deyil: sorğu dəyişdirilmir."
     },
     "evidence": "İşlədiyini görmək üçün Çağırışları İstifadədə açın: çağırış detalları səviyyəni, mənbəni (router və ya profil) və tətbiq edilmiş və ya keçilmiş ayarları göstərir, və iz yazısı \"router:call-config\" səviyyənin necə qərar verildiyini göstərir.",
     "evidenceLink": "Bu routerin çağırışlarını İstifadədə açın",
     "policies": {
       "title": "Çətinliyi qərar verən siyasətlər",
-      "intro": "Yönləndirmə siyasətləri kimi, bunlar da sıralı siyahı təşkil edir: birincinin çəkisi ən çox, sonuncunun isə ən azdır. Bütün aktiv olanlar paralel işləyir, sonra onların cavabları yönləndirmədə istifadə olunan eyni ağırlıqlı skorlama ilə birləşdirilir.",
+      "intro": "Birinci daha çox çəkiyə malikdir. Aktiv siyasətlər paralel işləyir.",
       "type": {
         "tokens": "Giriş tokenləri",
         "llm": "AI qiymətləndirməsi",
         "decision": "Qərar modeli"
       },
       "hint": {
-        "tokens": "Mexaniki: təxmin edilən giriş tokenlərini aşağıdakı iki eşiklə müqayisə edir. Təhlükəsiz baza kimi dərhal, pulsuz və həmişə mövcuddur.",
-        "llm": "Süni intellekt modeli sorğunu oxuyub onun mürəkkəbliyini təxmin edir. Hər sorğu üçün bir çağırış başa gəlir, ona görə sürətli və ucuz model seçin; uğursuz olma ehtimalına qarşı ehtiyatlar əlavə edin.",
-        "decision": "Qərar modeli (chat modeli deyil) sorğunu təsnif edir. Chat modelindən daha ucuz və sürətlidir."
+        "tokens": "Giriş tokenlərini hədlərlə müqayisə edir. Pulsuz və həmişə əlçatandır.",
+        "llm": "AI modeli mürəkkəbliyi qiymətləndirir: hər sorğu üçün bir əlavə çağırış.",
+        "decision": "Qərar modeli sorğunu təsnif edir: daha sürətli və ucuz."
       },
       "timeout": "Ən çox gözləmə (ms)",
-      "combine": "Uğursuz olan və ya həddən gec cavab verən siyasət çıxarılır: sorğu heç vaxt uğursuz sayılmır və istifadə edilə biləcək cavab yoxdursa giriş-token səviyyəsi istifadə olunur.",
       "mode": "Qabaqcıl rejim: model dəyərləri təklif edir",
       "modeHint": {
         "tier": "Söndürüldü: model yalnız səviyyəni seçir; tətbiq olunan parametrlər aşağıda aktiv olanlardır.",
@@ -3843,17 +4160,18 @@
       },
       "modeRange": "Maksimum çıxış tokenləri {{min}} ilə {{max}} arasında.",
       "models": "Modellər (əsas və ehtiyat)",
-      "timeoutHint": "Bu qaydanın gözləyə biləcəyi ümumi müddət. O, əsas model və ehtiyatlar arasında bölünür."
+      "timeoutHint": "Bu qaydanın gözləyə biləcəyi ümumi müddət. O, əsas model və ehtiyatlar arasında bölünür.",
+      "model": "Model",
+      "reserves": "Ehtiyat modellər"
     },
     "mediumFromOutputTokens": "Orta üçün (istənən çıxış tokenləri)",
     "highFromOutputTokens": "Yüksək üçün (istənən çıxış tokenləri)",
     "outputThresholdUnused": "İstifadə olunmur",
     "outputThresholdsHint": "İstəyə bağlı. Bunlar müştərinin istədiyi çıxış tokenlərini (max tokens) sayır: giriş və çıxış arasında daha yüksək səviyyə qalib gəlir. Yalnız giriş tokenlərini saymaq üçün boş buraxın.",
-    "howTierOutput": "Müştərinin istədiyi çıxış tokenləri də sayılır ({{rules}} çıxış tokenləri). İki səviyyədən daha yüksək olan istifadə olunur.",
     "valuesCombined": "siyasətlərdən birləşdirilmiş dəyərlər",
     "apply": {
       "title": "Tətbiq olunacaq",
-      "intro": "Routerin hər çağırışda hansı parametrləri təyin edəcəyini seçin. Qaydaların qərar verdiyi səviyyə (aşağı, orta və ya yüksək) qiyməti müəyyən edir; deaktiv edilmiş parametrlərə müdaxilə edilmir.",
+      "intro": "Router-in hər çağırışda nəyi təyin edəcəyini seçin; qalanı toxunulmaz qalır.",
       "setting": "{{setting}} tətbiq et",
       "override": "Müştəri tərəfindən göndərilən dəyəri əvəz et",
       "hint": {
@@ -3867,6 +4185,11 @@
       },
       "custom": "Bu konfiqurasiya əvvəlki versiyada səviyyə üzrə təyin olunmuş dəyərlərdən istifadə edir: {{list}}. İdarə panelindən saxladıqda onlar avtomatik tətbiq olunacaq.",
       "makeAuto": "Avtomatik et"
+    },
+    "advanced": {
+      "thresholds": "Token hədləri",
+      "output": "Çıxış token limiti",
+      "client": "Client tərəfindən artıq göndərilən dəyərlər"
     }
   },
   "privacy": {
@@ -3966,7 +4289,9 @@
         "routing-llm": "Yönləndirmə LLM",
         "guardrail": "Qoruyucu çəpər",
         "semantic-intent": "Semantik niyyət",
-        "call-config": "Çağırış konfiqurasiyası"
+        "call-config": "Çağırış konfiqurasiyası",
+        "decision-policy": "Qərar siyasəti",
+        "ranking-decision": "Qərar modeli ilə sıralama"
       },
       "passthrough": "Passthrough forward gizlilik tələbləri aktiv olduqda heç vaxt uyğun deyil: bu, müştərinin öz identifikasiya məlumatını istifadə edir, buna görə Routerly onun planını, bölgəsini və saxlanmasını bilə bilməz. Yalnız bu routerin öz modelləri uyğun gəlir.",
       "intro": "Hər bir hədəf yuxarıdakı tələblərə gizlilik iddiaları ilə uyğun olaraq yoxlanılır. Məlum olmayan iddialar heç vaxt tələbi ödəyə bilməz.",
@@ -4030,33 +4355,32 @@
   },
   "mcpServers": {
     "title": "MCP servers",
-    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
-    "add": "Add MCP server",
-    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
-    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
-    "noPermission": "You do not have permission to see MCP servers.",
+    "add": "MCP server əlavə et",
+    "empty": "Hələ MCP server yoxdur. Klientlərin Routerly vasitəsilə onun alətlərindən istifadə edə bilməsi üçün birini əlavə edin.",
+    "readOnly": "Buna baxa bilərsiniz, amma dəyişiklik edə bilməzsiniz: mcpgw:manage icazəsi tələb olunur.",
+    "noPermission": "MCP serverlərinə baxmaq icazəniz yoxdur.",
     "edit": "Edit",
     "view": "Bax",
     "delete": "Delete",
     "save": "Save",
     "saving": "Saving…",
     "close": "Close",
-    "enable": "Turn on",
-    "disable": "Turn off",
-    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
-    "toolsOn": "{{on}} of {{total}} on",
-    "notDiscovered": "Tools not discovered yet",
-    "noLimit": "No limit",
+    "enable": "Yandır",
+    "disable": "Söndür",
+    "confirmDelete": "\"{{name}}\" MCP serverini silmək istəyirsiniz? Klientlər onun alətlərinə dərhal çıxışını itirəcək.",
+    "toolsOn": "{{total}}-dən {{on}} aktivdir",
+    "notDiscovered": "Alətlər hələ aşkar edilməyib",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Calls limit"
+      "address": "Ünvan"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Lokal"
     },
     "scope": {
       "off": "Off",
@@ -4064,37 +4388,222 @@
       "write": "Write"
     },
     "errors": {
-      "loadFailed": "Could not load the MCP servers.",
-      "saveFailed": "Could not save the MCP server.",
-      "deleteFailed": "Could not remove the MCP server.",
-      "discoverFailed": "The server could not be reached."
+      "loadFailed": "MCP serverlərini yükləmək mümkün olmadı.",
+      "saveFailed": "MCP serverini yadda saxlamaq mümkün olmadı.",
+      "deleteFailed": "MCP serverini silmək mümkün olmadı.",
+      "discoverFailed": "Serverə qoşulmaq mümkün olmadı.",
+      "mcp_stdio_unsupported_platform": "Lokal serverlər Windows-da əlçatan deyil.",
+      "envName": "Yanlış ad: hərflər, rəqəmlər və _, rəqəmlə başlaya bilməz.",
+      "headerName": "Yanlış ad: yalnız hərflər, rəqəmlər və defislər."
     },
     "form": {
-      "titleNew": "Add MCP server",
+      "titleNew": "MCP server əlavə et",
       "titleEdit": "MCP server: {{name}}",
       "label": "Name",
       "id": "Identifier",
-      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "idHint": "Kiçik hərflər, rəqəmlər və defislər. Yaradıldıqdan sonra dəyişmir; o, alət adlarının əvvəlinə əlavə edilir.",
       "url": "URL (Streamable HTTP)",
-      "allowPrivate": "Allow private network",
-      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
-      "headers": "Headers sent to the server",
-      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
-      "timeout": "Timeout (seconds)",
-      "limits": "Calls limit",
-      "enabled": "Server on",
+      "headers": "Serverə göndərilən başlıqlar",
+      "headersHint": "Onun autentifikasiyası üçün. Dəyərlər şifrəli saxlanır və bir daha göstərilmir; dəyəri saxlamaq üçün boş buraxın.",
+      "timeout": "Vaxt limiti (saniyə)",
+      "limits": "Zəng limiti",
+      "enabled": "Server açıqdır",
       "tools": "Tools",
-      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
-      "discover": "Discover tools",
-      "discovering": "Asking the server…",
-      "noTools": "The server offers no tools.",
-      "toolAccess": "Access to {{name}}",
-      "missingUpstream": "no longer offered by the server",
-      "back": "MCP serverlərinə qayıt"
+      "toolsHint": "Alətlər onları aktiv etməyənədək işləməyəcək. \"Write\" başqalarında dəyişiklik edən alətdir: çağırışları yoxlanılır.",
+      "discover": "Alətləri aşkarla",
+      "discovering": "Serverdən soruşulur…",
+      "noTools": "Server heç bir alət təklif etmir.",
+      "toolAccess": "{{name}}-ə giriş",
+      "missingUpstream": "artıq server tərəfindən təklif edilmir",
+      "back": "MCP serverlərinə qayıt",
+      "urlHint": "Hər bir ünvan icazəlidir: LAN, localhost və link-local. URL-i yalnız server idarə edən təyin edir, heç vaxt müştəri deyil.",
+      "noHeaders": "Başlıqlar yoxdur.",
+      "timeoutHint": "Daha uzun çəkən zəng kəsilir və səhv kimi qeydə alınır.",
+      "maxResponse": "Cavab limiti (KB)",
+      "maxResponseHint": "Serverdən gələn daha uzun cavab rədd edilir.",
+      "test": "Bağlantını sına",
+      "testing": "Yoxlanılır...",
+      "testOk": "Əlaqə işləyir. Təklif olunan alətlər: {{count}}.",
+      "command": "Əmr",
+      "commandChanged": "Əmr dəyişdi: yadda saxlayın, sonra \"Alətləri aşkarla\" əməliyyatını yenidən işə salın.",
+      "envHint": "Dəyərlər şifrəli saxlanır və bir daha göstərilmir; saxlamaq üçün dəyəri boş buraxın.",
+      "envName": "Dəyişənin adı",
+      "envValue": "Dəyişənin dəyəri",
+      "noEnv": "Mühit dəyişəni yoxdur.",
+      "commandHint": "Routerly maşınında işə salınacaq proqram, məsələn npx, node və ya uvx.",
+      "args": "Arqumentlər",
+      "argsHint": "Hər arqument üçün bir sahə, yazıldığı kimi saxlanılır (boşluqlar və sətir keçidləri daxil). Sirlər mühit dəyişənlərinə yazılır: arqumentlər görünən qalır.",
+      "addEnv": "Dəyişən əlavə et",
+      "addArg": "Arqument əlavə et",
+      "argN": "Arqument {{n}}",
+      "noArgs": "Arqument yoxdur."
+    },
+    "fromCatalog": "Kataloqdan: {{name}}",
+    "sections": {
+      "general": "Ümumi",
+      "headers": "Başlıqlar",
+      "tools": "Alətlər",
+      "oauth": "OAuth ilə giriş",
+      "env": "Mühit dəyişənləri"
+    },
+    "catalog": {
+      "title": "Kataloq",
+      "subtitle": "Məlum bir MCP serverindən başla, ya da öz ünvanını daxil et.",
+      "desc": "Bir server seçin: ad, ünvan, başlıqlar və təklif olunan alətlər doldurulacaq. Eyni qeydi bir neçə dəfə əlavə edə bilərsiniz, məsələn fərqli açarlarla.",
+      "verified": "Təsdiqləndi: {{date}}",
+      "custom": "Başqa server",
+      "customHint": "Ünvanı özünüz daxil edin.",
+      "propose": "Yalnız çatılan və test edilmiş qeydlər göstərilir. Başqasını təklif etmək üçün layihədə issue açın.",
+      "applySuggested": "Təklif olunan alətləri aktiv et",
+      "stdio": "Lokal əmr (stdio)",
+      "stdioHint": "Routerly-nin öz maşınında işə saldığı proqram."
+    },
+    "intro": "Routerly-nin alətlərini müştərilərinizə təqdim etdiyi MCP serverləri",
+    "oauth": {
+      "intro": "Açarı header-də göndərmək əvəzinə daxil olmağı tələb edən serverlər üçün.",
+      "use": "OAuth istifadə et",
+      "status": {
+        "not_connected": "Qoşulmayıb",
+        "connected": "Qoşulub",
+        "reauth_required": "Yenidən icazə tələb olunur"
+      },
+      "authorizedBy": "{{email}} tərəfindən {{date}} tarixində təsdiqlənib.",
+      "expires": "token {{date}} tarixində müddəti bitir",
+      "sharedAccount": "Hər bir gateway müştərisi bu serverdə onu icazə verən hesabla fəaliyyət göstərir.",
+      "authorize": "İcazə ver",
+      "reauthorize": "Yenidən icazə ver",
+      "disconnect": "Bağla",
+      "saveFirst": "Əvvəlcə serveri yadda saxlayın.",
+      "confirmDisconnect": "\"{{name}}\" bağlantısını kəsmək? Gateway müştəriləri, kimsə onu yenidən icazə verənə qədər onun alətlərini çağıra bilməyəcəklər.",
+      "notRevoked": "Burada bağlantı kəsildi, amma təminatçı ləğvi təsdiqləməyib: hesabınızdan Routerly-i oradan da silin.",
+      "connected": "Server icazə verilib. İndi onun alətlərini kəşf edə bilərsiniz.",
+      "publicUrlWarning": "Routerly-nin ictimai URL-i localhost-a yönləndirilibsə, daxil olduqdan sonra brauzeriniz buraya geri dönməyəcək. İctimai URL-i Parametrlərdə təyin edin.",
+      "clientId": "Client ID",
+      "clientIdHint": "Boş buraxın: Routerly özü qeydiyyatdan keçir.",
+      "clientSecret": "Müştərinin gizli açarı",
+      "secretKept": "Saxlanılıb: onu saxlamaq üçün boş buraxın",
+      "removeSecret": "Saxlanmış sirri sil",
+      "scope": "İcazələr",
+      "scopeHint": "Boş buraxın: serverin elan etdiyi icazələri soruşacaq.",
+      "redirectUri": "Yönləndirmə URI",
+      "redirectUriHint": "Klienti əl ilə yaratdığınız yerdə bu URI-ni daxil edin.",
+      "errors": {
+        "required": "Əvvəlcə serveri avtorizə edin.",
+        "startFailed": "Avtorizasiyanı başlatmaq mümkün olmadı.",
+        "clientRequired": "Bu server clientləri qeydiyyata almır: təminatçıda bir OAuth client yaradın və onun client ID-sini inkişaf etmiş tənzimləmələrdə daxil edin.",
+        "state_invalid": "Bu avtorizasiya cəhdi məlum deyil və ya müddəti bitib. Yenidən başlayın.",
+        "access_denied": "Avtorizasiya rədd edildi.",
+        "forbidden": "Artıq MCP serverlərini avtorizə etmək icazəniz yoxdur.",
+        "server_not_found": "Server bu arada silinib və ya dəyişdirilib. Yenidən başlayın.",
+        "exchange_failed": "Təminatçı avtorizasiyanı rədd etdi. Yenidən başlayın.",
+        "discoveryFailed": "Bu serverin OAuth girişi tapılmadı. URL-i, serverin əlçatan olduğunu və OAuth istifadə etdiyini yoxlayın."
+      },
+      "dropped": "Server parametrləri dəyişdiyi üçün avtorizasiya silindi. Onu yenidən avtorizasiya edin."
+    },
+    "security": {
+      "stdioRisk": "Bu server Routerly maşınında xidmətlə eyni istifadəçi ilə işləyən proqramdır: həmin istifadəçinin oxuya və dəyişə bildiyi hər şeyi oxuya və dəyişə bilər."
+    }
+  },
+  "mcpGateway": {
+    "title": "MCP Gateway",
+    "tabs": {
+      "gateways": "Server",
+      "servers": "MCP xidmətləri"
+    },
+    "columns": {
+      "name": "Gateway",
+      "endpoint": "Endpoint",
+      "access": "Giriş",
+      "state": "Vəziyyət",
+      "exposes": "Təqdim edir",
+      "secrets": "Sirlər"
+    },
+    "access": {
+      "secrets": "Sirlər ilə",
+      "open": "Açıq",
+      "desc": "Bu gateway-i kimlər çağıra bilər. Sirlər MCP klientləri üçün etimadnamələrdir, istifadəçilərin şəxsi tokenlərindən ayrı olaraq.",
+      "secretsHint": "Klientlər gateway-in sirlərindən birini göndərməlidirlər. mcpgw:use icazəsinə malik şəxsi token də işləyir.",
+      "openWarning": "Açıq giriş: bu endpointə çata bilən hər kəs heç bir etimadnamə tələb olunmadan təqdim olunan alətləri çağıra bilər. Çağırışlar anonim olaraq qeydə alınır. LAN və localhost-dəki serverlər onun vasitəsilə əlçatan ola bilər.",
+      "confirmOpen": "Bu gateway-i açıq edək? Endpointə çata bilən hər kəs təqdim olunan alətləri etimadnamə olmadan çağıra biləcək və çağırışlar anonim olaraq qeydə alınacaq.",
+      "confirmOpenButton": "Açıq et"
+    },
+    "gateways": {
+      "intro": "Müştərilərinizə MCP alətləri təqdim edən son nöqtələr",
+      "add": "Gateway əlavə et",
+      "empty": "Hələ heç bir gateway yoxdur. Qoşulmuş bir server əlavə edin, sonra onun alətlərini MCP klientlərinə təklif etmək üçün gateway yaradın.",
+      "exposesCount": "Alətlər: {{tools}} · Serverlər: {{servers}}",
+      "noSecretsNeeded": "lazım deyil",
+      "confirmDelete": "\"{{name}}\" adlı gateway-i silmək? Onun sirləri dərhal işləməyəcək."
+    },
+    "sections": {
+      "general": "Ümumi",
+      "access": "Giriş",
+      "exposure": "Təqdim olunan alətlər",
+      "secrets": "Sirlər",
+      "connect": "Müştəri qoşun"
+    },
+    "form": {
+      "back": "MCP Gateway-ə qayıt",
+      "titleNew": "Gateway əlavə et",
+      "titleEdit": "Gateway: {{name}}",
+      "subtitle": "Müştərilərin qoşulduğu son nöqtə və təqdim etdiyi alətlər.",
+      "idHint": "Kiçik hərflər, rəqəmlər və tirelər. Yaradıldıqdan sonra dəyişməz; son nöqtə ünvanının bir hissəsidir.",
+      "enabled": "Gateway aktivdir",
+      "exposureDesc": "Bu gateway-in təqdim edəcəyi alətləri seçin. Yalnız serverdə aktiv olan alətlər seçilə bilər; server sonra bir aləti söndürsə, o alət gateway-dən yox olur.",
+      "noServers": "Hələ qoşulmuş server yoxdur.",
+      "toolOff": "serverdə söndürülüb"
+    },
+    "secrets": {
+      "add": "Sirr əlavə et",
+      "desc": "Hər müştəriyə öz sirri verilir. O, yalnız bir dəfə göstərilir, yalnız hash kimi saxlanılır və ayrıca ləğv edilə bilər: növbəti onunla edilən sorğu rədd ediləcək.",
+      "openNote": "Bu gateway açıqdır: sirlərə ehtiyac yoxdur. Mövcud sirlər hələ də çağırış jurnalında onların zəng edənlərini müəyyən edir.",
+      "empty": "Sirr yoxdur. Sirsiz müştərilər bu gateway-ə müraciət edə bilməzlər.",
+      "name": "Ad",
+      "value": "Dəyər",
+      "created": "Yaradıldı",
+      "expires": "Bitmə tarixi",
+      "lastUsed": "Son istifadə",
+      "never": "heç vaxt",
+      "neverUsed": "heç istifadə olunmayıb",
+      "expired": "Vaxtı bitib",
+      "expiresIn": "{{days}} gün qaldı",
+      "scoped": "Məhdud ({{count}})",
+      "wholeGateway": "Bütün gateway",
+      "revoke": "Ləğv et",
+      "confirmRevoke": "Sirr \"{{name}}\" ləğv edilsin? Onu istifadə edən müştərilər növbəti sorğudan rədd ediləcək.",
+      "back": "Gateway-ə qayıt",
+      "newTitle": "Sirr əlavə et",
+      "newSubtitle": "Gateway \"{{name}}\"-in MCP müştərisi üçün bir etimadnamə.",
+      "namePlaceholder": "məsələn Claude Desktop of Anna",
+      "nameHint": "Çağırış jurnalında müştərini adlandırır. Unikal olması tələb olunmur.",
+      "expiryHint": "Heç vaxt bitməyən sirr üçün boş saxlayın.",
+      "narrow": "Bu sirri bəzi alətlərə məhdudlaşdırın",
+      "noTools": "Gateway hələ heç bir alət təqdim etmir.",
+      "limitsHint": "Yalnız bu sirr üçün hesablanır.",
+      "create": "Sirr yaradın",
+      "shownOnce": "Sirrı indi kopyalayın. Yenidən göstərilməyəcək: yalnız hash saxlanılır, ona görə itirilən sirr əvəz edilməlidir.",
+      "done": "Tamam",
+      "scopeColumn": "Əhatə dairəsi",
+      "limitsColumn": "Limitlər (istifadə olunub)",
+      "noLimits": "Limit yoxdur",
+      "edit": "Redaktə et",
+      "editTitle": "Gizli açar: {{name}}",
+      "editSubtitle": "\"{{name}}\" gateway-inin {{snippet}}… etimadnaməsi. Onun dəyəri göstərilə və ya dəyişdirilə bilməz.",
+      "notFound": "Gizli açar tapılmadı."
+    },
+    "connect": {
+      "desc": "MCP client-i Endpoint-ə yönləndirin və sirri Authorization başlığında göndərin. Əvvəlcə nümunə server ilə sınayın (bələdçiyə baxın).",
+      "endpoint": "Endpoint",
+      "config": "Client konfiqurasiyası",
+      "configHint": "Başlıqlarla uzaq serveri qəbul edən clientlər üçün (Cursor, Claude Desktop mcp-remote vasitəsilə və digərləri).",
+      "curl": "curl ilə sürətli test",
+      "placeholder": "<sizin sirriniz>"
+    },
+    "errors": {
+      "loadFailed": "MCP keçidlərini yükləmək mümkün olmadı.",
+      "saveFailed": "MCP keçidini saxlamaq mümkün olmadı.",
+      "deleteFailed": "MCP keçidini silmək mümkün olmadı.",
+      "revokeFailed": "Sirr ləğv edilə bilmədi."
     }
   },
   "spendGroups": {
@@ -4113,8 +4622,6 @@
       },
       "noRouters": "Qrupda Router yoxdur",
       "noLimits": "Limit yoxdur: bu qrup heç nəyi bloklamır",
-      "used": "istifadə olunub: {{used}}",
-      "reached": "Limit çatılıb",
       "edit": "Redaktə et",
       "delete": "Sil",
       "deleteConfirm": "Xərc qrupu \"{{name}}\" silinsin? Onun Routerləri üçün limitlər artıq qüvvədə olmayacaq.",
@@ -4158,5 +4665,8 @@
   },
   "catalog": {
     "syncNotVerified": "{{count}} kataloq modeli yoxlanılmayıb və təklif olunmayıb."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Bu modellər trafik qəbul edə bilməz: {{models}}. Onları Modellər bölməsində aktivləşdirin və ya başqalarını seçin."
   }
 }

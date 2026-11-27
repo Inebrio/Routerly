@@ -66,8 +66,11 @@ export async function testModelConfig(model: EffectiveModel, log?: { warn: (o: o
     return { ok: true, latencyMs: Date.now() - t0, kind };
   } catch (err) {
     if (isOutputLimitError(err)) return { ok: true, latencyMs: Date.now() - t0, kind };
-    const detail = err instanceof Error ? err.message : String(err);
+    const code = classifyTestError(err);
+    const raw = err instanceof Error ? err.message : String(err);
+    // An unreachable endpoint names itself (ROUT-547): "fetch failed" alone does not say which URL was dialled.
+    const detail = code === 'unreachable' && model.endpoint && !raw.includes(model.endpoint) ? `${raw} (${model.endpoint})` : raw;
     log?.warn({ modelId: model.id, err: detail }, 'model test failed');
-    return { ok: false, latencyMs: Date.now() - t0, code: classifyTestError(err), kind, ...(modelMissing(err, upstream) ? { missing: true as const } : {}), detail, error: detail };
+    return { ok: false, latencyMs: Date.now() - t0, code, kind, ...(modelMissing(err, upstream) ? { missing: true as const } : {}), detail, error: detail };
   }
 }

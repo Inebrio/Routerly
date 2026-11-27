@@ -76,7 +76,7 @@ Disable a repository without removing it from the list. Disabled repos are not f
 routerly catalog repos probe <url> [--json]
 ```
 
-Check that a URL serves a valid catalog without adding it. Prints `ok` or `error: <cause>`; exit code 1 when the probe fails. Same check as the dashboard "Test" button (`GET /api/catalog/probe`).
+Check that a URL serves a valid catalog without adding it. Prints `ok` or `error: <cause>`; exit code 1 when the probe fails. It reads the repository the way the sync does, with the same fallback rules (see [providers](../concepts/providers.md)); `--json` adds `errorCauses` (one `{ code, file, status?, version? }` per failed file). The dashboard runs the same probe when a repository is added (`GET /api/catalog/probe`); there is no separate Test button.
 
 ### `routerly catalog repos edit`
 
@@ -405,13 +405,13 @@ routerly auth login --sso
 ### `routerly model list`
 
 ```
-routerly model list [--connection <idOrLabel>] [--status <enabled|disabled|new|unavailable>] [--json]
+routerly model list [--connection <idOrLabel>] [--status <enabled|disabled|new|unavailable|connection_disabled|orphan>] [--json]
 ```
 
 | Option | Description |
 |--------|-------------|
 | `--connection <idOrLabel>` | Only the models of this connection |
-| `--status <status>` | Only models in this state: `enabled` (routable), `disabled` (includes new models), `new` (loaded from the catalog and not yet enabled or disabled), `unavailable` (withdrawn from the catalog) |
+| `--status <status>` | Only models in this state (filtered by the service): `enabled` (can receive traffic), `disabled`, `new` (loaded from the catalog, not yet enabled; no longer part of `disabled`), `unavailable` (withdrawn by the catalog or by a test), `connection_disabled` (its connection is disabled), `orphan` (its connection was deleted) |
 | `--json` | Print the models as JSON. Each entry has `enabled`, `connectionId`, `status` and, when set, `isNew`, `source`, `unavailable` and `limits` |
 
 ```bash
@@ -492,6 +492,7 @@ routerly model add --id <id> --provider <provider> [options]
 | `--connection <id\|label>` | Bind to an existing provider connection by id or label (see `routerly connections list`); omits inline credentials |
 | `--endpoint <url>` | Custom API endpoint (uses provider default if omitted) |
 | `--api-key <key>` | API key (stored plaintext; file permissions protect it) |
+| `--price-untracked` | No tracked price (virtual aliases such as OmniRoute `auto/*`): calls are not priced and not counted in cost limits; not the same as free (0). Excludes the price options |
 | `--input-price <usd>` | Cost per 1M input tokens in USD |
 | `--output-price <usd>` | Cost per 1M output tokens in USD |
 | `--cache-price <usd>` | Cache read cost per 1M tokens in USD |
@@ -532,6 +533,7 @@ routerly model edit <id> [field options]
 | `--provider <provider>` | Change provider |
 | `--endpoint <url>` | Change API endpoint |
 | `--api-key <key>` | Update API key |
+| `--price-untracked` | No tracked price (virtual aliases such as OmniRoute `auto/*`): calls are not priced and not counted in cost limits; not the same as free (0). Excludes the price options |
 | `--input-price <usd>` | Cost per 1M input tokens in USD |
 | `--output-price <usd>` | Cost per 1M output tokens in USD |
 | `--cache-price <usd>` | Cache read cost per 1M tokens in USD (empty string resets to the catalog value) |
@@ -581,7 +583,7 @@ routerly model enable --connection openai --new
 routerly model disable openai/gpt-4o
 ```
 
-`model list` and `model show` display a Status (`enabled`, `disabled`, `new`, `unavailable (removed|deprecated|not offered by the provider|kind no router can use)`; `model list` also has a **Type** column and `kind` in `--json`). `model edit --reset <fields>` returns catalog-tracked fields (`inputPerMillion`, `outputPerMillion`, `cachePerMillion`, `cacheWritePerMillion`, `pricingTiers`, `contextWindow`, `capabilities`; comma-separated) to the catalog value.
+`model list` and `model show` display a Status (`enabled`, `disabled`, `new`, `connection disabled`, `orphan (connection missing)`, `unavailable (removed|deprecated|not offered by the provider|kind no router can use)`; `model list` also has a **Type** column and `kind` in `--json`). `model edit --reset <fields>` returns catalog-tracked fields (`inputPerMillion`, `outputPerMillion`, `cachePerMillion`, `cacheWritePerMillion`, `pricingTiers`, `contextWindow`, `capabilities`; comma-separated) to the catalog value.
 
 ### `routerly model limits`
 
@@ -685,8 +687,8 @@ routerly router edit <router> [options]
 | `--timeout <ms>` | New time-to-first-token timeout per model attempt, in ms (`0` disables it). Without streaming it bounds the whole response |
 | `--trace-content` | Record prompts and answers in the router's traces |
 | `--no-trace-content` | Record metadata only: no prompts, no answers (default) |
-| `--honor-requested-model` | Always serve the model the client chose (id `provider/model`) when it is a model of the router; any other name gets a 404 `model_not_available` (for clients with a model picker, e.g. Claude Desktop Cowork) |
-| `--no-honor-requested-model` | Let routing choose; the client's name only counts if the routing profile has the `model-preference` policy (default) |
+| `--quota-priority` | Priority router for the `quota-reserve` policy: keeps using a quota-based model below the reserve threshold. Routers of kind `router` only: the API rejects it on a passthrough or orchestrator router (see `routerly router routing policy enable <router> quota-reserve --config '{"reservePercent":20}'`) |
+| `--no-quota-priority` | Not a priority router: below the threshold the quota-based model goes last (default) |
 | `--keep-model-in-tool-loop` | Send every round of a tool-use exchange (the client sends back a tool result and asks again) to the model chosen at the first round, without routing again |
 | `--no-keep-model-in-tool-loop` | Route every round of a tool-use exchange again; the model may change between rounds (default) |
 | `--moderation-fallback` | When a provider refuses a request for content-policy reasons, try another model of the router on a different provider (at most two) |
@@ -700,7 +702,7 @@ Traces always carry metadata (models, policies, guardrail outcomes, tokens,
 timings). Prompts and answers are recorded only with `--trace-content`, and the
 setting applies to every surface that reads a trace: the dashboard, the
 Playground, and any integration exporting traces. A flag that is not passed
-leaves the stored value alone. `routerly router show` prints the current state
+leaves the stored value alone. To always serve the model the client names, use the routing policy: `routerly router routing policy enable <router> model-preference --config '{"required":true}'`. `routerly router show` prints the current state
 as `Traces: metadata only` or `Traces: metadata + content`. Its Routing section lists the bound routing and optimizer profiles (label, id, version) and the policies in force, marked `(from profile)` when they come from the profile. Its Security section prints what a request on the router runs, as the service resolves it (`POST /api/security/preview`): the profile (`none (no profile)`, `custom`, or label and id), the guardrail rules and the PII policies, `(none)` when empty. With `none (no profile)` both lists are empty even when Custom rules are saved.
 
 ```bash
@@ -709,7 +711,6 @@ routerly router edit my-api --no-trace-content
 
 # Switch to another provider when one refuses a prompt for content-policy reasons
 routerly router edit my-api --moderation-fallback
-routerly router edit my-api --honor-requested-model
 
 # Replace an orchestrator's candidates, in priority order (first = highest priority)
 routerly router edit my-api --candidate <router-id-1> --candidate <router-id-2>
@@ -742,7 +743,7 @@ Display the routing configuration (auto-routing flag, routing model, fallback mo
 - The policy table is the one actually applied, headed `Policies from the routing profile` or `Policies from the router` (the router's own, or the default when it has none). Settings are shown as `key=value` with the stored setting names (the keys of `config` in `--json` and in the API, e.g. `circuitBreaker=0.5`), the same rendering as `routerly profiles show` and as the call configuration (`effort=override`); the dashboard shows the same settings with translated labels.
 - The ranking algorithm is the effective one: `(profile <label>)` when a profile supplies it, otherwise `(router)`. The routing model and fallback models always come from the router.
 
-`--json` prints `{ routerId, routingProfileId, routingProfile?, rankingAlgorithm, rankingSource, policies, effectiveRouting }`, where `rankingSource` is `router` or `profile` and `effectiveRouting` is the object returned by the API (see [Management API](../api/management.md)). Fields only grew: none was removed.
+`--json` prints `{ routerId, routingProfileId, routingProfile?, rankingAlgorithm, rankingDecision? (with `decision-model`), rankingSource, policies, effectiveRouting }`, where `rankingSource` is `router` or `profile` and `effectiveRouting` is the object returned by the API (see [Management API](../api/management.md)). Fields only grew: none was removed.
 
 #### `routerly router routing update <router>`
 
@@ -755,7 +756,11 @@ routerly router routing update <router> [options]
 | `--routing-model <id>` | Model ID used for LLM-based routing decisions (must be in the model registry, otherwise the service answers 400) |
 | `--fallback-models <ids>` | Comma-separated fallback routing model IDs |
 | `--auto-routing` / `--no-auto-routing` | Enable or disable auto-routing |
-| `--ranking-algorithm <id>` | Ranking algorithm: how policy results become the candidate order. Only `default` exists today; any other value is rejected with exit code 1 |
+| `--ranking-algorithm <id>` | Ranking algorithm: how policy results become the candidate order: `default` or `decision-model`; any other value is rejected with exit code 1 |
+| `--ranking-model <id>` | Decision model used by `--ranking-algorithm decision-model` |
+| `--ranking-fallback-models <ids>` | Comma-separated reserve decision models, tried in order |
+| `--ranking-timeout-ms <ms>` | Time budget of the whole ranking decision (default 8000) |
+| `--ranking-min-confidence <0..1>` | Mean confidence below which the default algorithm ranks instead (default 0.5); outside 0..1 exits 1 without writing |
 
 If the router is bound to a routing profile, the profile's algorithm applies; the command still saves the router's value and prints `warning: router uses profile "<label>"; its ranking algorithm applies` to stderr.
 
@@ -767,13 +772,24 @@ List all routing policies with their priority order, enabled status, and configu
 
 Enable a policy type (adds it to the stack if not present). Optionally pass `--config <json>` for policy-specific settings.
 
-Available types: `health`, `context`, `capability`, `budget-remaining`, `rate-limit`, `llm`, `performance`, `fairness`, `cheapest`
+Available types: `health`, `context`, `capability`, `budget-remaining`, `window-pacing`, `rate-limit`, `llm`, `performance`, `fairness`, `cheapest`, `semantic-intent`, `model-preference`, `quota-first`, `quota-reserve` (config `{"reservePercent":20}`; priority routers are set with `router edit --quota-priority`)
+
+The `decision` policy needs `mode` (`models` or `intents`) and `model` (a decision model); mode `intents` also needs `intents` (name → `examples` and `candidate_models`). See [routing policies](../concepts/routing.md#decision). `policy list` and `router show` print its models, reserves and the threshold in force (`minConfidence=0.6 (default)` when not set), and the intents as `intents=<name> (<n> examples) -> <models>`. An invalid config is refused with the field that is wrong.
 
 ```bash
+routerly router routing policy enable my-api quota-first --config '{"onExhausted":"last-resort"}'
 routerly router routing policy enable my-api health
 routerly router routing policy enable my-api llm --config '{"memoryCount":3}'
+routerly router routing policy enable my-api decision --config '{"mode":"models","model":"typesafe/jev-latest","minConfidence":0.6,"timeoutMs":4000}'
+routerly router routing policy enable my-api decision --config '{"mode":"intents","model":"typesafe/jev-latest","intents":{"customer support":{"examples":["I want a refund"],"candidate_models":["openai/gpt-4o","openai/gpt-4o-mini"]}}}'
+routerly router routing policy enable my-api model-preference --config '{"required":true}'
 routerly router routing policy enable my-api context --config '{"allowCompaction":true,"feasibilityRatio":2}'
+routerly router routing policy enable my-api window-pacing --config '{"kinds":["session","weekly"],"gain":1.5,"nearReset":0.2}'
 ```
+
+`window-pacing --config` is checked before saving with the same rule as the API: an unknown key (`gian`) or a value out of range prints `Error: Invalid policy config: config.gain: gain must be between 0.1 and 10` and exits with code 1 without saving. Fields and defaults: [routing concepts](../concepts/routing.md#window-pacing).
+
+The `model-preference` policy accepts `bonus` (0 to 1) and `required` (boolean, default false): with `required: true` only the model named by the client is served, see [`model-preference`](../concepts/routing.md#model-preference).
 
 With a router bound to a routing profile, `enable` prints the same stderr warning as `disable` and `reorder` (see below).
 
@@ -865,6 +881,7 @@ Create or modify the rewrite. Only the options you pass change. At least one opt
 |--------|-------------|
 | `--enable` / `--disable` | Turn it on (needs `--model`) or off; the settings are kept |
 | `--model <id>` | Chat model that rewrites (local/Ollama or OpenAI-compatible, no watermark in its serving) |
+| `--fallback-models <ids>` | Comma-separated reserve models, tried in this order when the main one fails, is too slow or returns nothing (empty string clears) |
 | `--intensity <level>` | `light` (default), `medium`, `strong` |
 | `--timeout <ms>` | Model call timeout (default 30000) |
 | `--max-input <chars>` / `--max-output <chars>` | Longest answer rewritten (20000) / longest rewrite accepted (30000) |
@@ -957,10 +974,10 @@ routerly router call-config show my-api
 #### `routerly router call-config preview <router>`
 
 ```
-routerly router call-config preview <router> --tokens <n> [--output-tokens <n>] [--tools]
+routerly router call-config preview <router> --tokens <n> [--output-tokens <n>] [--tools] [--json]
 ```
 
-Says which tier a request of `--tokens` estimated input tokens falls in (with `--tools` it is at least medium; with `--output-tokens` and output thresholds set, the higher of the input and output tiers) and which settings it would be called with, using the configuration in force (the bound profile's, if any). Same rule as the dashboard Preview. Only the `tokens` policy is simulated: the `llm` and `decision` policies, in both modes, read the real request (see the Test page and Usage). Requires `router:read`.
+With `--json` it prints `{ tier, applied, reason }`. When the configuration is off or no policy is enabled, `tier` and `applied` are `null`, `reason` is `off` or `no_policy` and the text says the request is sent unchanged. Says which tier a request of `--tokens` estimated input tokens falls in (with `--tools` it is at least medium; with `--output-tokens` and output thresholds set, the higher of the input and output tiers) and which settings it would be called with, using the configuration in force (the bound profile's, if any). Same rule as the dashboard Preview. Only the `tokens` policy is simulated: the `llm` and `decision` policies, in both modes, read the real request (see the Test page and Usage). Requires `router:read`.
 
 `show` prints the ordered policies (`llm=openai/gpt-5-nano>openai/gpt-5-mini@5000 (values) > tokens`, main model first, then the reserves), the input and output thresholds, client values and tiers. `show` and `set` also print a non-blocking warning for incoherent combinations (tier low with effort high, a smaller tier set higher than a larger one, a policy in values mode with nothing to propose or a single max output tokens value). `routerly router call-config --help` explains the feature.
 
@@ -983,7 +1000,7 @@ Only the options you pass change. At least one option is required.
 | `--thresholds <medium>,<high>` | Estimated input tokens where each tier starts; medium below high. The output thresholds are kept |
 | `--medium-from-output-tokens <n\|none>` | Output tokens requested by the client (`max_tokens`) from which the tier is at least medium; `none` stops using it |
 | `--high-from-output-tokens <n\|none>` | Output tokens requested by the client from which the tier is high; `none` stops using it |
-| `--policies <list>` | Ordered policies that decide the tier, first = most relevant: `tokens`, `llm=<model>[@ms]`, `decision=<model>[@ms]`; `-` before a name switches it off; `default` = `tokens` alone |
+| `--policies <list>` | Ordered policies that decide the tier, first = most relevant: `tokens`, `llm=<model>[@ms]`, `decision=<model>[@ms]`; `-` before a name switches it off; `none` = no policy (`default` is refused: no policy is on by default) |
 | `--policy-mode <list>` | Mode of the model policies, e.g. `llm=values,decision=tier`. `values` = the model also proposes effort, max output tokens and verbosity inside the range of the tier columns; `tier` = default. Only `llm` and `decision`, and only when listed in the policies |
 | `--from-file <path>` | Replace the whole configuration from a JSON file, before the other options apply |
 | `--json` | Print the saved router as JSON |
@@ -991,6 +1008,7 @@ Only the options you pass change. At least one option is required.
 ```bash
 routerly router call-config set my-api --enable --tier low --effort low --max-output-tokens 512
 routerly router call-config set my-api --client-values effort=override --thresholds 3000,20000
+routerly router call-config set my-api --policies tokens
 routerly router call-config set my-api --policies llm=openai/gpt-5-nano@5000,tokens --policy-mode llm=values
 routerly router call-config set my-api --policies llm=openai/gpt-5-nano>openai/gpt-5-mini@8000,tokens   # reserves after ">", tried in order
 routerly router call-config set my-api --high-from-output-tokens 16000
@@ -1048,6 +1066,12 @@ routerly router model add my-api anthropic/claude-opus-4-6 --prompt "Use for com
 | Option | Description |
 |--------|-------------|
 | `--prompt <text>` | Routing guidance for the LLM routing policy (not sent upstream) |
+
+A model that cannot receive traffic (disabled, new, unavailable, or on a disabled or deleted connection) cannot be added: exit code `1` with the reason and what to do. The same applies to every command that writes a model into a router, profile or experiment ([`model_not_selectable`](../api/management.md#selecting-a-model-model_not_selectable)). Models already saved there stay.
+
+```
+Error: Model "openai/gpt-5.1" cannot be selected: it is disabled. Enable it in Models (routerly model enable openai/gpt-5.1) or choose another model.
+```
 
 Rejects `__passthrough__` (exit 1) — the pass-through entry cannot be added
 manually. A model id that is not in the model registry is still added, with a
@@ -1905,7 +1929,8 @@ Create an empty profile of the given kind. The CLI has no editor for profile bod
 |--------|-------------|
 | `--kind <kind>` | `routing`, `optimizer` or `security` - required |
 | `--label <label>` | Label for the new profile - required |
-| `--ranking-algorithm <id>` | Ranking algorithm, `routing` profiles only (`default`); with another kind the command exits 1 |
+| `--ranking-algorithm <id>` | Ranking algorithm, `routing` profiles only (`default`, `decision-model`); with another kind the command exits 1 |
+| `--ranking-model`, `--ranking-fallback-models`, `--ranking-timeout-ms`, `--ranking-min-confidence` | Decision model, reserves, time budget and minimum confidence of `decision-model` (same as `router routing update`) |
 | `--selector <type>` | `routing` profiles only: `argmax` (default) or `weighted-random`, see [Selectors](../concepts/routing.md#selectors). With another kind the command exits 1 |
 | `--fallback-strategy <strategy>` | `next-best` (default), `retry-after-cooldown` or `abort`, `routing` profiles only; with another kind the command exits 1. `abort` prints a warning on stderr: the request fails at the first provider error. See [Fallback Strategies](../concepts/routing.md#fallback-strategies) |
 | `--call-config <json\|@file>` | Routing kind only: a [call configuration](../concepts/call-configuration.md) as inline JSON or `@path` |
@@ -1917,7 +1942,7 @@ routerly profiles create --kind routing --label "My Routing"
 routerly profiles create --kind routing --label "Spread" --selector weighted-random
 routerly profiles create --kind routing --label "My Routing" --ranking-algorithm default
 routerly profiles create --kind routing --label "Strict" --fallback-strategy abort
-routerly profiles create --kind routing --label "Capped" --call-config '{"enabled":true,"tiers":{"low":{"maxOutputTokens":512}}}'
+routerly profiles create --kind routing --label "Capped" --call-config '{"enabled":true,"policies":[{"type":"tokens","enabled":true}],"tiers":{"low":{"maxOutputTokens":512}}}'
 routerly profiles create --kind routing --label "EU only" --privacy-requirements '{"regions":["eu"],"noTraining":true}'
 routerly profiles create --kind security --label "My Guardrails" --json
 ```
@@ -1945,7 +1970,8 @@ Update a user profile. At least one of `--label`, `--ranking-algorithm`, `--sele
 | Option | Description |
 |--------|-------------|
 | `--label <label>` | New label |
-| `--ranking-algorithm <id>` | Ranking algorithm, `routing` profiles only (`default`) |
+| `--ranking-algorithm <id>` | Ranking algorithm, `routing` profiles only (`default`, `decision-model`) |
+| `--ranking-model`, `--ranking-fallback-models`, `--ranking-timeout-ms`, `--ranking-min-confidence` | Decision model, reserves, time budget and minimum confidence of `decision-model`; reserves, timeout or confidence alone edit the stored settings |
 | `--selector <type>` | Selector, `routing` profiles only: `argmax` or `weighted-random`. Any other value exits 1 as for `create` |
 | `--fallback-strategy <strategy>` | `next-best`, `retry-after-cooldown` or `abort`, `routing` profiles only; `abort` prints a warning on stderr |
 | `--call-config <json\|@file>` | Replace the [call configuration](../concepts/call-configuration.md), `routing` profiles only |
@@ -2500,28 +2526,63 @@ routerly spend-groups delete team-a
 
 ## `routerly mcp-server`
 
-Manage the upstream MCP servers reached through the [MCP gateway](../concepts/mcp-gateway.md) (not the client-facing `routerly mcp` tokens). Tools stay off until enabled. Header values are stored encrypted and never printed. Permissions: `mcpgw:read` to list/show, `mcpgw:manage` for the rest.
+Manage the connected MCP servers of the [MCP gateway](../concepts/mcp-gateway.md) (not the personal tokens of `routerly mcp`). Tools stay off until enabled. Header values are stored encrypted and never printed. Permissions: `mcpgw:read` to list/show, `mcpgw:manage` for the rest. Every upstream address is allowed (LAN, localhost, link-local); only `http` and `https` URLs. A server has no limits and no security profile: limits belong to [gateway secrets](#routerly-mcp-gateway).
+
+`--stdio <command>` creates a [local server](../concepts/mcp-gateway.md#transports): any program on the Routerly machine, with one `--arg` per argument (dashes included) and one `--env NAME=value` per variable. It excludes `--url`, `--header` and `--from-catalog`, and prints the risk notice. In `update`, `--arg` replaces all arguments, `--clear-args` removes them, `--env`/`--remove-env` keep the other stored variables. `list` and `show` print transport and command line.
+
+```bash
+routerly mcp-server add demo --stdio npx --arg -y --arg @modelcontextprotocol/server-everything --env API_TOKEN=abc
+```
 
 ```bash
 routerly mcp-server list [--json]
 routerly mcp-server show <id> [--json]
-routerly mcp-server add <id> --url <url> [--label <l>] [--header Name=value]... [--allow-private-network] [--timeout-ms <ms>] [--limit-calls <n> [--limit-period hourly|daily|weekly|monthly|yearly]]
-routerly mcp-server update <id> [--label] [--url] [--enable|--disable] [--header Name=value]... [--remove-header Name]... [--allow-private-network|--no-private-network] [--limit-calls <n>] [--no-limit]
+routerly mcp-server add <id> [--url <url> | --from-catalog <entry> | --stdio <command>] [--label <l>] [--header Name=value]... [--arg <value>]... [--env NAME=value]... [--timeout-ms <ms>]
+routerly mcp-server update <id> [--label] [--url] [--enable|--disable] [--header Name=value]... [--remove-header Name]... [--stdio <command>] [--arg <value>]... [--clear-args] [--env NAME=value]... [--remove-env NAME]...
 routerly mcp-server remove <id>
 routerly mcp-server discover <id>
+routerly mcp-server test <id>
 routerly mcp-server tool enable <id> <tool> [--write]
 routerly mcp-server tool disable <id> <tool>
+routerly mcp-server catalog list|show <entry>|verify [entry]
+routerly mcp-server add <id> --url <url> --oauth [--oauth-client-id <id>] [--oauth-client-secret-stdin] [--oauth-scope <scope>]
+routerly mcp-server update <id> [--oauth|--no-oauth] [--oauth-client-id <id>] [--oauth-client-secret-stdin] [--oauth-scope <scope>]
+routerly mcp-server oauth connect <id> [--no-wait]          # prints the address to approve in a browser
+routerly mcp-server oauth status <id> [--json]
+routerly mcp-server oauth disconnect <id> [--yes]           # forgets and revokes; says so when there was nothing to forget
 ```
-
-Example:
 
 ```bash
-routerly mcp-server add files --url https://mcp.example.com/mcp --header "Authorization=Bearer abc" --limit-calls 500 --limit-period daily
-routerly mcp-server discover files
-routerly mcp-server tool enable files read_file
+routerly mcp-server add wiki --from-catalog deepwiki
+routerly mcp-server discover wiki
+routerly mcp-server tool enable wiki ask_wiki_question
+
+# A server that asks you to sign in
+routerly mcp-server add notes --url https://mcp.example.com/mcp --oauth
+routerly mcp-server oauth connect notes
+routerly mcp-server discover notes
 ```
 
-Clients then see `files__read_file` on `/mcp`.
+## `routerly mcp-gateway`
+
+Manage gateways and their secrets. Permissions as above. A secret value is printed **once**.
+
+```bash
+routerly mcp-gateway list|show <id> [--json]
+routerly mcp-gateway add <id> [--label <l>]                 # access with secrets; nothing exposed yet
+routerly mcp-gateway edit <id> [--label <l>] [--enable|--disable]
+routerly mcp-gateway remove <id>
+routerly mcp-gateway expose <id> <server/tool>...
+routerly mcp-gateway unexpose <id> <server/tool>...
+routerly mcp-gateway open <id> [--yes]                      # OPEN access: asks to confirm
+routerly mcp-gateway close <id>                             # back to secrets
+routerly mcp-gateway secret add <id> <name> [--expires <date>] [--tool <server/tool>]... [--limit <spec>]...
+routerly mcp-gateway secret list <id>
+routerly mcp-gateway secret edit <id> <secretId> [--name] [--expires <date>|--no-expiry] [--limit <spec>]... [--clear-limits]
+routerly mcp-gateway secret revoke <id> <secretId>
+```
+
+Guide: [MCP Gateway, step by step](../guides/mcp-gateway.md).
 
 ## `routerly experiments`
 

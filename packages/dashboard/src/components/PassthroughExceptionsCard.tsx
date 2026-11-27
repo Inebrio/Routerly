@@ -4,7 +4,9 @@ import type { TFunction } from 'i18next';
 import type { Model } from '../api';
 import { SearchableSelect } from './SearchableSelect';
 import { SortableList } from './SortableList';
-import { modelOptions } from './modelOptions';
+import { ModelListNotice } from './BlockedModelNotice';
+import type { ModelsState } from '../hooks/useModelList';
+import { routerModelOptions } from '../utils/models';
 
 /** One editable rule. `id` is the service-assigned identity (absent until saved); `key` is the stable React key. */
 export interface ExceptionRow {
@@ -36,17 +38,20 @@ export function exceptionErrors(rows: ExceptionRow[], realTargetIds: readonly st
 interface Props {
   rows: ExceptionRow[];
   onChange: (rows: ExceptionRow[]) => void;
-  models: Model[];
+  /** The whole model list (`useModelList`). */
+  models: Model[] | undefined;
+  modelsState: ModelsState;
   /** The router's own real models (sentinel excluded): the only valid targets. */
   realTargetIds: string[];
   errors: ExceptionRowErrors;
   readOnly: boolean;
 }
 
-export function PassthroughExceptionsCard({ rows, onChange, models, realTargetIds, errors, readOnly }: Props) {
+export function PassthroughExceptionsCard({ rows, onChange, models, modelsState, realTargetIds, errors, readOnly }: Props) {
   const { t } = useTranslation();
   const noModels = realTargetIds.length === 0;
-  const options = modelOptions(models, realTargetIds);
+  // An exception diverts a chat request: routable chat targets of the router only.
+  const offered = routerModelOptions(models, realTargetIds, 'chat');
   const update = (key: string, patch: Partial<ExceptionRow>) => onChange(rows.map(r => (r.key === key ? { ...r, ...patch } : r)));
 
   return (
@@ -100,7 +105,7 @@ export function PassthroughExceptionsCard({ rows, onChange, models, realTargetId
                       value={r.targetModelId}
                       onChange={v => update(r.key, { targetModelId: v })}
                       placeholder={t('routers.routing.targetModels.selectModel')}
-                      options={options}
+                      options={routerModelOptions(models, realTargetIds, 'chat', [r.targetModelId])}
                       disabled={readOnly}
                     />
                     {e.target && <div className="field-error" role="alert">{e.target}</div>}
@@ -120,8 +125,9 @@ export function PassthroughExceptionsCard({ rows, onChange, models, realTargetId
       )}
 
       {noModels && rows.length > 0 && <p className="field-hint">{t('routers.routing.exceptions.noRealModels')}</p>}
+      {!noModels && <ModelListNotice state={modelsState} empty={offered.length === 0} />}
       <button type="button" className="add-dashed" disabled={readOnly || noModels}
-        onClick={() => onChange([...rows, newExceptionRow(realTargetIds[0] ?? '')])}>
+        onClick={() => onChange([...rows, newExceptionRow(offered[0]?.value ?? '')])}>
         <Plus size={16} /> {t('routers.routing.exceptions.add')}
       </button>
     </div>

@@ -13,12 +13,14 @@ import { useAuth } from '../AuthContext';
 import { useProviderLabels } from '../hooks/useProviderLabels';
 import { ConnectionCredentialsFields } from '../components/ConnectionCredentialsFields';
 import DecisionEgressNotice from '../components/DecisionEgressNotice';
+import { Toggle } from '../components/Toggle';
 
 type Provider = string;
 type ProviderModel = {
   id: string;
-  input: number;
-  output: number;
+  /** Absent = the catalog publishes no price: the model is "price not tracked" (ROUT-547). */
+  input?: number;
+  output?: number;
   cache?: number;
   cacheWrite?: number;
   contextWindow?: number;
@@ -282,6 +284,8 @@ export function ModelFormPage() {
   const [testState, setTestState] = useState<null | 'loading' | { ok: boolean; latencyMs: number; error?: string }>(null);
 
   const [form, setForm] = useState(EMPTY_FORM);
+  // No tracked price (OmniRoute aliases...): the calls are not priced; different from a price of 0 (free).
+  const [priceUntracked, setPriceUntracked] = useState(false);
   const [tierRows, setTierRows] = useState<TierRow[]>([]);
   const [limitRows, setLimitRows] = useState<LimitRow[]>([]);
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -299,7 +303,8 @@ export function ModelFormPage() {
   const [decisionProviders, setDecisionProviders] = useState<string[]>([]);
   const { can } = useAuth();
   const providerLabel = useProviderLabels();
-  // OpenAI-compatible servers (descriptor supportLevel 'compatible': custom, OmniRoute) have no built-in model list.
+  // OpenAI-compatible servers (descriptor supportLevel 'compatible': custom, OmniRoute) store the upstream id;
+  // with catalog models (OmniRoute aliases) the id is picked from the list like any catalog provider, else typed.
   const [compatibleProviders, setCompatibleProviders] = useState<string[]>([]);
   const isCompatible = compatibleProviders.includes(form.provider);
   const isDecisionProvider = decisionProviders.includes(form.provider);
@@ -353,9 +358,10 @@ export function ModelFormPage() {
           // Initialize new — honour ?provider=&modelId= from discovery, fall back to openai default
           // ponytail: reuse handleProviderChange logic inline to avoid calling a function that also resets form state mid-init
           const matchedConnection = prefillConnection ? conns.find(c => c.id === prefillConnection) : undefined;
+          // A connection's provider is kept even when the catalog lacks it (ROUT-858): the picker shows it.
           const provider: Provider = (prefillProvider && catProviders.includes(prefillProvider))
             ? prefillProvider
-            : (matchedConnection && catProviders.includes(matchedConnection.providerId))
+            : matchedConnection
               ? (matchedConnection.providerId as Provider)
               : 'openai';
 
@@ -379,10 +385,11 @@ export function ModelFormPage() {
             } else {
               // Non-preset: seed from catalog; pricing is per-1k tokens → ×1000 for per-million form fields
               setCaps(catalogEntry.embedding === true ? { embedding: true } : {});
+              setPriceUntracked(!catalogEntry.local && !catalogEntry.pricing);
               setForm(f => ({
                 ...f,
-                inputPerMillion: catalogEntry.local ? '0' : String(catalogEntry.pricing.inputPer1kTokens * 1000),
-                outputPerMillion: catalogEntry.local ? '0' : String(catalogEntry.pricing.outputPer1kTokens * 1000),
+                inputPerMillion: catalogEntry.local ? '0' : catalogEntry.pricing ? String(catalogEntry.pricing.inputPer1kTokens * 1000) : '',
+                outputPerMillion: catalogEntry.local ? '0' : catalogEntry.pricing ? String(catalogEntry.pricing.outputPer1kTokens * 1000) : '',
                 contextWindow: catalogEntry.contextWindow > 0 ? String(catalogEntry.contextWindow) : '',
               }));
             }
@@ -482,15 +489,16 @@ export function ModelFormPage() {
     if (!preset) {
       setForm(f => ({ ...f, id: modelId, inputPerMillion: '', outputPerMillion: '', cachePerMillion: '', cacheWritePerMillion: '', contextWindow: '' }));
       setTierRows([]); setShowAdvanced(false);
-      setCaps({});
+      setCaps({}); setPriceUntracked(false);
       return;
     }
     setCaps(editableCapabilities(preset.capabilities));
+    setPriceUntracked(preset.input === undefined || preset.output === undefined);
     setForm(f => ({
       ...f,
       id: modelId,
-      inputPerMillion: String(preset.input),
-      outputPerMillion: String(preset.output),
+      inputPerMillion: preset.input !== undefined ? String(preset.input) : '',
+      outputPerMillion: preset.output !== undefined ? String(preset.output) : '',
       cachePerMillion: preset.cache != null ? String(preset.cache) : '',
       cacheWritePerMillion: preset.cacheWrite != null ? String(preset.cacheWrite) : '',
       contextWindow: preset.contextWindow != null ? String(preset.contextWindow) : '',
@@ -514,6 +522,7 @@ export function ModelFormPage() {
     setIsCustomModel(provider === 'custom');
     /* v8 ignore next */
     setForm({ ...EMPTY_FORM, provider, endpoint: ENDPOINT_DEFAULTS[provider] ?? '', id: firstModel?.id ?? '' });
+    setPriceUntracked(false);
     setTierRows([]); setShowAdvanced(false);
     // The preconfigured list is filtered by provider — the previous selection no longer applies.
     setConnectionId('');
@@ -524,6 +533,7 @@ export function ModelFormPage() {
     if (modelId === '__custom__') {
       setIsCustomModel(true);
       setForm(f => ({ ...f, id: '', inputPerMillion: '', outputPerMillion: '', cachePerMillion: '', cacheWritePerMillion: '', contextWindow: '', customId: '' }));
+      setPriceUntracked(false);
       setTierRows([]); setShowAdvanced(false);
       return;
     }
@@ -586,10 +596,13 @@ export function ModelFormPage() {
     const presetInput = preset?.input ?? 0;
     /* v8 ignore next */
     const presetOutput = preset?.output ?? 0;
-    const inputPrice  = model.cost.inputPerMillion  > 0 ? model.cost.inputPerMillion  : presetInput;
-    const outputPrice = model.cost.outputPerMillion > 0 ? model.cost.outputPerMillion : presetOutput;
-    const cachePrice  = model.cost.cachePerMillion  != null ? model.cost.cachePerMillion : (preset?.cache ?? null);
-    const cacheWritePrice = model.cost.cacheWritePerMillion != null ? model.cost.cacheWritePerMillion : (preset?.cacheWrite ?? null);
+    // No stored cost = price not tracked: the form shows the switch on and empty fields, never a 0 or a preset price.
+    const untracked = !model.cost;
+    setPriceUntracked(untracked);
+    const inputPrice  = untracked ? '' : model.cost!.inputPerMillion  > 0 ? model.cost!.inputPerMillion  : presetInput;
+    const outputPrice = untracked ? '' : model.cost!.outputPerMillion > 0 ? model.cost!.outputPerMillion : presetOutput;
+    const cachePrice  = model.cost?.cachePerMillion  != null ? model.cost.cachePerMillion : (untracked ? null : preset?.cache ?? null);
+    const cacheWritePrice = model.cost?.cacheWritePerMillion != null ? model.cost.cacheWritePerMillion : (untracked ? null : preset?.cacheWrite ?? null);
     const ctxWindow   = model.contextWindow != null ? model.contextWindow : (preset?.contextWindow ?? null);
 
     setIsCustomModel(customModel);
@@ -644,7 +657,7 @@ export function ModelFormPage() {
     setLimitRows(resolvedLimits);
     setShowLimits(v => v || resolvedLimits.length > 0);
 
-    if (model.cost.pricingTiers?.length) {
+    if (model.cost?.pricingTiers?.length) {
       setTierRows(model.cost.pricingTiers.map(t => ({
         metric: t.metric,
         above: String(t.above),
@@ -748,16 +761,21 @@ export function ModelFormPage() {
             }),
         // For custom provider, save the exact upstream model ID separately from the Routerly ID.
         ...((form.provider === 'custom' || isCompatible) && form.id.trim() ? { upstreamModelId: form.id.trim() } : {}),
-        inputPerMillion: parseFloat(form.inputPerMillion) || 0,
-        outputPerMillion: parseFloat(form.outputPerMillion) || 0,
-        // Omitted keeps the stored price on update: a field emptied on a model that had one is sent as null.
-        ...(form.cachePerMillion ? { cachePerMillion: parseFloat(form.cachePerMillion) }
-          : editingModelId && models.find(m => m.id === editingModelId)?.cost.cachePerMillion != null ? { cachePerMillion: null } : {}),
-        ...(form.cacheWritePerMillion ? { cacheWritePerMillion: parseFloat(form.cacheWritePerMillion) } : {}),
+        // `cost: null` = price not tracked (a decision model with no price typed is the same state).
+        ...(priceUntracked || (isDecisionProvider && !form.inputPerMillion && !form.outputPerMillion)
+          ? { cost: null }
+          : {
+            inputPerMillion: parseFloat(form.inputPerMillion) || 0,
+            outputPerMillion: parseFloat(form.outputPerMillion) || 0,
+            // Omitted keeps the stored price on update: a field emptied on a model that had one is sent as null.
+            ...(form.cachePerMillion ? { cachePerMillion: parseFloat(form.cachePerMillion) }
+              : editingModelId && models.find(m => m.id === editingModelId)?.cost?.cachePerMillion != null ? { cachePerMillion: null } : {}),
+            ...(form.cacheWritePerMillion ? { cacheWritePerMillion: parseFloat(form.cacheWritePerMillion) } : {}),
+            ...(pricingTiersPayload.length ? { pricingTiers: pricingTiersPayload } : {}),
+          }),
         ...(form.contextWindow ? { contextWindow: parseInt(form.contextWindow, 10) } : {}),
         // Empty on edit resets to the default (null); empty on create just omits it.
         ...(form.timeout ? { timeout: parseInt(form.timeout, 10) } : isEditing ? { timeout: null } : {}),
-        ...(pricingTiersPayload.length ? { pricingTiers: pricingTiersPayload } : {}),
         fieldOverrides,
         limits: limitRows
           .filter(l => l.value !== '' && !isNaN(parseFloat(l.value)))
@@ -849,14 +867,14 @@ export function ModelFormPage() {
                 <div className="form-group">
                   <label className="form-label">{t('models.form.identification.model')} <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{t('models.form.identification.upstreamModelHint')}</span></label>
                   <UpstreamModelField value={form.id} onChange={id => setForm(f => ({ ...f, id }))} />
-                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('models.form.identification.upstreamModelDesc')} {t('models.form.identification.upstreamPriceNote')}</div>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('models.form.identification.upstreamModelDesc')}</div>
                 </div>
               </>
-            ) : isCompatible ? (
+            ) : isCompatible && providerModels.length === 0 ? (
               <div className="form-group">
                 <label className="form-label">{t('models.form.identification.model')} <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{t('models.form.identification.upstreamModelHint')}</span></label>
                 <UpstreamModelField value={form.id} onChange={id => setForm(f => ({ ...f, id }))} />
-                <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('models.form.identification.upstreamModelDesc')} {t('models.form.identification.upstreamPriceNote')}</div>
+                <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('models.form.identification.upstreamModelDesc')}</div>
               </div>
             ) : (
               <div className="form-group">
@@ -1022,6 +1040,15 @@ export function ModelFormPage() {
             <p className="section-desc">{t('models.form.pricing.description')}</p>
 
             {isDecisionProvider && <p className="section-desc">{t('models.form.pricing.decisionHint')}</p>}
+            {!isDecisionProvider && (
+              <div className="form-group">
+                <Toggle checked={priceUntracked} onChange={setPriceUntracked}
+                  label={t('models.form.pricing.untracked')} hint={t('models.form.pricing.untrackedHint')} />
+              </div>
+            )}
+            {priceUntracked && !isDecisionProvider ? (
+              <p className="section-desc">{t('models.form.pricing.untrackedLimits')}</p>
+            ) : (<>
             <div className="grid-3">
               <div className="form-group">
                 <label className="form-label">{t('models.form.pricing.inputPerMillion')}<FieldBadge field="inputPerMillion" /></label>
@@ -1047,6 +1074,7 @@ export function ModelFormPage() {
                   onChange={e => { setForm(f => ({ ...f, cacheWritePerMillion: e.target.value })); setOverride('cacheWritePerMillion', true); }} placeholder="—" />
               </div>
             </div>
+            </>)}
 
             <div className="form-group">
               <label className="form-label">{t('models.form.pricing.contextWindow')} <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{t('models.form.pricing.contextWindowHint')}</span><FieldBadge field="contextWindow" /></label>
@@ -1062,7 +1090,7 @@ export function ModelFormPage() {
           </div>
 
           {/* ── Advanced: Pricing Tiers ─────────────────────────── */}
-          <div style={{ marginTop: 24, borderTop: '1px solid var(--border)', paddingTop: 16 }}>
+          {!priceUntracked && <div style={{ marginTop: 24, borderTop: '1px solid var(--border)', paddingTop: 16 }}>
             <button type="button" onClick={() => setShowAdvanced(v => !v)}
               style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: '0.9rem', fontWeight: 500, padding: '4px 0', userSelect: 'none' }}>
               <ChevronDown size={18} style={{ transform: showAdvanced ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s ease' }} />
@@ -1131,7 +1159,7 @@ export function ModelFormPage() {
                 </button>
               </div>
             )}
-          </div>
+          </div>}
 
           {/* ── Section: Limits ───────────────────────────────── */}
           <div style={{ marginTop: 24, borderTop: '1px solid var(--border)', paddingTop: 16 }}>

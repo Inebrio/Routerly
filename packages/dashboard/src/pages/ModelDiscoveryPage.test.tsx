@@ -217,6 +217,13 @@ describe('ModelDiscoveryPage — loaded state', () => {
     });
   });
 
+  it('ROUT-547: an entry with no published price says "Not tracked" in both price columns, not 0 and not free', async () => {
+    mockGetCatalog.mockResolvedValue([makeEntry({ id: 'auto/best-coding', pricing: null })]);
+    renderPage();
+    await waitFor(() => expect(screen.getAllByText('Not tracked')).toHaveLength(2));
+    expect(screen.queryByText('free')).toBeNull();
+  });
+
   it('formats context as M when >= 1M', async () => {
     mockGetCatalog.mockResolvedValue([makeEntry({ contextWindow: 1_000_000 })]);
     renderPage();
@@ -789,6 +796,16 @@ describe('ModelDiscoveryPage — import into a connection', () => {
     expect(navigateFn).not.toHaveBeenCalled();
     expect(mockConnCatalog).toHaveBeenCalledTimes(2); // reloaded: stays in the catalog
     expect(screen.queryByText('2 selected')).toBeNull();
+  });
+
+  it('a provider with no verified catalog models is not an error: the localized empty state, no raw English message (ROUT-299)', async () => {
+    mockConnCatalog.mockRejectedValue(Object.assign(new Error('The catalog has no verified models for provider "x"; add the model by hand'), { status: 422, code: 'connection_without_catalog' }));
+    renderImport();
+    expect(await screen.findByText('No models to offer')).toBeTruthy(); // models.discovery.empty.noneTitle
+    expect(screen.queryByText(/has no verified models/)).toBeNull();
+    expect(screen.queryByText(/Could not load|Failed to load/i)).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByText('No models match your filters.')).toBeNull();
   });
 
   it('"Enable right away" off imports the models disabled', async () => {

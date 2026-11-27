@@ -80,8 +80,8 @@ export const budgetRemainingPolicy: PolicyFn = async ({ candidates, config, toke
     point:          nearLimitScore(mh, config),
     minHeadroom:    +mh.toFixed(4),
     snapshotCount,
-    ...('quota_source' in q ? { quota_source: q.quota_source } : {}),
-    ...('stale' in q ? { stale: q.stale } : {}),
+    // The trace copies `detail` (ROUT-572): quota_source/stale reach Usage, not just the policy output.
+    ...('quota_source' in q ? { detail: { quota_source: q.quota_source, ...('stale' in q ? { stale: q.stale } : {}) } } : {}),
   }));
 
   return { routing };

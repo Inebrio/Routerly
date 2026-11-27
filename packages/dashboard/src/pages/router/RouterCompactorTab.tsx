@@ -10,8 +10,10 @@ import {
   type CompactorPolicyStep,
   type OptimizerClass,
 } from '@routerly/shared';
-import { updateRouter, getModels, type Model } from '../../api';
-import { modelsOfKind } from '../../utils/models';
+import { updateRouter } from '../../api';
+import { modelOptions } from '../../utils/models';
+import { useModelList } from '../../hooks/useModelList';
+import { ModelListNotice } from '../../components/BlockedModelNotice';
 import { useRouter } from './RouterLayout';
 import { useAuth } from '../../AuthContext';
 import { SearchableSelect } from '../../components/SearchableSelect';
@@ -44,6 +46,9 @@ export function RouterCompactorTab() {
   const canRead = can('optimizers:read');
   // A compactor write is a router update that carries `compactor`: it needs both permissions.
   const canManage = can('optimizers:manage') && can('router:write');
+  const canReadModels = canRead && can('model:read');
+  const { models, state: modelsState } = useModelList(canReadModels);
+  const loading = canReadModels && modelsState === 'loading';
 
   const stored = router?.compactor ?? null;
   const [enabled, setEnabled] = useState(stored !== null);
@@ -52,19 +57,13 @@ export function RouterCompactorTab() {
   const [target, setTarget] = useState('80');
   const [summaryModelId, setSummaryModelId] = useState('');
   const [policies, setPolicies] = useState<CompactorPolicyStep[]>([]);
-  const [models, setModels] = useState<Model[]>([]);
-  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [err, setErr] = useState('');
 
   useEffect(() => {
-    if (!canRead) { setLoading(false); return; }
-    getModels()
-      .then(ms => setModels(modelsOfKind(ms, 'chat')))
-      .catch(e => setErr(e instanceof Error ? e.message : t('routers.compactor.errors.loadFailed')))
-      .finally(() => setLoading(false));
-  }, [canRead]);
+    if (modelsState === 'error') setErr(t('routers.compactor.errors.loadFailed'));
+  }, [modelsState]);
 
   // Reload the form whenever the stored config changes (first load, after a save).
   useEffect(() => {
@@ -142,7 +141,7 @@ export function RouterCompactorTab() {
   }
 
   const modeOptions = MODES.map(m => ({ value: m, label: t(`routers.compactor.modes.${m}`) }));
-  const summaryOptions = models.map(m => ({ value: m.id, label: m.id }));
+  const summaryOptions = modelOptions(models, 'chat', [summaryModelId]);
 
   const polName = (id: CompactorPolicyId) => t(`routers.compactor.policy.${id}.label`, { defaultValue: COMPACTOR_CATALOG[id].label });
   const polDesc = (id: CompactorPolicyId) => t(`routers.compactor.policy.${id}.description`, { defaultValue: COMPACTOR_CATALOG[id].description });
@@ -215,6 +214,7 @@ export function RouterCompactorTab() {
                           disabled={disabled || !p.enabled}
                           options={summaryOptions}
                         />
+                        <ModelListNotice state={modelsState} empty={modelOptions(models, 'chat').length === 0} />
                         {summaryMissing && <div style={{ ...hint, color: 'var(--danger)' }}>{t('routers.compactor.errors.summaryModelRequired')}</div>}
                       </div>
                     )}

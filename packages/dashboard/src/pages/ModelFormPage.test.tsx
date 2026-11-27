@@ -359,6 +359,21 @@ describe('ModelFormPage — ?connection prefill', () => {
     expect(screen.queryByTestId('searchable-— select a connection —')).toBeNull();
   });
 
+  it('keeps the provider of a connection whose provider is missing from the catalog (ROUT-858)', async () => {
+    mockGetConnections.mockResolvedValue([
+      { id: 'conn-di', label: 'My DeepInfra', providerId: 'deepinfra', enabled: true, endpoint: '' },
+    ]);
+    renderPage('/dashboard/models/new?connection=conn-di');
+
+    await waitFor(() => {
+      const all = screen.getAllByRole('combobox') as HTMLSelectElement[];
+      expect(all[0]!.value).toBe('deepinfra');
+      expect(Array.from(all[0]!.options).map(o => o.value)).toContain('deepinfra');
+    });
+    expect(screen.getByText('Preconfigured').className).toContain('active');
+    expect((screen.getByTestId('searchable-— select a connection —') as HTMLSelectElement).value).toBe('conn-di');
+  });
+
   it('unknown ?connection is ignored, falls back to openai default and Custom mode', async () => {
     mockGetConnections.mockResolvedValue([]);
     renderPage('/dashboard/models/new?connection=nope');
@@ -1555,6 +1570,32 @@ describe('ModelFormPage — save create', () => {
 // ── Save (edit) ────────────────────────────────────────────────────────────────
 
 describe('ModelFormPage — save edit', () => {
+  it('ROUT-547: a model with no stored cost shows the switch on, no price fields, and saves cost: null', async () => {
+    const user = userEvent.setup();
+    const { cost: _c, ...noCost } = makeModel({ id: 'omniroute/auto', provider: 'omniroute' });
+    mockGetModels.mockResolvedValue([noCost]);
+    renderPage('/dashboard/models/omniroute%2Fauto');
+    await waitFor(() => expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy());
+    const sw = screen.getByRole('switch', { name: /Price not tracked/ }) as HTMLInputElement;
+    expect(sw.checked).toBe(true);
+    expect(screen.queryByText(/Input \/ 1M/)).toBeNull();
+    expect(screen.queryByText(/Pricing tiers/)).toBeNull();
+    expect(screen.getByText(/do not count in cost limits/)).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: /Save Changes/ }));
+    await waitFor(() => expect(mockUpdateModel).toHaveBeenCalledTimes(1));
+    const body = (mockUpdateModel.mock.calls[0] as unknown[])[1] as Record<string, unknown>;
+    expect(body.cost).toBeNull();
+    expect(body.inputPerMillion).toBeUndefined();
+  });
+
+  it('ROUT-547: a priced model (even at 0) has the switch off and keeps its price fields', async () => {
+    mockGetModels.mockResolvedValue([makeModel({ id: 'llama', provider: 'ollama', cost: { inputPerMillion: 0, outputPerMillion: 0 } })]);
+    renderPage('/dashboard/models/llama');
+    await waitFor(() => expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy());
+    expect((screen.getByRole('switch', { name: /Price not tracked/ }) as HTMLInputElement).checked).toBe(false);
+    expect(screen.getAllByRole('spinbutton').length).toBeGreaterThan(1);
+  });
+
   it('ROUT-791: cache price emptied on a model that had one is sent as null', async () => {
     const user = userEvent.setup();
     mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2' })]);
@@ -3977,5 +4018,34 @@ describe('ModelFormPage — models of a custom connection (nothing read from the
     renderPage('/dashboard/models/omniroute%2Fauto%2Fbest-coding');
     const input = await screen.findByPlaceholderText('e.g. deepseek-r1, mistral-large-latest') as HTMLInputElement;
     await waitFor(() => expect(input.value).toBe('auto/best-coding'));
+  });
+
+  describe('with the catalog aliases (ROUT-547)', () => {
+    const omniCatalog = { endpoint: 'http://localhost:20128/v1', models: [{ id: 'auto', capabilities: {} }, { id: 'auto/best-coding', capabilities: {} }] };
+    beforeEach(async () => {
+      const base = await mockGetProviders.getMockImplementation()?.() ?? {};
+      mockGetProviders.mockResolvedValue({ ...(base as object), omniroute: omniCatalog } as never);
+    });
+
+    it('the model is picked from the aliases, plus the custom model entry', async () => {
+      mockGetConnections.mockResolvedValue([omni]);
+      renderPage('/dashboard/models/new?connection=o1');
+      const pick = () => (screen.getAllByTestId('searchable-select') as HTMLSelectElement[]).find(s => [...s.options].some(o => o.value === '__custom__'));
+      await waitFor(() => expect(pick()).toBeTruthy());
+      const select = pick()!;
+      expect([...select.options].map(o => o.value).filter(Boolean)).toEqual(['auto', 'auto/best-coding', '__custom__']);
+      expect(select.value).toBe('auto');
+      fireEvent.change(select, { target: { value: 'auto/best-coding' } });
+      fireEvent.submit(document.querySelector('form')!);
+      await waitFor(() => expect(mockCreateModel).toHaveBeenCalledWith(expect.objectContaining({ id: 'omniroute/auto/best-coding', provider: 'omniroute', upstreamModelId: 'auto/best-coding' })));
+    });
+
+    it('edit: a stored alias is selected in the list, not shown as typed text', async () => {
+      mockGetConnections.mockResolvedValue([omni]);
+      vi.mocked(getModels).mockResolvedValue([{ id: 'omniroute/auto/best-coding', provider: 'omniroute', connectionId: 'o1', upstreamModelId: 'auto/best-coding', contextWindow: 0 }] as never);
+      renderPage('/dashboard/models/omniroute%2Fauto%2Fbest-coding');
+      await waitFor(() => expect(screen.getAllByTestId('searchable-select').some(s => (s as HTMLSelectElement).value === 'auto/best-coding')).toBe(true));
+      expect(screen.queryByPlaceholderText('e.g. deepseek-r1, mistral-large-latest')).toBeNull();
+    });
   });
 });

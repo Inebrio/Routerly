@@ -34,6 +34,11 @@ The conversation history is maintained for the duration of the browser session a
 
 Use the **Single** / **Compare** toggle (top right) to switch between a single-model chat and a side-by-side comparison view.
 
+### Model Selector
+
+Offers the chat targets of the token's router that receive traffic. With no choice, the request names
+the first of them. When none receives traffic the page says so and **Send** is disabled.
+
 ### Model Display
 
 The model actually used is shown above each assistant response. If routing assigned a different model than expected, this is where you'll see it.
@@ -88,7 +93,9 @@ Built from the `trace:recap` entry the service writes when the request finishes.
 It carries the outcome (`ok`, `blocked`, `error`), the model and provider, the
 duration and cost, the token counts, and one section each for guardrails, PII,
 optimizers and router overhead -- each shown only when that part of the pipeline
-did something. A blocked turn is never empty: there is no completion, but the
+did something. Router overhead counts every call Routerly made on its own
+(routing and guardrail models, decision models) and shows `—` as cost when one
+of them has no known price. A blocked turn is never empty: there is no completion, but the
 card still reports which rule blocked it and what the judge calls cost.
 
 ### Trace log

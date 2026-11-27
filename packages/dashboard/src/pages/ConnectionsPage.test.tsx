@@ -108,6 +108,12 @@ describe('ConnectionsPage (ROUT-835): list of pages, visible actions', () => {
     expect(mockGetConnections).not.toHaveBeenCalled();
   });
 
+  it('ROUT-547: a connection without endpoint shows the default endpoint it really uses', async () => {
+    mockGetConnections.mockResolvedValue([makeConnection({ id: 'o1', providerId: 'omniroute', label: 'omniroute-547', endpoint: undefined, resolvedEndpoint: 'http://localhost:20128/v1' })]);
+    renderList();
+    expect(await screen.findByText('http://localhost:20128/v1')).toBeTruthy();
+  });
+
   it('shows the empty state', async () => {
     mockGetConnections.mockResolvedValue([]);
     renderList();

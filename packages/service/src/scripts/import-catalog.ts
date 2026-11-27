@@ -23,7 +23,9 @@ const { version: pkgVersion } = JSON.parse(
 
 type CatalogEntry = ProviderCatalog[string]['models'][number];
 
-function mapCost(entry: CatalogEntry): TokenCost {
+function mapCost(entry: CatalogEntry): TokenCost | undefined {
+  // No published price: "price not tracked" (no cost), never 0 (ROUT-547).
+  if (entry.input === undefined || entry.output === undefined) return undefined;
   return {
     inputPerMillion: entry.input,
     outputPerMillion: entry.output,
@@ -79,7 +81,8 @@ export async function importCatalog(opts: {
     const contextWindow = entry.contextWindow ?? 0;
 
     const next: Pick<ModelInstance, 'cost' | 'contextWindow' | 'capabilities'> = {
-      cost, contextWindow,
+      ...(cost !== undefined ? { cost } : {}),
+      contextWindow,
       ...(entry.capabilities !== undefined ? { capabilities: normalizeCapabilities(entry.capabilities) } : {}),
     };
 
@@ -92,7 +95,8 @@ export async function importCatalog(opts: {
 
     const existing = instances[existingIdx]!;
     const current: Pick<ModelInstance, 'cost' | 'contextWindow' | 'capabilities'> = {
-      cost: existing.cost, contextWindow: existing.contextWindow,
+      ...(existing.cost !== undefined ? { cost: existing.cost } : {}),
+      contextWindow: existing.contextWindow,
       ...(existing.capabilities !== undefined ? { capabilities: normalizeCapabilities(existing.capabilities) } : {}),
     };
 

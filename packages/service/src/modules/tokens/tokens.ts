@@ -25,6 +25,12 @@ export function audienceOf(raw: string): TokenAudience | undefined {
   return (Object.keys(ACCESS_TOKEN_PREFIX) as TokenAudience[]).find((a) => raw.startsWith(ACCESS_TOKEN_PREFIX[a]))
 }
 
+/** A random secret value with its hash and display snippet: the one generator for tokens and gateway secrets. */
+export function mintSecret(prefix: string): { raw: string; hash: string; snippet: string } {
+  const raw = `${prefix}${randomBytes(32).toString('hex')}`
+  return { raw, hash: hashToken(raw), snippet: raw.substring(0, 14) }
+}
+
 /** Mint a token record plus its raw value. The raw value is returned exactly once. */
 export function mintToken(input: {
   name: string
@@ -32,15 +38,15 @@ export function mintToken(input: {
   expiresAt?: string | undefined
   permissions?: Permission[] | undefined
 }): { raw: string; token: AccessToken } {
-  const raw = `${ACCESS_TOKEN_PREFIX[input.audience]}${randomBytes(32).toString('hex')}`
+  const { raw, hash, snippet } = mintSecret(ACCESS_TOKEN_PREFIX[input.audience])
   return {
     raw,
     token: {
       id: uuidv4(),
       name: input.name,
       audience: input.audience,
-      tokenHash: hashToken(raw),
-      tokenSnippet: raw.substring(0, 14),
+      tokenHash: hash,
+      tokenSnippet: snippet,
       createdAt: new Date().toISOString(),
       ...(input.expiresAt ? { expiresAt: input.expiresAt } : {}),
       ...(input.permissions ? { permissions: input.permissions } : {}),

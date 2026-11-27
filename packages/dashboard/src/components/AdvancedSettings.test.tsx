@@ -19,3 +19,16 @@ describe('AdvancedSettings', () => {
     expect(screen.getByText('inner')).toBeInTheDocument();
   });
 });
+
+describe('AdvancedSettings in read-only wrappers (ROUT-879)', () => {
+  it('shows its content inside a read-only ReadOnlyFieldset, which blocks clicks', async () => {
+    const { ReadOnlyFieldset } = await import('./ProfileDraftControls');
+    render(<ReadOnlyFieldset readOnly><AdvancedSettings><span>threshold</span></AdvancedSettings></ReadOnlyFieldset>);
+    expect(screen.getByText('threshold')).toBeInTheDocument();
+  });
+  it('stays closed by default in an editable ReadOnlyFieldset', async () => {
+    const { ReadOnlyFieldset } = await import('./ProfileDraftControls');
+    render(<ReadOnlyFieldset readOnly={false}><AdvancedSettings><span>threshold</span></AdvancedSettings></ReadOnlyFieldset>);
+    expect(screen.queryByText('threshold')).toBeNull();
+  });
+});

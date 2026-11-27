@@ -281,6 +281,16 @@ describe('ModelsPage — models list', () => {
     expect(cells('free').slice(5, 7)).toEqual(['$0', '$0']);
   });
 
+  it('ROUT-547: a model without a tracked price says "Not tracked", not 0 and not a dash', async () => {
+    const { cost: _c, ...noCost } = makeModel({ id: 'untracked-alias' }) as Record<string, unknown>;
+    mockGetModels.mockResolvedValue([noCost, makeModel({ id: 'free', cost: { inputPerMillion: 0, outputPerMillion: 0, cachePerMillion: null } })]);
+    renderPage();
+    await waitFor(() => screen.getByText('untracked-alias'));
+    const cells = (id: string) => Array.from(screen.getByText(id).closest('tr')!.querySelectorAll('td')).map(td => td.textContent);
+    expect(cells('untracked-alias').slice(5, 7)).toEqual(['Not tracked', 'Not tracked']);
+    expect(cells('free').slice(5, 7)).toEqual(['$0', '$0']);
+  });
+
   it('sorts by provider when Provider header clicked', async () => {
     mockGetModels.mockResolvedValue([
       makeModel({ id: 'z-model', provider: 'openai' }),
@@ -383,6 +393,23 @@ describe('ModelsPage — conformance (ROUT-713)', () => {
     expect(screen.queryByTitle('Run conformance check')).toBeNull();
     expect(screen.getByText(/^Conformant /)).toBeTruthy();
     mockCanWriteModels = true;
+  });
+});
+
+describe('ModelsPage — connection disabled (ROUT-897)', () => {
+  it('shows the state as a badge and filters on it, agreeing with the enabled filter', async () => {
+    mockGetModels.mockResolvedValue([makeModel({ id: 'parked-model', connectionEnabled: false }), makeModel()]);
+    renderPage('?status=connection_disabled');
+    await waitFor(() => screen.getByText('parked-model'));
+    expect(screen.queryByText('gpt-4o')).toBeNull();
+    expect(screen.getByTitle(/connection of this model is disabled/i)).toHaveTextContent('Connection disabled');
+  });
+
+  it('leaves it out of the enabled filter', async () => {
+    mockGetModels.mockResolvedValue([makeModel({ id: 'parked-model', connectionEnabled: false }), makeModel()]);
+    renderPage('?status=enabled');
+    await waitFor(() => screen.getByText('gpt-4o'));
+    expect(screen.queryByText('parked-model')).toBeNull();
   });
 });
 

@@ -68,6 +68,16 @@ describe('connections list', () => {
     expect(out).toContain('ollama');
   });
 
+  it('a connection without endpoint shows the default the server resolved (ROUT-547)', async () => {
+    mockApi.mockResolvedValueOnce([
+      { id: 'o1', providerId: 'omniroute', label: 'OmniRoute', resolvedEndpoint: 'http://localhost:20128/v1', enabled: true },
+    ]);
+    const lines: string[] = [];
+    vi.mocked(console.log).mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'list']);
+    expect(lines.join('\n')).toContain('http://localhost:20128/v1');
+  });
+
   it('shows the upstream name next to the provider of a custom connection', async () => {
     mockApi.mockResolvedValueOnce([
       { id: 'c9', providerId: 'custom', providerName: 'deepseek', label: 'DeepSeek', enabled: true },

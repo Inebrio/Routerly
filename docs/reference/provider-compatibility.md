@@ -281,6 +281,7 @@ Each rule is the minimum change to avoid a documented rejection. Apply only when
 
 ### deepinfra
 - OpenAI-compatible endpoint `https://api.deepinfra.com/v1/openai`; no provider-specific request rewrites are applied. Not run against a live account (no credentials).
+- Model catalog: the remote Routerly-Providers catalog has no verified deepinfra models, so the connection shows no catalog models. Add models by hand on the connection page or with `routerly model add --provider deepinfra --connection <connection>` (ROUT-858).
 
 ### azure-openai
 - Reasoning deployments: `max_tokens` to `max_completion_tokens`; drop temperature, top_p, presence_penalty, frequency_penalty, logprobs, top_logprobs, logit_bias. `[AZ2]`

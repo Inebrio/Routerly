@@ -41,7 +41,7 @@ export function splitModelsIntoInstancesConnections(
       id: m.id,
       connectionId,
       upstreamModelId: m.upstreamModelId ?? m.id,
-      cost: m.cost,
+      ...(m.cost !== undefined ? { cost: m.cost } : {}),
       contextWindow: m.contextWindow ?? 0,
       ...(m.limits !== undefined ? { limits: m.limits } : {}),
       ...(m.capabilities !== undefined ? { capabilities: m.capabilities } : {}),

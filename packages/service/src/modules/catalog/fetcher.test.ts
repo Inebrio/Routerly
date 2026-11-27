@@ -203,18 +203,152 @@ describe('CatalogFetcher', () => {
       expect(await fetcher.get('0.2.0')).toHaveProperty('openai');
     });
 
-    it('aborts a fetch that never answers', async () => {
+    it('aborts a fetch that never answers, and does not fall back to providers.json (ROUT-831)', async () => {
       vi.useFakeTimers();
-      vi.stubGlobal('fetch', (_url: string, init?: RequestInit) => new Promise((_res, rej) => {
-        init?.signal?.addEventListener('abort', () => rej(new Error('aborted')));
+      const requested: string[] = [];
+      vi.stubGlobal('fetch', (url: string, init?: RequestInit) => new Promise((_res, rej) => {
+        requested.push(url);
+        init?.signal?.addEventListener('abort', () => rej(new DOMException('The operation was aborted due to timeout', 'TimeoutError')));
       }));
       const fetcher = await freshFetcher();
       fetcher.setRepos([{ url: 'https://example.com/', enabled: true }]);
       const p = fetcher.get('0.2.0');
       await vi.advanceTimersByTimeAsync(10_000); // index.json
-      await vi.advanceTimersByTimeAsync(10_000); // providers.json
       await p;
-      expect(fetcher.getStatus()[0]?.error).toBe('aborted');
+      expect(requested).toEqual(['https://example.com/index.json']);
+      expect(fetcher.getStatus()[0]?.error).toBe('index.json: timeout');
+      expect(fetcher.getStatus()[0]?.errorCauses).toEqual([{ code: 'timeout', file: 'index.json' }]);
+    });
+  });
+
+  describe('read errors and fallback (ROUT-831)', () => {
+    /** Answers by URL suffix; records every URL asked for. */
+    function stubRepo(answers: Record<string, { status: number; body?: string } | 'throw'>) {
+      const requested: string[] = [];
+      vi.stubGlobal('fetch', async (url: string) => {
+        requested.push(url);
+        const key = Object.keys(answers).find((k) => url.endsWith(k));
+        const a = key !== undefined ? answers[key]! : { status: 404 };
+        if (a === 'throw') throw new TypeError('fetch failed');
+        const body = a.body ?? '';
+        return { ok: a.status >= 200 && a.status < 300, status: a.status, json: async () => JSON.parse(body), text: async () => body };
+      });
+      return requested;
+    }
+    const REPO = [{ url: 'https://example.com/', enabled: true }];
+    const INDEX = JSON.stringify({ schemaVersion: 1, default: 'stable', channels: { stable: 'catalog-1.json' } });
+
+    it('uses providers.json when index.json is missing (404, 403, 410)', async () => {
+      for (const status of [404, 403, 410]) {
+        const requested = stubRepo({ 'index.json': { status }, 'providers.json': { status: 200, body: CATALOG } });
+        const fetcher = await freshFetcher();
+        fetcher.setRepos(REPO);
+        expect(Object.keys(await fetcher.get('0.2.0'))).toContain('openai');
+        expect(requested.at(-1)).toMatch(/providers\.json$/);
+      }
+    });
+
+    it('does not ask for providers.json on a 500 of index.json; the error names the index (no fallback)', async () => {
+      const requested = stubRepo({ 'index.json': { status: 500 }, 'providers.json': { status: 200, body: CATALOG } });
+      const fetcher = await freshFetcher();
+      fetcher.setRepos(REPO);
+      expect(Object.keys(await fetcher.get('0.2.0'))).not.toContain('openai');
+      expect(requested.some((u) => u.endsWith('providers.json'))).toBe(false);
+      expect(fetcher.getStatus()[0]?.error).toBe('index.json: HTTP 500');
+      expect(fetcher.getStatus()[0]?.errorCauses).toEqual([{ code: 'http_error', file: 'index.json', status: 500 }]);
+    });
+
+    it('does not fall back when index.json is not JSON (HTML with 200)', async () => {
+      const requested = stubRepo({ 'index.json': { status: 200, body: '<html>maintenance</html>' }, 'providers.json': { status: 200, body: CATALOG } });
+      const fetcher = await freshFetcher();
+      fetcher.setRepos(REPO);
+      await fetcher.get('0.2.0');
+      expect(requested.some((u) => u.endsWith('providers.json'))).toBe(false);
+      expect(fetcher.getStatus()[0]?.errorCauses).toEqual([{ code: 'invalid_content', file: 'index.json' }]);
+    });
+
+    it('does not fall back on a network error of index.json', async () => {
+      const requested = stubRepo({ 'index.json': 'throw', 'providers.json': { status: 200, body: CATALOG } });
+      const fetcher = await freshFetcher();
+      fetcher.setRepos(REPO);
+      await fetcher.get('0.2.0');
+      expect(requested.some((u) => u.endsWith('providers.json'))).toBe(false);
+      expect(fetcher.getStatus()[0]?.errorCauses).toEqual([{ code: 'unreachable', file: 'index.json' }]);
+    });
+
+    it('falls back when the index names no file for this version', async () => {
+      const onlyOtherVersions = JSON.stringify({ schemaVersion: 1, versions: { '>=9.0.0': 'catalog-9.json' } });
+      stubRepo({ 'index.json': { status: 200, body: onlyOtherVersions }, 'providers.json': { status: 200, body: CATALOG } });
+      const fetcher = await freshFetcher();
+      fetcher.setRepos(REPO);
+      expect(Object.keys(await fetcher.get('0.2.0'))).toContain('openai');
+      expect(fetcher.getStatus()[0]?.resolvedFile).toBe('providers.json');
+    });
+
+    it('when the fallback fails too, reports both causes', async () => {
+      stubRepo({ 'index.json': { status: 404 }, 'providers.json': { status: 404 } });
+      const fetcher = await freshFetcher();
+      fetcher.setRepos(REPO);
+      await fetcher.get('0.2.0');
+      expect(fetcher.getStatus()[0]?.error).toBe('index.json: HTTP 404; providers.json: HTTP 404');
+      expect(fetcher.getStatus()[0]?.errorCauses).toEqual([
+        { code: 'http_error', file: 'index.json', status: 404 },
+        { code: 'http_error', file: 'providers.json', status: 404 },
+      ]);
+    });
+
+    it('a version with no file and no providers.json reports no_file and the missing fallback', async () => {
+      const onlyOtherVersions = JSON.stringify({ schemaVersion: 1, versions: { '>=9.0.0': 'catalog-9.json' } });
+      stubRepo({ 'index.json': { status: 200, body: onlyOtherVersions }, 'providers.json': { status: 404 } });
+      const fetcher = await freshFetcher();
+      fetcher.setRepos(REPO);
+      await fetcher.get('0.2.0');
+      expect(fetcher.getStatus()[0]?.errorCauses).toEqual([
+        { code: 'no_file', file: 'index.json', version: '0.2.0' },
+        { code: 'http_error', file: 'providers.json', status: 404 },
+      ]);
+    });
+
+    it('a file named by a valid index that is missing is an error on that file, with no fallback', async () => {
+      const requested = stubRepo({ 'index.json': { status: 200, body: INDEX }, 'catalog-1.json': { status: 404 }, 'providers.json': { status: 200, body: CATALOG } });
+      const fetcher = await freshFetcher();
+      fetcher.setRepos(REPO);
+      await fetcher.get('0.2.0');
+      expect(requested.some((u) => u.endsWith('providers.json'))).toBe(false);
+      expect(fetcher.getStatus()[0]?.errorCauses).toEqual([{ code: 'http_error', file: 'catalog-1.json', status: 404 }]);
+    });
+
+    it('a file that is not JSON is invalid_content on that file', async () => {
+      stubRepo({ 'index.json': { status: 200, body: INDEX }, 'catalog-1.json': { status: 200, body: 'not json' } });
+      const fetcher = await freshFetcher();
+      fetcher.setRepos(REPO);
+      await fetcher.get('0.2.0');
+      expect(fetcher.getStatus()[0]?.errorCauses).toEqual([{ code: 'invalid_content', file: 'catalog-1.json' }]);
+    });
+
+    it('probe answers like the sync, without touching status or catalog (ROUT-831)', async () => {
+      stubRepo({ 'index.json': { status: 404 }, 'providers.json': { status: 200, body: CATALOG } });
+      const fetcher = await freshFetcher();
+      expect(await fetcher.probe('https://example.com', '0.2.0')).toEqual({ ok: true });
+      expect(fetcher.getStatus()[0]?.lastChecked).toBeNull(); // the probe records nothing in the status
+      expect(Object.keys(await fetcher.get('0.2.0'))).toContain('openai'); // the probe did not cache a catalog
+    });
+
+    it('probe fails on a missing file, a bad checksum and an unreachable host, and reports the causes', async () => {
+      const fetcher = await freshFetcher();
+      stubRepo({ 'index.json': { status: 404 }, 'providers.json': { status: 404 } });
+      expect(await fetcher.probe('https://example.com/', '0.2.0')).toEqual({
+        ok: false,
+        error: 'index.json: HTTP 404; providers.json: HTTP 404',
+        errorCauses: [{ code: 'http_error', file: 'index.json', status: 404 }, { code: 'http_error', file: 'providers.json', status: 404 }],
+      });
+      stubRepo({ 'index.json': { status: 500 } });
+      expect(await fetcher.probe('https://example.com/', '0.2.0')).toMatchObject({ ok: false, errorCauses: [{ code: 'http_error', status: 500 }] });
+      stubRepo({ 'index.json': 'throw' });
+      expect(await fetcher.probe('https://example.com/', '0.2.0')).toMatchObject({ ok: false, errorCauses: [{ code: 'unreachable', file: 'index.json' }] });
+      const sha = sha256('{}');
+      stubRepo({ 'index.json': { status: 200, body: JSON.stringify({ schemaVersion: 1, default: 'stable', channels: { stable: 'catalog-1.json' }, providers: { 'catalog-1.json': { checksum: { sha256: sha } } } }) }, 'catalog-1.json': { status: 200, body: CATALOG } });
+      expect(await fetcher.probe('https://example.com/', '0.2.0')).toMatchObject({ ok: false, errorCauses: [{ code: 'checksum_mismatch', file: 'catalog-1.json' }] });
     });
   });
 
@@ -508,7 +642,11 @@ describe('CatalogFetcher', () => {
       fetcher.setRepos([{ url: 'https://example.com/', enabled: true }]);
       const merged = await fetcher.get('0.2.0');
       expect(merged['openai']).toBeDefined();
-      expect(merged['typesafe']?.models[0]).toMatchObject({ id: 'jev-latest', capabilities: { decision: true } });
+      expect(merged['typesafe']?.endpoint).toBe('https://api.typesafe.ai/v1');
+      expect(merged['typesafe']?.models[0]).toMatchObject({ id: 'jev-latest', capabilities: { decision: true }, input: 0.042, output: 0 });
+      const { isProposable } = await import('./fetcher.js');
+      // Verified (ROUT-299): the catalog proposes it, so a TypeSafe connection loads it instead of "no verified models".
+      expect(isProposable(merged['typesafe']!.models[0]!)).toBe(true);
 
       const remote = JSON.stringify({ typesafe: { endpoint: 'https://r/v1', models: [] } });
       mockFetch({ 'providers.json': { ok: true, body: remote } });
@@ -517,11 +655,19 @@ describe('CatalogFetcher', () => {
       expect((await fetcher.get('0.2.0'))['typesafe']?.endpoint).toBe('https://r/v1');
     });
 
-    it('lists the built-in omniroute entry: default endpoint, no priced models; remote prevails (ROUT-616)', async () => {
+    it('lists the built-in omniroute entry: default endpoint, the routing aliases without a price; remote prevails (ROUT-616, ROUT-547)', async () => {
       mockFetch({ 'providers.json': { ok: true, body: CATALOG } });
       let fetcher = await freshFetcher();
       fetcher.setRepos([{ url: 'https://example.com/', enabled: true }]);
-      expect((await fetcher.get('0.2.0'))['omniroute']).toEqual({ endpoint: 'http://localhost:20128/v1', models: [] });
+      const omni = (await fetcher.get('0.2.0'))['omniroute']!;
+      expect(omni.endpoint).toBe('http://localhost:20128/v1');
+      expect(omni.models.map(m => m.id)).toEqual(expect.arrayContaining(['auto', 'auto/best-coding', 'auto/pro-reasoning']));
+      expect(omni.models).toHaveLength(12);
+      // price not published: absent, never 0
+      expect(omni.models.every(m => m.input === undefined && m.output === undefined)).toBe(true);
+      // proposed and importable under the verified-models rule (ROUT-870), so they can be picked from the list
+      const { isProposable } = await import('./fetcher.js');
+      expect(omni.models.every(isProposable)).toBe(true);
 
       mockFetch({ 'providers.json': { ok: true, body: JSON.stringify({ omniroute: { endpoint: 'https://r/v1', models: [] } }) } });
       fetcher = await freshFetcher();
@@ -575,66 +721,5 @@ describe('verified record (ROUT-870)', () => {
     ] } });
     warn.mockRestore();
     expect(out.p!.models.map(isProposable)).toEqual([true, false, false, false, false, false]);
-  });
-
-  const NOW = '2026-11-24';
-  const record = (kind: string, inputPerMillion: number, outputPerMillion: number) => ({ at: NOW, how: ['call', 'type', 'price'], kind, inputPerMillion, outputPerMillion, priceSource: 'https://example.com/pricing' });
-  const reg = (openai: { verified?: object; removed?: object }) => ({ openai: { verified: {}, removed: {}, ...openai } });
-  /** Fetcher with a registry and a catalog served by `repoUrl` (the default repo when absent). */
-  async function withRegistry(registry: object, models: object[], repoUrl?: string) {
-    vi.resetModules();
-    vi.doMock('./verified.json', () => ({ default: registry }));
-    mockFetch({ 'providers.json': { ok: true, body: JSON.stringify({ openai: { endpoint: 'https://api.openai.com/v1', models } }) } });
-    const fetcher = (await import('./fetcher.js')).catalogFetcher;
-    if (repoUrl) fetcher.setRepos([{ url: repoUrl, enabled: true }]);
-    const { isProposable } = await import('./fetcher.js');
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const out = Object.fromEntries((await fetcher.get('0.6.1')).openai!.models.map(m => [m.id, m]));
-    return { out, isProposable, warn };
-  }
-  afterEach(() => { vi.doUnmock('./verified.json'); vi.restoreAllMocks(); });
-
-  it('default catalog: a record stamps the entry only when type and prices are the measured ones; otherwise it stays unverified with a warning', async () => {
-    const { out, isProposable, warn } = await withRegistry(reg({ verified: {
-      'gpt-ok': record('chat', 2.5, 10), 'gpt-price': record('chat', 2.5, 10), 'gpt-kind': record('chat', 2.5, 10),
-    } }), [
-      { id: 'gpt-ok', input: 2.5, output: 10 },
-      { id: 'gpt-price', input: 3, output: 10 },
-      { id: 'gpt-kind', input: 2.5, output: 10, capabilities: { embedding: true } },
-      { id: 'constructor', input: 1, output: 1 },
-    ]);
-    expect(out['gpt-ok']!.verified).toEqual({ at: NOW, how: ['call', 'type', 'price'] });
-    expect(isProposable(out['gpt-ok']!)).toBe(true);
-    expect(out['gpt-price']!.verified).toBeUndefined();
-    expect(out['gpt-kind']!.verified).toBeUndefined();
-    expect(out['constructor']!.verified).toBeUndefined();
-    expect(warn.mock.calls.filter(c => String(c[0]).includes('does not match catalog entry')).length).toBe(2);
-  });
-
-  it('a stamp the published entry carries wins over the registry', async () => {
-    const { out } = await withRegistry(reg({ verified: { 'gpt-ok': record('chat', 2.5, 10) } }),
-      [{ id: 'gpt-ok', input: 2.5, output: 10, verified: { at: '2030-01-01', how: ['call', 'type', 'price'] } }]);
-    expect(out['gpt-ok']!.verified!.at).toBe('2030-01-01');
-  });
-
-  it('a custom repository does not inherit the registry: same id, same prices, still unverified; removed ids stay', async () => {
-    const { out, isProposable } = await withRegistry(reg({ verified: { 'gpt-ok': record('chat', 2.5, 10) }, removed: { 'gpt-gone': { at: NOW, reason: 'model_not_offered' } } }),
-      [{ id: 'gpt-ok', input: 2.5, output: 10 }, { id: 'gpt-gone', input: 1, output: 1 }], 'https://custom.example/');
-    expect(isProposable(out['gpt-ok']!)).toBe(false);
-    expect(out['gpt-gone']).toBeDefined();
-    expect(isProposable(out['gpt-gone']!)).toBe(false);
-  });
-
-  it('default catalog: models in `removed` leave the merged catalog', async () => {
-    const { out } = await withRegistry(reg({ removed: { 'gpt-6.2-astra-law': { at: NOW, reason: 'model_not_offered' } } }),
-      [{ id: 'gpt-6.2-astra-law', input: 1, output: 1 }, { id: 'gpt-4o', input: 2.5, output: 10 }]);
-    expect(Object.keys(out)).toEqual(['gpt-4o']);
-  });
-
-  it('shipped registry: the three models of ROUT-870 are removed, each verified record has its measured values', async () => {
-    vi.doUnmock('./verified.json');
-    const registry = (await import('./verified.json', { with: { type: 'json' } })).default as Record<string, { verified: Record<string, { how: string[]; priceSource: string }>; removed: Record<string, unknown> }>;
-    for (const id of ['gpt-6.2-astra-law', 'gpt-5.5-cyber-preview', 'gpt-6-rosalind']) expect(registry.openai!.removed).toHaveProperty(id);
-    for (const p of Object.values(registry)) for (const r of Object.values(p.verified)) { expect(r.how).toEqual(['call', 'type', 'price']); expect(r.priceSource).toMatch(/^https:\/\//); }
   });
 });

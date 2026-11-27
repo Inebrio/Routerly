@@ -7,6 +7,7 @@ import { getClients, getRouters } from '../api';
 import type { ApiError, ClientListItem, Router } from '../api';
 import { ClientLogo } from '../components/ClientLogo';
 import { CopyBlock } from '../components/CopyBlock';
+import { IntegrationExamples } from '../components/IntegrationExamples';
 import { AUTO_MODEL, MODE_HINT, SUPPORT_BADGE, SUPPORT_LABEL, isAutoConfigurable, gatewayRoot } from './connectShared';
 
 /**
@@ -168,6 +169,7 @@ export function ConnectPage() {
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
             {clients?.[0] && <EndpointCard baseUrl={clients[0].baseUrl} routers={routers} />}
+            {clients?.[0] && <IntegrationExamples baseUrl={clients[0].baseUrl} routers={routers} />}
             <ClientGroup
               title={t('connect.oneCommand.title')}
               hint={t('connect.oneCommand.hint')}

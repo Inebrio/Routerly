@@ -21,17 +21,18 @@ const chatSays = (content: string, delay = 0): CallPolicyDeps['chat'] =>
 const deps = (over: Partial<CallPolicyDeps> = {}): Partial<CallPolicyDeps> => ({
   models: async () => [chatModel, decModel],
   requirements: async () => ({}),
+  track: async () => {},
   ...over,
 });
 const run = (policies: CallPolicy[] | undefined, over: Partial<CallPolicyDeps> = {}) =>
   decideCallConfig(short, cfg(policies), 'router', { router, deps: deps(over) });
 
 describe('call-config policies', () => {
-  it('without policies behaves exactly as the mechanical tier', async () => {
+  it('without policies (none on by default) the decision falls back to the mechanical tier', async () => {
     const d = await run(undefined);
     expect(d.tier).toBe('low');
     expect(d.desired).toEqual(tiers.low);
-    expect(d.fallback).toBeUndefined();
+    expect(d.fallback).toBe(true);
   });
 
   it('the llm policy lifts a short but hard request when it is listed first', async () => {
@@ -324,5 +325,53 @@ describe('call-config policies, fallback models (ROUT-865)', () => {
     const d = await go(llm({ fallbackModelIds: ['ts/dec'] }), { chat: byModel({ '*': async () => { throw new Error('down'); } }) });
     expect(d.policies![0]!.status).toBe('failed');
     expect(d.policies![0]!.attempts![1]!.reason).toMatch(/decision model/);
+  });
+});
+
+describe('call-config decision policy: usage record (ROUT-893)', () => {
+  const priced = { ...decModel, cost: { inputPerMillion: 1, outputPerMillion: 1 } } as ModelConfig;
+  const second = { ...priced, id: 'ts/dec2' } as ModelConfig;
+  const answer = { ok: true, result: { model: 'd', inputTokens: 900, outputTokens: 100, latencyMs: 3, answers: { complexity: { type: 'choice', choice: 'high', confidence: 0.9, probabilities: { low: 0, medium: 0, high: 1 } } } } };
+  const exec = async (decide: unknown, policy = dec(), models = [priced, second], track = vi.fn(async (_r: unknown) => {})) => {
+    const d = await decideCallConfig(short, cfg([policy]), 'router', {
+      router, traceId: 't1', token: { id: 'tk' } as never, deps: deps({ decide: decide as never, models: async () => models, track: track as never }),
+    });
+    return { d, records: track.mock.calls.map(c => c[0] as Record<string, unknown>) };
+  };
+
+  it('records a routing call with tokens and reports its cost', async () => {
+    const { d, records } = await exec(async () => answer);
+    expect(records).toHaveLength(1);
+    expect(records[0]).toMatchObject({ callType: 'routing', routerId: 'r1', traceId: 't1', tokenId: 'tk', outcome: 'success', inputTokens: 900, outputTokens: 100 });
+    expect(records[0]).not.toHaveProperty('orchestratorId');
+    expect(d.policies![0]).toMatchObject({ status: 'ok', costUsd: 0.001 });
+  });
+
+  it('leaves the cost out when the price is not tracked', async () => {
+    const { d, records } = await exec(async () => answer, dec(), [decModel]);
+    expect(records).toHaveLength(1);
+    expect(d.policies![0]).not.toHaveProperty('costUsd');
+  });
+
+  it('records errors, timeouts and the reserve that answered', async () => {
+    const decide = vi.fn()
+      .mockResolvedValueOnce({ ok: false, error: 'aborted', latencyMs: 500, timedOut: true })
+      .mockResolvedValueOnce(answer);
+    const { d, records } = await exec(decide, dec({ fallbackModelIds: ['ts/dec2'] }));
+    expect(records.map(r => [(r['model'] as ModelConfig).id, r['outcome'], r['inputTokens']])).toEqual([['ts/dec', 'error', 0], ['ts/dec2', 'success', 900]]);
+    expect(records[0]).not.toHaveProperty('tokensUnknown');
+    expect(d.policies![0]!.attempts?.map(a => a.status)).toEqual(['timeout', 'ok']);
+  });
+
+  it('records an unusable answer too: the call was made', async () => {
+    const { d, records } = await exec(async () => ({ ok: true, result: { ...answer.result, answers: {} } }));
+    expect(d.policies![0]).toMatchObject({ status: 'failed' });
+    expect(records.map(r => r['outcome'])).toEqual(['success']);
+  });
+
+  it('a slow write does not turn an answer in time into a timeout', async () => {
+    const track = vi.fn((_r: unknown) => new Promise<void>(() => {}));
+    const { d } = await exec(async () => answer, dec({ timeoutMs: 500 }), [priced], track);
+    expect(d.policies![0]).toMatchObject({ status: 'ok' });
   });
 });

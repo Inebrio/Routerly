@@ -1,11 +1,12 @@
-import { DEFAULT_RANKING_ALGORITHM, type OrchestratorCandidateRef, type RankingAlgorithmId, type RouterConfig, type RoutingPolicy, type UsageRecord } from '@routerly/shared';
+import { DEFAULT_RANKING_ALGORITHM, type ChatCompletionRequest, type OrchestratorCandidateRef, type RankingAlgorithmId, type RankingDecisionConfig, type RouterConfig, type RoutingPolicy, type UsageRecord } from '@routerly/shared';
 import type { ProcessorRegistry } from '../../core/index.js';
 import type { ProxyContext } from '../reverse-proxy/context.js';
 import { readUsageRecords } from '../usage/usageStore.js';
 import { readConfig } from '../config/loader.js';
 import { isOrchestratorCandidateAllowed, getOrchestratorCandidateLimitSnapshot, type LimitSnapshot } from '../budget/budget.js';
 import { runCandidateLoop } from '../reverse-proxy/candidate-loop.js';
-import { resolveRankingAlgorithm } from './ranking/index.js';
+import { resolveRankingAlgorithm, weightedPolicyMean, type RankingDecisionTrace } from './ranking/index.js';
+import { rankWithDecisionModel, type DecisionRankEnv } from './ranking/decision-model.js';
 import { decayWeightedErrorScore, decayWeightedLatencyAverage, relativeLatencyScore, ratioScore, shareScore } from './policies/scoring.js';
 import { privacyRefusal } from './privacy.js';
 
@@ -66,15 +67,58 @@ function budgetRemainingScore(snapshots: LimitSnapshot[]): number {
   return Math.max(0, Math.min(1, minHeadroom));
 }
 
-export type OrchestratorScored = { candidate: OrchestratorCandidateRef; quality: number; index: number };
+export type OrchestratorScored = { candidate: OrchestratorCandidateRef; quality: number; index: number; signals: { name: string; value: number }[] };
 
-/** Orchestrator counterpart of ranking/index.ts RANKING_MAP: how the per-candidate quality becomes the order. */
-const ORCHESTRATOR_RANKING: Record<RankingAlgorithmId, (scored: OrchestratorScored[]) => OrchestratorScored[]> = {
-  default: scored => scored.sort((a, b) => {
-    if (Math.abs(a.quality - b.quality) >= 0.0001) return b.quality - a.quality;
-    return a.index - b.index; // AC3: earlier position in the input array wins the tie, always unique
-  }),
+/** What 'decision-model' needs to rank an orchestrator's candidates. */
+export interface OrchestratorDecision { config: RankingDecisionConfig; env: DecisionRankEnv }
+
+const byQuality = (scored: OrchestratorScored[]): OrchestratorScored[] => scored.sort((a, b) => {
+  if (Math.abs(a.quality - b.quality) >= 0.0001) return b.quality - a.quality;
+  return a.index - b.index; // AC3: earlier position in the input array wins the tie, always unique
+});
+
+/**
+ * Orchestrator counterpart of ranking/index.ts RANKING_MAP: how the per-candidate quality becomes the order.
+ * 'decision-model' arbitrates between the candidates' signals (health, rate, fairness, performance, budget);
+ * with no usable answer the default order is used and the trace entry says why.
+ */
+const ORCHESTRATOR_RANKING: Record<RankingAlgorithmId, (scored: OrchestratorScored[], decision?: OrchestratorDecision, labels?: Map<string, string>) => Promise<{ ranked: OrchestratorScored[]; decision?: RankingDecisionTrace }>> = {
+  default: async scored => ({ ranked: byQuality(scored) }),
+  'decision-model': async (scored, decision, labels) => {
+    const unavailable = (d: Omit<RankingDecisionTrace, 'defaultApplied'>) => ({ ranked: byQuality(scored), decision: { ...d, defaultApplied: true } });
+    if (!decision) return unavailable({ reason: 'unavailable', code: 'no_model', message: 'no decision model configured', attempts: [], latencyMs: 0 });
+    // Same abstention as the model ranking: a signal equal for every candidate router tells them nothing apart.
+    const names = [...new Set(scored.flatMap(s => s.signals.map(x => x.name)))];
+    const { abstained } = weightedPolicyMean(scored.map(s => s.candidate.routerId), names.map(name => ({
+      type: name, weight: 1, routing: scored.map(s => ({ model: s.candidate.routerId, point: s.signals.find(x => x.name === name)?.value ?? 1 })),
+    })));
+    const out = await rankWithDecisionModel(
+      scored.map(s => ({ id: s.candidate.routerId, label: labels?.get(s.candidate.routerId) ?? s.candidate.routerId, signals: s.signals.filter(x => !abstained.includes(x.name)) })),
+      decision.config,
+      decision.env,
+    );
+    if (!out.ok) return unavailable({ reason: out.reason, ...(out.code ? { code: out.code } : {}), ...(out.max !== undefined ? { max: out.max } : {}), message: out.message, ...(out.confidence !== undefined ? { confidence: out.confidence } : {}), attempts: out.attempts, latencyMs: out.latencyMs });
+    const ranked = byQuality(scored.map(s => ({ ...s, quality: out.scores.get(s.candidate.routerId) ?? s.quality })));
+    return { ranked, decision: { model: out.model, confidence: out.confidence, defaultApplied: false, attempts: out.attempts, latencyMs: out.latencyMs } };
+  },
 };
+
+/** Decision settings of an orchestrator, with the call context the decision model call needs; undefined for other algorithms. */
+function orchestratorDecision(orchestrator: RouterConfig, algorithm: RankingAlgorithmId, ctx: ProxyContext): OrchestratorDecision | undefined {
+  if (algorithm !== 'decision-model' || !orchestrator.rankingDecision) return undefined;
+  return {
+    config: orchestrator.rankingDecision,
+    env: {
+      request: ctx.request as ChatCompletionRequest,
+      router: orchestrator,
+      orchestratorId: orchestrator.id,
+      ...(ctx.token ? { token: ctx.token } : {}),
+      ...(ctx.traceId ? { traceId: ctx.traceId } : {}),
+      ...(ctx.emit ? { emit: ctx.emit } : {}),
+      ...(ctx.log ? { log: ctx.log } : {}),
+    },
+  };
+}
 
 /**
  * Orders an Orchestrator's candidate Routers by a priority-position/health/rate-limit/
@@ -113,7 +157,8 @@ export async function scoreOrchestratorCandidates(
   liveRouters: RouterConfig[],
   policies?: RoutingPolicy[],
   rankingAlgorithm: RankingAlgorithmId = DEFAULT_RANKING_ALGORITHM,
-  onRanked?: (ranked: OrchestratorScored[]) => void,
+  onRanked?: (ranked: OrchestratorScored[], decision?: RankingDecisionTrace) => void,
+  decision?: OrchestratorDecision,
 ): Promise<OrchestratorCandidateRef[]> {
   const liveRouterKind = new Map(liveRouters.map(r => [r.id, r.kind ?? 'router']));
   const valid = candidates.filter(c => liveRouterKind.get(c.routerId) === 'router');
@@ -165,18 +210,19 @@ export async function scoreOrchestratorCandidates(
 
   const scored = valid.map((candidate, index) => {
     const ownRecords = forThisOrchestrator.filter(r => r.routerId === candidate.routerId);
-    const signals: number[] = [];
-    if (healthEnabled) signals.push(healthScore(ownRecords, now, healthPolicy?.config));
-    if (rateLimitEnabled) signals.push(ratioScore(callCounts.get(candidate.routerId) ?? 0, minCallCount));
-    if (fairnessEnabled) signals.push(shareScore(successCounts.get(candidate.routerId) ?? 0, totalSuccessCalls));
-    if (performanceEnabled) signals.push(performanceScores[index]!);
-    if (budgetRemainingEnabled) signals.push(budgetRemainingScore(budgetSnapshots[index] ?? []));
-    const quality = signals.length > 0 ? signals.reduce((a, b) => a + b, 0) / signals.length : 1.0;
-    return { candidate, quality, index };
+    const signals: { name: string; value: number }[] = [];
+    if (healthEnabled) signals.push({ name: 'health', value: healthScore(ownRecords, now, healthPolicy?.config) });
+    if (rateLimitEnabled) signals.push({ name: 'rate-limit', value: ratioScore(callCounts.get(candidate.routerId) ?? 0, minCallCount) });
+    if (fairnessEnabled) signals.push({ name: 'fairness', value: shareScore(successCounts.get(candidate.routerId) ?? 0, totalSuccessCalls) });
+    if (performanceEnabled) signals.push({ name: 'performance', value: performanceScores[index]! });
+    if (budgetRemainingEnabled) signals.push({ name: 'budget-remaining', value: budgetRemainingScore(budgetSnapshots[index] ?? []) });
+    const quality = signals.length > 0 ? signals.reduce((a, b) => a + b.value, 0) / signals.length : 1.0;
+    return { candidate, quality, index, signals };
   });
 
-  const ranked = ORCHESTRATOR_RANKING[rankingAlgorithm](scored);
-  onRanked?.(ranked);
+  const labels = new Map(liveRouters.map(r => [r.id, r.name]));
+  const { ranked, decision: decisionTrace } = await ORCHESTRATOR_RANKING[rankingAlgorithm](scored, decision, labels);
+  onRanked?.(ranked, decisionTrace);
 
   return ranked.map(s => s.candidate);
 }
@@ -228,12 +274,14 @@ export async function forwardToRouter(
   const liveRouters = await readConfig('routers');
   const liveById = new Map(liveRouters.map(r => [r.id, r]));
   const rankingAlgorithm = resolveRankingAlgorithm(orchestrator.rankingAlgorithm, ctx.log);
-  const ordered = await scoreOrchestratorCandidates(orchestrator.id, orchestrator.candidates ?? [], liveRouters, orchestrator.policies, rankingAlgorithm, ranked => {
+  const decision = orchestratorDecision(orchestrator, rankingAlgorithm, ctx);
+  const ordered = await scoreOrchestratorCandidates(orchestrator.id, orchestrator.candidates ?? [], liveRouters, orchestrator.policies, rankingAlgorithm, (ranked, decisionTrace) => {
     ctx.emit?.({
       panel: 'router-response',
       message: 'orchestrator:recap',
       details: {
         rankingAlgorithm,
+        ...(decisionTrace ? { decision: decisionTrace } : {}),
         final: ranked.map((r, i) => ({
           rank: i + 1,
           model: liveById.get(r.candidate.routerId)?.name ?? r.candidate.routerId,
@@ -242,7 +290,7 @@ export async function forwardToRouter(
         })),
       },
     });
-  });
+  }, decision);
 
   ctx.orchestratorId = orchestrator.id;
 

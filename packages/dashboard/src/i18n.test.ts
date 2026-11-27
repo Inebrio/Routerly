@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import i18n from './i18n';
+import { ROUTING_POLICY_TYPES } from '@routerly/shared';
 
 const en = 'Hello {{name}}';
 describe('i18n English fallback', () => {
@@ -80,7 +81,7 @@ describe('Call settings translated in every locale', () => {
   }
 });
 
-// ROUT-864: client-chosen model, same model during tool use, and the profile pages (built-in names, per-kind
+// ROUT-864: same model during tool use, and the profile pages (built-in names, per-kind
 // sentences, summary) are translated in every locale. A text really identical in a language goes in SAME_AS_ENGLISH.
 describe('ROUT-864 texts translated in every locale', () => {
   const dir = join(__dirname, 'locales');
@@ -88,14 +89,16 @@ describe('ROUT-864 texts translated in every locale', () => {
     typeof o === 'string' ? [[p, o]] : Object.entries(o as object).flatMap(([k, v]) => flat(v, p ? `${p}.${k}` : k));
   const read = (f: string) => Object.fromEntries(flat(JSON.parse(readFileSync(join(dir, f), 'utf-8'))));
   const inScope = (k: string) =>
-    /^routers\.general\.form\.(honorRequestedModel|keepModelInToolLoop)/.test(k) ||
-    /^profiles\.(builtinLabels|list\.newProfile|list\.empty|list\.summary|form\.newProfileTitle)\./.test(k) ||
+    /^routers\.general\.form\.keepModelInToolLoop/.test(k) ||
+    /^profiles\.(builtinLabels|builtinDescriptions|list\.newProfile|list\.empty|list\.summary|form\.newProfileTitle)\./.test(k) ||
     k === 'profiles.form.assignHint';
   const en = Object.entries(read('en.json')).filter(([k]) => inScope(k));
   /** locale -> keys whose text is the same word in that language. */
   const SAME_AS_ENGLISH: Record<string, string[]> = Object.fromEntries(
     // "Offline" is the native word in these languages.
     ['cs', 'da', 'de', 'fi', 'hu', 'it', 'nl', 'pl', 'sk', 'sv'].map(c => [c, ['profiles.builtinLabels.offline']]));
+  // Filipino keeps these two tech terms in English.
+  SAME_AS_ENGLISH.fil = ['profiles.builtinLabels.security-injection', 'profiles.builtinLabels.security-pii'];
   for (const file of readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'en.json')) {
     const code = file.replace(/\.json$/, '');
     it(`${code}: no text left in English, no old interpolated keys`, () => {
@@ -138,4 +141,14 @@ describe('Compactor tab translated in every locale', () => {
       expect(Object.keys(loc).filter(k => inScope(k) && !en.some(([e]) => e === k))).toEqual([]);
     });
   }
+});
+
+// ROUT-894: a policy type the service knows must never reach the screen as a raw key,
+// even before the editor has a form for it.
+describe('every routing policy type has a name and a description', () => {
+  const policies = JSON.parse(readFileSync(join(__dirname, 'locales', 'en.json'), 'utf-8')).common.routingPolicies;
+  it.each([...ROUTING_POLICY_TYPES])('%s', type => {
+    expect(policies.labels[type]).toBeTruthy();
+    expect(policies.descriptions[type]).toBeTruthy();
+  });
 });

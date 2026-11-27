@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { COMPACTOR_POLICY_IDS, REWRITE_BACKENDS, REWRITE_INTENSITIES, type RoutingPolicy, LLMLINGUA_CHECKPOINTS, OPTIMIZER_CATALOG, type OptimizerId } from '@routerly/shared';
+import { COMPACTOR_POLICY_IDS, REWRITE_BACKENDS, REWRITE_INTENSITIES, type RoutingPolicy, LLMLINGUA_CHECKPOINTS, OPTIMIZER_CATALOG, type OptimizerId, windowPacingConfigIssues } from '@routerly/shared';
 
 /**
  * Zod schemas for the router config shapes that more than one route file has
@@ -148,6 +148,7 @@ export const rewriteConfigSchema = z.object({
   enabled: z.boolean(),
   backend: z.enum(REWRITE_BACKENDS).optional(),
   modelId: z.string().min(1).optional(),
+  fallbackModelIds: z.array(z.string().min(1)).max(10).optional(),
   intensity: z.enum(REWRITE_INTENSITIES).optional(),
   timeoutMs: z.number().int().min(1000).max(300_000).optional(),
   maxInputChars: z.number().int().min(100).max(1_000_000).optional(),
@@ -157,6 +158,8 @@ export const rewriteConfigSchema = z.object({
   streamBufferTimeoutMs: z.number().int().min(1000).max(600_000).optional(),
 }).superRefine((cfg, ctx) => {
   if (cfg.enabled && !cfg.modelId) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'modelId is required when the rewrite is enabled', path: ['modelId'] });
+  const fb = cfg.fallbackModelIds ?? [];
+  if (new Set(fb).size !== fb.length || (cfg.modelId && fb.includes(cfg.modelId))) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'fallbackModelIds must not repeat a model or the main model', path: ['fallbackModelIds'] });
 });
 
 /** Config of the `context` routing policy (ContextPolicyConfig). Shared by router and profile validation. */
@@ -166,15 +169,39 @@ export const contextPolicyConfigSchema = z.object({
   compactScore: z.number().min(0).max(1).optional(),
 });
 
-/** Error message for the first invalid `context` policy config in a router's policies, or null. */
-export function contextPolicyConfigError(policies: RoutingPolicy[] | undefined): string | null {
-  if (!Array.isArray(policies)) return null;
-  for (const p of policies) {
-    if (p?.type !== 'context' || p.config === undefined || p.config === null) continue;
-    const r = contextPolicyConfigSchema.safeParse(p.config);
-    if (!r.success) return `Invalid context policy config: ${r.error.issues.map(i => `${i.path.join('.') || 'config'}: ${i.message}`).join('; ')}`;
-  }
-  return null;
+/** Config of the `quota-reserve` routing policy (QuotaReserveConfig, ROUT-573). */
+export const quotaReserveConfigSchema = z.object({
+  reservePercent: z.number().int().min(0).max(100).optional(),
+});
+
+/**
+ * Invalid fields of the policy configs in a router's policies (`context`, `window-pacing`, `quota-reserve`), as
+ * `policies[i].config.<field>` paths of the error contract. Empty = valid. The window-pacing rules
+ * come from shared (the CLI and the dashboard use the same function).
+ */
+export function policyConfigFields(policies: RoutingPolicy[] | undefined): { path: string; message: string }[] {
+  if (!Array.isArray(policies)) return [];
+  const out: { path: string; message: string }[] = [];
+  policies.forEach((p, i) => {
+    if (p?.config === undefined || p.config === null) return;
+    const base = `policies[${i}].config`;
+    if (p.type === 'context') {
+      const r = contextPolicyConfigSchema.safeParse(p.config);
+      if (!r.success) r.error.issues.forEach(is => out.push({ path: [base, ...is.path].join('.'), message: is.message }));
+    } else if (p.type === 'quota-reserve') {
+      const r = quotaReserveConfigSchema.safeParse(p.config);
+      if (!r.success) r.error.issues.forEach(is => out.push({ path: [base, ...is.path].join('.'), message: is.message }));
+    } else if (p.type === 'window-pacing') {
+      windowPacingConfigIssues(p.config).forEach(is => out.push({ path: is.path ? `${base}.${is.path}` : base, message: is.message }));
+    }
+  });
+  return out;
+}
+
+/** 400 body (error contract) for the invalid policy configs of a router, or null when valid. */
+export function policyConfigErrorBody(policies: RoutingPolicy[] | undefined): { error: 'validation_failed'; message: string; fields: { path: string; message: string }[] } | null {
+  const fields = policyConfigFields(policies);
+  return fields.length === 0 ? null : { error: 'validation_failed', message: `Invalid policy config: ${fields.map(f => `${f.path}: ${f.message}`).join('; ')}`, fields };
 }
 
 /**

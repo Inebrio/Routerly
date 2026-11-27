@@ -9,13 +9,13 @@ import {
   getProfiles,
   assignRouterProfiles,
   previewOptimizers,
-  getModels,
   type InstalledOptimizer,
-  type Model,
   type OptimizerProfile,
   type OptimizerPreviewResult,
 } from '../../api';
-import { modelsOfKind } from '../../utils/models';
+import { modelOptions as chatModelOptions, routerModelOptions } from '../../utils/models';
+import { useModelList } from '../../hooks/useModelList';
+import { ModelListNotice } from '../../components/BlockedModelNotice';
 import { useRouter } from './RouterLayout';
 import { useAuth } from '../../AuthContext';
 import { SearchableSelect } from '../../components/SearchableSelect';
@@ -59,7 +59,7 @@ export function RouterOptimizerTab() {
   // Model the sample is addressed to. Steps that size themselves on a context
   // window read it, so without one they have nothing to fit the prompt into.
   const [previewModel, setPreviewModel] = useState('');
-  const [models, setModels] = useState<Model[]>([]);
+  const { models, state: modelsState } = useModelList(canRead);
   // The prompt the last preview actually ran on, so step 1 has something to diff against.
   const [previewInput, setPreviewInput] = useState<Message[]>([]);
   const [openStep, setOpenStep] = useState<number | null>(null);
@@ -77,11 +77,6 @@ export function RouterOptimizerTab() {
     getProfiles('optimizer')
       .then(list => setProfiles(list.filter((p): p is OptimizerProfile => p.kind === 'optimizer')))
       .catch(() => setProfiles([]));
-  }, [canRead]);
-
-  useEffect(() => {
-    if (!canRead) return;
-    getModels().then(ms => setModels(modelsOfKind(ms, 'chat'))).catch(() => setModels([]));
   }, [canRead]);
 
   // Merge the router's configured steps (in order) with any installed
@@ -183,14 +178,16 @@ export function RouterOptimizerTab() {
 
   const savedDelta = preview ? preview.estimatedTokensBefore - preview.estimatedTokensAfter : 0;
 
-  // The models this router can be addressed with, or every configured model
-  // when the router allows all of them. The context window is what makes the
-  // choice matter, so it is on the label.
-  const modelOptions = (router?.models.length ? router.models.map(m => m.modelId) : models.map(m => m.id))
-    .map(id => {
-      const window = models.find(m => m.id === id)?.contextWindow;
-      return { value: id, label: window ? t('routers.optimizer.preview.modelWithContext', { id, k: Math.round(window / 1000) }) : id };
-    });
+  // The routable chat models this router can be addressed with (every one when it has no targets).
+  // The context window is what makes the choice matter, so it is on the label.
+  const targetIds = router?.models.map(m => m.modelId) ?? [];
+  const pool = targetIds.length
+    ? routerModelOptions(models, targetIds, 'chat', [previewModel])
+    : chatModelOptions(models, 'chat', [previewModel]);
+  const modelOptions = pool.map(o => {
+    const window = models?.find(m => m.id === o.value)?.contextWindow;
+    return window ? { ...o, label: t('routers.optimizer.preview.modelWithContext', { id: o.value, k: Math.round(window / 1000) }) } : o;
+  });
 
   const assignedProfileId = draft.selected ?? '';
   const profileAssigned = !draft.isCustom;
@@ -344,6 +341,7 @@ export function RouterOptimizerTab() {
             onChange={v => { setPreviewModel(v); setPreview(null); }}
             options={[{ value: '', label: t('routers.optimizer.preview.noModelOption') }, ...modelOptions]}
           />
+          <ModelListNotice state={modelsState} empty={!modelOptions.some(o => !o.blocked)} />
           <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 6, lineHeight: 1.45 }}>
             {t('routers.optimizer.preview.modelHint')}
           </p>

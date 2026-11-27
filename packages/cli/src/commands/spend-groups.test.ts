@@ -60,6 +60,7 @@ describe('fmtUsed', () => {
     expect(fmtUsed('cost', 0.1)).toBe('$0.10');
     expect(fmtUsed('cost', 500)).toBe('$500.00');
     expect(fmtUsed('calls', 120)).toBe('120');
+    expect(fmtUsed('cost', 0.000046)).toBe('$0.000046');
   });
 });
 
@@ -78,7 +79,7 @@ describe('spend-groups command', () => {
     const text = out.join('\n');
     expect(text).toContain('acme');
     expect(text).toContain('team-a');
-    expect(text).toContain('$500 / monthly: $120.00');
+    expect(text).toContain('$500.00 / monthly: $120.00');
   });
 
   it('create resolves router and parent names to ids and sends the limits', async () => {

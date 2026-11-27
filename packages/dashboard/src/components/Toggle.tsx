@@ -8,16 +8,18 @@ interface ToggleProps {
   disabled?: boolean;
   /** Secondary line under the label. */
   hint?: React.ReactNode;
+  testId?: string;
 }
 
 /** One boolean: native checkbox exposed as a switch (keyboard, accessible name and state for free). */
-export function Toggle({ checked, onChange, label, disabled, hint }: ToggleProps) {
+export function Toggle({ checked, onChange, label, disabled, hint, testId }: ToggleProps) {
   return (
     <label className={`toggle${disabled ? ' is-disabled' : ''}`}>
       <input
         type="checkbox"
         role="switch"
         className="toggle-input"
+        data-testid={testId}
         checked={checked}
         disabled={disabled}
         onChange={e => onChange(e.target.checked)}
