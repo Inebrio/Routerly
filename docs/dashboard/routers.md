@@ -89,10 +89,24 @@ router's routing comes from. Target models stay configurable in both modes.
 
 **Profile** assigns a shared [routing profile](./profiles.md). A dropdown
 lists the built-in profiles first (labelled `(built-in)`), then any custom
-ones; selecting one **saves immediately**, independently from the **Save
-Routing Configuration** button below. The inline policy editor is hidden:
+ones; selecting one is a pending change, saved with the **Save Routing
+Configuration** button below. The inline policy editor is hidden:
 policies, selector and fallback strategy all come from the profile and follow
 its later edits, which are made on the [Profiles](./profiles.md) page.
+
+**Auto** is the default routing: the health, performance, cheapest and
+capability policies, with the default selector and fallback. To return a router
+to the default, choose **Auto** here or run
+`routerly profiles set <router> routing auto`. Its custom policies stay saved
+and come back with **Custom**. The Routing tab has no on/off switch: a router
+always routes, and **Auto** is how it routes by default.
+
+The privacy requirements of the router still apply with a profile assigned:
+they add up with those of the profile, and neither one relaxes the other.
+
+An **Orchestrator** orders its candidates with its own policies and ranking
+only; the assigned profile does not change that order, so **Auto** does not
+restore the default there.
 
 Choosing a profile or switching between **Profile** and **Custom** never
 changes what is stored: a notice shows the pending change and nothing is

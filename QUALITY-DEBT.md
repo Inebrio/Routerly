@@ -37,6 +37,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Unsaved-changes guard missing on several forms.
 - Style — many inline styles, unclassed buttons, labels and checkboxes, literal colors, a non-existent `--error` token, duplicated local helpers and formatters.
 - Modules that can be disabled are handled only for Experiments.
+- Routing tab of an Orchestrator — the Profile / Custom switch and the assigned profile are shown, but the orchestrator orders its candidates with its own `policies` only (`routing/orchestrate.ts`, `mcp/tools/read.ts` route_preview), so a profile (also Auto) does not change it. Good looks like: hide the switch for orchestrators, or make the profile act there — where: `RouterRoutingTab.tsx` (profile switch), `orchestrate.ts` — status: open, found by reading the code on ROUT-925 (not run in the box, to verify).
 
 ## Service, API, CLI, data
 - PII — response scrub implemented in four places (`reverse-proxy/helpers.ts`, `lanes/anthropicScrub.ts`, `lanes/openaiOAuthForward.ts`, `api-reverse-proxy/router-passthrough.ts`) — one shared core; the Anthropic verbatim lane forwards `req.body` unchanged, so even request-side redact policies do not reach it (to verify with a real run) — mask the forwarded body there and add reversible restore to the verbatim transform (today reversible answers 422 there). Dashboard `api.ts` redefines `PiiPolicy`/`PiiEntity` instead of importing them from `shared`. Status: open (ROUT-565).

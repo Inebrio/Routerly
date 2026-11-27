@@ -19,7 +19,7 @@ interface FeatureSwitchProps {
 /**
  * The on/off switch at the head of a router tab that can be switched off (ROUT-900, ROUT-923):
  * heading, optional description, one toggle and, while off, a note. The tab decides what its body
- * shows and how it saves. Call settings, Compactor and Rewrite use it too, so the six look alike.
+ * shows and how it saves. Call settings, Compactor, Rewrite, Optimizer and Security use it too, so the five look alike.
  */
 export function FeatureSwitch({ heading, description, label, checked, disabled, onChange, offNote, testId }: FeatureSwitchProps) {
   return (
