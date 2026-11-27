@@ -218,3 +218,5 @@ export type { IntegrationTestCode, IntegrationTestResult } from './types/config.
 
 export { WINDOW_PACING_KINDS, WINDOW_PACING_DEFAULTS, WINDOW_PACING_RANGES, windowPacingConfigIssues } from './types/window-pacing.js';
 export type { WindowPacingIssue, WindowPacingIssueCode } from './types/window-pacing.js';
+
+export { formatBudgetUsd } from './money.js';

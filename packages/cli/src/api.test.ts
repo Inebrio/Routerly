@@ -105,6 +105,15 @@ describe('api() Content-Type header', () => {
 });
 
 describe('api() error handling', () => {
+  it('does not repeat the message when a field carries the same text (name conflict)', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false, status: 409, statusText: 'Conflict',
+      json: async () => ({ error: 'conflict', message: 'A spend group named A already exists', fields: [{ path: 'name', message: 'A spend group named A already exists' }] }),
+    }))
+    const { api } = await import('./api.js')
+    await expect(api('POST', '/api/spend-groups', {})).rejects.toMatchObject({ message: 'A spend group named A already exists' })
+  })
+
   it('appends validation details to the ApiError message', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
       ok: false, status: 400, statusText: 'Bad Request',

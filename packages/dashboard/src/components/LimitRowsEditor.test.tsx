@@ -50,4 +50,9 @@ describe('LimitRowsEditor validation (ROUT-828)', () => {
     expect(fmtLimit(t, { metric: 'calls', windowType: 'rolling', rollingAmount: 10, rollingUnit: 'minute', value: 50 })).toBe('50 calls every 10 minutes');
     expect(fmtLimit(t, { metric: 'calls', windowType: 'rolling', rollingAmount: 1, rollingUnit: 'hour', value: 2 })).toBe('2 calls every 1 hour');
   });
+
+  it('a cost limit reads as money with the shared formatter', () => {
+    const t = i18n.t.bind(i18n);
+    expect(fmtLimit(t, { metric: 'cost', windowType: 'rolling', rollingAmount: 1, rollingUnit: 'hour', value: 0.5 })).toBe('$0.50 every 1 hour');
+  });
 });

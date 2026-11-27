@@ -315,3 +315,5 @@ export type { McpGatewayToolScope, McpGatewayToolConfig, McpDiscoveredTool, McpS
 export { MCP_GATEWAY_DEFAULT_TIMEOUT_MS, MCP_GATEWAY_DEFAULT_MAX_RESPONSE_BYTES, MCP_GATEWAY_TOOL_SEPARATOR, MCP_GATEWAY_SECRET_PREFIX } from './types/mcp-gateway.js';
 export { INTEGRATION_TEST_CODES } from './types/config.js';
 export type { IntegrationTestCode, IntegrationTestResult } from './types/config.js';
+
+export { formatBudgetUsd } from './money.js';
