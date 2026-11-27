@@ -268,12 +268,20 @@ describe('buildPrivacyDiagnostics', () => {
     const r = mk({
       models: [{ modelId: 'a' }],
       privacyRequirements: { zeroRetention: true },
+      securityEnabled: true,
       policies: [{ type: 'llm', enabled: true, config: { routingModelId: 'judge' } }] as any,
       guardrails: { rules: [{ id: 'x', type: 'topic', enabled: true, config: { modelId: 'g' } }] } as any,
     })
     const d = await buildPrivacyDiagnostics(r)
     expect(d.destinations.map((x) => `${x.role}:${x.modelId}`)).toEqual(['candidate:a', 'routing-llm:judge', 'guardrail:g'])
     expect(d.destinations.every((x) => !x.eligible)).toBe(true)
+  })
+
+  it('guardrail judges are destinations only while the security switch is on (ROUT-924)', async () => {
+    seed({ a: undefined, g: undefined })
+    const guardrails = { rules: [{ id: 'x', type: 'topic', enabled: true, config: { modelId: 'g' } }] } as any
+    const off = await buildPrivacyDiagnostics(mk({ models: [{ modelId: 'a' }], privacyRequirements: { zeroRetention: true }, guardrails, securityEnabled: false }))
+    expect(off.destinations.map((x) => `${x.role}:${x.modelId}`)).toEqual(['candidate:a'])
   })
 
   it('call configuration: main model and reserves are destinations only while enabled; policy off = none', async () => {

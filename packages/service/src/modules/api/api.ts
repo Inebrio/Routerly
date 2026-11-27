@@ -596,11 +596,16 @@ async function toRouterResponse(router: RouterConfig, routers: RouterConfig[], s
     kind,
     // ROUT-923: always explicit, so clients never guess what an absent field means.
     optimizersEnabled: router.optimizersEnabled === true,
+    // ROUT-924: always explicit; only `true` runs guardrails and PII.
+    securityEnabled: router.securityEnabled === true,
     ...(kind === 'router' ? { effectiveRouting: await describeEffectiveRouting(router) } : {}),
     tokens: showTokens ? router.tokens?.map(t => ({ ...t, token: undefined })) || [] : [],
     ...(kind === 'orchestrator' ? { candidates: resolveCandidatesForResponse(candidates, routers) } : {}),
   };
 }
+
+/** Message of the 422 `security_disable_unconfirmed` (ROUT-924). */
+const SECURITY_OFF_MSG = 'Turning security off stops guardrails and PII on this router. Send confirmDisableSecurity: true to confirm.';
 
 /** True when the caller may reach `routerId` (no assignment = every router). One rule for every management surface. */
 function inRouterScope(req: FastifyRequest, routerId: string | undefined): boolean {
@@ -1772,6 +1777,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       pii?: PiiConfig;
       optimizers?: OptimizerConfig | null;
       optimizersEnabled?: boolean;
+      securityEnabled?: boolean;
+      confirmDisableSecurity?: boolean;
       compactor?: CompactorConfig | null;
       rewrite?: RewriteConfig | null;
       callConfig?: CallConfig | null;
@@ -1786,6 +1793,13 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'router:write', reply)) return;
     if (req.body.quotaPriority !== undefined && typeof req.body.quotaPriority !== 'boolean') {
       return reply.status(400).send({ error: 'validation_failed', message: 'Invalid quotaPriority', fields: [{ path: 'quotaPriority', message: 'expected a boolean' }] });
+    }
+    // The security switch (ROUT-924): a boolean; turning it off is confirmed in PUT (see below).
+    if (req.body.securityEnabled !== undefined && typeof req.body.securityEnabled !== 'boolean') {
+      return reply.status(400).send({ error: 'validation_failed', message: 'Invalid securityEnabled', fields: [{ path: 'securityEnabled', message: 'expected a boolean' }] });
+    }
+    if (req.body.confirmDisableSecurity !== undefined && typeof req.body.confirmDisableSecurity !== 'boolean') {
+      return reply.status(400).send({ error: 'validation_failed', message: 'Invalid confirmDisableSecurity', fields: [{ path: 'confirmDisableSecurity', message: 'expected a boolean' }] });
     }
     if (req.body.optimizersEnabled !== undefined && typeof req.body.optimizersEnabled !== 'boolean') {
       return reply.status(400).send({ error: 'validation_failed', message: 'Invalid optimizersEnabled', fields: [{ path: 'optimizersEnabled', message: 'expected a boolean' }] });
@@ -1918,6 +1932,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       ...(pii ? { pii } : {}),
       ...(optimizers ? { optimizers } : {}),
       ...(req.body.optimizersEnabled !== undefined ? { optimizersEnabled: req.body.optimizersEnabled } : {}),
+      ...(req.body.securityEnabled !== undefined ? { securityEnabled: req.body.securityEnabled } : {}),
       ...(compactor ? { compactor } : {}),
       ...(rewrite ? { rewrite } : {}),
       ...(callConfig ? { callConfig } : {}),
@@ -1965,12 +1980,14 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     });
     void emitEvent('config.router_created', 'info', { routerId: createdRouter.id, name: createdRouter.name }, { routerId: createdRouter.id, log: req.log });
     audit(req, 'router:create', 'success', { id: createdRouter.id });
+    if (createdRouter.securityEnabled === true) audit(req, 'security:enable', 'success', { id: createdRouter.id });
     const warnings = await unknownModelWarnings(createdRouter.models ?? []);
     return reply.status(201).send({
       ...createdRouter,
       ...(warnings ? { warnings } : {}),
       kind,
       optimizersEnabled: createdRouter.optimizersEnabled === true,
+      securityEnabled: createdRouter.securityEnabled === true,
       ...(kind === 'orchestrator' ? { candidates: resolveCandidatesForResponse(candidates, finalRouters) } : {}),
       ...(rawToken !== undefined ? { token: rawToken } : {}),
     });
@@ -1990,6 +2007,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       pii?: PiiConfig | null;
       optimizers?: OptimizerConfig | null;
       optimizersEnabled?: boolean;
+      securityEnabled?: boolean;
+      confirmDisableSecurity?: boolean;
       compactor?: CompactorConfig | null;
       rewrite?: RewriteConfig | null;
       callConfig?: CallConfig | null;
@@ -2036,6 +2055,13 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // Changing the optimizers pipeline (set or clear) is a privileged sub-operation.
     if (req.body.optimizers !== undefined && !requirePerm(req, 'optimizers:manage', reply)) return;
     // The optimizers switch (ROUT-923): a boolean, changed with the optimizers permission.
+    // The security switch (ROUT-924): a boolean; turning it off is confirmed in PUT (see below).
+    if (req.body.securityEnabled !== undefined && typeof req.body.securityEnabled !== 'boolean') {
+      return reply.status(400).send({ error: 'validation_failed', message: 'Invalid securityEnabled', fields: [{ path: 'securityEnabled', message: 'expected a boolean' }] });
+    }
+    if (req.body.confirmDisableSecurity !== undefined && typeof req.body.confirmDisableSecurity !== 'boolean') {
+      return reply.status(400).send({ error: 'validation_failed', message: 'Invalid confirmDisableSecurity', fields: [{ path: 'confirmDisableSecurity', message: 'expected a boolean' }] });
+    }
     if (req.body.optimizersEnabled !== undefined && typeof req.body.optimizersEnabled !== 'boolean') {
       return reply.status(400).send({ error: 'validation_failed', message: 'Invalid optimizersEnabled', fields: [{ path: 'optimizersEnabled', message: 'expected a boolean' }] });
     }
@@ -2112,9 +2138,22 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // hold, so a concurrent write can never be missed or silently lost (B2/EC4).
     let updated!: RouterConfig;
     let traceCaptureChange: boolean | undefined;
+    let securityChange: boolean | undefined;
     const finalRouters = await updateConfig('routers', (routers) => {
       const index = routers.findIndex(p => p.id === req.params.id);
       if (index === -1) throw new ConfigUpdateAbort(404, { error: 'Not found' });
+      // Security switch (ROUT-924): turning it off from on needs confirmation; checked here, inside the
+      // lock and before any write, so a refused request leaves the stored router untouched.
+      const securityWasOn = routers[index]!.securityEnabled === true;
+      const securityNowOn = req.body.securityEnabled ?? securityWasOn;
+      if (securityWasOn && !securityNowOn && req.body.confirmDisableSecurity !== true) {
+        throw new ConfigUpdateAbort(422, {
+          error: 'security_disable_unconfirmed',
+          message: SECURITY_OFF_MSG,
+          fields: [{ path: 'securityEnabled', message: SECURITY_OFF_MSG }],
+        });
+      }
+      securityChange = securityWasOn === securityNowOn ? undefined : securityNowOn;
       // Omitted name/models = keep the stored ones (merge, never wipe).
       const trimmedName = req.body.name?.trim() ?? routers[index]!.name;
       const bodyModels = req.body.models ?? routers[index]!.models ?? [];
@@ -2268,6 +2307,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         ...piiUpdate,
         ...optimizersUpdate,
         ...(req.body.optimizersEnabled !== undefined ? { optimizersEnabled: req.body.optimizersEnabled } : {}),
+      ...(req.body.securityEnabled !== undefined ? { securityEnabled: req.body.securityEnabled } : {}),
         ...(compactorNext ? { compactor: compactorNext } : {}),
         ...(rewriteNext ? { rewrite: rewriteNext } : {}),
         ...(nextCallConfig ? { callConfig: nextCallConfig } : {}),
@@ -2284,6 +2324,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     });
     audit(req, 'router:update', 'success', { id: req.params.id });
     if (traceCaptureChange !== undefined) audit(req, traceCaptureChange ? 'trace:capture-enable' : 'trace:capture-disable', 'success', { id: req.params.id, kind: updated.kind ?? 'router' });
+    if (securityChange !== undefined) audit(req, securityChange ? 'security:enable' : 'security:disable', 'success', { id: req.params.id });
     const warnings = await unknownModelWarnings(updated.models ?? []);
     return reply.send({ ...(await toRouterResponse(updated, finalRouters)), ...(warnings ? { warnings } : {}) });
   });
@@ -2326,7 +2367,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       return next;
     });
     audit(req, 'router:update', 'success', { id: req.params.id });
-    return reply.send({ ...updated, tokens: updated.tokens?.map(t => ({ ...t, token: undefined })) || [] });
+    return reply.send({ ...updated, securityEnabled: updated.securityEnabled === true, tokens: updated.tokens?.map(t => ({ ...t, token: undefined })) || [] });
   });
 
   fastify.delete<{ Params: { id: string } }>('/api/routers/:id', async (req, reply) => {
@@ -2456,16 +2497,23 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       } else {
         router = assign === null ? { ...rest, securityProfileId: null } : rest;
       }
+      // A security choice previewed here is shown as it would run with the switch on (ROUT-924).
+      router = { ...router, securityEnabled: true };
     }
     const [profile, effective] = await Promise.all([resolveSecurityProfile(router), applyProfiles(router)]);
-    const pipeline: { kind: 'profile' | 'custom' | 'none'; profileId?: string; label: string } =
-      router.securityProfileId === null ? { kind: 'none', label: 'None' }
+    const pipeline: { kind: 'disabled' | 'profile' | 'custom' | 'none'; profileId?: string; label: string } =
+      router.securityEnabled !== true ? { kind: 'disabled', label: 'Disabled' }
+      : router.securityProfileId === null ? { kind: 'none', label: 'None' }
         : profile && profile.id !== CUSTOM_PROFILE_ID ? { kind: 'profile', profileId: profile.id, label: profile.label }
           : { kind: 'custom', label: 'Custom' };
+    // What would act on a request: counts for the confirmation before switching security off (ROUT-924).
+    const activeRules = (effective.guardrails?.rules ?? []).filter(r => r.enabled !== false).length + (effective.guardrails?.detectInjection === true ? 1 : 0);
+    const activePii = (effective.pii?.policies ?? []).filter(p => p.enabled !== false).length;
     return reply.send({
       pipeline,
       guardrails: effective.guardrails ?? { rules: [] },
       pii: effective.pii ?? { policies: [] },
+      active: { rules: activeRules, piiPolicies: activePii },
     });
   });
 

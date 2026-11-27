@@ -599,6 +599,10 @@ export const updateRouter = (id: string, data: {
   optimizers?: OptimizerConfig | null;
   /** The optimizers switch (ROUT-923): only `true` runs the pipeline. Needs optimizers:manage. */
   optimizersEnabled?: boolean;
+  /** Security switch (ROUT-924): only `true` runs guardrails and PII. */
+  securityEnabled?: boolean;
+  /** Required with `securityEnabled: false` when security is on: the service refuses the switch-off otherwise (422). */
+  confirmDisableSecurity?: boolean;
   compactor?: CompactorConfig | null;
   rewrite?: RewriteConfig | null;
   notifications?: { channels: string[] } | null;
@@ -1532,9 +1536,11 @@ export const previewOptimizers = (body: {
 
 /** Guardrails and PII policies a request on the router would run, as the service resolves them. */
 export interface SecurityPreviewResult {
-  pipeline: { kind: 'profile' | 'custom' | 'none'; profileId?: string; label: string };
+  pipeline: { kind: 'disabled' | 'profile' | 'custom' | 'none'; profileId?: string; label: string };
   guardrails: GuardrailConfig;
   pii: PiiConfig;
+  /** What acts on a request: enabled rules (injection detection counts as one) and enabled PII policies. */
+  active: { rules: number; piiPolicies: number };
 }
 
 /** Omit `security` for what the router runs now; pass a not yet saved choice to preview it. */

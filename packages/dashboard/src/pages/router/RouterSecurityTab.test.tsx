@@ -11,6 +11,13 @@ vi.mock('../../AuthContext', () => ({
   useAuth: () => ({ can: (p: string) => (p === 'router:write' ? mockCanWrite : true) }),
 }));
 
+// ponytail: useBlocker requires a data router; mock the hook so MemoryRouter works
+const mockUseUnsavedChanges = vi.fn((_dirty: boolean) => ({ isBlocked: false, proceed: vi.fn(), reset: vi.fn() }));
+vi.mock('../../hooks/useUnsavedChanges', () => ({
+  useUnsavedChanges: (dirty: boolean) => mockUseUnsavedChanges(dirty),
+  UnsavedChangesModal: () => null,
+}));
+
 vi.mock('../../api', () => ({
   getModels: vi.fn(),
   updateRouter: vi.fn(),
@@ -134,6 +141,7 @@ const mockRouter = {
   id: 'proj-1',
   name: 'Test',
   models: [],
+  securityEnabled: true,
   guardrails: { rules: [] },
   pii: { policies: [] },
 };
@@ -143,6 +151,7 @@ const mockRouterWithResponseBlock = {
   id: 'proj-2',
   name: 'TestBlock',
   models: [],
+  securityEnabled: true,
   guardrails: {
     rules: [
       { type: 'moderation' as const, target: 'response' as const, block: true, config: { modelId: 'openai/gpt-4o', threshold: 0.5 } },
@@ -1247,7 +1256,7 @@ describe('RouterSecurityTab — successful save shows saved state', () => {
 
 describe('RouterSecurityTab — router without guardrails or pii keys', () => {
   it('renders without error when router has no guardrails key', async () => {
-    renderTab({ id: 'proj-x', name: 'NoPii', models: [] });
+    renderTab({ id: 'proj-x', name: 'NoPii', models: [], securityEnabled: true });
     // if(g) is false → no rules set → the add picker should still render
     await waitFor(() =>
       screen.getByTestId('searchable-Add a security policy...')
@@ -1257,7 +1266,7 @@ describe('RouterSecurityTab — router without guardrails or pii keys', () => {
   });
 
   it('renders without error when router has no pii key', async () => {
-    renderTab({ id: 'proj-y', name: 'NoGuard', models: [], guardrails: { rules: [] } });
+    renderTab({ id: 'proj-y', name: 'NoGuard', models: [], securityEnabled: true, guardrails: { rules: [] } });
     // if(p) is false → piiPolicies stays [] → shows "No PII policies configured."
     await waitFor(() =>
       expect(screen.queryByText('No PII policies configured.')).not.toBeNull()
@@ -1266,7 +1275,7 @@ describe('RouterSecurityTab — router without guardrails or pii keys', () => {
 
   it('handles pii with null policies array via ?? fallback', async () => {
     // p.policies ?? [] fires when policies is null/undefined
-    renderTab({ id: 'proj-z', name: 'NullPolicies', models: [], guardrails: { rules: [] }, pii: {} });
+    renderTab({ id: 'proj-z', name: 'NullPolicies', models: [], securityEnabled: true, guardrails: { rules: [] }, pii: {} });
     await waitFor(() =>
       expect(screen.queryByText('No PII policies configured.')).not.toBeNull()
     );
@@ -1274,7 +1283,7 @@ describe('RouterSecurityTab — router without guardrails or pii keys', () => {
 
   it('handles guardrails with no rules key via g.rules ?? [] fallback', async () => {
     // g.rules is undefined → g.rules ?? [] fires
-    renderTab({ id: 'proj-w', name: 'NoRules', models: [], guardrails: {} });
+    renderTab({ id: 'proj-w', name: 'NoRules', models: [], securityEnabled: true, guardrails: {} });
     await waitFor(() =>
       screen.getByTestId('searchable-Add a security policy...')
     );
@@ -2419,5 +2428,93 @@ describe('RouterSecurityTab — without router:write', () => {
     expect(screen.getByRole('button', { name: /^Profile$/ })).toBeDisabled();
     expect(screen.getByRole('button', { name: /^Custom$/ })).toBeDisabled();
     expect(screen.queryByRole('button', { name: /^Save/ })).not.toBeInTheDocument();
+  });
+});
+
+// ROUT-924: the security switch at the head of the tab. Off hides the body; turning it off is confirmed
+// with what it stops; turning it on writes the flag last; a refused or failed write changes nothing saved.
+describe('RouterSecurityTab — security switch (ROUT-924)', () => {
+  const onRouter = { id: 'proj-s', name: 'Sec', models: [], securityEnabled: true, guardrails: { rules: [] }, pii: { policies: [] } };
+  const offRouter = { ...onRouter, securityEnabled: false };
+  const sw = () => screen.getByRole('switch', { name: 'Enable security' });
+  const saveButton = () => screen.queryByRole('button', { name: 'Save Security Settings' });
+  const stopsPreview = { pipeline: { kind: 'custom', label: 'Custom' }, guardrails: { rules: [] }, pii: { policies: [] }, active: { rules: 2, piiPolicies: 1 } };
+
+  it('shows the switch on, with the body', () => {
+    renderTab(onRouter);
+    expect(sw()).toBeChecked();
+    expect(screen.getByRole('button', { name: 'Custom' })).toBeInTheDocument();
+  });
+
+  it('off: the body is not shown and the off note explains it', () => {
+    renderTab(offRouter);
+    expect(sw()).not.toBeChecked();
+    expect(screen.queryByRole('button', { name: 'Custom' })).toBeNull();
+    expect(screen.getByText(/Off: no guardrail or PII check runs/)).toBeInTheDocument();
+  });
+
+  it('without router:write the switch is visible and disabled', () => {
+    mockCanWrite = false;
+    renderTab(offRouter);
+    expect(sw()).toBeDisabled();
+  });
+
+  it('turning off asks first, with what it stops; confirming saves only the flag and the confirmation', async () => {
+    mockPreviewSecurity.mockResolvedValueOnce(stopsPreview);
+    mockUpdateRouter.mockResolvedValueOnce({ ...onRouter, securityEnabled: false });
+    renderTab(onRouter);
+    await userEvent.click(sw());
+    await userEvent.click(saveButton()!);
+    expect(mockPreviewSecurity).toHaveBeenCalledWith({ routerId: 'proj-s' });
+    await waitFor(() => expect(screen.getByText('Rules: 2 · PII policies: 1')).toBeInTheDocument());
+    expect(mockUpdateRouter).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: 'Turn security off' }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledTimes(1));
+    expect(mockUpdateRouter).toHaveBeenCalledWith('proj-s', { name: 'Sec', models: [], securityEnabled: false, confirmDisableSecurity: true });
+  });
+
+  it('cancelling the confirmation writes nothing and leaves the switch off, unsaved', async () => {
+    mockPreviewSecurity.mockResolvedValueOnce(stopsPreview);
+    renderTab(onRouter);
+    await userEvent.click(sw());
+    await userEvent.click(saveButton()!);
+    await userEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
+    expect(mockUpdateRouter).not.toHaveBeenCalled();
+    expect(sw()).not.toBeChecked();
+  });
+
+  it('when the count cannot be read, the confirmation still asks, with the generic text', async () => {
+    mockPreviewSecurity.mockRejectedValueOnce(new Error('down'));
+    renderTab(onRouter);
+    await userEvent.click(sw());
+    await userEvent.click(saveButton()!);
+    expect(await screen.findByText('Could not count what would stop. Requests are sent without guardrails and PII checks.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Turn security off' })).toBeInTheDocument();
+  });
+
+  it('turning on writes the content first and the flag last', async () => {
+    const saved = { ...offRouter, guardrails: { rules: [] }, pii: { policies: [] } };
+    mockUpdateRouter.mockResolvedValue(saved);
+    renderTab(offRouter);
+    await userEvent.click(sw());
+    await userEvent.click(saveButton()!);
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledTimes(2));
+    const [first, second] = mockUpdateRouter.mock.calls;
+    expect(first![1]).toHaveProperty('guardrails');
+    expect(first![1]).not.toHaveProperty('securityEnabled');
+    expect(second![1]).toEqual({ name: 'Sec', models: [], securityEnabled: true });
+    expect(mockPreviewSecurity).not.toHaveBeenCalled();
+  });
+
+  it('a failed flag write shows the error, keeps the switch on as unsaved, and Save stays available', async () => {
+    mockUpdateRouter
+      .mockResolvedValueOnce({ ...offRouter })
+      .mockRejectedValueOnce(new Error('disk full'));
+    renderTab(offRouter);
+    await userEvent.click(sw());
+    await userEvent.click(saveButton()!);
+    expect(await screen.findByText('disk full')).toBeInTheDocument();
+    expect(sw()).toBeChecked();
+    expect(saveButton()).not.toBeNull();
   });
 });

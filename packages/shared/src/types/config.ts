@@ -1488,6 +1488,12 @@ export interface RouterConfig {
    * absent = custom (`guardrails`/`pii`), id = profile, `null` = no profile (no guardrail, no PII policy).
    */
   securityProfileId?: string | null;
+  /**
+   * Security switch (ROUT-924). Only `true` runs guardrails and PII on the router; absent or `false` = off,
+   * the saved guardrails/PII configuration is kept untouched. Off for every new router; the one-time
+   * migration sets `true` only where the security config has effect today.
+   */
+  securityEnabled?: boolean;
   /** @deprecated renamed to routingProfileId; migrated at startup. */
   profileId?: string;
   /**

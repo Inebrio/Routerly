@@ -2248,6 +2248,15 @@
         "assignFailed": "Nu s-a putut atribui profilul de securitate",
         "saveFailed": "Eroare la salvarea setărilor de securitate",
         "noProfileAvailable": "Niciun profil de securitate disponibil. Crea-l din pagina Profile."
+      },
+      "enable": "Activează securitatea",
+      "offHint": "Oprit: nu rulează nicio verificare guardrail sau PII, cererile sunt trimise neschimbate. Regulile, politicile PII și profilul salvate se păstrează; pornește securitatea ca să le rulezi din nou.",
+      "confirmOff": {
+        "message": "Oprirea securității oprește verificările guardrail și PII de pe acest router. Cererile sunt trimise fără ele.",
+        "counts": "Reguli: {{rules}} · politici PII: {{pii}}",
+        "profile": "Profil: {{profile}}",
+        "fallback": "Nu s-a putut număra ce s-ar opri. Cererile sunt trimise fără verificări guardrail și PII.",
+        "confirm": "Oprește securitatea"
       }
     },
     "profileDraft": {

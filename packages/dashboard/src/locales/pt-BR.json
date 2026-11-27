@@ -2248,6 +2248,15 @@
         "assignFailed": "Falha ao atribuir perfil de segurança",
         "saveFailed": "Erro ao salvar configurações de segurança",
         "noProfileAvailable": "Nenhum perfil de segurança disponível. Crie um na página Perfis."
+      },
+      "enable": "Ativar segurança",
+      "offHint": "Desligada: nenhuma verificação de guardrail ou PII é executada, as solicitações seguem como estão. As regras, políticas de PII e o perfil salvos são mantidos; ligue a segurança para executá-los novamente.",
+      "confirmOff": {
+        "message": "Desligar a segurança interrompe as verificações de guardrail e PII deste roteador. As solicitações são enviadas sem elas.",
+        "counts": "Regras: {{rules}} · políticas de PII: {{pii}}",
+        "profile": "Perfil: {{profile}}",
+        "fallback": "Não foi possível contar o que seria interrompido. As solicitações são enviadas sem verificações de guardrail e PII.",
+        "confirm": "Desligar segurança"
       }
     },
     "profileDraft": {

@@ -2248,6 +2248,15 @@
         "assignFailed": "Assegnazione del profilo di sicurezza non riuscita",
         "saveFailed": "Errore durante il salvataggio delle impostazioni di sicurezza",
         "noProfileAvailable": "Nessun profilo di sicurezza disponibile. Creane uno nella pagina Profili."
+      },
+      "enable": "Abilita sicurezza",
+      "offHint": "Spento: nessun controllo di guardrail o PII viene eseguito, le richieste partono così come sono. Regole, policy PII e profilo salvati restano; accendi la sicurezza per eseguirli di nuovo.",
+      "confirmOff": {
+        "message": "Spegnere la sicurezza ferma i controlli di guardrail e PII su questo router. Le richieste partono senza di essi.",
+        "counts": "Regole: {{rules}} · policy PII: {{pii}}",
+        "profile": "Profilo: {{profile}}",
+        "fallback": "Impossibile contare cosa si fermerebbe. Le richieste partono senza controlli di guardrail e PII.",
+        "confirm": "Spegni la sicurezza"
       }
     },
     "profileDraft": {

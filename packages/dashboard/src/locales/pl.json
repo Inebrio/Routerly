@@ -2248,6 +2248,15 @@
         "assignFailed": "Nie udało się przypisać profilu bezpieczeństwa",
         "saveFailed": "Błąd podczas zapisywania ustawień bezpieczeństwa",
         "noProfileAvailable": "Brak dostępnego profilu bezpieczeństwa. Utwórz jeden ze strony Profili."
+      },
+      "enable": "Włącz bezpieczeństwo",
+      "offHint": "Wyłączone: nie działa żadna kontrola guardrail ani PII, żądania są wysyłane bez zmian. Zapisane reguły, polityki PII i profil zostają zachowane; włącz bezpieczeństwo, aby znów je uruchomić.",
+      "confirmOff": {
+        "message": "Wyłączenie bezpieczeństwa zatrzyma kontrole guardrail i PII na tym routerze. Żądania będą wysyłane bez nich.",
+        "counts": "Reguły: {{rules}} · polityki PII: {{pii}}",
+        "profile": "Profil: {{profile}}",
+        "fallback": "Nie udało się policzyć, co zostanie zatrzymane. Żądania są wysyłane bez kontroli guardrail i PII.",
+        "confirm": "Wyłącz bezpieczeństwo"
       }
     },
     "profileDraft": {

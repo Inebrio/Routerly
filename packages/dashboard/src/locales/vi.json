@@ -2248,6 +2248,15 @@
         "assignFailed": "Không thể gán hồ sơ bảo mật",
         "saveFailed": "Lỗi khi lưu cài đặt bảo mật",
         "noProfileAvailable": "Không có hồ sơ bảo mật nào có sẵn. Tạo một từ trang Hồ sơ."
+      },
+      "enable": "Bật bảo mật",
+      "offHint": "Tắt: không có kiểm tra guardrail hoặc PII nào chạy, yêu cầu được gửi nguyên trạng. Quy tắc, chính sách PII và hồ sơ đã lưu được giữ lại; bật bảo mật để chạy lại.",
+      "confirmOff": {
+        "message": "Tắt bảo mật sẽ dừng kiểm tra guardrail và PII trên bộ định tuyến này. Yêu cầu sẽ được gửi mà không có chúng.",
+        "counts": "Quy tắc: {{rules}} · chính sách PII: {{pii}}",
+        "profile": "Hồ sơ: {{profile}}",
+        "fallback": "Không thể đếm những gì sẽ dừng. Yêu cầu sẽ được gửi mà không có kiểm tra guardrail và PII.",
+        "confirm": "Tắt bảo mật"
       }
     },
     "profileDraft": {

@@ -19,6 +19,7 @@ import { initConfigDirs, readConfig, writeConfig, effectivePort } from './module
 import { migrateRolePermissions } from './modules/config/migrate-role-permissions.js';
 import { runOnce } from './modules/config/run-once.js';
 import { migrateOptimizersEnabled } from './modules/routing/profiles/migrate-optimizers-enabled.js';
+import { migrateSecurityEnabled } from './modules/routing/profiles/migrate-security-enabled.js';
 import { migrateRouterStorage, migrateUsageToNdjson, reenableModules } from './modules/config/migrate.js';
 import { secureUsageFile } from './modules/config/usageNdjson.js';
 import { enforceStartupGuard } from './modules/config/permission-guard.js';
@@ -249,6 +250,13 @@ export async function startServer() {
   await runOnce('optimizers-enabled-rout-923', async () => {
     const n = await migrateOptimizersEnabled();
     if (n > 0) console.log(`[startup] optimizers: ${n} router(s) with optimizers running today switched on (routers.json backed up)`);
+  });
+
+  // ROUT-924: the security switch, same rules as the optimizers switch above (runOnce, backup, boot stops on failure).
+  await runOnce('security-enabled-rout-924', async () => {
+    const { changed, inlineOnly } = await migrateSecurityEnabled();
+    if (changed > 0) console.log(`[startup] security: ${changed} router(s) with guardrails or PII running today switched on (routers.json backed up)`);
+    if (inlineOnly.length > 0) console.log(`[startup] security: router(s) without a security profile, inline guardrails/PII no longer applied on passthrough and orchestrator candidates: ${inlineOnly.join(', ')}`);
   });
 
   if (isMcpStdio()) return;
