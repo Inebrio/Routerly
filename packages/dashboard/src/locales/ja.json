@@ -490,7 +490,7 @@
     "mcpClientGuide": {
       "clientAriaLabel": "MCPクライアント",
       "hints": {
-        "claudeCode": "どこでも1回実行します。Claude Codeはサーバーを<code>~/.claude.json</code>に保存します。",
+        "claudeCode": "どこでも1回実行します。Claude codeはサーバーを<code>~/.claude.json</code>に保存します。",
         "claudeDesktop": "これを<code>~/Library/Application Support/Claude/claude_desktop_config.json</code>に入れてください(Windowsでは<code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)。その後アプリを再起動します。CLIを起動するため、<code>routerly</code>がPATHにある必要があります。",
         "codex": "これを<code>~/.codex/config.toml</code>に入れてください。Codexは環境からトークンを読み込むため、Codexを起動するシェルでそれをエクスポートしてください。",
         "opencode": "これを<code>~/.config/opencode/opencode.json</code>に入れてください。",
@@ -1184,9 +1184,9 @@
         "systemShutdown": "システム – シャットダウン",
         "systemUpdateAvailable": "システム – 更新利用可能",
         "systemPermissionsUnsafe": "システム – 安全でないファイル権限",
-        "quotaThresholdReached": "Budget – Model Quota Near Limit",
-        "quotaExhausted": "Budget – Model Quota Exhausted",
-        "quotaReset": "Budget – Model Quota Reset"
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset"
       },
       "removeChannelTooltip": "チャネルを削除",
       "removeChannelConfirm": "チャネルを削除しますか?",
@@ -1874,13 +1874,13 @@
       },
       "connect": {
         "heading": "接続方法",
-        "intro": "任意のOpenAIまたはAnthropicSDKをRouterlyにポイントし、<tokenLink>ルーター トークン</tokenLink>をAPIキーとして使用します。下記の<code>{{token}}</code>をあなたのトークンに置き換えてください。モデル<code>{{model}}</code>はRouterlyに選択を渡します。<modelsLink>Models</modelsLink>の任意のモデルIDも機能します。",
+        "intro": "任意のOpenAIまたはAnthropicSDKをRouterlyにポイントし、<tokenLink>ルーター トークン</tokenLink>をAPIキーとして使用します。下記の<code>{{token}}</code>をあなたのトークンに置き換えてください。モデル<code>{{model}}</code>はRouterlyに選択を渡します。<modelsLink>models</modelsLink>の任意のモデルIDも機能します。",
         "openaiSdk": "OpenAI SDK",
         "openaiBaseUrlHint": "ベースURL <code>{{baseUrl}}</code>、同じものは任意の\"OpenAI互換\"プロバイダーフィールドが取ります。",
         "anthropicSdk": "Anthropic SDK",
         "anthropicBaseUrlHint": "ベースURL <code>{{baseUrl}}</code>、<code>/v1</code>なし: SDKはそれを追加します。",
         "curl": "curl",
-        "curlHint": "何もインストールせずに配線をチェックしてから、<usageLink>Usage</usageLink>で呼び出しを探します。",
+        "curlHint": "何もインストールせずに配線をチェックしてから、<usageLink>usage</usageLink>で呼び出しを探します。",
         "passthrough": {
           "heading": "接続方法",
           "intro": "Passthroughは変更なくすべてのリクエストを転送します — <strong>独自の</strong>アップストリームプロバイダーキーをAPIキーとして使用し、Routerlyトークンは決して使用しないでください。Routerlyはこのルーターの認証情報を保存または発行しません。クライアントが送信するものはすべてプロバイダーに直接送られます。",
@@ -2633,7 +2633,7 @@
       "import": {
         "importTitle": "Import into {{label}}",
         "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to Connections",
+        "backToConnections": "Back to connections",
         "selected": "{{count}} selected",
         "importSelected": "Import selected",
         "clearSelection": "Clear",
@@ -4028,7 +4028,7 @@
     },
     "examples": {
       "title": "コード例",
-      "description": "そのまま貼り付けできる言語別のコードです。エンドポイントとモデルは既に入力されています。token をお使いの Router で作成したものに置き換えてください。",
+      "description": "そのまま貼り付けできる言語別のコードです。エンドポイントとモデルは既に入力されています。token をお使いの router で作成したものに置き換えてください。",
       "router": "Router",
       "noRouter": "Routerが選択されていません",
       "language": "言語",
@@ -4039,7 +4039,7 @@
         "tools": "ツール"
       },
       "tokenLink": "{{name}} の token を作成または表示",
-      "routersLink": "token を作成する Router を選択してください"
+      "routersLink": "token を作成する router を選択してください"
     }
   },
   "callConfig": {
@@ -4244,7 +4244,7 @@
       "inherited": "接続から継承: {{value}}",
       "inheritedNone": "接続で宣言されていません（不明）",
       "ownHint": "ここで値を宣言すると、このモデルの接続設定を上書きします。",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -4339,11 +4339,11 @@
     "effects": {
       "title": "Effect on routers",
       "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "none": "No router has privacy requirements yet. Set them in the router's routing tab.",
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
-      "open": "Open Routing tab",
+      "open": "Open routing tab",
       "loadFailed": "Could not load the effect on routers."
     }
   },
@@ -4583,7 +4583,7 @@
       "back": "ゲートウェイに戻る",
       "newTitle": "シークレットを追加",
       "newSubtitle": "ゲートウェイ「{{name}}」のMCPクライアント用の認証情報。",
-      "namePlaceholder": "例: Anna の Claude Desktop",
+      "namePlaceholder": "例: Anna の Claude desktop",
       "nameHint": "呼び出しログでクライアントを識別するための名前です。重複しても構いません。",
       "expiryHint": "無期限のシークレットにするには空のままにしてください。",
       "narrow": "このシークレットを特定のツールに限定する",
@@ -4604,7 +4604,7 @@
       "desc": "MCPクライアントをエンドポイントに向け、Authorizationヘッダーでシークレットを送信してください。まずはサンプルサーバーで試してください（ガイドを参照）。",
       "endpoint": "エンドポイント",
       "config": "クライアント設定",
-      "configHint": "ヘッダー付きのリモートサーバーを指定するクライアント向け（Cursor、Claude Desktop を mcp-remote 経由で使用する場合など）。",
+      "configHint": "ヘッダー付きのリモートサーバーを指定するクライアント向け（Cursor、Claude desktop を mcp-remote 経由で使用する場合など）。",
       "curl": "curlでの簡単なテスト",
       "placeholder": "<あなたのシークレット>"
     },

@@ -188,7 +188,7 @@
         "loadFailed": "ఐచ్ఛిక ఆధారాన్ని ఇన్స్టాల్ చేశారు, కానీ దాని స్థానిక లైబ్రరీ సర్వీస్ హోస్ట్‌పై లోడ్ చేయడానికి సాధ్యంకాకపోవచ్చు (ఉదాహరణకు, అల్పైన్ ఇమేజ్‌పై glibc-మాత్రమే బైనరీ). ఈ దశ ఈ హోస్ట్‌లో అందుబాటులో లేదు."
       },
       "checkpointAria": "LLMLingua-2 చెక్‌పాయింట్",
-      "checkpointsNote": "సర్వీస్ హోస్ట్‌లో చెక్‌పాయింట్లు. ఇవి పంచుతారు: ప్రతి Router ఒకటి ఎంచుకున్నప్పుడు అదే డౌన్లోడ్ ఉపయోగిస్తారు.",
+      "checkpointsNote": "సర్వీస్ హోస్ట్‌లో చెక్‌పాయింట్లు. ఇవి పంచుతారు: ప్రతి router ఒకటి ఎంచుకున్నప్పుడు అదే డౌన్లోడ్ ఉపయోగిస్తారు.",
       "defaultBadge": "డిఫాల్ట్",
       "download": "డౌన్లోడ్",
       "downloadingLabel": "{{label}} డౌన్లోడ్ చేస్తున్నారు",
@@ -683,7 +683,7 @@
         "default": {
           "label": "Default",
           "description": "పాలసీ స్కోర్లు యొక్క వెయిటెడ్ సగటు, ఉత్తమ స్కోరు మొదట.",
-          "orchestratorDescription": "పాలసీ నాణ్యత స్కోర్లు ఆధారంగా అభ్యర్థి Routerలను ఆర్డర్ చేస్తుంది."
+          "orchestratorDescription": "పాలసీ నాణ్యత స్కోర్లు ఆధారంగా అభ్యర్థి routerలను ఆర్డర్ చేస్తుంది."
         },
         "decision-model": {
           "label": "నిర్ణయ మోడల్",
@@ -1153,7 +1153,7 @@
         },
         "teams": {
           "label": "Microsoft Teams",
-          "description": "టీమ్‌లు అంతర్గత Webhook"
+          "description": "టీమ్‌లు అంతర్గత webhook"
         },
         "pagerduty": {
           "label": "PagerDuty",
@@ -1184,9 +1184,9 @@
         "systemShutdown": "సిస్టమ్ – నిష్క్రియం చేసారు",
         "systemUpdateAvailable": "సిస్టమ్ – నవీకరణ అందుబాటులో ఉంది",
         "systemPermissionsUnsafe": "సిస్టమ్ – సురక్షితం కాని ఫైల్ అనుమతులు",
-        "quotaThresholdReached": "Budget – Model Quota Near Limit",
-        "quotaExhausted": "Budget – Model Quota Exhausted",
-        "quotaReset": "Budget – Model Quota Reset"
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset"
       },
       "removeChannelTooltip": "సరిభాగం తీసివేయండి",
       "removeChannelConfirm": "సరిభాగం తీసివేయండి?",
@@ -2633,7 +2633,7 @@
       "import": {
         "importTitle": "Import into {{label}}",
         "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to Connections",
+        "backToConnections": "Back to connections",
         "selected": "{{count}} selected",
         "importSelected": "Import selected",
         "clearSelection": "Clear",
@@ -3012,7 +3012,7 @@
         "ok": "పనిచేసింది ({{ms}} ms)",
         "code": {
           "model_not_offered": "ప్రొవైడర్ అందించలేదు",
-          "not_chat_model": "ఇది Chat మోడల్ కాదు: ఇది ఇతర API ద్వారా మాత్రమే పనిచేస్తుంది",
+          "not_chat_model": "ఇది chat మోడల్ కాదు: ఇది ఇతర API ద్వారా మాత్రమే పనిచేస్తుంది",
           "requires_audio": "ఆడియో ఇన్‌పుట్ లేదా ఔట్‌పుట్ అవసరం",
           "unsupported_parameter": "ఈ మోడల్ అభ్యర్థన పరామితిని అంగీకరించదు",
           "auth_failed": "ప్రొవైడర్ కీని తిరస్కరించింది",
@@ -3026,9 +3026,9 @@
         "test": "పరీక్షించండి",
         "testDone": "పరీక్ష ముగిసింది: {{ok}} పనిచేసినవి, {{failed}} విఫలమైనవి, {{skipped}} పరీక్షించలేనివి.",
         "verify": "అనుకూలత తనిఖీ చేయండి",
-        "verifyConfirm": "అనుకూలత తనిఖీ {{count}} Chat మోడళ్లకు ప్రతి ఒక్కదానికి పలు అభ్యర్థనలు పంపి టోకెన్లు ఉపయోగిస్తుంది. కొనసాగవచ్చా?",
+        "verifyConfirm": "అనుకూలత తనిఖీ {{count}} chat మోడళ్లకు ప్రతి ఒక్కదానికి పలు అభ్యర్థనలు పంపి టోకెన్లు ఉపయోగిస్తుంది. కొనసాగవచ్చా?",
         "verifyDone": "అనుకూలత తనిఖీ ముగిసింది: {{ok}} విజయవంతం, {{failed}} విఫలమయ్యాయి.",
-        "verifyNone": "అనుకూలత తనిఖీ కేవలం Chat మోడల్స్‌పై నడుస్తుంది: ఎటువంటి ఎంపిక లేదు.",
+        "verifyNone": "అనుకూలత తనిఖీ కేవలం chat మోడల్స్‌పై నడుస్తుంది: ఎటువంటి ఎంపిక లేదు.",
         "removeConfirm": "ఎంపిక చేసిన {{count}} మోడళ్లను తొలగించాలా? వాటిని ఉపయోగించే రౌటర్లు అవి కోల్పోతాయి.",
         "testMarked": "పరీక్ష ద్వారా నిలిపివేయబడినవి: {{count}}.",
         "testEndpoint": "{{connection}} లోని అన్ని మోడల్స్ 404 ఇస్తున్నాయి: కనెక్షన్ endpoint ను తనిఖీ చేయండి."
@@ -3894,7 +3894,7 @@
       },
       "editProfileTitle": "సవరించండు {{label}}",
       "builtinHint": "నిర్మితం-ఇన్ ప్రొఫైల్‌లు సవరించలేవు. కస్టమ్‌కు నకలు చేయండు.",
-      "assignHint": "ఈ ప్రొఫైల్‌ను ఎన్ని Routerలకు అయినా కేటాయించవచ్చు.",
+      "assignHint": "ఈ ప్రొఫైల్‌ను ఎన్ని routerలకు అయినా కేటాయించవచ్చు.",
       "noPermission": "మీకు ప్రొఫైల్‌లను చూడటానికి అనుమతి లేదు.",
       "label": "లేబుల్",
       "optimizers": "ఆప్టిమైజర్‌లు",
@@ -3905,7 +3905,7 @@
       "copySuffix": "{{label}} నకలు",
       "labelPlaceholders": {
         "routing": "ఉదాహరణకు నా సమూహం రూటింగ్",
-        "optimizer": "ఉదాహరణకు నా ప్రాంప్ట్ Trimmer",
+        "optimizer": "ఉదాహరణకు నా ప్రాంప్ట్ trimmer",
         "security": "ఉదాహరణకు నా కఠిన గార్డ్‌రెయిల్‌లు"
       },
       "errors": {
@@ -4028,9 +4028,9 @@
     },
     "examples": {
       "title": "కోడ్ ఉదాహరణలు",
-      "description": "మీ భాష కోసం పేస్ట్-రెడీ కోడ్. ఎండ్‌పాయింట్ మరియు మోడల్ ముందే నింపబడ్డాయి; token ను మీ Router నుండి తీసుకున్న ఒకటి తో మార్చండి.",
+      "description": "మీ భాష కోసం పేస్ట్-రెడీ కోడ్. ఎండ్‌పాయింట్ మరియు మోడల్ ముందే నింపబడ్డాయి; token ను మీ router నుండి తీసుకున్న ఒకటి తో మార్చండి.",
       "router": "Router",
-      "noRouter": "ఏ Router ఎంపిక చేయబడలేదు",
+      "noRouter": "ఏ router ఎంపిక చేయబడలేదు",
       "language": "భాష",
       "variant": "కాల్ రకం",
       "variants": {
@@ -4039,7 +4039,7 @@
         "tools": "సాధనాలు"
       },
       "tokenLink": "{{name}} కోసం tokens సృష్టించండి లేదా వీటిని చూడండి",
-      "routersLink": "దాని token సృష్టించడానికి ఒక Router ఎంచుకోండి"
+      "routersLink": "దాని token సృష్టించడానికి ఒక router ఎంచుకోండి"
     }
   },
   "callConfig": {
@@ -4146,7 +4146,7 @@
       "no_policy_enabled": "ఏ విధానమూ ప్రారంభించబడలేదు: అభ్యర్థన మార్చబడదు."
     },
     "evidence": "ఇది పనిచేస్తుందో చూడటానికి, కాల్‌లను ఉపయోగంలో తెరవండి: కాల్ వివరణలో స్థాయి, మూలం (Router లేదా ప్రొఫైల్) మరియు వర్తించబడ్డ లేదా వదిలివేయబడిన సెట్టింగ్‌లు చూపబడతాయి, మరియు ట్రేస్ ఎంట్రీ \"router:call-config\" స్థాయి ఎలా నిర్ణయించబడిందో చూపిస్తుంది.",
-    "evidenceLink": "ఈ Router యొక్క కాల్‌లను ఉపయోగంలో తెరవండి",
+    "evidenceLink": "ఈ router యొక్క కాల్‌లను ఉపయోగంలో తెరవండి",
     "policies": {
       "title": "సంకీర్ణతను నిర్ణయించే నీతులు",
       "intro": "మొదటిది ఎక్కువ బరువు కలిగి ఉంటుంది. ప్రారంభించిన విధానాలు సమాంతరంగా నడుస్తాయి.",
@@ -4244,7 +4244,7 @@
       "inherited": "కనెక్షన్ నుండి వారసత్వం: {{value}}",
       "inheritedNone": "కనెక్షన్ పై ప్రకటించబడలేదు (తెలియదు)",
       "ownHint": "ఇక్కడ విలువ ప్రకటించడం ఈ మోడల్ కోసం కనెక్షన్‌ను ఓవర్‌రైడ్ చేస్తుంది.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -4302,7 +4302,7 @@
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "నిర్ణయ మోడల్ ర్యాంకింగ్"
       },
-      "passthrough": "ప్రైవసీ అవసరాలు సక్రియమైనప్పుడు, Passthrough ఫార్వర్డ్ ఎప్పుడూ అర్హత కలిగివుండదు: ఇది క్లయింట్ స్వంత క్రెడెన్షియల్ ఉపయోగిస్తుందని, అందువల్ల Routerly దాని ప్లాన్, ప్రాంతం లేదా నిల్వ తెలుసుకోలేం. కేవలం ఈ రౌటరు యొక్క స్వంత మోడల్స్ మాత్రమే అర్హత కలిగి ఉంటాయి.",
+      "passthrough": "ప్రైవసీ అవసరాలు సక్రియమైనప్పుడు, passthrough ఫార్వర్డ్ ఎప్పుడూ అర్హత కలిగివుండదు: ఇది క్లయింట్ స్వంత క్రెడెన్షియల్ ఉపయోగిస్తుందని, అందువల్ల Routerly దాని ప్లాన్, ప్రాంతం లేదా నిల్వ తెలుసుకోలేం. కేవలం ఈ రౌటరు యొక్క స్వంత మోడల్స్ మాత్రమే అర్హత కలిగి ఉంటాయి.",
       "intro": "ప్రతి గమ్యస్థానం పై ఉన్న అవసరాలకు అనుగుణంగా దాని కనెక్షన్ లేదా మోడల్‌పై ప్రకటించిన గోప్యత క్లెయిమ్‌లతో నిర్ధారిస్తారు. తెలియని క్లెయిమ్‌లు అవసరాలను తీరుస్తూ లేవు.",
       "blockingTitle": "ఏ గమ్యస్థానం అర్హత పొందలేదు.",
       "blocking": "ఇలా సేవ్ చేయబడినప్పుడు, router ప్రతి అభ్యర్థనను దోషంతో (503) తిరస్కరిస్తుంది. క్రింది గమ్యస్థానాలలో లేని క్లెయిమ్లను ప్రకటన చేయండి లేదా అవసరాలను సడలించండి.",
@@ -4339,11 +4339,11 @@
     "effects": {
       "title": "Effect on routers",
       "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "none": "No router has privacy requirements yet. Set them in the router's routing tab.",
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
-      "open": "Open Routing tab",
+      "open": "Open routing tab",
       "loadFailed": "Could not load the effect on routers."
     }
   },
@@ -4601,7 +4601,7 @@
       "notFound": "సీక్రెట్ కనుగొనబడలేదు."
     },
     "connect": {
-      "desc": "MCP క్లయింట్‌ను ఎండ్పాయింట్‌ వైపు నిర్దేశించి Authorization headerలో సీక్రెట్‌ను పంపండి. ముందు ఉదాహరణ సర్వర్‌తో పరీక్షించండి (గైడ్ చూడండి).",
+      "desc": "MCP క్లయింట్‌ను ఎండ్పాయింట్‌ వైపు నిర్దేశించి authorization headerలో సీక్రెట్‌ను పంపండి. ముందు ఉదాహరణ సర్వర్‌తో పరీక్షించండి (గైడ్ చూడండి).",
       "endpoint": "ఎండ్పాయింట్",
       "config": "క్లయింట్ కాన్ఫిగరేషన్",
       "configHint": "హెడర్‌లతో రిమోండ్ సర్వర్‌ను ఉపయోగించే క్లయింట్‌ల కోసం (Cursor, Claude Desktop through mcp-remote, మరియు ఇతరులు).",
@@ -4618,12 +4618,12 @@
   "spendGroups": {
     "list": {
       "title": "ఖర్చు గుంపులు",
-      "subtitle": "చాలా Routerలకు ఒకే పరిమితి: సంస్థ > బృందం",
+      "subtitle": "చాలా routerలకు ఒకే పరిమితి: సంస్థ > బృందం",
       "noPermission": "మీకు ఖర్చు గుంపులను చూడటానికి అనుమతి లేదు.",
       "count": "{{count}} ఖర్చు గుంపు",
       "count_other": "{{count}} ఖర్చు గుంపులు",
       "newGroup": "కొత్త ఖర్చు గుంపు",
-      "empty": "ఇంకా ఖర్చు గుంపులు లేవు. చాలా Routerల ఖర్చును అట్టడగ్గ చేయడానికి ఒకదాన్ని సృష్టించండి.",
+      "empty": "ఇంకా ఖర్చు గుంపులు లేవు. చాలా routerల ఖర్చును అట్టడగ్గ చేయడానికి ఒకదాన్ని సృష్టించండి.",
       "columns": {
         "name": "గ్రూప్",
         "routers": "Routers",
@@ -4633,8 +4633,8 @@
       "noLimits": "పరిమితులు లేవు: ఈ గుంపులో ఏమీ నిరోధించదు",
       "edit": "సవరించు",
       "delete": "తొలగించు",
-      "deleteConfirm": "\"{{name}}\" ఖర్చు గుంపును తొలగించాలా? దాని Routerలు ఇకపై దీని ద్వారా పరిమితం చేయబడవు.",
-      "deleteConfirmChildren": "\"{{name}}\" ఖర్చు గుంపును తొలగించాలా? దాని Routerలు ఇకపై దీని ద్వారా పరిమితం చేయబడవు, మరియు దాని పిల్ల గుంపులు దాని పేరెంట్‌కు మారతాయి.",
+      "deleteConfirm": "\"{{name}}\" ఖర్చు గుంపును తొలగించాలా? దాని routerలు ఇకపై దీని ద్వారా పరిమితం చేయబడవు.",
+      "deleteConfirmChildren": "\"{{name}}\" ఖర్చు గుంపును తొలగించాలా? దాని routerలు ఇకపై దీని ద్వారా పరిమితం చేయబడవు, మరియు దాని పిల్ల గుంపులు దాని పేరెంట్‌కు మారతాయి.",
       "intro": {
         "title": "ఖర్చు గుంపుల ఉద్దేశం ఏమిటి?",
         "body": "ఒక ఖర్చు గుంపు టీమ్, ప్రాజెక్ట్ లేదా API key యొక్క routerలను ఒకే పంచుకున్న పరిమితి కింద కలిపి ఉంచుతుంది. వాటి ఖర్చును కలిపి లెక్కిస్తారు మరియు గుంపు పరిమితి చేరినప్పుడు, గుంపులోని ప్రతి router (దాని పిల్ల గుంపులలోని routerలు కూడా) విండో పునరుద్ధరణ వరకు తిరస్కరించబడతాయి.",
@@ -4658,12 +4658,12 @@
       "description": "వివరణ",
       "parent": "పేరెంట్ గుంపు",
       "parentNone": "ఎవ్వరూ లేరు (పైన స్థాయి)",
-      "parentHint": "పేరెంట్ పరిమితులు కూడా ఈ గుంపు Routerలకు వర్తిస్తాయి.",
+      "parentHint": "పేరెంట్ పరిమితులు కూడా ఈ గుంపు routerలకు వర్తిస్తాయి.",
       "routers": "Routers",
       "routersPlaceholder": "Routerలను ఎంచుకోండి…",
-      "routersHint": "ఒక Router ఒక్క గుంపుకు మాత్రమే చెందుతుంది. Orchestrators మరియు passthrough Routerలు చేరలేవు.",
+      "routersHint": "ఒక router ఒక్క గుంపుకు మాత్రమే చెందుతుంది. Orchestrators మరియు passthrough routerలు చేరలేవు.",
       "limits": "పరిమితులు",
-      "limitsHint": "ఈ గుంపు Routerలు మరియు దాని పిల్ల గుంపుల ఖర్చును మొత్తంగా పరిమితీకరించండి (అన్ని మోడళ్లనూ కలిపి). వాటిలో ఒకటి చేరితే, ఆ Routerలు విండో రీసెట్ అయ్యేదాకా నిరాకరించబడతాయి.",
+      "limitsHint": "ఈ గుంపు routerలు మరియు దాని పిల్ల గుంపుల ఖర్చును మొత్తంగా పరిమితీకరించండి (అన్ని మోడళ్లనూ కలిపి). వాటిలో ఒకటి చేరితే, ఆ routerలు విండో రీసెట్ అయ్యేదాకా నిరాకరించబడతాయి.",
       "save": "సేవ్ చేయి"
     },
     "errors": {

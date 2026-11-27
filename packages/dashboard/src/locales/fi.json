@@ -35,7 +35,7 @@
       "mcp": "MCP-yhdyskäytävä"
     },
     "banner": {
-      "permissionWarning": "Joillakin asetustiedostoilla on luvallinen pääsy ({{files}}). Käynnistys ja pyynnöt toimivat yhä. Korjaa se Asetukset → Turvallisuus -kohdasta, tai isäntäpalvelimen tiedostojärjestelmästä kun siihen on mahdollisuus.",
+      "permissionWarning": "Joillakin asetustiedostoilla on luvallinen pääsy ({{files}}). Käynnistys ja pyynnöt toimivat yhä. Korjaa se asetukset → Turvallisuus -kohdasta, tai isäntäpalvelimen tiedostojärjestelmästä kun siihen on mahdollisuus.",
       "permissionBlocked": "Jotkin tiedot ovat tilapäisesti poissa käytöstä. Ylläpitäjälle on ilmoitettu.",
       "dismiss": "Hylkää",
       "updateAvailable": "Routerly v{{latest}} on saatavilla. Käytössäsi on v{{current}}.",
@@ -261,7 +261,7 @@
       "selectModel": "Valitse malli",
       "context": {
         "allowCompaction": "Salli pakkaus",
-        "allowCompactionHint": "Sen sijaan, että sulkisit pois mallin, jonka kontekstikehys on liian pieni, anna Kompaktorin kutistaa pyyntö sopivaksi. Vaikuttaa vain kun Routerin Kompaktor on aktiivinen.",
+        "allowCompactionHint": "Sen sijaan, että sulkisit pois mallin, jonka kontekstikehys on liian pieni, anna kompaktorin kutistaa pyyntö sopivaksi. Vaikuttaa vain kun routerin kompaktor on aktiivinen.",
         "feasibilityRatio": "Mahdollisuussuhde",
         "compactScore": "Pakkauspisteet",
         "ratioInvalid": "Mahdollisuussuhteen on oltava suurempi kuin 1.",
@@ -390,7 +390,7 @@
       "piiModeRedact": "Peitä",
       "piiModeReversible": "Käännettävä",
       "piiModeRedactHint": "Vastineet korvataan kiinteällä tunnisteella eikä niitä voi palauttaa.",
-      "piiModeReversibleHint": "Vastineet korvataan paikkamerkeillä, kuten [EMAIL_1]; saatavalla vastauksessa ovat alkuperäiset arvot. Mappings tallennetaan muistiin vain yhden pyynnön ajaksi. Kuvia, ääntä ja tiedostoja ei skannata, ja suorat Passthrough-reitit hylkäävät pyynnön (422).",
+      "piiModeReversibleHint": "Vastineet korvataan paikkamerkeillä, kuten [EMAIL_1]; saatavalla vastauksessa ovat alkuperäiset arvot. Mappings tallennetaan muistiin vain yhden pyynnön ajaksi. Kuvia, ääntä ja tiedostoja ei skannata, ja suorat passthrough-reitit hylkäävät pyynnön (422).",
       "invalidRegexLines": "Virheellinen regex riveillä: {{lines}}",
       "policyN": "Sääntö {{n}}",
       "customPatterns": "Mukautetut mallit (regex, yksi per rivi)",
@@ -426,21 +426,21 @@
       "azureResourceNameHint": "Azure OpenAI -resurssin nimi (Azure-portaalista).",
       "deploymentId": "Käyttöönotto-ID",
       "deploymentIdPlaceholder": "gpt-4o-deployment",
-      "deploymentIdHint": "Azure OpenAI Studiossa luomasi käyttöönoton nimi.",
+      "deploymentIdHint": "Azure OpenAI studiossa luomasi käyttöönoton nimi.",
       "azureApiVersionLabel": "API-versio",
       "azureApiVersionDefaultHint": "(oletus: 2024-02-01)",
       "azureApiVersionPlaceholder": "2024-02-01",
       "awsRegion": "AWS-alue",
       "awsRegionPlaceholder": "us-east-1",
-      "awsAccessKeyId": "AWS Access Key ID",
+      "awsAccessKeyId": "AWS access key ID",
       "awsAccessKeyIdPlaceholder": "AKIAIOSFODNN7EXAMPLE",
-      "awsSecretAccessKey": "AWS Secret Access Key",
+      "awsSecretAccessKey": "AWS secret access key",
       "awsSecretAccessKeyPlaceholderExisting": "Jätä tyhjäksi säilyttääksesi nykyisen",
       "awsSecretAccessKeyPlaceholderNew": "wJalrXUtnFEMI/K7MDENG/…",
       "awsSessionTokenLabel": "Istuntotoken",
       "awsSessionTokenOptionalHint": "(valinnainen, väliaikaisille tunnuksille)",
       "awsSessionTokenPlaceholder": "AQoDYXdz…",
-      "gcpProjectId": "GCP Project ID",
+      "gcpProjectId": "GCP project ID",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "Sijainti",
       "gcpLocationDefaultHint": "(oletus: us-central1)",
@@ -466,12 +466,12 @@
         "authFilePathPlaceholder": "~/.codex/auth.json (oletus)",
         "anthropicTitle": "Käytä Claude Pro/Max-tilaustasi.",
         "anthropicRunCommandStep": "Suorita tämä komento ja kopioi sen tulostama token:",
-        "anthropicPasteTokenStep": "Liitä token alla olevaan <em>Tilauksen OAuth-token</em> -kenttään.",
+        "anthropicPasteTokenStep": "Liitä token alla olevaan <em>tilauksen OAuth-token</em> -kenttään.",
         "termsNote": "Uusi, kun se vanhenee. Tilauksen käyttö yhdyskäytävän kautta voi rikkoa palveluntarjoajan käyttöehtoja.",
         "openaiTitle": "Käytä ChatGPT Plus/Pro -tilaustasi Codex-sovelluksen kautta.",
         "openaiLoginStep": "Kirjaudu Codex-työpöytäsovellukseen ChatGPT Plus/Pro -tilillä.",
         "openaiAutoRefreshStep": "Routerly lukee käyttöoikeustokenisi tiedostosta <code>~/.codex/auth.json</code> ja päivittää sen automaattisesti. Manuaalista kopiointia ei tarvita.",
-        "openaiAuthFilePathStep": "Jätä <em>Tunnistetiedoston polku</em> -kenttä tyhjäksi käyttääksesi oletusta, tai anna mukautettu polku, jos Codex-sovelluksesi tallentaa tunnistetiedot muualle.",
+        "openaiAuthFilePathStep": "Jätä <em>tunnistetiedoston polku</em> -kenttä tyhjäksi käyttääksesi oletusta, tai anna mukautettu polku, jos Codex-sovelluksesi tallentaa tunnistetiedot muualle.",
         "openaiTermsNote": "Tilauksen käyttö yhdyskäytävän kautta voi rikkoa palveluntarjoajan käyttöehtoja."
       },
       "copyCode": {
@@ -688,14 +688,14 @@
         "decision-model": {
           "label": "Päätösmalli",
           "description": "Päätösmalli vastaanottaa pyynnön ja kaikkien politiikkojen tulokset ja järjestää kaikki ehdokkaat. Jos se ei pysty vastaamaan tai on liian epävarma, sen sijaan käytetään oletusalgoritmia.",
-          "orchestratorDescription": "Päätösmalli vastaanottaa pyynnön ja kunkin ehdokas Routerin signaalit („$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“, „$t(common.routingPolicies.labels.budget-remaining)“) ja järjestää ne. Jos se ei pysty vastaamaan tai on liian epävarma, sen sijaan käytetään oletusalgoritmia."
+          "orchestratorDescription": "Päätösmalli vastaanottaa pyynnön ja kunkin ehdokas routerin signaalit („$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“, „$t(common.routingPolicies.labels.budget-remaining)“) ja järjestää ne. Jos se ei pysty vastaamaan tai on liian epävarma, sen sijaan käytetään oletusalgoritmia."
         }
       },
       "fromProfileHint": "Näytetään määritellystä reititysprofiilista. Muuta profiilisivulla.",
       "decisionModels": "Päätösmalli ja varaukset",
       "minConfidence": "Vähimmäisvarmuus",
       "minConfidenceHint": "Jos päätösmallin keskimääräinen varmuus jää tämän alle, oletusalgoritmi järjestää ehdokkaat. Oletus: {{value}} %.",
-      "noDecisionModel": "Päätösmallia ei ole saatavilla. Lisää yksi kohdassa Models."
+      "noDecisionModel": "Päätösmallia ei ole saatavilla. Lisää yksi kohdassa models."
     },
     "clear": "Tyhjennä",
     "sortable": {
@@ -713,7 +713,7 @@
       "periodDescDate": "Pyyntöjä oli muilla ajanjaksoilla; uusin {{date}}.",
       "periodDescGeneric": "Kokeile laajempaa aikaväliä nähdäksesi aiemmat pyynnöt.",
       "showAll": "Näytä koko ajalta",
-      "openUsage": "Avaa Usage",
+      "openUsage": "Avaa usage",
       "sendTest": "Lähetä testipyyntö",
       "connectClient": "Yhdistä asiakas",
       "needsPermission": "Sinulla ei ole oikeutta tähän vaiheeseen: pyydä järjestelmänvalvojaa."
@@ -731,17 +731,17 @@
         "wrong_kind": "Väärä tyyppi"
       },
       "hint": {
-        "disabled": "Tämä malli on poistettu käytöstä eikä saa liikennettä. Ota se uudelleen käyttöön kohdassa Mallit tai valitse toinen.",
-        "new": "Tätä mallia ei ole vielä otettu käyttöön, eikä se saa liikennettä. Ota se käyttöön kohdassa Mallit tai valitse toinen.",
+        "disabled": "Tämä malli on poistettu käytöstä eikä saa liikennettä. Ota se uudelleen käyttöön kohdassa mallit tai valitse toinen.",
+        "new": "Tätä mallia ei ole vielä otettu käyttöön, eikä se saa liikennettä. Ota se käyttöön kohdassa mallit tai valitse toinen.",
         "unavailable": "Palveluntarjoaja ei tarjoa mallia juuri nyt, joten se ei saa liikennettä. Valitse toinen.",
-        "connection_disabled": "Mallin yhteys on poistettu käytöstä, joten se ei saa liikennettä. Ota yhteys käyttöön kohdassa Yhteydet tai valitse toinen.",
+        "connection_disabled": "Mallin yhteys on poistettu käytöstä, joten se ei saa liikennettä. Ota yhteys käyttöön kohdassa yhteydet tai valitse toinen.",
         "orphan": "Mallin yhteyttä ei enää ole, joten se ei saa liikennettä. Valitse toinen.",
         "missing": "Tätä mallia ei enää ole. Valitse toinen.",
         "wrong_kind": "Tämä mallityyppi ei sovi toimintoon. Valitse toinen."
       },
-      "openModels": "Avaa Mallit",
-      "openConnections": "Avaa Yhteydet",
-      "none": "Yhtään mallia ei voi valita: ota jokin käyttöön kohdassa Mallit.",
+      "openModels": "Avaa mallit",
+      "openConnections": "Avaa yhteydet",
+      "none": "Yhtään mallia ei voi valita: ota jokin käyttöön kohdassa mallit.",
       "loadError": "Malleja ei voitu ladata. Lataa sivu uudelleen."
     },
     "headerRows": {
@@ -1088,7 +1088,7 @@
         "logLevel": "Lokitaso",
         "logLevelHint": "Hallitsee palvelun lokien yksityiskohtaisuutta.",
         "publicUrl": "Julkinen URL",
-        "publicUrlHint": "Perus-URL, josta palvelu on tavoitettavissa ulkoisille asiakkaille (esim. <code>http://192.168.1.10:3000</code>). Käytetään kunkin reitittimen <strong>Yhdistämisohje</strong>-osiossa. Hyödyllinen, kun hallintapaneeli toimii eri koneella tai portissa kuin palvelu.",
+        "publicUrlHint": "Perus-URL, josta palvelu on tavoitettavissa ulkoisille asiakkaille (esim. <code>http://192.168.1.10:3000</code>). Käytetään kunkin reitittimen <strong>yhdistämisohje</strong>-osiossa. Hyödyllinen, kun hallintapaneeli toimii eri koneella tai portissa kuin palvelu.",
         "usageRetention": "Käyttötietojen säilytys",
         "noLimit": "Ei rajaa",
         "maxAgeDays": "Enimmäisikä (päivää)",
@@ -1184,9 +1184,9 @@
         "systemShutdown": "Järjestelmä – Sammutus",
         "systemUpdateAvailable": "Järjestelmä – Päivitys saatavilla",
         "systemPermissionsUnsafe": "Järjestelmä – turvattomat tiedosto-oikeudet",
-        "quotaThresholdReached": "Budget – Model Quota Near Limit",
-        "quotaExhausted": "Budget – Model Quota Exhausted",
-        "quotaReset": "Budget – Model Quota Reset"
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset"
       },
       "removeChannelTooltip": "Poista kanava",
       "removeChannelConfirm": "Poistetaanko kanava?",
@@ -1258,8 +1258,8 @@
           "username": "Käyttäjätunnus",
           "password": "Salasana",
           "awsRegion": "AWS-alue",
-          "accessKeyId": "Access Key ID",
-          "secretAccessKey": "Secret Access Key",
+          "accessKeyId": "Access key ID",
+          "secretAccessKey": "Secret access key",
           "apiKey": "API-avain",
           "connectionString": "Yhteysmerkkijono",
           "clientId": "Asiakas-ID",
@@ -1469,7 +1469,7 @@
           "site": "Sivusto"
         },
         "grafana": {
-          "remoteWriteUrl": "Remote Write -URL",
+          "remoteWriteUrl": "Remote write -URL",
           "description": "Löytyy kohdasta <strong>Grafana Cloud → Connections → Prometheus → Details</strong> nimellä \"Remote Write Endpoint\".",
           "username": "Käyttäjätunnus / Stack ID",
           "usernameHint": "Numeerinen tunniste, joka näkyy Prometheus-yhteystiedoissa.",
@@ -1711,7 +1711,7 @@
       },
       "sessionMaxHours": "Istunnon pituus (tuntia)",
       "sessionMaxHoursHint": "Kun identiteetintarjoajalle kirjautumisesta on kulunut näin monta tuntia, käyttäjien on kirjauduttava sinne uudelleen. Ryhmämuutokset ja poistot tarjoajalla tulevat silloin voimaan (jo avoin istunto voi kestää enintään tunnin pidempään). 1–720.",
-      "publicUrlWarning": "Uudelleenohjauksen URI käyttää localhostia, mutta et ole tällä koneella. Aseta ensin julkinen URL kohdassa Asetukset › Yleiset (CLI: routerly service configure --public-url) ja rekisteröi sitten tässä näkyvä uudelleenohjauksen URI identiteetintarjoajalla."
+      "publicUrlWarning": "Uudelleenohjauksen URI käyttää localhostia, mutta et ole tällä koneella. Aseta ensin julkinen URL kohdassa asetukset › Yleiset (CLI: routerly service configure --public-url) ja rekisteröi sitten tässä näkyvä uudelleenohjauksen URI identiteetintarjoajalla."
     }
   },
   "routers": {
@@ -1721,8 +1721,8 @@
       "count": "1 reititin",
       "count_other": "{{count}} reititintä",
       "newRouter": "Uusi reititin",
-      "newOrchestrator": "Uusi Orkestroija",
-      "newPassthrough": "Uusi Passthrough",
+      "newOrchestrator": "Uusi orkestroija",
+      "newPassthrough": "Uusi passthrough",
       "empty": "Reitittimiä ei ole vielä.",
       "emptyFiltered": "Ei reitittimiä tästä tyypistä.",
       "columns": {
@@ -1874,13 +1874,13 @@
       },
       "connect": {
         "heading": "Yhdistämisohje",
-        "intro": "Osoita mikä tahansa OpenAI- tai Anthropic-SDK Routerlyyn ja käytä <tokenLink>reitittimen tokenia</tokenLink> API-avaimena. Korvaa alla oleva <code>{{token}}</code> omallasi. Malli <code>{{model}}</code> antaa valinnan Routerlylle; mikä tahansa mallitunnus <modelsLink>Mallit</modelsLink>-sivulta toimii myös.",
+        "intro": "Osoita mikä tahansa OpenAI- tai Anthropic-SDK Routerlyyn ja käytä <tokenLink>reitittimen tokenia</tokenLink> API-avaimena. Korvaa alla oleva <code>{{token}}</code> omallasi. Malli <code>{{model}}</code> antaa valinnan Routerlylle; mikä tahansa mallitunnus <modelsLink>mallit</modelsLink>-sivulta toimii myös.",
         "openaiSdk": "OpenAI SDK",
         "openaiBaseUrlHint": "Perus-URL <code>{{baseUrl}}</code>, sama, jota mikä tahansa \"OpenAI-yhteensopiva\" palveluntarjoajakenttä käyttää.",
         "anthropicSdk": "Anthropic SDK",
         "anthropicBaseUrlHint": "Perus-URL <code>{{baseUrl}}</code>, ilman <code>/v1</code>:ää: SDK lisää sen.",
         "curl": "curl",
-        "curlHint": "Tarkista kytkennät asentamatta mitään, ja katso sitten kutsua <usageLink>Käyttö</usageLink>-sivulta.",
+        "curlHint": "Tarkista kytkennät asentamatta mitään, ja katso sitten kutsua <usageLink>käyttö</usageLink>-sivulta.",
         "passthrough": {
           "heading": "Yhdistäminen",
           "intro": "Passthrough välittää jokaisen pyynnön muuttumattomana — käytä <strong>omaa</strong> ylävirran palveluntarjoajan API-avainta, älä Routerly-tunnusta. Routerly ei tallenna tai myönnä tunnistetietoja tälle reitittimelle; mitä asiakasta lähettää menee suoraan palveluntarjoajalle.",
@@ -1914,8 +1914,8 @@
         "notificationChannelsHint": "Lähetä myös tämän reitittimen tapahtumat näihin kanaviin, lisäksi globaaleihin sopiviin kanaviin.",
         "saveChanges": "Tallenna muutokset",
         "createRouter": "Luo reititin",
-        "createOrchestrator": "Luo Orkestroija",
-        "createPassthrough": "Luo Passthrough",
+        "createOrchestrator": "Luo orkestroija",
+        "createPassthrough": "Luo passthrough",
         "quotaPriorityHint": "Prioriteettireititin käyttää kiintiöpohjaista mallia myös „$t(common.routingPolicies.labels.quota-reserve)“-käytännön varauksen alapuolella; varauksen alapuolella muut reitittimet kokeilevat ensin pay-per-use-malleja. Tällä on merkitystä vain, kun reititin käyttää kyseistä käytäntöä.",
         "quotaPriority": "Kiintiöprioriteetti",
         "quotaPriorityToggle": "Kiintiöprioriteettireititin"
@@ -1949,7 +1949,7 @@
         "assignProfileFailed": "Reititysprofiilin liittäminen epäonnistui",
         "duplicateTargets": "Kohdemalleissa ei voi olla kaksoiskappaleita.",
         "saveFailed": "Virhe tallennettaessa reitittimen reititystä",
-        "noProfileAvailable": "Reititysprofiilia ei ole saatavilla. Luo yksi Profiilit-sivulla."
+        "noProfileAvailable": "Reititysprofiilia ei ole saatavilla. Luo yksi profiilit-sivulla."
       },
       "form": {
         "routing": "Reititys",
@@ -1958,7 +1958,7 @@
         "customMode": "Mukautettu",
         "routingProfile": "Reititysprofiili",
         "builtinSuffix": "(sisäänrakennettu)",
-        "profileHint": "Käytännöt tulevat profiilista ja seuraavat sen muutoksia. Muokkaa niitä Profiilit-sivulla, tai vaihda Mukautettu-tilaan aloittaaksesi niiden kopiosta.",
+        "profileHint": "Käytännöt tulevat profiilista ja seuraavat sen muutoksia. Muokkaa niitä profiilit-sivulla, tai vaihda mukautettu-tilaan aloittaaksesi niiden kopiosta.",
         "saved": "Tallennettu!",
         "saveRoutingConfiguration": "Tallenna reititysasetukset"
       },
@@ -2020,7 +2020,7 @@
       "profileSelect": {
         "ariaLabel": "Optimointiprofiili",
         "builtinLabel": "{{label}} (sisäänrakennettu)",
-        "hint": "Vaiheet tulevat profiilista ja seuraavat sen muutoksia. Muokkaa niitä Profiilit-sivulla, tai vaihda Mukautettu-tilaan aloittaaksesi niiden kopiosta.",
+        "hint": "Vaiheet tulevat profiilista ja seuraavat sen muutoksia. Muokkaa niitä profiilit-sivulla, tai vaihda mukautettu-tilaan aloittaaksesi niiden kopiosta.",
         "disabledSuffix": "(pois käytöstä)",
         "thresholdSuffix": ", kynnys {{threshold}}",
         "none": "Ei profiilia",
@@ -2068,7 +2068,7 @@
         "assignFailed": "Optimointiprofiilin liittäminen epäonnistui",
         "saveFailed": "Virhe tallennettaessa optimoijia",
         "previewFailed": "Virhe suoritettaessa esikatselua",
-        "noProfileAvailable": "Optimointiprofiilia ei ole saatavilla. Luo yksi Profiilit-sivulla."
+        "noProfileAvailable": "Optimointiprofiilia ei ole saatavilla. Luo yksi profiilit-sivulla."
       },
       "enable": "Ota optimoijat käyttöön",
       "offHint": "Pois: mikään optimoija ei aja, ja pyynnöt lähtevät muuttamattomina. Tallennettu profiili ja vaiheet säilyvät; ota käyttöön, jos haluat käyttää niitä uudelleen."
@@ -2123,7 +2123,7 @@
         "labels": "Nimikkeet",
         "perModelLimits": "Mallikohtaiset rajat",
         "perModelLimitsHint": "Ylikirjoita globaalit ja reitittimen tason rajat tätä tokenia käyttäville pyynnöille.",
-        "noTargetModels": "Lisää kohdemalleja Reititys-välilehdellä ensin.",
+        "noTargetModels": "Lisää kohdemalleja reititys-välilehdellä ensin.",
         "noOverride": "ei ylikirjoitusta",
         "noLimits": "Ei rajoja",
         "noLimitsSet": "Rajoja ei ole asetettu — perii vanhemmalta. Lisää raja alle ylikirjoittaaksesi.",
@@ -2226,7 +2226,7 @@
       "profileSelect": {
         "ariaLabel": "Turvallisuusprofiili",
         "builtinLabel": "{{label}} (sisäänrakennettu)",
-        "hint": "Suojakaiteet ja PII-käytännöt tulevat profiilista ja seuraavat sen muutoksia. Muokkaa niitä Profiilit-sivulla, tai vaihda Mukautettu-tilaan aloittaaksesi niiden kopiosta.",
+        "hint": "Suojakaiteet ja PII-käytännöt tulevat profiilista ja seuraavat sen muutoksia. Muokkaa niitä profiilit-sivulla, tai vaihda mukautettu-tilaan aloittaaksesi niiden kopiosta.",
         "blockingSuffix": ", estävä",
         "disabledSuffix": ", pois käytöstä",
         "piiRedaction": "PII-peittäminen ({{target}})",
@@ -2244,7 +2244,7 @@
       "errors": {
         "assignFailed": "Turvallisuusprofiilin liittäminen epäonnistui",
         "saveFailed": "Virhe tallennettaessa turvallisuusasetuksia",
-        "noProfileAvailable": "Turvallisuusprofiilia ei ole saatavilla. Luo yksi Profiilit-sivulla."
+        "noProfileAvailable": "Turvallisuusprofiilia ei ole saatavilla. Luo yksi profiilit-sivulla."
       },
       "enable": "Ota turvallisuus käyttöön",
       "offHint": "Pois: mitään guardrail- tai PII-tarkistusta ei suoriteta, pyynnöt lähetetään sellaisinaan. Tallennetut säännöt, PII-käytännöt ja profiili säilyvät; ota turvallisuus käyttöön, jotta ne toimivat taas.",
@@ -2633,7 +2633,7 @@
       "import": {
         "importTitle": "Import into {{label}}",
         "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to Connections",
+        "backToConnections": "Back to connections",
         "selected": "{{count}} selected",
         "importSelected": "Import selected",
         "clearSelection": "Clear",
@@ -2717,7 +2717,7 @@
         "custom": "Mukautettu",
         "connection": "Yhteys",
         "selectPlaceholder": "— valitse yhteys —",
-        "noneAvailable": "Ei esimääritettyjä yhteyksiä tälle palveluntarjoajalle. Vaihda Mukautettu-tilaan, tai luo yksi Yhteydet-sivulla.",
+        "noneAvailable": "Ei esimääritettyjä yhteyksiä tälle palveluntarjoajalle. Vaihda mukautettu-tilaan, tai luo yksi yhteydet-sivulla.",
         "editHint": "Tämän yhteyden muokkaaminen myöhemmin päivittää kaikki siihen sidotut mallit."
       },
       "capabilities": {
@@ -3012,7 +3012,7 @@
         "ok": "Toimii ({{ms}} ms)",
         "code": {
           "model_not_offered": "Ei tarjolla palveluntarjoajalta",
-          "not_chat_model": "Ei Chat-malli: toimii vain toisen API:n kautta",
+          "not_chat_model": "Ei chat-malli: toimii vain toisen API:n kautta",
           "requires_audio": "Tarvitsee äänituloa tai -lähtöä",
           "unsupported_parameter": "Jotain pyyntöparametria ei tueta tässä mallissa",
           "auth_failed": "Palveluntarjoaja hylkäsi avaimen",
@@ -3026,9 +3026,9 @@
         "test": "Testaa",
         "testDone": "Testi valmis: {{ok}} onnistui, {{failed}} epäonnistui, {{skipped}} ei testattavissa.",
         "verify": "Tarkista vaatimustenmukaisuus",
-        "verifyConfirm": "Vaatimustenmukaisuustarkistus lähettää useita pyyntöjä jokaiselle {{count}} Chat-mallille ja käyttää tokeneita. Jatketaanko?",
+        "verifyConfirm": "Vaatimustenmukaisuustarkistus lähettää useita pyyntöjä jokaiselle {{count}} chat-mallille ja käyttää tokeneita. Jatketaanko?",
         "verifyDone": "Vaatimustenmukaisuustarkistus valmis: {{ok}} onnistui, {{failed}} epäonnistui.",
-        "verifyNone": "Vaatimustenmukaisuustarkistus ajetaan vain Chat-malleilla: ei yhtään valittu.",
+        "verifyNone": "Vaatimustenmukaisuustarkistus ajetaan vain chat-malleilla: ei yhtään valittu.",
         "removeConfirm": "Poistetaanko valitut {{count}} mallia? Reitittimet, jotka käyttävät niitä, menettävät ne.",
         "testMarked": "Testi poisti käytöstä: {{count}}.",
         "testEndpoint": "Kaikki yhteyden {{connection}} mallit vastaavat 404: tarkista yhteyden endpoint."
@@ -3118,7 +3118,7 @@
         "optional": "(valinnainen)",
         "descriptionPlaceholder": "Mitä tämä testi pyrkii ratkaisemaan",
         "minSamples": "Vähimmäiskutsumäärä per variantti",
-        "minSamplesHint": "Tämän alle Mittarit-välilehti merkitsee vertailun ei-vielä-lopulliseksi.",
+        "minSamplesHint": "Tämän alle mittarit-välilehti merkitsee vertailun ei-vielä-lopulliseksi.",
         "rotation": "Kierto",
         "stickyOn": "Tahmea kohdistus"
       },
@@ -3229,7 +3229,7 @@
     },
     "connectCard": {
       "title": "Yhdistä asiakas",
-      "desc": "Osoita Claude Code, Codex, Cursor ja {{count}} muuta tähän yhdyskäytävään."
+      "desc": "Osoita Claude code, Codex, Cursor ja {{count}} muuta tähän yhdyskäytävään."
     },
     "empty": {
       "title": "Routerly ei ole vielä käsitellyt yhtään pyyntöä",
@@ -3673,7 +3673,7 @@
       "expectedBehaviour": "Odotettu toiminta",
       "expectedBehaviourHint": "Mitä odotit näkevän",
       "version": "Routerly-versio",
-      "versionHint": "Suorita `routerly --version` tai tarkista Asetukset → Tietoja"
+      "versionHint": "Suorita `routerly --version` tai tarkista asetukset → Tietoja"
     },
     "email": {
       "title": "Ota yhteyttä tukeen",
@@ -3694,11 +3694,11 @@
         },
         "routing": {
           "q": "Miten mallien reititys toimii?",
-          "a": "Kullakin reitittimellä on reitityskäytäntö, joka päättää, mikä malli vastaanottaa pyynnön. Käytäntöihin kuuluu vuorottelu, halvin kustannus, nopein vaste, varaketjut ja muita. Voit määrittää niitä reitittimittäin kohdassa Reitittimet → Reititys."
+          "a": "Kullakin reitittimellä on reitityskäytäntö, joka päättää, mikä malli vastaanottaa pyynnön. Käytäntöihin kuuluu vuorottelu, halvin kustannus, nopein vaste, varaketjut ja muita. Voit määrittää niitä reitittimittäin kohdassa reitittimet → Reititys."
         },
         "addModel": {
           "q": "Miten lisään uuden AI-mallin?",
-          "a": "Siirry kohtaan Mallit → Lisää malli. Voit lisätä minkä tahansa OpenAI-yhteensopivan palveluntarjoajan (Ollama, LM Studio, mukautetut päätepisteet) tai alkuperäisen Anthropic-päätepisteen. Täytä perus-URL, API-avain ja mallitunniste — Routerly hoitaa lopun."
+          "a": "Siirry kohtaan mallit → Lisää malli. Voit lisätä minkä tahansa OpenAI-yhteensopivan palveluntarjoajan (Ollama, LM Studio, mukautetut päätepisteet) tai alkuperäisen Anthropic-päätepisteen. Täytä perus-URL, API-avain ja mallitunniste — Routerly hoitaa lopun."
         },
         "dataStored": {
           "q": "Tallennetaanko dataani? Kirjataanko kehotteitani?",
@@ -3765,7 +3765,7 @@
       "loadFailed": "Käyttäjän lataaminen epäonnistui",
       "saveFailed": "Tallennus epäonnistui"
     },
-    "ssoManaged": "Tätä tiliä hallitaan kertakirjautumisella. Sähköposti, rooli ja reitittimet seuraavat identiteetintarjoajan ryhmiä jokaisella kirjautumisella; muuta ryhmien yhdistämistä kohdassa Asetukset › Turvallisuus.",
+    "ssoManaged": "Tätä tiliä hallitaan kertakirjautumisella. Sähköposti, rooli ja reitittimet seuraavat identiteetintarjoajan ryhmiä jokaisella kirjautumisella; muuta ryhmien yhdistämistä kohdassa asetukset › Turvallisuus.",
     "suspended": "Tämä tili on jäädytetty: viimeinen kertakirjautuminen hylättiin, koska sen ryhmät eivät täsmää mihinkään rooliin. Näytetty rooli ja reitittimet ovat viimeksi tiedetyt. Tili toimii taas seuraavan onnistuneen kertakirjautumisen jälkeen."
   },
   "roles": {
@@ -3832,9 +3832,9 @@
       "subtitle": "Uudelleenkäytettävät reititys-, optimointi- ja turvallisuusasetukset",
       "noPermission": "Sinulla ei ole oikeutta tarkastella profiileja.",
       "newProfile": {
-        "routing": "Luo uusi Reititys-profiili",
-        "optimizer": "Luo uusi Optimoija-profiili",
-        "security": "Luo uusi Turvallisuus-profiili"
+        "routing": "Luo uusi reititys-profiili",
+        "optimizer": "Luo uusi optimoija-profiili",
+        "security": "Luo uusi turvallisuus-profiili"
       },
       "empty": {
         "routing": "Reititys-profiileja ei ole vielä.",
@@ -3888,13 +3888,13 @@
     "form": {
       "backToProfiles": "Takaisin profiileihin",
       "newProfileTitle": {
-        "routing": "Luo uusi Reititys-profiili",
-        "optimizer": "Luo uusi Optimoija-profiili",
-        "security": "Luo uusi Turvallisuus-profiili"
+        "routing": "Luo uusi reititys-profiili",
+        "optimizer": "Luo uusi optimoija-profiili",
+        "security": "Luo uusi turvallisuus-profiili"
       },
       "editProfileTitle": "Muokkaa {{label}}",
       "builtinHint": "Sisäänrakennettuja profiileja ei voi muokata. Kloonaa yksi mukauttaaksesi sitä.",
-      "assignHint": "Tämä profiili voidaan määrittää mihin tahansa määrään Routereja.",
+      "assignHint": "Tämä profiili voidaan määrittää mihin tahansa määrään routereja.",
       "noPermission": "Sinulla ei ole oikeutta tarkastella profiileja.",
       "label": "Nimike",
       "optimizers": "Optimoijat",
@@ -3922,7 +3922,7 @@
       },
       "traceContent": {
         "label": "Jäljityksen sisältö",
-        "hint": "Kaappaa tämän profiilin reititys- ja arviointikutsujen kehotteet ja vastaukset. Oletuksena pois päältä; se ei ota kaappausta käyttöön niitä Routereita varten, jotka käyttävät tätä profiilia.",
+        "hint": "Kaappaa tämän profiilin reititys- ja arviointikutsujen kehotteet ja vastaukset. Oletuksena pois päältä; se ei ota kaappausta käyttöön niitä routereita varten, jotka käyttävät tätä profiilia.",
         "toggle": "Kaappaa reititys- ja arviointiteksti"
       },
       "fallbackStrategy": {
@@ -4028,7 +4028,7 @@
     },
     "examples": {
       "title": "Koodiesimerkit",
-      "description": "Liitä suoraan käytettävä koodi kielellesi. Päätepiste ja malli on valmiiksi täytetty; korvaa token yhdeltä Routeriltasi.",
+      "description": "Liitä suoraan käytettävä koodi kielellesi. Päätepiste ja malli on valmiiksi täytetty; korvaa token yhdeltä routeriltasi.",
       "router": "Router",
       "noRouter": "Routeria ei ole valittu",
       "language": "Kieli",
@@ -4039,7 +4039,7 @@
         "tools": "Työkalut"
       },
       "tokenLink": "Luo tai katso {{name}}-kohteen tokenit",
-      "routersLink": "Valitse Router luodaksesi sen tokenin"
+      "routersLink": "Valitse router luodaksesi sen tokenin"
     }
   },
   "callConfig": {
@@ -4050,7 +4050,7 @@
     "fromProfile": "Profiilista",
     "mediumFromTokens": "Keskitaso alkaen (syöttötokenit)",
     "highFromTokens": "Korkea alkaen (syöttötokenit)",
-    "thresholdsHint": "Alle Keskitason: matala. Korkeasta alkaen: korkea. Ulostulotokeneilla korkeampi taso voittaa. Tyhjä = oletukset (2000 ja 16000).",
+    "thresholdsHint": "Alle keskitason: matala. Korkeasta alkaen: korkea. Ulostulotokeneilla korkeampi taso voittaa. Tyhjä = oletukset (2000 ja 16000).",
     "hardCapWarning": "Kova raja: pidemmät vastaukset katkaistaan.",
     "invalidMax": "Suurin ulostulotokeneiden määrä on oltava kokonaisluku välillä {{min}}–{{max}}.",
     "invalidThresholds": "Keskikynnyksen on oltava pienempi kuin korkean kynnyksen.",
@@ -4102,7 +4102,7 @@
       },
       "valuesCombined": "Yhdistetty käytännöistä",
       "warning": {
-        "low_tier_high_effort": "Taso Matala panostuksella Korkea: sovellettu, ei estetty. Tarkista edistyneen tilan ehdotukset tai tasosarakkeet."
+        "low_tier_high_effort": "Taso matala panostuksella korkea: sovellettu, ei estetty. Tarkista edistyneen tilan ehdotukset tai tasosarakkeet."
       },
       "attemptStatus": {
         "ok": "vastasi",
@@ -4135,7 +4135,7 @@
       "tools": "työkaluilla",
       "invalid": "Anna tokenien määrä, vähintään 0.",
       "result": "Pyyntö, jossa on {{tokens}} tokenia, kuuluu tasolle {{tier}}. Kutsussa käytetään:",
-      "mechanicalOnly": "Esikatselu käyttää pelkästään token-kynnyksiä: mallipohjaiset käytännöt (molemmissa tiloissa) lukevat todellisen pyynnön eivätkä ole simuloitu tässä. Kokeile niitä Testiympäristössä ja tarkista ne kohdassa Käyttö.",
+      "mechanicalOnly": "Esikatselu käyttää pelkästään token-kynnyksiä: mallipohjaiset käytännöt (molemmissa tiloissa) lukevat todellisen pyynnön eivätkä ole simuloitu tässä. Kokeile niitä testiympäristössä ja tarkista ne kohdassa käyttö.",
       "outputTokens": "Esimerkkipyynnön pyytämät ulostulotokenit",
       "outputTokensPlaceholder": "valinnainen",
       "outputTokensUnit": "pyydetyt ulostulotokenit"
@@ -4145,8 +4145,8 @@
       "values_single_cap": "{{policy}} on edistyneessä tilassa, mutta ulostulon raja alkaa ja päättyy samaan arvoon ({{value}}), joten malli ei voi muuttaa sitä.",
       "no_policy_enabled": "Mikään käytäntö ei ole käytössä: pyyntöä ei muokata."
     },
-    "evidence": "Todistaaksesi, että se toimii, avaa kutsut kohdasta Käyttö: kutsun tiedoissa näytetään taso, lähde (reititin tai profiili) ja sovelletut tai ohitetut asetukset, ja jäljityskirjausmerkintä \"router:call-config\" näyttää, miten taso päätettiin.",
-    "evidenceLink": "Avaa tämän reitittimen kutsut kohdassa Käyttö",
+    "evidence": "Todistaaksesi, että se toimii, avaa kutsut kohdasta käyttö: kutsun tiedoissa näytetään taso, lähde (reititin tai profiili) ja sovelletut tai ohitetut asetukset, ja jäljityskirjausmerkintä \"router:call-config\" näyttää, miten taso päätettiin.",
+    "evidenceLink": "Avaa tämän reitittimen kutsut kohdassa käyttö",
     "policies": {
       "title": "Monimutkaisuutta päättävät käytännöt",
       "intro": "Ensimmäinen painaa eniten. Käytössä olevat käytännöt toimivat rinnakkain.",
@@ -4164,7 +4164,7 @@
       "mode": "Edistynyt tila: malli ehdottaa arvoja",
       "modeHint": {
         "tier": "Pois päältä: malli vain valitsee tason, ja käytössä ovat alla kytketyt asetukset.",
-        "values": "Päällä: malli ehdottaa myös Panostusta, Suurinta ulostulotokeneiden määrää ja Yksityiskohtaisuutta niiden arvojen rajoissa, jotka olet täyttänyt tasosarakkeisiin. Ehdotukset yhdistetään muiden käytäntöjen ehdotuksiin sijoituksen mukaan, kuten tason kanssa."
+        "values": "Päällä: malli ehdottaa myös panostusta, suurinta ulostulotokeneiden määrää ja yksityiskohtaisuutta niiden arvojen rajoissa, jotka olet täyttänyt tasosarakkeisiin. Ehdotukset yhdistetään muiden käytäntöjen ehdotuksiin sijoituksen mukaan, kuten tason kanssa."
       },
       "modeRange": "Suurin ulostulotokeneiden määrä välillä {{min}}–{{max}}.",
       "models": "Mallit (ensisijainen ja varamallit)",
@@ -4179,7 +4179,7 @@
     "valuesCombined": "arvot yhdistetty käytännöistä",
     "apply": {
       "title": "Sovellettavat asetukset",
-      "intro": "Valitse, mitä Router asettaa jokaisessa kutsussa; loppuun ei kosketa.",
+      "intro": "Valitse, mitä router asettaa jokaisessa kutsussa; loppuun ei kosketa.",
       "setting": "Sovella {{setting}}",
       "override": "Korvaa asiakkaan lähettämä arvo",
       "hint": {
@@ -4244,7 +4244,7 @@
       "inherited": "Peritty yhteydestä: {{value}}",
       "inheritedNone": "Ei ilmoitettu yhteydessä (tuntematon)",
       "ownHint": "Arvon ilmoittaminen tässä korvaa yhteyden kyseiselle mallille.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -4339,11 +4339,11 @@
     "effects": {
       "title": "Effect on routers",
       "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "none": "No router has privacy requirements yet. Set them in the router's routing tab.",
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
-      "open": "Open Routing tab",
+      "open": "Open routing tab",
       "loadFailed": "Could not load the effect on routers."
     }
   },
@@ -4486,7 +4486,7 @@
       "confirmDisconnect": "Katkaistaanko yhteys \"{{name}}\"? Gateway-asiakkaat eivät voi enää kutsua sen työkaluja, ennen kuin joku valtuuttaa sen uudelleen.",
       "notRevoked": "Yhteys katkaistu täällä, mutta palveluntarjoaja ei vahvistanut peruuttamista: poista Routerly myös tililtäsi siellä.",
       "connected": "Palvelin on valtuutettu. Voit nyt löytää sen työkalut.",
-      "publicUrlWarning": "Routerlyn julkinen URL osoittaa localhostiin: kirjautumisen jälkeen selaimesi ei palaa tänne. Aseta julkinen URL Asetuksissa.",
+      "publicUrlWarning": "Routerlyn julkinen URL osoittaa localhostiin: kirjautumisen jälkeen selaimesi ei palaa tänne. Aseta julkinen URL asetuksissa.",
       "clientId": "Client ID",
       "clientIdHint": "Jätä tyhjäksi: Routerly rekisteröi itsensä.",
       "clientSecret": "Client secret",
@@ -4499,7 +4499,7 @@
       "errors": {
         "required": "Valtuuta palvelin ensin.",
         "startFailed": "Valtuutuksen aloittaminen epäonnistui.",
-        "clientRequired": "Tämä palvelin ei rekisteröi asiakassovelluksia: luo OAuth-asiakassovellus palveluntarjoajalla ja anna sen Client ID lisäasetuksiin.",
+        "clientRequired": "Tämä palvelin ei rekisteröi asiakassovelluksia: luo OAuth-asiakassovellus palveluntarjoajalla ja anna sen client ID lisäasetuksiin.",
         "state_invalid": "Tämä valtuutusyritys on tuntematon tai vanhentunut. Aloita uudelleen.",
         "access_denied": "Valtuutus evättiin.",
         "forbidden": "Sinulla ei enää ole oikeutta valtuuttaa MCP-palvelimia.",
@@ -4552,7 +4552,7 @@
       "connect": "Yhdistä asiakas"
     },
     "form": {
-      "back": "Takaisin MCP Gatewayyn",
+      "back": "Takaisin MCP gatewayyn",
       "titleNew": "Lisää gateway",
       "titleEdit": "Gateway: {{name}}",
       "subtitle": "Päätepiste, johon asiakkaat yhdistävät, ja sen tarjoamat työkalut.",
@@ -4601,7 +4601,7 @@
       "notFound": "Salaisuutta ei löytynyt."
     },
     "connect": {
-      "desc": "Ohjaa MCP-asiakas päätepisteeseen ja lähetä salaisuus Authorization-otsakkeessa. Kokeile ensin esimerkkipalvelimella (katso opas).",
+      "desc": "Ohjaa MCP-asiakas päätepisteeseen ja lähetä salaisuus authorization-otsakkeessa. Kokeile ensin esimerkkipalvelimella (katso opas).",
       "endpoint": "Päätepiste",
       "config": "Asiakasasetukset",
       "configHint": "Asiakkaille, jotka käyttävät etäpalvelinta otsakkeiden kanssa (Cursor, Claude Desktop mcp-remote:n kautta jne.).",
@@ -4642,7 +4642,7 @@
           "create": "Luo ryhmä ja anna sille nimi; sijoita se vanhemman ryhmän alle organisaation > tiimin mallintamiseksi.",
           "assign": "Määritä ne routerit, joiden pyynnöt lasketaan ryhmään kuuluviksi.",
           "limit": "Aseta yksi tai useampi raja (kustannukset, pyynnöt tai tokenit) jaksolle tai pyörivälle ikkunalle.",
-          "watch": "Seuraa kulutusta täällä ja avaa <usageLink>Käyttö</usageLink> nähdäksesi pyynnöt; hylätyn pyynnön jäljitys nimeää sen ryhmän, joka on sen estänyt."
+          "watch": "Seuraa kulutusta täällä ja avaa <usageLink>käyttö</usageLink> nähdäksesi pyynnöt; hylätyn pyynnön jäljitys nimeää sen ryhmän, joka on sen estänyt."
         }
       },
       "emptyAction": "Luo ensimmäinen ryhmä"
@@ -4676,6 +4676,6 @@
     "syncNotVerified": "{{count}} luettelon mallia ei ole vahvistettu, eikä niitä ehdotettu."
   },
   "apiErrors": {
-    "model_not_selectable": "Nämä mallit eivät voi vastaanottaa liikennettä: {{models}}. Ota ne käyttöön Mallit-sivulla tai valitse muut."
+    "model_not_selectable": "Nämä mallit eivät voi vastaanottaa liikennettä: {{models}}. Ota ne käyttöön mallit-sivulla tai valitse muut."
   }
 }

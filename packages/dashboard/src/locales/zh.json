@@ -390,7 +390,7 @@
       "piiModeRedact": "遮蔽",
       "piiModeReversible": "可逆",
       "piiModeRedactHint": "匹配项将被替换为固定标签，无法恢复。",
-      "piiModeReversibleHint": "匹配项将被替换为类似 [EMAIL_1] 的占位符；您收到的答案中带有原始值。映射仅在一次请求的内存中存在。图片、音频和文件不被扫描，逐字 Passthrough 路由会拒绝请求（422）。",
+      "piiModeReversibleHint": "匹配项将被替换为类似 [EMAIL_1] 的占位符；您收到的答案中带有原始值。映射仅在一次请求的内存中存在。图片、音频和文件不被扫描，逐字 passthrough 路由会拒绝请求（422）。",
       "invalidRegexLines": "第 {{lines}} 行的正则表达式无效",
       "policyN": "策略 {{n}}",
       "customPatterns": "自定义模式（正则表达式，每行一个）",
@@ -455,7 +455,7 @@
         "accessTokenLabel": "访问令牌",
         "sessionTokenLabel": "会话令牌",
         "accessTokenPlaceholder": "eyJ...",
-        "sessionTokenPlaceholder": "粘贴 sessionKey Cookie 的值 (sk-ant-sid…)",
+        "sessionTokenPlaceholder": "粘贴 sessionKey cookie 的值 (sk-ant-sid…)",
         "openaiInstructions": "登录ChatGPT时，在新标签页中打开 <code>https://chatgpt.com/api/auth/session</code>。复制 <code>accessToken</code> 字段的值(以 <code>eyJ</code> 开头)。令牌有效期约 10 天；当测试开始因 401 失败时，请粘贴新的令牌。为了可靠访问，还应填充下面的 <strong>cf_clearance</strong> 字段。",
         "anthropicInstructions": "<strong>如何获取会话密钥:</strong>登录 <code>https://claude.ai</code> 后,按 F12 打开 DevTools。Chrome/Edge: <strong>Application</strong> → Cookies → <code>https://claude.ai</code>。Firefox: <strong>Storage</strong> → Cookies → <code>https://claude.ai</code>。复制 <code>sessionKey</code> Cookie 的 <strong>Value</strong>(以 <code>sk-ant-sid</code> 开头,例如 <code>sk-ant-sid02-</code>)。这是 HttpOnly Cookie,因此在页面控制台中不可见。在您退出登录或其过期之前一直有效;如果测试开始失败,请粘贴新的密钥。"
       },
@@ -468,7 +468,7 @@
         "anthropicRunCommandStep": "运行此命令并复制它打印的令牌:",
         "anthropicPasteTokenStep": "将令牌粘贴到下面的 <em>订阅OAuth令牌</em> 字段。",
         "termsNote": "当过期时重新生成。通过网关使用订阅可能违反提供商的服务条款。",
-        "openaiTitle": "通过Codex应用使用您的ChatGPT Plus/Pro订阅。",
+        "openaiTitle": "通过Codex应用使用您的ChatGPT plus/Pro订阅。",
         "openaiLoginStep": "使用您的ChatGPT Plus/Pro账户登录Codex桌面应用。",
         "openaiAutoRefreshStep": "Routerly从 <code>~/.codex/auth.json</code> 读取您的访问令牌并自动刷新。无需手动复制/粘贴。",
         "openaiAuthFilePathStep": "将 <em>认证文件路径</em> 字段留空以使用默认值，或输入自定义路径(如果您的Codex应用在其他地方存储认证)。",
@@ -490,7 +490,7 @@
     "mcpClientGuide": {
       "clientAriaLabel": "MCP客户端",
       "hints": {
-        "claudeCode": "在任何地方运行一次。Claude Code将服务器存储在 <code>~/.claude.json</code> 中。",
+        "claudeCode": "在任何地方运行一次。Claude code将服务器存储在 <code>~/.claude.json</code> 中。",
         "claudeDesktop": "放在 <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (Windows上为 <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)，然后重启应用。它生成CLI，所以 <code>routerly</code> 必须在您的PATH中。",
         "codex": "放在 <code>~/.codex/config.toml</code> 中。Codex从环境读取令牌，所以在启动Codex的shell中导出它。",
         "opencode": "放在 <code>~/.config/opencode/opencode.json</code> 中。",
@@ -688,7 +688,7 @@
         "decision-model": {
           "label": "决策模型",
           "description": "决策模型会接收请求和所有策略的结果，并对每个候选项进行排序。如果它无法给出答案或不够确定，则改用默认算法进行排序。",
-          "orchestratorDescription": "决策模型会接收请求以及每个候选 Router 的信号（「$t(common.routingPolicies.labels.health)」、「$t(common.routingPolicies.labels.rate-limit)」、「$t(common.routingPolicies.labels.fairness)」、「$t(common.routingPolicies.labels.performance)」、「$t(common.routingPolicies.labels.budget-remaining)」），并对它们进行排序。如果它无法给出答案或不够确定，则改用默认算法进行排序。"
+          "orchestratorDescription": "决策模型会接收请求以及每个候选 router 的信号（「$t(common.routingPolicies.labels.health)」、「$t(common.routingPolicies.labels.rate-limit)」、「$t(common.routingPolicies.labels.fairness)」、「$t(common.routingPolicies.labels.performance)」、「$t(common.routingPolicies.labels.budget-remaining)」），并对它们进行排序。如果它无法给出答案或不够确定，则改用默认算法进行排序。"
         }
       },
       "fromProfileHint": "显示来自分配的路由配置文件。请在配置文件页面更改。",
@@ -713,7 +713,7 @@
       "periodDescDate": "其他时段有请求；最近一次发生在 {{date}}。",
       "periodDescGeneric": "选择更宽的时间范围以查看更早的请求。",
       "showAll": "显示所有时间",
-      "openUsage": "打开 Usage",
+      "openUsage": "打开 usage",
       "sendTest": "发送测试请求",
       "connectClient": "连接客户端",
       "needsPermission": "您没有执行此步骤的权限：请联系管理员。"
@@ -1184,9 +1184,9 @@
         "systemShutdown": "系统 - 关闭",
         "systemUpdateAvailable": "系统 - 更新可用",
         "systemPermissionsUnsafe": "系统 – 不安全的文件权限",
-        "quotaThresholdReached": "Budget – Model Quota Near Limit",
-        "quotaExhausted": "Budget – Model Quota Exhausted",
-        "quotaReset": "Budget – Model Quota Reset"
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset"
       },
       "removeChannelTooltip": "删除频道",
       "removeChannelConfirm": "删除频道？",
@@ -1830,10 +1830,10 @@
         "empty": "此期间压缩器未压缩任何请求。",
         "columns": {
           "calls": "压缩调用次数",
-          "tokensSaved": "节省的 Tokens",
+          "tokensSaved": "节省的 tokens",
           "summaryCost": "摘要成本"
         },
-        "hint": "从不符合模型窗口的请求中删除的 Tokens。摘要成本是压缩器自身摘要调用的费用；缓存摘要不计费。"
+        "hint": "从不符合模型窗口的请求中删除的 tokens。摘要成本是压缩器自身摘要调用的费用；缓存摘要不计费。"
       },
       "emptyState": {
         "neverTitle": "此路由器尚未收到任何请求",
@@ -1990,7 +1990,7 @@
           "matchRequired": "每个例外都需要一个模式。",
           "duplicateMatch": "匹配项重复“{{match}}”。",
           "targetMissing": "例外“{{match}}”的目标不是此路由器的模型。",
-          "targetStale": "此模型已不在 Router 中：请选择其他模型。",
+          "targetStale": "此模型已不在 router 中：请选择其他模型。",
           "targetRequired": "请选择将回答的模型。",
           "fix": "保存前请修复高亮的异常。"
         },
@@ -2024,7 +2024,7 @@
         "disabledSuffix": "(已禁用)",
         "thresholdSuffix": ", 阈值 {{threshold}}",
         "none": "无配置文件",
-        "noneHint": "此 Router 上无优化器运行。自定义下保存的步骤被保留但不使用。"
+        "noneHint": "此 router 上无优化器运行。自定义下保存的步骤被保留但不使用。"
       },
       "customHint": "拖动以重新排序，切换以启用。某些优化器使用阈值来控制它们修剪的激进程度。",
       "saveButton": "保存优化器",
@@ -2174,9 +2174,9 @@
           "saveFailed": "保存令牌出错"
         },
         "limitsMode": "限制模式",
-        "limitsModeHint": "替换：仅应用此令牌限制。扩展：同时应用 Router 限制，以最严格为准。禁用：该模型没有限制。",
-        "limitsModeReplace": "替换 Router 限制",
-        "limitsModeExtend": "叠加 Router 限制",
+        "limitsModeHint": "替换：仅应用此令牌限制。扩展：同时应用 router 限制，以最严格为准。禁用：该模型没有限制。",
+        "limitsModeReplace": "替换 router 限制",
+        "limitsModeExtend": "叠加 router 限制",
         "limitsModeDisable": "完全无限制",
         "readOnly": "您可以查看此令牌，但无法更改：需要 router:write 或 token:write 权限。"
       }
@@ -2231,7 +2231,7 @@
         "disabledSuffix": ", 已禁用",
         "piiRedaction": "个人身份信息编辑({{target}})",
         "none": "无配置文件",
-        "noneHint": "此 Router 上无护栏和 PII 政策。自定义下保存的规则被保留但不使用。"
+        "noneHint": "此 router 上无护栏和 PII 政策。自定义下保存的规则被保留但不使用。"
       },
       "effective": {
         "title": "Applies on this router",
@@ -2633,7 +2633,7 @@
       "import": {
         "importTitle": "Import into {{label}}",
         "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to Connections",
+        "backToConnections": "Back to connections",
         "selected": "{{count}} selected",
         "importSelected": "Import selected",
         "clearSelection": "Clear",
@@ -3012,7 +3012,7 @@
         "ok": "可用（{{ms}} 毫秒）",
         "code": {
           "model_not_offered": "提供方未提供",
-          "not_chat_model": "不是 Chat 模型：仅能通过其他 API 使用",
+          "not_chat_model": "不是 chat 模型：仅能通过其他 API 使用",
           "requires_audio": "需要音频输入或输出",
           "unsupported_parameter": "某个请求参数不被此模型接受",
           "auth_failed": "提供方拒绝了密钥",
@@ -3026,9 +3026,9 @@
         "test": "测试",
         "testDone": "测试完成：{{ok}} 可用，{{failed}} 失败，{{skipped}} 不可测试。",
         "verify": "一致性检查",
-        "verifyConfirm": "一致性检查会对所选的 {{count}} 个 Chat 模型发送多次请求并消耗令牌。继续吗？",
+        "verifyConfirm": "一致性检查会对所选的 {{count}} 个 chat 模型发送多次请求并消耗令牌。继续吗？",
         "verifyDone": "一致性检查完成：{{ok}} 成功，{{failed}} 失败。",
-        "verifyNone": "一致性检查仅对 Chat 模型运行：未选择任何模型。",
+        "verifyNone": "一致性检查仅对 chat 模型运行：未选择任何模型。",
         "removeConfirm": "移除所选的 {{count}} 个模型？使用它们的路由器将失去对这些模型的访问。",
         "testMarked": "测试已停用：{{count}}。",
         "testEndpoint": "{{connection}} 的所有模型都返回 404：请检查连接的 endpoint。"
@@ -3229,7 +3229,7 @@
     },
     "connectCard": {
       "title": "连接客户端",
-      "desc": "将Claude Code、Codex、Cursor和 {{count}} 个更多指向此网关。"
+      "desc": "将Claude code、Codex、Cursor和 {{count}} 个更多指向此网关。"
     },
     "empty": {
       "title": "Routerly 尚未处理任何请求",
@@ -3894,7 +3894,7 @@
       },
       "editProfileTitle": "编辑 {{label}}",
       "builtinHint": "内置配置文件无法编辑。克隆一个以定制它。",
-      "assignHint": "此配置文件可以分配给任意数量的 Router。",
+      "assignHint": "此配置文件可以分配给任意数量的 router。",
       "noPermission": "您没有权限查看配置文件。",
       "label": "标签",
       "optimizers": "优化器",
@@ -3922,7 +3922,7 @@
       },
       "traceContent": {
         "label": "跟踪内容",
-        "hint": "捕获使用该配置文件进行路由和判定调用的提示和回答。默认关闭；不会为使用该配置的 Router 启用捕获。",
+        "hint": "捕获使用该配置文件进行路由和判定调用的提示和回答。默认关闭；不会为使用该配置的 router 启用捕获。",
         "toggle": "捕获路由和判定文本"
       },
       "fallbackStrategy": {
@@ -4028,9 +4028,9 @@
     },
     "examples": {
       "title": "代码示例",
-      "description": "为你的语言准备的可粘贴代码。端点和模型已填写；请将 token 替换为来自你的 Router 的一个。",
+      "description": "为你的语言准备的可粘贴代码。端点和模型已填写；请将 token 替换为来自你的 router 的一个。",
       "router": "Router",
-      "noRouter": "未选择 Router",
+      "noRouter": "未选择 router",
       "language": "语言",
       "variant": "调用类型",
       "variants": {
@@ -4039,7 +4039,7 @@
         "tools": "工具"
       },
       "tokenLink": "创建或查看 {{name}} 的 tokens",
-      "routersLink": "选择一个 Router 来创建其 token"
+      "routersLink": "选择一个 router 来创建其 token"
     }
   },
   "callConfig": {
@@ -4244,7 +4244,7 @@
       "inherited": "从连接继承：{{value}}",
       "inheritedNone": "连接未声明（未知）",
       "ownHint": "此处声明将覆盖此模型的连接设置。",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -4339,11 +4339,11 @@
     "effects": {
       "title": "Effect on routers",
       "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "none": "No router has privacy requirements yet. Set them in the router's routing tab.",
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
-      "open": "Open Routing tab",
+      "open": "Open routing tab",
       "loadFailed": "Could not load the effect on routers."
     }
   },
@@ -4412,7 +4412,7 @@
       "id": "Identifier",
       "idHint": "小写字母、数字和短横线。创建后不可更改；作为工具名的前缀。",
       "url": "URL (Streamable HTTP)",
-      "headers": "发送到服务器的 Header",
+      "headers": "发送到服务器的 header",
       "headersHint": "用于认证。值加密存储，之后不再显示；留空表示保持原值。",
       "timeout": "超时时间（秒）",
       "limits": "调用限制",
@@ -4552,7 +4552,7 @@
       "connect": "连接客户端"
     },
     "form": {
-      "back": "返回 MCP Gateway",
+      "back": "返回 MCP gateway",
       "titleNew": "添加网关",
       "titleEdit": "网关: {{name}}",
       "subtitle": "客户端连接的端点，以及它提供的工具。",
@@ -4583,7 +4583,7 @@
       "back": "返回网关",
       "newTitle": "添加密钥",
       "newSubtitle": "为网关 \"{{name}}\" 的 MCP 客户端创建的凭证。",
-      "namePlaceholder": "例如 Anna 的 Claude Desktop",
+      "namePlaceholder": "例如 Anna 的 Claude desktop",
       "nameHint": "在调用日志中标识客户端。不必唯一。",
       "expiryHint": "留空表示密钥永不过期。",
       "narrow": "将此密钥限制为某些工具",
@@ -4601,10 +4601,10 @@
       "notFound": "未找到密钥。"
     },
     "connect": {
-      "desc": "将 MCP 客户端指向该端点，并在 Authorization 头中发送密钥。先用示例服务器测试（参见指南）。",
+      "desc": "将 MCP 客户端指向该端点，并在 authorization 头中发送密钥。先用示例服务器测试（参见指南）。",
       "endpoint": "端点",
       "config": "客户端配置",
-      "configHint": "适用于使用远程服务器并支持 HTTP 头的客户端（如 Cursor、Claude Desktop 通过 mcp-remote 等）。",
+      "configHint": "适用于使用远程服务器并支持 HTTP 头的客户端（如 Cursor、Claude desktop 通过 mcp-remote 等）。",
       "curl": "使用 curl 快速测试",
       "placeholder": "<你的密钥>"
     },
@@ -4618,23 +4618,23 @@
   "spendGroups": {
     "list": {
       "title": "消费组",
-      "subtitle": "多个 Router 共用一个上限：组织 > 团队",
+      "subtitle": "多个 router 共用一个上限：组织 > 团队",
       "noPermission": "你没有查看消费组的权限。",
       "count": "{{count}} 个消费组",
       "count_other": "{{count}} 个消费组",
       "newGroup": "新建消费组",
-      "empty": "尚无消费组。创建一个即可为多个 Router 设置共同的支出上限。",
+      "empty": "尚无消费组。创建一个即可为多个 router 设置共同的支出上限。",
       "columns": {
         "name": "分组",
         "routers": "Router",
         "limits": "限额"
       },
-      "noRouters": "无 Router",
+      "noRouters": "无 router",
       "noLimits": "无上限：此组不做阻断",
       "edit": "编辑",
       "delete": "删除",
-      "deleteConfirm": "删除消费组“{{name}}”？其 Router 将不再受其上限制约。",
-      "deleteConfirmChildren": "删除消费组“{{name}}”？其 Router 将不再受其上限制约，子组将上移到其父级。",
+      "deleteConfirm": "删除消费组“{{name}}”？其 router 将不再受其上限制约。",
+      "deleteConfirmChildren": "删除消费组“{{name}}”？其 router 将不再受其上限制约，子组将上移到其父级。",
       "intro": {
         "title": "花费分组的用途是什么",
         "body": "一个花费分组将一个团队、一个项目或一个 API 密钥下的 router 集合在一个共同上限之下。它们的总花费会被一起计入；当分组达到上限时，分组内的每个 router（及其子分组中的 router）都会被拒绝，直到时间窗口重置。",
@@ -4658,12 +4658,12 @@
       "description": "描述",
       "parent": "父组",
       "parentNone": "无（顶级）",
-      "parentHint": "父组的限制同样适用于本组下的 Router。",
+      "parentHint": "父组的限制同样适用于本组下的 router。",
       "routers": "Router",
-      "routersPlaceholder": "选择 Router…",
-      "routersHint": "一个 Router 只能属于一个组。Orchestrator 和 Passthrough Router 无法加入。",
+      "routersPlaceholder": "选择 router…",
+      "routersHint": "一个 router 只能属于一个组。Orchestrator 和 passthrough router 无法加入。",
       "limits": "限额",
-      "limitsHint": "为本组及其子组下的 Router 设定总支出上限（覆盖所有模型）。任一上限达到后，这些 Router 会被拒绝，直至窗口重置。",
+      "limitsHint": "为本组及其子组下的 router 设定总支出上限（覆盖所有模型）。任一上限达到后，这些 router 会被拒绝，直至窗口重置。",
       "save": "保存"
     },
     "errors": {

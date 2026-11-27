@@ -261,7 +261,7 @@
       "selectModel": "انتخاب مدل",
       "context": {
         "allowCompaction": "اجازه فشرده‌سازی",
-        "allowCompactionHint": "به جای حذف مدلی که پنجره‌ی زمینه‌اش خیلی کوچک است، اجازه دهید Compactor درخواست را برای تناسب فشرده کند. این فقط زمانی مؤثر است که Compactor روتر فعال باشد.",
+        "allowCompactionHint": "به جای حذف مدلی که پنجره‌ی زمینه‌اش خیلی کوچک است، اجازه دهید compactor درخواست را برای تناسب فشرده کند. این فقط زمانی مؤثر است که compactor روتر فعال باشد.",
         "feasibilityRatio": "نسبت قابلیت تحقق",
         "compactScore": "امتیاز فشردگی",
         "ratioInvalid": "نسبت قابلیت تحقق باید بزرگ‌تر از ۱ باشد.",
@@ -713,7 +713,7 @@
       "periodDescDate": "در بازه‌های دیگر درخواست‌هایی وجود داشت؛ جدیدترین در {{date}}",
       "periodDescGeneric": "بازه زمانی وسیع‌تری را امتحان کنید تا درخواست‌های قبلی را ببینید",
       "showAll": "نمایش همه زمان‌ها",
-      "openUsage": "صفحه Usage را باز کنید",
+      "openUsage": "صفحه usage را باز کنید",
       "sendTest": "درخواست آزمایشی ارسال کنید",
       "connectClient": "کلاینت متصل کنید",
       "needsPermission": "برای این مرحله مجوز ندارید: از یک مدیر درخواست کنید"
@@ -1184,9 +1184,9 @@
         "systemShutdown": "سیستم – خاموش‌شدن",
         "systemUpdateAvailable": "سیستم – به‌روزرسانی در دسترس",
         "systemPermissionsUnsafe": "سیستم – دسترسی‌های ناامن فایل",
-        "quotaThresholdReached": "Budget – Model Quota Near Limit",
-        "quotaExhausted": "Budget – Model Quota Exhausted",
-        "quotaReset": "Budget – Model Quota Reset"
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset"
       },
       "removeChannelTooltip": "حذف کانال",
       "removeChannelConfirm": "کانال حذف شود؟",
@@ -1469,9 +1469,9 @@
           "site": "سایت"
         },
         "grafana": {
-          "remoteWriteUrl": "نشانی Remote Write",
+          "remoteWriteUrl": "نشانی remote write",
           "description": "در <strong>Grafana Cloud → Connections → Prometheus → Details</strong> به‌عنوان «Remote Write Endpoint» یافت می‌شود.",
-          "username": "نام کاربری / شناسه Stack",
+          "username": "نام کاربری / شناسه stack",
           "usernameHint": "شناسه عددی نشان‌داده‌شده در جزئیات اتصال Prometheus.",
           "apiKey": "کلید API / توکن",
           "apiKeyHint": "توکن Grafana Cloud با نقش <strong>MetricsPublisher</strong>."
@@ -1884,7 +1884,7 @@
         "passthrough": {
           "heading": "نحوه اتصال",
           "intro": "Passthrough هر درخواست را بدون تغییر ارسال می‌کند — از <strong>کلید خود</strong> را از ارائه‌دهنده بالادستی به عنوان کلید API استفاده کنید، هرگز توکن Routerly استفاده نکنید. Routerly هیچ اعتباری برای این مسیریاب ذخیره یا صادر نمی‌کند؛ هرچه کلاینت ارسال کند مستقیم به ارائه‌دهنده می‌رود.",
-          "noLimits": "بودجه و محدودیت‌ها برای این مسیریاب اعمال نمی‌شوند: هزینه ترافیک Passthrough نامشخص است، بنابراین هرگز برای هیچ محدودیت هزینه بررسی یا شمارش نمی‌شود.",
+          "noLimits": "بودجه و محدودیت‌ها برای این مسیریاب اعمال نمی‌شوند: هزینه ترافیک passthrough نامشخص است، بنابراین هرگز برای هیچ محدودیت هزینه بررسی یا شمارش نمی‌شود.",
           "openaiTitle": "OpenAI SDK",
           "openaiBase": "URL پایه <code>{{url}}</code> — بدون پسوند <code>/v1</code>، SDK هنوز مسیر خود را دقیقاً مانند API OpenAI واقعی اضافه می‌کند.",
           "anthropicTitle": "Anthropic SDK",
@@ -1990,7 +1990,7 @@
           "matchRequired": "هر استثنا به یک الگو نیاز دارد.",
           "duplicateMatch": "تطابق تکراری \"{{match}}\".",
           "targetMissing": "مقصد استثنای \"{{match}}\" مدلی از این مسیریاب نیست.",
-          "targetStale": "این مدل دیگر در Router نیست: مدل دیگری انتخاب کنید.",
+          "targetStale": "این مدل دیگر در router نیست: مدل دیگری انتخاب کنید.",
           "targetRequired": "مدلی که پاسخ می‌دهد را انتخاب کنید.",
           "fix": "استثناهای برجسته را قبل از ذخیره اصلاح کنید."
         },
@@ -2024,7 +2024,7 @@
         "disabledSuffix": "(غیرفعال)",
         "thresholdSuffix": "، آستانه {{threshold}}",
         "none": "بدون پروفایل",
-        "noneHint": "هیچ بهینه‌سازی روی این Router اجرا نمی‌شود. مراحل ذخیره‌شده تحت Custom نگه داشته می‌شوند اما استفاده نمی‌شوند."
+        "noneHint": "هیچ بهینه‌سازی روی این router اجرا نمی‌شود. مراحل ذخیره‌شده تحت custom نگه داشته می‌شوند اما استفاده نمی‌شوند."
       },
       "customHint": "برای تغییر ترتیب بکشید، برای فعال‌سازی ضامن بزنید. برخی بهینه‌سازها از آستانه برای کنترل شدت کاهش استفاده می‌کنند.",
       "saveButton": "ذخیره بهینه‌سازها",
@@ -2174,9 +2174,9 @@
           "saveFailed": "خطا در ذخیره توکن"
         },
         "limitsMode": "حالت محدودیت‌ها",
-        "limitsModeHint": "Replace: فقط محدودیت‌های همین توکن اعمال می‌شود. Extend: محدودیت‌های Router هم اعمال می‌شود و محدودترین اجرا می‌شود. Disable: این مدل محدودیتی ندارد.",
-        "limitsModeReplace": "جایگزینی محدودیت‌های Router",
-        "limitsModeExtend": "اضافه شدن روی محدودیت‌های Router",
+        "limitsModeHint": "Replace: فقط محدودیت‌های همین توکن اعمال می‌شود. Extend: محدودیت‌های router هم اعمال می‌شود و محدودترین اجرا می‌شود. Disable: این مدل محدودیتی ندارد.",
+        "limitsModeReplace": "جایگزینی محدودیت‌های router",
+        "limitsModeExtend": "اضافه شدن روی محدودیت‌های router",
         "limitsModeDisable": "بدون هیچ محدودیتی",
         "readOnly": "شما می‌توانید این توکن را مشاهده کنید اما نمی‌توانید تغییر دهید: این نیاز به مجوز router:write یا token:write دارد."
       }
@@ -2231,7 +2231,7 @@
         "disabledSuffix": "، غیرفعال",
         "piiRedaction": "پنهان‌سازی اطلاعات شخصی ({{target}})",
         "none": "بدون پروفایل",
-        "noneHint": "هیچ Guardrail و سیاست PII روی این Router اعمال نمی‌شود. قواعد ذخیره‌شده تحت Custom نگه داشته می‌شوند اما استفاده نمی‌شوند."
+        "noneHint": "هیچ guardrail و سیاست PII روی این router اعمال نمی‌شود. قواعد ذخیره‌شده تحت custom نگه داشته می‌شوند اما استفاده نمی‌شوند."
       },
       "effective": {
         "title": "Applies on this router",
@@ -2265,7 +2265,7 @@
       "startFromButton": "کپی به سفارشی",
       "replaceConfirm": "این عمل تنظیمات سفارشی فعلی ویرایشگر را با نسخه‌ای از پروفایل جایگزین می‌کند. تنظیمات ذخیره شده تنها هنگام ذخیره تغییر می‌کند.",
       "replaceConfirmButton": "Replace",
-      "pendingNone": "تغییر ذخیره‌نشده: این Router از هیچ پروفایلی استفاده نخواهد کرد. تا زمانی که ذخیره نکنید، هیچ تغییری اعمال نمی‌شود."
+      "pendingNone": "تغییر ذخیره‌نشده: این router از هیچ پروفایلی استفاده نخواهد کرد. تا زمانی که ذخیره نکنید، هیچ تغییری اعمال نمی‌شود."
     },
     "compactor": {
       "title": "کامپکتور",
@@ -2633,7 +2633,7 @@
       "import": {
         "importTitle": "Import into {{label}}",
         "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to Connections",
+        "backToConnections": "Back to connections",
         "selected": "{{count}} selected",
         "importSelected": "Import selected",
         "clearSelection": "Clear",
@@ -3012,7 +3012,7 @@
         "ok": "کار می‌کند ({{ms}} ms)",
         "code": {
           "model_not_offered": "توسط ارائه‌دهنده ارائه نشده",
-          "not_chat_model": "مدل Chat نیست: فقط از طریق یک API دیگر کار می‌کند",
+          "not_chat_model": "مدل chat نیست: فقط از طریق یک API دیگر کار می‌کند",
           "requires_audio": "نیاز به ورودی یا خروجی صوتی دارد",
           "unsupported_parameter": "یک پارامتر درخواست توسط این مدل پذیرفته نمی‌شود",
           "auth_failed": "ارائه‌دهنده کلید را رد کرد",
@@ -3026,9 +3026,9 @@
         "test": "تست",
         "testDone": "تست تمام شد: {{ok}} موفق، {{failed}} ناموفق، {{skipped}} قابل تست نبود",
         "verify": "بررسی سازگاری",
-        "verifyConfirm": "بررسی تطابق چندین درخواست به هر یک از {{count}} مدل‌های Chat ارسال می‌کند و توکن مصرف می‌کند. ادامه می‌دهید؟",
+        "verifyConfirm": "بررسی تطابق چندین درخواست به هر یک از {{count}} مدل‌های chat ارسال می‌کند و توکن مصرف می‌کند. ادامه می‌دهید؟",
         "verifyDone": "بررسی تطابق تمام شد: {{ok}} موفق، {{failed}} ناموفق",
-        "verifyNone": "بررسی تطابق تنها روی مدل‌های Chat اجرا می‌شود: هیچ مدلی انتخاب نشده",
+        "verifyNone": "بررسی تطابق تنها روی مدل‌های chat اجرا می‌شود: هیچ مدلی انتخاب نشده",
         "removeConfirm": "حذف {{count}} مدل انتخاب‌شده؟ روترهایی که از آن‌ها استفاده می‌کنند، آن‌ها را از دست خواهند داد.",
         "testMarked": "غیرفعال‌شده توسط آزمون: {{count}}.",
         "testEndpoint": "همه مدل‌های {{connection}} پاسخ 404 می‌دهند: نقطه پایانی اتصال را بررسی کنید."
@@ -3044,7 +3044,7 @@
         "type": {
           "router": "روتر",
           "orchestrator": "هماهنگ‌کننده",
-          "passthrough": "روتر Passthrough",
+          "passthrough": "روتر passthrough",
           "profile": "پروفایل",
           "experiment": "آزمایش"
         }
@@ -3480,7 +3480,7 @@
       "eventCount": "{{count}} رویداد",
       "eventCount_other": "{{count}} رویداد",
       "noTrace": "ردیابی‌ای در دسترس نیست. داده ردیابی فقط برای فراخوانی‌های جدید ثبت می‌شود.",
-      "routedByException": "استثنای Passthrough",
+      "routedByException": "استثنای passthrough",
       "compactor": {
         "outcome": "Outcome",
         "model": "Model",
@@ -3894,7 +3894,7 @@
       },
       "editProfileTitle": "ویرایش {{label}}",
       "builtinHint": "پروفایل‌های داخلی نمی‌توانند ویرایش شوند. برای شخصی‌سازی یکی را کلون کنید.",
-      "assignHint": "این پروفایل را می‌توان به هر تعداد Router اختصاص داد.",
+      "assignHint": "این پروفایل را می‌توان به هر تعداد router اختصاص داد.",
       "noPermission": "شما اجازه مشاهده پروفایل‌ها را ندارید.",
       "label": "برچسب",
       "optimizers": "بهینه‌سازها",
@@ -4028,9 +4028,9 @@
     },
     "examples": {
       "title": "نمونه‌های کد",
-      "description": "کد آماده برای چسباندن برای زبان شما. Endpoint و مدل پر شده‌اند؛ token را با یکی از Router خود جایگزین کنید.",
+      "description": "کد آماده برای چسباندن برای زبان شما. Endpoint و مدل پر شده‌اند؛ token را با یکی از router خود جایگزین کنید.",
       "router": "Router",
-      "noRouter": "هیچ Router انتخاب نشده است",
+      "noRouter": "هیچ router انتخاب نشده است",
       "language": "زبان",
       "variant": "نوع فراخوانی",
       "variants": {
@@ -4039,7 +4039,7 @@
         "tools": "ابزارها"
       },
       "tokenLink": "ایجاد یا مشاهده tokens مربوط به {{name}}",
-      "routersLink": "یک Router را انتخاب کنید تا token آن را ایجاد کنید"
+      "routersLink": "یک router را انتخاب کنید تا token آن را ایجاد کنید"
     }
   },
   "callConfig": {
@@ -4179,7 +4179,7 @@
     "valuesCombined": "مقادیر ترکیب‌شده از سیاست‌ها",
     "apply": {
       "title": "چه تنظیماتی اعمال شوند",
-      "intro": "انتخاب کنید Router در هر فراخوانی چه چیزی را تنظیم کند؛ بقیه دست‌نخورده می‌ماند.",
+      "intro": "انتخاب کنید router در هر فراخوانی چه چیزی را تنظیم کند؛ بقیه دست‌نخورده می‌ماند.",
       "setting": "اعمال {{setting}}",
       "override": "جایگزینی مقدار ارسال‌شده توسط کلاینت",
       "hint": {
@@ -4244,7 +4244,7 @@
       "inherited": "به ارث رسیده از اتصال: {{value}}",
       "inheritedNone": "اعلام نشده در اتصال (ناشناخته)",
       "ownHint": "اعلام یک مقدار اینجا اتصال برای این مدل را بازنویسی می‌کند.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -4273,8 +4273,8 @@
       "verifiedOnlyHint": "ادعاهای اعلام‌شده توسط اپراتور معتبر نیستند.",
       "none": "بدون نیازمندی: همه مقصدها واجد شرایط هستند.",
       "fromProfile": "از پروفایل",
-      "fromProfileHint": "پروفایل مرتبط \"{{label}}\" این نیازمندی‌ها را اضافه می‌کند. آنها با نیازمندی‌های خود Router ادغام می‌شوند: سخت‌گیرانه‌ترین ترکیب اعمال می‌شود.",
-      "mergeNote": "نیازمندی‌های Router و پروفایل مرتبط آن ادغام می‌شوند؛ سخت‌گیرانه‌ترین اعمال می‌شود.",
+      "fromProfileHint": "پروفایل مرتبط \"{{label}}\" این نیازمندی‌ها را اضافه می‌کند. آنها با نیازمندی‌های خود router ادغام می‌شوند: سخت‌گیرانه‌ترین ترکیب اعمال می‌شود.",
+      "mergeNote": "نیازمندی‌های router و پروفایل مرتبط آن ادغام می‌شوند؛ سخت‌گیرانه‌ترین اعمال می‌شود.",
       "impact": "یک مقصد که تمام نیازها را برآورده نکند، هیچ درخواستی دریافت نمی‌کند. اگر هیچ مقصدی واجد شرایط نباشد، روتر تمام درخواست‌ها را با خطا (۵۰۳) پاسخ می‌دهد. قبل از ذخیره، صلاحیت را زیر بررسی کنید."
     },
     "eligibility": {
@@ -4302,7 +4302,7 @@
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "رتبه‌بندی با مدل تصمیم"
       },
-      "passthrough": "فوروارد Passthrough هرگز در حالی که الزامات حریم خصوصی فعال است مجاز نیست: زیرا از اعتبارنامه خود مشتری استفاده می‌کند و Routerly نمی‌تواند برنامه، منطقه یا نگهداری آن را بداند. تنها مدل‌های خود این روتر مجاز هستند.",
+      "passthrough": "فوروارد passthrough هرگز در حالی که الزامات حریم خصوصی فعال است مجاز نیست: زیرا از اعتبارنامه خود مشتری استفاده می‌کند و Routerly نمی‌تواند برنامه، منطقه یا نگهداری آن را بداند. تنها مدل‌های خود این روتر مجاز هستند.",
       "intro": "هر مقصد با استفاده از ادعاهای حفظ حریم خصوصی اعلام‌شده در اتصال یا مدل آن در برابر نیازهای بالا بررسی می‌شود. ادعاهای ناشناخته هیچ‌گاه یک نیاز را برآورده نمی‌کنند.",
       "blockingTitle": "هیچ مقصدی واجد شرایط نیست.",
       "blocking": "ذخیره شده به این صورت، روتر تمام درخواست‌ها را با خطا (۵۰۳) رد می‌کند. ادعاهای گم‌شده در مقصدهای زیر را اعلام کنید یا نیازها را کاهش دهید.",
@@ -4339,11 +4339,11 @@
     "effects": {
       "title": "Effect on routers",
       "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "none": "No router has privacy requirements yet. Set them in the router's routing tab.",
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
-      "open": "Open Routing tab",
+      "open": "Open routing tab",
       "loadFailed": "Could not load the effect on routers."
     }
   },
@@ -4583,7 +4583,7 @@
       "back": "بازگشت به درگاه",
       "newTitle": "افزودن رمز",
       "newSubtitle": "یک اعتبار برای کلاینت MCP درگاه \"{{name}}\".",
-      "namePlaceholder": "مثلاً Claude Desktop of Anna",
+      "namePlaceholder": "مثلاً Claude desktop of Anna",
       "nameHint": "نام کلاینت را در لاگ تماس مشخص می‌کند. لازم نیست یکتا باشد.",
       "expiryHint": "برای رمزی که هرگز منقضی نمی‌شود خالی بگذارید.",
       "narrow": "این رمز را به برخی ابزارها محدود کنید",
@@ -4601,10 +4601,10 @@
       "notFound": "رمز یافت نشد."
     },
     "connect": {
-      "desc": "کلاینت MCP را به endpoint اشاره کنید و کلید را در هدر Authorization ارسال کنید. ابتدا با سرور نمونه امتحان کنید (راهنما را ببینید).",
+      "desc": "کلاینت MCP را به endpoint اشاره کنید و کلید را در هدر authorization ارسال کنید. ابتدا با سرور نمونه امتحان کنید (راهنما را ببینید).",
       "endpoint": "Endpoint",
       "config": "پیکربندی کلاینت",
-      "configHint": "برای کلاینت‌هایی که سرور راه دور را همراه با هدرها می‌پذیرند (مثل Cursor، Claude Desktop از طریق mcp-remote و دیگران).",
+      "configHint": "برای کلاینت‌هایی که سرور راه دور را همراه با هدرها می‌پذیرند (مثل Cursor، Claude desktop از طریق mcp-remote و دیگران).",
       "curl": "تست سریع با curl",
       "placeholder": "<کلید شما>"
     },
@@ -4618,23 +4618,23 @@
   "spendGroups": {
     "list": {
       "title": "گروه‌های هزینه",
-      "subtitle": "یک سقف مشترک برای چند Router: سازمان > تیم",
+      "subtitle": "یک سقف مشترک برای چند router: سازمان > تیم",
       "noPermission": "شما اجازه مشاهده گروه‌های هزینه را ندارید.",
       "count": "{{count}} گروه هزینه",
       "count_other": "{{count}} گروه هزینه",
       "newGroup": "گروه هزینه جدید",
-      "empty": "هنوز هیچ گروه هزینه‌ای وجود ندارد. یکی بسازید تا سقف هزینه‌ی چند Router را با هم محدود کنید.",
+      "empty": "هنوز هیچ گروه هزینه‌ای وجود ندارد. یکی بسازید تا سقف هزینه‌ی چند router را با هم محدود کنید.",
       "columns": {
         "name": "گروه",
         "routers": "روترها",
         "limits": "محدودیت‌ها"
       },
-      "noRouters": "بدون Router",
+      "noRouters": "بدون router",
       "noLimits": "بدون محدودیت: این گروه هیچ چیزی را مسدود نمی‌کند",
       "edit": "ویرایش",
       "delete": "حذف",
-      "deleteConfirm": "گروه هزینه «{{name}}» حذف شود؟ Routerهای آن دیگر با این گروه محدود نخواهند شد.",
-      "deleteConfirmChildren": "گروه هزینه «{{name}}» حذف شود؟ Routerهای آن دیگر با این گروه محدود نخواهند شد و گروه‌های فرزندش به والد منتقل می‌شوند.",
+      "deleteConfirm": "گروه هزینه «{{name}}» حذف شود؟ routerهای آن دیگر با این گروه محدود نخواهند شد.",
+      "deleteConfirmChildren": "گروه هزینه «{{name}}» حذف شود؟ routerهای آن دیگر با این گروه محدود نخواهند شد و گروه‌های فرزندش به والد منتقل می‌شوند.",
       "intro": {
         "title": "هدف گروه‌های هزینه چیست؟",
         "body": "یک گروه هزینه، routerهای یک تیم، یک پروژه یا یک کلید API را زیر یک سقف مشترک گرد می‌آورد. مصرف آنها با هم محاسبه می‌شود و هنگامی که محدودیت گروهی به سقف برسد، هر router از گروه (و گروه‌های فرزند آن) تا بازنشانی پنجره مسدود می‌شود.",
@@ -4658,12 +4658,12 @@
       "description": "توضیحات",
       "parent": "گروه والد",
       "parentNone": "ندارد (بالا‌ترین سطح)",
-      "parentHint": "محدودیت‌های والد روی Routerهای این گروه هم اعمال می‌شود.",
+      "parentHint": "محدودیت‌های والد روی routerهای این گروه هم اعمال می‌شود.",
       "routers": "روترها",
-      "routersPlaceholder": "انتخاب Router…",
-      "routersHint": "یک Router فقط می‌تواند عضو یک گروه باشد. Orchestratorها و Passthrough Routerها نمی‌توانند عضو شوند.",
+      "routersPlaceholder": "انتخاب router…",
+      "routersHint": "یک router فقط می‌تواند عضو یک گروه باشد. Orchestratorها و passthrough routerها نمی‌توانند عضو شوند.",
       "limits": "محدودیت‌ها",
-      "limitsHint": "کل هزینه (همه مدل‌ها) برای Routerهای این گروه و گروه‌های فرزندش را محدود کنید. اگر یکی به سقف برسد، آن Routerها تا بازنشانی پنجره رد می‌شوند.",
+      "limitsHint": "کل هزینه (همه مدل‌ها) برای routerهای این گروه و گروه‌های فرزندش را محدود کنید. اگر یکی به سقف برسد، آن routerها تا بازنشانی پنجره رد می‌شوند.",
       "save": "ذخیره"
     },
     "errors": {

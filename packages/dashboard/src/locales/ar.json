@@ -188,7 +188,7 @@
         "loadFailed": "تم تثبيت الاعتماد الاختياري، لكن مكتبتها الأصلية لا يمكن تحميلها على مضيف الخدمة (على سبيل المثال ملف ثنائي يعتمد على glibc فقط على صورة Alpine). هذه الخطوة غير متاحة على هذا المضيف."
       },
       "checkpointAria": "نقطة التحقق LLMLingua-2",
-      "checkpointsNote": "نقاط التحقق على مضيف الخدمة. وهي مشتركة: كل Router يختار واحدة يستخدم نفس التنزيل.",
+      "checkpointsNote": "نقاط التحقق على مضيف الخدمة. وهي مشتركة: كل router يختار واحدة يستخدم نفس التنزيل.",
       "defaultBadge": "افتراضي",
       "download": "تنزيل",
       "downloadingLabel": "جارٍ تنزيل {{label}}",
@@ -342,7 +342,7 @@
       "intentsHint": "كل نية تجمع عبارات نموذجية تمثل فئة من الطلبات. كلما كانت رسالة المستخدم أقرب إلى أمثلة النية، زادت درجتها.",
       "maxCompletionTokensHint": "يحدد عدد توكنات مخرجات نموذج التوجيه. اتركه فارغًا لاستخدام الإعداد الافتراضي للمزوّد.",
       "maxPromptCharsHint": "يحدد حدًا لحجم موجه التوجيه. يتم الحفاظ على طلب المستخدم أولًا (ذيله، بدون كتل تذكير النظام)؛ ويحصل موجه النظام على الباقي. اتركه فارغًا لعدم وجود حد.",
-      "memoryHint": "إذا تم تفعيلها، تُدرج آخر N رسائل من تاريخ المحادثة في موجه التوجيه لمنح Router سياقًا إضافيًا.",
+      "memoryHint": "إذا تم تفعيلها، تُدرج آخر N رسائل من تاريخ المحادثة في موجه التوجيه لمنح router سياقًا إضافيًا.",
       "moreExamples": "عرض {{n}} المزيد",
       "noExamples": "لا توجد أمثلة بعد. أضف عبارات تمثيلية أدناه.",
       "noPolicies": "لا توجد سياسات توجيه مُكوّنة.",
@@ -390,7 +390,7 @@
       "piiModeRedact": "إخفاء",
       "piiModeReversible": "قابل للعكس",
       "piiModeRedactHint": "يتم استبدال التطابقات بعلامة ثابتة ولا يمكن استردادها.",
-      "piiModeReversibleHint": "يتم استبدال التطابقات بعلامات موضعية مثل [EMAIL_1]; الإجابة التي تتلقاها تحتوي على القيم الأصلية مرة أخرى. التخطيط مخز في الذاكرة لطلب واحد فقط. لا يتم فحص الصور والصوت والملفات، ومسارات Passthrough الحرفية ترفض الطلب (422).",
+      "piiModeReversibleHint": "يتم استبدال التطابقات بعلامات موضعية مثل [EMAIL_1]; الإجابة التي تتلقاها تحتوي على القيم الأصلية مرة أخرى. التخطيط مخز في الذاكرة لطلب واحد فقط. لا يتم فحص الصور والصوت والملفات، ومسارات passthrough الحرفية ترفض الطلب (422).",
       "invalidRegexLines": "regex غير صالح في السطر: {{lines}}",
       "policyN": "السياسة {{n}}",
       "customPatterns": "أنماط مخصصة (تعابير منتظمة، سطر واحد لكل نمط)",
@@ -490,7 +490,7 @@
     "mcpClientGuide": {
       "clientAriaLabel": "عميل MCP",
       "hints": {
-        "claudeCode": "شغّل هذا مرة واحدة، من أي مكان. يخزّن Claude Code الخادم في <code>~/.claude.json</code>.",
+        "claudeCode": "شغّل هذا مرة واحدة، من أي مكان. يخزّن Claude code الخادم في <code>~/.claude.json</code>.",
         "claudeDesktop": "ضع هذا في <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (على ويندوز، <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)، ثم أعد تشغيل التطبيق. يشغّل الأمر CLI، لذا يجب أن يكون <code>routerly</code> ضمن PATH.",
         "codex": "ضع هذا في <code>~/.codex/config.toml</code>. يقرأ Codex الرمز من البيئة، لذا صدّره في الصدفة التي تبدأ منها Codex.",
         "opencode": "ضع هذا في <code>~/.config/opencode/opencode.json</code>.",
@@ -713,7 +713,7 @@
       "periodDescDate": "كانت هناك طلبات في فترات أخرى؛ آخرها في {{date}}.",
       "periodDescGeneric": "جرّب فترة أوسع لرؤية طلبات سابقة.",
       "showAll": "عرض كل الوقت",
-      "openUsage": "افتح Usage",
+      "openUsage": "افتح usage",
       "sendTest": "أرسل طلب اختبار",
       "connectClient": "ربط عميل",
       "needsPermission": "لا تملك الإذن لهذه الخطوة: اطلب من المسؤول."
@@ -1270,7 +1270,7 @@
           "signingSecret": "سر التوقيع",
           "botToken": "رمز البوت",
           "channelId": "معرّف القناة",
-          "webhookUrl": "رابط Webhook",
+          "webhookUrl": "رابط webhook",
           "integrationKey": "مفتاح التكامل"
         },
         "values": {
@@ -1413,7 +1413,7 @@
       "method": "الطريقة",
       "botToken": "رمز البوت",
       "channelId": "معرّف القناة",
-      "webhookUrl": "رابط Webhook",
+      "webhookUrl": "رابط webhook",
       "integrationKey": "مفتاح التكامل"
     },
     "integrations": {
@@ -1469,9 +1469,9 @@
           "site": "الموقع"
         },
         "grafana": {
-          "remoteWriteUrl": "رابط Remote Write",
+          "remoteWriteUrl": "رابط remote write",
           "description": "يوجد في <strong>Grafana Cloud → Connections → Prometheus → Details</strong> باسم \"Remote Write Endpoint\".",
-          "username": "اسم المستخدم / معرّف Stack",
+          "username": "اسم المستخدم / معرّف stack",
           "usernameHint": "المعرّف الرقمي الموضّح في تفاصيل اتصال Prometheus.",
           "apiKey": "مفتاح API / الرمز",
           "apiKeyHint": "رمز Grafana Cloud بدور <strong>MetricsPublisher</strong>."
@@ -1734,7 +1734,7 @@
       "tokenCount": "رمز واحد",
       "tokenCount_other": "{{count}} رموز",
       "editRouter": "تعديل الموجّه",
-      "connectRouter": "كيفية الاتصال بـ Router",
+      "connectRouter": "كيفية الاتصال بـ router",
       "deleteRouter": "حذف الموجّه",
       "deleteConfirm": "هل تريد حذف هذا الموجّه؟",
       "errors": {
@@ -1883,8 +1883,8 @@
         "curlHint": "تحقق من الاتصال دون تثبيت أي شيء، ثم ابحث عن الطلب في <usageLink>الاستخدام</usageLink>.",
         "passthrough": {
           "heading": "كيفية الاتصال",
-          "intro": "يقوم Passthrough بإعادة توجيه كل طلب بدون تعديل — استخدم <strong>مفتاح مزودك الخاص</strong> كمفتاح API، لا تستخدم رمز Routerly أبدًا. لا يقوم Routerly بتخزين أو إصدار بيانات اعتماد لهذا الموجه؛ كل ما يرسله العميل ينتقل مباشرة إلى المزود.",
-          "noLimits": "لا تنطبق الميزانيات والحدود على هذا الموجه: التكلفة غير معروفة لحركة Passthrough، لذلك لا يتم التحقق منها أبدًا أو احسابها ضمن أي حد إنفاق.",
+          "intro": "يقوم passthrough بإعادة توجيه كل طلب بدون تعديل — استخدم <strong>مفتاح مزودك الخاص</strong> كمفتاح API، لا تستخدم رمز Routerly أبدًا. لا يقوم Routerly بتخزين أو إصدار بيانات اعتماد لهذا الموجه؛ كل ما يرسله العميل ينتقل مباشرة إلى المزود.",
+          "noLimits": "لا تنطبق الميزانيات والحدود على هذا الموجه: التكلفة غير معروفة لحركة passthrough، لذلك لا يتم التحقق منها أبدًا أو احسابها ضمن أي حد إنفاق.",
           "openaiTitle": "OpenAI SDK",
           "openaiBase": "عنوان URL الأساسي <code>{{url}}</code> — لا توجد لاحقة <code>/v1</code>، لا يزال SDK يضيف مساره الخاص تماماً كما يفعل مع OpenAI API الفعلي.",
           "anthropicTitle": "Anthropic SDK",
@@ -2002,7 +2002,7 @@
       },
       "embeddingModels": {
         "heading": "نماذج التضمين للعملاء",
-        "hint": "نماذج التضمين التي يطلبها عملاؤك عبر هذا الـ Router على /v1/embeddings (مثلاً لبناء قاعدة بيانات المتجهات). لا تُستخدم أبداً للإجابة على طلبات المحادثة. تختار السياسات الداخلية نموذج التضمين الخاص بها ضمن إعدادات السياسة.",
+        "hint": "نماذج التضمين التي يطلبها عملاؤك عبر هذا الـ router على /v1/embeddings (مثلاً لبناء قاعدة بيانات المتجهات). لا تُستخدم أبداً للإجابة على طلبات المحادثة. تختار السياسات الداخلية نموذج التضمين الخاص بها ضمن إعدادات السياسة.",
         "badge": "Embedding",
         "empty": "لا توجد نماذج تضمين للعملاء.",
         "add": "إضافة نموذج تضمين",
@@ -2234,10 +2234,10 @@
         "noneHint": "لا تنطبق أي سياسة حماية أو سياسة PII على هذا Routerly. القواعد المحفوظة تحت مخصص محفوظة ولكن لا تُستخدم."
       },
       "effective": {
-        "title": "ينطبق على هذا Router",
+        "title": "ينطبق على هذا router",
         "empty": "لا شيء: لا وجود لحواجز ولا إخفاء لـPII",
         "loading": "جارٍ تحميل ما ينطبق",
-        "failed": "تعذّر تحميل ما ينطبق على هذا Router"
+        "failed": "تعذّر تحميل ما ينطبق على هذا router"
       },
       "saveButton": "حفظ إعدادات الأمان",
       "saved": "تم الحفظ!",
@@ -3012,7 +3012,7 @@
         "ok": "يعمل ({{ms}} ms)",
         "code": {
           "model_not_offered": "غير متوفر من المزود",
-          "not_chat_model": "ليس نموذج Chat: يعمل فقط عبر API آخر",
+          "not_chat_model": "ليس نموذج chat: يعمل فقط عبر API آخر",
           "requires_audio": "يتطلب إدخالاً أو إخراجاً صوتياً",
           "unsupported_parameter": "أحد معلمات الطلب غير مدعوم من هذا النموذج",
           "auth_failed": "المزود رفض المفتاح",
@@ -3026,9 +3026,9 @@
         "test": "اختبار",
         "testDone": "انتهى الاختبار: {{ok}} تعمل، {{failed}} فشلت، {{skipped}} غير قابلة للاختبار.",
         "verify": "فحص المطابقة",
-        "verifyConfirm": "فحص المطابقة سيرسل عدة طلبات لكل من {{count}} نماذج Chat وسيستهلك توكنات. المتابعة؟",
+        "verifyConfirm": "فحص المطابقة سيرسل عدة طلبات لكل من {{count}} نماذج chat وسيستهلك توكنات. المتابعة؟",
         "verifyDone": "انتهى فحص المطابقة: {{ok}} ناجح، {{failed}} فشل.",
-        "verifyNone": "فحص المطابقة يعمل فقط على نماذج Chat: لم يتم اختيار أيٍّ منها.",
+        "verifyNone": "فحص المطابقة يعمل فقط على نماذج chat: لم يتم اختيار أيٍّ منها.",
         "removeConfirm": "حذف النماذج {{count}} المحددة؟ الموجّهات التي تستخدمها ستفقدها.",
         "testMarked": "عُطّلت بالاختبار: {{count}}.",
         "testEndpoint": "كل نماذج {{connection}} تردّ بـ 404: تحقّق من نقطة نهاية الاتصال."
@@ -3229,7 +3229,7 @@
     },
     "connectCard": {
       "title": "ربط عميل",
-      "desc": "وجّه Claude Code وCodex وCursor و{{count}} أدوات أخرى إلى هذه البوابة."
+      "desc": "وجّه Claude code وCodex وCursor و{{count}} أدوات أخرى إلى هذه البوابة."
     },
     "empty": {
       "title": "Routerly لم يتعامل مع أي طلبات بعد",
@@ -3424,8 +3424,8 @@
       "recentCalls": {
         "title": "الطلبات الأخيرة",
         "pendingFallbacks": "Then: {{models}}",
-        "pendingSummaryCached": "ملخص Compactor من التخزين المؤقت",
-        "pendingSummaryComputed": "ملخص Compactor محسوب"
+        "pendingSummaryCached": "ملخص compactor من التخزين المؤقت",
+        "pendingSummaryComputed": "ملخص compactor محسوب"
       },
       "pagination": {
         "previous": "السابق",
@@ -3480,7 +3480,7 @@
       "eventCount": "{{count}} حدث",
       "eventCount_other": "{{count}} أحداث",
       "noTrace": "لا يوجد تتبّع متاح. تُلتقط بيانات التتبّع للطلبات الجديدة فقط.",
-      "routedByException": "استثناء Passthrough",
+      "routedByException": "استثناء passthrough",
       "compactor": {
         "outcome": "Outcome",
         "model": "Model",
@@ -3530,7 +3530,7 @@
       "uncorrelated": "غير مرتبط",
       "uncorrelatedHint": "يحمل هذا الحدث معرف تتبع فارغًا، لذا يتم عرضه بمفرده ولا يدمج أبدًا مع طلب آخر.",
       "unknownCost": "التكلفة غير معروفة",
-      "noRouter": "لا يوجد Router",
+      "noRouter": "لا يوجد router",
       "cost": "Cost",
       "gateway": "بوابة",
       "anonymous": "مجهول",
@@ -3894,7 +3894,7 @@
       },
       "editProfileTitle": "تعديل {{label}}",
       "builtinHint": "لا يمكن تعديل الملفات التعريفية المدمجة. استنسخ واحدًا لتخصيصه.",
-      "assignHint": "يمكن تعيين هذا الملف التعريفي إلى أي عدد من Router.",
+      "assignHint": "يمكن تعيين هذا الملف التعريفي إلى أي عدد من router.",
       "noPermission": "ليست لديك صلاحية لعرض الملفات التعريفية.",
       "label": "التسمية",
       "optimizers": "المحسّنات",
@@ -4030,7 +4030,7 @@
       "title": "أمثلة على الكود",
       "description": "كود جاهز للنسخ واللصق للغة الخاصة بك. تم ملء نقطة النهاية والنموذج؛ استبدل token بواحد من router الخاص بك.",
       "router": "Router",
-      "noRouter": "لم يتم اختيار أي Router",
+      "noRouter": "لم يتم اختيار أي router",
       "language": "اللغة",
       "variant": "نوع الاستدعاء",
       "variants": {
@@ -4039,7 +4039,7 @@
         "tools": "أدوات"
       },
       "tokenLink": "إنشاء أو عرض tokens الخاصة بـ {{name}}",
-      "routersLink": "اختر Router لإنشاء token خاص به"
+      "routersLink": "اختر router لإنشاء token خاص به"
     }
   },
   "callConfig": {
@@ -4243,7 +4243,7 @@
       "inherited": "موروث من الاتصال: {{value}}",
       "inheritedNone": "غير مُعلَن عن الاتصال (غير معروف)",
       "ownHint": "إعلان قيمة هنا يعوّض الاتصال لهذا النموذج.",
-      "usedBy": "هذه الادعاءات يتم التحقق منها وفق متطلبات الخصوصية لكل Router يستخدم هذا النموذج (router، تبويب Routing). بدون ادعاء مُعلن يتم استبعاد النموذج عندما يطلبه Router.",
+      "usedBy": "هذه الادعاءات يتم التحقق منها وفق متطلبات الخصوصية لكل router يستخدم هذا النموذج (router، تبويب routing). بدون ادعاء مُعلن يتم استبعاد النموذج عندما يطلبه router.",
       "inheritedOverride": "يتجاوز الاتصال ({{value}})"
     },
     "errors": {
@@ -4272,8 +4272,8 @@
       "verifiedOnlyHint": "الادعاءات المصرّح بها من المشغل لا تفي بالمتطلبات.",
       "none": "لا متطلبات: كل وجهة مؤهلة.",
       "fromProfile": "من الملف الشخصي",
-      "fromProfileHint": "الملف المرتبط \"{{label}}\" يضيف هذه المتطلبات. يتم دمجها مع متطلبات Router الخاصة به: تُطبق أقوى المتطلبات.",
-      "mergeNote": "متطلبات الـ Router وملفه المرتبط مدمجة؛ تُطبق أقوى المتطلبات.",
+      "fromProfileHint": "الملف المرتبط \"{{label}}\" يضيف هذه المتطلبات. يتم دمجها مع متطلبات router الخاصة به: تُطبق أقوى المتطلبات.",
+      "mergeNote": "متطلبات الـ router وملفه المرتبط مدمجة؛ تُطبق أقوى المتطلبات.",
       "impact": "وجهة لا تستوفي جميع المتطلبات لا تتلقى أي طلبات. إذا لم تكن هناك وجهة مؤهلة، يرد الراوتر على كل طلب بخطأ (503). تحقق من الأهلية أدناه قبل الحفظ."
     },
     "eligibility": {
@@ -4290,7 +4290,7 @@
       "unknownClaim": "غير معروف",
       "expired": "منتهية",
       "expires": "حتى {{date}}",
-      "empty": "هذا Router لا يحتوي على وجهات.",
+      "empty": "هذا router لا يحتوي على وجهات.",
       "loading": "جارٍ تحميل الأهلية...",
       "role": {
         "candidate": "مرشح",
@@ -4301,7 +4301,7 @@
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "الترتيب بنموذج القرار"
       },
-      "passthrough": "Passthrough forward غير مؤهل أبداً بينما تكون متطلبات الخصوصية سارية: فهو يستخدم اعتماد العميل الخاص، لذا لا يمكن لـ Routerly معرفة خطته أو نطاقه أو احتفاظه. فقط نماذج هذا Router نفسها هي المؤهلة.",
+      "passthrough": "Passthrough forward غير مؤهل أبداً بينما تكون متطلبات الخصوصية سارية: فهو يستخدم اعتماد العميل الخاص، لذا لا يمكن لـ Routerly معرفة خطته أو نطاقه أو احتفاظه. فقط نماذج هذا router نفسها هي المؤهلة.",
       "intro": "يتم فحص كل وجهة مقابل المتطلبات أعلاه باستخدام ادعاءات الخصوصية المعلنة على اتصالها أو نموذجها. الادعاءات المجهولة لا تلبي شرطاً أبداً.",
       "blockingTitle": "لا وجهة مؤهلة.",
       "blocking": "بعد الحفظ هكذا، يرفض الراوتر كل طلب بخطأ (503). أعلن عن الادعاءات المفقودة في الوجهات أدناه، أو خفّض المتطلبات.",
@@ -4355,7 +4355,7 @@
     "noPermission": "تحتاج إلى إذن trace:capture لتغيير هذا.",
     "deleteConfirm": "حذف النص الملتقط للموجه والاستجابة؟ لا يمكن التراجع عن هذا.",
     "deleted": "تم حذف النص الملتقط من {{count}} سجل.",
-    "deleteRouter": "حذف النص الملتقط لهذا Router",
+    "deleteRouter": "حذف النص الملتقط لهذا router",
     "deleteAll": "حذف كل النصوص الملتقطة"
   },
   "decision": {
@@ -4600,7 +4600,7 @@
       "notFound": "السر غير موجود."
     },
     "connect": {
-      "desc": "وجّه عميل MCP إلى نقطة النهاية وأرسل السر في ترويسة Authorization. جرّب ذلك أولًا مع الخادم النموذجي (انظر الدليل).",
+      "desc": "وجّه عميل MCP إلى نقطة النهاية وأرسل السر في ترويسة authorization. جرّب ذلك أولًا مع الخادم النموذجي (انظر الدليل).",
       "endpoint": "نقطة النهاية",
       "config": "تكوين العميل",
       "configHint": "للعملاء الذين يقبلون خادمًا بعيدًا مع رؤوس (Cursor, Claude Desktop through mcp-remote, and others).",
@@ -4617,18 +4617,18 @@
   "spendGroups": {
     "list": {
       "title": "مجموعات الإنفاق",
-      "subtitle": "سقف واحد مشترك بين عدة Routers: المؤسسة > الفريق",
+      "subtitle": "سقف واحد مشترك بين عدة routers: المؤسسة > الفريق",
       "noPermission": "ليست لديك صلاحية لعرض مجموعات الإنفاق.",
       "count": "مجموعة إنفاق {{count}}",
       "count_other": "{{count}} مجموعات إنفاق",
       "newGroup": "مجموعة إنفاق جديدة",
-      "empty": "لا توجد مجموعات إنفاق بعد. أنشئ واحدة لتحديد سقف إنفاق عدة Routers معًا.",
+      "empty": "لا توجد مجموعات إنفاق بعد. أنشئ واحدة لتحديد سقف إنفاق عدة routers معًا.",
       "columns": {
         "name": "المجموعة",
         "routers": "الراوترات",
         "limits": "الحدود"
       },
-      "noRouters": "لا توجد Routers",
+      "noRouters": "لا توجد routers",
       "noLimits": "بدون حدود: هذه المجموعة لا تحجب أي شيء",
       "edit": "تعديل",
       "delete": "حذف",
@@ -4657,10 +4657,10 @@
       "description": "الوصف",
       "parent": "المجموعة الأم",
       "parentNone": "لا يوجد (مستوى أعلى)",
-      "parentHint": "حدود المجموعة الأم تُطبّق أيضًا على Routers هذه المجموعة.",
+      "parentHint": "حدود المجموعة الأم تُطبّق أيضًا على routers هذه المجموعة.",
       "routers": "الراوترات",
-      "routersPlaceholder": "اختر Routers…",
-      "routersHint": "كل Router ينتمي لمجموعة واحدة فقط. لا يمكن لل Orchestrators وPassthrough Routers الانضمام.",
+      "routersPlaceholder": "اختر routers…",
+      "routersHint": "كل router ينتمي لمجموعة واحدة فقط. لا يمكن لل orchestrators وPassthrough routers الانضمام.",
       "limits": "الحدود",
       "limitsHint": "ضع سقفًا لإجمالي الإنفاق (جميع النماذج) لRouters هذه المجموعة ومجموعاتها الفرعية. عند بلوغ الحد، تُرفض الطلبات حتى يُعاد تعيين الفترة.",
       "save": "حفظ"

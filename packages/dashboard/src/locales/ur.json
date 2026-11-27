@@ -188,7 +188,7 @@
         "loadFailed": "اختیاری انحصار نصب ہے، لیکن اس کی مقامی لائبریری سروس میزبان پر لوڈ نہیں ہو سکتی (مثال کے طور پر Alpine امیج پر glibc-صرف بائنری)۔ یہ قدم اس میزبان پر دستیاب نہیں ہے۔"
       },
       "checkpointAria": "LLMLingua-2 چیک پوائنٹ",
-      "checkpointsNote": "سروس ہوسٹ پر چیک پوائنٹس۔ یہ مشترکہ ہیں: ہر Router جو ایک منتخب کرتا ہے وہی ڈاؤن لوڈ استعمال کرتا ہے۔",
+      "checkpointsNote": "سروس ہوسٹ پر چیک پوائنٹس۔ یہ مشترکہ ہیں: ہر router جو ایک منتخب کرتا ہے وہی ڈاؤن لوڈ استعمال کرتا ہے۔",
       "defaultBadge": "ڈیفالٹ",
       "download": "ڈاؤن لوڈ کریں",
       "downloadingLabel": "{{label}} ڈاؤن لوڈ ہو رہا ہے",
@@ -490,7 +490,7 @@
     "mcpClientGuide": {
       "clientAriaLabel": "MCP کلائنٹ",
       "hints": {
-        "claudeCode": "یہ ایک بار کہیں بھی چلائیں۔ Claude Code سرور کو <code>~/.claude.json</code> میں محفوظ کرتا ہے۔",
+        "claudeCode": "یہ ایک بار کہیں بھی چلائیں۔ Claude code سرور کو <code>~/.claude.json</code> میں محفوظ کرتا ہے۔",
         "claudeDesktop": "یہ <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> میں ڈالیں (Windows پر، <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)، پھر ایپ کو دوبارہ شروع کریں۔ یہ CLI کو شروع کرتا ہے، لہذا <code>routerly</code> آپ کے PATH پر ہونا چاہیے۔",
         "codex": "یہ <code>~/.codex/config.toml</code> میں ڈالیں۔ Codex ماحول سے ٹوکن پڑھتا ہے، لہذا جو شیل سے Codex شروع کریں اس سے export کریں۔",
         "opencode": "یہ <code>~/.config/opencode/opencode.json</code> میں ڈالیں۔",
@@ -947,7 +947,7 @@
         },
         "connectSection": {
           "title": "کلائنٹ منسلک کریں",
-          "hint": "آپ جو کلائنٹ تار کر رہے ہیں منتخب کریں۔ Snippet پہلے سے اس ٹوکن کے ساتھ ہے۔"
+          "hint": "آپ جو کلائنٹ تار کر رہے ہیں منتخب کریں۔ snippet پہلے سے اس ٹوکن کے ساتھ ہے۔"
         },
         "bridgeSection": {
           "title": "یا مقامی پل استعمال کریں",
@@ -1184,9 +1184,9 @@
         "systemShutdown": "سسٹم – بند",
         "systemUpdateAvailable": "سسٹم – اپ ڈیٹ دستیاب",
         "systemPermissionsUnsafe": "سسٹم – غیر محفوظ فائل کی اجازتیں",
-        "quotaThresholdReached": "Budget – Model Quota Near Limit",
-        "quotaExhausted": "Budget – Model Quota Exhausted",
-        "quotaReset": "Budget – Model Quota Reset"
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset"
       },
       "removeChannelTooltip": "چینل ہٹائیں",
       "removeChannelConfirm": "چینل ہٹائیں؟",
@@ -1478,7 +1478,7 @@
         },
         "influxdb": {
           "url": "URL",
-          "urlHint": "InfluxDB v2 انسٹینس URL۔ Cloud: <code>https://us-east-1-1.aws.cloud2.influxdata.com</code>",
+          "urlHint": "InfluxDB v2 انسٹینس URL۔ cloud: <code>https://us-east-1-1.aws.cloud2.influxdata.com</code>",
           "token": "ٹوکن",
           "tokenPlaceholder": "آپ کے InfluxDB API ٹوکن",
           "tokenHint": "بالٹی کو <strong>لکھیں</strong> رسائی ہونی چاہیے۔",
@@ -1722,7 +1722,7 @@
       "count_other": "{{count}} روٹرز",
       "newRouter": "نیا روٹر",
       "newOrchestrator": "نیا آرکسٹریٹر",
-      "newPassthrough": "نیا Passthrough",
+      "newPassthrough": "نیا passthrough",
       "empty": "ابھی کوئی روٹرز نہیں۔",
       "emptyFiltered": "اس قسم کا کوئی روٹر نہیں۔",
       "columns": {
@@ -1922,9 +1922,9 @@
       }
     },
     "orchestrator": {
-      "notOrchestrator": "یہ روٹر Orchestrator نہیں ہے۔",
+      "notOrchestrator": "یہ روٹر orchestrator نہیں ہے۔",
       "candidateRouters": "امیدوار روٹرز",
-      "candidateRoutersHint": "روٹرز جو یہ Orchestrator درخواستوں کو بھیجتا ہے۔ وزن اثر کرتا ہے کتنی بار ہر امیدوار منتخب ہوتا ہے؛ صرف اس کا نام، id، وزن اور اختیاری فی امیدوار حدود دکھائے جاتے ہیں۔",
+      "candidateRoutersHint": "روٹرز جو یہ orchestrator درخواستوں کو بھیجتا ہے۔ وزن اثر کرتا ہے کتنی بار ہر امیدوار منتخب ہوتا ہے؛ صرف اس کا نام، id، وزن اور اختیاری فی امیدوار حدود دکھائے جاتے ہیں۔",
       "routingPolicies": "راؤٹنگ پالیسیں",
       "routingPoliciesHint": "Orchestrator ہر امیدوار router کو مجموعی طور پر اسکور کرتا ہے، اس لیے یہاں صرف یہ پالیسیاں لاگو ہوتی ہیں: \"$t(common.routingPolicies.labels.health)\"، \"$t(common.routingPolicies.labels.rate-limit)\"، \"$t(common.routingPolicies.labels.fairness)\"، \"$t(common.routingPolicies.labels.performance)\" اور \"$t(common.routingPolicies.labels.budget-remaining)\"۔ دوسری پالیسی اقسام router کے اپنے ماڈلز میں سے انتخاب کرتی ہیں، جو orchestrator کے پاس نہیں ہوتے۔",
       "router": "روٹر",
@@ -1934,8 +1934,8 @@
       "usageLimits": "اس امیدوار کے لیے استعمال کی حدود",
       "limitCount": "{{count}} حد",
       "limitCount_other": "{{count}} حدود",
-      "usageLimitsHint": "اختیاری استعمال کی حدود صرف اس Orchestrator کو اس امیدوار کو بھیجتا ہے درخواستوں پر لاگو ہوتی ہیں۔",
-      "empty": "ابھی کوئی امیدوار روٹرز نہیں۔ ایک Orchestrator کو درخواستوں کو آگے بھیجنے سے پہلے کم از کم ایک کی ضرورت ہے۔",
+      "usageLimitsHint": "اختیاری استعمال کی حدود صرف اس orchestrator کو اس امیدوار کو بھیجتا ہے درخواستوں پر لاگو ہوتی ہیں۔",
+      "empty": "ابھی کوئی امیدوار روٹرز نہیں۔ ایک orchestrator کو درخواستوں کو آگے بھیجنے سے پہلے کم از کم ایک کی ضرورت ہے۔",
       "addCandidate": "امیدوار شامل کریں",
       "saved": "محفوظ!",
       "saveCandidates": "امیدواروں کو محفوظ کریں",
@@ -1949,7 +1949,7 @@
         "assignProfileFailed": "روٹنگ پروفائل تفویض کرنے میں ناکام",
         "duplicateTargets": "ہدف ماڈلز نقل نہیں ہو سکتے۔",
         "saveFailed": "روٹر روٹنگ محفوظ کرنے میں خرابی",
-        "noProfileAvailable": "کوئی روٹنگ پروفائل دستیاب نہیں۔ Profiles صفحے سے ایک بنائیں۔"
+        "noProfileAvailable": "کوئی روٹنگ پروفائل دستیاب نہیں۔ profiles صفحے سے ایک بنائیں۔"
       },
       "form": {
         "routing": "روٹنگ",
@@ -1958,7 +1958,7 @@
         "customMode": "حسب ضرورت",
         "routingProfile": "روٹنگ پروفائل",
         "builtinSuffix": "(تعمیر شدہ)",
-        "profileHint": "پالیسیز پروفائل سے آتی ہیں اور اس کی تبدیلیوں پر عمل کرتی ہیں۔ Profiles صفحے پر انہیں ترمیم کریں، یا حسب ضرورت کو ان کی نقل سے شروع کرنے کے لیے سوئچ کریں۔",
+        "profileHint": "پالیسیز پروفائل سے آتی ہیں اور اس کی تبدیلیوں پر عمل کرتی ہیں۔ profiles صفحے پر انہیں ترمیم کریں، یا حسب ضرورت کو ان کی نقل سے شروع کرنے کے لیے سوئچ کریں۔",
         "saved": "محفوظ!",
         "saveRoutingConfiguration": "روٹنگ کنفیگریشن محفوظ کریں"
       },
@@ -2020,7 +2020,7 @@
       "profileSelect": {
         "ariaLabel": "Optimizer پروفائل",
         "builtinLabel": "{{label}} (تعمیر شدہ)",
-        "hint": "مراحل پروفائل سے آتے ہیں اور اس کی تبدیلیوں پر عمل کرتے ہیں۔ Profiles صفحے پر انہیں ترمیم کریں، یا حسب ضرورت کو ان کی نقل سے شروع کرنے کے لیے سوئچ کریں۔",
+        "hint": "مراحل پروفائل سے آتے ہیں اور اس کی تبدیلیوں پر عمل کرتے ہیں۔ profiles صفحے پر انہیں ترمیم کریں، یا حسب ضرورت کو ان کی نقل سے شروع کرنے کے لیے سوئچ کریں۔",
         "disabledSuffix": "(غیر فعال شدہ)",
         "thresholdSuffix": "، دہلیز {{threshold}}",
         "none": "کوئی پروفائل نہیں",
@@ -2068,7 +2068,7 @@
         "assignFailed": "optimizer پروفائل تفویض کرنے میں ناکام",
         "saveFailed": "optimizers محفوظ کرنے میں خرابی",
         "previewFailed": "پیش نظارہ چلانے میں خرابی",
-        "noProfileAvailable": "کوئی optimizer پروفائل دستیاب نہیں۔ Profiles صفحے سے ایک بنائیں۔"
+        "noProfileAvailable": "کوئی optimizer پروفائل دستیاب نہیں۔ profiles صفحے سے ایک بنائیں۔"
       },
       "enable": "آپٹیمائزرز فعال کریں",
       "offHint": "بند: کوئی آپٹیمائزر نہیں چلتا اور درخواستیں جیسی ہیں ویسی ہی بھیجی جاتی ہیں۔ محفوظ شدہ پائپ لائن اور پروفائل برقرار رہتے ہیں؛ دوبارہ استعمال کے لیے آن کریں۔"
@@ -2076,7 +2076,7 @@
     "token": {
       "newButton": "نیا ٹوکن",
       "empty": "ابھی کوئی API ٹوکنز نہیں۔ درخواستوں کو توثیق کرنے سے شروع کرنے کے لیے ایک بنائیں۔",
-      "budgetOverrides": "بجٹ Overrides",
+      "budgetOverrides": "بجٹ overrides",
       "created": "بنایا گیا",
       "lastUsed": "آخری استعمال",
       "expires": "ختم ہوتا ہے",
@@ -2123,10 +2123,10 @@
         "labels": "لیبلز",
         "perModelLimits": "فی ماڈل حدود",
         "perModelLimitsHint": "اس ٹوکن استعمال کرتے ہوئے درخواستوں کے لیے عالمی اور روٹر سطحی حدود کو override کریں۔",
-        "noTargetModels": "پہلے Routing ٹیب میں ہدف ماڈلز شامل کریں۔",
+        "noTargetModels": "پہلے routing ٹیب میں ہدف ماڈلز شامل کریں۔",
         "noOverride": "کوئی override نہیں",
         "noLimits": "کوئی حدود نہیں",
-        "noLimitsSet": "کوئی حدود متعین نہیں — والد سے ورثہ۔ Override کرنے کے لیے نیچے ایک حد شامل کریں۔",
+        "noLimitsSet": "کوئی حدود متعین نہیں — والد سے ورثہ۔ override کرنے کے لیے نیچے ایک حد شامل کریں۔",
         "metric": "میٹرک",
         "type": "قسم",
         "periodLabel": "مدت",
@@ -2174,7 +2174,7 @@
           "saveFailed": "ٹوکن محفوظ کرنے میں خرابی"
         },
         "limitsMode": "لمیٹس موڈ",
-        "limitsModeHint": "Replace: صرف اس ٹوکن کی حدیں لاگو ہوں۔ Extend: راؤٹر کی حدیں بھی لاگو ہوں اور سخت ترین جیتے۔ Disable: اس ماڈل پر کوئی حد نہیں۔",
+        "limitsModeHint": "Replace: صرف اس ٹوکن کی حدیں لاگو ہوں۔ extend: راؤٹر کی حدیں بھی لاگو ہوں اور سخت ترین جیتے۔ disable: اس ماڈل پر کوئی حد نہیں۔",
         "limitsModeReplace": "راؤٹر کی حدوں کو تبدیل کریں",
         "limitsModeExtend": "راؤٹر کی حدوں پر اضافہ کریں",
         "limitsModeDisable": "کوئی حد نہیں",
@@ -2226,12 +2226,12 @@
       "profileSelect": {
         "ariaLabel": "سیکیورٹی پروفائل",
         "builtinLabel": "{{label}} (تعمیر شدہ)",
-        "hint": "حفاظات اور PII پالیسیز پروفائل سے آتی ہیں اور اس کی تبدیلیوں پر عمل کرتی ہیں۔ Profiles صفحے پر انہیں ترمیم کریں، یا حسب ضرورت کو ان کی نقل سے شروع کرنے کے لیے سوئچ کریں۔",
+        "hint": "حفاظات اور PII پالیسیز پروفائل سے آتی ہیں اور اس کی تبدیلیوں پر عمل کرتی ہیں۔ profiles صفحے پر انہیں ترمیم کریں، یا حسب ضرورت کو ان کی نقل سے شروع کرنے کے لیے سوئچ کریں۔",
         "blockingSuffix": "، حجب کر رہی",
         "disabledSuffix": "، غیر فعال شدہ",
         "piiRedaction": "PII ردعمل ({{target}})",
         "none": "کوئی پروفائل نہیں",
-        "noneHint": "اس روٹر پر کوئی گارڈریل اور کوئی PII پالیسی لاگو نہیں ہے۔ Custom کے تحت محفوظ قوانین رکھے جاتے ہیں لیکن استعمال نہیں کیے جاتے۔"
+        "noneHint": "اس روٹر پر کوئی گارڈریل اور کوئی PII پالیسی لاگو نہیں ہے۔ custom کے تحت محفوظ قوانین رکھے جاتے ہیں لیکن استعمال نہیں کیے جاتے۔"
       },
       "effective": {
         "title": "Applies on this router",
@@ -2244,7 +2244,7 @@
       "errors": {
         "assignFailed": "سیکیورٹی پروفائل تفویض کرنے میں ناکام",
         "saveFailed": "سیکیورٹی سیٹنگز محفوظ کرنے میں خرابی",
-        "noProfileAvailable": "کوئی سیکیورٹی پروفائل دستیاب نہیں۔ Profiles صفحے سے ایک بنائیں۔"
+        "noProfileAvailable": "کوئی سیکیورٹی پروفائل دستیاب نہیں۔ profiles صفحے سے ایک بنائیں۔"
       },
       "enable": "سیکیورٹی آن کریں",
       "offHint": "بند: کوئی گارڈ ریل یا PII جانچ نہیں چلتی، درخواستیں جیسی ہیں ویسی بھیجی جاتی ہیں۔ محفوظ شدہ قواعد، PII پالیسیاں اور پروفائل برقرار رہتے ہیں؛ انہیں دوبارہ چلانے کے لیے سیکیورٹی آن کریں۔",
@@ -2633,7 +2633,7 @@
       "import": {
         "importTitle": "Import into {{label}}",
         "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to Connections",
+        "backToConnections": "Back to connections",
         "selected": "{{count}} selected",
         "importSelected": "Import selected",
         "clearSelection": "Clear",
@@ -2717,7 +2717,7 @@
         "custom": "حسب ضرورت",
         "connection": "کنکشن",
         "selectPlaceholder": "— کنکشن منتخب کریں —",
-        "noneAvailable": "اس فراہم کنندہ کے لیے کوئی پہلے سے کنفیگر شدہ کنکشنز نہیں۔ حسب ضرورت کو سوئچ کریں، یا Connections صفحے پر ایک بنائیں۔",
+        "noneAvailable": "اس فراہم کنندہ کے لیے کوئی پہلے سے کنفیگر شدہ کنکشنز نہیں۔ حسب ضرورت کو سوئچ کریں، یا connections صفحے پر ایک بنائیں۔",
         "editHint": "اس کنکشن کو بعد میں ترمیم کرنے سے ہر ماڈل جو اس سے جڑا ہے اپ ڈیٹ ہو جاتا ہے۔"
       },
       "capabilities": {
@@ -3026,9 +3026,9 @@
         "test": "جانچ",
         "testDone": "جانچ مکمل: {{ok}} کام کر رہے، {{failed}} ناکام، {{skipped}} قابل جانچ نہیں.",
         "verify": "مطابقت چیک کریں",
-        "verifyConfirm": "مطابقت جانچ ہر {{count}} Chat ماڈل کو متعدد درخواستیں بھیجتی ہے اور ٹوکنز استعمال کرتی ہے۔ جاری رکھنا ہے؟",
+        "verifyConfirm": "مطابقت جانچ ہر {{count}} chat ماڈل کو متعدد درخواستیں بھیجتی ہے اور ٹوکنز استعمال کرتی ہے۔ جاری رکھنا ہے؟",
         "verifyDone": "مطابقت کی جانچ مکمل: {{ok}} کامیاب، {{failed}} ناکام.",
-        "verifyNone": "مطابقت جانچ صرف Chat ماڈلز پر چلتی ہے: کوئی منتخب نہیں ہے.",
+        "verifyNone": "مطابقت جانچ صرف chat ماڈلز پر چلتی ہے: کوئی منتخب نہیں ہے.",
         "removeConfirm": "کیا {{count}} منتخب ماڈلز کو ہٹایا جائے؟ جو روٹرز انہیں استعمال کرتے ہیں وہ انہیں کھو دیں گے.",
         "testMarked": "ٹیسٹ نے غیر فعال کیے: {{count}}۔",
         "testEndpoint": "{{connection}} کے تمام ماڈل 404 دے رہے ہیں: کنکشن کا endpoint چیک کریں۔"
@@ -3694,7 +3694,7 @@
         },
         "routing": {
           "q": "ماڈل روٹنگ کیسے کام کرتی ہے؟",
-          "a": "ہر روٹر میں ایک روٹنگ پالیسی ہے جو طے کرتی ہے کون سا ماڈل درخواست موصول کرتا ہے۔ پالیسیز میں راؤنڈ رابن، سب سے کم لاگت، تیز ترین ردعمل، فال بیک چین، اور مزید شامل ہیں۔ آپ Routers → Routing کے تحت فی روٹر انہیں کنفیگر کریں۔"
+          "a": "ہر روٹر میں ایک روٹنگ پالیسی ہے جو طے کرتی ہے کون سا ماڈل درخواست موصول کرتا ہے۔ پالیسیز میں راؤنڈ رابن، سب سے کم لاگت، تیز ترین ردعمل، فال بیک چین، اور مزید شامل ہیں۔ آپ routers → Routing کے تحت فی روٹر انہیں کنفیگر کریں۔"
         },
         "addModel": {
           "q": "میں نیا AI ماڈل کیسے شامل کروں؟",
@@ -3833,12 +3833,12 @@
       "noPermission": "آپ کے پاس پروفائلز دیکھنے کی اجازت نہیں ہے۔",
       "newProfile": {
         "routing": "نیا روٹنگ پروفائل",
-        "optimizer": "نیا Optimizer پروفائل",
+        "optimizer": "نیا optimizer پروفائل",
         "security": "نیا سیکیورٹی پروفائل"
       },
       "empty": {
         "routing": "اب تک کوئی روٹنگ پروفائل نہیں ہے۔",
-        "optimizer": "اب تک کوئی Optimizer پروفائل نہیں ہے۔",
+        "optimizer": "اب تک کوئی optimizer پروفائل نہیں ہے۔",
         "security": "اب تک کوئی سیکیورٹی پروفائل نہیں ہے۔"
       },
       "builtin": "بنایا ہوا",
@@ -3889,7 +3889,7 @@
       "backToProfiles": "پروفائلز پر واپس",
       "newProfileTitle": {
         "routing": "نیا روٹنگ پروفائل",
-        "optimizer": "نیا Optimizer پروفائل",
+        "optimizer": "نیا optimizer پروفائل",
         "security": "نیا سیکیورٹی پروفائل"
       },
       "editProfileTitle": "{{label}} ترمیم کریں",
@@ -4146,7 +4146,7 @@
       "no_policy_enabled": "کوئی پالیسی فعال نہیں: درخواست میں تبدیلی نہیں ہوتی۔"
     },
     "evidence": "یہ دیکھنے کے لیے کہ یہ کام کر رہا ہے، استعمال میں کالز کھولیں: کال کی تفصیل درجہ، ماخذ (Router یا پروفائل) اور لاگو یا چھوڑ دی گئی ترتیبات دکھاتی ہے، اور ٹریس انٹری \"router:call-config\" بتاتی ہے کہ درجہ کیسے طے ہوا۔",
-    "evidenceLink": "اس Router کی کالز کو استعمال میں کھولیں",
+    "evidenceLink": "اس router کی کالز کو استعمال میں کھولیں",
     "policies": {
       "title": "پیچیدگی کا فیصلہ کرنے والی پالیسیوں",
       "intro": "پہلی کا وزن سب سے زیادہ ہے۔ فعال پالیسیاں متوازی چلتی ہیں۔",
@@ -4179,7 +4179,7 @@
     "valuesCombined": "قدریں پالیسیوں سے یکجا کی گئیں",
     "apply": {
       "title": "کیا لاگو کریں",
-      "intro": "منتخب کریں کہ Router ہر کال پر کیا سیٹ کرے؛ باقی کو چھوا نہیں جاتا۔",
+      "intro": "منتخب کریں کہ router ہر کال پر کیا سیٹ کرے؛ باقی کو چھوا نہیں جاتا۔",
       "setting": "{{setting}} لاگو کریں",
       "override": "کلائنٹ کی بھیجی گئی قدر کو بدلیں",
       "hint": {
@@ -4244,7 +4244,7 @@
       "inherited": "کنکشن سے وراثت میں ملا: {{value}}",
       "inheritedNone": "کنکشن پر اعلان نہیں کیا گیا (نامعلوم)",
       "ownHint": "یہاں قدر کا اعلان اس ماڈل کے لیے کنکشن کو اوور رائیڈ کرتا ہے۔",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -4302,7 +4302,7 @@
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "فیصلہ ماڈل سے درجہ بندی"
       },
-      "passthrough": "جب پرائیویسی شرائط فعال ہوں تو Passthrough فارورڈ کبھی اہل نہیں ہوتا: یہ کلائنٹ کے اپنے اسناد استعمال کرتا ہے، اس لیے Routerly اس کا منصوبہ، علاقہ یا محفوظ کرنے کا دورانیہ نہیں جان سکتا۔ صرف اس روٹر کے اپنے ماڈلز اہل ہیں۔",
+      "passthrough": "جب پرائیویسی شرائط فعال ہوں تو passthrough فارورڈ کبھی اہل نہیں ہوتا: یہ کلائنٹ کے اپنے اسناد استعمال کرتا ہے، اس لیے Routerly اس کا منصوبہ، علاقہ یا محفوظ کرنے کا دورانیہ نہیں جان سکتا۔ صرف اس روٹر کے اپنے ماڈلز اہل ہیں۔",
       "intro": "ہر منزل کو اوپر دیے گئے تقاضوں کے خلاف اس کی کنکشن یا ماڈل پر ظاہر کردہ پرائیویسی دعووں کے ذریعے چیک کیا جاتا ہے۔ نامعلوم دعوے کبھی بھی تقاضوں کو پورا نہیں کرتے۔",
       "blockingTitle": "کوئی مقصد اہل نہیں ہے۔",
       "blocking": "ایسا محفوظ کرنے پر، router ہر درخواست کو ایک خطا (503) کے ساتھ رد کر دیتا ہے۔ نیچے مقامات پر گمشدہ دعوے ظاہر کریں، یا تقاضے نرم کریں۔",
@@ -4339,11 +4339,11 @@
     "effects": {
       "title": "Effect on routers",
       "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "none": "No router has privacy requirements yet. Set them in the router's routing tab.",
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
-      "open": "Open Routing tab",
+      "open": "Open routing tab",
       "loadFailed": "Could not load the effect on routers."
     }
   },
@@ -4418,7 +4418,7 @@
       "limits": "کالز کی حد",
       "enabled": "سرور آن",
       "tools": "Tools",
-      "toolsHint": "جب تک آپ انہیں آن نہیں کرتے، ٹولز بند ہیں۔ Write ان ٹولز کو نشان زد کرتا ہے جو کہیں اور تبدیلی کرتا ہے: اس کی کالز آڈیٹ کی جاتی ہیں۔",
+      "toolsHint": "جب تک آپ انہیں آن نہیں کرتے، ٹولز بند ہیں۔ write ان ٹولز کو نشان زد کرتا ہے جو کہیں اور تبدیلی کرتا ہے: اس کی کالز آڈیٹ کی جاتی ہیں۔",
       "discover": "ٹولز تلاش کریں",
       "discovering": "سرور سے پوچھا جا رہا ہے…",
       "noTools": "سرور کوئی ٹول فراہم نہیں کرتا۔",
@@ -4486,7 +4486,7 @@
       "confirmDisconnect": "\"{{name}}\" منقطع کریں؟ gateway کلائنٹس اس کے ٹولز کو اس وقت تک کال نہیں کر سکیں گے جب تک کوئی دوبارہ اجازت نہ دے۔",
       "notRevoked": "یہاں سے منقطع ہو گیا، لیکن فراہم کنندہ نے منسوخی کی تصدیق نہیں کی: وہاں اپنے اکاؤنٹ سے بھی Routerly ہٹا دیں۔",
       "connected": "سرور کو اجازت دی گئی ہے۔ اب آپ اس کے ٹولز دریافت کر سکتے ہیں۔",
-      "publicUrlWarning": "Routerly کا عوامی URL localhost کی طرف اشارہ کرتا ہے: سائن اِن کرنے کے بعد آپ کا براؤزر یہاں واپس نہیں آئے گا۔ Settings میں عوامی URL سیٹ کریں۔",
+      "publicUrlWarning": "Routerly کا عوامی URL localhost کی طرف اشارہ کرتا ہے: سائن اِن کرنے کے بعد آپ کا براؤزر یہاں واپس نہیں آئے گا۔ settings میں عوامی URL سیٹ کریں۔",
       "clientId": "Client ID",
       "clientIdHint": "خالی چھوڑیں: Routerly خود کو رجسٹر کرتا ہے۔",
       "clientSecret": "کلائنٹ سیکرٹ",
@@ -4552,7 +4552,7 @@
       "connect": "کلائنٹ جوڑیں"
     },
     "form": {
-      "back": "MCP Gateway پر واپس جائیں",
+      "back": "MCP gateway پر واپس جائیں",
       "titleNew": "گیٹ وے شامل کریں",
       "titleEdit": "گیٹ وے: {{name}}",
       "subtitle": "وہ اینڈپوائنٹ جس سے کلائنٹس جڑتے ہیں، اور جو ٹولز یہ پیش کرتا ہے۔",
@@ -4583,7 +4583,7 @@
       "back": "گیٹ وے پر واپس جائیں",
       "newTitle": "راز شامل کریں",
       "newSubtitle": "گیٹ وے \"{{name}}\" کے لیے ایک MCP کلائنٹ کی سند۔",
-      "namePlaceholder": "مثلاً Claude Desktop of Anna",
+      "namePlaceholder": "مثلاً Claude desktop of Anna",
       "nameHint": "کال لاگ میں کلائنٹ کا نام بتاتا ہے۔ یہ منفرد ہونا ضروری نہیں۔",
       "expiryHint": "کبھی ختم نہ ہونے والا راز چاہیں تو خالی چھوڑیں۔",
       "narrow": "اس راز کو کچھ ٹولز تک محدود کریں",
@@ -4601,7 +4601,7 @@
       "notFound": "سیکرٹ نہیں ملا۔"
     },
     "connect": {
-      "desc": "MCP کلائنٹ کو اینڈپوائنٹ کی طرف اشارہ کریں اور راز کو Authorization ہیڈر میں بھیجیں۔ پہلے اسے مثال سرور کے ساتھ آزمائیں (رہنما دیکھیں).",
+      "desc": "MCP کلائنٹ کو اینڈپوائنٹ کی طرف اشارہ کریں اور راز کو authorization ہیڈر میں بھیجیں۔ پہلے اسے مثال سرور کے ساتھ آزمائیں (رہنما دیکھیں).",
       "endpoint": "اینڈپوائنٹ",
       "config": "کلائنٹ کی تشکیل",
       "configHint": "ان کلائنٹس کے لیے جو ہیڈرز کے ساتھ دور دراز سرور لیتے ہیں (Cursor، Claude Desktop (mcp-remote کے ذریعے) اور دیگر).",
@@ -4661,7 +4661,7 @@
       "parentHint": "والدین کی حدیں اس گروپ کے روٹرز پر بھی لاگو ہوں گی۔",
       "routers": "Routers",
       "routersPlaceholder": "روٹرز منتخب کریں…",
-      "routersHint": "ایک روٹر صرف ایک گروپ میں شامل ہو سکتا ہے۔ Orchestrators اور passthrough routers شامل نہیں ہو سکتے۔",
+      "routersHint": "ایک روٹر صرف ایک گروپ میں شامل ہو سکتا ہے۔ orchestrators اور passthrough routers شامل نہیں ہو سکتے۔",
       "limits": "حدود",
       "limitsHint": "گروپ کے روٹرز اور اس کے ذیلی گروپس کے کل خرچ (تمام ماڈلز) کی حد مقرر کریں۔ جب کوئی حد پوری ہو جائے، تو ان روٹرز کو روک دیا جائے گا جب تک ونڈو ری سیٹ نہیں ہوتی۔",
       "save": "محفوظ کریں"

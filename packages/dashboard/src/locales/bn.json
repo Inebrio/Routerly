@@ -490,7 +490,7 @@
     "mcpClientGuide": {
       "clientAriaLabel": "MCP ক্লায়েন্ট",
       "hints": {
-        "claudeCode": "যেকোনো জায়গায় একবার চালান। Claude Code <code>~/.claude.json</code> এ সার্ভার সংরক্ষণ করে।",
+        "claudeCode": "যেকোনো জায়গায় একবার চালান। Claude code <code>~/.claude.json</code> এ সার্ভার সংরক্ষণ করে।",
         "claudeDesktop": "<code>~/Library/Application Support/Claude/claude_desktop_config.json</code> এ রাখুন (Windows-এ, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), তারপর অ্যাপ পুনরায় চালু করুন। এটি CLI স্পন্ন করে, তাই <code>routerly</code> আপনার PATH-এ থাকতে হবে।",
         "codex": "<code>~/.codex/config.toml</code> এ রাখুন। Codex পরিবেশ থেকে টোকেন পড়ে, তাই এটি যে শেলে Codex শুরু করেন তাতে রপ্তানি করুন।",
         "opencode": "<code>~/.config/opencode/opencode.json</code> এ রাখুন।",
@@ -695,7 +695,7 @@
       "decisionModels": "সিদ্ধান্ত মডেল এবং রিজার্ভ",
       "minConfidence": "ন্যূনতম আস্থা",
       "minConfidenceHint": "সিদ্ধান্ত মডেলের গড় আস্থা এর নিচে হলে ডিফল্ট অ্যালগরিদম প্রার্থীদের ক্রম সাজায়। ডিফল্ট: {{value}}%।",
-      "noDecisionModel": "কোন সিদ্ধান্ত মডেল উপলব্ধ নেই। Models-এ একটি যোগ করুন।"
+      "noDecisionModel": "কোন সিদ্ধান্ত মডেল উপলব্ধ নেই। models-এ একটি যোগ করুন।"
     },
     "clear": "মুছুন",
     "sortable": {
@@ -1153,7 +1153,7 @@
         },
         "teams": {
           "label": "Microsoft Teams",
-          "description": "Teams আসন্ন Webhook"
+          "description": "Teams আসন্ন webhook"
         },
         "pagerduty": {
           "label": "PagerDuty",
@@ -1184,9 +1184,9 @@
         "systemShutdown": "সিস্টেম - শাটডাউন",
         "systemUpdateAvailable": "সিস্টেম - আপডেট উপলব্ধ",
         "systemPermissionsUnsafe": "সিস্টেম – অসুরক্ষিত ফাইল অনুমতি",
-        "quotaThresholdReached": "Budget – Model Quota Near Limit",
-        "quotaExhausted": "Budget – Model Quota Exhausted",
-        "quotaReset": "Budget – Model Quota Reset"
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset"
       },
       "removeChannelTooltip": "চ্যানেল সরান",
       "removeChannelConfirm": "চ্যানেল সরান?",
@@ -2024,7 +2024,7 @@
         "disabledSuffix": "(অক্ষম)",
         "thresholdSuffix": ", থ্রেশহোল্ড {{threshold}}",
         "none": "কোনো প্রোফাইল নেই",
-        "noneHint": "এই Routerly-তে কোনো optimizer চালানো হয়নি। Custom এর অধীনে সংরক্ষিত ধাপগুলি রাখা হয় কিন্তু ব্যবহার করা হয় না।"
+        "noneHint": "এই Routerly-তে কোনো optimizer চালানো হয়নি। custom এর অধীনে সংরক্ষিত ধাপগুলি রাখা হয় কিন্তু ব্যবহার করা হয় না।"
       },
       "customHint": "পুনরায় অর্ডার করতে টেনে আনুন, সক্ষম করতে টগল করুন। কিছু অপ্টিমাইজার আক্রমণাত্মকভাবে তারা ট্রিম নিয়ন্ত্রণ করার জন্য একটি থ্রেশহোল্ড ব্যবহার করে।",
       "saveButton": "অপ্টিমাইজার সংরক্ষণ করুন",
@@ -2231,7 +2231,7 @@
         "disabledSuffix": ", অক্ষম",
         "piiRedaction": "PII সম্পাদনা ({{target}})",
         "none": "কোনো প্রোফাইল নেই",
-        "noneHint": "এই Routerly-তে কোনো guardrail এবং PII নীতি প্রযোজ্য নয়। Custom এর অধীনে সংরক্ষিত নিয়মগুলি রাখা হয় কিন্তু ব্যবহার করা হয় না।"
+        "noneHint": "এই Routerly-তে কোনো guardrail এবং PII নীতি প্রযোজ্য নয়। custom এর অধীনে সংরক্ষিত নিয়মগুলি রাখা হয় কিন্তু ব্যবহার করা হয় না।"
       },
       "effective": {
         "title": "Applies on this router",
@@ -2633,7 +2633,7 @@
       "import": {
         "importTitle": "Import into {{label}}",
         "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to Connections",
+        "backToConnections": "Back to connections",
         "selected": "{{count}} selected",
         "importSelected": "Import selected",
         "clearSelection": "Clear",
@@ -3026,9 +3026,9 @@
         "test": "পরীক্ষা",
         "testDone": "পরীক্ষা সমাপ্ত: {{ok}} কাজ করছে, {{failed}} ব্যর্থ, {{skipped}} পরীক্ষাযোগ্য নয়।",
         "verify": "সঙ্গতি পরীক্ষা করুন",
-        "verifyConfirm": "সঙ্গতি পরীক্ষা প্রতিটি {{count}}টি Chat মডেলে কয়েকটি অনুরোধ পাঠায় এবং টোকেন ব্যবহার করে। চালিয়ে যাবেন?",
+        "verifyConfirm": "সঙ্গতি পরীক্ষা প্রতিটি {{count}}টি chat মডেলে কয়েকটি অনুরোধ পাঠায় এবং টোকেন ব্যবহার করে। চালিয়ে যাবেন?",
         "verifyDone": "সঙ্গতি পরীক্ষা শেষ: {{ok}} সফল, {{failed}} ব্যর্থ।",
-        "verifyNone": "সঙ্গতি পরীক্ষা শুধুমাত্র Chat মডেলে চলে: কোনো মডেল নির্বাচিত নেই।",
+        "verifyNone": "সঙ্গতি পরীক্ষা শুধুমাত্র chat মডেলে চলে: কোনো মডেল নির্বাচিত নেই।",
         "removeConfirm": "নির্বাচিত {{count}}টি মডেল মুছতে চান? এগুলো ব্যবহার করা রাউটারগুলো সেগুলো আর ব্যবহার করতে পারবে না।",
         "testMarked": "পরীক্ষায় নিষ্ক্রিয় করা হয়েছে: {{count}}।",
         "testEndpoint": "{{connection}}-এর সব মডেল 404 দিচ্ছে: সংযোগের endpoint যাচাই করুন।"
@@ -3894,7 +3894,7 @@
       },
       "editProfileTitle": "{{label}} সম্পাদনা করুন",
       "builtinHint": "বিল্ট-ইন প্রোফাইল সম্পাদিত হতে পারে না। এটি কাস্টমাইজ করতে একটি ক্লোন করুন।",
-      "assignHint": "এই প্রোফাইলটি যে কোনো সংখ্যক Router-এ বরাদ্দ করা যেতে পারে।",
+      "assignHint": "এই প্রোফাইলটি যে কোনো সংখ্যক router-এ বরাদ্দ করা যেতে পারে।",
       "noPermission": "আপনি প্রোফাইল দেখতে অনুমতি নেই।",
       "label": "লেবেল",
       "optimizers": "অপ্টিমাইজার",
@@ -4030,7 +4030,7 @@
       "title": "কোড উদাহরণ",
       "description": "আপনার ভাষার জন্য পেস্ট-রেডি কোড। এন্ডপয়েন্ট এবং মডেল ইতিমধ্যেই পূরণ করা আছে; আপনার router থেকে একটি token দিয়ে এটি পরিবর্তন করুন।",
       "router": "Router",
-      "noRouter": "কোন Router নির্বাচন করা হয়নি",
+      "noRouter": "কোন router নির্বাচন করা হয়নি",
       "language": "ভাষা",
       "variant": "কলের ধরন",
       "variants": {
@@ -4146,7 +4146,7 @@
       "no_policy_enabled": "কোনো পলিসি সক্রিয় নেই: অনুরোধ পরিবর্তন করা হয় না।"
     },
     "evidence": "এটি কাজ করছে কিনা দেখতে, ব্যবহার-এ কলগুলো খুলুন: কলের বিবরণে স্তর, উৎস (Router বা প্রোফাইল) এবং প্রয়োগকৃত বা এড়ানো সেটিংস দেখানো হয়, এবং ট্রেস এন্ট্রি \"router:call-config\" দেখায় কিভাবে স্তর নির্ধারণ করা হয়েছিল।",
-    "evidenceLink": "এই Router-এর কলগুলো ব্যবহার-এ খুলুন",
+    "evidenceLink": "এই router-এর কলগুলো ব্যবহার-এ খুলুন",
     "policies": {
       "title": "জটিলতা নির্ধারণকারী নীতি",
       "intro": "প্রথমটির গুরুত্ব সবচেয়ে বেশি। সক্রিয় পলিসিগুলো সমান্তরালে চলে।",
@@ -4244,7 +4244,7 @@
       "inherited": "সংযোগ থেকে উত্তরাধিকারসূত্রে পাওয়া: {{value}}",
       "inheritedNone": "সংযোগে ঘোষণা করা হয়নি (অজানা)",
       "ownHint": "এখানে একটি মান ঘোষণা করলে এই মডেলের জন্য সংযোগ ওভাররাইড হয়।",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -4291,7 +4291,7 @@
       "unknownClaim": "অজানা",
       "expired": "মেয়াদোত্তীর্ণ",
       "expires": "{{date}} পর্যন্ত",
-      "empty": "এই Router-এ কোনো গন্তব্য নেই।",
+      "empty": "এই router-এ কোনো গন্তব্য নেই।",
       "loading": "যোগ্যতা লোড হচ্ছে...",
       "role": {
         "candidate": "প্রার্থী",
@@ -4302,7 +4302,7 @@
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "সিদ্ধান্ত মডেল দিয়ে র‍্যাঙ্কিং"
       },
-      "passthrough": "প্রাইভেসি শর্ত সক্রিয় থাকাকালীন Passthrough ফরওয়ার্ড কখনোই উপযুক্ত নয়: এটি ক্লায়েন্টের নিজের ক্রেডেনশিয়াল ব্যবহার করে, তাই Routerly এর পরিকল্পনা, অঞ্চল বা রিটেনশন জানতে পারে না। শুধুমাত্র এই Router-এর নিজস্ব মডেলগুলি উপযুক্ত।",
+      "passthrough": "প্রাইভেসি শর্ত সক্রিয় থাকাকালীন passthrough ফরওয়ার্ড কখনোই উপযুক্ত নয়: এটি ক্লায়েন্টের নিজের ক্রেডেনশিয়াল ব্যবহার করে, তাই Routerly এর পরিকল্পনা, অঞ্চল বা রিটেনশন জানতে পারে না। শুধুমাত্র এই router-এর নিজস্ব মডেলগুলি উপযুক্ত।",
       "intro": "প্রতিটি ডেস্টিনেশন উপরের চাহিদাগুলোর বিরুদ্ধে যাচাই করা হয় তার সংযোগ বা মডেলে ঘোষিত প্রাইভেসি দাবির মাধ্যমে। অজানা দাবি কখনও কোন চাহিদা পূরণ করে না।",
       "blockingTitle": "কোন ডেস্টিনেশন যোগ্য নয়।",
       "blocking": "এইরকম সংরক্ষিত, router প্রতিটি অনুরোধকে একটি ত্রুটি (503) সহ প্রত্যাখ্যান করে। নিচের ডেস্টিনেশনগুলিতে অনুপস্থিত দাবি ঘোষণা করুন, অথবা চাহিদাগুলো শিথিল করুন।",
@@ -4339,11 +4339,11 @@
     "effects": {
       "title": "Effect on routers",
       "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "none": "No router has privacy requirements yet. Set them in the router's routing tab.",
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
-      "open": "Open Routing tab",
+      "open": "Open routing tab",
       "loadFailed": "Could not load the effect on routers."
     }
   },
@@ -4418,7 +4418,7 @@
       "limits": "কল সীমা",
       "enabled": "সার্ভার চালু",
       "tools": "Tools",
-      "toolsHint": "টুলস চালু না করলে বন্ধ থাকবে। Write নির্দেশ করে টুলটি বাইরের কিছু পরিবর্তন করে: এর কলগুলি অডিট হয়।",
+      "toolsHint": "টুলস চালু না করলে বন্ধ থাকবে। write নির্দেশ করে টুলটি বাইরের কিছু পরিবর্তন করে: এর কলগুলি অডিট হয়।",
       "discover": "টুলস খুঁজে নিন",
       "discovering": "সার্ভারে অনুরোধ পাঠানো হচ্ছে…",
       "noTools": "সার্ভার কোনো টুলস দেয় না।",
@@ -4486,7 +4486,7 @@
       "confirmDisconnect": "\"{{name}}\" বিচ্ছিন্ন করবেন? কেউ আবার অনুমোদন না করা পর্যন্ত গেটওয়ে ক্লায়েন্টগুলো এর টুলগুলো আর কল করতে পারবে না।",
       "notRevoked": "এখানে সংযোগ বিচ্ছিন্ন করা হয়েছে, কিন্তু প্রোভাইডার প্রত্যাহার নিশ্চিত করেনি: সেখানে আপনার অ্যাকাউন্ট থেকে Routerly-কে ও সরিয়ে ফেলুন।",
       "connected": "সার্ভারটি অনুমোদিত। এখন আপনি এর টুলগুলো আবিষ্কার করতে পারবেন।",
-      "publicUrlWarning": "Routerly-এর public URL যদি localhost: নির্দেশ করে, সাইন-ইন করার পরে আপনার ব্রাউজার এখানে ফিরে আসবে না। Settings-এ public URL সেট করুন।",
+      "publicUrlWarning": "Routerly-এর public URL যদি localhost: নির্দেশ করে, সাইন-ইন করার পরে আপনার ব্রাউজার এখানে ফিরে আসবে না। settings-এ public URL সেট করুন।",
       "clientId": "Client ID",
       "clientIdHint": "খালি রাখুন: Routerly নিজেই রেজিস্টার করে।",
       "clientSecret": "Client secret",
@@ -4583,7 +4583,7 @@
       "back": "গেটওয়ে-এ ফিরে যান",
       "newTitle": "গোপন যোগ করুন",
       "newSubtitle": "গেটওয়ে \"{{name}}\"-এর একটি MCP ক্লায়েন্টের জন্য একটি পরিচয়পত্র।",
-      "namePlaceholder": "যেমন: Anna-এর Claude Desktop",
+      "namePlaceholder": "যেমন: Anna-এর Claude desktop",
       "nameHint": "এটি কল লগে ক্লায়েন্টকে নাম দেয়। অনন্য হওয়া বাধ্যতামূলক নয়।",
       "expiryHint": "কখনই মেয়াদ শেষ না হওয়া গোপনের জন্য ফাঁকা রাখুন।",
       "narrow": "এই গোপনটিকে কিছু টুলে সীমাবদ্ধ করুন",
@@ -4601,7 +4601,7 @@
       "notFound": "সিক্রেট পাওয়া যায়নি।"
     },
     "connect": {
-      "desc": "MCP ক্লায়েন্টকে এন্ডপয়েন্টের দিকে নির্দেশ করুন এবং Authorization হেডারে সিক্রেট পাঠান। প্রথমে উদাহরণ সার্ভারের মাধ্যমে পরীক্ষা করুন (গাইড দেখুন)।",
+      "desc": "MCP ক্লায়েন্টকে এন্ডপয়েন্টের দিকে নির্দেশ করুন এবং authorization হেডারে সিক্রেট পাঠান। প্রথমে উদাহরণ সার্ভারের মাধ্যমে পরীক্ষা করুন (গাইড দেখুন)।",
       "endpoint": "এন্ডপয়েন্ট",
       "config": "ক্লায়েন্ট কনফিগারেশন",
       "configHint": "হেডারসহ রিমোট সার্ভার নেয় এমন ক্লায়েন্টদের জন্য (Cursor, Claude Desktop through mcp-remote, এবং অন্যান্য)।",
@@ -4618,23 +4618,23 @@
   "spendGroups": {
     "list": {
       "title": "খরচ গ্রুপ",
-      "subtitle": "একাধিক Router-এর জন্য একটি লিমিট: প্রতিষ্ঠান > টিম",
+      "subtitle": "একাধিক router-এর জন্য একটি লিমিট: প্রতিষ্ঠান > টিম",
       "noPermission": "আপনার খরচ গ্রুপ দেখার অনুমতি নেই।",
       "count": "{{count}} খরচ গ্রুপ",
       "count_other": "{{count}} খরচ গ্রুপ",
       "newGroup": "নতুন খরচ গ্রুপ",
-      "empty": "এখনও কোনো খরচ গ্রুপ নেই। একাধিক Router-এর খরচ সীমাবদ্ধ করতে একটি তৈরি করুন।",
+      "empty": "এখনও কোনো খরচ গ্রুপ নেই। একাধিক router-এর খরচ সীমাবদ্ধ করতে একটি তৈরি করুন।",
       "columns": {
         "name": "গ্রুপ",
         "routers": "রাউটার",
         "limits": "সীমা"
       },
-      "noRouters": "কোনো Router নেই",
+      "noRouters": "কোনো router নেই",
       "noLimits": "কোনো সীমা নেই: এই গ্রুপ কিছুই ব্লক করছে না",
       "edit": "সম্পাদনা করুন",
       "delete": "মুছে ফেলুন",
-      "deleteConfirm": "\"{{name}}\" খরচ গ্রুপ মুছে ফেলবেন? এর Router-সমূহ আর এটি দ্বারা সীমাবদ্ধ থাকবে না।",
-      "deleteConfirmChildren": "\"{{name}}\" খরচ গ্রুপ মুছে ফেলবেন? এর Router-সমূহ আর এটি দ্বারা সীমাবদ্ধ থাকবে না, এবং এর চাইল্ড গ্রুপসমূহ পেরেন্ট গ্রুপে চলে যাবে।",
+      "deleteConfirm": "\"{{name}}\" খরচ গ্রুপ মুছে ফেলবেন? এর router-সমূহ আর এটি দ্বারা সীমাবদ্ধ থাকবে না।",
+      "deleteConfirmChildren": "\"{{name}}\" খরচ গ্রুপ মুছে ফেলবেন? এর router-সমূহ আর এটি দ্বারা সীমাবদ্ধ থাকবে না, এবং এর চাইল্ড গ্রুপসমূহ পেরেন্ট গ্রুপে চলে যাবে।",
       "intro": {
         "title": "খরচের গ্রুপগুলোর উদ্দেশ্য কী?",
         "body": "একটি খরচের গ্রুপ একটি দলের, একটি প্রকল্পের বা একটি API কী-র routers-কে একসঙ্গে একটি সাধারণ সীমার অধীনে একত্রিত করে। তাদের খরচ একসঙ্গে গণ্য হয় এবং, যখন একটি গ্রুপ সীমা পৌঁছায়, গ্রুপের প্রতিটি router (এবং এর শিশু গ্রুপগুলোর) উইন্ডোটি পুনরায় সেট হওয়া পর্যন্ত অস্বীকৃত থাকবে.",
@@ -4658,12 +4658,12 @@
       "description": "বিবরণ",
       "parent": "পেরেন্ট গ্রুপ",
       "parentNone": "কোনোটি না (শীর্ষ স্তর)",
-      "parentHint": "পেরেন্টের সীমাসমূহ এই গ্রুপের Router-সমূহের ওপরও প্রযোজ্য।",
+      "parentHint": "পেরেন্টের সীমাসমূহ এই গ্রুপের router-সমূহের ওপরও প্রযোজ্য।",
       "routers": "রাউটার",
       "routersPlaceholder": "Router নির্বাচন করুন…",
-      "routersHint": "একটি Router শুধুমাত্র একটিই গ্রুপে থাকতে পারে। Orchestrators ও Passthrough Router যোগ করা যাবে না।",
+      "routersHint": "একটি router শুধুমাত্র একটিই গ্রুপে থাকতে পারে। orchestrators ও passthrough router যোগ করা যাবে না।",
       "limits": "সীমা",
-      "limitsHint": "গ্রুপের Router-সমূহ ও এর চাইল্ড গ্রুপসমূহের সম্মিলিত খরচ সীমাবদ্ধ করুন (সব মডেল মিলিয়ে)। যেকোনো একটিতে সীমা অতিক্রম হলে ঐসব Router-কে জানালা রিসেট না হওয়া পর্যন্ত অস্বীকার করা হবে।",
+      "limitsHint": "গ্রুপের router-সমূহ ও এর চাইল্ড গ্রুপসমূহের সম্মিলিত খরচ সীমাবদ্ধ করুন (সব মডেল মিলিয়ে)। যেকোনো একটিতে সীমা অতিক্রম হলে ঐসব router-কে জানালা রিসেট না হওয়া পর্যন্ত অস্বীকার করা হবে।",
       "save": "সংরক্ষণ করুন"
     },
     "errors": {

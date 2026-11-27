@@ -163,13 +163,23 @@ const SENTENCE_CASE_ALLOWED = [
   'Azure OpenAI Studio', 'LM Studio', 'Google Authenticator', 'Authy', 'AWS Simple Email Service',
   'Azure Communication Services', 'Teams Incoming Webhook', 'PagerDuty Events API', 'Streamable HTTP', 'Bearer',
   'Responses API', 'AI Act', 'Anna', 'Press Enter', 'press Enter', 'Premi Invio', 'premi Invio', 'Pro/Max',
+  // Key names and product names that keep their capital in every language (ROUT-920).
+  'Enter', 'Teams', 'Studio', 'Streamable', 'Azure Communication', 'Azure AI Studio',
   'English', 'Italian', 'Spanish', 'French', 'German', 'Portuguese', 'Russian', 'Chinese', 'Japanese', 'Korean', 'Arabic',
   'Dutch', 'Polish', 'Turkish', 'Greek', 'Hindi', 'Swedish',
 ];
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const SENTENCE_CASE_ALLOWED_RE = [...SENTENCE_CASE_ALLOWED]
-  .sort((a, b) => b.length - a.length)
-  .map(p => new RegExp(`(?<![\\p{L}\\p{N}])${escapeRe(p)}(?![\\p{L}\\p{N}])`, 'gu'));
+// Boundaries are ASCII letters and digits only: Arabic or Hebrew prefixes (وLM Studio) still match the whole name.
+const wordRe = (p: string) => new RegExp(`(?<![A-Za-z0-9])${escapeRe(p)}(?![A-Za-z0-9])`, 'gu');
+const SENTENCE_CASE_ALLOWED_RE = [...SENTENCE_CASE_ALLOWED].sort((a, b) => b.length - a.length).map(wordRe);
+/** Brands that take a language suffix (Routerlyn, Codexin): the brand stays capital, the suffix is free. */
+const SENTENCE_CASE_BRAND_PREFIX_RE = /(?<![A-Za-z0-9])(Routerly|Codex|Zed|Docker)\p{L}*/gu;
+/** Per-locale names whose capital the grammar requires: id 'Anda' (polite form), hu 'Ön' (polite form), vi 'Viet Nam'. */
+export const SENTENCE_CASE_LOCALE_ALLOWED: Record<string, string[]> = {
+  id: ['Anda'],
+  hu: ['Ön'],
+  vi: ['Viet Nam'],
+};
 /** Keys whose whole value is exempt: third-party menus and labels quoted as they appear in their product, and
  *  example input. The test fails when one of them no longer exists. */
 export const SENTENCE_CASE_EXEMPT_KEYS = [
@@ -184,7 +194,7 @@ export const SENTENCE_CASE_EXEMPT_KEYS = [
 ];
 /** Title Case words in a value: a word after the first of its segment, or a part after a hyphen, that starts with a
  *  capital followed by a lowercase letter and has no other capital. Acronyms and interior capitals (OpenAI) pass. */
-export function sentenceCaseViolations(value: string): string[] {
+export function sentenceCaseViolations(value: string, localeAllowed: string[] = []): string[] {
   let s = value
     .replace(/<code>[\s\S]*?<\/code>/g, ' ')
     .replace(/\{\{[^}]*\}\}/g, ' ')
@@ -192,6 +202,8 @@ export function sentenceCaseViolations(value: string): string[] {
     .replace(/<[^>]+>/g, ' ')
     .replace(/`[^`]*`/g, ' ');
   for (const re of SENTENCE_CASE_ALLOWED_RE) s = s.replace(re, ' ');
+  for (const w of localeAllowed) s = s.replace(wordRe(w), ' ');
+  s = s.replace(SENTENCE_CASE_BRAND_PREFIX_RE, ' ');
   const bad: string[] = [];
   for (const segment of s.split(/[.!?:;()|/→›—–·«»"“”\n]/)) {
     let first = true;
@@ -224,12 +236,14 @@ describe('ROUT-919 sentence case in English and Italian', () => {
       expect(sentenceCaseViolations(good), good).toEqual([]);
     }
   });
-  for (const code of ['en', 'it']) {
+  // ROUT-920: every locale except German. German capitalises all nouns, so its check is a manual review (HANDOFF).
+  for (const file of readdirSync(join(__dirname, 'locales')).filter(f => f.endsWith('.json') && f !== 'de.json')) {
+    const code = file.replace(/\.json$/, '');
     it(`${code}: no value is in Title Case outside the allowlist and the exempt keys`, () => {
-      const strings = flattenStrings(JSON.parse(readFileSync(join(__dirname, 'locales', `${code}.json`), 'utf-8')));
+      const strings = flattenStrings(JSON.parse(readFileSync(join(__dirname, 'locales', file), 'utf-8')));
       const found = Object.entries(strings)
         .filter(([key]) => !SENTENCE_CASE_EXEMPT_KEYS.includes(key))
-        .flatMap(([key, value]) => sentenceCaseViolations(value).map(word => `${key}: ${value} -> ${word}`));
+        .flatMap(([key, value]) => sentenceCaseViolations(value, SENTENCE_CASE_LOCALE_ALLOWED[code] ?? []).map(word => `${key}: ${value} -> ${word}`));
       expect(found).toEqual([]);
     });
   }

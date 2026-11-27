@@ -188,7 +188,7 @@
         "loadFailed": "वैकल्पिक निर्भरता इंस्टॉल है, लेकिन इसकी नेटिव लाइब्रेरी सेवा होस्ट पर लोड नहीं हो सकती (उदाहरण के लिए Alpine इमेज पर केवल glibc बाइनरी)। यह चरण इस होस्ट पर उपलब्ध नहीं है।"
       },
       "checkpointAria": "LLMLingua-2 चेकपॉइंट",
-      "checkpointsNote": "सेवा होस्ट पर चेकपॉइंट। ये साझा किए जाते हैं: हर Router जो इसे चुनता है, वही डाउनलोड उपयोग करता है।",
+      "checkpointsNote": "सेवा होस्ट पर चेकपॉइंट। ये साझा किए जाते हैं: हर router जो इसे चुनता है, वही डाउनलोड उपयोग करता है।",
       "defaultBadge": "डिफ़ॉल्ट",
       "download": "डाउनलोड करें",
       "downloadingLabel": "{{label}} डाउनलोड हो रहा है",
@@ -261,7 +261,7 @@
       "selectModel": "मॉडल चुनें",
       "context": {
         "allowCompaction": "संकुचन की अनुमति दें",
-        "allowCompactionHint": "जिस मॉडल का context विंडो बहुत छोटा है उसे बाहर निकालने के बजाय, कम्पैक्टर को अनुरोध को फिट करने के लिए संकुचित करने दें। केवल तब प्रभावी होता है जब Router का कम्पैक्टर सक्रिय हो।",
+        "allowCompactionHint": "जिस मॉडल का context विंडो बहुत छोटा है उसे बाहर निकालने के बजाय, कम्पैक्टर को अनुरोध को फिट करने के लिए संकुचित करने दें। केवल तब प्रभावी होता है जब router का कम्पैक्टर सक्रिय हो।",
         "feasibilityRatio": "संभाव्यता अनुपात",
         "compactScore": "संकुचन अंक",
         "ratioInvalid": "संभाव्यता अनुपात 1 से अधिक होना चाहिए।",
@@ -390,7 +390,7 @@
       "piiModeRedact": "छुपाएं",
       "piiModeReversible": "पलटने योग्य",
       "piiModeRedactHint": "मेल खाते को एक निश्चित लेबल से बदला जाता है और इसे पुनः प्राप्त नहीं किया जा सकता।",
-      "piiModeReversibleHint": "मेल खातों को [EMAIL_1] जैसे प्लेसहोल्डरों से बदला जाता है; आपको जो उत्तर मिलता है उसमें मूल मान वापस होते हैं। मैपिंग केवल एक अनुरोध के लिए मेमोरी में रहती है। छवियां, ऑडियो और फ़ाइलें स्कैन नहीं की जातीं, और शाब्दिक Passthrough маршруट अनुरोध को अस्वीकार करते हैं (422)।",
+      "piiModeReversibleHint": "मेल खातों को [EMAIL_1] जैसे प्लेसहोल्डरों से बदला जाता है; आपको जो उत्तर मिलता है उसमें मूल मान वापस होते हैं। मैपिंग केवल एक अनुरोध के लिए मेमोरी में रहती है। छवियां, ऑडियो और फ़ाइलें स्कैन नहीं की जातीं, और शाब्दिक passthrough маршруट अनुरोध को अस्वीकार करते हैं (422)।",
       "invalidRegexLines": "पंक्ति में अमान्य regex: {{lines}}",
       "policyN": "नीति {{n}}",
       "customPatterns": "कस्टम पैटर्न (regex, प्रति पंक्ति एक)",
@@ -466,12 +466,12 @@
         "authFilePathPlaceholder": "~/.codex/auth.json (डिफ़ॉल्ट)",
         "anthropicTitle": "अपनी Claude Pro/Max सदस्यता का उपयोग करें।",
         "anthropicRunCommandStep": "यह कमांड चलाएं और जो टोकन प्रिंट करता है उसे कॉपी करें:",
-        "anthropicPasteTokenStep": "नीचे <em>Subscription OAuth Token</em> फ़ील्ड में टोकन पेस्ट करें।",
+        "anthropicPasteTokenStep": "नीचे <em>subscription OAuth token</em> फ़ील्ड में टोकन पेस्ट करें।",
         "termsNote": "जब समाप्त हो तो पुनः जारी करें। प्रदाता के प्रयोजन हेतु गेटवे के माध्यम से सदस्यता आपके प्रदाता की सेवा शर्तों के विरुद्ध हो सकती है।",
         "openaiTitle": "Codex ऐप के माध्यम से अपनी ChatGPT Plus/Pro सदस्यता का उपयोग करें।",
         "openaiLoginStep": "Codex डेस्कटॉप ऐप में अपने ChatGPT Plus/Pro खाते से लॉगिन करें।",
         "openaiAutoRefreshStep": "Routerly <code>~/.codex/auth.json</code> से आपका एक्सेस टोकन पढ़ता है और स्वचालित रूप से इसे ताज़ा करता है। कोई मैनुअल कॉपी/पेस्ट की आवश्यकता नहीं है।",
-        "openaiAuthFilePathStep": "डिफ़ॉल्ट का उपयोग करने के लिए <em>Auth फ़ाइल पथ</em> फ़ील्ड खाली छोड़ें, या यदि आपका Codex ऐप auth को कहीं और संग्रहीत करता है तो एक कस्टम पथ दर्ज करें।",
+        "openaiAuthFilePathStep": "डिफ़ॉल्ट का उपयोग करने के लिए <em>auth फ़ाइल पथ</em> फ़ील्ड खाली छोड़ें, या यदि आपका Codex ऐप auth को कहीं और संग्रहीत करता है तो एक कस्टम पथ दर्ज करें।",
         "openaiTermsNote": "प्रदाता के प्रयोजन हेतु गेटवे के माध्यम से सदस्यता आपके प्रदाता की सेवा शर्तों के विरुद्ध हो सकती है।"
       },
       "copyCode": {
@@ -490,7 +490,7 @@
     "mcpClientGuide": {
       "clientAriaLabel": "MCP क्लाइंट",
       "hints": {
-        "claudeCode": "कहीं भी एक बार चलाएं। Claude Code सर्वर को <code>~/.claude.json</code> में संग्रहीत करता है।",
+        "claudeCode": "कहीं भी एक बार चलाएं। Claude code सर्वर को <code>~/.claude.json</code> में संग्रहीत करता है।",
         "claudeDesktop": "इसे <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> में डालें (Windows पर, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), फिर ऐप को पुनरारंभ करें। यह CLI को पुन: उत्पन्न करता है, इसलिए <code>routerly</code> आपके PATH पर होना चाहिए।",
         "codex": "इसे <code>~/.codex/config.toml</code> में डालें। Codex पर्यावरण से टोकन पढ़ता है, इसलिए इसे शेल में निर्यात करें जहां आप Codex शुरू करते हैं।",
         "opencode": "इसे <code>~/.config/opencode/opencode.json</code> में डालें।",
@@ -683,7 +683,7 @@
         "default": {
           "label": "Default",
           "description": "नीति स्कोर का भारित औसत, सर्वोत्तम स्कोर पहले।",
-          "orchestratorDescription": "नीति गुणवत्ता स्कोर का भारित औसत उम्मीदवार Router को क्रमबद्ध करता है।"
+          "orchestratorDescription": "नीति गुणवत्ता स्कोर का भारित औसत उम्मीदवार router को क्रमबद्ध करता है।"
         },
         "decision-model": {
           "label": "निर्णय मॉडल",
@@ -1153,7 +1153,7 @@
         },
         "teams": {
           "label": "Microsoft Teams",
-          "description": "Teams आने वाले Webhook"
+          "description": "Teams आने वाले webhook"
         },
         "pagerduty": {
           "label": "PagerDuty",
@@ -1184,9 +1184,9 @@
         "systemShutdown": "सिस्टम — शटडाउन",
         "systemUpdateAvailable": "सिस्टम — अपडेट उपलब्ध",
         "systemPermissionsUnsafe": "सिस्टम – असुरक्षित फ़ाइल अनुमतियाँ",
-        "quotaThresholdReached": "Budget – Model Quota Near Limit",
-        "quotaExhausted": "Budget – Model Quota Exhausted",
-        "quotaReset": "Budget – Model Quota Reset"
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset"
       },
       "removeChannelTooltip": "चैनल हटाएं",
       "removeChannelConfirm": "चैनल हटाएं?",
@@ -1711,7 +1711,7 @@
       },
       "sessionMaxHours": "सत्र की अवधि (घंटे)",
       "sessionMaxHoursHint": "आइडेंटिटी प्रोवाइडर पर लॉगिन के इतने घंटे बाद लोगों को वहां दोबारा साइन इन करना होगा। प्रोवाइडर पर समूह में किए गए बदलाव और हटाए गए समूह तभी लागू होते हैं (पहले से खुला सत्र एक घंटा और चल सकता है)। 1 से 720 तक।",
-      "publicUrlWarning": "Redirect URI में localhost है, लेकिन आप इस मशीन पर नहीं हैं। पहले सेटिंग्स › सामान्य में Public URL सेट करें (CLI: routerly service configure --public-url), फिर यहां दिखाई गई Redirect URI को आइडेंटिटी प्रोवाइडर पर पंजीकृत करें।"
+      "publicUrlWarning": "Redirect URI में localhost है, लेकिन आप इस मशीन पर नहीं हैं। पहले सेटिंग्स › सामान्य में public URL सेट करें (CLI: routerly service configure --public-url), फिर यहां दिखाई गई redirect URI को आइडेंटिटी प्रोवाइडर पर पंजीकृत करें।"
     }
   },
   "routers": {
@@ -1827,13 +1827,13 @@
       },
       "compactor": {
         "heading": "Compactor ने क्या किया",
-        "empty": "इस अवधि में Compactor ने कोई भी अनुरोध छोटा नहीं किया है।",
+        "empty": "इस अवधि में compactor ने कोई भी अनुरोध छोटा नहीं किया है।",
         "columns": {
           "calls": "कॉल्स कम किए गए",
           "tokensSaved": "टोकन सहेजे गए",
           "summaryCost": "सारांश लागत"
         },
-        "hint": "उन अनुरोधों से टोकन हटाए गए जो मॉडल विंडो में फिट नहीं हुए। सारांश लागत वह है जो Compactor के अपने सारांश कॉल्स से बिल होती है; कैश किए गए सारांश की कोई लागत नहीं होती।"
+        "hint": "उन अनुरोधों से टोकन हटाए गए जो मॉडल विंडो में फिट नहीं हुए। सारांश लागत वह है जो compactor के अपने सारांश कॉल्स से बिल होती है; कैश किए गए सारांश की कोई लागत नहीं होती।"
       },
       "emptyState": {
         "neverTitle": "इस राउटर को अभी तक कोई अनुरोध नहीं मिला",
@@ -1911,7 +1911,7 @@
         "keepModelInToolLoopHint": "जब मॉडल कोई टूल इस्तेमाल करता है (उदाहरण के लिए वेब सर्च), क्लाइंट उसे चलाता है और परिणाम को नए अनुरोध के रूप में वापस भेजता है, इसलिए एक उत्तर कई राउंड ले सकता है। चालू: हर राउंड पहले राउंड में चुने गए मॉडल पर ही जाता है, फिर से राउटिंग नहीं की जाती, जिससे उत्तर बीच में मॉडल बदलने के बजाय तेज़ होता है। यदि वह मॉडल अब उपलब्ध नहीं है तो राउटिंग फिर से मॉडल चुन लेगा। बंद: हर राउंड को फिर से राउट किया जाता है और अलग मॉडल उत्तर दे सकता है।",
         "keepModelInToolLoopToggle": "हर राउंड के लिए एक ही मॉडल रखें",
         "notificationChannels": "अधिसूचना चैनल",
-        "notificationChannelsHint": "साथ ही इस Router की घटनाएं इन चैनलों को भी भेजें, इसके अलावा जो चैनल वैश्विक रूप से मेल खाते हैं।",
+        "notificationChannelsHint": "साथ ही इस router की घटनाएं इन चैनलों को भी भेजें, इसके अलावा जो चैनल वैश्विक रूप से मेल खाते हैं।",
         "saveChanges": "परिवर्तन सहेजें",
         "createRouter": "राउटर बनाएं",
         "createOrchestrator": "ऑर्केस्ट्रेटर बनाएं",
@@ -1990,7 +1990,7 @@
           "matchRequired": "हर अपवाद के लिए एक पैटर्न ज़रूरी है।",
           "duplicateMatch": "दोहराया गया मिलान \"{{match}}\"।",
           "targetMissing": "अपवाद \"{{match}}\" का लक्ष्य इस राउटर का मॉडल नहीं है।",
-          "targetStale": "यह मॉडल अब Router में नहीं है: कोई दूसरा चुनें।",
+          "targetStale": "यह मॉडल अब router में नहीं है: कोई दूसरा चुनें।",
           "targetRequired": "उत्तर देने वाला मॉडल चुनें।",
           "fix": "सेव करने से पहले हाइलाइट किए गए त्रुटियों को ठीक करें।"
         },
@@ -2024,7 +2024,7 @@
         "disabledSuffix": "(अक्षम)",
         "thresholdSuffix": ", थ्रेशोल्ड {{threshold}}",
         "none": "कोई प्रोफ़ाइल नहीं",
-        "noneHint": "इस Router पर कोई optimizer रन नहीं होता। Custom के तहत सहेजे गए स्टेप्स रखे जाते हैं पर उपयोग नहीं होते।"
+        "noneHint": "इस router पर कोई optimizer रन नहीं होता। custom के तहत सहेजे गए स्टेप्स रखे जाते हैं पर उपयोग नहीं होते।"
       },
       "customHint": "पुनः क्रम करने के लिए खींचें, सक्षम करने के लिए टॉगल करें। कुछ ऑप्टिमाइज़र कितनी आक्रामक से काटते हैं इसे नियंत्रित करने के लिए एक थ्रेशोल्ड का उपयोग करते हैं।",
       "saveButton": "ऑप्टिमाइज़र सहेजें",
@@ -2174,7 +2174,7 @@
           "saveFailed": "टोकन सहेजने में त्रुटि"
         },
         "limitsMode": "लिमिट मोड",
-        "limitsModeHint": "Replace: केवल इस टोकन की लिमिट लागू होती है। Extend: Router की लिमिट भी लागू होती है और सबसे कड़ी लिमिट जीतती है। Disable: इस मॉडल पर कोई लिमिट नहीं है।",
+        "limitsModeHint": "Replace: केवल इस टोकन की लिमिट लागू होती है। extend: Router की लिमिट भी लागू होती है और सबसे कड़ी लिमिट जीतती है। disable: इस मॉडल पर कोई लिमिट नहीं है।",
         "limitsModeReplace": "Router लिमिट्स बदलें",
         "limitsModeExtend": "Router लिमिट्स पर जोड़ें",
         "limitsModeDisable": "कोई लिमिट नहीं",
@@ -2231,7 +2231,7 @@
         "disabledSuffix": ", अक्षम",
         "piiRedaction": "PII संपादन ({{target}})",
         "none": "कोई प्रोफ़ाइल नहीं",
-        "noneHint": "इस Router पर कोई गार्डरेल या PII नीति लागू नहीं है। Custom के तहत सहेजे गए नियम रखे जाते हैं पर उपयोग नहीं होते।"
+        "noneHint": "इस router पर कोई गार्डरेल या PII नीति लागू नहीं है। custom के तहत सहेजे गए नियम रखे जाते हैं पर उपयोग नहीं होते।"
       },
       "effective": {
         "title": "Applies on this router",
@@ -2257,15 +2257,15 @@
       }
     },
     "profileDraft": {
-      "pendingCustom": "असंरक्षित परिवर्तन: यह Router अपनी खुद की कस्टम सेटिंग्स का उपयोग करेगा। कुछ भी लागू नहीं होगा जब तक आप इसे सहेज नहीं लेते।",
-      "pendingProfile": "असंरक्षित परिवर्तन: यह Router प्रोफ़ाइल “{{label}}” का उपयोग करेगा। कुछ भी लागू नहीं होगा जब तक आप इसे सहेज नहीं लेते।",
+      "pendingCustom": "असंरक्षित परिवर्तन: यह router अपनी खुद की कस्टम सेटिंग्स का उपयोग करेगा। कुछ भी लागू नहीं होगा जब तक आप इसे सहेज नहीं लेते।",
+      "pendingProfile": "असंरक्षित परिवर्तन: यह router प्रोफ़ाइल “{{label}}” का उपयोग करेगा। कुछ भी लागू नहीं होगा जब तक आप इसे सहेज नहीं लेते।",
       "discard": "परिवर्तन त्यागें",
       "startFromAria": "प्रोफ़ाइल से कस्टम सेटिंग्स शुरू करें",
       "startFromPlaceholder": "किसी प्रोफ़ाइल से शुरू करें…",
       "startFromButton": "कस्टम में कॉपी करें",
       "replaceConfirm": "यह संपादक में वर्तमान कस्टम सेटिंग्स की जगह प्रोफ़ाइल की कॉपी रखेगा। संग्रहित सेटिंग्स तब ही बदलती हैं जब आप इसे सहेजते हैं।",
       "replaceConfirmButton": "Replace",
-      "pendingNone": "असंरक्षित परिवर्तन: यह Router कोई प्रोफ़ाइल उपयोग नहीं करेगा। कुछ भी लागू नहीं होगा जब तक आप इसे सेव न करें।"
+      "pendingNone": "असंरक्षित परिवर्तन: यह router कोई प्रोफ़ाइल उपयोग नहीं करेगा। कुछ भी लागू नहीं होगा जब तक आप इसे सेव न करें।"
     },
     "compactor": {
       "title": "कॉम्पैक्टर",
@@ -2633,7 +2633,7 @@
       "import": {
         "importTitle": "Import into {{label}}",
         "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to Connections",
+        "backToConnections": "Back to connections",
         "selected": "{{count}} selected",
         "importSelected": "Import selected",
         "clearSelection": "Clear",
@@ -3026,9 +3026,9 @@
         "test": "परीक्षण",
         "testDone": "परीक्षण समाप्त: {{ok}} सफल, {{failed}} असफल, {{skipped}} परीक्षण योग्य नहीं।",
         "verify": "अनुपालन जांचें",
-        "verifyConfirm": "अनुपालन जाँच {{count}} Chat मॉडल में प्रत्येक को कई अनुरोध भेजती है और टोकन का उपयोग करती है। जारी रखें?",
+        "verifyConfirm": "अनुपालन जाँच {{count}} chat मॉडल में प्रत्येक को कई अनुरोध भेजती है और टोकन का उपयोग करती है। जारी रखें?",
         "verifyDone": "अनुपालन जाँच समाप्त: {{ok}} सफल, {{failed}} असफल।",
-        "verifyNone": "अनुपालन चेक केवल Chat मॉडल पर चलता है: कोई चयनित नहीं है।",
+        "verifyNone": "अनुपालन चेक केवल chat मॉडल पर चलता है: कोई चयनित नहीं है।",
         "removeConfirm": "क्या चयनित {{count}} मॉडल हटाएँ? जो राउटर इन्हें उपयोग करते हैं, वे इन्हें खो देंगे।",
         "testMarked": "परीक्षण द्वारा निष्क्रिय: {{count}}।",
         "testEndpoint": "{{connection}} के सभी मॉडल 404 दे रहे हैं: कनेक्शन का endpoint जाँचें।"
@@ -3894,7 +3894,7 @@
       },
       "editProfileTitle": "{{label}} संपादित करें",
       "builtinHint": "बिल्ट-इन प्रोफाइल संपादित नहीं किए जा सकते। एक को अनुकूलित करने के लिए क्लोन करें।",
-      "assignHint": "यह प्रोफ़ाइल किसी भी संख्या के Router पर असाइन की जा सकती है।",
+      "assignHint": "यह प्रोफ़ाइल किसी भी संख्या के router पर असाइन की जा सकती है।",
       "noPermission": "आपके पास प्रोफाइल को देखने की अनुमति नहीं है।",
       "label": "लेबल",
       "optimizers": "ऑप्टिमाइज़र",
@@ -4028,9 +4028,9 @@
     },
     "examples": {
       "title": "कोड उदाहरण",
-      "description": "आपकी भाषा के लिए पेस्ट-तैयार कोड। एंडपॉइंट और मॉडल पहले से भरे गए हैं; token को अपने Router से प्राप्त एक से बदलें।",
+      "description": "आपकी भाषा के लिए पेस्ट-तैयार कोड। एंडपॉइंट और मॉडल पहले से भरे गए हैं; token को अपने router से प्राप्त एक से बदलें।",
       "router": "Router",
-      "noRouter": "कोई Router नहीं चुना गया",
+      "noRouter": "कोई router नहीं चुना गया",
       "language": "भाषा",
       "variant": "कॉल प्रकार",
       "variants": {
@@ -4039,7 +4039,7 @@
         "tools": "टूल्स"
       },
       "tokenLink": "{{name}} के token बनाएँ या देखें",
-      "routersLink": "उसका token बनाने के लिए एक Router चुनें"
+      "routersLink": "उसका token बनाने के लिए एक router चुनें"
     }
   },
   "callConfig": {
@@ -4244,7 +4244,7 @@
       "inherited": "कनेक्शन से विरासत में मिला: {{value}}",
       "inheritedNone": "कनेक्शन पर घोषित नहीं (अज्ञात)",
       "ownHint": "यहाँ मान घोषित करना इस मॉडल के लिए कनेक्शन को ओवरराइड करता है।",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -4302,7 +4302,7 @@
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "निर्णय मॉडल से रैंकिंग"
       },
-      "passthrough": "जब गोपनीयता आवश्यकताएँ सक्रिय हों तो Passthrough फॉरवर्ड कभी पात्र नहीं होता: यह ग्राहक के अपने क्रेडेंशियल का उपयोग करता है, इसलिए Routerly इसकी योजना, क्षेत्र या प्रतिधारण नहीं जान सकता। केवल इस राउटर के अपने मॉडल पात्र हैं।",
+      "passthrough": "जब गोपनीयता आवश्यकताएँ सक्रिय हों तो passthrough फॉरवर्ड कभी पात्र नहीं होता: यह ग्राहक के अपने क्रेडेंशियल का उपयोग करता है, इसलिए Routerly इसकी योजना, क्षेत्र या प्रतिधारण नहीं जान सकता। केवल इस राउटर के अपने मॉडल पात्र हैं।",
       "intro": "प्रत्येक गंतव्य को ऊपर की आवश्यकताओं के खिलाफ इसके कनेक्शन या मॉडल पर घोषित गोपनीयता दावों के अनुसार जांचा जाता है। अज्ञात दावे कभी भी कोई आवश्यकता पूरी नहीं करते।",
       "blockingTitle": "कोई गंतव्य पात्र नहीं है।",
       "blocking": "ऐसे सहेजे जाने पर, router हर अनुरोध को त्रुटि (503) के साथ अस्वीकार करता है। नीचे दिए गए गंतव्यों पर गायब दावों को घोषित करें, या आवश्यकताओं को कमजोर करें।",
@@ -4339,11 +4339,11 @@
     "effects": {
       "title": "Effect on routers",
       "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "none": "No router has privacy requirements yet. Set them in the router's routing tab.",
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
-      "open": "Open Routing tab",
+      "open": "Open routing tab",
       "loadFailed": "Could not load the effect on routers."
     }
   },
@@ -4478,7 +4478,7 @@
       },
       "authorizedBy": "{{email}} द्वारा {{date}} को अधिकृत",
       "expires": "टोकन {{date}} को समाप्त होगा",
-      "sharedAccount": "हर Gateway client इस सर्वर पर उसी खाते के साथ कार्य करता है जिसने इसे अधिकृत किया था।",
+      "sharedAccount": "हर gateway client इस सर्वर पर उसी खाते के साथ कार्य करता है जिसने इसे अधिकृत किया था।",
       "authorize": "अधिकृत करें",
       "reauthorize": "फिर से अधिकृत करें",
       "disconnect": "डिस्कनेक्ट करें",
@@ -4486,7 +4486,7 @@
       "confirmDisconnect": "क्या आप \"{{name}}\" को डिस्कनेक्ट करना चाहते हैं? Gateway clients इसके टूल्स को तब तक कॉल नहीं कर पाएंगे जब तक कोई इसे फिर से अधिकृत नहीं करता।",
       "notRevoked": "यहाँ डिस्कनेक्ट किया गया है, लेकिन प्रदाता ने रद्द करने की पुष्टि नहीं की: वहां भी अपने खाते से Routerly को हटाएँ।",
       "connected": "सर्वर अधिकृत है। आप अब इसके टूल्स खोज सकते हैं।",
-      "publicUrlWarning": "Routerly का public URL localhost: की ओर इशारा करता है; साइन-इन करने के बाद आपका ब्राउज़र यहाँ वापस नहीं आएगा। Settings में public URL सेट करें।",
+      "publicUrlWarning": "Routerly का public URL localhost: की ओर इशारा करता है; साइन-इन करने के बाद आपका ब्राउज़र यहाँ वापस नहीं आएगा। settings में public URL सेट करें।",
       "clientId": "Client ID",
       "clientIdHint": "खाली छोड़ें: Routerly स्वयं पंजीकरण करता है।",
       "clientSecret": "Client secret",
@@ -4530,7 +4530,7 @@
     "access": {
       "secrets": "सीक्रेट्स के साथ",
       "open": "खुला",
-      "desc": "कौन इस गेटवे को कॉल कर सकता है। Secrets MCP क्लाइंट्स के लिए प्रमाण-पत्र हैं, जो उपयोगकर्ताओं के व्यक्तिगत टोकनों से अलग हैं।",
+      "desc": "कौन इस गेटवे को कॉल कर सकता है। secrets MCP क्लाइंट्स के लिए प्रमाण-पत्र हैं, जो उपयोगकर्ताओं के व्यक्तिगत टोकनों से अलग हैं।",
       "secretsHint": "क्लाइंट्स को गेटवे के किसी एक secret को भेजना होगा। mcpgw:use अनुमति वाला व्यक्तिगत टोकन भी काम करता है।",
       "openWarning": "खुला एक्सेस: जो कोई भी इस एंडपॉइंट तक पहुँच सकता है, बिना प्रमाण-पत्र के exposed टूल्स को कॉल कर सकता है। कॉल अनाम के रूप में रिकॉर्ड होते हैं। आपकी LAN या localhost पर मौजूद सर्वर इसके माध्यम से पहुँचने योग्य हो जाते हैं।",
       "confirmOpen": "क्या इस गेटवे को खुला बनाना है? जो कोई भी एंडपॉइंट तक पहुँच सकेगा, बिना प्रमाण-पत्र के exposed टूल्स को कॉल कर सकेगा, और कॉल अनाम के रूप में रिकॉर्ड होंगी।",
@@ -4601,7 +4601,7 @@
       "notFound": "सीक्रेट नहीं मिला।"
     },
     "connect": {
-      "desc": "MCP क्लाइंट को एंडपॉइंट पर निर्देशित करें और Authorization हेडर में सीक्रेट भेजें। पहले इसे उदाहरण सर्वर के साथ आज़माएँ (गाइड देखें)।",
+      "desc": "MCP क्लाइंट को एंडपॉइंट पर निर्देशित करें और authorization हेडर में सीक्रेट भेजें। पहले इसे उदाहरण सर्वर के साथ आज़माएँ (गाइड देखें)।",
       "endpoint": "एंडपॉइंट",
       "config": "क्लाइंट कॉन्फ़िगरेशन",
       "configHint": "उन क्लाइंट्स के लिए जो हेडर्स के साथ रिमोट सर्वर लेते हैं (Cursor, Claude Desktop through mcp-remote, और अन्य)।",
@@ -4661,7 +4661,7 @@
       "parentHint": "पैरेंट की सीमाएँ भी इस समूह के राउटर पर लागू होंगी।",
       "routers": "Router",
       "routersPlaceholder": "राउटर चुनें…",
-      "routersHint": "एक राउटर केवल एक समूह में हो सकता है। Orchestrators और Passthrough राउटर शामिल नहीं हो सकते।",
+      "routersHint": "एक राउटर केवल एक समूह में हो सकता है। orchestrators और passthrough राउटर शामिल नहीं हो सकते।",
       "limits": "सीमाएँ",
       "limitsHint": "समूह के राउटर और उसके बच्चे समूहों के पूरे खर्च (सभी मॉडल) को सीमित करें। जब कोई सीमा पूरी हो जाती है, तो उन राउटर को अगली विंडो तक अस्वीकार कर दिया जाएगा।",
       "save": "सहेजें"
