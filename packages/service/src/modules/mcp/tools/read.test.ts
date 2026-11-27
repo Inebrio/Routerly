@@ -227,7 +227,7 @@ describe('routePreviewTool', () => {
     const messages = [{ role: 'user', content: big }]
     const compactingRouter = {
       ...router,
-      compactor: { mode: 'if-needed', policies: [{ id: 'clear-tool-results', enabled: true }] },
+      compactor: { enabled: true, mode: 'if-needed', policies: [{ id: 'clear-tool-results', enabled: true }] },
     } as unknown as RouterConfig
 
     beforeEach(() => {

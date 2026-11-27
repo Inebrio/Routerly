@@ -120,7 +120,9 @@ export const optimizerConfigSchema = z.object({
 
 // Compactor (ROUT-729). policies order = execution order; each id at most once.
 // That summaryModelId exists among the models is checked by the route: it needs an async registry read.
+// enabled is required (ROUT-926): a client that omits it gets a 400, never a silent switch-off. Off keeps the block.
 export const compactorConfigSchema = z.object({
+  enabled: z.boolean(),
   contextCheck: z.boolean().optional(),
   mode: z.enum(['never', 'if-needed', 'over-threshold', 'always']),
   targetPercent: z.number().min(10).max(100).optional(),
@@ -138,7 +140,8 @@ export const compactorConfigSchema = z.object({
     if (seen.has(p.id)) ctx.addIssue({ code: z.ZodIssueCode.custom, message: `duplicate compactor policy: ${p.id}`, path: ['policies', i, 'id'] });
     seen.add(p.id);
   });
-  if (cfg.policies.some(p => p.id === 'llm-summary' && p.enabled) && !cfg.summaryModelId) {
+  // The summary model is checked only while the compactor is on: switching it off must always succeed.
+  if (cfg.enabled && cfg.policies.some(p => p.id === 'llm-summary' && p.enabled) && !cfg.summaryModelId) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'summaryModelId is required when llm-summary is enabled', path: ['summaryModelId'] });
   }
 });

@@ -2271,7 +2271,7 @@
       "title": "Compactor",
       "description": "Vejde požadavek do kontextového okna modelu zvoleného pro každý pokus. Spouští se po směrování, samostatně od optimalizátorů.",
       "noPermission": "Nemáte oprávnění zobrazit kompaktér.",
-      "offHint": "Požadavky se posílají tak, jak jsou. Zapněte ho pro zmenšení požadavků, které se nevejdou do kontextového okna zvoleného modelu.",
+      "offHint": "Požadavky se posílají tak, jak jsou. Zapněte ho pro zmenšení požadavků, které se nevejdou do kontextového okna zvoleného modelu. Uložená konfigurace se zachová.",
       "enable": "Zapnout kompaktér",
       "contextCheck": {
         "label": "Kontrola kontextu",

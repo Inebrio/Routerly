@@ -72,7 +72,7 @@ function anthropicAgent(n: number): Message[] {
 }
 
 const cfg = (c: Partial<CompactorConfig> = {}): CompactorConfig => ({
-  mode: 'if-needed',
+  enabled: true, mode: 'if-needed',
   summaryModelId: 'sum',
   policies: [{ id: 'llm-summary', enabled: true }],
   ...c,

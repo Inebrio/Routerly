@@ -142,14 +142,14 @@ async function parseRewrite(raw: unknown): Promise<{ data: RewriteConfig } | { e
   return { data: cfg };
 }
 
-/** Validates a router's `compactor` body: the shape, then that an enabled llm-summary names a known model. */
+/** Validates a router's `compactor` body: the shape, then (only when on) that an llm-summary names a known model. */
 async function parseCompactor(raw: unknown): Promise<{ data: CompactorConfig } | { error: Record<string, unknown> }> {
   const parsed = compactorConfigSchema.safeParse(raw);
-  if (!parsed.success) return { error: { error: 'Invalid compactor config', details: parsed.error.issues } };
+  if (!parsed.success) return { error: validationFailedBody('Invalid compactor config', parsed.error, 'compactor') };
   const cfg = parsed.data as CompactorConfig;
-  if (cfg.summaryModelId && cfg.policies.some(p => p.id === 'llm-summary' && p.enabled)) {
+  if (cfg.enabled && cfg.summaryModelId && cfg.policies.some(p => p.id === 'llm-summary' && p.enabled)) {
     const known = (await listEffectiveModelsIncludingDisabled()).some(m => m.id === cfg.summaryModelId);
-    if (!known) return { error: { error: `Invalid compactor config: summaryModelId "${cfg.summaryModelId}" is not a known model` } };
+    if (!known) return { error: { error: 'validation_failed', message: `summaryModelId "${cfg.summaryModelId}" is not a known model`, fields: [{ path: 'compactor.summaryModelId', message: 'unknown model' }] } };
   }
   return { data: cfg };
 }

@@ -2271,7 +2271,7 @@
       "title": "Tömörítő",
       "description": "Az adott próbálkozáshoz választott modell kontextusablakába illeszti a kérést. Routing után, az optimalizálóktól külön fut.",
       "noPermission": "Nincs jogosultságod megtekinteni a kompaktort.",
-      "offHint": "A kéréseket úgy küldi el, ahogy vannak. Kapcsold be, hogy a nem illeszkedő kéréseket tömörítse a választott modell kontextusablakához.",
+      "offHint": "A kéréseket úgy küldi el, ahogy vannak. Kapcsold be, hogy a nem illeszkedő kéréseket tömörítse a választott modell kontextusablakához. A mentett konfiguráció megmarad.",
       "enable": "Kompaktor engedélyezése",
       "contextCheck": {
         "label": "Kontextus ellenőrzés",

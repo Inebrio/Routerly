@@ -29,7 +29,7 @@ afterEach(async () => { await rm(home, { recursive: true, force: true }); delete
 describe('migrateCompactorClasses', () => {
   it('field absent: lossy policies on are switched off, others stay; field dropped; backup made', async () => {
     const m = await load();
-    await m.writeConfig('routers', [router({ mode: 'always', policies: pol(true) })]);
+    await m.writeConfig('routers', [router({ enabled: true, mode: 'always', policies: pol(true) })]);
     expect(await m.migrateCompactorClasses()).toBe(1);
     const [r] = await m.readConfig('routers');
     expect(r!.compactor!.policies.map((p) => `${p.id}:${p.enabled}`)).toEqual(['clear-tool-results:true', 'condense:true', 'truncate-oldest:false', 'llm-summary:false']);
@@ -39,14 +39,14 @@ describe('migrateCompactorClasses', () => {
 
   it('field with lossy allowed: everything stays on', async () => {
     const m = await load();
-    await m.writeConfig('routers', [router({ mode: 'always', allowedClasses: ['lossless', 'recoverable', 'lossy'], policies: pol(true) })]);
+    await m.writeConfig('routers', [router({ enabled: true, mode: 'always', allowedClasses: ['lossless', 'recoverable', 'lossy'], policies: pol(true) })]);
     await m.migrateCompactorClasses();
     expect((await m.readConfig('routers'))[0]!.compactor!.policies.every((p) => p.enabled)).toBe(true);
   });
 
   it('empty field switches every policy off', async () => {
     const m = await load();
-    await m.writeConfig('routers', [router({ mode: 'always', allowedClasses: [], policies: pol(true) })]);
+    await m.writeConfig('routers', [router({ enabled: true, mode: 'always', allowedClasses: [], policies: pol(true) })]);
     await m.migrateCompactorClasses();
     expect((await m.readConfig('routers'))[0]!.compactor!.policies.some((p) => p.enabled)).toBe(false);
   });
@@ -61,7 +61,7 @@ describe('migrateCompactorClasses', () => {
 
   it('runOnce: second run does not switch off a lossy policy the user turned on later; failure is not recorded', async () => {
     const m = await load();
-    await m.writeConfig('routers', [router({ mode: 'always', policies: pol(true) })]);
+    await m.writeConfig('routers', [router({ enabled: true, mode: 'always', policies: pol(true) })]);
     expect(await m.runOnce('x', async () => { await m.migrateCompactorClasses(); })).toBe(true);
     const [r] = await m.readConfig('routers');
     await m.writeConfig('routers', [{ ...r!, compactor: { ...r!.compactor!, policies: pol(true) } }]);

@@ -23,6 +23,8 @@ export interface CompactorPolicyStep {
 }
 
 export interface CompactorConfig {
+  /** Off keeps the saved block but the router runs as if it had no compactor (ROUT-926). Required. */
+  enabled: boolean;
   /** Skip an attempt whose model cannot hold the request. Default true, also when the router has no compactor. */
   contextCheck?: boolean;
   mode: CompactorMode;
@@ -63,6 +65,11 @@ export const COMPACTOR_CATALOG: Record<CompactorPolicyId, CompactorPolicyMeta> =
     description: 'Drops the oldest turns until the request fits the target.',
   },
 };
+
+/** The compactor config when it is switched on, otherwise undefined: the one reader every runtime path uses (ROUT-926). */
+export function activeCompactor(cfg: CompactorConfig | null | undefined): CompactorConfig | undefined {
+  return cfg?.enabled === true ? cfg : undefined;
+}
 
 /** What the compactor did to one attempt. Recorded on the completion's usage record. */
 export interface CompactorCallStat {
