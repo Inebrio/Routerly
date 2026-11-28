@@ -461,6 +461,7 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "Token OAuth langganan",
+        "tokenWhitespace": "Token mengandungi ruang atau pemisahan baris di dalamnya. Tampal semula token penuh tanpanya.",
         "authFilePathLabel": "Path file auth",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (lalai)",
@@ -3010,6 +3011,7 @@
       },
       "test": {
         "ok": "Berfungsi ({{ms}} ms)",
+        "oauthRejected": "Token OAuth sambungan {{connection}} tidak sah atau telah tamat tempoh",
         "code": {
           "model_not_offered": "Tidak ditawarkan oleh penyedia",
           "not_chat_model": "Bukan model chat: ia berfungsi hanya melalui API lain",

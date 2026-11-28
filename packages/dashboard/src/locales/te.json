@@ -461,6 +461,7 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "సబ్‌స్క్రిప్షన్ OAuth టోకెన్",
+        "tokenWhitespace": "టోకెన్‌లో లోపల ఖాళీలు లేదా లైన్ బ్రేక్‌లు ఉన్నాయి. అవి లేకుండా మొత్తం టోకెన్‌ను మళ్లీ అతికించండి.",
         "authFilePathLabel": "ఆ దస్త్రపथ",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (డిఫాల్ట్)",
@@ -3010,6 +3011,7 @@
       },
       "test": {
         "ok": "పనిచేసింది ({{ms}} ms)",
+        "oauthRejected": "{{connection}} కనెక్షన్ యొక్క OAuth టోకెన్ చెల్లనిది లేదా గడువు ముగిసింది",
         "code": {
           "model_not_offered": "ప్రొవైడర్ అందించలేదు",
           "not_chat_model": "ఇది chat మోడల్ కాదు: ఇది ఇతర API ద్వారా మాత్రమే పనిచేస్తుంది",

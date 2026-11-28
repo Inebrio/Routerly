@@ -21,7 +21,7 @@ Only the effective cost reflects your real traffic. The catalog price is a start
 
 Registered model ids have the form `<connection slug>/<upstream id>` (for example `groq/openai/gpt-oss-120b`). The tables below use the **catalog** id, which is the upstream id; Discovery marks a catalog entry as configured when a registered model has that upstream id, whatever the connection.
 
-## What Discovery shows
+## What discovery shows
 
 Open **Models**, then **Discover** (`/dashboard/models/discover`).
 

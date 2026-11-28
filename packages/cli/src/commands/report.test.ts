@@ -82,6 +82,10 @@ describe('report usage', () => {
     const { out } = await run('usage');
     expect(mockApi).toHaveBeenCalledWith('GET', expect.stringContaining('/api/usage'));
     expect(out.join('\n')).toMatch(/gpt-4o/);
+    // ROUT-921: title and headers in sentence case
+    expect(out.join('\n')).toContain('Usage report');
+    expect(out.join('\n')).toContain('Input tokens');
+    expect(out.join('\n')).not.toContain('Input Tokens');
   });
 
   it('says "cost unknown" instead of $0 when no call has a known cost (ROUT-778)', async () => {

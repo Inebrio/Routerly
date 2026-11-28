@@ -461,6 +461,7 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "OAuth токен за абонамент",
+        "tokenWhitespace": "Токенът съдържа интервали или нови редове вътре. Поставете целия токен отново, без тях.",
         "authFilePathLabel": "Път до файла за удостоверяване",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (по подразбиране)",
@@ -3010,6 +3011,7 @@
       },
       "test": {
         "ok": "Работи ({{ms}} ms)",
+        "oauthRejected": "OAuth токенът на връзката „{{connection}}“ е невалиден или е изтекъл",
         "code": {
           "model_not_offered": "Не е предлаган от доставчика",
           "not_chat_model": "Не е chat модел: работи само чрез друг API",

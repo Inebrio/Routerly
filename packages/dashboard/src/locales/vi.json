@@ -461,6 +461,7 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "Token OAuth đăng ký",
+        "tokenWhitespace": "Token có khoảng trắng hoặc xuống dòng bên trong. Dán lại toàn bộ token, không có chúng.",
         "authFilePathLabel": "Đường dẫn tệp xác thực",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (mặc định)",
@@ -3010,6 +3011,7 @@
       },
       "test": {
         "ok": "Hoạt động ({{ms}} ms)",
+        "oauthRejected": "Token OAuth của kết nối {{connection}} không hợp lệ hoặc đã hết hạn",
         "code": {
           "model_not_offered": "Nhà cung cấp không hỗ trợ",
           "not_chat_model": "Không phải mô hình chat: chỉ hoạt động qua API khác",

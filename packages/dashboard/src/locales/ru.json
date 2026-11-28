@@ -461,6 +461,7 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "Токен OAuth подписки",
+        "tokenWhitespace": "В токене есть пробелы или переносы строк. Вставьте токен целиком заново, без них.",
         "authFilePathLabel": "Путь к файлу аутентификации",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (по умолчанию)",
@@ -3010,6 +3011,7 @@
       },
       "test": {
         "ok": "Работает ({{ms}} мс)",
+        "oauthRejected": "OAuth-токен подключения {{connection}} недействителен или истёк",
         "code": {
           "model_not_offered": "Не предлагается провайдером",
           "not_chat_model": "Не чат-модель: работает только через другой API",

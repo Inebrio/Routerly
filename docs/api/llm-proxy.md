@@ -3,7 +3,7 @@ title: LLM Proxy
 sidebar_position: 2
 ---
 
-# LLM Proxy API
+# LLM proxy API
 
 The LLM proxy exposes standard-compatible endpoints. Any client that speaks the OpenAI or Anthropic protocol can connect without modification.
 
@@ -15,7 +15,7 @@ The proxy also accepts the Anthropic SDK's native `x-api-key: sk-rt-YOUR_ROUTER_
 
 ---
 
-## Content Guardrails and PII Scrubbing
+## Content guardrails and PII scrubbing
 
 When the router enables them, security stages run on `/v1/chat/completions`,
 `/v1/responses` and `/v1/messages` before and after routing to the provider:
@@ -102,7 +102,7 @@ The trace of a finished request is also on its usage record
 
 ---
 
-## Chat Completions
+## Chat completions
 
 ```
 POST /v1/chat/completions
@@ -233,7 +233,7 @@ A guardrail block is reported in the same shape: an empty response that ends
 
 ---
 
-## Anthropic Messages
+## Anthropic messages
 
 ```
 POST /v1/messages
@@ -265,7 +265,7 @@ Standard Anthropic `Message` object.
 
 ---
 
-## Count Tokens
+## Count tokens
 
 ```
 POST /v1/messages/count_tokens
@@ -292,7 +292,7 @@ Anthropic-compatible token counting endpoint. Returns the number of input tokens
 
 ---
 
-## Router Resolution
+## Router resolution
 
 There is no router prefix in the proxy URL. The router is resolved from the Bearer token: a router token belongs to exactly one router, and that router's routing configuration, budgets and guardrails apply to the request.
 
@@ -300,7 +300,7 @@ To send traffic to a different router, use that router's token.
 
 ---
 
-## Pass-Through Proxy
+## Pass-through proxy
 
 Any path not listed above is transparently proxied to the router's upstream provider. This covers embeddings, audio, file uploads, fine-tuning, and any endpoint the provider adds in the future.
 
@@ -322,7 +322,7 @@ See [Service — Pass-Through Proxy](../service/endpoints#pass-through-proxy) fo
 
 ---
 
-## Streaming Protocol Details
+## Streaming protocol details
 
 The stream is the provider's stream. Routerly adds no event of its own, so an SDK
 that validates SSE frames sees exactly what it would see talking to the provider

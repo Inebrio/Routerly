@@ -461,6 +461,7 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "구독 OAuth 토큰",
+        "tokenWhitespace": "토큰 안에 공백이나 줄바꿈이 있습니다. 그것들을 뺀 전체 토큰을 다시 붙여넣으세요.",
         "authFilePathLabel": "인증 파일 경로",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json(기본값)",
@@ -3010,6 +3011,7 @@
       },
       "test": {
         "ok": "작동함 ({{ms}} ms)",
+        "oauthRejected": "연결 {{connection}}의 OAuth 토큰이 잘못되었거나 만료되었습니다",
         "code": {
           "model_not_offered": "프로바이더에서 제공되지 않음",
           "not_chat_model": "Chat 모델이 아님: 다른 API를 통해서만 작동",

@@ -461,6 +461,7 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "טוקן OAuth למנוי",
+        "tokenWhitespace": "לטוקן יש רווחים או מעברי שורה בתוכו. הדביקו שוב את הטוקן המלא, בלעדיהם.",
         "authFilePathLabel": "נתיב קובץ האימות",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (ברירת מחדל)",
@@ -3010,6 +3011,7 @@
       },
       "test": {
         "ok": "עובד ({{ms}} מ״ש)",
+        "oauthRejected": "טוקן ה-OAuth של החיבור {{connection}} אינו תקין או פג תוקף",
         "code": {
           "model_not_offered": "לא מוצע על ידי הספק",
           "not_chat_model": "לא מודל chat: עובד רק דרך API אחר",

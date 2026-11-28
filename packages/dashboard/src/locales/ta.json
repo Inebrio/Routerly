@@ -461,6 +461,7 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "சந்தா OAuth டோகன்",
+        "tokenWhitespace": "டோக்கனுக்குள் இடைவெளி அல்லது வரி முறிவு உள்ளது. அவை இல்லாமல் முழு டோக்கனையும் மீண்டும் ஒட்டவும்.",
         "authFilePathLabel": "Auth கோப்பு பாதை",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (முன்னிருப்பு)",
@@ -3010,6 +3011,7 @@
       },
       "test": {
         "ok": "செயல்படுகிறது ({{ms}} ms)",
+        "oauthRejected": "{{connection}} இணைப்பின் OAuth டோக்கன் செல்லாதது அல்லது காலாவதியானது",
         "code": {
           "model_not_offered": "ப்ரொவைடர் வழங்கவில்லை",
           "not_chat_model": "Chat மாடல் இல்லை: இது மற்றொரு API வழியாக மட்டுமே வேலை செய்கிறது",

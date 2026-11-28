@@ -1,11 +1,11 @@
 ---
-title: MCP Gateway
+title: MCP gateway
 sidebar_position: 6
 ---
 
-# Dashboard: MCP Gateway
+# Dashboard: MCP gateway
 
-Route: `/dashboard/mcp` (sidebar entry **MCP Gateway**, after Routers). Visible only with `mcpgw:read`; without it the entry is absent and the routes redirect to the overview. Concept: [MCP Gateway](../concepts/mcp-gateway.md). Twins: Profiles (two tabs, list, own pages), Providers (the catalog picker) and the personal token pages (secret creation).
+Route: `/dashboard/mcp` (sidebar entry **MCP gateway**, after Routers). Visible only with `mcpgw:read`; without it the entry is absent and the routes redirect to the overview. Concept: [MCP gateway](../concepts/mcp-gateway.md). Twins: Profiles (two tabs, list, own pages), Providers (the catalog picker) and the personal token pages (secret creation).
 
 Creating, editing, turning on/off, deleting, revoking, discovering and testing need `mcpgw:manage`. Without it the buttons are not offered, forms are locked with the reason, and no request fails. The permissions are on the Roles page.
 
@@ -27,7 +27,7 @@ The secret creation page shows the value **once**, with the wiring for the clien
 
 ## MCP services tab
 
-Table: name and identifier (with *From the catalog: …*), Address (URL, or command line), state, tools on. **Add MCP server** opens the **catalog** (verified entries as tiles with *Verified on <date>*, plus *Another server*); picking one pre-fills name, an identifier (a suffix is proposed when taken), URL, the headers to fill with how to get each value. The same entry can be added several times.
+Table: name and identifier (with *From the catalog: …*), Address (URL, or command line), state, tools on. **Add MCP server** opens the **catalog** (verified entries as tiles with *Verified on `<date>`*, plus *Another server*); picking one pre-fills name, an identifier (a suffix is proposed when taken), URL, the headers to fill with how to get each value. The same entry can be added several times.
 
 ## Server page (`/dashboard/mcp/servers/<id>`)
 

@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import i18n from './i18n';
 import { ROUTING_POLICY_TYPES } from '@routerly/shared';
+import { sentenceCaseViolations } from './sentence-case';
 
 const en = 'Hello {{name}}';
 describe('i18n English fallback', () => {
@@ -153,27 +154,8 @@ describe('every routing policy type has a name and a description', () => {
   });
 });
 
-// ROUT-918 (ROUT-891) and ROUT-919: names and texts are sentence case in English and Italian. Only the first
-// word of a sentence (or of a segment after . ! ? : ; ( ) | / → › – · « » quotes or a line break) is capitalised;
-// proper names, brands and acronyms are exempt through the allowlist below, matched as whole words.
-const SENTENCE_CASE_ALLOWED = [
-  'Routerly', 'Claude Code', 'Claude Desktop', 'Claude Pro', 'Claude', 'Codex', 'Cursor', 'Cline', 'Continue', 'Zed',
-  'Anthropic', 'Ollama', 'Gemini', 'Mistral', 'Google', 'Gmail', 'Azure', 'Amazon', 'Microsoft Teams', 'Slack', 'Discord',
-  'Twilio', 'Grafana Cloud', 'Prometheus', 'Datadog', 'MCP gateway', 'Windows', 'Alpine', 'Docker', 'ChatGPT Plus',
-  'Azure OpenAI Studio', 'LM Studio', 'Google Authenticator', 'Authy', 'AWS Simple Email Service',
-  'Azure Communication Services', 'Teams Incoming Webhook', 'PagerDuty Events API', 'Streamable HTTP', 'Bearer',
-  'Responses API', 'AI Act', 'Anna', 'Press Enter', 'press Enter', 'Premi Invio', 'premi Invio', 'Pro/Max',
-  // Key names and product names that keep their capital in every language (ROUT-920).
-  'Application Support', 'Enter', 'Teams', 'Studio', 'Streamable', 'Azure Communication', 'Azure AI Studio',
-  'English', 'Italian', 'Spanish', 'French', 'German', 'Portuguese', 'Russian', 'Chinese', 'Japanese', 'Korean', 'Arabic',
-  'Dutch', 'Polish', 'Turkish', 'Greek', 'Hindi', 'Swedish',
-];
+// ROUT-918, ROUT-919, ROUT-920: names and texts are sentence case in every language but German.
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-// Boundaries are ASCII letters and digits only: Arabic or Hebrew prefixes (وLM Studio) still match the whole name.
-const wordRe = (p: string) => new RegExp(`(?<![A-Za-z0-9])${escapeRe(p)}(?![A-Za-z0-9])`, 'gu');
-const SENTENCE_CASE_ALLOWED_RE = [...SENTENCE_CASE_ALLOWED].sort((a, b) => b.length - a.length).map(wordRe);
-/** Brands that take a language suffix (Routerlyn, Codexin): the brand stays capital, the suffix is free. */
-const SENTENCE_CASE_BRAND_PREFIX_RE = /(?<![A-Za-z0-9])(Routerly|Codex|Zed|Docker)\p{L}*/gu;
 /** Per-locale names whose capital the grammar requires: id 'Anda' (polite form), hu 'Ön' (polite form), vi 'Viet Nam'. */
 export const SENTENCE_CASE_LOCALE_ALLOWED: Record<string, string[]> = {
   id: ['Anda'],
@@ -254,33 +236,6 @@ function withoutPageNames(key: string, value: string, english: string, nav: Reco
   if (PAGE_REF_RE.test(english)) for (const m of mentions) s = s.split(m).join(' ');
   return s;
 }
-/** Title Case words in a value: a word after the first of its segment, or a part after a hyphen, that starts with a
- *  capital followed by a lowercase letter and has no other capital. Acronyms and interior capitals (OpenAI) pass. */
-export function sentenceCaseViolations(value: string, localeAllowed: string[] = []): string[] {
-  let s = value
-    .replace(/<code>[\s\S]*?<\/code>/g, ' ')
-    .replace(/\{\{[^}]*\}\}/g, ' ')
-    .replace(/\$t\([^)]*\)/g, ' ')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/`[^`]*`/g, ' ');
-  for (const re of SENTENCE_CASE_ALLOWED_RE) s = s.replace(re, ' ');
-  for (const w of localeAllowed) s = s.replace(wordRe(w), ' ');
-  s = s.replace(SENTENCE_CASE_BRAND_PREFIX_RE, ' ');
-  const bad: string[] = [];
-  // sentence ends of other scripts too: devanagari । ॥, arabic ۔ ؟ ؛, full-width 。！？：；（）
-  for (const segment of s.split(/[.!?:;()|/→›—–·«»"“”\n।॥۔؟؛。！？：；（）]/)) {
-    let first = true;
-    for (const word of segment.split(/\s+/).filter(w => /\p{L}/u.test(w))) {
-      word.split('-').forEach((part, j) => {
-        const leading = first && j === 0; // the first word of a segment may be capitalised; a later part never
-        if (!leading && /^\p{Lu}\p{Ll}/u.test(part) && !/\p{Lu}/u.test(part.slice(1))) bad.push(word);
-      });
-      first = false;
-    }
-  }
-  return bad;
-}
-
 function flattenStrings(o: Record<string, unknown>, prefix = '', out: Record<string, string> = {}): Record<string, string> {
   for (const [k, v] of Object.entries(o)) {
     const key = prefix ? `${prefix}.${k}` : k;
@@ -308,7 +263,7 @@ describe('ROUT-919 sentence case in English and Italian', () => {
       const nav = Object.fromEntries(Object.entries(strings).filter(([k]) => k.startsWith('app.nav.')).map(([k, v]) => [k.slice('app.nav.'.length), v]));
       const found = Object.entries(strings)
         .filter(([key]) => !SENTENCE_CASE_EXEMPT_KEYS.includes(key))
-        .flatMap(([key, value]) => sentenceCaseViolations(withoutPageNames(key, value, en[key] ?? '', nav, PAGE_MENTIONS[code] ?? []), SENTENCE_CASE_LOCALE_ALLOWED[code] ?? []).map(word => `${key}: ${value} -> ${word}`));
+        .flatMap(([key, value]) => sentenceCaseViolations(withoutPageNames(key, value, en[key] ?? '', nav, PAGE_MENTIONS[code] ?? []), code === 'en' || code === 'it' ? undefined : SENTENCE_CASE_LOCALE_ALLOWED[code] ?? []).map(word => `${key}: ${value} -> ${word}`));
       expect(found).toEqual([]);
       const refs = Object.entries(strings).filter(([key]) => PAGE_REF_RE.test(en[key] ?? '')).map(([, value]) => value);
       expect((PAGE_MENTIONS[code] ?? []).filter(m => !refs.some(v => v.includes(m)))).toEqual([]);

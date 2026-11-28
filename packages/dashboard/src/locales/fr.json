@@ -461,6 +461,7 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "Jeton OAuth d'abonnement",
+        "tokenWhitespace": "Le jeton contient des espaces ou des sauts de ligne à l'intérieur. Collez de nouveau le jeton entier, sans eux.",
         "authFilePathLabel": "Chemin du fichier d'authentification",
         "oauthTokenPlaceholder": "sk-ant-oat01-...",
         "authFilePathPlaceholder": "~/.codex/auth.json (par défaut)",
@@ -3010,6 +3011,7 @@
       },
       "test": {
         "ok": "Fonctionne ({{ms}} ms)",
+        "oauthRejected": "Le jeton OAuth de la connexion {{connection}} est invalide ou expiré",
         "code": {
           "model_not_offered": "Non proposé par le fournisseur",
           "not_chat_model": "Pas un modèle chat : fonctionne uniquement via une autre API",

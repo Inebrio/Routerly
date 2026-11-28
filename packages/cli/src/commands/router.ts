@@ -2214,7 +2214,7 @@ Examples:
         await printSecurityPipeline(router.id);
 
         // Models
-        console.log(chalk.bold('\n  Target Models'));
+        console.log(chalk.bold('\n  Target models'));
         if (router.models.length === 0) {
           console.log(chalk.gray('    (none)'));
         } else {
@@ -2653,7 +2653,7 @@ Examples:
           console.log(JSON.stringify(pii, null, 2));
           return;
         }
-        console.log(chalk.bold(`\nPII Policies — ${router.name}`));
+        console.log(chalk.bold(`\nPII policies — ${router.name}`));
         if (!policies.length) {
           console.log(chalk.dim('  No PII policies configured.'));
           console.log('');

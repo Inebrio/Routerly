@@ -461,6 +461,7 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "Tilauksen OAuth-token",
+        "tokenWhitespace": "Tokenissa on välilyöntejä tai rivinvaihtoja sen sisällä. Liitä koko token uudelleen ilman niitä.",
         "authFilePathLabel": "Tunnistetiedoston polku",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (oletus)",
@@ -3010,6 +3011,7 @@
       },
       "test": {
         "ok": "Toimii ({{ms}} ms)",
+        "oauthRejected": "Yhteyden {{connection}} OAuth-token on virheellinen tai vanhentunut",
         "code": {
           "model_not_offered": "Ei tarjolla palveluntarjoajalta",
           "not_chat_model": "Ei chat-malli: toimii vain toisen API:n kautta",

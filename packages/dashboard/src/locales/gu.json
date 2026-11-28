@@ -461,6 +461,7 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "સંધારણ OAuth ટોકન",
+        "tokenWhitespace": "ટોકનની અંદર જગ્યા અથવા લાઇન બ્રેક છે. તે વગર આખું ટોકન ફરીથી પેસ્ટ કરો.",
         "authFilePathLabel": "પ્રમાણ ફાઇલ પાથ",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (ડિફોલ્ટ)",
@@ -3010,6 +3011,7 @@
       },
       "test": {
         "ok": "ચાલે છે ({{ms}} ms)",
+        "oauthRejected": "કનેક્શન {{connection}} નો OAuth ટોકન અમાન્ય છે અથવા સમાપ્ત થઈ ગયો છે",
         "code": {
           "model_not_offered": "પ્રદાતા દ્વારા ઉપલબ્ધ નથી",
           "not_chat_model": "Chat મોડેલ નથી: તે ફક્ત અન્ય API દ્વારા કામ કરે છે",

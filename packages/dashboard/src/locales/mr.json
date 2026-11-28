@@ -461,6 +461,7 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "सदस्यता OAuth टोकन",
+        "tokenWhitespace": "टोकनमध्ये आत स्पेस किंवा ओळ बदल आहे. ते काढून संपूर्ण टोकन पुन्हा पेस्ट करा.",
         "authFilePathLabel": "प्रमाणीकरण फाइल पथ",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (डिफॉल्ट)",
@@ -3010,6 +3011,7 @@
       },
       "test": {
         "ok": "काम करते ({{ms}} ms)",
+        "oauthRejected": "{{connection}} कनेक्शनचा OAuth टोकन अवैध किंवा कालबाह्य झाला आहे",
         "code": {
           "model_not_offered": "प्रदात्याकडून उपलब्ध नाही",
           "not_chat_model": "हे chat मॉडेल नाही: हा फक्त दुसऱ्या API द्वारे काम करतो",

@@ -461,6 +461,7 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "رکنیت OAuth ٹوکن",
+        "tokenWhitespace": "ٹوکن کے اندر خالی جگہ یا لائن بریک ہے۔ انہیں ہٹا کر پورا ٹوکن دوبارہ پیسٹ کریں۔",
         "authFilePathLabel": "Auth فائل کا راستہ",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (ڈیفالٹ)",
@@ -3010,6 +3011,7 @@
       },
       "test": {
         "ok": "کام کرتا ہے ({{ms}} ms)",
+        "oauthRejected": "کنکشن {{connection}} کا OAuth ٹوکن غلط ہے یا میعاد ختم ہو چکی ہے",
         "code": {
           "model_not_offered": "پرووائیڈر پر دستیاب نہیں",
           "not_chat_model": "Chat ماڈل نہیں: یہ صرف کسی اور API کے ذریعے کام کرتا ہے",

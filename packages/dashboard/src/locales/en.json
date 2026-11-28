@@ -461,6 +461,7 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "Subscription OAuth token",
+        "tokenWhitespace": "The token has spaces or line breaks inside. Paste the token again without them.",
         "authFilePathLabel": "Auth file path",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (default)",
@@ -3010,6 +3011,7 @@
       },
       "test": {
         "ok": "Works ({{ms}} ms)",
+        "oauthRejected": "OAuth token of connection {{connection}} is invalid or expired",
         "code": {
           "model_not_offered": "Not offered by the provider",
           "not_chat_model": "Not a chat model: it works only through another API",

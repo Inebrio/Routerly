@@ -461,6 +461,7 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "Token OAuth de inscrição",
+        "tokenWhitespace": "O token tem espaços ou quebras de linha no meio. Cole o token inteiro de novo, sem eles.",
         "authFilePathLabel": "Caminho do arquivo de autenticação",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (padrão)",
@@ -3010,6 +3011,7 @@
       },
       "test": {
         "ok": "Funciona ({{ms}} ms)",
+        "oauthRejected": "O token OAuth da conexão {{connection}} é inválido ou expirou",
         "code": {
           "model_not_offered": "Não oferecido pelo provedor",
           "not_chat_model": "Não é um modelo chat: funciona apenas por outra API",

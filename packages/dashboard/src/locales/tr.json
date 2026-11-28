@@ -461,6 +461,7 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "Abonelik OAuth jetonu",
+        "tokenWhitespace": "Belirteçte boşluk veya satır sonu var. Belirteci bunlar olmadan baştan yapıştırın.",
         "authFilePathLabel": "Kimlik doğrulama dosyası yolu",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (varsayılan)",
@@ -3010,6 +3011,7 @@
       },
       "test": {
         "ok": "Çalışıyor ({{ms}} ms)",
+        "oauthRejected": "{{connection}} bağlantısının OAuth belirteci geçersiz veya süresi dolmuş",
         "code": {
           "model_not_offered": "Sağlayıcı tarafından sunulmuyor",
           "not_chat_model": "Chat modeli değil: yalnızca başka bir API üzerinden çalışır",

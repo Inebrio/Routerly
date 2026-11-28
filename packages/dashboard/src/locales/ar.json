@@ -461,6 +461,7 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "رمز OAuth للاشتراك",
+        "tokenWhitespace": "يحتوي الرمز على مسافات أو أسطر جديدة في الداخل. الصق الرمز كاملاً من جديد دون ذلك.",
         "authFilePathLabel": "مسار ملف المصادقة",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (الافتراضي)",
@@ -3010,6 +3011,7 @@
       },
       "test": {
         "ok": "يعمل ({{ms}} ms)",
+        "oauthRejected": "توكن OAuth للاتصال {{connection}} غير صالح أو منتهي الصلاحية",
         "code": {
           "model_not_offered": "غير متوفر من المزود",
           "not_chat_model": "ليس نموذج chat: يعمل فقط عبر API آخر",

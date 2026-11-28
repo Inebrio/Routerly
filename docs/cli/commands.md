@@ -3,7 +3,7 @@ title: Commands
 sidebar_position: 2
 ---
 
-# CLI Commands
+# CLI commands
 
 Complete reference for all `routerly` CLI commands.
 
@@ -186,7 +186,7 @@ routerly connections add --provider-id <id> [options]
 | `--label <label>` | Unique name for this connection. Omit it and the server names it after the provider: `openai`, then `openai-2`, `openai-3`, ... A `custom` connection is named after `--provider-name` instead. A name already used by another connection is rejected with `API error 400: Label "<name>" is already used by another connection` |
 | `--provider-name <name>` | Upstream provider behind a `custom` connection (e.g. `deepseek`); models on this connection use it as their ID prefix |
 | `--endpoint <url>` | Custom API endpoint (uses provider default if omitted) |
-| `--api-key <key>` | API key credential (stored plaintext; file permissions protect it) |
+| `--api-key <key>` | API key credential (stored plaintext; file permissions protect it). An OAuth token is pasted whole: spaces at the ends are removed, a space or line break inside is refused (`oauth_token_whitespace`) and nothing is saved |
 | `--credentials-json <json>` | Full credentials object as JSON (advanced; merges over `--api-key` on conflict) |
 | `--enabled` / `--no-enabled` | Enable immediately (default: `true`) |
 | `--privacy <json\|@file>` | [Privacy claims](../concepts/privacy.md#claims) (`retention`, `training`, `region`) as inline JSON or `@path` |
@@ -616,7 +616,7 @@ routerly model discover [options]
 | Option | Description |
 |--------|-------------|
 | `--provider <name>` | Filter by provider (`openai`, `anthropic`, `gemini`, `ollama`, …) |
-| `--connection <id|label>` | Only the catalog of that connection's provider; `★` means already on that connection (ROUT-768) |
+| `--connection <id\|label>` | Only the catalog of that connection's provider; `★` means already on that connection (ROUT-768) |
 | `--json` | Output raw JSON |
 
 Displays a table of known models with their context window, modalities, and pricing. It does not group the same model offered by different providers and does not show the cache price: filter with `--provider` and compare the rows. Models already configured in your Routerly instance are marked with a `★`.
@@ -1396,7 +1396,7 @@ routerly router pii list my-api --json
 Output example:
 
 ```
-PII Policies - my-api
+PII policies - my-api
   #   Enabled   Target     Entities
   0   yes       both       EMAIL, PHONE, CREDIT_CARD, SSN, IBAN
   1   yes       request    EMAIL, PHONE
@@ -1784,11 +1784,11 @@ routerly resilience status [options]
 - **Level** - `provider` / `connection` / `model`
 - **ID** - the provider, connection, or model ID this entry tracks
 - **State** - `closed` (green, healthy) / `open` (red, tripped) / `half-open` (yellow, probing recovery)
-- **Last Fault** - most recent failure category (e.g. `rate-limit`, `timeout`, `server`), or `-`
+- **Last fault** - most recent failure category (e.g. `rate-limit`, `timeout`, `server`), or `-`
 - **Failures** - failure count contributing to the current state
-- **Opened At** - when the breaker left `closed`, or `-`
-- **Cooldown Until** - connection cooldown / rate-limit expiry, or `-`
-- **Lockout Until** - model-instance lockout expiry, or `-`
+- **Opened at** - when the breaker left `closed`, or `-`
+- **Cooldown until** - connection cooldown / rate-limit expiry, or `-`
+- **Lockout until** - model-instance lockout expiry, or `-`
 
 If no entries have been recorded yet, prints `No resilience entries recorded yet.` instead of an empty table.
 
@@ -2144,17 +2144,17 @@ routerly optimizers list
 ┌───────────────┬────────────────────────────────┬─────────────┬───────────┬──────────────────────────────┐
 │ ID            │ Name                           │ Klass       │ Installed │ Threshold                    │
 ├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ session-dedup │ Session Dedup                  │ lossless    │ yes       │ -                            │
+│ session-dedup │ Session dedup                  │ lossless    │ yes       │ -                            │
 ├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ ccr           │ Conversation Context Reduction │ recoverable │ yes       │ 1-50 turns, default 3        │
+│ ccr           │ Conversation context reduction │ recoverable │ yes       │ 1-50 turns, default 3        │
 ├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ rtk           │ Redundant Token Killer         │ recoverable │ yes       │ -                            │
+│ rtk           │ Redundant token killer         │ recoverable │ yes       │ -                            │
 ├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ headroom      │ Context Headroom               │ lossless    │ yes       │ 0-32768 tokens, default 1024 │
+│ headroom      │ Context headroom               │ lossless    │ yes       │ 0-32768 tokens, default 1024 │
 ├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ json-table    │ JSON Table                     │ recoverable │ yes       │ 2-500 rows, default 5        │
+│ json-table    │ JSON table                     │ recoverable │ yes       │ 2-500 rows, default 5        │
 ├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ relevance     │ Relevance Filter               │ lossy       │ yes       │ 0-1 ratio, default 0.1       │
+│ relevance     │ Relevance filter               │ lossy       │ yes       │ 0-1 ratio, default 0.1       │
 ├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
 │ caveman       │ Caveman                        │ lossy       │ yes       │ -                            │
 ├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
@@ -2175,14 +2175,14 @@ routerly optimizers list --json
     "id": "session-dedup",
     "klass": "lossless",
     "installed": true,
-    "label": "Session Dedup",
+    "label": "Session dedup",
     "description": "Drops exact-duplicate repeated messages within a conversation, keeping the first and last of any run."
   },
   {
     "id": "ccr",
     "klass": "recoverable",
     "installed": true,
-    "label": "Conversation Context Reduction",
+    "label": "Conversation context reduction",
     "description": "Keeps the system prefix and the most recent turns; older turns are condensed into a single compact block.",
     "threshold": {
       "label": "Recent turns to keep",
@@ -2344,15 +2344,15 @@ routerly optimizers config Test --order session-dedup,caveman,rtk,relevance,ccr
 ┌───┬───────────────┬────────────────────────────────┬─────────┬─────────────┬────────────┐
 │ # │ ID            │ Name                           │ Enabled │ Threshold   │ Checkpoint │
 ├───┼───────────────┼────────────────────────────────┼─────────┼─────────────┼────────────┤
-│ 1 │ session-dedup │ Session Dedup                  │ yes     │ -           │ -          │
+│ 1 │ session-dedup │ Session dedup                  │ yes     │ -           │ -          │
 ├───┼───────────────┼────────────────────────────────┼─────────┼─────────────┼────────────┤
 │ 2 │ caveman       │ Caveman                        │ yes     │ -           │ -          │
 ├───┼───────────────┼────────────────────────────────┼─────────┼─────────────┼────────────┤
-│ 3 │ rtk           │ Redundant Token Killer         │ yes     │ -           │ -          │
+│ 3 │ rtk           │ Redundant token killer         │ yes     │ -           │ -          │
 ├───┼───────────────┼────────────────────────────────┼─────────┼─────────────┼────────────┤
-│ 4 │ relevance     │ Relevance Filter               │ yes     │ 0.3         │ -          │
+│ 4 │ relevance     │ Relevance filter               │ yes     │ 0.3         │ -          │
 ├───┼───────────────┼────────────────────────────────┼─────────┼─────────────┼────────────┤
-│ 5 │ ccr           │ Conversation Context Reduction │ no      │ 3 (default) │ -          │
+│ 5 │ ccr           │ Conversation context reduction │ no      │ 3 (default) │ -          │
 └───┴───────────────┴────────────────────────────────┴─────────┴─────────────┴────────────┘
 ```
 
@@ -2438,15 +2438,15 @@ Saved:         14
 ┌───────────────┬────────────────────────────────┬────────┬───────┬───────┬───────────────────────────────────────────────────────────┐
 │ ID            │ Name                           │ Before │ After │ Saved │ Note                                                      │
 ├───────────────┼────────────────────────────────┼────────┼───────┼───────┼───────────────────────────────────────────────────────────┤
-│ ccr           │ Conversation Context Reduction │ 46     │ 46    │ 0     │ Conversation has 2 turns; condensing starts above 3.      │
+│ ccr           │ Conversation context reduction │ 46     │ 46    │ 0     │ Conversation has 2 turns; condensing starts above 3.      │
 ├───────────────┼────────────────────────────────┼────────┼───────┼───────┼───────────────────────────────────────────────────────────┤
-│ session-dedup │ Session Dedup                  │ 46     │ 46    │ 0     │ No message repeats three or more times in a row.          │
+│ session-dedup │ Session dedup                  │ 46     │ 46    │ 0     │ No message repeats three or more times in a row.          │
 ├───────────────┼────────────────────────────────┼────────┼───────┼───────┼───────────────────────────────────────────────────────────┤
 │ caveman       │ Caveman                        │ 46     │ 32    │ 14    │                                                           │
 ├───────────────┼────────────────────────────────┼────────┼───────┼───────┼───────────────────────────────────────────────────────────┤
-│ rtk           │ Redundant Token Killer         │ 32     │ 32    │ 0     │ No redundant whitespace or repeated block found.          │
+│ rtk           │ Redundant token killer         │ 32     │ 32    │ 0     │ No redundant whitespace or repeated block found.          │
 ├───────────────┼────────────────────────────────┼────────┼───────┼───────┼───────────────────────────────────────────────────────────┤
-│ headroom      │ Context Headroom               │ 32     │ 32    │ 0     │ No context window known for the requested model (unnamed).│
+│ headroom      │ Context headroom               │ 32     │ 32    │ 0     │ No context window known for the requested model (unnamed).│
 └───────────────┴────────────────────────────────┴────────┴───────┴───────┴───────────────────────────────────────────────────────────┘
 ```
 
@@ -2596,7 +2596,7 @@ routerly mcp-gateway secret edit <id> <secretId> [--name] [--expires <date>|--no
 routerly mcp-gateway secret revoke <id> <secretId>
 ```
 
-Guide: [MCP Gateway, step by step](../guides/mcp-gateway.md).
+Guide: [MCP gateway, step by step](../guides/mcp-gateway.md).
 
 ## `routerly experiments`
 
@@ -3213,7 +3213,7 @@ Cline: is configured by hand
 Cline panel > settings (gear icon):
 1. API Provider: OpenAI Compatible.
 2. Base URL: http://localhost:3000/v1
-3. API Key: sk-rt-YOUR_ROUTER_TOKEN
+3. API key: sk-rt-YOUR_ROUTER_TOKEN
 4. Model ID: routerly/ada, or any model registered in your router.
 
 Docs: https://doc.routerly.ai/next/integrations/clients/cline
@@ -3452,7 +3452,7 @@ routerly mcp serve [--token <token>]
 Run the MCP server over stdio for local clients (Claude Desktop and similar).
 Resolves an MCP token, then spawns the Routerly service binary with
 `ROUTERLY_MCP_STDIO=1` and `ROUTERLY_MCP_TOKEN=<token>` set. See
-[Reference: Environment Variables](../reference/environment-variables.md#mcp-server-variables).
+[Reference: Environment variables](../reference/environment-variables.md#mcp-server-variables).
 This is the command a client's MCP config points its `command`/`args` at.
 
 | Option | Description |
@@ -3591,7 +3591,7 @@ routerly report savings --router my-api --period weekly
 ```
 
 ```
-Savings Report — WEEKLY
+Savings report — WEEKLY
 
 Compared calls: 187
 Actual cost:    $0.114500
@@ -3618,9 +3618,9 @@ What the optimizers removed
 ┌───────────────┬────────────────────────────────┬───────────────┬──────────────┬────────────┬─────────────┐
 │ ID            │ Name                           │ Calls changed │ Tokens saved │ Cost saved │ Rolled back │
 ├───────────────┼────────────────────────────────┼───────────────┼──────────────┼────────────┼─────────────┤
-│ session-dedup │ Session Dedup                  │ 91            │ 18,442       │ $0.014120  │ 0           │
+│ session-dedup │ Session dedup                  │ 91            │ 18,442       │ $0.014120  │ 0           │
 ├───────────────┼────────────────────────────────┼───────────────┼──────────────┼────────────┼─────────────┤
-│ ccr           │ Conversation Context Reduction │ 74            │ 126,905      │ $0.097180  │ 0           │
+│ ccr           │ Conversation context reduction │ 74            │ 126,905      │ $0.097180  │ 0           │
 ├───────────────┼────────────────────────────────┼───────────────┼──────────────┼────────────┼─────────────┤
 │ caveman       │ Caveman                        │ 12            │ 3,318        │ $0.002540  │ 5           │
 └───────────────┴────────────────────────────────┴───────────────┴──────────────┴────────────┴─────────────┘

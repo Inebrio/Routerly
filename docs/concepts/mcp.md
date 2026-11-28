@@ -1,9 +1,9 @@
 ---
-title: MCP Server
+title: MCP server
 sidebar_position: 9
 ---
 
-# MCP Server
+# MCP server
 
 Routerly's `mcp` module exposes the gateway's own management API as tools to
 [Model Context Protocol](https://modelcontextprotocol.io/) clients: Claude
@@ -17,7 +17,7 @@ This is a distinct surface from the LLM Proxy (`/v1/*`, `/anthropic/*`):
 and writes Routerly's own configuration and usage data.
 
 To wire a specific client to it, see
-[Guides: Connect an MCP Client](../guides/mcp-clients.md).
+[Guides: Connect an MCP client](../guides/mcp-clients.md).
 
 ---
 
@@ -66,7 +66,7 @@ token, then spawns the Routerly service binary with `ROUTERLY_MCP_STDIO=1`
 and `ROUTERLY_MCP_TOKEN=<token>` set, which starts only the stdio server on
 that token owner's identity. See
 [CLI: `routerly mcp`](../cli/commands.md#routerly-mcp) and
-[Reference: Environment Variables](../reference/environment-variables.md#mcp-server-variables).
+[Reference: Environment variables](../reference/environment-variables.md#mcp-server-variables).
 
 Both transports run the exact same tool registry and the exact same
 permission checks, so a tool call behaves identically whichever transport it
@@ -116,7 +116,7 @@ on that instance.
 |------|------------|------|
 | `list_models` | `model:read` | Lists the models configured on the gateway (id, provider, context window, `enabled`, `status`: `enabled`, `disabled`, `new` or `unavailable`). No secrets. |
 | `get_model` | `model:read` | Gets one configured model by id. No secrets. |
-| `route_preview` | `router:read` | Previews which model(s) a router would route a request to (ordered candidates + trace), no upstream call. Exception: with the ranking algorithm `decision-model` the preview asks the decision model, as a real request would; that call is billed as routing cost. The same holds for a Router with the `decision` routing policy. With an enabled [call configuration](./call-configuration.md) the result also has `callConfig` (`tier`, `source`, `signals`, `desired`); with a configuration that does nothing it is `{ tier: null, reason: "off" | "no_policy" }`; the trace entry `router:call-config` lists what each candidate would apply or skip. The preview input has no tools, so tools never raise the tier there. For routers of kind `router`, each entry of `models` also carries `compactor`, a dry decision for that candidate (`decision`: `fits`, `would-compact`, `would-skip`, `unchecked`, `disabled`, plus `fits`, `wouldCompact`, `estimatedTokens`, and `window` and `target` when the candidate has a known context window). Nothing is compacted and no model is called. See [Compactor](./compactor.md#preview). For routers of kind `orchestrator` the result is `{kind, rankingAlgorithm, candidates, skipped}`: `candidates` lists the candidate routers in the order the runtime would try them (`rank`, `routerId`, `name`, `score`, same as `orchestrator:recap`), `skipped` lists candidates that are deleted or not of kind `router`. The per-candidate budget gate is not evaluated. |
+| `route_preview` | `router:read` | Previews which model(s) a router would route a request to (ordered candidates + trace), no upstream call. Exception: with the ranking algorithm `decision-model` the preview asks the decision model, as a real request would; that call is billed as routing cost. The same holds for a Router with the `decision` routing policy. With an enabled [call configuration](./call-configuration.md) the result also has `callConfig` (`tier`, `source`, `signals`, `desired`); with a configuration that does nothing it is `{ tier: null, reason: "off" \| "no_policy" }`; the trace entry `router:call-config` lists what each candidate would apply or skip. The preview input has no tools, so tools never raise the tier there. For routers of kind `router`, each entry of `models` also carries `compactor`, a dry decision for that candidate (`decision`: `fits`, `would-compact`, `would-skip`, `unchecked`, `disabled`, plus `fits`, `wouldCompact`, `estimatedTokens`, and `window` and `target` when the candidate has a known context window). Nothing is compacted and no model is called. See [Compactor](./compactor.md#preview). For routers of kind `orchestrator` the result is `{kind, rankingAlgorithm, candidates, skipped}`: `candidates` lists the candidate routers in the order the runtime would try them (`rank`, `routerId`, `name`, `score`, same as `orchestrator:recap`), `skipped` lists candidates that are deleted or not of kind `router`. The per-candidate budget gate is not evaluated. |
 | `get_usage_summary` | `report:read` | Summarizes a router's usage over a trailing window (default 24h): call count, cost, tokens. |
 | `get_budget_status` | `report:read` | Reports current budget/limit usage per model for a router. |
 | `get_metrics_snapshot` | `report:read` | Aggregate request/token/cost/latency metrics for one router. Other routers' data is never returned. |
@@ -147,9 +147,9 @@ Every write tool call is recorded in the audit log as `mcp:<tool>` (user of the 
 
 ## Related
 
-- [Concepts: MCP Gateway](./mcp-gateway.md): reach other MCP servers' tools through this same endpoint, with permissions, limits and log
-- [Guides: Connect an MCP Client](../guides/mcp-clients.md): verified setup for Claude Code, Claude Desktop, Codex, OpenCode, OpenClaw, Cursor, Cline, and Zed
+- [Concepts: MCP gateway](./mcp-gateway.md): reach other MCP servers' tools through this same endpoint, with permissions, limits and log
+- [Guides: Connect an MCP client](../guides/mcp-clients.md): verified setup for Claude Code, Claude Desktop, Codex, OpenCode, OpenClaw, Cursor, Cline, and Zed
 - [Dashboard: Profile: Access tokens tab](../dashboard/profile.md#tokens-tab): create, list, and revoke your tokens
 - [CLI: `routerly mcp`](../cli/commands.md#routerly-mcp): `tools`, `test`, `serve`, `token`
-- [Service: MCP Server](../service/endpoints.md#mcp-server): the `/mcp` HTTP endpoint reference
+- [Service: MCP server](../service/endpoints.md#mcp-server): the `/mcp` HTTP endpoint reference
 - [API: Management: Personal MCP Surface](../api/management.md#personal-mcp-surface): `/api/me/mcp-tools` and `/api/me/mcp-tokens`

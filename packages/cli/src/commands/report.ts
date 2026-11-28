@@ -294,9 +294,9 @@ Examples:
           return;
         }
 
-        console.log(chalk.bold(`\nUsage Report — ${opts.period.toUpperCase()}\n`));
+        console.log(chalk.bold(`\nUsage report — ${opts.period.toUpperCase()}\n`));
         const table = new Table({
-          head: ['Model', 'Calls', 'Errors', 'Input Tokens', 'Output Tokens', 'Cost (USD)'].map(h => chalk.cyan(h)),
+          head: ['Model', 'Calls', 'Errors', 'Input tokens', 'Output tokens', 'Cost (USD)'].map(h => chalk.cyan(h)),
         });
 
         for (const [model, stats] of Object.entries(data.byModel)) {
@@ -383,7 +383,7 @@ Examples:
         }
 
         const table = new Table({
-          head: ['Timestamp', 'Router', 'Token', 'Model', 'Type', 'Caller', 'In Tokens', 'Out Tokens', 'Cost', 'Latency', 'Call config', 'Outcome'].map(h => chalk.cyan(h)),
+          head: ['Timestamp', 'Router', 'Token', 'Model', 'Type', 'Caller', 'In tokens', 'Out tokens', 'Cost', 'Latency', 'Call config', 'Outcome'].map(h => chalk.cyan(h)),
         });
 
         // The service already applies the filters to in-flight requests (type and caller leave them out).
@@ -457,9 +457,9 @@ Examples:
           return;
         }
 
-        console.log(chalk.bold(`\nModel Leaderboard — ${opts.period.toUpperCase()}\n`));
+        console.log(chalk.bold(`\nModel leaderboard — ${opts.period.toUpperCase()}\n`));
         const table = new Table({
-          head: ['Rank', 'Model', 'Provider', 'Requests', 'Success%', 'Avg Latency', 'Cost/1K tokens', 'Total Cost'].map(h => chalk.cyan(h)),
+          head: ['Rank', 'Model', 'Provider', 'Requests', 'Success%', 'Avg latency', 'Cost/1K tokens', 'Total cost'].map(h => chalk.cyan(h)),
         });
 
         data.forEach((row, i) => {
@@ -513,7 +513,7 @@ Examples:
         }
 
         const table = new Table({
-          head: ['Session ID', 'Router', 'Requests', 'Total Cost', 'Started At'].map(h => chalk.cyan(h)),
+          head: ['Session ID', 'Router', 'Requests', 'Total cost', 'Started at'].map(h => chalk.cyan(h)),
         });
 
         for (const s of data) {
@@ -769,7 +769,7 @@ Examples:
           return;
         }
 
-        console.log(chalk.bold(`\nSavings Report — ${opts.period.toUpperCase()}\n`));
+        console.log(chalk.bold(`\nSavings report — ${opts.period.toUpperCase()}\n`));
         console.log(chalk.gray('Compared calls: ') + savings.comparedCalls);
         console.log(chalk.gray('Actual cost:    ') + `${fmtUsd(savings.comparedCost, 6)}`);
         console.log(chalk.gray('Tokens:         ') +

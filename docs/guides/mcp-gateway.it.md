@@ -1,11 +1,11 @@
 ---
-title: MCP Gateway, passo per passo (italiano)
+title: MCP gateway, passo per passo (italiano)
 ---
 
-# MCP Gateway, passo per passo
+# MCP gateway, passo per passo
 
 Collegherai il server di prova incluso in Routerly, offrirai il suo strumento `echo` tramite un
-gateway e lo chiamerai da un client MCP. Una decina di minuti. Concetti: [MCP Gateway](../concepts/mcp-gateway.md).
+gateway e lo chiamerai da un client MCP. Una decina di minuti. Concetti: [MCP gateway](../concepts/mcp-gateway.md).
 
 ## I quattro elementi
 
@@ -24,7 +24,7 @@ Offre due strumenti di sola lettura: `echo` (restituisce `text`) e `add` (somma 
 
 ## 2. Collegalo
 
-**Dashboard**: MCP Gateway › Server collegati › **Aggiungi server MCP** › **Server di prova Routerly (echo)** dal catalogo. Il modulo è precompilato: nome, identificatore `echo`, URL `http://localhost:4790/mcp`. Salva, poi **Rileva strumenti** e **Accendi gli strumenti suggeriti** (`echo` in Lettura) e salva di nuovo.
+**Dashboard**: MCP gateway › Server collegati › **Aggiungi server MCP** › **Server di prova Routerly (echo)** dal catalogo. Il modulo è precompilato: nome, identificatore `echo`, URL `http://localhost:4790/mcp`. Salva, poi **Rileva strumenti** e **Accendi gli strumenti suggeriti** (`echo` in Lettura) e salva di nuovo.
 
 **CLI**:
 
@@ -111,7 +111,7 @@ Con `npx`: comando `npx`, argomenti `--prefix`, `/var/lib/routerly-mcp-echo`, `-
 | Strumento Spento / Lettura / Scrittura | Una sessione breve per chiamata |
 | Modalità di accesso, esposizione, nome, scadenza e ambito dei secret | Tutti gli indirizzi consentiti: LAN, localhost e link-local |
 
-**Permessi** (pagina Ruoli): `mcpgw:read` vede la sezione (secret mai con il valore); `mcpgw:manage` crea e modifica server, gateway, secret, strumenti e limiti dei secret; `mcpgw:use` serve solo per chiamare un gateway con un **token personale** (non con un secret). Admin e Operator hanno tutti e tre, Viewer solo `mcpgw:read`. Ogni modifica compare nell'Audit Log con utente e dettaglio.
+**Permessi** (pagina Ruoli): `mcpgw:read` vede la sezione (secret mai con il valore); `mcpgw:manage` crea e modifica server, gateway, secret, strumenti e limiti dei secret; `mcpgw:use` serve solo per chiamare un gateway con un **token personale** (non con un secret). Admin e Operator hanno tutti e tre, Viewer solo `mcpgw:read`. Ogni modifica compare nell'Audit log con utente e dettaglio.
 
 ## Attenzione: rete interna
 

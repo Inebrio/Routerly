@@ -461,6 +461,7 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "Token OAuth de suscripción",
+        "tokenWhitespace": "El token tiene espacios o saltos de línea dentro. Pegue de nuevo el token completo, sin ellos.",
         "authFilePathLabel": "Ruta del archivo de autenticación",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (predeterminado)",
@@ -3010,6 +3011,7 @@
       },
       "test": {
         "ok": "Funciona ({{ms}} ms)",
+        "oauthRejected": "El token OAuth de la conexión {{connection}} no es válido o ha caducado",
         "code": {
           "model_not_offered": "No ofrecido por el proveedor",
           "not_chat_model": "No es un modelo chat: funciona solo a través de otra API",

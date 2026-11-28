@@ -9,7 +9,7 @@ Routerly can be installed with a one-line script on macOS, Linux, and Windows. D
 
 ---
 
-## One-line Installer (Recommended)
+## One-line installer (Recommended)
 
 ### macOS / Linux
 
@@ -113,7 +113,7 @@ This installs Routerly as a Windows Service and adds the CLI to your PATH.
 
 Two options are available: pull the pre-built image from Docker Hub (recommended), or build it yourself from source.
 
-### Option 1 — Pre-built image (Docker Hub)
+### Option 1 — Pre-built image (Docker hub)
 
 The official image is published on [Docker Hub](https://hub.docker.com/r/inebrio/routerly) for `linux/amd64` and `linux/arm64`.
 
@@ -190,7 +190,7 @@ docker compose up -d --build
 
 ---
 
-## Manual Installation (from source)
+## Manual installation (from source)
 
 Requirements: **Node.js ≥ 20**, **npm ≥ 10**
 
@@ -287,7 +287,7 @@ If you answer **No** to the data removal prompt, all accounts and history are ke
 
 ---
 
-## Auto-start Configuration
+## Auto-start configuration
 
 The installer can configure Routerly to start automatically on boot:
 
@@ -319,7 +319,7 @@ sc.exe stop routerly
 
 ---
 
-## Verifying the Installation
+## Verifying the installation
 
 ```bash
 routerly status

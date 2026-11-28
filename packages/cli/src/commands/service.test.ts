@@ -80,6 +80,7 @@ describe('service status', () => {
     expect(out).toContain('enabled');
     expect(out).toContain('Listening at:  http://127.0.0.1:3000');
     expect(out).toContain('Listening at:  http://192.168.1.10:3000');
+    expect(out).toContain('Routerly service status'); // ROUT-921: sentence case title
   });
 
   it('omits version/uptime when system/info fails', async () => {
