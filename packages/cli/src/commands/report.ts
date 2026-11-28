@@ -570,21 +570,32 @@ Examples:
 `)
     .action(async (id: string, opts: { json?: boolean }) => {
       try {
-        const rec = await api<{ trace?: { phase?: string; message: string; content?: Record<string, unknown> }[] }>('GET', `/api/usage/${encodeURIComponent(id)}`);
+        const rec = await api<{ trace?: { phase?: string; message: string; content?: Record<string, unknown>; router?: { id: string; name: string } }[] }>('GET', `/api/usage/${encodeURIComponent(id)}`);
         const steps = (rec.trace ?? []).filter(e => e.content);
         if (opts.json) { console.log(JSON.stringify(steps, null, 2)); return; }
         if (steps.length === 0) {
           console.log(chalk.yellow('No captured text for this request (capture off, text expired or deleted, or trace:read missing).'));
           return;
         }
+        // Like the dashboard (ROUT-945): a candidate's snapshot is compared with the last snapshot
+        // of the previous candidate only when that one carries no router, so fallbacks do not show as changes.
         let previous: string | undefined;
+        let previousRouter: string | undefined;
+        let previousPlain: string | undefined;
         for (const e of steps) {
           const body = JSON.stringify(e.content, null, 2);
           const isSnapshot = e.message.startsWith('content:');
-          const note = isSnapshot && previous !== undefined ? (previous === body ? chalk.gray('  (unchanged)') : chalk.yellow('  (changed since previous step)')) : '';
-          console.log(chalk.bold(`\n${e.phase ?? '-'}  ${e.message}`) + note);
+          const router = e.router?.id;
+          const base = previousRouter && router && previousRouter !== router ? previousPlain : previous;
+          const note = isSnapshot && base !== undefined ? (base === body ? chalk.gray('  (unchanged)') : chalk.yellow('  (changed since previous step)')) : '';
+          const routerNote = e.router?.name ? `  router: ${e.router.name}` : '';
+          console.log(chalk.bold(`\n${e.phase ?? '-'}  ${e.message}`) + routerNote + note);
           console.log(body);
-          if (isSnapshot) previous = body;
+          if (isSnapshot) {
+            previous = body;
+            previousRouter = router;
+            if (!router) previousPlain = body;
+          }
         }
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));

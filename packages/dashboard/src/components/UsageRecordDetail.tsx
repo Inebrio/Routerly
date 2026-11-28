@@ -28,7 +28,7 @@ export function UsageRecordDetail({ record, routers }: { record: UsageRecord; ro
   // A provider that reported no counts is unknown, not 0 (ROUT-663).
   const tokenValue = (n: number) => record.tokensUnknown ? t('usage.record.sections.tokensUnknown') : n.toLocaleString();
   return (
-    <div style={{ display: 'grid', gap: 16, maxWidth: 900 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16, maxWidth: 900 }}>
 
       {/* Summary: what the whole request did, in one card */}
       <TraceSummary trace={record.trace} />

@@ -94,3 +94,18 @@ describe('TraceLog', () => {
     expect(screen.getByText('No change from the previous step')).toBeTruthy();
   });
 });
+
+describe('TraceLog — fallback candidates (ROUT-945)', () => {
+  it('compares a candidate snapshot with the last plain snapshot when the previous one came from another candidate', () => {
+    const snap = (message: string, phase: string, text: string, router?: { id: string; name: string }): TraceEntry => ({ message, phase, module: 'content', panel: 'request', details: {}, at: 1, content: { messages: [text] }, ...(router ? { router } : {}) });
+    render(<TraceLog entries={[
+      snap('content:preprocessed', 'request.preprocess', 'mail [EMAIL]'),
+      snap('content:to-provider', 'routing.execute', 'mail a@b.c', { id: 'a', name: 'Primary' }),
+      snap('content:to-provider', 'routing.execute', 'mail [EMAIL]', { id: 'b', name: 'Fallback' }),
+    ]} />);
+    // Primary changed the text; Fallback restored the plain one: nothing to show as changed on Fallback.
+    const changed = screen.getAllByLabelText('Changes from the previous step');
+    expect(changed).toHaveLength(1);
+    expect(screen.getByText('No change from the previous step')).toBeTruthy();
+  });
+});

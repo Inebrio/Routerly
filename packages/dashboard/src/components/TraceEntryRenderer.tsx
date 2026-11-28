@@ -290,6 +290,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   return (
     <div style={{ marginBottom: 8 }}>
 
+      {e.router?.name && <div style={{ marginBottom: 3 }}><Facts items={[[t('usage.record.fields.router'), <span style={{ overflowWrap: 'anywhere' }}>{e.router.name}</span>]]} /></div>}
       {!isSelfTitled && (
         <div style={{ fontSize: '0.75rem', color: labelColor, marginBottom: 3, fontWeight: 700, letterSpacing: '0.04em' }}>
           {e.message}

@@ -1664,3 +1664,30 @@ describe('TraceEntryRenderer — policy names (ROUT-918)', () => {
     expect(screen.getByText('custom-policy')).toBeTruthy();
   });
 });
+
+describe('TraceEntryRenderer — router of a candidate entry (ROUT-945)', () => {
+  it('shows the candidate router name, never its id', () => {
+    render(
+      <TraceEntryRenderer entry={{
+        message: 'pii:scrubbed',
+        panel: 'request',
+        details: {},
+        router: { id: 'rtr_c0ffee', name: 'Candidate EU' },
+      }} />
+    );
+    expect(screen.getByText('Candidate EU')).toBeTruthy();
+    expect(screen.getByText(i18n.t('usage.record.fields.router'))).toBeTruthy();
+    expect(screen.queryByText(/rtr_c0ffee/)).toBeNull();
+  });
+
+  it('shows no router line for an entry without router', () => {
+    render(
+      <TraceEntryRenderer entry={{
+        message: 'pii:scrubbed',
+        panel: 'request',
+        details: {},
+      }} />
+    );
+    expect(screen.queryByText(i18n.t('usage.record.fields.router'))).toBeNull();
+  });
+});
