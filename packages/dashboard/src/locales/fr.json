@@ -481,7 +481,11 @@
         "copiedLabel": "Copié",
         "copyLabel": "Copier"
       },
-      "apiKeyTokenLabel": "Clé API / jeton"
+      "apiKeyTokenLabel": "Clé API / jeton",
+      "ollamaCloud": {
+        "keyPlaceholder": "Clé API Ollama Cloud",
+        "keyInstructions": "Créez une clé sur <site>ollama.com/settings/keys</site>. Point de terminaison par défaut : https://ollama.com/v1"
+      }
     },
     "copyBlock": {
       "copyLabel": "Copier",
@@ -4688,6 +4692,7 @@
     }
   },
   "apiErrors": {
-    "model_not_selectable": "Ces modèles ne peuvent pas recevoir de trafic : {{models}}. Activez-les dans Modèles ou choisissez-en d’autres."
+    "model_not_selectable": "Ces modèles ne peuvent pas recevoir de trafic : {{models}}. Activez-les dans Modèles ou choisissez-en d’autres.",
+    "api_key_required": "Ollama Cloud nécessite une clé API. Créez-en une sur ollama.com/settings/keys"
   }
 }

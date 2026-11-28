@@ -635,6 +635,7 @@ Examples:
         ollama: 'http://localhost:11434/v1',
         typesafe: providersConf.typesafe.endpoint,
         omniroute: providersConf.omniroute.endpoint,
+        'ollama-cloud': providersConf['ollama-cloud'].endpoint,
         'azure-openai': '',
         bedrock: '',
         vertex: '',

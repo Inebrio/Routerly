@@ -481,7 +481,11 @@
         "copiedLabel": "Kopieret",
         "copyLabel": "Kopiér"
       },
-      "apiKeyTokenLabel": "API-nøgle / token"
+      "apiKeyTokenLabel": "API-nøgle / token",
+      "ollamaCloud": {
+        "keyPlaceholder": "API-nøgle til Ollama Cloud",
+        "keyInstructions": "Opret en nøgle på <site>ollama.com/settings/keys</site>. Standardendepunkt: https://ollama.com/v1"
+      }
     },
     "copyBlock": {
       "copyLabel": "Kopiér",
@@ -4688,6 +4692,7 @@
     }
   },
   "apiErrors": {
-    "model_not_selectable": "Disse modeller kan ikke modtage trafik: {{models}}. Aktivér dem under Modeller, eller vælg andre."
+    "model_not_selectable": "Disse modeller kan ikke modtage trafik: {{models}}. Aktivér dem under Modeller, eller vælg andre.",
+    "api_key_required": "Ollama Cloud kræver en API-nøgle. Opret en på ollama.com/settings/keys"
   }
 }

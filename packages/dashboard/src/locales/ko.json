@@ -481,7 +481,11 @@
         "copiedLabel": "복사됨",
         "copyLabel": "복사"
       },
-      "apiKeyTokenLabel": "API 키 / 토큰"
+      "apiKeyTokenLabel": "API 키 / 토큰",
+      "ollamaCloud": {
+        "keyPlaceholder": "Ollama Cloud API 키",
+        "keyInstructions": "<site>ollama.com/settings/keys</site>에서 키를 만드세요. 기본 엔드포인트: https://ollama.com/v1"
+      }
     },
     "copyBlock": {
       "copyLabel": "복사",
@@ -4688,6 +4692,7 @@
     }
   },
   "apiErrors": {
-    "model_not_selectable": "다음 모델은 트래픽을 받을 수 없습니다: {{models}}. 모델 페이지에서 활성화하거나 다른 모델을 선택하세요."
+    "model_not_selectable": "다음 모델은 트래픽을 받을 수 없습니다: {{models}}. 모델 페이지에서 활성화하거나 다른 모델을 선택하세요.",
+    "api_key_required": "Ollama Cloud에는 API 키가 필요합니다. ollama.com/settings/keys에서 만드세요"
   }
 }

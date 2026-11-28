@@ -481,7 +481,11 @@
         "copiedLabel": "已复制",
         "copyLabel": "复制"
       },
-      "apiKeyTokenLabel": "API 密钥 / 令牌"
+      "apiKeyTokenLabel": "API 密钥 / 令牌",
+      "ollamaCloud": {
+        "keyPlaceholder": "Ollama Cloud API 密钥",
+        "keyInstructions": "在 <site>ollama.com/settings/keys</site> 创建密钥。默认端点：https://ollama.com/v1"
+      }
     },
     "copyBlock": {
       "copyLabel": "复制",
@@ -4688,6 +4692,7 @@
     }
   },
   "apiErrors": {
-    "model_not_selectable": "以下模型无法接收流量：{{models}}。请在“模型”页面启用它们，或选择其他模型。"
+    "model_not_selectable": "以下模型无法接收流量：{{models}}。请在“模型”页面启用它们，或选择其他模型。",
+    "api_key_required": "Ollama Cloud 需要 API 密钥。请在 ollama.com/settings/keys 创建一个"
   }
 }

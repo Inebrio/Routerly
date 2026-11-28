@@ -5,7 +5,7 @@
 // matched as whole words.
 export const SENTENCE_CASE_ALLOWED = [
   'Routerly', 'Claude Code', 'Claude Desktop', 'Claude Pro', 'Claude', 'Codex', 'Cursor', 'Cline', 'Continue', 'Zed',
-  'Anthropic', 'Ollama', 'Gemini', 'Mistral', 'Google', 'Gmail', 'Azure', 'Amazon', 'Microsoft Teams', 'Slack', 'Discord',
+  'Anthropic', 'Ollama', 'Ollama Cloud', 'Gemini', 'Mistral', 'Google', 'Gmail', 'Azure', 'Amazon', 'Microsoft Teams', 'Slack', 'Discord',
   'Twilio', 'Grafana Cloud', 'Prometheus', 'Datadog', 'MCP gateway', 'Windows', 'Alpine', 'Docker', 'ChatGPT Plus',
   'Azure OpenAI Studio', 'LM Studio', 'Google Authenticator', 'Authy', 'AWS Simple Email Service',
   'Azure Communication Services', 'Teams Incoming Webhook', 'PagerDuty Events API', 'Streamable HTTP', 'Bearer',

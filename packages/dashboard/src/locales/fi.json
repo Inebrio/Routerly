@@ -481,7 +481,11 @@
         "copiedLabel": "Kopioitu",
         "copyLabel": "Kopioi"
       },
-      "apiKeyTokenLabel": "API-avain / token"
+      "apiKeyTokenLabel": "API-avain / token",
+      "ollamaCloud": {
+        "keyPlaceholder": "Ollama Cloud -API-avain",
+        "keyInstructions": "Luo avain osoitteessa <site>ollama.com/settings/keys</site>. Oletusrajapinta: https://ollama.com/v1"
+      }
     },
     "copyBlock": {
       "copyLabel": "Kopioi",
@@ -4688,6 +4692,7 @@
     }
   },
   "apiErrors": {
-    "model_not_selectable": "Nämä mallit eivät voi vastaanottaa liikennettä: {{models}}. Ota ne käyttöön Mallit-sivulla tai valitse muut."
+    "model_not_selectable": "Nämä mallit eivät voi vastaanottaa liikennettä: {{models}}. Ota ne käyttöön Mallit-sivulla tai valitse muut.",
+    "api_key_required": "Ollama Cloud vaatii API-avaimen. Luo se osoitteessa ollama.com/settings/keys"
   }
 }

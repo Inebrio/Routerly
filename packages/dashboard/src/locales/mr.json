@@ -481,7 +481,11 @@
         "copiedLabel": "Copied",
         "copyLabel": "Copy"
       },
-      "apiKeyTokenLabel": "API की / टोकन"
+      "apiKeyTokenLabel": "API की / टोकन",
+      "ollamaCloud": {
+        "keyPlaceholder": "Ollama Cloud API की",
+        "keyInstructions": "<site>ollama.com/settings/keys</site> वर की तयार करा. डीफॉल्ट एंडपॉइंट: https://ollama.com/v1"
+      }
     },
     "copyBlock": {
       "copyLabel": "Copy",
@@ -4688,6 +4692,7 @@
     }
   },
   "apiErrors": {
-    "model_not_selectable": "ही मॉडेल्स रहदारी स्वीकारू शकत नाहीत: {{models}}. त्यांना मॉडेल्समध्ये सक्षम करा किंवा दुसरी निवडा."
+    "model_not_selectable": "ही मॉडेल्स रहदारी स्वीकारू शकत नाहीत: {{models}}. त्यांना मॉडेल्समध्ये सक्षम करा किंवा दुसरी निवडा.",
+    "api_key_required": "Ollama Cloud ला API की हवी आहे. ollama.com/settings/keys वर एक तयार करा"
   }
 }

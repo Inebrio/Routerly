@@ -481,7 +481,11 @@
         "copiedLabel": "Copiat",
         "copyLabel": "Copiază"
       },
-      "apiKeyTokenLabel": "Cheie API / token"
+      "apiKeyTokenLabel": "Cheie API / token",
+      "ollamaCloud": {
+        "keyPlaceholder": "Cheie API Ollama Cloud",
+        "keyInstructions": "Creați o cheie la <site>ollama.com/settings/keys</site>. Endpoint implicit: https://ollama.com/v1"
+      }
     },
     "copyBlock": {
       "copyLabel": "Copiază",
@@ -4688,6 +4692,7 @@
     }
   },
   "apiErrors": {
-    "model_not_selectable": "Aceste modele nu pot primi trafic: {{models}}. Activați-le în Modele sau alegeți altele."
+    "model_not_selectable": "Aceste modele nu pot primi trafic: {{models}}. Activați-le în Modele sau alegeți altele.",
+    "api_key_required": "Ollama Cloud necesită o cheie API. Creați una la ollama.com/settings/keys"
   }
 }

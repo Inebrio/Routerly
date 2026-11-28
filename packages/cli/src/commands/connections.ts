@@ -137,7 +137,7 @@ Examples:
   addCredentialOptions(
     cmd.command('add')
       .description('Add a provider connection')
-      .requiredOption('--provider-id <id>', 'Provider ID (e.g. openai, anthropic, ollama, bedrock, typesafe)')
+      .requiredOption('--provider-id <id>', 'Provider ID (e.g. openai, anthropic, ollama, ollama-cloud, bedrock, typesafe)')
       .option('--label <label>', 'Unique name for this connection (default: generated from the provider, e.g. openai-2)')
       .option('--provider-name <name>', 'Upstream provider behind a custom connection (e.g. deepseek); used as the model ID prefix')
       .option('--endpoint <url>', 'Custom API endpoint (uses provider default if omitted)')
@@ -154,6 +154,7 @@ Examples:
   routerly connections add --provider-id openai --api-key sk-...
   routerly connections add --provider-id openai --label "Main OpenAI" --api-key sk-...
   routerly connections add --provider-id ollama --label "Local Ollama" --endpoint http://localhost:11434/v1
+  routerly connections add --provider-id ollama-cloud --api-key <key from ollama.com/settings/keys>
   routerly connections add --provider-id bedrock --label "AWS Bedrock" \\
     --aws-region us-east-1 --aws-access-key-id AKIA... --aws-secret-access-key ...
   routerly connections add --provider-id anthropic --label "Anthropic" \\

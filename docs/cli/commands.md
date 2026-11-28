@@ -190,7 +190,7 @@ routerly connections add --provider-id <id> [options]
 
 | Option | Description |
 |--------|-------------|
-| `--provider-id <id>` | Provider ID (e.g. `openai`, `anthropic`, `ollama`, `custom`) - required |
+| `--provider-id <id>` | Provider ID (e.g. `openai`, `anthropic`, `ollama`, `ollama-cloud`, `custom`) - required |
 | `--label <label>` | Unique name for this connection. Omit it and the server names it after the provider: `openai`, then `openai-2`, `openai-3`, ... A `custom` connection is named after `--provider-name` instead. A name already used by another connection is rejected with `API error 400: Label "<name>" is already used by another connection` |
 | `--provider-name <name>` | Upstream provider behind a `custom` connection (e.g. `deepseek`); models on this connection use it as their ID prefix |
 | `--endpoint <url>` | Custom API endpoint (uses provider default if omitted) |
@@ -204,6 +204,7 @@ routerly connections add --provider-id <id> [options]
 routerly connections add --provider-id openai --api-key sk-...
 routerly connections add --provider-id openai --label "Main OpenAI" --api-key sk-...
 routerly connections add --provider-id ollama --label "Local Ollama" --endpoint http://localhost:11434/v1
+routerly connections add --provider-id ollama-cloud --api-key <key from ollama.com/settings/keys>   # endpoint defaults to https://ollama.com/v1; the key is required
 routerly connections add --provider-id anthropic --label "Anthropic" \
   --credentials-json '{"apiKey":"sk-ant-..."}'
 routerly connections add --provider-id custom --provider-name deepseek --label "DeepSeek" \
@@ -496,7 +497,7 @@ routerly model add --id <id> --provider <provider> [options]
 | Option | Description |
 |--------|-------------|
 | `--id <id>` | Model identifier (e.g. `gpt-5-mini`), required |
-| `--provider <provider>` | Provider: `openai`, `anthropic`, `anthropic-oauth`, `gemini`, `ollama`, `custom`, `azure-openai`, `bedrock`, `vertex`, required |
+| `--provider <provider>` | Provider: `openai`, `anthropic`, `anthropic-oauth`, `gemini`, `ollama`, `ollama-cloud`, `custom`, `azure-openai`, `bedrock`, `vertex`, required |
 | `--connection <id\|label>` | Bind to an existing provider connection by id or label (see `routerly connections list`); omits inline credentials |
 | `--endpoint <url>` | Custom API endpoint (uses provider default if omitted) |
 | `--api-key <key>` | API key (stored plaintext; file permissions protect it) |

@@ -134,6 +134,14 @@ describe('connections add', () => {
     expect(mockApi).toHaveBeenCalledWith('POST', '/api/connections', expect.objectContaining({ providerId: 'omniroute', credentials: { apiKey: 'sk-o' } }));
   });
 
+  it('adds an ollama-cloud connection with its key; the service supplies the endpoint (ROUT-649)', async () => {
+    mockApi.mockResolvedValueOnce({ id: 'c4', providerId: 'ollama-cloud', label: 'Ollama Cloud', enabled: true });
+    const cmd = makeConnectionsCommand();
+    await cmd.parseAsync(['node', 'routerly', 'add', '--provider-id', 'ollama-cloud', '--label', 'Ollama Cloud', '--api-key', 'k-oc']);
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/connections', expect.objectContaining({ providerId: 'ollama-cloud', credentials: { apiKey: 'k-oc' } }));
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/connections', expect.not.objectContaining({ endpoint: expect.anything() }));
+  });
+
   it('adds a connection with --endpoint', async () => {
     mockApi.mockResolvedValueOnce({ id: 'c2', providerId: 'ollama', label: 'Local', credentials: undefined, endpoint: 'http://localhost:11434/v1', enabled: true });
     const cmd = makeConnectionsCommand();

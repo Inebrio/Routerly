@@ -481,7 +481,11 @@
         "copiedLabel": "Kunakiliwa",
         "copyLabel": "Nakili"
       },
-      "apiKeyTokenLabel": "Ufunguo wa API / tokeni"
+      "apiKeyTokenLabel": "Ufunguo wa API / tokeni",
+      "ollamaCloud": {
+        "keyPlaceholder": "Ufunguo wa API wa Ollama Cloud",
+        "keyInstructions": "Tengeneza ufunguo kwenye <site>ollama.com/settings/keys</site>. Endpoint chaguo-msingi: https://ollama.com/v1"
+      }
     },
     "copyBlock": {
       "copyLabel": "Nakili",
@@ -4688,6 +4692,7 @@
     }
   },
   "apiErrors": {
-    "model_not_selectable": "Modeli hizi haziwezi kupokea trafiki: {{models}}. Ziwashe kwenye Modeli au chagua nyingine."
+    "model_not_selectable": "Modeli hizi haziwezi kupokea trafiki: {{models}}. Ziwashe kwenye Modeli au chagua nyingine.",
+    "api_key_required": "Ollama Cloud inahitaji ufunguo wa API. Tengeneza moja kwenye ollama.com/settings/keys"
   }
 }

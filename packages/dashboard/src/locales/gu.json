@@ -481,7 +481,11 @@
         "copiedLabel": "કોપી કરાયું",
         "copyLabel": "કોપી કરો"
       },
-      "apiKeyTokenLabel": "API કી / ટોકન"
+      "apiKeyTokenLabel": "API કી / ટોકન",
+      "ollamaCloud": {
+        "keyPlaceholder": "Ollama Cloud API કી",
+        "keyInstructions": "<site>ollama.com/settings/keys</site> પર કી બનાવો. ડિફૉલ્ટ એન્ડપોઇન્ટ: https://ollama.com/v1"
+      }
     },
     "copyBlock": {
       "copyLabel": "કોપી કરો",
@@ -4688,6 +4692,7 @@
     }
   },
   "apiErrors": {
-    "model_not_selectable": "આ મોડેલો ટ્રાફિક મેળવી શકતા નથી: {{models}}. તેમને મોડેલ્સમાં સક્ષમ કરો અથવા બીજા પસંદ કરો."
+    "model_not_selectable": "આ મોડેલો ટ્રાફિક મેળવી શકતા નથી: {{models}}. તેમને મોડેલ્સમાં સક્ષમ કરો અથવા બીજા પસંદ કરો.",
+    "api_key_required": "Ollama Cloud ને API કીની જરૂર છે. ollama.com/settings/keys પર એક બનાવો"
   }
 }

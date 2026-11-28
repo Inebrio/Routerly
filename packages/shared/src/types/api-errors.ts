@@ -49,6 +49,7 @@ export const API_ERROR_CODES = [
   'integration_exists',
   'security_disable_unconfirmed',
   'oauth_token_whitespace',
+  'api_key_required',
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 

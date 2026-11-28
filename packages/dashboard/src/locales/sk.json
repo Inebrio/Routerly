@@ -481,7 +481,11 @@
         "copiedLabel": "Skopírované",
         "copyLabel": "Kopírovať"
       },
-      "apiKeyTokenLabel": "API kľúč / token"
+      "apiKeyTokenLabel": "API kľúč / token",
+      "ollamaCloud": {
+        "keyPlaceholder": "API kľúč Ollama Cloud",
+        "keyInstructions": "Kľúč vytvorte na <site>ollama.com/settings/keys</site>. Predvolený endpoint: https://ollama.com/v1"
+      }
     },
     "copyBlock": {
       "copyLabel": "Kopírovať",
@@ -4688,6 +4692,7 @@
     }
   },
   "apiErrors": {
-    "model_not_selectable": "Tieto modely nemôžu prijímať prevádzku: {{models}}. Povoľte ich v časti Modely alebo vyberte iné."
+    "model_not_selectable": "Tieto modely nemôžu prijímať prevádzku: {{models}}. Povoľte ich v časti Modely alebo vyberte iné.",
+    "api_key_required": "Ollama Cloud vyžaduje API kľúč. Vytvorte si ho na ollama.com/settings/keys"
   }
 }

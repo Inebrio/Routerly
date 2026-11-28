@@ -481,7 +481,11 @@
         "copiedLabel": "Kopyalandı",
         "copyLabel": "Kopyala"
       },
-      "apiKeyTokenLabel": "API açarı / token"
+      "apiKeyTokenLabel": "API açarı / token",
+      "ollamaCloud": {
+        "keyPlaceholder": "Ollama Cloud API açarı",
+        "keyInstructions": "<site>ollama.com/settings/keys</site> ünvanında açar yaradın. Standart endpoint: https://ollama.com/v1"
+      }
     },
     "copyBlock": {
       "copyLabel": "Kopyala",
@@ -4687,6 +4691,7 @@
     }
   },
   "apiErrors": {
-    "model_not_selectable": "Bu modellər trafik qəbul edə bilməz: {{models}}. Onları Modellər bölməsində aktivləşdirin və ya başqalarını seçin."
+    "model_not_selectable": "Bu modellər trafik qəbul edə bilməz: {{models}}. Onları Modellər bölməsində aktivləşdirin və ya başqalarını seçin.",
+    "api_key_required": "Ollama Cloud API açarı tələb edir. ollama.com/settings/keys ünvanında yaradın"
   }
 }

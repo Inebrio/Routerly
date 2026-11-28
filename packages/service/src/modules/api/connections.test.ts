@@ -216,6 +216,42 @@ describe('POST /api/connections', () => {
     expect(res.json().error).toBe('oauth_token_required')
   })
 
+  it('ollama-cloud requires an API key (400) and accepts one (ROUT-649)', async () => {
+    const app = await buildApp()
+    const missing = await app.inject({
+      method: 'POST', url: '/api/connections', headers: auth('connections:manage'),
+      payload: { providerId: 'ollama-cloud', label: 'oc', credentials: {}, enabled: true },
+    })
+    const ok = await app.inject({
+      method: 'POST', url: '/api/connections', headers: auth('connections:manage'),
+      payload: { providerId: 'ollama-cloud', label: 'oc', credentials: { apiKey: 'k-secret' }, enabled: true },
+    })
+    await app.close()
+    expect(missing.statusCode).toBe(400)
+    expect(missing.json().error).toBe('api_key_required')
+    expect(ok.statusCode).toBe(201)
+    expect(JSON.stringify(ok.json())).not.toContain('k-secret')
+  })
+
+  it('PATCH to ollama-cloud without a stored key is refused (400 api_key_required, ROUT-649)', async () => {
+    const app = await buildApp()
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [testUser]
+      if (type === 'roles') return [{ id: 'test-role', name: 'Test', permissions: ['connections:manage'] }]
+      if (type === 'connections') return [{ id: 'c1', providerId: 'ollama', label: 'Local', credentials: {}, enabled: true }]
+      return []
+    })
+    mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
+    const res = await app.inject({
+      method: 'PATCH', url: '/api/connections/c1', headers: { authorization: 'Bearer valid-jwt-token' },
+      payload: { providerId: 'ollama-cloud' },
+    })
+    await app.close()
+    expect(res.statusCode).toBe(400)
+    expect(res.json().error).toBe('api_key_required')
+    expect(res.json().fields[0].path).toBe('credentials.apiKey')
+  })
+
   it('rejects a web provider connection without a token (400 cookie_required)', async () => {
     const app = await buildApp()
     const res = await app.inject({

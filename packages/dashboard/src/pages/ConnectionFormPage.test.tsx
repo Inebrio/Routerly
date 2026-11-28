@@ -136,6 +136,20 @@ describe('ConnectionFormPage — create mode', () => {
     expect(tile.querySelector('svg circle')).not.toBeNull();
   });
 
+  it('offers Ollama Cloud under Direct API, endpoint prefilled, key required with a link to create it (ROUT-649)', async () => {
+    const user = userEvent.setup();
+    mockGetDescriptors.mockResolvedValue([makeDescriptor(), makeDescriptor({ id: 'ollama-cloud', label: 'Ollama Cloud', supportLevel: 'native' })]);
+    renderNew();
+    await waitFor(() => expect(screen.queryByText('Add connection')).not.toBeNull());
+    expect(within(screen.getByRole('group', { name: 'Direct API' })).getByRole('button', { name: 'Ollama Cloud' })).not.toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Ollama Cloud' }));
+
+    expect(screen.getByDisplayValue('https://ollama.com/v1')).not.toBeNull();
+    expect(screen.getByPlaceholderText('Ollama Cloud API key').hasAttribute('required')).toBe(true);
+    expect(screen.getByRole('link', { name: 'ollama.com/settings/keys' }).getAttribute('href')).toBe('https://ollama.com/settings/keys');
+  });
+
   it('does not submit a web-session connection without its token', async () => {
     const user = userEvent.setup();
     mockGetDescriptors.mockResolvedValue([

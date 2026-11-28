@@ -450,3 +450,6 @@ Seen by the ROUT-945 test on 28/11/2026 (/opt/routerly/evidence/ROUT-945/); not 
 - The subscription and web notices of `ConnectionCredentialsFields.tsx` use literal colours and inline styles instead of `notice-*` classes (`CopyCode` moved to theme tokens in ROUT-655). Status: open.
 - UAT catalog `docs/uat` is not in the repository: new cases cannot be added to it. Status: open.
 
+## Added by ROUT-649 (Ollama Cloud, 28/11/2026)
+- Ollama Cloud with a real key — not verified: the positive chat and embedding call against ollama.com with a real key has not run (no key in the secrets). Carlo (28/11): integrate without it; the proof is the mock server (`provider-mocks`, `ollama-cloud` route) and the real 401 of an invalid key. Where: `tools/provider-mocks`, `packages/service/src/modules/provider/ollama.ts`. Status: open, run it with a real key before a UAT claim.
+- Local Ollama placeholder text — the credential field of a local `ollama` connection shows «not required for local models» in English in every language, and the adapter still sends the placeholder key `ollama` as Bearer. Where: `packages/dashboard/src/components/ConnectionCredentialsFields.tsx`. Status: open.

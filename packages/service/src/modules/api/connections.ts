@@ -222,6 +222,12 @@ export function buildConnectionCredentials(
   return encryptConnectionCredentials(provider, plain);
 }
 
+/** Error body for an Ollama Cloud connection without its key (every request answers 401 without one). */
+export function apiKeyRequiredBody(): { error: 'api_key_required'; message: string; fields: { path: string; message: string }[] } {
+  const message = 'API key is required for Ollama Cloud. Create one at https://ollama.com/settings/keys';
+  return { error: 'api_key_required', message, fields: [{ path: 'credentials.apiKey', message }] };
+}
+
 export const OAUTH_TOKEN_WHITESPACE_MESSAGE = 'The OAuth token contains spaces or line breaks inside. Paste the whole token again, without them.';
 
 /** Error body for an OAuth token input with whitespace inside (ROUT-935), or null when every input is clean.
@@ -407,6 +413,8 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     if ((parsed.data.providerId === 'anthropic-oauth' || parsed.data.providerId === 'github-copilot') && !credentials.oauthEnc) {
       return reply.status(400).send({ error: 'oauth_token_required', message: 'OAuth token is required' });
     }
+    // Ollama Cloud rejects every request without a key (401): refuse the connection up front.
+    if (parsed.data.providerId === 'ollama-cloud' && !credentials.apiKey) return reply.status(400).send(apiKeyRequiredBody());
     if (getProviderDescriptor(parsed.data.providerId)?.supportLevel === 'web' && !credentials.cookieEnc) {
       return reply.status(400).send({ error: 'cookie_required', message: 'Access/session token is required' });
     }
@@ -464,6 +472,10 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
       };
     }
     const updated = { ...connections[index]!, ...patchData } as ProviderConnection;
+    // Ollama Cloud rejects every request without a key: a patch cannot leave the connection without one either.
+    if (updated.providerId === 'ollama-cloud' && !updated.credentials?.apiKey) {
+      return reply.status(400).send(apiKeyRequiredBody());
+    }
     if (parsed.data.privacy === null) delete updated.privacy;
     if (parsed.data.quota === null) delete updated.quota;
     const catalogSyncTurnedOn = updated.catalogSync === true && connections[index]!.catalogSync !== true;
