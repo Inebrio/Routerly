@@ -68,22 +68,22 @@ export function CopyCode({ text }: { text: string }) {
       alignItems: 'center',
       justifyContent: 'space-between',
       gap: '0.5rem',
-      background: 'rgba(0,0,0,0.35)',
-      border: '1px solid rgba(255,255,255,0.12)',
+      background: 'var(--bg-elevated)',
+      border: '1px solid var(--border)',
       borderRadius: '6px',
       padding: '0.3rem 0.5rem 0.3rem 0.75rem',
       width: '100%',
     }}>
-      <code style={{ fontSize: '0.88rem', letterSpacing: '0.01em', color: '#e2e8f0' }}>{text}</code>
+      <code style={{ fontSize: '0.88rem', letterSpacing: '0.01em', color: 'var(--text-primary)' }}>{text}</code>
       <button
         type="button"
         onClick={handleCopy}
         title={copied ? t('common.connectionFields.copyCode.copiedTooltip') : t('common.connectionFields.copyCode.copyTooltip')}
         style={{
-          background: copied ? 'rgba(34,197,94,0.15)' : 'rgba(255,255,255,0.08)',
-          border: '1px solid ' + (copied ? 'rgba(34,197,94,0.4)' : 'rgba(255,255,255,0.18)'),
+          background: 'var(--bg-surface)',
+          border: '1px solid var(--border)',
           borderRadius: '4px',
-          color: copied ? '#4ade80' : '#cbd5e1',
+          color: copied ? 'var(--success)' : 'var(--text-secondary)',
           cursor: 'pointer',
           display: 'flex',
           alignItems: 'center',

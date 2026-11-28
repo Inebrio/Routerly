@@ -357,7 +357,7 @@ export function ConnectionFormPage() {
                 : undefined}
             />
             {providers.find(d => d.id === providerId)?.protocol === 'decision' && <DecisionEgressNotice />}
-            {isEditing && (
+            {isEditing && providerId !== 'github-copilot' && (
               <p className="section-desc" style={{ marginTop: 4 }}>{t('connections.form.credentialsBlankHint')}</p>
             )}
 

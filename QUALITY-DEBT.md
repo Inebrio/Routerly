@@ -447,6 +447,6 @@ Seen by the ROUT-945 test on 28/11/2026 (/opt/routerly/evidence/ROUT-945/); not 
 ## Added by ROUT-655 (GitHub Copilot provider, 28/11/2026)
 - GitHub Copilot relies on an undocumented API: public client id and editor headers of the VS Code extension, `copilot_internal/v2/token`. Never verified against a real account (device flow, exchange, chat, headers are tested on mocks only). Good looks like: a run with a real account, or a documented API. Status: open.
 - GitHub Copilot: models served only on `/responses`, the native `/v1/messages` of Claude models and GHE.com data residency are not supported. Status: open.
-- `CopyCode` (`ConnectionCredentialsFields.tsx`) and the subscription/web notices use literal dark colours instead of theme tokens and `notice-*` classes: dark boxes in the light theme. Status: open.
+- The subscription and web notices of `ConnectionCredentialsFields.tsx` use literal colours and inline styles instead of `notice-*` classes (`CopyCode` moved to theme tokens in ROUT-655). Status: open.
 - UAT catalog `docs/uat` is not in the repository: new cases cannot be added to it. Status: open.
 
