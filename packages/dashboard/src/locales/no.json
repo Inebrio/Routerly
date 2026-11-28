@@ -1591,8 +1591,6 @@
       "add": "Legg til",
       "removeConfirm": "Fjern repository \"{{url}}\"?",
       "channelDefault": "Repositoriets standard",
-      "verifiedOf": "{{verified}} av {{total}} modeller verifisert. Sist verifisert: {{date}}.",
-      "verifiedNone": "0 av {{total}} modeller verifisert: ingen modell foreslås.",
       "causes": {
         "http_error": "{{file}}: HTTP-status {{status}}",
         "timeout": "{{file}}: ingen svar i tide",
@@ -4671,9 +4669,6 @@
       "saveFailed": "Kunne ikke lagre utgiftsgruppen",
       "deleteFailed": "Kunne ikke slette utgiftsgruppen"
     }
-  },
-  "catalog": {
-    "syncNotVerified": "{{count}} katalogmodeller er ikke verifisert og ble ikke foreslått."
   },
   "apiErrors": {
     "model_not_selectable": "Disse modellene kan ikke motta trafikk: {{models}}. Aktiver dem under Modeller, eller velg andre."

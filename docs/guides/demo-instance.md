@@ -84,7 +84,7 @@ done
 routerly router routing update demo-modello-decisionale --ranking-algorithm decision-model --ranking-model "$JEV"
 ```
 
-There is no fallback decision model: TypeSafe publishes one verified decision model (`jev-latest`), so the fallback is the default ranking algorithm (the request is served and the trace says so). Send a few real requests and open one in Usage: the trace shows the ranking decided by the model, its confidence, latency and tokens. The decision cost appears as routing cost in the reports.
+There is no fallback decision model: TypeSafe publishes one decision model (`jev-latest`), so the fallback is the default ranking algorithm (the request is served and the trace says so). Send a few real requests and open one in Usage: the trace shows the ranking decided by the model, its confidence, latency and tokens. The decision cost appears as routing cost in the reports.
 
 Seed on the demo boxes: after the seed, keep the personal dashboard language of the demo users consistent (`routerly user list --json` shows the `language` field; a demo user stuck on `en` is moved to `it` with `PATCH /api/me/language` `{"language":"it"}`). Then capture the golden copy again, otherwise the seed is lost at the next clean.
 

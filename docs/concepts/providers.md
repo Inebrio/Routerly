@@ -32,63 +32,16 @@ When fetching the catalog, Routerly applies the following resolution order:
 
 Catalog files (`providers/providers.YYYYMMDDHHMMSS.json`) are updated in place: a price or model refresh overwrites the file and changes its SHA-256 checksum and `updatedAt` in `index.json`. A second file exists only when a different version range needs a different catalog. Routerly verifies the checksum after download. The default catalog carries no per-model `notes`, so a model is listed by its id. While a Routerly version is not released yet, its own file (more capabilities and context windows, providers that released versions do not read) is on the `next` channel of the default catalog.
 
-### Verified models only
+### Which models are proposed
 
-The catalog proposes and imports only **verified** models (ROUT-870), in every repository, the default one and custom ones. A model is verified when a real call answered on the endpoint of its type (chat, embeddings or decision), the type is confirmed, and its input/output prices match the provider's official price list. The record is `verified: { at: "<date>", how: ["call", "type", "price"] }`.
+The catalog proposes every model of a provider that is not deprecated, in every repository, the default one and custom ones. Catalog sync creates them on a connection disabled and marked new, the connection page's **Import from the catalog** and `routerly connections catalog` list them, and `GET /api/models/catalog` returns them. Enabling a model is always a choice of the operator (no model is active by default).
 
-- **Where the record comes from.** The catalog file carries it on each model (see *Custom catalog* below). The default catalog (Routerly-Providers) is verified once a day before it is published; an entry added in any other way has no record, and is not proposed until the daily check confirms it. The product ships no registry of its own.
-- **Built-in entries.** Providers the shared catalog cannot list yet (TypeSafe AI) are built into the service; their models carry the record themselves (`typesafe/jev-latest`: verified on 2026-11-25 with a real decision call and the price of https://docs.typesafe.ai/models).
-- **Removed models.** The daily check takes the models the provider no longer serves out of the default catalog before it is published (the real call answered "model not found" **and** the provider's own model list does not contain it). Models already imported from them are flagged unavailable by the sync.
-- **What is not proposed.** Unverified models are not proposed as new by catalog sync (the sync summary counts them: `notVerified`), are not listed by `GET /api/models/catalog`, `GET /api/connections/:id/catalog`, `routerly model discover` or `routerly connections catalog`, and `models/import` answers `not_verified` for them. The catalog gives them no price or context either: an unverified model added by hand needs its price entered. Models already imported keep being tracked, but an unverified entry never overwrites them.
-- **Models the check cannot test** (Responses-only `-pro`/`codex`, realtime, audio, image) are never verified and never removed (`not_testable:<kind>`). Providers without a key for the check have no verified model yet.
-- **Which providers are checked.** The daily check calls a provider only when it has a key for it.
-  - With a key today: `openai`, `anthropic` and `deepseek`. Only the models whose type and price are confirmed are proposed.
-  - Only a key is missing: `gemini`, `groq`, `cerebras`, `mistral`, `cohere`, `together`, `fireworks`, `xai` and `perplexity`. They stay unverified until the check runs with one (add the provider and its key file to `--credentials`, see *Repeat the check*).
-  - Built into the service, with their own record: `typesafe` and `omniroute`. The OmniRoute aliases are virtual routing models: they have no price and no context window.
-  - Not checked: `azure-openai`, `bedrock` and `vertex` need a cloud account, a region or project and, on Azure, a deployment name chosen by the operator. `anthropic-oauth` and `openai-oauth` sign in with OAuth, not with an API key. `ollama` serves the models installed on your machine. `custom` is your own endpoint. The default catalog never marks their models verified: add them by hand.
-- **Where it shows.** The pages that list catalog models (import, connection page) and the CLI listings (`model discover`, `connections catalog`) show no notice about the catalog: they show the verified models and their verification date. Settings › Catalog shows how many models of each repository are verified, and `catalog status` in the CLI shows the same counts.
-- **Add models anyway.** A model the catalog does not propose can still be added by hand: connection page, **Add model**, or `routerly model add --connection <connection>`, with the id the provider uses.
+- **Deprecated models** are not proposed and cannot be imported (`not_in_catalog`). Their prices do not overwrite the models already imported.
+- **Removed models.** A model a repository no longer lists is flagged unavailable by the sync on the connections that imported it.
+- **Models the catalog does not list** can still be added by hand: connection page, **Add model**, or `routerly model add --connection <connection>`, with the id the provider uses.
+- **Providers without catalog models** (`custom`, `azure-openai`, or a provider the catalog does not list) answer `connection_without_catalog`: add their models by hand.
+- **Built-in entries.** Providers the shared catalog cannot list yet (TypeSafe AI) and the OmniRoute routing aliases are built into the service. The OmniRoute aliases are virtual routing models: they have no price and no context window.
 
-#### Custom catalog
-
-A repository you add in Settings › Catalog follows the same rule: its models are proposed only if their entry carries a `verified` record with `how` containing `call`, `type` and `price`:
-
-```json
-{ "id": "my-model", "input": 1, "output": 2, "verified": { "at": "2026-11-24", "how": ["call", "type", "price"] } }
-```
-
-A custom repository without records proposes nothing; Settings › Catalog shows "0 of N models verified". This is a change from earlier releases (see the changelog).
-
-#### Repeat the check
-
-The check makes one real call per model (the same test as **Test** on a model), compares the prices with the official list and prints the models that no longer answer. It never writes the Routerly configuration and never renews an OAuth token. Build the service first:
-
-```bash
-npm run build --workspace=packages/service
-npm run verify:catalog --workspace=packages/service -- --catalog <providers.json> --credentials <provider-to-key-file.json> \
-  [--provider openai,anthropic] [--prices official-prices.json] [--registry verify-registry.json] \
-  [--write catalog-to-publish.json] [--report report-prefix]
-```
-
-`--credentials` maps a provider to a file holding its key (never printed). `--prices` takes facts read on the official lists, `{ provider: { model: { input, output, source: "<URL>", read: "<date>" } } }`. `--registry` is the file of past results; a missing file is empty.
-
-Rules (a stamp in the `--write` catalog comes only from the resulting registry; any `verified` in the input is dropped):
-
-| Result for a model | Stamp | Report |
-|---|---|---|
-| Call works, type matches, price read in the last 7 days | new, dated today | Verified |
-| Price missing or older than 7 days | none | Prezzo non più confermato (never verified: `price_unchecked`) |
-| Type differs, not a chat model, needs audio, unsupported parameter | none | Non risponde più if it was verified |
-| Model not offered (404) | model removed from the catalog | Non risponde più if it was verified |
-| Cannot be tested (realtime, audio, responses-only) | none | Non provabile col test |
-| Rate limit, unreachable, upstream error | previous stamp kept up to 7 days | Da riprovare, then Timbro scaduto |
-| Key rejected for one model, accepted for others | none | Accesso negato dall'account |
-| Key rejected and nothing answers, or key missing for a provider that had one | previous stamps kept up to 7 days | Chiave non valida o assente |
-| No key ever | none | Provider non verificabili oggi |
-
-Exit code: `0` ok, `1` a verified model stopped answering, `3` a key problem or an expired stamp (wins over `1`), `2` the script failed. `--report <prefix>` writes `<prefix>.md` and `<prefix>.json` in every case. Two runs on the same day with the same results write the same files.
-
-The daily run that publishes the default catalog applies this check before it publishes: it publishes with exit code 0, 1 or 3 and stops with 2.
 
 ### Caching and Refresh
 

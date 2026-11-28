@@ -1591,8 +1591,6 @@
       "add": "Idagdag",
       "removeConfirm": "Alisin ang repository \"{{url}}\"?",
       "channelDefault": "Default ng repository",
-      "verifiedOf": "{{verified}} sa {{total}} modelo ang na-verify. Huling na-verify: {{date}}.",
-      "verifiedNone": "0 sa {{total}} modelo ang na-verify: walang iminumungkahing modelo.",
       "causes": {
         "http_error": "{{file}}: HTTP status {{status}}",
         "timeout": "{{file}}: walang sagot sa takdang oras",
@@ -4671,9 +4669,6 @@
       "saveFailed": "Nabigong i-save ang pangkat sa paggastos",
       "deleteFailed": "Nabigong tanggalin ang pangkat sa paggastos"
     }
-  },
-  "catalog": {
-    "syncNotVerified": "{{count}} modelo ng catalog ang hindi na-verify at hindi iminungkahi."
   },
   "apiErrors": {
     "model_not_selectable": "Hindi makakatanggap ng traffic ang mga modelong ito: {{models}}. I-enable ang mga ito sa Mga Modelo o pumili ng iba."

@@ -11,7 +11,6 @@ import { ModelTable, type StatusFilter } from '../components/ModelTable';
 import { ProviderBadge } from '../components/ProviderBadge';
 import { ProviderLogo } from '../components/ProviderLogo';
 import { useAuth } from '../AuthContext';
-import { isVerifiedCatalogModel } from '@routerly/shared';
 
 /** One connection and its models (`/connections/:id`). Every action is a visible button; forms are separate pages. */
 export function ConnectionDetailPage() {
@@ -51,8 +50,7 @@ export function ConnectionDetailPage() {
           getProviders().then(p => {
             if (!live) return;
             const entries = (p[found.providerId]?.models ?? []).filter(m => !m.deprecated);
-            const verified = entries.filter(isVerifiedCatalogModel);
-            setHasCatalog(verified.length > 0);
+            setHasCatalog(entries.length > 0);
           }).catch(() => {});
         }
       })
@@ -96,7 +94,6 @@ export function ConnectionDetailPage() {
       const sum = await syncConnection(c.id);
       setNotice(sum.catalogAvailable
         ? t('connections.list.sync.done', { label: c.label, added: sum.added.length, unavailable: sum.unavailable.length, restored: sum.restored.length, skipped: sum.skipped.length })
-          + (sum.notVerified ? ` ${t('catalog.syncNotVerified', { count: sum.notVerified })}` : '')
         : t('connections.list.sync.catalogUnavailable', { label: c.label }));
       if (canReadModels) setModels(await getModels().catch(() => models));
     } catch (e) {

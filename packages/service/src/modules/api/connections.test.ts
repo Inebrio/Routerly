@@ -1282,11 +1282,10 @@ describe('catalog sync on connections (ROUT-437)', () => {
 describe('catalog per connection: GET /api/connections/:id/catalog, POST /api/connections/:id/models/import (ROUT-768)', () => {
   const conn = { id: 'c1', providerId: 'openai', label: 'openai', credentials: {}, enabled: true }
   const custom = { id: 'c9', providerId: 'custom', label: 'mine', credentials: {}, enabled: true }
-  const ver = { at: '2026-11-23', how: ['call', 'type', 'price'] }
   const cat = { openai: { endpoint: 'x', models: [
     { id: 'gpt-a', input: 1, output: 2, contextWindow: 1000 }, { id: 'gpt-b', input: 3, output: 4 }, { id: 'gpt-c', input: 5, output: 6 },
     { id: 'gpt-old', input: 1, output: 1, deprecated: true },
-  ].map(m => ({ verified: ver, ...m })) } }
+  ] } }
   const PERMS = ['model:write', 'model:read', 'connections:manage', 'connections:read']
   function setup(instances: unknown[], perms: string[] = PERMS) {
     mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
@@ -1340,14 +1339,20 @@ describe('catalog per connection: GET /api/connections/:id/catalog, POST /api/co
     expect(created.isNew).toBeUndefined()
   })
 
-  it('a catalog model without a verification stamp is answered not_verified, never imported (ROUT-870)', async () => {
+  it('a deprecated catalog model is not proposed and not imported: not_in_catalog (ROUT-938)', async () => {
     setup([])
-    vi.spyOn(catalogFetcher, 'get').mockResolvedValue({ openai: { endpoint: 'x', models: [{ id: 'gpt-a', input: 1, output: 2, verified: ver }, { id: 'gpt-raw', input: 1, output: 2 }] } } as any)
-    const res = await post(URL, { models: ['gpt-raw', 'gpt-a'] })
-    expect(res.json()).toEqual({ added: ['openai/gpt-a'], skipped: [{ upstreamModelId: 'gpt-raw', reason: 'not_verified' }] })
-    // a provider whose catalog has only unverified models: the import still answers per model
-    vi.spyOn(catalogFetcher, 'get').mockResolvedValue({ openai: { endpoint: 'x', models: [{ id: 'gpt-raw', input: 1, output: 2 }] } } as any)
-    expect((await post(URL, { models: ['gpt-raw'] })).json()).toEqual({ added: [], skipped: [{ upstreamModelId: 'gpt-raw', reason: 'not_verified' }] })
+    expect((await call('GET', '/api/connections/c1/catalog')).json().map((e: any) => e.id)).not.toContain('gpt-old')
+    const res = await post(URL, { models: ['gpt-old', 'gpt-a'] })
+    expect(res.json()).toEqual({ added: ['openai/gpt-a'], skipped: [{ upstreamModelId: 'gpt-old', reason: 'not_in_catalog' }] })
+    // a provider whose catalog holds only deprecated models has no catalog at all
+    vi.spyOn(catalogFetcher, 'get').mockResolvedValue({ openai: { endpoint: 'x', models: [{ id: 'gpt-old', input: 1, output: 2, deprecated: true }] } } as any)
+    expect((await post(URL, { models: ['gpt-old'] })).statusCode).toBe(422)
+  })
+
+  it('answers no verified-wording field on the catalog or the import (ROUT-938)', async () => {
+    setup([])
+    const listed = (await call('GET', '/api/connections/c1/catalog')).body
+    expect(listed).not.toMatch(/"verified|notVerified|not_verified|verifiedAt/)
   })
 
   it('enabled:false creates them disabled; importing again adds nothing (idempotent)', async () => {

@@ -1591,8 +1591,6 @@
       "add": "Tilføj",
       "removeConfirm": "Fjern repository \"{{url}}\"?",
       "channelDefault": "Repositoriets standard",
-      "verifiedOf": "{{verified}} af {{total}} modeller verificeret. Senest verificeret: {{date}}.",
-      "verifiedNone": "0 af {{total}} modeller verificeret: ingen model foreslås.",
       "causes": {
         "http_error": "{{file}}: HTTP-status {{status}}",
         "timeout": "{{file}}: intet svar i tide",
@@ -4671,9 +4669,6 @@
       "saveFailed": "Kunne ikke gemme forbrugsgruppen",
       "deleteFailed": "Kunne ikke slette forbrugsgruppen"
     }
-  },
-  "catalog": {
-    "syncNotVerified": "{{count}} katalogmodeller er ikke verificerede og blev ikke foreslået."
   },
   "apiErrors": {
     "model_not_selectable": "Disse modeller kan ikke modtage trafik: {{models}}. Aktivér dem under Modeller, eller vælg andre."

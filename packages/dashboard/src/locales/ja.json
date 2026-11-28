@@ -1591,8 +1591,6 @@
       "add": "追加",
       "removeConfirm": "リポジトリ\"{{url}}\"を削除しますか?",
       "channelDefault": "リポジトリの既定",
-      "verifiedOf": "{{total}} 件中 {{verified}} 件のモデルが検証済みです。最終検証日: {{date}}。",
-      "verifiedNone": "{{total}} 件中 0 件のモデルが検証済み: 提案されるモデルはありません。",
       "causes": {
         "http_error": "{{file}}: HTTPステータス {{status}}",
         "timeout": "{{file}}: 時間内に応答がありません",
@@ -4671,9 +4669,6 @@
       "saveFailed": "支出グループの保存に失敗しました",
       "deleteFailed": "支出グループの削除に失敗しました"
     }
-  },
-  "catalog": {
-    "syncNotVerified": "カタログのモデル {{count}} 件は未検証のため、提案されませんでした。"
   },
   "apiErrors": {
     "model_not_selectable": "次のモデルはトラフィックを受け取れません: {{models}}。モデル画面で有効にするか、別のモデルを選んでください。"

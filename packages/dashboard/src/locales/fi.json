@@ -1591,8 +1591,6 @@
       "add": "Lisää",
       "removeConfirm": "Poistetaanko repositorio \"{{url}}\"?",
       "channelDefault": "Repositorion oletus",
-      "verifiedOf": "{{verified}} / {{total}} mallia vahvistettu. Viimeksi vahvistettu: {{date}}.",
-      "verifiedNone": "0 / {{total}} mallia vahvistettu: yhtään mallia ei ehdoteta.",
       "causes": {
         "http_error": "{{file}}: HTTP-tila {{status}}",
         "timeout": "{{file}}: ei vastausta ajoissa",
@@ -4671,9 +4669,6 @@
       "saveFailed": "Kulutusryhmän tallennus epäonnistui",
       "deleteFailed": "Kulutusryhmän poistaminen epäonnistui"
     }
-  },
-  "catalog": {
-    "syncNotVerified": "{{count}} luettelon mallia ei ole vahvistettu, eikä niitä ehdotettu."
   },
   "apiErrors": {
     "model_not_selectable": "Nämä mallit eivät voi vastaanottaa liikennettä: {{models}}. Ota ne käyttöön Mallit-sivulla tai valitse muut."

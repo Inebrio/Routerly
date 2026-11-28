@@ -79,7 +79,7 @@ function addCredentialOptions(c: Command): Command {
     .option('--credentials-json <json>', 'Full credentials object as JSON (advanced; merged last)');
 }
 
-type CatalogRow = { id: string; contextWindow: number; pricing: { inputPer1kTokens: number; outputPer1kTokens: number } | null; present: boolean; verified?: { at: string; how: string[] } };
+type CatalogRow = { id: string; contextWindow: number; pricing: { inputPer1kTokens: number; outputPer1kTokens: number } | null; present: boolean };
 const catalogOf = (connectionId: string) => api<CatalogRow[]>('GET', `/api/connections/${encodeURIComponent(connectionId)}/catalog`);
 function fail(err: unknown): never {
   if (err instanceof ApiError) console.error(chalk.red(`API error ${err.status}: ${err.message}`));
@@ -404,7 +404,6 @@ Examples:
         if (sync.unavailable.length) console.log(`  Unavailable: ${sync.unavailable.join(', ')}`);
         if (sync.restored.length) console.log(`  Restored:    ${sync.restored.join(', ')}`);
         if (sync.skipped.length) console.log(`  Skipped:     ${sync.skipped.map(s => `${s.upstreamModelId} (${s.reason})`).join(', ')}`);
-        if (sync.notVerified) console.log(chalk.gray(`  ${sync.notVerified} catalog model${sync.notVerified === 1 ? ' is' : 's are'} not verified and ${sync.notVerified === 1 ? 'was' : 'were'} not proposed.`));
         printLoadedHint(conn.label ?? idOrLabel, sync);
       } catch (err) {
         if (err instanceof ApiError && err.status === 400 && err.message === 'catalog_sync_disabled') {
@@ -469,9 +468,9 @@ Import catalog models with: routerly connections import <connection> <model...>
         const conn = await resolveConnection(idOrLabel);
         const entries = await catalogOf(conn.id);
         if (opts.json) { console.log(JSON.stringify(entries, null, 2)); return; }
-        const table = new Table({ head: ['Model', 'Context', 'Input /1K', 'Output /1K', 'Verified', 'On connection'].map(h => chalk.cyan(h)) });
+        const table = new Table({ head: ['Model', 'Context', 'Input /1K', 'Output /1K', 'On connection'].map(h => chalk.cyan(h)) });
         for (const e of entries) {
-          table.push([e.id, e.contextWindow ? `${Math.round(e.contextWindow / 1000)}k` : '—', e.pricing ? String(e.pricing.inputPer1kTokens) : chalk.gray('-- not published'), e.pricing ? String(e.pricing.outputPer1kTokens) : chalk.gray('-- not published'), e.verified ? `${e.verified.at} (${e.verified.how.join('+')})` : '—', e.present ? chalk.green('yes') : 'no']);
+          table.push([e.id, e.contextWindow ? `${Math.round(e.contextWindow / 1000)}k` : '—', e.pricing ? String(e.pricing.inputPer1kTokens) : chalk.gray('-- not published'), e.pricing ? String(e.pricing.outputPer1kTokens) : chalk.gray('-- not published'), e.present ? chalk.green('yes') : 'no']);
         }
         console.log(table.toString());
         console.log(chalk.gray(`\n${entries.length} models, ${entries.filter(e => e.present).length} already on "${conn.label ?? idOrLabel}".`));
@@ -505,7 +504,6 @@ Models already on the connection, unknown to the catalog or whose id is taken ar
           console.log(chalk.green(`✓ ${res.added.length} model${res.added.length === 1 ? '' : 's'} imported into "${conn.label ?? idOrLabel}"${opts.enable ? '' : ' (disabled)'}.`));
           if (res.added.length) console.log(`  Added:   ${res.added.join(', ')}`);
           if (res.skipped.length) console.log(`  Skipped: ${res.skipped.map(s => `${s.upstreamModelId} (${s.reason})`).join(', ')}`);
-          if (res.skipped.some(s => s.reason === 'not_verified')) console.log(chalk.gray(`  not_verified: the catalog lists the model but has not verified it; add it with "routerly model add" instead.`));
         }
         nothing = res.added.length === 0;
       } catch (err) { fail(err); }

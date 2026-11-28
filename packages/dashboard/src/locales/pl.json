@@ -1591,8 +1591,6 @@
       "add": "Dodaj",
       "removeConfirm": "Usunąć repozytorium \"{{url}}\"?",
       "channelDefault": "Domyślny repozytorium",
-      "verifiedOf": "Zweryfikowano {{verified}} z {{total}} modeli. Ostatnia weryfikacja: {{date}}.",
-      "verifiedNone": "Zweryfikowano 0 z {{total}} modeli: żaden model nie jest proponowany.",
       "causes": {
         "http_error": "{{file}}: status HTTP {{status}}",
         "timeout": "{{file}}: brak odpowiedzi na czas",
@@ -4671,9 +4669,6 @@
       "saveFailed": "Nie udało się zapisać grupy wydatków",
       "deleteFailed": "Nie udało się usunąć grupy wydatków"
     }
-  },
-  "catalog": {
-    "syncNotVerified": "{{count}} modeli z katalogu nie jest zweryfikowanych i nie zostało zaproponowanych."
   },
   "apiErrors": {
     "model_not_selectable": "Te modele nie mogą otrzymywać ruchu: {{models}}. Włącz je na stronie Modele lub wybierz inne."

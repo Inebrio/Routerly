@@ -1591,8 +1591,6 @@
       "add": "Adaugă",
       "removeConfirm": "Elimini depozitul \"{{url}}\"?",
       "channelDefault": "Implicit al depozitului",
-      "verifiedOf": "{{verified}} din {{total}} modele verificate. Ultima verificare: {{date}}.",
-      "verifiedNone": "0 din {{total}} modele verificate: nu se propune niciun model.",
       "causes": {
         "http_error": "{{file}}: stare HTTP {{status}}",
         "timeout": "{{file}}: niciun răspuns la timp",
@@ -4671,9 +4669,6 @@
       "saveFailed": "Nu s-a putut salva grupul de cheltuieli",
       "deleteFailed": "Nu s-a putut șterge grupul de cheltuieli"
     }
-  },
-  "catalog": {
-    "syncNotVerified": "{{count}} modele din catalog nu sunt verificate și nu au fost propuse."
   },
   "apiErrors": {
     "model_not_selectable": "Aceste modele nu pot primi trafic: {{models}}. Activați-le în Modele sau alegeți altele."

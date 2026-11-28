@@ -1591,8 +1591,6 @@
       "add": "Tambah",
       "removeConfirm": "Hapus repositori \"{{url}}\"?",
       "channelDefault": "Bawaan repositori",
-      "verifiedOf": "{{verified}} dari {{total}} model terverifikasi. Terakhir diverifikasi: {{date}}.",
-      "verifiedNone": "0 dari {{total}} model terverifikasi: tidak ada model yang diusulkan.",
       "causes": {
         "http_error": "{{file}}: status HTTP {{status}}",
         "timeout": "{{file}}: tidak ada respons tepat waktu",
@@ -4671,9 +4669,6 @@
       "saveFailed": "Gagal menyimpan grup pengeluaran",
       "deleteFailed": "Gagal menghapus grup pengeluaran"
     }
-  },
-  "catalog": {
-    "syncNotVerified": "{{count}} model katalog belum diverifikasi dan tidak diusulkan."
   },
   "apiErrors": {
     "model_not_selectable": "Model berikut tidak dapat menerima trafik: {{models}}. Aktifkan di halaman Model atau pilih yang lain."

@@ -1591,8 +1591,6 @@
       "add": "Pridať",
       "removeConfirm": "Odstrániť úložisko \"{{url}}\"?",
       "channelDefault": "Predvolený repozitára",
-      "verifiedOf": "Overených {{verified}} z {{total}} modelov. Posledné overenie: {{date}}.",
-      "verifiedNone": "Overených 0 z {{total}} modelov: žiadny model sa neponúka.",
       "causes": {
         "http_error": "{{file}}: stav HTTP {{status}}",
         "timeout": "{{file}}: odpoveď nepricho včas",
@@ -4671,9 +4669,6 @@
       "saveFailed": "Nepodarilo sa uložiť skupinu výdavkov",
       "deleteFailed": "Nepodarilo sa zmazať skupinu výdavkov"
     }
-  },
-  "catalog": {
-    "syncNotVerified": "{{count}} modelov katalógu nie je overených a neboli navrhnuté."
   },
   "apiErrors": {
     "model_not_selectable": "Tieto modely nemôžu prijímať prevádzku: {{models}}. Povoľte ich v časti Modely alebo vyberte iné."

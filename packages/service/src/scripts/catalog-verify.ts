@@ -22,7 +22,9 @@ import { testModelConfig } from '../modules/provider/model-test.js';
 import { mapLimit } from '../lib/map-limit.js';
 import type { ProviderCatalog } from '../modules/catalog/fetcher.js';
 
-type Entry = ProviderCatalog[string]['models'][number];
+// The published stamp (`verified`) is written by this script only; the catalog type of the product no longer carries it (ROUT-938).
+type Entry = ProviderCatalog[string]['models'][number] & { verified?: unknown };
+export type Catalog = Record<string, { endpoint: string; models: Entry[] }>;
 
 /**
  * What a verification run measured for one model (ROUT-870). The stamp is valid only for these values:
@@ -74,7 +76,7 @@ export interface ProviderReport {
   keptUntil?: string;
   rows: Row[];
 }
-export interface VerifyResult { today: string; providers: ProviderReport[]; registry: Registry; catalog: ProviderCatalog; }
+export interface VerifyResult { today: string; providers: ProviderReport[]; registry: Registry; catalog: Catalog; }
 
 const sortKeys = <T>(o: Record<string, T>): Record<string, T> => Object.fromEntries(Object.keys(o).sort().map(k => [k, o[k]!]));
 
@@ -102,7 +104,7 @@ const isTransient = (r: ModelTestResult): boolean => !r.ok && TRANSIENT.has(r.co
 const answered = (r: ModelTestResult): boolean => r.ok || (!isTransient(r) && r.code !== 'auth_failed' && r.code !== 'not_testable');
 
 export interface VerifyOptions {
-  catalog: ProviderCatalog;
+  catalog: Catalog;
   /** provider → API key. */
   keys: Record<string, string>;
   prices: OfficialPrices;
@@ -128,7 +130,7 @@ function carryOver(prev: ProviderRegistry, models: Entry[], today: string, ids: 
 }
 
 /** The entry to publish: removed models out, stamps only from the registry (whatever the input said). */
-function publishable(entry: ProviderCatalog[string], reg: ProviderRegistry | undefined): ProviderCatalog[string] {
+function publishable(entry: Catalog[string], reg: ProviderRegistry | undefined): Catalog[string] {
   return { ...entry, models: (entry.models ?? []).filter(m => !(reg && Object.hasOwn(reg.removed, m.id))).map(m => {
     const { verified: _v, ...rest } = m;
     const rec = reg && Object.hasOwn(reg.verified, m.id) ? reg.verified[m.id] : undefined;
@@ -206,7 +208,7 @@ export async function verifyCatalog(o: VerifyOptions): Promise<VerifyResult> {
     providers.push(report);
   }
 
-  const catalog: ProviderCatalog = Object.fromEntries(Object.entries(structuredClone(o.catalog)).map(([p, e]) => [p, publishable(e, registry[p])]));
+  const catalog: Catalog = Object.fromEntries(Object.entries(structuredClone(o.catalog)).map(([p, e]) => [p, publishable(e, registry[p])]));
   return { today: o.today, providers, registry: sortKeys(registry), catalog };
 }
 
@@ -258,7 +260,7 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<void
   // A registry that does not exist yet is empty; a broken one is an error.
   const previous = a.registry && existsSync(a.registry) ? readJson<Registry>(a.registry) : {};
   const result = await verifyCatalog({
-    catalog: readJson<ProviderCatalog>(a.catalog), keys, previous,
+    catalog: readJson<Catalog>(a.catalog), keys, previous,
     prices: a.prices ? readJson<OfficialPrices>(a.prices) : {},
     ...(a.provider ? { providers: a.provider.split(',') } : {}),
     today: new Date().toISOString().slice(0, 10),

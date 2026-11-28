@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import semver from 'semver';
-import { CAPABILITY_KEYS, CATALOG_VERIFICATION_KINDS, isVerifiedCatalogModel, modelKind, providersConf } from '@routerly/shared';
-import type { CatalogErrorCause, ModelCapabilities, ModelKind, ProviderRepo } from '@routerly/shared';
+import { CAPABILITY_KEYS, providersConf } from '@routerly/shared';
+import type { CatalogErrorCause, ModelCapabilities, ProviderRepo } from '@routerly/shared';
 
 interface IndexJson {
   schemaVersion: number;
@@ -27,8 +27,6 @@ export type ProviderCatalog = Record<string, {
     contextWindow?: number;
     notes?: string;
     deprecated?: boolean;
-    /** Verification record (ROUT-870): only models with it are proposed and imported. */
-    verified?: { at: string; how: string[] };
     capabilities?: ModelCapabilities;
     /** Body parameters the model rejects (catalog SCHEMA.md); removed before forwarding. */
     stripParams?: string[];
@@ -51,15 +49,9 @@ const OMNIROUTE_ALIASES = [
   'auto/coding', 'auto/fast', 'auto/pro-chat', 'auto/pro-coding', 'auto/pro-fast', 'auto/pro-reasoning',
 ];
 
-// Verification of the aliases (ROUT-870 rule, ROUT-547): call = `auto` answered on a live OmniRoute 3.8.52 (16/11); type =
-// chat completions; price = OmniRoute publishes none for a virtual alias, so "no price" is the checked price. Whether an
-// alias answers depends on the combos configured in the user's OmniRoute: Test on the model tells (QUALITY-DEBT).
-const OMNIROUTE_VERIFIED = { at: '2026-11-16', how: ['call', 'type', 'price'] };
-
 // ponytail: built-in because released services reject a provider they do not know, so the shared remote
 // catalog must not list it yet; move to Routerly-Providers once every supported release knows `typesafe`.
-// Remote entries override it. Verified like the default catalog (ROUT-870), or the catalog would not propose it:
-// real call (model test, type `decision`) and price of https://docs.typesafe.ai/models ($0.042 per million input
+// Remote entries override it. Price from https://docs.typesafe.ai/models ($0.042 per million input
 // tokens, output tokens free; `jev-latest` points to jev-1.14.0, 64k context per request).
 const BUILTIN_CATALOG: ProviderCatalog = {
   typesafe: {
@@ -68,7 +60,6 @@ const BUILTIN_CATALOG: ProviderCatalog = {
       id: 'jev-latest', input: 0.042, output: 0, contextWindow: 64000,
       notes: 'Jev decision model (alias of the latest stable release). Output tokens are free.',
       capabilities: { decision: true },
-      verified: { at: '2026-11-25', how: ['call', 'type', 'price'] },
     }],
   },
   // OmniRoute (ROUT-616, ROUT-547): endpoint from the shared providers.json. The models are the stable routing
@@ -77,12 +68,9 @@ const BUILTIN_CATALOG: ProviderCatalog = {
   // in the files of 0.6.1 and later (ROUT-876): this copy serves installations without network or on the old file.
   omniroute: {
     endpoint: providersConf.omniroute.endpoint,
-    models: OMNIROUTE_ALIASES.map(id => ({ id, notes: 'OmniRoute routing alias: virtual model, price not published.', verified: OMNIROUTE_VERIFIED })),
+    models: OMNIROUTE_ALIASES.map(id => ({ id, notes: 'OmniRoute routing alias: virtual model, price not published.' })),
   },
 };
-
-/** A model the catalog proposes and imports (see isVerifiedCatalogModel). Tracking of models already imported ignores this. */
-export const isProposable = (m: ProviderCatalog[string]['models'][number]): boolean => isVerifiedCatalogModel(m);
 
 const KNOWN_FLAGS: ReadonlySet<string> = new Set([...CAPABILITY_KEYS, 'functionCalling']);
 
@@ -109,13 +97,9 @@ export function sanitizeCatalog(raw: unknown): ProviderCatalog {
           m.capabilities = kept as ModelCapabilities;
         }
       }
-      const v = m.verified as unknown;
-      if (v !== undefined) {
-        const o = v as { at?: unknown; how?: unknown };
-        const ok = typeof v === 'object' && v !== null && typeof o.at === 'string' && !Number.isNaN(Date.parse(o.at))
-          && Array.isArray(o.how) && o.how.length > 0 && o.how.every(h => (CATALOG_VERIFICATION_KINDS as readonly string[]).includes(h as string));
-        if (!ok) { console.warn(`${where}: verified ignored (expected {at: date, how: call|type|price[]})`); delete m.verified; }
-      }
+      // Legacy `verified` stamps (ROUT-870, removed in ROUT-938): dropped silently, whatever their shape, so the
+      // field never reaches a response (GET /api/providers returns this catalog as it is).
+      delete (m as { verified?: unknown }).verified;
       const sp = m.stripParams as unknown;
       if (sp !== undefined) {
         const ok = Array.isArray(sp) && sp.length > 0 && sp.every(x => typeof x === 'string' && x.trim() !== '');
@@ -168,10 +152,6 @@ export interface RepoStatus {
   error: string | null;
   /** Why the last read failed, when it did (the dashboard translates these). */
   errorCauses?: CatalogErrorCause[];
-  /** Non-deprecated models of the repository and how many of them are verified; null `verifiedAt` = none. */
-  totalModels?: number;
-  verifiedModels?: number;
-  verifiedAt?: string | null;
 }
 
 interface RepoMeta {
@@ -295,17 +275,6 @@ class CatalogFetcher {
     for (const repo of [...this.repos].reverse()) {
       const cat = this.repoCatalog.get(repo.url);
       if (cat && repo.enabled) Object.assign(merged, cat);
-    }
-    // Per repo: how many of its models are proposable and when the latest was verified (Settings, `catalog status`).
-    for (const repo of this.repos) {
-      const cat = this.repoCatalog.get(repo.url);
-      const st = this.repoStatus.get(repo.url);
-      if (!cat || !repo.enabled || !st) continue;
-      const models = Object.values(cat).flatMap(e => e?.models ?? []).filter(m => !m.deprecated);
-      const proposable = models.filter(isProposable);
-      st.totalModels = models.length;
-      st.verifiedModels = proposable.length;
-      st.verifiedAt = proposable.map(m => m.verified!.at).sort().pop() ?? null;
     }
     if (generation !== this.generation) return this.get(routerlyVersion);
     this.cache = { data: merged, expiresAt: now + (failed ? RETRY_TTL_MS : CACHE_TTL_MS), checkedAt };

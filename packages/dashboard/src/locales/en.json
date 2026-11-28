@@ -1591,8 +1591,6 @@
       "add": "Add",
       "removeConfirm": "Remove repository \"{{url}}\"?",
       "channelDefault": "Repository default",
-      "verifiedOf": "{{verified}} of {{total}} models verified. Last verified: {{date}}.",
-      "verifiedNone": "0 of {{total}} models verified: no model is proposed.",
       "causes": {
         "http_error": "{{file}}: HTTP {{status}}",
         "timeout": "{{file}}: no answer in time",
@@ -4671,9 +4669,6 @@
       "saveFailed": "Failed to save the spend group",
       "deleteFailed": "Failed to delete the spend group"
     }
-  },
-  "catalog": {
-    "syncNotVerified": "{{count}} catalog models are not verified and were not proposed."
   },
   "apiErrors": {
     "model_not_selectable": "These models cannot receive traffic: {{models}}. Enable them in $t(app.nav.models) or choose others."

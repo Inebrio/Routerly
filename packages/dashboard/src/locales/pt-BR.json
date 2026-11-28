@@ -1591,8 +1591,6 @@
       "add": "Adicionar",
       "removeConfirm": "Remover repositório \"{{url}}\"?",
       "channelDefault": "Padrão do repositório",
-      "verifiedOf": "{{verified}} de {{total}} modelos verificados. Última verificação: {{date}}.",
-      "verifiedNone": "0 de {{total}} modelos verificados: nenhum modelo é proposto.",
       "causes": {
         "http_error": "{{file}}: status HTTP {{status}}",
         "timeout": "{{file}}: sem resposta a tempo",
@@ -4671,9 +4669,6 @@
       "saveFailed": "Falha ao salvar o grupo de gastos",
       "deleteFailed": "Falha ao excluir o grupo de gastos"
     }
-  },
-  "catalog": {
-    "syncNotVerified": "{{count}} modelos do catálogo não estão verificados e não foram propostos."
   },
   "apiErrors": {
     "model_not_selectable": "Estes modelos não podem receber tráfego: {{models}}. Ative-os em Modelos ou escolha outros."

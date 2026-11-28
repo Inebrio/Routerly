@@ -644,9 +644,8 @@ describe('CatalogFetcher', () => {
       expect(merged['openai']).toBeDefined();
       expect(merged['typesafe']?.endpoint).toBe('https://api.typesafe.ai/v1');
       expect(merged['typesafe']?.models[0]).toMatchObject({ id: 'jev-latest', capabilities: { decision: true }, input: 0.042, output: 0 });
-      const { isProposable } = await import('./fetcher.js');
-      // Verified (ROUT-299): the catalog proposes it, so a TypeSafe connection loads it instead of "no verified models".
-      expect(isProposable(merged['typesafe']!.models[0]!)).toBe(true);
+      // no verification stamp: the built-in entry is listed as any other
+      expect(merged['typesafe']!.models[0]).not.toHaveProperty('verified');
 
       const remote = JSON.stringify({ typesafe: { endpoint: 'https://r/v1', models: [] } });
       mockFetch({ 'providers.json': { ok: true, body: remote } });
@@ -665,9 +664,7 @@ describe('CatalogFetcher', () => {
       expect(omni.models).toHaveLength(12);
       // price not published: absent, never 0
       expect(omni.models.every(m => m.input === undefined && m.output === undefined)).toBe(true);
-      // proposed and importable under the verified-models rule (ROUT-870), so they can be picked from the list
-      const { isProposable } = await import('./fetcher.js');
-      expect(omni.models.every(isProposable)).toBe(true);
+      expect(omni.models.every(m => !('verified' in m))).toBe(true);
 
       mockFetch({ 'providers.json': { ok: true, body: JSON.stringify({ omniroute: { endpoint: 'https://r/v1', models: [] } }) } });
       fetcher = await freshFetcher();
@@ -705,21 +702,19 @@ describe('sanitizeCatalog (ROUT-647)', () => {
   });
 });
 
-describe('verified record (ROUT-870)', () => {
-  afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
+describe('legacy verified stamp (ROUT-938)', () => {
+  afterEach(() => { vi.restoreAllMocks(); });
 
-  it('keeps a valid record, drops a malformed one; isProposable needs call, type and price', async () => {
-    const { sanitizeCatalog, isProposable } = await import('./fetcher.js');
+  it('drops a stamp of any shape silently, so a catalog file that carries it loads without warnings', async () => {
+    const { sanitizeCatalog } = await import('./fetcher.js');
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const out = sanitizeCatalog({ p: { endpoint: 'e', models: [
-      { id: 'ok', input: 1, output: 1, verified: { at: '2026-11-23', how: ['call', 'type', 'price'] } },
-      { id: 'no-price', input: 1, output: 1, verified: { at: '2026-11-23', how: ['call', 'type'] } },
-      { id: 'bad-how', input: 1, output: 1, verified: { at: '2026-11-23', how: ['guess'] } },
-      { id: 'bad-date', input: 1, output: 1, verified: { at: 'x', how: ['call'] } },
-      { id: 'none', input: 1, output: 1 },
-      { id: 'old', input: 1, output: 1, deprecated: true, verified: { at: '2026-11-23', how: ['call', 'type', 'price'] } },
+      { id: 'valid', input: 1, output: 1, verified: { at: '2026-11-23', how: ['call', 'type', 'price'] } },
+      { id: 'malformed', input: 1, output: 1, verified: { at: 'x', how: 'call' } },
+      { id: 'plain', input: 1, output: 1 },
     ] } });
-    warn.mockRestore();
-    expect(out.p!.models.map(isProposable)).toEqual([true, false, false, false, false, false]);
+    expect(out.p!.models.map(m => 'verified' in m)).toEqual([false, false, false]);
+    expect(out.p!.models.map(m => m.id)).toEqual(['valid', 'malformed', 'plain']);
+    expect(warn).not.toHaveBeenCalled();
   });
 });

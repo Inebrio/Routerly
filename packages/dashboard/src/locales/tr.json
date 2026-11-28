@@ -1591,8 +1591,6 @@
       "add": "Ekle",
       "removeConfirm": "\"{{url}}\" deposunu kaldır?",
       "channelDefault": "Deponun varsayılanı",
-      "verifiedOf": "{{total}} modelden {{verified}} tanesi doğrulandı. Son doğrulama: {{date}}.",
-      "verifiedNone": "{{total}} modelden 0 tanesi doğrulandı: hiçbir model önerilmiyor.",
       "causes": {
         "http_error": "{{file}}: HTTP durumu {{status}}",
         "timeout": "{{file}}: zamanında yanıt yok",
@@ -4671,9 +4669,6 @@
       "saveFailed": "Harcama grubu kaydedilemedi",
       "deleteFailed": "Harcama grubu silinemedi"
     }
-  },
-  "catalog": {
-    "syncNotVerified": "{{count}} katalog modeli doğrulanmadı ve önerilmedi."
   },
   "apiErrors": {
     "model_not_selectable": "Bu modeller trafik alamaz: {{models}}. Modeller sayfasında etkinleştirin veya başkalarını seçin."

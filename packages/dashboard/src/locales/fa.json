@@ -1591,8 +1591,6 @@
       "add": "افزودن",
       "removeConfirm": "مخزن «{{url}}» حذف شود؟",
       "channelDefault": "پیش‌فرض مخزن",
-      "verifiedOf": "{{verified}} از {{total}} مدل تأیید شده است. آخرین تأیید: {{date}}.",
-      "verifiedNone": "0 از {{total}} مدل تأیید شده است: هیچ مدلی پیشنهاد نمی‌شود.",
       "causes": {
         "http_error": "{{file}}: وضعیت HTTP {{status}}",
         "timeout": "{{file}}: پاسخی در زمان مقرر نیامد",
@@ -4671,9 +4669,6 @@
       "saveFailed": "ذخیره گروه هزینه ناموفق بود",
       "deleteFailed": "حذف گروه هزینه ناموفق بود"
     }
-  },
-  "catalog": {
-    "syncNotVerified": "{{count}} مدل کاتالوگ تأیید نشده‌اند و پیشنهاد نشدند."
   },
   "apiErrors": {
     "model_not_selectable": "این مدل‌ها نمی‌توانند ترافیک دریافت کنند: {{models}}. آن‌ها را در بخش مدل‌ها فعال کنید یا مدل دیگری انتخاب کنید."

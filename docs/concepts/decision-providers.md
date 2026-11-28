@@ -16,7 +16,7 @@ routerly connections add --provider-id typesafe --label "TypeSafe" --api-key <ke
 routerly model enable --connection TypeSafe --new
 ```
 
-Adding the connection loads `jev-latest` from the catalog, disabled and marked new: enable it instead of adding it again with `model add`, or you get the same model twice. The catalog entry is verified (real call, model type and price, see [Providers](./providers.md)) and carries the published price: $0.042 per million input tokens, output tokens free. If your contract price differs, change it with `model edit`.
+Adding the connection loads `jev-latest` from the catalog, disabled and marked new: enable it instead of adding it again with `model add`, or you get the same model twice. The catalog entry carries the published price (see [Providers](./providers.md)): $0.042 per million input tokens, output tokens free. If your contract price differs, change it with `model edit`.
 
 In the dashboard use **Connections › Add** with the provider `typesafe`, then enable the new model in **Models** (or add a different one with **Models › Add**). The default endpoint is `https://api.typesafe.ai/v1`.
 
