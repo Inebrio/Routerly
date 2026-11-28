@@ -109,3 +109,12 @@ describe('TraceLog — fallback candidates (ROUT-945)', () => {
     expect(screen.getByText('No change from the previous step')).toBeTruthy();
   });
 });
+
+describe('TraceLog — narrow screens (ROUT-945)', () => {
+  it('wraps the phase header and breaks long values', () => {
+    const { container } = render(<TraceLog entries={[{ panel: 'router-request', message: 'router:intake', details: {}, phase: 'routing.prepare' }]} />);
+    const head = screen.getByText('Routing · Prepare').parentElement!;
+    expect(head.style.flexWrap).toBe('wrap');
+    expect(container.querySelector<HTMLElement>('[style*="overflow-wrap: anywhere"]')).toBeTruthy();
+  });
+});
