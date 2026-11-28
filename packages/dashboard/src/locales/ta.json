@@ -1153,7 +1153,7 @@
         },
         "teams": {
           "label": "Microsoft Teams",
-          "description": "Teams உள்ளீடு webhook"
+          "description": "Teams உள்ளீடு Webhook"
         },
         "pagerduty": {
           "label": "PagerDuty",
@@ -2633,7 +2633,7 @@
       "import": {
         "importTitle": "Import into {{label}}",
         "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to connections",
+        "backToConnections": "Back to Connections",
         "selected": "{{count}} selected",
         "importSelected": "Import selected",
         "clearSelection": "Clear",
@@ -4244,7 +4244,7 @@
       "inherited": "இணைப்பிலிருந்து பெற்றவை: {{value}}",
       "inheritedNone": "இணைப்பில் உறுதிப்படுத்தப்படவில்லை (அறியப்படாதது)",
       "ownHint": "இங்கு மதிப்பு அறிவிப்பு இந்த மாதிரிக்கு இணைப்பை மீறுகிறது.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -4339,7 +4339,7 @@
     "effects": {
       "title": "Effect on routers",
       "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's routing tab.",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
@@ -4583,7 +4583,7 @@
       "back": "கேட்வேக்கு திரும்பவும்",
       "newTitle": "ரகசியம் சேர்க்கவும்",
       "newSubtitle": "கேட்வே \"{{name}}\"‑இன் MCP கிளையன்டுக்கான ஒரு அங்கீகாரம்.",
-      "namePlaceholder": "எ.கா. Anna இன் Claude desktop",
+      "namePlaceholder": "எ.கா. Anna இன் Claude Desktop",
       "nameHint": "அழைப்புப் பதிவில் கிளையன்டை இது பெயரிடும். இது தனித்தன்மையுடன் இருக்க வேண்டியதில்லை.",
       "expiryHint": "எப்போதும் காலாவதியாவிடாது இருத்தலாக இருந்தால், காலாவதி இடத்தை காலியாக விடுங்கள்.",
       "narrow": "இந்த ரகசியத்தை சில கருவிகளுக்கு மட்டும் வரையறுக்கவும்",

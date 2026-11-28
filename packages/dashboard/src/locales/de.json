@@ -249,14 +249,14 @@
         "llm": "Nutzt ein KI-Modell, um Kandidaten anhand des semantischen Inhalts der Anfrage zu bewerten. Unterstützt Routing-Hinweis-Prompts pro Modell und berücksichtigt den Budgetspielraum, wenn Limits konfiguriert sind.",
         "capability": "Harter Filter: Weist Modellen, denen explizit eine von der Anfrage geforderte Funktion fehlt (Vision, Function Calling, JSON-Modus), 0 zu. Modelle ohne explizite Fähigkeitsangaben werden nicht benachteiligt.",
         "rate-limit": "Bestraft Modelle mit hoher jüngster Aufruffrequenz, um das Risiko zu verringern, Anbieter-Ratenlimits (HTTP 429) zu erreichen. Unterstützt einen konfigurierbaren harten Schwellenwert, der die Bewertung auf 0 zwingt.",
-        "fairness": "Verteilt den Traffic gleichmäßig, indem Modelle benachteiligt werden, die zuletzt mehr erfolgreiche Aufrufe erhalten haben. Wirkt als weiches round-Robin, um zu verhindern, dass sich die Last auf ein einzelnes Modell konzentriert.",
+        "fairness": "Verteilt den Traffic gleichmäßig, indem Modelle benachteiligt werden, die zuletzt mehr erfolgreiche Aufrufe erhalten haben. Wirkt als weiches Round-Robin, um zu verhindern, dass sich die Last auf ein einzelnes Modell konzentriert.",
         "budget-remaining": "Bewertet Modelle anhand des verbleibenden Budgetspielraums über alle konfigurierten Limits. Bevorzugt Modelle mit mehr Spielraum, bevor ihre Schwellenwerte erreicht werden, und verteilt den Verbrauch proaktiv.",
         "window-pacing": "Steuert den Verbrauch von Anbieter-Kontingentfenstern (Sitzung, Tag, Woche, Monat): Bevorzugt Modelle, deren Fenster unter der erwarteten Taktung liegt, besonders nahe am Zurücksetzen, und vermeidet solche, die vorauslaufen. Verwendet die echte Anbieter-Kontingent bei Verfügbarkeit; ohne Daten ist der Wert neutral.",
         "semantic-intent": "Klassifiziert die Anfrage nach semantischem Intent mittels Embeddings und beschränkt den Kandidatenpool dann auf die diesem Intent zugeordneten Modelle. Sichere Treffer filtern den Pool hart; mehrdeutige Treffer vereinen die Top-2-Pools; unbekannte Anfragen lassen alle Kandidaten durch.",
         "model-preference": "Wenn der Client ein bestimmtes Modell anfordert (nicht routerly/ada), vergibt sie diesem Modell einen konfigurierbaren Bonuswert. Wenn keine Präferenz geäußert wird, hält sich die Richtlinie zurück. Die Position in der Liste bestimmt, wie stark die Präferenz gegenüber anderen Richtlinien wiegt.",
         "quota-first": "Bevorzugt Modelle, deren Verbindung noch kostenloses Kontingent hat. Ist es aufgebraucht, erhält das Modell die Basispunktzahl oder wird nur als letzte Option versucht.",
         "decision": "Ein Entscheidungsmodell bewertet jeden Kandidaten für die Anfrage. Ist es unsicher oder antwortet es nicht, greift die Richtlinie nicht ein.",
-        "quota-reserve": "Reserviert den letzten Teil eines Anbieterkontingents für die Prioritätsrouter. Unterhalb der Reserve versuchen die übrigen Router zuerst die pay-per-use-Modelle und erst danach das kontingentbasierte Modell; das Modell wird nie ausgeschlossen und keine Anfrage wird blockiert."
+        "quota-reserve": "Reserviert den letzten Teil eines Anbieterkontingents für die Prioritätsrouter. Unterhalb der Reserve versuchen die übrigen Router zuerst die Pay-per-use-Modelle und erst danach das kontingentbasierte Modell; das Modell wird nie ausgeschlossen und keine Anfrage wird blockiert."
       },
       "selectModel": "Modell auswählen",
       "context": {
@@ -466,11 +466,11 @@
         "authFilePathPlaceholder": "~/.codex/auth.json (Standard)",
         "anthropicTitle": "Nutze dein Claude Pro/Max-Abonnement.",
         "anthropicRunCommandStep": "Führe diesen Befehl aus und kopiere den ausgegebenen Token:",
-        "anthropicPasteTokenStep": "Füge den Token in das Feld <em>subscription-OAuth-Token</em> unten ein.",
+        "anthropicPasteTokenStep": "Füge den Token in das Feld <em>Subscription-OAuth-Token</em> unten ein.",
         "termsNote": "Bei Ablauf neu generieren. Die Nutzung des Abonnements über ein Gateway kann gegen die Bedingungen des Anbieters verstoßen.",
         "openaiTitle": "Nutze dein ChatGPT Plus/Pro-Abonnement über die Codex-App.",
-        "openaiLoginStep": "Melde dich mit deinem ChatGPT Plus/Pro-Konto in der Codex-desktop-App an.",
-        "openaiAutoRefreshStep": "Routerly liest deinen access Token aus <code>~/.codex/auth.json</code> und aktualisiert ihn automatisch. Kein manuelles Kopieren erforderlich.",
+        "openaiLoginStep": "Melde dich mit deinem ChatGPT Plus/Pro-Konto in der Codex-Desktop-App an.",
+        "openaiAutoRefreshStep": "Routerly liest deinen Access Token aus <code>~/.codex/auth.json</code> und aktualisiert ihn automatisch. Kein manuelles Kopieren erforderlich.",
         "openaiAuthFilePathStep": "Lasse das Feld <em>Pfad zur Auth-Datei</em> leer, um den Standard zu verwenden, oder gib einen benutzerdefinierten Pfad ein, falls deine Codex-App die Auth-Daten anderswo speichert.",
         "openaiTermsNote": "Die Nutzung des Abonnements über ein Gateway kann gegen die Bedingungen des Anbieters verstoßen."
       },
@@ -497,7 +497,7 @@
         "openclaw": "Führe dies einmal aus. OpenClaw verwendet standardmäßig den sse-Transport, den Routerly nicht bereitstellt, daher wird der Transport explizit gesetzt.",
         "cursor": "Füge dies in <code>~/.cursor/mcp.json</code> ein, oder in <code>.cursor/mcp.json</code>, um es auf ein Projekt zu beschränken.",
         "cline": "Füge dies in <code>~/.cline/mcp.json</code> ein, oder füge es unter Configure MCP Servers im Cline-Panel ein.",
-        "zed": "Füge dies in deine Zed-<code>settings.json</code> ein, neben anderen context-Servern."
+        "zed": "Füge dies in deine Zed-<code>settings.json</code> ein, neben anderen Context-Servern."
       }
     },
     "unsavedChanges": {
@@ -1184,9 +1184,9 @@
         "systemShutdown": "System – Herunterfahren",
         "systemUpdateAvailable": "System – Update verfügbar",
         "systemPermissionsUnsafe": "System – Unsichere Dateiberechtigungen",
-        "quotaThresholdReached": "Budget – Model Quota near limit",
+        "quotaThresholdReached": "Budget – Model Quota near Limit",
         "quotaExhausted": "Budget – Model Quota exhausted",
-        "quotaReset": "Budget – Model Quota reset"
+        "quotaReset": "Budget – Model Quota Reset"
       },
       "removeChannelTooltip": "Kanal entfernen",
       "removeChannelConfirm": "Kanal entfernen?",
@@ -1469,7 +1469,7 @@
           "site": "Site"
         },
         "grafana": {
-          "remoteWriteUrl": "Remote-write-URL",
+          "remoteWriteUrl": "Remote-Write-URL",
           "description": "Zu finden in <strong>Grafana Cloud → Connections → Prometheus → Details</strong> als \"Remote Write Endpoint\".",
           "username": "Benutzername / Stack-ID",
           "usernameHint": "Numerische ID, angezeigt in den Prometheus-Verbindungsdetails.",
@@ -1916,7 +1916,7 @@
         "createRouter": "Router erstellen",
         "createOrchestrator": "Orchestrator erstellen",
         "createPassthrough": "Passthrough erstellen",
-        "quotaPriorityHint": "Ein Prioritätsrouter verwendet ein kontingentbasiertes Modell auch unterhalb der Reserve von „$t(common.routingPolicies.labels.quota-reserve)“ weiter; unterhalb der Reserve versuchen die übrigen Router zuerst die pay-per-use-Modelle. Das ist nur relevant, wenn der Router diese Richtlinie verwendet.",
+        "quotaPriorityHint": "Ein Prioritätsrouter verwendet ein kontingentbasiertes Modell auch unterhalb der Reserve von „$t(common.routingPolicies.labels.quota-reserve)“ weiter; unterhalb der Reserve versuchen die übrigen Router zuerst die Pay-per-use-Modelle. Das ist nur relevant, wenn der Router diese Richtlinie verwendet.",
         "quotaPriority": "Kontingentpriorität",
         "quotaPriorityToggle": "Prioritätsrouter für das Kontingent"
       }
@@ -2024,7 +2024,7 @@
         "disabledSuffix": "(deaktiviert)",
         "thresholdSuffix": ", Schwellenwert {{threshold}}",
         "none": "Kein Profil",
-        "noneHint": "Auf diesem Router läuft kein Optimierer. Die unter custom gespeicherten Schritte werden behalten, aber nicht verwendet."
+        "noneHint": "Auf diesem Router läuft kein Optimierer. Die unter Custom gespeicherten Schritte werden behalten, aber nicht verwendet."
       },
       "customHint": "Ziehen zum Neuordnen, umschalten zum Aktivieren. Manche Optimizer verwenden einen Schwellenwert, um zu steuern, wie aggressiv sie kürzen.",
       "saveButton": "Optimizer speichern",
@@ -2106,7 +2106,7 @@
         "scopes": "Scopes",
         "scopesHint": "Freiformat-Scopes, die diesem Token zugeordnet sind (z. B. \"batch\", \"internal\"), zur eigenen Buchhaltung mit dem Token gespeichert.",
         "tags": "Tags",
-        "tagsHint": "Key-value-Metadaten, die an Nutzungsdatensätze weitergegeben werden (z. B. env=production).",
+        "tagsHint": "Key-Value-Metadaten, die an Nutzungsdatensätze weitergegeben werden (z. B. env=production).",
         "keyPlaceholder": "Schlüssel",
         "valuePlaceholder": "Wert",
         "createButton": "Token erstellen",
@@ -2231,7 +2231,7 @@
         "disabledSuffix": ", deaktiviert",
         "piiRedaction": "PII-Schwärzung ({{target}})",
         "none": "Kein Profil",
-        "noneHint": "Keine Guardrail- oder PII-Richtlinie gilt für diesen Router. Die unter custom gespeicherten Regeln werden behalten, aber nicht verwendet."
+        "noneHint": "Keine Guardrail- oder PII-Richtlinie gilt für diesen Router. Die unter Custom gespeicherten Regeln werden behalten, aber nicht verwendet."
       },
       "effective": {
         "title": "Applies on this router",
@@ -2743,7 +2743,7 @@
           },
           "thinking": {
             "label": "Denken",
-            "hint": "Erweiterte reasoning-Ausgabe"
+            "hint": "Erweiterte Reasoning-Ausgabe"
           },
           "vision": {
             "label": "Bildverständnis",
@@ -2767,7 +2767,7 @@
           },
           "reasoningEffort": {
             "label": "Reasoning-Aufwand",
-            "hint": "Akzeptiert die Einstellung für den reasoning-Aufwand"
+            "hint": "Akzeptiert die Einstellung für den Reasoning-Aufwand"
           },
           "verbosity": {
             "label": "Ausführlichkeit",
@@ -3650,7 +3650,7 @@
     "messageLabel": "Nachricht"
   },
   "help": {
-    "title": "Hilfe & support",
+    "title": "Hilfe & Support",
     "subtitle": "Wir sind hier, um zu helfen — finde Antworten oder wende dich jederzeit an uns.",
     "docs": {
       "title": "Dokumentation",
@@ -3694,7 +3694,7 @@
         },
         "routing": {
           "q": "Wie funktioniert das Modell-Routing?",
-          "a": "Jeder Router hat eine Routing-Richtlinie, die entscheidet, welches Modell eine Anfrage erhält. Richtlinien umfassen round-Robin, niedrigste Kosten, schnellste Antwort, Fallback-Ketten und mehr. Du konfigurierst sie pro Router unter Router → Routing."
+          "a": "Jeder Router hat eine Routing-Richtlinie, die entscheidet, welches Modell eine Anfrage erhält. Richtlinien umfassen Round-Robin, niedrigste Kosten, schnellste Antwort, Fallback-Ketten und mehr. Du konfigurierst sie pro Router unter Router → Routing."
         },
         "addModel": {
           "q": "Wie füge ich ein neues KI-Modell hinzu?",
@@ -3946,10 +3946,10 @@
       }
     },
     "builtinDescriptions": {
-      "security-injection": "Blockiert Prompt-injection-Versuche in eingehenden Anfragen. Ändert weder Anfragen noch Antworten.",
+      "security-injection": "Blockiert Prompt-Injection-Versuche in eingehenden Anfragen. Ändert weder Anfragen noch Antworten.",
       "security-pii": "Ersetzt E-Mail-Adressen, Telefonnummern, Kartennummern, SSNs und IBANs in Anfragen und Antworten durch Platzhalter.",
       "security-pii-reversible": "Maskiert personenbezogene Daten in Anfragen und stellt sie in der an den Client zurückgegebenen Antwort wieder her.",
-      "security-complete": "Blockierung von Prompt-injection plus Schwärzung personenbezogener Daten in Anfragen und Antworten."
+      "security-complete": "Blockierung von Prompt-Injection plus Schwärzung personenbezogener Daten in Anfragen und Antworten."
     }
   },
   "connectClient": {
@@ -4601,7 +4601,7 @@
       "notFound": "Secret nicht gefunden."
     },
     "connect": {
-      "desc": "Richten Sie den MCP-Client auf den endpoint und senden Sie das Geheimnis im Authorization-Header. Testen Sie es zuerst mit dem Beispielserver (siehe Anleitung).",
+      "desc": "Richten Sie den MCP-Client auf den Endpoint und senden Sie das Geheimnis im Authorization-Header. Testen Sie es zuerst mit dem Beispielserver (siehe Anleitung).",
       "endpoint": "Endpoint",
       "config": "Client-Konfiguration",
       "configHint": "Für Clients, die einen Remote-Server mit Headern akzeptieren (Cursor, Claude Desktop über mcp-remote und andere).",

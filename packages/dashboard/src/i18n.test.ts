@@ -164,7 +164,7 @@ const SENTENCE_CASE_ALLOWED = [
   'Azure Communication Services', 'Teams Incoming Webhook', 'PagerDuty Events API', 'Streamable HTTP', 'Bearer',
   'Responses API', 'AI Act', 'Anna', 'Press Enter', 'press Enter', 'Premi Invio', 'premi Invio', 'Pro/Max',
   // Key names and product names that keep their capital in every language (ROUT-920).
-  'Enter', 'Teams', 'Studio', 'Streamable', 'Azure Communication', 'Azure AI Studio',
+  'Application Support', 'Enter', 'Teams', 'Studio', 'Streamable', 'Azure Communication', 'Azure AI Studio',
   'English', 'Italian', 'Spanish', 'French', 'German', 'Portuguese', 'Russian', 'Chinese', 'Japanese', 'Korean', 'Arabic',
   'Dutch', 'Polish', 'Turkish', 'Greek', 'Hindi', 'Swedish',
 ];
@@ -191,7 +191,35 @@ export const SENTENCE_CASE_EXEMPT_KEYS = [
   'profile.security.tfa.setup.step1',
   'profile.security.tfa.setup.step2',
   'common.routingPolicies.intentNamesHint',
+  // Product name of the third party (Teams "Incoming Webhook").
+  'settings.notifications.providers.teams.description',
 ];
+/** Names that are written one way only, in every language. A different casing is a defect, also when it is not Title Case. */
+const FIXED_CASE_NAMES = [
+  'Routerly', 'Claude Code', 'Claude Desktop', 'Claude Pro', 'ChatGPT Plus', 'Application Support', 'Microsoft Teams',
+  'Grafana Cloud', 'Google Authenticator', 'LM Studio', 'PagerDuty', 'OpenAI', 'Anthropic', 'Ollama',
+];
+/** Names whose casing differs from FIXED_CASE_NAMES. Code, URLs, paths, ids and placeholders are not prose. */
+export function miscasedNames(value: string): string[] {
+  const prose = value
+    .replace(/<code>[\s\S]*?<\/code>/g, ' ')
+    .replace(/routerly (?:service|--)[a-z -]*/g, ' ') // the CLI command is lowercase
+    .replace(/`[^`]*`|\{\{[^}]*\}\}|\$t\([^)]*\)|<[^>]+>|https?:\/\/\S+/g, ' ');
+  return FIXED_CASE_NAMES.flatMap(name => (prose.match(new RegExp(`(?<![A-Za-z0-9_.@-])${escapeRe(name)}(?![A-Za-z0-9_@/-]|\\.[a-z])`, 'giu')) ?? [])
+    // a single word all in lower case is a technical id (package, command), not the name
+    .filter(found => found !== name && (name.includes(' ') || found !== found.toLowerCase())));
+}
+/** A page name quoted mid-sentence keeps the casing of its navigation label: where English uses $t(app.nav.x), the
+ *  locale's own label is removed before the check, and so is the text of the models/usage page links. */
+function withoutPageNames(key: string, value: string, english: string, nav: Record<string, string>): string {
+  let s = value.replace(/<(usage|models)Link>[^<]*<\/\1Link>/g, ' ');
+  if (key === 'common.emptyDashboard.openUsage') s = s.replace('Usage', ' ');
+  // untranslated English strings write the label as English does, so the English label goes too
+  for (const [, page] of english.matchAll(/\$t\((?:app\.nav|routers\.layout\.tabs)\.(\w+)\)/g)) {
+    for (const label of [nav[page!], page![0]!.toUpperCase() + page!.slice(1)]) if (label) s = s.split(label).join(' ');
+  }
+  return s;
+}
 /** Title Case words in a value: a word after the first of its segment, or a part after a hyphen, that starts with a
  *  capital followed by a lowercase letter and has no other capital. Acronyms and interior capitals (OpenAI) pass. */
 export function sentenceCaseViolations(value: string, localeAllowed: string[] = []): string[] {
@@ -241,10 +269,22 @@ describe('ROUT-919 sentence case in English and Italian', () => {
     const code = file.replace(/\.json$/, '');
     it(`${code}: no value is in Title Case outside the allowlist and the exempt keys`, () => {
       const strings = flattenStrings(JSON.parse(readFileSync(join(__dirname, 'locales', file), 'utf-8')));
+      const en = flattenStrings(JSON.parse(readFileSync(join(__dirname, 'locales', 'en.json'), 'utf-8')));
+      const nav = Object.fromEntries(Object.entries(strings).filter(([k]) => k.startsWith('app.nav.')).map(([k, v]) => [k.slice('app.nav.'.length), v]));
       const found = Object.entries(strings)
         .filter(([key]) => !SENTENCE_CASE_EXEMPT_KEYS.includes(key))
-        .flatMap(([key, value]) => sentenceCaseViolations(value, SENTENCE_CASE_LOCALE_ALLOWED[code] ?? []).map(word => `${key}: ${value} -> ${word}`));
+        .flatMap(([key, value]) => sentenceCaseViolations(withoutPageNames(key, value, en[key] ?? '', nav), SENTENCE_CASE_LOCALE_ALLOWED[code] ?? []).map(word => `${key}: ${value} -> ${word}`));
       expect(found).toEqual([]);
+    });
+  }
+  it('the name checker fails a fixed name written with another casing, and ignores code and URLs', () => {
+    for (const bad of ['Claude code', 'Claude desktop', 'ChatGPT plus', 'Library/Application support']) expect(miscasedNames(bad), bad).not.toEqual([]);
+    expect(miscasedNames('Claude Code, routerly service configure, <code>claude desktop</code>, https://api.anthropic.com, claude-desktop')).toEqual([]);
+  });
+  for (const file of readdirSync(join(__dirname, 'locales')).filter(f => f.endsWith('.json'))) {
+    it(`${file}: product names keep their casing`, () => {
+      const strings = flattenStrings(JSON.parse(readFileSync(join(__dirname, 'locales', file), 'utf-8')));
+      expect(Object.entries(strings).flatMap(([key, value]) => miscasedNames(value).map(name => `${key}: ${name}`))).toEqual([]);
     });
   }
   it('the exempt keys exist in English, so a removed key does not leave an exemption behind', () => {

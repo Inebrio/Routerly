@@ -490,7 +490,7 @@
     "mcpClientGuide": {
       "clientAriaLabel": "MCP क्लाइंट",
       "hints": {
-        "claudeCode": "कहीं भी एक बार चलाएं। Claude code सर्वर को <code>~/.claude.json</code> में संग्रहीत करता है।",
+        "claudeCode": "कहीं भी एक बार चलाएं। Claude Code सर्वर को <code>~/.claude.json</code> में संग्रहीत करता है।",
         "claudeDesktop": "इसे <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> में डालें (Windows पर, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), फिर ऐप को पुनरारंभ करें। यह CLI को पुन: उत्पन्न करता है, इसलिए <code>routerly</code> आपके PATH पर होना चाहिए।",
         "codex": "इसे <code>~/.codex/config.toml</code> में डालें। Codex पर्यावरण से टोकन पढ़ता है, इसलिए इसे शेल में निर्यात करें जहां आप Codex शुरू करते हैं।",
         "opencode": "इसे <code>~/.config/opencode/opencode.json</code> में डालें।",
@@ -1153,7 +1153,7 @@
         },
         "teams": {
           "label": "Microsoft Teams",
-          "description": "Teams आने वाले webhook"
+          "description": "Teams आने वाले Webhook"
         },
         "pagerduty": {
           "label": "PagerDuty",
@@ -2633,7 +2633,7 @@
       "import": {
         "importTitle": "Import into {{label}}",
         "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to connections",
+        "backToConnections": "Back to Connections",
         "selected": "{{count}} selected",
         "importSelected": "Import selected",
         "clearSelection": "Clear",
@@ -4244,7 +4244,7 @@
       "inherited": "कनेक्शन से विरासत में मिला: {{value}}",
       "inheritedNone": "कनेक्शन पर घोषित नहीं (अज्ञात)",
       "ownHint": "यहाँ मान घोषित करना इस मॉडल के लिए कनेक्शन को ओवरराइड करता है।",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -4339,7 +4339,7 @@
     "effects": {
       "title": "Effect on routers",
       "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's routing tab.",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",

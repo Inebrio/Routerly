@@ -490,7 +490,7 @@
     "mcpClientGuide": {
       "clientAriaLabel": "MCP ক্লায়েন্ট",
       "hints": {
-        "claudeCode": "যেকোনো জায়গায় একবার চালান। Claude code <code>~/.claude.json</code> এ সার্ভার সংরক্ষণ করে।",
+        "claudeCode": "যেকোনো জায়গায় একবার চালান। Claude Code <code>~/.claude.json</code> এ সার্ভার সংরক্ষণ করে।",
         "claudeDesktop": "<code>~/Library/Application Support/Claude/claude_desktop_config.json</code> এ রাখুন (Windows-এ, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), তারপর অ্যাপ পুনরায় চালু করুন। এটি CLI স্পন্ন করে, তাই <code>routerly</code> আপনার PATH-এ থাকতে হবে।",
         "codex": "<code>~/.codex/config.toml</code> এ রাখুন। Codex পরিবেশ থেকে টোকেন পড়ে, তাই এটি যে শেলে Codex শুরু করেন তাতে রপ্তানি করুন।",
         "opencode": "<code>~/.config/opencode/opencode.json</code> এ রাখুন।",
@@ -1153,7 +1153,7 @@
         },
         "teams": {
           "label": "Microsoft Teams",
-          "description": "Teams আসন্ন webhook"
+          "description": "Teams আসন্ন Webhook"
         },
         "pagerduty": {
           "label": "PagerDuty",
@@ -2633,7 +2633,7 @@
       "import": {
         "importTitle": "Import into {{label}}",
         "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to connections",
+        "backToConnections": "Back to Connections",
         "selected": "{{count}} selected",
         "importSelected": "Import selected",
         "clearSelection": "Clear",
@@ -4244,7 +4244,7 @@
       "inherited": "সংযোগ থেকে উত্তরাধিকারসূত্রে পাওয়া: {{value}}",
       "inheritedNone": "সংযোগে ঘোষণা করা হয়নি (অজানা)",
       "ownHint": "এখানে একটি মান ঘোষণা করলে এই মডেলের জন্য সংযোগ ওভাররাইড হয়।",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -4339,7 +4339,7 @@
     "effects": {
       "title": "Effect on routers",
       "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's routing tab.",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
@@ -4583,7 +4583,7 @@
       "back": "গেটওয়ে-এ ফিরে যান",
       "newTitle": "গোপন যোগ করুন",
       "newSubtitle": "গেটওয়ে \"{{name}}\"-এর একটি MCP ক্লায়েন্টের জন্য একটি পরিচয়পত্র।",
-      "namePlaceholder": "যেমন: Anna-এর Claude desktop",
+      "namePlaceholder": "যেমন: Anna-এর Claude Desktop",
       "nameHint": "এটি কল লগে ক্লায়েন্টকে নাম দেয়। অনন্য হওয়া বাধ্যতামূলক নয়।",
       "expiryHint": "কখনই মেয়াদ শেষ না হওয়া গোপনের জন্য ফাঁকা রাখুন।",
       "narrow": "এই গোপনটিকে কিছু টুলে সীমাবদ্ধ করুন",

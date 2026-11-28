@@ -35,7 +35,7 @@
       "mcp": "MCP átjáró"
     },
     "banner": {
-      "permissionWarning": "Néhány konfigurációs fájlnak megengedő hozzáférése van ({{files}}). Az indítás és a kérések még mindig működnek. Javítsa ki a beállítások → Biztonság menüből, vagy amikor kényelmes, a gazda fájlrendszeréből.",
+      "permissionWarning": "Néhány konfigurációs fájlnak megengedő hozzáférése van ({{files}}). Az indítás és a kérések még mindig működnek. Javítsa ki a Beállítások → Biztonság menüből, vagy amikor kényelmes, a gazda fájlrendszeréből.",
       "permissionBlocked": "Néhány adat átmenetileg nem elérhető. Az adminisztrátort értesítettük.",
       "dismiss": "Elutasítás",
       "updateAvailable": "Routerly v{{latest}} elérhető. Az Ön verziója: v{{current}}.",
@@ -490,7 +490,7 @@
     "mcpClientGuide": {
       "clientAriaLabel": "MCP kliens",
       "hints": {
-        "claudeCode": "Futtassa ezt egyszer, bárhol. A Claude code a szervert a <code>~/.claude.json</code> fájlban tárolja.",
+        "claudeCode": "Futtassa ezt egyszer, bárhol. A Claude Code a szervert a <code>~/.claude.json</code> fájlban tárolja.",
         "claudeDesktop": "Helyezze ezt a <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> fájlba (Windows-on: <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), majd indítsa újra az alkalmazást. A CLI-t indítja, így a <code>routerly</code> debe an PATH-n van.",
         "codex": "Helyezze ezt a <code>~/.codex/config.toml</code> fájlba. A Codex beolvassa a tokent a környezetből, így exportálja azt a shell-ben, ahonnan elindítja a Codex-et.",
         "opencode": "Helyezze ezt a <code>~/.config/opencode/opencode.json</code> fájlba.",
@@ -695,7 +695,7 @@
       "decisionModels": "Döntési modell és tartalékok",
       "minConfidence": "Minimális bizonyosság",
       "minConfidenceHint": "A döntési modell ennél kisebb átlagos bizonyossága esetén az alapértelmezett algoritmus rangsorolja a jelölteket. Alapértelmezés: {{value}}%.",
-      "noDecisionModel": "Nincs elérhető döntési modell. Hozz létre egyet a modellek oldalon."
+      "noDecisionModel": "Nincs elérhető döntési modell. Hozz létre egyet a Modellek oldalon."
     },
     "clear": "Törlés",
     "sortable": {
@@ -713,7 +713,7 @@
       "periodDescDate": "Más időszakokban voltak kérések; a legutóbbi {{date}}-kor volt",
       "periodDescGeneric": "Válassz szélesebb időszakot, hogy lásd a korábbi kéréseket",
       "showAll": "Mutasd az egész időszakot",
-      "openUsage": "Nyisd meg a usage-t",
+      "openUsage": "Nyisd meg a Usage-t",
       "sendTest": "Küldj tesztkérést",
       "connectClient": "Csatlakoztass egy klienst",
       "needsPermission": "Nincs jogosultságod ehhez a lépéshez — kérj engedélyt egy adminisztrátortól"
@@ -731,17 +731,17 @@
         "wrong_kind": "Nem megfelelő típus"
       },
       "hint": {
-        "disabled": "Ez a modell le van tiltva, és nem kap forgalmat. Engedélyezze újra a modellek között, vagy válasszon másikat.",
-        "new": "Ez a modell még nincs engedélyezve, és nem kap forgalmat. Engedélyezze a modellek között, vagy válasszon másikat.",
+        "disabled": "Ez a modell le van tiltva, és nem kap forgalmat. Engedélyezze újra a Modellek között, vagy válasszon másikat.",
+        "new": "Ez a modell még nincs engedélyezve, és nem kap forgalmat. Engedélyezze a Modellek között, vagy válasszon másikat.",
         "unavailable": "A szolgáltató most nem kínálja ezt a modellt, ezért nem kap forgalmat. Válasszon másikat.",
-        "connection_disabled": "A kapcsolata le van tiltva, ezért nem kap forgalmat. Engedélyezze újra a kapcsolatok között, vagy válasszon másikat.",
+        "connection_disabled": "A kapcsolata le van tiltva, ezért nem kap forgalmat. Engedélyezze újra a Kapcsolatok között, vagy válasszon másikat.",
         "orphan": "A kapcsolata már nem létezik, ezért nem kap forgalmat. Válasszon másikat.",
         "missing": "Ez a modell már nem létezik. Válasszon másikat.",
         "wrong_kind": "Ez a modelltípus nem illik ehhez a funkcióhoz. Válasszon másikat."
       },
       "openModels": "Modellek megnyitása",
       "openConnections": "Kapcsolatok megnyitása",
-      "none": "Nincs választható modell: engedélyezzen egyet a modellek között.",
+      "none": "Nincs választható modell: engedélyezzen egyet a Modellek között.",
       "loadError": "A modelleket nem sikerült betölteni. Töltse újra az oldalt."
     },
     "headerRows": {
@@ -1153,7 +1153,7 @@
         },
         "teams": {
           "label": "Microsoft Teams",
-          "description": "Teams Bejövő webhook"
+          "description": "Teams Bejövő Webhook"
         },
         "pagerduty": {
           "label": "PagerDuty",
@@ -1711,7 +1711,7 @@
       },
       "sessionMaxHours": "Munkamenet hossza (óra)",
       "sessionMaxHoursHint": "Az identitásszolgáltatónál történt bejelentkezés után ennyi órával a felhasználóknak újra be kell jelentkezniük ott. A szolgáltatónál végzett csoportmódosítások és eltávolítások ekkor lépnek életbe (a már megnyitott munkamenet legfeljebb egy órával tovább tarthat). 1 és 720 között.",
-      "publicUrlWarning": "A redirect URI localhostot használ, de Ön nem ezen a gépen van. Először állítsa be a public URL-t a beállítások › Általános oldalon (CLI: routerly service configure --public-url), majd regisztrálja az itt látható redirect URI-t az identitásszolgáltatónál."
+      "publicUrlWarning": "A redirect URI localhostot használ, de Ön nem ezen a gépen van. Először állítsa be a public URL-t a Beállítások › Általános oldalon (CLI: routerly service configure --public-url), majd regisztrálja az itt látható redirect URI-t az identitásszolgáltatónál."
     }
   },
   "routers": {
@@ -1757,7 +1757,7 @@
         "rewrite": "Rewrite",
         "callConfig": "Hívás konfiguráció"
       },
-      "backToRouters": "Vissza az útválasztókhoz",
+      "backToRouters": "Vissza az Útválasztókhoz",
       "backToRoutersTitle": "Vissza az útválasztókhoz",
       "newRouter": "Új útválasztó",
       "newKind": "Új {{kind}}",
@@ -1880,7 +1880,7 @@
         "anthropicSdk": "Anthropic SDK",
         "anthropicBaseUrlHint": "Alapvető URL <code>{{baseUrl}}</code>, az <code>/v1</code> nélkül: az SDK hozzáadja azt.",
         "curl": "curl",
-        "curlHint": "Ellenőrizze a vezetékeket telepítés nélkül, majd keresse meg a hívásat az <usageLink>használat</usageLink> oldalon.",
+        "curlHint": "Ellenőrizze a vezetékeket telepítés nélkül, majd keresse meg a hívásat az <usageLink>Használat</usageLink> oldalon.",
         "passthrough": {
           "heading": "Csatlakozás módja",
           "intro": "A passthrough minden kérést módosítás nélkül továbbít — használja <strong>saját</strong> upstream szolgáltatói kulcsát az API kulcsként, soha ne Routerly tokent. A Routerly nem tárol vagy ad ki hitelesítési adatot erre az útválasztóra; bármi, amit az ügyfél küld, közvetlenül a szolgáltatóhoz megy.",
@@ -1949,7 +1949,7 @@
         "assignProfileFailed": "Nem sikerült az útválasztási profil hozzárendelése",
         "duplicateTargets": "Célmodellek nem tartalmazhatnak duplikátumokat.",
         "saveFailed": "Hiba az útválasztó útválasztásának mentésénél",
-        "noProfileAvailable": "Nincsenek elérhető útválasztási profilok. Hozzon létre egyet a profilok oldalon."
+        "noProfileAvailable": "Nincsenek elérhető útválasztási Profilok. Hozzon létre egyet a Profilok oldalon."
       },
       "form": {
         "routing": "Útválasztás",
@@ -1958,7 +1958,7 @@
         "customMode": "Egyéni",
         "routingProfile": "Útválasztási profil",
         "builtinSuffix": "(beépített)",
-        "profileHint": "A szabályzatok a profilból jönnek, és követik az módosításait. Szerkeszd őket a profilok oldalon, vagy váltson egyéni-re, hogy elkezdj egy másolattal.",
+        "profileHint": "A szabályzatok a profilból jönnek, és követik az módosításait. Szerkeszd őket a Profilok oldalon, vagy váltson egyéni-re, hogy elkezdj egy másolattal.",
         "saved": "Mentve!",
         "saveRoutingConfiguration": "Útválasztási konfiguráció mentése"
       },
@@ -2020,7 +2020,7 @@
       "profileSelect": {
         "ariaLabel": "Optimalizáló profil",
         "builtinLabel": "{{label}} (beépített)",
-        "hint": "A lépések a profilból jönnek, és követik az módosításait. Szerkeszd őket a profilok oldalon, vagy váltson egyéni-re, hogy elkezdj egy másolattal.",
+        "hint": "A lépések a profilból jönnek, és követik az módosításait. Szerkeszd őket a Profilok oldalon, vagy váltson egyéni-re, hogy elkezdj egy másolattal.",
         "disabledSuffix": "(letiltva)",
         "thresholdSuffix": ", küszöb {{threshold}}",
         "none": "Nincs profil",
@@ -2068,7 +2068,7 @@
         "assignFailed": "Nem sikerült az optimalizáló profil hozzárendelése",
         "saveFailed": "Hiba az optimalizálók mentésénél",
         "previewFailed": "Hiba az előnézet futtatásánál",
-        "noProfileAvailable": "Nincsenek elérhető optimalizáló profilok. Hozzon létre egyet a profilok oldalon."
+        "noProfileAvailable": "Nincsenek elérhető optimalizáló Profilok. Hozzon létre egyet a Profilok oldalon."
       },
       "enable": "Optimalizálók engedélyezése",
       "offHint": "Ki: egyetlen optimalizáló sem fut, a kérések változatlanul mennek el. A mentett profil és lépések megmaradnak; kapcsolja be, hogy újra használja őket."
@@ -2226,7 +2226,7 @@
       "profileSelect": {
         "ariaLabel": "Biztonsági profil",
         "builtinLabel": "{{label}} (beépített)",
-        "hint": "Az őrtornyok és PII szabályzatok a profilból jönnek, és követik az módosításait. Szerkeszd őket a profilok oldalon, vagy váltson egyéni-re, hogy elkezdj egy másolattal.",
+        "hint": "Az őrtornyok és PII szabályzatok a profilból jönnek, és követik az módosításait. Szerkeszd őket a Profilok oldalon, vagy váltson egyéni-re, hogy elkezdj egy másolattal.",
         "blockingSuffix": ", letiltás",
         "disabledSuffix": ", letiltva",
         "piiRedaction": "PII kitakarítás ({{target}})",
@@ -2244,7 +2244,7 @@
       "errors": {
         "assignFailed": "Nem sikerült a biztonsági profil hozzárendelése",
         "saveFailed": "Hiba a biztonsági beállítások mentésénél",
-        "noProfileAvailable": "Nincsenek elérhető biztonsági profilok. Hozzon létre egyet a profilok oldalon."
+        "noProfileAvailable": "Nincsenek elérhető biztonsági Profilok. Hozzon létre egyet a Profilok oldalon."
       },
       "enable": "Biztonság bekapcsolása",
       "offHint": "Ki: nem fut guardrail- vagy PII-ellenőrzés, a kérések változtatás nélkül mennek tovább. A mentett szabályok, PII-szabályzatok és profil megmaradnak; kapcsold be a biztonságot, hogy újra fussanak.",
@@ -2459,7 +2459,7 @@
       }
     },
     "form": {
-      "backToConnections": "Vissza a kapcsolatokhoz",
+      "backToConnections": "Vissza a Kapcsolatokhoz",
       "editTitle": "Kapcsolat szerkesztése",
       "addTitle": "Kapcsolat hozzáadása",
       "createNoPermission": "A szerepköröd nem hozhat létre kapcsolatokat (connections:manage szükséges).",
@@ -2572,7 +2572,7 @@
   },
   "models": {
     "discovery": {
-      "backToModels": "Vissza a modellekhez",
+      "backToModels": "Vissza a Modellekhez",
       "title": "Modell felfedezés",
       "subtitle": "Böngésszen az elérhető modelleket és adja hozzá az útválasztási konfigurációhoz",
       "count": "{{count}} modellek",
@@ -2633,7 +2633,7 @@
       "import": {
         "importTitle": "Import into {{label}}",
         "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to connections",
+        "backToConnections": "Back to Connections",
         "selected": "{{count}} selected",
         "importSelected": "Import selected",
         "clearSelection": "Clear",
@@ -2657,7 +2657,7 @@
       }
     },
     "form": {
-      "backToModels": "Vissza a modellekhez",
+      "backToModels": "Vissza a Modellekhez",
       "title": {
         "add": "Modell hozzáadása",
         "edit": "Modell szerkesztése",
@@ -2717,7 +2717,7 @@
         "custom": "Egyéni",
         "connection": "Kapcsolat",
         "selectPlaceholder": "– egy kapcsolat kiválasztása –",
-        "noneAvailable": "Nincsenek előkonfigurálva kapcsolatok az szolgáltatóhoz. Váltson egyéni-re, vagy hozzon létre egyet a kapcsolatok oldalon.",
+        "noneAvailable": "Nincsenek előkonfigurálva Kapcsolatok az szolgáltatóhoz. Váltson egyéni-re, vagy hozzon létre egyet a Kapcsolatok oldalon.",
         "editHint": "Az kapcsolat szerkesztésénél később az hozzá kötött minden modell frissül."
       },
       "capabilities": {
@@ -3229,7 +3229,7 @@
     },
     "connectCard": {
       "title": "Kliens csatlakoztatása",
-      "desc": "Mutasson Claude code, Codex, Cursor és {{count}} több az ez az átjáró."
+      "desc": "Mutasson Claude Code, Codex, Cursor és {{count}} több az ez az átjáró."
     },
     "empty": {
       "title": "A Routerly még nem kezelt egyetlen kérést sem",
@@ -3694,11 +3694,11 @@
         },
         "routing": {
           "q": "Hogyan működik az modell útválasztás?",
-          "a": "Minden útválasztó rendelkezik az útválasztási szabályzattal az meghatározza, mely modell kapjon egy kérést. Az szabályzatok közé tartozik az körforgás, legalacsonyabb költség, leggyorsabb válasz, tartalék láncok, és további. Konfigurálhatja ezek az útválasztó alatt az útválasztók → Útválasztás."
+          "a": "Minden útválasztó rendelkezik az útválasztási szabályzattal az meghatározza, mely modell kapjon egy kérést. Az szabályzatok közé tartozik az körforgás, legalacsonyabb költség, leggyorsabb válasz, tartalék láncok, és további. Konfigurálhatja ezek az útválasztó alatt az Útválasztók → Útválasztás."
         },
         "addModel": {
           "q": "Hogyan adok hozzá egy új AI modellt?",
-          "a": "Menjen az modellek → Modell hozzáadása. Hozzáadhat bármely OpenAI-kompatibilis szolgáltatót (Ollama, LM Studio, egyéni végpontok) vagy az natív Anthropic végpontot. Töltse ki az alapvető URL, az API kulcs és az modell azonosítóját – az Routerly az többit kezeli."
+          "a": "Menjen az Modellek → Modell hozzáadása. Hozzáadhat bármely OpenAI-kompatibilis szolgáltatót (Ollama, LM Studio, egyéni végpontok) vagy az natív Anthropic végpontot. Töltse ki az alapvető URL, az API kulcs és az modell azonosítóját – az Routerly az többit kezeli."
         },
         "dataStored": {
           "q": "Van az adatok tárolódik? Az kérések naplózódnak?",
@@ -3765,7 +3765,7 @@
       "loadFailed": "Az felhasználó betöltése sikertelen",
       "saveFailed": "A mentés sikertelen"
     },
-    "ssoManaged": "Ezt a fiókot az egyszeri bejelentkezés kezeli. Az e-mail-cím, a szerepkör és a routerek minden bejelentkezéskor követik az identitásszolgáltató csoportjait; a csoport-hozzárendelést a beállítások › Biztonság oldalon módosíthatja.",
+    "ssoManaged": "Ezt a fiókot az egyszeri bejelentkezés kezeli. Az e-mail-cím, a szerepkör és a routerek minden bejelentkezéskor követik az identitásszolgáltató csoportjait; a csoport-hozzárendelést a Beállítások › Biztonság oldalon módosíthatja.",
     "suspended": "Ez a fiók fel van függesztve: az utolsó egyszeri bejelentkezést elutasították, mert a csoportjai egyetlen szerepkörrel sem egyeznek. A megjelenített szerepkör és routerek az utolsó ismertek. A következő sikeres egyszeri bejelentkezés után újra működik."
   },
   "roles": {
@@ -3886,7 +3886,7 @@
       "security-complete": "Teljes védelem"
     },
     "form": {
-      "backToProfiles": "Vissza az profilokhoz",
+      "backToProfiles": "Vissza az Profilokhoz",
       "newProfileTitle": {
         "routing": "Új útválasztás-profil létrehozása",
         "optimizer": "Új optimalizáló-profil létrehozása",
@@ -3973,7 +3973,7 @@
       "replaceToken": "Csere",
       "withRouterToken": "az az útválasztó token:",
       "createOne": "hozzon létre egyet",
-      "onRoutersPage": "az útválasztók oldalon.",
+      "onRoutersPage": "az Útválasztók oldalon.",
       "modelLabel": "Modell:",
       "modelHint": "átadja az választást az Routerly-nek, bármely modell azonosítója az",
       "modelsLink": "Modellek",
@@ -4021,7 +4021,7 @@
       "apiKeyDescription": "Az útválasztó token, az elküldve",
       "or": "vagy",
       "createOne": "Hozzon létre egyet",
-      "onRoutersPage": "az útválasztók oldalon.",
+      "onRoutersPage": "az Útválasztók oldalon.",
       "modelDescription": "az lehetővé teszi az Routerly válasszon. Bármely modell azonosítója az",
       "modelsLink": "Modellek",
       "worksToo": "oldal működik is."
@@ -4135,7 +4135,7 @@
       "tools": "eszközökkel",
       "invalid": "Adjon meg tokenek számát, 0 vagy nagyobb.",
       "result": "A {{tokens}} tokenes kérés a {{tier}} szintbe tartozik. Hívása a következő paraméterekkel történik:",
-      "mechanicalOnly": "Az előnézet csak a tokenküszöböket használja: a modell-alapú irányelvek (mindkét módban) a valós kérést olvassák és itt nem szimuláljuk őket. Próbálja ki őket a tesztkörnyezetben és ellenőrizze a használatban.",
+      "mechanicalOnly": "Az előnézet csak a tokenküszöböket használja: a modell-alapú irányelvek (mindkét módban) a valós kérést olvassák és itt nem szimuláljuk őket. Próbálja ki őket a Tesztkörnyezetben és ellenőrizze a Használatban.",
       "outputTokens": "A példakérés által kért kimeneti tokenek",
       "outputTokensPlaceholder": "opcionális",
       "outputTokensUnit": "kért kimeneti tokenek"
@@ -4145,8 +4145,8 @@
       "values_single_cap": "{{policy}} fejlett módban van, de a kimeneti korlát kezdete és vége megegyezik ({{value}}): a modell nem tudja megváltoztatni.",
       "no_policy_enabled": "Nincs engedélyezett szabályzat: a kérés nem módosul."
     },
-    "evidence": "Annak megtekintéséhez, hogy működik, nyissa meg a hívásokat a használatban: a hívás részlete megmutatja a szintet, a forrást (Router vagy profil) és az alkalmazott vagy kihagyott beállításokat, és a nyomkövetési bejegyzés \"router:call-config\" megmutatja, hogyan döntötték el a szintet.",
-    "evidenceLink": "Nyissa meg ennek a routernek a hívásait a használatban",
+    "evidence": "Annak megtekintéséhez, hogy működik, nyissa meg a hívásokat a Használatban: a hívás részlete megmutatja a szintet, a forrást (Router vagy profil) és az alkalmazott vagy kihagyott beállításokat, és a nyomkövetési bejegyzés \"router:call-config\" megmutatja, hogyan döntötték el a szintet.",
+    "evidenceLink": "Nyissa meg ennek a routernek a hívásait a Használatban",
     "policies": {
       "title": "Az összetettséget meghatározó irányelvek",
       "intro": "Az első számít a legtöbbet. Az engedélyezett szabályzatok párhuzamosan futnak.",
@@ -4244,7 +4244,7 @@
       "inherited": "A kapcsolattól örökölt: {{value}}",
       "inheritedNone": "A kapcsolaton nincs megadva (ismeretlen)",
       "ownHint": "Itt megadott érték felülírja a kapcsolatot ennél a modellnél.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -4339,7 +4339,7 @@
     "effects": {
       "title": "Effect on routers",
       "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's routing tab.",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
@@ -4486,7 +4486,7 @@
       "confirmDisconnect": "Leválasztja \"{{name}}\"-t? A gateway kliensek ezután nem hívhatják az eszközeit, amíg valaki újra nem engedélyezi.",
       "notRevoked": "Itt leválasztva, de a szolgáltató nem erősítette meg a visszavonást: távolítsa el a Routerly-t a fiókjából ott is.",
       "connected": "A szerver engedélyezve. Most már felfedezheti az eszközeit.",
-      "publicUrlWarning": "A Routerly nyilvános URL-je a localhostra mutat: bejelentkezés után a böngészője nem tér vissza ide. Állítsa be a nyilvános URL-t a beállításokban.",
+      "publicUrlWarning": "A Routerly nyilvános URL-je a localhostra mutat: bejelentkezés után a böngészője nem tér vissza ide. Állítsa be a nyilvános URL-t a Beállításokban.",
       "clientId": "Kliensazonosító",
       "clientIdHint": "Hagyja üresen: Routerly regisztrálja magát.",
       "clientSecret": "Kliens titok",
@@ -4676,6 +4676,6 @@
     "syncNotVerified": "{{count}} katalógusmodell nincs ellenőrizve, ezért nem lett javasolva."
   },
   "apiErrors": {
-    "model_not_selectable": "Ezek a modellek nem fogadhatnak forgalmat: {{models}}. Engedélyezze őket a modellek oldalon, vagy válasszon másikat."
+    "model_not_selectable": "Ezek a Modellek nem fogadhatnak forgalmat: {{models}}. Engedélyezze őket a Modellek oldalon, vagy válasszon másikat."
   }
 }

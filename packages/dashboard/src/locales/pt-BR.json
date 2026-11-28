@@ -35,11 +35,11 @@
       "mcp": "Gateway MCP"
     },
     "banner": {
-      "permissionWarning": "Alguns arquivos de configuração têm acesso permissivo ({{files}}). Inicialização e solicitações ainda funcionam. Corrija isso em configurações → Segurança, ou do sistema de arquivos do host quando for conveniente.",
+      "permissionWarning": "Alguns arquivos de configuração têm acesso permissivo ({{files}}). Inicialização e solicitações ainda funcionam. Corrija isso em Configurações → Segurança, ou do sistema de arquivos do host quando for conveniente.",
       "permissionBlocked": "Alguns dados estão temporariamente indisponíveis. Um administrador foi notificado.",
       "dismiss": "Descartar",
       "updateAvailable": "Routerly v{{latest}} está disponível. Você está na v{{current}}.",
-      "updateLink": "Atualizar em configurações",
+      "updateLink": "Atualizar em Configurações",
       "mfaRequired": "Autenticação de dois fatores é necessária para esta instância.",
       "mfaLink": "Configure 2FA no seu perfil",
       "mfaSuffix": "para proteger sua conta.",
@@ -695,7 +695,7 @@
       "decisionModels": "Modelo de decisão e reservas",
       "minConfidence": "Confiança mínima",
       "minConfidenceHint": "Abaixo desta confiança média do modelo de decisão, o algoritmo padrão ordena os candidatos. Padrão: {{value}}%.",
-      "noDecisionModel": "Nenhum modelo de decisão disponível. Adicione um em modelos."
+      "noDecisionModel": "Nenhum modelo de decisão disponível. Adicione um em Modelos."
     },
     "clear": "Limpar",
     "sortable": {
@@ -713,7 +713,7 @@
       "periodDescDate": "Houve requisições em outros períodos; a mais recente em {{date}}.",
       "periodDescGeneric": "Tente um período mais amplo para ver requisições anteriores.",
       "showAll": "Mostrar todo o período",
-      "openUsage": "Abrir usage",
+      "openUsage": "Abrir Usage",
       "sendTest": "Enviar requisição de teste",
       "connectClient": "Conectar cliente",
       "needsPermission": "Você não tem permissão para esta etapa: peça a um administrador."
@@ -731,17 +731,17 @@
         "wrong_kind": "Tipo inadequado"
       },
       "hint": {
-        "disabled": "Este modelo está desativado e não recebe tráfego. Reative-o em modelos ou escolha outro.",
-        "new": "Este modelo ainda não está ativado e não recebe tráfego. Ative-o em modelos ou escolha outro.",
+        "disabled": "Este modelo está desativado e não recebe tráfego. Reative-o em Modelos ou escolha outro.",
+        "new": "Este modelo ainda não está ativado e não recebe tráfego. Ative-o em Modelos ou escolha outro.",
         "unavailable": "O provedor não oferece este modelo agora, então ele não recebe tráfego. Escolha outro.",
-        "connection_disabled": "A conexão dele está desativada, então ele não recebe tráfego. Reative-a em conexões ou escolha outro.",
+        "connection_disabled": "A conexão dele está desativada, então ele não recebe tráfego. Reative-a em Conexões ou escolha outro.",
         "orphan": "A conexão dele não existe mais, então ele não recebe tráfego. Escolha outro.",
         "missing": "Este modelo não existe mais. Escolha outro.",
         "wrong_kind": "Este tipo de modelo não serve para esta função. Escolha outro."
       },
       "openModels": "Abrir modelos",
       "openConnections": "Abrir conexões",
-      "none": "Nenhum modelo selecionável: ative um em modelos.",
+      "none": "Nenhum modelo selecionável: ative um em Modelos.",
       "loadError": "Não foi possível carregar os modelos. Recarregue a página."
     },
     "headerRows": {
@@ -1711,7 +1711,7 @@
       },
       "sessionMaxHours": "Duração da sessão (horas)",
       "sessionMaxHoursHint": "Após este número de horas desde o login no provedor de identidade, as pessoas precisam entrar novamente lá. Alterações e remoções de grupos no provedor passam a valer nesse momento (a sessão já aberta pode durar até mais uma hora). De 1 a 720.",
-      "publicUrlWarning": "O URI de redirecionamento usa localhost, mas você não está nesta máquina. Defina primeiro a URL pública em configurações › Geral (CLI: routerly service configure --public-url) e depois registre no provedor de identidade o URI de redirecionamento exibido aqui."
+      "publicUrlWarning": "O URI de redirecionamento usa localhost, mas você não está nesta máquina. Defina primeiro a URL pública em Configurações › Geral (CLI: routerly service configure --public-url) e depois registre no provedor de identidade o URI de redirecionamento exibido aqui."
     }
   },
   "routers": {
@@ -1757,7 +1757,7 @@
         "rewrite": "Rewrite",
         "callConfig": "Configuração da chamada"
       },
-      "backToRouters": "Voltar a roteadores",
+      "backToRouters": "Voltar a Roteadores",
       "backToRoutersTitle": "Voltar a roteadores",
       "newRouter": "Novo roteador",
       "newKind": "Novo {{kind}}",
@@ -1880,7 +1880,7 @@
         "anthropicSdk": "SDK Anthropic",
         "anthropicBaseUrlHint": "URL base <code>{{baseUrl}}</code>, sem o <code>/v1</code>: o SDK adiciona.",
         "curl": "curl",
-        "curlHint": "Verifique a configuração sem instalar nada, depois procure a chamada em <usageLink>uso</usageLink>.",
+        "curlHint": "Verifique a configuração sem instalar nada, depois procure a chamada em <usageLink>Uso</usageLink>.",
         "passthrough": {
           "heading": "Como conectar",
           "intro": "Passthrough encaminha cada solicitação sem modificações — use <strong>sua própria</strong> chave do provedor upstream como a chave da API, nunca um token Routerly. Routerly não armazena nem emite uma credencial para este roteador; tudo o que o cliente envia vai direto para o provedor.",
@@ -1949,7 +1949,7 @@
         "assignProfileFailed": "Falha ao atribuir perfil de roteamento",
         "duplicateTargets": "Modelos de destino não podem conter duplicatas.",
         "saveFailed": "Erro ao salvar roteamento do roteador",
-        "noProfileAvailable": "Nenhum perfil de roteamento disponível. Crie um na página perfis."
+        "noProfileAvailable": "Nenhum perfil de roteamento disponível. Crie um na página Perfis."
       },
       "form": {
         "routing": "Roteamento",
@@ -1958,7 +1958,7 @@
         "customMode": "Personalizado",
         "routingProfile": "Perfil de roteamento",
         "builtinSuffix": "(integrado)",
-        "profileHint": "As políticas vêm do perfil e seguem suas mudanças. Edite-as na página perfis ou alterne para personalizado para começar com uma cópia delas.",
+        "profileHint": "As políticas vêm do perfil e seguem suas mudanças. Edite-as na página Perfis ou alterne para personalizado para começar com uma cópia delas.",
         "saved": "Salvo!",
         "saveRoutingConfiguration": "Salvar configuração de roteamento"
       },
@@ -2020,7 +2020,7 @@
       "profileSelect": {
         "ariaLabel": "Perfil de otimizador",
         "builtinLabel": "{{label}} (integrado)",
-        "hint": "As etapas vêm do perfil e seguem suas mudanças. Edite-as na página perfis ou alterne para personalizado para começar com uma cópia delas.",
+        "hint": "As etapas vêm do perfil e seguem suas mudanças. Edite-as na página Perfis ou alterne para personalizado para começar com uma cópia delas.",
         "disabledSuffix": "(desabilitado)",
         "thresholdSuffix": ", limite {{threshold}}",
         "none": "Nenhum perfil",
@@ -2068,7 +2068,7 @@
         "assignFailed": "Falha ao atribuir perfil de otimizador",
         "saveFailed": "Erro ao salvar otimizadores",
         "previewFailed": "Erro ao executar prévia",
-        "noProfileAvailable": "Nenhum perfil de otimizador disponível. Crie um na página perfis."
+        "noProfileAvailable": "Nenhum perfil de otimizador disponível. Crie um na página Perfis."
       },
       "enable": "Ativar otimizadores",
       "offHint": "Desligados: nenhum otimizador roda e as requisições seguem como estão. O perfil e as etapas salvos são mantidos; ligue de novo para usá-los."
@@ -2226,7 +2226,7 @@
       "profileSelect": {
         "ariaLabel": "Perfil de segurança",
         "builtinLabel": "{{label}} (integrado)",
-        "hint": "Guardrails e políticas de PII vêm do perfil e seguem suas mudanças. Edite-as na página perfis ou alterne para personalizado para começar com uma cópia delas.",
+        "hint": "Guardrails e políticas de PII vêm do perfil e seguem suas mudanças. Edite-as na página Perfis ou alterne para personalizado para começar com uma cópia delas.",
         "blockingSuffix": ", bloqueando",
         "disabledSuffix": ", desabilitado",
         "piiRedaction": "Redação de PII ({{target}})",
@@ -2244,7 +2244,7 @@
       "errors": {
         "assignFailed": "Falha ao atribuir perfil de segurança",
         "saveFailed": "Erro ao salvar configurações de segurança",
-        "noProfileAvailable": "Nenhum perfil de segurança disponível. Crie um na página perfis."
+        "noProfileAvailable": "Nenhum perfil de segurança disponível. Crie um na página Perfis."
       },
       "enable": "Ativar segurança",
       "offHint": "Desligada: nenhuma verificação de guardrail ou PII é executada, as solicitações seguem como estão. As regras, políticas de PII e o perfil salvos são mantidos; ligue a segurança para executá-los novamente.",
@@ -2459,7 +2459,7 @@
       }
     },
     "form": {
-      "backToConnections": "Voltar a conexões",
+      "backToConnections": "Voltar a Conexões",
       "editTitle": "Editar conexão",
       "addTitle": "Adicionar conexão",
       "createNoPermission": "Sua função não pode criar conexões (requer connections:manage).",
@@ -2572,7 +2572,7 @@
   },
   "models": {
     "discovery": {
-      "backToModels": "Voltar a modelos",
+      "backToModels": "Voltar a Modelos",
       "title": "Descoberta de modelos",
       "subtitle": "Procure modelos disponíveis e adicione-os à sua configuração de roteamento",
       "count": "{{count}} modelos",
@@ -2633,7 +2633,7 @@
       "import": {
         "importTitle": "Import into {{label}}",
         "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to connections",
+        "backToConnections": "Back to Connections",
         "selected": "{{count}} selected",
         "importSelected": "Import selected",
         "clearSelection": "Clear",
@@ -2657,7 +2657,7 @@
       }
     },
     "form": {
-      "backToModels": "Voltar a modelos",
+      "backToModels": "Voltar a Modelos",
       "title": {
         "add": "Adicionar modelo",
         "edit": "Editar modelo",
@@ -2717,7 +2717,7 @@
         "custom": "Personalizado",
         "connection": "Conexão",
         "selectPlaceholder": "— selecionar uma conexão —",
-        "noneAvailable": "Nenhuma conexão pré-configurada para este provedor. Alterne para personalizado ou crie uma na página conexões.",
+        "noneAvailable": "Nenhuma conexão pré-configurada para este provedor. Alterne para personalizado ou crie uma na página Conexões.",
         "editHint": "Editar esta conexão posteriormente atualiza cada modelo vinculado a ela."
       },
       "capabilities": {
@@ -3229,7 +3229,7 @@
     },
     "connectCard": {
       "title": "Conectar um cliente",
-      "desc": "Aponte Claude code, Codex, Cursor e {{count}} mais para este gateway."
+      "desc": "Aponte Claude Code, Codex, Cursor e {{count}} mais para este gateway."
     },
     "empty": {
       "title": "Routerly ainda não processou nenhuma requisição",
@@ -3694,11 +3694,11 @@
         },
         "routing": {
           "q": "Como funciona o roteamento de modelo?",
-          "a": "Cada roteador tem uma política de roteamento que decide qual modelo recebe uma solicitação. As políticas incluem round-robin, custo mais baixo, resposta mais rápida, cadeias de fallback e mais. Você as configura por roteador em roteadores → Roteamento."
+          "a": "Cada roteador tem uma política de roteamento que decide qual modelo recebe uma solicitação. As políticas incluem round-robin, custo mais baixo, resposta mais rápida, cadeias de fallback e mais. Você as configura por roteador em Roteadores → Roteamento."
         },
         "addModel": {
           "q": "Como adiciono um novo modelo de IA?",
-          "a": "Vá para modelos → Adicionar modelo. Você pode adicionar qualquer provedor compatível com OpenAI (Ollama, LM Studio, endpoints personalizados) ou um endpoint nativo do Anthropic. Preencha a URL base, chave de API e ID do modelo - Routerly faz o resto."
+          "a": "Vá para Modelos → Adicionar modelo. Você pode adicionar qualquer provedor compatível com OpenAI (Ollama, LM Studio, endpoints personalizados) ou um endpoint nativo do Anthropic. Preencha a URL base, chave de API e ID do modelo - Routerly faz o resto."
         },
         "dataStored": {
           "q": "Meus dados são armazenados? Meus prompts são registrados?",
@@ -3765,7 +3765,7 @@
       "loadFailed": "Falha ao carregar usuário",
       "saveFailed": "Falha ao salvar"
     },
-    "ssoManaged": "Esta conta é gerenciada por login único. E-mail, função e routers seguem os grupos do provedor de identidade a cada login; altere o mapeamento de grupos em configurações › Segurança.",
+    "ssoManaged": "Esta conta é gerenciada por login único. E-mail, função e routers seguem os grupos do provedor de identidade a cada login; altere o mapeamento de grupos em Configurações › Segurança.",
     "suspended": "Esta conta está suspensa: o último login único foi recusado porque seus grupos não correspondem a nenhuma função. A função e os routers exibidos são os últimos conhecidos. A conta volta a funcionar após o próximo login único bem-sucedido."
   },
   "roles": {
@@ -3886,7 +3886,7 @@
       "security-complete": "Proteção completa"
     },
     "form": {
-      "backToProfiles": "Voltar a perfis",
+      "backToProfiles": "Voltar a Perfis",
       "newProfileTitle": {
         "routing": "Novo perfil de roteamento",
         "optimizer": "Novo perfil de otimizador",
@@ -3973,7 +3973,7 @@
       "replaceToken": "Substituir",
       "withRouterToken": "com um token de roteador:",
       "createOne": "criar um",
-      "onRoutersPage": "na página roteadores.",
+      "onRoutersPage": "na página Roteadores.",
       "modelLabel": "Modelo:",
       "modelHint": "entrega a escolha para Routerly, qualquer id de modelo de",
       "modelsLink": "Modelos",
@@ -4021,7 +4021,7 @@
       "apiKeyDescription": "Um token de roteador, enviado como",
       "or": "ou",
       "createOne": "Criar um",
-      "onRoutersPage": "na página roteadores.",
+      "onRoutersPage": "na página Roteadores.",
       "modelDescription": "permite que Routerly escolha. Qualquer id de modelo da página",
       "modelsLink": "Modelos",
       "worksToo": "também funciona."
@@ -4135,7 +4135,7 @@
       "tools": "com ferramentas",
       "invalid": "Insira um número de tokens, 0 ou mais.",
       "result": "Uma requisição de {{tokens}} tokens está no nível {{tier}}. É chamada com:",
-      "mechanicalOnly": "A visualização usa apenas os limites de tokens: as políticas baseadas em modelo (em ambos os modos) leem a requisição real e não são simuladas aqui. Teste‑as no playground e verifique em uso.",
+      "mechanicalOnly": "A visualização usa apenas os limites de tokens: as políticas baseadas em modelo (em ambos os modos) leem a requisição real e não são simuladas aqui. Teste‑as no Playground e verifique em Uso.",
       "outputTokens": "Tokens de saída solicitados pela requisição de exemplo",
       "outputTokensPlaceholder": "opcional",
       "outputTokensUnit": "tokens de saída solicitados"
@@ -4145,8 +4145,8 @@
       "values_single_cap": "{{policy}} está em modo avançado, mas o limite de saída tem o mesmo início e fim ({{value}}): o modelo não pode mudá-lo.",
       "no_policy_enabled": "Nenhuma política ativa: a requisição não é modificada."
     },
-    "evidence": "Para ver que funciona, abra as chamadas em uso: o detalhe da chamada mostra o nível, a fonte (Router ou perfil) e as configurações aplicadas ou ignoradas, e a entrada de rastreio \"router:call-config\" mostra como o nível foi decidido.",
-    "evidenceLink": "Abra as chamadas deste router em uso",
+    "evidence": "Para ver que funciona, abra as chamadas em Uso: o detalhe da chamada mostra o nível, a fonte (Router ou perfil) e as configurações aplicadas ou ignoradas, e a entrada de rastreio \"router:call-config\" mostra como o nível foi decidido.",
+    "evidenceLink": "Abra as chamadas deste router em Uso",
     "policies": {
       "title": "Políticas que decidem a complexidade",
       "intro": "A primeira pesa mais. As políticas ativas rodam em paralelo.",
@@ -4244,7 +4244,7 @@
       "inherited": "Herdado da conexão: {{value}}",
       "inheritedNone": "Não declarado na conexão (desconhecido)",
       "ownHint": "Declarar um valor aqui substitui a conexão para este modelo.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -4339,7 +4339,7 @@
     "effects": {
       "title": "Effect on routers",
       "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's routing tab.",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
@@ -4486,7 +4486,7 @@
       "confirmDisconnect": "Desconectar \"{{name}}\"? Os clientes do gateway não poderão mais chamar as ferramentas dele até que alguém o autorize novamente.",
       "notRevoked": "Desconectado aqui, mas o provedor não confirmou a revogação: remova o Routerly da sua conta lá também.",
       "connected": "O servidor está autorizado. Agora você pode descobrir as ferramentas dele.",
-      "publicUrlWarning": "A URL pública do Routerly aponta para localhost: após fazer login, seu navegador não retornará aqui. Defina a URL pública nas configurações.",
+      "publicUrlWarning": "A URL pública do Routerly aponta para localhost: após fazer login, seu navegador não retornará aqui. Defina a URL pública nas Configurações.",
       "clientId": "Client ID",
       "clientIdHint": "Deixe vazio: o Routerly se registra sozinho.",
       "clientSecret": "Client secret",
@@ -4642,7 +4642,7 @@
           "create": "Crie um grupo e dê a ele um nome; aninhe-o sob um grupo pai para modelar organização > equipe.",
           "assign": "Atribua os roteadores cujas solicitações devem contar para o grupo.",
           "limit": "Defina um ou mais limites (custo, solicitações ou tokens) ao longo de um período ou de uma janela móvel.",
-          "watch": "Observe o gasto aqui e abra <usageLink>uso</usageLink> para ver as solicitações; o rastro de uma solicitação recusada nomeia o grupo que a bloqueou."
+          "watch": "Observe o gasto aqui e abra <usageLink>Uso</usageLink> para ver as solicitações; o rastro de uma solicitação recusada nomeia o grupo que a bloqueou."
         }
       },
       "emptyAction": "Criar o primeiro grupo"
@@ -4676,6 +4676,6 @@
     "syncNotVerified": "{{count}} modelos do catálogo não estão verificados e não foram propostos."
   },
   "apiErrors": {
-    "model_not_selectable": "Estes modelos não podem receber tráfego: {{models}}. Ative-os em modelos ou escolha outros."
+    "model_not_selectable": "Estes Modelos não podem receber tráfego: {{models}}. Ative-os em Modelos ou escolha outros."
   }
 }

@@ -35,11 +35,11 @@
       "mcp": "MCP-gateway"
     },
     "banner": {
-      "permissionWarning": "Vissa konfigurationsfiler har tillåtande åtkomst ({{files}}). Start och förfrågningar fungerar fortfarande. Åtgärda det från inställningar → Säkerhet, eller från värdfilsystemet när det passar.",
+      "permissionWarning": "Vissa konfigurationsfiler har tillåtande åtkomst ({{files}}). Start och förfrågningar fungerar fortfarande. Åtgärda det från Inställningar → Säkerhet, eller från värdfilsystemet när det passar.",
       "permissionBlocked": "Viss data är tillfälligt otillgänglig. En administratör har underrättats.",
       "dismiss": "Stäng",
       "updateAvailable": "Routerly v{{latest}} är tillgänglig. Du är på v{{current}}.",
-      "updateLink": "Uppdatera i inställningar",
+      "updateLink": "Uppdatera i Inställningar",
       "mfaRequired": "Tvåfaktorsautentisering krävs för denna instans.",
       "mfaLink": "Konfigurera 2FA i din profil",
       "mfaSuffix": "för att säkra ditt konto.",
@@ -695,7 +695,7 @@
       "decisionModels": "Beslutsmodell och reserver",
       "minConfidence": "Lägsta säkerhet",
       "minConfidenceHint": "Under beslutsmodellens genomsnittliga säkerhet rangordnar standardalgoritmen kandidaterna. Standard: {{value}} %.",
-      "noDecisionModel": "Ingen beslutsmodell tillgänglig. Lägg till en under modeller."
+      "noDecisionModel": "Ingen beslutsmodell tillgänglig. Lägg till en under Modeller."
     },
     "clear": "Rensa",
     "sortable": {
@@ -713,7 +713,7 @@
       "periodDescDate": "Det fanns förfrågningar i andra perioder; den senaste på {{date}}.",
       "periodDescGeneric": "Välj en längre period för att se tidigare förfrågningar.",
       "showAll": "Visa hela tiden",
-      "openUsage": "Öppna usage",
+      "openUsage": "Öppna Usage",
       "sendTest": "Skicka ett testanrop",
       "connectClient": "Anslut en klient",
       "needsPermission": "Du har inte behörighet för det här steget: be en administratör."
@@ -731,17 +731,17 @@
         "wrong_kind": "Fel typ"
       },
       "hint": {
-        "disabled": "Den här modellen är inaktiverad och får ingen trafik. Aktivera den igen under modeller eller välj en annan.",
-        "new": "Den här modellen är inte aktiverad ännu och får ingen trafik. Aktivera den under modeller eller välj en annan.",
+        "disabled": "Den här modellen är inaktiverad och får ingen trafik. Aktivera den igen under Modeller eller välj en annan.",
+        "new": "Den här modellen är inte aktiverad ännu och får ingen trafik. Aktivera den under Modeller eller välj en annan.",
         "unavailable": "Leverantören erbjuder inte modellen just nu, så den får ingen trafik. Välj en annan.",
-        "connection_disabled": "Anslutningen är inaktiverad, så modellen får ingen trafik. Aktivera den igen under anslutningar eller välj en annan.",
+        "connection_disabled": "Anslutningen är inaktiverad, så modellen får ingen trafik. Aktivera den igen under Anslutningar eller välj en annan.",
         "orphan": "Anslutningen finns inte längre, så modellen får ingen trafik. Välj en annan.",
         "missing": "Den här modellen finns inte längre. Välj en annan.",
         "wrong_kind": "Den här modelltypen passar inte funktionen. Välj en annan."
       },
       "openModels": "Öppna modeller",
       "openConnections": "Öppna anslutningar",
-      "none": "Ingen modell kan väljas: aktivera en under modeller.",
+      "none": "Ingen modell kan väljas: aktivera en under Modeller.",
       "loadError": "Modellerna kunde inte läsas in. Ladda om sidan."
     },
     "headerRows": {
@@ -1711,7 +1711,7 @@
       },
       "sessionMaxHours": "Sessionslängd (timmar)",
       "sessionMaxHoursHint": "Efter så många timmar från inloggningen hos identitetsleverantören måste användare logga in där igen. Gruppändringar och borttagningar hos leverantören träder då i kraft (den redan öppna sessionen kan vara upp till en timme till). Från 1 till 720.",
-      "publicUrlWarning": "Redirect-URI:n använder localhost, men du sitter inte på den här datorn. Ange först den publika URL:en i inställningar › Allmänt (CLI: routerly service configure --public-url) och registrera sedan redirect-URI:n som visas här hos identitetsleverantören."
+      "publicUrlWarning": "Redirect-URI:n använder localhost, men du sitter inte på den här datorn. Ange först den publika URL:en i Inställningar › Allmänt (CLI: routerly service configure --public-url) och registrera sedan redirect-URI:n som visas här hos identitetsleverantören."
     }
   },
   "routers": {
@@ -1880,7 +1880,7 @@
         "anthropicSdk": "Anthropic SDK",
         "anthropicBaseUrlHint": "Bas-URL <code>{{baseUrl}}</code>, utan <code>/v1</code>: SDK lägger till den.",
         "curl": "curl",
-        "curlHint": "Kontrollera ledningen utan att installera något, titta sedan efter samtalet i <usageLink>användning</usageLink>.",
+        "curlHint": "Kontrollera ledningen utan att installera något, titta sedan efter samtalet i <usageLink>Användning</usageLink>.",
         "passthrough": {
           "heading": "Hur man ansluter",
           "intro": "Passthrough skickar vidare varje begäran oförändrad — använd <strong>din egen</strong> upstream-leverantörnyckel som API-nyckel, aldrig en Routerly-token. Routerly lagrar eller utfärdar ingen autentiseringsuppgift för denna router; vad klienten skickar går direkt till leverantören.",
@@ -2633,7 +2633,7 @@
       "import": {
         "importTitle": "Import into {{label}}",
         "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to connections",
+        "backToConnections": "Back to Connections",
         "selected": "{{count}} selected",
         "importSelected": "Import selected",
         "clearSelection": "Clear",
@@ -2717,7 +2717,7 @@
         "custom": "Anpassad",
         "connection": "Anslutning",
         "selectPlaceholder": "— välj en anslutning —",
-        "noneAvailable": "Inga förkonfigurerade anslutningar för denna leverantör. Byt till anpassad eller skapa en på anslutningssidan.",
+        "noneAvailable": "Inga förkonfigurerade Anslutningar för denna leverantör. Byt till anpassad eller skapa en på anslutningssidan.",
         "editHint": "Redigering av denna anslutning senare uppdaterar alla modeller bundna till den."
       },
       "capabilities": {
@@ -3229,7 +3229,7 @@
     },
     "connectCard": {
       "title": "Anslut en klient",
-      "desc": "Peka Claude code, Codex, Cursor och {{count}} fler på denna gateway."
+      "desc": "Peka Claude Code, Codex, Cursor och {{count}} fler på denna gateway."
     },
     "empty": {
       "title": "Routerly har inte hanterat några förfrågningar än",
@@ -3694,11 +3694,11 @@
         },
         "routing": {
           "q": "Hur fungerar modellroutningen?",
-          "a": "Varje router har en routningsprincip som avgör vilken modell som mottar en förfrågan. Principerna inkluderar round-robin, lägsta kostnad, snabbaste svar, reservkedjor och mer. Du konfigurerar dem per router under routrar → Routning."
+          "a": "Varje router har en routningsprincip som avgör vilken modell som mottar en förfrågan. Principerna inkluderar round-robin, lägsta kostnad, snabbaste svar, reservkedjor och mer. Du konfigurerar dem per router under Routrar → Routning."
         },
         "addModel": {
           "q": "Hur lägger jag till en ny AI-modell?",
-          "a": "Gå till modeller → Lägg till modell. Du kan lägga till vilken OpenAI-kompatibel leverantör som helst (Ollama, LM Studio, anpassade slutpunkter) eller en inbyggd Anthropic-slutpunkt. Fyll i bas-URL, API-nyckel och modell-ID — Routerly hanterar resten."
+          "a": "Gå till Modeller → Lägg till modell. Du kan lägga till vilken OpenAI-kompatibel leverantör som helst (Ollama, LM Studio, anpassade slutpunkter) eller en inbyggd Anthropic-slutpunkt. Fyll i bas-URL, API-nyckel och modell-ID — Routerly hanterar resten."
         },
         "dataStored": {
           "q": "Lagras mina data? Loggas mina instruktioner?",
@@ -3765,7 +3765,7 @@
       "loadFailed": "Misslyckades att ladda användare",
       "saveFailed": "Misslyckades att spara"
     },
-    "ssoManaged": "Det här kontot hanteras via enkel inloggning. E-post, roll och routrar följer identitetsleverantörens grupper vid varje inloggning; ändra gruppmappningen i inställningar › Säkerhet.",
+    "ssoManaged": "Det här kontot hanteras via enkel inloggning. E-post, roll och routrar följer identitetsleverantörens grupper vid varje inloggning; ändra gruppmappningen i Inställningar › Säkerhet.",
     "suspended": "Det här kontot är spärrat: den senaste inloggningen med enkel inloggning avvisades eftersom dess grupper inte matchar någon roll. Visad roll och routrar är de senast kända. Kontot fungerar igen efter nästa lyckade inloggning med enkel inloggning."
   },
   "roles": {
@@ -4135,7 +4135,7 @@
       "tools": "med verktyg",
       "invalid": "Ange ett antal tokens, 0 eller fler.",
       "result": "En förfrågan på {{tokens}} tokens är nivå {{tier}}. Den anropas med:",
-      "mechanicalOnly": "Förhandsgranskningen använder endast tokentrösklarna: de modellbaserade reglerna (i båda lägena) läser den verkliga förfrågan och simuleras inte här. Testa dem i lekplatsen och kontrollera i användning.",
+      "mechanicalOnly": "Förhandsgranskningen använder endast tokentrösklarna: de modellbaserade reglerna (i båda lägena) läser den verkliga förfrågan och simuleras inte här. Testa dem i Lekplatsen och kontrollera i Användning.",
       "outputTokens": "Begärda outputtokens för exempelbegäran",
       "outputTokensPlaceholder": "valfritt",
       "outputTokensUnit": "begärda outputtokens"
@@ -4145,8 +4145,8 @@
       "values_single_cap": "{{policy}} är i avancerat läge, men utgångsgränsen har samma start och slut ({{value}}): modellen kan inte ändra den.",
       "no_policy_enabled": "Ingen policy är aktiverad: förfrågan ändras inte."
     },
-    "evidence": "För att se att det fungerar, öppna anropen i användning: anropsdetaljen visar nivån, källan (Router eller profil) och vilka inställningar som tillämpades eller hoppades över, och spårposten \"router:call-config\" visar hur nivån bestämdes.",
-    "evidenceLink": "Öppna denna routers anrop i användning",
+    "evidence": "För att se att det fungerar, öppna anropen i Användning: anropsdetaljen visar nivån, källan (Router eller profil) och vilka inställningar som tillämpades eller hoppades över, och spårposten \"router:call-config\" visar hur nivån bestämdes.",
+    "evidenceLink": "Öppna denna routers anrop i Användning",
     "policies": {
       "title": "Regler som avgör komplexiteten",
       "intro": "Den första väger tyngst. Aktiverade policyer körs parallellt.",
@@ -4244,7 +4244,7 @@
       "inherited": "Ärvd från anslutningen: {{value}}",
       "inheritedNone": "Ej angiven på anslutningen (okänd)",
       "ownHint": "Att ange ett värde här åsidosätter anslutningen för denna modell.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -4339,7 +4339,7 @@
     "effects": {
       "title": "Effect on routers",
       "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's routing tab.",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
@@ -4486,7 +4486,7 @@
       "confirmDisconnect": "Koppla från \"{{name}}\"? Gatewayklienter kan inte längre anropa dess verktyg förrän någon auktoriserar den igen.",
       "notRevoked": "Frånkopplad här, men leverantören bekräftade inte återkallelsen: ta bort Routerly från ditt konto där också.",
       "connected": "Servern är auktoriserad. Du kan nu upptäcka dess verktyg.",
-      "publicUrlWarning": "Routerlys publika URL pekar på localhost: efter inloggningen kommer din webbläsare inte tillbaka hit. Ange den publika URL:en i inställningar.",
+      "publicUrlWarning": "Routerlys publika URL pekar på localhost: efter inloggningen kommer din webbläsare inte tillbaka hit. Ange den publika URL:en i Inställningar.",
       "clientId": "Client ID",
       "clientIdHint": "Lämna tomt: Routerly registrerar sig själv.",
       "clientSecret": "Client secret",
@@ -4642,7 +4642,7 @@
           "create": "Skapa en grupp och ge den ett namn; placera den under en överordnad grupp för att modellera organisation > team.",
           "assign": "Tilldela de routrar vars begäranden ska räknas mot gruppen.",
           "limit": "Ställ in en eller flera begränsningar (kostnad, förfrågningar eller tokener) över en period eller ett rullande fönster.",
-          "watch": "Se förbrukningen här och öppna <usageLink>användning</usageLink> för att se begärandena; spåret av en nekad begäran anger vilken grupp som blockerade den."
+          "watch": "Se förbrukningen här och öppna <usageLink>Användning</usageLink> för att se begärandena; spåret av en nekad begäran anger vilken grupp som blockerade den."
         }
       },
       "emptyAction": "Skapa den första gruppen"
@@ -4676,6 +4676,6 @@
     "syncNotVerified": "{{count}} katalogmodeller är inte verifierade och föreslogs inte."
   },
   "apiErrors": {
-    "model_not_selectable": "Dessa modeller kan inte ta emot trafik: {{models}}. Aktivera dem under modeller eller välj andra."
+    "model_not_selectable": "Dessa Modeller kan inte ta emot trafik: {{models}}. Aktivera dem under Modeller eller välj andra."
   }
 }

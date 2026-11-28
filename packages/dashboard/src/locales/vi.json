@@ -35,11 +35,11 @@
       "mcp": "Cổng MCP"
     },
     "banner": {
-      "permissionWarning": "Một số tệp cấu hình có quyền truy cập cho phép ({{files}})। Khởi động và yêu cầu vẫn hoạt động. Sửa nó từ cài đặt → Bảo mật, hoặc từ hệ thống tệp máy chủ khi thuận tiện.",
+      "permissionWarning": "Một số tệp cấu hình có quyền truy cập cho phép ({{files}})। Khởi động và yêu cầu vẫn hoạt động. Sửa nó từ Cài đặt → Bảo mật, hoặc từ hệ thống tệp máy chủ khi thuận tiện.",
       "permissionBlocked": "Một số dữ liệu tạm thời không khả dụng. Quản trị viên đã được thông báo.",
       "dismiss": "Bỏ qua",
       "updateAvailable": "Routerly v{{latest}} có sẵn. Bạn đang dùng v{{current}}.",
-      "updateLink": "Cập nhật trong cài đặt",
+      "updateLink": "Cập nhật trong Cài đặt",
       "mfaRequired": "Xác thực hai yếu tố là bắt buộc cho phiên bản này.",
       "mfaLink": "Thiết lập 2FA trong hồ sơ của bạn",
       "mfaSuffix": "để bảo mật tài khoản của bạn.",
@@ -695,7 +695,7 @@
       "decisionModels": "Mô hình quyết định và dự phòng",
       "minConfidence": "Độ tin cậy tối thiểu",
       "minConfidenceHint": "Nếu độ tin cậy trung bình của mô hình quyết định thấp hơn mức này, thuật toán mặc định sẽ xếp hạng các ứng viên. Mặc định: {{value}}%.",
-      "noDecisionModel": "Không có mô hình quyết định nào. Thêm một mô hình trong models."
+      "noDecisionModel": "Không có Mô hình quyết định nào. Thêm một Mô hình trong models."
     },
     "clear": "Xóa",
     "sortable": {
@@ -713,7 +713,7 @@
       "periodDescDate": "Có yêu cầu ở các khoảng thời gian khác; lần gần nhất vào {{date}}.",
       "periodDescGeneric": "Thử chọn khoảng thời gian rộng hơn để xem các yêu cầu trước đó.",
       "showAll": "Tất cả thời gian",
-      "openUsage": "Mở usage",
+      "openUsage": "Mở Usage",
       "sendTest": "Gửi yêu cầu thử",
       "connectClient": "Kết nối client",
       "needsPermission": "Bạn không có quyền cho bước này: hãy hỏi quản trị viên."
@@ -731,17 +731,17 @@
         "wrong_kind": "Loại không phù hợp"
       },
       "hint": {
-        "disabled": "Mô hình này đã bị tắt và không nhận lưu lượng. Bật lại trong mô hình hoặc chọn mô hình khác.",
-        "new": "Mô hình này chưa được bật và không nhận lưu lượng. Bật trong mô hình hoặc chọn mô hình khác.",
+        "disabled": "Mô hình này đã bị tắt và không nhận lưu lượng. Bật lại trong Mô hình hoặc chọn Mô hình khác.",
+        "new": "Mô hình này chưa được bật và không nhận lưu lượng. Bật trong Mô hình hoặc chọn Mô hình khác.",
         "unavailable": "Nhà cung cấp hiện không cung cấp mô hình này nên nó không nhận lưu lượng. Chọn mô hình khác.",
-        "connection_disabled": "Kết nối của nó đã bị tắt nên nó không nhận lưu lượng. Bật lại trong kết nối hoặc chọn mô hình khác.",
+        "connection_disabled": "Kết nối của nó đã bị tắt nên nó không nhận lưu lượng. Bật lại trong Kết nối hoặc chọn mô hình khác.",
         "orphan": "Kết nối của nó không còn tồn tại nên nó không nhận lưu lượng. Chọn mô hình khác.",
         "missing": "Mô hình này không còn tồn tại. Chọn mô hình khác.",
         "wrong_kind": "Loại mô hình này không phù hợp với chức năng. Chọn mô hình khác."
       },
       "openModels": "Mở mô hình",
       "openConnections": "Mở kết nối",
-      "none": "Không có mô hình nào để chọn: bật một mô hình trong mô hình.",
+      "none": "Không có Mô hình nào để chọn: bật một Mô hình trong Mô hình.",
       "loadError": "Không tải được danh sách mô hình. Hãy tải lại trang."
     },
     "headerRows": {
@@ -1711,7 +1711,7 @@
       },
       "sessionMaxHours": "Thời lượng phiên (giờ)",
       "sessionMaxHoursHint": "Sau số giờ này kể từ lần đăng nhập vào nhà cung cấp danh tính, mọi người phải đăng nhập lại ở đó. Các thay đổi và việc xóa nhóm tại nhà cung cấp có hiệu lực vào lúc đó (phiên đang mở có thể kéo dài thêm tối đa một giờ). Từ 1 đến 720.",
-      "publicUrlWarning": "URI chuyển hướng đang dùng localhost, nhưng bạn không ở trên máy này. Hãy đặt URL công khai trước tại cài đặt › Chung (CLI: routerly service configure --public-url), rồi đăng ký URI chuyển hướng hiển thị ở đây với nhà cung cấp danh tính."
+      "publicUrlWarning": "URI chuyển hướng đang dùng localhost, nhưng bạn không ở trên máy này. Hãy đặt URL công khai trước tại Cài đặt › Chung (CLI: routerly service configure --public-url), rồi đăng ký URI chuyển hướng hiển thị ở đây với nhà cung cấp danh tính."
     }
   },
   "routers": {
@@ -1880,7 +1880,7 @@
         "anthropicSdk": "SDK Anthropic",
         "anthropicBaseUrlHint": "URL cơ sở <code>{{baseUrl}}</code>, không có <code>/v1</code>: SDK thêm nó.",
         "curl": "curl",
-        "curlHint": "Kiểm tra dây kết nối mà không cần cài đặt bất cứ thứ gì, sau đó tìm cuộc gọi trong <usageLink>mức sử dụng</usageLink>.",
+        "curlHint": "Kiểm tra dây kết nối mà không cần cài đặt bất cứ thứ gì, sau đó tìm cuộc gọi trong <usageLink>Mức sử dụng</usageLink>.",
         "passthrough": {
           "heading": "Cách kết nối",
           "intro": "Passthrough chuyển tiếp từng yêu cầu mà không sửa đổi — hãy sử dụng <strong>khóa nhà cung cấp riêng của bạn</strong> làm khóa API, không bao giờ là token Routerly. Routerly không lưu trữ hoặc cấp thông tin xác thực cho bộ định tuyến này; bất cứ điều gì máy khách gửi đi thẳng đến nhà cung cấp.",
@@ -1949,7 +1949,7 @@
         "assignProfileFailed": "Không thể gán hồ sơ định tuyến",
         "duplicateTargets": "Các mô hình mục tiêu không thể chứa các bản sao.",
         "saveFailed": "Lỗi khi lưu định tuyến bộ định tuyến",
-        "noProfileAvailable": "Không có hồ sơ định tuyến nào có sẵn. Tạo một từ trang hồ sơ."
+        "noProfileAvailable": "Không có Hồ sơ định tuyến nào có sẵn. Tạo một từ trang Hồ sơ."
       },
       "form": {
         "routing": "Định tuyến",
@@ -1958,7 +1958,7 @@
         "customMode": "Tùy chỉnh",
         "routingProfile": "Hồ sơ định tuyến",
         "builtinSuffix": "(được xây dựng trong)",
-        "profileHint": "Các chính sách đến từ hồ sơ và theo dõi những thay đổi của nó. Chỉnh sửa chúng trên trang hồ sơ, hoặc chuyển sang tùy chỉnh để bắt đầu từ một bản sao của chúng.",
+        "profileHint": "Các chính sách đến từ Hồ sơ và theo dõi những thay đổi của nó. Chỉnh sửa chúng trên trang Hồ sơ, hoặc chuyển sang tùy chỉnh để bắt đầu từ một bản sao của chúng.",
         "saved": "Đã lưu!",
         "saveRoutingConfiguration": "Lưu cấu hình định tuyến"
       },
@@ -2020,7 +2020,7 @@
       "profileSelect": {
         "ariaLabel": "Hồ sơ trình tối ưu hóa",
         "builtinLabel": "{{label}} (được xây dựng trong)",
-        "hint": "Các bước đến từ hồ sơ và theo dõi những thay đổi của nó. Chỉnh sửa chúng trên trang hồ sơ, hoặc chuyển sang tùy chỉnh để bắt đầu từ một bản sao của chúng.",
+        "hint": "Các bước đến từ Hồ sơ và theo dõi những thay đổi của nó. Chỉnh sửa chúng trên trang Hồ sơ, hoặc chuyển sang tùy chỉnh để bắt đầu từ một bản sao của chúng.",
         "disabledSuffix": "(vô hiệu hóa)",
         "thresholdSuffix": ", ngưỡng {{threshold}}",
         "none": "Không có hồ sơ",
@@ -2068,7 +2068,7 @@
         "assignFailed": "Không thể gán hồ sơ trình tối ưu hóa",
         "saveFailed": "Lỗi khi lưu trình tối ưu hóa",
         "previewFailed": "Lỗi khi chạy xem trước",
-        "noProfileAvailable": "Không có hồ sơ trình tối ưu hóa nào có sẵn. Tạo một từ trang hồ sơ."
+        "noProfileAvailable": "Không có Hồ sơ trình tối ưu hóa nào có sẵn. Tạo một từ trang Hồ sơ."
       },
       "enable": "Bật bộ tối ưu",
       "offHint": "Tắt: không bộ tối ưu nào chạy, yêu cầu được gửi nguyên trạng. Hồ sơ và các bước đã lưu được giữ lại; bật lại để dùng tiếp."
@@ -2226,7 +2226,7 @@
       "profileSelect": {
         "ariaLabel": "Hồ sơ bảo mật",
         "builtinLabel": "{{label}} (được xây dựng trong)",
-        "hint": "Tường lửa và chính sách PII đến từ hồ sơ và theo dõi những thay đổi của nó. Chỉnh sửa chúng trên trang hồ sơ, hoặc chuyển sang tùy chỉnh để bắt đầu từ một bản sao của chúng.",
+        "hint": "Tường lửa và chính sách PII đến từ Hồ sơ và theo dõi những thay đổi của nó. Chỉnh sửa chúng trên trang Hồ sơ, hoặc chuyển sang tùy chỉnh để bắt đầu từ một bản sao của chúng.",
         "blockingSuffix": ", chặn",
         "disabledSuffix": ", vô hiệu hóa",
         "piiRedaction": "Làm mờ PII ({{target}})",
@@ -2244,7 +2244,7 @@
       "errors": {
         "assignFailed": "Không thể gán hồ sơ bảo mật",
         "saveFailed": "Lỗi khi lưu cài đặt bảo mật",
-        "noProfileAvailable": "Không có hồ sơ bảo mật nào có sẵn. Tạo một từ trang hồ sơ."
+        "noProfileAvailable": "Không có Hồ sơ bảo mật nào có sẵn. Tạo một từ trang Hồ sơ."
       },
       "enable": "Bật bảo mật",
       "offHint": "Tắt: không có kiểm tra guardrail hoặc PII nào chạy, yêu cầu được gửi nguyên trạng. Quy tắc, chính sách PII và hồ sơ đã lưu được giữ lại; bật bảo mật để chạy lại.",
@@ -2633,7 +2633,7 @@
       "import": {
         "importTitle": "Import into {{label}}",
         "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to connections",
+        "backToConnections": "Back to Connections",
         "selected": "{{count}} selected",
         "importSelected": "Import selected",
         "clearSelection": "Clear",
@@ -2717,7 +2717,7 @@
         "custom": "Tùy chỉnh",
         "connection": "Kết nối",
         "selectPlaceholder": "— chọn kết nối —",
-        "noneAvailable": "Không có kết nối được cấu hình trước cho nhà cung cấp này. Chuyển sang tùy chỉnh, hoặc tạo một trên trang kết nối.",
+        "noneAvailable": "Không có Kết nối được cấu hình trước cho nhà cung cấp này. Chuyển sang tùy chỉnh, hoặc tạo một trên trang Kết nối.",
         "editHint": "Chỉnh sửa kết nối này sau sẽ cập nhật mọi mô hình ràng buộc với nó."
       },
       "capabilities": {
@@ -3229,7 +3229,7 @@
     },
     "connectCard": {
       "title": "Kết nối khách hàng",
-      "desc": "Hướng Claude code, Codex, Cursor và {{count}} cái khác tới cổng này."
+      "desc": "Hướng Claude Code, Codex, Cursor và {{count}} cái khác tới cổng này."
     },
     "empty": {
       "title": "Routerly chưa xử lý yêu cầu nào",
@@ -3694,11 +3694,11 @@
         },
         "routing": {
           "q": "Định tuyến mô hình hoạt động như thế nào?",
-          "a": "Mỗi bộ định tuyến có chính sách định tuyến quyết định mô hình nào nhận yêu cầu. Các chính sách bao gồm round-robin, chi phí thấp nhất, phản hồi nhanh nhất, chuỗi dự phòng, v.v. Bạn cấu hình chúng cho mỗi bộ định tuyến dưới bộ định tuyến → Định tuyến."
+          "a": "Mỗi Bộ định tuyến có chính sách định tuyến quyết định mô hình nào nhận yêu cầu. Các chính sách bao gồm round-robin, chi phí thấp nhất, phản hồi nhanh nhất, chuỗi dự phòng, v.v. Bạn cấu hình chúng cho mỗi Bộ định tuyến dưới Bộ định tuyến → Định tuyến."
         },
         "addModel": {
           "q": "Làm cách nào tôi thêm mô hình AI mới?",
-          "a": "Đi đến mô hình → Thêm mô hình. Bạn có thể thêm bất kỳ nhà cung cấp tương thích OpenAI (Ollama, LM Studio, điểm cuối tùy chỉnh) hoặc điểm cuối Anthropic gốc. Điền URL cơ sở, khóa API và ID mô hình - Routerly sẽ xử lý phần còn lại."
+          "a": "Đi đến Mô hình → Thêm Mô hình. Bạn có thể thêm bất kỳ nhà cung cấp tương thích OpenAI (Ollama, LM Studio, điểm cuối tùy chỉnh) hoặc điểm cuối Anthropic gốc. Điền URL cơ sở, khóa API và ID Mô hình - Routerly sẽ xử lý phần còn lại."
         },
         "dataStored": {
           "q": "Dữ liệu của tôi có được lưu trữ không? Các nhắc của tôi có được ghi lại không?",
@@ -3765,7 +3765,7 @@
       "loadFailed": "Không thể tải người dùng",
       "saveFailed": "Không thể lưu"
     },
-    "ssoManaged": "Tài khoản này được quản lý bằng đăng nhập một lần. Email, vai trò và router theo các nhóm của nhà cung cấp danh tính ở mỗi lần đăng nhập; hãy thay đổi ánh xạ nhóm tại cài đặt › Bảo mật.",
+    "ssoManaged": "Tài khoản này được quản lý bằng đăng nhập một lần. Email, vai trò và router theo các nhóm của nhà cung cấp danh tính ở mỗi lần đăng nhập; hãy thay đổi ánh xạ nhóm tại Cài đặt › Bảo mật.",
     "suspended": "Tài khoản này bị tạm ngưng: lần đăng nhập một lần gần nhất bị từ chối vì các nhóm không khớp với vai trò nào. Vai trò và router hiển thị là giá trị đã biết gần nhất. Tài khoản hoạt động lại sau lần đăng nhập một lần thành công tiếp theo."
   },
   "roles": {
@@ -3973,7 +3973,7 @@
       "replaceToken": "Thay thế",
       "withRouterToken": "với token bộ định tuyến:",
       "createOne": "tạo một",
-      "onRoutersPage": "trên trang bộ định tuyến.",
+      "onRoutersPage": "trên trang Bộ định tuyến.",
       "modelLabel": "Mô hình:",
       "modelHint": "trao quyền chọn cho Routerly, bất kỳ ID mô hình nào từ",
       "modelsLink": "Mô hình",
@@ -4021,7 +4021,7 @@
       "apiKeyDescription": "Token bộ định tuyến, được gửi dưới dạng",
       "or": "hoặc",
       "createOne": "Tạo một",
-      "onRoutersPage": "trên trang bộ định tuyến.",
+      "onRoutersPage": "trên trang Bộ định tuyến.",
       "modelDescription": "cho phép Routerly chọn. Bất kỳ ID mô hình nào từ",
       "modelsLink": "Mô hình",
       "worksToo": "trang cũng hoạt động."
@@ -4135,7 +4135,7 @@
       "tools": "có công cụ",
       "invalid": "Nhập số token, 0 trở lên.",
       "result": "Một yêu cầu có {{tokens}} token thuộc cấp {{tier}}. Nó được gọi với:",
-      "mechanicalOnly": "Bản xem trước chỉ sử dụng các ngưỡng token: các chínhsách dựa trên mô hình (ở cả hai chế độ) đọc yêu cầu thật và không được mô phỏng ở đây. Thử chúng trong sân chơi và kiểm tra trong mức sử dụng.",
+      "mechanicalOnly": "Bản xem trước chỉ sử dụng các ngưỡng token: các chínhsách dựa trên mô hình (ở cả hai chế độ) đọc yêu cầu thật và không được mô phỏng ở đây. Thử chúng trong Sân chơi và kiểm tra trong Mức sử dụng.",
       "outputTokens": "Token đầu ra được yêu cầu bởi yêu cầu ví dụ",
       "outputTokensPlaceholder": "tùy chọn",
       "outputTokensUnit": "token đầu ra được yêu cầu"
@@ -4145,8 +4145,8 @@
       "values_single_cap": "{{policy}} đang ở chế độ nâng cao, nhưng giới hạn đầu ra có cùng giá trị bắt đầu và kết thúc ({{value}}): mô hình không thể thay đổi được.",
       "no_policy_enabled": "Không có chính sách nào được bật: yêu cầu không bị sửa đổi."
     },
-    "evidence": "Để thấy nó hoạt động, mở các cuộc gọi trong mức sử dụng: chi tiết cuộc gọi hiển thị cấp, nguồn (Router hoặc hồ sơ) và các cài đặt được áp dụng hoặc bỏ qua, và mục truy vết \"router:call-config\" cho thấy cách quyết định cấp.",
-    "evidenceLink": "Mở các cuộc gọi của bộ định tuyến này trong mức sử dụng",
+    "evidence": "Để thấy nó hoạt động, mở các cuộc gọi trong Mức sử dụng: chi tiết cuộc gọi hiển thị cấp, nguồn (Router hoặc hồ sơ) và các cài đặt được áp dụng hoặc bỏ qua, và mục truy vết \"router:call-config\" cho thấy cách quyết định cấp.",
+    "evidenceLink": "Mở các cuộc gọi của bộ định tuyến này trong Mức sử dụng",
     "policies": {
       "title": "Các chínhsách quyết định độ phức tạp",
       "intro": "Chính sách đầu tiên có trọng số lớn nhất. Các chính sách được bật chạy song song.",
@@ -4244,7 +4244,7 @@
       "inherited": "Kế thừa từ kết nối: {{value}}",
       "inheritedNone": "Chưa khai báo trên kết nối (không rõ)",
       "ownHint": "Khai báo giá trị ở đây sẽ ghi đè kết nối cho mô hình này.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -4339,7 +4339,7 @@
     "effects": {
       "title": "Effect on routers",
       "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's routing tab.",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
@@ -4486,7 +4486,7 @@
       "confirmDisconnect": "Ngắt kết nối \"{{name}}\"? Ứng dụng khách gateway sẽ không thể gọi các công cụ của máy chủ này cho đến khi có người ủy quyền lại.",
       "notRevoked": "Đã ngắt kết nối ở đây, nhưng nhà cung cấp chưa xác nhận thu hồi: hãy xóa Routerly khỏi tài khoản của bạn ở đó nữa.",
       "connected": "Máy chủ đã được ủy quyền. Bạn có thể khám phá các công cụ của nó.",
-      "publicUrlWarning": "URL công khai của Routerly trỏ tới localhost: sau khi đăng nhập, trình duyệt sẽ không quay lại đây. Hãy đặt URL công khai trong cài đặt.",
+      "publicUrlWarning": "URL công khai của Routerly trỏ tới localhost: sau khi đăng nhập, trình duyệt sẽ không quay lại đây. Hãy đặt URL công khai trong Cài đặt.",
       "clientId": "Client ID",
       "clientIdHint": "Để trống: Routerly tự đăng ký.",
       "clientSecret": "Client secret",
@@ -4642,7 +4642,7 @@
           "create": "Tạo một nhóm và đặt tên cho nó; xếp nó dưới một nhóm cha để mô hình hóa tổ chức > nhóm.",
           "assign": "Gán các router mà các yêu cầu của chúng phải được tính vào nhóm.",
           "limit": "Đặt một hoặc nhiều giới hạn (chi phí, số yêu cầu hoặc token) trong một khoảng thời gian hoặc một cửa sổ lăn.",
-          "watch": "Theo dõi chi tiêu ở đây và mở <usageLink>mức sử dụng</usageLink> để xem các yêu cầu; dấu vết của một yêu cầu bị từ chối cho biết nhóm đã chặn nó."
+          "watch": "Theo dõi chi tiêu ở đây và mở <usageLink>Mức sử dụng</usageLink> để xem các yêu cầu; dấu vết của một yêu cầu bị từ chối cho biết nhóm đã chặn nó."
         }
       },
       "emptyAction": "Tạo nhóm đầu tiên"
@@ -4676,6 +4676,6 @@
     "syncNotVerified": "{{count}} mô hình trong danh mục chưa được xác minh và không được đề xuất."
   },
   "apiErrors": {
-    "model_not_selectable": "Các mô hình này không thể nhận lưu lượng: {{models}}. Hãy bật chúng trong trang mô hình hoặc chọn mô hình khác."
+    "model_not_selectable": "Các Mô hình này không thể nhận lưu lượng: {{models}}. Hãy bật chúng trong trang Mô hình hoặc chọn Mô hình khác."
   }
 }

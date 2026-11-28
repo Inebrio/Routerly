@@ -1153,7 +1153,7 @@
         },
         "teams": {
           "label": "Microsoft Teams",
-          "description": "టీమ్‌లు అంతర్గత webhook"
+          "description": "టీమ్‌లు అంతర్గత Webhook"
         },
         "pagerduty": {
           "label": "PagerDuty",
@@ -2633,7 +2633,7 @@
       "import": {
         "importTitle": "Import into {{label}}",
         "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to connections",
+        "backToConnections": "Back to Connections",
         "selected": "{{count}} selected",
         "importSelected": "Import selected",
         "clearSelection": "Clear",
@@ -4244,7 +4244,7 @@
       "inherited": "కనెక్షన్ నుండి వారసత్వం: {{value}}",
       "inheritedNone": "కనెక్షన్ పై ప్రకటించబడలేదు (తెలియదు)",
       "ownHint": "ఇక్కడ విలువ ప్రకటించడం ఈ మోడల్ కోసం కనెక్షన్‌ను ఓవర్‌రైడ్ చేస్తుంది.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -4339,7 +4339,7 @@
     "effects": {
       "title": "Effect on routers",
       "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's routing tab.",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",

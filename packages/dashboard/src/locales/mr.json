@@ -490,7 +490,7 @@
     "mcpClientGuide": {
       "clientAriaLabel": "MCP client",
       "hints": {
-        "claudeCode": "हे एकदा कुठेही चलवा। Claude code सर्व्हर <code>~/.claude.json</code> मध्ये संग्रहित करतो।",
+        "claudeCode": "हे एकदा कुठेही चलवा। Claude Code सर्व्हर <code>~/.claude.json</code> मध्ये संग्रहित करतो।",
         "claudeDesktop": "हे <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> मध्ये ठेवा (Windows वर, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), नंतर अ‍ॅप पुनः सुरू करा। हे CLI स्पॉन करतो, म्हणून <code>routerly</code> आपल्या PATH वर असले पाहिजे।",
         "codex": "हे <code>~/.codex/config.toml</code> मध्ये ठेवा। Codex वातावरणापासून टोकन वाचते, म्हणून आपण Codex सुरू करत असलेल्या शेलमध्ये ते निर्यात करा।",
         "opencode": "हे <code>~/.config/opencode/opencode.json</code> मध्ये ठेवा।",
@@ -1153,7 +1153,7 @@
         },
         "teams": {
           "label": "Microsoft Teams",
-          "description": "Teams येणार्या webhook"
+          "description": "Teams येणार्या Webhook"
         },
         "pagerduty": {
           "label": "PagerDuty",
@@ -1711,7 +1711,7 @@
       },
       "sessionMaxHours": "सत्राचा कालावधी (तास)",
       "sessionMaxHoursHint": "आयडेंटिटी प्रोव्हायडरवर लॉगिन केल्यापासून इतके तास झाल्यावर लोकांना तेथे पुन्हा साइन इन करावे लागेल. प्रोव्हायडरवरील गटांमधील बदल आणि काढून टाकलेले गट तेव्हा लागू होतात (आधीच उघडलेले सत्र आणखी जास्तीत जास्त एक तास चालू शकते). 1 ते 720.",
-      "publicUrlWarning": "Redirect URI मध्ये localhost वापरला आहे, पण तुम्ही या मशीनवर नाही आहात. आधी settings › General मध्ये public URL सेट करा (CLI: routerly service configure --public-url), मग येथे दाखवलेला redirect URI आयडेंटिटी प्रोव्हायडरवर नोंदवा."
+      "publicUrlWarning": "Redirect URI मध्ये localhost वापरला आहे, पण तुम्ही या मशीनवर नाही आहात. आधी Settings › General मध्ये public URL सेट करा (CLI: routerly service configure --public-url), मग येथे दाखवलेला redirect URI आयडेंटिटी प्रोव्हायडरवर नोंदवा."
     }
   },
   "routers": {
@@ -2633,7 +2633,7 @@
       "import": {
         "importTitle": "Import into {{label}}",
         "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to connections",
+        "backToConnections": "Back to Connections",
         "selected": "{{count}} selected",
         "importSelected": "Import selected",
         "clearSelection": "Clear",
@@ -3765,7 +3765,7 @@
       "loadFailed": "वापरकर्ता लोड करणे अयशस्वी",
       "saveFailed": "सेव करणे अयशस्वी"
     },
-    "ssoManaged": "हे खाते सिंगल साइन-ऑनद्वारे व्यवस्थापित केले जाते. ईमेल, भूमिका आणि राउटर प्रत्येक लॉगिनवेळी आयडेंटिटी प्रोव्हायडरच्या गटांनुसार बदलतात; गट मॅपिंग settings › Security मध्ये बदला.",
+    "ssoManaged": "हे खाते सिंगल साइन-ऑनद्वारे व्यवस्थापित केले जाते. ईमेल, भूमिका आणि राउटर प्रत्येक लॉगिनवेळी आयडेंटिटी प्रोव्हायडरच्या गटांनुसार बदलतात; गट मॅपिंग Settings › Security मध्ये बदला.",
     "suspended": "हे खाते निलंबित आहे: त्याचे गट कोणत्याही भूमिकेशी जुळत नसल्याने शेवटचे सिंगल साइन-ऑन लॉगिन नाकारले गेले. दाखवलेली भूमिका आणि राउटर शेवटचे ज्ञात आहेत. पुढील यशस्वी सिंगल साइन-ऑन लॉगिननंतर ते पुन्हा कार्य करेल."
   },
   "roles": {
@@ -4135,7 +4135,7 @@
       "tools": "टूल्स सह",
       "invalid": "टोकन्सची संख्या प्रविष्ट करा, 0 किंवा जास्त.",
       "result": "{{tokens}} टोकन्सची विनंती स्तर {{tier}} आहे. कॉलसाठी खालील लागू केलेले आहेत:",
-      "mechanicalOnly": "पूर्वावलोकन फक्त टोकन थ्रेशहोल्ड वापरते: मॉडेल-आधारित धोरणे (दोन्ही मोडमध्ये) खऱ्या विनंतीला वाचतात आणि येथे त्यांचे अनुकरण केले जात नाही. त्यांना playground मध्ये वापरून आणि usage मध्ये तपासा.",
+      "mechanicalOnly": "पूर्वावलोकन फक्त टोकन थ्रेशहोल्ड वापरते: मॉडेल-आधारित धोरणे (दोन्ही मोडमध्ये) खऱ्या विनंतीला वाचतात आणि येथे त्यांचे अनुकरण केले जात नाही. त्यांना Playground मध्ये वापरून आणि Usage मध्ये तपासा.",
       "outputTokens": "उदाहरण विनंतीने विनंती केलेले आउटपुट टोकन्स",
       "outputTokensPlaceholder": "ऐच्छिक",
       "outputTokensUnit": "विनंती केलेले आउटपुट टोकन्स"
@@ -4145,8 +4145,8 @@
       "values_single_cap": "{{policy}} प्रगत मोडमध्ये आहे, परंतु आउटपुट कॅपची सुरूवात आणि शेवट समान आहेत ({{value}}): मॉडेल ते बदलू शकत नाही.",
       "no_policy_enabled": "कोणतेही धोरण सक्रिय नाही: विनंती बदलली जात नाही."
     },
-    "evidence": "याचे कार्य पाहण्यासाठी, usage मध्ये कॉल उघडा: कॉल तपशील स्तर, स्रोत (Router किंवा प्रोफाइल) आणि लागू किंवा वगळलेल्या सेटिंग्ज दाखवतात, आणि ट्रेस एन्ट्री \"router:call-config\" हे दर्शवते की स्तर कसा ठरला.",
-    "evidenceLink": "या router च्या कॉल्स usage मध्ये उघडा",
+    "evidence": "याचे कार्य पाहण्यासाठी, Usage मध्ये कॉल उघडा: कॉल तपशील स्तर, स्रोत (Router किंवा प्रोफाइल) आणि लागू किंवा वगळलेल्या सेटिंग्ज दाखवतात, आणि ट्रेस एन्ट्री \"router:call-config\" हे दर्शवते की स्तर कसा ठरला.",
+    "evidenceLink": "या router च्या कॉल्स Usage मध्ये उघडा",
     "policies": {
       "title": "जटिलता ठरवणारी धोरणे",
       "intro": "पहिल्याचे वजन सर्वाधिक आहे. सक्रिय धोरणे समांतर चालतात.",
@@ -4244,7 +4244,7 @@
       "inherited": "कनेक्शनमधून मिळालेले: {{value}}",
       "inheritedNone": "कनेक्शनवर घोषित केलेले नाही (अज्ञात)",
       "ownHint": "इथे किंमत घोषित केल्याने या मॉडेलसाठी कनेक्शन ओव्हरराईड होईल.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -4339,7 +4339,7 @@
     "effects": {
       "title": "Effect on routers",
       "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's routing tab.",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
@@ -4642,7 +4642,7 @@
           "create": "एखादी गट तयार करा आणि त्याला एक नाव द्या; संघटना > टीम मॉडेल करण्यासाठी ती पालक गटाखाली ठेवा.",
           "assign": "ज्या routersच्या विनंत्या गटाच्या गणनेत मोजल्या जाऊ शकतील त्या routersना गटात असाइन करा.",
           "limit": "एका कालावधीमध्ये किंवा चालू विंडोवर एक किंवा अधिक मर्यादा (खर्च, विनंत्या किंवा टोकन) सेट करा.",
-          "watch": "येथे खर्च पहा आणि विनंत्या पाहण्यासाठी <usageLink>usage</usageLink> उघडा; नाकारलेल्या विनंतीचा ट्रेस त्या गटाला ओळख देतो ज्याने ते अडवलं."
+          "watch": "येथे खर्च पहा आणि विनंत्या पाहण्यासाठी <usageLink>Usage</usageLink> उघडा; नाकारलेल्या विनंतीचा ट्रेस त्या गटाला ओळख देतो ज्याने ते अडवलं."
         }
       },
       "emptyAction": "पहिला गट तयार करा"

@@ -468,7 +468,7 @@
         "anthropicRunCommandStep": "运行此命令并复制它打印的令牌:",
         "anthropicPasteTokenStep": "将令牌粘贴到下面的 <em>订阅OAuth令牌</em> 字段。",
         "termsNote": "当过期时重新生成。通过网关使用订阅可能违反提供商的服务条款。",
-        "openaiTitle": "通过Codex应用使用您的ChatGPT plus/Pro订阅。",
+        "openaiTitle": "通过Codex应用使用您的ChatGPT Plus/Pro订阅。",
         "openaiLoginStep": "使用您的ChatGPT Plus/Pro账户登录Codex桌面应用。",
         "openaiAutoRefreshStep": "Routerly从 <code>~/.codex/auth.json</code> 读取您的访问令牌并自动刷新。无需手动复制/粘贴。",
         "openaiAuthFilePathStep": "将 <em>认证文件路径</em> 字段留空以使用默认值，或输入自定义路径(如果您的Codex应用在其他地方存储认证)。",
@@ -490,7 +490,7 @@
     "mcpClientGuide": {
       "clientAriaLabel": "MCP客户端",
       "hints": {
-        "claudeCode": "在任何地方运行一次。Claude code将服务器存储在 <code>~/.claude.json</code> 中。",
+        "claudeCode": "在任何地方运行一次。Claude Code将服务器存储在 <code>~/.claude.json</code> 中。",
         "claudeDesktop": "放在 <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (Windows上为 <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)，然后重启应用。它生成CLI，所以 <code>routerly</code> 必须在您的PATH中。",
         "codex": "放在 <code>~/.codex/config.toml</code> 中。Codex从环境读取令牌，所以在启动Codex的shell中导出它。",
         "opencode": "放在 <code>~/.config/opencode/opencode.json</code> 中。",
@@ -713,7 +713,7 @@
       "periodDescDate": "其他时段有请求；最近一次发生在 {{date}}。",
       "periodDescGeneric": "选择更宽的时间范围以查看更早的请求。",
       "showAll": "显示所有时间",
-      "openUsage": "打开 usage",
+      "openUsage": "打开 Usage",
       "sendTest": "发送测试请求",
       "connectClient": "连接客户端",
       "needsPermission": "您没有执行此步骤的权限：请联系管理员。"
@@ -2633,7 +2633,7 @@
       "import": {
         "importTitle": "Import into {{label}}",
         "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to connections",
+        "backToConnections": "Back to Connections",
         "selected": "{{count}} selected",
         "importSelected": "Import selected",
         "clearSelection": "Clear",
@@ -3229,7 +3229,7 @@
     },
     "connectCard": {
       "title": "连接客户端",
-      "desc": "将Claude code、Codex、Cursor和 {{count}} 个更多指向此网关。"
+      "desc": "将Claude Code、Codex、Cursor和 {{count}} 个更多指向此网关。"
     },
     "empty": {
       "title": "Routerly 尚未处理任何请求",
@@ -4244,7 +4244,7 @@
       "inherited": "从连接继承：{{value}}",
       "inheritedNone": "连接未声明（未知）",
       "ownHint": "此处声明将覆盖此模型的连接设置。",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -4339,7 +4339,7 @@
     "effects": {
       "title": "Effect on routers",
       "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's routing tab.",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
@@ -4583,7 +4583,7 @@
       "back": "返回网关",
       "newTitle": "添加密钥",
       "newSubtitle": "为网关 \"{{name}}\" 的 MCP 客户端创建的凭证。",
-      "namePlaceholder": "例如 Anna 的 Claude desktop",
+      "namePlaceholder": "例如 Anna 的 Claude Desktop",
       "nameHint": "在调用日志中标识客户端。不必唯一。",
       "expiryHint": "留空表示密钥永不过期。",
       "narrow": "将此密钥限制为某些工具",
@@ -4604,7 +4604,7 @@
       "desc": "将 MCP 客户端指向该端点，并在 authorization 头中发送密钥。先用示例服务器测试（参见指南）。",
       "endpoint": "端点",
       "config": "客户端配置",
-      "configHint": "适用于使用远程服务器并支持 HTTP 头的客户端（如 Cursor、Claude desktop 通过 mcp-remote 等）。",
+      "configHint": "适用于使用远程服务器并支持 HTTP 头的客户端（如 Cursor、Claude Desktop 通过 mcp-remote 等）。",
       "curl": "使用 curl 快速测试",
       "placeholder": "<你的密钥>"
     },

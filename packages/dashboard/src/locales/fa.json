@@ -713,7 +713,7 @@
       "periodDescDate": "در بازه‌های دیگر درخواست‌هایی وجود داشت؛ جدیدترین در {{date}}",
       "periodDescGeneric": "بازه زمانی وسیع‌تری را امتحان کنید تا درخواست‌های قبلی را ببینید",
       "showAll": "نمایش همه زمان‌ها",
-      "openUsage": "صفحه usage را باز کنید",
+      "openUsage": "صفحه Usage را باز کنید",
       "sendTest": "درخواست آزمایشی ارسال کنید",
       "connectClient": "کلاینت متصل کنید",
       "needsPermission": "برای این مرحله مجوز ندارید: از یک مدیر درخواست کنید"
@@ -2633,7 +2633,7 @@
       "import": {
         "importTitle": "Import into {{label}}",
         "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to connections",
+        "backToConnections": "Back to Connections",
         "selected": "{{count}} selected",
         "importSelected": "Import selected",
         "clearSelection": "Clear",
@@ -4244,7 +4244,7 @@
       "inherited": "به ارث رسیده از اتصال: {{value}}",
       "inheritedNone": "اعلام نشده در اتصال (ناشناخته)",
       "ownHint": "اعلام یک مقدار اینجا اتصال برای این مدل را بازنویسی می‌کند.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -4339,7 +4339,7 @@
     "effects": {
       "title": "Effect on routers",
       "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's routing tab.",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
@@ -4583,7 +4583,7 @@
       "back": "بازگشت به درگاه",
       "newTitle": "افزودن رمز",
       "newSubtitle": "یک اعتبار برای کلاینت MCP درگاه \"{{name}}\".",
-      "namePlaceholder": "مثلاً Claude desktop of Anna",
+      "namePlaceholder": "مثلاً Claude Desktop of Anna",
       "nameHint": "نام کلاینت را در لاگ تماس مشخص می‌کند. لازم نیست یکتا باشد.",
       "expiryHint": "برای رمزی که هرگز منقضی نمی‌شود خالی بگذارید.",
       "narrow": "این رمز را به برخی ابزارها محدود کنید",
@@ -4604,7 +4604,7 @@
       "desc": "کلاینت MCP را به endpoint اشاره کنید و کلید را در هدر authorization ارسال کنید. ابتدا با سرور نمونه امتحان کنید (راهنما را ببینید).",
       "endpoint": "Endpoint",
       "config": "پیکربندی کلاینت",
-      "configHint": "برای کلاینت‌هایی که سرور راه دور را همراه با هدرها می‌پذیرند (مثل Cursor، Claude desktop از طریق mcp-remote و دیگران).",
+      "configHint": "برای کلاینت‌هایی که سرور راه دور را همراه با هدرها می‌پذیرند (مثل Cursor، Claude Desktop از طریق mcp-remote و دیگران).",
       "curl": "تست سریع با curl",
       "placeholder": "<کلید شما>"
     },

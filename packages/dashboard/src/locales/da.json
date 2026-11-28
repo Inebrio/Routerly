@@ -35,11 +35,11 @@
       "mcp": "MCP-gateway"
     },
     "banner": {
-      "permissionWarning": "Nogle konfigurationsfiler har tilladende adgang ({{files}}). Start og anmodninger virker stadig. Fix det fra indstillinger → Sikkerhed, eller fra værtsfilsystemet når det passer.",
+      "permissionWarning": "Nogle konfigurationsfiler har tilladende adgang ({{files}}). Start og anmodninger virker stadig. Fix det fra Indstillinger → Sikkerhed, eller fra værtsfilsystemet når det passer.",
       "permissionBlocked": "Nogle data er midlertidigt utilgængelige. En administrator er blevet underrettet.",
       "dismiss": "Afvis",
       "updateAvailable": "Routerly v{{latest}} er tilgængelig. Du kører v{{current}}.",
-      "updateLink": "Opdater i indstillinger",
+      "updateLink": "Opdater i Indstillinger",
       "mfaRequired": "Tofaktorgodkendelse er påkrævet for denne instans.",
       "mfaLink": "Opsæt 2FA i din profil",
       "mfaSuffix": "for at sikre din konto.",
@@ -713,7 +713,7 @@
       "periodDescDate": "Der var anmodninger i andre perioder; den seneste var den {{date}}.",
       "periodDescGeneric": "Prøv en længere periode for at se tidligere anmodninger.",
       "showAll": "Vis hele tiden",
-      "openUsage": "Åbn usage",
+      "openUsage": "Åbn Usage",
       "sendTest": "Send en testanmodning",
       "connectClient": "Tilslut en klient",
       "needsPermission": "Du har ikke tilladelse til dette trin: bed en administrator om hjælp."
@@ -731,17 +731,17 @@
         "wrong_kind": "Forkert type"
       },
       "hint": {
-        "disabled": "Denne model er deaktiveret og modtager ingen trafik. Aktivér den igen under modeller, eller vælg en anden.",
-        "new": "Denne model er endnu ikke aktiveret og modtager ingen trafik. Aktivér den under modeller, eller vælg en anden.",
+        "disabled": "Denne model er deaktiveret og modtager ingen trafik. Aktivér den igen under Modeller, eller vælg en anden.",
+        "new": "Denne model er endnu ikke aktiveret og modtager ingen trafik. Aktivér den under Modeller, eller vælg en anden.",
         "unavailable": "Udbyderen tilbyder ikke denne model lige nu, så den modtager ingen trafik. Vælg en anden.",
-        "connection_disabled": "Dens forbindelse er deaktiveret, så den modtager ingen trafik. Aktivér den igen under forbindelser, eller vælg en anden.",
+        "connection_disabled": "Dens forbindelse er deaktiveret, så den modtager ingen trafik. Aktivér den igen under Forbindelser, eller vælg en anden.",
         "orphan": "Dens forbindelse findes ikke længere, så den modtager ingen trafik. Vælg en anden.",
         "missing": "Denne model findes ikke længere. Vælg en anden.",
         "wrong_kind": "Denne type model passer ikke til funktionen. Vælg en anden."
       },
       "openModels": "Åbn modeller",
       "openConnections": "Åbn forbindelser",
-      "none": "Ingen model kan vælges: aktivér en under modeller.",
+      "none": "Ingen model kan vælges: aktivér en under Modeller.",
       "loadError": "Modellerne kunne ikke indlæses. Genindlæs siden."
     },
     "headerRows": {
@@ -1711,7 +1711,7 @@
       },
       "sessionMaxHours": "Sessionslængde (timer)",
       "sessionMaxHoursHint": "Efter så mange timer fra login hos identitetsudbyderen skal folk logge ind der igen. Gruppeændringer og fjernelser hos udbyderen træder i kraft på det tidspunkt (den allerede åbne session kan vare op til en time længere). Fra 1 til 720.",
-      "publicUrlWarning": "Omdirigerings-URI’en bruger localhost, men du er ikke på denne maskine. Angiv først den offentlige URL under indstillinger › Generelt (CLI: routerly service configure --public-url), og registrér derefter den viste omdirigerings-URI hos identitetsudbyderen."
+      "publicUrlWarning": "Omdirigerings-URI’en bruger localhost, men du er ikke på denne maskine. Angiv først den offentlige URL under Indstillinger › Generelt (CLI: routerly service configure --public-url), og registrér derefter den viste omdirigerings-URI hos identitetsudbyderen."
     }
   },
   "routers": {
@@ -1880,7 +1880,7 @@
         "anthropicSdk": "Anthropic SDK",
         "anthropicBaseUrlHint": "Base-URL <code>{{baseUrl}}</code>, uden <code>/v1</code>: SDK'en tilføjer det selv.",
         "curl": "curl",
-        "curlHint": "Tjek forbindelsen uden at installere noget, og se derefter efter opkaldet i <usageLink>forbrug</usageLink>.",
+        "curlHint": "Tjek forbindelsen uden at installere noget, og se derefter efter opkaldet i <usageLink>Forbrug</usageLink>.",
         "passthrough": {
           "heading": "Hvordan man forbinder",
           "intro": "Passthrough videresender hver anmodning uændret — brug <strong>dine egne</strong> upstream-udbydernøgle som API-nøgle, aldrig en Routerly-token. Routerly gemmer eller udsteder ikke en legitimation for denne router; hvad klienten sender, går direkte til udbyderen.",
@@ -1949,7 +1949,7 @@
         "assignProfileFailed": "Kunne ikke tildele routingprofil",
         "duplicateTargets": "Målmodeller kan ikke indeholde dubletter.",
         "saveFailed": "Fejl ved lagring af router-routing",
-        "noProfileAvailable": "Ingen routingprofil tilgængelig. Opret en fra siden profiler."
+        "noProfileAvailable": "Ingen routingprofil tilgængelig. Opret en fra siden Profiler."
       },
       "form": {
         "routing": "Routing",
@@ -1958,7 +1958,7 @@
         "customMode": "Brugerdefineret",
         "routingProfile": "Routingprofil",
         "builtinSuffix": "(indbygget)",
-        "profileHint": "Politikker kommer fra profilen og følger dens ændringer. Rediger dem på siden profiler, eller skift til brugerdefineret for at starte fra en kopi af dem.",
+        "profileHint": "Politikker kommer fra profilen og følger dens ændringer. Rediger dem på siden Profiler, eller skift til brugerdefineret for at starte fra en kopi af dem.",
         "saved": "Gemt!",
         "saveRoutingConfiguration": "Gem routingkonfiguration"
       },
@@ -2020,7 +2020,7 @@
       "profileSelect": {
         "ariaLabel": "Optimeringsprofil",
         "builtinLabel": "{{label}} (indbygget)",
-        "hint": "Trin kommer fra profilen og følger dens ændringer. Rediger dem på siden profiler, eller skift til brugerdefineret for at starte fra en kopi af dem.",
+        "hint": "Trin kommer fra profilen og følger dens ændringer. Rediger dem på siden Profiler, eller skift til brugerdefineret for at starte fra en kopi af dem.",
         "disabledSuffix": "(deaktiveret)",
         "thresholdSuffix": ", tærskel {{threshold}}",
         "none": "Ingen profil",
@@ -2068,7 +2068,7 @@
         "assignFailed": "Kunne ikke tildele optimeringsprofil",
         "saveFailed": "Fejl ved lagring af optimeringer",
         "previewFailed": "Fejl ved kørsel af forhåndsvisning",
-        "noProfileAvailable": "Ingen optimeringsprofil tilgængelig. Opret en fra siden profiler."
+        "noProfileAvailable": "Ingen optimeringsprofil tilgængelig. Opret en fra siden Profiler."
       },
       "enable": "Aktivér optimeringer",
       "offHint": "Fra: ingen optimering kører, og forespørgsler sendes uændret. Gemt profil og trin bevares; slå til for at bruge dem igen."
@@ -2226,7 +2226,7 @@
       "profileSelect": {
         "ariaLabel": "Sikkerhedsprofil",
         "builtinLabel": "{{label}} (indbygget)",
-        "hint": "Barrierer og PII-politikker kommer fra profilen og følger dens ændringer. Rediger dem på siden profiler, eller skift til brugerdefineret for at starte fra en kopi af dem.",
+        "hint": "Barrierer og PII-politikker kommer fra profilen og følger dens ændringer. Rediger dem på siden Profiler, eller skift til brugerdefineret for at starte fra en kopi af dem.",
         "blockingSuffix": ", blokerer",
         "disabledSuffix": ", deaktiveret",
         "piiRedaction": "PII-skjulning ({{target}})",
@@ -2244,7 +2244,7 @@
       "errors": {
         "assignFailed": "Kunne ikke tildele sikkerhedsprofil",
         "saveFailed": "Fejl ved lagring af sikkerhedsindstillinger",
-        "noProfileAvailable": "Ingen sikkerhedsprofil tilgængelig. Opret en fra siden profiler."
+        "noProfileAvailable": "Ingen sikkerhedsprofil tilgængelig. Opret en fra siden Profiler."
       },
       "enable": "Aktivér sikkerhed",
       "offHint": "Fra: ingen guardrail- eller PII-kontrol kører, anmodninger sendes som de er. Gemte regler, PII-politikker og profil bevares; slå sikkerheden til for at køre dem igen.",
@@ -2633,7 +2633,7 @@
       "import": {
         "importTitle": "Import into {{label}}",
         "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to connections",
+        "backToConnections": "Back to Connections",
         "selected": "{{count}} selected",
         "importSelected": "Import selected",
         "clearSelection": "Clear",
@@ -2717,7 +2717,7 @@
         "custom": "Brugerdefineret",
         "connection": "Forbindelse",
         "selectPlaceholder": "— vælg en forbindelse —",
-        "noneAvailable": "Ingen forudkonfigurerede forbindelser for denne udbyder. Skift til brugerdefineret, eller opret en på siden forbindelser.",
+        "noneAvailable": "Ingen forudkonfigurerede Forbindelser for denne udbyder. Skift til brugerdefineret, eller opret en på siden Forbindelser.",
         "editHint": "Redigering af denne forbindelse senere opdaterer hver model, der er bundet til den."
       },
       "capabilities": {
@@ -3229,7 +3229,7 @@
     },
     "connectCard": {
       "title": "Tilslut en klient",
-      "desc": "Peg Claude code, Codex, Cursor og {{count}} flere mod denne gateway."
+      "desc": "Peg Claude Code, Codex, Cursor og {{count}} flere mod denne gateway."
     },
     "empty": {
       "title": "Routerly har endnu ikke håndteret nogen anmodninger",
@@ -3694,11 +3694,11 @@
         },
         "routing": {
           "q": "Hvordan fungerer modelrouting?",
-          "a": "Hver router har en routingpolitik, der bestemmer, hvilken model der modtager en forespørgsel. Politikker inkluderer round-robin, lavest omkostning, hurtigste svar, fallback-kæder med mere. Du konfigurerer dem pr. router under routere → Routing."
+          "a": "Hver router har en routingpolitik, der bestemmer, hvilken model der modtager en forespørgsel. Politikker inkluderer round-robin, lavest omkostning, hurtigste svar, fallback-kæder med mere. Du konfigurerer dem pr. router under Routere → Routing."
         },
         "addModel": {
           "q": "Hvordan tilføjer jeg en ny AI-model?",
-          "a": "Gå til modeller → Tilføj model. Du kan tilføje enhver OpenAI-kompatibel udbyder (Ollama, LM Studio, brugerdefinerede endpoints) eller et nativt Anthropic-endpoint. Udfyld base-URL, API-nøgle og model-ID — Routerly klarer resten."
+          "a": "Gå til Modeller → Tilføj model. Du kan tilføje enhver OpenAI-kompatibel udbyder (Ollama, LM Studio, brugerdefinerede endpoints) eller et nativt Anthropic-endpoint. Udfyld base-URL, API-nøgle og model-ID — Routerly klarer resten."
         },
         "dataStored": {
           "q": "Lagres mine data? Logges mine prompts?",
@@ -3765,7 +3765,7 @@
       "loadFailed": "Kunne ikke indlæse bruger",
       "saveFailed": "Kunne ikke gemme"
     },
-    "ssoManaged": "Denne konto administreres via enkeltlogin. E-mail, rolle og routere følger identitetsudbyderens grupper ved hvert login; ændr gruppetilknytningen under indstillinger › Sikkerhed.",
+    "ssoManaged": "Denne konto administreres via enkeltlogin. E-mail, rolle og routere følger identitetsudbyderens grupper ved hvert login; ændr gruppetilknytningen under Indstillinger › Sikkerhed.",
     "suspended": "Denne konto er suspenderet: det seneste enkeltlogin blev afvist, fordi dens grupper ikke matcher nogen rolle. Den viste rolle og de viste routere er de senest kendte. Den fungerer igen efter næste vellykkede enkeltlogin."
   },
   "roles": {
@@ -3973,7 +3973,7 @@
       "replaceToken": "Erstat",
       "withRouterToken": "med et router-token:",
       "createOne": "opret et",
-      "onRoutersPage": "på siden routere.",
+      "onRoutersPage": "på siden Routere.",
       "modelLabel": "Model:",
       "modelHint": "lader Routerly vælge, ethvert model-id fra",
       "modelsLink": "Modeller",
@@ -4021,7 +4021,7 @@
       "apiKeyDescription": "Et router-token, sendt som",
       "or": "eller",
       "createOne": "Opret et",
-      "onRoutersPage": "på siden routere.",
+      "onRoutersPage": "på siden Routere.",
       "modelDescription": "lader Routerly vælge. Ethvert model-id fra",
       "modelsLink": "Modeller",
       "worksToo": "siden fungerer også."
@@ -4135,7 +4135,7 @@
       "tools": "med værktøjer",
       "invalid": "Indtast et antal tokener, 0 eller flere.",
       "result": "En anmodning på {{tokens}} tokener er niveau {{tier}}. Den kaldes med:",
-      "mechanicalOnly": "Forhåndsvisningen bruger kun token-tærsklerne: de modelbaserede politikker (i begge tilstande) læser den rigtige anmodning og simuleres ikke her. Prøv dem i playground og tjek dem i forbrug.",
+      "mechanicalOnly": "Forhåndsvisningen bruger kun token-tærsklerne: de modelbaserede politikker (i begge tilstande) læser den rigtige anmodning og simuleres ikke her. Prøv dem i Playground og tjek dem i Forbrug.",
       "outputTokens": "Udgående tokener anmodet af eksempelanmodningen",
       "outputTokensPlaceholder": "valgfri",
       "outputTokensUnit": "anmodede udgående tokener"
@@ -4145,8 +4145,8 @@
       "values_single_cap": "{{policy}} er i avanceret tilstand, men output-grænsen har samme start og slut ({{value}}): modellen kan ikke ændre den.",
       "no_policy_enabled": "Ingen politik er aktiv: anmodningen ændres ikke."
     },
-    "evidence": "For at se, at det virker, åbn kald i forbrug: kaldets detaljer viser niveauet, kilden (Router eller profil) og de indstillinger, der blev anvendt eller sprunget over, og sporingselementet \"router:call-config\" viser, hvordan niveauet blev besluttet.",
-    "evidenceLink": "Åbn kald for denne router i forbrug",
+    "evidence": "For at se, at det virker, åbn kald i Forbrug: kaldets detaljer viser niveauet, kilden (Router eller profil) og de indstillinger, der blev anvendt eller sprunget over, og sporingselementet \"router:call-config\" viser, hvordan niveauet blev besluttet.",
+    "evidenceLink": "Åbn kald for denne router i Forbrug",
     "policies": {
       "title": "Politikker, der bestemmer kompleksiteten",
       "intro": "Den første vejer tungest. Aktive politikker kører parallelt.",
@@ -4244,7 +4244,7 @@
       "inherited": "Arvet fra forbindelsen: {{value}}",
       "inheritedNone": "Ikke angivet på forbindelsen (ukendt)",
       "ownHint": "At angive en værdi her tilsidesætter forbindelsen for denne model.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -4339,7 +4339,7 @@
     "effects": {
       "title": "Effect on routers",
       "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's routing tab.",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
@@ -4486,7 +4486,7 @@
       "confirmDisconnect": "Afbryd forbindelse til \"{{name}}\"? Gateway-klienter kan ikke længere kalde dens værktøjer, indtil nogen godkender den igen.",
       "notRevoked": "Afbrydelsen er registreret her, men udbyderen bekræftede ikke tilbagekaldelsen: fjern også Routerly fra din konto hos udbyderen.",
       "connected": "Serveren er godkendt. Du kan nu opdage dens værktøjer.",
-      "publicUrlWarning": "Den offentlige URL for Routerly peger på localhost: efter login vil din browser ikke vende tilbage hertil. Angiv den offentlige URL i indstillinger.",
+      "publicUrlWarning": "Den offentlige URL for Routerly peger på localhost: efter login vil din browser ikke vende tilbage hertil. Angiv den offentlige URL i Indstillinger.",
       "clientId": "Klient-id",
       "clientIdHint": "Lad stå tomt: Routerly registrerer den automatisk.",
       "clientSecret": "Klienthemmelighed",
@@ -4642,7 +4642,7 @@
           "create": "Opret en gruppe og giv den et navn; indsæt den under en overordnet gruppe for at modellere organisation > team.",
           "assign": "Tildel routerne, hvis forespørgsler skal tælle mod gruppen.",
           "limit": "Indstil en eller flere grænser (omkostninger, anmodninger eller tokener) over en periode eller et løbende vindue.",
-          "watch": "Overvåg udgifterne her og åbn <usageLink>forbrug</usageLink> for at se anmodningerne; sporet af en afvist anmodning angiver den gruppe, der blokkerede den."
+          "watch": "Overvåg udgifterne her og åbn <usageLink>Forbrug</usageLink> for at se anmodningerne; sporet af en afvist anmodning angiver den gruppe, der blokkerede den."
         }
       },
       "emptyAction": "Opret den første gruppe"
@@ -4676,6 +4676,6 @@
     "syncNotVerified": "{{count}} katalogmodeller er ikke verificerede og blev ikke foreslået."
   },
   "apiErrors": {
-    "model_not_selectable": "Disse modeller kan ikke modtage trafik: {{models}}. Aktivér dem under modeller, eller vælg andre."
+    "model_not_selectable": "Disse Modeller kan ikke modtage trafik: {{models}}. Aktivér dem under Modeller, eller vælg andre."
   }
 }

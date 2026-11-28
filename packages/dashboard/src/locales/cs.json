@@ -35,11 +35,11 @@
       "mcp": "MCP brána"
     },
     "banner": {
-      "permissionWarning": "Některé konfigurační soubory mají volný přístup ({{files}}). Spuštění a požadavky stále fungují. Opravte to v nastavení → Zabezpečení, nebo v hostitelském filesystému, když je to vhodné.",
+      "permissionWarning": "Některé konfigurační soubory mají volný přístup ({{files}}). Spuštění a požadavky stále fungují. Opravte to v Nastavení → Zabezpečení, nebo v hostitelském filesystému, když je to vhodné.",
       "permissionBlocked": "Některá data jsou dočasně nedostupná. Administrátor byl upozorněn.",
       "dismiss": "Zavřít",
       "updateAvailable": "Je k dispozici Routerly v{{latest}}. Vy používáte v{{current}}.",
-      "updateLink": "Aktualizovat v nastavení",
+      "updateLink": "Aktualizovat v Nastavení",
       "mfaRequired": "Pro tuto instanci je vyžadováno dvoufaktorové ověření.",
       "mfaLink": "Nastavit 2FA ve svém profilu",
       "mfaSuffix": "pro zabezpečení vašeho účtu.",
@@ -713,7 +713,7 @@
       "periodDescDate": "V jiných obdobích byly požadavky; nejnovější z nich byl {{date}}.",
       "periodDescGeneric": "Zkuste širší období pro zobrazení dřívějších požadavků.",
       "showAll": "Zobrazit za celé období",
-      "openUsage": "Otevřít usage",
+      "openUsage": "Otevřít Usage",
       "sendTest": "Odeslat testovací požadavek",
       "connectClient": "Připojit klienta",
       "needsPermission": "Nemáte oprávnění pro tento krok: požádejte administrátora."
@@ -734,7 +734,7 @@
         "disabled": "Tento model je vypnutý a nedostává žádný provoz. Zapněte ho v modelech nebo vyberte jiný.",
         "new": "Tento model ještě není zapnutý a nedostává žádný provoz. Zapněte ho v modelech nebo vyberte jiný.",
         "unavailable": "Poskytovatel tento model nyní nenabízí, takže nedostává provoz. Vyberte jiný.",
-        "connection_disabled": "Jeho připojení je vypnuté, takže nedostává provoz. Zapněte ho v připojeních nebo vyberte jiný.",
+        "connection_disabled": "Jeho Připojení je vypnuté, takže nedostává provoz. Zapněte ho v Připojeních nebo vyberte jiný.",
         "orphan": "Jeho připojení už neexistuje, takže nedostává provoz. Vyberte jiný.",
         "missing": "Tento model už neexistuje. Vyberte jiný.",
         "wrong_kind": "Tento typ modelu se pro tuto funkci nehodí. Vyberte jiný."
@@ -1711,7 +1711,7 @@
       },
       "sessionMaxHours": "Délka relace (hodiny)",
       "sessionMaxHoursHint": "Po uplynutí tohoto počtu hodin od přihlášení u poskytovatele identity se lidé musí tam přihlásit znovu. Změny skupin a odebrání u poskytovatele se pak projeví (již otevřená relace může trvat až o hodinu déle). Od 1 do 720.",
-      "publicUrlWarning": "URI přesměrování používá localhost, ale nejste na tomto počítači. Nejprve nastavte veřejnou URL v nastavení › Obecné (CLI: routerly service configure --public-url), poté zde zobrazené URI přesměrování zaregistrujte u poskytovatele identity."
+      "publicUrlWarning": "URI přesměrování používá localhost, ale nejste na tomto počítači. Nejprve nastavte veřejnou URL v Nastavení › Obecné (CLI: routerly service configure --public-url), poté zde zobrazené URI přesměrování zaregistrujte u poskytovatele identity."
     }
   },
   "routers": {
@@ -1757,7 +1757,7 @@
         "rewrite": "Rewrite",
         "callConfig": "Konfigurace volání"
       },
-      "backToRouters": "Zpět na routery",
+      "backToRouters": "Zpět na Routery",
       "backToRoutersTitle": "Zpět na routery",
       "newRouter": "Nový router",
       "newKind": "Nový {{kind}}",
@@ -1880,7 +1880,7 @@
         "anthropicSdk": "Anthropic SDK",
         "anthropicBaseUrlHint": "Základní URL <code>{{baseUrl}}</code>, bez <code>/v1</code>: SDK jej přidá sám.",
         "curl": "curl",
-        "curlHint": "Zkontrolujte zapojení bez instalace čehokoli, poté vyhledejte volání v <usageLink>využití</usageLink>.",
+        "curlHint": "Zkontrolujte zapojení bez instalace čehokoli, poté vyhledejte volání v <usageLink>Využití</usageLink>.",
         "passthrough": {
           "heading": "Jak se připojit",
           "intro": "Passthrough předává každý požadavek beze změny — použijte <strong>svůj vlastní</strong> klíč poskytovatele v horním toku jako API klíč, nikdy nepoužívejte token Routerly. Routerly neukládá ani nevydává pověření pro tento směrovač; vše, co klient pošle, jde přímo poskytovateli.",
@@ -1949,7 +1949,7 @@
         "assignProfileFailed": "Nepodařilo se přiřadit směrovací profil",
         "duplicateTargets": "Cílové modely nesmí obsahovat duplicity.",
         "saveFailed": "Chyba při ukládání směrování routeru",
-        "noProfileAvailable": "Není k dispozici žádný směrovací profil. Vytvořte jeden na stránce profily."
+        "noProfileAvailable": "Není k dispozici žádný směrovací profil. Vytvořte jeden na stránce Profily."
       },
       "form": {
         "routing": "Směrování",
@@ -1958,7 +1958,7 @@
         "customMode": "Vlastní",
         "routingProfile": "Směrovací profil",
         "builtinSuffix": "(vestavěné)",
-        "profileHint": "Politiky pocházejí z profilu a řídí se jeho změnami. Upravte je na stránce profily, nebo přejděte na vlastní pro start z jejich kopie.",
+        "profileHint": "Politiky pocházejí z profilu a řídí se jeho změnami. Upravte je na stránce Profily, nebo přejděte na vlastní pro start z jejich kopie.",
         "saved": "Uloženo!",
         "saveRoutingConfiguration": "Uložit konfiguraci směrování"
       },
@@ -2020,7 +2020,7 @@
       "profileSelect": {
         "ariaLabel": "Optimalizační profil",
         "builtinLabel": "{{label}} (vestavěné)",
-        "hint": "Kroky pocházejí z profilu a řídí se jeho změnami. Upravte je na stránce profily, nebo přejděte na vlastní pro start z jejich kopie.",
+        "hint": "Kroky pocházejí z profilu a řídí se jeho změnami. Upravte je na stránce Profily, nebo přejděte na vlastní pro start z jejich kopie.",
         "disabledSuffix": "(zakázáno)",
         "thresholdSuffix": ", prahová hodnota {{threshold}}",
         "none": "Žádný profil",
@@ -2068,7 +2068,7 @@
         "assignFailed": "Nepodařilo se přiřadit optimalizační profil",
         "saveFailed": "Chyba při ukládání optimalizátorů",
         "previewFailed": "Chyba při spouštění náhledu",
-        "noProfileAvailable": "Není k dispozici žádný optimalizační profil. Vytvořte jeden na stránce profily."
+        "noProfileAvailable": "Není k dispozici žádný optimalizační profil. Vytvořte jeden na stránce Profily."
       },
       "enable": "Zapnout optimalizátory",
       "offHint": "Vypnuto: žádný optimalizátor neběží a požadavky odcházejí beze změny. Uložený profil a kroky se zachovají; zapněte je pro jejich další použití."
@@ -2226,7 +2226,7 @@
       "profileSelect": {
         "ariaLabel": "Bezpečnostní profil",
         "builtinLabel": "{{label}} (vestavěné)",
-        "hint": "Ochranné mechanismy a politiky osobních údajů pocházejí z profilu a řídí se jeho změnami. Upravte je na stránce profily, nebo přejděte na vlastní pro start z jejich kopie.",
+        "hint": "Ochranné mechanismy a politiky osobních údajů pocházejí z profilu a řídí se jeho změnami. Upravte je na stránce Profily, nebo přejděte na vlastní pro start z jejich kopie.",
         "blockingSuffix": ", blokující",
         "disabledSuffix": ", zakázáno",
         "piiRedaction": "Redakce osobních údajů ({{target}})",
@@ -2244,7 +2244,7 @@
       "errors": {
         "assignFailed": "Nepodařilo se přiřadit bezpečnostní profil",
         "saveFailed": "Chyba při ukládání nastavení zabezpečení",
-        "noProfileAvailable": "Není k dispozici žádný bezpečnostní profil. Vytvořte jeden na stránce profily."
+        "noProfileAvailable": "Není k dispozici žádný bezpečnostní profil. Vytvořte jeden na stránce Profily."
       },
       "enable": "Zapnout zabezpečení",
       "offHint": "Vypnuto: neběží žádná kontrola guardrail ani PII, požadavky se odesílají beze změny. Uložená pravidla, PII zásady a profil zůstanou zachovány; zapněte zabezpečení, aby se znovu spustily.",
@@ -2459,7 +2459,7 @@
       }
     },
     "form": {
-      "backToConnections": "Zpět na připojení",
+      "backToConnections": "Zpět na Připojení",
       "editTitle": "Upravit připojení",
       "addTitle": "Přidat připojení",
       "createNoPermission": "Vaše role nemůže vytvářet připojení (vyžaduje connections:manage).",
@@ -2572,7 +2572,7 @@
   },
   "models": {
     "discovery": {
-      "backToModels": "Zpět na modely",
+      "backToModels": "Zpět na Modely",
       "title": "Objevování modelů",
       "subtitle": "Procházejte dostupné modely a přidávejte je do své směrovací konfigurace",
       "count": "{{count}} modelů",
@@ -2633,7 +2633,7 @@
       "import": {
         "importTitle": "Import into {{label}}",
         "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to connections",
+        "backToConnections": "Back to Connections",
         "selected": "{{count}} selected",
         "importSelected": "Import selected",
         "clearSelection": "Clear",
@@ -2657,7 +2657,7 @@
       }
     },
     "form": {
-      "backToModels": "Zpět na modely",
+      "backToModels": "Zpět na Modely",
       "title": {
         "add": "Přidat model",
         "edit": "Upravit model",
@@ -2717,7 +2717,7 @@
         "custom": "Vlastní",
         "connection": "Připojení",
         "selectPlaceholder": "— vyberte připojení —",
-        "noneAvailable": "Pro tohoto poskytovatele nejsou k dispozici žádná přednastavená připojení. Přejděte na vlastní, nebo vytvořte jedno na stránce připojení.",
+        "noneAvailable": "Pro tohoto poskytovatele nejsou k dispozici žádná přednastavená Připojení. Přejděte na vlastní, nebo vytvořte jedno na stránce Připojení.",
         "editHint": "Pozdější úprava tohoto připojení aktualizuje každý model k němu vázaný."
       },
       "capabilities": {
@@ -3229,7 +3229,7 @@
     },
     "connectCard": {
       "title": "Připojit klienta",
-      "desc": "Namiřte Claude code, Codex, Cursor a {{count}} dalších na tuto brány."
+      "desc": "Namiřte Claude Code, Codex, Cursor a {{count}} dalších na tuto brány."
     },
     "empty": {
       "title": "Routerly dosud neobsluhoval žádné požadavky",
@@ -3694,11 +3694,11 @@
         },
         "routing": {
           "q": "Jak funguje směrování modelů?",
-          "a": "Každý router má směrovací politiku, která rozhoduje, který model obdrží požadavek. Politiky zahrnují round-robin, nejnižší cenu, nejrychlejší odpověď, záložní řetězce a další. Konfigurujete je pro každý router pod routery → Směrování."
+          "a": "Každý router má směrovací politiku, která rozhoduje, který model obdrží požadavek. Politiky zahrnují round-robin, nejnižší cenu, nejrychlejší odpověď, záložní řetězce a další. Konfigurujete je pro každý router pod Routery → Směrování."
         },
         "addModel": {
           "q": "Jak přidám nový AI model?",
-          "a": "Přejděte na modely → Přidat model. Můžete přidat jakéhokoli poskytovatele kompatibilního s OpenAI (Ollama, LM Studio, vlastní koncové body) nebo nativní koncový bod Anthropic. Vyplňte základní URL, API klíč a ID modelu — Routerly se postará o zbytek."
+          "a": "Přejděte na Modely → Přidat model. Můžete přidat jakéhokoli poskytovatele kompatibilního s OpenAI (Ollama, LM Studio, vlastní koncové body) nebo nativní koncový bod Anthropic. Vyplňte základní URL, API klíč a ID modelu — Routerly se postará o zbytek."
         },
         "dataStored": {
           "q": "Jsou má data uložena? Zaznamenávají se mé prompty?",
@@ -3765,7 +3765,7 @@
       "loadFailed": "Nepodařilo se načíst uživatele",
       "saveFailed": "Uložení se nezdařilo"
     },
-    "ssoManaged": "Tento účet je spravován jednotným přihlášením. E-mail, role a routery se při každém přihlášení řídí skupinami poskytovatele identity; mapování skupin změníte v nastavení › Zabezpečení.",
+    "ssoManaged": "Tento účet je spravován jednotným přihlášením. E-mail, role a routery se při každém přihlášení řídí skupinami poskytovatele identity; mapování skupin změníte v Nastavení › Zabezpečení.",
     "suspended": "Tento účet je pozastaven: poslední jednotné přihlášení bylo odmítnuto, protože jeho skupiny neodpovídají žádné roli. Zobrazená role a routery jsou poslední známé. Po dalším úspěšném jednotném přihlášení bude opět fungovat."
   },
   "roles": {
@@ -3886,7 +3886,7 @@
       "security-complete": "Úplná ochrana"
     },
     "form": {
-      "backToProfiles": "Zpět na profily",
+      "backToProfiles": "Zpět na Profily",
       "newProfileTitle": {
         "routing": "Nový profil směrování",
         "optimizer": "Nový profil optimalizátoru",
@@ -3973,7 +3973,7 @@
       "replaceToken": "Nahraďte",
       "withRouterToken": "tokenem routeru:",
       "createOne": "vytvořte jeden",
-      "onRoutersPage": "na stránce routery.",
+      "onRoutersPage": "na stránce Routery.",
       "modelLabel": "Model:",
       "modelHint": "předává výběr Routerly, funguje i jakékoli ID modelu z",
       "modelsLink": "Modely",
@@ -4021,7 +4021,7 @@
       "apiKeyDescription": "Token routeru, odeslaný jako",
       "or": "nebo",
       "createOne": "Vytvořte jeden",
-      "onRoutersPage": "na stránce routery.",
+      "onRoutersPage": "na stránce Routery.",
       "modelDescription": "umožňuje Routerly vybrat. Funguje i jakékoli ID modelu z",
       "modelsLink": "Modely",
       "worksToo": "stránky."
@@ -4135,7 +4135,7 @@
       "tools": "s nástroji",
       "invalid": "Zadejte počet tokenů, 0 nebo více.",
       "result": "Požadavek o {{tokens}} tokenech patří do úrovně {{tier}}. Je volán s:",
-      "mechanicalOnly": "Náhled používá pouze prahy tokenů: politiky založené na modelech (v obou režimech) čtou skutečný požadavek a zde nejsou simulovány. Vyzkoušejte je v playground a zkontrolujte ve využití.",
+      "mechanicalOnly": "Náhled používá pouze prahy tokenů: politiky založené na modelech (v obou režimech) čtou skutečný požadavek a zde nejsou simulovány. Vyzkoušejte je v Playground a zkontrolujte ve Využití.",
       "outputTokens": "Požadované výstupní tokeny ukázkového požadavku",
       "outputTokensPlaceholder": "volitelné",
       "outputTokensUnit": "požadované výstupní tokeny"
@@ -4145,8 +4145,8 @@
       "values_single_cap": "{{policy}} je v pokročilém režimu, ale výstupní limit má stejný začátek i konec ({{value}}): model jej nemůže změnit.",
       "no_policy_enabled": "Není povolena žádná politika: požadavek se neupravuje."
     },
-    "evidence": "Abyste viděli, že to funguje, otevřete volání ve využití: detail volání ukáže úroveň, zdroj (Router nebo profil) a nastavení aplikovaná nebo přeskočená, a položka v trace \"router:call-config\" ukáže, jak byla úroveň rozhodnuta.",
-    "evidenceLink": "Otevřete volání tohoto routeru ve využití",
+    "evidence": "Abyste viděli, že to funguje, otevřete volání ve Využití: detail volání ukáže úroveň, zdroj (Router nebo profil) a nastavení aplikovaná nebo přeskočená, a položka v trace \"router:call-config\" ukáže, jak byla úroveň rozhodnuta.",
+    "evidenceLink": "Otevřete volání tohoto routeru ve Využití",
     "policies": {
       "title": "Politiky, které rozhodují o složitosti",
       "intro": "První má největší váhu. Povolené politiky běží paralelně.",
@@ -4244,7 +4244,7 @@
       "inherited": "Zděděno z připojení: {{value}}",
       "inheritedNone": "Není deklarováno v připojení (neznámo)",
       "ownHint": "Deklarace hodnoty zde přepíše hodnotu z připojení pro tento model.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -4339,7 +4339,7 @@
     "effects": {
       "title": "Effect on routers",
       "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's routing tab.",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
@@ -4486,7 +4486,7 @@
       "confirmDisconnect": "Odpojit „{{name}}“? Klienti brány nebudou moci volat jeho nástroje, dokud jej někdo znovu neautorizuje.",
       "notRevoked": "Zde bylo odpojeno, ale poskytovatel nepotvrdil zrušení oprávnění: odstraňte tam také Routerly ze svého účtu.",
       "connected": "Server je autorizován. Nyní můžete prozkoumat jeho nástroje.",
-      "publicUrlWarning": "Veřejná URL Routerly ukazuje na localhost:; po přihlášení se váš prohlížeč sem nevrátí. Nastavte veřejnou URL v nastavení.",
+      "publicUrlWarning": "Veřejná URL Routerly ukazuje na localhost:; po přihlášení se váš prohlížeč sem nevrátí. Nastavte veřejnou URL v Nastavení.",
       "clientId": "Client ID",
       "clientIdHint": "Nechte prázdné: Routerly se zaregistruje sama.",
       "clientSecret": "Tajný klíč klienta",
@@ -4642,7 +4642,7 @@
           "create": "Vytvořte skupinu a dejte jí název; zařaďte ji pod nadřazenou skupinu, abyste modelovali organizaci > tým.",
           "assign": "Přiřaďte routery, jejichž požadavky se musí počítat pro tuto skupinu.",
           "limit": "Nastavte jeden nebo více limitů (náklady, požadavky nebo tokeny) na určité období nebo v průběhu posuvného časového okna.",
-          "watch": "Sledujte výdaje zde a otevřete <usageLink>využití</usageLink>, abyste viděli požadavky; stopa odmítnutého požadavku označuje skupinu, která ho zablokovala."
+          "watch": "Sledujte výdaje zde a otevřete <usageLink>Využití</usageLink>, abyste viděli požadavky; stopa odmítnutého požadavku označuje skupinu, která ho zablokovala."
         }
       },
       "emptyAction": "Vytvořte první skupinu"
@@ -4676,6 +4676,6 @@
     "syncNotVerified": "{{count}} modelů katalogu není ověřeno a nebylo navrženo."
   },
   "apiErrors": {
-    "model_not_selectable": "Tyto modely nemohou přijímat provoz: {{models}}. Povolte je v části modely nebo vyberte jiné."
+    "model_not_selectable": "Tyto Modely nemohou přijímat provoz: {{models}}. Povolte je v části Modely nebo vyberte jiné."
   }
 }

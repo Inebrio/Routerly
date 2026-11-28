@@ -35,11 +35,11 @@
       "mcp": "Brama MCP"
     },
     "banner": {
-      "permissionWarning": "Kilka plików konfiguracyjnych ma permisywny dostęp ({{files}}). Uruchamianie i żądania nadal działają. Napraw to z ustawienia → Bezpieczeństwo, lub z systemu plików hosta, gdy jest to wygodne.",
+      "permissionWarning": "Kilka plików konfiguracyjnych ma permisywny dostęp ({{files}}). Uruchamianie i żądania nadal działają. Napraw to z Ustawienia → Bezpieczeństwo, lub z systemu plików hosta, gdy jest to wygodne.",
       "permissionBlocked": "Niektóre dane są tymczasowo niedostępne. Administrator został powiadomiony.",
       "dismiss": "Odrzuć",
       "updateAvailable": "Routerly v{{latest}} jest dostępna. Używasz v{{current}}.",
-      "updateLink": "Aktualizuj w ustawieniach",
+      "updateLink": "Aktualizuj w Ustawieniach",
       "mfaRequired": "Uwierzytelnianie dwuskładnikowe jest wymagane dla tej instancji.",
       "mfaLink": "Skonfiguruj 2FA w swoim profilu",
       "mfaSuffix": "aby zabezpieczyć swoje konto.",
@@ -695,7 +695,7 @@
       "decisionModels": "Model decyzyjny i rezerwy",
       "minConfidence": "Minimalna pewność",
       "minConfidenceHint": "Poniżej tej średniej pewności modelu decyzyjnego kandydatów szereguje domyślny algorytm. Domyślnie: {{value}}%.",
-      "noDecisionModel": "Brak dostępnego modelu decyzyjnego. Dodaj go w sekcji modele."
+      "noDecisionModel": "Brak dostępnego modelu decyzyjnego. Dodaj go w sekcji Modele."
     },
     "clear": "Wyczyść",
     "sortable": {
@@ -713,7 +713,7 @@
       "periodDescDate": "W innych okresach były żądania; najnowsze: {{date}}.",
       "periodDescGeneric": "Spróbuj dłuższego okresu, aby zobaczyć wcześniejsze żądania.",
       "showAll": "Pokaż cały czas",
-      "openUsage": "Otwórz usage",
+      "openUsage": "Otwórz Usage",
       "sendTest": "Wyślij testowe żądanie",
       "connectClient": "Podłącz klienta",
       "needsPermission": "Nie masz uprawnień do tego kroku: poproś administratora."
@@ -734,7 +734,7 @@
         "disabled": "Ten model jest wyłączony i nie otrzymuje ruchu. Włącz go ponownie w modelach lub wybierz inny.",
         "new": "Ten model nie jest jeszcze włączony i nie otrzymuje ruchu. Włącz go w modelach lub wybierz inny.",
         "unavailable": "Dostawca nie oferuje teraz tego modelu, więc nie otrzymuje on ruchu. Wybierz inny.",
-        "connection_disabled": "Jego połączenie jest wyłączone, więc nie otrzymuje ruchu. Włącz je ponownie w połączeniach lub wybierz inny.",
+        "connection_disabled": "Jego połączenie jest wyłączone, więc nie otrzymuje ruchu. Włącz je ponownie w Połączeniach lub wybierz inny.",
         "orphan": "Jego połączenie już nie istnieje, więc nie otrzymuje ruchu. Wybierz inny.",
         "missing": "Ten model już nie istnieje. Wybierz inny.",
         "wrong_kind": "Ten typ modelu nie pasuje do tej funkcji. Wybierz inny."
@@ -1711,7 +1711,7 @@
       },
       "sessionMaxHours": "Czas trwania sesji (godziny)",
       "sessionMaxHoursHint": "Po upływie tylu godzin od zalogowania u dostawcy tożsamości użytkownicy muszą zalogować się tam ponownie. Zmiany grup i usunięcia u dostawcy zaczynają wtedy obowiązywać (już otwarta sesja może potrwać do godziny dłużej). Od 1 do 720.",
-      "publicUrlWarning": "URI przekierowania używa localhost, ale nie jesteś na tym komputerze. Najpierw ustaw publiczny adres URL w ustawienia › Ogólne (CLI: routerly service configure --public-url), a następnie zarejestruj widoczny tutaj URI przekierowania u dostawcy tożsamości."
+      "publicUrlWarning": "URI przekierowania używa localhost, ale nie jesteś na tym komputerze. Najpierw ustaw publiczny adres URL w Ustawienia › Ogólne (CLI: routerly service configure --public-url), a następnie zarejestruj widoczny tutaj URI przekierowania u dostawcy tożsamości."
     }
   },
   "routers": {
@@ -1880,7 +1880,7 @@
         "anthropicSdk": "SDK Anthropic",
         "anthropicBaseUrlHint": "Podstawowy adres URL <code>{{baseUrl}}</code>, bez <code>/v1</code>: SDK dodaje go.",
         "curl": "curl",
-        "curlHint": "Sprawdź okablowanie bez instalowania czegokolwiek, a następnie poszukaj wywołania w <usageLink>użyciu</usageLink>.",
+        "curlHint": "Sprawdź okablowanie bez instalowania czegokolwiek, a następnie poszukaj wywołania w <usageLink>Użyciu</usageLink>.",
         "passthrough": {
           "heading": "Jak się połączyć",
           "intro": "Passthrough przekazuje każde żądanie bez zmian — użyj <strong>własnego</strong> klucza upstream providera jako klucza API, nigdy tokena Routerly. Routerly nie przechowuje ani nie wydaje poświadczenia dla tego routera; wszystko, co wyśle klient, idzie bezpośrednio do providera.",
@@ -2633,7 +2633,7 @@
       "import": {
         "importTitle": "Import into {{label}}",
         "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to connections",
+        "backToConnections": "Back to Connections",
         "selected": "{{count}} selected",
         "importSelected": "Import selected",
         "clearSelection": "Clear",
@@ -2717,7 +2717,7 @@
         "custom": "Niestandardowy",
         "connection": "Połączenie",
         "selectPlaceholder": "- wybierz połączenie -",
-        "noneAvailable": "Brak wstępnie skonfigurowanych połączeń dla tego dostawcy. Przełącz na niestandardowy lub utwórz jedno na stronie połączenia.",
+        "noneAvailable": "Brak wstępnie skonfigurowanych połączeń dla tego dostawcy. Przełącz na niestandardowy lub utwórz jedno na stronie Połączenia.",
         "editHint": "Edytowanie tego połączenia później aktualizuje każdy model powiązany z nim."
       },
       "capabilities": {
@@ -3229,7 +3229,7 @@
     },
     "connectCard": {
       "title": "Połącz klienta",
-      "desc": "Wskaż Claude code, Codex, Cursor i {{count}} więcej na tę bramę."
+      "desc": "Wskaż Claude Code, Codex, Cursor i {{count}} więcej na tę bramę."
     },
     "empty": {
       "title": "Routerly jeszcze nie obsłużył żadnych żądań",
@@ -3698,7 +3698,7 @@
         },
         "addModel": {
           "q": "Jak dodać nowy model AI?",
-          "a": "Przejdź do modele → Dodaj model. Możesz dodać dowolnego dostawcę kompatybilnego z OpenAI (Ollama, LM Studio, niestandardowe punkty końcowe) lub natywny punkt końcowy Anthropic. Wypełnij podstawowy adres URL, klucz API i identyfikator modelu - Routerly zajmie się resztą."
+          "a": "Przejdź do Modele → Dodaj model. Możesz dodać dowolnego dostawcę kompatybilnego z OpenAI (Ollama, LM Studio, niestandardowe punkty końcowe) lub natywny punkt końcowy Anthropic. Wypełnij podstawowy adres URL, klucz API i identyfikator modelu - Routerly zajmie się resztą."
         },
         "dataStored": {
           "q": "Czy moje dane są przechowywane? Czy moje prompty są rejestrowane?",
@@ -3765,7 +3765,7 @@
       "loadFailed": "Nie udało się załadować użytkownika",
       "saveFailed": "Nie udało się zapisać"
     },
-    "ssoManaged": "To konto jest zarządzane przez logowanie jednokrotne. E-mail, rola i routery wynikają z grup dostawcy tożsamości przy każdym logowaniu; mapowanie grup zmienisz w ustawienia › Bezpieczeństwo.",
+    "ssoManaged": "To konto jest zarządzane przez logowanie jednokrotne. E-mail, rola i routery wynikają z grup dostawcy tożsamości przy każdym logowaniu; mapowanie grup zmienisz w Ustawienia › Bezpieczeństwo.",
     "suspended": "To konto jest zawieszone: ostatnie logowanie jednokrotne zostało odrzucone, ponieważ jego grupy nie pasują do żadnej roli. Wyświetlana rola i routery są ostatnio znanymi. Konto znów zadziała po kolejnym udanym logowaniu jednokrotnym."
   },
   "roles": {
@@ -3973,7 +3973,7 @@
       "replaceToken": "Zamień",
       "withRouterToken": "z tokenem routera:",
       "createOne": "utwórz jeden",
-      "onRoutersPage": "na stronie routery.",
+      "onRoutersPage": "na stronie Routery.",
       "modelLabel": "Model:",
       "modelHint": "przekazuje wybór Routerly, każdy identyfikator modelu z",
       "modelsLink": "Modele",
@@ -4021,7 +4021,7 @@
       "apiKeyDescription": "Token routera, wysłany jako",
       "or": "lub",
       "createOne": "Utwórz jeden",
-      "onRoutersPage": "na stronie routery.",
+      "onRoutersPage": "na stronie Routery.",
       "modelDescription": "niech Routerly wybierze. Każdy identyfikator modelu z",
       "modelsLink": "Modele",
       "worksToo": "strona działa również."
@@ -4135,7 +4135,7 @@
       "tools": "z narzędziami",
       "invalid": "Wprowadź liczbę tokenów, 0 lub więcej.",
       "result": "Żądanie o {{tokens}} tokenach należy do poziomu {{tier}}. Wywołane z:",
-      "mechanicalOnly": "Podgląd używa tylko progów tokenów: polityki oparte na modelu (w obu trybach) czytają rzeczywiste żądanie i nie są tutaj symulowane. Wypróbuj je na plac zabaw i sprawdź w użycie.",
+      "mechanicalOnly": "Podgląd używa tylko progów tokenów: polityki oparte na modelu (w obu trybach) czytają rzeczywiste żądanie i nie są tutaj symulowane. Wypróbuj je na Plac zabaw i sprawdź w Użycie.",
       "outputTokens": "Żądane tokeny wyjściowe przykładowego żądania",
       "outputTokensPlaceholder": "opcjonalne",
       "outputTokensUnit": "żądane tokeny wyjściowe"
@@ -4145,8 +4145,8 @@
       "values_single_cap": "{{policy}} jest w trybie zaawansowanym, ale limit wyjścia ma taki sam początek i koniec ({{value}}): model nie może tego zmienić.",
       "no_policy_enabled": "Żadna zasada nie jest włączona: żądanie nie jest modyfikowane."
     },
-    "evidence": "Aby zobaczyć, że to działa, otwórz wywołania w użycie: szczegóły wywołania pokazują poziom, źródło (Router lub profil) oraz zastosowane lub pominięte ustawienia, a wpis śledzenia \"router:call-config\" pokazuje, jak zdecydowano o poziomie.",
-    "evidenceLink": "Otwórz wywołania tego routera na stronie użycie",
+    "evidence": "Aby zobaczyć, że to działa, otwórz wywołania w Użycie: szczegóły wywołania pokazują poziom, źródło (Router lub profil) oraz zastosowane lub pominięte ustawienia, a wpis śledzenia \"router:call-config\" pokazuje, jak zdecydowano o poziomie.",
+    "evidenceLink": "Otwórz wywołania tego routera na stronie Użycie",
     "policies": {
       "title": "Polityki decydujące o złożoności",
       "intro": "Pierwsza ma największą wagę. Włączone zasady działają równolegle.",
@@ -4244,7 +4244,7 @@
       "inherited": "Dziedziczone z połączenia: {{value}}",
       "inheritedNone": "Nie zadeklarowano w połączeniu (nieznane)",
       "ownHint": "Deklaracja wartości tutaj nadpisuje połączenie dla tego modelu.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -4339,7 +4339,7 @@
     "effects": {
       "title": "Effect on routers",
       "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's routing tab.",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
@@ -4486,7 +4486,7 @@
       "confirmDisconnect": "Odłączyć „{{name}}”? Klienci bramy nie będą mogli wywoływać jego narzędzi, dopóki ktoś ponownie go nie autoryzuje.",
       "notRevoked": "Odłączono tutaj, ale dostawca nie potwierdził unieważnienia: usuń Routerly także ze swojego konta u niego.",
       "connected": "Serwer jest autoryzowany. Możesz teraz odkryć jego narzędzia.",
-      "publicUrlWarning": "Publiczny URL Routerly wskazuje na localhost: po zalogowaniu przeglądarka nie wróci tutaj. Ustaw publiczny URL w ustawieniach.",
+      "publicUrlWarning": "Publiczny URL Routerly wskazuje na localhost: po zalogowaniu przeglądarka nie wróci tutaj. Ustaw publiczny URL w Ustawieniach.",
       "clientId": "Client ID",
       "clientIdHint": "Pozostaw puste: Routerly zarejestruje się sam.",
       "clientSecret": "Client secret",
@@ -4642,7 +4642,7 @@
           "create": "Utwórz grupę i nadaj jej nazwę; umieść ją pod grupą nadrzędną, aby odzwierciedlić organizację > zespół.",
           "assign": "Przypisz routery, których żądania muszą być liczone w grupie.",
           "limit": "Ustaw jeden lub więcej limitów (koszty, żądania lub tokeny) na określony okres lub w przesuwającym się oknie.",
-          "watch": "Obserwuj wydatki tutaj i otwórz <usageLink>użycie</usageLink>, aby zobaczyć żądania; ślad odrzuconego żądania identyfikuje grupę, która je zablokowała."
+          "watch": "Obserwuj wydatki tutaj i otwórz <usageLink>Użycie</usageLink>, aby zobaczyć żądania; ślad odrzuconego żądania identyfikuje grupę, która je zablokowała."
         }
       },
       "emptyAction": "Utwórz pierwszą grupę"
@@ -4676,6 +4676,6 @@
     "syncNotVerified": "{{count}} modeli z katalogu nie jest zweryfikowanych i nie zostało zaproponowanych."
   },
   "apiErrors": {
-    "model_not_selectable": "Te modele nie mogą otrzymywać ruchu: {{models}}. Włącz je na stronie modele lub wybierz inne."
+    "model_not_selectable": "Te Modele nie mogą otrzymywać ruchu: {{models}}. Włącz je na stronie Modele lub wybierz inne."
   }
 }

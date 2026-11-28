@@ -35,7 +35,7 @@
       "mcp": "MCP-yhdyskäytävä"
     },
     "banner": {
-      "permissionWarning": "Joillakin asetustiedostoilla on luvallinen pääsy ({{files}}). Käynnistys ja pyynnöt toimivat yhä. Korjaa se asetukset → Turvallisuus -kohdasta, tai isäntäpalvelimen tiedostojärjestelmästä kun siihen on mahdollisuus.",
+      "permissionWarning": "Joillakin asetustiedostoilla on luvallinen pääsy ({{files}}). Käynnistys ja pyynnöt toimivat yhä. Korjaa se Asetukset → Turvallisuus -kohdasta, tai isäntäpalvelimen tiedostojärjestelmästä kun siihen on mahdollisuus.",
       "permissionBlocked": "Jotkin tiedot ovat tilapäisesti poissa käytöstä. Ylläpitäjälle on ilmoitettu.",
       "dismiss": "Hylkää",
       "updateAvailable": "Routerly v{{latest}} on saatavilla. Käytössäsi on v{{current}}.",
@@ -713,7 +713,7 @@
       "periodDescDate": "Pyyntöjä oli muilla ajanjaksoilla; uusin {{date}}.",
       "periodDescGeneric": "Kokeile laajempaa aikaväliä nähdäksesi aiemmat pyynnöt.",
       "showAll": "Näytä koko ajalta",
-      "openUsage": "Avaa usage",
+      "openUsage": "Avaa Usage",
       "sendTest": "Lähetä testipyyntö",
       "connectClient": "Yhdistä asiakas",
       "needsPermission": "Sinulla ei ole oikeutta tähän vaiheeseen: pyydä järjestelmänvalvojaa."
@@ -731,17 +731,17 @@
         "wrong_kind": "Väärä tyyppi"
       },
       "hint": {
-        "disabled": "Tämä malli on poistettu käytöstä eikä saa liikennettä. Ota se uudelleen käyttöön kohdassa mallit tai valitse toinen.",
-        "new": "Tätä mallia ei ole vielä otettu käyttöön, eikä se saa liikennettä. Ota se käyttöön kohdassa mallit tai valitse toinen.",
+        "disabled": "Tämä malli on poistettu käytöstä eikä saa liikennettä. Ota se uudelleen käyttöön kohdassa Mallit tai valitse toinen.",
+        "new": "Tätä mallia ei ole vielä otettu käyttöön, eikä se saa liikennettä. Ota se käyttöön kohdassa Mallit tai valitse toinen.",
         "unavailable": "Palveluntarjoaja ei tarjoa mallia juuri nyt, joten se ei saa liikennettä. Valitse toinen.",
-        "connection_disabled": "Mallin yhteys on poistettu käytöstä, joten se ei saa liikennettä. Ota yhteys käyttöön kohdassa yhteydet tai valitse toinen.",
+        "connection_disabled": "Mallin yhteys on poistettu käytöstä, joten se ei saa liikennettä. Ota yhteys käyttöön kohdassa Yhteydet tai valitse toinen.",
         "orphan": "Mallin yhteyttä ei enää ole, joten se ei saa liikennettä. Valitse toinen.",
         "missing": "Tätä mallia ei enää ole. Valitse toinen.",
         "wrong_kind": "Tämä mallityyppi ei sovi toimintoon. Valitse toinen."
       },
       "openModels": "Avaa mallit",
       "openConnections": "Avaa yhteydet",
-      "none": "Yhtään mallia ei voi valita: ota jokin käyttöön kohdassa mallit.",
+      "none": "Yhtään mallia ei voi valita: ota jokin käyttöön kohdassa Mallit.",
       "loadError": "Malleja ei voitu ladata. Lataa sivu uudelleen."
     },
     "headerRows": {
@@ -1711,7 +1711,7 @@
       },
       "sessionMaxHours": "Istunnon pituus (tuntia)",
       "sessionMaxHoursHint": "Kun identiteetintarjoajalle kirjautumisesta on kulunut näin monta tuntia, käyttäjien on kirjauduttava sinne uudelleen. Ryhmämuutokset ja poistot tarjoajalla tulevat silloin voimaan (jo avoin istunto voi kestää enintään tunnin pidempään). 1–720.",
-      "publicUrlWarning": "Uudelleenohjauksen URI käyttää localhostia, mutta et ole tällä koneella. Aseta ensin julkinen URL kohdassa asetukset › Yleiset (CLI: routerly service configure --public-url) ja rekisteröi sitten tässä näkyvä uudelleenohjauksen URI identiteetintarjoajalla."
+      "publicUrlWarning": "Uudelleenohjauksen URI käyttää localhostia, mutta et ole tällä koneella. Aseta ensin julkinen URL kohdassa Asetukset › Yleiset (CLI: routerly service configure --public-url) ja rekisteröi sitten tässä näkyvä uudelleenohjauksen URI identiteetintarjoajalla."
     }
   },
   "routers": {
@@ -1880,7 +1880,7 @@
         "anthropicSdk": "Anthropic SDK",
         "anthropicBaseUrlHint": "Perus-URL <code>{{baseUrl}}</code>, ilman <code>/v1</code>:ää: SDK lisää sen.",
         "curl": "curl",
-        "curlHint": "Tarkista kytkennät asentamatta mitään, ja katso sitten kutsua <usageLink>käyttö</usageLink>-sivulta.",
+        "curlHint": "Tarkista kytkennät asentamatta mitään, ja katso sitten kutsua <usageLink>Käyttö</usageLink>-sivulta.",
         "passthrough": {
           "heading": "Yhdistäminen",
           "intro": "Passthrough välittää jokaisen pyynnön muuttumattomana — käytä <strong>omaa</strong> ylävirran palveluntarjoajan API-avainta, älä Routerly-tunnusta. Routerly ei tallenna tai myönnä tunnistetietoja tälle reitittimelle; mitä asiakasta lähettää menee suoraan palveluntarjoajalle.",
@@ -1949,7 +1949,7 @@
         "assignProfileFailed": "Reititysprofiilin liittäminen epäonnistui",
         "duplicateTargets": "Kohdemalleissa ei voi olla kaksoiskappaleita.",
         "saveFailed": "Virhe tallennettaessa reitittimen reititystä",
-        "noProfileAvailable": "Reititysprofiilia ei ole saatavilla. Luo yksi profiilit-sivulla."
+        "noProfileAvailable": "Reititysprofiilia ei ole saatavilla. Luo yksi Profiilit-sivulla."
       },
       "form": {
         "routing": "Reititys",
@@ -1958,7 +1958,7 @@
         "customMode": "Mukautettu",
         "routingProfile": "Reititysprofiili",
         "builtinSuffix": "(sisäänrakennettu)",
-        "profileHint": "Käytännöt tulevat profiilista ja seuraavat sen muutoksia. Muokkaa niitä profiilit-sivulla, tai vaihda mukautettu-tilaan aloittaaksesi niiden kopiosta.",
+        "profileHint": "Käytännöt tulevat profiilista ja seuraavat sen muutoksia. Muokkaa niitä Profiilit-sivulla, tai vaihda mukautettu-tilaan aloittaaksesi niiden kopiosta.",
         "saved": "Tallennettu!",
         "saveRoutingConfiguration": "Tallenna reititysasetukset"
       },
@@ -2020,7 +2020,7 @@
       "profileSelect": {
         "ariaLabel": "Optimointiprofiili",
         "builtinLabel": "{{label}} (sisäänrakennettu)",
-        "hint": "Vaiheet tulevat profiilista ja seuraavat sen muutoksia. Muokkaa niitä profiilit-sivulla, tai vaihda mukautettu-tilaan aloittaaksesi niiden kopiosta.",
+        "hint": "Vaiheet tulevat profiilista ja seuraavat sen muutoksia. Muokkaa niitä Profiilit-sivulla, tai vaihda mukautettu-tilaan aloittaaksesi niiden kopiosta.",
         "disabledSuffix": "(pois käytöstä)",
         "thresholdSuffix": ", kynnys {{threshold}}",
         "none": "Ei profiilia",
@@ -2068,7 +2068,7 @@
         "assignFailed": "Optimointiprofiilin liittäminen epäonnistui",
         "saveFailed": "Virhe tallennettaessa optimoijia",
         "previewFailed": "Virhe suoritettaessa esikatselua",
-        "noProfileAvailable": "Optimointiprofiilia ei ole saatavilla. Luo yksi profiilit-sivulla."
+        "noProfileAvailable": "Optimointiprofiilia ei ole saatavilla. Luo yksi Profiilit-sivulla."
       },
       "enable": "Ota optimoijat käyttöön",
       "offHint": "Pois: mikään optimoija ei aja, ja pyynnöt lähtevät muuttamattomina. Tallennettu profiili ja vaiheet säilyvät; ota käyttöön, jos haluat käyttää niitä uudelleen."
@@ -2226,7 +2226,7 @@
       "profileSelect": {
         "ariaLabel": "Turvallisuusprofiili",
         "builtinLabel": "{{label}} (sisäänrakennettu)",
-        "hint": "Suojakaiteet ja PII-käytännöt tulevat profiilista ja seuraavat sen muutoksia. Muokkaa niitä profiilit-sivulla, tai vaihda mukautettu-tilaan aloittaaksesi niiden kopiosta.",
+        "hint": "Suojakaiteet ja PII-käytännöt tulevat profiilista ja seuraavat sen muutoksia. Muokkaa niitä Profiilit-sivulla, tai vaihda mukautettu-tilaan aloittaaksesi niiden kopiosta.",
         "blockingSuffix": ", estävä",
         "disabledSuffix": ", pois käytöstä",
         "piiRedaction": "PII-peittäminen ({{target}})",
@@ -2244,7 +2244,7 @@
       "errors": {
         "assignFailed": "Turvallisuusprofiilin liittäminen epäonnistui",
         "saveFailed": "Virhe tallennettaessa turvallisuusasetuksia",
-        "noProfileAvailable": "Turvallisuusprofiilia ei ole saatavilla. Luo yksi profiilit-sivulla."
+        "noProfileAvailable": "Turvallisuusprofiilia ei ole saatavilla. Luo yksi Profiilit-sivulla."
       },
       "enable": "Ota turvallisuus käyttöön",
       "offHint": "Pois: mitään guardrail- tai PII-tarkistusta ei suoriteta, pyynnöt lähetetään sellaisinaan. Tallennetut säännöt, PII-käytännöt ja profiili säilyvät; ota turvallisuus käyttöön, jotta ne toimivat taas.",
@@ -2633,7 +2633,7 @@
       "import": {
         "importTitle": "Import into {{label}}",
         "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to connections",
+        "backToConnections": "Back to Connections",
         "selected": "{{count}} selected",
         "importSelected": "Import selected",
         "clearSelection": "Clear",
@@ -2717,7 +2717,7 @@
         "custom": "Mukautettu",
         "connection": "Yhteys",
         "selectPlaceholder": "— valitse yhteys —",
-        "noneAvailable": "Ei esimääritettyjä yhteyksiä tälle palveluntarjoajalle. Vaihda mukautettu-tilaan, tai luo yksi yhteydet-sivulla.",
+        "noneAvailable": "Ei esimääritettyjä yhteyksiä tälle palveluntarjoajalle. Vaihda mukautettu-tilaan, tai luo yksi Yhteydet-sivulla.",
         "editHint": "Tämän yhteyden muokkaaminen myöhemmin päivittää kaikki siihen sidotut mallit."
       },
       "capabilities": {
@@ -3229,7 +3229,7 @@
     },
     "connectCard": {
       "title": "Yhdistä asiakas",
-      "desc": "Osoita Claude code, Codex, Cursor ja {{count}} muuta tähän yhdyskäytävään."
+      "desc": "Osoita Claude Code, Codex, Cursor ja {{count}} muuta tähän yhdyskäytävään."
     },
     "empty": {
       "title": "Routerly ei ole vielä käsitellyt yhtään pyyntöä",
@@ -3694,11 +3694,11 @@
         },
         "routing": {
           "q": "Miten mallien reititys toimii?",
-          "a": "Kullakin reitittimellä on reitityskäytäntö, joka päättää, mikä malli vastaanottaa pyynnön. Käytäntöihin kuuluu vuorottelu, halvin kustannus, nopein vaste, varaketjut ja muita. Voit määrittää niitä reitittimittäin kohdassa reitittimet → Reititys."
+          "a": "Kullakin reitittimellä on reitityskäytäntö, joka päättää, mikä malli vastaanottaa pyynnön. Käytäntöihin kuuluu vuorottelu, halvin kustannus, nopein vaste, varaketjut ja muita. Voit määrittää niitä reitittimittäin kohdassa Reitittimet → Reititys."
         },
         "addModel": {
           "q": "Miten lisään uuden AI-mallin?",
-          "a": "Siirry kohtaan mallit → Lisää malli. Voit lisätä minkä tahansa OpenAI-yhteensopivan palveluntarjoajan (Ollama, LM Studio, mukautetut päätepisteet) tai alkuperäisen Anthropic-päätepisteen. Täytä perus-URL, API-avain ja mallitunniste — Routerly hoitaa lopun."
+          "a": "Siirry kohtaan Mallit → Lisää malli. Voit lisätä minkä tahansa OpenAI-yhteensopivan palveluntarjoajan (Ollama, LM Studio, mukautetut päätepisteet) tai alkuperäisen Anthropic-päätepisteen. Täytä perus-URL, API-avain ja Mallitunniste — Routerly hoitaa lopun."
         },
         "dataStored": {
           "q": "Tallennetaanko dataani? Kirjataanko kehotteitani?",
@@ -3765,7 +3765,7 @@
       "loadFailed": "Käyttäjän lataaminen epäonnistui",
       "saveFailed": "Tallennus epäonnistui"
     },
-    "ssoManaged": "Tätä tiliä hallitaan kertakirjautumisella. Sähköposti, rooli ja reitittimet seuraavat identiteetintarjoajan ryhmiä jokaisella kirjautumisella; muuta ryhmien yhdistämistä kohdassa asetukset › Turvallisuus.",
+    "ssoManaged": "Tätä tiliä hallitaan kertakirjautumisella. Sähköposti, rooli ja reitittimet seuraavat identiteetintarjoajan ryhmiä jokaisella kirjautumisella; muuta ryhmien yhdistämistä kohdassa Asetukset › Turvallisuus.",
     "suspended": "Tämä tili on jäädytetty: viimeinen kertakirjautuminen hylättiin, koska sen ryhmät eivät täsmää mihinkään rooliin. Näytetty rooli ja reitittimet ovat viimeksi tiedetyt. Tili toimii taas seuraavan onnistuneen kertakirjautumisen jälkeen."
   },
   "roles": {
@@ -4135,7 +4135,7 @@
       "tools": "työkaluilla",
       "invalid": "Anna tokenien määrä, vähintään 0.",
       "result": "Pyyntö, jossa on {{tokens}} tokenia, kuuluu tasolle {{tier}}. Kutsussa käytetään:",
-      "mechanicalOnly": "Esikatselu käyttää pelkästään token-kynnyksiä: mallipohjaiset käytännöt (molemmissa tiloissa) lukevat todellisen pyynnön eivätkä ole simuloitu tässä. Kokeile niitä testiympäristössä ja tarkista ne kohdassa käyttö.",
+      "mechanicalOnly": "Esikatselu käyttää pelkästään token-kynnyksiä: mallipohjaiset käytännöt (molemmissa tiloissa) lukevat todellisen pyynnön eivätkä ole simuloitu tässä. Kokeile niitä Testiympäristössä ja tarkista ne kohdassa Käyttö.",
       "outputTokens": "Esimerkkipyynnön pyytämät ulostulotokenit",
       "outputTokensPlaceholder": "valinnainen",
       "outputTokensUnit": "pyydetyt ulostulotokenit"
@@ -4145,8 +4145,8 @@
       "values_single_cap": "{{policy}} on edistyneessä tilassa, mutta ulostulon raja alkaa ja päättyy samaan arvoon ({{value}}), joten malli ei voi muuttaa sitä.",
       "no_policy_enabled": "Mikään käytäntö ei ole käytössä: pyyntöä ei muokata."
     },
-    "evidence": "Todistaaksesi, että se toimii, avaa kutsut kohdasta käyttö: kutsun tiedoissa näytetään taso, lähde (reititin tai profiili) ja sovelletut tai ohitetut asetukset, ja jäljityskirjausmerkintä \"router:call-config\" näyttää, miten taso päätettiin.",
-    "evidenceLink": "Avaa tämän reitittimen kutsut kohdassa käyttö",
+    "evidence": "Todistaaksesi, että se toimii, avaa kutsut kohdasta Käyttö: kutsun tiedoissa näytetään taso, lähde (reititin tai profiili) ja sovelletut tai ohitetut asetukset, ja jäljityskirjausmerkintä \"router:call-config\" näyttää, miten taso päätettiin.",
+    "evidenceLink": "Avaa tämän reitittimen kutsut kohdassa Käyttö",
     "policies": {
       "title": "Monimutkaisuutta päättävät käytännöt",
       "intro": "Ensimmäinen painaa eniten. Käytössä olevat käytännöt toimivat rinnakkain.",
@@ -4244,7 +4244,7 @@
       "inherited": "Peritty yhteydestä: {{value}}",
       "inheritedNone": "Ei ilmoitettu yhteydessä (tuntematon)",
       "ownHint": "Arvon ilmoittaminen tässä korvaa yhteyden kyseiselle mallille.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -4339,7 +4339,7 @@
     "effects": {
       "title": "Effect on routers",
       "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's routing tab.",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
@@ -4642,7 +4642,7 @@
           "create": "Luo ryhmä ja anna sille nimi; sijoita se vanhemman ryhmän alle organisaation > tiimin mallintamiseksi.",
           "assign": "Määritä ne routerit, joiden pyynnöt lasketaan ryhmään kuuluviksi.",
           "limit": "Aseta yksi tai useampi raja (kustannukset, pyynnöt tai tokenit) jaksolle tai pyörivälle ikkunalle.",
-          "watch": "Seuraa kulutusta täällä ja avaa <usageLink>käyttö</usageLink> nähdäksesi pyynnöt; hylätyn pyynnön jäljitys nimeää sen ryhmän, joka on sen estänyt."
+          "watch": "Seuraa kulutusta täällä ja avaa <usageLink>Käyttö</usageLink> nähdäksesi pyynnöt; hylätyn pyynnön jäljitys nimeää sen ryhmän, joka on sen estänyt."
         }
       },
       "emptyAction": "Luo ensimmäinen ryhmä"
@@ -4676,6 +4676,6 @@
     "syncNotVerified": "{{count}} luettelon mallia ei ole vahvistettu, eikä niitä ehdotettu."
   },
   "apiErrors": {
-    "model_not_selectable": "Nämä mallit eivät voi vastaanottaa liikennettä: {{models}}. Ota ne käyttöön mallit-sivulla tai valitse muut."
+    "model_not_selectable": "Nämä Mallit eivät voi vastaanottaa liikennettä: {{models}}. Ota ne käyttöön Mallit-sivulla tai valitse muut."
   }
 }

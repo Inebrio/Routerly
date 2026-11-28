@@ -35,11 +35,11 @@
       "mcp": "MCP brána"
     },
     "banner": {
-      "permissionWarning": "Niektoré konfiguračné súbory majú prístupné oprávnenia ({{files}}). Spustenie a požiadavky stále fungujú. Opravte to z nastavenia → Bezpečnosť, alebo zo súborového systému hostiteľa, keď je to vhodné.",
+      "permissionWarning": "Niektoré konfiguračné súbory majú prístupné oprávnenia ({{files}}). Spustenie a požiadavky stále fungujú. Opravte to z Nastavenia → Bezpečnosť, alebo zo súborového systému hostiteľa, keď je to vhodné.",
       "permissionBlocked": "Niektoré údaje sú dočasne nedostupné. Administrátor bol informovaný.",
       "dismiss": "Zavrieť",
       "updateAvailable": "Routerly v{{latest}} je dostupná. Používate v{{current}}.",
-      "updateLink": "Aktualizovať v nastaveniach",
+      "updateLink": "Aktualizovať v Nastaveniach",
       "mfaRequired": "Dvojfaktorová autentifikácia je povinná pre túto inštanciu.",
       "mfaLink": "Nastaviť 2FA v profile",
       "mfaSuffix": "na zabezpečenie účtu.",
@@ -713,7 +713,7 @@
       "periodDescDate": "Boli požiadavky v iných obdobiach; posledná bola {{date}}.",
       "periodDescGeneric": "Vyskúšajte širšie obdobie, aby ste videli staršie požiadavky.",
       "showAll": "Zobraziť celé obdobie",
-      "openUsage": "Otvoriť usage",
+      "openUsage": "Otvoriť Usage",
       "sendTest": "Odoslať testovaciu požiadavku",
       "connectClient": "Pripojiť klienta",
       "needsPermission": "Nemáte povolenie na tento krok: požiadajte administrátora."
@@ -734,7 +734,7 @@
         "disabled": "Tento model je vypnutý a nedostáva žiadnu prevádzku. Zapnite ho v modeloch alebo vyberte iný.",
         "new": "Tento model ešte nie je zapnutý a nedostáva žiadnu prevádzku. Zapnite ho v modeloch alebo vyberte iný.",
         "unavailable": "Poskytovateľ tento model teraz neponúka, takže nedostáva prevádzku. Vyberte iný.",
-        "connection_disabled": "Jeho pripojenie je vypnuté, takže nedostáva prevádzku. Zapnite ho v pripojeniach alebo vyberte iný.",
+        "connection_disabled": "Jeho pripojenie je vypnuté, takže nedostáva prevádzku. Zapnite ho v Pripojeniach alebo vyberte iný.",
         "orphan": "Jeho pripojenie už neexistuje, takže nedostáva prevádzku. Vyberte iný.",
         "missing": "Tento model už neexistuje. Vyberte iný.",
         "wrong_kind": "Tento typ modelu sa na túto funkciu nehodí. Vyberte iný."
@@ -1153,7 +1153,7 @@
         },
         "teams": {
           "label": "Microsoft Teams",
-          "description": "Teams prichádzajúci webhook"
+          "description": "Teams prichádzajúci Webhook"
         },
         "pagerduty": {
           "label": "PagerDuty",
@@ -1711,7 +1711,7 @@
       },
       "sessionMaxHours": "Dĺžka relácie (hodiny)",
       "sessionMaxHoursHint": "Po uplynutí tohto počtu hodín od prihlásenia u poskytovateľa identity sa ľudia musia tam prihlásiť znova. Zmeny skupín a odstránenia u poskytovateľa sa vtedy prejavia (už otvorená relácia môže trvať ešte až hodinu). Od 1 do 720.",
-      "publicUrlWarning": "URI presmerovania používa localhost, ale nie ste na tomto počítači. Najprv nastavte verejnú URL v nastavenia › Všeobecné (CLI: routerly service configure --public-url) a potom zaregistrujte tu zobrazené URI presmerovania u poskytovateľa identity."
+      "publicUrlWarning": "URI presmerovania používa localhost, ale nie ste na tomto počítači. Najprv nastavte verejnú URL v Nastavenia › Všeobecné (CLI: routerly service configure --public-url) a potom zaregistrujte tu zobrazené URI presmerovania u poskytovateľa identity."
     }
   },
   "routers": {
@@ -1757,7 +1757,7 @@
         "rewrite": "Rewrite",
         "callConfig": "Konfigurácia volania"
       },
-      "backToRouters": "Späť na smerovacie moduly",
+      "backToRouters": "Späť na Smerovacie moduly",
       "backToRoutersTitle": "Späť na smerovacie moduly",
       "newRouter": "Nový smerovací modul",
       "newKind": "Nový {{kind}}",
@@ -1880,7 +1880,7 @@
         "anthropicSdk": "Anthropic SDK",
         "anthropicBaseUrlHint": "Základná adresa URL <code>{{baseUrl}}</code>, bez <code>/v1</code>: SDK to pridá.",
         "curl": "curl",
-        "curlHint": "Skontrolovať drôtovanie bez inštalácie čohokoľvek, potom vyhľadajte volanie v <usageLink>používaní</usageLink>.",
+        "curlHint": "Skontrolovať drôtovanie bez inštalácie čohokoľvek, potom vyhľadajte volanie v <usageLink>Používaní</usageLink>.",
         "passthrough": {
           "heading": "Ako sa pripojiť",
           "intro": "Passthrough presmerovuje každý požiadavok bez zmien — použite <strong>vlastný</strong> kľúč vášho upstream poskytovateľa ako kľúč API, nikdy token Routerly. Routerly neukončuje ani nevydáva poverenia pre tento router; všetko, čo klient pošle, ide priamo k poskytovateľovi.",
@@ -1949,7 +1949,7 @@
         "assignProfileFailed": "Nepodarilo sa priradiť profil smerovaniia",
         "duplicateTargets": "Cieľové modely nemôžu obsahovať duplikáty.",
         "saveFailed": "Chyba pri ukladaní smerovaniia smerovaciho modulu",
-        "noProfileAvailable": "Žiadny profil smerovaniia k dispozícií. Vytvorte jeden zo stránky profily."
+        "noProfileAvailable": "Žiadny profil smerovaniia k dispozícií. Vytvorte jeden zo stránky Profily."
       },
       "form": {
         "routing": "Smerovanie",
@@ -1958,7 +1958,7 @@
         "customMode": "Vlastný",
         "routingProfile": "Profil smerovaniia",
         "builtinSuffix": "(zabudované)",
-        "profileHint": "Politiky pochádzajú z profilu a nasledujú jeho zmeny. Upravte ich na stránke profily alebo prepnite na vlastný, aby ste začali od ich kópie.",
+        "profileHint": "Politiky pochádzajú z profilu a nasledujú jeho zmeny. Upravte ich na stránke Profily alebo prepnite na vlastný, aby ste začali od ich kópie.",
         "saved": "Uložené!",
         "saveRoutingConfiguration": "Uložiť konfiguráciu smerovaniia"
       },
@@ -2020,7 +2020,7 @@
       "profileSelect": {
         "ariaLabel": "Profil optimalizátora",
         "builtinLabel": "{{label}} (zabudované)",
-        "hint": "Kroky pochádzajú z profilu a nasledujú jeho zmeny. Upravte ich na stránke profily alebo prepnite na vlastný, aby ste začali od ich kópie.",
+        "hint": "Kroky pochádzajú z profilu a nasledujú jeho zmeny. Upravte ich na stránke Profily alebo prepnite na vlastný, aby ste začali od ich kópie.",
         "disabledSuffix": "(zakázané)",
         "thresholdSuffix": ", prah {{threshold}}",
         "none": "Žiadny profil",
@@ -2068,7 +2068,7 @@
         "assignFailed": "Nepodarilo sa priradiť profil optimalizátora",
         "saveFailed": "Chyba pri ukladaní optimalizátorov",
         "previewFailed": "Chyba pri spúšťaní náhľadu",
-        "noProfileAvailable": "Žiadny profil optimalizátora k dispozícií. Vytvorte jeden zo stránky profily."
+        "noProfileAvailable": "Žiadny profil optimalizátora k dispozícií. Vytvorte jeden zo stránky Profily."
       },
       "enable": "Zapnúť optimalizátory",
       "offHint": "Vypnuté: žiadny optimalizátor nebeží a požiadavky odchádzajú bez zmeny. Uložený profil a kroky zostávajú zachované; zapnite ich, ak ich chcete znova použiť."
@@ -2226,7 +2226,7 @@
       "profileSelect": {
         "ariaLabel": "Profil bezpečnosti",
         "builtinLabel": "{{label}} (zabudované)",
-        "hint": "Chránidlá a politiky PII pochádzajú z profilu a nasledujú jeho zmeny. Upravte ich na stránke profily alebo prepnite na vlastný, aby ste začali od ich kópie.",
+        "hint": "Chránidlá a politiky PII pochádzajú z profilu a nasledujú jeho zmeny. Upravte ich na stránke Profily alebo prepnite na vlastný, aby ste začali od ich kópie.",
         "blockingSuffix": ", blokuje",
         "disabledSuffix": ", zakázané",
         "piiRedaction": "Redakcia PII ({{target}})",
@@ -2244,7 +2244,7 @@
       "errors": {
         "assignFailed": "Nepodarilo sa priradiť profil bezpečnosti",
         "saveFailed": "Chyba pri ukladaní nastavení bezpečnosti",
-        "noProfileAvailable": "Žiadny profil bezpečnosti k dispozícií. Vytvorte jeden zo stránky profily."
+        "noProfileAvailable": "Žiadny profil bezpečnosti k dispozícií. Vytvorte jeden zo stránky Profily."
       },
       "enable": "Zapnúť zabezpečenie",
       "offHint": "Vypnuté: nebeží žiadna kontrola guardrail ani PII, požiadavky sa odosielajú bez zmeny. Uložené pravidlá, PII zásady a profil zostanú zachované; zapnite zabezpečenie, aby sa znova spustili.",
@@ -2459,7 +2459,7 @@
       }
     },
     "form": {
-      "backToConnections": "Späť na pripojenia",
+      "backToConnections": "Späť na Pripojenia",
       "editTitle": "Upraviť pripojenie",
       "addTitle": "Pridať pripojenie",
       "createNoPermission": "Vaša rola nemôže vytvárať pripojenia (vyžaduje connections:manage).",
@@ -2572,7 +2572,7 @@
   },
   "models": {
     "discovery": {
-      "backToModels": "Späť na modely",
+      "backToModels": "Späť na Modely",
       "title": "Objav modelov",
       "subtitle": "Prehliadajte dostupné modely a pridajte ich do konfigurácie smerovaniia",
       "count": "{{count}} modelov",
@@ -2633,7 +2633,7 @@
       "import": {
         "importTitle": "Import into {{label}}",
         "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to connections",
+        "backToConnections": "Back to Connections",
         "selected": "{{count}} selected",
         "importSelected": "Import selected",
         "clearSelection": "Clear",
@@ -2657,7 +2657,7 @@
       }
     },
     "form": {
-      "backToModels": "Späť na modely",
+      "backToModels": "Späť na Modely",
       "title": {
         "add": "Pridať model",
         "edit": "Upraviť model",
@@ -2717,7 +2717,7 @@
         "custom": "Vlastný",
         "connection": "Pripojenie",
         "selectPlaceholder": "— vybrať pripojenie —",
-        "noneAvailable": "Žiadne vopred nakonfigurované pripojenia pre tohto poskytovania. Prepnite na vlastný alebo vytvorte jedno na stránke pripojenia.",
+        "noneAvailable": "Žiadne vopred nakonfigurované Pripojenia pre tohto poskytovania. Prepnite na vlastný alebo vytvorte jedno na stránke Pripojenia.",
         "editHint": "Úprava tohto pripojenia neskôr aktualizuje každý model viazaný naň."
       },
       "capabilities": {
@@ -3229,7 +3229,7 @@
     },
     "connectCard": {
       "title": "Pripojiť klienta",
-      "desc": "Nasmerujte Claude code, Codex, Cursor a {{count}} ďalších na túto bránu."
+      "desc": "Nasmerujte Claude Code, Codex, Cursor a {{count}} ďalších na túto bránu."
     },
     "empty": {
       "title": "Routerly zatiaľ nespracoval žiadne požiadavky",
@@ -3694,11 +3694,11 @@
         },
         "routing": {
           "q": "Ako funguje smerovanie modelov?",
-          "a": "Každý smerovací modul má politiku smerovaniia, ktorá rozhoduje, ktorý model dostane požiadavku. Politiky zahŕňajú round-robin, najnižšiu cenu, najrýchlejšiu odpoveď, reťazce fallback a ďalšie. Nakonfigurujete ich jednotlivých smerovacie moduly v smerovacie moduly → Smerovaniie."
+          "a": "Každý smerovací modul má politiku smerovaniia, ktorá rozhoduje, ktorý model dostane požiadavku. Politiky zahŕňajú round-robin, najnižšiu cenu, najrýchlejšiu odpoveď, reťazce fallback a ďalšie. Nakonfigurujete ich jednotlivých Smerovacie moduly v Smerovacie moduly → Smerovaniie."
         },
         "addModel": {
           "q": "Ako pridám nový model AI?",
-          "a": "Prejdite na modely → Pridať model. Môžete pridať akéhokoľvek poskytovania kompatibilného s OpenAI (Ollama, LM Studio, vlastné koncové body) alebo koncový bod natívneho Anthropic. Vyplňte základnú adresu URL, kľúč API a ID modelu — Routerly sa o zvyšok postará."
+          "a": "Prejdite na Modely → Pridať model. Môžete pridať akéhokoľvek poskytovania kompatibilného s OpenAI (Ollama, LM Studio, vlastné koncové body) alebo koncový bod natívneho Anthropic. Vyplňte základnú adresu URL, kľúč API a ID modelu — Routerly sa o zvyšok postará."
         },
         "dataStored": {
           "q": "Sú moje údaje uložené? Sú moje výzvy zaznamenané?",
@@ -3765,7 +3765,7 @@
       "loadFailed": "Nepodarilo sa načítať používateľa",
       "saveFailed": "Nepodarilo sa uložiť"
     },
-    "ssoManaged": "Tento účet spravuje jednotné prihlasovanie. E-mail, rola a routery sa pri každom prihlásení riadia skupinami poskytovateľa identity; priradenie skupín zmeníte v nastavenia › Bezpečnosť.",
+    "ssoManaged": "Tento účet spravuje jednotné prihlasovanie. E-mail, rola a routery sa pri každom prihlásení riadia skupinami poskytovateľa identity; priradenie skupín zmeníte v Nastavenia › Bezpečnosť.",
     "suspended": "Tento účet je pozastavený: posledné jednotné prihlásenie bolo odmietnuté, pretože jeho skupiny nezodpovedajú žiadnej role. Zobrazená rola a routery sú naposledy známe. Účet opäť funguje po ďalšom úspešnom jednotnom prihlásení."
   },
   "roles": {
@@ -3886,7 +3886,7 @@
       "security-complete": "Úplná ochrana"
     },
     "form": {
-      "backToProfiles": "Späť na profily",
+      "backToProfiles": "Späť na Profily",
       "newProfileTitle": {
         "routing": "Vytvorte nový profil smerovania",
         "optimizer": "Vytvorte nový profil optimalizátora",
@@ -3973,7 +3973,7 @@
       "replaceToken": "Nahradiť",
       "withRouterToken": "s tokenimín smerovaciho modulu:",
       "createOne": "vytvoriť jedno",
-      "onRoutersPage": "na stránke smerovacie moduly.",
+      "onRoutersPage": "na stránke Smerovacie moduly.",
       "modelLabel": "Model:",
       "modelHint": "dáva voľbu Routerly, akékoľvek ID modelu z",
       "modelsLink": "Modely",
@@ -4021,7 +4021,7 @@
       "apiKeyDescription": "Token smerovaciho modulu, odoslaný ako",
       "or": "alebo",
       "createOne": "Vytvoriť jedno",
-      "onRoutersPage": "na stránke smerovacie moduly.",
+      "onRoutersPage": "na stránke Smerovacie moduly.",
       "modelDescription": "Nechá Routerly vybrať. Akékoľvek ID modelu z",
       "modelsLink": "Modely",
       "worksToo": "stránka funguje tiež."
@@ -4135,7 +4135,7 @@
       "tools": "s nástrojmi",
       "invalid": "Zadajte počet tokenov, 0 alebo viac.",
       "result": "Požiadavka s {{tokens}} tokenmi patrí do úrovne {{tier}}. Zavolá sa s:",
-      "mechanicalOnly": "Náhľad používa iba prahy tokenov: politiky založené na modeli (v oboch režimoch) čítajú skutočnú požiadavku a tu nie sú simulované. Vyskúšajte ich na stránke hracie ihrisko a skontrolujte ich v sekcii používanie.",
+      "mechanicalOnly": "Náhľad používa iba prahy tokenov: politiky založené na modeli (v oboch režimoch) čítajú skutočnú požiadavku a tu nie sú simulované. Vyskúšajte ich na stránke Hracie ihrisko a skontrolujte ich v sekcii Používanie.",
       "outputTokens": "Požadované výstupné tokeny príkladovej požiadavky",
       "outputTokensPlaceholder": "voliteľné",
       "outputTokensUnit": "požadované výstupné tokeny"
@@ -4145,8 +4145,8 @@
       "values_single_cap": "{{policy}} je v rozšírenom režime, ale limit výstupu má rovnaký začiatok a koniec ({{value}}): model ho nemôže zmeniť.",
       "no_policy_enabled": "Nie je povolená žiadna politika: požiadavka sa nemení."
     },
-    "evidence": "Ak chcete vidieť, že to funguje, otvorte volania v sekcii používanie: detail volania zobrazuje úroveň, zdroj (Router alebo profil) a nastavenia aplikované alebo preskočené, a položka v trase \"router:call-config\" ukazuje, ako bola úroveň rozhodnutá.",
-    "evidenceLink": "Otvorte volania tohto routera v sekcii používanie",
+    "evidence": "Ak chcete vidieť, že to funguje, otvorte volania v sekcii Používanie: detail volania zobrazuje úroveň, zdroj (Router alebo profil) a nastavenia aplikované alebo preskočené, a položka v trase \"router:call-config\" ukazuje, ako bola úroveň rozhodnutá.",
+    "evidenceLink": "Otvorte volania tohto routera v sekcii Používanie",
     "policies": {
       "title": "Politiky, ktoré rozhodujú o zložitosti",
       "intro": "Prvá má najväčšiu váhu. Povolené politiky bežia paralelne.",
@@ -4244,7 +4244,7 @@
       "inherited": "Dedené z pripojenia: {{value}}",
       "inheritedNone": "Nie je deklarované na pripojení (neznáme)",
       "ownHint": "Deklarovaním hodnoty tu sa prepíše pripojenie pre tento model.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -4339,7 +4339,7 @@
     "effects": {
       "title": "Effect on routers",
       "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's routing tab.",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
@@ -4486,7 +4486,7 @@
       "confirmDisconnect": "Odpojiť „{{name}}“? Klienti brány už nebudú môcť volať jeho nástroje, kým ho niekto znova neautorizuje.",
       "notRevoked": "Odpojené tu, ale poskytovateľ nepotvrdil odvolanie: odstráňte Routerly aj zo svojho účtu u poskytovateľa.",
       "connected": "Server je autorizovaný. Teraz môžete objaviť jeho nástroje.",
-      "publicUrlWarning": "Verejná URL adresa Routerly ukazuje na localhost: po prihlásení sa váš prehliadač sem nevráti. Nastavte verejnú URL adresu v nastaveniach.",
+      "publicUrlWarning": "Verejná URL adresa Routerly ukazuje na localhost: po prihlásení sa váš prehliadač sem nevráti. Nastavte verejnú URL adresu v Nastaveniach.",
       "clientId": "Client ID",
       "clientIdHint": "Ponechajte prázdne: Routerly sa zaregistruje sám.",
       "clientSecret": "Client secret",
@@ -4642,7 +4642,7 @@
           "create": "Vytvorte skupinu a dajte jej názov; vložte ju pod nadriadenú skupinu, aby ste modelovali organizáciu > tím.",
           "assign": "Priraďte routery, ktorých požiadavky sa musia počítať pre skupinu.",
           "limit": "Nastavte jeden alebo viac limitov (náklady, požiadavky alebo tokeny) na časové obdobie alebo posuvné okno.",
-          "watch": "Sledujte výdavky tu a otvorte <usageLink>používanie</usageLink>, aby ste videli požiadavky; stopa zamietnutej požiadavky uvádza skupinu, ktorá ju zablokovala."
+          "watch": "Sledujte výdavky tu a otvorte <usageLink>Používanie</usageLink>, aby ste videli požiadavky; stopa zamietnutej požiadavky uvádza skupinu, ktorá ju zablokovala."
         }
       },
       "emptyAction": "Vytvorte prvú skupinu"
@@ -4676,6 +4676,6 @@
     "syncNotVerified": "{{count}} modelov katalógu nie je overených a neboli navrhnuté."
   },
   "apiErrors": {
-    "model_not_selectable": "Tieto modely nemôžu prijímať prevádzku: {{models}}. Povoľte ich v časti modely alebo vyberte iné."
+    "model_not_selectable": "Tieto Modely nemôžu prijímať prevádzku: {{models}}. Povoľte ich v časti Modely alebo vyberte iné."
   }
 }

@@ -35,7 +35,7 @@
       "mcp": "MCP keçidi"
     },
     "banner": {
-      "permissionWarning": "Bəzi konfiqurasiya faylları açıq icazələrə malikdir ({{files}}). Başlanğıc və istəklər əks halda işləyir. Bunu parametrlər → Təhlükəsizlik-dən düzəldin, və ya ehtiyac olduqda hostun faylsistemindən düzəldin.",
+      "permissionWarning": "Bəzi konfiqurasiya faylları açıq icazələrə malikdir ({{files}}). Başlanğıc və istəklər əks halda işləyir. Bunu Parametrlər → Təhlükəsizlik-dən düzəldin, və ya ehtiyac olduqda hostun faylsistemindən düzəldin.",
       "permissionBlocked": "Bəzi məlumatlar müvəqqəti olaraq mövcud deyil. İdarəçiyə xəbər verildi.",
       "dismiss": "Bağla",
       "updateAvailable": "Routerly v{{latest}} mövcuddur. Siz v{{current}} versiyasındasınız.",
@@ -695,7 +695,7 @@
       "decisionModels": "Qərar modeli və ehtiyatlar",
       "minConfidence": "Minimum etibarlılıq",
       "minConfidenceHint": "Qərar modelinin orta etibarlılığı bundan aşağı olduqda namizədləri standart alqoritm sıralayır. Standart: {{value}}%.",
-      "noDecisionModel": "Heç bir qərar modeli mövcud deyil. Birini modellər bölməsinə əlavə edin."
+      "noDecisionModel": "Heç bir qərar modeli mövcud deyil. Birini Modellər bölməsinə əlavə edin."
     },
     "clear": "Təmizlə",
     "sortable": {
@@ -731,8 +731,8 @@
         "wrong_kind": "Uyğun olmayan növ"
       },
       "hint": {
-        "disabled": "Bu model söndürülüb və trafik almır. Onu modellər bölməsində yenidən aktivləşdirin və ya başqasını seçin.",
-        "new": "Bu model hələ aktiv deyil və trafik almır. Onu modellər bölməsində aktivləşdirin və ya başqasını seçin.",
+        "disabled": "Bu model söndürülüb və trafik almır. Onu Modellər bölməsində yenidən aktivləşdirin və ya başqasını seçin.",
+        "new": "Bu model hələ aktiv deyil və trafik almır. Onu Modellər bölməsində aktivləşdirin və ya başqasını seçin.",
         "unavailable": "Provayder hazırda bu modeli təklif etmir, ona görə trafik almır. Başqasını seçin.",
         "connection_disabled": "Onun bağlantısı söndürülüb, ona görə trafik almır. Bağlantıları bölməsində yenidən aktivləşdirin və ya başqasını seçin.",
         "orphan": "Onun bağlantısı artıq mövcud deyil, ona görə trafik almır. Başqasını seçin.",
@@ -1153,7 +1153,7 @@
         },
         "teams": {
           "label": "Microsoft Teams",
-          "description": "Teams Gələn webhook"
+          "description": "Teams Gələn Webhook"
         },
         "pagerduty": {
           "label": "PagerDuty",
@@ -1711,7 +1711,7 @@
       },
       "sessionMaxHours": "Sessiya müddəti (saat)",
       "sessionMaxHoursHint": "İdentifikasiya provayderində girişdən bu qədər saat keçdikdən sonra insanlar orada yenidən daxil olmalıdır. Provayderdəki qrup dəyişiklikləri və silinmələr o zaman qüvvəyə minir (açıq sessiya bir saata qədər daha davam edə bilər). 1-dən 720-yə qədər.",
-      "publicUrlWarning": "Yönləndirmə URI localhost istifadə edir, lakin siz bu maşında deyilsiniz. Əvvəlcə parametrlər › Ümumi bölməsində açıq URL təyin edin (CLI: routerly service configure --public-url), sonra burada göstərilən yönləndirmə URI-ni identifikasiya provayderində qeydiyyatdan keçirin."
+      "publicUrlWarning": "Yönləndirmə URI localhost istifadə edir, lakin siz bu maşında deyilsiniz. Əvvəlcə Parametrlər › Ümumi bölməsində açıq URL təyin edin (CLI: routerly service configure --public-url), sonra burada göstərilən yönləndirmə URI-ni identifikasiya provayderində qeydiyyatdan keçirin."
     }
   },
   "routers": {
@@ -1880,7 +1880,7 @@
         "anthropicSdk": "Anthropic SDK",
         "anthropicBaseUrlHint": "Əsas URL <code>{{baseUrl}}</code>, <code>/v1</code>-siz: SDK onu özü əlavə edir.",
         "curl": "curl",
-        "curlHint": "Heç nə quraşdırmadan bağlantını yoxlayın, sonra çağırışı <usageLink>istifadə</usageLink> bölməsində axtarın.",
+        "curlHint": "Heç nə quraşdırmadan bağlantını yoxlayın, sonra çağırışı <usageLink>İstifadə</usageLink> bölməsində axtarın.",
         "passthrough": {
           "heading": "Necə bağlanmalı",
           "intro": "Passthrough hər bir sorğunu dəyişdirilmədən yenidən yönləndirir — <strong>öz</strong> yuxarı tərəfdə olmayan sağlayıcı açarınızı API açarı olaraq istifadə edin, heç vaxt Routerly token istifadə etməyin. Routerly bu router üçün heç bir etibarlılığı saxlamır və ya dəmiş etmir; müştərinin göndərdiyi hər şey birbaşa sağlayıcıya gedir.",
@@ -1958,7 +1958,7 @@
         "customMode": "Xüsusi",
         "routingProfile": "Yönləndirmə profili",
         "builtinSuffix": "(daxili)",
-        "profileHint": "Siyasətlər profildən gəlir və onun dəyişikliklərinə uyğunlaşır. Onları profillər səhifəsində redaktə edin, ya da onların surətindən başlamaq üçün xüsusi-yə keçin.",
+        "profileHint": "Siyasətlər profildən gəlir və onun dəyişikliklərinə uyğunlaşır. Onları Profillər səhifəsində redaktə edin, ya da onların surətindən başlamaq üçün xüsusi-yə keçin.",
         "saved": "Saxlanıldı!",
         "saveRoutingConfiguration": "Yönləndirmə konfiqurasiyasını saxla"
       },
@@ -2020,7 +2020,7 @@
       "profileSelect": {
         "ariaLabel": "Optimizator profili",
         "builtinLabel": "{{label}} (daxili)",
-        "hint": "Addımlar profildən gəlir və onun dəyişikliklərinə uyğunlaşır. Onları profillər səhifəsində redaktə edin, ya da onların surətindən başlamaq üçün xüsusi-yə keçin.",
+        "hint": "Addımlar profildən gəlir və onun dəyişikliklərinə uyğunlaşır. Onları Profillər səhifəsində redaktə edin, ya da onların surətindən başlamaq üçün xüsusi-yə keçin.",
         "disabledSuffix": "(deaktiv)",
         "thresholdSuffix": ", həd {{threshold}}",
         "none": "Profil yoxdur",
@@ -2226,7 +2226,7 @@
       "profileSelect": {
         "ariaLabel": "Təhlükəsizlik profili",
         "builtinLabel": "{{label}} (daxili)",
-        "hint": "Mühafizələr və PII siyasətləri profildən gəlir və onun dəyişikliklərinə uyğunlaşır. Onları profillər səhifəsində redaktə edin, ya da onların surətindən başlamaq üçün xüsusi-yə keçin.",
+        "hint": "Mühafizələr və PII siyasətləri profildən gəlir və onun dəyişikliklərinə uyğunlaşır. Onları Profillər səhifəsində redaktə edin, ya da onların surətindən başlamaq üçün xüsusi-yə keçin.",
         "blockingSuffix": ", bloklayır",
         "disabledSuffix": ", deaktiv",
         "piiRedaction": "PII gizlətmə ({{target}})",
@@ -2717,7 +2717,7 @@
         "custom": "Xüsusi",
         "connection": "Bağlantı",
         "selectPlaceholder": "— bir bağlantı seçin —",
-        "noneAvailable": "Bu provayder üçün əvvəlcədən konfiqurasiya edilmiş bağlantı yoxdur. Xüsusiyə keçin, ya da bağlantılar səhifəsində bir yaradın.",
+        "noneAvailable": "Bu provayder üçün əvvəlcədən konfiqurasiya edilmiş bağlantı yoxdur. Xüsusiyə keçin, ya da Bağlantılar səhifəsində bir yaradın.",
         "editHint": "Bu bağlantını sonradan redaktə etmək ona bağlı hər modeli yeniləyir."
       },
       "capabilities": {
@@ -3694,7 +3694,7 @@
         },
         "routing": {
           "q": "Model yönləndirməsi necə işləyir?",
-          "a": "Hər router-in sorğunun hansı modelə yönləndirilməsini müəyyən edən yönləndirmə siyasəti var. Siyasətlərə növbə ilə, ən aşağı dəyər, ən sürətli cavab, ehtiyat zəncirlər və başqaları daxildir. Onları hər router üçün routerlər → Yönləndirmə altında konfiqurasiya edirsiniz."
+          "a": "Hər router-in sorğunun hansı modelə yönləndirilməsini müəyyən edən yönləndirmə siyasəti var. Siyasətlərə növbə ilə, ən aşağı dəyər, ən sürətli cavab, ehtiyat zəncirlər və başqaları daxildir. Onları hər router üçün Routerlər → Yönləndirmə altında konfiqurasiya edirsiniz."
         },
         "addModel": {
           "q": "Yeni AI modeli necə əlavə edim?",
@@ -3765,7 +3765,7 @@
       "loadFailed": "İstifadəçini yükləmək alınmadı",
       "saveFailed": "Saxlamaq alınmadı"
     },
-    "ssoManaged": "Bu hesab vahid giriş ilə idarə olunur. E-poçt, rol və routerlər hər girişdə identifikasiya provayderi qruplarını izləyir; qrup xəritələməsini parametrlər › Təhlükəsizlik bölməsində dəyişin.",
+    "ssoManaged": "Bu hesab vahid giriş ilə idarə olunur. E-poçt, rol və routerlər hər girişdə identifikasiya provayderi qruplarını izləyir; qrup xəritələməsini Parametrlər › Təhlükəsizlik bölməsində dəyişin.",
     "suspended": "Bu hesab dayandırılıb: son vahid giriş qrupları heç bir rola uyğun gəlmədiyi üçün rədd edilib. Göstərilən rol və routerlər sonuncu məlum olanlardır. Növbəti uğurlu vahid girişdən sonra yenidən işləyəcək."
   },
   "roles": {
@@ -4135,7 +4135,7 @@
       "tools": "alətlərlə",
       "invalid": "0 və ya daha çox token sayı daxil edin.",
       "result": "{{tokens}} tokenlik sorğu səviyyə {{tier}}-dir. Çağırış bu parametrlərlə aparılır:",
-      "mechanicalOnly": "Önizləmə yalnız token hədlərini istifadə edir: model-əsaslı siyasətlər (hər iki rejimdə) real sorğunu oxuyur və burada simulyasiya edilmir. Onları sınaq meydançasında yoxlayın və istifadədə görün.",
+      "mechanicalOnly": "Önizləmə yalnız token hədlərini istifadə edir: model-əsaslı siyasətlər (hər iki rejimdə) real sorğunu oxuyur və burada simulyasiya edilmir. Onları Sınaq meydançasında yoxlayın və istifadədə görün.",
       "outputTokens": "Nümunə sorğu tərəfindən tələb olunan çıxış tokenləri",
       "outputTokensPlaceholder": "isteğe bağlı",
       "outputTokensUnit": "istənən çıxış tokenləri"
@@ -4485,7 +4485,7 @@
       "confirmDisconnect": "\"{{name}}\" bağlantısını kəsmək? Gateway müştəriləri, kimsə onu yenidən icazə verənə qədər onun alətlərini çağıra bilməyəcəklər.",
       "notRevoked": "Burada bağlantı kəsildi, amma təminatçı ləğvi təsdiqləməyib: hesabınızdan Routerly-i oradan da silin.",
       "connected": "Server icazə verilib. İndi onun alətlərini kəşf edə bilərsiniz.",
-      "publicUrlWarning": "Routerly-nin ictimai URL-i localhost-a yönləndirilibsə, daxil olduqdan sonra brauzeriniz buraya geri dönməyəcək. İctimai URL-i parametrlərdə təyin edin.",
+      "publicUrlWarning": "Routerly-nin ictimai URL-i localhost-a yönləndirilibsə, daxil olduqdan sonra brauzeriniz buraya geri dönməyəcək. İctimai URL-i Parametrlərdə təyin edin.",
       "clientId": "Client ID",
       "clientIdHint": "Boş buraxın: Routerly özü qeydiyyatdan keçir.",
       "clientSecret": "Müştərinin gizli açarı",
@@ -4582,7 +4582,7 @@
       "back": "Gateway-ə qayıt",
       "newTitle": "Sirr əlavə et",
       "newSubtitle": "Gateway \"{{name}}\"-in MCP müştərisi üçün bir etimadnamə.",
-      "namePlaceholder": "məsələn Claude desktop of Anna",
+      "namePlaceholder": "məsələn Claude Desktop of Anna",
       "nameHint": "Çağırış jurnalında müştərini adlandırır. Unikal olması tələb olunmur.",
       "expiryHint": "Heç vaxt bitməyən sirr üçün boş saxlayın.",
       "narrow": "Bu sirri bəzi alətlərə məhdudlaşdırın",
@@ -4641,7 +4641,7 @@
           "create": "Bir qrup yaradın və ona ad verin; onu təşkilat > komanda quruluşunda ana qrupunun altında yerləşdirin.",
           "assign": "Qrup üçün hesablanacaq sorğulara görə routerləri təyin edin.",
           "limit": "Bir və ya bir neçə məhdudiyyət (xərclər, sorğular və ya tokenlər) müəyyən müddət ərzində və ya davamlı bir pəncərədə təyin edin.",
-          "watch": "Xərcləməni burada izləyin və sorğuları görmək üçün <usageLink>istifadə</usageLink> bölməsini açın; rədd edilmiş sorğunun izi onu bloklayan qrupu göstərir."
+          "watch": "Xərcləməni burada izləyin və sorğuları görmək üçün <usageLink>İstifadə</usageLink> bölməsini açın; rədd edilmiş sorğunun izi onu bloklayan qrupu göstərir."
         }
       },
       "emptyAction": "İlk qrupu yaradın"
@@ -4675,6 +4675,6 @@
     "syncNotVerified": "{{count}} kataloq modeli yoxlanılmayıb və təklif olunmayıb."
   },
   "apiErrors": {
-    "model_not_selectable": "Bu modellər trafik qəbul edə bilməz: {{models}}. Onları modellər bölməsində aktivləşdirin və ya başqalarını seçin."
+    "model_not_selectable": "Bu Modellər trafik qəbul edə bilməz: {{models}}. Onları Modellər bölməsində aktivləşdirin və ya başqalarını seçin."
   }
 }

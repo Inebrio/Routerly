@@ -35,7 +35,7 @@
       "mcp": "MCP ağ geçidi"
     },
     "banner": {
-      "permissionWarning": "Bazı yapılandırma dosyaları izin verilen erişime sahiptir ({{files}}). Başlatma ve istekler hala çalışıyor. Bunu ayarlar → Güvenlik bölümünden düzeltin, ya da uygun olduğunda ana bilgisayar dosya sisteminden düzeltin.",
+      "permissionWarning": "Bazı yapılandırma dosyaları izin verilen erişime sahiptir ({{files}}). Başlatma ve istekler hala çalışıyor. Bunu Ayarlar → Güvenlik bölümünden düzeltin, ya da uygun olduğunda ana bilgisayar dosya sisteminden düzeltin.",
       "permissionBlocked": "Bazı verilere geçici olarak erişilemiyor. Bir yönetici bilgilendirildi.",
       "dismiss": "Kapat",
       "updateAvailable": "Routerly v{{latest}} kullanılabilir. Siz v{{current}} üzerindeysiniz.",
@@ -1153,7 +1153,7 @@
         },
         "teams": {
           "label": "Microsoft Teams",
-          "description": "Teams Gelen web kancası"
+          "description": "Teams Gelen Web Kancası"
         },
         "pagerduty": {
           "label": "PagerDuty",
@@ -1711,7 +1711,7 @@
       },
       "sessionMaxHours": "Oturum süresi (saat)",
       "sessionMaxHoursHint": "Kimlik sağlayıcıda oturum açtıktan bu kadar saat sonra kullanıcıların orada yeniden oturum açması gerekir. Sağlayıcıdaki grup değişiklikleri ve kaldırmalar o zaman geçerli olur (zaten açık olan oturum bir saate kadar daha sürebilir). 1 ile 720 arasında.",
-      "publicUrlWarning": "Yönlendirme URI'si localhost kullanıyor, ancak bu makinede değilsiniz. Önce ayarlar › Genel bölümünde genel URL'yi belirleyin (CLI: routerly service configure --public-url), ardından burada gösterilen yönlendirme URI'sini kimlik sağlayıcıda kaydedin."
+      "publicUrlWarning": "Yönlendirme URI'si localhost kullanıyor, ancak bu makinede değilsiniz. Önce Ayarlar › Genel bölümünde genel URL'yi belirleyin (CLI: routerly service configure --public-url), ardından burada gösterilen yönlendirme URI'sini kimlik sağlayıcıda kaydedin."
     }
   },
   "routers": {
@@ -1880,7 +1880,7 @@
         "anthropicSdk": "Anthropic SDK",
         "anthropicBaseUrlHint": "Temel URL <code>{{baseUrl}}</code>, <code>/v1</code> olmadan: SDK ekler.",
         "curl": "curl",
-        "curlHint": "Hiçbir şey yüklemeden bağlantıyı kontrol edin, ardından çağrıyı <usageLink>kullanım</usageLink>'da arayın.",
+        "curlHint": "Hiçbir şey yüklemeden bağlantıyı kontrol edin, ardından çağrıyı <usageLink>Kullanım</usageLink>'da arayın.",
         "passthrough": {
           "heading": "Bağlanma yöntemi",
           "intro": "Passthrough her isteği değişiklik olmadan iletir — <strong>kendi</strong> yukarı akış sağlayıcı anahtarınızı API anahtarı olarak kullanın, hiçbir zaman Routerly jetonu değil. Routerly bu yönlendirici için kimlik bilgisi depolamaz veya vermez; istemcinin gönderdiği her şey doğrudan sağlayıcıya gider.",
@@ -2633,7 +2633,7 @@
       "import": {
         "importTitle": "Import into {{label}}",
         "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to connections",
+        "backToConnections": "Back to Connections",
         "selected": "{{count}} selected",
         "importSelected": "Import selected",
         "clearSelection": "Clear",
@@ -2717,7 +2717,7 @@
         "custom": "Özel",
         "connection": "Bağlantı",
         "selectPlaceholder": "— bağlantı seç —",
-        "noneAvailable": "Bu sağlayıcı için önceden yapılandırılmış bağlantı yok. Özel'e geçin veya bağlantılar sayfasında bir tane oluşturun.",
+        "noneAvailable": "Bu sağlayıcı için önceden yapılandırılmış bağlantı yok. Özel'e geçin veya Bağlantılar sayfasında bir tane oluşturun.",
         "editHint": "Bu bağlantıyı daha sonra düzenlemek buna bağlı her modeli günceller."
       },
       "capabilities": {
@@ -3694,7 +3694,7 @@
         },
         "routing": {
           "q": "Model yönlendirmesi nasıl çalışır?",
-          "a": "Her yönlendiricinin bir isteğin hangi modeli aldığını belirleyen bir yönlendirme ilkesi vardır. İlkeler round-robin, en düşük maliyet, en hızlı yanıt, yedek zincirler ve daha fazlasını içerir. Bunları yönlendiriciler → Yönlendirme altında yönlendirici başına yapılandırırsınız."
+          "a": "Her yönlendiricinin bir isteğin hangi modeli aldığını belirleyen bir yönlendirme ilkesi vardır. İlkeler round-robin, en düşük maliyet, en hızlı yanıt, yedek zincirler ve daha fazlasını içerir. Bunları Yönlendiriciler → Yönlendirme altında yönlendirici başına yapılandırırsınız."
         },
         "addModel": {
           "q": "Nasıl yeni AI modeli eklerim?",
@@ -3765,7 +3765,7 @@
       "loadFailed": "Kullanıcıyı yüklemek başarısız oldu",
       "saveFailed": "Kaydetmek başarısız oldu"
     },
-    "ssoManaged": "Bu hesap tek oturum açma ile yönetiliyor. E-posta, rol ve router'lar her girişte kimlik sağlayıcı gruplarını izler; grup eşlemesini ayarlar › Güvenlik bölümünde değiştirin.",
+    "ssoManaged": "Bu hesap tek oturum açma ile yönetiliyor. E-posta, rol ve router'lar her girişte kimlik sağlayıcı gruplarını izler; grup eşlemesini Ayarlar › Güvenlik bölümünde değiştirin.",
     "suspended": "Bu hesap askıya alındı: grupları hiçbir role uymadığı için son tek oturum açma girişi reddedildi. Gösterilen rol ve router'lar bilinen son değerlerdir. Bir sonraki başarılı tek oturum açma girişinden sonra yeniden çalışır."
   },
   "roles": {
@@ -4135,7 +4135,7 @@
       "tools": "araçlarla",
       "invalid": "Bir token sayısı girin, 0 veya daha fazla.",
       "result": "{{tokens}} tokenlik bir istek seviye {{tier}}. Şu parametrelerle çağrılır:",
-      "mechanicalOnly": "Önizleme yalnızca token eşiklerini kullanır: modele dayalı kurallar (her iki modda da) gerçek isteği okur ve burada simüle edilmez. Bunları oyun alanı'nda deneyin ve kullanım'da kontrol edin.",
+      "mechanicalOnly": "Önizleme yalnızca token eşiklerini kullanır: modele dayalı kurallar (her iki modda da) gerçek isteği okur ve burada simüle edilmez. Bunları Oyun alanı'nda deneyin ve Kullanım'da kontrol edin.",
       "outputTokens": "Örnek isteğin istediği çıktı tokenleri",
       "outputTokensPlaceholder": "isteğe bağlı",
       "outputTokensUnit": "istenen çıktı tokenleri"
@@ -4145,8 +4145,8 @@
       "values_single_cap": "{{policy}} gelişmiş modda, ancak çıktı limiti başlangıç ve bitiş olarak aynı ({{value}}): model bunu değiştiremez.",
       "no_policy_enabled": "Etkin ilke yok: istek değiştirilmez."
     },
-    "evidence": "Bunun çalıştığını görmek için çağrıları kullanım'da açın: çağrı ayrıntısı seviyeyi, kaynağı (Router veya profil) ve uygulanan veya atlanan ayarları gösterir; iz girdisi \"router:call-config\" seviyenin nasıl kararlaştırıldığını gösterir.",
-    "evidenceLink": "Bu router'ın çağrılarını kullanım'da aç",
+    "evidence": "Bunun çalıştığını görmek için çağrıları Kullanım'da açın: çağrı ayrıntısı seviyeyi, kaynağı (Router veya profil) ve uygulanan veya atlanan ayarları gösterir; iz girdisi \"router:call-config\" seviyenin nasıl kararlaştırıldığını gösterir.",
+    "evidenceLink": "Bu router'ın çağrılarını Kullanım'da aç",
     "policies": {
       "title": "Karmaşıklığı belirleyen kurallar",
       "intro": "İlki en çok ağırlığa sahiptir. Etkin ilkeler paralel çalışır.",
@@ -4244,7 +4244,7 @@
       "inherited": "Bağlantıdan miras alındı: {{value}}",
       "inheritedNone": "Bağlantı üzerinde beyan edilmemiş (bilinmiyor)",
       "ownHint": "Burada bir değer beyan etmek, bu model için bağlantıyı geçersiz kılar.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -4339,7 +4339,7 @@
     "effects": {
       "title": "Effect on routers",
       "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's routing tab.",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
@@ -4486,7 +4486,7 @@
       "confirmDisconnect": "\"{{name}}\" bağlantısı kesilsin mi? Biri onu yeniden yetkilendirene kadar ağ geçidi istemcileri araçlarını çağıramaz.",
       "notRevoked": "Burada bağlantı kesildi, ancak sağlayıcı iptali doğrulamadı: Routerly'yi oradaki hesabınızdan da kaldırın.",
       "connected": "Sunucu yetkilendirildi. Artık araçlarını keşfedebilirsiniz.",
-      "publicUrlWarning": "Routerly'nin genel URL'si localhost'a işaret ediyor: oturum açtıktan sonra tarayıcınız buraya geri dönmeyecek. Genel URL'yi ayarlar'da belirleyin.",
+      "publicUrlWarning": "Routerly'nin genel URL'si localhost'a işaret ediyor: oturum açtıktan sonra tarayıcınız buraya geri dönmeyecek. Genel URL'yi Ayarlar'da belirleyin.",
       "clientId": "İstemci kimliği",
       "clientIdHint": "Boş bırakın: Routerly kendini kaydeder.",
       "clientSecret": "Client secret",
@@ -4642,7 +4642,7 @@
           "create": "Bir grup oluşturun ve adını verin; organizasyon > takım yapısını modellemek için onu bir üst gruba yerleştirin.",
           "assign": "Gruba sayılacak isteklerden sorumlu olan routerları atayın.",
           "limit": "Bir dönem veya sürekli bir pencere üzerinde bir veya daha fazla limit (maliyet, istekler veya tokenlar) ayarlayın.",
-          "watch": "Harcamayı buradan izleyin ve istekleri görmek için <usageLink>kullanım</usageLink> sayfasını açın; reddedilen bir isteğin izi, engelleyen grubun adını belirtir."
+          "watch": "Harcamayı buradan izleyin ve istekleri görmek için <usageLink>Kullanım</usageLink> sayfasını açın; reddedilen bir isteğin izi, engelleyen grubun adını belirtir."
         }
       },
       "emptyAction": "İlk grubu oluşturun"

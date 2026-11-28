@@ -713,7 +713,7 @@
       "periodDescDate": "היו בקשות בתקופות אחרות; האחרונה ב-{{date}}.",
       "periodDescGeneric": "נסה תקופה רחבה יותר כדי לראות בקשות מוקדמות יותר",
       "showAll": "הצג כל הזמנים",
-      "openUsage": "פתח usage",
+      "openUsage": "פתח Usage",
       "sendTest": "שלח בקשת בדיקה",
       "connectClient": "חבר לקוח",
       "needsPermission": "אין לך הרשאה לשלב זה: פנה למנהל."
@@ -2633,7 +2633,7 @@
       "import": {
         "importTitle": "Import into {{label}}",
         "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to connections",
+        "backToConnections": "Back to Connections",
         "selected": "{{count}} selected",
         "importSelected": "Import selected",
         "clearSelection": "Clear",
@@ -3229,7 +3229,7 @@
     },
     "connectCard": {
       "title": "חבר לקוח",
-      "desc": "הפנה את Claude code, Codex, Cursor ועוד {{count}} לשער הזה."
+      "desc": "הפנה את Claude Code, Codex, Cursor ועוד {{count}} לשער הזה."
     },
     "empty": {
       "title": "Routerly עדיין לא טיפל בבקשות",
@@ -4244,7 +4244,7 @@
       "inherited": "יורש מהחיבור: {{value}}",
       "inheritedNone": "לא הוצהר בחיבור (לא ידוע)",
       "ownHint": "הצהרת ערך כאן מחליפה את החיבור עבור דגם זה.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -4339,7 +4339,7 @@
     "effects": {
       "title": "Effect on routers",
       "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's routing tab.",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
@@ -4583,7 +4583,7 @@
       "back": "חזרה לשער",
       "newTitle": "הוסף סוד",
       "newSubtitle": "אישור עבור לקוח MCP של השער \"{{name}}\".",
-      "namePlaceholder": "למשל Claude desktop של אנה",
+      "namePlaceholder": "למשל Claude Desktop של אנה",
       "nameHint": "מזהה את הלקוח ביומן הקריאות. אין צורך שיהיה ייחודי.",
       "expiryHint": "השאר ריק כדי שהסוד לא יפוג לעולם.",
       "narrow": "הגבל סוד זה לכלים מסוימים",

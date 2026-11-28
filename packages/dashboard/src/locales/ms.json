@@ -35,11 +35,11 @@
       "mcp": "Gerbang MCP"
     },
     "banner": {
-      "permissionWarning": "Beberapa file konfigurasi mempunyai akses permisif ({{files}}). Permulaan dan permintaan masih berfungsi. Perbaiki dari pengaturan → Keamanan, atau dari filesystem host apabila diperlukan.",
+      "permissionWarning": "Beberapa file konfigurasi mempunyai akses permisif ({{files}}). Permulaan dan permintaan masih berfungsi. Perbaiki dari Pengaturan → Keamanan, atau dari filesystem host apabila diperlukan.",
       "permissionBlocked": "Beberapa data tidak tersedia buat sementara. Seorang pentadbir telah dimaklumkan.",
       "dismiss": "Tutup",
       "updateAvailable": "Routerly v{{latest}} tersedia. Anda menggunakan v{{current}}.",
-      "updateLink": "Perbarui di pengaturan",
+      "updateLink": "Perbarui di Pengaturan",
       "mfaRequired": "Autentikasi dua faktor diperlukan untuk instance ini.",
       "mfaLink": "Atur 2FA di profil anda",
       "mfaSuffix": "untuk mengamankan akun anda.",
@@ -695,7 +695,7 @@
       "decisionModels": "Model keputusan dan rizab",
       "minConfidence": "Keyakinan minimum",
       "minConfidenceHint": "Di bawah keyakinan purata model keputusan ini, algoritma lalai yang menyusun calon. Lalai: {{value}}%.",
-      "noDecisionModel": "Tiada model keputusan tersedia. Tambah satu di models."
+      "noDecisionModel": "Tiada Model keputusan tersedia. Tambah satu di Models."
     },
     "clear": "Kosongkan",
     "sortable": {
@@ -713,7 +713,7 @@
       "periodDescDate": "Terdapat permintaan dalam tempoh lain; yang terkini pada {{date}}.",
       "periodDescGeneric": "Cuba tempoh yang lebih luas untuk melihat permintaan terdahulu.",
       "showAll": "Tunjukkan sepanjang masa",
-      "openUsage": "Buka usage",
+      "openUsage": "Buka Usage",
       "sendTest": "Hantar permintaan ujian",
       "connectClient": "Sambungkan klien",
       "needsPermission": "Anda tidak mempunyai kebenaran untuk langkah ini: minta pentadbir."
@@ -731,17 +731,17 @@
         "wrong_kind": "Jenis tidak sesuai"
       },
       "hint": {
-        "disabled": "Model ini dinyahaktifkan dan tidak menerima trafik. Aktifkan semula di model atau pilih yang lain.",
-        "new": "Model ini belum diaktifkan dan tidak menerima trafik. Aktifkan di model atau pilih yang lain.",
+        "disabled": "Model ini dinyahaktifkan dan tidak menerima trafik. Aktifkan semula di Model atau pilih yang lain.",
+        "new": "Model ini belum diaktifkan dan tidak menerima trafik. Aktifkan di Model atau pilih yang lain.",
         "unavailable": "Penyedia tidak menawarkan model ini buat masa ini, jadi ia tidak menerima trafik. Pilih yang lain.",
-        "connection_disabled": "Sambungannya dinyahaktifkan, jadi ia tidak menerima trafik. Aktifkan semula di sambungan atau pilih yang lain.",
+        "connection_disabled": "Sambungannya dinyahaktifkan, jadi ia tidak menerima trafik. Aktifkan semula di Sambungan atau pilih yang lain.",
         "orphan": "Sambungannya tidak lagi wujud, jadi ia tidak menerima trafik. Pilih yang lain.",
         "missing": "Model ini tidak lagi wujud. Pilih yang lain.",
         "wrong_kind": "Jenis model ini tidak sesuai untuk fungsi ini. Pilih yang lain."
       },
       "openModels": "Buka model",
       "openConnections": "Buka sambungan",
-      "none": "Tiada model boleh dipilih: aktifkan satu di model.",
+      "none": "Tiada Model boleh dipilih: aktifkan satu di Model.",
       "loadError": "Model tidak dapat dimuatkan. Muat semula halaman."
     },
     "headerRows": {
@@ -1153,7 +1153,7 @@
         },
         "teams": {
           "label": "Microsoft Teams",
-          "description": "Tim webhook masuk"
+          "description": "Tim Webhook Masuk"
         },
         "pagerduty": {
           "label": "PagerDuty",
@@ -1711,7 +1711,7 @@
       },
       "sessionMaxHours": "Tempoh sesi (jam)",
       "sessionMaxHoursHint": "Selepas bilangan jam ini daripada log masuk penyedia identiti, pengguna mesti log masuk semula di sana. Perubahan kumpulan dan pembuangan pada penyedia berkuat kuasa pada masa itu (sesi yang sudah dibuka boleh bertahan sehingga satu jam lagi). Dari 1 hingga 720.",
-      "publicUrlWarning": "URI ubah hala menggunakan localhost, tetapi anda tidak berada pada mesin ini. Tetapkan URL awam terlebih dahulu dalam pengaturan › Umum (CLI: routerly service configure --public-url), kemudian daftarkan URI ubah hala yang ditunjukkan di sini pada penyedia identiti."
+      "publicUrlWarning": "URI ubah hala menggunakan localhost, tetapi anda tidak berada pada mesin ini. Tetapkan URL awam terlebih dahulu dalam Pengaturan › Umum (CLI: routerly service configure --public-url), kemudian daftarkan URI ubah hala yang ditunjukkan di sini pada penyedia identiti."
     }
   },
   "routers": {
@@ -1757,7 +1757,7 @@
         "rewrite": "Rewrite",
         "callConfig": "Konfigurasi panggilan"
       },
-      "backToRouters": "Kembali ke router",
+      "backToRouters": "Kembali ke Router",
       "backToRoutersTitle": "Kembali ke router",
       "newRouter": "Router baru",
       "newKind": "{{kind}} Baru",
@@ -1880,7 +1880,7 @@
         "anthropicSdk": "SDK Anthropic",
         "anthropicBaseUrlHint": "URL dasar <code>{{baseUrl}}</code>, tanpa <code>/v1</code>: SDK menambahkannya.",
         "curl": "curl",
-        "curlHint": "Periksa wiring tanpa menginstal apa pun, lalu cari panggilan di <usageLink>penggunaan</usageLink>.",
+        "curlHint": "Periksa wiring tanpa menginstal apa pun, lalu cari panggilan di <usageLink>Penggunaan</usageLink>.",
         "passthrough": {
           "heading": "Cara menyambung",
           "intro": "Passthrough meneruskan setiap permintaan tanpa perubahan — gunakan <strong>kunci penyedia hulu anda sendiri</strong> sebagai kunci API, jangan pernah token Routerly. Routerly tidak menyimpan atau mengeluarkan kredensial untuk router ini; apa pun yang klien kirim pergi langsung ke penyedia.",
@@ -1949,7 +1949,7 @@
         "assignProfileFailed": "Gagal menugaskan profil routing",
         "duplicateTargets": "Model target tidak boleh berisi duplikat.",
         "saveFailed": "Kesalahan menyimpan routing router",
-        "noProfileAvailable": "Tidak ada profil routing yang tersedia. Buat satu dari halaman profil."
+        "noProfileAvailable": "Tidak ada Profil routing yang tersedia. Buat satu dari halaman Profil."
       },
       "form": {
         "routing": "Routing",
@@ -1958,7 +1958,7 @@
         "customMode": "Khusus",
         "routingProfile": "Profil routing",
         "builtinSuffix": "(built-in)",
-        "profileHint": "Kebijakan berasal dari profil dan mengikuti perubahannya. Edit di halaman profil, atau beralih ke khusus untuk memulai dari salinannya.",
+        "profileHint": "Kebijakan berasal dari Profil dan mengikuti perubahannya. Edit di halaman Profil, atau beralih ke khusus untuk memulai dari salinannya.",
         "saved": "Tersimpan!",
         "saveRoutingConfiguration": "Simpan konfigurasi routing"
       },
@@ -2020,7 +2020,7 @@
       "profileSelect": {
         "ariaLabel": "Profil pengoptimal",
         "builtinLabel": "{{label}} (built-in)",
-        "hint": "Langkah berasal dari profil dan mengikuti perubahannya. Edit di halaman profil, atau beralih ke khusus untuk memulai dari salinannya.",
+        "hint": "Langkah berasal dari Profil dan mengikuti perubahannya. Edit di halaman Profil, atau beralih ke khusus untuk memulai dari salinannya.",
         "disabledSuffix": "(dinonaktifkan)",
         "thresholdSuffix": ", ambang batas {{threshold}}",
         "none": "Tiada profil",
@@ -2068,7 +2068,7 @@
         "assignFailed": "Gagal menugaskan profil pengoptimal",
         "saveFailed": "Kesalahan menyimpan pengoptimal",
         "previewFailed": "Kesalahan menjalankan pratinjau",
-        "noProfileAvailable": "Tidak ada profil pengoptimal yang tersedia. Buat satu dari halaman profil."
+        "noProfileAvailable": "Tidak ada Profil pengoptimal yang tersedia. Buat satu dari halaman Profil."
       },
       "enable": "Dayakan pengoptimum",
       "offHint": "Mati: tiada pengoptimum berjalan dan permintaan dihantar seperti sedia ada. Profil dan langkah yang disimpan dikekalkan; hidupkan semula untuk menggunakannya."
@@ -2226,7 +2226,7 @@
       "profileSelect": {
         "ariaLabel": "Profil keamanan",
         "builtinLabel": "{{label}} (built-in)",
-        "hint": "Penjaga dan kebijakan PII berasal dari profil dan mengikuti perubahannya. Edit di halaman profil, atau beralih ke khusus untuk memulai dari salinannya.",
+        "hint": "Penjaga dan kebijakan PII berasal dari Profil dan mengikuti perubahannya. Edit di halaman Profil, atau beralih ke khusus untuk memulai dari salinannya.",
         "blockingSuffix": ", memblokir",
         "disabledSuffix": ", dinonaktifkan",
         "piiRedaction": "Redaksi PII ({{target}})",
@@ -2244,7 +2244,7 @@
       "errors": {
         "assignFailed": "Gagal menugaskan profil keamanan",
         "saveFailed": "Kesalahan menyimpan pengaturan keamanan",
-        "noProfileAvailable": "Tidak ada profil keamanan yang tersedia. Buat satu dari halaman profil."
+        "noProfileAvailable": "Tidak ada Profil keamanan yang tersedia. Buat satu dari halaman Profil."
       },
       "enable": "Aktifkan keselamatan",
       "offHint": "Mati: tiada semakan guardrail atau PII dijalankan, permintaan dihantar seperti sedia ada. Peraturan, dasar PII dan profil yang disimpan dikekalkan; hidupkan keselamatan untuk menjalankannya semula.",
@@ -2572,7 +2572,7 @@
   },
   "models": {
     "discovery": {
-      "backToModels": "Kembali ke model",
+      "backToModels": "Kembali ke Model",
       "title": "Penemuan model",
       "subtitle": "Jelajahi model yang tersedia dan tambahkan ke konfigurasi routing anda",
       "count": "{{count}} model",
@@ -2633,7 +2633,7 @@
       "import": {
         "importTitle": "Import into {{label}}",
         "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to connections",
+        "backToConnections": "Back to Connections",
         "selected": "{{count}} selected",
         "importSelected": "Import selected",
         "clearSelection": "Clear",
@@ -2657,7 +2657,7 @@
       }
     },
     "form": {
-      "backToModels": "Kembali ke model",
+      "backToModels": "Kembali ke Model",
       "title": {
         "add": "Tambah model",
         "edit": "Ubah model",
@@ -3229,7 +3229,7 @@
     },
     "connectCard": {
       "title": "Hubungkan klien",
-      "desc": "Arahkan Claude code, Codex, Cursor dan {{count}} lagi ke gateway ini."
+      "desc": "Arahkan Claude Code, Codex, Cursor dan {{count}} lagi ke gateway ini."
     },
     "empty": {
       "title": "Routerly belum mengendalikan sebarang permintaan lagi",
@@ -3694,11 +3694,11 @@
         },
         "routing": {
           "q": "Bagaimana cara kerja perutean model?",
-          "a": "Setiap router memiliki kebijakan routing yang menentukan model mana yang menerima permintaan. Kebijakan termasuk round-robin, biaya terendah, respons tercepat, rantai fallback, dan lainnya. Anda mengkonfigurasinya per router di bawah router → Routing."
+          "a": "Setiap Router memiliki kebijakan routing yang menentukan model mana yang menerima permintaan. Kebijakan termasuk round-robin, biaya terendah, respons tercepat, rantai fallback, dan lainnya. Anda mengkonfigurasinya per Router di bawah Router → Routing."
         },
         "addModel": {
           "q": "Bagaimana cara menambahkan model AI baru?",
-          "a": "Buka model → Tambah model. Anda dapat menambahkan penyedia kompatibel OpenAI apa pun (Ollama, LM Studio, endpoint khusus) atau endpoint Anthropic asli. Isi URL dasar, kunci API, dan ID model — Routerly akan menangani sisanya."
+          "a": "Buka Model → Tambah Model. Anda dapat menambahkan penyedia kompatibel OpenAI apa pun (Ollama, LM Studio, endpoint khusus) atau endpoint Anthropic asli. Isi URL dasar, kunci API, dan ID Model — Routerly akan menangani sisanya."
         },
         "dataStored": {
           "q": "Apakah data saya disimpan? Apakah prompt saya dicatat?",
@@ -3765,7 +3765,7 @@
       "loadFailed": "Gagal memuat pengguna",
       "saveFailed": "Gagal menyimpan"
     },
-    "ssoManaged": "Akaun ini diurus oleh log masuk tunggal. E-mel, peranan dan router mengikut kumpulan penyedia identiti pada setiap log masuk; ubah pemetaan kumpulan dalam pengaturan › Keamanan.",
+    "ssoManaged": "Akaun ini diurus oleh log masuk tunggal. E-mel, peranan dan router mengikut kumpulan penyedia identiti pada setiap log masuk; ubah pemetaan kumpulan dalam Pengaturan › Keamanan.",
     "suspended": "Akaun ini digantung: log masuk tunggal terakhir ditolak kerana kumpulannya tidak sepadan dengan sebarang peranan. Peranan dan router yang dipaparkan ialah yang terakhir diketahui. Ia berfungsi semula selepas log masuk tunggal berjaya yang seterusnya."
   },
   "roles": {
@@ -3886,7 +3886,7 @@
       "security-complete": "Perlindungan lengkap"
     },
     "form": {
-      "backToProfiles": "Kembali ke profil",
+      "backToProfiles": "Kembali ke Profil",
       "newProfileTitle": {
         "routing": "Profil routing baru",
         "optimizer": "Profil pengoptimal baru",
@@ -3973,7 +3973,7 @@
       "replaceToken": "Ganti",
       "withRouterToken": "dengan token router:",
       "createOne": "buat satu",
-      "onRoutersPage": "di halaman router.",
+      "onRoutersPage": "di halaman Router.",
       "modelLabel": "Model:",
       "modelHint": "menyerahkan pilihan ke Routerly, id model apa pun dari",
       "modelsLink": "Model",
@@ -4021,7 +4021,7 @@
       "apiKeyDescription": "Token router, dikirim sebagai",
       "or": "atau",
       "createOne": "Buat satu",
-      "onRoutersPage": "di halaman router.",
+      "onRoutersPage": "di halaman Router.",
       "modelDescription": "memungkinkan Routerly untuk memilih. Id model apa pun dari",
       "modelsLink": "Model",
       "worksToo": "halaman juga berfungsi."
@@ -4135,7 +4135,7 @@
       "tools": "dengan alat",
       "invalid": "Masukkan bilangan token, 0 atau lebih.",
       "result": "Permintaan sebanyak {{tokens}} token adalah tahap {{tier}}. Ia dipanggil dengan:",
-      "mechanicalOnly": "Pratonton hanya menggunakan ambang token: polisi berasaskan model (dalam kedua-dua mod) membaca permintaan sebenar dan tidak disimulasikan di sini. Cuba mereka di playground dan periksa di penggunaan.",
+      "mechanicalOnly": "Pratonton hanya menggunakan ambang token: polisi berasaskan model (dalam kedua-dua mod) membaca permintaan sebenar dan tidak disimulasikan di sini. Cuba mereka di Playground dan periksa di Penggunaan.",
       "outputTokens": "Token output yang diminta oleh permintaan contoh",
       "outputTokensPlaceholder": "pilihan",
       "outputTokensUnit": "token output yang diminta"
@@ -4145,8 +4145,8 @@
       "values_single_cap": "{{policy}} berada dalam mod lanjutan, tetapi had keluaran mempunyai permulaan dan akhir yang sama ({{value}}): model tidak boleh mengubahnya.",
       "no_policy_enabled": "Tiada dasar diaktifkan: permintaan tidak diubah suai."
     },
-    "evidence": "Untuk melihat bahawa ia berfungsi, buka panggilan di penggunaan: butiran panggilan menunjukkan tahap, sumber (Router atau profil) dan tetapan yang diterapkan atau dilangkau, dan entri jejak \"router:call-config\" menunjukkan bagaimana tahap diputuskan.",
-    "evidenceLink": "Buka panggilan router ini di penggunaan",
+    "evidence": "Untuk melihat bahawa ia berfungsi, buka panggilan di Penggunaan: butiran panggilan menunjukkan tahap, sumber (Router atau profil) dan tetapan yang diterapkan atau dilangkau, dan entri jejak \"router:call-config\" menunjukkan bagaimana tahap diputuskan.",
+    "evidenceLink": "Buka panggilan router ini di Penggunaan",
     "policies": {
       "title": "Polisi yang menentukan kerumitan",
       "intro": "Yang pertama paling berat. Dasar yang diaktifkan berjalan selari.",
@@ -4244,7 +4244,7 @@
       "inherited": "Diwarisi dari sambungan: {{value}}",
       "inheritedNone": "Tidak diisytiharkan pada sambungan (tidak diketahui)",
       "ownHint": "Mengisytiharkan nilai di sini menggantikan sambungan untuk model ini.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -4339,7 +4339,7 @@
     "effects": {
       "title": "Effect on routers",
       "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's routing tab.",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
@@ -4642,7 +4642,7 @@
           "create": "Cipta kumpulan dan beri namanya; letakkan di bawah kumpulan induk untuk memodelkan organisasi > pasukan.",
           "assign": "Tetapkan router yang permintaannya mesti dikira terhadap kumpulan tersebut.",
           "limit": "Tetapkan satu atau lebih had (kos, permintaan atau token) dalam tempoh atau jendela berputar.",
-          "watch": "Pantau perbelanjaan di sini dan buka <usageLink>penggunaan</usageLink> untuk melihat permintaan; jejak permintaan yang ditolak menamakan kumpulan yang menghalangnya."
+          "watch": "Pantau perbelanjaan di sini dan buka <usageLink>Penggunaan</usageLink> untuk melihat permintaan; jejak permintaan yang ditolak menamakan kumpulan yang menghalangnya."
         }
       },
       "emptyAction": "Cipta kumpulan pertama"
@@ -4676,6 +4676,6 @@
     "syncNotVerified": "{{count}} model katalog belum disahkan dan tidak dicadangkan."
   },
   "apiErrors": {
-    "model_not_selectable": "Model ini tidak boleh menerima trafik: {{models}}. Dayakan di halaman model atau pilih yang lain."
+    "model_not_selectable": "Model ini tidak boleh menerima trafik: {{models}}. Dayakan di halaman Model atau pilih yang lain."
   }
 }

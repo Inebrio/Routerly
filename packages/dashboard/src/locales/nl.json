@@ -35,11 +35,11 @@
       "mcp": "MCP-gateway"
     },
     "banner": {
-      "permissionWarning": "Sommige configuratiebestanden hebben permissieve toegang ({{files}}). Opstarten en aanvragen werken nog steeds. Repareer het vanuit instellingen → Beveiliging, of vanuit het hostbestandssysteem indien nodig.",
+      "permissionWarning": "Sommige configuratiebestanden hebben permissieve toegang ({{files}}). Opstarten en aanvragen werken nog steeds. Repareer het vanuit Instellingen → Beveiliging, of vanuit het hostbestandssysteem indien nodig.",
       "permissionBlocked": "Sommige gegevens zijn tijdelijk niet beschikbaar. Een beheerder is op de hoogte gebracht.",
       "dismiss": "Sluiten",
       "updateAvailable": "Routerly v{{latest}} is beschikbaar. U bent op v{{current}}.",
-      "updateLink": "Update in instellingen",
+      "updateLink": "Update in Instellingen",
       "mfaRequired": "Twee-factor authenticatie is vereist voor dit exemplaar.",
       "mfaLink": "2FA instellen in uw profiel",
       "mfaSuffix": "om uw account te beveiligen.",
@@ -713,7 +713,7 @@
       "periodDescDate": "Er waren verzoeken in andere periodes; de laatste op {{date}}.",
       "periodDescGeneric": "Probeer een grotere periode om eerdere verzoeken te zien",
       "showAll": "Toon alles",
-      "openUsage": "Open usage",
+      "openUsage": "Open Usage",
       "sendTest": "Stuur een testverzoek",
       "connectClient": "Verbind een client",
       "needsPermission": "Je hebt geen toestemming voor deze stap: vraag een beheerder."
@@ -731,17 +731,17 @@
         "wrong_kind": "Verkeerd type"
       },
       "hint": {
-        "disabled": "Dit model is uitgeschakeld en ontvangt geen verkeer. Schakel het weer in bij modellen of kies een ander.",
-        "new": "Dit model is nog niet ingeschakeld en ontvangt geen verkeer. Schakel het in bij modellen of kies een ander.",
+        "disabled": "Dit model is uitgeschakeld en ontvangt geen verkeer. Schakel het weer in bij Modellen of kies een ander.",
+        "new": "Dit model is nog niet ingeschakeld en ontvangt geen verkeer. Schakel het in bij Modellen of kies een ander.",
         "unavailable": "De aanbieder biedt dit model nu niet aan, dus het ontvangt geen verkeer. Kies een ander.",
-        "connection_disabled": "De verbinding is uitgeschakeld, dus het model ontvangt geen verkeer. Schakel die weer in bij verbindingen of kies een ander.",
+        "connection_disabled": "De verbinding is uitgeschakeld, dus het model ontvangt geen verkeer. Schakel die weer in bij Verbindingen of kies een ander.",
         "orphan": "De verbinding bestaat niet meer, dus het model ontvangt geen verkeer. Kies een ander.",
         "missing": "Dit model bestaat niet meer. Kies een ander.",
         "wrong_kind": "Dit type model past niet bij deze functie. Kies een ander."
       },
       "openModels": "Modellen openen",
       "openConnections": "Verbindingen openen",
-      "none": "Geen model te kiezen: schakel er een in bij modellen.",
+      "none": "Geen model te kiezen: schakel er een in bij Modellen.",
       "loadError": "De modellen konden niet worden geladen. Herlaad de pagina."
     },
     "headerRows": {
@@ -1153,7 +1153,7 @@
         },
         "teams": {
           "label": "Microsoft Teams",
-          "description": "Teams Inkomende webhook"
+          "description": "Teams Inkomende Webhook"
         },
         "pagerduty": {
           "label": "PagerDuty",
@@ -1711,7 +1711,7 @@
       },
       "sessionMaxHours": "Sessieduur (uren)",
       "sessionMaxHoursHint": "Na dit aantal uren sinds de aanmelding bij de identiteitsprovider moeten mensen daar opnieuw inloggen. Groepswijzigingen en verwijderingen bij de provider gelden dan (de reeds geopende sessie kan nog maximaal een uur langer duren). Van 1 tot 720.",
-      "publicUrlWarning": "De redirect-URI gebruikt localhost, maar u bevindt zich niet op deze machine. Stel eerst de publieke URL in via instellingen › Algemeen (CLI: routerly service configure --public-url) en registreer daarna de hier getoonde redirect-URI bij de identiteitsprovider."
+      "publicUrlWarning": "De redirect-URI gebruikt localhost, maar u bevindt zich niet op deze machine. Stel eerst de publieke URL in via Instellingen › Algemeen (CLI: routerly service configure --public-url) en registreer daarna de hier getoonde redirect-URI bij de identiteitsprovider."
     }
   },
   "routers": {
@@ -1757,7 +1757,7 @@
         "rewrite": "Rewrite",
         "callConfig": "Oproepconfiguratie"
       },
-      "backToRouters": "Terug naar routers",
+      "backToRouters": "Terug naar Routers",
       "backToRoutersTitle": "Terug naar routers",
       "newRouter": "Nieuwe router",
       "newKind": "Nieuwe {{kind}}",
@@ -1880,7 +1880,7 @@
         "anthropicSdk": "Anthropic SDK",
         "anthropicBaseUrlHint": "Basis-URL <code>{{baseUrl}}</code>, zonder de <code>/v1</code>: de SDK voegt het toe.",
         "curl": "curl",
-        "curlHint": "Controleer de bedrading zonder iets te installeren, zoek vervolgens naar de oproep in <usageLink>gebruik</usageLink>.",
+        "curlHint": "Controleer de bedrading zonder iets te installeren, zoek vervolgens naar de oproep in <usageLink>Gebruik</usageLink>.",
         "passthrough": {
           "heading": "Hoe verbinden",
           "intro": "Passthrough stuurt elk verzoek ongewijzigd door — gebruik <strong>uw eigen</strong> upstream-providersleutel als API-sleutel, nooit een Routerly-token. Routerly slaat geen referenties voor deze router op en geeft deze niet uit; wat de client ook stuurt gaat rechtstreeks naar de provider.",
@@ -1958,7 +1958,7 @@
         "customMode": "Aangepast",
         "routingProfile": "Routeringsprofiel",
         "builtinSuffix": "(ingebouwd)",
-        "profileHint": "Beleid komt uit het profiel en volgt de wijzigingen ervan. Bewerk ze op de profielenpagina of schakel naar aangepast om met een kopie van deze te beginnen.",
+        "profileHint": "Beleid komt uit het profiel en volgt de wijzigingen ervan. Bewerk ze op de Profielenpagina of schakel naar aangepast om met een kopie van deze te beginnen.",
         "saved": "Opgeslagen!",
         "saveRoutingConfiguration": "Routeringsconfiguratie opslaan"
       },
@@ -2020,7 +2020,7 @@
       "profileSelect": {
         "ariaLabel": "Optimizerprofiel",
         "builtinLabel": "{{label}} (ingebouwd)",
-        "hint": "Stappen komen uit het profiel en volgen de wijzigingen ervan. Bewerk ze op de profielenpagina of schakel naar aangepast om met een kopie van deze te beginnen.",
+        "hint": "Stappen komen uit het profiel en volgen de wijzigingen ervan. Bewerk ze op de Profielenpagina of schakel naar aangepast om met een kopie van deze te beginnen.",
         "disabledSuffix": "(uitgeschakeld)",
         "thresholdSuffix": ", drempel {{threshold}}",
         "none": "Geen profiel",
@@ -2226,7 +2226,7 @@
       "profileSelect": {
         "ariaLabel": "Veiligheidsprofiel",
         "builtinLabel": "{{label}} (ingebouwd)",
-        "hint": "Garanties en PII-beleid komen uit het profiel en volgen de wijzigingen ervan. Bewerk ze op de profielenpagina of schakel naar aangepast om met een kopie van deze te beginnen.",
+        "hint": "Garanties en PII-beleid komen uit het profiel en volgen de wijzigingen ervan. Bewerk ze op de Profielenpagina of schakel naar aangepast om met een kopie van deze te beginnen.",
         "blockingSuffix": ", blokkering",
         "disabledSuffix": ", uitgeschakeld",
         "piiRedaction": "PII-redactie ({{target}})",
@@ -2633,7 +2633,7 @@
       "import": {
         "importTitle": "Import into {{label}}",
         "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to connections",
+        "backToConnections": "Back to Connections",
         "selected": "{{count}} selected",
         "importSelected": "Import selected",
         "clearSelection": "Clear",
@@ -2717,7 +2717,7 @@
         "custom": "Aangepast",
         "connection": "Verbinding",
         "selectPlaceholder": "- selecteer een verbinding -",
-        "noneAvailable": "Geen vooraf geconfigureerde verbindingen voor deze provider. Schakel over naar aangepast of maak een op de verbindingenpagina.",
+        "noneAvailable": "Geen vooraf geconfigureerde Verbindingen voor deze provider. Schakel over naar aangepast of maak een op de Verbindingenpagina.",
         "editHint": "Deze verbinding later bewerken werkt elke modelupdate bij die eraan is gekoppeld."
       },
       "capabilities": {
@@ -3229,7 +3229,7 @@
     },
     "connectCard": {
       "title": "Een client verbinden",
-      "desc": "Wijs Claude code, Codex, Cursor en {{count}} meer naar deze gateway."
+      "desc": "Wijs Claude Code, Codex, Cursor en {{count}} meer naar deze gateway."
     },
     "empty": {
       "title": "Routerly heeft nog geen verzoeken verwerkt",
@@ -3694,11 +3694,11 @@
         },
         "routing": {
           "q": "Hoe werkt modelroutering?",
-          "a": "Elke router heeft een routeringsbeleid dat bepaalt welk model een verzoek ontvangt. Beleid omvat round-robin, laagste kosten, snelste reactie, fallback-ketens en meer. U configureert deze per router onder routers → Routering."
+          "a": "Elke router heeft een routeringsbeleid dat bepaalt welk model een verzoek ontvangt. Beleid omvat round-robin, laagste kosten, snelste reactie, fallback-ketens en meer. U configureert deze per router onder Routers → Routering."
         },
         "addModel": {
           "q": "Hoe voeg ik een nieuw AI-model toe?",
-          "a": "Ga naar modellen → Model toevoegen. U kunt elke OpenAI-compatibele provider (Ollama, LM Studio, aangepaste eindpunten) of een native Anthropic-eindpunt toevoegen. Vul de basis-URL, API-sleutel en model-ID in - Routerly doet de rest."
+          "a": "Ga naar Modellen → Model toevoegen. U kunt elke OpenAI-compatibele provider (Ollama, LM Studio, aangepaste eindpunten) of een native Anthropic-eindpunt toevoegen. Vul de basis-URL, API-sleutel en model-ID in - Routerly doet de rest."
         },
         "dataStored": {
           "q": "Worden mijn gegevens opgeslagen? Worden mijn prompts geregistreerd?",
@@ -3765,7 +3765,7 @@
       "loadFailed": "Kan gebruiker niet laden",
       "saveFailed": "Kan niet opslaan"
     },
-    "ssoManaged": "Dit account wordt beheerd via eenmalige aanmelding. E-mail, rol en routers volgen bij elke aanmelding de groepen van de identiteitsprovider; wijzig de groepskoppeling in instellingen › Beveiliging.",
+    "ssoManaged": "Dit account wordt beheerd via eenmalige aanmelding. E-mail, rol en routers volgen bij elke aanmelding de groepen van de identiteitsprovider; wijzig de groepskoppeling in Instellingen › Beveiliging.",
     "suspended": "Dit account is geblokkeerd: de laatste aanmelding via eenmalige aanmelding is geweigerd omdat de groepen met geen enkele rol overeenkomen. De getoonde rol en routers zijn de laatst bekende. Het account werkt weer na de volgende geslaagde aanmelding via eenmalige aanmelding."
   },
   "roles": {
@@ -4135,7 +4135,7 @@
       "tools": "met hulpmiddelen",
       "invalid": "Voer een aantal tokens in, 0 of meer.",
       "result": "Een verzoek van {{tokens}} tokens valt in niveau {{tier}}. Het wordt aangeroepen met:",
-      "mechanicalOnly": "De voorvertoning gebruikt alleen de tokendrempels: modelgebaseerd beleid (in beide modi) leest het echte verzoek en wordt hier niet gesimuleerd. Probeer ze in de speeltuin en controleer ze in gebruik.",
+      "mechanicalOnly": "De voorvertoning Gebruikt alleen de tokendrempels: modelgebaseerd beleid (in beide modi) leest het echte verzoek en wordt hier niet gesimuleerd. Probeer ze in de Speeltuin en controleer ze in Gebruik.",
       "outputTokens": "Door het voorbeeldverzoek aangevraagde uitvoertokens",
       "outputTokensPlaceholder": "optioneel",
       "outputTokensUnit": "aangevraagde uitvoertokens"
@@ -4145,8 +4145,8 @@
       "values_single_cap": "{{policy}} staat in geavanceerde modus, maar de uitvoerlimiet heeft dezelfde begin- en eindwaarde ({{value}}): het model kan deze niet aanpassen.",
       "no_policy_enabled": "Geen beleid ingeschakeld: het verzoek wordt niet gewijzigd."
     },
-    "evidence": "Om te zien dat het werkt, open de oproepen in gebruik: de oproepdetails tonen het niveau, de bron (Router of profiel) en de instellingen die toegepast of overgeslagen zijn, en de trace-invoer \"router:call-config\" toont hoe het niveau is bepaald.",
-    "evidenceLink": "Open de oproepen van deze router in gebruik",
+    "evidence": "Om te zien dat het werkt, open de oproepen in Gebruik: de oproepdetails tonen het niveau, de bron (Router of profiel) en de instellingen die toegepast of overgeslagen zijn, en de trace-invoer \"router:call-config\" toont hoe het niveau is bepaald.",
+    "evidenceLink": "Open de oproepen van deze router in Gebruik",
     "policies": {
       "title": "Beleid dat de complexiteit bepaalt",
       "intro": "De eerste weegt het zwaarst. Ingeschakelde beleidsregels draaien parallel.",
@@ -4244,7 +4244,7 @@
       "inherited": "Overgeërfd van de verbinding: {{value}}",
       "inheritedNone": "Niet gedeclareerd op de verbinding (onbekend)",
       "ownHint": "Hier een waarde opgeven overschrijft de verbinding voor dit model.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -4339,7 +4339,7 @@
     "effects": {
       "title": "Effect on routers",
       "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's routing tab.",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
@@ -4486,7 +4486,7 @@
       "confirmDisconnect": "\"{{name}}\" verbreken? Gateway-clients kunnen de tools ervan niet meer aanroepen tot iemand hem opnieuw machtigt.",
       "notRevoked": "Hier verbroken, maar de provider heeft de intrekking niet bevestigd: verwijder Routerly ook daar uit je account.",
       "connected": "De server is gemachtigd. Je kunt nu de tools ervan ontdekken.",
-      "publicUrlWarning": "De publieke URL van Routerly wijst naar localhost: na het inloggen komt je browser hier niet terug. Stel de publieke URL in bij instellingen.",
+      "publicUrlWarning": "De publieke URL van Routerly wijst naar localhost: na het inloggen komt je browser hier niet terug. Stel de publieke URL in bij Instellingen.",
       "clientId": "Client-ID",
       "clientIdHint": "Laat leeg: Routerly registreert zichzelf.",
       "clientSecret": "Client-geheim",
@@ -4642,7 +4642,7 @@
           "create": "Maak een groep aan en geef deze een naam; plaats deze onder een bovenliggende groep om organisatie > team te modelleren.",
           "assign": "Wijs de routers toe waarvan de verzoeken meegerekend moeten worden voor de groep.",
           "limit": "Stel een of meerdere limieten in (kosten, verzoeken of tokens) over een periode of een lopend venster.",
-          "watch": "Bekijk hier de uitgaven en open <usageLink>gebruik</usageLink> om de verzoeken te zien; het spoor van een geweigerde aanvraag noemt de groep die het blokkeerde."
+          "watch": "Bekijk hier de uitgaven en open <usageLink>Gebruik</usageLink> om de verzoeken te zien; het spoor van een geweigerde aanvraag noemt de groep die het blokkeerde."
         }
       },
       "emptyAction": "Maak de eerste groep aan"
@@ -4676,6 +4676,6 @@
     "syncNotVerified": "{{count}} catalogusmodellen zijn niet geverifieerd en zijn niet voorgesteld."
   },
   "apiErrors": {
-    "model_not_selectable": "Deze modellen kunnen geen verkeer ontvangen: {{models}}. Schakel ze in bij modellen of kies andere."
+    "model_not_selectable": "Deze Modellen kunnen geen verkeer ontvangen: {{models}}. Schakel ze in bij Modellen of kies andere."
   }
 }

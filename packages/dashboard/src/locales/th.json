@@ -490,7 +490,7 @@
     "mcpClientGuide": {
       "clientAriaLabel": "ไคลเอนต์ MCP",
       "hints": {
-        "claudeCode": "เรียกใช้สิ่งนี้ครั้งเดียว ที่ใดก็ได้ Claude code เก็บเซิร์ฟเวอร์ใน <code>~/.claude.json</code>",
+        "claudeCode": "เรียกใช้สิ่งนี้ครั้งเดียว ที่ใดก็ได้ Claude Code เก็บเซิร์ฟเวอร์ใน <code>~/.claude.json</code>",
         "claudeDesktop": "ใส่สิ่งนี้ใน <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (บน Windows ให้ใช้ <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) แล้วรีสตาร์ทแอป มันเรียกใช้ CLI ดังนั้น <code>routerly</code> จะต้องอยู่บน PATH ของคุณ",
         "codex": "ใส่สิ่งนี้ใน <code>~/.codex/config.toml</code> Codex อ่านโทเค็นจากสิ่งแวดล้อม ดังนั้นให้ส่งออกไปในเชลล์ที่คุณเริ่มต้น Codex",
         "opencode": "ใส่สิ่งนี้ใน <code>~/.config/opencode/opencode.json</code>",
@@ -713,7 +713,7 @@
       "periodDescDate": "มีคำขอในช่วงเวลาอื่น โดยล่าสุดเมื่อ {{date}}.",
       "periodDescGeneric": "ลองเลือกช่วงเวลาที่กว้างขึ้นเพื่อดูคำขอก่อนหน้า.",
       "showAll": "แสดงตลอดเวลา",
-      "openUsage": "เปิด usage",
+      "openUsage": "เปิด Usage",
       "sendTest": "ส่งคำขอทดสอบ",
       "connectClient": "เชื่อมต่อไคลเอนต์",
       "needsPermission": "คุณไม่มีสิทธิ์สำหรับขั้นตอนนี้: โปรดขอจากผู้ดูแลระบบ."
@@ -1153,7 +1153,7 @@
         },
         "teams": {
           "label": "Microsoft Teams",
-          "description": "ทีม incoming webhook"
+          "description": "ทีม Incoming Webhook"
         },
         "pagerduty": {
           "label": "PagerDuty",
@@ -2633,7 +2633,7 @@
       "import": {
         "importTitle": "Import into {{label}}",
         "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to connections",
+        "backToConnections": "Back to Connections",
         "selected": "{{count}} selected",
         "importSelected": "Import selected",
         "clearSelection": "Clear",
@@ -3229,7 +3229,7 @@
     },
     "connectCard": {
       "title": "เชื่อมต่อไคลเอนต์",
-      "desc": "ชี้ Claude code Codex Cursor และ {{count}} มากขึ้นที่เกตเวย์นี้"
+      "desc": "ชี้ Claude Code Codex Cursor และ {{count}} มากขึ้นที่เกตเวย์นี้"
     },
     "empty": {
       "title": "Routerly ยังไม่ได้จัดการคำขอใดๆ",
@@ -4244,7 +4244,7 @@
       "inherited": "สืบทอดมาจากการเชื่อมต่อ: {{value}}",
       "inheritedNone": "ไม่ได้ประกาศบนการเชื่อมต่อ (ไม่ทราบ)",
       "ownHint": "การประกาศค่าที่นี่จะเขียนทับการเชื่อมต่อสำหรับโมเดลนี้",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -4339,7 +4339,7 @@
     "effects": {
       "title": "Effect on routers",
       "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's routing tab.",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
@@ -4583,7 +4583,7 @@
       "back": "กลับไปที่เกตเวย์",
       "newTitle": "เพิ่มความลับ",
       "newSubtitle": "ข้อมูลรับรองสำหรับไคลเอนต์ MCP ของเกตเวย์ \"{{name}}\"",
-      "namePlaceholder": "เช่น Claude desktop ของ Anna",
+      "namePlaceholder": "เช่น Claude Desktop ของ Anna",
       "nameHint": "ชื่อที่แสดงในบันทึกการเรียก ไม่จำเป็นต้องเป็นเอกลักษณ์",
       "expiryHint": "เว้นว่างไว้หากต้องการให้ความลับไม่หมดอายุ",
       "narrow": "จำกัดความลับให้ใช้กับเครื่องมือบางตัว",

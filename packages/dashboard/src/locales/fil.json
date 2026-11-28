@@ -35,11 +35,11 @@
       "mcp": "MCP gateway"
     },
     "banner": {
-      "permissionWarning": "Ang ilang mga configuration files ay may permissive access ({{files}}). Ang startup at mga requests ay patuloy na gumagana. Ayusin ito mula sa mga setting → Seguridad, o mula sa host filesystem kung convenient.",
+      "permissionWarning": "Ang ilang mga configuration files ay may permissive access ({{files}}). Ang startup at mga requests ay patuloy na gumagana. Ayusin ito mula sa Mga setting → Seguridad, o mula sa host filesystem kung convenient.",
       "permissionBlocked": "Ang ilang data ay pansamantalang hindi available. Naabisuhan na ang isang administrador.",
       "dismiss": "Isara",
       "updateAvailable": "Available na ang Routerly v{{latest}}. Ikaw ay sa v{{current}}.",
-      "updateLink": "I-update sa mga setting",
+      "updateLink": "I-update sa Mga setting",
       "mfaRequired": "Kinakailangan ang two-factor authentication para sa instance na ito.",
       "mfaLink": "I-set up ang 2FA sa iyong profile",
       "mfaSuffix": "para protektahan ang iyong account.",
@@ -490,7 +490,7 @@
     "mcpClientGuide": {
       "clientAriaLabel": "MCP client",
       "hints": {
-        "claudeCode": "Patakbuhin ito nang isang beses, kahit saan. Iniimbak ng Claude code ang server sa <code>~/.claude.json</code>.",
+        "claudeCode": "Patakbuhin ito nang isang beses, kahit saan. Iniimbak ng Claude Code ang server sa <code>~/.claude.json</code>.",
         "claudeDesktop": "Ilagay ito sa <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (sa Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), pagkatapos ay i-restart ang app. Nagsisimula ito ng CLI, kaya kailangang naka-PATH ang <code>routerly</code>.",
         "codex": "Ilagay ito sa <code>~/.codex/config.toml</code>. Binabasa ng Codex ang token mula sa environment, kaya i-export ito sa shell kung saan mo pinapasimulan ang Codex.",
         "opencode": "Ilagay ito sa <code>~/.config/opencode/opencode.json</code>.",
@@ -695,7 +695,7 @@
       "decisionModels": "Modelo ng desisyon at mga reserba",
       "minConfidence": "Pinakamababang kumpiyansa",
       "minConfidenceHint": "Kapag mas mababa rito ang karaniwang kumpiyansa ng decision model, ang default na algorithm ang magraranggo sa mga kandidato. Default: {{value}}%.",
-      "noDecisionModel": "Walang magagamit na modelo ng desisyon. Magdagdag ng isa sa mga modelo."
+      "noDecisionModel": "Walang magagamit na modelo ng desisyon. Magdagdag ng isa sa Mga modelo."
     },
     "clear": "I-clear",
     "sortable": {
@@ -713,7 +713,7 @@
       "periodDescDate": "May mga kahilingan sa ibang mga panahon; ang pinakabago ay noong {{date}}.",
       "periodDescGeneric": "Subukang mas malawak na panahon upang makita ang mas maagang mga kahilingan.",
       "showAll": "Ipakita ang lahat ng oras",
-      "openUsage": "Buksan ang usage",
+      "openUsage": "Buksan ang Usage",
       "sendTest": "Magpadala ng test na kahilingan",
       "connectClient": "Ikonekta ang isang kliyente",
       "needsPermission": "Wala kang pahintulot para sa hakbang na ito: humingi sa administrator."
@@ -731,17 +731,17 @@
         "wrong_kind": "Hindi angkop na uri"
       },
       "hint": {
-        "disabled": "Naka-disable ang modelong ito at walang natatanggap na traffic. I-enable muli sa mga modelo o pumili ng iba.",
-        "new": "Hindi pa naka-enable ang modelong ito at walang natatanggap na traffic. I-enable sa mga modelo o pumili ng iba.",
+        "disabled": "Naka-disable ang modelong ito at walang natatanggap na traffic. I-enable muli sa Mga modelo o pumili ng iba.",
+        "new": "Hindi pa naka-enable ang modelong ito at walang natatanggap na traffic. I-enable sa Mga modelo o pumili ng iba.",
         "unavailable": "Hindi ito iniaalok ng provider sa ngayon, kaya walang natatanggap na traffic. Pumili ng iba.",
-        "connection_disabled": "Naka-disable ang koneksyon nito, kaya walang natatanggap na traffic. I-enable muli sa mga koneksyon o pumili ng iba.",
+        "connection_disabled": "Naka-disable ang koneksyon nito, kaya walang natatanggap na traffic. I-enable muli sa Mga koneksyon o pumili ng iba.",
         "orphan": "Wala na ang koneksyon nito, kaya walang natatanggap na traffic. Pumili ng iba.",
         "missing": "Wala na ang modelong ito. Pumili ng iba.",
         "wrong_kind": "Hindi bagay ang uri ng modelong ito sa function na ito. Pumili ng iba."
       },
       "openModels": "Buksan ang mga modelo",
       "openConnections": "Buksan ang mga koneksyon",
-      "none": "Walang mapipiling modelo: mag-enable ng isa sa mga modelo.",
+      "none": "Walang mapipiling modelo: mag-enable ng isa sa Mga modelo.",
       "loadError": "Hindi ma-load ang mga modelo. I-reload ang pahina."
     },
     "headerRows": {
@@ -1711,7 +1711,7 @@
       },
       "sessionMaxHours": "Haba ng session (oras)",
       "sessionMaxHoursHint": "Pagkalipas ng ganitong karaming oras mula sa login sa identity provider, kailangang mag-sign in muli roon ang mga tao. Ipapatupad na noon ang mga pagbabago at pagtanggal ng grupo sa provider (ang session na bukas na ay maaaring tumagal nang hanggang isang oras pa). Mula 1 hanggang 720.",
-      "publicUrlWarning": "Gumagamit ng localhost ang redirect URI, pero wala kayo sa makinang ito. Itakda muna ang public URL sa mga setting › Pangkalahatan (CLI: routerly service configure --public-url), pagkatapos ay i-register sa identity provider ang redirect URI na ipinapakita rito."
+      "publicUrlWarning": "Gumagamit ng localhost ang redirect URI, pero wala kayo sa makinang ito. Itakda muna ang public URL sa Mga setting › Pangkalahatan (CLI: routerly service configure --public-url), pagkatapos ay i-register sa identity provider ang redirect URI na ipinapakita rito."
     }
   },
   "routers": {
@@ -1757,7 +1757,7 @@
         "rewrite": "Rewrite",
         "callConfig": "Kahulugan ng tawag"
       },
-      "backToRouters": "Bumalik sa mga router",
+      "backToRouters": "Bumalik sa Mga router",
       "backToRoutersTitle": "Bumalik sa mga router",
       "newRouter": "Bagong router",
       "newKind": "Bagong {{kind}}",
@@ -1880,7 +1880,7 @@
         "anthropicSdk": "Anthropic SDK",
         "anthropicBaseUrlHint": "Base URL <code>{{baseUrl}}</code>, walang <code>/v1</code>: idinadagdag ito ng SDK.",
         "curl": "curl",
-        "curlHint": "Suriin ang koneksyon nang walang mag-i-install, pagkatapos hanapin ang tawag sa <usageLink>paggamit</usageLink>.",
+        "curlHint": "Suriin ang koneksyon nang walang mag-i-install, pagkatapos hanapin ang tawag sa <usageLink>Paggamit</usageLink>.",
         "passthrough": {
           "heading": "Paano kumonekta",
           "intro": "Ang passthrough ay nagpapadala ng bawat request na walang pagbabago — gamitin ang <strong>iyong sariling</strong> API key ng upstream provider bilang API key, hindi kailanman ang Routerly token. Ang Routerly ay hindi nagsisiguro o naglalabas ng kredensyal para sa router na ito; anuman ang ipinapadala ng client ay napupunta direkta sa provider.",
@@ -2459,7 +2459,7 @@
       }
     },
     "form": {
-      "backToConnections": "Bumalik sa mga koneksyon",
+      "backToConnections": "Bumalik sa Mga koneksyon",
       "editTitle": "I-edit ang koneksyon",
       "addTitle": "Magdagdag ng koneksyon",
       "createNoPermission": "Hindi makakagawa ng mga koneksyon ang iyong role (kailangan ang connections:manage).",
@@ -2572,7 +2572,7 @@
   },
   "models": {
     "discovery": {
-      "backToModels": "Bumalik sa mga model",
+      "backToModels": "Bumalik sa Mga model",
       "title": "Pagdiskubre ng modelo",
       "subtitle": "Tingnan ang mga available na model at idagdag ang mga ito sa iyong routing configuration",
       "count": "{{count}} model",
@@ -2633,7 +2633,7 @@
       "import": {
         "importTitle": "Import into {{label}}",
         "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to connections",
+        "backToConnections": "Back to Connections",
         "selected": "{{count}} selected",
         "importSelected": "Import selected",
         "clearSelection": "Clear",
@@ -2657,7 +2657,7 @@
       }
     },
     "form": {
-      "backToModels": "Bumalik sa mga model",
+      "backToModels": "Bumalik sa Mga model",
       "title": {
         "add": "Magdagdag ng model",
         "edit": "I-edit ang model",
@@ -3229,7 +3229,7 @@
     },
     "connectCard": {
       "title": "Ikonekta ang isang client",
-      "desc": "Ituro ang Claude code, Codex, Cursor at {{count}} pa sa gateway na ito."
+      "desc": "Ituro ang Claude Code, Codex, Cursor at {{count}} pa sa gateway na ito."
     },
     "empty": {
       "title": "Hindi pa naiproseso ng Routerly ang anumang kahilingan",
@@ -3765,7 +3765,7 @@
       "loadFailed": "Nabigong i-load ang user",
       "saveFailed": "Nabigong i-save"
     },
-    "ssoManaged": "Pinamamahalaan ng single sign-on ang account na ito. Ang email, role at mga router ay sumusunod sa mga grupo ng identity provider sa bawat login; baguhin ang pag-map ng grupo sa mga setting › Seguridad.",
+    "ssoManaged": "Pinamamahalaan ng single sign-on ang account na ito. Ang email, role at mga router ay sumusunod sa mga grupo ng identity provider sa bawat login; baguhin ang pag-map ng grupo sa Mga setting › Seguridad.",
     "suspended": "Naka-suspend ang account na ito: tinanggihan ang huling single sign-on login dahil walang role na tumutugma sa mga grupo nito. Ang ipinapakitang role at mga router ay ang huling alam. Gagana itong muli pagkatapos ng susunod na matagumpay na single sign-on login."
   },
   "roles": {
@@ -3886,7 +3886,7 @@
       "security-complete": "Kumpletong proteksyon"
     },
     "form": {
-      "backToProfiles": "Bumalik sa mga profile",
+      "backToProfiles": "Bumalik sa Mga profile",
       "newProfileTitle": {
         "routing": "Bagong routing profile",
         "optimizer": "Bagong optimizer profile",
@@ -4135,7 +4135,7 @@
       "tools": "may mga tool",
       "invalid": "Maglagay ng bilang ng tokens, 0 o higit pa.",
       "result": "Ang kahilingan na may {{tokens}} tokens ay nasa antas {{tier}}. Ito ay tatawagin gamit ang:",
-      "mechanicalOnly": "Ang paunang tingin ay gumagamit lamang ng token thresholds: ang mga patakarang batay sa modelo (sa parehong mode) ay binabasa ang totoong kahilingan at hindi sinasalamin dito. Subukan ang mga ito sa playground at tingnan sa paggamit.",
+      "mechanicalOnly": "Ang paunang tingin ay gumagamit lamang ng token thresholds: ang mga patakarang batay sa modelo (sa parehong mode) ay binabasa ang totoong kahilingan at hindi sinasalamin dito. Subukan ang mga ito sa Playground at tingnan sa Paggamit.",
       "outputTokens": "Output tokens na hiniling ng halimbawang kahilingan",
       "outputTokensPlaceholder": "opsyonal",
       "outputTokensUnit": "hiniling na output tokens"
@@ -4145,8 +4145,8 @@
       "values_single_cap": "{{policy}} ay nasa advanced mode, pero ang limit ng output ay pareho ang simula at wakas ({{value}}): hindi ito mababago ng modelo.",
       "no_policy_enabled": "Walang naka-enable na patakaran: hindi binabago ang request."
     },
-    "evidence": "Para makita na gumagana ito, buksan ang mga tawag sa paggamit: ipinapakita ng detalye ng tawag ang antas, ang pinagmulang (Router o profile) at ang mga setting na inilapat o nilaktawan, at ang trace entry \"router:call-config\" ay nagpapakita kung paano napagpasya ang antas.",
-    "evidenceLink": "Buksan ang mga tawag ng router na ito sa paggamit",
+    "evidence": "Para makita na gumagana ito, buksan ang mga tawag sa Paggamit: ipinapakita ng detalye ng tawag ang antas, ang pinagmulang (Router o profile) at ang mga setting na inilapat o nilaktawan, at ang trace entry \"router:call-config\" ay nagpapakita kung paano napagpasya ang antas.",
+    "evidenceLink": "Buksan ang mga tawag ng router na ito sa Paggamit",
     "policies": {
       "title": "Mga patakaran na nagpasiya ng antas ng kumplikado",
       "intro": "Ang una ang pinakamabigat. Ang mga naka-enable na patakaran ay sabay na tumatakbo.",
@@ -4244,7 +4244,7 @@
       "inherited": "Namana mula sa koneksyon: {{value}}",
       "inheritedNone": "Hindi ipinahayag sa koneksyon (hindi kilala)",
       "ownHint": "Ang pagdeklara ng halaga dito ay papalitan ang koneksyon para sa modelong ito.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -4339,7 +4339,7 @@
     "effects": {
       "title": "Effect on routers",
       "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's routing tab.",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
@@ -4642,7 +4642,7 @@
           "create": "Gumawa ng grupo at bigyan ito ng pangalan; ilagay ito sa ilalim ng isang magulang na grupo upang magsilbing modelo ng organisasyon > koponan.",
           "assign": "Itakda ang mga router kung saan ang kanilang mga kahilingan ay dapat bilangin para sa grupo.",
           "limit": "Magtakda ng isa o higit pang mga limitasyon (gastos, kahilingan o tokens) sa loob ng isang panahon o isang rolling window.",
-          "watch": "Subaybayan ang paggastos dito at buksan ang <usageLink>paggamit</usageLink> upang makita ang mga kahilingan; ang bakas ng tinanggihang kahilingan ay tinutukoy ang grupong humarang."
+          "watch": "Subaybayan ang paggastos dito at buksan ang <usageLink>Paggamit</usageLink> upang makita ang mga kahilingan; ang bakas ng tinanggihang kahilingan ay tinutukoy ang grupong humarang."
         }
       },
       "emptyAction": "Gumawa ng unang grupo"
@@ -4676,6 +4676,6 @@
     "syncNotVerified": "{{count}} modelo ng catalog ang hindi na-verify at hindi iminungkahi."
   },
   "apiErrors": {
-    "model_not_selectable": "Hindi makakatanggap ng traffic ang mga modelong ito: {{models}}. I-enable ang mga ito sa mga modelo o pumili ng iba."
+    "model_not_selectable": "Hindi makakatanggap ng traffic ang Mga modelong ito: {{models}}. I-enable ang mga ito sa Mga modelo o pumili ng iba."
   }
 }

@@ -35,7 +35,7 @@
       "mcp": "MCP шлюз"
     },
     "banner": {
-      "permissionWarning": "Некоторые файлы конфигурации имеют открытый доступ ({{files}}). Запуск и запросы по-прежнему работают. Исправьте это в параметры → Безопасность или в файловой системе хоста при необходимости.",
+      "permissionWarning": "Некоторые файлы конфигурации имеют открытый доступ ({{files}}). Запуск и запросы по-прежнему работают. Исправьте это в Параметры → Безопасность или в файловой системе хоста при необходимости.",
       "permissionBlocked": "Некоторые данные временно недоступны. Администратор был уведомлён.",
       "dismiss": "Закрыть",
       "updateAvailable": "Доступна Routerly v{{latest}}. Вы используете v{{current}}.",
@@ -713,7 +713,7 @@
       "periodDescDate": "В других периодах были запросы; последний — {{date}}.",
       "periodDescGeneric": "Попробуйте выбрать более широкий период, чтобы увидеть более ранние запросы.",
       "showAll": "Показать за всё время",
-      "openUsage": "Открыть usage",
+      "openUsage": "Открыть Usage",
       "sendTest": "Отправить тестовый запрос",
       "connectClient": "Подключить клиента",
       "needsPermission": "У вас нет разрешения на этот шаг: обратитесь к администратору."
@@ -1711,7 +1711,7 @@
       },
       "sessionMaxHours": "Длительность сеанса (часы)",
       "sessionMaxHoursHint": "Через указанное число часов после входа у провайдера удостоверений пользователям придётся войти там снова. Изменения и удаления групп у провайдера вступят в силу в этот момент (уже открытый сеанс может продлиться ещё до одного часа). От 1 до 720.",
-      "publicUrlWarning": "URI перенаправления использует localhost, но вы работаете не на этой машине. Сначала задайте публичный URL в параметры › Общие (CLI: routerly service configure --public-url), затем зарегистрируйте показанный здесь URI перенаправления у провайдера удостоверений."
+      "publicUrlWarning": "URI перенаправления использует localhost, но вы работаете не на этой машине. Сначала задайте публичный URL в Параметры › Общие (CLI: routerly service configure --public-url), затем зарегистрируйте показанный здесь URI перенаправления у провайдера удостоверений."
     }
   },
   "routers": {
@@ -2633,7 +2633,7 @@
       "import": {
         "importTitle": "Import into {{label}}",
         "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to connections",
+        "backToConnections": "Back to Connections",
         "selected": "{{count}} selected",
         "importSelected": "Import selected",
         "clearSelection": "Clear",
@@ -3229,7 +3229,7 @@
     },
     "connectCard": {
       "title": "Подключить клиента",
-      "desc": "Направьте Claude code, Codex, Cursor и {{count}} ещё на этот шлюз."
+      "desc": "Направьте Claude Code, Codex, Cursor и {{count}} ещё на этот шлюз."
     },
     "empty": {
       "title": "Routerly ещё не обработал ни одного запроса",
@@ -3698,7 +3698,7 @@
         },
         "addModel": {
           "q": "Как мне добавить новую модель ИИ?",
-          "a": "Перейдите в models → Add model. Вы можете добавить любого провайдера, совместимого с OpenAI (Ollama, LM Studio, пользовательские конечные точки) или родную конечную точку Anthropic. Заполните базовый URL, ключ API и ID модели — Routerly займётся остальным."
+          "a": "Перейдите в models → Add model. Вы можете добавить любого провайдера, совместимого с OpenAI (Ollama, LM Studio, пользовательские конечные точки) или родную конечную точку Anthropic. Заполните базовый URL, ключ API и ID Модели — Routerly займётся остальным."
         },
         "dataStored": {
           "q": "Хранятся ли мои данные? Регистрируются ли мои подсказки?",
@@ -3765,7 +3765,7 @@
       "loadFailed": "Не удалось загрузить пользователя",
       "saveFailed": "Не удалось сохранить"
     },
-    "ssoManaged": "Эта учётная запись управляется через единый вход. Email, роль и роутеры следуют группам провайдера удостоверений при каждом входе; сопоставление групп меняется в параметры › Безопасность.",
+    "ssoManaged": "Эта учётная запись управляется через единый вход. Email, роль и роутеры следуют группам провайдера удостоверений при каждом входе; сопоставление групп меняется в Параметры › Безопасность.",
     "suspended": "Эта учётная запись заблокирована: последний вход через единый вход был отклонён, так как её группы не соответствуют ни одной роли. Показаны последние известные роль и роутеры. Учётная запись снова заработает после следующего успешного входа через единый вход."
   },
   "roles": {
@@ -4244,7 +4244,7 @@
       "inherited": "Наследуется из соединения: {{value}}",
       "inheritedNone": "Не указано в соединении (неизвестно)",
       "ownHint": "Объявление значения здесь переопределяет соединение для этой модели.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -4339,7 +4339,7 @@
     "effects": {
       "title": "Effect on routers",
       "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's routing tab.",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
@@ -4642,7 +4642,7 @@
           "create": "Создайте группу и дайте ей имя; поместите её под родительскую группу, чтобы смоделировать организацию > команду.",
           "assign": "Назначьте routers, чьи запросы должны учитываться для группы.",
           "limit": "Установите один или более лимитов (стоимость, запросы или токены) на период или на скользящее окно.",
-          "watch": "Следите за расходами здесь и откройте <usageLink>использование</usageLink>, чтобы увидеть запросы; след отказанного запроса сообщает название группы, которая его заблокировала."
+          "watch": "Следите за расходами здесь и откройте <usageLink>Использование</usageLink>, чтобы увидеть запросы; след отказанного запроса сообщает название группы, которая его заблокировала."
         }
       },
       "emptyAction": "Создайте первую группу"
