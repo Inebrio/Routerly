@@ -72,7 +72,7 @@ Moved to its own tab: see [Access](#access-tab).
 
 ---
 
-## Access Tab {#access-tab}
+## Access tab {#access-tab}
 
 Settings › **Access** lists the sign-in systems (single sign-on) and holds the **Only single sign-on** switch. Readable with `settings:read`, editable with `settings:write`; without it everything is shown read-only. Full guide: [Single sign-on](../guides/single-sign-on.md).
 
