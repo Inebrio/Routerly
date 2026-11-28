@@ -235,6 +235,24 @@ describe('refusals of the specifications', () => {
     expect(accounts()[0].roleId).toBe('viewer')
   })
 
+  it('Entra overage of `groups` does not replace a custom claim that the token lists in full', async () => {
+    store['ssoProviders'] = [provider(of('microsoft'), { groupsClaim: 'roles', mappings: [{ group: 'Admin', roleId: 'admin', routerIds: [] }] })]
+    Object.assign(claimsOf('microsoft'), { roles: ['Admin'], _claim_names: { groups: 'src1' } })
+    expect((await login(await app(), 'microsoft')).searchParams.get('sso_ticket')).toBeTruthy()
+    expect(accounts()[0].roleId).toBe('admin')
+  })
+
+  it('a provider echoing the Basic header or the form-encoded secret leaks neither', async () => {
+    const form = new URLSearchParams({ v: SECRET }).toString().slice(2)
+    const basic = Buffer.from(`client-okta:${form}`).toString('base64')
+    idp.routes.set('dev.okta.com/oauth2/default/token', () => ({ status: 401, body: { error: 'invalid_client', error_description: `bad Basic ${basic} / ${form}` } }))
+    idp.apps.find((x) => x.clientId === 'client-okta')!.tokenUrl = 'https://dev.okta.com/oauth2/default/token'
+    const message = (await login(await app(), 'okta')).searchParams.get('sso_message')!
+    expect(message).toContain('[redacted]')
+    expect(message).not.toContain(basic)
+    expect(message).not.toContain(form)
+  })
+
   it.each([['403', () => ({ status: 403, body: {} })], ['no answer', () => 'hang' as const]])('Entra overage with Graph answering %s is refused, never given the default role', async (_n, graph) => {
     store['ssoProviders'] = [provider(of('microsoft'), { defaultRoleId: 'viewer' })]
     claimsOf('microsoft')['hasgroups'] = true

@@ -62,14 +62,17 @@ export function authorizationUrl(meta: OidcMetadata, p: { clientId: string; redi
   return u.toString()
 }
 
+/** A value as `application/x-www-form-urlencoded` sends it. */
+export const formEncode = (v: string) => new URLSearchParams({ v }).toString().slice(2)
+export const basicCredential = (id: string, secret: string) => Buffer.from(`${formEncode(id)}:${formEncode(secret)}`).toString('base64')
+
 /** Client authentication follows the discovery document: `client_secret_basic` is the OIDC default, `post` only when basic is not offered (RFC 6749 2.3.1). */
 export async function exchangeCode(meta: OidcMetadata, p: { clientId: string; clientSecret?: string; redirectUri: string; code: string; verifier: string }): Promise<{ idToken: string; accessToken?: string }> {
   const headers: Record<string, string> = { 'content-type': 'application/x-www-form-urlencoded' }
   const body = new URLSearchParams({ grant_type: 'authorization_code', code: p.code, redirect_uri: p.redirectUri, code_verifier: p.verifier })
   const methods = meta.token_endpoint_auth_methods_supported
   if (p.clientSecret && (!methods || methods.includes('client_secret_basic'))) {
-    const form = (v: string) => new URLSearchParams({ v }).toString().slice(2)
-    headers['authorization'] = `Basic ${Buffer.from(`${form(p.clientId)}:${form(p.clientSecret)}`).toString('base64')}`
+    headers['authorization'] = `Basic ${basicCredential(p.clientId, p.clientSecret)}`
   } else {
     body.set('client_id', p.clientId)
     if (p.clientSecret) body.set('client_secret', p.clientSecret)

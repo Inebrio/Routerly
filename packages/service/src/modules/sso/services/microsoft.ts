@@ -34,7 +34,8 @@ export const microsoft = oidcService({
     const oid = claims['oid']
     if (typeof oid !== 'string' || !oid) throw new SsoRefusal('sso_failed', 'The ID token has no oid claim')
     const names = claims['_claim_names'] as Record<string, unknown> | undefined
-    const overage = names?.['groups'] !== undefined || claims['hasgroups'] === true
+    // Overage is about the `groups` claim only: another configured claim (app roles) is complete.
+    const overage = (p.groupsClaim ?? 'groups') === 'groups' && (names?.['groups'] !== undefined || claims['hasgroups'] === true)
     const base = standardIdentity(p, claims)
     return { ...base, externalId: oid, groups: overage ? await graphGroups(accessToken) : base.groups }
   },

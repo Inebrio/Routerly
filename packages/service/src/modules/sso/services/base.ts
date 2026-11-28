@@ -1,7 +1,7 @@
 import type { SsoProvider, SsoTypeId } from '@routerly/shared'
 import { ssoTypeOf, SSO_EMAIL } from '@routerly/shared'
 import { decryptCredential } from '../../../lib/crypto-cred.js'
-import { authorizationUrl, discover, exchangeCode, OidcError, verifyIdToken, type OidcMetadata } from '../oidc.js'
+import { authorizationUrl, basicCredential, discover, exchangeCode, formEncode, OidcError, verifyIdToken, type OidcMetadata } from '../oidc.js'
 import { oauthAuthorizationUrl, oauthExchange, type OAuthEndpoints } from '../oauth2.js'
 import { groupsOf } from '../mapping.js'
 
@@ -79,7 +79,7 @@ export function oidcService(def: {
     begin: async (p, c) => authorizationUrl(await meta(p, true), { clientId: p.clientId, ...c, scope: scopeOf(p) }),
     async complete(p, c, hide) {
       const secret = secretOf(p)
-      hide(secret, c.code, c.verifier)
+      hide(secret, c.code, c.verifier, ...(secret ? [formEncode(secret), basicCredential(p.clientId, secret)] : []))
       const m = await meta(p)
       const tokens = await exchangeCode(m, { clientId: p.clientId, ...(secret ? { clientSecret: secret } : {}), redirectUri: c.redirectUri, code: c.code, verifier: c.verifier })
       hide(tokens.idToken, tokens.accessToken)
@@ -111,7 +111,7 @@ export function oauthService(def: {
     begin: async (p, c) => oauthAuthorizationUrl(service.endpoints(p.params), { clientId: p.clientId, redirectUri: c.redirectUri, state: c.state, challenge: c.challenge, scope: scopeOf(p) }),
     async complete(p, c, hide) {
       const secret = secretOf(p)
-      hide(secret, c.code, c.verifier)
+      hide(secret, c.code, c.verifier, ...(secret ? [formEncode(secret), basicCredential(p.clientId, secret)] : []))
       const token = await oauthExchange(service.endpoints(p.params), { clientId: p.clientId, ...(secret ? { clientSecret: secret } : {}), redirectUri: c.redirectUri, code: c.code, verifier: c.verifier })
       hide(token)
       return def.identity(p, token)
