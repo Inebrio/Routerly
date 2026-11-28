@@ -1671,46 +1671,8 @@
       "users": "Käyttäjät",
       "roles": "Roolit",
       "audit": "Auditointiloki",
-      "about": "Tietoja"
-    },
-    "sso": {
-      "title": "Kertakirjautuminen (OIDC)",
-      "intro": "Anna käyttäjien kirjautua identiteetintarjoajasi kautta. Tilit luodaan ensimmäisellä kirjautumisella; rooli ja reitittimet määräytyvät tarjoajan lähettämistä ryhmistä. Paikalliset tilit toimivat edelleen.",
-      "enabled": "Ota kertakirjautuminen käyttöön",
-      "enabledHint": "Lisää kirjautumissivulle painikkeen “Kirjaudu kertakirjautumisella”.",
-      "issuer": "Myöntäjän URL",
-      "clientId": "Asiakkaan ID",
-      "clientSecret": "Asiakkaan salaisuus",
-      "secretKept": "Tallennettu — jätä tyhjäksi säilyttääksesi sen",
-      "secretNone": "Ei mitään (julkinen asiakas, PKCE)",
-      "removeSecret": "Poista tallennettu salaisuus",
-      "redirectUri": "Uudelleenohjauksen URI",
-      "redirectUriHint": "Rekisteröi tämä osoite identiteetintarjoajalla sallituksi uudelleenohjaukseksi.",
-      "groupsClaim": "Ryhmien claim",
-      "groupsClaimHint": "ID-tokenin claim, joka luettelee käyttäjän ryhmät.",
-      "defaultRole": "Rooli, kun mikään ryhmä ei täsmää",
-      "defaultRoleNone": "Ei mitään — hylkää kirjautuminen",
-      "defaultRoleHint": "Kun rooli on asetettu, käyttäjät, joilla ei ole yhdistettyä ryhmää, saavat sen kaikille reitittimille.",
-      "mappings": "Ryhmien yhdistäminen",
-      "mappingsHint": "Ensimmäinen täsmäävä sääntö antaa roolin; kaikki täsmäävät säännöt yhdessä antavat reitittimet. Sääntö ilman reititintä antaa kaikki reitittimet. Rooli ja reitittimet päivittyvät jokaisella kirjautumisella.",
-      "noMappings": "Ei vielä sääntöjä: kukaan ei voi kirjautua, ellei oletusroolia ole asetettu.",
-      "group": "Identiteetintarjoajan ryhmä",
-      "role": "Rooli",
-      "allRouters": "Kaikki reitittimet",
-      "addRule": "Lisää sääntö",
-      "removeRule": "Poista ryhmän {{group}} sääntö",
-      "save": "Tallenna",
-      "test": "Testaa yhteys",
-      "saved": "Kertakirjautumisen asetukset tallennettu.",
-      "testOk": "{{issuer}} vastaa ja julkaisee kelvollisen discovery-dokumentin.",
-      "errors": {
-        "loadFailed": "Kertakirjautumisen asetuksia ei voitu ladata",
-        "saveFailed": "Kertakirjautumisen asetuksia ei voitu tallentaa",
-        "testFailed": "Identiteetintarjoajaa ei tavoitettu"
-      },
-      "sessionMaxHours": "Istunnon pituus (tuntia)",
-      "sessionMaxHoursHint": "Kun identiteetintarjoajalle kirjautumisesta on kulunut näin monta tuntia, käyttäjien on kirjauduttava sinne uudelleen. Ryhmämuutokset ja poistot tarjoajalla tulevat silloin voimaan (jo avoin istunto voi kestää enintään tunnin pidempään). 1–720.",
-      "publicUrlWarning": "Uudelleenohjauksen URI käyttää localhostia, mutta et ole tällä koneella. Aseta ensin julkinen URL kohdassa Asetukset › Yleiset (CLI: routerly service configure --public-url) ja rekisteröi sitten tässä näkyvä uudelleenohjauksen URI identiteetintarjoajalla."
+      "about": "Tietoja",
+      "access": "Käyttöoikeudet"
     }
   },
   "routers": {
@@ -3271,8 +3233,14 @@
         "sso_no_group": "Identiteetintarjoajasi ryhmiä ei ole yhdistetty mihinkään rooliin. Pyydä ylläpitäjää antamaan sinulle käyttöoikeus.",
         "sso_disabled": "Kertakirjautuminen ei ole käytössä.",
         "sso_reauth_required": "Kertakirjautumisistuntosi on päättynyt. Kirjaudu uudelleen identiteetintarjoajasi kautta.",
-        "account_suspended": "Tämä tili on jäädytetty: sen identiteetintarjoajan ryhmät eivät enää täsmää mihinkään rooliin. Ota yhteyttä ylläpitäjään."
-      }
+        "account_suspended": "Tämä tili on jäädytetty: sen identiteetintarjoajan ryhmät eivät enää täsmää mihinkään rooliin. Ota yhteyttä ylläpitäjään.",
+        "sso_failed": "SSO epäonnistui.",
+        "sso_domain_not_allowed": "Tämä tili ei ole sallittu: vain sallitun domainin Google Workspace -tilit voivat kirjautua.",
+        "sso_groups_overage": "Kuulut liian moneen ryhmään, jotta identiteetin tarjoaja voisi listata ne. Pyydä ylläpitäjää vähentämään ryhmiä.",
+        "local_login_disabled": "Salasanakirjautuminen on pois päältä: kirjaudu SSO:lla."
+      },
+      "signInWith": "Kirjaudu palvelulla {{name}}",
+      "onlySso": "Salasanakirjautuminen on pois päältä: kirjaudu SSO:lla."
     }
   },
   "setup": {
@@ -3747,6 +3715,9 @@
     "ssoBadgeHint": "Luotu kertakirjautumisella: ei voi kirjautua salasanalla.",
     "suspendedBadge": "Jäädytetty",
     "suspendedHint": "Sen identiteetintarjoajan ryhmät eivät enää täsmää mihinkään rooliin. Se ei voi käyttää Routerlyä, ennen kuin se kirjautuu uudelleen yhdistetyllä ryhmällä.",
+    "ssoProviderDeleted": "Kirjautumisjärjestelmä poistettu",
+    "ssoProviderOff": "(pois päältä)",
+    "noEmail": "ei sähköpostiosoitetta kirjautumisjärjestelmästä",
     "actions": {
       "edit": "Muokkaa",
       "delete": "Poista"
@@ -3766,7 +3737,7 @@
       "loadFailed": "Käyttäjän lataaminen epäonnistui",
       "saveFailed": "Tallennus epäonnistui"
     },
-    "ssoManaged": "Tätä tiliä hallitaan kertakirjautumisella. Sähköposti, rooli ja reitittimet seuraavat identiteetintarjoajan ryhmiä jokaisella kirjautumisella; muuta ryhmien yhdistämistä kohdassa Asetukset › Turvallisuus.",
+    "ssoManaged": "Tätä tiliä hallinnoi {{name}}. Sähköposti, rooli ja reitittimet seuraavat identiteetin tarjoajan ryhmiä jokaisella kirjautumiskerralla; muuta ryhmäkartoitusta Asetukset › Käyttö.",
     "suspended": "Tämä tili on jäädytetty: viimeinen kertakirjautuminen hylättiin, koska sen ryhmät eivät täsmää mihinkään rooliin. Näytetty rooli ja reitittimet ovat viimeksi tiedetyt. Tili toimii taas seuraavan onnistuneen kertakirjautumisen jälkeen."
   },
   "roles": {
@@ -4671,6 +4642,191 @@
       "loadFailed": "Kulutusryhmien lataus epäonnistui",
       "saveFailed": "Kulutusryhmän tallennus epäonnistui",
       "deleteFailed": "Kulutusryhmän poistaminen epäonnistui"
+    }
+  },
+  "access": {
+    "title": "Käyttöoikeudet",
+    "intro": "Kirjautumisjärjestelmät (single sign-on, SSO) antavat käyttäjille mahdollisuuden kirjautua identiteetin tarjoajan kautta. Tilit luodaan ensimmäisellä kirjautumiskerralla; rooli ja reitittimet määräytyvät tarjoajan lähettämien ryhmien mukaan. Voit pitää useita järjestelmiä aktiivisina samanaikaisesti.",
+    "add": "Lisää kirjautumisjärjestelmä",
+    "readOnly": "Vain luku: tarvitset Asetukset-kirjoitusoikeuden muuttaaksesi tätä.",
+    "noPermission": "Sinulla ei ole oikeuksia nähdä kirjautumisjärjestelmiä.",
+    "emptyTitle": "Ei kirjautumisjärjestelmää",
+    "empty": "Lisää yksi, jotta käyttäjät voivat kirjautua Keycloakilla, Microsoft Entra ID:llä, Googlella, GitHubilla tai millä tahansa OpenID Connect -tarjoajalla.",
+    "columns": {
+      "name": "Nimi",
+      "type": "Tyyppi",
+      "state": "Tila",
+      "accounts": "Tilit",
+      "lastTest": "Viimeisin testi"
+    },
+    "state": {
+      "enabled": "Aktiivinen",
+      "disabled": "Pois käytöstä"
+    },
+    "test": {
+      "never": "Ei koskaan testattu",
+      "ok": "Onnistui",
+      "failed": "Epäonnistui"
+    },
+    "edit": "Muokkaa",
+    "view": "Näytä",
+    "enable": "Ota käyttöön",
+    "disable": "Poista käytöstä",
+    "delete": "Poista",
+    "close": "Sulje",
+    "save": "Tallenna",
+    "saving": "Tallennetaan…",
+    "confirmDelete": "Poistetaanko kirjautumisjärjestelmä \"{{name}}\"? Sen {{count}} linkitettyä tiliä keskeytetään eivätkä ne voi enää kirjautua.",
+    "errors": {
+      "loadFailed": "Kirjautumisjärjestelmien lataaminen epäonnistui.",
+      "saveFailed": "Tallennus epäonnistui.",
+      "deleteFailed": "Kirjautumisjärjestelmän poistaminen epäonnistui.",
+      "testFailed": "Testin suoritus epäonnistui."
+    },
+    "local": {
+      "title": "Kirjaudu sähköpostilla ja salasanalla",
+      "on": "Päällä",
+      "off": "Pois käytöstä",
+      "toggle": "Vain SSO",
+      "toggleHint": "Poista sähköposti- ja salasanakirjautuminen: vain alla olevilla kirjautumisjärjestelmillä voi kirjautua.",
+      "reason": {
+        "providers": "Ei vielä käytettävissä: ota kirjautumisjärjestelmä käyttöön ja suorita sen yhteystesti ensin.",
+        "accounts": "Ei vielä käytettävissä: ylläpitäjän (jolla on Asetukset-kirjoitusoikeus) täytyy kirjautua aktiivisen, testatun kirjautumisjärjestelmän kautta, jotta joku voi vielä ottaa salasanakirjautumisen takaisin päälle."
+      },
+      "recovery": "Jos identiteetin tarjoaja lakkaa toimimasta, ota salasanakirjautuminen takaisin käyttöön palvelimen koneelta, jossa palvelu pyörii:",
+      "confirm": "Paikalliset tilit eivät voi enää kirjautua sähköpostilla ja salasanalla, vaan vain seuraavien kautta: {{systems}}. Jos identiteetin tarjoaja epäonnistuu, voit ottaa salasanakirjautumisen takaisin käyttöön palvelinkoneelta komennolla \"routerly auth local-login enable --recovery\". Jatketaanko?",
+      "confirmLabel": "Poista salasanakirjautuminen käytöstä"
+    },
+    "group": {
+      "cloud": "Pilvi-identiteetti",
+      "enterprise": "Yritys- ja itseisännöidyt",
+      "developer": "Kehittäjät",
+      "standard": "Vakioprotokollat"
+    },
+    "ruleKind": {
+      "group": "IdP-ryhmä",
+      "domain": "Google Workspace -domaini",
+      "org": "GitHub-organisaatio tai org/team"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "Kirjaudu Microsoft Entra ID (Azure AD) -vuokralaisen työtilin tileillä.",
+        "register": "Microsoft Entra -hallintakeskuksessa: App registrations › New registration, valitse Web-alusta ja liitä tämä osoite uudelleenohjaus-URI:ksi. Luo client secret Certificates & secrets -kohdassa. Token configuration -kohdassa lisää claim \"groups\" (security groups): säännöt vastaavat ryhmien objektitunnuksia."
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "Asiakkaiden kirjautuminen Azure AD B2C -käyttäjävirran kautta.",
+        "register": "Rekisteröi B2C-vuokralaisessasi web-sovellus, anna tämä osoite uudelleenohjaus-URI:ksi ja luo client secret. B2C ei lähetä ryhmiä oletuksena: lisää käyttäjävirtaan mukautettu attribuutti ja anna sen claim-nimi Advanced settingsissä; ilman sitä vain oletusrooli on käytössä."
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "Kirjaudu Amazon Cognito -käyttäjäaltaan kautta.",
+        "register": "Käyttäjäaltaassa: App integration › App client, valitse authorization code grant ja anna tämä osoite callback URL:ksi. Ryhmät tulevat cognito:groups-claimissä."
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "Kirjaudu yrityksesi Google Workspace -domainien Google-tileillä. Henkilökohtaiset Google-tilit hylätään aina.",
+        "register": "Google Cloud -konsolissa: APIs & Services › Credentials › OAuth client ID (Web application), ja liitä tämä osoite sallituksi redirect URI:ksi. Säännöt vastaavat tilin Workspace-domainia."
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "Kirjaudu Keycloak-palvelimen realmiin.",
+        "register": "Realmissa: Clients › Create client (OpenID Connect), Client authentication päälle salasanalle, ja lisää tämä osoite Valid redirect URIs -listaan. Ryhmien lähettämiseksi lisää mapper \"Group Membership\" ja aseta \"Full group path\" pois päältä."
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "Kirjaudu Okta-valtuutuspalvelimen kautta.",
+        "register": "Oktassa: Applications › Create App Integration (OIDC, Web application) ja lisää tämä osoite sign-in redirect URI:ksi. Lisää authorization serverille groups-claim (suodata regexillä), jotta ryhmät päätyvät tokeniin."
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "Kirjaudu GitHubilla. Säännöt vastaavat organisaatioita (\"org\") ja tiimejä (\"org/team\"); tilin pitää olla vahvistetulla ensisijaisella sähköpostilla.",
+        "register": "GitHubissa: Settings › Developer settings › OAuth Apps › New OAuth App, anna tämä osoite authorization callback URL:ksi ja luo client secret. Organisaatiot, jotka rajoittavat OAuth-sovelluksia, eivät näy kirjautumisessa elleivät ne hyväksy tätä sovellusta."
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "Mikä tahansa identiteetin tarjoaja, joka julkaisee OpenID Connect -discovery-dokumentin.",
+        "register": "Rekisteröi tarjoajallasi confidential- tai public client ja anna tämä osoite redirect URI:ksi. Ryhmät on oltava ID-tokenissa (claim \"groups\" oletuksena)."
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "Tarjoaja, joka käyttää pelkkää OAuth 2.0:aa (ei ID-tokenia): käyttäjä tunnistetaan userinfo-endpointin avulla.",
+        "register": "Rekisteröi tarjoajallasi client ja anna tämä osoite redirect URI:ksi, sitten syötä sen authorization-, token- ja userinfo-endpointit sekä userinfo-vastauksen kenttien nimet."
+      }
+    },
+    "field": {
+      "issuer": "Issuer-URL",
+      "serverUrl": "Palvelimen URL",
+      "realm": "Realm",
+      "domain": "Okta-domaini",
+      "authServer": "Authorization server",
+      "allowedDomains": "Sallitut domainit",
+      "tenantId": "Tenant ID",
+      "tenant": "B2C-tenantin nimi",
+      "policy": "Käyttäjävirta (policy)",
+      "region": "AWS-alue",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
+      "idField": "ID-kenttä",
+      "emailField": "Sähköpostikenttä",
+      "nameField": "Nimikenttä",
+      "groupsField": "Ryhmät-kenttä"
+    },
+    "fieldHint": {
+      "tenantId": "Vuokralaisen GUID, ei \"common\" tai verkkotunnus.",
+      "allowedDomains": "Pilkuin eroteltu. Vain näiden domainien Google Workspace -tilit voivat kirjautua.",
+      "idField": "Userinfo-vastauksen kenttä, joka tunnistaa henkilön; se ei muutu koskaan.",
+      "groupsField": "Valinnainen. Ilman sitä käytössä on vain oletusrooli."
+    },
+    "form": {
+      "back": "Takaisin käyttöoikeuksiin",
+      "titleNew": "Lisää kirjautumisjärjestelmä",
+      "titleEdit": "Kirjautumisjärjestelmä {{name}}",
+      "pickType": "Tarjoajan tyyppi",
+      "pickTypeFirst": "Valitse ensin tarjoajan tyyppi.",
+      "label": "Nimi",
+      "labelHint": "Näytetään kirjautumispainikkeessa, esimerkiksi \"Sign in with Company SSO\".",
+      "id": "Tunniste",
+      "idHint": "Pienet kirjaimet, numerot ja viivat. Tätä ei voi muuttaa myöhemmin.",
+      "lockedHint": "Lukittu niin kauan kuin tilejä on linkitetty. Liittääksesi toisen identiteetin tarjoajan, luo uusi kirjautumisjärjestelmä.",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "Tallennettu: jätä tyhjäksi säilyttääksesi sen",
+      "secretNone": "Ei (public client, PKCE)",
+      "removeSecret": "Poista tallennettu secret",
+      "redirectUri": "Redirect URI",
+      "publicUrlWarning": "Tämä osoite käyttää localhostia, joten tarjoaja ohjaisi käyttäjät takaisin väärään paikkaan. Aseta ensin palvelun julkinen URL (Asetukset › Yleiset).",
+      "enabled": "Aktiivinen",
+      "enabledHint": "Lisää tälle järjestelmälle painikkeen kirjautumissivulle.",
+      "test": "Testaa yhteys",
+      "testing": "Testataan…",
+      "testOk": "Yhteys OK",
+      "testFailed": "Yhteys epäonnistui",
+      "testHintOidc": "Lukee tarjoajan discovery-dokumentin. Se ei yritä kirjautumista.",
+      "testHintOauth": "Tarkistaa vain, vastaavatko tarjoajan endpointit. Se ei yritä kirjautumista.",
+      "mappings": "Ryhmäkartoitus",
+      "mappingsHint": {
+        "group": "IdP-ryhmän jäsen saa roolin ja reitittimet. Säännöt tarkistetaan tässä järjestyksessä: ensimmäinen vastaavuus antaa roolin, kaikki vastaavuudet yhdessä antavat reitittimet.",
+        "domain": "Google Workspace -domainin käyttäjä saa roolin ja reitittimet. Säännöt tarkistetaan tässä järjestyksessä: ensimmäinen vastaavuus antaa roolin, kaikki vastaavuudet yhdessä antavat reitittimet.",
+        "org": "GitHub-organisaation (\"org\") tai tiimin (\"org/team\") jäsen saa roolin ja reitittimet. Säännöt tarkistetaan tässä järjestyksessä: ensimmäinen vastaavuus antaa roolin, kaikki vastaavuudet yhdessä antavat reitittimet."
+      },
+      "noMappings": "Ei sääntöjä vielä.",
+      "addRule": "Lisää sääntö",
+      "removeRule": "Poista sääntö ryhmälle {{group}}",
+      "role": "Rooli",
+      "allRouters": "Kaikki reitittimet",
+      "defaultRole": "Oletusrooli",
+      "defaultRoleNone": "Ei mitään: hylkää käyttäjät ilman vastaavaa sääntöä",
+      "defaultRoleHint": "Henkilö ilman vastaavaa sääntöä saa tämän roolin kaikilla reitittimillä; ilman sitä kirjautuminen hylätään.",
+      "groupsClaim": "Groups-claim",
+      "groupsClaimHint": "Claim (tai userinfo-kenttä), joka listaa ryhmät. Jätä tyhjäksi tyyppikohtaisen oletuksen käyttämiseksi.",
+      "scopes": "Scopes",
+      "scopesHint": "Välilyönnillä eroteltu. Jätä tyhjäksi tyyppikohtaisen oletuksen käyttämiseksi.",
+      "sessionMaxHours": "Istunnon kesto (tunteina)",
+      "sessionMaxHoursHint": "Kuinka pitkään istunto voidaan uusia identiteetin tarjoajan kirjautumisen jälkeen, 1–720 tuntia. Tämän jälkeen vaaditaan uusi kirjautuminen. Oletus 12."
     }
   },
   "apiErrors": {

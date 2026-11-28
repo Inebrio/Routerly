@@ -17,7 +17,7 @@ export {
   UPDATE_CHANNELS, normalizeUpdateChannel,
   isValidUpdateChannel, UPDATE_CHANNEL_ERROR, LOG_LEVELS,
 } from './types/config.js';
-export type { CapabilityKey, ModelCapabilities, NotificationEvent, RankingAlgorithmId, RankingDecisionConfig, DecisionPolicyConfig, DecisionPolicyMode, UpdateChannel, NormalizedUpdateChannel, CatalogSyncSummary, SsoConfig, SsoGroupMapping, ModelUsage, ModelStatus } from './types/config.js';
+export type { CapabilityKey, ModelCapabilities, NotificationEvent, RankingAlgorithmId, RankingDecisionConfig, DecisionPolicyConfig, DecisionPolicyMode, UpdateChannel, NormalizedUpdateChannel, CatalogSyncSummary, ModelUsage, ModelStatus } from './types/config.js';
 
 export { MODEL_KINDS, MODEL_TEST_CODES, isUsableKind, kindFromId, modelKind } from './types/model-kind.js';
 export type { ModelKind, ModelTestCode, ModelTestResult } from './types/model-kind.js';
@@ -222,3 +222,7 @@ export type { WindowPacingIssue, WindowPacingIssueCode } from './types/window-pa
 
 export { formatBudgetUsd } from './money.js';
 export { oauthTokenHasInnerWhitespace } from './oauth-token.js';
+
+// Single sign-on catalogue (ROUT-626)
+export { SSO_PROVIDER_TYPES, SSO_TYPE_GROUPS, ssoTypeOf, normalizeSsoParams, ssoIssuer, ssoOAuthEndpoints, ssoIdentityKeys, ssoPlaceholderEmail, isSsoPlaceholderEmail, isSsoAccount, ssoProviderIdOf, parseDomains, SSO_SESSION_MAX_HOURS_DEFAULT, SSO_MAX_HOURS_RANGE, SSO_EMAIL } from './types/sso.js';
+export type { SsoProtocol, SsoTypeId, SsoTypeGroup, SsoGroupMapping, SsoFieldSpec, SsoTypeDescriptor, SsoProvider, SsoProviderView, SsoPublicProvider, LegacySsoConfig, SsoParamIssue } from './types/sso.js';

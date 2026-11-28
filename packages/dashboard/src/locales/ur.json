@@ -1671,46 +1671,8 @@
       "users": "صارفین",
       "roles": "کردار",
       "audit": "آڈٹ لاگ",
-      "about": "بارے میں"
-    },
-    "sso": {
-      "title": "سنگل سائن آن (OIDC)",
-      "intro": "لوگوں کو اپنے شناختی فراہم کنندہ کے ذریعے سائن اِن کرنے دیں۔ پہلی لاگ اِن پر اکاؤنٹ بن جاتے ہیں؛ کردار اور راؤٹرز فراہم کنندہ کے بھیجے ہوئے گروپس سے آتے ہیں۔ مقامی اکاؤنٹس کام کرتے رہتے ہیں۔",
-      "enabled": "سنگل سائن آن فعال کریں",
-      "enabledHint": "لاگ اِن صفحے پر “سنگل سائن آن کے ساتھ سائن اِن کریں” کا بٹن شامل کرتا ہے۔",
-      "issuer": "جاری کنندہ (Issuer) URL",
-      "clientId": "کلائنٹ ID",
-      "clientSecret": "کلائنٹ سیکریٹ",
-      "secretKept": "محفوظ ہے — برقرار رکھنے کے لیے خالی چھوڑ دیں",
-      "secretNone": "کوئی نہیں (پبلک کلائنٹ، PKCE)",
-      "removeSecret": "محفوظ شدہ سیکریٹ ہٹائیں",
-      "redirectUri": "ری ڈائریکٹ URI",
-      "redirectUriHint": "اس پتے کو شناختی فراہم کنندہ کے پاس مجاز ری ڈائریکٹ کے طور پر رجسٹر کریں۔",
-      "groupsClaim": "گروپس کلیم",
-      "groupsClaimHint": "ID ٹوکن کا وہ کلیم جو صارف کے گروپس کی فہرست دیتا ہے۔",
-      "defaultRole": "کوئی گروپ مماثل نہ ہونے پر کردار",
-      "defaultRoleNone": "کوئی نہیں — لاگ اِن مسترد کریں",
-      "defaultRoleHint": "کردار مقرر ہو تو جن صارفین کا کوئی میپ شدہ گروپ نہ ہو انہیں ہر راؤٹر پر یہی کردار ملتا ہے۔",
-      "mappings": "گروپ میپنگ",
-      "mappingsHint": "پہلا مماثل اصول کردار دیتا ہے؛ تمام مماثل اصول مل کر راؤٹرز دیتے ہیں۔ جس اصول میں کوئی راؤٹر نہ ہو وہ تمام راؤٹرز دیتا ہے۔ کردار اور راؤٹرز ہر لاگ اِن پر اپ ڈیٹ ہوتے ہیں۔",
-      "noMappings": "ابھی کوئی اصول نہیں: ڈیفالٹ کردار مقرر کیے بغیر کوئی سائن اِن نہیں کر سکتا۔",
-      "group": "شناختی فراہم کنندہ کا گروپ",
-      "role": "کردار",
-      "allRouters": "تمام راؤٹرز",
-      "addRule": "اصول شامل کریں",
-      "removeRule": "{{group}} کا اصول ہٹائیں",
-      "save": "محفوظ کریں",
-      "test": "کنکشن ٹیسٹ کریں",
-      "saved": "سنگل سائن آن کی سیٹنگز محفوظ ہو گئیں۔",
-      "testOk": "{{issuer}} جواب دیتا ہے اور درست ڈسکوری دستاویز شائع کرتا ہے۔",
-      "errors": {
-        "loadFailed": "سنگل سائن آن کی سیٹنگز لوڈ نہیں ہو سکیں",
-        "saveFailed": "سنگل سائن آن کی سیٹنگز محفوظ نہیں ہو سکیں",
-        "testFailed": "شناختی فراہم کنندہ تک رسائی نہیں ہو سکی"
-      },
-      "sessionMaxHours": "سیشن کا دورانیہ (گھنٹے)",
-      "sessionMaxHoursHint": "شناختی فراہم کنندہ پر لاگ اِن کے اتنے گھنٹوں بعد لوگوں کو وہاں دوبارہ سائن اِن کرنا ہوگا۔ فراہم کنندہ پر گروپس میں تبدیلیاں اور ہٹانا اسی وقت نافذ ہوتے ہیں (پہلے سے کھلا سیشن مزید ایک گھنٹہ تک چل سکتا ہے)۔ 1 سے 720 تک۔",
-      "publicUrlWarning": "ری ڈائریکٹ URI میں localhost استعمال ہو رہا ہے، لیکن آپ اس مشین پر نہیں ہیں۔ پہلے سیٹنگز › عام میں پبلک URL مقرر کریں (CLI: routerly service configure --public-url)، پھر یہاں دکھایا گیا ری ڈائریکٹ URI شناختی فراہم کنندہ کے پاس رجسٹر کریں۔"
+      "about": "بارے میں",
+      "access": "رسائی"
     }
   },
   "routers": {
@@ -3271,8 +3233,14 @@
         "sso_no_group": "آپ کے شناختی فراہم کنندہ کے گروپس کسی کردار سے میپ نہیں ہیں۔ اپنے ایڈمنسٹریٹر سے رسائی دینے کو کہیں۔",
         "sso_disabled": "سنگل سائن آن فعال نہیں ہے۔",
         "sso_reauth_required": "آپ کا سنگل سائن آن سیشن ختم ہو گیا ہے۔ اپنے شناختی فراہم کنندہ کے ذریعے دوبارہ سائن اِن کریں۔",
-        "account_suspended": "یہ اکاؤنٹ معطل ہے: اس کے شناختی فراہم کنندہ کے گروپس اب کسی کردار سے مماثل نہیں۔ اپنے ایڈمنسٹریٹر سے پوچھیں۔"
-      }
+        "account_suspended": "یہ اکاؤنٹ معطل ہے: اس کے شناختی فراہم کنندہ کے گروپس اب کسی کردار سے مماثل نہیں۔ اپنے ایڈمنسٹریٹر سے پوچھیں۔",
+        "sso_failed": "سنگل سائن آن ناکام رہا۔",
+        "sso_domain_not_allowed": "یہ اکاؤنٹ اجازت یافتہ نہیں ہے: صرف درج کردہ ڈومینز کے Google Workspace اکاؤنٹس سائن ان کر سکتے ہیں۔",
+        "sso_groups_overage": "آپ بہت زیادہ گروپس کے رکن ہیں کہ شناختی فراہم کنندہ انہیں فہرست نہیں کر سکا۔ ایڈمنسٹریٹر سے کہیں کہ گروپس کم کرے۔",
+        "local_login_disabled": "پاس ورڈ لاگ ان بند ہے: سنگل سائن آن سے سائن ان کریں۔"
+      },
+      "signInWith": "سائن ان کریں: {{name}}",
+      "onlySso": "پاس ورڈ لاگ ان بند ہے: سنگل سائن آن سے سائن ان کریں۔"
     }
   },
   "setup": {
@@ -3747,6 +3715,9 @@
     "ssoBadgeHint": "سنگل سائن آن سے بنایا گیا: یہ پاس ورڈ سے سائن اِن نہیں کر سکتا۔",
     "suspendedBadge": "معطل",
     "suspendedHint": "اس کے شناختی فراہم کنندہ کے گروپس اب کسی کردار سے مماثل نہیں۔ جب تک یہ میپ شدہ گروپ کے ساتھ دوبارہ سائن اِن نہ کرے، Routerly استعمال نہیں کر سکتا۔",
+    "ssoProviderDeleted": "سائن ان سسٹم حذف کیا گیا",
+    "ssoProviderOff": "(بند)",
+    "noEmail": "سائن ان سسٹم سے کوئی ای میل موصول نہیں",
     "actions": {
       "edit": "ترمیم کریں",
       "delete": "ہٹائیں"
@@ -3766,7 +3737,7 @@
       "loadFailed": "صارف لوڈ کرنے میں ناکام",
       "saveFailed": "محفوظ کرنے میں ناکام"
     },
-    "ssoManaged": "یہ اکاؤنٹ سنگل سائن آن کے ذریعے منظم ہے۔ ای میل، کردار اور راؤٹرز ہر لاگ اِن پر شناختی فراہم کنندہ کے گروپس کے مطابق ہوتے ہیں؛ گروپ میپنگ سیٹنگز › سیکیورٹی میں تبدیل کریں۔",
+    "ssoManaged": "یہ اکاؤنٹ {{name}} کے ذریعے منظم ہے۔ ای میل، رول اور روٹر ہر لاگ ان پر شناختی فراہم کنندہ کے گروپس کے مطابق ہوجاتے ہیں؛ گروپ میپنگ تبدیل کرنے کے لیے $t(app.nav.settings) › Access جائیں۔",
     "suspended": "یہ اکاؤنٹ معطل ہے: آخری سنگل سائن آن لاگ اِن اس لیے مسترد ہوا کہ اس کے گروپس کسی کردار سے مماثل نہیں۔ دکھائے گئے کردار اور راؤٹرز آخری معلوم ہیں۔ اگلے کامیاب سنگل سائن آن لاگ اِن کے بعد یہ دوبارہ کام کرے گا۔"
   },
   "roles": {
@@ -4671,6 +4642,191 @@
       "loadFailed": "خرچ گروپس لوڈ کرنے میں ناکامی",
       "saveFailed": "خرچ گروپ محفوظ کرنے میں ناکامی",
       "deleteFailed": "خرچ گروپ حذف کرنے میں ناکامی"
+    }
+  },
+  "access": {
+    "title": "رسائی",
+    "intro": "سائن ان سسٹمز (سنگل سائن آن) لوگوں کو آپ کے شناختی فراہم کنندہ کے ساتھ لاگ ان کرنے دیتے ہیں۔ اکاؤنٹس پہلی لاگ ان پر بن جاتے ہیں؛ رول اور روٹرز فراہم کنندہ کی بھیجی گئی گروپس سے آتے ہیں۔ آپ ایک ساتھ کئی سسٹمز فعال رکھ سکتے ہیں۔",
+    "add": "سائن ان سسٹم شامل کریں",
+    "readOnly": "صرف پڑھنے کے لیے: تبدیلی کے لیے آپ کو Settings لکھنے کی اجازت درکار ہے۔",
+    "noPermission": "آپ کے پاس سائن ان سسٹمز دیکھنے کی اجازت نہیں ہے۔",
+    "emptyTitle": "ابھی کوئی سائن ان سسٹم نہیں",
+    "empty": "Keycloak، Microsoft Entra ID، Google، GitHub یا کسی OpenID Connect فراہم کنندہ کے ساتھ سائن ان کے لیے ایک شامل کریں۔",
+    "columns": {
+      "name": "نام",
+      "type": "نوعیت",
+      "state": "حالت",
+      "accounts": "اکاؤنٹس",
+      "lastTest": "آخری ٹیسٹ"
+    },
+    "state": {
+      "enabled": "فعال",
+      "disabled": "غیرفعال"
+    },
+    "test": {
+      "never": "کبھی ٹیسٹ نہیں ہوا",
+      "ok": "پاس ہوا",
+      "failed": "ناکام"
+    },
+    "edit": "ترمیم کریں",
+    "view": "دیکھیں",
+    "enable": "چالو کریں",
+    "disable": "بند کریں",
+    "delete": "حذف کریں",
+    "close": "بند کریں",
+    "save": "محفوظ کریں",
+    "saving": "محفوظ کیا جا رہا ہے…",
+    "confirmDelete": "سائن ان سسٹم \"{{name}}\" حذف کریں؟ اس کے {{count}} منسلک اکاؤنٹ معطل کر دیے جائیں گے اور وہ مزید سائن ان نہیں کر سکیں گے۔",
+    "errors": {
+      "loadFailed": "سائن ان سسٹمز لوڈ نہیں ہو سکے۔",
+      "saveFailed": "محفوظ نہیں ہو سکا۔",
+      "deleteFailed": "سائن ان سسٹم حذف نہیں ہو سکا۔",
+      "testFailed": "ٹیسٹ چلایا نہیں جا سکا۔"
+    },
+    "local": {
+      "title": "ای میل اور پاس ورڈ سے سائن ان",
+      "on": "چالو",
+      "off": "بند",
+      "toggle": "صرف SSO",
+      "toggleHint": "ای میل اور پاس ورڈ لاگ ان بند کریں: نیچے موجود صرف سائن ان سسٹمز ہی سائن ان کر سکیں گے۔",
+      "reason": {
+        "providers": "ابھی دستیاب نہیں: پہلے کوئی سائن ان سسٹم چالو کریں اور اس کا کنکشن ٹیسٹ چلائیں۔",
+        "accounts": "ابھی دستیاب نہیں: ایک منتظم (جس کے پاس Settings لکھنے کی اجازت ہو) کو ایک فعال، ٹیسٹ کیے گئے سائن ان سسٹم کے ذریعے سائن ان کرنا چاہیے، تاکہ کوئی پاس ورڈ لاگ ان دوبارہ آن کر سکے۔"
+      },
+      "recovery": "اگر شناختی فراہم کنندہ کام کرنا بند کر دے تو سروس چلانے والی مشین سے پاس ورڈ لاگ ان دوبارہ چالو کریں:",
+      "confirm": "لوکل اکاؤنٹس اب ای میل اور پاس ورڈ سے سائن ان نہیں کر سکیں گے، صرف: {{systems}} کے ذریعے۔ اگر شناختی فراہم کنندہ ناکام ہو تو سروس مشین سے \"routerly auth local-login enable --recovery\" کے ذریعے پاس ورڈ لاگ ان دوبارہ آن کیا جا سکتا ہے۔ جاری رکھیں؟",
+      "confirmLabel": "پاس ورڈ لاگ ان بند کریں"
+    },
+    "group": {
+      "cloud": "کلاؤڈ شناخت",
+      "enterprise": "انٹرپرائز اور سیلف ہوسٹڈ",
+      "developer": "ڈویلپرز",
+      "standard": "معیاری پروٹوکولز"
+    },
+    "ruleKind": {
+      "group": "IdP گروپ",
+      "domain": "Google Workspace ڈومین",
+      "org": "GitHub تنظیم یا org/team"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "Microsoft Entra ID (Azure AD) ٹیننٹ کے ورک اکاؤنٹس کے ساتھ سائن ان کریں۔",
+        "register": "Microsoft Entra ایڈمن سینٹر میں: App registrations › New registration، پلیٹ فارم Web منتخب کریں، اور اس ایڈریس کو redirect URI کے طور پر پیسٹ کریں۔ Certificates & secrets کے تحت client secret بنائیں۔ Token configuration میں groups claim (security groups) شامل کریں: قواعد گروپ object IDs سے میل کھاتے ہیں۔"
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "Azure AD B2C user flow کے ذریعہ کسٹمر سائن ان۔",
+        "register": "اپنے B2C ٹیننٹ میں ایک ویب ایپ رجسٹر کریں جس میں یہ ایڈریس redirect URI کے طور پر ہو اور ایک client secret بنائیں۔ B2C خود بخود گروپس نہیں بھیجتا: یوزر فلو میں ایک custom attribute شامل کریں اور اس کا claim name Advanced settings میں درج کریں؛ ورنہ صرف ڈیفالٹ رول لاگو ہوگا۔"
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "Amazon Cognito user pool کے ذریعے سائن ان کریں۔",
+        "register": "user pool میں: App integration › App client، authorization code grant کے ساتھ اور اس ایڈریس کو callback URL کے طور پر شامل کریں۔ Groups cognito:groups claim میں آتے ہیں۔"
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "اپنی کمپنی کے ڈومینز کے Google اکاؤنٹس کے ساتھ سائن ان کریں۔ ذاتی Google اکاؤنٹس مسترد کر دیے جاتے ہیں۔",
+        "register": "Google Cloud console میں: APIs & Services › Credentials › OAuth client ID (Web application)، اور اس ایڈریس کو authorized redirect URI کے طور پر پیسٹ کریں۔ قواعد اکاؤنٹ کے Workspace ڈومین سے میل کھاتے ہیں۔"
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "اپنے Keycloak سرور کے realm کے ساتھ سائن ان کریں۔",
+        "register": "realm میں: Clients › Create client (OpenID Connect)، Client authentication کو secret کے لیے آن کریں، اور اس ایڈریس کو Valid redirect URIs میں شامل کریں۔ گروپس بھیجنے کے لیے mapper \"Group Membership\" شامل کریں اور \"Full group path\" بند رکھیں۔"
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "Okta authorization server کے ساتھ سائن ان کریں۔",
+        "register": "Okta میں: Applications › Create App Integration (OIDC, Web application) جس میں یہ ایڈریس sign-in redirect URI کے طور پر ہو۔ authorization server میں groups claim شامل کریں (regex سے فلٹر) تاکہ گروپس ٹوکن میں پہنچ سکیں۔"
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "GitHub کے ساتھ سائن ان کریں۔ قواعد تنظیموں (\"org\") اور ٹیموں (\"org/team\") سے میل کھاتے ہیں؛ اکاؤنٹ کو ایک verified primary email درکار ہے۔",
+        "register": "GitHub میں: Settings › Developer settings › OAuth Apps › New OAuth App، اس ایڈریس کو authorization callback URL کے طور پر دیں، اور client secret بنائیں۔ وہ تنظیمیں جو OAuth apps محدود کرتی ہیں، لاگ ان کے دوران اس ایپ کی منظوری کے بغیر نظر نہیں آتیں۔"
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "کوئی بھی شناختی فراہم کنندہ جو OpenID Connect discovery دستاویز شائع کرتا ہو۔",
+        "register": "اپنے فراہم کنندہ پر ایک confidential یا public client رجسٹر کریں اور اس ایڈریس کو redirect URI کے طور پر دیں۔ گروپس ID token میں ہونے چاہئیں (claim \"groups\" بطور ڈیفالٹ)۔"
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "وہ فراہم کنندہ جو صرف OAuth 2.0 بولتا ہے (کوئی ID token نہیں): شخص کی شناخت userinfo endpoint سے کی جاتی ہے۔",
+        "register": "اپنے فراہم کنندہ پر client رجسٹر کریں اور اس ایڈریس کو redirect URI کے طور پر دیں، پھر اس کے authorization، token اور userinfo endpoints اور userinfo جواب میں فیلڈز کے نام درج کریں۔"
+      }
+    },
+    "field": {
+      "issuer": "Issuer URL",
+      "serverUrl": "Server URL",
+      "realm": "Realm",
+      "domain": "Okta domain",
+      "authServer": "Authorization server",
+      "allowedDomains": "اجازت یافتہ ڈومینز",
+      "tenantId": "Tenant ID",
+      "tenant": "B2C tenant نام",
+      "policy": "User flow (policy)",
+      "region": "AWS region",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
+      "idField": "Id field",
+      "emailField": "Email field",
+      "nameField": "Name field",
+      "groupsField": "Groups field"
+    },
+    "fieldHint": {
+      "tenantId": "یہ tenant GUID ہے، \"common\" یا ڈومین نام نہیں۔",
+      "allowedDomains": "کوما سے جدا کریں۔ صرف ان ڈومینز کے Google Workspace اکاؤنٹس سائن ان کر سکیں گے۔",
+      "idField": "userinfo جواب کا وہ فیلڈ جو شخص کی شناخت بتاتا ہے؛ یہ تبدیل نہیں ہوتا۔",
+      "groupsField": "اختیاری۔ اگر نہ ہو تو صرف ڈیفالٹ رول لاگو ہوگا۔"
+    },
+    "form": {
+      "back": "واپس جائیں: رسائی",
+      "titleNew": "سائن ان سسٹم شامل کریں",
+      "titleEdit": "سائن ان سسٹم {{name}}",
+      "pickType": "فراہم کنندہ کی نوعیت",
+      "pickTypeFirst": "پہلے کسی فراہم کنندہ کی قسم منتخب کریں۔",
+      "label": "نام",
+      "labelHint": "لاگ ان بٹن پر دکھائی جائے گی، مثال کے طور پر \"Sign in with Company SSO\"۔",
+      "id": "شناخت کنندہ",
+      "idHint": "چھوٹے حروف، اعداد اور ڈیش۔ بعد میں تبدیل نہیں کیا جا سکتا۔",
+      "lockedHint": "جب تک اکاؤنٹس منسلک ہیں بند رہے گا۔ مختلف شناختی فراہم کنندہ کو جوڑنے کے لیے نیا سائن ان سسٹم بنائیں۔",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "محفوظ ہے: برقرار رکھنے کے لیے خالی چھوڑیں",
+      "secretNone": "کوئی نہیں (public client, PKCE)",
+      "removeSecret": "محفوظ شدہ secret ہٹائیں",
+      "redirectUri": "Redirect URI",
+      "publicUrlWarning": "یہ ایڈریس localhost استعمال کرتا ہے، اس لیے فراہم کنندہ لوگوں کو غلط جگہ واپس بھیجے گا۔ پہلے سروس کا public URL سیٹ کریں (Settings › General).",
+      "enabled": "فعال",
+      "enabledHint": "لاگ ان پیج پر اس سسٹم کا بٹن شامل کرتا ہے۔",
+      "test": "کنکشن ٹیسٹ کریں",
+      "testing": "ٹیسٹ ہو رہا ہے…",
+      "testOk": "کنکشن درست ہے",
+      "testFailed": "کنکشن ناکام ہوا",
+      "testHintOidc": "پروائیڈر کی discovery دستاویز پڑھتا ہے۔ یہ لاگ ان کی کوشش نہیں کرتا۔",
+      "testHintOauth": "صرف چیک کرتا ہے کہ فراہم کنندہ کے endpoints جواب دے رہے ہیں۔ یہ لاگ ان کی کوشش نہیں کرتا۔",
+      "mappings": "گروپ میپنگ",
+      "mappingsHint": {
+        "group": "IdP گروپ کے اراکین کو رول اور روٹرز ملتے ہیں۔ رول کے لیے پہلا میل استعمال ہوتا ہے، جبکہ روٹرز کے لیے تمام میلوں کا مجموعہ لیا جاتا ہے۔",
+        "domain": "Google Workspace ڈومین کے لوگ رول اور روٹرز پاتے ہیں۔ رول کے لیے پہلا میل، روٹرز کے لیے تمام میل ملاحظہ ہوں گے۔",
+        "org": "GitHub تنظیم (\"org\") یا ٹیم (\"org/team\") کے اراکین کو رول اور روٹرز ملتے ہیں۔ رول کے لیے پہلا میل، روٹرز کے لیے سبھی میل ملتے ہیں۔"
+      },
+      "noMappings": "ابھی کوئی رول نہیں۔",
+      "addRule": "قاعدہ شامل کریں",
+      "removeRule": "{{group}} کے لیے قاعدہ ہٹائیں",
+      "role": "رول",
+      "allRouters": "تمام روٹرز",
+      "defaultRole": "ڈیفالٹ رول",
+      "defaultRoleNone": "کوئی نہیں: ملنے والا رول نہ ہو تو لوگوں کو مسترد کریں",
+      "defaultRoleHint": "جس شخص کے لیے کوئی میل نہ ہو وہ ہر روٹر پر یہ رول پائے گا؛ اگر نہیں ہو تو لاگ ان مسترد ہوگا۔",
+      "groupsClaim": "Groups claim",
+      "groupsClaimHint": "وہ claim (یا userinfo فیلڈ) جو گروپس کی فہرست دے۔ خالی چھوڑیں تو قسم کا ڈیفالٹ استعمال ہوگا۔",
+      "scopes": "Scopes",
+      "scopesHint": "خالی جگہ سے جدا کریں۔ خالی چھوڑیں تو قسم کا ڈیفالٹ لاگو ہوگا۔",
+      "sessionMaxHours": "سیشن دورانیہ (گھنٹے)",
+      "sessionMaxHoursHint": "لاگ ان کے بعد کتنی دیر تک سیشن تجدید ہو سکتا ہے، 1 سے 720۔ اس کے بعد نیا لاگ ان درکار ہوگا۔ ڈیفالٹ 12۔"
     }
   },
   "apiErrors": {

@@ -66,19 +66,33 @@ Per-request timeouts are configured per router (see [Routers](./routers.md#gener
 
 Press **Save settings** to apply.
 
-### Single sign-on (OIDC)
+### Single sign-on
 
-Below the 2FA switch, **Single sign-on (OIDC)** sets up login through your identity provider (Keycloak, Entra ID, Okta, Google…). Readable with `settings:read`, editable with `settings:write`; it has its own **Save** and **Test connection** buttons. Full guide: [Single sign-on](../guides/single-sign-on.md).
+Moved to its own tab: see [Access](#access-tab).
+
+---
+
+## Access Tab {#access-tab}
+
+Settings › **Access** lists the sign-in systems (single sign-on) and holds the **Only single sign-on** switch. Readable with `settings:read`, editable with `settings:write`; without it everything is shown read-only. Full guide: [Single sign-on](../guides/single-sign-on.md).
+
+The list is a table like [MCP servers](#mcp-servers-tab): name, type, state, linked accounts and the result of the last connection test. **Edit**, **Turn on / Turn off** and **Delete** are visible buttons on each row; deleting asks for confirmation and says how many accounts will be suspended.
+
+**Add sign-in system** opens its own page: pick the provider type from the grid (Cloud identity, Enterprise and self-hosted, Developers, Standard protocols), then fill the fields of the type:
 
 | Field | Description |
 |-------|-------------|
-| **Enable single sign-on** | Shows **Sign in with single sign-on** on the login page. Local accounts keep working |
-| **Issuer URL**, **Client ID**, **Client secret** | The provider and the client you registered there. The secret is never shown; leave it empty to keep it, or tick **Remove the saved secret** (public client, PKCE only) |
-| **Redirect URI** | Copy it and register it at the provider. A warning shows when it uses `localhost` and you are on another machine: set **Public URL** in the General tab first |
-| **Groups claim** | ID token claim that lists the groups (default `groups`) |
-| **Session length (hours)** | How long a session can be refreshed after the provider login (1-720, default 12); then the user signs in again at the provider. Group changes and removals at the provider apply at that point |
-| **Role when no group matches** | Optional. Empty: users with no mapped group are refused |
-| **Group mapping** | Ordered rules: provider group, role, routers (empty = all). The first matching rule gives the role; all matching rules together give the routers. Drag or use the arrows to reorder |
+| **Name** | Shown on the login button |
+| Fields of the type | For example Tenant ID (Microsoft Entra ID), Server URL and Realm (Keycloak), Allowed domains (Google Workspace), authorization, token and userinfo URLs (OAuth 2.0). Identity fields are locked while accounts are linked |
+| **Client ID**, **Client secret** | The client registered at the provider. The secret is never shown; leave it empty to keep it. Required for Google Workspace and GitHub |
+| **Redirect URI** | Copy it and register it at the provider, with the steps for the chosen type. A warning shows when it uses `localhost` and you are on another machine: set **Public URL** in the General tab first |
+| **Active** | Adds the button to the login page |
+| **Test connection** | OIDC types: reads the discovery document. OAuth 2.0 and GitHub: checks the endpoints answer, it does not try a login. The result is saved and is needed for Only SSO |
+| **Group mapping** | Ordered rules: group (or domain, or GitHub org/team), role, routers (empty = all). The first match gives the role; all matches together give the routers. Drag or use the arrows to reorder |
+| **Default role** | Optional. Empty: people with no matching rule are refused |
+| Advanced settings | Groups claim, scopes, session duration (hours, 1-720, default 12). It opens by itself when something there needs attention |
+
+**Only single sign-on** turns the email and password login off. It is blocked, with the reason, until a system is active and tested and an administrator has signed in through it; turning it on asks for confirmation and names the systems that stay and the recovery command (`routerly auth local-login enable --recovery`, run on the service machine).
 
 ---
 

@@ -1671,46 +1671,8 @@
       "users": "Brugere",
       "roles": "Roller",
       "audit": "Revisionslog",
-      "about": "Om"
-    },
-    "sso": {
-      "title": "Enkeltlogin (OIDC)",
-      "intro": "Lad folk logge ind via jeres identitetsudbyder. Konti oprettes ved første login; rolle og routere kommer fra de grupper, udbyderen sender. Lokale konti fungerer fortsat.",
-      "enabled": "Aktivér enkeltlogin",
-      "enabledHint": "Tilføjer en knap “Log ind med enkeltlogin” på login-siden.",
-      "issuer": "Udsteder-URL",
-      "clientId": "Klient-ID",
-      "clientSecret": "Klienthemmelighed",
-      "secretKept": "Gemt — lad feltet stå tomt for at beholde den",
-      "secretNone": "Ingen (offentlig klient, PKCE)",
-      "removeSecret": "Fjern den gemte hemmelighed",
-      "redirectUri": "Omdirigerings-URI",
-      "redirectUriHint": "Registrér denne adresse hos identitetsudbyderen som en tilladt omdirigering.",
-      "groupsClaim": "Gruppe-claim",
-      "groupsClaimHint": "Claim i ID-tokenet, der angiver brugerens grupper.",
-      "defaultRole": "Rolle, når ingen gruppe matcher",
-      "defaultRoleNone": "Ingen — afvis login",
-      "defaultRoleHint": "Når en rolle er angivet, får brugere uden en tilknyttet gruppe den på alle routere.",
-      "mappings": "Gruppetilknytning",
-      "mappingsHint": "Den første matchende regel giver rollen; alle matchende regler tilsammen giver routerne. En regel uden router giver alle routere. Rolle og routere opdateres ved hvert login.",
-      "noMappings": "Ingen regler endnu: ingen kan logge ind, medmindre en standardrolle er angivet.",
-      "group": "Identitetsudbyderens gruppe",
-      "role": "Rolle",
-      "allRouters": "Alle routere",
-      "addRule": "Tilføj regel",
-      "removeRule": "Fjern reglen for {{group}}",
-      "save": "Gem",
-      "test": "Test forbindelsen",
-      "saved": "Indstillingerne for enkeltlogin er gemt.",
-      "testOk": "{{issuer}} svarer og udgiver et gyldigt discovery-dokument.",
-      "errors": {
-        "loadFailed": "Indstillingerne for enkeltlogin kunne ikke indlæses",
-        "saveFailed": "Indstillingerne for enkeltlogin kunne ikke gemmes",
-        "testFailed": "Identitetsudbyderen kunne ikke nås"
-      },
-      "sessionMaxHours": "Sessionslængde (timer)",
-      "sessionMaxHoursHint": "Efter så mange timer fra login hos identitetsudbyderen skal folk logge ind der igen. Gruppeændringer og fjernelser hos udbyderen træder i kraft på det tidspunkt (den allerede åbne session kan vare op til en time længere). Fra 1 til 720.",
-      "publicUrlWarning": "Omdirigerings-URI’en bruger localhost, men du er ikke på denne maskine. Angiv først den offentlige URL under Indstillinger › Generelt (CLI: routerly service configure --public-url), og registrér derefter den viste omdirigerings-URI hos identitetsudbyderen."
+      "about": "Om",
+      "access": "Adgang"
     }
   },
   "routers": {
@@ -3271,8 +3233,14 @@
         "sso_no_group": "Dine grupper hos identitetsudbyderen er ikke knyttet til nogen rolle. Bed din administrator om at give dig adgang.",
         "sso_disabled": "Enkeltlogin er ikke aktiveret.",
         "sso_reauth_required": "Din enkeltlogin-session er udløbet. Log ind igen via din identitetsudbyder.",
-        "account_suspended": "Denne konto er suspenderet: dens grupper hos identitetsudbyderen matcher ikke længere nogen rolle. Kontakt din administrator."
-      }
+        "account_suspended": "Denne konto er suspenderet: dens grupper hos identitetsudbyderen matcher ikke længere nogen rolle. Kontakt din administrator.",
+        "sso_failed": "Single sign-on mislykkedes.",
+        "sso_domain_not_allowed": "Denne konto er ikke tilladt: kun Google Workspace-konti fra de tilladte domæner kan logge ind.",
+        "sso_groups_overage": "Du tilhører for mange grupper til, at identitetsudbyderen kan liste dem. Bed en administrator om at reducere dem.",
+        "local_login_disabled": "Adgangskode-login er slået fra: log ind med single sign-on."
+      },
+      "signInWith": "Log ind med {{name}}",
+      "onlySso": "Adgangskode-login er slået fra: log ind med single sign-on."
     }
   },
   "setup": {
@@ -3747,6 +3715,9 @@
     "ssoBadgeHint": "Oprettet via enkeltlogin: kan ikke logge ind med adgangskode.",
     "suspendedBadge": "Suspenderet",
     "suspendedHint": "Dens grupper hos identitetsudbyderen matcher ikke længere nogen rolle. Den kan ikke bruge Routerly, før den logger ind igen med en tilknyttet gruppe.",
+    "ssoProviderDeleted": "Logonsystem slettet",
+    "ssoProviderOff": "(fra)",
+    "noEmail": "ingen e-mail fra logonsystemet",
     "actions": {
       "edit": "Rediger",
       "delete": "Fjern"
@@ -3766,7 +3737,7 @@
       "loadFailed": "Kunne ikke indlæse bruger",
       "saveFailed": "Kunne ikke gemme"
     },
-    "ssoManaged": "Denne konto administreres via enkeltlogin. E-mail, rolle og routere følger identitetsudbyderens grupper ved hvert login; ændr gruppetilknytningen under Indstillinger › Sikkerhed.",
+    "ssoManaged": "Denne konto administreres af {{name}}. E-mail, rolle og routere følger identitetsudbyderens grupper ved hver login; ændr gruppetilknytningen i Indstillinger › Adgang.",
     "suspended": "Denne konto er suspenderet: det seneste enkeltlogin blev afvist, fordi dens grupper ikke matcher nogen rolle. Den viste rolle og de viste routere er de senest kendte. Den fungerer igen efter næste vellykkede enkeltlogin."
   },
   "roles": {
@@ -4671,6 +4642,191 @@
       "loadFailed": "Kunne ikke indlæse forbrugsgrupper",
       "saveFailed": "Kunne ikke gemme forbrugsgruppen",
       "deleteFailed": "Kunne ikke slette forbrugsgruppen"
+    }
+  },
+  "access": {
+    "title": "Adgang",
+    "intro": "Logon-systemer (single sign-on) lader folk logge ind med din identitetsudbyder. Konti oprettes ved første login; rolle og routere kommer fra de grupper, som udbyderen sender. Du kan have flere systemer aktive samtidigt.",
+    "add": "Tilføj logon-system",
+    "readOnly": "Kun læs: du skal have tilladelse til at skrive i Indstillinger for at ændre dette.",
+    "noPermission": "Du har ikke tilladelse til at se logon-systemerne.",
+    "emptyTitle": "Ingen logon-systemer endnu",
+    "empty": "Tilføj et for at lade folk logge ind med Keycloak, Microsoft Entra ID, Google, GitHub eller en OpenID Connect-udbyder.",
+    "columns": {
+      "name": "Navn",
+      "type": "Type",
+      "state": "Status",
+      "accounts": "Konti",
+      "lastTest": "Sidste test"
+    },
+    "state": {
+      "enabled": "Aktiv",
+      "disabled": "Deaktiveret"
+    },
+    "test": {
+      "never": "Aldrig testet",
+      "ok": "OK",
+      "failed": "Mislykkedes"
+    },
+    "edit": "Rediger",
+    "view": "Vis",
+    "enable": "Aktiver",
+    "disable": "Deaktiver",
+    "delete": "Slet",
+    "close": "Luk",
+    "save": "Gem",
+    "saving": "Gemmer…",
+    "confirmDelete": "Slet logon-systemet \"{{name}}\"? Dets {{count}} tilknyttede konto(er) vil blive suspenderet og kan ikke længere logge ind.",
+    "errors": {
+      "loadFailed": "Kunne ikke indlæse logon-systemerne.",
+      "saveFailed": "Kunne ikke gemme.",
+      "deleteFailed": "Kunne ikke slette logon-systemet.",
+      "testFailed": "Testen kunne ikke køre."
+    },
+    "local": {
+      "title": "Log ind med e-mail og adgangskode",
+      "on": "Til",
+      "off": "Fra",
+      "toggle": "Kun SSO",
+      "toggleHint": "Slå e-mail- og adgangskode-login fra: kun de nedenstående logon-systemer kan logge ind.",
+      "reason": {
+        "providers": "Ikke tilgængelig endnu: slå et logon-system til og kør dets forbindelsestest først.",
+        "accounts": "Ikke tilgængelig endnu: en administrator (med skriveadgang til Indstillinger) skal have logget ind via et aktivt, testet logon-system, så nogen kan tænde adgangskode-login igen."
+      },
+      "recovery": "Hvis identitetsudbyderen holder op med at fungere, slå adgangskode-login til igen fra maskinen hvor tjenesten kører:",
+      "confirm": "Lokale konti kan ikke længere logge ind med e-mail og adgangskode, kun via: {{systems}}. Hvis identitetsudbyderen fejler, kan du tænde adgangskode-login igen fra tjenestemaskinen med \"routerly auth local-login enable --recovery\". Fortsæt?",
+      "confirmLabel": "Slå adgangskode-login fra"
+    },
+    "group": {
+      "cloud": "Cloud-identitet",
+      "enterprise": "Enterprise og selvhostet",
+      "developer": "Udviklere",
+      "standard": "Standardprotokoller"
+    },
+    "ruleKind": {
+      "group": "IdP-gruppe",
+      "domain": "Google Workspace-domæne",
+      "org": "GitHub-organisation eller org/team"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "Log ind med arbejdskonti fra en Microsoft Entra ID (Azure AD) tenant.",
+        "register": "I Microsoft Entra admin center: App registrations › New registration, vælg platform Web, og indsæt denne adresse som redirect URI. Opret en client secret under Certificates & secrets. Under Token configuration tilføj claim for grupper (security groups): reglerne matcher gruppeobjekt-ID'erne."
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "Kunde-login via en Azure AD B2C user flow.",
+        "register": "I din B2C-tenant registrer en webapplikation med denne adresse som redirect URI og opret en client secret. B2C sender ikke grupper som standard: tilføj et custom attribute til brugerflowet og indtast dets claim-navn under Avancerede indstillinger; uden det gælder kun standardrollen."
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "Log ind med en Amazon Cognito user pool.",
+        "register": "I user pool: App integration › App client, med authorization code grant og denne adresse som callback URL. Grupper kommer i cognito:groups claim."
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "Log ind med Google-konti fra dine virksomhedsdomæner. Personlige Google-konti er altid afvist.",
+        "register": "I Google Cloud Console: APIs & Services › Credentials › OAuth client ID (Web application), indsæt denne adresse som authorized redirect URI. Reglerne matcher kontoens Workspace-domæne."
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "Log ind med en realm på din Keycloak-server.",
+        "register": "I realm: Clients › Create client (OpenID Connect), slå Client authentication til for en secret, og tilføj denne adresse til Valid redirect URIs. For at sende grupper, tilføj mapperen \"Group Membership\" med \"Full group path\" slået fra."
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "Log ind med en Okta autoriseringsserver.",
+        "register": "I Okta: Applications › Create App Integration (OIDC, Web application) med denne adresse som sign-in redirect URI. Tilføj en groups-claim til authorization serveren (filtrer med regex), så grupper når tokenet."
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "Log ind med GitHub. Reglerne matcher organisations (\"org\") og teams (\"org/team\"); kontoen skal have en verificeret primær e-mail.",
+        "register": "I GitHub: Settings › Developer settings › OAuth Apps › New OAuth App, med denne adresse som authorization callback URL, og opret en client secret. Organisationer, der begrænser OAuth-apps, er ikke synlige ved login, medmindre de godkender denne app."
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "Enhver identitetsudbyder, der publicerer et OpenID Connect discovery-dokument.",
+        "register": "Registrer en confidential eller public client hos din udbyder med denne adresse som redirect URI. Grupperne skal være i ID-tokenet (claim \"groups\" som standard)."
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "En udbyder der taler ren OAuth 2.0 (intet ID-token): personen identificeres via userinfo-endpointet.",
+        "register": "Registrer en client hos din udbyder med denne adresse som redirect URI, indtast derefter dens authorization-, token- og userinfo-endpoints og navnene på felterne i userinfo-svaret."
+      }
+    },
+    "field": {
+      "issuer": "Issuer-URL",
+      "serverUrl": "Server-URL",
+      "realm": "Realm",
+      "domain": "Okta-domæne",
+      "authServer": "Autoriseringsserver",
+      "allowedDomains": "Tilladte domæner",
+      "tenantId": "Tenant-id",
+      "tenant": "B2C-tenantnavn",
+      "policy": "User flow (policy)",
+      "region": "AWS-region",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization-URL",
+      "tokenUrl": "Token-URL",
+      "userinfoUrl": "Userinfo-URL",
+      "idField": "ID-felt",
+      "emailField": "E-mail-felt",
+      "nameField": "Navnefelt",
+      "groupsField": "Groups-felt"
+    },
+    "fieldHint": {
+      "tenantId": "Tenantens GUID, ikke \"common\" eller et domænenavn.",
+      "allowedDomains": "Kommaadskilte. Kun Google Workspace-konti fra disse domæner kan logge ind.",
+      "idField": "Feltet i userinfo-svaret, der identificerer personen; det ændrer sig aldrig.",
+      "groupsField": "Valgfrit. Uden det gælder kun standardrollen."
+    },
+    "form": {
+      "back": "Tilbage til Adgang",
+      "titleNew": "Tilføj logon-system",
+      "titleEdit": "Logon-system {{name}}",
+      "pickType": "Udbydertype",
+      "pickTypeFirst": "Vælg først en udbydertype.",
+      "label": "Navn",
+      "labelHint": "Vises på login-knappen, for eksempel \"Sign in with Company SSO\".",
+      "id": "Identifikator",
+      "idHint": "Små bogstaver, tal og bindestreger. Kan ikke ændres senere.",
+      "lockedHint": "Låst mens konti er tilknyttet. For at forbinde en anden identitetsudbyder, opret et nyt logon-system.",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "Gemt: efterlad tom for at beholde",
+      "secretNone": "Ingen (public client, PKCE)",
+      "removeSecret": "Fjern den gemte secret",
+      "redirectUri": "Redirect URI",
+      "publicUrlWarning": "Denne adresse bruger localhost, så udbyderen ville sende folk tilbage til det forkerte sted. Sæt tjenestens offentlige URL først (Indstillinger › Generelt).",
+      "enabled": "Aktiv",
+      "enabledHint": "Tilføjer en knap for dette system på login-siden.",
+      "test": "Test forbindelse",
+      "testing": "Test kører…",
+      "testOk": "Forbindelse OK",
+      "testFailed": "Forbindelse mislykkedes",
+      "testHintOidc": "Læser udbyderens discovery-dokument. Forsøger ikke at logge ind.",
+      "testHintOauth": "Tjekker kun, at udbyderens endpoints svarer. Forsøger ikke at logge ind.",
+      "mappings": "Gruppetilknytning",
+      "mappingsHint": {
+        "group": "Medlemmer af en IdP-gruppe får en rolle og routere. Reglerne vurderes i denne rækkefølge: det første match giver rollen, alle matches tilsammen giver routerne.",
+        "domain": "Personer fra et Google Workspace-domæne får en rolle og routere. Reglerne vurderes i denne rækkefølge: det første match giver rollen, alle matches tilsammen giver routerne.",
+        "org": "Medlemmer af en GitHub-organisation (\"org\") eller team (\"org/team\") får en rolle og routere. Reglerne vurderes i denne rækkefølge: det første match giver rollen, alle matches tilsammen giver routerne."
+      },
+      "noMappings": "Ingen regler endnu.",
+      "addRule": "Tilføj regel",
+      "removeRule": "Fjern reglen for {{group}}",
+      "role": "Rolle",
+      "allRouters": "Alle routere",
+      "defaultRole": "Standardrolle",
+      "defaultRoleNone": "Ingen: afvis personer uden matchende regel",
+      "defaultRoleHint": "En person uden matchende regel får denne rolle på alle routere; uden den afvises login.",
+      "groupsClaim": "Groups-claim",
+      "groupsClaimHint": "Claim (eller userinfo-felt), der lister grupperne. Lad stå tomt for typens standard.",
+      "scopes": "Scopes",
+      "scopesHint": "Adskilt med mellemrum. Lad stå tomt for typens standard.",
+      "sessionMaxHours": "Sessionens varighed (timer)",
+      "sessionMaxHoursHint": "Hvor længe en session kan fornys efter identitetsudbyder-login, 1 til 720. Derefter kræves ny login. Standard 12."
     }
   },
   "apiErrors": {

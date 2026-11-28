@@ -1671,46 +1671,8 @@
       "users": "Kullanıcılar",
       "roles": "Roller",
       "audit": "Denetim günlüğü",
-      "about": "Hakkında"
-    },
-    "sso": {
-      "title": "Tek oturum açma (OIDC)",
-      "intro": "Kullanıcıların kimlik sağlayıcınızla oturum açmasına izin verin. Hesaplar ilk girişte oluşturulur; rol ve router'lar sağlayıcının gönderdiği gruplardan gelir. Yerel hesaplar çalışmaya devam eder.",
-      "enabled": "Tek oturum açmayı etkinleştir",
-      "enabledHint": "Giriş sayfasına “Tek oturum açma ile giriş yap” düğmesi ekler.",
-      "issuer": "Veren (Issuer) URL'si",
-      "clientId": "İstemci ID'si",
-      "clientSecret": "İstemci gizli anahtarı",
-      "secretKept": "Kaydedildi — korumak için boş bırakın",
-      "secretNone": "Yok (genel istemci, PKCE)",
-      "removeSecret": "Kayıtlı gizli anahtarı kaldır",
-      "redirectUri": "Yönlendirme URI'si",
-      "redirectUriHint": "Bu adresi kimlik sağlayıcıda izin verilen bir yönlendirme olarak kaydedin.",
-      "groupsClaim": "Gruplar claim'i",
-      "groupsClaimHint": "Kullanıcının gruplarını listeleyen ID token claim'i.",
-      "defaultRole": "Hiçbir grup eşleşmediğinde rol",
-      "defaultRoleNone": "Yok — girişi reddet",
-      "defaultRoleHint": "Bir rol ayarlanırsa, eşlenmiş grubu olmayan kullanıcılar bu rolü her router'da alır.",
-      "mappings": "Grup eşleme",
-      "mappingsHint": "Eşleşen ilk kural rolü verir; eşleşen tüm kurallar birlikte router'ları verir. Router belirtilmeyen kural tüm router'ları verir. Rol ve router'lar her girişte güncellenir.",
-      "noMappings": "Henüz kural yok: varsayılan rol ayarlanmadıkça kimse oturum açamaz.",
-      "group": "Kimlik sağlayıcı grubu",
-      "role": "Rol",
-      "allRouters": "Tüm router'lar",
-      "addRule": "Kural ekle",
-      "removeRule": "{{group}} kuralını kaldır",
-      "save": "Kaydet",
-      "test": "Bağlantıyı test et",
-      "saved": "Tek oturum açma ayarları kaydedildi.",
-      "testOk": "{{issuer}} yanıt veriyor ve geçerli bir discovery belgesi yayınlıyor.",
-      "errors": {
-        "loadFailed": "Tek oturum açma ayarları yüklenemedi",
-        "saveFailed": "Tek oturum açma ayarları kaydedilemedi",
-        "testFailed": "Kimlik sağlayıcıya ulaşılamadı"
-      },
-      "sessionMaxHours": "Oturum süresi (saat)",
-      "sessionMaxHoursHint": "Kimlik sağlayıcıda oturum açtıktan bu kadar saat sonra kullanıcıların orada yeniden oturum açması gerekir. Sağlayıcıdaki grup değişiklikleri ve kaldırmalar o zaman geçerli olur (zaten açık olan oturum bir saate kadar daha sürebilir). 1 ile 720 arasında.",
-      "publicUrlWarning": "Yönlendirme URI'si localhost kullanıyor, ancak bu makinede değilsiniz. Önce Ayarlar › Genel bölümünde genel URL'yi belirleyin (CLI: routerly service configure --public-url), ardından burada gösterilen yönlendirme URI'sini kimlik sağlayıcıda kaydedin."
+      "about": "Hakkında",
+      "access": "Erişim"
     }
   },
   "routers": {
@@ -3271,8 +3233,14 @@
         "sso_no_group": "Kimlik sağlayıcı gruplarınız hiçbir role eşlenmemiş. Yöneticinizden size erişim vermesini isteyin.",
         "sso_disabled": "Tek oturum açma etkin değil.",
         "sso_reauth_required": "Tek oturum açma oturumunuz sona erdi. Kimlik sağlayıcınızla yeniden oturum açın.",
-        "account_suspended": "Bu hesap askıya alındı: kimlik sağlayıcı grupları artık hiçbir role uymuyor. Yöneticinize danışın."
-      }
+        "account_suspended": "Bu hesap askıya alındı: kimlik sağlayıcı grupları artık hiçbir role uymuyor. Yöneticinize danışın.",
+        "sso_failed": "Tek oturum açma başarısız oldu.",
+        "sso_domain_not_allowed": "Bu hesap izinli değil: yalnızca izin verilen alanlardaki Google Workspace hesapları giriş yapabilir.",
+        "sso_groups_overage": "Kimlik sağlayıcı grup listesini gösterecek kadar az sayıda değil. Yöneticiden grupları azaltmasını isteyin.",
+        "local_login_disabled": "Parola ile giriş kapalı: tek oturum açma ile giriş yapın."
+      },
+      "signInWith": "{{name}} ile giriş yap",
+      "onlySso": "Parola ile giriş kapalı: tek oturum açma ile giriş yapın."
     }
   },
   "setup": {
@@ -3747,6 +3715,9 @@
     "ssoBadgeHint": "Tek oturum açma ile oluşturuldu: parola ile oturum açamaz.",
     "suspendedBadge": "Askıya alındı",
     "suspendedHint": "Kimlik sağlayıcı grupları artık hiçbir role uymuyor. Eşlenmiş bir grupla yeniden oturum açana kadar Routerly'yi kullanamaz.",
+    "ssoProviderDeleted": "Giriş sistemi silindi",
+    "ssoProviderOff": "(kapalı)",
+    "noEmail": "giriş sisteminden e-posta yok",
     "actions": {
       "edit": "Düzenle",
       "delete": "Kaldır"
@@ -3766,7 +3737,7 @@
       "loadFailed": "Kullanıcıyı yüklemek başarısız oldu",
       "saveFailed": "Kaydetmek başarısız oldu"
     },
-    "ssoManaged": "Bu hesap tek oturum açma ile yönetiliyor. E-posta, rol ve router'lar her girişte kimlik sağlayıcı gruplarını izler; grup eşlemesini Ayarlar › Güvenlik bölümünde değiştirin.",
+    "ssoManaged": "Bu hesap {{name}} tarafından yönetiliyor. E-posta, rol ve yönlendiriciler her girişte kimlik sağlayıcı tarafından gönderilen gruplara göre güncellenir; grup eşlemesini Ayarlar › Erişim bölümünden değiştirin.",
     "suspended": "Bu hesap askıya alındı: grupları hiçbir role uymadığı için son tek oturum açma girişi reddedildi. Gösterilen rol ve router'lar bilinen son değerlerdir. Bir sonraki başarılı tek oturum açma girişinden sonra yeniden çalışır."
   },
   "roles": {
@@ -4671,6 +4642,191 @@
       "loadFailed": "Harcama grupları yüklenemedi",
       "saveFailed": "Harcama grubu kaydedilemedi",
       "deleteFailed": "Harcama grubu silinemedi"
+    }
+  },
+  "access": {
+    "title": "Erişim",
+    "intro": "Giriş sistemleri (tek oturum açma), insanların kurumsal kimlik sağlayıcınızla giriş yapmasını sağlar. Hesaplar ilk girişte oluşturulur; rol ve yönlendiriciler sağlayıcının gönderdiği gruplardan alınır. Aynı anda birden fazla sistemi etkin tutabilirsiniz.",
+    "add": "Giriş sistemi ekle",
+    "readOnly": "Salt okunur: bunu değiştirmek için Ayarlar yazma iznine ihtiyacınız var.",
+    "noPermission": "Giriş sistemlerini görüntüleme izniniz yok.",
+    "emptyTitle": "Henüz giriş sistemi yok",
+    "empty": "İnsanların Keycloak, Microsoft Entra ID, Google, GitHub veya herhangi bir OpenID Connect sağlayıcısı ile giriş yapabilmesi için bir tane ekleyin.",
+    "columns": {
+      "name": "Ad",
+      "type": "Tür",
+      "state": "Durum",
+      "accounts": "Hesaplar",
+      "lastTest": "Son test"
+    },
+    "state": {
+      "enabled": "Etkin",
+      "disabled": "Kapalı"
+    },
+    "test": {
+      "never": "Hiç test edilmedi",
+      "ok": "Başarılı",
+      "failed": "Başarısız"
+    },
+    "edit": "Düzenle",
+    "view": "Görüntüle",
+    "enable": "Aç",
+    "disable": "Kapat",
+    "delete": "Sil",
+    "close": "Kapat",
+    "save": "Kaydet",
+    "saving": "Kaydediliyor…",
+    "confirmDelete": "\"{{name}}\" giriş sistemini silinsin mi? Bağlı olan {{count}} hesap askıya alınacak ve artık giriş yapamayacak.",
+    "errors": {
+      "loadFailed": "Giriş sistemleri yüklenemedi.",
+      "saveFailed": "Kaydedilemedi.",
+      "deleteFailed": "Giriş sistemi silinemedi.",
+      "testFailed": "Test çalıştırılamadı."
+    },
+    "local": {
+      "title": "E-posta ve parola ile giriş",
+      "on": "Açık",
+      "off": "Kapalı",
+      "toggle": "Yalnızca SSO",
+      "toggleHint": "E-posta ve parola ile girişi kapatın: yalnızca aşağıdaki giriş sistemleri giriş yapabilir.",
+      "reason": {
+        "providers": "Henüz kullanılabilir değil: önce bir giriş sistemini açın ve bağlantı testini çalıştırın.",
+        "accounts": "Henüz kullanılabilir değil: bir yönetici (Ayarlar yazma iznine sahip) aktif, test edilmiş bir giriş sistemiyle giriş yapmış olmalı ki parola girişini tekrar açabilecek biri olsun."
+      },
+      "recovery": "Kimlik sağlayıcı çalışmaz hale gelirse, parola girişini hizmetin çalıştığı makineden tekrar açın:",
+      "confirm": "Yerel hesaplar artık e-posta ve parola ile giriş yapamayacak, yalnızca şunlar aracılığıyla: {{systems}}. Kimlik sağlayıcı başarısız olursa, parola girişini servis makinesinden \"routerly auth local-login enable --recovery\" ile tekrar açabilirsiniz. Devam edilsin mi?",
+      "confirmLabel": "Parola girişini kapat"
+    },
+    "group": {
+      "cloud": "Bulut kimliği",
+      "enterprise": "Kurumsal ve kendi kendine barındırılan",
+      "developer": "Geliştiriciler",
+      "standard": "Standart protokoller"
+    },
+    "ruleKind": {
+      "group": "IdP grubu",
+      "domain": "Google Workspace alanı",
+      "org": "GitHub organizasyonu veya org/ekip"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "Bir Microsoft Entra ID (Azure AD) kiracısının kurumsal hesaplarıyla giriş yapın.",
+        "register": "Microsoft Entra yönetim merkezinde: App registrations › New registration, platform Web ve bu adresi yönlendirme URI'si olarak yapıştırın. Certificates & secrets altında bir client secret oluşturun. Token configuration altında gruplar claim'ini (security groups) ekleyin: kurallar grup nesne kimlikleriyle eşleşir."
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "Müşteri girişi Azure AD B2C kullanıcı akışı aracılığıyla.",
+        "register": "B2C kiracınızda bu adresi yönlendirme URI'si olarak kullanarak bir web uygulaması kaydedin ve bir client secret oluşturun. B2C grupları kendiliğinden göndermez: kullanıcı akışına özel bir öznitelik ekleyin ve Advanced settings altında claim adını girin; bunun yokluğunda yalnızca varsayılan rol uygulanır."
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "Bir Amazon Cognito kullanıcı havuzu ile giriş yapın.",
+        "register": "Kullanıcı havuzunda: App integration › App client, authorization code grant ile ve bu adresi callback URL olarak ekleyin. Gruplar cognito:groups claim'inde gelir."
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "Şirket alanlarınızdaki Google hesaplarıyla giriş yapın. Kişisel Google hesapları her zaman reddedilir.",
+        "register": "Google Cloud konsolunda: APIs & Services › Credentials › OAuth client ID (Web application) ve bu adresi authorized redirect URI olarak yapıştırın. Kurallar hesabın Workspace alanıyla eşleşir."
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "Keycloak sunucunuzun bir realm'i ile giriş yapın.",
+        "register": "Realm içinde: Clients › Create client (OpenID Connect), Client authentication için secret açık olsun ve bu adresi Valid redirect URIs'e ekleyin. Grupları göndermek için \"Group Membership\" mapper'ını ekleyin ve \"Full group path\" kapalı olsun."
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "Okta yetkilendirme sunucusu ile giriş yapın.",
+        "register": "Okta'da: Applications › Create App Integration (OIDC, Web application) ve bu adresi sign-in redirect URI olarak ekleyin. Grupların tokene ulaşması için yetkilendirme sunucusuna regex ile filtrelenen bir groups claim'i ekleyin."
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "GitHub ile giriş yapın. Kurallar organizasyonlara (\"org\") ve takımlara (\"org/team\") göre eşleşir; hesabın doğrulanmış bir birincil e-postası olmalıdır.",
+        "register": "GitHub'da: Settings › Developer settings › OAuth Apps › New OAuth App, bu adresi authorization callback URL olarak ekleyin ve bir client secret oluşturun. OAuth uygulamalarını kısıtlayan organizasyonlar, bu uygulamayı onaylamadıkça girişte görünmez."
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "OpenID Connect discovery belgesi yayınlayan herhangi bir kimlik sağlayıcı.",
+        "register": "Sağlayıcınızda bu adresi redirect URI olarak kullanacak bir confidential veya public client kaydedin. Gruplar ID token içinde olmalıdır (varsayılan olarak claim \"groups\")."
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "Düz OAuth 2.0 konuşan bir sağlayıcı (ID token yok): kişi userinfo endpoint'i ile tanımlanır.",
+        "register": "Sağlayıcınızda bu adresi redirect URI olarak kullanacak bir client kaydedin, ardından yetkilendirme, token ve userinfo uç noktalarını ve userinfo yanıtındaki alan adlarını girin."
+      }
+    },
+    "field": {
+      "issuer": "Issuer URL",
+      "serverUrl": "Sunucu URL'si",
+      "realm": "Realm",
+      "domain": "Okta alanı",
+      "authServer": "Authorization server",
+      "allowedDomains": "İzinli alanlar",
+      "tenantId": "Tenant ID",
+      "tenant": "B2C tenant adı",
+      "policy": "Kullanıcı akışı (policy)",
+      "region": "AWS bölgesi",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
+      "idField": "Id alanı",
+      "emailField": "E-posta alanı",
+      "nameField": "Ad alanı",
+      "groupsField": "Gruplar alanı"
+    },
+    "fieldHint": {
+      "tenantId": "Tenant GUID'si, \"common\" veya bir alan adı değil.",
+      "allowedDomains": "Virgülle ayrılmış. Yalnızca bu alanlardaki Google Workspace hesapları giriş yapabilir.",
+      "idField": "Kişiyi tanımlayan userinfo yanıtındaki alan; asla değişmez.",
+      "groupsField": "İsteğe bağlı. Yoksa yalnızca varsayılan rol uygulanır."
+    },
+    "form": {
+      "back": "Erişime geri dön",
+      "titleNew": "Giriş sistemi ekle",
+      "titleEdit": "Giriş sistemi {{name}}",
+      "pickType": "Sağlayıcı türü",
+      "pickTypeFirst": "Önce bir sağlayıcı türü seçin.",
+      "label": "Ad",
+      "labelHint": "Giriş düğmesinde gösterilir, örn. \"Sign in with Company SSO\".",
+      "id": "Tanımlayıcı",
+      "idHint": "Küçük harfler, rakamlar ve tire. Sonradan değiştirilemez.",
+      "lockedHint": "Hesaplar bağlıyken kilitli. Farklı bir kimlik sağlayıcı bağlamak için yeni bir giriş sistemi oluşturun.",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "Depolandı: korumak için boş bırakın",
+      "secretNone": "Yok (public client, PKCE)",
+      "removeSecret": "Saklanan gizliyi kaldır",
+      "redirectUri": "Redirect URI",
+      "publicUrlWarning": "Bu adres localhost kullanıyor, dolayısıyla sağlayıcı insanları yanlış yere yönlendirir. Önce servisin genel URL'sini ayarlayın (Ayarlar › Genel).",
+      "enabled": "Etkin",
+      "enabledHint": "Giriş sayfasına bu sistem için bir düğme ekler.",
+      "test": "Bağlantıyı test et",
+      "testing": "Test ediliyor…",
+      "testOk": "Bağlantı OK",
+      "testFailed": "Bağlantı başarısız",
+      "testHintOidc": "Sağlayıcının discovery belgesini okur. Giriş denemesi yapmaz.",
+      "testHintOauth": "Sadece sağlayıcının uç noktalarının cevap verdiğini kontrol eder. Giriş denemesi yapmaz.",
+      "mappings": "Grup eşlemesi",
+      "mappingsHint": {
+        "group": "Bir IdP grubunun üyeleri bir rol ve yönlendiriciler alır. Kurallar şu sırayla kontrol edilir: ilk eşleşme rolü verir, tüm eşleşmeler birlikte yönlendiricileri verir.",
+        "domain": "Bir Google Workspace alanındaki kişiler bir rol ve yönlendiriciler alır. Kurallar şu sırayla kontrol edilir: ilk eşleşme rolü verir, tüm eşleşmeler birlikte yönlendiricileri verir.",
+        "org": "Bir GitHub organizasyonu (\"org\") veya takımı (\"org/team\") üyeleri bir rol ve yönlendiriciler alır. Kurallar şu sırayla kontrol edilir: ilk eşleşme rolü verir, tüm eşleşmeler birlikte yönlendiricileri verir."
+      },
+      "noMappings": "Henüz kural yok.",
+      "addRule": "Kural ekle",
+      "removeRule": "{{group}} için kuralı kaldır",
+      "role": "Rol",
+      "allRouters": "Tüm yönlendiriciler",
+      "defaultRole": "Varsayılan rol",
+      "defaultRoleNone": "Yok: eşleşmeyenleri reddet",
+      "defaultRoleHint": "Eşleşmeyen bir kişi her yönlendiricide bu rolü alır; yoksa giriş reddedilir.",
+      "groupsClaim": "Gruplar claim'i",
+      "groupsClaimHint": "Grupları listeleyen claim (veya userinfo alanı). Türün varsayılanı için boş bırakın.",
+      "scopes": "Scopes",
+      "scopesHint": "Boşlukla ayrılmış. Türün varsayılanı için boş bırakın.",
+      "sessionMaxHours": "Oturum süresi (saat)",
+      "sessionMaxHoursHint": "Kimlik sağlayıcı girişi sonrası bir oturumun yenilenebileceği süre, 1 ile 720 arası. Sonrasında yeni bir giriş gerekir. Varsayılan 12."
     }
   },
   "apiErrors": {

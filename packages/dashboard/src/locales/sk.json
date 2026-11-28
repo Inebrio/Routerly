@@ -1671,46 +1671,8 @@
       "users": "Používatelia",
       "roles": "Role",
       "audit": "Auditný záznam",
-      "about": "Informácie"
-    },
-    "sso": {
-      "title": "Jednotné prihlasovanie (OIDC)",
-      "intro": "Umožnite ľuďom prihlásiť sa cez vášho poskytovateľa identity. Účty sa vytvoria pri prvom prihlásení; rola a routery pochádzajú zo skupín, ktoré poskytovateľ odošle. Lokálne účty naďalej fungujú.",
-      "enabled": "Povoliť jednotné prihlasovanie",
-      "enabledHint": "Pridá na prihlasovaciu stránku tlačidlo „Prihlásiť sa cez jednotné prihlasovanie“.",
-      "issuer": "URL vydavateľa (Issuer)",
-      "clientId": "ID klienta",
-      "clientSecret": "Tajný kľúč klienta",
-      "secretKept": "Uložené — ponechajte prázdne, ak ho chcete zachovať",
-      "secretNone": "Žiadny (verejný klient, PKCE)",
-      "removeSecret": "Odstrániť uložený tajný kľúč",
-      "redirectUri": "URI presmerovania",
-      "redirectUriHint": "Zaregistrujte túto adresu u poskytovateľa identity ako povolené presmerovanie.",
-      "groupsClaim": "Claim skupín",
-      "groupsClaimHint": "Claim tokenu ID, ktorý uvádza skupiny používateľa.",
-      "defaultRole": "Rola, keď nesedí žiadna skupina",
-      "defaultRoleNone": "Žiadna — odmietnuť prihlásenie",
-      "defaultRoleHint": "Ak je rola nastavená, používatelia bez priradenej skupiny ju dostanú na každom routeri.",
-      "mappings": "Priradenie skupín",
-      "mappingsHint": "Prvé zodpovedajúce pravidlo udelí rolu; všetky zodpovedajúce pravidlá spolu udelia routery. Pravidlo bez routera udelí všetky routery. Rola a routery sa aktualizujú pri každom prihlásení.",
-      "noMappings": "Zatiaľ žiadne pravidlo: nikto sa nemôže prihlásiť, kým nie je nastavená predvolená rola.",
-      "group": "Skupina poskytovateľa identity",
-      "role": "Rola",
-      "allRouters": "Všetky routery",
-      "addRule": "Pridať pravidlo",
-      "removeRule": "Odstrániť pravidlo pre {{group}}",
-      "save": "Uložiť",
-      "test": "Otestovať pripojenie",
-      "saved": "Nastavenia jednotného prihlasovania boli uložené.",
-      "testOk": "{{issuer}} odpovedá a zverejňuje platný discovery dokument.",
-      "errors": {
-        "loadFailed": "Nastavenia jednotného prihlasovania sa nepodarilo načítať",
-        "saveFailed": "Nastavenia jednotného prihlasovania sa nepodarilo uložiť",
-        "testFailed": "Poskytovateľa identity sa nepodarilo kontaktovať"
-      },
-      "sessionMaxHours": "Dĺžka relácie (hodiny)",
-      "sessionMaxHoursHint": "Po uplynutí tohto počtu hodín od prihlásenia u poskytovateľa identity sa ľudia musia tam prihlásiť znova. Zmeny skupín a odstránenia u poskytovateľa sa vtedy prejavia (už otvorená relácia môže trvať ešte až hodinu). Od 1 do 720.",
-      "publicUrlWarning": "URI presmerovania používa localhost, ale nie ste na tomto počítači. Najprv nastavte verejnú URL v Nastavenia › Všeobecné (CLI: routerly service configure --public-url) a potom zaregistrujte tu zobrazené URI presmerovania u poskytovateľa identity."
+      "about": "Informácie",
+      "access": "Prístup"
     }
   },
   "routers": {
@@ -3271,8 +3233,14 @@
         "sso_no_group": "Skupiny vášho poskytovateľa identity nie sú priradené k žiadnej role. Požiadajte správcu o udelenie prístupu.",
         "sso_disabled": "Jednotné prihlasovanie nie je povolené.",
         "sso_reauth_required": "Vaša relácia jednotného prihlasovania sa skončila. Prihláste sa znova cez svojho poskytovateľa identity.",
-        "account_suspended": "Tento účet je pozastavený: skupiny jeho poskytovateľa identity už nezodpovedajú žiadnej role. Obráťte sa na správcu."
-      }
+        "account_suspended": "Tento účet je pozastavený: skupiny jeho poskytovateľa identity už nezodpovedajú žiadnej role. Obráťte sa na správcu.",
+        "sso_failed": "Jednotné prihlásenie zlyhalo.",
+        "sso_domain_not_allowed": "Tento účet nie je povolený: prihlásiť sa môžu len účty Google Workspace z povolených domén.",
+        "sso_groups_overage": "Patríte do príliš veľa skupín, identita ich nemôže vypísať. Požiadajte administrátora o ich zredukovanie.",
+        "local_login_disabled": "Prihlásenie heslom je vypnuté: prihláste sa cez jednotné prihlásenie."
+      },
+      "signInWith": "Prihlásiť sa cez {{name}}",
+      "onlySso": "Prihlásenie heslom je vypnuté: prihláste sa cez jednotné prihlásenie."
     }
   },
   "setup": {
@@ -3747,6 +3715,9 @@
     "ssoBadgeHint": "Vytvorený jednotným prihlasovaním: nemôže sa prihlásiť heslom.",
     "suspendedBadge": "Pozastavený",
     "suspendedHint": "Skupiny jeho poskytovateľa identity už nezodpovedajú žiadnej role. Nemôže používať Routerly, kým sa znova neprihlási s priradenou skupinou.",
+    "ssoProviderDeleted": "Systém prihlásenia odstránený",
+    "ssoProviderOff": "(vypnuté)",
+    "noEmail": "žiadny email zo systému prihlásenia",
     "actions": {
       "edit": "Upraviť",
       "delete": "Odstrániť"
@@ -3766,7 +3737,7 @@
       "loadFailed": "Nepodarilo sa načítať používateľa",
       "saveFailed": "Nepodarilo sa uložiť"
     },
-    "ssoManaged": "Tento účet spravuje jednotné prihlasovanie. E-mail, rola a routery sa pri každom prihlásení riadia skupinami poskytovateľa identity; priradenie skupín zmeníte v Nastavenia › Bezpečnosť.",
+    "ssoManaged": "Tento účet spravuje {{name}}. Email, rola a routery sa pri každom prihlásení prispôsobia skupinám poskytovateľa; upravte mapovanie skupín v Nastavenia › Prístup.",
     "suspended": "Tento účet je pozastavený: posledné jednotné prihlásenie bolo odmietnuté, pretože jeho skupiny nezodpovedajú žiadnej role. Zobrazená rola a routery sú naposledy známe. Účet opäť funguje po ďalšom úspešnom jednotnom prihlásení."
   },
   "roles": {
@@ -4671,6 +4642,191 @@
       "loadFailed": "Nepodarilo sa načítať skupiny výdavkov",
       "saveFailed": "Nepodarilo sa uložiť skupinu výdavkov",
       "deleteFailed": "Nepodarilo sa zmazať skupinu výdavkov"
+    }
+  },
+  "access": {
+    "title": "Prístup",
+    "intro": "Systémy prihlásenia (single sign-on) umožňujú ľuďom prihlasovať sa cez vášho poskytovateľa identity. Účty sa vytvoria pri prvom prihlásení; rola a routery pochádzajú zo skupín, ktoré poskytovateľ pošle. Môžete mať naraz aktívnych niekoľko systémov.",
+    "add": "Pridať systém prihlásenia",
+    "readOnly": "Len na čítanie: na zmenu potrebujete oprávnenie Zápis do Nastavení.",
+    "noPermission": "Nemáte oprávnenie vidieť systémy prihlásenia.",
+    "emptyTitle": "Ešte žiadny systém prihlásenia",
+    "empty": "Pridajte ho, aby sa ľudia mohli prihlasovať cez Keycloak, Microsoft Entra ID, Google, GitHub alebo akéhokoľvek poskytovateľa OpenID Connect.",
+    "columns": {
+      "name": "Názov",
+      "type": "Typ",
+      "state": "Stav",
+      "accounts": "Účty",
+      "lastTest": "Naposledy testované"
+    },
+    "state": {
+      "enabled": "Aktívny",
+      "disabled": "Vypnuté"
+    },
+    "test": {
+      "never": "Ešte netestované",
+      "ok": "Prešlo",
+      "failed": "Zlyhalo"
+    },
+    "edit": "Upraviť",
+    "view": "Zobraziť",
+    "enable": "Zapnúť",
+    "disable": "Vypnúť",
+    "delete": "Vymazať",
+    "close": "Zatvoriť",
+    "save": "Uložiť",
+    "saving": "Ukladá sa…",
+    "confirmDelete": "Vymazať systém prihlásenia „{{name}}\"? Jeho {{count}} prepojený(é) účet(y) budú pozastavené a už sa nebudú môcť prihlásiť.",
+    "errors": {
+      "loadFailed": "Nepodarilo sa načítať systémy prihlásenia.",
+      "saveFailed": "Nepodarilo sa uložiť.",
+      "deleteFailed": "Nepodarilo sa vymazať systém prihlásenia.",
+      "testFailed": "Test sa nepodarilo spustiť."
+    },
+    "local": {
+      "title": "Prihlásiť sa emailom a heslom",
+      "on": "Zapnuté",
+      "off": "Vypnuté",
+      "toggle": "Iba SSO",
+      "toggleHint": "Vypnite prihlásenie emailom a heslom: prihlasovať sa budú môcť len nižšie uvedené systémy prihlásenia.",
+      "reason": {
+        "providers": "Ešte nedostupné: najprv zapnite aspoň jeden systém prihlásenia a spustite jeho test pripojenia.",
+        "accounts": "Ešte nedostupné: administrátor (s oprávnením Zápis do Nastavení) sa musí prihlásiť cez aktívny, otestovaný systém prihlásenia, aby bolo možné heslo znova zapnúť."
+      },
+      "recovery": "Ak poskytovateľ identity prestane fungovať, zapnite prihlásenie heslom znova z počítača, kde beží služba:",
+      "confirm": "Lokálne účty už nebudú môcť prihlasovať sa emailom a heslom, iba cez: {{systems}}. Ak poskytovateľ identity zlyhá, môžete prihlásenie heslom zapnúť znovu na stroji služby pomocou \"routerly auth local-login enable --recovery\". Pokračovať?",
+      "confirmLabel": "Vypnúť prihlasovanie heslom"
+    },
+    "group": {
+      "cloud": "Cloudová identita",
+      "enterprise": "Enterprise a self-hosted",
+      "developer": "Vývojári",
+      "standard": "Štandardné protokoly"
+    },
+    "ruleKind": {
+      "group": "Skupina IdP",
+      "domain": "Doména Google Workspace",
+      "org": "Organizácia GitHub alebo org/team"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "Prihlásenie pracovných účtov tenant-a Microsoft Entra ID (Azure AD).",
+        "register": "V Microsoft Entra admin centre: App registrations › New registration, platform Web, a ako redirect URI vložte túto adresu. Vytvorte client secret v Certificates & secrets. V Token configuration pridajte claim groups (security groups): pravidlá porovnávajú object ID skupín."
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "Prihlásenie zákazníkov cez Azure AD B2C user flow.",
+        "register": "Vo vašom B2C tenante zaregistrujte webovú aplikáciu s touto adresou ako redirect URI a vytvorte client secret. B2C sám za seba neposiela skupiny: pridajte do user flow vlastný atribút a zadajte jeho claim name v Rozšírených nastaveniach; bez neho platí iba predvolená rola."
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "Prihlásenie cez Amazon Cognito user pool.",
+        "register": "V user poole: App integration › App client, s authorization code grant a touto adresou ako callback URL. Skupiny sú v claim-e cognito:groups."
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "Prihlásenie cez Google účty vašich firemných domén. Osobné Google účty sú vždy odmietnuté.",
+        "register": "V Google Cloud Console: APIs & Services › Credentials › OAuth client ID (Web application), a ako authorized redirect URI vložte túto adresu. Pravidlá porovnávajú Workspace doménu účtu."
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "Prihlásenie cez realm vášho Keycloak servera.",
+        "register": "V realme: Clients › Create client (OpenID Connect), Client authentication zapnuté pre secret, a pridajte túto adresu do Valid redirect URIs. Ak chcete posielať skupiny, pridajte mapper \"Group Membership\" s \"Full group path\" vypnutým."
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "Prihlásenie cez Okta authorization server.",
+        "register": "V Okta: Applications › Create App Integration (OIDC, Web application) s touto adresou ako sign-in redirect URI. Do authorization server pridajte groups claim (filtrovanie regex-om), aby sa skupiny dostali do tokenu."
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "Prihlásenie cez GitHub. Pravidlá porovnávajú organizácie (\"org\") a tímy (\"org/team\"); účet musí mať overený primárny email.",
+        "register": "V GitHub: Settings › Developer settings › OAuth Apps › New OAuth App, s touto adresou ako authorization callback URL, a vytvorte client secret. Organizácie, ktoré obmedzujú OAuth aplikácie, nie sú pri prihlasovaní viditeľné, pokiaľ túto aplikáciu neschvália."
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "Akýkoľvek poskytovateľ identity, ktorý publikuje discovery dokument OpenID Connect.",
+        "register": "Zaregistrujte si dôverného alebo verejného klienta u svojho poskytovateľa s touto adresou ako redirect URI. Skupiny musia byť v ID token-e (claim \"groups\" štandardne)."
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "Poskytovateľ hovoriaci čisté OAuth 2.0 (bez ID tokenu): osobu identifikuje userinfo endpoint.",
+        "register": "Zaregistrujte klienta u poskytovateľa s touto adresou ako redirect URI, potom zadajte jeho authorization, token a userinfo endpointy a názvy polí v odpovedi userinfo."
+      }
+    },
+    "field": {
+      "issuer": "Issuer URL",
+      "serverUrl": "Server URL",
+      "realm": "Realm",
+      "domain": "Okta domain",
+      "authServer": "Authorization server",
+      "allowedDomains": "Povolené domény",
+      "tenantId": "Tenant ID",
+      "tenant": "Názov B2C tenanta",
+      "policy": "User flow (policy)",
+      "region": "AWS región",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
+      "idField": "Pole Id",
+      "emailField": "Pole Email",
+      "nameField": "Pole Meno",
+      "groupsField": "Pole Skupiny"
+    },
+    "fieldHint": {
+      "tenantId": "GUID tenanta, nie \"common\" ani názov domény.",
+      "allowedDomains": "Oddelené čiarkami. Prihlásiť sa môžu len Google Workspace účty z týchto domén.",
+      "idField": "Pole v userinfo odpovedi, ktoré identifikuje osobu; nemení sa.",
+      "groupsField": "Nepovinné. Bez toho platí iba predvolená rola."
+    },
+    "form": {
+      "back": "Späť na Prístup",
+      "titleNew": "Pridať systém prihlásenia",
+      "titleEdit": "Systém prihlásenia {{name}}",
+      "pickType": "Typ poskytovateľa",
+      "pickTypeFirst": "Najprv vyberte typ poskytovateľa.",
+      "label": "Názov",
+      "labelHint": "Zobrazuje sa na tlačidle prihlasovania, napr. „Prihlásiť sa cez Company SSO”.",
+      "id": "Identifikátor",
+      "idHint": "Malé písmená, číslice a pomlčky. Neskôr ho nemožno zmeniť.",
+      "lockedHint": "Zamknuté, kým sú účty prepojené. Ak sa chcete pripojiť k inému poskytovateľovi identity, vytvorte nový systém prihlásenia.",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "Uložené: nechajte prázdne, ak ho chcete zachovať",
+      "secretNone": "Žiadny (public client, PKCE)",
+      "removeSecret": "Odstrániť uložený secret",
+      "redirectUri": "Redirect URI",
+      "publicUrlWarning": "Táto adresa používa localhost, poskytovateľ by tak ľudí poslal na nesprávne miesto. Najprv nastavte verejnú URL služby (Nastavenia › Všeobecné).",
+      "enabled": "Aktívny",
+      "enabledHint": "Pridá tlačidlo pre tento systém na prihlasovaciu stránku.",
+      "test": "Otestovať pripojenie",
+      "testing": "Testuje sa…",
+      "testOk": "Pripojenie OK",
+      "testFailed": "Pripojenie zlyhalo",
+      "testHintOidc": "Načíta discovery dokument poskytovateľa. Nepokúša sa o prihlásenie.",
+      "testHintOauth": "Len overí, že endpointy poskytovateľa odpovedajú. Nepokúša sa o prihlásenie.",
+      "mappings": "Mapovanie skupín",
+      "mappingsHint": {
+        "group": "Členom skupiny IdP sa priradí rola a routery. Pravidlá sa kontrolujú v tomto poradí: prvé zhodné pravidlo určí rolu, všetky zhodné pravidlá spolu určia routery.",
+        "domain": "Ľuďom z Google Workspace domény sa priradí rola a routery. Pravidlá sa kontrolujú v tomto poradí: prvé zhodné pravidlo určí rolu, všetky zhodné pravidlá spolu určia routery.",
+        "org": "Členom GitHub organizácie (\"org\") alebo tímu (\"org/team\") sa priradí rola a routery. Pravidlá sa kontrolujú v tomto poradí: prvé zhodné pravidlo určí rolu, všetky zhodné pravidlá spolu určia routery."
+      },
+      "noMappings": "Ešte žiadne pravidlo.",
+      "addRule": "Pridať pravidlo",
+      "removeRule": "Odstrániť pravidlo pre {{group}}",
+      "role": "Rola",
+      "allRouters": "Všetky routery",
+      "defaultRole": "Predvolená rola",
+      "defaultRoleNone": "Žiadna: odmietnuť ľudí bez zhodného pravidla",
+      "defaultRoleHint": "Osoba bez zhodného pravidla získa túto rolu na každom routeri; bez nej sa prihlásenie odmietne.",
+      "groupsClaim": "Claim skupín",
+      "groupsClaimHint": "Claim (alebo pole userinfo), ktoré obsahuje zoznam skupín. Nechajte prázdne pre predvolenú hodnotu typu.",
+      "scopes": "Scopes",
+      "scopesHint": "Oddelené medzerou. Nechajte prázdne pre predvolené hodnoty typu.",
+      "sessionMaxHours": "Trvanie relácie (hodiny)",
+      "sessionMaxHoursHint": "Ako dlho je reláciu možné obnovovať po prihlásení u poskytovateľa identity, 1 až 720. Potom je potrebné nové prihlásenie. Predvolené 12."
     }
   },
   "apiErrors": {

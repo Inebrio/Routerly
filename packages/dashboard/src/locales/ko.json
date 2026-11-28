@@ -1671,46 +1671,8 @@
       "users": "사용자",
       "roles": "역할",
       "audit": "감사 로그",
-      "about": "정보"
-    },
-    "sso": {
-      "title": "싱글 사인온 (OIDC)",
-      "intro": "사용자가 ID 공급자로 로그인할 수 있도록 합니다. 계정은 첫 로그인 시 생성되며, 역할과 라우터는 공급자가 보내는 그룹에서 결정됩니다. 로컬 계정은 계속 사용할 수 있습니다.",
-      "enabled": "싱글 사인온 사용",
-      "enabledHint": "로그인 페이지에 “싱글 사인온으로 로그인” 버튼을 추가합니다.",
-      "issuer": "발급자(Issuer) URL",
-      "clientId": "클라이언트 ID",
-      "clientSecret": "클라이언트 시크릿",
-      "secretKept": "저장됨 — 유지하려면 비워 두세요",
-      "secretNone": "없음 (퍼블릭 클라이언트, PKCE)",
-      "removeSecret": "저장된 시크릿 삭제",
-      "redirectUri": "리디렉션 URI",
-      "redirectUriHint": "이 주소를 허용된 리디렉션으로 ID 공급자에 등록하세요.",
-      "groupsClaim": "그룹 클레임",
-      "groupsClaimHint": "사용자의 그룹을 나열하는 ID 토큰의 클레임입니다.",
-      "defaultRole": "일치하는 그룹이 없을 때의 역할",
-      "defaultRoleNone": "없음 — 로그인 거부",
-      "defaultRoleHint": "역할을 설정하면 매핑된 그룹이 없는 사용자는 모든 라우터에서 해당 역할을 받습니다.",
-      "mappings": "그룹 매핑",
-      "mappingsHint": "처음으로 일치하는 규칙이 역할을 부여하고, 일치하는 모든 규칙이 함께 라우터를 부여합니다. 라우터가 없는 규칙은 모든 라우터를 부여합니다. 역할과 라우터는 로그인할 때마다 업데이트됩니다.",
-      "noMappings": "아직 규칙이 없습니다. 기본 역할을 설정하지 않으면 아무도 로그인할 수 없습니다.",
-      "group": "ID 공급자 그룹",
-      "role": "역할",
-      "allRouters": "모든 라우터",
-      "addRule": "규칙 추가",
-      "removeRule": "{{group}} 규칙 삭제",
-      "save": "저장",
-      "test": "연결 테스트",
-      "saved": "싱글 사인온 설정을 저장했습니다.",
-      "testOk": "{{issuer}}이(가) 응답하며 유효한 디스커버리 문서를 게시하고 있습니다.",
-      "errors": {
-        "loadFailed": "싱글 사인온 설정을 불러올 수 없습니다",
-        "saveFailed": "싱글 사인온 설정을 저장할 수 없습니다",
-        "testFailed": "ID 공급자에 연결할 수 없습니다"
-      },
-      "sessionMaxHours": "세션 길이 (시간)",
-      "sessionMaxHoursHint": "ID 공급자 로그인 후 이 시간이 지나면 해당 공급자에서 다시 로그인해야 합니다. 공급자에서의 그룹 변경 및 제거는 그때 적용됩니다 (이미 열려 있는 세션은 최대 1시간 더 유지될 수 있습니다). 1에서 720까지.",
-      "publicUrlWarning": "리디렉션 URI가 localhost를 사용하지만 이 컴퓨터에서 접속한 것이 아닙니다. 먼저 설정 › 일반에서 public URL을 설정한 다음 (CLI: routerly service configure --public-url), 여기에 표시된 리디렉션 URI를 ID 공급자에 등록하세요."
+      "about": "정보",
+      "access": "액세스"
     }
   },
   "routers": {
@@ -3271,8 +3233,14 @@
         "sso_no_group": "ID 공급자의 그룹이 어떤 역할에도 매핑되어 있지 않습니다. 관리자에게 접근 권한을 요청하세요.",
         "sso_disabled": "싱글 사인온이 활성화되어 있지 않습니다.",
         "sso_reauth_required": "싱글 사인온 세션이 종료되었습니다. ID 공급자로 다시 로그인하세요.",
-        "account_suspended": "이 계정은 정지되었습니다. ID 공급자 그룹이 더 이상 어떤 역할과도 일치하지 않습니다. 관리자에게 문의하세요."
-      }
+        "account_suspended": "이 계정은 정지되었습니다. ID 공급자 그룹이 더 이상 어떤 역할과도 일치하지 않습니다. 관리자에게 문의하세요.",
+        "sso_failed": "SSO 로그인에 실패했습니다.",
+        "sso_domain_not_allowed": "이 계정은 허용되지 않습니다: 허용된 도메인의 Google Workspace 계정만 로그인할 수 있습니다.",
+        "sso_groups_overage": "소속된 그룹이 너무 많아 신원 제공자가 모두 전송할 수 없습니다. 관리자에게 그룹 수를 줄여달라고 요청하세요.",
+        "local_login_disabled": "비밀번호 로그인이 꺼져 있습니다: SSO로 로그인하세요."
+      },
+      "signInWith": "{{name}}로 로그인",
+      "onlySso": "비밀번호 로그인이 꺼져 있습니다: SSO로 로그인하세요."
     }
   },
   "setup": {
@@ -3747,6 +3715,9 @@
     "ssoBadgeHint": "싱글 사인온으로 생성되어 비밀번호로는 로그인할 수 없습니다.",
     "suspendedBadge": "정지됨",
     "suspendedHint": "ID 공급자 그룹이 더 이상 어떤 역할과도 일치하지 않습니다. 매핑된 그룹으로 다시 로그인하기 전에는 Routerly를 사용할 수 없습니다.",
+    "ssoProviderDeleted": "로그인 시스템 삭제됨",
+    "ssoProviderOff": "(꺼짐)",
+    "noEmail": "로그인 시스템에서 이메일을 받지 못함",
     "actions": {
       "edit": "편집",
       "delete": "제거"
@@ -3766,7 +3737,7 @@
       "loadFailed": "사용자 로드 실패",
       "saveFailed": "저장 실패"
     },
-    "ssoManaged": "이 계정은 싱글 사인온으로 관리됩니다. 이메일, 역할, 라우터는 로그인할 때마다 ID 공급자의 그룹을 따릅니다. 그룹 매핑은 설정 › 보안에서 변경하세요.",
+    "ssoManaged": "{{name}}에서 관리되는 계정입니다. 이메일, 역할 및 라우터는 로그인 시 신원 제공자의 그룹을 따릅니다. 그룹 매핑은 설정 › 액세스에서 변경하세요.",
     "suspended": "이 계정은 정지되었습니다. 그룹이 어떤 역할과도 일치하지 않아 마지막 싱글 사인온 로그인이 거부되었습니다. 표시된 역할과 라우터는 마지막으로 확인된 값입니다. 다음 싱글 사인온 로그인에 성공하면 다시 사용할 수 있습니다."
   },
   "roles": {
@@ -4671,6 +4642,191 @@
       "loadFailed": "지출 그룹 불러오기 실패",
       "saveFailed": "지출 그룹 저장 실패",
       "deleteFailed": "지출 그룹 삭제 실패"
+    }
+  },
+  "access": {
+    "title": "액세스",
+    "intro": "로그인 시스템(SSO)을 통해 사용자가 조직의 신원 제공자로 로그인할 수 있습니다. 계정은 최초 로그인 시 생성되며, 역할과 라우터는 제공자가 전송한 그룹에서 가져옵니다. 여러 시스템을 동시에 활성화할 수 있습니다.",
+    "add": "로그인 시스템 추가",
+    "readOnly": "읽기 전용: 변경하려면 설정 쓰기 권한이 필요합니다.",
+    "noPermission": "로그인 시스템을 볼 권한이 없습니다.",
+    "emptyTitle": "아직 로그인 시스템이 없습니다",
+    "empty": "사용자가 Keycloak, Microsoft Entra ID, Google, GitHub 또는 OpenID Connect 제공자로 로그인할 수 있도록 추가하세요.",
+    "columns": {
+      "name": "이름",
+      "type": "유형",
+      "state": "상태",
+      "accounts": "계정",
+      "lastTest": "마지막 테스트"
+    },
+    "state": {
+      "enabled": "활성",
+      "disabled": "비활성"
+    },
+    "test": {
+      "never": "테스트된 적 없음",
+      "ok": "성공",
+      "failed": "실패"
+    },
+    "edit": "편집",
+    "view": "보기",
+    "enable": "켜기",
+    "disable": "끄기",
+    "delete": "삭제",
+    "close": "닫기",
+    "save": "저장",
+    "saving": "저장 중…",
+    "confirmDelete": "로그인 시스템 \"{{name}}\"을(를) 삭제하시겠습니까? 연결된 {{count}}개의 계정이 중지되어 더 이상 로그인할 수 없게 됩니다.",
+    "errors": {
+      "loadFailed": "로그인 시스템을 불러올 수 없습니다.",
+      "saveFailed": "저장할 수 없습니다.",
+      "deleteFailed": "로그인 시스템을 삭제할 수 없습니다.",
+      "testFailed": "테스트를 실행할 수 없습니다."
+    },
+    "local": {
+      "title": "이메일 및 비밀번호로 로그인",
+      "on": "사용",
+      "off": "사용 안함",
+      "toggle": "SSO만 허용",
+      "toggleHint": "이메일/비밀번호 로그인을 끕니다: 아래 로그인 시스템만 로그인을 허용합니다.",
+      "reason": {
+        "providers": "아직 사용 불가: 로그인 시스템을 활성화하고 연결 테스트를 먼저 실행하세요.",
+        "accounts": "아직 사용 불가: 관리자(설정 쓰기 권한 보유자)가 활성화되고 테스트된 로그인 시스템으로 한 번이라도 로그인해야 다른 누군가가 비밀번호 로그인을 다시 켤 수 있습니다."
+      },
+      "recovery": "신원 제공자가 작동을 멈추면 서비스가 실행되는 머신에서 비밀번호 로그인을 다시 켜세요:",
+      "confirm": "로컬 계정은 더 이상 이메일/비밀번호로 로그인할 수 없으며 다음을 통해서만 로그인합니다: {{systems}}. 신원 제공자에 문제가 생길 경우 서비스 머신에서 \"routerly auth local-login enable --recovery\"를 실행해 비밀번호 로그인을 다시 켤 수 있습니다. 계속하시겠습니까?",
+      "confirmLabel": "비밀번호 로그인 끄기"
+    },
+    "group": {
+      "cloud": "클라우드 신원",
+      "enterprise": "엔터프라이즈 및 자체 호스팅",
+      "developer": "개발자",
+      "standard": "표준 프로토콜"
+    },
+    "ruleKind": {
+      "group": "IdP 그룹",
+      "domain": "Google Workspace 도메인",
+      "org": "GitHub 조직 또는 org/team"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "Microsoft Entra ID(Azure AD) 테넌트의 업무 계정으로 로그인합니다.",
+        "register": "Microsoft Entra 관리자 센터에서: App registrations › New registration, 플랫폼 Web을 선택하고 이 주소를 redirect URI로 붙여넣으세요. Certificates & secrets에서 클라이언트 시크릿을 생성하세요. Token configuration에서 groups 클레임(보안 그룹)을 추가하세요: 규칙은 그룹 객체 ID와 매칭됩니다."
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "Azure AD B2C 사용자 흐름을 통한 고객 로그인.",
+        "register": "B2C 테넌트에서 이 주소를 redirect URI로 하는 웹 애플리케이션을 등록하고 클라이언트 시크릿을 생성하세요. B2C는 기본적으로 그룹을 전송하지 않습니다: 사용자 흐름에 커스텀 속성을 추가하고 Advanced settings에 해당 클레임 이름을 입력하세요; 없으면 기본 역할만 적용됩니다."
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "Amazon Cognito 유저 풀로 로그인",
+        "register": "User pool에서: App integration › App client를 생성하고 authorization code grant를 사용하며 이 주소를 callback URL로 설정하세요. Groups는 cognito:groups 클레임에 도착합니다."
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "회사 도메인의 Google 계정으로 로그인합니다. 개인 Google 계정은 항상 거부됩니다.",
+        "register": "Google Cloud 콘솔에서: APIs & Services › Credentials › OAuth client ID (Web application)을 생성하고 이 주소를 authorized redirect URI로 붙여넣으세요. 규칙은 계정의 Workspace 도메인과 매칭됩니다."
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "Keycloak 서버의 realm으로 로그인",
+        "register": "realm에서: Clients › Create client (OpenID Connect), Client authentication을 시크릿용으로 켜고 이 주소를 Valid redirect URIs에 추가하세요. 그룹을 전송하려면 매퍼 \"Group Membership\"을 추가하고 \"Full group path\"는 꺼두세요."
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "Okta authorization server로 로그인",
+        "register": "Okta에서: Applications › Create App Integration (OIDC, Web application)을 선택하고 이 주소를 sign-in redirect URI로 설정하세요. authorization server에 groups 클레임을 추가(정규식으로 필터)하여 그룹이 토큰에 포함되도록 하세요."
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "GitHub로 로그인합니다. 규칙은 조직(\"org\")과 팀(\"org/team\")에 매칭되며; 계정은 확인된 기본 이메일이 필요합니다.",
+        "register": "GitHub에서: Settings › Developer settings › OAuth Apps › New OAuth App을 선택하고 이 주소를 authorization callback URL로 설정한 뒤 클라이언트 시크릿을 생성하세요. OAuth 앱을 제한하는 조직은 해당 앱을 승인하지 않으면 로그인에서 보이지 않습니다."
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "OpenID Connect discovery 문서를 공개하는 모든 신원 제공자",
+        "register": "제공자에서 이 주소를 redirect URI로 하는 confidential 또는 public 클라이언트를 등록하세요. 그룹은 ID 토큰에 있어야 합니다(기본적으로 클레임 \"groups\")."
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "ID 토큰이 없는 순수 OAuth 2.0 제공자: 사용자는 userinfo 엔드포인트로 식별됩니다.",
+        "register": "제공자에 이 주소를 redirect URI로 하는 클라이언트를 등록한 뒤, authorization, token, userinfo 엔드포인트와 userinfo 응답의 필드 이름들을 입력하세요."
+      }
+    },
+    "field": {
+      "issuer": "발급자 URL",
+      "serverUrl": "서버 URL",
+      "realm": "Realm",
+      "domain": "Okta 도메인",
+      "authServer": "Authorization server",
+      "allowedDomains": "허용 도메인",
+      "tenantId": "테넌트 ID",
+      "tenant": "B2C 테넌트 이름",
+      "policy": "User flow (policy)",
+      "region": "AWS 리전",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
+      "idField": "ID 필드",
+      "emailField": "이메일 필드",
+      "nameField": "이름 필드",
+      "groupsField": "그룹 필드"
+    },
+    "fieldHint": {
+      "tenantId": "테넌트 GUID('common' 또는 도메인 이름이 아님).",
+      "allowedDomains": "쉼표로 구분. 이 도메인들에 속한 Google Workspace 계정만 로그인할 수 있습니다.",
+      "idField": "사용자를 식별하는 userinfo 응답의 필드; 절대 변경되지 않습니다.",
+      "groupsField": "선택 사항입니다. 없으면 기본 역할만 적용됩니다."
+    },
+    "form": {
+      "back": "액세스로 돌아가기",
+      "titleNew": "로그인 시스템 추가",
+      "titleEdit": "로그인 시스템 {{name}}",
+      "pickType": "제공자 유형",
+      "pickTypeFirst": "먼저 제공자 유형을 선택하세요.",
+      "label": "이름",
+      "labelHint": "로그인 버튼에 표시됩니다. 예: \"Sign in with Company SSO\".",
+      "id": "식별자",
+      "idHint": "소문자, 숫자 및 대시만 허용합니다. 나중에 변경할 수 없습니다.",
+      "lockedHint": "계정이 연결되어 있는 동안 잠김. 다른 신원 제공자를 연결하려면 새 로그인 시스템을 만드세요.",
+      "clientId": "클라이언트 ID",
+      "clientSecret": "클라이언트 시크릿",
+      "secretKept": "저장됨: 유지하려면 비워두세요",
+      "secretNone": "없음(퍼블릭 클라이언트, PKCE)",
+      "removeSecret": "저장된 시크릿 제거",
+      "redirectUri": "리디렉트 URI",
+      "publicUrlWarning": "이 주소는 localhost를 사용하므로 제공자가 사용자를 잘못된 곳으로 되돌려 보낼 수 있습니다. 먼저 서비스의 public URL을 설정하세요(설정 › 일반).",
+      "enabled": "활성",
+      "enabledHint": "로그인 페이지에 이 시스템의 버튼을 추가합니다.",
+      "test": "연결 테스트",
+      "testing": "테스트 중…",
+      "testOk": "연결 정상",
+      "testFailed": "연결 실패",
+      "testHintOidc": "제공자의 discovery 문서를 읽습니다. 로그인을 시도하지 않습니다.",
+      "testHintOauth": "제공자의 엔드포인트 응답만 확인합니다. 로그인을 시도하지 않습니다.",
+      "mappings": "그룹 매핑",
+      "mappingsHint": {
+        "group": "IdP 그룹의 구성원은 역할과 라우터를 부여받습니다. 규칙은 다음 순서로 확인됩니다: 첫 번째 매치가 역할을 결정하고, 매치된 모든 규칙이 라우터를 합산합니다.",
+        "domain": "Google Workspace 도메인 소속 사용자는 역할과 라우터를 받습니다. 규칙은 다음 순서로 확인됩니다: 첫 번째 매치가 역할을 결정하고, 모든 매치가 라우터를 합산합니다.",
+        "org": "GitHub 조직(\"org\") 또는 팀(\"org/team\")의 구성원은 역할과 라우터를 받습니다. 규칙은 다음 순서로 확인됩니다: 첫 번째 매치가 역할을 결정하고, 모든 매치가 라우터를 합산합니다."
+      },
+      "noMappings": "아직 규칙이 없습니다.",
+      "addRule": "규칙 추가",
+      "removeRule": "{{group}} 규칙 제거",
+      "role": "역할",
+      "allRouters": "모든 라우터",
+      "defaultRole": "기본 역할",
+      "defaultRoleNone": "없음: 규칙에 매치되지 않는 사용자는 거부함",
+      "defaultRoleHint": "규칙에 매치되지 않는 사람은 모든 라우터에서 이 역할을 받습니다; 없으면 로그인이 거부됩니다.",
+      "groupsClaim": "그룹 클레임",
+      "groupsClaimHint": "그룹을 나열하는 클레임(또는 userinfo 필드). 비워두면 유형의 기본값을 사용합니다.",
+      "scopes": "스코프",
+      "scopesHint": "공백으로 구분. 비워두면 유형의 기본값을 사용합니다.",
+      "sessionMaxHours": "세션 지속 시간(시간)",
+      "sessionMaxHoursHint": "신원 제공자 로그인 후 세션을 갱신할 수 있는 기간(1~720시간). 이후엔 새 로그인이 필요합니다. 기본값 12."
     }
   },
   "apiErrors": {

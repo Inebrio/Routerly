@@ -22,7 +22,7 @@ import { validatePassthroughModels, validatePassthroughExceptions, normalizeExce
 import { resilienceKeys } from '../resilience/keys.js';
 import { getResilienceStore } from '../resilience/index.js';
 import { getProviderDescriptor } from '../provider/descriptor.js';
-import { ROUTING_POLICY_TYPES, isDecisionModel, isEmbeddingModel, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, MODEL_STATUSES, modelStatus, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, suggestConnectionLabel, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES } from '@routerly/shared';
+import { isSsoAccount, ssoProviderIdOf, ROUTING_POLICY_TYPES, isDecisionModel, isEmbeddingModel, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, MODEL_STATUSES, modelStatus, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, suggestConnectionLabel, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES } from '@routerly/shared';
 import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
 import { catalogFetcher, isProposable } from '../catalog/fetcher.js';
 import { syncModelsFromCatalog, syncConnectionsFromCatalog, catalogListEntry, notifyAvailability } from '../catalog/sync.js';
@@ -66,6 +66,7 @@ import { mcpApiRoutes } from './mcp.js';
 import { accessTokenRoutes } from '../tokens/routes.js';
 import { ssoRoutes } from '../sso/routes.js';
 import { ssoSessionExpired } from '../sso/mapping.js';
+import { localLoginDisabled } from '../sso/local-login.js';
 import { authenticateToken, recordTokenUse, audienceOf, routerScope } from '../tokens/tokens.js';
 import { getOptimizerRegistry } from '../optimizers/registry.js';
 import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.js';
@@ -772,6 +773,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // ─── POST /api/auth/login ────────────────────────────────────────────────────
   fastify.post<{ Body: { email: string; password: string } }>('/api/auth/login', async (req, reply) => {
     const { email, password } = req.body;
+    if (await localLoginDisabled()) return reply.status(403).send({ error: 'local_login_disabled', message: 'Password login is turned off: sign in with single sign-on' });
     const [users, customRoles] = await Promise.all([readConfig('users'), readConfig('roles')]);
     const userIndex = users.findIndex(u => u.email === email);
     if (userIndex === -1 || !users[userIndex]!.passwordHash) return reply.status(401).send({ error: 'Invalid credentials' }); // SSO accounts have no password
@@ -812,6 +814,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!userId || (!totpToken && !backupCode)) {
       return reply.status(400).send({ error: 'userId and either token or backupCode are required' });
     }
+    if (await localLoginDisabled()) return reply.status(403).send({ error: 'local_login_disabled', message: 'Password login is turned off: sign in with single sign-on' });
     const [users, customRoles] = await Promise.all([readConfig('users'), readConfig('roles')]);
     const userIndex = users.findIndex(u => u.id === userId);
     if (userIndex === -1) return reply.status(401).send({ error: 'Invalid credentials' });
@@ -859,12 +862,17 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
     const user = users[userIndex]!;
     if (user.suspendedAt) return reply.status(401).send({ error: 'account_suspended', message: 'This account is suspended' });
-    // SSO accounts go back to the IdP when SSO is off or the last IdP login is older than sessionMaxHours (ROUT-626).
-    if (user.source === 'oidc' && ssoSessionExpired(user, (await readConfig('settings')).sso)) {
-      const { refreshTokenHash: _gone, ...rest } = user;
-      users[userIndex] = rest;
-      await writeConfig('users', users);
-      return reply.status(401).send({ error: 'sso_reauth_required', message: 'Single sign-on session expired: sign in again with your identity provider' });
+    // SSO accounts go back to the IdP when their system is off or gone, or the last IdP login is older than its sessionMaxHours (ROUT-626).
+    if (isSsoAccount(user)) {
+      const provider = (await readConfig('ssoProviders')).find((p) => p.id === ssoProviderIdOf(user));
+      if (ssoSessionExpired(user, provider)) {
+        const { refreshTokenHash: _gone, ...rest } = user;
+        users[userIndex] = rest;
+        await writeConfig('users', users);
+        return reply.status(401).send({ error: 'sso_reauth_required', message: 'Single sign-on session expired: sign in again with your identity provider' });
+      }
+    } else if (await localLoginDisabled()) {
+      return reply.status(401).send({ error: 'local_login_disabled', message: 'Password login is turned off: sign in with single sign-on' });
     }
     const allRoles = getEffectiveRoles(customRoles);
     const permissions = resolvePermissions(user.roleId, allRoles);
@@ -1052,7 +1060,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
 
     // requireMfa: a user without 2FA may only reach identity + 2FA enrolment routes.
-    if (!user.totpEnabled && user.source !== 'oidc' && !MFA_ENROLMENT_PATHS.test(req.url.split('?')[0]!)) {
+    if (!user.totpEnabled && !isSsoAccount(user) && !MFA_ENROLMENT_PATHS.test(req.url.split('?')[0]!)) {
       const settings = await readConfig('settings');
       if (settings?.requireMfa === true) {
         return reply.status(403).send({
@@ -2869,8 +2877,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const user = users[idx]!;
     const { email, roleId, newPassword } = req.body;
     // Role, routers and identity of an SSO account come from the identity provider at each login (ROUT-626).
-    if (user.source === 'oidc' && (email || roleId || newPassword)) {
-      return reply.status(422).send({ error: 'sso_managed', message: 'This account is managed by single sign-on: role, routers and email follow the identity provider groups. Change the group mapping in Settings › Single sign-on.' });
+    if (isSsoAccount(user) && (email || roleId || newPassword)) {
+      return reply.status(422).send({ error: 'sso_managed', message: 'This account is managed by single sign-on: role, routers and email follow the identity provider groups. Change the group mapping in Settings › Access.' });
     }
     const allRoles = getEffectiveRoles(await readConfig('roles'));
     if (!requireCovers(req, resolvePermissions(user.roleId, allRoles), reply)) return;

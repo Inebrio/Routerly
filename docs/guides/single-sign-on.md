@@ -2,32 +2,52 @@
 sidebar_position: 12
 ---
 
-# Single sign-on (OIDC)
+# Single sign-on
 
-Routerly can sign people in with your identity provider (Keycloak, Entra ID, Okta, Google Workspace, any OpenID Connect provider) and give them a role and a set of routers from their groups. Local accounts keep working: keep one admin as an emergency account.
+Routerly signs people in with your identity provider and gives them a role and a set of routers from their groups. You can configure **several sign-in systems and keep them all active at once** (for example Microsoft Entra ID for the company, Keycloak for contractors and Google Workspace): the login page shows one button per active system, with the name you chose. Local accounts keep working unless you turn on [Only SSO](#only-sso).
+
+## Provider types
+
+Pick the type in **Settings › Access › Add sign-in system**; each type pre-fills its endpoints, scopes and groups claim and shows the registration steps next to the redirect URI.
+
+| Type | What you enter | Groups the rules match |
+|---|---|---|
+| **Microsoft Entra ID** | Tenant ID (the GUID: `common`, `organizations`, `consumers` and domain names are refused) | Group object IDs (claim `groups`). A user in too many groups (token overage) is refused with `sso_groups_overage`, never given the default role |
+| **Azure AD B2C** | Tenant name and user flow (policy) | B2C does not send groups by itself: add a custom attribute and give its claim name in the advanced settings; without it only the default role applies |
+| **AWS Cognito** | Region and user pool ID | Cognito groups (claim `cognito:groups`) |
+| **Google Workspace** | Allowed domains (required) | The Workspace domain (`hd`). A personal Google account, or a domain not in the list, is refused with `sso_domain_not_allowed` before any rule |
+| **Keycloak** | Server URL and realm | Groups (claim `groups`; mapper *Group Membership* with *Full group path* off) |
+| **Okta** | Okta domain and authorization server (default `default`) | Groups (claim `groups`, scope `groups`) |
+| **GitHub** | Client ID and secret (required) | Organizations (`org`) and teams (`org/team`). Needs a verified primary email. Organizations that restrict OAuth apps are not visible |
+| **OpenID Connect** | Issuer URL | Claim `groups` (configurable) |
+| **OAuth 2.0** | Authorization, token and userinfo URLs; the userinfo fields for id, email, name and groups | The groups field of the userinfo answer. No ID token: the person is the userinfo id field |
+
+A new OIDC preset is one entry in the catalogue (`packages/shared/src/types/sso.ts`) plus its translations: no migration.
 
 ## How it works
 
-1. The user clicks **Sign in with single sign-on** (dashboard) or runs `routerly auth login --sso` (CLI, opens the browser).
-2. The provider authenticates the user (its own password, MFA, policies). Routerly uses the authorization code flow with PKCE and checks the ID token signature, issuer, audience, expiry and nonce.
-3. Routerly creates the account at the first login, or updates it at every later one. The identity is the provider's `sub` claim; the email is only a label and may change. An existing **local** account with the same email is never taken over: the login is refused with `sso_failed`.
-4. Role and routers are set from the groups in the ID token (see below) and are re-evaluated at every login. The session is the normal Routerly session (1 hour token plus refresh token), with a limit: it can be refreshed for **Session length** hours (default 12) after the provider login, then the user signs in again at the provider (see [Session and revocation](#session-and-revocation)).
+1. The user clicks **Sign in with <name>** (dashboard) or runs `routerly auth login --sso [--provider <id>]` (CLI, opens the browser; with several active systems it asks which one in a terminal, or needs `--provider`).
+2. The provider authenticates the user (its own password, MFA, policies). Routerly uses the authorization code flow with PKCE and, for OIDC types, checks the ID token signature, issuer, audience, expiry and nonce.
+3. Routerly creates the account at the first login, or updates it at every later one. The identity is the pair (sign-in system, id at the provider: `sub`, or the GitHub numeric id): the same `sub` on two systems is two accounts. The email is only a label and may change. **An email belongs to one account**: a login whose email is already used by another account (local, or from another system) is refused with `sso_failed`, so a weaker provider can never take over an existing account. An account with no email from the provider gets a service address `<id>@<system>.sso.invalid`, shown in the dashboard as "no email from the sign-in system".
+4. Role and routers are set from the groups (see below) and are re-evaluated at every login. The session is the normal Routerly session (1 hour token plus refresh token), with a limit: it can be refreshed for the system's **Session duration** (default 12 hours) after the provider login, then the user signs in again at the provider (see [Session and revocation](#session-and-revocation)).
 
-SSO accounts have no password and are not asked for Routerly 2FA (the provider does MFA). In **Users** they carry an **SSO** badge and are read-only; change the mapping instead.
+SSO accounts have no password and are not asked for Routerly 2FA (the provider does MFA), also when *Require 2FA* is on. In **Users** they carry a badge with the name of their system and are read-only; change the mapping instead.
 
 ## Set up
 
-1. Set **Public URL** first (Settings › General, or `routerly service configure --public-url http://routerly.example.com:3000`): the redirect URI is built from it. With the default (`http://localhost:3000`) the settings and `routerly sso show` warn you when you are on another machine.
-2. At the provider register a client (authorization code flow, PKCE). The redirect URI is shown in Settings › Security › Single sign-on (`<publicUrl>/api/auth/sso/callback`); register exactly that. It is the only address the provider needs: the CLI login returns to a loopback port through Routerly, not through the provider. Use https in production; http is accepted for a provider on a trusted network.
-3. Make the provider put the user's groups in the **ID token** (Keycloak: a *Group Membership* mapper, claim `groups`, "Add to ID token").
-4. Configure, in the dashboard (Settings › Security) or the CLI:
+1. Set **Public URL** first (Settings › General, or `routerly service configure --public-url http://routerly.example.com:3000`): the redirect URI is built from it. With the default (`http://localhost:3000`) the page and `routerly sso show` warn you when you are on another machine.
+2. At the provider register a client (authorization code flow, PKCE). The redirect URI is shown in Settings › Access (`<publicUrl>/api/auth/sso/callback`) with the steps for the chosen type; register exactly that. It is the same address for every system (the `state` of the login tells them apart). It is the only address the provider needs: the CLI login returns to a loopback port through Routerly, not through the provider. Use https in production.
+3. Make the provider put the user's groups where the type expects them (table above).
+4. Add the system in the dashboard (Settings › Access › Add sign-in system) or with the CLI, run **Test connection** (for OIDC types it reads the discovery document; for OAuth 2.0 and GitHub it only checks that the endpoints answer, it does not try a login), add the group rules and turn it on:
 
 ```bash
-routerly sso set --issuer https://idp.example.com/realms/corp --client-id routerly --client-secret '...'
-routerly sso test
-routerly sso map add platform-admins --role admin
-routerly sso map add team-support --role operator --router support
-routerly sso set --enable
+routerly sso types                       # types and the fields of each
+routerly sso add corp-kc --type keycloak --server-url https://sso.example.com --realm corp --client-id routerly --client-secret '...'
+routerly sso test corp-kc
+routerly sso map add corp-kc platform-admins --role admin
+routerly sso map add corp-kc team-support --role operator --router support
+routerly sso enable corp-kc
+routerly sso list
 ```
 
 ### Keycloak
@@ -38,13 +58,13 @@ Tested against Keycloak 26. In the realm (for example `routerly-test`):
 2. In *Login settings* set **Valid redirect URIs** to the redirect URI copied from Routerly. The client secret is on the **Credentials** tab.
 3. **Groups**: create the groups you want to map (for example `rt-admins`, `rt-support`) and add users to them.
 4. **Clients › routerly › Client scopes › routerly-dedicated › Add mapper › By configuration › Group Membership**: *Name* `groups`, *Token Claim Name* `groups`, **Full group path OFF** (with it ON the group arrives as `/rt-support` and will not match `rt-support`), **Add to ID token ON**.
-5. In Routerly: issuer `https://keycloak.example.com/realms/routerly-test`, the client ID and secret, then **Test connection** (or `routerly sso test`).
+5. In Routerly: type **Keycloak**, server URL `https://keycloak.example.com` and realm `routerly-test`, the client ID and secret, then **Test connection** (or `routerly sso test <id>`).
 
 If a user signs in but is refused with `sso_no_group`, decode the ID token (Keycloak: *Client scopes › Evaluate › Generated ID token*) and check that `groups` is there and spelled like your rule.
 
 ## Group mapping
 
-Rules are ordered. For a user:
+Each system has its own rules. Rules are ordered. For a user:
 
 - the **first** rule whose group the user has gives the **role**;
 - **all** matching rules together give the **routers**; one matching rule with no router means every router;
@@ -58,9 +78,10 @@ Whoever saves the configuration can only map roles whose permissions they hold t
 
 Routerly does not call the provider again after the login, so it cannot see a group change or a disabled user by itself. Instead the session has a limit:
 
-- **Session length** (Settings › Security › Single sign-on, or `routerly sso set --session-max-hours 8`; 1 to 720, default 12). After that many hours from the provider login, `POST /api/auth/refresh` answers `401 sso_reauth_required`, the dashboard goes back to the login page with a message and the CLI asks for `routerly auth login --sso`. The provider then decides again: a user disabled there cannot sign in, a user moved to another group gets the new role and routers.
-- Worst case for a user disabled at the provider: **Session length plus one hour** (the access token already issued). Lower the session length if that is too long for you.
-- Turning single sign-on off also stops the refresh of SSO sessions.
+- **Session duration** of the system (advanced settings of the system, or `routerly sso set <id> --session-max-hours 8`; 1 to 720, default 12). After that many hours from the provider login, `POST /api/auth/refresh` answers `401 sso_reauth_required`, the dashboard goes back to the login page with a message and the CLI asks for `routerly auth login --sso`. The provider then decides again: a user disabled there cannot sign in, a user moved to another group gets the new role and routers.
+- Worst case for a user disabled at the provider: **Session duration plus one hour** (the access token already issued). Lower the session length if that is too long for you.
+- Turning a system off stops the refresh of the sessions of its accounts. Deleting a system **suspends** its accounts (`401 account_suspended`); the id of a deleted system is never reused.
+- The identity fields of a system (issuer, tenant, endpoints) cannot be changed while accounts are linked (`sso_identity_locked`): create a new system instead.
 
 ### Suspended accounts
 
@@ -72,6 +93,20 @@ If an existing SSO account signs in and its groups match no rule (and there is n
 - **Wrong client secret or redirect URI**: the message of the provider's token endpoint (for example `HTTP 401: Invalid client secret`) is shown after the login.
 - **Too many requests**: `start`, `callback` and `exchange` accept 30 requests a minute from one IP (`429 rate_limited`, with `Retry-After`) and at most 10,000 logins in progress (`503 sso_busy`).
 
+## Only SSO
+
+**Settings › Access › Only single sign-on** (or `routerly auth local-login disable`) turns the email and password login off: `POST /api/auth/login` answers `403 local_login_disabled`, local sessions are no longer refreshed, the login page shows only the sign-in buttons and says why. API tokens of the routers are not touched.
+
+It is refused (`422 local_login_unsafe`, with the reason) unless: (a) at least one system is **active and tested** (the connection test passed after its last identity change), and (b) at least one account of such a system, not suspended, has a role with `settings:write` and its system still grants that role. The same check blocks turning off or deleting the last valid system, and a mapping change that would leave no SSO administrator, while Only SSO is on.
+
+**Emergency recovery** (the identity provider is down and nobody can sign in): on the machine where the service runs, as a user who can write the Routerly home (`ROUTERLY_HOME`):
+
+```bash
+routerly auth local-login enable --recovery
+```
+
+It edits `settings.json` directly (with a backup next to it); no login is needed, because the authority is the file system, as for the first setup. It takes effect at once and the service records `auth:local_login_enabled` in the audit log.
+
 ## Limits
 
-OIDC only (no SAML, LDAP). Groups are read from the ID token only (no userinfo call, no nested groups). A user removed at the provider keeps the account until the session limit above; delete it in Users to close it at once. Login attempts in progress and the request counters are kept in memory by the service: a restart during a login asks the user to start again, and the limits are per instance.
+OIDC and OAuth 2.0 only (no SAML, LDAP). Groups are read from the ID token (OIDC types) or the userinfo answer (OAuth 2.0, GitHub), no nested groups. The sign-in with Google, Entra, Okta, Cognito, Azure AD B2C and GitHub is covered by unit tests and a reachability check; the login with a real account of each is verified separately (ROUT-877). A user removed at the provider keeps the account until the session limit above; delete it in Users to close it at once. Login attempts in progress and the request counters are kept in memory by the service: a restart during a login asks the user to start again, and the limits are per instance.

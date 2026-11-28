@@ -1671,46 +1671,8 @@
       "users": "Pengguna",
       "roles": "Peran",
       "audit": "Log audit",
-      "about": "Tentang"
-    },
-    "sso": {
-      "title": "Log masuk tunggal (OIDC)",
-      "intro": "Benarkan orang log masuk menggunakan penyedia identiti anda. Akaun dicipta pada log masuk pertama; peranan dan router datang daripada kumpulan yang dihantar oleh penyedia. Akaun setempat terus berfungsi.",
-      "enabled": "Dayakan log masuk tunggal",
-      "enabledHint": "Menambah butang “Log masuk dengan log masuk tunggal” pada halaman log masuk.",
-      "issuer": "URL issuer",
-      "clientId": "ID klien",
-      "clientSecret": "Rahsia klien",
-      "secretKept": "Disimpan — biarkan kosong untuk mengekalkannya",
-      "secretNone": "Tiada (klien awam, PKCE)",
-      "removeSecret": "Buang rahsia yang disimpan",
-      "redirectUri": "URI ubah hala",
-      "redirectUriHint": "Daftarkan alamat ini pada penyedia identiti sebagai ubah hala yang dibenarkan.",
-      "groupsClaim": "Tuntutan kumpulan",
-      "groupsClaimHint": "Tuntutan token ID yang menyenaraikan kumpulan pengguna.",
-      "defaultRole": "Peranan apabila tiada kumpulan sepadan",
-      "defaultRoleNone": "Tiada — tolak log masuk",
-      "defaultRoleHint": "Dengan peranan ditetapkan, pengguna tanpa kumpulan yang dipetakan mendapatnya pada setiap router.",
-      "mappings": "Pemetaan kumpulan",
-      "mappingsHint": "Peraturan pertama yang sepadan memberikan peranan; semua peraturan yang sepadan bersama-sama memberikan router. Peraturan tanpa router memberikan semua router. Peranan dan router dikemas kini pada setiap log masuk.",
-      "noMappings": "Belum ada peraturan: tiada sesiapa boleh log masuk melainkan peranan lalai ditetapkan.",
-      "group": "Kumpulan penyedia identiti",
-      "role": "Peranan",
-      "allRouters": "Semua router",
-      "addRule": "Tambah peraturan",
-      "removeRule": "Buang peraturan untuk {{group}}",
-      "save": "Simpan",
-      "test": "Uji sambungan",
-      "saved": "Tetapan log masuk tunggal disimpan.",
-      "testOk": "{{issuer}} menjawab dan menerbitkan dokumen penemuan yang sah.",
-      "errors": {
-        "loadFailed": "Tidak dapat memuatkan tetapan log masuk tunggal",
-        "saveFailed": "Tidak dapat menyimpan tetapan log masuk tunggal",
-        "testFailed": "Penyedia identiti tidak dapat dihubungi"
-      },
-      "sessionMaxHours": "Tempoh sesi (jam)",
-      "sessionMaxHoursHint": "Selepas bilangan jam ini daripada log masuk penyedia identiti, pengguna mesti log masuk semula di sana. Perubahan kumpulan dan pembuangan pada penyedia berkuat kuasa pada masa itu (sesi yang sudah dibuka boleh bertahan sehingga satu jam lagi). Dari 1 hingga 720.",
-      "publicUrlWarning": "URI ubah hala menggunakan localhost, tetapi anda tidak berada pada mesin ini. Tetapkan URL awam terlebih dahulu dalam Pengaturan › Umum (CLI: routerly service configure --public-url), kemudian daftarkan URI ubah hala yang ditunjukkan di sini pada penyedia identiti."
+      "about": "Tentang",
+      "access": "Akses"
     }
   },
   "routers": {
@@ -3271,8 +3233,14 @@
         "sso_no_group": "Kumpulan penyedia identiti anda tidak dipetakan kepada sebarang peranan. Minta pentadbir anda memberi anda akses.",
         "sso_disabled": "Log masuk tunggal tidak didayakan.",
         "sso_reauth_required": "Sesi log masuk tunggal anda telah tamat. Log masuk semula dengan penyedia identiti anda.",
-        "account_suspended": "Akaun ini digantung: kumpulan penyedia identitinya tidak lagi sepadan dengan sebarang peranan. Hubungi pentadbir anda."
-      }
+        "account_suspended": "Akaun ini digantung: kumpulan penyedia identitinya tidak lagi sepadan dengan sebarang peranan. Hubungi pentadbir anda.",
+        "sso_failed": "single sign-on gagal.",
+        "sso_domain_not_allowed": "Akaun ini tidak dibenarkan: hanya Google Workspace bagi domain yang dibenarkan boleh log masuk.",
+        "sso_groups_overage": "Anda tergolong dalam terlalu banyak kumpulan untuk dihantar oleh penyedia identiti. Minta pentadbir mengurangkannya.",
+        "local_login_disabled": "Log masuk dengan kata laluan dimatikan: sila log masuk menggunakan single sign-on."
+      },
+      "signInWith": "Log masuk dengan {{name}}",
+      "onlySso": "Log masuk dengan kata laluan dimatikan: sila log masuk menggunakan single sign-on."
     }
   },
   "setup": {
@@ -3747,6 +3715,9 @@
     "ssoBadgeHint": "Dicipta melalui log masuk tunggal: ia tidak boleh log masuk dengan kata laluan.",
     "suspendedBadge": "Digantung",
     "suspendedHint": "Kumpulan penyedia identitinya tidak lagi sepadan dengan sebarang peranan. Ia tidak boleh menggunakan Routerly sehingga ia log masuk semula dengan kumpulan yang dipetakan.",
+    "ssoProviderDeleted": "Sistem log masuk dipadam",
+    "ssoProviderOff": "(mati)",
+    "noEmail": "tiada emel daripada sistem log masuk",
     "actions": {
       "edit": "Edit",
       "delete": "Hapus"
@@ -3766,7 +3737,7 @@
       "loadFailed": "Gagal memuat pengguna",
       "saveFailed": "Gagal menyimpan"
     },
-    "ssoManaged": "Akaun ini diurus oleh log masuk tunggal. E-mel, peranan dan router mengikut kumpulan penyedia identiti pada setiap log masuk; ubah pemetaan kumpulan dalam Pengaturan › Keamanan.",
+    "ssoManaged": "Akaun ini diurus oleh {{name}}. Emel, peranan dan router mengikuti kumpulan penyedia identiti pada setiap log masuk; ubah pemadanan kumpulan di Tetapan › Akses.",
     "suspended": "Akaun ini digantung: log masuk tunggal terakhir ditolak kerana kumpulannya tidak sepadan dengan sebarang peranan. Peranan dan router yang dipaparkan ialah yang terakhir diketahui. Ia berfungsi semula selepas log masuk tunggal berjaya yang seterusnya."
   },
   "roles": {
@@ -4671,6 +4642,191 @@
       "loadFailed": "Gagal memuatkan kumpulan perbelanjaan",
       "saveFailed": "Gagal menyimpan kumpulan perbelanjaan",
       "deleteFailed": "Gagal memadam kumpulan perbelanjaan"
+    }
+  },
+  "access": {
+    "title": "Akses",
+    "intro": "Sistem log masuk (single sign-on) membenarkan orang log masuk menggunakan penyedia identiti anda. Akaun dicipta semasa log masuk pertama; peranan dan router datang dari kumpulan yang dihantar oleh penyedia. Anda boleh mengekalkan beberapa sistem aktif serentak.",
+    "add": "Tambah sistem log masuk",
+    "readOnly": "Baca sahaja: anda perlu kebenaran Tulis Tetapan untuk mengubah ini.",
+    "noPermission": "Anda tidak mempunyai kebenaran untuk melihat sistem log masuk.",
+    "emptyTitle": "Tiada sistem log masuk lagi",
+    "empty": "Tambah satu untuk membolehkan orang log masuk dengan Keycloak, Microsoft Entra ID, Google, GitHub atau mana-mana penyedia OpenID Connect.",
+    "columns": {
+      "name": "Nama",
+      "type": "Jenis",
+      "state": "Keadaan",
+      "accounts": "Akaun",
+      "lastTest": "Ujian terakhir"
+    },
+    "state": {
+      "enabled": "Aktif",
+      "disabled": "Mati"
+    },
+    "test": {
+      "never": "Tidak pernah diuji",
+      "ok": "Lulus",
+      "failed": "Gagal"
+    },
+    "edit": "Sunting",
+    "view": "Lihat",
+    "enable": "Hidupkan",
+    "disable": "Matikan",
+    "delete": "Padam",
+    "close": "Tutup",
+    "save": "Simpan",
+    "saving": "Menyimpan…",
+    "confirmDelete": "Padam sistem log masuk \"{{name}}\"? {{count}} akaun yang berkaitan akan digantung dan tidak lagi boleh log masuk.",
+    "errors": {
+      "loadFailed": "Gagal memuat sistem log masuk.",
+      "saveFailed": "Gagal menyimpan.",
+      "deleteFailed": "Gagal memadam sistem log masuk.",
+      "testFailed": "Ujian tidak dapat dijalankan."
+    },
+    "local": {
+      "title": "Log masuk dengan emel dan kata laluan",
+      "on": "Hidup",
+      "off": "Mati",
+      "toggle": "Hanya single sign-on",
+      "toggleHint": "Matikan log masuk emel dan kata laluan: hanya sistem log masuk di bawah boleh log masuk.",
+      "reason": {
+        "providers": "Belum tersedia: hidupkan satu sistem log masuk dan jalankan ujian sambungannya dahulu.",
+        "accounts": "Belum tersedia: seorang pentadbir (dengan kebenaran Tulis Tetapan) mesti pernah log masuk melalui sistem log masuk aktif dan diuji, supaya masih ada yang boleh menghidupkan semula log masuk kata laluan."
+      },
+      "recovery": "Jika penyedia identiti berhenti berfungsi, hidupkan semula log masuk kata laluan dari mesin yang menjalankan perkhidmatan ini:",
+      "confirm": "Akaun tempatan tidak lagi boleh log masuk menggunakan emel dan kata laluan, hanya melalui: {{systems}}. Jika penyedia identiti gagal anda boleh hidupkan semula log masuk kata laluan dari mesin perkhidmatan dengan \"routerly auth local-login enable --recovery\". Teruskan?",
+      "confirmLabel": "Matikan log masuk kata laluan"
+    },
+    "group": {
+      "cloud": "Identiti awan",
+      "enterprise": "Perusahaan dan dihoskan sendiri",
+      "developer": "Pembangun",
+      "standard": "Protokol piawai"
+    },
+    "ruleKind": {
+      "group": "Kumpulan IdP",
+      "domain": "Domain Google Workspace",
+      "org": "Organisasi atau org/pasukan GitHub"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "Log masuk dengan akaun kerja dari tenant Microsoft Entra ID (Azure AD).",
+        "register": "Di Microsoft Entra admin center: App registrations › New registration, platform Web, dan tampal alamat ini sebagai redirect URI. Buat client secret di Certificates & secrets. Di Token configuration tambahkan claim groups (security groups): peraturan padan berdasarkan object ID kumpulan."
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "Log masuk pelanggan melalui aliran pengguna Azure AD B2C.",
+        "register": "Di tenant B2C anda daftar aplikasi web dengan alamat ini sebagai redirect URI dan buat client secret. B2C tidak menghantar groups secara lalai: tambah atribut tersuai ke user flow dan masukkan nama claimnya di Tetapan Lanjutan; tanpa itu hanya peranan lalai yang digunakan."
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "Log masuk dengan Amazon Cognito user pool.",
+        "register": "Dalam user pool: App integration › App client, dengan authorization code grant dan alamat ini sebagai callback URL. Groups tiba dalam claim cognito:groups."
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "Log masuk dengan akaun Google domain syarikat anda. Akaun Google peribadi sentiasa ditolak.",
+        "register": "Di Google Cloud console: APIs & Services › Credentials › OAuth client ID (Web application), dan tampal alamat ini sebagai authorized redirect URI. Peraturan padan berdasarkan domain Workspace akaun."
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "Log masuk dengan realm daripada pelayan Keycloak anda.",
+        "register": "Dalam realm: Clients › Create client (OpenID Connect), hidupkan Client authentication untuk secret, dan tambah alamat ini ke Valid redirect URIs. Untuk menghantar kumpulan tambah mapper \"Group Membership\" dengan \"Full group path\" dimatikan."
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "Log masuk dengan Okta authorization server.",
+        "register": "Di Okta: Applications › Create App Integration (OIDC, Web application) dengan alamat ini sebagai sign-in redirect URI. Tambah groups claim ke authorization server (tapiskan ikut regex) supaya kumpulan sampai ke token."
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "Log masuk dengan GitHub. Peraturan padan organisasi (\"org\") dan pasukan (\"org/team\"); akaun perlu mempunyai emel utama yang disahkan.",
+        "register": "Di GitHub: Settings › Developer settings › OAuth Apps › New OAuth App, dengan alamat ini sebagai authorization callback URL, dan buat client secret. Organisasi yang mengehadkan app OAuth tidak kelihatan semasa log masuk melainkan mereka meluluskan app ini."
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "Mana-mana penyedia identiti yang menerbitkan dokumen penemuan OpenID Connect.",
+        "register": "Daftarkan client rahsia atau awam di penyedia anda dengan alamat ini sebagai redirect URI. Kumpulan mesti ada dalam ID token (claim \"groups\" secara lalai)."
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "Penyedia yang menggunakan OAuth 2.0 sahaja (tanpa ID token): identiti orang diperoleh melalui userinfo endpoint.",
+        "register": "Daftarkan client di penyedia anda dengan alamat ini sebagai redirect URI, kemudian masukkan endpoint authorization, token dan userinfo serta nama medan dalam jawapan userinfo."
+      }
+    },
+    "field": {
+      "issuer": "Issuer URL",
+      "serverUrl": "Server URL",
+      "realm": "Realm",
+      "domain": "Okta domain",
+      "authServer": "Authorization server",
+      "allowedDomains": "Domain dibenarkan",
+      "tenantId": "Tenant ID",
+      "tenant": "Nama tenant B2C",
+      "policy": "User flow (policy)",
+      "region": "Wilayah AWS",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
+      "idField": "Medan Id",
+      "emailField": "Medan emel",
+      "nameField": "Medan nama",
+      "groupsField": "Medan kumpulan"
+    },
+    "fieldHint": {
+      "tenantId": "GUID tenant, bukan \"common\" atau nama domain.",
+      "allowedDomains": "Dipisahkan koma. Hanya akaun Google Workspace dari domain ini boleh log masuk.",
+      "idField": "Medan dalam jawapan userinfo yang mengenal pasti pengguna; ia tidak berubah.",
+      "groupsField": "Pilihan. Tanpanya hanya peranan lalai digunakan."
+    },
+    "form": {
+      "back": "Kembali ke Akses",
+      "titleNew": "Tambah sistem log masuk",
+      "titleEdit": "Sistem log masuk {{name}}",
+      "pickType": "Jenis penyedia",
+      "pickTypeFirst": "Pilih jenis penyedia terlebih dahulu.",
+      "label": "Nama",
+      "labelHint": "Dipaparkan pada butang log masuk, contohnya \"Sign in with Company SSO\".",
+      "id": "Pengecam",
+      "idHint": "Huruf kecil, digit dan tanda sengkang. Tidak boleh diubah kemudian.",
+      "lockedHint": "Terkunci sementara akaun dipautkan. Untuk menyambung penyedia identiti lain, cipta sistem log masuk baru.",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "Disimpan: kosongkan untuk mengekalkannya",
+      "secretNone": "Tiada (public client, PKCE)",
+      "removeSecret": "Buang secret yang disimpan",
+      "redirectUri": "Redirect URI",
+      "publicUrlWarning": "Alamat ini menggunakan localhost, jadi penyedia akan menghantar orang kembali ke tempat yang salah. Tetapkan URL awam perkhidmatan terlebih dahulu (Tetapan › Umum).",
+      "enabled": "Aktif",
+      "enabledHint": "Menambah butang untuk sistem ini di halaman log masuk.",
+      "test": "Uji sambungan",
+      "testing": "Menguji…",
+      "testOk": "Sambungan OK",
+      "testFailed": "Sambungan gagal",
+      "testHintOidc": "Membaca dokumen penemuan penyedia. Ia tidak mencuba log masuk.",
+      "testHintOauth": "Hanya memeriksa bahawa endpoint penyedia memberi jawapan. Ia tidak mencuba log masuk.",
+      "mappings": "Padanan kumpulan",
+      "mappingsHint": {
+        "group": "Ahli kumpulan IdP mendapat peranan dan router. Peraturan diperiksa mengikut urutan ini: padanan pertama memberikan peranan, semua padanan memberi router.",
+        "domain": "Orang dari domain Google Workspace mendapat peranan dan router. Peraturan diperiksa mengikut urutan ini: padanan pertama memberikan peranan, semua padanan memberi router.",
+        "org": "Ahli organisasi GitHub (\"org\") atau pasukan (\"org/team\") mendapat peranan dan router. Peraturan diperiksa mengikut urutan ini: padanan pertama memberikan peranan, semua padanan memberi router."
+      },
+      "noMappings": "Tiada peraturan lagi.",
+      "addRule": "Tambah peraturan",
+      "removeRule": "Alihkan peraturan untuk {{group}}",
+      "role": "Peranan",
+      "allRouters": "Semua router",
+      "defaultRole": "Peranan lalai",
+      "defaultRoleNone": "Tiada: tolak orang tanpa peraturan yang sepadan",
+      "defaultRoleHint": "Seseorang tanpa peraturan padanan mendapat peranan ini pada setiap router; tanpa ia log masuk ditolak.",
+      "groupsClaim": "Groups claim",
+      "groupsClaimHint": "Claim (atau medan userinfo) yang menyenaraikan kumpulan. Tinggalkan kosong untuk lalai jenis ini.",
+      "scopes": "Skop",
+      "scopesHint": "Dipisahkan ruang. Tinggalkan kosong untuk lalai jenis ini.",
+      "sessionMaxHours": "Tempoh sesi (jam)",
+      "sessionMaxHoursHint": "Berapa lama sesi boleh diperbaharui selepas log masuk penyedia identiti, 1 hingga 720. Selepas itu log masuk baru diperlukan. Lalai 12."
     }
   },
   "apiErrors": {

@@ -1671,46 +1671,8 @@
       "users": "İstifadəçilər",
       "roles": "Rollar",
       "audit": "Audit jurnalı",
-      "about": "Haqqında"
-    },
-    "sso": {
-      "title": "Vahid giriş (OIDC)",
-      "intro": "İnsanlar identifikasiya provayderiniz vasitəsilə daxil ola bilsin. Hesablar ilk girişdə yaradılır; rol və routerlər provayderin göndərdiyi qruplardan götürülür. Yerli hesablar işləməyə davam edir.",
-      "enabled": "Vahid girişi aktiv et",
-      "enabledHint": "Giriş səhifəsinə “Vahid giriş ilə daxil ol” düyməsi əlavə edir.",
-      "issuer": "Emitent URL",
-      "clientId": "Müştəri ID",
-      "clientSecret": "Müştəri sirri",
-      "secretKept": "Saxlanılıb — saxlamaq üçün boş buraxın",
-      "secretNone": "Yoxdur (açıq müştəri, PKCE)",
-      "removeSecret": "Saxlanılmış sirri sil",
-      "redirectUri": "Yönləndirmə URI",
-      "redirectUriHint": "Bu ünvanı identifikasiya provayderində icazə verilən yönləndirmə kimi qeydiyyatdan keçirin.",
-      "groupsClaim": "Qruplar claim-i",
-      "groupsClaimHint": "İstifadəçinin qruplarını sadalayan ID token claim-i.",
-      "defaultRole": "Heç bir qrup uyğun gəlmədikdə rol",
-      "defaultRoleNone": "Yoxdur — girişdən imtina et",
-      "defaultRoleHint": "Rol təyin edildikdə, heç bir qrupu uyğun gəlməyən istifadəçilər onu hər routerdə alır.",
-      "mappings": "Qrup xəritələməsi",
-      "mappingsHint": "İlk uyğun gələn qayda rolu verir; bütün uyğun gələn qaydalar birlikdə routerləri verir. Routeri olmayan qayda bütün routerləri verir. Rol və routerlər hər girişdə yenilənir.",
-      "noMappings": "Hələ qayda yoxdur: standart rol təyin edilməyibsə, heç kim daxil ola bilməz.",
-      "group": "İdentifikasiya provayderi qrupu",
-      "role": "Rol",
-      "allRouters": "Bütün routerlər",
-      "addRule": "Qayda əlavə et",
-      "removeRule": "{{group}} üçün qaydanı sil",
-      "save": "Saxla",
-      "test": "Bağlantını yoxla",
-      "saved": "Vahid giriş parametrləri saxlanıldı.",
-      "testOk": "{{issuer}} cavab verir və etibarlı kəşf sənədi dərc edir.",
-      "errors": {
-        "loadFailed": "Vahid giriş parametrlərini yükləmək mümkün olmadı",
-        "saveFailed": "Vahid giriş parametrlərini saxlamaq mümkün olmadı",
-        "testFailed": "İdentifikasiya provayderinə qoşulmaq mümkün olmadı"
-      },
-      "sessionMaxHours": "Sessiya müddəti (saat)",
-      "sessionMaxHoursHint": "İdentifikasiya provayderində girişdən bu qədər saat keçdikdən sonra insanlar orada yenidən daxil olmalıdır. Provayderdəki qrup dəyişiklikləri və silinmələr o zaman qüvvəyə minir (açıq sessiya bir saata qədər daha davam edə bilər). 1-dən 720-yə qədər.",
-      "publicUrlWarning": "Yönləndirmə URI localhost istifadə edir, lakin siz bu maşında deyilsiniz. Əvvəlcə Parametrlər › Ümumi bölməsində açıq URL təyin edin (CLI: routerly service configure --public-url), sonra burada göstərilən yönləndirmə URI-ni identifikasiya provayderində qeydiyyatdan keçirin."
+      "about": "Haqqında",
+      "access": "Giriş"
     }
   },
   "routers": {
@@ -3271,8 +3233,14 @@
         "sso_no_group": "İdentifikasiya provayderi qruplarınız heç bir rola uyğunlaşdırılmayıb. Administratordan sizə giriş verməsini xahiş edin.",
         "sso_disabled": "Vahid giriş aktiv deyil.",
         "sso_reauth_required": "Vahid giriş sessiyanız başa çatıb. İdentifikasiya provayderinizlə yenidən daxil olun.",
-        "account_suspended": "Bu hesab dayandırılıb: identifikasiya provayderi qrupları artıq heç bir rola uyğun gəlmir. Administratora müraciət edin."
-      }
+        "account_suspended": "Bu hesab dayandırılıb: identifikasiya provayderi qrupları artıq heç bir rola uyğun gəlmir. Administratora müraciət edin.",
+        "sso_failed": "Tək giriş uğursuz oldu.",
+        "sso_domain_not_allowed": "Bu hesab icazəli deyil: yalnız icazə verilmiş domenlərə aid Google Workspace hesabları daxil ola bilər.",
+        "sso_groups_overage": "Siz çox sayda qrupa aitsiniz, identitet təminatçısı onları siyahıya ala bilmir. Administratordan sayını azaltmasını xahiş edin.",
+        "local_login_disabled": "Şifrə ilə giriş söndürülüb: tək girişlə daxil olun."
+      },
+      "signInWith": "{{name}} ilə daxil olun",
+      "onlySso": "Şifrə ilə giriş söndürülüb: tək girişlə daxil olun."
     }
   },
   "setup": {
@@ -3747,6 +3715,9 @@
     "ssoBadgeHint": "Vahid giriş ilə yaradılıb: parolla daxil ola bilməz.",
     "suspendedBadge": "Dayandırılıb",
     "suspendedHint": "İdentifikasiya provayderi qrupları artıq heç bir rola uyğun gəlmir. Uyğunlaşdırılmış qrupla yenidən daxil olana qədər Routerly-dən istifadə edə bilməz.",
+    "ssoProviderDeleted": "Giriş sistemi silindi",
+    "ssoProviderOff": "(söndürüldü)",
+    "noEmail": "giriş sistemindən e-poçt yoxdur",
     "actions": {
       "edit": "Redaktə et",
       "delete": "Sil"
@@ -3766,7 +3737,7 @@
       "loadFailed": "İstifadəçini yükləmək alınmadı",
       "saveFailed": "Saxlamaq alınmadı"
     },
-    "ssoManaged": "Bu hesab vahid giriş ilə idarə olunur. E-poçt, rol və routerlər hər girişdə identifikasiya provayderi qruplarını izləyir; qrup xəritələməsini Parametrlər › Təhlükəsizlik bölməsində dəyişin.",
+    "ssoManaged": "{{name}} tərəfindən idarə olunur. E-poçt, rol və routerlər hər girişdə identitet təminatçısının qruplarına uyğunlaşır; qrup xəritələşməsini Parametrlər › Giriş-də dəyişdirin.",
     "suspended": "Bu hesab dayandırılıb: son vahid giriş qrupları heç bir rola uyğun gəlmədiyi üçün rədd edilib. Göstərilən rol və routerlər sonuncu məlum olanlardır. Növbəti uğurlu vahid girişdən sonra yenidən işləyəcək."
   },
   "roles": {
@@ -4670,6 +4641,191 @@
       "loadFailed": "Xərc qruplarını yükləmək mümkün olmadı",
       "saveFailed": "Xərc qrupunu yadda saxlamaq mümkün olmadı",
       "deleteFailed": "Xərc qrupunu silmək mümkün olmadı"
+    }
+  },
+  "access": {
+    "title": "Giriş",
+    "intro": "Giriş sistemləri (tək giriş) insanlara identitet təminatçınız vasitəsilə daxil olmağa imkan verir. Hesablar ilk daxilolmada yaradılır; rol və routerlər təminatçının göndərdiyi qruplardan alınır. Bir neçə sistemi eyni vaxtda aktiv saxlaya bilərsiniz.",
+    "add": "Giriş sistemi əlavə et",
+    "readOnly": "Yalnız oxu: bunu dəyişmək üçün Parametrlər yazma icazəsi lazımdır.",
+    "noPermission": "Giriş sistemlərini görmək üçün icazəniz yoxdur.",
+    "emptyTitle": "Hələ giriş sistemi yoxdur",
+    "empty": "İnsanların Keycloak, Microsoft Entra ID, Google, GitHub və ya hər hansı OpenID Connect təminatçısı ilə daxil olmaları üçün birini əlavə edin.",
+    "columns": {
+      "name": "Ad",
+      "type": "Növ",
+      "state": "Vəziyyət",
+      "accounts": "Hesablar",
+      "lastTest": "Son yoxlama"
+    },
+    "state": {
+      "enabled": "Aktiv",
+      "disabled": "Söndürüldü"
+    },
+    "test": {
+      "never": "Hələ yoxlanılmayıb",
+      "ok": "Uğurlu",
+      "failed": "Uğursuz"
+    },
+    "edit": "Redaktə et",
+    "view": "Bax",
+    "enable": "Aç",
+    "disable": "Söndür",
+    "delete": "Sil",
+    "close": "Bağla",
+    "save": "Yadda saxla",
+    "saving": "Yadda saxlanılır…",
+    "confirmDelete": "Giriş sistemi \"{{name}}\" silinsin? Onun {{count}} bağlı hesab(lar)ı dayandırılacaq və artıq daxil ola bilməyəcəklər.",
+    "errors": {
+      "loadFailed": "Giriş sistemləri yüklənmədi.",
+      "saveFailed": "Yadda saxlanmadı.",
+      "deleteFailed": "Giriş sistemi silinə bilmədi.",
+      "testFailed": "Yoxlama aparıla bilmədi."
+    },
+    "local": {
+      "title": "E-poçt və şifrə ilə daxil ol",
+      "on": "Açıq",
+      "off": "Söndürüldü",
+      "toggle": "Yalnız tək giriş",
+      "toggleHint": "E-poçt və şifrə ilə girişi söndürün: yalnız aşağıdakı giriş sistemləri daxil ola bilər.",
+      "reason": {
+        "providers": "Hələ mövcud deyil: bir giriş sistemini açın və əvvəlcə onun əlaqə yoxlamasını aparın.",
+        "accounts": "Hələ mövcud deyil: bir administrator (Parametrlər yazma icazəsi olan) aktiv, yoxlanılmış giriş sistemi vasitəsilə daxil olmalıdır ki, şifrə ilə giriş yenidən açıla bilsin."
+      },
+      "recovery": "Əgər identitet təminatçısı işini dayandırsa, xidmətin işlədiyi maşından şifrə ilə girişi yenidən açın:",
+      "confirm": "Local hesablar artıq e-poçt və şifrə ilə daxil ola bilməyəcəklər, yalnız: {{systems}} vasitəsilə. Əgər identitet təminatçısı uğursuz olarsa, xidmət maşınından \"routerly auth local-login enable --recovery\" ilə şifrə ilə girişi yenidən aça bilərsiniz. Davam edilsin?",
+      "confirmLabel": "Şifrə ilə girişi söndür"
+    },
+    "group": {
+      "cloud": "Bulud identiteti",
+      "enterprise": "Korporativ və öz serverdə yerləşdirilmiş",
+      "developer": "İnkişafçılar",
+      "standard": "Standart protokollar"
+    },
+    "ruleKind": {
+      "group": "IdP qrupu",
+      "domain": "Google Workspace domeni",
+      "org": "GitHub təşkilatı və ya org/team"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "Microsoft Entra ID (Azure AD) tenant-ının iş hesabları ilə daxil olun.",
+        "register": "Microsoft Entra admin mərkəzində: App registrations › New registration, platform Web seçin və bu ünvanı redirect URI kimi yapışdırın. Certificates & secrets altında client secret yaradın. Token configuration bölməsində groups claim (security groups) əlavə edin: qaydalar qrup obyekt ID-ləri ilə uyğunlaşır."
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "Müştərilərin Azure AD B2C istifadəçi axını vasitəsilə daxil olması.",
+        "register": "B2C tenant-ınızda bu ünvanı redirect URI kimi istifadə edərək veb tətbiq qeydiyyatdan keçirin və client secret yaradın. B2C öz-özlüyündə qrupları göndərmir: istifadəçi axınına xüsusi atribut əlavə edin və Advanced settings altında onun claim adını daxil edin; olmadan yalnız varsayılan rol tətbiq olunur."
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "Amazon Cognito istifadəçi hovuzu ilə daxil olun.",
+        "register": "User pool-da: App integration › App client, authorization code grant ilə və bu ünvanı callback URL kimi istifadə edin. Qruplar cognito:groups claim-də gəlir."
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "Şirkət domenlərinizə aid Google hesabları ilə daxil olun. Şəxsi Google hesabları həmişə rədd edilir.",
+        "register": "Google Cloud konsolunda: APIs & Services › Credentials › OAuth client ID (Web application), və bu ünvanı authorized redirect URI kimi yapışdırın. Qaydalar hesabın Workspace domeni ilə uyğunlaşır."
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "Keycloak server-inizin bir realm-i ilə daxil olun.",
+        "register": "Realm-də: Clients › Create client (OpenID Connect), Client authentication-i secret üçün aktiv edin və bu ünvanı Valid redirect URIs-ə əlavə edin. Qrupları göndərmək üçün mapper \"Group Membership\" əlavə edin və \"Full group path\" ni söndürün."
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "Okta authorization server vasitəsilə daxil olun.",
+        "register": "Okta-da: Applications › Create App Integration (OIDC, Web application) və bu ünvanı sign-in redirect URI kimi qeyd edin. Authorization server-ə groups claim əlavə edin (regex ilə filtrələyin) ki, qruplar token-ə daxil olsun."
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "GitHub ilə daxil olun. Qaydalar təşkilatlar (\"org\") və komandalar (\"org/team\") ilə uyğunlaşır; hesabın təsdiqlənmiş əsas e-poçtu olmalıdır.",
+        "register": "GitHub-da: Settings › Developer settings › OAuth Apps › New OAuth App, bu ünvanı authorization callback URL kimi daxil edin və client secret yaradın. OAuth tətbiqlərini məhdudlaşdıran təşkilatlar bu tətbiqi təsdiqləmədikcə girişdə görünməyəcək."
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "OpenID Connect discovery sənədi yayımlayan hər hansı bir identitet təminatçısı.",
+        "register": "Təminatçınızda bu ünvanı redirect URI kimi istifadə edərək confidential və ya public client qeydiyyatdan keçirin. Qruplar ID token-də olmalıdır (varsayılan olaraq claim \"groups\")."
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "Sadə OAuth 2.0 (ID token olmadan) danışan təminatçı: şəxs userinfo endpoint-i ilə müəyyən edilir.",
+        "register": "Təminatçınızda bu ünvanı redirect URI kimi istifadə edərək client qeyd edin, sonra onun authorization, token və userinfo endpoint-lərini və userinfo cavabındakı sahə adlarını daxil edin."
+      }
+    },
+    "field": {
+      "issuer": "Issuer URL",
+      "serverUrl": "Server URL",
+      "realm": "Realm",
+      "domain": "Okta domain",
+      "authServer": "Authorization server",
+      "allowedDomains": "İcazə verilən domenlər",
+      "tenantId": "Tenant ID",
+      "tenant": "B2C tenant adı",
+      "policy": "İstifadəçi axını (policy)",
+      "region": "AWS region",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
+      "idField": "Id sahəsi",
+      "emailField": "E-poçt sahəsi",
+      "nameField": "Ad sahəsi",
+      "groupsField": "Groups field"
+    },
+    "fieldHint": {
+      "tenantId": "Tenant-in GUID-i, \"common\" və ya domen adı deyil.",
+      "allowedDomains": "Virgüllə ayrılmışdır. Yalnız bu domenlərin Google Workspace hesabları daxil ola bilər.",
+      "idField": "Userinfo cavabındakı şəxsi müəyyən edən sahə; heç vaxt dəyişmir.",
+      "groupsField": "İstəyə bağlıdır. Olmazsa yalnız varsayılan rol tətbiq olunur."
+    },
+    "form": {
+      "back": "Girişə geri qayıt",
+      "titleNew": "Giriş sistemi əlavə et",
+      "titleEdit": "Giriş sistemi {{name}}",
+      "pickType": "Provayder növü",
+      "pickTypeFirst": "Əvvəlcə provayder növünü seçin.",
+      "label": "Ad",
+      "labelHint": "Giriş düyməsində görünür, məsələn \"Sign in with Company SSO\".",
+      "id": "İdentifikator",
+      "idHint": "Kiçik hərflər, rəqəmlər və tirelər. Sonradan dəyişdirilə bilməz.",
+      "lockedHint": "Hesablar bağlı olduqda kilidlənib. Başqa bir identitet təminatçısını qoşmaq üçün yeni giriş sistemi yaradın.",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "Saxlanılıb: dəyişdirməmək üçün boş buraxın.",
+      "secretNone": "Heç biri (public client, PKCE)",
+      "removeSecret": "Saxlanmış secret-i sil",
+      "redirectUri": "Redirect URI",
+      "publicUrlWarning": "Bu ünvan localhost istifadə edir, buna görə təminatçı insanları yanlış yerə göndərəcək. Əvvəlcə xidmətin public URL-ni təyin edin (Parametrlər › Ümumi).",
+      "enabled": "Aktiv",
+      "enabledHint": "Bu sistem üçün giriş səhifəsinə düymə əlavə edir.",
+      "test": "Bağlantını yoxla",
+      "testing": "Yoxlanılır…",
+      "testOk": "Bağlantı uğurlu",
+      "testFailed": "Bağlantı uğursuz oldu",
+      "testHintOidc": "Təminatçının discovery sənədini oxuyur. Login cəhd etmir.",
+      "testHintOauth": "Yalnız təminatçının endpoint-lərinin cavab verdiyini yoxlayır. Login cəhd etmir.",
+      "mappings": "Qrup xəritələşməsi",
+      "mappingsHint": {
+        "group": "IdP qrupunun üzvləri rol və routerlər əldə edir. Qaydalar bu sırayla yoxlanır: ilk uyğunluq rol verir, bütün uyğunluqlar birlikdə routerləri verir.",
+        "domain": "Google Workspace domenindən olan insanlar rol və routerlər alır. Qaydalar bu sırayla yoxlanır: ilk uyğunluq rol verir, bütün uyğunluqlar birlikdə routerləri verir.",
+        "org": "GitHub təşkilatının (\"org\") və ya komandanın (\"org/team\") üzvləri rol və routerlər alır. Qaydalar bu sırayla yoxlanır: ilk uyğunluq rol verir, bütün uyğunluqlar birlikdə routerləri verir."
+      },
+      "noMappings": "Hələ qayda yoxdur.",
+      "addRule": "Qayda əlavə et",
+      "removeRule": "{{group}} üçün qaydanı sil",
+      "role": "Rol",
+      "allRouters": "Bütün routerlər",
+      "defaultRole": "Varsayılan rol",
+      "defaultRoleNone": "Heç biri: uyğun qaydası olmayanları rədd et",
+      "defaultRoleHint": "Uyğun qaydası olmayan bir şəxs hər routerdə bu rolu alır; olmadan giriş rədd edilir.",
+      "groupsClaim": "Groups claim",
+      "groupsClaimHint": "Qrupları sadalayan claim (və ya userinfo sahəsi). Tipin varsayılanı üçün boş saxlayın.",
+      "scopes": "Scopes",
+      "scopesHint": "Boşluqla ayrılmışdır. Tipin varsayılanı üçün boş saxlayın.",
+      "sessionMaxHours": "Sessiyanın müddəti (saat)",
+      "sessionMaxHoursHint": "Identitet təminatçısının girişindən sonra sessiyanın nə qədər müddət üçün yenilənə biləcəyi, 1-dən 720-yə qədər. Ondan sonra yeni giriş tələb olunur. Varsayılan 12."
     }
   },
   "apiErrors": {

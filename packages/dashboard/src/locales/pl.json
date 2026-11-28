@@ -1671,46 +1671,8 @@
       "users": "Użytkownicy",
       "roles": "Role",
       "audit": "Dziennik audytu",
-      "about": "O programie"
-    },
-    "sso": {
-      "title": "Logowanie jednokrotne (OIDC)",
-      "intro": "Pozwól użytkownikom logować się przez dostawcę tożsamości. Konta są tworzone przy pierwszym logowaniu; rola i routery wynikają z grup przesyłanych przez dostawcę. Konta lokalne nadal działają.",
-      "enabled": "Włącz logowanie jednokrotne",
-      "enabledHint": "Dodaje przycisk „Zaloguj się przez logowanie jednokrotne” na stronie logowania.",
-      "issuer": "URL wystawcy (Issuer)",
-      "clientId": "ID klienta",
-      "clientSecret": "Sekret klienta",
-      "secretKept": "Zapisany — zostaw puste, aby go zachować",
-      "secretNone": "Brak (klient publiczny, PKCE)",
-      "removeSecret": "Usuń zapisany sekret",
-      "redirectUri": "URI przekierowania",
-      "redirectUriHint": "Zarejestruj ten adres u dostawcy tożsamości jako dozwolony adres przekierowania.",
-      "groupsClaim": "Claim grup",
-      "groupsClaimHint": "Claim tokenu ID, który zawiera listę grup użytkownika.",
-      "defaultRole": "Rola, gdy żadna grupa nie pasuje",
-      "defaultRoleNone": "Brak — odrzuć logowanie",
-      "defaultRoleHint": "Gdy rola jest ustawiona, użytkownicy bez zmapowanej grupy otrzymują ją na każdym routerze.",
-      "mappings": "Mapowanie grup",
-      "mappingsHint": "Pierwsza pasująca reguła nadaje rolę; wszystkie pasujące reguły razem nadają routery. Reguła bez routera nadaje wszystkie routery. Rola i routery są aktualizowane przy każdym logowaniu.",
-      "noMappings": "Brak reguł: nikt nie może się zalogować, dopóki nie ustawiono roli domyślnej.",
-      "group": "Grupa dostawcy tożsamości",
-      "role": "Rola",
-      "allRouters": "Wszystkie routery",
-      "addRule": "Dodaj regułę",
-      "removeRule": "Usuń regułę dla {{group}}",
-      "save": "Zapisz",
-      "test": "Testuj połączenie",
-      "saved": "Zapisano ustawienia logowania jednokrotnego.",
-      "testOk": "{{issuer}} odpowiada i publikuje prawidłowy dokument discovery.",
-      "errors": {
-        "loadFailed": "Nie udało się wczytać ustawień logowania jednokrotnego",
-        "saveFailed": "Nie udało się zapisać ustawień logowania jednokrotnego",
-        "testFailed": "Nie udało się połączyć z dostawcą tożsamości"
-      },
-      "sessionMaxHours": "Czas trwania sesji (godziny)",
-      "sessionMaxHoursHint": "Po upływie tylu godzin od zalogowania u dostawcy tożsamości użytkownicy muszą zalogować się tam ponownie. Zmiany grup i usunięcia u dostawcy zaczynają wtedy obowiązywać (już otwarta sesja może potrwać do godziny dłużej). Od 1 do 720.",
-      "publicUrlWarning": "URI przekierowania używa localhost, ale nie jesteś na tym komputerze. Najpierw ustaw publiczny adres URL w Ustawienia › Ogólne (CLI: routerly service configure --public-url), a następnie zarejestruj widoczny tutaj URI przekierowania u dostawcy tożsamości."
+      "about": "O programie",
+      "access": "Dostęp"
     }
   },
   "routers": {
@@ -3271,8 +3233,14 @@
         "sso_no_group": "Grupy twojego dostawcy tożsamości nie są przypisane do żadnej roli. Poproś administratora o nadanie dostępu.",
         "sso_disabled": "Logowanie jednokrotne nie jest włączone.",
         "sso_reauth_required": "Twoja sesja logowania jednokrotnego zakończyła się. Zaloguj się ponownie u swojego dostawcy tożsamości.",
-        "account_suspended": "To konto jest zawieszone: grupy jego dostawcy tożsamości nie pasują już do żadnej roli. Skontaktuj się z administratorem."
-      }
+        "account_suspended": "To konto jest zawieszone: grupy jego dostawcy tożsamości nie pasują już do żadnej roli. Skontaktuj się z administratorem.",
+        "sso_failed": "Logowanie SSO nie powiodło się.",
+        "sso_domain_not_allowed": "To konto nie jest dozwolone: mogą się logować tylko konta Google Workspace z dozwolonych domen.",
+        "sso_groups_overage": "Należysz do zbyt wielu grup, by dostawca mógł je wypisać. Poproś administratora o zmniejszenie ich liczby.",
+        "local_login_disabled": "Logowanie hasłem jest wyłączone: zaloguj się przez SSO."
+      },
+      "signInWith": "Zaloguj się przez {{name}}",
+      "onlySso": "Logowanie hasłem jest wyłączone: zaloguj się przez SSO."
     }
   },
   "setup": {
@@ -3747,6 +3715,9 @@
     "ssoBadgeHint": "Utworzone przez logowanie jednokrotne: nie może logować się hasłem.",
     "suspendedBadge": "Zawieszone",
     "suspendedHint": "Grupy jego dostawcy tożsamości nie pasują już do żadnej roli. Nie może korzystać z Routerly, dopóki nie zaloguje się ponownie z użyciem zmapowanej grupy.",
+    "ssoProviderDeleted": "System logowania usunięty",
+    "ssoProviderOff": "(wył.)",
+    "noEmail": "brak adresu e-mail od systemu logowania",
     "actions": {
       "edit": "Edytuj",
       "delete": "Usuń"
@@ -3766,7 +3737,7 @@
       "loadFailed": "Nie udało się załadować użytkownika",
       "saveFailed": "Nie udało się zapisać"
     },
-    "ssoManaged": "To konto jest zarządzane przez logowanie jednokrotne. E-mail, rola i routery wynikają z grup dostawcy tożsamości przy każdym logowaniu; mapowanie grup zmienisz w Ustawienia › Bezpieczeństwo.",
+    "ssoManaged": "To konto jest zarządzane przez {{name}}. Email, rola i routery są ustalane na podstawie grup dostawcy przy każdym logowaniu; zmień mapowanie grup w Ustawienia › Dostęp.",
     "suspended": "To konto jest zawieszone: ostatnie logowanie jednokrotne zostało odrzucone, ponieważ jego grupy nie pasują do żadnej roli. Wyświetlana rola i routery są ostatnio znanymi. Konto znów zadziała po kolejnym udanym logowaniu jednokrotnym."
   },
   "roles": {
@@ -4671,6 +4642,191 @@
       "loadFailed": "Nie udało się wczytać grup wydatków",
       "saveFailed": "Nie udało się zapisać grupy wydatków",
       "deleteFailed": "Nie udało się usunąć grupy wydatków"
+    }
+  },
+  "access": {
+    "title": "Dostęp",
+    "intro": "Systemy logowania (SSO) pozwalają logować się przy pomocy Twojego dostawcy tożsamości. Konta są tworzone przy pierwszym logowaniu; rola i routery pochodzą z grup przesyłanych przez dostawcę. Możesz mieć jednocześnie aktywnych kilka systemów.",
+    "add": "Dodaj system logowania",
+    "readOnly": "Tylko do odczytu: potrzebujesz uprawnień do zapisu w Ustawieniach, aby zmienić to.",
+    "noPermission": "Nie masz uprawnień do przeglądania systemów logowania.",
+    "emptyTitle": "Brak systemów logowania",
+    "empty": "Dodaj jeden, aby umożliwić logowanie przez Keycloak, Microsoft Entra ID, Google, GitHub lub dowolnego dostawcę OpenID Connect.",
+    "columns": {
+      "name": "Nazwa",
+      "type": "Typ",
+      "state": "Stan",
+      "accounts": "Konta",
+      "lastTest": "Ostatni test"
+    },
+    "state": {
+      "enabled": "Aktywny",
+      "disabled": "Wyłączony"
+    },
+    "test": {
+      "never": "Nigdy nie testowano",
+      "ok": "OK",
+      "failed": "Nieudane"
+    },
+    "edit": "Edytuj",
+    "view": "Pokaż",
+    "enable": "Włącz",
+    "disable": "Wyłącz",
+    "delete": "Usuń",
+    "close": "Zamknij",
+    "save": "Zapisz",
+    "saving": "Zapisywanie…",
+    "confirmDelete": "Usunąć system logowania \"{{name}}\"? Jego {{count}} powiązane konto(a) zostaną zawieszone i nie będą mogły się już logować.",
+    "errors": {
+      "loadFailed": "Nie można załadować systemów logowania.",
+      "saveFailed": "Nie można zapisać.",
+      "deleteFailed": "Nie można usunąć systemu logowania.",
+      "testFailed": "Nie można przeprowadzić testu."
+    },
+    "local": {
+      "title": "Logowanie e-mailem i hasłem",
+      "on": "Włączone",
+      "off": "Wyłączone",
+      "toggle": "Tylko SSO",
+      "toggleHint": "Wyłącza logowanie e-mailem i hasłem: logować się będzie można tylko przez wymienione systemy logowania.",
+      "reason": {
+        "providers": "Jeszcze niedostępne: włącz system logowania i najpierw uruchom jego test połączenia.",
+        "accounts": "Jeszcze niedostępne: administrator (z uprawnieniem zapisu w Ustawieniach) musi się zalogować przez aktywny, przetestowany system logowania, żeby ktoś mógł ponownie włączyć logowanie hasłem."
+      },
+      "recovery": "Jeśli dostawca tożsamości przestanie działać, włącz ponownie logowanie hasłem na maszynie, gdzie działa serwis:",
+      "confirm": "Konta lokalne nie będą już mogły logować się e-mailem i hasłem, jedynie przez: {{systems}}. Jeśli dostawca tożsamości zawiedzie, możesz ponownie włączyć logowanie hasłem na maszynie serwisu poleceniem \"routerly auth local-login enable --recovery\". Kontynuować?",
+      "confirmLabel": "Wyłącz logowanie hasłem"
+    },
+    "group": {
+      "cloud": "Tożsamość w chmurze",
+      "enterprise": "Firmowe i samodzielnie hostowane",
+      "developer": "Deweloperzy",
+      "standard": "Standardowe protokoły"
+    },
+    "ruleKind": {
+      "group": "Grupa IdP",
+      "domain": "Domena Google Workspace",
+      "org": "Organizacja GitHub lub org/team"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "Logowanie za pomocą kont służbowych z dzierżawy Microsoft Entra ID (Azure AD).",
+        "register": "W Microsoft Entra admin center: App registrations › New registration, platform Web, i wklej ten adres jako redirect URI. Utwórz client secret w Certificates & secrets. W Token configuration dodaj claim groups (security groups): reguły dopasowują identyfikatory obiektów grup."
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "Logowanie klientów przez user flow w Azure AD B2C.",
+        "register": "W swoim tenant B2C zarejestruj aplikację webową z tym adresem jako redirect URI i utwórz client secret. B2C samo nie wysyła grup: dodaj w user flow atrybut niestandardowy i wpisz jego nazwę roszczenia w Advanced settings; bez tego stosowana będzie tylko domyślna rola."
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "Logowanie przy użyciu Amazon Cognito user pool.",
+        "register": "W user pool: App integration › App client, z authorization code grant i tym adresem jako callback URL. Grupy przychodzą w cognito:groups claim."
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "Logowanie kontami Google z Twoich domen firmowych. Prywatne konta Google są zawsze odrzucane.",
+        "register": "W Google Cloud Console: APIs & Services › Credentials › OAuth client ID (Web application), wklej ten adres jako authorized redirect URI. Reguły dopasowują domenę Workspace konta."
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "Logowanie przez realm Twojego serwera Keycloak.",
+        "register": "W realm: Clients › Create client (OpenID Connect), Client authentication on for a secret, i dodaj ten adres do Valid redirect URIs. Aby wysyłać grupy dodaj mapper \"Group Membership\" z \"Full group path\" off."
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "Logowanie przez serwer autoryzacji Okta.",
+        "register": "W Okta: Applications › Create App Integration (OIDC, Web application) z tym adresem jako sign-in redirect URI. Dodaj claim groups do authorization server (filtrowanie przez regex), aby grupy trafiły do tokena."
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "Logowanie przez GitHub. Reguły dopasowują organizacje (\"org\") i zespoły (\"org/team\"); konto musi mieć zweryfikowany główny adres e-mail.",
+        "register": "W GitHub: Settings › Developer settings › OAuth Apps › New OAuth App, użyj tego adresu jako authorization callback URL i utwórz client secret. Organizacje, które ograniczają OAuth apps, nie są widoczne przy logowaniu, chyba że zatwierdzą tę aplikację."
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "Dowolny dostawca tożsamości, który publikuje dokument discovery OpenID Connect.",
+        "register": "Zarejestruj u dostawcy klienta confidential lub public z tym adresem jako redirect URI. Grupy muszą być w ID tokenie (claim \"groups\" domyślnie)."
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "Dostawca obsługujący zwykłe OAuth 2.0 (bez ID tokenu): osoba jest identyfikowana przez endpoint userinfo.",
+        "register": "Zarejestruj u dostawcy klienta z tym adresem jako redirect URI, następnie wpisz jego authorization, token i userinfo endpoints oraz nazwy pól w odpowiedzi userinfo."
+      }
+    },
+    "field": {
+      "issuer": "URL wystawcy",
+      "serverUrl": "URL serwera",
+      "realm": "Realm",
+      "domain": "Domena Okta",
+      "authServer": "Serwer autoryzacji",
+      "allowedDomains": "Dozwolone domeny",
+      "tenantId": "Tenant ID",
+      "tenant": "Nazwa tenant B2C",
+      "policy": "User flow (policy)",
+      "region": "Region AWS",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
+      "idField": "Pole Id",
+      "emailField": "Pole e-mail",
+      "nameField": "Pole nazwy",
+      "groupsField": "Pole grup"
+    },
+    "fieldHint": {
+      "tenantId": "GUID dzierżawy, nie \"common\" ani nazwa domeny.",
+      "allowedDomains": "Oddzielone przecinkami. Logować się mogą tylko konta Google Workspace z tych domen.",
+      "idField": "Pole w odpowiedzi userinfo, które identyfikuje osobę; nie zmienia się.",
+      "groupsField": "Opcjonalne. Bez niego stosowana jest tylko rola domyślna."
+    },
+    "form": {
+      "back": "Powrót do Dostępu",
+      "titleNew": "Dodaj system logowania",
+      "titleEdit": "System logowania {{name}}",
+      "pickType": "Typ dostawcy",
+      "pickTypeFirst": "Najpierw wybierz typ dostawcy.",
+      "label": "Nazwa",
+      "labelHint": "Wyświetlana na przycisku logowania, np. \"Sign in with Company SSO\".",
+      "id": "Identyfikator",
+      "idHint": "Małe litery, cyfry i myślniki. Nie można tego później zmienić.",
+      "lockedHint": "Zablokowany, gdy konta są powiązane. Aby podłączyć innego dostawcę, utwórz nowy system logowania.",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "Przechowywany: zostaw puste, aby zachować",
+      "secretNone": "Brak (public client, PKCE)",
+      "removeSecret": "Usuń przechowywany sekret",
+      "redirectUri": "Redirect URI",
+      "publicUrlWarning": "Ten adres używa localhost, więc dostawca odesłałby użytkowników pod niewłaściwy adres. Najpierw ustaw publiczny URL serwisu (Ustawienia › Ogólne).",
+      "enabled": "Aktywny",
+      "enabledHint": "Dodaje przycisk dla tego systemu na stronie logowania.",
+      "test": "Przetestuj połączenie",
+      "testing": "Testowanie…",
+      "testOk": "Połączenie OK",
+      "testFailed": "Połączenie nieudane",
+      "testHintOidc": "Odczytuje dokument discovery dostawcy. Nie próbuje się zalogować.",
+      "testHintOauth": "Sprawdza jedynie, czy endpointy dostawcy odpowiadają. Nie próbuje się zalogować.",
+      "mappings": "Mapowanie grup",
+      "mappingsHint": {
+        "group": "Członkowie grupy IdP otrzymują rolę i routery. Reguły sprawdzane są w tej kolejności: pierwsze dopasowanie ustala rolę, wszystkie dopasowania razem określają routery.",
+        "domain": "Użytkownicy domeny Google Workspace otrzymują rolę i routery. Reguły sprawdzane są w tej kolejności: pierwsze dopasowanie ustala rolę, wszystkie dopasowania razem określają routery.",
+        "org": "Członkowie organizacji GitHub (\"org\") lub zespołu (\"org/team\") otrzymują rolę i routery. Reguły sprawdzane są w tej kolejności: pierwsze dopasowanie ustala rolę, wszystkie dopasowania razem określają routery."
+      },
+      "noMappings": "Brak reguł.",
+      "addRule": "Dodaj regułę",
+      "removeRule": "Usuń regułę dla {{group}}",
+      "role": "Rola",
+      "allRouters": "Wszystkie routery",
+      "defaultRole": "Rola domyślna",
+      "defaultRoleNone": "Brak: odrzuć osoby bez pasującej reguły",
+      "defaultRoleHint": "Osoba bez pasującej reguły otrzyma tę rolę na każdym routerze; bez niej logowanie zostanie odrzucone.",
+      "groupsClaim": "Claim grup",
+      "groupsClaimHint": "Claim (lub pole userinfo), które zawiera listę grup. Zostaw puste, aby użyć domyślnego dla typu.",
+      "scopes": "Zakresy",
+      "scopesHint": "Oddzielone spacjami. Zostaw puste, aby użyć domyślnego dla typu.",
+      "sessionMaxHours": "Czas trwania sesji (godziny)",
+      "sessionMaxHoursHint": "Jak długo sesję można odnawiać po logowaniu u dostawcy tożsamości, od 1 do 720 godzin. Potem wymagane będzie ponowne logowanie. Domyślnie 12."
     }
   },
   "apiErrors": {

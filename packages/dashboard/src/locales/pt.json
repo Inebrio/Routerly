@@ -1671,46 +1671,8 @@
       "users": "Utilizadores",
       "roles": "Funções",
       "audit": "Registo de auditoria",
-      "about": "Sobre"
-    },
-    "sso": {
-      "title": "Início de sessão único (OIDC)",
-      "intro": "Permita que as pessoas iniciem sessão com o seu fornecedor de identidade. As contas são criadas no primeiro início de sessão; a função e os routers vêm dos grupos enviados pelo fornecedor. As contas locais continuam a funcionar.",
-      "enabled": "Ativar o início de sessão único",
-      "enabledHint": "Adiciona um botão “Iniciar sessão com início de sessão único” à página de início de sessão.",
-      "issuer": "URL do emissor (Issuer)",
-      "clientId": "ID do cliente",
-      "clientSecret": "Segredo do cliente",
-      "secretKept": "Guardado — deixe vazio para o manter",
-      "secretNone": "Nenhum (cliente público, PKCE)",
-      "removeSecret": "Remover o segredo guardado",
-      "redirectUri": "URI de redirecionamento",
-      "redirectUriHint": "Registe este endereço no fornecedor de identidade como redirecionamento permitido.",
-      "groupsClaim": "Claim de grupos",
-      "groupsClaimHint": "Claim do token ID que lista os grupos do utilizador.",
-      "defaultRole": "Função quando nenhum grupo corresponde",
-      "defaultRoleNone": "Nenhuma — recusar o início de sessão",
-      "defaultRoleHint": "Com uma função definida, os utilizadores sem grupo mapeado recebem-na em todos os routers.",
-      "mappings": "Mapeamento de grupos",
-      "mappingsHint": "A primeira regra que corresponde atribui a função; todas as regras que correspondem em conjunto atribuem os routers. Uma regra sem router atribui todos os routers. A função e os routers são atualizados em cada início de sessão.",
-      "noMappings": "Ainda sem regras: ninguém pode iniciar sessão a menos que seja definida uma função predefinida.",
-      "group": "Grupo do fornecedor de identidade",
-      "role": "Função",
-      "allRouters": "Todos os routers",
-      "addRule": "Adicionar regra",
-      "removeRule": "Remover a regra de {{group}}",
-      "save": "Guardar",
-      "test": "Testar ligação",
-      "saved": "Definições de início de sessão único guardadas.",
-      "testOk": "{{issuer}} responde e publica um documento de descoberta válido.",
-      "errors": {
-        "loadFailed": "Não foi possível carregar as definições de início de sessão único",
-        "saveFailed": "Não foi possível guardar as definições de início de sessão único",
-        "testFailed": "Não foi possível contactar o fornecedor de identidade"
-      },
-      "sessionMaxHours": "Duração da sessão (horas)",
-      "sessionMaxHoursHint": "Passado este número de horas desde o início de sessão no fornecedor de identidade, as pessoas têm de iniciar sessão novamente aí. As alterações e remoções de grupos no fornecedor produzem efeito nessa altura (a sessão já aberta pode durar até mais uma hora). De 1 a 720.",
-      "publicUrlWarning": "O URI de redirecionamento usa localhost, mas não está nesta máquina. Defina primeiro o URL público em Definições › Geral (CLI: routerly service configure --public-url) e depois registe no fornecedor de identidade o URI de redirecionamento apresentado aqui."
+      "about": "Sobre",
+      "access": "Acesso"
     }
   },
   "routers": {
@@ -3271,8 +3233,14 @@
         "sso_no_group": "Os grupos do seu fornecedor de identidade não estão mapeados para nenhuma função. Peça ao seu administrador para lhe dar acesso.",
         "sso_disabled": "O início de sessão único não está ativado.",
         "sso_reauth_required": "A sua sessão de início de sessão único terminou. Inicie sessão novamente com o seu fornecedor de identidade.",
-        "account_suspended": "Esta conta está suspensa: os grupos do seu fornecedor de identidade já não correspondem a nenhuma função. Contacte o seu administrador."
-      }
+        "account_suspended": "Esta conta está suspensa: os grupos do seu fornecedor de identidade já não correspondem a nenhuma função. Contacte o seu administrador.",
+        "sso_failed": "Autenticação única falhou.",
+        "sso_domain_not_allowed": "Esta conta não tem permissão: só contas Google Workspace dos domínios autorizados podem iniciar sessão.",
+        "sso_groups_overage": "Pertence a demasiados grupos para o fornecedor de identidade os listar. Peça ao administrador para os reduzir.",
+        "local_login_disabled": "O início de sessão por palavra‑passe está desligado: inicie sessão com autenticação única."
+      },
+      "signInWith": "Iniciar sessão com {{name}}",
+      "onlySso": "O início de sessão por palavra‑passe está desligado: inicie sessão com autenticação única."
     }
   },
   "setup": {
@@ -3747,6 +3715,9 @@
     "ssoBadgeHint": "Criada por início de sessão único: não pode iniciar sessão com palavra-passe.",
     "suspendedBadge": "Suspensa",
     "suspendedHint": "Os grupos do seu fornecedor de identidade já não correspondem a nenhuma função. Não pode usar o Routerly até iniciar sessão novamente com um grupo mapeado.",
+    "ssoProviderDeleted": "Sistema de início de sessão eliminado",
+    "ssoProviderOff": "(desligado)",
+    "noEmail": "sem email do sistema de início de sessão",
     "actions": {
       "edit": "Editar",
       "delete": "Remover"
@@ -3766,7 +3737,7 @@
       "loadFailed": "Falha ao carregar utilizador",
       "saveFailed": "Falha ao guardar"
     },
-    "ssoManaged": "Esta conta é gerida por início de sessão único. O e-mail, a função e os routers seguem os grupos do fornecedor de identidade em cada início de sessão; altere o mapeamento de grupos em Definições › Segurança.",
+    "ssoManaged": "Esta conta é gerida por {{name}}. Email, função e routers seguem os grupos do fornecedor de identidade a cada início de sessão; altere o mapeamento de grupos em Definições › Acesso.",
     "suspended": "Esta conta está suspensa: o último início de sessão único foi recusado porque os seus grupos não correspondem a nenhuma função. A função e os routers apresentados são os últimos conhecidos. A conta volta a funcionar após o próximo início de sessão único com êxito."
   },
   "roles": {
@@ -4671,6 +4642,191 @@
       "loadFailed": "Falha ao carregar os grupos de gastos",
       "saveFailed": "Falha ao guardar o grupo de gastos",
       "deleteFailed": "Falha ao eliminar o grupo de gastos"
+    }
+  },
+  "access": {
+    "title": "Acesso",
+    "intro": "Os sistemas de início de sessão (autenticação única) permitem que utilizadores iniciem sessão com o seu fornecedor de identidade. As contas são criadas no primeiro início de sessão; a função e os routers vêm dos grupos que o fornecedor envia. Pode manter vários sistemas ativos em simultâneo.",
+    "add": "Adicionar sistema de início de sessão",
+    "readOnly": "Somente leitura: precisa da permissão de escrita em Definições para alterar isto.",
+    "noPermission": "Não tem permissão para ver os sistemas de início de sessão.",
+    "emptyTitle": "Ainda não existe nenhum sistema de início de sessão",
+    "empty": "Adicione um para permitir iniciar sessão com Keycloak, Microsoft Entra ID, Google, GitHub ou qualquer fornecedor OpenID Connect.",
+    "columns": {
+      "name": "Nome",
+      "type": "Tipo",
+      "state": "Estado",
+      "accounts": "Contas",
+      "lastTest": "Último teste"
+    },
+    "state": {
+      "enabled": "Ativo",
+      "disabled": "Inativo"
+    },
+    "test": {
+      "never": "Nunca testado",
+      "ok": "Sucesso",
+      "failed": "Falhou"
+    },
+    "edit": "Editar",
+    "view": "Ver",
+    "enable": "Ativar",
+    "disable": "Desativar",
+    "delete": "Eliminar",
+    "close": "Fechar",
+    "save": "Guardar",
+    "saving": "A guardar…",
+    "confirmDelete": "Eliminar o sistema de início de sessão \"{{name}}\"? As {{count}} conta(s) associada(s) serão suspensas e já não poderão iniciar sessão.",
+    "errors": {
+      "loadFailed": "Não foi possível carregar os sistemas de início de sessão.",
+      "saveFailed": "Não foi possível guardar.",
+      "deleteFailed": "Não foi possível eliminar o sistema de início de sessão.",
+      "testFailed": "O teste não pôde ser executado."
+    },
+    "local": {
+      "title": "Iniciar sessão com email e palavra‑passe",
+      "on": "Ativado",
+      "off": "Desativado",
+      "toggle": "Apenas autenticação única",
+      "toggleHint": "Desligue o início de sessão por email e palavra‑passe: só os sistemas de início de sessão abaixo poderão iniciar sessão.",
+      "reason": {
+        "providers": "Ainda não disponível: ative um sistema de início de sessão e execute primeiro o seu teste de ligação.",
+        "accounts": "Ainda não disponível: um administrador (com permissão de escrita em Definições) tem de ter iniciado sessão através de um sistema de início de sessão activo e testado, para que alguém possa voltar a ativar o início de sessão por palavra‑passe."
+      },
+      "recovery": "Se o fornecedor de identidade deixar de funcionar, volte a ativar o início de sessão por palavra‑passe a partir da máquina onde o serviço corre:",
+      "confirm": "As contas locais já não poderão iniciar sessão com email e palavra‑passe, apenas através de: {{systems}}. Se o fornecedor de identidade falhar, pode voltar a ativar o início de sessão por palavra‑passe na máquina do serviço com \"routerly auth local-login enable --recovery\". Continuar?",
+      "confirmLabel": "Desativar início de sessão por palavra‑passe"
+    },
+    "group": {
+      "cloud": "Identidade na cloud",
+      "enterprise": "Empresarial e auto‑hospedado",
+      "developer": "Desenvolvedores",
+      "standard": "Protocolos padrão"
+    },
+    "ruleKind": {
+      "group": "Grupo IdP",
+      "domain": "Domínio Google Workspace",
+      "org": "Organização GitHub ou org/team"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "Inicie sessão com contas de trabalho de um tenant Microsoft Entra ID (Azure AD).",
+        "register": "No centro de administração Microsoft Entra: App registrations › New registration, plataforma Web, e cole este endereço como redirect URI. Crie um client secret em Certificates & secrets. Em Token configuration adicione o groups claim (security groups): as regras correspondem aos object IDs dos grupos."
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "Início de sessão de clientes através de um user flow do Azure AD B2C.",
+        "register": "No seu tenant B2C registe uma aplicação web com este endereço como redirect URI e crie um client secret. O B2C não envia grupos por si: adicione um atributo personalizado ao user flow e introduza o nome do claim nas Advanced settings; sem isso, aplica‑se apenas a função por defeito."
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "Inicie sessão com um user pool do Amazon Cognito.",
+        "register": "No user pool: App integration › App client, com authorization code grant e este endereço como callback URL. Os grupos chegam no claim cognito:groups."
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "Inicie sessão com contas Google dos domínios da sua empresa. Contas Google pessoais são sempre recusadas.",
+        "register": "Na consola Google Cloud: APIs & Services › Credentials › OAuth client ID (Web application), e cole este endereço como authorized redirect URI. As regras correspondem ao domínio Workspace da conta."
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "Inicie sessão com um realm do seu servidor Keycloak.",
+        "register": "No realm: Clients › Create client (OpenID Connect), Client authentication ligado para um secret, e adicione este endereço a Valid redirect URIs. Para enviar grupos adicione o mapper \"Group Membership\" com \"Full group path\" off."
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "Inicie sessão com um servidor de autorização Okta.",
+        "register": "No Okta: Applications › Create App Integration (OIDC, Web application) com este endereço como sign-in redirect URI. Adicione um groups claim ao authorization server (filtrar por regex) para que os grupos cheguem ao token."
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "Inicie sessão com GitHub. As regras correspondem a organizações (\"org\") e equipas (\"org/team\"); a conta precisa de um email principal verificado.",
+        "register": "No GitHub: Settings › Developer settings › OAuth Apps › New OAuth App, com este endereço como authorization callback URL, e crie um client secret. Organizações que restringem apps OAuth não são visíveis no início de sessão a menos que aprovem esta app."
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "Qualquer fornecedor de identidade que publique um documento de descoberta OpenID Connect.",
+        "register": "Registe um cliente confidencial ou público no seu fornecedor com este endereço como redirect URI. Os grupos devem estar no ID token (claim \"groups\" por defeito)."
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "Um fornecedor que utiliza OAuth 2.0 simples (sem ID token): a pessoa é identificada pelo endpoint userinfo.",
+        "register": "Registe um cliente no seu fornecedor com este endereço como redirect URI, depois introduza os endpoints authorization, token e userinfo e os nomes dos campos na resposta userinfo."
+      }
+    },
+    "field": {
+      "issuer": "URL do emissor",
+      "serverUrl": "URL do servidor",
+      "realm": "Realm",
+      "domain": "Domínio Okta",
+      "authServer": "Servidor de autorização",
+      "allowedDomains": "Domínios autorizados",
+      "tenantId": "Tenant ID",
+      "tenant": "Nome do tenant B2C",
+      "policy": "User flow (policy)",
+      "region": "Região AWS",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "URL de autorização",
+      "tokenUrl": "URL do token",
+      "userinfoUrl": "URL userinfo",
+      "idField": "Campo Id",
+      "emailField": "Campo email",
+      "nameField": "Campo nome",
+      "groupsField": "Campo de grupos"
+    },
+    "fieldHint": {
+      "tenantId": "O GUID do tenant, não \"common\" ou um nome de domínio.",
+      "allowedDomains": "Separados por vírgula. Só contas Google Workspace destes domínios podem iniciar sessão.",
+      "idField": "Campo da resposta userinfo que identifica a pessoa; nunca muda.",
+      "groupsField": "Opcional. Sem ele, aplica‑se apenas a função por defeito."
+    },
+    "form": {
+      "back": "Voltar para Acesso",
+      "titleNew": "Adicionar sistema de início de sessão",
+      "titleEdit": "Sistema de início de sessão {{name}}",
+      "pickType": "Tipo de fornecedor",
+      "pickTypeFirst": "Escolha primeiro um tipo de fornecedor.",
+      "label": "Nome",
+      "labelHint": "Mostrado no botão de início de sessão, por exemplo \"Sign in with Company SSO\".",
+      "id": "Identificador",
+      "idHint": "Letras minúsculas, dígitos e traços. Não pode ser alterado posteriormente.",
+      "lockedHint": "Bloqueado enquanto existirem contas ligadas. Para ligar um fornecedor de identidade diferente, crie um novo sistema de início de sessão.",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "Armazenado: deixe vazio para manter",
+      "secretNone": "Nenhum (cliente público, PKCE)",
+      "removeSecret": "Remover o secret armazenado",
+      "redirectUri": "Redirect URI",
+      "publicUrlWarning": "Este endereço usa localhost, pelo que o fornecedor devolveria as pessoas para o lugar errado. Defina primeiro a URL pública do serviço (Definições › Geral).",
+      "enabled": "Ativo",
+      "enabledHint": "Adiciona um botão para este sistema na página de início de sessão.",
+      "test": "Testar ligação",
+      "testing": "A testar…",
+      "testOk": "Ligação OK",
+      "testFailed": "Ligação falhou",
+      "testHintOidc": "Lê o documento de discovery do fornecedor. Não tenta efetuar o início de sessão.",
+      "testHintOauth": "Verifica apenas que os endpoints do fornecedor respondem. Não tenta efetuar o início de sessão.",
+      "mappings": "Mapeamento de grupos",
+      "mappingsHint": {
+        "group": "Membros de um grupo IdP recebem uma função e routers. As regras são verificadas nesta ordem: a primeira correspondência atribui a função; todas as correspondências juntas definem os routers.",
+        "domain": "Pessoas de um domínio Google Workspace recebem uma função e routers. As regras são verificadas nesta ordem: a primeira correspondência atribui a função; todas as correspondências juntas definem os routers.",
+        "org": "Membros de uma organização GitHub (\"org\") ou equipa (\"org/team\") recebem uma função e routers. As regras são verificadas nesta ordem: a primeira correspondência atribui a função; todas as correspondências juntas definem os routers."
+      },
+      "noMappings": "Ainda sem regras.",
+      "addRule": "Adicionar regra",
+      "removeRule": "Remover a regra para {{group}}",
+      "role": "Função",
+      "allRouters": "Todos os routers",
+      "defaultRole": "Função por defeito",
+      "defaultRoleNone": "Nenhuma: recusar pessoas sem regra correspondente",
+      "defaultRoleHint": "Uma pessoa sem regra correspondente recebe esta função em todos os routers; sem ela, o início de sessão é recusado.",
+      "groupsClaim": "Claim de grupos",
+      "groupsClaimHint": "Claim (ou campo userinfo) que lista os grupos. Deixe vazio para o padrão do tipo.",
+      "scopes": "Scopes",
+      "scopesHint": "Separados por espaço. Deixe vazio para o padrão do tipo.",
+      "sessionMaxHours": "Duração da sessão (horas)",
+      "sessionMaxHoursHint": "Período durante o qual uma sessão pode ser renovada após o início de sessão com o fornecedor de identidade, 1 a 720. Depois é necessário um novo início de sessão. Padrão 12."
     }
   },
   "apiErrors": {

@@ -1671,46 +1671,8 @@
       "users": "ユーザー",
       "roles": "ロール",
       "audit": "監査ログ",
-      "about": "について"
-    },
-    "sso": {
-      "title": "シングルサインオン (OIDC)",
-      "intro": "ユーザーが ID プロバイダーでサインインできるようにします。アカウントは初回ログイン時に作成され、ロールとルーターはプロバイダーが送信するグループから決まります。ローカルアカウントは引き続き使用できます。",
-      "enabled": "シングルサインオンを有効にする",
-      "enabledHint": "ログインページに“シングルサインオンでサインイン”ボタンを追加します。",
-      "issuer": "発行者 URL",
-      "clientId": "クライアント ID",
-      "clientSecret": "クライアントシークレット",
-      "secretKept": "保存済み — 変更しない場合は空のままにしてください",
-      "secretNone": "なし (パブリッククライアント、PKCE)",
-      "removeSecret": "保存済みのシークレットを削除",
-      "redirectUri": "リダイレクト URI",
-      "redirectUriHint": "このアドレスを許可されたリダイレクトとして ID プロバイダーに登録してください。",
-      "groupsClaim": "グループクレーム",
-      "groupsClaimHint": "ユーザーのグループを列挙する ID トークンのクレームです。",
-      "defaultRole": "一致するグループがない場合のロール",
-      "defaultRoleNone": "なし — ログインを拒否",
-      "defaultRoleHint": "ロールを設定すると、マッピングされたグループがないユーザーには、すべてのルーターでそのロールが付与されます。",
-      "mappings": "グループマッピング",
-      "mappingsHint": "最初に一致したルールがロールを決定し、一致したすべてのルールを合わせてルーターが決まります。ルーターを指定しないルールはすべてのルーターを対象にします。ロールとルーターはログインのたびに更新されます。",
-      "noMappings": "ルールがまだありません。デフォルトのロールを設定しない限り、誰もサインインできません。",
-      "group": "ID プロバイダーのグループ",
-      "role": "ロール",
-      "allRouters": "すべてのルーター",
-      "addRule": "ルールを追加",
-      "removeRule": "{{group}} のルールを削除",
-      "save": "保存",
-      "test": "接続をテスト",
-      "saved": "シングルサインオンの設定を保存しました。",
-      "testOk": "{{issuer}} が応答し、有効なディスカバリードキュメントを公開しています。",
-      "errors": {
-        "loadFailed": "シングルサインオンの設定を読み込めませんでした",
-        "saveFailed": "シングルサインオンの設定を保存できませんでした",
-        "testFailed": "ID プロバイダーに接続できませんでした"
-      },
-      "sessionMaxHours": "セッションの長さ (時間)",
-      "sessionMaxHoursHint": "ID プロバイダーでのログインからこの時間が経過すると、再度そこでサインインする必要があります。プロバイダー側でのグループの変更や削除はそのときに反映されます (すでに開いているセッションは最大 1 時間長く続くことがあります)。1 から 720 まで。",
-      "publicUrlWarning": "リダイレクト URI に localhost が使われていますが、このマシンからアクセスしていません。まず 設定 › 一般 で公開 URL (Public URL) を設定し (CLI: routerly service configure --public-url)、ここに表示されるリダイレクト URI を ID プロバイダーに登録してください。"
+      "about": "について",
+      "access": "アクセス"
     }
   },
   "routers": {
@@ -3271,8 +3233,14 @@
         "sso_no_group": "お使いの ID プロバイダーのグループがどのロールにもマッピングされていません。管理者にアクセス権の付与を依頼してください。",
         "sso_disabled": "シングルサインオンは有効になっていません。",
         "sso_reauth_required": "シングルサインオンのセッションが終了しました。ID プロバイダーで再度サインインしてください。",
-        "account_suspended": "このアカウントは停止中です。ID プロバイダーのグループがどのロールにも一致しなくなりました。管理者にお問い合わせください。"
-      }
+        "account_suspended": "このアカウントは停止中です。ID プロバイダーのグループがどのロールにも一致しなくなりました。管理者にお問い合わせください。",
+        "sso_failed": "シングルサインオンに失敗しました。",
+        "sso_domain_not_allowed": "このアカウントは許可されていません：許可されたドメインの Google Workspace アカウントのみサインインできます。",
+        "sso_groups_overage": "所属グループ数が多すぎて、認証プロバイダが列挙できません。管理者に減らしてもらってください。",
+        "local_login_disabled": "パスワードログインは無効です：シングルサインオンでサインインしてください。"
+      },
+      "signInWith": "{{name}}でサインイン",
+      "onlySso": "パスワードログインは無効です：シングルサインオンでサインインしてください。"
     }
   },
   "setup": {
@@ -3747,6 +3715,9 @@
     "ssoBadgeHint": "シングルサインオンで作成されたため、パスワードではサインインできません。",
     "suspendedBadge": "停止中",
     "suspendedHint": "ID プロバイダーのグループがどのロールにも一致しなくなりました。マッピングされたグループで再度サインインするまで、Routerly を使用できません。",
+    "ssoProviderDeleted": "サインインシステムが削除されました",
+    "ssoProviderOff": "(オフ)",
+    "noEmail": "サインインシステムからメールアドレスが取得されませんでした",
     "actions": {
       "edit": "編集",
       "delete": "削除"
@@ -3766,7 +3737,7 @@
       "loadFailed": "ユーザーの読み込みに失敗しました",
       "saveFailed": "保存に失敗しました"
     },
-    "ssoManaged": "このアカウントはシングルサインオンで管理されています。メールアドレス、ロール、ルーターはログインのたびに ID プロバイダーのグループに従います。グループマッピングは 設定 › セキュリティ で変更してください。",
+    "ssoManaged": "このアカウントは {{name}} によって管理されています。メール、ロール、ルーターはログイン時に認証プロバイダのグループに従います。グループマッピングは設定 › アクセスで変更してください。",
     "suspended": "このアカウントは停止中です。グループがどのロールにも一致しなかったため、前回のシングルサインオンのログインが拒否されました。表示されているロールとルーターは最後に確認された内容です。次回のシングルサインオンのログインが成功すると、再び使用できます。"
   },
   "roles": {
@@ -4671,6 +4642,191 @@
       "loadFailed": "支出グループの読み込みに失敗しました",
       "saveFailed": "支出グループの保存に失敗しました",
       "deleteFailed": "支出グループの削除に失敗しました"
+    }
+  },
+  "access": {
+    "title": "アクセス",
+    "intro": "サインインシステム（シングルサインオン）により、組織の認証プロバイダでログインできます。アカウントは初回ログイン時に作成され、ロールとルーターはプロバイダが送るグループに基づきます。複数のシステムを同時に有効にできます。",
+    "add": "サインインシステムを追加",
+    "readOnly": "読み取り専用：変更するには設定の書き込み権限が必要です。",
+    "noPermission": "サインインシステムを表示する権限がありません。",
+    "emptyTitle": "まだサインインシステムがありません",
+    "empty": "Keycloak、Microsoft Entra ID、Google、GitHub、または任意の OpenID Connect プロバイダでサインインできるように追加してください。",
+    "columns": {
+      "name": "名前",
+      "type": "種類",
+      "state": "状態",
+      "accounts": "アカウント",
+      "lastTest": "最終テスト"
+    },
+    "state": {
+      "enabled": "有効",
+      "disabled": "無効"
+    },
+    "test": {
+      "never": "未テスト",
+      "ok": "成功",
+      "failed": "失敗"
+    },
+    "edit": "編集",
+    "view": "表示",
+    "enable": "有効にする",
+    "disable": "無効にする",
+    "delete": "削除",
+    "close": "閉じる",
+    "save": "保存",
+    "saving": "保存中…",
+    "confirmDelete": "サインインシステム「{{name}}」を削除しますか？紐付くアカウント {{count}} 件は停止され、サインインできなくなります。",
+    "errors": {
+      "loadFailed": "サインインシステムを読み込めませんでした。",
+      "saveFailed": "保存できませんでした。",
+      "deleteFailed": "サインインシステムを削除できませんでした。",
+      "testFailed": "テストを実行できませんでした。"
+    },
+    "local": {
+      "title": "メールとパスワードでサインイン",
+      "on": "オン",
+      "off": "オフ",
+      "toggle": "SSOのみ",
+      "toggleHint": "メールとパスワードでのログインを無効にします：下のサインインシステムのみサインインできます。",
+      "reason": {
+        "providers": "まだ利用できません：サインインシステムを有効にし、接続テストを実行してください。",
+        "accounts": "まだ利用できません：管理者（設定の書き込み権限を持つ者）が有効でテスト済みのサインインシステムでサインインしていなければ、パスワードログインを元に戻せる人がいません。"
+      },
+      "recovery": "認証プロバイダが停止した場合、サービスが動作しているマシンでパスワードログインを再度有効にしてください：",
+      "confirm": "ローカルアカウントは、メールとパスワードでのサインインができなくなり、以下を通じてのみサインインできます：{{systems}}。認証プロバイダが停止した場合は、サービス稼働マシンで \"routerly auth local-login enable --recovery\" を実行してパスワードログインを再度有効にできます。続行しますか？",
+      "confirmLabel": "パスワードログインを無効にする"
+    },
+    "group": {
+      "cloud": "クラウドID",
+      "enterprise": "企業向け / セルフホスト",
+      "developer": "開発者向け",
+      "standard": "標準プロトコル"
+    },
+    "ruleKind": {
+      "group": "IdP グループ",
+      "domain": "Google Workspace ドメイン",
+      "org": "GitHub 組織（org）または org/team"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "Microsoft Entra ID（Azure AD）テナントの業務用アカウントでサインインします。",
+        "register": "Microsoft Entra 管理センターで：App registrations › New registration、Platform を Web にしてこのアドレスを redirect URI として貼り付けます。Certificates & secrets でクライアントシークレットを作成してください。Token configuration で groups クレーム（セキュリティグループ）を追加してください：ルールはグループのオブジェクト ID と照合します。"
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "Azure AD B2C のユーザーフロー経由での顧客サインイン。",
+        "register": "B2C テナントにこのアドレスを redirect URI とする Web アプリケーションを登録し、クライアントシークレットを作成します。B2C は自動でグループを送信しないため、ユーザーフローにカスタム属性を追加し、Advanced settings にそのクレーム名を入力してください。これがないとデフォルトのロールのみが適用されます。"
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "Amazon Cognito ユーザープールでサインインします。",
+        "register": "ユーザープールで：App integration › App client、authorization code grant を有効にしてこのアドレスを callback URL としてください。グループは cognito:groups クレームで届きます。"
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "会社ドメインの Google アカウントでサインインします。個人の Google アカウントは常に拒否されます。",
+        "register": "Google Cloud コンソールで：APIs & Services › Credentials › OAuth client ID (Web application) を作成し、このアドレスを authorized redirect URI として貼り付けます。ルールはアカウントの Workspace ドメインと照合します。"
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "Keycloak サーバの realm でサインインします。",
+        "register": "realm で：Clients › Create client (OpenID Connect)、Client authentication をオンにしてシークレットを設定し、このアドレスを Valid redirect URIs に追加します。グループを送るには mapper \"Group Membership\" を追加し、\"Full group path\" をオフにしてください。"
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "Okta の認可サーバでサインインします。",
+        "register": "Okta で：Applications › Create App Integration (OIDC, Web application) を作成し、このアドレスを sign-in redirect URI としてください。authorization server に groups クレームを追加（正規表現でフィルタ）して、グループをトークンに含めます。"
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "GitHub でサインインします。ルールは組織（\"org\"）とチーム（\"org/team\"）にマッチします；アカウントには検証済みのプライマリメールが必要です。",
+        "register": "GitHub で：Settings › Developer settings › OAuth Apps › New OAuth App を作成し、このアドレスを authorization callback URL として入力し、クライアントシークレットを作成します。OAuth アプリを制限している組織は、このアプリを承認しない限りログイン時に表示されません。"
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "OpenID Connect のディスカバリドキュメントを公開している任意の認証プロバイダ。",
+        "register": "プロバイダに対して、このアドレスを redirect URI とする confidential または public クライアントを登録してください。グループは ID トークン内に含める必要があります（デフォルトのクレームは \"groups\"）。"
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "ID トークンを発行しない純粋な OAuth 2.0 を使うプロバイダ：ユーザー識別は userinfo エンドポイントで行われます。",
+        "register": "プロバイダにこのアドレスを redirect URI としてクライアント登録し、authorization、token、userinfo のエンドポイントおよび userinfo のレスポンス内のフィールド名を入力してください。"
+      }
+    },
+    "field": {
+      "issuer": "Issuer URL",
+      "serverUrl": "サーバー URL",
+      "realm": "Realm",
+      "domain": "Okta ドメイン",
+      "authServer": "認可サーバ",
+      "allowedDomains": "許可ドメイン",
+      "tenantId": "テナント ID",
+      "tenant": "B2C テナント名",
+      "policy": "ユーザーフロー（ポリシー）",
+      "region": "AWS リージョン",
+      "userPoolId": "ユーザープール ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
+      "idField": "ID フィールド",
+      "emailField": "メールフィールド",
+      "nameField": "名前フィールド",
+      "groupsField": "グループフィールド"
+    },
+    "fieldHint": {
+      "tenantId": "テナントの GUID（\"common\" やドメイン名ではありません）。",
+      "allowedDomains": "カンマ区切り。ここで指定したドメインの Google Workspace アカウントのみサインインできます。",
+      "idField": "ユーザー情報（userinfo）の応答内でユーザーを識別するフィールド。変更されることはありません。",
+      "groupsField": "省略可。指定しない場合はデフォルトロールのみが適用されます。"
+    },
+    "form": {
+      "back": "アクセスへ戻る",
+      "titleNew": "サインインシステムを追加",
+      "titleEdit": "サインインシステム {{name}}",
+      "pickType": "プロバイダ種別",
+      "pickTypeFirst": "まずプロバイダ種別を選択してください。",
+      "label": "名前",
+      "labelHint": "ログインボタンに表示されます。例：\"Sign in with Company SSO\"。",
+      "id": "識別子",
+      "idHint": "小文字の英字、数字、ダッシュ。後から変更できません。",
+      "lockedHint": "アカウントが連携している間はロックされています。別の認証プロバイダを接続するには、新しいサインインシステムを作成してください。",
+      "clientId": "クライアント ID",
+      "clientSecret": "クライアントシークレット",
+      "secretKept": "保存済み：維持する場合は空のままにしてください",
+      "secretNone": "なし（パブリッククライアント、PKCE）",
+      "removeSecret": "保存済みシークレットを削除",
+      "redirectUri": "リダイレクト URI",
+      "publicUrlWarning": "このアドレスは localhost を使用しているため、プロバイダがユーザを誤った場所に返します。まずサービスの公開 URL を設定してください（設定 › 一般）。",
+      "enabled": "有効",
+      "enabledHint": "ログインページにこのシステムのボタンを追加します。",
+      "test": "接続テスト",
+      "testing": "テスト中…",
+      "testOk": "接続確認済み",
+      "testFailed": "接続に失敗しました",
+      "testHintOidc": "プロバイダのディスカバリドキュメントを読み込みます。ログインは試行しません。",
+      "testHintOauth": "プロバイダのエンドポイントが応答するかを確認するだけで、ログインは試行しません。",
+      "mappings": "グループマッピング",
+      "mappingsHint": {
+        "group": "IdP グループのメンバーにはロールとルーターが与えられます。ルールは次の順序で評価されます：最初に一致したルールがロールを決定し、一致したすべてのルールの組み合わせがルーターを与えます。",
+        "domain": "Google Workspace ドメインのユーザーにはロールとルーターが与えられます。ルールは次の順序で評価されます：最初に一致したルールがロールを決定し、一致したすべてのルールの組み合わせがルーターを与えます。",
+        "org": "GitHub 組織（\"org\"）またはチーム（\"org/team\"）のメンバーにはロールとルーターが与えられます。ルールは次の順序で評価されます：最初に一致したルールがロールを決定し、一致したすべてのルールの組み合わせがルーターを与えます。"
+      },
+      "noMappings": "まだルールがありません。",
+      "addRule": "ルールを追加",
+      "removeRule": "{{group}} のルールを削除",
+      "role": "ロール",
+      "allRouters": "すべてのルーター",
+      "defaultRole": "デフォルトロール",
+      "defaultRoleNone": "なし：一致するルールがないユーザーは拒否されます",
+      "defaultRoleHint": "一致するルールがないユーザーには、このロールがすべてのルーターに適用されます；設定がない場合はログインが拒否されます。",
+      "groupsClaim": "Groups クレーム",
+      "groupsClaimHint": "グループを列挙するクレーム（または userinfo のフィールド）。空欄にするとタイプのデフォルトが使われます。",
+      "scopes": "スコープ",
+      "scopesHint": "スペース区切り。空欄にするとタイプのデフォルトが使われます。",
+      "sessionMaxHours": "セッション継続時間（時間）",
+      "sessionMaxHoursHint": "認証プロバイダでのログイン後、セッションを更新できる最大時間（1〜720 時間）。これを過ぎると再ログインが必要になります。デフォルトは 12 時間です。"
     }
   },
   "apiErrors": {
