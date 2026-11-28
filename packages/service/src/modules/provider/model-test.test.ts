@@ -3,7 +3,7 @@ import type { EffectiveModel } from '@routerly/shared';
 
 const chat = vi.hoisted(() => vi.fn());
 vi.mock('./registry.js', () => ({ getProviderAdapter: () => ({ chatCompletion: chat }) }));
-vi.mock('../embeddings/dispatch.js', () => ({ getEmbeddingProvider: () => ({ embed: vi.fn() }) }));
+vi.mock('../embeddings/dispatch.js', () => ({ getEmbeddingProvider: () => ({ embed: vi.fn() }), embeddingTypeFor: (p: string) => (p === 'ollama' || p === 'ollama-cloud' ? 'ollama' : 'openai'), }));
 vi.mock('../decision/dispatch.js', () => ({ decide: vi.fn() }));
 
 import { classifyTestError, testModelConfig, PING_MAX_TOKENS } from './model-test.js';
