@@ -461,6 +461,7 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "Prenumerations-OAuth Token",
+        "tokenWhitespace": "Token innehåller mellanslag eller radbrytningar inuti. Klistra in hela token igen, utan dem.",
         "authFilePathLabel": "Autentiseringssökväg",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (standard)",
@@ -3010,6 +3011,7 @@
       },
       "test": {
         "ok": "Fungerar ({{ms}} ms)",
+        "oauthRejected": "OAuth-token för anslutningen {{connection}} är ogiltig eller har gått ut",
         "code": {
           "model_not_offered": "Erbjuds inte av leverantören",
           "not_chat_model": "Inte en Chat-modell: fungerar endast via en annan API",

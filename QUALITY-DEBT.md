@@ -411,3 +411,11 @@ Format: **area — defect — what good looks like — where (file or screen) �
 
 ## Request type labels stay in English in every language (found by ROUT-921)
 - `requestTypeLabel()` (`packages/shared/src/types/usage.ts`: Chat, Text completion, Embedding, Rerank, Image, Audio) is shared code, not an i18n key, so the Usage filter and the call detail show the English words in Italian too. The label is in sentence case since ROUT-921. Good looks like: the labels come from `common.requestTypes.*` in every locale, with the shared function as the English fallback. Where: `packages/shared/src/types/usage.ts`, `packages/dashboard/src/pages/UsagePage.tsx`. Status: open.
+
+## Added by ROUT-935 (OAuth token whitespace, 28/11/2026)
+- **Spaces in stored OAuth tokens**: tokens saved before ROUT-935 with a space or line break inside are not touched (encrypted, not safely rebuildable). The first use answers the 401 naming the connection; the user pastes the token again. No migration.
+- **Test of an OAuth model does not name the connection**: `POST /api/models/test` and the dashboard/CLI test report the provider text of a 401, not the connection's token message. The shared message (`upstreamErrorBodyFor`) is applied on the request lanes only. Fix: `ModelTestResult` carries the connection name on `auth_failed` from an OAuth model.
+- **Routing decision lane keeps the provider text**: `routing/index.ts` builds the 401 of a candidate through `upstreamErrorBody` without the connection name.
+- **API key and cookie fields are not checked for spaces**: only OAuth token inputs are (`oauthTokenWhitespaceBody`). Other providers reject a bad key upstream.
+- **Cloning a model with an encrypted token** creates a connection without a token (existing behavior, out of scope).
+- **`openai-oauth` 401 with an expired token and a failed refresh**: the refresh error is swallowed in `resolveCodexToken` and the upstream 401 is named; a refresh failure that later succeeds is not reported.

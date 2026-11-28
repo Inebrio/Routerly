@@ -461,6 +461,7 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "Subscription OAuth Token",
+        "tokenWhitespace": "May espasyo o line break sa loob ng token. I-paste muli ang buong token nang wala ang mga iyon.",
         "authFilePathLabel": "Path ng auth file",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (default)",
@@ -3010,6 +3011,7 @@
       },
       "test": {
         "ok": "Gumagana ({{ms}} ms)",
+        "oauthRejected": "Hindi valid o expired na ang OAuth token ng koneksyon na {{connection}}",
         "code": {
           "model_not_offered": "Hindi inaalok ng provider",
           "not_chat_model": "Hindi Chat model: gumagana lang ito sa pamamagitan ng ibang API",

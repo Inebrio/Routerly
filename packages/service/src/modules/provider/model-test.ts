@@ -1,5 +1,6 @@
 import { isDecisionModel, isUsableKind, modelKind, type EffectiveModel, type ModelTestCode, type ModelTestResult } from '@routerly/shared';
 import { getProviderAdapter } from './registry.js';
+import { oauthRejectedMessage } from '../../lib/protocol-errors.js';
 import { getEmbeddingProvider } from '../embeddings/dispatch.js';
 import { decide } from '../decision/dispatch.js';
 
@@ -68,9 +69,17 @@ export async function testModelConfig(model: EffectiveModel, log?: { warn: (o: o
     if (isOutputLimitError(err)) return { ok: true, latencyMs: Date.now() - t0, kind };
     const code = classifyTestError(err);
     const raw = err instanceof Error ? err.message : String(err);
+    // A refused OAuth token names its connection (ROUT-935), as on the request lanes.
+    const status = (err as { status?: number })?.status ?? Number(/^(\d{3})\b/.exec(raw)?.[1]);
+    const named = code === 'auth_failed' && status === 401 && model.connectionLabel ? oauthRejectedMessage(model.connectionLabel) : undefined;
     // An unreachable endpoint names itself (ROUT-547): "fetch failed" alone does not say which URL was dialled.
-    const detail = code === 'unreachable' && model.endpoint && !raw.includes(model.endpoint) ? `${raw} (${model.endpoint})` : raw;
+    const detail = named ?? (code === 'unreachable' && model.endpoint && !raw.includes(model.endpoint) ? `${raw} (${model.endpoint})` : raw);
     log?.warn({ modelId: model.id, err: detail }, 'model test failed');
-    return { ok: false, latencyMs: Date.now() - t0, code, kind, ...(modelMissing(err, upstream) ? { missing: true as const } : {}), detail, error: detail };
+    return {
+      ok: false, latencyMs: Date.now() - t0, code, kind,
+      ...(modelMissing(err, upstream) ? { missing: true as const } : {}),
+      ...(named ? { connection: model.connectionLabel } : {}),
+      detail, error: detail,
+    };
   }
 }

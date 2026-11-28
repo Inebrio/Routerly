@@ -525,3 +525,36 @@ describe('ConnectionFormPage — dedicated page, back to the connection (ROUT-83
     await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections/c-new'));
   });
 });
+
+describe('ConnectionFormPage — OAuth token with spaces (ROUT-935)', () => {
+  it('shows the reason under the token field and keeps Save disabled while the token has a space inside', async () => {
+    mockGetDescriptors.mockResolvedValue([makeDescriptor({ id: 'anthropic-oauth', label: 'Anthropic (OAuth)', supportLevel: 'oauth' })]);
+    mockGetConnections.mockResolvedValue([makeConnection({ id: 'c1', providerId: 'anthropic-oauth', label: 'Claude' })]);
+    const user = userEvent.setup();
+    const { container } = renderEdit('c1');
+    await waitFor(() => expect(screen.queryByText('Add connection')).toBeNull());
+
+    const token = container.querySelector('input[name="apiKey"]') as HTMLInputElement;
+    await user.type(token, 'sk-ant-oat01-abc def');
+
+    expect(screen.getByText(/has spaces or line breaks inside/i)).not.toBeNull();
+    expect((screen.getByRole('button', { name: /save/i }) as HTMLButtonElement).disabled).toBe(true);
+    expect(mockUpdateConnection).not.toHaveBeenCalled();
+  });
+
+  it('shows the server message on the token field when the service refuses the token', async () => {
+    mockGetDescriptors.mockResolvedValue([makeDescriptor({ id: 'anthropic-oauth', label: 'Anthropic (OAuth)', supportLevel: 'oauth' })]);
+    mockGetConnections.mockResolvedValue([makeConnection({ id: 'c1', providerId: 'anthropic-oauth', label: 'Claude' })]);
+    mockUpdateConnection.mockRejectedValue(Object.assign(new Error('The OAuth token contains spaces'), {
+      fields: [{ path: 'credentials.apiKey', message: 'The OAuth token contains spaces' }],
+    }));
+    const user = userEvent.setup();
+    const { container } = renderEdit('c1');
+    await waitFor(() => expect(screen.queryByText('Add connection')).toBeNull());
+
+    await user.type(container.querySelector('input[name="apiKey"]') as HTMLInputElement, 'sk-ant-oat01-abc');
+    await user.click(screen.getByRole('button', { name: /save/i }));
+
+    await waitFor(() => expect(screen.getByText('The OAuth token contains spaces')).not.toBeNull());
+  });
+});

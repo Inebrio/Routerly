@@ -461,6 +461,7 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "Token OAuth abonament",
+        "tokenWhitespace": "Tokenul conține spații sau rânduri noi în interior. Lipiți din nou tokenul întreg, fără ele.",
         "authFilePathLabel": "Cale fișier autentificare",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (implicit)",
@@ -3010,6 +3011,7 @@
       },
       "test": {
         "ok": "Funcționează ({{ms}} ms)",
+        "oauthRejected": "Tokenul OAuth al conexiunii {{connection}} este invalid sau a expirat",
         "code": {
           "model_not_offered": "Nu este oferit de furnizor",
           "not_chat_model": "Nu este un model Chat: funcționează doar printr-o altă API",

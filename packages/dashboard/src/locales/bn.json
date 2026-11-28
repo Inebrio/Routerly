@@ -461,6 +461,7 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "সাবস্ক্রিপশন OAuth টোকেন",
+        "tokenWhitespace": "টোকেনের ভেতরে ফাঁকা জায়গা বা লাইন ভাঙন আছে। সেগুলো ছাড়া পুরো টোকেনটি আবার পেস্ট করুন।",
         "authFilePathLabel": "অথ ফাইল পাথ",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (ডিফল্ট)",
@@ -3010,6 +3011,7 @@
       },
       "test": {
         "ok": "কাজ করছে ({{ms}} ms)",
+        "oauthRejected": "সংযোগ {{connection}}-এর OAuth টোকেন অবৈধ বা মেয়াদোত্তীর্ণ",
         "code": {
           "model_not_offered": "প্রোভাইডারের কাছে উপলব্ধ নয়",
           "not_chat_model": "Chat মডেল নয়: এটি কেবল অন্য API-এর মাধ্যমে কাজ করে",

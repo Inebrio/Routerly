@@ -461,6 +461,7 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "Funguo la OAuth ya Usambaji",
+        "tokenWhitespace": "Tokeni ina nafasi au mapumziko ya mstari ndani yake. Bandika tena tokeni nzima bila hizo.",
         "authFilePathLabel": "Njia ya faili ya uthibitishaji",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (kawaida)",
@@ -3010,6 +3011,7 @@
       },
       "test": {
         "ok": "Inafanya kazi ({{ms}} ms)",
+        "oauthRejected": "Tokeni ya OAuth ya muunganisho {{connection}} si sahihi au imeisha muda",
         "code": {
           "model_not_offered": "Haijatolewa na mtoa huduma",
           "not_chat_model": "Sio mfano wa Chat: inafanya kazi tu kupitia API nyingine",
