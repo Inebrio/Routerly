@@ -9,7 +9,7 @@ import { suggestConnectionLabel, isConnectionLabelTaken, routerUsesModel, CATALO
 import { readConfig, writeConfig, updateConfig } from '../config/loader.js';
 import { validationFailedBody } from './schemas.js';
 import { syncConnectionsFromCatalog, instanceFromCatalogEntry, catalogListEntry, upstreamIdsOf } from '../catalog/sync.js';
-import { catalogFetcher } from '../catalog/fetcher.js';
+import { catalogFetcher, isProposable } from '../catalog/fetcher.js';
 import type { ProviderCatalog } from '../catalog/fetcher.js';
 import { PRODUCT_VERSION } from '../../core/version.js';
 import { logAudit } from '../audit/logger.js';
@@ -488,7 +488,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     const connection = (await readConfig('connections')).find(c => c.id === connectionId);
     if (!connection) return { status: 404 as const, body: { error: 'not_found', message: 'Connection not found' } };
     const catalog = await catalogFetcher.get(PRODUCT_VERSION).catch(() => ({}) as ProviderCatalog);
-    const models = (catalog[connection.providerId]?.models ?? []).filter(m => !m.deprecated);
+    const models = (catalog[connection.providerId]?.models ?? []).filter(isProposable);
     if (models.length === 0) {
       return { status: 422 as const, body: { error: 'connection_without_catalog', message: `The catalog has no models for provider "${connection.providerId}"; add the model by hand` } };
     }

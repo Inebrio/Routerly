@@ -2609,7 +2609,8 @@
       "empty": {
         "noMatches": "Không có mô hình nào phù hợp với bộ lọc của bạn.",
         "noneTitle": "Không có mô hình để đề xuất",
-        "noneDesc": "Danh mục không có mô hình nào để đề xuất ở đây. Hãy thêm mô hình thủ công."
+        "noneDesc": "Danh mục không có mô hình nào để đề xuất ở đây. Hãy thêm mô hình thủ công.",
+        "noneProviderDesc": "Danh mục không có mô hình nào cho nhà cung cấp này: hãy thêm mô hình thủ công bằng id của nhà cung cấp"
       },
       "columns": {
         "model": "Mô hình",

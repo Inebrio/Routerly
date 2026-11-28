@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-vi.mock('./fetcher.js', () => ({
+vi.mock('./fetcher.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./fetcher.js')>()),
   catalogFetcher: { get: vi.fn(), getStatus: vi.fn() },
 }));
 vi.mock('../config/loader.js', () => ({

@@ -403,6 +403,8 @@ export interface RepoStatus {
   error: string | null;
   /** Why the last read failed: translated by code in the dashboard, `error` is the English text for logs. */
   errorCauses?: CatalogErrorCause[];
+  /** Proposable models of the last read; absent when disabled or never read. */
+  totalModels?: number;
 }
 export const getCatalogStatus = () => request<RepoStatus[]>('/catalog/status');
 export const createModel = (data: {

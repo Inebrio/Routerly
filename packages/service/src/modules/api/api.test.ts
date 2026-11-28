@@ -82,7 +82,8 @@ vi.mock('../auth/totp.js', () => ({
   generateBackupCodes: vi.fn(() => ({ plain: ['CODE1', 'CODE2'], hashed: ['hash1', 'hash2'] })),
   hashBackupCode: vi.fn((code: string) => `hashed_${code}`),
 }))
-vi.mock('../catalog/fetcher.js', () => ({
+vi.mock('../catalog/fetcher.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../catalog/fetcher.js')>()),
   catalogFetcher: {
     get: vi.fn().mockResolvedValue({
       openai:    { endpoint: 'https://api.openai.com/v1',    models: [{ id: 'gpt-4o',     input: 5,    output: 15,   contextWindow: 128000 }, { id: 'gpt-4o-mini', input: 0.15, output: 0.6, contextWindow: 128000 }] },

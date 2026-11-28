@@ -14,7 +14,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { normalizeCapabilities, type ModelInstance, type ProviderId, type TokenCost } from '@routerly/shared';
-import { catalogFetcher, type ProviderCatalog } from '../modules/catalog/fetcher.js';
+import { catalogFetcher, isProposable, type ProviderCatalog } from '../modules/catalog/fetcher.js';
 import { readConfig, writeConfig } from '../modules/config/loader.js';
 
 const { version: pkgVersion } = JSON.parse(
@@ -72,7 +72,7 @@ export async function importCatalog(opts: {
   let upserted = 0;
 
   for (const entry of providerEntry.models) {
-    if (entry.deprecated === true) continue;
+    if (!isProposable(entry)) continue;
 
     const id = `${opts.connectionId}__${entry.id}`;
     const cost = mapCost(entry);

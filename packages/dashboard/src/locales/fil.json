@@ -2609,7 +2609,8 @@
       "empty": {
         "noMatches": "Walang model na tumutugma sa iyong mga filter.",
         "noneTitle": "Walang modelong maimumungkahi",
-        "noneDesc": "Walang maimumungkahing modelo ang catalog dito. Idagdag nang manu-mano ang modelo."
+        "noneDesc": "Walang maimumungkahing modelo ang catalog dito. Idagdag nang manu-mano ang modelo.",
+        "noneProviderDesc": "Walang modelong nakalista sa katalogo para sa provider na ito: idagdag ang modelo nang manu-mano gamit ang id ng provider"
       },
       "columns": {
         "model": "Model",

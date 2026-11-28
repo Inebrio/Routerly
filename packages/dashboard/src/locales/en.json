@@ -2609,7 +2609,8 @@
       "empty": {
         "noMatches": "No models match your filters.",
         "noneTitle": "No models to offer",
-        "noneDesc": "The catalog has no model to offer here. Add the model by hand."
+        "noneDesc": "The catalog has no model to offer here. Add the model by hand.",
+        "noneProviderDesc": "The catalog lists no models for this provider: add the model by hand with the provider's id"
       },
       "columns": {
         "model": "Model",

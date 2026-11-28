@@ -2609,7 +2609,8 @@
       "empty": {
         "noMatches": "Nincsenek modellek az szűrőkhöz.",
         "noneTitle": "Nincs ajánlható modell",
-        "noneDesc": "A katalógusban nincs itt ajánlható modell. Adja hozzá a modellt kézzel."
+        "noneDesc": "A katalógusban nincs itt ajánlható modell. Adja hozzá a modellt kézzel.",
+        "noneProviderDesc": "A katalógus ehhez a szolgáltatóhoz nem tartalmaz modelleket: add hozzá a modellt kézzel a szolgáltató azonosítójával"
       },
       "columns": {
         "model": "Modell",

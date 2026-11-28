@@ -323,7 +323,7 @@ export function ModelDiscoveryPage() {
           <EmptyState
             icon={<Globe size={36} style={{ color: 'var(--text-muted)', opacity: 0.5 }} />}
             title={t('models.discovery.empty.noneTitle')}
-            description={t('models.discovery.empty.noneDesc')}
+            description={connectionId ? t('models.discovery.empty.noneProviderDesc') : t('models.discovery.empty.noneDesc')}
             actions={connectionId && can('model:write') && <Link to={`/dashboard/models/new?connection=${encodeURIComponent(connectionId)}&from=connection`} className="btn btn-primary">{t('connections.tree.addModel')}</Link>}
           />
         ) : filtered.length === 0 ? (

@@ -2609,7 +2609,8 @@
       "empty": {
         "noMatches": "没有模型与您的过滤器匹配。",
         "noneTitle": "没有可推荐的模型",
-        "noneDesc": "目录中没有可推荐的模型。请手动添加模型。"
+        "noneDesc": "目录中没有可推荐的模型。请手动添加模型。",
+        "noneProviderDesc": "目录中没有该提供商的模型：请用该提供商的 ID 手动添加模型"
       },
       "columns": {
         "model": "模型",

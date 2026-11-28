@@ -2609,7 +2609,8 @@
       "empty": {
         "noMatches": "Niciun model se potrivește cu filtrele tale.",
         "noneTitle": "Niciun model de propus",
-        "noneDesc": "Catalogul nu are aici niciun model de propus. Adaugă modelul manual."
+        "noneDesc": "Catalogul nu are aici niciun model de propus. Adaugă modelul manual.",
+        "noneProviderDesc": "Catalogul nu listează modele pentru acest furnizor: adaugă modelul manual, cu id-ul furnizorului"
       },
       "columns": {
         "model": "Model",

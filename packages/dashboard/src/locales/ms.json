@@ -2609,7 +2609,8 @@
       "empty": {
         "noMatches": "Tidak ada model yang cocok dengan filter anda.",
         "noneTitle": "Tiada model untuk dicadangkan",
-        "noneDesc": "Katalog tiada model untuk dicadangkan di sini. Tambah model secara manual."
+        "noneDesc": "Katalog tiada model untuk dicadangkan di sini. Tambah model secara manual.",
+        "noneProviderDesc": "Katalog tidak menyenaraikan model untuk pembekal ini: tambah model secara manual dengan id pembekal"
       },
       "columns": {
         "model": "Model",

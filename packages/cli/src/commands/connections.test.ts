@@ -595,7 +595,7 @@ describe('connections catalog and import (ROUT-768)', () => {
     vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'import', 'c1', 'x'])).rejects.toThrow('exit');
     expect(out()).toContain('x (not_in_catalog)');
-    expect(out()).not.toContain('not_verified');
+    expect(out()).not.toMatch(/verified/i);
   });
 
   it('import posts the models enabled and prints added and skipped', async () => {

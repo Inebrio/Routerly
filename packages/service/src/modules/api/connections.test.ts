@@ -1352,7 +1352,7 @@ describe('catalog per connection: GET /api/connections/:id/catalog, POST /api/co
   it('answers no verified-wording field on the catalog or the import (ROUT-938)', async () => {
     setup([])
     const listed = (await call('GET', '/api/connections/c1/catalog')).body
-    expect(listed).not.toMatch(/"verified|notVerified|not_verified|verifiedAt/)
+    expect(JSON.stringify(listed)).not.toMatch(/verified/i)
   })
 
   it('enabled:false creates them disabled; importing again adds nothing (idempotent)', async () => {

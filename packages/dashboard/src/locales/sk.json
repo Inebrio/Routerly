@@ -2609,7 +2609,8 @@
       "empty": {
         "noMatches": "Žiadne modely sa zhodujú s vašimi filtrami.",
         "noneTitle": "Žiadne modely na ponuku",
-        "noneDesc": "Katalóg tu nemá žiadny model na ponuku. Pridajte model ručne."
+        "noneDesc": "Katalóg tu nemá žiadny model na ponuku. Pridajte model ručne.",
+        "noneProviderDesc": "Katalóg pre tohto poskytovateľa neobsahuje žiadne modely: pridajte model ručne s ID poskytovateľa"
       },
       "columns": {
         "model": "Model",

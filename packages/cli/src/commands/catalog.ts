@@ -12,6 +12,14 @@ interface RepoStatus {
   updatedAt: string | null;
   lastChecked: string | null;
   error: string | null;
+  /** Proposable models of the last read; absent when the repository is disabled or never read. */
+  totalModels?: number;
+}
+
+/** "N models" (1 model at the singular), or nothing when the repository has no count. */
+function modelCount(s: RepoStatus): string {
+  if (s.totalModels === undefined) return '';
+  return `  ${s.totalModels} ${s.totalModels === 1 ? 'model' : 'models'}`;
 }
 
 async function getRepos(): Promise<ProviderRepo[]> {
@@ -240,7 +248,7 @@ export function makeCatalogCommand(): Command {
         console.log(chalk.green('Catalog cache refreshed.'));
         for (const s of Array.isArray(status) ? status : []) {
           const state = s.error ? chalk.red(`error: ${s.error}`) : s.enabled === false ? chalk.gray('disabled') : chalk.green('ok');
-          console.log(`  ${s.url}  ${state}`);
+          console.log(`  ${s.url}  ${state}${modelCount(s)}`);
         }
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
@@ -257,7 +265,7 @@ export function makeCatalogCommand(): Command {
         if (opts.json) { console.log(JSON.stringify(status, null, 2)); return; }
         for (const s of Array.isArray(status) ? status : []) {
           const state = s.error ? chalk.red(`error: ${s.error}`) : s.enabled === false ? chalk.gray('disabled') : chalk.green('ok');
-          console.log(`${s.url}  ${state}  checked ${s.lastChecked ?? '—'}`);
+          console.log(`${s.url}  ${state}${modelCount(s)}  checked ${s.lastChecked ?? '—'}`);
         }
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));

@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { ModelInstance, ProviderConnection } from '@routerly/shared';
 
-vi.mock('../modules/catalog/fetcher.js', () => ({
+vi.mock('../modules/catalog/fetcher.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../modules/catalog/fetcher.js')>()),
   catalogFetcher: { get: vi.fn() },
 }));
 vi.mock('../modules/config/loader.js', () => ({

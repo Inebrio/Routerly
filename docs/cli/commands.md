@@ -100,7 +100,7 @@ Reorder repositories. Order is priority: the first repository is checked first. 
 routerly catalog refresh [--json]
 ```
 
-Invalidate the in-memory catalog cache and fetch all enabled repositories immediately, then print one line per repository with its state (`ok`, `disabled` or `error: <cause>`). `--json` prints the status array returned by `POST /api/catalog/refresh` (`url`, `enabled`, `resolvedFile`, `updatedAt`, `lastChecked` and `error`). Useful after adding a new repo or when you know the catalog has been updated.
+Invalidate the in-memory catalog cache and fetch all enabled repositories immediately, then print one line per repository with its state (`ok`, `disabled` or `error: <cause>`) and its model count (`N models`, `1 model` for one). `--json` prints the status array returned by `POST /api/catalog/refresh` (`url`, `enabled`, `resolvedFile`, `updatedAt`, `lastChecked`, `error` and `totalModels`). Useful after adding a new repo or when you know the catalog has been updated.
 
 ### `routerly catalog status`
 
@@ -108,7 +108,7 @@ Invalidate the in-memory catalog cache and fetch all enabled repositories immedi
 routerly catalog status [--json]
 ```
 
-Print one line per repository: URL, state and last check. `--json` prints the array returned by `GET /api/catalog/status`.
+Print one line per repository: URL, state, model count (`N models`, omitted for a disabled or never read repository) and last check. `--json` prints the array returned by `GET /api/catalog/status`.
 
 ---
 

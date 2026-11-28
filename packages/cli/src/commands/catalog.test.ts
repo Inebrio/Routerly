@@ -262,6 +262,23 @@ describe('catalog refresh', () => {
     expect(vi.mocked(console.log).mock.calls.flat().join('\n')).not.toMatch(/verified/i);
   });
 
+  it('status shows "N models" of a read repository, singular for one (ROUT-953)', async () => {
+    mockApi.mockResolvedValueOnce([
+      { ...status[0], totalModels: 12 },
+      { ...status[0], url: 'https://c.example/', totalModels: 1 },
+    ]);
+    await makeCatalogCommand().parseAsync(['node', 'routerly', 'status']);
+    expect(console.log).toHaveBeenCalledWith(expect.stringMatching(/a\.example\/  ok  12 models  checked/));
+    expect(console.log).toHaveBeenCalledWith(expect.stringMatching(/c\.example\/  ok  1 model  checked/));
+  });
+
+  it('refresh shows "N models" too, and nothing when the repository has no count (ROUT-953)', async () => {
+    mockApi.mockResolvedValueOnce([{ ...status[0], totalModels: 3 }, { ...status[1], error: 'HTTP 404' }]);
+    await makeCatalogCommand().parseAsync(['node', 'routerly', 'refresh']);
+    expect(console.log).toHaveBeenCalledWith(expect.stringMatching(/a\.example\/  ok  3 models$/));
+    expect(console.log).toHaveBeenCalledWith(expect.stringMatching(/b\.example\/  error: HTTP 404$/));
+  });
+
   it('exits 1 on API error', async () => {
     mockApi.mockRejectedValueOnce(new Error('Connection refused'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });

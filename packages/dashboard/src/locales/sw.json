@@ -2609,7 +2609,8 @@
       "empty": {
         "noMatches": "Hakuna modeli inayolingana na vyombo vyako.",
         "noneTitle": "Hakuna modeli za kupendekeza",
-        "noneDesc": "Katalogi haina modeli ya kupendekeza hapa. Ongeza modeli kwa mkono."
+        "noneDesc": "Katalogi haina modeli ya kupendekeza hapa. Ongeza modeli kwa mkono.",
+        "noneProviderDesc": "Katalogi haina modeli zozote kwa mtoa huduma huyu: ongeza modeli kwa mkono ukitumia id ya mtoa huduma"
       },
       "columns": {
         "model": "Modeli",

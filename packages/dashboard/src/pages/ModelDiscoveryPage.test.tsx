@@ -807,6 +807,13 @@ describe('ModelDiscoveryPage — import into a connection', () => {
     expect(screen.queryByText('No models match your filters.')).toBeNull();
   });
 
+  it('connection mode with no catalog models: the empty state says the catalog lists none for this provider (ROUT-953)', async () => {
+    mockConnCatalog.mockRejectedValue(Object.assign(new Error('x'), { status: 422, code: 'connection_without_catalog' }));
+    renderImport();
+    expect(await screen.findByText("The catalog lists no models for this provider: add the model by hand with the provider's id")).toBeTruthy();
+    expect(screen.queryByText('The catalog has no model to offer here. Add the model by hand.')).toBeNull();
+  });
+
   it('"Enable right away" off imports the models disabled', async () => {
     imp().mockResolvedValue({ added: ['Main/a'], skipped: [] });
     const user = userEvent.setup();

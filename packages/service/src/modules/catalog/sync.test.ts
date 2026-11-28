@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { ModelConfig } from '@routerly/shared';
 
-vi.mock('./fetcher.js', () => ({
+vi.mock('./fetcher.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./fetcher.js')>()),
   catalogFetcher: { get: vi.fn(), getStatus: vi.fn() },
 }));
 vi.mock('../config/loader.js', () => {
@@ -588,7 +589,7 @@ describe('syncConnectionsFromCatalog', () => {
       ] } });
       const summary = await syncConnectionsFromCatalog('0.6.0');
       expect(summary.added).toEqual(['openai/ghost']);
-      expect(summary).not.toHaveProperty('notVerified');
+      expect(JSON.stringify(summary)).not.toMatch(/verified/i);
       expect(state.instances.find(i => i.id === 'openai/ghost')).toMatchObject({ enabled: false, isNew: true });
       expect(state.connections[0].catalogSeen).toEqual(['ghost']);
     });

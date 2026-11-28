@@ -2609,7 +2609,8 @@
       "empty": {
         "noMatches": "Ingen modeller samsvarer med filtrene dine.",
         "noneTitle": "Ingen modeller å foreslå",
-        "noneDesc": "Katalogen har ingen modell å foreslå her. Legg til modellen manuelt."
+        "noneDesc": "Katalogen har ingen modell å foreslå her. Legg til modellen manuelt.",
+        "noneProviderDesc": "Katalogen har ingen modeller for denne leverandøren: legg til modellen for hånd med leverandørens id"
       },
       "columns": {
         "model": "Modell",
