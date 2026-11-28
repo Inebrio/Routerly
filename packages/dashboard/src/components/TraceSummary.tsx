@@ -10,6 +10,7 @@
  */
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { localizeRuleText } from './TraceEntryRenderer';
 import { AlertTriangle, CheckCircle2, ChevronRight, Minimize2, Route, ShieldAlert, ShieldCheck, Sparkles, XCircle } from 'lucide-react';
 import type { TraceEntry } from '../api';
 import { formatCost, formatDuration, formatTokens, formatTokensPerSec } from '../utils/traceUtils';
@@ -185,7 +186,7 @@ export function TraceSummary({ trace, turn, collapsible = false, defaultOpen = t
                   ['triggered', String(num(guardrails.triggered) ?? 0)],
                   ['skipped', String(num(guardrails.skipped) ?? 0)],
                   ...((num(guardrails.injected) ?? 0) > 0 ? [['injected', String(guardrails.injected)] as [string, string]] : []),
-                  ...(guardrails.blockedBy ? [['blocked by', String(guardrails.blockedBy)] as [string, string]] : []),
+                  ...(guardrails.blockedBy ? [['blocked by', localizeRuleText(t, String(guardrails.blockedBy))] as [string, string]] : []),
                 ]}
               />
             )}

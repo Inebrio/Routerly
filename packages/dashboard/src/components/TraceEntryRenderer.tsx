@@ -25,9 +25,13 @@ function ruleHeading(t: TFunction, rule: string): string {
   return cut === -1 ? ruleTypeName(t, type) : `${ruleTypeName(t, type)} · ${rule.slice(cut + 1)}`;
 }
 
-/** Diagnostic text such as «regex:a+; topic:score=0.90»: only the type at the start of each part is named. */
-function localizeRuleText(t: TFunction, text: string): string {
-  return text.replace(/(^|; )(regex|semantic|topic|moderation):/g, (_m, lead: string, type: string) => `${lead}${ruleTypeName(t, type)}: `);
+/**
+ * Rule text such as «regex:a+; topic:score=0.90» (trace `reason`, usage `blockedBy` / `guardrailTriggered`):
+ * only the type at the start of each part is named. Every screen that shows a rule goes through here.
+ */
+export function localizeRuleText(t: TFunction, text: string): string {
+  return text.replace(/(^|; )(regex|semantic|topic|moderation|injection):/g, (_m, lead: string, type: string) =>
+    `${lead}${type === 'injection' ? t('common.trace.promptInjection') : ruleTypeName(t, type)}: `);
 }
 
 /** The side a rule covers (Request, Response, both), with the Security tab's words. Empty for an unknown target. */
@@ -36,7 +40,7 @@ function ruleSide(t: TFunction, target: unknown): string {
 }
 
 /** The name of a PII entity type; an entity from a custom pattern keeps its id. */
-function piiEntityName(t: TFunction, entity: string): string {
+export function piiEntityName(t: TFunction, entity: string): string {
   return t(`common.securityRules.piiEntity.${entity}`, { defaultValue: entity });
 }
 
