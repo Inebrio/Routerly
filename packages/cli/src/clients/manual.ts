@@ -1,7 +1,7 @@
 /**
  * Documented-only client integrations.
  *
- * Seven registry entries have no writer and never will:
+ * Six registry entries have no writer and never will:
  *
  * - `cursor`, `generic-openai`, `generic-anthropic`: nothing on disk to edit.
  *   Cursor's base URL override lives in its own settings UI, the two generic
@@ -39,7 +39,6 @@ import { getCurrentAccount, requireAccount } from '../store.js';
 /** Registry ids configured by hand, in registry order. */
 export const MANUAL_CLIENT_IDS = [
   'claude-desktop',
-  'chatgpt-desktop',
   'openclaw',
   'cursor',
   'zed',

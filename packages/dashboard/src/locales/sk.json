@@ -498,6 +498,7 @@
         "claudeCode": "Spustite raz, kdekoľvek. Claude Code ukladá server v <code>~/.claude.json</code>.",
         "claudeDesktop": "Umiestnite to do <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (na Windows <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), potom aplikáciu reštartujte. Spúšťa CLI, takže <code>routerly</code> musí byť na vašej PATH.",
         "codex": "Umiestnite to do <code>~/.codex/config.toml</code>. Codex čita token z prostredia, takže ho exportujte v shell, kde spúšťate Codex.",
+        "chatgptDesktop": "Otvorte <code>~/.codex/config.toml</code> (alebo <code>$CODEX_HOME/config.toml</code>, ak je premenná nastavená), vložte tento blok na koniec súboru a reštartujte ChatGPT Desktop. Aplikácia tento súbor číta v režime Codex; režim chatu nie je pokrytý.",
         "opencode": "Umiestnite to do <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Spustite raz. OpenClaw sa predvolene používa transport sse, ktorý Routerly neponúka, takže je explicitne nastavený transport.",
         "cursor": "Umiestnite to do <code>~/.cursor/mcp.json</code>, alebo do <code>.cursor/mcp.json</code>, aby ste ho vymedrili na jeden projekt.",

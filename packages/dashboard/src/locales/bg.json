@@ -498,6 +498,7 @@
         "claudeCode": "Изпълнете това веднъж, навсякъде. Claude Code съхранява сървъра в <code>~/.claude.json</code>.",
         "claudeDesktop": "Поставете това в <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (на Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), след което рестартирайте приложението. То стартира CLI, така че <code>routerly</code> трябва да е в PATH.",
         "codex": "Поставете това в <code>~/.codex/config.toml</code>. Codex чете токена от средата, така че го експортирайте в шела, от който стартирате Codex.",
+        "chatgptDesktop": "Отворете <code>~/.codex/config.toml</code> (или <code>$CODEX_HOME/config.toml</code>, ако е зададена тази променлива), поставете този блок в края на файла и рестартирайте ChatGPT Desktop. Приложението чете този файл в режим Codex; режимът за чат не е обхванат.",
         "opencode": "Поставете това в <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Изпълнете това веднъж. OpenClaw по подразбиране използва sse транспорта, който Routerly не обслужва, така че транспортът е зададен изрично.",
         "cursor": "Поставете това в <code>~/.cursor/mcp.json</code>, или в <code>.cursor/mcp.json</code>, за да го ограничите до един проект.",

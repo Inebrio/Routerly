@@ -497,7 +497,7 @@
       "hints": {
         "claudeCode": "Eseguilo una volta, da qualsiasi posizione. Claude Code salva il server in <code>~/.claude.json</code>.",
         "claudeDesktop": "Incolla questo in <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (su Windows <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) e riavvia l'app. Avvia la CLI, quindi <code>routerly</code> deve essere nel PATH.",
-        "chatgptDesktop": "In ChatGPT apri <code>Impostazioni → Connettori</code> (modalità sviluppatore) e aggiungi un connettore personalizzato con questo URL e header. Il cloud OpenAI deve raggiungere l'URL, quindi serve HTTPS pubblico. ChatGPT riceve solo gli strumenti di Routerly, non l'inferenza: per quella usa l'app Codex.",
+        "chatgptDesktop": "Apri <code>~/.codex/config.toml</code> (oppure <code>$CODEX_HOME/config.toml</code> se la variabile è impostata), incolla questo blocco in fondo al file e riavvia ChatGPT Desktop. L'app legge questo file nella modalità Codex; la modalità chat non è coperta.",
         "codex": "Incolla questo in <code>~/.codex/config.toml</code>. Codex legge il token dall'ambiente, quindi esportalo nella shell da cui avvii Codex.",
         "opencode": "Incolla questo in <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Eseguilo una volta. OpenClaw usa di default il trasporto sse, che Routerly non fornisce, quindi il trasporto viene impostato esplicitamente.",

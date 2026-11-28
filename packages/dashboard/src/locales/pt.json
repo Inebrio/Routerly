@@ -498,6 +498,7 @@
         "claudeCode": "Execute isto uma vez, em qualquer lugar. Claude Code armazena o servidor em <code>~/.claude.json</code>.",
         "claudeDesktop": "Coloque isto em <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (no Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), depois reinicie a aplicação. Ele gera o CLI, por isso <code>routerly</code> deve estar no seu PATH.",
         "codex": "Coloque isto em <code>~/.codex/config.toml</code>. Codex lê o token do ambiente, portanto exporte-o na shell onde inicia Codex.",
+        "chatgptDesktop": "Abra <code>~/.codex/config.toml</code> (ou <code>$CODEX_HOME/config.toml</code>, se a variável estiver definida), cole este bloco no fim do ficheiro e reinicie o ChatGPT Desktop. A aplicação lê este ficheiro no modo Codex; o modo de chat não está coberto.",
         "opencode": "Coloque isto em <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Execute isto uma vez. OpenClaw predefiniu para o transporte sse, que Routerly não serve, portanto o transporte é definido explicitamente.",
         "cursor": "Coloque isto em <code>~/.cursor/mcp.json</code>, ou em <code>.cursor/mcp.json</code> para limitar ao projeto.",

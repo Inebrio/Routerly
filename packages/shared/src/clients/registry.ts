@@ -61,14 +61,14 @@ export const CLIENT_REGISTRY: readonly ClientMeta[] = [
   {
     id: 'chatgpt-desktop',
     label: 'ChatGPT Desktop',
-    supportState: 'documented',
+    supportState: 'auto-configurable',
     wireFormat: 'openai',
     docSlug: 'integrations/clients/chatgpt-desktop',
-    configKind: 'ui',
-    configPathHint: 'ChatGPT Settings > Connectors, no file',
-    // Chat talks to OpenAI's own backend with no base-URL override: MCP
-    // connectors are the only surface. The Codex app is the `codex` entry.
-    modes: ['mcp'],
+    configKind: 'toml',
+    configPathHint: '~/.codex/config.toml',
+    // The app's Codex mode reads the same config.toml as the Codex CLI. Its
+    // chat mode is not documented as routable, so it is not listed.
+    modes: ['llm', 'mcp'],
   },
   {
     id: 'opencode',
@@ -199,15 +199,8 @@ export function buildSnippet(meta: ClientMeta, baseUrl: string, token: string): 
         '4. Apply and restart the app, then pick a model from the picker.',
       ].join('\n');
     }
+    case 'codex':
     case 'chatgpt-desktop': {
-      return [
-        'ChatGPT Desktop chat always talks to OpenAI and has no base URL override,',
-        'so it cannot send its chat traffic through Routerly.',
-        'For inference from the desktop use the Codex app (the Codex entry, same',
-        'config.toml as the CLI). ChatGPT itself can only use Routerly tools over MCP.',
-      ].join('\n');
-    }
-    case 'codex': {
       return [
         'model_provider = "routerly"',
         '',
@@ -354,12 +347,12 @@ export function buildMcpSnippet(meta: ClientMeta, baseUrl: string, mcpToken: str
       );
     }
     case 'chatgpt-desktop': {
-      // Connectors are added in the UI (Settings > Connectors, developer mode),
-      // not from a file, and the server must be reachable from OpenAI's cloud.
+      // Same config.toml as Codex. The header is static: a GUI app does not
+      // inherit the shell variables that the `codex` snippet relies on.
       return [
-        `Server URL: ${endpoint}`,
-        `Authorization header: Bearer ${mcpToken}`,
-        'Needs a public HTTPS URL; ChatGPT gets Routerly tools, not inference.',
+        '[mcp_servers.routerly]',
+        `url = "${endpoint}"`,
+        `http_headers = { Authorization = "Bearer ${mcpToken}" }`,
       ].join('\n');
     }
     case 'codex': {

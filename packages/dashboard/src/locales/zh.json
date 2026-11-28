@@ -498,6 +498,7 @@
         "claudeCode": "在任何地方运行一次。Claude Code将服务器存储在 <code>~/.claude.json</code> 中。",
         "claudeDesktop": "放在 <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (Windows上为 <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)，然后重启应用。它生成CLI，所以 <code>routerly</code> 必须在您的PATH中。",
         "codex": "放在 <code>~/.codex/config.toml</code> 中。Codex从环境读取令牌，所以在启动Codex的shell中导出它。",
+        "chatgptDesktop": "打开 <code>~/.codex/config.toml</code>（如果设置了该环境变量，则打开 <code>$CODEX_HOME/config.toml</code>），将此代码块粘贴到文件末尾，然后重启 ChatGPT Desktop。应用在 Codex 模式下读取此文件；聊天模式不在此范围内。",
         "opencode": "放在 <code>~/.config/opencode/opencode.json</code> 中。",
         "openclaw": "运行一次。OpenClaw默认为sse传输，Routerly不提供该传输，所以传输已显式设置。",
         "cursor": "放在 <code>~/.cursor/mcp.json</code> 中，或在 <code>.cursor/mcp.json</code> 中将其限制到一个项目。",

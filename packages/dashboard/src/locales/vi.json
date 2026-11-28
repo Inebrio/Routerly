@@ -498,6 +498,7 @@
         "claudeCode": "Chạy cái này một lần, ở bất kỳ đâu. Claude Code lưu trữ máy chủ trong <code>~/.claude.json</code>.",
         "claudeDesktop": "Đặt điều này trong <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (trên Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), sau đó khởi động lại ứng dụng. Nó sinh ra CLI, vì vậy <code>routerly</code> phải nằm trên PATH của bạn.",
         "codex": "Đặt điều này trong <code>~/.codex/config.toml</code>. Codex đọc token từ môi trường, vì vậy xuất nó trong shell bạn bắt đầu Codex.",
+        "chatgptDesktop": "Mở <code>~/.codex/config.toml</code> (hoặc <code>$CODEX_HOME/config.toml</code> nếu biến này được đặt), dán khối này vào cuối tệp, rồi khởi động lại ChatGPT Desktop. Ứng dụng đọc tệp này ở chế độ Codex; chế độ trò chuyện không được bao phủ.",
         "opencode": "Đặt điều này trong <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Chạy cái này một lần. OpenClaw mặc định là giao vận sse, mà Routerly không phục vụ, vì vậy giao vận được đặt rõ ràng.",
         "cursor": "Đặt điều này trong <code>~/.cursor/mcp.json</code>, hoặc trong <code>.cursor/mcp.json</code> để giới hạn nó cho một dự án.",

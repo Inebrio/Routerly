@@ -498,6 +498,7 @@
         "claudeCode": "Endesha hii mara moja, mahali popote. Claude Code kutengeneza mteja katika <code>~/.claude.json</code>.",
         "claudeDesktop": "Ingiza hii katika <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (kwenye Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), kisha anzisha programu upya. Inafukuza CLI, kwa sababu <code>routerly</code> lazima iwe kwenye njia yako.",
         "codex": "Ingiza hii katika <code>~/.codex/config.toml</code>. Codex inasoma ishara kutoka kwa muktadha, kwa sababu kueneza katika shell unapoanzisha Codex.",
+        "chatgptDesktop": "Fungua <code>~/.codex/config.toml</code> (au <code>$CODEX_HOME/config.toml</code> ikiwa kigezo hiki kimewekwa), bandika kizuizi hiki mwishoni mwa faili, kisha anzisha upya ChatGPT Desktop. Programu husoma faili hili katika hali ya Codex; hali ya gumzo haijashughulikiwa.",
         "opencode": "Ingiza hii katika <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Endesha hii mara moja. OpenClaw chagua sse transport, ambayo Routerly haitoi huduma, kwa sababu transport inabadiliwa wazi.",
         "cursor": "Ingiza hii katika <code>~/.cursor/mcp.json</code>, au katika <code>.cursor/mcp.json</code> kuzuia kwa mradi mmoja.",

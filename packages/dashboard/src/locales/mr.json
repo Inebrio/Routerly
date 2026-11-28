@@ -498,6 +498,7 @@
         "claudeCode": "हे एकदा कुठेही चलवा। Claude Code सर्व्हर <code>~/.claude.json</code> मध्ये संग्रहित करतो।",
         "claudeDesktop": "हे <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> मध्ये ठेवा (Windows वर, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), नंतर अ‍ॅप पुनः सुरू करा। हे CLI स्पॉन करतो, म्हणून <code>routerly</code> आपल्या PATH वर असले पाहिजे।",
         "codex": "हे <code>~/.codex/config.toml</code> मध्ये ठेवा। Codex वातावरणापासून टोकन वाचते, म्हणून आपण Codex सुरू करत असलेल्या शेलमध्ये ते निर्यात करा।",
+        "chatgptDesktop": "<code>~/.codex/config.toml</code> उघडा (किंवा हे व्हेरिएबल सेट असल्यास <code>$CODEX_HOME/config.toml</code>), हा ब्लॉक फाइलच्या शेवटी पेस्ट करा, आणि ChatGPT Desktop पुन्हा सुरू करा. अ‍ॅप Codex मोडमध्ये ही फाइल वाचतो; चॅट मोड यात समाविष्ट नाही.",
         "opencode": "हे <code>~/.config/opencode/opencode.json</code> मध्ये ठेवा।",
         "openclaw": "हे एकदा चलवा। OpenClaw sse वाहक वर डिफॉल्ट आहे, जो Routerly प्रदान करत नाही, म्हणून वाहक स्पष्टपणे सेट केला आहे।",
         "cursor": "हे <code>~/.cursor/mcp.json</code> मध्ये ठेवा, किंवा एक प्रकल्प स्कोप करण्यासाठी <code>.cursor/mcp.json</code> मध्ये।",

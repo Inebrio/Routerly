@@ -498,6 +498,7 @@
         "claudeCode": "どこでも1回実行します。Claude Codeはサーバーを<code>~/.claude.json</code>に保存します。",
         "claudeDesktop": "これを<code>~/Library/Application Support/Claude/claude_desktop_config.json</code>に入れてください(Windowsでは<code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)。その後アプリを再起動します。CLIを起動するため、<code>routerly</code>がPATHにある必要があります。",
         "codex": "これを<code>~/.codex/config.toml</code>に入れてください。Codexは環境からトークンを読み込むため、Codexを起動するシェルでそれをエクスポートしてください。",
+        "chatgptDesktop": "<code>~/.codex/config.toml</code>（この変数が設定されている場合は <code>$CODEX_HOME/config.toml</code>）を開き、このブロックをファイル末尾に貼り付けてから ChatGPT Desktop を再起動してください。アプリはこのファイルを Codex モードで読みます。チャットモードは対象外です。",
         "opencode": "これを<code>~/.config/opencode/opencode.json</code>に入れてください。",
         "openclaw": "1回実行します。OpenClawはsseトランスポートをデフォルトにしており、Routerlyはそれを提供していないため、トランスポートが明示的に設定されます。",
         "cursor": "これを<code>~/.cursor/mcp.json</code>またはプロジェクト単位で<code>.cursor/mcp.json</code>に入れてください。",

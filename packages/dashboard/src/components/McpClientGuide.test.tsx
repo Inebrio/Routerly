@@ -51,4 +51,14 @@ describe('McpClientGuide', () => {
     expect(screen.getByText(/alongside any other context server/)).toBeTruthy();
     expect(screen.queryByText(/claude mcp add/)).toBeNull();
   });
+
+  it('chatgpt-desktop: the config.toml block with the static header, and the file it goes into', async () => {
+    render(<McpClientGuide token="sk-rt-mcp-live" />);
+
+    await userEvent.selectOptions(screen.getByLabelText('MCP client'), 'chatgpt-desktop');
+
+    expect(screen.getByText(/\[mcp_servers\.routerly\]/)).toBeTruthy();
+    expect(screen.getByText(/Bearer sk-rt-mcp-live/)).toBeTruthy();
+    expect(screen.getByText(/~\/\.codex\/config\.toml/)).toBeTruthy();
+  });
 });

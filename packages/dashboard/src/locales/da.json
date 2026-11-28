@@ -498,6 +498,7 @@
         "claudeCode": "Kør dette én gang, hvor som helst. Claude Code gemmer serveren i <code>~/.claude.json</code>.",
         "claudeDesktop": "Sæt dette ind i <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (på Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), og genstart derefter appen. Den starter CLI'en, så <code>routerly</code> skal være i din PATH.",
         "codex": "Sæt dette ind i <code>~/.codex/config.toml</code>. Codex læser tokenet fra miljøet, så eksporter det i den shell, du starter Codex fra.",
+        "chatgptDesktop": "Åbn <code>~/.codex/config.toml</code> (eller <code>$CODEX_HOME/config.toml</code>, hvis variablen er sat), indsæt denne blok i slutningen af filen, og genstart ChatGPT Desktop. Appen læser filen i Codex-tilstand; chattilstanden er ikke dækket.",
         "opencode": "Sæt dette ind i <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Kør dette én gang. OpenClaw bruger som standard sse-transport, som Routerly ikke understøtter, så transporten angives eksplicit.",
         "cursor": "Sæt dette ind i <code>~/.cursor/mcp.json</code>, eller i <code>.cursor/mcp.json</code> for at begrænse det til ét projekt.",

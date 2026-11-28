@@ -25,7 +25,8 @@ routerly clients configure codex --router <your-router>
 ```
 
 This mints a router token (or reuses one you pass with `--token`), backs
-up your existing `~/.codex/config.toml`, and adds the block below. Any
+up your existing `~/.codex/config.toml`, and adds the block below. If
+`CODEX_HOME` is set, the file is `$CODEX_HOME/config.toml`. Any
 other provider or setting already in the file is left untouched.
 
 Minting a new token requires `router:write` permission on the target
@@ -52,20 +53,10 @@ page, or let `clients configure` mint one for you).
 
 ## Codex desktop app
 
-The Codex app for macOS and Windows is meant to read the same config
-layers as the CLI: `~/.codex/config.toml` on macOS,
-`%USERPROFILE%\.codex\config.toml` on Windows. If so, the block above (or
-`routerly clients configure codex` run on that machine) also routes the app
-through Routerly, with streaming and tool calling on `/v1/responses`.
-
-:::caution Not yet verified on a real app
-This was not tested on the desktop apps. Before relying on it, check on the
-machine: restart the app, send a multi-turn prompt with a tool call, and
-confirm the requests in **Usage** (router, model, token). If the app ignores
-the file, it cannot be routed and the only desktop path is the CLI.
-:::
-
-To go back, run `routerly clients undo <backupId>` and restart the app.
+The Codex mode of the ChatGPT desktop app reads the same
+`~/.codex/config.toml`, so the block above routes it too. See
+[ChatGPT Desktop](./chatgpt-desktop.md), which also covers the verification
+steps: that path is not yet verified on the real app.
 
 ## Undo
 

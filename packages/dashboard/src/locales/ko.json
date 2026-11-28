@@ -498,6 +498,7 @@
         "claudeCode": "어디서나 한 번 실행하세요. Claude Code는 <code>~/.claude.json</code>에 서버를 저장합니다.",
         "claudeDesktop": "<code>~/Library/Application Support/Claude/claude_desktop_config.json</code>(Windows: <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)에 넣고 앱을 다시 시작하세요. CLI를 생성하므로 <code>routerly</code>이 PATH에 있어야 합니다.",
         "codex": "<code>~/.codex/config.toml</code>에 넣으세요. Codex는 환경에서 토큰을 읽으므로 Codex를 시작하는 셸에서 내보내세요.",
+        "chatgptDesktop": "<code>~/.codex/config.toml</code>(해당 변수가 설정되어 있으면 <code>$CODEX_HOME/config.toml</code>)을 열고, 이 블록을 파일 끝에 붙여넣은 다음 ChatGPT Desktop을 다시 시작하세요. 앱은 Codex 모드에서 이 파일을 읽습니다. 채팅 모드는 포함되지 않습니다.",
         "opencode": "<code>~/.config/opencode/opencode.json</code>에 넣으세요.",
         "openclaw": "한 번 실행하세요. OpenClaw는 기본값으로 sse 전송을 사용하는데 Routerly은 이를 제공하지 않으므로 전송이 명시적으로 설정됩니다.",
         "cursor": "<code>~/.cursor/mcp.json</code>에 또는 한 프로젝트에 범위를 지정하려면 <code>.cursor/mcp.json</code>에 넣으세요.",

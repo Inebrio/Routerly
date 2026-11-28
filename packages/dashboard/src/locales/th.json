@@ -498,6 +498,7 @@
         "claudeCode": "เรียกใช้สิ่งนี้ครั้งเดียว ที่ใดก็ได้ Claude Code เก็บเซิร์ฟเวอร์ใน <code>~/.claude.json</code>",
         "claudeDesktop": "ใส่สิ่งนี้ใน <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (บน Windows ให้ใช้ <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) แล้วรีสตาร์ทแอป มันเรียกใช้ CLI ดังนั้น <code>routerly</code> จะต้องอยู่บน PATH ของคุณ",
         "codex": "ใส่สิ่งนี้ใน <code>~/.codex/config.toml</code> Codex อ่านโทเค็นจากสิ่งแวดล้อม ดังนั้นให้ส่งออกไปในเชลล์ที่คุณเริ่มต้น Codex",
+        "chatgptDesktop": "เปิด <code>~/.codex/config.toml</code> (หรือ <code>$CODEX_HOME/config.toml</code> หากตั้งตัวแปรนี้ไว้) วางบล็อกนี้ที่ท้ายไฟล์ แล้วเริ่ม ChatGPT Desktop ใหม่ แอปอ่านไฟล์นี้ในโหมด Codex โหมดแชทไม่ได้ครอบคลุมด้วย",
         "opencode": "ใส่สิ่งนี้ใน <code>~/.config/opencode/opencode.json</code>",
         "openclaw": "เรียกใช้สิ่งนี้ครั้งเดียว OpenClaw มาตรฐานเป็นการขนส่ง sse ซึ่ง Routerly ไม่เสิร์ฟ ดังนั้นการขนส่งจะถูกตั้งค่าอย่างชัดเจน",
         "cursor": "ใส่สิ่งนี้ใน <code>~/.cursor/mcp.json</code> หรือใน <code>.cursor/mcp.json</code> เพื่อ scoping ให้กับโครงการเดียว",
