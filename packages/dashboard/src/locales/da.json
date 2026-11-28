@@ -41,7 +41,7 @@
       "updateAvailable": "Routerly v{{latest}} er tilgængelig. Du kører v{{current}}.",
       "updateLink": "Opdater i Indstillinger",
       "mfaRequired": "Tofaktorgodkendelse er påkrævet for denne instans.",
-      "mfaLink": "Opsæt 2FA i din Profil",
+      "mfaLink": "Opsæt 2FA i din profil",
       "mfaSuffix": "for at sikre din konto.",
       "telemetryTitle": "Routerly sender aldrig data automatisk.",
       "telemetryBody": "Vil du hjælpe ved at sende anonyme installationsmålinger? Kun hændelsestype, version, platform og et tilfældigt ID — ingen personoplysninger, ingen IP.",
@@ -188,7 +188,7 @@
         "loadFailed": "Den valgfrie afhængighed er installeret, men dens native bibliotek kan ikke indlæses på serviceværten (for eksempel en glibc-only binær på et Alpine-image). Dette trin er ikke tilgængeligt på denne vært."
       },
       "checkpointAria": "LLMLingua-2 tjekpunkt",
-      "checkpointsNote": "Checkpoints på serviceværten. De er delte: enhver Router, der vælger en, bruger den samme download.",
+      "checkpointsNote": "Checkpoints på serviceværten. De er delte: enhver router, der vælger en, bruger den samme download.",
       "defaultBadge": "standard",
       "download": "Hent",
       "downloadingLabel": "Downloader {{label}}",
@@ -261,7 +261,7 @@
       "selectModel": "Vælg model",
       "context": {
         "allowCompaction": "Tillad komprimering",
-        "allowCompactionHint": "I stedet for at ekskludere en model, hvis kontekstvindue er for lille, lad Compactor formindske forespørgslen, så den passer. Gælder kun når routerens Compactor er aktiv.",
+        "allowCompactionHint": "I stedet for at ekskludere en model, hvis kontekstvindue er for lille, lad compactor formindske forespørgslen, så den passer. Gælder kun når routerens compactor er aktiv.",
         "feasibilityRatio": "Mulighedsforhold",
         "compactScore": "Komprimeringsscore",
         "ratioInvalid": "Mulighedsforhold skal være større end 1.",
@@ -342,7 +342,7 @@
       "intentsHint": "Hver intent grupperer eksempler på ytringer, der repræsenterer en kategori af forespørgsler. Jo tættere en brugers besked er på en intents eksempler, desto højere score.",
       "maxCompletionTokensHint": "Begrænser routingmodellens output-tokens. Lad stå tomt for at bruge udbyderens standard.",
       "maxPromptCharsHint": "Sætter en grænse for routingpromptens størrelse. Brugerens forespørgsel bevares først (dens slutning, uden system-påmindelsesblokke); systemprompten får resten. Lad stå tomt for ingen grænse.",
-      "memoryHint": "Hvis den er aktiveret, inkluderes de sidste N beskeder fra samtalehistorikken i routingprompten for at give AI Router ekstra kontekst.",
+      "memoryHint": "Hvis den er aktiveret, inkluderes de sidste N beskeder fra samtalehistorikken i routingprompten for at give AI router ekstra kontekst.",
       "moreExamples": "Vis {{n}} flere",
       "noExamples": "Ingen eksempler endnu. Tilføj repræsentative sætninger nedenfor.",
       "noPolicies": "Ingen routingpolitikker konfigureret.",
@@ -432,28 +432,28 @@
       "azureApiVersionPlaceholder": "2024-02-01",
       "awsRegion": "AWS-region",
       "awsRegionPlaceholder": "us-east-1",
-      "awsAccessKeyId": "AWS Access Key ID",
+      "awsAccessKeyId": "AWS access key ID",
       "awsAccessKeyIdPlaceholder": "AKIAIOSFODNN7EXAMPLE",
-      "awsSecretAccessKey": "AWS Secret Access Key",
+      "awsSecretAccessKey": "AWS secret access key",
       "awsSecretAccessKeyPlaceholderExisting": "Lad stå tomt for at bevare eksisterende",
       "awsSecretAccessKeyPlaceholderNew": "wJalrXUtnFEMI/K7MDENG/…",
-      "awsSessionTokenLabel": "Session Token",
+      "awsSessionTokenLabel": "Session token",
       "awsSessionTokenOptionalHint": "(valgfrit, til midlertidige legitimationsoplysninger)",
       "awsSessionTokenPlaceholder": "AQoDYXdz…",
-      "gcpProjectId": "GCP Project ID",
+      "gcpProjectId": "GCP project ID",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "Placering",
       "gcpLocationDefaultHint": "(standard: us-central1)",
       "gcpLocationPlaceholder": "us-central1",
-      "gcpServiceAccountKeyLabel": "Service Account Key",
+      "gcpServiceAccountKeyLabel": "Service account key",
       "gcpServiceAccountKeyJsonHint": "(JSON)",
       "endpointUrl": "Endpoint-URL",
       "optional": "(valgfrit)",
       "webProvider": {
         "unofficialWarningTitle": "Uofficiel udbyder — bruges på eget ansvar.",
         "unofficialWarningBody": "Denne integration er afhængig af et udokumenteret internt API, der kan ændre sig eller ophøre uden varsel. Det kan være i strid med udbyderens brugsbetingelser og kan medføre suspendering af kontoen.",
-        "accessTokenLabel": "Access Token",
-        "sessionTokenLabel": "Session Token",
+        "accessTokenLabel": "Access token",
+        "sessionTokenLabel": "Session token",
         "accessTokenPlaceholder": "eyJ…",
         "sessionTokenPlaceholder": "Indsæt værdien af sessionKey-cookien (sk-ant-sid…)",
         "openaiInstructions": "Mens du er logget ind på ChatGPT, åbn <code>https://chatgpt.com/api/auth/session</code> i en ny fane. Kopier værdien af feltet <code>accessToken</code> (starter med <code>eyJ</code>). Tokenet er gyldigt i ca. 10 dage; indsæt et nyt, når testen begynder at fejle med 401. For pålidelig adgang, udfyld også feltet <strong>cf_clearance</strong> nedenfor.",
@@ -467,12 +467,12 @@
         "authFilePathPlaceholder": "~/.codex/auth.json (standard)",
         "anthropicTitle": "Brug dit Claude Pro/Max-abonnement.",
         "anthropicRunCommandStep": "Kør denne kommando og kopier det token, den udskriver:",
-        "anthropicPasteTokenStep": "Indsæt tokenet i feltet <em>Abonnements-OAuth-token</em> nedenfor.",
+        "anthropicPasteTokenStep": "Indsæt tokenet i feltet <em>abonnements-OAuth-token</em> nedenfor.",
         "termsNote": "Gendan det, når det udløber. Brug af abonnement via en gateway kan være i strid med udbyderens betingelser.",
         "openaiTitle": "Brug dit ChatGPT Plus/Pro-abonnement via Codex-appen.",
         "openaiLoginStep": "Log ind i Codex-desktopappen med din ChatGPT Plus/Pro-konto.",
         "openaiAutoRefreshStep": "Routerly læser dit adgangstoken fra <code>~/.codex/auth.json</code> og opdaterer det automatisk. Ingen manuel kopiering nødvendig.",
-        "openaiAuthFilePathStep": "Lad feltet <em>Sti til auth-fil</em> stå tomt for at bruge standarden, eller angiv en brugerdefineret sti, hvis din Codex-app gemmer auth andetsteds.",
+        "openaiAuthFilePathStep": "Lad feltet <em>sti til auth-fil</em> stå tomt for at bruge standarden, eller angiv en brugerdefineret sti, hvis din Codex-app gemmer auth andetsteds.",
         "openaiTermsNote": "Brug af abonnement via en gateway kan være i strid med udbyderens betingelser."
       },
       "copyCode": {
@@ -740,8 +740,8 @@
         "missing": "Denne model findes ikke længere. Vælg en anden.",
         "wrong_kind": "Denne type model passer ikke til funktionen. Vælg en anden."
       },
-      "openModels": "Åbn Modeller",
-      "openConnections": "Åbn Forbindelser",
+      "openModels": "Åbn modeller",
+      "openConnections": "Åbn forbindelser",
       "none": "Ingen model kan vælges: aktivér en under Modeller.",
       "loadError": "Modellerne kunne ikke indlæses. Genindlæs siden."
     },
@@ -1089,7 +1089,7 @@
         "logLevel": "Logniveau",
         "logLevelHint": "Styrer detaljeringsgraden af servicens logs.",
         "publicUrl": "Offentlig URL",
-        "publicUrlHint": "Base-URL, hvorpå servicen kan tilgås fra eksterne klienter (f.eks. <code>http://192.168.1.10:3000</code>). Bruges i afsnittet <strong>Sådan tilsluttes</strong> for hver router. Nyttigt, når dashboardet køres på en anden maskine eller port end servicen.",
+        "publicUrlHint": "Base-URL, hvorpå servicen kan tilgås fra eksterne klienter (f.eks. <code>http://192.168.1.10:3000</code>). Bruges i afsnittet <strong>sådan tilsluttes</strong> for hver router. Nyttigt, når dashboardet køres på en anden maskine eller port end servicen.",
         "usageRetention": "Opbevaring af forbrugsdata",
         "noLimit": "Ingen grænse",
         "maxAgeDays": "Maks. alder (dage)",
@@ -1185,9 +1185,9 @@
         "systemShutdown": "System – Nedlukning",
         "systemUpdateAvailable": "System – Opdatering tilgængelig",
         "systemPermissionsUnsafe": "System – Usikre filrettigheder",
-        "quotaThresholdReached": "Budget – Model Quota Near Limit",
-        "quotaExhausted": "Budget – Model Quota Exhausted",
-        "quotaReset": "Budget – Model Quota Reset"
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset"
       },
       "removeChannelTooltip": "Fjern kanal",
       "removeChannelConfirm": "Fjern kanal?",
@@ -1259,12 +1259,12 @@
           "username": "Brugernavn",
           "password": "Adgangskode",
           "awsRegion": "AWS-region",
-          "accessKeyId": "Access Key ID",
-          "secretAccessKey": "Secret Access Key",
+          "accessKeyId": "Access key ID",
+          "secretAccessKey": "Secret access key",
           "apiKey": "API-nøgle",
           "connectionString": "Forbindelsesstreng",
           "clientId": "Client ID",
-          "clientSecret": "Client Secret",
+          "clientSecret": "Client secret",
           "refreshToken": "Opfriskningstoken",
           "url": "URL",
           "method": "Metode",
@@ -1470,7 +1470,7 @@
           "site": "Site"
         },
         "grafana": {
-          "remoteWriteUrl": "Remote Write-URL",
+          "remoteWriteUrl": "Remote write-URL",
           "description": "Findes i <strong>Grafana Cloud → Connections → Prometheus → Details</strong> som \"Remote Write Endpoint\".",
           "username": "Brugernavn/Stack-ID",
           "usernameHint": "Numerisk ID vist i Prometheus-forbindelsesdetaljerne.",
@@ -1875,7 +1875,7 @@
       },
       "connect": {
         "heading": "Sådan tilsluttes",
-        "intro": "Peg en OpenAI- eller Anthropic-SDK mod Routerly, og brug et <tokenLink>router-token</tokenLink> som API-nøgle. Erstat <code>{{token}}</code> nedenfor med dit eget. Model <code>{{model}}</code> lader Routerly vælge; ethvert model-id fra <modelsLink>Modeller</modelsLink> fungerer også.",
+        "intro": "Peg en OpenAI- eller Anthropic-SDK mod Routerly, og brug et <tokenLink>router-token</tokenLink> som API-nøgle. Erstat <code>{{token}}</code> nedenfor med dit eget. Model <code>{{model}}</code> lader Routerly vælge; ethvert model-id fra <modelsLink>modeller</modelsLink> fungerer også.",
         "openaiSdk": "OpenAI SDK",
         "openaiBaseUrlHint": "Base-URL <code>{{baseUrl}}</code>, den samme, som ethvert \"OpenAI-kompatibelt\" udbyderfelt tager.",
         "anthropicSdk": "Anthropic SDK",
@@ -1885,7 +1885,7 @@
         "passthrough": {
           "heading": "Hvordan man forbinder",
           "intro": "Passthrough videresender hver anmodning uændret — brug <strong>dine egne</strong> upstream-udbydernøgle som API-nøgle, aldrig en Routerly-token. Routerly gemmer eller udsteder ikke en legitimation for denne router; hvad klienten sender, går direkte til udbyderen.",
-          "noLimits": "Budgetter og grænser gælder ikke for denne router: omkostninger til Passthrough-trafik er ukendte, så det kontrolleres aldrig eller tælles mod nogen forbrugsgrænse.",
+          "noLimits": "Budgetter og grænser gælder ikke for denne router: omkostninger til passthrough-trafik er ukendte, så det kontrolleres aldrig eller tælles mod nogen forbrugsgrænse.",
           "openaiTitle": "OpenAI SDK",
           "openaiBase": "Basis-URL <code>{{url}}</code> — ingen <code>/v1</code> suffiks, SDK tilføjer stadig sin egen sti præcis som den ville mod det rigtige OpenAI API.",
           "anthropicTitle": "Anthropic SDK",
@@ -1959,7 +1959,7 @@
         "customMode": "Brugerdefineret",
         "routingProfile": "Routingprofil",
         "builtinSuffix": "(indbygget)",
-        "profileHint": "Politikker kommer fra profilen og følger dens ændringer. Rediger dem på siden Profiler, eller skift til Brugerdefineret for at starte fra en kopi af dem.",
+        "profileHint": "Politikker kommer fra profilen og følger dens ændringer. Rediger dem på siden Profiler, eller skift til brugerdefineret for at starte fra en kopi af dem.",
         "saved": "Gemt!",
         "saveRoutingConfiguration": "Gem routingkonfiguration"
       },
@@ -2021,11 +2021,11 @@
       "profileSelect": {
         "ariaLabel": "Optimeringsprofil",
         "builtinLabel": "{{label}} (indbygget)",
-        "hint": "Trin kommer fra profilen og følger dens ændringer. Rediger dem på siden Profiler, eller skift til Brugerdefineret for at starte fra en kopi af dem.",
+        "hint": "Trin kommer fra profilen og følger dens ændringer. Rediger dem på siden Profiler, eller skift til brugerdefineret for at starte fra en kopi af dem.",
         "disabledSuffix": "(deaktiveret)",
         "thresholdSuffix": ", tærskel {{threshold}}",
         "none": "Ingen profil",
-        "noneHint": "Ingen optimeringer kører på denne router. De trin, der er gemt under Brugerdefineret, gemmes men bruges ikke."
+        "noneHint": "Ingen optimeringer kører på denne router. De trin, der er gemt under brugerdefineret, gemmes men bruges ikke."
       },
       "customHint": "Træk for at omarrangere, slå til/fra for at aktivere. Nogle optimeringer bruger en tærskel til at styre, hvor aggressivt de beskærer.",
       "saveButton": "Gem optimeringer",
@@ -2227,12 +2227,12 @@
       "profileSelect": {
         "ariaLabel": "Sikkerhedsprofil",
         "builtinLabel": "{{label}} (indbygget)",
-        "hint": "Barrierer og PII-politikker kommer fra profilen og følger dens ændringer. Rediger dem på siden Profiler, eller skift til Brugerdefineret for at starte fra en kopi af dem.",
+        "hint": "Barrierer og PII-politikker kommer fra profilen og følger dens ændringer. Rediger dem på siden Profiler, eller skift til brugerdefineret for at starte fra en kopi af dem.",
         "blockingSuffix": ", blokerer",
         "disabledSuffix": ", deaktiveret",
         "piiRedaction": "PII-skjulning ({{target}})",
         "none": "Ingen profil",
-        "noneHint": "Ingen sikkerhedskrav og ingen PII-politik gælder for denne router. Reglerne gemt under Brugerdefineret bibeholdes men bruges ikke."
+        "noneHint": "Ingen sikkerhedskrav og ingen PII-politik gælder for denne router. Reglerne gemt under brugerdefineret bibeholdes men bruges ikke."
       },
       "effective": {
         "title": "Applies on this router",
@@ -2718,7 +2718,7 @@
         "custom": "Brugerdefineret",
         "connection": "Forbindelse",
         "selectPlaceholder": "— vælg en forbindelse —",
-        "noneAvailable": "Ingen forudkonfigurerede forbindelser for denne udbyder. Skift til Brugerdefineret, eller opret en på siden Forbindelser.",
+        "noneAvailable": "Ingen forudkonfigurerede forbindelser for denne udbyder. Skift til brugerdefineret, eller opret en på siden Forbindelser.",
         "editHint": "Redigering af denne forbindelse senere opdaterer hver model, der er bundet til den."
       },
       "capabilities": {
@@ -3014,7 +3014,7 @@
         "oauthRejected": "OAuth-tokenet for forbindelsen {{connection}} er ugyldigt eller udløbet",
         "code": {
           "model_not_offered": "Tilbydes ikke af leverandøren",
-          "not_chat_model": "Ikke en Chat-model: fungerer kun via en anden API",
+          "not_chat_model": "Ikke en chat-model: fungerer kun via en anden API",
           "requires_audio": "Kræver lydinput eller -output",
           "unsupported_parameter": "En anmodningsparameter accepteres ikke af denne model",
           "auth_failed": "Leverandøren afviste nøglen",
@@ -3028,9 +3028,9 @@
         "test": "Test",
         "testDone": "Test færdig: {{ok}} fungerer, {{failed}} mislykkedes, {{skipped}} ikke testbar.",
         "verify": "Tjek konformitet",
-        "verifyConfirm": "Konformitetskontrollen sender flere forespørgsler til hver af de {{count}} Chat-modeller og bruger tokens. Fortsæt?",
+        "verifyConfirm": "Konformitetskontrollen sender flere forespørgsler til hver af de {{count}} chat-modeller og bruger tokens. Fortsæt?",
         "verifyDone": "Konformitetskontrol færdig: {{ok}} bestod, {{failed}} fejlede.",
-        "verifyNone": "Konformitetskontrollen kører kun på Chat-modeller: ingen er valgt.",
+        "verifyNone": "Konformitetskontrollen kører kun på chat-modeller: ingen er valgt.",
         "removeConfirm": "Fjern de {{count}} valgte modeller? Routere, der bruger dem, mister dem.",
         "testMarked": "Deaktiveret af testen: {{count}}.",
         "testEndpoint": "Alle modeller i {{connection}} svarer 404: tjek forbindelsens endpoint."
@@ -3120,7 +3120,7 @@
         "optional": "(valgfrit)",
         "descriptionPlaceholder": "Hvad denne test skal afklare",
         "minSamples": "Minimum opkald pr. variant",
-        "minSamplesHint": "Under dette markerer fanen Målinger sammenligningen som endnu ikke afgørende.",
+        "minSamplesHint": "Under dette markerer fanen målinger sammenligningen som endnu ikke afgørende.",
         "rotation": "Rotation",
         "stickyOn": "Sticky på"
       },
@@ -3675,7 +3675,7 @@
       "expectedBehaviour": "Forventet adfærd",
       "expectedBehaviourHint": "Hvad du forventede at se",
       "version": "Routerly-version",
-      "versionHint": "Kør `routerly --version` eller se Indstillinger → Om"
+      "versionHint": "Kør `routerly --version` eller se indstillinger → Om"
     },
     "email": {
       "title": "Kontakt support",
@@ -3834,14 +3834,14 @@
       "subtitle": "Genbrugelige routing-, optimerings- og sikkerhedskonfigurationer",
       "noPermission": "Du har ikke tilladelse til at se profiler.",
       "newProfile": {
-        "routing": "Opret en ny Routing-profil",
-        "optimizer": "Opret en ny Optimeringsprofil",
-        "security": "Opret en ny Sikkerhedsprofil"
+        "routing": "Opret en ny routing-profil",
+        "optimizer": "Opret en ny optimeringsprofil",
+        "security": "Opret en ny sikkerhedsprofil"
       },
       "empty": {
-        "routing": "Der er endnu ingen Routing-profiler.",
-        "optimizer": "Der er endnu ingen Optimeringsprofiler.",
-        "security": "Der er endnu ingen Sikkerhedsprofiler."
+        "routing": "Der er endnu ingen routing-profiler.",
+        "optimizer": "Der er endnu ingen optimeringsprofiler.",
+        "security": "Der er endnu ingen sikkerhedsprofiler."
       },
       "builtin": "Indbygget",
       "custom": "Brugerdefineret",
@@ -3890,13 +3890,13 @@
     "form": {
       "backToProfiles": "Tilbage til profiler",
       "newProfileTitle": {
-        "routing": "Opret en ny Routing-profil",
-        "optimizer": "Opret en ny Optimeringsprofil",
-        "security": "Opret en ny Sikkerhedsprofil"
+        "routing": "Opret en ny routing-profil",
+        "optimizer": "Opret en ny optimeringsprofil",
+        "security": "Opret en ny sikkerhedsprofil"
       },
       "editProfileTitle": "Rediger {{label}}",
       "builtinHint": "Indbyggede profiler kan ikke redigeres. Klon en for at tilpasse den.",
-      "assignHint": "Denne profil kan tildeles et vilkårligt antal Router-instanser.",
+      "assignHint": "Denne profil kan tildeles et vilkårligt antal router-instanser.",
       "noPermission": "Du har ikke tilladelse til at se profiler.",
       "label": "Label",
       "optimizers": "Optimeringer",
@@ -3955,7 +3955,7 @@
     }
   },
   "connectClient": {
-    "backToConnect": "Tilbage til Tilslut",
+    "backToConnect": "Tilbage til tilslut",
     "title": "Tilslut",
     "docs": "Dokumentation",
     "noClientPrefix": "Ingen klient ved navn",
@@ -4030,9 +4030,9 @@
     },
     "examples": {
       "title": "Kodeeksempler",
-      "description": "Kode klar til indsættelse til dit sprog. Endpoint og model er udfyldt; udskift token med en fra din Router.",
+      "description": "Kode klar til indsættelse til dit sprog. Endpoint og model er udfyldt; udskift token med en fra din router.",
       "router": "Router",
-      "noRouter": "Ingen Router valgt",
+      "noRouter": "Ingen router valgt",
       "language": "Sprog",
       "variant": "Kaldtype",
       "variants": {
@@ -4041,7 +4041,7 @@
         "tools": "Værktøjer"
       },
       "tokenLink": "Opret eller se tokens for {{name}}",
-      "routersLink": "Vælg en Router for at oprette dens token"
+      "routersLink": "Vælg en router for at oprette dens token"
     }
   },
   "callConfig": {
@@ -4052,10 +4052,10 @@
     "fromProfile": "Fra profil",
     "mediumFromTokens": "Mellem fra (indgående tokener)",
     "highFromTokens": "Høj fra (indgående tokener)",
-    "thresholdsHint": "Under Mellem: lav. Fra Høj: høj. Med output-token vinder det højeste niveau. Tom = standard (2000 og 16000).",
+    "thresholdsHint": "Under mellem: lav. Fra høj: høj. Med output-token vinder det højeste niveau. Tom = standard (2000 og 16000).",
     "hardCapWarning": "Fast grænse: længere svar afkortes.",
     "invalidMax": "Maks output-token skal være et heltal mellem {{min}} og {{max}}.",
-    "invalidThresholds": "Mellem-tærsklen skal være lavere end Høj-tærsklen.",
+    "invalidThresholds": "Mellem-tærsklen skal være lavere end høj-tærsklen.",
     "tier": {
       "low": "Lav",
       "medium": "Mellem",
@@ -4104,7 +4104,7 @@
       },
       "valuesCombined": "Kombineret fra politikkerne",
       "warning": {
-        "low_tier_high_effort": "Niveauet Lav med Indsats Høj: anvendt, ikke blokeret. Tjek forslagene i avanceret tilstand eller niveau-kolonnerne."
+        "low_tier_high_effort": "Niveauet lav med indsats høj: anvendt, ikke blokeret. Tjek forslagene i avanceret tilstand eller niveau-kolonnerne."
       },
       "attemptStatus": {
         "ok": "besvaret",
@@ -4120,7 +4120,7 @@
     "editProfile": "Rediger profil",
     "error": {
       "invalid_max_output_tokens": "Maks output-token skal være et heltal mellem {{min}} og {{max}}.",
-      "invalid_thresholds": "Mellem-tærsklen skal være lavere end Høj-tærsklen.",
+      "invalid_thresholds": "Mellem-tærsklen skal være lavere end høj-tærsklen.",
       "duplicate_policy": "Hver politik kan kun optræde én gang.",
       "policy_model_required": "Vælg en model for hver aktiveret modelbaseret politik.",
       "invalid_policy_timeout": "Ventetiden skal være mellem 500 og 60000 ms.",
@@ -4148,7 +4148,7 @@
       "no_policy_enabled": "Ingen politik er aktiv: anmodningen ændres ikke."
     },
     "evidence": "For at se, at det virker, åbn kald i Forbrug: kaldets detaljer viser niveauet, kilden (Router eller profil) og de indstillinger, der blev anvendt eller sprunget over, og sporingselementet \"router:call-config\" viser, hvordan niveauet blev besluttet.",
-    "evidenceLink": "Åbn kald for denne Router i Forbrug",
+    "evidenceLink": "Åbn kald for denne router i Forbrug",
     "policies": {
       "title": "Politikker, der bestemmer kompleksiteten",
       "intro": "Den første vejer tungest. Aktive politikker kører parallelt.",
@@ -4166,7 +4166,7 @@
       "mode": "Avanceret tilstand: modellen foreslår værdierne",
       "modeHint": {
         "tier": "Fra: modellen vælger kun niveauet, og de anvendte indstillinger er dem, der slås til nedenfor.",
-        "values": "Til: modellen foreslår også Indsats, Maks output-token og Detaljeringsgrad, inden for det interval af værdier du har udfyldt i niveau-kolonnerne. Forslagene kombineres med de andre politikker efter position, ligesom niveauet."
+        "values": "Til: modellen foreslår også indsats, maks output-token og detaljeringsgrad, inden for det interval af værdier du har udfyldt i niveau-kolonnerne. Forslagene kombineres med de andre politikker efter position, ligesom niveauet."
       },
       "modeRange": "Maks output-token mellem {{min}} og {{max}}.",
       "models": "Modeller (primær og reserver)",
@@ -4345,7 +4345,7 @@
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
-      "open": "Open Routing tab",
+      "open": "Open routing tab",
       "loadFailed": "Could not load the effect on routers."
     }
   },
@@ -4516,7 +4516,7 @@
     }
   },
   "mcpGateway": {
-    "title": "MCP Gateway",
+    "title": "MCP gateway",
     "tabs": {
       "gateways": "Server",
       "servers": "MCP-tjenester"
@@ -4554,7 +4554,7 @@
       "connect": "Tilslut en klient"
     },
     "form": {
-      "back": "Tilbage til MCP Gateway",
+      "back": "Tilbage til MCP gateway",
       "titleNew": "Tilføj gateway",
       "titleEdit": "Gateway: {{name}}",
       "subtitle": "Det endpoint klienter forbinder til, og de værktøjer, det tilbyder.",
@@ -4603,7 +4603,7 @@
       "notFound": "Hemmelighed ikke fundet."
     },
     "connect": {
-      "desc": "Peg MCP-klienten mod endepunktet og send hemmeligheden i Authorization header. Prøv det først med eksempelserveren (se guiden).",
+      "desc": "Peg MCP-klienten mod endepunktet og send hemmeligheden i authorization header. Prøv det først med eksempelserveren (se guiden).",
       "endpoint": "Endepunkt",
       "config": "Klientkonfiguration",
       "configHint": "Til klienter, der angiver en fjernserver med headers (Cursor, Claude Desktop via mcp-remote og andre).",
@@ -4620,23 +4620,23 @@
   "spendGroups": {
     "list": {
       "title": "Forbrugsgrupper",
-      "subtitle": "Ét loft delt af flere Routers: organisation > team",
+      "subtitle": "Ét loft delt af flere routers: organisation > team",
       "noPermission": "Du har ikke tilladelse til at se forbrugsgrupper.",
       "count": "{{count}} forbrugsgruppe",
       "count_other": "{{count}} forbrugsgrupper",
       "newGroup": "Ny forbrugsgruppe",
-      "empty": "Ingen forbrugsgrupper endnu. Opret én for at sætte loft for flere Routers på én gang.",
+      "empty": "Ingen forbrugsgrupper endnu. Opret én for at sætte loft for flere routers på én gang.",
       "columns": {
         "name": "Gruppe",
         "routers": "Routere",
         "limits": "Grænser"
       },
-      "noRouters": "Ingen Routers",
+      "noRouters": "Ingen routers",
       "noLimits": "Ingen grænser: denne gruppe blokerer intet",
       "edit": "Rediger",
       "delete": "Slet",
-      "deleteConfirm": "Slet forbrugsgruppe \"{{name}}\"? Dens Routers bliver ikke længere begrænset af den.",
-      "deleteConfirmChildren": "Slet forbrugsgruppe \"{{name}}\"? Dens Routers bliver ikke længere begrænset af den, og de underliggende grupper flyttes op til dens overgruppe.",
+      "deleteConfirm": "Slet forbrugsgruppe \"{{name}}\"? Dens routers bliver ikke længere begrænset af den.",
+      "deleteConfirmChildren": "Slet forbrugsgruppe \"{{name}}\"? Dens routers bliver ikke længere begrænset af den, og de underliggende grupper flyttes op til dens overgruppe.",
       "intro": {
         "title": "Hvad bruges udgiftsgrupper til",
         "body": "En udgiftsgruppe samler routerne fra et team, et projekt eller en API-nøgle under ét fælles loft. Deres udgifter tælles sammen, og når en gruppegrænse nås, afvises hver router i gruppen (og i dets undergrupper) indtil vinduet nulstilles.",
@@ -4660,12 +4660,12 @@
       "description": "Beskrivelse",
       "parent": "Overgruppe",
       "parentNone": "Ingen (øverste niveau)",
-      "parentHint": "Overgruppens grænser gælder også for denne gruppes Routers.",
+      "parentHint": "Overgruppens grænser gælder også for denne gruppes routers.",
       "routers": "Routere",
-      "routersPlaceholder": "Vælg Routers…",
-      "routersHint": "En Router tilhører kun én gruppe. Orchestrators og passthrough Routers kan ikke deltage.",
+      "routersPlaceholder": "Vælg routers…",
+      "routersHint": "En router tilhører kun én gruppe. Orchestrators og passthrough routers kan ikke deltage.",
       "limits": "Grænser",
-      "limitsHint": "Sæt loft over det samlede forbrug (alle modeller) for denne gruppes Routers og dens undergrupper. Når et loft nås, nægtes disse Routers indtil perioden nulstilles.",
+      "limitsHint": "Sæt loft over det samlede forbrug (alle modeller) for denne gruppes routers og dens undergrupper. Når et loft nås, nægtes disse routers indtil perioden nulstilles.",
       "save": "Gem"
     },
     "errors": {

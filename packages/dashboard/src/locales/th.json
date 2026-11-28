@@ -188,7 +188,7 @@
         "loadFailed": "การติดตั้ง dependency เป็นทางเลือกแล้ว แต่ไม่สามารถโหลดไลบรารีเนทีฟบนโฮสต์บริการได้ (เช่น ไบนารี glibc-only บน Alpine image) ขั้นตอนนี้จึงไม่สามารถใช้ได้บนโฮสต์นี้"
       },
       "checkpointAria": "จุดตรวจสอบ LLMLingua-2",
-      "checkpointsNote": "จุดตรวจสอบบนโฮสต์บริการ พวกมันถูกแชร์: ทุก Router ที่เลือกจะใช้การดาวน์โหลดเดียวกัน",
+      "checkpointsNote": "จุดตรวจสอบบนโฮสต์บริการ พวกมันถูกแชร์: ทุก router ที่เลือกจะใช้การดาวน์โหลดเดียวกัน",
       "defaultBadge": "ค่าเริ่มต้น",
       "download": "ดาวน์โหลด",
       "downloadingLabel": "กำลังดาวน์โหลด {{label}}",
@@ -261,7 +261,7 @@
       "selectModel": "เลือกรุ่น",
       "context": {
         "allowCompaction": "อนุญาตการย่อขนาด",
-        "allowCompactionHint": "แทนที่จะยกเว้นโมเดลที่หน้าต่างบริบทเล็กเกินไป ให้ Compactor ย่อคำขอให้พอดี มีผลเมื่อ Routerly's Compactor ทำงานเท่านั้น",
+        "allowCompactionHint": "แทนที่จะยกเว้นโมเดลที่หน้าต่างบริบทเล็กเกินไป ให้ compactor ย่อคำขอให้พอดี มีผลเมื่อ Routerly's compactor ทำงานเท่านั้น",
         "feasibilityRatio": "สัดส่วนความเป็นไปได้",
         "compactScore": "คะแนนการย่อขนาด",
         "ratioInvalid": "สัดส่วนความเป็นไปได้ต้องมากกว่า 1",
@@ -342,7 +342,7 @@
       "intentsHint": "เจตนาแต่ละอย่างจะรวบรวมวลีตัวอย่างที่เป็นตัวแทนของประเภทคำขอ ข้อความของผู้ใช้ที่ใกล้เคียงกับตัวอย่างเจตนานั้นจะได้คะแนนสูงกว่า",
       "maxCompletionTokensHint": "จำกัดโทเคนผลลัพธ์ของโมเดลกำหนดเส้นทาง เว้นว่างไว้เพื่อใช้ค่าเริ่มต้นของผู้ให้บริการ",
       "maxPromptCharsHint": "จำกัดขนาดพรอมต์การกำหนดเส้นทาง จะเก็บคำขอของผู้ใช้ไว้ก่อน (ส่วนท้าย โดยไม่รวมบล็อกเตือนระบบ); พรอมต์ระบบจะได้ส่วนที่เหลือ เว้นว่างไว้เพื่อไม่จำกัด",
-      "memoryHint": "ถ้าเปิดใช้งาน จะรวมข้อความ N ข้อความล่าสุดจากประวัติการสนทนาในพรอมต์การกำหนดเส้นทางเพื่อให้ Router LLM ได้บริบทเพิ่มเติม",
+      "memoryHint": "ถ้าเปิดใช้งาน จะรวมข้อความ N ข้อความล่าสุดจากประวัติการสนทนาในพรอมต์การกำหนดเส้นทางเพื่อให้ router LLM ได้บริบทเพิ่มเติม",
       "moreExamples": "แสดงอีก {{n}}",
       "noExamples": "ยังไม่มีตัวอย่าง เพิ่มวลีที่เป็นตัวแทนด้านล่าง",
       "noPolicies": "ยังไม่มีนโยบายการกำหนดเส้นทางตั้งค่าไว้",
@@ -432,15 +432,15 @@
       "azureApiVersionPlaceholder": "2024-02-01",
       "awsRegion": "ภูมิภาค AWS",
       "awsRegionPlaceholder": "us-east-1",
-      "awsAccessKeyId": "AWS Access Key ID",
+      "awsAccessKeyId": "AWS access key ID",
       "awsAccessKeyIdPlaceholder": "AKIAIOSFODNN7EXAMPLE",
-      "awsSecretAccessKey": "AWS Secret Access Key",
+      "awsSecretAccessKey": "AWS secret access key",
       "awsSecretAccessKeyPlaceholderExisting": "ปล่อยให้ว่างเพื่อเก็บไว้ที่มีอยู่",
       "awsSecretAccessKeyPlaceholderNew": "wJalrXUtnFEMI/K7MDENG/…",
       "awsSessionTokenLabel": "โทเค็นเซッ션นี้",
       "awsSessionTokenOptionalHint": "(เลือกได้ สำหรับข้อมูลประจำตัวชั่วคราว)",
       "awsSessionTokenPlaceholder": "AQoDYXdz…",
-      "gcpProjectId": "GCP Project ID",
+      "gcpProjectId": "GCP project ID",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "ตำแหน่ง",
       "gcpLocationDefaultHint": "(ค่าเริ่มต้น: us-central1)",
@@ -467,12 +467,12 @@
         "authFilePathPlaceholder": "~/.codex/auth.json (ค่าเริ่มต้น)",
         "anthropicTitle": "ใช้การสมัครสมาชิก Claude Pro/Max ของคุณ",
         "anthropicRunCommandStep": "เรียกใช้คำสั่งนี้และคัดลอกโทเค็นที่พิมพ์:",
-        "anthropicPasteTokenStep": "วางโทเค็นลงในฟิลด์ <em>Subscription OAuth Token</em> ด้านล่าง",
+        "anthropicPasteTokenStep": "วางโทเค็นลงในฟิลด์ <em>subscription OAuth token</em> ด้านล่าง",
         "termsNote": "สร้างใหม่เมื่อหมดอายุ การใช้การสมัครสมาชิกผ่านเกตเวย์อาจขัดต่อข้อกำหนดของผู้ให้บริการ",
         "openaiTitle": "ใช้การสมัครสมาชิก ChatGPT Plus/Pro ของคุณผ่านแอป Codex",
         "openaiLoginStep": "เข้าสู่ระบบแอป Codex เดสก์ทอปด้วยบัญชี ChatGPT Plus/Pro ของคุณ",
         "openaiAutoRefreshStep": "Routerly อ่านโทเค็นการเข้าถึงของคุณจาก <code>~/.codex/auth.json</code> และรีเฟรชโดยอัตโนมัติ ไม่จำเป็นต้องคัดลอก/วาง",
-        "openaiAuthFilePathStep": "ปล่อยให้ฟิลด์ <em>Auth file path</em> ว่างเพื่อใช้ค่าเริ่มต้น หรือป้อนเส้นทางที่กำหนดเองหากแอป Codex ของคุณจัดเก็บการยืนยันไว้ในที่อื่น",
+        "openaiAuthFilePathStep": "ปล่อยให้ฟิลด์ <em>auth file path</em> ว่างเพื่อใช้ค่าเริ่มต้น หรือป้อนเส้นทางที่กำหนดเองหากแอป Codex ของคุณจัดเก็บการยืนยันไว้ในที่อื่น",
         "openaiTermsNote": "การใช้การสมัครสมาชิกผ่านเกตเวย์อาจขัดต่อข้อกำหนดของผู้ให้บริการ"
       },
       "copyCode": {
@@ -684,7 +684,7 @@
         "default": {
           "label": "Default",
           "description": "ค่าเฉลี่ยถ่วงน้ำหนักของคะแนนนโยบาย เรียงลำดับคะแนนดีที่สุดก่อน",
-          "orchestratorDescription": "ค่าเฉลี่ยถ่วงน้ำหนักของคะแนนคุณภาพนโยบายเพื่อจัดลำดับ Router ที่เป็นผู้สมัคร"
+          "orchestratorDescription": "ค่าเฉลี่ยถ่วงน้ำหนักของคะแนนคุณภาพนโยบายเพื่อจัดลำดับ router ที่เป็นผู้สมัคร"
         },
         "decision-model": {
           "label": "โมเดลตัดสินใจ",
@@ -1185,9 +1185,9 @@
         "systemShutdown": "ระบบ - ปิด",
         "systemUpdateAvailable": "ระบบ - อัปเดตพร้อม",
         "systemPermissionsUnsafe": "ระบบ – สิทธิ์ไฟล์ที่ไม่ปลอดภัย",
-        "quotaThresholdReached": "Budget – Model Quota Near Limit",
-        "quotaExhausted": "Budget – Model Quota Exhausted",
-        "quotaReset": "Budget – Model Quota Reset"
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset"
       },
       "removeChannelTooltip": "ลบช่อง",
       "removeChannelConfirm": "ลบช่อง?",
@@ -1259,17 +1259,17 @@
           "username": "ชื่อผู้ใช้",
           "password": "รหัสผ่าน",
           "awsRegion": "ภูมิภาค AWS",
-          "accessKeyId": "Access Key ID",
-          "secretAccessKey": "Secret Access Key",
-          "apiKey": "API Key",
+          "accessKeyId": "Access key ID",
+          "secretAccessKey": "Secret access key",
+          "apiKey": "API key",
           "connectionString": "สตริงการเชื่อมต่อ",
           "clientId": "Client ID",
           "clientSecret": "รหัสลับของลูกค้า",
-          "refreshToken": "Refresh Token",
+          "refreshToken": "Refresh token",
           "url": "URL",
           "method": "วิธี",
           "signingSecret": "ความลับลงชื่อ",
-          "botToken": "Bot Token",
+          "botToken": "Bot token",
           "channelId": "Channel ID",
           "webhookUrl": "Webhook URL",
           "integrationKey": "ปุ่มบูรณาการ"
@@ -1406,7 +1406,7 @@
       "individualUsers": "ผู้ใช้บุคคล",
       "host": "โฮสต์",
       "port": "พอร์ต",
-      "apiKey": "API Key",
+      "apiKey": "API key",
       "connectionString": "สตริงการเชื่อมต่อ",
       "clientId": "Client ID",
       "clientSecret": "รหัสลับลูกค้า",
@@ -1464,7 +1464,7 @@
           "headers": "ส่วนหัว"
         },
         "datadog": {
-          "apiKey": "API Key",
+          "apiKey": "API key",
           "placeholder": "ปุ่ม API Datadog ของคุณ",
           "description": "พบในภายใต้ <strong>การตั้งค่าองค์กร → ปุ่ม API</strong> ในบัญชี Datadog ของคุณ",
           "site": "ไซต์"
@@ -1479,7 +1479,7 @@
         },
         "influxdb": {
           "url": "URL",
-          "urlHint": "InfluxDB v2 URL อินสแตนซ์ Cloud: <code>https://us-east-1-1.aws.cloud2.influxdata.com</code>",
+          "urlHint": "InfluxDB v2 URL อินสแตนซ์ cloud: <code>https://us-east-1-1.aws.cloud2.influxdata.com</code>",
           "token": "โทเค็น",
           "tokenPlaceholder": "โทเค็น API InfluxDB ของคุณ",
           "tokenHint": "จะต้อง <strong>เขียน</strong> การเข้าถึงไปยังที่เก็บข้อมูล",
@@ -1885,7 +1885,7 @@
         "passthrough": {
           "heading": "วิธีการเชื่อมต่อ",
           "intro": "Passthrough ส่งต่อคำขออย่างตรงไปตรงมา — ใช้คีย์ผู้ให้บริการต้นน้ำของ <strong>คุณเอง</strong> เป็นคีย์ API ไม่เคยใช้โทเค็น Routerly Routerly ไม่ได้เก็บหรือออกใบรับรองสำหรับเราเตอร์นี้ สิ่งที่ไคลเอนต์ส่งไปจะไปยังผู้ให้บริการโดยตรง",
-          "noLimits": "งบประมาณและขีดจำกัดไม่ใช้กับเราเตอร์นี้ ต้นทุนสำหรับการจราจร Passthrough ไม่เป็นที่ทราบ ดังนั้นจึงไม่ได้ตรวจสอบหรือนับเทียบกับขีดจำกัดการใช้จ่ายใด ๆ",
+          "noLimits": "งบประมาณและขีดจำกัดไม่ใช้กับเราเตอร์นี้ ต้นทุนสำหรับการจราจร passthrough ไม่เป็นที่ทราบ ดังนั้นจึงไม่ได้ตรวจสอบหรือนับเทียบกับขีดจำกัดการใช้จ่ายใด ๆ",
           "openaiTitle": "OpenAI SDK",
           "openaiBase": "Base URL <code>{{url}}</code> — ไม่มี suffix <code>/v1</code> SDK ยังคงเพิ่มเส้นทางของตัวเองเหมือนกับที่จะทำกับ API OpenAI จริง",
           "anthropicTitle": "Anthropic SDK",
@@ -1912,11 +1912,11 @@
         "keepModelInToolLoopHint": "เมื่อโมเดลใช้เครื่องมือ (เช่น การค้นหาเว็บ) ไคลเอนต์จะเรียกเครื่องมือนั้นและส่งผลลัพธ์กลับมาเป็นคำขอใหม่ ดังนั้นคำตอบหนึ่งชุดอาจต้องผ่านหลายรอบ. เปิด: ทุก ๆ รอบจะถูกส่งไปยังโมเดลที่เลือกในรอบแรกโดยไม่ทำการกำหนดเส้นทางซ้ำ ทำให้โมเดลไม่เปลี่ยนกลางคันและเร็วขึ้น หากโมเดลนั้นไม่สามารถใช้งานได้อีก การกำหนดเส้นทางจะเลือกใหม่. ปิด: ทุก ๆ รอบจะถูกกำหนดเส้นทางใหม่อีกครั้งและอาจมีโมเดลอื่นมาตอบ.",
         "keepModelInToolLoopToggle": "ใช้โมเดลเดียวกันสำหรับทุก ๆ รอบ",
         "notificationChannels": "ช่องทางแจ้งเตือน",
-        "notificationChannelsHint": "ส่งเหตุการณ์ของ Router นี้ไปยังช่องทางเหล่านี้ด้วย นอกเหนือจากช่องทางที่ตั้งค่าแบบทั่วโลกแล้ว",
+        "notificationChannelsHint": "ส่งเหตุการณ์ของ router นี้ไปยังช่องทางเหล่านี้ด้วย นอกเหนือจากช่องทางที่ตั้งค่าแบบทั่วโลกแล้ว",
         "saveChanges": "บันทึกการเปลี่ยนแปลง",
         "createRouter": "สร้างเราเตอร์",
-        "createOrchestrator": "สร้าง Orchestrator",
-        "createPassthrough": "สร้าง Passthrough",
+        "createOrchestrator": "สร้าง orchestrator",
+        "createPassthrough": "สร้าง passthrough",
         "quotaPriorityHint": "เราเตอร์ที่มีลำดับความสำคัญจะใช้โมเดลที่อิงโควตาต่อไปแม้ต่ำกว่าส่วนสงวนของ \"$t(common.routingPolicies.labels.quota-reserve)\" เมื่อต่ำกว่าส่วนสงวน เราเตอร์อื่นจะลองโมเดลจ่ายตามการใช้งานก่อน มีผลเฉพาะเมื่อเราเตอร์ใช้นโยบายนี้",
         "quotaPriority": "ลำดับความสำคัญของโควตา",
         "quotaPriorityToggle": "เราเตอร์ลำดับความสำคัญสำหรับโควตา"
@@ -1959,7 +1959,7 @@
         "customMode": "ที่กำหนดเอง",
         "routingProfile": "โปรไฟล์การกำหนดเส้นทาง",
         "builtinSuffix": "(ในตัว)",
-        "profileHint": "นโยบายมาจากโปรไฟล์และปฏิบัติตามการเปลี่ยนแปลง แก้ไขพวกเขาบนหน้าโปรไฟล์ หรือสลับไปที่ Custom เพื่อเริ่มต้นจากสำเนาของพวกเขา",
+        "profileHint": "นโยบายมาจากโปรไฟล์และปฏิบัติตามการเปลี่ยนแปลง แก้ไขพวกเขาบนหน้าโปรไฟล์ หรือสลับไปที่ custom เพื่อเริ่มต้นจากสำเนาของพวกเขา",
         "saved": "บันทึกแล้ว!",
         "saveRoutingConfiguration": "บันทึกการกำหนดค่าการกำหนดเส้นทาง"
       },
@@ -2021,11 +2021,11 @@
       "profileSelect": {
         "ariaLabel": "โปรไฟล์ตัวปรับปรุง",
         "builtinLabel": "{{label}} (ในตัว)",
-        "hint": "ขั้นตอนมาจากโปรไฟล์และปฏิบัติตามการเปลี่ยนแปลง แก้ไขพวกเขาบนหน้าโปรไฟล์ หรือสลับไปที่ Custom เพื่อเริ่มต้นจากสำเนาของพวกเขา",
+        "hint": "ขั้นตอนมาจากโปรไฟล์และปฏิบัติตามการเปลี่ยนแปลง แก้ไขพวกเขาบนหน้าโปรไฟล์ หรือสลับไปที่ custom เพื่อเริ่มต้นจากสำเนาของพวกเขา",
         "disabledSuffix": "(ปิดใช้งาน)",
         "thresholdSuffix": ", เกณฑ์ {{threshold}}",
         "none": "ไม่มีโปรไฟล์",
-        "noneHint": "ไม่มีการรัน optimizer บน router นี้ ขั้นตอนที่บันทึกไว้ภายใต้ Custom จะยังคงอยู่แต่ไม่ได้ถูกใช้งาน"
+        "noneHint": "ไม่มีการรัน optimizer บน router นี้ ขั้นตอนที่บันทึกไว้ภายใต้ custom จะยังคงอยู่แต่ไม่ได้ถูกใช้งาน"
       },
       "customHint": "ลากเพื่อเรียงลำดับใหม่ สลับเพื่อเปิดใช้งาน ตัวปรับปรุงบางตัวใช้เกณฑ์ในการควบคุมว่าพวกเขาตัดแต่งหรือไม่",
       "saveButton": "บันทึกตัวปรับปรุง",
@@ -2227,12 +2227,12 @@
       "profileSelect": {
         "ariaLabel": "โปรไฟล์ความปลอดภัย",
         "builtinLabel": "{{label}} (ในตัว)",
-        "hint": "ป้องกันและนโยบาย PII มาจากโปรไฟล์และปฏิบัติตามการเปลี่ยนแปลง แก้ไขพวกเขาบนหน้าโปรไฟล์ หรือสลับไปที่ Custom เพื่อเริ่มต้นจากสำเนาของพวกเขา",
+        "hint": "ป้องกันและนโยบาย PII มาจากโปรไฟล์และปฏิบัติตามการเปลี่ยนแปลง แก้ไขพวกเขาบนหน้าโปรไฟล์ หรือสลับไปที่ custom เพื่อเริ่มต้นจากสำเนาของพวกเขา",
         "blockingSuffix": ", การปิดกั้น",
         "disabledSuffix": ", ปิดใช้งาน",
         "piiRedaction": "การแก้ไข PII ({{target}})",
         "none": "ไม่มีโปรไฟล์",
-        "noneHint": "ไม่มี guardrail หรือ นโยบาย PII ที่ใช้กับ router นี้ กฎที่บันทึกไว้ใน Custom จะยังคงอยู่แต่ไม่ได้ใช้งาน"
+        "noneHint": "ไม่มี guardrail หรือ นโยบาย PII ที่ใช้กับ router นี้ กฎที่บันทึกไว้ใน custom จะยังคงอยู่แต่ไม่ได้ใช้งาน"
       },
       "effective": {
         "title": "Applies on this router",
@@ -2273,7 +2273,7 @@
       "description": "ปรับคำขอให้พอดีกับหน้าต่างบริบทของโมเดลที่เลือกสำหรับแต่ละการลองทำงาน รันหลังจากการ routing แยกจาก optimizers",
       "noPermission": "คุณไม่มีสิทธิ์ดู compactor",
       "offHint": "คำขอจะถูกส่งตามที่เป็น เปิดใช้งานเพื่อบีบอัดคำขอที่ไม่พอดีกับหน้าต่างบริบทของโมเดลที่เลือก การตั้งค่าที่บันทึกไว้จะถูกเก็บไว้",
-      "enable": "เปิด Compactor",
+      "enable": "เปิด compactor",
       "contextCheck": {
         "label": "ตรวจสอบบริบท",
         "hint": "ข้ามผู้สมัครที่หน้าต่างไม่สามารถรองรับคำขอได้ (ไม่มีการเรียก provider)"
@@ -2718,7 +2718,7 @@
         "custom": "ที่กำหนดเอง",
         "connection": "การเชื่อมต่อ",
         "selectPlaceholder": "- เลือกการเชื่อมต่อ -",
-        "noneAvailable": "ไม่มีการเชื่อมต่อที่ตั้งค่าล่วงหน้าสำหรับผู้ให้บริการนี้ สลับไปที่ Custom หรือสร้างแบบบนหน้าการเชื่อมต่อ",
+        "noneAvailable": "ไม่มีการเชื่อมต่อที่ตั้งค่าล่วงหน้าสำหรับผู้ให้บริการนี้ สลับไปที่ custom หรือสร้างแบบบนหน้าการเชื่อมต่อ",
         "editHint": "การแก้ไขการเชื่อมต่อนี้ในภายหลังอัปเดตรุ่นทั้งหมดที่ผูกไว้"
       },
       "capabilities": {
@@ -3014,7 +3014,7 @@
         "oauthRejected": "โทเค็น OAuth ของการเชื่อมต่อ {{connection}} ไม่ถูกต้องหรือหมดอายุแล้ว",
         "code": {
           "model_not_offered": "ผู้ให้บริการไม่เสนอโมเดลนี้",
-          "not_chat_model": "ไม่ใช่โมเดล Chat: ใช้งานได้ผ่าน API อื่นเท่านั้น",
+          "not_chat_model": "ไม่ใช่โมเดล chat: ใช้งานได้ผ่าน API อื่นเท่านั้น",
           "requires_audio": "ต้องการอินพุตหรือเอาต์พุตเสียง",
           "unsupported_parameter": "พารามิเตอร์คำขอไม่รองรับโดยโมเดลนี้",
           "auth_failed": "ผู้ให้บริการปฏิเสธคีย์",
@@ -3028,9 +3028,9 @@
         "test": "ทดสอบ",
         "testDone": "การทดสอบเสร็จสิ้น: {{ok}} ใช้งานได้, {{failed}} ล้มเหลว, {{skipped}} ไม่สามารถทดสอบได้.",
         "verify": "ตรวจสอบความสอดคล้อง",
-        "verifyConfirm": "การตรวจสอบความสอดคล้องจะส่งคำขอหลายรายการไปยังโมเดล Chat ทั้ง {{count}} ตัว และจะใช้โทเค็น ดำเนินการต่อหรือไม่?",
+        "verifyConfirm": "การตรวจสอบความสอดคล้องจะส่งคำขอหลายรายการไปยังโมเดล chat ทั้ง {{count}} ตัว และจะใช้โทเค็น ดำเนินการต่อหรือไม่?",
         "verifyDone": "การตรวจสอบความสอดคล้องเสร็จสิ้น: {{ok}} ผ่าน, {{failed}} ล้มเหลว.",
-        "verifyNone": "การตรวจสอบความสอดคล้องทำงานเฉพาะกับโมเดล Chat: ไม่มีโมเดลที่ถูกเลือก.",
+        "verifyNone": "การตรวจสอบความสอดคล้องทำงานเฉพาะกับโมเดล chat: ไม่มีโมเดลที่ถูกเลือก.",
         "removeConfirm": "ลบ {{count}} โมเดลที่เลือกหรือไม่? เราเตอร์ที่ใช้งานจะสูญเสียโมเดลเหล่านี้.",
         "testMarked": "ปิดใช้งานโดยการทดสอบ: {{count}}",
         "testEndpoint": "ทุกโมเดลของ {{connection}} ตอบ 404: ตรวจสอบ endpoint ของการเชื่อมต่อ"
@@ -3046,7 +3046,7 @@
         "type": {
           "router": "เราเตอร์",
           "orchestrator": "ออร์เคสเตรเตอร์",
-          "passthrough": "เราเตอร์ Passthrough",
+          "passthrough": "เราเตอร์ passthrough",
           "profile": "โปรไฟล์",
           "experiment": "การทดลอง"
         }
@@ -3482,7 +3482,7 @@
       "eventCount": "{{count}} เหตุการณ์",
       "eventCount_other": "{{count}} เหตุการณ์",
       "noTrace": "ไม่มีการติดตามที่มี ข้อมูลการติดตามจะถูกจับสำหรับการโทรใหม่เท่านั้น",
-      "routedByException": "ข้อยกเว้น Passthrough",
+      "routedByException": "ข้อยกเว้น passthrough",
       "compactor": {
         "outcome": "Outcome",
         "model": "Model",
@@ -3812,8 +3812,8 @@
       "optimizersManage": "ตัวปรับปรุง - จัดการ",
       "experimentsRead": "การทดลอง - อ่าน",
       "experimentsManage": "การทดลอง - จัดการ",
-      "traceCapture": "เนื้อหา Trace – เปิดใช้งานและลบ",
-      "traceRead": "เนื้อหา Trace – ดู",
+      "traceCapture": "เนื้อหา trace – เปิดใช้งานและลบ",
+      "traceRead": "เนื้อหา trace – ดู",
       "mcpgwRead": "MCP servers – อ่าน",
       "mcpgwManage": "MCP servers – จัดการ",
       "mcpgwUse": "MCP gateway – ใช้เครื่องมือ",
@@ -3869,7 +3869,7 @@
         "routing": "นโยบายที่เปิดใช้งาน: {{n}} · {{selector}}",
         "optimizer": "ขั้นตอนที่เปิดใช้งาน: {{n}}",
         "security": "มาตรการป้องกัน: {{rules}} · นโยบาย PII: {{pii}}",
-        "injection": "การตรวจจับ Injection: เปิด"
+        "injection": "การตรวจจับ injection: เปิด"
       }
     },
     "builtinLabels": {
@@ -3882,7 +3882,7 @@
       "optimizer-aggressive": "ก้าวร้าว",
       "balanced": "สมดุล",
       "offline": "ออฟไลน์",
-      "security-injection": "โล่ป้องกันการโจมตีแบบ Injection",
+      "security-injection": "โล่ป้องกันการโจมตีแบบ injection",
       "security-pii": "การปกปิด PII",
       "security-pii-reversible": "การมาสก์ PII (ย้อนกลับได้)",
       "security-complete": "การป้องกันครบวงจร"
@@ -3896,7 +3896,7 @@
       },
       "editProfileTitle": "แก้ไข {{label}}",
       "builtinHint": "โปรไฟล์ในตัวไม่สามารถแก้ไขได้ โคลนหนึ่งเพื่อปรับแต่ง",
-      "assignHint": "โปรไฟล์นี้สามารถกำหนดให้กับ Router ได้หลายตัว",
+      "assignHint": "โปรไฟล์นี้สามารถกำหนดให้กับ router ได้หลายตัว",
       "noPermission": "คุณไม่มีสิทธิอนุญาตให้ดูโปรไฟล์",
       "label": "ป้ายกำกับ",
       "optimizers": "ตัวปรับปรุง",
@@ -3908,7 +3908,7 @@
       "labelPlaceholders": {
         "routing": "เช่น การกำหนดเส้นทางที่สมดุลของฉัน",
         "optimizer": "เช่น ตัวตัดพรอมต์ของฉัน",
-        "security": "เช่น Guardrails ที่เข้มงวดของฉัน"
+        "security": "เช่น guardrails ที่เข้มงวดของฉัน"
       },
       "errors": {
         "notFound": "ไม่พบโปรไฟล์",
@@ -4032,7 +4032,7 @@
       "title": "ตัวอย่างโค้ด",
       "description": "โค้ดที่พร้อมวางสำหรับภาษาโปรแกรมของคุณ — endpoint และโมเดลถูกกรอกไว้แล้ว; แทนที่ token ด้วยค่าจาก router ของคุณ.",
       "router": "Router",
-      "noRouter": "ยังไม่ได้เลือก Router",
+      "noRouter": "ยังไม่ได้เลือก router",
       "language": "ภาษา",
       "variant": "ประเภทการเรียก",
       "variants": {
@@ -4041,7 +4041,7 @@
         "tools": "เครื่องมือ"
       },
       "tokenLink": "สร้างหรือดู tokens ของ {{name}}",
-      "routersLink": "เลือก Router เพื่อสร้าง token"
+      "routersLink": "เลือก router เพื่อสร้าง token"
     }
   },
   "callConfig": {
@@ -4148,7 +4148,7 @@
       "no_policy_enabled": "ไม่มีนโยบายที่เปิดใช้งาน: ไม่แก้ไขคำขอ"
     },
     "evidence": "หากต้องการดูว่าทำงานอย่างไร ให้เปิดการเรียกในการใช้งาน: รายละเอียดการเรียกจะแสดงระดับ แหล่งที่มา (Router หรือ โปรไฟล์) และการตั้งค่าที่ถูกนำไปใช้หรือถูกข้าม และรายการแทรซ \"router:call-config\" จะแสดงว่าระดับถูกตัดสินอย่างไร",
-    "evidenceLink": "เปิดการเรียกของ Router นี้ในการใช้งาน",
+    "evidenceLink": "เปิดการเรียกของ router นี้ในการใช้งาน",
     "policies": {
       "title": "นโยบายที่กำหนดความซับซ้อน",
       "intro": "รายการแรกมีน้ำหนักมากที่สุด นโยบายที่เปิดใช้งานทำงานแบบขนาน",
@@ -4201,7 +4201,7 @@
       "output": "ขีดจำกัดโทเคนเอาต์พุต",
       "client": "ค่าที่ไคลเอนต์ส่งมาแล้ว"
     },
-    "hint": "ให้ Router ตั้งค่าระดับความพยายาม จำนวนโทเค็นสูงสุด และความละเอียดสำหรับแต่ละคำขอ ตามความซับซ้อนที่ประเมินไว้ ปิดโดยค่าเริ่มต้น: เมื่อปิด การเรียกต้นทางจะไม่ถูกเปลี่ยนแปลง"
+    "hint": "ให้ router ตั้งค่าระดับความพยายาม จำนวนโทเค็นสูงสุด และความละเอียดสำหรับแต่ละคำขอ ตามความซับซ้อนที่ประเมินไว้ ปิดโดยค่าเริ่มต้น: เมื่อปิด การเรียกต้นทางจะไม่ถูกเปลี่ยนแปลง"
   },
   "privacy": {
     "title": "ความเป็นส่วนตัว",
@@ -4275,9 +4275,9 @@
       "verifiedOnlyHint": "ข้อเรียกร้องที่ประกาศโดยผู้ดำเนินการจะไม่ผ่าน",
       "none": "ไม่มีข้อกำหนด: ปลายทางทุกแห่งมีสิทธิ์",
       "fromProfile": "จากโปรไฟล์",
-      "fromProfileHint": "โปรไฟล์ที่ผูก \"{{label}}\" เพิ่มข้อกำหนดเหล่านี้ ซึ่งจะถูกรวมกับข้อกำหนดของ Router โดยใช้เงื่อนไขที่เข้มงวดที่สุด",
-      "mergeNote": "ข้อกำหนดของ Router และโปรไฟล์ที่ผูกถูกผสานรวม; ใช้เงื่อนไขที่เข้มงวดที่สุด",
-      "impact": "จุดหมายปลายทางที่ไม่ตรงกับข้อกำหนดทุกข้อจะไม่ได้รับคำขอใดๆ หากไม่มีจุดหมายปลายทางใดมีสิทธิ์ Router จะตอบทุกคำขอด้วยข้อผิดพลาด (503) โปรดตรวจสอบสิทธิ์ด้านล่างก่อนบันทึก"
+      "fromProfileHint": "โปรไฟล์ที่ผูก \"{{label}}\" เพิ่มข้อกำหนดเหล่านี้ ซึ่งจะถูกรวมกับข้อกำหนดของ router โดยใช้เงื่อนไขที่เข้มงวดที่สุด",
+      "mergeNote": "ข้อกำหนดของ router และโปรไฟล์ที่ผูกถูกผสานรวม; ใช้เงื่อนไขที่เข้มงวดที่สุด",
+      "impact": "จุดหมายปลายทางที่ไม่ตรงกับข้อกำหนดทุกข้อจะไม่ได้รับคำขอใดๆ หากไม่มีจุดหมายปลายทางใดมีสิทธิ์ router จะตอบทุกคำขอด้วยข้อผิดพลาด (503) โปรดตรวจสอบสิทธิ์ด้านล่างก่อนบันทึก"
     },
     "eligibility": {
       "title": "ความเหมาะสมของปลายทาง",
@@ -4304,10 +4304,10 @@
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "การจัดอันดับด้วยโมเดลตัดสินใจ"
       },
-      "passthrough": "การส่งต่อแบบ Passthrough ไม่มีสิทธิ์ใช้งานเมื่อมีข้อกำหนดด้านความเป็นส่วนตัว: เพราะใช้ข้อมูลรับรองของลูกค้าเอง Routerly จึงไม่สามารถรู้แผน, ภูมิภาค หรือการเก็บข้อมูลได้ แบบจำลองของเราเตอร์นี้เท่านั้นที่มีสิทธิ์",
+      "passthrough": "การส่งต่อแบบ passthrough ไม่มีสิทธิ์ใช้งานเมื่อมีข้อกำหนดด้านความเป็นส่วนตัว: เพราะใช้ข้อมูลรับรองของลูกค้าเอง Routerly จึงไม่สามารถรู้แผน, ภูมิภาค หรือการเก็บข้อมูลได้ แบบจำลองของเราเตอร์นี้เท่านั้นที่มีสิทธิ์",
       "intro": "แต่ละจุดหมายปลายทางถูกตรวจสอบกับข้อกำหนดข้างต้นโดยใช้ข้อมูลความเป็นส่วนตัวที่ประกาศไว้ในการเชื่อมต่อหรือโมเดล ข้อมูลที่ไม่ทราบจะไม่เคยตรงกับข้อกำหนด",
       "blockingTitle": "ไม่มีจุดหมายปลายทางใดที่มีสิทธิ์",
-      "blocking": "เมื่อบันทึกเช่นนี้ Router จะปฏิเสธคำขอทุกคำขอด้วยข้อผิดพลาด (503) โปรดระบุข้อมูลที่ขาดหายบนจุดหมายปลายทางด้านล่างหรือผ่อนปรนข้อกำหนด",
+      "blocking": "เมื่อบันทึกเช่นนี้ router จะปฏิเสธคำขอทุกคำขอด้วยข้อผิดพลาด (503) โปรดระบุข้อมูลที่ขาดหายบนจุดหมายปลายทางด้านล่างหรือผ่อนปรนข้อกำหนด",
       "summary": "{{eligible}} จาก {{total}} จุดหมายปลายทางได้รับคำขอ",
       "otherExcluded": "{{count}} จุดหมายปลายทางที่ถูกตัดสิทธิ์ด้วยบทบาทอื่น (\"$t(privacy.eligibility.role.routing-llm)\", \"$t(privacy.eligibility.role.guardrail)\", \"$t(privacy.eligibility.role.semantic-intent)\") จะสูญเสียเพียงหน้าที่นั้นเท่านั้น",
       "fix": "Fix",
@@ -4326,7 +4326,7 @@
       "region_expired": "ความอ้างสิทธิ์ภูมิภาคหมดอายุ",
       "region_unverified": "ภูมิภาคประกาศโดยผู้ดำเนินการเท่านั้น",
       "region_mismatch": "ภูมิภาคไม่ได้รับอนุญาต",
-      "passthrough_unverifiable": "ไม่สามารถตรวจสอบ Passthrough ได้"
+      "passthrough_unverifiable": "ไม่สามารถตรวจสอบ passthrough ได้"
     },
     "trace": {
       "routerTitle": "ตัวกรองความเป็นส่วนตัว",
@@ -4345,7 +4345,7 @@
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
-      "open": "Open Routing tab",
+      "open": "Open routing tab",
       "loadFailed": "Could not load the effect on routers."
     }
   },
@@ -4358,7 +4358,7 @@
     "noPermission": "คุณต้องมีสิทธิ์ trace:capture เพื่อเปลี่ยนแปลงนี้",
     "deleteConfirm": "ลบข้อความ prompt และตอบกลับที่จับได้หรือไม่? การกระทำนี้ไม่สามารถย้อนกลับได้",
     "deleted": "ข้อความที่จับได้ถูกลบจาก {{count}} รายการ",
-    "deleteRouter": "ลบข้อความที่จับของ Router นี้",
+    "deleteRouter": "ลบข้อความที่จับของ router นี้",
     "deleteAll": "ลบข้อความที่จับทั้งหมด"
   },
   "decision": {
@@ -4420,7 +4420,7 @@
       "limits": "ขีดจำกัดการเรียกใช้งาน",
       "enabled": "เซิร์ฟเวอร์เปิดใช้งาน",
       "tools": "Tools",
-      "toolsHint": "เครื่องมือจะไม่เปิดจนกว่าคุณจะเปิดใช้งานเอง กำกับ Write ให้เครื่องมือที่แก้ไขข้อมูล; การใช้งานจะถูกบันทึกตรวจสอบ",
+      "toolsHint": "เครื่องมือจะไม่เปิดจนกว่าคุณจะเปิดใช้งานเอง กำกับ write ให้เครื่องมือที่แก้ไขข้อมูล; การใช้งานจะถูกบันทึกตรวจสอบ",
       "discover": "ค้นหาเครื่องมือ",
       "discovering": "กำลังติดต่อกับเซิร์ฟเวอร์…",
       "noTools": "เซิร์ฟเวอร์นี้ไม่มีเครื่องมือ",
@@ -4554,7 +4554,7 @@
       "connect": "เชื่อมต่อไคลเอนต์"
     },
     "form": {
-      "back": "กลับไปที่ MCP Gateway",
+      "back": "กลับไปที่ MCP gateway",
       "titleNew": "เพิ่มเกตเวย์",
       "titleEdit": "เกตเวย์: {{name}}",
       "subtitle": "จุดเชื่อมต่อที่ไคลเอนต์ใช้ และเครื่องมือที่ให้บริการ",
@@ -4603,7 +4603,7 @@
       "notFound": "ไม่พบความลับ"
     },
     "connect": {
-      "desc": "ชี้ไคลเอนต์ MCP ไปยังปลายทาง และส่งความลับในหัวข้อ Authorization. ลองทดสอบก่อนกับเซิร์ฟเวอร์ตัวอย่าง (ดูคู่มือ).",
+      "desc": "ชี้ไคลเอนต์ MCP ไปยังปลายทาง และส่งความลับในหัวข้อ authorization. ลองทดสอบก่อนกับเซิร์ฟเวอร์ตัวอย่าง (ดูคู่มือ).",
       "endpoint": "ปลายทาง",
       "config": "การตั้งค่าไคลเอนต์",
       "configHint": "สำหรับไคลเอนต์ที่ระบุเซิร์ฟเวอร์ระยะไกลพร้อม headers (Cursor, Claude Desktop ผ่าน mcp-remote และอื่นๆ).",
@@ -4663,7 +4663,7 @@
       "parentHint": "ขีดจำกัดของกลุ่มแม่จะใช้กับ router ในกลุ่มนี้ด้วย",
       "routers": "Router",
       "routersPlaceholder": "เลือก router…",
-      "routersHint": "router 1 ตัวอยู่ได้ใน 1 กลุ่มเท่านั้น Orchestrators และ Passthrough Router เข้าร่วมไม่ได้",
+      "routersHint": "router 1 ตัวอยู่ได้ใน 1 กลุ่มเท่านั้น orchestrators และ passthrough router เข้าร่วมไม่ได้",
       "limits": "ขีดจำกัด",
       "limitsHint": "จำกัดการใช้จ่ายรวม (ทุกรุ่น) ของ router ในกลุ่มและกลุ่มลูก เมื่อถึงขีดจำกัด router เหล่านั้นจะถูกปฏิเสธจนกว่าจะรีเซ็ตรอบใหม่",
       "save": "บันทึก"

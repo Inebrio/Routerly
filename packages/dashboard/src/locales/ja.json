@@ -1185,9 +1185,9 @@
         "systemShutdown": "システム – シャットダウン",
         "systemUpdateAvailable": "システム – 更新利用可能",
         "systemPermissionsUnsafe": "システム – 安全でないファイル権限",
-        "quotaThresholdReached": "Budget – Model Quota Near Limit",
-        "quotaExhausted": "Budget – Model Quota Exhausted",
-        "quotaReset": "Budget – Model Quota Reset"
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset"
       },
       "removeChannelTooltip": "チャネルを削除",
       "removeChannelConfirm": "チャネルを削除しますか?",
@@ -4030,7 +4030,7 @@
     },
     "examples": {
       "title": "コード例",
-      "description": "そのまま貼り付けできる言語別のコードです。エンドポイントとモデルは既に入力されています。token をお使いの Router で作成したものに置き換えてください。",
+      "description": "そのまま貼り付けできる言語別のコードです。エンドポイントとモデルは既に入力されています。token をお使いの router で作成したものに置き換えてください。",
       "router": "Router",
       "noRouter": "Routerが選択されていません",
       "language": "言語",
@@ -4041,7 +4041,7 @@
         "tools": "ツール"
       },
       "tokenLink": "{{name}} の token を作成または表示",
-      "routersLink": "token を作成する Router を選択してください"
+      "routersLink": "token を作成する router を選択してください"
     }
   },
   "callConfig": {
@@ -4345,7 +4345,7 @@
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
-      "open": "Open Routing tab",
+      "open": "Open routing tab",
       "loadFailed": "Could not load the effect on routers."
     }
   },

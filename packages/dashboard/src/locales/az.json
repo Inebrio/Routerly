@@ -32,7 +32,7 @@
       "help": "Kömək",
       "signOut": "Çıxış",
       "spendGroups": "Xərc qrupları",
-      "mcp": "MCP Keçidi"
+      "mcp": "MCP keçidi"
     },
     "banner": {
       "permissionWarning": "Bəzi konfiqurasiya faylları açıq icazələrə malikdir ({{files}}). Başlanğıc və istəklər əks halda işləyir. Bunu Parametrlər → Təhlükəsizlik-dən düzəldin, və ya ehtiyac olduqda hostun faylsistemindən düzəldin.",
@@ -160,7 +160,7 @@
       "paidModelsInPlay_other": "{{count}} ödənişli model iştirakda",
       "metricCost": "Dəyər",
       "metricTokens": "Tokenlər",
-      "totalCost": "Ümumi Dəyər",
+      "totalCost": "Ümumi dəyər",
       "routed": "Yönləndirildi: {{value}}",
       "saved": "Qənaət: {{value}}",
       "usdThisPeriod": "USD bu dövr üçün",
@@ -188,7 +188,7 @@
         "loadFailed": "İsteğe bağlı asılılıq quraşdırılıb, amma onun yerli kitabxanası xidmət hostunda yüklənə bilmir (məsələn Alpine görüntüsündə glibc-only ikili). Bu hostda bu addım əlçatmazdır."
       },
       "checkpointAria": "LLMLingua-2 dayanacağı",
-      "checkpointsNote": "Xidmət hostundakı checkpointlər. Bunlar paylaşılır: onu seçən hər Router eyni yükləməni istifadə edir.",
+      "checkpointsNote": "Xidmət hostundakı checkpointlər. Bunlar paylaşılır: onu seçən hər router eyni yükləməni istifadə edir.",
       "defaultBadge": "varsayılan",
       "download": "Yüklə",
       "downloadingLabel": "Yüklənir {{label}}",
@@ -200,14 +200,14 @@
       "startFailed": "Yükləmə başlaya bilmədi"
     },
     "routingPolicies": {
-      "title": "Yönləndirmə Siyasətləri",
+      "title": "Yönləndirmə siyasətləri",
       "subtitle": "Siyasətlər sorğuların necə yönləndirildiyini müəyyən edir. Onlar yuxarıdan aşağıya ardıcıllıqla icra olunur.",
       "removePolicy": "Siyasəti sil",
       "disabledBadge": "Deaktivdir",
       "removeIntent": "Niyyəti sil",
       "removeExample": "Nümunəni sil",
-      "routingModels": "Yönləndirmə Modelləri",
-      "embeddingModels": "Embedding Modelləri",
+      "routingModels": "Yönləndirmə modelləri",
+      "embeddingModels": "Embedding modelləri",
       "maxCompletionTokens": "Maks. tamamlama tokeni",
       "maxPromptChars": "Maks. sorğu simvolu",
       "similarityThreshold": "Oxşarlıq həddi",
@@ -216,10 +216,10 @@
       "confidenceThreshold": "Əminlik həddi",
       "ambiguityMargin": "Qeyri-müəyyənlik marjası",
       "maxCallsPerWindow": "Pəncərə üzrə maks. çağırış",
-      "addFallbackModel": "Ehtiyat Model Əlavə Et",
-      "autoRoutingLabel": "Avtomatik Yönləndirmə",
+      "addFallbackModel": "Ehtiyat model əlavə et",
+      "autoRoutingLabel": "Avtomatik yönləndirmə",
       "autoRoutingHint": "Aktivdirsə, trafik xüsusi sorğular olmadan paylanır. Deaktivdirsə, AI-ya hər hədəf modeli nə vaxt seçəcəyini göstərən xüsusi sorğular yaza bilərsiniz.",
-      "additionalPromptInfoLabel": "Əlavə Sorğu Məlumatı",
+      "additionalPromptInfoLabel": "Əlavə sorğu məlumatı",
       "additionalPromptInfoPlaceholder": "Yönləndirmə sorğusuna daxil ediləcək əlavə təlimatlar...",
       "addExamplePlaceholder": "Nümunə əlavə edin və Enter basın…",
       "addIntentPlaceholder": "Niyyət əlavə edin və Enter basın…",
@@ -261,7 +261,7 @@
       "selectModel": "Model seçin",
       "context": {
         "allowCompaction": "Kompaktlaşdırmaya icazə ver",
-        "allowCompactionHint": "Konteks pəncərəsi çox kiçik olan modeli istisna etməkdənsə, Kompaktlaşdırıcı sorğunu uyğunlaşdırmaq üçün kiçildsin. Bu yalnız Router-in Kompaktlaşdırıcısı aktiv olduqda təsir göstərir.",
+        "allowCompactionHint": "Konteks pəncərəsi çox kiçik olan modeli istisna etməkdənsə, kompaktlaşdırıcı sorğunu uyğunlaşdırmaq üçün kiçildsin. Bu yalnız router-in kompaktlaşdırıcısı aktiv olduqda təsir göstərir.",
         "feasibilityRatio": "Mümkünlük nisbəti",
         "compactScore": "Kompaktlaşdırma balı",
         "ratioInvalid": "Mümkünlük nisbəti 1-dən böyük olmalıdır.",
@@ -356,8 +356,8 @@
       "target": "Hədəf",
       "embeddingModel": "Embedding modeli",
       "judgeModel": "Qiymətləndirici model",
-      "contentGuardrails": "Məzmun Mühafizələri",
-      "piiPolicies": "PII Siyasətləri",
+      "contentGuardrails": "Məzmun mühafizələri",
+      "piiPolicies": "PII siyasətləri",
       "addSecurityPolicyPlaceholder": "Təhlükəsizlik siyasəti əlavə edin...",
       "removePolicyTooltip": "Siyasəti sil",
       "deleteRuleAriaLabel": "Qaydanı sil",
@@ -377,11 +377,11 @@
       "customInstructionsRequired": "Xüsusi təlimatlar tələb olunur.",
       "enabledLabel": "Aktiv",
       "contentGuardrailsHint": "Sorğuları və cavabları konfiqurasiya edilmiş qaydalara qarşı yoxlayır. Ən azı bir qayda konfiqurasiya edildikdə aktivdir.",
-      "securityPoliciesHeading": "Təhlükəsizlik Siyasətləri",
+      "securityPoliciesHeading": "Təhlükəsizlik siyasətləri",
       "noSecurityPolicies": "Təhlükəsizlik siyasəti konfiqurasiya edilməyib.",
       "piiPoliciesHint": "Şəxsi məlumatları aşkarlayır və gizlədir. Hər siyasət sorğu girişini, model cavabını və ya hər ikisini hədəf alır və öz element dəstini idarə edir.",
       "noPiiPolicies": "PII siyasəti konfiqurasiya edilməyib.",
-      "addPolicyButton": "+ Siyasət Əlavə Et",
+      "addPolicyButton": "+ Siyasət əlavə et",
       "injectionWarningTitle": "Sorğu yükü inyeksiya ilə dəyişdirilib",
       "injectionWarningBody": "Bir və ya bir neçə qayda öz təlimatını gedən sorğunun sistem sorğusuna yeridir, buna görə provayderə göndərilən yük dəyişdirilir. Əlavə model çağırışı edilmir və heç nə bloklanmır; xidmət göstərən model təlimatı özü tətbiq edir.",
       "streamingDisabledWarningTitle": "Bu router üçün axın deaktiv edilib",
@@ -421,59 +421,59 @@
       }
     },
     "connectionFields": {
-      "azureResourceName": "Azure Resurs Adı",
+      "azureResourceName": "Azure Resurs adı",
       "azureResourceNamePlaceholder": "myresource",
       "azureResourceNameHint": "Azure OpenAI resursunun adı (Azure portalından).",
       "deploymentId": "Yerləşdirmə ID",
       "deploymentIdPlaceholder": "gpt-4o-deployment",
       "deploymentIdHint": "Azure OpenAI Studio-da yaratdığınız deployment adı.",
-      "azureApiVersionLabel": "API Versiyası",
+      "azureApiVersionLabel": "API versiyası",
       "azureApiVersionDefaultHint": "(standart: 2024-02-01)",
       "azureApiVersionPlaceholder": "2024-02-01",
-      "awsRegion": "AWS Bölgəsi",
+      "awsRegion": "AWS bölgəsi",
       "awsRegionPlaceholder": "us-east-1",
-      "awsAccessKeyId": "AWS Giriş Açarı ID",
+      "awsAccessKeyId": "AWS giriş açarı ID",
       "awsAccessKeyIdPlaceholder": "AKIAIOSFODNN7EXAMPLE",
-      "awsSecretAccessKey": "AWS Gizli Giriş Açarı",
+      "awsSecretAccessKey": "AWS gizli giriş açarı",
       "awsSecretAccessKeyPlaceholderExisting": "Mövcud dəyəri saxlamaq üçün boş qoyun",
       "awsSecretAccessKeyPlaceholderNew": "wJalrXUtnFEMI/K7MDENG/…",
-      "awsSessionTokenLabel": "Sessiya Tokeni",
+      "awsSessionTokenLabel": "Sessiya tokeni",
       "awsSessionTokenOptionalHint": "(isteğe bağlı, müvəqqəti kimlik məlumatları üçün)",
       "awsSessionTokenPlaceholder": "AQoDYXdz…",
-      "gcpProjectId": "GCP Layihə ID",
+      "gcpProjectId": "GCP layihə ID",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "Yerləşmə",
       "gcpLocationDefaultHint": "(standart: us-central1)",
       "gcpLocationPlaceholder": "us-central1",
-      "gcpServiceAccountKeyLabel": "Xidmət Hesabı Açarı",
+      "gcpServiceAccountKeyLabel": "Xidmət hesabı açarı",
       "gcpServiceAccountKeyJsonHint": "(JSON)",
       "endpointUrl": "Uç nöqtəsi URL",
       "optional": "(isteğe bağlı)",
       "webProvider": {
         "unofficialWarningTitle": "Qeyri-rəsmi provayder — öz riskinizlə istifadə edin.",
-        "unofficialWarningBody": "Bu inteqrasiya sənədləşdirilməmiş daxili API-dən istifadə edir, bu da xəbərdarlıq etmədən dəyişə və ya pozula bilər. Provayderin İstifadə Şərtlərini pozaraq hesabın dayandırılmasına səbəb ola bilər.",
-        "accessTokenLabel": "Giriş Tokeni",
-        "sessionTokenLabel": "Sessiya Tokeni",
+        "unofficialWarningBody": "Bu inteqrasiya sənədləşdirilməmiş daxili API-dən istifadə edir, bu da xəbərdarlıq etmədən dəyişə və ya pozula bilər. Provayderin istifadə şərtlərini pozaraq hesabın dayandırılmasına səbəb ola bilər.",
+        "accessTokenLabel": "Giriş tokeni",
+        "sessionTokenLabel": "Sessiya tokeni",
         "accessTokenPlaceholder": "eyJ…",
         "sessionTokenPlaceholder": "sessionKey cookie dəyərini yapışdırın (sk-ant-sid…)",
         "openaiInstructions": "ChatGPT-yə daxil olduqda, yeni tabda <code>https://chatgpt.com/api/auth/session</code> açın. <code>accessToken</code> sahəsinin dəyərini (eyJ ilə başlayır) kopyalayın. Token təxminən 10 gün etibarlıdır; Test 401 xətası ilə uğursuz olmağa başlayanda yenisini yapışdırın. Etibarlı giriş üçün aşağıdaki <strong>cf_clearance</strong> sahəsini də doldurun.",
         "anthropicInstructions": "<strong>Sessiya açarını necə əldə etmək olar:</strong> <code>https://claude.ai</code> saytında hesabınıza daxil olduqdan sonra DevTools-u açmaq üçün F12 düyməsini basın. Chrome/Edge: <strong>Application</strong> → Cookies → <code>https://claude.ai</code>. Firefox: <strong>Storage</strong> → Cookies → <code>https://claude.ai</code>. <code>sessionKey</code> cookie-sinin <strong>Value</strong> dəyərini kopyalayın (<code>sk-ant-sid</code> ilə başlayır, məsələn <code>sk-ant-sid02-</code>). Bu HttpOnly cookie-dir, ona görə səhifə konsolundan görünmür. Çıxış edənə və ya müddəti bitənə qədər etibarlı qalır; Test uğursuz olmağa başlasa, yenisini yapışdırın."
       },
       "subscriptionProvider": {
-        "oauthTokenLabel": "Abunə OAuth Tokeni",
+        "oauthTokenLabel": "Abunə OAuth tokeni",
         "tokenWhitespace": "Tokenin içində boşluq və ya sətir sonu var. Tokeni bunlar olmadan bütöv yenidən yapışdırın.",
         "authFilePathLabel": "Autentifikasiya faylının yolu",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (standart)",
         "anthropicTitle": "Claude Pro/Max abunənizdən istifadə edin.",
         "anthropicRunCommandStep": "Bu əmri işə salın və çap etdiyi tokeni kopyalayın:",
-        "anthropicPasteTokenStep": "Tokeni aşağıdaki <em>Abunə OAuth Tokeni</em> sahəsinə yerləşdirin.",
-        "termsNote": "Bitəndə yenidən yaradın. Keçid vasitəsilə abunədən istifadə provayderin Şərtlərinə zidd ola bilər.",
+        "anthropicPasteTokenStep": "Tokeni aşağıdaki <em>abunə OAuth tokeni</em> sahəsinə yerləşdirin.",
+        "termsNote": "Bitəndə yenidən yaradın. Keçid vasitəsilə abunədən istifadə provayderin şərtlərinə zidd ola bilər.",
         "openaiTitle": "Codex tətbiqi vasitəsilə ChatGPT Plus/Pro abunənizdən istifadə edin.",
         "openaiLoginStep": "ChatGPT Plus/Pro hesabınızla Codex desktop tətbiqinə daxil olun.",
         "openaiAutoRefreshStep": "Routerly access tokeninizi <code>~/.codex/auth.json</code> faylından oxuyur və avtomatik yeniləyir. Əl ilə kopyalama/yerləşdirmə lazım deyil.",
-        "openaiAuthFilePathStep": "Standart yolu istifadə etmək üçün <em>Autentifikasiya faylının yolu</em> sahəsini boş qoyun, ya da Codex tətbiqiniz autentifikasiyanı başqa yerdə saxlayırsa xüsusi yol daxil edin.",
-        "openaiTermsNote": "Keçid vasitəsilə abunədən istifadə provayderin Şərtlərinə zidd ola bilər."
+        "openaiAuthFilePathStep": "Standart yolu istifadə etmək üçün <em>autentifikasiya faylının yolu</em> sahəsini boş qoyun, ya da Codex tətbiqiniz autentifikasiyanı başqa yerdə saxlayırsa xüsusi yol daxil edin.",
+        "openaiTermsNote": "Keçid vasitəsilə abunədən istifadə provayderin şərtlərinə zidd ola bilər."
       },
       "copyCode": {
         "copiedTooltip": "Kopyalandı!",
@@ -502,7 +502,7 @@
       }
     },
     "unsavedChanges": {
-      "title": "Saxlanmamış Dəyişikliklər",
+      "title": "Saxlanmamış dəyişikliklər",
       "message": "Saxlanmamış dəyişiklikləriniz var. İndi çıxsanız, dəyişiklikləriniz itəcək.",
       "stay": "Qal",
       "leaveAnyway": "Hər halda çıx"
@@ -520,8 +520,8 @@
       "responseJson": "cavab JSON",
       "cacheEmbeddingCall": "KEŞ EMBEDDING ÇAĞIRIŞI",
       "fallbackAttempt": "ehtiyat cəhd #{{attempt}}",
-      "embeddingModel": "Embedding Modeli",
-      "upstreamModel": "Yuxarı Axın Modeli",
+      "embeddingModel": "Embedding modeli",
+      "upstreamModel": "Yuxarı axın modeli",
       "provider": "Provayder",
       "source": "Mənbə",
       "endpoint": "Endpoint",
@@ -684,12 +684,12 @@
         "default": {
           "label": "Default",
           "description": "Siyasət ballarının çəkili orta qiyməti, ən yüksək bal əvvəl.",
-          "orchestratorDescription": "Siyasət keyfiyyət ballarının çəkili ortalaması namizədləri Router-ları ardıcıllıqla yerləşdirir."
+          "orchestratorDescription": "Siyasət keyfiyyət ballarının çəkili ortalaması namizədləri router-ları ardıcıllıqla yerləşdirir."
         },
         "decision-model": {
           "label": "Qərar modeli",
           "description": "Qərar modeli sorğunu və bütün siyasətlərin nəticələrini alır və hər bir namizədi sıralayır. Cavab verə bilmədikdə və ya kifayət qədər əmin olmadıqda, əvəzinə standart alqoritm sıralayır.",
-          "orchestratorDescription": "Qərar modeli sorğunu və hər bir namizəd Routerin siqnallarını (\"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\", \"$t(common.routingPolicies.labels.budget-remaining)\") alır və onları sıralayır. Cavab verə bilmədikdə və ya kifayət qədər əmin olmadıqda, əvəzinə standart alqoritm sıralayır."
+          "orchestratorDescription": "Qərar modeli sorğunu və hər bir namizəd routerin siqnallarını (\"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\", \"$t(common.routingPolicies.labels.budget-remaining)\") alır və onları sıralayır. Cavab verə bilmədikdə və ya kifayət qədər əmin olmadıqda, əvəzinə standart alqoritm sıralayır."
         }
       },
       "fromProfileHint": "Təyin olunmuş yönləndirmə profilindən göstərilir. Onu profil səhifəsində dəyişdirə bilərsiniz.",
@@ -767,7 +767,7 @@
   },
   "profile": {
     "header": {
-      "title": "Mənim Profilim",
+      "title": "Mənim profilim",
       "subtitle": "Hesab parametrlərinizi idarə edin"
     },
     "tabs": {
@@ -838,14 +838,14 @@
     "security": {
       "roleLabel": "Rol:",
       "password": {
-        "heading": "Parolu Dəyişdir",
-        "currentLabel": "Cari Parol",
-        "newLabel": "Yeni Parol",
+        "heading": "Parolu dəyişdir",
+        "currentLabel": "Cari parol",
+        "newLabel": "Yeni parol",
         "newPlaceholder": "Minimum 8 simvol",
-        "confirmLabel": "Yeni Parolu Təsdiqlə",
+        "confirmLabel": "Yeni parolu təsdiqlə",
         "success": "Parol uğurla dəyişdirildi.",
         "saving": "Saxlanılır...",
-        "submit": "Parolu Dəyişdir",
+        "submit": "Parolu dəyişdir",
         "errors": {
           "mismatch": "Parollar uyğun gəlmir.",
           "tooShort": "Yeni parol ən azı 8 simvol olmalıdır.",
@@ -853,9 +853,9 @@
         }
       },
       "tfa": {
-        "heading": "İkifaktorlu Autentifikasiya",
+        "heading": "İkifaktorlu autentifikasiya",
         "notEnabled": "2FA aktiv deyil. Hesabınızı zamana əsaslanan birdəfəlik parolla qoruyun.",
-        "enableButton": "İkifaktorlu Autentifikasiyanı Aktivləşdir",
+        "enableButton": "İkifaktorlu autentifikasiyanı aktivləşdir",
         "scanInstructions": "Autentifikator tətbiqinizlə (Google Authenticator, Authy və s.) bu QR kodunu skan edin, sonra təsdiq üçün 6 rəqəmli kodu daxil edin.",
         "qrAlt": "2FA quraşdırma QR kodu",
         "addAccountInstructions": "Autentifikator tətbiqinizi açın (Google Authenticator, Authy, 1Password və s.) və yeni hesab əlavə edin:",
@@ -869,7 +869,7 @@
         "saveBackupCodes": "Bu ehtiyat kodları saxlayın. Autentifikatorunuza girişi itirsəniz, hər biri bir dəfə istifadə edilə bilər.",
         "copyBackupCodes": "Ehtiyat kodları kopyala",
         "confirmCodeLabel": "Aktivləşdirmək üçün tətbiqinizdən kodu daxil edin",
-        "activate": "2FA-nı Aktivləşdir",
+        "activate": "2FA-nı aktivləşdir",
         "cancel": "Ləğv et",
         "enabledBadge": "2FA aktivdir",
         "newBackupCodesLabel": "Yeni ehtiyat kodları (indi saxlayın):",
@@ -878,7 +878,7 @@
         "regenerate": "Yenidən yarat",
         "regenerateBackupCodes": "Ehtiyat kodları yenidən yarat",
         "disableLabel": "2FA-nı deaktiv et (autentifikator kodunu daxil edin)",
-        "disable": "2FA-nı Deaktiv Et",
+        "disable": "2FA-nı deaktiv et",
         "errors": {
           "setupFailed": "Quraşdırma alınmadı",
           "confirmFailed": "Təsdiq alınmadı",
@@ -894,8 +894,8 @@
       },
       "revokeConfirm": "\"{{name}}\" MCP tokenini ləğv edilsin? Onu istifadə edən müştərilər dərhal işləməyi dayandıracaq.",
       "tokens": {
-        "heading": "MCP Tokenləri",
-        "newToken": "Yeni Token",
+        "heading": "MCP tokenləri",
+        "newToken": "Yeni token",
         "description": "Hər token sizin adınızdan hərəkət edir: rolunuzun icazə verdiyi alətləri dəqiq göstərir. Tam dəyər yalnız bir dəfə, onu yaradan səhifədə göstərilir.",
         "empty": "Hələ MCP tokeni yoxdur. MCP müştərisini qoşmaq üçün bir tokendir yaradın.",
         "created": "Yaradıldı",
@@ -905,7 +905,7 @@
         "revokeTitle": "Tokeni ləğv et"
       },
       "tools": {
-        "heading": "Tokenlərinizin Əlçatan Etdiyi Alətlər",
+        "heading": "Tokenlərinizin əlçatan etdiyi alətlər",
         "empty": "Rolunuz heç bir MCP aləti verilmir. Lazım olan icazələr üçün administratordan xahiş edin.",
         "table": {
           "name": "Ad",
@@ -916,7 +916,7 @@
         }
       },
       "connect": {
-        "heading": "MCP Müştərisini Qoşun",
+        "heading": "MCP müştərisini qoşun",
         "descriptionPre": "Qoşduğunuz müştərini seçin, sonra",
         "descriptionPost": "əvəzinə tokenlərinizdən birini istifadə edin. Token yaradıldıqda eyni parça artıq dəyər ilə göstərilir.",
         "otherClient": "Digər hər hansı müştəri",
@@ -928,7 +928,7 @@
       },
       "newToken": {
         "backToMcp": "MCP-yə qayıt",
-        "title": "Yeni MCP Tokeni",
+        "title": "Yeni MCP tokeni",
         "subtitle": "Token sizin adınızdan hərəkət edir: rolunuzun icazə verdiyi alətləri dəqiq göstərir.",
         "nameLabel": "Ad",
         "namePlaceholder": "laptop",
@@ -1069,9 +1069,9 @@
       },
       "savedSuccess": "Parametrlər uğurla saxlanıldı.",
       "saving": "Saxlanılır…",
-      "saveSettings": "Parametrləri Saxla",
+      "saveSettings": "Parametrləri saxla",
       "serverInfo": {
-        "heading": "Server Məlumatı",
+        "heading": "Server məlumatı",
         "readOnly": "Yalnız oxumaq üçün. Host və port mühitdən və ya parametr faylından gəlir, buradan deyil.",
         "reachableAt": "Əlçatan ünvan",
         "reachableAtAny": "Bu ünvanlardan hər hansı birindən əlçatandır",
@@ -1085,12 +1085,12 @@
         "uptime": "İşləmə müddəti"
       },
       "runtime": {
-        "heading": "İşləmə Vaxtı Parametrləri",
-        "logLevel": "Jurnal Səviyyəsi",
+        "heading": "İşləmə vaxtı parametrləri",
+        "logLevel": "Jurnal səviyyəsi",
         "logLevelHint": "Xidmət jurnallarının ətraflılığını idarə edir.",
         "publicUrl": "Açıq URL",
-        "publicUrlHint": "Xidmətin xarici müştərilər üçün əlçatan olduğu əsas URL (məs. <code>http://192.168.1.10:3000</code>). Hər router-in <strong>Necə qoşulmalı</strong> bölməsində istifadə olunur. İdarə paneli xidmətdən fərqli maşında və ya portda işlədikdə faydalıdır.",
-        "usageRetention": "İstifadə Saxlama",
+        "publicUrlHint": "Xidmətin xarici müştərilər üçün əlçatan olduğu əsas URL (məs. <code>http://192.168.1.10:3000</code>). Hər router-in <strong>necə qoşulmalı</strong> bölməsində istifadə olunur. İdarə paneli xidmətdən fərqli maşında və ya portda işlədikdə faydalıdır.",
+        "usageRetention": "İstifadə saxlama",
         "noLimit": "Limit yoxdur",
         "maxAgeDays": "Maks. yaş (gün)",
         "maxSizeMb": "Maks. ölçü (MB)",
@@ -1100,11 +1100,11 @@
       },
       "internationalization": {
         "heading": "Beynəlmiləlləşdirmə",
-        "defaultLanguage": "Standart Dil",
+        "defaultLanguage": "Standart dil",
         "defaultLanguageHint": "Öz dilini seçməyən istifadəçilər üçün panel dilində. İstifadəçinin şəxsi seçimini ləğv etmir."
       },
       "telemetry": {
-        "heading": "Anonim Metrikalar",
+        "heading": "Anonim metrikalar",
         "neverAutomatic": "Routerly heç vaxt məlumatları avtomatik göndərmir.",
         "noChoice": "Hələ seçim etməmisiniz.",
         "enabledStatus": "Anonim quraşdırma metrikaları aktivdir.",
@@ -1130,7 +1130,7 @@
         },
         "ses": {
           "label": "Amazon SES",
-          "description": "AWS Sadə E-poçt Xidməti"
+          "description": "AWS sadə E-poçt xidməti"
         },
         "sendgrid": {
           "label": "SendGrid",
@@ -1138,7 +1138,7 @@
         },
         "azure": {
           "label": "Azure Kommunikasiya",
-          "description": "Azure Kommunikasiya Xidmətləri"
+          "description": "Azure Kommunikasiya xidmətləri"
         },
         "google": {
           "label": "Google / Gmail",
@@ -1158,7 +1158,7 @@
         },
         "pagerduty": {
           "label": "PagerDuty",
-          "description": "PagerDuty Hadisələr API v2"
+          "description": "PagerDuty hadisələr API v2"
         },
         "discord": {
           "label": "Discord",
@@ -1169,25 +1169,25 @@
         "providerError": "Provayder – Xəta",
         "providerDegraded": "Provayder – Zəifləmə",
         "providerRecovered": "Provayder – Bərpa olundu",
-        "providerRateLimited": "Provayder – Sürət Limitli",
-        "routingNoCandidates": "Yönləndirmə – Namizəd Yoxdur",
-        "routingFallbackUsed": "Yönləndirmə – Ehtiyat İstifadə Edildi",
-        "authLoginFailed": "Autentifikasiya – Giriş Uğursuz",
-        "authTokenInvalid": "Autentifikasiya – Token Yanlış",
-        "configModelAdded": "Konfiqurasiya – Model Əlavə Edildi",
-        "configModelDeleted": "Konfiqurasiya – Model Silindi",
-        "configRouterCreated": "Konfiqurasiya – Router Yaradıldı",
-        "configRouterDeleted": "Konfiqurasiya – Router Silindi",
-        "budgetThresholdReached": "Büdcə – Hədə Çatıldı",
+        "providerRateLimited": "Provayder – Sürət limitli",
+        "routingNoCandidates": "Yönləndirmə – Namizəd yoxdur",
+        "routingFallbackUsed": "Yönləndirmə – Ehtiyat istifadə edildi",
+        "authLoginFailed": "Autentifikasiya – Giriş uğursuz",
+        "authTokenInvalid": "Autentifikasiya – Token yanlış",
+        "configModelAdded": "Konfiqurasiya – Model əlavə edildi",
+        "configModelDeleted": "Konfiqurasiya – Model silindi",
+        "configRouterCreated": "Konfiqurasiya – Router yaradıldı",
+        "configRouterDeleted": "Konfiqurasiya – Router silindi",
+        "budgetThresholdReached": "Büdcə – Hədə çatıldı",
         "budgetExceeded": "Büdcə – Keçildi",
         "budgetReset": "Büdcə – Sıfırlandı",
         "systemStartup": "Sistem – Başlanğıc",
         "systemShutdown": "Sistem – Söndürmə",
-        "systemUpdateAvailable": "Sistem – Yenilənmə Mövcuddur",
-        "systemPermissionsUnsafe": "Sistem – Təhlükəli Fayl İcazələri",
-        "quotaThresholdReached": "Büdcə – Model Kvotası Yaxınında",
-        "quotaExhausted": "Büdcə – Model Kvotası Tükəndi",
-        "quotaReset": "Büdcə – Model Kvotası Sıfırlandı"
+        "systemUpdateAvailable": "Sistem – Yenilənmə mövcuddur",
+        "systemPermissionsUnsafe": "Sistem – Təhlükəli fayl icazələri",
+        "quotaThresholdReached": "Büdcə – Model kvotası yaxınında",
+        "quotaExhausted": "Büdcə – Model kvotası tükəndi",
+        "quotaReset": "Büdcə – Model kvotası sıfırlandı"
       },
       "removeChannelTooltip": "Kanalı sil",
       "removeChannelConfirm": "Kanal silinsin?",
@@ -1207,14 +1207,14 @@
         "tokenRead": "Tokenlər – Oxu",
         "tokenWrite": "Tokenlər – Yazı",
         "roleWrite": "Rollar – Yazı",
-        "auditRead": "Audit Jurnalı – Oxu",
+        "auditRead": "Audit jurnalı – Oxu",
         "modulesRead": "Modullar – Oxu",
         "connectionsRead": "Bağlantılar – Oxu",
         "connectionsManage": "Bağlantılar – İdarə et",
         "resilienceRead": "Dözümlülük – Oxu",
         "resilienceManage": "Dözümlülük – İdarə et",
-        "profilesRead": "Yönləndirmə Profilləri – Oxu",
-        "profilesManage": "Yönləndirmə Profilləri – İdarə et",
+        "profilesRead": "Yönləndirmə profilləri – Oxu",
+        "profilesManage": "Yönləndirmə profilləri – İdarə et",
         "optimizersRead": "Optimizatorlar – Oxu",
         "optimizersManage": "Optimizatorlar – İdarə et",
         "experimentsRead": "Eksperimentlər – Oxu",
@@ -1251,28 +1251,28 @@
       "fields": {
         "dashboardHint": "Uyğun hadisələri daxili bildiriş qutusuna yönləndirir. Kimlik məlumatı tələb olunmur.",
         "labels": {
-          "fromAddress": "Göndərən Ünvan",
-          "fromName": "Göndərən Ad",
+          "fromAddress": "Göndərən ünvan",
+          "fromName": "Göndərən ad",
           "host": "Host",
           "port": "Port",
           "tls": "TLS/SSL",
           "username": "İstifadəçi adı",
           "password": "Parol",
-          "awsRegion": "AWS Bölgəsi",
-          "accessKeyId": "Giriş Açarı ID",
-          "secretAccessKey": "Gizli Giriş Açarı",
-          "apiKey": "API Açarı",
-          "connectionString": "Bağlantı Sətri",
+          "awsRegion": "AWS bölgəsi",
+          "accessKeyId": "Giriş açarı ID",
+          "secretAccessKey": "Gizli giriş açarı",
+          "apiKey": "API açarı",
+          "connectionString": "Bağlantı sətri",
           "clientId": "Müştəri ID",
-          "clientSecret": "Müştəri Gizli Açarı",
-          "refreshToken": "Yeniləmə Tokeni",
+          "clientSecret": "Müştəri gizli açarı",
+          "refreshToken": "Yeniləmə tokeni",
           "url": "URL",
           "method": "Metod",
-          "signingSecret": "İmza Sirri",
-          "botToken": "Bot Tokeni",
+          "signingSecret": "İmza sirri",
+          "botToken": "Bot tokeni",
           "channelId": "Kanal ID",
           "webhookUrl": "Vebhook URL",
-          "integrationKey": "İnteqrasiya Açarı"
+          "integrationKey": "İnteqrasiya açarı"
         },
         "values": {
           "enabled": "Aktiv",
@@ -1347,7 +1347,7 @@
         "allTypes": "Bütün növlər",
         "searchPlaceholder": "Kanalları filtrlə…",
         "searchChannelsPlaceholder": "Kanalları axtar…",
-        "addButton": "Kanal Əlavə Et",
+        "addButton": "Kanal əlavə et",
         "addSearchPlaceholder": "Kanalları axtar…",
         "noResults": "Nəticə yoxdur",
         "emptyTitle": "Hələ heç bir bildiriş kanalı konfiqurasiya edilməyib.",
@@ -1376,12 +1376,12 @@
         "testSection": {
           "title": "Test göndər",
           "recipientPlaceholder": "recipient@example.com",
-          "sendButton": "Test Göndər",
+          "sendButton": "Test göndər",
           "sendingButton": "Göndərilir…",
           "hintEmail": "Öz hesab e-poçtunuza göndərmək üçün boş qoyun. Test saxlanmış kanal konfiqurasiyasını istifadə edir.",
           "hintOther": "Test saxlanmış kanal konfiqurasiyasını istifadə edir. Yenilənmiş parametrləri sınamaq üçün əvvəlcə dəyişiklikləri saxlayın."
         },
-        "saveButton": "Dəyişiklikləri Saxla",
+        "saveButton": "Dəyişiklikləri saxla",
         "savingButton": "Saxlanılır…",
         "errors": {
           "loadFailed": "Yükləmək alınmadı",
@@ -1395,27 +1395,27 @@
         "pickerSubtitle": "Konfiqurasiya etmək üçün bildiriş provayderini seçin.",
         "heading": "Yeni {{provider}} kanalı",
         "subtitle": "Yeni bildiriş kanalı konfiqurasiya edin.",
-        "createButton": "Kanal Yarat",
+        "createButton": "Kanal yarat",
         "creatingButton": "Yaradılır…",
         "errors": {
           "createFailed": "Yaratmaq alınmadı"
         }
       },
       "sendTest": "Test göndər",
-      "fromAddress": "Göndərən Ünvan",
+      "fromAddress": "Göndərən ünvan",
       "individualUsers": "Fərdi istifadəçilər",
       "host": "Host",
       "port": "Port",
-      "apiKey": "API Açarı",
-      "connectionString": "Bağlantı Sətri",
+      "apiKey": "API açarı",
+      "connectionString": "Bağlantı sətri",
       "clientId": "Müştəri ID",
-      "clientSecret": "Müştəri Sirri",
-      "refreshToken": "Yeniləmə Tokeni",
+      "clientSecret": "Müştəri sirri",
+      "refreshToken": "Yeniləmə tokeni",
       "method": "Metod",
-      "botToken": "Bot Tokeni",
+      "botToken": "Bot tokeni",
       "channelId": "Kanal ID",
-      "webhookUrl": "Vebhook Ünvanı",
-      "integrationKey": "İnteqrasiya Açarı"
+      "webhookUrl": "Vebhook ünvanı",
+      "integrationKey": "İnteqrasiya açarı"
     },
     "integrations": {
       "types": {
@@ -1464,17 +1464,17 @@
           "headers": "Başlıqlar"
         },
         "datadog": {
-          "apiKey": "API Açarı",
+          "apiKey": "API açarı",
           "placeholder": "Datadog API açarınız",
           "description": "Datadog hesabınızda <strong>Organization Settings → API Keys</strong> altında tapılır.",
           "site": "Sayt"
         },
         "grafana": {
-          "remoteWriteUrl": "Uzaq Yazma URL",
+          "remoteWriteUrl": "Uzaq yazma URL",
           "description": "<strong>Grafana Cloud → Connections → Prometheus → Details</strong> bölməsində \"Remote Write Endpoint\" kimi tapılır.",
           "username": "İstifadəçi adı / Stack ID",
           "usernameHint": "Prometheus bağlantı detallarında göstərilən rəqəm ID.",
-          "apiKey": "API Açarı / Token",
+          "apiKey": "API açarı / Token",
           "apiKeyHint": "<strong>MetricsPublisher</strong> roluna malik Grafana Cloud tokeni."
         },
         "influxdb": {
@@ -1506,7 +1506,7 @@
       "test": "Sına",
       "saving": "Saxlanılır…",
       "save": "Saxla",
-      "addButton": "İnteqrasiya Əlavə Et",
+      "addButton": "İnteqrasiya əlavə et",
       "noPermission": "İnteqrasiyaları görmək üçün icazəniz yoxdur.",
       "intro": "Routerly metriklərini və sorğu izlərini monitorinq alətlərinizə göndərin.",
       "columns": {
@@ -1566,7 +1566,7 @@
       },
       "saved": "Saxlanıldı.",
       "refreshed": "Yeniləndi.",
-      "heading": "Provayder Kataloq Anbarları",
+      "heading": "Provayder kataloq anbarları",
       "refreshing": "Yenilənir…",
       "refresh": "Yenilə",
       "nextRefresh": "Növbəti: {{date}}",
@@ -1575,7 +1575,7 @@
         "priority": "#",
         "url": "URL",
         "updated": "Yeniləndi",
-        "lastCheck": "Sonuncu Yoxlama",
+        "lastCheck": "Sonuncu yoxlama",
         "status": "Vəziyyət",
         "channel": "Kanal"
       },
@@ -1587,7 +1587,7 @@
       },
       "edit": "Redaktə et",
       "removeTooltip": "Sil",
-      "addRepository": "Anbar Əlavə Et",
+      "addRepository": "Anbar əlavə et",
       "checking": "Yoxlanılır…",
       "add": "Əlavə et",
       "removeConfirm": "\"{{url}}\" anbarı silinsin?",
@@ -1606,9 +1606,9 @@
     "about": {
       "headings": {
         "application": "Tətbiq",
-        "runtime": "İşləmə Vaxtı",
+        "runtime": "İşləmə vaxtı",
         "storage": "Yaddaş",
-        "softwareUpdate": "Proqram Yenilənməsi"
+        "softwareUpdate": "Proqram yenilənməsi"
       },
       "labels": {
         "version": "Versiya",
@@ -1651,11 +1651,11 @@
     },
     "security": {
       "authentication": "Autentifikasiya",
-      "requireMfa": "Bütün istifadəçilər üçün İkifaktorlu Autentifikasiya tələb et",
-      "requireMfaHint": "Aktiv olduqda, 2FA quraşdırmayan istifadəçilər daxil olduqdan sonra bunu etmək üçün təklif görəcək. İstifadəçilər 2FA-nı öz Profil səhifəsində konfiqurasiya edə bilər.",
+      "requireMfa": "Bütün istifadəçilər üçün ikifaktorlu autentifikasiya tələb et",
+      "requireMfaHint": "Aktiv olduqda, 2FA quraşdırmayan istifadəçilər daxil olduqdan sonra bunu etmək üçün təklif görəcək. İstifadəçilər 2FA-nı öz profil səhifəsində konfiqurasiya edə bilər.",
       "savedSuccess": "Parametrlər uğurla saxlanıldı.",
       "saving": "Saxlanılır…",
-      "saveSettings": "Parametrləri Saxla",
+      "saveSettings": "Parametrləri saxla",
       "errors": {
         "loadFailed": "Parametrləri yükləmək alınmadı",
         "saveFailed": "Parametrləri saxlamaq alınmadı"
@@ -1669,10 +1669,10 @@
       "security": "Təhlükəsizlik",
       "notifications": "Bildirişlər",
       "integrations": "İnteqrasiyalar",
-      "catalog": "Provayder Kataloqu",
+      "catalog": "Provayder kataloqu",
       "users": "İstifadəçilər",
       "roles": "Rollar",
-      "audit": "Audit Jurnalı",
+      "audit": "Audit jurnalı",
       "about": "Haqqında"
     },
     "sso": {
@@ -1712,7 +1712,7 @@
       },
       "sessionMaxHours": "Sessiya müddəti (saat)",
       "sessionMaxHoursHint": "İdentifikasiya provayderində girişdən bu qədər saat keçdikdən sonra insanlar orada yenidən daxil olmalıdır. Provayderdəki qrup dəyişiklikləri və silinmələr o zaman qüvvəyə minir (açıq sessiya bir saata qədər daha davam edə bilər). 1-dən 720-yə qədər.",
-      "publicUrlWarning": "Yönləndirmə URI localhost istifadə edir, lakin siz bu maşında deyilsiniz. Əvvəlcə Parametrlər › Ümumi bölməsində Açıq URL təyin edin (CLI: routerly service configure --public-url), sonra burada göstərilən Yönləndirmə URI-ni identifikasiya provayderində qeydiyyatdan keçirin."
+      "publicUrlWarning": "Yönləndirmə URI localhost istifadə edir, lakin siz bu maşında deyilsiniz. Əvvəlcə Parametrlər › Ümumi bölməsində açıq URL təyin edin (CLI: routerly service configure --public-url), sonra burada göstərilən yönləndirmə URI-ni identifikasiya provayderində qeydiyyatdan keçirin."
     }
   },
   "routers": {
@@ -1721,9 +1721,9 @@
       "subtitle": "Routerly-yə giriş edən müştəri tətbiqlər",
       "count": "1 marşrut",
       "count_other": "{{count}} router",
-      "newRouter": "Yeni Router",
-      "newOrchestrator": "Yeni Orkestrator",
-      "newPassthrough": "Yeni Passthrough",
+      "newRouter": "Yeni router",
+      "newOrchestrator": "Yeni orkestrator",
+      "newPassthrough": "Yeni passthrough",
       "empty": "Hələ router yoxdur.",
       "emptyFiltered": "Bu cinsden marşrutçu yoxdur.",
       "columns": {
@@ -1760,7 +1760,7 @@
       },
       "backToRouters": "Routerlərə qayıt",
       "backToRoutersTitle": "Routerlərə qayıt",
-      "newRouter": "Yeni Router",
+      "newRouter": "Yeni router",
       "newKind": "Yeni {{kind}}",
       "loading": "Yüklənir...",
       "routerId": "Router ID:",
@@ -1895,11 +1895,11 @@
       "form": {
         "kind": "Növ",
         "kindFixedHint": "Router yaradıldıqdan sonra sabitdir.",
-        "routerName": "Router Adı",
-        "routerNamePlaceholder": "Mənim Tətbiqim",
+        "routerName": "Router adı",
+        "routerNamePlaceholder": "Mənim tətbiqim",
         "passthroughPath": "Yol",
         "passthroughPathHint": "Müşterilerin çağırdığı URL'nin bir hissəsi olur: <code>/passthrough/{{path}}/...</code>",
-        "ttftTimeout": "TTFT Zaman Aşımı (ms)",
+        "ttftTimeout": "TTFT zaman aşımı (ms)",
         "ttftTimeoutHint": "Model bu vaxt ərzində ilk cavab baytını göndərmirsə, Routerly onu ləğv edir və növbəti namizədi sınayır. Axınla ilk hissənin gözləməsini, axınsız isə bütün cavabın gözləməsini məhdudlaşdırır. Provayderin istədiyi qədər gözləmək üçün 0-a təyin edin.",
         "ttftTimeoutLocalWarning": "Lokal modellər (Ollama, custom): soyuq başlanğıc qısa vaxt aşımını keçə və \"Upstream provider error\" xətası ilə uğursuz ola bilər. Tövsiyə olunur: {{recommended}} ms və ya daha çox.",
         "traceContent": "Məzmun izi",
@@ -1913,20 +1913,20 @@
         "keepModelInToolLoopToggle": "Hər tur üçün eyni modeli saxla",
         "notificationChannels": "Bildiriş kanalları",
         "notificationChannelsHint": "Bu router-ın hadisələrini də bu kanallara göndərin, qlobal olaraq uyğun gələn kanallara əlavə.",
-        "saveChanges": "Dəyişiklikləri Saxla",
-        "createRouter": "Router Yarat",
-        "createOrchestrator": "Orkestrator Yarat",
-        "createPassthrough": "Passthrough Yarat",
+        "saveChanges": "Dəyişiklikləri saxla",
+        "createRouter": "Router yarat",
+        "createOrchestrator": "Orkestrator yarat",
+        "createPassthrough": "Passthrough yarat",
         "quotaPriorityHint": "Prioritet router \"$t(common.routingPolicies.labels.quota-reserve)\" rezervindən aşağıda da kvotalı modeldən istifadəyə davam edir; rezervdən aşağıda digər routerlar əvvəlcə pay-per-use modellərini sınayır. Bu, yalnız router həmin siyasətdən istifadə etdikdə önəmlidir.",
         "quotaPriority": "Kvota prioriteti",
         "quotaPriorityToggle": "Kvota üçün prioritet router"
       }
     },
     "orchestrator": {
-      "notOrchestrator": "Bu router Orkestrator deyil.",
-      "candidateRouters": "Namizəd Routerlər",
-      "candidateRoutersHint": "Bu Orkestratorun sorğuları yönləndirdiyi routerlər. Çəki hər namizədin nə qədər tez-tez seçildiyinə təsir edir; burada yalnız onun adı, ID-si, çəkisi və isteğe bağlı namizəd üzrə limitlər göstərilir.",
-      "routingPolicies": "Marşrutlaşdırma Siyasətləri",
+      "notOrchestrator": "Bu router orkestrator deyil.",
+      "candidateRouters": "Namizəd routerlər",
+      "candidateRoutersHint": "Bu orkestratorun sorğuları yönləndirdiyi routerlər. Çəki hər namizədin nə qədər tez-tez seçildiyinə təsir edir; burada yalnız onun adı, ID-si, çəkisi və isteğe bağlı namizəd üzrə limitlər göstərilir.",
+      "routingPolicies": "Marşrutlaşdırma siyasətləri",
       "routingPoliciesHint": "Orkestrator hər namizəd routeri bütöv şəkildə qiymətləndirir, buna görə burada yalnız bu siyasətlər tətbiq olunur: \"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\" və \"$t(common.routingPolicies.labels.budget-remaining)\". Digər siyasət növləri routerin öz modelləri arasından seçir, orkestratorun isə modelləri yoxdur.",
       "router": "Router",
       "selectRouter": "Router seçin",
@@ -1935,11 +1935,11 @@
       "usageLimits": "Bu namizəd üçün istifadə limitləri",
       "limitCount": "{{count}} limit",
       "limitCount_other": "{{count}} limit",
-      "usageLimitsHint": "Yalnız bu Orkestratorun bu namizədə yönləndirdiyi sorğulara tətbiq edilən isteğe bağlı istifadə limitləri.",
+      "usageLimitsHint": "Yalnız bu orkestratorun bu namizədə yönləndirdiyi sorğulara tətbiq edilən isteğe bağlı istifadə limitləri.",
       "empty": "Hələ namizəd router yoxdur. Orkestratorun sorğuları yönləndirə bilməsi üçün ən azı birinə ehtiyacı var.",
-      "addCandidate": "Namizəd Əlavə Et",
+      "addCandidate": "Namizəd əlavə et",
       "saved": "Saxlanıldı!",
-      "saveCandidates": "Namizədləri Saxla",
+      "saveCandidates": "Namizədləri saxla",
       "errors": {
         "loadFailed": "Routerləri yükləmək alınmadı",
         "saveFailed": "Orkestrator namizədlərini saxlama xətası"
@@ -1957,23 +1957,23 @@
         "routingHint": "Ortaq bir yönləndirmə profili istifadə edin, ya da bu router-in öz siyasətlərini müəyyən edin. Hər halda hədəf modellər konfiqurasiya edilə bilər.",
         "profileMode": "Profil",
         "customMode": "Xüsusi",
-        "routingProfile": "Yönləndirmə Profili",
+        "routingProfile": "Yönləndirmə profili",
         "builtinSuffix": "(daxili)",
-        "profileHint": "Siyasətlər profildən gəlir və onun dəyişikliklərinə uyğunlaşır. Onları Profillər səhifəsində redaktə edin, ya da onların surətindən başlamaq üçün Xüsusi-yə keçin.",
+        "profileHint": "Siyasətlər profildən gəlir və onun dəyişikliklərinə uyğunlaşır. Onları Profillər səhifəsində redaktə edin, ya da onların surətindən başlamaq üçün xüsusi-yə keçin.",
         "saved": "Saxlanıldı!",
-        "saveRoutingConfiguration": "Yönləndirmə Konfiqurasiyasını Saxla"
+        "saveRoutingConfiguration": "Yönləndirmə konfiqurasiyasını saxla"
       },
       "targetModels": {
-        "heading": "Hədəf Modellər",
-        "hint": "Siyasətlərin filtrləyəcəyi və seçəcəyi model hovuzunu müəyyən edin. İsteğe bağlı sorğular AI Router-ə hər modeli nə vaxt seçəcəyini bildirir.",
-        "endpointModel": "Endpoint Modeli",
+        "heading": "Hədəf modellər",
+        "hint": "Siyasətlərin filtrləyəcəyi və seçəcəyi model hovuzunu müəyyən edin. İsteğe bağlı sorğular AI router-ə hər modeli nə vaxt seçəcəyini bildirir.",
+        "endpointModel": "Endpoint modeli",
         "selectModel": "Model seçin",
-        "promptDefinition": "Sorğu Tərifi",
+        "promptDefinition": "Sorğu tərifi",
         "promptPlaceholder": "Router-in bu modeli dəqiq nə vaxt və niyə seçməli olduğunu təsvir edin...",
         "intents": "Niyyətlər",
         "removeTarget": "Hədəf modeli sil",
         "empty": "Hədəf model konfiqurasiya edilməyib.",
-        "addTarget": "Hədəf Model Əlavə Et",
+        "addTarget": "Hədəf model əlavə et",
         "passthroughLabel": "Ötürmə (xam yönləndirmə)",
         "passthroughNotRemovable": "Ötürmə girişi silinə bilməz"
       },
@@ -2019,16 +2019,16 @@
         "custom": "Xüsusi"
       },
       "profileSelect": {
-        "ariaLabel": "Optimizator Profili",
+        "ariaLabel": "Optimizator profili",
         "builtinLabel": "{{label}} (daxili)",
-        "hint": "Addımlar profildən gəlir və onun dəyişikliklərinə uyğunlaşır. Onları Profillər səhifəsində redaktə edin, ya da onların surətindən başlamaq üçün Xüsusi-yə keçin.",
+        "hint": "Addımlar profildən gəlir və onun dəyişikliklərinə uyğunlaşır. Onları Profillər səhifəsində redaktə edin, ya da onların surətindən başlamaq üçün xüsusi-yə keçin.",
         "disabledSuffix": "(deaktiv)",
         "thresholdSuffix": ", həd {{threshold}}",
         "none": "Profil yoxdur",
         "noneHint": "Bu routerdə optimizator işləmir. Xüsusi altında saxlanmış addımlar saxlanılır, amma istifadə edilmir."
       },
       "customHint": "Yenidən sıralamaq üçün sürüşdürün, aktivləşdirmək üçün keçid edin. Bəzi optimizatorlar nə qədər aqressiv qırpacağını idarə etmək üçün həddən istifadə edir.",
-      "saveButton": "Optimizatorları Saxla",
+      "saveButton": "Optimizatorları saxla",
       "saving": "Saxlanılır...",
       "saved": "Saxlanıldı",
       "preview": {
@@ -2046,7 +2046,7 @@
         "modelHint": "Kontekst pəncərəsinə uyğunlaşdıran addımlar hansı pəncərəni bilməlidir. Model olmadan onlar atlanılır, məhz Routerly-nin pəncərəsi olmayan model adlandıran sorğuda olduğu kimi.",
         "sampleAriaLabel": "Nümunə sorğu",
         "samplePlaceholder": "Nümunə istifadəçi mesajı yapıştırın...",
-        "runButton": "Önizləməni İşə Sal",
+        "runButton": "Önizləməni işə sal",
         "running": "İşə salınır...",
         "before": "Əvvəl",
         "after": "Sonra",
@@ -2075,15 +2075,15 @@
       "offHint": "Söndürülüb: heç bir optimizator işləmir, sorğular olduğu kimi göndərilir. Saxlanılmış profil və addımlar qorunur; yenidən istifadə üçün yandırın."
     },
     "token": {
-      "newButton": "Yeni Token",
+      "newButton": "Yeni token",
       "empty": "Hələ API tokeni yoxdur. Sorğuları autentifikasiya etməyə başlamaq üçün bir yaradın.",
-      "budgetOverrides": "Büdcə Ötürmələri",
+      "budgetOverrides": "Büdcə ötürmələri",
       "created": "Yaradıldı",
       "lastUsed": "Sonuncu istifadə",
       "expires": "Bitmə tarixi",
       "never": "Heç vaxt",
-      "editTitle": "Konfiqurasiyanı Redaktə Et",
-      "revokeTitle": "Tokeni Ləğv Et",
+      "editTitle": "Konfiqurasiyanı redaktə et",
+      "revokeTitle": "Tokeni ləğv et",
       "revokeConfirm": "\"{{snippet}}...\" tokeni ləğv edilsin? Onu istifadə edən tətbiqlər dərhal işləməyi dayandıracaq.",
       "labelInput": {
         "placeholder": "Etiket axtarın və ya yaradın…",
@@ -2095,7 +2095,7 @@
       },
       "create": {
         "backToTokens": "Tokenlərə qayıt",
-        "title": "Yeni API Tokeni",
+        "title": "Yeni API tokeni",
         "subtitle": "Tam token yalnız yaradıldıqdan sonra bir dəfə göstərilir — onu təhlükəsiz saxlayın.",
         "tokenCreated": "Token uğurla yaradıldı. İndi kopyalayın — bir daha göstərilməyəcək.",
         "copied": "Kopyalandı!",
@@ -2110,7 +2110,7 @@
         "tagsHint": "İstifadə qeydlərinə ötürülən açar-dəyər metadatası (məs. env=production).",
         "keyPlaceholder": "açar",
         "valuePlaceholder": "dəyər",
-        "createButton": "Token Yarat",
+        "createButton": "Token yarat",
         "cancel": "Ləğv et",
         "copyFailed": "Kopyalama alınmadı — zəhmət olmasa tokeni əl ilə seçib kopyalayın.",
         "errors": {
@@ -2118,7 +2118,7 @@
         }
       },
       "edit": {
-        "title": "Tokeni Redaktə Et",
+        "title": "Tokeni redaktə et",
         "subtitle": "Bu token üçün etiketləri və model üzrə limit ötürmələrini yeniləyin.",
         "token": "Token",
         "labels": "Etiketlər",
@@ -2183,18 +2183,18 @@
       }
     },
     "users": {
-      "title": "Router Üzvləri",
+      "title": "Router üzvləri",
       "description": "Bu router-ə girişi olan istifadəçiləri idarə edin.",
-      "addButton": "Üzv Əlavə Et",
-      "addNewTitle": "Yeni Üzv Əlavə Et",
+      "addButton": "Üzv əlavə et",
+      "addNewTitle": "Yeni üzv əlavə et",
       "selectUserPlaceholder": "İstifadəçi seçin...",
       "addConfirmButton": "Əlavə et",
       "cancelButton": "Ləğv et",
       "empty": "Üzv tapılmadı.",
       "removeConfirm": "Bu üzvü silmək istədiyinizə əminsiniz?",
       "saveTitle": "Dəyişiklikləri saxla",
-      "changeRoleTitle": "Rolu Dəyiş",
-      "removeTitle": "Üzvü Sil",
+      "changeRoleTitle": "Rolu dəyiş",
+      "removeTitle": "Üzvü sil",
       "roles": {
         "viewer": "İzləyici",
         "editor": "Redaktor",
@@ -2225,9 +2225,9 @@
         "custom": "Xüsusi"
       },
       "profileSelect": {
-        "ariaLabel": "Təhlükəsizlik Profili",
+        "ariaLabel": "Təhlükəsizlik profili",
         "builtinLabel": "{{label}} (daxili)",
-        "hint": "Mühafizələr və PII siyasətləri profildən gəlir və onun dəyişikliklərinə uyğunlaşır. Onları Profillər səhifəsində redaktə edin, ya da onların surətindən başlamaq üçün Xüsusi-yə keçin.",
+        "hint": "Mühafizələr və PII siyasətləri profildən gəlir və onun dəyişikliklərinə uyğunlaşır. Onları Profillər səhifəsində redaktə edin, ya da onların surətindən başlamaq üçün xüsusi-yə keçin.",
         "blockingSuffix": ", bloklayır",
         "disabledSuffix": ", deaktiv",
         "piiRedaction": "PII gizlətmə ({{target}})",
@@ -2240,7 +2240,7 @@
         "loading": "Tətbiq olunanlar yüklənir",
         "failed": "Bu marşrutlayıcı üzərində tətbiq olunanları yükləyə bilmədi"
       },
-      "saveButton": "Təhlükəsizlik Parametrlərini Saxla",
+      "saveButton": "Təhlükəsizlik parametrlərini saxla",
       "saved": "Saxlanıldı!",
       "errors": {
         "assignFailed": "Təhlükəsizlik profilini təyin etmək alınmadı",
@@ -2340,8 +2340,8 @@
       }
     },
     "effective": {
-      "routingProfile": "Yönləndirmə Profili",
-      "optimizerProfile": "Optimizator Profili",
+      "routingProfile": "Yönləndirmə profili",
+      "optimizerProfile": "Optimizator profili",
       "unresolved": "{{id}} (tapılmadı, standart siyasətlər tətbiq olunur)",
       "noPolicies": "Siyasət yoxdur"
     },
@@ -2416,7 +2416,7 @@
       "noPermission": "Bağlantıları görmək icazəniz yoxdur.",
       "count": "{{count}} bağlantı",
       "count_other": "{{count}} bağlantı",
-      "addConnection": "Bağlantı Əlavə Et",
+      "addConnection": "Bağlantı əlavə et",
       "empty": "Hələ bağlantı yoxdur. Başlamaq üçün bir əlavə edin.",
       "deleteConfirm": "\"{{label}}\" bağlantısı silinsin? Ona bağlı instansiyalar işləməyi dayandıracaq.",
       "errors": {
@@ -2461,8 +2461,8 @@
     },
     "form": {
       "backToConnections": "Bağlantılara qayıt",
-      "editTitle": "Bağlantını Redaktə Et",
-      "addTitle": "Bağlantı Əlavə Et",
+      "editTitle": "Bağlantını redaktə et",
+      "addTitle": "Bağlantı əlavə et",
       "createNoPermission": "Rolunuz bağlantı yarada bilməz (connections:manage tələb olunur).",
       "enabled": "Aktiv",
       "editSubtitle": "Provayder hesabı parametrlərini yeniləyin",
@@ -2574,7 +2574,7 @@
   "models": {
     "discovery": {
       "backToModels": "Modellərə qayıt",
-      "title": "Model Kəşfi",
+      "title": "Model kəşfi",
       "subtitle": "Mövcud modellərə baxın və onları yönləndirmə konfiqurasiyanıza əlavə edin",
       "count": "{{count}} model",
       "filteredCount": "{{count}}-dən {{filtered}}",
@@ -2660,9 +2660,9 @@
     "form": {
       "backToModels": "Modellərə qayıt",
       "title": {
-        "add": "Model Əlavə Et",
-        "edit": "Modeli Redaktə Et",
-        "clone": "Modeli Klonla"
+        "add": "Model əlavə et",
+        "edit": "Modeli redaktə et",
+        "clone": "Modeli klonla"
       },
       "subtitle": {
         "add": "Yeni LLM provayder modeli qeydiyyatdan keçirin",
@@ -2674,7 +2674,7 @@
         "sourceModelNotFound": "Mənbə model tapılmadı",
         "loadFailed": "Modelləri yükləmə xətası",
         "idRequired": "Model ID tələb olunur",
-        "duplicateId": "\"{{id}}\" modeli artıq mövcuddur — başqa Xüsusi ID təyin edin",
+        "duplicateId": "\"{{id}}\" modeli artıq mövcuddur — başqa xüsusi ID təyin edin",
         "selectConnection": "Bağlantı seçin",
         "saveFailed": "Xəta"
       },
@@ -2692,7 +2692,7 @@
         "unknownError": "Naməlum xəta"
       },
       "identification": {
-        "title": "Model Kimləşdirilməsi",
+        "title": "Model kimləşdirilməsi",
         "description": "Bu model konfiqurasiyası üçün unikal identifikator və provayder parametrləri.",
         "routerlyId": "Routerly ID",
         "routerlyIdHintPre": "(isteğe bağlı — standart:",
@@ -2707,7 +2707,7 @@
         "upstreamModelHint": "(yuxarı axın model ID-si)",
         "upstreamModelPlaceholder": "məs. deepseek-r1, mistral-large-latest",
         "upstreamModelDesc": "Yuxarı axın API endpoint-inə göndərilən model identifikatoru.",
-        "modelPreset": "Model Şablonu",
+        "modelPreset": "Model şablonu",
         "customModelOption": "— xüsusi model adı —",
         "customModelPlaceholder": "məs. my-fine-tuned-model"
       },
@@ -2784,9 +2784,9 @@
         "cachePerMillion": "Keş oxuma $/1M",
         "cacheWritePerMillion": "Keş yazma $/1M",
         "optional": "(isteğe bağlı)",
-        "contextWindow": "Kontekst Pəncərəsi",
+        "contextWindow": "Kontekst pəncərəsi",
         "contextWindowHint": "(tokenlər, isteğe bağlı)",
-        "timeout": "Zaman Aşımı",
+        "timeout": "Zaman aşımı",
         "timeoutHint": "(ms, optional — varsayılan 60000)",
         "notSet": "Təyin edilməyib",
         "decisionHint": "Boş qalsa, qiymət izlənmir: çağırışların qiyməti olmur.",
@@ -2835,9 +2835,9 @@
         "anthropicOauth": "Anthropic (Pro/Max abunəsi)",
         "openaiOauth": "OpenAI (ChatGPT Plus/Pro abunəsi)"
       },
-      "saveChanges": "Dəyişiklikləri Saxla",
-      "createClone": "Klon Yarat",
-      "createModel": "Model Yarat"
+      "saveChanges": "Dəyişiklikləri saxla",
+      "createClone": "Klon yarat",
+      "createModel": "Model yarat"
     },
     "page": {
       "title": "Modellər",
@@ -2862,7 +2862,7 @@
         "undeclaredCapabilities": "Bəyan edilməmiş imkanlar"
       },
       "discover": "Kəşf et",
-      "addModel": "Model Əlavə Et",
+      "addModel": "Model əlavə et",
       "deleteConfirm": "\"{{id}}\" modeli silinsin?",
       "empty": {
         "noModels": "Hələ model yoxdur. Başlamaq üçün bir əlavə edin.",
@@ -2874,7 +2874,7 @@
         "input": "Giriş $/1M",
         "output": "Çıxış $/1M",
         "cache": "Keş $/1M",
-        "context": "Kontekst Ölçüsü",
+        "context": "Kontekst ölçüsü",
         "status": "Status",
         "conformance": "Conformance",
         "endpoint": "Endpoint"
@@ -3028,9 +3028,9 @@
         "test": "Sına",
         "testDone": "Test tamamlandı: {{ok}} işləyir, {{failed}} uğursuz oldu, {{skipped}} sınaq edilə bilmədi.",
         "verify": "Uyğunluğu yoxla",
-        "verifyConfirm": "Uyğunluq yoxlaması {{count}} Chat modelinin hər birinə bir neçə sorğu göndərəcək və tokenlərdən istifadə edəcək. Davam edirsiniz?",
+        "verifyConfirm": "Uyğunluq yoxlaması {{count}} chat modelinin hər birinə bir neçə sorğu göndərəcək və tokenlərdən istifadə edəcək. Davam edirsiniz?",
         "verifyDone": "Uyğunluq yoxlaması tamamlandı: {{ok}} uğurlu, {{failed}} uğursuz.",
-        "verifyNone": "Uyğunluq yoxlaması yalnız Chat modellərində işləyir: heç biri seçilməyib.",
+        "verifyNone": "Uyğunluq yoxlaması yalnız chat modellərində işləyir: heç biri seçilməyib.",
         "removeConfirm": "Seçilmiş {{count}} modeli silmək istəyirsiniz? Onlardan istifadə edən routerlər onları itirəcək.",
         "testMarked": "Testlə deaktiv edildi: {{count}}.",
         "testEndpoint": "{{connection}} üzrə bütün modellər 404 qaytarır: bağlantının endpoint-ini yoxlayın."
@@ -3062,7 +3062,7 @@
       "noPermission": "Eksperimentləri görmək icazəniz yoxdur.",
       "count": "{{count}} eksperiment",
       "count_other": "{{count}} eksperiment",
-      "newExperiment": "Yeni Eksperiment",
+      "newExperiment": "Yeni eksperiment",
       "empty": "Hələ eksperiment yoxdur. Routerları üz-üzə müqayisə etmək üçün bir yaradın.",
       "deleteConfirm": "\"{{name}}\" eksperimenti silinsin? Bu geri qaytarıla bilməz.",
       "noToken": "Token yoxdur",
@@ -3084,7 +3084,7 @@
     },
     "layout": {
       "backToExperiments": "Eksperimentlərə qayıt",
-      "newExperiment": "Yeni Eksperiment",
+      "newExperiment": "Yeni eksperiment",
       "loading": "Yüklənir...",
       "experimentId": "Eksperiment ID:",
       "disabledTabTitle": "Bu tabı açmaq üçün əvvəlcə eksperimenti saxlayın",
@@ -3104,8 +3104,8 @@
       "copied": "Kopyalandı!",
       "done": "Hazır",
       "saving": "Saxlanılır...",
-      "create": "Eksperiment Yarat",
-      "save": "Dəyişiklikləri Saxla",
+      "create": "Eksperiment yarat",
+      "save": "Dəyişiklikləri saxla",
       "cancel": "Ləğv et",
       "trafficSplit": "Trafik bölgüsü",
       "errors": {
@@ -3120,7 +3120,7 @@
         "optional": "(isteğe bağlı)",
         "descriptionPlaceholder": "Bu test nəyi həll etməyə çalışır",
         "minSamples": "Variant üzrə minimum çağırış",
-        "minSamplesHint": "Bundan aşağı olduqda, Metrikalar tabı müqayisəni hələ qəti olmayan kimi qeyd edir.",
+        "minSamplesHint": "Bundan aşağı olduqda, metrikalar tabı müqayisəni hələ qəti olmayan kimi qeyd edir.",
         "rotation": "Növbələşmə",
         "stickyOn": "Yapışqan aktiv"
       },
@@ -3188,10 +3188,10 @@
       "created": "Token yaradıldı. İndi kopyalayın, bir daha göstərilməyəcək.",
       "copy": "Kopyala",
       "copied": "Kopyalandı!",
-      "newToken": "Yeni Token",
+      "newToken": "Yeni token",
       "empty": "Bu eksperimentdə token yoxdur. Müştərilərin onu çağıra bilməsi üçün bir yaradın.",
       "revokeConfirm": "\"{{snippet}}...\" tokeni ləğv edilsin? Onu istifadə edən müştərilər dərhal işləməyi dayandıracaq.",
-      "revokeTitle": "Tokeni Ləğv Et",
+      "revokeTitle": "Tokeni ləğv et",
       "errors": {
         "createFailed": "Tokeni yaratmaq alınmadı",
         "revokeFailed": "Tokeni ləğv etmək alınmadı",
@@ -3207,9 +3207,9 @@
     "title": "İcmal",
     "subtitle": "İstifadə xülasəsi və dəyər bölgüsü",
     "noPermission": "İstifadə məlumatını görmək icazəsi yoxdur.",
-    "costByModel": "Model üzrə Dəyər",
+    "costByModel": "Model üzrə dəyər",
     "noCostRecorded": "Bu dövrdə heç bir dəyər qeydə alınmayıb.",
-    "callsByModel": "Model üzrə Çağırışlar",
+    "callsByModel": "Model üzrə çağırışlar",
     "columns": {
       "model": "Model",
       "calls": "Çağırışlar",
@@ -3217,9 +3217,9 @@
       "cost": "Dəyər"
     },
     "stats": {
-      "totalCalls": "Ümumi Çağırışlar",
+      "totalCalls": "Ümumi çağırışlar",
       "callsBreakdown": "{{routing}} yönləndirmə · {{completion}} tamamlama",
-      "successRate": "Uğur Nisbəti",
+      "successRate": "Uğur nisbəti",
       "ofAllRequests": "bütün sorğuların",
       "errors": "Xətalar",
       "failedRequests": "uğursuz sorğular",
@@ -3254,11 +3254,11 @@
       "totpFailed": "2FA doğrulaması uğursuz oldu"
     },
     "totp": {
-      "title": "İkifaktorlu Autentifikasiya",
+      "title": "İkifaktorlu autentifikasiya",
       "backupPrompt": "Ehtiyat kodu daxil edin.",
       "appPrompt": "Autentifikator tətbiqinizdən 6 rəqəmli kodu daxil edin.",
-      "backupCodeLabel": "Ehtiyat Kod",
-      "authenticatorCodeLabel": "Autentifikator Kodu",
+      "backupCodeLabel": "Ehtiyat kod",
+      "authenticatorCodeLabel": "Autentifikator kodu",
       "verify": "Doğrula",
       "useAuthenticatorInstead": "Əvəzinə autentifikator tətbiqi istifadə et",
       "useBackupInstead": "Əvəzinə ehtiyat kod istifadə et"
@@ -3287,9 +3287,9 @@
     "emailPlaceholder": "admin@example.com",
     "passwordLabel": "Parol",
     "passwordPlaceholder": "Minimum 8 simvol",
-    "confirmLabel": "Parolu Təsdiqlə",
+    "confirmLabel": "Parolu təsdiqlə",
     "confirmPlaceholder": "Parolu yenidən daxil edin",
-    "submit": "Admin Hesabı Yarat",
+    "submit": "Admin hesabı yarat",
     "errors": {
       "mismatch": "Parollar uyğun gəlmir",
       "tooShort": "Parol ən azı 8 simvol olmalıdır",
@@ -3361,9 +3361,9 @@
         "caller": "Çağıran",
         "type": "Növ",
         "status": "Vəziyyət",
-        "allRouters": "Bütün Routerlər",
-        "allModels": "Bütün Modellər",
-        "allTokens": "Bütün Tokenlər",
+        "allRouters": "Bütün routerlər",
+        "allModels": "Bütün modellər",
+        "allTokens": "Bütün tokenlər",
         "resetFilters": "Filtrləri sıfırla",
         "all": "Hamısı",
         "success": "Uğurlu",
@@ -3399,12 +3399,12 @@
         "retry": "Yenidən cəhd et"
       },
       "stats": {
-        "totalCalls": "Ümumi Çağırışlar",
-        "completionCalls": "Tamamlama Çağırışları",
-        "routerCalls": "Router Çağırışları",
+        "totalCalls": "Ümumi çağırışlar",
+        "completionCalls": "Tamamlama çağırışları",
+        "routerCalls": "Router çağırışları",
         "routerCallsHint": "Yönləndirmə siyasəti qərar çağırışları (\"$t(common.routingPolicies.labels.llm)\", \"$t(common.routingPolicies.labels.semantic-intent)\"), yönləndirilməmiş sorğular deyil.",
-        "guardrailCalls": "Mühafizə Çağırışları",
-        "blockedCalls": "Bloklanmış Çağırışlar",
+        "guardrailCalls": "Mühafizə çağırışları",
+        "blockedCalls": "Bloklanmış çağırışlar",
         "errors": "Xətalar"
       },
       "table": {
@@ -3424,7 +3424,7 @@
         "deleted": "deleted"
       },
       "recentCalls": {
-        "title": "Son Çağırışlar",
+        "title": "Son çağırışlar",
         "pendingFallbacks": "Then: {{models}}",
         "pendingSummaryCached": "Keşdən kompaktor xülasəsi",
         "pendingSummaryComputed": "Keşdən kompaktor xülasəsi hesablandı"
@@ -3439,8 +3439,8 @@
     },
     "record": {
       "back": "Geri",
-      "title": "Çağırış Detalı",
-      "notFoundTitle": "Qeyd Tapılmadı",
+      "title": "Çağırış detalı",
+      "notFoundTitle": "Qeyd tapılmadı",
       "notFoundBody": "İstifadə qeydi {{id}} yüklənə bilmədi.",
       "errors": {
         "loadFailed": "Qeydi yükləmək alınmadı"
@@ -3448,9 +3448,9 @@
       "sections": {
         "identity": "Kimlik",
         "tokensUnknown": "yoxdur",
-        "tokensAndCost": "Tokenlər və Dəyər",
-        "performanceAndOutcome": "Performans və Nəticə",
-        "traceLog": "İz Jurnalı",
+        "tokensAndCost": "Tokenlər və dəyər",
+        "performanceAndOutcome": "Performans və nəticə",
+        "traceLog": "İz jurnalı",
         "compactor": "Compactor"
       },
       "fields": {
@@ -3458,11 +3458,11 @@
         "router": "Router",
         "token": "Token",
         "model": "Model",
-        "callType": "Çağırış Növü",
-        "requestType": "Sorğu Növü",
-        "inputTokens": "Giriş Tokenləri",
-        "outputTokens": "Çıxış Tokenləri",
-        "totalTokens": "Ümumi Tokenlər",
+        "callType": "Çağırış növü",
+        "requestType": "Sorğu növü",
+        "inputTokens": "Giriş tokenləri",
+        "outputTokens": "Çıxış tokenləri",
+        "totalTokens": "Ümumi tokenlər",
         "costUsd": "Dəyər (USD)",
         "costUnknown": "Naməlum",
         "latency": "Gecikmə",
@@ -3470,15 +3470,15 @@
         "tokensPerSec": "Token/san",
         "outcome": "Nəticə",
         "timestamp": "Vaxt möhürü",
-        "guardrailTriggered": "Mühafizə İşə Düşdü",
+        "guardrailTriggered": "Mühafizə işə düşdü",
         "blockedBy": "Bloklayan",
-        "piiRedacted": "PII Gizlədildi",
+        "piiRedacted": "PII gizlədildi",
         "sessionId": "Sessiya ID",
         "endUser": "Son istifadəçi",
         "tags": "Tags",
         "routedBy": "Yönləndirən"
       },
-      "errorMessage": "Xəta Mesajı",
+      "errorMessage": "Xəta mesajı",
       "eventCount": "{{count}} hadisə",
       "eventCount_other": "{{count}} hadisə",
       "noTrace": "İz mövcud deyil. İz məlumatı yalnız yeni çağırışlar üçün qeydə alınır.",
@@ -3488,7 +3488,7 @@
         "model": "Model",
         "window": "Kontekst pəncərəsi",
         "target": "Target",
-        "tokens": "Əvvəl → sonra Tokenlər",
+        "tokens": "Əvvəl → sonra tokenlər",
         "step": "Step",
         "noSteps": "Heç bir sıxılma addımı işə düşmədi.",
         "summaryModel": "Yekun model",
@@ -3609,7 +3609,7 @@
     "clear": "Təmizlə",
     "empty": {
       "noMessages": "Hələ mesaj yoxdur.",
-      "enterToken": "Başlamaq üçün yuxarıda bir Router Tokeni daxil edin."
+      "enterToken": "Başlamaq üçün yuxarıda bir router tokeni daxil edin."
     },
     "reasoning": "Əsaslandırma",
     "blockedDefault": "Bu mesaj bir mühafizə tərəfindən bloklandı.",
@@ -3652,7 +3652,7 @@
     "messageLabel": "Mesaj"
   },
   "help": {
-    "title": "Kömək və Dəstək",
+    "title": "Kömək və dəstək",
     "subtitle": "Biz buradayıq — istənilən vaxt cavab tapın və ya bizə müraciət edin.",
     "docs": {
       "title": "Sənədləşmə",
@@ -3675,7 +3675,7 @@
       "expectedBehaviour": "Gözlənilən davranış",
       "expectedBehaviourHint": "Nə görməyi gözləyirdiniz",
       "version": "Routerly versiyası",
-      "versionHint": "`routerly --version` işə salın, ya da Parametrlər → Haqqında yoxlayın"
+      "versionHint": "`routerly --version` işə salın, ya da parametrlər → Haqqında yoxlayın"
     },
     "email": {
       "title": "Dəstəklə əlaqə",
@@ -3716,20 +3716,20 @@
   "users": {
     "countLabel": "{{count}} istifadəçi",
     "countLabel_other": "{{count}} istifadəçi",
-    "addButton": "İstifadəçi Əlavə Et",
+    "addButton": "İstifadəçi əlavə et",
     "columns": {
       "email": "E-poçt",
       "role": "Rol",
       "routers": "Routerlər"
     },
     "allRouters": "Hamısı",
-    "resetTwoFaTitle": "2FA-nı Sıfırla",
+    "resetTwoFaTitle": "2FA-nı sıfırla",
     "resetTwoFaConfirm": "{{email}} üçün 2FA sıfırlansın? Yenidən qeydiyyatdan keçməli olacaqlar.",
     "deleteConfirm": "Bu istifadəçi silinsin?",
     "emptyTitle": "Hələ istifadəçi yoxdur.",
     "noPermission": "İstifadəçiləri görmək icazəniz yoxdur.",
     "modal": {
-      "title": "İstifadəçi Əlavə Et",
+      "title": "İstifadəçi əlavə et",
       "emailLabel": "E-poçt",
       "emailPlaceholder": "user@example.com",
       "passwordLabel": "Parol",
@@ -3738,7 +3738,7 @@
       "roleAdmin": "Admin",
       "roleViewer": "İzləyici",
       "cancelButton": "Ləğv et",
-      "submitButton": "İstifadəçi Əlavə Et"
+      "submitButton": "İstifadəçi əlavə et"
     },
     "errors": {
       "loadFailed": "İstifadəçiləri yükləmək alınmadı",
@@ -3754,12 +3754,12 @@
     }
   },
   "userEdit": {
-    "title": "İstifadəçini Redaktə Et",
+    "title": "İstifadəçini redaktə et",
     "account": "Hesab",
     "email": "E-poçt",
     "role": "Rol",
-    "changePassword": "Parolu Dəyişdir",
-    "newPassword": "Yeni Parol",
+    "changePassword": "Parolu dəyişdir",
+    "newPassword": "Yeni parol",
     "newPasswordHint": "(cari saxlamaq üçün boş qoyun)",
     "save": "Saxla",
     "saved": "Saxlanıldı!",
@@ -3772,7 +3772,7 @@
   },
   "roles": {
     "toolbarTitle": "Rolları və icazələri idarə edin. Daxili rollar dəyişdirilə bilməz.",
-    "newRole": "Yeni Rol",
+    "newRole": "Yeni rol",
     "builtin": "daxili",
     "edit": "Redaktə et",
     "deleteConfirm": "Bu rol silinsin? Bu rolu olan istifadəçilər təsirlənəcək.",
@@ -3800,14 +3800,14 @@
       "tokenRead": "Tokenlər – Oxu",
       "tokenWrite": "Tokenlər – Yazı",
       "roleWrite": "Rollar – Yazı",
-      "auditRead": "Audit Jurnalı – Oxu",
+      "auditRead": "Audit jurnalı – Oxu",
       "modulesRead": "Modullar – Oxu",
       "connectionsRead": "Bağlantılar – Oxu",
       "connectionsManage": "Bağlantılar – İdarə et",
       "resilienceRead": "Dözümlülük – Oxu",
       "resilienceManage": "Dözümlülük – İdarə et",
-      "profilesRead": "Yönləndirmə Profilləri – Oxu",
-      "profilesManage": "Yönləndirmə Profilləri – İdarə et",
+      "profilesRead": "Yönləndirmə profilləri – Oxu",
+      "profilesManage": "Yönləndirmə profilləri – İdarə et",
       "optimizersRead": "Optimizatorlar – Oxu",
       "optimizersManage": "Optimizatorlar – İdarə et",
       "experimentsRead": "Eksperimentlər – Oxu",
@@ -3834,14 +3834,14 @@
       "subtitle": "Yenidən istifadə oluna bilən yönləndirmə, optimizator və təhlükəsizlik konfiqurasiyaları",
       "noPermission": "Profilləri görmək icazəniz yoxdur.",
       "newProfile": {
-        "routing": "Yeni Yönləndirmə profili",
-        "optimizer": "Yeni Optimizator profili",
-        "security": "Yeni Təhlükəsizlik profili"
+        "routing": "Yeni yönləndirmə profili",
+        "optimizer": "Yeni optimizator profili",
+        "security": "Yeni təhlükəsizlik profili"
       },
       "empty": {
-        "routing": "Hələ heç bir Yönləndirmə profili yoxdur.",
-        "optimizer": "Hələ heç bir Optimizator profili yoxdur.",
-        "security": "Hələ heç bir Təhlükəsizlik profili yoxdur."
+        "routing": "Hələ heç bir yönləndirmə profili yoxdur.",
+        "optimizer": "Hələ heç bir optimizator profili yoxdur.",
+        "security": "Hələ heç bir təhlükəsizlik profili yoxdur."
       },
       "builtin": "Daxili",
       "custom": "Xüsusi",
@@ -3890,25 +3890,25 @@
     "form": {
       "backToProfiles": "Profillərə qayıt",
       "newProfileTitle": {
-        "routing": "Yeni Yönləndirmə profili",
-        "optimizer": "Yeni Optimizator profili",
-        "security": "Yeni Təhlükəsizlik profili"
+        "routing": "Yeni yönləndirmə profili",
+        "optimizer": "Yeni optimizator profili",
+        "security": "Yeni təhlükəsizlik profili"
       },
-      "editProfileTitle": "{{label}} Redaktə Et",
+      "editProfileTitle": "{{label}} Redaktə et",
       "builtinHint": "Daxili profillər redaktə edilə bilməz. Onu fərdiləşdirmək üçün klonlayın.",
-      "assignHint": "Bu profil istənilən sayda Router-ə təyin edilə bilər.",
+      "assignHint": "Bu profil istənilən sayda router-ə təyin edilə bilər.",
       "noPermission": "Profilləri görmək icazəniz yoxdur.",
       "label": "Etiket",
       "optimizers": "Optimizatorlar",
       "optimizersHint": "Yenidən sıralamaq üçün sürüşdürün, aktivləşdirmək üçün keçid edin. Yuxarıdan aşağıya ardıcıllıqla işləyirlər.",
-      "createProfile": "Profil Yarat",
-      "saveProfile": "Profili Saxla",
+      "createProfile": "Profil yarat",
+      "saveProfile": "Profili saxla",
       "cancel": "Ləğv et",
       "copySuffix": "{{label}} surəti",
       "labelPlaceholders": {
-        "routing": "məs. Mənim Balanslı Yönləndirməm",
-        "optimizer": "məs. Mənim Sorğu Qırpanım",
-        "security": "məs. Mənim Sərt Mühafizələrim"
+        "routing": "məs. Mənim balanslı yönləndirməm",
+        "optimizer": "məs. Mənim sorğu qırpanım",
+        "security": "məs. Mənim sərt mühafizələrim"
       },
       "errors": {
         "notFound": "Profil tapılmadı.",
@@ -3924,7 +3924,7 @@
       },
       "traceContent": {
         "label": "İstiqamət məzmunu",
-        "hint": "Bu profil ilə edilən istiqamət və mühakimə zənglərinin istəklərini və cavablarını tutun. Defolt olaraq söndürülüb; istifadə edən Routerlərdə tutma açmır.",
+        "hint": "Bu profil ilə edilən istiqamət və mühakimə zənglərinin istəklərini və cavablarını tutun. Defolt olaraq söndürülüb; istifadə edən routerlərdə tutma açmır.",
         "toggle": "İstiqamət və mühakimə mətni tutun"
       },
       "fallbackStrategy": {
@@ -4030,9 +4030,9 @@
     },
     "examples": {
       "title": "Kod nümunələri",
-      "description": "Dilin üçün yapışdırmağa hazır kod. Endpoint və model artıq doldurulub; tokenu Router-dən götürdüyün biriylə əvəz et.",
+      "description": "Dilin üçün yapışdırmağa hazır kod. Endpoint və model artıq doldurulub; tokenu router-dən götürdüyün biriylə əvəz et.",
       "router": "Router",
-      "noRouter": "Heç bir Router seçilməyib",
+      "noRouter": "Heç bir router seçilməyib",
       "language": "Dil",
       "variant": "Çağırış növü",
       "variants": {
@@ -4041,7 +4041,7 @@
         "tools": "Alətlər"
       },
       "tokenLink": "{{name}} üçün tokenləri yarat və ya bax",
-      "routersLink": "Token yaratmaq üçün bir Router seç"
+      "routersLink": "Token yaratmaq üçün bir router seç"
     }
   },
   "callConfig": {
@@ -4104,7 +4104,7 @@
       },
       "valuesCombined": "Siyasətlərdən birləşdirildi",
       "warning": {
-        "low_tier_high_effort": "Aşağı səviyyə Səy Yüksək tələb edir: tətbiq olundu, bloklanmadı. Qabaqcıl rejim təkliflərini və ya səviyyə sütunlarını yoxlayın."
+        "low_tier_high_effort": "Aşağı səviyyə səy yüksək tələb edir: tətbiq olundu, bloklanmadı. Qabaqcıl rejim təkliflərini və ya səviyyə sütunlarını yoxlayın."
       },
       "attemptStatus": {
         "ok": "cavab verdi",
@@ -4147,7 +4147,7 @@
       "values_single_cap": "{{policy}} inkişaf etmiş rejimdedir, amma çıxış həddi başlanğıc və son qiymətləri eynidir ({{value}}): model bunu dəyişə bilməz.",
       "no_policy_enabled": "Heç bir siyasət aktiv deyil: sorğu dəyişdirilmir."
     },
-    "evidence": "İşlədiyini görmək üçün Çağırışları İstifadədə açın: çağırış detalları səviyyəni, mənbəni (router və ya profil) və tətbiq edilmiş və ya keçilmiş ayarları göstərir, və iz yazısı \"router:call-config\" səviyyənin necə qərar verildiyini göstərir.",
+    "evidence": "İşlədiyini görmək üçün çağırışları İstifadədə açın: çağırış detalları səviyyəni, mənbəni (router və ya profil) və tətbiq edilmiş və ya keçilmiş ayarları göstərir, və iz yazısı \"router:call-config\" səviyyənin necə qərar verildiyini göstərir.",
     "evidenceLink": "Bu routerin çağırışlarını İstifadədə açın",
     "policies": {
       "title": "Çətinliyi qərar verən siyasətlər",
@@ -4166,7 +4166,7 @@
       "mode": "Qabaqcıl rejim: model dəyərləri təklif edir",
       "modeHint": {
         "tier": "Söndürüldü: model yalnız səviyyəni seçir; tətbiq olunan parametrlər aşağıda aktiv olanlardır.",
-        "values": "Açıq: model həmçinin Səy, Maksimum çıxış tokenləri və Detallılıq üçün təkliflər verir, səviyyə sütunlarında doldurduğunuz dəyərlərin daxilində. Təkliflər başqa siyasətlərlə mövqeyə görə birləşdirilir, səviyyə kimi."
+        "values": "Açıq: model həmçinin səy, maksimum çıxış tokenləri və detallılıq üçün təkliflər verir, səviyyə sütunlarında doldurduğunuz dəyərlərin daxilində. Təkliflər başqa siyasətlərlə mövqeyə görə birləşdirilir, səviyyə kimi."
       },
       "modeRange": "Maksimum çıxış tokenləri {{min}} ilə {{max}} arasında.",
       "models": "Modellər (əsas və ehtiyat)",
@@ -4274,7 +4274,7 @@
       "verifiedOnlyHint": "Əməliyyatçı tərəfindən bildirilən iddialar uyğun gəlmir.",
       "none": "Tələblər yoxdur: hər bir hədəf uyğun sayılır.",
       "fromProfile": "Profildən",
-      "fromProfileHint": "Bağlı profil \"{{label}}\" bu tələbləri əlavə edir. Onlar Router-ın öz tələbləri ilə birləşdirilir: ən sərt kombinasiyaya tətbiq olunur.",
+      "fromProfileHint": "Bağlı profil \"{{label}}\" bu tələbləri əlavə edir. Onlar router-ın öz tələbləri ilə birləşdirilir: ən sərt kombinasiyaya tətbiq olunur.",
       "mergeNote": "Router-ın öz tələbləri ilə bağlı profilin tələbləri birləşdirilir; ən sərtinə tətbiq olunur.",
       "impact": "Bir hədəf bütün tələblərə cavab vermirsə, sorğu qəbul etmir. Uyğun hədəf olmadıqda isə router hər sorğunu səhv (503) ilə cavablandırır. Saxlamadan əvvəl aşağıdakı uyğunluğu yoxlayın."
     },
@@ -4515,7 +4515,7 @@
     }
   },
   "mcpGateway": {
-    "title": "MCP Gateway",
+    "title": "MCP gateway",
     "tabs": {
       "gateways": "Server",
       "servers": "MCP xidmətləri"
@@ -4553,7 +4553,7 @@
       "connect": "Müştəri qoşun"
     },
     "form": {
-      "back": "MCP Gateway-ə qayıt",
+      "back": "MCP gateway-ə qayıt",
       "titleNew": "Gateway əlavə et",
       "titleEdit": "Gateway: {{name}}",
       "subtitle": "Müştərilərin qoşulduğu son nöqtə və təqdim etdiyi alətlər.",
@@ -4602,7 +4602,7 @@
       "notFound": "Gizli açar tapılmadı."
     },
     "connect": {
-      "desc": "MCP client-i Endpoint-ə yönləndirin və sirri Authorization başlığında göndərin. Əvvəlcə nümunə server ilə sınayın (bələdçiyə baxın).",
+      "desc": "MCP client-i endpoint-ə yönləndirin və sirri authorization başlığında göndərin. Əvvəlcə nümunə server ilə sınayın (bələdçiyə baxın).",
       "endpoint": "Endpoint",
       "config": "Client konfiqurasiyası",
       "configHint": "Başlıqlarla uzaq serveri qəbul edən clientlər üçün (Cursor, Claude Desktop mcp-remote vasitəsilə və digərləri).",
@@ -4619,7 +4619,7 @@
   "spendGroups": {
     "list": {
       "title": "Xərc qrupları",
-      "subtitle": "Bir neçə Router üçün bir limit: təşkilat > komanda",
+      "subtitle": "Bir neçə router üçün bir limit: təşkilat > komanda",
       "noPermission": "Xərc qruplarına baxmaq icazəniz yoxdur.",
       "count": "{{count}} xərc qrupu",
       "count_other": "{{count}} xərc qrupu",
@@ -4630,12 +4630,12 @@
         "routers": "Routerlər",
         "limits": "Limitlər"
       },
-      "noRouters": "Qrupda Router yoxdur",
+      "noRouters": "Qrupda router yoxdur",
       "noLimits": "Limit yoxdur: bu qrup heç nəyi bloklamır",
       "edit": "Redaktə et",
       "delete": "Sil",
-      "deleteConfirm": "Xərc qrupu \"{{name}}\" silinsin? Onun Routerləri üçün limitlər artıq qüvvədə olmayacaq.",
-      "deleteConfirmChildren": "Xərc qrupu \"{{name}}\" silinsin? Onun Routerləri üçün limitlər qüvvədə olmayacaq, alt qrupları isə hərəkət edərək yuxarı səviyyəyə keçəcək.",
+      "deleteConfirm": "Xərc qrupu \"{{name}}\" silinsin? Onun routerləri üçün limitlər artıq qüvvədə olmayacaq.",
+      "deleteConfirmChildren": "Xərc qrupu \"{{name}}\" silinsin? Onun routerləri üçün limitlər qüvvədə olmayacaq, alt qrupları isə hərəkət edərək yuxarı səviyyəyə keçəcək.",
       "intro": {
         "title": "Xərcləmə qruplarının məqsədi nədir",
         "body": "Xərcləmə qrupu bir komandanın, layihənin və ya API açarının routerlərini birgə paylaşılan bir tavan altında toplayır. Onların xərcləri birlikdə sayılır və qrupun limiti çatanda, qrupun öz routerləri (və onun alt qruplarının routerləri) pəncərə sıfırlanana qədər rədd edilir.",
@@ -4659,12 +4659,12 @@
       "description": "Təsvir",
       "parent": "Üst qrup",
       "parentNone": "Yox (əsas səviyyə)",
-      "parentHint": "Üst qrupun limitləri həmçinin bu qrupun Routerlərinə də aiddir.",
+      "parentHint": "Üst qrupun limitləri həmçinin bu qrupun routerlərinə də aiddir.",
       "routers": "Routerlər",
       "routersPlaceholder": "Router seçin…",
-      "routersHint": "Bir Router yalnız bir qrupa aid ola bilər. Orchestrator və Passthrough Routerləri əlavə oluna bilməz.",
+      "routersHint": "Bir router yalnız bir qrupa aid ola bilər. Orchestrator və passthrough routerləri əlavə oluna bilməz.",
       "limits": "Limitlər",
-      "limitsHint": "Qrupun və onun alt qruplarının Routerləri üzrə ümumi xərci (bütün modellər üzrə) məhdudlaşdırın. Limit çatanda bu Routerlər pəncərə yenilənənə qədər bloklanacaq.",
+      "limitsHint": "Qrupun və onun alt qruplarının routerləri üzrə ümumi xərci (bütün modellər üzrə) məhdudlaşdırın. Limit çatanda bu routerlər pəncərə yenilənənə qədər bloklanacaq.",
       "save": "Yadda saxla"
     },
     "errors": {

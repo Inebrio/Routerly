@@ -41,7 +41,7 @@
       "updateAvailable": "Routerly v{{latest}} este disponibil. Ești pe v{{current}}.",
       "updateLink": "Actualizează în Setări",
       "mfaRequired": "Autentificarea cu doi factori este necesară pentru această instanță.",
-      "mfaLink": "Configurează 2FA în Profitul tău",
+      "mfaLink": "Configurează 2FA în profitul tău",
       "mfaSuffix": "pentru a securiza contul tău.",
       "telemetryTitle": "Routerly nu trimite date automat niciodată.",
       "telemetryBody": "Doriți să ajutați trimițând metrici de instalare anonime? Doar tip eveniment, versiune, platformă și ID aleatoriu — fără date personale, fără IP.",
@@ -261,7 +261,7 @@
       "selectModel": "Selectează model",
       "context": {
         "allowCompaction": "Permite compactarea",
-        "allowCompactionHint": "În loc să excludeți un model al cărui context este prea mic, permiteți Compactorului să micșoreze cererea pentru a se potrivi. Are efect doar când Compactorul routerului este activ.",
+        "allowCompactionHint": "În loc să excludeți un model al cărui context este prea mic, permiteți compactorului să micșoreze cererea pentru a se potrivi. Are efect doar când compactorul routerului este activ.",
         "feasibilityRatio": "Raport de fezabilitate",
         "compactScore": "Scor de compactare",
         "ratioInvalid": "Raportul de fezabilitate trebuie să fie mai mare decât 1.",
@@ -451,7 +451,7 @@
       "optional": "(opțional)",
       "webProvider": {
         "unofficialWarningTitle": "Furnizor neoficial — utilizați pe propriul risc.",
-        "unofficialWarningBody": "Această integrare se bazează pe un API intern nedocumentat care se poate schimba sau se poate întrerupe fără notificare. Poate încălca Termenii de servicii ai furnizorului și ar putea duce la suspendarea contului.",
+        "unofficialWarningBody": "Această integrare se bazează pe un API intern nedocumentat care se poate schimba sau se poate întrerupe fără notificare. Poate încălca termenii de servicii ai furnizorului și ar putea duce la suspendarea contului.",
         "accessTokenLabel": "Token de acces",
         "sessionTokenLabel": "Token de sesiune",
         "accessTokenPlaceholder": "eyJ…",
@@ -467,13 +467,13 @@
         "authFilePathPlaceholder": "~/.codex/auth.json (implicit)",
         "anthropicTitle": "Utilizează abonamentul Claude Pro/Max.",
         "anthropicRunCommandStep": "Rulează această comandă și copiază tokenul pe care îl tipărește:",
-        "anthropicPasteTokenStep": "Lipește tokenul în câmpul <em>Token OAuth abonament</em> de mai jos.",
-        "termsNote": "Regenerează când expiră. Utilizarea abonamentului printr-o pasarelă poate fi împotriva Termenilor de servicii ai furnizorului.",
+        "anthropicPasteTokenStep": "Lipește tokenul în câmpul <em>token OAuth abonament</em> de mai jos.",
+        "termsNote": "Regenerează când expiră. Utilizarea abonamentului printr-o pasarelă poate fi împotriva termenilor de servicii ai furnizorului.",
         "openaiTitle": "Utilizează abonamentul ChatGPT Plus/Pro prin aplicația Codex.",
         "openaiLoginStep": "Conectează-te la aplicația desktop Codex cu contul ChatGPT Plus/Pro.",
         "openaiAutoRefreshStep": "Routerly citește tokenul tău de acces din <code>~/.codex/auth.json</code> și îl reîmprospătează automat. Nicio copiere/lipire manuală nu este necesară.",
-        "openaiAuthFilePathStep": "Lăsați câmpul <em>Cale fișier autentificare</em> gol pentru a utiliza valoarea implicită, sau introduceți o cale personalizată dacă aplicația Codex stochează autentificarea în alt loc.",
-        "openaiTermsNote": "Utilizarea abonamentului printr-o pasarelă poate fi împotriva Termenilor de servicii ai furnizorului."
+        "openaiAuthFilePathStep": "Lăsați câmpul <em>cale fișier autentificare</em> gol pentru a utiliza valoarea implicită, sau introduceți o cale personalizată dacă aplicația Codex stochează autentificarea în alt loc.",
+        "openaiTermsNote": "Utilizarea abonamentului printr-o pasarelă poate fi împotriva termenilor de servicii ai furnizorului."
       },
       "copyCode": {
         "copiedTooltip": "Copiat!",
@@ -740,8 +740,8 @@
         "missing": "Acest model nu mai există. Alegeți altul.",
         "wrong_kind": "Acest tip de model nu se potrivește acestei funcții. Alegeți altul."
       },
-      "openModels": "Deschide Modele",
-      "openConnections": "Deschide Conexiuni",
+      "openModels": "Deschide modele",
+      "openConnections": "Deschide conexiuni",
       "none": "Niciun model nu poate fi selectat: activați unul în Modele.",
       "loadError": "Modelele nu au putut fi încărcate. Reîncărcați pagina."
     },
@@ -1089,7 +1089,7 @@
         "logLevel": "Nivel jurnal",
         "logLevelHint": "Controlează verbozitatea jurnalelor serviciului.",
         "publicUrl": "URL public",
-        "publicUrlHint": "URL de bază la care serviciul este accesibil din clienți externi (ex. <code>http://192.168.1.10:3000</code>). Utilizat în secțiunea <strong>Cum să te conectezi</strong> a fiecărui router. Util atunci când panoul de bord rulează pe o mașină sau port diferit decât serviciul.",
+        "publicUrlHint": "URL de bază la care serviciul este accesibil din clienți externi (ex. <code>http://192.168.1.10:3000</code>). Utilizat în secțiunea <strong>cum să te conectezi</strong> a fiecărui router. Util atunci când panoul de bord rulează pe o mașină sau port diferit decât serviciul.",
         "usageRetention": "Retenție utilizare",
         "noLimit": "Fără limită",
         "maxAgeDays": "Vârstă maximă (zile)",
@@ -1100,7 +1100,7 @@
       },
       "internationalization": {
         "heading": "Internaționalizare",
-        "defaultLanguage": "Limbă Implicită",
+        "defaultLanguage": "Limbă implicită",
         "defaultLanguageHint": "Limba panoului pentru utilizatorii care nu și-au ales încă propria limbă. Nu înlocuiește alegerea personală a utilizatorului."
       },
       "telemetry": {
@@ -1185,9 +1185,9 @@
         "systemShutdown": "Sistem – Oprire",
         "systemUpdateAvailable": "Sistem – Actualizare disponibilă",
         "systemPermissionsUnsafe": "Sistem – Permisiuni fișier nesigure",
-        "quotaThresholdReached": "Budget – Model Quota Near Limit",
-        "quotaExhausted": "Budget – Model Quota Exhausted",
-        "quotaReset": "Budget – Model Quota Reset"
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset"
       },
       "removeChannelTooltip": "Elimină canal",
       "removeChannelConfirm": "Elimini canalul?",
@@ -1652,7 +1652,7 @@
     "security": {
       "authentication": "Autentificare",
       "requireMfa": "Necesită autentificare cu doi factori pentru toți utilizatorii",
-      "requireMfaHint": "Când este activat, utilizatorii care nu au configurat 2FA vor vedea o solicitare pentru a face-o după conectare. Utilizatorii pot configura 2FA pe pagina Profil.",
+      "requireMfaHint": "Când este activat, utilizatorii care nu au configurat 2FA vor vedea o solicitare pentru a face-o după conectare. Utilizatorii pot configura 2FA pe pagina profil.",
       "savedSuccess": "Setări salvate cu succes.",
       "saving": "Se salvează…",
       "saveSettings": "Salvează setări",
@@ -1722,8 +1722,8 @@
       "count": "1 router",
       "count_other": "{{count}} rutere",
       "newRouter": "Router nou",
-      "newOrchestrator": "Noul Orchestrator",
-      "newPassthrough": "Noul Passthrough",
+      "newOrchestrator": "Noul orchestrator",
+      "newPassthrough": "Noul passthrough",
       "empty": "Niciun router încă.",
       "emptyFiltered": "Nu sunt rutere de acest tip.",
       "columns": {
@@ -1875,7 +1875,7 @@
       },
       "connect": {
         "heading": "Cum să te conectezi",
-        "intro": "Indică orice SDK OpenAI sau Anthropic la Routerly și utilizează un <tokenLink>token router</tokenLink> ca cheie API. Înlocuiește <code>{{token}}</code> de mai jos cu al tău. Model <code>{{model}}</code> transmite alegerea la Routerly; orice id model din <modelsLink>Modele</modelsLink> funcționează și.",
+        "intro": "Indică orice SDK OpenAI sau Anthropic la Routerly și utilizează un <tokenLink>token router</tokenLink> ca cheie API. Înlocuiește <code>{{token}}</code> de mai jos cu al tău. Model <code>{{model}}</code> transmite alegerea la Routerly; orice id model din <modelsLink>modele</modelsLink> funcționează și.",
         "openaiSdk": "SDK OpenAI",
         "openaiBaseUrlHint": "URL de bază <code>{{baseUrl}}</code>, același pe care orice câmp furnizor \"compatibil cu OpenAI\" îl ia.",
         "anthropicSdk": "SDK Anthropic",
@@ -1885,7 +1885,7 @@
         "passthrough": {
           "heading": "Cum să vă conectați",
           "intro": "Passthrough redirecționează fiecare cerere nemodificată — utilizați <strong>cheia propriului</strong> furnizor upstream ca cheie API, niciodată un token Routerly. Routerly nu stochează și nu emite o acreditare pentru acest router; tot ceea ce trimite clientul merge direct la furnizor.",
-          "noLimits": "Bugetele și limitele nu se aplică acestui router: costul traficului Passthrough este necunoscut, deci nu este niciodată verificat sau numărat în raport cu nicio limită de cheltuieli.",
+          "noLimits": "Bugetele și limitele nu se aplică acestui router: costul traficului passthrough este necunoscut, deci nu este niciodată verificat sau numărat în raport cu nicio limită de cheltuieli.",
           "openaiTitle": "OpenAI SDK",
           "openaiBase": "URL de bază <code>{{url}}</code> — fără sufix <code>/v1</code>, SDK-ul adaugă în continuare propria cale exact cum ar face-o împotriva API OpenAI real.",
           "anthropicTitle": "Anthropic SDK",
@@ -1915,8 +1915,8 @@
         "notificationChannelsHint": "Trimiteți evenimentele acestui router și către aceste canale, pe lângă cele care se potrivesc global.",
         "saveChanges": "Salvează modificări",
         "createRouter": "Creează router",
-        "createOrchestrator": "Creează Orchestrator",
-        "createPassthrough": "Creează Passthrough",
+        "createOrchestrator": "Creează orchestrator",
+        "createPassthrough": "Creează passthrough",
         "quotaPriorityHint": "Un router prioritar continuă să folosească un model bazat pe cotă chiar și sub pragul rezervei politicii „$t(common.routingPolicies.labels.quota-reserve)”; sub pragul rezervei, celelalte routere încearcă mai întâi modelele pay-per-use. Contează doar când routerul folosește acea politică.",
         "quotaPriority": "Prioritate pentru cotă",
         "quotaPriorityToggle": "Router cu prioritate pentru cotă"
@@ -1959,13 +1959,13 @@
         "customMode": "Personalizat",
         "routingProfile": "Profil de rutare",
         "builtinSuffix": "(built-in)",
-        "profileHint": "Politicile vin din profil și urmăresc modificările acestuia. Editează-le pe pagina Profile, sau schimbă la Personalizat pentru a începe dintr-o copie.",
+        "profileHint": "Politicile vin din profil și urmăresc modificările acestuia. Editează-le pe pagina Profile, sau schimbă la personalizat pentru a începe dintr-o copie.",
         "saved": "Salvat!",
         "saveRoutingConfiguration": "Salvează configurația rutării"
       },
       "targetModels": {
         "heading": "Modele țintă",
-        "hint": "Definește grupul de modele pe care Politicile îl vor filtra și selecta. Instrucțiuni opționale instruiesc rutere IA cu privire la când să selecteze fiecare model.",
+        "hint": "Definește grupul de modele pe care politicile îl vor filtra și selecta. Instrucțiuni opționale instruiesc rutere IA cu privire la când să selecteze fiecare model.",
         "endpointModel": "Model punct terminal",
         "selectModel": "Selectează model",
         "promptDefinition": "Definiție instrucțiune",
@@ -2021,11 +2021,11 @@
       "profileSelect": {
         "ariaLabel": "Profil optimizer",
         "builtinLabel": "{{label}} (built-in)",
-        "hint": "Pașii vin din profil și urmăresc modificările acestuia. Editează-le pe pagina Profile, sau schimbă la Personalizat pentru a începe dintr-o copie.",
+        "hint": "Pașii vin din profil și urmăresc modificările acestuia. Editează-le pe pagina Profile, sau schimbă la personalizat pentru a începe dintr-o copie.",
         "disabledSuffix": "(dezactivat)",
         "thresholdSuffix": ", prag {{threshold}}",
         "none": "Fără profil",
-        "noneHint": "Niciun optimizator nu rulează pe acest router. Pașii salvați sub Custom se păstrează, dar nu sunt utilizați."
+        "noneHint": "Niciun optimizator nu rulează pe acest router. Pașii salvați sub custom se păstrează, dar nu sunt utilizați."
       },
       "customHint": "Trage pentru a reordona, comută pentru a activa. Unii optimizatori folosesc un prag pentru a controla cum apasă agresiv.",
       "saveButton": "Salvează optimizatori",
@@ -2227,12 +2227,12 @@
       "profileSelect": {
         "ariaLabel": "Profil securitate",
         "builtinLabel": "{{label}} (built-in)",
-        "hint": "Protecții și politici PII vin din profil și urmăresc modificările acestuia. Editează-le pe pagina Profile, sau schimbă la Personalizat pentru a începe dintr-o copie.",
+        "hint": "Protecții și politici PII vin din profil și urmăresc modificările acestuia. Editează-le pe pagina Profile, sau schimbă la personalizat pentru a începe dintr-o copie.",
         "blockingSuffix": ", blocare",
         "disabledSuffix": ", dezactivat",
         "piiRedaction": "Redactare PII ({{target}})",
         "none": "Niciun profil",
-        "noneHint": "Niciun gardă și nicio politică PII nu se aplică pe acest router. Regulile salvate sub Personalizat sunt păstrate, dar nu utilizate."
+        "noneHint": "Niciun gardă și nicio politică PII nu se aplică pe acest router. Regulile salvate sub personalizat sunt păstrate, dar nu utilizate."
       },
       "effective": {
         "title": "Applies on this router",
@@ -2718,7 +2718,7 @@
         "custom": "Personalizat",
         "connection": "Conexiune",
         "selectPlaceholder": "— selectează o conexiune —",
-        "noneAvailable": "Nicio conexiune preconfigurata pentru acest furnizor. Schimbă la Personalizat, sau creează una pe pagina Conexiuni.",
+        "noneAvailable": "Nicio conexiune preconfigurata pentru acest furnizor. Schimbă la personalizat, sau creează una pe pagina Conexiuni.",
         "editHint": "Editarea acestei conexiuni mai târziu actualizează fiecare model legat de ea."
       },
       "capabilities": {
@@ -3014,7 +3014,7 @@
         "oauthRejected": "Tokenul OAuth al conexiunii {{connection}} este invalid sau a expirat",
         "code": {
           "model_not_offered": "Nu este oferit de furnizor",
-          "not_chat_model": "Nu este un model Chat: funcționează doar printr-o altă API",
+          "not_chat_model": "Nu este un model chat: funcționează doar printr-o altă API",
           "requires_audio": "Necesită intrare sau ieșire audio",
           "unsupported_parameter": "Un parametru de cerere nu este acceptat de acest model",
           "auth_failed": "Furnizorul a respins cheia",
@@ -3028,9 +3028,9 @@
         "test": "Testează",
         "testDone": "Test finalizat: {{ok}} funcționează, {{failed}} au eșuat, {{skipped}} netestabile.",
         "verify": "Verifică conformitatea",
-        "verifyConfirm": "Verificarea conformității trimite mai multe cereri fiecăruia dintre cele {{count}} modele Chat și consumă token-uri. Continui?",
+        "verifyConfirm": "Verificarea conformității trimite mai multe cereri fiecăruia dintre cele {{count}} modele chat și consumă token-uri. Continui?",
         "verifyDone": "Verificarea conformității s-a încheiat: {{ok}} reușite, {{failed}} eșuate.",
-        "verifyNone": "Verificarea conformității se rulează doar pe modelele Chat: niciunul nu este selectat.",
+        "verifyNone": "Verificarea conformității se rulează doar pe modelele chat: niciunul nu este selectat.",
         "removeConfirm": "Eliminați cele {{count}} modele selectate? Routerele care le folosesc le vor pierde.",
         "testMarked": "Dezactivate de test: {{count}}.",
         "testEndpoint": "Toate modelele din {{connection}} răspund 404: verifică endpoint-ul conexiunii."
@@ -3120,7 +3120,7 @@
         "optional": "(opțional)",
         "descriptionPlaceholder": "Ce încearcă să rezolve acest test",
         "minSamples": "Apeluri minime per variantă",
-        "minSamplesHint": "Sub aceasta, fila Metrici marchează comparația ca nu încă concludent.",
+        "minSamplesHint": "Sub aceasta, fila metrici marchează comparația ca nu încă concludent.",
         "rotation": "Rotație",
         "stickyOn": "Lipicios pe"
       },
@@ -3482,7 +3482,7 @@
       "eventCount": "{{count}} eveniment",
       "eventCount_other": "{{count}} evenimente",
       "noTrace": "Nicio trasă disponibilă. Date de trasă sunt capturate doar pentru apeluri noi.",
-      "routedByException": "Excepție Passthrough",
+      "routedByException": "Excepție passthrough",
       "compactor": {
         "outcome": "Outcome",
         "model": "Model",
@@ -3675,7 +3675,7 @@
       "expectedBehaviour": "Comportament așteptat",
       "expectedBehaviourHint": "Ce te-ai așteptat să vezi",
       "version": "Versiune Routerly",
-      "versionHint": "Rulează `routerly --version` sau verifică Setări → Despre"
+      "versionHint": "Rulează `routerly --version` sau verifică setări → Despre"
     },
     "email": {
       "title": "Contactează suportul",
@@ -3834,14 +3834,14 @@
       "subtitle": "Configurații de rutare, optimizer și securitate reutilizabile",
       "noPermission": "Nu ai permisiunea să vizualizezi profile.",
       "newProfile": {
-        "routing": "Profil nou de Rutare",
-        "optimizer": "Profil nou de Optimizer",
-        "security": "Profil nou de Securitate"
+        "routing": "Profil nou de rutare",
+        "optimizer": "Profil nou de optimizer",
+        "security": "Profil nou de securitate"
       },
       "empty": {
-        "routing": "Nu există încă profiluri de Rutare.",
-        "optimizer": "Nu există încă profiluri de Optimizer.",
-        "security": "Nu există încă profiluri de Securitate."
+        "routing": "Nu există încă profiluri de rutare.",
+        "optimizer": "Nu există încă profiluri de optimizer.",
+        "security": "Nu există încă profiluri de securitate."
       },
       "builtin": "Built-in",
       "custom": "Personalizat",
@@ -3890,13 +3890,13 @@
     "form": {
       "backToProfiles": "Înapoi la profile",
       "newProfileTitle": {
-        "routing": "Profil nou de Rutare",
-        "optimizer": "Profil nou de Optimizer",
-        "security": "Profil nou de Securitate"
+        "routing": "Profil nou de rutare",
+        "optimizer": "Profil nou de optimizer",
+        "security": "Profil nou de securitate"
       },
       "editProfileTitle": "Editează {{label}}",
       "builtinHint": "Profilele built-in nu pot fi editate. Clonează unu pentru a-l personaliza.",
-      "assignHint": "Acest profil poate fi atribuit unui număr nelimitat de Router.",
+      "assignHint": "Acest profil poate fi atribuit unui număr nelimitat de router.",
       "noPermission": "Nu ai permisiunea să vizualizezi profile.",
       "label": "Etichetă",
       "optimizers": "Optimizatori",
@@ -4030,9 +4030,9 @@
     },
     "examples": {
       "title": "Exemple de cod",
-      "description": "Cod gata de lipit pentru limbajul tău. Endpointul și modelul sunt completate; înlocuiește tokenul cu unul de la Routerul tău.",
+      "description": "Cod gata de lipit pentru limbajul tău. Endpointul și modelul sunt completate; înlocuiește tokenul cu unul de la routerul tău.",
       "router": "Router",
-      "noRouter": "Nu a fost ales niciun Router",
+      "noRouter": "Nu a fost ales niciun router",
       "language": "Limbaj",
       "variant": "Tip apel",
       "variants": {
@@ -4041,21 +4041,21 @@
         "tools": "Instrumente"
       },
       "tokenLink": "Creează sau vezi token-urile pentru {{name}}",
-      "routersLink": "Alege un Router pentru a crea tokenul acestuia"
+      "routersLink": "Alege un router pentru a crea tokenul acestuia"
     }
   },
   "callConfig": {
     "title": "Configurare apel",
     "fromProfileHint": "Se afișează configurarea profilului de rutare atribuit. Editați‑l pe pagina profilului.",
-    "enable": "Activați Configurare apel",
+    "enable": "Activați configurare apel",
     "disabled": "Configurare apel este dezactivată. Cererile sunt redirecționate cu parametrii trimiși de client.",
     "fromProfile": "Din profil",
     "mediumFromTokens": "Mediu de la (tokeni de intrare)",
     "highFromTokens": "Ridicat de la (tokeni de intrare)",
-    "thresholdsHint": "Sub Mediu: scăzut. De la Ridicat: ridicat. Cu tokeni de ieșire câștigă nivelul mai mare. Gol = implicit (2000 și 16000).",
+    "thresholdsHint": "Sub mediu: scăzut. De la ridicat: ridicat. Cu tokeni de ieșire câștigă nivelul mai mare. Gol = implicit (2000 și 16000).",
     "hardCapWarning": "Limită strictă: răspunsurile mai lungi sunt tăiate.",
     "invalidMax": "Maxim tokeni ieșire trebuie să fie un întreg între {{min}} și {{max}}.",
-    "invalidThresholds": "Pragul Mediu trebuie să fie mai mic decât pragul Ridicat.",
+    "invalidThresholds": "Pragul mediu trebuie să fie mai mic decât pragul ridicat.",
     "tier": {
       "low": "Scăzut",
       "medium": "Mediu",
@@ -4104,7 +4104,7 @@
       },
       "valuesCombined": "Combinat din politicile",
       "warning": {
-        "low_tier_high_effort": "Nivel Scăzut cu Efort Ridicat: aplicat, nu blocat. Verificați propunerile din modul avansat sau coloanele nivelului."
+        "low_tier_high_effort": "Nivel scăzut cu efort ridicat: aplicat, nu blocat. Verificați propunerile din modul avansat sau coloanele nivelului."
       },
       "attemptStatus": {
         "ok": "răspuns",
@@ -4120,7 +4120,7 @@
     "editProfile": "Editați profilul",
     "error": {
       "invalid_max_output_tokens": "Maxim tokeni ieșire trebuie să fie un întreg între {{min}} și {{max}}.",
-      "invalid_thresholds": "Pragul Mediu trebuie să fie mai mic decât pragul Ridicat.",
+      "invalid_thresholds": "Pragul mediu trebuie să fie mai mic decât pragul ridicat.",
       "duplicate_policy": "Fiecare politică poate apărea o singură dată.",
       "policy_model_required": "Alegeți un model pentru fiecare politică bazată pe model activată.",
       "invalid_policy_timeout": "Timpul de așteptare trebuie să fie între 500 și 60000 ms.",
@@ -4148,7 +4148,7 @@
       "no_policy_enabled": "Nicio politică activă: cererea nu este modificată."
     },
     "evidence": "Pentru a vedea că funcționează, deschideți apelurile din Utilizare: detaliul apelului arată nivelul, sursa (Router sau profil) și setările aplicate sau omise, iar intrarea din traseu \"router:call-config\" arată cum s‑a decis nivelul.",
-    "evidenceLink": "Deschideți apelurile acestui Router în Utilizare",
+    "evidenceLink": "Deschideți apelurile acestui router în Utilizare",
     "policies": {
       "title": "Politici care decid complexitatea",
       "intro": "Prima cântărește cel mai mult. Politicile active rulează în paralel.",
@@ -4166,7 +4166,7 @@
       "mode": "Mod avansat: modelul propune valorile",
       "modeHint": {
         "tier": "Dezactivat: modelul alege doar nivelul, iar setările aplicate sunt cele activate mai jos.",
-        "values": "Activat: modelul propune și Efort, Maxim tokeni ieșire și Verbositate, în limitele valorilor completate în coloanele nivelurilor. Propunerile sunt combinate cu celelalte politici după poziție, ca și nivelul."
+        "values": "Activat: modelul propune și efort, maxim tokeni ieșire și verbositate, în limitele valorilor completate în coloanele nivelurilor. Propunerile sunt combinate cu celelalte politici după poziție, ca și nivelul."
       },
       "modeRange": "Maxim tokeni ieșire între {{min}} și {{max}}.",
       "models": "Modele (principal și rezerve)",
@@ -4181,7 +4181,7 @@
     "valuesCombined": "Valori combinate din politici",
     "apply": {
       "title": "Ce se aplică",
-      "intro": "Alege ce setează Router-ul la fiecare apel; restul rămâne neschimbat.",
+      "intro": "Alege ce setează router-ul la fiecare apel; restul rămâne neschimbat.",
       "setting": "Aplică {{setting}}",
       "override": "Înlocuiește valoarea trimisă de client",
       "hint": {
@@ -4304,7 +4304,7 @@
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Clasare cu model de decizie"
       },
-      "passthrough": "Redirectarea Passthrough nu este niciodată eligibilă când cerințele de confidențialitate sunt active: folosește propriul credential al clientului, deci Routerly nu poate ști planul, regiunea sau retenția sa. Sunt eligibile doar modelele acestui router.",
+      "passthrough": "Redirectarea passthrough nu este niciodată eligibilă când cerințele de confidențialitate sunt active: folosește propriul credential al clientului, deci Routerly nu poate ști planul, regiunea sau retenția sa. Sunt eligibile doar modelele acestui router.",
       "intro": "Fiecare destinație este verificată în raport cu cerințele de mai sus folosind revendicările de confidențialitate declarate în conexiunea sau modelul său. Revendicările necunoscute nu satisfac niciodată o cerință.",
       "blockingTitle": "Nicio destinație nu este eligibilă.",
       "blocking": "Salvat astfel, routerul refuză fiecare cerere cu o eroare (503). Declară revendicările lipsă pentru destinațiile de mai jos sau relaxează cerințele.",
@@ -4345,7 +4345,7 @@
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
-      "open": "Open Routing tab",
+      "open": "Open routing tab",
       "loadFailed": "Could not load the effect on routers."
     }
   },
@@ -4516,7 +4516,7 @@
     }
   },
   "mcpGateway": {
-    "title": "MCP Gateway",
+    "title": "MCP gateway",
     "tabs": {
       "gateways": "Server",
       "servers": "Servicii MCP"
@@ -4554,7 +4554,7 @@
       "connect": "Conectează un client"
     },
     "form": {
-      "back": "Înapoi la MCP Gateway",
+      "back": "Înapoi la MCP gateway",
       "titleNew": "Adaugă gateway",
       "titleEdit": "Gateway: {{name}}",
       "subtitle": "Punctul final la care se conectează clienții și instrumentele pe care le oferă.",
@@ -4585,7 +4585,7 @@
       "back": "Înapoi la gateway",
       "newTitle": "Adaugă secret",
       "newSubtitle": "O acreditare pentru un client MCP al gateway-ului \"{{name}}\".",
-      "namePlaceholder": "ex. Claude Desktop al Annei",
+      "namePlaceholder": "ex. Claude Desktop al annei",
       "nameHint": "Numele clientului în jurnalul de apeluri. Nu trebuie să fie unic.",
       "expiryHint": "Lăsați gol pentru un secret care nu expiră.",
       "narrow": "Limitează acest secret la anumite instrumente",
@@ -4603,7 +4603,7 @@
       "notFound": "Secretul nu a fost găsit."
     },
     "connect": {
-      "desc": "Direcționează clientul MCP către endpoint și trimite secretul în antetul Authorization. Încearcă mai întâi cu serverul de exemplu (vezi ghidul).",
+      "desc": "Direcționează clientul MCP către endpoint și trimite secretul în antetul authorization. Încearcă mai întâi cu serverul de exemplu (vezi ghidul).",
       "endpoint": "Endpoint",
       "config": "Configurare client",
       "configHint": "Pentru clienți care acceptă un server la distanță cu antete (Cursor, Claude Desktop prin mcp-remote și alții).",
@@ -4663,7 +4663,7 @@
       "parentHint": "Limitele părintelui se aplică și routerilor acestui grup.",
       "routers": "Routere",
       "routersPlaceholder": "Selectează routeri…",
-      "routersHint": "Un router aparține doar unui singur grup. Orchestratorii și routerii Passthrough nu pot fi adăugați.",
+      "routersHint": "Un router aparține doar unui singur grup. Orchestratorii și routerii passthrough nu pot fi adăugați.",
       "limits": "Limite",
       "limitsHint": "Limitează cheltuiala totală (toate modelele) a routerilor din grup și a grupurilor copil. Când una este atinsă, routerii aceia nu mai pot fi folosiți până la resetarea ferestrei.",
       "save": "Salvează"

@@ -1185,8 +1185,8 @@
         "systemShutdown": "System – Herunterfahren",
         "systemUpdateAvailable": "System – Update verfügbar",
         "systemPermissionsUnsafe": "System – Unsichere Dateiberechtigungen",
-        "quotaThresholdReached": "Budget – Model Quota Near Limit",
-        "quotaExhausted": "Budget – Model Quota Exhausted",
+        "quotaThresholdReached": "Budget – Model Quota near Limit",
+        "quotaExhausted": "Budget – Model Quota exhausted",
         "quotaReset": "Budget – Model Quota Reset"
       },
       "removeChannelTooltip": "Kanal entfernen",
@@ -4104,7 +4104,7 @@
       },
       "valuesCombined": "Kombiniert aus den Richtlinien",
       "warning": {
-        "low_tier_high_effort": "Stufe Niedrig mit Aufwand Hoch: angewendet, nicht blockiert. Prüfen Sie die Vorschläge im Erweiterten Modus oder die Spalten der Stufen."
+        "low_tier_high_effort": "Stufe Niedrig mit Aufwand Hoch: angewendet, nicht blockiert. Prüfen Sie die Vorschläge im erweiterten Modus oder die Spalten der Stufen."
       },
       "attemptStatus": {
         "ok": "beantwortet",

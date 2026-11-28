@@ -188,7 +188,7 @@
         "loadFailed": "ऐच्छिक dependency स्थापित आहे, पण तिचे native लायब्ररी सेवा होस्टवर लोड करता येत नाही (उदाहरणार्थ, Alpine इमेजवर glibc-फक्त बायनरी). हा टप्पा ह्या होस्टवर उपलब्ध नाही."
       },
       "checkpointAria": "LLMLingua-2 चेकपॉइंट",
-      "checkpointsNote": "सेवा होस्टवरील चेकपॉइंट्स. हे सामायिक आहेत: प्रत्येक Router ज्याला एक निवडतो तोच डाउनलोड वापरतो.",
+      "checkpointsNote": "सेवा होस्टवरील चेकपॉइंट्स. हे सामायिक आहेत: प्रत्येक router ज्याला एक निवडतो तोच डाउनलोड वापरतो.",
       "defaultBadge": "मूलभूत",
       "download": "डाउनलोड करा",
       "downloadingLabel": "{{label}} डाउनलोड करत आहे",
@@ -261,7 +261,7 @@
       "selectModel": "मॉडल चुनें",
       "context": {
         "allowCompaction": "कंम्पॅक्शनला परवानगी द्या",
-        "allowCompactionHint": "खूप लहान context window असलेल्या मॉडेलला वगळण्याऐवजी, कंम्पॅक्टरकडे विनंती लहान करण्याची परवानगी द्या. फक्त तेव्हाच कार्यरत जेव्हा Router चा कंम्पॅक्टर सक्रिय असेल.",
+        "allowCompactionHint": "खूप लहान context window असलेल्या मॉडेलला वगळण्याऐवजी, कंम्पॅक्टरकडे विनंती लहान करण्याची परवानगी द्या. फक्त तेव्हाच कार्यरत जेव्हा router चा कंम्पॅक्टर सक्रिय असेल.",
         "feasibilityRatio": "अमलबजावणी प्रमाण",
         "compactScore": "कंम्पॅक्शन गुण",
         "ratioInvalid": "अमलबजावणी प्रमाण 1 पेक्षा जास्त असावे.",
@@ -342,7 +342,7 @@
       "intentsHint": "प्रत्येक उद्दिष्ट समजूतदार कृतीचे उदाहरण वाक्ये गटबद्ध करते जी विनंत्यांच्या वर्गाला दर्शवतात. वापरकर्त्याच्या संदेशाचे उद्दिष्टाच्या उदाहरणांशी जवळीक जास्त असते, त्याचा गुण अधिक असतो.",
       "maxCompletionTokensHint": "routing मॉडेल आउटपुट टोकन्स मर्यादित करते. प्रदाता डीफॉल्ट वापरण्यासाठी रिक्त ठेवा.",
       "maxPromptCharsHint": "routing prompt चा आकार मर्यादित करतो. वापरकर्त्याची विनंती प्रथम ठेवली जाते (त्याचा शेवट, system-reminder ब्लॉक्सशिवाय); system prompt ला उरलेलं मिळते. मर्यादा नसल्यास रिक्त ठेवा.",
-      "memoryHint": "सक्षम केल्यास, संभाषण इतिहासातील शेवटचे N संदेश routing prompt मध्ये समाविष्ट केले जातात ज्यामुळे AI Router ला अधिक संदर्भ मिळतो.",
+      "memoryHint": "सक्षम केल्यास, संभाषण इतिहासातील शेवटचे N संदेश routing prompt मध्ये समाविष्ट केले जातात ज्यामुळे AI router ला अधिक संदर्भ मिळतो.",
       "moreExamples": "{{n}} अधिक दाखवा",
       "noExamples": "अजून उदाहरणे नाहीत. खालील प्रतिनिधी वाक्ये जोडा.",
       "noPolicies": "कोणतीही routing धोरणे संरचीत नाहीत.",
@@ -427,7 +427,7 @@
       "deploymentId": "तैनाती ID",
       "deploymentIdPlaceholder": "gpt-4o-deployment",
       "deploymentIdHint": "Azure OpenAI Studio में आपने बनाया गया तैनाती का नाम।",
-      "azureApiVersionLabel": "API Version",
+      "azureApiVersionLabel": "API version",
       "azureApiVersionDefaultHint": "(डिफ़ॉल्ट: 2024-02-01)",
       "azureApiVersionPlaceholder": "2024-02-01",
       "awsRegion": "AWS क्षेत्र",
@@ -684,12 +684,12 @@
         "default": {
           "label": "Default",
           "description": "धोरण गुणांच्या वजनित सरासरी, सर्वोत्तम गुण पहिले.",
-          "orchestratorDescription": "धोरण गुणवत्तेच्या गुणांची वजनित सरासरी उमेदवार Router क्रमवारी लावते."
+          "orchestratorDescription": "धोरण गुणवत्तेच्या गुणांची वजनित सरासरी उमेदवार router क्रमवारी लावते."
         },
         "decision-model": {
           "label": "निर्णय मॉडेल",
           "description": "एक निर्णय मॉडेल विनंती आणि सर्व पॉलिसींचे निकाल प्राप्त करते आणि प्रत्येक उमेदवाराचे क्रम ठरवते. जर ते उत्तर देऊ शकत नसेल किंवा खूप अनिश्चित असेल, तर डीफॉल्ट अल्गोरिदम त्याऐवजी क्रम ठरवतो.",
-          "orchestratorDescription": "एक निर्णय मॉडेल विनंती आणि प्रत्येक उमेदवार Router चे संकेत (\"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\", \"$t(common.routingPolicies.labels.budget-remaining)\") प्राप्त करते आणि त्यांना क्रमित करते. जर ते उत्तर देऊ शकत नसेल किंवा खूप अनिश्चित असेल, तर डीफॉल्ट अल्गोरिदम त्याऐवजी क्रम ठरवतो."
+          "orchestratorDescription": "एक निर्णय मॉडेल विनंती आणि प्रत्येक उमेदवार router चे संकेत (\"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\", \"$t(common.routingPolicies.labels.budget-remaining)\") प्राप्त करते आणि त्यांना क्रमित करते. जर ते उत्तर देऊ शकत नसेल किंवा खूप अनिश्चित असेल, तर डीफॉल्ट अल्गोरिदम त्याऐवजी क्रम ठरवतो."
         }
       },
       "fromProfileHint": "नियुक्त राउटिंग प्रोफाईलमधून दाखवलेले. प्रोफाईल पानावर बदल करा.",
@@ -894,7 +894,7 @@
       },
       "revokeConfirm": "MCP टोकन \"{{name}}\" रद्द करा? हे वापरणारे ग्राहक तत्काल काम करणे बंद करतात.",
       "tokens": {
-        "heading": "MCP Tokens",
+        "heading": "MCP tokens",
         "newToken": "नवीन टोकन",
         "description": "प्रत्येक टोकन आपल्या रूपात कार्य करतो: हे तुमच्या भूमिका परवानगी देणारे साधने उघड करतो. पूर्ण मूल्य एकदा दर्शविले जाते, ते तयार करणारे पृष्ठावर.",
         "empty": "अजून कोणतेही MCP टोकन नाहीत. MCP क्लायंट कनेक्ट करण्यासाठी एक तयार करा.",
@@ -1185,9 +1185,9 @@
         "systemShutdown": "सिस्टम – बंद",
         "systemUpdateAvailable": "सिस्टम – अपडेट उपलब्ध",
         "systemPermissionsUnsafe": "प्रणाली – असुरक्षित फाइल परवानग्या",
-        "quotaThresholdReached": "Budget – Model Quota Near Limit",
-        "quotaExhausted": "Budget – Model Quota Exhausted",
-        "quotaReset": "Budget – Model Quota Reset"
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset"
       },
       "removeChannelTooltip": "चॅनल काढून टाका",
       "removeChannelConfirm": "चॅनल काढून टाकायचा?",
@@ -1261,7 +1261,7 @@
           "awsRegion": "AWS प्रदेश",
           "accessKeyId": "प्रवेश की ID",
           "secretAccessKey": "गुप्त प्रवेश की",
-          "apiKey": "API Key",
+          "apiKey": "API key",
           "connectionString": "कनेक्शन स्ट्रिंग",
           "clientId": "क्लायंट ID",
           "clientSecret": "क्लायंट गुप्त",
@@ -1406,7 +1406,7 @@
       "individualUsers": "व्यक्तिगत वापरकर्ते",
       "host": "Host",
       "port": "Port",
-      "apiKey": "API Key",
+      "apiKey": "API key",
       "connectionString": "कनेक्शन स्ट्रिंग",
       "clientId": "क्लायंट ID",
       "clientSecret": "क्लायंट गुप्त",
@@ -1464,7 +1464,7 @@
           "headers": "Headers"
         },
         "datadog": {
-          "apiKey": "API Key",
+          "apiKey": "API key",
           "placeholder": "आपली Datadog API की",
           "description": "आपल्या Datadog खाते <strong>संस्था सेटिंग्ज → API की</strong> अंतर्गत सापडली.",
           "site": "Site"
@@ -1712,7 +1712,7 @@
       },
       "sessionMaxHours": "सत्राचा कालावधी (तास)",
       "sessionMaxHoursHint": "आयडेंटिटी प्रोव्हायडरवर लॉगिन केल्यापासून इतके तास झाल्यावर लोकांना तेथे पुन्हा साइन इन करावे लागेल. प्रोव्हायडरवरील गटांमधील बदल आणि काढून टाकलेले गट तेव्हा लागू होतात (आधीच उघडलेले सत्र आणखी जास्तीत जास्त एक तास चालू शकते). 1 ते 720.",
-      "publicUrlWarning": "Redirect URI मध्ये localhost वापरला आहे, पण तुम्ही या मशीनवर नाही आहात. आधी Settings › General मध्ये Public URL सेट करा (CLI: routerly service configure --public-url), मग येथे दाखवलेला Redirect URI आयडेंटिटी प्रोव्हायडरवर नोंदवा."
+      "publicUrlWarning": "Redirect URI मध्ये localhost वापरला आहे, पण तुम्ही या मशीनवर नाही आहात. आधी Settings › General मध्ये public URL सेट करा (CLI: routerly service configure --public-url), मग येथे दाखवलेला redirect URI आयडेंटिटी प्रोव्हायडरवर नोंदवा."
     }
   },
   "routers": {
@@ -1721,7 +1721,7 @@
       "subtitle": "Routerly प्रवेश करणारे ग्राहक अनुप्रयोग",
       "count": "1 राउटर",
       "count_other": "{{count}} routers",
-      "newRouter": "New Router",
+      "newRouter": "New router",
       "newOrchestrator": "नवीन ऑर्केस्ट्रेटर",
       "newPassthrough": "नवीन पास-थ्रू",
       "empty": "अजून कोणताही राउटर नाही.",
@@ -1760,7 +1760,7 @@
       },
       "backToRouters": "राउटर वर परत",
       "backToRoutersTitle": "राउटरमध्ये परत",
-      "newRouter": "New Router",
+      "newRouter": "New router",
       "newKind": "नवीन {{kind}}",
       "loading": "Loading...",
       "routerId": "Router ID:",
@@ -1895,7 +1895,7 @@
       "form": {
         "kind": "Kind",
         "kindFixedHint": "राउटर तयार केल्यानंतर निश्चित.",
-        "routerName": "Router Name",
+        "routerName": "Router name",
         "routerNamePlaceholder": "माझे अ‍ॅप",
         "passthroughPath": "मार्ग",
         "passthroughPathHint": "क्लायंटद्वारे कॉल केलेल्या URL चा भाग बनते: <code>/passthrough/{{path}}/...</code>",
@@ -1912,9 +1912,9 @@
         "keepModelInToolLoopHint": "जेव्हा मॉडेल एखादे टूल (उदा. वेब शोध) वापरते, तेव्हा क्लायंट ते चालवतो आणि त्याचा निकाल नवीन विनंती म्हणून पाठवतो, त्यामुळे एका उत्तरासाठी अनेक राउंड लागू शकतात. चालू: प्रत्येक राउंड त्या पहिल्यांदा निवडलेल्या मॉडेलकडे जातो, पुन्हा राउटिंग होत नाही; त्यामुळे उत्तर मध्यभागी मॉडेल बदलत नाही आणि वेगवान असते. जर ते मॉडेल उपलब्ध नसेल, तर पुन्हा राउटिंग करून मॉडेल निवडले जाईल. बंद: प्रत्येक राउंड पुन्हा राउटिंगमध्ये जाते आणि वेगळे मॉडेल उत्तर देऊ शकते.",
         "keepModelInToolLoopToggle": "प्रत्येक राउंडसाठी समान मॉडेल ठेवा",
         "notificationChannels": "सूचना चॅनेल",
-        "notificationChannelsHint": "या Router च्या इव्हेंट्सना जागतिक चॅनेलशिवाय या चॅनेल्सना देखील पाठवा.",
+        "notificationChannelsHint": "या router च्या इव्हेंट्सना जागतिक चॅनेलशिवाय या चॅनेल्सना देखील पाठवा.",
         "saveChanges": "बदल सेव्ह करा",
-        "createRouter": "Create Router",
+        "createRouter": "Create router",
         "createOrchestrator": "ऑर्केस्ट्रेटर तयार करा",
         "createPassthrough": "पास-थ्रू तयार करा",
         "quotaPriorityHint": "प्राधान्य router \"$t(common.routingPolicies.labels.quota-reserve)\" च्या राखीवच्या खालीही कोटा-आधारित मॉडेल वापरत राहतो; राखीवच्या खाली इतर router आधी pay-per-use मॉडेल वापरून पाहतात. router ते धोरण वापरतो तेव्हाच याला महत्त्व असते.",
@@ -1965,7 +1965,7 @@
       },
       "targetModels": {
         "heading": "लक्ष्य मॉडेल",
-        "hint": "मॉडेलचा पूल परिभाषित करा जो Policies फिल्टर आणि निवडेल. वैकल्पिक प्रॉम्प्ट्स AI Router ला प्रत्येक मॉडेल कधी निवडायचे हे सांगतात.",
+        "hint": "मॉडेलचा पूल परिभाषित करा जो policies फिल्टर आणि निवडेल. वैकल्पिक प्रॉम्प्ट्स AI router ला प्रत्येक मॉडेल कधी निवडायचे हे सांगतात.",
         "endpointModel": "एंडपॉइंट मॉडेल",
         "selectModel": "मॉडेल निवडा",
         "promptDefinition": "प्रॉम्प्ट परिभाषा",
@@ -1991,7 +1991,7 @@
           "matchRequired": "प्रत्येक अपवादासाठी नमुना आवश्यक आहे.",
           "duplicateMatch": "पुनरावृत्त जुळणी \"{{match}}\".",
           "targetMissing": "अपवाद \"{{match}}\" चे लक्ष्य या राउटरचे मॉडेल नाही.",
-          "targetStale": "हा मॉडेल आता Router मध्ये नाही: दुसरा निवडा.",
+          "targetStale": "हा मॉडेल आता router मध्ये नाही: दुसरा निवडा.",
           "targetRequired": "उत्तर देणारा मॉडेल निवडा.",
           "fix": "सुरक्षित करण्यापूर्वी हायलाइट केलेल्या अपवादांस दुरुस्त करा."
         },
@@ -2025,7 +2025,7 @@
         "disabledSuffix": "(disabled)",
         "thresholdSuffix": ", थ्रेशोल्ड {{threshold}}",
         "none": "प्रोफाइल नाही",
-        "noneHint": "या Router वर कोणतीही ऑप्टिमायझर चालत नाही. Custom अंतर्गत जतन केलेले टप्पे ठेवले जातात पण वापरले जात नाहीत."
+        "noneHint": "या router वर कोणतीही ऑप्टिमायझर चालत नाही. Custom अंतर्गत जतन केलेले टप्पे ठेवले जातात पण वापरले जात नाहीत."
       },
       "customHint": "पुनः ऑर्डर करण्यासाठी ड्रॅग करा, टॉगल सक्षम करा. काही ऑप्टिमाइज़र कितनी आक्रमकपणे ट्रिम करतात हे नियंत्रित करण्यासाठी थ्रेशोल्ड वापरतात.",
       "saveButton": "ऑप्टिमाइज़र सेव्ह करा",
@@ -2183,7 +2183,7 @@
       }
     },
     "users": {
-      "title": "Router Members",
+      "title": "Router members",
       "description": "या राउटरला प्रवेश असलेल्या वापरकर्त्यांचे प्रबंध करा.",
       "addButton": "सदस्य जोडा",
       "addNewTitle": "नवीन सदस्य जोडा",
@@ -2232,7 +2232,7 @@
         "disabledSuffix": ", अक्षम",
         "piiRedaction": "PII रिडॅक्शन ({{target}})",
         "none": "प्रोफाइल नाही",
-        "noneHint": "या Router वर कोई गार्डरेल आणि कोणतीही PII धोरण लागू नाही. Custom अंतर्गत जतन केलेले नियम ठेवले जातात पण वापरले जात नाहीत."
+        "noneHint": "या router वर कोई गार्डरेल आणि कोणतीही PII धोरण लागू नाही. Custom अंतर्गत जतन केलेले नियम ठेवले जातात पण वापरले जात नाहीत."
       },
       "effective": {
         "title": "Applies on this router",
@@ -2258,8 +2258,8 @@
       }
     },
     "profileDraft": {
-      "pendingCustom": "जतन न केलेले बदल: हा Router त्याचे स्वतःचे सानुकूल सेटिंग्ज वापरेल. जतन केल्याशिवाय काहीही लागू केले जाणार नाही.",
-      "pendingProfile": "जतन न केलेले बदल: हा Router “{{label}}” प्रोफाइल वापरेल. जतन केल्याशिवाय काहीही लागू केले जाणार नाही.",
+      "pendingCustom": "जतन न केलेले बदल: हा router त्याचे स्वतःचे सानुकूल सेटिंग्ज वापरेल. जतन केल्याशिवाय काहीही लागू केले जाणार नाही.",
+      "pendingProfile": "जतन न केलेले बदल: हा router “{{label}}” प्रोफाइल वापरेल. जतन केल्याशिवाय काहीही लागू केले जाणार नाही.",
       "discard": "बदल रद्द करा",
       "startFromAria": "प्रोफाइलमधून सानुकूल सेटिंग्ज सुरू करा",
       "startFromPlaceholder": "प्रोफाइलमधून सुरू करा...",
@@ -3014,7 +3014,7 @@
         "oauthRejected": "{{connection}} कनेक्शनचा OAuth टोकन अवैध किंवा कालबाह्य झाला आहे",
         "code": {
           "model_not_offered": "प्रदात्याकडून उपलब्ध नाही",
-          "not_chat_model": "हे Chat मॉडेल नाही: हा फक्त दुसऱ्या API द्वारे काम करतो",
+          "not_chat_model": "हे chat मॉडेल नाही: हा फक्त दुसऱ्या API द्वारे काम करतो",
           "requires_audio": "ऑडिओ इनपुट किंवा आउटपुट आवश्यक आहे",
           "unsupported_parameter": "हा विनंती पॅरामीटर या मॉडेलने स्वीकारत नाही",
           "auth_failed": "प्रदात्याने की नाकारली",
@@ -3028,9 +3028,9 @@
         "test": "चाचणी",
         "testDone": "चाचणी पूर्ण: {{ok}} कार्यरत, {{failed}} अयशस्वी, {{skipped}} चाचणीयोग्य नाहीत.",
         "verify": "अनुरूपता तपासा",
-        "verifyConfirm": "अनुरूपता तपासणी प्रत्येक {{count}} Chat मॉडेलवर अनेक विनंत्या पाठवते आणि टोकन्स वापरते. सुरू ठेवायचे?",
+        "verifyConfirm": "अनुरूपता तपासणी प्रत्येक {{count}} chat मॉडेलवर अनेक विनंत्या पाठवते आणि टोकन्स वापरते. सुरू ठेवायचे?",
         "verifyDone": "अनुरूपता तपासणी पूर्ण: {{ok}} यशस्वी, {{failed}} अयशस्वी.",
-        "verifyNone": "अनुरूपता तपासणी फक्त Chat मॉडेलवर चालते: कोणतेही निवडलेले नाहीत.",
+        "verifyNone": "अनुरूपता तपासणी फक्त chat मॉडेलवर चालते: कोणतेही निवडलेले नाहीत.",
         "removeConfirm": "निवडलेले {{count}} मॉडेल हटवायचे का? जे राउटर्स त्यांचा वापर करतात ते ते गमावतील.",
         "testMarked": "चाचणीने निष्क्रिय केले: {{count}}.",
         "testEndpoint": "{{connection}} चे सर्व मॉडेल 404 देतात: कनेक्शनचा endpoint तपासा."
@@ -3401,7 +3401,7 @@
       "stats": {
         "totalCalls": "एकूण कॉल्स",
         "completionCalls": "पूर्णता कॉल्स",
-        "routerCalls": "Router Calls",
+        "routerCalls": "Router calls",
         "routerCallsHint": "Routing-policy decision calls (\"$t(common.routingPolicies.labels.llm)\", \"$t(common.routingPolicies.labels.semantic-intent)\"), not routed requests",
         "guardrailCalls": "गार्डरेल कॉल्स",
         "blockedCalls": "अवरोधित कॉल्स",
@@ -3609,7 +3609,7 @@
     "clear": "Clear",
     "empty": {
       "noMessages": "अद्याप कोणतेही संदेश नाहीत।",
-      "enterToken": "सुरू करण्यासाठी वर Router Token प्रविष्ट करा।"
+      "enterToken": "सुरू करण्यासाठी वर router token प्रविष्ट करा।"
     },
     "reasoning": "Reasoning",
     "blockedDefault": "हा संदेश गार्डरेलद्वारे अवरोधित केला होता।",
@@ -3834,14 +3834,14 @@
       "subtitle": "पुनर्वापरण्यायोग्य राउटिंग, ऑप्टिमाइजर आणि सुरक्षा कॉन्फिगरेशन",
       "noPermission": "आपल्याकडे प्रोफाइल्स पाहण्याची अनुमती नाही।",
       "newProfile": {
-        "routing": "नवीन Routing प्रोफाइल तयार करा",
-        "optimizer": "नवीन Optimizer प्रोफाइल तयार करा",
-        "security": "नवीन Security प्रोफाइल तयार करा"
+        "routing": "नवीन routing प्रोफाइल तयार करा",
+        "optimizer": "नवीन optimizer प्रोफाइल तयार करा",
+        "security": "नवीन security प्रोफाइल तयार करा"
       },
       "empty": {
-        "routing": "अजून कोणतेही Routing प्रोफाइल नाहीत.",
-        "optimizer": "अजून कोणतेही Optimizer प्रोफाइल नाहीत.",
-        "security": "अजून कोणतेही Security प्रोफाइल नाहीत."
+        "routing": "अजून कोणतेही routing प्रोफाइल नाहीत.",
+        "optimizer": "अजून कोणतेही optimizer प्रोफाइल नाहीत.",
+        "security": "अजून कोणतेही security प्रोफाइल नाहीत."
       },
       "builtin": "Built-in",
       "custom": "Custom",
@@ -3890,13 +3890,13 @@
     "form": {
       "backToProfiles": "प्रोफाइल्सकडे परत",
       "newProfileTitle": {
-        "routing": "नवीन Routing प्रोफाइल तयार करा",
-        "optimizer": "नवीन Optimizer प्रोफाइल तयार करा",
-        "security": "नवीन Security प्रोफाइल तयार करा"
+        "routing": "नवीन routing प्रोफाइल तयार करा",
+        "optimizer": "नवीन optimizer प्रोफाइल तयार करा",
+        "security": "नवीन security प्रोफाइल तयार करा"
       },
       "editProfileTitle": "Edit {{label}}",
       "builtinHint": "बिल्ट-इन प्रोफाइल्स संपादित केले जाऊ शकत नाहीत. एक कस्टमाइज करण्यासाठी क्लोन करा।",
-      "assignHint": "ही प्रोफाइल कितीही Router ला नियुक्त केली जाऊ शकते.",
+      "assignHint": "ही प्रोफाइल कितीही router ला नियुक्त केली जाऊ शकते.",
       "noPermission": "आपल्याकडे प्रोफाइल्स पाहण्याची अनुमती नाही।",
       "label": "Label",
       "optimizers": "Optimizers",
@@ -3906,9 +3906,9 @@
       "cancel": "Cancel",
       "copySuffix": "{{label}} copy",
       "labelPlaceholders": {
-        "routing": "उदा. My Balanced Routing",
-        "optimizer": "उदा. My Prompt Trimmer",
-        "security": "उदा. My Strict Guardrails"
+        "routing": "उदा. My balanced routing",
+        "optimizer": "उदा. My prompt trimmer",
+        "security": "उदा. My strict guardrails"
       },
       "errors": {
         "notFound": "प्रोफाइल आढळला नाही.",
@@ -4030,7 +4030,7 @@
     },
     "examples": {
       "title": "कोड उदाहरणे",
-      "description": "तुमच्या भाषेसाठी पेस्ट-करायला तयार कोड. Endpoint आणि model भरलेले आहेत; token हे तुमच्या Router मधील एका token ने बदला.",
+      "description": "तुमच्या भाषेसाठी पेस्ट-करायला तयार कोड. Endpoint आणि model भरलेले आहेत; token हे तुमच्या router मधील एका token ने बदला.",
       "router": "Router",
       "noRouter": "कोणताही router निवडलेला नाही",
       "language": "भाषा",
@@ -4046,7 +4046,7 @@
   },
   "callConfig": {
     "title": "कॉल कॉन्फिगरेशन",
-    "fromProfileHint": "नियुक्त Routing प्रोफाइलची कॉन्फिगरेशन दर्शवित आहे. प्रोफाइल पृष्ठावर ते संपादित करा.",
+    "fromProfileHint": "नियुक्त routing प्रोफाइलची कॉन्फिगरेशन दर्शवित आहे. प्रोफाइल पृष्ठावर ते संपादित करा.",
     "enable": "कॉल कॉन्फिगरेशन सक्षम करा",
     "disabled": "कॉल कॉन्फिगरेशन बंद आहे. विनंत्या क्लायंटने पाठवलेल्या पॅरामीटर्ससह पुढे केल्या जातात.",
     "fromProfile": "प्रोफाइलमधून",
@@ -4148,7 +4148,7 @@
       "no_policy_enabled": "कोणतेही धोरण सक्रिय नाही: विनंती बदलली जात नाही."
     },
     "evidence": "याचे कार्य पाहण्यासाठी, Usage मध्ये कॉल उघडा: कॉल तपशील स्तर, स्रोत (Router किंवा प्रोफाइल) आणि लागू किंवा वगळलेल्या सेटिंग्ज दाखवतात, आणि ट्रेस एन्ट्री \"router:call-config\" हे दर्शवते की स्तर कसा ठरला.",
-    "evidenceLink": "या Router च्या कॉल्स Usage मध्ये उघडा",
+    "evidenceLink": "या router च्या कॉल्स Usage मध्ये उघडा",
     "policies": {
       "title": "जटिलता ठरवणारी धोरणे",
       "intro": "पहिल्याचे वजन सर्वाधिक आहे. सक्रिय धोरणे समांतर चालतात.",
@@ -4277,7 +4277,7 @@
       "fromProfile": "प्रोफाइलमधून",
       "fromProfileHint": "बांधलेला प्रोफाइल \"{{label}}\" हे आवश्यकताही जोडतो. ते Routerly च्या स्वतःच्या सोबत एकत्रित होतात: कडक संयोजन लागू होते.",
       "mergeNote": "राऊटर आणि त्याच्या बाइंड केलेल्या प्रोफाइलच्या गरजा एकत्र केल्या गेलेल्या आहेत; कडकतम लागू होते.",
-      "impact": "प्रत्येक आवश्यकता पूर्ण न करणाऱ्या गंतव्याला विनंत्या मिळत नाहीत. जर कोणतेही गंतव्य पात्र नसेल, तर Router सर्व विनंत्यांना त्रुटी (503) सह उत्तर देतो. जतन करण्यापूर्वी पात्रता खाली तपासा."
+      "impact": "प्रत्येक आवश्यकता पूर्ण न करणाऱ्या गंतव्याला विनंत्या मिळत नाहीत. जर कोणतेही गंतव्य पात्र नसेल, तर router सर्व विनंत्यांना त्रुटी (503) सह उत्तर देतो. जतन करण्यापूर्वी पात्रता खाली तपासा."
     },
     "eligibility": {
       "title": "गंतव्य पात्रता",
@@ -4304,10 +4304,10 @@
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "निर्णय मॉडेलद्वारे क्रमवारी"
       },
-      "passthrough": "गोपनीयता गरजा सक्रिय असताना Passthrough फॉरवर्ड कधीही पात्र नसते: हे क्लायंटच्या स्वतःच्या क्रेडेन्शियलचा वापर करते, त्यामुळे Routerly ला त्याच्या योजना, प्रदेश किंवा रिटेंशन माहित नसते. फक्त या राऊटरचे स्वतःचे मॉडेल पात्र आहेत.",
+      "passthrough": "गोपनीयता गरजा सक्रिय असताना passthrough फॉरवर्ड कधीही पात्र नसते: हे क्लायंटच्या स्वतःच्या क्रेडेन्शियलचा वापर करते, त्यामुळे Routerly ला त्याच्या योजना, प्रदेश किंवा रिटेंशन माहित नसते. फक्त या राऊटरचे स्वतःचे मॉडेल पात्र आहेत.",
       "intro": "प्रत्येक गंतव्य वरील आवश्यकतांवर त्याच्या कनेक्शन किंवा मॉडेलवर जाहीर केलेल्या गोपनीयता दाव्यांच्या आधारे तपासले जाते. अज्ञात दावे कधीही आवश्यकता पूर्ण करत नाहीत.",
       "blockingTitle": "कोणतेही गंतव्य पात्र नाही.",
-      "blocking": "असे जतन केल्यास, Router सर्व विनंत्या त्रुटीसह नाकारतो (503). खालील गंतव्यांवर गहाळ दावे जाहीर करा किंवा आवश्यकता कमी करा.",
+      "blocking": "असे जतन केल्यास, router सर्व विनंत्या त्रुटीसह नाकारतो (503). खालील गंतव्यांवर गहाळ दावे जाहीर करा किंवा आवश्यकता कमी करा.",
       "summary": "{{eligible}} पैकी {{total}} गंतव्ये विनंत्या प्राप्त करतात.",
       "otherExcluded": "{{count}} वेगळ्या भूमिकेच्या (\"$t(privacy.eligibility.role.routing-llm)\", \"$t(privacy.eligibility.role.guardrail)\", \"$t(privacy.eligibility.role.semantic-intent)\") गंतव्ये फक्त तीच कार्यक्षमता गमावतात.",
       "fix": "Fix",
@@ -4345,7 +4345,7 @@
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
-      "open": "Open Routing tab",
+      "open": "Open routing tab",
       "loadFailed": "Could not load the effect on routers."
     }
   },
@@ -4554,7 +4554,7 @@
       "connect": "क्लायंट कनेक्ट करा"
     },
     "form": {
-      "back": "MCP Gateway कडे परत",
+      "back": "MCP gateway कडे परत",
       "titleNew": "गेटवे जोडा",
       "titleEdit": "गेटवे: {{name}}",
       "subtitle": "क्लायंट ज्या एन्डपॉइंटशी कनेक्ट होतात आणि तो एन्डपॉइंट जे साधने देतो.",
@@ -4603,7 +4603,7 @@
       "notFound": "गुप्त सापडले नाही."
     },
     "connect": {
-      "desc": "MCP क्लायंटला endpoint कडे निर्देश करा आणि Authorization हेडरमध्ये गुप्त पाठवा. प्रथम उदाहरण सर्व्हरवर हे प्रयत्नून पाहा (मार्गदर्शक पहा).",
+      "desc": "MCP क्लायंटला endpoint कडे निर्देश करा आणि authorization हेडरमध्ये गुप्त पाठवा. प्रथम उदाहरण सर्व्हरवर हे प्रयत्नून पाहा (मार्गदर्शक पहा).",
       "endpoint": "एंडपॉइंट",
       "config": "क्लायंट कॉन्फिगरेशन",
       "configHint": "हे त्या क्लायंटसाठी आहे जे हेडर्ससह रिमोट सर्व्हर घेतात (Cursor, Claude Desktop द्वारे mcp-remote, व इतर).",

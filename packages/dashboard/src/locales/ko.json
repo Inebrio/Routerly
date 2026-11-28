@@ -684,7 +684,7 @@
         "default": {
           "label": "Default",
           "description": "정책 점수의 가중 평균, 최고 점수 우선.",
-          "orchestratorDescription": "정책 품질 점수의 가중 평균이 후보 Router의 순서를 결정합니다."
+          "orchestratorDescription": "정책 품질 점수의 가중 평균이 후보 router의 순서를 결정합니다."
         },
         "decision-model": {
           "label": "결정 모델",
@@ -1185,9 +1185,9 @@
         "systemShutdown": "시스템 - 종료됨",
         "systemUpdateAvailable": "시스템 - 업데이트 사용 가능",
         "systemPermissionsUnsafe": "시스템 – 위험한 파일 권한",
-        "quotaThresholdReached": "Budget – Model Quota Near Limit",
-        "quotaExhausted": "Budget – Model Quota Exhausted",
-        "quotaReset": "Budget – Model Quota Reset"
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset"
       },
       "removeChannelTooltip": "채널 제거",
       "removeChannelConfirm": "채널을 제거하시겠어요?",
@@ -1712,7 +1712,7 @@
       },
       "sessionMaxHours": "세션 길이 (시간)",
       "sessionMaxHoursHint": "ID 공급자 로그인 후 이 시간이 지나면 해당 공급자에서 다시 로그인해야 합니다. 공급자에서의 그룹 변경 및 제거는 그때 적용됩니다 (이미 열려 있는 세션은 최대 1시간 더 유지될 수 있습니다). 1에서 720까지.",
-      "publicUrlWarning": "리디렉션 URI가 localhost를 사용하지만 이 컴퓨터에서 접속한 것이 아닙니다. 먼저 설정 › 일반에서 Public URL을 설정한 다음 (CLI: routerly service configure --public-url), 여기에 표시된 리디렉션 URI를 ID 공급자에 등록하세요."
+      "publicUrlWarning": "리디렉션 URI가 localhost를 사용하지만 이 컴퓨터에서 접속한 것이 아닙니다. 먼저 설정 › 일반에서 public URL을 설정한 다음 (CLI: routerly service configure --public-url), 여기에 표시된 리디렉션 URI를 ID 공급자에 등록하세요."
     }
   },
   "routers": {
@@ -1912,7 +1912,7 @@
         "keepModelInToolLoopHint": "모델이 도구(예: 웹 검색)를 사용할 때, 클라이언트가 도구를 실행하고 그 결과를 새 요청으로 되돌려 보내므로 하나의 응답이 여러 라운드에 걸쳐 진행될 수 있습니다. 켜짐: 최초에 선택된 모델에게 모든 라운드가 전달되어 다시 라우팅하지 않으므로 응답 도중 모델이 바뀌지 않고 처리 속도가 빠릅니다. 해당 모델을 더 이상 사용할 수 없으면 라우팅이 다시 선택합니다. 꺼짐: 각 라운드마다 다시 라우팅되어 다른 모델이 응답할 수 있습니다.",
         "keepModelInToolLoopToggle": "각 라운드마다 동일한 모델 유지",
         "notificationChannels": "알림 채널",
-        "notificationChannelsHint": "전역적으로 일치하는 채널 외에도 이 Router의 이벤트를 이 채널들에 보냅니다.",
+        "notificationChannelsHint": "전역적으로 일치하는 채널 외에도 이 router의 이벤트를 이 채널들에 보냅니다.",
         "saveChanges": "변경 사항 저장",
         "createRouter": "라우터 생성",
         "createOrchestrator": "오케스트레이터 생성",
@@ -2232,7 +2232,7 @@
         "disabledSuffix": ", 비활성화됨",
         "piiRedaction": "개인정보 수정({{target}})",
         "none": "프로필 없음",
-        "noneHint": "이 라우터에는 Guardrail과 PII 정책이 적용되지 않습니다. 사용자 지정에 저장된 규칙은 유지되지만 사용되지 않습니다."
+        "noneHint": "이 라우터에는 guardrail과 PII 정책이 적용되지 않습니다. 사용자 지정에 저장된 규칙은 유지되지만 사용되지 않습니다."
       },
       "effective": {
         "title": "Applies on this router",
@@ -2258,7 +2258,7 @@
       }
     },
     "profileDraft": {
-      "pendingCustom": "저장되지 않은 변경 사항: 이 Router는 자체 맞춤 설정을 사용합니다. 저장할 때까지 적용되지 않습니다.",
+      "pendingCustom": "저장되지 않은 변경 사항: 이 router는 자체 맞춤 설정을 사용합니다. 저장할 때까지 적용되지 않습니다.",
       "pendingProfile": "저장되지 않은 변경 사항: 이 라우터는 프로필 “{{label}}”을(를) 사용합니다. 저장할 때까지 적용되지 않습니다.",
       "discard": "변경 사항 취소",
       "startFromAria": "프로필에서 사용자 설정 시작",
@@ -3028,9 +3028,9 @@
         "test": "테스트",
         "testDone": "테스트 완료: {{ok}} 정상, {{failed}} 실패, {{skipped}} 테스트 불가.",
         "verify": "적합성 검사",
-        "verifyConfirm": "적합성 검사는 {{count}}개의 Chat 모델에 여러 요청을 보내며 토큰을 사용합니다. 계속할까요?",
+        "verifyConfirm": "적합성 검사는 {{count}}개의 chat 모델에 여러 요청을 보내며 토큰을 사용합니다. 계속할까요?",
         "verifyDone": "적합성 검사 완료: {{ok}} 성공, {{failed}} 실패.",
-        "verifyNone": "적합성 검사는 Chat 모델에서만 실행됩니다: 선택된 모델이 없습니다.",
+        "verifyNone": "적합성 검사는 chat 모델에서만 실행됩니다: 선택된 모델이 없습니다.",
         "removeConfirm": "선택된 {{count}}개의 모델을 제거하시겠습니까? 이를 사용하는 라우터는 더 이상 사용할 수 없습니다.",
         "testMarked": "테스트로 비활성화: {{count}}.",
         "testEndpoint": "{{connection}}의 모든 모델이 404를 반환합니다. 연결의 endpoint를 확인하세요."
@@ -3906,9 +3906,9 @@
       "cancel": "취소",
       "copySuffix": "{{label}} copy",
       "labelPlaceholders": {
-        "routing": "예: My Balanced Routing",
-        "optimizer": "예: My Prompt Trimmer",
-        "security": "예: My Strict Guardrails"
+        "routing": "예: My balanced routing",
+        "optimizer": "예: My prompt trimmer",
+        "security": "예: My strict guardrails"
       },
       "errors": {
         "notFound": "프로필을 찾을 수 없습니다.",
@@ -3924,7 +3924,7 @@
       },
       "traceContent": {
         "label": "추적 내용",
-        "hint": "이 프로필로 수행된 라우팅 및 판단 호출의 프롬프트와 답변을 캡처합니다. 기본적으로 비활성화되어 있으며, 이를 사용하는 Router에 자동으로 캡처를 켜지 않습니다.",
+        "hint": "이 프로필로 수행된 라우팅 및 판단 호출의 프롬프트와 답변을 캡처합니다. 기본적으로 비활성화되어 있으며, 이를 사용하는 router에 자동으로 캡처를 켜지 않습니다.",
         "toggle": "라우팅 및 판단 텍스트 캡처"
       },
       "fallbackStrategy": {
@@ -4032,7 +4032,7 @@
       "title": "코드 예제",
       "description": "언어에 바로 붙여넣을 수 있는 코드입니다. 엔드포인트와 모델이 채워져 있습니다. Router에서 발급받은 token으로 교체하세요.",
       "router": "Router",
-      "noRouter": "선택된 Router가 없습니다",
+      "noRouter": "선택된 router가 없습니다",
       "language": "언어",
       "variant": "호출 유형",
       "variants": {
@@ -4041,7 +4041,7 @@
         "tools": "도구"
       },
       "tokenLink": "{{name}}의 token을 생성하거나 확인하세요",
-      "routersLink": "token을 생성할 Router를 선택하세요"
+      "routersLink": "token을 생성할 router를 선택하세요"
     }
   },
   "callConfig": {
@@ -4345,7 +4345,7 @@
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
-      "open": "Open Routing tab",
+      "open": "Open routing tab",
       "loadFailed": "Could not load the effect on routers."
     }
   },
@@ -4603,7 +4603,7 @@
       "notFound": "시크릿을 찾을 수 없습니다."
     },
     "connect": {
-      "desc": "MCP 클라이언트를 엔드포인트로 지정하고 Authorization 헤더에 시크릿을 전송하세요. 먼저 예제 서버로 시도해 보세요(가이드를 참조).",
+      "desc": "MCP 클라이언트를 엔드포인트로 지정하고 authorization 헤더에 시크릿을 전송하세요. 먼저 예제 서버로 시도해 보세요(가이드를 참조).",
       "endpoint": "엔드포인트",
       "config": "클라이언트 구성",
       "configHint": "헤더와 함께 원격 서버를 지정하는 클라이언트용(예: Cursor, Claude Desktop의 mcp-remote 등).",
@@ -4620,12 +4620,12 @@
   "spendGroups": {
     "list": {
       "title": "지출 그룹",
-      "subtitle": "여러 Router에서 공유하는 하나의 한도: 조직 > 팀",
+      "subtitle": "여러 router에서 공유하는 하나의 한도: 조직 > 팀",
       "noPermission": "지출 그룹을 볼 수 있는 권한이 없습니다.",
       "count": "{{count}}개의 지출 그룹",
       "count_other": "{{count}}개의 지출 그룹",
       "newGroup": "새 지출 그룹",
-      "empty": "아직 지출 그룹이 없습니다. 여러 Router의 지출을 함께 제한하려면 생성하세요.",
+      "empty": "아직 지출 그룹이 없습니다. 여러 router의 지출을 함께 제한하려면 생성하세요.",
       "columns": {
         "name": "그룹",
         "routers": "Router",
@@ -4635,8 +4635,8 @@
       "noLimits": "한도 없음: 이 그룹은 아무 것도 차단하지 않습니다",
       "edit": "편집",
       "delete": "삭제",
-      "deleteConfirm": "지출 그룹 \"{{name}}\"을(를) 삭제할까요? 이 그룹에 속한 Router들은 더 이상 한도로 제한받지 않습니다.",
-      "deleteConfirmChildren": "지출 그룹 \"{{name}}\"을(를) 삭제할까요? 이 그룹에 속한 Router들은 더 이상 한도로 제한받지 않으며, 하위 그룹은 상위 그룹으로 이동합니다.",
+      "deleteConfirm": "지출 그룹 \"{{name}}\"을(를) 삭제할까요? 이 그룹에 속한 router들은 더 이상 한도로 제한받지 않습니다.",
+      "deleteConfirmChildren": "지출 그룹 \"{{name}}\"을(를) 삭제할까요? 이 그룹에 속한 router들은 더 이상 한도로 제한받지 않으며, 하위 그룹은 상위 그룹으로 이동합니다.",
       "intro": {
         "title": "소비 그룹의 목적은 무엇인가",
         "body": "소비 그룹은 팀, 프로젝트 또는 API 키에 속한 router들을 하나의 공유된 한도 아래에 모읍니다. 이들의 지출은 함께 계산되며, 그룹 한도에 도달하면 그룹의 모든 router(및 자식 그룹의 router들)의 요청은 윈도우가 재설정될 때까지 거부됩니다.",
@@ -4660,12 +4660,12 @@
       "description": "설명",
       "parent": "상위 그룹",
       "parentNone": "없음 (최상위)",
-      "parentHint": "상위 그룹의 한도가 이 그룹의 Router에도 적용됩니다.",
+      "parentHint": "상위 그룹의 한도가 이 그룹의 router에도 적용됩니다.",
       "routers": "Router",
       "routersPlaceholder": "Router 선택…",
-      "routersHint": "하나의 Router는 하나의 그룹에만 속할 수 있습니다. Orchestrator 및 Passthrough Router는 추가할 수 없습니다.",
+      "routersHint": "하나의 router는 하나의 그룹에만 속할 수 있습니다. Orchestrator 및 passthrough router는 추가할 수 없습니다.",
       "limits": "제한",
-      "limitsHint": "이 그룹의 Router 및 하위 그룹의 총 지출을 제한합니다(모든 모델 포함). 한도에 도달하면 해당 Router의 요청은 윈도우가 초기화될 때까지 거부됩니다.",
+      "limitsHint": "이 그룹의 router 및 하위 그룹의 총 지출을 제한합니다(모든 모델 포함). 한도에 도달하면 해당 router의 요청은 윈도우가 초기화될 때까지 거부됩니다.",
       "save": "저장"
     },
     "errors": {

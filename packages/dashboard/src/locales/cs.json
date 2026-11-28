@@ -261,7 +261,7 @@
       "selectModel": "Vybrat model",
       "context": {
         "allowCompaction": "Povolit kompakci",
-        "allowCompactionHint": "Místo vyloučení modelu s příliš malým kontextovým oknem nechte Kompaktér zmenšit požadavek tak, aby vyhovoval. Má účinek pouze, když je aktivní Kompaktér routeru.",
+        "allowCompactionHint": "Místo vyloučení modelu s příliš malým kontextovým oknem nechte kompaktér zmenšit požadavek tak, aby vyhovoval. Má účinek pouze, když je aktivní kompaktér routeru.",
         "feasibilityRatio": "Poměr proveditelnosti",
         "compactScore": "Skóre kompakce",
         "ratioInvalid": "Poměr proveditelnosti musí být větší než 1.",
@@ -432,15 +432,15 @@
       "azureApiVersionPlaceholder": "2024-02-01",
       "awsRegion": "AWS region",
       "awsRegionPlaceholder": "us-east-1",
-      "awsAccessKeyId": "AWS Access Key ID",
+      "awsAccessKeyId": "AWS access key ID",
       "awsAccessKeyIdPlaceholder": "AKIAIOSFODNN7EXAMPLE",
-      "awsSecretAccessKey": "AWS Secret Access Key",
+      "awsSecretAccessKey": "AWS secret access key",
       "awsSecretAccessKeyPlaceholderExisting": "Nechte prázdné pro zachování stávající hodnoty",
       "awsSecretAccessKeyPlaceholderNew": "wJalrXUtnFEMI/K7MDENG/…",
-      "awsSessionTokenLabel": "Session Token",
+      "awsSessionTokenLabel": "Session token",
       "awsSessionTokenOptionalHint": "(volitelné, pro dočasné přihlašovací údaje)",
       "awsSessionTokenPlaceholder": "AQoDYXdz…",
-      "gcpProjectId": "GCP Project ID",
+      "gcpProjectId": "GCP project ID",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "Umístění",
       "gcpLocationDefaultHint": "(výchozí: us-central1)",
@@ -452,11 +452,11 @@
       "webProvider": {
         "unofficialWarningTitle": "Neoficiální poskytovatel — používejte na vlastní riziko.",
         "unofficialWarningBody": "Tato integrace využívá nedokumentované interní API, které se může kdykoli změnit nebo přestat fungovat bez upozornění. Může porušovat podmínky poskytovatele a mohla by vést k zablokování účtu.",
-        "accessTokenLabel": "Access Token",
-        "sessionTokenLabel": "Session Token",
+        "accessTokenLabel": "Access token",
+        "sessionTokenLabel": "Session token",
         "accessTokenPlaceholder": "eyJ…",
         "sessionTokenPlaceholder": "Vložte hodnotu cookie sessionKey (sk-ant-sid…)",
-        "openaiInstructions": "Zatímco jste přihlášeni v ChatGPT, otevřete v novém panelu <code>https://chatgpt.com/api/auth/session</code>. Zkopírujte hodnotu pole <code>accessToken</code> (začíná na <code>eyJ</code>). Token je platný přibližně 10 dní; vložte nový, jakmile Test začne selhávat s chybou 401. Pro spolehlivější přístup vyplňte také pole <strong>cf_clearance</strong> níže.",
+        "openaiInstructions": "Zatímco jste přihlášeni v ChatGPT, otevřete v novém panelu <code>https://chatgpt.com/api/auth/session</code>. Zkopírujte hodnotu pole <code>accessToken</code> (začíná na <code>eyJ</code>). Token je platný přibližně 10 dní; vložte nový, jakmile test začne selhávat s chybou 401. Pro spolehlivější přístup vyplňte také pole <strong>cf_clearance</strong> níže.",
         "anthropicInstructions": "<strong>Jak získat klíč relace:</strong> Po přihlášení na <code>https://claude.ai</code> stiskněte F12 a otevřete DevTools. Chrome/Edge: <strong>Application</strong> → Cookies → <code>https://claude.ai</code>. Firefox: <strong>Storage</strong> → Cookies → <code>https://claude.ai</code>. Zkopírujte <strong>Value</strong> cookie <code>sessionKey</code> (začíná na <code>sk-ant-sid</code>, například <code>sk-ant-sid02-</code>). Jde o cookie HttpOnly, proto není vidět z konzole stránky. Zůstává platný, dokud se neodhlásíte nebo mu nevyprší platnost; pokud Test začne selhávat, vložte nový."
       },
       "subscriptionProvider": {
@@ -472,7 +472,7 @@
         "openaiTitle": "Použijte své předplatné ChatGPT Plus/Pro přes aplikaci Codex.",
         "openaiLoginStep": "Přihlaste se do desktopové aplikace Codex svým účtem ChatGPT Plus/Pro.",
         "openaiAutoRefreshStep": "Routerly načítá váš přístupový token ze souboru <code>~/.codex/auth.json</code> a automaticky jej obnovuje. Není potřeba žádné manuální kopírování.",
-        "openaiAuthFilePathStep": "Nechte pole <em>Cesta k souboru s ověřením</em> prázdné pro výchozí hodnotu, nebo zadejte vlastní cestu, pokud vaše aplikace Codex ukládá ověření jinde.",
+        "openaiAuthFilePathStep": "Nechte pole <em>cesta k souboru s ověřením</em> prázdné pro výchozí hodnotu, nebo zadejte vlastní cestu, pokud vaše aplikace Codex ukládá ověření jinde.",
         "openaiTermsNote": "Použití předplatného přes bránu může být v rozporu s podmínkami poskytovatele."
       },
       "copyCode": {
@@ -684,7 +684,7 @@
         "default": {
           "label": "Default",
           "description": "Vážený průměr skóre pravidel, nejlepší skóre první.",
-          "orchestratorDescription": "Vážený průměr kvality pravidel určuje pořadí kandidátních Routerů."
+          "orchestratorDescription": "Vážený průměr kvality pravidel určuje pořadí kandidátních routerů."
         },
         "decision-model": {
           "label": "Rozhodovací model",
@@ -740,8 +740,8 @@
         "missing": "Tento model už neexistuje. Vyberte jiný.",
         "wrong_kind": "Tento typ modelu se pro tuto funkci nehodí. Vyberte jiný."
       },
-      "openModels": "Otevřít Modely",
-      "openConnections": "Otevřít Připojení",
+      "openModels": "Otevřít modely",
+      "openConnections": "Otevřít připojení",
       "none": "Žádný model nelze vybrat: zapněte některý v Modelech.",
       "loadError": "Modely se nepodařilo načíst. Obnovte stránku."
     },
@@ -1089,7 +1089,7 @@
         "logLevel": "Úroveň logování",
         "logLevelHint": "Určuje podrobnost logů služby.",
         "publicUrl": "Veřejná URL",
-        "publicUrlHint": "Základní URL, na které je služba dostupná pro externí klienty (např. <code>http://192.168.1.10:3000</code>). Používá se v sekci <strong>Jak se připojit</strong> u každého routeru. Užitečné, pokud dashboard běží na jiném počítači nebo portu než služba.",
+        "publicUrlHint": "Základní URL, na které je služba dostupná pro externí klienty (např. <code>http://192.168.1.10:3000</code>). Používá se v sekci <strong>jak se připojit</strong> u každého routeru. Užitečné, pokud dashboard běží na jiném počítači nebo portu než služba.",
         "usageRetention": "Uchovávání dat o využití",
         "noLimit": "Bez omezení",
         "maxAgeDays": "Max. stáří (dny)",
@@ -1185,9 +1185,9 @@
         "systemShutdown": "Systém – Vypnutí",
         "systemUpdateAvailable": "Systém – Dostupná aktualizace",
         "systemPermissionsUnsafe": "Systém – Nebezpečná oprávnění souborů",
-        "quotaThresholdReached": "Budget – Model Quota Near Limit",
-        "quotaExhausted": "Budget – Model Quota Exhausted",
-        "quotaReset": "Budget – Model Quota Reset"
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset"
       },
       "removeChannelTooltip": "Odstranit kanál",
       "removeChannelConfirm": "Odstranit kanál?",
@@ -1259,17 +1259,17 @@
           "username": "Uživatelské jméno",
           "password": "Heslo",
           "awsRegion": "AWS region",
-          "accessKeyId": "Access Key ID",
-          "secretAccessKey": "Secret Access Key",
+          "accessKeyId": "Access key ID",
+          "secretAccessKey": "Secret access key",
           "apiKey": "API klíč",
           "connectionString": "Připojovací řetězec",
           "clientId": "Client ID",
-          "clientSecret": "Client Secret",
-          "refreshToken": "Refresh Token",
+          "clientSecret": "Client secret",
+          "refreshToken": "Refresh token",
           "url": "URL",
           "method": "Metoda",
           "signingSecret": "Podpisový klíč",
-          "botToken": "Bot Token",
+          "botToken": "Bot token",
           "channelId": "ID kanálu",
           "webhookUrl": "Webhook URL",
           "integrationKey": "Klíč integrace"
@@ -1369,7 +1369,7 @@
         }
       },
       "edit": {
-        "backToList": "Zpět na Oznámení",
+        "backToList": "Zpět na oznámení",
         "back": "Zpět",
         "heading": "Upravit kanál {{provider}}",
         "subtitle": "Aktualizace konfigurace tohoto oznamovacího kanálu.",
@@ -1389,7 +1389,7 @@
         }
       },
       "create": {
-        "backToList": "Zpět na Oznámení",
+        "backToList": "Zpět na oznámení",
         "changeType": "Změnit typ",
         "pickerHeading": "Zvolte typ kanálu",
         "pickerSubtitle": "Vyberte poskytovatele oznámení k nastavení.",
@@ -1414,7 +1414,7 @@
       "method": "Metoda",
       "botToken": "Bot token",
       "channelId": "ID kanálu",
-      "webhookUrl": "URL Webhooku",
+      "webhookUrl": "URL webhooku",
       "integrationKey": "Klíč integrace"
     },
     "integrations": {
@@ -1712,7 +1712,7 @@
       },
       "sessionMaxHours": "Délka relace (hodiny)",
       "sessionMaxHoursHint": "Po uplynutí tohoto počtu hodin od přihlášení u poskytovatele identity se lidé musí tam přihlásit znovu. Změny skupin a odebrání u poskytovatele se pak projeví (již otevřená relace může trvat až o hodinu déle). Od 1 do 720.",
-      "publicUrlWarning": "URI přesměrování používá localhost, ale nejste na tomto počítači. Nejprve nastavte Veřejnou URL v Nastavení › Obecné (CLI: routerly service configure --public-url), poté zde zobrazené URI přesměrování zaregistrujte u poskytovatele identity."
+      "publicUrlWarning": "URI přesměrování používá localhost, ale nejste na tomto počítači. Nejprve nastavte veřejnou URL v Nastavení › Obecné (CLI: routerly service configure --public-url), poté zde zobrazené URI přesměrování zaregistrujte u poskytovatele identity."
     }
   },
   "routers": {
@@ -1722,8 +1722,8 @@
       "count": "1 router",
       "count_other": "{{count}} routerů",
       "newRouter": "Nový router",
-      "newOrchestrator": "Nový Orchestrator",
-      "newPassthrough": "Nový Passthrough",
+      "newOrchestrator": "Nový orchestrator",
+      "newPassthrough": "Nový passthrough",
       "empty": "Zatím žádné routery.",
       "emptyFiltered": "Žádné routery tohoto typu.",
       "columns": {
@@ -1875,7 +1875,7 @@
       },
       "connect": {
         "heading": "Jak se připojit",
-        "intro": "Namiřte jakýkoli OpenAI nebo Anthropic SDK na Routerly a jako API klíč použijte <tokenLink>token routeru</tokenLink>. Nahraďte <code>{{token}}</code> níže svým vlastním. Model <code>{{model}}</code> předává výběr Routerly; funguje také jakékoli ID modelu z <modelsLink>Modely</modelsLink>.",
+        "intro": "Namiřte jakýkoli OpenAI nebo Anthropic SDK na Routerly a jako API klíč použijte <tokenLink>token routeru</tokenLink>. Nahraďte <code>{{token}}</code> níže svým vlastním. Model <code>{{model}}</code> předává výběr Routerly; funguje také jakékoli ID modelu z <modelsLink>modely</modelsLink>.",
         "openaiSdk": "OpenAI SDK",
         "openaiBaseUrlHint": "Základní URL <code>{{baseUrl}}</code>, stejná, jakou přijímá jakékoli pole poskytovatele „OpenAI compatible“.",
         "anthropicSdk": "Anthropic SDK",
@@ -1885,7 +1885,7 @@
         "passthrough": {
           "heading": "Jak se připojit",
           "intro": "Passthrough předává každý požadavek beze změny — použijte <strong>svůj vlastní</strong> klíč poskytovatele v horním toku jako API klíč, nikdy nepoužívejte token Routerly. Routerly neukládá ani nevydává pověření pro tento směrovač; vše, co klient pošle, jde přímo poskytovateli.",
-          "noLimits": "Rozpočty a limity se na tento směrovač nevztahují: cena provozu Passthrough je neznámá, takže se nikdy nekontroluje ani se nezapočítává do žádného limitu výdajů.",
+          "noLimits": "Rozpočty a limity se na tento směrovač nevztahují: cena provozu passthrough je neznámá, takže se nikdy nekontroluje ani se nezapočítává do žádného limitu výdajů.",
           "openaiTitle": "OpenAI SDK",
           "openaiBase": "Základní URL <code>{{url}}</code> — bez přípony <code>/v1</code>, SDK stále přidává vlastní cestu přesně tak, jako by to dělal se skutečným OpenAI API.",
           "anthropicTitle": "Anthropic SDK",
@@ -1915,8 +1915,8 @@
         "notificationChannelsHint": "Posílat události tohoto routeru i do těchto kanálů, kromě těch, které platí globálně.",
         "saveChanges": "Uložit změny",
         "createRouter": "Vytvořit router",
-        "createOrchestrator": "Vytvořit Orchestrator",
-        "createPassthrough": "Vytvořit Passthrough",
+        "createOrchestrator": "Vytvořit orchestrator",
+        "createPassthrough": "Vytvořit passthrough",
         "quotaPriorityHint": "Prioritní router dál používá model s kvótou i pod rezervou politiky „$t(common.routingPolicies.labels.quota-reserve)“; pod rezervou ostatní routery nejprve zkoušejí modely pay-per-use. Má význam jen tehdy, když router tuto politiku používá.",
         "quotaPriority": "Priorita kvót",
         "quotaPriorityToggle": "Prioritní router pro kvótu"
@@ -1959,7 +1959,7 @@
         "customMode": "Vlastní",
         "routingProfile": "Směrovací profil",
         "builtinSuffix": "(vestavěné)",
-        "profileHint": "Politiky pocházejí z profilu a řídí se jeho změnami. Upravte je na stránce Profily, nebo přejděte na Vlastní pro start z jejich kopie.",
+        "profileHint": "Politiky pocházejí z profilu a řídí se jeho změnami. Upravte je na stránce Profily, nebo přejděte na vlastní pro start z jejich kopie.",
         "saved": "Uloženo!",
         "saveRoutingConfiguration": "Uložit konfiguraci směrování"
       },
@@ -2021,11 +2021,11 @@
       "profileSelect": {
         "ariaLabel": "Optimalizační profil",
         "builtinLabel": "{{label}} (vestavěné)",
-        "hint": "Kroky pocházejí z profilu a řídí se jeho změnami. Upravte je na stránce Profily, nebo přejděte na Vlastní pro start z jejich kopie.",
+        "hint": "Kroky pocházejí z profilu a řídí se jeho změnami. Upravte je na stránce Profily, nebo přejděte na vlastní pro start z jejich kopie.",
         "disabledSuffix": "(zakázáno)",
         "thresholdSuffix": ", prahová hodnota {{threshold}}",
         "none": "Žádný profil",
-        "noneHint": "Na tomto routeru neběží žádné optimalizace. Kroky uložené pod Vlastní jsou zachovány, ale nepoužívají se."
+        "noneHint": "Na tomto routeru neběží žádné optimalizace. Kroky uložené pod vlastní jsou zachovány, ale nepoužívají se."
       },
       "customHint": "Přetažením změníte pořadí, přepínačem povolíte. Některé optimalizátory používají prahovou hodnotu k ovládání agresivity zkracování.",
       "saveButton": "Uložit optimalizátory",
@@ -2227,12 +2227,12 @@
       "profileSelect": {
         "ariaLabel": "Bezpečnostní profil",
         "builtinLabel": "{{label}} (vestavěné)",
-        "hint": "Ochranné mechanismy a politiky osobních údajů pocházejí z profilu a řídí se jeho změnami. Upravte je na stránce Profily, nebo přejděte na Vlastní pro start z jejich kopie.",
+        "hint": "Ochranné mechanismy a politiky osobních údajů pocházejí z profilu a řídí se jeho změnami. Upravte je na stránce Profily, nebo přejděte na vlastní pro start z jejich kopie.",
         "blockingSuffix": ", blokující",
         "disabledSuffix": ", zakázáno",
         "piiRedaction": "Redakce osobních údajů ({{target}})",
         "none": "Žádný profil",
-        "noneHint": "Na tomto routeru neplatí žádné bezpečnostní pravidlo ani politika PII. Pravidla uložená pod Vlastní jsou zachována, ale nepoužívají se."
+        "noneHint": "Na tomto routeru neplatí žádné bezpečnostní pravidlo ani politika PII. Pravidla uložená pod vlastní jsou zachována, ale nepoužívají se."
       },
       "effective": {
         "title": "Applies on this router",
@@ -2718,7 +2718,7 @@
         "custom": "Vlastní",
         "connection": "Připojení",
         "selectPlaceholder": "— vyberte připojení —",
-        "noneAvailable": "Pro tohoto poskytovatele nejsou k dispozici žádná přednastavená připojení. Přejděte na Vlastní, nebo vytvořte jedno na stránce Připojení.",
+        "noneAvailable": "Pro tohoto poskytovatele nejsou k dispozici žádná přednastavená připojení. Přejděte na vlastní, nebo vytvořte jedno na stránce Připojení.",
         "editHint": "Pozdější úprava tohoto připojení aktualizuje každý model k němu vázaný."
       },
       "capabilities": {
@@ -3014,7 +3014,7 @@
         "oauthRejected": "OAuth token připojení {{connection}} je neplatný nebo vypršel",
         "code": {
           "model_not_offered": "Poskytovatel nenabízí",
-          "not_chat_model": "Není Chat modelem: funguje pouze přes jiné API",
+          "not_chat_model": "Není chat modelem: funguje pouze přes jiné API",
           "requires_audio": "Vyžaduje zvukový vstup nebo výstup",
           "unsupported_parameter": "Model nepřijímá některý parametr požadavku",
           "auth_failed": "Poskytovatel zamítl klíč",
@@ -3028,9 +3028,9 @@
         "test": "Otestovat",
         "testDone": "Test dokončen: {{ok}} funguje, {{failed}} selhalo, {{skipped}} nelze otestovat.",
         "verify": "Ověřit shodu",
-        "verifyConfirm": "Kontrola shody pošle každému ze {{count}} Chat modelů několik požadavků a spotřebuje tokeny. Pokračovat?",
+        "verifyConfirm": "Kontrola shody pošle každému ze {{count}} chat modelů několik požadavků a spotřebuje tokeny. Pokračovat?",
         "verifyDone": "Kontrola shody dokončena: {{ok}} úspěšných, {{failed}} selhalo.",
-        "verifyNone": "Kontrola shody se provádí pouze na Chat modelech: žádný není vybrán.",
+        "verifyNone": "Kontrola shody se provádí pouze na chat modelech: žádný není vybrán.",
         "removeConfirm": "Odebrat {{count}} vybraných modelů? Routery, které je používají, o ně přijdou.",
         "testMarked": "Testem vypnuto: {{count}}.",
         "testEndpoint": "Všechny modely připojení {{connection}} vracejí 404: zkontrolujte endpoint připojení."
@@ -3120,7 +3120,7 @@
         "optional": "(volitelné)",
         "descriptionPlaceholder": "Co má tento test rozhodnout",
         "minSamples": "Minimální počet volání na variantu",
-        "minSamplesHint": "Pod touto hodnotou karta Metriky označí srovnání jako zatím neprůkazné.",
+        "minSamplesHint": "Pod touto hodnotou karta metriky označí srovnání jako zatím neprůkazné.",
         "rotation": "Rotace",
         "stickyOn": "Přilepení na"
       },
@@ -3482,7 +3482,7 @@
       "eventCount": "{{count}} událost",
       "eventCount_other": "{{count}} událostí",
       "noTrace": "Trasování nejsou k dispozici. Data trasování se zaznamenávají jen pro nová volání.",
-      "routedByException": "Výjimka Passthrough",
+      "routedByException": "Výjimka passthrough",
       "compactor": {
         "outcome": "Outcome",
         "model": "Model",
@@ -3675,7 +3675,7 @@
       "expectedBehaviour": "Očekávané chování",
       "expectedBehaviourHint": "Co jste očekávali, že uvidíte",
       "version": "Verze Routerly",
-      "versionHint": "Spusťte `routerly --version` nebo se podívejte do Nastavení → O aplikaci"
+      "versionHint": "Spusťte `routerly --version` nebo se podívejte do nastavení → O aplikaci"
     },
     "email": {
       "title": "Kontaktovat podporu",
@@ -3896,7 +3896,7 @@
       },
       "editProfileTitle": "Upravit {{label}}",
       "builtinHint": "Vestavěné profily nelze upravovat. Naklonujte jeden pro přizpůsobení.",
-      "assignHint": "Tento profil lze přiřadit libovolnému počtu Routerů.",
+      "assignHint": "Tento profil lze přiřadit libovolnému počtu routerů.",
       "noPermission": "Nemáte oprávnění zobrazit profily.",
       "label": "Popisek",
       "optimizers": "Optimalizátory",
@@ -3955,7 +3955,7 @@
     }
   },
   "connectClient": {
-    "backToConnect": "Zpět na Připojit",
+    "backToConnect": "Zpět na připojit",
     "title": "Připojit",
     "docs": "Dokumentace",
     "noClientPrefix": "Žádný klient s názvem",
@@ -4052,7 +4052,7 @@
     "fromProfile": "Ze profilu",
     "mediumFromTokens": "Střední od (vstupních tokenů)",
     "highFromTokens": "Vysoká od (vstupních tokenů)",
-    "thresholdsHint": "Pod Střední: nízká. Od Vysoká: vysoká. U výstupních tokenů vyhrává vyšší úroveň. Prázdné = výchozí (2000 a 16000).",
+    "thresholdsHint": "Pod střední: nízká. Od vysoká: vysoká. U výstupních tokenů vyhrává vyšší úroveň. Prázdné = výchozí (2000 a 16000).",
     "hardCapWarning": "Pevný limit: delší odpovědi se ořezávají.",
     "invalidMax": "Maximální počet výstupních tokenů musí být celé číslo mezi {{min}} a {{max}}.",
     "invalidThresholds": "Střední práh musí být nižší než vysoký práh.",
@@ -4104,7 +4104,7 @@
       },
       "valuesCombined": "Sloučeno z politik",
       "warning": {
-        "low_tier_high_effort": "Úroveň Nízká s Úsilím Vysoká: uplatněno, neblokováno. Zkontrolujte návrhy v pokročilém režimu nebo sloupce úrovní."
+        "low_tier_high_effort": "Úroveň nízká s úsilím vysoká: uplatněno, neblokováno. Zkontrolujte návrhy v pokročilém režimu nebo sloupce úrovní."
       },
       "attemptStatus": {
         "ok": "odpovězeno",
@@ -4148,7 +4148,7 @@
       "no_policy_enabled": "Není povolena žádná politika: požadavek se neupravuje."
     },
     "evidence": "Abyste viděli, že to funguje, otevřete volání ve Využití: detail volání ukáže úroveň, zdroj (Router nebo profil) a nastavení aplikovaná nebo přeskočená, a položka v trace \"router:call-config\" ukáže, jak byla úroveň rozhodnuta.",
-    "evidenceLink": "Otevřete volání tohoto Routeru ve Využití",
+    "evidenceLink": "Otevřete volání tohoto routeru ve Využití",
     "policies": {
       "title": "Politiky, které rozhodují o složitosti",
       "intro": "První má největší váhu. Povolené politiky běží paralelně.",
@@ -4166,7 +4166,7 @@
       "mode": "Pokročilý režim: model navrhuje hodnoty",
       "modeHint": {
         "tier": "Vypnuto: model pouze zvolí úroveň a použijí se nastavení zapnutá níže.",
-        "values": "Zapnuto: model navrhuje také Úsilí, Maximální počet výstupních tokenů a Podrobnost, v rámci rozsahu hodnot, které jste vyplnili ve sloupcích úrovní. Návrhy jsou kombinovány s ostatními politikami podle pozice, stejně jako úroveň."
+        "values": "Zapnuto: model navrhuje také úsilí, maximální počet výstupních tokenů a podrobnost, v rámci rozsahu hodnot, které jste vyplnili ve sloupcích úrovní. Návrhy jsou kombinovány s ostatními politikami podle pozice, stejně jako úroveň."
       },
       "modeRange": "Maximální počet výstupních tokenů mezi {{min}} a {{max}}.",
       "models": "Modely (hlavní a rezervní)",
@@ -4201,7 +4201,7 @@
       "output": "Limit výstupních tokenů",
       "client": "Hodnoty již odeslané klientem"
     },
-    "hint": "Nechte Router nastavit effort, max output tokens a verbosity pro každý požadavek na základě odhadované složitosti. Ve výchozím nastavení vypnuto: když je vypnuto, upstream volání se nemění."
+    "hint": "Nechte router nastavit effort, max output tokens a verbosity pro každý požadavek na základě odhadované složitosti. Ve výchozím nastavení vypnuto: když je vypnuto, upstream volání se nemění."
   },
   "privacy": {
     "title": "Ochrana soukromí",
@@ -4345,7 +4345,7 @@
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
-      "open": "Open Routing tab",
+      "open": "Open routing tab",
       "loadFailed": "Could not load the effect on routers."
     }
   },
@@ -4585,7 +4585,7 @@
       "back": "Zpět na bránu",
       "newTitle": "Přidat tajný klíč",
       "newSubtitle": "Pověření pro MCP klienta brány \"{{name}}\".",
-      "namePlaceholder": "např. Claude Desktop Anny",
+      "namePlaceholder": "např. Claude Desktop anny",
       "nameHint": "Pojmenuje klienta v záznamu volání. Nemusí být jedinečné.",
       "expiryHint": "Nechte prázdné pro tajný klíč, který nikdy nevyprší.",
       "narrow": "Omezit tento tajný klíč na některé nástroje",
@@ -4603,7 +4603,7 @@
       "notFound": "Tajný údaj nenalezen."
     },
     "connect": {
-      "desc": "Nasměrujte MCP klienta na koncový bod a pošlete tajný klíč v hlavičce Authorization. Nejprve to vyzkoušejte s ukázkovým serverem (viz průvodce).",
+      "desc": "Nasměrujte MCP klienta na koncový bod a pošlete tajný klíč v hlavičce authorization. Nejprve to vyzkoušejte s ukázkovým serverem (viz průvodce).",
       "endpoint": "Koncový bod",
       "config": "Konfigurace klienta",
       "configHint": "Pro klienty, které přijímají vzdálený server s hlavičkami (Cursor, Claude Desktop through mcp-remote, a další).",

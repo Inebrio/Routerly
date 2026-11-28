@@ -32,7 +32,7 @@
       "help": "Ajuda",
       "signOut": "Terminar sessão",
       "spendGroups": "Grupos de gastos",
-      "mcp": "MCP Gateway"
+      "mcp": "MCP gateway"
     },
     "banner": {
       "permissionWarning": "Alguns ficheiros de configuração têm acesso permissivo ({{files}}). O arranque e os pedidos continuam a funcionar. Corrija isto em Definições → Segurança, ou a partir do sistema de ficheiros do anfitrião quando for conveniente.",
@@ -41,7 +41,7 @@
       "updateAvailable": "Routerly v{{latest}} está disponível. Tem v{{current}}.",
       "updateLink": "Atualizar em Definições",
       "mfaRequired": "Autenticação de dois fatores é necessária para esta instância.",
-      "mfaLink": "Configure 2FA no seu Perfil",
+      "mfaLink": "Configure 2FA no seu perfil",
       "mfaSuffix": "para proteger a sua conta.",
       "telemetryTitle": "Routerly nunca envia dados automaticamente.",
       "telemetryBody": "Gostaria de ajudar enviando métricas anónimas de instalação? Apenas tipo de evento, versão, plataforma e uma ID aleatória — sem dados pessoais, sem IP.",
@@ -160,7 +160,7 @@
       "paidModelsInPlay_other": "{{count}} modelos pagos em jogo",
       "metricCost": "Custo",
       "metricTokens": "Tokens",
-      "totalCost": "Custo Total",
+      "totalCost": "Custo total",
       "routed": "Encaminhado: {{value}}",
       "saved": "Economizado: {{value}}",
       "usdThisPeriod": "USD neste período",
@@ -200,14 +200,14 @@
       "startFailed": "Falha ao iniciar a transferência"
     },
     "routingPolicies": {
-      "title": "Políticas de Encaminhamento",
+      "title": "Políticas de encaminhamento",
       "subtitle": "As políticas determinam como os pedidos são encaminhados. Executam-se por ordem de cima para baixo.",
       "removePolicy": "Remover política",
       "disabledBadge": "Desativado",
       "removeIntent": "Remover intenção",
       "removeExample": "Remover exemplo",
-      "routingModels": "Modelos de Encaminhamento",
-      "embeddingModels": "Modelos de Incorporação",
+      "routingModels": "Modelos de encaminhamento",
+      "embeddingModels": "Modelos de incorporação",
       "maxCompletionTokens": "Tokens de conclusão máximos",
       "maxPromptChars": "Caracteres de prompt máximos",
       "similarityThreshold": "Limite de semelhança",
@@ -216,10 +216,10 @@
       "confidenceThreshold": "Limite de confiança",
       "ambiguityMargin": "Margem de ambiguidade",
       "maxCallsPerWindow": "Chamadas máximas por janela",
-      "addFallbackModel": "Adicionar Modelo de Fallback",
-      "autoRoutingLabel": "Encaminhamento Automático",
+      "addFallbackModel": "Adicionar modelo de fallback",
+      "autoRoutingLabel": "Encaminhamento automático",
       "autoRoutingHint": "Se ativado, o tráfego é distribuído sem prompts personalizados. Se desativado, pode escrever prompts específicos instruindo a IA quando selecionar cada modelo de destino.",
-      "additionalPromptInfoLabel": "Informação de Prompt Adicional",
+      "additionalPromptInfoLabel": "Informação de prompt adicional",
       "additionalPromptInfoPlaceholder": "Instruções extras para incluir no prompt de encaminhamento...",
       "addExamplePlaceholder": "Adicionar exemplo e pressionar Enter…",
       "addIntentPlaceholder": "Adicionar intenção e pressionar Enter…",
@@ -261,7 +261,7 @@
       "selectModel": "Selecionar modelo",
       "context": {
         "allowCompaction": "Permitir compactação",
-        "allowCompactionHint": "Em vez de excluir um modelo cujo contexto é muito pequeno, permita que o Compactador reduza o pedido para caber. Só tem efeito quando o Compactador do router está ativo.",
+        "allowCompactionHint": "Em vez de excluir um modelo cujo contexto é muito pequeno, permita que o compactador reduza o pedido para caber. Só tem efeito quando o compactador do router está ativo.",
         "feasibilityRatio": "Rácio de viabilidade",
         "compactScore": "Pontuação de compactação",
         "ratioInvalid": "O rácio de viabilidade deve ser maior que 1.",
@@ -356,7 +356,7 @@
       "target": "Destino",
       "embeddingModel": "Modelo de incorporação",
       "judgeModel": "Modelo juiz",
-      "contentGuardrails": "Proteções de Conteúdo",
+      "contentGuardrails": "Proteções de conteúdo",
       "piiPolicies": "Políticas de PII",
       "addSecurityPolicyPlaceholder": "Adicionar uma política de segurança...",
       "removePolicyTooltip": "Remover política",
@@ -377,11 +377,11 @@
       "customInstructionsRequired": "Instruções personalizadas são necessárias.",
       "enabledLabel": "Ativado",
       "contentGuardrailsHint": "Inspecione pedidos e respostas contra regras configuradas. Ativo quando pelo menos uma regra é configurada.",
-      "securityPoliciesHeading": "Políticas de Segurança",
+      "securityPoliciesHeading": "Políticas de segurança",
       "noSecurityPolicies": "Nenhuma política de segurança configurada.",
       "piiPoliciesHint": "Detete e edite dados pessoais. Cada política destina-se à entrada do pedido, resposta do modelo ou ambos, e controla o seu próprio conjunto de entidades.",
       "noPiiPolicies": "Nenhuma política de PII configurada.",
-      "addPolicyButton": "+ Adicionar Política",
+      "addPolicyButton": "+ Adicionar política",
       "injectionWarningTitle": "Carga de pedido modificada por injeção",
       "injectionWarningBody": "Uma ou mais regras injetam a sua instrução no prompt do sistema do pedido de saída, portanto a carga enviada ao fornecedor é modificada. Nenhuma chamada adicional do modelo é feita e nada é bloqueado; o modelo de servição auto-impõe a instrução.",
       "streamingDisabledWarningTitle": "Streaming desativado para este router",
@@ -421,10 +421,10 @@
       }
     },
     "connectionFields": {
-      "azureResourceName": "Nome do Recurso Azure",
+      "azureResourceName": "Nome do recurso Azure",
       "azureResourceNamePlaceholder": "meusistema",
       "azureResourceNameHint": "O nome do recurso Azure OpenAI (do portal do Azure).",
-      "deploymentId": "ID de Implementação",
+      "deploymentId": "ID de implementação",
       "deploymentIdPlaceholder": "implementacao-gpt-4o",
       "deploymentIdHint": "O nome de implementação que criou no Azure OpenAI Studio.",
       "azureApiVersionLabel": "Versão de API",
@@ -432,48 +432,48 @@
       "azureApiVersionPlaceholder": "2024-02-01",
       "awsRegion": "Região AWS",
       "awsRegionPlaceholder": "us-east-1",
-      "awsAccessKeyId": "ID da Chave de Acesso AWS",
+      "awsAccessKeyId": "ID da chave de acesso AWS",
       "awsAccessKeyIdPlaceholder": "AKIAIOSFODNN7EXEMPLO",
-      "awsSecretAccessKey": "Chave de Acesso Secreto AWS",
+      "awsSecretAccessKey": "Chave de acesso secreto AWS",
       "awsSecretAccessKeyPlaceholderExisting": "Deixar em branco para manter existente",
       "awsSecretAccessKeyPlaceholderNew": "wJalrXUtnFEMI/K7MDENG/…",
-      "awsSessionTokenLabel": "Token de Sessão",
+      "awsSessionTokenLabel": "Token de sessão",
       "awsSessionTokenOptionalHint": "(opcional, para credenciais temporárias)",
       "awsSessionTokenPlaceholder": "AQoDYXdz…",
-      "gcpProjectId": "ID do Projeto GCP",
+      "gcpProjectId": "ID do projeto GCP",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "Localização",
       "gcpLocationDefaultHint": "(padrão: us-central1)",
       "gcpLocationPlaceholder": "us-central1",
-      "gcpServiceAccountKeyLabel": "Chave da Conta de Serviço",
+      "gcpServiceAccountKeyLabel": "Chave da conta de serviço",
       "gcpServiceAccountKeyJsonHint": "(JSON)",
-      "endpointUrl": "URL do Ponto Final",
+      "endpointUrl": "URL do ponto final",
       "optional": "(opcional)",
       "webProvider": {
         "unofficialWarningTitle": "Fornecedor não oficial — use por sua conta e risco.",
-        "unofficialWarningBody": "Esta integração depende de uma API interna não documentada que pode mudar ou quebrar sem aviso. Pode violar os Termos de Serviço do fornecedor e resultar em suspensão da conta.",
-        "accessTokenLabel": "Token de Acesso",
-        "sessionTokenLabel": "Token de Sessão",
+        "unofficialWarningBody": "Esta integração depende de uma API interna não documentada que pode mudar ou quebrar sem aviso. Pode violar os termos de serviço do fornecedor e resultar em suspensão da conta.",
+        "accessTokenLabel": "Token de acesso",
+        "sessionTokenLabel": "Token de sessão",
         "accessTokenPlaceholder": "eyJ…",
         "sessionTokenPlaceholder": "Cole o valor do cookie sessionKey (sk-ant-sid…)",
         "openaiInstructions": "Enquanto autenticado em ChatGPT, abra <code>https://chatgpt.com/api/auth/session</code> num novo separador. Copie o valor do campo <code>accessToken</code> (começa com <code>eyJ</code>). O token é válido durante cerca de 10 dias; cole um novo quando o teste começar a falhar com 401. Para acesso confiável, também preencha o campo <strong>cf_clearance</strong> abaixo.",
         "anthropicInstructions": "<strong>Como obter a sua chave de sessão:</strong> Com a sessão iniciada em <code>https://claude.ai</code>, prima F12 para abrir o DevTools. Chrome/Edge: <strong>Application</strong> → Cookies → <code>https://claude.ai</code>. Firefox: <strong>Storage</strong> → Cookies → <code>https://claude.ai</code>. Copie o <strong>Value</strong> do cookie <code>sessionKey</code> (começa por <code>sk-ant-sid</code>, por exemplo <code>sk-ant-sid02-</code>). É um cookie HttpOnly, pelo que não é visível na consola da página. Mantém-se válida até terminar a sessão ou expirar; cole uma nova se o teste começar a falhar."
       },
       "subscriptionProvider": {
-        "oauthTokenLabel": "Token OAuth de Subscrição",
+        "oauthTokenLabel": "Token OAuth de subscrição",
         "tokenWhitespace": "O token tem espaços ou quebras de linha no meio. Cole o token inteiro novamente, sem eles.",
         "authFilePathLabel": "Caminho do ficheiro de autenticação",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (padrão)",
         "anthropicTitle": "Use a sua subscrição Claude Pro/Max.",
         "anthropicRunCommandStep": "Execute este comando e copie o token que imprime:",
-        "anthropicPasteTokenStep": "Cole o token no campo <em>Token OAuth de Subscrição</em> abaixo.",
-        "termsNote": "Regenere quando expirar. O uso de subscrição via um gateway pode violar os Termos do fornecedor.",
+        "anthropicPasteTokenStep": "Cole o token no campo <em>token OAuth de subscrição</em> abaixo.",
+        "termsNote": "Regenere quando expirar. O uso de subscrição via um gateway pode violar os termos do fornecedor.",
         "openaiTitle": "Use a sua subscrição ChatGPT Plus/Pro via a aplicação Codex.",
         "openaiLoginStep": "Faça login na aplicação desktop Codex com a sua conta ChatGPT Plus/Pro.",
         "openaiAutoRefreshStep": "Routerly lê o seu token de acesso de <code>~/.codex/auth.json</code> e atualiza-o automaticamente. Nenhuma cópia/cola manual necessária.",
-        "openaiAuthFilePathStep": "Deixe o campo <em>Caminho do ficheiro de autenticação</em> em branco para usar o padrão, ou introduza um caminho personalizado se a sua aplicação Codex armazenar autenticação em outro local.",
-        "openaiTermsNote": "O uso de subscrição via um gateway pode violar os Termos do fornecedor."
+        "openaiAuthFilePathStep": "Deixe o campo <em>caminho do ficheiro de autenticação</em> em branco para usar o padrão, ou introduza um caminho personalizado se a sua aplicação Codex armazenar autenticação em outro local.",
+        "openaiTermsNote": "O uso de subscrição via um gateway pode violar os termos do fornecedor."
       },
       "copyCode": {
         "copiedTooltip": "Copiado!",
@@ -502,7 +502,7 @@
       }
     },
     "unsavedChanges": {
-      "title": "Alterações Não Guardadas",
+      "title": "Alterações não guardadas",
       "message": "Tem alterações não guardadas. Se sair agora, as suas alterações serão perdidas.",
       "stay": "Ficar",
       "leaveAnyway": "Sair mesmo assim"
@@ -520,11 +520,11 @@
       "responseJson": "JSON da resposta",
       "cacheEmbeddingCall": "CHAMADA DE INCORPORAÇÃO EM CACHE",
       "fallbackAttempt": "recurso #{{attempt}}",
-      "embeddingModel": "Modelo de Incorporação",
-      "upstreamModel": "Modelo Ascendente",
+      "embeddingModel": "Modelo de incorporação",
+      "upstreamModel": "Modelo ascendente",
       "provider": "Fornecedor",
       "source": "Fonte",
-      "endpoint": "Ponto Final",
+      "endpoint": "Ponto final",
       "cacheHit": "ACERTO DE CACHE",
       "ttlExtended": "TTL estendido",
       "model": "Modelo",
@@ -740,8 +740,8 @@
         "missing": "Este modelo já não existe. Escolha outro.",
         "wrong_kind": "Este tipo de modelo não serve para esta função. Escolha outro."
       },
-      "openModels": "Abrir Modelos",
-      "openConnections": "Abrir Ligações",
+      "openModels": "Abrir modelos",
+      "openConnections": "Abrir ligações",
       "none": "Nenhum modelo selecionável: ative um em Modelos.",
       "loadError": "Não foi possível carregar os modelos. Recarregue a página."
     },
@@ -767,7 +767,7 @@
   },
   "profile": {
     "header": {
-      "title": "Meu Perfil",
+      "title": "Meu perfil",
       "subtitle": "Gerencie as definições da sua conta"
     },
     "tabs": {
@@ -838,14 +838,14 @@
     "security": {
       "roleLabel": "Função:",
       "password": {
-        "heading": "Alterar Palavra-passe",
-        "currentLabel": "Palavra-passe Atual",
-        "newLabel": "Nova Palavra-passe",
+        "heading": "Alterar palavra-passe",
+        "currentLabel": "Palavra-passe atual",
+        "newLabel": "Nova palavra-passe",
         "newPlaceholder": "Mínimo 8 caracteres",
-        "confirmLabel": "Confirmar Nova Palavra-passe",
+        "confirmLabel": "Confirmar nova palavra-passe",
         "success": "Palavra-passe alterada com sucesso.",
         "saving": "A guardar...",
-        "submit": "Alterar Palavra-passe",
+        "submit": "Alterar palavra-passe",
         "errors": {
           "mismatch": "As palavras-passe não correspondem.",
           "tooShort": "A nova palavra-passe deve ter pelo menos 8 caracteres.",
@@ -853,9 +853,9 @@
         }
       },
       "tfa": {
-        "heading": "Autenticação de Dois Fatores",
+        "heading": "Autenticação de dois fatores",
         "notEnabled": "2FA não está ativada. Proteja a sua conta com uma palavra-passe de uma única vez baseada no tempo.",
-        "enableButton": "Ativar Autenticação de Dois Fatores",
+        "enableButton": "Ativar autenticação de dois fatores",
         "scanInstructions": "Escaneie este código QR com a sua aplicação autenticadora (Google Authenticator, Authy, etc.), depois introduza o código de 6 dígitos para confirmar.",
         "qrAlt": "Código QR de configuração de 2FA",
         "addAccountInstructions": "Abra a sua aplicação autenticadora (Google Authenticator, Authy, 1Password, etc.) e adicione uma nova conta:",
@@ -895,7 +895,7 @@
       "revokeConfirm": "Revogar o token MCP \"{{name}}\"? Os clientes que o utilizam deixam de funcionar imediatamente.",
       "tokens": {
         "heading": "Tokens MCP",
-        "newToken": "Novo Token",
+        "newToken": "Novo token",
         "description": "Cada token atua como você: expõe exatamente as ferramentas que a sua função permite. O valor completo é mostrado uma única vez, na página que o cria.",
         "empty": "Nenhum token MCP ainda. Crie um para conectar um cliente MCP.",
         "created": "Criado",
@@ -905,7 +905,7 @@
         "revokeTitle": "Revogar token"
       },
       "tools": {
-        "heading": "Ferramentas Que Os Seus Tokens Expõem",
+        "heading": "Ferramentas que os seus tokens expõem",
         "empty": "A sua função não concede nenhuma ferramenta MCP. Peça a um administrador as permissões de que precisa.",
         "table": {
           "name": "Nome",
@@ -916,7 +916,7 @@
         }
       },
       "connect": {
-        "heading": "Conectar um Cliente MCP",
+        "heading": "Conectar um cliente MCP",
         "descriptionPre": "Escolha o cliente que está a ligar, depois substitua",
         "descriptionPost": "por um dos seus tokens. Criar um token mostra o mesmo trecho com o valor já nele.",
         "otherClient": "Qualquer outro cliente",
@@ -928,7 +928,7 @@
       },
       "newToken": {
         "backToMcp": "Voltar ao MCP",
-        "title": "Novo Token MCP",
+        "title": "Novo token MCP",
         "subtitle": "O token atua como você: expõe exatamente as ferramentas que a sua função permite.",
         "nameLabel": "Nome",
         "namePlaceholder": "portátil",
@@ -1069,9 +1069,9 @@
       },
       "savedSuccess": "Definições guardadas com sucesso.",
       "saving": "A guardar…",
-      "saveSettings": "Guardar Definições",
+      "saveSettings": "Guardar definições",
       "serverInfo": {
-        "heading": "Informações do Servidor",
+        "heading": "Informações do servidor",
         "readOnly": "Apenas leitura. Anfitrião e porta vêm do ambiente ou do ficheiro de definições, não daqui.",
         "reachableAt": "Acessível em",
         "reachableAtAny": "Acessível em qualquer um destes endereços",
@@ -1085,12 +1085,12 @@
         "uptime": "Tempo de atividade"
       },
       "runtime": {
-        "heading": "Definições de Tempo de Execução",
-        "logLevel": "Nível de Registo",
+        "heading": "Definições de tempo de execução",
+        "logLevel": "Nível de registo",
         "logLevelHint": "Controla a verbosidade dos registos de serviço.",
-        "publicUrl": "URL Pública",
-        "publicUrlHint": "URL base em que o serviço é acessível a partir de clientes externos (ex. <code>http://192.168.1.10:3000</code>). Utilizado na secção <strong>Como conectar</strong> de cada router. Útil quando o painel executa numa máquina ou porta diferente do serviço.",
-        "usageRetention": "Retenção de Utilização",
+        "publicUrl": "URL pública",
+        "publicUrlHint": "URL base em que o serviço é acessível a partir de clientes externos (ex. <code>http://192.168.1.10:3000</code>). Utilizado na secção <strong>como conectar</strong> de cada router. Útil quando o painel executa numa máquina ou porta diferente do serviço.",
+        "usageRetention": "Retenção de utilização",
         "noLimit": "Sem limite",
         "maxAgeDays": "Idade máxima (dias)",
         "maxSizeMb": "Tamanho máximo (MB)",
@@ -1100,18 +1100,18 @@
       },
       "internationalization": {
         "heading": "Internacionalização",
-        "defaultLanguage": "Idioma Padrão",
+        "defaultLanguage": "Idioma padrão",
         "defaultLanguageHint": "Idioma do painel para usuários que ainda não escolheram o seu próprio. Não sobrescreve a escolha pessoal do usuário."
       },
       "telemetry": {
-        "heading": "Métricas Anónimas",
+        "heading": "Métricas anónimas",
         "neverAutomatic": "Routerly nunca envia dados automaticamente.",
         "noChoice": "Ainda não fez uma escolha.",
         "enabledStatus": "As métricas anónimas de instalação estão ativadas.",
         "disabledStatus": "As métricas anónimas de instalação estão desativadas.",
         "explanation": "Quando ativada, Routerly envia apenas: tipo de evento (instalar / atualizar / desinstalar), versão, plataforma e uma ID aleatória. Sem dados pessoais, sem dados de utilização, sem IP armazenado.",
         "whatIsSent": "O que é enviado?",
-        "installId": "ID de Instalação: {{id}}",
+        "installId": "ID de instalação: {{id}}",
         "saving": "A guardar…",
         "enable": "Ativar",
         "disable": "Desativar"
@@ -1130,7 +1130,7 @@
         },
         "ses": {
           "label": "Amazon SES",
-          "description": "Serviço de Email Simples AWS"
+          "description": "Serviço de email simples AWS"
         },
         "sendgrid": {
           "label": "SendGrid",
@@ -1138,7 +1138,7 @@
         },
         "azure": {
           "label": "Azure Communication",
-          "description": "Serviços de Comunicação Azure"
+          "description": "Serviços de comunicação Azure"
         },
         "google": {
           "label": "Google / Gmail",
@@ -1150,7 +1150,7 @@
         },
         "slack": {
           "label": "Slack",
-          "description": "API de Bot Slack"
+          "description": "API de bot Slack"
         },
         "teams": {
           "label": "Microsoft Teams",
@@ -1158,7 +1158,7 @@
         },
         "pagerduty": {
           "label": "PagerDuty",
-          "description": "API de Eventos PagerDuty v2"
+          "description": "API de eventos PagerDuty v2"
         },
         "discord": {
           "label": "Discord",
@@ -1169,25 +1169,25 @@
         "providerError": "Fornecedor – Erro",
         "providerDegraded": "Fornecedor – Degradado",
         "providerRecovered": "Fornecedor – Recuperado",
-        "providerRateLimited": "Fornecedor – Limitado em Taxa",
-        "routingNoCandidates": "Encaminhamento – Sem Candidatos",
-        "routingFallbackUsed": "Encaminhamento – Fallback Utilizado",
-        "authLoginFailed": "Autenticação – Login Falhou",
-        "authTokenInvalid": "Autenticação – Token Inválido",
-        "configModelAdded": "Configuração – Modelo Adicionado",
-        "configModelDeleted": "Configuração – Modelo Eliminado",
-        "configRouterCreated": "Configuração – Router Criado",
-        "configRouterDeleted": "Configuração – Router Eliminado",
-        "budgetThresholdReached": "Orçamento – Limite Atingido",
+        "providerRateLimited": "Fornecedor – Limitado em taxa",
+        "routingNoCandidates": "Encaminhamento – Sem candidatos",
+        "routingFallbackUsed": "Encaminhamento – Fallback utilizado",
+        "authLoginFailed": "Autenticação – Login falhou",
+        "authTokenInvalid": "Autenticação – Token inválido",
+        "configModelAdded": "Configuração – Modelo adicionado",
+        "configModelDeleted": "Configuração – Modelo eliminado",
+        "configRouterCreated": "Configuração – Router criado",
+        "configRouterDeleted": "Configuração – Router eliminado",
+        "budgetThresholdReached": "Orçamento – Limite atingido",
         "budgetExceeded": "Orçamento – Excedido",
         "budgetReset": "Orçamento – Reiniciar",
         "systemStartup": "Sistema – Início",
         "systemShutdown": "Sistema – Encerramento",
-        "systemUpdateAvailable": "Sistema – Atualização Disponível",
+        "systemUpdateAvailable": "Sistema – Atualização disponível",
         "systemPermissionsUnsafe": "Sistema – Permissões de ficheiro inseguras",
-        "quotaThresholdReached": "Budget – Model Quota Near Limit",
-        "quotaExhausted": "Budget – Model Quota Exhausted",
-        "quotaReset": "Budget – Model Quota Reset"
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset"
       },
       "removeChannelTooltip": "Remover canal",
       "removeChannelConfirm": "Remover canal?",
@@ -1207,14 +1207,14 @@
         "tokenRead": "Tokens – Ler",
         "tokenWrite": "Tokens – Escrever",
         "roleWrite": "Funções – Escrever",
-        "auditRead": "Registo de Auditoria – Ler",
+        "auditRead": "Registo de auditoria – Ler",
         "modulesRead": "Módulos – Ler",
         "connectionsRead": "Ligações – Ler",
         "connectionsManage": "Ligações – Gerir",
         "resilienceRead": "Resiliência – Ler",
         "resilienceManage": "Resiliência – Gerir",
-        "profilesRead": "Perfis de Encaminhamento – Ler",
-        "profilesManage": "Perfis de Encaminhamento – Gerir",
+        "profilesRead": "Perfis de encaminhamento – Ler",
+        "profilesManage": "Perfis de encaminhamento – Gerir",
         "optimizersRead": "Otimizadores – Ler",
         "optimizersManage": "Otimizadores – Gerir",
         "experimentsRead": "Experimentos – Ler",
@@ -1251,28 +1251,28 @@
       "fields": {
         "dashboardHint": "Encaminha eventos correspondentes para a caixa de entrada de notificação na aplicação. Sem credenciais necessárias.",
         "labels": {
-          "fromAddress": "Endereço De",
-          "fromName": "Nome De",
+          "fromAddress": "Endereço de",
+          "fromName": "Nome de",
           "host": "Anfitrião",
           "port": "Porta",
           "tls": "TLS/SSL",
           "username": "Nome de utilizador",
           "password": "Palavra-passe",
           "awsRegion": "Região AWS",
-          "accessKeyId": "ID da Chave de Acesso",
-          "secretAccessKey": "Chave de Acesso Secreto",
+          "accessKeyId": "ID da chave de acesso",
+          "secretAccessKey": "Chave de acesso secreto",
           "apiKey": "Chave de API",
-          "connectionString": "Cadeia de Conexão",
-          "clientId": "ID do Cliente",
-          "clientSecret": "Segredo do Cliente",
-          "refreshToken": "Token de Atualização",
+          "connectionString": "Cadeia de conexão",
+          "clientId": "ID do cliente",
+          "clientSecret": "Segredo do cliente",
+          "refreshToken": "Token de atualização",
           "url": "URL",
           "method": "Método",
-          "signingSecret": "Segredo de Assinatura",
-          "botToken": "Token de Bot",
-          "channelId": "ID do Canal",
-          "webhookUrl": "URL do Webhook",
-          "integrationKey": "Chave de Integração"
+          "signingSecret": "Segredo de assinatura",
+          "botToken": "Token de bot",
+          "channelId": "ID do canal",
+          "webhookUrl": "URL do webhook",
+          "integrationKey": "Chave de integração"
         },
         "values": {
           "enabled": "Ativado",
@@ -1347,7 +1347,7 @@
         "allTypes": "Todos os tipos",
         "searchPlaceholder": "Filtrar canais…",
         "searchChannelsPlaceholder": "Pesquisar canais…",
-        "addButton": "Adicionar Canal",
+        "addButton": "Adicionar canal",
         "addSearchPlaceholder": "Pesquisar canais…",
         "noResults": "Sem resultados",
         "emptyTitle": "Nenhum canal de notificação configurado ainda.",
@@ -1369,19 +1369,19 @@
         }
       },
       "edit": {
-        "backToList": "Voltar às Notificações",
+        "backToList": "Voltar às notificações",
         "back": "Voltar",
         "heading": "Editar canal {{provider}}",
         "subtitle": "Atualizar configuração para este canal de notificação.",
         "testSection": {
           "title": "Enviar teste",
           "recipientPlaceholder": "recipient@example.com",
-          "sendButton": "Enviar Teste",
+          "sendButton": "Enviar teste",
           "sendingButton": "A enviar…",
           "hintEmail": "Deixe vazio para enviar para o seu email de conta. O teste utiliza a configuração de canal guardada.",
           "hintOther": "O teste utiliza a configuração de canal guardada. Guarde alterações primeiro para testar definições atualizadas."
         },
-        "saveButton": "Guardar Alterações",
+        "saveButton": "Guardar alterações",
         "savingButton": "A guardar…",
         "errors": {
           "loadFailed": "Falha ao carregar",
@@ -1389,33 +1389,33 @@
         }
       },
       "create": {
-        "backToList": "Voltar às Notificações",
+        "backToList": "Voltar às notificações",
         "changeType": "Alterar tipo",
         "pickerHeading": "Escolher um tipo de canal",
         "pickerSubtitle": "Selecione o fornecedor de notificações a configurar.",
         "heading": "Novo canal {{provider}}",
         "subtitle": "Configurar um novo canal de notificação.",
-        "createButton": "Criar Canal",
+        "createButton": "Criar canal",
         "creatingButton": "A criar…",
         "errors": {
           "createFailed": "Falha ao criar"
         }
       },
       "sendTest": "Enviar teste",
-      "fromAddress": "Endereço De",
+      "fromAddress": "Endereço de",
       "individualUsers": "Utilizadores individuais",
       "host": "Anfitrião",
       "port": "Porta",
       "apiKey": "Chave de API",
-      "connectionString": "Cadeia de Conexão",
-      "clientId": "ID do Cliente",
-      "clientSecret": "Segredo do Cliente",
-      "refreshToken": "Token de Atualização",
+      "connectionString": "Cadeia de conexão",
+      "clientId": "ID do cliente",
+      "clientSecret": "Segredo do cliente",
+      "refreshToken": "Token de atualização",
       "method": "Método",
-      "botToken": "Token de Bot",
-      "channelId": "ID do Canal",
-      "webhookUrl": "URL do Webhook",
-      "integrationKey": "Chave de Integração"
+      "botToken": "Token de bot",
+      "channelId": "ID do canal",
+      "webhookUrl": "URL do webhook",
+      "integrationKey": "Chave de integração"
     },
     "integrations": {
       "types": {
@@ -1453,9 +1453,9 @@
       "optional": "(opcional)",
       "fields": {
         "prometheus": {
-          "bearerToken": "Token de Portador",
+          "bearerToken": "Token de portador",
           "placeholder": "Deixar vazio para acesso aberto",
-          "description": "Expõe <code>/metrics</code> em formato de texto Prometheus. Defina um token para exigir autenticação de Portador."
+          "description": "Expõe <code>/metrics</code> em formato de texto Prometheus. Defina um token para exigir autenticação de portador."
         },
         "otel": {
           "endpoint": "Ponto final do coletor",
@@ -1470,9 +1470,9 @@
           "site": "Site"
         },
         "grafana": {
-          "remoteWriteUrl": "URL de Escrita Remota",
+          "remoteWriteUrl": "URL de escrita remota",
           "description": "Encontrada em <strong>Grafana Cloud → Ligações → Prometheus → Detalhes</strong> como \"Ponto Final de Escrita Remota\".",
-          "username": "Nome de utilizador / ID da Stack",
+          "username": "Nome de utilizador / ID da stack",
           "usernameHint": "ID numérica mostrada nos detalhes de conexão do Prometheus.",
           "apiKey": "Chave de API / Token",
           "apiKeyHint": "Token Grafana Cloud com função <strong>MetricsPublisher</strong>."
@@ -1506,7 +1506,7 @@
       "test": "Teste",
       "saving": "A guardar…",
       "save": "Guardar",
-      "addButton": "Adicionar Integração",
+      "addButton": "Adicionar integração",
       "noPermission": "Não tem permissão para ver as integrações.",
       "intro": "Envie as métricas do Routerly e os rastreios dos pedidos para as suas ferramentas de monitorização.",
       "columns": {
@@ -1566,7 +1566,7 @@
       },
       "saved": "Guardado.",
       "refreshed": "Atualizado.",
-      "heading": "Repositórios de Catálogo de Fornecedores",
+      "heading": "Repositórios de catálogo de fornecedores",
       "refreshing": "A atualizar…",
       "refresh": "Atualizar",
       "nextRefresh": "Próximo: {{date}}",
@@ -1575,7 +1575,7 @@
         "priority": "#",
         "url": "URL",
         "updated": "Atualizado",
-        "lastCheck": "Última Verificação",
+        "lastCheck": "Última verificação",
         "status": "Estado",
         "channel": "Canal"
       },
@@ -1587,7 +1587,7 @@
       },
       "edit": "Editar",
       "removeTooltip": "Remover",
-      "addRepository": "Adicionar Repositório",
+      "addRepository": "Adicionar repositório",
       "checking": "A verificar…",
       "add": "Adicionar",
       "removeConfirm": "Remover repositório \"{{url}}\"?",
@@ -1606,9 +1606,9 @@
     "about": {
       "headings": {
         "application": "Aplicação",
-        "runtime": "Tempo de Execução",
+        "runtime": "Tempo de execução",
         "storage": "Armazenamento",
-        "softwareUpdate": "Atualização de Software"
+        "softwareUpdate": "Atualização de software"
       },
       "labels": {
         "version": "Versão",
@@ -1626,7 +1626,7 @@
       "updateCheckDisabled": "A verificação de atualização está desativada nesta instância.",
       "noReleaseChannel": "Esta instalação não segue nenhum canal de lançamento: não há atualizações para verificar. Escolha um canal acima para receber atualizações.",
       "chooseChannel": "Escolher um canal",
-      "retry": "Tentar Novamente",
+      "retry": "Tentar novamente",
       "releasesUnavailable": "Lista de versões indisponível: {{reason}}",
       "updateErrors": {
         "channel_not_found": "Ainda não foi publicada nenhuma versão para o canal «{{channel}}».",
@@ -1651,11 +1651,11 @@
     },
     "security": {
       "authentication": "Autenticação",
-      "requireMfa": "Exigir Autenticação de Dois Fatores para todos os utilizadores",
-      "requireMfaHint": "Quando ativado, utilizadores que não configuraram 2FA verão um aviso para fazer isso após login. Os utilizadores podem configurar 2FA na página do seu Perfil.",
+      "requireMfa": "Exigir autenticação de dois fatores para todos os utilizadores",
+      "requireMfaHint": "Quando ativado, utilizadores que não configuraram 2FA verão um aviso para fazer isso após login. Os utilizadores podem configurar 2FA na página do seu perfil.",
       "savedSuccess": "Definições guardadas com sucesso.",
       "saving": "A guardar…",
-      "saveSettings": "Guardar Definições",
+      "saveSettings": "Guardar definições",
       "errors": {
         "loadFailed": "Falha ao carregar as definições",
         "saveFailed": "Falha ao guardar as definições"
@@ -1669,10 +1669,10 @@
       "security": "Segurança",
       "notifications": "Notificações",
       "integrations": "Integrações",
-      "catalog": "Catálogo de Fornecedores",
+      "catalog": "Catálogo de fornecedores",
       "users": "Utilizadores",
       "roles": "Funções",
-      "audit": "Registo de Auditoria",
+      "audit": "Registo de auditoria",
       "about": "Sobre"
     },
     "sso": {
@@ -1721,9 +1721,9 @@
       "subtitle": "Aplicações cliente que acedem ao Routerly",
       "count": "1 router",
       "count_other": "{{count}} routers",
-      "newRouter": "Novo Router",
-      "newOrchestrator": "Novo Orquestrador",
-      "newPassthrough": "Novo Passthrough",
+      "newRouter": "Novo router",
+      "newOrchestrator": "Novo orquestrador",
+      "newPassthrough": "Novo passthrough",
       "empty": "Nenhum router ainda.",
       "emptyFiltered": "Nenhum roteador deste tipo.",
       "columns": {
@@ -1760,10 +1760,10 @@
       },
       "backToRouters": "Voltar aos Routers",
       "backToRoutersTitle": "Voltar aos routers",
-      "newRouter": "Novo Router",
+      "newRouter": "Novo router",
       "newKind": "Novo {{kind}}",
       "loading": "A carregar...",
-      "routerId": "ID do Router:",
+      "routerId": "ID do router:",
       "saveFirstHint": "Guarde o router primeiro para desbloquear este separador"
     },
     "dashboard": {
@@ -1875,7 +1875,7 @@
       },
       "connect": {
         "heading": "Como conectar",
-        "intro": "Aponte qualquer SDK OpenAI ou Anthropic para Routerly e use um <tokenLink>token de router</tokenLink> como chave de API. Substitua <code>{{token}}</code> abaixo pelo seu. O modelo <code>{{model}}</code> entrega a escolha ao Routerly; qualquer id do modelo de <modelsLink>Modelos</modelsLink> funciona também.",
+        "intro": "Aponte qualquer SDK OpenAI ou Anthropic para Routerly e use um <tokenLink>token de router</tokenLink> como chave de API. Substitua <code>{{token}}</code> abaixo pelo seu. O modelo <code>{{model}}</code> entrega a escolha ao Routerly; qualquer id do modelo de <modelsLink>modelos</modelsLink> funciona também.",
         "openaiSdk": "SDK OpenAI",
         "openaiBaseUrlHint": "URL base <code>{{baseUrl}}</code>, o mesmo que qualquer campo de fornecedor \"compatível com OpenAI\" toma.",
         "anthropicSdk": "SDK Anthropic",
@@ -1885,7 +1885,7 @@
         "passthrough": {
           "heading": "Como ligar",
           "intro": "Passthrough encaminha cada pedido sem modificações — use <strong>a sua própria</strong> chave do fornecedor upstream como a chave da API, nunca um token Routerly. Routerly não armazena nem emite uma credencial para este roteador; tudo o que o cliente envia vai direto para o fornecedor.",
-          "noLimits": "Orçamentos e limites não se aplicam a este roteador: o custo do tráfego Passthrough é desconhecido, portanto nunca é verificado nem contado para nenhum limite de despesa.",
+          "noLimits": "Orçamentos e limites não se aplicam a este roteador: o custo do tráfego passthrough é desconhecido, portanto nunca é verificado nem contado para nenhum limite de despesa.",
           "openaiTitle": "OpenAI SDK",
           "openaiBase": "URL base <code>{{url}}</code> — sem sufixo <code>/v1</code>, o SDK ainda acrescenta o seu próprio caminho exatamente como faria com a API OpenAI real.",
           "anthropicTitle": "Anthropic SDK",
@@ -1895,8 +1895,8 @@
       "form": {
         "kind": "Tipo",
         "kindFixedHint": "Fixo uma vez o router é criado.",
-        "routerName": "Nome do Router",
-        "routerNamePlaceholder": "Minha Aplicação",
+        "routerName": "Nome do router",
+        "routerNamePlaceholder": "Minha aplicação",
         "passthroughPath": "Caminho",
         "passthroughPathHint": "Torna-se parte da URL chamada pelos clientes: <code>/passthrough/{{path}}/...</code>",
         "ttftTimeout": "Tempo limite TTFT (ms)",
@@ -1913,19 +1913,19 @@
         "keepModelInToolLoopToggle": "Manter o mesmo modelo em cada ronda",
         "notificationChannels": "Canais de notificação",
         "notificationChannelsHint": "Também enviar os eventos deste router para estes canais, além dos canais que correspondem globalmente.",
-        "saveChanges": "Guardar Alterações",
-        "createRouter": "Criar Router",
-        "createOrchestrator": "Criar Orquestrador",
-        "createPassthrough": "Criar Passthrough",
+        "saveChanges": "Guardar alterações",
+        "createRouter": "Criar router",
+        "createOrchestrator": "Criar orquestrador",
+        "createPassthrough": "Criar passthrough",
         "quotaPriorityHint": "Um router prioritário continua a usar um modelo com quota mesmo abaixo da reserva da política «$t(common.routingPolicies.labels.quota-reserve)»; abaixo da reserva, os outros routers tentam primeiro os modelos pay-per-use. Só conta quando o router usa essa política.",
         "quotaPriority": "Prioridade quota",
         "quotaPriorityToggle": "Priority router para a quota"
       }
     },
     "orchestrator": {
-      "notOrchestrator": "Este router não é um Orquestrador.",
-      "candidateRouters": "Routers Candidatos",
-      "candidateRoutersHint": "Os routers para os quais este Orquestrador encaminha pedidos. O peso influencia com que frequência cada candidato é escolhido; apenas o seu nome, id, peso e limites opcionais por candidato são mostrados aqui.",
+      "notOrchestrator": "Este router não é um orquestrador.",
+      "candidateRouters": "Routers candidatos",
+      "candidateRoutersHint": "Os routers para os quais este orquestrador encaminha pedidos. O peso influencia com que frequência cada candidato é escolhido; apenas o seu nome, id, peso e limites opcionais por candidato são mostrados aqui.",
       "routingPolicies": "Políticas de encaminhamento",
       "routingPoliciesHint": "Um orchestrator avalia cada router candidato como um todo, por isso aqui aplicam-se apenas estas políticas: «$t(common.routingPolicies.labels.health)», «$t(common.routingPolicies.labels.rate-limit)», «$t(common.routingPolicies.labels.fairness)», «$t(common.routingPolicies.labels.performance)» e «$t(common.routingPolicies.labels.budget-remaining)». Os outros tipos de política escolhem entre os modelos próprios de um router, que um orchestrator não tem.",
       "router": "Router",
@@ -1935,11 +1935,11 @@
       "usageLimits": "Limites de utilização para este candidato",
       "limitCount": "{{count}} limite",
       "limitCount_other": "{{count}} limites",
-      "usageLimitsHint": "Limites de utilização opcionais aplicados apenas a pedidos que este Orquestrador encaminha para este candidato.",
-      "empty": "Nenhum router candidato ainda. Um Orquestrador precisa de pelo menos um antes de poder encaminhar pedidos.",
-      "addCandidate": "Adicionar Candidato",
+      "usageLimitsHint": "Limites de utilização opcionais aplicados apenas a pedidos que este orquestrador encaminha para este candidato.",
+      "empty": "Nenhum router candidato ainda. Um orquestrador precisa de pelo menos um antes de poder encaminhar pedidos.",
+      "addCandidate": "Adicionar candidato",
       "saved": "Guardado!",
-      "saveCandidates": "Guardar Candidatos",
+      "saveCandidates": "Guardar candidatos",
       "errors": {
         "loadFailed": "Falha ao carregar routers",
         "saveFailed": "Erro ao guardar candidatos do orquestrador"
@@ -1957,23 +1957,23 @@
         "routingHint": "Use um perfil de encaminhamento partilhado, ou defina as políticas próprias deste router. Os modelos de destino permanecem configuráveis de qualquer forma.",
         "profileMode": "Perfil",
         "customMode": "Personalizado",
-        "routingProfile": "Perfil de Encaminhamento",
+        "routingProfile": "Perfil de encaminhamento",
         "builtinSuffix": "(pré-integrado)",
-        "profileHint": "As políticas vêm do perfil e seguem as suas alterações. Edite-as na página Perfis, ou mude para Personalizado para começar a partir de uma cópia delas.",
+        "profileHint": "As políticas vêm do perfil e seguem as suas alterações. Edite-as na página Perfis, ou mude para personalizado para começar a partir de uma cópia delas.",
         "saved": "Guardado!",
-        "saveRoutingConfiguration": "Guardar Configuração de Encaminhamento"
+        "saveRoutingConfiguration": "Guardar configuração de encaminhamento"
       },
       "targetModels": {
-        "heading": "Modelos de Destino",
-        "hint": "Defina o conjunto de modelos que as Políticas filtrarão e selecionarão. Prompts opcionais instruem o Router de IA sobre quando escolher cada modelo.",
-        "endpointModel": "Modelo de Ponto Final",
+        "heading": "Modelos de destino",
+        "hint": "Defina o conjunto de modelos que as políticas filtrarão e selecionarão. Prompts opcionais instruem o router de IA sobre quando escolher cada modelo.",
+        "endpointModel": "Modelo de ponto final",
         "selectModel": "Selecionar modelo",
-        "promptDefinition": "Definição de Prompt",
+        "promptDefinition": "Definição de prompt",
         "promptPlaceholder": "Descreva exatamente quando e por que o router deve escolher este modelo...",
         "intents": "Intenções",
         "removeTarget": "Remover modelo de destino",
         "empty": "Nenhum modelo de destino configurado.",
-        "addTarget": "Adicionar Modelo de Destino",
+        "addTarget": "Adicionar modelo de destino",
         "passthroughLabel": "Passagem direta (encaminhamento bruto)",
         "passthroughNotRemovable": "A entrada de passagem direta não pode ser removida"
       },
@@ -2019,16 +2019,16 @@
         "custom": "Personalizado"
       },
       "profileSelect": {
-        "ariaLabel": "Perfil de Otimizador",
+        "ariaLabel": "Perfil de otimizador",
         "builtinLabel": "{{label}} (pré-integrado)",
-        "hint": "Os passos vêm do perfil e seguem as suas alterações. Edite-os na página Perfis, ou mude para Personalizado para começar a partir de uma cópia deles.",
+        "hint": "Os passos vêm do perfil e seguem as suas alterações. Edite-os na página Perfis, ou mude para personalizado para começar a partir de uma cópia deles.",
         "disabledSuffix": "(desativado)",
         "thresholdSuffix": ", limite {{threshold}}",
         "none": "Sem perfil",
-        "noneHint": "Nenhuma otimização é executada neste router. Os passos guardados em Personalizado são mantidos mas não usados."
+        "noneHint": "Nenhuma otimização é executada neste router. Os passos guardados em personalizado são mantidos mas não usados."
       },
       "customHint": "Arraste para reordenar, alterne para ativar. Alguns otimizadores usam um limite para controlar quão agressivamente aparas.",
-      "saveButton": "Guardar Otimizadores",
+      "saveButton": "Guardar otimizadores",
       "saving": "A guardar...",
       "saved": "Guardado",
       "preview": {
@@ -2046,7 +2046,7 @@
         "modelHint": "Passos que aparas para encaixar numa janela de contexto precisam saber qual janela. Sem um modelo são ignorados, exatamente como seriam num pedido que nomeia um modelo Routerly não tem janela para.",
         "sampleAriaLabel": "Prompt de amostra",
         "samplePlaceholder": "Cole uma mensagem de utilizador de amostra...",
-        "runButton": "Executar Pré-visualização",
+        "runButton": "Executar pré-visualização",
         "running": "A executar...",
         "before": "Antes",
         "after": "Depois",
@@ -2075,15 +2075,15 @@
       "offHint": "Desligados: nenhum otimizador é executado e os pedidos seguem como estão. O perfil e os passos guardados são mantidos; ative novamente para os usar."
     },
     "token": {
-      "newButton": "Novo Token",
+      "newButton": "Novo token",
       "empty": "Nenhum token de API ainda. Crie um para começar a autenticar pedidos.",
-      "budgetOverrides": "Substituições de Orçamento",
+      "budgetOverrides": "Substituições de orçamento",
       "created": "Criado",
       "lastUsed": "Última utilização",
       "expires": "Expira",
       "never": "Nunca",
-      "editTitle": "Editar Configuração",
-      "revokeTitle": "Revogar Token",
+      "editTitle": "Editar configuração",
+      "revokeTitle": "Revogar token",
       "revokeConfirm": "Revogar token \"{{snippet}}...\"? As aplicações que o usam deixam de funcionar imediatamente.",
       "labelInput": {
         "placeholder": "Pesquisar ou criar um rótulo…",
@@ -2095,7 +2095,7 @@
       },
       "create": {
         "backToTokens": "Voltar aos tokens",
-        "title": "Novo Token de API",
+        "title": "Novo token de API",
         "subtitle": "O token completo é mostrado apenas uma vez após criação — guarde-o com segurança.",
         "tokenCreated": "Token criado com sucesso. Copie-o agora — não será mostrado novamente.",
         "copied": "Copiado!",
@@ -2110,7 +2110,7 @@
         "tagsHint": "Metadados de valor-chave encaminhados para registos de utilização (ex. env=produção).",
         "keyPlaceholder": "chave",
         "valuePlaceholder": "valor",
-        "createButton": "Criar Token",
+        "createButton": "Criar token",
         "cancel": "Cancelar",
         "copyFailed": "Falha na cópia — selecione e copie o token manualmente.",
         "errors": {
@@ -2118,7 +2118,7 @@
         }
       },
       "edit": {
-        "title": "Editar Token",
+        "title": "Editar token",
         "subtitle": "Atualizar rótulos e substituições de limite por modelo para este token.",
         "token": "Token",
         "labels": "Rótulos",
@@ -2183,18 +2183,18 @@
       }
     },
     "users": {
-      "title": "Membros do Router",
+      "title": "Membros do router",
       "description": "Gerencie utilizadores que têm acesso a este router.",
-      "addButton": "Adicionar Membro",
-      "addNewTitle": "Adicionar Novo Membro",
+      "addButton": "Adicionar membro",
+      "addNewTitle": "Adicionar novo membro",
       "selectUserPlaceholder": "Selecionar um utilizador...",
       "addConfirmButton": "Adicionar",
       "cancelButton": "Cancelar",
       "empty": "Nenhum membro encontrado.",
       "removeConfirm": "Tem a certeza de que deseja remover este membro?",
       "saveTitle": "Guardar alterações",
-      "changeRoleTitle": "Alterar Função",
-      "removeTitle": "Remover Membro",
+      "changeRoleTitle": "Alterar função",
+      "removeTitle": "Remover membro",
       "roles": {
         "viewer": "Visualizador",
         "editor": "Editor",
@@ -2225,14 +2225,14 @@
         "custom": "Personalizado"
       },
       "profileSelect": {
-        "ariaLabel": "Perfil de Segurança",
+        "ariaLabel": "Perfil de segurança",
         "builtinLabel": "{{label}} (pré-integrado)",
-        "hint": "As proteções e políticas de PII vêm do perfil e seguem as suas alterações. Edite-as na página Perfis, ou mude para Personalizado para começar a partir de uma cópia delas.",
+        "hint": "As proteções e políticas de PII vêm do perfil e seguem as suas alterações. Edite-as na página Perfis, ou mude para personalizado para começar a partir de uma cópia delas.",
         "blockingSuffix": ", bloqueando",
         "disabledSuffix": ", desativado",
         "piiRedaction": "Edição de PII ({{target}})",
         "none": "Sem perfil",
-        "noneHint": "Não se aplica nenhum guardrail nem política PII neste router. As regras guardadas em Personalizado são mantidas mas não usadas."
+        "noneHint": "Não se aplica nenhum guardrail nem política PII neste router. As regras guardadas em personalizado são mantidas mas não usadas."
       },
       "effective": {
         "title": "Applies on this router",
@@ -2240,7 +2240,7 @@
         "loading": "Loading what applies",
         "failed": "Could not load what applies on this router"
       },
-      "saveButton": "Guardar Definições de Segurança",
+      "saveButton": "Guardar definições de segurança",
       "saved": "Guardado!",
       "errors": {
         "assignFailed": "Falha ao atribuir perfil de segurança",
@@ -2340,8 +2340,8 @@
       }
     },
     "effective": {
-      "routingProfile": "Perfil de Encaminhamento",
-      "optimizerProfile": "Perfil de Otimizador",
+      "routingProfile": "Perfil de encaminhamento",
+      "optimizerProfile": "Perfil de otimizador",
       "unresolved": "{{id}} (não encontrado, aplicam-se as políticas predefinidas)",
       "noPolicies": "Nenhuma política"
     },
@@ -2416,7 +2416,7 @@
       "noPermission": "Não tem permissão para ver ligações.",
       "count": "{{count}} ligação",
       "count_other": "{{count}} ligações",
-      "addConnection": "Adicionar Ligação",
+      "addConnection": "Adicionar ligação",
       "empty": "Nenhuma ligação ainda. Adicione uma para começar.",
       "deleteConfirm": "Remover ligação \"{{label}}\"? As instâncias ligadas a ela deixarão de funcionar.",
       "errors": {
@@ -2461,8 +2461,8 @@
     },
     "form": {
       "backToConnections": "Voltar às Ligações",
-      "editTitle": "Editar Ligação",
-      "addTitle": "Adicionar Ligação",
+      "editTitle": "Editar ligação",
+      "addTitle": "Adicionar ligação",
       "createNoPermission": "A sua função não pode criar ligações (requer connections:manage).",
       "enabled": "Ativado",
       "editSubtitle": "Atualizar as definições da conta do fornecedor",
@@ -2471,7 +2471,7 @@
       "sectionDesc": "Conta de fornecedor, credenciais e ponto final utilizado para executar pedidos.",
       "provider": "Fornecedor",
       "groups": {
-        "directApi": "API Direto",
+        "directApi": "API direto",
         "cloudPlatform": "Plataforma em nuvem",
         "subscription": "Subscrição",
         "browserSession": "Sessão de navegador",
@@ -2574,7 +2574,7 @@
   "models": {
     "discovery": {
       "backToModels": "Voltar aos Modelos",
-      "title": "Descoberta de Modelo",
+      "title": "Descoberta de modelo",
       "subtitle": "Navegue modelos disponíveis e adicione-os à sua configuração de encaminhamento",
       "count": "{{count}} modelos",
       "filteredCount": "{{filtered}} de {{count}}",
@@ -2660,9 +2660,9 @@
     "form": {
       "backToModels": "Voltar aos Modelos",
       "title": {
-        "add": "Adicionar Modelo",
-        "edit": "Editar Modelo",
-        "clone": "Clonar Modelo"
+        "add": "Adicionar modelo",
+        "edit": "Editar modelo",
+        "clone": "Clonar modelo"
       },
       "subtitle": {
         "add": "Registar um novo modelo de fornecedor LLM",
@@ -2674,7 +2674,7 @@
         "sourceModelNotFound": "Modelo de origem não encontrado",
         "loadFailed": "Erro ao carregar modelos",
         "idRequired": "ID do modelo necessário",
-        "duplicateId": "O modelo \"{{id}}\" já existe — defina um ID Personalizado diferente",
+        "duplicateId": "O modelo \"{{id}}\" já existe — defina um ID personalizado diferente",
         "selectConnection": "Selecionar uma ligação",
         "saveFailed": "Erro"
       },
@@ -2692,7 +2692,7 @@
         "unknownError": "Erro desconhecido"
       },
       "identification": {
-        "title": "Identificação do Modelo",
+        "title": "Identificação do modelo",
         "description": "Identificador único e definições de fornecedor para esta configuração de modelo.",
         "routerlyId": "ID Routerly",
         "routerlyIdHintPre": "(opcional — padrão:",
@@ -2707,7 +2707,7 @@
         "upstreamModelHint": "(ID do modelo ascendente)",
         "upstreamModelPlaceholder": "ex. deepseek-r1, mistral-large-latest",
         "upstreamModelDesc": "O identificador do modelo enviado para o ponto final da API ascendente.",
-        "modelPreset": "Predefinição de Modelo",
+        "modelPreset": "Predefinição de modelo",
         "customModelOption": "— nome de modelo personalizado —",
         "customModelPlaceholder": "ex. meu-modelo-afinado"
       },
@@ -2718,7 +2718,7 @@
         "custom": "Personalizado",
         "connection": "Ligação",
         "selectPlaceholder": "— selecionar uma ligação —",
-        "noneAvailable": "Nenhuma ligação pré-configurada para este fornecedor. Mude para Personalizado, ou crie uma na página Ligações.",
+        "noneAvailable": "Nenhuma ligação pré-configurada para este fornecedor. Mude para personalizado, ou crie uma na página Ligações.",
         "editHint": "Editar esta ligação mais tarde atualiza cada modelo ligado a ela."
       },
       "capabilities": {
@@ -2784,7 +2784,7 @@
         "cachePerMillion": "Leitura de cache $/1M",
         "cacheWritePerMillion": "Escrita em cache $/1M",
         "optional": "(opt.)",
-        "contextWindow": "Janela de Contexto",
+        "contextWindow": "Janela de contexto",
         "contextWindowHint": "(tokens, opcional)",
         "timeout": "Timeout",
         "timeoutHint": "(ms, opcional — padrão 60000)",
@@ -2835,9 +2835,9 @@
         "anthropicOauth": "Anthropic (subscrição Pro/Max)",
         "openaiOauth": "OpenAI (subscrição ChatGPT Plus/Pro)"
       },
-      "saveChanges": "Guardar Alterações",
-      "createClone": "Criar Clone",
-      "createModel": "Criar Modelo"
+      "saveChanges": "Guardar alterações",
+      "createClone": "Criar clone",
+      "createModel": "Criar modelo"
     },
     "page": {
       "title": "Modelos",
@@ -2862,7 +2862,7 @@
         "undeclaredCapabilities": "Capacidades não declaradas"
       },
       "discover": "Descobrir",
-      "addModel": "Adicionar Modelo",
+      "addModel": "Adicionar modelo",
       "deleteConfirm": "Remover modelo \"{{id}}\"?",
       "empty": {
         "noModels": "Nenhum modelo ainda. Adicione um para começar.",
@@ -2874,10 +2874,10 @@
         "input": "Entrada $/1M",
         "output": "Saída $/1M",
         "cache": "Cache $/1M",
-        "context": "Tamanho do Contexto",
+        "context": "Tamanho do contexto",
         "status": "Status",
         "conformance": "Conformance",
-        "endpoint": "Ponto Final"
+        "endpoint": "Ponto final"
       },
       "actions": {
         "test": "Teste",
@@ -3014,7 +3014,7 @@
         "oauthRejected": "O token OAuth da ligação {{connection}} é inválido ou expirou",
         "code": {
           "model_not_offered": "Não oferecido pelo fornecedor",
-          "not_chat_model": "Não é um modelo Chat: funciona apenas através de outra API",
+          "not_chat_model": "Não é um modelo chat: funciona apenas através de outra API",
           "requires_audio": "Requer entrada ou saída de áudio",
           "unsupported_parameter": "Um parâmetro do pedido não é aceite por este modelo",
           "auth_failed": "A chave foi rejeitada pelo fornecedor",
@@ -3028,9 +3028,9 @@
         "test": "Testar",
         "testDone": "Teste concluído: {{ok}} funcionais, {{failed}} falharam, {{skipped}} não testáveis.",
         "verify": "Verificar conformidade",
-        "verifyConfirm": "A verificação de conformidade envia várias requisições a cada um dos {{count}} modelos Chat e consome tokens. Continuar?",
+        "verifyConfirm": "A verificação de conformidade envia várias requisições a cada um dos {{count}} modelos chat e consome tokens. Continuar?",
         "verifyDone": "Verificação de conformidade concluída: {{ok}} concluídos, {{failed}} falharam.",
-        "verifyNone": "A verificação de conformidade apenas funciona em modelos Chat: nenhum foi selecionado.",
+        "verifyNone": "A verificação de conformidade apenas funciona em modelos chat: nenhum foi selecionado.",
         "removeConfirm": "Remover os {{count}} modelos selecionados? Os routers que os usam ficarão sem eles.",
         "testMarked": "Desativados pelo teste: {{count}}.",
         "testEndpoint": "Todos os modelos de {{connection}} respondem 404: verifique o endpoint da ligação."
@@ -3062,7 +3062,7 @@
       "noPermission": "Não tem permissão para ver experimentos.",
       "count": "{{count}} experimento",
       "count_other": "{{count}} experimentos",
-      "newExperiment": "Novo Experimento",
+      "newExperiment": "Novo experimento",
       "empty": "Nenhum experimento ainda. Crie um para comparar routers frente a frente.",
       "deleteConfirm": "Eliminar experimento \"{{name}}\"? Isto não pode ser desfeito.",
       "noToken": "Sem token",
@@ -3084,9 +3084,9 @@
     },
     "layout": {
       "backToExperiments": "Voltar aos experimentos",
-      "newExperiment": "Novo Experimento",
+      "newExperiment": "Novo experimento",
       "loading": "A carregar...",
-      "experimentId": "ID do Experimento:",
+      "experimentId": "ID do experimento:",
       "disabledTabTitle": "Guarde o experimento primeiro para desbloquear este separador",
       "errors": {
         "notFound": "Experimento não encontrado"
@@ -3104,8 +3104,8 @@
       "copied": "Copiado!",
       "done": "Concluído",
       "saving": "A guardar...",
-      "create": "Criar Experimento",
-      "save": "Guardar Alterações",
+      "create": "Criar experimento",
+      "save": "Guardar alterações",
       "cancel": "Cancelar",
       "trafficSplit": "Divisão de tráfego",
       "errors": {
@@ -3120,7 +3120,7 @@
         "optional": "(opcional)",
         "descriptionPlaceholder": "O que este teste está tentando resolver",
         "minSamples": "Chamadas mínimas por variante",
-        "minSamplesHint": "Abaixo disso, o separador Métricas marca a comparação como ainda não conclusiva.",
+        "minSamplesHint": "Abaixo disso, o separador métricas marca a comparação como ainda não conclusiva.",
         "rotation": "Rotação",
         "stickyOn": "Pegajoso em"
       },
@@ -3188,10 +3188,10 @@
       "created": "Token criado. Copie-o agora, não será mostrado novamente.",
       "copy": "Copiar",
       "copied": "Copiado!",
-      "newToken": "Novo Token",
+      "newToken": "Novo token",
       "empty": "Nenhum token neste experimento. Crie um para que os clientes possam chamá-lo.",
       "revokeConfirm": "Revogar token \"{{snippet}}...\"? Os clientes que o usam deixam de funcionar imediatamente.",
-      "revokeTitle": "Revogar Token",
+      "revokeTitle": "Revogar token",
       "errors": {
         "createFailed": "Falha ao criar o token",
         "revokeFailed": "Falha ao revogar o token",
@@ -3207,9 +3207,9 @@
     "title": "Resumo",
     "subtitle": "Resumo de utilização e análise de custo",
     "noPermission": "Sem permissão para ver dados de utilização.",
-    "costByModel": "Custo por Modelo",
+    "costByModel": "Custo por modelo",
     "noCostRecorded": "Nenhum custo registado neste período.",
-    "callsByModel": "Chamadas por Modelo",
+    "callsByModel": "Chamadas por modelo",
     "columns": {
       "model": "Modelo",
       "calls": "Chamadas",
@@ -3217,9 +3217,9 @@
       "cost": "Custo"
     },
     "stats": {
-      "totalCalls": "Total de Chamadas",
+      "totalCalls": "Total de chamadas",
       "callsBreakdown": "{{routing}} encaminhamento · {{completion}} conclusão",
-      "successRate": "Taxa de Sucesso",
+      "successRate": "Taxa de sucesso",
       "ofAllRequests": "de todos os pedidos",
       "errors": "Erros",
       "failedRequests": "pedidos falhados",
@@ -3248,17 +3248,17 @@
   "login": {
     "emailLabel": "Email",
     "passwordLabel": "Palavra-passe",
-    "signIn": "Iniciar Sessão",
+    "signIn": "Iniciar sessão",
     "errors": {
       "loginFailed": "Login falhou",
       "totpFailed": "Verificação de 2FA falhou"
     },
     "totp": {
-      "title": "Autenticação de Dois Fatores",
+      "title": "Autenticação de dois fatores",
       "backupPrompt": "Introduza um código de backup.",
       "appPrompt": "Introduza o código de 6 dígitos da sua aplicação autenticadora.",
-      "backupCodeLabel": "Código de Backup",
-      "authenticatorCodeLabel": "Código do Autenticador",
+      "backupCodeLabel": "Código de backup",
+      "authenticatorCodeLabel": "Código do autenticador",
       "verify": "Verificar",
       "useAuthenticatorInstead": "Usar aplicação autenticadora em vez disso",
       "useBackupInstead": "Usar um código de backup em vez disso"
@@ -3283,13 +3283,13 @@
     "betaNotice": "Routerly está em evolução ativa. Bugs podem ocorrer.",
     "betaFeedback": "O seu feedback ajuda a moldar o que se torna —",
     "betaLink": "reporte problemas ou partilhe ideias",
-    "emailLabel": "Email de Admin",
+    "emailLabel": "Email de admin",
     "emailPlaceholder": "admin@example.com",
     "passwordLabel": "Palavra-passe",
     "passwordPlaceholder": "Mínimo 8 caracteres",
-    "confirmLabel": "Confirmar Palavra-passe",
+    "confirmLabel": "Confirmar palavra-passe",
     "confirmPlaceholder": "Reintroduzir palavra-passe",
-    "submit": "Criar Conta de Admin",
+    "submit": "Criar conta de admin",
     "errors": {
       "mismatch": "As palavras-passe não correspondem",
       "tooShort": "A palavra-passe deve ter pelo menos 8 caracteres",
@@ -3317,10 +3317,10 @@
       "refresh": "Atualizar"
     },
     "columns": {
-      "timestamp": "Carimbo de Data/Hora",
+      "timestamp": "Carimbo de data/Hora",
       "user": "Utilizador",
       "action": "Ação",
-      "endpoint": "Ponto Final",
+      "endpoint": "Ponto final",
       "result": "Resultado",
       "details": "Detalhes"
     },
@@ -3346,7 +3346,7 @@
         "1m": "1m",
         "5m": "5m"
       },
-      "liveButton": "● Ao Vivo",
+      "liveButton": "● Ao vivo",
       "liveButtonTitle": {
         "disable": "Desativar modo ao vivo",
         "enable": "Ativar modo ao vivo (atualizar a cada 2s)"
@@ -3361,9 +3361,9 @@
         "caller": "Chamador",
         "type": "Tipo",
         "status": "Estado",
-        "allRouters": "Todos os Routers",
-        "allModels": "Todos os Modelos",
-        "allTokens": "Todos os Tokens",
+        "allRouters": "Todos os routers",
+        "allModels": "Todos os modelos",
+        "allTokens": "Todos os tokens",
         "resetFilters": "Reiniciar filtros",
         "all": "Todos",
         "success": "Sucesso",
@@ -3396,15 +3396,15 @@
       },
       "errors": {
         "loadFailedPrefix": "Falha ao carregar dados de utilização:",
-        "retry": "Tentar Novamente"
+        "retry": "Tentar novamente"
       },
       "stats": {
-        "totalCalls": "Total de Chamadas",
-        "completionCalls": "Chamadas de Conclusão",
-        "routerCalls": "Chamadas de Router",
+        "totalCalls": "Total de chamadas",
+        "completionCalls": "Chamadas de conclusão",
+        "routerCalls": "Chamadas de router",
         "routerCallsHint": "Routing-policy decision calls («$t(common.routingPolicies.labels.llm)», «$t(common.routingPolicies.labels.semantic-intent)»), not routed requests",
-        "guardrailCalls": "Chamadas de Proteção",
-        "blockedCalls": "Chamadas Bloqueadas",
+        "guardrailCalls": "Chamadas de proteção",
+        "blockedCalls": "Chamadas bloqueadas",
         "errors": "Erros"
       },
       "table": {
@@ -3424,7 +3424,7 @@
         "deleted": "deleted"
       },
       "recentCalls": {
-        "title": "Chamadas Recentes",
+        "title": "Chamadas recentes",
         "pendingFallbacks": "Then: {{models}}",
         "pendingSummaryCached": "Compactor summary from cache",
         "pendingSummaryComputed": "Compactor summary computed"
@@ -3439,8 +3439,8 @@
     },
     "record": {
       "back": "Voltar",
-      "title": "Detalhe da Chamada",
-      "notFoundTitle": "Registo Não Encontrado",
+      "title": "Detalhe da chamada",
+      "notFoundTitle": "Registo não encontrado",
       "notFoundBody": "O registo de utilização {{id}} não pôde ser carregado.",
       "errors": {
         "loadFailed": "Falha ao carregar registo"
@@ -3448,41 +3448,41 @@
       "sections": {
         "identity": "Identidade",
         "tokensUnknown": "n/d",
-        "tokensAndCost": "Tokens & Custo",
-        "performanceAndOutcome": "Desempenho & Resultado",
-        "traceLog": "Registo de Rastreamento",
+        "tokensAndCost": "Tokens & custo",
+        "performanceAndOutcome": "Desempenho & resultado",
+        "traceLog": "Registo de rastreamento",
         "compactor": "Compactor"
       },
       "fields": {
-        "recordId": "ID do Registo",
+        "recordId": "ID do registo",
         "router": "Router",
         "token": "Token",
         "model": "Modelo",
-        "callType": "Tipo de Chamada",
-        "requestType": "Tipo de Pedido",
-        "inputTokens": "Tokens de Entrada",
-        "outputTokens": "Tokens de Saída",
-        "totalTokens": "Tokens Totais",
+        "callType": "Tipo de chamada",
+        "requestType": "Tipo de pedido",
+        "inputTokens": "Tokens de entrada",
+        "outputTokens": "Tokens de saída",
+        "totalTokens": "Tokens totais",
         "costUsd": "Custo (USD)",
         "costUnknown": "Desconhecido",
         "latency": "Latência",
         "ttft": "TTFT",
         "tokensPerSec": "Tok/s",
         "outcome": "Resultado",
-        "timestamp": "Carimbo de Data/Hora",
-        "guardrailTriggered": "Proteção Acionada",
-        "blockedBy": "Bloqueado Por",
-        "piiRedacted": "PII Editada",
+        "timestamp": "Carimbo de data/Hora",
+        "guardrailTriggered": "Proteção acionada",
+        "blockedBy": "Bloqueado por",
+        "piiRedacted": "PII editada",
         "sessionId": "ID da sessão",
         "endUser": "Utilizador final",
         "tags": "Tags",
         "routedBy": "Encaminhado por"
       },
-      "errorMessage": "Mensagem de Erro",
+      "errorMessage": "Mensagem de erro",
       "eventCount": "{{count}} evento",
       "eventCount_other": "{{count}} eventos",
       "noTrace": "Sem rastreamento disponível. Dados de rastreamento são capturados apenas para novas chamadas.",
-      "routedByException": "Exceção Passthrough",
+      "routedByException": "Exceção passthrough",
       "compactor": {
         "outcome": "Outcome",
         "model": "Model",
@@ -3609,7 +3609,7 @@
     "clear": "Limpar",
     "empty": {
       "noMessages": "Nenhuma mensagem ainda.",
-      "enterToken": "Introduza um Token de Router acima para começar."
+      "enterToken": "Introduza um token de router acima para começar."
     },
     "reasoning": "Raciocínio",
     "blockedDefault": "Esta mensagem foi bloqueada por uma proteção.",
@@ -3652,7 +3652,7 @@
     "messageLabel": "Mensagem"
   },
   "help": {
-    "title": "Ajuda & Suporte",
+    "title": "Ajuda & suporte",
     "subtitle": "Estamos aqui para ajudar — encontre respostas ou entre em contacto a qualquer momento.",
     "docs": {
       "title": "Documentação",
@@ -3675,7 +3675,7 @@
       "expectedBehaviour": "Comportamento esperado",
       "expectedBehaviourHint": "O que esperava ver",
       "version": "Versão Routerly",
-      "versionHint": "Execute `routerly --version` ou verifique Definições → Sobre"
+      "versionHint": "Execute `routerly --version` ou verifique definições → Sobre"
     },
     "email": {
       "title": "Contactar suporte",
@@ -3716,7 +3716,7 @@
   "users": {
     "countLabel": "{{count}} utilizador",
     "countLabel_other": "{{count}} utilizadores",
-    "addButton": "Adicionar Utilizador",
+    "addButton": "Adicionar utilizador",
     "columns": {
       "email": "Email",
       "role": "Função",
@@ -3729,7 +3729,7 @@
     "emptyTitle": "Nenhum utilizador ainda.",
     "noPermission": "Não tem permissão para ver utilizadores.",
     "modal": {
-      "title": "Adicionar Utilizador",
+      "title": "Adicionar utilizador",
       "emailLabel": "Email",
       "emailPlaceholder": "utilizador@example.com",
       "passwordLabel": "Palavra-passe",
@@ -3738,7 +3738,7 @@
       "roleAdmin": "Admin",
       "roleViewer": "Visualizador",
       "cancelButton": "Cancelar",
-      "submitButton": "Adicionar Utilizador"
+      "submitButton": "Adicionar utilizador"
     },
     "errors": {
       "loadFailed": "Falha ao carregar utilizadores",
@@ -3754,12 +3754,12 @@
     }
   },
   "userEdit": {
-    "title": "Editar Utilizador",
+    "title": "Editar utilizador",
     "account": "Conta",
     "email": "Email",
     "role": "Função",
-    "changePassword": "Alterar Palavra-passe",
-    "newPassword": "Nova Palavra-passe",
+    "changePassword": "Alterar palavra-passe",
+    "newPassword": "Nova palavra-passe",
     "newPasswordHint": "(deixar em branco para manter atual)",
     "save": "Guardar",
     "saved": "Guardado!",
@@ -3772,7 +3772,7 @@
   },
   "roles": {
     "toolbarTitle": "Gerencie funções e permissões. As funções pré-integradas não podem ser modificadas.",
-    "newRole": "Nova Função",
+    "newRole": "Nova função",
     "builtin": "pré-integrada",
     "edit": "Editar",
     "deleteConfirm": "Eliminar esta função? Utilizadores com esta função serão afetados.",
@@ -3800,14 +3800,14 @@
       "tokenRead": "Tokens – Ler",
       "tokenWrite": "Tokens – Escrever",
       "roleWrite": "Funções – Escrever",
-      "auditRead": "Registo de Auditoria – Ler",
+      "auditRead": "Registo de auditoria – Ler",
       "modulesRead": "Módulos – Ler",
       "connectionsRead": "Ligações – Ler",
       "connectionsManage": "Ligações – Gerir",
       "resilienceRead": "Resiliência – Ler",
       "resilienceManage": "Resiliência – Gerir",
-      "profilesRead": "Perfis de Encaminhamento – Ler",
-      "profilesManage": "Perfis de Encaminhamento – Gerir",
+      "profilesRead": "Perfis de encaminhamento – Ler",
+      "profilesManage": "Perfis de encaminhamento – Gerir",
       "optimizersRead": "Otimizadores – Ler",
       "optimizersManage": "Otimizadores – Gerir",
       "experimentsRead": "Experimentos – Ler",
@@ -3834,14 +3834,14 @@
       "subtitle": "Configurações de encaminhamento, otimizador e segurança reutilizáveis",
       "noPermission": "Não tem permissão para ver perfis.",
       "newProfile": {
-        "routing": "Novo perfil de Encaminhamento",
-        "optimizer": "Novo perfil de Otimizador",
-        "security": "Novo perfil de Segurança"
+        "routing": "Novo perfil de encaminhamento",
+        "optimizer": "Novo perfil de otimizador",
+        "security": "Novo perfil de segurança"
       },
       "empty": {
-        "routing": "Ainda não existem perfis de Encaminhamento.",
-        "optimizer": "Ainda não existem perfis de Otimizador.",
-        "security": "Ainda não existem perfis de Segurança."
+        "routing": "Ainda não existem perfis de encaminhamento.",
+        "optimizer": "Ainda não existem perfis de otimizador.",
+        "security": "Ainda não existem perfis de segurança."
       },
       "builtin": "Pré-integrado",
       "custom": "Personalizado",
@@ -3890,9 +3890,9 @@
     "form": {
       "backToProfiles": "Voltar aos Perfis",
       "newProfileTitle": {
-        "routing": "Novo perfil de Encaminhamento",
-        "optimizer": "Novo perfil de Otimizador",
-        "security": "Novo perfil de Segurança"
+        "routing": "Novo perfil de encaminhamento",
+        "optimizer": "Novo perfil de otimizador",
+        "security": "Novo perfil de segurança"
       },
       "editProfileTitle": "Editar {{label}}",
       "builtinHint": "Os perfis pré-integrados não podem ser editados. Clone um para personalizá-lo.",
@@ -3901,14 +3901,14 @@
       "label": "Rótulo",
       "optimizers": "Otimizadores",
       "optimizersHint": "Arraste para reordenar, alterne para ativar. Executam por ordem de cima para baixo.",
-      "createProfile": "Criar Perfil",
-      "saveProfile": "Guardar Perfil",
+      "createProfile": "Criar perfil",
+      "saveProfile": "Guardar perfil",
       "cancel": "Cancelar",
       "copySuffix": "{{label}} cópia",
       "labelPlaceholders": {
-        "routing": "ex. Meu Encaminhamento Equilibrado",
-        "optimizer": "ex. Meu Aparador de Prompt",
-        "security": "ex. Minhas Proteções Rigorosas"
+        "routing": "ex. Meu encaminhamento equilibrado",
+        "optimizer": "ex. Meu aparador de prompt",
+        "security": "ex. Minhas proteções rigorosas"
       },
       "errors": {
         "notFound": "Perfil não encontrado.",
@@ -3955,7 +3955,7 @@
     }
   },
   "connectClient": {
-    "backToConnect": "Voltar a Conectar",
+    "backToConnect": "Voltar a conectar",
     "title": "Conectar",
     "docs": "Docs",
     "noClientPrefix": "Nenhum cliente nomeado",
@@ -4030,9 +4030,9 @@
     },
     "examples": {
       "title": "Exemplos de código",
-      "description": "Código pronto para colar para a sua linguagem. O endpoint e o modelo estão preenchidos; substitua o token por um do seu Router.",
+      "description": "Código pronto para colar para a sua linguagem. O endpoint e o modelo estão preenchidos; substitua o token por um do seu router.",
       "router": "Router",
-      "noRouter": "Nenhum Router escolhido",
+      "noRouter": "Nenhum router escolhido",
       "language": "Linguagem",
       "variant": "Tipo de chamada",
       "variants": {
@@ -4041,7 +4041,7 @@
         "tools": "Ferramentas"
       },
       "tokenLink": "Criar ou ver os tokens de {{name}}",
-      "routersLink": "Escolha um Router para criar o seu token"
+      "routersLink": "Escolha um router para criar o seu token"
     }
   },
   "callConfig": {
@@ -4052,7 +4052,7 @@
     "fromProfile": "Do perfil",
     "mediumFromTokens": "Média a partir de (tokens de entrada)",
     "highFromTokens": "Alta a partir de (tokens de entrada)",
-    "thresholdsHint": "Abaixo de Média: baixa. A partir de Alta: alta. Com tokens de saída, vence o nível mais alto. Vazio = predefinições (2000 e 16000).",
+    "thresholdsHint": "Abaixo de média: baixa. A partir de alta: alta. Com tokens de saída, vence o nível mais alto. Vazio = predefinições (2000 e 16000).",
     "hardCapWarning": "Limite rígido: as respostas mais longas são cortadas.",
     "invalidMax": "Máx. de tokens de saída deve ser um inteiro entre {{min}} e {{max}}.",
     "invalidThresholds": "O limiar médio deve ser inferior ao limiar alto.",
@@ -4104,7 +4104,7 @@
       },
       "valuesCombined": "Combinado pelas políticas",
       "warning": {
-        "low_tier_high_effort": "Nível Baixa com Esforço Alta: aplicado, não bloqueado. Verifique as propostas do modo avançado ou as colunas do nível."
+        "low_tier_high_effort": "Nível baixa com esforço alta: aplicado, não bloqueado. Verifique as propostas do modo avançado ou as colunas do nível."
       },
       "attemptStatus": {
         "ok": "respondido",
@@ -4148,7 +4148,7 @@
       "no_policy_enabled": "Nenhuma política ativa: o pedido não é modificado."
     },
     "evidence": "Para ver que funciona, abra as chamadas em Utilização: o detalhe da chamada mostra o nível, a origem (Router ou perfil) e as definições aplicadas ou ignoradas, e a entrada de rastreio \"router:call-config\" mostra como o nível foi decidido.",
-    "evidenceLink": "Abra as chamadas deste Router em Utilização",
+    "evidenceLink": "Abra as chamadas deste router em Utilização",
     "policies": {
       "title": "Políticas que decidem a complexidade",
       "intro": "A primeira pesa mais. As políticas ativas funcionam em paralelo.",
@@ -4166,7 +4166,7 @@
       "mode": "Modo avançado: o modelo propõe os valores",
       "modeHint": {
         "tier": "Desligado: o modelo só escolhe o nível e são aplicadas as definições ativadas abaixo.",
-        "values": "Ligado: o modelo também propõe Esforço, Máx. de tokens de saída e Verbosidade, dentro do intervalo dos valores que preencheu nas colunas de nível. As propostas são combinadas com as das outras políticas por posição, como o nível."
+        "values": "Ligado: o modelo também propõe esforço, máx. de tokens de saída e verbosidade, dentro do intervalo dos valores que preencheu nas colunas de nível. As propostas são combinadas com as das outras políticas por posição, como o nível."
       },
       "modeRange": "Máx. de tokens de saída entre {{min}} e {{max}}.",
       "models": "Modelos (principal e reservas)",
@@ -4304,7 +4304,7 @@
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Classificação por modelo de decisão"
       },
-      "passthrough": "O encaminhamento Passthrough nunca é elegível enquanto os requisitos de privacidade estiverem ativos: utiliza a credencial do cliente, pelo que o Routerly não pode conhecer o seu plano, região ou retenção. Apenas os modelos próprios deste router são elegíveis.",
+      "passthrough": "O encaminhamento passthrough nunca é elegível enquanto os requisitos de privacidade estiverem ativos: utiliza a credencial do cliente, pelo que o Routerly não pode conhecer o seu plano, região ou retenção. Apenas os modelos próprios deste router são elegíveis.",
       "intro": "Cada destino é verificado face aos requisitos acima usando as claims de privacidade declaradas na sua ligação ou modelo. Claims desconhecidas nunca satisfazem um requisito.",
       "blockingTitle": "Nenhum destino é elegível.",
       "blocking": "Guardado assim, o router recusa cada pedido com um erro (503). Declare as claims em falta nos destinos abaixo, ou relaxe os requisitos.",
@@ -4345,7 +4345,7 @@
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
-      "open": "Open Routing tab",
+      "open": "Open routing tab",
       "loadFailed": "Could not load the effect on routers."
     }
   },
@@ -4516,7 +4516,7 @@
     }
   },
   "mcpGateway": {
-    "title": "MCP Gateway",
+    "title": "MCP gateway",
     "tabs": {
       "gateways": "Server",
       "servers": "Serviços MCP"
@@ -4554,7 +4554,7 @@
       "connect": "Ligar um cliente"
     },
     "form": {
-      "back": "Voltar ao MCP Gateway",
+      "back": "Voltar ao MCP gateway",
       "titleNew": "Adicionar gateway",
       "titleEdit": "Gateway: {{name}}",
       "subtitle": "O endpoint a que os clientes se ligam e as ferramentas que oferece.",
@@ -4603,7 +4603,7 @@
       "notFound": "Segredo não encontrado."
     },
     "connect": {
-      "desc": "Aponte o cliente MCP para o endpoint e envie o segredo no cabeçalho Authorization. Experimente primeiro com o servidor de exemplo (veja o guia).",
+      "desc": "Aponte o cliente MCP para o endpoint e envie o segredo no cabeçalho authorization. Experimente primeiro com o servidor de exemplo (veja o guia).",
       "endpoint": "Endpoint",
       "config": "Configuração do cliente",
       "configHint": "Para clientes que aceitam um servidor remoto com cabeçalhos (Cursor, Claude Desktop através do mcp-remote, e outros).",

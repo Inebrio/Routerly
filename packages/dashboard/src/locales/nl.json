@@ -41,7 +41,7 @@
       "updateAvailable": "Routerly v{{latest}} is beschikbaar. U bent op v{{current}}.",
       "updateLink": "Update in Instellingen",
       "mfaRequired": "Twee-factor authenticatie is vereist voor dit exemplaar.",
-      "mfaLink": "2FA instellen in uw Profiel",
+      "mfaLink": "2FA instellen in uw profiel",
       "mfaSuffix": "om uw account te beveiligen.",
       "telemetryTitle": "Routerly verzendt nooit automatisch gegevens.",
       "telemetryBody": "Wilt u helpen door anonieme installatiegegevens te verzenden? Alleen gebeurtenistype, versie, platform en een willekeurig ID, geen persoonlijke gegevens, geen IP.",
@@ -160,7 +160,7 @@
       "paidModelsInPlay_other": "{{count}} betaalde modellen in werking",
       "metricCost": "Kosten",
       "metricTokens": "Tokens",
-      "totalCost": "Totale Kosten",
+      "totalCost": "Totale kosten",
       "routed": "Gerouteerd: {{value}}",
       "saved": "Bespaard: {{value}}",
       "usdThisPeriod": "USD deze periode",
@@ -261,7 +261,7 @@
       "selectModel": "Model selecteren",
       "context": {
         "allowCompaction": "Compactie toestaan",
-        "allowCompactionHint": "In plaats van een model uit te sluiten waarvan het contextvenster te klein is, laat de Compactor het verzoek verkleinen om te passen. Heeft alleen effect wanneer de compactor van de router actief is.",
+        "allowCompactionHint": "In plaats van een model uit te sluiten waarvan het contextvenster te klein is, laat de compactor het verzoek verkleinen om te passen. Heeft alleen effect wanneer de compactor van de router actief is.",
         "feasibilityRatio": "Haalbaarheidsverhouding",
         "compactScore": "Compactiescore",
         "ratioInvalid": "Haalbaarheidsverhouding moet groter zijn dan 1.",
@@ -432,15 +432,15 @@
       "azureApiVersionPlaceholder": "2024-02-01",
       "awsRegion": "AWS-regio",
       "awsRegionPlaceholder": "us-east-1",
-      "awsAccessKeyId": "AWS Access Key ID",
+      "awsAccessKeyId": "AWS access key ID",
       "awsAccessKeyIdPlaceholder": "AKIAIOSFODNN7EXAMPLE",
-      "awsSecretAccessKey": "AWS Secret Access Key",
+      "awsSecretAccessKey": "AWS secret access key",
       "awsSecretAccessKeyPlaceholderExisting": "Leeg laten om bestaande te behouden",
       "awsSecretAccessKeyPlaceholderNew": "wJalrXUtnFEMI/K7MDENG/...",
       "awsSessionTokenLabel": "Sessietoken",
       "awsSessionTokenOptionalHint": "(optioneel, voor tijdelijke referenties)",
       "awsSessionTokenPlaceholder": "AQoDYXdz...",
-      "gcpProjectId": "GCP Project-ID",
+      "gcpProjectId": "GCP project-ID",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "Locatie",
       "gcpLocationDefaultHint": "(standaard: us-central1)",
@@ -451,7 +451,7 @@
       "optional": "(optioneel)",
       "webProvider": {
         "unofficialWarningTitle": "Inofficiële provider - op eigen risico gebruiken.",
-        "unofficialWarningBody": "Deze integratie is gebaseerd op een ongedocumenteerde interne API die zonder waarschuwing kan veranderen of onderbreken. Dit kan de Gebruiksvoorwaarden van de provider schenden en tot accountschorsing leiden.",
+        "unofficialWarningBody": "Deze integratie is gebaseerd op een ongedocumenteerde interne API die zonder waarschuwing kan veranderen of onderbreken. Dit kan de gebruiksvoorwaarden van de provider schenden en tot accountschorsing leiden.",
         "accessTokenLabel": "Toegangstoken",
         "sessionTokenLabel": "Sessietoken",
         "accessTokenPlaceholder": "eyJ...",
@@ -467,13 +467,13 @@
         "authFilePathPlaceholder": "~/.codex/auth.json (standaard)",
         "anthropicTitle": "Gebruik uw Claude Pro/Max-abonnement.",
         "anthropicRunCommandStep": "Voer deze opdracht uit en kopieer het token dat u afdrukt:",
-        "anthropicPasteTokenStep": "Plak het token in het veld <em>Abonnement OAuth-token</em> hieronder.",
-        "termsNote": "Regenereer wanneer het verloopt. Abonnementsgebruik via een gateway kan tegen de Gebruiksvoorwaarden van de provider zijn.",
+        "anthropicPasteTokenStep": "Plak het token in het veld <em>abonnement OAuth-token</em> hieronder.",
+        "termsNote": "Regenereer wanneer het verloopt. Abonnementsgebruik via een gateway kan tegen de gebruiksvoorwaarden van de provider zijn.",
         "openaiTitle": "Gebruik uw ChatGPT Plus/Pro-abonnement via de Codex-app.",
         "openaiLoginStep": "Meld u aan bij de Codex-desktopapp met uw ChatGPT Plus/Pro-account.",
         "openaiAutoRefreshStep": "Routerly leest uw toegangstoken uit <code>~/.codex/auth.json</code> en vernieuwt het automatisch. Geen handmatig kopiëren en plakken nodig.",
-        "openaiAuthFilePathStep": "Laat het veld <em>Auth-bestandspad</em> leeg om de standaardwaarde te gebruiken, of voer een aangepast pad in als uw Codex-app verificatie elders opslaat.",
-        "openaiTermsNote": "Abonnementsgebruik via een gateway kan tegen de Gebruiksvoorwaarden van de provider zijn."
+        "openaiAuthFilePathStep": "Laat het veld <em>auth-bestandspad</em> leeg om de standaardwaarde te gebruiken, of voer een aangepast pad in als uw Codex-app verificatie elders opslaat.",
+        "openaiTermsNote": "Abonnementsgebruik via een gateway kan tegen de gebruiksvoorwaarden van de provider zijn."
       },
       "copyCode": {
         "copiedTooltip": "Gekopieerd!",
@@ -1089,7 +1089,7 @@
         "logLevel": "Logniveau",
         "logLevelHint": "Bepaalt de uitgebreidheid van servicelogboeken.",
         "publicUrl": "Openbare URL",
-        "publicUrlHint": "Basis-URL waarop de service bereikbaar is voor externe clients (bijv. <code>http://192.168.1.10:3000</code>). Gebruikt in de sectie <strong>Hoe verbinden</strong> van elke router. Handig wanneer het dashboard op een ander apparaat of poort werkt dan de service.",
+        "publicUrlHint": "Basis-URL waarop de service bereikbaar is voor externe clients (bijv. <code>http://192.168.1.10:3000</code>). Gebruikt in de sectie <strong>hoe verbinden</strong> van elke router. Handig wanneer het dashboard op een ander apparaat of poort werkt dan de service.",
         "usageRetention": "Retentie gebruiksgegevens",
         "noLimit": "Geen limiet",
         "maxAgeDays": "Max leeftijd (dagen)",
@@ -1166,59 +1166,59 @@
         }
       },
       "events": {
-        "providerError": "Provider - Fout",
-        "providerDegraded": "Provider - Verslechterd",
-        "providerRecovered": "Provider - Hersteld",
-        "providerRateLimited": "Provider - Snelheidsbeperkt",
-        "routingNoCandidates": "Routering - Geen kandidaten",
-        "routingFallbackUsed": "Routering - Fallback gebruikt",
-        "authLoginFailed": "Auth - Login mislukt",
-        "authTokenInvalid": "Auth - Token ongeldig",
-        "configModelAdded": "Config - Model toegevoegd",
-        "configModelDeleted": "Config - Model verwijderd",
-        "configRouterCreated": "Config - Router aangemaakt",
-        "configRouterDeleted": "Config - Router verwijderd",
-        "budgetThresholdReached": "Budget - Drempel bereikt",
-        "budgetExceeded": "Budget - Overschreden",
-        "budgetReset": "Budget - Reset",
-        "systemStartup": "Systeem - Opstarten",
-        "systemShutdown": "Systeem - Afsluiten",
-        "systemUpdateAvailable": "Systeem - Update beschikbaar",
+        "providerError": "Provider - fout",
+        "providerDegraded": "Provider - verslechterd",
+        "providerRecovered": "Provider - hersteld",
+        "providerRateLimited": "Provider - snelheidsbeperkt",
+        "routingNoCandidates": "Routering - geen kandidaten",
+        "routingFallbackUsed": "Routering - fallback gebruikt",
+        "authLoginFailed": "Auth - login mislukt",
+        "authTokenInvalid": "Auth - token ongeldig",
+        "configModelAdded": "Config - model toegevoegd",
+        "configModelDeleted": "Config - model verwijderd",
+        "configRouterCreated": "Config - router aangemaakt",
+        "configRouterDeleted": "Config - router verwijderd",
+        "budgetThresholdReached": "Budget - drempel bereikt",
+        "budgetExceeded": "Budget - overschreden",
+        "budgetReset": "Budget - reset",
+        "systemStartup": "Systeem - opstarten",
+        "systemShutdown": "Systeem - afsluiten",
+        "systemUpdateAvailable": "Systeem - update beschikbaar",
         "systemPermissionsUnsafe": "Systeem – Onveilige bestandsmachtigingen",
-        "quotaThresholdReached": "Budget – Model Quota Near Limit",
-        "quotaExhausted": "Budget – Model Quota Exhausted",
-        "quotaReset": "Budget – Model Quota Reset"
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset"
       },
       "removeChannelTooltip": "Kanaal verwijderen",
       "removeChannelConfirm": "Kanaal verwijderen?",
       "formUpdatedHint": "Formulier bijgewerkt - opslaan om toe te passen.",
       "hmacSigningKeyPlaceholder": "HMAC handtekeningssleutel",
       "perms": {
-        "routerRead": "Routers - Lezen",
-        "routerWrite": "Routers - Schrijven",
-        "modelRead": "Modellen - Lezen",
-        "modelWrite": "Modellen - Schrijven",
-        "userRead": "Gebruikers - Lezen",
-        "userWrite": "Gebruikers - Schrijven",
-        "reportRead": "Rapporten - Lezen",
-        "settingsRead": "Instellingen - Lezen",
-        "settingsWrite": "Instellingen - Schrijven",
-        "notificationWrite": "Meldingen - Schrijven",
-        "tokenRead": "Tokens - Lezen",
-        "tokenWrite": "Tokens - Schrijven",
-        "roleWrite": "Rollen - Schrijven",
-        "auditRead": "Audit-logboek - Lezen",
-        "modulesRead": "Modules - Lezen",
-        "connectionsRead": "Verbindingen - Lezen",
-        "connectionsManage": "Verbindingen - Beheren",
-        "resilienceRead": "Veerkracht - Lezen",
-        "resilienceManage": "Veerkracht - Beheren",
-        "profilesRead": "Routeringsprofielen - Lezen",
-        "profilesManage": "Routeringsprofielen - Beheren",
-        "optimizersRead": "Optimizers - Lezen",
-        "optimizersManage": "Optimizers - Beheren",
-        "experimentsRead": "Experimenten - Lezen",
-        "experimentsManage": "Experimenten - Beheren",
+        "routerRead": "Routers - lezen",
+        "routerWrite": "Routers - schrijven",
+        "modelRead": "Modellen - lezen",
+        "modelWrite": "Modellen - schrijven",
+        "userRead": "Gebruikers - lezen",
+        "userWrite": "Gebruikers - schrijven",
+        "reportRead": "Rapporten - lezen",
+        "settingsRead": "Instellingen - lezen",
+        "settingsWrite": "Instellingen - schrijven",
+        "notificationWrite": "Meldingen - schrijven",
+        "tokenRead": "Tokens - lezen",
+        "tokenWrite": "Tokens - schrijven",
+        "roleWrite": "Rollen - schrijven",
+        "auditRead": "Audit-logboek - lezen",
+        "modulesRead": "Modules - lezen",
+        "connectionsRead": "Verbindingen - lezen",
+        "connectionsManage": "Verbindingen - beheren",
+        "resilienceRead": "Veerkracht - lezen",
+        "resilienceManage": "Veerkracht - beheren",
+        "profilesRead": "Routeringsprofielen - lezen",
+        "profilesManage": "Routeringsprofielen - beheren",
+        "optimizersRead": "Optimizers - lezen",
+        "optimizersManage": "Optimizers - beheren",
+        "experimentsRead": "Experimenten - lezen",
+        "experimentsManage": "Experimenten - beheren",
         "traceCapture": "Trace-inhoud – Inschakelen en verwijderen",
         "traceRead": "Trace-inhoud – Bekijken",
         "mcpgwRead": "MCP-servers – Lezen",
@@ -1259,8 +1259,8 @@
           "username": "Gebruikersnaam",
           "password": "Wachtwoord",
           "awsRegion": "AWS-regio",
-          "accessKeyId": "Access Key ID",
-          "secretAccessKey": "Secret Access Key",
+          "accessKeyId": "Access key ID",
+          "secretAccessKey": "Secret access key",
           "apiKey": "API-sleutel",
           "connectionString": "Verbindingsreeks",
           "clientId": "Client-ID",
@@ -1369,7 +1369,7 @@
         }
       },
       "edit": {
-        "backToList": "Terug naar Meldingen",
+        "backToList": "Terug naar meldingen",
         "back": "Terug",
         "heading": "{{provider}}-kanaal bewerken",
         "subtitle": "Configuratie voor dit notificatiekanaal bijwerken.",
@@ -1389,7 +1389,7 @@
         }
       },
       "create": {
-        "backToList": "Terug naar Meldingen",
+        "backToList": "Terug naar meldingen",
         "changeType": "Type wijzigen",
         "pickerHeading": "Kies een kanaaltype",
         "pickerSubtitle": "Selecteer de notificatieprovider om te configureren.",
@@ -1470,7 +1470,7 @@
           "site": "Site"
         },
         "grafana": {
-          "remoteWriteUrl": "Remote Write-URL",
+          "remoteWriteUrl": "Remote write-URL",
           "description": "Gevonden in <strong>Grafana Cloud → Connections → Prometheus → Details</strong> als \"Remote Write Endpoint\".",
           "username": "Gebruikersnaam / Stack-ID",
           "usernameHint": "Numerieke ID weergegeven in de Prometheus-verbindingsdetails.",
@@ -1566,7 +1566,7 @@
       },
       "saved": "Opgeslagen.",
       "refreshed": "Vernieuwd.",
-      "heading": "Provider Catalog Repository's",
+      "heading": "Provider catalog repository's",
       "refreshing": "Vernieuwen...",
       "refresh": "Vernieuwen",
       "nextRefresh": "Volgende: {{date}}",
@@ -1722,8 +1722,8 @@
       "count": "1 router",
       "count_other": "{{count}} routers",
       "newRouter": "Nieuwe router",
-      "newOrchestrator": "Nieuwe Orchestrator",
-      "newPassthrough": "Nieuwe Passthrough",
+      "newOrchestrator": "Nieuwe orchestrator",
+      "newPassthrough": "Nieuwe passthrough",
       "empty": "Nog geen routers.",
       "emptyFiltered": "Geen routers van dit type.",
       "columns": {
@@ -1875,7 +1875,7 @@
       },
       "connect": {
         "heading": "Hoe verbinden",
-        "intro": "Wijs een OpenAI of Anthropic SDK naar Routerly en gebruik een <tokenLink>router-token</tokenLink> als API-sleutel. Vervang <code>{{token}}</code> hieronder door uw token. Model <code>{{model}}</code> geeft de keuze aan Routerly; elk model-ID van <modelsLink>Modellen</modelsLink> werkt ook.",
+        "intro": "Wijs een OpenAI of Anthropic SDK naar Routerly en gebruik een <tokenLink>router-token</tokenLink> als API-sleutel. Vervang <code>{{token}}</code> hieronder door uw token. Model <code>{{model}}</code> geeft de keuze aan Routerly; elk model-ID van <modelsLink>modellen</modelsLink> werkt ook.",
         "openaiSdk": "OpenAI SDK",
         "openaiBaseUrlHint": "Basis-URL <code>{{baseUrl}}</code>, dezelfde die elk veld voor 'OpenAI-compatibel' accepteert.",
         "anthropicSdk": "Anthropic SDK",
@@ -1885,7 +1885,7 @@
         "passthrough": {
           "heading": "Hoe verbinden",
           "intro": "Passthrough stuurt elk verzoek ongewijzigd door — gebruik <strong>uw eigen</strong> upstream-providersleutel als API-sleutel, nooit een Routerly-token. Routerly slaat geen referenties voor deze router op en geeft deze niet uit; wat de client ook stuurt gaat rechtstreeks naar de provider.",
-          "noLimits": "Budgetten en limieten zijn niet van toepassing op deze router: kosten zijn onbekend voor Passthrough-verkeer, dus dit wordt nooit gecontroleerd of meegeteld naar enige uitgavenlimiet.",
+          "noLimits": "Budgetten en limieten zijn niet van toepassing op deze router: kosten zijn onbekend voor passthrough-verkeer, dus dit wordt nooit gecontroleerd of meegeteld naar enige uitgavenlimiet.",
           "openaiTitle": "OpenAI SDK",
           "openaiBase": "Base URL <code>{{url}}</code> — geen <code>/v1</code> suffix, de SDK voegt nog steeds zijn eigen pad in, precies zoals tegen de echte OpenAI API.",
           "anthropicTitle": "Anthropic SDK",
@@ -1909,7 +1909,7 @@
         "moderationFallbackHint": "Wanneer een provider een verzoek weigert vanwege het contentbeleid (met een fout of een weigeringsmarkering in het antwoord), wordt een ander model van deze router bij een andere provider geprobeerd (maximaal twee). Uit: de client ontvangt de oorspronkelijke weigering. De geweigerde prompt wordt naar het vervangende model gestuurd.",
         "moderationFallbackToggle": "Ander model gebruiken bij moderatieweigering",
         "keepModelInToolLoop": "Zelfde model tijdens toolgebruik",
-        "keepModelInToolLoopHint": "Wanneer het model een tool gebruikt (bijvoorbeeld een webzoekopdracht), voert de client die uit en stuurt het resultaat terug als een nieuw verzoek, waardoor één antwoord meerdere rondes kan duren. Aan: elke ronde wordt naar het in de eerste ronde gekozen model gestuurd, zonder opnieuw te routeren, zodat het antwoord niet halverwege van model wisselt en sneller is. Als dat model niet langer beschikbaar is, kiest Routering opnieuw. Uit: elke ronde wordt opnieuw gerouteerd en een ander model kan antwoorden.",
+        "keepModelInToolLoopHint": "Wanneer het model een tool gebruikt (bijvoorbeeld een webzoekopdracht), voert de client die uit en stuurt het resultaat terug als een nieuw verzoek, waardoor één antwoord meerdere rondes kan duren. Aan: elke ronde wordt naar het in de eerste ronde gekozen model gestuurd, zonder opnieuw te routeren, zodat het antwoord niet halverwege van model wisselt en sneller is. Als dat model niet langer beschikbaar is, kiest routering opnieuw. Uit: elke ronde wordt opnieuw gerouteerd en een ander model kan antwoorden.",
         "keepModelInToolLoopToggle": "Bij elke ronde hetzelfde model gebruiken",
         "notificationChannels": "Notificatiekanalen",
         "notificationChannelsHint": "Stuur ook de gebeurtenissen van deze router naar deze kanalen, naast de kanalen die globaal overeenkomen.",
@@ -1923,9 +1923,9 @@
       }
     },
     "orchestrator": {
-      "notOrchestrator": "Deze router is geen Orchestrator.",
+      "notOrchestrator": "Deze router is geen orchestrator.",
       "candidateRouters": "Kandidaat-routers",
-      "candidateRoutersHint": "De routers waar deze Orchestrator verzoeken naar stuurt. Gewicht beïnvloedt hoe vaak elke kandidaat wordt gekozen; alleen de naam, ID, gewicht en optionele per-kandidaat limieten worden hier weergegeven.",
+      "candidateRoutersHint": "De routers waar deze orchestrator verzoeken naar stuurt. Gewicht beïnvloedt hoe vaak elke kandidaat wordt gekozen; alleen de naam, ID, gewicht en optionele per-kandidaat limieten worden hier weergegeven.",
       "routingPolicies": "Routeringsbeleid",
       "routingPoliciesHint": "Een orchestrator beoordeelt elke kandidaat-router als geheel, dus hier gelden alleen deze beleidsregels: \"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\" en \"$t(common.routingPolicies.labels.budget-remaining)\". De andere beleidstypen kiezen uit de eigen modellen van een router, die een orchestrator niet heeft.",
       "router": "Router",
@@ -1935,8 +1935,8 @@
       "usageLimits": "Gebruikslimieten voor deze kandidaat",
       "limitCount": "{{count}} limiet",
       "limitCount_other": "{{count}} limieten",
-      "usageLimitsHint": "Optionele gebruikslimieten die alleen van toepassing zijn op verzoeken die deze Orchestrator naar deze kandidaat stuurt.",
-      "empty": "Nog geen kandidaat-routers. Een Orchestrator heeft er minimaal één nodig voordat deze verzoeken kan doorsturen.",
+      "usageLimitsHint": "Optionele gebruikslimieten die alleen van toepassing zijn op verzoeken die deze orchestrator naar deze kandidaat stuurt.",
+      "empty": "Nog geen kandidaat-routers. Een orchestrator heeft er minimaal één nodig voordat deze verzoeken kan doorsturen.",
       "addCandidate": "Kandidaat toevoegen",
       "saved": "Opgeslagen!",
       "saveCandidates": "Kandidaten opslaan",
@@ -1959,13 +1959,13 @@
         "customMode": "Aangepast",
         "routingProfile": "Routeringsprofiel",
         "builtinSuffix": "(ingebouwd)",
-        "profileHint": "Beleid komt uit het profiel en volgt de wijzigingen ervan. Bewerk ze op de profielenpagina of schakel naar Aangepast om met een kopie van deze te beginnen.",
+        "profileHint": "Beleid komt uit het profiel en volgt de wijzigingen ervan. Bewerk ze op de profielenpagina of schakel naar aangepast om met een kopie van deze te beginnen.",
         "saved": "Opgeslagen!",
         "saveRoutingConfiguration": "Routeringsconfiguratie opslaan"
       },
       "targetModels": {
         "heading": "Doelmodellen",
-        "hint": "Definieer de pool van modellen die het Beleid zal filteren en selecteren. Optionele prompts instrueren de AI-router over wanneer elk model moet worden gekozen.",
+        "hint": "Definieer de pool van modellen die het beleid zal filteren en selecteren. Optionele prompts instrueren de AI-router over wanneer elk model moet worden gekozen.",
         "endpointModel": "Eindpuntmodel",
         "selectModel": "Model selecteren",
         "promptDefinition": "Promptdefinitie",
@@ -2021,11 +2021,11 @@
       "profileSelect": {
         "ariaLabel": "Optimizerprofiel",
         "builtinLabel": "{{label}} (ingebouwd)",
-        "hint": "Stappen komen uit het profiel en volgen de wijzigingen ervan. Bewerk ze op de profielenpagina of schakel naar Aangepast om met een kopie van deze te beginnen.",
+        "hint": "Stappen komen uit het profiel en volgen de wijzigingen ervan. Bewerk ze op de profielenpagina of schakel naar aangepast om met een kopie van deze te beginnen.",
         "disabledSuffix": "(uitgeschakeld)",
         "thresholdSuffix": ", drempel {{threshold}}",
         "none": "Geen profiel",
-        "noneHint": "Er worden geen optimalisaties uitgevoerd op deze router. De stappen opgeslagen onder Custom worden bewaard maar niet gebruikt."
+        "noneHint": "Er worden geen optimalisaties uitgevoerd op deze router. De stappen opgeslagen onder custom worden bewaard maar niet gebruikt."
       },
       "customHint": "Sleep om opnieuw in te delen, wissel om in te schakelen. Sommige optimizers gebruiken een drempel om te bepalen hoe agressief ze trimmen.",
       "saveButton": "Optimizers opslaan",
@@ -2227,12 +2227,12 @@
       "profileSelect": {
         "ariaLabel": "Veiligheidsprofiel",
         "builtinLabel": "{{label}} (ingebouwd)",
-        "hint": "Garanties en PII-beleid komen uit het profiel en volgen de wijzigingen ervan. Bewerk ze op de profielenpagina of schakel naar Aangepast om met een kopie van deze te beginnen.",
+        "hint": "Garanties en PII-beleid komen uit het profiel en volgen de wijzigingen ervan. Bewerk ze op de profielenpagina of schakel naar aangepast om met een kopie van deze te beginnen.",
         "blockingSuffix": ", blokkering",
         "disabledSuffix": ", uitgeschakeld",
         "piiRedaction": "PII-redactie ({{target}})",
         "none": "Geen profiel",
-        "noneHint": "Er gelden geen guardrails en geen PII-beleid voor deze router. De regels opgeslagen onder Custom worden bewaard maar niet gebruikt."
+        "noneHint": "Er gelden geen guardrails en geen PII-beleid voor deze router. De regels opgeslagen onder custom worden bewaard maar niet gebruikt."
       },
       "effective": {
         "title": "Applies on this router",
@@ -2718,7 +2718,7 @@
         "custom": "Aangepast",
         "connection": "Verbinding",
         "selectPlaceholder": "- selecteer een verbinding -",
-        "noneAvailable": "Geen vooraf geconfigureerde verbindingen voor deze provider. Schakel over naar Aangepast of maak een op de verbindingenpagina.",
+        "noneAvailable": "Geen vooraf geconfigureerde verbindingen voor deze provider. Schakel over naar aangepast of maak een op de verbindingenpagina.",
         "editHint": "Deze verbinding later bewerken werkt elke modelupdate bij die eraan is gekoppeld."
       },
       "capabilities": {
@@ -2795,7 +2795,7 @@
         "untrackedLimits": "Aanroepen van dit model krijgen geen prijs en tellen niet mee in kostenlimieten. Token- en verzoeklimieten blijven gelden."
       },
       "tiers": {
-        "title": "Geavanceerd - Prijstrappen",
+        "title": "Geavanceerd - prijstrappen",
         "description": "Overschrijf prijsstelling wanneer een metriek een drempel overschrijdt. Bijvoorbeeld: 'Boven de 200.000 contextokens veranderen de prijzen.'",
         "removeTier": "Trap verwijderen",
         "above": "Boven",
@@ -3014,7 +3014,7 @@
         "oauthRejected": "OAuth-token van verbinding {{connection}} is ongeldig of verlopen",
         "code": {
           "model_not_offered": "Niet aangeboden door de provider",
-          "not_chat_model": "Geen Chat-model: het werkt alleen via een andere API",
+          "not_chat_model": "Geen chat-model: het werkt alleen via een andere API",
           "requires_audio": "Vereist audio-invoer of -uitvoer",
           "unsupported_parameter": "Een aanvraagparameter wordt door dit model niet geaccepteerd",
           "auth_failed": "De provider heeft de sleutel afgewezen",
@@ -3028,9 +3028,9 @@
         "test": "Test",
         "testDone": "Test voltooid: {{ok}} werkend, {{failed}} mislukt, {{skipped}} niet testbaar.",
         "verify": "Controleer naleving",
-        "verifyConfirm": "De conformiteitscontrole stuurt meerdere verzoeken naar elk van de {{count}} Chat-modellen en gebruikt tokens. Doorgaan?",
+        "verifyConfirm": "De conformiteitscontrole stuurt meerdere verzoeken naar elk van de {{count}} chat-modellen en gebruikt tokens. Doorgaan?",
         "verifyDone": "Conformiteitscontrole voltooid: {{ok}} geslaagd, {{failed}} mislukt.",
-        "verifyNone": "De conformiteitscontrole draait alleen op Chat-modellen: er is geen geselecteerd.",
+        "verifyNone": "De conformiteitscontrole draait alleen op chat-modellen: er is geen geselecteerd.",
         "removeConfirm": "Verwijder de {{count}} geselecteerde modellen? Routers die ze gebruiken verliezen ze.",
         "testMarked": "Door de test uitgeschakeld: {{count}}.",
         "testEndpoint": "Alle modellen van {{connection}} antwoorden 404: controleer het endpoint van de verbinding."
@@ -3675,7 +3675,7 @@
       "expectedBehaviour": "Verwacht gedrag",
       "expectedBehaviourHint": "Wat u verwachtte te zien",
       "version": "Routerly-versie",
-      "versionHint": "Voer `routerly --version` uit of controleer Instellingen → Over"
+      "versionHint": "Voer `routerly --version` uit of controleer instellingen → Over"
     },
     "email": {
       "title": "Contact opnemen met ondersteuning",
@@ -3787,31 +3787,31 @@
       "cancel": "Annuleren"
     },
     "permissions": {
-      "routerRead": "Routers - Lezen",
-      "routerWrite": "Routers - Schrijven",
-      "modelRead": "Modellen - Lezen",
-      "modelWrite": "Modellen - Schrijven",
-      "userRead": "Gebruikers - Lezen",
-      "userWrite": "Gebruikers - Schrijven",
-      "reportRead": "Rapporten - Lezen",
-      "settingsRead": "Instellingen - Lezen",
-      "settingsWrite": "Instellingen - Schrijven",
-      "notificationWrite": "Meldingen - Schrijven",
-      "tokenRead": "Tokens - Lezen",
-      "tokenWrite": "Tokens - Schrijven",
-      "roleWrite": "Rollen - Schrijven",
-      "auditRead": "Audit-logboek - Lezen",
-      "modulesRead": "Modules - Lezen",
-      "connectionsRead": "Verbindingen - Lezen",
-      "connectionsManage": "Verbindingen - Beheren",
-      "resilienceRead": "Veerkracht - Lezen",
-      "resilienceManage": "Veerkracht - Beheren",
-      "profilesRead": "Routeringsprofielen - Lezen",
-      "profilesManage": "Routeringsprofielen - Beheren",
-      "optimizersRead": "Optimizers - Lezen",
-      "optimizersManage": "Optimizers - Beheren",
-      "experimentsRead": "Experimenten - Lezen",
-      "experimentsManage": "Experimenten - Beheren",
+      "routerRead": "Routers - lezen",
+      "routerWrite": "Routers - schrijven",
+      "modelRead": "Modellen - lezen",
+      "modelWrite": "Modellen - schrijven",
+      "userRead": "Gebruikers - lezen",
+      "userWrite": "Gebruikers - schrijven",
+      "reportRead": "Rapporten - lezen",
+      "settingsRead": "Instellingen - lezen",
+      "settingsWrite": "Instellingen - schrijven",
+      "notificationWrite": "Meldingen - schrijven",
+      "tokenRead": "Tokens - lezen",
+      "tokenWrite": "Tokens - schrijven",
+      "roleWrite": "Rollen - schrijven",
+      "auditRead": "Audit-logboek - lezen",
+      "modulesRead": "Modules - lezen",
+      "connectionsRead": "Verbindingen - lezen",
+      "connectionsManage": "Verbindingen - beheren",
+      "resilienceRead": "Veerkracht - lezen",
+      "resilienceManage": "Veerkracht - beheren",
+      "profilesRead": "Routeringsprofielen - lezen",
+      "profilesManage": "Routeringsprofielen - beheren",
+      "optimizersRead": "Optimizers - lezen",
+      "optimizersManage": "Optimizers - beheren",
+      "experimentsRead": "Experimenten - lezen",
+      "experimentsManage": "Experimenten - beheren",
       "traceCapture": "Trace-inhoud – Inschakelen en verwijderen",
       "traceRead": "Trace-inhoud – Bekijken",
       "mcpgwRead": "MCP-servers – Lezen",
@@ -3834,14 +3834,14 @@
       "subtitle": "Herbruikbare routerings-, optimizer en beveiligingsconfiguraties",
       "noPermission": "U hebt geen toestemming om profielen te bekijken.",
       "newProfile": {
-        "routing": "Maak een nieuw Routering-profiel aan",
-        "optimizer": "Maak een nieuw Optimizer-profiel aan",
-        "security": "Maak een nieuw Beveiliging-profiel aan"
+        "routing": "Maak een nieuw routering-profiel aan",
+        "optimizer": "Maak een nieuw optimizer-profiel aan",
+        "security": "Maak een nieuw beveiliging-profiel aan"
       },
       "empty": {
-        "routing": "Er zijn nog geen Routering-profielen.",
-        "optimizer": "Er zijn nog geen Optimizer-profielen.",
-        "security": "Er zijn nog geen Beveiliging-profielen."
+        "routing": "Er zijn nog geen routering-profielen.",
+        "optimizer": "Er zijn nog geen optimizer-profielen.",
+        "security": "Er zijn nog geen beveiliging-profielen."
       },
       "builtin": "Ingebouwd",
       "custom": "Aangepast",
@@ -3890,13 +3890,13 @@
     "form": {
       "backToProfiles": "Terug naar profielen",
       "newProfileTitle": {
-        "routing": "Maak een nieuw Routering-profiel aan",
-        "optimizer": "Maak een nieuw Optimizer-profiel aan",
-        "security": "Maak een nieuw Beveiliging-profiel aan"
+        "routing": "Maak een nieuw routering-profiel aan",
+        "optimizer": "Maak een nieuw optimizer-profiel aan",
+        "security": "Maak een nieuw beveiliging-profiel aan"
       },
       "editProfileTitle": "{{label}} bewerken",
       "builtinHint": "Ingebouwde profielen kunnen niet worden bewerkt. Kloon er een om het aan te passen.",
-      "assignHint": "Dit profiel kan aan elk aantal Routers worden toegewezen.",
+      "assignHint": "Dit profiel kan aan elk aantal routers worden toegewezen.",
       "noPermission": "U hebt geen toestemming om profielen te bekijken.",
       "label": "Label",
       "optimizers": "Optimizers",
@@ -3906,9 +3906,9 @@
       "cancel": "Annuleren",
       "copySuffix": "{{label}} kopie",
       "labelPlaceholders": {
-        "routing": "bijv. Mijn Gebalanceerde routering",
-        "optimizer": "bijv. Mijn Prompt Trimmer",
-        "security": "bijv. Mijn Strikte garanties"
+        "routing": "bijv. Mijn gebalanceerde routering",
+        "optimizer": "bijv. Mijn prompt trimmer",
+        "security": "bijv. Mijn strikte garanties"
       },
       "errors": {
         "notFound": "Profiel niet gevonden.",
@@ -4030,9 +4030,9 @@
     },
     "examples": {
       "title": "Codevoorbeelden",
-      "description": "Klaar-om-te-plakken code voor je programmeertaal. Endpoint en model zijn ingevuld; vervang de token door een token van je Router.",
+      "description": "Klaar-om-te-plakken code voor je programmeertaal. Endpoint en model zijn ingevuld; vervang de token door een token van je router.",
       "router": "Router",
-      "noRouter": "Geen Router geselecteerd",
+      "noRouter": "Geen router geselecteerd",
       "language": "Taal",
       "variant": "Type oproep",
       "variants": {
@@ -4041,7 +4041,7 @@
         "tools": "Tools"
       },
       "tokenLink": "Maak of bekijk de tokens van {{name}}",
-      "routersLink": "Kies een Router om een token aan te maken"
+      "routersLink": "Kies een router om een token aan te maken"
     }
   },
   "callConfig": {
@@ -4052,10 +4052,10 @@
     "fromProfile": "Van profiel",
     "mediumFromTokens": "Gemiddeld vanaf (invoertokens)",
     "highFromTokens": "Hoog vanaf (invoertokens)",
-    "thresholdsHint": "Onder Gemiddeld: laag. Vanaf Hoog: hoog. Bij uitvoertokens wint het hoogste niveau. Leeg = standaardwaarden (2000 en 16000).",
+    "thresholdsHint": "Onder gemiddeld: laag. Vanaf hoog: hoog. Bij uitvoertokens wint het hoogste niveau. Leeg = standaardwaarden (2000 en 16000).",
     "hardCapWarning": "Harde limiet: langere antwoorden worden afgekapt.",
     "invalidMax": "Max. uitvoer tokens moet een geheel getal zijn tussen {{min}} en {{max}}.",
-    "invalidThresholds": "De Gemiddeld-drempel moet lager zijn dan de Hoog-drempel.",
+    "invalidThresholds": "De gemiddeld-drempel moet lager zijn dan de hoog-drempel.",
     "tier": {
       "low": "Laag",
       "medium": "Gemiddeld",
@@ -4104,7 +4104,7 @@
       },
       "valuesCombined": "Gecombineerd uit beleid",
       "warning": {
-        "low_tier_high_effort": "Niveau Laag met Inspanning Hoog: toegepast, niet geblokkeerd. Controleer de voorstellen in de geavanceerde modus of de kolommen per niveau."
+        "low_tier_high_effort": "Niveau laag met inspanning hoog: toegepast, niet geblokkeerd. Controleer de voorstellen in de geavanceerde modus of de kolommen per niveau."
       },
       "attemptStatus": {
         "ok": "beantwoord",
@@ -4120,7 +4120,7 @@
     "editProfile": "Profiel bewerken",
     "error": {
       "invalid_max_output_tokens": "Max. uitvoer tokens moet een geheel getal zijn tussen {{min}} en {{max}}.",
-      "invalid_thresholds": "De Gemiddeld-drempel moet lager zijn dan de Hoog-drempel.",
+      "invalid_thresholds": "De gemiddeld-drempel moet lager zijn dan de hoog-drempel.",
       "duplicate_policy": "Elk beleid mag maar één keer voorkomen.",
       "policy_model_required": "Kies een model voor elk ingeschakeld modelgebaseerd beleid.",
       "invalid_policy_timeout": "De wachttijd moet tussen 500 en 60000 ms liggen.",
@@ -4148,7 +4148,7 @@
       "no_policy_enabled": "Geen beleid ingeschakeld: het verzoek wordt niet gewijzigd."
     },
     "evidence": "Om te zien dat het werkt, open de oproepen in Gebruik: de oproepdetails tonen het niveau, de bron (Router of profiel) en de instellingen die toegepast of overgeslagen zijn, en de trace-invoer \"router:call-config\" toont hoe het niveau is bepaald.",
-    "evidenceLink": "Open de oproepen van deze Router in Gebruik",
+    "evidenceLink": "Open de oproepen van deze router in Gebruik",
     "policies": {
       "title": "Beleid dat de complexiteit bepaalt",
       "intro": "De eerste weegt het zwaarst. Ingeschakelde beleidsregels draaien parallel.",
@@ -4166,7 +4166,7 @@
       "mode": "Geavanceerde modus: het model doet voorstellen voor de waarden",
       "modeHint": {
         "tier": "Uit: het model kiest alleen het niveau; de toegepaste instellingen zijn degene die hieronder zijn ingeschakeld.",
-        "values": "Aan: het model doet ook voorstellen voor Inspanning, Max. uitvoer tokens en Detailniveau, binnen het bereik van de waarden die u in de kolommen per niveau hebt ingevuld. De voorstellen worden, net als het niveau, per positie gecombineerd met die van het andere beleid."
+        "values": "Aan: het model doet ook voorstellen voor inspanning, max. uitvoer tokens en detailniveau, binnen het bereik van de waarden die u in de kolommen per niveau hebt ingevuld. De voorstellen worden, net als het niveau, per positie gecombineerd met die van het andere beleid."
       },
       "modeRange": "Max. uitvoer tokens tussen {{min}} en {{max}}.",
       "models": "Modellen (hoofd en reserves)",
@@ -4181,7 +4181,7 @@
     "valuesCombined": "waarden gecombineerd uit beleid",
     "apply": {
       "title": "Wat toepassen",
-      "intro": "Kies wat de Router bij elke aanroep instelt; de rest blijft ongewijzigd.",
+      "intro": "Kies wat de router bij elke aanroep instelt; de rest blijft ongewijzigd.",
       "setting": "Pas {{setting}} toe",
       "override": "Vervang de door de client verzonden waarde",
       "hint": {
@@ -4345,7 +4345,7 @@
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
-      "open": "Open Routing tab",
+      "open": "Open routing tab",
       "loadFailed": "Could not load the effect on routers."
     }
   },
@@ -4516,7 +4516,7 @@
     }
   },
   "mcpGateway": {
-    "title": "MCP Gateway",
+    "title": "MCP gateway",
     "tabs": {
       "gateways": "Server",
       "servers": "MCP-diensten"
@@ -4554,7 +4554,7 @@
       "connect": "Verbind een client"
     },
     "form": {
-      "back": "Terug naar MCP Gateway",
+      "back": "Terug naar MCP gateway",
       "titleNew": "Gateway toevoegen",
       "titleEdit": "Gateway: {{name}}",
       "subtitle": "Het eindpunt waarmee clients verbinding maken en de tools die het aanbiedt.",
@@ -4603,7 +4603,7 @@
       "notFound": "Secret niet gevonden."
     },
     "connect": {
-      "desc": "Richt de MCP-client op het endpoint en stuur het geheim in de Authorization-header. Probeer het eerst met de voorbeeldserver (zie de handleiding).",
+      "desc": "Richt de MCP-client op het endpoint en stuur het geheim in de authorization-header. Probeer het eerst met de voorbeeldserver (zie de handleiding).",
       "endpoint": "Endpoint",
       "config": "Clientconfiguratie",
       "configHint": "Voor clients die een externe server met headers accepteren (Cursor, Claude Desktop via mcp-remote, en anderen).",
