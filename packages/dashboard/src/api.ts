@@ -697,6 +697,8 @@ export interface TraceEntry {
   at?: number;
   /** Prompts and answers. Present only for routers that opted in. */
   content?: Record<string, unknown>;
+  /** Set on entries an orchestrator's candidate router published (ROUT-943). Absent = the router that was called. */
+  router?: { id: string; name: string };
 }
 
 export interface UsageRecord {

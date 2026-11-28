@@ -2614,6 +2614,7 @@ Every entry carries where it came from, so a consumer can group a request by pha
 | `panel` | Which side of the call the entry belongs to: `request`/`response` for the client's own call, `router-request`/`router-response` for the calls Routerly made on its behalf. This is what keeps router overhead out of the request's own cost |
 | `details` | Event-specific metadata (see below) |
 | `at` | Epoch milliseconds |
+| `router` | `{ id, name }` of the candidate router that published the entry (orchestrator candidates, ROUT-943/945). Absent on entries of the router that was called. The name is the one stored with the trace, so it stays after a rename or deletion. |
 | `content` | Prompts and answers. Present **only** where capture is on (`traceContent: true` on the router, orchestrator or passthrough; on a routing profile it covers the routing/judge calls only) **and** the caller holds `trace:read`; otherwise the field is absent from the buffer, from disk and from every response. Viewing it is audited (`trace:content-view`) |
 
 ### Captured text (debug capture)

@@ -1001,6 +1001,19 @@ describe('report trace-content', () => {
     expect(text).toContain('(unchanged)');
   });
 
+  it('names the candidate router of each step and compares fallbacks with the last plain snapshot (ROUT-945)', async () => {
+    mockApi.mockResolvedValue({ trace: [
+      { phase: 'request.preprocess', message: 'content:preprocessed', content: { messages: ['hi [EMAIL]'] } },
+      { phase: 'routing.execute', message: 'content:to-provider', router: { id: 'r-a', name: 'Primary' }, content: { messages: ['hi a@b.c'] } },
+      { phase: 'routing.execute', message: 'content:to-provider', router: { id: 'r-b', name: 'Fallback' }, content: { messages: ['hi [EMAIL]'] } },
+    ] });
+    const { out } = await run('trace-content', 'u-1');
+    const lines = stripAnsi(out.join('\n')).split('\n');
+    expect(lines.find(l => l.includes('router: Primary'))).toContain('(changed since previous step)');
+    // Fallback is compared with the plain snapshot, not with Primary: nothing changed.
+    expect(lines.find(l => l.includes('router: Fallback'))).toContain('(unchanged)');
+  });
+
   it('says so when no text is available (capture off or no permission)', async () => {
     mockApi.mockResolvedValue({ trace: [{ message: 'model:success' }] });
     const { out } = await run('trace-content', 'u-1');

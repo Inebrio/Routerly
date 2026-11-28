@@ -1665,6 +1665,33 @@ describe('TraceEntryRenderer — policy names (ROUT-918)', () => {
   });
 });
 
+describe('TraceEntryRenderer — router of a candidate entry (ROUT-945)', () => {
+  it('shows the candidate router name, never its id', () => {
+    render(
+      <TraceEntryRenderer entry={{
+        message: 'pii:scrubbed',
+        panel: 'request',
+        details: {},
+        router: { id: 'rtr_c0ffee', name: 'Candidate EU' },
+      }} />
+    );
+    expect(screen.getByText('Candidate EU')).toBeTruthy();
+    expect(screen.getByText(i18n.t('usage.record.fields.router'))).toBeTruthy();
+    expect(screen.queryByText(/rtr_c0ffee/)).toBeNull();
+  });
+
+  it('shows no router line for an entry without router', () => {
+    render(
+      <TraceEntryRenderer entry={{
+        message: 'pii:scrubbed',
+        panel: 'request',
+        details: {},
+      }} />
+    );
+    expect(screen.queryByText(i18n.t('usage.record.fields.router'))).toBeNull();
+  });
+});
+
 // One source of the names: rule types, sides and PII entities read the Security tab keys (ROUT-891).
 describe('TraceEntryRenderer — names of rules, sides and PII entities', () => {
   it('shows a model-backed rule as type · model, its sides once, and a single inject pill', () => {

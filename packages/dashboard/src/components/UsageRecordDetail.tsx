@@ -29,7 +29,7 @@ export function UsageRecordDetail({ record, routers }: { record: UsageRecord; ro
   // A provider that reported no counts is unknown, not 0 (ROUT-663).
   const tokenValue = (n: number) => record.tokensUnknown ? t('usage.record.sections.tokensUnknown') : n.toLocaleString();
   return (
-    <div style={{ display: 'grid', gap: 16, maxWidth: 900 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16, maxWidth: 900, overflowWrap: 'anywhere' }}>
 
       {/* Summary: what the whole request did, in one card */}
       <TraceSummary trace={record.trace} />
@@ -39,7 +39,7 @@ export function UsageRecordDetail({ record, routers }: { record: UsageRecord; ro
         <h3 style={{ margin: '0 0 20px', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
           {t('usage.record.sections.identity')}
         </h3>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(260px, 100%), 1fr))', gap: 20 }}>
           <Field label={t('usage.record.fields.recordId')} value={record.id} mono />
           <Field label={t('usage.record.fields.router')} value={router ? router.name : <span className="mono" style={{ fontSize: '0.82rem' }}>{record.routerId}</span>} />
           {/* Which of the router's tokens the call came in on. Older records carry none. */}
@@ -76,7 +76,7 @@ export function UsageRecordDetail({ record, routers }: { record: UsageRecord; ro
         <h3 style={{ margin: '0 0 20px', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
           {t('usage.record.sections.tokensAndCost')}
         </h3>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 20 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(160px, 100%), 1fr))', gap: 20 }}>
           <Field label={t('usage.record.fields.inputTokens')} value={tokenValue(record.inputTokens)} />
           <Field label={t('usage.record.fields.outputTokens')} value={tokenValue(record.outputTokens)} />
           <Field label={t('usage.record.fields.totalTokens')} value={tokenValue(totalTokens)} />
@@ -91,7 +91,7 @@ export function UsageRecordDetail({ record, routers }: { record: UsageRecord; ro
         <h3 style={{ margin: '0 0 20px', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
           {t('usage.record.sections.performanceAndOutcome')}
         </h3>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 20 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(200px, 100%), 1fr))', gap: 20 }}>
           <Field label={t('usage.record.fields.latency')} value={`${record.latencyMs} ms`} />
           <Field label={t('usage.record.fields.ttft')} value={record.ttftMs != null ? `${record.ttftMs} ms` : '—'} />
           <Field label={t('usage.record.fields.tokensPerSec')} value={record.tokensUnknown ? t('usage.record.sections.tokensUnknown') : record.tokensPerSec != null ? `${record.tokensPerSec} tok/s` : '—'} />
@@ -159,7 +159,7 @@ export function UsageRecordDetail({ record, routers }: { record: UsageRecord; ro
           <h3 style={{ margin: '0 0 20px', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
             {t('usage.record.sections.compactor')}
           </h3>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 20 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(200px, 100%), 1fr))', gap: 20 }}>
             <Field label={t('usage.record.compactor.outcome')} value={record.compactor.outcome} />
             <Field label={t('usage.record.compactor.model')} value={record.compactor.modelId} mono />
             <Field label={t('usage.record.compactor.window')} value={record.compactor.contextWindow.toLocaleString()} />

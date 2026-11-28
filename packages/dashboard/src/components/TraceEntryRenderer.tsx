@@ -89,7 +89,7 @@ function ScoreBar({ value }: { value: number | null | undefined }) {
   const pct = Math.floor(validValue * 100);
   const color = validValue >= 0.7 ? '#4ade80' : validValue >= 0.4 ? '#facc15' : '#f87171';
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
       <div style={{ width: 60, height: 5, background: 'var(--border)', borderRadius: 3, overflow: 'hidden' }}>
         <div style={{ width: `${pct}%`, height: '100%', background: color, borderRadius: 3 }} />
       </div>
@@ -325,8 +325,9 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const rawDetails = hasDetails ? <DetailFacts data={e.details} /> : null;
 
   return (
-    <div style={{ marginBottom: 8 }}>
-
+    // overflowWrap is inherited: long unbroken values (ids, JSON, names) wrap at any width.
+    <div style={{ marginBottom: 8, overflowWrap: 'anywhere' }}>
+      {e.router?.name && <div style={{ marginBottom: 3 }}><Facts items={[[t('usage.record.fields.router'), e.router.name]]} /></div>}
       {!isSelfTitled && (
         <div style={{ fontSize: '0.75rem', color: labelColor, marginBottom: 3, fontWeight: 700, letterSpacing: '0.04em' }}>
           {e.message}
@@ -423,7 +424,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
 
       ) : isCacheHit ? (
         <div style={{ background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.35)', borderRadius: 'var(--radius-sm)', padding: '8px 12px', display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#10b981', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t('common.trace.cacheHit')}</span>
             {e.details?.ttlExtended && (
               <span style={{ fontSize: '0.65rem', fontWeight: 600, color: '#6ee7b7', background: 'rgba(16,185,129,0.15)', padding: '1px 6px', borderRadius: 99 }}>{t('common.trace.ttlExtended')}</span>
@@ -448,7 +449,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
         </div>
 
       ) : isCacheMiss ? (
-        <div style={{ background: 'rgba(245,158,11,0.07)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 'var(--radius-sm)', padding: '8px 12px', display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ background: 'rgba(245,158,11,0.07)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 'var(--radius-sm)', padding: '8px 12px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
           <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#f59e0b', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t('common.trace.cacheMiss')}</span>
           {e.details?.embeddingModel && (
             <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>{e.details.embeddingModel}</span>
@@ -468,7 +469,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
                     <div style={{ fontSize: '0.85rem', color: '#f87171', fontWeight: 600, marginBottom: exc.violated?.length ? 4 : 0 }}>{exc.model}</div>
                     {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
                     {(exc.violated ?? []).map((v: any, j: number) => (
-                      <div key={j} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                      <div key={j} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                         <span style={{ color: '#fca5a5', fontWeight: 600 }}>{v.metric}</span>
                         <span>{v.window}</span>
                         {v.group && <span>{t('spendGroups.list.columns.name')}: {v.group}</span>}
@@ -513,9 +514,9 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                 {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
                 {e.details.final.map((f: any) => (
-                  <div key={f.rank} style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--bg-surface)', border: f.rank === 1 ? '1px solid rgba(52,211,153,0.35)' : '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '4px 10px' }}>
+                  <div key={f.rank} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, background: 'var(--bg-surface)', border: f.rank === 1 ? '1px solid rgba(52,211,153,0.35)' : '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '4px 10px' }}>
                     <span style={{ fontSize: '0.8rem', color: f.rank === 1 ? '#34d399' : 'var(--text-muted)', fontWeight: f.rank === 1 ? 700 : 400, minWidth: 16 }}>#{f.rank}</span>
-                    <span style={{ fontSize: '0.85rem', color: 'var(--text-primary)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.model}</span>
+                    <span style={{ fontSize: '0.85rem', color: 'var(--text-primary)', flex: '1 1 12ch', minWidth: 0 }}>{f.model}</span>
                     <ScoreBar value={f.score ?? f.weight} />
                   </div>
                 ))}
@@ -547,14 +548,14 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
               {e.details.policies.map((p: any, i: number) => (
                 <div key={i} style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: p.scores?.length > 1 ? 4 : 0 }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', marginBottom: p.scores?.length > 1 ? 4 : 0 }}>
                     <span style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                       {policyLabel(t, p.type)}
                     </span>
                     <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('common.trace.weight', { value: p.weight?.toFixed(2) })}</span>
                   </div>
                   {p.winner && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: p.scores?.length > 1 ? 4 : 0 }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: p.scores?.length > 1 ? 4 : 0 }}>
                     <span style={{ fontSize: '0.85rem', color: '#fbbf24', fontWeight: 600 }}>★ {p.winner.model}</span>
                     <ScoreBar value={p.winner.point ?? p.winner.score} />
                   </div>
@@ -565,8 +566,8 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 3, marginTop: 4 }}>
                       {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
                       {p.scores.map((s: any, j: number) => (
-                        <div key={j} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.model}</span>
+                        <div key={j} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+                          <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', flex: '1 1 12ch', minWidth: 0 }}>{s.model}</span>
                           <ScoreBar value={s.point ?? s.score} />
                         </div>
                       ))}
@@ -641,7 +642,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
                 border: isInjection ? '1px solid rgba(239,68,68,0.25)' : undefined,
                 borderRadius: isInjection ? 'var(--radius-sm)' : undefined,
               }}>
-                <span style={{ fontSize: '0.82rem', color: isInjection ? '#fca5a5' : 'var(--text-primary)', fontWeight: isInjection ? 700 : 400, flex: 1, minWidth: 0 }}>
+                <span style={{ fontSize: '0.82rem', color: isInjection ? '#fca5a5' : 'var(--text-primary)', fontWeight: isInjection ? 700 : 400, flex: '1 1 12ch', minWidth: 0 }}>
                   {isInjection ? t('common.trace.promptInjection') : ruleHeading(t, String(r.rule))}
                 </span>
                 {side && <Pill text={side} color="#94a3b8" />}
@@ -846,7 +847,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           {e.details?.ms != null && <Facts items={[[t('common.trace.took'), t('common.trace.ms', { value: String(e.details.ms) })]]} />}
           {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
           {Array.isArray(e.details?.violated) && (e.details.violated as any[]).map((v: any, i: number) => (
-            <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+            <div key={i} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
               <span style={{ color: '#fca5a5', fontWeight: 600 }}>{String(v.metric)}</span>
               <span>{String(v.window)}</span>
               <span style={{ marginLeft: 'auto', color: '#f87171', fontVariantNumeric: 'tabular-nums' }}>{String(v.current)} / {String(v.limit)}</span>
@@ -1010,8 +1011,8 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
           {(e.details.routing as any[]).map((r: any, i: number) => (
             <div key={i} data-testid="policy-result-row" style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.model}</span>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+                <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', flex: '1 1 12ch', minWidth: 0 }}>{r.model}</span>
                 {r.priceUnknown === true && <Pill text={t('common.trace.policyDetail.priceUnknown')} color="#94a3b8" />}
                 <ScoreBar value={r.point} />
               </div>
@@ -1023,8 +1024,8 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>{t('common.trace.policyDetail.unscored')}</span>
               {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
               {(e.details.unscored as any[]).map((u: any, i: number) => (
-                <div key={i} style={{ display: 'flex', gap: 8, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                  <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.model}</span>
+                <div key={i} style={{ display: 'flex', flexWrap: 'wrap', gap: 8, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                  <span style={{ flex: '1 1 12ch', minWidth: 0 }}>{u.model}</span>
                   <span>{t(`common.trace.policyDetail.reason.${String(u.reason)}`, { defaultValue: String(u.reason) })}</span>
                 </div>
               ))}
