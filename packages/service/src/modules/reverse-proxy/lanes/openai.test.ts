@@ -791,6 +791,27 @@ describe('openai:upstream', () => {
     expect(ctx.result).toBeUndefined()
   })
 
+  it('non-stream failure never logs the provider key echoed in the error (UAT-04-30)', async () => {
+    const keyed = { ...model, apiKey: 'invalid-key' }
+    const sdkErr = Object.assign(new Error('401 Incorrect API key provided: invalid-key'), {
+      status: 401, error: { message: 'Incorrect API key provided: invalid-key', type: 'invalid_request_error' },
+    })
+    mockLlmChat.mockRejectedValueOnce(sdkErr)
+    const log = makeLog()
+    const ctx = {
+      protocol: 'openai', stream: false,
+      attempt: { model: keyed, candidate },
+      request: { model: 'model-a', messages: [] }, log,
+      router: { id: 'p1' }, traceId: 't1',
+    } as unknown as ProxyContext
+    await openaiUpstream.run(ctx)
+    const logged = vi.mocked(log.warn).mock.calls[0]![0] as { err: Error & { error: unknown } }
+    const dump = JSON.stringify({ ...logged.err, message: logged.err.message, stack: logged.err.stack })
+    expect(dump).not.toContain('invalid-key')
+    expect(logged.err.message).toBe('401 Incorrect API key provided: [redacted]')
+    expect(JSON.stringify(ctx.attemptResponse)).not.toContain('invalid-key')
+  })
+
   it('non-stream failure with BudgetExceededError does not warn and leaves ctx.result unset', async () => {
     mockLlmChat.mockRejectedValueOnce(new BudgetExceededError('model-a'))
     const log = makeLog()
@@ -981,7 +1002,7 @@ describe('openai:attempt', () => {
     const reg = new ProcessorRegistry<ProxyContext>()
     reg.contribute({
       id: 'openai:upstream', phase: 'upstream.execute',
-      run(ctx: ProxyContext) { ctx.attemptResponse = { status: 429, body: { error: { message: 'anthropic-web: HTTP 429 Too Many Requests' } } } },
+      run(ctx: ProxyContext) { ctx.attemptResponse = { status: 429, headers: { 'Retry-After': '7', 'x-other': 'no' }, body: { error: { message: 'anthropic-web: HTTP 429 Too Many Requests' } } } },
     })
     setProxyPipeline(reg)
     const ctx = {
@@ -991,7 +1012,27 @@ describe('openai:attempt', () => {
       candidates: [{ model: 'model-a', weight: 1 }],
     } as unknown as ProxyContext
     await openaiAttempt.run(ctx)
-    expect(ctx.result).toMatchObject({ kind: 'block', status: 429, body: { error: { message: 'anthropic-web: HTTP 429 Too Many Requests' } } })
+    expect(ctx.result).toMatchObject({ kind: 'block', status: 429, headers: { 'retry-after': '7' }, body: { error: { message: 'anthropic-web: HTTP 429 Too Many Requests' } } })
+  })
+
+  it('all candidates exhausted with a provider 500: 503 whose message carries the provider status and text (ROUT-662)', async () => {
+    await seedModels([
+      { id: 'model-a', name: 'model-a', provider: 'azure-openai', endpoint: 'e', cost: { inputPerMillion: 0, outputPerMillion: 0 } },
+    ] as ModelConfig[])
+    const reg = new ProcessorRegistry<ProxyContext>()
+    reg.contribute({
+      id: 'openai:upstream', phase: 'upstream.execute',
+      run(ctx: ProxyContext) { ctx.attemptResponse = { status: 500, body: { error: { message: 'The server had an error (provider-mock).' } } } },
+    })
+    setProxyPipeline(reg)
+    const ctx = {
+      protocol: 'openai', stream: false, log: makeLog(),
+      router: { id: 'p1' }, traceId: 't1',
+      request: { model: 'm', messages: [] },
+      candidates: [{ model: 'model-a', weight: 1 }],
+    } as unknown as ProxyContext
+    await openaiAttempt.run(ctx)
+    expect(ctx.result).toMatchObject({ kind: 'block', status: 503, body: { error: { message: 'All candidate models failed or are budget-exhausted. Last failure: 500 The server had an error (provider-mock).' } } })
   })
 
   it('all candidates exhausted, non-streaming: returns a 503 block and emits routing.no_candidates', async () => {

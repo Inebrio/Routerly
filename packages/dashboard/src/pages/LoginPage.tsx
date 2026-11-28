@@ -2,11 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
-import { checkSetupStatus, verify2fa } from '../api';
+import { checkSetupStatus, verify2fa, getSsoStatus, ssoExchange } from '../api';
 import { Logo } from '../components/Logo';
 
 export function LoginPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { login, loginDirect, user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -16,17 +16,42 @@ export function LoginPage() {
   })();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState(() => {
+    try {
+      const notice = sessionStorage.getItem('lr_login_notice');
+      if (notice) sessionStorage.removeItem('lr_login_notice');
+      const sso = sessionStorage.getItem('lr_sso_notice');
+      if (sso) sessionStorage.removeItem('lr_sso_notice');
+      return notice ?? (sso ? t(`login.sso.errors.${sso}`) : '');
+    } catch { return ''; }
+  });
   const [loading, setLoading] = useState(false);
   const [checkingSetup, setCheckingSetup] = useState(true);
+  const [ssoEnabled, setSsoEnabled] = useState(false);
 
   // 2FA step state
   const [totpUserId, setTotpUserId] = useState<string | null>(null);
   const [totpCode, setTotpCode] = useState('');
   const [useBackupCode, setUseBackupCode] = useState(false);
 
+  /** Known reasons are translated; anything else shows the service's own message after the generic title. */
+  const ssoMessage = (code: string, detail: string | null) =>
+    i18n.exists(`login.sso.errors.${code}`) ? t(`login.sso.errors.${code}`) : detail ? `${t('login.sso.failed')}: ${detail}` : t('login.sso.failed');
+
   useEffect(() => {
     if (user) { navigate(redirectTo, { replace: true }); return; }
+    // Back from the identity provider: the service put a one-time ticket (or the reason it refused) on the address.
+    const q = new URLSearchParams(location.search);
+    const ticket = q.get('sso_ticket');
+    if (q.get('sso_error')) setError(ssoMessage(q.get('sso_error')!, q.get('sso_message')));
+    if (ticket) {
+      ssoExchange(ticket)
+        .then(r => { loginDirect(r.token, r.user, r.refreshToken); navigate(redirectTo, { replace: true }); })
+        .catch(err => { setError(err instanceof Error ? err.message : t('login.sso.failed')); })
+        .finally(() => setCheckingSetup(false));
+      return;
+    }
+    getSsoStatus().then(s => setSsoEnabled(s.enabled)).catch(() => { /* no SSO button */ });
     checkSetupStatus()
       .then(({ needsSetup }) => {
         if (needsSetup) navigate('/dashboard/setup', { replace: true });
@@ -166,6 +191,18 @@ export function LoginPage() {
           >
             {loading ? <span className="spinner" /> : t('login.signIn')}
           </button>
+          {ssoEnabled && (
+            <>
+              <div className="login-divider" role="separator">{t('login.sso.or')}</div>
+              <a
+                className="btn btn-secondary"
+                style={{ width: '100%', justifyContent: 'center' }}
+                href={`/api/auth/sso/start?return=${encodeURIComponent(`/dashboard/login?to=${encodeURIComponent(redirectTo)}`)}`}
+              >
+                {t('login.sso.button')}
+              </a>
+            </>
+          )}
         </form>
       </div>
     </div>

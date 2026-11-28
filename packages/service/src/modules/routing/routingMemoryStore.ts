@@ -13,8 +13,6 @@ const MAX_AGE_MS = 60 * 60 * 1_000; // 1 hour
 const MAX_ENTRIES_PER_CONV = 50;
 
 const store = new Map<string, RoutingMemoryEntry[]>();
-// ponytail: in-memory counter, resets on restart; persist only if round-robin fairness across restarts is ever required
-const cursors = new Map<string, number>();
 
 function cleanup(): void {
   const cutoff = Date.now() - MAX_AGE_MS;
@@ -39,10 +37,38 @@ export function getRoutingHistory(routerId: string, conversationId: string, coun
   return (store.get(key) ?? []).slice(-count);
 }
 
-export function nextCursor(key: string, modulo: number): number {
-  if (modulo <= 0) return 0;
-  const current = cursors.get(key) ?? 0;
-  const next = (current + 1) % modulo;
-  cursors.set(key, next);
-  return current;
+// ── Tool-loop pinning (keepModelInToolLoop) ─────────────────────────────────
+// A tool loop re-sends the same conversation up to the user turn plus assistant tool calls and
+// tool results. The turn is identified by a hash of the messages up to the last user message,
+// so clients that send no conversation id (Open WebUI) are covered too.
+import { createHash } from 'node:crypto';
+import type { ChatCompletionRequest } from '@routerly/shared';
+
+const loopStore = new Map<string, RoutingMemoryEntry>();
+
+/** True when the last message is a tool result, i.e. the client is continuing a tool-call loop. */
+export function isToolLoopContinuation(request: ChatCompletionRequest): boolean {
+  return request.messages?.[request.messages.length - 1]?.role === 'tool';
+}
+
+function loopKey(routerId: string, tokenId: string | undefined, request: ChatCompletionRequest): string | undefined {
+  const msgs = request.messages ?? [];
+  const lastUser = msgs.map(m => m.role).lastIndexOf('user');
+  if (lastUser < 0) return undefined;
+  const h = createHash('sha1').update(JSON.stringify(msgs.slice(0, lastUser + 1))).digest('hex');
+  return `${routerId}:${tokenId ?? '-'}:${h}`;
+}
+
+export function rememberToolLoopModel(routerId: string, tokenId: string | undefined, request: ChatCompletionRequest, model: string): void {
+  const key = loopKey(routerId, tokenId, request);
+  if (!key) return;
+  const cutoff = Date.now() - MAX_AGE_MS;
+  for (const [k, e] of loopStore) if (e.ts < cutoff) loopStore.delete(k);
+  loopStore.set(key, { model, ts: Date.now() });
+}
+
+export function recallToolLoopModel(routerId: string, tokenId: string | undefined, request: ChatCompletionRequest): string | undefined {
+  const key = loopKey(routerId, tokenId, request);
+  const e = key ? loopStore.get(key) : undefined;
+  return e && e.ts >= Date.now() - MAX_AGE_MS ? e.model : undefined;
 }

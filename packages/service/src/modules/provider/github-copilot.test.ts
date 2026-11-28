@@ -5,14 +5,16 @@ import {
   clearCopilotSessions,
   startCopilotDeviceFlow,
   pollCopilotDeviceFlow,
-  listCopilotModels,
   COPILOT_REAUTH_MESSAGE,
+  GithubCopilotAdapter,
 } from './github-copilot.js';
 import { getProviderAdapter } from './registry.js';
 import { loadCredentialKey, encryptCredential } from '../../lib/crypto-cred.js';
 import { getOrCreateSecret } from '../config/loader.js';
+import { classifyUpstreamError } from '../resilience/classifier.js';
+import { upstreamResponseFromError } from '../reverse-proxy/execute.js';
 
-vi.mock('../config/loader.js', () => ({ readConfig: vi.fn(), writeConfig: vi.fn(), getOrCreateSecret: vi.fn() }));
+vi.mock('../config/loader.js', async (orig) => ({ ...(await orig<typeof import('../config/loader.js')>()), readConfig: vi.fn(), writeConfig: vi.fn(), getOrCreateSecret: vi.fn() }));
 
 const GH_TOKEN = 'gho_secretgithubtoken';
 let conn: ProviderConnection;
@@ -91,11 +93,96 @@ describe('device flow', () => {
   });
 });
 
-describe('listCopilotModels', () => {
-  it('reads the account model ids from the API host', async () => {
-    fetchMock.mockResolvedValueOnce(exchange('cop1', 1800)).mockResolvedValueOnce(json({ data: [{ id: 'gpt-4.1' }, { id: 'claude-sonnet-4' }] }));
-    expect(await listCopilotModels(conn)).toEqual(['gpt-4.1', 'claude-sonnet-4']);
-    expect(fetchMock.mock.calls[1]![0]).toBe('https://api.business.githubcopilot.com/models');
+describe('failures and cache (ROUT-655)', () => {
+  it('merges concurrent exchanges and forgets a failed one', async () => {
+    fetchMock.mockResolvedValueOnce(json({}, 500)).mockResolvedValueOnce(exchange('cop1', 1800));
+    const both = await Promise.allSettled([resolveGithubCopilotCredential(conn), resolveGithubCopilotCredential(conn)]);
+    expect(both.map((r) => r.status)).toEqual(['rejected', 'rejected']);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect((await resolveGithubCopilotCredential(conn)).token).toBe('cop1');
+  });
+
+  it('never reuses the token of a previous authorization', async () => {
+    fetchMock.mockResolvedValueOnce(exchange('cop1', 1800)).mockResolvedValueOnce(exchange('cop2', 1800));
+    await resolveGithubCopilotCredential(conn);
+    const again = { ...conn, credentials: { oauthEnc: encryptCredential('gho_new') } } as ProviderConnection;
+    expect((await resolveGithubCopilotCredential(again)).token).toBe('cop2');
+  });
+
+  it('keeps a token without expires_at for 25 minutes, minus the refresh window', async () => {
+    vi.useFakeTimers();
+    fetchMock.mockImplementation(async () => json({ token: 'cop' }));
+    await resolveGithubCopilotCredential(conn);
+    vi.advanceTimersByTime(19 * 60_000);
+    await resolveGithubCopilotCredential(conn);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(2 * 60_000);
+    await resolveGithubCopilotCredential(conn);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('fails without calling GitHub when the connection has no authorization', async () => {
+    await expect(resolveGithubCopilotCredential({ ...conn, credentials: {} } as ProviderConnection))
+      .rejects.toMatchObject({ status: 401, message: expect.stringContaining('authorize it first') });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('shapes a rate limit like an SDK error so the classifier reads retry-after', async () => {
+    fetchMock.mockResolvedValue(new Response('{}', { status: 429, headers: { 'retry-after': '30' } }));
+    const err = await resolveGithubCopilotCredential(conn).catch((e: unknown) => e);
+    expect(classifyUpstreamError(err, upstreamResponseFromError(err))).toEqual({ category: 'rate-limit', retryAfterMs: 30_000 });
+  });
+
+  it('classifies a network failure as a timeout', async () => {
+    fetchMock.mockRejectedValue(new Error('ECONNREFUSED'));
+    const err = await resolveGithubCopilotCredential(conn).catch((e: unknown) => e);
+    expect(classifyUpstreamError(err, upstreamResponseFromError(err)).category).toBe('timeout');
+  });
+
+  it('throws the credential error from the adapter call', async () => {
+    const model = { id: 'm', provider: 'github-copilot', credentialError: new Error('nope') } as never;
+    await expect(new GithubCopilotAdapter().chatCompletion({ model: 'm', messages: [] }, model)).rejects.toThrow('nope');
+  });
+});
+
+describe('upstream headers and 401 (ROUT-655)', () => {
+  const model = { id: 'c/gpt-4.1', upstreamModelId: 'gpt-4.1', provider: 'github-copilot', apiKey: 'cop1', endpoint: 'http://mock' } as never;
+  const answer = () => new Response(JSON.stringify({ id: 'x', choices: [] }), { headers: { 'content-type': 'application/json' } });
+  /** The SDK takes its fetch from the client options; capture what goes on the wire. */
+  async function sent(messages: unknown[], status = 200) {
+    const adapter = new GithubCopilotAdapter();
+    const seen: Headers[] = [];
+    const wire = async (_url: unknown, init: { headers: Record<string, string> }) => {
+      seen.push(new Headers(init.headers));
+      return status === 200 ? answer() : new Response('{}', { status, headers: { 'content-type': 'application/json' } });
+    };
+    const original = (adapter as never as { getClient: (m: never) => { fetch: unknown } }).getClient.bind(adapter);
+    vi.spyOn(adapter as never as { getClient: (m: never) => unknown }, 'getClient').mockImplementation((m: never) => {
+      const client = original(m);
+      client.fetch = wire;
+      return client;
+    });
+    await adapter.chatCompletion({ model: 'm', messages } as never, model).catch(() => {});
+    return seen[0]!;
+  }
+
+  it('marks a user turn, an agent turn and a vision request', async () => {
+    const user = await sent([{ role: 'user', content: [{ type: 'image_url', image_url: { url: 'data:' } }] }]);
+    expect(user.get('x-initiator')).toBe('user');
+    expect(user.get('copilot-vision-request')).toBe('true');
+    expect(user.get('editor-version')).toBeTruthy();
+    expect(user.get('openai-intent')).toBe('conversation-panel');
+    const agent = await sent([{ role: 'user', content: 'a' }, { role: 'tool', content: 'b', tool_call_id: 't' }]);
+    expect(agent.get('x-initiator')).toBe('agent');
+    expect(agent.get('copilot-vision-request')).toBeNull();
+  });
+
+  it('forgets the cached Copilot token on a 401', async () => {
+    fetchMock.mockImplementation(async () => exchange('cop1', 1800));
+    await resolveGithubCopilotCredential(conn);
+    await sent([{ role: 'user', content: 'a' }], 401);
+    await resolveGithubCopilotCredential(conn);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });
 

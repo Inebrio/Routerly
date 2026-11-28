@@ -2,9 +2,10 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SearchableSelect } from './SearchableSelect';
 import { ConfirmDialog } from './ConfirmDialog';
+import { ReadOnlyContext } from './readOnlyContext';
 
 /** Shown while the profile/custom choice differs from what is stored. */
-export function PendingProfileNotice({ profileLabel, onDiscard }: { profileLabel: string | null; onDiscard: () => void }) {
+export function PendingProfileNotice({ profileLabel, none = false, onDiscard }: { profileLabel: string | null; none?: boolean; onDiscard: () => void }) {
   const { t } = useTranslation();
   return (
     <div
@@ -16,7 +17,9 @@ export function PendingProfileNotice({ profileLabel, onDiscard }: { profileLabel
       }}
     >
       <span style={{ flex: 1, minWidth: 200 }}>
-        {profileLabel === null
+        {none
+          ? t('routers.profileDraft.pendingNone')
+          : profileLabel === null
           ? t('routers.profileDraft.pendingCustom')
           : t('routers.profileDraft.pendingProfile', { label: profileLabel })}
       </span>
@@ -88,7 +91,7 @@ export function ReadOnlyFieldset({ readOnly, children }: { readOnly: boolean; ch
       style={{ border: 0, padding: 0, margin: 0, minWidth: 0, ...(readOnly ? { pointerEvents: 'none' } : {}) }}
       {...(readOnly ? ({ inert: '' } as object) : {})}
     >
-      {children}
+      <ReadOnlyContext.Provider value={readOnly}>{children}</ReadOnlyContext.Provider>
     </fieldset>
   );
 }

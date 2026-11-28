@@ -377,6 +377,9 @@ input, select, textarea { font-family: inherit; }
 }
 @media (max-width: 768px) {
   .overview-split { grid-template-columns: minmax(0, 1fr); }
+  /* Calls by model: all four columns visible on a phone, tighter cell padding. */
+  .overview-split table.table-compact thead th,
+  .overview-split table.table-compact tbody td { padding-inline: 4px; }
 }
 
 .page-header {
@@ -400,6 +403,48 @@ input, select, textarea { font-family: inherit; }
   padding: 0 32px 40px;
   flex: 1;
 }
+
+/* Vertical rhythm, readable control width (ROUT-879; same names as ROUT-873). */
+:root { --field-max: 480px; --on-accent: #fff; }
+.stack { display: flex; flex-direction: column; gap: 24px; }
+.field-max { max-width: var(--field-max); }
+@media (max-width: 480px) { .field-max { max-width: 100%; } }
+
+/* Fields of one security rule: the gap spaces them, not the form-group margin. */
+.rule-fields { display: flex; flex-direction: column; gap: 10px; padding-top: 10px; }
+.rule-fields .form-group { margin-bottom: 0; }
+
+/* Checkbox shared control (rows, sets of 2-3 options). */
+.checkbox { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.875rem; color: var(--text-primary); }
+.checkbox.is-disabled { opacity: 0.6; cursor: default; }
+.checkbox input { width: 16px; height: 16px; margin: 0; accent-color: var(--primary); cursor: inherit; }
+.checkbox input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.checkbox-group { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.checkbox-group legend { font-size: 0.8rem; font-weight: 500; color: var(--text-secondary); padding: 0; margin-bottom: 6px; }
+
+/* Aligned rows with column headers; cards on a phone. */
+.row-grid { display: grid; gap: 8px 12px; align-items: center; grid-template-columns: var(--row-grid-cols); }
+.row-grid + .row-grid { margin-top: 8px; }
+.row-grid-head { font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); }
+.row-grid-cell-label { display: none; }
+.row-grid-na { color: var(--text-muted); }
+@media (max-width: 768px) {
+  .row-grid, .row-grid-head { display: block; }
+  .row-grid-head { display: none; }
+  .row-grid { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 8px; }
+  .row-grid > * { margin-bottom: 8px; }
+  .row-grid-cell-label { display: block; font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 2px; }
+}
+
+/* Compact input of a toolbar. */
+.form-input--compact { width: 180px; padding: 5px 10px; font-size: 0.82rem; }
+
+/* Playground parameter bar: shared controls at the size of the bar. */
+.playground-params .checkbox, .playground-params .toggle { font-size: 0.75rem; color: var(--text-muted); }
+
+/* Playground chat bubbles and attached images. */
+.chat-bubble { max-width: 85%; }
+.chat-image { max-width: 200px; border-radius: 8px; }
 
 /* ─── Cards ──────────────────────────────────────────────────────────────── */
 .card {
@@ -509,9 +554,12 @@ thead th {
 
 /* Dense tables with many columns (Models Health) must fit a 1280px viewport without clipping. */
 table.table-compact thead th,
-table.table-compact tbody td { padding-inline: 8px; }
+table.table-compact tbody td { padding-inline: 6px; }
 table.table-compact thead th { white-space: normal; }
 table.table-compact .mono { overflow-wrap: anywhere; }
+/* Status badges of a dense row wrap inside their cell instead of widening the table (ROUT-471). */
+.badge-stack { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.badge-note { font-size: 0.7rem; color: var(--text-muted); }
 
 tbody tr {
   border-top: 1px solid var(--border);
@@ -519,6 +567,7 @@ tbody tr {
 }
 
 tbody tr:hover { background: var(--bg-elevated); }
+tbody tr[tabindex]:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
 
 tbody td {
   padding: 12px 16px;
@@ -554,12 +603,19 @@ td .badge {
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.03em;
+  /* A badge is one word or two: it never breaks, even inside a cell with overflow-wrap: anywhere (ROUT-829). */
+  white-space: nowrap;
+  /* default look for providers without their own .badge-<id> rule (ROUT-244): always a pill */
+  background: rgba(148,163,184,0.12);
+  color: var(--text-secondary);
+  border: 1px solid rgba(148,163,184,0.28);
 }
 
 .badge-openai   { background: rgba(16,185,129,0.08); color: #059669; border: 1px solid rgba(16,185,129,0.2); }
 .badge-anthropic{ background: rgba(239,68,68,0.08); color: #DC2626; border: 1px solid rgba(239,68,68,0.2); }
 .badge-gemini   { background: rgba(66,133,244,0.15); color: #4285f4; border: 1px solid rgba(66,133,244,0.2); }
 .badge-ollama   { background: rgba(139,92,246,0.08); color: #7C3AED; border: 1px solid rgba(139,92,246,0.2); }
+.badge-omniroute { background: rgba(216,69,90,0.08); color: #C93D4E; border: 1px solid rgba(216,69,90,0.22); }
 .badge-custom   { background: rgba(167,139,250,0.12); color: #a78bfa; border: 1px solid rgba(167,139,250,0.2); }
 .badge-success  { background: rgba(16,185,129,0.08); color: #059669; border: 1px solid rgba(16,185,129,0.15); }
 .badge-error    { background: rgba(239,68,68,0.08); color: #DC2626; border: 1px solid rgba(239,68,68,0.15); }
@@ -618,14 +674,26 @@ td .badge {
 }
 .btn-icon:hover { background: var(--bg-elevated); color: var(--text-secondary); }
 .btn-icon.danger:hover { color: var(--danger); background: rgba(239,68,68,0.1); }
+/* Unavailable action: faint, no hover, so it never looks pressable (the same in both themes). */
+:root .btn-icon:disabled, :root .btn-icon:disabled:hover { opacity: 0.35; cursor: not-allowed; background: none; color: var(--text-muted); }
 
 /* ─── Toolbar ────────────────────────────────────────────────────────────── */
 .toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 16px;
   gap: 12px;
+}
+
+/* Filters and actions of a toolbar wrap instead of pushing the page wider than the viewport. */
+.toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
 }
 
 .toolbar-title {
@@ -690,6 +758,13 @@ td .badge {
   margin-bottom: 6px;
 }
 
+.form-hint {
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  margin: 10px 0 0;
+}
+
 .form-input {
   width: 100%;
   background: var(--bg-surface);
@@ -702,7 +777,8 @@ td .badge {
   outline: none;
 }
 
-.form-input:disabled {
+
+.form-input:disabled, .form-input.disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
@@ -717,6 +793,7 @@ td .badge {
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
+@media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
 
 /* ─── Token Box ──────────────────────────────────────────────────────────── */
 .token-box {
@@ -738,7 +815,15 @@ td .badge {
   color: var(--text-muted);
 }
 .empty-state svg { margin-bottom: 16px; opacity: 0.4; }
+.empty-state .btn svg { margin-bottom: 0; opacity: 1; }
 .empty-state p { font-size: 0.9rem; }
+.empty-state-title { font-size: 1rem; font-weight: 600; color: var(--text-primary); margin: 0 0 8px; }
+.empty-state .empty-state-desc { max-width: 560px; margin: 0 auto; color: var(--text-secondary); line-height: 1.5; }
+.empty-state-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 20px; }
+.empty-state--compact { padding: 16px; display: flex; flex-direction: column; align-items: center; }
+.empty-state--compact .empty-state-title { font-size: 0.875rem; font-weight: 500; color: var(--text-muted); margin: 0; }
+.empty-state--compact .empty-state-actions { margin-top: 12px; }
+.empty-state-note { font-size: 0.82rem; color: var(--text-muted); margin: 0 0 24px; }
 
 /* ─── Login Page ─────────────────────────────────────────────────────────── */
 .login-page {
@@ -783,6 +868,12 @@ td .badge {
 
 .login-logo p { color: var(--text-muted); font-size: 0.8rem; margin-top: 4px; }
 
+.notice-warning {
+  display: flex; align-items: flex-start; gap: 8px;
+  background: var(--warning-bg); border: 1px solid var(--warning-border); color: var(--warning-text);
+  border-radius: var(--radius-sm); padding: 10px 12px; font-size: 0.82rem;
+}
+
 .form-error {
   background: rgba(239,68,68,0.1);
   border: 1px solid rgba(239,68,68,0.2);
@@ -791,6 +882,13 @@ td .badge {
   color: var(--danger);
   font-size: 0.82rem;
   margin-bottom: 14px;
+}
+
+/* Read-only form: a disabled fieldset locks every control, without the fieldset's own box. */
+.form-lock { border: 0; padding: 0; margin: 0; min-width: 0; }
+.form-note {
+  background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 10px 12px; color: var(--text-secondary); font-size: 0.82rem; margin-bottom: 14px;
 }
 
 /* ─── Chart wrappers ─────────────────────────────────────────────────────── */
@@ -967,6 +1065,26 @@ td .badge {
   opacity: 0.7;
 }
 
+.notice-info {
+  background: var(--info-bg);
+  border: 1px solid var(--info-border);
+  color: var(--info-text);
+  border-radius: var(--radius-sm, 6px);
+  padding: 10px 12px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  margin-bottom: 16px;
+}
+
+.notice-detail {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
 .grid-3 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -992,6 +1110,9 @@ td .badge {
 }
 
 .provider-tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -1002,6 +1123,8 @@ td .badge {
   text-align: left;
   transition: border-color 0.15s, color 0.15s, background 0.15s;
 }
+
+.provider-tile:disabled { opacity: 0.55; cursor: not-allowed; }
 
 .provider-tile:hover {
   color: var(--text-primary);
@@ -1073,6 +1196,8 @@ td .badge {
 }
 .md-content th { background: rgba(0,0,0,0.08); font-weight: 600; }
 .md-content a { color: var(--accent); text-decoration: underline; }
+/* Link inside running text (Trans components): the global `a` rule hides it. */
+.inline-link { color: var(--accent); text-decoration: underline; }
 .md-content hr { border: none; border-top: 1px solid var(--border); margin: 0.6em 0; }
 .md-content strong { font-weight: 600; }
 .md-content em { font-style: italic; }
@@ -1159,42 +1284,46 @@ td .badge {
   border-bottom: 1px solid #E2E8F0;
 }
 [data-theme="light"] .page-header p { font-size: 14px; color: #64748B; }
+/* A header with tabs draws no line of its own: the tab row owns the single line. */
+[data-theme="light"] .page-header:has(.section-tabs) { padding-bottom: 0; border-bottom: none; }
 
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]):not([data-theme="light"]) .page-header { padding-bottom: 20px; border-bottom: 1px solid #E2E8F0; }
   :root:not([data-theme="dark"]):not([data-theme="light"]) .page-header p { font-size: 14px; color: #64748B; }
+  :root:not([data-theme="dark"]):not([data-theme="light"]) .page-header:has(.section-tabs) { padding-bottom: 0; border-bottom: none; }
 }
 
 /* ─── Tables (light) — fix testo visibilità ──────────────────────────────── */
+/* Only padding-block here: horizontal padding stays with the base rules so that
+   table-compact keeps its dense cells in every theme, Auto included (ROUT-471). */
 [data-theme="light"] thead th {
   background: #F8FAFC;
   border-bottom: 1px solid #E2E8F0;
-  padding: 10px 16px;
+  padding-block: 10px;
   font-size: 11px;
   color: #64748B;
 }
 [data-theme="light"] tbody tr { border-top: none; }
 [data-theme="light"] tbody td {
   color: #0F172A;
-  padding: 12px 16px;
   border-bottom: 1px solid #F1F5F9;
 }
 [data-theme="light"] tbody tr:hover { background: #EDF2F7; }
 
 @media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]):not([data-theme="light"]) thead th { background: #F8FAFC; border-bottom: 1px solid #E2E8F0; padding: 10px 16px; font-size: 11px; color: #64748B; }
+  :root:not([data-theme="dark"]):not([data-theme="light"]) thead th { background: #F8FAFC; border-bottom: 1px solid #E2E8F0; padding-block: 10px; font-size: 11px; color: #64748B; }
   :root:not([data-theme="dark"]):not([data-theme="light"]) tbody tr { border-top: none; }
-  :root:not([data-theme="dark"]):not([data-theme="light"]) tbody td { color: #0F172A; padding: 12px 16px; border-bottom: 1px solid #F1F5F9; }
+  :root:not([data-theme="dark"]):not([data-theme="light"]) tbody td { color: #0F172A; border-bottom: 1px solid #F1F5F9; }
   :root:not([data-theme="dark"]):not([data-theme="light"]) tbody tr:hover { background: #EDF2F7; }
 }
 
 /* ─── Action icons (light) ───────────────────────────────────────────────── */
-[data-theme="light"] .btn-icon { color: #CBD5E1; }
+[data-theme="light"] .btn-icon { color: #64748B; }
 [data-theme="light"] .btn-icon:hover { background: #F1F5F9; color: #475569; }
 [data-theme="light"] .btn-icon.danger:hover { color: #EF4444; background: rgba(239,68,68,0.06); }
 
 @media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]):not([data-theme="light"]) .btn-icon { color: #CBD5E1; }
+  :root:not([data-theme="dark"]):not([data-theme="light"]) .btn-icon { color: #64748B; }
   :root:not([data-theme="dark"]):not([data-theme="light"]) .btn-icon:hover { background: #F1F5F9; color: #475569; }
   :root:not([data-theme="dark"]):not([data-theme="light"]) .btn-icon.danger:hover { color: #EF4444; background: rgba(239,68,68,0.06); }
 }
@@ -1314,6 +1443,12 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
   50%       { opacity: 0.6; }
 }
 
+/* Trace text to read in full (prompt, thinking, answer, injected text): scrolls in place, never folded (ROUT-855). */
+.trace-block {
+  margin: 0; max-height: 320px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.trace-block:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
 /* ─── Playground turn card (TraceSummary, collapsible) ───────────────────── */
 .trace-turn > summary { list-style: none; cursor: pointer; }
 .trace-turn > summary::-webkit-details-marker { display: none; }
@@ -1322,3 +1457,227 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
 
 /* Arabic-script and Hebrew: tracking disconnects joined glyphs */
 [dir="rtl"] * { letter-spacing: 0 !important; }
+
+/* Effective routing (ROUT-685): policies and profiles in force for a router; see components/EffectivePolicies.tsx */
+.effective-policies { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--text-secondary); }
+.effective-policies--compact { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+.effective-policy { background: var(--bg-secondary); border: 1px solid var(--border); color: var(--text-secondary); font-weight: 500; letter-spacing: 0; }
+.effective-policy--off { opacity: 0.7; text-decoration: line-through; text-decoration-thickness: 1px; }
+.effective-policy--warn { color: var(--warning, #b45309); }
+.effective-policy__settings { display: block; color: var(--text-muted); font-size: 0.75rem; overflow-wrap: anywhere; }
+.effective-profiles { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.82rem; }
+/* Visually hidden, still read by assistive technology (column headers without text, etc.) */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* ─── Toggle, three-state control, clearable select, call configuration ──── */
+.toggle { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-size: 0.875rem; color: var(--text-primary); }
+.toggle.is-disabled { cursor: default; opacity: 0.6; }
+.toggle-input { position: absolute; opacity: 0; width: 0; height: 0; }
+.toggle-track { position: relative; flex: none; width: 34px; height: 20px; border-radius: 999px; background: var(--border); border: 1px solid var(--border); transition: background 0.15s; }
+.toggle-track::after { content: ''; position: absolute; top: 2px; inset-inline-start: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--text-secondary); transition: transform 0.15s, background 0.15s; }
+.toggle-input:checked + .toggle-track { background: var(--primary); border-color: var(--primary); }
+.toggle-input:checked + .toggle-track::after { background: #fff; transform: translateX(14px); }
+[dir="rtl"] .toggle-input:checked + .toggle-track::after { transform: translateX(-14px); }
+.toggle-input:focus-visible + .toggle-track { outline: 2px solid var(--primary); outline-offset: 2px; }
+.toggle-text { display: flex; flex-direction: column; gap: 2px; }
+.toggle-hint { font-size: 0.75rem; color: var(--text-muted); }
+
+
+.select-clear { display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; padding: 2px; margin-inline-start: 4px; color: var(--text-muted); cursor: pointer; border-radius: 4px; }
+.select-clear:hover, .select-clear:focus-visible { color: var(--text-primary); background: var(--surface-active); }
+
+.call-config-off { font-size: 0.82rem; color: var(--text-muted); padding: 10px 14px; background: var(--surface-active); border: 1px dashed var(--border); border-radius: 8px; }
+.call-config-thresholds { display: flex; flex-wrap: wrap; gap: 12px; }
+.call-config-thresholds > div { width: 170px; max-width: 100%; }
+.call-config-note { font-size: 0.75rem; color: var(--text-muted); margin: 4px 0 12px; line-height: 1.45; }
+.call-config-warning { font-size: 0.78rem; color: var(--warning-text); background: var(--warning-bg); border: 1px solid var(--warning-border); border-radius: 6px; padding: 8px 12px; line-height: 1.45; }
+.call-config-preview-inputs { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+.call-config-preview-inputs .form-input { width: 120px; }
+.call-config-heading { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.call-config-heading > .form-label { margin: 0; }
+
+/* ── SortableList (shared ordered list: drag handle + keyboard move buttons) ── */
+.sortable-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.sortable-row {
+  display: flex; align-items: flex-start; gap: 8px; padding: 12px;
+  background: var(--surface-active); border: 1px solid var(--border); border-radius: var(--radius-sm);
+}
+.sortable-row.dragging { opacity: 0.5; }
+.sortable-row.drop-target { border-color: var(--primary); }
+.sortable-handle { cursor: grab; color: var(--text-muted); display: flex; align-items: center; padding-top: 22px; }
+.sortable-handle[aria-disabled='true'] { cursor: default; opacity: 0.4; }
+.sortable-order { display: flex; flex-direction: column; gap: 2px; padding-top: 14px; }
+.sortable-body { flex: 1; min-width: 0; }
+.sortable-actions { display: flex; align-items: center; padding-top: 18px; }
+/* One single-line field per row (model fallback list): tight rows, everything centred on the field. */
+.sortable-list.compact { gap: 8px; }
+.sortable-list.compact .sortable-row { align-items: center; padding: 8px 10px; }
+.sortable-list.compact .sortable-handle, .sortable-list.compact .sortable-order, .sortable-list.compact .sortable-actions { padding-top: 0; }
+.sortable-list.compact .sortable-order { flex-direction: row; gap: 0; }
+/* Help line under a model selector: blocked current value, empty or unreadable list (ROUT-898). */
+.model-notice { margin: 4px 0 0; font-size: 0.75rem; line-height: 1.6; color: var(--text-muted); overflow-wrap: anywhere; }
+.model-notice a { color: var(--accent); }
+.model-fallback-row { display: flex; align-items: center; gap: 8px; }
+.model-fallback-badge { flex: 0 0 84px; text-align: center; }
+/* Narrow container (phone): handle, arrows and remove on the first line; the selector takes a full line, the badge follows it (ROUT-889). */
+.model-fallback { container-type: inline-size; }
+@container (max-width: 440px) {
+  .model-fallback .sortable-row { flex-wrap: wrap; }
+  .model-fallback .sortable-actions { margin-inline-start: auto; }
+  .model-fallback .sortable-body { order: 1; flex-basis: 100%; }
+  .model-fallback-row { flex-direction: column; align-items: stretch; gap: 4px; }
+  .model-fallback-badge { flex: none; text-align: start; }
+  /* No hover on a phone: the chosen name wraps instead of ending in an ellipsis (it beats the inline nowrap of SearchableSelect). */
+  .model-fallback [role='combobox'] > span:first-child { white-space: normal !important; overflow-wrap: anywhere; }
+}
+.sortable-rank { font-size: 0.72rem; color: var(--text-secondary); margin-bottom: 4px; }
+
+/* ── Passthrough exceptions card ── */
+.exception-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+@media (max-width: 720px) { .exception-fields { grid-template-columns: minmax(0, 1fr); } }
+.field-hint { font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px; }
+.field-error { font-size: 0.75rem; color: var(--danger); margin-top: 4px; }
+.form-input.invalid { border-color: var(--danger); }
+.add-dashed {
+  display: flex; align-items: center; gap: 6px; justify-content: center; width: 100%; padding: 10px; margin-top: 12px;
+  background: none; border: 1.5px dashed var(--border); border-radius: var(--radius-sm);
+  color: var(--text-secondary); font-size: 0.9rem; cursor: pointer;
+}
+.add-dashed:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+.add-dashed:disabled { cursor: not-allowed; opacity: 0.4; }
+
+/* ─── Provider and model tree (Providers page) ───────────────────────────── */
+.tree { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-surface); }
+.tree-node + .tree-node { border-top: 1px solid var(--border); }
+.tree-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 14px; }
+.tree-main { flex: 1 1 200px; min-width: 0; display: flex; align-items: center; gap: 6px; }
+.tree-title { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.tree-label { font-weight: 600; overflow-wrap: anywhere; }
+.tree-count { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; }
+.tree-meta { flex: 2 1 240px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 0.8rem; }
+.tree-endpoint { font-size: 0.72rem; color: var(--text-muted); overflow-wrap: anywhere; }
+.tree-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-inline-start: auto; }
+/* Row actions inside a dense table (ModelTable, ROUT-862): one line of icon buttons, as in Users and Routers. */
+table.table-compact td .tree-actions { flex-wrap: nowrap; justify-content: flex-end; gap: 0; }
+table.table-compact td .tree-actions .btn-icon { padding: 5px; }
+.tree-models { padding: 4px 14px 10px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.tree-model { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 6px 0; }
+.tree-model + .tree-model { border-top: 1px solid var(--border); }
+.tree-model-id { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+.tree-model-info { font-size: 0.75rem; color: var(--text-muted); }
+.tree-health { display: inline-flex; align-items: center; gap: 5px; font-size: 0.72rem; font-weight: 600; }
+.tree-health-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.tree-empty { margin: 6px 0; font-size: 0.8rem; color: var(--text-muted); }
+.tree-add { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.tree-orphans { margin-top: 20px; }
+.tree-orphans h3 { font-size: 0.9rem; }
+
+/* ─── Disabled buttons ───────────────────────────────────────────────────────
+   A disabled action must not look actionable: no full color, no hover lift or
+   glow (ROUT-633). Last in the file so it wins over the theme hover rules. */
+.btn:disabled,
+.btn:disabled:hover {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Login: separator before the single sign-on button (ROUT-626) */
+.login-divider {
+  display: flex; align-items: center; gap: 10px; margin: 16px 0 12px;
+  color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;
+}
+.login-divider::before, .login-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* Settings › Security › Single sign-on: one rule per IdP group (ROUT-626) */
+.sso-rule { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(120px, 1fr) minmax(160px, 1.4fr); gap: 8px; align-items: start; flex: 1; min-width: 0; }
+@media (max-width: 700px) { .sso-rule { grid-template-columns: 1fr; } }
+
+/* ─── Model form › Capabilities (ROUT-836): one row per capability, same columns everywhere ─── */
+.segmented { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.segmented-item { background: var(--bg-elevated); color: var(--text-secondary); border: 0; border-inline-end: 1px solid var(--border); padding: 4px 12px; font-size: 0.8rem; cursor: pointer; }
+.segmented-item:last-child { border-inline-end: 0; }
+.segmented-item.is-active { background: var(--primary); color: #fff; font-weight: 600; }
+.segmented-item.is-no { background: var(--error, #dc2626); color: #fff; }
+.segmented-item.is-unset { background: var(--surface-active, var(--bg-elevated)); color: var(--text-primary); font-weight: 600; }
+.segmented-item:disabled { cursor: default; opacity: 0.6; }
+.segmented-item:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.capability-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 12px; }
+.capability-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: 8px; }
+.capability-row { display: grid; grid-template-columns: minmax(0, 1fr) 300px; align-items: center; column-gap: 16px; height: 56px; padding: 0 16px; border-bottom: 1px solid var(--border); }
+.capability-row:last-child { border-bottom: 0; }
+.capability-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.capability-name { display: flex; align-items: center; gap: 8px; font-size: 0.875rem; font-weight: 600; color: var(--text-primary); white-space: nowrap; }
+.capability-hint { font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.capability-catalog { font-size: 0.7rem; font-weight: 500; color: var(--text-muted); display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--border); border-radius: 999px; padding: 0 6px; }
+.capability-catalog a { color: var(--primary); display: inline-flex; }
+.capability-row .segmented { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
+.capability-row .segmented-item { text-align: center; padding: 6px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 720px) { .capability-row { grid-template-columns: minmax(0, 1fr) 240px; padding: 0 10px; } }
+
+/* Clickable table row (useRowLink): hover as the other rows, keyboard focus visible. */
+tr.row-link { cursor: pointer; }
+tr.row-link:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* Row actions stay in a real table cell so the row border and hover run to the last column. */
+.cell-actions { text-align: end; white-space: nowrap; }
+.cell-actions > * { vertical-align: middle; }
+.cell-actions > * + * { margin-inline-start: 6px; }
+
+/* ── Tab hierarchy (ROUT-860): page title > section tabs (strong) > sub-tabs (quiet) ── */
+.section-tabs {
+  display: flex; gap: 28px; margin-top: 16px; box-shadow: inset 0 -1px 0 var(--border);
+  overflow-x: auto; overflow-y: hidden; white-space: nowrap; scrollbar-width: none;
+}
+/* No system scrollbar on tab rows (useTabRowScroll keeps them reachable); fade marks the side with more tabs. */
+.section-tabs::-webkit-scrollbar, .sub-tabs::-webkit-scrollbar { display: none; }
+.section-tabs[data-more-start], .section-tabs[data-more-end], .sub-tabs[data-more-start], .sub-tabs[data-more-end] {
+  -webkit-mask-image: linear-gradient(var(--fade-dir, to right), transparent 0, #000 var(--fade-start, 0px), #000 calc(100% - var(--fade-end, 0px)), transparent 100%), linear-gradient(#000, #000);
+  mask-image: linear-gradient(var(--fade-dir, to right), transparent 0, #000 var(--fade-start, 0px), #000 calc(100% - var(--fade-end, 0px)), transparent 100%), linear-gradient(#000, #000);
+  -webkit-mask-size: 100% 100%, 100% 1px; mask-size: 100% 100%, 100% 1px;
+  -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+}
+.section-tabs[data-more-start], .sub-tabs[data-more-start] { --fade-start: 32px; }
+.section-tabs[data-more-end], .sub-tabs[data-more-end] { --fade-end: 32px; }
+[dir="rtl"] .section-tabs, [dir="rtl"] .sub-tabs { --fade-dir: to left; }
+/* The active tab is scrolled in view clear of the 32px fade, so it is never cut (ROUT-867); the neighbour under the fade shows there are more. */
+.section-tabs, .sub-tabs { scroll-padding-inline: 40px; }
+.section-tab {
+  display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;
+  padding: 0 2px 12px; text-decoration: none;
+  font-size: 1.125rem; font-weight: 600; color: var(--text-secondary);
+  border-bottom: 3px solid transparent; transition: color 0.15s;
+}
+.section-tab:hover { color: var(--text-primary); }
+.section-tab.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 700; }
+.section-tab.disabled { color: var(--text-muted); cursor: not-allowed; }
+.section-tab.disabled:hover { color: var(--text-muted); }
+.sub-tabs {
+  display: inline-flex; gap: 2px; margin: 16px 0 0; padding: 3px; max-width: 100%;
+  background: var(--bg-elevated); border-radius: 8px; overflow-x: auto; overflow-y: hidden; white-space: nowrap; scrollbar-width: none;
+}
+/* Sub-tabs under the section tabs: same space above (tab line) and below (page content), 24px. */
+.section-tabs + .sub-tabs { margin-top: 24px; }
+.page-header:has(> .section-tabs + .sub-tabs) { margin-bottom: 24px; }
+.sub-tab {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+  padding: 5px 12px; border: none; border-radius: 6px; background: none; cursor: pointer;
+  font-size: 0.8125rem; font-weight: 500; color: var(--text-muted); transition: color 0.15s, background 0.15s;
+}
+.sub-tab:hover { color: var(--text-primary); }
+.sub-tab.active { background: var(--bg-surface); color: var(--text-primary); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); }
+.tab-badge {
+  min-width: 18px; padding: 0 6px; border-radius: 9px; text-align: center;
+  font-size: 0.6875rem; font-weight: 600; line-height: 18px;
+  background: var(--border); color: var(--text-secondary);
+}
+.sub-tab.active .tab-badge { background: var(--primary); color: #fff; }
+@media (max-width: 640px) {
+  .section-tabs { gap: 20px; }
+  .section-tab { font-size: 1rem; }
+}

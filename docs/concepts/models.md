@@ -9,7 +9,7 @@ A **model** in Routerly is a registered entry that maps a model identifier to a 
 
 ---
 
-## Registering a Model
+## Registering a model
 
 ### CLI
 
@@ -37,35 +37,35 @@ Use `routerly model list` to see all registered models and `routerly model remov
 ### Dashboard
 
 1. Open **Models** in the sidebar
-2. Click **+ New Model**
-3. Fill in: **Model ID**, **Provider**, **API Key**
+2. Click **+ New model**
+3. Fill in: **Model ID**, **Provider**, **API key**
 4. Pricing fields are pre-filled for known models — adjust if needed
-5. Set **Capabilities** (vision, function calling, thinking, JSON mode) for use by the capability routing policy
+5. Set **Capabilities** (tools, thinking, vision, JSON mode, embedding, streaming, audio) for use by the capability routing policy
 6. Click **Save**
 
 You can also **Clone** an existing model entry to register a fine-tune or variant quickly.
 
 ---
 
-## Model Configuration Fields
+## Model configuration fields
 
 | Field | Description |
 |-------|-------------|
 | **Model ID** | The identifier sent to the provider API (e.g. `gpt-5-mini`) |
 | **Provider** | One of `openai`, `anthropic`, `gemini`, `mistral`, `cohere`, `xai`, `ollama`, `custom` |
-| **API Key** | Provider API key (AES-256 encrypted at rest) |
+| **API key** | Provider API key (AES-256 encrypted at rest) |
 | **Base URL** | Override the provider endpoint (useful for proxies and custom providers) |
 | **Input price** | Price per 1 million input tokens in USD |
 | **Output price** | Price per 1 million output tokens in USD |
 | **Cache price** | Price per 1 million cached input tokens (if the provider supports it) |
 | **Context window** | Maximum number of tokens the model accepts |
 | **Pricing tiers** | Optional: higher prices above a token-count threshold (see below) |
-| **Capabilities** | `vision`, `functionCalling`, `thinking`, `json` |
+| **Capabilities** | `tools`, `thinking`, `vision`, `json`, `embedding`, `streaming`, `audio` (each optional) |
 | **Enabled** | Toggle to temporarily disable a model without deleting it |
 
 ---
 
-## Pricing Tiers
+## Pricing tiers
 
 Some models have different prices for long-context requests. You can configure a pricing tier that applies above a token threshold.
 
@@ -86,14 +86,30 @@ Capabilities control which models the **capability** routing policy will select.
 
 | Capability | Description |
 |-----------|-------------|
-| `vision` | Model can process image inputs |
-| `functionCalling` | Model supports tool/function call format |
+| `tools` | Model supports tool/function call format (legacy name: `functionCalling`, still accepted and mapped to `tools`) |
 | `thinking` | Model exposes chain-of-thought (e.g. o1, o3, Claude with extended thinking) |
+| `vision` | Model can process image inputs |
 | `json` | Model reliably generates valid JSON with `response_format: {type: "json_object"}` |
+| `embedding` | Model is an embedding model: it serves embedding requests, not chat |
+| `streaming` | Model supports streamed responses |
+| `audio` | Model accepts audio input |
+| `decision` | Decision model (TypeSafe AI). Read-only: derived from the provider, never stored |
+
+Each capability has three states: **declared true**, **declared false** and **not declared**. Not declared means unknown and compatible: the model stays eligible. Only an explicit `false` excludes the model for requests that need that capability.
+
+Manage them from any surface:
+
+- Dashboard: model form, *Capabilities* section, one *Not declared / Yes / No* selector per capability.
+- CLI: `routerly model add|edit --capabilities tools,vision=false,streaming` (a bare key means true, `key=false` declares false, `--capabilities ""` clears all). `routerly model list` and `model show` display them.
+- API: `capabilities` on `POST /api/models`, `PUT /api/models/:id` and `/api/instances`; `null` or `{}` clears. Unknown keys are rejected with `400`.
+
+When the provider catalog lists capabilities for a model they are imported on sync; a capability you change by hand is pinned as an override and survives later syncs.
+
+The catalog declares the same list (`tools`, `thinking`, `vision`, `json`, `embedding`, `streaming`, `audio`) with an official source for every value; `decision` is never in the catalog because Routerly derives it from the provider. A flag the catalog does not declare stays unknown. Definitions: `SCHEMA.md` in the Routerly-Providers repository. Catalog files for Routerly 0.6.0 and earlier carry `tools` under its old name `functionCalling`. On download Routerly drops any capability flag it does not know or whose value is not a boolean (a warning is logged). The catalog field `stripParams` (a list of request parameters the model rejects, e.g. `temperature` on `gpt-5-mini`) is read and removed from OpenAI-provider requests before forwarding.
 
 ---
 
-## Assigning Models to Routers
+## Assigning models to routers
 
 A model is not usable in a router until it is assigned. From the CLI, add one model at a time:
 
@@ -106,18 +122,18 @@ From the dashboard, open the router → **Routing** tab, then drag and drop mode
 
 ---
 
-## Cloning a Model
+## Cloning a model
 
 Cloning is useful when you have a fine-tuned variant of a base model and want to reuse its pricing configuration:
 
 1. Click the **Clone** icon next to a model in the list
-2. Change the Model ID and API Key
+2. Change the Model ID and API key
 3. Adjust pricing if your fine-tune has different rates
 4. Save
 
 ---
 
-## Removing a Model
+## Removing a model
 
 :::warning
 Removing a model that is assigned to active routers will cause routing failures for those routers. Remove the model from all router configurations first.

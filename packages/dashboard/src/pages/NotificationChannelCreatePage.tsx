@@ -1,4 +1,6 @@
+import { TypePicker } from '../components/TypePicker';
 import React, { useEffect, useMemo, useState } from 'react';
+import { SubTabs } from '../components/SubTabs';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ShieldOff } from 'lucide-react';
@@ -136,21 +138,7 @@ export function NotificationChannelCreatePage() {
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginTop: 4 }}>{t('settings.notifications.create.pickerSubtitle')}</p>
         </div>
 
-        <div style={{ border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden', maxWidth: 500 }}>
-          {channelProviderMeta.map((p, i) => (
-            <button key={p.key} type="button"
-              onClick={() => selectProvider(p.key)}
-              style={{
-                display: 'flex', flexDirection: 'column', width: '100%',
-                padding: '12px 16px', background: 'none', border: 'none',
-                cursor: 'pointer', textAlign: 'left',
-                borderBottom: i < channelProviderMeta.length - 1 ? '1px solid var(--border)' : 'none',
-              }}>
-              <span style={{ fontSize: '0.875rem', fontWeight: 500, color: 'var(--text-primary)' }}>{p.label}</span>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{p.description}</span>
-            </button>
-          ))}
-        </div>
+        <TypePicker options={channelProviderMeta} onPick={key => selectProvider(key as typeof channelProviderMeta[number]['key'])} />
       </>
     );
   }
@@ -174,27 +162,9 @@ export function NotificationChannelCreatePage() {
       <form onSubmit={handleSubmit} autoComplete="off" style={{ maxWidth: 600 }}>
         {error && <div className="form-error" style={{ marginBottom: 16 }}>{error}</div>}
 
-        {/* Tab bar */}
-        <div style={{ display: 'flex', gap: 24, borderBottom: '1px solid var(--border)', marginBottom: 24 }}>
-          {(['connection', 'routing', 'recipients'] as const).map(tab => (
-            <button
-              key={tab}
-              type="button"
-              onClick={() => setActiveTab(tab)}
-              style={{
-                padding: '0 4px 12px',
-                background: 'none', border: 'none', cursor: 'pointer',
-                fontSize: '0.9rem', fontWeight: 500,
-                color: activeTab === tab ? 'var(--primary)' : 'var(--text-secondary)',
-                borderBottom: activeTab === tab ? '2px solid var(--primary)' : '2px solid transparent',
-                marginBottom: -1,
-                transition: 'all 0.2s',
-                textTransform: 'capitalize',
-              }}
-            >
-              {t(`settings.notifications.form.tabs.${tab}`)}
-            </button>
-          ))}
+        <div style={{ marginBottom: 24 }}>
+          <SubTabs label={t('settings.notifications.form.sections.channelSettings')} value={activeTab} onChange={setActiveTab}
+            tabs={(['connection', 'routing', 'recipients'] as const).map(tab => ({ key: tab, label: t(`settings.notifications.form.tabs.${tab}`) }))} />
         </div>
 
         {activeTab === 'connection' && (

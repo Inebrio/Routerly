@@ -103,6 +103,9 @@ function rounds(turn: Message[]): { head: Message[]; rounds: Message[][] } {
   return { head: turn.slice(0, first), rounds: out }
 }
 
+/** Shared with the compactor's llm-summary policy; same round split. */
+export { rounds as splitRounds }
+
 /**
  * Drop the oldest turns, each in full (never split a turn), until the prompt
  * fits `budget` or only the newest turn remains. An agent session is ONE turn
@@ -131,6 +134,9 @@ function plan(messages: Message[], budget: number): Plan {
   const newMessages = [...system, ...older, ...last]
   return { changed: true, newMessages, before, after: tokensOf(newMessages) }
 }
+
+/** Shared with the compactor's truncate-oldest policy; same trim, sized by the caller. */
+export { plan as planTrim }
 
 /** Pre-optimize message array per context, read back by recover/validate. */
 const originals = new WeakMap<ProxyContext, Message[]>()
@@ -213,8 +219,8 @@ export const headroomOptimizer = {
 export const headroomModule: RouterlyModule = defineModule({
   manifest: {
     id: 'optimizer-headroom',
-    version: '0.6.0',
-    dependsOn: { 'optimizer-core': '^0.6.0' },
+    version: '0.6.1',
+    dependsOn: { 'optimizer-core': '^0.6.1' },
   },
   register({ container }) {
     container.resolve(OPTIMIZER_REGISTRY).register(headroomOptimizer)

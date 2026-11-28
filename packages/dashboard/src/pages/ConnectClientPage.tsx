@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ExternalLink, Terminal } from 'lucide-react';
 import { buildSnippet, buildMcpSnippet } from '@routerly/shared';
 import { getClients } from '../api';
+import { useAuth } from '../AuthContext';
 import type { ApiError, ClientListItem } from '../api';
 import { ClientLogo } from '../components/ClientLogo';
 import { CopyBlock } from '../components/CopyBlock';
@@ -25,6 +26,7 @@ export function ConnectClientPage() {
   const { t } = useTranslation();
   const { id = '' } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const canReport = useAuth().can('report:read');
   const [client, setClient] = useState<ClientListItem | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -146,8 +148,8 @@ export function ConnectClientPage() {
             <div style={SECTION_TITLE}>{t('connectClient.mcp.title')}</div>
             <p style={SECTION_TEXT}>
               {t('connectClient.mcp.description', { client: client.label })}{' '}
-              <code>routerly mcp token create {client.id}</code> {t('connectClient.mcp.orFromYour')}{' '}
-              <Link to="/dashboard/profile/mcp">{t('connectClient.mcp.profileLink')}</Link>.
+              <code>routerly token create {client.id} --for mcp</code> {t('connectClient.mcp.orFromYour')}{' '}
+              <Link to="/dashboard/profile/tokens">{t('connectClient.mcp.profileLink')}</Link>.
             </p>
             <CopyBlock text={mcpSnippet} />
           </section>
@@ -157,7 +159,7 @@ export function ConnectClientPage() {
           <div style={SECTION_TITLE}>{t('connectClient.checkItWorked.title')}</div>
           <p style={SECTION_TEXT}>
             {t('connectClient.checkItWorked.restart', { client: client.label })}{' '}
-            <Link to="/dashboard/usage">{t('connectClient.checkItWorked.usageLink')}</Link>. {t('connectClient.checkItWorked.cliReports')}
+            {canReport ? <Link to="/dashboard/usage">{t('connectClient.checkItWorked.usageLink')}</Link> : t('connectClient.checkItWorked.usageLink')}. {t('connectClient.checkItWorked.cliReports')}
           </p>
           <CopyBlock text="routerly clients doctor" />
         </section>

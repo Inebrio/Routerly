@@ -7,6 +7,9 @@ vi.mock('../api', () => ({
   getClients: vi.fn(),
 }));
 
+let mockCan = true;
+vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: () => mockCan }) }));
+
 import { ConnectClientPage } from './ConnectClientPage';
 import { getClients } from '../api';
 import { makeClients, apiError } from './connectFixtures';
@@ -25,6 +28,7 @@ function renderPage(id: string) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mockCan = true;
 });
 
 describe('ConnectClientPage', () => {
@@ -60,6 +64,14 @@ describe('ConnectClientPage', () => {
     expect(screen.queryByText('routerly clients configure cline')).toBeNull();
     expect(screen.getByText('Set it up by hand')).toBeTruthy();
     expect(screen.getByText(/API Provider: OpenAI Compatible/)).toBeTruthy();
+  });
+
+  it('does not link to Usage without report:read', async () => {
+    mockCan = false;
+    mockGetClients.mockResolvedValue(makeClients());
+    renderPage('cline');
+    await waitFor(() => expect(screen.getByText('Check it worked')).toBeTruthy());
+    expect(screen.queryByRole('link', { name: 'Usage' })).toBeNull();
   });
 
   it('closes with a way to check the connection', async () => {

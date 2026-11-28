@@ -75,7 +75,7 @@ function buildInstance(model: ModelConfig, connId: string): ModelInstance {
     id: model.id,
     connectionId: connId,
     upstreamModelId: model.upstreamModelId ?? defaultUpstreamModelId(model.id),
-    cost: model.cost,
+    ...(model.cost !== undefined ? { cost: model.cost } : {}),
     // ponytail: no catalog lookup here, 0 means "unknown until user edits" — acceptable since this is a one-shot migration of pre-existing data, not new-model creation
     contextWindow: model.contextWindow ?? 0,
   };
@@ -117,6 +117,23 @@ export async function migrateModelsToConnections(): Promise<{ connections: numbe
       labelsChanged = true;
     }
     kept.push(c.label);
+  }
+
+  // One-time cleanup (ROUT-861): a connection names the provider account, never a model. Dedicated
+  // connections created by the model form used to be labelled with the model's name ("gpt-4o"),
+  // and every later edit of the model overwrote the label again. Rename those to the provider
+  // name, disambiguated like any other; names are display-only so the rename is safe.
+  const norm = (v: string | undefined) => (v ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const modelNamesOf = (connId: string) => new Set(existingInstances
+    .filter((i) => i.connectionId === connId)
+    .flatMap((i) => [i.id, i.id.split('/').pop(), i.upstreamModelId])
+    .map(norm).filter(Boolean));
+  for (const c of existingConnections) {
+    if (c.label && modelNamesOf(c.id).has(norm(c.label))) {
+      const others = existingConnections.filter((o) => o !== c).map((o) => o.label);
+      c.label = suggestConnectionLabel(c.providerId ?? '', c.providerName, others);
+      labelsChanged = true;
+    }
   }
 
   const connectionIds = new Set(existingConnections.map((c) => c.id));

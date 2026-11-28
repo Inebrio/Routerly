@@ -59,14 +59,6 @@
         "notes": "Smaller GPT‑4.1 variant"
       },
       {
-        "id": "gpt-4.1-nano",
-        "input": 0.1,
-        "output": 0.4,
-        "cache": 0.025,
-        "contextWindow": 128000,
-        "notes": "Ultra‑compact GPT‑4.1 variant"
-      },
-      {
         "id": "gpt-4o",
         "input": 2.5,
         "output": 10,
@@ -97,14 +89,6 @@
         "cache": 0.06,
         "contextWindow": 128000,
         "notes": "Compact realtime model"
-      },
-      {
-        "id": "o1",
-        "input": 15,
-        "output": 60,
-        "cache": 7.5,
-        "contextWindow": 128000,
-        "notes": "Large agentic model (o1)"
       },
       {
         "id": "o3",
@@ -683,6 +667,19 @@
       }
     ]
   },
+  "deepinfra": {
+    "endpoint": "https://api.deepinfra.com/v1/openai",
+    "models": [
+      {
+        "id": "deepseek-ai/DeepSeek-V4-Flash-0731",
+        "input": 0.06,
+        "output": 0.18,
+        "cache": 0.015,
+        "contextWindow": 1048576,
+        "notes": "DeepSeek V4 Flash on DeepInfra (prezzi da deepinfra.com/pricing)"
+      }
+    ]
+  },
   "together": {
     "endpoint": "https://api.together.xyz/v1",
     "models": [
@@ -758,6 +755,14 @@
   },
   "custom": {
     "endpoint": "",
+    "models": []
+  },
+  "typesafe": {
+    "endpoint": "https://api.typesafe.ai/v1",
+    "models": []
+  },
+  "omniroute": {
+    "endpoint": "http://localhost:20128/v1",
     "models": []
   },
   "azure-openai": {
@@ -836,6 +841,19 @@
         "output": 0.85,
         "contextWindow": 128000,
         "notes": "Llama 3.3 70B Instruct via Vertex AI Model as a Service"
+      }
+    ]
+  },
+  "zerogpu": {
+    "endpoint": "https://api.zerogpu.ai/v1",
+    "models": [
+      {
+        "id": "glm-5.3-flash",
+        "input": 0.1,
+        "output": 0.35,
+        "cache": 0.015,
+        "contextWindow": 1048576,
+        "notes": "GLM 5.3 Flash on ZeroGPU"
       }
     ]
   }

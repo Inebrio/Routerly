@@ -1,11 +1,16 @@
-import type { ProviderConnection } from '@routerly/shared';
+import { createHash, randomUUID } from 'node:crypto';
+import OpenAI from 'openai';
+import type {
+  ChatCompletionRequest, ChatCompletionResponse, MessagesRequest, MessagesResponse,
+  ModelConfig, ProviderConnection, StreamChunk,
+} from '@routerly/shared';
 import { OpenAIAdapter } from './openai.js';
 import type { CallOptions } from './passthrough.js';
 import { decryptCredential } from '../../lib/crypto-cred.js';
 
 // ─── GitHub Copilot ─────────────────────────────────────────────────────────
 // The Copilot API is not publicly documented by GitHub; endpoints and headers follow the
-// sources listed in .claude/specs/ROUT-655/plan.md (verified live in the UAT).
+// docs/guides/github-copilot.md and are NOT verified against a real account.
 // The long-lived credential is a GitHub OAuth token (device flow, stored encrypted as
 // `oauthEnc`). The short-lived Copilot token obtained from it lives in memory only.
 
@@ -16,6 +21,8 @@ const ACCESS_TOKEN_URL = 'https://github.com/login/oauth/access_token';
 const COPILOT_TOKEN_URL = 'https://api.github.com/copilot_internal/v2/token';
 const DEFAULT_API_BASE = 'https://api.githubcopilot.com';
 const REFRESH_BUFFER_MS = 300_000;
+const DEFAULT_TTL_MS = 25 * 60_000;
+const AUTHORIZATION_TTL_MS = 10 * 60_000;
 const TIMEOUT_MS = 15_000;
 
 // Identify the editor integration toward Copilot (required by the upstream). These headers
@@ -30,10 +37,79 @@ const EDITOR_HEADERS: Record<string, string> = {
 export const COPILOT_REAUTH_MESSAGE =
   'GitHub authorization expired or revoked: re-authorize the github-copilot connection';
 
+/** Why a model's connection could not obtain a Copilot token; thrown by the adapter at call time. */
+export type CopilotModel = ModelConfig & { credentialError?: Error };
+
+/**
+ * Failure of the token exchange, shaped like an SDK error (`status`, `headers`, `error`) so the
+ * shared classifier, health, trace and usage treat it as any other provider error.
+ */
+export class CopilotAuthError extends Error {
+  readonly status?: number;
+  readonly headers?: Record<string, string>;
+  readonly error?: unknown;
+  constructor(message: string, status?: number, headers?: Record<string, string>, error?: unknown) {
+    super(message);
+    this.name = 'CopilotAuthError';
+    if (status !== undefined) { this.status = status; this.error = error ?? { message }; }
+    if (headers) this.headers = headers;
+  }
+}
+
+/** `user` when a person started the turn, `agent` for tool results and follow-ups: Copilot bills them differently. */
+function turnHeaders(messages: unknown): Record<string, string> {
+  const list = (Array.isArray(messages) ? messages : []) as Array<{ role?: string; content?: unknown }>;
+  const parts = (content: unknown): Array<{ type?: string }> => (Array.isArray(content) ? content : []);
+  const last = list.at(-1);
+  const fromUser = last?.role === 'user' && !parts(last.content).some((p) => p.type === 'tool_result');
+  const vision = list.some((m) => parts(m.content).some((p) => p.type === 'image' || p.type === 'image_url'));
+  return {
+    'x-initiator': fromUser ? 'user' : 'agent',
+    'Openai-Intent': 'conversation-panel',
+    ...(vision ? { 'Copilot-Vision-Request': 'true' } : {}),
+  };
+}
+
 export class GithubCopilotAdapter extends OpenAIAdapter {
-  protected override requestOptions(opts?: CallOptions): { headers: Record<string, string | null> } {
-    const base = super.requestOptions(opts);
-    return { headers: { ...base.headers, ...EDITOR_HEADERS } };
+  protected override getClient(model: CopilotModel): OpenAI {
+    if (model.credentialError) throw model.credentialError;
+    return new OpenAI({
+      apiKey: model.apiKey ?? '',
+      baseURL: model.endpoint || DEFAULT_API_BASE,
+      timeout: model.timeout ?? 60000,
+      maxRetries: 0,
+      defaultHeaders: EDITOR_HEADERS,
+    });
+  }
+
+  private withHeaders(messages: unknown, opts?: CallOptions): CallOptions {
+    // The client's own headers win over the per-turn ones; the editor identity always applies.
+    return { ...opts, headers: { ...turnHeaders(messages), ...opts?.headers, ...EDITOR_HEADERS } };
+  }
+
+  /** A 401 from the chat endpoint means the cached Copilot token is dead: exchange again next time. */
+  private forgetOn401(err: unknown, model: ModelConfig): never {
+    if ((err as { status?: number })?.status === 401) dropCopilotToken(model.apiKey);
+    throw err;
+  }
+
+  override async chatCompletion(request: ChatCompletionRequest, model: ModelConfig, opts?: CallOptions): Promise<ChatCompletionResponse> {
+    try { return await super.chatCompletion(request, model, this.withHeaders(request.messages, opts)); }
+    catch (err) { return this.forgetOn401(err, model); }
+  }
+
+  override async *streamCompletion(request: ChatCompletionRequest, model: ModelConfig, opts?: CallOptions): AsyncIterable<StreamChunk> {
+    try { yield* super.streamCompletion(request, model, this.withHeaders(request.messages, opts)); }
+    catch (err) { this.forgetOn401(err, model); }
+  }
+
+  protected override messagesOptions(request: MessagesRequest): { headers: Record<string, string> } {
+    return { headers: turnHeaders(request.messages) };
+  }
+
+  override async messages(request: MessagesRequest, model: ModelConfig): Promise<MessagesResponse> {
+    try { return await super.messages(request, model); }
+    catch (err) { return this.forgetOn401(err, model); }
   }
 }
 
@@ -89,60 +165,104 @@ export async function pollCopilotDeviceFlow(deviceCode: string): Promise<DeviceP
   }
 }
 
+// ── Pending authorizations ───────────────────────────────────────────────────
+// The GitHub token never leaves the service: the client gets a single-use id and sends it back
+// with the connection create/patch.
+// ponytail: in memory, lost on restart (the user authorizes again).
+
+interface Authorization { token: string; userId: string; expiresAt: number }
+const authorizations = new Map<string, Authorization>();
+
+export function keepAuthorization(token: string, userId: string): string {
+  for (const [id, a] of authorizations) if (a.expiresAt <= Date.now()) authorizations.delete(id);
+  const id = randomUUID();
+  authorizations.set(id, { token, userId, expiresAt: Date.now() + AUTHORIZATION_TTL_MS });
+  return id;
+}
+
+/** The token behind an id, only for the user who authorized it and while it is fresh. Does not consume. */
+export function peekAuthorization(id: string, userId: string): string | undefined {
+  const a = authorizations.get(id);
+  return a && a.userId === userId && a.expiresAt > Date.now() ? a.token : undefined;
+}
+
+export function consumeAuthorization(id: string): void { authorizations.delete(id); }
+
 // ── Copilot token exchange (in-memory cache, refreshed 5 min before expiry) ──
 
 interface CopilotSession { token: string; expiresAt: number; apiBase: string }
+// Keyed by connection and stored credential, so a re-authorization never reuses the old token.
 const sessions = new Map<string, CopilotSession>();
+const pending = new Map<string, Promise<CopilotSession>>();
 
 /** Test hook: forget every cached Copilot token. */
-export function clearCopilotSessions(): void { sessions.clear(); }
+export function clearCopilotSessions(): void { sessions.clear(); pending.clear(); }
+
+function dropCopilotToken(token: string | undefined): void {
+  for (const [key, s] of sessions) if (s.token === token) sessions.delete(key);
+}
 
 function validApiBase(value: unknown): string {
+  if (value === undefined) return DEFAULT_API_BASE;
   try {
     const u = new URL(String(value));
     if (u.protocol === 'https:' && (u.hostname === 'githubcopilot.com' || u.hostname.endsWith('.githubcopilot.com'))) {
       return u.origin;
     }
   } catch { /* fall through */ }
+  console.warn('github-copilot: ignoring the API host returned by the token exchange (not an https githubcopilot.com host)');
   return DEFAULT_API_BASE;
+}
+
+/** One exchange of a GitHub token for a short-lived Copilot token. Never logs either token. */
+export async function exchangeCopilotToken(githubToken: string): Promise<CopilotSession> {
+  let res: Response;
+  try {
+    res = await fetch(COPILOT_TOKEN_URL, {
+      headers: { Accept: 'application/json', Authorization: `token ${githubToken}`, ...EDITOR_HEADERS },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+  } catch {
+    throw new CopilotAuthError('github copilot token exchange failed: network error or timeout');
+  }
+  if (!res.ok) {
+    const headers = Object.fromEntries(res.headers);
+    const body = (await res.json().catch(() => undefined)) as { error?: unknown; message?: string } | undefined;
+    if (res.status === 401 || res.status === 403 || res.status === 404) {
+      throw new CopilotAuthError(
+        `${COPILOT_REAUTH_MESSAGE} (HTTP ${res.status}; the account may also lack a Copilot subscription)`,
+        res.status === 403 ? 403 : 401, headers,
+      );
+    }
+    throw new CopilotAuthError(`github copilot token exchange failed: HTTP ${res.status}`, res.status, headers, body?.error ? body : undefined);
+  }
+  const data = (await res.json()) as { token?: string; expires_at?: number; endpoints?: { api?: string } };
+  if (!data.token) throw new CopilotAuthError('github copilot token exchange returned no token', 502);
+  return {
+    token: data.token,
+    expiresAt: data.expires_at ? data.expires_at * 1000 : Date.now() + DEFAULT_TTL_MS,
+    apiBase: validApiBase(data.endpoints?.api),
+  };
 }
 
 export async function resolveGithubCopilotCredential(
   connection: ProviderConnection,
 ): Promise<{ token: string; apiBase: string }> {
-  const cached = sessions.get(connection.id);
+  const missing = 'github-copilot connection has no GitHub authorization: authorize it first';
+  const { oauthEnc } = connection.credentials as { oauthEnc?: string };
+  if (!oauthEnc) throw new CopilotAuthError(missing, 401);
+  const key = `${connection.id}:${createHash('sha256').update(oauthEnc).digest('hex')}`;
+  const cached = sessions.get(key);
   if (cached && Date.now() < cached.expiresAt - REFRESH_BUFFER_MS) return cached;
 
-  const creds = connection.credentials as { oauthEnc?: string };
-  if (!creds.oauthEnc) throw new Error('github-copilot connection has no GitHub authorization: authorize it first');
-  const res = await fetch(COPILOT_TOKEN_URL, {
-    headers: { Accept: 'application/json', Authorization: `token ${decryptCredential(creds.oauthEnc)}`, ...EDITOR_HEADERS },
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
-  if (res.status === 401 || res.status === 403 || res.status === 404) {
-    sessions.delete(connection.id);
-    throw new Error(`${COPILOT_REAUTH_MESSAGE} (HTTP ${res.status}; the account may also lack a Copilot subscription)`);
+  let flight = pending.get(key);
+  if (!flight) {
+    let githubToken: string;
+    try { githubToken = decryptCredential(oauthEnc); } catch { throw new CopilotAuthError(missing, 401); }
+    flight = exchangeCopilotToken(githubToken)
+      .then((s) => { sessions.set(key, s); return s; })
+      .finally(() => pending.delete(key));
+    pending.set(key, flight);
   }
-  if (!res.ok) throw new Error(`github copilot token exchange failed: HTTP ${res.status}`);
-  const data = (await res.json()) as { token?: string; expires_at?: number; endpoints?: { api?: string } };
-  if (!data.token) throw new Error('github copilot token exchange returned no token');
-  const session: CopilotSession = {
-    token: data.token,
-    expiresAt: (data.expires_at ?? 0) * 1000,
-    apiBase: validApiBase(data.endpoints?.api),
-  };
-  sessions.set(connection.id, session);
-  return session;
-}
-
-/** Model ids available to the authorized account (`GET {api}/models`). */
-export async function listCopilotModels(connection: ProviderConnection): Promise<string[]> {
-  const { token, apiBase } = await resolveGithubCopilotCredential(connection);
-  const res = await fetch(`${connection.endpoint || apiBase}/models`, {
-    headers: { Accept: 'application/json', Authorization: `Bearer ${token}`, ...EDITOR_HEADERS },
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
-  if (!res.ok) throw new Error(`github copilot models failed: HTTP ${res.status}`);
-  const data = (await res.json()) as { data?: Array<{ id?: string }> };
-  return (data.data ?? []).map((m) => m.id).filter((id): id is string => typeof id === 'string');
+  return flight;
 }

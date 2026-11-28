@@ -13,8 +13,8 @@
  *   npm run import:catalog --workspace=packages/service -- --connection <id> [--provider <id>]
  */
 import { readFileSync } from 'node:fs';
-import type { ModelInstance, ProviderId, TokenCost } from '@routerly/shared';
-import { catalogFetcher, type ProviderCatalog } from '../modules/catalog/fetcher.js';
+import { normalizeCapabilities, type ModelInstance, type ProviderId, type TokenCost } from '@routerly/shared';
+import { catalogFetcher, isProposable, type ProviderCatalog } from '../modules/catalog/fetcher.js';
 import { readConfig, writeConfig } from '../modules/config/loader.js';
 
 const { version: pkgVersion } = JSON.parse(
@@ -23,7 +23,9 @@ const { version: pkgVersion } = JSON.parse(
 
 type CatalogEntry = ProviderCatalog[string]['models'][number];
 
-function mapCost(entry: CatalogEntry): TokenCost {
+function mapCost(entry: CatalogEntry): TokenCost | undefined {
+  // No published price: "price not tracked" (no cost), never 0 (ROUT-547).
+  if (entry.input === undefined || entry.output === undefined) return undefined;
   return {
     inputPerMillion: entry.input,
     outputPerMillion: entry.output,
@@ -70,7 +72,7 @@ export async function importCatalog(opts: {
   let upserted = 0;
 
   for (const entry of providerEntry.models) {
-    if (entry.deprecated === true) continue;
+    if (!isProposable(entry)) continue;
 
     const id = `${opts.connectionId}__${entry.id}`;
     const cost = mapCost(entry);
@@ -79,8 +81,9 @@ export async function importCatalog(opts: {
     const contextWindow = entry.contextWindow ?? 0;
 
     const next: Pick<ModelInstance, 'cost' | 'contextWindow' | 'capabilities'> = {
-      cost, contextWindow,
-      ...(entry.capabilities !== undefined ? { capabilities: entry.capabilities } : {}),
+      ...(cost !== undefined ? { cost } : {}),
+      contextWindow,
+      ...(entry.capabilities !== undefined ? { capabilities: normalizeCapabilities(entry.capabilities) } : {}),
     };
 
     const existingIdx = instances.findIndex(i => i.id === id);
@@ -92,8 +95,9 @@ export async function importCatalog(opts: {
 
     const existing = instances[existingIdx]!;
     const current: Pick<ModelInstance, 'cost' | 'contextWindow' | 'capabilities'> = {
-      cost: existing.cost, contextWindow: existing.contextWindow,
-      ...(existing.capabilities !== undefined ? { capabilities: existing.capabilities } : {}),
+      ...(existing.cost !== undefined ? { cost: existing.cost } : {}),
+      contextWindow: existing.contextWindow,
+      ...(existing.capabilities !== undefined ? { capabilities: normalizeCapabilities(existing.capabilities) } : {}),
     };
 
     if (JSON.stringify(current) !== JSON.stringify(next)) {

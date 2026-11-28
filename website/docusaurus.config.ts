@@ -4,7 +4,7 @@ import type * as Preset from '@docusaurus/preset-classic';
 
 const config: Config = {
   title: 'Routerly',
-  tagline: 'One gateway. Any AI model. Total control.',
+  tagline: 'Self-hosted LLM gateway. You decide what "best model" means.',
   favicon: 'img/favicon.svg',
 
   future: {
@@ -18,7 +18,7 @@ const config: Config = {
   projectName: 'Routerly',
 
   onBrokenLinks: 'throw',
-  onBrokenMarkdownLinks: 'warn',
+  onBrokenAnchors: 'throw',
 
   headTags: [
     {
@@ -31,6 +31,12 @@ const config: Config = {
     },
   ],
 
+  markdown: {
+    hooks: {
+      onBrokenMarkdownLinks: 'warn',
+    },
+  },
+
   i18n: {
     defaultLocale: 'en',
     locales: ['en'],
@@ -42,6 +48,17 @@ const config: Config = {
       {
         docs: {
           path: '../docs',
+          // uat (catalogo UAT, non versionato), analysis e analisi (analisi interne) non sono pubblicati e contengono < e { che MDX leggerebbe come JSX.
+          // exclude sostituisce i default di Docusaurus, quindi li ripetiamo.
+          exclude: [
+            '**/_*.{js,jsx,ts,tsx,md,mdx}',
+            '**/_*/**',
+            '**/*.test.{js,jsx,ts,tsx}',
+            '**/__tests__/**',
+            'uat/**',
+            'analysis/**',
+            'analisi/**',
+          ],
           routeBasePath: '/',
           sidebarPath: './sidebars.ts',
           editUrl: 'https://github.com/Inebrio/Routerly/edit/main/',

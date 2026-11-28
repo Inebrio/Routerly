@@ -21,12 +21,12 @@ vi.mock('./ExperimentLayout', () => ({ useExperiment: vi.fn() }));
 
 // ponytail: mock SearchableSelect as a plain <select> so onChange fires on selectOptions
 vi.mock('../../components/SearchableSelect', () => ({
-  SearchableSelect: ({ options, value, onChange, ariaLabel, disabled }: {
+  SearchableSelect: ({ options, value, onChange, ariaLabel, disabled, id }: {
     options: { value: string; label: string }[];
-    value: string; onChange: (v: string) => void; ariaLabel?: string; disabled?: boolean;
+    value: string; onChange: (v: string) => void; ariaLabel?: string; disabled?: boolean; id?: string;
   }) => (
-    <select aria-label={ariaLabel ?? 'select'} value={value} disabled={disabled} onChange={e => onChange(e.target.value)}>
-      {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+    <select id={id} aria-label={id ? undefined : ariaLabel ?? 'select'} value={value} disabled={disabled} onChange={e => onChange(e.target.value)}>
+      {options.map(o => <option key={o.value} value={o.value} data-blocked={(o as { blocked?: string }).blocked}>{o.label}</option>)}
     </select>
   ),
 }));
@@ -71,7 +71,7 @@ beforeEach(() => {
   mockGetModels.mockResolvedValue(models);
   mockCreate.mockResolvedValue({ ...existing, token: 'sk-rt-secret' });
   mockUpdate.mockResolvedValue(existing);
-  setAuth(['experiments:read', 'experiments:manage']);
+  setAuth(['experiments:read', 'experiments:manage', 'model:read']);
   setContext(null);
 });
 
@@ -129,9 +129,9 @@ describe('ExperimentConfigTab: create', () => {
   it('hides the sticky key selector unless the rotation is sticky', async () => {
     const user = userEvent.setup();
     renderTab();
-    await waitFor(() => expect(screen.getByLabelText('Sticky key')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByLabelText('Sticky on')).toBeInTheDocument());
     await user.selectOptions(screen.getByLabelText('Rotation'), 'round-robin');
-    expect(screen.queryByLabelText('Sticky key')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Sticky on')).not.toBeInTheDocument();
   });
 
   it('adds and removes variant rows', async () => {
@@ -140,7 +140,7 @@ describe('ExperimentConfigTab: create', () => {
     await waitFor(() => expect(screen.getByLabelText('Variant 1 router')).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: /add variant/i }));
     expect(screen.getByLabelText('Variant 3 router')).toBeInTheDocument();
-    await user.click(screen.getByTitle('Remove variant 3'));
+    await user.click(screen.getAllByRole('button', { name: 'Remove variant' })[2]!);
     expect(screen.queryByLabelText('Variant 3 router')).not.toBeInTheDocument();
   });
 
@@ -150,7 +150,7 @@ describe('ExperimentConfigTab: create', () => {
     await waitFor(() => expect(screen.getByLabelText('Variant 1 router')).toBeInTheDocument());
     await user.type(screen.getByLabelText('Name'), 'Judged');
     await user.selectOptions(screen.getByLabelText('Variant 1 router'), 'p1');
-    await user.click(screen.getByRole('checkbox'));
+    await user.click(screen.getByRole('switch'));
     await user.selectOptions(screen.getByLabelText('Judge model'), 'gpt-4o');
     await user.type(screen.getByLabelText('Criteria'), 'Answers the question\n\nStays factual');
     await user.clear(screen.getByLabelText(/share of calls judged/i));
@@ -229,5 +229,27 @@ describe('ExperimentConfigTab: edit', () => {
     await waitFor(() => expect(screen.getByLabelText('Name')).toBeDisabled());
     expect(screen.queryByRole('button', { name: /save changes/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /add variant/i })).not.toBeInTheDocument();
+  });
+});
+
+describe('ExperimentConfigTab judge model (ROUT-899)', () => {
+  it('offers routable chat models; the disabled saved judge stays, blocked, and is saved unchanged', async () => {
+    mockGetModels.mockResolvedValue([...models, { id: 'off', provider: 'openai', enabled: false }, { id: 'emb', provider: 'openai', capabilities: { embedding: true } }]);
+    setContext({ ...existing, judge: { enabled: true, modelId: 'off', criteria: [], sampleRate: 1 } });
+    const user = userEvent.setup();
+    renderTab();
+    const select = screen.getByLabelText('Judge model') as HTMLSelectElement;
+    await waitFor(() => expect(Array.from(select.options).map(o => `${o.value}:${o.dataset['blocked'] ?? ''}`)).toEqual(['gpt-4o:', 'off:disabled']));
+    await user.click(screen.getByRole('button', { name: /save/i }));
+    await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
+    expect(JSON.stringify(mockUpdate.mock.calls[0])).toContain('"modelId":"off"');
+  });
+
+  it('a model read error is shown under the selector, not as a router error', async () => {
+    mockGetModels.mockRejectedValue(new Error('boom'));
+    setContext({ ...existing, judge: { enabled: true, modelId: 'off', criteria: [], sampleRate: 1 } });
+    renderTab();
+    expect(await screen.findByTestId('model-list-notice')).toBeInTheDocument();
+    expect(screen.queryByText('boom')).toBeNull();
   });
 });

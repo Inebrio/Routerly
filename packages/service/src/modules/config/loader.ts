@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile, rename, unlink, chmod, stat } from 'node:fs
 import { dirname } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import lockfile from 'proper-lockfile';
-import type { ModelConfig, RouterConfig, UserConfig, RoleConfig, Settings, UsageRecord, NotificationInboxItem, ModuleRecord, ProviderConnection, ModelInstance, Profile, ExperimentConfig } from '@routerly/shared';
+import type { ModelConfig, RouterConfig, UserConfig, RoleConfig, Settings, UsageRecord, NotificationInboxItem, ModuleRecord, ProviderConnection, ModelInstance, Profile, ExperimentConfig, SpendGroupConfig, McpServerConfig, McpGatewayConfig, McpOAuthState } from '@routerly/shared';
 import { CONFIG_PATHS } from '../../lib/paths.js';
 import { notifyWrite } from './write-hooks.js';
 import { readUsageNdjson, writeUsageNdjson, appendUsageRecordsNdjson } from './usageNdjson.js';
@@ -47,6 +47,10 @@ const DEFAULTS: Record<string, unknown> = {
   modules: [] as ModuleRecord[],
   profiles: [] as Profile[],
   experiments: [] as ExperimentConfig[],
+  spendGroups: [] as SpendGroupConfig[],
+  mcpServers: [] as McpServerConfig[],
+  mcpGateways: [] as McpGatewayConfig[],
+  mcpOauth: {} as Record<string, McpOAuthState>,
   connections: [] as ProviderConnection[],
   instances: [] as ModelInstance[],
   usage: [] as UsageRecord[],
@@ -66,6 +70,10 @@ type StoredTypeMap = {
   modules: ModuleRecord[];
   profiles: Profile[];
   experiments: ExperimentConfig[];
+  spendGroups: SpendGroupConfig[];
+  mcpServers: McpServerConfig[];
+  mcpGateways: McpGatewayConfig[];
+  mcpOauth: Record<string, McpOAuthState>;
   connections: ProviderConnection[];
   instances: ModelInstance[];
   usage: UsageRecord[];
@@ -322,7 +330,13 @@ export async function appendUsageRecord(record: UsageRecord): Promise<void> {
 export async function appendUsageRecords(records: UsageRecord[]): Promise<void> {
   if (process.env['ROUTERLY_SKIP_TRACKING']) return; // ponytail: env guard, skips write in e2e/test runs
   if (records.length === 0) return;
-  await appendUsageRecordsNdjson(records);
+  // Usage accounting must never fail a request or crash the process: several
+  // callers fire trackUsage without awaiting it, so a rejection here would be unhandled.
+  try {
+    await appendUsageRecordsNdjson(records);
+  } catch (err) {
+    console.error(`[usage] failed to write ${records.length} usage record(s): ${(err as Error).message}`);
+  }
 }
 
 /**

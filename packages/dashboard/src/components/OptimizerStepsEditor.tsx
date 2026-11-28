@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Download, GripVertical } from 'lucide-react';
-import { OPTIMIZER_CATALOG, type OptimizerClass } from '@routerly/shared';
+import { OPTIMIZER_CATALOG } from '@routerly/shared';
 import {
   getLlmLinguaModel,
   installLlmLinguaModel,
@@ -12,14 +12,13 @@ import {
   type OptimizerStep,
 } from '../api';
 import { SearchableSelect } from './SearchableSelect';
+import { Toggle } from './Toggle';
+import { FormField } from './FormField';
+import { AdvancedSettings } from './AdvancedSettings';
+import { ReadOnlyContext } from './readOnlyContext';
+import { EmptyState } from './EmptyState';
 
 /** Reversibility, said in one word next to the optimizer's name. */
-const KLASS_COLOR: Record<OptimizerClass, string> = {
-  lossless: 'var(--success)',
-  recoverable: 'var(--primary)',
-  lossy: 'var(--warning)',
-};
-
 export type OptimizerRow = { id: OptimizerId; enabled: boolean; threshold?: number; model?: string };
 
 /** Configured steps first, in order, then any installed optimizer not yet configured. */
@@ -91,7 +90,7 @@ function CheckpointRow({ checkpoint, editable, onInstall }: {
         <div style={{ fontSize: '0.75rem', fontWeight: 600 }}>
           {c.label}
           {c.isDefault && (
-            <span style={{ fontSize: '0.62rem', fontWeight: 500, color: 'var(--text-muted)', marginLeft: 6 }}>default</span>
+            <span style={{ fontSize: '0.62rem', fontWeight: 500, color: 'var(--text-muted)', marginLeft: 6 }}>{t('common.optimizerSteps.defaultBadge')}</span>
           )}
         </div>
         <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: 2, lineHeight: 1.45 }}>
@@ -101,7 +100,7 @@ function CheckpointRow({ checkpoint, editable, onInstall }: {
           <div style={{ marginTop: 6 }}>
             <div
               role="progressbar"
-              aria-label={`Downloading ${c.label}`}
+              aria-label={t('common.optimizerSteps.downloadingLabel', { label: c.label })}
               aria-valuenow={c.progress ?? 0}
               aria-valuemin={0}
               aria-valuemax={100}
@@ -117,7 +116,7 @@ function CheckpointRow({ checkpoint, editable, onInstall }: {
             </div>
             <div style={{ fontSize: '0.66rem', color: 'var(--text-muted)', marginTop: 4 }}>
               {c.progress ?? 0}%
-              {c.totalBytes ? ` (${mb(c.loadedBytes ?? 0)} of ${mb(c.totalBytes)} MB)` : ''}
+              {c.totalBytes ? ` (${t('common.optimizerSteps.progressOf', { loaded: mb(c.loadedBytes ?? 0), total: mb(c.totalBytes) })})` : ''}
             </div>
           </div>
         )}
@@ -135,7 +134,7 @@ function CheckpointRow({ checkpoint, editable, onInstall }: {
           onClick={onInstall}
           style={{ display: 'flex', alignItems: 'center', gap: 5, whiteSpace: 'nowrap' }}
         >
-          <Download size={13} /> {c.error ? 'Retry' : 'Download'}
+          <Download size={13} /> {c.error ? t('common.optimizerSteps.retry') : t('common.optimizerSteps.download')}
         </button>
       ) : null}
     </div>
@@ -164,15 +163,17 @@ function LlmLinguaPanel({ state, value, onPick, onState, editable }: {
     try {
       onState(await installLlmLinguaModel(key));
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Failed to start the download');
+      setErr(e instanceof Error ? e.message : t('common.optimizerSteps.startFailed'));
     }
   }
 
-  if (!state.runtimeInstalled) {
+  if (!state.runtimeUsable) {
+    // Same notice for both causes; the reason picks the sentence, the raw error is secondary detail.
+    const reason = state.runtimeReason === 'load_failed' ? 'loadFailed' : 'notInstalled';
     return (
-      <div style={{ fontSize: '0.7rem', color: 'var(--warning)', marginTop: 8, lineHeight: 1.45 }}>
-        The optional @huggingface/transformers dependency is not installed on the service host. Install it and restart
-        the service to enable this step.
+      <div className="notice-info" role="status" style={{ marginTop: 8, marginBottom: 0 }}>
+        <div>{t(`common.optimizerSteps.runtime.${reason}`)}</div>
+        {state.runtimeDetail && <code className="notice-detail" dir="ltr">{state.runtimeDetail}</code>}
       </div>
     );
   }
@@ -184,7 +185,7 @@ function LlmLinguaPanel({ state, value, onPick, onState, editable }: {
       onMouseDown={e => e.stopPropagation()}
     >
       <div style={{ fontSize: '0.68rem', color: 'var(--text-secondary)', marginBottom: 2 }}>
-        Checkpoints on the service host. They are shared: every router that picks one uses the same download.
+        {t('common.optimizerSteps.checkpointsNote')}
       </div>
       {state.checkpoints.map(c => (
         <CheckpointRow key={c.key} checkpoint={c} editable={editable} onInstall={() => void install(c.key)} />
@@ -195,7 +196,7 @@ function LlmLinguaPanel({ state, value, onPick, onState, editable }: {
           <span style={{ fontSize: '0.68rem', color: 'var(--text-secondary)' }}>{t('common.optimizerSteps.thisStepRunsOn')}</span>
           <SearchableSelect
             style={{ width: 260 }}
-            ariaLabel="LLMLingua-2 checkpoint"
+            ariaLabel={t('common.optimizerSteps.checkpointAria')}
             value={value}
             disabled={!editable}
             onChange={onPick}
@@ -210,7 +211,7 @@ function LlmLinguaPanel({ state, value, onPick, onState, editable }: {
           to end up with an enabled step that silently does nothing. */}
       {picked && picked.state !== 'ready' && (
         <div style={{ fontSize: '0.68rem', color: 'var(--warning)', marginTop: 6, lineHeight: 1.45 }}>
-          {picked.label} is not downloaded, so this step is skipped on every request. Download it, or pick one that is.
+          {t('common.optimizerSteps.notDownloaded', { label: picked.label })}
         </div>
       )}
     </div>
@@ -230,6 +231,7 @@ interface OptimizerStepsEditorProps {
  * same pipeline.
  */
 export function OptimizerStepsEditor({ rows, setRows, disabled = false }: OptimizerStepsEditorProps) {
+  const { t } = useTranslation();
   const [draggedIdx, setDraggedIdx] = useState<number | null>(null);
   const editable = !disabled;
   const { state: llmLingua, setState: setLlmLingua } = useLlmLinguaModel(rows.some(r => r.id === 'llmlingua-2'));
@@ -287,20 +289,17 @@ export function OptimizerStepsEditor({ rows, setRows, disabled = false }: Optimi
   }
 
   if (rows.length === 0) {
-    return (
-      <div className="empty-state">
-        <p>No optimizers installed.</p>
-      </div>
-    );
+    return <EmptyState compact title={t('common.optimizerSteps.noneInstalled')} />;
   }
 
   return (
+    <ReadOnlyContext.Provider value={!editable}>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10, ...(editable ? {} : { pointerEvents: 'none', opacity: 0.6 }) }}>
       {rows.map((row, idx) => {
         const meta = OPTIMIZER_CATALOG[row.id];
         const spec = meta?.threshold;
         const needsCheckpoint = row.id === 'llmlingua-2';
-        const toggleable = editable && (!needsCheckpoint || llmLinguaReady || row.enabled);
+        const toggleable = editable && (!needsCheckpoint || (llmLingua?.runtimeUsable && llmLinguaReady) || row.enabled);
         return (
         <div
           key={row.id}
@@ -319,58 +318,42 @@ export function OptimizerStepsEditor({ rows, setRows, disabled = false }: Optimi
           }}
         >
           <div style={{ color: 'var(--text-muted)', paddingTop: 2 }}><GripVertical size={16} /></div>
-          <label
-            style={{ display: 'flex', alignItems: 'center', paddingTop: 1, cursor: toggleable ? 'pointer' : 'default' }}
-            title={toggleable ? undefined : 'Download a checkpoint below to enable this step'}
-          >
-            <input
-              type="checkbox"
-              checked={row.enabled}
-              disabled={!toggleable}
-              onChange={() => toggle(idx)}
-              style={{ width: 15, height: 15, accentColor: 'var(--primary)', cursor: toggleable ? 'pointer' : 'default' }}
-            />
-          </label>
           <div style={{ flex: 1, minWidth: 0 }} data-testid={`optimizer-row-body-${row.id}`}>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
-              <span style={{ fontSize: '0.9rem', fontWeight: 600 }}>{meta?.label ?? row.id}</span>
-              {meta && (
-                <span style={{
-                  fontSize: '0.62rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em',
-                  color: KLASS_COLOR[meta.klass],
-                }}>
-                  {meta.klass}
-                </span>
-              )}
+              <Toggle
+                checked={row.enabled}
+                disabled={!toggleable}
+                onChange={() => toggle(idx)}
+                label={meta?.label ?? row.id}
+              />
+              {meta && <span className="badge badge-neutral">{t(`routers.compactor.class.${meta.klass}`)}</span>}
             </div>
             <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 2, lineHeight: 1.45 }}>
               {meta?.description}
             </div>
+            {/* The reason a switch is locked stays on screen (never only in a tooltip). */}
+            {editable && !toggleable && llmLingua?.runtimeUsable && (
+              <div className="form-hint">{t('common.optimizerSteps.needsCheckpoint')}</div>
+            )}
             {spec && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
-                <label
-                  htmlFor={`optimizer-threshold-${row.id}`}
-                  style={{ fontSize: '0.68rem', color: 'var(--text-secondary)' }}
-                >
-                  {spec.label}
-                </label>
-                <input
-                  id={`optimizer-threshold-${row.id}`}
-                  type="number"
-                  min={spec.min}
-                  max={spec.max}
-                  step={spec.step}
-                  className="form-input"
-                  placeholder={spec.default != null ? String(spec.default) : ''}
-                  disabled={!editable}
-                  style={{ width: 84, padding: '4px 8px', fontSize: '0.8rem' }}
-                  value={row.threshold ?? ''}
-                  onChange={e => setThreshold(idx, e.target.value)}
-                  onMouseDown={e => e.stopPropagation()}
-                />
-                <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{spec.unit}</span>
-                <span style={{ fontSize: '0.66rem', color: 'var(--text-muted)', lineHeight: 1.4 }}>{spec.help}</span>
+              <AdvancedSettings testId={`optimizer-advanced-${row.id}`} forceOpen={row.threshold != null}>
+              <div className="field-max">
+                <FormField label={spec.label} hint={spec.help} suffix={spec.unit}>
+                  <input
+                    type="number"
+                    min={spec.min}
+                    max={spec.max}
+                    step={spec.step}
+                    className="form-input"
+                    placeholder={spec.default != null ? String(spec.default) : ''}
+                    disabled={!editable}
+                    value={row.threshold ?? ''}
+                    onChange={e => setThreshold(idx, e.target.value)}
+                    onMouseDown={e => e.stopPropagation()}
+                  />
+                </FormField>
               </div>
+              </AdvancedSettings>
             )}
             {needsCheckpoint && llmLingua && (
               <LlmLinguaPanel
@@ -386,5 +369,6 @@ export function OptimizerStepsEditor({ rows, setRows, disabled = false }: Optimi
         );
       })}
     </div>
+    </ReadOnlyContext.Provider>
   );
 }

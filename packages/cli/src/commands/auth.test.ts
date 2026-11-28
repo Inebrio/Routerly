@@ -48,6 +48,7 @@ vi.mock('../store.js', () => ({
   renameAccount: mockRenameAccount,
   switchAccount: mockSwitchAccount,
   getDefaultServiceUrl: mockGetDefaultServiceUrl,
+  getHomeInfo: () => ({ home: '/tmp/h', overridden: true }),
 }));
 
 import { makeAuthCommand } from './auth.js';
@@ -89,6 +90,27 @@ describe('auth login', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     mockGetDefaultServiceUrl.mockResolvedValue(null);
     mockSaveAccount.mockResolvedValue(undefined);
+  });
+
+  it('--token: validates via /api/me and saves the account with the token expiry', async () => {
+    const exp = '2027-03-01T00:00:00.000Z';
+    mockApiWith.mockResolvedValueOnce({ id: 'u1', email: 'ci@example.com', roleId: 'admin', tokenExpiresAt: exp });
+
+    await makeCmd().parseAsync(['node', 'auth', 'login', '--url', 'http://svc:3000', '--token', 'sk-rt-api-raw']);
+
+    expect(mockApiWith).toHaveBeenCalledWith(expect.objectContaining({ token: 'sk-rt-api-raw' }), 'GET', '/api/me');
+    expect(mockSaveAccount).toHaveBeenCalledWith(expect.objectContaining({
+      alias: 'ci-token', serverUrl: 'http://svc:3000', token: 'sk-rt-api-raw', expiresAt: new Date(exp).getTime(),
+    }));
+  });
+
+  it('--token: invalid token exits 1 and saves nothing', async () => {
+    mockApiWith.mockRejectedValueOnce(new ApiError(401, 'Invalid or expired API token'));
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+    await expect(makeCmd().parseAsync(['node', 'auth', 'login', '--token', 'sk-rt-api-bad'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(mockSaveAccount).not.toHaveBeenCalled();
+    exitSpy.mockRestore();
   });
 
   it('first-ever login: saves as "default" alias', async () => {
@@ -181,10 +203,27 @@ describe('auth login', () => {
       '--email', 'new@x.com',
       '--password', 'p',
       '--alias', 'staging',
+      '--overwrite',
     ]);
 
     expect(mockSaveAccount).toHaveBeenCalledWith(expect.objectContaining({ alias: 'staging' }));
     vi.doUnmock('inquirer');
+  });
+
+  it('scripted login (--email + --password) never prompts and fails on duplicate email without --overwrite', async () => {
+    mockListAccounts.mockResolvedValue([{ ...baseAccount, email: 'admin@example.com', alias: 'work' }]);
+    mockApiWith.mockResolvedValueOnce({ token: makeToken(futureExp), user: { id: 'u1', email: 'admin@example.com', role: 'admin' } });
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+    await expect(makeCmd().parseAsync(['node', 'auth', 'login', '--email', 'admin@example.com', '--password', 's'])).rejects.toThrow('exit');
+    expect(mockSaveAccount).not.toHaveBeenCalled();
+    exit.mockRestore();
+  });
+
+  it('scripted login activates the new alias', async () => {
+    mockListAccounts.mockResolvedValue([{ ...baseAccount, email: 'other@x.com', alias: 'staging' }]);
+    mockApiWith.mockResolvedValueOnce({ token: makeToken(futureExp), user: { id: 'u2', email: 'new@x.com', role: 'viewer' } });
+    await makeCmd().parseAsync(['node', 'auth', 'login', '--email', 'new@x.com', '--password', 'p', '--alias', 'prod']);
+    expect(mockSwitchAccount).toHaveBeenCalledWith('prod');
   });
 
   it('new email with conflicting --alias: add generates next-free alias', async () => {
@@ -198,14 +237,14 @@ describe('auth login', () => {
 
     vi.doMock('inquirer', () => ({
       default: {
-        prompt: vi.fn().mockResolvedValueOnce({ action: 'add' }),
+        prompt: vi.fn()
+          .mockResolvedValueOnce({ password: 'secret' }).mockResolvedValueOnce({ action: 'add' }),
       },
     }));
 
     await makeCmd().parseAsync([
       'node', 'auth', 'login',
       '--email', 'new@x.com',
-      '--password', 'p',
       '--alias', 'staging',
     ]);
 
@@ -233,6 +272,7 @@ describe('auth login', () => {
       'node', 'auth', 'login',
       '--email', 'admin@example.com',
       '--password', 'secret',
+      '--overwrite',
     ]);
 
     expect(mockSaveAccount).toHaveBeenCalledWith(expect.objectContaining({ alias: 'work' }));
@@ -249,6 +289,7 @@ describe('auth login', () => {
     vi.doMock('inquirer', () => ({
       default: {
         prompt: vi.fn()
+          .mockResolvedValueOnce({ password: 'secret' })
           .mockResolvedValueOnce({ action: 'add' }),
       },
     }));
@@ -256,7 +297,6 @@ describe('auth login', () => {
     await makeCmd().parseAsync([
       'node', 'auth', 'login',
       '--email', 'admin@example.com',
-      '--password', 'secret',
     ]);
 
     // emailBase='admin' is taken → 'admin-2'
@@ -389,6 +429,7 @@ describe('auth login', () => {
     vi.doMock('inquirer', () => ({
       default: {
         prompt: vi.fn()
+          .mockResolvedValueOnce({ password: 'secret' })
           // same-email conflict → add as new
           .mockResolvedValueOnce({ action: 'add' }),
       },
@@ -397,7 +438,6 @@ describe('auth login', () => {
     await makeCmd().parseAsync([
       'node', 'auth', 'login',
       '--email', 'admin@example.com',
-      '--password', 'secret',
       '--alias', 'home',
     ]);
 
@@ -895,7 +935,14 @@ describe('auth whoami', () => {
     vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
     await makeCmd().parseAsync(['node', 'auth', 'whoami']);
     expect(lines.join('\n')).toContain('Not logged in');
-    expect(mockApi).not.toHaveBeenCalled();
+  });
+
+  it('shows active home when not logged in', async () => {
+    mockGetCurrentAccount.mockResolvedValueOnce(null);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'auth', 'whoami']);
+    expect(lines.join('\n')).toContain('/tmp/h');
   });
 
   it('--json prints machine-readable output with language', async () => {

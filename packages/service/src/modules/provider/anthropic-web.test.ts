@@ -419,6 +419,24 @@ describe('AnthropicWebAdapter sendCompletion with Retry-After header', () => {
       .rejects.toThrow('retry after 30s');
   });
 
+  it('429 error carries status, retry-after header and parsed body for the lane', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockImplementation((url: string) => {
+      if (url.includes('/api/organizations') && !url.includes('chat_conversations')) {
+        return Promise.resolve({ ok: true, json: () => Promise.resolve(ORGS_RESPONSE) });
+      }
+      if (url.includes('chat_conversations') && !url.includes('completion')) {
+        return Promise.resolve({ ok: true, json: () => Promise.resolve(CONV_RESPONSE) });
+      }
+      return Promise.resolve({
+        ok: false, status: 429, statusText: 'Too Many Requests',
+        headers: { get: (h: string) => h.toLowerCase() === 'retry-after' ? '30' : null },
+        text: () => Promise.resolve('{"type":"error","error":{"type":"rate_limit_error","message":"slow down"}}'),
+      });
+    }));
+    const err = await new AnthropicWebAdapter().chatCompletion(makeRequest(), makeModel()).catch((e) => e);
+    expect(err).toMatchObject({ status: 429, headers: { 'retry-after': '30' }, error: { error: { message: 'slow down' } } });
+  });
+
   it('includes both retry-after and detail in error message', async () => {
     vi.stubGlobal('fetch', vi.fn((url: string) => {
       if ((url as string).includes('/api/organizations') && !(url as string).includes('chat_conversations')) {

@@ -9,27 +9,45 @@ sidebar_position: 5
 A GitHub Copilot plan (individual, Business or Enterprise) can serve as a provider in Routerly: chat, tools and streaming, on both the OpenAI and the Anthropic lane.
 
 :::warning
-The Copilot API is not publicly documented and GitHub may change it. Check that your Copilot plan and your organization's policy allow use through a gateway before enabling the connection. Copilot is flat-rate: Routerly records usage with a cost of 0 per token.
+Unofficial integration. GitHub does not document an HTTP chat API for Copilot: its documented route for third parties is the Copilot SDK, an agent runtime that rewrites requests. Routerly uses the sign-in of the editor extensions (their public OAuth client id and editor headers), which GitHub may change or refuse at any time. Check that your plan and your organization's policy allow it. A Copilot seat is for one person (GitHub Terms of Service, B.3).
 :::
 
 ## How it works
 
-1. You authorize Routerly once with the GitHub **device flow**: GitHub shows a code, you confirm it on `https://github.com/login/device` while signed in to the account that owns the Copilot seat.
-2. Routerly stores the resulting GitHub token encrypted in the connection. It is never returned by the API, written to logs or audit entries.
-3. For every request Routerly exchanges that token for a short-lived Copilot token (kept in memory only, renewed automatically before it expires) and calls the Copilot endpoint with the editor headers Copilot requires. Clients keep using the standard OpenAI or Anthropic SDK against Routerly.
+1. You authorize Routerly with the GitHub **device flow**: GitHub shows a code and you confirm it on `https://github.com/login/device`, signed in to the account that owns the seat.
+2. Routerly stores the GitHub token encrypted in the connection. It never leaves the service: not in API answers, logs or audit entries.
+3. Routerly exchanges it for a short-lived Copilot token, kept in memory and renewed 5 minutes before it expires.
+4. Chat requests go to the connection **endpoint** if set, otherwise to the host returned by the exchange (only an `https` host of `githubcopilot.com`), otherwise `https://api.githubcopilot.com`. The headers Copilot expects (editor identity, `x-initiator`, `Openai-Intent`, `Copilot-Vision-Request` with images) are added on this hop only.
 
 ## Set it up
 
-Dashboard: **Connections › Add**, pick **GitHub Copilot**, press **Authorize with GitHub**, enter the displayed code on GitHub, then **Create**. **Show account models** (when editing) lists the models your account can use.
+Dashboard: **Providers**, add a connection, pick **GitHub Copilot**, press **Authorize with GitHub**, enter the code on GitHub, then **Create**.
 
 CLI:
 
 ```bash
-routerly connections authorize --label "Copilot"
-routerly connections models <connection-id>
-routerly model add --id github-copilot/gpt-4o --provider github-copilot --connection <connection-id>
+routerly connections authorize --label copilot
+routerly model add --id copilot/gpt-4.1 --provider github-copilot --connection copilot --price-untracked
 ```
 
-## When the authorization is revoked
+## Cost
 
-If the GitHub token is revoked or the seat is removed, requests fail with `GitHub authorization expired or revoked: re-authorize the github-copilot connection`. Run `routerly connections authorize --connection <id>` or **Re-authorize with GitHub** in the dashboard.
+GitHub bills Copilot in AI credits with its own per-token prices. A model costs what you configure, as for any provider: enter the prices, or leave them out (`--price-untracked`) and usage shows the cost as not tracked.
+
+## Errors
+
+| Situation | What happens |
+|-----------|--------------|
+| Token revoked, seat removed or no Copilot subscription | 401/403 asking to authorize again; the router tries the next candidate |
+| Rate limit (`429`) | Cooldown from `retry-after`; the router tries the next candidate |
+| Quota exhausted | Treated as quota exhaustion |
+| GitHub unreachable or `5xx` | Treated as a provider failure |
+
+To authorize again: `routerly connections authorize --connection <id>`, or **Re-authorize with GitHub** on the connection.
+
+## Limits
+
+- Models that Copilot serves only on `/responses` do not work.
+- Claude models go through chat completions, not `/v1/messages`.
+- GitHub Enterprise Cloud with data residency (GHE.com) is not supported.
+- The model list of the account is not read: register models by id.

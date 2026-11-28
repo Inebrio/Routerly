@@ -74,7 +74,7 @@ describe('useUnsavedChanges', () => {
 describe('UnsavedChangesModal', () => {
   it('renders title and buttons', () => {
     render(<UnsavedChangesModal onConfirm={vi.fn()} onCancel={vi.fn()} />);
-    expect(screen.getByText('Unsaved Changes')).toBeTruthy();
+    expect(screen.getByText('Unsaved changes')).toBeTruthy();
     expect(screen.getByText('Stay')).toBeTruthy();
     expect(screen.getByText('Leave anyway')).toBeTruthy();
   });

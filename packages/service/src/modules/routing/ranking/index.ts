@@ -1,13 +1,17 @@
-import { DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, type RankingAlgorithmId, type RoutingCandidate, type SelectorType } from '@routerly/shared';
+import { DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, type RankingAlgorithmId, type RankingDecisionConfig, type RoutingCandidate, type SelectorType } from '@routerly/shared';
 import type { CandidateModel } from '../policies/types.js';
-import { SELECTOR_MAP } from '../selectors/index.js';
+import { SELECTOR_MAP, argmaxSelector } from '../selectors/index.js';
 import type { ScoredCandidate, SelectorContext } from '../selectors/index.js';
+import { rankWithDecisionModel, type DecisionRankEnv, type DecisionRankOutcome, type RankingDecisionCode } from './decision-model.js';
 
 export interface RankingInput {
   scoringCandidates: CandidateModel[];
   successfulResults: { type: string; weight: number; routing: { model: string; point: number }[] }[];
   selector: SelectorType;
   selectorCtx: Omit<SelectorContext, 'allAbstained'>;
+  /** Settings of the 'decision-model' algorithm and what it needs to call the model. */
+  decision?: RankingDecisionConfig;
+  env?: DecisionRankEnv;
 }
 
 export interface RankingOutput {
@@ -16,40 +20,53 @@ export interface RankingOutput {
   scored: ScoredCandidate[];
   abstained: string[];
   allAbstained: boolean;
+  /** Only for 'decision-model': what the decision model did, or why the default ranked instead. */
+  decision?: RankingDecisionTrace;
 }
 
-export type RankingFn = (input: RankingInput) => RankingOutput;
+/** Trace/simulator view of a decision-model ranking. `defaultApplied` is true when the default algorithm ranked. */
+export interface RankingDecisionTrace {
+  model?: string;
+  confidence?: number;
+  defaultApplied: boolean;
+  /** Why the default ranked: the decision model gave no answer ('unavailable') or was too unsure ('uncertain'). */
+  reason?: 'unavailable' | 'uncertain' | 'skipped';
+  /** The cause as a code the dashboard translates; `message` keeps the raw words for logs and the API. */
+  code?: RankingDecisionCode;
+  /** Most candidates the decision model ranks, with code 'too_many_candidates'. */
+  max?: number;
+  message?: string;
+  attempts: DecisionRankOutcome['attempts'];
+  latencyMs: number;
+}
+
+export type RankingFn = (input: RankingInput) => RankingOutput | Promise<RankingOutput>;
+
+export interface PolicyPoints { type: string; weight: number; routing: { model: string; point: number }[] }
 
 /**
- * Current behaviour: weighted mean of the raw policy points (Phase 2), then the profile's selector.
+ * Weighted mean of raw policy points (no normalisation) with abstention: a policy whose eligible
+ * candidates all share one score cannot discriminate and is ignored, otherwise it would only dilute
+ * the ones that do. Shared by the model ranking and by the call-configuration tier decision (ROUT-841).
  */
-const defaultRanking: RankingFn = ({ scoringCandidates, successfulResults, selector, selectorCtx }) => {
-  // ── Fase 2: media pesata dei punteggi raw (senza normalizzazione) ─────────
-  //
-  // Le policy restituiscono già punteggi 0–1 con semantica propria.
-  // Una policy in cui tutti i candidati hanno lo stesso punteggio non ha
-  // potere discriminante: viene ignorata (astensione). Se conteggiata,
-  // diluirebbe le policy che differenziano senza aggiungere informazione.
-  const scoringIds = new Set(scoringCandidates.map(c => c.model.id));
+export function weightedPolicyMean(ids: string[], results: PolicyPoints[]): { scores: Map<string, number>; abstained: string[]; allAbstained: boolean } {
+  const scoringIds = new Set(ids);
   const scoreAccumulator = new Map<string, number>();
   const weightAccumulator = new Map<string, number>();
-  for (const c of scoringCandidates) {
-    scoreAccumulator.set(c.model.id, 0);
-    weightAccumulator.set(c.model.id, 0);
+  for (const id of ids) {
+    scoreAccumulator.set(id, 0);
+    weightAccumulator.set(id, 0);
   }
 
-  const abstainedPolicies: string[] = [];
+  const abstained: string[] = [];
 
-  for (const { type, weight: policyWeight, routing } of successfulResults) {
+  for (const { type, weight: policyWeight, routing } of results) {
     const eligible = routing.filter(r => scoringIds.has(r.model));
-
-    // Astensione: se tutti i validi hanno lo stesso punteggio (±0.0001),
-    // la policy non contribuisce alla media pesata.
     const points = eligible.map(r => (typeof r.point === 'number' && !isNaN(r.point) ? r.point : 0.5));
     const min = Math.min(...points);
     const max = Math.max(...points);
     if (eligible.length === 0 || max - min < 0.0001) {
-      abstainedPolicies.push(type);
+      abstained.push(type);
       continue;
     }
 
@@ -60,30 +77,78 @@ const defaultRanking: RankingFn = ({ scoringCandidates, successfulResults, selec
     }
   }
 
-  // When every active policy abstained (or none were configured), no policy has a
-  // preference. Use random weights so the router distributes traffic uniformly over
-  // time instead of always picking the first model in the router config.
-  const allPoliciesAbstained = abstainedPolicies.length === successfulResults.length;
+  const scores = new Map<string, number>();
+  for (const id of ids) {
+    const w = weightAccumulator.get(id) ?? 0;
+    scores.set(id, w > 0 ? (scoreAccumulator.get(id) ?? 0) / w : 0.5);
+  }
+  // When every active policy abstained (or none were configured), no policy has a preference.
+  return { scores, abstained, allAbstained: abstained.length === results.length };
+}
+
+/**
+ * Current behaviour: weighted mean of the raw policy points (Phase 2), then the profile's selector.
+ */
+const defaultRankingSync = ({ scoringCandidates, successfulResults, selector, selectorCtx }: RankingInput): RankingOutput => {
+  const { scores, abstained: abstainedPolicies, allAbstained: allPoliciesAbstained } = weightedPolicyMean(
+    scoringCandidates.map(c => c.model.id),
+    successfulResults,
+  );
 
   const scored: ScoredCandidate[] = scoringCandidates.map(c => {
-    const totalScore = scoreAccumulator.get(c.model.id) ?? 0;
-    const totalWeight = weightAccumulator.get(c.model.id) ?? 0;
-    const score = totalWeight > 0 ? totalScore / totalWeight : 0.5;
+    const score = scores.get(c.model.id) ?? 0.5;
     return {
       model: c.model.id,
       score: +score.toFixed(4),
-      cost: (c.model.cost.inputPerMillion + c.model.cost.outputPerMillion) / 2,
       ...(c.prompt ? { prompt: c.prompt } : {}),
     };
   });
 
-  const models = SELECTOR_MAP[selector](scored, { ...selectorCtx, allAbstained: allPoliciesAbstained }).models;
+  // A stale selector (profile not yet migrated, restored config) falls back to argmax instead of failing the request.
+  const models = (SELECTOR_MAP[selector] ?? argmaxSelector)(scored, { ...selectorCtx, allAbstained: allPoliciesAbstained }).models;
   return { models, scored, abstained: abstainedPolicies, allAbstained: allPoliciesAbstained };
+};
+const defaultRanking: RankingFn = defaultRankingSync;
+
+/**
+ * The decision model arbitrates: it scores every candidate from the request and the policy results; those scores
+ * go through the profile's selector like the weighted means do. No usable answer: the default ranks (never fails).
+ */
+const decisionModelRanking: RankingFn = async input => {
+  const { scoringCandidates, successfulResults, selector, selectorCtx, decision, env } = input;
+  const fallback = (d: Omit<RankingDecisionTrace, 'defaultApplied'> & { reason: 'unavailable' | 'uncertain' | 'skipped' }): RankingOutput =>
+    ({ ...defaultRankingSync(input), decision: { ...d, defaultApplied: true } });
+  if (!decision || !env) return fallback({ reason: 'unavailable', code: 'no_model', message: 'no decision model configured', attempts: [], latencyMs: 0 });
+
+  // Same abstention as the default: a policy that gives every candidate one score has no preference, and shown to
+  // the decision model it only drowns the policies that do (jev-latest then ranked on its own idea of the models).
+  const { abstained } = weightedPolicyMean(scoringCandidates.map(c => c.model.id), successfulResults);
+  const informative = successfulResults.filter(r => !abstained.includes(r.type));
+  const items = scoringCandidates.map(c => ({
+    id: c.model.id,
+    // A policy with no entry for this candidate (no data) gives no signal: it is not turned into "fair".
+    signals: informative.flatMap(r => {
+      const e = r.routing.find(x => x.model === c.model.id);
+      return e ? [{ name: r.type, weight: r.weight, value: e.point }] : [];
+    }),
+  }));
+  const out = await rankWithDecisionModel(items, decision, env);
+  if (!out.ok) return fallback({ reason: out.reason, ...(out.code ? { code: out.code } : {}), ...(out.max !== undefined ? { max: out.max } : {}), message: out.message, ...(out.confidence !== undefined ? { confidence: out.confidence } : {}), attempts: out.attempts, latencyMs: out.latencyMs });
+
+  const scored: ScoredCandidate[] = scoringCandidates.map(c => ({
+    model: c.model.id,
+    score: +(out.scores.get(c.model.id) ?? 0.5).toFixed(4),
+    ...(c.prompt ? { prompt: c.prompt } : {}),
+  }));
+  // The decision itself is the preference: the allAbstained rule of the default (no policy could tell) does not apply.
+  const models = (SELECTOR_MAP[selector] ?? argmaxSelector)(scored, { ...selectorCtx, allAbstained: false }).models;
+  return { models, scored, abstained: [], allAbstained: false, decision: { model: out.model, confidence: out.confidence, defaultApplied: false, attempts: out.attempts, latencyMs: out.latencyMs } };
 };
 
 /** Typed Record: adding an id to RANKING_ALGORITHMS fails to compile until it is implemented here. */
 export const RANKING_MAP: Record<RankingAlgorithmId, RankingFn> = {
   default: defaultRanking,
+  'decision-model': decisionModelRanking,
 };
 
 /**

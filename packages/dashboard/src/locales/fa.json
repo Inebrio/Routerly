@@ -20,21 +20,23 @@
     "nav": {
       "overview": "نمای کلی",
       "providers": "ارائه‌دهندگان",
+      "connections": "اتصالات",
       "models": "مدل‌ها",
       "profiles": "پروفایل‌ها",
       "routers": "روترها",
       "experiments": "آزمایش‌ها",
       "usage": "مصرف",
-      "timeline": "Timeline",
       "playground": "محیط آزمایش",
       "settings": "تنظیمات",
       "connectApp": "اتصال برنامه",
       "help": "راهنما",
-      "signOut": "خروج"
+      "signOut": "خروج",
+      "spendGroups": "گروه‌های هزینه",
+      "mcp": "درگاه MCP"
     },
     "banner": {
       "permissionWarning": "برخی فایلهای تنظیمات دسترسی گسترده دارند ({{files}})، اما سیستم و درخواستها همچنان کار می‌کنند. آن را از تنظیمات → امنیت درست کنید، یا هنگام نیاز از سیستم فایل میزبان درست کنید.",
-      "permissionBlocked": "Some data is temporarily unavailable. An administrator has been notified.",
+      "permissionBlocked": "برخی از داده‌ها به طور موقت در دسترس نیستند. یک مدیر مطلع شده است.",
       "dismiss": "رد کردن",
       "updateAvailable": "نسخه v{{latest}} روترلی در دسترس است. شما روی v{{current}} هستید.",
       "updateLink": "به‌روزرسانی در تنظیمات",
@@ -49,6 +51,7 @@
     }
   },
   "common": {
+    "readOnlyNotice": "می‌توانید این را مشاهده کنید اما تغییر دهید: این به اجازه {{permission}} نیاز دارد.",
     "time": {
       "secondsAgo": "{{count}} ثانیه پیش",
       "secondsAgo_other": "{{count}} ثانیه پیش",
@@ -128,14 +131,21 @@
         "period": "دوره",
         "rolling": "متحرک"
       },
+      "errors": {
+        "value": "عددی بزرگ‌تر از 0 وارد کنید یا محدودیت را حذف کنید.",
+        "amount": "یک عدد صحیح بزرگ‌تر از 0 وارد کنید."
+      },
       "fmt": {
         "requests": "{{value}} درخواست",
         "inputTokens": "{{value}} توکن ورودی",
         "outputTokens": "{{value}} توکن خروجی",
         "totalTokens": "{{value}} توکن کل",
-        "everyRolling": "{{metric}} هر {{amount}} {{unit}}",
-        "perPeriod": "{{metric}} در هر {{period}}"
-      }
+        "everyRolling": "{{metric}} هر {{window}}",
+        "perPeriod": "{{metric}}, {{period}}"
+      },
+      "used": "استفاده شده: {{used}}",
+      "reached": "سقف رسید",
+      "resets": "بازنشانی {{date}}"
     },
     "savings": {
       "title": "چه چیزی مسیریابی صرفه‌جویی کرد",
@@ -154,6 +164,11 @@
       "routed": "مسیریابی‌شده: {{value}}",
       "saved": "صرفه‌جویی‌شده: {{value}}",
       "usdThisPeriod": "دلار در این دوره",
+      "unpriced_one": "{{count}} call without a price not included",
+      "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "{{count}} فراخوانی بدون شمار توکن لحاظ نشده است",
+      "tokensUnknown_other": "{{count}} فراخوانی بدون شمار توکن لحاظ نشده است",
+      "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} صرفه‌جویی ({{percent}}٪) در مقایسه با همیشه {{model}}",
       "tokens": "توکن‌ها",
       "in": "ورودی: {{value}}",
@@ -161,17 +176,34 @@
       "tokenSubWithCache": "{{in}} ورودی · {{out}} خروجی · {{cached}} کش‌شده",
       "tokenSub": "{{in}} ورودی · {{out}} خروجی",
       "cutByOptimizers": "{{value}} توسط بهینه‌سازها حذف شد",
-      "fewerThanAlways": "{{value}} کمتر از همیشه {{model}}، تخمینی"
+      "fewerThanAlways": "{{value}} کمتر از همیشه {{model}}، تخمینی",
+      "cutByCompactor": "{{value}} کاهش یافته توسط compactor"
     },
     "optimizerSteps": {
       "downloaded": "بارگیری‌شده",
       "thisStepRunsOn": "این مرحله روی این اجرا می‌شود",
-      "defaultCheckpoint": "نقطه بازرسی پیش‌فرض"
+      "defaultCheckpoint": "نقطه بازرسی پیش‌فرض",
+      "runtime": {
+        "notInstalled": "وابستگی اختیاری @huggingface/transformers روی میزبان سرویس نصب نشده است. این مرحله تا زمان نصب و راه‌اندازی مجدد سرویس در دسترس نیست.",
+        "loadFailed": "وابستگی اختیاری نصب شده است، اما کتابخانه بومی آن در میزبان سرویس بارگذاری نمی‌شود (برای مثال یک باینری فقط glibc روی تصویر Alpine). این مرحله در این میزبان در دسترس نیست."
+      },
+      "checkpointAria": "چک‌پوینت LLMLingua-2",
+      "checkpointsNote": "چک‌پوینت‌ها روی میزبان سرویس هستند و مشترکند: هر روتر که یکی را انتخاب کند، همان دانلود را استفاده می‌کند.",
+      "defaultBadge": "پیش‌فرض",
+      "download": "دانلود",
+      "downloadingLabel": "در حال دانلود {{label}}",
+      "needsCheckpoint": "برای فعال‌کردن این مرحله، چک‌پوینتی را از پایین دانلود کنید",
+      "noneInstalled": "هیچ بهینه‌ساز نصب نشده است.",
+      "notDownloaded": "{{label}} دانلود نشده است، بنابراین این مرحله در هر درخواست رد می‌شود. آن را دانلود کنید یا یکی که دانلود شده انتخاب کنید.",
+      "progressOf": "{{loaded}} از {{total}} مگابایت",
+      "retry": "دوباره تلاش کن",
+      "startFailed": "شروع دانلود ناموفق بود"
     },
     "routingPolicies": {
       "title": "سیاست‌های مسیریابی",
       "subtitle": "سیاست‌ها نحوه مسیریابی درخواست‌ها را تعیین می‌کنند. آن‌ها به ترتیب از بالا به پایین اجرا می‌شوند.",
       "removePolicy": "حذف سیاست",
+      "disabledBadge": "غیرفعال",
       "removeIntent": "حذف قصد",
       "removeExample": "حذف نمونه",
       "routingModels": "مدل‌های مسیریابی",
@@ -196,6 +228,7 @@
         "llm": "سیاست مسیریابی هوش مصنوعی",
         "rate-limit": "سیاست محدودیت نرخ",
         "budget-remaining": "سیاست باقی‌مانده بودجه",
+        "window-pacing": "سیاست تنظیم پنجره",
         "semantic-intent": "سیاست قصد معنایی",
         "health": "سیاست سلامت",
         "context": "سیاست زمینه",
@@ -203,7 +236,10 @@
         "performance": "سیاست عملکرد",
         "fairness": "سیاست عدالت",
         "cheapest": "سیاست ارزان‌ترین",
-        "model-preference": "سیاست ترجیح مدل"
+        "model-preference": "سیاست ترجیح مدل",
+        "quota-first": "سیاست quota-first",
+        "decision": "خط‌مشی تصمیم",
+        "quota-reserve": "سیاست رزرو سهمیه"
       },
       "descriptions": {
         "context": "مدل‌ها را بر اساس پنجره زمینه موجود امتیازدهی می‌کند. به مدل‌هایی که پنجره زمینه آن‌ها کوچک‌تر از طول تخمینی درخواست است، ۰ اختصاص می‌دهد تا از خطاهای برش جلوگیری شود.",
@@ -215,10 +251,103 @@
         "rate-limit": "مدل‌هایی با فراوانی فراخوانی اخیر بالا را مجازات می‌کند تا خطر برخورد با محدودیت‌های نرخ ارائه‌دهنده (HTTP 429) کاهش یابد. از یک آستانه سخت قابل تنظیم پشتیبانی می‌کند که امتیاز را به ۰ می‌رساند.",
         "fairness": "ترافیک را با مجازات مدل‌هایی که اخیراً فراخوانی‌های موفق بیشتری دریافت کرده‌اند، به‌طور یکنواخت توزیع می‌کند. مانند یک round-robin نرم عمل می‌کند تا از تمرکز بار روی یک مدل واحد جلوگیری شود.",
         "budget-remaining": "مدل‌ها را بر اساس فضای باقی‌مانده بودجه در تمام محدودیت‌های پیکربندی‌شده امتیازدهی می‌کند. مدل‌هایی با فضای بیشتر پیش از رسیدن به آستانه‌شان را ترجیح می‌دهد و مصرف را به‌طور پیشگیرانه پخش می‌کند.",
+        "window-pacing": "مصرف سهمیه پنجره‌های ارائه‌دهنده را تنظیم می‌کند (نشست، روز، هفته، ماه): مدل‌هایی را که پنجره‌شان کمتر از سرعت مورد انتظار است، به ویژه نزدیک به بازنشانی، ترجیح می‌دهد و از مدل‌هایی که جلوتر هستند اجتناب می‌کند. در صورت وجود، از سهمیه واقعی ارائه‌دهنده استفاده می‌کند؛ بدون داده امتیاز خنثی است.",
         "semantic-intent": "درخواست را بر اساس قصد معنایی با استفاده از امبدینگ‌ها طبقه‌بندی می‌کند، سپس مجموعه گزینه‌ها را به مدل‌های نگاشت‌شده به آن قصد محدود می‌کند. تطبیق‌های مطمئن مجموعه را به‌طور سخت فیلتر می‌کنند؛ تطبیق‌های مبهم دو مجموعه برتر را ادغام می‌کنند؛ درخواست‌های ناشناخته همه گزینه‌ها را عبور می‌دهند.",
-        "model-preference": "وقتی کلاینت مدل خاصی را درخواست می‌کند (نه routerly/ada)، امتیاز پاداش قابل تنظیمی به آن مدل می‌دهد. وقتی هیچ ترجیحی بیان نشود، سیاست خودداری می‌کند. موقعیت در فهرست کنترل می‌کند که این ترجیح چقدر در برابر سایر سیاست‌ها وزن دارد."
+        "model-preference": "وقتی کلاینت مدل خاصی را درخواست می‌کند (نه routerly/ada)، امتیاز پاداش قابل تنظیمی به آن مدل می‌دهد. وقتی هیچ ترجیحی بیان نشود، سیاست خودداری می‌کند. موقعیت در فهرست کنترل می‌کند که این ترجیح چقدر در برابر سایر سیاست‌ها وزن دارد.",
+        "quota-first": "مدل‌هایی را ترجیح می‌دهد که اتصالشان هنوز سهمیه رایگان دارد. با تمام‌شدن آن، مدل امتیاز پایه می‌گیرد یا فقط به‌عنوان آخرین گزینه امتحان می‌شود.",
+        "decision": "مدل تصمیم‌گیر هر نامزد را نسبت به درخواست ارزیابی می‌کند. اگر مطمئن نباشد یا پاسخ ندهد، این سیاست دخالت نمی‌کند.",
+        "quota-reserve": "بخش پایانی سهمیهٔ ارائه‌دهنده را برای روترهای دارای اولویت نگه می‌دارد. زیر رزرو، سایر روترها ابتدا مدل‌های pay-per-use را امتحان می‌کنند و فقط پس از آن‌ها مدل مبتنی بر سهمیه را؛ مدل هرگز کنار گذاشته نمی‌شود و هیچ درخواستی مسدود نمی‌شود."
       },
-      "selectModel": "انتخاب مدل"
+      "selectModel": "انتخاب مدل",
+      "context": {
+        "allowCompaction": "اجازه فشرده‌سازی",
+        "allowCompactionHint": "به جای حذف مدلی که پنجره‌ی زمینه‌اش خیلی کوچک است، اجازه دهید compactor درخواست را برای تناسب فشرده کند. این فقط زمانی مؤثر است که compactor روتر فعال باشد.",
+        "feasibilityRatio": "نسبت قابلیت تحقق",
+        "compactScore": "امتیاز فشردگی",
+        "ratioInvalid": "نسبت قابلیت تحقق باید بزرگ‌تر از ۱ باشد.",
+        "scoreInvalid": "امتیاز فشردگی باید بین ۰ و ۱ باشد."
+      },
+      "budgetRemaining": {
+        "nearLimit": "نزدیک به حد از (سهم مصرف‌شده ۰–۱)",
+        "penalty": "جریمه نزدیک به حد (۰–۱)"
+      },
+      "windowPacing": {
+        "gain": "شیب",
+        "nearReset": "نزدیک به بازنشانی پایین (سهم زمانی 0–1)",
+        "nearResetBoost": "افزایش هنگام نزدیک بودن به بازنشانی",
+        "minElapsed": "شروع بازه را نادیده بگیر (سهم زمان 0–0.5)",
+        "kinds": "بازه‌های در نظر گرفته‌شده",
+        "kindsPlaceholder": "نشست، روز، هفته و ماه",
+        "kind": {
+          "session": "نشست",
+          "daily": "روز",
+          "weekly": "هفته",
+          "monthly": "ماه",
+          "rolling": "متحرک (طول در نام بازه)"
+        },
+        "errors": {
+          "invalid": "تنظیمات محدودیت بازه معتبر نیستند.",
+          "outOfRange": "{{field}} باید بین {{min}} و {{max}} باشد.",
+          "notANumber": "{{field}} باید عدد باشد.",
+          "unknownKey": "تنظیم ناشناخته “{{key}}”.",
+          "invalidKind": "این نوع بازه معتبر نیست.",
+          "duplicateKind": "یک نوع بازه دوبار ذکر شده است.",
+          "emptyKinds": "حداقل یک نوع بازه را انتخاب کنید.",
+          "notAnObject": "تنظیمات باید یک شیء باشد."
+        }
+      },
+      "settings": {
+        "fallbackModelIds": "مدل‌های جایگزین",
+        "embeddingProvider": "ارائه‌دهنده امبدینگ",
+        "memory": "حافظه",
+        "thinking": "تفکر",
+        "includeReason": "درج دلیل",
+        "windowMinutes": "پنجره (دقیقه)",
+        "bonus": "پاداش",
+        "circuitBreaker": "قطع‌کننده مدار",
+        "halfLifeMinutes": "نیمه‌عمر (دقیقه)",
+        "minSamples": "حداقل نمونه‌ها",
+        "pseudoCounts": "شمارش‌های کاذب",
+        "yes": "بله",
+        "no": "خیر",
+        "mode": "حالت",
+        "modeModels": "مدل‌ها",
+        "modeIntents": "قصدها",
+        "model": "مدل",
+        "timeoutMs": "حداکثر زمان انتظار (میلی‌ثانیه)",
+        "minConfidence": "حداقل اطمینان",
+        "reservePercent": "رزرو (درصد سهمیه)"
+      },
+      "quotaFirst": {
+        "onExhausted": "وقتی سهمیه رایگان تمام شد",
+        "onExhaustedHint": "وقتی سهمیه رایگان تمام شود، مدل فقط در صورتی امتحان می‌شود که مدل دیگری در دسترس نباشد.",
+        "exclude": "فقط به‌عنوان آخرین گزینه استفاده شود",
+        "base": "امتیاز پایه",
+        "baseScore": "امتیاز پایه (۰–۱)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "وقتی کلاینت مدلی را انتخاب می‌کند",
+        "prefer": "آن را ترجیح بده",
+        "only": "فقط همان را استفاده کن",
+        "preferHint": "آن مدل امتیاز اضافه می‌گیرد؛ سیاست‌های دیگر همچنان می‌توانند مدل دیگری انتخاب کنند.",
+        "onlyHint": "فقط همان مدل پاسخ می‌دهد و سیاست دیگری اجرا نمی‌شود؛ نامی که در مسیریاب نیست 404 می‌گیرد.",
+        "requiredSetting": "فقط مدل کلاینت"
+      },
+      "ambiguityMarginHint": "حداقل فاصله بین نیت اول و دوم بهتر. اگر حاشیه کمتر باشد، دسته‌بندی \"مبهم\" است و مجموعه نامزدهای هر دو نیت با هم ادغام می‌شوند.",
+      "autoPlaceholder": "خودکار",
+      "confidenceThresholdHint": "حداقل امتیاز شباهت کسینوسی برای معتبر دانستن دسته‌بندی. پایین‌تر از این، نتیجه \"ناشناخته\" است و فیلتربندی انجام نمی‌شود.",
+      "examplesCount": "نمونه‌ها: {{n}}",
+      "includeReasonHint": "اگر فعال باشد، مدل مسیریابی توضیح مختصری برای هر امتیاز اضافه می‌کند. برای رفع اشکال مفید است اما توکن‌های خروجی را افزایش می‌دهد.",
+      "intentNamesHint": "نام‌ها به طور خودکار نرمال‌سازی می‌شوند (مثلاً \"Customer Support\" به customer_support تبدیل می‌شود).",
+      "intentsHint": "هر نیت گروهی از عبارات نمونه است که دسته‌ای از درخواست‌ها را نشان می‌دهد. هر چه پیام کاربر به نمونه‌های نیت نزدیک‌تر باشد، امتیاز آن بالاتر است.",
+      "maxCompletionTokensHint": "تعداد توکن‌های خروجی مدل مسیریابی را محدود می‌کند. برای استفاده از مقدار پیش‌فرض ارائه‌دهنده، خالی بگذارید.",
+      "maxPromptCharsHint": "حداکثر اندازه پرس‌وجوی مسیریابی را تعیین می‌کند. درخواست کاربر ابتدا نگه داشته می‌شود (دنباله آن بدون بخش‌های یادآور سیستم)؛ باقی به دستور سیستم اختصاص می‌یابد. برای بدون محدودیت، خالی بگذارید.",
+      "memoryHint": "اگر فعال باشد، آخرین N پیام از تاریخچه گفتگو در پرس‌وجوی مسیریابی گنجانده می‌شود تا زمینه بیشتری به روتر هوش مصنوعی بدهد.",
+      "moreExamples": "نمایش {{n}} مورد بیشتر",
+      "noExamples": "هنوز هیچ نمونه‌ای نیست. عبارات نماینده را پایین اضافه کنید.",
+      "noPolicies": "هیچ سیاست مسیریابی پیکربندی نشده است.",
+      "nonePlaceholder": "هیچ",
+      "thinkingHint": "اگر فعال باشد و مدل مسیریابی از آن پشتیبانی کند، تفکر بیشتر برای تصمیمات دقیق‌تر مسیریابی استفاده می‌شود. این به طور قابل توجهی تأخیر را افزایش می‌دهد."
     },
     "securityRules": {
       "applyTo": "اعمال بر",
@@ -256,7 +385,40 @@
       "injectionWarningTitle": "بار درخواست توسط تزریق تغییر یافت",
       "injectionWarningBody": "یک یا چند قاعده دستورالعمل خود را در پرامپت سیستمی درخواست خروجی تزریق می‌کنند، بنابراین بار ارسالی به ارائه‌دهنده تغییر می‌کند. هیچ فراخوانی مدل اضافی انجام نمی‌شود و چیزی مسدود نمی‌شود؛ مدل سرویس‌دهنده خود دستورالعمل را اجرا می‌کند.",
       "streamingDisabledWarningTitle": "استریم برای این روتر غیرفعال است",
-      "streamingDisabledWarningBody": "یک یا چند قاعده برای مسدود کردن پاسخ‌ها پیکربندی شده‌اند (هدف: پاسخ یا هر دو). چون کل پاسخ باید پیش از تصمیم مسدودسازی بررسی شود، روترلی پاسخ را به‌طور کامل نگه می‌دارد پیش از بازگرداندن آن به کلاینت. استریم زمانی که یک قاعده مسدودکننده پاسخ فعال است در دسترس نیست؛ کلاینت‌ها به‌جای دریافت تدریجی، پاسخ کامل را یک‌جا دریافت می‌کنند."
+      "streamingDisabledWarningBody": "یک یا چند قاعده برای مسدود کردن پاسخ‌ها پیکربندی شده‌اند (هدف: پاسخ یا هر دو). چون کل پاسخ باید پیش از تصمیم مسدودسازی بررسی شود، روترلی پاسخ را به‌طور کامل نگه می‌دارد پیش از بازگرداندن آن به کلاینت. استریم زمانی که یک قاعده مسدودکننده پاسخ فعال است در دسترس نیست؛ کلاینت‌ها به‌جای دریافت تدریجی، پاسخ کامل را یک‌جا دریافت می‌کنند.",
+      "piiMode": "حالت",
+      "piiModeRedact": "پنهان کردن",
+      "piiModeReversible": "قابل برگشت",
+      "piiModeRedactHint": "مطابقت‌ها با برچسب ثابت جایگزین می‌شوند و قابل بازیابی نیستند.",
+      "piiModeReversibleHint": "مطابقت‌ها با نگاره‌های جایگزین مانند [EMAIL_1] جایگزین می‌شوند؛ پاسخی که دریافت می‌کنید مقدار اصلی را دارد. نگاشت فقط برای یک درخواست در حافظه زنده است. تصاویر، صوت و فایل‌ها اسکن نمی‌شوند و مسیرهای passthrough دقیق درخواست را رد می‌کنند (۴۲۲).",
+      "invalidRegexLines": "regex نامعتبر در خط: {{lines}}",
+      "policyN": "سیاست {{n}}",
+      "customPatterns": "الگوهای دلخواه (regex، یکی در هر خط)",
+      "patternsLabel": "الگوها (هر خط یک مورد)",
+      "piiEntity": {
+        "EMAIL": "آدرس ایمیل",
+        "PHONE": "شماره تلفن",
+        "CREDIT_CARD": "کارت اعتباری",
+        "SSN": "شماره تأمین اجتماعی",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "درخواست",
+        "response": "پاسخ",
+        "inject": "تزریق"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "معنایی",
+        "topic": "موضوع",
+        "moderation": "بازبینی"
+      },
+      "ruleTypeDesc": {
+        "regex": "مسدود کردن درخواست‌ها یا پاسخ‌هایی که با الگوهای regex مطابقت دارند.",
+        "semantic": "مسدود کردن محتوایی که از نظر معنایی مشابه مثال‌های داده‌شده است.",
+        "topic": "نگه داشتن گفتگو در موضوعات مجاز، سنجیده‌شده توسط یک LLM.",
+        "moderation": "مسدود کردن محتوای مضر با استفاده از یک قاضی بازبینی مبتنی بر LLM."
+      }
     },
     "connectionFields": {
       "azureResourceName": "نام منبع Azure",
@@ -278,7 +440,7 @@
       "awsSessionTokenLabel": "توکن نشست",
       "awsSessionTokenOptionalHint": "(اختیاری، برای اعتبارنامه‌های موقت)",
       "awsSessionTokenPlaceholder": "AQoDYXdz…",
-      "gcpProjectId": "GCP Project ID",
+      "gcpProjectId": "شناسه پروژه GCP",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "موقعیت",
       "gcpLocationDefaultHint": "(پیش‌فرض: us-central1)",
@@ -299,6 +461,7 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "توکن OAuth اشتراک",
+        "tokenWhitespace": "توکن فاصله یا شکستن خط در داخل خود دارد. توکن کامل را بدون آنها دوباره بچسبانید.",
         "authFilePathLabel": "مسیر فایل احراز هویت",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (پیش‌فرض)",
@@ -317,7 +480,8 @@
         "copyTooltip": "کپی به کلیپ‌بورد",
         "copiedLabel": "کپی شد",
         "copyLabel": "کپی"
-      }
+      },
+      "apiKeyTokenLabel": "کلید API / توکن"
     },
     "copyBlock": {
       "copyLabel": "کپی",
@@ -348,17 +512,9 @@
         "guardrails": "محافظ‌ها",
         "pii": "اطلاعات شخصی",
         "optimizers": "بهینه‌سازها",
-        "routerOverhead": "سربار روتر"
+        "routerOverhead": "سربار روتر",
+        "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "مسیریابی هوش مصنوعی",
-        "rateLimit": "محدودیت نرخ",
-        "budgetRemaining": "باقی‌مانده بودجه",
-        "semanticIntent": "قصد معنایی",
-        "modelPreference": "ترجیح مدل"
-      },
-      "rawDetails": "جزئیات خام",
-      "technicalDetails": "جزئیات فنی",
       "systemPrompt": "پرامپت سیستمی",
       "responseText": "متن پاسخ",
       "responseJson": "JSON پاسخ",
@@ -375,7 +531,6 @@
       "similarity": "شباهت",
       "embedding": "امبدینگ",
       "cacheMiss": "عدم برخورد با کش",
-      "details": "جزئیات",
       "excludedByLimits": "حذف‌شده توسط محدودیت‌ها",
       "finalRanking": "رتبه‌بندی نهایی",
       "noRankingData": "داده رتبه‌بندی موجود نیست (رکورد ممکن است خراب یا از نسخه قدیمی‌تر باشد)",
@@ -383,6 +538,7 @@
       "weight": "وزن {{value}}",
       "allScores": "همه امتیازها",
       "noPolicyData": "داده سیاست موجود نیست (رکورد ممکن است خراب یا از نسخه قدیمی‌تر باشد)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "محافظ درخواست مسدود کرد",
       "requestGuardrailTriggered": "محافظ درخواست فعال شد",
       "responseGuardrailBlocked": "محافظ پاسخ مسدود کرد",
@@ -421,21 +577,192 @@
       "encoding": "رمزگذاری",
       "frames": "فریم‌ها",
       "bytes": "بایت",
-      "policiesFailed": "Policies failed and were left out of the ranking",
-      "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "policiesFailed": "خطا در سیاست‌ها و حذف از رتبه‌بندی",
+      "rankingAlgorithm": "الگوریتم رتبه‌بندی",
+      "orchestratorRecap": "رتبه‌بندی ORCHESTRATOR",
+      "capturedText": "متن ضبط شده",
+      "compactor": {
+        "check": "بررسی COMPACTOR",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "تفکر بریده شده",
+        "summaryModel": "مدل خلاصه‌سازی",
+        "summaryCost": "هزینه خلاصه‌سازی",
+        "cached": "cached"
+      },
+      "piiMasked": "PII MASKED (reversible)",
+      "rewrite": {
+        "title": "Rewrite",
+        "model": "Rewrite model",
+        "version": "Transformation version",
+        "cost": "Extra cost",
+        "verification": "Watermark verification",
+        "unavailable": "unavailable (no official detector)"
+      },
+      "fact": {
+        "stream": "پخش جریانی",
+        "messages": "پیام‌ها",
+        "maxTokens": "حداکثر توکن",
+        "temperature": "دما",
+        "cachedTokens": "توکن‌های ذخیره‌شده",
+        "inputCost": "هزینه ورودی",
+        "outputCost": "هزینه خروجی",
+        "inputPerMillion": "قیمت ورودی در هر میلیون",
+        "outputPerMillion": "قیمت خروجی در هر میلیون"
+      },
+      "noChange": "بدون تغییر نسبت به مرحله قبل",
+      "changesFromPrevious": "تغییرات نسبت به مرحله قبل",
+      "decisionBy": "رتبه‌بندی شده توسط مدل تصمیم‌گیری {{model}}، میزان اطمینان {{confidence}}%، {{ms}} میلی‌ثانیه",
+      "decisionCall": "مدل تصمیم‌گیری",
+      "decisionDefault": "الگوریتم پیش‌فرض اعمال شد: {{reason}}",
+      "decisionReason": {
+        "unavailable": "مدل تصمیم‌گیری پاسخی نداد ({{message}})",
+        "uncertain": "مدل تصمیم‌گیری بیش از حد نامطمئن بود (میزان اطمینان {{confidence}}%)",
+        "skipped": "از مدل تصمیم‌گیری پرسیده نشد ({{message}})"
+      },
+      "policyDetail": {
+        "window": "بازه",
+        "expected": "مصرف مورد انتظار",
+        "used": "مصرف‌شده",
+        "configInvalid": "تنظیمات ذخیره‌شده معتبر نیستند، از پیش‌فرض‌ها استفاده شد",
+        "priceUnknown": "قیمت تعیین نشده است",
+        "unscored": "بر اساس این سیاست امتیازدهی نشده است",
+        "reason": {
+          "no_connection": "بدون اتصال",
+          "no_data": "داده سهمیه وجود ندارد",
+          "read_error": "خواندن سهمیه امکان‌پذیر نبود",
+          "no_usable_window": "بازه‌ای برای مقایسه وجود ندارد"
+        }
+      },
+      "decisionCode": {
+        "no_model": "هیچ مدل تصمیم‌گیری پیکربندی نشده است",
+        "not_found": "مدل پیدا نشد",
+        "not_decision_model": "این مدل، مدل تصمیم‌گیری نیست",
+        "privacy_ineligible": "به‌دلیل الزامات حریم خصوصی کنار گذاشته شد",
+        "timeout": "مهلت زمانی تمام شد",
+        "unreachable": "سرویس در دسترس نیست",
+        "upstream_error": "ارائه‌دهنده با خطا پاسخ داد",
+        "unusable_answer": "امکان استفاده از پاسخ نبود",
+        "few_candidates": "کمتر از دو نامزد، چیزی برای داوری نیست",
+        "too_many_candidates": "بیش از {{max}} نامزد",
+        "no_signal": "هیچ سیاستی نامزدها را از هم متمایز نمی‌کند"
+      },
+      "providerError": "پاسخ ارائه‌دهنده",
+      "quota": {
+        "sourceMeasured": "اندازه‌گیری‌شده توسط Routerly",
+        "demotesTitle": "مدل‌های منتقل‌شده به آخرین جایگاه",
+        "window": "بازۀ زمانی",
+        "noData": "داده‌های سهمیه‌ای وجود ندارد",
+        "reserve": "رزرو",
+        "source": "منبع",
+        "extraCost": "هزینه اضافی برای هر 1M توکن",
+        "kept": "نگه داشته شد",
+        "stale": "مقدار منقضی شده",
+        "priceUnknown": "قیمت نامشخص",
+        "remaining": "باقی مانده",
+        "demotesBy": "توسط",
+        "sourceDeclared": "اعلام‌شده",
+        "demoted": "منتقل شد به آخرین جایگاه",
+        "priority": "روتر با اولویت",
+        "sourceHeader": "سرصفحه ارائه‌دهنده"
+      },
+      "panel": {
+        "routerRequest": "درخواست روتر",
+        "routerResponse": "پاسخ روتر",
+        "modelRequest": "درخواست مدل",
+        "modelResponse": "پاسخ مدل"
+      }
     },
     "rankingAlgorithm": {
-      "title": "Ranking algorithm",
-      "hint": "How the policy results are turned into the order in which models are tried.",
-      "fromProfile": "from profile",
+      "title": "الگوریتم رتبه‌بندی",
+      "hint": "نحوه تبدیل نتایج سیاست به ترتیب آزمایش مدل‌ها.",
+      "fromProfile": "از پروفایل",
       "options": {
         "default": {
           "label": "Default",
-          "description": "Weighted mean of the policy scores, best score first.",
-          "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
+          "description": "میانگین وزنی امتیازات سیاست‌ها، بهترین امتیاز اول.",
+          "orchestratorDescription": "میانگین وزنی امتیازات کیفیت سیاست‌ها، روتورهای کاندید را مرتب می‌کند."
+        },
+        "decision-model": {
+          "label": "مدل تصمیم‌گیری",
+          "description": "یک مدل تصمیم‌گیری درخواست و نتایج همهٔ سیاست‌ها را دریافت کرده و هر نامزد را رتبه‌بندی می‌کند. اگر نتواند پاسخ دهد یا بیش از حد نامطمئن باشد، الگوریتم پیش‌فرض به جای آن رتبه‌بندی را انجام می‌دهد.",
+          "orchestratorDescription": "یک مدل تصمیم‌گیری درخواست و سیگنال‌های هر روتر نامزد («$t(common.routingPolicies.labels.health)»، «$t(common.routingPolicies.labels.rate-limit)»، «$t(common.routingPolicies.labels.fairness)»، «$t(common.routingPolicies.labels.performance)»، «$t(common.routingPolicies.labels.budget-remaining)») را دریافت کرده و آن‌ها را رتبه‌بندی می‌کند. اگر نتواند پاسخ دهد یا بیش از حد نامطمئن باشد، الگوریتم پیش‌فرض به جای آن رتبه‌بندی می‌کند."
         }
-      }
+      },
+      "fromProfileHint": "نمایش داده شده از پروفایل مسیریابی اختصاص یافته. آن را در صفحه پروفایل تغییر دهید.",
+      "decisionModels": "مدل تصمیم‌گیری و پشتیبان‌ها",
+      "minConfidence": "حداقل اطمینان",
+      "minConfidenceHint": "اگر میانگین اطمینان مدل تصمیم‌گیری کمتر از این مقدار باشد، الگوریتم پیش‌فرض نامزدها را رتبه‌بندی می‌کند. پیش‌فرض: {{value}}٪.",
+      "noDecisionModel": "هیچ مدل تصمیم‌گیری در دسترس نیست. یکی را در بخش مدل‌ها اضافه کنید."
+    },
+    "clear": "پاک کردن",
+    "sortable": {
+      "drag": "کشیدن برای مرتب‌سازی",
+      "moveUp": "جابجایی مورد {{n}} به بالا",
+      "moveDown": "جابجایی مورد {{n}} به پایین"
+    },
+    "pagination": {
+      "previous": "قبلی",
+      "next": "بعدی",
+      "pageOf": "صفحه {{page}} از {{totalPages}}"
+    },
+    "emptyDashboard": {
+      "periodTitle": "در این بازه هیچ درخواستی وجود ندارد",
+      "periodDescDate": "در بازه‌های دیگر درخواست‌هایی وجود داشت؛ جدیدترین در {{date}}",
+      "periodDescGeneric": "بازه زمانی وسیع‌تری را امتحان کنید تا درخواست‌های قبلی را ببینید",
+      "showAll": "نمایش همه زمان‌ها",
+      "openUsage": "صفحه Usage را باز کنید",
+      "sendTest": "درخواست آزمایشی ارسال کنید",
+      "connectClient": "کلاینت متصل کنید",
+      "needsPermission": "برای این مرحله مجوز ندارید: از یک مدیر درخواست کنید"
+    },
+    "advancedSettings": "تنظیمات پیشرفته",
+    "modelFallback": {
+      "hint": "اولی مدل اصلی است. سایر مدل‌ها رزرو هستند و در صورت شکست یا کندی مدل اصلی به ترتیب امتحان می‌شوند.",
+      "primary": "اصلی",
+      "reserveLabel": "رزرو {{n}}",
+      "remove": "حذف مدل"
+    },
+    "blockedModel": {
+      "badge": {
+        "missing": "پیدا نشد",
+        "wrong_kind": "نوع نامناسب"
+      },
+      "hint": {
+        "disabled": "این مدل غیرفعال است و ترافیکی دریافت نمی‌کند. آن را در «مدل‌ها» دوباره فعال کنید یا مدل دیگری انتخاب کنید.",
+        "new": "این مدل هنوز فعال نشده و ترافیکی دریافت نمی‌کند. آن را در «مدل‌ها» فعال کنید یا مدل دیگری انتخاب کنید.",
+        "unavailable": "ارائه‌دهنده اکنون این مدل را عرضه نمی‌کند، پس ترافیکی دریافت نمی‌کند. مدل دیگری انتخاب کنید.",
+        "connection_disabled": "اتصال آن غیرفعال است، پس ترافیکی دریافت نمی‌کند. آن را در «اتصال‌ها» دوباره فعال کنید یا مدل دیگری انتخاب کنید.",
+        "orphan": "اتصال آن دیگر وجود ندارد، پس ترافیکی دریافت نمی‌کند. مدل دیگری انتخاب کنید.",
+        "missing": "این مدل دیگر وجود ندارد. مدل دیگری انتخاب کنید.",
+        "wrong_kind": "این نوع مدل برای این کارکرد مناسب نیست. مدل دیگری انتخاب کنید."
+      },
+      "openModels": "باز کردن مدل‌ها",
+      "openConnections": "باز کردن اتصال‌ها",
+      "none": "هیچ مدلی قابل انتخاب نیست: یکی را در «مدل‌ها» فعال کنید.",
+      "loadError": "بارگیری مدل‌ها ممکن نشد. صفحه را دوباره بارگذاری کنید."
+    },
+    "headerRows": {
+      "name": "نام سرآیند",
+      "value": "مقدار سرآیند",
+      "stored": "ذخیره‌شده – برای نگه‌داشتن خالی بگذارید",
+      "add": "افزودن سرآیند"
+    },
+    "notApplicable": "غیرمربوط",
+    "quotaWindows": {
+      "unified-5h": "نشست ۵ ساعته",
+      "tokens": "توکن در دقیقه",
+      "weekly": "هفتگی",
+      "daily": "روزانه",
+      "session": "نشست",
+      "requests": "درخواست در دقیقه",
+      "monthly": "ماهانه",
+      "output-tokens": "توکن خروجی در دقیقه",
+      "input-tokens": "توکن ورودی در دقیقه",
+      "unified-7d": "هفتگی (۷ روز)"
     }
   },
   "profile": {
@@ -447,7 +774,8 @@
       "profile": "نمایه",
       "notifications": "اعلان‌ها",
       "mcp": "MCP",
-      "preferences": "ترجیحات"
+      "preferences": "ترجیحات",
+      "tokens": "توکن‌های دسترسی"
     },
     "notifications": {
       "close": "بستن",
@@ -639,6 +967,95 @@
       "languageLabel": "زبان",
       "saved": "ترجیح زبان ذخیره شد.",
       "saveError": "نتوانست ترجیح زبان شما را ذخیره کند. به حالت قبلی بازگردانده شد."
+    },
+    "tokens": {
+      "heading": "توکن‌های دسترسی",
+      "newToken": "توکن جدید",
+      "description": "توکن به یک اتوماسیون، CLI یا کلاینت MCP اجازه می‌دهد بدون پسورد شما عمل کند. این توکن محدود به دسترسی‌هایی است که انتخاب می‌کنید، در تاریخ تعیین شده منقضی می‌شود و می‌توان در هر زمان آن را لغو کرد. هر استفاده در گزارش رسیدگی زیر نام توکن ثبت می‌شود.",
+      "empty": "هیچ توکنی وجود ندارد. یک توکن بسازید تا اتوماسیون بتواند به API مدیریت دسترسی یابد یا یک کلاینت MCP متصل شود.",
+      "attention": "{{count}} توکن منقضی شده یا در عرض یک هفته منقضی خواهد شد: {{names}}. یک جایگزین بسازید و توکن قدیمی را لغو کنید.",
+      "table": {
+        "name": "نام",
+        "use": "کاربرد",
+        "scope": "دامنه",
+        "created": "تاریخ ایجاد",
+        "lastUsed": "آخرین استفاده",
+        "expires": "تاریخ انقضا",
+        "actions": "عملیات"
+      },
+      "use": {
+        "api": "API مدیریت و CLI",
+        "mcp": "MCP"
+      },
+      "scopeCount_one": "{{count}} اجازه",
+      "scopeCount_other": "{{count}} اجازه",
+      "scopeAll": "تمام مجوزهای شما",
+      "neverUsed": "هرگز استفاده نشده",
+      "noExpiry": "بدون انقضا",
+      "expired": "منقضی شده",
+      "expiringSoon": "به زودی منقضی می‌شود",
+      "revokeTitle": "لغو توکن",
+      "revokeLabel": "لغو توکن {{name}}",
+      "revokeConfirm": "آیا می‌خواهید توکن «{{name}}» را لغو کنید؟ هر چیزی که از آن استفاده می‌کند فوراً از کار می‌افتد.",
+      "errors": {
+        "loadFailed": "بارگذاری توکن‌های شما موفق نشد",
+        "revokeFailed": "لغو توکن موفقیت‌آمیز نبود",
+        "createFailed": "ایجاد توکن با شکست مواجه شد",
+        "validation_error": "نام، تاریخ انقضا و دسترسی‌ها را بررسی کنید.",
+        "token_expiry_required": "توکن API به تاریخ انقضا نیاز دارد.",
+        "token_expiry_past": "تاریخ انقضا باید بعد از امروز باشد.",
+        "token_expiry_too_far": "تاریخ انقضا حداکثر می‌تواند {{days}} روز از امروز باشد.",
+        "token_scope_exceeds_owner": "شما می‌توانید فقط دسترسی‌هایی که خودتان دارید را اعطا کنید.",
+        "token_scope_not_allowed": "این دسترسی نمی‌تواند به یک توکن داده شود.",
+        "token_name_taken": "شما قبلاً توکنی با این نام دارید.",
+        "token_not_found": "توکن یافت نشد: ممکن است قبلاً لغو شده باشد.",
+        "user_not_found": "کاربر شما یافت نشد. لطفاً دوباره وارد شوید.",
+        "token_forbidden_for_api_token": "یک توکن نمی‌تواند توکن‌ها، اعتبارنامه‌ها یا احراز هویت دو مرحله‌ای را مدیریت کند."
+      },
+      "new": {
+        "back": "بازگشت به توکن‌ها",
+        "title": "توکن دسترسی جدید",
+        "subtitle": "دسترسی بدون پسورد به خودکارسازی، CLI یا کلاینت MCP بدهید.",
+        "useLabel": "استفاده",
+        "useHint": {
+          "api": "به API مدیریت فراخوانی می‌زند و CLI را وارد می‌کند. نیاز به تاریخ انقضا و دامنه مجوز دارد.",
+          "mcp": "یک کلاینت MCP را به نقطه پایانی /mcp متصل می‌کند. تاریخ انقضا و دامنه اختیاری هستند."
+        },
+        "nameLabel": "نام",
+        "namePlaceholder": "مثلاً nightly-ci",
+        "nameHint": "در لاگ حسابرسی برای هر درخواستی که با این توکن انجام شود نشان داده می‌شود.",
+        "expiryLabel": "انقضا در",
+        "clearExpiry": "بدون انقضا",
+        "expiryHint": {
+          "api": "الزامی. حداکثر {{days}} روز از امروز.",
+          "mcp": "اختیاری. بدون تاریخ توکن هرگز منقضی نمی‌شود، تا وقتی که لغو شود."
+        },
+        "scopeLabel": "دسترسی‌ها",
+        "limitScope": "محدود کردن به بخشی از دسترسی‌های من",
+        "scopeHint": "حداقل یک مورد را انتخاب کنید. توکن هرگز نمی‌تواند بیش از شما انجام دهد و به محض از دست دادن یک دسترسی، آن را نیز از دست می‌دهد.",
+        "scopeAllHint": "توکن تمام دسترسی‌های نقش شما را دارد و با تغییر آن تغییر می‌کند.",
+        "noPermissions": "نقش شما هیچ دسترسی‌ای برای اعطا به توکن ندارد. از مدیر درخواست کنید.",
+        "creatingButton": "در حال ایجاد...",
+        "createButton": "ایجاد توکن",
+        "cancelButton": "لغو",
+        "doneButton": "انجام شد",
+        "tokenSection": {
+          "title": "توکن شما",
+          "hint": "هم‌اکنون کپی کنید. فقط یک بار نمایش داده می‌شود و قابل بازیابی نیست؛ توکن گم‌شده فقط قابل جایگزینی است."
+        },
+        "usageSection": {
+          "title": "استفاده با CLI",
+          "hint": "با توکن وارد CLI شوید یا آن را به عنوان توکن Bearer به API مدیریت ارسال کنید."
+        },
+        "connectSection": {
+          "title": "اتصال یک کلاینت",
+          "hint": "کلاینتی را که در حال راه‌اندازی هستید انتخاب کنید. قطعه کد قبلاً این توکن را دارد."
+        },
+        "bridgeSection": {
+          "title": "پل زدن از طریق stdio",
+          "hint": "برای کلاینت‌هایی که فقط stdio دارند، CLI به سرویس پل می‌زند و توکن را منتقل می‌کند."
+        }
+      }
     }
   },
   "settings": {
@@ -647,7 +1064,8 @@
         "loadFailed": "بارگذاری تنظیمات ناموفق بود",
         "loadFailedPeriod": "بارگذاری تنظیمات ناموفق بود.",
         "saveFailed": "ذخیره ناموفق بود",
-        "saveSettingsFailed": "ذخیره تنظیمات ناموفق بود"
+        "saveSettingsFailed": "ذخیره تنظیمات ناموفق بود",
+        "checkFields": "ذخیره نشد: فیلدهای قرمزشده را بررسی کنید."
       },
       "savedSuccess": "تنظیمات با موفقیت ذخیره شد.",
       "saving": "در حال ذخیره…",
@@ -676,7 +1094,9 @@
         "noLimit": "بدون محدودیت",
         "maxAgeDays": "حداکثر عمر (روز)",
         "maxSizeMb": "حداکثر اندازه (مگابایت)",
-        "retentionHint": "تاریخچه مصرف/صورت‌حساب قدیمی‌تر از این تعداد روز، یا بیشتر از این اندازه، از گزارش فعال حذف می‌شود. برای عدم محدودیت نگهداری، هر دو را خالی بگذارید."
+        "retentionHint": "تاریخچه مصرف/صورت‌حساب قدیمی‌تر از این تعداد روز، یا بیشتر از این اندازه، از گزارش فعال حذف می‌شود. برای عدم محدودیت نگهداری، هر دو را خالی بگذارید.",
+        "traceContentRetention": "مدت نگهداری متن ضبط‌شده (ساعت)",
+        "traceContentRetentionHint": "مدت زمانی که متن درخواست و پاسخ ضبط‌شده در ردپاها نگهداری می‌شود تا به طور خودکار حذف شود. پیش‌فرض ۲۴ ساعت است. ۰ = هرگز ذخیره نمی‌شود. وقتی این مقدار را کاهش می‌دهید، متن‌های قدیمی‌تر ظرف یک دقیقه حذف می‌شوند."
       },
       "internationalization": {
         "heading": "بین‌المللی‌سازی",
@@ -696,7 +1116,7 @@
         "enable": "فعال‌سازی",
         "disable": "غیرفعال‌سازی"
       },
-      "noPermission": "You don't have permission to view settings."
+      "noPermission": "شما دسترسی مشاهده تنظیمات را ندارید."
     },
     "notifications": {
       "providers": {
@@ -717,11 +1137,11 @@
           "description": "Twilio SendGrid"
         },
         "azure": {
-          "label": "Azure Communication",
+          "label": "ارتباطات Azure",
           "description": "خدمات ارتباطی Azure"
         },
         "google": {
-          "label": "Google / Gmail",
+          "label": "گوگل / جیمیل",
           "description": "Gmail از طریق OAuth2"
         },
         "webhook": {
@@ -764,7 +1184,10 @@
         "systemStartup": "سیستم – راه‌اندازی",
         "systemShutdown": "سیستم – خاموش‌شدن",
         "systemUpdateAvailable": "سیستم – به‌روزرسانی در دسترس",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions"
+        "systemPermissionsUnsafe": "سیستم – دسترسی‌های ناامن فایل",
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset"
       },
       "removeChannelTooltip": "حذف کانال",
       "removeChannelConfirm": "کانال حذف شود؟",
@@ -786,7 +1209,6 @@
         "roleWrite": "نقش‌ها – نوشتن",
         "auditRead": "گزارش رسیدگی – خوانده",
         "modulesRead": "ماژول‌ها – خوانده",
-        "modulesManage": "ماژول‌ها – مدیریت",
         "connectionsRead": "اتصالات – خوانده",
         "connectionsManage": "اتصالات – مدیریت",
         "resilienceRead": "تاب‌آوری – خوانده",
@@ -796,7 +1218,14 @@
         "optimizersRead": "بهینه‌سازها – خوانده",
         "optimizersManage": "بهینه‌سازها – مدیریت",
         "experimentsRead": "آزمایش‌ها – خوانده",
-        "experimentsManage": "آزمایش‌ها – مدیریت"
+        "experimentsManage": "آزمایش‌ها – مدیریت",
+        "traceCapture": "محتوای ردپا – فعال‌سازی و حذف",
+        "traceRead": "محتوای ردپا – مشاهده",
+        "mcpgwRead": "سرورهای MCP – مشاهده",
+        "mcpgwManage": "سرورهای MCP – مدیریت",
+        "mcpgwUse": "گیت‌وی MCP – استفاده از ابزارها",
+        "spendGroupsRead": "گروه‌های هزینه – مشاهده",
+        "spendGroupsManage": "گروه‌های هزینه – مدیریت"
       },
       "targetsHint": {
         "fixedEndpoint": "برای این نوع کانال، هدف‌ها تحویل را تغییر نمی‌دهند (نقطه پایانی ثابت است). آن‌ها فقط تعیین می‌کنند کدام رویدادها در دنباله رسیدگی برای هر گیرنده ثبت شوند.",
@@ -814,7 +1243,7 @@
         "userCount": "{{count}} کاربر",
         "userCount_other": "{{count}} کاربر",
         "everyone": "همه",
-        "noEvents": "No events (silent)"
+        "noEvents": "بدون رویداد (بی‌صدا)"
       },
       "errors": {
         "loadFailed": "بارگذاری ناموفق بود"
@@ -853,9 +1282,9 @@
         },
         "optional": "(اختیاری)",
         "keepCurrentPlaceholder": "برای حفظ مقدار فعلی خالی بگذارید",
-        "removeSecret": "Remove secret",
+        "removeSecret": "حذف راز",
         "undoRemoveSecret": "Undo",
-        "secretWillBeRemoved": "Will be removed on save",
+        "secretWillBeRemoved": "هنگام ذخیره حذف خواهد شد",
         "emailFromAddressPlaceholder": "noreply@example.com",
         "emailFromNamePlaceholder": "Routerly",
         "smtpHostPlaceholder": "smtp.example.com",
@@ -882,8 +1311,8 @@
           "cooldownHeading": "دوره خاموشی",
           "cooldownSuffix": "ثانیه (۰ = بدون دوره خاموشی)",
           "cooldownHint": "حداقل فاصله پیش از آنکه این کانال دوباره برای همان رویداد فعال شود.",
-          "eventsPlaceholderExternal": "No events selected: this channel receives nothing (leave empty to disable).",
-          "eventsHintExternal": "No events selected: this channel stays silent. Select the events it should receive."
+          "eventsPlaceholderExternal": "هیچ رویدادی انتخاب نشده: این کانال هیچ داده‌ای دریافت نمی‌کند (برای غیرفعال کردن خالی بگذارید).",
+          "eventsHintExternal": "هیچ رویدادی انتخاب نشده: این کانال بی‌صدا می‌ماند. رویدادهایی که باید دریافت کند را انتخاب کنید."
         },
         "recipients": {
           "heading": "گیرندگان / هدف‌ها",
@@ -922,7 +1351,7 @@
         "addSearchPlaceholder": "جستجوی کانال‌ها…",
         "noResults": "نتیجه‌ای یافت نشد",
         "emptyTitle": "هنوز کانال اعلانی پیکربندی نشده است.",
-        "noPermission": "You don't have permission to view notification channels.",
+        "noPermission": "شما دسترسی مشاهده کانال‌های اطلاع‌رسانی را ندارید.",
         "noMatch": "هیچ کانالی با فیلترهای فعال مطابقت ندارد.",
         "nameInlinePlaceholder": "برچسب (اختیاری)",
         "columns": {
@@ -1022,7 +1451,6 @@
         "sampleRateHint": "۱ هر درخواست را برون‌بری می‌کند، ۰.۱ یکی از هر ده."
       },
       "optional": "(اختیاری)",
-      "headersHint": "(اختیاری، هر خط یک مورد: Key: Value)",
       "fields": {
         "prometheus": {
           "bearerToken": "توکن Bearer",
@@ -1042,9 +1470,9 @@
           "site": "سایت"
         },
         "grafana": {
-          "remoteWriteUrl": "نشانی Remote Write",
+          "remoteWriteUrl": "نشانی remote write",
           "description": "در <strong>Grafana Cloud → Connections → Prometheus → Details</strong> به‌عنوان «Remote Write Endpoint» یافت می‌شود.",
-          "username": "نام کاربری / شناسه Stack",
+          "username": "نام کاربری / شناسه stack",
           "usernameHint": "شناسه عددی نشان‌داده‌شده در جزئیات اتصال Prometheus.",
           "apiKey": "کلید API / توکن",
           "apiKeyHint": "توکن Grafana Cloud با نقش <strong>MetricsPublisher</strong>."
@@ -1069,22 +1497,68 @@
         "loadFailed": "بارگذاری یکپارچه‌سازی‌ها ناموفق بود",
         "updateFailed": "به‌روزرسانی یکپارچه‌سازی ناموفق بود",
         "saveFailed": "ذخیره یکپارچه‌سازی ناموفق بود",
-        "deleteFailed": "حذف یکپارچه‌سازی ناموفق بود"
+        "deleteFailed": "حذف یکپارچه‌سازی ناموفق بود",
+        "notFound": "این یکپارچه‌سازی وجود ندارد یا حذف شده است."
       },
       "empty": "هنوز یکپارچه‌سازی‌ای پیکربندی نشده است.",
       "enabled": "فعال",
       "testing": "در حال آزمایش…",
       "test": "آزمایش",
-      "removeConfirm": "حذف شود؟",
-      "remove": "حذف",
-      "cancel": "لغو",
-      "removeTooltip": "حذف یکپارچه‌سازی",
       "saving": "در حال ذخیره…",
       "save": "ذخیره",
       "addButton": "افزودن یکپارچه‌سازی",
-      "noPermission": "You don't have permission to view integrations."
+      "noPermission": "شما دسترسی مشاهده یکپارچگی‌ها را ندارید.",
+      "intro": "سنجه‌های Routerly و ردگیری درخواست‌ها را به ابزارهای پایش خود بفرستید.",
+      "columns": {
+        "type": "نوع",
+        "destination": "مقصد",
+        "traces": "ردگیری‌ها",
+        "state": "وضعیت"
+      },
+      "notInUse": "استفاده نمی‌شود: ‎/metrics از نخستین یکپارچه‌سازی Prometheus استفاده می‌کند.",
+      "tracesState": {
+        "on": "روشن ({{percent}}٪)",
+        "off": "خاموش",
+        "unavailable": "در دسترس نیست"
+      },
+      "confirmDelete": "یکپارچه‌سازی {{type}} به {{destination}} حذف شود؟ Routerly دیگر داده‌ای به آن نمی‌فرستد.",
+      "form": {
+        "pickTitle": "افزودن یکپارچه‌سازی",
+        "pickSubtitle": "مقصد ارسال داده‌ها را انتخاب کنید.",
+        "titleNew": "یکپارچه‌سازی تازهٔ {{type}}",
+        "alreadyConfigured": "از قبل پیکربندی شده است.",
+        "openExisting": "بازکردن",
+        "testSaved": "برای آزمودن، تغییرات را ذخیره کنید: آزمون از پیکربندی ذخیره‌شده استفاده می‌کند.",
+        "willBeRemoved": "هنگام ذخیره حذف می‌شود",
+        "undo": "برگرداندن"
+      },
+      "testResult": {
+        "metrics_enabled": "نقطهٔ پایانی سنجه‌های Prometheus روشن است.",
+        "disabled": "این یکپارچه‌سازی خاموش است.",
+        "reachable": "مقصد پاسخ داد.",
+        "accepted": "مقصد یک نوشتن آزمایشی را پذیرفت.",
+        "key_valid": "کلید API معتبر است.",
+        "key_invalid": "کلید API معتبر نیست.",
+        "unauthorized": "توکن معتبر نیست.",
+        "forbidden": "توکن مجوز نوشتن در این باکت را ندارد.",
+        "not_found": "سازمان «{{org}}» یا باکت «{{bucket}}» پیدا نشد.",
+        "http_error": "مقصد با HTTP {{status}} پاسخ داد.",
+        "timeout": "پاسخی به‌موقع دریافت نشد.",
+        "unreachable": "مقصد در دسترس نیست.",
+        "unknown": "آزمون با نتیجه‌ای ناشناخته پایان یافت."
+      },
+      "edit": "ویرایش",
+      "enable": "روشن‌کردن",
+      "disable": "خاموش‌کردن",
+      "delete": "حذف",
+      "state": {
+        "enabled": "روشن",
+        "disabled": "خاموش"
+      }
     },
     "catalog": {
+      "moveUp": "انتقال به بالا",
+      "moveDown": "انتقال به پایین",
       "errors": {
         "loadFailed": "بارگذاری تنظیمات ناموفق بود",
         "duplicateUrl": "این نشانی از قبل در فهرست وجود دارد.",
@@ -1102,7 +1576,8 @@
         "url": "نشانی",
         "updated": "به‌روزشده",
         "lastCheck": "آخرین بررسی",
-        "status": "وضعیت"
+        "status": "وضعیت",
+        "channel": "کانال"
       },
       "empty": "هیچ مخزنی پیکربندی نشده است. از کاتالوگ عمومی پیش‌فرض روترلی استفاده خواهد شد.",
       "status": {
@@ -1115,7 +1590,16 @@
       "addRepository": "افزودن مخزن",
       "checking": "در حال بررسی…",
       "add": "افزودن",
-      "removeConfirm": "مخزن «{{url}}» حذف شود؟"
+      "removeConfirm": "مخزن «{{url}}» حذف شود؟",
+      "channelDefault": "پیش‌فرض مخزن",
+      "causes": {
+        "http_error": "{{file}}: وضعیت HTTP {{status}}",
+        "timeout": "{{file}}: پاسخی در زمان مقرر نیامد",
+        "unreachable": "{{file}}: میزبان در دسترس نیست",
+        "invalid_content": "{{file}}: کاتالوگ معتبر نیست",
+        "checksum_mismatch": "{{file}}: checksum مطابقت ندارد",
+        "no_file": "index.json: فایلی برای نسخه {{version}} وجود ندارد"
+      }
     },
     "about": {
       "headings": {
@@ -1137,8 +1621,16 @@
         "lastChecked": "آخرین بررسی"
       },
       "noCheckPerformed": "هنوز بررسی به‌روزرسانی‌ای انجام نشده است.",
-      "updateCheckDisabled": "Update check is disabled on this instance.",
-      "updateCheckFailed": "Update check failed: {{error}}",
+      "updateCheckDisabled": "بررسی به‌روزرسانی در این نمونه غیرفعال است.",
+      "noReleaseChannel": "این نصب از هیچ کانال انتشاری پیروی نمی‌کند: به‌روزرسانی‌ای برای بررسی وجود ندارد. برای دریافت به‌روزرسانی، بالا یک کانال انتخاب کنید.",
+      "chooseChannel": "انتخاب کانال",
+      "retry": "تلاش دوباره",
+      "releasesUnavailable": "فهرست نسخه‌ها در دسترس نیست: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "هنوز هیچ نسخه‌ای برای کانال «{{channel}}» منتشر نشده است.",
+        "rate_limited": "به سقف درخواست‌های GitHub رسیدید. چند دقیقه دیگر دوباره تلاش کنید.",
+        "network": "دسترسی به GitHub ممکن نیست. اتصال را بررسی کنید و دوباره تلاش کنید."
+      },
       "checkForUpdates": "بررسی به‌روزرسانی",
       "checking": "در حال بررسی…",
       "updateTo": "به‌روزرسانی به v{{version}}",
@@ -1165,7 +1657,8 @@
       "errors": {
         "loadFailed": "بارگذاری تنظیمات ناموفق بود",
         "saveFailed": "ذخیره تنظیمات ناموفق بود"
-      }
+      },
+      "filePermissionsHeading": "مجوزهای فایل"
     },
     "title": "تنظیمات",
     "subtitle": "پیکربندی روترلی",
@@ -1179,6 +1672,45 @@
       "roles": "نقش‌ها",
       "audit": "گزارش رسیدگی",
       "about": "درباره"
+    },
+    "sso": {
+      "title": "ورود یکپارچه (OIDC)",
+      "intro": "به کاربران اجازه دهید از طریق ارائه‌دهنده هویت شما وارد شوند. حساب‌ها در نخستین ورود ساخته می‌شوند؛ نقش و روترها از گروه‌هایی که ارائه‌دهنده می‌فرستد تعیین می‌شوند. حساب‌های محلی همچنان کار می‌کنند.",
+      "enabled": "فعال‌سازی ورود یکپارچه",
+      "enabledHint": "دکمه “ورود با ورود یکپارچه” را به صفحه ورود اضافه می‌کند.",
+      "issuer": "نشانی صادرکننده (Issuer)",
+      "clientId": "شناسه کلاینت",
+      "clientSecret": "رمز کلاینت",
+      "secretKept": "ذخیره شده — برای حفظ آن خالی بگذارید",
+      "secretNone": "هیچ (کلاینت عمومی، PKCE)",
+      "removeSecret": "حذف رمز ذخیره‌شده",
+      "redirectUri": "نشانی بازهدایت (Redirect URI)",
+      "redirectUriHint": "این نشانی را در ارائه‌دهنده هویت به‌عنوان نشانی بازهدایت مجاز ثبت کنید.",
+      "groupsClaim": "Claim گروه‌ها",
+      "groupsClaimHint": "Claim توکن ID که گروه‌های کاربر را فهرست می‌کند.",
+      "defaultRole": "نقش در صورت نبود گروه منطبق",
+      "defaultRoleNone": "هیچ — ورود رد شود",
+      "defaultRoleHint": "با تعیین نقش، کاربرانی که گروه نگاشت‌شده ندارند آن را روی همه روترها می‌گیرند.",
+      "mappings": "نگاشت گروه",
+      "mappingsHint": "نخستین قاعده منطبق نقش را می‌دهد؛ همه قواعد منطبق با هم روترها را می‌دهند. قاعده‌ای بدون روتر، همه روترها را می‌دهد. نقش و روترها در هر ورود به‌روزرسانی می‌شوند.",
+      "noMappings": "هنوز قاعده‌ای وجود ندارد: تا زمانی که نقش پیش‌فرض تعیین نشود هیچ‌کس نمی‌تواند وارد شود.",
+      "group": "گروه ارائه‌دهنده هویت",
+      "role": "نقش",
+      "allRouters": "همه روترها",
+      "addRule": "افزودن قاعده",
+      "removeRule": "حذف قاعده مربوط به {{group}}",
+      "save": "ذخیره",
+      "test": "آزمایش اتصال",
+      "saved": "تنظیمات ورود یکپارچه ذخیره شد.",
+      "testOk": "{{issuer}} پاسخ می‌دهد و یک سند کشف معتبر منتشر می‌کند.",
+      "errors": {
+        "loadFailed": "بارگذاری تنظیمات ورود یکپارچه ممکن نبود",
+        "saveFailed": "ذخیره تنظیمات ورود یکپارچه ممکن نبود",
+        "testFailed": "دسترسی به ارائه‌دهنده هویت ممکن نبود"
+      },
+      "sessionMaxHours": "مدت نشست (ساعت)",
+      "sessionMaxHoursHint": "پس از گذشت این تعداد ساعت از ورود در ارائه‌دهنده هویت، کاربران باید دوباره در آنجا وارد شوند. تغییرات و حذف گروه‌ها در ارائه‌دهنده در آن زمان اعمال می‌شود (نشست از قبل باز می‌تواند تا یک ساعت بیشتر ادامه یابد). از ۱ تا ۷۲۰.",
+      "publicUrlWarning": "نشانی بازهدایت از localhost استفاده می‌کند، اما شما روی این دستگاه نیستید. ابتدا نشانی عمومی را در تنظیمات › عمومی تعیین کنید (CLI: routerly service configure --public-url)، سپس نشانی بازهدایت نمایش‌داده‌شده در اینجا را در ارائه‌دهنده هویت ثبت کنید."
     }
   },
   "routers": {
@@ -1201,6 +1733,7 @@
       "tokenCount": "۱ توکن",
       "tokenCount_other": "{{count}} توکن",
       "editRouter": "ویرایش روتر",
+      "connectRouter": "How to connect",
       "deleteRouter": "حذف روتر",
       "deleteConfirm": "این روتر حذف شود؟",
       "errors": {
@@ -1211,6 +1744,7 @@
       "notFound": "روتر یافت نشد",
       "tabs": {
         "dashboard": "داشبورد",
+        "connect": "Connect",
         "general": "عمومی",
         "orchestrator": "ارکستریتور",
         "routing": "مسیریابی",
@@ -1218,7 +1752,9 @@
         "security": "امنیت",
         "token": "توکن",
         "users": "کاربران",
-        "logs": "گزارش‌ها"
+        "compactor": "Compactor",
+        "rewrite": "Rewrite",
+        "callConfig": "تنظیمات تماس"
       },
       "backToRouters": "بازگشت به روترها",
       "backToRoutersTitle": "بازگشت به روترها",
@@ -1230,7 +1766,6 @@
     },
     "dashboard": {
       "period": "دوره",
-      "noTraffic": "هیچ ترافیکی برای این روتر در دوره انتخاب‌شده وجود ندارد.",
       "stats": {
         "savings": "صرفه‌جویی",
         "vsPrefix": "در برابر",
@@ -1246,7 +1781,9 @@
         "reliability": "قابلیت اطمینان",
         "errorsAndBlocked": "{{errors}} خطا · {{blocked}} مسدود",
         "errorsAndBlocked_one": "{{errors}} خطا · {{blocked}} مسدود",
-        "errorsAndBlocked_other": "{{errors}} خطا · {{blocked}} مسدود"
+        "errorsAndBlocked_other": "{{errors}} خطا · {{blocked}} مسدود",
+        "notMeasuredValue": "اندازه‌گیری نشده",
+        "passthroughHint": "Passthrough پاسخ را بدون خواندن توکن‌ها منتقل می‌کند"
       },
       "tokens": {
         "input": "توکن‌های ورودی:",
@@ -1284,7 +1821,28 @@
           "cost": "هزینه",
           "p95Latency": "تأخیر p95",
           "errors": "خطاها"
-        }
+        },
+        "empty": "هیچ فراخوانی به یک مدل نرسید: همه قبل از ارسال مسدود یا با شکست مواجه شدند"
+      },
+      "compactor": {
+        "heading": "کارهای انجام شده توسط کمپاکتور",
+        "empty": "کمپاکتور در این بازه هیچ درخواستی را کوچک نکرده است.",
+        "columns": {
+          "calls": "تماس‌های کوچک‌شده",
+          "tokensSaved": "توکن‌های ذخیره‌شده",
+          "summaryCost": "هزینه خلاصه‌سازی"
+        },
+        "hint": "توکن‌های حذف‌شده از درخواستی که در پنجره مدل جا نشده‌اند. هزینه خلاصه‌سازی، هزینه تماس‌های خلاصه‌سازی خود کمپاکتور است؛ خلاصه کش‌شده هیچ هزینه‌ای ندارد."
+      },
+      "emptyState": {
+        "neverTitle": "این روتر هنوز هیچ درخواستی دریافت نکرده است",
+        "neverDesc": "اینجا هزینه‌ها، صرفه‌جویی‌ها، زمان‌های پاسخ، قابلیت اطمینان و اینکه ترافیک به کدام مدل‌ها می‌رود را خواهید دید، به محض اینکه یک کلاینت درخواست‌ها را به این روتر ارسال کند",
+        "noTargets": "ابتدا، این روتر به مدل‌هایی برای ارسال درخواست نیاز دارد",
+        "noToken": "ابتدا یک توکن بسازید که کلاینت‌ها برای فراخوانی این روتر از آن استفاده کنند",
+        "readyToSend": "یک درخواست آزمایشی ارسال کنید یا کلاینت متصل کنید تا این صفحه پر شود",
+        "configureRouting": "مسیریابی را پیکربندی کنید",
+        "configureOrchestrator": "ارکستراتور را پیکربندی کنید",
+        "createToken": "توکن ایجاد کنید"
       }
     },
     "general": {
@@ -1325,7 +1883,7 @@
         "passthrough": {
           "heading": "نحوه اتصال",
           "intro": "Passthrough هر درخواست را بدون تغییر ارسال می‌کند — از <strong>کلید خود</strong> را از ارائه‌دهنده بالادستی به عنوان کلید API استفاده کنید، هرگز توکن Routerly استفاده نکنید. Routerly هیچ اعتباری برای این مسیریاب ذخیره یا صادر نمی‌کند؛ هرچه کلاینت ارسال کند مستقیم به ارائه‌دهنده می‌رود.",
-          "noLimits": "بودجه و محدودیت‌ها برای این مسیریاب اعمال نمی‌شوند: هزینه ترافیک Passthrough نامشخص است، بنابراین هرگز برای هیچ محدودیت هزینه بررسی یا شمارش نمی‌شود.",
+          "noLimits": "بودجه و محدودیت‌ها برای این مسیریاب اعمال نمی‌شوند: هزینه ترافیک passthrough نامشخص است، بنابراین هرگز برای هیچ محدودیت هزینه بررسی یا شمارش نمی‌شود.",
           "openaiTitle": "OpenAI SDK",
           "openaiBase": "URL پایه <code>{{url}}</code> — بدون پسوند <code>/v1</code>، SDK هنوز مسیر خود را دقیقاً مانند API OpenAI واقعی اضافه می‌کند.",
           "anthropicTitle": "Anthropic SDK",
@@ -1339,18 +1897,27 @@
         "routerNamePlaceholder": "برنامه من",
         "passthroughPath": "مسیر",
         "passthroughPathHint": "بخشی از URL شود که مشتریان فراخوانی می‌کنند: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "تنظیمات پیشرفته",
         "ttftTimeout": "زمان‌سنج TTFT (میلی‌ثانیه)",
-        "ttftTimeoutHint": "اگر یک مدل بایت پاسخ اول را در این زمان ارسال نکند، روترلی آن را لغو می‌کند و گزینه بعدی را امتحان می‌کند. مدت کل پاسخ را محدود نمی‌کند. برای انتظار به هر مدتی که ارائه‌دهنده طول می‌کشد، آن را روی ۰ تنظیم کنید.",
+        "ttftTimeoutHint": "اگر یک مدل بایت پاسخ اول را در این زمان ارسال نکند، روترلی آن را لغو می‌کند و گزینه بعدی را امتحان می‌کند. با استریم، انتظار برای اولین بخش را محدود می‌کند؛ بدون استریم، انتظار برای کل پاسخ را محدود می‌کند. برای انتظار به هر مدتی که ارائه‌دهنده طول می‌کشد، آن را روی ۰ تنظیم کنید.",
+        "ttftTimeoutLocalWarning": "مدل‌های محلی (Ollama، custom): راه‌اندازی سرد ممکن است از یک مهلت کوتاه فراتر رود و با خطای \"Upstream provider error\" شکست بخورد. پیشنهاد: {{recommended}} میلی‌ثانیه یا بیشتر.",
         "traceContent": "محتوای ردیابی",
-        "traceContentHint": "ردیابی‌ها همیشه فراداده (مدل‌ها، امتیازها، توکن‌ها، هزینه، تأخیر) را ثبت می‌کنند. این را فعال کنید تا پرامپت‌های ارسال‌شده و پاسخ‌های دریافت‌شده نیز ثبت شوند. آن‌ها با رکورد مصرف ذخیره می‌شوند و برای هرکسی که می‌تواند گزارش‌ها را بخواند قابل مشاهده هستند.",
+        "traceContentHint": "ردیابی‌ها همیشه فراداده (مدل‌ها، امتیازها، توکن‌ها، هزینه، تأخیر) را ثبت می‌کنند. این را فعال کنید تا پرامپت‌های ارسال‌شده و پاسخ‌های دریافت‌شده نیز ثبت شوند. آن‌ها با رکورد مصرف ذخیره می‌شوند و فقط برای کاربرانی با مجوز trace:read قابل مشاهده هستند.",
         "capturePromptsAndAnswers": "ثبت پرامپت‌ها و پاسخ‌ها",
-        "notificationChannels": "Notification channels",
-        "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
+        "moderationFallback": "جایگزین هنگام رد نظارت",
+        "moderationFallbackHint": "وقتی ارائه‌دهنده‌ای درخواستی را به دلیل خط‌مشی محتوا رد می‌کند (با خطا یا نشانگر رد در پاسخ)، مدل دیگری از این روتر نزد ارائه‌دهنده‌ای دیگر امتحان می‌شود (حداکثر دو). خاموش: کلاینت رد اصلی را دریافت می‌کند. پرامپت ردشده به مدل جایگزین فرستاده می‌شود.",
+        "moderationFallbackToggle": "تغییر مدل هنگام رد نظارت",
+        "keepModelInToolLoop": "همان مدل هنگام استفاده از ابزار",
+        "keepModelInToolLoopHint": "وقتی مدل از ابزاری استفاده می‌کند (مثلاً جستجوی وب)، کلاینت آن را اجرا کرده و نتیجه را به‌عنوان یک درخواست جدید ارسال می‌کند، بنابراین یک پاسخ می‌تواند چندین دور طول بکشد. روشن: هر دور به مدلی می‌رود که در دور اول انتخاب شده بود، بدون اینکه دوباره مسیریابی شود؛ بنابراین پاسخ در میانه کار مدل را تغییر نمی‌دهد و سریع‌تر است. اگر آن مدل دیگر در دسترس نباشد، مسیریابی دوباره انتخاب می‌کند. خاموش: هر دور دوباره مسیریابی می‌شود و ممکن است مدل متفاوتی پاسخ دهد.",
+        "keepModelInToolLoopToggle": "برای هر دور از همان مدل استفاده شود",
+        "notificationChannels": "کانال‌های اطلاع‌رسانی",
+        "notificationChannelsHint": "رویدادهای این روتور علاوه بر کانال‌های سراسری، به این کانال‌ها نیز ارسال می‌شوند.",
         "saveChanges": "ذخیره تغییرات",
         "createRouter": "ایجاد روتر",
         "createOrchestrator": "ارکستریتور ایجاد کنید",
-        "createPassthrough": "Passthrough ایجاد کنید"
+        "createPassthrough": "Passthrough ایجاد کنید",
+        "quotaPriorityHint": "روتر دارای اولویت حتی زیر رزرو سیاست «$t(common.routingPolicies.labels.quota-reserve)» به استفاده از مدل مبتنی بر سهمیه ادامه می‌دهد؛ زیر رزرو، سایر روترها ابتدا مدل‌های pay-per-use را امتحان می‌کنند. این فقط زمانی اهمیت دارد که روتر از آن سیاست استفاده کند.",
+        "quotaPriority": "اولویت سهمیه",
+        "quotaPriorityToggle": "روتر با اولویت برای سهمیه"
       }
     },
     "orchestrator": {
@@ -1358,7 +1925,7 @@
       "candidateRouters": "روترهای گزینه",
       "candidateRoutersHint": "روترهایی که این ارکستریتور درخواست‌ها را به آن‌ها ارسال می‌کند. وزن بر تعداد دفعات انتخاب هر گزینه اثر می‌گذارد؛ فقط نام، شناسه، وزن و محدودیت‌های اختیاری هر گزینه در اینجا نشان داده می‌شود.",
       "routingPolicies": "سیاست های مسیریابی",
-      "routingPoliciesHint": "یک Orchestrator هر Router نامزد را به عنوان یک کل امتیاز دهی می کند، بنابراین تنها سیاست های سلامت، حد سرعت و انصاف در اینجا اعمال می شود. سایر انواع سیاست ها از میان مدل های خود Router انتخاب می کنند، که Orchestrator هیچ یک ندارد.",
+      "routingPoliciesHint": "یک ارکستراتور هر router نامزد را به‌صورت کلی امتیاز می‌دهد، بنابراین اینجا فقط این سیاست‌ها اعمال می‌شوند: «$t(common.routingPolicies.labels.health)»، «$t(common.routingPolicies.labels.rate-limit)»، «$t(common.routingPolicies.labels.fairness)»، «$t(common.routingPolicies.labels.performance)» و «$t(common.routingPolicies.labels.budget-remaining)». انواع دیگر سیاست از میان مدل‌های خود router انتخاب می‌کنند و ارکستراتور مدلی ندارد.",
       "router": "روتر",
       "selectRouter": "انتخاب روتر",
       "weight": "وزن",
@@ -1421,8 +1988,24 @@
         "errors": {
           "matchRequired": "هر استثنا به یک الگو نیاز دارد.",
           "duplicateMatch": "تطابق تکراری \"{{match}}\".",
-          "targetMissing": "مقصد استثنای \"{{match}}\" مدلی از این مسیریاب نیست."
-        }
+          "targetMissing": "مقصد استثنای \"{{match}}\" مدلی از این مسیریاب نیست.",
+          "targetStale": "این مدل دیگر در router نیست: مدل دیگری انتخاب کنید.",
+          "targetRequired": "مدلی که پاسخ می‌دهد را انتخاب کنید.",
+          "fix": "استثناهای برجسته را قبل از ذخیره اصلاح کنید."
+        },
+        "matchHelp": "نام دقیق مدل، یا استفاده از * برای هر کاراکتری (gpt-4o، claude-*)",
+        "kindExact": "نام دقیق",
+        "kindPattern": "Pattern",
+        "rank": "قاعده {{n}} از {{total}}",
+        "readOnly": "شما می‌توانید این قواعد را مشاهده کنید اما تغییر ندهید: این نیاز به مجوز router:write دارد."
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1438,14 +2021,16 @@
         "builtinLabel": "{{label}} (داخلی)",
         "hint": "مراحل از پروفایل می‌آیند و تغییرات آن را دنبال می‌کنند. آن‌ها را در صفحه پروفایل‌ها ویرایش کنید، یا برای شروع از یک کپی آن‌ها به سفارشی تغییر دهید.",
         "disabledSuffix": "(غیرفعال)",
-        "thresholdSuffix": "، آستانه {{threshold}}"
+        "thresholdSuffix": "، آستانه {{threshold}}",
+        "none": "بدون پروفایل",
+        "noneHint": "هیچ بهینه‌سازی روی این router اجرا نمی‌شود. مراحل ذخیره‌شده تحت custom نگه داشته می‌شوند اما استفاده نمی‌شوند."
       },
       "customHint": "برای تغییر ترتیب بکشید، برای فعال‌سازی ضامن بزنید. برخی بهینه‌سازها از آستانه برای کنترل شدت کاهش استفاده می‌کنند.",
       "saveButton": "ذخیره بهینه‌سازها",
       "saving": "در حال ذخیره…",
       "saved": "ذخیره شد",
       "preview": {
-        "pipeline": "Pipeline run: {{name}}",
+        "pipeline": "اجرای خط لوله: {{name}}",
         "title": "پیش‌نمایش صرفه‌جویی توکن",
         "description": "خط لوله فعلی (ذخیره‌نشده) را روی یک پرامپت اجرا کنید تا ببینید هر مرحله چه چیزی را حذف می‌کند و هزینه‌اش چقدر است. یکی از گفتگوهای نمونه را انتخاب کنید، یا پرامپت خود را تایپ کنید.",
         "promptLabel": "پرامپت",
@@ -1483,7 +2068,9 @@
         "saveFailed": "خطا در ذخیره بهینه‌سازها",
         "previewFailed": "خطا در اجرای پیش‌نمایش",
         "noProfileAvailable": "پروفایل بهینه‌ساز موجود نیست. یکی از صفحه پروفایل‌ها بسازید."
-      }
+      },
+      "enable": "فعال‌سازی بهینه‌سازها",
+      "offHint": "خاموش: هیچ بهینه‌سازی اجرا نمی‌شود و درخواست‌ها همان‌طور ارسال می‌شوند. مسیر و پروفایل ذخیره‌شده حفظ می‌شوند؛ دوباره روشن کنید."
     },
     "token": {
       "newButton": "توکن جدید",
@@ -1537,10 +2124,6 @@
         "perModelLimitsHint": "محدودیت‌های سراسری و سطح روتر را برای درخواست‌های استفاده‌کننده از این توکن بازنویسی کنید.",
         "noTargetModels": "ابتدا مدل‌های هدف را در زبانه مسیریابی اضافه کنید.",
         "noOverride": "بدون بازنویسی",
-        "limitsMode": "Limits mode",
-        "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
         "noLimits": "بدون محدودیت",
         "noLimitsSet": "هیچ محدودیتی تنظیم نشده — از والد به ارث می‌برد. برای بازنویسی، محدودیتی در پایین اضافه کنید.",
         "metric": "معیار",
@@ -1588,7 +2171,13 @@
         },
         "errors": {
           "saveFailed": "خطا در ذخیره توکن"
-        }
+        },
+        "limitsMode": "حالت محدودیت‌ها",
+        "limitsModeHint": "Replace: فقط محدودیت‌های همین توکن اعمال می‌شود. Extend: محدودیت‌های router هم اعمال می‌شود و محدودترین اجرا می‌شود. Disable: این مدل محدودیتی ندارد.",
+        "limitsModeReplace": "جایگزینی محدودیت‌های router",
+        "limitsModeExtend": "اضافه شدن روی محدودیت‌های router",
+        "limitsModeDisable": "بدون هیچ محدودیتی",
+        "readOnly": "شما می‌توانید این توکن را مشاهده کنید اما نمی‌توانید تغییر دهید: این نیاز به مجوز router:write یا token:write دارد."
       }
     },
     "users": {
@@ -1612,68 +2201,18 @@
       "columns": {
         "user": "کاربر",
         "role": "نقش",
-        "actions": "عملیات"
+        "actions": "عملیات",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "بارگذاری کاربران ناموفق بود",
         "addFailed": "خطا در افزودن عضو",
         "updateFailed": "خطا در به‌روزرسانی عضو",
         "removeFailed": "خطا در حذف عضو"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "خاموش"
       },
-      "autoRefreshOff": "بازخوانی خودکار غیرفعال است",
-      "autoRefreshEvery": "بازخوانی خودکار هر {{interval}}",
-      "lastUpdated": "آخرین به‌روزرسانی: {{time}}",
-      "refresh": "بازخوانی",
-      "refreshNowTitle": "اکنون بازخوانی شود",
-      "refreshNowButton": "↻ اکنون",
-      "filters": {
-        "period": "دوره",
-        "model": "مدل",
-        "allModels": "همه مدل‌ها",
-        "type": "نوع",
-        "all": "همه",
-        "completion": "تکمیل",
-        "router": "روتر",
-        "status": "وضعیت",
-        "success": "موفق",
-        "blocked": "مسدود",
-        "error": "خطا",
-        "resetButton": "بازنشانی فیلترها"
-      },
-      "stats": {
-        "totalCost": "هزینه کل",
-        "totalCalls": "کل فراخوانی‌ها",
-        "completionCalls": "فراخوانی‌های تکمیل",
-        "routerCalls": "فراخوانی‌های روتر",
-        "errors": "خطاها"
-      },
-      "requestLogs": "گزارش درخواست‌ها",
-      "emptyNoRequests": "هیچ درخواستی برای این روتر در دوره انتخاب‌شده وجود ندارد.",
-      "emptyNoMatches": "هیچ رکوردی با فیلترهای فعال مطابقت ندارد.",
-      "columns": {
-        "time": "زمان",
-        "model": "مدل",
-        "type": "نوع",
-        "in": "ورودی",
-        "out": "خروجی",
-        "cost": "هزینه",
-        "latency": "تأخیر",
-        "ttft": "TTFT",
-        "tokPerSec": "توکن/ثانیه",
-        "status": "وضعیت"
-      },
-      "typeRouter": "روتر",
-      "typeCompletion": "تکمیل",
-      "pagination": {
-        "previous": "← قبلی",
-        "next": "بعدی →",
-        "pageOf": "صفحه {{page}} از {{totalPages}}",
-        "totalRecords": "({{count}} رکورد)"
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -1689,7 +2228,15 @@
         "hint": "محافظ‌ها و سیاست‌های اطلاعات شخصی از پروفایل می‌آیند و تغییرات آن را دنبال می‌کنند. آن‌ها را در صفحه پروفایل‌ها ویرایش کنید، یا برای شروع از یک کپی آن‌ها به سفارشی تغییر دهید.",
         "blockingSuffix": "، مسدودکننده",
         "disabledSuffix": "، غیرفعال",
-        "piiRedaction": "پنهان‌سازی اطلاعات شخصی ({{target}})"
+        "piiRedaction": "پنهان‌سازی اطلاعات شخصی ({{target}})",
+        "none": "بدون پروفایل",
+        "noneHint": "هیچ guardrail و سیاست PII روی این router اعمال نمی‌شود. قواعد ذخیره‌شده تحت custom نگه داشته می‌شوند اما استفاده نمی‌شوند."
+      },
+      "effective": {
+        "title": "Applies on this router",
+        "empty": "Nothing: no guardrail and no PII redaction.",
+        "loading": "Loading what applies",
+        "failed": "Could not load what applies on this router"
       },
       "saveButton": "ذخیره تنظیمات امنیتی",
       "saved": "ذخیره شد!",
@@ -1697,46 +2244,167 @@
         "assignFailed": "تخصیص پروفایل امنیتی ناموفق بود",
         "saveFailed": "خطا در ذخیره تنظیمات امنیتی",
         "noProfileAvailable": "پروفایل امنیتی موجود نیست. یکی از صفحه پروفایل‌ها بسازید."
+      },
+      "enable": "فعال‌سازی امنیت",
+      "offHint": "خاموش: هیچ بررسی گاردریل یا PII اجرا نمی‌شود و درخواست‌ها همان‌طور که هستند ارسال می‌شوند. قانون‌ها، سیاست‌های PII و پروفایل ذخیره‌شده حفظ می‌شوند؛ برای اجرای دوباره، امنیت را روشن کنید.",
+      "confirmOff": {
+        "message": "خاموش کردن امنیت، بررسی‌های گاردریل و PII این روتر را متوقف می‌کند. درخواست‌ها بدون آن‌ها ارسال می‌شوند.",
+        "counts": "قانون‌ها: {{rules}} · سیاست‌های PII: {{pii}}",
+        "profile": "پروفایل: {{profile}}",
+        "fallback": "شمارش آنچه متوقف می‌شود ممکن نبود. درخواست‌ها بدون بررسی گاردریل و PII ارسال می‌شوند.",
+        "confirm": "خاموش کردن امنیت"
       }
     },
-    "test": {
-      "defaultSystemMessage": "شما یک دستیار هوش مصنوعی مفید هستید.",
-      "errors": {
-        "unknown": "خطای ناشناخته رخ داد",
-        "onlyImages": "در حال حاضر فقط ضمیمه‌های تصویری برای مدل‌های بینایی پشتیبانی می‌شوند."
-      },
-      "title": "گفتگوی آزمایشی",
-      "subtitle": "پرسش‌های آزمایشی را از طریق درگاه مسیریابی ارسال کنید.",
-      "routerToken": "توکن روتر:",
-      "hideToken": "پنهان‌کردن توکن",
-      "showToken": "نمایش توکن",
-      "recognizedToken": "توکن شناسایی‌شده",
-      "unrecognizedToken": "توکن ناشناخته",
-      "noMessages": "هنوز پیامی وجود ندارد.",
-      "enterTokenHint": "لطفاً برای ارسال پیام، یک توکن روتر در بالا وارد کنید.",
-      "typeMessageHint": "برای شروع آزمایش، پیامی در پایین تایپ کنید.",
-      "reasoning": "استدلال",
-      "attachedAlt": "ضمیمه‌شده",
-      "attachmentAlt": "ضمیمه",
-      "attachImage": "ضمیمه تصویر",
-      "typeMessagePlaceholder": "پیامی تایپ کنید…",
-      "stopGeneration": "توقف تولید",
-      "sendEnter": "ارسال (Enter)",
-      "debugLog": "گزارش اشکال‌زدایی",
-      "clear": "پاک‌سازی",
-      "noRequestSent": "هنوز درخواستی ارسال نشده است.",
-      "turnTraceLog": "گزارش ردیابی نوبت #{{turn}} · {{count}} رویداد",
-      "turnTraceLog_other": "گزارش ردیابی نوبت #{{turn}} · {{count}} رویداد"
-    },
     "profileDraft": {
-      "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
-      "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
-      "discard": "Discard change",
-      "startFromAria": "Start custom settings from a profile",
-      "startFromPlaceholder": "Start from a profile…",
-      "startFromButton": "Copy into custom",
-      "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
-      "replaceConfirmButton": "Replace"
+      "pendingCustom": "تغییر ذخیره نشده: این روتور از تنظیمات سفارشی خود استفاده خواهد کرد. هیچ تغییری تا زمان ذخیره اعمال نمی‌شود.",
+      "pendingProfile": "تغییر ذخیره نشده: این روتور از پروفایل «{{label}}» استفاده خواهد کرد. هیچ تغییری تا زمان ذخیره اعمال نمی‌شود.",
+      "discard": "لغو تغییر",
+      "startFromAria": "شروع تنظیمات سفارشی از یک پروفایل",
+      "startFromPlaceholder": "شروع از یک پروفایل…",
+      "startFromButton": "کپی به سفارشی",
+      "replaceConfirm": "این عمل تنظیمات سفارشی فعلی ویرایشگر را با نسخه‌ای از پروفایل جایگزین می‌کند. تنظیمات ذخیره شده تنها هنگام ذخیره تغییر می‌کند.",
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "تغییر ذخیره‌نشده: این router از هیچ پروفایلی استفاده نخواهد کرد. تا زمانی که ذخیره نکنید، هیچ تغییری اعمال نمی‌شود."
+    },
+    "compactor": {
+      "title": "کامپکتور",
+      "description": "درخواست را در پنجره متن مدل انتخاب‌شده جا می‌دهد. پس از مسیریابی اجرا می‌شود و جدا از بهینه‌سازها است.",
+      "noPermission": "شما اجازه مشاهده کمپاکتور را ندارید.",
+      "offHint": "درخواست‌ها به همان صورت ارسال می‌شوند. آن را فعال کنید تا درخواست‌هایی که در پنجره متن مدل جا نمی‌شوند، کوچک شوند. پیکربندی ذخیره‌شده حفظ می‌شود.",
+      "enable": "فعال‌سازی compactor",
+      "contextCheck": {
+        "label": "بررسی زمینه",
+        "hint": "رد کردن کاندیدی که پنجره‌اش نمی‌تواند درخواست را نگه دارد (بدون فراخوانی provider)"
+      },
+      "mode": "زمان انجام compact",
+      "modes": {
+        "never": "هرگز",
+        "if-needed": "تنها در صورت نیاز",
+        "over-threshold": "بیش از حد هدف",
+        "always": "همیشه"
+      },
+      "target": "هدف (درصد پنجره مدل انتخابی)",
+      "summaryModel": "مدل خلاصه‌ساز",
+      "noSummaryModel": "مدل خلاصه‌ساز ندارد",
+      "class": {
+        "lossless": "بدون اتلاف",
+        "recoverable": "قابل بازیابی",
+        "lossy": "با اتلاف"
+      },
+      "policies": {
+        "title": "سیاست‌ها",
+        "subtitle": "(از کمترین تا بیشترین تخریب، وقتی زیر هدف است متوقف می‌شود)",
+        "enableAria": "فعال‌سازی {{label}}",
+        "keep": "نگهداری آخرین",
+        "keepAuto": "خودکار",
+        "on": "روشن",
+        "off": "خاموش",
+        "keepHint": "موارد اخیر دست‌نخورده می‌مانند. پیش‌فرض: خودکار."
+      },
+      "save": "ذخیره",
+      "saving": "در حال ذخیره...",
+      "saved": "ذخیره شد",
+      "errors": {
+        "loadFailed": "بارگذاری مدل‌ها ناموفق بود",
+        "saveFailed": "خطا در ذخیره compactor",
+        "targetRange": "هدف باید عدد صحیحی از ۱۰ تا ۱۰۰ باشد.",
+        "summaryModelRequired": "یک مدل خلاصه‌سازی انتخاب کنید: سیاست «$t(routers.compactor.policy.llm-summary.label)» فعال است."
+      },
+      "modeHints": {
+        "never": "سیاست‌ها هرگز اجرا نمی‌شوند.",
+        "if-needed": "سیاست‌ها فقط وقتی اجرا می‌شوند که درخواست در پنجره جا نشود.",
+        "over-threshold": "سیاست‌ها وقتی اجرا می‌شوند که درخواست از هدف بیشتر شود.",
+        "always": "سیاست‌ها برای هر درخواست اجرا می‌شوند."
+      },
+      "modeDefault": "پیش‌فرض: فقط در صورت نیاز.",
+      "targetHint": "پیش‌فرض {{value}}. فشرده‌سازی وقتی درخواست زیر این سهم از پنجره برسد متوقف می‌شود.",
+      "policy": {
+        "clear-tool-results": {
+          "label": "پاک کردن نتایج ابزار",
+          "description": "محتوای نتایج قدیمی ابزار را با یک جایگزین کوتاه عوض می‌کند. عامل می‌تواند ابزار را دوباره اجرا کند."
+        },
+        "condense": {
+          "label": "فشرده‌سازی",
+          "description": "نوبت‌های قدیمی را به شکل فشرده درمی‌آورد و نوبت‌های اخیر را دست‌نخورده نگه می‌دارد."
+        },
+        "llm-summary": {
+          "label": "خلاصه LLM",
+          "description": "قدیمی‌ترین نوبت‌ها را با یک مدل خلاصه می‌کند. یک فراخوانی اضافه هزینه دارد و برای نشست کش می‌شود."
+        },
+        "truncate-oldest": {
+          "label": "حذف قدیمی‌ترین‌ها",
+          "description": "قدیمی‌ترین نوبت‌ها را حذف می‌کند تا درخواست در هدف جا شود."
+        }
+      }
+    },
+    "effective": {
+      "routingProfile": "پروفایل مسیریابی",
+      "optimizerProfile": "پروفایل بهینه‌ساز",
+      "unresolved": "{{id}} (یافت نشد، سیاست‌های پیش‌فرض اعمال می‌شوند)",
+      "noPolicies": "هیچ سیاستی وجود ندارد"
+    },
+    "rewrite": {
+      "title": "Response rewrite",
+      "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
+      "noPermission": "You don't have permission to view the response rewrite.",
+      "model": "Rewrite model",
+      "noModel": "Choose a model",
+      "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
+      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
+      "intensity": "Intensity",
+      "intensities": {
+        "light": "Light",
+        "medium": "Medium",
+        "strong": "Strong"
+      },
+      "timeout": "Timeout (ms)",
+      "maxInput": "Longest answer to rewrite (characters)",
+      "maxOutput": "Longest rewrite accepted (characters)",
+      "maxCost": "Extra cost cap per rewrite (USD)",
+      "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
+      "streamMaxChars": "Streaming: characters held before the rewrite",
+      "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
+      "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
+      "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving rewrite",
+        "modelRequired": "Pick a rewrite model.",
+        "invalidNumber": "Enter a positive number."
+      },
+      "defaultValue": "Default: {{value}}.",
+      "intensityHint": "How much the wording changes.",
+      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
+      "maxInputHint": "Longer answers are delivered as they are.",
+      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
+      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
+      "streamTimeoutHint": "Over it, the original is delivered.",
+      "policies": {
+        "answer": {
+          "title": "Rewrite the answer",
+          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+        }
+      },
+      "groups": {
+        "limits": {
+          "title": "Limits"
+        },
+        "streaming": {
+          "title": "Streaming"
+        },
+        "cost": {
+          "title": "Cost"
+        }
+      }
+    },
+    "callConfig": {
+      "save": "ذخیره تنظیمات تماس",
+      "saving": "در حال ذخیره...",
+      "saved": "ذخیره شد",
+      "saveFailed": "ذخیره تنظیمات تماس ناموفق بود"
     }
   },
   "connections": {
@@ -1753,12 +2421,6 @@
         "loadFailed": "بارگذاری اتصالات ناموفق بود",
         "deleteFailed": "حذف اتصال ناموفق بود"
       },
-      "columns": {
-        "label": "برچسب",
-        "provider": "ارائه‌دهنده",
-        "endpoint": "نقطه پایانی",
-        "status": "وضعیت"
-      },
       "status": {
         "enabled": "فعال",
         "disabled": "غیرفعال"
@@ -1766,13 +2428,40 @@
       "actions": {
         "models": "مدل‌ها",
         "edit": "ویرایش",
-        "remove": "حذف"
+        "remove": "حذف",
+        "sync": "همگام‌سازی مدل‌ها از کاتالوگ",
+        "syncOff": "همگام‌سازی کاتالوگ برای این اتصال خاموش است. آن را در تنظیمات اتصال فعال کنید.",
+        "disable": "اتصال را غیرفعال کنید",
+        "enable": "اتصال را فعال کنید",
+        "disableHint": "اتصال این ارائه‌دهنده را خاموش می‌کند: تمام مدل‌های آن از مسیر‌یابی و اجرا خارج می‌شوند. هیچ چیزی حذف نمی‌شود؛ می‌توانید دوباره آن را فعال کنید.",
+        "enableHint": "این اتصال را دوباره فعال می‌کند: مدل‌های فعال آن به مسیر‌یابی بازمی‌گردند."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "فعال: {{count}}",
+        "enabled_other": "فعال: {{count}}",
+        "newToEnable": "جدید برای فعال‌سازی: {{count}}",
+        "newToEnable_other": "جدید برای فعال‌سازی: {{count}}"
+      },
+      "sync": {
+        "done": "{{label}} همگام‌سازی شد: {{added}} اضافه شده، {{unavailable}} در دسترس نیست، {{restored}} بازیابی شده، {{skipped}} نادیده گرفته شده.",
+        "catalogUnavailable": "{{label}}: کاتالوگ در حال حاضر در دسترس نیست، هیچ تغییری انجام نشد.",
+        "failed": "همگام‌سازی کاتالوگ ناموفق بود"
+      },
+      "disableConfirm": "آیا اتصال \"{{label}}\" را غیرفعال می‌کنید؟ تمام مدل‌های آن تا زمانی که دوباره فعالش کنید دیگر توسط روترها و گیت‌وی استفاده نمی‌شوند. مدل‌ها، اعتبارنامه‌ها و تنظیمات حفظ می‌شوند. روترهایی که نامزد دیگری ندارند با خطا پاسخ خواهند داد.",
+      "columns": {
+        "modelsHint": "مجموع مدل‌ها، تعداد فعال‌ها و تعداد مدل‌های جدیدی که منتظر فعال‌سازی‌اند.",
+        "usageHint": "درخواست‌های دریافتی مدل‌های این اتصال از ابتدای ماه جاری."
       }
     },
     "form": {
       "backToConnections": "بازگشت به اتصالات",
       "editTitle": "ویرایش اتصال",
       "addTitle": "افزودن اتصال",
+      "createNoPermission": "نقش شما نمی‌تواند اتصال ایجاد کند (نیازمند connections:manage).",
       "enabled": "فعال",
       "editSubtitle": "تنظیمات حساب ارائه‌دهنده را به‌روزرسانی کنید",
       "addSubtitle": "یک حساب ارائه‌دهنده جدید ثبت کنید",
@@ -1811,19 +2500,86 @@
         "updateFailed": "به‌روزرسانی اتصال ناموفق بود",
         "createFailed": "ایجاد اتصال ناموفق بود"
       },
+      "catalogSync": {
+        "label": "بارگذاری مدل‌ها از کاتالوگ",
+        "hint": "مدل‌های کاتالوگ این provider را به این اتصال اضافه می‌کند، غیرفعال است. مدل‌های مورد نظر برای ارسال را فعال کنید."
+      },
+      "quota": {
+        "title": "سهمیه واقعی",
+        "desc": "جایی که Routerly سهمیه باقیماندهٔ این حساب را می‌خواند، به ترتیب: هدرهای محدودیت ارائه‌دهنده، سپس مقداری که شما اعلام می‌کنید، سپس اندازه‌گیری خود Routerly. منابع استفاده نشده تغییری ایجاد نمی‌کنند.",
+        "header": "هدرهای محدودیت ارائه‌دهنده را بخوانید",
+        "headerHint": "از هر پاسخ گرفته می‌شود، چه به صورت استریم باشد چه نباشد. تماس اضافی به ارائه‌دهنده انجام نمی‌شود.",
+        "headerMaxAge": "اعتبار خواندن هدر برای (ثانیه)",
+        "headerMaxAgePlaceholder": "تا بازنشانی ارائه‌دهنده",
+        "declared": "پنجره‌های اعلام‌شده",
+        "declaredEmpty": "هیچ پنجره‌ای اعلام نشده.",
+        "window": "پنجره",
+        "unit": "واحد",
+        "unit_percent": "درصد استفاده‌شده",
+        "unit_units": "واحدها",
+        "used": "استفاده‌شده",
+        "limit": "محدودیت",
+        "limitRequired": "برای واحدها محدودیت لازم است.",
+        "resetsAt": "بازنشانی در (UTC، اختیاری)",
+        "declaredAt": "خوانده‌شده در {{at}} UTC",
+        "remove": "حذف",
+        "add": "افزودن پنجره",
+        "live": {
+          "title": "قرائت‌های فعلی",
+          "desc": "آنچه Routerly اکنون برای هر پنجره استفاده می‌کند، پس از منابع بالا است. مقدار منسوخ به این معنی است که منبع ترجیحی منقضی شده و منبع بعدی پاسخ داده است.",
+          "loading": "در حال بارگذاری قرائت‌ها...",
+          "error": "بارگذاری قرائت‌ها امکان‌پذیر نبود.",
+          "empty": "هنوز هیچ پنجره‌ای شناخته نشده است: هیچ هدر محدودیت مشاهده نشده، چیزی اعلام نشده و محدودیت مدل با پنجره ارائه‌دهنده وجود ندارد.",
+          "window": "پنجره",
+          "usage": "استفاده / محدودیت",
+          "remaining": "باقی‌مانده",
+          "resets": "بازنشانی‌ها",
+          "source": "منبع",
+          "stale": "منسوخ",
+          "unit_percent": "%",
+          "unit_requests": "درخواست‌ها",
+          "unit_tokens": "توکن‌ها",
+          "unit_usd": "USD",
+          "unit_units": "واحدها",
+          "origin_provider": "ارائه‌دهنده",
+          "origin_header": "هدر پاسخ",
+          "origin_declared": "اعلام‌شده",
+          "origin_measured": "اندازه‌گیری‌شده توسط Routerly"
+        },
+        "freeWindow": "پنجره سهمیه رایگان",
+        "freeWindowHint": "پنجره این اتصال که سهمیه رایگان را دارد و سیاست «$t(common.routingPolicies.labels.quota-first)» آن را می‌خواند. خالی = بدون سهمیه رایگان.",
+        "freeWindowNone": "هیچ"
+      },
       "copilot": {
-        "termsNote": "Uses a GitHub Copilot subscription through the same sign-in the editor extensions use. Copilot is an unofficial integration: check that your Copilot plan and your organization's terms allow use through a gateway before enabling it.",
-        "authorize": "Authorize with GitHub",
-        "reauthorize": "Re-authorize with GitHub",
-        "openStep": "Open",
-        "waiting": "Waiting for you to authorize on GitHub…",
-        "authorized": "Authorized. Save the connection to store the token.",
-        "expired": "The code expired. Start the authorization again.",
-        "denied": "Authorization denied on GitHub.",
-        "authorizeFirst": "Authorize with GitHub before saving.",
-        "showModels": "Show account models",
-        "noModels": "The account exposes no models."
+        "termsNote": "یکپارچه‌سازی غیررسمی: API کوپایلت مستندسازی عمومی ندارد. بررسی کنید که طرح شما و سیاست سازمانتان استفاده از طریق درگاه را مجاز بداند. هر مجوز Copilot برای یک نفر است.",
+        "authorize": "مجوزدهی با GitHub",
+        "reauthorize": "مجوزدهی دوباره با GitHub",
+        "openStep": "باز کنید",
+        "waiting": "در انتظار تأیید شما در GitHub…",
+        "authorized": "مجوز داده شد. برای ذخیرهٔ توکن، اتصال را ذخیره کنید.",
+        "expired": "کد منقضی شده است. مجوزدهی را دوباره آغاز کنید.",
+        "denied": "مجوز در GitHub رد شد.",
+        "authorizeFirst": "پیش از ذخیره، با GitHub مجوز بدهید.",
+        "noAccess": "این حساب به GitHub Copilot دسترسی ندارد.",
+        "unreachable": "دسترسی به GitHub ممکن نشد. دوباره تلاش کنید."
       }
+    },
+    "tree": {
+      "modelCount": "{{count}} مدل",
+      "modelCount_other": "{{count}} مدل",
+      "noModels": "هنوز مدلی روی این اتصال وجود ندارد.",
+      "price": "${{input}} ورودی / ${{output}} خروجی به‌ازای هر ۱ میلیون",
+      "addModel": "افزودن مدل",
+      "discover": "کشف مدل‌ها",
+      "orphans": "مدل‌های بدون اتصال ({{count}})",
+      "search": "Filter connections and models…",
+      "searchClear": "Clear filter",
+      "noMatch": "No connection or model matches the filter.",
+      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
+      "importFromCatalog": "Import from the catalog"
+    },
+    "detail": {
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -1864,7 +2620,10 @@
         "resetFilters": "بازنشانی فیلترها"
       },
       "empty": {
-        "noMatches": "هیچ مدلی با فیلترهای شما مطابقت ندارد."
+        "noMatches": "هیچ مدلی با فیلترهای شما مطابقت ندارد.",
+        "noneTitle": "مدلی برای پیشنهاد نیست",
+        "noneDesc": "کاتالوگ اینجا مدلی برای پیشنهاد ندارد. مدل را دستی اضافه کنید.",
+        "noneProviderDesc": "کاتالوگ هیچ مدلی برای این ارائه‌دهنده ندارد: مدل را با شناسه ارائه‌دهنده به‌صورت دستی اضافه کنید"
       },
       "columns": {
         "model": "مدل",
@@ -1883,6 +2642,31 @@
         "prev": "قبلی",
         "next": "بعدی",
         "range": "{{start}}–{{end}} از {{count}}"
+      },
+      "import": {
+        "importTitle": "Import into {{label}}",
+        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
+        "backToConnections": "Back to Connections",
+        "selected": "{{count}} selected",
+        "importSelected": "Import selected",
+        "clearSelection": "Clear",
+        "selectPage": "Select the models of this page",
+        "selectRow": "Select {{id}}",
+        "importing": "Importing…",
+        "imported": "{{count}} models imported into {{label}}.",
+        "importedNone": "No model imported.",
+        "skipped": "Skipped: {{list}}",
+        "importFailed": "Import failed: {{error}}",
+        "skipReason": {
+          "not_in_catalog": "not in the catalog",
+          "id_taken": "id already used",
+          "already_present": "already on this connection"
+        },
+        "connectionNotFound": "Connection not found.",
+        "present": "Already imported",
+        "enableNow": "Enable right away",
+        "goToModels": "Go to the models of this connection",
+        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
       }
     },
     "form": {
@@ -1954,8 +2738,55 @@
         "description": "نوع و قابلیت‌های این مدل را تعیین کنید.",
         "embeddingModel": "مدل امبدینگ",
         "embeddingModelHint": "این مدل بردارهای امبدینگ تولید می‌کند (نه تکمیل‌های گفتگو)",
-        "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModel": "مدل تصمیم‌گیر",
+        "decisionModelHint": "این مدل به سوالات با گزینه‌های از پیش تعریف شده پاسخ می‌دهد (متن تولید نمی‌کند). نمی‌تواند درخواست‌های چت را دریافت کند و از لیست مدل‌های چت حذف شده است.",
+        "notDeclared": "اعلام نشده",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
+        "yes": "بله",
+        "no": "خیر",
+        "catalog": "کاتالوگ",
+        "legendUnset": "نامشخص، مدل همچنان واجد شرایط است",
+        "legendYes": "مدل می‌تواند انجامش دهد",
+        "legendNo": "درخواست‌هایی که به آن نیاز دارند از این مدل می‌گذرند",
+        "items": {
+          "tools": {
+            "label": "فراخوانی ابزار",
+            "hint": "فراخوانی توابع و ابزارها"
+          },
+          "thinking": {
+            "label": "تفکر",
+            "hint": "خروجی استدلال گسترده"
+          },
+          "vision": {
+            "label": "بینایی",
+            "hint": "ورودی‌های تصویری"
+          },
+          "json": {
+            "label": "خروجی JSON",
+            "hint": "پاسخ‌های ساختاریافته JSON"
+          },
+          "embedding": {
+            "label": "امبدینگ",
+            "hint": "امبدینگ برداری به‌جای گفتگو"
+          },
+          "streaming": {
+            "label": "استریم",
+            "hint": "استریم توکن‌ها"
+          },
+          "audio": {
+            "label": "صوت",
+            "hint": "ورودی و خروجی صوتی"
+          },
+          "reasoningEffort": {
+            "label": "تلاش استدلال",
+            "hint": "تنظیم تلاش استدلال را می‌پذیرد"
+          },
+          "verbosity": {
+            "label": "اطناب",
+            "hint": "تنظیم اطناب را می‌پذیرد"
+          }
+        }
       },
       "pricing": {
         "title": "قیمت‌گذاری و زمینه",
@@ -1966,7 +2797,14 @@
         "cacheWritePerMillion": "نوشتن کش $/۱ میلیون",
         "optional": "(اختیاری)",
         "contextWindow": "پنجره زمینه",
-        "contextWindowHint": "(توکن، اختیاری)"
+        "contextWindowHint": "(توکن، اختیاری)",
+        "timeout": "زمان اتمام",
+        "timeoutHint": "(میلی‌ثانیه، اختیاری — پیش‌فرض ۶۰۰۰۰)",
+        "notSet": "تنظیم نشده",
+        "decisionHint": "اگر خالی بمانند، قیمت ردیابی نمی‌شود: فراخوانی‌های آن قیمتی ندارند.",
+        "untracked": "قیمت ردیابی نمی‌شود",
+        "untrackedHint": "برای مدل‌های مجازی بدون قیمت منتشرشده (مثلاً نام‌های مستعار OmniRoute). با رایگان (0) یکسان نیست.",
+        "untrackedLimits": "فراخوانی‌های این مدل قیمتی ندارند و در سقف هزینه شمرده نمی‌شوند. سقف توکن و درخواست همچنان اعمال می‌شود."
       },
       "tiers": {
         "title": "پیشرفته — سطوح قیمت‌گذاری",
@@ -1983,7 +2821,27 @@
         "description": "محدودیت‌های مصرف برای این مدل. چند قاعده می‌توانند ترکیب شوند.",
         "metric": "معیار",
         "type": "نوع",
-        "addLimit": "افزودن محدودیت"
+        "addLimit": "افزودن محدودیت",
+        "windowSession": "Session (hours from first use)",
+        "windowDays": "N days from a start date",
+        "sessionHours": "Session length (hours)",
+        "periodDays": "Days / start date",
+        "anchorDate": "First period starts",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "Resets at",
+          "source": "Source",
+          "source_estimated": "Estimated by Routerly",
+          "source_provider": "Read from provider"
+        },
+        "providerUnits": "Provider units",
+        "unitsPerCall": "Units per call",
+        "globalScope": "Shared by all routers (provider quota)",
+        "global": "all routers",
+        "providerWindow": "Provider window (real data)",
+        "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (اشتراک Pro/Max)",
@@ -1996,8 +2854,8 @@
     },
     "page": {
       "title": "مدل‌ها",
-      "subtitle": "ارائه‌دهندگان LLM ثبت‌شده در روترلی",
-      "noPermission": "You don't have permission to view models.",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
+      "noPermission": "شما اجازه مشاهده مدل‌ها را ندارید.",
       "tabs": {
         "models": "مدل‌ها",
         "health": "سلامت"
@@ -2011,7 +2869,10 @@
       "filters": {
         "allProviders": "همه ارائه‌دهندگان",
         "allConnections": "همه اتصالات",
-        "searchPlaceholder": "فیلتر مدل‌ها…"
+        "searchPlaceholder": "فیلتر مدل‌ها…",
+        "allStatuses": "تمام وضعیت‌ها",
+        "allCapabilities": "همه قابلیت‌ها",
+        "undeclaredCapabilities": "قابلیت‌های اعلام‌نشده"
       },
       "discover": "کشف",
       "addModel": "افزودن مدل",
@@ -2023,24 +2884,27 @@
       "columns": {
         "id": "شناسه",
         "provider": "ارائه‌دهنده",
-        "endpoint": "نقطه پایانی",
         "input": "ورودی $/۱ میلیون",
         "output": "خروجی $/۱ میلیون",
         "cache": "کش $/۱ میلیون",
-        "context": "اندازه زمینه"
+        "context": "اندازه زمینه",
+        "status": "Status",
+        "conformance": "Conformance",
+        "endpoint": "نقطه پایانی"
       },
       "actions": {
         "test": "آزمایش",
         "clone": "کلون",
         "edit": "ویرایش",
-        "remove": "حذف"
+        "remove": "حذف",
+        "verify": "اجرای بررسی انطباق"
       },
       "pagination": {
+        "total": "({{count}} مدل)",
+        "total_other": "({{count}} مدل)",
         "previous": "← قبلی",
         "next": "بعدی →",
-        "pageOf": "صفحه {{page}} از {{totalPages}}",
-        "total": "({{count}} مدل)",
-        "total_other": "({{count}} مدل)"
+        "pageOf": "صفحه {{page}} از {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "هیچ مدلی پیکربندی نشده است.",
@@ -2089,7 +2953,119 @@
           "cooldown": "دوره خاموشی {{time}}",
           "lockout": "قفل {{time}}"
         }
+      },
+      "status": {
+        "enabled": "فعال",
+        "disabled": "غیرفعال",
+        "new": "جدید",
+        "unavailable": "در دسترس نیست",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated",
+          "not_offered": "در ارائه‌دهنده در دسترس نیست"
+        },
+        "orphan": "یتیم",
+        "orphanHint": "اتصال این مدل دیگر وجود ندارد. نمی‌تواند مسیریابی کند: آن را حذف کنید.",
+        "usedBy": "استفاده شده توسط: {{routers}}",
+        "byTest": "شناسایی‌شده با آزمون",
+        "connection_disabled": "اتصال غیرفعال است",
+        "connectionDisabledHint": "اتصال این مدل غیرفعال است: هیچ ترافیکی دریافت نمی‌کند. اتصال را فعال کنید."
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "پاک کردن انتخاب",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "اقدامات دسته‌ای",
+        "enableAllNew": "فعال‌سازی همه جدیدها ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "انتخاب همه مدل‌ها در این صفحه",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} مدل از کاتالوگ بارگذاری شده‌اند، غیرفعال هستند. مدل‌هایی را که می‌خواهید ارجاع دهید فعال کنید.",
+        "loaded_other": "{{count}} مدل از کاتالوگ بارگذاری شده‌اند، غیرفعال هستند. مدل‌هایی را که می‌خواهید ارجاع دهید فعال کنید.",
+        "dismiss": "Dismiss",
+        "failed": "به‌روزرسانی مدل‌ها ناموفق بود"
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "هنوز تأیید نشده: بررسی انطباق را اجرا کنید تا قابلیت‌های این مدل اثبات شود.",
+        "error": "بررسی انطباق ناموفق بود: {{error}}"
       }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "تصمیم‌گیری",
+        "unknown": "رده‌بندی‌نشده",
+        "realtime": "Realtime",
+        "audio": "صوتی",
+        "speech": "گفتار (TTS)",
+        "transcription": "رونوشت",
+        "image": "تصویر",
+        "video": "ویدئو",
+        "moderation": "اعتدال محتوا",
+        "responses_only": "فقط Responses API"
+      },
+      "unusable": "برای روترها قابل استفاده نیست: {{kind}}",
+      "columns": {
+        "kind": "نوع",
+        "lastTest": "آخرین تست",
+        "actions": "عملیات"
+      },
+      "filters": {
+        "allKinds": "تمام انواع"
+      },
+      "test": {
+        "ok": "کار می‌کند ({{ms}} ms)",
+        "oauthRejected": "توکن OAuth اتصال {{connection}} نامعتبر یا منقضی است",
+        "code": {
+          "model_not_offered": "توسط ارائه‌دهنده ارائه نشده",
+          "not_chat_model": "مدل chat نیست: فقط از طریق یک API دیگر کار می‌کند",
+          "requires_audio": "نیاز به ورودی یا خروجی صوتی دارد",
+          "unsupported_parameter": "یک پارامتر درخواست توسط این مدل پذیرفته نمی‌شود",
+          "auth_failed": "ارائه‌دهنده کلید را رد کرد",
+          "rate_limited": "محدودیت نرخ اعمال شد: بعداً دوباره تلاش کنید",
+          "unreachable": "ارائه‌دهنده قابل دسترسی نیست",
+          "not_testable": "قابل تست نیست ({{kind}})",
+          "upstream_error": "ارائه‌دهنده خطا بازگرداند"
+        }
+      },
+      "bulk": {
+        "test": "تست",
+        "testDone": "تست تمام شد: {{ok}} موفق، {{failed}} ناموفق، {{skipped}} قابل تست نبود",
+        "verify": "بررسی سازگاری",
+        "verifyConfirm": "بررسی تطابق چندین درخواست به هر یک از {{count}} مدل‌های chat ارسال می‌کند و توکن مصرف می‌کند. ادامه می‌دهید؟",
+        "verifyDone": "بررسی تطابق تمام شد: {{ok}} موفق، {{failed}} ناموفق",
+        "verifyNone": "بررسی تطابق تنها روی مدل‌های chat اجرا می‌شود: هیچ مدلی انتخاب نشده",
+        "removeConfirm": "حذف {{count}} مدل انتخاب‌شده؟ روترهایی که از آن‌ها استفاده می‌کنند، آن‌ها را از دست خواهند داد.",
+        "testMarked": "غیرفعال‌شده توسط آزمون: {{count}}.",
+        "testEndpoint": "همه مدل‌های {{connection}} پاسخ 404 می‌دهند: نقطه پایانی اتصال را بررسی کنید."
+      },
+      "remove": {
+        "inUseOne": "مدل \"{{id}}\" اینجا استفاده می‌شود. از اینجا هم حذف و سپس پاک شود؟",
+        "inUseMany": "مدل‌های انتخاب‌شده: {{total}}؛ استفاده‌شده در اینجا: {{count}}. از اینجا هم حذف و همه مدل‌های انتخاب‌شده پاک شوند؟",
+        "cascadeConfirm": "حذف از همه‌جا و پاک کردن",
+        "cascadeHint": "هر نام در یک زبانه جدید باز می‌شود. با تأیید، مدل‌ها از این روترها، پروفایل‌ها و آزمایش‌ها حذف و در یک عملیات پاک می‌شوند: اگر مرحله‌ای ناموفق باشد، چیزی تغییر نمی‌کند.",
+        "done": "مدل‌های حذف‌شده: {{count}}.",
+        "doneCascade": "مدل‌های حذف‌شده: {{count}}؛ استفاده‌های حذف‌شده: {{uses}}.",
+        "failed": "حذف ناموفق بود: چیزی تغییر نکرد.",
+        "type": {
+          "router": "روتر",
+          "orchestrator": "هماهنگ‌کننده",
+          "passthrough": "روتر passthrough",
+          "profile": "پروفایل",
+          "experiment": "آزمایش"
+        }
+      },
+      "untracked": "ردیابی نمی‌شود",
+      "untrackedHint": "قیمت ردیابی نمی‌شود: فراخوانی‌ها قیمتی ندارند و در سقف هزینه شمرده نمی‌شوند. این مدل رایگان (0) نیست."
     }
   },
   "experiments": {
@@ -2159,8 +3135,7 @@
         "minSamples": "حداقل فراخوانی برای هر نسخه",
         "minSamplesHint": "پایین‌تر از این، زبانه معیارها مقایسه را هنوز غیرقطعی علامت‌گذاری می‌کند.",
         "rotation": "چرخش",
-        "stickyOn": "چسبنده روی",
-        "stickyKey": "کلید چسبنده"
+        "stickyOn": "چسبنده روی"
       },
       "variants": {
         "title": "نسخه‌ها",
@@ -2172,7 +3147,14 @@
         "weightAriaLabel": "وزن نسخه {{index}}",
         "weightPlaceholder": "وزن",
         "removeTitle": "حذف نسخه {{index}}",
-        "add": "افزودن نسخه"
+        "add": "افزودن نسخه",
+        "columns": {
+          "label": "برچسب",
+          "router": "Router",
+          "weight": "وزن"
+        },
+        "empty": "هنوز هیچ نوعی وجود ندارد.",
+        "remove": "حذف نوع"
       },
       "judge": {
         "title": "داور",
@@ -2257,11 +3239,23 @@
       "models": "مدل‌ها",
       "registered": "ثبت‌شده",
       "routers": "روترها",
-      "active": "فعال"
+      "active": "فعال",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "اتصال یک کلاینت",
       "desc": "Claude Code، Codex، Cursor و {{count}} مورد دیگر را به این درگاه اشاره دهید."
+    },
+    "empty": {
+      "title": "Routerly هنوز هیچ درخواستی را پردازش نکرده است",
+      "desc": "اینجا هزینه‌ها، توکن‌ها، صرفه‌جویی‌ها، قابلیت اطمینان و پراستفاده‌ترین مدل‌ها را خواهید دید، به محض اینکه یک کلاینت درخواست‌هایی به یک روتر ارسال کند",
+      "noProvider": "ابتدا یک ارائه‌دهنده اضافه کنید",
+      "noModels": "ابتدا مدل‌هایی را که می‌خواهید به آن‌ها مسیردهی کنید اضافه کنید",
+      "noRouter": "ابتدا یک روتر بسازید",
+      "ready": "برای پر کردن این صفحه یک درخواست آزمایشی ارسال کنید",
+      "addProvider": "ارائه‌دهنده اضافه کنید",
+      "addModels": "مدل‌ها را اضافه کنید",
+      "createRouter": "روتر بسازید"
     }
   },
   "login": {
@@ -2281,6 +3275,18 @@
       "verify": "تأیید",
       "useAuthenticatorInstead": "به‌جای آن از برنامه احراز هویت استفاده کنید",
       "useBackupInstead": "به‌جای آن از کد پشتیبان استفاده کنید"
+    },
+    "sso": {
+      "button": "ورود با ورود یکپارچه",
+      "or": "یا",
+      "failed": "ورود یکپارچه ناموفق بود",
+      "errors": {
+        "sso_unreachable": "ارائه‌دهنده هویت پاسخ نمی‌دهد. چند دقیقه دیگر دوباره تلاش کنید یا با مدیر خود تماس بگیرید.",
+        "sso_no_group": "گروه‌های شما در ارائه‌دهنده هویت به هیچ نقشی نگاشت نشده‌اند. از مدیر خود بخواهید به شما دسترسی بدهد.",
+        "sso_disabled": "ورود یکپارچه فعال نیست.",
+        "sso_reauth_required": "نشست ورود یکپارچه شما پایان یافته است. دوباره از طریق ارائه‌دهنده هویت خود وارد شوید.",
+        "account_suspended": "این حساب معلق است: گروه‌های آن در ارائه‌دهنده هویت دیگر با هیچ نقشی مطابقت ندارند. با مدیر خود تماس بگیرید."
+      }
     }
   },
   "setup": {
@@ -2337,7 +3343,7 @@
       "page": "صفحه {{page}} از {{totalPages}}",
       "total": "({{count}} مورد)"
     },
-    "noPermission": "You don't have permission to view the audit log."
+    "noPermission": "شما اجازه مشاهده گزارش ممیزی را ندارید."
   },
   "usage": {
     "page": {
@@ -2388,13 +3394,18 @@
         "completion": "تکمیل",
         "routing": "روتر",
         "guardrail": "محافظ",
-        "judge": "داور"
+        "judge": "داور",
+        "compaction": "فشرده‌سازی",
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "تکمیل",
         "routing": "روتر",
         "guardrail": "محافظ",
-        "judge": "داور"
+        "judge": "داور",
+        "compaction": "فشرده‌سازی",
+        "rewrite": "rewrite"
       },
       "errors": {
         "loadFailedPrefix": "بارگذاری داده‌های مصرف ناموفق بود:",
@@ -2404,6 +3415,7 @@
         "totalCalls": "کل فراخوانی‌ها",
         "completionCalls": "فراخوانی‌های تکمیل",
         "routerCalls": "فراخوانی‌های روتر",
+        "routerCallsHint": "Routing-policy decision calls («$t(common.routingPolicies.labels.llm)», «$t(common.routingPolicies.labels.semantic-intent)»), not routed requests",
         "guardrailCalls": "فراخوانی‌های محافظ",
         "blockedCalls": "فراخوانی‌های مسدود",
         "errors": "خطاها"
@@ -2424,33 +3436,19 @@
         "bestCostPerformance": "بهترین نسبت هزینه به عملکرد",
         "deleted": "deleted"
       },
-      "showMoreModels": "نمایش {{count}} مدل بیشتر",
-      "showMoreModels_other": "نمایش {{count}} مدل بیشتر",
-      "showFewerModels": "نمایش مدل‌های کمتر",
       "recentCalls": {
         "title": "فراخوانی‌های اخیر",
-        "empty": "رکورد مصرفی برای این دوره وجود ندارد.",
-        "columns": {
-          "time": "زمان",
-          "router": "روتر",
-          "model": "مدل",
-          "type": "نوع",
-          "caller": "فراخوان",
-          "in": "ورودی",
-          "out": "خروجی",
-          "cost": "هزینه",
-          "latency": "تأخیر",
-          "ttft": "TTFT",
-          "tokensPerSec": "توکن/ثانیه",
-          "status": "وضعیت"
-        }
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "قبلی",
         "next": "بعدی",
         "pageOf": "صفحه {{page}} از {{totalPages}}",
         "totalRecords": "({{count}} رکورد)"
-      }
+      },
+      "mcpNote": "فراخوانی‌های MCP توکن و هزینه ندارند: جمع‌ها و نمودارها فقط فراخوانی‌های مدل را شامل می‌شوند."
     },
     "record": {
       "back": "بازگشت",
@@ -2462,9 +3460,11 @@
       },
       "sections": {
         "identity": "هویت",
+        "tokensUnknown": "در دسترس نیست",
         "tokensAndCost": "توکن‌ها و هزینه",
         "performanceAndOutcome": "عملکرد و نتیجه",
-        "traceLog": "گزارش ردیابی"
+        "traceLog": "گزارش ردیابی",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "شناسه رکورد",
@@ -2495,79 +3495,88 @@
       "eventCount": "{{count}} رویداد",
       "eventCount_other": "{{count}} رویداد",
       "noTrace": "ردیابی‌ای در دسترس نیست. داده ردیابی فقط برای فراخوانی‌های جدید ثبت می‌شود.",
-      "routedByException": "استثنای Passthrough"
+      "routedByException": "استثنای passthrough",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "پنجره زمینه",
+        "target": "Target",
+        "tokens": "توکن‌ها قبل → بعد",
+        "step": "Step",
+        "noSteps": "هیچ مرحله فشرده‌سازی اجرا نشد.",
+        "summaryModel": "مدل خلاصه‌سازی",
+        "summaryCost": "هزینه خلاصه‌سازی",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
-      "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "kind": "نوع رویداد",
+      "allKinds": "همه نوع‌ها"
     },
     "kinds": {
       "attempt": "Attempt",
       "routing": "Routing",
       "guardrail": "Guardrail",
       "judge": "Judge",
+      "compaction": "فشرده‌سازی",
       "mcp": "MCP",
-      "proxy": "Proxy"
+      "proxy": "Proxy",
+      "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "موفق",
+      "error": "خطا",
+      "blocked": "مسدود",
       "timeout": "Timeout",
-      "budget_exceeded": "Budget exceeded"
-    },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
+      "budget_exceeded": "بودجه تمام شده"
     },
     "list": {
       "title": "Requests",
-      "empty": "No requests match these filters.",
-      "loadFailedPrefix": "Failed to load the timeline:",
+      "empty": "هیچ درخواستی با این فیلترها تطابق ندارد.",
+      "loadFailedPrefix": "بارگذاری جدول زمانی موفق نبود:",
       "retry": "Retry",
-      "expand": "Show events",
-      "collapse": "Hide events",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "uncorrelated": "Not correlated",
-      "uncorrelatedHint": "This event carries no trace id, so it is shown alone and never merged with another request.",
-      "unknownCost": "Cost unknown",
-      "noRouter": "No router",
-      "cost": "Cost"
+      "clientAborted": "Client disconnected",
+      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
+      "uncorrelated": "غیر همبسته",
+      "uncorrelatedHint": "این رویداد شناسه ردیابی ندارد، بنابراین به تنهایی نمایش داده می‌شود و هرگز با درخواست دیگری ترکیب نمی‌شود.",
+      "unknownCost": "هزینه نامشخص",
+      "noRouter": "روتر وجود ندارد",
+      "cost": "Cost",
+      "gateway": "درگاه",
+      "anonymous": "ناشناس",
+      "byUser": "توکن شخصی"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
-      "tokens": "{{in}} in / {{out}} out",
-      "blockedBy": "Blocked by {{rule}}",
-      "openRecord": "Open usage record"
+      "tokens": "{{in}} ورودی / {{out}} خروجی",
+      "blockedBy": "مسدود شده توسط {{rule}}"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Page {{page}} of {{totalPages}}",
-      "total": "{{count}} requests"
+      "total": "{{count}} درخواست"
+    },
+    "live": {
+      "live": "Live",
+      "paused": "Paused",
+      "hint": "Requests still being served appear first and update as each step happens.",
+      "inProgress": "In progress",
+      "detail": "Details",
+      "noSteps": "No steps recorded yet.",
+      "stage": {
+        "routing": "Routing",
+        "attempt": "Attempt {{n}} sent",
+        "streaming": "Attempt {{n}} answering",
+        "retrying": "Trying the next model",
+        "completing": "Completing",
+        "guardrail": "Checking guardrails",
+        "working": "Working"
+      }
     }
   },
   "playground": {
@@ -2575,7 +3584,8 @@
     "subtitle": "مدل‌ها را آزمایش کنید، پاسخ‌ها را مقایسه کنید و پیش‌تنظیم‌های پرامپت را ذخیره کنید.",
     "mode": {
       "single": "تکی",
-      "compare": "مقایسه"
+      "compare": "مقایسه",
+      "label": "حالت نمایش"
     },
     "token": {
       "label": "توکن:",
@@ -2648,7 +3658,11 @@
       "guardrailTokensTitle": "توکن‌های داور محافظ",
       "stop": "توقف",
       "inputPlaceholder": "همان پیام را به هر دو مدل ارسال کنید…"
-    }
+    },
+    "send": "ارسال",
+    "showKey": "نمایش کلید",
+    "hideKey": "پنهان کردن کلید",
+    "messageLabel": "پیام"
   },
   "help": {
     "title": "راهنما و پشتیبانی",
@@ -2742,6 +3756,14 @@
     "errors": {
       "loadFailed": "بارگذاری کاربران ناموفق بود",
       "addFailed": "خطا"
+    },
+    "ssoBadge": "ورود یکپارچه",
+    "ssoBadgeHint": "با ورود یکپارچه ساخته شده: نمی‌تواند با گذرواژه وارد شود.",
+    "suspendedBadge": "معلق",
+    "suspendedHint": "گروه‌های آن در ارائه‌دهنده هویت دیگر با هیچ نقشی مطابقت ندارند. تا زمانی که دوباره با یک گروه نگاشت‌شده وارد نشود، نمی‌تواند از Routerly استفاده کند.",
+    "actions": {
+      "edit": "ویرایش",
+      "delete": "حذف"
     }
   },
   "userEdit": {
@@ -2757,7 +3779,9 @@
     "errors": {
       "loadFailed": "بارگذاری کاربر ناموفق بود",
       "saveFailed": "ذخیره ناموفق بود"
-    }
+    },
+    "ssoManaged": "این حساب با ورود یکپارچه مدیریت می‌شود. ایمیل، نقش و روترها در هر ورود از گروه‌های ارائه‌دهنده هویت پیروی می‌کنند؛ نگاشت گروه را در تنظیمات › امنیت تغییر دهید.",
+    "suspended": "این حساب معلق است: آخرین ورود یکپارچه رد شد چون گروه‌های آن با هیچ نقشی مطابقت ندارند. نقش و روترهای نمایش‌داده‌شده آخرین موارد شناخته‌شده‌اند. پس از ورود یکپارچه موفق بعدی دوباره کار می‌کند."
   },
   "roles": {
     "toolbarTitle": "نقش‌ها و مجوزها را مدیریت کنید. نقش‌های داخلی نمی‌توانند تغییر کنند.",
@@ -2791,7 +3815,6 @@
       "roleWrite": "نقش‌ها – نوشتن",
       "auditRead": "گزارش رسیدگی – خوانده",
       "modulesRead": "ماژول‌ها – خوانده",
-      "modulesManage": "ماژول‌ها – مدیریت",
       "connectionsRead": "اتصالات – خوانده",
       "connectionsManage": "اتصالات – مدیریت",
       "resilienceRead": "تاب‌آوری – خوانده",
@@ -2801,7 +3824,14 @@
       "optimizersRead": "بهینه‌سازها – خوانده",
       "optimizersManage": "بهینه‌سازها – مدیریت",
       "experimentsRead": "آزمایش‌ها – خوانده",
-      "experimentsManage": "آزمایش‌ها – مدیریت"
+      "experimentsManage": "آزمایش‌ها – مدیریت",
+      "traceCapture": "محتوای ردگیری – فعال‌سازی و حذف",
+      "traceRead": "محتوای ردگیری – مشاهده",
+      "mcpgwRead": "سرورهای MCP – مشاهده",
+      "mcpgwManage": "سرورهای MCP – مدیریت",
+      "mcpgwUse": "گیت‌وی MCP – استفاده از ابزارها",
+      "spendGroupsRead": "گروه‌های هزینه – مشاهده",
+      "spendGroupsManage": "گروه‌های هزینه – مدیریت"
     },
     "errors": {
       "loadFailed": "بارگذاری نقش‌ها ناموفق بود",
@@ -2809,15 +3839,23 @@
       "createFailed": "ایجاد نقش ناموفق بود",
       "deleteFailed": "حذف نقش ناموفق بود"
     },
-    "noPermission": "You don't have permission to view roles."
+    "noPermission": "شما اجازه مشاهده نقش‌ها را ندارید."
   },
   "profiles": {
     "list": {
       "title": "پروفایل‌ها",
       "subtitle": "پیکربندی‌های قابل استفاده مجدد مسیریابی، بهینه‌ساز و امنیت",
       "noPermission": "شما اجازه مشاهده پروفایل‌ها را ندارید.",
-      "newProfile": "پروفایل {{kind}} جدید",
-      "empty": "هنوز پروفایل {{kind}} وجود ندارد.",
+      "newProfile": {
+        "routing": "یک پروفایل مسیریابی جدید",
+        "optimizer": "یک پروفایل بهینه‌ساز جدید",
+        "security": "یک پروفایل امنیتی جدید"
+      },
+      "empty": {
+        "routing": "هنوز هیچ پروفایل مسیریابی وجود ندارد.",
+        "optimizer": "هنوز هیچ پروفایل بهینه‌ساز وجود ندارد.",
+        "security": "هنوز هیچ پروفایل امنیتی وجود ندارد."
+      },
       "builtin": "داخلی",
       "custom": "سفارشی",
       "view": "نمایش",
@@ -2839,14 +3877,39 @@
       "errors": {
         "loadFailed": "بارگذاری پروفایل‌ها ناموفق بود",
         "deleteFailed": "حذف پروفایل ناموفق بود"
+      },
+      "summary": {
+        "routing": "سیاست‌های فعال: {{n}} · {{selector}}",
+        "optimizer": "گام‌های فعال: {{n}}",
+        "security": "محدودیت‌ها: {{rules}} · سیاست‌های PII: {{pii}}",
+        "injection": "تشخیص تزریق: روشن"
       }
+    },
+    "builtinLabels": {
+      "auto": "خودکار",
+      "cheap": "ارزان",
+      "fast": "سریع",
+      "coding": "کدنویسی",
+      "optimizer-safe": "ایمن",
+      "optimizer-balanced": "متعادل",
+      "optimizer-aggressive": "تهاجمی",
+      "balanced": "متعادل",
+      "offline": "آفلاین",
+      "security-injection": "سپر تزریق",
+      "security-pii": "حذف PII",
+      "security-pii-reversible": "پنهان‌سازی PII (برگشت‌پذیر)",
+      "security-complete": "محافظت کامل"
     },
     "form": {
       "backToProfiles": "بازگشت به پروفایل‌ها",
-      "newProfileTitle": "پروفایل {{kind}} جدید",
+      "newProfileTitle": {
+        "routing": "یک پروفایل مسیریابی جدید",
+        "optimizer": "یک پروفایل بهینه‌ساز جدید",
+        "security": "یک پروفایل امنیتی جدید"
+      },
       "editProfileTitle": "ویرایش {{label}}",
       "builtinHint": "پروفایل‌های داخلی نمی‌توانند ویرایش شوند. برای شخصی‌سازی یکی را کلون کنید.",
-      "assignHint": "{{article}} پروفایل {{kind}} می‌تواند به هر تعداد روتر تخصیص یابد.",
+      "assignHint": "این پروفایل را می‌توان به هر تعداد router اختصاص داد.",
       "noPermission": "شما اجازه مشاهده پروفایل‌ها را ندارید.",
       "label": "برچسب",
       "optimizers": "بهینه‌سازها",
@@ -2864,7 +3927,44 @@
         "notFound": "پروفایل یافت نشد.",
         "loadFailed": "بارگذاری پروفایل ناموفق بود",
         "saveFailed": "ذخیره پروفایل ناموفق بود"
+      },
+      "selector": {
+        "label": "انتخاب‌گر",
+        "argmax": "بالاترین امتیاز (argmax)",
+        "weightedRandom": "تصادفی وزن‌دار",
+        "argmaxHint": "همیشه مدل با بالاترین امتیاز را انتخاب می‌کند.",
+        "weightedRandomHint": "به‌صورت تصادفی و وزن‌دار بر اساس امتیاز انتخاب می‌کند: مدل‌های با امتیاز بالاتر بیشتر انتخاب می‌شوند."
+      },
+      "traceContent": {
+        "label": "محتوای ردگیری",
+        "hint": "ثبت پرسش‌ها و پاسخ‌های مربوط به مسیر‌یابی و قضاوت انجام شده با این پروفایل. به‌طور پیش‌فرض غیرفعال است؛ در روترهایی که از این پروفایل استفاده می‌کنند، ثبت فعال نمی‌شود.",
+        "toggle": "ثبت متن مسیر‌یابی و قضاوت"
+      },
+      "fallbackStrategy": {
+        "title": "استراتژی بازیابی",
+        "hint": "چه اتفاقی می‌افتد وقتی مدل منتخب قبل از پاسخ دادن شکست می‌خورد.",
+        "abortWarning": "انصراف درخواست را در اولین خطا متوقف می‌کند و سایر مدل‌ها را امتحان نمی‌کند. فقط وقتی پاسخ از مدل دیگر قابل قبول نیست استفاده شود.",
+        "options": {
+          "next-best": {
+            "label": "مدل بعدی بهتر",
+            "description": "مدل بعدی در رتبه‌بندی را امتحان کن. پیش‌فرض."
+          },
+          "retry-after-cooldown": {
+            "label": "تلاش مجدد پس از زمان استراحت",
+            "description": "دو ثانیه صبر کن و همان مدل را دوباره امتحان کن، حداکثر دو بار در هر درخواست، سپس به مدل بعدی برو. مدل‌هایی که سیاست «$t(common.routingPolicies.labels.health)» روی زمان استراحت گذاشته است، دوباره تلاش نمی‌شوند."
+          },
+          "abort": {
+            "label": "Abort",
+            "description": "در اولین خطا توقف کن و خطای تأمین‌کننده را بازگردان."
+          }
+        }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "تلاش‌های تزریق پرامپت را در درخواست‌های ورودی مسدود می‌کند. محتوای درخواست‌ها و پاسخ‌ها را تغییر نمی‌دهد.",
+      "security-pii": "ایمیل‌ها، شماره تلفن‌ها، شماره کارت‌ها، SSN و IBAN را در درخواست‌ها و پاسخ‌ها با جایگزین جایگزین می‌کند.",
+      "security-pii-reversible": "داده‌های شخصی را در درخواست‌ها پنهان می‌کند و در پاسخ بازگردانده‌شده به کلاینت بازیابی می‌کند.",
+      "security-complete": "مسدودسازی تزریق پرامپت به‌همراه حذف داده‌های شخصی در درخواست‌ها و پاسخ‌ها."
     }
   },
   "connectClient": {
@@ -2940,57 +4040,654 @@
       "modelDescription": "به روترلی اجازه انتخاب می‌دهد. هر شناسه مدل از صفحه",
       "modelsLink": "مدل‌ها",
       "worksToo": "نیز کار می‌کند."
+    },
+    "examples": {
+      "title": "نمونه‌های کد",
+      "description": "کد آماده برای چسباندن برای زبان شما. Endpoint و مدل پر شده‌اند؛ token را با یکی از router خود جایگزین کنید.",
+      "router": "Router",
+      "noRouter": "هیچ router انتخاب نشده است",
+      "language": "زبان",
+      "variant": "نوع فراخوانی",
+      "variants": {
+        "simple": "فراخوانی ساده",
+        "streaming": "استریمینگ",
+        "tools": "ابزارها"
+      },
+      "tokenLink": "ایجاد یا مشاهده tokens مربوط به {{name}}",
+      "routersLink": "یک router را انتخاب کنید تا token آن را ایجاد کنید"
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "پیکربندی تماس",
+    "fromProfileHint": "پیکربندی پروفایل مسیریابی اختصاص‌یافته نمایش داده می‌شود. آن را در صفحه پروفایل ویرایش کنید.",
+    "enable": "پیکربندی تماس را فعال کنید",
+    "disabled": "پیکربندی تماس غیرفعال است. درخواست‌ها با همان پارامترهایی که مشتری ارسال کرده، فرستاده می‌شوند.",
+    "fromProfile": "از پروفایل",
+    "mediumFromTokens": "متوسط از (توکن‌های ورودی)",
+    "highFromTokens": "بالا از (توکن‌های ورودی)",
+    "thresholdsHint": "زیر متوسط: پایین. از بالا: بالا. با توکن‌های خروجی سطح بالاتر برنده است. خالی = پیش‌فرض (2000 و 16000).",
+    "hardCapWarning": "محدودیت سخت: پاسخ‌های طولانی‌تر بریده می‌شوند.",
+    "invalidMax": "حداکثر توکن‌های خروجی باید یک عدد صحیح بین {{min}} و {{max}} باشد.",
+    "invalidThresholds": "آستانه متوسط باید کمتر از آستانه بالا باشد.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "پایین",
+      "medium": "متوسط",
+      "high": "بالا"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "تلاش",
+      "maxOutputTokens": "حداکثر توکن‌های خروجی",
+      "verbosity": "تفصیل"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "مقدار مشتری حفظ شد",
+      "unsupported": "توسط مدل پشتیبانی نمی‌شود",
+      "invalid": "مقدار نامعتبر"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "پیکربندی تماس",
+      "tier": "رده",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "Router",
+        "profile": "پروفایل"
       },
-      "inputTokens": "Input tokens (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "توکن‌های ورودی (تخمینی)",
+      "tools": "ابزارها",
+      "messages": "پیام‌ها",
+      "thresholds": "آستانه‌ها",
+      "desired": "پیکربندی‌شده",
+      "skipped": "رد شد",
+      "none": "بدون تنظیمات",
+      "yes": "بله",
+      "no": "خیر",
+      "policyStatus": {
+        "failed": "ناموفق",
+        "timeout": "مهلت تمام شد"
+      },
+      "policyWeight": "وزن {{weight}}",
+      "fallback": "هیچ سیاستی پاسخ نداد: رده براساس توکن‌های ورودی استفاده شد.",
+      "outputTokens": "توکن‌های خروجی درخواستی",
+      "outputThresholds": "آستانه‌های خروجی",
+      "modeValues": "حالت پیشرفته",
+      "proposal": "پیشنهاد",
+      "adjusted": {
+        "clamped": "در محدوده قرار گرفت",
+        "rejected": "رد شد",
+        "not_managed": "نادیده گرفته شد (مدیریت نمی‌شود)"
+      },
+      "valuesCombined": "از سیاست‌ها ترکیب‌شده",
+      "warning": {
+        "low_tier_high_effort": "رده پایین با تلاش بالا: اعمال شد، مسدود نشده است. پیشنهادهای حالت پیشرفته یا ستون‌های رده را بررسی کنید."
+      },
+      "attemptStatus": {
+        "ok": "پاسخ‌داده",
+        "failed": "ناموفق",
+        "timeout": "خیلی کند",
+        "skipped": "رد شده"
+      },
+      "attempts": "مدل‌های امتحان‌شده",
+      "inactive": {
+        "no_policy": "پیکربندی تماس روشن است اما هیچ سیاستی فعال نیست: درخواست تغییر نکرد."
+      }
+    },
+    "editProfile": "ویرایش پروفایل",
+    "error": {
+      "invalid_max_output_tokens": "حداکثر توکن‌های خروجی باید یک عدد صحیح بین {{min}} و {{max}} باشد.",
+      "invalid_thresholds": "آستانه متوسط باید کمتر از آستانه بالا باشد.",
+      "duplicate_policy": "هر سیاست تنها یک بار می‌تواند ظاهر شود.",
+      "policy_model_required": "برای هر سیاست مبتنی بر مدل فعال، یک مدل انتخاب کنید.",
+      "invalid_policy_timeout": "زمان انتظار باید بین 500 و 60000 میلی‌ثانیه باشد.",
+      "invalid_policy_mode": "حالت پیشرفته فقط برای سیاست‌های مبتنی بر مدل در دسترس است.",
+      "invalid_policy_fallback": "مدل‌های رزرو باید همدیگر و همچنین مدل اصلی را تکرار نکنند."
+    },
+    "intro": {
+      "what": "تعیین می‌کند مدل انتخاب‌شده چگونه فراخوانی شود: تلاش، حداکثر توکن‌های خروجی و تفصیل، بر اساس درخواست."
+    },
+    "preview": {
+      "title": "پیش‌نمایش",
+      "tokens": "توکن‌های ورودی درخواست نمونه",
+      "tokensUnit": "توکن‌های ورودی",
+      "tools": "با ابزار",
+      "invalid": "تعداد توکن‌ها را وارد کنید، 0 یا بیشتر.",
+      "result": "درخواستی با {{tokens}} توکن در رده {{tier}} قرار می‌گیرد. فراخوانی با:",
+      "mechanicalOnly": "پیش‌نمایش تنها از آستانه‌های توکن استفاده می‌کند: سیاست‌های مبتنی بر مدل (در هر دو حالت) درخواست واقعی را می‌خوانند و اینجا شبیه‌سازی نمی‌شوند. آن‌ها را در محیط آزمایش امتحان کنید و در مصرف بررسی کنید.",
+      "outputTokens": "توکن‌های خروجی درخواستی توسط درخواست نمونه",
+      "outputTokensPlaceholder": "اختیاری",
+      "outputTokensUnit": "توکن‌های خروجی درخواستی"
+    },
+    "warning": {
+      "values_nothing_to_propose": "{{policy}} در حالت پیشرفته است اما تنظیمی اعمال نشده: چیزی برای پیشنهاد ندارد و تنها سطح را انتخاب می‌کند.",
+      "values_single_cap": "{{policy}} در حالت پیشرفته است، اما حد خروجی شروع و پایان یکسان دارد ({{value}}): مدل قادر به تغییر آن نیست.",
+      "no_policy_enabled": "هیچ سیاستی فعال نیست: درخواست تغییر نمی‌کند."
+    },
+    "evidence": "برای دیدن اینکه کار می‌کند، تماس‌ها را در مصرف باز کنید: جزئیات تماس رده، منبع (روتر یا پروفایل) و تنظیمات اعمال‌شده یا ردشده را نشان می‌دهد، و ورودی ردیابی \"router:call-config\" نشان می‌دهد رده چگونه تعیین شد.",
+    "evidenceLink": "تماس‌های این روتر را در مصرف باز کنید",
+    "policies": {
+      "title": "سیاست‌هایی که پیچیدگی را تعیین می‌کنند",
+      "intro": "اولی وزن بیشتری دارد. سیاست‌های فعال به‌صورت موازی اجرا می‌شوند.",
+      "type": {
+        "tokens": "توکن‌های ورودی",
+        "llm": "ارزیابی هوش مصنوعی",
+        "decision": "مدل تصمیم‌گیر"
+      },
+      "hint": {
+        "tokens": "توکن‌های ورودی را با آستانه‌ها مقایسه می‌کند. رایگان و همیشه در دسترس.",
+        "llm": "یک مدل هوش مصنوعی پیچیدگی را تخمین می‌زند: یک فراخوانی اضافه برای هر درخواست.",
+        "decision": "یک مدل تصمیم‌گیر درخواست را دسته‌بندی می‌کند: سریع‌تر و ارزان‌تر."
+      },
+      "timeout": "حداکثر زمان انتظار (میلی‌ثانیه)",
+      "mode": "حالت پیشرفته: مدل مقادیر را پیشنهاد می‌دهد",
+      "modeHint": {
+        "tier": "خاموش: مدل فقط سطح را انتخاب می‌کند و تنظیم‌هایی اعمال می‌شوند که در پایین فعال شده‌اند.",
+        "values": "روشن: مدل همچنین تلاش، حداکثر توکن‌های خروجی و تفصیل را پیشنهاد می‌دهد، در گسترهٔ مقادیری که در ستون‌های رده پر کرده‌اید. پیشنهادها با دیگر سیاست‌ها بر اساس موقعیت، مانند رده، ترکیب می‌شوند."
+      },
+      "modeRange": "حداکثر توکن‌های خروجی بین {{min}} و {{max}}.",
+      "models": "مدل‌ها (اصلی و رزروها)",
+      "timeoutHint": "کل زمانی که این قانون ممکن است منتظر بماند. این زمان بین مدل اصلی و رزروها تقسیم می‌شود.",
+      "model": "مدل",
+      "reserves": "مدل‌های ذخیره"
+    },
+    "mediumFromOutputTokens": "متوسط از (توکن‌های خروجی درخواستی)",
+    "highFromOutputTokens": "بالا از (توکن‌های خروجی درخواستی)",
+    "outputThresholdUnused": "استفاده نمی‌شود",
+    "outputThresholdsHint": "اختیاری. آن‌ها توکن‌های خروجی را که مشتری درخواست می‌کند (حداکثر توکن‌ها) می‌شمارند: رده بالاتر بین ورودی و خروجی برنده است. برای شمارش فقط توکن‌های ورودی، خالی بگذارید.",
+    "valuesCombined": "مقادیر ترکیب‌شده از سیاست‌ها",
+    "apply": {
+      "title": "چه تنظیماتی اعمال شوند",
+      "intro": "انتخاب کنید router در هر فراخوانی چه چیزی را تنظیم کند؛ بقیه دست‌نخورده می‌ماند.",
+      "setting": "اعمال {{setting}}",
+      "override": "جایگزینی مقدار ارسال‌شده توسط کلاینت",
+      "hint": {
+        "effort": "میزان تلاش (کم، متوسط یا زیاد) مطابق سطح تعیین‌شده توسط قوانین خواهد بود.",
+        "maxOutputTokens": "با افزایش سطح از پایین به بالا، حد خروجی بین کمترین و بیشترین مقدار زیر تغییر می‌کند.",
+        "verbosity": "پاسخ‌های کوتاه، عادی یا تفصیلی مطابق سطح تعیین‌شده توسط قوانین خواهند بود."
+      },
+      "cap": {
+        "min": "از (توکن‌ها)",
+        "max": "تا (توکن‌ها)"
+      },
+      "custom": "این پیکربندی از مقادیر سطح‌به‌سطح تنظیم‌شده پیش از این نسخه استفاده می‌کند: {{list}}. ذخیره از داشبورد باعث خودکار شدن آن‌ها می‌شود.",
+      "makeAuto": "خودکار کن"
+    },
+    "advanced": {
+      "thresholds": "آستانه‌های توکن",
+      "output": "محدودیت توکن خروجی",
+      "client": "مقادیر ارسال‌شده توسط کلاینت"
+    },
+    "hint": "بگذارید Routerly تلاش، حداکثر توکن‌های خروجی و سطح تفصیل را برای هر درخواست بر اساس برآورد پیچیدگی تنظیم کند. به طور پیش‌فرض خاموش است: وقتی خاموش است، تماس بالا‌دستی تغییر نمی‌کند."
+  },
+  "privacy": {
+    "title": "حریم خصوصی",
+    "disclaimer": "شرایط صلاحیت بر اساس متادیتای اعلام‌شده اینجا انتخاب می‌شود. این یک گواهینامه قانونی نیست و Routerly صحت آن را در برابر ارائه‌دهنده بررسی نمی‌کند.",
+    "property": {
+      "retention": "نگهداری",
+      "training": "آموزش",
+      "region": "منطقه"
+    },
+    "value": {
+      "unknown": "نامشخص",
+      "retention": {
+        "zero": "نگهداری صفر",
+        "retained": "نگهداری شده"
+      },
+      "training": {
+        "excluded": "از آموزش مستثنی",
+        "used": "ممکن است برای آموزش استفاده شود"
+      }
+    },
+    "source": {
+      "verified": "تأیید شده",
+      "operator": "اپراتور"
+    },
+    "field": {
+      "value": "مقدار",
+      "source": "منبع",
+      "verifiedAt": "تأیید شده در",
+      "expiresAt": "منقضی می‌شود در",
+      "reference": "مرجع",
+      "regionPlaceholder": "مثلاً eu، us، eu-west-1",
+      "referencePlaceholder": "URL یا یادداشت (هرگز یک راز نیست)",
+      "expiresPlaceholder": "پیش‌فرض: ۳۶۵ روز بعد از تأیید",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
+    },
+    "metadata": {
+      "hint": "متعهدات ارائه‌دهنده برای این اتصال. خصوصیتی که تنظیم نشده باشد ناشناخته است و هرگز نیازمندی را برآورده نمی‌کند.",
+      "inherited": "به ارث رسیده از اتصال: {{value}}",
+      "inheritedNone": "اعلام نشده در اتصال (ناشناخته)",
+      "ownHint": "اعلام یک مقدار اینجا اتصال برای این مدل را بازنویسی می‌کند.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
+    },
+    "errors": {
+      "invalid": "قبل از ذخیره خطاهای متادیتای حریم خصوصی را اصلاح کنید.",
+      "verifiedAtRequired": "تاریخ تأیید‌شده الزامی است",
+      "verifiedAtInvalid": "تاریخ نامعتبر",
+      "expiresAtInvalid": "تاریخ نامعتبر",
+      "region": "از ۲ تا ۳۲ کاراکتر: حروف کوچک، اعداد و خط فاصله",
+      "referenceTooLong": "حداکثر ۵۰۰ کاراکتر",
+      "regionInvalid": "کد منطقه نامعتبر: حروف کوچک، اعداد و خط فاصله، ۲ تا ۳۲ کاراکتر",
+      "loadFailed": "امکان بارگذاری تشخیص‌های حفظ حریم خصوصی وجود ندارد."
+    },
+    "requirements": {
+      "title": "نیازمندی‌های حریم خصوصی",
+      "hint": "مقصدهایی که هر نیازمندی را برآورده نکنند از مسیردهی و تماس‌های داخلی حذف می‌شوند. متادیتای ناشناخته، منقضی شده یا تأییدنشده هرگز برآورده نمی‌کند.",
+      "zeroRetention": "حفظ صفر",
+      "zeroRetentionHint": "ارائه‌دهنده نباید ورودی‌ها یا خروجی‌ها را نگهداری کند.",
+      "noTraining": "عدم استفاده برای آموزش",
+      "noTrainingHint": "ارائه‌دهنده نباید ورودی‌ها یا خروجی‌ها را برای آموزش استفاده کند.",
+      "regions": "مناطق مجاز",
+      "regionsHint": "مطابقت دقیق با کد اعلام‌شده منطقه (eu-west-1 برابر eu نیست). برای افزودن Enter را فشار دهید.",
+      "regionsPlaceholder": "افزودن کد منطقه",
+      "addRegion": "افزودن",
+      "removeRegion": "حذف {{region}}",
+      "verifiedOnly": "فقط ادعاهای تأییدشده",
+      "verifiedOnlyHint": "ادعاهای اعلام‌شده توسط اپراتور معتبر نیستند.",
+      "none": "بدون نیازمندی: همه مقصدها واجد شرایط هستند.",
+      "fromProfile": "از پروفایل",
+      "fromProfileHint": "پروفایل مرتبط \"{{label}}\" این نیازمندی‌ها را اضافه می‌کند. آنها با نیازمندی‌های خود router ادغام می‌شوند: سخت‌گیرانه‌ترین ترکیب اعمال می‌شود.",
+      "mergeNote": "نیازمندی‌های router و پروفایل مرتبط آن ادغام می‌شوند؛ سخت‌گیرانه‌ترین اعمال می‌شود.",
+      "impact": "یک مقصد که تمام نیازها را برآورده نکند، هیچ درخواستی دریافت نمی‌کند. اگر هیچ مقصدی واجد شرایط نباشد، روتر تمام درخواست‌ها را با خطا (۵۰۳) پاسخ می‌دهد. قبل از ذخیره، صلاحیت را زیر بررسی کنید."
+    },
+    "eligibility": {
+      "title": "شایستگی مقصد",
+      "inactive": "هیچ نیازمندی حریم خصوصی فعال نیست، بنابراین همه مقصدها واجد شرایط هستند.",
+      "effective": "نیازمندی‌های مؤثر",
+      "destination": "مقصد",
+      "roleCol": "نقش",
+      "status": "وضعیت",
+      "reasons": "دلایل",
+      "claims": "اظهارات اعلام‌شده",
+      "eligible": "مجاز",
+      "excluded": "مستثنی",
+      "unknownClaim": "ناشناخته",
+      "expired": "منقضی شده",
+      "expires": "تا {{date}}",
+      "empty": "این روتر مقصدی ندارد.",
+      "loading": "در حال بارگذاری صلاحیت...",
+      "role": {
+        "candidate": "نامزد",
+        "routing-llm": "مسیر‌یابی LLM",
+        "guardrail": "Guardrail",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+        "call-config": "پیکربندی تماس",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
+        "ranking-decision": "رتبه‌بندی با مدل تصمیم"
+      },
+      "passthrough": "فوروارد passthrough هرگز در حالی که الزامات حریم خصوصی فعال است مجاز نیست: زیرا از اعتبارنامه خود مشتری استفاده می‌کند و Routerly نمی‌تواند برنامه، منطقه یا نگهداری آن را بداند. تنها مدل‌های خود این روتر مجاز هستند.",
+      "intro": "هر مقصد با استفاده از ادعاهای حفظ حریم خصوصی اعلام‌شده در اتصال یا مدل آن در برابر نیازهای بالا بررسی می‌شود. ادعاهای ناشناخته هیچ‌گاه یک نیاز را برآورده نمی‌کنند.",
+      "blockingTitle": "هیچ مقصدی واجد شرایط نیست.",
+      "blocking": "ذخیره شده به این صورت، روتر تمام درخواست‌ها را با خطا (۵۰۳) رد می‌کند. ادعاهای گم‌شده در مقصدهای زیر را اعلام کنید یا نیازها را کاهش دهید.",
+      "summary": "{{eligible}} از {{total}} مقصد درخواست دریافت می‌کنند.",
+      "otherExcluded": "{{count}} مقصد حذف‌شده با نقش دیگری («$t(privacy.eligibility.role.routing-llm)»، «$t(privacy.eligibility.role.guardrail)»، «$t(privacy.eligibility.role.semantic-intent)») فقط آن عملکرد را از دست می‌دهند.",
+      "fix": "Fix",
+      "declare": "اعلام ادعاها"
+    },
+    "reason": {
+      "retention_unknown": "نگهداری نامشخص",
+      "retention_expired": "اظهار نگهداری منقضی شده",
+      "retention_unverified": "نگهداری فقط توسط اپراتور اعلام شده",
+      "retention_mismatch": "نگهداری صفر نیست",
+      "training_unknown": "آموزش نامشخص",
+      "training_expired": "اظهار آموزش منقضی شده",
+      "training_unverified": "آموزش فقط توسط اپراتور اعلام شده",
+      "training_mismatch": "ممکن است برای آموزش استفاده شود",
+      "region_unknown": "منطقه نامشخص",
+      "region_expired": "اظهار منطقه منقضی شده",
+      "region_unverified": "منطقه فقط توسط اپراتور اعلام شده",
+      "region_mismatch": "منطقه مجاز نیست",
+      "passthrough_unverifiable": "Passthrough قابل تأیید نیست"
+    },
+    "trace": {
+      "routerTitle": "فیلتر حریم خصوصی",
+      "checkedTitle": "بررسی حریم خصوصی",
+      "blockedTitle": "حریم خصوصی مسدود کرد",
+      "required": "الزامی",
+      "eligible": "مجاز",
+      "excluded": "مستثنی",
+      "none": "هیچ",
+      "call": "تماس"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
+  },
+  "permissionPicker": {
+    "readOnly": "فقط خواندنی",
+    "all": "همه مجوزهای من",
+    "clear": "پاک کردن"
+  },
+  "traceContent": {
+    "noPermission": "برای تغییر این، به مجوز trace:capture نیاز دارید.",
+    "deleteConfirm": "آیا متن درخواست و پاسخ ضبط شده حذف شود؟ این عملیات قابل بازگشت نیست.",
+    "deleted": "متن ضبط شده از {{count}} رکورد حذف شد.",
+    "deleteRouter": "حذف متن ضبط شده این روتر",
+    "deleteAll": "حذف همه متن‌های ضبط شده"
+  },
+  "decision": {
+    "egressNotice": "این تأمین‌کننده به سوالات مربوط به محتوا پاسخ می‌دهد، بنابراین متن درخواست‌ها و پاسخ‌هایی که یک ویژگی برای آن ارسال می‌کند با آن شخص ثالث به اشتراک گذاشته می‌شود. فقط در صورتی استفاده کنید که سیاست داده شما اجازه دهد."
+  },
+  "mcpServers": {
+    "title": "MCP servers",
+    "add": "افزودن سرور MCP",
+    "empty": "هنوز هیچ سرور MCP اضافه نشده است. یکی اضافه کنید تا کاربران بتوانند ابزارهای آن را از طریق Routerly استفاده کنند.",
+    "readOnly": "شما فقط می‌توانید مشاهده کنید؛ تغییر نیازمند دسترسی mcpgw:manage است.",
+    "noPermission": "شما مجوز مشاهده سرورهای MCP را ندارید.",
+    "edit": "Edit",
+    "view": "مشاهده",
+    "delete": "Delete",
+    "save": "Save",
+    "saving": "Saving…",
+    "close": "Close",
+    "enable": "روشن کردن",
+    "disable": "خاموش کردن",
+    "confirmDelete": "سرور MCP \"{{name}}\" حذف شود؟ دسترسی کاربران به ابزارهای آن فوراً قطع می‌شود.",
+    "toolsOn": "{{on}} از {{total}} فعال",
+    "notDiscovered": "ابزارها هنوز شناسایی نشده‌اند",
+    "columns": {
+      "name": "Server",
+      "url": "URL",
+      "state": "State",
+      "tools": "Tools",
+      "address": "نشانی"
+    },
+    "state": {
+      "enabled": "On",
+      "disabled": "Off",
+      "local": "محلی"
+    },
+    "scope": {
+      "off": "Off",
+      "read": "Read",
+      "write": "Write"
+    },
+    "errors": {
+      "loadFailed": "امکان بارگذاری سرورهای MCP وجود ندارد.",
+      "saveFailed": "امکان ذخیره سرور MCP وجود ندارد.",
+      "deleteFailed": "امکان حذف سرور MCP وجود ندارد.",
+      "discoverFailed": "امکان دسترسی به سرور وجود ندارد.",
+      "mcp_stdio_unsupported_platform": "سرورهای محلی در Windows در دسترس نیستند.",
+      "envName": "نام نامعتبر: حروف، ارقام و _، بدون شروع با رقم.",
+      "headerName": "نام نامعتبر: فقط حروف، ارقام و خط تیره."
+    },
+    "form": {
+      "titleNew": "افزودن سرور MCP",
+      "titleEdit": "MCP server: {{name}}",
+      "label": "Name",
+      "id": "Identifier",
+      "idHint": "حروف کوچک، اعداد و خط تیره. پس از ایجاد ثابت است؛ قبل از نام ابزارها قرار می‌گیرد.",
+      "url": "URL (Streamable HTTP)",
+      "headers": "هدرهای ارسالی به سرور",
+      "headersHint": "برای احراز هویت سرور. مقادیر رمزنگاری و دیگر نمایش داده نمی‌شوند؛ برای نگه داشتن مقدار، خالی بگذارید.",
+      "timeout": "مهلت (ثانیه)",
+      "limits": "محدودیت درخواست‌ها",
+      "enabled": "سرور فعال",
+      "tools": "Tools",
+      "toolsHint": "ابزارها تا وقتی روشن نشوند فعال نیستند. Write نشانگر ابزاری است که چیزی را تغییر می‌دهد: درخواست‌هایش ثبت می‌شود.",
+      "discover": "شناسایی ابزارها",
+      "discovering": "در حال پرس و جو از سرور…",
+      "noTools": "سرور هیچ ابزاری ارائه نمی‌دهد.",
+      "toolAccess": "دسترسی به {{name}}",
+      "missingUpstream": "دیگر توسط سرور ارائه نمی‌شود",
+      "back": "بازگشت به سرورهای MCP",
+      "urlHint": "تمام آدرس‌ها مجاز هستند: شبکه داخلی (LAN)، localhost و link-local. فقط کسی که سرور را مدیریت می‌کند، آدرس را تنظیم می‌کند، هرگز کلاینت.",
+      "noHeaders": "بدون هدر.",
+      "timeoutHint": "درخواست‌هایی که طولانی‌تر شوند قطع شده و به‌عنوان خطا ثبت می‌شوند.",
+      "maxResponse": "حداکثر پاسخ (KB)",
+      "maxResponseHint": "پاسخ طولانی‌تر از این از سرور رد می‌شود.",
+      "test": "تست اتصال",
+      "testing": "در حال تست...",
+      "testOk": "ارتباط برقرار است. ابزارهای ارائه‌شده: {{count}}.",
+      "command": "فرمان",
+      "commandChanged": "فرمان تغییر کرد: ذخیره کنید، سپس «شناسایی ابزارها» را دوباره اجرا کنید.",
+      "envHint": "مقادیر رمزنگاری‌شده ذخیره می‌شوند و دیگر نمایش داده نمی‌شوند؛ برای نگه داشتن مقدار، آن را خالی بگذارید.",
+      "envName": "نام متغیر",
+      "envValue": "مقدار متغیر",
+      "noEnv": "هیچ متغیر محیطی وجود ندارد.",
+      "commandHint": "برنامه‌ای که روی ماشین Routerly اجرا می‌شود، مثلا npx یا node یا uvx.",
+      "args": "آرگومان‌ها",
+      "argsHint": "برای هر آرگومان یک فیلد، دقیقاً همان‌طور که نوشته شده ذخیره می‌شود (با فاصله‌ها و شکست خط). رازها را در متغیرهای محیطی بگذارید: آرگومان‌ها قابل مشاهده می‌مانند.",
+      "addEnv": "افزودن متغیر",
+      "addArg": "افزودن آرگومان",
+      "argN": "آرگومان {{n}}",
+      "noArgs": "آرگومانی وجود ندارد."
+    },
+    "fromCatalog": "از کاتالوگ: {{name}}",
+    "sections": {
+      "general": "عمومی",
+      "headers": "هدرها",
+      "tools": "ابزارها",
+      "oauth": "OAuth sign-in",
+      "env": "متغیرهای محیطی"
+    },
+    "catalog": {
+      "title": "فهرست",
+      "subtitle": "با یک سرور MCP شناخته‌شده شروع کنید، یا آدرس خود را وارد کنید.",
+      "desc": "یک سرور انتخاب کنید: نام، آدرس، headerها و ابزارهای پیشنهادی پر می‌شوند. می‌توانید همان مورد را چند بار اضافه کنید، مثلاً با کلیدهای متفاوت.",
+      "verified": "تأیید‌شده در {{date}}",
+      "custom": "سرور دیگر",
+      "customHint": "آدرس را خودتان وارد کنید.",
+      "propose": "فقط مواردی که قابل دسترسی و تست شده‌اند فهرست می‌شوند. برای پیشنهاد سرور دیگری، یک issue در پروژه باز کنید.",
+      "applySuggested": "ابزارهای پیشنهادی را فعال کنید",
+      "stdio": "فرمان محلی (stdio)",
+      "stdioHint": "برنامه‌ای که Routerly روی ماشین خودش اجرا می‌کند."
+    },
+    "intro": "سرورهای MCP که Routerly ابزارهایشان را به کلاینت‌های شما ارائه می‌دهد",
+    "oauth": {
+      "intro": "برای سرورهایی که از شما می‌خواهند وارد شوید به‌جای ارسال کلید در یک هدر.",
+      "use": "Use OAuth",
+      "status": {
+        "not_connected": "متصل نیست",
+        "connected": "متصل",
+        "reauth_required": "نیاز به مجوز مجدد دارد"
+      },
+      "authorizedBy": "تأیید شده توسط {{email}} در {{date}}",
+      "expires": "توکن در {{date}} منقضی می‌شود",
+      "sharedAccount": "هر کلاینت gateway با حسابی که آن را مجاز کرده روی این سرور عمل می‌کند.",
+      "authorize": "مجاز کردن",
+      "reauthorize": "دوباره مجاز کردن",
+      "disconnect": "قطع اتصال",
+      "saveFirst": "ابتدا سرور را ذخیره کنید.",
+      "confirmDisconnect": "قطع اتصال \"{{name}}\"؟ کلاینت‌های gateway دیگر نمی‌توانند ابزارهای آن را فراخوانی کنند تا زمانی که کسی دوباره آن را مجاز کند.",
+      "notRevoked": "در اینجا قطع شد، اما ارائه‌دهنده لغو را تأیید نکرد: همچنین Routerly را از حساب خود آنجا حذف کنید.",
+      "connected": "سرور مجاز شد. اکنون می‌توانید ابزارهای آن را کشف کنید.",
+      "publicUrlWarning": "URL عمومی Routerly به localhost: اشاره می‌کند؛ پس از ورود، مرورگر شما به اینجا بازنمی‌گردد. URL عمومی را در تنظیمات مشخص کنید.",
+      "clientId": "شناسهٔ کلاینت",
+      "clientIdHint": "خالی بگذارید: Routerly خودش را ثبت می‌کند.",
+      "clientSecret": "رمز محرمانهٔ کلاینت",
+      "secretKept": "ذخیره شد: برای نگه‌داشتنش خالی بگذارید",
+      "removeSecret": "حذف رمز ذخیره‌شده",
+      "scope": "اسکوپ‌ها",
+      "scopeHint": "خالی بگذارید تا همان مواردی که سرور اعلام می‌کند درخواست شود.",
+      "redirectUri": "Redirect URI",
+      "redirectUriHint": "آن را در جایی که کلاینت را به‌صورت دستی ایجاد می‌کنید وارد کنید.",
+      "errors": {
+        "required": "ابتدا سرور را مجاز کنید.",
+        "startFailed": "شروع مجوزدهی ممکن نبود.",
+        "clientRequired": "این سرور مشتریان را ثبت نمی‌کند: یک کلاینت OAuth در ارائه‌دهنده ایجاد کنید و شناسه کلاینت آن را در تنظیمات پیشرفته وارد کنید.",
+        "state_invalid": "این تلاش مجوزدهی ناشناخته یا منقضی شده است. دوباره شروع کنید.",
+        "access_denied": "مجوزدهی رد شد.",
+        "forbidden": "دیگر اجازهٔ مجوزدهی برای سرورهای MCP را ندارید.",
+        "server_not_found": "سرور در این فاصله حذف یا تغییر داده شده است. دوباره شروع کنید.",
+        "exchange_failed": "ارائه‌دهنده مجوزدهی را رد کرد. دوباره شروع کنید.",
+        "discoveryFailed": "ورود OAuth این سرور پیدا نشد. نشانی URL و در دسترس بودن سرور و استفادهٔ آن از OAuth را بررسی کنید."
+      },
+      "dropped": "مجوز حذف شد چون تنظیمات سرور تغییر کرد. دوباره مجوز دهید."
+    },
+    "security": {
+      "stdioRisk": "این سرور برنامه‌ای است که روی ماشین Routerly با همان کاربر سرویس اجرا می‌شود: می‌تواند هر چیزی را که آن کاربر می‌تواند، بخواند و تغییر دهد."
+    }
+  },
+  "mcpGateway": {
+    "title": "دروازه MCP",
+    "tabs": {
+      "gateways": "Server",
+      "servers": "سرویس‌های MCP"
+    },
+    "columns": {
+      "name": "دروازه",
+      "endpoint": "نقطهٔ پایانی",
+      "access": "دسترسی",
+      "state": "وضعیت",
+      "exposes": "ابزارهای ارائه‌شده",
+      "secrets": "اسرار"
+    },
+    "access": {
+      "secrets": "با اسرار",
+      "open": "باز",
+      "desc": "چه کسانی می‌توانند این دروازه را فراخوانی کنند. اسرار اعتبارنامه‌هایی برای کلاینت‌های MCP هستند و جدا از توکن‌های شخصی کاربران می‌باشند.",
+      "secretsHint": "کلاینت‌ها باید یکی از اسرار دروازه را ارسال کنند. توکن شخصی که مجوز mcpgw:use را دارد نیز کار می‌کند.",
+      "openWarning": "دسترسی باز: هر کسی که به این نقطهٔ پایانی دسترسی داشته باشد می‌تواند ابزارهای ارائه‌شده را بدون احراز هویت فراخوانی کند. فراخوانی‌ها به‌صورت ناشناس ثبت می‌شوند. سرورهای روی LAN یا localhost شما از طریق آن قابل دسترسی می‌شوند.",
+      "confirmOpen": "آیا می‌خواهید این دروازه را باز کنید؟ هر کسی که به این نقطهٔ پایانی دسترسی داشته باشد می‌تواند ابزارهای ارائه‌شده را بدون احراز هویت فراخوانی کند و فراخوانی‌ها به‌صورت ناشناس ثبت می‌شوند.",
+      "confirmOpenButton": "باز کن"
+    },
+    "gateways": {
+      "intro": "نقاط پایانی که ابزارهای MCP را به کلاینت‌های شما ارائه می‌دهند",
+      "add": "افزودن دروازه",
+      "empty": "هنوز دروازه‌ای وجود ندارد. یک سرور متصل اضافه کنید، سپس یک دروازه بسازید تا ابزارهای آن را به کلاینت‌های MCP ارائه کنید.",
+      "exposesCount": "ابزارها: {{tools}} · سرورها: {{servers}}",
+      "noSecretsNeeded": "لازم نیست",
+      "confirmDelete": "درگاه \"{{name}}\" حذف شود؟ secretهای آن فوراً از کار می‌افتند."
+    },
+    "sections": {
+      "general": "عمومی",
+      "access": "دسترسی",
+      "exposure": "ابزارهای در دسترس",
+      "secrets": "رمزها",
+      "connect": "اتصال یک کلاینت"
+    },
+    "form": {
+      "back": "بازگشت به درگاه MCP",
+      "titleNew": "افزودن درگاه",
+      "titleEdit": "درگاه: {{name}}",
+      "subtitle": "نقطه‌پایانی که کلاینت‌ها به آن متصل می‌شوند و ابزارهایی که ارائه می‌دهد.",
+      "idHint": "حروف کوچک، ارقام و خط تیره. پس از ایجاد ثابت است؛ بخشی از آدرس نقطه‌پایان می‌باشد.",
+      "enabled": "درگاه فعال",
+      "exposureDesc": "ابزارهایی را که این درگاه ارائه می‌دهد انتخاب کنید. فقط ابزارهایی که روی سرورشان روشن هستند قابل انتخاب‌اند؛ ابزاری که سرور بعداً خاموش کند از درگاه ناپدید می‌شود.",
+      "noServers": "هنوز سروری متصل نشده است.",
+      "toolOff": "در سرور غیرفعال"
+    },
+    "secrets": {
+      "add": "افزودن رمز",
+      "desc": "هر کلاینت رمز مخصوص به خود را دارد. یک‌بار نمایش داده می‌شود، فقط به‌صورت هش ذخیره می‌شود، و می‌توان آن را به‌تنهایی ابطال کرد: درخواست بعدی با آن رد می‌شود.",
+      "openNote": "این درگاه باز است: رمزها لازم نیستند. رمزهای موجود همچنان تماس‌دهنده‌ها را در لاگ تماس شناسایی می‌کنند.",
+      "empty": "هیچ رمزی وجود ندارد. بدون آن، کلاینت‌ها نمی‌توانند این درگاه را فراخوانی کنند.",
+      "name": "نام",
+      "value": "مقدار",
+      "created": "ایجاد شده",
+      "expires": "انقضا",
+      "lastUsed": "آخرین استفاده",
+      "never": "هرگز",
+      "neverUsed": "هرگز استفاده نشده",
+      "expired": "منقضی‌شده",
+      "expiresIn": "{{days}} روز مانده",
+      "scoped": "محدود ({{count}})",
+      "wholeGateway": "کل درگاه",
+      "revoke": "ابطال",
+      "confirmRevoke": "راز \"{{name}}\" را ابطال می‌کنید؟ کلاینت‌هایی که از آن استفاده می‌کنند از درخواست بعدی رد خواهند شد.",
+      "back": "بازگشت به درگاه",
+      "newTitle": "افزودن رمز",
+      "newSubtitle": "یک اعتبار برای کلاینت MCP درگاه \"{{name}}\".",
+      "namePlaceholder": "مثلاً Claude Desktop of Anna",
+      "nameHint": "نام کلاینت را در لاگ تماس مشخص می‌کند. لازم نیست یکتا باشد.",
+      "expiryHint": "برای رمزی که هرگز منقضی نمی‌شود خالی بگذارید.",
+      "narrow": "این رمز را به برخی ابزارها محدود کنید",
+      "noTools": "درگاه هنوز هیچ ابزاری ارائه نمی‌دهد.",
+      "limitsHint": "فقط برای این کلید محاسبه می‌شود.",
+      "create": "ایجاد کلید",
+      "shownOnce": "هم‌اکنون کلید را کپی کنید. دوباره نمایش داده نخواهد شد: فقط هش آن ذخیره می‌شود، بنابراین در صورت گم‌شدن باید کلید را جایگزین کنید.",
+      "done": "انجام شد",
+      "scopeColumn": "دامنه",
+      "limitsColumn": "محدودیت‌ها (مصرف‌شده)",
+      "noLimits": "بدون محدودیت",
+      "edit": "ویرایش",
+      "editTitle": "رمز: {{name}}",
+      "editSubtitle": "اعتبارنامه {{snippet}}… متعلق به دروازه \"{{name}}\". مقدار آن قابل نمایش یا تغییر نیست.",
+      "notFound": "رمز یافت نشد."
+    },
+    "connect": {
+      "desc": "کلاینت MCP را به endpoint اشاره کنید و کلید را در هدر authorization ارسال کنید. ابتدا با سرور نمونه امتحان کنید (راهنما را ببینید).",
+      "endpoint": "Endpoint",
+      "config": "پیکربندی کلاینت",
+      "configHint": "برای کلاینت‌هایی که سرور راه دور را همراه با هدرها می‌پذیرند (مثل Cursor، Claude Desktop از طریق mcp-remote و دیگران).",
+      "curl": "تست سریع با curl",
+      "placeholder": "<کلید شما>"
+    },
+    "errors": {
+      "loadFailed": "بارگذاری درگاه‌های MCP ممکن نشد.",
+      "saveFailed": "ذخیره درگاه MCP ممکن نشد.",
+      "deleteFailed": "حذف درگاه MCP ممکن نشد.",
+      "revokeFailed": "ابطال کلید ممکن نشد."
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "گروه‌های هزینه",
+      "subtitle": "یک سقف مشترک برای چند router: سازمان > تیم",
+      "noPermission": "شما اجازه مشاهده گروه‌های هزینه را ندارید.",
+      "count": "{{count}} گروه هزینه",
+      "count_other": "{{count}} گروه هزینه",
+      "newGroup": "گروه هزینه جدید",
+      "empty": "هنوز هیچ گروه هزینه‌ای وجود ندارد. یکی بسازید تا سقف هزینه‌ی چند router را با هم محدود کنید.",
+      "columns": {
+        "name": "گروه",
+        "routers": "روترها",
+        "limits": "محدودیت‌ها"
+      },
+      "noRouters": "بدون router",
+      "noLimits": "بدون محدودیت: این گروه هیچ چیزی را مسدود نمی‌کند",
+      "edit": "ویرایش",
+      "delete": "حذف",
+      "deleteConfirm": "گروه هزینه «{{name}}» حذف شود؟ Routerهای آن دیگر با این گروه محدود نخواهند شد.",
+      "deleteConfirmChildren": "گروه هزینه «{{name}}» حذف شود؟ Routerهای آن دیگر با این گروه محدود نخواهند شد و گروه‌های فرزندش به والد منتقل می‌شوند.",
+      "intro": {
+        "title": "هدف گروه‌های هزینه چیست؟",
+        "body": "یک گروه هزینه، routerهای یک تیم، یک پروژه یا یک کلید API را زیر یک سقف مشترک گرد می‌آورد. مصرف آنها با هم محاسبه می‌شود و هنگامی که محدودیت گروهی به سقف برسد، هر router از گروه (و گروه‌های فرزند آن) تا بازنشانی پنجره مسدود می‌شود.",
+        "steps": {
+          "create": "یک گروه بسازید و به آن نامی بدهید؛ آن را زیر یک گروه والد قرار دهید تا سازماندهی > تیم مدل‌سازی شود.",
+          "assign": "routerهایی که درخواست‌هایشان باید به گروه محاسبه شوند را اختصاص دهید.",
+          "limit": "یک یا چند محدودیت (هزینه، درخواست یا توکن) را در یک دوره یا پنجره زمانی چرخشی تعیین کنید.",
+          "watch": "هزینه را اینجا دنبال کنید و برای دیدن درخواست‌ها <usageLink>مصرف</usageLink> را باز کنید؛ نام گروهی که درخواست رد شده را نشان می‌دهد."
+        }
+      },
+      "emptyAction": "ایجاد اولین گروه"
+    },
+    "form": {
+      "newTitle": "گروه هزینه جدید",
+      "editTitle": "ویرایش گروه هزینه",
+      "back": "بازگشت به گروه‌های هزینه",
+      "name": "نام",
+      "nameRequired": "نام الزامی است",
+      "notFound": "گروه هزینه پیدا نشد. ممکن است حذف شده باشد.",
+      "noManage": "شما مجوز ایجاد گروه‌های هزینه را ندارید.",
+      "description": "توضیحات",
+      "parent": "گروه والد",
+      "parentNone": "ندارد (بالا‌ترین سطح)",
+      "parentHint": "محدودیت‌های والد روی routerهای این گروه هم اعمال می‌شود.",
+      "routers": "روترها",
+      "routersPlaceholder": "انتخاب router…",
+      "routersHint": "یک router فقط می‌تواند عضو یک گروه باشد. Orchestratorها و passthrough routerها نمی‌توانند عضو شوند.",
+      "limits": "محدودیت‌ها",
+      "limitsHint": "کل هزینه (همه مدل‌ها) برای routerهای این گروه و گروه‌های فرزندش را محدود کنید. اگر یکی به سقف برسد، آن routerها تا بازنشانی پنجره رد می‌شوند.",
+      "save": "ذخیره"
+    },
+    "errors": {
+      "loadFailed": "بارگذاری گروه‌های هزینه ناموفق بود",
+      "saveFailed": "ذخیره گروه هزینه ناموفق بود",
+      "deleteFailed": "حذف گروه هزینه ناموفق بود"
+    }
+  },
+  "apiErrors": {
+    "model_not_selectable": "این مدل‌ها نمی‌توانند ترافیک دریافت کنند: {{models}}. آن‌ها را در بخش مدل‌ها فعال کنید یا مدل دیگری انتخاب کنید."
   }
 }
