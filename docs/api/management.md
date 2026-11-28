@@ -479,6 +479,8 @@ for example `credentials.oauthPlain`). The stored token is never edited silently
 `apiKey` is the auth file path and is only trimmed. The same check applies to `POST /api/models`
 and `PUT /api/models/:id` (`apiKey`, and a token copied with `cloneFrom`).
 
+`ollama-cloud` needs its API key: `POST /api/connections` and a `PATCH` that makes a connection `ollama-cloud` without a stored key answer `400` `api_key_required` (`fields` names `credentials.apiKey`), before anything is written.
+
 Any other field on `credentials` (e.g. `expiresAt` for oauth providers) passes
 through untouched. For `native`/`compatible` providers (e.g. plain `apiKey`),
 `credentials` passes through entirely untouched - plaintext-at-rest is
@@ -486,7 +488,7 @@ intentional for those providers.
 
 **Response `200`:** the created connection, `credentials` omitted (see List Connections above).
 
-**Errors**: `400` invalid body / unknown `providerId` / `label_taken` (`{"error":"label_taken","message":"Label \"<name>\" is already used by another connection"}`) / `oauth_token_whitespace` (an OAuth token with a space or line break inside) · `403` insufficient permissions
+**Errors**: `400` invalid body / unknown `providerId` / `label_taken` (`{"error":"label_taken","message":"Label \"<name>\" is already used by another connection"}`) / `oauth_token_whitespace` (an OAuth token with a space or line break inside) / `api_key_required` (an `ollama-cloud` connection without its key) · `403` insufficient permissions
 
 ### Update connection
 

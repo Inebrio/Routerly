@@ -481,7 +481,11 @@
         "copiedLabel": "تم النسخ",
         "copyLabel": "نسخ"
       },
-      "apiKeyTokenLabel": "مفتاح API / الرمز"
+      "apiKeyTokenLabel": "مفتاح API / الرمز",
+      "ollamaCloud": {
+        "keyPlaceholder": "مفتاح API لـ Ollama Cloud",
+        "keyInstructions": "أنشئ مفتاحًا من <site>ollama.com/settings/keys</site>. نقطة النهاية الافتراضية: https://ollama.com/v1"
+      }
     },
     "copyBlock": {
       "copyLabel": "نسخ",
@@ -4673,6 +4677,7 @@
     }
   },
   "apiErrors": {
-    "model_not_selectable": "لا يمكن لهذه النماذج استقبال الحركة: {{models}}. فعّلها من صفحة النماذج أو اختر غيرها."
+    "model_not_selectable": "لا يمكن لهذه النماذج استقبال الحركة: {{models}}. فعّلها من صفحة النماذج أو اختر غيرها.",
+    "api_key_required": "تحتاج Ollama Cloud إلى مفتاح API. أنشئ مفتاحًا على ollama.com/settings/keys"
   }
 }

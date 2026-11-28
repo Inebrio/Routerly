@@ -10,7 +10,7 @@ import type {
 import type { RouterConfig, RouterToken, TraceEntry } from '@routerly/shared';
 import type { FastifyBaseLogger } from 'fastify';
 import { classifyIntent } from '../routing/intent/classifier.js';
-import { getEmbeddingProvider } from '../embeddings/dispatch.js';
+import { getEmbeddingProvider, embeddingTypeFor } from '../embeddings/dispatch.js';
 import { llmChat, checkBudget, BudgetExceededError } from '../reverse-proxy/execute.js';
 import { PrivacyIneligibleError } from '../routing/privacy.js';
 import type { LLMCallContext } from '../reverse-proxy/execute.js';
@@ -290,7 +290,7 @@ async function checkRule(
         lastErr = err;
         continue;
       }
-      const embType = model.provider === 'ollama' ? 'ollama' as const : 'openai' as const;
+      const embType = embeddingTypeFor(model.provider);
       try {
         // getEmbeddingProvider is used internally by classifyIntent; call here validates the config
         void getEmbeddingProvider(embType, model.endpoint, model.apiKey);

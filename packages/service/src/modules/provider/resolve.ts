@@ -25,6 +25,7 @@ const DEFAULT_ENDPOINTS: Partial<Record<string, string>> = {
   zerogpu: 'https://api.zerogpu.ai/v1',
   typesafe: providersConf.typesafe.endpoint,
   omniroute: providersConf.omniroute.endpoint,
+  'ollama-cloud': providersConf['ollama-cloud'].endpoint,
 };
 
 /** Endpoint a connection talks to: its own, or the default of its provider (CLI/API-created ones may have none). */

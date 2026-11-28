@@ -481,7 +481,11 @@
         "copiedLabel": "คัดลอก",
         "copyLabel": "คัดลอก"
       },
-      "apiKeyTokenLabel": "คีย์ API / โทเคน"
+      "apiKeyTokenLabel": "คีย์ API / โทเคน",
+      "ollamaCloud": {
+        "keyPlaceholder": "คีย์ API ของ Ollama Cloud",
+        "keyInstructions": "สร้างคีย์ที่ <site>ollama.com/settings/keys</site> ปลายทางเริ่มต้น: https://ollama.com/v1"
+      }
     },
     "copyBlock": {
       "copyLabel": "คัดลอก",
@@ -4674,6 +4678,7 @@
     }
   },
   "apiErrors": {
-    "model_not_selectable": "โมเดลเหล่านี้รับทราฟฟิกไม่ได้: {{models}} โปรดเปิดใช้ในหน้าโมเดลหรือเลือกโมเดลอื่น"
+    "model_not_selectable": "โมเดลเหล่านี้รับทราฟฟิกไม่ได้: {{models}} โปรดเปิดใช้ในหน้าโมเดลหรือเลือกโมเดลอื่น",
+    "api_key_required": "Ollama Cloud ต้องใช้คีย์ API สร้างคีย์ที่ ollama.com/settings/keys"
   }
 }

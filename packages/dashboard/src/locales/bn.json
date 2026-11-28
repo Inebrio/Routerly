@@ -481,7 +481,11 @@
         "copiedLabel": "অনুলিপি করা হয়েছে",
         "copyLabel": "অনুলিপি করুন"
       },
-      "apiKeyTokenLabel": "API কী / টোকেন"
+      "apiKeyTokenLabel": "API কী / টোকেন",
+      "ollamaCloud": {
+        "keyPlaceholder": "Ollama Cloud API কী",
+        "keyInstructions": "<site>ollama.com/settings/keys</site>-এ একটি কী তৈরি করুন। ডিফল্ট এন্ডপয়েন্ট: https://ollama.com/v1"
+      }
     },
     "copyBlock": {
       "copyLabel": "অনুলিপি করুন",
@@ -4674,6 +4678,7 @@
     }
   },
   "apiErrors": {
-    "model_not_selectable": "এই মডেলগুলি ট্রাফিক পেতে পারে না: {{models}}। মডেল পৃষ্ঠায় এগুলি সক্রিয় করুন অথবা অন্যগুলি বেছে নিন।"
+    "model_not_selectable": "এই মডেলগুলি ট্রাফিক পেতে পারে না: {{models}}। মডেল পৃষ্ঠায় এগুলি সক্রিয় করুন অথবা অন্যগুলি বেছে নিন।",
+    "api_key_required": "Ollama Cloud-এর একটি API কী দরকার। ollama.com/settings/keys-এ একটি তৈরি করুন"
   }
 }

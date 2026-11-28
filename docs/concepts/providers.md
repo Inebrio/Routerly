@@ -113,8 +113,11 @@ A connection can declare whether its plan retains prompts, trains on them and wh
 | xAI (Grok) | `xai` | API key | OpenAI-compatible endpoint |
 | Ollama | `ollama` | None | Local inference; set `baseUrl` to your Ollama host |
 | OmniRoute | `omniroute` | API key (optional) | Gateway to many providers; endpoint defaults to `http://localhost:20128/v1`, see the OmniRoute guide |
+| Ollama Cloud | `ollama-cloud` | API key (required) | Models hosted on ollama.com; default endpoint `https://ollama.com/v1`; create the key at <https://ollama.com/settings/keys> |
 | TypeSafe AI | `typesafe` | API key | Decision model (see [Decision providers](./decision-providers.md)); not a chat provider |
 | Custom | `custom` | Optional | Any OpenAI-compatible endpoint |
+
+**Ollama Cloud** (`ollama-cloud`) uses the same adapter as local Ollama with the connection key sent as `Authorization: Bearer`; local `ollama` connections keep their behavior. Ollama's documented limits on the cloud endpoint: `tool_choice`, `logprobs` and images by URL are not supported. Its models come from the catalog; the endpoint is not queried for a model list. The key is required: a connection without one is refused with `api_key_required`.
 
 ---
 
@@ -217,6 +220,10 @@ Prices are per 1 million tokens unless otherwise noted.
 | `ollama/deepseek-r1:7b` | DeepSeek R1, 7B |
 
 Ollama models require a running Ollama server. The default base URL is `http://localhost:11434`. Override it per-model in the dashboard with the **Base URL** field.
+
+### Ollama Cloud
+
+The `ollama-cloud` provider reuses the Ollama adapter against `https://ollama.com/v1` and sends the connection's API key as `Authorization: Bearer`. The key is mandatory (a connection without one is rejected) and is stored like any other API key. Use the model names listed by Ollama Cloud (for example `gpt-oss:120b`), without the `:cloud` suffix used by the local Ollama CLI. Chat, streaming, Anthropic-style messages and embeddings are supported; `tool_choice` and image URLs are not supported upstream. A `401` in the connection test means the key is missing or invalid.
 
 ---
 

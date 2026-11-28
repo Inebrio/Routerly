@@ -1,7 +1,7 @@
 import { isDecisionModel, isUsableKind, modelKind, type EffectiveModel, type ModelTestCode, type ModelTestResult } from '@routerly/shared';
 import { getProviderAdapter } from './registry.js';
 import { oauthRejectedMessage } from '../../lib/protocol-errors.js';
-import { getEmbeddingProvider } from '../embeddings/dispatch.js';
+import { getEmbeddingProvider, embeddingTypeFor } from '../embeddings/dispatch.js';
 import { decide } from '../decision/dispatch.js';
 
 // The one model test: the kind picks the probe, the upstream failure is classified into a code the surfaces translate (ROUT-862).
@@ -57,7 +57,7 @@ export async function testModelConfig(model: EffectiveModel, log?: { warn: (o: o
       await chunksToChatResponse(chunks, model.id);
     } else if (kind === 'embedding') {
       // An embedding model has no chat endpoint: probe /embeddings, as the routing policies do.
-      await getEmbeddingProvider(model.provider === 'ollama' ? 'ollama' : 'openai', model.endpoint, model.apiKey).embed(['ping'], upstream);
+      await getEmbeddingProvider(embeddingTypeFor(model.provider), model.endpoint, model.apiKey).embed(['ping'], upstream);
     } else if (isDecisionModel(model)) {
       await decide(model, 'Hello', { probe: { type: 'noul', instructions: 'Is this text a greeting?' } });
     } else {
@@ -74,12 +74,15 @@ export async function testModelConfig(model: EffectiveModel, log?: { warn: (o: o
     const named = code === 'auth_failed' && status === 401 && model.connectionLabel ? oauthRejectedMessage(model.connectionLabel) : undefined;
     // An unreachable endpoint names itself (ROUT-547): "fetch failed" alone does not say which URL was dialled.
     const detail = named ?? (code === 'unreachable' && model.endpoint && !raw.includes(model.endpoint) ? `${raw} (${model.endpoint})` : raw);
+    // Ollama Cloud answers 401 for a missing or wrong key: say where to create one (never the key itself).
+    const cloudKey = model.provider === 'ollama-cloud' && code === 'auth_failed';
+    const finalDetail = cloudKey ? `${detail} (Ollama Cloud rejected the API key: create one at https://ollama.com/settings/keys)` : detail;
     log?.warn({ modelId: model.id, err: detail }, 'model test failed');
     return {
       ok: false, latencyMs: Date.now() - t0, code, kind,
       ...(modelMissing(err, upstream) ? { missing: true as const } : {}),
       ...(named ? { connection: model.connectionLabel } : {}),
-      detail, error: detail,
+      detail: finalDetail, error: finalDetail,
     };
   }
 }

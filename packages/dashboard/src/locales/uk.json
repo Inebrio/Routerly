@@ -481,7 +481,11 @@
         "copiedLabel": "Скопійовано",
         "copyLabel": "Копіювати"
       },
-      "apiKeyTokenLabel": "API-ключ / токен"
+      "apiKeyTokenLabel": "API-ключ / токен",
+      "ollamaCloud": {
+        "keyPlaceholder": "API-ключ Ollama Cloud",
+        "keyInstructions": "Створіть ключ на <site>ollama.com/settings/keys</site>. Кінцева точка за замовчуванням: https://ollama.com/v1"
+      }
     },
     "copyBlock": {
       "copyLabel": "Копіювати",
@@ -4674,6 +4678,7 @@
     }
   },
   "apiErrors": {
-    "model_not_selectable": "Ці моделі не можуть отримувати трафік: {{models}}. Увімкніть їх на сторінці моделей або виберіть інші."
+    "model_not_selectable": "Ці моделі не можуть отримувати трафік: {{models}}. Увімкніть їх на сторінці моделей або виберіть інші.",
+    "api_key_required": "Для Ollama Cloud потрібен API-ключ. Створіть його на ollama.com/settings/keys"
   }
 }

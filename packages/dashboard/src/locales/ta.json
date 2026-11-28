@@ -481,7 +481,11 @@
         "copiedLabel": "நகலெடு",
         "copyLabel": "நகலெடு"
       },
-      "apiKeyTokenLabel": "API விசை / டோக்கன்"
+      "apiKeyTokenLabel": "API விசை / டோக்கன்",
+      "ollamaCloud": {
+        "keyPlaceholder": "Ollama Cloud API விசை",
+        "keyInstructions": "<site>ollama.com/settings/keys</site> இல் ஒரு விசையை உருவாக்குங்கள். இயல்பு இறுதிப்புள்ளி: https://ollama.com/v1"
+      }
     },
     "copyBlock": {
       "copyLabel": "நகலெடு",
@@ -4674,6 +4678,7 @@
     }
   },
   "apiErrors": {
-    "model_not_selectable": "இந்த மாதிரிகள் போக்குவரத்தைப் பெற முடியாது: {{models}}. மாதிரிகள் பக்கத்தில் அவற்றை இயக்கவும் அல்லது வேறு தேர்ந்தெடுக்கவும்."
+    "model_not_selectable": "இந்த மாதிரிகள் போக்குவரத்தைப் பெற முடியாது: {{models}}. மாதிரிகள் பக்கத்தில் அவற்றை இயக்கவும் அல்லது வேறு தேர்ந்தெடுக்கவும்.",
+    "api_key_required": "Ollama Cloud-க்கு API விசை தேவை. ollama.com/settings/keys இல் ஒன்றை உருவாக்குங்கள்"
   }
 }

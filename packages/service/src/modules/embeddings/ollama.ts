@@ -7,7 +7,7 @@ interface OllamaEmbedResponse {
 export class OllamaEmbeddingProvider implements EmbeddingProvider {
   private readonly baseURL: string;
 
-  constructor(endpoint?: string) {
+  constructor(endpoint?: string, private readonly apiKey?: string) {
     // Chat uses the OpenAI-compatible endpoint (.../v1); /api/embed lives at the server root.
     this.baseURL = (endpoint ?? 'http://localhost:11434').replace(/\/+$/, '').replace(/\/v1$/, '');
   }
@@ -16,7 +16,10 @@ export class OllamaEmbeddingProvider implements EmbeddingProvider {
     const url = `${this.baseURL}/api/embed`;
     const response = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(this.apiKey ? { Authorization: `Bearer ${this.apiKey}` } : {}),
+      },
       body: JSON.stringify({ model, input: texts }),
     });
 

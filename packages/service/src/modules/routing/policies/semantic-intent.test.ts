@@ -16,6 +16,7 @@ function makeMockProvider(vectors: Record<string, number[]>) {
 const mockProvider = makeMockProvider({});
 vi.mock('../../embeddings/dispatch.js', () => ({
   getEmbeddingProvider: vi.fn(() => mockProvider),
+  embeddingTypeFor: (p: string) => (p === 'ollama' || p === 'ollama-cloud' ? 'ollama' : 'openai'),
 }));
 
 vi.mock('../../usage/tracker.js', () => ({

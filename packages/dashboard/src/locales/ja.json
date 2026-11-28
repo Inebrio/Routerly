@@ -481,7 +481,11 @@
         "copiedLabel": "コピーしました",
         "copyLabel": "コピー"
       },
-      "apiKeyTokenLabel": "APIキー / トークン"
+      "apiKeyTokenLabel": "APIキー / トークン",
+      "ollamaCloud": {
+        "keyPlaceholder": "Ollama Cloud APIキー",
+        "keyInstructions": "<site>ollama.com/settings/keys</site> でキーを作成します。既定のエンドポイント: https://ollama.com/v1"
+      }
     },
     "copyBlock": {
       "copyLabel": "コピー",
@@ -4674,6 +4678,7 @@
     }
   },
   "apiErrors": {
-    "model_not_selectable": "次のモデルはトラフィックを受け取れません: {{models}}。モデル画面で有効にするか、別のモデルを選んでください。"
+    "model_not_selectable": "次のモデルはトラフィックを受け取れません: {{models}}。モデル画面で有効にするか、別のモデルを選んでください。",
+    "api_key_required": "Ollama Cloud には APIキーが必要です。ollama.com/settings/keys で作成してください"
   }
 }

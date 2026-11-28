@@ -42,6 +42,7 @@ const mockChatCompletion = vi.fn()
 const mockEmbed = vi.fn()
 vi.mock('../embeddings/dispatch.js', () => ({
   getEmbeddingProvider: vi.fn(() => ({ embed: mockEmbed })),
+  embeddingTypeFor: (p: string) => (p === 'ollama' || p === 'ollama-cloud' ? 'ollama' : 'openai'),
 }))
 const mockDecide = vi.fn()
 vi.mock('../decision/dispatch.js', () => ({ decide: (...a: unknown[]) => mockDecide(...a) }))

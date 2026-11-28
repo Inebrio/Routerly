@@ -481,7 +481,11 @@
         "copiedLabel": "Disalin",
         "copyLabel": "Salin"
       },
-      "apiKeyTokenLabel": "Kunci API / token"
+      "apiKeyTokenLabel": "Kunci API / token",
+      "ollamaCloud": {
+        "keyPlaceholder": "Kunci API Ollama Cloud",
+        "keyInstructions": "Buat kunci di <site>ollama.com/settings/keys</site>. Endpoint bawaan: https://ollama.com/v1"
+      }
     },
     "copyBlock": {
       "copyLabel": "Salin",
@@ -4674,6 +4678,7 @@
     }
   },
   "apiErrors": {
-    "model_not_selectable": "Model berikut tidak dapat menerima trafik: {{models}}. Aktifkan di halaman Model atau pilih yang lain."
+    "model_not_selectable": "Model berikut tidak dapat menerima trafik: {{models}}. Aktifkan di halaman Model atau pilih yang lain.",
+    "api_key_required": "Ollama Cloud memerlukan kunci API. Buat satu di ollama.com/settings/keys"
   }
 }
