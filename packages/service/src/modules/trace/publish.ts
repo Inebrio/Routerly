@@ -24,6 +24,11 @@ export interface TraceOrigin {
   captureContent?: boolean
   /** Routing profile opt-in: only the routing/judge calls' text passes. */
   captureRoutingContent?: boolean
+  /**
+   * An orchestrator whose candidate masks reversibly (ROUT-943): the text of its own entries is withheld, since
+   * it can carry values the candidate's placeholders replaced. Entries tagged with a candidate router keep theirs.
+   */
+  withholdOriginals?: boolean
 }
 
 /** Modules whose entries are the routing decision and judge calls (the profile's own prompts). */
@@ -72,7 +77,7 @@ export function publishTrace(events: EventBus, origin: TraceOrigin, entry: Trace
     || (module === 'model' && (entry.details as { callType?: unknown } | undefined)?.callType === 'routing')
   const stamped: TraceEntry = {
     ...metadata,
-    ...((origin.captureContent || (origin.captureRoutingContent && routingText)) && content ? { content } : {}),
+    ...((origin.captureContent || (origin.captureRoutingContent && routingText)) && content && !(origin.withholdOriginals && !entry.router) ? { content } : {}),
     at: Date.now(),
     module: seg(module),
     ...(origin.phase ? { phase: origin.phase } : {}),

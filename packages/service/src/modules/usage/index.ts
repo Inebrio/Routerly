@@ -35,7 +35,7 @@ async function runRetentionSweep(): Promise<void> {
 export const DEFAULT_TRACE_CONTENT_RETENTION_HOURS = 24
 
 export const usageModule: RouterlyModule = defineModule({
-  manifest: { id: 'usage', version: '0.6.0', dependsOn: { 'reverse-proxy': '^0.6.0', config: '^0.6.0' } },
+  manifest: { id: 'usage', version: '0.6.1', dependsOn: { 'reverse-proxy': '^0.6.1', config: '^0.6.1' } },
   register({ container, events }) {
     container.register(USAGE_TRACKER, { trackUsage })
 
@@ -52,22 +52,45 @@ export const usageModule: RouterlyModule = defineModule({
         // Only the guardrail-blocked usage event lives here (today: trackBlockedRequest in routes/*.ts).
         // Completion / stream / messages / passthrough usage is self-tracked upstream, do not re-record.
         const blockedBy = ctx.blockedBy
-        if (!blockedBy) return
+        if (!blockedBy) {
+          // Router without an available model: 503 (or the last upstream error), nothing was sent upstream (ROUT-794).
+          if (!ctx.noModelsError) return
+          const models = await listEffectiveModelsIncludingDisabled()
+          const firstModelId = ctx.router.models?.[0]?.modelId
+          const model = firstModelId ? models.find((m) => m.id === firstModelId) : undefined
+          await trackUsage({
+            routerId: ctx.router.id,
+            ...(model ? { model } : { modelId: 'unknown' }),
+            inputTokens: 0,
+            outputTokens: 0,
+            latencyMs: 0,
+            outcome: 'error',
+            errorMessage: ctx.noModelsError,
+            callType: 'completion',
+            traceId: ctx.traceId,
+            ...(ctx.token ? { tokenId: ctx.token.id } : {}),
+          }).catch(() => {})
+          return
+        }
+        const isBudget = blockedBy === 'budget' // limit rejection, not a guardrail rule
+        // ROUT-943: a block by an orchestrator candidate is recorded on that candidate, under its orchestrator.
+        const blocker = ctx.blockedRouter ?? ctx.router
         // usage attribution: still account for disabled-connection models
         const models = await listEffectiveModelsIncludingDisabled()
-        const firstModelId = ctx.router.models?.[0]?.modelId
+        const firstModelId = blocker.models?.[0]?.modelId
         const model = firstModelId ? models.find((m) => m.id === firstModelId) : undefined
         if (!model) return // ponytail: no router model to attribute to -> nothing to record
         await trackUsage({
-          routerId: ctx.router.id,
+          routerId: blocker.id,
+          ...(ctx.blockedRouter && ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
           model,
           inputTokens: 0,
           outputTokens: 0,
           latencyMs: 0,
           outcome: 'blocked',
-          callType: 'guardrail',
+          callType: isBudget ? 'completion' : 'guardrail',
           traceId: ctx.traceId,
-          guardrailTriggered: blockedBy,
+          ...(isBudget ? {} : { guardrailTriggered: blockedBy }),
           blockedBy,
           ...(ctx.token ? { tokenId: ctx.token.id } : {}),
         }).catch(() => {})

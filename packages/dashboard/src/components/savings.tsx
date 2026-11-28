@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import type { SavingsBaseline, SavingsSummary, UsageSeries } from '@routerly/shared';
 import { TimeSeriesChart, seriesColor, type ChartSeries } from './charts.js';
-import { formatCost, formatTokens } from '../utils/traceUtils.js';
+import { formatCost, formatTokens, formatUsd4 } from '../utils/traceUtils.js';
 
 /** Model id without its provider prefix: what fits in a legend entry. */
 export const shortModel = (id: string): string => id.split('/').pop() ?? id;
@@ -191,8 +191,13 @@ function SplitBar({ segments }: { segments: Array<{ value: number; color: string
  * A saving that is zero or negative gets no bar at all (T202): a full bar or a
  * red number is a measurement artefact of a window too small to compare.
  */
-export function CostCard({ totalCost, savings, icon, accentColor, to }: {
-  totalCost: number;
+export function CostCard({ totalCost, unpricedCalls = 0, unknownTokenCalls = 0, savings, icon, accentColor, to }: {
+  /** Null when the cost is unknown: the card reads "—" and draws no bar. */
+  totalCost: number | null;
+  /** Successful calls with no known price; a partial total says how many it leaves out. */
+  unpricedCalls?: number;
+  /** Calls whose provider reported no token count: no cost either, but the cause is not the price (ROUT-663). */
+  unknownTokenCalls?: number;
   savings?: SavingsSummary;
   icon?: React.ReactNode;
   accentColor?: string;
@@ -201,8 +206,17 @@ export function CostCard({ totalCost, savings, icon, accentColor, to }: {
   const { t } = useTranslation();
   const paid = paidBaselines(savings);
   const anchor = paid[paid.length - 1];
-  const saved = anchor && anchor.costDelta > 0 ? anchor : undefined;
+  const saved = totalCost != null && anchor && anchor.costDelta > 0 ? anchor : undefined;
   const percent = saved ? Math.round((saved.costDelta / saved.cost) * 100) : 0;
+  // Each excluded call is named by its cause: no price, or no token count to price (ROUT-663).
+  const costSub = () => {
+    const left = [
+      ...(unpricedCalls > 0 ? [t('common.savings.unpriced', { count: unpricedCalls })] : []),
+      ...(unknownTokenCalls > 0 ? [t('common.savings.tokensUnknown', { count: unknownTokenCalls })] : []),
+    ];
+    if (totalCost == null) return unknownTokenCalls > 0 && unpricedCalls === 0 ? left.join(' · ') : t('common.savings.unknownCost');
+    return left.length > 0 ? left.join(' · ') : t('common.savings.usdThisPeriod');
+  };
 
   return (
     <StatCard
@@ -210,14 +224,14 @@ export function CostCard({ totalCost, savings, icon, accentColor, to }: {
       {...(accentColor ? { accentColor } : {})}
       {...(to ? { to } : {})}
       label={t('common.savings.totalCost')}
-      value={`$${totalCost.toFixed(4)}`}
+      value={formatUsd4(totalCost)}
       extra={saved && (
         <SplitBar segments={[
-          { value: totalCost, color: accentColor ?? 'var(--accent)', label: t('common.savings.routed', { value: formatCost(totalCost) }) },
+          { value: totalCost ?? 0, color: accentColor ?? 'var(--accent)', label: t('common.savings.routed', { value: formatCost(totalCost ?? 0) }) },
           { value: saved.costDelta, color: 'transparent', label: t('common.savings.saved', { value: formatCost(saved.costDelta) }) },
         ]} />
       )}
-      sub={t('common.savings.usdThisPeriod')}
+      sub={costSub()}
       {...(saved ? { sub2: t('common.savings.savedVsAlways', { value: formatCost(saved.costDelta), percent, model: shortModel(saved.modelId) }) } : {})}
     />
   );
@@ -229,11 +243,13 @@ export function CostCard({ totalCost, savings, icon, accentColor, to }: {
  * above it is lower than it would have been. The measured figure wins over the
  * estimate: an optimizer knows what it removed, a foreign tokenizer is guessed at.
  */
-export function TokensCard({ inputTokens, outputTokens, cachedTokens = 0, savings, icon, accentColor, to }: {
+export function TokensCard({ inputTokens, outputTokens, cachedTokens = 0, unknownCalls = 0, savings, icon, accentColor, to }: {
   inputTokens: number;
   outputTokens: number;
   /** Part of the input that was served from the provider cache. */
   cachedTokens?: number;
+  /** Calls the provider gave no token count for (web providers): left out of the sums, said on the card, never counted as 0 (ROUT-663). */
+  unknownCalls?: number;
   savings?: SavingsSummary;
   icon?: React.ReactNode;
   accentColor?: string;
@@ -247,6 +263,7 @@ export function TokensCard({ inputTokens, outputTokens, cachedTokens = 0, saving
   const cut = [
     optimizerTokens > 0 ? t('common.savings.cutByOptimizers', { value: compactTokens(optimizerTokens) }) : '',
     compactorTokens > 0 ? t('common.savings.cutByCompactor', { value: compactTokens(compactorTokens) }) : '',
+    unknownCalls > 0 ? t('common.savings.tokensUnknown', { count: unknownCalls }) : '',
   ].filter(Boolean).join(' · ');
 
   return (
@@ -255,7 +272,7 @@ export function TokensCard({ inputTokens, outputTokens, cachedTokens = 0, saving
       {...(accentColor ? { accentColor } : {})}
       {...(to ? { to } : {})}
       label={t('common.savings.tokens')}
-      value={compactTokens(inputTokens + outputTokens)}
+      value={unknownCalls > 0 && inputTokens + outputTokens === 0 ? t('usage.record.sections.tokensUnknown') : compactTokens(inputTokens + outputTokens)}
       extra={(inputTokens + outputTokens) > 0 && (
         <SplitBar segments={[
           { value: inputTokens, color: TOKEN_IN_COLOR, label: t('common.savings.in', { value: formatTokens(inputTokens) }) },

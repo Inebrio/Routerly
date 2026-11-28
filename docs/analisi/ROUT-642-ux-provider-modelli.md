@@ -170,3 +170,7 @@ Non scritte in `QUALITY-DEBT.md`: l'item deve toccare solo il documento (AC5). L
 ### Controlli «non disponibili» (DESIGN §7 / ARCHITECTURE §7)
 - Verifica dei percorsi T1-T6 su build installata in questa fase: **non disponibile** (nessuna box assegnata alla sessione di sviluppo, vedi sez. 0). Fatto a mano: lettura del codice con file:riga e prove di P7/P8 in sez. 8.
 - Copia dei dati di test senza credenziali (voce del registro): **non disponibile**; non serve a un documento.
+
+## 10. Esito (ROUT-770, 23/11/2026)
+
+Le sezioni 4 e 6 descrivono il disegno iniziale (pagina unica con drawer e redirect verso di essa), poi superato. Realizzato: albero come lista di connessioni più sottopagina `/dashboard/connections/:id` con azioni visibili, form su pagina propria (ROUT-835); Models resta vista trasversale di modifica multipla con scheda Health, senza azioni sul singolo modello (ROUT-839). Nessuna rotta di v0.6.0 è stata rimossa, quindi non servono redirect nuovi; `/dashboard/health` e `/dashboard/instances` esistenti sono coperti da test in `App.test.tsx`.

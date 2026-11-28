@@ -20,7 +20,7 @@ vi.mock('node:fs/promises', async () => {
   return { ...actual, readFile: vi.fn(actual.readFile), appendFile: vi.fn(actual.appendFile) };
 });
 
-const { readUsageNdjson, writeUsageNdjson, appendUsageRecordsNdjson, applyUsageRetention, usageSince, stripStoredTraceContent } = await import('./usageNdjson.js');
+const { secureUsageFile, readUsageNdjson, writeUsageNdjson, appendUsageRecordsNdjson, applyUsageRetention, usageSince, stripStoredTraceContent } = await import('./usageNdjson.js');
 
 function makeRecord(id: string, at: number = Date.now()): UsageRecord {
   return {
@@ -86,6 +86,23 @@ describe('file mode', () => {
     await fsPromises.chmod(pathState.usage, 0o644);
     await appendUsageRecordsNdjson([makeRecord('a')]);
     expect(await mode()).toBe(0o600);
+  });
+
+  it('secureUsageFile: 644 -> 600 without any write', async () => {
+    await writeFile(pathState.usage, 'x\n', { mode: 0o644 });
+    await fsPromises.chmod(pathState.usage, 0o644);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await secureUsageFile();
+    expect(await mode()).toBe(0o600);
+    expect(warn).toHaveBeenCalledOnce();
+    await secureUsageFile();
+    expect(warn).toHaveBeenCalledOnce();
+    warn.mockRestore();
+  });
+
+  it('secureUsageFile: missing file is not created, no error', async () => {
+    await secureUsageFile();
+    await expect(stat(pathState.usage)).rejects.toMatchObject({ code: 'ENOENT' });
   });
 });
 
@@ -289,10 +306,14 @@ describe('ROUT-740 — incremental in-memory read', () => {
   it('read cost does not grow with history: 50k-record file re-read is fast', async () => {
     const now = Date.now();
     await writeUsageNdjson(Array.from({ length: 50_000 }, (_, i) => makeRecord(`r${i}`, now - (50_000 - i) * 1000)));
+    // Ratio against the first (full-parse) read, not an absolute threshold: on a loaded
+    // machine both slow down together, while a re-read that re-parses would cost ~1x.
+    const c0 = performance.now();
     await readUsageNdjson();
+    const cold = performance.now() - c0;
     const t0 = performance.now();
     for (let i = 0; i < 20; i++) usageSince(await readUsageNdjson(), now - 60_000);
-    expect((performance.now() - t0) / 20).toBeLessThan(5);
+    expect((performance.now() - t0) / 20).toBeLessThan(cold / 5);
   });
 });
 

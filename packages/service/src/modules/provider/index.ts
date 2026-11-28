@@ -9,7 +9,7 @@ import { getProviderAdapter } from './registry.js';
  * additionally makes it reachable through the container.
  */
 export const providerModule = defineModule({
-  manifest: { id: 'provider', version: '0.6.0', dependsOn: { config: '^0.6.0' } },
+  manifest: { id: 'provider', version: '0.6.1', dependsOn: { config: '^0.6.1' } },
   register({ container }) {
     container.register(PROVIDER_REGISTRY, { getProviderAdapter });
   },

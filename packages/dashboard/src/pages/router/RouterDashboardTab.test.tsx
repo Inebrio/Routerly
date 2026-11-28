@@ -22,6 +22,7 @@ vi.mock('../../components/DateRangePicker', () => ({
       onChange={e => onChange({ from: '2024-01-01', to: '2024-01-31', label: e.target.value })}
     />
   ),
+  PRESETS: [{ label: 'All time', range: () => ({ from: '', to: '', label: 'All time' }) }],
   RECENT_PRESETS: [
     { label: 'Last 1h', range: () => ({ from: '2024-06-01T09:00:00Z', to: '2024-06-01T10:00:00Z', label: 'Last 1h' }) },
   ],
@@ -73,9 +74,10 @@ function makeStats(overrides: Record<string, unknown> = {}) {
   };
 }
 
-function renderTab() {
+const baseRouter = { id: 'proj-1', name: 'Test', models: [] as unknown[] };
+function renderTab(router: Record<string, unknown> = baseRouter) {
   function LayoutWrapper() {
-    return <Outlet context={{ router: { id: 'proj-1', name: 'Test', models: [] }, setRouter: vi.fn() }} />;
+    return <Outlet context={{ router, setRouter: vi.fn() }} />;
   }
   return render(
     <MemoryRouter initialEntries={['/dashboard/routers/proj-1/dashboard']}>
@@ -168,12 +170,12 @@ describe('RouterDashboardTab', () => {
     expect(await screen.findByText('Add target models to this router to see the comparison.')).toBeInTheDocument();
   });
 
-  it('renders an empty state when the router saw no traffic', async () => {
-    mockGetUsage.mockResolvedValue(makeStats({
-      summary: { ...makeStats().summary, totalCalls: 0 },
-    }));
+  it('shows a dash in a neutral colour, not the error colour, when there is no target to compare', async () => {
+    mockGetUsage.mockResolvedValue(makeStats({ savings: { ...makeStats().savings, baselines: [] } }));
     renderTab();
-    expect(await screen.findByText('No traffic for this router in the selected period.')).toBeInTheDocument();
+    await screen.findByText('780 ms');
+    const card = screen.getByText('Savings').closest('.stat-card')!;
+    expect((card.querySelector('.stat-value') as HTMLElement).style.color).toBe('var(--text-muted)');
   });
 
   it('refetches when the period changes', async () => {
@@ -238,7 +240,7 @@ describe('RouterDashboardTab — what the optimizers removed', () => {
     }));
     renderTab();
     await waitFor(() => expect(screen.getByText('What the optimizers removed')).toBeInTheDocument());
-    expect(screen.getByText('Conversation Context Reduction')).toBeInTheDocument();
+    expect(screen.getByText('Conversation context reduction')).toBeInTheDocument();
     expect(screen.getByText('4,200')).toBeInTheDocument();
     expect(screen.getByText('Caveman')).toBeInTheDocument();
     expect(screen.getByText('3')).toBeInTheDocument();
@@ -251,11 +253,11 @@ describe('RouterDashboardTab — what the compactor did', () => {
     localStorage.clear();
   });
 
-  it('shows the empty state when the key is absent (older service) or zero', async () => {
+  it('is hidden when the key is absent (older service) and the compactor is off', async () => {
     mockGetUsage.mockResolvedValue(makeStats());
     renderTab();
-    await waitFor(() => expect(screen.getByText('What the compactor did')).toBeInTheDocument());
-    expect(screen.getByText('The compactor has not shrunk any request in this period.')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText('Where the traffic went')).toBeInTheDocument());
+    expect(screen.queryByText('What the compactor did')).toBeNull();
   });
 
   it('shows calls, tokens saved and summary cost', async () => {
@@ -277,5 +279,159 @@ describe('RouterDashboardTab — without report:read', () => {
     await waitFor(() => expect(screen.queryByText(/permission/i)).not.toBeNull());
     expect(mockGetUsage).not.toHaveBeenCalled();
     mockCan.mockImplementation(() => true);
+  });
+});
+
+// ── Empty states (ROUT-863) ──────────────────────────────────────────────────
+
+const noCalls = (extra: Record<string, unknown> = {}) => makeStats({
+  summary: { ...makeStats().summary, totalCalls: 0, successCalls: 0, errorCalls: 0 }, byModel: {}, ...extra,
+});
+const href = (name: string) => screen.getByRole('link', { name }).getAttribute('href');
+
+describe('RouterDashboardTab — router never used', () => {
+  beforeEach(() => { vi.clearAllMocks(); localStorage.clear(); mockCan.mockImplementation(() => true); mockGetUsage.mockResolvedValue(noCalls()); });
+
+  it('explains what the page shows and sends to Routing when the router has no models', async () => {
+    renderTab();
+    expect(await screen.findByText('This router has not received any requests yet')).toBeInTheDocument();
+    expect(screen.getByText(/costs and saves/)).toBeInTheDocument();
+    expect(screen.getByText(/needs models to send requests to/)).toBeInTheDocument();
+    expect(href('Configure routing')).toBe('/dashboard/routers/proj-1/routing');
+    // no zero cards, no tables, no period picker: nothing to look at yet
+    expect(document.querySelector('.stat-card')).toBeNull();
+    expect(document.querySelector('table')).toBeNull();
+    expect(screen.queryByTestId('date-range-picker')).toBeNull();
+  });
+
+  it('an orchestrator without candidates goes to the Orchestrator tab', async () => {
+    renderTab({ id: 'proj-1', name: 'Test', kind: 'orchestrator', models: [], candidates: [] });
+    await screen.findByText('This router has not received any requests yet');
+    expect(href('Configure the orchestrator')).toBe('/dashboard/routers/proj-1/orchestrator');
+  });
+
+  it('a passthrough without models still needs routing; without a token it needs a token', async () => {
+    renderTab({ id: 'proj-1', name: 'Test', kind: 'passthrough', models: [] });
+    await screen.findByText('This router has not received any requests yet');
+    expect(href('Configure routing')).toBe('/dashboard/routers/proj-1/routing');
+  });
+
+  it('asks for a token when the targets are there but the router has none', async () => {
+    renderTab({ id: 'proj-1', name: 'Test', models: [{ modelId: 'm' }], tokens: [] });
+    expect(await screen.findByText(/create a token that clients use/)).toBeInTheDocument();
+    expect(href('Create a token')).toBe('/dashboard/routers/proj-1/token');
+  });
+
+  it('a ready router offers the test request and the Connect tab', async () => {
+    renderTab({ id: 'proj-1', name: 'Test', models: [{ modelId: 'm' }], tokens: [{ id: 't' }] });
+    await screen.findByText('This router has not received any requests yet');
+    expect(href('Send a test request')).toBe('/dashboard/test?router=proj-1');
+    expect(href('Connect a client')).toBe('/dashboard/routers/proj-1/connect');
+  });
+
+  it('does not report unknown tokens as missing', async () => {
+    renderTab({ id: 'proj-1', name: 'Test', models: [{ modelId: 'm' }] });
+    await screen.findByText('This router has not received any requests yet');
+    expect(screen.queryByRole('link', { name: 'Create a token' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Send a test request' })).toBeInTheDocument();
+  });
+
+  it('offers no button for a step the user cannot do, and says so', async () => {
+    mockCan.mockImplementation((p: string) => p !== 'router:write' && p !== 'token:write');
+    renderTab();
+    await screen.findByText('This router has not received any requests yet');
+    expect(screen.queryByRole('link', { name: 'Configure routing' })).toBeNull();
+    expect(screen.getByText(/do not have the permission for this step/)).toBeInTheDocument();
+  });
+
+  it('on "all time" there is no second read', async () => {
+    renderTab();
+    await screen.findByText('This router has not received any requests yet');
+    expect(mockGetUsage).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('RouterDashboardTab — empty period', () => {
+  beforeEach(() => { vi.clearAllMocks(); localStorage.clear(); mockCan.mockImplementation(() => true); });
+  // Start on a period with data (the picker is hidden on a router that never had any), then move to an empty one.
+  const goEmpty = async (history: (...a: unknown[]) => Promise<unknown>) => {
+    mockGetUsage.mockResolvedValue(makeStats());
+    renderTab();
+    await screen.findByText('780 ms');
+    mockGetUsage.mockImplementation(history);
+    fireEvent.change(screen.getByTestId('date-range-picker'), { target: { value: 'Last 7 days' } });
+  };
+
+  it('with history: names the last request date and offers all time and Usage', async () => {
+    await goEmpty((...a) => Promise.resolve(a[0] === 'all'
+      ? makeStats({ records: [{ timestamp: '2026-03-14T10:00:00Z' }] }) : noCalls()));
+    expect(await screen.findByText('No requests in this period')).toBeInTheDocument();
+    expect(screen.getByText(/the latest on .*2026/)).toBeInTheDocument();
+    expect(href('Open usage')).toBe('/dashboard/usage');
+    const allCall = mockGetUsage.mock.calls.find(c => c[0] === 'all')!;
+    expect(allCall.slice(1, 6)).toEqual(['proj-1', undefined, undefined, 1, 1]);
+    mockGetUsage.mockResolvedValue(makeStats());
+    fireEvent.click(screen.getByRole('button', { name: 'Show all time' }));
+    expect(await screen.findByText('780 ms')).toBeInTheDocument();
+  });
+
+  it('without any history the router counts as never used', async () => {
+    await goEmpty((...a) => Promise.resolve(a[0] === 'all' ? noCalls() : noCalls()));
+    expect(await screen.findByText('This router has not received any requests yet')).toBeInTheDocument();
+  });
+
+  it('a failed history read still offers all time, without a date or a claim about history', async () => {
+    await goEmpty((...a) => a[0] === 'all' ? Promise.reject(new Error('boom')) : Promise.resolve(noCalls()));
+    expect(await screen.findByText('Try a wider period to see earlier requests.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Show all time' })).toBeInTheDocument();
+  });
+});
+
+describe('RouterDashboardTab — partial and passthrough data', () => {
+  beforeEach(() => { vi.clearAllMocks(); localStorage.clear(); mockCan.mockImplementation(() => true); mockGetUsage.mockResolvedValue(makeStats()); });
+
+  it('hides the compactor when it is off and has no data; shows a short line when on but idle', async () => {
+    renderTab();
+    await screen.findByText('780 ms');
+    expect(screen.queryByText('What the compactor did')).toBeNull();
+  });
+
+  it('compactor on and idle: one compact line, no table', async () => {
+    renderTab({ ...baseRouter, compactor: { enabled: true, mode: 'if-needed', policies: [] } });
+    expect(await screen.findByText('The compactor has not shrunk any request in this period.')).toBeInTheDocument();
+    expect(document.querySelector('.empty-state')).toBeNull();
+  });
+
+  it('never shows the compactor on an orchestrator', async () => {
+    mockGetUsage.mockResolvedValue(makeStats({ savings: { ...makeStats().savings, compactor: { calls: 3, tokensSaved: 5, summaryCostUsd: 0 } } }));
+    renderTab({ ...baseRouter, kind: 'orchestrator' });
+    await screen.findByText('780 ms');
+    expect(screen.queryByText('What the compactor did')).toBeNull();
+  });
+
+  it('no targets with data: compact line with a link to Routing, only with router:write', async () => {
+    mockGetUsage.mockResolvedValue(makeStats({ savings: { ...makeStats().savings, baselines: [] } }));
+    renderTab();
+    await screen.findByText('780 ms');
+    expect(href('Configure routing')).toBe('/dashboard/routers/proj-1/routing');
+  });
+
+  it('no call reached a model: a sentence instead of an empty table', async () => {
+    mockGetUsage.mockResolvedValue(makeStats({ byModel: {} }));
+    renderTab();
+    expect(await screen.findByText(/No call reached a model/)).toBeInTheDocument();
+  });
+
+  it('passthrough with data: cost is "not measured", no savings, one-model or compactor, cost column dashes', async () => {
+    renderTab({ ...baseRouter, kind: 'passthrough' });
+    await screen.findByText('780 ms');
+    expect(screen.getByText('Not measured')).toBeInTheDocument();
+    expect(screen.getByText(/forwards the response without reading its tokens/)).toBeInTheDocument();
+    expect(screen.queryByText('Savings')).toBeNull();
+    expect(screen.queryByText('If everything had gone to one model')).toBeNull();
+    expect(screen.queryByText('What the compactor did')).toBeNull();
+    expect(screen.queryByText('Input')).toBeNull();
+    expect(screen.queryByText('$0.0020')).toBeNull();
+    expect(screen.getByText('Reliability')).toBeInTheDocument();
   });
 });

@@ -24,6 +24,16 @@ describe('compactor.apply (context check)', () => {
     expect(compactorApply.after).toEqual(['budget.upstream', 'openai:inject', 'anthropic:inject'])
   })
 
+  it('switched off (enabled:false): acts as a router without a compactor, the context check stays on', async () => {
+    // Saved with contextCheck:false and mode always: while off none of it runs (ROUT-926).
+    const off = { enabled: false, contextCheck: false, mode: 'always', policies: [{ id: 'clear-tool-results', enabled: true }] }
+    const ctx = ctxFor({ window: 500, compactor: off })
+    await compactorApply.run(ctx)
+    expect(ctx.compactor).toBeUndefined()
+    expect(ctx.skipAttempt).toBe('exceeds-context-window')
+    expect(details(ctx).details).toMatchObject({ outcome: 'skipped', reason: 'exceeds-context-window' })
+  })
+
   it('fits: window larger than the estimate', async () => {
     const ctx = ctxFor({ window: 8000 })
     const before = JSON.stringify(ctx.request)
@@ -56,14 +66,14 @@ describe('compactor.apply (context check)', () => {
   })
 
   it('disabled: contextCheck=false never skips', async () => {
-    const ctx = ctxFor({ window: 500, compactor: { contextCheck: false, mode: 'never', policies: [] } })
+    const ctx = ctxFor({ window: 500, compactor: { enabled: true, contextCheck: false, mode: 'never', policies: [] } })
     await compactorApply.run(ctx)
     expect(ctx.skipAttempt).toBeUndefined()
     expect(details(ctx).details).toMatchObject({ outcome: 'disabled' })
   })
 
   it('honours targetPercent in the reported target', async () => {
-    const ctx = ctxFor({ window: 8000, compactor: { mode: 'never', targetPercent: 50, policies: [] } })
+    const ctx = ctxFor({ window: 8000, compactor: { enabled: true, mode: 'never', targetPercent: 50, policies: [] } })
     await compactorApply.run(ctx)
     expect(details(ctx).details.target).toBe(4000)
   })

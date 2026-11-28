@@ -10,9 +10,9 @@
  *   re-serializing them would silently drop every comment the user wrote, so
  *   this CLI refuses to touch them rather than damaging a file it cannot
  *   round-trip.
- * - `claude-desktop`: it has no base URL override at all, its only Routerly
- *   surface is MCP, which is wired with an MCP token (`routerly token
- *   create`) rather than a router token.
+ * - `claude-desktop`: its gateway (Cowork 3P) is set in the app's UI, and its
+ *   MCP side is a config file the user edits with an MCP token (`routerly
+ *   token create`).
  *
  * They still get an integration so that `routerly clients list`/`inspect`
  * cover the whole registry and `configure` answers with the manual steps

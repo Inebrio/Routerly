@@ -31,6 +31,13 @@ export interface TraceEvent {
   correlationId?: string
 }
 
+/** Who sent the request: the fields the usage log shows for a call, known at ingress. */
+export interface TraceCaller {
+  tokenId?: string
+  endUserId?: string
+  sessionId?: string
+}
+
 const MAX_AGE_MS = 5 * 60 * 1_000
 
 interface TraceRecord {
@@ -38,6 +45,8 @@ interface TraceRecord {
   ts: number
   correlationId?: string
   routerId?: string
+  /** Caller of the request, for the in-flight view only (the finished record has its own copy). */
+  caller?: TraceCaller
   /** Content captured only for a live viewer (Playground): never written to the durable copy. */
   liveOnly?: boolean
   /** Set at finalize: nothing more will be appended, so readers can snapshot. */
@@ -54,7 +63,7 @@ function cleanup(): void {
 }
 
 /** Start a trace. Nothing is recorded for an id that was never opened. */
-export function openTrace(traceId: string, meta?: { correlationId?: string; routerId?: string; liveOnly?: boolean }): void {
+export function openTrace(traceId: string, meta?: { correlationId?: string; routerId?: string; liveOnly?: boolean; caller?: TraceCaller }): void {
   cleanup()
   store.set(traceId, {
     entries: [],
@@ -62,6 +71,7 @@ export function openTrace(traceId: string, meta?: { correlationId?: string; rout
     ...(meta?.correlationId ? { correlationId: meta.correlationId } : {}),
     ...(meta?.routerId ? { routerId: meta.routerId } : {}),
     ...(meta?.liveOnly ? { liveOnly: true } : {}),
+    ...(meta?.caller && Object.keys(meta.caller).length > 0 ? { caller: meta.caller } : {}),
   })
 }
 
@@ -116,4 +126,22 @@ export function resetTraceStore(): void {
 /** The router a trace belongs to, if known (used to scope trace reads to the caller's routers). */
 export function getTraceRouterId(traceId: string): string | undefined {
   return store.get(traceId)?.routerId
+}
+
+/**
+ * Traces still running (request taken in, finalize not reached yet). Backs the
+ * "pending" rows of the log: the buffer is the one place that knows a request is in
+ * flight, and MAX_AGE_MS (cleanup) is the backstop that keeps a lost trace from
+ * showing as pending for ever.
+ */
+export interface OpenTrace { traceId: string; routerId?: string; startedAt: number; entries: TraceEntry[]; caller?: TraceCaller }
+
+export function listOpenTraces(): OpenTrace[] {
+  cleanup()
+  const out: OpenTrace[] = []
+  for (const [traceId, rec] of store) {
+    if (rec.closed) continue
+    out.push({ traceId, ...(rec.routerId ? { routerId: rec.routerId } : {}), ...(rec.caller ? { caller: rec.caller } : {}), startedAt: rec.ts, entries: rec.entries })
+  }
+  return out
 }

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import type { ChatCompletionRequest, ModelConfig } from '@routerly/shared';
-import { normalizeRequest, normalizeForModel, sanitizeSchema } from './normalize.js';
+import { normalizeRequest, normalizeForModel, sanitizeSchema, upstreamModelName } from './normalize.js';
 import { getProviderDescriptor } from '../descriptor.js';
 import { getProviderAdapter } from '../registry.js';
 
@@ -23,7 +23,7 @@ describe('sanitizeSchema', () => {
 });
 
 describe('normalizeRequest — every registered provider follows its profile', () => {
-  const ids = ['openai', 'openai-oauth', 'anthropic', 'anthropic-oauth', 'gemini', 'ollama', 'deepseek', 'groq', 'together', 'perplexity', 'xai', 'mistral', 'cohere', 'fireworks', 'cerebras', 'azure-openai', 'bedrock', 'vertex', 'custom'];
+  const ids = ['openai', 'openai-oauth', 'anthropic', 'anthropic-oauth', 'gemini', 'ollama', 'deepseek', 'groq', 'together', 'perplexity', 'xai', 'mistral', 'cohere', 'fireworks', 'cerebras', 'zerogpu', 'deepinfra', 'azure-openai', 'bedrock', 'vertex', 'custom'];
   for (const id of ids) {
     it(`${id}: tool schema keywords`, () => {
       const drop = getProviderDescriptor(id)?.compat?.schemaDropKeywords ?? [];
@@ -197,3 +197,12 @@ describe('Anthropic lane continuation (ROUT-704)', () => {
     expect(out).not.toHaveProperty('thinking');
   });
 });
+
+describe('upstreamModelName', () => {
+  const m = (o: object) => ({ id: 'v/name', provider: 'custom', ...o }) as ModelConfig
+  it('prefers upstreamModelId, else strips the vendor prefix, else the id', () => {
+    expect(upstreamModelName(m({ upstreamModelId: 'real' }))).toBe('real')
+    expect(upstreamModelName(m({}))).toBe('name')
+    expect(upstreamModelName(m({ id: 'plain' }))).toBe('plain')
+  })
+})

@@ -193,13 +193,13 @@ export interface OptimizerMeta {
 export const OPTIMIZER_CATALOG: Record<OptimizerId, OptimizerMeta> = {
   'session-dedup': {
     id: 'session-dedup',
-    label: 'Session Dedup',
+    label: 'Session dedup',
     klass: 'lossless',
     description: 'Drops exact-duplicate repeated messages within a conversation, keeping the first and last of any run.',
   },
   ccr: {
     id: 'ccr',
-    label: 'Conversation Context Reduction',
+    label: 'Conversation context reduction',
     klass: 'recoverable',
     description: 'Keeps the system prefix and the most recent turns; older turns are condensed into a single compact block.',
     threshold: {
@@ -214,13 +214,13 @@ export const OPTIMIZER_CATALOG: Record<OptimizerId, OptimizerMeta> = {
   },
   rtk: {
     id: 'rtk',
-    label: 'Redundant Token Killer',
+    label: 'Redundant token killer',
     klass: 'recoverable',
     description: 'Collapses redundant whitespace and strips repeated boilerplate blocks from message text.',
   },
   headroom: {
     id: 'headroom',
-    label: 'Context Headroom',
+    label: 'Context headroom',
     klass: 'lossless',
     description: 'Drops the oldest turns until the request fits the context window of the requested model, with the reserved headroom left free. Inert when the requested model is unknown.',
     threshold: {
@@ -235,7 +235,7 @@ export const OPTIMIZER_CATALOG: Record<OptimizerId, OptimizerMeta> = {
   },
   'json-table': {
     id: 'json-table',
-    label: 'JSON Table',
+    label: 'JSON table',
     klass: 'recoverable',
     description: 'Rewrites long JSON arrays of uniform objects as a compact table. Every value is kept; only the repeated key names and punctuation go.',
     threshold: {
@@ -250,7 +250,7 @@ export const OPTIMIZER_CATALOG: Record<OptimizerId, OptimizerMeta> = {
   },
   relevance: {
     id: 'relevance',
-    label: 'Relevance Filter',
+    label: 'Relevance filter',
     klass: 'lossy',
     description: 'Drops older turns whose lexical overlap with the newest turn falls below the threshold. The newest turn is always kept.',
     threshold: {

@@ -9,8 +9,11 @@ let latest: PolicyItem[] = [];
 function Harness({ initial, context }: { initial: PolicyItem[]; context?: 'router' | 'orchestrator' }) {
   const [policies, setPolicies] = useState(initial);
   latest = policies;
-  return <RoutingPoliciesEditor policies={policies} setPolicies={setPolicies} availableModels={[]} {...(context && { kind: context })} />;
+  return <RoutingPoliciesEditor policies={policies} setPolicies={setPolicies} models={[]} modelsState="loaded" {...(context && { kind: context })} />;
 }
+
+/** Parameters live in the closed Advanced settings (L13): open them all. */
+const openAdvanced = () => screen.queryAllByRole('button', { name: 'Advanced settings', expanded: false }).forEach(b => fireEvent.click(b));
 
 const ctx = (config?: Record<string, unknown>): PolicyItem => ({ internalId: mkPolicyId(), type: 'context', enabled: true, ...(config && { config }) });
 
@@ -18,8 +21,9 @@ describe('context policy compaction fields', () => {
   it('hides ratio and score until allowCompaction is on, then stores values', () => {
     render(<Harness initial={[ctx()]} />);
     expect(screen.queryAllByRole('spinbutton')).toHaveLength(0);
-    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('switch'));
     expect(latest[0]!.config).toEqual({ allowCompaction: true });
+    openAdvanced();
     const [ratio, score] = screen.getAllByRole('spinbutton') as HTMLInputElement[];
     expect(ratio!.placeholder).toBe('2');
     expect(score!.placeholder).toBe('0.8');
@@ -33,12 +37,13 @@ describe('context policy compaction fields', () => {
     fireEvent.change(screen.getAllByRole('spinbutton')[0]!, { target: { value: '' } });
     expect(latest[0]!.config).toEqual({ allowCompaction: true });
     expect('feasibilityRatio' in latest[0]!.config!).toBe(false);
-    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('switch'));
     expect(latest[0]!.config).toBeUndefined();
   });
 
   it('shows an inline error for an invalid ratio and score', () => {
     render(<Harness initial={[ctx({ allowCompaction: true })]} />);
+    openAdvanced();
     const [ratio, score] = screen.getAllByRole('spinbutton');
     fireEvent.change(ratio!, { target: { value: '1' } });
     expect(screen.getByRole('alert')).toBeInTheDocument();
@@ -65,4 +70,163 @@ describe('contextPolicyError', () => {
     expect(contextPolicyError({ feasibilityRatio: NaN })).toBeDefined();
     expect(contextPolicyError({ compactScore: -0.1 })).toBeDefined();
   });
+});
+
+describe('budget-remaining near-limit penalty (ROUT-683)', () => {
+  it('stores nearLimit and penalty as policy config (scores only)', () => {
+    render(<Harness initial={[{ internalId: mkPolicyId(), type: 'budget-remaining', enabled: true }]} />);
+    openAdvanced();
+    const [near, penalty] = screen.getAllByRole('spinbutton') as HTMLInputElement[];
+    fireEvent.change(near!, { target: { value: '0.8' } });
+    fireEvent.change(penalty!, { target: { value: '0.5' } });
+    expect(latest[0]!.config).toMatchObject({ nearLimit: 0.8, penalty: 0.5 });
+  });
+});
+
+describe('quota-reserve reserve percentage (ROUT-573)', () => {
+  it('stores an integer 0-100, clamps, and omits the value when emptied (default 20 shown as placeholder)', () => {
+    render(<Harness initial={[{ internalId: mkPolicyId(), type: 'quota-reserve', enabled: true }]} />);
+    // L13: the threshold is a parameter, kept in the closed Advanced settings.
+    expect(screen.queryByRole('spinbutton')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /advanced settings/i }));
+    const input = screen.getByRole('spinbutton') as HTMLInputElement;
+    expect(input.placeholder).toBe('20');
+    fireEvent.change(input, { target: { value: '35.4' } });
+    expect(latest[0]!.config).toEqual({ reservePercent: 35 });
+    fireEvent.change(input, { target: { value: '250' } });
+    expect(latest[0]!.config).toEqual({ reservePercent: 100 });
+    fireEvent.change(input, { target: { value: '' } });
+    expect(latest[0]!.config!.reservePercent).toBeUndefined();
+  });
+
+  it('opens the Advanced settings by itself when a custom reserve is saved', () => {
+    render(<Harness initial={[{ internalId: mkPolicyId(), type: 'quota-reserve', enabled: true, config: { reservePercent: 30 } }]} />);
+    expect((screen.getByRole('spinbutton') as HTMLInputElement).value).toBe('30');
+  });
+});
+describe('window-pacing config (ROUT-572)', () => {
+  const wp = (config?: Record<string, unknown>): PolicyItem => ({ internalId: mkPolicyId(), type: 'window-pacing', enabled: true, ...(config && { config }) });
+
+  it('shows no parameter until Advanced settings is opened (closed by default)', () => {
+    render(<Harness initial={[wp()]} />);
+    expect(screen.getByTestId('window-pacing-advanced-0')).toBeInTheDocument();
+    expect(screen.queryAllByRole('spinbutton')).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: /advanced/i }));
+    expect(screen.getAllByRole('spinbutton')).toHaveLength(4);
+  });
+
+  it('labels every parameter with FormField, one per row, like the other policies (L13, ROUT-879)', () => {
+    render(<Harness initial={[wp()]} />);
+    fireEvent.click(screen.getByRole('button', { name: /advanced/i }));
+    const stack = screen.getByTestId('window-pacing-params-0');
+    expect(stack.className).toBe('stack');
+    for (const name of ['Steepness', /Reset near below/, 'Boost when reset is near', /Ignore the start/]) {
+      expect(stack.contains(screen.getByRole('spinbutton', { name }))).toBe(true);
+    }
+    expect(screen.getByRole('button', { name: 'Windows considered' })).toBeInTheDocument();
+  });
+
+  it('stores the numeric parameters; placeholders are the defaults; an emptied field drops the key', () => {
+    render(<Harness initial={[wp()]} />);
+    fireEvent.click(screen.getByRole('button', { name: /advanced/i }));
+    const [gain, near, boost, min] = screen.getAllByRole('spinbutton') as HTMLInputElement[];
+    expect([gain!.placeholder, near!.placeholder, boost!.placeholder, min!.placeholder]).toEqual(['1', '0.2', '1.5', '0.05']);
+    fireEvent.change(gain!, { target: { value: '0.5' } });
+    fireEvent.change(boost!, { target: { value: '2' } });
+    fireEvent.change(min!, { target: { value: '0.1' } });
+    expect(latest[0]!.config).toEqual({ gain: 0.5, nearResetBoost: 2, minElapsed: 0.1 });
+    fireEvent.change(gain!, { target: { value: '' } });
+    expect(JSON.parse(JSON.stringify(latest[0]!.config))).toEqual({ nearResetBoost: 2, minElapsed: 0.1 });
+  });
+
+  it('opens by itself with a custom value, and shows the inline error of an invalid one; Save is blocked', () => {
+    render(<Harness initial={[wp({ gain: 20, gian: 1 })]} />);
+    expect(screen.getAllByRole('spinbutton')).toHaveLength(4);
+    const alerts = screen.getAllByRole('alert').map(a => a.textContent);
+    expect(alerts.length).toBe(2);
+    expect(policiesConfigError(latest)).toBe('common.routingPolicies.windowPacing.errors.invalid');
+    fireEvent.change(screen.getAllByRole('spinbutton')[0]!, { target: { value: '2' } });
+    expect(screen.getAllByRole('alert')).toHaveLength(1);                         // the typo key stays
+  });
+
+  it('a valid config does not block Save; a disabled policy is not checked', () => {
+    expect(policiesConfigError([{ type: 'window-pacing', enabled: true, config: { gain: 2, kinds: ['session'] } }])).toBeUndefined();
+    expect(policiesConfigError([{ type: 'window-pacing', enabled: false, config: { gain: -1 } }])).toBeUndefined();
+  });
+});
+
+describe('a policy type the editor has no form for (ROUT-894)', () => {
+  it('keeps a decision policy set by CLI as it is while another one is edited', () => {
+    const config = { mode: 'models', model: 'typesafe/jev-latest', minConfidence: 0.4 };
+    const decision: PolicyItem = { internalId: mkPolicyId(), type: 'decision', enabled: true, config };
+    render(<Harness initial={[decision, ctx()]} />);
+    fireEvent.click(screen.getByRole('switch'));
+    expect(latest[0]).toEqual(decision);
+  });
+  it('keeps the intents of a decision policy in mode intents while another one is edited (ROUT-895)', () => {
+    const config = { mode: 'intents', model: 'typesafe/jev-latest', intents: { 'customer support': { examples: ['refund'], candidate_models: ['openai/gpt-4o'] } } };
+    const decision: PolicyItem = { internalId: mkPolicyId(), type: 'decision', enabled: true, config };
+    render(<Harness initial={[decision, ctx()]} />);
+    fireEvent.click(screen.getByRole('switch'));
+    expect(latest[0]).toEqual(decision);
+  });
+});
+
+describe('AI routing policy defaults never start with a non routable model (ROUT-898)', () => {
+  const models = [{ id: 'off', provider: 'p', enabled: false }, { id: 'on', provider: 'p' }, { id: 'off2', provider: 'p', enabled: false }] as never;
+  function Add({ ids }: { ids: string[] }) {
+    const [policies, setPolicies] = useState<PolicyItem[]>([]);
+    latest = policies;
+    return <RoutingPoliciesEditor policies={policies} setPolicies={setPolicies} models={models} modelsState="loaded" llmDefaults={{ routingModelId: ids[0]!, fallbackModelIds: ids.slice(1) }} />;
+  }
+  const addLlm = () => {
+    fireEvent.click(screen.getByRole('combobox'));
+    fireEvent.click(screen.getByRole('option', { name: /ai routing|llm/i }));
+  };
+  it('keeps only the routable defaults', () => {
+    render(<Add ids={['off', 'on']} />);
+    addLlm();
+    expect(latest[0]!.config).toMatchObject({ routingModelId: 'on', fallbackModelIds: [] });
+  });
+  it('no routable default: one empty row', () => {
+    render(<Add ids={['off', 'off2']} />);
+    addLlm();
+    expect(latest[0]!.config).toMatchObject({ routingModelId: '', fallbackModelIds: [] });
+    expect(screen.getByTestId('llm-fallback').querySelectorAll('[role="combobox"]')).toHaveLength(1);
+  });
+});
+
+describe('model-preference required (ROUT-904)', () => {
+  const pref = (config?: Record<string, unknown>): PolicyItem => ({ internalId: mkPolicyId(), type: 'model-preference', enabled: true, ...(config && { config }) });
+  const select = () => screen.getByRole('combobox', { name: 'When the client picks a model' });
+  const pick = (label: RegExp) => { fireEvent.click(select()); fireEvent.click(screen.getByRole('option', { name: label })); };
+
+  it('prefers by default and keeps the bonus in Advanced settings', () => {
+    render(<Harness initial={[pref()]} />);
+    expect(select().textContent).toContain('Prefer');
+    expect(screen.queryByRole('spinbutton')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Advanced settings' }));
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Bonus (0–1)' }), { target: { value: '0.8' } });
+    expect(latest[0]!.config).toEqual({ bonus: 0.8 });
+  });
+
+  it('stores required, hides the bonus, and reads it back', () => {
+    render(<Harness initial={[pref({ bonus: 0.8 })]} />);
+    pick(/only/i);
+    expect(latest[0]!.config).toEqual({ bonus: 0.8, required: true });
+    expect(screen.queryByRole('button', { name: 'Advanced settings' })).toBeNull();
+    pick(/prefer/i);
+    expect(latest[0]!.config!.required).toBeUndefined();
+  });
+});
+
+describe('chat and embedding selectors do not mix (ROUT-899)', () => {
+  const models = [{ id: 'chat', provider: 'p' }, { id: 'emb', provider: 'p', capabilities: { embedding: true } }] as never;
+  const offered = (type: 'llm' | 'semantic-intent', testId: string) => {
+    render(<RoutingPoliciesEditor policies={[{ internalId: mkPolicyId(), type, enabled: true, config: {} }]} setPolicies={() => {}} models={models} modelsState="loaded" />);
+    fireEvent.click(screen.getByTestId(testId).querySelector('[role="combobox"]')!);
+    return screen.getAllByRole('option').map(o => o.textContent);
+  };
+  it('the llm policy offers no embedding model', () => { expect(offered('llm', 'llm-fallback')).toEqual(['chatp']); });
+  it('the semantic-intent policy offers embedding models only', () => { expect(offered('semantic-intent', 'sem-fallback')).toEqual(['embp']); });
 });

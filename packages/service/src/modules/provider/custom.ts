@@ -8,26 +8,11 @@ import type {
   MessagesResponse,
 } from '@routerly/shared';
 import type { ProviderAdapter } from './types.js';
-import { forwardableResponseHeaders, developerAsSystem, type CallOptions } from './passthrough.js';
+import { forwardableResponseHeaders, developerAsSystem, upstreamError, type CallOptions } from './passthrough.js';
 import { anthropicToOpenAIMessages, openAIToAnthropicResponse } from './messages-compat.js';
 import { normalizeForModel } from './compat/normalize.js';
 import { getCompatProfile } from './descriptor.js';
 import { captureResponse } from './compat/reasoning-replay.js';
-
-/**
- * Error carrying the SDK-style `status`/`headers`/`error` shape so the resilience
- * classifier sees the real HTTP status and retry-after instead of a generic fault.
- */
-async function upstreamError(response: Response, provider: string): Promise<Error> {
-  const text = await response.text().catch(() => '');
-  let body: unknown;
-  try { body = JSON.parse(text); } catch { /* non-JSON body */ }
-  return Object.assign(new Error(`${provider} returned ${response.status}: ${text}`), {
-    status: response.status,
-    headers: Object.fromEntries(response.headers),
-    ...(body !== undefined ? { error: body } : {}),
-  });
-}
 
 /**
  * Generic adapter for any provider that exposes an OpenAI-compatible API.
@@ -100,7 +85,8 @@ export class CustomAdapter implements ProviderAdapter {
         'Authorization': `Bearer ${model.apiKey ?? 'custom'}`,
       },
       body: JSON.stringify({ ...rest, messages: developerAsSystem(rest.messages), model: upstreamModel, stream: true }),
-      signal: ctl.signal,
+      // The timeout timer is cleared once headers arrive; the caller's signal keeps cancelling the body.
+      signal: opts?.signal ? AbortSignal.any([ctl.signal, opts.signal]) : ctl.signal,
     }).finally(() => clearTimeout(timer));
     opts?.onResponseHeaders?.(forwardableResponseHeaders(response.headers));
     if (!response.ok) {

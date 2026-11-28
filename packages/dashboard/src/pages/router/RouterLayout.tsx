@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams, Outlet, NavLink, useLocation } from 'react-router-dom';
-import { ArrowLeft, Settings, Route, Users, FileText, Key, Shield, Gauge, Minimize2, LayoutDashboard, Shuffle, FlaskConical } from 'lucide-react';
+import { useNavigate, useParams, Outlet, Link, useLocation } from 'react-router-dom';
+import { ArrowLeft, Settings, Route, Users, FileText, Key, Shield, Gauge, Minimize2, PenLine, LayoutDashboard, Shuffle, FlaskConical, SlidersHorizontal, Plug } from 'lucide-react';
 import { useAuth } from '../../AuthContext';
 import { getRouters, type Router, type RouterKind } from '../../api';
+import { SectionTabs } from '../../components/SectionTabs';
 import { EffectiveProfiles } from '../../components/EffectivePolicies';
 
 export function RouterLayout() {
@@ -40,13 +41,15 @@ export function RouterLayout() {
     { id: 'general', label: t('routers.layout.tabs.general'), icon: <Settings size={16} /> },
     ...(router?.kind === 'orchestrator' ? [{ id: 'orchestrator', label: t('routers.layout.tabs.orchestrator'), icon: <Shuffle size={16} /> }] : []),
     { id: 'routing', label: t('routers.layout.tabs.routing'), icon: <Route size={16} />, disabled: isNew },
+    ...(router?.kind === 'router' ? [{ id: 'call-config', label: t('routers.layout.tabs.callConfig'), icon: <SlidersHorizontal size={16} /> }] : []),
     { id: 'optimizer', label: t('routers.layout.tabs.optimizer'), icon: <Gauge size={16} />, disabled: isNew },
     ...(router?.kind === 'router' && can('optimizers:read') ? [{ id: 'compactor', label: t('routers.layout.tabs.compactor'), icon: <Minimize2 size={16} /> }] : []),
+    ...(router?.kind === 'router' && can('optimizers:read') ? [{ id: 'rewrite', label: t('routers.layout.tabs.rewrite'), icon: <PenLine size={16} /> }] : []),
     { id: 'security', label: t('routers.layout.tabs.security'), icon: <Shield size={16} />, disabled: isNew },
     { id: 'token', label: t('routers.layout.tabs.token'), icon: <Key size={16} />, disabled: isNew },
     { id: 'users', label: t('routers.layout.tabs.users'), icon: <Users size={16} />, disabled: isNew },
-    { id: 'logs', label: t('routers.layout.tabs.logs'), icon: <FileText size={16} />, disabled: isNew },
-    { id: 'test', label: t('routers.layout.tabs.test'), icon: <FlaskConical size={16} />, disabled: isNew },
+    // Connect is the last tab, at the far right (Carlo decision 25/11, ROUT-883).
+    { id: 'connect', label: t('routers.layout.tabs.connect'), icon: <Plug size={16} />, disabled: isNew },
   ];
 
   if (err && !isNew) {
@@ -68,7 +71,7 @@ export function RouterLayout() {
 
   return (
     <>
-      <div className="page-header" style={{ paddingBottom: 0 }}>
+      <div className="page-header">
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, paddingBottom: 24 }}>
           <button className="btn-icon" onClick={() => navigate('/dashboard/routers')} title={t('routers.layout.backToRoutersTitle')}>
             <ArrowLeft size={18} />
@@ -76,8 +79,8 @@ export function RouterLayout() {
           <div>
             <h1 style={{ margin: 0 }}>
               {isNew
-                ? (newKind && newKind !== 'router'
-                    ? t('routers.layout.newKind', { kind: t(`routers.general.kind.${newKind}.label`) })
+                ? (newKind === 'orchestrator' ? t('routers.list.newOrchestrator')
+                    : newKind === 'passthrough' ? t('routers.list.newPassthrough')
                     : t('routers.layout.newRouter'))
                 : router?.name || t('routers.layout.loading')}
             </h1>
@@ -88,58 +91,22 @@ export function RouterLayout() {
             )}
             {!isNew && router?.effectiveRouting && <EffectiveProfiles eff={router.effectiveRouting} className="text-secondary" />}
           </div>
+          {!isNew && (
+            <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
+              {can('report:read') && (
+                <Link className="btn btn-secondary" to={`/dashboard/usage?router=${id}`}><FileText size={16} /> {t('app.nav.usage')}</Link>
+              )}
+              <Link className="btn btn-secondary" to={`/dashboard/test?router=${id}`}><FlaskConical size={16} /> {t('app.nav.playground')}</Link>
+            </div>
+          )}
         </div>
 
-        {/* Tab Navigation */}
-        <div style={{ display: 'flex', gap: 24, borderBottom: '1px solid var(--border)' }}>
-          {tabs.map(tab => {
-            /* v8 ignore next */
-            const isActive = currentTab === tab.id || (currentTab === id && tab.id === landingTab);
-            if (tab.disabled) {
-              return (
-                <div
-                  key={tab.id}
-                  style={{
-                    padding: '0 4px 12px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 8,
-                    fontSize: '0.9rem',
-                    fontWeight: 500,
-                    color: 'var(--text-muted)',
-                    cursor: 'not-allowed',
-                    borderBottom: '2px solid transparent',
-                  }}
-                  title={t('routers.layout.saveFirstHint')}
-                >
-                  {tab.icon} {tab.label}
-                </div>
-              );
-            }
-
-            return (
-              <NavLink
-                key={tab.id}
-                to={isNew ? '#' : `/dashboard/routers/${id}/${tab.id}`}
-                style={{
-                  padding: '0 4px 12px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  fontSize: '0.9rem',
-                  fontWeight: 500,
-                  color: isActive ? 'var(--primary)' : 'var(--text-secondary)',
-                  borderBottom: isActive ? '2px solid var(--primary)' : '2px solid transparent',
-                  textDecoration: 'none',
-                  transition: 'all 0.2s',
-                  marginBottom: -1, // overlap the border
-                }}
-              >
-                {tab.icon} {tab.label}
-              </NavLink>
-            );
-          })}
-        </div>
+        <SectionTabs label={t('app.nav.routers')} tabs={tabs.map(tab => ({
+          to: isNew ? '#' : `/dashboard/routers/${id}/${tab.id}`, label: tab.label, icon: tab.icon,
+          disabled: tab.disabled, hint: t('routers.layout.saveFirstHint'),
+          /* v8 ignore next */
+          active: currentTab === tab.id || (currentTab === id && tab.id === landingTab),
+        }))} />
       </div>
 
       <div className="page-body" style={{ paddingTop: 32 }}>

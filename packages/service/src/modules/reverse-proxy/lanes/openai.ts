@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto'
+import { redactErrorInPlace } from '../../../lib/redact-secrets.js'
 import type { FastifyRequest, FastifyReply } from 'fastify'
 import type { ChatCompletionRequest, ChatCompletionResponse, StreamChunk } from '@routerly/shared'
 import type { Processor } from '../../../core/index.js'
 import type { ProxyContext } from '../context.js'
 import { getProxyPipeline } from '../run.js'
-import { runCandidateLoop, laneFallbackOptions, takeAttemptFailure } from '../candidate-loop.js'
+import { runCandidateLoop, laneFallbackOptions, takeAttemptFailure, describeAttemptFailure } from '../candidate-loop.js'
 import { forwardToRouter } from '../../routing/orchestrate.js'
 import { listEffectiveModels } from '../../provider/list-effective.js'
 import { llmChat, llmStream, BudgetExceededError, upstreamResponseFromError } from '../execute.js'
@@ -12,7 +13,7 @@ import type { LLMCallContext } from '../execute.js'
 import { resolveAttemptCallConfig } from '../../routing/call-config.js'
 import { emitEvent } from '../../notifications/emitter.js'
 import { forwardableRequestHeaders } from '../../provider/passthrough.js'
-import { UPSTREAM_PASSTHROUGH_STATUS, upstreamErrorBody, retryAfterHeaders } from '../../../lib/protocol-errors.js'
+import { UPSTREAM_PASSTHROUGH_STATUS, upstreamErrorBody, upstreamErrorBodyFor, upstreamErrorText, retryAfterHeaders } from '../../../lib/protocol-errors.js'
 import { rememberUpstreamError, forgetUpstreamError } from '../last-upstream-error.js'
 import { createModerationFallback } from '../moderation-fallback.js'
 import { traceEgress } from '../helpers.js'
@@ -125,6 +126,7 @@ export const openaiUpstream: Processor<ProxyContext> = {
       ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
       ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
       forwardHeaders: forwardableRequestHeaders(ctx.req?.headers ?? {}),
+      clientGone: () => ctx.reply.raw.destroyed,
       onUpstreamHeaders: (h) => { upstreamHeaders = h },
       ...(callSettings ? { callSettings } : {}),
     }
@@ -145,7 +147,7 @@ export const openaiUpstream: Processor<ProxyContext> = {
           })
           ctx.result = { kind: 'json', body: await chunksToChatResponse(chunks, model.id) }
         } catch (err) {
-          log.warn({ err, modelId: model.id }, 'openai-oauth call failed, trying next candidate')
+          log.warn({ err: redactErrorInPlace(err, [model.apiKey]), modelId: model.id }, 'openai-oauth call failed, trying next candidate')
           ctx.attemptError = err
           const attemptResponse = upstreamResponseFromError(err)
           if (attemptResponse !== undefined) ctx.attemptResponse = attemptResponse
@@ -159,6 +161,7 @@ export const openaiUpstream: Processor<ProxyContext> = {
         const chunks = streamOpenAIOAuthChunks(body as Record<string, unknown>, model, log, {
           traceId: ctx.traceId,
           routerId: router.id,
+          clientGone: () => ctx.reply.raw.destroyed,
           ...(router.pii ? { pii: router.pii } : {}),
           ...(ctx.token ? { tokenId: ctx.token.id } : {}),
           ...(ctx.emit ? { emit: ctx.emit } : {}),
@@ -167,7 +170,7 @@ export const openaiUpstream: Processor<ProxyContext> = {
         })
         ctx.result = { kind: 'stream', body: await primeStream(chunks) }
       } catch (err) {
-        log.warn({ err, modelId: model.id }, 'openai-oauth call failed, trying next candidate')
+        log.warn({ err: redactErrorInPlace(err, [model.apiKey]), modelId: model.id }, 'openai-oauth call failed, trying next candidate')
         ctx.attemptError = err
         const attemptResponse = upstreamResponseFromError(err)
         if (attemptResponse !== undefined) ctx.attemptResponse = attemptResponse
@@ -181,7 +184,7 @@ export const openaiUpstream: Processor<ProxyContext> = {
         ctx.result = { kind: 'stream', body: streamResult.chunks, ...(upstreamHeaders ? { headers: upstreamHeaders } : {}) }
       } catch (err: unknown) {
         if (!(err instanceof BudgetExceededError)) {
-          log.warn({ err, modelId: model.id }, 'Stream failed before first chunk, trying next candidate')
+          log.warn({ err: redactErrorInPlace(err, [model.apiKey]), modelId: model.id }, 'Stream failed before first chunk, trying next candidate')
           // Task 7: stash for the routing.execute attempt loop to classify + record at the
           // connection-level resilience key (never for BudgetExceededError, a local skip).
           ctx.attemptError = err
@@ -207,7 +210,7 @@ export const openaiUpstream: Processor<ProxyContext> = {
       ctx.result = { kind: 'json', body: response, ...(upstreamHeaders ? { headers: upstreamHeaders } : {}) }
     } catch (err: unknown) {
       if (!(err instanceof BudgetExceededError)) {
-        log.warn({ err, modelId: model.id }, 'Model failed, trying next candidate')
+        log.warn({ err: redactErrorInPlace(err, [model.apiKey]), modelId: model.id }, 'Model failed, trying next candidate')
         ctx.attemptError = err
         const attemptResponse = upstreamResponseFromError(err)
         if (attemptResponse !== undefined) ctx.attemptResponse = attemptResponse
@@ -244,6 +247,7 @@ export const openaiAttempt: Processor<ProxyContext> = {
     // Last deterministic upstream 4xx (bad request, invalid key, forbidden): when no candidate succeeds it is
     // returned as-is (status + body) instead of a generic 503, like a direct provider call.
     let clientError: { status: number; body: unknown; headers?: Record<string, string> } | undefined
+    let lastFailure: string | undefined
     const moderation = createModerationFallback(ctx, 'openai')
 
     await runCandidateLoop(ctx.candidates ?? [], async (candidate) => {
@@ -276,11 +280,12 @@ export const openaiAttempt: Processor<ProxyContext> = {
       const ar = ctx.attemptResponse
       if (ar && ar.status !== undefined && UPSTREAM_PASSTHROUGH_STATUS.includes(ar.status)) {
         const headers = ar.status === 429 ? retryAfterHeaders(ar.headers) : undefined
-        clientError = { status: ar.status, body: upstreamErrorBody('openai', ar.status, ar.body), ...(headers ? { headers } : {}) }
+        clientError = { status: ar.status, body: upstreamErrorBodyFor('openai', model, ar.status, ar.body), ...(headers ? { headers } : {}) }
         rememberUpstreamError(router.id, ar.status, ar.body, headers)
-      }
+      } else if (ar && ar.status !== undefined) lastFailure = upstreamErrorText(ar.status, ar.body)
       if (moderation.onFailure(model)) return true
       if (model.id === primaryModelId) primaryFailed = true
+      if (ar?.status === undefined) lastFailure = describeAttemptFailure(ctx) ?? lastFailure // con stato HTTP resta il testo del provider (ROUT-662)
       return takeAttemptFailure(ctx)
     }, () => {
       // All candidates exhausted.
@@ -294,7 +299,7 @@ export const openaiAttempt: Processor<ProxyContext> = {
       } else if (clientError) {
         ctx.result = { kind: 'block', status: clientError.status, body: clientError.body, ...(clientError.headers ? { headers: clientError.headers } : {}) }
       } else {
-        ctx.result = { kind: 'block', status: 503, body: { error: { message: 'All candidate models failed or are budget-exhausted.', type: 'server_error' } } }
+        ctx.result = { kind: 'block', status: 503, body: { error: { message: `All candidate models failed or are budget-exhausted.${lastFailure ? ` Last failure: ${lastFailure}.` : ''}`, type: 'server_error' } } }
       }
     }, laneFallbackOptions(ctx))
   },
@@ -376,6 +381,7 @@ export const openaiEgress: Processor<ProxyContext> = {
           result.body as AsyncIterable<StreamChunk>, ctx.traceId, ctx.request.model ?? '', ctx.original as ResponsesRequest,
         )
         for await (const line of events) {
+          if (reply.raw.destroyed) break // client gone: stop reading, upstream is aborted (ROUT-809)
           reply.raw.write(line)
           frames++
           bytes += line.length
@@ -392,6 +398,7 @@ export const openaiEgress: Processor<ProxyContext> = {
 
     try {
       for await (const chunk of result.body as AsyncIterable<unknown>) {
+        if (reply.raw.destroyed) break // client gone: stop reading, upstream is aborted (ROUT-809)
         const line = `data: ${JSON.stringify(chunk)}\n\n`
         reply.raw.write(line)
         frames++

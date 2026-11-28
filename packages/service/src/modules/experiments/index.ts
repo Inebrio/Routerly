@@ -22,7 +22,7 @@ export { judgeExperimentCall } from './judge.js';
  * able to turn the whole capability off.
  */
 export const experimentsModule = defineModule({
-  manifest: { id: 'experiments', version: '0.6.0', dependsOn: { config: '^0.6.0', 'reverse-proxy': '^0.6.0' } },
+  manifest: { id: 'experiments', version: '0.6.1', dependsOn: { config: '^0.6.1', 'reverse-proxy': '^0.6.1' } },
   register({ container }) {
     // finalize: the response has already left through egress, so scoring it here
     // costs the client nothing. judgeExperimentCall returns immediately unless an

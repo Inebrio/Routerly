@@ -16,7 +16,7 @@ import * as fsp           from 'node:fs/promises';
 import * as path          from 'node:path';
 import * as os            from 'node:os';
 import * as http          from 'node:http';
-import { argValue, isTestRun, isRouterlyInstall, listSourceFiles, SKIP_DIRS, staleFiles, uninstallPaths, MANIFEST, SANDBOX_MARKER, sandboxProblem, targetProblem } from './install-lib.mjs';
+import { readSettings, cliWrapper, argValue, isTestRun, isRouterlyInstall, listSourceFiles, SKIP_DIRS, staleFiles, uninstallPaths, installedDirs, MANIFEST, SANDBOX_MARKER, sandboxProblem, targetProblem } from './install-lib.mjs';
 
 const exec = promisify(execCb);
 
@@ -176,15 +176,13 @@ const _candidateSettingsPaths = [
 ];
 // Pick the first path that actually exists; fall back to the user-scope path
 // so that isExistingInstall is false on a fresh machine.
-const existingSettingsPath =
-  _candidateSettingsPaths.find(p => fs.existsSync(p)) ?? _candidateSettingsPaths[0];
-const isExistingInstall = fs.existsSync(existingSettingsPath);
-
-// Read existing config to reuse in update/reinstall flows
-let existingSettings = {};
-if (isExistingInstall) {
-  try { existingSettings = JSON.parse(fs.readFileSync(existingSettingsPath, 'utf-8')); } catch { /* ignore */ }
-}
+// A file that exists but cannot be read (root 0600 seen by non-root) must NOT look
+// like "no install" nor like empty settings: both would drop the dashboard on update.
+const _probed = _candidateSettingsPaths.map(p => ({ p, ...readSettings(p) }));
+const _found = _probed.find(r => r.problem || r.settings) ;
+const existingSettingsPath = _found?.p ?? _candidateSettingsPaths[0];
+const isExistingInstall = !!_found;
+const existingSettings = _found?.settings ?? {};
 
 // Read existing CLI remote URL config
 const existingCliConfigPath = path.join(cliHome, 'config', 'cli.json');
@@ -464,6 +462,8 @@ if (isExistingInstall && YES) {
 }
 
 // For update mode we skip the config wizard and reuse existing settings
+// Unreadable/corrupt settings: stop before touching files or services (uninstall is exempt).
+if (_found?.problem) die(_found.problem);
 const isUpdate = installMode === 'update';
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -852,7 +852,8 @@ if (!fs.existsSync(settingsPath)) {
     dashboardEnabled: installDashboard,
     logLevel: 'info',
     publicUrl,
-    channel: INSTALL_PINNED ? 'custom' : INSTALL_CHANNEL,
+    // pinned installs: 'custom' is not a valid channel (update check 404); follow 'latest' after the pinned install
+    channel: INSTALL_PINNED ? 'latest' : INSTALL_CHANNEL,
   };
   await writeFileP(settingsPath, JSON.stringify(settings, null, 2), needsSudo, 0o600);
   success('settings.json written');
@@ -909,7 +910,7 @@ if (installCli) {
     // User scope: hardcode the current user's cliHome.
     const cliHomeExpr = scope === 'system' ? '%USERPROFILE%\\.routerly' : cliHome;
     const binPath = path.join(BIN_DIR, 'routerly.cmd');
-    const wrapper = `@echo off\nset ROUTERLY_HOME=${cliHomeExpr}\nnode "${cliEntry}" %*\n`;
+    const wrapper = cliWrapper(true, cliHomeExpr, cliEntry);
     await fsp.writeFile(binPath, wrapper);
     success(`CLI wrapper installed at ${c.dim(binPath)}`);
   } else {
@@ -918,7 +919,7 @@ if (installCli) {
     // User scope: hardcode the current user's cliHome.
     const cliHomeExpr = scope === 'system' ? '$HOME/.routerly' : cliHome;
     const binPath = path.join(BIN_DIR, 'routerly');
-    const wrapper = `#!/bin/sh\nexport ROUTERLY_HOME="${cliHomeExpr}"\nexec node "${cliEntry}" "$@"\n`;
+    const wrapper = cliWrapper(false, cliHomeExpr, cliEntry);
     await writeFileP(binPath, wrapper, needsSudo, 0o755);
     success(`CLI wrapper installed at ${c.dim(binPath)}`);
 
@@ -1144,21 +1145,18 @@ async function runCmd(cmd, cwd) {
   }
 }
 
-/** Remove what the installer put in dir (manifest files, node_modules, dist), then dir if it is left empty. */
+/** Remove what the installer put in dir (manifest files, node_modules, dist), then the folders it created if left empty. Foreign folders, even empty, stay. */
 async function removeInstalled(dir, useSudo) {
-  for (const f of uninstallPaths(dir, listSourceFiles(SOURCE_DIR))) {
+  const paths = uninstallPaths(dir, listSourceFiles(SOURCE_DIR));
+  for (const f of paths) {
     const p = path.join(dir, f);
     // The installer hands APP_DIR to the current user; sudo only if that fails.
     await fsp.rm(p, { recursive: true, force: true }).catch(() => removeDir(p, useSudo));
   }
-  await removeEmptyDirs(dir, useSudo);
-}
-
-async function removeEmptyDirs(dir, useSudo) {
-  for (const e of await fsp.readdir(dir, { withFileTypes: true })) {
-    if (e.isDirectory()) await removeEmptyDirs(path.join(dir, e.name), useSudo);
+  for (const d of [...installedDirs(paths).map(d => path.join(dir, d)), dir]) {
+    const empty = await fsp.readdir(d).then(e => e.length === 0, () => false);
+    if (empty) await removeDir(d, useSudo);
   }
-  if ((await fsp.readdir(dir)).length === 0) await removeDir(dir, useSudo);
 }
 
 /** Recursively copy a directory, optionally using sudo for system paths. */

@@ -1,7 +1,6 @@
-import { COMPACTOR_CATALOG, type CompactorConfig } from '@routerly/shared'
+import type { CompactorConfig } from '@routerly/shared'
 
 export const DEFAULT_TARGET_PERCENT = 80
-export const DEFAULT_CLASSES = ['lossless', 'recoverable']
 
 export interface CompactorPreview {
   decision: 'fits' | 'would-compact' | 'would-skip' | 'unchecked' | 'disabled'
@@ -24,9 +23,8 @@ export function previewCompactorDecision(
   isLastCandidate: boolean,
 ): CompactorPreview {
   const mode = cfg?.mode ?? 'never'
-  const allowed = cfg?.allowedClasses ?? DEFAULT_CLASSES
   const possible =
-    mode !== 'never' && !!cfg?.policies.some((p) => p.enabled && allowed.includes(COMPACTOR_CATALOG[p.id].klass))
+    mode !== 'never' && !!cfg?.policies.some((p) => p.enabled)
 
   if (!window) return { decision: 'unchecked', fits: true, wouldCompact: false, estimatedTokens }
   const target = Math.floor((window * (cfg?.targetPercent ?? DEFAULT_TARGET_PERCENT)) / 100)

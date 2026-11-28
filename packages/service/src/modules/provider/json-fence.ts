@@ -41,3 +41,28 @@ export class JsonFenceStripper {
     return out;
   }
 }
+
+export const JSON_MODE_INSTRUCTION = 'Respond with a single valid JSON object and nothing else: no markdown, no code fences, no commentary.';
+
+type ResponseFormat = { type?: string; json_schema?: { schema?: unknown } } | undefined;
+
+/** Copy of a JSON schema with `additionalProperties: false` on every object (Anthropic structured outputs require it). */
+export function closeObjects(schema: unknown): unknown {
+  if (Array.isArray(schema)) return schema.map(closeObjects);
+  if (!schema || typeof schema !== 'object') return schema;
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(schema)) out[k] = closeObjects(v);
+  if (out['type'] === 'object' && out['additionalProperties'] === undefined) out['additionalProperties'] = false;
+  return out;
+}
+
+/** True when the request asks for JSON output (json_object or json_schema). */
+export const wantsJson = (rf: ResponseFormat): boolean => rf?.type === 'json_object' || rf?.type === 'json_schema';
+
+/** System instruction for providers without a native schema output: json_schema embeds the schema. */
+export function jsonInstruction(rf: ResponseFormat): string {
+  const schema = rf?.type === 'json_schema' ? rf.json_schema?.schema : undefined;
+  return schema === undefined
+    ? JSON_MODE_INSTRUCTION
+    : `${JSON_MODE_INSTRUCTION} The JSON must conform to this JSON Schema: ${JSON.stringify(schema)}`;
+}

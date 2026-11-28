@@ -28,6 +28,7 @@ function openaiAgent(n: number): Message[] {
 }
 
 const cfg = (c: Partial<CompactorConfig> & Pick<CompactorConfig, 'mode'>): CompactorConfig => ({
+  enabled: true,
   policies: [{ id: 'clear-tool-results', enabled: true }],
   ...c,
 })
@@ -59,7 +60,7 @@ afterEach(() => vi.restoreAllMocks())
 
 describe('compactor.apply modes', () => {
   it('never: no rewrite, the context check still applies', async () => {
-    const ctx = mk({ window: 8000, compactor: cfg({ mode: 'never' }) })
+    const ctx = mk({ window: 8000, compactor: cfg({ enabled: true, mode: 'never' }) })
     const before = JSON.stringify(ctx.request)
     await compactorApply.run(ctx)
     expect(JSON.stringify(ctx.request)).toBe(before)
@@ -69,12 +70,12 @@ describe('compactor.apply modes', () => {
   })
 
   it('if-needed: compacts only when the estimate is over the window', async () => {
-    const over = mk({ window: 8000, compactor: cfg({ mode: 'if-needed' }) })
+    const over = mk({ window: 8000, compactor: cfg({ enabled: true, mode: 'if-needed' }) })
     await compactorApply.run(over)
     expect(check(over)).toMatchObject({ outcome: 'compacted', tokensBefore: 10002 })
     expect(estimateInputTokens(over.request)).toBeLessThanOrEqual(6400)
 
-    const under = mk({ window: 12000, compactor: cfg({ mode: 'if-needed' }) }) // 10002 tokens: above the 80% target, below the window
+    const under = mk({ window: 12000, compactor: cfg({ enabled: true, mode: 'if-needed' }) }) // 10002 tokens: above the 80% target, below the window
     await compactorApply.run(under)
     expect(check(under)).toMatchObject({ outcome: 'fits' })
     expect(stepIds(under)).toEqual([])
@@ -82,18 +83,18 @@ describe('compactor.apply modes', () => {
   })
 
   it('over-threshold: compacts as soon as the estimate passes the target', async () => {
-    const ctx = mk({ window: 12000, compactor: cfg({ mode: 'over-threshold' }) })
+    const ctx = mk({ window: 12000, compactor: cfg({ enabled: true, mode: 'over-threshold' }) })
     await compactorApply.run(ctx)
     expect(check(ctx)).toMatchObject({ outcome: 'compacted' })
     expect(stubbed(ctx)).toBe(7)
-    const high = mk({ window: 20000, compactor: cfg({ mode: 'over-threshold', targetPercent: 80 }) }) // 10002 < 16000
+    const high = mk({ window: 20000, compactor: cfg({ enabled: true, mode: 'over-threshold', targetPercent: 80 }) }) // 10002 < 16000
     await compactorApply.run(high)
     expect(stepIds(high)).toEqual([])
     expect(check(high)).toMatchObject({ outcome: 'fits' })
   })
 
   it('over-threshold honours targetPercent', async () => {
-    const ctx = mk({ window: 20000, compactor: cfg({ mode: 'over-threshold', targetPercent: 50 }) })
+    const ctx = mk({ window: 20000, compactor: cfg({ enabled: true, mode: 'over-threshold', targetPercent: 50 }) })
     await compactorApply.run(ctx)
     expect(check(ctx)).toMatchObject({ outcome: 'compacted', target: 10000 })
   })
@@ -102,7 +103,7 @@ describe('compactor.apply modes', () => {
     const ctx = mk({
       messages: openaiAgent(5),
       window: 100000,
-      compactor: cfg({ mode: 'always', allowedClasses: ['lossless', 'recoverable', 'lossy'], policies: [{ id: 'clear-tool-results', enabled: true }, { id: 'condense', enabled: true }, { id: 'truncate-oldest', enabled: true }] }),
+      compactor: cfg({ enabled: true, mode: 'always', policies: [{ id: 'clear-tool-results', enabled: true }, { id: 'condense', enabled: true }, { id: 'truncate-oldest', enabled: true }] }),
     })
     await compactorApply.run(ctx)
     expect(stepIds(ctx)).toEqual(['clear-tool-results:applied', 'condense:noop', 'truncate-oldest:noop'])
@@ -110,14 +111,14 @@ describe('compactor.apply modes', () => {
   })
 
   it('always without a context window still runs the window-independent steps', async () => {
-    const ctx = mk({ compactor: cfg({ mode: 'always', policies: [{ id: 'clear-tool-results', enabled: true }] }) })
+    const ctx = mk({ compactor: cfg({ enabled: true, mode: 'always', policies: [{ id: 'clear-tool-results', enabled: true }] }) })
     await compactorApply.run(ctx)
     expect(check(ctx)).toMatchObject({ outcome: 'compacted' })
     expect(ctx.skipAttempt).toBeUndefined()
   })
 
   it('does nothing when the mode is on but every policy is disabled', async () => {
-    const ctx = mk({ window: 8000, compactor: cfg({ mode: 'if-needed', policies: [{ id: 'clear-tool-results', enabled: false }] }) })
+    const ctx = mk({ window: 8000, compactor: cfg({ enabled: true, mode: 'if-needed', policies: [{ id: 'clear-tool-results', enabled: false }] }) })
     await compactorApply.run(ctx)
     expect(check(ctx)).toMatchObject({ outcome: 'skipped' })
     expect(ctx.compactor).toBeUndefined()
@@ -132,48 +133,39 @@ describe('compactor.apply policies', () => {
   ]
 
   it('runs steps in list order and stops at the first that gets under the target', async () => {
-    const ctx = mk({ window: 8000, compactor: cfg({ mode: 'if-needed', policies: all, allowedClasses: ['lossless', 'recoverable', 'lossy'] }) })
+    const ctx = mk({ window: 8000, compactor: cfg({ enabled: true, mode: 'if-needed', policies: all }) })
     await compactorApply.run(ctx)
     expect(stepIds(ctx)).toEqual(['clear-tool-results:applied'])
     expect(ctx.compactor!.steps).toHaveLength(1)
   })
 
   it('follows the configured order, not the catalog order', async () => {
-    const ctx = mk({ window: 8000, compactor: cfg({ mode: 'if-needed', allowedClasses: ['lossless', 'recoverable', 'lossy'], policies: [{ id: 'truncate-oldest', enabled: true }, { id: 'clear-tool-results', enabled: true }] }) })
+    const ctx = mk({ window: 8000, compactor: cfg({ enabled: true, mode: 'if-needed', policies: [{ id: 'truncate-oldest', enabled: true }, { id: 'clear-tool-results', enabled: true }] }) })
     await compactorApply.run(ctx)
     expect(stepIds(ctx)).toEqual(['truncate-oldest:applied'])
   })
 
   it('passes to the next step when one is not enough', async () => {
-    const ctx = mk({ window: 8000, compactor: cfg({ mode: 'if-needed', allowedClasses: ['lossless', 'recoverable', 'lossy'], policies: [{ id: 'clear-tool-results', enabled: true, keep: 9 }, { id: 'truncate-oldest', enabled: true }] }) })
+    const ctx = mk({ window: 8000, compactor: cfg({ enabled: true, mode: 'if-needed', policies: [{ id: 'clear-tool-results', enabled: true, keep: 9 }, { id: 'truncate-oldest', enabled: true }] }) })
     await compactorApply.run(ctx)
     expect(stepIds(ctx)).toEqual(['clear-tool-results:applied', 'truncate-oldest:applied'])
     expect(check(ctx).outcome).toBe('compacted')
   })
 
-  it('class gate: lossy policies are skipped-class by default, in the trace and the stat', async () => {
-    const ctx = mk({ window: 8000, compactor: cfg({ mode: 'if-needed', policies: [{ id: 'truncate-oldest', enabled: true }, { id: 'llm-summary', enabled: true }] }) })
+  it('no class gate: a lossy policy that is on runs (ROUT-866)', async () => {
+    const ctx = mk({ window: 8000, compactor: cfg({ enabled: true, mode: 'if-needed', policies: [{ id: 'truncate-oldest', enabled: true }] }) })
     await compactorApply.run(ctx)
-    expect(stepIds(ctx)).toEqual(['truncate-oldest:skipped-class', 'llm-summary:skipped-class'])
-    expect(ctx.compactor!.steps.map((s) => s.outcome)).toEqual(['skipped-class', 'skipped-class'])
-    expect(stubbed(ctx)).toBe(0)
-    expect(msgs(ctx)).toHaveLength(21)
-  })
-
-  it('class gate: allowedClasses without recoverable skips clear-tool-results and condense', async () => {
-    const ctx = mk({ window: 8000, compactor: cfg({ mode: 'if-needed', allowedClasses: ['lossless'], policies: all }) })
-    await compactorApply.run(ctx)
-    expect(stepIds(ctx)).toEqual(['clear-tool-results:skipped-class', 'condense:skipped-class', 'truncate-oldest:skipped-class'])
+    expect(stepIds(ctx)).toEqual(['truncate-oldest:applied'])
   })
 
   it('llm-summary without a summary model fails open (the detailed cases live in llm-summary.test.ts)', async () => {
-    const ctx = mk({ window: 8000, compactor: cfg({ mode: 'if-needed', allowedClasses: ['lossy'], policies: [{ id: 'llm-summary', enabled: true }] }) })
+    const ctx = mk({ window: 8000, compactor: cfg({ enabled: true, mode: 'if-needed', policies: [{ id: 'llm-summary', enabled: true }] }) })
     await compactorApply.run(ctx)
     expect(entries(ctx, 'compactor:step')[0]).toMatchObject({ id: 'llm-summary', outcome: 'failed', reason: 'summary-model-not-configured' })
   })
 
   it('a disabled step is traced as skipped and never counted in the stat', async () => {
-    const ctx = mk({ window: 8000, compactor: cfg({ mode: 'if-needed', policies: [{ id: 'condense', enabled: false }, { id: 'clear-tool-results', enabled: true }] }) })
+    const ctx = mk({ window: 8000, compactor: cfg({ enabled: true, mode: 'if-needed', policies: [{ id: 'condense', enabled: false }, { id: 'clear-tool-results', enabled: true }] }) })
     await compactorApply.run(ctx)
     expect(entries(ctx, 'compactor:step')[0]).toMatchObject({ id: 'condense', outcome: 'skipped', reason: 'disabled' })
     expect(ctx.compactor!.steps.map((s) => s.id)).toEqual(['clear-tool-results'])
@@ -181,7 +173,7 @@ describe('compactor.apply policies', () => {
 
   it('fail open: a throwing policy is reported failed, the request is untouched and the next step runs', async () => {
     vi.spyOn(POLICIES, 'condense').mockImplementation(() => { throw new Error('boom') })
-    const ctx = mk({ window: 8000, compactor: cfg({ mode: 'if-needed', policies: [{ id: 'condense', enabled: true }, { id: 'clear-tool-results', enabled: true }] }) })
+    const ctx = mk({ window: 8000, compactor: cfg({ enabled: true, mode: 'if-needed', policies: [{ id: 'condense', enabled: true }, { id: 'clear-tool-results', enabled: true }] }) })
     // POLICIES is looked up per call, so the spy on the map entry is what runs
     POLICIES.condense = () => { throw new Error('boom') }
     await compactorApply.run(ctx)
@@ -190,7 +182,7 @@ describe('compactor.apply policies', () => {
   })
 
   it('a policy that does not shrink the request is dropped (no-gain)', async () => {
-    const ctx = mk({ window: 8000, compactor: cfg({ mode: 'if-needed', policies: [{ id: 'condense', enabled: true }] }) })
+    const ctx = mk({ window: 8000, compactor: cfg({ enabled: true, mode: 'if-needed', policies: [{ id: 'condense', enabled: true }] }) })
     POLICIES.condense = ({ messages }) => [...messages, { role: 'user', content: 'more' }]
     const before = msgs(ctx).length
     await compactorApply.run(ctx)
@@ -202,7 +194,7 @@ describe('compactor.apply policies', () => {
 describe('compactor.apply outcomes', () => {
   it('target-missed: within the window but over the target', async () => {
     // 3 results kept (3000 tokens) + the rest stubbed ~ 3100 > target 2500, <= window 4000
-    const ctx = mk({ window: 4000, compactor: cfg({ mode: 'if-needed', targetPercent: 62 }) })
+    const ctx = mk({ window: 4000, compactor: cfg({ enabled: true, mode: 'if-needed', targetPercent: 62 }) })
     await compactorApply.run(ctx)
     expect(check(ctx)).toMatchObject({ outcome: 'target-missed', target: 2480 })
     expect(ctx.skipAttempt).toBeUndefined()
@@ -210,14 +202,14 @@ describe('compactor.apply outcomes', () => {
   })
 
   it('over the window with a later candidate: skipped, the stat is kept for the trace', async () => {
-    const ctx = mk({ window: 2000, compactor: cfg({ mode: 'if-needed' }) })
+    const ctx = mk({ window: 2000, compactor: cfg({ enabled: true, mode: 'if-needed' }) })
     await compactorApply.run(ctx)
     expect(check(ctx)).toMatchObject({ outcome: 'skipped', reason: 'exceeds-context-window' })
     expect(ctx.skipAttempt).toBe('exceeds-context-window')
   })
 
   it('over the window on the last candidate: the compacted request is sent, outcome unchecked/last-candidate', async () => {
-    const ctx = mk({ window: 2000, last: true, compactor: cfg({ mode: 'if-needed' }) })
+    const ctx = mk({ window: 2000, last: true, compactor: cfg({ enabled: true, mode: 'if-needed' }) })
     await compactorApply.run(ctx)
     expect(check(ctx)).toMatchObject({ outcome: 'unchecked', reason: 'last-candidate' })
     expect(ctx.skipAttempt).toBeUndefined()
@@ -225,7 +217,7 @@ describe('compactor.apply outcomes', () => {
   })
 
   it('context check off + compaction on: still compacts, and sends anyway when it cannot fit', async () => {
-    const ctx = mk({ window: 2000, compactor: cfg({ mode: 'if-needed', contextCheck: false }) })
+    const ctx = mk({ window: 2000, compactor: cfg({ enabled: true, mode: 'if-needed', contextCheck: false }) })
     await compactorApply.run(ctx)
     expect(stubbed(ctx)).toBe(7)
     expect(check(ctx)).toMatchObject({ outcome: 'target-missed', reason: 'over-window' })
@@ -233,17 +225,17 @@ describe('compactor.apply outcomes', () => {
   })
 
   it('records the stat on ctx.compactor and only when the compactor acted', async () => {
-    const ctx = mk({ window: 8000, compactor: cfg({ mode: 'if-needed' }) })
+    const ctx = mk({ window: 8000, compactor: cfg({ enabled: true, mode: 'if-needed' }) })
     await compactorApply.run(ctx)
     expect(ctx.compactor).toMatchObject({ modelId: 'a', contextWindow: 8000, target: 6400, tokensBefore: 10002, outcome: 'compacted', steps: [{ id: 'clear-tool-results', outcome: 'applied', tokensBefore: 10002 }] })
     expect(ctx.compactor!.tokensAfter).toBe(estimateInputTokens(ctx.request))
-    const fits = mk({ window: 80000, compactor: cfg({ mode: 'if-needed' }) })
+    const fits = mk({ window: 80000, compactor: cfg({ enabled: true, mode: 'if-needed' }) })
     await compactorApply.run(fits)
     expect(fits.compactor).toBeUndefined()
   })
 
   it('check payload carries tokensBefore/tokensAfter when compaction ran, and not otherwise', async () => {
-    const ctx = mk({ window: 8000, compactor: cfg({ mode: 'if-needed' }) })
+    const ctx = mk({ window: 8000, compactor: cfg({ enabled: true, mode: 'if-needed' }) })
     await compactorApply.run(ctx)
     expect(check(ctx)).toMatchObject({ tokensBefore: 10002, tokensAfter: estimateInputTokens(ctx.request) })
     const fits = mk({ window: 80000 })
@@ -253,7 +245,7 @@ describe('compactor.apply outcomes', () => {
 
   it('does not run on an orchestrator-level or passthrough router', async () => {
     for (const kind of ['orchestrator', 'passthrough']) {
-      const ctx = mk({ window: 8000, compactor: cfg({ mode: 'always' }) })
+      const ctx = mk({ window: 8000, compactor: cfg({ enabled: true, mode: 'always' }) })
       ;(ctx.router as { kind: string }).kind = kind
       await compactorApply.run(ctx)
       expect(ctx.emit).not.toHaveBeenCalled()
@@ -266,7 +258,7 @@ describe('compactor.apply snapshot / restore across attempts', () => {
   async function twoAttempts(shape: 'openai' | 'anthropic' | 'responses') {
     const messages = shape === 'anthropic' ? anthropicAgent(10) : openaiAgent(10)
     const pristine = structuredClone(messages)
-    const ctx = mk({ messages, window: 2000, responses: shape === 'responses', compactor: cfg({ mode: 'if-needed', allowedClasses: ['lossless', 'recoverable', 'lossy'], policies: [{ id: 'clear-tool-results', enabled: true }, { id: 'truncate-oldest', enabled: true }] }) })
+    const ctx = mk({ messages, window: 2000, responses: shape === 'responses', compactor: cfg({ enabled: true, mode: 'if-needed', policies: [{ id: 'clear-tool-results', enabled: true }, { id: 'truncate-oldest', enabled: true }] }) })
     const original = estimateInputTokens(ctx.request)
     await compactorApply.run(ctx) // attempt 1: small window, compacted, still skipped or compacted
     const afterFirst = estimateInputTokens(ctx.request)
@@ -296,7 +288,7 @@ describe('compactor.apply snapshot / restore across attempts', () => {
   })
 
   it('responses lane: only the chat view is rewritten, the decoded Responses body is left alone', async () => {
-    const ctx = mk({ window: 8000, responses: true, compactor: cfg({ mode: 'if-needed' }) })
+    const ctx = mk({ window: 8000, responses: true, compactor: cfg({ enabled: true, mode: 'if-needed' }) })
     const original = JSON.stringify(ctx.original)
     await compactorApply.run(ctx)
     expect(stubbed(ctx)).toBe(7)
@@ -313,14 +305,14 @@ describe('compactor.apply snapshot / restore across attempts', () => {
   })
 
   it('takes no snapshot when nothing was rewritten', async () => {
-    const ctx = mk({ window: 80000, compactor: cfg({ mode: 'if-needed' }) })
+    const ctx = mk({ window: 80000, compactor: cfg({ enabled: true, mode: 'if-needed' }) })
     await compactorApply.run(ctx)
     expect(ctx.compactorSnapshot).toBeUndefined()
   })
 })
 
 describe('compactor.apply Anthropic thinking', () => {
-  const thinkingCfg = cfg({ mode: 'if-needed' })
+  const thinkingCfg = cfg({ enabled: true, mode: 'if-needed' })
   const thinkingBlocks = (ctx: ProxyContext) => msgs(ctx).flatMap((m) => (Array.isArray(m.content) ? (m.content as { type?: string }[]) : [])).filter((b) => b.type === 'thinking' || b.type === 'redacted_thinking').length
 
   for (const provider of ['anthropic', 'anthropic-oauth']) {

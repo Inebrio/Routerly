@@ -19,6 +19,7 @@ const req = (content: string, extra: Partial<ChatCompletionRequest> = {}): ChatC
 
 const ALL: CallConfig = {
   enabled: true,
+  policies: [{ type: 'tokens', enabled: true }],
   tiers: {
     low: { effort: 'low', maxOutputTokens: 256, verbosity: 'low' },
     medium: { effort: 'medium', maxOutputTokens: 1024, verbosity: 'medium' },
@@ -54,6 +55,19 @@ describe('pickCallConfig', () => {
   it('source is router for the custom profile, profile otherwise', () => {
     expect(pickCallConfig(p('custom', ALL))?.source).toBe('router');
     expect(pickCallConfig(p('u1', ALL))?.source).toBe('profile');
+  });
+  it('enabled without a policy on (ROUT-306) or disabled: none applies', () => {
+    expect(pickCallConfig(p('custom', (({ policies: _p, ...rest }) => rest)(ALL)))).toBeUndefined();
+    expect(pickCallConfig(p('custom', { ...ALL, policies: [{ type: 'tokens', enabled: false }] }))).toBeUndefined();
+    expect(pickCallConfig(p('custom', { ...ALL, enabled: false }))).toBeUndefined();
+  });
+  it('schema: enabled needs the policies key (400 path policies); [] and a disabled config without it are valid', () => {
+    const { policies: _p, ...noPol } = ALL;
+    const bad = callConfigSchema.safeParse(noPol);
+    expect(bad.success).toBe(false);
+    expect(bad.success ? [] : bad.error.issues.map(i => i.path.join('.'))).toEqual(['policies']);
+    expect(callConfigSchema.safeParse({ ...noPol, policies: [] }).success).toBe(true);
+    expect(callConfigSchema.safeParse({ ...noPol, enabled: false }).success).toBe(true);
   });
 });
 
@@ -270,5 +284,36 @@ describe('callConfigTraceDetails', () => {
     expect(perModel.map((p) => p.model)).toEqual(['openai/gpt-5', 'chatgpt-web/x']);
     expect(perModel[0]!.applied).toEqual({ maxOutputTokens: 256, verbosity: 'low' });
     expect(perModel[1]!.applied).toEqual({});
+  });
+});
+
+describe('output thresholds and values mode on the wire (ROUT-841 v3)', () => {
+  const OUT: CallConfig = { ...ALL, thresholds: { mediumFromOutputTokens: 4000, highFromOutputTokens: 16000 } };
+  it('a client asking for 20000 output tokens is high with output thresholds', () => {
+    const d = decideCallTier(req('hi', { max_tokens: 20000 }), OUT, 'router');
+    expect(d.tier).toBe('high');
+    expect(d.signals.requestedOutputTokens).toBe(20000);
+    expect(d.thresholds).toMatchObject({ mediumFromOutputTokens: 4000, highFromOutputTokens: 16000 });
+  });
+  it('max_completion_tokens is read too; without output thresholds only the input counts', () => {
+    expect(decideCallTier(req('hi', { max_completion_tokens: 5000 } as never), OUT, 'router').tier).toBe('medium');
+    expect(decideCallTier(req('hi', { max_tokens: 20000 }), ALL, 'router').tier).toBe('low');
+  });
+  it('schema: output thresholds accepted, inverted ones rejected on the field, mode only on model policies', () => {
+    expect(callConfigSchema.safeParse(OUT).success).toBe(true);
+    const bad = callConfigSchema.safeParse({ ...ALL, thresholds: { mediumFromOutputTokens: 9000, highFromOutputTokens: 9000 } });
+    expect(bad.success).toBe(false);
+    expect(bad.error!.issues.map(i => i.path.join('.'))).toContain('thresholds.highFromOutputTokens');
+    const mode = callConfigSchema.safeParse({ ...ALL, policies: [{ type: 'tokens', enabled: true, config: { mode: 'values' } }] });
+    expect(mode.error!.issues.map(i => i.path.join('.'))).toContain('policies.0.config.mode');
+    expect(callConfigSchema.safeParse({ ...ALL, policies: [{ type: 'llm', enabled: true, config: { model: 'm', mode: 'other' } }] }).success).toBe(false);
+  });
+  it('(j) combined values still honour keep/override and per-model support', () => {
+    const d = { ...decideCallTier(req('hi'), ALL, 'router'), desired: { effort: 'high' as const, maxOutputTokens: 1675 }, valuesCombined: true as const };
+    const sent = { effort: false, verbosity: false, maxOutputTokens: true };
+    expect(resolveForModel(d, sent, model('openai', 'gpt-5'))).toEqual({ applied: { effort: 'high' }, skipped: [{ setting: 'maxOutputTokens', reason: 'client_kept' }] });
+    const over = { ...d, config: { ...ALL, clientValues: { maxOutputTokens: 'override' as const } } };
+    expect(resolveForModel(over, sent, model('openai', 'gpt-5')).applied).toEqual({ effort: 'high', maxOutputTokens: 1675 });
+    expect(resolveForModel(d, { ...sent, maxOutputTokens: false }, model('anthropic', 'claude-3-5-sonnet-20241022')).skipped).toEqual([{ setting: 'effort', reason: 'unsupported' }]);
   });
 });

@@ -23,13 +23,13 @@ export interface CompactorPolicyStep {
 }
 
 export interface CompactorConfig {
+  /** Off keeps the saved block but the router runs as if it had no compactor (ROUT-926). Required. */
+  enabled: boolean;
   /** Skip an attempt whose model cannot hold the request. Default true, also when the router has no compactor. */
   contextCheck?: boolean;
   mode: CompactorMode;
   /** Percent of the context window to aim for, 10..100. Default 80. */
   targetPercent?: number;
-  /** Policy classes allowed to run. Default `['lossless', 'recoverable']`. */
-  allowedClasses?: OptimizerClass[];
   /** Model used by `llm-summary`. Required, and must exist in the config models, only when that policy is enabled. */
   summaryModelId?: string;
   /** Ordered, no duplicate ids. List order = execution order. */
@@ -66,6 +66,11 @@ export const COMPACTOR_CATALOG: Record<CompactorPolicyId, CompactorPolicyMeta> =
   },
 };
 
+/** The compactor config when it is switched on, otherwise undefined: the one reader every runtime path uses (ROUT-926). */
+export function activeCompactor(cfg: CompactorConfig | null | undefined): CompactorConfig | undefined {
+  return cfg?.enabled === true ? cfg : undefined;
+}
+
 /** What the compactor did to one attempt. Recorded on the completion's usage record. */
 export interface CompactorCallStat {
   modelId: string;
@@ -76,7 +81,7 @@ export interface CompactorCallStat {
   outcome: 'fits' | 'compacted' | 'target-missed' | 'skipped' | 'unchecked' | 'disabled';
   steps: {
     id: CompactorPolicyId;
-    outcome: 'applied' | 'noop' | 'skipped-class' | 'failed';
+    outcome: 'applied' | 'noop' | 'skipped-class' /* stored records only, no longer produced (ROUT-866) */ | 'failed';
     tokensBefore: number;
     tokensAfter: number;
     cached?: boolean;

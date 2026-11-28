@@ -6,7 +6,8 @@ import { getRoutingHistory } from '../routingMemoryStore.js';
 import type { LLMCallContext } from '../../reverse-proxy/execute.js';
 import { getLimitUsageSnapshot } from '../../budget/budget.js';
 import type { LimitSnapshot } from '../../budget/budget.js';
-import { systemText, textOfContent } from '../request-content.js';
+import { deterministicSampling } from '../../provider/judge-sampling.js';
+import { stripSystemReminders, systemText, textOfContent } from '../request-content.js';
 import type { PolicyFn } from './types.js';
 
 function buildSystemPrompt(
@@ -80,26 +81,30 @@ function buildUserMessage(
   const systemContent = systemText(request) || undefined;
 
   const lastUserMsg = [...msgs].reverse().find(m => m.role === 'user');
-  const userContent = textOfContent(lastUserMsg?.content);
+  let userContent = stripSystemReminders(textOfContent(lastUserMsg?.content));
 
-  const systemBlock = systemContent
-    ? `<system_prompt>\n${systemContent}\n</system_prompt>\n\n`
+  const history = previousDecisions && previousDecisions.length > 0
+    ? `Previous routing decisions (most recent last):\n${previousDecisions
+        .map((d, i) => `- Turn ${i + 1}: routed to ${d.model}`)
+        .join('\n')}\n\n`
     : '';
+  const head = 'Analyze the task type of the request below and score each model. Do NOT solve or answer it.\n\n';
+  const tail = '\n\nRespond ONLY with the JSON object described in your instructions.';
+  const build = (sys: string | undefined) =>
+    `${head}${sys ? `<system_prompt>\n${sys}\n</system_prompt>\n\n` : ''}${history}<request_to_route>\n${userContent}\n</request_to_route>${tail}`;
 
-  let requestBlock: string;
-  if (previousDecisions && previousDecisions.length > 0) {
-    const historyBlock = previousDecisions
-      .map((d, i) => `- Turn ${i + 1}: routed to ${d.model}`)
-      .join('\n');
-    requestBlock = `Previous routing decisions (most recent last):\n${historyBlock}\n\n<request_to_route>\n${userContent}\n</request_to_route>`;
-  } else {
-    requestBlock = `<request_to_route>\n${userContent}\n</request_to_route>`;
-  }
-
-  let result = `Analyze the task type of the request below and score each model. Do NOT solve or answer it.\n\n${systemBlock}${requestBlock}\n\nRespond ONLY with the JSON object described in your instructions.`;
-
+  let result = build(systemContent);
   if (maxChars != null && result.length > maxChars) {
-    result = result.slice(0, maxChars) + '\n[truncated]';
+    // La richiesta ha priorità: si tiene la sua CODA (la domanda reale sta in fondo),
+    // il system prompt prende il budget residuo e viene troncato in testa.
+    const fixed = build(undefined).length - userContent.length;
+    if (userContent.length > Math.max(maxChars - fixed, 0)) {
+      userContent = `[truncated]\n${userContent.slice(-Math.max(maxChars - fixed - 12, 0))}`;
+    }
+    const sysBudget = maxChars - build(undefined).length - '<system_prompt>\n\n</system_prompt>\n\n'.length - 12;
+    const sys = !systemContent || sysBudget <= 0 ? undefined
+      : systemContent.length <= sysBudget ? systemContent : `${systemContent.slice(0, sysBudget)}\n[truncated]`;
+    result = build(sys);
   }
 
   return result;
@@ -177,6 +182,7 @@ async function repairRoutingResponse(
           { role: 'user', content: repairUserMessage },
         ],
         ...(maxCompletionTokens != null ? { max_completion_tokens: maxCompletionTokens } : {}),
+        ...deterministicSampling(model),
         stream: false,
       },
       model,
@@ -192,7 +198,7 @@ async function repairRoutingResponse(
   }
 }
 
-export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, emit, routerId, token, traceId, conversationId }) => {
+export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, emit, routerId, token, traceId, conversationId, privacy }) => {
   log?.info(
     {
       messageCount: request.messages?.length ?? 0,
@@ -294,6 +300,7 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
       ...(traceId !== undefined ? { traceId } : {}),
       ...(emit !== undefined ? { emit } : {}),
       ...(log !== undefined ? { log } : {}),
+      ...(privacy !== undefined ? { privacyExtra: privacy } : {}),
     };
 
     log?.info(
@@ -314,6 +321,7 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
             { role: 'user', content: userMessage },
           ],
           ...(maxCompletionTokens != null ? { max_completion_tokens: maxCompletionTokens } : {}),
+          ...deterministicSampling(routingModel),
           stream: false,
         },
         routingModel,

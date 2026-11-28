@@ -18,7 +18,7 @@ A router can be assigned one profile per kind, independently: routing from a
 profile, security custom, optimizer from another profile. See
 [Routers](./routers.md#routing-tab) for the assignment controls.
 
-Navigate to `/dashboard/profiles`.
+Open **Router** in the sidebar and pick the **Profiles** tab (`/dashboard/routers/profiles`). Profiles has no sidebar entry of its own; the old `/dashboard/profiles` URLs redirect here.
 
 ![Profiles list with one tab per kind and the routing tab open](../assets/screenshot-profiles.png)
 
@@ -27,7 +27,7 @@ behaviour and parameters.
 
 ---
 
-## Profiles List
+## Profiles list
 
 The page opens on three tabs, one per kind: **Routing**, **Optimizer**,
 **Security**. Each tab shows how many profiles it holds and lists only those,
@@ -68,17 +68,17 @@ hidden.
 
 ---
 
-## Creating a Profile
+## Creating a profile
 
 Each tab has its own create button, named after the kind it creates: **New
-Routing Profile**, **New Optimizer Profile**, **New Security Profile**. It
-opens `/dashboard/profiles/new?kind=<kind>`, one form per kind, headed the
+Routing profile**, **New optimizer profile**, **New security profile**. It
+opens `/dashboard/routers/profiles/new?kind=<kind>`, one form per kind, headed the
 same way. There is no kind to pick on the form: the three kinds share no
 field beyond the label.
 
 1. Enter a **Label**
 2. Fill in the configuration (see the per-kind editors below)
-3. Click **Create Profile**
+3. Click **Create profile**
 
 To create a profile of another kind, go back and use that tab's button: the
 stored configuration shape depends on the kind, so an existing profile never
@@ -88,15 +88,15 @@ changes kind.
 
 The **Clone** button on a list row opens the same form pre-filled with that
 profile's configuration and a `<label> copy` label, on the source profile's
-kind. Nothing is written until **Create Profile** is clicked, so a clone can
+kind. Nothing is written until **Create profile** is clicked, so a clone can
 be adjusted before it exists.
 
 ---
 
-## Editing a Profile
+## Editing a profile
 
-Click **Edit** on a custom profile row to open `/dashboard/profiles/<id>`.
-**Save Profile** persists the change and bumps `version` by 1; **Cancel**
+Click **Edit** on a custom profile row to open `/dashboard/routers/profiles/<id>`.
+**Save profile** persists the change and bumps `version` by 1; **Cancel**
 returns to the list without writing.
 
 Built-in profiles open in the same page read-only: the fields are visible but
@@ -115,8 +115,18 @@ not editable and no save button is shown. Clone one to customize it.
   policy's advanced `config` (when present) is edited as raw JSON; invalid
   JSON blocks saving until fixed.
 
-- **Call configuration**: the same editor as the router [Routing tab](./routers.md#call-configuration), shown for routing profiles. Routers assigned to the profile use this configuration instead of their own. An invalid value blocks saving. Built-in profiles have none.
+- **Model selectors**: policy and ranking models follow the router rules: only models that receive
+  traffic are offered, a saved one that does not is kept with a warning
+  ([which models the selectors offer](./routers.md#which-models-the-selectors-offer)).
+- **Call configuration**: the same editor as the router [Routing tab](./routers.md), shown for routing profiles. Routers assigned to the profile use this configuration instead of their own. An invalid value blocks saving. Built-in profiles have none.
 
+- **Privacy requirements**: the same editor as the router [Routing tab](./routers.md#privacy). Routers assigned to the profile merge these with their own requirements (strictest wins), so a change applies to every bound router. Built-in profiles have none.
+
+The selector and the fallback strategy are not editable from the dashboard:
+the engine defaults (`argmax` and `next-best`) apply to every profile created
+here. A profile that already carries other values keeps them when it is
+edited or cloned, and the [API](../api/management.md#profiles) still accepts
+both fields.
 - **Selector**: dropdown below the policies, with a one-line hint for the chosen
   value. `Highest score (argmax)` always picks the model with the highest score
   and is the default; `Weighted random` picks randomly, weighted by score, so
@@ -140,18 +150,20 @@ click.
 
 ### Security configuration
 
-- **Content Guardrails**: `regex`, `semantic`, `topic` and `moderation` rules,
+- **Content guardrails**: `regex`, `semantic`, `topic` and `moderation` rules,
   each with a target (`request`, `response` or `both`) and per-target actions.
-  Semantic, topic and moderation rules need a judge model, picked from the
-  models configured on this instance
-- **PII Policies**: which entities to redact and on which target
+  Semantic, topic and moderation rules need a judge model (an embedding model
+  for `semantic`), picked from the models that receive traffic; a saved one that
+  receives none stays, with a warning
+  ([which models the selectors offer](./routers.md#which-models-the-selectors-offer))
+- **PII policies**: which entities to redact and on which target
 
 Both editors are the same ones the router Security tab uses, so a profile and
 an inline router configuration are always edited identically.
 
 ---
 
-## Deleting a Profile
+## Deleting a profile
 
 Click **Delete** (trash icon) on a custom profile row. A confirmation dialog
 warns the action cannot be undone.

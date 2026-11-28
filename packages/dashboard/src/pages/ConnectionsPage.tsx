@@ -1,31 +1,50 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
-import { Plus, Trash2, Edit2, Boxes, Plug, ShieldOff, RefreshCw } from 'lucide-react';
+import { Plus, Trash2, Edit2, Plug, ShieldOff, Search, Power, PowerOff, Telescope, ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react';
 import {
-  getConnections, deleteConnection, getModels, syncConnection,
-  type Connection, type Model,
+  getConnections, deleteConnection, updateConnection, getModels, getProviderHealth, getUsage,
+  type Connection, type Model, type ProviderHealth,
 } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { ModelTable, type StatusFilter } from '../components/ModelTable';
+import { Pagination } from '../components/Pagination';
+import { TableSearch } from '../components/TableSearch';
+import { RowAction } from '../components/RowAction';
+import { useRowLink } from '../hooks/useRowLink';
+import { ProviderBadge } from '../components/ProviderBadge';
 import { useAuth } from '../AuthContext';
 import { useProviderLabels } from '../hooks/useProviderLabels';
+import { HEALTH_COLOR, modelStatus } from '../utils/models';
 
+const PAGE_SIZE = 20;
+type SortKey = 'name' | 'type' | 'models' | 'usage' | 'status';
+
+/** List of connections as the portal's standard table: the row opens the connection page (`/connections/:id`), row actions are icons with a tooltip. */
 export function ConnectionsPage() {
   const { t } = useTranslation();
+  const rowLink = useRowLink();
   const { can } = useAuth();
   const providerLabel = useProviderLabels();
   const canRead = can('connections:read');
   const canManage = can('connections:manage');
   const canReadModels = can('model:read');
-  const navigate = useNavigate();
+  const canWriteModels = can('model:write');
+  const canReadHealth = can('report:read');
 
   const [connections, setConnections] = useState<Connection[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [models, setModels] = useState<Model[]>([]);
-  const [syncing, setSyncing] = useState<string | null>(null);
-  const [notice, setNotice] = useState('');
-  const [confirmState, setConfirmState] = useState<{ message: string; onConfirm: () => void } | null>(null);
+  const [health, setHealth] = useState<Map<string, ProviderHealth>>(new Map());
+  const [search, setSearch] = useState('');
+  const [confirmDelete, setConfirmDelete] = useState<Connection | null>(null);
+  const [orphanStatus, setOrphanStatus] = useState<StatusFilter | ''>('');
+  const [confirmDisable, setConfirmDisable] = useState<Connection | null>(null);
+  const [calls, setCalls] = useState<Map<string, number>>(new Map());
+  const [sortKey, setSortKey] = useState<SortKey>('name');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
+  const [page, setPage] = useState(1);
 
   useEffect(() => { if (canRead) void load(); else setLoading(false); }, [canRead]);
 
@@ -33,10 +52,19 @@ export function ConnectionsPage() {
     setLoading(true);
     setError('');
     try {
-      const conns = await getConnections();
-      setConnections(conns);
-      // Model counts are best-effort: the list still works without them.
-      if (canReadModels) setModels(await getModels().catch(() => []));
+      setConnections(await getConnections());
+      // Models and health only enrich the list: a failure here must not hide the connections.
+      const enrichFailed = () => setError(t('connections.tree.loadFailed'));
+      if (canReadModels) getModels().then(setModels).catch(enrichFailed);
+      if (canReadModels && canReadHealth) {
+        getProviderHealth().then(({ providers }) => setHealth(new Map(providers.map(p => [p.modelId, p])))).catch(enrichFailed);
+      }
+      // Monthly calls per model (one request, no records): summed per connection below.
+      if (canReadModels && canReadHealth) {
+        getUsage('monthly', undefined, undefined, undefined, 1, 1)
+          .then(u => setCalls(new Map(Object.entries(u.byModel).map(([id, e]) => [id, e.calls]))))
+          .catch(enrichFailed);
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : t('connections.list.errors.loadFailed'));
     } finally {
@@ -44,55 +72,90 @@ export function ConnectionsPage() {
     }
   }
 
-  function handleDelete(conn: Connection) {
-    setConfirmState({
-      message: t('connections.list.deleteConfirm', { label: conn.label }),
-      onConfirm: async () => {
-        setConfirmState(null);
-        setError('');
-        try {
-          await deleteConnection(conn.id);
-          setConnections(cs => cs.filter(c => c.id !== conn.id));
-        } catch (e) {
-          setError(e instanceof Error ? e.message : t('connections.list.errors.deleteFailed'));
-        }
-      },
-    });
-  }
-
-  async function handleSync(conn: Connection) {
-    setSyncing(conn.id);
+  async function handleDelete(conn: Connection) {
+    setConfirmDelete(null);
     setError('');
-    setNotice('');
     try {
-      const sum = await syncConnection(conn.id);
-      setNotice(sum.catalogAvailable
-        ? t('connections.list.sync.done', { label: conn.label, added: sum.added.length, unavailable: sum.unavailable.length, restored: sum.restored.length, skipped: sum.skipped.length })
-        : t('connections.list.sync.catalogUnavailable', { label: conn.label }));
-      if (canReadModels) setModels(await getModels().catch(() => models));
+      await deleteConnection(conn.id);
+      setConnections(cs => cs.filter(c => c.id !== conn.id));
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('connections.list.sync.failed'));
-    } finally {
-      setSyncing(null);
+      setError(e instanceof Error ? e.message : t('connections.list.errors.deleteFailed'));
     }
   }
 
-  function modelCounts(connId: string) {
-    const own = models.filter(m => m.connectionId === connId);
-    return {
-      total: own.length,
-      fresh: own.filter(m => m.isNew).length,
-      unavailable: own.filter(m => m.unavailable).length,
-    };
+  async function handleToggle(conn: Connection) {
+    setConfirmDisable(null);
+    setError('');
+    try {
+      const updated = await updateConnection(conn.id, { enabled: !conn.enabled });
+      setConnections(cs => cs.map(c => (c.id === conn.id ? { ...c, enabled: updated.enabled } : c)));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t('connections.form.errors.updateFailed'));
+    }
+  }
+
+  const knownIds = new Set(connections.map(c => c.id));
+  const modelsOf = (connId: string) => models.filter(m => m.connectionId === connId);
+  const orphans = models.filter(m => !m.connectionId || !knownIds.has(m.connectionId));
+
+  const q = search.trim().toLowerCase();
+  const visibleConnections = q
+    ? connections.filter(c =>
+        [c.label, providerLabel(c.providerId), c.providerName, c.endpoint || c.resolvedEndpoint].some(v => v?.toLowerCase().includes(q))
+        || (canReadModels && modelsOf(c.id).some(m => m.id.toLowerCase().includes(q))))
+    : connections;
+  const visibleOrphans = q ? orphans.filter(m => m.id.toLowerCase().includes(q)) : orphans;
+
+  const callsOf = (connId: string) => modelsOf(connId).reduce((n, m) => n + (calls.get(m.id) ?? 0), 0);
+  const sortVal = (c: Connection): string | number => {
+    switch (sortKey) {
+      case 'type': return providerLabel(c.providerId).toLowerCase();
+      case 'models': return modelsOf(c.id).length;
+      case 'usage': return callsOf(c.id);
+      case 'status': return c.enabled ? 0 : 1;
+      default: return c.label.toLowerCase();
+    }
+  };
+  const sorted = [...visibleConnections].sort((a, b) => {
+    const x = sortVal(a); const y = sortVal(b);
+    return (x < y ? -1 : x > y ? 1 : 0) * (sortDir === 'asc' ? 1 : -1);
+  });
+  const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
+  const pageRows = sorted.slice((Math.min(page, totalPages) - 1) * PAGE_SIZE, Math.min(page, totalPages) * PAGE_SIZE);
+  function handleSort(k: SortKey) {
+    if (k === sortKey) setSortDir(d => (d === 'asc' ? 'desc' : 'asc')); else { setSortKey(k); setSortDir('asc'); }
+    setPage(1);
+  }
+  const sortTh = (k: SortKey, label: string, hint?: string) => (
+    <th title={hint} style={{ cursor: 'pointer', userSelect: 'none' }} tabIndex={0} aria-sort={k === sortKey ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
+      onClick={() => handleSort(k)}
+      onKeyDown={e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); handleSort(k); } }}>
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+        {label}
+        {k !== sortKey ? <ChevronsUpDown size={12} style={{ opacity: 0.4 }} /> : sortDir === 'asc' ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+      </span>
+    </th>
+  );
+
+  /** Models of a connection: total, enabled, new to enable and unavailable (health lives on the connection page). */
+  function renderCount(connId: string) {
+    const own = modelsOf(connId);
+    const enabled = own.filter(m => modelStatus(m) === 'enabled').length;
+    const fresh = own.filter(m => modelStatus(m) === 'new').length;
+    const unavailable = own.filter(m => m.unavailable).length;
+    return (
+      <span className="tree-count">
+        {t('connections.tree.modelCount', { count: own.length })}
+        {own.length > 0 && <span> · {t('connections.list.counts.enabled', { count: enabled })}</span>}
+        {fresh > 0 && <span style={{ color: 'var(--primary)' }}> · {t('connections.list.counts.newToEnable', { count: fresh })}</span>}
+        {unavailable > 0 && <span style={{ color: 'var(--danger)' }}> · {t('connections.list.counts.unavailable', { count: unavailable })}</span>}
+      </span>
+    );
   }
 
   if (!canRead) {
     return (
       <>
-        <div className="page-header">
-          <h1>{t('connections.list.title')}</h1>
-          <p>{t('connections.list.subtitle')}</p>
-        </div>
         <div className="page-body">
           <div className="empty-state"><ShieldOff size={40} /><p>{t('connections.list.noPermission')}</p></div>
         </div>
@@ -102,119 +165,111 @@ export function ConnectionsPage() {
 
   return (
     <>
-      <div className="page-header">
-        <h1>{t('connections.list.title')}</h1>
-        <p>{t('connections.list.subtitle')}</p>
-      </div>
       <div className="page-body">
+        <p style={{ color: 'var(--text-secondary)', margin: '0 0 16px' }}>{t('connections.list.subtitle')}</p>
         {error && (
           // Scrolled into view: with a long list the banner sits above the fold and the failed removal looked silent.
           <div className="form-error" role="alert" style={{ marginBottom: 20 }} ref={el => el?.scrollIntoView?.({ block: 'center' })}>{error}</div>
         )}
-
-        {notice && <div role="status" className="form-error" style={{ marginBottom: 20, background: 'rgba(16,185,129,0.08)', color: 'var(--success)', borderColor: 'rgba(16,185,129,0.2)' }}>{notice}</div>}
 
         {loading ? (
           <div className="loading-center"><div className="spinner" /></div>
         ) : (
           <>
             <div className="toolbar">
-              <span className="toolbar-title">
-                {t('connections.list.count', { count: connections.length })}
-              </span>
-              {canManage && (
-                <button className="btn btn-primary" onClick={() => navigate('/dashboard/connections/new')}>
-                  <Plus size={16} /> {t('connections.list.addConnection')}
-                </button>
-              )}
+              <span className="toolbar-title">{t('connections.list.count', { count: connections.length })}</span>
+              <div className="toolbar-actions">
+                <TableSearch value={search} onChange={setSearch} label={t('connections.tree.search')} clearLabel={t('connections.tree.searchClear')} />
+                {canManage && (
+                  <Link to="/dashboard/connections/new" className="btn btn-primary"><Plus size={16} /> {t('connections.list.addConnection')}</Link>
+                )}
+              </div>
             </div>
 
             {connections.length === 0 ? (
               <div className="empty-state"><Plug size={40} /><p>{t('connections.list.empty')}</p></div>
+            ) : visibleConnections.length === 0 && visibleOrphans.length === 0 ? (
+              <div className="empty-state"><Search size={40} /><p>{t('connections.tree.noMatch')}</p></div>
             ) : (
-              <div className="table-wrap" style={{ overflowX: 'auto' }}>
-                <table style={{ minWidth: 700 }}>
-                  <thead>
-                    <tr>
-                      <th>{t('connections.list.columns.label')}</th>
-                      <th>{t('connections.list.columns.provider')}</th>
-                      <th>{t('connections.list.columns.endpoint')}</th>
-                      {canReadModels && <th>{t('connections.list.columns.models')}</th>}
-                      <th>{t('connections.list.columns.status')}</th>
-                      <th></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {connections.map(conn => (
-                      <tr
-                        key={conn.id}
-                        {...(canManage ? {
-                          style: { cursor: 'pointer' },
-                          onClick: () => navigate(`/dashboard/connections/${encodeURIComponent(conn.id)}/edit`),
-                        } : {})}
-                      >
-                        <td>{conn.label}</td>
-                        <td>
-                          <span className={`badge badge-${conn.providerId}`}>{providerLabel(conn.providerId)}</span>
-                          {/* A custom connection is only telling once it says what it points at (T205) */}
-                          {conn.providerName && (
-                            <span style={{ marginLeft: 6, fontSize: '0.75rem', color: 'var(--text-muted)' }}>{conn.providerName}</span>
-                          )}
-                        </td>
-                        <td><span className="mono" style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{conn.endpoint || '—'}</span></td>
-                        {canReadModels && (() => {
-                          const c = modelCounts(conn.id);
+              <>
+                {sorted.length > 0 && (
+                  <div className="table-wrap" style={{ overflowX: 'auto' }}>
+                    <table className="table-compact">
+                      <thead>
+                        <tr>
+                          {sortTh('name', t('routers.list.columns.name'))}
+                          {sortTh('type', t('settings.notifications.list.columns.type'))}
+                          <th>{t('models.page.columns.endpoint')}</th>
+                          {canReadModels && sortTh('models', t('routers.list.columns.models'), t('connections.list.columns.modelsHint'))}
+                          {canReadModels && canReadHealth && sortTh('usage', `${t('common.limitRows.metric.calls')} · ${t('common.limitRows.rollingUnit.month')}`, t('connections.list.columns.usageHint'))}
+                          {sortTh('status', t('models.page.columns.status'))}
+                          <th></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {pageRows.map(conn => {
+                          const href = `/dashboard/connections/${encodeURIComponent(conn.id)}`;
                           return (
-                            <td onClick={e => e.stopPropagation()} style={{ whiteSpace: 'nowrap', fontSize: '0.85rem' }}>
-                              <Link to={`/dashboard/models?connection=${encodeURIComponent(conn.id)}`} style={{ color: 'inherit' }}>
-                                {c.total}
-                                {c.fresh > 0 && <span style={{ color: 'var(--primary)' }}> · {t('connections.list.counts.new', { count: c.fresh })}</span>}
-                                {c.unavailable > 0 && <span style={{ color: 'var(--danger)' }}> · {t('connections.list.counts.unavailable', { count: c.unavailable })}</span>}
-                              </Link>
-                            </td>
+                            <tr key={conn.id} {...rowLink(href)}>
+                              <td><Link to={`/dashboard/connections/${encodeURIComponent(conn.id)}`} className="tree-label">{conn.label}</Link></td>
+                              <td>
+                                <ProviderBadge providerId={conn.providerId} providerName={conn.providerName} />
+                              </td>
+                              <td className="mono" style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{conn.endpoint || conn.resolvedEndpoint || '—'}</td>
+                              {canReadModels && <td>{renderCount(conn.id)}</td>}
+                              {canReadModels && canReadHealth && (
+                                <td title={t('connections.list.columns.usageHint')}>{callsOf(conn.id).toLocaleString()}</td>
+                              )}
+                              <td style={{ color: conn.enabled ? 'var(--success)' : 'var(--text-muted)' }}>
+                                {conn.enabled ? t('connections.list.status.enabled') : t('connections.list.status.disabled')}
+                              </td>
+                              <td style={{ whiteSpace: 'nowrap' }}>
+                                {canManage && (
+                                  <span style={{ display: 'inline-flex', gap: 6 }}>
+                                    <RowAction to={`/dashboard/connections/${encodeURIComponent(conn.id)}/edit`} label={t('connections.list.actions.edit')} name={`${t('connections.list.actions.edit')} ${conn.label}`} icon={<Edit2 size={14} />} />
+                                    <RowAction label={conn.enabled ? t('connections.list.actions.disableHint') : t('connections.list.actions.enableHint')} onClick={() => (conn.enabled ? setConfirmDisable(conn) : void handleToggle(conn))} name={`${conn.enabled ? t('connections.list.actions.disable') : t('connections.list.actions.enable')} ${conn.label}`} icon={conn.enabled ? <PowerOff size={14} /> : <Power size={14} />} />
+                                    <RowAction danger label={t('connections.list.actions.remove')} onClick={() => setConfirmDelete(conn)} name={`${t('connections.list.actions.remove')} ${conn.label}`} icon={<Trash2 size={14} />} />
+                                  </span>
+                                )}
+                              </td>
+                            </tr>
                           );
-                        })()}
-                        <td>
-                          <span style={{ fontSize: '0.8rem', color: conn.enabled ? 'var(--success)' : 'var(--text-muted)' }}>
-                            {conn.enabled ? t('connections.list.status.enabled') : t('connections.list.status.disabled')}
-                          </span>
-                        </td>
-                        <td style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }} onClick={e => e.stopPropagation()}>
-                          <Link to={`/dashboard/models?connection=${encodeURIComponent(conn.id)}`} className="btn-icon" title={t('connections.list.actions.models')}>
-                            <Boxes size={15} />
-                          </Link>
-                          {canManage && (
-                            <>
-                              <button
-                                className="btn-icon" disabled={!conn.catalogSync || syncing !== null}
-                                onClick={() => void handleSync(conn)}
-                                title={conn.catalogSync ? t('connections.list.actions.sync') : t('connections.list.actions.syncOff')}
-                              >
-                                {syncing === conn.id ? <span className="spinner" /> : <RefreshCw size={15} />}
-                              </button>
-                              <button className="btn-icon" onClick={() => navigate(`/dashboard/connections/${encodeURIComponent(conn.id)}/edit`)} title={t('connections.list.actions.edit')}>
-                                <Edit2 size={15} />
-                              </button>
-                              <button className="btn-icon danger" onClick={() => handleDelete(conn)} title={t('connections.list.actions.remove')}>
-                                <Trash2 size={15} />
-                              </button>
-                            </>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+                <Pagination page={Math.min(page, totalPages)} totalPages={totalPages} onPage={setPage} total={t('connections.list.count', { count: sorted.length })} />
+              </>
+            )}
+            {canReadModels && visibleOrphans.length > 0 && (
+              <div className="tree-orphans">
+                <h3>{t('connections.tree.orphans', { count: orphans.length })}</h3>
+                <ModelTable models={visibleOrphans} statusFilter={orphanStatus} onStatusFilter={setOrphanStatus} canWrite={canWriteModels} from={{}} onModelsChange={fn => setModels(fn)} onError={setError} />
+                {canWriteModels && (
+                  <div className="tree-add">
+                    <Link to="/dashboard/models/new?from=connection" className="btn btn-sm"><Plus size={14} /> {t('connections.tree.addModel')}</Link>
+                    <Link to="/dashboard/models/discover" className="btn btn-sm btn-secondary"><Telescope size={14} /> {t('connections.tree.discover')}</Link>
+                  </div>
+                )}
               </div>
             )}
           </>
         )}
       </div>
-      {confirmState && (
+      {confirmDisable && (
         <ConfirmDialog
-          message={confirmState.message}
-          onConfirm={confirmState.onConfirm}
-          onCancel={() => setConfirmState(null)}
+          message={t('connections.list.disableConfirm', { label: confirmDisable.label })}
+          confirmLabel={t('connections.list.actions.disable')}
+          onConfirm={() => void handleToggle(confirmDisable)}
+          onCancel={() => setConfirmDisable(null)}
+        />
+      )}
+      {confirmDelete && (
+        <ConfirmDialog
+          message={t('connections.list.deleteConfirm', { label: confirmDelete.label })}
+          onConfirm={() => void handleDelete(confirmDelete)}
+          onCancel={() => setConfirmDelete(null)}
         />
       )}
     </>

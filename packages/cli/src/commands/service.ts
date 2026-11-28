@@ -52,7 +52,7 @@ Examples:
           api<unknown[]>('GET', '/api/routers'),
         ]);
 
-        console.log(chalk.bold('\nRouterly Service Status\n'));
+        console.log(chalk.bold('\nRouterly service status\n'));
         console.log(`  ${chalk.cyan('Server:')}        ${account.serverUrl}`);
         if (info) {
           console.log(`  ${chalk.cyan('Version:')}       ${info.version}`);
@@ -218,15 +218,15 @@ Examples:
     .option('--json', 'Output as JSON')
     .action(async (opts: { json?: boolean }) => {
       try {
-        const data = await api<Array<{
+        const { providers: data } = await api<{ providers: Array<{
           modelId: string;
           provider: string;
-          status: 'healthy' | 'degraded' | 'unavailable';
+          status: 'healthy' | 'degraded' | 'unavailable' | 'nodata';
           errorRate?: number;
-          p95LatencyMs?: number;
-          requestsPerHour?: number;
-          lastSuccess?: string;
-        }>>('GET', '/api/health/providers');
+          p95LatencyMs?: number | null;
+          requestsLastHour?: number;
+          lastSuccessAt?: string | null;
+        }> }>('GET', '/api/health/providers');
 
         if (opts.json) { console.log(JSON.stringify(data, null, 2)); return; }
 
@@ -236,7 +236,7 @@ Examples:
         }
 
         const table = new Table({
-          head: ['Model', 'Provider', 'Status', 'Error Rate', 'P95 Latency', 'Req/hr', 'Last Success'].map(h => chalk.cyan(h)),
+          head: ['Model', 'Provider', 'Status', 'Error rate', 'P95 latency', 'Req/hr', 'Last success'].map(h => chalk.cyan(h)),
         });
 
         for (const p of data) {
@@ -244,15 +244,17 @@ Examples:
             ? chalk.green(p.status)
             : p.status === 'degraded'
               ? chalk.yellow(p.status)
-              : chalk.red(p.status);
+              : p.status === 'nodata'
+                ? chalk.gray('no data')
+                : chalk.red(p.status);
           table.push([
             p.modelId,
             p.provider,
             status,
             p.errorRate != null ? `${(p.errorRate * 100).toFixed(1)}%` : chalk.gray('—'),
             p.p95LatencyMs != null ? `${p.p95LatencyMs}ms` : chalk.gray('—'),
-            p.requestsPerHour ?? chalk.gray('—'),
-            p.lastSuccess ? new Date(p.lastSuccess).toLocaleString() : chalk.gray('—'),
+            p.requestsLastHour ?? chalk.gray('—'),
+            p.lastSuccessAt ? new Date(p.lastSuccessAt).toLocaleString() : chalk.gray('—'),
           ]);
         }
         console.log(table.toString());
@@ -267,6 +269,11 @@ Examples:
     .description('Show Prometheus metrics summary')
     .option('--raw', 'Print raw Prometheus text output')
     .option('--token <token>', 'Prometheus Bearer token (default: $ROUTERLY_METRICS_TOKEN, else the account token)')
+    .addHelpText('after', `
+Examples:
+  # Raw Prometheus text, authenticated with the metrics token (as a scraper would)
+  routerly service metrics --raw --token "$ROUTERLY_METRICS_TOKEN"
+`)
     .action(async (opts: { raw?: boolean; token?: string }) => {
       try {
         const account = await requireAccount();

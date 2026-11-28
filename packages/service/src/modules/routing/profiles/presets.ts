@@ -1,5 +1,6 @@
 import type {
   OptimizerProfile,
+  PiiEntity,
   Profile,
   ProfileKind,
   RoutingPolicy,
@@ -120,18 +121,36 @@ const OPTIMIZER_PRESETS = Object.freeze([
 ]) as readonly OptimizerProfile[];
 
 /**
- * No security presets: guardrails and PII policies rewrite requests, and what a
- * request may be rewritten into is never a default someone inherits without
- * asking for it. Every security profile is written by the user. "No security"
- * is `securityProfileId: null` on the router, not a preset.
+ * Security presets (ROUT-880). They are composed only of existing policies that
+ * need no judge model, so they work on any router the moment they are picked:
+ * built-in prompt-injection detection and PII scrubbing. Guardrail rules of type
+ * regex/semantic/topic/moderation depend on the operator's patterns or models and
+ * are never preset. No router gets one unless it is explicitly assigned.
  */
-const SECURITY_PRESETS: readonly SecurityProfile[] = Object.freeze([]);
+const ALL_PII: PiiEntity[] = ['EMAIL', 'PHONE', 'CREDIT_CARD', 'SSN', 'IBAN'];
+const securityPreset = (
+  id: string,
+  label: string,
+  detectInjection: boolean,
+  pii: SecurityProfile['pii']['policies'],
+): SecurityProfile => ({
+  id, kind: 'security', version: 1, label, builtin: true,
+  guardrails: { ...(detectInjection ? { detectInjection } : {}), rules: [] },
+  pii: { policies: pii },
+});
+const SECURITY_PRESETS = Object.freeze([
+  securityPreset('security-injection', 'Injection shield', true, []),
+  securityPreset('security-pii', 'PII redaction', false, [{ enabled: true, entities: ALL_PII, target: 'both', mode: 'redact' }]),
+  securityPreset('security-pii-reversible', 'PII masking (reversible)', false, [{ enabled: true, entities: ALL_PII, target: 'request', mode: 'reversible' }]),
+  securityPreset('security-complete', 'Complete protection', true, [{ enabled: true, entities: ALL_PII, target: 'both', mode: 'redact' }]),
+].map(p => Object.freeze(p))) as readonly SecurityProfile[];
 
-export const BUILTIN_PROFILES: readonly Profile[] = Object.freeze([
-  ...ROUTING_PRESETS,
-  ...OPTIMIZER_PRESETS,
-  ...SECURITY_PRESETS,
-]);
+/**
+ * Routing, optimizer and security presets. A security preset is never a default:
+ * "No security" is `securityProfileId: null` on the router, and a router created
+ * without one stays without guardrails and PII policy.
+ */
+export const BUILTIN_PROFILES: readonly Profile[] = Object.freeze([...ROUTING_PRESETS, ...OPTIMIZER_PRESETS, ...SECURITY_PRESETS]);
 
 /**
  * Presets that shipped in earlier versions and are no longer offered. They stay
@@ -167,7 +186,7 @@ export const LEGACY_BUILTIN_PROFILES: readonly Profile[] = Object.freeze([
 
 /**
  * The preset a router falls back to when it has neither a profile nor custom
- * config of that kind. Security has no entry on purpose: a router with no
+ * config of that kind. Security has no entry on purpose (presets exist but are opt-in): a router with no
  * security profile runs with no guardrails and no PII policy, which is the only
  * safe default for a router that must not alter a request it was not told to.
  */

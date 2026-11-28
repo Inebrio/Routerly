@@ -77,7 +77,7 @@ describe('SetupPage — redirect when logged in', () => {
   it('does not throw when checkSetupStatus rejects', async () => {
     mockCheckSetup.mockRejectedValue(new Error('network'));
     renderSetup();
-    await waitFor(() => expect(screen.queryByText('Create Admin Account')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Create admin account')).not.toBeNull());
   });
 });
 
@@ -86,10 +86,10 @@ describe('SetupPage — redirect when logged in', () => {
 describe('SetupPage — renders form', () => {
   it('renders all three fields and submit button', async () => {
     renderSetup();
-    expect(screen.getByLabelText('Admin Email')).toBeTruthy();
+    expect(screen.getByLabelText('Admin email')).toBeTruthy();
     expect(screen.getByLabelText('Password')).toBeTruthy();
-    expect(screen.getByLabelText('Confirm Password')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Create Admin Account' })).toBeTruthy();
+    expect(screen.getByLabelText('Confirm password')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Create admin account' })).toBeTruthy();
   });
 });
 
@@ -98,20 +98,20 @@ describe('SetupPage — renders form', () => {
 describe('SetupPage — validation', () => {
   it('shows error when passwords do not match', async () => {
     renderSetup();
-    await userEvent.type(screen.getByLabelText('Admin Email'), 'admin@x.com');
+    await userEvent.type(screen.getByLabelText('Admin email'), 'admin@x.com');
     await userEvent.type(screen.getByLabelText('Password'), 'password1');
-    await userEvent.type(screen.getByLabelText('Confirm Password'), 'password2');
-    await userEvent.click(screen.getByRole('button', { name: 'Create Admin Account' }));
+    await userEvent.type(screen.getByLabelText('Confirm password'), 'password2');
+    await userEvent.click(screen.getByRole('button', { name: 'Create admin account' }));
     await waitFor(() => expect(screen.queryByText('Passwords do not match')).not.toBeNull());
     expect(mockSetupAdmin).not.toHaveBeenCalled();
   });
 
   it('shows error when password is too short', async () => {
     renderSetup();
-    await userEvent.type(screen.getByLabelText('Admin Email'), 'admin@x.com');
+    await userEvent.type(screen.getByLabelText('Admin email'), 'admin@x.com');
     await userEvent.type(screen.getByLabelText('Password'), 'short');
-    await userEvent.type(screen.getByLabelText('Confirm Password'), 'short');
-    await userEvent.click(screen.getByRole('button', { name: 'Create Admin Account' }));
+    await userEvent.type(screen.getByLabelText('Confirm password'), 'short');
+    await userEvent.click(screen.getByRole('button', { name: 'Create admin account' }));
     await waitFor(() => expect(screen.queryByText('Password must be at least 8 characters')).not.toBeNull());
     expect(mockSetupAdmin).not.toHaveBeenCalled();
   });
@@ -122,10 +122,10 @@ describe('SetupPage — validation', () => {
 describe('SetupPage — submit success', () => {
   it('calls setupFirstAdmin and navigates to overview', async () => {
     renderSetup();
-    await userEvent.type(screen.getByLabelText('Admin Email'), 'admin@x.com');
+    await userEvent.type(screen.getByLabelText('Admin email'), 'admin@x.com');
     await userEvent.type(screen.getByLabelText('Password'), 'validpassword');
-    await userEvent.type(screen.getByLabelText('Confirm Password'), 'validpassword');
-    await userEvent.click(screen.getByRole('button', { name: 'Create Admin Account' }));
+    await userEvent.type(screen.getByLabelText('Confirm password'), 'validpassword');
+    await userEvent.click(screen.getByRole('button', { name: 'Create admin account' }));
     await waitFor(() => expect(mockSetupAdmin).toHaveBeenCalledWith('admin@x.com', 'validpassword'));
     await waitFor(() => expect(loginDirectFn).toHaveBeenCalled());
     await waitFor(() => expect(navigateFn).toHaveBeenCalledWith('/dashboard/overview', { replace: true }));
@@ -135,10 +135,10 @@ describe('SetupPage — submit success', () => {
     let resolve!: (v: unknown) => void;
     mockSetupAdmin.mockReturnValue(new Promise(r => { resolve = r; }));
     renderSetup();
-    await userEvent.type(screen.getByLabelText('Admin Email'), 'admin@x.com');
+    await userEvent.type(screen.getByLabelText('Admin email'), 'admin@x.com');
     await userEvent.type(screen.getByLabelText('Password'), 'validpassword');
-    await userEvent.type(screen.getByLabelText('Confirm Password'), 'validpassword');
-    await userEvent.click(screen.getByRole('button', { name: 'Create Admin Account' }));
+    await userEvent.type(screen.getByLabelText('Confirm password'), 'validpassword');
+    await userEvent.click(screen.getByRole('button', { name: 'Create admin account' }));
     await waitFor(() => expect(document.querySelector('.spinner')).toBeTruthy());
     resolve({ token: 'tok', user: { id: 'u1', email: 'admin@x.com', role: 'admin' } });
   });
@@ -150,20 +150,20 @@ describe('SetupPage — submit failure', () => {
   it('shows error message when setupFirstAdmin throws Error', async () => {
     mockSetupAdmin.mockRejectedValue(new Error('Email already in use'));
     renderSetup();
-    await userEvent.type(screen.getByLabelText('Admin Email'), 'admin@x.com');
+    await userEvent.type(screen.getByLabelText('Admin email'), 'admin@x.com');
     await userEvent.type(screen.getByLabelText('Password'), 'validpassword');
-    await userEvent.type(screen.getByLabelText('Confirm Password'), 'validpassword');
-    await userEvent.click(screen.getByRole('button', { name: 'Create Admin Account' }));
+    await userEvent.type(screen.getByLabelText('Confirm password'), 'validpassword');
+    await userEvent.click(screen.getByRole('button', { name: 'Create admin account' }));
     await waitFor(() => expect(screen.queryByText('Email already in use')).not.toBeNull());
   });
 
   it('shows generic error when setupFirstAdmin throws non-Error', async () => {
     mockSetupAdmin.mockRejectedValue('oops');
     renderSetup();
-    await userEvent.type(screen.getByLabelText('Admin Email'), 'admin@x.com');
+    await userEvent.type(screen.getByLabelText('Admin email'), 'admin@x.com');
     await userEvent.type(screen.getByLabelText('Password'), 'validpassword');
-    await userEvent.type(screen.getByLabelText('Confirm Password'), 'validpassword');
-    await userEvent.click(screen.getByRole('button', { name: 'Create Admin Account' }));
+    await userEvent.type(screen.getByLabelText('Confirm password'), 'validpassword');
+    await userEvent.click(screen.getByRole('button', { name: 'Create admin account' }));
     await waitFor(() => expect(screen.queryByText('Setup failed')).not.toBeNull());
   });
 });

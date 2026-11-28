@@ -236,11 +236,154 @@ describe('catalog refresh', () => {
     expect(console.log).toHaveBeenCalledWith(expect.stringContaining('Catalog cache refreshed'));
   });
 
+  const status = [
+    { url: 'https://a.example/', enabled: true, resolvedFile: 'v1.json', updatedAt: null, lastChecked: '2026-11-18T10:00:00Z', error: null },
+    { url: 'https://b.example/', enabled: true, resolvedFile: null, updatedAt: null, lastChecked: '2026-11-18T10:00:00Z', error: 'HTTP 404' },
+  ];
+
+  it('prints one line per repository with its state (ROUT-633)', async () => {
+    mockApi.mockResolvedValueOnce(status);
+    await makeCatalogCommand().parseAsync(['node', 'routerly', 'refresh']);
+    expect(console.log).toHaveBeenCalledWith(expect.stringMatching(/a\.example.*ok/));
+    expect(console.log).toHaveBeenCalledWith(expect.stringMatching(/b\.example.*error: HTTP 404/));
+  });
+
+  it('--json prints the repository status as returned by the API (ROUT-633)', async () => {
+    mockApi.mockResolvedValueOnce(status);
+    await makeCatalogCommand().parseAsync(['node', 'routerly', 'refresh', '--json']);
+    expect(JSON.parse(vi.mocked(console.log).mock.calls[0]![0] as string)).toEqual(status);
+  });
+
+  it('status shows URL, state and last check of each repository, with no model count (ROUT-938)', async () => {
+    mockApi.mockResolvedValueOnce([{ ...status[0], lastChecked: '2026-11-24T10:00:00.000Z' }]);
+    await makeCatalogCommand().parseAsync(['node', 'routerly', 'status']);
+    expect(mockApi).toHaveBeenCalledWith('GET', '/api/catalog/status');
+    expect(console.log).toHaveBeenCalledWith(expect.stringMatching(/a\.example.*checked 2026-11-24T10:00:00\.000Z$/));
+    expect(vi.mocked(console.log).mock.calls.flat().join('\n')).not.toMatch(/verified/i);
+  });
+
+  it('status shows "N models" of a read repository, singular for one (ROUT-953)', async () => {
+    mockApi.mockResolvedValueOnce([
+      { ...status[0], totalModels: 12 },
+      { ...status[0], url: 'https://c.example/', totalModels: 1 },
+    ]);
+    await makeCatalogCommand().parseAsync(['node', 'routerly', 'status']);
+    expect(console.log).toHaveBeenCalledWith(expect.stringMatching(/a\.example\/  ok  12 models  checked/));
+    expect(console.log).toHaveBeenCalledWith(expect.stringMatching(/c\.example\/  ok  1 model  checked/));
+  });
+
+  it('refresh shows "N models" too, and nothing when the repository has no count (ROUT-953)', async () => {
+    mockApi.mockResolvedValueOnce([{ ...status[0], totalModels: 3 }, { ...status[1], error: 'HTTP 404' }]);
+    await makeCatalogCommand().parseAsync(['node', 'routerly', 'refresh']);
+    expect(console.log).toHaveBeenCalledWith(expect.stringMatching(/a\.example\/  ok  3 models$/));
+    expect(console.log).toHaveBeenCalledWith(expect.stringMatching(/b\.example\/  error: HTTP 404$/));
+  });
+
   it('exits 1 on API error', async () => {
     mockApi.mockRejectedValueOnce(new Error('Connection refused'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     const cmd = makeCatalogCommand();
     await expect(cmd.parseAsync(['node', 'routerly', 'refresh'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
+  });
+});
+
+// ── repos probe / edit / move ─────────────────────────────────────────────────
+
+describe('catalog repos probe/edit/move', () => {
+  const A = { url: 'https://a.example/', enabled: true, channel: 'stable' };
+  const B = { url: 'https://b.example/', enabled: false };
+  const C = { url: 'https://c.example/', enabled: true };
+  let exit: ReturnType<typeof vi.spyOn>;
+  const run = (...a: string[]) => makeCatalogCommand().parseAsync(['node', 'routerly', 'repos', ...a]);
+  const put = () => mockApi.mock.calls.find(c => c[0] === 'PUT')?.[2] as { providerRepos: { url: string }[] } | undefined;
+
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    exit = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+  });
+  afterEach(() => exit.mockRestore());
+
+  it('probe ok', async () => {
+    mockApi.mockResolvedValueOnce({ ok: true });
+    await run('probe', 'https://a.example/');
+    expect(mockApi).toHaveBeenCalledWith('GET', '/api/catalog/probe?url=' + encodeURIComponent('https://a.example/'));
+    expect(console.log).toHaveBeenCalledWith(expect.stringContaining('ok'));
+  });
+
+  it('probe failure exits 1', async () => {
+    mockApi.mockResolvedValueOnce({ ok: false, error: 'HTTP 404' });
+    await expect(run('probe', 'https://a.example/')).rejects.toThrow('exit');
+    expect(console.log).toHaveBeenCalledWith(expect.stringContaining('error: HTTP 404'));
+    expect(exit).toHaveBeenCalledWith(1);
+  });
+
+  it('probe --json prints the causes of the failure (ROUT-831)', async () => {
+    mockApi.mockResolvedValueOnce({ ok: false, error: 'index.json: HTTP 500', errorCauses: [{ code: 'http_error', file: 'index.json', status: 500 }] });
+    await expect(run('probe', 'https://a.example/', '--json')).rejects.toThrow('exit');
+    expect(console.log).toHaveBeenCalledWith(expect.stringContaining('"errorCauses"'));
+    expect(console.log).toHaveBeenCalledWith(expect.stringContaining('"code": "http_error"'));
+  });
+
+  it('probe rejects non-http url without calling the API', async () => {
+    await expect(run('probe', 'ftp://x')).rejects.toThrow('exit');
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+
+  it('edit changes url and keeps position/enabled', async () => {
+    mockApi.mockResolvedValueOnce({ providerRepos: [{ ...A }, { ...B }] }).mockResolvedValueOnce({});
+    await run('edit', 'https://a.example/', '--url', 'https://n.example/');
+    expect(put()?.providerRepos).toEqual([{ url: 'https://n.example/', enabled: true, channel: 'stable' }, B]);
+  });
+
+  it('edit --clear-channel removes channel', async () => {
+    mockApi.mockResolvedValueOnce({ providerRepos: [{ ...A }] }).mockResolvedValueOnce({});
+    await run('edit', 'https://a.example/', '--clear-channel');
+    expect(put()?.providerRepos).toEqual([{ url: 'https://a.example/', enabled: true }]);
+  });
+
+  it('edit errors: nothing to change, duplicate, not found, bad url', async () => {
+    await expect(run('edit', 'https://a.example/')).rejects.toThrow('exit');
+    await expect(run('edit', 'https://a.example/', '--url', 'nope')).rejects.toThrow('exit');
+    mockApi.mockResolvedValueOnce({ providerRepos: [{ ...A }, { ...B }] });
+    await expect(run('edit', 'https://a.example/', '--url', 'https://b.example/')).rejects.toThrow('exit');
+    mockApi.mockResolvedValueOnce({ providerRepos: [{ ...A }] });
+    await expect(run('edit', 'https://zzz/', '--channel', 'x')).rejects.toThrow('exit');
+    expect(put()).toBeUndefined();
+  });
+
+  it.each([
+    [['--to', '3'], 'https://a.example/', ['b', 'c', 'a']],
+    [['--last'], 'https://a.example/', ['b', 'c', 'a']],
+    [['--first'], 'https://c.example/', ['c', 'a', 'b']],
+    [['--up'], 'https://c.example/', ['a', 'c', 'b']],
+    [['--down'], 'https://a.example/', ['b', 'a', 'c']],
+  ])('move %j', async (flags, url, order) => {
+    mockApi.mockResolvedValueOnce({ providerRepos: [{ ...A }, { ...B }, { ...C }] }).mockResolvedValueOnce({});
+    await run('move', url, ...flags);
+    expect(put()?.providerRepos.map(r => r.url[8])).toEqual(order);
+  });
+
+  it('move to same position still calls the service (permission enforced server-side)', async () => {
+    mockApi.mockResolvedValueOnce({ providerRepos: [{ ...A }, { ...B }] }).mockResolvedValueOnce({});
+    await run('move', 'https://a.example/', '--up');
+    expect(put()?.providerRepos.map(r => r.url[8])).toEqual(['a', 'b']);
+  });
+
+  it('move with a refused write (viewer) exits 1 even when position is unchanged', async () => {
+    mockApi.mockResolvedValueOnce({ providerRepos: [{ ...A }, { ...B }] }).mockRejectedValueOnce(new Error('Required permission: settings:write'));
+    await expect(run('move', 'https://a.example/', '--first')).rejects.toThrow('exit');
+    expect(exit).toHaveBeenCalledWith(1);
+  });
+
+  it('move errors: no/many flags, bad position, not found', async () => {
+    await expect(run('move', 'https://a.example/')).rejects.toThrow('exit');
+    await expect(run('move', 'https://a.example/', '--up', '--down')).rejects.toThrow('exit');
+    mockApi.mockResolvedValueOnce({ providerRepos: [{ ...A }] });
+    await expect(run('move', 'https://a.example/', '--to', '5')).rejects.toThrow('exit');
+    mockApi.mockResolvedValueOnce({ providerRepos: [{ ...A }] });
+    await expect(run('move', 'https://zzz/', '--first')).rejects.toThrow('exit');
+    expect(put()).toBeUndefined();
   });
 });

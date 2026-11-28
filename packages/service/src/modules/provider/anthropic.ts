@@ -9,7 +9,7 @@ import type {
 } from '@routerly/shared';
 import { callSettingSupport } from '@routerly/shared';
 import type { ProviderAdapter } from './types.js';
-import { stripJsonFence, JsonFenceStripper } from './json-fence.js';
+import { stripJsonFence, JsonFenceStripper, JSON_MODE_INSTRUCTION, closeObjects } from './json-fence.js';
 import { forwardableResponseHeaders, developerAsSystem, type CallOptions } from './passthrough.js';
 
 /** Models that still take `thinking.type: 'enabled'` + budget_tokens: Claude 3.x and 4.0-4.5. */
@@ -22,9 +22,11 @@ function clientEffort(value: unknown, model: ModelConfig): 'low' | 'medium' | 'h
   return callSettingSupport('effort', model).supported ? effort : undefined;
 }
 
-const JSON_MODE_INSTRUCTION = 'Respond with a single valid JSON object and nothing else: no markdown, no code fences, no commentary.';
-
 export class AnthropicAdapter implements ProviderAdapter {
+  /** Last change to the upstream body before it is sent (chat, stream, messages). Subclasses adjust per upstream. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
+  protected finalizeParams(_params: any): void {}
+
   protected getClient(model: ModelConfig): Anthropic {
     const apiKey = model.apiKey ?? '';
     return new Anthropic({
@@ -178,6 +180,29 @@ export class AnthropicAdapter implements ProviderAdapter {
     return undefined;
   }
 
+  /**
+   * Automatic prompt caching for requests converted from chat/Responses (ROUT-678): breakpoints on the
+   * stable prefix (last tool, last system block, last message block). A client that already sent its
+   * own cache_control keeps full control. Anthropic ignores breakpoints below the model's minimum size.
+   */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
+  private applyPromptCaching(params: any): void {
+    const hasMark = (v: unknown): boolean => JSON.stringify(v ?? null).includes('"cache_control"');
+    if (hasMark(params.system) || hasMark(params.tools) || hasMark(params.messages)) return;
+    const cc = { type: 'ephemeral' };
+    if (Array.isArray(params.tools) && params.tools.length) params.tools[params.tools.length - 1].cache_control = cc;
+    if (typeof params.system === 'string' && params.system) params.system = [{ type: 'text', text: params.system, cache_control: cc }];
+    else if (Array.isArray(params.system) && params.system.length) params.system[params.system.length - 1].cache_control = cc;
+    const last = params.messages?.[params.messages.length - 1];
+    if (!last) return;
+    if (typeof last.content === 'string') {
+      if (last.content) last.content = [{ type: 'text', text: last.content, cache_control: cc }];
+    } else if (Array.isArray(last.content) && last.content.length) {
+      const block = last.content[last.content.length - 1];
+      if (block.type !== 'thinking' && block.type !== 'redacted_thinking') block.cache_control = cc;
+    }
+  }
+
   /** Adds `tools`/`tool_choice` to an Anthropic request when the client sent them. */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
   private applyTools(params: any, request: ChatCompletionRequest): void {
@@ -198,7 +223,13 @@ export class AnthropicAdapter implements ProviderAdapter {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
   private applyJsonMode(params: any, request: ChatCompletionRequest): void {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
-    if ((request as any).response_format?.type !== 'json_object') return;
+    const rf = (request as any).response_format;
+    if (rf?.type === 'json_schema' && rf.json_schema?.schema) {
+      // native structured output; applyThinkingAndEffort merges `effort` into the same object
+      params.output_config = { format: { type: 'json_schema', schema: closeObjects(rf.json_schema.schema) } };
+      return;
+    }
+    if (rf?.type !== 'json_object') return;
     const text = JSON_MODE_INSTRUCTION;
     if (params.system === undefined) params.system = text;
     else if (typeof params.system === 'string') params.system = `${params.system}\n\n${text}`;
@@ -231,7 +262,7 @@ export class AnthropicAdapter implements ProviderAdapter {
     // Router-chosen effort wins; otherwise translate the OpenAI client's own `reasoning_effort`
     // (never sent to a model whose API rejects `output_config.effort`).
     const effort = cs?.effort ?? clientEffort(request?.reasoning_effort, model);
-    if (effort) params.output_config = { effort };
+    if (effort) params.output_config = { ...params.output_config, effort };
     if (model.capabilities?.thinking !== true) return;
     const max = params.max_tokens as number;
     // Claude 4.6+ and 5.x reject budget_tokens (or deprecate it): adaptive is the supported form.
@@ -274,6 +305,8 @@ export class AnthropicAdapter implements ProviderAdapter {
     this.applyJsonMode(params, request);
 
     this.applyThinkingAndEffort(params, model, opts, request);
+    this.applyPromptCaching(params);
+    this.finalizeParams(params);
 
     const { data: response, response: raw } = await client.messages.create(params).withResponse();
     opts?.onResponseHeaders?.(forwardableResponseHeaders(raw.headers as unknown as Headers));
@@ -349,8 +382,10 @@ export class AnthropicAdapter implements ProviderAdapter {
     this.applyJsonMode(params, request);
 
     this.applyThinkingAndEffort(params, model, opts, request);
+    this.applyPromptCaching(params);
+    this.finalizeParams(params);
 
-    const { data, response: raw } = await (client.messages.create(params) as unknown as { withResponse(): Promise<{ data: unknown; response: Response }> }).withResponse();
+    const { data, response: raw } = await (client.messages.create(params, opts?.signal ? { signal: opts.signal } : undefined) as unknown as { withResponse(): Promise<{ data: unknown; response: Response }> }).withResponse();
     opts?.onResponseHeaders?.(forwardableResponseHeaders(raw.headers));
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
     const stream = data as AsyncIterable<any>;
@@ -512,6 +547,7 @@ export class AnthropicAdapter implements ProviderAdapter {
     const { model: _m, stream: _s, ...rest } = request as any;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
     const params: any = { ...rest, model: upstreamModel, stream: false };
+    this.finalizeParams(params);
     const response = await client.messages.create(params);
     return response as unknown as MessagesResponse;
   }
@@ -523,6 +559,7 @@ export class AnthropicAdapter implements ProviderAdapter {
     const { model: _m, stream: _s, ...rest } = request as any;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
     const params: any = { ...rest, model: upstreamModel, stream: true };
+    this.finalizeParams(params);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
     const stream = await client.messages.create(params) as unknown as AsyncIterable<any>;
     for await (const event of stream) {

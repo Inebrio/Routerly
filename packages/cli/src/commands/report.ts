@@ -1,10 +1,27 @@
 import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
-import { CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, optimizerLabel, requestTypeLabel, type AppliedCallConfig, type RequestType, type SavingsSummary, type TimelineEvent, type TimelineGroup, type UsageSeries } from '@routerly/shared';
+import { CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, optimizerLabel, requestTypeLabel, type AppliedCallConfig, type RequestType, type SavingsSummary, type TimelineEvent, type TimelineGroup, type UsageSeries, type InFlightRequest } from '@routerly/shared';
 import { api } from '../api.js';
 import { fmtUsd } from '../lib/fmt.js';
-import { appliedCallConfigText } from '../lib/call-config.js';
+import { appliedCallConfigText, callConfigTraceLines } from '../lib/call-config.js';
+
+/** Token sum of a model row: n/a when every call lacked a count, "+N n/a" when only some did (ROUT-663). */
+const fmtTokens = (n: number, m: { calls: number; unknownTokenCalls?: number }) => {
+  const u = m.unknownTokenCalls ?? 0;
+  if (u === 0) return n.toLocaleString();
+  return u >= m.calls ? 'n/a' : `${n.toLocaleString()} (+${u} n/a)`;
+};
+/**
+ * A total in USD; an unknown cost (null) says so instead of printing $0 (ROUT-778).
+ * Calls left out are named by their cause: no price, or no token count from the provider (ROUT-663).
+ */
+const usdTotal = (n: number | null, unpriced = 0, noTokens = 0) => {
+  const noTokenText = `${noTokens} call${noTokens === 1 ? '' : 's'} without token count`;
+  if (n == null) return noTokens > 0 && unpriced === 0 ? 'cost unknown (provider reported no token count)' : 'cost unknown';
+  const left = [...(unpriced > 0 ? [`${unpriced} unpriced call${unpriced === 1 ? '' : 's'}`] : []), ...(noTokens > 0 ? [noTokenText] : [])];
+  return `${fmtUsd(n, 6)} USD${left.length > 0 ? ` (${left.join(' and ')} not included)` : ''}`;
+};
 
 // Accept a router name or ID; an unknown value fails instead of matching nothing.
 async function resolveRouterId(nameOrId: string): Promise<string> {
@@ -21,13 +38,20 @@ interface UsageByModel {
   calls: number;
   inputTokens: number;
   outputTokens: number;
-  cost: number;
+  /** Calls with no token count from the provider (ROUT-663). */
+  unknownTokenCalls?: number;
+  cost: number | null;
   errors: number;
 }
 
 interface UsageResponse {
+  /** Requests still being served (no tokens or cost yet). */
+  inFlight?: InFlightRequest[];
   summary: {
-    totalCost: number;
+    /** Null when no successful call has a known cost (ROUT-778). */
+    totalCost: number | null;
+    unpricedCalls?: number;
+    unknownTokenCalls?: number;
     totalCalls: number;
     successCalls: number;
     errorCalls: number;
@@ -35,9 +59,9 @@ interface UsageResponse {
     routingCalls?: number;
     completionCalls?: number;
     guardrailCalls?: number;
-    routingCost?: number;
-    completionCost?: number;
-    guardrailCost?: number;
+    routingCost?: number | null;
+    completionCost?: number | null;
+    guardrailCost?: number | null;
   };
   byModel: Record<string, UsageByModel>;
   deletedModelIds?: string[];
@@ -51,6 +75,8 @@ interface UsageResponse {
     modelId: string;
     inputTokens: number;
     outputTokens: number;
+    /** Provider reported no token counts: show n/a, not 0. */
+    tokensUnknown?: true;
     cost: number;
     latencyMs: number;
     outcome: string;
@@ -94,7 +120,9 @@ function parseCallType(value: string): string {
 
 interface TimelineResponse {
   groups: TimelineGroup[];
-  totals: { groups: number; events: number; cost: number; eventsByKind: Record<string, number> };
+  /** Requests still being served (page 1, no outcome/kind filter). */
+  inFlight?: InFlightRequest[];
+  totals: { groups: number; requests?: number; events: number; cost: number | null; unpricedCalls?: number; unknownTokenCalls?: number; eventsByKind: Record<string, number> };
   pagination: { page: number; pageSize: number; totalRecords: number; totalPages: number };
 }
 
@@ -104,7 +132,8 @@ function printTimelineEvents(events: TimelineEvent[]): string {
     head: ['Time', 'Kind', 'Model / name', 'Attempt', 'Outcome', 'Duration', 'TTFT', 'Cost', 'Detail'].map(h => chalk.cyan(h)),
   });
   for (const e of events) {
-    const detail = e.blockedBy ? `blocked by ${e.blockedBy}` : e.errorMessage ?? (e.status !== undefined ? `HTTP ${e.status}` : '');
+    const base = e.blockedBy ? `blocked by ${e.blockedBy}` : e.errorMessage ?? (e.status !== undefined ? `HTTP ${e.status}` : '');
+    const detail = e.clientAborted ? [base, 'client disconnected'].filter(Boolean).join(' · ') : base;
     table.push([
       new Date(e.timestamp).toLocaleTimeString(),
       e.kind,
@@ -152,10 +181,10 @@ function printSavingsRange(savings: SavingsSummary): void {
   const anchor = paid[paid.length - 1]!;
   const cheapest = paid[0]!;
 
-  console.log(chalk.gray('Cost saved:   ') + `$${anchor.costDelta.toFixed(6)}`
+  console.log(chalk.gray('Cost saved:   ') + fmtUsd(anchor.costDelta, 6)
     + chalk.gray(` (vs always ${anchor.modelId})`));
   if (cheapest !== anchor) {
-    console.log(chalk.gray('              ') + `$${cheapest.costDelta.toFixed(6)}`
+    console.log(chalk.gray('              ') + fmtUsd(cheapest.costDelta, 6)
       + chalk.gray(` (vs always ${cheapest.modelId})`));
   }
   console.log(chalk.gray('Tokens saved: ')
@@ -188,14 +217,20 @@ function printSavingsTrend(series: UsageSeries | undefined): void {
       p.bucket,
       String(p.calls),
       fmtUsd(p.cost, 6),
-      p.baselineCost > 0 ? `$${p.baselineCost.toFixed(6)}` : chalk.gray('-'),
+      p.baselineCost > 0 ? fmtUsd(p.baselineCost, 6) : chalk.gray('-'),
       p.baselineCost === 0 ? chalk.gray('-')
-        : saved >= 0 ? chalk.green(`$${saved.toFixed(6)}`) : chalk.red(`-$${Math.abs(saved).toFixed(6)}`),
+        : saved >= 0 ? chalk.green(fmtUsd(saved, 6)) : chalk.red(`-${fmtUsd(Math.abs(saved), 6)}`),
       `${p.inputTokens.toLocaleString()} / ${p.outputTokens.toLocaleString()}`,
       perCall(p.latencyMs),
     ]);
   }
   console.log(table.toString());
+}
+
+/** No calls in the period: say what to try next (the dashboard's empty state, as text). Never printed with --json. */
+function printEmptyHints(period: string, router?: string): void {
+  if (period !== 'all') console.log(chalk.gray('Try --period all to look at the whole history.'));
+  if (router) console.log(chalk.gray('Calls appear here after a client sends a request through this router: see `routerly clients list` to connect one.'));
 }
 
 export function makeReportCommand(): Command {
@@ -255,12 +290,13 @@ Examples:
 
         if (data.summary.totalCalls === 0) {
           console.log(chalk.yellow(`No usage records for period: ${opts.period}`));
+          printEmptyHints(opts.period, opts.router);
           return;
         }
 
-        console.log(chalk.bold(`\nUsage Report — ${opts.period.toUpperCase()}\n`));
+        console.log(chalk.bold(`\nUsage report — ${opts.period.toUpperCase()}\n`));
         const table = new Table({
-          head: ['Model', 'Calls', 'Errors', 'Input Tokens', 'Output Tokens', 'Cost (USD)'].map(h => chalk.cyan(h)),
+          head: ['Model', 'Calls', 'Errors', 'Input tokens', 'Output tokens', 'Cost (USD)'].map(h => chalk.cyan(h)),
         });
 
         for (const [model, stats] of Object.entries(data.byModel)) {
@@ -268,8 +304,8 @@ Examples:
             data.deletedModelIds?.includes(model) ? `${model} (deleted)` : model,
             stats.calls,
             stats.errors > 0 ? chalk.red(String(stats.errors)) : '0',
-            stats.inputTokens.toLocaleString(),
-            stats.outputTokens.toLocaleString(),
+            fmtTokens(stats.inputTokens, stats),
+            fmtTokens(stats.outputTokens, stats),
             fmtUsd(stats.cost, 6),
           ]);
         }
@@ -277,13 +313,16 @@ Examples:
         console.log(table.toString());
         const s = data.summary;
         const blockedSuffix = s.blockedCalls ? `, ${s.blockedCalls} blocked` : '';
-        console.log(chalk.bold(`\nTotal: $${data.summary.totalCost.toFixed(6)} USD`) +
+        console.log(chalk.bold(`\nTotal: ${usdTotal(data.summary.totalCost, data.summary.unpricedCalls, data.summary.unknownTokenCalls)}`) +
           chalk.gray(` (${s.successCalls} ok, ${s.errorCalls} errors${blockedSuffix})`));
+        if (s.unknownTokenCalls) {
+          console.log(chalk.gray(`${s.unknownTokenCalls} call${s.unknownTokenCalls === 1 ? '' : 's'} without token count (web provider): not in the token columns or the cost total.`));
+        }
 
         const breakdown: string[] = [];
-        if (s.completionCalls !== undefined) breakdown.push(`completion: ${s.completionCalls} calls / $${(s.completionCost ?? 0).toFixed(6)}`);
-        if (s.routingCalls !== undefined) breakdown.push(`routing: ${s.routingCalls} calls / $${(s.routingCost ?? 0).toFixed(6)}`);
-        if (s.guardrailCalls !== undefined) breakdown.push(`guardrail: ${s.guardrailCalls} calls / $${(s.guardrailCost ?? 0).toFixed(6)}`);
+        if (s.completionCalls !== undefined) breakdown.push(`completion: ${s.completionCalls} calls / ${fmtUsd(s.completionCost, 6)}`);
+        if (s.routingCalls !== undefined) breakdown.push(`routing decisions: ${s.routingCalls} calls / ${fmtUsd(s.routingCost, 6)}`);
+        if (s.guardrailCalls !== undefined) breakdown.push(`guardrail: ${s.guardrailCalls} calls / ${fmtUsd(s.guardrailCost, 6)}`);
         if (s.blockedCalls) breakdown.push(`blocked: ${s.blockedCalls} calls`);
         if (breakdown.length > 0) console.log(chalk.gray(`Breakdown — ${breakdown.join('  |  ')}`));
 
@@ -344,8 +383,22 @@ Examples:
         }
 
         const table = new Table({
-          head: ['Timestamp', 'Router', 'Token', 'Model', 'Type', 'Caller', 'In Tokens', 'Out Tokens', 'Cost', 'Latency', 'Call config', 'Outcome'].map(h => chalk.cyan(h)),
+          head: ['Timestamp', 'Router', 'Token', 'Model', 'Type', 'Caller', 'In tokens', 'Out tokens', 'Cost', 'Latency', 'Call config', 'Outcome'].map(h => chalk.cyan(h)),
         });
+
+        // The service already applies the filters to in-flight requests (type and caller leave them out).
+        for (const f of data.inFlight ?? []) {
+          const then = (f.routing?.models ?? []).filter(m => m !== f.modelId);
+          const model = [
+            `${f.modelId ?? '-'}${f.routedBy === 'exception' ? ' (exception)' : ''}`,
+            ...(then.length > 0 ? [chalk.dim(`then: ${then.join(', ')}`)] : []),
+            ...(f.summaryCached !== undefined ? [chalk.dim(f.summaryCached ? 'summary: cached' : 'summary: computed')] : []),
+          ].join('\n');
+          table.push([
+            new Date(f.timestamp).toLocaleString(), (f.routerId ?? '-').slice(0, 8), f.tokenId ? f.tokenId.slice(0, 8) : '-', model, '-', '-',
+            '-', '-', '-', `${f.elapsedMs}ms`, '-', chalk.yellow('pending'),
+          ]);
+        }
 
         for (const r of limited) {
           const outcome = r.outcome === 'success' ? chalk.green(r.outcome) : chalk.red(r.outcome);
@@ -359,8 +412,8 @@ Examples:
             requestTypeLabel((r.requestType ?? 'chat') as RequestType),
             // Same for callType: back then everything tracked was a completion.
             r.callType ?? 'completion',
-            r.inputTokens,
-            r.outputTokens,
+            r.tokensUnknown ? 'n/a' : r.inputTokens,
+            r.tokensUnknown ? 'n/a' : r.outputTokens,
             fmtUsd(r.cost, 6),
             `${r.latencyMs}ms`,
             // Same configuration the dashboard shows; '-' when no call configuration applied.
@@ -404,9 +457,9 @@ Examples:
           return;
         }
 
-        console.log(chalk.bold(`\nModel Leaderboard — ${opts.period.toUpperCase()}\n`));
+        console.log(chalk.bold(`\nModel leaderboard — ${opts.period.toUpperCase()}\n`));
         const table = new Table({
-          head: ['Rank', 'Model', 'Provider', 'Requests', 'Success%', 'Avg Latency', 'Cost/1K tokens', 'Total Cost'].map(h => chalk.cyan(h)),
+          head: ['Rank', 'Model', 'Provider', 'Requests', 'Success%', 'Avg latency', 'Cost/1K tokens', 'Total cost'].map(h => chalk.cyan(h)),
         });
 
         data.forEach((row, i) => {
@@ -419,7 +472,7 @@ Examples:
             `${(row.successRate * 100).toFixed(1)}%`,
             `${row.avgLatencyMs}ms`,
             `$${row.avgCostPer1kTokens.toFixed(4)}`,
-            `$${row.totalCost.toFixed(6)}`,
+            `${fmtUsd(row.totalCost, 6)}`,
           ]);
         });
         console.log(table.toString());
@@ -460,7 +513,7 @@ Examples:
         }
 
         const table = new Table({
-          head: ['Session ID', 'Router', 'Requests', 'Total Cost', 'Started At'].map(h => chalk.cyan(h)),
+          head: ['Session ID', 'Router', 'Requests', 'Total cost', 'Started at'].map(h => chalk.cyan(h)),
         });
 
         for (const s of data) {
@@ -480,6 +533,32 @@ Examples:
       }
     });
 
+  // ── report call-config ── (ROUT-841)
+  cmd.command('call-config <id>')
+    .description('Show how the call configuration decided one call: each policy, its answer and proposal, the values sent')
+    .option('--json', 'Output the trace entry details as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly report call-config 3f2b1c4d-...
+  routerly report call-config 3f2b1c4d-... --json
+`)
+    .action(async (id: string, opts: { json?: boolean }) => {
+      try {
+        const rec = await api<{ callConfig?: AppliedCallConfig; trace?: { message: string; details?: unknown }[] }>('GET', `/api/usage/${encodeURIComponent(id)}`);
+        const entry = (rec.trace ?? []).find(e => e.message === 'router:call-config');
+        if (opts.json) { console.log(JSON.stringify({ applied: rec.callConfig ?? null, decision: entry?.details ?? null }, null, 2)); return; }
+        if (!entry) {
+          console.log(chalk.yellow('No call configuration decision on this call (off for its router, or trace not available).'));
+          return;
+        }
+        for (const line of callConfigTraceLines(entry.details)) console.log(line);
+        if (rec.callConfig) console.log(`Sent to the model: ${appliedCallConfigText(rec.callConfig)}`);
+      } catch (err) {
+        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
   // ── report trace-content ── (ROUT-439)
   cmd.command('trace-content <id>')
     .description('Show the captured prompt/response text of a request, phase by phase (needs trace:read; capture must be on for the router)')
@@ -491,21 +570,32 @@ Examples:
 `)
     .action(async (id: string, opts: { json?: boolean }) => {
       try {
-        const rec = await api<{ trace?: { phase?: string; message: string; content?: Record<string, unknown> }[] }>('GET', `/api/usage/${encodeURIComponent(id)}`);
+        const rec = await api<{ trace?: { phase?: string; message: string; content?: Record<string, unknown>; router?: { id: string; name: string } }[] }>('GET', `/api/usage/${encodeURIComponent(id)}`);
         const steps = (rec.trace ?? []).filter(e => e.content);
         if (opts.json) { console.log(JSON.stringify(steps, null, 2)); return; }
         if (steps.length === 0) {
           console.log(chalk.yellow('No captured text for this request (capture off, text expired or deleted, or trace:read missing).'));
           return;
         }
+        // Like the dashboard (ROUT-945): a candidate's snapshot is compared with the last snapshot
+        // of the previous candidate only when that one carries no router, so fallbacks do not show as changes.
         let previous: string | undefined;
+        let previousRouter: string | undefined;
+        let previousPlain: string | undefined;
         for (const e of steps) {
           const body = JSON.stringify(e.content, null, 2);
           const isSnapshot = e.message.startsWith('content:');
-          const note = isSnapshot && previous !== undefined ? (previous === body ? chalk.gray('  (unchanged)') : chalk.yellow('  (changed since previous step)')) : '';
-          console.log(chalk.bold(`\n${e.phase ?? '-'}  ${e.message}`) + note);
+          const router = e.router?.id;
+          const base = previousRouter && router && previousRouter !== router ? previousPlain : previous;
+          const note = isSnapshot && base !== undefined ? (base === body ? chalk.gray('  (unchanged)') : chalk.yellow('  (changed since previous step)')) : '';
+          const routerNote = e.router?.name ? `  router: ${e.router.name}` : '';
+          console.log(chalk.bold(`\n${e.phase ?? '-'}  ${e.message}`) + routerNote + note);
           console.log(body);
-          if (isSnapshot) previous = body;
+          if (isSnapshot) {
+            previous = body;
+            previousRouter = router;
+            if (!router) previousPlain = body;
+          }
         }
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
@@ -558,11 +648,14 @@ Examples:
     .option('--session-id <id>', 'Filter by session ID')
     .option('--token <id>', 'Filter by router token ID (comma-separated for several)')
     .option('--end-user <id>', 'Filter by end-user ID')
+    .option('--model <id>', 'Only requests that used this model (comma-separated for several)')
+    .option('--type <type>', `Filter by request type: ${REQUEST_TYPES.join(' | ')}`, parseRequestType)
+    .option('--tag <key=value>', 'Filter by tag (key=value)')
     .option('--kind <kind>', `Only requests holding this kind of event: ${TIMELINE_EVENT_KINDS.join(' | ')}`, parseTimelineKind)
     .option('--outcome <outcome>', 'Filter by outcome: success | error | blocked | timeout | budget_exceeded')
     .option('--limit <n>', 'Number of requests to show', '20')
     .option('--json', 'Output as JSON')
-    .action(async (id: string | undefined, opts: { period: string; router?: string; sessionId?: string; token?: string; endUser?: string; kind?: string; outcome?: string; limit: string; json?: boolean }) => {
+    .action(async (id: string | undefined, opts: { period: string; router?: string; sessionId?: string; token?: string; endUser?: string; model?: string; type?: string; tag?: string; kind?: string; outcome?: string; limit: string; json?: boolean }) => {
       try {
         if (id) {
           const group = await api<TimelineGroup>('GET', `/api/timeline/${encodeURIComponent(id)}`);
@@ -570,7 +663,8 @@ Examples:
 
           console.log(chalk.bold(`\nRequest ${group.id}\n`));
           console.log(chalk.gray('Outcome:  ') + colorOutcome(group.outcome)
-            + (group.fallback ? chalk.yellow(`  (fallback, ${group.attempts} attempts)`) : ''));
+            + (group.fallback ? chalk.yellow(`  (fallback, ${group.attempts} attempts)`) : '')
+            + (group.clientAborted ? chalk.yellow('  (client disconnected)') : ''));
           console.log(chalk.gray('Started:  ') + new Date(group.startedAt).toLocaleString() + chalk.gray(`  (${group.durationMs}ms)`));
           for (const [label, value] of [['Router:   ', group.routerId], ['Token:    ', group.tokenId], ['Session:  ', group.sessionId], ['End user: ', group.endUserId], ['User:     ', group.userId]] as const) {
             if (value) console.log(chalk.gray(label) + value);
@@ -585,6 +679,12 @@ Examples:
         if (opts.sessionId) params.set('sessionId', opts.sessionId);
         if (opts.endUser) params.set('endUserId', opts.endUser);
         if (opts.token) params.set('tokenIds', opts.token);
+        if (opts.model) params.set('modelIds', opts.model);
+        if (opts.type) params.set('requestType', opts.type);
+        if (opts.tag) {
+          const eq = opts.tag.indexOf('=');
+          if (eq > 0 && eq < opts.tag.length - 1) params.set(`tag[${opts.tag.slice(0, eq)}]`, opts.tag.slice(eq + 1));
+        }
         if (opts.kind) params.set('kind', opts.kind);
         if (opts.outcome) params.set('outcome', opts.outcome);
 
@@ -592,7 +692,7 @@ Examples:
 
         if (opts.json) { console.log(JSON.stringify(data, null, 2)); return; }
 
-        if (data.groups.length === 0) {
+        if (data.groups.length === 0 && (data.inFlight ?? []).length === 0) {
           console.log(chalk.yellow(`No timeline entries for period: ${opts.period}`));
           return;
         }
@@ -600,6 +700,13 @@ Examples:
         const table = new Table({
           head: ['Started', 'Id', 'Router', 'Events', 'Attempts', 'Duration', 'Cost', 'Outcome'].map(h => chalk.cyan(h)),
         });
+        // Requests still being served come first, with the step they are at; cost and outcome are not known yet.
+        for (const f of data.inFlight ?? []) {
+          table.push([
+            new Date(f.timestamp).toLocaleString(), f.traceId, f.routerId ? f.routerId.slice(0, 8) : '-',
+            f.modelId ?? '-', f.attempts > 0 ? String(f.attempts) : '-', `${f.elapsedMs}ms`, '-', chalk.yellow(`in progress (${f.stage})`),
+          ]);
+        }
         for (const g of data.groups) {
           const kinds = new Map<string, number>();
           for (const e of g.events) kinds.set(e.kind, (kinds.get(e.kind) ?? 0) + 1);
@@ -611,11 +718,15 @@ Examples:
             g.fallback ? chalk.yellow(`${g.attempts} (fallback)`) : String(g.attempts),
             `${g.durationMs}ms`,
             fmtUsd(g.cost, 6),
-            colorOutcome(g.outcome),
+            colorOutcome(g.outcome) + (g.clientAborted ? chalk.yellow(' (client disconnected)') : ''),
           ]);
         }
         console.log(table.toString());
-        console.log(chalk.gray(`${data.totals.groups} requests, ${data.totals.events} events, $${data.totals.cost.toFixed(6)} USD`
+        // MCP / proxy activity is listed and counted as events, never as model requests (ROUT-588).
+        const activity = (data.totals.eventsByKind.mcp ?? 0) + (data.totals.eventsByKind.proxy ?? 0);
+        console.log(chalk.gray(`${data.totals.requests ?? data.totals.groups} requests, ${data.totals.events} events`
+          + (activity > 0 ? ` (${activity} MCP/proxy not counted as requests)` : '')
+          + `, ${usdTotal(data.totals.cost, data.totals.unpricedCalls, data.totals.unknownTokenCalls)}`
           + (data.pagination.totalRecords > data.groups.length ? ` (showing ${data.groups.length}; raise --limit to see more)` : '')));
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
@@ -665,17 +776,18 @@ Examples:
 
         if (!savings || savings.comparedCalls === 0) {
           console.log(chalk.yellow(`No comparable calls for period: ${opts.period}`));
+          if (data.summary.totalCalls === 0) printEmptyHints(opts.period, opts.router);
           return;
         }
 
-        console.log(chalk.bold(`\nSavings Report — ${opts.period.toUpperCase()}\n`));
+        console.log(chalk.bold(`\nSavings report — ${opts.period.toUpperCase()}\n`));
         console.log(chalk.gray('Compared calls: ') + savings.comparedCalls);
-        console.log(chalk.gray('Actual cost:    ') + `$${savings.comparedCost.toFixed(6)}`);
+        console.log(chalk.gray('Actual cost:    ') + `${fmtUsd(savings.comparedCost, 6)}`);
         console.log(chalk.gray('Tokens:         ') +
           `${savings.comparedInputTokens.toLocaleString()} in / ${savings.comparedOutputTokens.toLocaleString()} out`);
         if (savings.cache.inputTokens > 0) {
           console.log(chalk.gray('Prompt cache:   ') +
-            `${savings.cache.inputTokens.toLocaleString()} tokens served from cache, $${(savings.cache.cost ?? 0).toFixed(6)} saved`);
+            `${savings.cache.inputTokens.toLocaleString()} tokens served from cache, ${fmtUsd(savings.cache.cost ?? 0, 6)} saved`);
         }
 
         if (savings.baselines.length === 0) {
@@ -686,9 +798,9 @@ Examples:
             head: ['Model', 'Would cost', 'Saved', 'Saved %', 'Tokens saved'].map(h => chalk.cyan(h)),
           });
           for (const b of savings.baselines) {
-            const saved = b.costDelta >= 0 ? chalk.green(`$${b.costDelta.toFixed(6)}`) : chalk.red(`-$${Math.abs(b.costDelta).toFixed(6)}`);
+            const saved = b.costDelta >= 0 ? chalk.green(fmtUsd(b.costDelta, 6)) : chalk.red(`-${fmtUsd(Math.abs(b.costDelta), 6)}`);
             table.push([
-              b.modelId, `$${b.cost.toFixed(6)}`, saved, `${b.costDeltaPercent.toFixed(1)}%`,
+              b.modelId, fmtUsd(b.cost, 6), saved, `${b.costDeltaPercent.toFixed(1)}%`,
               b.tokenDelta.toLocaleString(),
             ]);
           }
@@ -707,7 +819,7 @@ Examples:
               optimizerLabel(o.id),
               String(o.calls),
               o.tokensSaved.toLocaleString(),
-              `$${o.costSaved.toFixed(6)}`,
+              fmtUsd(o.costSaved, 6),
               o.rolledBack > 0 ? chalk.yellow(String(o.rolledBack)) : '0',
             ]);
           }
@@ -719,7 +831,7 @@ Examples:
           console.log(chalk.bold('\nWhat the compactor did'));
           console.log(chalk.gray('Calls compacted: ') + compactor.calls);
           console.log(chalk.gray('Tokens saved:    ') + `${compactor.tokensSaved.toLocaleString()} (estimated, before/after compaction)`);
-          console.log(chalk.gray('Summary cost:    ') + `$${compactor.summaryCostUsd.toFixed(6)}`);
+          console.log(chalk.gray('Summary cost:    ') + `${fmtUsd(compactor.summaryCostUsd, 6)}`);
         }
 
         if (opts.trend) printSavingsTrend(data.series);

@@ -76,7 +76,7 @@ describe.each(lanes)('%s lane with the compactor context check', (_name, protoco
 
     it('contextCheck=false calls every candidate in order', async () => {
       const ctx = mk(['small', 'big'])
-      ;(ctx.router as { compactor?: unknown }).compactor = { contextCheck: false, mode: 'never', policies: [] }
+      ;(ctx.router as { compactor?: unknown }).compactor = { enabled: true, contextCheck: false, mode: 'never', policies: [] }
       await attempt.run(ctx)
       expect(executed).toEqual(['small'])
     })

@@ -23,15 +23,16 @@ describe('TraceLog', () => {
     ];
     render(<TraceLog entries={entries} />);
 
-    const headers = screen.getAllByRole('button').map(b => b.textContent);
-    expect(headers[0]).toContain('Request · Preprocess');
-    expect(headers[1]).toContain('Routing · Prepare');
-    expect(headers[2]).toContain('Routing · Execute');
+    // Phase headers are plain text, never a control (ROUT-855), in the order the phases ran.
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    const headers = ['Request · Preprocess', 'Routing · Prepare', 'Routing · Execute'].map(l => screen.getByText(l).parentElement!);
+    expect(headers[0]!.compareDocumentPosition(headers[1]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(headers[1]!.compareDocumentPosition(headers[2]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // The recap was the only entry of finalize, so that phase has nothing left.
-    expect(headers).toHaveLength(3);
-    // The module that spoke is on the header, so a phase is identifiable folded.
-    expect(headers[0]).toContain('pii');
-    expect(headers[1]).toContain('router');
+    expect(screen.queryByText('Finalize')).toBeNull();
+    // The module that spoke is on the header.
+    expect(headers[0]!.textContent).toContain('pii');
+    expect(headers[1]!.textContent).toContain('router');
   });
 
   it('stamps every entry with its offset from the start of the request', () => {
@@ -43,7 +44,7 @@ describe('TraceLog', () => {
     expect(screen.getByText('+0 ms')).toBeTruthy();
     expect(screen.getByText('+83 ms')).toBeTruthy();
     // The header carries how long the phase took.
-    expect(screen.getByRole('button').textContent).toContain('2 events · 83 ms');
+    expect(screen.getByText(/2 events · 83 ms/)).toBeTruthy();
   });
 
   it('folds every phase when collapsed, and opens the one that is clicked', () => {
@@ -63,10 +64,10 @@ describe('TraceLog', () => {
       { message: 'model:request', panel: 'request', details: {} },
     ]} />);
 
-    expect(screen.getByText('Router Response')).toBeTruthy();
-    expect(screen.getByText('Model Request')).toBeTruthy();
+    expect(screen.getByText('Router response')).toBeTruthy();
+    expect(screen.getByText('Model request')).toBeTruthy();
     // Panels nobody wrote to are left out.
-    expect(screen.queryByText('Router Request')).toBeNull();
+    expect(screen.queryByText('Router request')).toBeNull();
   });
 
   it('still shows an entry that belongs to no phase and no known panel', () => {
@@ -75,8 +76,8 @@ describe('TraceLog', () => {
       { message: 'guardrail:evaluated', panel: 'something-else', details: { target: 'request', rules: [{ rule: 'regex:secret', outcome: 'passed' }] } },
     ]} />);
 
-    expect(screen.getByText('Model Request')).toBeTruthy();
-    expect(screen.getByText(/regex:secret/)).toBeTruthy();
+    expect(screen.getByText('Model request')).toBeTruthy();
+    expect(screen.getByText(/Regex · secret/)).toBeTruthy();
   });
 
   it('shows what a step changed between two text snapshots (ROUT-439)', () => {
@@ -91,5 +92,36 @@ describe('TraceLog', () => {
     expect(changed[0]!.textContent).toContain('mail a@b.c');
     expect(changed[0]!.textContent).toContain('mail [EMAIL]');
     expect(screen.getByText('No change from the previous step')).toBeTruthy();
+  });
+});
+
+describe('TraceLog — fallback candidates (ROUT-945)', () => {
+  it('compares a candidate snapshot with the last plain snapshot when the previous one came from another candidate', () => {
+    const snap = (message: string, phase: string, text: string, router?: { id: string; name: string }): TraceEntry => ({ message, phase, module: 'content', panel: 'request', details: {}, at: 1, content: { messages: [text] }, ...(router ? { router } : {}) });
+    render(<TraceLog entries={[
+      snap('content:preprocessed', 'request.preprocess', 'mail [EMAIL]'),
+      snap('content:to-provider', 'routing.execute', 'mail a@b.c', { id: 'a', name: 'Primary' }),
+      snap('content:to-provider', 'routing.execute', 'mail [EMAIL]', { id: 'b', name: 'Fallback' }),
+    ]} />);
+    // Primary changed the text; Fallback restored the plain one: nothing to show as changed on Fallback.
+    const changed = screen.getAllByLabelText('Changes from the previous step');
+    expect(changed).toHaveLength(1);
+    expect(screen.getByText('No change from the previous step')).toBeTruthy();
+  });
+});
+
+describe('TraceLog — narrow screens (ROUT-945)', () => {
+  it('wraps the phase header and breaks long values', () => {
+    const { container } = render(<TraceLog entries={[{ panel: 'router-request', message: 'router:intake', details: {}, phase: 'routing.prepare' }]} />);
+    const head = screen.getByText('Routing · Prepare').parentElement!;
+    expect(head.style.flexWrap).toBe('wrap');
+    expect(container.querySelector<HTMLElement>('[style*="overflow-wrap: anywhere"]')).toBeTruthy();
+  });
+
+  it('keeps a minimum width for a guardrail rule name, so badges wrap instead of squeezing it', () => {
+    render(<TraceLog entries={[{ panel: 'router-request', message: 'guardrail:evaluated', details: { target: 'request', rules: [{ rule: 'regex', target: 'request', outcome: 'passed', ms: 1 }] }, phase: 'request.preprocess' }]} />);
+    const name = screen.getByText('Regex');
+    expect(name.style.flex).toBe('1 1 12ch');
+    expect(name.parentElement!.style.flexWrap).toBe('wrap');
   });
 });

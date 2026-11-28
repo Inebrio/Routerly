@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
+import { useFieldErrors } from '../hooks/useFieldErrors';
+import { ProviderLogo } from '../components/ProviderLogo';
 import { useTranslation, Trans } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Save, X } from 'lucide-react';
-import { providersConf, suggestConnectionLabel, CATALOG_SYNC_DEFAULT_OFF } from '@routerly/shared';
+import { ArrowLeft, Save, ShieldOff, X } from 'lucide-react';
+import { providersConf, suggestConnectionLabel, CATALOG_SYNC_DEFAULT_OFF, type ConnectionQuota, type PrivacyMetadata } from '@routerly/shared';
 import {
   getConnections, createConnection, updateConnection, getProviderDescriptors, testOpenAIOAuth,
   type ProviderDescriptor,
@@ -10,8 +12,11 @@ import {
 import DecisionEgressNotice from '../components/DecisionEgressNotice';
 import { useAuth } from '../AuthContext';
 import {
-  ConnectionCredentialsFields, emptyCredentialValues, type CredentialValues,
+  ConnectionCredentialsFields, emptyCredentialValues, type CredentialValues, oauthTokenBlocksSave,
 } from '../components/ConnectionCredentialsFields';
+import { QuotaSourcesEditor, QuotaReadings, quotaForSave, quotaSourcesInvalid } from '../components/QuotaSourcesEditor';
+import { PrivacyEffects } from '../components/PrivacyEffects';
+import { PrivacyMetadataEditor, privacyForSave, privacyMetadataInvalid } from '../components/PrivacyMetadataEditor';
 
 /**
  * The endpoint a provider is reached at unless the account overrides it. Read from the
@@ -33,7 +38,7 @@ function defaultEndpoint(providerId: string): string {
  * how well Routerly speaks to the provider, not what an operator has to bring to use it.
  */
 const CLOUD_PROVIDERS = new Set(['azure-openai', 'bedrock', 'vertex']);
-const SELF_HOSTED_PROVIDERS = new Set(['ollama', 'custom']);
+const SELF_HOSTED_PROVIDERS = new Set(['ollama', 'custom', 'omniroute']);
 const PROVIDER_GROUPS = ['directApi', 'cloudPlatform', 'subscription', 'browserSession', 'selfHosted'] as const;
 
 function providerGroup(p: ProviderDescriptor): typeof PROVIDER_GROUPS[number] {
@@ -44,10 +49,12 @@ function providerGroup(p: ProviderDescriptor): typeof PROVIDER_GROUPS[number] {
   return 'directApi';
 }
 
+/** Dedicated page: create (`/connections/new`) or edit (`/connections/:id/edit`). Back goes to the connection, or the list. */
 export function ConnectionFormPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { id } = useParams<{ id?: string }>();
+  const params = useParams<{ id?: string }>();
+  const id = params.id;
   const isEditing = Boolean(id);
   const { can } = useAuth();
 
@@ -61,12 +68,20 @@ export function ConnectionFormPage() {
   const [catalogSyncChoice, setCatalogSyncChoice] = useState<boolean | null>(null);
   const catalogSync = catalogSyncChoice ?? !(CATALOG_SYNC_DEFAULT_OFF as readonly string[]).includes(providerId);
   const [values, setValues] = useState<CredentialValues>(emptyCredentialValues());
+  const fields = useFieldErrors();
   const [oauthTest, setOauthTest] = useState<{ status: 'idle' | 'testing' | 'ok' | 'error'; msg?: string }>({ status: 'idle' });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
+  // undefined until the operator touches the editor: then a save keeps the stored value.
+  const [privacy, setPrivacy] = useState<PrivacyMetadata | undefined>(undefined);
+  const [quota, setQuota] = useState<ConnectionQuota | undefined>(undefined);
+  const canManage = can('connections:manage');
+  // Creating needs manage: a read-only role has nothing to look at in an empty create form.
+  const createDenied = !isEditing && !canManage;
 
   useEffect(() => {
+    if (createDenied) return;
     async function init() {
       setLoading(true);
       setErr('');
@@ -83,6 +98,8 @@ export function ConnectionFormPage() {
             setProviderName(conn.providerName ?? '');
             setLabel(conn.label);
             setEnabled(conn.enabled);
+            setPrivacy(conn.privacy);
+            setQuota(conn.quota);
             setCatalogSyncChoice(conn.catalogSync ?? false);
             const c = conn.credentials ?? {};
             setValues({
@@ -112,7 +129,7 @@ export function ConnectionFormPage() {
       }
     }
     init();
-  }, [id, isEditing]);
+  }, [id, isEditing, createDenied]);
 
   async function handleTestOAuth() {
     setOauthTest({ status: 'testing' });
@@ -137,6 +154,11 @@ export function ConnectionFormPage() {
   }
 
   async function handleSave() {
+    // A token with a space inside is not sent: the field says why (ROUT-935).
+    if (oauthTokenBlocksSave(providerId, values.apiKey)) return;
+    fields.reset();
+    if (quotaSourcesInvalid(quota)) { setErr(t('connections.form.quota.limitRequired')); return; }
+    if (privacyMetadataInvalid(privacy)) { setErr(t('privacy.errors.invalid')); return; }
     setSaving(true);
     setErr('');
     const credentials: Record<string, string> = {
@@ -165,11 +187,14 @@ export function ConnectionFormPage() {
           label: label.trim(),
           ...(values.endpoint ? { endpoint: values.endpoint } : {}),
           enabled,
+          privacy: privacyForSave(privacy),
+          quota: quotaForSave(quota),
           catalogSync,
         };
         if (Object.keys(credentials).length > 0) patch.credentials = credentials;
         const updated = await updateConnection(id, patch);
         if (afterLoad(id, updated.sync?.added.length ?? 0)) return;
+        navigate(`/dashboard/connections/${encodeURIComponent(id!)}`);
       } else {
         const created = await createConnection({
           providerId,
@@ -181,17 +206,23 @@ export function ConnectionFormPage() {
           enabled,
           catalogSync,
           credentials,
+          ...(privacyForSave(privacy) ? { privacy: privacyForSave(privacy)! } : {}),
+          ...(quotaForSave(quota) ? { quota: quotaForSave(quota)! } : {}),
         });
         if (afterLoad(created.id, created.sync?.added.length ?? 0)) return;
+        navigate(`/dashboard/connections/${encodeURIComponent(created.id)}`);
       }
-      navigate('/dashboard/connections');
     } catch (e) {
-      setErr(e instanceof Error ? e.message : (isEditing ? t('connections.form.errors.updateFailed') : t('connections.form.errors.createFailed')));
+      // The token field carries its own server message; anything else goes to the page.
+      if (!fields.fromError(e).includes('credentials.apiKey')) {
+        setErr(e instanceof Error ? e.message : (isEditing ? t('connections.form.errors.updateFailed') : t('connections.form.errors.createFailed')));
+      }
       setSaving(false);
     }
   }
 
-  const goBack = () => navigate('/dashboard/connections');
+  const backTo = id ? `/dashboard/connections/${encodeURIComponent(id)}` : '/dashboard/connections';
+  const goBack = () => navigate(backTo);
 
   // The exact name the server would generate, so a blank field is a preview and not a guess.
   const suggestedLabel = suggestConnectionLabel(
@@ -199,6 +230,26 @@ export function ConnectionFormPage() {
     providerId === 'custom' ? providerName.trim() || undefined : undefined,
     takenLabels,
   );
+
+  const enabledToggle = (
+    <label htmlFor="conn-enabled" style={{
+      display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer',
+      fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: 0,
+    }}>
+      <input type="checkbox" id="conn-enabled" checked={enabled} disabled={!canManage}
+        onChange={e => setEnabled(e.target.checked)} style={{ width: 16, height: 16, cursor: 'pointer' }} />
+      {t('connections.form.enabled')}
+    </label>
+  );
+
+  if (createDenied) {
+    return (
+      <div className="empty-state">
+        <ShieldOff size={40} />
+        <p>{can('connections:read') ? t('connections.form.createNoPermission') : t('connections.list.noPermission')}</p>
+      </div>
+    );
+  }
 
   if (loading) {
     return (
@@ -220,21 +271,15 @@ export function ConnectionFormPage() {
           <h1>{isEditing ? t('connections.form.editTitle') : t('connections.form.addTitle')}</h1>
           {/* Whether the connection is live is a property of the whole page, not one more
               field to fill in, so it sits by the title instead of mid-form. */}
-          <label htmlFor="conn-enabled" style={{
-            display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer',
-            fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: 0,
-          }}>
-            <input type="checkbox" id="conn-enabled" checked={enabled}
-              onChange={e => setEnabled(e.target.checked)} style={{ width: 16, height: 16, cursor: 'pointer' }} />
-            {t('connections.form.enabled')}
-          </label>
+          {enabledToggle}
         </div>
         <p>{isEditing ? t('connections.form.editSubtitle') : t('connections.form.addSubtitle')}</p>
       </div>
 
       <div className="page-body">
         <form onSubmit={e => { e.preventDefault(); handleSave(); }} autoComplete="off" style={{ maxWidth: 800 }}>
-          {err && <div className="form-error">{err}</div>}
+          {!canManage && <div className="form-note" role="note">{t('common.readOnlyNotice', { permission: 'connections:manage' })}</div>}
+          <fieldset className="form-lock" disabled={!canManage}>
 
           <div className="form-section">
             <h3 className="section-title">{t('connections.form.sectionTitle')}</h3>
@@ -260,7 +305,8 @@ export function ConnectionFormPage() {
                             // would point the account at the wrong API (T204).
                             setValues(v => ({ ...v, endpoint: defaultEndpoint(p.id) }));
                           }}>
-                          {p.label}
+                          <ProviderLogo id={p.id} label={p.label} size={22} />
+                          <span>{p.label}</span>
                         </button>
                       ))}
                     </div>
@@ -298,6 +344,7 @@ export function ConnectionFormPage() {
               onChange={patch => setValues(v => ({ ...v, ...patch }))}
               editing={isEditing}
               endpointRequired={false}
+              tokenError={fields.errors['credentials.apiKey']}
               oauthTest={providerId === 'openai-oauth'
                 ? { status: oauthTest.status, msg: oauthTest.msg, onTest: handleTestOAuth }
                 : undefined}
@@ -317,10 +364,24 @@ export function ConnectionFormPage() {
             </div>
           </div>
 
+          <div className="form-section">
+            <QuotaSourcesEditor value={quota} onChange={setQuota} readOnly={!canManage} />
+            {isEditing && id && <QuotaReadings connectionId={id} />}
+          </div>
+
+          <div className="form-section">
+            <PrivacyMetadataEditor value={privacy} onChange={setPrivacy} readOnly={!canManage} />
+            {isEditing && id && <PrivacyEffects connectionId={id} />}
+          </div>
+
+          </fieldset>
+
+          {/* Next to the save button: at the top of a long form a failed save looked like nothing happened. */}
+          {err && <div className="form-error" role="alert" style={{ marginTop: 24 }}>{err}</div>}
           <div style={{ display: 'flex', gap: 8 }}>
-            <button type="submit" className="btn btn-primary" disabled={saving}>
+            {canManage && <button type="submit" className="btn btn-primary" disabled={saving || oauthTokenBlocksSave(providerId, values.apiKey)}>
               {saving ? <span className="spinner" /> : <><Save size={14} /> {isEditing ? t('connections.form.save') : t('connections.form.create')}</>}
-            </button>
+            </button>}
             <button type="button" className="btn btn-secondary" onClick={goBack}>
               <X size={14} /> {t('connections.form.cancel')}
             </button>
