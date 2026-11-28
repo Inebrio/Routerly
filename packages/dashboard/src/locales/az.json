@@ -1592,8 +1592,6 @@
       "add": "Əlavə et",
       "removeConfirm": "\"{{url}}\" anbarı silinsin?",
       "channelDefault": "Repozitoriyanın standartı",
-      "verifiedOf": "{{total}} modeldən {{verified}} yoxlanılıb. Son yoxlama: {{date}}.",
-      "verifiedNone": "{{total}} modeldən 0 yoxlanılıb: heç bir model təklif olunmur.",
       "causes": {
         "http_error": "{{file}}: HTTP statusu {{status}}",
         "timeout": "{{file}}: vaxtında cavab yoxdur",
@@ -4672,9 +4670,6 @@
       "saveFailed": "Xərc qrupunu yadda saxlamaq mümkün olmadı",
       "deleteFailed": "Xərc qrupunu silmək mümkün olmadı"
     }
-  },
-  "catalog": {
-    "syncNotVerified": "{{count}} kataloq modeli yoxlanılmayıb və təklif olunmayıb."
   },
   "apiErrors": {
     "model_not_selectable": "Bu modellər trafik qəbul edə bilməz: {{models}}. Onları Modellər bölməsində aktivləşdirin və ya başqalarını seçin."

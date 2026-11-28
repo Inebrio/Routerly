@@ -1592,8 +1592,6 @@
       "add": "Hozzáadás",
       "removeConfirm": "\"{{url}}\" adattár eltávolítása?",
       "channelDefault": "A tároló alapértelmezése",
-      "verifiedOf": "{{total}} modellből {{verified}} ellenőrizve. Utolsó ellenőrzés: {{date}}.",
-      "verifiedNone": "{{total}} modellből 0 ellenőrizve: egyetlen modellt sem javasol.",
       "causes": {
         "http_error": "{{file}}: HTTP-állapot {{status}}",
         "timeout": "{{file}}: nem érkezett válasz időben",
@@ -4673,9 +4671,6 @@
       "saveFailed": "Nem sikerült elmenteni a kiadási csoportot",
       "deleteFailed": "Nem sikerült törölni a kiadási csoportot"
     }
-  },
-  "catalog": {
-    "syncNotVerified": "{{count}} katalógusmodell nincs ellenőrizve, ezért nem lett javasolva."
   },
   "apiErrors": {
     "model_not_selectable": "Ezek a modellek nem fogadhatnak forgalmat: {{models}}. Engedélyezze őket a Modellek oldalon, vagy válasszon másikat."

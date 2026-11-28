@@ -1592,8 +1592,6 @@
       "add": "Lägg till",
       "removeConfirm": "Ta bort arkiv \"{{url}}\"?",
       "channelDefault": "Repositoriets standard",
-      "verifiedOf": "{{verified}} av {{total}} modeller verifierade. Senast verifierad: {{date}}.",
-      "verifiedNone": "0 av {{total}} modeller verifierade: ingen modell föreslås.",
       "causes": {
         "http_error": "{{file}}: HTTP-status {{status}}",
         "timeout": "{{file}}: inget svar i tid",
@@ -4673,9 +4671,6 @@
       "saveFailed": "Misslyckades att spara utgiftsgruppen",
       "deleteFailed": "Misslyckades att ta bort utgiftsgruppen"
     }
-  },
-  "catalog": {
-    "syncNotVerified": "{{count}} katalogmodeller är inte verifierade och föreslogs inte."
   },
   "apiErrors": {
     "model_not_selectable": "Dessa modeller kan inte ta emot trafik: {{models}}. Aktivera dem under Modeller eller välj andra."

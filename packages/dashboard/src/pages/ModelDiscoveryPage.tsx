@@ -97,7 +97,7 @@ export function ModelDiscoveryPage() {
   }, [connectionId]);
 
   // Connection mode: the catalog of that provider, `present` = already on this connection (shown as isConfigured).
-  // A provider the catalog has no verified models for is not a failure: the page shows the empty state below.
+  // A provider the catalog has no models for is not a failure: the page shows the empty state below.
   const loadEntries = async (): Promise<CatalogEntry[]> => connectionId
     ? (await getConnectionCatalog(connectionId).catch((e: ApiError) => { if (e.code === 'connection_without_catalog') return []; throw e; }))
       .map(({ present, ...e }) => ({ ...e, isConfigured: present }))

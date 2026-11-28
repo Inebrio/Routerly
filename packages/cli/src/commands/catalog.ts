@@ -12,18 +12,6 @@ interface RepoStatus {
   updatedAt: string | null;
   lastChecked: string | null;
   error: string | null;
-  /** Set by the service: models of the repository, how many are verified (proposed) and when the latest was verified. */
-  totalModels?: number;
-  verifiedModels?: number;
-  verifiedAt?: string | null;
-}
-
-/** The one line that says how much of a repository the product proposes (only verified models are). */
-function verifiedLine(s: RepoStatus): string {
-  if (s.totalModels === undefined) return '';
-  return s.verifiedAt
-    ? chalk.gray(`  ${s.verifiedModels} of ${s.totalModels} models verified, last verified ${s.verifiedAt}`)
-    : chalk.yellow(`  0 of ${s.totalModels} models verified: no model is proposed`);
 }
 
 async function getRepos(): Promise<ProviderRepo[]> {
@@ -252,7 +240,7 @@ export function makeCatalogCommand(): Command {
         console.log(chalk.green('Catalog cache refreshed.'));
         for (const s of Array.isArray(status) ? status : []) {
           const state = s.error ? chalk.red(`error: ${s.error}`) : s.enabled === false ? chalk.gray('disabled') : chalk.green('ok');
-          console.log(`  ${s.url}  ${state}${verifiedLine(s)}`);
+          console.log(`  ${s.url}  ${state}`);
         }
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
@@ -261,15 +249,15 @@ export function makeCatalogCommand(): Command {
     });
 
   cmd.command('status')
-    .description('Show each catalog repository: last check, and how many of its models are verified (only those are proposed)')
-    .option('--json', 'Output the repository status as JSON (totalModels, verifiedModels, verifiedAt)')
+    .description('Show each catalog repository: URL, state and last check')
+    .option('--json', 'Output the repository status as JSON')
     .action(async (opts: { json?: boolean }) => {
       try {
         const status = await api<RepoStatus[]>('GET', '/api/catalog/status');
         if (opts.json) { console.log(JSON.stringify(status, null, 2)); return; }
         for (const s of Array.isArray(status) ? status : []) {
           const state = s.error ? chalk.red(`error: ${s.error}`) : s.enabled === false ? chalk.gray('disabled') : chalk.green('ok');
-          console.log(`${s.url}  ${state}  checked ${s.lastChecked ?? '—'}${verifiedLine(s)}`);
+          console.log(`${s.url}  ${state}  checked ${s.lastChecked ?? '—'}`);
         }
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));

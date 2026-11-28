@@ -1592,8 +1592,6 @@
       "add": "Tambah",
       "removeConfirm": "Hapus repositori \"{{url}}\"?",
       "channelDefault": "Lalai repositori",
-      "verifiedOf": "{{verified}} daripada {{total}} model disahkan. Terakhir disahkan: {{date}}.",
-      "verifiedNone": "0 daripada {{total}} model disahkan: tiada model dicadangkan.",
       "causes": {
         "http_error": "{{file}}: status HTTP {{status}}",
         "timeout": "{{file}}: tiada respons dalam masa",
@@ -4673,9 +4671,6 @@
       "saveFailed": "Gagal menyimpan kumpulan perbelanjaan",
       "deleteFailed": "Gagal memadam kumpulan perbelanjaan"
     }
-  },
-  "catalog": {
-    "syncNotVerified": "{{count}} model katalog belum disahkan dan tidak dicadangkan."
   },
   "apiErrors": {
     "model_not_selectable": "Model ini tidak boleh menerima trafik: {{models}}. Dayakan di halaman Model atau pilih yang lain."
