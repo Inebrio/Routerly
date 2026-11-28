@@ -177,10 +177,10 @@ routerly connections list --json
 ### `routerly connections authorize`
 
 ```
-routerly connections authorize [--label <label>] [--connection <id>]
+routerly connections authorize [--label <label>] [--connection <idOrLabel>]
 ```
 
-Authorizes a GitHub Copilot connection with the GitHub device flow: prints a code and `https://github.com/login/device`, waits until you confirm it, then creates a `github-copilot` connection (or, with `--connection <id>`, replaces the token of an existing one). The GitHub token stays in the service: the CLI only receives a single-use `authorizationId` (valid 10 minutes). Exits 1 when the code expires, GitHub denies the authorization, the account has no Copilot access or GitHub is unreachable. Requires `connections:manage`. See the [GitHub Copilot guide](../guides/github-copilot.md).
+Authorizes a GitHub Copilot connection with the GitHub device flow: prints a code and `https://github.com/login/device`, waits until you confirm it, then creates a `github-copilot` connection (or, with `--connection <idOrLabel>`, replaces the token of an existing one). The GitHub token stays in the service: the CLI only receives a single-use `authorizationId` (valid 10 minutes). Exits 1 when the code expires, GitHub denies the authorization, the account has no Copilot access or GitHub is unreachable. Requires `connections:manage`. See the [GitHub Copilot guide](../guides/github-copilot.md).
 
 ### `routerly connections add`
 

@@ -537,7 +537,7 @@ Examples:
   cmd.command('authorize')
     .description('Authorize a GitHub Copilot connection through the GitHub device flow')
     .option('--label <label>', 'Label for the new connection (default: generated)')
-    .option('--connection <id>', 'Re-authorize an existing github-copilot connection instead of creating one')
+    .option('--connection <idOrLabel>', 'Re-authorize an existing github-copilot connection instead of creating one')
     .addHelpText('after', `
 Examples:
   routerly connections authorize --label "Copilot"
@@ -546,6 +546,8 @@ Examples:
 `)
     .action(async (opts: { label?: string; connection?: string }) => {
       try {
+        // Resolved before the device flow: an unknown connection fails at once.
+        const existing = opts.connection ? await resolveConnection(opts.connection) : undefined;
         const d = await api<{ deviceCode: string; userCode: string; verificationUri: string; expiresIn: number; interval: number }>(
           'POST', '/api/connections/github-copilot/device-code');
         console.log(`Open ${chalk.cyan(d.verificationUri)} and enter the code: ${chalk.bold(d.userCode)}`);
@@ -565,8 +567,8 @@ Examples:
           else if (r.status === 'no_access') throw new Error('this account has no access to GitHub Copilot');
         }
         const credentials = { authorizationId };
-        if (opts.connection) {
-          await api<ProviderConnection>('PATCH', `/api/connections/${encodeURIComponent(opts.connection)}`, { credentials });
+        if (existing) {
+          await api<ProviderConnection>('PATCH', `/api/connections/${encodeURIComponent(existing.id)}`, { credentials });
           console.log(chalk.green(`✓ Connection "${opts.connection}" re-authorized.`));
         } else {
           const created = await api<ProviderConnection>('POST', '/api/connections', {

@@ -684,6 +684,16 @@ describe('connections authorize', () => {
     expect(vi.mocked(console.log).mock.calls.join('\n')).toContain('ABCD-1234');
   });
 
+  it('re-authorizes a connection given by label', async () => {
+    mockApi
+      .mockResolvedValueOnce([{ id: 'c9', label: 'copilot' }])
+      .mockResolvedValueOnce(device)
+      .mockResolvedValueOnce({ status: 'authorized', authorizationId: 'auth-2' })
+      .mockResolvedValueOnce({});
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'authorize', '--connection', 'copilot']);
+    expect(mockApi).toHaveBeenLastCalledWith('PATCH', '/api/connections/c9', { credentials: { authorizationId: 'auth-2' } });
+  });
+
   it.each([['denied', /denied/], ['expired', /expired/], ['no_access', /no access/]])('exits 1 on %s', async (status, message) => {
     const exit = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
     mockApi.mockResolvedValueOnce(device).mockResolvedValueOnce({ status });
