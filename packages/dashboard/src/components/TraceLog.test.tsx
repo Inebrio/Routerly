@@ -77,7 +77,7 @@ describe('TraceLog', () => {
     ]} />);
 
     expect(screen.getByText('Model request')).toBeTruthy();
-    expect(screen.getByText(/regex:secret/)).toBeTruthy();
+    expect(screen.getByText(/Regex · secret/)).toBeTruthy();
   });
 
   it('shows what a step changed between two text snapshots (ROUT-439)', () => {
