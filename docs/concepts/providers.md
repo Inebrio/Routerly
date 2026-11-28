@@ -122,7 +122,7 @@ Each configured repository tracks:
 
 ### Catalog-tracked model fields
 
-When you add a model from the catalog, Routerly tracks which fields (input price, output price, context window, capabilities, etc.) came from the catalog. Catalog-tracked fields automatically sync with the provider's catalog every 6 hours — or immediately when you manually refresh the catalog via **Settings > Provider catalog > Refresh Cache** or `routerly catalog refresh`.
+When you add a model from the catalog, Routerly tracks which fields (input price, output price, context window, capabilities, etc.) came from the catalog. Catalog-tracked fields automatically sync with the provider's catalog every 6 hours — or immediately when you manually refresh the catalog via **Settings > Provider Catalog > Refresh Cache** or `routerly catalog refresh`.
 
 **Auto-sync fields:**
 - Input price per 1M tokens

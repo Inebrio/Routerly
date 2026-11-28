@@ -27,9 +27,9 @@ curl -fsSL https://www.routerly.ai/install.sh | bash -s -- --version v0.6.1   # 
 routerly auth login --url http://localhost:3000 --email you@example.com
 routerly model add --id gpt-5-mini --provider openai --api-key "$OPENAI_API_KEY" --input-price 0.25 --output-price 2
 routerly model add --id gpt-5-nano --provider openai --api-key "$OPENAI_API_KEY" --input-price 0.05 --output-price 0.4
-routerly router create --name "My app"                          # prints the router token sk-rt-…, once
-routerly router model add "My app" gpt-5-mini && routerly router model add "My app" gpt-5-nano
-routerly router routing policy enable "My app" cheapest && routerly router routing policy enable "My app" health
+routerly router create --name "My App"                          # prints the router token sk-rt-…, once
+routerly router model add "My App" gpt-5-mini && routerly router model add "My App" gpt-5-nano
+routerly router routing policy enable "My App" cheapest && routerly router routing policy enable "My App" health
 curl localhost:3000/v1/chat/completions -H "Authorization: Bearer sk-rt-…" -H 'content-type: application/json' \
   -d '{"model":"auto","messages":[{"role":"user","content":"Say ok"}]}'
 ```
@@ -50,23 +50,23 @@ Each recipe is a set of policies on one router. Policies are combined into one r
 
 **Cost.** Cheapest model that is healthy.
 ```bash
-routerly router routing policy enable "My app" cheapest
-routerly router routing policy enable "My app" health
+routerly router routing policy enable "My App" cheapest
+routerly router routing policy enable "My App" health
 ```
 Trace: the cheapest candidate scores 1.00, the others less; `health` keeps a failing model out of the top.
 
 **Speed and continuity.** Fastest model, away from rate-limited or failing ones.
 ```bash
-routerly router routing policy enable "My app" performance
-routerly router routing policy enable "My app" rate-limit
-routerly router routing policy enable "My app" health
+routerly router routing policy enable "My App" performance
+routerly router routing policy enable "My App" rate-limit
+routerly router routing policy enable "My App" health
 ```
 Trace: `performance` scores from observed latency, so it needs some traffic before it separates candidates.
 
 **Quality.** Respect the model the client names, break ties on price.
 ```bash
-routerly router routing policy enable "My app" model-preference --config '{"bonus":0.8}'
-routerly router routing policy enable "My app" cheapest
+routerly router routing policy enable "My App" model-preference --config '{"bonus":0.8}'
+routerly router routing policy enable "My App" cheapest
 ```
 Trace: a client asking for `gpt-5-mini` gets it (0.60 against 0.33 for the cheaper candidate); a client sending `auto` gets the cheapest.
 

@@ -81,8 +81,8 @@ Built-in pricing presets are available for well-known model IDs. If a preset is 
 A **router** is an isolated workspace. It gets its own Bearer token and its own routing configuration.
 
 ```bash
-routerly router create --name "My app"
-routerly router model add "My app" gpt-5-mini
+routerly router create --name "My App"
+routerly router model add "My App" gpt-5-mini
 ```
 
 `router create` makes an empty router; target models are attached one at a time with `router model add`, which is also where you set the priority and the routing guidance for that model.

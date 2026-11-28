@@ -60,7 +60,7 @@ Shows and lets you edit:
 - **Name** — display name for the router
 - **Slug** — URL-safe identifier (read-only after creation)
 - **Timeout (TTFT)** — how long a model attempt may take to produce its first token, in milliseconds. Without streaming the first token arrives with the whole response, so the limit covers the full answer. Defaults to `30000`; `0` waits as long as the provider takes
-- **Trace content** — off by default. Traces always record metadata (models, scores, guardrail outcomes, tokens, cost, latency); turn **Capture prompts and answers** on to also record the message contents. They are stored with the usage record, shown in the [Usage](usage.md#trace-view) trace view and the [Playground](playground.md#debug), included in [exported traces](settings.md#exporting-traces), and visible only to users with the `trace:read` permission (changing the switch needs `trace:capture`). CLI equivalent: `routerly router edit <router> --trace-content`
+- **Trace content** — off by default. Traces always record metadata (models, scores, guardrail outcomes, tokens, cost, latency); turn **Capture prompts and answers** on to also record the message contents. They are stored with the usage record, shown in the [Usage](usage.md) trace view and the [Playground](playground.md#debug), included in [exported traces](settings.md#exporting-traces), and visible only to users with the `trace:read` permission (changing the switch needs `trace:capture`). CLI equivalent: `routerly router edit <router> --trace-content`
 - **Same model during tool use** — off by default (router kind only). When the model uses a tool (for example a web search) the client runs it and sends the result back as a new request, so one answer can take several rounds. On: every round goes to the model chosen at the first one, without routing again, so the answer does not change model halfway and is faster; if that model is no longer available, routing chooses again. Off: every round is routed again and a different model may answer. CLI equivalent: `routerly router edit <router> --keep-model-in-tool-loop`.
 - **Moderation fallback** — off by default (router kind only). When a provider refuses a request for content-policy reasons, the router tries a model on a different provider instead of returning the refusal. The refused prompt **is sent to the substitute model**. How it works, what is detected and its limits: [Moderation fallback](../concepts/routing.md#moderation-fallback). CLI equivalent: `routerly router edit <router> --moderation-fallback`
 - **Notification channels** — optional per-router override: tick external notification channels (webhook, email, native…) that also receive this router's events, in addition to the channels matching globally. Shown only to users with the `notification:write` permission. CLI equivalent: `routerly router edit <router> --notification-channel <channel>`
@@ -140,7 +140,7 @@ badge (like the call configuration), because the profile's value wins.
 Change it on the [Profiles](./profiles.md) page.
 
 On an Orchestrator, the same select sits above the candidate policies, with a
-description about ordering Candidate routers, and **Save candidates**
+description about ordering candidate routers, and **Save candidates**
 persists it. A routing profile does not apply to an Orchestrator. Without
 `router:write` the select is read-only.
 
@@ -511,9 +511,9 @@ The router filter is applied once and then kept with the other Usage filters in 
 
 On the Usage page:
 
-- The [Usage Table](./usage.md#usage-table) lists each call: time, router and token, model, type, caller, tokens, cost, latency and status. A `blocked` status means a guardrail rule rejected the request before it reached any model: zero tokens and zero cost are recorded.
-- Each row is a link to the call's [Trace view](./usage.md#trace-view), which shows the full routing decision: which policies ran, which models were considered, and why the final model was chosen. Middle-click or Ctrl/Cmd+click opens it in a new browser tab.
-- The list refreshes on its own, see [Live Polling](./usage.md#live-polling); a refresh keeps the filters, including the router filter.
+- The [Usage Table](./usage.md) lists each call: time, router and token, model, type, caller, tokens, cost, latency and status. A `blocked` status means a guardrail rule rejected the request before it reached any model: zero tokens and zero cost are recorded.
+- Each row is a link to the call's [Trace view](./usage.md), which shows the full routing decision: which policies ran, which models were considered, and why the final model was chosen. Middle-click or Ctrl/Cmd+click opens it in a new browser tab.
+- The list refreshes on its own, see [Live Polling](./usage.md); a refresh keeps the filters, including the router filter.
 
 ---
 

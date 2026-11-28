@@ -151,7 +151,7 @@ which is where the readers pick it up:
 
 | Reader | What it does with the trace |
 |--------|-----------------------------|
-| Usage | Stores it on the usage record once the trace closes, shown as the [trace view](../dashboard/usage.md#trace-view) grouped by phase |
+| Usage | Stores it on the usage record once the trace closes, shown as the [trace view](../dashboard/usage.md) grouped by phase |
 | Live stream | `GET /api/traces/stream`, the management side channel the [Playground](../dashboard/playground.md) reads while the answer is still streaming |
 | Console | Prints every entry as it happens, one line each (see below) |
 | Integrations | [Exports](../api/management#trace-export) it as OTLP spans or a signed webhook payload, per integration and with its own sample rate |

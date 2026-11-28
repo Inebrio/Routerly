@@ -13,7 +13,7 @@ pick a model from the candidate set.
 
 A `passthrough`-kind Router does not use this policy layer at all. An
 `orchestrator`-kind Router uses a restricted subset of it, scored against its
-Candidate routers instead of models — see [Orchestrators and Passthrough
+candidate routers instead of models — see [Orchestrators and Passthrough
 Routers](#orchestrators-and-passthrough-routers) below.
 
 :::tip Benchmarks
@@ -354,7 +354,7 @@ Orchestrator's candidates are opaque to the client the same way a
 `router`-kind Router's provider configuration is.
 
 An Orchestrator can also carry its own routing policies, scored against its
-Candidate routers rather than models. Only the policies whose scoring is
+candidate routers rather than models. Only the policies whose scoring is
 Router-attribute-based, not model-attribute-based, are supported:
 [`health`](#health), [`rate-limit`](#rate-limit), [`fairness`](#fairness),
 [`performance`](#performance), and [`budget-remaining`](#budget-remaining).
@@ -363,7 +363,7 @@ The other 6 (`cheapest`, `context`, `capability`, `llm`, `semantic-intent`,
 has none of.
 
 An Orchestrator has its own `rankingAlgorithm` (same values as above; with `decision-model` it also has
-`rankingDecision`) that orders its Candidate routers from the per-candidate scores. It is
+`rankingDecision`) that orders its candidate routers from the per-candidate scores. It is
 always the Orchestrator's own value: a routing profile does not apply to an
 Orchestrator. Each request emits an `orchestrator:recap` trace entry with
 the final candidate order.
@@ -382,7 +382,7 @@ names remain unique among themselves. Its `models` list always carries a
 fixed pass-through entry, and two things do not apply to a request that
 resolves to it, unlike every other Router kind:
 
-- **No Routerly authentication.** The path carries No router token; the
+- **No Routerly authentication.** The path carries no router token; the
   client's own `Authorization`/`x-api-key` header is forwarded unchanged to
   the real `api.openai.com` or `api.anthropic.com`.
 - **No budgets or usage limits.** Cost is unknown for traffic Routerly never
@@ -565,13 +565,13 @@ To keep routing inside one provider, attach only that provider's models: see [Ro
 
 ```bash
 # Add a target model to a Router, with a hint for the routing model
-routerly router model add "My app" gpt-5-mini --prompt "Short factual answers"
+routerly router model add "My App" gpt-5-mini --prompt "Short factual answers"
 
 # List the target models of a Router
-routerly router model list "My app"
+routerly router model list "My App"
 
 # Remove a model
-routerly router model remove "My app" gpt-5-mini
+routerly router model remove "My App" gpt-5-mini
 ```
 
 Budgets are not set here: they live on the model (`routerly model edit <id> --limits-json`) or on a Router token. See [Budgets and Limits](./budgets-and-limits.md).

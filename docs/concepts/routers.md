@@ -29,9 +29,9 @@ A `router`-kind Router has:
 ### CLI
 
 ```bash
-routerly router create --name "My app"
-routerly router model add "My app" gpt-5-mini
-routerly router model add "My app" claude-haiku-4-5
+routerly router create --name "My App"
+routerly router model add "My App" gpt-5-mini
+routerly router model add "My App" claude-haiku-4-5
 ```
 
 A Router is created empty. Target models are attached one at a time, so each one can carry its own routing guidance (read by the LLM routing policy, never sent upstream).
@@ -61,7 +61,7 @@ Shows the Router name, the TTFT timeout, and the connection snippet (base URL an
 
 ### Orchestrator
 
-Only shown on an `orchestrator`-kind Router: the priority-ordered list of Candidate routers it forwards to (drag to reorder in the dashboard — the position determines tie-break priority, there is no separate weight). See [Concepts: Architecture](./architecture.md#router-orchestrator-passthrough).
+Only shown on an `orchestrator`-kind Router: the priority-ordered list of candidate routers it forwards to (drag to reorder in the dashboard — the position determines tie-break priority, there is no separate weight). See [Concepts: Architecture](./architecture.md#router-orchestrator-passthrough).
 
 ### Routing
 
@@ -92,7 +92,7 @@ Not a tab of its own: the **Usage** button in the page header opens the Usage pa
 
 ## How a request reaches a router
 
-There is one set of proxy paths, `/v1/...`, and No router prefix in the URL. The Router is resolved from the Bearer token: a Router token belongs to exactly one Router, so the token alone says which routing configuration, budgets and guardrails apply. (A Passthrough router's pass-through entry is the exception: it is resolved from the `/passthrough/<slug>/...` URL path instead, with no Routerly-issued token. A Passthrough router that also has real target models configured is issued a token like any other Router — see [Concepts: Architecture](./architecture.md#passthrough-which-path-a-request-takes) — and requests to those models go through `/v1/...` with that token like any other Router's.)
+There is one set of proxy paths, `/v1/...`, and no router prefix in the URL. The Router is resolved from the Bearer token: a Router token belongs to exactly one Router, so the token alone says which routing configuration, budgets and guardrails apply. (A Passthrough router's pass-through entry is the exception: it is resolved from the `/passthrough/<slug>/...` URL path instead, with no Routerly-issued token. A Passthrough router that also has real target models configured is issued a token like any other Router — see [Concepts: Architecture](./architecture.md#passthrough-which-path-a-request-takes) — and requests to those models go through `/v1/...` with that token like any other Router's.)
 
 To send traffic to a different Router, use that Router's token.
 
@@ -102,7 +102,7 @@ To send traffic to a different Router, use that Router's token.
 
 ```bash
 routerly router list
-routerly router remove "My app"
+routerly router remove "My App"
 ```
 
 :::warning

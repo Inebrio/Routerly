@@ -94,8 +94,8 @@ Then create the admin account at `http://localhost:3000/dashboard`, log in from 
 ```bash
 routerly auth login --url http://localhost:3000 --email you@example.com
 routerly model add --id gpt-5-mini --provider openai --api-key sk-YOUR_KEY
-routerly router create --name "My app"
-routerly router model add "My app" gpt-5-mini
+routerly router create --name "My App"
+routerly router model add "My App" gpt-5-mini
 ```
 
 Open `http://localhost:3000/dashboard` to manage everything from the web UI.

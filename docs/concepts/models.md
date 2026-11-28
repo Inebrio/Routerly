@@ -114,8 +114,8 @@ The catalog declares the same list (`tools`, `thinking`, `vision`, `json`, `embe
 A model is not usable in a router until it is assigned. From the CLI, add one model at a time:
 
 ```bash
-routerly router model add "My app" gpt-5-mini
-routerly router model add "My app" claude-haiku-4-5 --prompt "Use for short, cheap answers"
+routerly router model add "My App" gpt-5-mini
+routerly router model add "My App" claude-haiku-4-5 --prompt "Use for short, cheap answers"
 ```
 
 From the dashboard, open the router → **Routing** tab, then drag and drop models into the routing configuration.

@@ -616,7 +616,7 @@ routerly model discover [options]
 | Option | Description |
 |--------|-------------|
 | `--provider <name>` | Filter by provider (`openai`, `anthropic`, `gemini`, `ollama`, …) |
-| `--connection <id|label>` | Only the catalog of that connection's provider; `★` means already on that connection (ROUT-768) |
+| `--connection <id\|label>` | Only the catalog of that connection's provider; `★` means already on that connection (ROUT-768) |
 | `--json` | Output raw JSON |
 
 Displays a table of known models with their context window, modalities, and pricing. It does not group the same model offered by different providers and does not show the cache price: filter with `--provider` and compare the rows. Models already configured in your Routerly instance are marked with a `★`.
@@ -2551,8 +2551,8 @@ routerly mcp-server add demo --stdio npx --arg -y --arg @modelcontextprotocol/se
 ```bash
 routerly mcp-server list [--json]
 routerly mcp-server show <id> [--json]
-routerly mcp-server add <id> [--url <url> | --from-catalog <entry> | --stdio <command>] [--label <l>] [--Header name=value]... [--arg <value>]... [--env NAME=value]... [--timeout-ms <ms>]
-routerly mcp-server update <id> [--label] [--url] [--enable|--disable] [--Header name=value]... [--remove-Header name]... [--stdio <command>] [--arg <value>]... [--clear-args] [--env NAME=value]... [--remove-env NAME]...
+routerly mcp-server add <id> [--url <url> | --from-catalog <entry> | --stdio <command>] [--label <l>] [--header Name=value]... [--arg <value>]... [--env NAME=value]... [--timeout-ms <ms>]
+routerly mcp-server update <id> [--label] [--url] [--enable|--disable] [--header Name=value]... [--remove-header Name]... [--stdio <command>] [--arg <value>]... [--clear-args] [--env NAME=value]... [--remove-env NAME]...
 routerly mcp-server remove <id>
 routerly mcp-server discover <id>
 routerly mcp-server test <id>

@@ -21,7 +21,7 @@ Routerly can mask personal data in the text that goes to a model and in the answ
 
 ## Turn it on
 
-A router has a list of PII policies. Each one picks entities, custom patterns, a direction (`request`, `response` or `both`) and, for responses, a streaming buffer. Configure them in the dashboard (router security rules, **PII policies**) or with the CLI (`routerly router pii`, see the [CLI reference](../cli/commands.md)). Several enabled policies are merged per direction. Details: [Security policies](../concepts/security.md#pii-scrubbing).
+A router has a list of PII policies. Each one picks entities, custom patterns, a direction (`request`, `response` or `both`) and, for responses, a streaming buffer. Configure them in the dashboard (router security rules, **PII Policies**) or with the CLI (`routerly router pii`, see the [CLI reference](../cli/commands.md)). Several enabled policies are merged per direction. Details: [Security policies](../concepts/security.md#pii-scrubbing).
 
 ## Before and after
 

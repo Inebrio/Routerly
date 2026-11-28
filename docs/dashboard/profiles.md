@@ -118,7 +118,7 @@ not editable and no save button is shown. Clone one to customize it.
 - **Model selectors**: policy and ranking models follow the router rules: only models that receive
   traffic are offered, a saved one that does not is kept with a warning
   ([which models the selectors offer](./routers.md#which-models-the-selectors-offer)).
-- **Call configuration**: the same editor as the router [Routing tab](./routers.md#call-configuration), shown for routing profiles. Routers assigned to the profile use this configuration instead of their own. An invalid value blocks saving. Built-in profiles have none.
+- **Call configuration**: the same editor as the router [Routing tab](./routers.md), shown for routing profiles. Routers assigned to the profile use this configuration instead of their own. An invalid value blocks saving. Built-in profiles have none.
 
 - **Privacy requirements**: the same editor as the router [Routing tab](./routers.md#privacy). Routers assigned to the profile merge these with their own requirements (strictest wins), so a change applies to every bound router. Built-in profiles have none.
 

@@ -184,7 +184,7 @@ routerly model edit gpt-5-mini --limits-json \
 Per-token limits are set on the token, one spec per model:
 
 ```bash
-routerly router token edit "My app" <token-id> \
+routerly router token edit "My App" <token-id> \
   --add-limit "gpt-5-mini:cost:period:daily:5"
 ```
 

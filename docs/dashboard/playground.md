@@ -67,7 +67,7 @@ The **Debug** sidebar (right side of the screen) shows one card per conversation
 turn, newest first: the turn you just sent is open at the top, the earlier ones
 folded under it. Each card reads on two levels: the **summary** in the card
 itself, and the **trace log** it holds one click deeper. Same two levels the
-[Usage trace view](usage.md#trace-view) uses, on the same data. Clicking the turn
+[Usage trace view](usage.md) uses, on the same data. Clicking the turn
 header folds the whole card away.
 
 ![Playground Debug panel showing the turn summary card above the collapsed trace log](../assets/screenshot-playground-trace.png)
@@ -110,7 +110,7 @@ This is where you see the individual guardrail rules with their scores and
 thresholds, the PII scan on both sides of the call, every optimizer step, the
 policy scores behind the routing decision, and the payload actually sent
 upstream. The full list of entries is documented in the
-[Usage trace view](usage.md#trace-log).
+[Usage trace view](usage.md).
 
 :::note
 Trace data never travels on the LLM wire. The Playground picks a correlation id, sends it on the request as `x-routerly-trace`, and reads the entries live from the management side channel (`GET /api/traces/stream`). The response returned to your application is exactly what the provider sent.

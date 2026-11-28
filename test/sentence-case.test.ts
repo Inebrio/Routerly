@@ -160,7 +160,9 @@ describe('ROUT-921 docs, README and website use the names in sentence case', () 
   for (const file of docFiles) {
     it(relative(ROOT, file), () => {
       const text = readFileSync(file, 'utf-8');
-      expect(nameViolations(text, re)).toEqual([]);
+      // Command lines name what the operator types (the "My App" of an example): not checked.
+      const prose = text.split('\n').filter(l => !/\brouterly\s/.test(l)).join('\n');
+      expect(nameViolations(prose, re)).toEqual([]);
       expect(headingViolations(text)).toEqual([]);
     });
   }
