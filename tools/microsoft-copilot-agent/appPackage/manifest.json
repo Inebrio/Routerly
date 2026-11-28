@@ -1,0 +1,42 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.21/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.21",
+  "version": "0.1.0",
+  "id": "REPLACE-WITH-NEW-GUID",
+  "developer": {
+    "name": "REPLACE-WITH-DEVELOPER-NAME",
+    "websiteUrl": "https://routerly.ai",
+    "privacyUrl": "https://routerly.ai",
+    "termsOfUseUrl": "https://routerly.ai"
+  },
+  "name": {
+    "short": "Routerly",
+    "full": "Routerly router agent"
+  },
+  "description": {
+    "short": "Answers with a Routerly router.",
+    "full": "Sends each message to a Routerly router, which picks the model and streams the answer back. Send /reset to start a new conversation."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#FFFFFF",
+  "bots": [
+    {
+      "botId": "REPLACE-WITH-ENTRA-APP-CLIENT-ID",
+      "scopes": ["personal"],
+      "supportsFiles": false,
+      "isNotificationOnly": false
+    }
+  ],
+  "copilotAgents": {
+    "customEngineAgents": [
+      {
+        "id": "REPLACE-WITH-ENTRA-APP-CLIENT-ID",
+        "type": "bot"
+      }
+    ]
+  },
+  "validDomains": ["REPLACE-WITH-AGENT-HOST"]
+}

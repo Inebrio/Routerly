@@ -1,0 +1,18 @@
+{
+  "name": "routerly-microsoft-copilot-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Microsoft 365 Copilot custom engine agent that relays messages to Routerly",
+  "type": "module",
+  "main": "index.mjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node index.mjs"
+  },
+  "dependencies": {
+    "@microsoft/agents-hosting": "1.10.2",
+    "@microsoft/agents-hosting-express": "1.10.2"
+  }
+}
