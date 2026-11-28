@@ -2271,7 +2271,7 @@
       "title": "Compactor",
       "description": "Phù hợp yêu cầu vào cửa sổ ngữ cảnh của mô hình được chọn cho mỗi lần thử. Chạy sau khi định tuyến, riêng biệt với các trình tối ưu hóa.",
       "noPermission": "Bạn không có quyền xem compactor.",
-      "offHint": "Yêu cầu được gửi nguyên trạng. Bật để nén các yêu cầu không vừa cửa sổ ngữ cảnh của mô hình được chọn.",
+      "offHint": "Yêu cầu được gửi nguyên trạng. Bật để nén các yêu cầu không vừa cửa sổ ngữ cảnh của mô hình được chọn. Cấu hình đã lưu được giữ lại.",
       "enable": "Bật compactor",
       "contextCheck": {
         "label": "Kiểm tra ngữ cảnh",

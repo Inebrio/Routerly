@@ -2271,7 +2271,7 @@
       "title": "Compactor",
       "description": "Adatta la richiesta alla finestra di contesto del modello scelto a ogni tentativo. Gira dopo il routing, separato dagli optimizer.",
       "noPermission": "Non hai il permesso di vedere il compactor.",
-      "offHint": "Le richieste sono inviate così come sono. Attivalo per compattare le richieste che non entrano nella finestra del modello scelto.",
+      "offHint": "Le richieste sono inviate così come sono. Attivalo per compattare le richieste che non entrano nella finestra del modello scelto. La configurazione salvata resta.",
       "enable": "Attiva compactor",
       "contextCheck": {
         "label": "Controllo contesto",

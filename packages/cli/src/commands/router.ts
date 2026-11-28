@@ -1755,7 +1755,8 @@ interface CompactorSetOpts {
 
 /** Merges the `set` options onto the stored compactor (or an empty one) and validates the local part. */
 function applyCompactorOptions(stored: CompactorConfig | undefined, opts: CompactorSetOpts): CompactorConfig {
-  const cfg: CompactorConfig = structuredClone(stored ?? { mode: 'never', policies: [] });
+  // A new block starts switched off (ROUT-926): turning it on is an explicit `compactor enable`. A stored block keeps its flag.
+  const cfg: CompactorConfig = structuredClone(stored ?? { enabled: false, mode: 'never', policies: [] });
   if (opts.mode !== undefined) {
     if (!(COMPACTOR_MODES as readonly string[]).includes(opts.mode)) cliFail(`Error: --mode must be one of: ${COMPACTOR_MODES.join(', ')}.`);
     cfg.mode = opts.mode as CompactorMode;
@@ -1804,6 +1805,7 @@ function printCompactor(cfg: CompactorConfig | undefined): void {
     return;
   }
   const label = (s: string) => chalk.gray(s.padEnd(15));
+  console.log(`  ${label('State:')}${cfg.enabled ? chalk.green('on') : chalk.yellow('off (saved configuration kept, router runs without compactor)')}`);
   console.log(`  ${label('Mode:')}${cfg.mode}`);
   console.log(`  ${label('Context check:')}${cfg.contextCheck === false ? chalk.yellow('off') : 'on'}`);
   console.log(`  ${label('Target:')}${cfg.targetPercent ?? 80}% of the context window`);
@@ -1819,6 +1821,22 @@ function printCompactor(cfg: CompactorConfig | undefined): void {
 /** Router PUT needs the identity fields; mirrors `callConfigBody`. */
 function compactorBody(router: RouterConfig, compactor: CompactorConfig | null): Record<string, unknown> {
   return { name: router.name, models: router.models, compactor };
+}
+
+/** Turns the stored compactor on or off, changing only the flag (ROUT-926). Idempotent: a block already in that state is saved again. */
+async function setCompactorEnabled(nameOrId: string, enabled: boolean, opts: { json?: boolean }): Promise<void> {
+  const router = await resolveRouter(nameOrId);
+  if (!router.compactor) cliFail(`Error: compactor for "${router.name}" is not configured, run "routerly router compactor set ${router.name}" first.`);
+  const cfg: CompactorConfig = { ...router.compactor, enabled };
+  const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, compactorBody(router, cfg));
+  if (opts.json) {
+    console.log(JSON.stringify({ compactor: saved.compactor ?? null }, null, 2));
+    return;
+  }
+  console.log(chalk.green(`✓ Compactor ${enabled ? 'enabled' : 'disabled'} for "${router.name}".`));
+  if (enabled && (cfg.mode === 'never' || !cfg.policies.some(p => p.enabled))) {
+    console.log(chalk.yellow(`  Note: mode is ${cfg.mode} or no policy is on, so nothing is compacted yet. See "routerly router compactor set ${router.name} --help".`));
+  }
 }
 
 function makeCompactorCommand(): Command {
@@ -1876,13 +1894,44 @@ Examples:
           return;
         }
         console.log(chalk.green(`✓ Compactor saved for "${router.name}" (mode ${cfg.mode}).`));
+        if (!router.compactor) console.log(chalk.yellow(`  Saved off. Turn it on with: routerly router compactor enable ${router.name}`));
+      } catch (err) {
+        cliFail(`Error: ${(err as Error).message}`);
+      }
+    });
+
+  cmd.command('enable <router>')
+    .description('Turn the saved compactor on, keeping its configuration')
+    .option('--json', 'Output the stored compactor as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly router compactor enable my-api
+`)
+    .action(async (nameOrId: string, opts: { json?: boolean }) => {
+      try {
+        await setCompactorEnabled(nameOrId, true, opts);
+      } catch (err) {
+        cliFail(`Error: ${(err as Error).message}`);
+      }
+    });
+
+  cmd.command('disable <router>')
+    .description('Turn the compactor off, keeping its configuration (the router runs without it)')
+    .option('--json', 'Output the stored compactor as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly router compactor disable my-api
+`)
+    .action(async (nameOrId: string, opts: { json?: boolean }) => {
+      try {
+        await setCompactorEnabled(nameOrId, false, opts);
       } catch (err) {
         cliFail(`Error: ${(err as Error).message}`);
       }
     });
 
   cmd.command('clear <router>')
-    .description('Remove the compactor configuration of a router')
+    .description('Remove the compactor configuration of a router (use disable to keep it)')
     .option('--json', 'Output the result as JSON')
     .addHelpText('after', `
 Examples:

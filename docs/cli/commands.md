@@ -906,16 +906,17 @@ Remove the rewrite settings of a router.
 
 ### Compactor - `routerly router compactor`
 
-Fit the request into the context window of the model of each attempt. Off by default. See [Concepts: Compactor](../concepts/compactor.md).
+Fit the request into the context window of the model of each attempt. Off by default. A saved compactor can be switched off and on without losing its configuration (`disable`, `enable`). See [Concepts: Compactor](../concepts/compactor.md).
 
 #### `routerly router compactor show <router>`
 
-Show the router's compactor. `--json` prints `{ "compactor": <config> }`, or `{ "compactor": null }` when none is set.
+Show the router's compactor, its `State` first (`on` or `off`). `--json` prints `{ "compactor": <config> }`, with `enabled` in the config, or `{ "compactor": null }` when none is set.
 
 ```
 $ routerly router compactor show my-api
 
 Compactor — my-api
+  State:         on
   Mode:          over-threshold
   Context check: on
   Target:        70% of the context window
@@ -930,7 +931,7 @@ Without a compactor: `Compactor not configured (mode never, context check on)`.
 
 #### `routerly router compactor set <router>`
 
-Create or modify the compactor. Only the options you pass change; a router without a compactor starts from mode `never` and no policies. At least one option is required.
+Create or modify the compactor. Only the options you pass change; a router without a compactor starts from mode `never` and no policies, saved **off** (turn it on with `enable`). A stored compactor keeps its on/off state. At least one option is required.
 
 | Option | Description |
 |--------|-------------|
@@ -950,13 +951,21 @@ routerly router compactor set my-api --mode over-threshold --target 70 --keep cl
 routerly router compactor set my-api --enable truncate-oldest --enable llm-summary --summary-model openai/gpt-4o-mini
 ```
 
-Output: `✓ Compactor saved for "my-api" (mode if-needed).` Invalid values are rejected on stderr with exit code 1, for example `Error: --mode must be one of: never, if-needed, over-threshold, always.` or `Error: --enable must name a compactor policy, one of: clear-tool-results, condense, llm-summary, truncate-oldest. Got "foo".` An enabled `llm-summary` needs `--summary-model` with a known model id.
+Output: `✓ Compactor saved for "my-api" (mode if-needed).` On a router without a compactor it adds `Saved off. Turn it on with: routerly router compactor enable my-api`. Invalid values are rejected on stderr with exit code 1, for example `Error: --mode must be one of: never, if-needed, over-threshold, always.` or `Error: --enable must name a compactor policy, one of: clear-tool-results, condense, llm-summary, truncate-oldest. Got "foo".` An enabled `llm-summary` needs `--summary-model` with a known model id.
+
+#### `routerly router compactor enable <router>`
+
+Turns the saved compactor on, changing only its flag. Output: `✓ Compactor enabled for "my-api".` It fails with exit code 1 when the router has no compactor: `run "routerly router compactor set my-api" first`. If the mode is `never` or no policy is on, it succeeds and adds a note that nothing is compacted yet. Enabling an enabled compactor saves it again and succeeds. `--json` prints `{ "compactor": <config> }`.
+
+#### `routerly router compactor disable <router>`
+
+Turns the compactor off and keeps its configuration. The router then runs as if it had no compactor: no policy runs and the context check stays on. Output: `✓ Compactor disabled for "my-api".` Same exit codes and `--json` as `enable`.
 
 #### `routerly router compactor clear <router>`
 
-Removes the compactor. Output: `✓ Compactor cleared for "my-api".` With `--json`: `{ "compactor": null }`.
+Removes the compactor configuration, the saved block included. Output: `✓ Compactor cleared for "my-api".` With `--json`: `{ "compactor": null }`. Use `disable` to keep the configuration.
 
-`set` and `clear` require `router:write` and `optimizers:manage`; `show` requires `router:read`.
+`set`, `enable`, `disable` and `clear` require `router:write` and `optimizers:manage`; `show` requires `router:read`.
 
 ---
 

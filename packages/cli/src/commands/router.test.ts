@@ -4817,7 +4817,7 @@ describe('router passthrough exception', () => {
 
 describe('router compactor', () => {
   const comp = {
-    mode: 'if-needed',
+    enabled: true, mode: 'if-needed',
     targetPercent: 70,
     policies: [{ id: 'clear-tool-results', enabled: true, keep: 5 }, { id: 'condense', enabled: false }],
   };
@@ -4874,7 +4874,7 @@ describe('router compactor', () => {
     expect(putBody()).toEqual({
       name: 'my-api', models: [],
       compactor: {
-        mode: 'always', targetPercent: 60, contextCheck: false,
+        enabled: false, mode: 'always', targetPercent: 60, contextCheck: false,
         summaryModelId: 'openai/gpt-4o-mini',
         policies: [{ id: 'condense', enabled: true }, { id: 'truncate-oldest', enabled: true }],
       },
@@ -4886,13 +4886,13 @@ describe('router compactor', () => {
     mockApi.mockResolvedValueOnce({ ...baseRouter });
     await run('set', 'my-api', '--enable', 'condense', '--disable', 'truncate-oldest', '--keep', 'condense=2');
     expect(putBody().compactor).toEqual({
-      mode: 'if-needed', targetPercent: 70,
+      enabled: true, mode: 'if-needed', targetPercent: 70,
       policies: [{ id: 'clear-tool-results', enabled: true, keep: 5 }, { id: 'condense', enabled: true, keep: 2 }, { id: 'truncate-oldest', enabled: false }],
     });
   });
 
   it('set --order puts the listed ids first and keeps the rest in relative order', async () => {
-    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: { mode: 'if-needed', policies: [{ id: 'clear-tool-results', enabled: true }, { id: 'condense', enabled: true }, { id: 'truncate-oldest', enabled: true }] } }]);
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: { enabled: true, mode: 'if-needed', policies: [{ id: 'clear-tool-results', enabled: true }, { id: 'condense', enabled: true }, { id: 'truncate-oldest', enabled: true }] } }]);
     mockApi.mockResolvedValueOnce({ ...baseRouter });
     await run('set', 'my-api', '--order', 'truncate-oldest,condense');
     expect((putBody().compactor as { policies: { id: string }[] }).policies.map(p => p.id)).toEqual(['truncate-oldest', 'condense', 'clear-tool-results']);
@@ -4959,6 +4959,65 @@ describe('router compactor', () => {
     expect(exitSpy).toHaveBeenCalledWith(1);
     expect(err.join('\n')).toContain('optimizers:manage');
     expect(out).toEqual([]);
+  });
+
+  it('enable PUTs the saved block with enabled true, only the flag changed', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: { ...comp, enabled: false } }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('enable', 'my-api');
+    expect(putBody()).toEqual({ name: 'my-api', models: [], compactor: { ...comp, enabled: true } });
+    expect(out.join('\n')).toContain('Compactor enabled for "my-api"');
+  });
+
+  it('disable PUTs the saved block with enabled false, configuration kept', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: comp }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('disable', 'my-api');
+    expect(putBody()).toEqual({ name: 'my-api', models: [], compactor: { ...comp, enabled: false } });
+    expect(out.join('\n')).toContain('Compactor disabled for "my-api"');
+  });
+
+  it('enable on a router without a compactor exits 1 and sends nothing', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    await expect(run('enable', 'my-api')).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(err.join('\n')).toContain('run "routerly router compactor set my-api" first');
+    expect(mockApi.mock.calls.some(c => c[0] === 'PUT')).toBe(false);
+  });
+
+  it('enable warns when nothing would be compacted (mode never)', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: { ...comp, enabled: false, mode: 'never' } }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('enable', 'my-api');
+    expect(out.join('\n')).toContain('nothing is compacted yet');
+  });
+
+  it('disable --json prints the stored compactor with enabled false', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: comp }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter, compactor: { ...comp, enabled: false } });
+    await run('disable', 'my-api', '--json');
+    expect(JSON.parse(out.join('\n'))).toMatchObject({ compactor: { enabled: false } });
+  });
+
+  it('show prints the state first', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: { ...comp, enabled: false } }]);
+    await run('show', 'my-api');
+    expect(out.join('\n')).toMatch(/State:\s+off/);
+  });
+
+  it('set on a router without a compactor saves it off and says how to turn it on', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--mode', 'always');
+    expect(putBody()).toMatchObject({ compactor: { enabled: false, mode: 'always' } });
+    expect(out.join('\n')).toContain('routerly router compactor enable my-api');
+  });
+
+  it('set keeps the stored on/off state', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: { ...comp, enabled: false } }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--mode', 'always');
+    expect(putBody()).toMatchObject({ compactor: { enabled: false, mode: 'always' } });
   });
 
   it('clear PUTs compactor null', async () => {

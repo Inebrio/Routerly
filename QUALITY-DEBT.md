@@ -310,8 +310,12 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Test boxes — `/root/config.bak905` on .31 and `/root/config.bak-ROUT-299` on .33 are configuration copies left by test sessions (they hold configuration secrets); the restore from golden was blocked by the rtr hook. Status: open, to clean with the next golden restore.
 
 ## Added by ROUT-897 (selectable models, 25/11/2026)
-- API errors on the model-writing routes — `model_not_selectable` follows the contract, its neighbours on the same routes do not: `unknownModelError`, `parseCompactor`, `rankingDecisionError`, `validateRoutingModels` and the experiment schema errors still answer `{ error: "<sentence>" }`. Where: `modules/api/api.ts`, `profiles.ts`, `experiments.ts`. Status: open.
+- API errors on the model-writing routes — `model_not_selectable` follows the contract, its neighbours on the same routes do not: `unknownModelError`, `rankingDecisionError`, `validateRoutingModels` and the experiment schema errors still answer `{ error: "<sentence>" }`. Where: `modules/api/api.ts`, `profiles.ts`, `experiments.ts`. Status: open.
 - i18n — `models.page.status.reason.removed|deprecated` and `models.page.state.*` are still English in many locales (seen while translating the status labels). Status: open.
+
+## Added by ROUT-926 (Compactor switch, 27/11/2026)
+- Fixed here: the compactor's API errors follow the contract (`parseCompactor` now answers `validation_failed` with the path, as `parseRewrite` does). Previously it answered `{ error: "<sentence>" }`.
+- Compactor summary model and the privacy diagnostics — `destinationModels` (`routing/privacy-diagnostics.ts`) does not list the `summaryModelId` of the router compactor, so a privacy report can miss the model that receives the compacted text. Not caused by this change. Where: `modules/routing/privacy-diagnostics.ts`. Status: open, to verify.
 
 ## Added by ROUT-894 (decision routing policy, 26/11/2026)
 - Dashboard — a `decision` routing policy set by API or CLI has no form in the policies editor (name, description and effective settings are translated; the editor keeps its config on save). Evidence: `ALL_POLICY_TYPES` in `components/RoutingPoliciesEditor.tsx`. Status: open, covered by ROUT-896.

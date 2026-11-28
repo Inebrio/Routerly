@@ -2271,7 +2271,7 @@
       "title": "Compactor",
       "description": "Menyesuaikan permintaan agar muat dalam tetingkap konteks model yang dipilih untuk setiap percubaan. Dijalankan selepas routing, berasingan dari pengoptimasi.",
       "noPermission": "Anda tidak mempunyai kebenaran untuk melihat compactor.",
-      "offHint": "Permintaan dihantar seperti asal. Aktifkan untuk memampatkan permintaan yang tidak muat dalam tetingkap konteks model pilihan.",
+      "offHint": "Permintaan dihantar seperti asal. Aktifkan untuk memampatkan permintaan yang tidak muat dalam tetingkap konteks model pilihan. Konfigurasi yang disimpan dikekalkan.",
       "enable": "Aktifkan compactor",
       "contextCheck": {
         "label": "Semak konteks",

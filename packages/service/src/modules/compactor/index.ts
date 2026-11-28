@@ -1,4 +1,4 @@
-import { type CompactorCallStat, type CompactorConfig, type Message } from '@routerly/shared'
+import { activeCompactor, type CompactorCallStat, type CompactorConfig, type Message } from '@routerly/shared'
 import { defineModule, type Processor, type RouterlyModule } from '../../core/index.js'
 import { PROXY_PIPELINE } from '../../core/tokens.js'
 import type { ProxyContext } from '../reverse-proxy/context.js'
@@ -113,7 +113,8 @@ export const compactorApply: Processor<ProxyContext> = {
     ctx.compactor = undefined
     if (ctx.compactorSnapshot) ctx.request.messages = structuredClone(ctx.compactorSnapshot.messages)
 
-    const cfg = ctx.router.compactor
+    // ROUT-926: a switched-off compactor (saved block, enabled false) acts as if the router had none.
+    const cfg = activeCompactor(ctx.router.compactor)
     const modelId = attempt.model.id
     const contextWindow = attempt.model.contextWindow || undefined
     const estimatedTokens = estimateInputTokens(ctx.request)
