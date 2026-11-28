@@ -183,4 +183,30 @@ describe('buildRecap router overhead with decision models (ROUT-893)', () => {
   it('is absent with no routing call', () => {
     expect(overhead()).toBeUndefined()
   })
+
+  // ROUT-943: an orchestrator's candidates. Only the orchestrator's own entries and those of the candidate that served
+  // (or blocked) the request count for PII and optimizer steps; guardrail entries count for every candidate.
+  it('counts PII and optimizer steps of the serving candidate, not of the candidates that failed', () => {
+    const tagged = (id: string, entry: TraceEntry): TraceEntry => ({ ...entry, router: { id, name: id } })
+    const d = buildRecap([
+      e('request', 'pii:evaluated', { counts: { EMAIL: 1 } }),
+      tagged('A', e('request', 'pii:evaluated', { counts: { EMAIL: 2 } })),
+      tagged('A', e('optimizer', 'optimizer:step', { outcome: 'applied', saved: 10 })),
+      tagged('B', e('request', 'pii:evaluated', { counts: { PHONE: 5 } })),
+      tagged('B', e('optimizer', 'optimizer:step', { outcome: 'applied', saved: 99 })),
+      tagged('A', e('response', 'model:success', { modelId: 'm', latencyMs: 1 })),
+      tagged('A', e('request', 'guardrail:evaluated', { rules: [{ outcome: 'skipped' }] })),
+    ], 1).details
+    expect(d.pii).toEqual({ request: 3, response: 0 })
+    expect(d.optimizers).toMatchObject({ steps: 1, applied: 1, savedTokens: 10 })
+  })
+
+  it('a candidate that blocked the request counts as the serving one', () => {
+    const d = buildRecap([
+      { panel: 'request', message: 'pii:evaluated', details: { counts: { EMAIL: 1 } }, router: { id: 'A', name: 'A' } },
+      { panel: 'request', message: 'guardrail:triggered', details: { rule: 'x', block: true }, router: { id: 'A', name: 'A' } },
+      { panel: 'request', message: 'pii:evaluated', details: { counts: { PHONE: 9 } }, router: { id: 'B', name: 'B' } },
+    ], 1).details
+    expect(d).toMatchObject({ outcome: 'blocked', pii: { request: 1, response: 0 } })
+  })
 })

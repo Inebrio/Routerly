@@ -18,7 +18,8 @@ const input: Processor<ProxyContext> = {
     // Redaction first (irreversible, wins on overlap), then reversible masking on what is left.
     const rev = mergePolicies(policies, 'input', 'reversible')
     if (rev.entities?.length || rev.customPatterns?.length) {
-      const map = new PlaceholderMap()
+      // One map per request: an orchestrator candidate continues the numbering of the orchestrator's placeholders (ROUT-943).
+      const map = ctx.piiMap ?? new PlaceholderMap()
       const r = maskMessages(ctx.request.messages, rev, map)
       ctx.piiMap = map
       ;(ctx.request as { messages?: unknown[] }).messages = r.messages as ChatCompletionRequest['messages']
@@ -49,7 +50,7 @@ const input: Processor<ProxyContext> = {
     })
     if (redacted.length > 0) {
       ;(ctx.request as { messages?: unknown[] }).messages = messages as ChatCompletionRequest['messages']
-      ctx.piiRedacted = redacted
+      ctx.piiRedacted = [...new Set([...(ctx.piiRedacted ?? []), ...redacted])]
       ctx.emit?.({ panel: 'request', message: 'pii:scrubbed', details: { entities: redacted, counts } })
     }
   },
