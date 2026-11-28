@@ -3,7 +3,7 @@ title: Microsoft Copilot (desktop app)
 sidebar_label: Microsoft Copilot
 ---
 
-# Microsoft Copilot (desktop app)
+# Microsoft 365 Copilot (desktop app)
 
 **Status: implemented from the documented configuration, not verified on the real apps.** The agent below was built and tested against Routerly and a fake Copilot channel. It was never opened from the Windows or macOS Copilot app, and no Microsoft 365 tenant was used. The checks that remain open are listed at the end.
 

@@ -15,7 +15,7 @@ export const SENTENCE_CASE_ALLOWED = [
   'English', 'Italian', 'Spanish', 'French', 'German', 'Portuguese', 'Russian', 'Chinese', 'Japanese', 'Korean', 'Arabic',
   'Dutch', 'Polish', 'Turkish', 'Greek', 'Hindi', 'Swedish',
   // ROUT-921: official names of external standards, brands and HTTP header names
-  'Model Context Protocol', 'Server-Sent Events', 'Cloudflare', 'Authorization', 'X-Routerly-Signature', 'GitHub Copilot', 'Google Workspace', 'Google Cloud',
+  'Model Context Protocol', 'Server-Sent Events', 'Cloudflare', 'Authorization', 'X-Routerly-Signature', 'GitHub Copilot', 'Microsoft 365 Copilot', 'Google Workspace', 'Google Cloud',
 ];
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // Boundaries are Latin letters and digits: an Arabic or Hebrew prefix (وLM Studio) still matches the whole name.
