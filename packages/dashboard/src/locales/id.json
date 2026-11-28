@@ -461,6 +461,7 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "Token OAuth Langganan",
+        "tokenWhitespace": "Token berisi spasi atau pindah baris di dalamnya. Tempel ulang seluruh token tanpa itu.",
         "authFilePathLabel": "Jalur file auth",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (default)",
@@ -3010,6 +3011,7 @@
       },
       "test": {
         "ok": "Berfungsi ({{ms}} ms)",
+        "oauthRejected": "Token OAuth koneksi {{connection}} tidak valid atau sudah kedaluwarsa",
         "code": {
           "model_not_offered": "Tidak ditawarkan oleh penyedia",
           "not_chat_model": "Bukan model Chat: hanya berfungsi melalui API lain",

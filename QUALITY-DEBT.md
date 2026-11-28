@@ -408,3 +408,11 @@ Format: **area — defect — what good looks like — where (file or screen) �
 ## Sentence case gaps found by ROUT-919 (27/11/2026)
 - Settings › Security, permissions section (`PermissionsSection`): labels, descriptions and events are English text in every language, not translated, so Title Case or English shows in every locale. Good looks like: keys in `settings.security`, translated. Status: open.
 - Trace components — `TraceLog` `phaseLabel` turns phase ids into English words ("Router · Call Config") that are not translated. Good looks like: keys for the phase names in all 41 languages. Status: open.
+
+## Added by ROUT-935 (OAuth token whitespace, 28/11/2026)
+- **Spaces in stored OAuth tokens**: tokens saved before ROUT-935 with a space or line break inside are not touched (encrypted, not safely rebuildable). The first use answers the 401 naming the connection; the user pastes the token again. No migration.
+- **Test of an OAuth model does not name the connection**: `POST /api/models/test` and the dashboard/CLI test report the provider text of a 401, not the connection's token message. The shared message (`upstreamErrorBodyFor`) is applied on the request lanes only. Fix: `ModelTestResult` carries the connection name on `auth_failed` from an OAuth model.
+- **Routing decision lane keeps the provider text**: `routing/index.ts` builds the 401 of a candidate through `upstreamErrorBody` without the connection name.
+- **API key and cookie fields are not checked for spaces**: only OAuth token inputs are (`oauthTokenWhitespaceBody`). Other providers reject a bad key upstream.
+- **Cloning a model with an encrypted token** creates a connection without a token (existing behavior, out of scope).
+- **`openai-oauth` 401 with an expired token and a failed refresh**: the refresh error is swallowed in `resolveCodexToken` and the upstream 401 is named; a refresh failure that later succeeds is not reported.

@@ -30,7 +30,7 @@ vi.mock('bcrypt', () => ({
 }))
 
 import { apiRoutes } from './api.js'
-import { buildConnectionCredentials } from './connections.js'
+import { buildConnectionCredentials, oauthTokenWhitespaceBody } from './connections.js'
 import { readConfig, writeConfig, getOrCreateSecret } from '../config/loader.js'
 import { verifyToken } from '../auth/jwt.js'
 import { syncConnectionsFromCatalog } from '../catalog/sync.js'
@@ -1384,5 +1384,67 @@ describe('catalog per connection: GET /api/connections/:id/catalog, POST /api/co
     expect((await post(URL, { models: ['gpt-a'] })).statusCode).toBe(403)
     setup([], ['connections:manage'])
     expect((await post(URL, { models: ['gpt-a'] })).statusCode).toBe(403)
+  })
+})
+
+// ─── ROUT-935: OAuth token inputs: ends trimmed, inner whitespace refused ─────
+
+describe('OAuth token whitespace (ROUT-935)', () => {
+  it('refuses a POST with a space inside the anthropic-oauth token and writes nothing', async () => {
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'POST', url: '/api/connections', headers: auth('connections:manage'),
+      payload: { providerId: 'anthropic-oauth', label: 'x', credentials: { oauthPlain: 'sk-ant-oat01-abc def' }, enabled: true },
+    })
+    await app.close()
+    expect(res.statusCode).toBe(400)
+    expect(res.json()).toMatchObject({ error: 'oauth_token_whitespace', fields: [{ path: 'credentials.oauthPlain' }] })
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
+  it('trims the ends of the token on POST and stores the clean token', async () => {
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'POST', url: '/api/connections', headers: auth('connections:manage'),
+      payload: { providerId: 'anthropic-oauth', label: 'x', credentials: { oauthPlain: '  sk-ant-oat01-abc\n' }, enabled: true },
+    })
+    await app.close()
+    expect(res.statusCode).toBe(201)
+    const persisted = (mockWriteConfig.mock.calls[0]?.[1] as any[])[0]
+    expect(decryptCredential(persisted.credentials.oauthEnc)).toBe('sk-ant-oat01-abc')
+  })
+
+  it('refuses a PATCH with an inner line break and writes nothing', async () => {
+    const app = await buildApp()
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [testUser]
+      if (type === 'roles') return [{ id: 'test-role', name: 'Test', permissions: ['connections:manage'] }]
+      if (type === 'connections') return [{ id: 'c1', providerId: 'anthropic-oauth', label: 'Claude', credentials: {}, enabled: true }]
+      return []
+    })
+    mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
+    const res = await app.inject({
+      method: 'PATCH', url: '/api/connections/c1', headers: { authorization: 'Bearer valid-jwt-token' },
+      payload: { label: 'New', credentials: { oauthPlain: 'sk-ant-oat01-abc\ndef' } },
+    })
+    await app.close()
+    expect(res.statusCode).toBe(400)
+    expect(res.json().error).toBe('oauth_token_whitespace')
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
+  it('refuses an openai-oauth token with a space, but accepts a spaced auth file path (the path is not a token)', () => {
+    expect(oauthTokenWhitespaceBody('openai-oauth', { oauthPlain: 'a b' }, k => k)).toMatchObject({ error: 'oauth_token_whitespace' })
+    expect(oauthTokenWhitespaceBody('openai-oauth', { apiKey: '/root/my dir/auth.json' }, k => k)).toBeNull()
+  })
+
+  it('does not check api-key providers', () => {
+    expect(oauthTokenWhitespaceBody('anthropic', { apiKey: 'sk ant' }, k => k)).toBeNull()
+  })
+
+  it('trims the oauth token and the openai auth path in buildConnectionCredentials', () => {
+    const creds = buildConnectionCredentials('anthropic-oauth', { apiKey: ' tok \n' })
+    expect(decryptCredential(creds.oauthEnc as string)).toBe('tok')
+    expect(buildConnectionCredentials('openai-oauth', { apiKey: ' /root/a.json ' })).toEqual({ authFilePath: '/root/a.json' })
   })
 })

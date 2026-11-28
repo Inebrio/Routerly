@@ -318,3 +318,4 @@ export type { CatalogErrorCode, CatalogErrorCause } from './types/config.js';
 export type { IntegrationTestCode, IntegrationTestResult } from './types/config.js';
 
 export { formatBudgetUsd } from './money.js';
+export { oauthTokenHasInnerWhitespace } from './oauth-token.js';

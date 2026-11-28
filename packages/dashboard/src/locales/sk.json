@@ -461,6 +461,7 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "Token OAuth predplatného",
+        "tokenWhitespace": "Token obsahuje medzery alebo zalomenia riadkov vnútri. Vložte celý token znova, bez nich.",
         "authFilePathLabel": "Cesta k súboru overenia",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (predvolené)",
@@ -3010,6 +3011,7 @@
       },
       "test": {
         "ok": "Funguje ({{ms}} ms)",
+        "oauthRejected": "OAuth token pripojenia {{connection}} je neplatný alebo vypršal",
         "code": {
           "model_not_offered": "Poskytovateľ to neponúka",
           "not_chat_model": "Nie je model Chat: funguje iba cez iné API",

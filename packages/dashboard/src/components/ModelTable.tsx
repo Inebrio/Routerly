@@ -242,11 +242,13 @@ export function ModelTable({
     if (!r) return <span className="text-muted">—</span>;
     if (r === 'loading') return <span className="spinner" role="status" aria-label={t('models.page.actions.test')} />;
     const color = r.ok ? 'var(--success)' : r.code === 'not_testable' ? 'var(--text-muted)' : 'var(--danger)';
-    const text = r.ok ? t('models.table.test.ok', { ms: r.latencyMs }) : t(`models.table.test.code.${r.code ?? 'upstream_error'}`, { kind: r.kind ? t(`models.table.kind.${r.kind}`) : '' });
+    const text = r.ok ? t('models.table.test.ok', { ms: r.latencyMs })
+      : r.connection ? t('models.table.test.oauthRejected', { connection: r.connection })
+      : t(`models.table.test.code.${r.code ?? 'upstream_error'}`, { kind: r.kind ? t(`models.table.kind.${r.kind}`) : '' });
     return (
       <div className="badge-stack">
         <span style={{ color, fontSize: '0.78rem' }}>{r.ok ? '✓ ' : ''}{text}</span>
-        {!r.ok && r.code !== 'not_testable' && r.detail && <span className="notice-detail" title={r.detail}>{r.detail.slice(0, 80)}</span>}
+        {!r.ok && r.code !== 'not_testable' && r.detail && !r.connection && <span className="notice-detail" title={r.detail}>{r.detail.slice(0, 80)}</span>}
       </div>
     );
   }

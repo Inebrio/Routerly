@@ -27,6 +27,22 @@ describe('classifyTestError (real OpenAI errors, ROUT-862 probe)', () => {
   ])('%j -> %s', (err, code) => expect(classifyTestError(err)).toBe(code));
 });
 
+describe('testModelConfig: refused OAuth token (ROUT-935)', () => {
+  it('names the connection when an OAuth model answers 401', async () => {
+    chat.mockRejectedValueOnce(Object.assign(new Error('401 {"error":{"message":"OAuth access token is invalid."}}'), { status: 401 }));
+    const r = await testModelConfig(model('claude-haiku-4-5', { provider: 'anthropic-oauth', connectionLabel: 'Claude Max' } as Partial<EffectiveModel>));
+    expect(r).toMatchObject({ ok: false, code: 'auth_failed' });
+    expect(r.detail).toBe('The OAuth token of connection "Claude Max" is invalid or expired. Reconnect the account or save a new token.')
+    expect(r.connection).toBe('Claude Max');
+  });
+  it('keeps the provider text for a 401 of an API-key model', async () => {
+    chat.mockRejectedValueOnce(Object.assign(new Error('401 invalid x-api-key'), { status: 401 }));
+    const r = await testModelConfig(model('gpt-5.1'));
+    expect(r).toMatchObject({ ok: false, code: 'auth_failed', detail: '401 invalid x-api-key' });
+    expect(r.connection).toBeUndefined();
+  });
+})
+
 describe('testModelConfig', () => {
   it('pings a chat model with the 32 token budget; a length stop is ok', async () => {
     chat.mockResolvedValue({ choices: [{ finish_reason: 'length' }] });
