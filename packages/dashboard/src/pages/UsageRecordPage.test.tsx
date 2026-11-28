@@ -12,7 +12,8 @@ vi.mock('../api', () => ({
   streamTraces: vi.fn(async () => () => {}),
 }));
 
-vi.mock('../components/TraceEntryRenderer', () => ({
+vi.mock('../components/TraceEntryRenderer', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../components/TraceEntryRenderer')>()),
   TraceEntryRenderer: ({ entry }: { entry: { message: string } }) => <div data-testid="trace-entry">{entry.message}</div>,
 }));
 
@@ -434,6 +435,13 @@ describe('UsageRecordPage — guardrail/PII fields', () => {
     expect(screen.getByText('Blocked by')).toBeTruthy();
   });
 
+  it('names the rule in guardrailTriggered and blockedBy like the trace does', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({ outcome: 'blocked', guardrailTriggered: 'injection:jailbreak', blockedBy: 'regex:\\bIBAN\\b; topic:score=0.90' }));
+    renderPage();
+    await waitFor(() => expect(screen.getByText('Regex: \\bIBAN\\b; Topic: score=0.90')).toBeTruthy());
+    expect(screen.getByText('Prompt injection: jailbreak')).toBeTruthy();
+  });
+
   it('does NOT show blockedBy when absent', async () => {
     mockGetRecord.mockResolvedValue(makeRecord());
     renderPage();
@@ -444,7 +452,7 @@ describe('UsageRecordPage — guardrail/PII fields', () => {
   it('shows piiRedacted list when present', async () => {
     mockGetRecord.mockResolvedValue(makeRecord({ piiRedacted: ['EMAIL', 'PHONE'] }));
     renderPage();
-    await waitFor(() => expect(screen.getByText('EMAIL, PHONE')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Email address, Phone number')).toBeTruthy());
     expect(screen.getByText('PII redacted')).toBeTruthy();
   });
 

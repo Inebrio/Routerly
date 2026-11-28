@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { localizeRuleText, piiEntityName } from './TraceEntryRenderer';
 import { requestTypeLabel } from '@routerly/shared';
 import type { Router, UsageRecord } from '../api';
 import { tokenLabel } from '../utils/tokenLabel';
@@ -122,13 +123,13 @@ export function UsageRecordDetail({ record, routers }: { record: UsageRecord; ro
             <Field label={t('usage.record.fields.routedBy')} value={t('usage.record.routedByException')} />
           )}
           {record.guardrailTriggered && (
-            <Field label={t('usage.record.fields.guardrailTriggered')} value={record.guardrailTriggered} mono />
+            <Field label={t('usage.record.fields.guardrailTriggered')} value={localizeRuleText(t, record.guardrailTriggered)} />
           )}
           {record.blockedBy && (
-            <Field label={t('usage.record.fields.blockedBy')} value={record.blockedBy} mono />
+            <Field label={t('usage.record.fields.blockedBy')} value={localizeRuleText(t, record.blockedBy)} />
           )}
           {record.piiRedacted && record.piiRedacted.length > 0 && (
-            <Field label={t('usage.record.fields.piiRedacted')} value={record.piiRedacted.join(', ')} />
+            <Field label={t('usage.record.fields.piiRedacted')} value={record.piiRedacted.map(e => piiEntityName(t, e)).join(', ')} />
           )}
           {record.sessionId && (
             <Field label={t('usage.record.fields.sessionId')} value={record.sessionId} mono />

@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { localizeRuleText } from './TraceEntryRenderer';
 import { Link, useSearchParams } from 'react-router-dom';
 import { type TimelineGroup, type TimelineEvent, type InFlightRequest } from '@routerly/shared';
 import { getTimeline, type TimelineResponse } from '../api';
@@ -60,7 +61,7 @@ function EventRow({ ev, byUser }: { ev: TimelineEvent; byUser: boolean }) {
       )}
       {(ev.blockedBy || ev.errorMessage) && (
         <div style={{ flexBasis: '100%', color: ev.outcome === 'success' ? 'var(--text-secondary)' : 'var(--danger)', wordBreak: 'break-word' }}>
-          {ev.blockedBy && <span>{t('timeline.event.blockedBy', { rule: ev.blockedBy })}</span>}
+          {ev.blockedBy && <span>{t('timeline.event.blockedBy', { rule: localizeRuleText(t, ev.blockedBy) })}</span>}
           {ev.blockedBy && ev.errorMessage && ' · '}
           {ev.errorMessage}
         </div>

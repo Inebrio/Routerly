@@ -6,6 +6,43 @@ import { CallSettingsText, CallSkippedText } from './CallConfigEditor';
 import { privacyRequirementsText } from './PrivacyRequirementsEditor';
 import { quotaWindowLabel } from './QuotaSourcesEditor';
 import { policyLabel } from './RoutingPoliciesEditor';
+import { ruleSideText } from './SecurityRulesEditor';
+import type { GuardrailRule } from '@routerly/shared';
+
+/** Guardrail rule types as the service names them in `rule` and `reason` (guardrails.ts). */
+const GUARDRAIL_RULE_TYPES = new Set(['regex', 'semantic', 'topic', 'moderation']);
+
+/** The name of a guardrail rule type: the same keys the Security tab uses (one source of the name). */
+function ruleTypeName(t: TFunction, type: string): string {
+  return t(`common.securityRules.ruleType.${type}`, { defaultValue: type });
+}
+
+/** `topic:gpt-x` reads «Topic · gpt-x»; `regex` reads «Regex». An unknown type stays as it is. */
+function ruleHeading(t: TFunction, rule: string): string {
+  const cut = rule.indexOf(':');
+  const type = cut === -1 ? rule : rule.slice(0, cut);
+  if (!GUARDRAIL_RULE_TYPES.has(type)) return rule;
+  return cut === -1 ? ruleTypeName(t, type) : `${ruleTypeName(t, type)} · ${rule.slice(cut + 1)}`;
+}
+
+/**
+ * Rule text such as «regex:a+; topic:score=0.90» (trace `reason`, usage `blockedBy` / `guardrailTriggered`):
+ * only the type at the start of each part is named. Every screen that shows a rule goes through here.
+ */
+export function localizeRuleText(t: TFunction, text: string): string {
+  return text.replace(/(^|; )(regex|semantic|topic|moderation|injection):/g, (_m, lead: string, type: string) =>
+    `${lead}${type === 'injection' ? t('common.trace.promptInjection') : ruleTypeName(t, type)}: `);
+}
+
+/** The side a rule covers (Request, Response, both), with the Security tab's words. Empty for an unknown target. */
+function ruleSide(t: TFunction, target: unknown): string {
+  return ruleSideText((k, d) => t(k, { defaultValue: d }), { target } as GuardrailRule);
+}
+
+/** The name of a PII entity type; an entity from a custom pattern keeps its id. */
+export function piiEntityName(t: TFunction, entity: string): string {
+  return t(`common.securityRules.piiEntity.${entity}`, { defaultValue: entity });
+}
 
 /**
  * Words for why a decision model gave no usable answer (ROUT-299): the service sends a code, the raw runtime or
@@ -556,13 +593,13 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
                 : (e.details?.block === true ? t('common.trace.responseGuardrailBlocked') : t('common.trace.responseGuardrailTriggered'))}
             </span>
             <span style={{ fontSize: '0.72rem', fontWeight: 600, color: '#fca5a5', background: 'rgba(239,68,68,0.12)', padding: '1px 7px', borderRadius: 99, border: '1px solid rgba(239,68,68,0.25)' }}>
-              {String(e.details?.target ?? '—')}
+              {ruleSide(t, e.details?.target) || String(e.details?.target ?? '—')}
             </span>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8 }}>
             <div>
               <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 2 }}>{t('common.trace.rule')}</div>
-              <div style={{ fontSize: '0.82rem', color: '#fca5a5', fontFamily: 'monospace', fontWeight: 600 }}>{String(e.details?.rule ?? '—')}</div>
+              <div style={{ fontSize: '0.82rem', color: '#fca5a5', fontWeight: 600 }}>{localizeRuleText(t, String(e.details?.rule ?? '—'))}</div>
             </div>
             <div>
               <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 2 }}>{t('common.trace.action')}</div>
@@ -579,7 +616,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
       ) : isGuardrailEvaluated ? (
         <div style={{ background: 'rgba(251,146,60,0.07)', border: '1px solid rgba(251,146,60,0.3)', borderRadius: 'var(--radius-sm)', padding: '8px 12px', display: 'flex', flexDirection: 'column', gap: 6 }}>
           <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#fb923c', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-            {t('common.trace.guardrailsEvaluated', { target: String(e.details?.target ?? '').toUpperCase() })}
+            {t('common.trace.guardrailsEvaluated', { target: (ruleSide(t, e.details?.target) || String(e.details?.target ?? '')).toUpperCase() })}
             {Array.isArray(e.details?.rules) && (
               <span style={{ fontWeight: 500, marginLeft: 6, color: 'var(--text-muted)' }}>
                 {t('common.trace.ruleCount', { count: e.details.rules.length })}
@@ -592,6 +629,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
           {Array.isArray(e.details?.rules) && (e.details.rules as Array<any>).map((r, i) => {
             const isInjection = r.rule === 'injection';
+            const side = ruleSide(t, r.target);
             const outcomeColor = r.outcome === 'passed' ? '#4ade80' : r.outcome === 'triggered' ? '#f87171' : 'var(--text-muted)';
             const outcomeBg   = r.outcome === 'passed' ? 'rgba(74,222,128,0.12)' : r.outcome === 'triggered' ? 'rgba(248,113,113,0.12)' : 'rgba(148,163,184,0.10)';
             const outcomeBorder = r.outcome === 'passed' ? 'rgba(74,222,128,0.3)' : r.outcome === 'triggered' ? 'rgba(248,113,113,0.3)' : 'rgba(148,163,184,0.2)';
@@ -604,11 +642,10 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
                 border: isInjection ? '1px solid rgba(239,68,68,0.25)' : undefined,
                 borderRadius: isInjection ? 'var(--radius-sm)' : undefined,
               }}>
-                <span style={{ fontSize: '0.82rem', color: isInjection ? '#fca5a5' : 'var(--text-primary)', fontFamily: 'monospace', fontWeight: isInjection ? 700 : 400, flex: 1, minWidth: 0 }}>
-                  {isInjection ? t('common.trace.promptInjection') : r.rule}
+                <span style={{ fontSize: '0.82rem', color: isInjection ? '#fca5a5' : 'var(--text-primary)', fontWeight: isInjection ? 700 : 400, flex: 1, minWidth: 0 }}>
+                  {isInjection ? t('common.trace.promptInjection') : ruleHeading(t, String(r.rule))}
                 </span>
-                {r.type && <Pill text={String(r.type)} color="#fb923c" />}
-                {r.target && <Pill text={String(r.target)} color="#94a3b8" />}
+                {side && <Pill text={side} color="#94a3b8" />}
                 {r.injects === true && <Pill text={t('common.trace.injects')} color="#a78bfa" />}
                 {typeof r.score === 'number' && (
                   <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -628,7 +665,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
                 </span>
                 {r.reason && (
                   <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontFamily: 'monospace', width: '100%', marginTop: 1 }}>
-                    {r.reason}
+                    {localizeRuleText(t, String(r.reason))}
                   </span>
                 )}
                 {r.judgeRaw && (() => {
@@ -652,7 +689,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
               {(e.details.entities as string[]).map((entity: string, i: number) => (
                 <span key={i} style={{ fontSize: '0.72rem', fontWeight: 600, color: '#fdba74', background: 'rgba(249,115,22,0.12)', padding: '2px 8px', borderRadius: 99, border: '1px solid rgba(249,115,22,0.25)' }}>
-                  {entity}
+                  {piiEntityName(t, entity)}
                 </span>
               ))}
             </div>
@@ -669,7 +706,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
         return (
           <Box
             color={redacted.length > 0 ? '#f97316' : '#34d399'}
-            title={t('common.trace.piiScanned', { target: String(e.details?.target ?? e.panel ?? '').toUpperCase() })}
+            title={t('common.trace.piiScanned', { target: (ruleSide(t, e.details?.target ?? e.panel) || String(e.details?.target ?? e.panel ?? '')).toUpperCase() })}
             badge={e.details?.mode ? <Pill text={String(e.details.mode)} color="#94a3b8" /> : undefined}
           >
             <Facts items={[
@@ -684,7 +721,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
                 {redacted.map((entity: string, i: number) => (
                   <span key={i} style={{ fontSize: '0.72rem', fontWeight: 600, color: '#fdba74', background: 'rgba(249,115,22,0.12)', padding: '2px 8px', borderRadius: 99, border: '1px solid rgba(249,115,22,0.25)' }}>
-                    {entity}{counts[entity] != null ? ` ×${counts[entity]}` : ''}
+                    {piiEntityName(t, entity)}{counts[entity] != null ? ` ×${counts[entity]}` : ''}
                   </span>
                 ))}
               </div>
@@ -695,7 +732,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 4 }}>
                   {entities.map((entity: string, i: number) => (
                     <span key={i} style={{ fontSize: '0.7rem', color: 'var(--text-muted)', background: 'var(--bg-surface)', border: '1px solid var(--border)', padding: '1px 7px', borderRadius: 99 }}>
-                      {entity}
+                      {piiEntityName(t, entity)}
                     </span>
                   ))}
                 </div>
@@ -706,7 +743,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
       })()
 
       : isGuardrailInjected ? (
-        <Box color="#a78bfa" title={t('common.trace.guardrailInjection')} badge={<Pill text={String(e.details?.target ?? 'request')} color="#94a3b8" />}>
+        <Box color="#a78bfa" title={t('common.trace.guardrailInjection')} badge={<Pill text={ruleSide(t, e.details?.target ?? 'request') || String(e.details?.target ?? 'request')} color="#94a3b8" />}>
           <Facts items={[
             [t('common.trace.rules'), Array.isArray(e.details?.rules) ? e.details.rules.length : 0],
             [t('common.trace.chars'), String(e.details?.chars ?? 0)],
@@ -715,7 +752,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
               {/* Since 0.4.0 each rule is `{ index, rule }`; older traces stored a bare string. */}
               {(e.details.rules as Array<string | { rule?: unknown }>).map((r, i) => (
-                <Pill key={i} text={String(typeof r === 'object' && r !== null ? r.rule ?? '' : r)} color="#a78bfa" />
+                <Pill key={i} text={ruleHeading(t, String(typeof r === 'object' && r !== null ? r.rule ?? '' : r))} color="#a78bfa" />
               ))}
             </div>
           )}
