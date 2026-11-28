@@ -15,7 +15,7 @@ the change itself — never reconstructed after the fact. See
 - Orchestrator candidates apply their request-side protections (ROUT-943): a candidate that serves a request through an orchestrator now runs its PII policies, guardrails and optimizers as a direct call does, with its own switches. A guardrail block by a candidate is final and is recorded on that candidate; a candidate that fails hands the next one the request as the orchestrator sent it. Reversible PII on a candidate keeps the values out of the orchestrator's trace. Startup logs once the candidates that now run these rules. No stored data changes.
 
 ### Fixed
-- Call detail at narrow width (390 px): the trace blocks and cards no longer run past the right edge (ROUT-945, QUALITY-DEBT ROUT-573).
+- Call detail at narrow width (390 px): the trace blocks and cards no longer run past the right edge (ROUT-945, QUALITY-DEBT ROUT-573). Rule and model names in trace rows keep a readable width: badges and score bars wrap below them instead of squeezing the name to one letter per line or cutting it.
 
 ### Added
 - Trace shows the router of each candidate entry (ROUT-945): an orchestrator's trace names the candidate router that produced every entry it published (PII, guardrails, optimizers, provider calls), in the call detail, the live call and the Playground; entries of the orchestrator itself and of direct calls show no router line. Fallback candidates are compared with the last plain snapshot, so a candidate does not show as changing the text the previous one wrote. `routerly report trace-content` prints `router: <name>` on each step. Trace entries carry `router: { id, name }` in the API. No stored data changes.

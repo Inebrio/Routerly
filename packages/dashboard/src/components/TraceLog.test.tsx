@@ -117,4 +117,11 @@ describe('TraceLog — narrow screens (ROUT-945)', () => {
     expect(head.style.flexWrap).toBe('wrap');
     expect(container.querySelector<HTMLElement>('[style*="overflow-wrap: anywhere"]')).toBeTruthy();
   });
+
+  it('keeps a minimum width for a guardrail rule name, so badges wrap instead of squeezing it', () => {
+    render(<TraceLog entries={[{ panel: 'router-request', message: 'guardrail:evaluated', details: { target: 'request', rules: [{ rule: 'regex', target: 'request', outcome: 'passed', ms: 1 }] }, phase: 'request.preprocess' }]} />);
+    const name = screen.getByText('Regex');
+    expect(name.style.flex).toBe('1 1 12ch');
+    expect(name.parentElement!.style.flexWrap).toBe('wrap');
+  });
 });
