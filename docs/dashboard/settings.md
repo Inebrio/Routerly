@@ -278,7 +278,7 @@ The tab is a table of the configured integrations. Creating and editing happen o
 3. Fill in the configuration of the type:
 
    **Prometheus** (pull-based, no push):
-   - **Bearer Token** (optional) — if Routerly's `/metrics` endpoint requires bearer authentication
+   - **Bearer token** (optional) — if Routerly's `/metrics` endpoint requires bearer authentication
 
    **OpenTelemetry** (push):
    - **Endpoint URL** (required) — e.g. `http://localhost:4318`

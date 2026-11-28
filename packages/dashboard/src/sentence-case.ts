@@ -13,7 +13,7 @@ export const SENTENCE_CASE_ALLOWED = [
   'English', 'Italian', 'Spanish', 'French', 'German', 'Portuguese', 'Russian', 'Chinese', 'Japanese', 'Korean', 'Arabic',
   'Dutch', 'Polish', 'Turkish', 'Greek', 'Hindi', 'Swedish',
   // ROUT-921: official names of external standards, brands and HTTP header names
-  'Model Context Protocol', 'Server-Sent Events', 'Cloudflare', 'Authorization', 'X-Routerly-Signature', 'GitHub Copilot', 'Google Workspace',
+  'Model Context Protocol', 'Server-Sent Events', 'Cloudflare', 'Authorization', 'X-Routerly-Signature', 'GitHub Copilot', 'Google Workspace', 'Google Cloud',
 ];
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export const SENTENCE_CASE_ALLOWED_RE = [...SENTENCE_CASE_ALLOWED]
@@ -30,7 +30,8 @@ export function sentenceCaseViolations(value: string): string[] {
     .replace(/\$t\([^)]*\)/g, ' ')
     .replace(/<[^>]+>/g, ' ')
     .replace(/`[^`]*`/g, ' ');
-  for (const re of SENTENCE_CASE_ALLOWED_RE) s = s.replace(re, ' ');
+  // An exempt name stands for one lower-case word: the word after it is not a sentence start.
+  for (const re of SENTENCE_CASE_ALLOWED_RE) s = s.replace(re, ' x ');
   const bad: string[] = [];
   for (const segment of s.split(/[.!?:;()|/→›—–·«»"“”\n]/)) {
     let first = true;
