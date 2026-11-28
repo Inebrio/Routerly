@@ -1,7 +1,12 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import type { SsoProvider } from '@routerly/shared'
 vi.mock('../../lib/crypto-cred.js', () => ({ encryptCredential: (v: string) => `enc:${v}`, decryptCredential: (v: string) => v.replace(/^enc:/, '') }))
-import { oidcIdentity, oauth2Fields, completeAuth, SsoRefusal } from './identity.js'
+import { completeAuth, SsoRefusal, type Identity } from './identity.js'
+import type { OidcService } from './services/base.js'
+import { SSO_SERVICES } from './services/index.js'
+import { oauth2Fields } from './services/oauth2.js'
+
+const oidcIdentity = (s: SsoProvider, claims: Record<string, unknown>) => (SSO_SERVICES[s.type] as OidcService).identity(s, claims)
 
 const p = (type: string, params: Record<string, string>, over: Partial<SsoProvider> = {}) => ({ id: type, label: type, type, enabled: true, params, clientId: 'c', mappings: [], ...over }) as SsoProvider
 afterEach(() => vi.unstubAllGlobals())
@@ -17,11 +22,18 @@ describe('Google Workspace', () => {
 })
 
 describe('Microsoft Entra ID', () => {
-  const m = p('microsoft', { tenantId: '11111111-2222-3333-4444-555555555555' })
-  it('groups from the claim; overage is a refusal, never a default role', () => {
-    expect(oidcIdentity(m, { sub: 's', groups: ['g1', 'g2'] }).groups).toEqual(['g1', 'g2'])
-    for (const claims of [{ sub: 's', _claim_names: { groups: 'src1' } }, { sub: 's', hasgroups: true }]) {
-      expect(() => oidcIdentity(m, claims)).toThrowError(expect.objectContaining({ code: 'sso_groups_overage' }))
+  const tid = '11111111-2222-3333-4444-555555555555'
+  const m = p('microsoft', { tenantId: tid })
+  const claims = { sub: 's', oid: 'o-1', tid: tid.toUpperCase() }
+  it('identity is oid, groups from the claim', async () => {
+    expect(await oidcIdentity(m, { ...claims, groups: ['g1', 'g2'] })).toEqual({ externalId: 'o-1', groups: ['g1', 'g2'] })
+  })
+  it('another tenant or a missing oid is refused', async () => {
+    for (const bad of [{ ...claims, tid: 'other' }, { sub: 's', tid }]) await expect(Promise.resolve().then(() => oidcIdentity(m, bad))).rejects.toMatchObject({ code: 'sso_failed' })
+  })
+  it('overage without a Graph answer is a refusal that says what to add, never a default role', async () => {
+    for (const over of [{ _claim_names: { groups: 'src1' } }, { hasgroups: true }]) {
+      await expect(Promise.resolve().then(() => oidcIdentity(m, { ...claims, ...over }))).rejects.toMatchObject({ code: 'sso_groups_overage', message: expect.stringContaining('GroupMember.Read.All') })
     }
   })
 })
@@ -29,10 +41,10 @@ describe('Microsoft Entra ID', () => {
 describe('email and groups of the other OIDC types', () => {
   it('Cognito reads cognito:groups; an unverified or malformed email is ignored; custom claim', () => {
     expect(oidcIdentity(p('cognito', { region: 'eu-west-1', userPoolId: 'eu-west-1_Abc' }), { sub: 's', 'cognito:groups': ['admins'], email: 'a@b.test' })).toEqual({ externalId: 's', email: 'a@b.test', groups: ['admins'] })
-    expect(oidcIdentity(p('oidc', { issuer: 'https://i' }), { sub: 's', email: 'a@b.test', email_verified: false, groups: [] }).email).toBeUndefined()
-    expect(oidcIdentity(p('oidc', { issuer: 'https://i' }), { sub: 's', email: 'not-an-email' }).email).toBeUndefined()
-    expect(oidcIdentity(p('azure-b2c', { tenant: 't', policy: 'B2C_1' }, { groupsClaim: 'extension_groups' }), { sub: 's', extension_groups: 'a' }).groups).toEqual(['a'])
-    expect(oidcIdentity(p('azure-b2c', { tenant: 't', policy: 'B2C_1' }), { sub: 's' }).groups).toEqual([])
+    expect((oidcIdentity(p('oidc', { issuer: 'https://i' }), { sub: 's', email: 'a@b.test', email_verified: false, groups: [] }) as Identity).email).toBeUndefined()
+    expect((oidcIdentity(p('oidc', { issuer: 'https://i' }), { sub: 's', email: 'not-an-email' }) as Identity).email).toBeUndefined()
+    expect((oidcIdentity(p('azure-b2c', { tenant: 't', policy: 'B2C_1' }, { groupsClaim: 'extension_groups' }), { sub: 's', extension_groups: 'a' }) as Identity).groups).toEqual(['a'])
+    expect((oidcIdentity(p('azure-b2c', { tenant: 't', policy: 'B2C_1' }), { sub: 's' }) as Identity).groups).toEqual([])
   })
 })
 

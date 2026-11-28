@@ -39,16 +39,17 @@ export async function oauthExchange(e: OAuthEndpoints, p: { clientId: string; cl
   return token
 }
 
-export async function oauthGet(url: string, token: string): Promise<unknown> {
-  return (await oauthFetch(url, { headers: { authorization: `Bearer ${token}` } })).body
+export async function oauthGet(url: string, token: string, headers: Record<string, string> = {}): Promise<unknown> {
+  return (await oauthFetch(url, { headers: { ...headers, authorization: `Bearer ${token}` } })).body
 }
 
-/** Every page of a list endpoint that paginates with `Link: <...>; rel="next"` (at most 10 pages). */
-export async function oauthGetAll(url: string, token: string): Promise<unknown[]> {
+/** Every page of a list endpoint that paginates with `Link: <...>; rel="next"` (at most 10 pages), same origin only: the token never follows a link elsewhere. */
+export async function oauthGetAll(url: string, token: string, headers: Record<string, string> = {}): Promise<unknown[]> {
   const out: unknown[] = []
   let next: string | undefined = url
   for (let i = 0; next && i < 10; i++) {
-    const r: { body: unknown; link: string | null } = await oauthFetch(next, { headers: { authorization: `Bearer ${token}` } })
+    if (new URL(next).origin !== new URL(url).origin) throw new OidcError('the next page link points to another origin')
+    const r: { body: unknown; link: string | null } = await oauthFetch(next, { headers: { ...headers, authorization: `Bearer ${token}` } })
     if (Array.isArray(r.body)) out.push(...r.body)
     next = /<([^>]+)>;\s*rel="next"/.exec(r.link ?? '')?.[1]
   }

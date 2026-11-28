@@ -16,8 +16,10 @@ export function groupsOf(claims: Record<string, unknown>, claim = 'groups'): str
  * the matching rules together give the routers: one rule with no router means every router.
  * No match: the default role (every router) or `null` = login refused.
  */
-export function resolveAccess(groups: string[], cfg: Pick<SsoProvider, 'mappings' | 'defaultRoleId'>): SsoAccess | null {
-  const hit = cfg.mappings.filter((m) => groups.includes(m.group))
+export function resolveAccess(groups: string[], cfg: Pick<SsoProvider, 'mappings' | 'defaultRoleId'>, ignoreCase = false): SsoAccess | null {
+  const key = (g: string) => (ignoreCase ? g.toLowerCase() : g)
+  const mine = new Set(groups.map(key))
+  const hit = cfg.mappings.filter((m) => mine.has(key(m.group)))
   if (hit.length === 0) return cfg.defaultRoleId ? { roleId: cfg.defaultRoleId, routerIds: [] } : null
   const routerIds = hit.some((m) => m.routerIds.length === 0) ? [] : [...new Set(hit.flatMap((m) => m.routerIds))]
   return { roleId: hit[0]!.roleId, routerIds }
