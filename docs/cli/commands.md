@@ -260,7 +260,7 @@ Lists the built-in catalog models of the connection's provider (needs `connectio
 routerly connections import <id|label> [model...] [--all] [--no-enable] [--json]
 ```
 
-Imports catalog models (upstream ids, see `routerly connections catalog`) into the connection in one call (needs `connections:manage` and `model:write`). Give model ids, or `--all` for every catalog model the connection does not have yet (not both). Models are created enabled; `--no-enable` creates them disabled. Models already on the connection (`already_present`), unknown to the catalog or deprecated (`not_in_catalog`) or whose id (`<label>/<model>`) is taken (`id_taken`) are skipped and listed; the others are still imported. Exit code 1 when nothing was imported. The dashboard equivalent is Providers > connection > **Import from the catalog** (multi-select).
+Imports catalog models (upstream ids, see `routerly connections catalog`) into the connection in one call (needs `connections:manage` and `model:write`). Give model ids, or `--all` for every catalog model the connection does not have yet (not both). Models are created enabled; `--no-enable` creates them disabled. Models already on the connection (`already_present`), unknown to the catalog, deprecated or unpriced (`not_in_catalog`) or whose id (`<label>/<model>`) is taken (`id_taken`) are skipped and listed; the others are still imported. Exit code 1 when nothing was imported. The dashboard equivalent is Providers > connection > **Import from the catalog** (multi-select).
 
 ### `routerly connections show`
 

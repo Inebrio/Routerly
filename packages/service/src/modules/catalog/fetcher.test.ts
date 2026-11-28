@@ -722,11 +722,20 @@ describe('legacy verified stamp (ROUT-938)', () => {
 describe('isProposable and totalModels (ROUT-953)', () => {
   afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
 
-  it('proposes every entry that is not deprecated; a deprecated one is never proposed', async () => {
+  it('proposes a priced chat model; a deprecated one, a model without price or a non-usable kind never', async () => {
     const { isProposable } = await import('./fetcher.js');
-    expect(isProposable({})).toBe(true);
-    expect(isProposable({ deprecated: false })).toBe(true);
-    expect(isProposable({ deprecated: true })).toBe(false);
+    expect(isProposable('openai', { id: 'gpt-4o', input: 5, output: 15 })).toBe(true);
+    expect(isProposable('openai', { id: 'free', input: 0, output: 0 })).toBe(true); // 0 is a price
+    expect(isProposable('openai', { id: 'gpt-4o', input: 5, output: 15, deprecated: true })).toBe(false);
+    expect(isProposable('openai', { id: 'gpt-4o' })).toBe(false); // price not published
+    expect(isProposable('openai', { id: 'gpt-4o', input: 5 })).toBe(false); // input only
+    expect(isProposable('openai', { id: 'gpt-realtime', input: 5, output: 15 })).toBe(false); // realtime kind
+  });
+
+  it('proposes omniroute aliases without a price (virtual gateway models)', async () => {
+    const { isProposable } = await import('./fetcher.js');
+    expect(isProposable('omniroute', { id: 'auto/fast' })).toBe(true);
+    expect(isProposable('openai', { id: 'auto/fast' })).toBe(false);
   });
 
   it('counts the proposable models of an enabled repository that was read, deprecated excluded', async () => {

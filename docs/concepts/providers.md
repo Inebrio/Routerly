@@ -34,13 +34,15 @@ Catalog files (`providers/providers.YYYYMMDDHHMMSS.json`) are updated in place: 
 
 ### Which models are proposed
 
-The catalog proposes every model of a provider that is not deprecated, in every repository, the default one and custom ones. Catalog sync creates them on a connection disabled and marked new, the connection page's **Import from the catalog** and `routerly connections catalog` list them, and `GET /api/models/catalog` returns them. Enabling a model is always a choice of the operator (no model is active by default).
+The catalog proposes every model of a provider that is not deprecated, has an official input and output price (0 is a price: subscriptions and free models) and is of a kind a router can serve (chat, embedding, decision, or unknown kind), in every repository, the default one and custom ones. Catalog sync creates them on a connection disabled and marked new, the connection page's **Import from the catalog** and `routerly connections catalog` list them, and `GET /api/models/catalog` returns them. Enabling a model is always a choice of the operator (no model is active by default).
 
 - **Deprecated models** are not proposed and cannot be imported (`not_in_catalog`). Their prices do not overwrite the models already imported.
+- **Models without a published price** are not proposed: the catalog has no input and output price for them, and the product never shows a price of 0 instead. A model proposed later, once its price is published, is proposed by the next sync. Models already imported keep their values.
+- **Kinds no router serves** (realtime, audio, speech, transcription, image, video, moderation, responses-only) are not proposed.
 - **Removed models.** A model a repository no longer lists is flagged unavailable by the sync on the connections that imported it.
 - **Models the catalog does not list** can still be added by hand: connection page, **Add model**, or `routerly model add --connection <connection>`, with the id the provider uses.
 - **Providers without catalog models** (`custom`, `azure-openai`, or a provider the catalog does not list) answer `connection_without_catalog`: add their models by hand.
-- **Built-in entries.** Providers the shared catalog cannot list yet (TypeSafe AI) and the OmniRoute routing aliases are built into the service. The OmniRoute aliases are virtual routing models: they have no price and no context window.
+- **Built-in entries.** Providers the shared catalog cannot list yet (TypeSafe AI) and the OmniRoute routing aliases are built into the service. The OmniRoute aliases are virtual routing models: they have no price and no context window; they are the only proposed models without a price.
 
 
 ### Where catalog values come from

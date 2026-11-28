@@ -483,12 +483,12 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
 
   // Catalog of the connection's provider, with `present` = already on THIS connection (connection + upstream id).
   // A provider with no catalog (custom, azure-openai...) is a business-rule error: the models come from the upstream.
-  // Every non-deprecated catalog model of the provider is proposed and importable.
+  // Every proposable catalog model of the provider (see isProposable) is listed and importable.
   async function connectionCatalog(connectionId: string) {
     const connection = (await readConfig('connections')).find(c => c.id === connectionId);
     if (!connection) return { status: 404 as const, body: { error: 'not_found', message: 'Connection not found' } };
     const catalog = await catalogFetcher.get(PRODUCT_VERSION).catch(() => ({}) as ProviderCatalog);
-    const models = (catalog[connection.providerId]?.models ?? []).filter(isProposable);
+    const models = (catalog[connection.providerId]?.models ?? []).filter(m => isProposable(connection.providerId, m));
     if (models.length === 0) {
       return { status: 422 as const, body: { error: 'connection_without_catalog', message: `The catalog has no models for provider "${connection.providerId}"; add the model by hand` } };
     }

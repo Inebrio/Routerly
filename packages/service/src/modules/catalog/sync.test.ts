@@ -594,6 +594,17 @@ describe('syncConnectionsFromCatalog', () => {
       expect(state.connections[0].catalogSeen).toEqual(['ghost']);
     });
 
+    it('does not propose a model without an official price; proposes it once the price is published (ROUT-939)', async () => {
+      const state = seed({ connections: [conn()] });
+      mockGet.mockResolvedValue({ openai: { endpoint: 'x', models: [{ id: 'nopr' }, { id: 'onlyin', input: 1 }] } });
+      const first = await syncConnectionsFromCatalog('0.6.0');
+      expect(first.added).toEqual([]);
+      expect(state.connections[0].catalogSeen ?? []).toEqual([]);
+      mockGet.mockResolvedValue({ openai: { endpoint: 'x', models: [{ id: 'nopr', input: 1, output: 2 }] } });
+      const second = await syncConnectionsFromCatalog('0.6.0');
+      expect(second.added).toEqual(['openai/nopr']);
+    });
+
     it('does not re-add a model the operator deleted (catalogSeen)', async () => {
       const state = seed({ connections: [conn()] });
       mockGet.mockResolvedValue(cat({ id: 'gpt-4o', input: 5, output: 15 }));
