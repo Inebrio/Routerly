@@ -4712,22 +4712,22 @@
       "microsoft": {
         "name": "Microsoft Entra ID",
         "description": "Microsoft Entra ID(Azure AD) 테넌트의 업무 계정으로 로그인합니다.",
-        "register": "Microsoft Entra 관리자 센터에서: App registrations › New registration, 플랫폼 Web을 선택하고 이 주소를 redirect URI로 붙여넣으세요. Certificates & secrets에서 클라이언트 시크릿을 생성하세요. Token configuration에서 groups 클레임(보안 그룹)을 추가하세요: 규칙은 그룹 객체 ID와 매칭됩니다."
+        "register": "Microsoft Entra 관리자 센터에서: App registrations › New registration, 플랫폼 Web을 선택하고 이 주소를 redirect URI로 붙여넣으세요. Certificates & secrets에서 클라이언트 시크릿을 생성하세요. Token configuration에서 groups 클레임(보안 그룹)을 추가하세요: 규칙은 그룹 객체 ID와 매칭됩니다. 리디렉션 URI는 https를 사용해야 합니다. http는 localhost에서만 작동합니다."
       },
       "azure-b2c": {
         "name": "Azure AD B2C",
         "description": "Azure AD B2C 사용자 흐름을 통한 고객 로그인.",
-        "register": "B2C 테넌트에서 이 주소를 redirect URI로 하는 웹 애플리케이션을 등록하고 클라이언트 시크릿을 생성하세요. B2C는 기본적으로 그룹을 전송하지 않습니다: 사용자 흐름에 커스텀 속성을 추가하고 Advanced settings에 해당 클레임 이름을 입력하세요; 없으면 기본 역할만 적용됩니다."
+        "register": "B2C 테넌트에서 이 주소를 redirect URI로 하는 웹 애플리케이션을 등록하고 클라이언트 시크릿을 생성하세요. B2C는 기본적으로 그룹을 전송하지 않습니다: 사용자 흐름에 커스텀 속성을 추가하고 Advanced settings에 해당 클레임 이름을 입력하세요; 없으면 기본 역할만 적용됩니다. 리디렉션 URI는 https를 사용해야 합니다. http는 localhost에서만 작동합니다."
       },
       "cognito": {
         "name": "AWS Cognito",
         "description": "Amazon Cognito 유저 풀로 로그인",
-        "register": "User pool에서: App integration › App client를 생성하고 authorization code grant를 사용하며 이 주소를 callback URL로 설정하세요. Groups는 cognito:groups 클레임에 도착합니다."
+        "register": "User pool에서: App integration › App client를 생성하고 authorization code grant를 사용하며 이 주소를 callback URL로 설정하세요. Groups는 cognito:groups 클레임에 도착합니다. 리디렉션 URI는 https를 사용해야 합니다. http는 localhost에서만 작동합니다."
       },
       "google": {
         "name": "Google Workspace",
         "description": "회사 도메인의 Google 계정으로 로그인합니다. 개인 Google 계정은 항상 거부됩니다.",
-        "register": "Google Cloud 콘솔에서: APIs & Services › Credentials › OAuth client ID (Web application)을 생성하고 이 주소를 authorized redirect URI로 붙여넣으세요. 규칙은 계정의 Workspace 도메인과 매칭됩니다."
+        "register": "Google Cloud 콘솔에서: APIs & Services › Credentials › OAuth client ID (Web application)을 생성하고 이 주소를 authorized redirect URI로 붙여넣으세요. 규칙은 계정의 Workspace 도메인과 매칭됩니다. 리디렉션 URI는 https를 사용해야 합니다. http는 localhost에서만 작동합니다."
       },
       "keycloak": {
         "name": "Keycloak",

@@ -12,7 +12,7 @@ Pick the type in **Settings › Access › Add sign-in system**; each type pre-f
 
 | Type | What you enter | Groups the rules match |
 |---|---|---|
-| **Microsoft Entra ID** | Tenant ID (the GUID: `common`, `organizations`, `consumers` and domain names are refused) | Group object IDs (claim `groups`). A user in too many groups (token overage) is refused with `sso_groups_overage`, never given the default role |
+| **Microsoft Entra ID** | Tenant ID (the GUID: `common`, `organizations`, `consumers` and domain names are refused) | Group object IDs (claim `groups`). A user in too many groups (token overage) needs an extra Graph permission, otherwise refused with `sso_groups_overage` |
 | **Azure AD B2C** | Tenant name and user flow (policy) | B2C does not send groups by itself: add a custom attribute and give its claim name in the advanced settings; without it only the default role applies |
 | **AWS Cognito** | Region and user pool ID | Cognito groups (claim `cognito:groups`) |
 | **Google Workspace** | Allowed domains (required) | The Workspace domain (`hd`). A personal Google account, or a domain not in the list, is refused with `sso_domain_not_allowed` before any rule |
@@ -62,9 +62,94 @@ Tested against Keycloak 26. In the realm (for example `routerly-test`):
 
 If a user signs in but is refused with `sso_no_group`, decode the ID token (Keycloak: *Client scopes › Evaluate › Generated ID token*) and check that `groups` is there and spelled like your rule.
 
+### Services and redirect URI
+
+Every service is added, tested, turned on and removed on its own. The redirect URI is the one Routerly shows (`<publicUrl>/api/auth/sso/callback`). Microsoft Entra ID, Google, Azure AD B2C and Cognito accept `http` only for `localhost`: anywhere else the Public URL must use `https`. Multi-factor authentication is handled by the provider.
+
+For OpenID Connect types Routerly sends the client secret with `client_secret_basic`, or in the request body when the discovery document offers only `client_secret_post`. If the provider's client is set to another method, change it there.
+
+### Microsoft Entra ID
+
+1. In the [Entra admin center](https://entra.microsoft.com): **App registrations › New registration**, single tenant, platform **Web**, redirect URI from Routerly.
+2. **Certificates & secrets**: create a client secret. **Token configuration › Add groups claim › Security groups**.
+3. Fields: **Tenant ID** (GUID of the directory), client ID (application ID), client secret. Rules match the **group object IDs** (case does not matter). The person is the `oid` claim of that tenant (`tid` must equal the Tenant ID), never the email.
+4. **Users in many groups** (token overage): Routerly reads the groups from Microsoft Graph (`getMemberGroups`). Add the delegated permission `GroupMember.Read.All`, grant admin consent, and set the scopes of the system to `openid email profile GroupMember.Read.All` (Advanced settings, or `--scopes`). Without it those users are refused; everyone else needs no extra permission.
+
+```bash
+routerly sso add entra --type microsoft --tenant-id <guid> --client-id <app-id> --client-secret <secret>
+routerly sso map add entra <group-object-id> --role admin
+```
+
+Typical errors: `sso_groups_overage` (permission of step 4 missing), `sso_failed` "another Microsoft Entra tenant" (wrong Tenant ID). Specification: [ID token claims](https://learn.microsoft.com/entra/identity-platform/id-token-claims-reference).
+
+### Google Workspace
+
+1. [Google Cloud console](https://console.cloud.google.com/apis/credentials): **APIs & Services › Credentials › Create credentials › OAuth client ID**, type *Web application*, authorized redirect URI from Routerly.
+2. Fields: **Allowed domains** (required), client ID, client secret. The group is the Workspace domain (`hd`), compared without case.
+
+```bash
+routerly sso add google --type google --allowed-domains example.com --client-id <id> --client-secret <secret>
+routerly sso map add google example.com --role viewer
+```
+
+Typical errors: `sso_domain_not_allowed` (personal account or domain not in the list), `redirect_uri_mismatch` at Google. Specification: [OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect).
+
+### GitHub
+
+1. [Developer settings](https://github.com/settings/developers): **OAuth Apps › New OAuth App**, authorization callback URL from Routerly; generate a client secret.
+2. Fields: client ID and client secret. Groups are organizations (`org`) and teams (`org/team`), compared without case. Up to 1,000 of each are read (10 pages of 100). The person is the numeric GitHub id; the account needs a **verified primary email**.
+3. An organization with **OAuth app access restrictions** does not appear until an owner approves the app: its members get no group from it.
+
+```bash
+routerly sso add github --type github --client-id <id> --client-secret <secret>
+routerly sso map add github acme/platform --role admin
+```
+
+Typical errors: `sso_failed` "No verified email", `sso_no_group` (organization not approved, or rule spelled differently). Specification: [authorizing OAuth apps](https://docs.github.com/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps).
+
+### AWS Cognito
+
+1. In the user pool create an **app client** with a secret, *authorization code grant*, scopes `openid email profile`, callback URL from Routerly, and a hosted domain.
+2. Fields: **Region**, **User pool ID**, client ID and secret. Rules match Cognito group names (claim `cognito:groups`, case sensitive).
+
+```bash
+routerly sso add cognito --type cognito --region eu-west-1 --user-pool-id eu-west-1_AbCdEf123 --client-id <id> --client-secret <secret>
+routerly sso map add cognito admins --role admin
+```
+
+Typical errors: `sso_no_group` (the user is in no Cognito group), `invalid_client` (wrong secret). Specification: [user pool endpoints](https://docs.aws.amazon.com/cognito/latest/developerguide/federation-endpoints.html). AWS IAM Identity Center is not covered: it signs in applications with SAML.
+
+### Azure AD B2C
+
+Microsoft no longer sells Azure AD B2C to new customers since 1 May 2025; existing tenants stay supported. For its successor, Microsoft Entra External ID, use the **OpenID Connect** type with the `issuer` of the tenant's discovery document.
+
+1. In the B2C tenant register a web application with the redirect URI from Routerly and create a client secret.
+2. B2C sends no groups by itself: add a custom attribute to the user flow and return it in the token.
+3. Fields: **Tenant** name, **User flow**, client ID and secret; in Advanced settings the **groups claim** (the attribute name). Without the claim only the default role applies.
+
+```bash
+routerly sso add b2c --type azure-b2c --tenant contoso --policy B2C_1_signupsignin --client-id <id> --client-secret <secret> --groups-claim extension_groups
+routerly sso map add b2c staff --role viewer
+```
+
+Typical errors: `sso_no_group` (claim missing and no default role). Specification: [OpenID Connect with Azure AD B2C](https://learn.microsoft.com/azure/active-directory-b2c/openid-connect).
+
+### Okta
+
+1. **Applications › Create App Integration › OIDC › Web Application**, sign-in redirect URI from Routerly; client authentication *Client secret*.
+2. In the authorization server (**Security › API**) add a `groups` claim to the ID token (filter on the groups to send).
+3. Fields: **Okta domain**, **Authorization server** (default `default`), client ID and secret. Rules match group names (case sensitive).
+
+```bash
+routerly sso add okta --type okta --domain example.okta.com --client-id <id> --client-secret <secret>
+routerly sso map add okta Engineering --role operator
+```
+
+Typical errors: `sso_no_group` (claim not added), `invalid_scope` at Okta (add the `groups` scope to the authorization server or remove it from the scopes). Specification: [authorization servers](https://developer.okta.com/docs/concepts/auth-servers/).
+
 ## Group mapping
 
-Each system has its own rules. Rules are ordered. For a user:
+Each system has its own rules. Rules are ordered. Group names are compared exactly, except for Microsoft Entra ID (object IDs), GitHub and Google (domain), which ignore case. For a user:
 
 - the **first** rule whose group the user has gives the **role**;
 - **all** matching rules together give the **routers**; one matching rule with no router means every router;
@@ -109,4 +194,4 @@ It edits `settings.json` directly (with a backup next to it); no login is needed
 
 ## Limits
 
-OIDC and OAuth 2.0 only (no SAML, LDAP). Groups are read from the ID token (OIDC types) or the userinfo answer (OAuth 2.0, GitHub), no nested groups. The sign-in with Google, Entra, Okta, Cognito, Azure AD B2C and GitHub is covered by unit tests and a reachability check; the login with a real account of each is verified separately (ROUT-877). A user removed at the provider keeps the account until the session limit above; delete it in Users to close it at once. Login attempts in progress and the request counters are kept in memory by the service: a restart during a login asks the user to start again, and the limits are per instance.
+OIDC and OAuth 2.0 only (no SAML, LDAP). Groups are read from the ID token (OIDC types) or the userinfo answer (OAuth 2.0, GitHub), no nested groups. Every service is tested with a fake provider that follows the published specifications and with a local Keycloak; none has been tried with a real account of Google, Microsoft, AWS, Okta or GitHub. A user removed at the provider keeps the account until the session limit above; delete it in Users to close it at once. Login attempts in progress and the request counters are kept in memory by the service: a restart during a login asks the user to start again, and the limits are per instance.

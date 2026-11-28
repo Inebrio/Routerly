@@ -4712,22 +4712,22 @@
       "microsoft": {
         "name": "Microsoft Entra ID",
         "description": "Вхід за робочими обліковими записами тенанта Microsoft Entra ID (Azure AD).",
-        "register": "У Microsoft Entra admin center: App registrations › New registration, платформа Web, і вставте цю адресу як redirect URI. Створіть client secret у Certificates & secrets. У Token configuration додайте groups claim (security groups): правила співпадають за object ID груп."
+        "register": "У Microsoft Entra admin center: App registrations › New registration, платформа Web, і вставте цю адресу як redirect URI. Створіть client secret у Certificates & secrets. У Token configuration додайте groups claim (security groups): правила співпадають за object ID груп. URI перенаправлення має використовувати https; http працює лише для localhost."
       },
       "azure-b2c": {
         "name": "Azure AD B2C",
         "description": "Вхід клієнтів через user flow в Azure AD B2C.",
-        "register": "У вашому B2C тенанті зареєструйте веб-додаток з цією адресою як redirect URI та створіть client secret. B2C сам по собі не надсилає групи: додайте користувацький атрибут у user flow і вкажіть його ім'я claim у Advanced settings; без цього застосовується тільки роль за замовчуванням."
+        "register": "У вашому B2C тенанті зареєструйте веб-додаток з цією адресою як redirect URI та створіть client secret. B2C сам по собі не надсилає групи: додайте користувацький атрибут у user flow і вкажіть його ім'я claim у Advanced settings; без цього застосовується тільки роль за замовчуванням. URI перенаправлення має використовувати https; http працює лише для localhost."
       },
       "cognito": {
         "name": "AWS Cognito",
         "description": "Вхід через user pool Amazon Cognito.",
-        "register": "У user pool: App integration › App client — оберіть authorization code grant і вкажіть цю адресу як callback URL. Групи приходять у cognito:groups claim."
+        "register": "У user pool: App integration › App client — оберіть authorization code grant і вкажіть цю адресу як callback URL. Групи приходять у cognito:groups claim. URI перенаправлення має використовувати https; http працює лише для localhost."
       },
       "google": {
         "name": "Google Workspace",
         "description": "Вхід за обліковими записами Google Workspace ваших доменів. Особисті акаунти Google завжди відхиляються.",
-        "register": "У Google Cloud Console: APIs & Services › Credentials › OAuth client ID (Web application), вставте цю адресу як authorized redirect URI. Правила порівнюють домен Workspace облікового запису."
+        "register": "У Google Cloud Console: APIs & Services › Credentials › OAuth client ID (Web application), вставте цю адресу як authorized redirect URI. Правила порівнюють домен Workspace облікового запису. URI перенаправлення має використовувати https; http працює лише для localhost."
       },
       "keycloak": {
         "name": "Keycloak",

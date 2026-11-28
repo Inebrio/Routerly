@@ -4712,22 +4712,22 @@
       "microsoft": {
         "name": "Microsoft Entra ID",
         "description": "התחבר עם חשבונות עבודה של Microsoft Entra ID (Azure AD).",
-        "register": "במרכז הניהול של Microsoft Entra: App registrations › New registration, בחר בפלטפורמה Web והדבק את הכתובת הזו כ‑redirect URI. צור client secret תחת Certificates & secrets. תחת Token configuration הוסף את ה‑groups claim (security groups): הכללים יתאימו ל‑group object IDs."
+        "register": "במרכז הניהול של Microsoft Entra: App registrations › New registration, בחר בפלטפורמה Web והדבק את הכתובת הזו כ‑redirect URI. צור client secret תחת Certificates & secrets. תחת Token configuration הוסף את ה‑groups claim (security groups): הכללים יתאימו ל‑group object IDs. כתובת ההפניה חייבת להשתמש ב-https; ‏http עובד רק עבור localhost."
       },
       "azure-b2c": {
         "name": "Azure AD B2C",
         "description": "כניסת לקוחות דרך זרימת משתמש (user flow) של Azure AD B2C.",
-        "register": "ב‑B2C tenant שלך רשם אפליקציית Web עם הכתובת הזו כ‑redirect URI וצור client secret. B2C אינו שולח קבוצות באופן מובנה: הוסף אטריבוט מותאם ל‑user flow והזן את שם ה‑claim שלו ב‑Advanced settings; בלעדיו יחול רק התפקיד ברירת המחדל."
+        "register": "ב‑B2C tenant שלך רשם אפליקציית Web עם הכתובת הזו כ‑redirect URI וצור client secret. B2C אינו שולח קבוצות באופן מובנה: הוסף אטריבוט מותאם ל‑user flow והזן את שם ה‑claim שלו ב‑Advanced settings; בלעדיו יחול רק התפקיד ברירת המחדל. כתובת ההפניה חייבת להשתמש ב-https; ‏http עובד רק עבור localhost."
       },
       "cognito": {
         "name": "AWS Cognito",
         "description": "כניסה באמצעות Amazon Cognito user pool.",
-        "register": "ב‑user pool: App integration › App client, עם authorization code grant והכתובת הזו כ‑callback URL. קבוצות מגיעות ב‑cognito:groups claim."
+        "register": "ב‑user pool: App integration › App client, עם authorization code grant והכתובת הזו כ‑callback URL. קבוצות מגיעות ב‑cognito:groups claim. כתובת ההפניה חייבת להשתמש ב-https; ‏http עובד רק עבור localhost."
       },
       "google": {
         "name": "Google Workspace",
         "description": "כניסה באמצעות חשבונות Google של הדומיינים של החברה. חשבונות Google אישיים יידחו תמיד.",
-        "register": "ב‑Google Cloud Console: APIs & Services › Credentials › OAuth client ID (Web application), והדבק את הכתובת הזו כ‑authorized redirect URI. הכללים יתאימו לדומיין Workspace של החשבון."
+        "register": "ב‑Google Cloud Console: APIs & Services › Credentials › OAuth client ID (Web application), והדבק את הכתובת הזו כ‑authorized redirect URI. הכללים יתאימו לדומיין Workspace של החשבון. כתובת ההפניה חייבת להשתמש ב-https; ‏http עובד רק עבור localhost."
       },
       "keycloak": {
         "name": "Keycloak",

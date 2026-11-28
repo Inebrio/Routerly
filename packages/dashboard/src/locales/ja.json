@@ -4712,22 +4712,22 @@
       "microsoft": {
         "name": "Microsoft Entra ID",
         "description": "Microsoft Entra ID（Azure AD）テナントの業務用アカウントでサインインします。",
-        "register": "Microsoft Entra 管理センターで：App registrations › New registration、Platform を Web にしてこのアドレスを redirect URI として貼り付けます。Certificates & secrets でクライアントシークレットを作成してください。Token configuration で groups クレーム（セキュリティグループ）を追加してください：ルールはグループのオブジェクト ID と照合します。"
+        "register": "Microsoft Entra 管理センターで：App registrations › New registration、Platform を Web にしてこのアドレスを redirect URI として貼り付けます。Certificates & secrets でクライアントシークレットを作成してください。Token configuration で groups クレーム（セキュリティグループ）を追加してください：ルールはグループのオブジェクト ID と照合します。リダイレクト URI には https が必要です。http は localhost でのみ使えます。"
       },
       "azure-b2c": {
         "name": "Azure AD B2C",
         "description": "Azure AD B2C のユーザーフロー経由での顧客サインイン。",
-        "register": "B2C テナントにこのアドレスを redirect URI とする Web アプリケーションを登録し、クライアントシークレットを作成します。B2C は自動でグループを送信しないため、ユーザーフローにカスタム属性を追加し、Advanced settings にそのクレーム名を入力してください。これがないとデフォルトのロールのみが適用されます。"
+        "register": "B2C テナントにこのアドレスを redirect URI とする Web アプリケーションを登録し、クライアントシークレットを作成します。B2C は自動でグループを送信しないため、ユーザーフローにカスタム属性を追加し、Advanced settings にそのクレーム名を入力してください。これがないとデフォルトのロールのみが適用されます。リダイレクト URI には https が必要です。http は localhost でのみ使えます。"
       },
       "cognito": {
         "name": "AWS Cognito",
         "description": "Amazon Cognito ユーザープールでサインインします。",
-        "register": "ユーザープールで：App integration › App client、authorization code grant を有効にしてこのアドレスを callback URL としてください。グループは cognito:groups クレームで届きます。"
+        "register": "ユーザープールで：App integration › App client、authorization code grant を有効にしてこのアドレスを callback URL としてください。グループは cognito:groups クレームで届きます。リダイレクト URI には https が必要です。http は localhost でのみ使えます。"
       },
       "google": {
         "name": "Google Workspace",
         "description": "会社ドメインの Google アカウントでサインインします。個人の Google アカウントは常に拒否されます。",
-        "register": "Google Cloud コンソールで：APIs & Services › Credentials › OAuth client ID (Web application) を作成し、このアドレスを authorized redirect URI として貼り付けます。ルールはアカウントの Workspace ドメインと照合します。"
+        "register": "Google Cloud コンソールで：APIs & Services › Credentials › OAuth client ID (Web application) を作成し、このアドレスを authorized redirect URI として貼り付けます。ルールはアカウントの Workspace ドメインと照合します。リダイレクト URI には https が必要です。http は localhost でのみ使えます。"
       },
       "keycloak": {
         "name": "Keycloak",

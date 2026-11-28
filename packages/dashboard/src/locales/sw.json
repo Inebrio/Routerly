@@ -4712,22 +4712,22 @@
       "microsoft": {
         "name": "Microsoft Entra ID",
         "description": "Ingia kwa akaunti za kazi za Microsoft Entra ID (Azure AD) ya tenanti.",
-        "register": "Katika kituo cha usimamizi cha Microsoft Entra: App registrations › New registration, chagua platform Web, na weka anwani hii kama redirect URI. Tengeneza client secret chini ya Certificates & secrets. Chini ya Token configuration ongeza groups claim (security groups): kanuni zinaendana na group object IDs."
+        "register": "Katika kituo cha usimamizi cha Microsoft Entra: App registrations › New registration, chagua platform Web, na weka anwani hii kama redirect URI. Tengeneza client secret chini ya Certificates & secrets. Chini ya Token configuration ongeza groups claim (security groups): kanuni zinaendana na group object IDs. URI ya uelekezaji lazima itumie https; http inafanya kazi kwa localhost pekee."
       },
       "azure-b2c": {
         "name": "Azure AD B2C",
         "description": "Kuingia kwa wateja kupitia mtiririko wa mtumiaji wa Azure AD B2C.",
-        "register": "Katika tenanti yako ya B2C jisajili programu ya wavuti na anwani hii kama redirect URI na tengeneza client secret. B2C haikutumi vikundi yenyewe: ongeza sifa maalum kwenye mtiririko wa mtumiaji na ingiza jina la claim chini ya Mipangilio ya juu; bila hilo, jukumu la default pekee ndilo litatumika."
+        "register": "Katika tenanti yako ya B2C jisajili programu ya wavuti na anwani hii kama redirect URI na tengeneza client secret. B2C haikutumi vikundi yenyewe: ongeza sifa maalum kwenye mtiririko wa mtumiaji na ingiza jina la claim chini ya Mipangilio ya juu; bila hilo, jukumu la default pekee ndilo litatumika. URI ya uelekezaji lazima itumie https; http inafanya kazi kwa localhost pekee."
       },
       "cognito": {
         "name": "AWS Cognito",
         "description": "Ingia kwa user pool ya Amazon Cognito.",
-        "register": "Katika user pool: App integration › App client, kwa authorization code grant na anwani hii kama callback URL. Vikundi vinakuja katika cognito:groups claim."
+        "register": "Katika user pool: App integration › App client, kwa authorization code grant na anwani hii kama callback URL. Vikundi vinakuja katika cognito:groups claim. URI ya uelekezaji lazima itumie https; http inafanya kazi kwa localhost pekee."
       },
       "google": {
         "name": "Google Workspace",
         "description": "Ingia kwa akaunti za Google za vikoa vya kampuni yako. Akaunti za Google za kibinafsi zinakataliwa kila wakati.",
-        "register": "Katika Google Cloud console: APIs & Services › Credentials › OAuth client ID (Web application), na weka anwani hii kama authorized redirect URI. Kanuni zinaendana na kikoa cha Workspace cha akaunti."
+        "register": "Katika Google Cloud console: APIs & Services › Credentials › OAuth client ID (Web application), na weka anwani hii kama authorized redirect URI. Kanuni zinaendana na kikoa cha Workspace cha akaunti. URI ya uelekezaji lazima itumie https; http inafanya kazi kwa localhost pekee."
       },
       "keycloak": {
         "name": "Keycloak",

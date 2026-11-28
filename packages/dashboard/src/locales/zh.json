@@ -4712,22 +4712,22 @@
       "microsoft": {
         "name": "Microsoft Entra ID",
         "description": "使用 Microsoft Entra ID（Azure AD）租户的工作账户登录。",
-        "register": "在 Microsoft Entra 管理中心：应用注册 › 新注册，平台选择 Web，并将此地址粘贴为重定向 URI。在 证书与密钥 下创建客户端密钥。在 令牌配置 中添加 groups 声明（security groups）：规则匹配组对象 ID。"
+        "register": "在 Microsoft Entra 管理中心：应用注册 › 新注册，平台选择 Web，并将此地址粘贴为重定向 URI。在 证书与密钥 下创建客户端密钥。在 令牌配置 中添加 groups 声明（security groups）：规则匹配组对象 ID。重定向 URI 必须使用 https；http 仅适用于 localhost。"
       },
       "azure-b2c": {
         "name": "Azure AD B2C",
         "description": "通过 Azure AD B2C 用户流程进行客户登录。",
-        "register": "在您的 B2C 租户中注册一个 Web 应用，并将此地址设为重定向 URI，并创建客户端密钥。B2C 本身不会发送组：在用户流程中添加自定义属性，并在 高级设置 中填写其声明名称；否则只会应用默认角色。"
+        "register": "在您的 B2C 租户中注册一个 Web 应用，并将此地址设为重定向 URI，并创建客户端密钥。B2C 本身不会发送组：在用户流程中添加自定义属性，并在 高级设置 中填写其声明名称；否则只会应用默认角色。重定向 URI 必须使用 https；http 仅适用于 localhost。"
       },
       "cognito": {
         "name": "AWS Cognito",
         "description": "使用 Amazon Cognito 用户池登录。",
-        "register": "在用户池：应用集成 › 应用客户端，启用授权码授权，并将此地址作为回调 URL。组会出现在 cognito:groups 声明中。"
+        "register": "在用户池：应用集成 › 应用客户端，启用授权码授权，并将此地址作为回调 URL。组会出现在 cognito:groups 声明中。重定向 URI 必须使用 https；http 仅适用于 localhost。"
       },
       "google": {
         "name": "Google Workspace",
         "description": "使用公司域的 Google 账户登录。个人 Google 账户将被拒绝。",
-        "register": "在 Google Cloud 控制台：APIs & Services › Credentials › OAuth client ID (Web 应用)，并将此地址粘贴为授权重定向 URI。规则匹配账户的 Workspace 域。"
+        "register": "在 Google Cloud 控制台：APIs & Services › Credentials › OAuth client ID (Web 应用)，并将此地址粘贴为授权重定向 URI。规则匹配账户的 Workspace 域。重定向 URI 必须使用 https；http 仅适用于 localhost。"
       },
       "keycloak": {
         "name": "Keycloak",

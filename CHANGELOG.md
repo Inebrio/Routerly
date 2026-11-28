@@ -11,6 +11,9 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Changed
+- Sign-in services follow their specifications (ROUT-877): OpenID Connect types send the client secret with `client_secret_basic` unless the discovery document offers only `client_secret_post`; Google also accepts the issuer without scheme; an ID token with several audiences needs `azp`; Microsoft Entra ID checks the tenant (`tid`), identifies the person by `oid` and reads the groups from Microsoft Graph when the token has too many (`GroupMember.Read.All`, added by the operator); GitHub requests send the API version and never follow a page link to another origin; rules ignore case for Microsoft Entra ID, GitHub and Google; secrets, codes and tokens are removed from provider error messages. One module per service. The Access list uses the same row icons as Integrations, and the registration steps say when `https` is required.
+
 ### Fixed
 - Orchestrator candidates apply their request-side protections (ROUT-943): a candidate that serves a request through an orchestrator now runs its PII policies, guardrails and optimizers as a direct call does, with its own switches. A guardrail block by a candidate is final and is recorded on that candidate; a candidate that fails hands the next one the request as the orchestrator sent it. Reversible PII on a candidate keeps the values out of the orchestrator's trace. Startup logs once the candidates that now run these rules. No stored data changes. The response side follows (ROUT-944): the candidate that gives the answer runs its response PII, response guardrails and rewrite, then the orchestrator's own response rules run on top.
 

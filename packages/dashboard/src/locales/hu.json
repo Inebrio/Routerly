@@ -4712,22 +4712,22 @@
       "microsoft": {
         "name": "Microsoft Entra ID",
         "description": "Jelentkezz be egy Microsoft Entra ID (Azure AD) bérlő munkafiókjaival.",
-        "register": "A Microsoft Entra admin központban: App registrations › New registration, platform Web, és illeszd be ezt a címet redirect URI-ként. Készíts kliens titkot a Certificates & secrets alatt. A Token configurationnél add hozzá a groups claim-et (security groups): a szabályok a csoport objektumazonosítókkal egyeznek."
+        "register": "A Microsoft Entra admin központban: App registrations › New registration, platform Web, és illeszd be ezt a címet redirect URI-ként. Készíts kliens titkot a Certificates & secrets alatt. A Token configurationnél add hozzá a groups claim-et (security groups): a szabályok a csoport objektumazonosítókkal egyeznek. Az átirányítási URI-nak https-t kell használnia; a http csak localhost esetén működik."
       },
       "azure-b2c": {
         "name": "Azure AD B2C",
         "description": "Vásárlók bejelentkezése Azure AD B2C user flow segítségével.",
-        "register": "A B2C bérlődben regisztrálj egy webalkalmazást ezzel a címmel redirect URI-ként és hozz létre kliens titkot. A B2C önmagában nem küldi a csoportokat: adj hozzá egy egyedi attribútumot a user flow-hoz és írd be annak claim nevét a Speciális beállításokba; enélkül csak az alapértelmezett szerep érvényesül."
+        "register": "A B2C bérlődben regisztrálj egy webalkalmazást ezzel a címmel redirect URI-ként és hozz létre kliens titkot. A B2C önmagában nem küldi a csoportokat: adj hozzá egy egyedi attribútumot a user flow-hoz és írd be annak claim nevét a Speciális beállításokba; enélkül csak az alapértelmezett szerep érvényesül. Az átirányítási URI-nak https-t kell használnia; a http csak localhost esetén működik."
       },
       "cognito": {
         "name": "AWS Cognito",
         "description": "Bejelentkezés egy Amazon Cognito user pool-lal.",
-        "register": "A user poolban: App integration › App client, engedélyezve az authorization code grant-et és ezzel a címmel callback URL-ként. A csoportok a cognito:groups claim-ben érkeznek."
+        "register": "A user poolban: App integration › App client, engedélyezve az authorization code grant-et és ezzel a címmel callback URL-ként. A csoportok a cognito:groups claim-ben érkeznek. Az átirányítási URI-nak https-t kell használnia; a http csak localhost esetén működik."
       },
       "google": {
         "name": "Google Workspace",
         "description": "Bejelentkezés a céged domainek Google-fiókjaival. Személyes Google-fiókok mindig elutasításra kerülnek.",
-        "register": "A Google Cloud konzolban: APIs & Services › Credentials › OAuth client ID (Web application), és illeszd be ezt a címet mint authorized redirect URI-t. A szabályok a fiók Workspace domainjével egyeznek."
+        "register": "A Google Cloud konzolban: APIs & Services › Credentials › OAuth client ID (Web application), és illeszd be ezt a címet mint authorized redirect URI-t. A szabályok a fiók Workspace domainjével egyeznek. Az átirányítási URI-nak https-t kell használnia; a http csak localhost esetén működik."
       },
       "keycloak": {
         "name": "Keycloak",

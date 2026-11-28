@@ -4712,22 +4712,22 @@
       "microsoft": {
         "name": "Microsoft Entra ID",
         "description": "Mag-sign in gamit ang work accounts ng isang Microsoft Entra ID (Azure AD) tenant.",
-        "register": "Sa Microsoft Entra admin center: App registrations › New registration, platform Web, at i-paste ang address na ito bilang redirect URI. Gumawa ng client secret sa ilalim ng Certificates & secrets. Sa Token configuration idagdag ang groups claim (security groups): tumutugma ang rules sa group object IDs."
+        "register": "Sa Microsoft Entra admin center: App registrations › New registration, platform Web, at i-paste ang address na ito bilang redirect URI. Gumawa ng client secret sa ilalim ng Certificates & secrets. Sa Token configuration idagdag ang groups claim (security groups): tumutugma ang rules sa group object IDs. Dapat gumamit ng https ang redirect URI; gumagana lang ang http para sa localhost."
       },
       "azure-b2c": {
         "name": "Azure AD B2C",
         "description": "Customer sign-in sa pamamagitan ng Azure AD B2C user flow.",
-        "register": "Sa iyong B2C tenant magrehistro ng web application na may address na ito bilang redirect URI at gumawa ng client secret. Hindi ipinapadala ng B2C ang mga grupo nang mag-isa: magdagdag ng custom attribute sa user flow at ilagay ang claim name nito sa Advanced settings; kung wala ito, default role lamang ang ilalapat."
+        "register": "Sa iyong B2C tenant magrehistro ng web application na may address na ito bilang redirect URI at gumawa ng client secret. Hindi ipinapadala ng B2C ang mga grupo nang mag-isa: magdagdag ng custom attribute sa user flow at ilagay ang claim name nito sa Advanced settings; kung wala ito, default role lamang ang ilalapat. Dapat gumamit ng https ang redirect URI; gumagana lang ang http para sa localhost."
       },
       "cognito": {
         "name": "AWS Cognito",
         "description": "Mag-sign in gamit ang isang Amazon Cognito user pool.",
-        "register": "Sa user pool: App integration › App client, gamit ang authorization code grant at ang address na ito bilang callback URL. Dumadating ang mga grupo sa cognito:groups claim."
+        "register": "Sa user pool: App integration › App client, gamit ang authorization code grant at ang address na ito bilang callback URL. Dumadating ang mga grupo sa cognito:groups claim. Dapat gumamit ng https ang redirect URI; gumagana lang ang http para sa localhost."
       },
       "google": {
         "name": "Google Workspace",
         "description": "Mag-sign in gamit ang Google accounts ng iyong company domains. Ang personal na Google accounts ay laging tinatanggihan.",
-        "register": "Sa Google Cloud console: APIs & Services › Credentials › OAuth client ID (Web application), at i-paste ang address na ito bilang authorized redirect URI. Tinutugma ng rules ang Workspace domain ng account."
+        "register": "Sa Google Cloud console: APIs & Services › Credentials › OAuth client ID (Web application), at i-paste ang address na ito bilang authorized redirect URI. Tinutugma ng rules ang Workspace domain ng account. Dapat gumamit ng https ang redirect URI; gumagana lang ang http para sa localhost."
       },
       "keycloak": {
         "name": "Keycloak",

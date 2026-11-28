@@ -4712,22 +4712,22 @@
       "microsoft": {
         "name": "Microsoft Entra ID",
         "description": "Inicia sesión con cuentas laborales de un tenant de Microsoft Entra ID (Azure AD).",
-        "register": "En el centro de administración de Microsoft Entra: App registrations › New registration, plataforma Web, y pega esta dirección como redirect URI. Crea un client secret en Certificates & secrets. En Token configuration añade la claim groups (security groups): las reglas coinciden con los IDs de objeto de los grupos."
+        "register": "En el centro de administración de Microsoft Entra: App registrations › New registration, plataforma Web, y pega esta dirección como redirect URI. Crea un client secret en Certificates & secrets. En Token configuration añade la claim groups (security groups): las reglas coinciden con los IDs de objeto de los grupos. El URI de redirección debe usar https; http solo funciona para localhost."
       },
       "azure-b2c": {
         "name": "Azure AD B2C",
         "description": "Inicio de sesión de clientes mediante un user flow de Azure AD B2C.",
-        "register": "En tu tenant B2C registra una aplicación web con esta dirección como redirect URI y crea un client secret. B2C no envía grupos por sí mismo: añade un atributo personalizado al user flow e introduce su nombre de claim en Advanced settings; sin él, solo se aplica el rol predeterminado."
+        "register": "En tu tenant B2C registra una aplicación web con esta dirección como redirect URI y crea un client secret. B2C no envía grupos por sí mismo: añade un atributo personalizado al user flow e introduce su nombre de claim en Advanced settings; sin él, solo se aplica el rol predeterminado. El URI de redirección debe usar https; http solo funciona para localhost."
       },
       "cognito": {
         "name": "AWS Cognito",
         "description": "Inicia sesión con un user pool de Amazon Cognito.",
-        "register": "En el user pool: App integration › App client, con authorization code grant y esta dirección como callback URL. Los grupos llegan en la claim cognito:groups."
+        "register": "En el user pool: App integration › App client, con authorization code grant y esta dirección como callback URL. Los grupos llegan en la claim cognito:groups. El URI de redirección debe usar https; http solo funciona para localhost."
       },
       "google": {
         "name": "Google Workspace",
         "description": "Inicia sesión con cuentas de Google de los dominios de tu empresa. Las cuentas personales de Google siempre son rechazadas.",
-        "register": "En la consola de Google Cloud: APIs & Services › Credentials › OAuth client ID (Web application), y pega esta dirección como authorized redirect URI. Las reglas coinciden con el dominio Workspace de la cuenta."
+        "register": "En la consola de Google Cloud: APIs & Services › Credentials › OAuth client ID (Web application), y pega esta dirección como authorized redirect URI. Las reglas coinciden con el dominio Workspace de la cuenta. El URI de redirección debe usar https; http solo funciona para localhost."
       },
       "keycloak": {
         "name": "Keycloak",

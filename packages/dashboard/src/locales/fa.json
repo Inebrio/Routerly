@@ -4712,22 +4712,22 @@
       "microsoft": {
         "name": "Microsoft Entra ID",
         "description": "ورود با حساب‌های کاری یک تِنانت Microsoft Entra ID (Azure AD).",
-        "register": "در مرکز ادمین Microsoft Entra: App registrations › New registration، پلتفرم Web را انتخاب کنید و این آدرس را به‌عنوان Redirect URI الصاق کنید. یک client secret در Certificates & secrets ایجاد کنید. در Token configuration ادعای groups (security groups) را اضافه کنید: قوانین با شناسه‌های شیء گروه مطابقت می‌کنند."
+        "register": "در مرکز ادمین Microsoft Entra: App registrations › New registration، پلتفرم Web را انتخاب کنید و این آدرس را به‌عنوان Redirect URI الصاق کنید. یک client secret در Certificates & secrets ایجاد کنید. در Token configuration ادعای groups (security groups) را اضافه کنید: قوانین با شناسه‌های شیء گروه مطابقت می‌کنند. نشانی تغییر مسیر باید از https استفاده کند؛ http فقط برای localhost کار می‌کند."
       },
       "azure-b2c": {
         "name": "Azure AD B2C",
         "description": "ورود مشتریان از طریق یک user flow در Azure AD B2C.",
-        "register": "در تُنانت B2C خود یک وب‌اپ ثبت کنید و این آدرس را به‌عنوان Redirect URI قرار دهید و یک client secret ایجاد کنید. B2C به‌تنهایی گروه‌ها را ارسال نمی‌کند: یک صفت سفارشی به user flow اضافه کنید و نام ادعای آن را در Advanced settings وارد کنید؛ بدون آن فقط نقش پیش‌فرض اعمال می‌شود."
+        "register": "در تُنانت B2C خود یک وب‌اپ ثبت کنید و این آدرس را به‌عنوان Redirect URI قرار دهید و یک client secret ایجاد کنید. B2C به‌تنهایی گروه‌ها را ارسال نمی‌کند: یک صفت سفارشی به user flow اضافه کنید و نام ادعای آن را در Advanced settings وارد کنید؛ بدون آن فقط نقش پیش‌فرض اعمال می‌شود. نشانی تغییر مسیر باید از https استفاده کند؛ http فقط برای localhost کار می‌کند."
       },
       "cognito": {
         "name": "AWS Cognito",
         "description": "ورود با یک user pool در Amazon Cognito.",
-        "register": "در user pool: App integration › App client، با authorization code grant و این آدرس را به‌عنوان callback URL تنظیم کنید. گروه‌ها در ادعای cognito:groups می‌آیند."
+        "register": "در user pool: App integration › App client، با authorization code grant و این آدرس را به‌عنوان callback URL تنظیم کنید. گروه‌ها در ادعای cognito:groups می‌آیند. نشانی تغییر مسیر باید از https استفاده کند؛ http فقط برای localhost کار می‌کند."
       },
       "google": {
         "name": "Google Workspace",
         "description": "ورود با حساب‌های Google متعلق به دامنه‌های شرکت شما. حساب‌های شخصی Google همیشه رد می‌شوند.",
-        "register": "در کنسول Google Cloud: APIs & Services › Credentials › OAuth client ID (Web application) و این آدرس را به‌عنوان authorized redirect URI قرار دهید. قوانین با دامنهٔ Workspace حساب مطابقت می‌کنند."
+        "register": "در کنسول Google Cloud: APIs & Services › Credentials › OAuth client ID (Web application) و این آدرس را به‌عنوان authorized redirect URI قرار دهید. قوانین با دامنهٔ Workspace حساب مطابقت می‌کنند. نشانی تغییر مسیر باید از https استفاده کند؛ http فقط برای localhost کار می‌کند."
       },
       "keycloak": {
         "name": "Keycloak",

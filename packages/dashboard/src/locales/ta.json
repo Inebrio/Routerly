@@ -4712,22 +4712,22 @@
       "microsoft": {
         "name": "Microsoft Entra ID",
         "description": "Microsoft Entra ID (Azure AD) டெனன்ட் வேலைக் கணக்குகள் மூலமாக உள்நுழைய.",
-        "register": "Microsoft Entra நிர்வாக மையத்தில்: App registrations › New registration, platform Web என்பதைத் தேர்ந்தெடுத்து இந்த முகவரியை redirect URI ஆக ஒட்டவும். Certificates & secrets கீழ் client secret உருவாக்கவும். Token configuration இல் groups claim (security groups) சேர்க்கவும்: விதிமுறைகள் குழு object ID-களுடன் பொருந்தும்."
+        "register": "Microsoft Entra நிர்வாக மையத்தில்: App registrations › New registration, platform Web என்பதைத் தேர்ந்தெடுத்து இந்த முகவரியை redirect URI ஆக ஒட்டவும். Certificates & secrets கீழ் client secret உருவாக்கவும். Token configuration இல் groups claim (security groups) சேர்க்கவும்: விதிமுறைகள் குழு object ID-களுடன் பொருந்தும். திருப்பிவிடும் URI https பயன்படுத்த வேண்டும்; http localhost-க்கு மட்டுமே இயங்கும்."
       },
       "azure-b2c": {
         "name": "Azure AD B2C",
         "description": "Azure AD B2C பயனர் ஓட்டத்தின் மூலம் வாடிக்கையாளர் உள்நுழைவு.",
-        "register": "உங்கள் B2C டெனன்டில் ஒரு web application ஐ பதிவு செய்து இந்த முகவரியை redirect URI ஆக சேர்க்கவும் மற்றும் client secret உருவாக்கவும். B2C தானாகவே groups அனுப்பாது: user flow க்கு custom attribute சேர்த்து அதன் claim பெயரைக் Advanced settings இல் உள்ளிடுங்கள்; இல்லையெனில் default role மட்டும் பொருந்தும்."
+        "register": "உங்கள் B2C டெனன்டில் ஒரு web application ஐ பதிவு செய்து இந்த முகவரியை redirect URI ஆக சேர்க்கவும் மற்றும் client secret உருவாக்கவும். B2C தானாகவே groups அனுப்பாது: user flow க்கு custom attribute சேர்த்து அதன் claim பெயரைக் Advanced settings இல் உள்ளிடுங்கள்; இல்லையெனில் default role மட்டும் பொருந்தும். திருப்பிவிடும் URI https பயன்படுத்த வேண்டும்; http localhost-க்கு மட்டுமே இயங்கும்."
       },
       "cognito": {
         "name": "AWS Cognito",
         "description": "Amazon Cognito user pool மூலம் உள்நுழைய.",
-        "register": "User pool இல்: App integration › App client, authorization code grant மற்றும் இந்த முகவரியை callback URL ஆக கொடுக்கவும். Groups cognito:groups claim-இல் வரும்."
+        "register": "User pool இல்: App integration › App client, authorization code grant மற்றும் இந்த முகவரியை callback URL ஆக கொடுக்கவும். Groups cognito:groups claim-இல் வரும். திருப்பிவிடும் URI https பயன்படுத்த வேண்டும்; http localhost-க்கு மட்டுமே இயங்கும்."
       },
       "google": {
         "name": "Google Workspace",
         "description": "உங்கள் நிறுவன டொமைன்களின் Google கணக்குகள் மூலம் உள்நுழைய. தனிப்பட்ட Google கணக்குகள் எப்போதும் நிராகரிக்கப்படும்.",
-        "register": "Google Cloud console இல்: APIs & Services › Credentials › OAuth client ID (Web application) ஐத் தேர்ந்தெடுத்து இந்த முகவரியை authorized redirect URI ஆக ஒட்டவும். விதிகள் கணக்கின் Workspace டொமைனை பொருத்து செயற்படும்."
+        "register": "Google Cloud console இல்: APIs & Services › Credentials › OAuth client ID (Web application) ஐத் தேர்ந்தெடுத்து இந்த முகவரியை authorized redirect URI ஆக ஒட்டவும். விதிகள் கணக்கின் Workspace டொமைனை பொருத்து செயற்படும். திருப்பிவிடும் URI https பயன்படுத்த வேண்டும்; http localhost-க்கு மட்டுமே இயங்கும்."
       },
       "keycloak": {
         "name": "Keycloak",

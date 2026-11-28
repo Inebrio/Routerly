@@ -4711,22 +4711,22 @@
       "microsoft": {
         "name": "Microsoft Entra ID",
         "description": "سجّل الدخول باستخدام حسابات العمل لمستأجر Microsoft Entra ID (Azure AD).",
-        "register": "في مركز إدارة Microsoft Entra: App registrations › New registration، اختر منصة Web، والصق هذا العنوان كـ redirect URI. أنشئ client secret ضمن Certificates & secrets. ضمن Token configuration أضف الحقل groups (المجموعات الأمنية): القواعد تطابق معرفات كائنات المجموعات."
+        "register": "في مركز إدارة Microsoft Entra: App registrations › New registration، اختر منصة Web، والصق هذا العنوان كـ redirect URI. أنشئ client secret ضمن Certificates & secrets. ضمن Token configuration أضف الحقل groups (المجموعات الأمنية): القواعد تطابق معرفات كائنات المجموعات. يجب أن يستخدم عنوان إعادة التوجيه https؛ ولا يعمل http إلا مع localhost."
       },
       "azure-b2c": {
         "name": "Azure AD B2C",
         "description": "تسجيل دخول العملاء عبر مسار مستخدم Azure AD B2C.",
-        "register": "في مستأجر B2C سجل تطبيق ويب وضع هذا العنوان كـ redirect URI وأنشئ client secret. لا يرسل B2C المجموعات تلقائيًا: أضف سمة مخصصة إلى مسار المستخدم وأدخل اسم المطالبة الخاص بها تحت Advanced settings؛ بدونها يطبق الدور الافتراضي فقط."
+        "register": "في مستأجر B2C سجل تطبيق ويب وضع هذا العنوان كـ redirect URI وأنشئ client secret. لا يرسل B2C المجموعات تلقائيًا: أضف سمة مخصصة إلى مسار المستخدم وأدخل اسم المطالبة الخاص بها تحت Advanced settings؛ بدونها يطبق الدور الافتراضي فقط. يجب أن يستخدم عنوان إعادة التوجيه https؛ ولا يعمل http إلا مع localhost."
       },
       "cognito": {
         "name": "AWS Cognito",
         "description": "سجّل الدخول باستخدام user pool في Amazon Cognito.",
-        "register": "في user pool: App integration › App client، مع منح authorization code واستخدم هذا العنوان كـ callback URL. تصل المجموعات في الحقل cognito:groups."
+        "register": "في user pool: App integration › App client، مع منح authorization code واستخدم هذا العنوان كـ callback URL. تصل المجموعات في الحقل cognito:groups. يجب أن يستخدم عنوان إعادة التوجيه https؛ ولا يعمل http إلا مع localhost."
       },
       "google": {
         "name": "Google Workspace",
         "description": "سجّل الدخول باستخدام حسابات Google من نطاقات شركتك. حسابات Google الشخصية مرفوضة دائمًا.",
-        "register": "في Google Cloud console: APIs & Services › Credentials › OAuth client ID (Web application)، والصق هذا العنوان كـ authorized redirect URI. تطابق القواعد نطاق Workspace الخاص بالحساب."
+        "register": "في Google Cloud console: APIs & Services › Credentials › OAuth client ID (Web application)، والصق هذا العنوان كـ authorized redirect URI. تطابق القواعد نطاق Workspace الخاص بالحساب. يجب أن يستخدم عنوان إعادة التوجيه https؛ ولا يعمل http إلا مع localhost."
       },
       "keycloak": {
         "name": "Keycloak",

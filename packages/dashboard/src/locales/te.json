@@ -4712,22 +4712,22 @@
       "microsoft": {
         "name": "Microsoft Entra ID",
         "description": "Microsoft Entra ID (Azure AD) టెనెంట్ యొక్క వర్క్ ఖాతులతో సైన్ ఇన్ చేయండి.",
-        "register": "Microsoft Entra అడ్మిన్ సెంటర్‌లో: App registrations › New registration, ప్లాట్‌ఫార్మ్ Web ఎంచుకొని ఈ చిరునామాను redirect URI గా పెట్టండి. Certificates & secrets లో client secret సృష్టించండి. Token configurationలో groups క్లెయిమ్ (security groups) қосి: రూల్స్ గ్రూప్ object IDs ని మ్యాచ్ చేస్తాయి."
+        "register": "Microsoft Entra అడ్మిన్ సెంటర్‌లో: App registrations › New registration, ప్లాట్‌ఫార్మ్ Web ఎంచుకొని ఈ చిరునామాను redirect URI గా పెట్టండి. Certificates & secrets లో client secret సృష్టించండి. Token configurationలో groups క్లెయిమ్ (security groups) қосి: రూల్స్ గ్రూప్ object IDs ని మ్యాచ్ చేస్తాయి. రీడైరెక్ట్ URI తప్పనిసరిగా https వాడాలి; http కేవలం localhost కోసం మాత్రమే పనిచేస్తుంది."
       },
       "azure-b2c": {
         "name": "Azure AD B2C",
         "description": "Azure AD B2C యూజర్ ఫ్లో ద్వారా కస్టమర్ సైన్-ఇన్.",
-        "register": "మీ B2C టెనంట్‌లో ఒక వెబ్ అప్లికేషన్‌ను ఈ చిరునామాతో redirect URI గా రిజిస్టర్ చేసి client secret సృష్టించండి. B2C స్వయంగా groups పంపదు: యూజర్ ఫ్లోలో కస్టమ్ attribute జోడించి దాని claim nameని Advanced settingsలో నమోదు చేయండి; లేకపోతే డిఫాల్ట్ రోల్ మాత్రమే వర్తిస్తుంది."
+        "register": "మీ B2C టెనంట్‌లో ఒక వెబ్ అప్లికేషన్‌ను ఈ చిరునామాతో redirect URI గా రిజిస్టర్ చేసి client secret సృష్టించండి. B2C స్వయంగా groups పంపదు: యూజర్ ఫ్లోలో కస్టమ్ attribute జోడించి దాని claim nameని Advanced settingsలో నమోదు చేయండి; లేకపోతే డిఫాల్ట్ రోల్ మాత్రమే వర్తిస్తుంది. రీడైరెక్ట్ URI తప్పనిసరిగా https వాడాలి; http కేవలం localhost కోసం మాత్రమే పనిచేస్తుంది."
       },
       "cognito": {
         "name": "AWS Cognito",
         "description": "Amazon Cognito user pool ద్వారా సైన్ ఇన్ చేయండి.",
-        "register": "యూజర్ పూల్‌లో: App integration › App client, authorization code grant మరియు ఈ చిరునామాను callback URL గా ఉంచి సెట్ చేయండి. Groups cognito:groups క్లెయిమ్‌లో వస్తాయి."
+        "register": "యూజర్ పూల్‌లో: App integration › App client, authorization code grant మరియు ఈ చిరునామాను callback URL గా ఉంచి సెట్ చేయండి. Groups cognito:groups క్లెయిమ్‌లో వస్తాయి. రీడైరెక్ట్ URI తప్పనిసరిగా https వాడాలి; http కేవలం localhost కోసం మాత్రమే పనిచేస్తుంది."
       },
       "google": {
         "name": "Google Workspace",
         "description": "మీ కంపెనీ డొమైన్‌ల Google ఖాతాలతో సైన్ ఇన్ చేయండి. వ్యక్తిగత Google ఖాతాలు ఎప్పుడూ తిరస్కరించబడతాయి.",
-        "register": "Google Cloud కన్సోల్‌లో: APIs & Services › Credentials › OAuth client ID (Web application), మరియు ఈ చిరునామాను authorized redirect URI గా పేస్ట్ చేయండి. రూల్స్ ఖాతా యొక్క Workspace డొమైన్‌ను మ్యాచ్ చేస్తాయి."
+        "register": "Google Cloud కన్సోల్‌లో: APIs & Services › Credentials › OAuth client ID (Web application), మరియు ఈ చిరునామాను authorized redirect URI గా పేస్ట్ చేయండి. రూల్స్ ఖాతా యొక్క Workspace డొమైన్‌ను మ్యాచ్ చేస్తాయి. రీడైరెక్ట్ URI తప్పనిసరిగా https వాడాలి; http కేవలం localhost కోసం మాత్రమే పనిచేస్తుంది."
       },
       "keycloak": {
         "name": "Keycloak",

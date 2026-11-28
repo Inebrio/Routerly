@@ -4712,22 +4712,22 @@
       "microsoft": {
         "name": "Microsoft Entra ID",
         "description": "Kirjaudu Microsoft Entra ID (Azure AD) -vuokralaisen työtilin tileillä.",
-        "register": "Microsoft Entra -hallintakeskuksessa: App registrations › New registration, valitse Web-alusta ja liitä tämä osoite uudelleenohjaus-URI:ksi. Luo client secret Certificates & secrets -kohdassa. Token configuration -kohdassa lisää claim \"groups\" (security groups): säännöt vastaavat ryhmien objektitunnuksia."
+        "register": "Microsoft Entra -hallintakeskuksessa: App registrations › New registration, valitse Web-alusta ja liitä tämä osoite uudelleenohjaus-URI:ksi. Luo client secret Certificates & secrets -kohdassa. Token configuration -kohdassa lisää claim \"groups\" (security groups): säännöt vastaavat ryhmien objektitunnuksia. Uudelleenohjaus-URI:n on käytettävä https:ää; http toimii vain localhost-osoitteelle."
       },
       "azure-b2c": {
         "name": "Azure AD B2C",
         "description": "Asiakkaiden kirjautuminen Azure AD B2C -käyttäjävirran kautta.",
-        "register": "Rekisteröi B2C-vuokralaisessasi web-sovellus, anna tämä osoite uudelleenohjaus-URI:ksi ja luo client secret. B2C ei lähetä ryhmiä oletuksena: lisää käyttäjävirtaan mukautettu attribuutti ja anna sen claim-nimi Advanced settingsissä; ilman sitä vain oletusrooli on käytössä."
+        "register": "Rekisteröi B2C-vuokralaisessasi web-sovellus, anna tämä osoite uudelleenohjaus-URI:ksi ja luo client secret. B2C ei lähetä ryhmiä oletuksena: lisää käyttäjävirtaan mukautettu attribuutti ja anna sen claim-nimi Advanced settingsissä; ilman sitä vain oletusrooli on käytössä. Uudelleenohjaus-URI:n on käytettävä https:ää; http toimii vain localhost-osoitteelle."
       },
       "cognito": {
         "name": "AWS Cognito",
         "description": "Kirjaudu Amazon Cognito -käyttäjäaltaan kautta.",
-        "register": "Käyttäjäaltaassa: App integration › App client, valitse authorization code grant ja anna tämä osoite callback URL:ksi. Ryhmät tulevat cognito:groups-claimissä."
+        "register": "Käyttäjäaltaassa: App integration › App client, valitse authorization code grant ja anna tämä osoite callback URL:ksi. Ryhmät tulevat cognito:groups-claimissä. Uudelleenohjaus-URI:n on käytettävä https:ää; http toimii vain localhost-osoitteelle."
       },
       "google": {
         "name": "Google Workspace",
         "description": "Kirjaudu yrityksesi Google Workspace -domainien Google-tileillä. Henkilökohtaiset Google-tilit hylätään aina.",
-        "register": "Google Cloud -konsolissa: APIs & Services › Credentials › OAuth client ID (Web application), ja liitä tämä osoite sallituksi redirect URI:ksi. Säännöt vastaavat tilin Workspace-domainia."
+        "register": "Google Cloud -konsolissa: APIs & Services › Credentials › OAuth client ID (Web application), ja liitä tämä osoite sallituksi redirect URI:ksi. Säännöt vastaavat tilin Workspace-domainia. Uudelleenohjaus-URI:n on käytettävä https:ää; http toimii vain localhost-osoitteelle."
       },
       "keycloak": {
         "name": "Keycloak",

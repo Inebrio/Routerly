@@ -4712,22 +4712,22 @@
       "microsoft": {
         "name": "Microsoft Entra ID",
         "description": "Inloggen met werkaccounts van een Microsoft Entra ID (Azure AD) tenant.",
-        "register": "In de Microsoft Entra-beheerconsole: App registrations › New registration, platform Web, en plak dit adres als redirect URI. Maak een client secret aan onder Certificates & secrets. Voeg onder Token configuration de groups-claim toe (security groups): de regels matchen de group object IDs."
+        "register": "In de Microsoft Entra-beheerconsole: App registrations › New registration, platform Web, en plak dit adres als redirect URI. Maak een client secret aan onder Certificates & secrets. Voeg onder Token configuration de groups-claim toe (security groups): de regels matchen de group object IDs. De redirect-URI moet https gebruiken; http werkt alleen voor localhost."
       },
       "azure-b2c": {
         "name": "Azure AD B2C",
         "description": "Klanteninlog via een Azure AD B2C user flow.",
-        "register": "Registreer in je B2C-tenant een webapplicatie met dit adres als redirect URI en maak een client secret aan. B2C stuurt groepen niet standaard mee: voeg een custom attribute toe aan de user flow en vul de claimnaam in onder Advanced settings; zonder deze is alleen de standaardrol van toepassing."
+        "register": "Registreer in je B2C-tenant een webapplicatie met dit adres als redirect URI en maak een client secret aan. B2C stuurt groepen niet standaard mee: voeg een custom attribute toe aan de user flow en vul de claimnaam in onder Advanced settings; zonder deze is alleen de standaardrol van toepassing. De redirect-URI moet https gebruiken; http werkt alleen voor localhost."
       },
       "cognito": {
         "name": "AWS Cognito",
         "description": "Inloggen met een Amazon Cognito user pool.",
-        "register": "In de user pool: App integration › App client, met de authorization code grant en dit adres als callback URL. Groepen komen in de cognito:groups claim."
+        "register": "In de user pool: App integration › App client, met de authorization code grant en dit adres als callback URL. Groepen komen in de cognito:groups claim. De redirect-URI moet https gebruiken; http werkt alleen voor localhost."
       },
       "google": {
         "name": "Google Workspace",
         "description": "Inloggen met Google-accounts van je bedrijfsdomeinen. Persoonlijke Google-accounts worden altijd geweigerd.",
-        "register": "In de Google Cloud Console: APIs & Services › Credentials › OAuth client ID (Web application), en plak dit adres als geautoriseerde redirect URI. De regels matchen het Workspace-domein van het account."
+        "register": "In de Google Cloud Console: APIs & Services › Credentials › OAuth client ID (Web application), en plak dit adres als geautoriseerde redirect URI. De regels matchen het Workspace-domein van het account. De redirect-URI moet https gebruiken; http werkt alleen voor localhost."
       },
       "keycloak": {
         "name": "Keycloak",

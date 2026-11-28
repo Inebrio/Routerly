@@ -4712,22 +4712,22 @@
       "microsoft": {
         "name": "Microsoft Entra ID",
         "description": "Přihlášení pracovními účty tenanta Microsoft Entra ID (Azure AD).",
-        "register": "V Microsoft Entra admin centru: App registrations › New registration, platform Web — vložte tuto adresu jako redirect URI. Vytvořte klientské tajemství v Certificates & secrets. V Token configuration přidejte groups claim (security groups): pravidla porovnávají object ID skupin."
+        "register": "V Microsoft Entra admin centru: App registrations › New registration, platform Web — vložte tuto adresu jako redirect URI. Vytvořte klientské tajemství v Certificates & secrets. V Token configuration přidejte groups claim (security groups): pravidla porovnávají object ID skupin. Přesměrovací URI musí používat https; http funguje jen pro localhost."
       },
       "azure-b2c": {
         "name": "Azure AD B2C",
         "description": "Přihlášení zákazníků přes uživatelský tok Azure AD B2C.",
-        "register": "V B2C tenantu zaregistrujte webovou aplikaci s touto adresou jako redirect URI a vytvořte klientské tajemství. B2C samo o sobě neposílá skupiny: přidejte do uživatelského toku vlastní atribut a zadejte jeho název claim v Pokročilá nastavení; bez něj platí pouze výchozí role."
+        "register": "V B2C tenantu zaregistrujte webovou aplikaci s touto adresou jako redirect URI a vytvořte klientské tajemství. B2C samo o sobě neposílá skupiny: přidejte do uživatelského toku vlastní atribut a zadejte jeho název claim v Pokročilá nastavení; bez něj platí pouze výchozí role. Přesměrovací URI musí používat https; http funguje jen pro localhost."
       },
       "cognito": {
         "name": "AWS Cognito",
         "description": "Přihlášení pomocí user poolu Amazon Cognito.",
-        "register": "V user poolu: App integration › App client, s authorization code grant a touto adresou jako callback URL. Skupiny přicházejí v claimu cognito:groups."
+        "register": "V user poolu: App integration › App client, s authorization code grant a touto adresou jako callback URL. Skupiny přicházejí v claimu cognito:groups. Přesměrovací URI musí používat https; http funguje jen pro localhost."
       },
       "google": {
         "name": "Google Workspace",
         "description": "Přihlášení pomocí účtů Google Workspace vašich firemních domén. Osobní Google účty jsou vždy odmítnuty.",
-        "register": "V Google Cloud Console: APIs & Services › Credentials › OAuth client ID (Web application) a vložte tuto adresu jako authorized redirect URI. Pravidla se shodují s Workspace doménou účtu."
+        "register": "V Google Cloud Console: APIs & Services › Credentials › OAuth client ID (Web application) a vložte tuto adresu jako authorized redirect URI. Pravidla se shodují s Workspace doménou účtu. Přesměrovací URI musí používat https; http funguje jen pro localhost."
       },
       "keycloak": {
         "name": "Keycloak",

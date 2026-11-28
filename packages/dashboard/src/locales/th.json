@@ -4712,22 +4712,22 @@
       "microsoft": {
         "name": "Microsoft Entra ID",
         "description": "ลงชื่อเข้าใช้ด้วยบัญชีงานของ Microsoft Entra ID (Azure AD) tenant.",
-        "register": "ใน Microsoft Entra admin center: App registrations › New registration, เลือก platform Web แล้ววางที่อยู่นี้เป็น redirect URI สร้าง client secret ใต้ Certificates & secrets. ภายใต้ Token configuration ให้เพิ่ม claims ชื่อ groups (security groups): กฎจะจับคู่กับ group object IDs."
+        "register": "ใน Microsoft Entra admin center: App registrations › New registration, เลือก platform Web แล้ววางที่อยู่นี้เป็น redirect URI สร้าง client secret ใต้ Certificates & secrets. ภายใต้ Token configuration ให้เพิ่ม claims ชื่อ groups (security groups): กฎจะจับคู่กับ group object IDs. URI สำหรับเปลี่ยนเส้นทางต้องใช้ https ส่วน http ใช้ได้เฉพาะ localhost"
       },
       "azure-b2c": {
         "name": "Azure AD B2C",
         "description": "ให้ลูกค้าลงชื่อเข้าใช้ผ่าน user flow ของ Azure AD B2C.",
-        "register": "ใน B2C tenant ให้ลงทะเบียนเว็บแอปโดยใช้ที่อยู่นี้เป็น redirect URI และสร้าง client secret. B2C ไม่ส่ง groups เอง: เพิ่ม custom attribute ใน user flow แล้วใส่ชื่อ claim ของมันใน Advanced settings; หากไม่มี จะใช้แค่บทบาทเริ่มต้น."
+        "register": "ใน B2C tenant ให้ลงทะเบียนเว็บแอปโดยใช้ที่อยู่นี้เป็น redirect URI และสร้าง client secret. B2C ไม่ส่ง groups เอง: เพิ่ม custom attribute ใน user flow แล้วใส่ชื่อ claim ของมันใน Advanced settings; หากไม่มี จะใช้แค่บทบาทเริ่มต้น. URI สำหรับเปลี่ยนเส้นทางต้องใช้ https ส่วน http ใช้ได้เฉพาะ localhost"
       },
       "cognito": {
         "name": "AWS Cognito",
         "description": "ลงชื่อเข้าใช้ด้วย Amazon Cognito user pool.",
-        "register": "ใน user pool: App integration › App client โดยใช้ authorization code grant และที่อยู่นี้เป็น callback URL. กลุ่มจะมาใน claim cognito:groups."
+        "register": "ใน user pool: App integration › App client โดยใช้ authorization code grant และที่อยู่นี้เป็น callback URL. กลุ่มจะมาใน claim cognito:groups. URI สำหรับเปลี่ยนเส้นทางต้องใช้ https ส่วน http ใช้ได้เฉพาะ localhost"
       },
       "google": {
         "name": "Google Workspace",
         "description": "ลงชื่อเข้าใช้ด้วยบัญชี Google ของโดเมนบริษัทของคุณ บัญชี Google ส่วนบุคคลจะถูกปฏิเสธเสมอ.",
-        "register": "ใน Google Cloud console: APIs & Services › Credentials › OAuth client ID (Web application) แล้ววางที่อยู่นี้เป็น authorized redirect URI. กฎจะจับกับโดเมน Workspace ของบัญชี."
+        "register": "ใน Google Cloud console: APIs & Services › Credentials › OAuth client ID (Web application) แล้ววางที่อยู่นี้เป็น authorized redirect URI. กฎจะจับกับโดเมน Workspace ของบัญชี. URI สำหรับเปลี่ยนเส้นทางต้องใช้ https ส่วน http ใช้ได้เฉพาะ localhost"
       },
       "keycloak": {
         "name": "Keycloak",

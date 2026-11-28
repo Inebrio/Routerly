@@ -4712,22 +4712,22 @@
       "microsoft": {
         "name": "Microsoft Entra ID",
         "description": "Masuk dengan akun kerja dari tenant Microsoft Entra ID (Azure AD).",
-        "register": "Di Microsoft Entra admin center: App registrations › New registration, platform Web, lalu tempel alamat ini sebagai redirect URI. Buat client secret di Certificates & secrets. Di Token configuration tambahkan groups claim (security groups): aturan mencocokkan object ID grup."
+        "register": "Di Microsoft Entra admin center: App registrations › New registration, platform Web, lalu tempel alamat ini sebagai redirect URI. Buat client secret di Certificates & secrets. Di Token configuration tambahkan groups claim (security groups): aturan mencocokkan object ID grup. URI pengalihan harus memakai https; http hanya berfungsi untuk localhost."
       },
       "azure-b2c": {
         "name": "Azure AD B2C",
         "description": "Masuk pelanggan melalui user flow Azure AD B2C.",
-        "register": "Di tenant B2C Anda daftar aplikasi web dengan alamat ini sebagai redirect URI dan buat client secret. B2C tidak mengirim grup secara otomatis: tambahkan atribut kustom ke user flow dan masukkan nama claim-nya di Advanced settings; tanpa itu, hanya peran default yang berlaku."
+        "register": "Di tenant B2C Anda daftar aplikasi web dengan alamat ini sebagai redirect URI dan buat client secret. B2C tidak mengirim grup secara otomatis: tambahkan atribut kustom ke user flow dan masukkan nama claim-nya di Advanced settings; tanpa itu, hanya peran default yang berlaku. URI pengalihan harus memakai https; http hanya berfungsi untuk localhost."
       },
       "cognito": {
         "name": "AWS Cognito",
         "description": "Masuk dengan Amazon Cognito user pool.",
-        "register": "Di user pool: App integration › App client, dengan authorization code grant dan alamat ini sebagai callback URL. Groups tiba di claim cognito:groups."
+        "register": "Di user pool: App integration › App client, dengan authorization code grant dan alamat ini sebagai callback URL. Groups tiba di claim cognito:groups. URI pengalihan harus memakai https; http hanya berfungsi untuk localhost."
       },
       "google": {
         "name": "Google Workspace",
         "description": "Masuk dengan akun Google dari domain perusahaan anda. Akun Google pribadi selalu ditolak.",
-        "register": "Di Google Cloud console: APIs & Services › Credentials › OAuth client ID (Web application), lalu tempel alamat ini sebagai authorized redirect URI. Aturan mencocokkan domain Workspace dari akun."
+        "register": "Di Google Cloud console: APIs & Services › Credentials › OAuth client ID (Web application), lalu tempel alamat ini sebagai authorized redirect URI. Aturan mencocokkan domain Workspace dari akun. URI pengalihan harus memakai https; http hanya berfungsi untuk localhost."
       },
       "keycloak": {
         "name": "Keycloak",

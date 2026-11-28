@@ -4712,22 +4712,22 @@
       "microsoft": {
         "name": "Microsoft Entra ID",
         "description": "Microsoft Entra ID (Azure AD) टेनंटच्या वर्क अकाउंटने साइन इन करा.",
-        "register": "Microsoft Entra admin center मध्ये: App registrations › New registration, platform Web निवडा आणि हे पत्ता redirect URI म्हणून पेस्ट करा. Certificates & secrets अंतर्गत client secret तयार करा. Token configuration मध्ये groups claim (security groups) जोडा: नियम समूह object IDs शी जुळतील."
+        "register": "Microsoft Entra admin center मध्ये: App registrations › New registration, platform Web निवडा आणि हे पत्ता redirect URI म्हणून पेस्ट करा. Certificates & secrets अंतर्गत client secret तयार करा. Token configuration मध्ये groups claim (security groups) जोडा: नियम समूह object IDs शी जुळतील. रीडायरेक्ट URI ने https वापरणे आवश्यक आहे; http फक्त localhost साठी चालते."
       },
       "azure-b2c": {
         "name": "Azure AD B2C",
         "description": "Azure AD B2C user flow द्वारे ग्राहक साइन-इन.",
-        "register": "तुमच्या B2C टेनंटमध्ये वेब अॅप्लिकेशन रजिस्टर करा आणि हे पत्ता redirect URI म्हणून द्या आणि client secret तयार करा. B2C आपोआप groups पाठवत नाही: user flow मध्ये custom attribute जोडा आणि Advanced settings अंतर्गत त्याचा claim नाव भरा; त्याशिवाय फक्त डीफॉल्ट भूमिका लागू होईल."
+        "register": "तुमच्या B2C टेनंटमध्ये वेब अॅप्लिकेशन रजिस्टर करा आणि हे पत्ता redirect URI म्हणून द्या आणि client secret तयार करा. B2C आपोआप groups पाठवत नाही: user flow मध्ये custom attribute जोडा आणि Advanced settings अंतर्गत त्याचा claim नाव भरा; त्याशिवाय फक्त डीफॉल्ट भूमिका लागू होईल. रीडायरेक्ट URI ने https वापरणे आवश्यक आहे; http फक्त localhost साठी चालते."
       },
       "cognito": {
         "name": "AWS Cognito",
         "description": "Amazon Cognito user pool वापरून साइन इन करा.",
-        "register": "user pool मध्ये: App integration › App client, authorization code grant आणि हा पत्ता callback URL म्हणून वापरा. Groups cognito:groups claim मध्ये मिळतात."
+        "register": "user pool मध्ये: App integration › App client, authorization code grant आणि हा पत्ता callback URL म्हणून वापरा. Groups cognito:groups claim मध्ये मिळतात. रीडायरेक्ट URI ने https वापरणे आवश्यक आहे; http फक्त localhost साठी चालते."
       },
       "google": {
         "name": "Google Workspace",
         "description": "तुमच्या कंपनीच्या डोमेनमधील Google खात्यांनी साइन इन करा. वैयक्तिक Google खाती नेहमी नाकारली जातात.",
-        "register": "Google Cloud console मध्ये: APIs & Services › Credentials › OAuth client ID (Web application), आणि हा पत्ता authorized redirect URI म्हणून पेस्ट करा. नियम खात्याच्या Workspace डोमेनशी जुळतात."
+        "register": "Google Cloud console मध्ये: APIs & Services › Credentials › OAuth client ID (Web application), आणि हा पत्ता authorized redirect URI म्हणून पेस्ट करा. नियम खात्याच्या Workspace डोमेनशी जुळतात. रीडायरेक्ट URI ने https वापरणे आवश्यक आहे; http फक्त localhost साठी चालते."
       },
       "keycloak": {
         "name": "Keycloak",

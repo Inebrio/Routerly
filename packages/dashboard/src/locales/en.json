@@ -4712,22 +4712,22 @@
       "microsoft": {
         "name": "Microsoft Entra ID",
         "description": "Sign in with work accounts of a Microsoft Entra ID (Azure AD) tenant.",
-        "register": "In the Microsoft Entra admin center: App registrations › New registration, platform Web, and paste this address as redirect URI. Create a client secret under Certificates & secrets. Under Token configuration add the groups claim (security groups): the rules match the group object IDs."
+        "register": "In the Microsoft Entra admin center: App registrations › New registration, platform Web, and paste this address as redirect URI. Create a client secret under Certificates & secrets. Under Token configuration add the groups claim (security groups): the rules match the group object IDs. The redirect URI must use https; http works only for localhost."
       },
       "azure-b2c": {
         "name": "Azure AD B2C",
         "description": "Customer sign-in through an Azure AD B2C user flow.",
-        "register": "In your B2C tenant register a web application with this address as redirect URI and create a client secret. B2C does not send groups by itself: add a custom attribute to the user flow and enter its claim name under Advanced settings; without it, only the default role applies."
+        "register": "In your B2C tenant register a web application with this address as redirect URI and create a client secret. B2C does not send groups by itself: add a custom attribute to the user flow and enter its claim name under Advanced settings; without it, only the default role applies. The redirect URI must use https; http works only for localhost."
       },
       "cognito": {
         "name": "AWS Cognito",
         "description": "Sign in with an Amazon Cognito user pool.",
-        "register": "In the user pool: App integration › App client, with the authorization code grant and this address as callback URL. Groups arrive in the cognito:groups claim."
+        "register": "In the user pool: App integration › App client, with the authorization code grant and this address as callback URL. Groups arrive in the cognito:groups claim. The redirect URI must use https; http works only for localhost."
       },
       "google": {
         "name": "Google Workspace",
         "description": "Sign in with Google accounts of your company domains. Personal Google accounts are always refused.",
-        "register": "In the Google Cloud console: APIs & Services › Credentials › OAuth client ID (Web application), and paste this address as authorized redirect URI. The rules match the Workspace domain of the account."
+        "register": "In the Google Cloud console: APIs & Services › Credentials › OAuth client ID (Web application), and paste this address as authorized redirect URI. The rules match the Workspace domain of the account. The redirect URI must use https; http works only for localhost."
       },
       "keycloak": {
         "name": "Keycloak",

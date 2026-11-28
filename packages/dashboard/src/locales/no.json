@@ -4712,22 +4712,22 @@
       "microsoft": {
         "name": "Microsoft Entra ID",
         "description": "Logg inn med arbeidskontoer i en Microsoft Entra ID (Azure AD)-tenant.",
-        "register": "I Microsoft Entra admin-senteret: App registrations › New registration, velg Web som plattform, og lim inn denne adressen som redirect URI. Opprett en client secret under Certificates & secrets. Under Token configuration legg til claimen \"groups\" (security groups): reglene matcher gruppeobjekt-IDene."
+        "register": "I Microsoft Entra admin-senteret: App registrations › New registration, velg Web som plattform, og lim inn denne adressen som redirect URI. Opprett en client secret under Certificates & secrets. Under Token configuration legg til claimen \"groups\" (security groups): reglene matcher gruppeobjekt-IDene. Omdirigerings-URI-en må bruke https; http virker bare for localhost."
       },
       "azure-b2c": {
         "name": "Azure AD B2C",
         "description": "Kundepålogging via en Azure AD B2C brukerflyt.",
-        "register": "I din B2C-tenant registrer en webapplikasjon med denne adressen som redirect URI og opprett en client secret. B2C sender ikke grupper som standard: legg til et egendefinert attributt i brukerflyten og oppgi dets claim-navn under Advanced settings; uten det gjelder bare standardrollen."
+        "register": "I din B2C-tenant registrer en webapplikasjon med denne adressen som redirect URI og opprett en client secret. B2C sender ikke grupper som standard: legg til et egendefinert attributt i brukerflyten og oppgi dets claim-navn under Advanced settings; uten det gjelder bare standardrollen. Omdirigerings-URI-en må bruke https; http virker bare for localhost."
       },
       "cognito": {
         "name": "AWS Cognito",
         "description": "Logg inn med en Amazon Cognito user pool.",
-        "register": "I user pool: App integration › App client, med authorization code grant og denne adressen som callback URL. Grupper kommer i cognito:groups-claim."
+        "register": "I user pool: App integration › App client, med authorization code grant og denne adressen som callback URL. Grupper kommer i cognito:groups-claim. Omdirigerings-URI-en må bruke https; http virker bare for localhost."
       },
       "google": {
         "name": "Google Workspace",
         "description": "Logg inn med Google-kontoer fra bedriftens domener. Personlige Google-kontoer blir alltid avvist.",
-        "register": "I Google Cloud-konsollen: APIs & Services › Credentials › OAuth client ID (Web application), og lim inn denne adressen som autorisert redirect URI. Reglene matcher Workspace-domenet til kontoen."
+        "register": "I Google Cloud-konsollen: APIs & Services › Credentials › OAuth client ID (Web application), og lim inn denne adressen som autorisert redirect URI. Reglene matcher Workspace-domenet til kontoen. Omdirigerings-URI-en må bruke https; http virker bare for localhost."
       },
       "keycloak": {
         "name": "Keycloak",

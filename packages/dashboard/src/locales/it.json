@@ -4713,22 +4713,22 @@
       "microsoft": {
         "name": "Microsoft Entra ID",
         "description": "Accesso con gli account aziendali di un tenant Microsoft Entra ID (Azure AD).",
-        "register": "Nell'interfaccia di amministrazione di Microsoft Entra: Registrazioni app › Nuova registrazione, piattaforma Web, e incolla questo indirizzo come URI di reindirizzamento. Crea un segreto client in Certificati e segreti. In Configurazione token aggiungi la dichiarazione dei gruppi (gruppi di sicurezza): le regole corrispondono agli ID oggetto dei gruppi."
+        "register": "Nell'interfaccia di amministrazione di Microsoft Entra: Registrazioni app › Nuova registrazione, piattaforma Web, e incolla questo indirizzo come URI di reindirizzamento. Crea un segreto client in Certificati e segreti. In Configurazione token aggiungi la dichiarazione dei gruppi (gruppi di sicurezza): le regole corrispondono agli ID oggetto dei gruppi. L’URI di reindirizzamento deve usare https; http funziona solo per localhost."
       },
       "azure-b2c": {
         "name": "Azure AD B2C",
         "description": "Accesso dei clienti tramite un flusso utente di Azure AD B2C.",
-        "register": "Nel tuo tenant B2C registra un'applicazione web con questo indirizzo come URI di reindirizzamento e crea un segreto client. B2C non invia i gruppi da solo: aggiungi un attributo personalizzato al flusso utente e inserisci il nome della dichiarazione in Impostazioni avanzate; senza, vale solo il ruolo predefinito."
+        "register": "Nel tuo tenant B2C registra un'applicazione web con questo indirizzo come URI di reindirizzamento e crea un segreto client. B2C non invia i gruppi da solo: aggiungi un attributo personalizzato al flusso utente e inserisci il nome della dichiarazione in Impostazioni avanzate; senza, vale solo il ruolo predefinito. L’URI di reindirizzamento deve usare https; http funziona solo per localhost."
       },
       "cognito": {
         "name": "AWS Cognito",
         "description": "Accesso con un user pool di Amazon Cognito.",
-        "register": "Nello user pool: Integrazione app › Client app, con il flusso authorization code e questo indirizzo come URL di callback. I gruppi arrivano nella dichiarazione cognito:groups."
+        "register": "Nello user pool: Integrazione app › Client app, con il flusso authorization code e questo indirizzo come URL di callback. I gruppi arrivano nella dichiarazione cognito:groups. L’URI di reindirizzamento deve usare https; http funziona solo per localhost."
       },
       "google": {
         "name": "Google Workspace",
         "description": "Accesso con gli account Google dei domini della tua azienda. Gli account Google personali vengono sempre rifiutati.",
-        "register": "Nella console Google Cloud: API e servizi › Credenziali › ID client OAuth (Applicazione web) e incolla questo indirizzo come URI di reindirizzamento autorizzato. Le regole corrispondono al dominio Workspace dell'account."
+        "register": "Nella console Google Cloud: API e servizi › Credenziali › ID client OAuth (Applicazione web) e incolla questo indirizzo come URI di reindirizzamento autorizzato. Le regole corrispondono al dominio Workspace dell'account. L’URI di reindirizzamento deve usare https; http funziona solo per localhost."
       },
       "keycloak": {
         "name": "Keycloak",

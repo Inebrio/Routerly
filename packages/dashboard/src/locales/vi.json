@@ -4712,22 +4712,22 @@
       "microsoft": {
         "name": "Microsoft Entra ID",
         "description": "Đăng nhập bằng tài khoản công việc của một tenant Microsoft Entra ID (Azure AD).",
-        "register": "Trong trung tâm quản trị Microsoft Entra: App registrations › New registration, platform Web, và dán địa chỉ này làm redirect URI. Tạo một client secret trong Certificates & secrets. Trong Token configuration thêm claim \"groups\" (security groups): các quy tắc khớp với ID đối tượng nhóm."
+        "register": "Trong trung tâm quản trị Microsoft Entra: App registrations › New registration, platform Web, và dán địa chỉ này làm redirect URI. Tạo một client secret trong Certificates & secrets. Trong Token configuration thêm claim \"groups\" (security groups): các quy tắc khớp với ID đối tượng nhóm. URI chuyển hướng phải dùng https; http chỉ hoạt động với localhost."
       },
       "azure-b2c": {
         "name": "Azure AD B2C",
         "description": "Đăng nhập cho khách hàng thông qua user flow của Azure AD B2C.",
-        "register": "Trong tenant B2C của bạn, đăng ký một ứng dụng web với địa chỉ này làm redirect URI và tạo client secret. B2C không gửi groups tự động: thêm một thuộc tính tùy chỉnh vào user flow và nhập tên claim của nó trong cài đặt nâng cao; nếu không có, chỉ vai trò mặc định được áp dụng."
+        "register": "Trong tenant B2C của bạn, đăng ký một ứng dụng web với địa chỉ này làm redirect URI và tạo client secret. B2C không gửi groups tự động: thêm một thuộc tính tùy chỉnh vào user flow và nhập tên claim của nó trong cài đặt nâng cao; nếu không có, chỉ vai trò mặc định được áp dụng. URI chuyển hướng phải dùng https; http chỉ hoạt động với localhost."
       },
       "cognito": {
         "name": "AWS Cognito",
         "description": "Đăng nhập bằng user pool của Amazon Cognito.",
-        "register": "Trong user pool: App integration › App client, chọn authorization code grant và sử dụng địa chỉ này làm callback URL. Nhóm được gửi trong claim cognito:groups."
+        "register": "Trong user pool: App integration › App client, chọn authorization code grant và sử dụng địa chỉ này làm callback URL. Nhóm được gửi trong claim cognito:groups. URI chuyển hướng phải dùng https; http chỉ hoạt động với localhost."
       },
       "google": {
         "name": "Google Workspace",
         "description": "Đăng nhập bằng tài khoản Google thuộc miền công ty bạn. Tài khoản Google cá nhân luôn bị từ chối.",
-        "register": "Trong Google Cloud console: APIs & Services › Credentials › OAuth client ID (Web application), dán địa chỉ này làm authorized redirect URI. Các quy tắc khớp với miền Workspace của tài khoản."
+        "register": "Trong Google Cloud console: APIs & Services › Credentials › OAuth client ID (Web application), dán địa chỉ này làm authorized redirect URI. Các quy tắc khớp với miền Workspace của tài khoản. URI chuyển hướng phải dùng https; http chỉ hoạt động với localhost."
       },
       "keycloak": {
         "name": "Keycloak",

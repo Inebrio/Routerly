@@ -4712,22 +4712,22 @@
       "microsoft": {
         "name": "Microsoft Entra ID",
         "description": "Bir Microsoft Entra ID (Azure AD) kiracısının kurumsal hesaplarıyla giriş yapın.",
-        "register": "Microsoft Entra yönetim merkezinde: App registrations › New registration, platform Web ve bu adresi yönlendirme URI'si olarak yapıştırın. Certificates & secrets altında bir client secret oluşturun. Token configuration altında gruplar claim'ini (security groups) ekleyin: kurallar grup nesne kimlikleriyle eşleşir."
+        "register": "Microsoft Entra yönetim merkezinde: App registrations › New registration, platform Web ve bu adresi yönlendirme URI'si olarak yapıştırın. Certificates & secrets altında bir client secret oluşturun. Token configuration altında gruplar claim'ini (security groups) ekleyin: kurallar grup nesne kimlikleriyle eşleşir. Yönlendirme URI’si https kullanmalıdır; http yalnızca localhost için çalışır."
       },
       "azure-b2c": {
         "name": "Azure AD B2C",
         "description": "Müşteri girişi Azure AD B2C kullanıcı akışı aracılığıyla.",
-        "register": "B2C kiracınızda bu adresi yönlendirme URI'si olarak kullanarak bir web uygulaması kaydedin ve bir client secret oluşturun. B2C grupları kendiliğinden göndermez: kullanıcı akışına özel bir öznitelik ekleyin ve Advanced settings altında claim adını girin; bunun yokluğunda yalnızca varsayılan rol uygulanır."
+        "register": "B2C kiracınızda bu adresi yönlendirme URI'si olarak kullanarak bir web uygulaması kaydedin ve bir client secret oluşturun. B2C grupları kendiliğinden göndermez: kullanıcı akışına özel bir öznitelik ekleyin ve Advanced settings altında claim adını girin; bunun yokluğunda yalnızca varsayılan rol uygulanır. Yönlendirme URI’si https kullanmalıdır; http yalnızca localhost için çalışır."
       },
       "cognito": {
         "name": "AWS Cognito",
         "description": "Bir Amazon Cognito kullanıcı havuzu ile giriş yapın.",
-        "register": "Kullanıcı havuzunda: App integration › App client, authorization code grant ile ve bu adresi callback URL olarak ekleyin. Gruplar cognito:groups claim'inde gelir."
+        "register": "Kullanıcı havuzunda: App integration › App client, authorization code grant ile ve bu adresi callback URL olarak ekleyin. Gruplar cognito:groups claim'inde gelir. Yönlendirme URI’si https kullanmalıdır; http yalnızca localhost için çalışır."
       },
       "google": {
         "name": "Google Workspace",
         "description": "Şirket alanlarınızdaki Google hesaplarıyla giriş yapın. Kişisel Google hesapları her zaman reddedilir.",
-        "register": "Google Cloud konsolunda: APIs & Services › Credentials › OAuth client ID (Web application) ve bu adresi authorized redirect URI olarak yapıştırın. Kurallar hesabın Workspace alanıyla eşleşir."
+        "register": "Google Cloud konsolunda: APIs & Services › Credentials › OAuth client ID (Web application) ve bu adresi authorized redirect URI olarak yapıştırın. Kurallar hesabın Workspace alanıyla eşleşir. Yönlendirme URI’si https kullanmalıdır; http yalnızca localhost için çalışır."
       },
       "keycloak": {
         "name": "Keycloak",

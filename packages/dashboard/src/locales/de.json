@@ -4712,22 +4712,22 @@
       "microsoft": {
         "name": "Microsoft Entra ID",
         "description": "Anmeldung mit Arbeitskonten eines Microsoft Entra ID (Azure AD)-Mandanten.",
-        "register": "Im Microsoft Entra Admin Center: App registrations › New registration, Plattform Web, und fügen Sie diese Adresse als Redirect-URI ein. Erstellen Sie ein Client-Secret unter Certificates & secrets. Unter Token configuration fügen Sie den Claim \"groups\" (Security Groups) hinzu: die Regeln stimmen mit den Objekt‑IDs der Gruppen überein."
+        "register": "Im Microsoft Entra Admin Center: App registrations › New registration, Plattform Web, und fügen Sie diese Adresse als Redirect-URI ein. Erstellen Sie ein Client-Secret unter Certificates & secrets. Unter Token configuration fügen Sie den Claim \"groups\" (Security Groups) hinzu: die Regeln stimmen mit den Objekt‑IDs der Gruppen überein. Die Redirect-URI muss https verwenden; http funktioniert nur für localhost."
       },
       "azure-b2c": {
         "name": "Azure AD B2C",
         "description": "Kundenanmeldung über einen Azure AD B2C User Flow.",
-        "register": "Registrieren Sie in Ihrem B2C‑Mandanten eine Webanwendung mit dieser Adresse als Redirect-URI und erstellen Sie ein Client‑Secret. B2C sendet von sich aus keine Gruppen: fügen Sie dem User Flow ein benutzerdefiniertes Attribut hinzu und geben Sie dessen Claim‑Name unter Advanced settings ein; ohne dieses werden nur die Standardrolle angewendet."
+        "register": "Registrieren Sie in Ihrem B2C‑Mandanten eine Webanwendung mit dieser Adresse als Redirect-URI und erstellen Sie ein Client‑Secret. B2C sendet von sich aus keine Gruppen: fügen Sie dem User Flow ein benutzerdefiniertes Attribut hinzu und geben Sie dessen Claim‑Name unter Advanced settings ein; ohne dieses werden nur die Standardrolle angewendet. Die Redirect-URI muss https verwenden; http funktioniert nur für localhost."
       },
       "cognito": {
         "name": "AWS Cognito",
         "description": "Mit einem Amazon Cognito User Pool anmelden.",
-        "register": "Im User Pool: App integration › App client, mit dem authorization code grant und dieser Adresse als Callback-URL. Gruppen kommen im cognito:groups-Claim an."
+        "register": "Im User Pool: App integration › App client, mit dem authorization code grant und dieser Adresse als Callback-URL. Gruppen kommen im cognito:groups-Claim an. Die Redirect-URI muss https verwenden; http funktioniert nur für localhost."
       },
       "google": {
         "name": "Google Workspace",
         "description": "Anmeldung mit Google-Konten Ihrer Unternehmensdomains. Persönliche Google-Konten werden immer abgelehnt.",
-        "register": "In der Google Cloud Console: APIs & Services › Credentials › OAuth client ID (Web application) und fügen Sie diese Adresse als autorisierte Redirect-URI ein. Die Regeln stimmen mit der Workspace-Domain des Kontos überein."
+        "register": "In der Google Cloud Console: APIs & Services › Credentials › OAuth client ID (Web application) und fügen Sie diese Adresse als autorisierte Redirect-URI ein. Die Regeln stimmen mit der Workspace-Domain des Kontos überein. Die Redirect-URI muss https verwenden; http funktioniert nur für localhost."
       },
       "keycloak": {
         "name": "Keycloak",

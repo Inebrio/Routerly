@@ -4712,22 +4712,22 @@
       "microsoft": {
         "name": "Microsoft Entra ID",
         "description": "Microsoft Entra ID (Azure AD) ٹیننٹ کے ورک اکاؤنٹس کے ساتھ سائن ان کریں۔",
-        "register": "Microsoft Entra ایڈمن سینٹر میں: App registrations › New registration، پلیٹ فارم Web منتخب کریں، اور اس ایڈریس کو redirect URI کے طور پر پیسٹ کریں۔ Certificates & secrets کے تحت client secret بنائیں۔ Token configuration میں groups claim (security groups) شامل کریں: قواعد گروپ object IDs سے میل کھاتے ہیں۔"
+        "register": "Microsoft Entra ایڈمن سینٹر میں: App registrations › New registration، پلیٹ فارم Web منتخب کریں، اور اس ایڈریس کو redirect URI کے طور پر پیسٹ کریں۔ Certificates & secrets کے تحت client secret بنائیں۔ Token configuration میں groups claim (security groups) شامل کریں: قواعد گروپ object IDs سے میل کھاتے ہیں۔ ری ڈائریکٹ URI میں https ہونا لازمی ہے؛ http صرف localhost کے لیے کام کرتا ہے۔"
       },
       "azure-b2c": {
         "name": "Azure AD B2C",
         "description": "Azure AD B2C user flow کے ذریعہ کسٹمر سائن ان۔",
-        "register": "اپنے B2C ٹیننٹ میں ایک ویب ایپ رجسٹر کریں جس میں یہ ایڈریس redirect URI کے طور پر ہو اور ایک client secret بنائیں۔ B2C خود بخود گروپس نہیں بھیجتا: یوزر فلو میں ایک custom attribute شامل کریں اور اس کا claim name Advanced settings میں درج کریں؛ ورنہ صرف ڈیفالٹ رول لاگو ہوگا۔"
+        "register": "اپنے B2C ٹیننٹ میں ایک ویب ایپ رجسٹر کریں جس میں یہ ایڈریس redirect URI کے طور پر ہو اور ایک client secret بنائیں۔ B2C خود بخود گروپس نہیں بھیجتا: یوزر فلو میں ایک custom attribute شامل کریں اور اس کا claim name Advanced settings میں درج کریں؛ ورنہ صرف ڈیفالٹ رول لاگو ہوگا۔ ری ڈائریکٹ URI میں https ہونا لازمی ہے؛ http صرف localhost کے لیے کام کرتا ہے۔"
       },
       "cognito": {
         "name": "AWS Cognito",
         "description": "Amazon Cognito user pool کے ذریعے سائن ان کریں۔",
-        "register": "user pool میں: App integration › App client، authorization code grant کے ساتھ اور اس ایڈریس کو callback URL کے طور پر شامل کریں۔ Groups cognito:groups claim میں آتے ہیں۔"
+        "register": "user pool میں: App integration › App client، authorization code grant کے ساتھ اور اس ایڈریس کو callback URL کے طور پر شامل کریں۔ Groups cognito:groups claim میں آتے ہیں۔ ری ڈائریکٹ URI میں https ہونا لازمی ہے؛ http صرف localhost کے لیے کام کرتا ہے۔"
       },
       "google": {
         "name": "Google Workspace",
         "description": "اپنی کمپنی کے ڈومینز کے Google اکاؤنٹس کے ساتھ سائن ان کریں۔ ذاتی Google اکاؤنٹس مسترد کر دیے جاتے ہیں۔",
-        "register": "Google Cloud console میں: APIs & Services › Credentials › OAuth client ID (Web application)، اور اس ایڈریس کو authorized redirect URI کے طور پر پیسٹ کریں۔ قواعد اکاؤنٹ کے Workspace ڈومین سے میل کھاتے ہیں۔"
+        "register": "Google Cloud console میں: APIs & Services › Credentials › OAuth client ID (Web application)، اور اس ایڈریس کو authorized redirect URI کے طور پر پیسٹ کریں۔ قواعد اکاؤنٹ کے Workspace ڈومین سے میل کھاتے ہیں۔ ری ڈائریکٹ URI میں https ہونا لازمی ہے؛ http صرف localhost کے لیے کام کرتا ہے۔"
       },
       "keycloak": {
         "name": "Keycloak",

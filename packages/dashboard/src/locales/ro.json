@@ -4712,22 +4712,22 @@
       "microsoft": {
         "name": "Microsoft Entra ID",
         "description": "Autentificare cu conturi de lucru dintr-un tenant Microsoft Entra ID (Azure AD).",
-        "register": "În Microsoft Entra admin center: App registrations › New registration, platform Web, și lipiți această adresă ca redirect URI. Creați un client secret sub Certificates & secrets. În Token configuration adăugați claim-ul groups (security groups): regulile se potrivesc cu ID-urile obiectelor grupurilor."
+        "register": "În Microsoft Entra admin center: App registrations › New registration, platform Web, și lipiți această adresă ca redirect URI. Creați un client secret sub Certificates & secrets. În Token configuration adăugați claim-ul groups (security groups): regulile se potrivesc cu ID-urile obiectelor grupurilor. URI-ul de redirecționare trebuie să folosească https; http funcționează doar pentru localhost."
       },
       "azure-b2c": {
         "name": "Azure AD B2C",
         "description": "Autentificare a clienților printr-un user flow Azure AD B2C.",
-        "register": "În tenantul B2C înregistrați o aplicație web cu această adresă ca redirect URI și creați un client secret. B2C nu trimite grupuri implicit: adăugați un atribut personalizat la user flow și introduceți numele claim-ului în Advanced settings; fără acesta se aplică doar rolul implicit."
+        "register": "În tenantul B2C înregistrați o aplicație web cu această adresă ca redirect URI și creați un client secret. B2C nu trimite grupuri implicit: adăugați un atribut personalizat la user flow și introduceți numele claim-ului în Advanced settings; fără acesta se aplică doar rolul implicit. URI-ul de redirecționare trebuie să folosească https; http funcționează doar pentru localhost."
       },
       "cognito": {
         "name": "AWS Cognito",
         "description": "Autentificare cu un user pool Amazon Cognito.",
-        "register": "În user pool: App integration › App client, cu authorization code grant și această adresă ca callback URL. Grupurile ajung în claim-ul cognito:groups."
+        "register": "În user pool: App integration › App client, cu authorization code grant și această adresă ca callback URL. Grupurile ajung în claim-ul cognito:groups. URI-ul de redirecționare trebuie să folosească https; http funcționează doar pentru localhost."
       },
       "google": {
         "name": "Google Workspace",
         "description": "Autentificare cu conturi Google ale domeniilor companiei. Conturile personale Google sunt refuzate.",
-        "register": "În Google Cloud Console: APIs & Services › Credentials › OAuth client ID (Web application) și lipiți această adresă ca authorized redirect URI. Regulile se potrivesc după domeniul Workspace al contului."
+        "register": "În Google Cloud Console: APIs & Services › Credentials › OAuth client ID (Web application) și lipiți această adresă ca authorized redirect URI. Regulile se potrivesc după domeniul Workspace al contului. URI-ul de redirecționare trebuie să folosească https; http funcționează doar pentru localhost."
       },
       "keycloak": {
         "name": "Keycloak",

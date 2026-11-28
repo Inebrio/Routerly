@@ -76,7 +76,7 @@ Moved to its own tab: see [Access](#access-tab).
 
 Settings › **Access** lists the sign-in systems (single sign-on) and holds the **Only single sign-on** switch. Readable with `settings:read`, editable with `settings:write`; without it everything is shown read-only. Full guide: [Single sign-on](../guides/single-sign-on.md).
 
-The list is a table like [MCP servers](#mcp-servers-tab): name, type, state, linked accounts and the result of the last connection test. **Edit**, **Turn on / Turn off** and **Delete** are visible buttons on each row; deleting asks for confirmation and says how many accounts will be suspended.
+The list is a table like Integrations: name, type, state, linked accounts and the result of the last connection test. Each row has **Edit**, **Turn on / Turn off** and **Delete** icons with a tooltip, and a click on the row opens the system; deleting asks for confirmation and says how many accounts will be suspended.
 
 **Add sign-in system** opens its own page: pick the provider type from the grid (Cloud identity, Enterprise and self-hosted, Developers, Standard protocols), then fill the fields of the type:
 
