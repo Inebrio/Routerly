@@ -3737,7 +3737,7 @@
       "loadFailed": "未能加载用户",
       "saveFailed": "未能保存"
     },
-    "ssoManaged": "此账户由 {{name}} 管理。邮箱、角色与路由器在每次登录时根据身份提供方的组决定；如需更改组映射，请到 设置 › 访问。",
+    "ssoManaged": "此账户由 {{name}} 管理。邮箱、角色与路由器在每次登录时根据身份提供方的组决定；如需更改组映射，请到 $t(app.nav.settings) › $t(settings.tabs.access)。",
     "suspended": "此账户已被暂停：上次单点登录被拒绝，因为其组不匹配任何角色。显示的角色和路由为最后已知的值。下次单点登录成功后即可恢复使用。"
   },
   "roles": {
@@ -4648,7 +4648,7 @@
     "title": "访问",
     "intro": "登录系统（单点登录）允许用户使用您的身份提供方登录。账户在首次登录时创建；角色和路由器来自提供方发送的组。您可以同时启用多个系统。",
     "add": "添加登录系统",
-    "readOnly": "只读：需要 设置 写权限才能修改。",
+    "readOnly": "只读：需要 $t(app.nav.settings) 写权限才能修改。",
     "noPermission": "您没有查看登录系统的权限。",
     "emptyTitle": "尚未有登录系统",
     "empty": "添加一个以允许使用 Keycloak、Microsoft Entra ID、Google、GitHub 或任何 OpenID Connect 提供方登录。",
@@ -4691,7 +4691,7 @@
       "toggleHint": "关闭邮箱和密码登录：只有下方的登录系统能进行登录。",
       "reason": {
         "providers": "尚不可用：请先开启一个登录系统并运行连接测试。",
-        "accounts": "尚不可用：需要一位管理员（具有 设置 写权限）通过一个已启用且通过测试的登录系统登录过，以便有人可以重新打开密码登录。"
+        "accounts": "尚不可用：需要一位管理员（具有 $t(app.nav.settings) 写权限）通过一个已启用且通过测试的登录系统登录过，以便有人可以重新打开密码登录。"
       },
       "recovery": "如果身份提供方停止工作，可在服务运行的机器上重新开启密码登录：",
       "confirm": "本地账户将无法再使用邮箱和密码登录，只能通过：{{systems}}。如果身份提供方出现故障，您可以在服务机器上使用 \"routerly auth local-login enable --recovery\" 重新开启密码登录。继续吗？",
@@ -4782,7 +4782,7 @@
       "groupsField": "可选。若不填写则只应用默认角色。"
     },
     "form": {
-      "back": "返回 访问",
+      "back": "返回 $t(settings.tabs.access)",
       "titleNew": "添加登录系统",
       "titleEdit": "登录系统 {{name}}",
       "pickType": "提供方类型",

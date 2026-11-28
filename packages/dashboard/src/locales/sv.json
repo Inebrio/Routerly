@@ -3737,7 +3737,7 @@
       "loadFailed": "Misslyckades att ladda användare",
       "saveFailed": "Misslyckades att spara"
     },
-    "ssoManaged": "Detta konto hanteras av {{name}}. E-post, roll och routrar följer identitetsleverantörens grupper vid varje inloggning; ändra grupptilldelningen i Inställningar › Åtkomst.",
+    "ssoManaged": "Detta konto hanteras av {{name}}. E-post, roll och routrar följer identitetsleverantörens grupper vid varje inloggning; ändra grupptilldelningen i $t(app.nav.settings) › $t(settings.tabs.access).",
     "suspended": "Det här kontot är spärrat: den senaste inloggningen med enkel inloggning avvisades eftersom dess grupper inte matchar någon roll. Visad roll och routrar är de senast kända. Kontot fungerar igen efter nästa lyckade inloggning med enkel inloggning."
   },
   "roles": {
@@ -4648,7 +4648,7 @@
     "title": "Åtkomst",
     "intro": "Inloggningssystem (single sign-on) låter användare logga in med er identitetsleverantör. Konton skapas vid första inloggningen; roll och routrar hämtas från de grupper leverantören skickar. Flera system kan vara aktiva samtidigt.",
     "add": "Lägg till inloggningssystem",
-    "readOnly": "Endast läsning: du behöver skrivrättighet för Inställningar för att ändra detta.",
+    "readOnly": "Endast läsning: du behöver skrivrättighet för $t(app.nav.settings) för att ändra detta.",
     "noPermission": "Du har inte behörighet att se inloggningssystemen.",
     "emptyTitle": "Inga inloggningssystem ännu",
     "empty": "Lägg till ett för att låta användare logga in med Keycloak, Microsoft Entra ID, Google, GitHub eller någon OpenID Connect-leverantör.",
@@ -4691,7 +4691,7 @@
       "toggleHint": "Stäng av e‑post- och lösenordsinloggningen: endast inloggningssystemen nedan kan då logga in.",
       "reason": {
         "providers": "Ej tillgängligt ännu: slå på ett inloggningssystem och kör dess anslutningstest först.",
-        "accounts": "Ej tillgängligt ännu: en administratör (med skrivrätt för Inställningar) måste ha loggat in via ett aktivt, testat inloggningssystem så att någon kan återaktivera lösenordsinloggningen."
+        "accounts": "Ej tillgängligt ännu: en administratör (med skrivrätt för inställningar) måste ha loggat in via ett aktivt, testat inloggningssystem så att någon kan återaktivera lösenordsinloggningen."
       },
       "recovery": "Om identitetsleverantören slutar fungera kan du återaktivera lösenordsinloggningen från maskinen där tjänsten körs:",
       "confirm": "Lokala konton kommer inte längre kunna logga in med e‑post och lösenord, endast via: {{systems}}. Om identitetsleverantören fallerar kan du återaktivera lösenordsinloggningen från tjänstemaskinen med \"routerly auth local-login enable --recovery\". Fortsätt?",
@@ -4782,7 +4782,7 @@
       "groupsField": "Valfritt. Utan det gäller endast standardrollen."
     },
     "form": {
-      "back": "Tillbaka till Åtkomst",
+      "back": "Tillbaka till $t(settings.tabs.access)",
       "titleNew": "Lägg till inloggningssystem",
       "titleEdit": "Inloggningssystem {{name}}",
       "pickType": "Leverantörstyp",

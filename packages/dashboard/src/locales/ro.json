@@ -3737,7 +3737,7 @@
       "loadFailed": "Nu s-a putut încărca utilizator",
       "saveFailed": "Nu s-a putut salva"
     },
-    "ssoManaged": "Acest cont este administrat de {{name}}. Emailul, rolul și routerele sunt determinate de grupurile furnizorului de identitate la fiecare autentificare; modificați maparea grupurilor în Setări › Acces.",
+    "ssoManaged": "Acest cont este administrat de {{name}}. Emailul, rolul și routerele sunt determinate de grupurile furnizorului de identitate la fiecare autentificare; modificați maparea grupurilor în $t(app.nav.settings) › $t(settings.tabs.access).",
     "suspended": "Acest cont este suspendat: ultima conectare prin autentificare unică a fost refuzată deoarece grupurile sale nu se potrivesc cu niciun rol. Rolul și routerele afișate sunt ultimele cunoscute. Contul funcționează din nou după următoarea conectare reușită prin autentificare unică."
   },
   "roles": {
@@ -4648,7 +4648,7 @@
     "title": "Acces",
     "intro": "Sistemele de autentificare (SSO) permit utilizatorilor să se conecteze cu furnizorul dumneavoastră de identitate. Conturile sunt create la prima autentificare; rolul și routerele sunt determinate de grupurile trimise de furnizor. Puteți avea mai multe sisteme active în același timp.",
     "add": "Adaugă sistem de autentificare",
-    "readOnly": "Numai citire: aveți nevoie de permisiunea de scriere la Setări pentru a modifica.",
+    "readOnly": "Numai citire: aveți nevoie de permisiunea de scriere la $t(app.nav.settings) pentru a modifica.",
     "noPermission": "Nu aveți permisiunea de a vizualiza sistemele de autentificare.",
     "emptyTitle": "Niciun sistem de autentificare încă",
     "empty": "Adăugați unul pentru ca utilizatorii să se autentifice cu Keycloak, Microsoft Entra ID, Google, GitHub sau orice furnizor OpenID Connect.",
@@ -4691,7 +4691,7 @@
       "toggleHint": "Dezactivați autentificarea prin email și parolă: numai sistemele de autentificare de mai jos vor permite autentificarea.",
       "reason": {
         "providers": "Nu este disponibil încă: activați un sistem de autentificare și rulați mai întâi testul de conexiune.",
-        "accounts": "Nu este disponibil încă: un administrator (cu permisiunea de scriere la Setări) trebuie să se fi autentificat printr-un sistem activ și testat, astfel încât cineva să poată reactiva autentificarea prin parolă."
+        "accounts": "Nu este disponibil încă: un administrator (cu permisiunea de scriere la setări) trebuie să se fi autentificat printr-un sistem activ și testat, astfel încât cineva să poată reactiva autentificarea prin parolă."
       },
       "recovery": "Dacă furnizorul de identitate încetează să funcționeze, reactivați autentificarea prin parolă din mașina unde rulează serviciul:",
       "confirm": "Conturile locale nu vor mai putea să se autentifice cu email și parolă, ci doar prin: {{systems}}. Dacă furnizorul de identitate eșuează, puteți reactiva autentificarea prin parolă din mașina serviciului cu \"routerly auth local-login enable --recovery\". Continuați?",
@@ -4782,7 +4782,7 @@
       "groupsField": "Opțional. Fără el se aplică doar rolul implicit."
     },
     "form": {
-      "back": "Înapoi la Acces",
+      "back": "Înapoi la $t(settings.tabs.access)",
       "titleNew": "Adaugă sistem de autentificare",
       "titleEdit": "Sistem de autentificare {{name}}",
       "pickType": "Tip furnizor",

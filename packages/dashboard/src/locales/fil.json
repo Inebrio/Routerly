@@ -4648,7 +4648,7 @@
     "title": "Access",
     "intro": "Pinapahintulutan ng mga sign-in system (single sign-on) ang mga tao na mag-log in gamit ang iyong identity provider. Ang mga account ay nalilikha sa unang pag-login; ang tungkulin at mga router ay nanggagaling sa mga grupong ipinapadala ng provider. Maaari mong panatilihing aktibo ang ilang sistema nang sabay-sabay.",
     "add": "Magdagdag ng sign-in system",
-    "readOnly": "Read only: kailangan mo ang Settings write permission para baguhin ito.",
+    "readOnly": "Read only: kailangan mo ang settings write permission para baguhin ito.",
     "noPermission": "Wala kang pahintulot para makita ang mga sign-in system.",
     "emptyTitle": "Wala pang sign-in system",
     "empty": "Magdagdag para payagan ang pag-sign in gamit ang Keycloak, Microsoft Entra ID, Google, GitHub o anumang OpenID Connect provider.",
@@ -4691,7 +4691,7 @@
       "toggleHint": "I-off ang pag-login gamit email at password: tanging ang mga sign-in system sa ibaba ang maaaring mag-sign in.",
       "reason": {
         "providers": "Hindi pa available: i-on muna ang isang sign-in system at patakbuhin ang koneksyon nito para ma-test.",
-        "accounts": "Hindi pa available: kailangang may administrator (na may Settings write permission) na naka-sign in sa pamamagitan ng isang aktibo at na-test na sign-in system, upang may makapagbukas muli ng password login."
+        "accounts": "Hindi pa available: kailangang may administrator (na may settings write permission) na naka-sign in sa pamamagitan ng isang aktibo at na-test na sign-in system, upang may makapagbukas muli ng password login."
       },
       "recovery": "Kung huminto ang identity provider, buksan muli ang password login mula sa makina kung saan tumatakbo ang serbisyo:",
       "confirm": "Hindi na makakapag-sign in ang mga lokal na account gamit ang email at password, kundi sa pamamagitan lamang ng: {{systems}}. Kung pumalya ang identity provider, maaari mong buksan muli ang password login mula sa service machine gamit ang \"routerly auth local-login enable --recovery\". Itutuloy ba?",
@@ -4782,7 +4782,7 @@
       "groupsField": "Opsyonal. Kung wala nito, default role lamang ang ilalapat."
     },
     "form": {
-      "back": "Bumalik sa Access",
+      "back": "Bumalik sa access",
       "titleNew": "Magdagdag ng sign-in system",
       "titleEdit": "Sign-in system {{name}}",
       "pickType": "Uri ng provider",

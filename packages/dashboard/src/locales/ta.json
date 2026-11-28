@@ -4648,7 +4648,7 @@
     "title": "அணுகல்",
     "intro": "உள்நுழைவு அமைப்புகள் (single sign-on) மக்களுக்கு உங்கள் அடையாள வழங்குநால் உள்நுழைய அனுமதிக்கின்றன. கணக்குகள் முதல் உள்நுழைவேளையில் உருவாகும்; பங்கு மற்றும் ரவுடர்கள் வழங்குநர் அனுப்பும் குழுக்களினாலே வருவன. பல அமைப்புகளை ஒரே நேரத்தில் செயல்பாட்டிலேயே வைத்துக்கொள்ளலாம்.",
     "add": "உள்நுழைவு அமைப்பு சேர்க்கவும்",
-    "readOnly": "வாசிக்க மட்டும்: இதை மாற்ற Settings இல் எழுதும் அனுமதி தேவை.",
+    "readOnly": "வாசிக்க மட்டும்: இதை மாற்ற settings இல் எழுதும் அனுமதி தேவை.",
     "noPermission": "உங்களுக்கு உள்நுழைவு அமைப்புகளைப் பார்க்க அனுமதி இல்லை.",
     "emptyTitle": "இன்னும் எந்த உள்நுழைவு அமைப்பும் இல்லை",
     "empty": "மக்கள் Keycloak, Microsoft Entra ID, Google, GitHub அல்லது எந்த OpenID Connect வழங்குநராலும் உள்நுழைய ஒரு அமைப்பைச் சேர்க்கவும்.",
@@ -4741,7 +4741,7 @@
       },
       "github": {
         "name": "GitHub",
-        "description": "GitHub மூலம் உள்நுழைய. விதிமுறைகள் organizations (\"org\") மற்றும் teams (\"org/team\")-ஐ பொருத்தும்; கணக்கிற்கு Verified primary email அவசியம்.",
+        "description": "GitHub மூலம் உள்நுழைய. விதிமுறைகள் organizations (\"org\") மற்றும் teams (\"org/team\")-ஐ பொருத்தும்; கணக்கிற்கு verified primary email அவசியம்.",
         "register": "GitHub இல்: Settings › Developer settings › OAuth Apps › New OAuth App, இந்த முகவரியை authorization callback URL ஆக கொடுத்து client secret உருவாக்கவும். OAuth apps ஐ தடை செய்கின்ற Organizations உள்நுழைவு போது காணப்படாது, அவை இந்த app-ஐ அங்கீகரிக்க வேண்டும்."
       },
       "oidc": {

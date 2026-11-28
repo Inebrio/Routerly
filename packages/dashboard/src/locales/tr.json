@@ -3737,7 +3737,7 @@
       "loadFailed": "Kullanıcıyı yüklemek başarısız oldu",
       "saveFailed": "Kaydetmek başarısız oldu"
     },
-    "ssoManaged": "Bu hesap {{name}} tarafından yönetiliyor. E-posta, rol ve yönlendiriciler her girişte kimlik sağlayıcı tarafından gönderilen gruplara göre güncellenir; grup eşlemesini Ayarlar › Erişim bölümünden değiştirin.",
+    "ssoManaged": "Bu hesap {{name}} tarafından yönetiliyor. E-posta, rol ve yönlendiriciler her girişte kimlik sağlayıcı tarafından gönderilen gruplara göre güncellenir; grup eşlemesini $t(app.nav.settings) › $t(settings.tabs.access) bölümünden değiştirin.",
     "suspended": "Bu hesap askıya alındı: grupları hiçbir role uymadığı için son tek oturum açma girişi reddedildi. Gösterilen rol ve router'lar bilinen son değerlerdir. Bir sonraki başarılı tek oturum açma girişinden sonra yeniden çalışır."
   },
   "roles": {
@@ -4648,7 +4648,7 @@
     "title": "Erişim",
     "intro": "Giriş sistemleri (tek oturum açma), insanların kurumsal kimlik sağlayıcınızla giriş yapmasını sağlar. Hesaplar ilk girişte oluşturulur; rol ve yönlendiriciler sağlayıcının gönderdiği gruplardan alınır. Aynı anda birden fazla sistemi etkin tutabilirsiniz.",
     "add": "Giriş sistemi ekle",
-    "readOnly": "Salt okunur: bunu değiştirmek için Ayarlar yazma iznine ihtiyacınız var.",
+    "readOnly": "Salt okunur: bunu değiştirmek için $t(app.nav.settings) yazma iznine ihtiyacınız var.",
     "noPermission": "Giriş sistemlerini görüntüleme izniniz yok.",
     "emptyTitle": "Henüz giriş sistemi yok",
     "empty": "İnsanların Keycloak, Microsoft Entra ID, Google, GitHub veya herhangi bir OpenID Connect sağlayıcısı ile giriş yapabilmesi için bir tane ekleyin.",

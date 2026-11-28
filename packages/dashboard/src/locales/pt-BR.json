@@ -3737,7 +3737,7 @@
       "loadFailed": "Falha ao carregar usuário",
       "saveFailed": "Falha ao salvar"
     },
-    "ssoManaged": "Esta conta é gerenciada por {{name}}. O e-mail, a função e os routers seguem os grupos do provedor de identidade a cada login; altere o mapeamento de grupos em Configurações › Acesso.",
+    "ssoManaged": "Esta conta é gerenciada por {{name}}. O e-mail, a função e os routers seguem os grupos do provedor de identidade a cada login; altere o mapeamento de grupos em $t(app.nav.settings) › $t(settings.tabs.access).",
     "suspended": "Esta conta está suspensa: o último login único foi recusado porque seus grupos não correspondem a nenhuma função. A função e os routers exibidos são os últimos conhecidos. A conta volta a funcionar após o próximo login único bem-sucedido."
   },
   "roles": {
@@ -4648,7 +4648,7 @@
     "title": "Acesso",
     "intro": "Sistemas de login (SSO) permitem que as pessoas entrem com seu provedor de identidade. Contas são criadas no primeiro login; função e routers vêm dos grupos que o provedor envia. Você pode manter vários sistemas ativos ao mesmo tempo.",
     "add": "Adicionar sistema de login",
-    "readOnly": "Somente leitura: você precisa da permissão de escrita em Configurações para alterar isto.",
+    "readOnly": "Somente leitura: você precisa da permissão de escrita em $t(app.nav.settings) para alterar isto.",
     "noPermission": "Você não tem permissão para ver os sistemas de login.",
     "emptyTitle": "Nenhum sistema de login ainda",
     "empty": "Adicione um para permitir login com Keycloak, Microsoft Entra ID, Google, GitHub ou qualquer provedor OpenID Connect.",
@@ -4691,7 +4691,7 @@
       "toggleHint": "Desative o login por e-mail e senha: apenas os sistemas de login abaixo poderão fazer login.",
       "reason": {
         "providers": "Ainda indisponível: ative um sistema de login e execute primeiro seu teste de conexão.",
-        "accounts": "Ainda indisponível: um administrador (com permissão de escrita em Configurações) deve ter entrado por um sistema de login ativo e testado, assim alguém poderá reativar o login por senha."
+        "accounts": "Ainda indisponível: um administrador (com permissão de escrita em configurações) deve ter entrado por um sistema de login ativo e testado, assim alguém poderá reativar o login por senha."
       },
       "recovery": "Se o provedor de identidade parar de funcionar, reative o login por senha a partir da máquina onde o serviço está em execução:",
       "confirm": "Contas locais não poderão mais entrar com e-mail e senha, apenas por: {{systems}}. Se o provedor de identidade falhar, você pode reativar o login por senha na máquina do serviço com \"routerly auth local-login enable --recovery\". Continuar?",
@@ -4772,7 +4772,7 @@
       "userinfoUrl": "Userinfo URL",
       "idField": "Campo ID",
       "emailField": "Campo de e-mail",
-      "nameField": "Campo Nome",
+      "nameField": "Campo nome",
       "groupsField": "Campo de grupos"
     },
     "fieldHint": {
@@ -4782,7 +4782,7 @@
       "groupsField": "Opcional. Sem ele, aplica-se apenas a função padrão."
     },
     "form": {
-      "back": "Voltar para Acesso",
+      "back": "Voltar para $t(settings.tabs.access)",
       "titleNew": "Adicionar sistema de login",
       "titleEdit": "Sistema de login {{name}}",
       "pickType": "Tipo de provedor",

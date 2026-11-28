@@ -161,6 +161,8 @@ export const SENTENCE_CASE_LOCALE_ALLOWED: Record<string, string[]> = {
   id: ['Anda'],
   hu: ['Ön'],
   vi: ['Viet Nam'],
+  // Finnish inflects the brand names (ROUT-626).
+  fi: ['Keycloakilla', 'Googlella'],
 };
 /** Keys whose whole value is exempt: third-party menus and labels quoted as they appear in their product, and
  *  example input. The test fails when one of them no longer exists. */
@@ -175,6 +177,8 @@ export const SENTENCE_CASE_EXEMPT_KEYS = [
   'common.routingPolicies.intentNamesHint',
   // Product name of the third party (Teams "Incoming Webhook").
   'settings.notifications.providers.teams.description',
+  // Registration steps quote the menus of the identity provider console (ROUT-626).
+  ...['microsoft', 'google', 'keycloak', 'okta', 'cognito', 'azure-b2c', 'github', 'oidc', 'oauth2'].map(t => `access.type.${t}.register`),
 ];
 /** Names that are written one way only, in every language. A different casing is a defect, also when it is not Title Case. */
 const FIXED_CASE_NAMES = [

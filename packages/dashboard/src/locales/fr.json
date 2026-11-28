@@ -3737,7 +3737,7 @@
       "loadFailed": "Impossible de charger l'utilisateur",
       "saveFailed": "Impossible d'enregistrer"
     },
-    "ssoManaged": "Ce compte est géré par {{name}}. L'e-mail, le rôle et les routeurs suivent les groupes du fournisseur d'identité à chaque connexion ; modifiez le mappage des groupes dans Paramètres › Accès.",
+    "ssoManaged": "Ce compte est géré par {{name}}. L'e-mail, le rôle et les routeurs suivent les groupes du fournisseur d'identité à chaque connexion ; modifiez le mappage des groupes dans $t(app.nav.settings) › $t(settings.tabs.access).",
     "suspended": "Ce compte est suspendu : la dernière connexion par authentification unique a été refusée car ses groupes ne correspondent à aucun rôle. Le rôle et les routeurs affichés sont les derniers connus. Il refonctionne après la prochaine connexion réussie par authentification unique."
   },
   "roles": {
@@ -4648,7 +4648,7 @@
     "title": "Accès",
     "intro": "Les systèmes de connexion (SSO) permettent aux utilisateurs de se connecter via votre fournisseur d'identité. Les comptes sont créés au premier accès ; le rôle et les routeurs sont déterminés par les groupes envoyés par le fournisseur. Plusieurs systèmes peuvent être actifs simultanément.",
     "add": "Ajouter un système de connexion",
-    "readOnly": "Lecture seule : vous avez besoin de la permission d'écriture sur Paramètres pour modifier ceci.",
+    "readOnly": "Lecture seule : vous avez besoin de la permission d'écriture sur $t(app.nav.settings) pour modifier ceci.",
     "noPermission": "Vous n'avez pas la permission de voir les systèmes de connexion.",
     "emptyTitle": "Pas encore de système de connexion",
     "empty": "Ajoutez-en un pour permettre la connexion via Keycloak, Microsoft Entra ID, Google, GitHub ou tout fournisseur OpenID Connect.",
@@ -4691,14 +4691,14 @@
       "toggleHint": "Désactivez la connexion par e-mail et mot de passe : seuls les systèmes de connexion ci‑dessous pourront se connecter.",
       "reason": {
         "providers": "Indisponible pour l'instant : activez un système de connexion et lancez d'abord son test de connexion.",
-        "accounts": "Indisponible pour l'instant : un administrateur (avec la permission d'écriture sur Paramètres) doit s'être connecté via un système de connexion actif et testé, afin que quelqu'un puisse réactiver la connexion par mot de passe."
+        "accounts": "Indisponible pour l'instant : un administrateur (avec la permission d'écriture sur paramètres) doit s'être connecté via un système de connexion actif et testé, afin que quelqu'un puisse réactiver la connexion par mot de passe."
       },
       "recovery": "Si le fournisseur d'identité tombe en panne, réactivez la connexion par mot de passe depuis la machine où le service s'exécute :",
       "confirm": "Les comptes locaux ne pourront plus se connecter par e-mail et mot de passe, seulement via : {{systems}}. Si le fournisseur d'identité échoue, vous pouvez réactiver la connexion par mot de passe depuis la machine du service avec \"routerly auth local-login enable --recovery\". Continuer ?",
       "confirmLabel": "Désactiver la connexion par mot de passe"
     },
     "group": {
-      "cloud": "Identité Cloud",
+      "cloud": "Identité cloud",
       "enterprise": "Entreprise et auto-hébergé",
       "developer": "Développeurs",
       "standard": "Protocoles standard"
@@ -4770,9 +4770,9 @@
       "authorizationUrl": "URL d'autorisation",
       "tokenUrl": "URL du token",
       "userinfoUrl": "URL userinfo",
-      "idField": "Champ Id",
+      "idField": "Champ ID",
       "emailField": "Champ e-mail",
-      "nameField": "Champ Nom",
+      "nameField": "Champ nom",
       "groupsField": "Champ groupes"
     },
     "fieldHint": {
@@ -4782,7 +4782,7 @@
       "groupsField": "Optionnel. Sans cela, seul le rôle par défaut s'applique."
     },
     "form": {
-      "back": "Retour à la page Accès",
+      "back": "Retour à la page $t(settings.tabs.access)",
       "titleNew": "Ajouter un système de connexion",
       "titleEdit": "Système de connexion {{name}}",
       "pickType": "Type de fournisseur",

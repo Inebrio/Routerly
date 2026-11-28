@@ -3737,7 +3737,7 @@
       "loadFailed": "Kunne ikke laste bruker",
       "saveFailed": "Kunne ikke lagre"
     },
-    "ssoManaged": "Denne kontoen administreres av {{name}}. E-post, rolle og routere følger identitetsleverandørens grupper ved hver pålogging; endre gruppemapping i Innstillinger › Tilgang.",
+    "ssoManaged": "Denne kontoen administreres av {{name}}. E-post, rolle og routere følger identitetsleverandørens grupper ved hver pålogging; endre gruppemapping i $t(app.nav.settings) › $t(settings.tabs.access).",
     "suspended": "Denne kontoen er suspendert: den siste påloggingen med enkel pålogging ble avvist fordi gruppene ikke samsvarer med noen rolle. Rollen og ruterne som vises er de sist kjente. Kontoen fungerer igjen etter neste vellykkede pålogging med enkel pålogging."
   },
   "roles": {
@@ -4648,7 +4648,7 @@
     "title": "Tilgang",
     "intro": "Påloggingssystemer (SSO) lar folk logge inn med identitetsleverandøren din. Kontoer opprettes ved første innlogging; rolle og routere kommer fra gruppene leverandøren sender. Du kan ha flere systemer aktive samtidig.",
     "add": "Legg til påloggingssystem",
-    "readOnly": "Kun lesing: du trenger skrivetillatelse til Innstillinger for å endre dette.",
+    "readOnly": "Kun lesing: du trenger skrivetillatelse til $t(app.nav.settings) for å endre dette.",
     "noPermission": "Du har ikke tillatelse til å se påloggingssystemene.",
     "emptyTitle": "Ingen påloggingssystemer ennå",
     "empty": "Legg til ett for å la folk logge inn med Keycloak, Microsoft Entra ID, Google, GitHub eller hvilken som helst OpenID Connect-leverandør.",
@@ -4691,7 +4691,7 @@
       "toggleHint": "Slå av pålogging med e-post og passord: kun påloggingssystemene nedenfor kan logge inn.",
       "reason": {
         "providers": "Ikke tilgjengelig ennå: slå på et påloggingssystem og kjør tilkoblingstesten først.",
-        "accounts": "Ikke tilgjengelig ennå: en administrator (med skrivetillatelse for Innstillinger) må ha logget inn via et aktivt, testet påloggingssystem, slik at noen kan slå på passordpålogging igjen."
+        "accounts": "Ikke tilgjengelig ennå: en administrator (med skrivetillatelse for innstillinger) må ha logget inn via et aktivt, testet påloggingssystem, slik at noen kan slå på passordpålogging igjen."
       },
       "recovery": "Hvis identitetsleverandøren slutter å fungere, slå på passordpålogging igjen fra maskinen der tjenesten kjører:",
       "confirm": "Lokale kontoer vil ikke lenger kunne logge inn med e-post og passord, kun via: {{systems}}. Hvis identitetsleverandøren svikter kan du slå på passordpålogging igjen fra tjenestemaskinen med \"routerly auth local-login enable --recovery\". Fortsette?",
@@ -4782,7 +4782,7 @@
       "groupsField": "Valgfritt. Uten dette gjelder kun standardrollen."
     },
     "form": {
-      "back": "Tilbake til Tilgang",
+      "back": "Tilbake til $t(settings.tabs.access)",
       "titleNew": "Legg til påloggingssystem",
       "titleEdit": "Påloggingssystem {{name}}",
       "pickType": "Leverandørtype",

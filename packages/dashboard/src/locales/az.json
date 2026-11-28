@@ -3737,7 +3737,7 @@
       "loadFailed": "İstifadəçini yükləmək alınmadı",
       "saveFailed": "Saxlamaq alınmadı"
     },
-    "ssoManaged": "{{name}} tərəfindən idarə olunur. E-poçt, rol və routerlər hər girişdə identitet təminatçısının qruplarına uyğunlaşır; qrup xəritələşməsini Parametrlər › Giriş-də dəyişdirin.",
+    "ssoManaged": "{{name}} tərəfindən idarə olunur. E-poçt, rol və routerlər hər girişdə identitet təminatçısının qruplarına uyğunlaşır; qrup xəritələşməsini $t(app.nav.settings) › $t(settings.tabs.access)-də dəyişdirin.",
     "suspended": "Bu hesab dayandırılıb: son vahid giriş qrupları heç bir rola uyğun gəlmədiyi üçün rədd edilib. Göstərilən rol və routerlər sonuncu məlum olanlardır. Növbəti uğurlu vahid girişdən sonra yenidən işləyəcək."
   },
   "roles": {
@@ -4647,7 +4647,7 @@
     "title": "Giriş",
     "intro": "Giriş sistemləri (tək giriş) insanlara identitet təminatçınız vasitəsilə daxil olmağa imkan verir. Hesablar ilk daxilolmada yaradılır; rol və routerlər təminatçının göndərdiyi qruplardan alınır. Bir neçə sistemi eyni vaxtda aktiv saxlaya bilərsiniz.",
     "add": "Giriş sistemi əlavə et",
-    "readOnly": "Yalnız oxu: bunu dəyişmək üçün Parametrlər yazma icazəsi lazımdır.",
+    "readOnly": "Yalnız oxu: bunu dəyişmək üçün $t(app.nav.settings) yazma icazəsi lazımdır.",
     "noPermission": "Giriş sistemlərini görmək üçün icazəniz yoxdur.",
     "emptyTitle": "Hələ giriş sistemi yoxdur",
     "empty": "İnsanların Keycloak, Microsoft Entra ID, Google, GitHub və ya hər hansı OpenID Connect təminatçısı ilə daxil olmaları üçün birini əlavə edin.",

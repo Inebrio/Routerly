@@ -3737,7 +3737,7 @@
       "loadFailed": "Falha ao carregar utilizador",
       "saveFailed": "Falha ao guardar"
     },
-    "ssoManaged": "Esta conta é gerida por {{name}}. Email, função e routers seguem os grupos do fornecedor de identidade a cada início de sessão; altere o mapeamento de grupos em Definições › Acesso.",
+    "ssoManaged": "Esta conta é gerida por {{name}}. Email, função e routers seguem os grupos do fornecedor de identidade a cada início de sessão; altere o mapeamento de grupos em $t(app.nav.settings) › $t(settings.tabs.access).",
     "suspended": "Esta conta está suspensa: o último início de sessão único foi recusado porque os seus grupos não correspondem a nenhuma função. A função e os routers apresentados são os últimos conhecidos. A conta volta a funcionar após o próximo início de sessão único com êxito."
   },
   "roles": {
@@ -4648,7 +4648,7 @@
     "title": "Acesso",
     "intro": "Os sistemas de início de sessão (autenticação única) permitem que utilizadores iniciem sessão com o seu fornecedor de identidade. As contas são criadas no primeiro início de sessão; a função e os routers vêm dos grupos que o fornecedor envia. Pode manter vários sistemas ativos em simultâneo.",
     "add": "Adicionar sistema de início de sessão",
-    "readOnly": "Somente leitura: precisa da permissão de escrita em Definições para alterar isto.",
+    "readOnly": "Somente leitura: precisa da permissão de escrita em $t(app.nav.settings) para alterar isto.",
     "noPermission": "Não tem permissão para ver os sistemas de início de sessão.",
     "emptyTitle": "Ainda não existe nenhum sistema de início de sessão",
     "empty": "Adicione um para permitir iniciar sessão com Keycloak, Microsoft Entra ID, Google, GitHub ou qualquer fornecedor OpenID Connect.",
@@ -4691,7 +4691,7 @@
       "toggleHint": "Desligue o início de sessão por email e palavra‑passe: só os sistemas de início de sessão abaixo poderão iniciar sessão.",
       "reason": {
         "providers": "Ainda não disponível: ative um sistema de início de sessão e execute primeiro o seu teste de ligação.",
-        "accounts": "Ainda não disponível: um administrador (com permissão de escrita em Definições) tem de ter iniciado sessão através de um sistema de início de sessão activo e testado, para que alguém possa voltar a ativar o início de sessão por palavra‑passe."
+        "accounts": "Ainda não disponível: um administrador (com permissão de escrita em definições) tem de ter iniciado sessão através de um sistema de início de sessão activo e testado, para que alguém possa voltar a ativar o início de sessão por palavra‑passe."
       },
       "recovery": "Se o fornecedor de identidade deixar de funcionar, volte a ativar o início de sessão por palavra‑passe a partir da máquina onde o serviço corre:",
       "confirm": "As contas locais já não poderão iniciar sessão com email e palavra‑passe, apenas através de: {{systems}}. Se o fornecedor de identidade falhar, pode voltar a ativar o início de sessão por palavra‑passe na máquina do serviço com \"routerly auth local-login enable --recovery\". Continuar?",
@@ -4770,7 +4770,7 @@
       "authorizationUrl": "URL de autorização",
       "tokenUrl": "URL do token",
       "userinfoUrl": "URL userinfo",
-      "idField": "Campo Id",
+      "idField": "Campo ID",
       "emailField": "Campo email",
       "nameField": "Campo nome",
       "groupsField": "Campo de grupos"
@@ -4782,7 +4782,7 @@
       "groupsField": "Opcional. Sem ele, aplica‑se apenas a função por defeito."
     },
     "form": {
-      "back": "Voltar para Acesso",
+      "back": "Voltar para $t(settings.tabs.access)",
       "titleNew": "Adicionar sistema de início de sessão",
       "titleEdit": "Sistema de início de sessão {{name}}",
       "pickType": "Tipo de fornecedor",

@@ -3737,7 +3737,7 @@
       "loadFailed": "Nie udało się załadować użytkownika",
       "saveFailed": "Nie udało się zapisać"
     },
-    "ssoManaged": "To konto jest zarządzane przez {{name}}. Email, rola i routery są ustalane na podstawie grup dostawcy przy każdym logowaniu; zmień mapowanie grup w Ustawienia › Dostęp.",
+    "ssoManaged": "To konto jest zarządzane przez {{name}}. Email, rola i routery są ustalane na podstawie grup dostawcy przy każdym logowaniu; zmień mapowanie grup w $t(app.nav.settings) › $t(settings.tabs.access).",
     "suspended": "To konto jest zawieszone: ostatnie logowanie jednokrotne zostało odrzucone, ponieważ jego grupy nie pasują do żadnej roli. Wyświetlana rola i routery są ostatnio znanymi. Konto znów zadziała po kolejnym udanym logowaniu jednokrotnym."
   },
   "roles": {
@@ -4646,9 +4646,9 @@
   },
   "access": {
     "title": "Dostęp",
-    "intro": "Systemy logowania (SSO) pozwalają logować się przy pomocy Twojego dostawcy tożsamości. Konta są tworzone przy pierwszym logowaniu; rola i routery pochodzą z grup przesyłanych przez dostawcę. Możesz mieć jednocześnie aktywnych kilka systemów.",
+    "intro": "Systemy logowania (SSO) pozwalają logować się przy pomocy twojego dostawcy tożsamości. Konta są tworzone przy pierwszym logowaniu; rola i routery pochodzą z grup przesyłanych przez dostawcę. Możesz mieć jednocześnie aktywnych kilka systemów.",
     "add": "Dodaj system logowania",
-    "readOnly": "Tylko do odczytu: potrzebujesz uprawnień do zapisu w Ustawieniach, aby zmienić to.",
+    "readOnly": "Tylko do odczytu: potrzebujesz uprawnień do zapisu w ustawieniach, aby zmienić to.",
     "noPermission": "Nie masz uprawnień do przeglądania systemów logowania.",
     "emptyTitle": "Brak systemów logowania",
     "empty": "Dodaj jeden, aby umożliwić logowanie przez Keycloak, Microsoft Entra ID, Google, GitHub lub dowolnego dostawcę OpenID Connect.",
@@ -4691,7 +4691,7 @@
       "toggleHint": "Wyłącza logowanie e-mailem i hasłem: logować się będzie można tylko przez wymienione systemy logowania.",
       "reason": {
         "providers": "Jeszcze niedostępne: włącz system logowania i najpierw uruchom jego test połączenia.",
-        "accounts": "Jeszcze niedostępne: administrator (z uprawnieniem zapisu w Ustawieniach) musi się zalogować przez aktywny, przetestowany system logowania, żeby ktoś mógł ponownie włączyć logowanie hasłem."
+        "accounts": "Jeszcze niedostępne: administrator (z uprawnieniem zapisu w ustawieniach) musi się zalogować przez aktywny, przetestowany system logowania, żeby ktoś mógł ponownie włączyć logowanie hasłem."
       },
       "recovery": "Jeśli dostawca tożsamości przestanie działać, włącz ponownie logowanie hasłem na maszynie, gdzie działa serwis:",
       "confirm": "Konta lokalne nie będą już mogły logować się e-mailem i hasłem, jedynie przez: {{systems}}. Jeśli dostawca tożsamości zawiedzie, możesz ponownie włączyć logowanie hasłem na maszynie serwisu poleceniem \"routerly auth local-login enable --recovery\". Kontynuować?",
@@ -4726,12 +4726,12 @@
       },
       "google": {
         "name": "Google Workspace",
-        "description": "Logowanie kontami Google z Twoich domen firmowych. Prywatne konta Google są zawsze odrzucane.",
+        "description": "Logowanie kontami Google z twoich domen firmowych. Prywatne konta Google są zawsze odrzucane.",
         "register": "W Google Cloud Console: APIs & Services › Credentials › OAuth client ID (Web application), wklej ten adres jako authorized redirect URI. Reguły dopasowują domenę Workspace konta."
       },
       "keycloak": {
         "name": "Keycloak",
-        "description": "Logowanie przez realm Twojego serwera Keycloak.",
+        "description": "Logowanie przez realm twojego serwera Keycloak.",
         "register": "W realm: Clients › Create client (OpenID Connect), Client authentication on for a secret, i dodaj ten adres do Valid redirect URIs. Aby wysyłać grupy dodaj mapper \"Group Membership\" z \"Full group path\" off."
       },
       "okta": {
@@ -4770,7 +4770,7 @@
       "authorizationUrl": "Authorization URL",
       "tokenUrl": "Token URL",
       "userinfoUrl": "Userinfo URL",
-      "idField": "Pole Id",
+      "idField": "Pole ID",
       "emailField": "Pole e-mail",
       "nameField": "Pole nazwy",
       "groupsField": "Pole grup"
@@ -4782,7 +4782,7 @@
       "groupsField": "Opcjonalne. Bez niego stosowana jest tylko rola domyślna."
     },
     "form": {
-      "back": "Powrót do Dostępu",
+      "back": "Powrót do dostępu",
       "titleNew": "Dodaj system logowania",
       "titleEdit": "System logowania {{name}}",
       "pickType": "Typ dostawcy",

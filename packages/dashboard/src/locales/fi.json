@@ -3737,7 +3737,7 @@
       "loadFailed": "Käyttäjän lataaminen epäonnistui",
       "saveFailed": "Tallennus epäonnistui"
     },
-    "ssoManaged": "Tätä tiliä hallinnoi {{name}}. Sähköposti, rooli ja reitittimet seuraavat identiteetin tarjoajan ryhmiä jokaisella kirjautumiskerralla; muuta ryhmäkartoitusta Asetukset › Käyttö.",
+    "ssoManaged": "Tätä tiliä hallinnoi {{name}}. Sähköposti, rooli ja reitittimet seuraavat identiteetin tarjoajan ryhmiä jokaisella kirjautumiskerralla; muuta ryhmäkartoitusta $t(app.nav.settings) › Käyttö.",
     "suspended": "Tämä tili on jäädytetty: viimeinen kertakirjautuminen hylättiin, koska sen ryhmät eivät täsmää mihinkään rooliin. Näytetty rooli ja reitittimet ovat viimeksi tiedetyt. Tili toimii taas seuraavan onnistuneen kertakirjautumisen jälkeen."
   },
   "roles": {
@@ -4648,7 +4648,7 @@
     "title": "Käyttöoikeudet",
     "intro": "Kirjautumisjärjestelmät (single sign-on, SSO) antavat käyttäjille mahdollisuuden kirjautua identiteetin tarjoajan kautta. Tilit luodaan ensimmäisellä kirjautumiskerralla; rooli ja reitittimet määräytyvät tarjoajan lähettämien ryhmien mukaan. Voit pitää useita järjestelmiä aktiivisina samanaikaisesti.",
     "add": "Lisää kirjautumisjärjestelmä",
-    "readOnly": "Vain luku: tarvitset Asetukset-kirjoitusoikeuden muuttaaksesi tätä.",
+    "readOnly": "Vain luku: tarvitset $t(app.nav.settings)-kirjoitusoikeuden muuttaaksesi tätä.",
     "noPermission": "Sinulla ei ole oikeuksia nähdä kirjautumisjärjestelmiä.",
     "emptyTitle": "Ei kirjautumisjärjestelmää",
     "empty": "Lisää yksi, jotta käyttäjät voivat kirjautua Keycloakilla, Microsoft Entra ID:llä, Googlella, GitHubilla tai millä tahansa OpenID Connect -tarjoajalla.",
@@ -4691,7 +4691,7 @@
       "toggleHint": "Poista sähköposti- ja salasanakirjautuminen: vain alla olevilla kirjautumisjärjestelmillä voi kirjautua.",
       "reason": {
         "providers": "Ei vielä käytettävissä: ota kirjautumisjärjestelmä käyttöön ja suorita sen yhteystesti ensin.",
-        "accounts": "Ei vielä käytettävissä: ylläpitäjän (jolla on Asetukset-kirjoitusoikeus) täytyy kirjautua aktiivisen, testatun kirjautumisjärjestelmän kautta, jotta joku voi vielä ottaa salasanakirjautumisen takaisin päälle."
+        "accounts": "Ei vielä käytettävissä: ylläpitäjän (jolla on $t(app.nav.settings)-kirjoitusoikeus) täytyy kirjautua aktiivisen, testatun kirjautumisjärjestelmän kautta, jotta joku voi vielä ottaa salasanakirjautumisen takaisin päälle."
       },
       "recovery": "Jos identiteetin tarjoaja lakkaa toimimasta, ota salasanakirjautuminen takaisin käyttöön palvelimen koneelta, jossa palvelu pyörii:",
       "confirm": "Paikalliset tilit eivät voi enää kirjautua sähköpostilla ja salasanalla, vaan vain seuraavien kautta: {{systems}}. Jos identiteetin tarjoaja epäonnistuu, voit ottaa salasanakirjautumisen takaisin käyttöön palvelinkoneelta komennolla \"routerly auth local-login enable --recovery\". Jatketaanko?",

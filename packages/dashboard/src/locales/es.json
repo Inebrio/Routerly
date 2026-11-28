@@ -3737,7 +3737,7 @@
       "loadFailed": "No se pudo cargar el usuario",
       "saveFailed": "No se pudo guardar"
     },
-    "ssoManaged": "Esta cuenta está gestionada por {{name}}. Correo, rol y routers siguen los grupos del proveedor de identidad en cada inicio de sesión; cambia el mapeo de grupos en Ajustes › Acceso.",
+    "ssoManaged": "Esta cuenta está gestionada por {{name}}. Correo, rol y routers siguen los grupos del proveedor de identidad en cada inicio de sesión; cambia el mapeo de grupos en ajustes › $t(settings.tabs.access).",
     "suspended": "Esta cuenta está suspendida: el último inicio de sesión único fue rechazado porque sus grupos no coinciden con ningún rol. El rol y los enrutadores mostrados son los últimos conocidos. Volverá a funcionar tras el próximo inicio de sesión único correcto."
   },
   "roles": {
@@ -4648,7 +4648,7 @@
     "title": "Acceso",
     "intro": "Los sistemas de inicio de sesión (SSO) permiten que las personas inicien sesión con su proveedor de identidad. Las cuentas se crean en el primer inicio de sesión; el rol y los routers provienen de los grupos que envía el proveedor. Puedes tener varios sistemas activos a la vez.",
     "add": "Agregar sistema de inicio de sesión",
-    "readOnly": "Solo lectura: necesitas el permiso de escritura en Ajustes para cambiar esto.",
+    "readOnly": "Solo lectura: necesitas el permiso de escritura en ajustes para cambiar esto.",
     "noPermission": "No tienes permiso para ver los sistemas de inicio de sesión.",
     "emptyTitle": "Aún no hay sistemas de inicio de sesión",
     "empty": "Añade uno para permitir iniciar sesión con Keycloak, Microsoft Entra ID, Google, GitHub o cualquier proveedor OpenID Connect.",
@@ -4691,7 +4691,7 @@
       "toggleHint": "Desactiva el inicio de sesión por correo y contraseña: solo los sistemas de inicio de sesión siguientes podrán iniciar sesión.",
       "reason": {
         "providers": "Aún no disponible: activa un sistema de inicio de sesión y ejecuta primero su prueba de conexión.",
-        "accounts": "Aún no disponible: un administrador (con permiso de escritura en Ajustes) debe haberse autenticado mediante un sistema de inicio de sesión activo y probado, para que alguien pueda volver a activar el inicio de sesión por contraseña."
+        "accounts": "Aún no disponible: un administrador (con permiso de escritura en ajustes) debe haberse autenticado mediante un sistema de inicio de sesión activo y probado, para que alguien pueda volver a activar el inicio de sesión por contraseña."
       },
       "recovery": "Si el proveedor de identidad deja de funcionar, vuelve a activar el inicio de sesión por contraseña desde la máquina donde se ejecuta el servicio:",
       "confirm": "Las cuentas locales ya no podrán iniciar sesión con correo y contraseña, solo a través de: {{systems}}. Si el proveedor de identidad falla, puedes volver a activar el inicio de sesión por contraseña desde la máquina del servicio con \"routerly auth local-login enable --recovery\". ¿Continuar?",
@@ -4770,9 +4770,9 @@
       "authorizationUrl": "Authorization URL",
       "tokenUrl": "Token URL",
       "userinfoUrl": "Userinfo URL",
-      "idField": "Campo Id",
+      "idField": "Campo ID",
       "emailField": "Campo de correo electrónico",
-      "nameField": "Campo Nombre",
+      "nameField": "Campo nombre",
       "groupsField": "Campo de grupos"
     },
     "fieldHint": {
@@ -4782,7 +4782,7 @@
       "groupsField": "Opcional. Sin él solo se aplica el rol predeterminado."
     },
     "form": {
-      "back": "Volver a Acceso",
+      "back": "Volver a $t(settings.tabs.access)",
       "titleNew": "Agregar sistema de inicio de sesión",
       "titleEdit": "Sistema de inicio de sesión {{name}}",
       "pickType": "Tipo de proveedor",

@@ -3737,7 +3737,7 @@
       "loadFailed": "Nepodarilo sa načítať používateľa",
       "saveFailed": "Nepodarilo sa uložiť"
     },
-    "ssoManaged": "Tento účet spravuje {{name}}. Email, rola a routery sa pri každom prihlásení prispôsobia skupinám poskytovateľa; upravte mapovanie skupín v Nastavenia › Prístup.",
+    "ssoManaged": "Tento účet spravuje {{name}}. Email, rola a routery sa pri každom prihlásení prispôsobia skupinám poskytovateľa; upravte mapovanie skupín v $t(app.nav.settings) › $t(settings.tabs.access).",
     "suspended": "Tento účet je pozastavený: posledné jednotné prihlásenie bolo odmietnuté, pretože jeho skupiny nezodpovedajú žiadnej role. Zobrazená rola a routery sú naposledy známe. Účet opäť funguje po ďalšom úspešnom jednotnom prihlásení."
   },
   "roles": {
@@ -4648,7 +4648,7 @@
     "title": "Prístup",
     "intro": "Systémy prihlásenia (single sign-on) umožňujú ľuďom prihlasovať sa cez vášho poskytovateľa identity. Účty sa vytvoria pri prvom prihlásení; rola a routery pochádzajú zo skupín, ktoré poskytovateľ pošle. Môžete mať naraz aktívnych niekoľko systémov.",
     "add": "Pridať systém prihlásenia",
-    "readOnly": "Len na čítanie: na zmenu potrebujete oprávnenie Zápis do Nastavení.",
+    "readOnly": "Len na čítanie: na zmenu potrebujete oprávnenie zápis do nastavení.",
     "noPermission": "Nemáte oprávnenie vidieť systémy prihlásenia.",
     "emptyTitle": "Ešte žiadny systém prihlásenia",
     "empty": "Pridajte ho, aby sa ľudia mohli prihlasovať cez Keycloak, Microsoft Entra ID, Google, GitHub alebo akéhokoľvek poskytovateľa OpenID Connect.",
@@ -4691,7 +4691,7 @@
       "toggleHint": "Vypnite prihlásenie emailom a heslom: prihlasovať sa budú môcť len nižšie uvedené systémy prihlásenia.",
       "reason": {
         "providers": "Ešte nedostupné: najprv zapnite aspoň jeden systém prihlásenia a spustite jeho test pripojenia.",
-        "accounts": "Ešte nedostupné: administrátor (s oprávnením Zápis do Nastavení) sa musí prihlásiť cez aktívny, otestovaný systém prihlásenia, aby bolo možné heslo znova zapnúť."
+        "accounts": "Ešte nedostupné: administrátor (s oprávnením zápis do nastavení) sa musí prihlásiť cez aktívny, otestovaný systém prihlásenia, aby bolo možné heslo znova zapnúť."
       },
       "recovery": "Ak poskytovateľ identity prestane fungovať, zapnite prihlásenie heslom znova z počítača, kde beží služba:",
       "confirm": "Lokálne účty už nebudú môcť prihlasovať sa emailom a heslom, iba cez: {{systems}}. Ak poskytovateľ identity zlyhá, môžete prihlásenie heslom zapnúť znovu na stroji služby pomocou \"routerly auth local-login enable --recovery\". Pokračovať?",
@@ -4770,10 +4770,10 @@
       "authorizationUrl": "Authorization URL",
       "tokenUrl": "Token URL",
       "userinfoUrl": "Userinfo URL",
-      "idField": "Pole Id",
-      "emailField": "Pole Email",
-      "nameField": "Pole Meno",
-      "groupsField": "Pole Skupiny"
+      "idField": "Pole ID",
+      "emailField": "Pole email",
+      "nameField": "Pole meno",
+      "groupsField": "Pole skupiny"
     },
     "fieldHint": {
       "tenantId": "GUID tenanta, nie \"common\" ani názov domény.",
@@ -4782,7 +4782,7 @@
       "groupsField": "Nepovinné. Bez toho platí iba predvolená rola."
     },
     "form": {
-      "back": "Späť na Prístup",
+      "back": "Späť na $t(settings.tabs.access)",
       "titleNew": "Pridať systém prihlásenia",
       "titleEdit": "Systém prihlásenia {{name}}",
       "pickType": "Typ poskytovateľa",

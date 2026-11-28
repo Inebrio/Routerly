@@ -4782,7 +4782,7 @@
       "groupsField": "אופציונלי. בלעדיו יחול רק התפקיד ברירת המחדל."
     },
     "form": {
-      "back": "חזרה ל׳גישה׳",
+      "back": "חזרה ל׳$t(settings.tabs.access)׳",
       "titleNew": "הוסף מערכת כניסה",
       "titleEdit": "מערכת כניסה {{name}}",
       "pickType": "סוג ספק",

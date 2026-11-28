@@ -3737,7 +3737,7 @@
       "loadFailed": "Impossibile caricare l'utente",
       "saveFailed": "Salvataggio non riuscito"
     },
-    "ssoManaged": "Questo account è gestito da {{name}}. Email, ruolo e router seguono i gruppi dell'identity provider a ogni accesso; cambia la mappatura dei gruppi in $t(app.nav.settings) › Accesso.",
+    "ssoManaged": "Questo account è gestito da {{name}}. Email, ruolo e router seguono i gruppi dell'identity provider a ogni accesso; cambia la mappatura dei gruppi in $t(app.nav.settings) › $t(settings.tabs.access).",
     "suspended": "Questo account è sospeso: l'ultimo login single sign-on è stato rifiutato perché i suoi gruppi non corrispondono a nessun ruolo. Ruolo e router mostrati sono gli ultimi noti. Torna a funzionare al prossimo login single sign-on riuscito."
   },
   "roles": {
@@ -4783,7 +4783,7 @@
       "groupsField": "Facoltativo. Senza, vale solo il ruolo predefinito."
     },
     "form": {
-      "back": "Torna ad Accesso",
+      "back": "Torna ad $t(settings.tabs.access)",
       "titleNew": "Aggiungi sistema di accesso",
       "titleEdit": "Sistema di accesso {{name}}",
       "pickType": "Tipo di provider",

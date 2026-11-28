@@ -3737,7 +3737,7 @@
       "loadFailed": "Nepodařilo se načíst uživatele",
       "saveFailed": "Uložení se nezdařilo"
     },
-    "ssoManaged": "Tento účet spravuje {{name}}. E‑mail, role a routery se při každém přihlášení řídí skupinami poskytovatele identity; změňte mapování skupin v Nastavení › Přístup.",
+    "ssoManaged": "Tento účet spravuje {{name}}. E‑mail, role a routery se při každém přihlášení řídí skupinami poskytovatele identity; změňte mapování skupin v $t(app.nav.settings) › $t(settings.tabs.access).",
     "suspended": "Tento účet je pozastaven: poslední jednotné přihlášení bylo odmítnuto, protože jeho skupiny neodpovídají žádné roli. Zobrazená role a routery jsou poslední známé. Po dalším úspěšném jednotném přihlášení bude opět fungovat."
   },
   "roles": {
@@ -4648,7 +4648,7 @@
     "title": "Přístup",
     "intro": "Systémy přihlášení (SSO) umožňují lidem přihlašovat se pomocí vašeho poskytovatele identity. Účty se vytvoří při prvním přihlášení; role a routery pocházejí ze skupin, které poskytovatel pošle. Můžete mít současně aktivních více systémů.",
     "add": "Přidat systém přihlášení",
-    "readOnly": "Pouze pro čtení: pro změny potřebujete oprávnění zápisu do Nastavení.",
+    "readOnly": "Pouze pro čtení: pro změny potřebujete oprávnění zápisu do $t(app.nav.settings).",
     "noPermission": "Nemáte oprávnění zobrazit systémy přihlášení.",
     "emptyTitle": "Zatím žádný systém přihlášení",
     "empty": "Přidejte ho, aby se lidé mohli přihlašovat pomocí Keycloak, Microsoft Entra ID, Google, GitHub nebo libovolného poskytovatele OpenID Connect.",
@@ -4691,7 +4691,7 @@
       "toggleHint": "Vypněte přihlášení e‑mailem a heslem: přihlásit se bude možné jen přes níže uvedené systémy.",
       "reason": {
         "providers": "Ještě nedostupné: nejprve zapněte systém přihlášení a spusťte jeho test připojení.",
-        "accounts": "Ještě nedostupné: administrátor (s oprávněním zápisu do Nastavení) se musí přihlásit přes aktivní, otestovaný systém přihlášení, aby někdo mohl přihlášení heslem znovu zapnout."
+        "accounts": "Ještě nedostupné: administrátor (s oprávněním zápisu do nastavení) se musí přihlásit přes aktivní, otestovaný systém přihlášení, aby někdo mohl přihlášení heslem znovu zapnout."
       },
       "recovery": "Pokud poskytovatel identity přestane fungovat, znovu zapněte přihlášení heslem z počítače, kde běží služba:",
       "confirm": "Lokální účty se již nebudou moci přihlásit e‑mailem a heslem, pouze prostřednictvím: {{systems}}. Pokud poskytovatel identity selže, můžete přihlášení heslem znovu zapnout na stroji služby příkazem \"routerly auth local-login enable --recovery\". Pokračovat?",
@@ -4782,7 +4782,7 @@
       "groupsField": "Volitelné. Bez něj platí pouze výchozí role."
     },
     "form": {
-      "back": "Zpět na Přístup",
+      "back": "Zpět na $t(settings.tabs.access)",
       "titleNew": "Přidat systém přihlášení",
       "titleEdit": "Systém přihlášení {{name}}",
       "pickType": "Typ poskytovatele",

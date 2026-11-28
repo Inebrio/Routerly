@@ -3737,7 +3737,7 @@
       "loadFailed": "Không thể tải người dùng",
       "saveFailed": "Không thể lưu"
     },
-    "ssoManaged": "Tài khoản này được quản lý bởi {{name}}. Email, vai trò và routers theo các nhóm của nhà cung cấp danh tính ở mỗi lần đăng nhập; thay đổi ánh xạ nhóm trong Cài đặt › Truy cập.",
+    "ssoManaged": "Tài khoản này được quản lý bởi {{name}}. Email, vai trò và routers theo các nhóm của nhà cung cấp danh tính ở mỗi lần đăng nhập; thay đổi ánh xạ nhóm trong $t(app.nav.settings) › $t(settings.tabs.access).",
     "suspended": "Tài khoản này bị tạm ngưng: lần đăng nhập một lần gần nhất bị từ chối vì các nhóm không khớp với vai trò nào. Vai trò và router hiển thị là giá trị đã biết gần nhất. Tài khoản hoạt động lại sau lần đăng nhập một lần thành công tiếp theo."
   },
   "roles": {
@@ -4648,7 +4648,7 @@
     "title": "Truy cập",
     "intro": "Hệ thống đăng nhập (single sign-on) cho phép người dùng đăng nhập bằng nhà cung cấp danh tính của bạn. Tài khoản được tạo khi đăng nhập lần đầu; vai trò và routers lấy từ các nhóm mà nhà cung cấp gửi. Bạn có thể giữ nhiều hệ thống đang hoạt động cùng lúc.",
     "add": "Thêm hệ thống đăng nhập",
-    "readOnly": "Chỉ xem: bạn cần quyền ghi Cài đặt để thay đổi.",
+    "readOnly": "Chỉ xem: bạn cần quyền ghi $t(app.nav.settings) để thay đổi.",
     "noPermission": "Bạn không có quyền xem các hệ thống đăng nhập.",
     "emptyTitle": "Chưa có hệ thống đăng nhập nào",
     "empty": "Thêm một hệ thống để mọi người đăng nhập bằng Keycloak, Microsoft Entra ID, Google, GitHub hoặc bất kỳ nhà cung cấp OpenID Connect nào.",
@@ -4691,7 +4691,7 @@
       "toggleHint": "Tắt đăng nhập bằng email và mật khẩu: chỉ các hệ thống đăng nhập dưới đây cho phép người dùng đăng nhập.",
       "reason": {
         "providers": "Chưa khả dụng: bật một hệ thống đăng nhập và chạy kiểm tra kết nối trước.",
-        "accounts": "Chưa khả dụng: một quản trị viên (có quyền ghi Cài đặt) phải đã đăng nhập qua một hệ thống đăng nhập đang hoạt động và đã kiểm tra, để vẫn có thể bật lại đăng nhập bằng mật khẩu."
+        "accounts": "Chưa khả dụng: một quản trị viên (có quyền ghi cài đặt) phải đã đăng nhập qua một hệ thống đăng nhập đang hoạt động và đã kiểm tra, để vẫn có thể bật lại đăng nhập bằng mật khẩu."
       },
       "recovery": "Nếu nhà cung cấp danh tính ngừng hoạt động, bật lại đăng nhập bằng mật khẩu từ máy chủ nơi dịch vụ đang chạy:",
       "confirm": "Các tài khoản cục bộ sẽ không còn có thể đăng nhập bằng email và mật khẩu, chỉ qua: {{systems}}. Nếu nhà cung cấp danh tính gặp sự cố, bạn có thể bật lại đăng nhập bằng mật khẩu từ máy chủ dịch vụ bằng \"routerly auth local-login enable --recovery\". Tiếp tục?",
@@ -4770,7 +4770,7 @@
       "authorizationUrl": "Authorization URL",
       "tokenUrl": "Token URL",
       "userinfoUrl": "Userinfo URL",
-      "idField": "Trường Id",
+      "idField": "Trường ID",
       "emailField": "Trường email",
       "nameField": "Trường tên",
       "groupsField": "Trường groups"
@@ -4782,7 +4782,7 @@
       "groupsField": "Tùy chọn. Nếu không có, chỉ vai trò mặc định được áp dụng."
     },
     "form": {
-      "back": "Quay lại Truy cập",
+      "back": "Quay lại $t(settings.tabs.access)",
       "titleNew": "Thêm hệ thống đăng nhập",
       "titleEdit": "Hệ thống đăng nhập {{name}}",
       "pickType": "Loại nhà cung cấp",
@@ -4798,7 +4798,7 @@
       "secretNone": "Không (public client, PKCE)",
       "removeSecret": "Xóa secret đã lưu",
       "redirectUri": "Redirect URI",
-      "publicUrlWarning": "Địa chỉ này sử dụng localhost, vì vậy nhà cung cấp sẽ gửi người dùng về chỗ không đúng. Hãy đặt Public URL của dịch vụ trước (Cài đặt › Chung).",
+      "publicUrlWarning": "Địa chỉ này sử dụng localhost, vì vậy nhà cung cấp sẽ gửi người dùng về chỗ không đúng. Hãy đặt public URL của dịch vụ trước (Cài đặt › Chung).",
       "enabled": "Đang hoạt động",
       "enabledHint": "Thêm một nút cho hệ thống này trên trang đăng nhập.",
       "test": "Kiểm tra kết nối",

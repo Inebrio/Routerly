@@ -3737,7 +3737,7 @@
       "loadFailed": "Gagal memuat pengguna",
       "saveFailed": "Gagal menyimpan"
     },
-    "ssoManaged": "Akaun ini diurus oleh {{name}}. Emel, peranan dan router mengikuti kumpulan penyedia identiti pada setiap log masuk; ubah pemadanan kumpulan di Tetapan › Akses.",
+    "ssoManaged": "Akaun ini diurus oleh {{name}}. Emel, peranan dan router mengikuti kumpulan penyedia identiti pada setiap log masuk; ubah pemadanan kumpulan di tetapan › $t(settings.tabs.access).",
     "suspended": "Akaun ini digantung: log masuk tunggal terakhir ditolak kerana kumpulannya tidak sepadan dengan sebarang peranan. Peranan dan router yang dipaparkan ialah yang terakhir diketahui. Ia berfungsi semula selepas log masuk tunggal berjaya yang seterusnya."
   },
   "roles": {
@@ -4648,7 +4648,7 @@
     "title": "Akses",
     "intro": "Sistem log masuk (single sign-on) membenarkan orang log masuk menggunakan penyedia identiti anda. Akaun dicipta semasa log masuk pertama; peranan dan router datang dari kumpulan yang dihantar oleh penyedia. Anda boleh mengekalkan beberapa sistem aktif serentak.",
     "add": "Tambah sistem log masuk",
-    "readOnly": "Baca sahaja: anda perlu kebenaran Tulis Tetapan untuk mengubah ini.",
+    "readOnly": "Baca sahaja: anda perlu kebenaran tulis tetapan untuk mengubah ini.",
     "noPermission": "Anda tidak mempunyai kebenaran untuk melihat sistem log masuk.",
     "emptyTitle": "Tiada sistem log masuk lagi",
     "empty": "Tambah satu untuk membolehkan orang log masuk dengan Keycloak, Microsoft Entra ID, Google, GitHub atau mana-mana penyedia OpenID Connect.",
@@ -4691,7 +4691,7 @@
       "toggleHint": "Matikan log masuk emel dan kata laluan: hanya sistem log masuk di bawah boleh log masuk.",
       "reason": {
         "providers": "Belum tersedia: hidupkan satu sistem log masuk dan jalankan ujian sambungannya dahulu.",
-        "accounts": "Belum tersedia: seorang pentadbir (dengan kebenaran Tulis Tetapan) mesti pernah log masuk melalui sistem log masuk aktif dan diuji, supaya masih ada yang boleh menghidupkan semula log masuk kata laluan."
+        "accounts": "Belum tersedia: seorang pentadbir (dengan kebenaran tulis tetapan) mesti pernah log masuk melalui sistem log masuk aktif dan diuji, supaya masih ada yang boleh menghidupkan semula log masuk kata laluan."
       },
       "recovery": "Jika penyedia identiti berhenti berfungsi, hidupkan semula log masuk kata laluan dari mesin yang menjalankan perkhidmatan ini:",
       "confirm": "Akaun tempatan tidak lagi boleh log masuk menggunakan emel dan kata laluan, hanya melalui: {{systems}}. Jika penyedia identiti gagal anda boleh hidupkan semula log masuk kata laluan dari mesin perkhidmatan dengan \"routerly auth local-login enable --recovery\". Teruskan?",
@@ -4770,7 +4770,7 @@
       "authorizationUrl": "Authorization URL",
       "tokenUrl": "Token URL",
       "userinfoUrl": "Userinfo URL",
-      "idField": "Medan Id",
+      "idField": "Medan ID",
       "emailField": "Medan emel",
       "nameField": "Medan nama",
       "groupsField": "Medan kumpulan"
@@ -4782,7 +4782,7 @@
       "groupsField": "Pilihan. Tanpanya hanya peranan lalai digunakan."
     },
     "form": {
-      "back": "Kembali ke Akses",
+      "back": "Kembali ke $t(settings.tabs.access)",
       "titleNew": "Tambah sistem log masuk",
       "titleEdit": "Sistem log masuk {{name}}",
       "pickType": "Jenis penyedia",

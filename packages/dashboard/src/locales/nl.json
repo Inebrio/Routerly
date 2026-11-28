@@ -3737,7 +3737,7 @@
       "loadFailed": "Kan gebruiker niet laden",
       "saveFailed": "Kan niet opslaan"
     },
-    "ssoManaged": "Dit account wordt beheerd door {{name}}. E-mail, rol en routers volgen bij iedere aanmelding de groepen van de identiteitsprovider; wijzig de groepskoppeling in Instellingen › Toegang.",
+    "ssoManaged": "Dit account wordt beheerd door {{name}}. E-mail, rol en routers volgen bij iedere aanmelding de groepen van de identiteitsprovider; wijzig de groepskoppeling in $t(app.nav.settings) › $t(settings.tabs.access).",
     "suspended": "Dit account is geblokkeerd: de laatste aanmelding via eenmalige aanmelding is geweigerd omdat de groepen met geen enkele rol overeenkomen. De getoonde rol en routers zijn de laatst bekende. Het account werkt weer na de volgende geslaagde aanmelding via eenmalige aanmelding."
   },
   "roles": {
@@ -4648,7 +4648,7 @@
     "title": "Toegang",
     "intro": "Aanmeldsystemen (single sign-on) laten mensen inloggen met jouw identiteitsprovider. Accounts worden bij de eerste aanmelding aangemaakt; rol en routers komen uit de groepen die de provider doorgeeft. Je kunt meerdere systemen tegelijk actief houden.",
     "add": "Aanmeldsysteem toevoegen",
-    "readOnly": "Alleen-lezen: je hebt de schrijfrechten voor Instellingen nodig om dit te wijzigen.",
+    "readOnly": "Alleen-lezen: je hebt de schrijfrechten voor $t(app.nav.settings) nodig om dit te wijzigen.",
     "noPermission": "Je hebt geen toestemming om de aanmeldsystemen te zien.",
     "emptyTitle": "Nog geen aanmeldsysteem",
     "empty": "Voeg er een toe zodat mensen kunnen inloggen met Keycloak, Microsoft Entra ID, Google, GitHub of een OpenID Connect-provider.",
@@ -4691,7 +4691,7 @@
       "toggleHint": "Schakel e-mail- en wachtwoordlogin uit: alleen de onderstaande aanmeldsystemen kunnen nog inloggen.",
       "reason": {
         "providers": "Nog niet beschikbaar: schakel eerst een aanmeldsysteem in en voer de verbindingstest uit.",
-        "accounts": "Nog niet beschikbaar: een beheerder (met schrijfrecht voor Instellingen) moet ingelogd hebben via een actief, getest aanmeldsysteem, zodat iemand het wachtwoordinloggen kan herstellen."
+        "accounts": "Nog niet beschikbaar: een beheerder (met schrijfrecht voor instellingen) moet ingelogd hebben via een actief, getest aanmeldsysteem, zodat iemand het wachtwoordinloggen kan herstellen."
       },
       "recovery": "Als de identiteitsprovider uitvalt, zet het wachtwoordinloggen vanaf de machine waar de service draait weer aan:",
       "confirm": "Lokale accounts kunnen niet meer inloggen met e-mail en wachtwoord, alleen via: {{systems}}. Als de identiteitsprovider uitvalt kun je het wachtwoordinloggen vanaf de servicemachine weer inschakelen met \"routerly auth local-login enable --recovery\". Doorgaan?",
@@ -4782,7 +4782,7 @@
       "groupsField": "Optioneel. Zonder dit geldt alleen de standaardrol."
     },
     "form": {
-      "back": "Terug naar Toegang",
+      "back": "Terug naar $t(settings.tabs.access)",
       "titleNew": "Aanmeldsysteem toevoegen",
       "titleEdit": "Aanmeldsysteem {{name}}",
       "pickType": "Provider-type",

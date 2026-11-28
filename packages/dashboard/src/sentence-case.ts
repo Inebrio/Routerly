@@ -16,6 +16,8 @@ export const SENTENCE_CASE_ALLOWED = [
   'Dutch', 'Polish', 'Turkish', 'Greek', 'Hindi', 'Swedish',
   // ROUT-921: official names of external standards, brands and HTTP header names
   'Model Context Protocol', 'Server-Sent Events', 'Cloudflare', 'Authorization', 'X-Routerly-Signature', 'GitHub Copilot', 'Google Workspace', 'Google Cloud',
+  // ROUT-626: sign-in systems and the protocol they speak.
+  'Company SSO', 'Keycloak', 'Okta', 'Microsoft Entra ID', 'Microsoft Entra', 'Entra', 'Microsoft', 'Cognito', 'OpenID Connect',
 ];
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // Boundaries are Latin letters and digits: an Arabic or Hebrew prefix (وLM Studio) still matches the whole name.

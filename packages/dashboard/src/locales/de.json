@@ -3737,7 +3737,7 @@
       "loadFailed": "Benutzer konnte nicht geladen werden",
       "saveFailed": "Speichern fehlgeschlagen"
     },
-    "ssoManaged": "Dieses Konto wird von {{name}} verwaltet. E‑Mail, Rolle und Router folgen bei jeder Anmeldung den Gruppen des Identitätsanbieters; ändern Sie die Gruppenzuordnung in Einstellungen › Zugriff.",
+    "ssoManaged": "Dieses Konto wird von {{name}} verwaltet. E‑Mail, Rolle und Router folgen bei jeder Anmeldung den Gruppen des Identitätsanbieters; ändern Sie die Gruppenzuordnung in $t(app.nav.settings) › $t(settings.tabs.access).",
     "suspended": "Dieses Konto ist gesperrt: Die letzte Einmalanmeldung wurde abgelehnt, weil die Gruppen zu keiner Rolle passen. Angezeigt werden die zuletzt bekannte Rolle und Router. Nach der nächsten erfolgreichen Einmalanmeldung funktioniert es wieder."
   },
   "roles": {
@@ -4648,7 +4648,7 @@
     "title": "Zugriff",
     "intro": "Anmeldesysteme (Single Sign-On) ermöglichen die Anmeldung mit Ihrem Identitätsanbieter. Konten werden beim ersten Login erstellt; Rolle und Router stammen aus den Gruppen, die der Anbieter übermittelt. Mehrere Systeme können gleichzeitig aktiv sein.",
     "add": "Anmeldesystem hinzufügen",
-    "readOnly": "Nur Lesezugriff: zum Ändern benötigen Sie die Schreibberechtigung für Einstellungen.",
+    "readOnly": "Nur Lesezugriff: zum Ändern benötigen Sie die Schreibberechtigung für $t(app.nav.settings).",
     "noPermission": "Sie haben keine Berechtigung, die Anmeldesysteme zu sehen.",
     "emptyTitle": "Noch kein Anmeldesystem",
     "empty": "Fügen Sie eines hinzu, damit sich Personen mit Keycloak, Microsoft Entra ID, Google, GitHub oder einem beliebigen OpenID Connect-Anbieter anmelden können.",
@@ -4782,7 +4782,7 @@
       "groupsField": "Optional. Ohne dieses Feld gilt nur die Standardrolle."
     },
     "form": {
-      "back": "Zurück zu Zugriff",
+      "back": "Zurück zu $t(settings.tabs.access)",
       "titleNew": "Anmeldesystem hinzufügen",
       "titleEdit": "Anmeldesystem {{name}}",
       "pickType": "Anbietertyp",

@@ -3737,7 +3737,7 @@
       "loadFailed": "Kunne ikke indlæse bruger",
       "saveFailed": "Kunne ikke gemme"
     },
-    "ssoManaged": "Denne konto administreres af {{name}}. E-mail, rolle og routere følger identitetsudbyderens grupper ved hver login; ændr gruppetilknytningen i Indstillinger › Adgang.",
+    "ssoManaged": "Denne konto administreres af {{name}}. E-mail, rolle og routere følger identitetsudbyderens grupper ved hver login; ændr gruppetilknytningen i $t(app.nav.settings) › $t(settings.tabs.access).",
     "suspended": "Denne konto er suspenderet: det seneste enkeltlogin blev afvist, fordi dens grupper ikke matcher nogen rolle. Den viste rolle og de viste routere er de senest kendte. Den fungerer igen efter næste vellykkede enkeltlogin."
   },
   "roles": {
@@ -4648,7 +4648,7 @@
     "title": "Adgang",
     "intro": "Logon-systemer (single sign-on) lader folk logge ind med din identitetsudbyder. Konti oprettes ved første login; rolle og routere kommer fra de grupper, som udbyderen sender. Du kan have flere systemer aktive samtidigt.",
     "add": "Tilføj logon-system",
-    "readOnly": "Kun læs: du skal have tilladelse til at skrive i Indstillinger for at ændre dette.",
+    "readOnly": "Kun læs: du skal have tilladelse til at skrive i $t(app.nav.settings) for at ændre dette.",
     "noPermission": "Du har ikke tilladelse til at se logon-systemerne.",
     "emptyTitle": "Ingen logon-systemer endnu",
     "empty": "Tilføj et for at lade folk logge ind med Keycloak, Microsoft Entra ID, Google, GitHub eller en OpenID Connect-udbyder.",
@@ -4691,7 +4691,7 @@
       "toggleHint": "Slå e-mail- og adgangskode-login fra: kun de nedenstående logon-systemer kan logge ind.",
       "reason": {
         "providers": "Ikke tilgængelig endnu: slå et logon-system til og kør dets forbindelsestest først.",
-        "accounts": "Ikke tilgængelig endnu: en administrator (med skriveadgang til Indstillinger) skal have logget ind via et aktivt, testet logon-system, så nogen kan tænde adgangskode-login igen."
+        "accounts": "Ikke tilgængelig endnu: en administrator (med skriveadgang til indstillinger) skal have logget ind via et aktivt, testet logon-system, så nogen kan tænde adgangskode-login igen."
       },
       "recovery": "Hvis identitetsudbyderen holder op med at fungere, slå adgangskode-login til igen fra maskinen hvor tjenesten kører:",
       "confirm": "Lokale konti kan ikke længere logge ind med e-mail og adgangskode, kun via: {{systems}}. Hvis identitetsudbyderen fejler, kan du tænde adgangskode-login igen fra tjenestemaskinen med \"routerly auth local-login enable --recovery\". Fortsæt?",
@@ -4782,7 +4782,7 @@
       "groupsField": "Valgfrit. Uden det gælder kun standardrollen."
     },
     "form": {
-      "back": "Tilbage til Adgang",
+      "back": "Tilbage til $t(settings.tabs.access)",
       "titleNew": "Tilføj logon-system",
       "titleEdit": "Logon-system {{name}}",
       "pickType": "Udbydertype",

@@ -3737,7 +3737,7 @@
       "loadFailed": "Failed to load user",
       "saveFailed": "Failed to save"
     },
-    "ssoManaged": "This account is managed by {{name}}. Email, role and routers follow the identity provider groups at each login; change the group mapping in $t(app.nav.settings) › Access.",
+    "ssoManaged": "This account is managed by {{name}}. Email, role and routers follow the identity provider groups at each login; change the group mapping in $t(app.nav.settings) › $t(settings.tabs.access).",
     "suspended": "This account is suspended: the last single sign-on login was refused because its groups match no role. Role and routers shown are the last known ones. It works again after the next successful single sign-on login."
   },
   "roles": {
@@ -4648,7 +4648,7 @@
     "title": "Access",
     "intro": "Sign-in systems (single sign-on) let people log in with your identity provider. Accounts are created at the first login; role and routers come from the groups the provider sends. You can keep several systems active at once.",
     "add": "Add sign-in system",
-    "readOnly": "Read only: you need the Settings write permission to change this.",
+    "readOnly": "Read only: you need the $t(app.nav.settings) write permission to change this.",
     "noPermission": "You do not have permission to see the sign-in systems.",
     "emptyTitle": "No sign-in system yet",
     "empty": "Add one to let people sign in with Keycloak, Microsoft Entra ID, Google, GitHub or any OpenID Connect provider.",
@@ -4691,7 +4691,7 @@
       "toggleHint": "Turn off the email and password login: only the sign-in systems below can sign in.",
       "reason": {
         "providers": "Not available yet: turn on a sign-in system and run its connection test first.",
-        "accounts": "Not available yet: an administrator (with the Settings write permission) must have signed in through an active, tested sign-in system, so someone can still turn the password login back on."
+        "accounts": "Not available yet: an administrator (with the $t(app.nav.settings) write permission) must have signed in through an active, tested sign-in system, so someone can still turn the password login back on."
       },
       "recovery": "If the identity provider stops working, turn the password login back on from the machine where the service runs:",
       "confirm": "Local accounts will no longer be able to sign in with email and password, only through: {{systems}}. If the identity provider fails you can turn the password login back on from the service machine with \"routerly auth local-login enable --recovery\". Continue?",
@@ -4782,7 +4782,7 @@
       "groupsField": "Optional. Without it only the default role applies."
     },
     "form": {
-      "back": "Back to Access",
+      "back": "Back to $t(settings.tabs.access)",
       "titleNew": "Add sign-in system",
       "titleEdit": "Sign-in system {{name}}",
       "pickType": "Provider type",
