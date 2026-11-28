@@ -171,7 +171,10 @@ switches, so a candidate with the switches off gets no check and writes nothing 
 - Reversible PII on a candidate: the provider sees the placeholders and the client gets the values back. Trace entries of the
   orchestrator itself carry no text when one of its candidates masks reversibly. Entries of a candidate that falls back to a
   candidate without reversible PII carry the text that candidate receives, as a direct call to it would.
-- Not in this change: the candidate's response-side rules (response PII, response guardrails, rewrite) are applied in ROUT-944.
+- Response side (ROUT-944): the candidate that gives the answer runs its response PII, its response guardrails and its rewrite on it, as a direct call does. The orchestrator's own response rules run after, on what the candidate returned. Only the answering candidate runs them: a candidate that failed earlier never does.
+- A response guardrail block by a candidate is final too: the client gets `content_filter`, no other candidate is called, and the block is recorded on that candidate. On a stream, the text held back by the guardrail is not delivered.
+- Reversible PII on a candidate: its response guardrails and rewrite see the placeholders, not the values; the values are put back once, after the orchestrator's own response rules.
+- Verbatim answers (Anthropic `/v1/messages` lane with a verbatim upstream) are not rewritten and the response guardrails do not act on them, as on a direct call.
 - Startup logs once the candidates that now run request-side rules after an upgrade (no data changes).
 
 ## PII scrubbing

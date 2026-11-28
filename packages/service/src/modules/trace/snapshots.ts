@@ -45,6 +45,9 @@ function snapshot(id: string, phase: string, weight: number, event: string, kind
     weight,
     run(ctx) {
       if (!ctx.captureContent || !ctx.emit) return
+      // ROUT-944: the answer was already snapshotted by the candidate that gave it; the Orchestrator's pass would
+      // label the same text as coming from the provider.
+      if (event === 'content:from-provider' && ctx.router?.kind === 'orchestrator') return
       // Reversible PII: the original values must not reach the trace, so these snapshots say so instead of carrying text.
       if (CARRIES_ORIGINALS.has(event) && reversibleActive(ctx)) {
         ctx.emit({ panel: kind, message: event, details: { withheld: 'reversible-pii' } })
