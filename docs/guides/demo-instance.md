@@ -55,7 +55,7 @@ Reasoning models (for example Gemini) may return empty content with a very low `
 
 ## 6. Decision model (TypeSafe AI)
 
-A demo shows the decision-model ranking algorithm working on real traffic. The connection comes with its base configuration: the endpoint is prefilled by the provider (`https://api.typesafe.ai/v1`, one copy in `packages/shared/src/conf/providers.json`) and the model `jev-latest` comes from the verified catalog. Never write the key in the repository, a comment or a log: read it from the knowledge base at seed time (Homelab/Segreti/TypeSafe AI) into `TYPESAFE_API_KEY`.
+A demo shows the decision-model ranking algorithm working on real traffic. The connection comes with its base configuration: the endpoint is prefilled by the provider (`https://api.typesafe.ai/v1`, one copy in `packages/shared/src/conf/providers.json`) and the model `jev-latest` comes from the catalog. Never write the key in the repository, a comment or a log: read it from the knowledge base at seed time (Homelab/Segreti/TypeSafe AI) into `TYPESAFE_API_KEY`.
 
 ```bash
 # language of the instance: every user without a personal choice opens in Italian
