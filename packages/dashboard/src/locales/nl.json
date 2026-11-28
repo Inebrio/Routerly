@@ -2609,7 +2609,8 @@
       "empty": {
         "noMatches": "Geen modellen passen bij uw filters.",
         "noneTitle": "Geen modellen om voor te stellen",
-        "noneDesc": "De catalogus heeft hier geen model om voor te stellen. Voeg het model handmatig toe."
+        "noneDesc": "De catalogus heeft hier geen model om voor te stellen. Voeg het model handmatig toe.",
+        "noneProviderDesc": "De catalogus bevat geen modellen voor deze provider: voeg het model handmatig toe met de id van de provider"
       },
       "columns": {
         "model": "Model",

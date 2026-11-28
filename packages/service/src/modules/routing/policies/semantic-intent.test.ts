@@ -24,7 +24,8 @@ vi.mock('../../usage/tracker.js', () => ({
 
 // Default: empty catalog → getEmbeddingInputCost returns 0 for any provider/model
 const mockCatalogGet = vi.fn().mockResolvedValue({});
-vi.mock('../../catalog/fetcher.js', () => ({
+vi.mock('../../catalog/fetcher.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../catalog/fetcher.js')>()),
   catalogFetcher: { get: (...args: any[]) => mockCatalogGet(...args) },
 }));
 

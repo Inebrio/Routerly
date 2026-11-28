@@ -143,6 +143,13 @@ function describeCause(c: CatalogErrorCause): string {
 /** Index answers that mean "no index here": only then is providers.json tried. */
 const MISSING_INDEX_STATUS: ReadonlySet<number> = new Set([404, 403, 410]);
 
+/** The one definition of "proposed by the catalog": every non-deprecated entry (sync, catalog routes, import, realignment). */
+export const isProposable = (m: { deprecated?: boolean }): boolean => !m.deprecated;
+
+/** Number of proposable models of one catalog, the count shown as "N models". */
+export const countProposable = (catalog: ProviderCatalog): number =>
+  Object.values(catalog).reduce((n, entry) => n + entry.models.filter(isProposable).length, 0);
+
 export interface RepoStatus {
   url: string;
   enabled: boolean;
@@ -150,6 +157,8 @@ export interface RepoStatus {
   updatedAt: string | null;
   lastChecked: string | null;
   error: string | null;
+  /** Proposable models of the last catalog read of this repository; absent when disabled or never read. */
+  totalModels?: number;
   /** Why the last read failed, when it did (the dashboard translates these). */
   errorCauses?: CatalogErrorCause[];
 }
@@ -222,13 +231,17 @@ class CatalogFetcher {
   }
 
   getStatus(): RepoStatus[] {
-    return this.repos.map(r => this.repoStatus.get(r.url) ?? {
-      url: r.url,
-      enabled: r.enabled,
-      resolvedFile: null,
-      updatedAt: null,
-      lastChecked: null,
-      error: null,
+    return this.repos.map(r => {
+      const status = this.repoStatus.get(r.url) ?? {
+        url: r.url,
+        enabled: r.enabled,
+        resolvedFile: null,
+        updatedAt: null,
+        lastChecked: null,
+        error: null,
+      };
+      const cat = r.enabled ? this.repoCatalog.get(r.url) : undefined;
+      return cat ? { ...status, totalModels: countProposable(cat) } : status;
     });
   }
 

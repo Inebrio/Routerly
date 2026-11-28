@@ -695,6 +695,11 @@ export function SettingsCatalogTab() {
                   </div>
                 </div>
               )}
+              {editIdx !== idx && st?.totalModels !== undefined && (
+                <div style={{ padding: '0 14px 8px 52px', fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                  {t('connections.tree.modelCount', { count: st.totalModels })}
+                </div>
+              )}
               {editIdx !== idx && st?.error && (
                 <div style={{ padding: '0 14px 8px 52px', fontSize: '0.72rem', color: 'var(--danger)' }}>
                   {causesText(st.errorCauses)}

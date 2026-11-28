@@ -1,6 +1,6 @@
 import { routerUsesModel, normalizeCapabilities, isDecisionModel, CAPABILITY_KEYS, modelKind, isUsableKind } from '@routerly/shared';
 import type { CapabilityKey, CatalogField, CatalogDefaults, CatalogSyncSummary, ModelInstance, TokenCost } from '@routerly/shared';
-import { catalogFetcher } from './fetcher.js';
+import { catalogFetcher, isProposable } from './fetcher.js';
 import type { ProviderCatalog } from './fetcher.js';
 import { readConfig, writeConfig, updateConfig } from '../config/loader.js';
 import { listEffectiveModelsIncludingDisabled } from '../provider/list-effective.js';
@@ -134,7 +134,7 @@ export async function syncModelsFromCatalog(pkgVersion: string): Promise<boolean
     const lookupId = model.upstreamModelId ?? (model.id.includes('/') ? model.id.split('/').slice(1).join('/') : model.id);
     const entry = providerEntry.models.find(m => m.id === lookupId);
     // A deprecated entry never overwrites price, context or capabilities.
-    if (!entry || entry.deprecated) continue;
+    if (!entry || !isProposable(entry)) continue;
 
     const catalogDefaults = toCatalogDefaults(entry);
 
@@ -261,7 +261,7 @@ export async function syncConnectionsFromCatalog(
       const usable = (id: string, caps: { embedding?: boolean; decision?: boolean } | null | undefined) => isUsableKind(modelKind({ id, capabilities: caps }));
 
       for (const entry of providerEntry.models) {
-        if (entry.deprecated || seen.has(entry.id)) continue;
+        if (!isProposable(entry) || seen.has(entry.id)) continue;
         // A kind no router can use is never a "new" model.
         if (!usable(entry.id, entry.capabilities)) continue;
         newlySeen.push(entry.id);

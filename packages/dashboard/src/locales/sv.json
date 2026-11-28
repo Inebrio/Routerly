@@ -2609,7 +2609,8 @@
       "empty": {
         "noMatches": "Inga modeller matchar dina filter.",
         "noneTitle": "Inga modeller att föreslå",
-        "noneDesc": "Katalogen har inga modeller att föreslå här. Lägg till modellen för hand."
+        "noneDesc": "Katalogen har inga modeller att föreslå här. Lägg till modellen för hand.",
+        "noneProviderDesc": "Katalogen listar inga modeller för den här leverantören: lägg till modellen för hand med leverantörens id"
       },
       "columns": {
         "model": "Modell",

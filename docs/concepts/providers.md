@@ -43,6 +43,10 @@ The catalog proposes every model of a provider that is not deprecated, in every 
 - **Built-in entries.** Providers the shared catalog cannot list yet (TypeSafe AI) and the OmniRoute routing aliases are built into the service. The OmniRoute aliases are virtual routing models: they have no price and no context window.
 
 
+### Where catalog values come from
+
+Prices, context windows and capabilities come from the official pages of each provider. The catalog repository records the page behind each capability value (`capabilities-sources.json`). Routerly does not call a provider or use a provider key to check a catalog value: the catalog is read, never tested.
+
 ### Caching and refresh
 
 The catalog is cached in memory for 6 hours after the first fetch. If any enabled repository fails to load, the cache lasts only 1 minute, so the next request retries; data already loaded for that repository keeps being served meanwhile. Each fetch times out after 10 seconds. All repositories are fetched together in a single batch. To force an immediate refresh, use the command below; if GitHub is unreachable at that moment, the previously loaded data keeps being served and the error shows in the repository status.
@@ -70,6 +74,7 @@ See [CLI: routerly catalog](../cli/commands.md#routerly-catalog) for full reposi
 Each configured repository tracks:
 - **Resolved file** — the filename of the catalog last successfully fetched (e.g. `providers.20260630120000.json`)
 - **Updated at** — timestamp from the catalog registry (when the snapshot was created)
+- **Models** — the number of proposed models of the last read (`N models`, deprecated models excluded); none when the repository is disabled or was never read
 - **Last checked** — when Routerly last attempted to fetch from this repo
 - **Status** — Active (green), Disabled (muted), or Error (red with details)
 

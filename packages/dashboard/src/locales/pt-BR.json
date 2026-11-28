@@ -2609,7 +2609,8 @@
       "empty": {
         "noMatches": "Nenhum modelo corresponde aos seus filtros.",
         "noneTitle": "Nenhum modelo para sugerir",
-        "noneDesc": "O catálogo não tem modelos para sugerir aqui. Adicione o modelo manualmente."
+        "noneDesc": "O catálogo não tem modelos para sugerir aqui. Adicione o modelo manualmente.",
+        "noneProviderDesc": "O catálogo não lista modelos para este provedor: adicione o modelo manualmente com o id do provedor"
       },
       "columns": {
         "model": "Modelo",

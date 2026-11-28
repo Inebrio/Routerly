@@ -2609,7 +2609,8 @@
       "empty": {
         "noMatches": "Mikään malli ei vastaa suodattimiaan.",
         "noneTitle": "Ei ehdotettavia malleja",
-        "noneDesc": "Luettelossa ei ole tähän mallia ehdotettavaksi. Lisää malli käsin."
+        "noneDesc": "Luettelossa ei ole tähän mallia ehdotettavaksi. Lisää malli käsin.",
+        "noneProviderDesc": "Katalogissa ei ole malleja tälle palveluntarjoajalle: lisää malli käsin palveluntarjoajan tunnuksella"
       },
       "columns": {
         "model": "Malli",

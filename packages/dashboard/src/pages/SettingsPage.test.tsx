@@ -788,6 +788,19 @@ describe('SettingsCatalogTab', () => {
     expect(screen.queryByText(/verified/i)).toBeNull();
   });
 
+  it('a repository read shows its proposable model count, singular for one; no count when never read (ROUT-953)', async () => {
+    const custom = 'https://x.example/';
+    mockGetSettings.mockResolvedValue({ ...baseSettings, providerRepos: [defaultRepo, { url: custom, enabled: true }] } as never);
+    mockGetCatalogStatus.mockResolvedValue([
+      { url: defaultRepo.url, enabled: true, resolvedFile: 'p.json', updatedAt: null, lastChecked: null, error: null, totalModels: 12 },
+      { url: custom, enabled: true, resolvedFile: 'p.json', updatedAt: null, lastChecked: null, error: null, totalModels: 1 },
+    ] as never);
+    renderCatalog();
+    expect(await screen.findByText('12 models')).toBeTruthy();
+    expect(screen.getByText('1 model')).toBeTruthy();
+    expect(screen.queryByText(/verified/i)).toBeNull();
+  });
+
   it('ROUT-633 the remove button has an accessible name', async () => {
     renderCatalog();
     await screen.findByText(/Routerly-Providers/);

@@ -2609,7 +2609,8 @@
       "empty": {
         "noMatches": "Hiçbir model filtreleri eşleştirmez.",
         "noneTitle": "Önerilecek model yok",
-        "noneDesc": "Katalogda burada önerilecek bir model yok. Modeli elle ekleyin."
+        "noneDesc": "Katalogda burada önerilecek bir model yok. Modeli elle ekleyin.",
+        "noneProviderDesc": "Katalogda bu sağlayıcı için model yok: modeli sağlayıcının kimliğiyle elle ekleyin"
       },
       "columns": {
         "model": "Model",

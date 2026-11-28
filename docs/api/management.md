@@ -2922,7 +2922,7 @@ GET /api/catalog/status
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `settings:read`)
 
-Returns per-repository status information: URL, enabled, resolved file, update time, last check and error (with `errorCauses`).
+Returns per-repository status information: URL, enabled, resolved file, update time, last check, error (with `errorCauses`) and `totalModels`: the number of proposed (non-deprecated) models of the last read, absent when the repository is disabled or was never read.
 
 **Response `200`:**
 ```json
@@ -2934,7 +2934,8 @@ Returns per-repository status information: URL, enabled, resolved file, update t
       "resolvedFile": "providers/providers.20260630120000.json",
       "updatedAt": "2026-06-30T12:00:00.000Z",
       "lastChecked": "2026-06-30T14:30:00.000Z",
-      "error": null
+      "error": null,
+      "totalModels": 12
     },
     {
       "url": "https://your-org.com/catalog/",

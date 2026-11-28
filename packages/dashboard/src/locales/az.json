@@ -2609,7 +2609,8 @@
       "empty": {
         "noMatches": "Filtrlərinizə uyğun model yoxdur.",
         "noneTitle": "Təklif ediləcək model yoxdur",
-        "noneDesc": "Kataloqda burada təklif ediləcək model yoxdur. Modeli əl ilə əlavə edin."
+        "noneDesc": "Kataloqda burada təklif ediləcək model yoxdur. Modeli əl ilə əlavə edin.",
+        "noneProviderDesc": "Katalogda bu provayder üçün model yoxdur: modeli provayderin identifikatoru ilə əl ilə əlavə edin"
       },
       "columns": {
         "model": "Model",

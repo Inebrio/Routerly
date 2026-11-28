@@ -718,3 +718,55 @@ describe('legacy verified stamp (ROUT-938)', () => {
     expect(warn).not.toHaveBeenCalled();
   });
 });
+
+describe('isProposable and totalModels (ROUT-953)', () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
+
+  it('proposes every entry that is not deprecated; a deprecated one is never proposed', async () => {
+    const { isProposable } = await import('./fetcher.js');
+    expect(isProposable({})).toBe(true);
+    expect(isProposable({ deprecated: false })).toBe(true);
+    expect(isProposable({ deprecated: true })).toBe(false);
+  });
+
+  it('counts the proposable models of an enabled repository that was read, deprecated excluded', async () => {
+    const catalog = JSON.stringify({ anthropic: { endpoint: 'e', models: [
+      { id: 'a', input: 1, output: 1 },
+      { id: 'b', input: 1, output: 1, deprecated: true },
+      { id: 'c', input: 1, output: 1 },
+    ] } });
+    vi.stubGlobal('fetch', async (url: string) => {
+      if (url.endsWith('index.json')) return { ok: false, status: 404, json: async () => ({}), text: async () => '' };
+      return { ok: true, status: 200, json: async () => JSON.parse(catalog), text: async () => catalog };
+    });
+    const fetcher = await freshFetcher();
+    fetcher.setRepos([{ url: 'https://repo.example.com/', enabled: true }]);
+    expect(fetcher.getStatus()[0]?.totalModels).toBeUndefined(); // never read: no count
+    await fetcher.get('0.6.1');
+    expect(fetcher.getStatus()[0]?.totalModels).toBe(2);
+  });
+
+  it('a disabled repository has no count', async () => {
+    const fetcher = await freshFetcher();
+    fetcher.setRepos([{ url: 'https://off.example.com/', enabled: false }]);
+    await fetcher.get('0.6.1');
+    expect(fetcher.getStatus()[0]).not.toHaveProperty('totalModels');
+  });
+
+  it('a repository that fails keeps the count of its cached catalog', async () => {
+    const catalog = JSON.stringify({ openai: { endpoint: 'e', models: [{ id: 'x', input: 1, output: 1 }] } });
+    let fail = false;
+    vi.stubGlobal('fetch', async (url: string) => {
+      if (fail) return { ok: false, status: 500, json: async () => ({}), text: async () => '' };
+      if (url.endsWith('index.json')) return { ok: false, status: 404, json: async () => ({}), text: async () => '' };
+      return { ok: true, status: 200, json: async () => JSON.parse(catalog), text: async () => catalog };
+    });
+    const fetcher = await freshFetcher();
+    fetcher.setRepos([{ url: 'https://repo.example.com/', enabled: true }]);
+    await fetcher.get('0.6.1');
+    fail = true;
+    fetcher.invalidate();
+    await fetcher.get('0.6.1');
+    expect(fetcher.getStatus()[0]).toMatchObject({ error: expect.any(String), totalModels: 1 });
+  });
+});
