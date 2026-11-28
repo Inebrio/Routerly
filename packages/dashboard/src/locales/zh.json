@@ -1592,8 +1592,6 @@
       "add": "添加",
       "removeConfirm": "删除存储库\"{{url}}\"？",
       "channelDefault": "仓库默认",
-      "verifiedOf": "{{total}} 个模型中已验证 {{verified}} 个。最近验证：{{date}}。",
-      "verifiedNone": "{{total}} 个模型中已验证 0 个：不推荐任何模型。",
       "causes": {
         "http_error": "{{file}}: HTTP 状态 {{status}}",
         "timeout": "{{file}}: 未及时响应",
@@ -4673,9 +4671,6 @@
       "saveFailed": "保存消费组失败",
       "deleteFailed": "删除消费组失败"
     }
-  },
-  "catalog": {
-    "syncNotVerified": "目录中有 {{count}} 个模型未经验证，未被推荐。"
   },
   "apiErrors": {
     "model_not_selectable": "以下模型无法接收流量：{{models}}。请在“模型”页面启用它们，或选择其他模型。"

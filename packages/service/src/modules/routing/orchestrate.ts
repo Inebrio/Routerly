@@ -285,13 +285,14 @@ function restoreCandidateState(ctx: ProxyContext, saved: CandidateState): void {
  * candidate's phases see and change the request exactly as a direct call would. A block by the candidate records
  * the candidate as the router that blocked (ROUT-943).
  */
-function candidateView(ctx: ProxyContext, candidate: RouterConfig): ProxyContext {
+function candidateView(ctx: ProxyContext, candidate: RouterConfig, extra: Partial<ProxyContext> = {}): ProxyContext {
   const own: Partial<ProxyContext> = {
     router: candidate,
     routerId: candidate.id,
     // The candidate's own text is what it sends to its provider, so its entries are not withheld (see trace.ingress).
     withholdOriginals: false,
     emit: (entry) => ctx.emit?.({ ...entry, router: { id: candidate.id, name: candidate.name } }),
+    ...extra,
   };
   return new Proxy(ctx, {
     get: (target, prop) => (prop in own ? own[prop as keyof ProxyContext] : Reflect.get(target, prop)),
@@ -304,6 +305,22 @@ function candidateView(ctx: ProxyContext, candidate: RouterConfig): ProxyContext
       return Reflect.set(target, prop, value);
     },
   });
+}
+
+/**
+ * The response phase of the candidate that answered (ROUT-944): the same processors a direct call to it runs
+ * (PII output, response guardrails, rewrite), on its view. The PII map is hidden from that view, so pii.restore
+ * does nothing here and runs once, outside, after the Orchestrator's own response rules (runProxy).
+ */
+async function runCandidateResponse(ctx: ProxyContext, candidate: RouterConfig, pipeline: ProcessorRegistry<ProxyContext>): Promise<void> {
+  const phaseBefore = ctx.phase;
+  ctx.phase = 'response.postprocess';
+  try {
+    await pipeline.runPhase('response.postprocess', candidateView(ctx, candidate, { piiMap: undefined }));
+  } finally {
+    if (phaseBefore !== undefined) ctx.phase = phaseBefore;
+    else delete ctx.phase;
+  }
 }
 
 /** Injection text of the orchestrator and the candidate, both applied to the same request (ROUT-943). */
@@ -366,6 +383,8 @@ export async function forwardToRouter(
   // them, exhaustion says so instead of the generic "failed or budget-exhausted".
   let attempted = 0;
   let refusedForPrivacy = 0;
+  // The candidate whose answer is delivered (ROUT-944): set only on a successful result, never on a block.
+  const delivered: { candidate?: RouterConfig } = {}; // filled by the loop callback (TS does not track closures)
 
   await runCandidateLoop(ordered, async (candidate) => {
     const target = liveById.get(candidate.routerId);
@@ -427,6 +446,7 @@ export async function forwardToRouter(
       restoreCandidateState(ctx, saved);
       return false;
     }
+    delivered.candidate = view.router;
     return true; // success: json / stream / passthrough, byte-identical (AC2)
   }, () => {
     if (attempted > 0 && refusedForPrivacy === attempted) {
@@ -435,4 +455,8 @@ export async function forwardToRouter(
     }
     setOrchestratorExhausted(ctx);
   }, { presorted: true }); // `ordered` is already quality-ranked — don't let the loop re-sort by raw weight
+
+  // ROUT-944: the answer goes back through the response rules of the candidate that gave it, then runProxy runs
+  // the Orchestrator's own. A block by a candidate's response rule is final, as on the request side.
+  if (delivered.candidate && ctx.result && ctx.result.kind !== 'block') await runCandidateResponse(ctx, delivered.candidate, pipeline);
 }

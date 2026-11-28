@@ -561,22 +561,20 @@ describe('connections catalog and import (ROUT-768)', () => {
     expect(out()).toContain('3 models, 1 already on "openai"');
   });
 
-  it('catalog shows the verification date and no notice about the catalog (ROUT-870)', async () => {
-    mockWithList(list, () => [{ ...cat[0], verified: { at: '2026-11-23', how: ['call', 'type'] } }]);
+  it('catalog has no Verified column and the 422 says the provider has no models (ROUT-938)', async () => {
+    mockWithList(list, () => cat);
     await makeConnectionsCommand().parseAsync(['node', 'routerly', 'catalog', 'openai']);
-    expect(out()).toContain('2026-11-23 (call+type)');
-    expect(out()).not.toContain('lists only verified models');
+    expect(out()).not.toContain('Verified');
   });
 
-  it('catalog 422 for a provider with no verified model: the error says add by hand, without the notice (ROUT-870)', async () => {
+  it('catalog 422 for a provider with no model: the error says add by hand (ROUT-938)', async () => {
     const errs: string[] = [];
     vi.spyOn(console, 'error').mockImplementation((...a: unknown[]) => { errs.push(a.join(' ')); });
     vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
-    mockWithList(list, () => { throw new ApiError(422, 'The catalog has no verified models for provider "openai"; add the model by hand'); });
+    mockWithList(list, () => { throw new ApiError(422, 'The catalog has no models for provider "openai"; add the model by hand'); });
     await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'catalog', 'openai'])).rejects.toThrow('exit');
     const text = errs.join('\n');
     expect(text).toContain('add the model by hand');
-    expect(text).not.toContain('lists only verified');
   });
 
 
@@ -592,12 +590,12 @@ describe('connections catalog and import (ROUT-768)', () => {
     expect(JSON.parse(vi.mocked(console.log).mock.calls[0]![0])[0]).toMatchObject({ id: 'gpt-a', present: true });
   });
 
-  it('import says what not_verified means and where to add the model (ROUT-870)', async () => {
-    mockWithList(list, () => ({ added: [], skipped: [{ upstreamModelId: 'x', reason: 'not_verified' }] }));
+  it('import reports a model the catalog does not list as not_in_catalog (ROUT-938)', async () => {
+    mockWithList(list, () => ({ added: [], skipped: [{ upstreamModelId: 'x', reason: 'not_in_catalog' }] }));
     vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'import', 'c1', 'x'])).rejects.toThrow('exit');
-    expect(out()).toContain('x (not_verified)');
-    expect(out()).toContain('routerly model add');
+    expect(out()).toContain('x (not_in_catalog)');
+    expect(out()).not.toContain('not_verified');
   });
 
   it('import posts the models enabled and prints added and skipped', async () => {

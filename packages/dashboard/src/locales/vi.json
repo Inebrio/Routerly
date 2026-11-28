@@ -1592,8 +1592,6 @@
       "add": "Thêm",
       "removeConfirm": "Xóa kho lưu trữ \"{{url}}\"?",
       "channelDefault": "Mặc định của kho",
-      "verifiedOf": "Đã xác minh {{verified}}/{{total}} mô hình. Xác minh lần cuối: {{date}}.",
-      "verifiedNone": "Đã xác minh 0/{{total}} mô hình: không có mô hình nào được đề xuất.",
       "causes": {
         "http_error": "{{file}}: trạng thái HTTP {{status}}",
         "timeout": "{{file}}: không có phản hồi kịp thời",
@@ -4673,9 +4671,6 @@
       "saveFailed": "Lưu nhóm chi tiêu thất bại",
       "deleteFailed": "Xóa nhóm chi tiêu thất bại"
     }
-  },
-  "catalog": {
-    "syncNotVerified": "{{count}} mô hình trong danh mục chưa được xác minh và không được đề xuất."
   },
   "apiErrors": {
     "model_not_selectable": "Các mô hình này không thể nhận lưu lượng: {{models}}. Hãy bật chúng trong trang Mô hình hoặc chọn mô hình khác."

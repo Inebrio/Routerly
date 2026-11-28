@@ -97,3 +97,7 @@ A reproducible benchmark lives in `scripts/rewrite-eval/`: `run.mjs` sends a JSO
 | `anthropic/claude-haiku-4-5` | 20.6% | 1.2 s / 2.1 s | ~$0.0007-0.0012 | 0% (light and strong) |
 
 What this means for operators: attenuation depends on how much the rewriter changes the wording. A model that makes minimal edits (gpt-5-nano at light changed 7% of the words) leaves the watermark detectable; choose a rewriter that rephrases, or `strong`. Answers that are skipped or fall back are delivered as they are, watermark included. False positives on unwatermarked text: 0/47 before and 0/49 after the rewrite. These results are on a key we control: Google's production SynthID, OpenAI `textGrain` and Claude's watermark stay **not verified**.
+
+## Orchestrator candidates (ROUT-944)
+
+When an answer comes from a candidate router of an orchestrator, the candidate's rewrite runs on it exactly as on a direct call to that candidate, with the candidate's own rewrite settings and its own usage record (attributed to the candidate, under the orchestrator). The orchestrator's own rewrite, if it has one, runs after on the rewritten text. Nothing is rewritten twice: the rewrite runs once per request for each router that has one configured.

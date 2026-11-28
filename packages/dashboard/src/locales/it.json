@@ -1592,8 +1592,6 @@
       "add": "Aggiungi",
       "removeConfirm": "Rimuovere il repository \"{{url}}\"?",
       "channelDefault": "Predefinito del repository",
-      "verifiedOf": "{{verified}} di {{total}} modelli verificati. Ultima verifica: {{date}}.",
-      "verifiedNone": "0 di {{total}} modelli verificati: nessun modello viene proposto.",
       "causes": {
         "http_error": "{{file}}: stato HTTP {{status}}",
         "timeout": "{{file}}: nessuna risposta in tempo",
@@ -4674,9 +4672,6 @@
       "saveFailed": "Salvataggio del gruppo di spesa non riuscito",
       "deleteFailed": "Eliminazione del gruppo di spesa non riuscita"
     }
-  },
-  "catalog": {
-    "syncNotVerified": "{{count}} modelli del catalogo non sono verificati e non sono stati proposti."
   },
   "apiErrors": {
     "model_not_selectable": "Questi modelli non possono ricevere traffico: {{models}}. Riattivali in $t(app.nav.models) o scegline altri."

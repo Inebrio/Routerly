@@ -988,7 +988,6 @@ Examples:
         pricing: { inputPer1kTokens: number; outputPer1kTokens: number } | null;
         local?: boolean;
         isConfigured: boolean;
-        verified?: { at: string; how: string[] };
       }
 
       let entries: CatalogEntry[];
@@ -1018,7 +1017,7 @@ Examples:
       }
 
       const table = new Table({
-        head: ['Model', 'Provider', 'Context', 'Modalities', 'Input /1K', 'Output /1K', 'Verified'].map(h => chalk.cyan(h)),
+        head: ['Model', 'Provider', 'Context', 'Modalities', 'Input /1K', 'Output /1K'].map(h => chalk.cyan(h)),
       });
 
       for (const e of entries) {
@@ -1039,7 +1038,6 @@ Examples:
           (e.modalities ?? []).join(', ') || '—',
           priceIn,
           priceOut,
-          e.verified ? `${e.verified.at} (${e.verified.how.join('+')})` : '—',
         ]);
       }
 

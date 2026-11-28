@@ -254,15 +254,12 @@ describe('catalog refresh', () => {
     expect(JSON.parse(vi.mocked(console.log).mock.calls[0]![0] as string)).toEqual(status);
   });
 
-  it('status says how many models of each repository are verified, and that none is proposed when none is (ROUT-870)', async () => {
-    mockApi.mockResolvedValueOnce([
-      { ...status[0], totalModels: 252, verifiedModels: 46, verifiedAt: '2026-11-24' },
-      { ...status[0], url: 'https://c.example/', totalModels: 10, verifiedModels: 0, verifiedAt: null },
-    ]);
+  it('status shows URL, state and last check of each repository, with no model count (ROUT-938)', async () => {
+    mockApi.mockResolvedValueOnce([{ ...status[0], lastChecked: '2026-11-24T10:00:00.000Z' }]);
     await makeCatalogCommand().parseAsync(['node', 'routerly', 'status']);
     expect(mockApi).toHaveBeenCalledWith('GET', '/api/catalog/status');
-    expect(console.log).toHaveBeenCalledWith(expect.stringMatching(/a\.example.*46 of 252 models verified, last verified 2026-11-24/));
-    expect(console.log).toHaveBeenCalledWith(expect.stringMatching(/c\.example.*0 of 10 models verified: no model is proposed/));
+    expect(console.log).toHaveBeenCalledWith(expect.stringMatching(/a\.example.*checked 2026-11-24T10:00:00\.000Z$/));
+    expect(vi.mocked(console.log).mock.calls.flat().join('\n')).not.toMatch(/verified/i);
   });
 
   it('exits 1 on API error', async () => {

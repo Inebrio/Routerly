@@ -2,11 +2,10 @@ import { describe, it, expect, vi } from 'vitest';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { verifyCatalog, failing, renderReport, exitCode, main, type VerifyDeps, type OfficialPrices, type Registry } from './catalog-verify.js';
-import type { ProviderCatalog } from '../modules/catalog/fetcher.js';
+import { verifyCatalog, failing, renderReport, exitCode, main, type Catalog, type VerifyDeps, type OfficialPrices, type Registry } from './catalog-verify.js';
 
 const SRC = 'https://developers.openai.com/api/docs/pricing';
-const catalog = (): ProviderCatalog => ({
+const catalog = (): Catalog => ({
   openai: { endpoint: 'https://api.openai.com/v1', models: [
     { id: 'gpt-ok', input: 1, output: 2 },
     { id: 'gpt-dear', input: 1, output: 2 },

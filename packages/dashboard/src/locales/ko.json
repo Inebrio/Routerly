@@ -1592,8 +1592,6 @@
       "add": "추가",
       "removeConfirm": "저장소 \"{{url}}\"을 제거하시겠어요?",
       "channelDefault": "저장소 기본값",
-      "verifiedOf": "모델 {{total}}개 중 {{verified}}개 검증됨. 마지막 검증: {{date}}.",
-      "verifiedNone": "모델 {{total}}개 중 0개 검증됨: 제안되는 모델이 없습니다.",
       "causes": {
         "http_error": "{{file}}: HTTP 상태 {{status}}",
         "timeout": "{{file}}: 제시간에 응답이 없습니다",
@@ -4673,9 +4671,6 @@
       "saveFailed": "지출 그룹 저장 실패",
       "deleteFailed": "지출 그룹 삭제 실패"
     }
-  },
-  "catalog": {
-    "syncNotVerified": "카탈로그 모델 {{count}}개가 검증되지 않아 제안되지 않았습니다."
   },
   "apiErrors": {
     "model_not_selectable": "다음 모델은 트래픽을 받을 수 없습니다: {{models}}. 모델 페이지에서 활성화하거나 다른 모델을 선택하세요."

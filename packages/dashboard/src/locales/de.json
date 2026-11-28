@@ -1592,8 +1592,6 @@
       "add": "Hinzufügen",
       "removeConfirm": "Repository \"{{url}}\" entfernen?",
       "channelDefault": "Standard des Repositorys",
-      "verifiedOf": "{{verified}} von {{total}} Modellen verifiziert. Zuletzt verifiziert: {{date}}.",
-      "verifiedNone": "0 von {{total}} Modellen verifiziert: Es wird kein Modell vorgeschlagen.",
       "causes": {
         "http_error": "{{file}}: HTTP-Status {{status}}",
         "timeout": "{{file}}: keine Antwort rechtzeitig",
@@ -4673,9 +4671,6 @@
       "saveFailed": "Ausgabegruppe konnte nicht gespeichert werden",
       "deleteFailed": "Ausgabegruppe konnte nicht gelöscht werden"
     }
-  },
-  "catalog": {
-    "syncNotVerified": "{{count}} Katalogmodelle sind nicht verifiziert und wurden nicht vorgeschlagen."
   },
   "apiErrors": {
     "model_not_selectable": "Diese Modelle können keinen Traffic empfangen: {{models}}. Aktivieren Sie sie unter Modelle oder wählen Sie andere."

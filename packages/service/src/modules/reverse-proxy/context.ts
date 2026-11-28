@@ -109,7 +109,8 @@ export interface ProxyContext {
   piiInput?: EffectivePii
   piiOutput?: EffectivePii
   /** Reversible PII placeholders for THIS request only (memory, never persisted or traced). */
-  piiMap?: PlaceholderMap
+  /** Undefined in an orchestrator candidate's response pass: pii.restore runs once, outside (ROUT-944). */
+  piiMap?: PlaceholderMap | undefined
   requestInjection?: string | null
   requestInjectionApplied?: boolean // one-shot guard: upstream.prepare re-runs per fallback candidate; merge must apply only once
 

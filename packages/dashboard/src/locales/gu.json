@@ -1592,8 +1592,6 @@
       "add": "ઉમેરો",
       "removeConfirm": "Repository \"{{url}}\" દૂર કરો?",
       "channelDefault": "રિપોઝિટરી ડિફૉલ્ટ",
-      "verifiedOf": "{{total}} માંથી {{verified}} મોડેલ ચકાસાયેલા છે. છેલ્લે ચકાસણી: {{date}}.",
-      "verifiedNone": "{{total}} માંથી 0 મોડેલ ચકાસાયેલા છે: કોઈ મોડેલ સૂચવાતું નથી.",
       "causes": {
         "http_error": "{{file}}: HTTP સ્થિતિ {{status}}",
         "timeout": "{{file}}: નિર્ધારિત સમયમાં જવાબ નથી",
@@ -4673,9 +4671,6 @@
       "saveFailed": "ખર્ચ જૂથ સંગ્રહવામાં નિષ્ફળ",
       "deleteFailed": "ખર્ચ જૂથ કાઢી નાખવામાં નિષ્ફળ"
     }
-  },
-  "catalog": {
-    "syncNotVerified": "કેટલોગના {{count}} મોડેલ ચકાસાયેલા નથી અને સૂચવાયા નથી."
   },
   "apiErrors": {
     "model_not_selectable": "આ મોડેલો ટ્રાફિક મેળવી શકતા નથી: {{models}}. તેમને મોડેલ્સમાં સક્ષમ કરો અથવા બીજા પસંદ કરો."

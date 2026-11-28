@@ -4,9 +4,9 @@ import { inlineActive } from './migrate-security-enabled.js';
 import { applyProfiles } from './store.js';
 
 /**
- * ROUT-943: the candidates of an orchestrator now run their request phases (guardrails, PII, optimizers). Names the
- * candidate routers that have any of them active once their profiles are applied, so the operator sees the change
- * once at the upgrade. Read-only: nothing is switched on here (L12). Empty when no candidate has anything running.
+ * ROUT-943/ROUT-944: the candidates of an orchestrator now run their request and response phases (guardrails, PII,
+ * optimizers, rewrite). Names the candidate routers that have any of them active once their profiles are applied, so
+ * the operator sees the change once at the upgrade. Read-only: nothing is switched on here (L12). Empty when no candidate has anything running.
  */
 export async function candidatesNowProcessed(): Promise<string[]> {
   const routers = await readConfig('routers');
@@ -17,13 +17,13 @@ export async function candidatesNowProcessed(): Promise<string[]> {
     for (const ref of orchestrator.candidates ?? []) {
       const target = byId.get(ref.routerId);
       if (!target || (target.kind ?? 'router') !== 'router') continue;
-      if (await hasRequestProcessing(target)) names.add(target.name);
+      if (await hasProcessing(target)) names.add(target.name);
     }
   }
   return [...names];
 }
 
-async function hasRequestProcessing(router: RouterConfig): Promise<boolean> {
+async function hasProcessing(router: RouterConfig): Promise<boolean> {
   const effective = await applyProfiles(router);
   const optimizerSteps = (effective.optimizers?.steps ?? []).some((step) => step.enabled);
   return inlineActive(effective.guardrails, effective.pii) || optimizerSteps || effective.rewrite?.enabled === true;

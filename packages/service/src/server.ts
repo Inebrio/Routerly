@@ -264,7 +264,7 @@ export async function startServer() {
   // ROUT-943: candidates of an orchestrator now get guardrails, PII and optimizers. Listed once, at the upgrade; nothing is switched on.
   await runOnce('candidate-processing-rout-927', async () => {
     const names = await candidatesNowProcessed();
-    if (names.length > 0) console.log(`[startup] orchestrator candidates: request guardrails, PII and optimizers now also apply when reached through an orchestrator: ${names.join(', ')}`);
+    if (names.length > 0) console.log(`[startup] orchestrator candidates: guardrails, PII, optimizers and rewrite now also apply when reached through an orchestrator: ${names.join(', ')}`);
   });
 
   // ROUT-926: the compactor flag, same rules as the switches above: a saved block keeps running as enabled.
