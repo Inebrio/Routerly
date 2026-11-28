@@ -424,3 +424,10 @@ approximation of relative reduction, not a provider-exact token count.
 - [API: Optimizers](../api/management.md#optimizers)
 - [CLI: `routerly optimizers`](../cli/commands.md#routerly-optimizers)
 - [Dashboard: Routers, Optimizer Tab](../dashboard/routers.md#optimizer-tab)
+
+## Orchestrator candidates (ROUT-943)
+
+When a request reaches a candidate router through an orchestrator, the candidate's optimizer steps run on the request as the orchestrator
+left it, exactly as for a direct call to that candidate. Each candidate's own optimizer switch and steps decide; a candidate that fails
+hands the next one the request without the optimizer changes of the failed one. Savings are attributed to the candidate that served the
+request.

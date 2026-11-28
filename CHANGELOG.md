@@ -11,6 +11,9 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Fixed
+- Orchestrator candidates apply their request-side protections (ROUT-943): a candidate that serves a request through an orchestrator now runs its PII policies, guardrails and optimizers as a direct call does, with its own switches. A guardrail block by a candidate is final and is recorded on that candidate; a candidate that fails hands the next one the request as the orchestrator sent it. Reversible PII on a candidate keeps the values out of the orchestrator's trace. Startup logs once the candidates that now run these rules. No stored data changes.
+
 ### Added
 - OAuth tokens are checked on save (ROUT-935): spaces at the ends of an `anthropic-oauth` or `openai-oauth` token are removed; a space or line break inside is refused with `400` `oauth_token_whitespace` (API connections and models, CLI, dashboard) instead of being saved and failing later. The dashboard shows the message under the token field and blocks Save. A 401 of an OAuth connection now says the token is invalid or expired and names the connection.
 - Routing policy `decision`, mode `intents` (ROUT-895): the decision model picks the intent of the request (intents with the same shape as `semantic-intent`) and the candidates outside its models are excluded; the choice among the rest stays with the other policies. Abstains with `uncertain`, `no_intent`, `no_candidate`, `unavailable` or `skipped`, never excludes every candidate (a yielding exclude that would is ignored, traced as `router:excludes-ignored`). API: intents are checked on write (`400` with the path of each field, models of the router); CLI: `policy enable … --config`, the intents in `policy list` and `router show`; dashboard: the mode name in every language.

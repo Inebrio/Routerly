@@ -14,16 +14,13 @@
  */
 import type { Processor } from '../../core/index.js'
 import type { ProxyContext } from '../reverse-proxy/context.js'
-import { mergePolicies } from '../pii/piiScrubber.js'
+import { reversiblePiiActive } from '../pii/reversible.js'
 
 /** Snapshots that would carry the original values of a reversible PII policy (the client's own text). */
 const CARRIES_ORIGINALS = new Set(['content:received', 'content:postprocessed', 'content:returned'])
-const reversibleActive = (ctx: ProxyContext): boolean => {
-  const p = ctx.router?.pii?.policies
-  if (!p?.length) return false
-  const e = mergePolicies(p, 'input', 'reversible')
-  return !!(e.entities?.length || e.customPatterns?.length)
-}
+/** Reversible on this router, a map of the request already exists, or an orchestrator's candidate masks reversibly (ROUT-943). */
+const reversibleActive = (ctx: ProxyContext): boolean =>
+  reversiblePiiActive(ctx.router) || ctx.piiMap !== undefined || ctx.withholdOriginals === true
 
 const clone = <T>(v: T): T => (v === undefined ? v : structuredClone(v))
 

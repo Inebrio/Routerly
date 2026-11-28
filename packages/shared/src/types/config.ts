@@ -2199,6 +2199,11 @@ export interface TraceEntry {
    * `details` carries metadata and is always safe to keep, this is not.
    */
   content?: Record<string, unknown>;
+  /**
+   * Set on entries an orchestrator's candidate router published while it was processed or served
+   * (ROUT-943). Absent = the router that was called (the orchestrator itself, or a plain router).
+   */
+  router?: { id: string; name: string };
 }
 
 // ─── Usage & Cost types ───────────────────────────────────────────────────────

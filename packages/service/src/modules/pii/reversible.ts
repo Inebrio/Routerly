@@ -1,4 +1,5 @@
-import { scrubPii, type EffectivePii } from './piiScrubber.js';
+import type { RouterConfig } from '@routerly/shared';
+import { mergePolicies, scrubPii, type EffectivePii } from './piiScrubber.js';
 
 /**
  * Reversible PII masking (ROUT-565). The request is masked with numbered
@@ -241,3 +242,11 @@ export async function* wrapWithStreamingRestorer(iter: AsyncIterable<any>, map: 
 /** Said when a lane cannot restore: it fails closed rather than send the value in clear or leave placeholders in the answer. */
 export const REVERSIBLE_UNSUPPORTED_MESSAGE =
   'Reversible PII masking is not supported on this route (verbatim pass-through): the request was not forwarded. Use a redact policy or a non-pass-through route.';
+
+/** Whether the router masks its request reversibly: an input policy in reversible mode that has something to look for. */
+export function reversiblePiiActive(router: RouterConfig | undefined): boolean {
+  const policies = router?.pii?.policies;
+  if (!policies?.length) return false;
+  const effective = mergePolicies(policies, 'input', 'reversible');
+  return !!(effective.entities?.length || effective.customPatterns?.length);
+}

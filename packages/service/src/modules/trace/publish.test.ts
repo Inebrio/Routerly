@@ -84,3 +84,16 @@ describe('publishTrace', () => {
     expect(seen[1]!.entry.content).toEqual({ responseText: 'secret answer' })
   })
 })
+
+describe('publishTrace withholdOriginals (ROUT-943)', () => {
+  it('drops the content of untagged entries when an orchestrator withholds originals, keeps a candidate-tagged one', () => {
+    const events = new EventBus()
+    const seen: TraceEvent[] = []
+    events.subscribe('trace/**', (_topic, payload) => { seen.push(payload as TraceEvent) })
+    const origin = { traceId: 't', captureContent: true, withholdOriginals: true }
+    publishTrace(events, origin, { panel: 'request', message: 'content:received', details: {}, content: { messages: ['orig'] } })
+    publishTrace(events, origin, { panel: 'request', message: 'content:to-provider', details: {}, content: { messages: ['masked'] }, router: { id: 'A', name: 'A' } })
+    expect(seen[0]!.entry.content).toBeUndefined()
+    expect(seen[1]!.entry.content).toEqual({ messages: ['masked'] })
+  })
+})

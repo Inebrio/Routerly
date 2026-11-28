@@ -20,6 +20,7 @@ import { migrateRolePermissions } from './modules/config/migrate-role-permission
 import { runOnce } from './modules/config/run-once.js';
 import { migrateOptimizersEnabled } from './modules/routing/profiles/migrate-optimizers-enabled.js';
 import { migrateSecurityEnabled } from './modules/routing/profiles/migrate-security-enabled.js';
+import { candidatesNowProcessed } from './modules/routing/profiles/candidate-processing-notice.js';
 import { migrateCompactorEnabled } from './modules/config/migrate-compactor-enabled.js';
 import { migrateRouterStorage, migrateUsageToNdjson, reenableModules } from './modules/config/migrate.js';
 import { secureUsageFile } from './modules/config/usageNdjson.js';
@@ -258,6 +259,12 @@ export async function startServer() {
     const { changed, inlineOnly } = await migrateSecurityEnabled();
     if (changed > 0) console.log(`[startup] security: ${changed} router(s) with guardrails or PII running today switched on (routers.json backed up)`);
     if (inlineOnly.length > 0) console.log(`[startup] security: router(s) without a security profile, inline guardrails/PII no longer applied on passthrough and orchestrator candidates: ${inlineOnly.join(', ')}`);
+  });
+
+  // ROUT-943: candidates of an orchestrator now get guardrails, PII and optimizers. Listed once, at the upgrade; nothing is switched on.
+  await runOnce('candidate-processing-rout-927', async () => {
+    const names = await candidatesNowProcessed();
+    if (names.length > 0) console.log(`[startup] orchestrator candidates: request guardrails, PII and optimizers now also apply when reached through an orchestrator: ${names.join(', ')}`);
   });
 
   // ROUT-926: the compactor flag, same rules as the switches above: a saved block keeps running as enabled.
