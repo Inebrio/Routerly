@@ -80,9 +80,8 @@ export const llmlingua2Optimizer: Optimizer = {
   },
 
   explain(ctx) {
-    if (!model.isRuntimeInstalled()) {
-      return 'Optional dependency @huggingface/transformers is not installed on the service host.'
-    }
+    const problem = model.runtimeProblem()
+    if (problem) return model.describeRuntimeFailure(problem)
     const checkpoint = model.checkpointFor(modelKeyOf(ctx))
     if (!model.isModelAvailable(modelKeyOf(ctx))) {
       return `Checkpoint ${checkpoint.label} is not downloaded yet. Install it from the optimizer tab or with \`routerly optimizers model --install ${checkpoint.key}\`.`
@@ -158,8 +157,8 @@ export const llmlingua2Optimizer: Optimizer = {
 export const llmlingua2Module: RouterlyModule = defineModule({
   manifest: {
     id: 'optimizer-llmlingua2',
-    version: '0.6.0',
-    dependsOn: { 'optimizer-core': '^0.6.0' },
+    version: '0.6.1',
+    dependsOn: { 'optimizer-core': '^0.6.1' },
   },
   register({ container }) {
     container.resolve(OPTIMIZER_REGISTRY).register(llmlingua2Optimizer)

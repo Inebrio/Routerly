@@ -13,6 +13,7 @@ vi.mock('../AuthContext', () => ({
 vi.mock('../api', () => ({
   getRouters: vi.fn(),
   deleteRouter: vi.fn(),
+  getProfiles: vi.fn(),
 }));
 
 vi.mock('../components/ConfirmDialog', () => ({
@@ -32,9 +33,10 @@ vi.mock('react-router-dom', async (importActual) => {
 });
 
 import { RoutersPage } from './RoutersPage';
-import { getRouters, deleteRouter } from '../api';
+import { getRouters, deleteRouter, getProfiles } from '../api';
 
 const mockGetRouters  = vi.mocked(getRouters as () => Promise<unknown>);
+const mockGetProfiles = vi.mocked(getProfiles as () => Promise<unknown>);
 const mockDeleteRouter = vi.mocked(deleteRouter as (...a: unknown[]) => Promise<unknown>);
 
 function makeRouter(overrides: Record<string, unknown> = {}) {
@@ -60,6 +62,7 @@ beforeEach(() => {
   mockCan = true;
   mockGetRouters.mockResolvedValue([]);
   mockDeleteRouter.mockResolvedValue(undefined);
+  mockGetProfiles.mockResolvedValue([]);
 });
 
 afterEach(() => { vi.clearAllMocks(); navigateFn.mockReset(); });
@@ -98,6 +101,23 @@ describe('RoutersPage — loaded state', () => {
     await waitFor(() => expect(screen.queryByText('Alpha')).not.toBeNull());
   });
 
+  it('keeps the actions in a real table cell so the row line runs to the end', async () => {
+    mockGetRouters.mockResolvedValue([makeRouter({ id: 'p1', name: 'Alpha' })]);
+    renderPage();
+    await waitFor(() => expect(screen.queryByText('Alpha')).not.toBeNull());
+    const cell = document.querySelector('td.cell-actions') as HTMLElement;
+    expect(cell).not.toBeNull();
+    expect(cell.style.display).toBe('');
+  });
+
+  it('counts the routers of each kind on its tab, zero included (same badge as Profiles)', async () => {
+    mockGetRouters.mockResolvedValue([makeRouter({ id: 'p1', name: 'A' }), makeRouter({ id: 'p2', name: 'B', kind: 'router' }), makeRouter({ id: 'p3', name: 'C', kind: 'orchestrator' })]);
+    renderPage();
+    await waitFor(() => expect(screen.queryByText('A')).not.toBeNull());
+    const tabs = screen.getAllByRole('tab').filter(el => el.querySelector('.tab-badge'));
+    expect(tabs.map(el => el.querySelector('.tab-badge')!.textContent)).toEqual(['2', '1', '0']);
+  });
+
   it('shows singular "1 router" in toolbar', async () => {
     mockGetRouters.mockResolvedValue([makeRouter()]);
     renderPage();
@@ -134,43 +154,56 @@ describe('RoutersPage — loaded state', () => {
     await waitFor(() => expect(screen.queryByText('openai/gpt-4o, anthropic/claude-3')).not.toBeNull());
   });
 
-  it('renders enabled policy badges', async () => {
+  const eff = (policies: unknown[], extra: Record<string, unknown> = {}) => ({ routingProfile: null, optimizerProfile: null, policies, policiesSource: 'router', rankingAlgorithm: 'default', ...extra });
+
+  it('renders the effective policies with translated names, disabled ones marked in words', async () => {
     mockGetRouters.mockResolvedValue([makeRouter({
-      policies: [{ type: 'budget', enabled: true }, { type: 'ratelimit', enabled: false }],
+      effectiveRouting: eff([{ type: 'cheapest', enabled: true }, { type: 'health', enabled: false }]),
     })]);
     renderPage();
-    await waitFor(() => expect(screen.queryByText('budget')).not.toBeNull());
-    expect(screen.queryByText('ratelimit')).toBeNull();
+    expect(await screen.findByText('Cheapest policy')).toBeInTheDocument();
+    expect(screen.getByText(/Health policy · Disabled/)).toBeInTheDocument();
+  });
+
+  it('shows the policies of the bound routing profile and its name, with no profile request (ROUT-685)', async () => {
+    mockGetRouters.mockResolvedValue([makeRouter({
+      routingProfileId: 'prof',
+      effectiveRouting: eff([{ type: 'cheapest', enabled: true }], { routingProfile: { id: 'prof', label: 'Coding personal', version: 4, builtin: false }, policiesSource: 'profile' }),
+    })]);
+    renderPage();
+    expect(await screen.findByText('Cheapest policy')).toBeInTheDocument();
+    expect(screen.getByText(/Coding personal/)).toBeInTheDocument();
+    expect(mockGetProfiles).not.toHaveBeenCalled();
   });
 
   it('shows dash when no enabled policies', async () => {
-    mockGetRouters.mockResolvedValue([makeRouter({ policies: [{ type: 'ratelimit', enabled: false }] })]);
+    mockGetRouters.mockResolvedValue([makeRouter({ effectiveRouting: eff([]) })]);
     renderPage();
-    await waitFor(() => expect(screen.queryByText('—')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('No policies')).not.toBeNull());
   });
 });
 
 // ── Navigation ────────────────────────────────────────────────────────────────
 
 describe('RoutersPage — navigation', () => {
-  it('"New Router" button on the default (Router) tab navigates to the dedicated router form', async () => {
+  it('"New router" button on the default (Router) tab navigates to the dedicated router form', async () => {
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: /New Router/ }));
-    await userEvent.click(screen.getByRole('button', { name: /New Router/ }));
+    await waitFor(() => screen.getByRole('button', { name: /New router/ }));
+    await userEvent.click(screen.getByRole('button', { name: /New router/ }));
     expect(navigateFn).toHaveBeenCalledWith('/dashboard/routers/new/router');
   });
 
-  it('"New Orchestrator" button on the Orchestrator tab navigates to the dedicated orchestrator form', async () => {
+  it('"New orchestrator" button on the Orchestrator tab navigates to the dedicated orchestrator form', async () => {
     renderPage('/dashboard/routers?tab=orchestrator');
-    await waitFor(() => screen.getByRole('button', { name: /New Orchestrator/ }));
-    await userEvent.click(screen.getByRole('button', { name: /New Orchestrator/ }));
+    await waitFor(() => screen.getByRole('button', { name: /New orchestrator/ }));
+    await userEvent.click(screen.getByRole('button', { name: /New orchestrator/ }));
     expect(navigateFn).toHaveBeenCalledWith('/dashboard/routers/new/orchestrator');
   });
 
-  it('"New Passthrough" button on the Passthrough tab navigates to the dedicated passthrough form', async () => {
+  it('"New passthrough" button on the Passthrough tab navigates to the dedicated passthrough form', async () => {
     renderPage('/dashboard/routers?tab=passthrough');
-    await waitFor(() => screen.getByRole('button', { name: /New Passthrough/ }));
-    await userEvent.click(screen.getByRole('button', { name: /New Passthrough/ }));
+    await waitFor(() => screen.getByRole('button', { name: /New passthrough/ }));
+    await userEvent.click(screen.getByRole('button', { name: /New passthrough/ }));
     expect(navigateFn).toHaveBeenCalledWith('/dashboard/routers/new/passthrough');
   });
 
@@ -256,7 +289,7 @@ describe('RoutersPage — permissions', () => {
     mockGetRouters.mockResolvedValue([makeRouter()]);
     renderPage('/dashboard/routers?tab=router');
     await waitFor(() => screen.getByText('My Router'));
-    expect(screen.queryByRole('button', { name: /New Router/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /New router/i })).toBeNull();
     expect(screen.queryByTitle('Delete router')).toBeNull();
     expect(screen.getByTitle('Edit router')).toBeTruthy();
   });

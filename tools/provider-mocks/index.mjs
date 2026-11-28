@@ -3,13 +3,18 @@
  * Official provider mocks for UAT and automated tests (ROUT-401).
  *
  * One HTTP server, path-routed, imitating the upstream endpoints Routerly's adapters call:
- *   claude.ai (anthropic-web), chatgpt.com (openai-web), Azure OpenAI, AWS Bedrock Converse, Vertex AI (OpenAI-compatible).
- * Point a connection at it with `--endpoint http://127.0.0.1:4010` and a credential starting with `mock-`.
+ *   claude.ai (anthropic-web), chatgpt.com (openai-web), Azure OpenAI, AWS Bedrock Converse, Vertex AI (OpenAI-compatible),
+ *   Ollama Cloud (`/v1/chat/completions`, `/api/embed`, ROUT-649).
+ * Point a connection at it with `--endpoint http://127.0.0.1:4010` and a credential starting with `mock-`
+ * (Ollama Cloud: `--endpoint http://127.0.0.1:4010/v1`, the endpoint its default ends with).
  *
  * The behaviour is picked by the credential, so each connection selects its own mode:
  *   mock-*        success          mock-429  rate limit (Retry-After: 30)
  *   mock-403      forbidden (Cloudflare challenge page for chatgpt.com)   mock-401  unauthorized
  *   mock-500      server error     mock-cut  stream interrupted after the first chunk
+ *   mock-refuse   content-policy refusal as a 400 error (Azure/Vertex shape, code content_filter)
+ *   mock-refusal  refusal as a 200 answer: finish_reason content_filter, no content (stream and non-stream)
+ *   mock-refusal-late  stream only: one content chunk, then finish_reason content_filter
  * Any credential not starting with `mock-` gets 401, so a real key can never be mistaken for a pass.
  *
  * Limits: replies are canned; real credentials, sessions and anti-bot defences are NOT validated.
@@ -28,7 +33,7 @@ const CLOUDFLARE_HTML =
 
 const mode = (cred) => {
   if (!cred.startsWith('mock-')) return 'unauthorized';
-  for (const m of ['429', '403', '401', '500', 'cut']) if (cred.includes(`mock-${m}`)) return m;
+  for (const m of ['429', '403', '401', '500', 'cut', 'refusal-late', 'refusal', 'refuse']) if (cred.includes(`mock-${m}`)) return m;
   return 'ok';
 };
 
@@ -96,6 +101,13 @@ function eventFrame(eventType, payload) {
 
 function openAIChat(res, body, m, model) {
   const id = `chatcmpl-${randomUUID()}`, created = Math.floor(Date.now() / 1000);
+  if (m === 'refusal' && !body?.stream) {
+    return json(res, 200, {
+      id, object: 'chat.completion', created, model,
+      choices: [{ index: 0, message: { role: 'assistant', content: null }, finish_reason: 'content_filter' }],
+      usage: { prompt_tokens: 7, completion_tokens: 0, total_tokens: 7 },
+    });
+  }
   if (!body?.stream) {
     return json(res, 200, {
       id, object: 'chat.completion', created, model,
@@ -108,7 +120,16 @@ function openAIChat(res, body, m, model) {
     id, object: 'chat.completion.chunk', created, model,
     choices: [{ index: 0, delta, finish_reason: finish }],
   })}\n\n`;
+  if (m === 'refusal') {
+    res.write(chunk({ role: 'assistant' }, null));
+    res.write(chunk({}, 'content_filter'));
+    return res.end('data: [DONE]\n\n');
+  }
   res.write(chunk({ role: 'assistant', content: REPLY[0] }, null));
+  if (m === 'refusal-late') {
+    res.write(chunk({}, 'content_filter'));
+    return res.end('data: [DONE]\n\n');
+  }
   if (m === 'cut') return cut(res);
   for (const t of REPLY.slice(1)) res.write(chunk({ content: t }, null));
   res.write(chunk({}, 'stop'));
@@ -121,11 +142,13 @@ function openAIError(res, m) {
     '403': [403, 'permission_denied', 'Forbidden (provider-mock).', {}],
     '401': [401, 'invalid_api_key', 'Incorrect API key provided (provider-mock).', {}],
     '500': [500, 'server_error', 'The server had an error (provider-mock).', {}],
+    refuse: [400, 'content_filter', 'The response was filtered due to the prompt triggering the content management policy (provider-mock).', {}],
     unauthorized: [401, 'invalid_api_key', 'Incorrect API key provided: not a provider-mock credential.', {}],
   }[m];
   json(res, map[0], { error: { message: map[2], type: map[1], code: map[1] } }, map[3]);
 }
 
+const OPENAI_BODY_MODES = new Set(['ok', 'cut', 'refusal', 'refusal-late'])
 const bearer = (req) => (req.headers.authorization ?? '').replace(/^Bearer\s+/i, '');
 
 function claudeWeb(req, res, url, body) {
@@ -184,9 +207,33 @@ function azure(req, res, url, body) {
   const dep = /^\/openai\/deployments\/([^/]+)\/chat\/completions$/.exec(url.pathname);
   if (req.method !== 'POST' || !dep) return json(res, 404, { error: { code: 'DeploymentNotFound', message: 'Not found (provider-mock)' } });
   if (!url.searchParams.get('api-version')) return json(res, 400, { error: { code: 'BadRequest', message: 'Missing required query parameter api-version' } });
-  const m = mode(req.headers['api-key'] ?? '');
-  if (m !== 'ok' && m !== 'cut') return openAIError(res, m);
+  const cred = req.headers['api-key'] ?? '';
+  const m = mode(cred);
+  if (!OPENAI_BODY_MODES.has(m)) return openAIError(res, m);
+  // `mock-quota`: success with provider quota headers (25 of 100 requests left, window resets in 1h)
+  if (String(cred).includes('mock-quota')) {
+    res.setHeader('x-ratelimit-limit-requests', '100');
+    res.setHeader('x-ratelimit-remaining-requests', '25');
+    res.setHeader('x-ratelimit-reset-requests', '1h');
+  }
   openAIChat(res, body, m, dep[1]);
+}
+
+// Ollama Cloud (ROUT-649): OpenAI-compatible chat under /v1, Ollama's native embeddings under /api/embed.
+// The adapter sends the connection key as Bearer; without it (or with a non-mock key) the answer is 401.
+function ollamaCloud(req, res, url, body) {
+  const m = mode(bearer(req));
+  if (req.method === 'POST' && url.pathname === '/v1/chat/completions') {
+    if (!OPENAI_BODY_MODES.has(m)) return openAIError(res, m);
+    return openAIChat(res, body, m, body?.model ?? 'gpt-oss:120b');
+  }
+  if (req.method === 'POST' && url.pathname === '/api/embed') {
+    const status = { '401': 401, unauthorized: 401, '429': 429, '500': 500 }[m] ?? 200;
+    if (status !== 200) return json(res, status, { error: `provider-mock ${status}` });
+    const inputs = Array.isArray(body?.input) ? body.input : [body?.input];
+    return json(res, 200, { model: body?.model, embeddings: inputs.map(() => [0.1, 0.2, 0.3]) });
+  }
+  json(res, 404, { error: 'not found (provider-mock)' });
 }
 
 function vertex(req, res, url, body) {
@@ -194,7 +241,7 @@ function vertex(req, res, url, body) {
     return json(res, 404, { error: { code: 404, message: 'Not found (provider-mock)', status: 'NOT_FOUND' } });
   }
   const m = mode(bearer(req));
-  if (m !== 'ok' && m !== 'cut') return openAIError(res, m);
+  if (!OPENAI_BODY_MODES.has(m)) return openAIError(res, m);
   openAIChat(res, body, m, body?.model ?? 'google/gemini-mock');
 }
 
@@ -253,6 +300,7 @@ export async function startMocks({ port = 0, host = '127.0.0.1' } = {}) {
       if (p.startsWith('/openai/deployments/')) return azure(req, res, url, body);
       if (p.startsWith('/model/')) return bedrock(req, res, url, body);
       if (p.startsWith('/v1beta1/projects/')) return vertex(req, res, url, body);
+      if (p === '/v1/chat/completions' || p === '/api/embed') return ollamaCloud(req, res, url, body);
       json(res, 404, { error: 'unknown provider-mock route' });
     } catch (e) {
       json(res, 500, { error: String(e) });
@@ -278,6 +326,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     '  claude.ai   anthropic-web  --endpoint <url>  --api-key mock-ok\n' +
     '  chatgpt.com openai-web     --endpoint <url>  --api-key mock-ok\n' +
     '  azure / bedrock / vertex   --endpoint <url>  (azure api-key, aws access key id, vertex api key = mock-ok)\n' +
-    '  modes: mock-429 mock-403 mock-401 mock-500 mock-cut\n');
+    '  ollama-cloud               --endpoint <url>/v1  --api-key mock-ok\n' +
+    '  modes: mock-429 mock-403 mock-401 mock-500 mock-cut mock-refuse mock-refusal mock-refusal-late\n');
   process.on('SIGINT', () => mocks.close().then(() => process.exit(0)));
 }

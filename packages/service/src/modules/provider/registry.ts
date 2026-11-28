@@ -1,6 +1,9 @@
 import type { ModelConfig } from '@routerly/shared';
 import { AlterableRegistry } from '../../core/hooks/registry.js';
 import type { ProviderAdapter } from './types.js';
+import { normalizeForModel } from './compat/normalize.js';
+import { getCompatProfile } from './descriptor.js';
+import { captureResponse, captureStream } from './compat/reasoning-replay.js';
 import { OpenAIAdapter } from './openai.js';
 import { AnthropicAdapter } from './anthropic.js';
 import { AnthropicOAuthAdapter } from './anthropic-oauth.js';
@@ -37,12 +40,40 @@ providerRegistry.contribute({ id: 'ollama-cloud', value: ollamaAdapter });
 providerRegistry.contribute({ id: 'custom', value: new CustomAdapter() });
 // OpenAI-compatible hosted providers: default endpoints live in resolve.ts
 const compatAdapter = new CustomAdapter();
-for (const id of ['deepseek', 'groq', 'together', 'perplexity', 'xai', 'mistral', 'cohere', 'fireworks', 'cerebras']) {
+for (const id of ['deepseek', 'groq', 'together', 'perplexity', 'xai', 'mistral', 'cohere', 'fireworks', 'cerebras', 'zerogpu', 'deepinfra', 'omniroute']) {
   providerRegistry.contribute({ id, value: compatAdapter });
 }
 providerRegistry.contribute({ id: 'azure-openai', value: new AzureOpenAIAdapter() });
 providerRegistry.contribute({ id: 'bedrock', value: new BedrockAdapter() });
 providerRegistry.contribute({ id: 'vertex', value: new VertexAdapter() });
+
+const normalized = new WeakMap<ProviderAdapter, ProviderAdapter>();
+
+/**
+ * Wraps an adapter so every request goes through the provider's compat profile
+ * (ROUT-713) before the adapter sees it: one seam for all lanes, the connection test
+ * and the conformance runner.
+ */
+function withCompat(adapter: ProviderAdapter): ProviderAdapter {
+  let wrapped = normalized.get(adapter);
+  if (!wrapped) {
+    wrapped = Object.create(adapter, {
+      chatCompletion: { value: async (r: Parameters<ProviderAdapter['chatCompletion']>[0], m: ModelConfig, o?: Parameters<ProviderAdapter['chatCompletion']>[2]) => {
+        const res = await adapter.chatCompletion(normalizeForModel(r, m), m, o);
+        const field = getCompatProfile(m.provider, m.endpoint)?.reasoningPassback?.field;
+        if (field) captureResponse(res, field);
+        return res;
+      } },
+      streamCompletion: { value: (r: Parameters<ProviderAdapter['streamCompletion']>[0], m: ModelConfig, o?: Parameters<ProviderAdapter['streamCompletion']>[2]) => {
+        const stream = adapter.streamCompletion(normalizeForModel(r, m), m, o);
+        const field = getCompatProfile(m.provider, m.endpoint)?.reasoningPassback?.field;
+        return field ? captureStream(stream, field) : stream;
+      } },
+    }) as ProviderAdapter;
+    normalized.set(adapter, wrapped);
+  }
+  return wrapped;
+}
 
 /**
  * Returns the appropriate adapter for a given model config.
@@ -53,5 +84,5 @@ export function getProviderAdapter(model: ModelConfig): ProviderAdapter {
   if (!adapter) {
     throw new Error(`Unknown provider "${model.provider}" for model "${model.id}"`);
   }
-  return adapter;
+  return withCompat(adapter);
 }

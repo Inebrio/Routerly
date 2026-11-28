@@ -14,7 +14,7 @@ to save here.
 The dashboard cannot write files on your workstation. To apply a client's
 config file automatically, run the CLI on the machine where the client is
 installed: `routerly clients configure <id>`. See [CLI: `routerly
-clients`](../cli/commands.md#routerly-clients) for the full command
+clients`](../cli/commands.md) for the full command
 reference (`configure`, `undo`, `doctor`, `inspect`, `launch`).
 :::
 
@@ -46,7 +46,7 @@ the grid below:
 
 Nothing else changes on the client side: requests and responses cross
 Routerly as they are. The same four values are printed by [`routerly clients
-endpoints`](../cli/commands.md#routerly-clients-endpoints), which also lists
+endpoints`](../cli/commands.md), which also lists
 the addresses that reach this instance from other machines.
 
 Clients are split into two groups:
@@ -111,7 +111,7 @@ Then check the connection from the same machine:
 routerly clients doctor
 ```
 
-See [CLI: `routerly clients`](../cli/commands.md#routerly-clients) for the
+See [CLI: `routerly clients`](../cli/commands.md) for the
 command reference, and [Integrations: Connect a
-client](../integrations/overview.md#connect-a-client) for one manual guide
+client](../integrations/overview.md) for one manual guide
 per client.

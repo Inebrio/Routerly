@@ -49,8 +49,8 @@ describe('CLIENT_REGISTRY', () => {
     expect(anthropic).toEqual(['claude-code', 'claude-desktop', 'generic-anthropic']);
   });
 
-  it('claude-desktop is MCP only: it has no base URL override to configure', () => {
-    expect(meta('claude-desktop').modes).toEqual(['mcp']);
+  it('claude-desktop has both modes: Cowork 3P gateway and MCP', () => {
+    expect(meta('claude-desktop').modes).toEqual(['llm', 'mcp']);
   });
 
   it('ids are unique', () => {
@@ -161,10 +161,11 @@ describe('buildSnippet', () => {
     }
   });
 
-  it('claude-desktop: says plainly that chat traffic cannot be routed', () => {
+  it('claude-desktop: Cowork 3P steps with the gateway root (no /v1) and the router token', () => {
     const snippet = buildSnippet(meta('claude-desktop'), BASE_URL, TOKEN);
-    expect(snippet).toContain('no base URL override');
-    expect(snippet).not.toContain(TOKEN);
+    expect(snippet).toContain(`Gateway base URL: ${BASE_URL}\n`);
+    expect(snippet).not.toContain(`${BASE_URL}/v1`);
+    expect(snippet).toContain(TOKEN);
   });
 
   it('generic clients: the environment variables their own SDK reads', () => {

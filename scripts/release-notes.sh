@@ -4,9 +4,8 @@
 #
 # Renders the GitHub Release body from a conventional-commit history, for an
 # explicit commit range. Grouping and skip rules live in cliff.toml at the
-# repository root. This script never touches the per-package CHANGELOG.md
-# files — those are written by Changesets (release-version.yml); git-cliff
-# only ever writes the GitHub Release body.
+# repository root. This script never touches CHANGELOG.md (maintained by
+# hand); git-cliff only ever writes the GitHub Release body.
 #
 # Usage:
 #   scripts/release-notes.sh <from-ref> <to-ref> [--tag vX.Y.Z]

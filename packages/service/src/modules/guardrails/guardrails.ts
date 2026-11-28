@@ -7,13 +7,15 @@ import type {
   ModerationGuardConfig,
   RegexGuardConfig,
 } from '@routerly/shared';
-import type { RouterConfig, RouterToken } from '@routerly/shared';
+import type { RouterConfig, RouterToken, TraceEntry } from '@routerly/shared';
 import type { FastifyBaseLogger } from 'fastify';
 import { classifyIntent } from '../routing/intent/classifier.js';
-import { getEmbeddingProvider } from '../embeddings/dispatch.js';
+import { getEmbeddingProvider, embeddingTypeFor } from '../embeddings/dispatch.js';
 import { llmChat, checkBudget, BudgetExceededError } from '../reverse-proxy/execute.js';
+import { PrivacyIneligibleError } from '../routing/privacy.js';
 import type { LLMCallContext } from '../reverse-proxy/execute.js';
 import { listEffectiveModels } from '../provider/list-effective.js';
+import { judgeSampling } from '../provider/judge-sampling.js';
 import { trackUsage } from '../usage/tracker.js';
 
 /**
@@ -27,6 +29,10 @@ export interface GuardrailRouterCtx {
   routerId: string;
   router: RouterConfig;
   token?: RouterToken;
+  /** Set when the call was forwarded through an Orchestrator: its privacy requirements apply too. */
+  orchestratorId?: string;
+  /** Trace sink; only privacy refusals are forwarded to it (see makeGuardrailCtx). */
+  emit?: (entry: TraceEntry) => void;
 }
 
 /**
@@ -164,7 +170,10 @@ function makeGuardrailCtx(pctx: GuardrailRouterCtx, log?: FastifyBaseLogger): LL
     routerId: pctx.routerId,
     router: pctx.router,
     callType: 'guardrail',
+    ...(pctx.orchestratorId ? { orchestratorId: pctx.orchestratorId } : {}),
     ...(pctx.token ? { token: pctx.token } : {}),
+    // Judge and embedding calls stay out of the trace (they never had an emit); a privacy refusal is the exception.
+    ...(pctx.emit ? { emit: (entry: TraceEntry) => { if (entry.message === 'privacy:blocked') pctx.emit!(entry); } } : {}),
     // ponytail: log is optional in LLMCallContext; spread only when present
     ...(log ? { log } : {}),
   };
@@ -273,8 +282,15 @@ async function checkRule(
       anyFound = true;
       // Budget pre-gate the embedding call like the judge path (#77 BUG-4 parity):
       // an over-limit router must fail before we spend the embedding, same as topic/moderation.
-      await checkBudget(model, makeGuardrailCtx(pctx, log));
-      const embType = model.provider.startsWith('ollama') ? 'ollama' as const : 'openai' as const;
+      try {
+        await checkBudget(model, makeGuardrailCtx(pctx, log));
+      } catch (err) {
+        // A model that must not receive the text is skipped like a failed embedding: next fallback, then the rule is skipped.
+        if (!(err instanceof PrivacyIneligibleError)) throw err;
+        lastErr = err;
+        continue;
+      }
+      const embType = embeddingTypeFor(model.provider);
       try {
         // getEmbeddingProvider is used internally by classifyIntent; call here validates the config
         void getEmbeddingProvider(embType, model.endpoint, model.apiKey);
@@ -355,9 +371,7 @@ async function checkRule(
               },
               { role: 'user', content: userContent },
             ],
-            // reason + score reply; one short sentence plus a number fits comfortably in 300.
-            max_tokens: 300,
-            temperature: 0,
+            ...judgeSampling(model),
           },
           model,
           makeGuardrailCtx(pctx, log),
@@ -423,9 +437,7 @@ async function checkRule(
               { role: 'system', content: systemContent },
               { role: 'user', content: userContent },
             ],
-            // reason + score reply; one short sentence plus a number fits comfortably in 300.
-            max_tokens: 300,
-            temperature: 0,
+            ...judgeSampling(model),
           },
           model,
           makeGuardrailCtx(pctx, log),

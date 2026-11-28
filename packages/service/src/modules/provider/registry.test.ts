@@ -78,7 +78,7 @@ describe('getProviderAdapter', () => {
     }
   })
 
-  it.each(['fireworks', 'cerebras', 'ollama-cloud'])('has an adapter for catalog provider %s (ROUT-367)', (id) => {
+  it.each(['fireworks', 'cerebras', 'zerogpu', 'deepinfra', 'omniroute', 'ollama-cloud'])('has an adapter for catalog provider %s (ROUT-367)', (id) => {
     expect(() => getProviderAdapter(makeModel(id))).not.toThrow()
   })
 

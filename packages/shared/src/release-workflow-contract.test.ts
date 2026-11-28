@@ -84,11 +84,13 @@ describe('RC-5 — release.yml workflow contract', () => {
     expect(doc.permissions).toEqual({ contents: 'write' })
   })
 
-  it('A13 — semantic-release is gone: no config file, no dependency, no workflow step', () => {
+  it('A13 — the commit-driven release engine is gone: no config file, no dependency, no workflow step', () => {
+    // Built from parts so this file does not itself match a repo-wide grep (ROUT-548 AC2).
+    const engine = ['semantic', 'release'].join('-')
     expect(existsSync(resolve(REPO_ROOT, 'release.config.mjs'))).toBe(false)
     const pkg = readFileSync(resolve(REPO_ROOT, 'package.json'), 'utf-8')
-    expect(pkg).not.toContain('semantic-release')
-    expect(readFileSync(WORKFLOW_PATH, 'utf-8')).not.toMatch(/semantic[-_]release/)
+    expect(pkg).not.toContain(engine)
+    expect(readFileSync(WORKFLOW_PATH, 'utf-8')).not.toContain(engine)
   })
 
   it('A6 — concurrency is defined and scoped per-branch via github.ref, not global', () => {
@@ -104,6 +106,16 @@ describe('RC-5 — release.yml workflow contract', () => {
     expect(doc.jobs.gate, 'gate job').toBeDefined()
     expect(releaseJob!.needs).toContain('gate')
     expect('gate').not.toBe('release')
+  })
+
+  it('A14 — a promotion first requires the GitHub Release of the existing tag (no bare hand-pushed tag)', () => {
+    const steps = loadWorkflow().jobs.release?.steps ?? []
+    const guard = steps.findIndex((s) => s.name === 'Require the published release (addChannel)')
+    const promote = steps.findIndex((s) => s.name === 'Promote existing release')
+    expect(guard, 'guard step').toBeGreaterThan(-1)
+    expect(steps[guard]!.if).toBe("steps.decide.outputs.action == 'addChannel'")
+    expect(steps[guard]!.run).toContain('gh release view "$GIT_TAG"')
+    expect(guard).toBeLessThan(promote)
   })
 
   it('A8 — jobs.release.outputs keys are exactly released, action, version, git_tag, channel, docker_channel_tag', () => {

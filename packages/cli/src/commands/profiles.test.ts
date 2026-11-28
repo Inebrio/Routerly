@@ -120,7 +120,8 @@ describe('profiles list', () => {
     expect(out).toContain('routing');
     expect(out).toContain('optimizer');
     expect(out).toContain('security');
-    expect(out).toContain('1 active policies');
+    expect(out).toContain('1 active policies, selector argmax, fallback next-best');
+    expect(out).toContain('0 active policies, selector weighted-random');
     expect(out).toContain('2/3 steps enabled');
     expect(out).toContain('1 guardrail rules, 1 PII policies');
     expect(out).toContain('yes');
@@ -185,7 +186,7 @@ describe('profiles show', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
   });
 
-  it('shows the policies of a routing profile, without the engine knobs', async () => {
+  it('shows the selector and policies of a routing profile, without the fallback strategy', async () => {
     mockApi.mockResolvedValueOnce([builtinProfile, userProfile]);
     const lines: string[] = [];
     vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
@@ -195,8 +196,8 @@ describe('profiles show', () => {
     expect(out).toContain('routing');
     expect(out).toContain('health (enabled)');
     expect(out).toContain('cheapest (disabled)');
-    expect(out).not.toContain('argmax');
-    expect(out).not.toContain('next-best');
+    expect(out).toContain('selector:         argmax');
+    expect(out).toContain('fallback strategy: next-best');
   });
 
   it('shows the ranking algorithm of a routing profile, defaulting when unset', async () => {
@@ -226,7 +227,7 @@ describe('profiles show', () => {
     const out = lines.join('\n');
     expect(out).toContain('detectInjection');
     expect(out).toContain('regex on request, block+log (enabled)');
-    expect(out).toContain('EMAIL (both, enabled)');
+    expect(out).toContain('EMAIL (redact, both, enabled)');
   });
 
   it('renders empty sections for a profile with nothing configured', async () => {
@@ -333,6 +334,21 @@ describe('profiles create', () => {
     expect(mockApi).not.toHaveBeenCalled();
   });
 
+  it('sends --fallback-strategy for a routing profile and warns on abort', async () => {
+    mockApi.mockResolvedValueOnce({ ...userProfile, fallbackStrategy: 'abort' });
+    await makeCmd().parseAsync(['node', 'profiles', 'create', '--kind', 'routing', '--label', 'R', '--fallback-strategy', 'abort']);
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/profiles', { kind: 'routing', label: 'R', fallbackStrategy: 'abort' });
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('abort'));
+  });
+
+  it('rejects --fallback-strategy on a non-routing kind and unknown values', async () => {
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'profiles', 'create', '--kind', 'security', '--label', 'S', '--fallback-strategy', 'abort'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    await expect(makeCmd().parseAsync(['node', 'profiles', 'create', '--kind', 'routing', '--label', 'R', '--fallback-strategy', 'nope'])).rejects.toThrow();
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+
   it('rejects an unknown --ranking-algorithm without calling the API', async () => {
     await expect(makeCmd().parseAsync(['node', 'profiles', 'create', '--kind', 'routing', '--label', 'R', '--ranking-algorithm', 'jev'])).rejects.toThrow();
     expect(mockApi).not.toHaveBeenCalled();
@@ -360,6 +376,22 @@ describe('profiles update', () => {
     expect(lines.join('\n')).toContain('Updated routing profile "My Custom" (version 2)');
   });
 
+  it('PATCHes traceContent on and off (ROUT-439)', async () => {
+    mockApi.mockResolvedValue({ ...userProfile, version: 2 });
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    await makeCmd().parseAsync(['node', 'profiles', 'update', 'user-1', '--trace-content']);
+    expect(mockApi).toHaveBeenLastCalledWith('PATCH', '/api/profiles/user-1', { traceContent: true });
+    await makeCmd().parseAsync(['node', 'profiles', 'update', 'user-1', '--no-trace-content']);
+    expect(mockApi).toHaveBeenLastCalledWith('PATCH', '/api/profiles/user-1', { traceContent: false });
+  });
+
+  it('PATCHes the fallback strategy without a warning for non-abort values', async () => {
+    mockApi.mockResolvedValueOnce({ ...userProfile, version: 2, fallbackStrategy: 'retry-after-cooldown' });
+    await makeCmd().parseAsync(['node', 'profiles', 'update', 'user-1', '--fallback-strategy', 'retry-after-cooldown']);
+    expect(mockApi).toHaveBeenCalledWith('PATCH', '/api/profiles/user-1', { fallbackStrategy: 'retry-after-cooldown' });
+    expect(console.error).not.toHaveBeenCalled();
+  });
+
   it('sends label and algorithm together and prints parseable JSON with --json', async () => {
     const updated = { ...userProfile, version: 2, label: 'Renamed', rankingAlgorithm: 'default' };
     mockApi.mockResolvedValueOnce(updated);
@@ -374,7 +406,7 @@ describe('profiles update', () => {
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'profiles', 'update', 'user-1'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
-    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('provide --label, --ranking-algorithm, --call-config and/or --clear-call-config'));
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('provide --label, --ranking-algorithm, --selector, --fallback-strategy, --call-config, --clear-call-config, --privacy-requirements and/or --clear-privacy-requirements'));
     expect(mockApi).not.toHaveBeenCalled();
   });
 
@@ -500,19 +532,31 @@ describe('profiles set', () => {
     expect(mockApi).toHaveBeenNthCalledWith(2, 'PUT', '/api/routers/proj-1/profiles', { optimizer: 'optimizer-balanced' });
   });
 
-  it('clears one kind with --none', async () => {
+  it('--none sets profile mode with no profile', async () => {
     mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(baseRouter);
     const lines: string[] = [];
     vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
     await makeCmd().parseAsync(['node', 'profiles', 'set', 'my-api', 'security', '--none']);
     expect(mockApi).toHaveBeenNthCalledWith(2, 'PUT', '/api/routers/proj-1/profiles', { security: null });
-    expect(lines.join('\n')).toContain('security profile cleared');
+    expect(lines.join('\n')).toContain('security profile set to none');
   });
 
-  it('--none wins when both profileId and --none are given', async () => {
+  it('--custom goes back to the inline config', async () => {
     mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(baseRouter);
-    await makeCmd().parseAsync(['node', 'profiles', 'set', 'my-api', 'routing', 'auto', '--none']);
-    expect(mockApi).toHaveBeenNthCalledWith(2, 'PUT', '/api/routers/proj-1/profiles', { routing: null });
+    await makeCmd().parseAsync(['node', 'profiles', 'set', 'my-api', 'optimizer', '--custom']);
+    expect(mockApi).toHaveBeenNthCalledWith(2, 'PUT', '/api/routers/proj-1/profiles', { optimizer: { mode: 'custom' } });
+  });
+
+  it.each([
+    [['routing', 'auto', '--none'], 'exactly one'],
+    [['optimizer', '--none', '--custom'], 'exactly one'],
+    [['routing', '--none'], 'routing profile always applies'],
+  ])('rejects %j', async (args, msg) => {
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'profiles', 'set', 'my-api', ...args])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining(msg));
+    expect(mockApi).not.toHaveBeenCalled();
   });
 
   it('outputs valid JSON with --json', async () => {
@@ -536,7 +580,7 @@ describe('profiles set', () => {
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'profiles', 'set', 'my-api', 'routing'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
-    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('provide a profileId or --none'));
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('exactly one of a profileId'));
   });
 
   it('exits 1 when router not found', async () => {
@@ -563,6 +607,14 @@ describe('profiles get', () => {
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  it('shows none (profile mode, no profile) apart from custom and an id', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, optimizerProfileId: null, securityProfileId: 's1' }]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'profiles', 'get', 'my-api', '--json']);
+    expect(JSON.parse(lines.join('\n'))).toEqual({ routing: null, optimizer: 'none', security: 's1' });
   });
 
   it('prints one row per kind, custom when unbound', async () => {
@@ -694,6 +746,57 @@ describe('profiles call configuration', () => {
     const { ApiError } = await import('../api.js');
     mockApi.mockRejectedValueOnce(new ApiError(403, 'Forbidden'));
     await expect(run('update', 'user-1', '--clear-call-config')).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(err.join('\n')).toContain('Forbidden');
+  });
+});
+
+describe('profiles selector', () => {
+  let out: string[];
+  let err: string[];
+  let exitSpy: ReturnType<typeof vi.spyOn>;
+  const run = (...args: string[]) => makeCmd().parseAsync(['node', 'profiles', ...args]);
+
+  beforeEach(() => {
+    out = [];
+    err = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => { out.push(a.join(' ')); });
+    vi.spyOn(console, 'error').mockImplementation((...a) => { err.push(a.join(' ')); });
+    exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    vi.spyOn(process.stderr, 'write').mockImplementation((chunk: unknown) => { err.push(String(chunk)); return true; });
+  });
+  afterEach(() => { exitSpy.mockRestore(); vi.restoreAllMocks(); });
+
+  it('create --selector sends it in the body; --json stays parseable', async () => {
+    mockApi.mockResolvedValueOnce(userProfile);
+    await run('create', '--kind', 'routing', '--label', 'X', '--selector', 'weighted-random', '--json');
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/profiles', { kind: 'routing', label: 'X', selector: 'weighted-random' });
+    expect(JSON.parse(out.join('\n')).selector).toBe('weighted-random');
+  });
+
+  it('create --selector exits 1 for a non-routing kind, without calling the API', async () => {
+    await expect(run('create', '--kind', 'security', '--label', 'X', '--selector', 'argmax')).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(err.join('\n')).toContain('--selector only applies to routing profiles');
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+
+  it('update --selector PATCHes the profile', async () => {
+    mockApi.mockResolvedValueOnce(userProfile);
+    await run('update', 'user-1', '--selector', 'argmax');
+    expect(mockApi).toHaveBeenCalledWith('PATCH', '/api/profiles/user-1', { selector: 'argmax' });
+  });
+
+  it.each(['cheapest', 'lowest-latency', 'round-robin', 'bogus'])('rejects --selector %s listing the valid values, no HTTP call', async (value) => {
+    await expect(run('update', 'user-1', '--selector', value)).rejects.toThrow();
+    expect(err.join('')).toContain(`argument '${value}' is invalid. Allowed choices are argmax, weighted-random.`);
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+
+  it('update --selector exits 1 on 403 from the service', async () => {
+    const { ApiError } = await import('../api.js');
+    mockApi.mockRejectedValueOnce(new ApiError(403, 'Forbidden'));
+    await expect(run('update', 'user-1', '--selector', 'argmax')).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
     expect(err.join('\n')).toContain('Forbidden');
   });

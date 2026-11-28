@@ -9,7 +9,7 @@ Routerly can be installed with a one-line script on macOS, Linux, and Windows. D
 
 ---
 
-## One-line Installer (Recommended)
+## One-line installer (Recommended)
 
 ### macOS / Linux
 
@@ -113,7 +113,7 @@ This installs Routerly as a Windows Service and adds the CLI to your PATH.
 
 Two options are available: pull the pre-built image from Docker Hub (recommended), or build it yourself from source.
 
-### Option 1 — Pre-built image (Docker Hub)
+### Option 1 — Pre-built image (Docker hub)
 
 The official image is published on [Docker Hub](https://hub.docker.com/r/inebrio/routerly) for `linux/amd64` and `linux/arm64`.
 
@@ -124,7 +124,7 @@ Create a `docker-compose.yml`:
 ```yaml
 services:
   routerly:
-    image: inebrio/routerly:v0.5.3
+    image: inebrio/routerly:v0.6.1
     ports:
       - "3000:3000"
     volumes:
@@ -155,7 +155,7 @@ docker run -d \
   -v routerly_data:/data \
   -e ROUTERLY_HOME=/data \
   --restart unless-stopped \
-  inebrio/routerly:v0.5.3
+  inebrio/routerly:v0.6.1
 ```
 
 ### Option 2 — Build from source
@@ -190,7 +190,7 @@ docker compose up -d --build
 
 ---
 
-## Manual Installation (from source)
+## Manual installation (from source)
 
 Requirements: **Node.js ≥ 20**, **npm ≥ 10**
 
@@ -287,7 +287,7 @@ If you answer **No** to the data removal prompt, all accounts and history are ke
 
 ---
 
-## Auto-start Configuration
+## Auto-start configuration
 
 The installer can configure Routerly to start automatically on boot:
 
@@ -311,11 +311,15 @@ systemctl --user stop routerly
 # macOS (user scope)
 launchctl load ~/Library/LaunchAgents/ai.routerly.service.plist
 launchctl unload ~/Library/LaunchAgents/ai.routerly.service.plist
+
+# Windows (elevated prompt)
+sc.exe start routerly
+sc.exe stop routerly
 ```
 
 ---
 
-## Verifying the Installation
+## Verifying the installation
 
 ```bash
 routerly status

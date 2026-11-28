@@ -65,7 +65,8 @@ const authPlugin: FastifyPluginAsync = async (fastify) => {
   fastify.addHook('preHandler', async (request: FastifyRequest, reply) => {
     // Skip auth for non-LLM-proxy routes (health check, dashboard UI, dashboard API)
     const url = request.url;
-    const proto = () => protocolForUrl(url);
+    // /v1/models answers in Anthropic shape for Anthropic clients (anthropic-version header): so does its 401.
+    const proto = () => (url.split('?')[0]!.startsWith('/v1/models') && request.headers['anthropic-version'] !== undefined ? 'anthropic' : protocolForUrl(url));
     // /mcp is self-authenticating (see modules/mcp/http.ts): it resolves the
     // router token and enforces the mcp scope itself, so skip the proxy auth here.
     // /passthrough/* authenticates nothing of its own (RTR-03): the client's own

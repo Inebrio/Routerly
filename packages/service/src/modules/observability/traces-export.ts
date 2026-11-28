@@ -13,7 +13,7 @@
 import { createHash, createHmac } from 'node:crypto';
 import type { OtelIntegration, TraceEntry, WebhookIntegration } from '@routerly/shared';
 import { readConfig } from '../config/loader.js';
-import { toAttrs } from './otel.js';
+import { otlpSignalUrl, toAttrs } from './otel.js';
 import { SERVICE_VERSION } from '../telemetry/telemetry.js';
 import type { TraceCompletedEvent } from '../trace/publish.js';
 
@@ -149,7 +149,7 @@ export async function pushOtelTrace(integration: OtelIntegration, trace: TraceCo
     }],
   });
 
-  await fetch(`${integration.endpoint}/v1/traces`, {
+  await fetch(otlpSignalUrl(integration.endpoint, 'traces'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...integration.headers },
     body,

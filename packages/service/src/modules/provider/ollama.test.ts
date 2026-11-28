@@ -33,6 +33,14 @@ describe('OllamaAdapter api key (ROUT-649)', () => {
     expect(OpenAI.mock.calls[0]![0]).toMatchObject({ apiKey: 'k-cloud', baseURL: 'https://ollama.com/v1' })
   })
 
+  it('sends neither think nor the thinking fallback to ollama-cloud (ROUT-649)', async () => {
+    mockCreate.mockResolvedValue({ choices: [{ message: { role: 'assistant', content: '', thinking: 'x' }, finish_reason: 'stop' }], usage: {} })
+    const result = await adapter.chatCompletion({ model: 'auto', messages: [] },
+      { ...makeModel('gpt-oss:120b'), provider: 'ollama-cloud', endpoint: 'https://ollama.com/v1', apiKey: 'k-cloud' })
+    expect(mockCreate.mock.calls[0]![0].think).toBeUndefined()
+    expect(result.choices[0]!.message.content).toBe('')
+  })
+
   it('keeps the placeholder key for local ollama without a key', async () => {
     const OpenAI = (await import('openai')).default as unknown as ReturnType<typeof vi.fn>
     mockCreate.mockResolvedValue({ choices: [{ message: { content: 'ok' }, finish_reason: 'stop' }], usage: {} })

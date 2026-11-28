@@ -3,7 +3,7 @@ title: API Overview
 sidebar_position: 1
 ---
 
-# API Overview
+# API overview
 
 Routerly exposes two groups of HTTP endpoints:
 
@@ -16,7 +16,7 @@ Routerly exposes two groups of HTTP endpoints:
 
 ## Authentication
 
-### LLM Proxy (`/v1/*`)
+### LLM proxy (`/v1/*`)
 
 Pass your **router token** as a Bearer token:
 
@@ -54,7 +54,7 @@ JWTs expire after 24 hours. Re-authenticate to get a new token.
 
 ---
 
-## Error Format
+## Error format
 
 All errors return a JSON body:
 
@@ -74,12 +74,12 @@ Common error codes:
 | `403` | `forbidden` | Valid token but insufficient permissions |
 | `404` | `not_found` | Resource does not exist |
 | `409` | `conflict` | Duplicate resource (e.g. slug already taken) |
-| `503` | `budget_exceeded` | Request blocked by a budget limit |
-| `503` | `no_model_available` | All routing candidates filtered out |
+| `429` | `insufficient_quota` / `rate_limit_error` | Every model of the router is over a budget limit (OpenAI / Anthropic lane) |
+| `503` | `overloaded_error` (Anthropic lane) / `server_error` (OpenAI lane) | No model of the router is currently available: every candidate is excluded (circuit breaker, health, capability); the message is `No model of this router is currently available.` |
 
 ---
 
-## Request Tracing
+## Request tracing
 
 Proxied responses carry no Routerly headers: the trace lives on the management
 API, not on the LLM wire.
@@ -92,7 +92,7 @@ API, not on the LLM wire.
 
 ---
 
-## Health Check
+## Health check
 
 ```
 GET /health

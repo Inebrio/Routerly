@@ -40,8 +40,9 @@ export class OllamaAdapter implements ProviderAdapter {
     return {
       ...rest,
       ...(resolved != null ? { max_tokens: resolved } : {}),
-      // Disable built-in thinking unless explicitly enabled via model capability
-      ...(!thinkingEnabled ? { think: false } : {}),
+      // Disable built-in thinking unless explicitly enabled via model capability (local Ollama only: the cloud
+      // endpoint does not document `think`).
+      ...(!thinkingEnabled && model.provider === 'ollama' ? { think: false } : {}),
     };
   }
 
@@ -58,7 +59,7 @@ export class OllamaAdapter implements ProviderAdapter {
     // even when think:false is requested, leaving `message.content` empty.
     // Fall back to thinking content so callers always receive a non-empty response.
     const thinkingEnabled = model.capabilities?.thinking === true;
-    if (!thinkingEnabled) {
+    if (!thinkingEnabled && model.provider === 'ollama') {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
       const msg = response?.choices?.[0]?.message as any;
       if (msg && !msg.content && msg.thinking) {
@@ -82,7 +83,7 @@ export class OllamaAdapter implements ProviderAdapter {
     for await (const chunk of stream) {
       // Same fallback as chatCompletion: remap delta.thinking → delta.content when
       // think:false was requested but the model still emits thinking-only chunks.
-      if (!thinkingEnabled) {
+      if (!thinkingEnabled && model.provider === 'ollama') {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
         const delta = (chunk as any)?.choices?.[0]?.delta as any;
         if (delta?.thinking && !delta.content) {

@@ -5,7 +5,7 @@ sidebar_position: 3
 
 # Troubleshooting
 
-## Service Won't Start
+## Service won't start
 
 ### Port already in use
 
@@ -39,7 +39,7 @@ Fix the reported file by hand or restore from a backup.
 
 ---
 
-## Authentication Errors
+## Authentication errors
 
 ### 401 on the LLM proxy — "Invalid or missing Authorization header"
 
@@ -65,7 +65,7 @@ Dashboard sessions expire after 24 hours. The CLI persists credentials and promp
 
 ---
 
-## Model and Provider Errors
+## Model and provider errors
 
 ### Model unreachable / 502 from provider
 
@@ -91,11 +91,11 @@ Dashboard sessions expire after 24 hours. The CLI persists credentials and promp
 
 ---
 
-## Budget and Limit Errors
+## Budget and limit errors
 
-### 503 — "Budget exceeded"
+### 429 — "Usage limit exceeded"
 
-**Symptom:** Requests return HTTP 503 with `"Budget limit reached"`.
+**Symptom:** Requests return HTTP 429 with `"Usage limit exceeded for every model of this router."` (`insufficient_quota` on the OpenAI lane, `rate_limit_error` on the Anthropic lane).
 
 **Fixes:**
 1. Open the dashboard → **Routers → [Router] → Tokens** to see which budget was hit and when it resets.
@@ -104,11 +104,11 @@ Dashboard sessions expire after 24 hours. The CLI persists credentials and promp
 
 ---
 
-## Routing Issues
+## Routing issues
 
 ### All requests use the same model (ignoring policies)
 
-**Symptom:** The routing policy is set to `random` or `round-robin`, but the same model is always selected.
+**Symptom:** The routing profile uses the `weighted-random` selector or the `fairness` policy, but the same model is always selected.
 
 **Fix:** Check that more than one model is assigned to the router. A router with only one model always routes to that model regardless of policy.
 
@@ -120,7 +120,7 @@ Dashboard sessions expire after 24 hours. The CLI persists credentials and promp
 
 ---
 
-## Dashboard Issues
+## Dashboard issues
 
 ### Dashboard shows blank page after login
 
@@ -138,7 +138,7 @@ Dashboard sessions expire after 24 hours. The CLI persists credentials and promp
 
 ---
 
-## Getting More Information
+## Getting more information
 
 ### Enable debug logging
 

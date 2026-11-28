@@ -34,6 +34,7 @@ vi.mock('../store.js', () => ({
 vi.mock('node:readline', () => ({
   createInterface: vi.fn().mockReturnValue({
     question: mockRlAnswer,
+    once: vi.fn(),
     close: vi.fn(),
   }),
 }));
@@ -114,12 +115,35 @@ describe('routerly update check', () => {
     errSpy.mockRestore();
   });
 
+  it('no_channel: explains and exits 0, no error', async () => {
+    mockApi.mockResolvedValue({ ...upToDateInfo, status: 'no_channel', latestVersion: '', channel: 'custom' });
+    const lines: string[] = [];
+    const logSpy = vi.spyOn(console, 'log').mockImplementation((...a) => { lines.push(a.join(' ')); });
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await run('check');
+    expect(exitSpy).not.toHaveBeenCalled();
+    expect(errSpy).not.toHaveBeenCalled();
+    expect(lines.join('\n')).toContain('does not follow a release channel');
+    logSpy.mockRestore(); errSpy.mockRestore(); exitSpy.mockRestore();
+  });
+
   it('--json passes the status through', async () => {
     mockApi.mockResolvedValue({ ...upToDateInfo, status: 'disabled' });
     const { lines, spy } = captureConsole();
     await run('check', '--json');
     spy.mockRestore();
     expect(JSON.parse(lines.join('\n')).status).toBe('disabled');
+    expect(process.exitCode).toBe(1);
+    process.exitCode = undefined;
+  });
+
+  it('--json exits 0 when the check completed', async () => {
+    mockApi.mockResolvedValue(upToDateInfo);
+    const { spy } = captureConsole();
+    await run('check', '--json');
+    spy.mockRestore();
+    expect(process.exitCode).toBeUndefined();
   });
 
   it('prints update available message when newer version exists', async () => {

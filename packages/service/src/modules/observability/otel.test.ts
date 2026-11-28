@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const { mockFetch } = vi.hoisted(() => ({ mockFetch: vi.fn() }));
 vi.stubGlobal('fetch', mockFetch);
 
-import { pushOtel } from './otel.js';
+import { pushOtel, otlpSignalUrl } from './otel.js';
 
 const integration = {
   id: '1',
@@ -75,5 +75,20 @@ describe('pushOtel', () => {
     expect(metrics.some((m) => m.name === 'routerly_tokens_total')).toBe(true);
     expect(metrics.some((m) => m.name === 'routerly_cost_usd_total')).toBe(true);
     expect(metrics.some((m) => m.name === 'routerly_request_duration_p50_ms')).toBe(true);
+  });
+});
+
+describe('otlpSignalUrl', () => {
+  it.each([
+    ['http://c:4318', 'http://c:4318/v1/metrics'],
+    ['http://c:4318/', 'http://c:4318/v1/metrics'],
+    ['http://c:4318/v1/traces', 'http://c:4318/v1/metrics'],
+    ['http://c:4318/v1/metrics/', 'http://c:4318/v1/metrics'],
+    ['http://c/otlp', 'http://c/otlp/v1/metrics'],
+  ])('%s -> %s', (ep, out) => {
+    expect(otlpSignalUrl(ep, 'metrics')).toBe(out);
+  });
+  it('traces', () => {
+    expect(otlpSignalUrl('http://c:4318/v1/traces', 'traces')).toBe('http://c:4318/v1/traces');
   });
 });

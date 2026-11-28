@@ -335,4 +335,50 @@ describe('orchestrator forwarding (RTR-02 task 3)', () => {
     expect(mockLlmChat).toHaveBeenCalledTimes(1)
     expect((mockLlmChat.mock.calls[0]![1] as ModelConfig).id).toBe(survivorModel.id)
   })
+  // ROUT-924: the candidate's own security switch decides its lanes; the orchestrator's config does not.
+  const captureCandidatePii = (seen: unknown[]) => {
+    const reg = new ProcessorRegistry<ProxyContext>()
+    reg.contribute({
+      id: 'test:capture-candidate-pii', phase: 'routing.prepare',
+      run(ctx: ProxyContext) {
+        if (ctx.router.kind === 'orchestrator') return
+        seen.push(ctx.router.pii)
+        ctx.candidates = ctx.router.models.map((m) => ({ model: m.modelId, weight: 1 }))
+      },
+    })
+    reg.contribute(openaiUpstream)
+    reg.contribute(openaiAttempt)
+    setProxyPipeline(reg)
+  }
+  const piiPolicies = { policies: [{ target: 'request', entities: ['EMAIL'] }] } as never
+
+  it('ROUT-924: a candidate with the security switch off gets no PII config', async () => {
+    const seen: unknown[] = []
+    captureCandidatePii(seen)
+    const model = makeModel(`m-${randomUUID()}`)
+    await seedModels([model])
+    const router = { ...makeRouter(`r-${randomUUID()}`, [model.id]), securityEnabled: false, pii: piiPolicies }
+    const orchestrator = makeOrchestrator(`o-${randomUUID()}`, [{ routerId: router.id }])
+    await writeConfig('routers', [orchestrator, router])
+    mockLlmChat.mockResolvedValueOnce(makeResponse(model.id))
+
+    await openaiAttempt.run(buildCtx(orchestrator))
+
+    expect(seen).toEqual([undefined])
+  })
+
+  it('ROUT-924: a candidate with the security switch on keeps its PII config', async () => {
+    const seen: unknown[] = []
+    captureCandidatePii(seen)
+    const model = makeModel(`m-${randomUUID()}`)
+    await seedModels([model])
+    const router = { ...makeRouter(`r-${randomUUID()}`, [model.id]), securityEnabled: true, pii: piiPolicies }
+    const orchestrator = makeOrchestrator(`o-${randomUUID()}`, [{ routerId: router.id }])
+    await writeConfig('routers', [orchestrator, router])
+    mockLlmChat.mockResolvedValueOnce(makeResponse(model.id))
+
+    await openaiAttempt.run(buildCtx(orchestrator))
+
+    expect(seen).toEqual([piiPolicies])
+  })
 })

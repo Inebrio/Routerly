@@ -20,21 +20,23 @@
     "nav": {
       "overview": "Übersicht",
       "providers": "Anbieter",
+      "connections": "Verbindungen",
       "models": "Modelle",
       "profiles": "Profile",
       "routers": "Router",
       "experiments": "Experimente",
       "usage": "Nutzung",
-      "timeline": "Timeline",
       "playground": "Playground",
       "settings": "Einstellungen",
       "connectApp": "App verbinden",
       "help": "Hilfe",
-      "signOut": "Abmelden"
+      "signOut": "Abmelden",
+      "spendGroups": "Ausgabegruppen",
+      "mcp": "MCP-Gateway"
     },
     "banner": {
       "permissionWarning": "Einige Konfigurationsdateien haben permissive Zugriffsrechte ({{files}}). Start und Anfragen funktionieren weiterhin. Behebe dies in Einstellungen → Sicherheit oder im Dateisystem des Hosts, wenn es passt.",
-      "permissionBlocked": "Some data is temporarily unavailable. An administrator has been notified.",
+      "permissionBlocked": "Einige Daten sind vorübergehend nicht verfügbar. Ein Administrator wurde benachrichtigt.",
       "dismiss": "Ausblenden",
       "updateAvailable": "Routerly v{{latest}} ist verfügbar. Du nutzt v{{current}}.",
       "updateLink": "In den Einstellungen aktualisieren",
@@ -49,6 +51,7 @@
     }
   },
   "common": {
+    "readOnlyNotice": "Sie können dies ansehen, aber nicht ändern: Es erfordert die Berechtigung {{permission}}.",
     "time": {
       "secondsAgo": "vor {{count}} Sekunde",
       "secondsAgo_other": "vor {{count}} Sekunden",
@@ -128,14 +131,21 @@
         "period": "Zeitraum",
         "rolling": "Gleitend"
       },
+      "errors": {
+        "value": "Geben Sie eine Zahl größer als 0 ein oder entfernen Sie das Limit.",
+        "amount": "Geben Sie eine ganze Zahl größer als 0 ein."
+      },
       "fmt": {
         "requests": "{{value}} Anfragen",
         "inputTokens": "{{value}} Eingabe-Tokens",
         "outputTokens": "{{value}} Ausgabe-Tokens",
         "totalTokens": "{{value}} Gesamt-Tokens",
-        "everyRolling": "{{metric}} alle {{amount}} {{unit}}",
-        "perPeriod": "{{metric}} pro {{period}}"
-      }
+        "everyRolling": "{{metric}} alle {{window}}",
+        "perPeriod": "{{metric}}, {{period}}"
+      },
+      "used": "verwendet: {{used}}",
+      "reached": "Limit erreicht",
+      "resets": "Zurücksetzung {{date}}"
     },
     "savings": {
       "title": "Was das Routing gespart hat",
@@ -154,6 +164,11 @@
       "routed": "Geroutet: {{value}}",
       "saved": "Gespart: {{value}}",
       "usdThisPeriod": "USD in diesem Zeitraum",
+      "unpriced_one": "{{count}} call without a price not included",
+      "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "{{count}} Aufruf ohne Token-Angabe nicht enthalten",
+      "tokensUnknown_other": "{{count}} Aufrufe ohne Token-Angabe nicht enthalten",
+      "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} gespart ({{percent}}%) gegenüber immer {{model}}",
       "tokens": "Tokens",
       "in": "Ein: {{value}}",
@@ -161,17 +176,34 @@
       "tokenSubWithCache": "{{in}} ein · {{out}} aus · {{cached}} gecacht",
       "tokenSub": "{{in}} ein · {{out}} aus",
       "cutByOptimizers": "{{value}} durch Optimizer eingespart",
-      "fewerThanAlways": "{{value}} weniger als immer {{model}}, geschätzt"
+      "fewerThanAlways": "{{value}} weniger als immer {{model}}, geschätzt",
+      "cutByCompactor": "{{value}} durch den Kompaktor reduziert"
     },
     "optimizerSteps": {
       "downloaded": "Herunterladen",
       "thisStepRunsOn": "Dieser Schritt läuft auf",
-      "defaultCheckpoint": "Standard-Checkpoint"
+      "defaultCheckpoint": "Standard-Checkpoint",
+      "runtime": {
+        "notInstalled": "Die optionale @huggingface/transformers Abhängigkeit ist auf dem Service-Host nicht installiert. Dieser Schritt ist erst verfügbar, wenn sie installiert und der Service neu gestartet wurde.",
+        "loadFailed": "Die optionale Abhängigkeit ist installiert, aber ihre native Bibliothek kann auf dem Service-Host nicht geladen werden (zum Beispiel eine glibc-only Binärdatei in einem Alpine-Image). Dieser Schritt ist auf diesem Host nicht verfügbar."
+      },
+      "checkpointAria": "LLMLingua-2 Checkpoint",
+      "checkpointsNote": "Checkpoints auf dem Service-Host. Sie werden geteilt: Jeder Router, der einen auswählt, verwendet denselben Download.",
+      "defaultBadge": "Standard",
+      "download": "Herunterladen",
+      "downloadingLabel": "Lade {{label}} herunter",
+      "needsCheckpoint": "Laden Sie unten einen Checkpoint herunter, um diesen Schritt zu aktivieren",
+      "noneInstalled": "Keine Optimierer installiert.",
+      "notDownloaded": "{{label}} ist nicht heruntergeladen, daher wird dieser Schritt bei jeder Anfrage übersprungen. Laden Sie ihn herunter oder wählen Sie einen, der es ist.",
+      "progressOf": "{{loaded}} von {{total}} MB",
+      "retry": "Erneut versuchen",
+      "startFailed": "Download konnte nicht gestartet werden"
     },
     "routingPolicies": {
       "title": "Routing-Richtlinien",
       "subtitle": "Richtlinien bestimmen, wie Anfragen geroutet werden. Sie werden von oben nach unten ausgeführt.",
       "removePolicy": "Richtlinie entfernen",
+      "disabledBadge": "Deaktiviert",
       "removeIntent": "Intent entfernen",
       "removeExample": "Beispiel entfernen",
       "routingModels": "Routing-Modelle",
@@ -196,6 +228,7 @@
         "llm": "KI-Routing-Richtlinie",
         "rate-limit": "Ratenbegrenzungs-Richtlinie",
         "budget-remaining": "Restbudget-Richtlinie",
+        "window-pacing": "Fenster-Taktungsrichtlinie",
         "semantic-intent": "Semantische-Intent-Richtlinie",
         "health": "Health-Richtlinie",
         "context": "Kontext-Richtlinie",
@@ -203,7 +236,10 @@
         "performance": "Leistungs-Richtlinie",
         "fairness": "Fairness-Richtlinie",
         "cheapest": "Günstigste-Richtlinie",
-        "model-preference": "Modellpräferenz-Richtlinie"
+        "model-preference": "Modellpräferenz-Richtlinie",
+        "quota-first": "Quota-first-Richtlinie",
+        "decision": "Entscheidungsrichtlinie",
+        "quota-reserve": "Kontingent-Reserve-Richtlinie"
       },
       "descriptions": {
         "context": "Bewertet Modelle anhand des verfügbaren Kontextfensters. Weist Modellen, deren Kontextfenster kleiner als die geschätzte Anfragelänge ist, 0 zu, um Trunkierungsfehler zu vermeiden.",
@@ -215,10 +251,103 @@
         "rate-limit": "Bestraft Modelle mit hoher jüngster Aufruffrequenz, um das Risiko zu verringern, Anbieter-Ratenlimits (HTTP 429) zu erreichen. Unterstützt einen konfigurierbaren harten Schwellenwert, der die Bewertung auf 0 zwingt.",
         "fairness": "Verteilt den Traffic gleichmäßig, indem Modelle benachteiligt werden, die zuletzt mehr erfolgreiche Aufrufe erhalten haben. Wirkt als weiches Round-Robin, um zu verhindern, dass sich die Last auf ein einzelnes Modell konzentriert.",
         "budget-remaining": "Bewertet Modelle anhand des verbleibenden Budgetspielraums über alle konfigurierten Limits. Bevorzugt Modelle mit mehr Spielraum, bevor ihre Schwellenwerte erreicht werden, und verteilt den Verbrauch proaktiv.",
+        "window-pacing": "Steuert den Verbrauch von Anbieter-Kontingentfenstern (Sitzung, Tag, Woche, Monat): Bevorzugt Modelle, deren Fenster unter der erwarteten Taktung liegt, besonders nahe am Zurücksetzen, und vermeidet solche, die vorauslaufen. Verwendet die echte Anbieter-Kontingent bei Verfügbarkeit; ohne Daten ist der Wert neutral.",
         "semantic-intent": "Klassifiziert die Anfrage nach semantischem Intent mittels Embeddings und beschränkt den Kandidatenpool dann auf die diesem Intent zugeordneten Modelle. Sichere Treffer filtern den Pool hart; mehrdeutige Treffer vereinen die Top-2-Pools; unbekannte Anfragen lassen alle Kandidaten durch.",
-        "model-preference": "Wenn der Client ein bestimmtes Modell anfordert (nicht routerly/ada), vergibt sie diesem Modell einen konfigurierbaren Bonuswert. Wenn keine Präferenz geäußert wird, hält sich die Richtlinie zurück. Die Position in der Liste bestimmt, wie stark die Präferenz gegenüber anderen Richtlinien wiegt."
+        "model-preference": "Wenn der Client ein bestimmtes Modell anfordert (nicht routerly/ada), vergibt sie diesem Modell einen konfigurierbaren Bonuswert. Wenn keine Präferenz geäußert wird, hält sich die Richtlinie zurück. Die Position in der Liste bestimmt, wie stark die Präferenz gegenüber anderen Richtlinien wiegt.",
+        "quota-first": "Bevorzugt Modelle, deren Verbindung noch kostenloses Kontingent hat. Ist es aufgebraucht, erhält das Modell die Basispunktzahl oder wird nur als letzte Option versucht.",
+        "decision": "Ein Entscheidungsmodell bewertet jeden Kandidaten für die Anfrage. Ist es unsicher oder antwortet es nicht, greift die Richtlinie nicht ein.",
+        "quota-reserve": "Reserviert den letzten Teil eines Anbieterkontingents für die Prioritätsrouter. Unterhalb der Reserve versuchen die übrigen Router zuerst die Pay-per-use-Modelle und erst danach das kontingentbasierte Modell; das Modell wird nie ausgeschlossen und keine Anfrage wird blockiert."
       },
-      "selectModel": "Modell auswählen"
+      "selectModel": "Modell auswählen",
+      "context": {
+        "allowCompaction": "Kompaktierung zulassen",
+        "allowCompactionHint": "Statt ein Modell auszuschließen, dessen Kontextfenster zu klein ist, lässt der Kompaktor die Anfrage schrumpfen, damit sie passt. Wirkt nur, wenn der Kompaktor des Routers aktiv ist.",
+        "feasibilityRatio": "Machbarkeitsverhältnis",
+        "compactScore": "Kompaktierungswert",
+        "ratioInvalid": "Das Machbarkeitsverhältnis muss größer als 1 sein.",
+        "scoreInvalid": "Der Kompaktierungswert muss zwischen 0 und 1 liegen."
+      },
+      "budgetRemaining": {
+        "nearLimit": "Nahe am Limit (genutzter Anteil 0–1)",
+        "penalty": "Strafe nahe Limit (0–1)"
+      },
+      "windowPacing": {
+        "gain": "Steilheit",
+        "nearReset": "Reset nah unten (Zeitanteil 0–1)",
+        "nearResetBoost": "Boost bei nahe am Reset",
+        "minElapsed": "Beginn eines Fensters ignorieren (Zeitanteil 0–0.5)",
+        "kinds": "Berücksichtigte Fenster",
+        "kindsPlaceholder": "Sitzung, Tag, Woche und Monat",
+        "kind": {
+          "session": "Sitzung",
+          "daily": "Tag",
+          "weekly": "Woche",
+          "monthly": "Monat",
+          "rolling": "Gleitend (Länge im Fensternamen)"
+        },
+        "errors": {
+          "invalid": "Die Einstellungen zur Fenster-Taktung sind ungültig.",
+          "outOfRange": "{{field}} muss zwischen {{min}} und {{max}} liegen.",
+          "notANumber": "{{field}} muss eine Zahl sein.",
+          "unknownKey": "Unbekannte Einstellung “{{key}}”.",
+          "invalidKind": "Dieser Fenstertyp ist ungültig.",
+          "duplicateKind": "Ein Fenstertyp ist doppelt aufgeführt.",
+          "emptyKinds": "Wähle mindestens eine Fensterart.",
+          "notAnObject": "Die Einstellungen müssen ein Objekt sein."
+        }
+      },
+      "settings": {
+        "fallbackModelIds": "Fallback-Modelle",
+        "embeddingProvider": "Embedding-Anbieter",
+        "memory": "Gedächtnis",
+        "thinking": "Denken",
+        "includeReason": "Begründung einschließen",
+        "windowMinutes": "Fenster (Minuten)",
+        "bonus": "Bonus",
+        "circuitBreaker": "Schutzschalter",
+        "halfLifeMinutes": "Halbwertszeit (Minuten)",
+        "minSamples": "Mindestanzahl Stichproben",
+        "pseudoCounts": "Pseudozählungen",
+        "yes": "ja",
+        "no": "nein",
+        "mode": "Modus",
+        "modeModels": "Modelle",
+        "modeIntents": "Absichten",
+        "model": "Modell",
+        "timeoutMs": "Maximale Wartezeit (ms)",
+        "minConfidence": "Mindestsicherheit",
+        "reservePercent": "Reserve (% des Kontingents)"
+      },
+      "quotaFirst": {
+        "onExhausted": "Wenn das kostenlose Kontingent aufgebraucht ist",
+        "onExhaustedHint": "Ist das kostenlose Kontingent aufgebraucht, wird das Modell nur versucht, wenn kein anderes verfügbar ist.",
+        "exclude": "Nur als letzte Option verwenden",
+        "base": "Basispunktzahl",
+        "baseScore": "Basispunktzahl (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Wenn der Client ein Modell wählt",
+        "prefer": "Bevorzugen",
+        "only": "Nur dieses verwenden",
+        "preferHint": "Dieses Modell erhält einen Bonus; andere Richtlinien können trotzdem ein anderes wählen.",
+        "onlyHint": "Nur dieses Modell antwortet, andere Richtlinien laufen nicht; ein Name, den der Router nicht hat, ergibt 404.",
+        "requiredSetting": "Nur das Modell des Clients"
+      },
+      "ambiguityMarginHint": "Minimaler Abstand zwischen der besten und zweitbesten Absicht. Ist die Differenz kleiner, gilt die Klassifizierung als \"mehrdeutig\" und die Kandidatenpools beider Absichten werden zusammengeführt.",
+      "autoPlaceholder": "auto",
+      "confidenceThresholdHint": "Minimaler Kosinusähnlichkeitswert, um eine Klassifizierung als gültig zu betrachten. Liegt das Ergebnis darunter, ist es \"unbekannt\" und es wird keine Filterung angewendet.",
+      "examplesCount": "Beispiele: {{n}}",
+      "includeReasonHint": "Wenn aktiviert, fügt das Routing-Modell eine kurze Erklärung für jede Bewertung hinzu. Nützlich zum Debuggen, erhöht jedoch die Anzahl der Ausgabe-Tokens.",
+      "intentNamesHint": "Namen werden automatisch normalisiert (z. B. wird aus \"Customer Support\" customer_support).",
+      "intentsHint": "Jede Absicht gruppiert Beispieläußerungen, die eine Kategorie von Anfragen darstellen. Je näher eine Nutzer-Nachricht an den Beispielen einer Absicht liegt, desto höher ihre Bewertung.",
+      "maxCompletionTokensHint": "Begrenzt die Ausgabe-Tokens des Routing-Modells. Leer lassen, um den Vorgabe-Wert des Providers zu verwenden.",
+      "maxPromptCharsHint": "Begrenzt die Größe des Routing-Prompts. Die Nutzeranfrage bleibt an erster Stelle (ihr Ende, ohne System-Erinnerungsblöcke); der System-Prompt erhält den Rest. Leer lassen für keine Begrenzung.",
+      "memoryHint": "Wenn aktiviert, werden die letzten N Nachrichten aus der Gesprächshistorie im Routing-Prompt eingeschlossen, um dem AI-Router zusätzlichen Kontext zu geben.",
+      "moreExamples": "Zeige {{n}} mehr",
+      "noExamples": "Noch keine Beispiele. Fügen Sie unten repräsentative Phrasen hinzu.",
+      "noPolicies": "Keine Routing-Richtlinien konfiguriert.",
+      "nonePlaceholder": "keine",
+      "thinkingHint": "Wenn aktiviert und das Routing-Modell es unterstützt, wird Extended Thinking für präzisere Routing-Entscheidungen genutzt. Dies erhöht die Latenz deutlich."
     },
     "securityRules": {
       "applyTo": "Anwenden auf",
@@ -256,7 +385,40 @@
       "injectionWarningTitle": "Anfrage-Payload durch Injektion verändert",
       "injectionWarningBody": "Eine oder mehrere Regeln injizieren ihre Anweisung in den System-Prompt der ausgehenden Anfrage, wodurch die an den Anbieter gesendete Payload verändert wird. Es wird kein zusätzlicher Modellaufruf ausgeführt und nichts wird blockiert; das ausliefernde Modell setzt die Anweisung selbst durch.",
       "streamingDisabledWarningTitle": "Streaming für diesen Router deaktiviert",
-      "streamingDisabledWarningBody": "Eine oder mehrere Regeln sind so konfiguriert, dass sie Antworten blockieren (Ziel: Antwort oder beides). Da die gesamte Antwort geprüft werden muss, bevor eine Blockierentscheidung getroffen werden kann, hält Routerly die Antwort vollständig zurück, bevor sie an den Client zurückgegeben wird. Streaming ist nicht verfügbar, während eine antwortblockierende Regel aktiv ist; Clients erhalten die vollständige Antwort auf einmal statt in inkrementellen Blöcken."
+      "streamingDisabledWarningBody": "Eine oder mehrere Regeln sind so konfiguriert, dass sie Antworten blockieren (Ziel: Antwort oder beides). Da die gesamte Antwort geprüft werden muss, bevor eine Blockierentscheidung getroffen werden kann, hält Routerly die Antwort vollständig zurück, bevor sie an den Client zurückgegeben wird. Streaming ist nicht verfügbar, während eine antwortblockierende Regel aktiv ist; Clients erhalten die vollständige Antwort auf einmal statt in inkrementellen Blöcken.",
+      "piiMode": "Modus",
+      "piiModeRedact": "Schwärzen",
+      "piiModeReversible": "Umkehrbar",
+      "piiModeRedactHint": "Übereinstimmungen werden durch ein festes Label ersetzt und können nicht wiederhergestellt werden.",
+      "piiModeReversibleHint": "Übereinstimmungen werden durch Platzhalter wie [EMAIL_1] ersetzt; die Antwort, die Sie erhalten, enthält die Originalwerte zurück. Die Zuordnung wird nur für eine Anfrage im Speicher gehalten. Bilder, Audio und Dateien werden nicht gescannt, und Passthrough-Routen verweigern die Anfrage (422).",
+      "invalidRegexLines": "Ungültiger Regex in Zeile(n): {{lines}}",
+      "policyN": "Richtlinie {{n}}",
+      "customPatterns": "Eigene Muster (Regex, eins pro Zeile)",
+      "patternsLabel": "Muster (eins pro Zeile)",
+      "piiEntity": {
+        "EMAIL": "E-Mail-Adresse",
+        "PHONE": "Telefonnummer",
+        "CREDIT_CARD": "Kreditkartennummer",
+        "SSN": "Sozialversicherungsnummer",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "Anfrage",
+        "response": "Antwort",
+        "inject": "Einschleusen"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "Semantisch",
+        "topic": "Thema",
+        "moderation": "Moderation"
+      },
+      "ruleTypeDesc": {
+        "regex": "Blockiert Anfragen oder Antworten, die Regex-Muster entsprechen.",
+        "semantic": "Blockiert Inhalte, die semantisch den angegebenen Beispielen ähneln.",
+        "topic": "Hält das Gespräch bei den erlaubten Themen, beurteilt von einem LLM.",
+        "moderation": "Blockiert schädliche Inhalte durch Moderation mit einem LLM."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Azure-Ressourcenname",
@@ -270,15 +432,15 @@
       "azureApiVersionPlaceholder": "2024-02-01",
       "awsRegion": "AWS-Region",
       "awsRegionPlaceholder": "us-east-1",
-      "awsAccessKeyId": "AWS Access Key ID",
+      "awsAccessKeyId": "AWS Zugriffsschlüssel-ID",
       "awsAccessKeyIdPlaceholder": "AKIAIOSFODNN7EXAMPLE",
-      "awsSecretAccessKey": "AWS Secret Access Key",
+      "awsSecretAccessKey": "AWS Geheimer Zugriffsschlüssel",
       "awsSecretAccessKeyPlaceholderExisting": "Leer lassen, um vorhandenen Wert zu behalten",
       "awsSecretAccessKeyPlaceholderNew": "wJalrXUtnFEMI/K7MDENG/…",
       "awsSessionTokenLabel": "Session-Token",
       "awsSessionTokenOptionalHint": "(optional, für temporäre Anmeldedaten)",
       "awsSessionTokenPlaceholder": "AQoDYXdz…",
-      "gcpProjectId": "GCP Project ID",
+      "gcpProjectId": "GCP-Projekt-ID",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "Standort",
       "gcpLocationDefaultHint": "(Standard: us-central1)",
@@ -290,7 +452,7 @@
       "webProvider": {
         "unofficialWarningTitle": "Inoffizieller Anbieter — Nutzung auf eigenes Risiko.",
         "unofficialWarningBody": "Diese Integration verwendet eine undokumentierte interne API, die sich jederzeit ohne Vorankündigung ändern oder ausfallen kann. Sie kann gegen die Nutzungsbedingungen des Anbieters verstoßen und zu einer Kontosperrung führen.",
-        "accessTokenLabel": "Access Token",
+        "accessTokenLabel": "Zugriffstoken",
         "sessionTokenLabel": "Session-Token",
         "accessTokenPlaceholder": "eyJ…",
         "sessionTokenPlaceholder": "Wert des sessionKey-Cookies einfügen (sk-ant-sid…)",
@@ -299,6 +461,7 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "Subscription-OAuth-Token",
+        "tokenWhitespace": "Das Token enthält Leerzeichen oder Zeilenumbrüche. Fügen Sie das ganze Token ohne sie erneut ein.",
         "authFilePathLabel": "Pfad zur Auth-Datei",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (Standard)",
@@ -317,6 +480,11 @@
         "copyTooltip": "In die Zwischenablage kopieren",
         "copiedLabel": "Kopiert",
         "copyLabel": "Kopieren"
+      },
+      "apiKeyTokenLabel": "API-Schlüssel / Token",
+      "ollamaCloud": {
+        "keyPlaceholder": "Ollama-Cloud-API-Schlüssel",
+        "keyInstructions": "Schlüssel erstellen unter <site>ollama.com/settings/keys</site>. Standard-Endpunkt: https://ollama.com/v1"
       }
     },
     "copyBlock": {
@@ -348,17 +516,9 @@
         "guardrails": "Guardrails",
         "pii": "PII",
         "optimizers": "Optimizer",
-        "routerOverhead": "Router-Overhead"
+        "routerOverhead": "Router-Overhead",
+        "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "KI-Routing",
-        "rateLimit": "Ratenbegrenzung",
-        "budgetRemaining": "Restbudget",
-        "semanticIntent": "Semantischer Intent",
-        "modelPreference": "Modellpräferenz"
-      },
-      "rawDetails": "Rohdetails",
-      "technicalDetails": "technische Details",
       "systemPrompt": "System-Prompt",
       "responseText": "Antworttext",
       "responseJson": "Antwort-JSON",
@@ -375,7 +535,6 @@
       "similarity": "Ähnlichkeit",
       "embedding": "Embedding",
       "cacheMiss": "CACHE-FEHLTREFFER",
-      "details": "Details",
       "excludedByLimits": "DURCH LIMITS AUSGESCHLOSSEN",
       "finalRanking": "ENDGÜLTIGES RANKING",
       "noRankingData": "Keine Ranking-Daten (Datensatz könnte beschädigt sein oder von einer älteren Version stammen)",
@@ -383,6 +542,7 @@
       "weight": "Gewichtung {{value}}",
       "allScores": "alle Bewertungen",
       "noPolicyData": "Keine Richtliniendaten (Datensatz könnte beschädigt sein oder von einer älteren Version stammen)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "ANFRAGE-GUARDRAIL BLOCKIERT",
       "requestGuardrailTriggered": "ANFRAGE-GUARDRAIL AUSGELÖST",
       "responseGuardrailBlocked": "ANTWORT-GUARDRAIL BLOCKIERT",
@@ -415,27 +575,198 @@
       "tok": "{{value}} Tok",
       "reason": "Grund",
       "budgetBlocked": "BUDGET BLOCKIERT",
-      "budgetOk": "BUDGET OK",
+      "budgetOk": "Budget in Ordnung",
       "egressSent": "EGRESS GESENDET",
       "status": "Status",
       "encoding": "Kodierung",
       "frames": "Frames",
       "bytes": "Bytes",
-      "policiesFailed": "Policies failed and were left out of the ranking",
-      "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "policiesFailed": "Richtlinien schlugen fehl und wurden aus dem Ranking ausgeschlossen",
+      "rankingAlgorithm": "Ranking-Algorithmus",
+      "orchestratorRecap": "Orchestrator-Ranking",
+      "capturedText": "Erfasster Text",
+      "compactor": {
+        "check": "KOMPATKTOR-PRÜFUNG",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "Denken reduziert",
+        "summaryModel": "Zusammenfassungsmodell",
+        "summaryCost": "Zusammenfassungskosten",
+        "cached": "cached"
+      },
+      "piiMasked": "PII MASKED (reversible)",
+      "rewrite": {
+        "title": "Rewrite",
+        "model": "Rewrite model",
+        "version": "Transformation version",
+        "cost": "Extra cost",
+        "verification": "Watermark verification",
+        "unavailable": "unavailable (no official detector)"
+      },
+      "fact": {
+        "stream": "Streaming",
+        "messages": "Nachrichten",
+        "maxTokens": "Max. Token",
+        "temperature": "Temperatur",
+        "cachedTokens": "Gecachte Token",
+        "inputCost": "Eingabekosten",
+        "outputCost": "Ausgabekosten",
+        "inputPerMillion": "Eingabepreis pro Million",
+        "outputPerMillion": "Ausgabepreis pro Million"
+      },
+      "noChange": "Keine Änderung gegenüber dem vorherigen Schritt",
+      "changesFromPrevious": "Änderungen gegenüber dem vorherigen Schritt",
+      "decisionBy": "Vom Entscheidungsmodell {{model}} gerankt, Konfidenz {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Entscheidungsmodell",
+      "decisionDefault": "Standardalgorithmus angewendet: {{reason}}",
+      "decisionReason": {
+        "unavailable": "Das Entscheidungsmodell hat nicht geantwortet ({{message}})",
+        "uncertain": "Das Entscheidungsmodell war zu unsicher (Konfidenz {{confidence}}%)",
+        "skipped": "Das Entscheidungsmodell wurde nicht befragt ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Fenster",
+        "expected": "Erwartete Nutzung",
+        "used": "Genutzt",
+        "configInvalid": "Gespeicherte Einstellungen ungültig, Standardwerte verwendet",
+        "priceUnknown": "Preis nicht gesetzt",
+        "unscored": "Von dieser Richtlinie nicht bewertet",
+        "reason": {
+          "no_connection": "keine Verbindung",
+          "no_data": "keine Kontingentdaten",
+          "read_error": "Kontingentdaten konnten nicht gelesen werden",
+          "no_usable_window": "kein Fenster zum Vergleichen"
+        }
+      },
+      "decisionCode": {
+        "no_model": "kein Entscheidungsmodell konfiguriert",
+        "not_found": "Modell nicht gefunden",
+        "not_decision_model": "das Modell ist kein Entscheidungsmodell",
+        "privacy_ineligible": "durch die Datenschutzanforderungen ausgeschlossen",
+        "timeout": "Zeitlimit erreicht",
+        "unreachable": "Dienst nicht erreichbar",
+        "upstream_error": "der Anbieter hat mit einem Fehler geantwortet",
+        "unusable_answer": "die Antwort war nicht verwendbar",
+        "few_candidates": "weniger als zwei Kandidaten, nichts zu entscheiden",
+        "too_many_candidates": "mehr als {{max}} Kandidaten",
+        "no_signal": "keine Policy unterscheidet die Kandidaten"
+      },
+      "providerError": "Antwort des Anbieters",
+      "quota": {
+        "sourceMeasured": "Vom Routerly gemessen",
+        "demotesTitle": "Zuletzt verschobene Modelle",
+        "window": "Zeitfenster",
+        "noData": "Keine Kontingentdaten",
+        "reserve": "Reserve",
+        "source": "Quelle",
+        "extraCost": "Zusatzkosten pro 1M Token",
+        "kept": "Beibehalten",
+        "stale": "Veralteter Wert",
+        "priceUnknown": "Preis unbekannt",
+        "remaining": "Verbleibend",
+        "demotesBy": "von",
+        "sourceDeclared": "Deklariert",
+        "demoted": "Zuletzt verschoben",
+        "priority": "Prioritätsrouter",
+        "sourceHeader": "Anbieter-Header"
+      },
+      "panel": {
+        "routerRequest": "Router-Anfrage",
+        "routerResponse": "Router-Antwort",
+        "modelRequest": "Modell-Anfrage",
+        "modelResponse": "Modell-Antwort"
+      }
     },
     "rankingAlgorithm": {
-      "title": "Ranking algorithm",
-      "hint": "How the policy results are turned into the order in which models are tried.",
-      "fromProfile": "from profile",
+      "title": "Ranking-Algorithmus",
+      "hint": "Wie die Richtlinienergebnisse in die Reihenfolge der getesteten Modelle einfließen.",
+      "fromProfile": "vom Profil",
       "options": {
         "default": {
           "label": "Default",
-          "description": "Weighted mean of the policy scores, best score first.",
-          "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
+          "description": "Gewichtetes Mittel der Richtlinien-Scores, der beste Score zuerst.",
+          "orchestratorDescription": "Gewichtetes Mittel der Richtlinien-Qualitätswerte ordnet die Kandidaten-Router."
+        },
+        "decision-model": {
+          "label": "Entscheidungsmodell",
+          "description": "Ein Entscheidungsmodell erhält die Anfrage und die Ergebnisse aller Richtlinien und sortiert alle Kandidaten. Wenn es nicht antworten kann oder zu unsicher ist, übernimmt stattdessen der Standardalgorithmus das Ranking.",
+          "orchestratorDescription": "Ein Entscheidungsmodell erhält die Anfrage und die Signale jedes Kandidaten-Routers („$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“, „$t(common.routingPolicies.labels.budget-remaining)“) und sortiert diese. Wenn es nicht antworten kann oder zu unsicher ist, übernimmt stattdessen der Standardalgorithmus das Ranking."
         }
-      }
+      },
+      "fromProfileHint": "Angezeigt aus dem zugewiesenen Routing-Profil. Ändere es auf der Profilseite.",
+      "decisionModels": "Entscheidungsmodell und Reserven",
+      "minConfidence": "Mindestsicherheit",
+      "minConfidenceHint": "Liegt die mittlere Sicherheit des Entscheidungsmodells darunter, ordnet der Standardalgorithmus die Kandidaten. Standard: {{value}} %.",
+      "noDecisionModel": "Kein Entscheidungsmodell verfügbar. Fügen Sie eines unter Modelle hinzu."
+    },
+    "clear": "Leeren",
+    "sortable": {
+      "drag": "Zum Umordnen ziehen",
+      "moveUp": "Element {{n}} nach oben verschieben",
+      "moveDown": "Element {{n}} nach unten verschieben"
+    },
+    "pagination": {
+      "previous": "Zurück",
+      "next": "Weiter",
+      "pageOf": "Seite {{page}} von {{totalPages}}"
+    },
+    "emptyDashboard": {
+      "periodTitle": "Keine Anfragen in diesem Zeitraum",
+      "periodDescDate": "In anderen Zeiträumen gab es Anfragen; die letzte am {{date}}.",
+      "periodDescGeneric": "Wähle einen größeren Zeitraum, um frühere Anfragen zu sehen.",
+      "showAll": "Gesamten Zeitraum anzeigen",
+      "openUsage": "Usage öffnen",
+      "sendTest": "Testanfrage senden",
+      "connectClient": "Client verbinden",
+      "needsPermission": "Sie haben keine Berechtigung für diesen Schritt: Bitten Sie einen Administrator."
+    },
+    "advancedSettings": "Erweiterte Einstellungen",
+    "modelFallback": {
+      "hint": "Das erste Modell ist das Hauptmodell. Die anderen sind Reserven, die der Reihe nach ausprobiert werden, falls das Hauptmodell ausfällt oder zu langsam ist.",
+      "primary": "Hauptmodell",
+      "reserveLabel": "Reserve {{n}}",
+      "remove": "Modell entfernen"
+    },
+    "blockedModel": {
+      "badge": {
+        "missing": "Nicht gefunden",
+        "wrong_kind": "Falscher Typ"
+      },
+      "hint": {
+        "disabled": "Dieses Modell ist deaktiviert und erhält keinen Datenverkehr. Aktiviere es unter Modelle oder wähle ein anderes.",
+        "new": "Dieses Modell ist noch nicht aktiviert und erhält keinen Datenverkehr. Aktiviere es unter Modelle oder wähle ein anderes.",
+        "unavailable": "Der Anbieter bietet dieses Modell derzeit nicht an, es erhält keinen Datenverkehr. Wähle ein anderes.",
+        "connection_disabled": "Seine Verbindung ist deaktiviert, es erhält keinen Datenverkehr. Aktiviere sie unter Verbindungen oder wähle ein anderes.",
+        "orphan": "Seine Verbindung existiert nicht mehr, es erhält keinen Datenverkehr. Wähle ein anderes.",
+        "missing": "Dieses Modell existiert nicht mehr. Wähle ein anderes.",
+        "wrong_kind": "Dieser Modelltyp passt nicht zu dieser Funktion. Wähle ein anderes."
+      },
+      "openModels": "Modelle öffnen",
+      "openConnections": "Verbindungen öffnen",
+      "none": "Kein Modell wählbar: Aktiviere eines unter Modelle.",
+      "loadError": "Die Modelle konnten nicht geladen werden. Lade die Seite neu."
+    },
+    "headerRows": {
+      "name": "Header-Name",
+      "value": "Header-Wert",
+      "stored": "Gespeichert – leer lassen zum Beibehalten",
+      "add": "Header hinzufügen"
+    },
+    "notApplicable": "nicht anwendbar",
+    "quotaWindows": {
+      "unified-5h": "5-Stunden-Sitzung",
+      "tokens": "Tokens pro Minute",
+      "weekly": "Wöchentlich",
+      "daily": "Täglich",
+      "session": "Sitzung",
+      "requests": "Anfragen pro Minute",
+      "monthly": "Monatlich",
+      "output-tokens": "Ausgabe-Tokens pro Minute",
+      "input-tokens": "Eingabe-Tokens pro Minute",
+      "unified-7d": "Wöchentlich (7 Tage)"
     }
   },
   "profile": {
@@ -447,7 +778,8 @@
       "profile": "Profil",
       "notifications": "Benachrichtigungen",
       "mcp": "MCP",
-      "preferences": "Einstellungen"
+      "preferences": "Einstellungen",
+      "tokens": "Zugriffstoken"
     },
     "notifications": {
       "close": "Schließen",
@@ -639,6 +971,95 @@
       "languageLabel": "Sprache",
       "saved": "Spracheinstellung gespeichert.",
       "saveError": "Ihre Spracheinstellung konnte nicht gespeichert werden. Zurückgekehrt zur vorherigen."
+    },
+    "tokens": {
+      "heading": "Zugriffstoken",
+      "newToken": "Neues Token",
+      "description": "Ein Token erlaubt einer Automatisierung, dem CLI oder einem MCP-Client, in deinem Namen zu handeln, ohne dein Passwort zu verwenden. Es ist auf die von dir gewählten Berechtigungen beschränkt, läuft am angegebenen Datum ab und kann jederzeit widerrufen werden. Jede Nutzung wird im Audit-Log unter dem Namen des Tokens aufgezeichnet.",
+      "empty": "Noch keine Token vorhanden. Erstelle eines, damit eine Automatisierung die Management API aufrufen oder ein MCP-Client sich verbinden kann.",
+      "attention": "{{count}} Token(s) sind abgelaufen oder laufen innerhalb einer Woche ab: {{names}}. Erstelle ein Ersatztoken und widerrufe das alte.",
+      "table": {
+        "name": "Name",
+        "use": "Verwendung",
+        "scope": "Berechtigung",
+        "created": "Erstellt",
+        "lastUsed": "Zuletzt verwendet",
+        "expires": "Läuft ab",
+        "actions": "Aktionen"
+      },
+      "use": {
+        "api": "Management API und CLI",
+        "mcp": "MCP"
+      },
+      "scopeCount_one": "{{count}} Berechtigung",
+      "scopeCount_other": "{{count}} Berechtigungen",
+      "scopeAll": "Alle deine Berechtigungen",
+      "neverUsed": "Noch nie verwendet",
+      "noExpiry": "Kein Ablauf",
+      "expired": "Abgelaufen",
+      "expiringSoon": "Läuft bald ab",
+      "revokeTitle": "Token widerrufen",
+      "revokeLabel": "Token {{name}} widerrufen",
+      "revokeConfirm": "Token \"{{name}}\" widerrufen? Alles, was es nutzt, funktioniert sofort nicht mehr.",
+      "errors": {
+        "loadFailed": "Ihre Tokens konnten nicht geladen werden",
+        "revokeFailed": "Token konnte nicht widerrufen werden",
+        "createFailed": "Token konnte nicht erstellt werden",
+        "validation_error": "Überprüfen Sie den Namen, das Ablaufdatum und die Berechtigungen.",
+        "token_expiry_required": "Ein API-Token benötigt ein Ablaufdatum.",
+        "token_expiry_past": "Das Ablaufdatum muss in der Zukunft liegen.",
+        "token_expiry_too_far": "Das Ablaufdatum darf höchstens {{days}} Tage ab heute liegen.",
+        "token_scope_exceeds_owner": "Sie können nur Berechtigungen vergeben, die Sie selbst besitzen.",
+        "token_scope_not_allowed": "Diese Berechtigung kann einem Token nicht gegeben werden.",
+        "token_name_taken": "Sie haben bereits ein Token mit diesem Namen.",
+        "token_not_found": "Token nicht gefunden: Es wurde möglicherweise bereits widerrufen.",
+        "user_not_found": "Ihr Benutzer wurde nicht gefunden. Bitte melden Sie sich erneut an.",
+        "token_forbidden_for_api_token": "Ein Token kann keine Tokens, Zugangsdaten oder Zwei-Faktor-Authentifizierung verwalten."
+      },
+      "new": {
+        "back": "Zurück zu Tokens",
+        "title": "Neues Zugangstoken",
+        "subtitle": "Geben Sie Automatisierung, CLI oder einem MCP-Client Zugriff ohne Ihr Passwort.",
+        "useLabel": "Verwendung",
+        "useHint": {
+          "api": "Ruft die Management-API auf und meldet CLI an. Erfordert Ablaufdatum und Berechtigungsumfang.",
+          "mcp": "Verbindet einen MCP-Client mit dem /mcp Endpunkt. Ablaufdatum und Umfang sind optional."
+        },
+        "nameLabel": "Name",
+        "namePlaceholder": "z.B. nightly-ci",
+        "nameHint": "Wird im Audit-Log für jede Anfrage mit diesem Token angezeigt.",
+        "expiryLabel": "Läuft ab am",
+        "clearExpiry": "Kein Ablauf",
+        "expiryHint": {
+          "api": "Pflichtfeld. Maximal {{days}} Tage ab heute.",
+          "mcp": "Optional. Ohne Datum läuft das Token nie ab, bis Sie es widerrufen."
+        },
+        "scopeLabel": "Berechtigungen",
+        "limitScope": "Auf einige meiner Berechtigungen beschränken",
+        "scopeHint": "Wählen Sie mindestens eine. Das Token kann niemals mehr als Sie selbst und verliert eine Berechtigung, sobald Sie sie verlieren.",
+        "scopeAllHint": "Das Token hat alle Berechtigungen Ihrer Rolle und folgt deren Änderungen.",
+        "noPermissions": "Ihre Rolle hat keine Berechtigung, um ein Token zu vergeben. Fragen Sie einen Administrator.",
+        "creatingButton": "Wird erstellt…",
+        "createButton": "Token erstellen",
+        "cancelButton": "Abbrechen",
+        "doneButton": "Fertig",
+        "tokenSection": {
+          "title": "Ihr Token",
+          "hint": "Kopieren Sie es jetzt. Es wird nur einmal angezeigt und kann nicht wiederhergestellt werden; ein verlorenes Token muss ersetzt werden."
+        },
+        "usageSection": {
+          "title": "Verwendung mit dem CLI",
+          "hint": "Melden Sie CLI mit dem Token an oder senden Sie es als Bearer-Token an die Management-API."
+        },
+        "connectSection": {
+          "title": "Einen Client verbinden",
+          "hint": "Wählen Sie den Client, den Sie verbinden. Der Ausschnitt enthält bereits dieses Token."
+        },
+        "bridgeSection": {
+          "title": "Brücke über stdio",
+          "hint": "Für Clients, die nur stdio sprechen, stellt die CLI eine Brücke zum Service her und leitet das Token weiter."
+        }
+      }
     }
   },
   "settings": {
@@ -647,7 +1068,8 @@
         "loadFailed": "Einstellungen konnten nicht geladen werden",
         "loadFailedPeriod": "Einstellungen konnten nicht geladen werden.",
         "saveFailed": "Speichern fehlgeschlagen",
-        "saveSettingsFailed": "Einstellungen konnten nicht gespeichert werden"
+        "saveSettingsFailed": "Einstellungen konnten nicht gespeichert werden",
+        "checkFields": "Nicht gespeichert: Prüfen Sie die rot markierten Felder."
       },
       "savedSuccess": "Einstellungen erfolgreich gespeichert.",
       "saving": "Wird gespeichert…",
@@ -676,7 +1098,9 @@
         "noLimit": "Kein Limit",
         "maxAgeDays": "Max. Alter (Tage)",
         "maxSizeMb": "Max. Größe (MB)",
-        "retentionHint": "Nutzungs-/Abrechnungsverlauf, der älter als diese Anzahl von Tagen ist oder diese Größe überschreitet, wird aus dem aktiven Protokoll entfernt. Beide Felder leer lassen für kein Aufbewahrungslimit."
+        "retentionHint": "Nutzungs-/Abrechnungsverlauf, der älter als diese Anzahl von Tagen ist oder diese Größe überschreitet, wird aus dem aktiven Protokoll entfernt. Beide Felder leer lassen für kein Aufbewahrungslimit.",
+        "traceContentRetention": "Aufbewahrungsdauer erfasster Texte (Stunden)",
+        "traceContentRetentionHint": "Wie lange erfasste Eingabe- und Antworttexte in Traces gespeichert bleiben, bevor sie automatisch gelöscht werden. Standard 24. 0 = niemals gespeichert. Wenn Sie es verringern, werden ältere Texte innerhalb einer Minute gelöscht."
       },
       "internationalization": {
         "heading": "Internationalisierung",
@@ -696,7 +1120,7 @@
         "enable": "Aktivieren",
         "disable": "Deaktivieren"
       },
-      "noPermission": "You don't have permission to view settings."
+      "noPermission": "Sie haben keine Berechtigung, Einstellungen anzuzeigen."
     },
     "notifications": {
       "providers": {
@@ -717,8 +1141,8 @@
           "description": "Twilio SendGrid"
         },
         "azure": {
-          "label": "Azure Communication",
-          "description": "Azure Communication Services"
+          "label": "Azure Kommunikation",
+          "description": "Azure Kommunikationsdienste"
         },
         "google": {
           "label": "Google / Gmail",
@@ -734,7 +1158,7 @@
         },
         "teams": {
           "label": "Microsoft Teams",
-          "description": "Teams Incoming Webhook"
+          "description": "Teams Eingehender Webhook"
         },
         "pagerduty": {
           "label": "PagerDuty",
@@ -764,7 +1188,10 @@
         "systemStartup": "System – Start",
         "systemShutdown": "System – Herunterfahren",
         "systemUpdateAvailable": "System – Update verfügbar",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions"
+        "systemPermissionsUnsafe": "System – Unsichere Dateiberechtigungen",
+        "quotaThresholdReached": "Budget – Model Quota near Limit",
+        "quotaExhausted": "Budget – Model Quota exhausted",
+        "quotaReset": "Budget – Model Quota Reset"
       },
       "removeChannelTooltip": "Kanal entfernen",
       "removeChannelConfirm": "Kanal entfernen?",
@@ -786,7 +1213,6 @@
         "roleWrite": "Rollen – Schreiben",
         "auditRead": "Audit-Log – Lesen",
         "modulesRead": "Module – Lesen",
-        "modulesManage": "Module – Verwalten",
         "connectionsRead": "Verbindungen – Lesen",
         "connectionsManage": "Verbindungen – Verwalten",
         "resilienceRead": "Resilienz – Lesen",
@@ -796,7 +1222,14 @@
         "optimizersRead": "Optimizer – Lesen",
         "optimizersManage": "Optimizer – Verwalten",
         "experimentsRead": "Experimente – Lesen",
-        "experimentsManage": "Experimente – Verwalten"
+        "experimentsManage": "Experimente – Verwalten",
+        "traceCapture": "Trace-Inhalt – Aktivieren und Löschen",
+        "traceRead": "Trace-Inhalt – Anzeigen",
+        "mcpgwRead": "MCP-Server – Lesen",
+        "mcpgwManage": "MCP-Server – Verwalten",
+        "mcpgwUse": "MCP-Gateway – Tools nutzen",
+        "spendGroupsRead": "Ausgabegruppen – Lesen",
+        "spendGroupsManage": "Ausgabegruppen – Verwalten"
       },
       "targetsHint": {
         "fixedEndpoint": "Für diesen Kanaltyp ändern Ziele die Zustellung nicht (der Endpunkt ist fest). Sie filtern, welche Ereignisse pro Empfänger im Audit-Trail protokolliert werden.",
@@ -814,7 +1247,7 @@
         "userCount": "{{count}} Benutzer",
         "userCount_other": "{{count}} Benutzer",
         "everyone": "Alle",
-        "noEvents": "No events (silent)"
+        "noEvents": "Keine Ereignisse (stumm)"
       },
       "errors": {
         "loadFailed": "Laden fehlgeschlagen"
@@ -830,12 +1263,12 @@
           "username": "Benutzername",
           "password": "Passwort",
           "awsRegion": "AWS-Region",
-          "accessKeyId": "Access Key ID",
-          "secretAccessKey": "Secret Access Key",
+          "accessKeyId": "Zugriffsschlüssel-ID",
+          "secretAccessKey": "Geheimer Zugriffsschlüssel",
           "apiKey": "API-Schlüssel",
           "connectionString": "Verbindungszeichenfolge",
           "clientId": "Client-ID",
-          "clientSecret": "Client Secret",
+          "clientSecret": "Client-Geheimnis",
           "refreshToken": "Refresh-Token",
           "url": "URL",
           "method": "Methode",
@@ -853,9 +1286,9 @@
         },
         "optional": "(optional)",
         "keepCurrentPlaceholder": "Leer lassen, um aktuellen Wert zu behalten",
-        "removeSecret": "Remove secret",
+        "removeSecret": "Geheimnis entfernen",
         "undoRemoveSecret": "Undo",
-        "secretWillBeRemoved": "Will be removed on save",
+        "secretWillBeRemoved": "Wird beim Speichern entfernt.",
         "emailFromAddressPlaceholder": "noreply@example.com",
         "emailFromNamePlaceholder": "Routerly",
         "smtpHostPlaceholder": "smtp.example.com",
@@ -882,8 +1315,8 @@
           "cooldownHeading": "Abklingzeit",
           "cooldownSuffix": "Sekunden (0 = keine Abklingzeit)",
           "cooldownHint": "Mindestintervall, bevor dieser Kanal für dasselbe Ereignis erneut ausgelöst werden kann.",
-          "eventsPlaceholderExternal": "No events selected: this channel receives nothing (leave empty to disable).",
-          "eventsHintExternal": "No events selected: this channel stays silent. Select the events it should receive."
+          "eventsPlaceholderExternal": "Keine Ereignisse ausgewählt: Dieser Kanal empfängt nichts (zum Deaktivieren leer lassen).",
+          "eventsHintExternal": "Keine Ereignisse ausgewählt: Dieser Kanal bleibt stumm. Wählen Sie die Ereignisse aus, die er empfangen soll."
         },
         "recipients": {
           "heading": "Empfänger / Ziele",
@@ -922,7 +1355,7 @@
         "addSearchPlaceholder": "Kanäle suchen…",
         "noResults": "Keine Ergebnisse",
         "emptyTitle": "Noch keine Benachrichtigungskanäle konfiguriert.",
-        "noPermission": "You don't have permission to view notification channels.",
+        "noPermission": "Sie haben keine Berechtigung, Benachrichtigungskanäle anzuzeigen.",
         "noMatch": "Keine Kanäle entsprechen den aktiven Filtern.",
         "nameInlinePlaceholder": "Bezeichnung (optional)",
         "columns": {
@@ -980,7 +1413,7 @@
       "apiKey": "API-Schlüssel",
       "connectionString": "Verbindungszeichenfolge",
       "clientId": "Client-ID",
-      "clientSecret": "Client Secret",
+      "clientSecret": "Client-Geheimnis",
       "refreshToken": "Refresh-Token",
       "method": "Methode",
       "botToken": "Bot-Token",
@@ -996,7 +1429,7 @@
         },
         "otel": {
           "label": "OpenTelemetry",
-          "description": "push — OTLP HTTP"
+          "description": "Push — OTLP HTTP"
         },
         "datadog": {
           "label": "Datadog",
@@ -1004,7 +1437,7 @@
         },
         "grafana": {
           "label": "Grafana Cloud",
-          "description": "push — remote_write"
+          "description": "Push — remote_write"
         },
         "influxdb": {
           "label": "InfluxDB",
@@ -1012,7 +1445,7 @@
         },
         "webhook": {
           "label": "Webhook",
-          "description": "push — HTTP POST JSON"
+          "description": "Push — HTTP POST JSON"
         }
       },
       "traces": {
@@ -1022,7 +1455,6 @@
         "sampleRateHint": "1 exportiert jede Anfrage, 0,1 jede zehnte."
       },
       "optional": "(optional)",
-      "headersHint": "(optional, eine pro Zeile: Key: Value)",
       "fields": {
         "prometheus": {
           "bearerToken": "Bearer-Token",
@@ -1069,22 +1501,68 @@
         "loadFailed": "Integrationen konnten nicht geladen werden",
         "updateFailed": "Integration konnte nicht aktualisiert werden",
         "saveFailed": "Integration konnte nicht gespeichert werden",
-        "deleteFailed": "Integration konnte nicht gelöscht werden"
+        "deleteFailed": "Integration konnte nicht gelöscht werden",
+        "notFound": "Diese Integration existiert nicht oder wurde gelöscht."
       },
       "empty": "Noch keine Integrationen konfiguriert.",
       "enabled": "Aktiviert",
       "testing": "Wird getestet…",
       "test": "Test",
-      "removeConfirm": "Entfernen?",
-      "remove": "Entfernen",
-      "cancel": "Abbrechen",
-      "removeTooltip": "Integration entfernen",
       "saving": "Wird gespeichert…",
       "save": "Speichern",
       "addButton": "Integration hinzufügen",
-      "noPermission": "You don't have permission to view integrations."
+      "noPermission": "Sie haben keine Berechtigung, Integrationen anzuzeigen.",
+      "intro": "Senden Sie Metriken von Routerly und Anfrage-Traces an Ihre Monitoring-Werkzeuge.",
+      "columns": {
+        "type": "Typ",
+        "destination": "Ziel",
+        "traces": "Traces",
+        "state": "Status"
+      },
+      "notInUse": "Nicht in Verwendung: /metrics nutzt die erste Prometheus-Integration.",
+      "tracesState": {
+        "on": "An ({{percent}} %)",
+        "off": "Aus",
+        "unavailable": "Nicht verfügbar"
+      },
+      "confirmDelete": "Die {{type}}-Integration zu {{destination}} löschen? Routerly sendet dann keine Daten mehr dorthin.",
+      "form": {
+        "pickTitle": "Integration hinzufügen",
+        "pickSubtitle": "Wählen Sie, wohin die Daten gesendet werden.",
+        "titleNew": "Neue {{type}}-Integration",
+        "alreadyConfigured": "Bereits eingerichtet.",
+        "openExisting": "Öffnen",
+        "testSaved": "Speichern Sie die Änderungen, um sie zu testen: Der Test nutzt die gespeicherte Konfiguration.",
+        "willBeRemoved": "Wird beim Speichern entfernt",
+        "undo": "Rückgängig"
+      },
+      "testResult": {
+        "metrics_enabled": "Der Prometheus-Metrik-Endpunkt ist aktiv.",
+        "disabled": "Diese Integration ist deaktiviert.",
+        "reachable": "Das Ziel hat geantwortet.",
+        "accepted": "Das Ziel hat einen Testschreibvorgang angenommen.",
+        "key_valid": "Der API-Schlüssel ist gültig.",
+        "key_invalid": "Der API-Schlüssel ist ungültig.",
+        "unauthorized": "Das Token ist ungültig.",
+        "forbidden": "Das Token hat keine Schreibberechtigung für diesen Bucket.",
+        "not_found": "Organisation „{{org}}“ oder Bucket „{{bucket}}“ nicht gefunden.",
+        "http_error": "Das Ziel antwortete mit HTTP {{status}}.",
+        "timeout": "Keine Antwort in der vorgesehenen Zeit.",
+        "unreachable": "Ziel nicht erreichbar.",
+        "unknown": "Der Test endete mit einem unbekannten Ergebnis."
+      },
+      "edit": "Bearbeiten",
+      "enable": "Einschalten",
+      "disable": "Ausschalten",
+      "delete": "Löschen",
+      "state": {
+        "enabled": "An",
+        "disabled": "Aus"
+      }
     },
     "catalog": {
+      "moveUp": "Nach oben",
+      "moveDown": "Nach unten",
       "errors": {
         "loadFailed": "Einstellungen konnten nicht geladen werden",
         "duplicateUrl": "Diese URL ist bereits in der Liste.",
@@ -1102,7 +1580,8 @@
         "url": "URL",
         "updated": "Aktualisiert",
         "lastCheck": "Letzte Prüfung",
-        "status": "Status"
+        "status": "Status",
+        "channel": "Kanal"
       },
       "empty": "Keine Repositories konfiguriert. Der Standard-Routerly-Katalog wird verwendet.",
       "status": {
@@ -1115,7 +1594,16 @@
       "addRepository": "Repository hinzufügen",
       "checking": "Wird geprüft…",
       "add": "Hinzufügen",
-      "removeConfirm": "Repository \"{{url}}\" entfernen?"
+      "removeConfirm": "Repository \"{{url}}\" entfernen?",
+      "channelDefault": "Standard des Repositorys",
+      "causes": {
+        "http_error": "{{file}}: HTTP-Status {{status}}",
+        "timeout": "{{file}}: keine Antwort rechtzeitig",
+        "unreachable": "{{file}}: Host nicht erreichbar",
+        "invalid_content": "{{file}}: kein gültiger Katalog",
+        "checksum_mismatch": "{{file}}: Prüfsumme stimmt nicht überein",
+        "no_file": "index.json: keine Datei für Version {{version}}"
+      }
     },
     "about": {
       "headings": {
@@ -1137,8 +1625,16 @@
         "lastChecked": "Zuletzt geprüft"
       },
       "noCheckPerformed": "Noch keine Update-Prüfung durchgeführt.",
-      "updateCheckDisabled": "Update check is disabled on this instance.",
-      "updateCheckFailed": "Update check failed: {{error}}",
+      "updateCheckDisabled": "Update-Überprüfung ist auf dieser Instanz deaktiviert.",
+      "noReleaseChannel": "Diese Installation folgt keinem Release-Kanal: Es gibt keine Updates zu prüfen. Wähle oben einen Kanal, um Updates zu erhalten.",
+      "chooseChannel": "Kanal wählen",
+      "retry": "Erneut versuchen",
+      "releasesUnavailable": "Versionsliste nicht verfügbar: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "Für den Kanal „{{channel}}“ ist noch kein Release veröffentlicht.",
+        "rate_limited": "Anfragelimit von GitHub erreicht. Versuche es in einigen Minuten erneut.",
+        "network": "GitHub ist nicht erreichbar. Prüfe die Verbindung und versuche es erneut."
+      },
       "checkForUpdates": "Nach Updates suchen",
       "checking": "Wird geprüft…",
       "updateTo": "Auf v{{version}} aktualisieren",
@@ -1165,7 +1661,8 @@
       "errors": {
         "loadFailed": "Einstellungen konnten nicht geladen werden",
         "saveFailed": "Einstellungen konnten nicht gespeichert werden"
-      }
+      },
+      "filePermissionsHeading": "Dateiberechtigungen"
     },
     "title": "Einstellungen",
     "subtitle": "Konfiguration für Routerly",
@@ -1179,6 +1676,45 @@
       "roles": "Rollen",
       "audit": "Audit-Log",
       "about": "Über"
+    },
+    "sso": {
+      "title": "Einmalanmeldung (OIDC)",
+      "intro": "Lassen Sie Personen sich über Ihren Identitätsanbieter anmelden. Konten werden bei der ersten Anmeldung angelegt; Rolle und Router stammen aus den Gruppen, die der Anbieter sendet. Lokale Konten funktionieren weiterhin.",
+      "enabled": "Einmalanmeldung aktivieren",
+      "enabledHint": "Fügt der Anmeldeseite die Schaltfläche „Mit Einmalanmeldung anmelden“ hinzu.",
+      "issuer": "Aussteller-URL",
+      "clientId": "Client-ID",
+      "clientSecret": "Client-Geheimnis",
+      "secretKept": "Gespeichert — leer lassen, um es beizubehalten",
+      "secretNone": "Keines (öffentlicher Client, PKCE)",
+      "removeSecret": "Gespeichertes Geheimnis entfernen",
+      "redirectUri": "Weiterleitungs-URI",
+      "redirectUriHint": "Registrieren Sie diese Adresse beim Identitätsanbieter als erlaubte Weiterleitung.",
+      "groupsClaim": "Gruppen-Claim",
+      "groupsClaimHint": "Claim des ID-Tokens, der die Gruppen des Benutzers auflistet.",
+      "defaultRole": "Rolle, wenn keine Gruppe passt",
+      "defaultRoleNone": "Keine — Anmeldung ablehnen",
+      "defaultRoleHint": "Ist eine Rolle gesetzt, erhalten Benutzer ohne zugeordnete Gruppe diese auf jedem Router.",
+      "mappings": "Gruppenzuordnung",
+      "mappingsHint": "Die erste passende Regel vergibt die Rolle; alle passenden Regeln zusammen vergeben die Router. Eine Regel ohne Router gilt für alle Router. Rolle und Router werden bei jeder Anmeldung aktualisiert.",
+      "noMappings": "Noch keine Regel: Niemand kann sich anmelden, solange keine Standardrolle gesetzt ist.",
+      "group": "Gruppe des Identitätsanbieters",
+      "role": "Rolle",
+      "allRouters": "Alle Router",
+      "addRule": "Regel hinzufügen",
+      "removeRule": "Regel für {{group}} entfernen",
+      "save": "Speichern",
+      "test": "Verbindung testen",
+      "saved": "Einstellungen für die Einmalanmeldung gespeichert.",
+      "testOk": "{{issuer}} antwortet und veröffentlicht ein gültiges Discovery-Dokument.",
+      "errors": {
+        "loadFailed": "Die Einstellungen für die Einmalanmeldung konnten nicht geladen werden",
+        "saveFailed": "Die Einstellungen für die Einmalanmeldung konnten nicht gespeichert werden",
+        "testFailed": "Der Identitätsanbieter war nicht erreichbar"
+      },
+      "sessionMaxHours": "Sitzungsdauer (Stunden)",
+      "sessionMaxHoursHint": "Nach dieser Anzahl von Stunden seit der Anmeldung beim Identitätsanbieter müssen sich Personen dort erneut anmelden. Gruppenänderungen und Entfernungen beim Anbieter werden dann wirksam (die bereits geöffnete Sitzung kann bis zu eine Stunde länger gelten). Von 1 bis 720.",
+      "publicUrlWarning": "Die Weiterleitungs-URI verwendet localhost, Sie befinden sich aber nicht auf diesem Rechner. Legen Sie zuerst die öffentliche URL unter Einstellungen › Allgemein fest (CLI: routerly service configure --public-url) und registrieren Sie dann die hier angezeigte Weiterleitungs-URI beim Identitätsanbieter."
     }
   },
   "routers": {
@@ -1201,6 +1737,7 @@
       "tokenCount": "1 Token",
       "tokenCount_other": "{{count}} Tokens",
       "editRouter": "Router bearbeiten",
+      "connectRouter": "Verbinden",
       "deleteRouter": "Router löschen",
       "deleteConfirm": "Diesen Router löschen?",
       "errors": {
@@ -1211,6 +1748,7 @@
       "notFound": "Router nicht gefunden",
       "tabs": {
         "dashboard": "Dashboard",
+        "connect": "Verbinden",
         "general": "Allgemein",
         "orchestrator": "Orchestrator",
         "routing": "Routing",
@@ -1218,7 +1756,9 @@
         "security": "Sicherheit",
         "token": "Token",
         "users": "Benutzer",
-        "logs": "Logs"
+        "compactor": "Compactor",
+        "rewrite": "Rewrite",
+        "callConfig": "Aufrufkonfiguration"
       },
       "backToRouters": "Zurück zu Router",
       "backToRoutersTitle": "Zurück zu Router",
@@ -1230,7 +1770,6 @@
     },
     "dashboard": {
       "period": "Zeitraum",
-      "noTraffic": "Kein Traffic für diesen Router im ausgewählten Zeitraum.",
       "stats": {
         "savings": "Einsparungen",
         "vsPrefix": "vs",
@@ -1246,7 +1785,9 @@
         "reliability": "Zuverlässigkeit",
         "errorsAndBlocked": "{{errors}} Fehler · {{blocked}} blockiert",
         "errorsAndBlocked_one": "{{errors}} Fehler · {{blocked}} blockiert",
-        "errorsAndBlocked_other": "{{errors}} Fehler · {{blocked}} blockiert"
+        "errorsAndBlocked_other": "{{errors}} Fehler · {{blocked}} blockiert",
+        "notMeasuredValue": "Nicht gemessen",
+        "passthroughHint": "Passthrough leitet die Antwort weiter, ohne ihre Tokens zu lesen"
       },
       "tokens": {
         "input": "Eingabe-Tokens:",
@@ -1284,7 +1825,28 @@
           "cost": "Kosten",
           "p95Latency": "p95-Latenz",
           "errors": "Fehler"
-        }
+        },
+        "empty": "Kein Aufruf erreichte ein Modell: alle wurden blockiert oder schlugen fehl, bevor sie gesendet wurden."
+      },
+      "compactor": {
+        "heading": "Was der Kompaktierer getan hat",
+        "empty": "Der Kompaktierer hat in diesem Zeitraum keine Anfragen verkleinert.",
+        "columns": {
+          "calls": "Verkleinerte Aufrufe",
+          "tokensSaved": "Gesparte Tokens",
+          "summaryCost": "Zusammenfassungskosten"
+        },
+        "hint": "Tokens, die aus Anfragen entfernt wurden, welche nicht ins Modellfenster passten. Die Zusammenfassungskosten sind die Kosten der eigenen Zusammenfassungsaufrufe des Kompaktierers; eine zwischengespeicherte Zusammenfassung kostet nichts."
+      },
+      "emptyState": {
+        "neverTitle": "Dieser Router hat noch keine Anfragen erhalten",
+        "neverDesc": "Hier sehen Sie Kosten und Einsparungen durch das Routing, Antwortzeiten, Zuverlässigkeit und auf welche Modelle der Traffic geht, sobald ein Client Anfragen an diesen Router sendet.",
+        "noTargets": "Zuerst braucht der Router Modelle, an die Anfragen gesendet werden können.",
+        "noToken": "Erstellen Sie zuerst ein Token, das Clients verwenden, um diesen Router aufzurufen.",
+        "readyToSend": "Senden Sie eine Testanfrage oder verbinden Sie einen Client, um diese Seite zu füllen.",
+        "configureRouting": "Routing konfigurieren",
+        "configureOrchestrator": "Orchestrator konfigurieren",
+        "createToken": "Token erstellen"
       }
     },
     "general": {
@@ -1339,18 +1901,27 @@
         "routerNamePlaceholder": "Meine App",
         "passthroughPath": "Pfad",
         "passthroughPathHint": "Wird Teil der URL, die Clients aufrufen: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "Erweiterte Einstellungen",
         "ttftTimeout": "TTFT-Timeout (ms)",
-        "ttftTimeoutHint": "Wenn ein Modell das erste Antwort-Byte nicht innerhalb dieser Zeit sendet, bricht Routerly ab und versucht den nächsten Kandidaten. Begrenzt nicht die Gesamtantwortdauer. Auf 0 setzen, um so lange wie nötig zu warten.",
+        "ttftTimeoutHint": "Wenn ein Modell das erste Antwort-Byte nicht innerhalb dieser Zeit sendet, bricht Routerly ab und versucht den nächsten Kandidaten. Mit Streaming begrenzt es die Wartezeit auf den ersten Chunk, ohne Streaming die Wartezeit auf die gesamte Antwort. Auf 0 setzen, um so lange wie nötig zu warten.",
+        "ttftTimeoutLocalWarning": "Lokale Modelle (Ollama, custom): Ein Kaltstart kann ein kurzes Timeout überschreiten und mit \"Upstream provider error\" fehlschlagen. Empfohlen: {{recommended}} ms oder mehr.",
         "traceContent": "Inhaltsspur",
-        "traceContentHint": "Spuren erfassen immer Metadaten (Modelle, Bewertungen, Tokens, Kosten, Latenz). Aktiviere dies, um auch die gesendeten Prompts und erhaltenen Antworten zu erfassen. Sie werden mit dem Nutzungsdatensatz gespeichert und sind für jeden sichtbar, der Berichte lesen kann.",
+        "traceContentHint": "Spuren erfassen immer Metadaten (Modelle, Bewertungen, Tokens, Kosten, Latenz). Aktiviere dies, um auch die gesendeten Prompts und erhaltenen Antworten zu erfassen. Sie werden mit dem Nutzungsdatensatz gespeichert und sind nur für Benutzer mit der Berechtigung trace:read sichtbar.",
         "capturePromptsAndAnswers": "Prompts und Antworten erfassen",
-        "notificationChannels": "Notification channels",
-        "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
+        "moderationFallback": "Fallback bei Moderation",
+        "moderationFallbackHint": "Wenn ein Anbieter eine Anfrage aus Gründen der Inhaltsrichtlinien ablehnt (mit einem Fehler oder einer Ablehnungsmarkierung in der Antwort), wird ein anderes Modell dieses Routers bei einem anderen Anbieter versucht (höchstens zwei). Aus: Der Client erhält die ursprüngliche Ablehnung. Der abgelehnte Prompt wird an das Ersatzmodell gesendet.",
+        "moderationFallbackToggle": "Modell bei Moderationsablehnung wechseln",
+        "keepModelInToolLoop": "Dasselbe Modell während Tool-Nutzung",
+        "keepModelInToolLoopHint": "Wenn das Modell ein Tool verwendet (z. B. eine Websuche), führt der Client es aus und sendet das Ergebnis als neue Anfrage zurück, sodass eine Antwort mehrere Runden dauern kann. Ein: Jede Runde geht an das zu Beginn gewählte Modell, ohne erneut geroutet zu werden, sodass das Modell nicht mitten in der Antwort wechselt und die Antwort schneller ist. Falls dieses Modell nicht mehr verfügbar ist, wählt das Routing erneut. Aus: Jede Runde wird wieder geroutet und ein anderes Modell kann antworten.",
+        "keepModelInToolLoopToggle": "Dasselbe Modell für jede Runde beibehalten",
+        "notificationChannels": "Benachrichtigungskanäle",
+        "notificationChannelsHint": "Sende außerdem die Ereignisse dieses Routers an diese Kanäle, zusätzlich zu den Kanälen, die global übereinstimmen.",
         "saveChanges": "Änderungen speichern",
         "createRouter": "Router erstellen",
         "createOrchestrator": "Orchestrator erstellen",
-        "createPassthrough": "Passthrough erstellen"
+        "createPassthrough": "Passthrough erstellen",
+        "quotaPriorityHint": "Ein Prioritätsrouter verwendet ein kontingentbasiertes Modell auch unterhalb der Reserve von „$t(common.routingPolicies.labels.quota-reserve)“ weiter; unterhalb der Reserve versuchen die übrigen Router zuerst die Pay-per-use-Modelle. Das ist nur relevant, wenn der Router diese Richtlinie verwendet.",
+        "quotaPriority": "Kontingentpriorität",
+        "quotaPriorityToggle": "Prioritätsrouter für das Kontingent"
       }
     },
     "orchestrator": {
@@ -1358,7 +1929,7 @@
       "candidateRouters": "Kandidaten-Router",
       "candidateRoutersHint": "Die Router, an die dieser Orchestrator Anfragen weiterleitet. Die Gewichtung beeinflusst, wie oft jeder Kandidat gewählt wird; hier werden nur Name, ID, Gewichtung und optionale kandidatenspezifische Limits angezeigt.",
       "routingPolicies": "Routing-Richtlinien",
-      "routingPoliciesHint": "Ein Orchestrator bewertet jeden Kandidaten-Router als Ganzes, daher gelten hier nur Integritäts-, Ratenlimit- und Fairness-Richtlinien. Die anderen Richtlinientypen wählen zwischen den eigenen Modellen eines Routers, die ein Orchestrator nicht hat.",
+      "routingPoliciesHint": "Ein Orchestrator bewertet jeden Kandidaten-Router als Ganzes, daher gelten hier nur diese Richtlinien: „$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“ und „$t(common.routingPolicies.labels.budget-remaining)“. Die anderen Richtlinientypen wählen zwischen den eigenen Modellen eines Routers, die ein Orchestrator nicht hat.",
       "router": "Router",
       "selectRouter": "Router auswählen",
       "weight": "Gewichtung",
@@ -1421,8 +1992,24 @@
         "errors": {
           "matchRequired": "Jede Ausnahme braucht ein Muster.",
           "duplicateMatch": "Doppelte Übereinstimmung \"{{match}}\".",
-          "targetMissing": "Das Ziel der Ausnahme \"{{match}}\" ist kein Modell dieses Routers."
-        }
+          "targetMissing": "Das Ziel der Ausnahme \"{{match}}\" ist kein Modell dieses Routers.",
+          "targetStale": "Dieses Modell ist nicht mehr im Router: wählen Sie ein anderes.",
+          "targetRequired": "Wählen Sie das Modell, das antworten soll.",
+          "fix": "Beheben Sie die hervorgehobenen Ausnahmen, bevor Sie speichern."
+        },
+        "matchHelp": "Exakter Modellname oder verwenden Sie * für beliebige Zeichen (gpt-4o, claude-*).",
+        "kindExact": "Exakter Name",
+        "kindPattern": "Pattern",
+        "rank": "Regel {{n}} von {{total}}",
+        "readOnly": "Sie können diese Regeln ansehen, aber nicht ändern: Dafür ist die Berechtigung router:write erforderlich."
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1438,7 +2025,9 @@
         "builtinLabel": "{{label}} (integriert)",
         "hint": "Schritte stammen aus dem Profil und folgen dessen Änderungen. Bearbeite sie auf der Profile-Seite, oder wechsle zu Benutzerdefiniert, um mit einer Kopie davon zu beginnen.",
         "disabledSuffix": "(deaktiviert)",
-        "thresholdSuffix": ", Schwellenwert {{threshold}}"
+        "thresholdSuffix": ", Schwellenwert {{threshold}}",
+        "none": "Kein Profil",
+        "noneHint": "Auf diesem Router läuft kein Optimierer. Die unter Custom gespeicherten Schritte werden behalten, aber nicht verwendet."
       },
       "customHint": "Ziehen zum Neuordnen, umschalten zum Aktivieren. Manche Optimizer verwenden einen Schwellenwert, um zu steuern, wie aggressiv sie kürzen.",
       "saveButton": "Optimizer speichern",
@@ -1483,7 +2072,9 @@
         "saveFailed": "Fehler beim Speichern der Optimizer",
         "previewFailed": "Fehler beim Ausführen der Vorschau",
         "noProfileAvailable": "Kein Optimizer-Profil verfügbar. Erstelle eines auf der Profile-Seite."
-      }
+      },
+      "enable": "Optimizer aktivieren",
+      "offHint": "Aus: Es läuft kein Optimizer, Anfragen werden unverändert gesendet. Profil und gespeicherte Schritte bleiben erhalten; einschalten, um sie wieder zu nutzen."
     },
     "token": {
       "newButton": "Neuer Token",
@@ -1537,10 +2128,6 @@
         "perModelLimitsHint": "Überschreibt globale und Router-Level-Limits für Anfragen, die diesen Token verwenden.",
         "noTargetModels": "Füge zuerst Zielmodelle im Tab Routing hinzu.",
         "noOverride": "keine Überschreibung",
-        "limitsMode": "Limits mode",
-        "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
         "noLimits": "Keine Limits",
         "noLimitsSet": "Keine Limits gesetzt — übernimmt vom Parent. Unten ein Limit hinzufügen, um zu überschreiben.",
         "metric": "Metrik",
@@ -1588,7 +2175,13 @@
         },
         "errors": {
           "saveFailed": "Fehler beim Speichern des Tokens"
-        }
+        },
+        "limitsMode": "Limits-Modus",
+        "limitsModeHint": "Ersetzen: Nur die Limits dieses Tokens gelten. Erweitern: Auch Router-Limits gelten, es gilt das engste Limit. Deaktivieren: Dieses Modell hat keine Limits.",
+        "limitsModeReplace": "Router-Limits ersetzen",
+        "limitsModeExtend": "Auf Router-Limits aufstapeln",
+        "limitsModeDisable": "Keine Limits",
+        "readOnly": "Sie können dieses Token ansehen, aber nicht ändern: Dafür ist router:write oder token:write erforderlich."
       }
     },
     "users": {
@@ -1612,68 +2205,18 @@
       "columns": {
         "user": "Benutzer",
         "role": "Rolle",
-        "actions": "Aktionen"
+        "actions": "Aktionen",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Benutzer konnten nicht geladen werden",
         "addFailed": "Fehler beim Hinzufügen des Mitglieds",
         "updateFailed": "Fehler beim Aktualisieren des Mitglieds",
         "removeFailed": "Fehler beim Entfernen des Mitglieds"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "Aus"
       },
-      "autoRefreshOff": "Automatische Aktualisierung deaktiviert",
-      "autoRefreshEvery": "Automatische Aktualisierung alle {{interval}}",
-      "lastUpdated": "zuletzt aktualisiert: {{time}}",
-      "refresh": "Aktualisieren",
-      "refreshNowTitle": "Jetzt aktualisieren",
-      "refreshNowButton": "↻ Jetzt",
-      "filters": {
-        "period": "Zeitraum",
-        "model": "Modell",
-        "allModels": "Alle Modelle",
-        "type": "Typ",
-        "all": "Alle",
-        "completion": "Completion",
-        "router": "Router",
-        "status": "Status",
-        "success": "Erfolg",
-        "blocked": "Blockiert",
-        "error": "Fehler",
-        "resetButton": "Filter zurücksetzen"
-      },
-      "stats": {
-        "totalCost": "Gesamtkosten",
-        "totalCalls": "Gesamtaufrufe",
-        "completionCalls": "Completion-Aufrufe",
-        "routerCalls": "Router-Aufrufe",
-        "errors": "Fehler"
-      },
-      "requestLogs": "Anfrageprotokolle",
-      "emptyNoRequests": "Keine Anfragen für diesen Router im ausgewählten Zeitraum.",
-      "emptyNoMatches": "Keine Einträge entsprechen den aktiven Filtern.",
-      "columns": {
-        "time": "Zeit",
-        "model": "Modell",
-        "type": "Typ",
-        "in": "Ein",
-        "out": "Aus",
-        "cost": "Kosten",
-        "latency": "Latenz",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "Status"
-      },
-      "typeRouter": "Router",
-      "typeCompletion": "Completion",
-      "pagination": {
-        "previous": "← Zurück",
-        "next": "Weiter →",
-        "pageOf": "Seite {{page}} von {{totalPages}}",
-        "totalRecords": "({{count}} Datensätze insgesamt)"
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -1689,7 +2232,15 @@
         "hint": "Guardrails und PII-Richtlinien stammen aus dem Profil und folgen dessen Änderungen. Bearbeite sie auf der Profile-Seite, oder wechsle zu Benutzerdefiniert, um mit einer Kopie davon zu beginnen.",
         "blockingSuffix": ", blockierend",
         "disabledSuffix": ", deaktiviert",
-        "piiRedaction": "PII-Schwärzung ({{target}})"
+        "piiRedaction": "PII-Schwärzung ({{target}})",
+        "none": "Kein Profil",
+        "noneHint": "Keine Guardrail- oder PII-Richtlinie gilt für diesen Router. Die unter Custom gespeicherten Regeln werden behalten, aber nicht verwendet."
+      },
+      "effective": {
+        "title": "Applies on this router",
+        "empty": "Nothing: no guardrail and no PII redaction.",
+        "loading": "Loading what applies",
+        "failed": "Could not load what applies on this router"
       },
       "saveButton": "Sicherheitseinstellungen speichern",
       "saved": "Gespeichert!",
@@ -1697,46 +2248,167 @@
         "assignFailed": "Zuweisen des Sicherheitsprofils fehlgeschlagen",
         "saveFailed": "Fehler beim Speichern der Sicherheitseinstellungen",
         "noProfileAvailable": "Kein Sicherheitsprofil verfügbar. Erstelle eines auf der Profile-Seite."
+      },
+      "enable": "Sicherheit aktivieren",
+      "offHint": "Aus: Es läuft keine Guardrail- oder PII-Prüfung, Anfragen gehen unverändert weiter. Gespeicherte Regeln, PII-Richtlinien und Profil bleiben erhalten; schalte die Sicherheit ein, um sie wieder auszuführen.",
+      "confirmOff": {
+        "message": "Wenn du die Sicherheit ausschaltest, stoppen die Guardrail- und PII-Prüfungen auf diesem Router. Anfragen werden ohne sie gesendet.",
+        "counts": "Regeln: {{rules}} · PII-Richtlinien: {{pii}}",
+        "profile": "Profil: {{profile}}",
+        "fallback": "Die betroffenen Elemente konnten nicht gezählt werden. Anfragen werden ohne Guardrail- und PII-Prüfungen gesendet.",
+        "confirm": "Sicherheit ausschalten"
       }
     },
-    "test": {
-      "defaultSystemMessage": "Du bist ein hilfreicher KI-Assistent.",
-      "errors": {
-        "unknown": "Unbekannter Fehler aufgetreten",
-        "onlyImages": "Für Vision-Modelle werden derzeit nur Bildanhänge unterstützt."
-      },
-      "title": "Testchat",
-      "subtitle": "Sende Testanfragen über das Routing-Gateway.",
-      "routerToken": "Router-Token:",
-      "hideToken": "Token verbergen",
-      "showToken": "Token anzeigen",
-      "recognizedToken": "Erkannter Token",
-      "unrecognizedToken": "Unbekannter Token",
-      "noMessages": "Noch keine Nachrichten.",
-      "enterTokenHint": "Bitte gib oben einen Router-Token ein, um eine Nachricht zu senden.",
-      "typeMessageHint": "Gib unten eine Nachricht ein, um mit dem Testen zu beginnen.",
-      "reasoning": "Reasoning",
-      "attachedAlt": "Angehängt",
-      "attachmentAlt": "Anhang",
-      "attachImage": "Bild anhängen",
-      "typeMessagePlaceholder": "Nachricht eingeben...",
-      "stopGeneration": "Generierung stoppen",
-      "sendEnter": "Senden (Enter)",
-      "debugLog": "Debug-Protokoll",
-      "clear": "Löschen",
-      "noRequestSent": "Noch keine Anfrage gesendet.",
-      "turnTraceLog": "Runde #{{turn}} Spurprotokoll · {{count}} Ereignis",
-      "turnTraceLog_other": "Runde #{{turn}} Spurprotokoll · {{count}} Ereignisse"
-    },
     "profileDraft": {
-      "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
-      "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
-      "discard": "Discard change",
-      "startFromAria": "Start custom settings from a profile",
-      "startFromPlaceholder": "Start from a profile…",
-      "startFromButton": "Copy into custom",
-      "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
-      "replaceConfirmButton": "Replace"
+      "pendingCustom": "Ungespeicherte Änderung: Dieser Router verwendet eigene benutzerdefinierte Einstellungen. Nichts wird angewendet, bis Sie speichern.",
+      "pendingProfile": "Ungespeicherte Änderung: Dieser Router wird das Profil “{{label}}” verwenden. Nichts wird angewendet, bis Sie speichern.",
+      "discard": "Änderung verwerfen",
+      "startFromAria": "Aus Profil starten",
+      "startFromPlaceholder": "Aus Profil starten…",
+      "startFromButton": "In benutzerdefinierte Einstellungen kopieren",
+      "replaceConfirm": "Dies ersetzt die aktuell im Editor gespeicherten benutzerdefinierten Einstellungen durch eine Kopie des Profils. Die gespeicherten Einstellungen ändern sich erst beim Speichern.",
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "Ungespeicherte Änderung: Dieser Router verwendet kein Profil. Es wird nichts angewendet, bis Sie speichern."
+    },
+    "compactor": {
+      "title": "Kompaktor",
+      "description": "Passt die Anfrage in das Kontextfenster des für jeden Versuch gewählten Modells ein. Läuft nach dem Routing, getrennt von Optimierern.",
+      "noPermission": "Sie haben keine Berechtigung, den Kompaktierer zu sehen.",
+      "offHint": "Anfragen werden unverändert gesendet. Aktivieren Sie es, um Anfragen zu komprimieren, die nicht in das Kontextfenster des gewählten Modells passen. Die gespeicherte Konfiguration bleibt erhalten.",
+      "enable": "Kompaktierer aktivieren",
+      "contextCheck": {
+        "label": "Kontextprüfung",
+        "hint": "Überspringe einen Kandidaten, dessen Fenster die Anfrage nicht fassen kann (kein Anbieteraufruf)"
+      },
+      "mode": "Wann komprimieren",
+      "modes": {
+        "never": "Nie",
+        "if-needed": "Nur falls nötig",
+        "over-threshold": "Über dem Ziel",
+        "always": "Immer"
+      },
+      "target": "Ziel (% des Fensterbereichs des gewählten Modells)",
+      "summaryModel": "Zusammenfassungsmodell",
+      "noSummaryModel": "Kein Zusammenfassungsmodell",
+      "class": {
+        "lossless": "Verlustfrei",
+        "recoverable": "Wiederherstellbar",
+        "lossy": "Verlustbehaftet"
+      },
+      "policies": {
+        "title": "Richtlinien",
+        "subtitle": "(von am wenigsten bis am meisten destruktiv, stoppt, wenn unter Ziel)",
+        "enableAria": "{{label}} aktivieren",
+        "keep": "Letzten behalten",
+        "keepAuto": "auto",
+        "on": "Ein",
+        "off": "Aus",
+        "keepHint": "Neueste Einträge bleiben unverändert. Standard: automatisch."
+      },
+      "save": "Speichern",
+      "saving": "Wird gespeichert...",
+      "saved": "Gespeichert",
+      "errors": {
+        "loadFailed": "Modelle konnten nicht geladen werden",
+        "saveFailed": "Fehler beim Speichern des Kompaktierers",
+        "targetRange": "Das Ziel muss eine ganze Zahl von 10 bis 100 sein.",
+        "summaryModelRequired": "Wählen Sie ein Zusammenfassungsmodell: Die Richtlinie „$t(routers.compactor.policy.llm-summary.label)“ ist aktiviert."
+      },
+      "modeHints": {
+        "never": "Richtlinien werden nie ausgeführt.",
+        "if-needed": "Richtlinien laufen nur, wenn die Anfrage nicht ins Fenster passt.",
+        "over-threshold": "Richtlinien laufen, wenn die Anfrage das Ziel überschreitet.",
+        "always": "Richtlinien laufen bei jeder Anfrage."
+      },
+      "modeDefault": "Standard: Nur falls nötig.",
+      "targetHint": "Standard {{value}}. Die Kompaktierung endet, sobald die Anfrage unter diesem Anteil des Fensters liegt.",
+      "policy": {
+        "clear-tool-results": {
+          "label": "Tool-Ergebnisse leeren",
+          "description": "Ersetzt den Inhalt alter Tool-Ergebnisse durch einen kurzen Platzhalter. Der Agent kann das Tool erneut ausführen."
+        },
+        "condense": {
+          "label": "Verdichten",
+          "description": "Verdichtet ältere Gesprächsrunden und lässt die neueren unverändert."
+        },
+        "llm-summary": {
+          "label": "LLM-Zusammenfassung",
+          "description": "Fasst die ältesten Runden mit einem Modell zusammen. Kostet einen zusätzlichen Aufruf, für die Sitzung zwischengespeichert."
+        },
+        "truncate-oldest": {
+          "label": "Älteste kürzen",
+          "description": "Entfernt die ältesten Runden, bis die Anfrage zum Ziel passt."
+        }
+      }
+    },
+    "effective": {
+      "routingProfile": "Routing-Profil",
+      "optimizerProfile": "Optimizer-Profil",
+      "unresolved": "{{id}} (nicht gefunden, Standardrichtlinien gelten)",
+      "noPolicies": "Keine Richtlinien"
+    },
+    "rewrite": {
+      "title": "Response rewrite",
+      "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
+      "noPermission": "You don't have permission to view the response rewrite.",
+      "model": "Rewrite model",
+      "noModel": "Choose a model",
+      "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
+      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
+      "intensity": "Intensity",
+      "intensities": {
+        "light": "Light",
+        "medium": "Medium",
+        "strong": "Strong"
+      },
+      "timeout": "Timeout (ms)",
+      "maxInput": "Longest answer to rewrite (characters)",
+      "maxOutput": "Longest rewrite accepted (characters)",
+      "maxCost": "Extra cost cap per rewrite (USD)",
+      "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
+      "streamMaxChars": "Streaming: characters held before the rewrite",
+      "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
+      "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
+      "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving rewrite",
+        "modelRequired": "Pick a rewrite model.",
+        "invalidNumber": "Enter a positive number."
+      },
+      "defaultValue": "Default: {{value}}.",
+      "intensityHint": "How much the wording changes.",
+      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
+      "maxInputHint": "Longer answers are delivered as they are.",
+      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
+      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
+      "streamTimeoutHint": "Over it, the original is delivered.",
+      "policies": {
+        "answer": {
+          "title": "Rewrite the answer",
+          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+        }
+      },
+      "groups": {
+        "limits": {
+          "title": "Limits"
+        },
+        "streaming": {
+          "title": "Streaming"
+        },
+        "cost": {
+          "title": "Cost"
+        }
+      }
+    },
+    "callConfig": {
+      "save": "Aufrufkonfiguration speichern",
+      "saving": "Wird gespeichert...",
+      "saved": "Gespeichert",
+      "saveFailed": "Speichern der Aufrufkonfiguration fehlgeschlagen"
     }
   },
   "connections": {
@@ -1753,12 +2425,6 @@
         "loadFailed": "Verbindungen konnten nicht geladen werden",
         "deleteFailed": "Verbindung konnte nicht gelöscht werden"
       },
-      "columns": {
-        "label": "Bezeichnung",
-        "provider": "Anbieter",
-        "endpoint": "Endpunkt",
-        "status": "Status"
-      },
       "status": {
         "enabled": "Aktiviert",
         "disabled": "Deaktiviert"
@@ -1766,13 +2432,40 @@
       "actions": {
         "models": "Modelle",
         "edit": "Bearbeiten",
-        "remove": "Entfernen"
+        "remove": "Entfernen",
+        "sync": "Modelle aus dem Katalog synchronisieren",
+        "syncOff": "Katalog-Synchronisierung ist für diese Verbindung deaktiviert. Aktivieren Sie sie in den Verbindungseinstellungen.",
+        "disable": "Verbindung deaktivieren",
+        "enable": "Verbindung aktivieren",
+        "disableHint": "Schaltet diese Anbieter-Verbindung aus: Alle zugehörigen Modelle verlassen das Routing und die Ausführung. Nichts wird gelöscht; Sie können sie wieder aktivieren.",
+        "enableHint": "Schaltet diese Verbindung wieder ein: Ihre aktivierten Modelle kehren zum Routing zurück."
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Aktiviert: {{count}}",
+        "enabled_other": "Aktiviert: {{count}}",
+        "newToEnable": "Neu zu aktivieren: {{count}}",
+        "newToEnable_other": "Neu zu aktivieren: {{count}}"
+      },
+      "sync": {
+        "done": "{{label}} synchronisiert: {{added}} hinzugefügt, {{unavailable}} nicht verfügbar, {{restored}} wiederhergestellt, {{skipped}} übersprungen.",
+        "catalogUnavailable": "{{label}}: Der Katalog ist derzeit nicht verfügbar, keine Änderungen.",
+        "failed": "Katalog-Synchronisierung fehlgeschlagen"
+      },
+      "disableConfirm": "Verbindung \"{{label}}\" deaktivieren? Alle zugehörigen Modelle werden von Routern und dem Gateway nicht mehr verwendet, bis Sie sie wieder aktivieren. Modelle, Anmeldedaten und Einstellungen bleiben erhalten. Router ohne andere Kandidaten antworten mit einem Fehler.",
+      "columns": {
+        "modelsHint": "Modelle insgesamt, wie viele aktiviert sind und wie viele neue auf Aktivierung warten.",
+        "usageHint": "Anfragen an die Modelle dieser Verbindung seit Beginn des aktuellen Monats."
       }
     },
     "form": {
       "backToConnections": "Zurück zu Verbindungen",
       "editTitle": "Verbindung bearbeiten",
       "addTitle": "Verbindung hinzufügen",
+      "createNoPermission": "Ihre Rolle kann keine Verbindungen erstellen (erfordert connections:manage).",
       "enabled": "Aktiviert",
       "editSubtitle": "Anbieterkontoeinstellungen aktualisieren",
       "addSubtitle": "Neues Anbieterkonto registrieren",
@@ -1810,7 +2503,74 @@
         "loadFailed": "Verbindung konnte nicht geladen werden",
         "updateFailed": "Verbindung konnte nicht aktualisiert werden",
         "createFailed": "Verbindung konnte nicht erstellt werden"
+      },
+      "catalogSync": {
+        "label": "Modelle aus dem Katalog laden",
+        "hint": "Fügt die Katalogmodelle des Anbieters zu dieser Verbindung hinzu, deaktiviert. Aktivieren Sie die, zu denen Sie routen möchten."
+      },
+      "quota": {
+        "title": "Reales Kontingent",
+        "desc": "Wo Routerly das verbleibende Kontingent dieses Kontos in dieser Reihenfolge ausliest: zuerst die Provider-Limit-Header, dann den von dir deklarierten Wert, danach Routerlys eigene Messung. Unbenutzte Quellen ändern nichts.",
+        "header": "Limit-Header des Anbieters lesen",
+        "headerHint": "Aus jeder Antwort entnommen, gestreamt oder nicht. Keine zusätzlichen Aufrufe an den Anbieter.",
+        "headerMaxAge": "Gültig für die Header-Lesung (Sekunden)",
+        "headerMaxAgePlaceholder": "Bis zum Reset des Anbieters",
+        "declared": "Deklarierte Fenster",
+        "declaredEmpty": "Kein Fenster angegeben.",
+        "window": "Fenster",
+        "unit": "Einheit",
+        "unit_percent": "Verwendeter Prozentsatz",
+        "unit_units": "Einheiten",
+        "used": "Verbraucht",
+        "limit": "Limit",
+        "limitRequired": "Für Einheiten ist ein Limit erforderlich.",
+        "resetsAt": "Zurücksetzt um (UTC, optional)",
+        "declaredAt": "Gelesen am {{at}} UTC",
+        "remove": "Entfernen",
+        "add": "Fenster hinzufügen",
+        "live": {
+          "title": "Aktuelle Messwerte",
+          "desc": "Was Routerly derzeit für jedes Fenster verwendet, basierend auf den oben genannten Quellen. Ein veralteter Wert bedeutet, dass eine bevorzugte Quelle abgelaufen ist und die nächste geantwortet hat.",
+          "loading": "Messwerte werden geladen...",
+          "error": "Messwerte konnten nicht geladen werden.",
+          "empty": "Noch kein Fenster bekannt: Kein Limit-Header erkannt, nichts deklariert und kein Modell-Limit mit einem Provider-Fenster.",
+          "window": "Fenster",
+          "usage": "Verbraucht / Limit",
+          "remaining": "Verbleibend",
+          "resets": "Rücksetzungen",
+          "source": "Quelle",
+          "stale": "veraltet",
+          "unit_percent": "%",
+          "unit_requests": "Anfragen",
+          "unit_tokens": "Token",
+          "unit_usd": "USD",
+          "unit_units": "Einheiten",
+          "origin_provider": "Anbieter",
+          "origin_header": "Antwort-Header",
+          "origin_declared": "Deklariert",
+          "origin_measured": "Von Routerly gemessen"
+        },
+        "freeWindow": "Fenster des kostenlosen Kontingents",
+        "freeWindowHint": "Fenster dieser Verbindung mit dem kostenlosen Kontingent, gelesen von „$t(common.routingPolicies.labels.quota-first)“. Leer = kein kostenloses Kontingent.",
+        "freeWindowNone": "Keines"
       }
+    },
+    "tree": {
+      "modelCount": "{{count}} Modell",
+      "modelCount_other": "{{count}} Modelle",
+      "noModels": "Noch keine Modelle auf dieser Verbindung.",
+      "price": "${{input}} in / ${{output}} out pro 1M",
+      "addModel": "Modell hinzufügen",
+      "discover": "Modelle ermitteln",
+      "orphans": "Modelle ohne Verbindung ({{count}})",
+      "search": "Filter connections and models…",
+      "searchClear": "Clear filter",
+      "noMatch": "No connection or model matches the filter.",
+      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
+      "importFromCatalog": "Import from the catalog"
+    },
+    "detail": {
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -1851,7 +2611,10 @@
         "resetFilters": "Filter zurücksetzen"
       },
       "empty": {
-        "noMatches": "Keine Modelle entsprechen deinen Filtern."
+        "noMatches": "Keine Modelle entsprechen deinen Filtern.",
+        "noneTitle": "Keine Modelle zum Vorschlagen",
+        "noneDesc": "Der Katalog hat hier kein Modell zum Vorschlagen. Füge das Modell von Hand hinzu.",
+        "noneProviderDesc": "Der Katalog enthält für diesen Anbieter keine Modelle: Füge das Modell von Hand mit der ID des Anbieters hinzu"
       },
       "columns": {
         "model": "Modell",
@@ -1870,6 +2633,31 @@
         "prev": "Zurück",
         "next": "Weiter",
         "range": "{{start}}–{{end}} von {{count}}"
+      },
+      "import": {
+        "importTitle": "Import into {{label}}",
+        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
+        "backToConnections": "Back to Connections",
+        "selected": "{{count}} selected",
+        "importSelected": "Import selected",
+        "clearSelection": "Clear",
+        "selectPage": "Select the models of this page",
+        "selectRow": "Select {{id}}",
+        "importing": "Importing…",
+        "imported": "{{count}} models imported into {{label}}.",
+        "importedNone": "No model imported.",
+        "skipped": "Skipped: {{list}}",
+        "importFailed": "Import failed: {{error}}",
+        "skipReason": {
+          "not_in_catalog": "not in the catalog",
+          "id_taken": "id already used",
+          "already_present": "already on this connection"
+        },
+        "connectionNotFound": "Connection not found.",
+        "present": "Already imported",
+        "enableNow": "Enable right away",
+        "goToModels": "Go to the models of this connection",
+        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
       }
     },
     "form": {
@@ -1941,8 +2729,55 @@
         "description": "Gib Typ und Fähigkeiten dieses Modells an.",
         "embeddingModel": "Embedding-Modell",
         "embeddingModelHint": "Dieses Modell erzeugt Vektor-Embeddings (keine Chat-Completions)",
-        "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModel": "Entscheidungsmodell",
+        "decisionModelHint": "Dieses Modell beantwortet Fragen mit vordefinierten Optionen (es generiert keinen Text). Es kann keine Chat-Anfragen bedienen und ist von Chat-Modelllisten ausgeschlossen.",
+        "notDeclared": "Nicht angegeben",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
+        "yes": "Ja",
+        "no": "Nein",
+        "catalog": "Katalog",
+        "legendUnset": "unbekannt, das Modell bleibt geeignet",
+        "legendYes": "das Modell kann es",
+        "legendNo": "Anfragen, die es brauchen, überspringen dieses Modell",
+        "items": {
+          "tools": {
+            "label": "Tool-Aufrufe",
+            "hint": "Funktions- und Tool-Aufrufe"
+          },
+          "thinking": {
+            "label": "Denken",
+            "hint": "Erweiterte Reasoning-Ausgabe"
+          },
+          "vision": {
+            "label": "Bildverständnis",
+            "hint": "Bildeingaben"
+          },
+          "json": {
+            "label": "JSON-Ausgabe",
+            "hint": "Strukturierte JSON-Antworten"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Vektor-Embeddings statt Chat"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Token-Streaming"
+          },
+          "audio": {
+            "label": "Audio",
+            "hint": "Audio-Ein- und -Ausgabe"
+          },
+          "reasoningEffort": {
+            "label": "Reasoning-Aufwand",
+            "hint": "Akzeptiert die Einstellung für den Reasoning-Aufwand"
+          },
+          "verbosity": {
+            "label": "Ausführlichkeit",
+            "hint": "Akzeptiert die Einstellung für die Ausführlichkeit"
+          }
+        }
       },
       "pricing": {
         "title": "Preise & Kontext",
@@ -1953,7 +2788,14 @@
         "cacheWritePerMillion": "Cache-Schreiben $/1M",
         "optional": "(opt.)",
         "contextWindow": "Kontextfenster",
-        "contextWindowHint": "(Tokens, optional)"
+        "contextWindowHint": "(Tokens, optional)",
+        "timeout": "Zeitlimit",
+        "timeoutHint": "(ms, optional — Standardwert 60000)",
+        "notSet": "Nicht gesetzt",
+        "decisionHint": "Bleiben sie leer, wird der Preis nicht erfasst: Die Aufrufe erhalten keinen Preis.",
+        "untracked": "Preis nicht erfasst",
+        "untrackedHint": "Für virtuelle Modelle ohne veröffentlichten Preis (zum Beispiel die OmniRoute-Aliasse). Nicht dasselbe wie kostenlos (0).",
+        "untrackedLimits": "Aufrufe dieses Modells erhalten keinen Preis und zählen nicht in Kostenlimits. Token- und Anfragelimits gelten weiterhin."
       },
       "tiers": {
         "title": "Erweitert — Preisstufen",
@@ -1970,7 +2812,27 @@
         "description": "Nutzungslimits für dieses Modell. Mehrere Regeln können kombiniert werden.",
         "metric": "Metrik",
         "type": "Typ",
-        "addLimit": "Limit hinzufügen"
+        "addLimit": "Limit hinzufügen",
+        "windowSession": "Session (hours from first use)",
+        "windowDays": "N days from a start date",
+        "sessionHours": "Session length (hours)",
+        "periodDays": "Days / start date",
+        "anchorDate": "First period starts",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "Resets at",
+          "source": "Source",
+          "source_estimated": "Estimated by Routerly",
+          "source_provider": "Read from provider"
+        },
+        "providerUnits": "Provider units",
+        "unitsPerCall": "Units per call",
+        "globalScope": "Shared by all routers (provider quota)",
+        "global": "all routers",
+        "providerWindow": "Provider window (real data)",
+        "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max-Abonnement)",
@@ -1982,8 +2844,8 @@
     },
     "page": {
       "title": "Modelle",
-      "subtitle": "Bei Routerly registrierte LLM-Anbieter",
-      "noPermission": "You don't have permission to view models.",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
+      "noPermission": "Sie haben keine Berechtigung, Modelle anzuzeigen.",
       "tabs": {
         "models": "Modelle",
         "health": "Gesundheit"
@@ -1997,7 +2859,10 @@
       "filters": {
         "allProviders": "Alle Anbieter",
         "allConnections": "Alle Verbindungen",
-        "searchPlaceholder": "Modelle filtern…"
+        "searchPlaceholder": "Modelle filtern…",
+        "allStatuses": "Alle Stati",
+        "allCapabilities": "Alle Fähigkeiten",
+        "undeclaredCapabilities": "Nicht deklarierte Fähigkeiten"
       },
       "discover": "Entdecken",
       "addModel": "Modell hinzufügen",
@@ -2009,24 +2874,27 @@
       "columns": {
         "id": "ID",
         "provider": "Anbieter",
-        "endpoint": "Endpunkt",
         "input": "Eingabe $/1M",
         "output": "Ausgabe $/1M",
         "cache": "Cache $/1M",
-        "context": "Kontextgröße"
+        "context": "Kontextgröße",
+        "status": "Status",
+        "conformance": "Conformance",
+        "endpoint": "Endpunkt"
       },
       "actions": {
         "test": "Test",
         "clone": "Klonen",
         "edit": "Bearbeiten",
-        "remove": "Entfernen"
+        "remove": "Entfernen",
+        "verify": "Konformitätsprüfung durchführen"
       },
       "pagination": {
+        "total": "({{count}} Modell)",
+        "total_other": "({{count}} Modelle)",
         "previous": "← Zurück",
         "next": "Weiter →",
-        "pageOf": "Seite {{page}} von {{totalPages}}",
-        "total": "({{count}} Modell)",
-        "total_other": "({{count}} Modelle)"
+        "pageOf": "Seite {{page}} von {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Keine Modelle konfiguriert.",
@@ -2075,7 +2943,119 @@
           "cooldown": "Abklingzeit {{time}}",
           "lockout": "Sperre {{time}}"
         }
+      },
+      "status": {
+        "enabled": "Aktiviert",
+        "disabled": "Deaktiviert",
+        "new": "Neu",
+        "unavailable": "Nicht verfügbar",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated",
+          "not_offered": "beim Anbieter nicht verfügbar"
+        },
+        "orphan": "Verwaist",
+        "orphanHint": "Die Verbindung dieses Modells existiert nicht mehr. Es kann nicht routen: Entfernen Sie es.",
+        "usedBy": "Verwendet von: {{routers}}",
+        "byTest": "vom Test erkannt",
+        "connection_disabled": "Verbindung deaktiviert",
+        "connectionDisabledHint": "Die Verbindung dieses Modells ist deaktiviert: Es erhält keinen Traffic. Aktivieren Sie die Verbindung."
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "Auswahl aufheben",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "Massenaktionen",
+        "enableAllNew": "Alle neuen aktivieren ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "Alle Modelle auf dieser Seite auswählen",
+        "selectRow": "Select {{id}}",
+        "loaded": "{{count}} Modell aus dem Katalog geladen, deaktiviert. Aktiviere die, zu denen du routen möchtest.",
+        "loaded_other": "{{count}} Modelle aus dem Katalog geladen, deaktiviert. Aktiviere die, zu denen du routen möchtest.",
+        "dismiss": "Dismiss",
+        "failed": "Modelle konnten nicht aktualisiert werden"
+      },
+      "conformance": {
+        "unverified": "Unverified",
+        "conformant": "Conformant {{date}}",
+        "limited": "Limited {{date}}",
+        "running": "Checking…",
+        "failedCases": "Failed: {{cases}}",
+        "notRun": "Noch nicht überprüft: Führen Sie die Konformitätsprüfung durch, um die Fähigkeiten dieses Modells nachzuweisen.",
+        "error": "Konformitätsprüfung fehlgeschlagen: {{error}}"
       }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Entscheidung",
+        "unknown": "Unklassifiziert",
+        "realtime": "Realtime",
+        "audio": "Audio",
+        "speech": "Sprache (TTS)",
+        "transcription": "Transkription",
+        "image": "Bild",
+        "video": "Video",
+        "moderation": "Moderation",
+        "responses_only": "Nur Responses API"
+      },
+      "unusable": "Von Routern nicht nutzbar: {{kind}}",
+      "columns": {
+        "kind": "Typ",
+        "lastTest": "Letzter Test",
+        "actions": "Aktionen"
+      },
+      "filters": {
+        "allKinds": "Alle Typen"
+      },
+      "test": {
+        "ok": "Funktioniert ({{ms}} ms)",
+        "oauthRejected": "OAuth-Token der Verbindung {{connection}} ist ungültig oder abgelaufen",
+        "code": {
+          "model_not_offered": "Nicht vom Anbieter angeboten",
+          "not_chat_model": "Kein Chat-Modell: funktioniert nur über eine andere API",
+          "requires_audio": "Benötigt Audioeingabe oder -ausgabe",
+          "unsupported_parameter": "Ein Anfrageparameter wird von diesem Modell nicht akzeptiert",
+          "auth_failed": "Der Anbieter hat den Schlüssel abgelehnt",
+          "rate_limited": "Rate-Limit erreicht: später erneut versuchen",
+          "unreachable": "Anbieter nicht erreichbar",
+          "not_testable": "Nicht testbar ({{kind}})",
+          "upstream_error": "Der Anbieter hat einen Fehler zurückgegeben"
+        }
+      },
+      "bulk": {
+        "test": "Test",
+        "testDone": "Test beendet: {{ok}} einwandfrei, {{failed}} fehlgeschlagen, {{skipped}} nicht testbar.",
+        "verify": "Konformität prüfen",
+        "verifyConfirm": "Die Konformitätsprüfung sendet mehrere Anfragen an jedes der {{count}} Chat-Modelle und verbraucht Tokens. Fortfahren?",
+        "verifyDone": "Konformitätsprüfung beendet: {{ok}} bestanden, {{failed}} fehlgeschlagen.",
+        "verifyNone": "Die Konformitätsprüfung läuft nur auf Chat-Modellen: keines ausgewählt.",
+        "removeConfirm": "Die {{count}} ausgewählten Modelle entfernen? Router, die sie nutzen, verlieren sie.",
+        "testMarked": "Vom Test deaktiviert: {{count}}.",
+        "testEndpoint": "Alle Modelle von {{connection}} antworten mit 404: Endpunkt der Verbindung prüfen."
+      },
+      "remove": {
+        "inUseOne": "Das Modell \"{{id}}\" wird hier verwendet. Auch hier entfernen und löschen?",
+        "inUseMany": "Ausgewählte Modelle: {{total}}; hier verwendet: {{count}}. Auch hier entfernen und alle ausgewählten Modelle löschen?",
+        "cascadeConfirm": "Überall entfernen und löschen",
+        "cascadeHint": "Jeder Name öffnet sich in einem neuen Tab. Nach der Bestätigung werden die Modelle aus diesen Routern, Profilen und Experimenten entfernt und in einem einzigen Vorgang gelöscht: Schlägt ein Schritt fehl, ändert sich nichts.",
+        "done": "Entfernte Modelle: {{count}}.",
+        "doneCascade": "Entfernte Modelle: {{count}}; entfernte Verwendungen: {{uses}}.",
+        "failed": "Entfernen fehlgeschlagen: Es wurde nichts geändert.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Orchestrator",
+          "passthrough": "Passthrough-Router",
+          "profile": "Profil",
+          "experiment": "Experiment"
+        }
+      },
+      "untracked": "Nicht erfasst",
+      "untrackedHint": "Preis nicht erfasst: Die Aufrufe erhalten keinen Preis und zählen nicht in Kostenlimits. Das ist kein kostenloses Modell (0)."
     }
   },
   "experiments": {
@@ -2145,8 +3125,7 @@
         "minSamples": "Mindestanzahl Aufrufe pro Variante",
         "minSamplesHint": "Darunter markiert der Metriken-Tab den Vergleich als noch nicht schlüssig.",
         "rotation": "Rotation",
-        "stickyOn": "Sticky an",
-        "stickyKey": "Sticky-Schlüssel"
+        "stickyOn": "Sticky an"
       },
       "variants": {
         "title": "Varianten",
@@ -2158,7 +3137,14 @@
         "weightAriaLabel": "Gewichtung für Variante {{index}}",
         "weightPlaceholder": "Gewichtung",
         "removeTitle": "Variante {{index}} entfernen",
-        "add": "Variante hinzufügen"
+        "add": "Variante hinzufügen",
+        "columns": {
+          "label": "Bezeichnung",
+          "router": "Router",
+          "weight": "Gewicht"
+        },
+        "empty": "Noch keine Varianten.",
+        "remove": "Variante entfernen"
       },
       "judge": {
         "title": "Bewerter",
@@ -2243,11 +3229,23 @@
       "models": "Modelle",
       "registered": "registriert",
       "routers": "Router",
-      "active": "aktiv"
+      "active": "aktiv",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "Client verbinden",
       "desc": "Richte Claude Code, Codex, Cursor und {{count}} weitere auf dieses Gateway aus."
+    },
+    "empty": {
+      "title": "Routerly hat noch keine Anfragen verarbeitet",
+      "desc": "Hier sehen Sie Kosten, Tokens, Einsparungen, Zuverlässigkeit und die meistgenutzten Modelle, sobald ein Client Anfragen an einen Router sendet.",
+      "noProvider": "Fügen Sie zuerst einen Anbieter hinzu.",
+      "noModels": "Fügen Sie zuerst die Modelle hinzu, an die Sie weiterleiten möchten.",
+      "noRouter": "Erstellen Sie zuerst einen Router.",
+      "ready": "Senden Sie eine Testanfrage, um diese Seite zu füllen.",
+      "addProvider": "Anbieter hinzufügen",
+      "addModels": "Modelle hinzufügen",
+      "createRouter": "Router erstellen"
     }
   },
   "login": {
@@ -2267,6 +3265,18 @@
       "verify": "Verifizieren",
       "useAuthenticatorInstead": "Stattdessen Authenticator-App verwenden",
       "useBackupInstead": "Stattdessen Backup-Code verwenden"
+    },
+    "sso": {
+      "button": "Mit Einmalanmeldung anmelden",
+      "or": "oder",
+      "failed": "Einmalanmeldung fehlgeschlagen",
+      "errors": {
+        "sso_unreachable": "Der Identitätsanbieter antwortet nicht. Versuchen Sie es in einigen Minuten erneut oder wenden Sie sich an Ihren Administrator.",
+        "sso_no_group": "Ihre Gruppen beim Identitätsanbieter sind keiner Rolle zugeordnet. Bitten Sie Ihren Administrator, Ihnen Zugriff zu geben.",
+        "sso_disabled": "Die Einmalanmeldung ist nicht aktiviert.",
+        "sso_reauth_required": "Ihre Sitzung der Einmalanmeldung ist abgelaufen. Melden Sie sich erneut über Ihren Identitätsanbieter an.",
+        "account_suspended": "Dieses Konto ist gesperrt: Die Gruppen beim Identitätsanbieter passen zu keiner Rolle mehr. Wenden Sie sich an Ihren Administrator."
+      }
     }
   },
   "setup": {
@@ -2323,7 +3333,7 @@
       "page": "Seite {{page}} von {{totalPages}}",
       "total": "({{count}} insgesamt)"
     },
-    "noPermission": "You don't have permission to view the audit log."
+    "noPermission": "Sie haben keine Berechtigung, das Audit-Log anzuzeigen."
   },
   "usage": {
     "page": {
@@ -2374,13 +3384,18 @@
         "completion": "Completion",
         "routing": "Router",
         "guardrail": "Guardrail",
-        "judge": "Bewerter"
+        "judge": "Bewerter",
+        "compaction": "Kompaktierung",
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "Completion",
         "routing": "Router",
         "guardrail": "Guardrail",
-        "judge": "Bewerter"
+        "judge": "Bewerter",
+        "compaction": "kompaktierung",
+        "rewrite": "rewrite"
       },
       "errors": {
         "loadFailedPrefix": "Nutzungsdaten konnten nicht geladen werden:",
@@ -2390,6 +3405,7 @@
         "totalCalls": "Gesamtaufrufe",
         "completionCalls": "Completion-Aufrufe",
         "routerCalls": "Router-Aufrufe",
+        "routerCallsHint": "Routing-policy decision calls („$t(common.routingPolicies.labels.llm)“, „$t(common.routingPolicies.labels.semantic-intent)“), not routed requests",
         "guardrailCalls": "Guardrail-Aufrufe",
         "blockedCalls": "Blockierte Aufrufe",
         "errors": "Fehler"
@@ -2410,33 +3426,19 @@
         "bestCostPerformance": "Bestes Preis-Leistungs-Verhältnis",
         "deleted": "deleted"
       },
-      "showMoreModels": "{{count}} weiteres Modell anzeigen",
-      "showMoreModels_other": "{{count}} weitere Modelle anzeigen",
-      "showFewerModels": "Weniger Modelle anzeigen",
       "recentCalls": {
         "title": "Letzte Aufrufe",
-        "empty": "Keine Nutzungsdatensätze für diesen Zeitraum.",
-        "columns": {
-          "time": "Zeit",
-          "router": "Router",
-          "model": "Modell",
-          "type": "Typ",
-          "caller": "Aufrufer",
-          "in": "Ein",
-          "out": "Aus",
-          "cost": "Kosten",
-          "latency": "Latenz",
-          "ttft": "TTFT",
-          "tokensPerSec": "Tok/s",
-          "status": "Status"
-        }
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Zurück",
         "next": "Weiter",
         "pageOf": "Seite {{page}} von {{totalPages}}",
         "totalRecords": "({{count}} Datensätze insgesamt)"
-      }
+      },
+      "mcpNote": "MCP-Aufrufe haben weder Tokens noch Kosten: Summen und Diagramme umfassen nur Modellaufrufe."
     },
     "record": {
       "back": "Zurück",
@@ -2448,9 +3450,11 @@
       },
       "sections": {
         "identity": "Identität",
+        "tokensUnknown": "k. A.",
         "tokensAndCost": "Tokens & Kosten",
         "performanceAndOutcome": "Leistung & Ergebnis",
-        "traceLog": "Spurprotokoll"
+        "traceLog": "Spurprotokoll",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "Datensatz-ID",
@@ -2481,79 +3485,88 @@
       "eventCount": "{{count}} Ereignis",
       "eventCount_other": "{{count}} Ereignisse",
       "noTrace": "Keine Spur verfügbar. Spurdaten werden nur für neue Aufrufe erfasst.",
-      "routedByException": "Passthrough-Ausnahme"
+      "routedByException": "Passthrough-Ausnahme",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Kontextfenster",
+        "target": "Target",
+        "tokens": "Tokens vorher → nachher",
+        "step": "Step",
+        "noSteps": "Kein Kompaktierungsschritt ausgeführt.",
+        "summaryModel": "Zusammenfassungsmodell",
+        "summaryCost": "Zusammenfassungskosten",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
-      "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "kind": "Ereignisart",
+      "allKinds": "Alle Arten"
     },
     "kinds": {
       "attempt": "Attempt",
       "routing": "Routing",
       "guardrail": "Guardrail",
       "judge": "Judge",
+      "compaction": "Kompaktion",
       "mcp": "MCP",
-      "proxy": "Proxy"
+      "proxy": "Proxy",
+      "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "Erfolg",
+      "error": "Fehler",
+      "blocked": "Blockiert",
       "timeout": "Timeout",
-      "budget_exceeded": "Budget exceeded"
-    },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
+      "budget_exceeded": "Budget überschritten"
     },
     "list": {
       "title": "Requests",
-      "empty": "No requests match these filters.",
-      "loadFailedPrefix": "Failed to load the timeline:",
+      "empty": "Keine Anforderungen entsprechen diesen Filtern.",
+      "loadFailedPrefix": "Fehler beim Laden der Zeitleiste:",
       "retry": "Retry",
-      "expand": "Show events",
-      "collapse": "Hide events",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "uncorrelated": "Not correlated",
-      "uncorrelatedHint": "This event carries no trace id, so it is shown alone and never merged with another request.",
-      "unknownCost": "Cost unknown",
-      "noRouter": "No router",
-      "cost": "Cost"
+      "clientAborted": "Client disconnected",
+      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
+      "uncorrelated": "Nicht korreliert",
+      "uncorrelatedHint": "Dieses Ereignis hat keine Trace-ID, daher wird es einzeln angezeigt und nie mit einer anderen Anfrage zusammengeführt.",
+      "unknownCost": "Kosten unbekannt",
+      "noRouter": "Kein Router",
+      "cost": "Cost",
+      "gateway": "Gateway",
+      "anonymous": "Anonym",
+      "byUser": "Persönliches Token"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
-      "tokens": "{{in}} in / {{out}} out",
-      "blockedBy": "Blocked by {{rule}}",
-      "openRecord": "Open usage record"
+      "tokens": "{{in}} eingehend / {{out}} ausgehend",
+      "blockedBy": "Blockiert durch {{rule}}"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Page {{page}} of {{totalPages}}",
-      "total": "{{count}} requests"
+      "total": "{{count}} Anfragen"
+    },
+    "live": {
+      "live": "Live",
+      "paused": "Paused",
+      "hint": "Requests still being served appear first and update as each step happens.",
+      "inProgress": "In progress",
+      "detail": "Details",
+      "noSteps": "No steps recorded yet.",
+      "stage": {
+        "routing": "Routing",
+        "attempt": "Attempt {{n}} sent",
+        "streaming": "Attempt {{n}} answering",
+        "retrying": "Trying the next model",
+        "completing": "Completing",
+        "guardrail": "Checking guardrails",
+        "working": "Working"
+      }
     }
   },
   "playground": {
@@ -2561,7 +3574,8 @@
     "subtitle": "Modelle testen, Antworten vergleichen und Prompt-Vorlagen speichern.",
     "mode": {
       "single": "Einzeln",
-      "compare": "Vergleichen"
+      "compare": "Vergleichen",
+      "label": "Ansichtsmodus"
     },
     "token": {
       "label": "Token:",
@@ -2634,7 +3648,11 @@
       "guardrailTokensTitle": "Guardrail-Bewertungs-Tokens",
       "stop": "Stopp",
       "inputPlaceholder": "Dieselbe Nachricht an beide Modelle senden..."
-    }
+    },
+    "send": "Senden",
+    "showKey": "Schlüssel anzeigen",
+    "hideKey": "Schlüssel verbergen",
+    "messageLabel": "Nachricht"
   },
   "help": {
     "title": "Hilfe & Support",
@@ -2728,6 +3746,14 @@
     "errors": {
       "loadFailed": "Benutzer konnten nicht geladen werden",
       "addFailed": "Fehler"
+    },
+    "ssoBadge": "Einmalanmeldung",
+    "ssoBadgeHint": "Per Einmalanmeldung erstellt: Anmeldung mit Passwort nicht möglich.",
+    "suspendedBadge": "Gesperrt",
+    "suspendedHint": "Die Gruppen beim Identitätsanbieter passen zu keiner Rolle mehr. Das Konto kann Routerly erst wieder nutzen, wenn es sich erneut mit einer zugeordneten Gruppe anmeldet.",
+    "actions": {
+      "edit": "Bearbeiten",
+      "delete": "Entfernen"
     }
   },
   "userEdit": {
@@ -2743,7 +3769,9 @@
     "errors": {
       "loadFailed": "Benutzer konnte nicht geladen werden",
       "saveFailed": "Speichern fehlgeschlagen"
-    }
+    },
+    "ssoManaged": "Dieses Konto wird über die Einmalanmeldung verwaltet. E-Mail, Rolle und Router folgen bei jeder Anmeldung den Gruppen des Identitätsanbieters; ändern Sie die Gruppenzuordnung unter Einstellungen › Sicherheit.",
+    "suspended": "Dieses Konto ist gesperrt: Die letzte Einmalanmeldung wurde abgelehnt, weil die Gruppen zu keiner Rolle passen. Angezeigt werden die zuletzt bekannte Rolle und Router. Nach der nächsten erfolgreichen Einmalanmeldung funktioniert es wieder."
   },
   "roles": {
     "toolbarTitle": "Rollen und Berechtigungen verwalten. Integrierte Rollen können nicht geändert werden.",
@@ -2777,7 +3805,6 @@
       "roleWrite": "Rollen – Schreiben",
       "auditRead": "Audit-Log – Lesen",
       "modulesRead": "Module – Lesen",
-      "modulesManage": "Module – Verwalten",
       "connectionsRead": "Verbindungen – Lesen",
       "connectionsManage": "Verbindungen – Verwalten",
       "resilienceRead": "Resilienz – Lesen",
@@ -2787,7 +3814,14 @@
       "optimizersRead": "Optimizer – Lesen",
       "optimizersManage": "Optimizer – Verwalten",
       "experimentsRead": "Experimente – Lesen",
-      "experimentsManage": "Experimente – Verwalten"
+      "experimentsManage": "Experimente – Verwalten",
+      "traceCapture": "Trace-Inhalt – Aktivieren und löschen",
+      "traceRead": "Trace-Inhalt – Anzeigen",
+      "mcpgwRead": "MCP-Server – Lesen",
+      "mcpgwManage": "MCP-Server – Verwalten",
+      "mcpgwUse": "MCP-Gateway – Tools nutzen",
+      "spendGroupsRead": "Ausgabegruppen – Lesen",
+      "spendGroupsManage": "Ausgabegruppen – Verwalten"
     },
     "errors": {
       "loadFailed": "Rollen konnten nicht geladen werden",
@@ -2795,15 +3829,23 @@
       "createFailed": "Rolle konnte nicht erstellt werden",
       "deleteFailed": "Rolle konnte nicht gelöscht werden"
     },
-    "noPermission": "You don't have permission to view roles."
+    "noPermission": "Sie haben keine Berechtigung, Rollen anzuzeigen."
   },
   "profiles": {
     "list": {
       "title": "Profile",
       "subtitle": "Wiederverwendbare Routing-, Optimizer- und Sicherheitskonfigurationen",
       "noPermission": "Du hast keine Berechtigung, Profile anzuzeigen.",
-      "newProfile": "Neues {{kind}}-Profil",
-      "empty": "Noch keine {{kind}}-Profile.",
+      "newProfile": {
+        "routing": "Neues Routing-Profil",
+        "optimizer": "Neues Optimizer-Profil",
+        "security": "Neues Sicherheitsprofil"
+      },
+      "empty": {
+        "routing": "Es gibt noch keine Routing-Profile.",
+        "optimizer": "Es gibt noch keine Optimizer-Profile.",
+        "security": "Es gibt noch keine Sicherheitsprofile."
+      },
       "builtin": "Integriert",
       "custom": "Benutzerdefiniert",
       "view": "Anzeigen",
@@ -2825,14 +3867,39 @@
       "errors": {
         "loadFailed": "Profile konnten nicht geladen werden",
         "deleteFailed": "Profil konnte nicht gelöscht werden"
+      },
+      "summary": {
+        "routing": "Aktive Richtlinien: {{n}} · {{selector}}",
+        "optimizer": "Aktive Schritte: {{n}}",
+        "security": "Schutzmaßnahmen: {{rules}} · PII-Richtlinien: {{pii}}",
+        "injection": "Injection-Erkennung: an"
       }
+    },
+    "builtinLabels": {
+      "auto": "Automatisch",
+      "cheap": "Günstig",
+      "fast": "Schnell",
+      "coding": "Programmierung",
+      "optimizer-safe": "Sicher",
+      "optimizer-balanced": "Ausgewogen",
+      "optimizer-aggressive": "Aggressiv",
+      "balanced": "Ausgewogen",
+      "offline": "Offline",
+      "security-injection": "Injection-Schutz",
+      "security-pii": "PII-Schwärzung",
+      "security-pii-reversible": "PII-Maskierung (umkehrbar)",
+      "security-complete": "Vollständiger Schutz"
     },
     "form": {
       "backToProfiles": "Zurück zu Profile",
-      "newProfileTitle": "Neues {{kind}}-Profil",
+      "newProfileTitle": {
+        "routing": "Neues Routing-Profil",
+        "optimizer": "Neues Optimizer-Profil",
+        "security": "Neues Sicherheitsprofil"
+      },
       "editProfileTitle": "{{label}} bearbeiten",
       "builtinHint": "Integrierte Profile können nicht bearbeitet werden. Klone eines, um es anzupassen.",
-      "assignHint": "{{article}} {{kind}}-Profil kann einer beliebigen Anzahl von Routern zugewiesen werden.",
+      "assignHint": "Dieses Profil kann einer beliebigen Anzahl von Routern zugewiesen werden.",
       "noPermission": "Du hast keine Berechtigung, Profile anzuzeigen.",
       "label": "Bezeichnung",
       "optimizers": "Optimizer",
@@ -2850,7 +3917,44 @@
         "notFound": "Profil nicht gefunden.",
         "loadFailed": "Profil konnte nicht geladen werden",
         "saveFailed": "Profil konnte nicht gespeichert werden"
+      },
+      "selector": {
+        "label": "Selektor",
+        "argmax": "Höchste Bewertung (argmax)",
+        "weightedRandom": "Gewichtet zufällig",
+        "argmaxHint": "Wählt immer das Modell mit der höchsten Bewertung.",
+        "weightedRandomHint": "Wählt zufällig, gewichtet nach Bewertung: Modelle mit höherer Bewertung werden häufiger gewählt."
+      },
+      "traceContent": {
+        "label": "Trace-Inhalt",
+        "hint": "Erfasst die Eingaben und Antworten der über dieses Profil erfolgten Routing- und Beurteilungsaufrufe. Standardmäßig deaktiviert; aktiviert nicht automatisch die Erfassung für die Router, die es verwenden.",
+        "toggle": "Routing- und Beurteilungstext erfassen"
+      },
+      "fallbackStrategy": {
+        "title": "Fallback-Strategie",
+        "hint": "Was passiert, wenn das gewählte Modell vor der Antwort fehlschlägt.",
+        "abortWarning": "Abort verwirft die Anfrage bei erstem Fehler des Anbieters, ohne ein anderes Modell zu versuchen. Verwende dies nur, wenn Antworten von anderen Modellen nicht akzeptabel sind.",
+        "options": {
+          "next-best": {
+            "label": "Nächstbestes Modell",
+            "description": "Versuche das nächste Modell in der Rangliste. Standard."
+          },
+          "retry-after-cooldown": {
+            "label": "Nach Cooldown erneut versuchen",
+            "description": "Warten Sie 2 Sekunden und versuchen Sie dasselbe Modell erneut, höchstens zweimal pro Anfrage, dann wechseln Sie zum nächsten Modell. Modelle, die von „$t(common.routingPolicies.labels.health)“ auf Cooldown gesetzt wurden, werden nicht erneut versucht."
+          },
+          "abort": {
+            "label": "Abort",
+            "description": "Bei einem Fehler sofort abbrechen und den Anbieterfehler zurückgeben."
+          }
+        }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "Blockiert Prompt-Injection-Versuche in eingehenden Anfragen. Ändert weder Anfragen noch Antworten.",
+      "security-pii": "Ersetzt E-Mail-Adressen, Telefonnummern, Kartennummern, SSNs und IBANs in Anfragen und Antworten durch Platzhalter.",
+      "security-pii-reversible": "Maskiert personenbezogene Daten in Anfragen und stellt sie in der an den Client zurückgegebenen Antwort wieder her.",
+      "security-complete": "Blockierung von Prompt-Injection plus Schwärzung personenbezogener Daten in Anfragen und Antworten."
     }
   },
   "connectClient": {
@@ -2926,26 +4030,35 @@
       "modelDescription": "lässt Routerly wählen. Jede Modell-ID von der",
       "modelsLink": "Modelle",
       "worksToo": "Seite funktioniert ebenfalls."
+    },
+    "examples": {
+      "title": "Codebeispiele",
+      "description": "Fertig zum Einfügen: Code für deine Sprache. Endpunkt und Modell sind vorausgefüllt; ersetze das token durch eines von deinem Router.",
+      "router": "Router",
+      "noRouter": "Kein Router ausgewählt",
+      "language": "Sprache",
+      "variant": "Aufruftyp",
+      "variants": {
+        "simple": "Einfacher Aufruf",
+        "streaming": "Streaming",
+        "tools": "Tools"
+      },
+      "tokenLink": "Erstelle oder sieh dir die token von {{name}} an",
+      "routersLink": "Wähle einen Router, um dessen token zu erstellen"
     }
   },
   "callConfig": {
     "title": "Aufrufkonfiguration",
-    "hint": "Lass den Router Aufwand, maximale Ausgabe-Tokens und Ausführlichkeit je Anfrage anhand der geschätzten Komplexität festlegen. Standardmäßig aus: ausgeschaltet bleibt der Aufruf an den Anbieter unverändert.",
-    "fromProfileHint": "Zeigt die Konfiguration des zugewiesenen Routing-Profils. Bearbeite sie auf der Profilseite.",
+    "fromProfileHint": "Zeigt die Konfiguration des zugewiesenen Routing-Profils. Bearbeiten Sie es auf der Profilseite.",
     "enable": "Aufrufkonfiguration aktivieren",
-    "disabled": "Die Aufrufkonfiguration ist aus. Anfragen werden mit den Parametern des Clients weitergeleitet.",
-    "fromProfile": "Aus dem Profil",
-    "tierColumn": "Komplexität",
-    "unset": "Nicht gesetzt",
-    "clientPolicy": "Wenn der Client es bereits setzt",
-    "keep": "Wert des Clients behalten",
-    "override": "Mit Router-Wert überschreiben",
+    "disabled": "Aufrufkonfiguration ist deaktiviert. Anfragen werden mit den vom Client gesendeten Parametern weitergeleitet.",
+    "fromProfile": "Vom Profil",
     "mediumFromTokens": "Mittel ab (Eingabe-Tokens)",
     "highFromTokens": "Hoch ab (Eingabe-Tokens)",
-    "thresholdsHint": "Geschätzte Eingabe-Tokens unter der mittleren Schwelle gelten als niedrige Komplexität; ab der hohen Schwelle als hoch. Leer lassen für die Standardwerte (2000 und 16000).",
-    "hardCapWarning": "Maximale Ausgabe-Tokens sind eine harte Grenze: längere Antworten werden abgeschnitten (finish_reason `length` / stop_reason `max_tokens`). Bei Anthropic begrenzt sie auch das Thinking.",
-    "invalidMax": "Maximale Ausgabe-Tokens müssen eine ganze Zahl zwischen {{min}} und {{max}} sein.",
-    "invalidThresholds": "Die mittlere Schwelle muss unter der hohen liegen.",
+    "thresholdsHint": "Unter Mittel: niedrig. Ab Hoch: hoch. Bei Ausgabe-Tokens gewinnt die höhere Stufe. Leer = Standardwerte (2000 und 16000).",
+    "hardCapWarning": "Harte Grenze: längere Antworten werden abgeschnitten.",
+    "invalidMax": "Max. Ausgabe-Tokens muss eine ganze Zahl zwischen {{min}} und {{max}} sein.",
+    "invalidThresholds": "Die Mittel-Schwelle muss niedriger sein als die Hoch-Schwelle.",
     "tier": {
       "low": "Niedrig",
       "medium": "Mittel",
@@ -2957,8 +4070,8 @@
       "verbosity": "Ausführlichkeit"
     },
     "reason": {
-      "client_kept": "Wert des Clients behalten",
-      "unsupported": "vom Modell nicht unterstützt",
+      "client_kept": "Clientwert beibehalten",
+      "unsupported": "wird vom Modell nicht unterstützt",
       "invalid": "ungültiger Wert"
     },
     "trace": {
@@ -2968,15 +4081,604 @@
         "router": "Router",
         "profile": "Profil"
       },
-      "inputTokens": "Eingabe-Tokens (gesch.)",
-      "tools": "Tools",
+      "inputTokens": "Eingabe-Tokens (geschätzt)",
+      "tools": "Werkzeuge",
       "messages": "Nachrichten",
-      "thresholds": "Schwellen",
+      "thresholds": "Schwellenwerte",
       "desired": "Konfiguriert",
       "skipped": "übersprungen",
       "none": "keine Einstellungen",
       "yes": "ja",
-      "no": "nein"
+      "no": "nein",
+      "policyStatus": {
+        "failed": "fehlgeschlagen",
+        "timeout": "Zeitüberschreitung"
+      },
+      "policyWeight": "Gewicht {{weight}}",
+      "fallback": "Keine Richtlinie antwortete: die auf Eingabe-Tokens basierende Stufe wurde verwendet.",
+      "outputTokens": "Angeforderte Ausgabe-Tokens",
+      "outputThresholds": "Ausgabe-Schwellenwerte",
+      "modeValues": "Erweiterter Modus",
+      "proposal": "Vorschlag",
+      "adjusted": {
+        "clamped": "in den Bereich gebracht",
+        "rejected": "abgelehnt",
+        "not_managed": "ignoriert (nicht verwaltet)"
+      },
+      "valuesCombined": "Kombiniert aus den Richtlinien",
+      "warning": {
+        "low_tier_high_effort": "Stufe Niedrig mit Aufwand Hoch: angewendet, nicht blockiert. Prüfen Sie die Vorschläge im erweiterten Modus oder die Spalten der Stufen."
+      },
+      "attemptStatus": {
+        "ok": "beantwortet",
+        "failed": "fehlgeschlagen",
+        "timeout": "zu langsam",
+        "skipped": "übersprungen"
+      },
+      "attempts": "Versuchte Modelle",
+      "inactive": {
+        "no_policy": "Aufrufkonfiguration ist aktiv, aber keine Richtlinie ist aktiviert: Anfrage nicht verändert."
+      }
+    },
+    "editProfile": "Profil bearbeiten",
+    "error": {
+      "invalid_max_output_tokens": "Max. Ausgabe-Tokens muss eine ganze Zahl zwischen {{min}} und {{max}} sein.",
+      "invalid_thresholds": "Die Mittel-Schwelle muss niedriger sein als die Hoch-Schwelle.",
+      "duplicate_policy": "Jede Richtlinie darf nur einmal vorkommen.",
+      "policy_model_required": "Wählen Sie für jede aktivierte modellbasierte Richtlinie ein Modell.",
+      "invalid_policy_timeout": "Die Wartezeit muss zwischen 500 und 60000 ms liegen.",
+      "invalid_policy_mode": "Der erweiterte Modus ist nur für modellbasierte Richtlinien verfügbar.",
+      "invalid_policy_fallback": "Reserve-Modelle müssen sich voneinander und vom Hauptmodell unterscheiden."
+    },
+    "intro": {
+      "what": "Legt fest, WIE das gewählte Modell aufgerufen wird: Aufwand, max. Ausgabe-Tokens und Ausführlichkeit, abhängig von der Anfrage."
+    },
+    "preview": {
+      "title": "Vorschau",
+      "tokens": "Eingabe-Tokens der Beispielanfrage",
+      "tokensUnit": "Eingabe-Tokens",
+      "tools": "mit Werkzeugen",
+      "invalid": "Geben Sie eine Anzahl Eingabe-Tokens ein, 0 oder mehr.",
+      "result": "Eine Anfrage mit {{tokens}} Eingabe-Tokens gehört zur Stufe {{tier}}. Sie wird aufgerufen mit:",
+      "mechanicalOnly": "Die Vorschau nutzt nur die Token-Schwellenwerte: die modellbasierten Richtlinien (in beiden Modi) lesen die echte Anfrage und werden hier nicht simuliert. Probieren Sie sie im Playground aus und prüfen Sie sie in Nutzung.",
+      "outputTokens": "Vom Beispiel angeforderte Ausgabe-Tokens",
+      "outputTokensPlaceholder": "optional",
+      "outputTokensUnit": "angeforderte Ausgabe-Tokens"
+    },
+    "warning": {
+      "values_nothing_to_propose": "{{policy}} ist im erweiterten Modus, aber es wurde keine Einstellung angewendet: es hat nichts vorzuschlagen und wählt nur die Stufe.",
+      "values_single_cap": "{{policy}} ist im erweiterten Modus, aber das Ausgabelimit hat denselben Anfangs- und Endwert ({{value}}): das Modell kann es nicht ändern.",
+      "no_policy_enabled": "Keine Richtlinie aktiv: Die Anfrage wird nicht verändert."
+    },
+    "evidence": "Um zu sehen, dass es funktioniert, öffnen Sie die Aufrufe in Nutzung: die Aufrufdetails zeigen die Stufe, die Quelle (Router oder Profil) und die angewendeten oder übersprungenen Einstellungen, und der Trace-Eintrag \"router:call-config\" zeigt, wie die Stufe entschieden wurde.",
+    "evidenceLink": "Öffnen Sie die Aufrufe dieses Routers in Nutzung",
+    "policies": {
+      "title": "Richtlinien, die die Komplexität bestimmen",
+      "intro": "Die erste hat das größte Gewicht. Aktive Richtlinien laufen parallel.",
+      "type": {
+        "tokens": "Eingabe-Tokens",
+        "llm": "KI-Einschätzung",
+        "decision": "Entscheidungsmodell"
+      },
+      "hint": {
+        "tokens": "Vergleicht Eingabe-Tokens mit den Schwellen. Kostenlos und immer verfügbar.",
+        "llm": "Ein KI-Modell schätzt die Komplexität: ein zusätzlicher Aufruf pro Anfrage.",
+        "decision": "Ein Entscheidungsmodell klassifiziert die Anfrage: schneller und günstiger."
+      },
+      "timeout": "Maximale Wartezeit (ms)",
+      "mode": "Erweiterter Modus: das Modell schlägt die Werte vor",
+      "modeHint": {
+        "tier": "Aus: Das Modell wählt nur die Stufe, und die angewendeten Einstellungen sind die unten aktivierten.",
+        "values": "Ein: das Modell schlägt zusätzlich Aufwand, Max. Ausgabe-Tokens und Ausführlichkeit vor, innerhalb des Bereichs der Werte, die Sie in den Stufen-Spalten eingetragen haben. Die Vorschläge werden positionsabhängig mit den anderen Richtlinien kombiniert, wie die Stufe."
+      },
+      "modeRange": "Max. Ausgabe-Tokens zwischen {{min}} und {{max}}.",
+      "models": "Modelle (Haupt- und Reservemodelle)",
+      "timeoutHint": "Gesamtzeit, die diese Regel warten darf. Sie wird zwischen dem Hauptmodell und den Reserven geteilt.",
+      "model": "Modell",
+      "reserves": "Reservemodelle"
+    },
+    "mediumFromOutputTokens": "Mittel ab (angeforderte Ausgabe-Tokens)",
+    "highFromOutputTokens": "Hoch ab (angeforderte Ausgabe-Tokens)",
+    "outputThresholdUnused": "Nicht verwendet",
+    "outputThresholdsHint": "Optional. Sie zählen die vom Client angefragten Ausgabe-Tokens (maximale Tokens): die höhere Stufe zwischen Eingabe und Ausgabe gewinnt. Leer lassen, um nur die Eingabe-Tokens zu zählen.",
+    "valuesCombined": "Werte aus den Richtlinien kombiniert",
+    "apply": {
+      "title": "Anzuwendende Einstellungen",
+      "intro": "Wählen Sie, was der Router bei jedem Aufruf setzt; der Rest bleibt unverändert.",
+      "setting": "{{setting}} anwenden",
+      "override": "Den vom Client gesendeten Wert ersetzen",
+      "hint": {
+        "effort": "Geringer, mittlerer oder hoher Aufwand folgt der von den Regeln gewählten Stufe.",
+        "maxOutputTokens": "Das Limit bewegt sich vom unten angegebenen niedrigsten bis zum höchsten Wert, wenn die Stufe von niedrig zu hoch wechselt.",
+        "verbosity": "Kurze, normale oder detaillierte Antworten folgen der von den Regeln gewählten Stufe."
+      },
+      "cap": {
+        "min": "Von (Tokens)",
+        "max": "Bis (Tokens)"
+      },
+      "custom": "Diese Konfiguration verwendet pro Stufe voreingestellte Werte aus früheren Versionen: {{list}}. Beim Speichern im Dashboard werden sie automatisch übernommen.",
+      "makeAuto": "Automatisieren"
+    },
+    "advanced": {
+      "thresholds": "Token-Schwellen",
+      "output": "Limit für Ausgabe-Tokens",
+      "client": "Vom Client bereits gesendete Werte"
+    },
+    "hint": "Lass den Router Aufwand, maximale Ausgabe-Tokens und Ausführlichkeit je Anfrage anhand der geschätzten Komplexität festlegen. Standardmäßig aus: ausgeschaltet bleibt der Aufruf an den Anbieter unverändert."
+  },
+  "privacy": {
+    "title": "Datenschutz",
+    "disclaimer": "Die Berechtigung ist eine Auswahl der hier angegebenen Metadaten. Sie ist keine rechtliche Zertifizierung, und Routerly überprüft sie nicht gegenüber dem Anbieter.",
+    "property": {
+      "retention": "Aufbewahrung",
+      "training": "Training",
+      "region": "Region"
+    },
+    "value": {
+      "unknown": "Unbekannt",
+      "retention": {
+        "zero": "Null-Aufbewahrung",
+        "retained": "Beibehalten"
+      },
+      "training": {
+        "excluded": "Aus dem Training ausgeschlossen",
+        "used": "Kann zum Training verwendet werden"
+      }
+    },
+    "source": {
+      "verified": "Verifiziert",
+      "operator": "Betreiber"
+    },
+    "field": {
+      "value": "Wert",
+      "source": "Quelle",
+      "verifiedAt": "Verifiziert am",
+      "expiresAt": "Ablaufdatum",
+      "reference": "Referenz",
+      "regionPlaceholder": "z. B. eu, us, eu-west-1",
+      "referencePlaceholder": "URL oder Hinweis (kein Geheimnis)",
+      "expiresPlaceholder": "Standard: 365 Tage nach der Verifizierung",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
+    },
+    "metadata": {
+      "hint": "Was der Anbieter für diese Verbindung zusichert. Eine nicht gesetzte Eigenschaft ist unbekannt und erfüllt niemals eine Anforderung.",
+      "inherited": "Von der Verbindung: {{value}}",
+      "inheritedNone": "Nicht in der Verbindung deklariert (unbekannt)",
+      "ownHint": "Durch das Festlegen eines Werts hier wird die Verbindung für dieses Modell überschrieben.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
+    },
+    "errors": {
+      "invalid": "Beheben Sie die Datenschutz-Metadatenfehler, bevor Sie speichern.",
+      "verifiedAtRequired": "Verifizierungsdatum erforderlich",
+      "verifiedAtInvalid": "Ungültiges Datum",
+      "expiresAtInvalid": "Ungültiges Datum",
+      "region": "Verwenden Sie 2-32 Zeichen: Kleinbuchstaben, Ziffern und Bindestriche",
+      "referenceTooLong": "Höchstens 500 Zeichen",
+      "regionInvalid": "Ungültiger Regionscode: Kleinbuchstaben, Ziffern und Bindestriche, 2-32 Zeichen",
+      "loadFailed": "Konnte die Datenschutz-Diagnose nicht laden."
+    },
+    "requirements": {
+      "title": "Datenschutzanforderungen",
+      "hint": "Ziele, die nicht alle Anforderungen erfüllen, werden vom Routing und von internen Aufrufen ausgeschlossen. Unbekannte, abgelaufene oder unverifizierte Metadaten erfüllen niemals.",
+      "zeroRetention": "Keine Aufbewahrung",
+      "zeroRetentionHint": "Der Anbieter darf keine Eingaben oder Ausgaben speichern.",
+      "noTraining": "Keine Trainingsnutzung",
+      "noTrainingHint": "Der Anbieter darf Eingaben oder Ausgaben nicht für Trainingszwecke verwenden.",
+      "regions": "Erlaubte Regionen",
+      "regionsHint": "Genaue Übereinstimmung mit dem deklarierten Regionscode (eu-west-1 ist nicht eu). Drücken Sie Enter, um eine Region hinzuzufügen.",
+      "regionsPlaceholder": "Regionscode hinzufügen",
+      "addRegion": "Hinzufügen",
+      "removeRegion": "Region {{region}} entfernen",
+      "verifiedOnly": "Nur verifizierte Angaben",
+      "verifiedOnlyHint": "Vom Betreiber gemachte Angaben erfüllen nicht.",
+      "none": "Keine Anforderungen: Jedes Ziel ist berechtigt.",
+      "fromProfile": "Aus Profil",
+      "fromProfileHint": "Das gebundene Profil \"{{label}}\" fügt diese Anforderungen hinzu. Sie werden mit den eigenen des Routers zusammengeführt: Die strengste Kombination gilt.",
+      "mergeNote": "Anforderungen des Routers und des gebundenen Profils werden zusammengeführt; die strengste gilt.",
+      "impact": "Ein Ziel, das nicht alle Anforderungen erfüllt, erhält keine Anfragen. Wenn kein Ziel berechtigt ist, beantwortet der Router jede Anfrage mit einem Fehler (503). Überprüfen Sie die Berechtigung unten, bevor Sie speichern."
+    },
+    "eligibility": {
+      "title": "Zielberechtigung",
+      "inactive": "Keine Datenschutzanforderungen sind aktiv, daher ist jedes Ziel berechtigt.",
+      "effective": "Gültige Anforderungen",
+      "destination": "Ziel",
+      "roleCol": "Rolle",
+      "status": "Status",
+      "reasons": "Gründe",
+      "claims": "Deklarierte Ansprüche",
+      "eligible": "Berechtigt",
+      "excluded": "Ausgeschlossen",
+      "unknownClaim": "unbekannt",
+      "expired": "abgelaufen",
+      "expires": "bis {{date}}",
+      "empty": "Dieser Router hat keine Ziele.",
+      "loading": "Lade Berechtigungen...",
+      "role": {
+        "candidate": "Kandidat",
+        "routing-llm": "Routing LLM",
+        "guardrail": "Schutzregel",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+        "call-config": "Aufrufkonfiguration",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
+        "ranking-decision": "Ranking per Entscheidungsmodell"
+      },
+      "passthrough": "Passthrough forward ist niemals berechtigt, solange Datenschutzanforderungen aktiv sind: Es verwendet die eigenen Anmeldeinformationen des Clients, daher kann Routerly nicht seinen Plan, seine Region oder seine Aufbewahrung kennen. Nur die eigenen Modelle dieses Routers sind berechtigt.",
+      "intro": "Jedes Ziel wird anhand der oben genannten Anforderungen geprüft, basierend auf den auf seiner Verbindung oder seinem Modell deklarierten Datenschutzansprüchen. Unbekannte Ansprüche erfüllen niemals eine Anforderung.",
+      "blockingTitle": "Kein Ziel ist berechtigt.",
+      "blocking": "So gespeichert lehnt der Router jede Anfrage mit einem Fehler (503) ab. Erklären Sie die fehlenden Ansprüche für die untenstehenden Ziele oder lockern Sie die Anforderungen.",
+      "summary": "{{eligible}} von {{total}} Zielen erhalten Anfragen.",
+      "otherExcluded": "{{count}} ausgeschlossenes Ziel mit einer anderen Rolle („$t(privacy.eligibility.role.routing-llm)“, „$t(privacy.eligibility.role.guardrail)“, „$t(privacy.eligibility.role.semantic-intent)“) verliert nur diese Funktion.",
+      "fix": "Fix",
+      "declare": "Ansprüche deklarieren"
+    },
+    "reason": {
+      "retention_unknown": "Aufbewahrung unbekannt",
+      "retention_expired": "Aufbewahrungsanspruch abgelaufen",
+      "retention_unverified": "Aufbewahrung nur vom Betreiber deklariert",
+      "retention_mismatch": "Aufbewahrung ungleich Null",
+      "training_unknown": "Training unbekannt",
+      "training_expired": "Trainingsanspruch abgelaufen",
+      "training_unverified": "Training nur vom Betreiber deklariert",
+      "training_mismatch": "Kann zum Training verwendet werden",
+      "region_unknown": "Region unbekannt",
+      "region_expired": "Regionenanspruch abgelaufen",
+      "region_unverified": "Region nur vom Betreiber deklariert",
+      "region_mismatch": "Region nicht erlaubt",
+      "passthrough_unverifiable": "Passthrough kann nicht verifiziert werden"
+    },
+    "trace": {
+      "routerTitle": "Datenschutz-Filter",
+      "checkedTitle": "Datenschutzprüfung",
+      "blockedTitle": "Datenschutz blockiert",
+      "required": "Erforderlich",
+      "eligible": "Berechtigt",
+      "excluded": "Ausgeschlossen",
+      "none": "keine",
+      "call": "Aufruf"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
+  },
+  "permissionPicker": {
+    "readOnly": "Nur lesen",
+    "all": "Alle meine Berechtigungen",
+    "clear": "Zurücksetzen"
+  },
+  "traceContent": {
+    "noPermission": "Sie benötigen die Berechtigung trace:capture, um dies zu ändern.",
+    "deleteConfirm": "Den erfassten Prompt- und Antworttext löschen? Dies kann nicht rückgängig gemacht werden.",
+    "deleted": "Erfasster Text aus {{count}} Eintrag(en) gelöscht.",
+    "deleteRouter": "Erfassten Text dieses Routers löschen",
+    "deleteAll": "Allen erfassten Text löschen"
+  },
+  "decision": {
+    "egressNotice": "Dieser Anbieter beantwortet Fragen zu Inhalten, daher werden die Texte von Anfragen und Antworten, die ein Feature an ihn sendet, mit diesem Drittanbieter geteilt. Verwenden Sie ihn nur, wenn Ihre Datenrichtlinie dies erlaubt."
+  },
+  "mcpServers": {
+    "title": "MCP servers",
+    "add": "MCP-Server hinzufügen",
+    "empty": "Noch keine MCP-Server. Fügen Sie einen hinzu, damit Clients dessen Tools über Routerly nutzen können.",
+    "readOnly": "Sie können dies nur ansehen, nicht ändern: dafür wird die Berechtigung mcpgw:manage benötigt.",
+    "noPermission": "Sie haben keine Berechtigung, MCP-Server anzuzeigen.",
+    "edit": "Edit",
+    "view": "Ansehen",
+    "delete": "Delete",
+    "save": "Save",
+    "saving": "Saving…",
+    "close": "Close",
+    "enable": "Aktivieren",
+    "disable": "Deaktivieren",
+    "confirmDelete": "MCP-Server \"{{name}}\" entfernen? Clients verlieren sofort Zugriff auf dessen Tools.",
+    "toolsOn": "{{on}} von {{total}} aktiviert",
+    "notDiscovered": "Tools noch nicht entdeckt",
+    "columns": {
+      "name": "Server",
+      "url": "URL",
+      "state": "State",
+      "tools": "Tools",
+      "address": "Adresse"
+    },
+    "state": {
+      "enabled": "On",
+      "disabled": "Off",
+      "local": "Lokal"
+    },
+    "scope": {
+      "off": "Off",
+      "read": "Read",
+      "write": "Write"
+    },
+    "errors": {
+      "loadFailed": "Die MCP-Server konnten nicht geladen werden.",
+      "saveFailed": "Der MCP-Server konnte nicht gespeichert werden.",
+      "deleteFailed": "Der MCP-Server konnte nicht entfernt werden.",
+      "discoverFailed": "Der Server konnte nicht erreicht werden.",
+      "mcp_stdio_unsupported_platform": "Lokale Server sind unter Windows nicht verfügbar.",
+      "envName": "Ungültiger Name: Buchstaben, Ziffern und _, nicht mit einer Ziffer beginnend.",
+      "headerName": "Ungültiger Name: nur Buchstaben, Ziffern und Bindestriche."
+    },
+    "form": {
+      "titleNew": "MCP-Server hinzufügen",
+      "titleEdit": "MCP server: {{name}}",
+      "label": "Name",
+      "id": "Identifier",
+      "idHint": "Kleinbuchstaben, Ziffern und Bindestriche. Nach dem Erstellen festgelegt; dient als Präfix für die Tool-Namen.",
+      "url": "URL (Streamable HTTP)",
+      "headers": "Header an den Server senden",
+      "headersHint": "Für die Authentifizierung. Werte werden verschlüsselt gespeichert und nie wieder angezeigt; lassen Sie einen Wert leer, um ihn zu behalten.",
+      "timeout": "Timeout (Sekunden)",
+      "limits": "Aufruflimit",
+      "enabled": "Server aktiv",
+      "tools": "Tools",
+      "toolsHint": "Tools sind deaktiviert, bis Sie sie einschalten. Schreiben markiert ein Tool, das Änderungen bewirkt: dessen Aufrufe werden protokolliert.",
+      "discover": "Tools entdecken",
+      "discovering": "Server wird abgefragt...",
+      "noTools": "Der Server bietet keine Tools an.",
+      "toolAccess": "Zugriff auf {{name}}",
+      "missingUpstream": "vom Server nicht mehr angeboten",
+      "back": "Zurück zu den MCP-Servern",
+      "urlHint": "Jede Adresse ist erlaubt: LAN, localhost und link-local. Nur der Server-Administrator legt die URL fest, niemals der Client.",
+      "noHeaders": "Keine Header.",
+      "timeoutHint": "Ein längerer Aufruf wird abgebrochen und als Fehler protokolliert.",
+      "maxResponse": "Antwortlimit (KB)",
+      "maxResponseHint": "Eine längere Antwort des Servers wird abgelehnt.",
+      "test": "Verbindung testen",
+      "testing": "Teste...",
+      "testOk": "Die Verbindung funktioniert. Verfügbare Tools: {{count}}.",
+      "command": "Befehl",
+      "commandChanged": "Befehl geändert: Speichern Sie und führen Sie dann „Tools entdecken“ erneut aus.",
+      "envHint": "Werte werden verschlüsselt gespeichert und nie wieder angezeigt; lassen Sie einen Wert leer, um ihn zu behalten.",
+      "envName": "Variablenname",
+      "envValue": "Variablenwert",
+      "noEnv": "Keine Umgebungsvariablen.",
+      "commandHint": "Programm, das auf dem Routerly-Rechner ausgeführt wird, zum Beispiel npx, node oder uvx.",
+      "args": "Argumente",
+      "argsHint": "Ein Feld pro Argument, genau so gespeichert, wie es geschrieben ist (inklusive Leerzeichen und Zeilenumbrüchen). Geheimnisse gehören in Umgebungsvariablen: Argumente bleiben sichtbar.",
+      "addEnv": "Variable hinzufügen",
+      "addArg": "Argument hinzufügen",
+      "argN": "Argument {{n}}",
+      "noArgs": "Keine Argumente."
+    },
+    "fromCatalog": "Aus dem Katalog: {{name}}",
+    "sections": {
+      "general": "Allgemein",
+      "headers": "Header",
+      "tools": "Tools",
+      "oauth": "OAuth-Anmeldung",
+      "env": "Umgebungsvariablen"
+    },
+    "catalog": {
+      "title": "Katalog",
+      "subtitle": "Beginnen Sie mit einem bekannten MCP-Server oder geben Sie einen eigenen ein.",
+      "desc": "Wählen Sie einen Server: Name, Adresse, Header und vorgeschlagene Tools werden ausgefüllt. Sie können denselben Eintrag mehrfach hinzufügen, z. B. mit verschiedenen Schlüsseln.",
+      "verified": "Verifiziert am {{date}}",
+      "custom": "Anderer Server",
+      "customHint": "Geben Sie die Adresse selbst ein.",
+      "propose": "Es werden nur Einträge aufgeführt, die erreicht und getestet wurden. Um einen anderen vorzuschlagen, eröffnen Sie ein Issue im Projekt.",
+      "applySuggested": "Vorgeschlagene Tools aktivieren",
+      "stdio": "Lokaler Befehl (stdio)",
+      "stdioHint": "Ein Programm, das Routerly auf dem eigenen Rechner startet."
+    },
+    "intro": "MCP-Server, deren Tools Routerly deinen Clients anbietet",
+    "oauth": {
+      "intro": "Für Server, die Sie zur Anmeldung auffordern, anstatt einen Schlüssel in einem Header zu senden.",
+      "use": "OAuth verwenden",
+      "status": {
+        "not_connected": "Nicht verbunden",
+        "connected": "Verbunden",
+        "reauth_required": "Erfordert erneute Autorisierung"
+      },
+      "authorizedBy": "Autorisierung durch {{email}} am {{date}}",
+      "expires": "Token läuft am {{date}} ab",
+      "sharedAccount": "Jeder Gateway-Client agiert auf diesem Server mit dem Konto, das ihn autorisiert hat.",
+      "authorize": "Autorisieren",
+      "reauthorize": "Erneut autorisieren",
+      "disconnect": "Trennen",
+      "saveFirst": "Speichern Sie den Server zuerst.",
+      "confirmDisconnect": "„{{name}}“ trennen? Gateway-Clients können seine Tools nicht mehr aufrufen, bis jemand es erneut autorisiert.",
+      "notRevoked": "Hier getrennt, aber der Anbieter hat die Widerrufung nicht bestätigt: Entfernen Sie Routerly auch in Ihrem Konto dort.",
+      "connected": "Der Server ist autorisiert. Sie können jetzt seine Tools entdecken.",
+      "publicUrlWarning": "Die öffentliche URL von Routerly zeigt auf localhost:. Nach der Anmeldung kehrt Ihr Browser nicht hierher zurück. Legen Sie die öffentliche URL in den Einstellungen fest.",
+      "clientId": "Client-ID",
+      "clientIdHint": "Leer lassen: Routerly registriert sich selbst.",
+      "clientSecret": "Client-Geheimnis",
+      "secretKept": "Gespeichert: leer lassen, um es zu behalten",
+      "removeSecret": "Gespeichertes Geheimnis entfernen",
+      "scope": "Scopes",
+      "scopeHint": "Leer lassen, um die vom Server angebotenen Scopes anzufragen.",
+      "redirectUri": "Redirect-URI",
+      "redirectUriHint": "Geben Sie sie dort ein, wo Sie den Client manuell erstellen.",
+      "errors": {
+        "required": "Autorisieren Sie zuerst den Server.",
+        "startFailed": "Die Autorisierung konnte nicht gestartet werden.",
+        "clientRequired": "Dieser Server registriert keine Clients: Erstellen Sie beim Anbieter einen OAuth-Client und geben Sie dessen Client-ID in den erweiterten Einstellungen ein.",
+        "state_invalid": "Dieser Autorisierungsversuch ist unbekannt oder abgelaufen. Erneut starten.",
+        "access_denied": "Die Autorisierung wurde verweigert.",
+        "forbidden": "Sie haben keine Berechtigung mehr, MCP-Server zu autorisieren.",
+        "server_not_found": "Der Server wurde inzwischen entfernt oder geändert. Beginnen Sie erneut.",
+        "exchange_failed": "Der Anbieter hat die Autorisierung abgelehnt. Erneut starten.",
+        "discoveryFailed": "Die OAuth-Anmeldung dieses Servers wurde nicht gefunden. Prüfen Sie die URL und ob der Server erreichbar ist und OAuth verwendet."
+      },
+      "dropped": "Die Autorisierung wurde entfernt, weil sich die Servereinstellungen geändert haben. Autorisieren Sie ihn erneut."
+    },
+    "security": {
+      "stdioRisk": "Dieser Server ist ein Programm, das auf dem Routerly-Rechner unter demselben Benutzer wie der Dienst läuft: Es kann alles lesen und ändern, was dieser Benutzer darf."
+    }
+  },
+  "mcpGateway": {
+    "title": "MCP-Gateway",
+    "tabs": {
+      "gateways": "Server",
+      "servers": "MCP-Dienste"
+    },
+    "columns": {
+      "name": "Gateway",
+      "endpoint": "Endpunkt",
+      "access": "Zugriff",
+      "state": "Status",
+      "exposes": "Stellt bereit",
+      "secrets": "Secrets"
+    },
+    "access": {
+      "secrets": "Mit Secrets",
+      "open": "Offen",
+      "desc": "Wer dieses Gateway aufrufen darf. Secrets sind Berechtigungsnachweise für MCP-Clients, getrennt von den persönlichen Tokens der Benutzer.",
+      "secretsHint": "Clients müssen eines der Secrets des Gateways senden. Ein persönliches Token mit der Berechtigung mcpgw:use funktioniert ebenfalls.",
+      "openWarning": "Offener Zugriff: Jeder, der diesen Endpunkt erreichen kann, kann die bereitgestellten Tools ohne Zugangsdaten aufrufen. Aufrufe werden als anonym protokolliert. Server in Ihrem LAN oder auf localhost werden dadurch erreichbar.",
+      "confirmOpen": "Dieses Gateway offen machen? Jeder, der den Endpunkt erreicht, kann die bereitgestellten Tools ohne Zugangsdaten aufrufen; die Aufrufe werden als anonym protokolliert.",
+      "confirmOpenButton": "Offen machen"
+    },
+    "gateways": {
+      "intro": "Endpunkte, die deinen Clients MCP-Tools anbieten",
+      "add": "Gateway hinzufügen",
+      "empty": "Noch keine Gateways. Fügen Sie einen verbundenen Server hinzu und erstellen Sie dann ein Gateway, um dessen Tools MCP-Clients anzubieten.",
+      "exposesCount": "Tools: {{tools}} · Server: {{servers}}",
+      "noSecretsNeeded": "nicht benötigt",
+      "confirmDelete": "Gateway \"{{name}}\" entfernen? Die Secrets dieses Gateways funktionieren sofort nicht mehr."
+    },
+    "sections": {
+      "general": "Allgemein",
+      "access": "Zugriff",
+      "exposure": "Freigegebene Tools",
+      "secrets": "Geheimnisse",
+      "connect": "Client verbinden"
+    },
+    "form": {
+      "back": "Zurück zum MCP-Gateway",
+      "titleNew": "Gateway hinzufügen",
+      "titleEdit": "Gateway: {{name}}",
+      "subtitle": "Der Endpunkt, mit dem Clients sich verbinden, und die angebotenen Tools.",
+      "idHint": "Kleinbuchstaben, Ziffern und Bindestriche. Nach der Erstellung fest; es ist Teil der Endpunkt-Adresse.",
+      "enabled": "Gateway aktiv",
+      "exposureDesc": "Wähle die Tools, die dieses Gateway anbietet. Es können nur Tools ausgewählt werden, die auf ihrem Server aktiviert sind; ein Tool, das der Server später deaktiviert, verschwindet aus dem Gateway.",
+      "noServers": "Noch keine verbundenen Server.",
+      "toolOff": "auf dem Server deaktiviert"
+    },
+    "secrets": {
+      "add": "Geheimnis hinzufügen",
+      "desc": "Jeder Client erhält sein eigenes Geheimnis. Es wird einmal angezeigt, nur als Hash gespeichert und kann einzeln widerrufen werden: Die nächste Anfrage mit diesem Geheimnis wird abgewiesen.",
+      "openNote": "Dieses Gateway ist offen: Geheimnisse werden nicht benötigt. Bestehende Geheimnisse identifizieren ihre Aufrufer weiterhin im Aufrufprotokoll.",
+      "empty": "Keine Geheimnisse. Ohne eines können Clients dieses Gateway nicht aufrufen.",
+      "name": "Name",
+      "value": "Wert",
+      "created": "Erstellt",
+      "expires": "Läuft ab",
+      "lastUsed": "Zuletzt verwendet",
+      "never": "nie",
+      "neverUsed": "nie verwendet",
+      "expired": "Abgelaufen",
+      "expiresIn": "{{days}} Tage übrig",
+      "scoped": "Begrenzt ({{count}})",
+      "wholeGateway": "Gesamtes Gateway",
+      "revoke": "Widerrufen",
+      "confirmRevoke": "Das Geheimnis \"{{name}}\" widerrufen? Clients, die es verwenden, werden ab der nächsten Anfrage abgewiesen.",
+      "back": "Zurück zum Gateway",
+      "newTitle": "Geheimnis hinzufügen",
+      "newSubtitle": "Eine Anmeldeinformation für einen MCP-Client des Gateways \"{{name}}\".",
+      "namePlaceholder": "z. B. Claude Desktop von Anna",
+      "nameHint": "Benennt den Client im Aufrufprotokoll. Muss nicht eindeutig sein.",
+      "expiryHint": "Leer lassen für ein Geheimnis, das nie abläuft.",
+      "narrow": "Dieses Geheimnis auf bestimmte Tools beschränken",
+      "noTools": "Das Gateway stellt noch keine Tools bereit.",
+      "limitsHint": "Gilt nur für dieses Geheimnis.",
+      "create": "Geheimnis erstellen",
+      "shownOnce": "Kopiere das Geheimnis jetzt. Es wird nicht erneut angezeigt: es wird nur ein Hash gespeichert, daher muss ein verlorenes Geheimnis ersetzt werden.",
+      "done": "Fertig",
+      "scopeColumn": "Geltungsbereich",
+      "limitsColumn": "Limits (verwendet)",
+      "noLimits": "Kein Limit",
+      "edit": "Bearbeiten",
+      "editTitle": "Secret: {{name}}",
+      "editSubtitle": "Anmeldedaten {{snippet}}… des Gateways \"{{name}}\". Der Wert kann weder angezeigt noch geändert werden.",
+      "notFound": "Secret nicht gefunden."
+    },
+    "connect": {
+      "desc": "Richten Sie den MCP-Client auf den Endpoint und senden Sie das Geheimnis im Authorization-Header. Testen Sie es zuerst mit dem Beispielserver (siehe Anleitung).",
+      "endpoint": "Endpoint",
+      "config": "Client-Konfiguration",
+      "configHint": "Für Clients, die einen Remote-Server mit Headern akzeptieren (Cursor, Claude Desktop über mcp-remote und andere).",
+      "curl": "Schnelltest mit curl",
+      "placeholder": "<dein Secret>"
+    },
+    "errors": {
+      "loadFailed": "Konnte die MCP-Gateways nicht laden.",
+      "saveFailed": "Konnte das MCP-Gateway nicht speichern.",
+      "deleteFailed": "Konnte das MCP-Gateway nicht entfernen.",
+      "revokeFailed": "Konnte das Geheimnis nicht widerrufen."
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "Ausgabegruppen",
+      "subtitle": "Eine Obergrenze für mehrere Router: Organisation > Team",
+      "noPermission": "Sie haben keine Berechtigung, Ausgabegruppen anzusehen.",
+      "count": "{{count}} Ausgabegruppe",
+      "count_other": "{{count}} Ausgabegruppen",
+      "newGroup": "Neue Ausgabegruppe",
+      "empty": "Noch keine Ausgabegruppen. Erstellen Sie eine, um die Ausgaben mehrerer Router gemeinsam zu begrenzen.",
+      "columns": {
+        "name": "Gruppe",
+        "routers": "Router",
+        "limits": "Limits"
+      },
+      "noRouters": "Keine Router",
+      "noLimits": "Keine Limits: Diese Gruppe blockiert nichts",
+      "edit": "Bearbeiten",
+      "delete": "Löschen",
+      "deleteConfirm": "Ausgabegruppe „{{name}}“ löschen? Deren Router werden dadurch nicht mehr begrenzt.",
+      "deleteConfirmChildren": "Ausgabegruppe „{{name}}“ löschen? Deren Router werden dadurch nicht mehr begrenzt und untergeordnete Gruppen werden zur übergeordneten Gruppe verschoben.",
+      "intro": {
+        "title": "Wofür Ausgaben-Gruppen gedacht sind",
+        "body": "Eine Ausgaben-Gruppe sammelt die Router eines Teams, eines Projekts oder eines API-Schlüssels unter einer gemeinsamen Obergrenze. Ihre Ausgaben werden zusammen gezählt und, wenn ein Gruppenlimit erreicht wird, wird jeder Router der Gruppe (und ihrer Untergruppen) abgelehnt, bis das Fenster zurückgesetzt wird.",
+        "steps": {
+          "create": "Erstellen Sie eine Gruppe und geben Sie ihr einen Namen; verschachteln Sie sie unter einer Obergruppe, um Organisation > Team abzubilden.",
+          "assign": "Weisen Sie die router zu, deren Anfragen gegen die Gruppe gezählt werden müssen.",
+          "limit": "Legen Sie ein oder mehrere Limits fest (Kosten, Anfragen oder Tokens) über einen Zeitraum oder ein rollierendes Fenster.",
+          "watch": "Beobachten Sie die Ausgaben hier und öffnen Sie <usageLink>Nutzung</usageLink>, um die Anfragen zu sehen; die Spur einer abgelehnten Anfrage benennt die Gruppe, die sie blockiert hat."
+        }
+      },
+      "emptyAction": "Erstellen Sie die erste Gruppe"
+    },
+    "form": {
+      "newTitle": "Neue Ausgabegruppe",
+      "editTitle": "Ausgabegruppe bearbeiten",
+      "back": "Zurück zu Ausgabegruppen",
+      "name": "Name",
+      "nameRequired": "Name ist erforderlich",
+      "notFound": "Ausgabegruppe nicht gefunden. Sie wurde möglicherweise gelöscht.",
+      "noManage": "Sie haben keine Berechtigung, Ausgabegruppen zu erstellen.",
+      "description": "Beschreibung",
+      "parent": "Übergeordnete Gruppe",
+      "parentNone": "Keine (oberste Ebene)",
+      "parentHint": "Die Limits der übergeordneten Gruppe gelten auch für die Router dieser Gruppe.",
+      "routers": "Router",
+      "routersPlaceholder": "Router auswählen…",
+      "routersHint": "Ein Router kann nur zu einer Gruppe gehören. Orchestratoren und Passthrough-Router können nicht beitreten.",
+      "limits": "Limits",
+      "limitsHint": "Begrenzen Sie die gesamten Ausgaben (alle Modelle) der Router dieser Gruppe und ihrer Untergruppen. Wird ein Limit erreicht, werden diese Router bis zur Rücksetzung der Periode abgelehnt.",
+      "save": "Speichern"
+    },
+    "errors": {
+      "loadFailed": "Ausgabegruppen konnten nicht geladen werden",
+      "saveFailed": "Ausgabegruppe konnte nicht gespeichert werden",
+      "deleteFailed": "Ausgabegruppe konnte nicht gelöscht werden"
+    }
+  },
+  "apiErrors": {
+    "model_not_selectable": "Diese Modelle können keinen Traffic empfangen: {{models}}. Aktivieren Sie sie unter Modelle oder wählen Sie andere.",
+    "api_key_required": "Ollama Cloud benötigt einen API-Schlüssel. Erstelle einen unter ollama.com/settings/keys"
   }
 }

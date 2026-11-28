@@ -100,11 +100,11 @@ beforeEach(() => {
 afterEach(() => { vi.clearAllMocks(); mockCanWrite = true; mockCanReadUsers = true; });
 
 describe('RouterUsersTab — without router:write', () => {
-  it('hides Add Member and row actions', async () => {
+  it('hides Add member and row actions', async () => {
     mockCanWrite = false;
     renderTab();
     await waitFor(() => screen.getByText('alice@example.com'));
-    expect(screen.queryByRole('button', { name: /Add Member/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Add member/i })).toBeNull();
     expect(screen.queryByTitle(/Remove/i)).toBeNull();
     expect(screen.queryByTitle(/role/i)).toBeNull();
   });
@@ -133,14 +133,14 @@ describe('RouterUsersTab — null router guard', () => {
 // ── Initial render ────────────────────────────────────────────────────────────
 
 describe('RouterUsersTab — initial render', () => {
-  it('shows Router Members heading', async () => {
+  it('shows Router members heading', async () => {
     renderTab();
-    await waitFor(() => expect(screen.getByText('Router Members')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Router members')).toBeTruthy());
   });
 
-  it('shows Add Member button', async () => {
+  it('shows Add member button', async () => {
     renderTab();
-    await waitFor(() => expect(screen.getByRole('button', { name: /Add Member/i })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole('button', { name: /Add member/i })).toBeTruthy());
   });
 
   it('renders existing member in table', async () => {
@@ -150,7 +150,12 @@ describe('RouterUsersTab — initial render', () => {
 
   it('shows member role badge', async () => {
     renderTab();
-    await waitFor(() => expect(screen.getByText('editor')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Editor')).toBeTruthy());
+  });
+
+  it('shows how the membership came about (ROUT-781)', async () => {
+    renderTab({ ...mockRouter, members: [{ userId: 'u1', role: 'admin', origin: 'creator' }, { userId: 'u2', role: 'viewer', origin: 'assigned' }] });
+    await waitFor(() => expect(screen.getAllByTestId('member-access').map(e => e.textContent)).toEqual(['Creator (does not restrict)', 'Assigned (limits to its routers)']));
   });
 
   it('shows empty state when no members', async () => {
@@ -192,26 +197,26 @@ describe('RouterUsersTab — initial render', () => {
 // ── Add member flow ───────────────────────────────────────────────────────────
 
 describe('RouterUsersTab — add member', () => {
-  it('clicking Add Member shows the add form', async () => {
+  it('clicking Add member shows the add form', async () => {
     renderTab();
-    await waitFor(() => screen.getByRole('button', { name: /Add Member/i }));
-    await userEvent.click(screen.getByRole('button', { name: /Add Member/i }));
-    expect(screen.getByText('Add New Member')).toBeTruthy();
+    await waitFor(() => screen.getByRole('button', { name: /Add member/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Add member/i }));
+    expect(screen.getByText('Add new member')).toBeTruthy();
   });
 
   it('add form card is stacked above the members card so the dropdown is not covered (ROUT-385)', async () => {
     renderTab();
-    await waitFor(() => screen.getByRole('button', { name: /Add Member/i }));
-    await userEvent.click(screen.getByRole('button', { name: /Add Member/i }));
-    const card = screen.getByText('Add New Member').closest('.card') as HTMLElement;
+    await waitFor(() => screen.getByRole('button', { name: /Add member/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Add member/i }));
+    const card = screen.getByText('Add new member').closest('.card') as HTMLElement;
     expect(card.style.position).toBe('relative');
     expect(card.style.zIndex).toBe('1');
   });
 
   it('add form shows available users (not already members)', async () => {
     renderTab();
-    await waitFor(() => screen.getByRole('button', { name: /Add Member/i }));
-    await userEvent.click(screen.getByRole('button', { name: /Add Member/i }));
+    await waitFor(() => screen.getByRole('button', { name: /Add member/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Add member/i }));
     // u1 is already a member — bob available, alice NOT in the dropdown <select>
     await waitFor(() => expect(screen.getByText('bob@example.com')).toBeTruthy());
     // alice appears in the members table but must NOT appear as a <option> in the add-form select
@@ -223,16 +228,16 @@ describe('RouterUsersTab — add member', () => {
 
   it('Add button disabled when no user selected', async () => {
     renderTab();
-    await waitFor(() => screen.getByRole('button', { name: /Add Member/i }));
-    await userEvent.click(screen.getByRole('button', { name: /Add Member/i }));
+    await waitFor(() => screen.getByRole('button', { name: /Add member/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Add member/i }));
     const addBtn = screen.getByRole('button', { name: /^Add$/i }) as HTMLButtonElement;
     expect(addBtn.disabled).toBe(true);
   });
 
   it('selects user and calls addRouterMember', async () => {
     renderTab();
-    await waitFor(() => screen.getByRole('button', { name: /Add Member/i }));
-    await userEvent.click(screen.getByRole('button', { name: /Add Member/i }));
+    await waitFor(() => screen.getByRole('button', { name: /Add member/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Add member/i }));
     await waitFor(() => screen.getByText('bob@example.com'));
     // Select u2 in the user dropdown
     const selects = screen.getAllByRole('combobox') as HTMLSelectElement[];
@@ -244,28 +249,28 @@ describe('RouterUsersTab — add member', () => {
 
   it('hides form after successful add', async () => {
     renderTab();
-    await waitFor(() => screen.getByRole('button', { name: /Add Member/i }));
-    await userEvent.click(screen.getByRole('button', { name: /Add Member/i }));
+    await waitFor(() => screen.getByRole('button', { name: /Add member/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Add member/i }));
     await waitFor(() => screen.getByText('bob@example.com'));
     const selects = screen.getAllByRole('combobox') as HTMLSelectElement[];
     await userEvent.selectOptions(selects[0]!, 'u2');
     await userEvent.click(screen.getByRole('button', { name: /^Add$/i }));
-    await waitFor(() => expect(screen.queryByText('Add New Member')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('Add new member')).toBeNull());
   });
 
   it('Cancel button hides the add form', async () => {
     renderTab();
-    await waitFor(() => screen.getByRole('button', { name: /Add Member/i }));
-    await userEvent.click(screen.getByRole('button', { name: /Add Member/i }));
+    await waitFor(() => screen.getByRole('button', { name: /Add member/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Add member/i }));
     await userEvent.click(screen.getByRole('button', { name: /Cancel/i }));
-    expect(screen.queryByText('Add New Member')).toBeNull();
+    expect(screen.queryByText('Add new member')).toBeNull();
   });
 
   it('shows error on addRouterMember failure', async () => {
     mockAddRouterMember.mockRejectedValueOnce(new Error('Add failed'));
     renderTab();
-    await waitFor(() => screen.getByRole('button', { name: /Add Member/i }));
-    await userEvent.click(screen.getByRole('button', { name: /Add Member/i }));
+    await waitFor(() => screen.getByRole('button', { name: /Add member/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Add member/i }));
     await waitFor(() => screen.getByText('bob@example.com'));
     const selects = screen.getAllByRole('combobox') as HTMLSelectElement[];
     await userEvent.selectOptions(selects[0]!, 'u2');
@@ -276,8 +281,8 @@ describe('RouterUsersTab — add member', () => {
   it('shows generic error on non-Error from addRouterMember', async () => {
     mockAddRouterMember.mockRejectedValueOnce('oops');
     renderTab();
-    await waitFor(() => screen.getByRole('button', { name: /Add Member/i }));
-    await userEvent.click(screen.getByRole('button', { name: /Add Member/i }));
+    await waitFor(() => screen.getByRole('button', { name: /Add member/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Add member/i }));
     await waitFor(() => screen.getByText('bob@example.com'));
     const selects = screen.getAllByRole('combobox') as HTMLSelectElement[];
     await userEvent.selectOptions(selects[0]!, 'u2');
@@ -287,8 +292,8 @@ describe('RouterUsersTab — add member', () => {
 
   it('role select defaults to viewer and can be changed', async () => {
     renderTab();
-    await waitFor(() => screen.getByRole('button', { name: /Add Member/i }));
-    await userEvent.click(screen.getByRole('button', { name: /Add Member/i }));
+    await waitFor(() => screen.getByRole('button', { name: /Add member/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Add member/i }));
     await waitFor(() => screen.getByText('bob@example.com'));
     const selects = screen.getAllByRole('combobox') as HTMLSelectElement[];
     // selects[0] = user select, selects[1] = role select
@@ -300,8 +305,8 @@ describe('RouterUsersTab — add member', () => {
 
   it('handleAddMember no-ops when newUserId is empty (line 30 guard)', async () => {
     renderTab();
-    await waitFor(() => screen.getByRole('button', { name: /Add Member/i }));
-    await userEvent.click(screen.getByRole('button', { name: /Add Member/i }));
+    await waitFor(() => screen.getByRole('button', { name: /Add member/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Add member/i }));
     // Fire click directly on disabled Add button — bypasses disabled attr, exercises !newUserId guard
     const addBtn = screen.getByRole('button', { name: /^Add$/i });
     fireEvent.click(addBtn);
@@ -311,8 +316,8 @@ describe('RouterUsersTab — add member', () => {
   it('adds member when router has no members array (p.members falsy → [] branch)', async () => {
     // Router without members key → p.members is undefined → uses [] fallback
     renderTab({ id: 'proj-1', name: 'Test', models: [] });
-    await waitFor(() => screen.getByRole('button', { name: /Add Member/i }));
-    await userEvent.click(screen.getByRole('button', { name: /Add Member/i }));
+    await waitFor(() => screen.getByRole('button', { name: /Add member/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Add member/i }));
     await waitFor(() => screen.getByText('alice@example.com'));
     const selects = screen.getAllByRole('combobox') as HTMLSelectElement[];
     await userEvent.selectOptions(selects[0]!, 'u1');
@@ -324,24 +329,24 @@ describe('RouterUsersTab — add member', () => {
 // ── Edit member role ──────────────────────────────────────────────────────────
 
 describe('RouterUsersTab — edit member role', () => {
-  it('clicking Change Role shows role select', async () => {
+  it('clicking Change role shows role select', async () => {
     renderTab();
-    await waitFor(() => screen.getByTitle('Change Role'));
-    await userEvent.click(screen.getByTitle('Change Role'));
+    await waitFor(() => screen.getByTitle('Change role'));
+    await userEvent.click(screen.getByTitle('Change role'));
     expect(screen.getByRole('combobox')).toBeTruthy();
   });
 
   it('clicking the row enters edit mode too', async () => {
     renderTab();
-    await waitFor(() => screen.getByTitle('Change Role'));
+    await waitFor(() => screen.getByTitle('Change role'));
     await userEvent.click(screen.getByText('alice@example.com'));
     expect(screen.getByRole('combobox')).toBeTruthy();
   });
 
   it('save check calls updateRouterMember', async () => {
     renderTab();
-    await waitFor(() => screen.getByTitle('Change Role'));
-    await userEvent.click(screen.getByTitle('Change Role'));
+    await waitFor(() => screen.getByTitle('Change role'));
+    await userEvent.click(screen.getByTitle('Change role'));
     const select = screen.getByRole('combobox') as HTMLSelectElement;
     await userEvent.selectOptions(select, 'admin');
     await userEvent.click(screen.getByTitle('Save changes'));
@@ -350,8 +355,8 @@ describe('RouterUsersTab — edit member role', () => {
 
   it('Cancel (X) button exits edit mode without saving', async () => {
     renderTab();
-    await waitFor(() => screen.getByTitle('Change Role'));
-    await userEvent.click(screen.getByTitle('Change Role'));
+    await waitFor(() => screen.getByTitle('Change role'));
+    await userEvent.click(screen.getByTitle('Change role'));
     await userEvent.click(screen.getByTitle('Cancel'));
     await waitFor(() => expect(screen.queryByTitle('Save changes')).toBeNull());
     expect(mockUpdateRouterMember).not.toHaveBeenCalled();
@@ -360,8 +365,8 @@ describe('RouterUsersTab — edit member role', () => {
   it('shows error on updateRouterMember failure', async () => {
     mockUpdateRouterMember.mockRejectedValueOnce(new Error('Update fail'));
     renderTab();
-    await waitFor(() => screen.getByTitle('Change Role'));
-    await userEvent.click(screen.getByTitle('Change Role'));
+    await waitFor(() => screen.getByTitle('Change role'));
+    await userEvent.click(screen.getByTitle('Change role'));
     await userEvent.click(screen.getByTitle('Save changes'));
     await waitFor(() => expect(screen.getByText('Update fail')).toBeTruthy());
   });
@@ -369,8 +374,8 @@ describe('RouterUsersTab — edit member role', () => {
   it('shows generic error on non-Error from updateRouterMember', async () => {
     mockUpdateRouterMember.mockRejectedValueOnce('oops');
     renderTab();
-    await waitFor(() => screen.getByTitle('Change Role'));
-    await userEvent.click(screen.getByTitle('Change Role'));
+    await waitFor(() => screen.getByTitle('Change role'));
+    await userEvent.click(screen.getByTitle('Change role'));
     await userEvent.click(screen.getByTitle('Save changes'));
     await waitFor(() => expect(screen.getByText('Error updating member')).toBeTruthy());
   });
@@ -381,23 +386,23 @@ describe('RouterUsersTab — edit member role', () => {
 describe('RouterUsersTab — remove member', () => {
   it('clicking Remove shows confirm dialog', async () => {
     renderTab();
-    await waitFor(() => screen.getByTitle('Remove Member'));
-    await userEvent.click(screen.getByTitle('Remove Member'));
+    await waitFor(() => screen.getByTitle('Remove member'));
+    await userEvent.click(screen.getByTitle('Remove member'));
     expect(screen.getByTestId('confirm-dialog')).toBeTruthy();
   });
 
   it('confirming remove calls removeRouterMember', async () => {
     renderTab();
-    await waitFor(() => screen.getByTitle('Remove Member'));
-    await userEvent.click(screen.getByTitle('Remove Member'));
+    await waitFor(() => screen.getByTitle('Remove member'));
+    await userEvent.click(screen.getByTitle('Remove member'));
     await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     await waitFor(() => expect(mockRemoveRouterMember).toHaveBeenCalledWith('proj-1', 'u1'));
   });
 
   it('canceling remove closes dialog without calling API', async () => {
     renderTab();
-    await waitFor(() => screen.getByTitle('Remove Member'));
-    await userEvent.click(screen.getByTitle('Remove Member'));
+    await waitFor(() => screen.getByTitle('Remove member'));
+    await userEvent.click(screen.getByTitle('Remove member'));
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(screen.queryByTestId('confirm-dialog')).toBeNull());
     expect(mockRemoveRouterMember).not.toHaveBeenCalled();
@@ -406,8 +411,8 @@ describe('RouterUsersTab — remove member', () => {
   it('shows error on removeRouterMember failure', async () => {
     mockRemoveRouterMember.mockRejectedValueOnce(new Error('Remove fail'));
     renderTab();
-    await waitFor(() => screen.getByTitle('Remove Member'));
-    await userEvent.click(screen.getByTitle('Remove Member'));
+    await waitFor(() => screen.getByTitle('Remove member'));
+    await userEvent.click(screen.getByTitle('Remove member'));
     await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     await waitFor(() => expect(screen.getByText('Remove fail')).toBeTruthy());
   });
@@ -415,8 +420,8 @@ describe('RouterUsersTab — remove member', () => {
   it('shows generic error on non-Error from removeRouterMember', async () => {
     mockRemoveRouterMember.mockRejectedValueOnce('oops');
     renderTab();
-    await waitFor(() => screen.getByTitle('Remove Member'));
-    await userEvent.click(screen.getByTitle('Remove Member'));
+    await waitFor(() => screen.getByTitle('Remove member'));
+    await userEvent.click(screen.getByTitle('Remove member'));
     await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     await waitFor(() => expect(screen.getByText('Error removing member')).toBeTruthy());
   });
