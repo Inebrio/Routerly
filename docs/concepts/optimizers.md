@@ -21,7 +21,7 @@ determines how strictly its output is checked before being accepted:
 
 ---
 
-## The 8 Optimizers
+## The 8 optimizers
 
 ### session-dedup
 
@@ -35,7 +35,7 @@ occurrence are kept. Messages are never partially edited.
 This is exact-match only. Near-duplicate or semantically-similar messages
 are not touched. That is the `relevance` optimizer's job.
 
-### ccr (Conversation Context Reduction)
+### ccr (Conversation context reduction)
 
 `id: ccr`, class `recoverable`.
 
@@ -45,7 +45,7 @@ block (per-message text clipped to ~200 characters) and merged into the
 first kept message. No LLM summarizer call is made. A tool-use /
 tool-result pair is never split across the window cut.
 
-### rtk (Redundant Token Killer)
+### rtk (Redundant token killer)
 
 `id: rtk`, class `recoverable`.
 
@@ -261,7 +261,7 @@ prompts per router and served them to any holder of `optimizers:read`. That
 buffer, its route (`GET /api/routers/:id/optimizers/samples`) and its
 command (`routerly optimizers samples`) are gone.
 
-## Safety Gate and Fail-Open Guarantee
+## Safety gate and fail-open guarantee
 
 Every `lossy`-class optimizer's result is additionally checked by a shared
 floor-ratio **safety gate** (`gate.ts`) before being accepted: if the
@@ -279,7 +279,7 @@ request. The pre-optimize snapshot is restored in place and the pipeline
 continues to the next step. This is the fail-open guarantee, covered end to
 end by `core.test.ts`.
 
-## Default State
+## Default state
 
 The optimizer pipeline of a router is **off** unless the router's optimizers switch is on
 (`optimizersEnabled`, [dashboard Optimizer tab](../dashboard/routers.md#optimizers-switch),
@@ -295,7 +295,7 @@ optimizers`](../cli/commands.md#routerly-optimizers), or the dashboard's
 additionally requires the runtime and a checkpoint described above before it
 can ever activate, even when enabled in a router's config.
 
-## Threshold Range
+## Threshold range
 
 A step's `threshold` means different things depending on the optimizer, and
 the management API validates it accordingly:
@@ -321,7 +321,7 @@ dashboard's threshold fields and by `routerly optimizers list`, so every
 surface states the same numbers. `catalog.test.ts` keeps the catalog honest
 against the optimizers themselves.
 
-## Tuning a Pipeline
+## Tuning a pipeline
 
 A pipeline is worth tuning against traffic that resembles what it will
 actually see. Three things exist for that, on every surface:
@@ -389,7 +389,7 @@ Two defaults also changed: `ccr` keeps 3 recent turns instead of 6, and
 carrying an explicit `threshold` is unaffected; a step relying on the
 default now trims more.
 
-## Wire-Format Transparency
+## Wire-format transparency
 
 Optimizers run in the `request.preprocess` pipeline phase and mutate only
 `ctx.request`'s fields **in place** (e.g. `ctx.request.messages = ...`),
@@ -411,7 +411,7 @@ mutations exactly like OpenAI-protocol requests**. This was verified
 against the reverse-proxy Anthropic lane's context-construction and
 upstream-execute code, not assumed.
 
-## Token Estimation
+## Token estimation
 
 Preview and safety-gate token counts use a cheap `chars / 4` approximation
 (`estimateTokens()` in `packages/service/src/modules/optimizers/messages.ts`),
@@ -420,7 +420,7 @@ approximation of relative reduction, not a provider-exact token count.
 
 ## Related
 
-- [Service: Routing Engine, Optimizers and Context Window Fit](../service/routing-engine.md#optimizers-and-context-window-fit)
+- [Service: Routing Engine, Optimizers and Context window Fit](../service/routing-engine.md#optimizers-and-context-window-fit)
 - [API: Optimizers](../api/management.md#optimizers)
 - [CLI: `routerly optimizers`](../cli/commands.md#routerly-optimizers)
 - [Dashboard: Routers, Optimizer Tab](../dashboard/routers.md#optimizer-tab)

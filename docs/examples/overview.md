@@ -20,7 +20,7 @@ Ready-to-run code snippets for calling Routerly from any language. The dashboard
 Every integration needs two values:
 
 - **Base URL** — `http://localhost:3000/v1` (OpenAI) or `http://localhost:3000` (Anthropic)
-- **API Key** — your router token: `sk-rt-YOUR_ROUTER_TOKEN`
+- **API key** — your router token: `sk-rt-YOUR_ROUTER_TOKEN`
 
 Change these two lines in your existing code and nothing else needs to change.
 
@@ -43,7 +43,7 @@ Change these two lines in your existing code and nothing else needs to change.
 
 ## Getting a router token
 
-Create a token in the dashboard: **Routers** → select your router → **Tokens** → **New Token**.
+Create a token in the dashboard: **Routers** → select your router → **Tokens** → **New token**.
 
 Tokens start with `sk-rt-` and are shown once. Copy it before closing the dialog.
 

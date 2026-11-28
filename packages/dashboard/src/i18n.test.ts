@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import i18n from './i18n';
 import { ROUTING_POLICY_TYPES } from '@routerly/shared';
+import { sentenceCaseViolations } from './sentence-case';
 
 const en = 'Hello {{name}}';
 describe('i18n English fallback', () => {
@@ -153,23 +154,6 @@ describe('every routing policy type has a name and a description', () => {
   });
 });
 
-// ROUT-918 (ROUT-891) and ROUT-919: names and texts are sentence case in English and Italian. Only the first
-// word of a sentence (or of a segment after . ! ? : ; ( ) | / → › – · « » quotes or a line break) is capitalised;
-// proper names, brands and acronyms are exempt through the allowlist below, matched as whole words.
-const SENTENCE_CASE_ALLOWED = [
-  'Routerly', 'Claude Code', 'Claude Desktop', 'Claude Pro', 'Claude', 'Codex', 'Cursor', 'Cline', 'Continue', 'Zed',
-  'Anthropic', 'Ollama', 'Gemini', 'Mistral', 'Google', 'Gmail', 'Azure', 'Amazon', 'Microsoft Teams', 'Slack', 'Discord',
-  'Twilio', 'Grafana Cloud', 'Prometheus', 'Datadog', 'MCP gateway', 'Windows', 'Alpine', 'Docker', 'ChatGPT Plus',
-  'Azure OpenAI Studio', 'LM Studio', 'Google Authenticator', 'Authy', 'AWS Simple Email Service',
-  'Azure Communication Services', 'Teams Incoming Webhook', 'PagerDuty Events API', 'Streamable HTTP', 'Bearer',
-  'Responses API', 'AI Act', 'Anna', 'Press Enter', 'press Enter', 'Premi Invio', 'premi Invio', 'Pro/Max',
-  'English', 'Italian', 'Spanish', 'French', 'German', 'Portuguese', 'Russian', 'Chinese', 'Japanese', 'Korean', 'Arabic',
-  'Dutch', 'Polish', 'Turkish', 'Greek', 'Hindi', 'Swedish',
-];
-const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const SENTENCE_CASE_ALLOWED_RE = [...SENTENCE_CASE_ALLOWED]
-  .sort((a, b) => b.length - a.length)
-  .map(p => new RegExp(`(?<![\\p{L}\\p{N}])${escapeRe(p)}(?![\\p{L}\\p{N}])`, 'gu'));
 /** Keys whose whole value is exempt: third-party menus and labels quoted as they appear in their product, and
  *  example input. The test fails when one of them no longer exists. */
 export const SENTENCE_CASE_EXEMPT_KEYS = [
@@ -182,30 +166,6 @@ export const SENTENCE_CASE_EXEMPT_KEYS = [
   'profile.security.tfa.setup.step2',
   'common.routingPolicies.intentNamesHint',
 ];
-/** Title Case words in a value: a word after the first of its segment, or a part after a hyphen, that starts with a
- *  capital followed by a lowercase letter and has no other capital. Acronyms and interior capitals (OpenAI) pass. */
-export function sentenceCaseViolations(value: string): string[] {
-  let s = value
-    .replace(/<code>[\s\S]*?<\/code>/g, ' ')
-    .replace(/\{\{[^}]*\}\}/g, ' ')
-    .replace(/\$t\([^)]*\)/g, ' ')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/`[^`]*`/g, ' ');
-  for (const re of SENTENCE_CASE_ALLOWED_RE) s = s.replace(re, ' ');
-  const bad: string[] = [];
-  for (const segment of s.split(/[.!?:;()|/→›—–·«»"“”\n]/)) {
-    let first = true;
-    for (const word of segment.split(/\s+/).filter(w => /\p{L}/u.test(w))) {
-      word.split('-').forEach((part, j) => {
-        const leading = first && j === 0; // the first word of a segment may be capitalised; a later part never
-        if (!leading && /^\p{Lu}\p{Ll}/u.test(part) && !/\p{Lu}/u.test(part.slice(1))) bad.push(word);
-      });
-      first = false;
-    }
-  }
-  return bad;
-}
-
 function flattenStrings(o: Record<string, unknown>, prefix = '', out: Record<string, string> = {}): Record<string, string> {
   for (const [k, v] of Object.entries(o)) {
     const key = prefix ? `${prefix}.${k}` : k;

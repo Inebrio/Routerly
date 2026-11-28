@@ -48,11 +48,11 @@ Verification status: **documented** = the provider's public API reference descri
 
 | Provider | Header limits | Account/credit endpoint | Session/week values of a subscription | Decision |
 |---|---|---|---|---|
-| OpenAI (API key) | `x-ratelimit-limit/remaining/reset-requests|tokens`: documented | No endpoint usable with a normal API key (usage and costs need an admin key, a different credential) | none | header source on; no endpoint |
-| Anthropic (API key) | `anthropic-ratelimit-<requests|tokens|input-tokens|output-tokens>-limit/remaining/reset`: documented | Usage and cost API needs an admin key, a different credential | none | header source on; no endpoint |
-| Anthropic (OAuth, subscription) | `anthropic-ratelimit-unified-5h|7d-utilization/reset`: observed, not documented | none official | Only through those undocumented headers; using subscription credentials outside the provider's app may breach its terms | Read only when the provider sends them; disable per connection with `quota.header: false`; declared values as the supported alternative |
+| OpenAI (API key) | `x-ratelimit-limit/remaining/reset-requests\|tokens`: documented | No endpoint usable with a normal API key (usage and costs need an admin key, a different credential) | none | header source on; no endpoint |
+| Anthropic (API key) | `anthropic-ratelimit-<requests\|tokens\|input-tokens\|output-tokens>-limit/remaining/reset`: documented | Usage and cost API needs an admin key, a different credential | none | header source on; no endpoint |
+| Anthropic (OAuth, subscription) | `anthropic-ratelimit-unified-5h\|7d-utilization/reset`: observed, not documented | none official | Only through those undocumented headers; using subscription credentials outside the provider's app may breach its terms | Read only when the provider sends them; disable per connection with `quota.header: false`; declared values as the supported alternative |
 | OpenAI-compatible / custom | `x-ratelimit-*` where the upstream sends them: depends on the upstream | none | none | header source on, degrades to declared/measured |
-| Azure OpenAI | `x-ratelimit-*-requests|tokens`: documented | none | none | header source on |
+| Azure OpenAI | `x-ratelimit-*-requests\|tokens`: documented | none | none | header source on |
 | Others (Google, Mistral, Bedrock, Ollama, web providers) | not verified in this item | not verified | none | no header source; use declared or measured. Web-session scraping is not done |
 
 Undocumented channels are optional, switchable and degrade safely: the result is always the next valid source.

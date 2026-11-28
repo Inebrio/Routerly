@@ -28,7 +28,7 @@ The JSON Schema specification and the WHATWG SSE specification pages themselves 
 
 ## Capability matrices
 
-### 1. Tool parameter JSON Schema subset
+### 1. Tool parameter JSON schema subset
 
 Routerly forwards `tools[].function.parameters` (or the provider equivalent). "Strict" means constrained-decoding mode.
 

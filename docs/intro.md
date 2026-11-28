@@ -14,7 +14,7 @@ Routerly is the self-hosted decision and control layer for your LLM providers. I
 
 ---
 
-## Key Features
+## Key features
 
 | Feature | Description |
 |---------|-------------|
@@ -36,7 +36,7 @@ Routerly is the self-hosted decision and control layer for your LLM providers. I
 
 ---
 
-## How It Works
+## How it works
 
 Point your app — or any AI tool like Cursor, Open WebUI, OpenClaw, or LangChain — at `localhost:3000` instead of the provider's URL. From that moment, Routerly takes over: it picks the best available model for each request, enforces your budget, tracks every token spent, and automatically reroutes if a provider fails.
 
@@ -60,7 +60,7 @@ LangChain   completions   Track cost     ◀──  ...
 
 ---
 
-## Use Cases
+## Use cases
 
 | Scenario | How Routerly helps |
 |----------|--------------------|
@@ -73,7 +73,7 @@ LangChain   completions   Track cost     ◀──  ...
 
 ---
 
-## Quick Start
+## Quick start
 
 **macOS / Linux:**
 
@@ -130,7 +130,7 @@ These gateways overlap with Routerly and are not mutually exclusive: anything th
 
 ![Routerly dashboard overview showing cost cards, chart, and per-model breakdown](./assets/screenshot-overview.png)
 
-## Next Steps
+## Next steps
 
 - [Install Routerly](./getting-started/installation.md)
 - [Run through the Quick Start](./getting-started/quick-start.md)

@@ -13,7 +13,7 @@ pick a model from the candidate set.
 
 A `passthrough`-kind Router does not use this policy layer at all. An
 `orchestrator`-kind Router uses a restricted subset of it, scored against its
-candidate Routers instead of models — see [Orchestrators and Passthrough
+candidate routers instead of models — see [Orchestrators and Passthrough
 Routers](#orchestrators-and-passthrough-routers) below.
 
 :::tip Benchmarks
@@ -22,7 +22,7 @@ Reproducible routing benchmarks — latency overhead, cost savings, and failover
 
 ---
 
-## How Routing Works
+## How routing works
 
 1. The Router's configured models are loaded as the candidate set.
 2. Policies run in parallel. The position of a policy in the list sets only its weight (see [Policy weights, abstention and ties](#policy-weights-abstention-and-ties)).
@@ -114,7 +114,7 @@ The routing trace records the algorithm used: `router:profile` carries
 
 ---
 
-## Available Policies
+## Available policies
 
 ### `cheapest`
 
@@ -332,7 +332,7 @@ Embeddings for intent examples are computed once and cached in memory for 1 hour
 
 ---
 
-## Orchestrators and Passthrough Routers
+## Orchestrators and passthrough routers
 
 Two other Router kinds sit alongside the policy-driven `router` kind covered
 above. Both are created the same way (`routerly router create --kind ...` or
@@ -354,7 +354,7 @@ Orchestrator's candidates are opaque to the client the same way a
 `router`-kind Router's provider configuration is.
 
 An Orchestrator can also carry its own routing policies, scored against its
-candidate Routers rather than models. Only the policies whose scoring is
+candidate routers rather than models. Only the policies whose scoring is
 Router-attribute-based, not model-attribute-based, are supported:
 [`health`](#health), [`rate-limit`](#rate-limit), [`fairness`](#fairness),
 [`performance`](#performance), and [`budget-remaining`](#budget-remaining).
@@ -363,7 +363,7 @@ The other 6 (`cheapest`, `context`, `capability`, `llm`, `semantic-intent`,
 has none of.
 
 An Orchestrator has its own `rankingAlgorithm` (same values as above; with `decision-model` it also has
-`rankingDecision`) that orders its candidate Routers from the per-candidate scores. It is
+`rankingDecision`) that orders its candidate routers from the per-candidate scores. It is
 always the Orchestrator's own value: a routing profile does not apply to an
 Orchestrator. Each request emits an `orchestrator:recap` trace entry with
 the final candidate order.
@@ -373,7 +373,7 @@ the final candidate order.
 A `passthrough`-kind Router does not select a model at all. It is reached at
 `/passthrough/<slug>/*`, where `slug` is derived automatically from the
 Router's name at creation (disambiguated with a numeric suffix if another
-Passthrough Router already slugs to the same value) — there is no `--slug`
+Passthrough router already slugs to the same value) — there is no `--slug`
 flag or manual path field; the slug never changes afterward, even if the
 Router is renamed. Because a Passthrough is reached by slug and never by
 name, its name only needs to be unique among other Passthroughs — it can
@@ -382,7 +382,7 @@ names remain unique among themselves. Its `models` list always carries a
 fixed pass-through entry, and two things do not apply to a request that
 resolves to it, unlike every other Router kind:
 
-- **No Routerly authentication.** The path carries no Router token; the
+- **No Routerly authentication.** The path carries no router token; the
   client's own `Authorization`/`x-api-key` header is forwarded unchanged to
   the real `api.openai.com` or `api.anthropic.com`.
 - **No budgets or usage limits.** Cost is unknown for traffic Routerly never
@@ -390,7 +390,7 @@ resolves to it, unlike every other Router kind:
 
 Guardrails and PII policies configured on the Router still run regardless.
 
-A Passthrough Router's `models` list can also carry real target models
+A Passthrough router's `models` list can also carry real target models
 alongside the fixed pass-through entry. A request resolving to one of those
 is scored, authenticated with a Routerly-issued token, and budgeted/metered
 exactly like a `router`-kind Router's model — both exemptions above apply
@@ -399,7 +399,7 @@ default depends on the pass-through entry's position in the list: see
 [Concepts: Architecture](./architecture.md#passthrough-which-path-a-request-takes)
 for the full ordering rule and the fallback's forwarded-credential caveat.
 
-**Exceptions.** A Passthrough Router can also list exception rules that send
+**Exceptions.** A Passthrough router can also list exception rules that send
 requests for specific model names to one of its own real models, regardless of
 the pass-through entry's position. They apply only to token-authenticated
 requests, never to `/passthrough/<slug>/*`. See
@@ -407,7 +407,7 @@ requests, never to `/passthrough/<slug>/*`. See
 
 ---
 
-## Routing Profiles
+## Routing profiles
 
 A **routing profile** bundles the policy layer described above with two
 further settings into one reusable, named unit:
@@ -423,7 +423,7 @@ and [API: Profiles](../api/management.md#profiles) for how to manage and
 assign them. A routing profile also carries the Router's
 [ranking algorithm](#ranking-algorithm).
 
-### Built-in Profiles
+### Built-in profiles
 
 Routerly ships 4 built-in routing profiles, read-only and always available.
 Each can be cloned into an editable, user-owned copy.
@@ -491,7 +491,7 @@ does not cycle through the candidates in a fixed order. If other enabled
 policies such as `cheapest` still favour one model, `argmax` keeps favouring it
 at equal usage.
 
-### Fallback Strategies
+### Fallback strategies
 
 A routing profile's fallback strategy decides what the proxy does when the
 chosen model fails before answering (network error, timeout, 5xx, 429):
@@ -549,7 +549,7 @@ In both cases a refusal does not count against the model's health: it is not a f
 
 ---
 
-## Configuring Routing
+## Configuring routing
 
 To keep routing inside one provider, attach only that provider's models: see [Route automatically within one provider](../guides/single-provider-routing.md).
 
@@ -578,7 +578,7 @@ Budgets are not set here: they live on the model (`routerly model edit <id> --li
 
 ---
 
-## Example: Cost-first with Health Failover
+## Example: Cost-first with health failover
 
 This configuration tries the cheapest available healthy model:
 
@@ -597,7 +597,7 @@ If `gpt-5-nano` is unhealthy, `health` removes it from candidates, and `cheapest
 
 ---
 
-## Example: Capability Routing
+## Example: Capability routing
 
 Route vision requests to a capable model while serving text-only requests with a cheaper model:
 

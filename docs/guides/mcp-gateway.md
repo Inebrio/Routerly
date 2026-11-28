@@ -1,11 +1,11 @@
 ---
-title: MCP Gateway, step by step
+title: MCP gateway, step by step
 ---
 
-# MCP Gateway, step by step
+# MCP gateway, step by step
 
 You will connect the test server that ships with Routerly, offer its `echo` tool through a
-gateway, and call it from an MCP client. About ten minutes. Concepts: [MCP Gateway](../concepts/mcp-gateway.md).
+gateway, and call it from an MCP client. About ten minutes. Concepts: [MCP gateway](../concepts/mcp-gateway.md).
 
 ## 1. Start the test server
 
@@ -19,7 +19,7 @@ It offers two read-only tools: `echo` (returns `text`) and `add` (sums `a` and `
 
 ## 2. Connect it
 
-**Dashboard**: MCP Gateway › MCP services › **Add MCP server** › **Server di prova Routerly (echo)** from the catalog. The form is pre-filled: name `Server di prova Routerly (echo)`, identifier `echo`, URL `http://localhost:4790/mcp`. Save, then **Discover tools** and **Switch on the suggested tools** (`echo` as Read). Save again.
+**Dashboard**: MCP gateway › MCP services › **Add MCP server** › **Server di prova Routerly (echo)** from the catalog. The form is pre-filled: name `Server di prova Routerly (echo)`, identifier `echo`, URL `http://localhost:4790/mcp`. Save, then **Discover tools** and **Switch on the suggested tools** (`echo` as Read). Save again.
 
 **CLI**:
 
