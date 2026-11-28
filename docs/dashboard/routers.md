@@ -477,9 +477,9 @@ Click the **Re-generate** icon to invalidate the current token and issue a new o
 
 Click a token's **Name** to open the edit view. Here you can:
 
-- **Update Scopes**: add or remove access scopes without touching the token value itself.
-- **Update Tags** — add, remove, or modify key-value metadata. Changes apply immediately to all future usage records created with this token.
-- **Modify Limits** — add or remove spending limits without touching the token value itself.
+- **Update scopes**: add or remove access scopes without touching the token value itself.
+- **Update tags** — add, remove, or modify key-value metadata. Changes apply immediately to all future usage records created with this token.
+- **Modify limits** — add or remove spending limits without touching the token value itself.
 
 Any changes to scopes, tags, or limits take effect immediately and do not invalidate the token.
 
@@ -580,7 +580,7 @@ Each rule card displays:
 - Judge configuration fields (topic/moderation only; visible when Request and/or Response is checked):
   - **Judge model**: dropdown of available judge models (filtered to exclude embedding-only models)
   - **Fallback models** (optional): multi-select of fallback judge models tried in order if the primary is unavailable or errors
-  - **Harm/Topic Threshold** (under **Advanced settings**): slider (0-1, default 0.5). For moderation, triggers when score > threshold. For topic, triggers when score < threshold (off-topic).
+  - **Harm/Topic threshold** (under **Advanced settings**): slider (0-1, default 0.5). For moderation, triggers when score > threshold. For topic, triggers when score < threshold (off-topic).
 - Type-specific configuration fields:
 
 | Type | Config |
@@ -600,7 +600,7 @@ For topic and moderation rules with a judge (Request and/or Response enabled), t
 
 The model dropdowns are filtered by type:
 
-- **Topic and Moderation** judges: show only non-embedding models (chat/completion models). Embedding-only models cannot act as LLM judges and are excluded.
+- **Topic and moderation** judges: show only non-embedding models (chat/completion models). Embedding-only models cannot act as LLM judges and are excluded.
 - **Semantic** embedding field: shows only models with `capabilities.embedding = true`.
 
 ##### Fallback models

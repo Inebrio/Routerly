@@ -60,7 +60,7 @@ Routerly has a role-based access control (RBAC) system for the dashboard. Users 
 ### Adding a user
 
 1. Open **Users** in the sidebar
-2. Click **+ New User**
+2. Click **+ New user**
 3. Enter the email address, password, and assign a role
 4. Click **Create**
 

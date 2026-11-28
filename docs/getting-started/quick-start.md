@@ -72,7 +72,7 @@ routerly model add --id ollama/qwen3:4b --provider ollama
 
 Built-in pricing presets are available for well-known model IDs. If a preset is found, you do not need to specify `--input-price` / `--output-price`.
 
-**Via Dashboard** → **Models** → **+ New Model**: fill in the Model ID, Provider, and API key. Pricing fields are pre-filled automatically for known models.
+**Via dashboard** → **Models** → **+ New model**: fill in the Model ID, Provider, and API key. Pricing fields are pre-filled automatically for known models.
 
 ---
 

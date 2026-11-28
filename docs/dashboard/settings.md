@@ -103,7 +103,7 @@ Click a channel row to navigate to its **edit page** for detailed configuration.
 
 ### Adding a channel
 
-1. Click **+ Add channel** (or navigate to **Settings > Notifications > New Channel**)
+1. Click **+ Add channel** (or navigate to **Settings > Notifications > New channel**)
 2. Select the channel type: `Dashboard`, `SMTP`, `SES`, `SendGrid`, `Azure`, `Google`, `Webhook`, `Slack`, `Teams`, `PagerDuty`, or `Discord`
 3. Fill in the friendly **Name** and any required connection details:
    - **Dashboard**: name only (no credentials)
@@ -130,7 +130,7 @@ Click the channel row or the **Edit** button to open the edit page. You can chan
 - **Recipients / Targets** - audience filter
 - **Connection details** - provider-specific fields (host, API keys, etc.). Secret fields (passwords, API keys, tokens) show as masked (`***`) when present; clearing the field will leave it unchanged. To update a secret, re-enter it in the text field.
 
-After making changes, click **Update Channel** to save.
+After making changes, click **Update channel** to save.
 
 ### Testing a channel
 
@@ -148,9 +148,9 @@ Routing rules map event patterns to one or more channels. When an event matches 
 
 By default, events are not routed to any channels — they are only recorded in the inbox. Add a rule to enable routing.
 
-**Adding a Rule:**
+**Adding a rule:**
 
-1. Scroll to the **Routing Rules** section
+1. Scroll to the **Routing rules** section
 2. Click **+ Add rule**
 3. Select one or more **Events** from the dropdown (e.g. `Provider - Error`, `Budget - Threshold`)
 4. Select one or more **Channels** to route matching events to
@@ -158,14 +158,14 @@ By default, events are not routed to any channels — they are only recorded in 
 
 The rule is applied immediately.
 
-**Event Patterns:**
+**Event patterns:**
 
 Rules support three pattern types:
 - **Exact name** — e.g. `provider.error` (matches only that event)
 - **Wildcard** — `*` (matches all events)
 - **Prefix glob** — e.g. `budget.*` (matches `budget.threshold`, `budget.exhausted`, etc.)
 
-**Removing a Rule:**
+**Removing a rule:**
 
 Click the **×** icon next to a rule to delete it.
 
@@ -177,17 +177,17 @@ Cooldowns suppress repeated dispatches of the same event type within a specified
 
 This prevents alert fatigue when a system is repeatedly triggering the same issue.
 
-**Adding a Cooldown:**
+**Adding a cooldown:**
 
 1. Scroll to the **Cooldowns** section
-2. Click **+ Add Cooldown**
+2. Click **+ Add cooldown**
 3. Select an **Event** from the dropdown (e.g. `Provider - Degraded`)
 4. Enter a **Duration** in format: `15m`, `1h`, `30s`, `2d` (supports `s` / `m` / `h` / `d` suffixes)
 5. Click **Add**
 
 The cooldown is applied immediately.
 
-**Removing a Cooldown:**
+**Removing a cooldown:**
 
 Click the **×** icon next to a cooldown to delete it.
 

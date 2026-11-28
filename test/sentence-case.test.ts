@@ -116,6 +116,11 @@ const CLI_EXEMPT: Array<[string, string]> = [
   ['packages/cli/src/commands/role.ts', 'Read Only'], // example role name typed by the operator
 ];
 
+/** Commands name what the operator types (the "My App" of an example): only the command is skipped, not its line. */
+export function withoutCommands(text: string): string {
+  return text.replace(/`routerly\s[^`\n]*`/g, '``').replace(/^\s*(?:\$ )?(?:.*[|;&] *)?routerly\s.*$/gm, '');
+}
+
 /** Headings of docs: a heading line is a sentence, so its words are checked as one. */
 function headingViolations(text: string): string[] {
   let fence = false;
@@ -143,6 +148,11 @@ describe('ROUT-921 checker unit cases', () => {
     const ccrRe = nameRegex(['Conversation context reduction']);
     expect(nameViolations('ccr (Conversation Context Reduction)', ccrRe)).not.toEqual([]);
   });
+  it('skips a command, not the prose on the same line', () => {
+    const docRe = nameRegex(['PII policies']);
+    expect(nameViolations(withoutCommands('**PII Policies** or `routerly router pii`'), docRe)).not.toEqual([]);
+    expect(nameViolations(withoutCommands('$ routerly router add --name "PII Policies"'), docRe)).toEqual([]);
+  });
   it('the heading checker fails a Title Case heading and passes sentence case', () => {
     expect(headingViolations('## The 8 Optimizers')).not.toEqual([]);
     expect(headingViolations('## The 8 optimizers')).toEqual([]);
@@ -160,9 +170,7 @@ describe('ROUT-921 docs, README and website use the names in sentence case', () 
   for (const file of docFiles) {
     it(relative(ROOT, file), () => {
       const text = readFileSync(file, 'utf-8');
-      // Command lines name what the operator types (the "My App" of an example): not checked.
-      const prose = text.split('\n').filter(l => !/\brouterly\s/.test(l)).join('\n');
-      expect(nameViolations(prose, re)).toEqual([]);
+      expect(nameViolations(withoutCommands(text), re)).toEqual([]);
       expect(headingViolations(text)).toEqual([]);
     });
   }

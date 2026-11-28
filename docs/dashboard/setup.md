@@ -14,7 +14,7 @@ The Setup screen appears the first time you open the Routerly dashboard at `http
 1. Open `http://localhost:3000/dashboard` in your browser.
 2. You will be redirected to the **Setup** page automatically if no admin account exists yet.
 3. Enter an **email address** and a **password** for the admin account.
-4. Click **Create Account**.
+4. Click **Create account**.
 
 After account creation you are redirected to the login page. Log in with the credentials you just created.
 

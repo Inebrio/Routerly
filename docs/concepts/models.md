@@ -37,7 +37,7 @@ Use `routerly model list` to see all registered models and `routerly model remov
 ### Dashboard
 
 1. Open **Models** in the sidebar
-2. Click **+ New Model**
+2. Click **+ New model**
 3. Fill in: **Model ID**, **Provider**, **API key**
 4. Pricing fields are pre-filled for known models — adjust if needed
 5. Set **Capabilities** (tools, thinking, vision, JSON mode, embedding, streaming, audio) for use by the capability routing policy

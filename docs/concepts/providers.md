@@ -98,7 +98,7 @@ The catalog is cached in memory for 6 hours after the first fetch. If any enable
 routerly catalog refresh
 ```
 
-Or via the dashboard: **Settings > Provider catalog > Refresh Cache** button.
+Or via the dashboard: **Settings > Provider catalog > Refresh cache** button.
 
 ### Multiple repositories
 
@@ -115,14 +115,14 @@ See [CLI: routerly catalog](../cli/commands.md#routerly-catalog) for full reposi
 ### Per-repository status
 
 Each configured repository tracks:
-- **Resolved File** — the filename of the catalog last successfully fetched (e.g. `providers.20260630120000.json`)
-- **Updated At** — timestamp from the catalog registry (when the snapshot was created)
+- **Resolved file** — the filename of the catalog last successfully fetched (e.g. `providers.20260630120000.json`)
+- **Updated at** — timestamp from the catalog registry (when the snapshot was created)
 - **Last checked** — when Routerly last attempted to fetch from this repo
 - **Status** — Active (green), Disabled (muted), or Error (red with details)
 
 ### Catalog-tracked model fields
 
-When you add a model from the catalog, Routerly tracks which fields (input price, output price, context window, capabilities, etc.) came from the catalog. Catalog-tracked fields automatically sync with the provider's catalog every 6 hours — or immediately when you manually refresh the catalog via **Settings > Provider Catalog > Refresh Cache** or `routerly catalog refresh`.
+When you add a model from the catalog, Routerly tracks which fields (input price, output price, context window, capabilities, etc.) came from the catalog. Catalog-tracked fields automatically sync with the provider's catalog every 6 hours — or immediately when you manually refresh the catalog via **Settings > Provider catalog > Refresh cache** or `routerly catalog refresh`.
 
 **Auto-sync fields:**
 - Input price per 1M tokens
