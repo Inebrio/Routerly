@@ -12,18 +12,25 @@ vi.mock('./execute.js', async (importOriginal) => {
 
 import { openaiAttempt, openaiUpstream } from './lanes/openai.js'
 import { setProxyPipeline } from './run.js'
-import { llmChat } from './execute.js'
+import { llmChat, llmStream } from './execute.js'
 import { forwardToRouter } from '../routing/orchestrate.js'
 import type { ProxyContext } from './context.js'
 import { writeConfig } from '../config/loader.js'
 import { routingModule } from '../routing/index.js'
 import { piiModule } from '../pii/index.js'
 import { guardrailsModule } from '../guardrails/index.js'
+import { rewriteModule, backendFactory } from '../rewrite/index.js'
+import { contentSnapshots } from '../trace/snapshots.js'
 import { splitModelsIntoInstancesConnections } from '../../test-support/effective-models.js'
-import type { ChatCompletionResponse, GuardrailConfig, ModelConfig, PiiPolicy, RouterConfig } from '@routerly/shared'
+import type { ChatCompletionResponse, GuardrailConfig, ModelConfig, PiiPolicy, RouterConfig, RewriteConfig, StreamChunk } from '@routerly/shared'
 
 const mockLlmChat = vi.mocked(llmChat)
-afterEach(() => vi.clearAllMocks())
+const mockLlmStream = vi.mocked(llmStream)
+const realBackendMake = backendFactory.make
+afterEach(() => {
+  vi.clearAllMocks()
+  backendFactory.make = realBackendMake
+})
 
 const model = (id: string): ModelConfig => ({ id, name: id, provider: 'openai', endpoint: 'https://api.openai.com/v1', cost: { inputPerMillion: 1, outputPerMillion: 2 } })
 
@@ -48,19 +55,20 @@ async function buildPipeline(): Promise<ProcessorRegistry<ProxyContext>> {
   const container = new ServiceContainer()
   container.register(PROXY_PIPELINE, reg)
   const events = new EventBus()
-  for (const m of [routingModule, piiModule, guardrailsModule]) await m.register({ container, events })
+  for (const m of [routingModule, piiModule, guardrailsModule, rewriteModule]) await m.register({ container, events })
   reg.contribute(openaiUpstream)
   reg.contribute(openaiAttempt)
+  for (const snapshot of contentSnapshots) reg.contribute(snapshot)
   setProxyPipeline(reg)
   return reg
 }
 
-const ctxFor = (orchestrator: RouterConfig, text: string): ProxyContext => {
-  const body = { model: 'x', messages: [{ role: 'user', content: text }] }
+const ctxFor = (orchestrator: RouterConfig, text: string, stream = false): ProxyContext => {
+  const body = { model: 'x', messages: [{ role: 'user', content: text }], ...(stream ? { stream: true } : {}) }
   return {
     protocol: 'openai', log: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() }, router: orchestrator, routerId: orchestrator.id,
     traceId: `t-${randomUUID()}`, emit: vi.fn(), captureContent: false,
-    original: body, request: body, stream: false, passthrough: false,
+    original: body, request: body, stream, passthrough: false,
   } as unknown as ProxyContext
 }
 
@@ -73,11 +81,38 @@ const response = (id: string, content = 'hi'): ChatCompletionResponse => ({
 /** The text of the messages each provider call received, in call order. */
 const sentTexts = (): string[] => mockLlmChat.mock.calls.map((c) => JSON.stringify(c))
 
-/** Runs the orchestrator the way the pipeline does: its own request phase, then the candidates. */
+/** Runs the orchestrator the way the pipeline does: its own request phase, the candidates, then its own response phase. */
 async function runOrchestrator(reg: ProcessorRegistry<ProxyContext>, orch: RouterConfig, ctx: ProxyContext): Promise<void> {
   await reg.runPhase('request.preprocess', ctx)
   if (!ctx.result) await forwardToRouter(orch, ctx, reg)
+  if (ctx.result?.kind !== 'block') await reg.runPhase('response.postprocess', ctx)
 }
+
+const responsePolicy = (entity: 'EMAIL' | 'PHONE' = 'EMAIL'): PiiPolicy => ({ target: 'response', entities: [entity] })
+const responseRule = (pattern: string, block: boolean): GuardrailConfig => ({
+  rules: [{ type: 'regex', target: 'response', block, config: { patterns: [pattern] }, blockMessage: 'blocked by response rule' }],
+})
+const orchestratorOf = (candidates: RouterConfig[], extra: Partial<RouterConfig> = {}): RouterConfig => ({
+  id: `o-${randomUUID()}`, name: 'o', kind: 'orchestrator', candidates: candidates.map((c) => ({ routerId: c.id })), tokens: [], members: [], models: [], ...extra,
+})
+const streamOf = (...parts: string[]): AsyncIterable<StreamChunk> => (async function* () {
+  for (const content of parts) yield { id: 'c', object: 'chat.completion.chunk', created: 0, model: 'm', choices: [{ index: 0, delta: { content }, finish_reason: null }] } as StreamChunk
+  yield { id: 'c', object: 'chat.completion.chunk', created: 0, model: 'm', choices: [{ index: 0, delta: {}, finish_reason: 'stop' }] } as StreamChunk
+})()
+/** Consumes a stream body, returning the text and the finish reasons that went by. */
+async function drain(body: unknown): Promise<{ text: string; finish: string[] }> {
+  let text = ''
+  const finish: string[] = []
+  for await (const chunk of body as AsyncIterable<StreamChunk>) {
+    const choice = chunk.choices?.[0]
+    if (choice?.delta?.content) text += choice.delta.content
+    if (choice?.finish_reason) finish.push(choice.finish_reason)
+  }
+  return { text, finish }
+}
+const messageOf = (ctx: ProxyContext): string => (ctx.result?.body as ChatCompletionResponse).choices[0]!.message.content as string
+const emittedMessages = (ctx: ProxyContext): { message: string; router?: { id: string } }[] =>
+  vi.mocked(ctx.emit!).mock.calls.map((c) => c[0] as { message: string; router?: { id: string } })
 
 describe('orchestrator candidates run their request phases', () => {
   it('a candidate with PII redaction: the provider never sees the email, the trace names the candidate', async () => {
@@ -189,12 +224,171 @@ describe('orchestrator candidates run their request phases', () => {
 
     const ctx = ctxFor(orch, 'write to ada@example.com')
     await runOrchestrator(reg, orch, ctx)
-    await reg.runPhase('response.postprocess', ctx)
 
     expect(sentTexts().join('')).toContain('[EMAIL_1]')
     expect(sentTexts().join('')).not.toContain('ada@example.com')
     expect(JSON.stringify(ctx.result)).toContain('ada@example.com')
     const emitted = JSON.stringify(vi.mocked(ctx.emit!).mock.calls)
     expect(emitted).not.toContain('ada@example.com')
+  })
+  it('PII output of the candidate: the client gets the response redacted, json and stream, traced on the candidate', async () => {
+    const reg = await buildPipeline()
+    const m = model(`m-${randomUUID()}`)
+    await seed([m])
+    const a = candidate(`r-${randomUUID()}`, m.id, { securityEnabled: true, pii: { policies: [responsePolicy()] } })
+    const orch = orchestratorOf([a])
+    await writeConfig('routers', [orch, a])
+
+    mockLlmChat.mockResolvedValueOnce(response(m.id, 'contact bob@example.com'))
+    const json = ctxFor(orch, 'hello')
+    await runOrchestrator(reg, orch, json)
+    expect(messageOf(json)).toBe('contact [EMAIL]')
+    expect(emittedMessages(json).find((e) => e.message === 'pii:evaluated' && e.router?.id === a.id)).toBeDefined()
+
+    mockLlmStream.mockResolvedValueOnce({ chunks: streamOf('contact ', 'bob@example.com') } as never)
+    const st = ctxFor(orch, 'hello', true)
+    await runOrchestrator(reg, orch, st)
+    expect((await drain(st.result!.body)).text).toBe('contact [EMAIL]')
+    expect(emittedMessages(st).find((e) => e.message === 'pii:evaluated' && e.router?.id === a.id)).toBeDefined()
+  })
+
+  it('response guardrail of the candidate, json: content_filter to the client, blocked on the candidate, no other candidate called', async () => {
+    const reg = await buildPipeline()
+    const m1 = model(`m-${randomUUID()}`); const m2 = model(`m-${randomUUID()}`)
+    await seed([m1, m2])
+    const a = candidate(`r-${randomUUID()}`, m1.id, { securityEnabled: true, guardrails: responseRule('forbidden', true) })
+    const b = candidate(`r-${randomUUID()}`, m2.id)
+    const orch = orchestratorOf([a, b])
+    await writeConfig('routers', [orch, a, b])
+    mockLlmChat.mockResolvedValue(response(m1.id, 'this is forbidden'))
+
+    const ctx = ctxFor(orch, 'hello')
+    await runOrchestrator(reg, orch, ctx)
+
+    expect(ctx.result).toMatchObject({ kind: 'block' })
+    expect(JSON.stringify(ctx.result!.body)).toContain('content_filter')
+    expect(ctx.blockedRouter?.id).toBe(a.id)
+    expect(ctx.blockedBy).toBeTruthy()
+    expect(mockLlmChat).toHaveBeenCalledTimes(1)
+  })
+
+  it('response guardrail of the candidate, stream: the forbidden text is not delivered, content_filter ends the stream, blocked on the candidate', async () => {
+    const reg = await buildPipeline()
+    const m1 = model(`m-${randomUUID()}`); const m2 = model(`m-${randomUUID()}`)
+    await seed([m1, m2])
+    const a = candidate(`r-${randomUUID()}`, m1.id, { securityEnabled: true, guardrails: responseRule('forbidden', true) })
+    const b = candidate(`r-${randomUUID()}`, m2.id)
+    const orch = orchestratorOf([a, b])
+    await writeConfig('routers', [orch, a, b])
+    mockLlmStream.mockResolvedValueOnce({ chunks: streamOf('this is ', 'forbidden') } as never)
+
+    const ctx = ctxFor(orch, 'hello', true)
+    await runOrchestrator(reg, orch, ctx)
+    const out = await drain(ctx.result!.body)
+
+    expect(out.text).not.toContain('forbidden')
+    expect(out.finish).toContain('content_filter')
+    expect(ctx.blockedRouter?.id).toBe(a.id)
+    expect(mockLlmStream).toHaveBeenCalledTimes(1)
+  })
+
+  it('rewrite of the candidate, json and stream: the answer is rewritten, the rewrite call is attributed to the candidate and the orchestrator', async () => {
+    const reg = await buildPipeline()
+    const m = model(`m-${randomUUID()}`)
+    await seed([m])
+    const rewrite: RewriteConfig = { enabled: true, modelId: 'rw-model' }
+    const a = candidate(`r-${randomUUID()}`, m.id, { securityEnabled: true, rewrite })
+    const orch = orchestratorOf([a])
+    await writeConfig('routers', [orch, a])
+    const made: ProxyContext[] = []
+    backendFactory.make = (_cfg, c) => {
+      made.push(c)
+      return { id: 'llm', modelId: 'rw-model', estimateCostUsd: async () => 0, rewrite: async ({ text }) => ({ text: text.replace('because', 'since'), model: 'rw-model', inputTokens: 1, outputTokens: 1, costUsd: 0, durationMs: 1 }) }
+    }
+    const prose = 'The meeting moved to Monday because the room is busy.'
+
+    mockLlmChat.mockResolvedValueOnce(response(m.id, prose))
+    const json = ctxFor(orch, 'hello')
+    await runOrchestrator(reg, orch, json)
+    expect(messageOf(json)).toBe('The meeting moved to Monday since the room is busy.')
+    expect(made.at(-1)).toMatchObject({ routerId: a.id, orchestratorId: orch.id })
+    expect(emittedMessages(json).find((e) => e.message === 'rewrite:applied')?.router?.id).toBe(a.id)
+
+    mockLlmStream.mockResolvedValueOnce({ chunks: streamOf(prose) } as never)
+    const st = ctxFor(orch, 'hello', true)
+    await runOrchestrator(reg, orch, st)
+    expect((await drain(st.result!.body)).text).toBe('The meeting moved to Monday since the room is busy.')
+    expect(made.at(-1)).toMatchObject({ routerId: a.id, orchestratorId: orch.id })
+  })
+
+  it('reversible PII on the candidate with a response rule: the client gets the value, the judge and the trace see only placeholders', async () => {
+    const reg = await buildPipeline()
+    const m = model(`m-${randomUUID()}`)
+    await seed([m])
+    const a = candidate(`r-${randomUUID()}`, m.id, { securityEnabled: true, pii: { policies: [emailPolicy('reversible')] }, guardrails: responseRule('EMAIL_1', false) })
+    const orch = orchestratorOf([a])
+    await writeConfig('routers', [orch, a])
+    mockLlmChat.mockResolvedValue(response(m.id, 'reply to [EMAIL_1]'))
+
+    const ctx = ctxFor(orch, 'write to ada@example.com')
+    await runOrchestrator(reg, orch, ctx)
+
+    expect(messageOf(ctx)).toBe('reply to ada@example.com')
+    expect(emittedMessages(ctx).find((e) => e.message === 'guardrail:response-triggered')?.router?.id).toBe(a.id)
+    expect(JSON.stringify(vi.mocked(ctx.emit!).mock.calls)).not.toContain('ada@example.com')
+  })
+
+  it("the Orchestrator's own response rule applies on top of the candidate's", async () => {
+    const reg = await buildPipeline()
+    const m = model(`m-${randomUUID()}`)
+    await seed([m])
+    const a = candidate(`r-${randomUUID()}`, m.id, { securityEnabled: true, pii: { policies: [responsePolicy()] } })
+    const orch = orchestratorOf([a], { securityEnabled: true, pii: { policies: [responsePolicy('PHONE')] } })
+    await writeConfig('routers', [orch, a])
+    mockLlmChat.mockResolvedValueOnce(response(m.id, 'mail bob@example.com or +39 333 1234567'))
+
+    const ctx = ctxFor(orch, 'hello')
+    await runOrchestrator(reg, orch, ctx)
+
+    expect(messageOf(ctx)).not.toContain('bob@example.com')
+    expect(messageOf(ctx)).not.toContain('333 1234567')
+    expect(messageOf(ctx)).toContain('[EMAIL]')
+  })
+
+  it('switches off on the candidate and no rewrite: the answer is the one the candidate gave, with no response-phase trace', async () => {
+    const reg = await buildPipeline()
+    const m = model(`m-${randomUUID()}`)
+    await seed([m])
+    const a = candidate(`r-${randomUUID()}`, m.id, { pii: { policies: [responsePolicy()] }, guardrails: responseRule('forbidden', true) })
+    const orch = orchestratorOf([a])
+    await writeConfig('routers', [orch, a])
+    const sent = response(m.id, 'mail bob@example.com')
+    mockLlmChat.mockResolvedValueOnce(sent)
+
+    const ctx = ctxFor(orch, 'hello')
+    await runOrchestrator(reg, orch, ctx)
+
+    expect(ctx.result).toMatchObject({ kind: 'json', body: sent })
+    const messages = emittedMessages(ctx).map((e) => e.message)
+    expect(messages).not.toContain('pii:evaluated')
+    expect(messages).not.toContain('guardrail:triggered')
+  })
+
+  it('the answer from the provider is snapshotted once, by the candidate, not again by the orchestrator', async () => {
+    const reg = await buildPipeline()
+    const m = model(`m-${randomUUID()}`)
+    await seed([m])
+    const a = candidate(`r-${randomUUID()}`, m.id)
+    const orch = orchestratorOf([a])
+    await writeConfig('routers', [orch, a])
+    mockLlmChat.mockResolvedValueOnce(response(m.id, 'plain answer'))
+
+    const ctx = ctxFor(orch, 'hello')
+    ctx.captureContent = true
+    await runOrchestrator(reg, orch, ctx)
+
+    const fromProvider = emittedMessages(ctx).filter((e) => e.message === 'content:from-provider')
+    expect(fromProvider).toHaveLength(1)
+    expect(fromProvider[0]!.router?.id).toBe(a.id)
   })
 })
