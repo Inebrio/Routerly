@@ -127,7 +127,7 @@ describe('ExperimentTokenTab', () => {
   it('revokes a token after confirmation', async () => {
     const user = userEvent.setup();
     render(<ExperimentTokenTab />);
-    await user.click(screen.getByTitle('Revoke Token'));
+    await user.click(screen.getByTitle('Revoke token'));
     expect(screen.getByText(/Revoke token "sk-rt-abc\.\.\."/)).toBeInTheDocument();
     await user.click(screen.getByText('Confirm'));
     await waitFor(() => expect(mockDelete).toHaveBeenCalledWith('exp-1', 't1'));
@@ -137,7 +137,7 @@ describe('ExperimentTokenTab', () => {
   it('cancels a revoke', async () => {
     const user = userEvent.setup();
     render(<ExperimentTokenTab />);
-    await user.click(screen.getByTitle('Revoke Token'));
+    await user.click(screen.getByTitle('Revoke token'));
     await user.click(screen.getByText('Cancel'));
     expect(screen.queryByTestId('confirm-dialog')).not.toBeInTheDocument();
     expect(mockDelete).not.toHaveBeenCalled();
@@ -147,7 +147,7 @@ describe('ExperimentTokenTab', () => {
     mockDelete.mockRejectedValue(new Error('Not found'));
     const user = userEvent.setup();
     render(<ExperimentTokenTab />);
-    await user.click(screen.getByTitle('Revoke Token'));
+    await user.click(screen.getByTitle('Revoke token'));
     await user.click(screen.getByText('Confirm'));
     await waitFor(() => expect(screen.getByText('Not found')).toBeInTheDocument());
   });
@@ -156,7 +156,7 @@ describe('ExperimentTokenTab', () => {
     setAuth(['experiments:read']);
     render(<ExperimentTokenTab />);
     expect(screen.queryByRole('button', { name: /new token/i })).not.toBeInTheDocument();
-    expect(screen.queryByTitle('Revoke Token')).not.toBeInTheDocument();
+    expect(screen.queryByTitle('Revoke token')).not.toBeInTheDocument();
   });
 
   it('renders nothing until the layout has the experiment', () => {

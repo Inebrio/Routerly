@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route, Outlet } from 'react-router-dom';
 import { RouterSecurityTab } from './RouterSecurityTab';
@@ -9,6 +9,13 @@ import { RouterSecurityTab } from './RouterSecurityTab';
 let mockCanWrite = true;
 vi.mock('../../AuthContext', () => ({
   useAuth: () => ({ can: (p: string) => (p === 'router:write' ? mockCanWrite : true) }),
+}));
+
+// ponytail: useBlocker requires a data router; mock the hook so MemoryRouter works
+const mockUseUnsavedChanges = vi.fn((_dirty: boolean) => ({ isBlocked: false, proceed: vi.fn(), reset: vi.fn() }));
+vi.mock('../../hooks/useUnsavedChanges', () => ({
+  useUnsavedChanges: (dirty: boolean) => mockUseUnsavedChanges(dirty),
+  UnsavedChangesModal: () => null,
 }));
 
 vi.mock('../../api', () => ({
@@ -52,6 +59,11 @@ vi.mock('../../components/SearchableSelect', () => ({
 }));
 
 // ponytail: mock MultiSelect as a plain <select multiple> so options/onChange are testable
+// Parameters sit in the closed Advanced settings (L13, tested on the component itself): here they are shown open.
+vi.mock('../../components/AdvancedSettings', () => ({
+  AdvancedSettings: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+}));
+
 vi.mock('../../components/MultiSelect', () => ({
   MultiSelect: ({
     options,
@@ -69,7 +81,7 @@ vi.mock('../../components/MultiSelect', () => ({
       data-testid={`multiselect-${placeholder ?? 'select'}`}
       value={value}
       onChange={e => {
-        const selected = Array.from(e.target.selectedOptions).map(o => o.value);
+        const selected = Array.from(e.target.options).filter(o => o.selected).map(o => o.value);
         onChange(selected);
       }}
     >
@@ -129,6 +141,7 @@ const mockRouter = {
   id: 'proj-1',
   name: 'Test',
   models: [],
+  securityEnabled: true,
   guardrails: { rules: [] },
   pii: { policies: [] },
 };
@@ -138,6 +151,7 @@ const mockRouterWithResponseBlock = {
   id: 'proj-2',
   name: 'TestBlock',
   models: [],
+  securityEnabled: true,
   guardrails: {
     rules: [
       { type: 'moderation' as const, target: 'response' as const, block: true, config: { modelId: 'openai/gpt-4o', threshold: 0.5 } },
@@ -350,13 +364,16 @@ describe('RouterSecurityTab — ScopeSelector three-checkbox model', () => {
     expect(screen.queryByTestId('injection-warning')).toBeNull();
 
     await userEvent.click(screen.getByTestId('rule-scope-inject'));
+    // banner only for inject-only rules (no block target)
+    await userEvent.click(screen.getByTestId('rule-scope-request'));
+    await userEvent.click(screen.getByTestId('rule-scope-response'));
 
     await waitFor(() => {
       expect(screen.queryByTestId('injection-warning')).not.toBeNull();
     });
   });
 
-  it('unchecking inject removes injection-warning banner', async () => {
+  it('adding a block target removes injection-warning banner', async () => {
     renderTab();
 
     const addSelect = await waitFor(() =>
@@ -366,9 +383,11 @@ describe('RouterSecurityTab — ScopeSelector three-checkbox model', () => {
 
     await waitFor(() => screen.getByTestId('rule-scope-inject'));
     await userEvent.click(screen.getByTestId('rule-scope-inject')); // check
+    await userEvent.click(screen.getByTestId('rule-scope-request'));
+    await userEvent.click(screen.getByTestId('rule-scope-response'));
     await waitFor(() => expect(screen.queryByTestId('injection-warning')).not.toBeNull());
 
-    await userEvent.click(screen.getByTestId('rule-scope-inject')); // uncheck
+    await userEvent.click(screen.getByTestId('rule-scope-request')); // adds block target
 
     await waitFor(() => {
       expect(screen.queryByTestId('injection-warning')).toBeNull();
@@ -450,7 +469,7 @@ describe('RouterSecurityTab — streaming-disabled warning', () => {
     // Check the "response" target checkbox in TargetSelector
     const responseCheckboxes = screen.getAllByRole('checkbox').filter(cb => {
       const label = cb.closest('label');
-      return label?.textContent?.trim() === 'response';
+      return label?.textContent?.trim() === 'Response';
     });
     if (responseCheckboxes[0]) {
       await userEvent.click(responseCheckboxes[0]);
@@ -518,6 +537,24 @@ describe('RouterSecurityTab — injection-warning banner', () => {
       expect(screen.queryByTestId('injection-warning')).not.toBeNull();
     });
   });
+
+  it('no injection-warning when the inject rule is disabled', async () => {
+    renderTab({
+      ...mockRouter,
+      guardrails: { rules: [{ type: 'moderation' as const, inject: true, enabled: false, block: false, log: false, config: { modelId: '', threshold: 0.5 } }] },
+    });
+    await waitFor(() => screen.getByTestId('searchable-Add a security policy...'));
+    expect(screen.queryByTestId('injection-warning')).toBeNull();
+  });
+
+  it('no injection-warning when the inject rule also blocks (target set)', async () => {
+    renderTab({
+      ...mockRouter,
+      guardrails: { rules: [{ type: 'moderation' as const, inject: true, target: 'response' as const, block: true, log: false, config: { modelId: '', threshold: 0.5 } }] },
+    });
+    await waitFor(() => screen.getByTestId('searchable-Add a security policy...'));
+    expect(screen.queryByTestId('injection-warning')).toBeNull();
+  });
 });
 
 // ── PII policy card: target + outputBufferSize ────────────────────────────────
@@ -526,15 +563,15 @@ describe('RouterSecurityTab — PII policy target and outputBufferSize', () => {
   it('new PII policy defaults to target=request and shows no buffer input', async () => {
     renderTab();
 
-    await waitFor(() => screen.getByText('+ Add Policy'));
-    await userEvent.click(screen.getByText('+ Add Policy'));
+    await waitFor(() => screen.getByText('+ Add policy'));
+    await userEvent.click(screen.getByText('+ Add policy'));
 
     await waitFor(() => screen.getByText('Apply to'));
 
     const applyToSection = screen.getByText('Apply to').closest('div')!;
     const cbs = Array.from(applyToSection.querySelectorAll('input[type="checkbox"]')) as HTMLInputElement[];
-    const reqCb = cbs.find(cb => cb.closest('label')?.textContent?.trim() === 'request');
-    const resCb = cbs.find(cb => cb.closest('label')?.textContent?.trim() === 'response');
+    const reqCb = cbs.find(cb => cb.closest('label')?.textContent?.trim() === 'Request');
+    const resCb = cbs.find(cb => cb.closest('label')?.textContent?.trim() === 'Response');
     expect(reqCb?.checked).toBe(true);
     expect(resCb?.checked).toBe(false);
     // No streaming buffer visible yet (target=request)
@@ -544,15 +581,15 @@ describe('RouterSecurityTab — PII policy target and outputBufferSize', () => {
   it('shows outputBufferSize input when target includes response', async () => {
     renderTab();
 
-    await waitFor(() => screen.getByText('+ Add Policy'));
-    await userEvent.click(screen.getByText('+ Add Policy'));
+    await waitFor(() => screen.getByText('+ Add policy'));
+    await userEvent.click(screen.getByText('+ Add policy'));
 
     // Click the "response" checkbox in the Apply to section
     await waitFor(() => screen.getByText('Apply to'));
     const applyToSection = screen.getByText('Apply to').closest('div')!;
     const resCb = Array.from(applyToSection.querySelectorAll('input[type="checkbox"]')).find(cb => {
       const label = (cb as HTMLElement).closest('label');
-      return label?.textContent?.trim() === 'response';
+      return label?.textContent?.trim() === 'Response';
     }) as HTMLInputElement;
 
     expect(resCb).toBeTruthy();
@@ -577,11 +614,11 @@ describe('RouterSecurityTab — PII policy target and outputBufferSize', () => {
     const applyToSection = screen.getByText('Apply to').closest('div')!;
     const reqCb = Array.from(applyToSection.querySelectorAll('input[type="checkbox"]')).find(cb => {
       const label = (cb as HTMLElement).closest('label');
-      return label?.textContent?.trim() === 'request';
+      return label?.textContent?.trim() === 'Request';
     }) as HTMLInputElement;
     const resCb = Array.from(applyToSection.querySelectorAll('input[type="checkbox"]')).find(cb => {
       const label = (cb as HTMLElement).closest('label');
-      return label?.textContent?.trim() === 'response';
+      return label?.textContent?.trim() === 'Response';
     }) as HTMLInputElement;
 
     // Check request (now both=true), then uncheck response (now request-only)
@@ -676,8 +713,8 @@ describe('RouterSecurityTab — PII policy remove', () => {
   it('remove button deletes the policy card', async () => {
     renderTab();
 
-    await waitFor(() => screen.getByText('+ Add Policy'));
-    await userEvent.click(screen.getByText('+ Add Policy'));
+    await waitFor(() => screen.getByText('+ Add policy'));
+    await userEvent.click(screen.getByText('+ Add policy'));
 
     await waitFor(() => screen.getByText('Apply to'));
     expect(screen.queryByTitle('Remove policy')).not.toBeNull();
@@ -714,16 +751,15 @@ describe('RouterSecurityTab — PII entity toggles', () => {
     // New policy has entities:[] -> new Set([]) -> all entity checkboxes unchecked
     renderTab();
 
-    await waitFor(() => screen.getByText('+ Add Policy'));
-    await userEvent.click(screen.getByText('+ Add Policy'));
+    await waitFor(() => screen.getByText('+ Add policy'));
+    await userEvent.click(screen.getByText('+ Add policy'));
 
-    await waitFor(() => screen.getByText('Email'));
-    const emailLabel = screen.getByText('Email').closest('label') as HTMLElement;
-    const emailCb = emailLabel.querySelector('input[type="checkbox"]') as HTMLInputElement;
-    // new policy entities:[] => empty Set => unchecked
-    expect(emailCb.checked).toBe(false);
-    await userEvent.click(emailCb);
-    expect(emailCb.checked).toBe(true);
+    // Entity types are a MultiSelect (ROUT-873, mocked as <select multiple>): nothing selected.
+    await waitFor(() => screen.getByText('Policy 1'));
+    const ms = screen.getByTestId('multiselect-Entity types') as HTMLSelectElement;
+    expect([...ms.options].filter(o => o.selected).map(o => o.value)).toEqual([]);
+    await userEvent.selectOptions(ms, 'EMAIL');
+    await waitFor(() => expect([...(screen.getByTestId('multiselect-Entity types') as HTMLSelectElement).options].filter(o => o.selected).map(o => o.value)).toEqual(['EMAIL']));
   });
 
   it('clicking a checked entity checkbox toggles it off', async () => {
@@ -735,12 +771,11 @@ describe('RouterSecurityTab — PII entity toggles', () => {
       },
     });
 
-    await waitFor(() => screen.getByText('Email'));
-    const emailLabel = screen.getByText('Email').closest('label') as HTMLElement;
-    const emailCb = emailLabel.querySelector('input[type="checkbox"]') as HTMLInputElement;
-    expect(emailCb.checked).toBe(true);
-    await userEvent.click(emailCb);
-    expect(emailCb.checked).toBe(false);
+    // Selected entities come from the policy; deselecting Email keeps Phone.
+    const ms = await waitFor(() => screen.getByTestId('multiselect-Entity types') as HTMLSelectElement);
+    expect([...ms.options].filter(o => o.selected).map(o => o.value)).toEqual(['EMAIL', 'PHONE']);
+    await userEvent.deselectOptions(ms, 'EMAIL');
+    await waitFor(() => expect([...(screen.getByTestId('multiselect-Entity types') as HTMLSelectElement).options].filter(o => o.selected).map(o => o.value)).toEqual(['PHONE']));
   });
 });
 
@@ -750,8 +785,8 @@ describe('RouterSecurityTab — PII policy enabled toggle', () => {
   it('toggling Enabled checkbox updates the policy', async () => {
     renderTab();
 
-    await waitFor(() => screen.getByText('+ Add Policy'));
-    await userEvent.click(screen.getByText('+ Add Policy'));
+    await waitFor(() => screen.getByText('+ Add policy'));
+    await userEvent.click(screen.getByText('+ Add policy'));
 
     // "Enabled" label appears in the PII policy card header
     await waitFor(() => screen.getByText('Enabled'));
@@ -769,8 +804,8 @@ describe('RouterSecurityTab — PII policy heading', () => {
   it('new policy card renders "Policy 1" heading (no name input)', async () => {
     renderTab();
 
-    await waitFor(() => screen.getByText('+ Add Policy'));
-    await userEvent.click(screen.getByText('+ Add Policy'));
+    await waitFor(() => screen.getByText('+ Add policy'));
+    await userEvent.click(screen.getByText('+ Add policy'));
 
     await waitFor(() => screen.getByText('Policy 1'));
     // Name input is gone
@@ -803,8 +838,8 @@ describe('RouterSecurityTab — save skips no-op PII policies', () => {
   it('save skips a freshly-added policy that has no entities and no patterns', async () => {
     renderTab();
 
-    await waitFor(() => screen.getByText('+ Add Policy'));
-    await userEvent.click(screen.getByText('+ Add Policy'));
+    await waitFor(() => screen.getByText('+ Add policy'));
+    await userEvent.click(screen.getByText('+ Add policy'));
 
     // New policy seeds with entities:[] and no patterns → no-op, should be filtered
     await waitFor(() => screen.getByText('Policy 1'));
@@ -845,8 +880,8 @@ describe('RouterSecurityTab — PII custom patterns', () => {
   it('custom patterns textarea is editable', async () => {
     renderTab();
 
-    await waitFor(() => screen.getByText('+ Add Policy'));
-    await userEvent.click(screen.getByText('+ Add Policy'));
+    await waitFor(() => screen.getByText('+ Add policy'));
+    await userEvent.click(screen.getByText('+ Add policy'));
 
     const ta = await waitFor(() =>
       screen.getByPlaceholderText('\\b\\d{8}\\b') as HTMLTextAreaElement
@@ -916,7 +951,7 @@ describe('RouterSecurityTab — TargetSelector toggle', () => {
     // The 'request' target checkbox for the regex rule (in TargetSelector)
     const requestTargetCb = allCheckboxes.find(cb => {
       const label = cb.closest('label');
-      return label?.textContent?.trim() === 'request' && !cb.matches('[data-testid]');
+      return label?.textContent?.trim() === 'Request' && !cb.matches('[data-testid]');
     }) as HTMLInputElement;
 
     if (requestTargetCb) {
@@ -924,7 +959,7 @@ describe('RouterSecurityTab — TargetSelector toggle', () => {
       // Click response to also add it (should become 'both')
       const responseTargetCb = allCheckboxes.find(cb => {
         const label = cb.closest('label');
-        return label?.textContent?.trim() === 'response' && !cb.matches('[data-testid]');
+        return label?.textContent?.trim() === 'Response' && !cb.matches('[data-testid]');
       }) as HTMLInputElement;
       if (responseTargetCb) {
         await userEvent.click(responseTargetCb);
@@ -1221,7 +1256,7 @@ describe('RouterSecurityTab — successful save shows saved state', () => {
 
 describe('RouterSecurityTab — router without guardrails or pii keys', () => {
   it('renders without error when router has no guardrails key', async () => {
-    renderTab({ id: 'proj-x', name: 'NoPii', models: [] });
+    renderTab({ id: 'proj-x', name: 'NoPii', models: [], securityEnabled: true });
     // if(g) is false → no rules set → the add picker should still render
     await waitFor(() =>
       screen.getByTestId('searchable-Add a security policy...')
@@ -1231,7 +1266,7 @@ describe('RouterSecurityTab — router without guardrails or pii keys', () => {
   });
 
   it('renders without error when router has no pii key', async () => {
-    renderTab({ id: 'proj-y', name: 'NoGuard', models: [], guardrails: { rules: [] } });
+    renderTab({ id: 'proj-y', name: 'NoGuard', models: [], securityEnabled: true, guardrails: { rules: [] } });
     // if(p) is false → piiPolicies stays [] → shows "No PII policies configured."
     await waitFor(() =>
       expect(screen.queryByText('No PII policies configured.')).not.toBeNull()
@@ -1240,7 +1275,7 @@ describe('RouterSecurityTab — router without guardrails or pii keys', () => {
 
   it('handles pii with null policies array via ?? fallback', async () => {
     // p.policies ?? [] fires when policies is null/undefined
-    renderTab({ id: 'proj-z', name: 'NullPolicies', models: [], guardrails: { rules: [] }, pii: {} });
+    renderTab({ id: 'proj-z', name: 'NullPolicies', models: [], securityEnabled: true, guardrails: { rules: [] }, pii: {} });
     await waitFor(() =>
       expect(screen.queryByText('No PII policies configured.')).not.toBeNull()
     );
@@ -1248,7 +1283,7 @@ describe('RouterSecurityTab — router without guardrails or pii keys', () => {
 
   it('handles guardrails with no rules key via g.rules ?? [] fallback', async () => {
     // g.rules is undefined → g.rules ?? [] fires
-    renderTab({ id: 'proj-w', name: 'NoRules', models: [], guardrails: {} });
+    renderTab({ id: 'proj-w', name: 'NoRules', models: [], securityEnabled: true, guardrails: {} });
     await waitFor(() =>
       screen.getByTestId('searchable-Add a security policy...')
     );
@@ -1344,10 +1379,9 @@ describe('RouterSecurityTab — PiiPolicyCard entities ?? ALL_PII_ENTITIES fallb
     // Wait for the policy card heading
     await waitFor(() => screen.getByText('Policy 1'));
     // All entity labels should be present and checked (from ALL_PII_ENTITIES fallback)
-    const emailLabel = screen.getByText('Email').closest('label') as HTMLElement;
-    const emailCb = emailLabel.querySelector('input[type="checkbox"]') as HTMLInputElement;
-    // entities===null triggers fallback to ALL_PII_ENTITIES so all are checked
-    expect(emailCb.checked).toBe(true);
+    // entities===null triggers fallback to ALL_PII_ENTITIES: every entity is a selected chip
+    const ms = screen.getByTestId('multiselect-Entity types') as HTMLSelectElement;
+    expect([...ms.options].filter(o => o.selected).map(o => o.value)).toEqual(['EMAIL', 'PHONE', 'CREDIT_CARD', 'SSN', 'IBAN']);
   });
 });
 
@@ -1504,7 +1538,7 @@ describe('RouterSecurityTab — fallback models MultiSelect', () => {
     ) as HTMLSelectElement;
     await userEvent.selectOptions(addSelect, 'semantic');
 
-    await waitFor(() => screen.queryByText('Fallback models (optional, tried in order)'));
+    await waitFor(() => expect(screen.queryByText('Fallback models (optional, tried in order)')).not.toBeNull());
 
     // MultiSelect for "No fallback models..." placeholder
     const ms = screen.getByTestId('multiselect-No fallback models...') as HTMLSelectElement;
@@ -1531,7 +1565,7 @@ describe('RouterSecurityTab — fallback models MultiSelect', () => {
       },
     });
 
-    await waitFor(() => screen.queryByText('Fallback models (optional, tried in order)'));
+    await waitFor(() => expect(screen.queryByText('Fallback models (optional, tried in order)')).not.toBeNull());
 
     const ms = screen.getByTestId('multiselect-No fallback models...') as HTMLSelectElement;
     const vals = Array.from(ms.options).map(o => o.value);
@@ -1552,7 +1586,7 @@ describe('RouterSecurityTab — fallback models MultiSelect', () => {
       },
     });
 
-    await waitFor(() => screen.queryByText('Fallback models (optional, tried in order)'));
+    await waitFor(() => expect(screen.queryByText('Fallback models (optional, tried in order)')).not.toBeNull());
 
     const ms = screen.getByTestId('multiselect-No fallback models...') as HTMLSelectElement;
     // Select an option — verifies onChange wiring
@@ -1574,7 +1608,7 @@ describe('RouterSecurityTab — fallback models MultiSelect', () => {
       },
     });
 
-    await waitFor(() => screen.queryByText('Fallback models (optional, tried in order)'));
+    await waitFor(() => expect(screen.queryByText('Fallback models (optional, tried in order)')).not.toBeNull());
 
     const ms = screen.getByTestId('multiselect-No fallback models...') as HTMLSelectElement;
     const vals = Array.from(ms.options).map(o => o.value);
@@ -1596,7 +1630,7 @@ describe('RouterSecurityTab — fallback models MultiSelect', () => {
       },
     });
 
-    await waitFor(() => screen.queryByText('Fallback models (optional, tried in order)'));
+    await waitFor(() => expect(screen.queryByText('Fallback models (optional, tried in order)')).not.toBeNull());
 
     const ms = screen.getByTestId('multiselect-No fallback models...') as HTMLSelectElement;
     // Trigger onChange on the TopicFields fallback MultiSelect
@@ -1617,7 +1651,7 @@ describe('RouterSecurityTab — fallback models MultiSelect', () => {
       },
     });
 
-    await waitFor(() => screen.queryByText('Fallback models (optional, tried in order)'));
+    await waitFor(() => expect(screen.queryByText('Fallback models (optional, tried in order)')).not.toBeNull());
 
     const ms = screen.getByTestId('multiselect-No fallback models...') as HTMLSelectElement;
     const vals = Array.from(ms.options).map(o => o.value);
@@ -1639,7 +1673,7 @@ describe('RouterSecurityTab — fallback models MultiSelect', () => {
       },
     });
 
-    await waitFor(() => screen.queryByText('Fallback models (optional, tried in order)'));
+    await waitFor(() => expect(screen.queryByText('Fallback models (optional, tried in order)')).not.toBeNull());
 
     const ms = screen.getByTestId('multiselect-No fallback models...') as HTMLSelectElement;
     // Trigger onChange on the ModerationFields fallback MultiSelect
@@ -1659,14 +1693,14 @@ describe('RouterSecurityTab — TargetSelector onChange in typed rule cards', ()
     ) as HTMLSelectElement;
     await userEvent.selectOptions(addSelect, 'semantic');
 
-    await waitFor(() => screen.queryByText('Embedding model'));
+    await waitFor(() => expect(screen.queryByText('Embedding model')).not.toBeNull());
 
     // TargetSelector renders "request" and "response" checkboxes; default is request
     const requestCbs = screen.getAllByRole('checkbox').filter(cb =>
-      cb.closest('label')?.textContent?.trim() === 'request'
+      cb.closest('label')?.textContent?.trim() === 'Request'
     );
     const responseCbs = screen.getAllByRole('checkbox').filter(cb =>
-      cb.closest('label')?.textContent?.trim() === 'response'
+      cb.closest('label')?.textContent?.trim() === 'Response'
     );
     // Check response to make target='both' → TargetSelector onChange fires
     if (responseCbs[0]) {
@@ -1849,8 +1883,8 @@ describe('RouterSecurityTab — TargetSelector guard', () => {
     const targetLabels = screen.getAllByRole('checkbox');
     // The TargetSelector has "request" and "response" labels
     // Default new regex rule: target='request'
-    const requestCb = targetLabels.find(cb => cb.closest('label')?.textContent?.trim() === 'request') as HTMLInputElement | null;
-    const responseCb = targetLabels.find(cb => cb.closest('label')?.textContent?.trim() === 'response') as HTMLInputElement | null;
+    const requestCb = targetLabels.find(cb => cb.closest('label')?.textContent?.trim() === 'Request') as HTMLInputElement | null;
+    const responseCb = targetLabels.find(cb => cb.closest('label')?.textContent?.trim() === 'Response') as HTMLInputElement | null;
 
     if (requestCb && responseCb) {
       expect(requestCb.checked).toBe(true);
@@ -1873,10 +1907,10 @@ describe('RouterSecurityTab — TargetSelector guard', () => {
     await waitFor(() => screen.getAllByTestId('rule-enabled'));
 
     const requestCb = screen.getAllByRole('checkbox').find(cb =>
-      cb.closest('label')?.textContent?.trim() === 'request'
+      cb.closest('label')?.textContent?.trim() === 'Request'
     ) as HTMLInputElement | null;
     const responseCb = screen.getAllByRole('checkbox').find(cb =>
-      cb.closest('label')?.textContent?.trim() === 'response'
+      cb.closest('label')?.textContent?.trim() === 'Response'
     ) as HTMLInputElement | null;
 
     if (requestCb && responseCb) {
@@ -1903,7 +1937,7 @@ describe('RouterSecurityTab — SemanticFields threshold + embeddingModel', () =
     ) as HTMLSelectElement;
     await userEvent.selectOptions(addSelect, 'semantic');
 
-    await waitFor(() => screen.queryByText(/Similarity threshold/));
+    await waitFor(() => expect(screen.queryByText(/Similarity threshold/)).not.toBeNull());
 
     const slider = document.querySelector('input[type="range"]') as HTMLInputElement | null;
     if (slider) {
@@ -1922,7 +1956,7 @@ describe('RouterSecurityTab — SemanticFields threshold + embeddingModel', () =
     ) as HTMLSelectElement;
     await userEvent.selectOptions(addSelect, 'semantic');
 
-    await waitFor(() => screen.queryByText('Embedding model'));
+    await waitFor(() => expect(screen.queryByText('Embedding model')).not.toBeNull());
 
     const embeddingSelect = document.querySelector('select[data-testid*="embedding"]') as HTMLSelectElement | null;
     if (embeddingSelect) {
@@ -1960,7 +1994,7 @@ describe('RouterSecurityTab — TopicFields interactions', () => {
     ) as HTMLSelectElement;
     await userEvent.selectOptions(addSelect, 'topic');
 
-    await waitFor(() => screen.queryByText(/Block if on-topic score below/));
+    await waitFor(() => expect(screen.queryByText(/Block if on-topic score below/)).not.toBeNull());
 
     const sliders = document.querySelectorAll('input[type="range"]');
     // TopicFields has one range slider
@@ -1980,7 +2014,7 @@ describe('RouterSecurityTab — TopicFields interactions', () => {
     ) as HTMLSelectElement;
     await userEvent.selectOptions(addSelect, 'topic');
 
-    await waitFor(() => screen.queryByText('Judge model'));
+    await waitFor(() => expect(screen.queryByText('Judge model')).not.toBeNull());
 
     const judgeSelect = Array.from(document.querySelectorAll('select')).find(el => Array.from(el.options).some(o => o.value === 'openai/gpt-4o')) ?? null;
     if (judgeSelect) {
@@ -2001,7 +2035,7 @@ describe('RouterSecurityTab — ModerationFields onChange handlers', () => {
     ) as HTMLSelectElement;
     await userEvent.selectOptions(addSelect, 'moderation');
 
-    await waitFor(() => screen.queryByText('Judge model'));
+    await waitFor(() => expect(screen.queryByText('Judge model')).not.toBeNull());
 
     const allSelects = document.querySelectorAll('select');
     // Find the judge select (has gpt-4o option)
@@ -2022,7 +2056,7 @@ describe('RouterSecurityTab — ModerationFields onChange handlers', () => {
     ) as HTMLSelectElement;
     await userEvent.selectOptions(addSelect, 'moderation');
 
-    await waitFor(() => screen.queryByText(/Block if harm score above/));
+    await waitFor(() => expect(screen.queryByText(/Block if harm score above/)).not.toBeNull());
 
     const slider = document.querySelector('input[type="range"]') as HTMLInputElement | null;
     if (slider) {
@@ -2077,7 +2111,7 @@ describe('RouterSecurityTab — TargetSelector onChange request-only branch', ()
 
     // TargetSelector: find the response checkbox (not a scope checkbox)
     const responseCbs = screen.getAllByRole('checkbox').filter(cb =>
-      cb.closest('label')?.textContent?.trim() === 'response' && !cb.hasAttribute('data-testid')
+      cb.closest('label')?.textContent?.trim() === 'Response' && !cb.hasAttribute('data-testid')
     ) as HTMLInputElement[];
     expect(responseCbs.length).toBeGreaterThan(0);
     // response is currently checked (target='both'); uncheck it → target='request'
@@ -2225,15 +2259,15 @@ function renderStatefulTab(initial: Record<string, unknown>) {
 describe('RouterSecurityTab — security profile assignment', () => {
   it('starts in custom mode: rules editor and save button visible', async () => {
     renderTab();
-    await waitFor(() => expect(screen.getByText('Content Guardrails')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Content guardrails')).toBeInTheDocument());
     expect(screen.getByRole('button', { name: /save security settings/i })).toBeInTheDocument();
-    expect(screen.queryByLabelText('Security Profile')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Security profile')).not.toBeInTheDocument();
   });
 
   it('switching to Profile assigns the first built-in profile', async () => {
     const user = userEvent.setup();
     renderTab();
-    await waitFor(() => expect(screen.getByText('Content Guardrails')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Content guardrails')).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: 'Profile' }));
     expect(mockAssignProfile).not.toHaveBeenCalled();
     expect(await screen.findByRole('status')).toHaveTextContent(/Nothing is applied until you save/);
@@ -2245,9 +2279,9 @@ describe('RouterSecurityTab — security profile assignment', () => {
     const user = userEvent.setup();
     mockGetProfiles.mockResolvedValue([sampleProfiles[1]]);
     renderTab();
-    await waitFor(() => expect(screen.getByText('Content Guardrails')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Content guardrails')).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: 'Profile' }));
-    expect(screen.getByLabelText('Security Profile')).toHaveValue('');
+    expect(screen.getByLabelText('Security profile')).toHaveValue('');
     await user.click(await screen.findByRole('button', { name: /save security settings/i }));
     await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { security: null }));
   });
@@ -2256,7 +2290,7 @@ describe('RouterSecurityTab — security profile assignment', () => {
     const user = userEvent.setup();
     mockGetProfiles.mockResolvedValue([]);
     renderTab();
-    await waitFor(() => expect(screen.getByText('Content Guardrails')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Content guardrails')).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: 'Profile' }));
     expect(screen.getByText(/No guardrail and no PII policy apply/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /save security settings/i }));
@@ -2267,16 +2301,16 @@ describe('RouterSecurityTab — security profile assignment', () => {
   it('clearing the assigned profile saves profile mode with no profile (null)', async () => {
     const user = userEvent.setup();
     renderTab(assignedRouter);
-    await waitFor(() => expect(screen.getByLabelText('Security Profile')).toBeInTheDocument());
-    await user.click(screen.getByRole('button', { name: 'clear Security Profile' }));
-    expect(screen.getByLabelText('Security Profile')).toHaveValue('');
+    await waitFor(() => expect(screen.getByLabelText('Security profile')).toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: 'clear Security profile' }));
+    expect(screen.getByLabelText('Security profile')).toHaveValue('');
     await user.click(screen.getByRole('button', { name: /save security settings/i }));
     await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { security: null }));
   });
 
   it('a router stored with null opens in Profile mode with no profile and no custom editor', async () => {
     renderTab({ ...assignedRouter, securityProfileId: null });
-    await waitFor(() => expect(screen.getByLabelText('Security Profile')).toHaveValue(''));
+    await waitFor(() => expect(screen.getByLabelText('Security profile')).toHaveValue(''));
     expect(screen.getByText(/No guardrail and no PII policy apply/)).toBeInTheDocument();
     // What applies comes from the service: nothing, and none of the saved custom rules.
     expect(await screen.findByText('Nothing: no guardrail and no PII redaction.')).toBeInTheDocument();
@@ -2286,28 +2320,28 @@ describe('RouterSecurityTab — security profile assignment', () => {
 
   it('while assigned, hides the editor and lists the profile rules and PII policies', async () => {
     renderTab(assignedRouter);
-    await waitFor(() => expect(screen.getByLabelText('Security Profile')).toBeInTheDocument());
-    expect(screen.queryByText('Content Guardrails')).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.getByLabelText('Security profile')).toBeInTheDocument());
+    expect(screen.queryByText('Content guardrails')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /save security settings/i })).not.toBeInTheDocument();
-    expect(await screen.findByText(/Regex \(request\), blocking/)).toBeInTheDocument();
-    expect(screen.getByText(/PII redaction \(request\)/)).toBeInTheDocument();
+    expect(await screen.findByText(/Regex \(Request\), blocking/)).toBeInTheDocument();
+    expect(screen.getByText(/PII redaction \(Request\)/)).toBeInTheDocument();
     expect(mockPreviewSecurity).toHaveBeenCalledWith({ routerId: 'proj-1', security: 'security-standard' });
   });
 
   it('an unsaved choice is previewed by the service before Save (ROUT-697)', async () => {
     const user = userEvent.setup();
     renderTab(assignedRouter);
-    expect(await screen.findByText(/Regex \(request\), blocking/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'clear Security Profile' }));
+    expect(await screen.findByText(/Regex \(Request\), blocking/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'clear Security profile' }));
     expect(await screen.findByText('Nothing: no guardrail and no PII redaction.')).toBeInTheDocument();
-    expect(screen.queryByText(/Regex \(request\), blocking/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Regex \(Request\), blocking/)).not.toBeInTheDocument();
     expect(mockPreviewSecurity).toHaveBeenLastCalledWith({ routerId: 'proj-1', security: null });
     expect(mockAssignProfile).not.toHaveBeenCalled();
   });
 
   it('custom mode does not ask for a preview; a failed preview is shown (ROUT-697)', async () => {
     renderTab();
-    await waitFor(() => expect(screen.getByText('Content Guardrails')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Content guardrails')).toBeInTheDocument());
     expect(mockPreviewSecurity).not.toHaveBeenCalled();
     mockPreviewSecurity.mockRejectedValueOnce(new Error('boom'));
     renderTab(assignedRouter);
@@ -2316,7 +2350,7 @@ describe('RouterSecurityTab — security profile assignment', () => {
 
   it('lists built-in and user profiles in the select', async () => {
     renderTab(assignedRouter);
-    const select = await screen.findByLabelText('Security Profile');
+    const select = await screen.findByLabelText('Security profile');
     const values = Array.from(select.querySelectorAll('option')).map(o => o.textContent);
     expect(values).toContain('Standard (built-in)');
     expect(values).toContain('My Security');
@@ -2325,7 +2359,7 @@ describe('RouterSecurityTab — security profile assignment', () => {
   it('selecting another profile reassigns it only on Save', async () => {
     const user = userEvent.setup();
     renderTab(assignedRouter);
-    const select = await screen.findByLabelText('Security Profile');
+    const select = await screen.findByLabelText('Security profile');
     await user.selectOptions(select, 'custom-sec');
     expect(mockAssignProfile).not.toHaveBeenCalled();
     await user.click(await screen.findByRole('button', { name: /save security settings/i }));
@@ -2336,10 +2370,10 @@ describe('RouterSecurityTab — security profile assignment', () => {
     const user = userEvent.setup();
     mockAssignProfile.mockResolvedValue({ ...mockRouter });
     renderStatefulTab(assignedRouter);
-    await waitFor(() => expect(screen.getByLabelText('Security Profile')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByLabelText('Security profile')).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: 'Custom' }));
     expect(mockAssignProfile).not.toHaveBeenCalled();
-    await waitFor(() => expect(screen.getByText('Content Guardrails')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Content guardrails')).toBeInTheDocument());
     // The profile's regex rule ('secret') is not copied into the editor.
     expect(screen.queryByDisplayValue('secret')).not.toBeInTheDocument();
     await user.click(await screen.findByRole('button', { name: /save security settings/i }));
@@ -2349,7 +2383,7 @@ describe('RouterSecurityTab — security profile assignment', () => {
   it('Copy into custom fills the editor from the profile after confirmation, without saving', async () => {
     const user = userEvent.setup();
     renderTab({ ...mockRouter, guardrails: { rules: [{ type: 'keyword', target: 'request', value: 'x', block: true }] } });
-    await waitFor(() => expect(screen.getByText('Content Guardrails')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Content guardrails')).toBeInTheDocument());
     await user.selectOptions(screen.getByLabelText('Start custom settings from a profile'), 'security-standard');
     await user.click(screen.getByRole('button', { name: /copy into custom/i }));
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
@@ -2363,7 +2397,7 @@ describe('RouterSecurityTab — security profile assignment', () => {
   it('clicking the already active mode does nothing', async () => {
     const user = userEvent.setup();
     renderTab();
-    await waitFor(() => expect(screen.getByText('Content Guardrails')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Content guardrails')).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: 'Custom' }));
     expect(mockAssignProfile).not.toHaveBeenCalled();
   });
@@ -2372,7 +2406,7 @@ describe('RouterSecurityTab — security profile assignment', () => {
     const user = userEvent.setup();
     mockAssignProfile.mockRejectedValue(new Error('assign boom'));
     renderTab();
-    await waitFor(() => expect(screen.getByText('Content Guardrails')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Content guardrails')).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: 'Profile' }));
     await user.click(await screen.findByRole('button', { name: /save security settings/i }));
     await waitFor(() => expect(screen.getByText('assign boom')).toBeInTheDocument());
@@ -2381,7 +2415,7 @@ describe('RouterSecurityTab — security profile assignment', () => {
   it('a failed profiles fetch leaves the profile list empty', async () => {
     mockGetProfiles.mockRejectedValue(new Error('nope'));
     renderTab(assignedRouter);
-    const select = await screen.findByLabelText('Security Profile');
+    const select = await screen.findByLabelText('Security profile');
     expect(Array.from(select.querySelectorAll('option')).map(o => (o as HTMLOptionElement).value)).toEqual(['']);
   });
 });
@@ -2394,5 +2428,93 @@ describe('RouterSecurityTab — without router:write', () => {
     expect(screen.getByRole('button', { name: /^Profile$/ })).toBeDisabled();
     expect(screen.getByRole('button', { name: /^Custom$/ })).toBeDisabled();
     expect(screen.queryByRole('button', { name: /^Save/ })).not.toBeInTheDocument();
+  });
+});
+
+// ROUT-924: the security switch at the head of the tab. Off hides the body; turning it off is confirmed
+// with what it stops; turning it on writes the flag last; a refused or failed write changes nothing saved.
+describe('RouterSecurityTab — security switch (ROUT-924)', () => {
+  const onRouter = { id: 'proj-s', name: 'Sec', models: [], securityEnabled: true, guardrails: { rules: [] }, pii: { policies: [] } };
+  const offRouter = { ...onRouter, securityEnabled: false };
+  const sw = () => screen.getByRole('switch', { name: 'Enable security' });
+  const saveButton = () => screen.queryByRole('button', { name: 'Save security settings' });
+  const stopsPreview = { pipeline: { kind: 'custom', label: 'Custom' }, guardrails: { rules: [] }, pii: { policies: [] }, active: { rules: 2, piiPolicies: 1 } };
+
+  it('shows the switch on, with the body', () => {
+    renderTab(onRouter);
+    expect(sw()).toBeChecked();
+    expect(screen.getByRole('button', { name: 'Custom' })).toBeInTheDocument();
+  });
+
+  it('off: the body is not shown and the off note explains it', () => {
+    renderTab(offRouter);
+    expect(sw()).not.toBeChecked();
+    expect(screen.queryByRole('button', { name: 'Custom' })).toBeNull();
+    expect(screen.getByText(/Off: no guardrail or PII check runs/)).toBeInTheDocument();
+  });
+
+  it('without router:write the switch is visible and disabled', () => {
+    mockCanWrite = false;
+    renderTab(offRouter);
+    expect(sw()).toBeDisabled();
+  });
+
+  it('turning off asks first, with what it stops; confirming saves only the flag and the confirmation', async () => {
+    mockPreviewSecurity.mockResolvedValueOnce(stopsPreview);
+    mockUpdateRouter.mockResolvedValueOnce({ ...onRouter, securityEnabled: false });
+    renderTab(onRouter);
+    await userEvent.click(sw());
+    await userEvent.click(saveButton()!);
+    expect(mockPreviewSecurity).toHaveBeenCalledWith({ routerId: 'proj-s' });
+    await waitFor(() => expect(screen.getByText('Rules: 2 · PII policies: 1')).toBeInTheDocument());
+    expect(mockUpdateRouter).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: 'Turn security off' }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledTimes(1));
+    expect(mockUpdateRouter).toHaveBeenCalledWith('proj-s', { name: 'Sec', models: [], securityEnabled: false, confirmDisableSecurity: true });
+  });
+
+  it('cancelling the confirmation writes nothing and leaves the switch off, unsaved', async () => {
+    mockPreviewSecurity.mockResolvedValueOnce(stopsPreview);
+    renderTab(onRouter);
+    await userEvent.click(sw());
+    await userEvent.click(saveButton()!);
+    await userEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
+    expect(mockUpdateRouter).not.toHaveBeenCalled();
+    expect(sw()).not.toBeChecked();
+  });
+
+  it('when the count cannot be read, the confirmation still asks, with the generic text', async () => {
+    mockPreviewSecurity.mockRejectedValueOnce(new Error('down'));
+    renderTab(onRouter);
+    await userEvent.click(sw());
+    await userEvent.click(saveButton()!);
+    expect(await screen.findByText('Could not count what would stop. Requests are sent without guardrails and PII checks.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Turn security off' })).toBeInTheDocument();
+  });
+
+  it('turning on writes the content first and the flag last', async () => {
+    const saved = { ...offRouter, guardrails: { rules: [] }, pii: { policies: [] } };
+    mockUpdateRouter.mockResolvedValue(saved);
+    renderTab(offRouter);
+    await userEvent.click(sw());
+    await userEvent.click(saveButton()!);
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledTimes(2));
+    const [first, second] = mockUpdateRouter.mock.calls;
+    expect(first![1]).toHaveProperty('guardrails');
+    expect(first![1]).not.toHaveProperty('securityEnabled');
+    expect(second![1]).toEqual({ name: 'Sec', models: [], securityEnabled: true });
+    expect(mockPreviewSecurity).not.toHaveBeenCalled();
+  });
+
+  it('a failed flag write shows the error, keeps the switch on as unsaved, and Save stays available', async () => {
+    mockUpdateRouter
+      .mockResolvedValueOnce({ ...offRouter })
+      .mockRejectedValueOnce(new Error('disk full'));
+    renderTab(offRouter);
+    await userEvent.click(sw());
+    await userEvent.click(saveButton()!);
+    expect(await screen.findByText('disk full')).toBeInTheDocument();
+    expect(sw()).toBeChecked();
+    expect(saveButton()).not.toBeNull();
   });
 });

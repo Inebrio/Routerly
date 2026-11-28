@@ -50,17 +50,17 @@ Examples:
     .addHelpText('after', `
 Examples:
   # Create a read-only role
-  routerly role add --id read-only --name "Read Only" --permissions usage:read
+  routerly role add --id read-only --name "Read Only" --permissions report:read
 
   # Create a developer role with multiple permissions
   routerly role add \\
     --id developer --name "Developer" \\
-    --permissions "usage:read,models:read,routers:read"
+    --permissions "report:read,model:read,router:read"
 
   # Create an operator role with full model and router access
   routerly role add \\
     --id operator --name "Operator" \\
-    --permissions "usage:read,models:read,models:write,routers:read,routers:write"
+    --permissions "report:read,model:read,model:write,router:read,router:write"
 `)
     .requiredOption('--id <id>', 'Role identifier (e.g. operator)')
     .requiredOption('--name <name>', 'Human-readable role name')
@@ -88,11 +88,11 @@ Examples:
   routerly role edit developer --name "Senior Developer"
 
   # Replace all permissions
-  routerly role edit developer --permissions "usage:read,models:read"
+  routerly role edit developer --permissions "report:read,model:read"
 
   # Rename and update permissions at the same time
   routerly role edit developer \\
-    --name "Engineer" --permissions "usage:read,models:read,routers:write"
+    --name "Engineer" --permissions "report:read,model:read,router:write"
 `)
     .option('--name <name>', 'New role name')
     .option('--permissions <perms>', 'New comma-separated permissions (replaces existing)')

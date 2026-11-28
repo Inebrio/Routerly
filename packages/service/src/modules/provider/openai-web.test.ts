@@ -81,6 +81,8 @@ describe('OpenAIWebAdapter.chatCompletion', () => {
     // Last accumulated text wins
     expect(result.choices[0]!.message.content).toBe('Hello, world!');
     expect(result.choices[0]!.finish_reason).toBe('stop');
+    // No token counts upstream: usage is absent, not a measured zero (ROUT-663)
+    expect(result.usage).toBeUndefined();
   });
 
   it('includes system prompt in request body', async () => {

@@ -11,7 +11,7 @@ import { invokerFor } from './invoker.js';
 
 const FIXED_CASE_IDS = [
   'basic-chat', 'system-messages-multiple', 'streaming', 'tool-call', 'tool-result-continuation',
-  'tool-result-continuation-client-stripped', 'json-mode', 'vision', 'thinking',
+  'tool-result-continuation-client-stripped', 'json-mode', 'json-schema', 'vision', 'thinking',
 ];
 
 let rejectTools = false;

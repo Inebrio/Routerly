@@ -1,19 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { DEFAULT_RANKING_ALGORITHM, SELECTOR_TYPES, type RankingAlgorithmId } from '@routerly/shared';
+import { DEFAULT_RANKING_ALGORITHM, SELECTOR_TYPES, type RankingAlgorithmId, type RankingDecisionConfig } from '@routerly/shared';
 import type { TFunction } from 'i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Save, ShieldOff } from 'lucide-react';
 import {
-  getProfiles, createProfile, updateProfile, getModels, getInstalledOptimizers,
-  type CreateProfileBody, type FallbackStrategyType, type InstalledOptimizer, type Model,
+  getProfiles, createProfile, updateProfile, getInstalledOptimizers,
+  type CreateProfileBody, type FallbackStrategyType, type InstalledOptimizer,
   type PiiPolicy, type Profile, type ProfileKind, type SelectorType,
 } from '../api';
-import { modelsOfKind } from '../utils/models';
-import type { CallConfig } from '@routerly/shared';
+import { useModelList } from '../hooks/useModelList';
+import type { CallConfig, PrivacyRequirements } from '@routerly/shared';
+import { PrivacyRequirementsEditor, privacyRequirementsForSave } from '../components/PrivacyRequirementsEditor';
 import { CallConfigEditor, callConfigError } from '../components/CallConfigEditor';
-import { RankingAlgorithmField } from '../components/RankingAlgorithmField';
+import { RankingAlgorithmField, rankingDecisionDiffers } from '../components/RankingAlgorithmField';
 import { SearchableSelect } from '../components/SearchableSelect';
+import { ReadOnlyContext } from '../components/readOnlyContext';
 import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from '../components/RoutingPoliciesEditor';
 import { policiesConfigError } from '../components/routingPolicyValidation';
 import {
@@ -22,7 +24,8 @@ import {
 import {
   SecurityRulesEditor, normalizeGuardActions, validateSecurityRules, type RuleWithId,
 } from '../components/SecurityRulesEditor';
-import { KIND_LABELS } from './ProfilesPage';
+import { profileLabel } from '../utils/profiles';
+import { PROFILES_URL } from '../components/RouterSectionTabs';
 import { useAuth } from '../AuthContext';
 import { uuid } from '../utils/uuid';
 
@@ -69,13 +72,17 @@ export function ProfileFormPage() {
 
   const [policies, setPolicies] = useState<PolicyItem[]>([]);
   const [rankingAlgorithm, setRankingAlgorithm] = useState<RankingAlgorithmId>(DEFAULT_RANKING_ALGORITHM);
+  const [rankingDecision, setRankingDecision] = useState<RankingDecisionConfig | undefined>(undefined);
+  const [storedDecision, setStoredDecision] = useState<RankingDecisionConfig | undefined>(undefined);
   // Value stored on the server; on create/clone it stays 'default' so a non-default pick is sent.
   const [storedRanking, setStoredRanking] = useState<RankingAlgorithmId>(DEFAULT_RANKING_ALGORITHM);
   const [selector, setSelector] = useState<SelectorType>('argmax');
   const [fallbackStrategy, setFallbackStrategy] = useState<FallbackStrategyType>('next-best');
-  const [models, setModels] = useState<Model[]>([]);
+  const { models, state: modelsState } = useModelList(canRead);
   // undefined until touched: the save then leaves the stored value alone.
   const [callConfig, setCallConfig] = useState<CallConfig | undefined>(undefined);
+  const [privacyReq, setPrivacyReq] = useState<PrivacyRequirements | undefined>(undefined);
+  const [storedPrivacy, setStoredPrivacy] = useState(false);
   // Text capture of this profile's routing/judge calls (ROUT-439). Sent only when changed: it needs trace:capture.
   const [traceContent, setTraceContent] = useState(false);
   const [storedTraceContent, setStoredTraceContent] = useState(false);
@@ -94,10 +101,14 @@ export function ProfileFormPage() {
     if (p.kind === 'routing') {
       setPolicies(p.policies.map(pol => ({ ...pol, internalId: mkPolicyId() })));
       setRankingAlgorithm(p.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM);
+      setRankingDecision(p.rankingDecision);
+      if (!isCreate) setStoredDecision(p.rankingDecision);
       if (!isCreate) setStoredRanking(p.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM);
       setSelector(p.selector);
       setFallbackStrategy(p.fallbackStrategy);
       setCallConfig(p.callConfig);
+      setPrivacyReq(p.privacyRequirements);
+      setStoredPrivacy(p.privacyRequirements !== undefined);
       setTraceContent(p.traceContent === true);
       if (!isCreate) setStoredTraceContent(p.traceContent === true);
     } else if (p.kind === 'optimizer') {
@@ -111,9 +122,8 @@ export function ProfileFormPage() {
   useEffect(() => {
     if (!canRead) { setLoading(false); return; }
     setLoading(true);
-    Promise.all([getProfiles(), getModels().catch(() => []), getInstalledOptimizers().catch(() => [])])
-      .then(([list, ms, opts]) => {
-        setModels(modelsOfKind(ms, 'chat'));
+    Promise.all([getProfiles(), getInstalledOptimizers().catch(() => [])])
+      .then(([list, opts]) => {
         const source = list.find(p => p.id === (isCreate ? baseId : id));
         if (!isCreate && !source) {
           setError(t('profiles.form.errors.notFound'));
@@ -121,7 +131,8 @@ export function ProfileFormPage() {
         }
         if (source) {
           fill(source, opts);
-          setLabel(isCreate ? t('profiles.form.copySuffix', { label: source.label }) : source.label);
+          const name = profileLabel(t, source);
+          setLabel(isCreate ? t('profiles.form.copySuffix', { label: name }) : name);
           setBuiltin(!isCreate && source.builtin);
         } else {
           setRows(mergeOptimizerRows([], opts));
@@ -138,7 +149,7 @@ export function ProfileFormPage() {
 
   function configBody() {
     if (kind === 'routing') {
-      return { policies: policies.map(({ internalId: _drop, ...rest }) => rest), selector, fallbackStrategy, ...(rankingAlgorithm !== storedRanking && { rankingAlgorithm }), ...(callConfig !== undefined && { callConfig }), ...(!isCreate && traceContent !== storedTraceContent && { traceContent }) };
+      return { policies: policies.map(({ internalId: _drop, ...rest }) => rest), selector, fallbackStrategy, ...(rankingAlgorithm !== storedRanking && { rankingAlgorithm }), ...(rankingAlgorithm === 'decision-model' && rankingDecision && rankingDecisionDiffers(rankingDecision, storedDecision) && { rankingDecision }), ...(callConfig !== undefined && { callConfig }), ...(!isCreate && traceContent !== storedTraceContent && { traceContent }), ...(privacyRequirementsForSave(privacyReq) ? { privacyRequirements: privacyRequirementsForSave(privacyReq)! } : storedPrivacy ? { privacyRequirements: null } : {}) };
     }
     if (kind === 'optimizer') {
       return { optimizers: { steps: buildOptimizerSteps(rows) } };
@@ -156,11 +167,11 @@ export function ProfileFormPage() {
     setError('');
     try {
       if (isCreate) {
-        await createProfile({ kind, label: label.trim(), ...configBody() } as CreateProfileBody);
+        await createProfile({ kind, label: label.trim(), ...configBody(), ...(baseId ? { baseId } : {}) } as CreateProfileBody);
       } else {
         await updateProfile(id, { label: label.trim(), ...configBody() });
       }
-      navigate('/dashboard/profiles');
+      navigate(`${PROFILES_URL}?kind=${kind}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : t('profiles.form.errors.saveFailed'));
     } finally {
@@ -181,16 +192,16 @@ export function ProfileFormPage() {
           type="button"
           className="btn-icon"
           style={{ marginBottom: 16, display: 'inline-flex', alignItems: 'center', gap: 6, padding: 4, width: 'fit-content' }}
-          onClick={() => navigate('/dashboard/profiles')}
+          onClick={() => navigate(`${PROFILES_URL}?kind=${kind}`)}
         >
           <ArrowLeft size={16} />
           <span style={{ fontSize: '0.8rem', fontWeight: 500 }}>{t('profiles.form.backToProfiles')}</span>
         </button>
-        <h1>{isCreate ? t('profiles.form.newProfileTitle', { kind: KIND_LABELS[kind] }) : readOnly ? label : t('profiles.form.editProfileTitle', { label })}</h1>
+        <h1>{isCreate ? t(`profiles.form.newProfileTitle.${kind}`) : readOnly ? label : t('profiles.form.editProfileTitle', { label })}</h1>
         <p>
           {readOnly
             ? t('profiles.form.builtinHint')
-            : t('profiles.form.assignHint', { kind: KIND_LABELS[kind].toLowerCase(), article: kind === 'optimizer' ? 'An' : 'A' })}
+            : t('profiles.form.assignHint')}
         </p>
       </div>
 
@@ -211,11 +222,12 @@ export function ProfileFormPage() {
           </div>
 
           <div style={readOnly ? { pointerEvents: 'none', opacity: 0.7 } : {}}>
+          <ReadOnlyContext.Provider value={readOnly}>
             {/* Each editor prints its own heading, so the form does not repeat it. */}
             {kind === 'routing' && (
               <>
-                <RankingAlgorithmField value={rankingAlgorithm} onChange={setRankingAlgorithm} />
-                <RoutingPoliciesEditor policies={policies} setPolicies={setPolicies} availableModels={models} />
+                <RankingAlgorithmField value={rankingAlgorithm} onChange={setRankingAlgorithm} decision={rankingDecision} onDecisionChange={setRankingDecision} models={models} modelsState={modelsState} />
+                <RoutingPoliciesEditor policies={policies} setPolicies={setPolicies} models={models} modelsState={modelsState} />
               </>
             )}
 
@@ -286,6 +298,12 @@ export function ProfileFormPage() {
               </div>
             )}
 
+            {kind === 'routing' && (
+              <div style={{ marginTop: 24 }}>
+                <PrivacyRequirementsEditor value={privacyReq} onChange={setPrivacyReq} readOnly={readOnly} />
+              </div>
+            )}
+
             {kind === 'optimizer' && (
               <>
                 <label className="form-label" style={{ display: 'block', marginBottom: 8 }}>{t('profiles.form.optimizers')}</label>
@@ -304,6 +322,7 @@ export function ProfileFormPage() {
                 setPiiPolicies={setPiiPolicies}
               />
             )}
+          </ReadOnlyContext.Provider>
           </div>
 
           {!readOnly && (
@@ -311,7 +330,7 @@ export function ProfileFormPage() {
               <button type="submit" className="btn btn-primary" disabled={saveDisabled}>
                 {saving ? <span className="spinner" /> : <><Save size={14} /> {isCreate ? t('profiles.form.createProfile') : t('profiles.form.saveProfile')}</>}
               </button>
-              <button type="button" className="btn btn-secondary" onClick={() => navigate('/dashboard/profiles')}>
+              <button type="button" className="btn btn-secondary" onClick={() => navigate(`${PROFILES_URL}?kind=${kind}`)}>
                 {t('profiles.form.cancel')}
               </button>
             </div>

@@ -1,19 +1,20 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 
 vi.mock('../api', () => ({
   getConnections: vi.fn(),
+  getConnectionQuota: vi.fn().mockResolvedValue({ windows: [] }),
   createConnection: vi.fn(),
   updateConnection: vi.fn(),
   getProviderDescriptors: vi.fn(),
   testOpenAIOAuth: vi.fn(),
 }));
 
-const mockCanReadModels = true;
+const denied: string[] = [];
 vi.mock('../AuthContext', () => ({
-  useAuth: () => ({ can: (p: string) => p !== 'model:read' || mockCanReadModels }),
+  useAuth: () => ({ can: (p: string) => !denied.includes(p) }),
 }));
 
 const mockNavigate = vi.fn();
@@ -73,14 +74,14 @@ afterEach(() => vi.clearAllMocks());
 describe('ConnectionFormPage — create mode', () => {
   it('renders an empty form', async () => {
     renderNew();
-    await waitFor(() => expect(screen.queryByText('Add Connection')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Add connection')).not.toBeNull());
     expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('');
   });
 
   it('previews the name the server would generate, avoiding the ones already taken', async () => {
     mockGetConnections.mockResolvedValue([makeConnection({ label: 'openai' })]);
     renderNew();
-    await waitFor(() => expect(screen.queryByText('Add Connection')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Add connection')).not.toBeNull());
 
     expect((screen.getByLabelText('Name') as HTMLInputElement).placeholder).toBe('openai-2');
   });
@@ -88,7 +89,7 @@ describe('ConnectionFormPage — create mode', () => {
   it('creates a connection with a blank name, letting the server name it', async () => {
     const user = userEvent.setup();
     renderNew();
-    await waitFor(() => expect(screen.queryByText('Add Connection')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Add connection')).not.toBeNull());
 
     await user.click(screen.getByRole('button', { name: /^create$/i }));
 
@@ -106,16 +107,42 @@ describe('ConnectionFormPage — create mode', () => {
       makeDescriptor({ id: 'ollama', label: 'Ollama' }),
     ]);
     renderNew();
-    await waitFor(() => expect(screen.queryByText('Add Connection')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Add connection')).not.toBeNull());
 
     for (const group of ['Direct API', 'Cloud platform', 'Subscription', 'Browser session', 'Self-hosted']) {
       expect(screen.queryByText(group)).not.toBeNull();
     }
-    expect(screen.getByRole('group', { name: 'Cloud platform' }).textContent).toBe('AWS Bedrock');
-    expect(screen.getByRole('group', { name: 'Self-hosted' }).textContent).toBe('Ollama');
+    const names = (group: string) => within(screen.getByRole('group', { name: group })).getAllByRole('button').map(b => b.textContent?.replace(/^[A-Z]{2}/, ''));
+    expect(names('Cloud platform')).toEqual(['AWS Bedrock']);
+    expect(names('Self-hosted')).toEqual(['Ollama']);
     // The picked provider is the pressed tile, no dropdown to open.
     expect(screen.getByRole('button', { name: 'OpenAI' }).getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByRole('button', { name: 'Ollama' }).getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('shows OmniRoute as a provider of its own, with its mark, in the self-hosted group (ROUT-547)', async () => {
+    mockGetDescriptors.mockResolvedValue([makeDescriptor(), makeDescriptor({ id: 'omniroute', label: 'OmniRoute', supportLevel: 'compatible' })]);
+    renderNew();
+    const tile = await screen.findByRole('button', { name: 'OmniRoute' });
+    expect(within(screen.getByRole('group', { name: 'Self-hosted' })).getByRole('button', { name: 'OmniRoute' })).toBe(tile);
+    // Own glyph (hub with spokes), not a monogram; decorative: the name is the tile text.
+    expect(tile.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');
+    expect(tile.querySelector('svg text')).toBeNull();
+    expect(tile.querySelector('svg circle')).not.toBeNull();
+  });
+
+  it('offers Ollama Cloud under Direct API, endpoint prefilled, key required with a link to create it (ROUT-649)', async () => {
+    const user = userEvent.setup();
+    mockGetDescriptors.mockResolvedValue([makeDescriptor(), makeDescriptor({ id: 'ollama-cloud', label: 'Ollama Cloud', supportLevel: 'native' })]);
+    renderNew();
+    await waitFor(() => expect(screen.queryByText('Add connection')).not.toBeNull());
+    expect(within(screen.getByRole('group', { name: 'Direct API' })).getByRole('button', { name: 'Ollama Cloud' })).not.toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Ollama Cloud' }));
+
+    expect(screen.getByDisplayValue('https://ollama.com/v1')).not.toBeNull();
+    expect(screen.getByPlaceholderText('Ollama Cloud API key').hasAttribute('required')).toBe(true);
+    expect(screen.getByRole('link', { name: 'ollama.com/settings/keys' }).getAttribute('href')).toBe('https://ollama.com/settings/keys');
   });
 
   it('does not submit a web-session connection without its token', async () => {
@@ -125,7 +152,7 @@ describe('ConnectionFormPage — create mode', () => {
       makeDescriptor({ id: 'openai-web', label: 'OpenAI (Web)', supportLevel: 'web' }),
     ]);
     renderNew();
-    await waitFor(() => expect(screen.queryByText('Add Connection')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Add connection')).not.toBeNull());
 
     await user.click(screen.getByRole('button', { name: 'OpenAI (Web)' }));
     await user.click(screen.getByRole('button', { name: /^create$/i }));
@@ -136,7 +163,7 @@ describe('ConnectionFormPage — create mode', () => {
   it('carries the Enabled toggle in the page header', async () => {
     const user = userEvent.setup();
     renderNew();
-    await waitFor(() => expect(screen.queryByText('Add Connection')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Add connection')).not.toBeNull());
 
     const toggle = screen.getByLabelText('Enabled') as HTMLInputElement;
     expect(toggle.closest('.page-header')).not.toBeNull();
@@ -151,7 +178,7 @@ describe('ConnectionFormPage — create mode', () => {
   it('creates a connection, sending endpoint top-level and credentials from the fields', async () => {
     const user = userEvent.setup();
     renderNew();
-    await waitFor(() => expect(screen.queryByText('Add Connection')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Add connection')).not.toBeNull());
 
     await user.type(screen.getByLabelText('Name'), 'My OpenAI');
     // The endpoint is left untouched: it arrives prefilled with the provider default (T204).
@@ -164,14 +191,14 @@ describe('ConnectionFormPage — create mode', () => {
       endpoint: 'https://api.openai.com/v1',
       credentials: { apiKey: 'sk-secret' },
     })));
-    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections'));
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections/c-new'));
   });
 
   it('shows an error when creation fails', async () => {
     const user = userEvent.setup();
     mockCreateConnection.mockRejectedValue(new Error('create failed'));
     renderNew();
-    await waitFor(() => expect(screen.queryByText('Add Connection')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Add connection')).not.toBeNull());
 
     await user.type(screen.getByLabelText('Name'), 'X');
     await user.click(screen.getByRole('button', { name: /^create$/i }));
@@ -184,7 +211,7 @@ describe('ConnectionFormPage — create mode', () => {
     const user = userEvent.setup();
     mockCreateConnection.mockRejectedValue('oops');
     renderNew();
-    await waitFor(() => expect(screen.queryByText('Add Connection')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Add connection')).not.toBeNull());
 
     await user.type(screen.getByLabelText('Name'), 'X');
     await user.click(screen.getByRole('button', { name: /^create$/i }));
@@ -196,7 +223,7 @@ describe('ConnectionFormPage — create mode', () => {
   it('navigates back to the list on cancel', async () => {
     const user = userEvent.setup();
     renderNew();
-    await waitFor(() => expect(screen.queryByText('Add Connection')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Add connection')).not.toBeNull());
 
     await user.click(screen.getByRole('button', { name: /^cancel$/i }));
 
@@ -208,7 +235,7 @@ describe('ConnectionFormPage — create mode', () => {
 describe('ConnectionFormPage — provider defaults (T204)', () => {
   it('prefills the endpoint of the provider the form opens on', async () => {
     renderNew();
-    await waitFor(() => expect(screen.queryByText('Add Connection')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Add connection')).not.toBeNull());
 
     expect(screen.getByDisplayValue('https://api.openai.com/v1')).not.toBeNull();
   });
@@ -217,7 +244,7 @@ describe('ConnectionFormPage — provider defaults (T204)', () => {
     const user = userEvent.setup();
     mockGetDescriptors.mockResolvedValue([makeDescriptor(), makeDescriptor({ id: 'ollama', label: 'Ollama' })]);
     renderNew();
-    await waitFor(() => expect(screen.queryByText('Add Connection')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Add connection')).not.toBeNull());
 
     await user.click(screen.getByRole('button', { name: 'Ollama' }));
 
@@ -225,11 +252,33 @@ describe('ConnectionFormPage — provider defaults (T204)', () => {
     expect(screen.queryByDisplayValue('https://api.openai.com/v1')).toBeNull();
   });
 
+  it('offers OmniRoute under Self-hosted with its local endpoint prefilled, catalog off (ROUT-616)', async () => {
+    const user = userEvent.setup();
+    mockGetDescriptors.mockResolvedValue([makeDescriptor(), makeDescriptor({ id: 'omniroute', label: 'OmniRoute', supportLevel: 'compatible' })]);
+    renderNew();
+    await waitFor(() => expect(screen.queryByText('Add connection')).not.toBeNull());
+    expect(screen.getByRole('group', { name: 'Self-hosted' }).textContent).toBe('OmniRoute');
+
+    await user.click(screen.getByRole('button', { name: 'OmniRoute' }));
+
+    expect(screen.getByDisplayValue('http://localhost:20128/v1')).not.toBeNull();
+    expect((screen.getByLabelText(/Load models from the catalog/) as HTMLInputElement).checked).toBe(false);
+  });
+
+  it('prefills the TypeSafe AI endpoint from the shared provider list (ROUT-299)', async () => {
+    const user = userEvent.setup();
+    mockGetDescriptors.mockResolvedValue([makeDescriptor(), makeDescriptor({ id: 'typesafe', label: 'TypeSafe AI', supportLevel: 'compatible' })]);
+    renderNew();
+    await waitFor(() => expect(screen.queryByText('Add connection')).not.toBeNull());
+    await user.click(screen.getByRole('button', { name: 'TypeSafe AI' }));
+    expect(screen.getByDisplayValue('https://api.typesafe.ai/v1')).not.toBeNull();
+  });
+
   it('leaves the endpoint empty for a provider that has no fixed address', async () => {
     const user = userEvent.setup();
     mockGetDescriptors.mockResolvedValue([makeDescriptor(), makeDescriptor({ id: 'bedrock', label: 'AWS Bedrock' })]);
     renderNew();
-    await waitFor(() => expect(screen.queryByText('Add Connection')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Add connection')).not.toBeNull());
 
     await user.click(screen.getByRole('button', { name: 'AWS Bedrock' }));
 
@@ -241,7 +290,7 @@ describe('ConnectionFormPage — provider defaults (T204)', () => {
   it('keeps the stored endpoint when editing, rather than the provider default', async () => {
     mockGetConnections.mockResolvedValue([makeConnection({ endpoint: 'https://proxy.internal/v1' })]);
     renderEdit();
-    await waitFor(() => expect(screen.queryByText('Edit Connection')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Edit connection')).not.toBeNull());
 
     expect(screen.getByDisplayValue('https://proxy.internal/v1')).not.toBeNull();
   });
@@ -250,7 +299,7 @@ describe('ConnectionFormPage — provider defaults (T204)', () => {
 describe('ConnectionFormPage — edit mode', () => {
   it('loads and prefills the connection, with credentials left empty', async () => {
     renderEdit();
-    await waitFor(() => expect(screen.queryByText('Edit Connection')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Edit connection')).not.toBeNull());
 
     expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('My OpenAI');
     expect(screen.getByDisplayValue('https://api.openai.com/v1')).not.toBeNull();
@@ -258,10 +307,10 @@ describe('ConnectionFormPage — edit mode', () => {
     expect((screen.getByPlaceholderText('Leave blank to keep existing key') as HTMLInputElement).value).toBe('');
   });
 
-  it('updates the connection and navigates back to the list', async () => {
+  it('updates the connection and navigates back to the connection page', async () => {
     const user = userEvent.setup();
     renderEdit();
-    await waitFor(() => expect(screen.queryByText('Edit Connection')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Edit connection')).not.toBeNull());
 
     const labelInput = screen.getByLabelText('Name');
     await user.clear(labelInput);
@@ -271,7 +320,7 @@ describe('ConnectionFormPage — edit mode', () => {
     await waitFor(() => expect(mockUpdateConnection).toHaveBeenCalledWith('c1', expect.objectContaining({
       label: 'Renamed', endpoint: 'https://api.openai.com/v1',
     })));
-    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections'));
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections/c1'));
   });
 
   it('prefills non-secret cloud fields when editing a bedrock connection, secret left blank', async () => {
@@ -281,7 +330,7 @@ describe('ConnectionFormPage — edit mode', () => {
       credentials: { awsRegion: 'us-east-1', awsAccessKeyId: 'AKIA-x' }, endpoint: undefined,
     })]);
     renderEdit();
-    await waitFor(() => expect(screen.queryByText('Edit Connection')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Edit connection')).not.toBeNull());
 
     // Required non-secret fields prefilled so HTML5 validation passes on save.
     expect(screen.getByDisplayValue('us-east-1')).not.toBeNull();
@@ -300,7 +349,7 @@ describe('ConnectionFormPage — edit mode', () => {
     const user = userEvent.setup();
     mockUpdateConnection.mockRejectedValue(new Error('update failed'));
     renderEdit();
-    await waitFor(() => expect(screen.queryByText('Edit Connection')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Edit connection')).not.toBeNull());
 
     await user.click(screen.getByRole('button', { name: /^save$/i }));
 
@@ -310,7 +359,7 @@ describe('ConnectionFormPage — edit mode', () => {
   it('does not overwrite stored credentials when the credential fields are left blank on save', async () => {
     const user = userEvent.setup();
     renderEdit();
-    await waitFor(() => expect(screen.queryByText('Edit Connection')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Edit connection')).not.toBeNull());
 
     await user.click(screen.getByRole('button', { name: /^save$/i }));
 
@@ -320,7 +369,7 @@ describe('ConnectionFormPage — edit mode', () => {
   it('sends credentials on save when a credential field is filled', async () => {
     const user = userEvent.setup();
     renderEdit();
-    await waitFor(() => expect(screen.queryByText('Edit Connection')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Edit connection')).not.toBeNull());
 
     await user.type(screen.getByPlaceholderText('Leave blank to keep existing key'), 'sk-new');
     await user.click(screen.getByRole('button', { name: /^save$/i }));
@@ -334,7 +383,7 @@ describe('ConnectionFormPage — edit mode', () => {
     const user = userEvent.setup();
     mockUpdateConnection.mockRejectedValue('oops');
     renderEdit();
-    await waitFor(() => expect(screen.queryByText('Edit Connection')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Edit connection')).not.toBeNull());
 
     await user.click(screen.getByRole('button', { name: /^save$/i }));
 
@@ -355,7 +404,7 @@ describe('ConnectionFormPage — custom provider (T205)', () => {
   it('asks for the upstream provider name only when the provider is custom', async () => {
     const user = userEvent.setup();
     renderNew();
-    await waitFor(() => expect(screen.queryByText('Add Connection')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Add connection')).not.toBeNull());
 
     expect(screen.queryByPlaceholderText(UPSTREAM)).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Custom (OpenAI-compatible)' }));
@@ -365,7 +414,7 @@ describe('ConnectionFormPage — custom provider (T205)', () => {
   it('creates a custom connection carrying its upstream provider name', async () => {
     const user = userEvent.setup();
     renderNew();
-    await waitFor(() => expect(screen.queryByText('Add Connection')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Add connection')).not.toBeNull());
 
     await user.click(screen.getByRole('button', { name: 'Custom (OpenAI-compatible)' }));
     await user.type(screen.getByPlaceholderText(UPSTREAM), 'deepseek');
@@ -382,7 +431,7 @@ describe('ConnectionFormPage — custom provider (T205)', () => {
       providerId: 'custom', providerName: 'deepseek', endpoint: 'https://api.deepseek.com/v1',
     })]);
     renderEdit();
-    await waitFor(() => expect(screen.queryByText('Edit Connection')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Edit connection')).not.toBeNull());
 
     expect((screen.getByPlaceholderText(UPSTREAM) as HTMLInputElement).value).toBe('deepseek');
   });
@@ -391,7 +440,7 @@ describe('ConnectionFormPage — custom provider (T205)', () => {
     const user = userEvent.setup();
     mockGetConnections.mockResolvedValue([makeConnection({ providerId: 'custom', providerName: 'deepseek' })]);
     renderEdit();
-    await waitFor(() => expect(screen.queryByText('Edit Connection')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Edit connection')).not.toBeNull());
 
     await user.click(screen.getByRole('button', { name: 'OpenAI' }));
     await user.click(screen.getByRole('button', { name: /^save$/i }));
@@ -418,24 +467,108 @@ describe('ConnectionFormPage — catalog models (ROUT-437)', () => {
     mockCreateConnection.mockResolvedValue({ ...makeConnection({ id: 'c-new' }), sync: { added: ['a', 'b'], unavailable: [], restored: [], skipped: [], catalogAvailable: true } });
     const user = userEvent.setup();
     renderNew();
-    await waitFor(() => expect(screen.queryByText('Add Connection')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Add connection')).not.toBeNull());
     await user.click(screen.getByRole('button', { name: /^create$/i }));
     await waitFor(() => expect(mockCreateConnection).toHaveBeenCalledWith(expect.objectContaining({ catalogSync: true })));
     await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/models?connection=c-new&loaded=2'));
   });
 
-  it('stays on the connections list when nothing was loaded', async () => {
+  it('opens the new connection page when nothing was loaded', async () => {
     mockCreateConnection.mockResolvedValue({ ...makeConnection({ id: 'c-new' }), sync: { added: [], unavailable: [], restored: [], skipped: [], catalogAvailable: false } });
     const user = userEvent.setup();
     renderNew();
-    await waitFor(() => expect(screen.queryByText('Add Connection')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Add connection')).not.toBeNull());
     await user.click(screen.getByRole('button', { name: /^create$/i }));
-    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections'));
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections/c-new'));
   });
 
   it('edit prefills the stored flag (absent = off)', async () => {
     renderEdit();
-    await waitFor(() => expect(screen.queryByText('Edit Connection')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Edit connection')).not.toBeNull());
     expect((screen.getByLabelText(boxLabel) as HTMLInputElement).checked).toBe(false);
+  });
+});
+
+describe('ConnectionFormPage — read-only without connections:manage (ROUT-767)', () => {
+  afterEach(() => { denied.length = 0; });
+
+  it('locks every field, hides save and says why; cancel still works', async () => {
+    denied.push('connections:manage');
+    renderEdit();
+    await waitFor(() => expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('My OpenAI'));
+    expect((await screen.findByRole('note', {}, { timeout: 15000 })).textContent).toContain('connections:manage');
+    // the browser disables every control inside a disabled fieldset (jsdom does not report it)
+    expect(screen.getByLabelText('Name').closest('fieldset')?.disabled).toBe(true);
+    expect((screen.getByLabelText('Enabled') as HTMLInputElement).matches(':disabled')).toBe(true);
+    expect(screen.queryByRole('button', { name: /save/i })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: /cancel/i }));
+    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections/c1');
+  }, 30000);
+
+  it('creation without manage but with read: permission empty-state, no form, no fetch', async () => {
+    denied.push('connections:manage');
+    renderNew();
+    expect(screen.getByText(/requires connections:manage/)).not.toBeNull();
+    expect(screen.queryByLabelText('Name')).toBeNull();
+    expect(mockGetConnections).not.toHaveBeenCalled();
+  });
+
+  it('creation without read and manage: the "no permission to view connections" empty-state', async () => {
+    denied.push('connections:manage', 'connections:read');
+    renderNew();
+    expect(screen.getByText(/permission to view connections/i)).not.toBeNull();
+    expect(screen.queryByLabelText('Name')).toBeNull();
+    expect(mockGetConnections).not.toHaveBeenCalled();
+  });
+});
+
+describe('ConnectionFormPage — dedicated page, back to the connection (ROUT-835)', () => {
+  it('edit: no side panel, page header present, save returns to the connection page', async () => {
+    renderEdit();
+    await waitFor(() => expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('My OpenAI'));
+    expect(document.querySelector('.page-header')).not.toBeNull();
+    expect(document.querySelector('.drawer')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: /save/i }));
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections/c1'));
+  });
+
+  it('create: save opens the new connection page', async () => {
+    renderNew();
+    await waitFor(() => expect(screen.queryByLabelText('Name')).not.toBeNull());
+    await userEvent.click(screen.getByRole('button', { name: /create/i }));
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections/c-new'));
+  });
+});
+
+describe('ConnectionFormPage — OAuth token with spaces (ROUT-935)', () => {
+  it('shows the reason under the token field and keeps Save disabled while the token has a space inside', async () => {
+    mockGetDescriptors.mockResolvedValue([makeDescriptor({ id: 'anthropic-oauth', label: 'Anthropic (OAuth)', supportLevel: 'oauth' })]);
+    mockGetConnections.mockResolvedValue([makeConnection({ id: 'c1', providerId: 'anthropic-oauth', label: 'Claude' })]);
+    const user = userEvent.setup();
+    const { container } = renderEdit('c1');
+    await waitFor(() => expect(screen.queryByText('Add connection')).toBeNull());
+
+    const token = container.querySelector('input[name="apiKey"]') as HTMLInputElement;
+    await user.type(token, 'sk-ant-oat01-abc def');
+
+    expect(screen.getByText(/has spaces or line breaks inside/i)).not.toBeNull();
+    expect((screen.getByRole('button', { name: /save/i }) as HTMLButtonElement).disabled).toBe(true);
+    expect(mockUpdateConnection).not.toHaveBeenCalled();
+  });
+
+  it('shows the server message on the token field when the service refuses the token', async () => {
+    mockGetDescriptors.mockResolvedValue([makeDescriptor({ id: 'anthropic-oauth', label: 'Anthropic (OAuth)', supportLevel: 'oauth' })]);
+    mockGetConnections.mockResolvedValue([makeConnection({ id: 'c1', providerId: 'anthropic-oauth', label: 'Claude' })]);
+    mockUpdateConnection.mockRejectedValue(Object.assign(new Error('The OAuth token contains spaces'), {
+      fields: [{ path: 'credentials.apiKey', message: 'The OAuth token contains spaces' }],
+    }));
+    const user = userEvent.setup();
+    const { container } = renderEdit('c1');
+    await waitFor(() => expect(screen.queryByText('Add connection')).toBeNull());
+
+    await user.type(container.querySelector('input[name="apiKey"]') as HTMLInputElement, 'sk-ant-oat01-abc');
+    await user.click(screen.getByRole('button', { name: /save/i }));
+
+    await waitFor(() => expect(screen.getByText('The OAuth token contains spaces')).not.toBeNull());
   });
 });

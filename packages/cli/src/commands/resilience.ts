@@ -40,7 +40,7 @@ Examples:
         }
 
         const table = new Table({
-          head: ['Level', 'ID', 'State', 'Last Fault', 'Failures', 'Opened At', 'Cooldown Until', 'Lockout Until']
+          head: ['Level', 'ID', 'State', 'Last fault', 'Failures', 'Opened at', 'Cooldown until', 'Lockout until']
             .map(h => chalk.cyan(h)),
         });
         for (const e of snapshot.entries) {

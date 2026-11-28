@@ -12,7 +12,7 @@ vi.mock('../auth/jwt.js', () => ({
   generateRawToken: vi.fn(() => 'r'),
 }))
 vi.mock('../notifications/sender.js', () => ({ sendTestNotification: vi.fn() }))
-vi.mock('../trace/store.js', () => ({ getTrace: vi.fn(), getTraceRouterId: vi.fn() }))
+vi.mock('../trace/store.js', () => ({ getTrace: vi.fn(), getTraceRouterId: vi.fn(), listOpenTraces: vi.fn(() => []) }))
 vi.mock('../update-checker/update-checker.js', () => ({
   updateChecker: { getLastResult: vi.fn(() => null), check: vi.fn(), getAvailableReleases: vi.fn(() => []), updateChannel: vi.fn() },
 }))
@@ -185,6 +185,16 @@ describe('api token routes (session auth)', () => {
     expect(created.statusCode).toBe(201)
     expect(created.json().audience).toBe('mcp')
     expect((await a.inject({ method: 'DELETE', url: '/api/me/mcp-tokens/t1', headers: session })).statusCode).toBe(404)
+  })
+
+  it('rejects a past expiry for mcp tokens too (new route and deprecated alias)', async () => {
+    const a = await app()
+    const expiresAt = '2020-01-01T00:00:00.000Z'
+    for (const [url, payload] of [['/api/me/mcp-tokens', { name: 'p1', expiresAt }], ['/api/me/access-tokens', { name: 'p2', audience: 'mcp', expiresAt }]] as const) {
+      const res = await a.inject({ method: 'POST', url, headers: session, payload })
+      expect(res.statusCode).toBe(422)
+      expect(res.json().error).toBe('token_expiry_past')
+    }
   })
 
   it('GET /api/users never leaks accessTokens', async () => {

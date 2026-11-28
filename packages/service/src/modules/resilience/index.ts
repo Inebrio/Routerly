@@ -5,7 +5,7 @@ import { InMemoryResilienceStore } from './store.js'
 import { getResilienceHandler, resetResilienceHandler } from './routes.js'
 
 export const resilienceModule: RouterlyModule = defineModule({
-  manifest: { id: 'resilience', version: '0.6.0', dependsOn: { api: '^0.6.0' } },
+  manifest: { id: 'resilience', version: '0.6.1', dependsOn: { api: '^0.6.1' } },
   register({ container }) {
     const store = new InMemoryResilienceStore()
     container.register(RESILIENCE_STORE, store)

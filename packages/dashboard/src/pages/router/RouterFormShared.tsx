@@ -2,12 +2,13 @@ import React, { useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Copy, Check, ChevronDown, ArrowRight } from 'lucide-react';
+import { Copy, Check, ArrowRight } from 'lucide-react';
 import { createRouter, type RouterKind } from '../../api';
 import { useAuth } from '../../AuthContext';
 import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedChanges';
 import { writeToClipboard } from '../../utils/clipboard';
-import { DEFAULT_ROUTER_TIMEOUT_MS } from '@routerly/shared';
+import { DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, isLowTimeoutMs } from '@routerly/shared';
+import { AdvancedSettings } from '../../components/AdvancedSettings';
 
 /**
  * Fields shared by every router-creation form (name + advanced settings).
@@ -44,7 +45,6 @@ export function RouterCreateForm({ kind, buildExtraPayload, afterCreatePath, sub
   const { can } = useAuth();
   const navigate = useNavigate();
   const [common, setCommon] = useCommonRouterForm();
-  const [showAdvanced, setShowAdvanced] = useState(false);
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
   const [revealedToken, setRevealedToken] = useState<{ token: string; routerId: string } | null>(null);
@@ -142,15 +142,7 @@ export function RouterCreateForm({ kind, buildExtraPayload, afterCreatePath, sub
 
         {children}
 
-        {/* ── Advanced Settings ─────────────────────────── */}
-        <div style={{ marginTop: 24, borderTop: '1px solid var(--border)', paddingTop: 12 }}>
-          <button type="button" onClick={() => setShowAdvanced(v => !v)}
-            style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: '0.82rem', fontWeight: 500, padding: '2px 0', userSelect: 'none' }}>
-            <ChevronDown size={15} style={{ transform: showAdvanced ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s ease' }} />
-            {t('routers.general.form.advancedSettings')}
-          </button>
-
-          {showAdvanced && (
+        <AdvancedSettings>
             <div style={{ marginTop: 16 }}>
               <div className="form-group">
                 <label className="form-label">{t('routers.general.form.ttftTimeout')}</label>
@@ -165,6 +157,11 @@ export function RouterCreateForm({ kind, buildExtraPayload, afterCreatePath, sub
                   min={0}
                   step={100}
                 />
+                {kind === 'router' && isLowTimeoutMs(parseInt(common.timeoutMs)) && (
+                  <p style={{ fontSize: '0.8rem', color: 'var(--warning, #b45309)', marginTop: 6 }}>
+                    {t('routers.general.form.ttftTimeoutLocalWarning', { recommended: RECOMMENDED_LOCAL_TIMEOUT_MS })}
+                  </p>
+                )}
               </div>
 
               <div className="form-group">
@@ -185,8 +182,7 @@ export function RouterCreateForm({ kind, buildExtraPayload, afterCreatePath, sub
                 {!can('trace:capture') && <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('traceContent.noPermission')}</p>}
               </div>
             </div>
-          )}
-        </div>
+        </AdvancedSettings>
 
         <div style={{ marginTop: 24 }}>
           <button type="submit" className="btn btn-primary" disabled={saving}>

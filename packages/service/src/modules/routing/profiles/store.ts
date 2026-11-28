@@ -70,6 +70,7 @@ export async function resolveRoutingProfile(router: RouterConfig): Promise<Routi
     policies: structuredClone(router.policies ?? fallback.policies),
     ...(router.callConfig ? { callConfig: structuredClone(router.callConfig) } : {}),
     ...(router.rankingAlgorithm !== undefined ? { rankingAlgorithm: router.rankingAlgorithm } : {}),
+    ...(router.rankingDecision !== undefined ? { rankingDecision: router.rankingDecision } : {}),
   };
 }
 
@@ -101,16 +102,19 @@ const toRef = (p: Profile): RouterProfileRef => ({ id: p.id, label: p.label, ver
  */
 export async function describeEffectiveRouting(router: RouterConfig): Promise<RouterEffectiveRouting> {
   const routingId = router.routingProfileId ?? router.profileId;
-  const [routing, optimizer] = await Promise.all([resolveRoutingProfile(router), resolveOptimizerProfile(router)]);
+  // Off optimizers (ROUT-923) run nothing: the description says so, the saved profile is not shown as applied.
+  const optimizersOn = router.optimizersEnabled === true;
+  const [routing, optimizer] = await Promise.all([resolveRoutingProfile(router), optimizersOn ? resolveOptimizerProfile(router) : undefined]);
   const bound = routing.id !== CUSTOM_PROFILE_ID;
   return {
     routingProfile: bound ? toRef(routing) : null,
-    optimizerProfile: optimizer && optimizer.id !== CUSTOM_PROFILE_ID ? toRef(optimizer) : null,
+    optimizerProfile: optimizersOn && optimizer && optimizer.id !== CUSTOM_PROFILE_ID ? toRef(optimizer) : null,
     policies: routing.policies,
     policiesSource: bound ? 'profile' : 'router',
     rankingAlgorithm: routing.rankingAlgorithm ?? 'default',
+    ...(routing.rankingDecision ? { rankingDecision: routing.rankingDecision } : {}),
     ...(routingId && !bound ? { unresolvedProfileId: routingId } : {}),
-    ...(router.optimizerProfileId && optimizer?.id !== router.optimizerProfileId ? { unresolvedOptimizerProfileId: router.optimizerProfileId } : {}),
+    ...(optimizersOn && router.optimizerProfileId && optimizer?.id !== router.optimizerProfileId ? { unresolvedOptimizerProfileId: router.optimizerProfileId } : {}),
   };
 }
 
@@ -143,11 +147,16 @@ export async function resolveSecurityProfile(
  * needs the selector and fallback strategy too, not just the policies.
  */
 export async function applyProfiles(router: RouterConfig): Promise<RouterConfig> {
-  const noOptimizer = router.optimizerProfileId === null;
-  const noSecurity = router.securityProfileId === null;
-  if (!router.optimizerProfileId && !router.securityProfileId && !noOptimizer && !noSecurity) return router;
+  // Optimizers switch (ROUT-923): anything but `true` drops the pipeline, bound or custom, before the early exit below.
+  const noOptimizer = router.optimizersEnabled !== true || router.optimizerProfileId === null;
+  // Security switch (ROUT-924): anything but `true` drops guardrails and PII, bound or custom, before the early exit below.
+  const noSecurity = router.securityEnabled !== true || router.securityProfileId === null;
+  // Nothing to replace or drop: the same router comes back, as before the switches.
+  const dropOptimizers = noOptimizer && router.optimizers !== undefined;
+  const dropSecurity = noSecurity && (router.guardrails !== undefined || router.pii !== undefined);
+  if (!router.optimizerProfileId && !router.securityProfileId && !dropOptimizers && !dropSecurity) return router;
   const [optimizer, security] = await Promise.all([
-    resolveOptimizerProfile(router),
+    noOptimizer ? undefined : resolveOptimizerProfile(router),
     resolveSecurityProfile(router),
   ]);
   // "No profile" must not fall back to the saved custom config: drop it from the effective router.

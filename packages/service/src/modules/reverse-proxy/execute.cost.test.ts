@@ -54,3 +54,23 @@ describe('executor cost is computed by calculateCost (cache-creation aware)', ()
     expect(success?.details?.totalCostUsd).toBe(expected)
   })
 })
+
+describe('executor without provider usage (ROUT-663)', () => {
+  it('marks model:success and the usage record as tokensUnknown, with no measured 0', async () => {
+    mockGetProvider.mockReturnValue({
+      chatCompletion: vi.fn().mockResolvedValue({
+        id: 'x', object: 'chat.completion',
+        choices: [{ index: 0, message: { role: 'assistant', content: 'hi' }, finish_reason: 'stop' }],
+      }),
+    } as any)
+
+    const emitted: any[] = []
+    await llmChat({ messages: [{ role: 'user', content: 'hi' }] } as any, makeModel(), makeCtx({ emit: (e: any) => emitted.push(e) }))
+
+    const success = emitted.find((e) => e.message === 'model:success')
+    expect(success?.details).toMatchObject({ tokensUnknown: true })
+    for (const key of ['inputTokens', 'outputTokens', 'tokensPerSec', 'totalCostUsd']) expect(success?.details).not.toHaveProperty(key)
+    const { trackUsage } = await import('../usage/tracker.js')
+    expect(vi.mocked(trackUsage).mock.calls[0]![0]).toMatchObject({ tokensUnknown: true })
+  })
+})

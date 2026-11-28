@@ -6,6 +6,7 @@ import { apiModule } from './api/index.js'
 import { routingModule } from './routing/index.js'
 import { budgetModule } from './budget/index.js'
 import { compactorModule } from './compactor/index.js'
+import { rewriteModule } from './rewrite/index.js'
 import { usageModule } from './usage/index.js'
 import { guardrailsModule } from './guardrails/index.js'
 import { piiModule } from './pii/index.js'
@@ -28,6 +29,7 @@ export const coreModules = [
   routingModule,
   budgetModule,
   compactorModule,
+  rewriteModule,
   usageModule,
   guardrailsModule,
   piiModule,
@@ -42,14 +44,14 @@ export const coreModules = [
 // provider-oauth/provider-web are empty module slots (no register() lifecycle of their own):
 // declared so that GET /api/modules and `routerly modules list` list them.
 export const providerOAuthModule: RouterlyModule = defineModule({
-  manifest: { id: 'provider-oauth', version: '0.6.0', dependsOn: { provider: '^0.6.0' } },
+  manifest: { id: 'provider-oauth', version: '0.6.1', dependsOn: { provider: '^0.6.1' } },
   register() {
     // intentionally empty
   },
 })
 
 export const providerWebModule: RouterlyModule = defineModule({
-  manifest: { id: 'provider-web', version: '0.6.0', dependsOn: { provider: '^0.6.0' } },
+  manifest: { id: 'provider-web', version: '0.6.1', dependsOn: { provider: '^0.6.1' } },
   register() {
     // intentionally empty
   },

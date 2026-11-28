@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 
+vi.mock('./gateway/migrate.js', () => ({ migrateMcpGateway: vi.fn() }))
 vi.mock('./stdio.js', () => ({ startStdioServer: vi.fn(async () => {}) }))
 vi.mock('../config/loader.js', () => ({
   readConfig: vi.fn(),

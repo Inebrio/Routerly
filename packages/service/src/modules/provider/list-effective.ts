@@ -21,3 +21,19 @@ export const listEffectiveModels = (): Promise<EffectiveModel[]> => build(false)
 
 /** Effective models including those on disabled connections. For management/list endpoints. */
 export const listEffectiveModelsIncludingDisabled = (): Promise<EffectiveModel[]> => build(true);
+
+/** Instances whose connection no longer exists, as listable models (never routable). Lets operators see and remove them. */
+export async function listOrphanModels(): Promise<EffectiveModel[]> {
+  const [connections, instances] = await Promise.all([readConfig('connections'), readConfig('instances')]);
+  const ids = new Set(connections.map((c) => c.id));
+  return instances.filter((i) => !ids.has(i.connectionId)).map((i) => ({
+    id: i.id,
+    name: i.upstreamModelId,
+    provider: (i.id.includes('/') ? i.id.split('/')[0] : 'custom') as EffectiveModel['provider'],
+    connectionId: i.connectionId,
+    ...(i.cost !== undefined ? { cost: i.cost } : {}),
+    contextWindow: i.contextWindow,
+    enabled: false,
+    orphan: true,
+  }));
+}

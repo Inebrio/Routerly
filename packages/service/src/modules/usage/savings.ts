@@ -84,7 +84,7 @@ function computeOptimizerSavings(
   };
 
   for (const r of compared) {
-    const inputPerMillion = byId.get(r.modelId)?.cost.inputPerMillion ?? 0;
+    const inputPerMillion = byId.get(r.modelId)?.cost?.inputPerMillion ?? 0;
     for (const stat of r.optimizers ?? []) {
       const entry = entryFor(stat.id);
       if (stat.rolledBack) {
@@ -170,7 +170,7 @@ export function computeSavings(
     const cached = r.cachedInputTokens ?? 0;
     if (cached > 0) {
       const model = byId.get(r.modelId);
-      if (model) {
+      if (model?.cost) {
         const full = model.cost.inputPerMillion ?? 0;
         const cachedRate = model.cost.cachePerMillion ?? full;
         cacheTokens += cached;
@@ -194,7 +194,7 @@ export function computeSavings(
     const model = byId.get(modelId);
     if (!model) continue; // a target model that no longer exists cannot be priced
     const cost = round(compared.reduce(
-      (sum, r) => sum + calculateCost(r.inputTokens, r.outputTokens, model, r.cachedInputTokens, r.cacheCreationInputTokens),
+      (sum, r) => sum + (calculateCost(r.inputTokens, r.outputTokens, model, r.cachedInputTokens, r.cacheCreationInputTokens) ?? 0),
       0,
     ));
     // Positive delta means the routed traffic came out cheaper than the baseline.
@@ -296,12 +296,12 @@ export function computeSeries(
     if (baselineModel) {
       point.baselineCost += calculateCost(
         r.inputTokens, r.outputTokens, baselineModel, r.cachedInputTokens, r.cacheCreationInputTokens,
-      );
+      ) ?? 0;
     }
     for (const model of priced) {
-      point.baselineCosts[model.id] = (point.baselineCosts[model.id] ?? 0) + calculateCost(
+      point.baselineCosts[model.id] = (point.baselineCosts[model.id] ?? 0) + (calculateCost(
         r.inputTokens, r.outputTokens, model, r.cachedInputTokens, r.cacheCreationInputTokens,
-      );
+      ) ?? 0);
     }
     point.baselineLatencyMs += msPerOutputToken * r.outputTokens;
   }

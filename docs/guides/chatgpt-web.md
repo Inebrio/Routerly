@@ -48,13 +48,13 @@ If Routerly receives Cloudflare errors (403 with a challenge), provide the `cf_c
 
 ### Via the dashboard
 
-Go to **Models > Add Model** and fill in:
+Go to **Models > Add model** and fill in:
 
 | Field | Value |
 |-------|-------|
 | Provider | ChatGPT (browser session) |
 | Model ID | `openai-web/gpt-4o` (or any model slug) |
-| Access Token | paste the `accessToken` value from Step 1 |
+| Access token | paste the `accessToken` value from Step 1 |
 | CF Clearance | paste the `cf_clearance` cookie value from Step 2 (optional) |
 
 ### Via the CLI

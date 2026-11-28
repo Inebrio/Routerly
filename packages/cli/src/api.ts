@@ -17,6 +17,8 @@ const PERMISSION_EXEMPT_PATHS = new Set([
   '/api/auth/login',
   '/api/auth/2fa/verify',
   '/api/auth/refresh',
+  '/api/auth/sso/config',
+  '/api/auth/sso/exchange',
   '/api/system/permissions',
   '/api/system/permissions/fix',
 ]);
@@ -136,13 +138,14 @@ async function rawRequest<T>(
       return [...(f.formErrors ?? []), ...fields].join('; ');
     };
     const body = data as { error?: string | Flat; message?: string; details?: { message?: string }[] | Flat; fields?: { path?: string; message?: string }[] };
-    // The error contract lists the failing fields in `fields`.
-    const fieldsText = Array.isArray(body.fields) ? body.fields.map(f => (f.path ? `${f.path}: ${f.message}` : f.message)).filter(Boolean).join('; ') : '';
+    // The error contract lists the failing fields in `fields`. A field whose message is the whole message (conflicts) adds nothing.
+    const fieldsText = Array.isArray(body.fields) ? body.fields.filter(f => f.message && f.message !== body.message).map(f => (f.path ? `${f.path}: ${f.message}` : f.message)).join('; ') : '';
     const why = fieldsText || (Array.isArray(body.details) ? body.details.map(d => d.message).filter(Boolean).join('; ') : flat(body.details));
     const text = body.message ?? (typeof body.error === 'string' ? body.error : flat(body.error) || res.statusText);
     // Machine code of the service error contract ({ error: code, message }), when present.
     const code = body.message && typeof body.error === 'string' ? body.error : undefined;
-    throw new ApiError(res.status, why ? `${text}: ${why}` : text, code);
+    // The `model_not_selectable` sentence already names every model and the fix: the field paths would only repeat it.
+    throw new ApiError(res.status, why && code !== 'model_not_selectable' ? `${text}: ${why}` : text, code);
   }
 
   return data as T;
@@ -175,11 +178,12 @@ async function request<T>(
  * Triggers when: access token is expired OR expires within 5 minutes.
  * No-op (silent failure) if no refresh token is available or the call fails.
  */
-async function trySilentRefresh(account: AccountEntry): Promise<AccountEntry> {
+export async function trySilentRefresh(account: AccountEntry): Promise<AccountEntry> {
   if (!account.refreshToken) return account;
   const FIVE_MIN_MS = 5 * 60 * 1000;
   const needsRefresh = account.expiresAt < Date.now() || (account.expiresAt - Date.now() < FIVE_MIN_MS);
   if (!needsRefresh) return account;
+  let ended: string | undefined;
   try {
     const url = `${account.serverUrl.replace(/\/$/, '')}/api/auth/refresh`;
     const res = await fetch(url, {
@@ -187,17 +191,24 @@ async function trySilentRefresh(account: AccountEntry): Promise<AccountEntry> {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ refreshToken: account.refreshToken }),
     });
-    if (!res.ok) return account;
-    const data = await res.json() as { token: string; refreshToken?: string };
-    let expiresAt = Date.now() + 3600_000;
-    try {
-      const p = JSON.parse(Buffer.from(data.token.split('.')[0]!, 'base64url').toString()) as { exp?: number };
-      if (p.exp) expiresAt = p.exp;
-    } catch { /* keep default */ }
-    const refreshed = { ...account, token: data.token, expiresAt, ...(data.refreshToken ? { refreshToken: data.refreshToken } : {}) };
-    await saveAccount(refreshed);
-    return refreshed;
+    if (!res.ok) {
+      // A single sign-on session that is over (or an account suspended) will not come back by itself: say what to do (ROUT-626).
+      const err = (await res.json().catch(() => ({}))) as { error?: string };
+      if (err.error === 'sso_reauth_required') ended = `Single sign-on session for "${account.alias}" has expired. Run: routerly auth login --sso`;
+      else if (err.error === 'account_suspended') ended = `Account "${account.alias}" is suspended: its identity provider groups no longer match any role.`;
+    } else {
+      const data = await res.json() as { token: string; refreshToken?: string };
+      let expiresAt = Date.now() + 3600_000;
+      try {
+        const p = JSON.parse(Buffer.from(data.token.split('.')[0]!, 'base64url').toString()) as { exp?: number };
+        if (p.exp) expiresAt = p.exp;
+      } catch { /* keep default */ }
+      const refreshed = { ...account, token: data.token, expiresAt, ...(data.refreshToken ? { refreshToken: data.refreshToken } : {}) };
+      await saveAccount(refreshed);
+      return refreshed;
+    }
   } catch { /* silent failure — proceed with existing token */ }
+  if (ended) { console.error(ended); process.exit(1); }
   return account;
 }
 

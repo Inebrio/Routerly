@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { TFunction } from 'i18next';
+import i18n, { type TFunction } from 'i18next';
 import { X, Plus } from 'lucide-react';
+import { formatBudgetUsd } from '@routerly/shared';
 import type { Limit, LimitMetric, LimitPeriod, RollingUnit } from '../api';
 import { SearchableSelect } from './SearchableSelect';
 
@@ -46,6 +47,9 @@ export const PERIOD_OPTIONS: { value: LimitPeriod; label: string }[] =
 export const ROLLING_UNIT_OPTIONS: { value: RollingUnit; label: string }[] =
   ROLLING_UNIT_VALUES.map(value => ({ value, label: value }));
 
+/** Number fields as tall as the selects beside them, so labels and boxes of a row line up. */
+const NUMBER_STYLE: React.CSSProperties = { height: 32, padding: '4px 8px', fontSize: '0.85rem' };
+
 export const EMPTY_LIMIT_ROW: LimitRow = {
   metric: 'cost', windowType: 'period', period: 'monthly',
   rollingAmount: '24', rollingUnit: 'hour', value: '',
@@ -56,9 +60,9 @@ export function rowKey(r: LimitRow): string {
   return `${r.metric}|period|${r.period}`;
 }
 
-export function findFreeCombo(rows: LimitRow[]): LimitRow | null {
+export function findFreeCombo(rows: LimitRow[], metrics?: LimitMetric[]): LimitRow | null {
   const used = new Set(rows.map(rowKey));
-  for (const m of LIMIT_METRIC_OPTIONS.map(o => o.value as LimitMetric)) {
+  for (const m of metrics ?? LIMIT_METRIC_OPTIONS.map(o => o.value as LimitMetric)) {
     for (const p of PERIOD_OPTIONS.map(o => o.value as LimitPeriod)) {
       const candidate: LimitRow = { ...EMPTY_LIMIT_ROW, metric: m, windowType: 'period', period: p };
       if (!used.has(rowKey(candidate))) return candidate;
@@ -97,25 +101,44 @@ export function limitsToRows(limits: Limit[] | undefined): LimitRow[] {
   return limits.map(limitToRow);
 }
 
+/** The length of a rolling window as the language writes it ("1 minute", "10 minutes"). */
+function fmtWindow(amount: number, unit: RollingUnit): string {
+  return new Intl.NumberFormat(i18n.language, { style: 'unit', unit, unitDisplay: 'long' }).format(amount);
+}
+
+/** What stops a row from being saved: the i18n key of the reason, per field. */
+export function limitRowErrors(r: LimitRow): { amount?: string; value?: string } {
+  const amount = Number(r.rollingAmount);
+  return {
+    ...(r.windowType === 'rolling' && !(Number.isInteger(amount) && amount > 0) ? { amount: 'common.limitRows.errors.amount' } : {}),
+    ...(!(parseFloat(r.value) > 0) ? { value: 'common.limitRows.errors.value' } : {}),
+  };
+}
+
 export function fmtLimit(t: TFunction, l: Limit): string {
   const metricLabel =
-    l.metric === 'cost'         ? `$${l.value}` :
+    l.metric === 'cost'         ? formatBudgetUsd(Number(l.value)) :
     l.metric === 'calls'        ? t('common.limitRows.fmt.requests', { value: l.value }) :
     l.metric === 'input_tokens' ? t('common.limitRows.fmt.inputTokens', { value: l.value }) :
     l.metric === 'output_tokens'? t('common.limitRows.fmt.outputTokens', { value: l.value }) :
     /* total_tokens */             t('common.limitRows.fmt.totalTokens', { value: l.value });
   if (l.windowType === 'rolling') {
-    const unit = rollingUnitLabel(t, l.rollingUnit ?? 'day');
-    return t('common.limitRows.fmt.everyRolling', { metric: metricLabel, amount: l.rollingAmount ?? 1, unit });
+    return t('common.limitRows.fmt.everyRolling', { metric: metricLabel, window: fmtWindow(l.rollingAmount ?? 1, l.rollingUnit ?? 'day') });
   }
   const period = periodLabel(t, l.period ?? 'monthly').toLowerCase();
   return t('common.limitRows.fmt.perPeriod', { metric: metricLabel, period });
 }
 
-/** Editable grid of `LimitRow`s plus an "Add limit" affordance. */
-export function LimitRowsEditor({ rows, onChange }: { rows: LimitRow[]; onChange: (rows: LimitRow[]) => void }) {
+/** Editable grid of `LimitRow`s plus an "Add limit" affordance. `metrics` narrows the choosable metrics (e.g. an MCP server only has `calls`). */
+export function LimitRowsEditor({ rows, onChange, metrics }: { rows: LimitRow[]; onChange: (rows: LimitRow[]) => void; metrics?: LimitMetric[] }) {
   const { t } = useTranslation();
-  const freeCombo = findFreeCombo(rows);
+  const allowedMetrics = metrics ?? LIMIT_METRIC_VALUES;
+  const freeCombo = findFreeCombo(rows, metrics);
+  // An empty field is only flagged once a save was attempted: a row just added is not an error yet.
+  const [submitted, setSubmitted] = useState(false);
+
+  /** Native validity carries our translated reason, so the surrounding form refuses to submit. */
+  const validity = (message: string) => (el: HTMLInputElement | null) => el?.setCustomValidity(message);
 
   function updateRow(idx: number, patch: Partial<LimitRow>) {
     onChange(rows.map((r, i) => i === idx ? { ...r, ...patch } : r));
@@ -139,19 +162,27 @@ export function LimitRowsEditor({ rows, onChange }: { rows: LimitRow[]; onChange
       {rows.map((lim, idx) => {
         const upd = (patch: Partial<LimitRow>) => updateRow(idx, patch);
         const otherKeys = new Set(rows.filter((_, i) => i !== idx).map(rowKey));
+        const errors = limitRowErrors(lim);
+        const amountError = errors.amount ? t(errors.amount) : '';
+        const valueError = errors.value ? t(errors.value) : '';
+        const shown = [
+          ...(amountError && (submitted || lim.rollingAmount !== '') ? [amountError] : []),
+          ...(valueError && (submitted || lim.value !== '') ? [valueError] : []),
+        ];
         return (
-          <div key={idx} style={{ display: 'grid', gridTemplateColumns: '120px 100px 1fr 90px auto', gap: 6, alignItems: 'flex-end', marginBottom: 8 }}>
-            <div className="form-group" style={{ margin: 0 }}>
+          <div key={idx} style={{ marginBottom: 8 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'flex-end' }}>
+            <div className="form-group" style={{ margin: 0, flex: '1 1 130px' }}>
               <label className="form-label" style={{ fontSize: '0.72rem' }}>{t('common.limitRows.metricLabel')}</label>
               <SearchableSelect
                 value={lim.metric}
                 onChange={v => upd({ metric: v as LimitMetric })}
-                options={LIMIT_METRIC_VALUES
+                options={allowedMetrics
                   .filter(v => !otherKeys.has(rowKey({ ...lim, metric: v })))
                   .map(v => ({ value: v, label: limitMetricLabel(t, v) }))}
               />
             </div>
-            <div className="form-group" style={{ margin: 0 }}>
+            <div className="form-group" style={{ margin: 0, flex: '1 1 130px' }}>
               <label className="form-label" style={{ fontSize: '0.72rem' }}>{t('common.limitRows.typeLabel')}</label>
               <SearchableSelect
                 value={lim.windowType}
@@ -163,7 +194,7 @@ export function LimitRowsEditor({ rows, onChange }: { rows: LimitRow[]; onChange
               />
             </div>
             {lim.windowType === 'period' ? (
-              <div className="form-group" style={{ margin: 0 }}>
+              <div className="form-group" style={{ margin: 0, flex: '2 1 210px' }}>
                 <label className="form-label" style={{ fontSize: '0.72rem' }}>{t('common.limitRows.periodLabel')}</label>
                 <SearchableSelect
                   value={lim.period}
@@ -174,12 +205,14 @@ export function LimitRowsEditor({ rows, onChange }: { rows: LimitRow[]; onChange
                 />
               </div>
             ) : (
-              <div className="form-group" style={{ margin: 0 }}>
+              <div className="form-group" style={{ margin: 0, flex: '2 1 210px' }}>
                 <label className="form-label" style={{ fontSize: '0.72rem' }}>{t('common.limitRows.everyLabel')}</label>
                 <div style={{ display: 'flex', gap: 4 }}>
                   <input className="form-input" type="number" min="1" step="1" value={lim.rollingAmount}
                     onChange={e => upd({ rollingAmount: e.target.value })}
-                    style={{ width: 52 }} placeholder="24" />
+                    ref={validity(amountError)} onInvalid={() => setSubmitted(true)} aria-invalid={!!amountError && shown.includes(amountError)}
+                    aria-label={t('common.limitRows.everyLabel')}
+                    style={{ ...NUMBER_STYLE, width: 84 }} placeholder="24" />
                   <SearchableSelect
                     value={lim.rollingUnit}
                     onChange={v => upd({ rollingUnit: v as RollingUnit })}
@@ -189,18 +222,23 @@ export function LimitRowsEditor({ rows, onChange }: { rows: LimitRow[]; onChange
                 </div>
               </div>
             )}
-            <div className="form-group" style={{ margin: 0 }}>
+            <div className="form-group" style={{ margin: 0, flex: '1 1 100px' }}>
               <label className="form-label" style={{ fontSize: '0.72rem' }}>
                 {lim.metric === 'cost' ? t('common.limitRows.maxCost') : lim.metric === 'calls' ? t('common.limitRows.maxCount') : t('common.limitRows.maxTokens')}
               </label>
               <input className="form-input" type="number" step="any" min="0" value={lim.value}
+                aria-label={lim.metric === 'cost' ? t('common.limitRows.maxCost') : lim.metric === 'calls' ? t('common.limitRows.maxCount') : t('common.limitRows.maxTokens')}
                 onChange={e => upd({ value: e.target.value })}
+                ref={validity(valueError)} onInvalid={() => setSubmitted(true)} aria-invalid={!!valueError && shown.includes(valueError)}
+                style={NUMBER_STYLE}
                 placeholder={lim.metric === 'cost' ? '10.00' : lim.metric === 'calls' ? '100' : '100000'} />
             </div>
             <button type="button" onClick={() => removeRow(idx)}
               style={{ padding: 7, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', alignSelf: 'flex-end', display: 'flex', alignItems: 'center', borderRadius: 6 }}>
               <X size={14} />
             </button>
+          </div>
+          {shown.map(message => <div key={message} className="form-error" role="alert" style={{ margin: '4px 0 0' }}>{message}</div>)}
           </div>
         );
       })}

@@ -136,6 +136,32 @@ describe('OpenAIAdapter.chatCompletion', () => {
     }
   });
 
+  it('capabilities.reasoningEffort overrides the id rule for the client-sent reasoning_effort (ROUT-753)', async () => {
+    const adapter = new OpenAIAdapter();
+    const cases = [
+      ['deepseek-reasoner', true, true],   // non-o-series id, declared true: forwarded
+      ['deepseek-reasoner', undefined, false], // undeclared: legacy strip
+      ['o3-mini', false, false],           // declared false on o-series: stripped
+      ['o3-mini', undefined, true],        // undeclared: legacy keep
+    ] as const;
+    for (const [id, declared, kept] of cases) {
+      create.mockResolvedValue(makeResponse());
+      await adapter.chatCompletion(
+        { model: id, messages: [{ role: 'user', content: 'Hi' }], reasoning_effort: 'high' } as ChatCompletionRequest,
+        makeModel({ id, endpoint: 'https://compat.example/v1', ...(declared === undefined ? {} : { capabilities: { reasoningEffort: declared } }) }),
+      );
+      const calledWith = create.mock.calls.at(-1)?.[0] as Record<string, unknown>;
+      expect('reasoning_effort' in calledWith, `${id}/${declared}`).toBe(kept);
+    }
+    // streaming path
+    create.mockResolvedValue((async function* () { /* empty */ })());
+    for await (const _ of adapter.streamCompletion(
+      { model: 'x', messages: [{ role: 'user', content: 'Hi' }], reasoning_effort: 'low', stream: true } as ChatCompletionRequest,
+      makeModel({ id: 'deepseek-reasoner', capabilities: { reasoningEffort: true } }),
+    )) { /* drain */ }
+    expect((create.mock.calls.at(-1)?.[0] as Record<string, unknown>).reasoning_effort).toBe('low');
+  });
+
   it('applies the same reasoning_effort rule on the streaming path', async () => {
     const adapter = new OpenAIAdapter();
     for (const [id, kept] of [['gpt-5', true], ['gpt-5.1', true], ['o3', true], ['gpt-5-chat-latest', false], ['gpt-4o-mini', false]] as const) {
@@ -161,6 +187,24 @@ describe('OpenAIAdapter.chatCompletion', () => {
     const calledWith = create.mock.calls[0]?.[0] as Record<string, unknown>;
     expect(calledWith).toHaveProperty('max_completion_tokens', 200);
     expect(calledWith).not.toHaveProperty('max_tokens');
+  });
+});
+
+describe('OpenAIAdapter stripParams (ROUT-647)', () => {
+  const req = { model: 'gpt-5-mini', messages: [{ role: 'user' as const, content: 'Hi' }], temperature: 0.2, top_p: 0.5 };
+
+  it('removes the parameters the catalog lists for the model', async () => {
+    create.mockResolvedValue(makeResponse());
+    await new OpenAIAdapter().chatCompletion(req, { ...makeModel(), catalogDefaults: { stripParams: ['temperature'] } });
+    const body = create.mock.calls.at(-1)?.[0] as Record<string, unknown>;
+    expect(body).not.toHaveProperty('temperature');
+    expect(body).toHaveProperty('top_p', 0.5);
+  });
+
+  it('forwards everything when the model has no stripParams', async () => {
+    create.mockResolvedValue(makeResponse());
+    await new OpenAIAdapter().chatCompletion(req, makeModel());
+    expect(create.mock.calls.at(-1)?.[0]).toHaveProperty('temperature', 0.2);
   });
 });
 
@@ -331,4 +375,32 @@ describe('OpenAIAdapter tools on gpt-5.6 / gpt-6 (ROUT-669)', () => {
     }
   });
 });
-function base0(): ChatCompletionRequest { return { model: 'auto', messages: [{ role: 'user', content: 'Hi' }] }; }
+
+// ROUT-862: an alias no family rule knows is retried once with max_completion_tokens, and remembered.
+describe('OpenAIAdapter max_tokens retry', () => {
+  const rejected = () => Object.assign(new Error('400 Unsupported parameter'), { status: 400, code: 'unsupported_parameter', param: 'max_tokens' });
+  const reject = () => Object.assign(Promise.reject(rejected()), { withResponse: async () => { throw rejected(); } });
+
+  it('retries once with max_completion_tokens on a 400 unsupported_parameter for max_tokens, then starts right', async () => {
+    const ok = makeResponse();
+    create.mockReturnValueOnce(reject());
+    create.mockReturnValueOnce(Object.assign(Promise.resolve(ok), { withResponse: async () => ({ data: ok, response: { headers: new Headers() } }) }));
+    const adapter = new OpenAIAdapter();
+    const model = makeModel({ id: 'openai/future-alias', upstreamModelId: 'future-alias' });
+    await adapter.chatCompletion({ model: 'x', messages: [{ role: 'user', content: 'hi' }], max_tokens: 32 } as ChatCompletionRequest, model);
+    expect(create).toHaveBeenCalledTimes(2);
+    expect(create.mock.calls[0]![0]).toMatchObject({ max_tokens: 32 });
+    expect(create.mock.calls[1]![0]).toMatchObject({ max_completion_tokens: 32 });
+    expect(create.mock.calls[1]![0]).not.toHaveProperty('max_tokens');
+    create.mockResolvedValue(ok);
+    await adapter.chatCompletion({ model: 'x', messages: [{ role: 'user', content: 'hi' }], max_tokens: 32 } as ChatCompletionRequest, model);
+    expect(create.mock.calls[2]![0]).toMatchObject({ max_completion_tokens: 32 });
+  });
+
+  it('does not retry other 400s, and a second failure is thrown', async () => {
+    const other = Object.assign(new Error('400 bad'), { status: 400, code: 'invalid_value', param: 'max_tokens' });
+    create.mockReturnValueOnce(Object.assign(Promise.reject(other), { withResponse: async () => { throw other; } }));
+    await expect(new OpenAIAdapter().chatCompletion({ model: 'x', messages: [], max_tokens: 5 } as unknown as ChatCompletionRequest, makeModel({ upstreamModelId: 'zzz-model' }))).rejects.toThrow('400 bad');
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+});

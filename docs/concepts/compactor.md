@@ -26,9 +26,9 @@ A router with a compactor shrinks the request before sending it. The configurati
 
 | Field | Default | Meaning |
 |-------|---------|---------|
+| `enabled` | required | `true` runs the compactor. `false` keeps the block but the router behaves as if it had none: no policy runs, the context check is on, and a `context` policy gets no soft compaction. |
 | `mode` | `never` | When to compact (below). |
 | `targetPercent` | `80` | Percent of the model's context window to aim for, 10 to 100. |
-| `allowedClasses` | `lossless`, `recoverable` | Policy classes allowed to run. `lossy` is opt-in. |
 | `policies` | none | Ordered list of `{ id, enabled, keep? }`. List order is execution order. |
 | `summaryModelId` | none | Model for the `llm-summary` policy. |
 | `contextCheck` | `true` | The context check above. |
@@ -55,11 +55,11 @@ In every mode except `always`, policies run in list order and stop as soon as th
 | `truncate-oldest` | lossy | Drops the oldest whole turns until the request fits. The newest turn always survives. `keep` is not used. |
 | `llm-summary` | lossy | Asks the router's `summaryModelId` for a summary of the oldest turns and replaces them with it. `keep` (default 3) is how many of the newest turns stay verbatim. See [LLM summary](#llm-summary). |
 
-A policy whose class is not in `allowedClasses` is skipped and reported as `skipped-class`. A policy that does not shrink the request, or that throws, is dropped and the request is left as it was.
+Only each policy's `enabled` switch decides whether it runs: the class (lossless, recoverable, lossy) is a label that says what the policy loses, not a second gate. (`allowedClasses` existed before ROUT-866; on update, policies it blocked are switched off and the field is removed.) A policy that does not shrink the request, or that throws, is dropped and the request is left as it was.
 
 ### LLM summary
 
-`llm-summary` is the only policy that calls a model, so it is lossy and off unless `lossy` is in `allowedClasses` and `summaryModelId` names a model of the instance.
+`llm-summary` is the only policy that calls a model, so it is lossy, off by default, and needs a `summaryModelId` that names a model of the instance.
 
 - **What is summarized.** Every turn older than the newest `keep`. A tool call and its result always go together. When the conversation is a single long agent turn, the oldest tool rounds of that turn are folded instead and the opening prompt stays. The system messages and the newest turns are never touched.
 - **What the model receives instead.** One summary, merged into a user message so the shape stays valid on every API (OpenAI chat, Responses, Anthropic): `[Summary of earlier conversation]` followed by the text. The prompt that asks for the summary is fixed in the service.
@@ -93,7 +93,7 @@ When compaction changed the messages and the attempt goes to an `anthropic` or `
 The Playground trace and the request log show, in the request panel:
 
 - `compactor:check`: the outcome, model, context window, `estimatedTokens`, `target`, and for a compaction `tokensBefore` and `tokensAfter`.
-- `compactor:step`: one entry per policy visited, with `outcome` (`applied`, `noop`, `skipped-class`, `failed`, `skipped`), the token estimate before and after, and a `reason` when there is one.
+- `compactor:step`: one entry per policy visited, with `outcome` (`applied`, `noop`, `failed`, `skipped`), the token estimate before and after, and a `reason` when there is one.
 
 When the compactor produced a decision for the final attempt, the usage record carries it as `compactor` (model, window, target, tokens before and after, outcome, steps).
 

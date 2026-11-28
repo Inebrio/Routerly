@@ -2,12 +2,15 @@ import { Command, Option } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG } from '@routerly/shared';
+import { addRankingDecisionOptions, rankingDecisionBody, type RankingDecisionOpts } from '../lib/ranking-decision.js';
+import type { RankingDecisionConfig } from '@routerly/shared';
+import { ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, RANKING_DECISION_MIN_CONFIDENCE, DEFAULT_ROUTER_TIMEOUT_MS, isModelRoutable, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, REWRITE_INTENSITIES, REWRITE_DEFAULTS, windowPacingConfigIssues } from '@routerly/shared';
 import { formatPolicyConfig, formatProfileRef, policyLines } from '../lib/policies.js';
-import { readCallConfigArg, printCallConfig } from '../lib/call-config.js';
-import type { CompactorConfig, CompactorMode, CompactorPolicyId, OptimizerClass, PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterEffectiveRouting, RouterProfileRef, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
+import { readCallConfigArg, parseCallPolicies, applyPolicyModes, printCallConfig, callConfigWarningLines, previewCallConfigText, previewCallConfig, CALL_CONFIG_EXPLANATION } from '../lib/call-config.js';
+import { readPrivacyArg, formatRequirements, printPrivacyDiagnostics } from '../lib/privacy.js';
+import type { RewriteConfig, RewriteIntensity, PrivacyRequirements, RouterPrivacyDiagnostics, CompactorConfig, CompactorMode, CompactorPolicyId, PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterEffectiveRouting, RouterProfileRef, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
 import { ask } from '../prompt.js';
-import { instancesById, modelStatus } from '../lib/model-status.js';
+import { modelsById, modelStatusText } from '../lib/model-status.js';
 
 /**
  * Wire shape of an Orchestrator's candidate as returned by GET /api/routers —
@@ -17,6 +20,15 @@ import { instancesById, modelStatus } from '../lib/model-status.js';
 type OrchestratorCandidateWire = { routerId: string; name: string };
 
 // ─── Helper: TTFT timeout display ────────────────────────────────────────────
+
+const LOW_TIMEOUT_ADVICE = `a cold start can fail with "Upstream provider error". Recommended: --timeout ${RECOMMENDED_LOCAL_TIMEOUT_MS} or more.`;
+
+/** Warning for a router that already has a local model and a low timeout (null when none applies). */
+function localTimeoutWarning(timeoutMs: number | undefined, models: RouterModelRef[] | undefined): string | null {
+  return slowProviderTimeoutWarning(timeoutMs, (models ?? []).map(m => m.modelId))
+    ? `Warning: local model with a low timeout; ${LOW_TIMEOUT_ADVICE}`
+    : null;
+}
 
 /** 0 means "wait as long as the provider takes", which reads better than "0s". */
 function formatTimeout(timeoutMs?: number): string {
@@ -116,6 +128,18 @@ async function resolveUserEmail(userId: string, users: UserConfig[]): Promise<st
   return users.find(u => u.id === userId)?.email ?? chalk.gray(`(${userId.slice(0, 8)}…)`);
 }
 
+// Users list needs user:read; a viewer (profiles:read only) gets 403 → degrade to ids.
+async function listUsersOrNone(): Promise<{ users: UserConfig[]; readable: boolean }> {
+  try {
+    return { users: await api<UserConfig[]>('GET', '/api/users'), readable: true };
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 403) return { users: [], readable: false };
+    throw err;
+  }
+}
+
+const EMAILS_NOT_READABLE = '    (emails not readable: user:read missing)';
+
 // ─── Helper: parse limit spec  ────────────────────────────────────────────────
 // format: <model-id>:<metric>:<windowType>:<period-or-rolling>:<value>
 // examples:
@@ -157,11 +181,20 @@ function parseLimitSpec(spec: string, idLabel: string = 'model'): { id: string; 
 
 // ─── Helper: effective routing (computed by the service, ROUT-685) ───────────
 
+function rankingDecisionText(d: RankingDecisionConfig | undefined): string {
+  if (!d) return chalk.yellow('(not set: the default algorithm ranks)');
+  return d.model + (d.fallbackModelIds?.length ? chalk.gray(` (reserves: ${d.fallbackModelIds.join(', ')})`) : '')
+    + chalk.gray(` · min confidence ${d.minConfidence ?? RANKING_DECISION_MIN_CONFIDENCE}${d.minConfidence === undefined ? ' (default)' : ''}`);
+}
+
 /** What the routing really applies: the service's `effectiveRouting`, never recomputed here. */
 function effectiveOf(router: RouterConfig): RouterEffectiveRouting {
   return router.effectiveRouting ?? {
     routingProfile: null, optimizerProfile: null, policies: router.policies ?? [],
     policiesSource: 'router', rankingAlgorithm: router.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM,
+    // Passthrough and orchestrator have no routing profile: the service sends no
+    // effectiveRouting for them, the router's own decision model is what ranks.
+    ...(router.rankingDecision ? { rankingDecision: router.rankingDecision } : {}),
   };
 }
 
@@ -176,9 +209,18 @@ function printProfileLines(eff: RouterEffectiveRouting, indent: string): void {
 }
 
 interface SecurityPreview {
-  pipeline: { kind: 'profile' | 'custom' | 'none'; profileId?: string; label: string };
+  pipeline: { kind: 'disabled' | 'profile' | 'custom' | 'none'; profileId?: string; label: string };
   guardrails: { rules: { type: string; target?: string; block?: boolean; enabled?: boolean }[] };
-  pii: { policies: { target?: string; enabled?: boolean }[] };
+  pii: { policies: { target?: string; mode?: string; enabled?: boolean }[] };
+  /** What acts on a request: enabled rules (injection detection counts as one) and enabled PII policies. */
+  active: { rules: number; piiPolicies: number };
+}
+
+/** Saved while security is off: the change is stored and acts only after `router edit --security` (ROUT-924). */
+function warnIfSecurityOff(router: RouterConfig): void {
+  if (router.securityEnabled !== true) {
+    console.log(chalk.yellow(`security is off on "${router.name}": saved, but it acts only after: routerly router edit ${router.name} --security`));
+  }
 }
 
 /** What the service resolves for a request on this router (same code as the request pipeline). */
@@ -195,12 +237,16 @@ async function printSecurityPipeline(routerId: string): Promise<void> {
     return;
   }
   const { pipeline } = sec;
+  if (pipeline.kind === 'disabled') {
+    console.log(chalk.gray(`    Status:     `) + 'disabled (no guardrail or PII runs; change with router edit --security)');
+    return;
+  }
   console.log(chalk.gray(`    Profile:    `) + (pipeline.kind === 'none'
     ? 'none (no profile)'
     : pipeline.kind === 'profile' ? `${pipeline.label} (${pipeline.profileId})` : 'custom'));
   const tags = (...t: (string | false | undefined)[]) => { const on = t.filter(Boolean); return on.length ? ` (${on.join(', ')})` : ''; };
   const rules = sec.guardrails.rules.map(r => r.type + tags(r.target, r.block === true && 'blocking', r.enabled === false && 'disabled'));
-  const pii = sec.pii.policies.map(p => 'redaction' + tags(p.target, p.enabled === false && 'disabled'));
+  const pii = sec.pii.policies.map(p => (p.mode === 'reversible' ? 'reversible masking' : 'redaction') + tags(p.mode !== 'reversible' && p.target, p.enabled === false && 'disabled'));
   console.log(chalk.gray(`    Guardrails: `) + (rules.length ? rules.join(', ') : chalk.gray('(none)')));
   console.log(chalk.gray(`    PII:        `) + (pii.length ? pii.join(', ') : chalk.gray('(none)')));
 }
@@ -208,9 +254,18 @@ async function printSecurityPipeline(routerId: string): Promise<void> {
 function printPolicyTable(policies: RoutingPolicy[]): void {
   const table = new Table({ head: ['#', 'Policy', 'Enabled', 'Config'].map(h => chalk.cyan(h)) });
   policies.forEach((p, i) => {
-    table.push([i + 1, p.type, p.enabled ? chalk.green('✓') : chalk.gray('—'), formatPolicyConfig(p.config)]);
+    table.push([i + 1, p.type, p.enabled ? chalk.green('✓') : chalk.gray('—'), formatPolicyConfig(p.config, p.type)]);
   });
   console.log(table.toString());
+}
+
+/** Inline policies are ignored while a routing profile is bound: say so before editing them. */
+function warnInlinePolicies(router: RouterConfig): void {
+  const eff = effectiveOf(router);
+  const profileId = eff.routingProfile?.id ?? eff.unresolvedProfileId ?? router.routingProfileId ?? router.profileId;
+  if (!profileId) return;
+  const label = eff.routingProfile ? `"${eff.routingProfile.label}" (${profileId})` : profileId;
+  console.error(chalk.yellow(`warning: router uses routing profile ${label}; its policies apply, the router's own policies are ignored. Edit the profile instead.`));
 }
 
 // ─── Routing subcommand group ─────────────────────────────────────────────────
@@ -237,6 +292,7 @@ Examples:
             routingProfileId: router.routingProfileId ?? router.profileId ?? null,
             ...(eff.routingProfile ? { routingProfile: { id: eff.routingProfile.id, label: eff.routingProfile.label, version: eff.routingProfile.version } } : {}),
             rankingAlgorithm: eff.rankingAlgorithm,
+            ...(eff.rankingDecision ? { rankingDecision: eff.rankingDecision } : {}),
             rankingSource: eff.policiesSource,
             policies: eff.policies,
             effectiveRouting: eff,
@@ -249,6 +305,7 @@ Examples:
         const fallbacks = router.fallbackRoutingModelIds ?? [];
         console.log(chalk.gray(`  Fallback models: `) + (fallbacks.length ? fallbacks.join(', ') : chalk.gray('(none)')));
         console.log(chalk.gray(`  Ranking algorithm: `) + eff.rankingAlgorithm + chalk.gray(eff.routingProfile ? ` (profile ${eff.routingProfile.label})` : ' (router)'));
+        if (eff.rankingAlgorithm === 'decision-model') console.log(chalk.gray(`  Decision model:  `) + rankingDecisionText(eff.rankingDecision));
         printProfileLines(eff, '  ');
         if (eff.policies.length === 0) {
           console.log(chalk.gray('\n  No routing policies configured.'));
@@ -263,7 +320,7 @@ Examples:
     });
 
   // routing update <router>
-  cmd.command('update <router>')
+  addRankingDecisionOptions(cmd.command('update <router>'))
     .description('Update routing model, auto-routing and ranking algorithm settings')
     .addHelpText('after', `
 Examples:
@@ -278,15 +335,19 @@ Examples:
 
   # Set the ranking algorithm (how policy results become the candidate order)
   routerly router routing update my-api --ranking-algorithm default
+
+  # Let a decision model arbitrate between the policy results (reserves are optional)
+  routerly router routing update my-api --ranking-algorithm decision-model --ranking-model jev --ranking-fallback-models jev-backup
 `)
     .option('--routing-model <id>', 'Model ID to use for routing decisions')
     .option('--fallback-models <ids>', 'Comma-separated fallback routing model IDs')
     .option('--auto-routing', 'Enable auto-routing')
     .option('--no-auto-routing', 'Disable auto-routing')
     .addOption(new Option('--ranking-algorithm <id>', 'Ranking algorithm: how policy results become the candidate order').choices(RANKING_ALGORITHMS))
-    .action(async (nameOrId: string, opts: { routingModel?: string; fallbackModels?: string; autoRouting?: boolean; rankingAlgorithm?: string }) => {
+    .action(async (nameOrId: string, opts: { routingModel?: string; fallbackModels?: string; autoRouting?: boolean; rankingAlgorithm?: string } & RankingDecisionOpts) => {
       try {
         const router = await resolveRouter(nameOrId);
+        const rankingDecision = rankingDecisionBody(opts, router.rankingDecision);
         const body: Record<string, unknown> = {
           name: router.name,
           models: router.models,
@@ -298,8 +359,9 @@ Examples:
             ? opts.fallbackModels.split(',').map(s => s.trim()).filter(Boolean)
             : router.fallbackRoutingModelIds,
           ...(opts.rankingAlgorithm !== undefined ? { rankingAlgorithm: opts.rankingAlgorithm } : {}),
+          ...(rankingDecision !== undefined ? { rankingDecision } : {}),
         };
-        if (opts.rankingAlgorithm !== undefined) {
+        if (opts.rankingAlgorithm !== undefined || rankingDecision !== undefined) {
           const profile = effectiveOf(router).routingProfile;
           if (profile) {
             console.error(chalk.yellow(`warning: router uses profile "${profile.label}"; its ranking algorithm applies`));
@@ -325,23 +387,13 @@ Examples:
     .action(async (nameOrId: string) => {
       try {
         const router = await resolveRouter(nameOrId);
-        const policies = router.policies ?? [];
-        if (policies.length === 0) {
-          console.log(chalk.yellow('No routing policies configured.'));
+        const eff = effectiveOf(router);
+        printProfileLines(eff, '');
+        if (eff.policies.length === 0) {
+          console.log(chalk.yellow(eff.routingProfile ? `Routing profile ${eff.routingProfile.label} has no policies.` : 'No routing policies configured.'));
           return;
         }
-        const table = new Table({
-          head: ['#', 'Type', 'Enabled', 'Config'].map(h => chalk.cyan(h)),
-        });
-        policies.forEach((p, i) => {
-          table.push([
-            i + 1,
-            p.type,
-            p.enabled ? chalk.green('✓') : chalk.gray('—'),
-            p.config ? JSON.stringify(p.config) : chalk.gray('—'),
-          ]);
-        });
-        console.log(table.toString());
+        printPolicyTable(eff.policies);
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
@@ -351,26 +403,49 @@ Examples:
   policyCmd.command('enable <router> <type>')
     .description('Enable a routing policy (adds it if not present)')
     .addHelpText('after', `
-Policy types: health, context, capability, budget-remaining, rate-limit, llm, performance, fairness, cheapest, semantic-intent, model-preference
+window-pacing config (all optional, defaults in brackets): kinds [session,daily,weekly,monthly; rolling only with a length in the key], gain 0.1-10 [1],
+  nearReset 0-1 share of the window [0.2], nearResetBoost 1-5 [1.5], minElapsed 0-0.5 share of the window [0.05]. Unknown keys are rejected.
+
+Policy types: ${ROUTING_POLICY_TYPES.join(', ')}
 Orchestrator routers only support: health, rate-limit, fairness, performance, budget-remaining — the others pick among a router's own models, which an orchestrator has none of.
 
 Examples:
   routerly router routing policy enable my-api health
   routerly router routing policy enable my-api llm --config '{"memoryCount":3}'
+  routerly router routing policy enable my-api decision --config '{"mode":"models","model":"typesafe/jev-latest","fallbackModelIds":["typesafe-backup/jev-latest"],"minConfidence":0.6,"timeoutMs":4000}'
+  routerly router routing policy enable my-api decision --config '{"mode":"intents","model":"typesafe/jev-latest","intents":{"customer support":{"examples":["I want a refund"],"candidate_models":["openai/gpt-4o","openai/gpt-4o-mini"]},"development":{"examples":["fix this function"],"candidate_models":["openai/gpt-4o"]}}}'
   routerly router routing policy enable my-api model-preference --config '{"bonus":0.8}'
+  routerly router routing policy enable my-api model-preference --config '{"required":true}'
+  routerly router routing policy enable my-api quota-first --config '{"onExhausted":"last-resort","baseScore":0.5}'
+  routerly router routing policy enable my-api quota-reserve --config '{"reservePercent":20}'   # priority routers: routerly router edit <router> --quota-priority
+  routerly router routing policy enable my-api budget-remaining --config '{"nearLimit":0.8,"penalty":0.5}'
+  routerly router routing policy enable my-api window-pacing --config '{"gain":1,"nearReset":0.2,"nearResetBoost":1.5,"kinds":["session","weekly"]}'
   routerly router routing policy enable my-api context --config '{"allowCompaction":true,"feasibilityRatio":2,"compactScore":0.8}'
   routerly router routing policy enable my-api semantic-intent --config '{"embedding_provider":"openai","embedding_model":"text-embedding-3-small","absolute_threshold":0.60,"ambiguity_threshold":0.08,"intents":{"coding":{"examples":["write a python function"],"candidate_models":["qwen-coder"]}}}'
 `)
     .option('--config <json>', 'Policy-specific configuration as JSON')
     .action(async (nameOrId: string, type: string, opts: { config?: string }) => {
       try {
+        if (!(ROUTING_POLICY_TYPES as readonly string[]).includes(type)) {
+          console.error(chalk.red(`Unknown policy type "${type}". Valid: ${ROUTING_POLICY_TYPES.join(', ')}`));
+          process.exit(1);
+        }
         const router = await resolveRouter(nameOrId);
+        warnInlinePolicies(router);
         const policies: RoutingPolicy[] = router.policies ? [...router.policies] : [];
         const existing = policies.find(p => p.type === type as RoutingPolicyType);
         let parsedConfig: unknown;
         if (opts.config) {
           try { parsedConfig = JSON.parse(opts.config); } catch {
             console.error(chalk.red('Invalid JSON in --config'));
+            process.exit(1);
+          }
+        }
+        // Same rule as the API (shared validator), checked before the PUT: same text, exit 1.
+        if (type === 'window-pacing' && parsedConfig !== undefined) {
+          const issues = windowPacingConfigIssues(parsedConfig);
+          if (issues.length > 0) {
+            console.error(chalk.red(`Error: Invalid policy config: ${issues.map(i => `${i.path ? `config.${i.path}` : 'config'}: ${i.message}`).join('; ')}`));
             process.exit(1);
           }
         }
@@ -403,6 +478,7 @@ Examples:
     .action(async (nameOrId: string, type: string) => {
       try {
         const router = await resolveRouter(nameOrId);
+        warnInlinePolicies(router);
         const policies: RoutingPolicy[] = router.policies ? [...router.policies] : [];
         const existing = policies.find(p => p.type === type as RoutingPolicyType);
         if (!existing) {
@@ -431,6 +507,7 @@ Examples:
     .action(async (nameOrId: string, typesStr: string) => {
       try {
         const router = await resolveRouter(nameOrId);
+        warnInlinePolicies(router);
         const order = typesStr.split(',').map(s => s.trim()).filter(Boolean) as RoutingPolicyType[];
         const existing = router.policies ?? [];
         // Place policies matching the order first, then append any not mentioned
@@ -636,7 +713,7 @@ function makeModelSubCommand(): Command {
   const cmd = new Command('model').description('Manage target models for a router');
 
   cmd.command('list <router>')
-    .description('List target models in a router')
+    .description('List the models in a router (chat targets and embedding models for /v1/embeddings clients)')
     .addHelpText('after', `
 Examples:
   routerly router model list my-api
@@ -648,15 +725,16 @@ Examples:
           console.log(chalk.yellow('No models configured for this router.'));
           return;
         }
-        const instances = await instancesById();
+        const known = await modelsById();
         const table = new Table({
-          head: ['Model ID', 'Status', 'Prompt'].map(h => chalk.cyan(h)),
+          head: ['Model ID', 'Type', 'Status', 'Prompt'].map(h => chalk.cyan(h)),
         });
         for (const m of router.models) {
           const prompt = m.prompt ? (m.prompt.length > 60 ? m.prompt.slice(0, 57) + '…' : m.prompt) : chalk.gray('—');
-          const inst = instances.get(m.modelId);
-          const status = inst ? modelStatus(inst) : chalk.gray('—');
-          table.push([formatModelId(m.modelId), inst && inst.enabled !== false && !inst.unavailable ? status : chalk.yellow(status), prompt]);
+          const inst = known.get(m.modelId);
+          const status = inst ? modelStatusText(inst) : chalk.gray('—');
+          const type = !inst ? chalk.gray('—') : inst.capabilities?.embedding === true ? 'embedding' : 'chat';
+          table.push([formatModelId(m.modelId), type, inst && isModelRoutable(inst) ? status : chalk.yellow(status), prompt]);
         }
         console.log(table.toString());
       } catch (err) {
@@ -692,6 +770,9 @@ Examples:
         });
         for (const w of res?.warnings ?? []) console.error(chalk.yellow(`Warning: ${w}`));
         console.log(chalk.green(`✓ Model "${modelId}" added to router "${router.name}".`));
+        if (isLocalSlowModel(modelId) && isLowTimeoutMs(router.timeoutMs)) {
+          console.log(chalk.yellow(`Warning: local model with a low timeout (${formatTimeout(router.timeoutMs)}); ${LOW_TIMEOUT_ADVICE}`));
+        }
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
@@ -1027,15 +1108,16 @@ Examples:
           console.log(chalk.yellow('No members in this router.'));
           return;
         }
-        const users = await api<UserConfig[]>('GET', '/api/users');
+        const { users, readable } = await listUsersOrNone();
         const table = new Table({
-          head: ['Email', 'Role', 'User ID'].map(h => chalk.cyan(h)),
+          head: ['Email', 'Role', 'Access', 'User ID'].map(h => chalk.cyan(h)),
         });
         for (const m of members) {
           const email = await resolveUserEmail(m.userId, users);
-          table.push([email, m.role, chalk.gray(m.userId)]);
+          table.push([email, m.role, m.origin === 'creator' ? 'creator' : 'assigned', chalk.gray(m.userId)]);
         }
         console.log(table.toString());
+        if (!readable) console.log(chalk.gray(EMAILS_NOT_READABLE.trim()));
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
@@ -1334,7 +1416,16 @@ function parseThresholds(raw: string): { mediumFromTokens: number; highFromToken
 
 interface CallConfigSetOpts {
   enable?: boolean; disable?: boolean; tier?: string; effort?: string; maxOutputTokens?: string;
-  verbosity?: string; clientValues?: string; thresholds?: string; fromFile?: string; json?: boolean;
+  verbosity?: string; clientValues?: string; thresholds?: string; policies?: string; policyMode?: string;
+  mediumFromOutputTokens?: string; highFromOutputTokens?: string; fromFile?: string; json?: boolean;
+}
+
+/** `--medium-from-output-tokens` / `--high-from-output-tokens`: a positive integer, or none/unset to stop using it. */
+function parseOutputThreshold(flag: string, raw: string): number | undefined {
+  if (raw === 'none' || raw === 'unset' || raw === '') return undefined;
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < 1) cliFail(`${flag} must be a positive integer (output tokens requested by the client), or none.`);
+  return n;
 }
 
 /** Router PUT needs the identity fields; mirrors `router routing update`. */
@@ -1343,7 +1434,8 @@ function callConfigBody(router: RouterConfig, callConfig: CallConfig | null): Re
 }
 
 function makeCallConfigCommand(): Command {
-  const cmd = new Command('call-config').description('Manage how models are called (effort, max output tokens, verbosity) by request complexity');
+  const cmd = new Command('call-config').description('Manage how models are called (effort, max output tokens, verbosity) by request complexity')
+    .addHelpText('after', `\n${CALL_CONFIG_EXPLANATION}\n`);
 
   cmd.command('show <router>')
     .description('Show the call configuration in force for a router and where it comes from')
@@ -1374,7 +1466,43 @@ Examples:
         console.log(chalk.bold(`\nCall configuration — ${router.name}`));
         console.log(chalk.gray('  Source:        ') + (source === 'profile' ? `routing profile "${router.routingProfileId}"` : 'router'));
         printCallConfig(callConfig);
+        for (const w of callConfigWarningLines(callConfig)) console.log(chalk.yellow(`  Warning: ${w}`));
         console.log('');
+      } catch (err) {
+        cliFail(`Error: ${(err as Error).message}`);
+      }
+    });
+
+  cmd.command('preview <router>')
+    .description('Show how a request of a given size would be called with the configuration in force')
+    .requiredOption('--tokens <n>', 'Estimated input tokens of the example request')
+    .option('--output-tokens <n>', 'Output tokens the example request asks for (max_tokens); counts only with output thresholds')
+    .option('--tools', 'The example request carries tools (at least medium)')
+    .option('--json', 'Output { tier, applied, reason } as JSON (reason: off | no_policy | null)')
+    .addHelpText('after', `
+Examples:
+  routerly router call-config preview my-api --tokens 500
+  routerly router call-config preview my-api --tokens 3000 --tools
+  routerly router call-config preview my-api --tokens 100 --output-tokens 20000
+`)
+    .action(async (nameOrId: string, opts: { tokens: string; outputTokens?: string; tools?: boolean; json?: boolean }) => {
+      try {
+        const tokens = Number(opts.tokens);
+        if (!Number.isInteger(tokens) || tokens < 0) throw new Error('--tokens must be an integer of 0 or more');
+        const outputTokens = opts.outputTokens !== undefined ? Number(opts.outputTokens) : undefined;
+        if (outputTokens !== undefined && (!Number.isInteger(outputTokens) || outputTokens < 1)) throw new Error('--output-tokens must be a positive integer');
+        const router = await resolveRouter(nameOrId);
+        let callConfig = router.callConfig;
+        if (router.routingProfileId) {
+          const profiles = await api<Profile[]>('GET', '/api/profiles?kind=routing');
+          const profile = profiles.find(p => p.id === router.routingProfileId);
+          if (profile?.kind === 'routing') callConfig = profile.callConfig;
+        }
+        if (opts.json) {
+          console.log(JSON.stringify(callConfig ? previewCallConfig(callConfig, tokens, opts.tools === true, outputTokens) : { reason: 'off', tier: null, applied: null }, null, 2));
+          return;
+        }
+        console.log(callConfig ? previewCallConfigText(callConfig, tokens, opts.tools === true, outputTokens) : 'Call configuration is not configured: nothing is changed on the call.');
       } catch (err) {
         cliFail(`Error: ${(err as Error).message}`);
       }
@@ -1390,10 +1518,20 @@ Examples:
     .option('--verbosity <level>', 'Verbosity for --tier: low, medium, high or unset')
     .option('--client-values <list>', 'Per-setting policy, e.g. effort=override,verbosity=keep (keep = respect what the client sent)')
     .option('--thresholds <medium>,<high>', 'Estimated input tokens at which the medium and high tiers start')
+    .option('--policies <list>', 'Ordered policies that decide the tier, first = most relevant: tokens, llm=<model>[>reserve...][@ms], decision=<model>[>reserve...][@ms]; "-" before a name switches it off; "none" = no policy')
+    .option('--policy-mode <list>', 'Mode of the model policies: llm=values,decision=tier (values = the model also proposes effort, max output tokens and verbosity inside the range of the tier columns; tier = default)')
+    .option('--medium-from-output-tokens <n|none>', 'Output tokens requested by the client (max_tokens) from which the tier is at least medium; none = not used')
+    .option('--high-from-output-tokens <n|none>', 'Output tokens requested by the client from which the tier is high; none = not used')
     .option('--from-file <path>', 'Replace the whole config from a JSON file (applied before the other options)')
     .option('--json', 'Output the saved router as JSON')
     .addHelpText('after', `
 Examples:
+  routerly router call-config set my-api --policies tokens          # turn the mechanical policy on
+  routerly router call-config set my-api --policies none
+  routerly router call-config set my-api --policies llm=openai/gpt-5-nano@5000,tokens
+  routerly router call-config set my-api --policies llm=openai/gpt-5-nano>openai/gpt-5-mini@8000,tokens   # reserve after ">", tried in order
+  routerly router call-config set my-api --policy-mode llm=values
+  routerly router call-config set my-api --high-from-output-tokens 16000
   routerly router call-config set my-api --enable --tier low --effort low --max-output-tokens 512
   routerly router call-config set my-api --tier high --effort high --max-output-tokens unset
   routerly router call-config set my-api --client-values effort=override --thresholds 3000,20000
@@ -1440,7 +1578,23 @@ Examples:
           if (Object.keys(next).length) cc.tiers[tier] = next; else delete cc.tiers[tier];
         }
         if (opts.clientValues) cc.clientValues = { ...cc.clientValues, ...parseClientValues(opts.clientValues) };
-        if (opts.thresholds) cc.thresholds = parseThresholds(opts.thresholds);
+        if (opts.thresholds) cc.thresholds = { ...cc.thresholds, ...parseThresholds(opts.thresholds) };
+        for (const [flag, key, raw] of [
+          ['--medium-from-output-tokens', 'mediumFromOutputTokens', opts.mediumFromOutputTokens],
+          ['--high-from-output-tokens', 'highFromOutputTokens', opts.highFromOutputTokens],
+        ] as const) {
+          if (raw === undefined) continue;
+          const n = parseOutputThreshold(flag, raw);
+          const next = { ...cc.thresholds };
+          if (n === undefined) delete next[key]; else next[key] = n;
+          if (Object.keys(next).length) cc.thresholds = next; else delete cc.thresholds;
+        }
+        if (opts.policies) {
+          cc.policies = parseCallPolicies(opts.policies);
+        }
+        if (opts.policyMode) cc.policies = applyPolicyModes(cc, opts.policyMode);
+        // An enabled config must list its policies (no default any more, the API answers 400 otherwise): keep the meaning, none on.
+        if (cc.enabled && cc.policies === undefined) cc.policies = [];
 
         if (router.routingProfileId) {
           console.error(chalk.yellow(`Warning: router "${router.name}" is bound to routing profile "${router.routingProfileId}"; the profile's call configuration is in force, this router's own is ignored until the profile is unbound.`));
@@ -1451,6 +1605,7 @@ Examples:
           return;
         }
         console.log(chalk.green(`✓ Call configuration saved for "${router.name}" (${cc.enabled ? 'enabled' : 'disabled'}).`));
+        for (const w of callConfigWarningLines(cc)) console.log(chalk.yellow(`Warning: ${w}`));
       } catch (err) {
         cliFail(`Error: ${(err as Error).message}`);
       }
@@ -1480,10 +1635,109 @@ Examples:
   return cmd;
 }
 
+// ─── privacy ─────────────────────────────────────────────────────────────────
+
+interface PrivacySetOpts {
+  zeroRetention?: boolean; trainingUse?: boolean; regions?: string; verifiedOnly?: boolean; fromFile?: string; json?: boolean;
+}
+
+/** Router PUT needs the identity fields; mirrors `callConfigBody`. */
+function privacyBody(router: RouterConfig, privacyRequirements: PrivacyRequirements | null): Record<string, unknown> {
+  return { name: router.name, models: router.models, privacyRequirements };
+}
+
+function makePrivacyCommand(): Command {
+  const cmd = new Command('privacy').description('Manage the privacy requirements a destination must satisfy to serve this router (retention, training use, region)');
+
+  cmd.command('show <router>')
+    .description('Show the privacy requirements in force and which destinations are eligible')
+    .option('--json', 'Output the diagnostics as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly router privacy show my-api
+  routerly router privacy show my-api --json
+`)
+    .action(async (nameOrId: string, opts: { json?: boolean }) => {
+      try {
+        const router = await resolveRouter(nameOrId);
+        const diagnostics = await api<RouterPrivacyDiagnostics>('GET', `/api/routers/${encodeURIComponent(router.id)}/privacy`);
+        if (opts.json) {
+          console.log(JSON.stringify(diagnostics, null, 2));
+          return;
+        }
+        printPrivacyDiagnostics(router.name, diagnostics);
+      } catch (err) {
+        cliFail(`Error: ${(err as Error).message}`);
+      }
+    });
+
+  cmd.command('set <router>')
+    .description("Replace the router's own privacy requirements with the ones you pass")
+    .option('--zero-retention', 'Only destinations whose provider does not retain prompts')
+    .option('--no-training-use', 'Only destinations whose provider does not train on prompts')
+    .option('--regions <list>', 'Only destinations in these regions (comma separated codes, e.g. eu,ch)')
+    .option('--verified-only', 'Ignore claims declared by the operator, accept only verified ones')
+    .option('--from-file <path>', 'Start from a JSON file; the other options are applied on top')
+    .option('--json', 'Output the saved router as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly router privacy set my-api --zero-retention --no-training-use
+  routerly router privacy set my-api --regions eu,ch --verified-only
+  routerly router privacy set my-api --from-file privacy-requirements.json
+`)
+    .action(async (nameOrId: string, opts: PrivacySetOpts) => {
+      try {
+        // Commander turns --no-training-use into `trainingUse: false`.
+        const noTraining = opts.trainingUse === false;
+        if (!opts.zeroRetention && !noTraining && opts.regions === undefined && !opts.verifiedOnly && !opts.fromFile) {
+          cliFail('Error: nothing to set. Pass at least one option (see --help); use `router privacy clear` to remove the requirements.');
+        }
+        const req: Record<string, unknown> = opts.fromFile ? readPrivacyArg(`@${opts.fromFile}`, 'privacy requirements') as Record<string, unknown> : {};
+        if (typeof req !== 'object' || req === null || Array.isArray(req)) cliFail('Error: the privacy requirements file must contain a JSON object.');
+        if (opts.zeroRetention) req['zeroRetention'] = true;
+        if (noTraining) req['noTraining'] = true;
+        if (opts.verifiedOnly) req['verifiedOnly'] = true;
+        if (opts.regions !== undefined) req['regions'] = opts.regions.split(',').map(r => r.trim()).filter(Boolean);
+
+        const router = await resolveRouter(nameOrId);
+        const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, privacyBody(router, req as PrivacyRequirements));
+        if (opts.json) {
+          console.log(JSON.stringify(saved, null, 2));
+          return;
+        }
+        console.log(chalk.green(`✓ Privacy requirements saved for "${router.name}": ${formatRequirements(saved.privacyRequirements ?? req as PrivacyRequirements)}.`));
+      } catch (err) {
+        cliFail(`Error: ${(err as Error).message}`);
+      }
+    });
+
+  cmd.command('clear <router>')
+    .description("Remove the router's own privacy requirements")
+    .option('--json', 'Output the saved router as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly router privacy clear my-api
+`)
+    .action(async (nameOrId: string, opts: { json?: boolean }) => {
+      try {
+        const router = await resolveRouter(nameOrId);
+        const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, privacyBody(router, null));
+        if (opts.json) {
+          console.log(JSON.stringify(saved, null, 2));
+          return;
+        }
+        console.log(chalk.green(`✓ Privacy requirements cleared for "${router.name}".`));
+      } catch (err) {
+        cliFail(`Error: ${(err as Error).message}`);
+      }
+    });
+
+  return cmd;
+}
+
 // ─── compactor ───────────────────────────────────────────────────────────────
 
 const COMPACTOR_MODES: readonly CompactorMode[] = ['never', 'if-needed', 'over-threshold', 'always'];
-const COMPACTOR_CLASSES: readonly OptimizerClass[] = ['lossless', 'recoverable', 'lossy'];
 
 function collect(value: string, previous: string[] = []): string[] {
   return [...previous, value];
@@ -1495,13 +1749,14 @@ function pickPolicyId(flag: string, raw: string): CompactorPolicyId {
 }
 
 interface CompactorSetOpts {
-  mode?: string; target?: string; classes?: string; summaryModel?: string; contextCheck?: string;
+  mode?: string; target?: string; summaryModel?: string; contextCheck?: string;
   enable?: string[]; disable?: string[]; order?: string; keep?: string[]; json?: boolean;
 }
 
 /** Merges the `set` options onto the stored compactor (or an empty one) and validates the local part. */
 function applyCompactorOptions(stored: CompactorConfig | undefined, opts: CompactorSetOpts): CompactorConfig {
-  const cfg: CompactorConfig = structuredClone(stored ?? { mode: 'never', policies: [] });
+  // A new block starts switched off (ROUT-926): turning it on is an explicit `compactor enable`. A stored block keeps its flag.
+  const cfg: CompactorConfig = structuredClone(stored ?? { enabled: false, mode: 'never', policies: [] });
   if (opts.mode !== undefined) {
     if (!(COMPACTOR_MODES as readonly string[]).includes(opts.mode)) cliFail(`Error: --mode must be one of: ${COMPACTOR_MODES.join(', ')}.`);
     cfg.mode = opts.mode as CompactorMode;
@@ -1510,12 +1765,6 @@ function applyCompactorOptions(stored: CompactorConfig | undefined, opts: Compac
     const n = Number(opts.target);
     if (!Number.isInteger(n) || n < 10 || n > 100) cliFail('Error: --target must be an integer from 10 to 100 (percent of the context window).');
     cfg.targetPercent = n;
-  }
-  if (opts.classes !== undefined) {
-    const classes = opts.classes.split(',').map(c => c.trim()).filter(Boolean);
-    const bad = classes.find(c => !(COMPACTOR_CLASSES as readonly string[]).includes(c));
-    if (!classes.length || bad) cliFail(`Error: --classes must be a comma-separated list of: ${COMPACTOR_CLASSES.join(', ')}${bad ? `. Got "${bad}"` : ''}.`);
-    cfg.allowedClasses = [...new Set(classes)] as OptimizerClass[];
   }
   if (opts.summaryModel !== undefined) cfg.summaryModelId = opts.summaryModel;
   if (opts.contextCheck !== undefined) {
@@ -1556,10 +1805,10 @@ function printCompactor(cfg: CompactorConfig | undefined): void {
     return;
   }
   const label = (s: string) => chalk.gray(s.padEnd(15));
+  console.log(`  ${label('State:')}${cfg.enabled ? chalk.green('on') : chalk.yellow('off (saved configuration kept, router runs without compactor)')}`);
   console.log(`  ${label('Mode:')}${cfg.mode}`);
   console.log(`  ${label('Context check:')}${cfg.contextCheck === false ? chalk.yellow('off') : 'on'}`);
   console.log(`  ${label('Target:')}${cfg.targetPercent ?? 80}% of the context window`);
-  console.log(`  ${label('Classes:')}${(cfg.allowedClasses ?? ['lossless', 'recoverable']).join(', ')}`);
   if (cfg.summaryModelId) console.log(`  ${label('Summary model:')}${cfg.summaryModelId}`);
   console.log(`  ${label('Policies:')}${cfg.policies.length ? '' : chalk.gray('(none)')}`);
   cfg.policies.forEach((p, i) => {
@@ -1572,6 +1821,22 @@ function printCompactor(cfg: CompactorConfig | undefined): void {
 /** Router PUT needs the identity fields; mirrors `callConfigBody`. */
 function compactorBody(router: RouterConfig, compactor: CompactorConfig | null): Record<string, unknown> {
   return { name: router.name, models: router.models, compactor };
+}
+
+/** Turns the stored compactor on or off, changing only the flag (ROUT-926). Idempotent: a block already in that state is saved again. */
+async function setCompactorEnabled(nameOrId: string, enabled: boolean, opts: { json?: boolean }): Promise<void> {
+  const router = await resolveRouter(nameOrId);
+  if (!router.compactor) cliFail(`Error: compactor for "${router.name}" is not configured, run "routerly router compactor set ${router.name}" first.`);
+  const cfg: CompactorConfig = { ...router.compactor, enabled };
+  const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, compactorBody(router, cfg));
+  if (opts.json) {
+    console.log(JSON.stringify({ compactor: saved.compactor ?? null }, null, 2));
+    return;
+  }
+  console.log(chalk.green(`✓ Compactor ${enabled ? 'enabled' : 'disabled'} for "${router.name}".`));
+  if (enabled && (cfg.mode === 'never' || !cfg.policies.some(p => p.enabled))) {
+    console.log(chalk.yellow(`  Note: mode is ${cfg.mode} or no policy is on, so nothing is compacted yet. See "routerly router compactor set ${router.name} --help".`));
+  }
 }
 
 function makeCompactorCommand(): Command {
@@ -1604,7 +1869,6 @@ Examples:
     .description('Create or modify the router compactor (only the options you pass change)')
     .option('--mode <mode>', `When to compact: ${COMPACTOR_MODES.join(', ')}`)
     .option('--target <percent>', 'Percent of the model context window to aim for (10-100, default 80)')
-    .option('--classes <list>', `Policy classes allowed to run, comma-separated: ${COMPACTOR_CLASSES.join(', ')}`)
     .option('--summary-model <id>', 'Model used by the llm-summary policy')
     .option('--context-check <on|off>', 'Skip an attempt whose model cannot hold the request (default on)')
     .option('--enable <policy>', `Enable a policy, appended if absent (repeatable): ${COMPACTOR_POLICY_IDS.join(', ')}`, collect)
@@ -1616,7 +1880,7 @@ Examples:
 Examples:
   routerly router compactor set my-api --mode if-needed --enable clear-tool-results --enable condense
   routerly router compactor set my-api --mode over-threshold --target 70 --keep clear-tool-results=5
-  routerly router compactor set my-api --classes lossless,recoverable,lossy --enable truncate-oldest
+  routerly router compactor set my-api --enable truncate-oldest --enable llm-summary --summary-model openai/gpt-4o-mini
   routerly router compactor set my-api --order condense,clear-tool-results --disable truncate-oldest
 `)
     .action(async (nameOrId: string, opts: CompactorSetOpts) => {
@@ -1630,13 +1894,44 @@ Examples:
           return;
         }
         console.log(chalk.green(`✓ Compactor saved for "${router.name}" (mode ${cfg.mode}).`));
+        if (!router.compactor) console.log(chalk.yellow(`  Saved off. Turn it on with: routerly router compactor enable ${router.name}`));
+      } catch (err) {
+        cliFail(`Error: ${(err as Error).message}`);
+      }
+    });
+
+  cmd.command('enable <router>')
+    .description('Turn the saved compactor on, keeping its configuration')
+    .option('--json', 'Output the stored compactor as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly router compactor enable my-api
+`)
+    .action(async (nameOrId: string, opts: { json?: boolean }) => {
+      try {
+        await setCompactorEnabled(nameOrId, true, opts);
+      } catch (err) {
+        cliFail(`Error: ${(err as Error).message}`);
+      }
+    });
+
+  cmd.command('disable <router>')
+    .description('Turn the compactor off, keeping its configuration (the router runs without it)')
+    .option('--json', 'Output the stored compactor as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly router compactor disable my-api
+`)
+    .action(async (nameOrId: string, opts: { json?: boolean }) => {
+      try {
+        await setCompactorEnabled(nameOrId, false, opts);
       } catch (err) {
         cliFail(`Error: ${(err as Error).message}`);
       }
     });
 
   cmd.command('clear <router>')
-    .description('Remove the compactor configuration of a router')
+    .description('Remove the compactor configuration of a router (use disable to keep it)')
     .option('--json', 'Output the result as JSON')
     .addHelpText('after', `
 Examples:
@@ -1657,6 +1952,169 @@ Examples:
     });
 
   return cmd;
+}
+
+
+// ─── rewrite (ROUT-562) ──────────────────────────────────────────────────────
+
+interface RewriteSetOpts {
+  enable?: boolean; disable?: boolean; model?: string; fallbackModels?: string; intensity?: string; timeout?: string; maxInput?: string; maxOutput?: string;
+  maxCost?: string; streamMaxChars?: string; streamTimeout?: string; json?: boolean;
+}
+
+function positiveNumber(flag: string, raw: string, integer = true): number {
+  const n = Number(raw);
+  if (raw.trim() === '' || !Number.isFinite(n) || n <= 0 || (integer && !Number.isInteger(n))) {
+    cliFail(`Error: ${flag} must be a positive ${integer ? 'integer' : 'number'}. Got "${raw}".`);
+  }
+  return n;
+}
+
+/** Merges the `set` options onto the stored rewrite (or a disabled one) and validates the local part. */
+function applyRewriteOptions(stored: RewriteConfig | undefined, opts: RewriteSetOpts): RewriteConfig {
+  if (opts.enable && opts.disable) cliFail('Error: --enable and --disable cannot be used together.');
+  const cfg: RewriteConfig = structuredClone(stored ?? { enabled: false });
+  if (opts.enable) cfg.enabled = true;
+  if (opts.disable) cfg.enabled = false;
+  if (opts.model !== undefined) cfg.modelId = opts.model;
+  if (opts.fallbackModels !== undefined) {
+    const ids = opts.fallbackModels.split(',').map(x => x.trim()).filter(Boolean);
+    if (ids.length) cfg.fallbackModelIds = ids; else delete cfg.fallbackModelIds;
+    if (new Set(ids).size !== ids.length || (cfg.modelId && ids.includes(cfg.modelId))) cliFail('Error: --fallback-models must not repeat a model or the main model.');
+  }
+  if (opts.intensity !== undefined) {
+    if (!(REWRITE_INTENSITIES as readonly string[]).includes(opts.intensity)) cliFail(`Error: --intensity must be one of: ${REWRITE_INTENSITIES.join(', ')}.`);
+    cfg.intensity = opts.intensity as RewriteIntensity;
+  }
+  if (opts.timeout !== undefined) cfg.timeoutMs = positiveNumber('--timeout', opts.timeout);
+  if (opts.maxInput !== undefined) cfg.maxInputChars = positiveNumber('--max-input', opts.maxInput);
+  if (opts.maxOutput !== undefined) cfg.maxOutputChars = positiveNumber('--max-output', opts.maxOutput);
+  if (opts.maxCost !== undefined) cfg.maxExtraCostUsd = positiveNumber('--max-cost', opts.maxCost, false);
+  if (opts.streamMaxChars !== undefined) cfg.streamBufferMaxChars = positiveNumber('--stream-max-chars', opts.streamMaxChars);
+  if (opts.streamTimeout !== undefined) cfg.streamBufferTimeoutMs = positiveNumber('--stream-timeout', opts.streamTimeout);
+  if (cfg.enabled && !cfg.modelId) cliFail('Error: --model is required to enable the rewrite.');
+  return cfg;
+}
+
+function printRewrite(cfg: RewriteConfig | undefined): void {
+  if (!cfg) {
+    console.log('Rewrite not configured (off: no extra call, the response is untouched)');
+    return;
+  }
+  const label = (s: string) => chalk.gray(s.padEnd(20));
+  const d = REWRITE_DEFAULTS;
+  console.log(`  ${label('State:')}${cfg.enabled ? chalk.green('on') : chalk.yellow('off')}`);
+  console.log(`  ${label('Backend:')}${cfg.backend ?? d.backend}`);
+  console.log(`  ${label('Model:')}${cfg.modelId ?? chalk.gray('(none)')}`);
+  console.log(`  ${label('Fallback models:')}${cfg.fallbackModelIds?.length ? cfg.fallbackModelIds.join(' > ') : chalk.gray('(none)')}`);
+  console.log(`  ${label('Intensity:')}${cfg.intensity ?? d.intensity}`);
+  console.log(`  ${label('Timeout:')}${cfg.timeoutMs ?? d.timeoutMs} ms`);
+  console.log(`  ${label('Max input:')}${cfg.maxInputChars ?? d.maxInputChars} chars`);
+  console.log(`  ${label('Max output:')}${cfg.maxOutputChars ?? d.maxOutputChars} chars`);
+  console.log(`  ${label('Extra cost cap:')}${cfg.maxExtraCostUsd !== undefined ? `$${cfg.maxExtraCostUsd} per rewrite` : 'none'}`);
+  console.log(`  ${label('Stream buffer:')}${cfg.streamBufferMaxChars ?? d.streamBufferMaxChars} chars, ${cfg.streamBufferTimeoutMs ?? d.streamBufferTimeoutMs} ms`);
+}
+
+/** Router PUT needs the identity fields; mirrors `compactorBody`. */
+function rewriteBody(router: RouterConfig, rewrite: RewriteConfig | null): Record<string, unknown> {
+  return { name: router.name, models: router.models, rewrite };
+}
+
+function makeRewriteCommand(): Command {
+  const cmd = new Command('rewrite').description('Rewrite the final text answer with a model that adds no watermark (off by default; never proves a watermark is gone)');
+
+  cmd.command('show <router>')
+    .description('Show the rewrite configuration of a router')
+    .option('--json', 'Output as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly router rewrite show my-api
+  routerly router rewrite show my-api --json
+`)
+    .action(async (nameOrId: string, opts: { json?: boolean }) => {
+      try {
+        const router = await resolveRouter(nameOrId);
+        if (opts.json) {
+          console.log(JSON.stringify({ rewrite: router.rewrite ?? null }, null, 2));
+          return;
+        }
+        console.log(chalk.bold(`\nRewrite — ${router.name}`));
+        printRewrite(router.rewrite);
+      } catch (err) {
+        cliFail(`Error: ${(err as Error).message}`);
+      }
+    });
+
+  cmd.command('set <router>')
+    .description('Create or modify the router rewrite (only the options you pass change)')
+    .option('--enable', 'Turn the rewrite on (needs --model)')
+    .option('--disable', 'Turn the rewrite off, the configuration is kept')
+    .option('--model <id>', 'Chat model that rewrites: a local/Ollama or OpenAI-compatible model whose serving adds no watermark')
+    .option('--fallback-models <ids>', 'Comma-separated reserve models, tried in order when the main one fails (empty string clears)')
+    .option('--intensity <level>', `How far the text may move: ${REWRITE_INTENSITIES.join(', ')} (default light)`)
+    .option('--timeout <ms>', 'Time allowed to the model call (default 30000)')
+    .option('--max-input <chars>', 'Longer answers are not rewritten (default 20000)')
+    .option('--max-output <chars>', 'A longer rewrite is discarded (default 30000)')
+    .option('--max-cost <usd>', 'Ceiling on the extra cost of one rewrite, USD')
+    .option('--stream-max-chars <chars>', 'Streaming: characters held before the rewrite (default 20000)')
+    .option('--stream-timeout <ms>', 'Streaming: time allowed to collect the stream (default 60000)')
+    .option('--json', 'Output the stored rewrite as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly router rewrite set my-api --enable --model ollama/llama3 --intensity light
+  routerly router rewrite set my-api --max-cost 0.01 --timeout 20000
+  routerly router rewrite set my-api --disable
+`)
+    .action(async (nameOrId: string, opts: RewriteSetOpts) => {
+      try {
+        if (Object.entries(opts).every(([k, v]) => k === 'json' || v === undefined)) cliFail('Error: nothing to set. Pass at least one option (see --help).');
+        const router = await resolveRouter(nameOrId);
+        const cfg = applyRewriteOptions(router.rewrite, opts);
+        const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, rewriteBody(router, cfg));
+        if (opts.json) {
+          console.log(JSON.stringify({ rewrite: saved.rewrite ?? null }, null, 2));
+          return;
+        }
+        console.log(chalk.green(`✓ Rewrite saved for "${router.name}" (${cfg.enabled ? 'on' : 'off'}).`));
+      } catch (err) {
+        cliFail(`Error: ${(err as Error).message}`);
+      }
+    });
+
+  cmd.command('clear <router>')
+    .description('Remove the rewrite configuration of a router')
+    .option('--json', 'Output the result as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly router rewrite clear my-api
+`)
+    .action(async (nameOrId: string, opts: { json?: boolean }) => {
+      try {
+        const router = await resolveRouter(nameOrId);
+        await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, rewriteBody(router, null));
+        if (opts.json) {
+          console.log(JSON.stringify({ rewrite: null }, null, 2));
+          return;
+        }
+        console.log(chalk.green(`✓ Rewrite cleared for "${router.name}".`));
+      } catch (err) {
+        cliFail(`Error: ${(err as Error).message}`);
+      }
+    });
+
+  return cmd;
+}
+
+
+/** A flag with its `--no-` twin is a contradiction, not "last one wins" (`--quota-priority` and `--no-quota-priority`). */
+function rejectBothFlags(command: Command, on: string, off: string): void {
+  let root = command;
+  while (root.parent) root = root.parent;
+  const args = (root as unknown as { rawArgs?: string[] }).rawArgs ?? [];
+  if (args.includes(on) && args.includes(off)) {
+    console.error(chalk.red(`${on} and ${off} cannot be used together.`));
+    process.exit(1);
+  }
 }
 
 export function makeRouterCommand(): Command {
@@ -1720,7 +2178,7 @@ Examples:
           console.log(JSON.stringify(router, null, 2));
           return;
         }
-        const users = await api<UserConfig[]>('GET', '/api/users');
+        const { users, readable } = await listUsersOrNone();
 
         console.log(chalk.bold(`\n── ${router.name} ──────────────────────────────────`));
         console.log(chalk.gray(`  ID:      `) + router.id);
@@ -1729,8 +2187,14 @@ Examples:
           console.log(chalk.gray(`  Slug:    `) + router.slug);
         }
         console.log(chalk.gray(`  Timeout: `) + formatTimeout(router.timeoutMs));
+        const slowWarn = localTimeoutWarning(router.timeoutMs, router.models);
+        if (slowWarn) console.log(chalk.yellow(`  ${slowWarn}`));
         console.log(chalk.gray(`  Traces:  `) + (router.traceContent ? 'metadata + content' : 'metadata only'));
         console.log(chalk.gray(`  Moderation fallback: `) + (router.moderationFallback ? 'on' : 'off'));
+        console.log(chalk.gray(`  Quota priority: `) + (router.quotaPriority ? 'yes (keeps using quota-based models below the reserve of the quota-reserve policy)' : 'no'));
+        console.log(chalk.gray(`  Optimizers: `) + (router.optimizersEnabled === true ? 'on' : 'off (no optimizer runs; change with router edit --optimizers)'));
+        console.log(chalk.gray(`  Security:   `) + (router.securityEnabled === true ? 'on' : 'off (no guardrail or PII runs; change with router edit --security)'));
+        console.log(chalk.gray(`  Same model during tool use: `) + (router.keepModelInToolLoop ? 'on (all rounds go to the model chosen at the first)' : 'off (every round is routed again)'));
         console.log(chalk.gray(`  Notify:  `) + (router.notifications?.channels.length ? router.notifications.channels.join(', ') : chalk.gray('(global channels only)')));
 
         // Routing
@@ -1745,19 +2209,20 @@ Examples:
         if (eff.policies.length === 0) console.log(chalk.gray('      (none)'));
         for (const l of policyLines(eff.policies)) console.log(`      - ${l}`);
         console.log(chalk.gray(`    Ranking:         `) + eff.rankingAlgorithm);
+        if (eff.rankingAlgorithm === 'decision-model') console.log(chalk.gray(`    Decision model:  `) + rankingDecisionText(eff.rankingDecision));
 
         await printSecurityPipeline(router.id);
 
         // Models
-        console.log(chalk.bold('\n  Target Models'));
+        console.log(chalk.bold('\n  Target models'));
         if (router.models.length === 0) {
           console.log(chalk.gray('    (none)'));
         } else {
-          const instances = await instancesById();
+          const known = await modelsById();
           for (const m of router.models) {
             const prompt = m.prompt ? chalk.gray(` — "${m.prompt.slice(0, 50)}${m.prompt.length > 50 ? '…' : ''}"`) : '';
-            const inst = instances.get(m.modelId);
-            const flag = inst && (inst.enabled === false || inst.unavailable) ? chalk.yellow(` [${modelStatus(inst)}]`) : '';
+            const inst = known.get(m.modelId);
+            const flag = inst && !isModelRoutable(inst) ? chalk.yellow(` [${modelStatusText(inst)}]`) : '';
             console.log(`    • ${m.modelId}${flag}${prompt}`);
           }
         }
@@ -1798,6 +2263,7 @@ Examples:
             const email = await resolveUserEmail(m.userId, users);
             console.log(`    • ${email} — ${m.role}`);
           }
+          if (!readable) console.log(chalk.gray(EMAILS_NOT_READABLE));
         }
         console.log('');
       } catch (err) {
@@ -1844,15 +2310,18 @@ Periods:  hourly | daily | weekly | monthly | yearly
 Units:    second | minute | hour | day | week | month
 `)
     .requiredOption('--name <name>', 'Router name')
-    .option('--timeout <ms>', `TTFT timeout per model attempt in milliseconds (default: ${DEFAULT_ROUTER_TIMEOUT_MS}). Aborts if the first response byte does not arrive in time; 0 disables it.`)
+    .option('--timeout <ms>', `TTFT timeout per model attempt in milliseconds (default: ${DEFAULT_ROUTER_TIMEOUT_MS}). Aborts if the first chunk (streaming) or the full response (non-streaming) does not arrive in time; 0 disables it.`)
     .option('--routing-model <id>', 'Model ID for routing decisions')
     .option('--auto-routing', 'Enable auto-routing (default: true)')
     .option('--no-auto-routing', 'Disable auto-routing')
     .option('--kind <kind>', 'Router kind: router | orchestrator | passthrough (default: router). Budgets/limits do not apply to passthrough.')
+    .option('--quota-priority', 'Priority router for the quota-reserve policy: keeps using a quota-based model below the reserve threshold (kind router only)')
+    .option('--no-quota-priority', 'Not a priority router (default)')
     .option('--candidate <routerId>', 'Candidate router for an orchestrator (repeatable); order of repetition sets priority', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     .option('--candidate-limit <spec>', 'Usage limit for a candidate router (repeatable); see below for spec format', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
-    .action(async (opts: { name: string; timeout?: string; routingModel?: string; autoRouting?: boolean; kind?: string; candidate: string[]; candidateLimit: string[] }) => {
+    .action(async (opts: { name: string; timeout?: string; routingModel?: string; autoRouting?: boolean; quotaPriority?: boolean; kind?: string; candidate: string[]; candidateLimit: string[] }, command: Command) => {
       try {
+        rejectBothFlags(command, '--quota-priority', '--no-quota-priority');
         const body: Record<string, unknown> = {
           name: opts.name,
           timeoutMs: opts.timeout !== undefined ? parseTimeoutOption(opts.timeout) : DEFAULT_ROUTER_TIMEOUT_MS,
@@ -1860,6 +2329,7 @@ Units:    second | minute | hour | day | week | month
           models: [],
         };
         if (opts.routingModel) body.routingModelId = opts.routingModel;
+        if (opts.quotaPriority !== undefined) body.quotaPriority = opts.quotaPriority;
         if (opts.kind !== undefined) body.kind = parseKindOption(opts.kind);
         if (opts.candidate.length) body.candidates = opts.candidate.map(parseCandidateSpec);
         if (opts.candidateLimit.length) {
@@ -1888,6 +2358,9 @@ Units:    second | minute | hour | day | week | month
           console.log(chalk.bold('\nRouter token (save this — shown only once):'));
           console.log(chalk.yellow(router.token));
         }
+        if ((router.kind ?? 'router') === 'router' && isLowTimeoutMs(body.timeoutMs as number)) {
+          console.log(chalk.yellow(`Note: with a local model (ollama/custom), ${LOW_TIMEOUT_ADVICE}`));
+        }
         console.log(chalk.gray(`\nNext steps:`));
         console.log(chalk.gray(`  Add models:   routerly router model add "${opts.name}" <model-id>`));
         console.log(chalk.gray(`  Set routing:  routerly router routing update "${opts.name}" --routing-model <id>`));
@@ -1905,7 +2378,7 @@ Units:    second | minute | hour | day | week | month
 
   // ── router edit ─────────────────────────────────────────────────────────────
   cmd.command('edit <router>')
-    .description('Edit router name, timeout, trace content capture or moderation fallback')
+    .description('Edit router name, timeout, trace content capture, moderation fallback, model keeping during tool use, the optimizers switch or the security switch')
     .addHelpText('after', `
 Examples:
   routerly router edit my-api --name "My Production API"
@@ -1915,6 +2388,15 @@ Examples:
   routerly router edit my-api --no-trace-content
   routerly router edit my-api --moderation-fallback
   routerly router edit my-api --no-moderation-fallback
+  routerly router edit my-api --quota-priority
+  routerly router edit my-api --no-quota-priority
+  routerly router edit my-api --keep-model-in-tool-loop
+  routerly router edit my-api --no-keep-model-in-tool-loop
+  routerly router edit my-api --optimizers
+  routerly router edit my-api --no-optimizers
+  routerly router edit my-api --security
+  routerly router edit my-api --no-security
+  routerly router edit my-api --no-security --yes
 
   # Replace an orchestrator's candidates, in priority order (first = highest priority)
   routerly router edit my-api --candidate <router-id-1> --candidate <router-id-2>
@@ -1923,6 +2405,9 @@ Examples:
   routerly router edit my-api \\
     --candidate <router-id-1> --candidate <router-id-2> \\
     --candidate-limit <router-id-1>:cost:period:daily:50
+
+To always serve the model the client names, require it in the model-preference routing policy:
+  routerly router routing policy enable my-api model-preference --config '{"required":true}'
 
 Candidate limit spec format (repeatable, requires a matching --candidate):
   <router-id>:<metric>:period:<period>:<value>
@@ -1933,27 +2418,59 @@ Periods:  hourly | daily | weekly | monthly | yearly
 Units:    second | minute | hour | day | week | month
 `)
     .option('--name <name>', 'New router name')
-    .option('--timeout <ms>', 'New TTFT timeout per model attempt in milliseconds (0 disables it)')
+    .option('--timeout <ms>', 'New TTFT timeout per model attempt in milliseconds; without streaming it bounds the full response (0 disables it)')
     .option('--trace-content', 'Record prompts and answers in traces (off by default: metadata only)')
     .option('--no-trace-content', 'Record metadata only, no prompts or answers')
     .option('--moderation-fallback', 'When a provider refuses a request for content-policy reasons, try another model of the router on a different provider (at most two)')
     .option('--no-moderation-fallback', 'Return the original moderation refusal to the client (default)')
+    .option('--quota-priority', 'Priority router for the quota-reserve policy: keeps using a quota-based model below the reserve threshold, while the other routers try pay-per-use models first (kind router only)')
+    .option('--no-quota-priority', 'Not a priority router: below the threshold the quota-based model goes last (default)')
+    .option('--optimizers', 'Run the optimizer pipeline on this router (off by default; the saved optimizer configuration is kept either way)')
+    .option('--no-optimizers', 'Run no optimizer on this router; the saved optimizer configuration is kept')
+    .option('--security', 'Run guardrails and PII on this router (off by default; the saved configuration is kept either way)')
+    .option('--no-security', 'Run no guardrail or PII on this router after confirmation; the saved configuration is kept')
+    .option('--yes', 'Confirm turning security off without asking')
+    .option('--keep-model-in-tool-loop', 'Send every round of a tool-use exchange (the client sends back a tool result and asks again) to the model chosen at the first round, without routing again')
+    .option('--no-keep-model-in-tool-loop', 'Route every round of a tool-use exchange again; the model may change between rounds (default)')
     .option('--notification-channel <idOrName>', 'Also send this router\'s events to a notification channel (repeatable); replaces the existing override', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     .option('--no-notification-channels', 'Remove the router\'s notification channel override')
     .option('--candidate <routerId>', "Candidate router for an orchestrator (repeatable); order of repetition sets priority; replaces the existing candidate list", (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     .option('--candidate-limit <spec>', 'Usage limit for a candidate router (repeatable); requires --candidate; see below for spec format', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     // --trace-content declared before --no-trace-content, so an untouched flag stays
     // undefined and leaves the stored value alone.
-    .action(async (nameOrId: string, opts: { name?: string; timeout?: string; traceContent?: boolean; moderationFallback?: boolean; notificationChannel: string[]; notificationChannels?: boolean; candidate: string[]; candidateLimit: string[] }) => {
+    .action(async (nameOrId: string, opts: { name?: string; timeout?: string; traceContent?: boolean; moderationFallback?: boolean; quotaPriority?: boolean; keepModelInToolLoop?: boolean; optimizers?: boolean; security?: boolean; yes?: boolean; notificationChannel: string[]; notificationChannels?: boolean; candidate: string[]; candidateLimit: string[] }, command: Command) => {
       const traceContent = opts.traceContent;
       const moderationFallback = opts.moderationFallback;
+      rejectBothFlags(command, '--quota-priority', '--no-quota-priority');
+      rejectBothFlags(command, '--optimizers', '--no-optimizers');
+      rejectBothFlags(command, '--security', '--no-security');
+      const quotaPriority = opts.quotaPriority;
+      const keepModelInToolLoop = opts.keepModelInToolLoop;
+      const optimizersEnabled = opts.optimizers;
+      const securityEnabled = opts.security;
       const clearChannels = opts.notificationChannels === false;
-      if (!opts.name && opts.timeout === undefined && traceContent === undefined && moderationFallback === undefined && !opts.candidate.length && !opts.candidateLimit.length && !opts.notificationChannel.length && !clearChannels) {
-        console.error(chalk.red('Provide at least --name, --timeout, --trace-content, --moderation-fallback or --candidate (or --candidate-limit, --notification-channel, --no-notification-channels).'));
+      if (!opts.name && opts.timeout === undefined && traceContent === undefined && moderationFallback === undefined && quotaPriority === undefined && keepModelInToolLoop === undefined && optimizersEnabled === undefined && securityEnabled === undefined && !opts.candidate.length && !opts.candidateLimit.length && !opts.notificationChannel.length && !clearChannels) {
+        console.error(chalk.red('Provide at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --keep-model-in-tool-loop, --optimizers / --no-optimizers, --security / --no-security or --candidate (or --candidate-limit, --notification-channel, --no-notification-channels).'));
         process.exit(1);
       }
       try {
         const router = await resolveRouter(nameOrId);
+        // Turning security off from on is confirmed before anything is written (ROUT-924). Nothing is sent
+        // when the answer is no, not even the other options of this command.
+        let confirmDisableSecurity = false;
+        if (securityEnabled === false && router.securityEnabled === true) {
+          const sec = await api<SecurityPreview>('POST', '/api/security/preview', { routerId: router.id });
+          console.log(chalk.yellow(`Turning security off on "${router.name}" stops ${sec.active.rules} rule(s) and ${sec.active.piiPolicies} PII polic${sec.active.piiPolicies === 1 ? 'y' : 'ies'}.`));
+          if (!opts.yes) {
+            if (!process.stdin.isTTY) {
+              console.error(chalk.red('Turning security off needs confirmation: run in a terminal or pass --yes. Nothing was changed.'));
+              process.exit(1);
+            }
+            const { ok } = await ask([{ type: 'confirm', name: 'ok', message: `Turn security off on "${router.name}"?`, default: false }]) as { ok: boolean };
+            if (!ok) return void console.log('Cancelled.');
+          }
+          confirmDisableSecurity = true;
+        }
         // --candidate given → full replace of the router's candidates array (mirrors
         // --fallback-models' replace semantics elsewhere in this file). Kind is fixed
         // at creation and not editable here — the server still owns the invariant that
@@ -1987,10 +2504,16 @@ Units:    second | minute | hour | day | week | month
           models: router.models,
           ...(traceContent !== undefined ? { traceContent } : {}),
           ...(moderationFallback !== undefined ? { moderationFallback } : {}),
+          ...(quotaPriority !== undefined ? { quotaPriority } : {}),
+          ...(keepModelInToolLoop !== undefined ? { keepModelInToolLoop } : {}),
+          ...(optimizersEnabled !== undefined ? { optimizersEnabled } : {}),
+          ...(securityEnabled !== undefined ? { securityEnabled, ...(confirmDisableSecurity ? { confirmDisableSecurity: true } : {}) } : {}),
           ...(notifications !== undefined ? { notifications } : {}),
           ...(candidates !== undefined ? { candidates } : {}),
         });
         console.log(chalk.green(`✓ Router "${router.name}" updated.`));
+        const editWarn = localTimeoutWarning(opts.timeout !== undefined ? parseTimeoutOption(opts.timeout) : router.timeoutMs, router.models);
+        if (editWarn) console.log(chalk.yellow(editWarn));
       } catch (err) {
         if (err instanceof ApiError && err.status === 409) {
           console.error(chalk.red(err.message));
@@ -2025,7 +2548,9 @@ Examples:
   // ── subgroups ────────────────────────────────────────────────────────────────
   cmd.addCommand(makeRoutingCommand());
   cmd.addCommand(makeCallConfigCommand());
+  cmd.addCommand(makePrivacyCommand());
   cmd.addCommand(makeCompactorCommand());
+  cmd.addCommand(makeRewriteCommand());
   cmd.addCommand(makeModelSubCommand());
   cmd.addCommand(makePassthroughCommand());
   cmd.addCommand(makeTokenSubCommand());
@@ -2101,6 +2626,7 @@ Examples:
 
         await api<void>('PATCH', `/api/routers/${encodeURIComponent(router.id)}/guardrails`, { guardrails: updated });
         console.log(chalk.green(`Guardrails updated for "${router.name}".`));
+        warnIfSecurityOff(router);
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
@@ -2127,21 +2653,24 @@ Examples:
           console.log(JSON.stringify(pii, null, 2));
           return;
         }
-        console.log(chalk.bold(`\nPII Policies — ${router.name}`));
+        console.log(chalk.bold(`\nPII policies — ${router.name}`));
         if (!policies.length) {
           console.log(chalk.dim('  No PII policies configured.'));
           console.log('');
           return;
         }
         const table = new Table({
-          head: ['#', 'Enabled', 'Target', 'Entities', 'Patterns', 'Buffer'].map(h => chalk.cyan(h)),
+          head: ['#', 'Enabled', 'Mode', 'Target', 'Entities', 'Patterns', 'Buffer'].map(h => chalk.cyan(h)),
         });
         policies.forEach((p, i) => {
           const enabled = p.enabled !== false ? chalk.green('yes') : chalk.dim('no');
           const entities = p.entities?.join(', ') || chalk.dim('(none)');
           const patterns = p.customPatterns?.length ? String(p.customPatterns.length) : chalk.dim('0');
-          const buffer = p.outputBufferSize !== undefined ? String(p.outputBufferSize) : chalk.dim('30');
-          table.push([i, enabled, p.target, entities, patterns, buffer]);
+          // Reversible always masks the request and restores the answer: no target choice; buffer only applies when the response is covered.
+          const reversible = p.mode === 'reversible';
+          const coversResponse = !reversible && p.target !== 'request';
+          const buffer = !coversResponse ? chalk.dim('-') : p.outputBufferSize !== undefined ? String(p.outputBufferSize) : chalk.dim('30');
+          table.push([i, enabled, p.mode ?? 'redact', reversible ? chalk.dim('-') : p.target, entities, patterns, buffer]);
         });
         console.log(table.toString());
         console.log('');
@@ -2153,24 +2682,37 @@ Examples:
 
   piiCmd.command('add <router>')
     .description('Add a PII policy to a router (interactive wizard)')
+    .option('--mode <mode>', 'redact (default: replace with a fixed label) or reversible (numbered placeholders restored in the answer)')
     .addHelpText('after', `
 Examples:
   routerly router pii add my-api
+  routerly router pii add my-api --mode reversible
+
+Reversible mode masks the request with [EMAIL_1]-style placeholders and restores the
+original values in the answer returned to you; the wizard does not ask for a target.
+The mapping lives in memory for one request only. It is not available on verbatim
+pass-through routes (those answer 422 instead of sending the value).
 `)
-    .action(async (nameOrId: string) => {
+    .action(async (nameOrId: string, opts: { mode?: string }) => {
       try {
+        if (opts.mode !== undefined && opts.mode !== 'redact' && opts.mode !== 'reversible') {
+          console.error(chalk.red('Error: --mode must be "redact" or "reversible".'));
+          process.exit(1);
+        }
         const router = await resolveRouter(nameOrId);
         const pii = (router as RouterConfig & { pii?: PiiConfig }).pii ?? { policies: [] };
         const policies = [...(pii.policies ?? [])];
 
+        const reversible = opts.mode === 'reversible';
         const ans = await ask([
-          { type: 'select', name: 'target', message: 'Apply to:', choices: ['request', 'response', 'both'] },
+          // Reversible has no side to pick: the request is always masked and the answer always restored.
+          ...(reversible ? [] : [{ type: 'select', name: 'target', message: 'Apply to:', choices: ['request', 'response', 'both'] }]),
           { type: 'input', name: 'entities', message: 'Entity types to detect (comma-separated, e.g. EMAIL,PHONE,SSN — leave empty for none):', default: '' },
           { type: 'input', name: 'customPatterns', message: 'Custom regex patterns (comma-separated — leave empty for none):', default: '' },
         ]) as { target: 'request' | 'response' | 'both'; entities: string; customPatterns: string };
 
         let outputBufferSize: number | undefined;
-        if (ans.target === 'response' || ans.target === 'both') {
+        if (!reversible && (ans.target === 'response' || ans.target === 'both')) {
           const bufAns = await ask([{
             type: 'input',
             name: 'outputBufferSize',
@@ -2182,7 +2724,8 @@ Examples:
           if (n !== 30) outputBufferSize = n;
         }
 
-        const policy: PiiPolicy = { enabled: true, target: ans.target };
+        const policy: PiiPolicy = { enabled: true, target: reversible ? 'request' : ans.target };
+        if (reversible) policy.mode = 'reversible';
         const entities = ans.entities.split(',').map((s: string) => s.trim()).filter(Boolean) as PiiPolicy['entities'];
         if (entities?.length) policy.entities = entities;
         const patterns = ans.customPatterns.split(',').map((s: string) => s.trim()).filter(Boolean);
@@ -2192,6 +2735,7 @@ Examples:
         policies.push(policy);
         await api<void>('PATCH', `/api/routers/${encodeURIComponent(router.id)}/guardrails`, { pii: { policies } });
         console.log(chalk.green(`PII policy added to "${router.name}".`));
+        warnIfSecurityOff(router);
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
@@ -2217,6 +2761,7 @@ Examples:
         const policies = before.filter((_, i) => i !== index);
         await api<void>('PATCH', `/api/routers/${encodeURIComponent(router.id)}/guardrails`, { pii: { policies } });
         console.log(chalk.green(`PII policy #${index} removed from "${router.name}".`));
+        warnIfSecurityOff(router);
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);

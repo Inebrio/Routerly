@@ -171,4 +171,18 @@ describe('install.sh — channel validation (RMT-2 AC2/EC1/EC4)', () => {
     expect(result.stderr).toContain("Unknown channel: 'bogus-channel'. Valid values: latest, current, next, stable, develop")
     expect(fs.existsSync(logFile)).toBe(false)
   })
+
+  it('without --channel, an unreachable GitHub API is an error, never a silent install of the main branch (ROUT-633)', () => {
+    const { binDir, logFile } = makeStubCurlBin()
+    const result = spawnSync('bash', [SCRIPT, '--yes'], {
+      encoding: 'utf-8',
+      env: { ...process.env, PATH: `${binDir}:${process.env['PATH']}` },
+      timeout: 15_000,
+    })
+
+    expect(result.status).toBe(1)
+    expect(result.stderr).toContain("Could not fetch channel 'current' from the GitHub API")
+    expect(result.stderr).not.toContain('main branch')
+    expect(fs.readFileSync(logFile, 'utf-8')).not.toContain('refs/heads/main')
+  })
 })

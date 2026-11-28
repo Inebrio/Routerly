@@ -7,11 +7,10 @@ import { INTEGRATIONS, acquireToken } from '../clients/index.js';
 import type { ClientIntegration } from '../clients/index.js';
 import { redactSecrets } from '../lib/redact.js';
 import { restoreBackup, listBackups } from '../lib/safe-file.js';
-import { AUTO_MODEL, CLIENT_REGISTRY, buildSnippet, buildMcpSnippet } from '@routerly/shared';
-import type { ClientMeta, RouterConfig, SupportState } from '@routerly/shared';
+import { AUTO_MODEL, CLIENT_REGISTRY, EXAMPLE_LANGUAGES, EXAMPLE_VARIANTS, buildExample, buildSnippet } from '@routerly/shared';
+import type { ClientMeta, ExampleLanguage, ExampleVariant, RouterConfig, SupportState } from '@routerly/shared';
 import { ask } from '../prompt.js';
 
-const MCP_TOKEN_PLACEHOLDER = '<YOUR_MCP_TOKEN>';
 
 function colorSupportState(state: SupportState): string {
   switch (state) {
@@ -26,6 +25,10 @@ function colorSupportState(state: SupportState): string {
     default:
       return state;
   }
+}
+
+function errMsg(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
 }
 
 function resolveIntegration(id: string): ClientIntegration {
@@ -72,7 +75,8 @@ function isAutoConfigurable(integration: ClientIntegration): boolean {
 /** Prints the manual steps for a client this CLI cannot write a config for. */
 function printManualSteps(meta: ClientMeta, steps: string, header: string): void {
   console.log(chalk.bold(`\n${meta.label}: ${header}`));
-  if (meta.configKind !== 'ui' && meta.configKind !== 'env') {
+  // Claude Desktop's config file is its MCP side; the gateway setup is in-app.
+  if (meta.configKind !== 'ui' && meta.configKind !== 'env' && meta.id !== 'claude-desktop') {
     console.log(chalk.gray(`  Config file: ${meta.configPathHint}`));
   }
   console.log('');
@@ -149,7 +153,49 @@ Examples:
         if (err instanceof ApiError && err.status === 404) {
           console.error(chalk.red('Client configurator is not available on this service.'));
         } else {
-          console.error(chalk.red(`Error: ${(err as Error).message}`));
+          console.error(chalk.red(`Error: ${errMsg(err)}`));
+        }
+        process.exit(1);
+      }
+    });
+
+  // ── clients examples ─────────────────────────────────────────────────────────
+  cmd.command('examples [language]')
+    .description('Print ready-to-paste code that calls the gateway (curl, python, node, browser, java, go, csharp, php, ruby)')
+    .option('--variant <variant>', 'simple, streaming or tools', 'simple')
+    .option('--router <name>', 'Router name, written in the header comment')
+    .option('--json', 'Output as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly clients examples
+  routerly clients examples curl
+  routerly clients examples python --variant streaming
+  routerly clients examples go --variant tools --router "My router"
+`)
+    .action(async (language: string | undefined, opts: { variant: string; router?: string; json?: boolean }) => {
+      const ids = EXAMPLE_LANGUAGES.map(l => l.id);
+      if (!language) {
+        if (opts.json) console.log(JSON.stringify(EXAMPLE_LANGUAGES, null, 2));
+        else console.log(`Languages: ${ids.join(', ')}\nVariants: ${EXAMPLE_VARIANTS.join(', ')}`);
+        return;
+      }
+      if (!ids.includes(language as ExampleLanguage) || !EXAMPLE_VARIANTS.includes(opts.variant as ExampleVariant)) {
+        console.error(chalk.red(`Unknown language or variant. Languages: ${ids.join(', ')}. Variants: ${EXAMPLE_VARIANTS.join(', ')}.`));
+        process.exit(1);
+      }
+      try {
+        const res = await api<{ clients: { baseUrl: string }[] }>('GET', '/api/clients');
+        const code = buildExample(language as ExampleLanguage, opts.variant as ExampleVariant, {
+          baseUrl: res.clients[0]?.baseUrl ?? '',
+          routerName: opts.router,
+        });
+        if (opts.json) console.log(JSON.stringify({ language, variant: opts.variant, code }, null, 2));
+        else console.log(code);
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 404) {
+          console.error(chalk.red('Client configurator is not available on this service.'));
+        } else {
+          console.error(chalk.red(`Error: ${errMsg(err)}`));
         }
         process.exit(1);
       }
@@ -189,7 +235,7 @@ Examples:
         }
         console.log('');
       } catch (err) {
-        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        console.error(chalk.red(`Error: ${errMsg(err)}`));
         process.exit(1);
       }
     });
@@ -207,25 +253,12 @@ Examples:
   routerly clients configure codex --router my-api --token sk-rt-...
   routerly clients configure opencode --router my-api --yes
   routerly clients configure zed --router my-api --yes      # prints manual steps
-  routerly clients configure claude-desktop                  # prints the MCP wiring
+  routerly clients configure claude-desktop --router my-api  # prints the Cowork 3P steps
 `)
     .action(async (id: string, opts: { router?: string; token?: string; yes?: boolean; json?: boolean }) => {
       const integration = resolveIntegration(id);
       const meta = CLIENT_REGISTRY.find(c => c.id === id)!;
       try {
-        // MCP-only client: no chat traffic to route, so no router token to
-        // mint. Print the MCP wiring with a placeholder instead.
-        if (!meta.modes.includes('llm')) {
-          const steps = buildMcpSnippet(meta, (await requireAccount()).serverUrl, MCP_TOKEN_PLACEHOLDER);
-          if (opts.json) {
-            console.log(JSON.stringify({ id: meta.id, label: meta.label, manual: true, mode: 'mcp', steps }, null, 2));
-            return;
-          }
-          printManualSteps(meta, steps, 'connects over MCP only');
-          console.log(chalk.gray(`Create the token with \`routerly token create ${meta.id} --for mcp\`.`));
-          return;
-        }
-
         const router = await resolveRouterForConfigure(opts.router);
         const account = await requireAccount();
 
@@ -237,7 +270,8 @@ Examples:
             default: true,
           }]) as { proceed: boolean };
           if (!proceed) {
-            console.log(chalk.yellow('Aborted.'));
+            if (opts.json) console.log(JSON.stringify({ aborted: true }));
+            else console.log(chalk.yellow('Aborted.'));
             return;
           }
         }
@@ -287,7 +321,7 @@ Examples:
         }
       } catch (err) {
         if (err instanceof ApiError) console.error(chalk.red(`Error: ${err.message}`));
-        else console.error(chalk.red(`Error: ${(err as Error).message}`));
+        else console.error(chalk.red(`Error: ${errMsg(err)}`));
         process.exit(1);
       }
     });
@@ -305,7 +339,7 @@ Examples:
         const info = await api<{ version: string }>('GET', '/api/system/info');
         console.log(chalk.green(`✓ Routerly service reachable (version ${info.version}).`));
       } catch (err) {
-        console.error(chalk.red(`✗ Routerly service unreachable: ${(err as Error).message}`));
+        console.error(chalk.red(`✗ Routerly service unreachable: ${errMsg(err)}`));
         hadError = true;
       }
       try {
@@ -315,7 +349,7 @@ Examples:
         if (err instanceof ApiError && err.status === 404) {
           console.log(chalk.yellow('  Client configurator is not available on this service.'));
         } else {
-          console.error(chalk.red(`✗ Could not check client configurator module: ${(err as Error).message}`));
+          console.error(chalk.red(`✗ Could not check client configurator module: ${errMsg(err)}`));
           hadError = true;
         }
       }
@@ -340,7 +374,7 @@ Examples:
         await restoreBackup(backupId);
         console.log(chalk.green(`✓ Restored ${manifest.originalPath} (client: ${manifest.clientId}).`));
       } catch (err) {
-        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        console.error(chalk.red(`Error: ${errMsg(err)}`));
         process.exit(1);
       }
     });
@@ -362,7 +396,7 @@ Examples:
         await integration.launch();
         console.log(chalk.green(`✓ ${integration.label} exited.`));
       } catch (err) {
-        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        console.error(chalk.red(`Error: ${errMsg(err)}`));
         process.exit(1);
       }
     });

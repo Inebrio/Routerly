@@ -14,7 +14,7 @@ export async function buildAuthContext(
   raw: string,
 ): Promise<{ context: McpAuthContext } | { error: string }> {
   const auth = await authenticateToken(raw, 'mcp')
-  if (!auth.ok) return { error: auth.reason === 'expired' ? 'MCP token expired.' : 'Invalid MCP token.' }
+  if (!auth.ok) return { error: auth.reason === 'expired' ? 'MCP token expired.' : auth.reason === 'suspended' ? 'Account suspended.' : 'Invalid MCP token.' }
 
   const { user, token, permissions } = auth
   const routers = await accessibleRouters(user)

@@ -13,6 +13,27 @@ describe('buildRecap', () => {
     expect(recap.details).toMatchObject({ outcome: 'incomplete', durationMs: 5, attempts: 0 })
   })
 
+  it('takes the outcome of the raw passthrough lane from passthrough:outcome (ROUT-667)', () => {
+    const recap = (outcome: string) => buildRecap([
+      e('passthrough', 'passthrough:request', { method: 'POST' }),
+      e('passthrough', 'passthrough:upstream', { status: 401, modelId: 'gpt-4.1-nano' }),
+      e('passthrough', 'passthrough:outcome', { outcome, modelId: 'gpt-4.1-nano' }),
+    ], 3).details
+    expect(recap('error')).toMatchObject({ outcome: 'error', model: 'gpt-4.1-nano' })
+    expect(recap('success')).toMatchObject({ outcome: 'ok', model: 'gpt-4.1-nano' })
+    expect(recap('blocked')).toMatchObject({ outcome: 'blocked' })
+  })
+
+  it('marks tokens, cost and speed as unknown when a served call had no usage (ROUT-663)', () => {
+    const d = buildRecap([
+      e('request', 'model:request', { modelId: 'claude-web', provider: 'anthropic-web' }),
+      e('response', 'model:success', { modelId: 'claude-web', tokensUnknown: true, latencyMs: 400, ttftMs: 120 }),
+    ], 500).details
+    expect(d).toMatchObject({ outcome: 'ok', tokensUnknown: true, costUsd: null, latencyMs: 400, ttftMs: 120 })
+    expect(d.tokens).toBeUndefined()
+    expect(d.tokensPerSec).toBeUndefined()
+  })
+
   it('sums the completion calls and keeps the router overhead apart', () => {
     const recap = buildRecap(
       [
@@ -142,5 +163,50 @@ describe('buildRecap', () => {
     expect(details.compactor).toBeUndefined()
     expect(details.overhead).toBeUndefined()
     expect(details.errors).toBeUndefined()
+  })
+})
+
+describe('buildRecap router overhead with decision models (ROUT-893)', () => {
+  const overhead = (...list: TraceEntry[]) => buildRecap(list, 1).details.overhead
+  const llm = e('router-response', 'model:success', { totalCostUsd: 0.001 })
+
+  it('adds decision calls to the llm ones, failures at cost 0', () => {
+    expect(overhead(llm, e('router-response', 'decision:ok', { totalCostUsd: 0.002 }), e('router-response', 'decision:error', { totalCostUsd: 0 })))
+      .toEqual({ calls: 3, costUsd: 0.003 })
+  })
+
+  it('is unknown when a call has no known price or no measured tokens', () => {
+    expect(overhead(llm, e('router-response', 'decision:ok', { totalCostUsd: null }))).toEqual({ calls: 2, costUsd: null })
+    expect(overhead(e('router-response', 'model:success', { tokensUnknown: true }))).toEqual({ calls: 1, costUsd: null })
+  })
+
+  it('is absent with no routing call', () => {
+    expect(overhead()).toBeUndefined()
+  })
+
+  // ROUT-943: an orchestrator's candidates. Only the orchestrator's own entries and those of the candidate that served
+  // (or blocked) the request count for PII and optimizer steps; guardrail entries count for every candidate.
+  it('counts PII and optimizer steps of the serving candidate, not of the candidates that failed', () => {
+    const tagged = (id: string, entry: TraceEntry): TraceEntry => ({ ...entry, router: { id, name: id } })
+    const d = buildRecap([
+      e('request', 'pii:evaluated', { counts: { EMAIL: 1 } }),
+      tagged('A', e('request', 'pii:evaluated', { counts: { EMAIL: 2 } })),
+      tagged('A', e('optimizer', 'optimizer:step', { outcome: 'applied', saved: 10 })),
+      tagged('B', e('request', 'pii:evaluated', { counts: { PHONE: 5 } })),
+      tagged('B', e('optimizer', 'optimizer:step', { outcome: 'applied', saved: 99 })),
+      tagged('A', e('response', 'model:success', { modelId: 'm', latencyMs: 1 })),
+      tagged('A', e('request', 'guardrail:evaluated', { rules: [{ outcome: 'skipped' }] })),
+    ], 1).details
+    expect(d.pii).toEqual({ request: 3, response: 0 })
+    expect(d.optimizers).toMatchObject({ steps: 1, applied: 1, savedTokens: 10 })
+  })
+
+  it('a candidate that blocked the request counts as the serving one', () => {
+    const d = buildRecap([
+      { panel: 'request', message: 'pii:evaluated', details: { counts: { EMAIL: 1 } }, router: { id: 'A', name: 'A' } },
+      { panel: 'request', message: 'guardrail:triggered', details: { rule: 'x', block: true }, router: { id: 'A', name: 'A' } },
+      { panel: 'request', message: 'pii:evaluated', details: { counts: { PHONE: 9 } }, router: { id: 'B', name: 'B' } },
+    ], 1).details
+    expect(d).toMatchObject({ outcome: 'blocked', pii: { request: 1, response: 0 } })
   })
 })

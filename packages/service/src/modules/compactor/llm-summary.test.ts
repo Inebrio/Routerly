@@ -72,8 +72,7 @@ function anthropicAgent(n: number): Message[] {
 }
 
 const cfg = (c: Partial<CompactorConfig> = {}): CompactorConfig => ({
-  mode: 'if-needed',
-  allowedClasses: ['lossless', 'recoverable', 'lossy'],
+  enabled: true, mode: 'if-needed',
   summaryModelId: 'sum',
   policies: [{ id: 'llm-summary', enabled: true }],
   ...c,
@@ -214,13 +213,6 @@ describe('llm-summary policy', () => {
     await compactorApply.run(ctx)
     expect(chatCompletion).not.toHaveBeenCalled()
     expect(steps(ctx)[0]).toMatchObject({ id: 'llm-summary', outcome: 'noop' })
-  })
-
-  it('class gate: lossy is not run unless allowed', async () => {
-    const ctx = mk({ compactor: cfg({ allowedClasses: ['lossless', 'recoverable'] }) })
-    await compactorApply.run(ctx)
-    expect(chatCompletion).not.toHaveBeenCalled()
-    expect(steps(ctx)[0]).toMatchObject({ id: 'llm-summary', outcome: 'skipped-class' })
   })
 })
 

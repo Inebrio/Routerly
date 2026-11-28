@@ -1,7 +1,7 @@
 import { Command } from 'commander';
 import chalk from 'chalk';
 import { api, ApiError } from '../api.js';
-import { normalizeUpdateChannel, UPDATE_CHANNELS, type AvailableReleases } from '@routerly/shared';
+import { normalizeUpdateChannel, isValidUpdateChannel, UPDATE_CHANNELS, type AvailableReleases } from '@routerly/shared';
 
 interface UpdateInfo {
   available: boolean;
@@ -10,7 +10,8 @@ interface UpdateInfo {
   channel: string;
   releaseUrl?: string;
   checkedAt: string;
-  status?: 'ok' | 'disabled' | 'error';
+  status?: 'ok' | 'disabled' | 'error' | 'no_channel';
+  errorCode?: 'channel_not_found' | 'rate_limited' | 'network';
   error?: string;
 }
 
@@ -41,14 +42,22 @@ Examples:
         const info = await api<UpdateInfo>('GET', '/api/system/update-check');
         if (opts.json) {
           console.log(JSON.stringify(info, null, 2));
+          // Scripts read the exit code: anything other than a completed check is non-zero.
+          if (info.status === 'error' || info.status === 'disabled') process.exitCode = 1;
           return;
         }
         if (info.status === 'disabled') {
           console.error(chalk.yellow(`Update check is disabled on this instance (Routerly v${info.currentVersion}).`));
           process.exit(1);
         }
+        if (info.status === 'no_channel') {
+          console.log(chalk.yellow(`This installation (Routerly v${info.currentVersion}) does not follow a release channel: no updates to check.`));
+          console.log(chalk.gray(`  Pick one with ${chalk.white('routerly update channel <name>')} (${UPDATE_CHANNELS.join(', ')}).`));
+          return;
+        }
         if (info.status === 'error') {
           console.error(chalk.red(`Update check failed: ${info.error ?? 'unknown error'}`));
+          console.error(chalk.gray(`  Try again with ${chalk.white('routerly update check')}.`));
           process.exit(1);
         }
         console.log();
@@ -82,12 +91,12 @@ Examples:
           const settings = await api<Settings>('GET', '/api/settings');
           const normalized = normalizeUpdateChannel(settings.channel);
           console.log();
-          console.log(`  Current channel: ${chalk.cyan(normalized.channel)}`);
+          console.log(`  Current channel: ${chalk.cyan(normalized.channel)}${isValidUpdateChannel(normalized.channel) ? '' : chalk.yellow('  (not a release channel: pick one below)')}`);
           const releases = await api<AvailableReleases>('GET', '/api/system/releases').catch(() => null);
           console.log();
           for (const ch of UPDATE_CHANNELS) {
             const v = releases?.channelVersions?.[ch];
-            console.log(`  ${ch.padEnd(8)} ${v ? `v${v}` : chalk.gray('unavailable')}${ch === normalized.channel ? chalk.cyan('  ← selected') : ''}`);
+            console.log(`  ${ch.padEnd(8)} ${v ? `v${v}` : chalk.gray(releases?.errorCode === 'rate_limited' ? 'unavailable (GitHub rate limit, retry later)' : releases?.errorCode === 'network' ? 'unavailable (GitHub unreachable)' : 'unavailable')}${ch === normalized.channel ? chalk.cyan('  ← selected') : ''}`);
           }
           console.log(chalk.gray(`  current follows every new stable release; stable moves only when a release is promoted, so the two can differ.`));
           console.log(chalk.gray(`  Valid values: ${UPDATE_CHANNELS.join(', ')}, or a specific tag (e.g. v0.4.0)`));
