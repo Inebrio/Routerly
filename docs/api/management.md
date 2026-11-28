@@ -1982,11 +1982,12 @@ Trace entries in the `response` panel: `rewrite:applied` (`{ version, backend, m
 
 ### Compactor (router field) {#compactor-router-field}
 
-A router of kind `router` may carry an optional `compactor` block, accepted by both `POST /api/routers` and `PUT /api/routers/:id`. On `PUT`, omit it to keep the stored one, send `null` to clear it, or send an object to validate and replace it. Setting or clearing it requires `optimizers:manage` **in addition to** `router:write`; a caller without it gets `403` on any request whose body includes the field. `GET /api/routers` and `GET /api/routers/:id` return it as stored. See [Concepts: Compactor](../concepts/compactor.md).
+A router of kind `router` may carry an optional `compactor` block, accepted by both `POST /api/routers` and `PUT /api/routers/:id`. On `PUT`, omit it to keep the stored one, send `null` to clear it, or send an object to validate and replace it. A saved block keeps its configuration while `enabled` is `false`: the router then runs as if it had no compactor. Setting or clearing it requires `optimizers:manage` **in addition to** `router:write`; a caller without it gets `403` on any request whose body includes the field. `GET /api/routers` and `GET /api/routers/:id` return it as stored. See [Concepts: Compactor](../concepts/compactor.md).
 
 ```json
 {
   "compactor": {
+    "enabled": true,
     "mode": "if-needed",
     "targetPercent": 80,
     "policies": [
@@ -1998,6 +1999,7 @@ A router of kind `router` may carry an optional `compactor` block, accepted by b
 ```
 
 **Fields:**
+- `enabled` (required, boolean): `false` switches the compactor off and keeps the rest of the block. A request without the field gets `400` (`compactor.enabled`); it is never read as off. Since ROUT-926 a block saved before the field existed is read as `true`.
 - `mode` (required): `never`, `if-needed`, `over-threshold` or `always`.
 - `contextCheck` (optional): boolean, default `true`. `false` turns off the per-attempt context check.
 - `targetPercent` (optional): 10 to 100, default 80.
@@ -2005,7 +2007,7 @@ A router of kind `router` may carry an optional `compactor` block, accepted by b
 - `summaryModelId` (optional): model id for `llm-summary`; required, and must be a known model, when that policy is enabled.
 - `policies` (required): ordered array of `{ id, enabled, keep? }`, `id` one of `clear-tool-results`, `condense`, `llm-summary`, `truncate-oldest`, no duplicates; `keep` is an integer >= 0.
 
-An invalid block returns `400` with `{ "error": "Invalid compactor config", "details": [...] }`, or `{ "error": "Invalid compactor config: summaryModelId \"<id>\" is not a known model" }`.
+An invalid shape returns `400` with `{ "error": "validation_failed", "message": "Invalid compactor config", "fields": [{ "path": "compactor.enabled", "message": "..." }] }`: the same body as the other validated fields, with the path of the bad field. An enabled block whose `summaryModelId` is not a known model returns `400` with `{ "error": "validation_failed", "fields": [{ "path": "compactor.summaryModelId", "message": "unknown model" }] }`. With `enabled: false` the summary model is not checked, so switching off always succeeds.
 
 The `decision` routing policy accepts `config` `{ mode: "models" | "intents", model, fallbackModelIds?, minConfidence?, timeoutMs?, intents? }` (see [routing policies](../concepts/routing.md#decision)). For an enabled policy `mode` and `model` are required, and `model` and the reserves must be registered decision models, without repeats; `minConfidence` is 0..1, `timeoutMs` 500..120000. Mode `intents` needs at least one intent in `intents` (`{ "<name>": { "examples": [...], "candidate_models": [...] } }`), each with at least one example (`...intents.<name>.examples`) and one model (`...intents.<name>.candidate_models`), and every model must be a model of the router (`...candidate_models[k]`; on a routing profile, which has no router, a registered model). A disabled policy may be incomplete. A policy sent unchanged is not checked again. An invalid value returns `400` on router and routing profile routes: `{ "error": "validation_failed", "message": "Invalid decision policy config", "fields": [{ "path": "policies[0].config.model", "message": "model \"x\" is not a decision model" }] }`. Orchestrators refuse the type. Privacy diagnostics list its models with role `decision-policy`, and the models of the `decision-model` ranking with role `ranking-decision`.
 

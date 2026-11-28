@@ -397,7 +397,7 @@ describe('RouterDashboardTab — partial and passthrough data', () => {
   });
 
   it('compactor on and idle: one compact line, no table', async () => {
-    renderTab({ ...baseRouter, compactor: { mode: 'if-needed', policies: [] } });
+    renderTab({ ...baseRouter, compactor: { enabled: true, mode: 'if-needed', policies: [] } });
     expect(await screen.findByText('The compactor has not shrunk any request in this period.')).toBeInTheDocument();
     expect(document.querySelector('.empty-state')).toBeNull();
   });

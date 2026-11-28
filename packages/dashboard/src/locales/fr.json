@@ -2271,7 +2271,7 @@
       "title": "Compacteur",
       "description": "Adapte la requête à la fenêtre de contexte du modèle choisi pour chaque tentative. S'exécute après le routage, indépendamment des optimisateurs.",
       "noPermission": "Vous n'avez pas la permission de voir le compacteur.",
-      "offHint": "Les requêtes sont envoyées telles quelles. Activez-le pour compacter les requêtes qui ne tiennent pas dans la fenêtre de contexte du modèle choisi.",
+      "offHint": "Les requêtes sont envoyées telles quelles. Activez-le pour compacter les requêtes qui ne tiennent pas dans la fenêtre de contexte du modèle choisi. La configuration enregistrée est conservée.",
       "enable": "Activer le compacteur",
       "contextCheck": {
         "label": "Vérification du contexte",

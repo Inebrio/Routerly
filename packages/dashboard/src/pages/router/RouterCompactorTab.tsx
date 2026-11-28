@@ -52,7 +52,7 @@ export function RouterCompactorTab() {
   const loading = canReadModels && modelsState === 'loading';
 
   const stored = router?.compactor ?? null;
-  const [enabled, setEnabled] = useState(stored !== null);
+  const [enabled, setEnabled] = useState(stored?.enabled === true);
   const [contextCheck, setContextCheck] = useState(true);
   const [mode, setMode] = useState<CompactorMode>('if-needed');
   const [target, setTarget] = useState('80');
@@ -71,7 +71,7 @@ export function RouterCompactorTab() {
     /* v8 ignore next */
     if (!router) return;
     const c = router.compactor;
-    setEnabled(!!c);
+    setEnabled(c?.enabled === true);
     setContextCheck(c?.contextCheck ?? true);
     setMode(c?.mode ?? 'if-needed');
     setTarget(String(c?.targetPercent ?? 80));
@@ -119,15 +119,17 @@ export function RouterCompactorTab() {
     setErr('');
     if (enabled && !targetValid) { setErr(t('routers.compactor.errors.targetRange')); return; }
     if (enabled && summaryMissing) { setErr(t('routers.compactor.errors.summaryModelRequired')); return; }
+    // Off keeps the saved block: only its flag changes (ROUT-926). Unsaved edits to the body are dropped, like FeatureSwitch does.
     const compactor: CompactorConfig | null = enabled
       ? {
+          enabled: true,
           contextCheck,
           mode,
           targetPercent: targetNum,
           ...(summaryModelId ? { summaryModelId } : {}),
           policies,
         }
-      : null;
+      : stored && { ...stored, enabled: false };
     setSaving(true);
     try {
       const updated = await updateRouter(router.id, { name: router.name, models: router.models, compactor });

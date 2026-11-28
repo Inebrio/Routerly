@@ -2271,7 +2271,7 @@
       "title": "Compactor",
       "description": "Dopasowuje żądanie do okna kontekstu modelu wybranego dla każdej próby. Działa po routingu, osobno od optymalizatorów.",
       "noPermission": "Nie masz uprawnień do przeglądania kompaktora.",
-      "offHint": "Żądania są wysyłane tak, jak są. Włącz, aby kompresować żądania, które nie mieszczą się w oknie kontekstu wybranego modelu.",
+      "offHint": "Żądania są wysyłane tak, jak są. Włącz, aby kompresować żądania, które nie mieszczą się w oknie kontekstu wybranego modelu. Zapisana konfiguracja zostaje zachowana.",
       "enable": "Włącz kompaktor",
       "contextCheck": {
         "label": "Sprawdzenie kontekstu",

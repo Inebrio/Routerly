@@ -31,7 +31,7 @@ const base = { id: 'r1', name: 'Test', kind: 'router', models: [{ modelId: 'open
 const defaults = {
   ...base,
   compactor: {
-    mode: 'if-needed',
+    enabled: true, mode: 'if-needed',
     policies: [
       { id: 'clear-tool-results', enabled: true }, { id: 'condense', enabled: true },
       { id: 'truncate-oldest', enabled: false }, { id: 'llm-summary', enabled: false },
@@ -41,6 +41,7 @@ const defaults = {
 const withCompactor = {
   ...base,
   compactor: {
+    enabled: true,
     contextCheck: true,
     mode: 'if-needed',
     targetPercent: 70,
@@ -105,14 +106,28 @@ describe('RouterCompactorTab', () => {
     expect(setRouter).toHaveBeenCalled();
   });
 
-  it('turning it off saves compactor: null', async () => {
+  it('turning it off saves the block with enabled:false, body edits dropped', async () => {
     const user = userEvent.setup();
     renderTab(withCompactor);
     await user.click(await screen.findByRole('switch', { name: /Enable compactor/ }));
-    expect(screen.getByText(/Off: requests are sent as they are/)).toBeInTheDocument();
+    expect(screen.getByText(/The saved configuration is kept/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
-    expect((mockUpdate.mock.calls[0] as [string, { compactor: unknown }])[1].compactor).toBeNull();
+    expect((mockUpdate.mock.calls[0] as [string, { compactor: unknown }])[1].compactor).toEqual({ ...withCompactor.compactor, enabled: false });
+  });
+
+  it('a saved but off block opens off with its values, and switching on saves them enabled', async () => {
+    const user = userEvent.setup();
+    const offBlock = { ...base, compactor: { ...withCompactor.compactor, enabled: false, targetPercent: 55 } };
+    renderTab(offBlock);
+    expect(await screen.findByRole('switch', { name: /Enable compactor/ })).not.toBeChecked();
+    expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument();
+    await user.click(screen.getByRole('switch', { name: /Enable compactor/ }));
+    expect(screen.getByDisplayValue('55')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
+    const payload = (mockUpdate.mock.calls[0] as [string, { compactor: { enabled: boolean; targetPercent: number } }])[1];
+    expect(payload.compactor).toMatchObject({ enabled: true, targetPercent: 55 });
   });
 
   it('no router-level Enable/Turn off buttons: master is the shared Toggle, config sections grouped', async () => {
@@ -137,7 +152,7 @@ describe('RouterCompactorTab', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
     const payload = (mockUpdate.mock.calls[0] as [string, { compactor: { mode: string; targetPercent: number; contextCheck: boolean } }])[1];
-    expect(payload.compactor).toMatchObject({ mode: 'if-needed', targetPercent: 80, contextCheck: true });
+    expect(payload.compactor).toMatchObject({ enabled: true, mode: 'if-needed', targetPercent: 80, contextCheck: true });
   });
 
   it('read-only without optimizers:manage: form disabled, no Save', async () => {
@@ -208,7 +223,7 @@ describe('RouterCompactorTab', () => {
   });
 
   it('a stored list missing policies is completed with them switched off', async () => {
-    renderTab({ ...defaults, compactor: { mode: 'if-needed', policies: [{ id: 'condense', enabled: true }] } });
+    renderTab({ ...defaults, compactor: { enabled: true, mode: 'if-needed', policies: [{ id: 'condense', enabled: true }] } });
     await screen.findByTestId('compactor-policy-condense');
     for (const id of ['clear-tool-results', 'truncate-oldest', 'llm-summary']) {
       expect(screen.getByTestId(`compactor-policy-${id}`)).toBeInTheDocument();

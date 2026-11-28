@@ -2271,7 +2271,7 @@
       "title": "Compactor",
       "description": "Prispôsobí požiadavku do kontextového okna modelu zvoleného pre každý pokus. Spúšťa sa po smerovaní, samostatne od optimalizátorov.",
       "noPermission": "Nemáte povolenie prezerať kompaktačný modul.",
-      "offHint": "Požiadavky sa odosielajú tak, ako sú. Zapnite ju, aby sa požiadavky, ktoré sa nezmestia do kontextového okna zvoleného modelu, skompakovali.",
+      "offHint": "Požiadavky sa odosielajú tak, ako sú. Zapnite ju, aby sa požiadavky, ktoré sa nezmestia do kontextového okna zvoleného modelu, skompakovali. Uložená konfigurácia sa zachová.",
       "enable": "Povoliť kompakciu",
       "contextCheck": {
         "label": "Kontrola kontextu",

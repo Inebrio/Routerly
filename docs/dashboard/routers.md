@@ -401,7 +401,7 @@ Fit requests into the context window of the model chosen for each attempt. Shown
 
 **Required permission:** `optimizers:read` to view the tab; `router:write` and `optimizers:manage` to edit. Without both write permissions the form is disabled and there is no Save button.
 
-The tab has the same layout as Call configuration: title, a note, and an **Enable compactor** switch. With the switch off the router has no compactor: requests are sent as they are and only the context check runs. There is no separate Enable or Turn off button.
+The tab has the same layout as Call configuration: title, a note, and an **Enable compactor** switch. With the switch off the router runs as if it had no compactor: requests are sent as they are and only the context check runs. The saved configuration is kept, so switching on again restores it. There is no separate Enable or Turn off button.
 
 When enabled, the tab shows two blocks and a collapsed **Advanced settings** section:
 
@@ -415,7 +415,7 @@ When enabled, the tab shows two blocks and a collapsed **Advanced settings** sec
 
 There is no per-class switch: the policy list is the only control, and a policy that is on is allowed to run. The Advanced settings section opens by itself when a value in it differs from the default or is not valid.
 
-**Save** stores the compactor; switching off and saving removes it. A target outside 10 to 100, or an enabled LLM summary policy without a summary model, blocks the save with an inline message.
+**Save** stores the compactor. Switching off and saving keeps the saved settings with the switch off; removing the compactor entirely is done from the CLI (`routerly router compactor clear`) or the API (`compactor: null`). A target outside 10 to 100, or an enabled LLM summary policy without a summary model, blocks the save with an inline message.
 
 The Playground trace and the request log show the outcome under `compactor:check` and one `compactor:step` per policy.
 

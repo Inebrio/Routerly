@@ -2271,7 +2271,7 @@
       "title": "Compactador",
       "description": "Ajusta la solicitud al tamaño del contexto del modelo elegido para cada intento. Se ejecuta tras el enrutamiento, separado de los optimizadores.",
       "noPermission": "No tienes permiso para ver el compactador.",
-      "offHint": "Las solicitudes se envían tal cual. Actívalo para compactar solicitudes que no caben en la ventana de contexto del modelo elegido.",
+      "offHint": "Las solicitudes se envían tal cual. Actívalo para compactar solicitudes que no caben en la ventana de contexto del modelo elegido. La configuración guardada se conserva.",
       "enable": "Activar compactador",
       "contextCheck": {
         "label": "Verificación de contexto",

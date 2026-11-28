@@ -15308,7 +15308,7 @@ describe('Optimizers API', () => {
   })
 
   // ── Compactor (ROUT-729): same gate as optimizers (router:write + optimizers:manage) ──
-  const compactorBody = { contextCheck: true, mode: 'if-needed', targetPercent: 70, policies: [{ id: 'clear-tool-results', enabled: true, keep: 4 }] }
+  const compactorBody = { enabled: true, contextCheck: true, mode: 'if-needed', targetPercent: 70, policies: [{ id: 'clear-tool-results', enabled: true, keep: 4 }] }
   const putCompactor = (app: Awaited<ReturnType<typeof buildApp>>, compactor: unknown) => app.inject({
     method: 'PUT', url: '/api/routers/p1',
     headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
@@ -15364,7 +15364,10 @@ describe('Optimizers API', () => {
   it('PUT /api/routers/:id returns 400 for an invalid compactor body', async () => {
     authAs(adminUser)
     const app = await buildApp()
+    const { enabled: _enabled, ...withoutFlag } = compactorBody
     const bad = [
+      withoutFlag,
+      { ...compactorBody, enabled: 'yes' },
       { ...compactorBody, mode: 'sometimes' },
       { ...compactorBody, targetPercent: 5 },
       { ...compactorBody, allowedClasses: ['lossless'] },
@@ -15387,8 +15390,35 @@ describe('Optimizers API', () => {
     await app.close()
     expect(missing.statusCode).toBe(400)
     expect(unknown.statusCode).toBe(400)
-    expect((unknown.json() as { error: string }).error).toContain('ghost-model')
+    expect((unknown.json() as { message: string }).message).toContain('ghost-model')
     expect(disabled.statusCode).toBe(200)
+  })
+
+  it('PUT /api/routers/:id names compactor.enabled when the flag is missing (validation_failed)', async () => {
+    authAs(adminUser)
+    const app = await buildApp()
+    const { enabled: _enabled, ...withoutFlag } = compactorBody
+    const res = await putCompactor(app, withoutFlag)
+    await app.close()
+    expect(res.statusCode).toBe(400)
+    expect(res.json()).toMatchObject({ error: 'validation_failed', fields: [expect.objectContaining({ path: 'compactor.enabled' })] })
+  })
+
+  it('PUT /api/routers/:id saves enabled:false with its block, and skips the summary model check while off', async () => {
+    authAs(adminUser)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      if (t === 'routers') return [{ ...router, compactor: compactorBody }]
+      return []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const off = { ...compactorBody, enabled: false, policies: [{ id: 'llm-summary', enabled: true }], summaryModelId: 'ghost-model' }
+    const res = await putCompactor(app, off)
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect((res.json() as Record<string, unknown>)['compactor']).toEqual(off)
   })
 
   it('POST /api/routers persists compactor with optimizers:manage (201)', async () => {
