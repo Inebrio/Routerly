@@ -461,6 +461,7 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "โทเค็น OAuth การสมัครสมาชิก",
+        "tokenWhitespace": "โทเค็นมีช่องว่างหรือการขึ้นบรรทัดใหม่อยู่ข้างใน วางโทเค็นทั้งหมดใหม่โดยไม่มีสิ่งเหล่านั้น",
         "authFilePathLabel": "เส้นทางไฟล์ยืนยัน",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (ค่าเริ่มต้น)",
@@ -3010,6 +3011,7 @@
       },
       "test": {
         "ok": "ใช้งานได้ ({{ms}} มิลลิวินาที)",
+        "oauthRejected": "โทเค็น OAuth ของการเชื่อมต่อ {{connection}} ไม่ถูกต้องหรือหมดอายุแล้ว",
         "code": {
           "model_not_offered": "ผู้ให้บริการไม่เสนอโมเดลนี้",
           "not_chat_model": "ไม่ใช่โมเดล Chat: ใช้งานได้ผ่าน API อื่นเท่านั้น",

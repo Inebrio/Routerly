@@ -472,6 +472,13 @@ plaintext keys are stripped from the stored config. The API never returns
 | `web` | `cookiePlain` | `cookieEnc` | yes |
 | `web` | `cfClearancePlain` | `cfClearanceEnc` | no (openai-web only) |
 
+OAuth tokens (`anthropic-oauth`, and `openai-oauth`'s `oauthPlain`/`refreshPlain`) are one
+string: the ends are trimmed on save, and a token with a space or line break inside is refused
+with `400` `oauth_token_whitespace` before anything is written (`fields` names each offending input,
+for example `credentials.oauthPlain`). The stored token is never edited silently. `openai-oauth`'s
+`apiKey` is the auth file path and is only trimmed. The same check applies to `POST /api/models`
+and `PUT /api/models/:id` (`apiKey`, and a token copied with `cloneFrom`).
+
 Any other field on `credentials` (e.g. `expiresAt` for oauth providers) passes
 through untouched. For `native`/`compatible` providers (e.g. plain `apiKey`),
 `credentials` passes through entirely untouched - plaintext-at-rest is
@@ -479,7 +486,7 @@ intentional for those providers.
 
 **Response `200`:** the created connection, `credentials` omitted (see List Connections above).
 
-**Errors**: `400` invalid body / unknown `providerId` / `label_taken` (`{"error":"label_taken","message":"Label \"<name>\" is already used by another connection"}`) · `403` insufficient permissions
+**Errors**: `400` invalid body / unknown `providerId` / `label_taken` (`{"error":"label_taken","message":"Label \"<name>\" is already used by another connection"}`) / `oauth_token_whitespace` (an OAuth token with a space or line break inside) · `403` insufficient permissions
 
 ### Update Connection
 
@@ -508,7 +515,7 @@ encrypted counterpart.
 
 **Response `200`:** the updated connection, `credentials` omitted.
 
-**Errors**: `400` invalid body · `404` connection not found · `403` insufficient permissions
+**Errors**: `400` invalid body / `oauth_token_whitespace` (see Create Connection) · `404` connection not found · `403` insufficient permissions
 
 ### Sync Connection with the Catalog
 

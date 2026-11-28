@@ -572,6 +572,8 @@ export type EffectiveModel = ModelConfig & {
   connectionId: string;
   /** False when the model's connection is disabled. Read-only, set by resolveEffectiveModel, never stored nor accepted on input. */
   connectionEnabled?: boolean;
+  /** Label of the connection, set only for OAuth connections (read-only, derived): a 401 names it (ROUT-935). Never stored. */
+  connectionLabel?: string;
 };
 
 /**

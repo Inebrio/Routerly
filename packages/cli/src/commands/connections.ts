@@ -64,7 +64,7 @@ const catalogSyncLabel = (c: ProviderConnection) => (c.catalogSync ? chalk.green
 /** Attach the provider-aware credential flags shared by `add` and `edit`. */
 function addCredentialOptions(c: Command): Command {
   return c
-    .option('--api-key <key>', 'API key credential (stored plaintext; file permissions protect it)')
+    .option('--api-key <key>', 'API key credential (stored plaintext; file permissions protect it). OAuth token: paste it whole, no spaces or line breaks inside')
     .option('--cf-clearance <value>', 'Cloudflare clearance token (web providers)')
     .option('--aws-region <region>', 'AWS region (Bedrock)')
     .option('--aws-access-key-id <id>', 'AWS access key ID (Bedrock)')

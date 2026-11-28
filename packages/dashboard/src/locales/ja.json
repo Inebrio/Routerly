@@ -461,6 +461,7 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "サブスクリプションOAuthトークン",
+        "tokenWhitespace": "トークンの中に空白または改行があります。それらを除いて、トークン全体を貼り付け直してください。",
         "authFilePathLabel": "認証ファイルパス",
         "oauthTokenPlaceholder": "sk-ant-oat01-...",
         "authFilePathPlaceholder": "~/.codex/auth.json(デフォルト)",
@@ -3010,6 +3011,7 @@
       },
       "test": {
         "ok": "動作 ({{ms}} ms)",
+        "oauthRejected": "接続 {{connection}} の OAuth トークンが無効か、期限切れです",
         "code": {
           "model_not_offered": "プロバイダーで提供されていません",
           "not_chat_model": "Chatモデルではありません：別のAPI経由でのみ動作します",

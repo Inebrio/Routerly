@@ -461,6 +461,7 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "Abonnements-OAuth-token",
+        "tokenWhitespace": "Tokenen indeholder mellemrum eller linjeskift. Indsæt hele tokenet igen uden dem.",
         "authFilePathLabel": "Sti til auth-fil",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (standard)",
@@ -3010,6 +3011,7 @@
       },
       "test": {
         "ok": "Fungerer ({{ms}} ms)",
+        "oauthRejected": "OAuth-tokenet for forbindelsen {{connection}} er ugyldigt eller udløbet",
         "code": {
           "model_not_offered": "Tilbydes ikke af leverandøren",
           "not_chat_model": "Ikke en Chat-model: fungerer kun via en anden API",

@@ -461,6 +461,7 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "订阅OAuth令牌",
+        "tokenWhitespace": "令牌内部含有空格或换行。请去掉这些内容后重新粘贴完整令牌。",
         "authFilePathLabel": "认证文件路径",
         "oauthTokenPlaceholder": "sk-ant-oat01-...",
         "authFilePathPlaceholder": "~/.codex/auth.json (默认)",
@@ -3010,6 +3011,7 @@
       },
       "test": {
         "ok": "可用（{{ms}} 毫秒）",
+        "oauthRejected": "连接 {{connection}} 的 OAuth 令牌无效或已过期",
         "code": {
           "model_not_offered": "提供方未提供",
           "not_chat_model": "不是 Chat 模型：仅能通过其他 API 使用",

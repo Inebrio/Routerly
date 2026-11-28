@@ -75,6 +75,20 @@ export function upstreamErrorBody(protocol: ErrorProtocol, status: number, body:
   return protocolError(protocol, status, msg, oauthCode);
 }
 
+/**
+ * Upstream error of one model for the client. A 401 on an OAuth connection says the token is
+ * invalid or expired and names the connection (ROUT-935); everything else is the provider's own text.
+ */
+/** Text of a refused OAuth token, naming its connection (ROUT-935). Shared by the request lanes and the model test. */
+export function oauthRejectedMessage(connectionLabel: string): string {
+  return `The OAuth token of connection "${connectionLabel}" is invalid or expired. Reconnect the account or save a new token.`;
+}
+
+export function upstreamErrorBodyFor(protocol: ErrorProtocol, model: { connectionLabel?: string } | undefined, status: number, body: unknown): unknown {
+  if (status === 401 && model?.connectionLabel) return protocolError(protocol, 401, oauthRejectedMessage(model.connectionLabel));
+  return upstreamErrorBody(protocol, status, body);
+}
+
 /** "<status> <provider text>" of an upstream error, appended to the generic 503 so the client sees why every candidate failed (5xx is not passed through, ROUT-662). */
 export function upstreamErrorText(status: number, body: unknown): string {
   const e = (upstreamErrorBody('openai', status, body) as { error?: { message?: unknown } }).error;

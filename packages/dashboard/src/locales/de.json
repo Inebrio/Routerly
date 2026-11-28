@@ -461,6 +461,7 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "Subscription-OAuth-Token",
+        "tokenWhitespace": "Das Token enthält Leerzeichen oder Zeilenumbrüche. Fügen Sie das ganze Token ohne sie erneut ein.",
         "authFilePathLabel": "Pfad zur Auth-Datei",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (Standard)",
@@ -3010,6 +3011,7 @@
       },
       "test": {
         "ok": "Funktioniert ({{ms}} ms)",
+        "oauthRejected": "OAuth-Token der Verbindung {{connection}} ist ungültig oder abgelaufen",
         "code": {
           "model_not_offered": "Nicht vom Anbieter angeboten",
           "not_chat_model": "Kein Chat-Modell: funktioniert nur über eine andere API",

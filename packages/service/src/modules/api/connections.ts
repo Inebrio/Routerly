@@ -5,7 +5,7 @@ import { limitSchema, validateLimits } from '../budget/limit-schema.js';
 
 export { validateLimits };
 import type { ProviderConnection, ModelInstance, Permission, CatalogSyncSummary } from '@routerly/shared';
-import { suggestConnectionLabel, isConnectionLabelTaken, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF, providersConf } from '@routerly/shared';
+import { suggestConnectionLabel, isConnectionLabelTaken, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF, providersConf, oauthTokenHasInnerWhitespace } from '@routerly/shared';
 import { readConfig, writeConfig, updateConfig } from '../config/loader.js';
 import { validationFailedBody } from './schemas.js';
 import { syncConnectionsFromCatalog, instanceFromCatalogEntry, catalogListEntry, upstreamIdsOf } from '../catalog/sync.js';
@@ -168,6 +168,17 @@ export function buildConnectionCredentials(
 ): Record<string, unknown> {
   const supportLevel = getProviderDescriptor(provider)?.supportLevel;
   const plain: Record<string, unknown> = {};
+  if (supportLevel === 'oauth') {
+    // Ends of an OAuth token are trimmed on save (ROUT-935); inner whitespace is refused before this.
+    const trim = (value: string | undefined) => value?.trim();
+    fields = {
+      ...fields,
+      apiKey: trim(fields.apiKey),
+      authFilePath: trim(fields.authFilePath),
+      oauthPlain: trim(fields.oauthPlain),
+      refreshPlain: trim(fields.refreshPlain),
+    };
+  }
   if (supportLevel === 'web') {
     if (fields.apiKey) plain.cookiePlain = fields.apiKey;
     if (fields.cfClearance) plain.cfClearancePlain = fields.cfClearance;
@@ -189,6 +200,27 @@ export function buildConnectionCredentials(
     if (typeof value === 'string' && value !== '') plain[key] = value;
   }
   return encryptConnectionCredentials(provider, plain);
+}
+
+export const OAUTH_TOKEN_WHITESPACE_MESSAGE = 'The OAuth token contains spaces or line breaks inside. Paste the whole token again, without them.';
+
+/** Error body for an OAuth token input with whitespace inside (ROUT-935), or null when every input is clean.
+ *  Run before anything is written. `pathOf` names each input in `fields` (e.g. `credentials.oauthPlain`).
+ *  openai-oauth's apiKey is the Codex auth file path, not a token, so it is not checked. */
+export function oauthTokenWhitespaceBody(
+  providerId: string,
+  values: { apiKey?: string | undefined; oauthPlain?: string | undefined; refreshPlain?: string | undefined },
+  pathOf: (key: string) => string,
+  message = OAUTH_TOKEN_WHITESPACE_MESSAGE,
+): { error: 'oauth_token_whitespace'; message: string; fields: { path: string; message: string }[] } | null {
+  if (getProviderDescriptor(providerId)?.supportLevel !== 'oauth') return null;
+  const keys = providerId === 'openai-oauth' ? ['oauthPlain', 'refreshPlain'] : ['apiKey', 'oauthPlain', 'refreshPlain'];
+  const bad = keys.filter(key => {
+    const value = values[key as keyof typeof values];
+    return typeof value === 'string' && oauthTokenHasInnerWhitespace(value);
+  });
+  if (bad.length === 0) return null;
+  return { error: 'oauth_token_whitespace', message, fields: bad.map(key => ({ path: pathOf(key), message })) };
 }
 
 // ── Zod schemas ────────────────────────────────────────────────────────────────
@@ -343,6 +375,8 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     );
     if ('error' in resolved) return reply.status(400).send({ error: 'label_taken', message: resolved.error });
 
+    const badToken = oauthTokenWhitespaceBody(parsed.data.providerId, parsed.data.credentials ?? {}, key => `credentials.${key}`);
+    if (badToken) return reply.status(400).send(badToken);
     const credentials = buildConnectionCredentials(parsed.data.providerId, parsed.data.credentials ?? {});
     // An anthropic-oauth connection without its token can never work: reject it at creation.
     // (openai-oauth is exempt: blank means the default ~/.codex/auth.json.)
@@ -378,6 +412,11 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     if (index === -1) return reply.status(404).send({ error: 'Not found' });
 
     const effectiveProviderId = parsed.data.providerId ?? connections[index]!.providerId;
+
+    const badToken = parsed.data.credentials
+      ? oauthTokenWhitespaceBody(effectiveProviderId, parsed.data.credentials, key => `credentials.${key}`)
+      : null;
+    if (badToken) return reply.status(400).send(badToken);
 
     const patchData = { ...parsed.data } as Partial<ProviderConnection>;
     if (parsed.data.label !== undefined) {

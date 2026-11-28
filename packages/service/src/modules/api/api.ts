@@ -55,7 +55,7 @@ import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
 import { ALL_MODULES } from '../index.js';
 import { API_ROUTES } from '../../core/tokens.js';
-import { connectionsRoutes, buildConnectionCredentials, validateLimits } from './connections.js';
+import { connectionsRoutes, buildConnectionCredentials, validateLimits, oauthTokenWhitespaceBody } from './connections.js';
 import { limitSchema } from '../budget/limit-schema.js';
 import { profilesRoutes } from './profiles.js';
 import { experimentsRoutes } from './experiments.js';
@@ -1216,6 +1216,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         apiKey = apiKey || cloneSource?.apiKey;
         cfClearance = cfClearance || cloneSource?.cfClearance;
       }
+      // A copied token with spaces would make a second broken connection: refuse it as well (ROUT-935).
+      const cloned = !req.body.apiKey;
+      const badToken = oauthTokenWhitespaceBody(req.body.provider, { apiKey }, () => 'apiKey',
+        cloned ? 'The token stored on the source model contains spaces or line breaks. Enter a new token.' : undefined);
+      if (badToken) return reply.status(400).send(badToken);
       connectionId = `conn-for-${req.body.id}`;
       const connection: ProviderConnection = {
         id: connectionId,
@@ -1364,6 +1369,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!provider) {
       return reply.status(400).send({ error: 'provider is required' });
     }
+    const badToken = oauthTokenWhitespaceBody(provider, { apiKey: req.body.apiKey }, () => 'apiKey');
+    if (badToken) return reply.status(400).send(badToken);
 
     let connectionId: string;
     if (req.body.connectionId) {

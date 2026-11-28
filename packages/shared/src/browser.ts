@@ -221,3 +221,4 @@ export { WINDOW_PACING_KINDS, WINDOW_PACING_DEFAULTS, WINDOW_PACING_RANGES, wind
 export type { WindowPacingIssue, WindowPacingIssueCode } from './types/window-pacing.js';
 
 export { formatBudgetUsd } from './money.js';
+export { oauthTokenHasInnerWhitespace } from './oauth-token.js';

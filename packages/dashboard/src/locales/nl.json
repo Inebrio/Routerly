@@ -461,6 +461,7 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "Abonnement OAuth-token",
+        "tokenWhitespace": "Het token bevat spaties of regeleinden. Plak het volledige token opnieuw, zonder die.",
         "authFilePathLabel": "Auth-bestandspad",
         "oauthTokenPlaceholder": "sk-ant-oat01-...",
         "authFilePathPlaceholder": "~/.codex/auth.json (standaard)",
@@ -3010,6 +3011,7 @@
       },
       "test": {
         "ok": "Werkt ({{ms}} ms)",
+        "oauthRejected": "OAuth-token van verbinding {{connection}} is ongeldig of verlopen",
         "code": {
           "model_not_offered": "Niet aangeboden door de provider",
           "not_chat_model": "Geen Chat-model: het werkt alleen via een andere API",
