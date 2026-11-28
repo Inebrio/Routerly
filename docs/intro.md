@@ -14,7 +14,7 @@ Routerly is the self-hosted decision and control layer for your LLM providers. I
 
 ---
 
-## Key Features
+## Key features
 
 | Feature | Description |
 |---------|-------------|
@@ -36,7 +36,7 @@ Routerly is the self-hosted decision and control layer for your LLM providers. I
 
 ---
 
-## How It Works
+## How it works
 
 Point your app — or any AI tool like Cursor, Open WebUI, OpenClaw, or LangChain — at `localhost:3000` instead of the provider's URL. From that moment, Routerly takes over: it picks the best available model for each request, enforces your budget, tracks every token spent, and automatically reroutes if a provider fails.
 
@@ -60,7 +60,7 @@ LangChain   completions   Track cost     ◀──  ...
 
 ---
 
-## Use Cases
+## Use cases
 
 | Scenario | How Routerly helps |
 |----------|--------------------|
@@ -73,7 +73,7 @@ LangChain   completions   Track cost     ◀──  ...
 
 ---
 
-## Quick Start
+## Quick start
 
 **macOS / Linux:**
 
@@ -94,8 +94,8 @@ Then create the admin account at `http://localhost:3000/dashboard`, log in from 
 ```bash
 routerly auth login --url http://localhost:3000 --email you@example.com
 routerly model add --id gpt-5-mini --provider openai --api-key sk-YOUR_KEY
-routerly router create --name "My App"
-routerly router model add "My App" gpt-5-mini
+routerly router create --name "My app"
+routerly router model add "My app" gpt-5-mini
 ```
 
 Open `http://localhost:3000/dashboard` to manage everything from the web UI.
@@ -130,7 +130,7 @@ These gateways overlap with Routerly and are not mutually exclusive: anything th
 
 ![Routerly dashboard overview showing cost cards, chart, and per-model breakdown](./assets/screenshot-overview.png)
 
-## Next Steps
+## Next steps
 
 - [Install Routerly](./getting-started/installation.md)
 - [Run through the Quick Start](./getting-started/quick-start.md)

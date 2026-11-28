@@ -9,7 +9,7 @@ The Setup screen appears the first time you open the Routerly dashboard at `http
 
 ---
 
-## First-Time Setup
+## First-time setup
 
 1. Open `http://localhost:3000/dashboard` in your browser.
 2. You will be redirected to the **Setup** page automatically if no admin account exists yet.
@@ -57,13 +57,13 @@ Once an admin account exists, this endpoint returns `403 Forbidden`.
 
 ---
 
-## Subsequent Admin Accounts
+## Subsequent admin accounts
 
 After setup is complete, additional admin users can be created from **Users** in the dashboard sidebar. Only users with the `user:write` permission can create new users.
 
 ---
 
-## Resetting the Admin Password
+## Resetting the admin password
 
 If you lose access to the admin account, stop the service and delete `~/.routerly/config/users.json`. On the next start, the setup page will be available again.
 

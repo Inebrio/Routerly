@@ -27,7 +27,7 @@ behaviour and parameters.
 
 ---
 
-## Profiles List
+## Profiles list
 
 The page opens on three tabs, one per kind: **Routing**, **Optimizer**,
 **Security**. Each tab shows how many profiles it holds and lists only those,
@@ -68,17 +68,17 @@ hidden.
 
 ---
 
-## Creating a Profile
+## Creating a profile
 
 Each tab has its own create button, named after the kind it creates: **New
-Routing Profile**, **New Optimizer Profile**, **New Security Profile**. It
+Routing profile**, **New optimizer profile**, **New security profile**. It
 opens `/dashboard/routers/profiles/new?kind=<kind>`, one form per kind, headed the
 same way. There is no kind to pick on the form: the three kinds share no
 field beyond the label.
 
 1. Enter a **Label**
 2. Fill in the configuration (see the per-kind editors below)
-3. Click **Create Profile**
+3. Click **Create profile**
 
 To create a profile of another kind, go back and use that tab's button: the
 stored configuration shape depends on the kind, so an existing profile never
@@ -88,15 +88,15 @@ changes kind.
 
 The **Clone** button on a list row opens the same form pre-filled with that
 profile's configuration and a `<label> copy` label, on the source profile's
-kind. Nothing is written until **Create Profile** is clicked, so a clone can
+kind. Nothing is written until **Create profile** is clicked, so a clone can
 be adjusted before it exists.
 
 ---
 
-## Editing a Profile
+## Editing a profile
 
 Click **Edit** on a custom profile row to open `/dashboard/routers/profiles/<id>`.
-**Save Profile** persists the change and bumps `version` by 1; **Cancel**
+**Save profile** persists the change and bumps `version` by 1; **Cancel**
 returns to the list without writing.
 
 Built-in profiles open in the same page read-only: the fields are visible but
@@ -150,20 +150,20 @@ click.
 
 ### Security configuration
 
-- **Content Guardrails**: `regex`, `semantic`, `topic` and `moderation` rules,
+- **Content guardrails**: `regex`, `semantic`, `topic` and `moderation` rules,
   each with a target (`request`, `response` or `both`) and per-target actions.
   Semantic, topic and moderation rules need a judge model (an embedding model
   for `semantic`), picked from the models that receive traffic; a saved one that
   receives none stays, with a warning
   ([which models the selectors offer](./routers.md#which-models-the-selectors-offer))
-- **PII Policies**: which entities to redact and on which target
+- **PII policies**: which entities to redact and on which target
 
 Both editors are the same ones the router Security tab uses, so a profile and
 an inline router configuration are always edited identically.
 
 ---
 
-## Deleting a Profile
+## Deleting a profile
 
 Click **Delete** (trash icon) on a custom profile row. A confirmation dialog
 warns the action cannot be undone.

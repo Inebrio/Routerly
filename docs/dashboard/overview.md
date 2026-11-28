@@ -11,7 +11,7 @@ The Overview page is the dashboard home screen. It shows a snapshot of activity 
 
 ---
 
-## Period Selector
+## Period selector
 
 A date range picker at the top of the page selects the reporting window: the
 same one the [Usage](usage.md) page carries, with the same presets (today,
@@ -26,19 +26,19 @@ bucketed by hour, anything longer by day.
 
 ## When there is no data
 
-With no request in the period the Overview does not draw cards at zero, empty charts or empty tables. If Routerly never handled a request, one state explains what the page will show and the first step that is missing: **Add a provider**, **Add models**, **Create a router**, or **Send a test request** (Playground). The Connect shortcut stays above it, and the Models and Routers cards stay (they count configuration, not traffic). A step the user has no permission for has no button. If the chosen period is empty but there were requests before, the page names the date of the latest one and offers **Show all time** and **Open Usage**. The Errors card is red only when there are errors.
+With no request in the period the Overview does not draw cards at zero, empty charts or empty tables. If Routerly never handled a request, one state explains what the page will show and the first step that is missing: **Add a provider**, **Add models**, **Create a router**, or **Send a test request** (Playground). The Connect shortcut stays above it, and the Models and Routers cards stay (they count configuration, not traffic). A step the user has no permission for has no button. If the chosen period is empty but there were requests before, the page names the date of the latest one and offers **Show all time** and **Open usage**. The Errors card is red only when there are errors.
 
 ---
 
-## Summary Cards
+## Summary cards
 
 The top row shows aggregate numbers for the selected period:
 
 | Card | Description | Links to |
 |------|-------------|----------|
-| **Total Cost** | Sum of all LLM costs in USD, with what routing saved against sending the same traffic to one model every time as a second line | [Usage](usage.md) |
-| **Total Calls** | Number of API requests, with a routing vs. completion breakdown in the sub-text | [Usage](usage.md) |
-| **Success Rate** | Percentage of requests that returned a successful response | [Usage](usage.md) |
+| **Total cost** | Sum of all LLM costs in USD, with what routing saved against sending the same traffic to one model every time as a second line | [Usage](usage.md) |
+| **Total calls** | Number of API requests, with a routing vs. completion breakdown in the sub-text | [Usage](usage.md) |
+| **Success rate** | Percentage of requests that returned a successful response | [Usage](usage.md) |
 | **Errors** | Number of failed requests (provider errors, budget exceeded, and so on) | [Usage](usage.md) |
 | **Models** | Number of registered models | [Models](models.md) |
 | **Routers** | Number of routers | [Routers](routers.md) |
@@ -47,11 +47,11 @@ The top row shows aggregate numbers for the selected period:
 
 Every card except the two saving ones is a link to the section that explains its number, so a figure that looks wrong is one click from the records behind it. The saving cards are explained by the card below them.
 
-A saving is shown only when it is positive. Money saved rides on Total Cost, the number it changes, and disappears when routing came out level or more expensive; the same holds for the Time saved and Tokens saved cards. A window too small to compare produces no saving line at all rather than a zero or a red number.
+A saving is shown only when it is positive. Money saved rides on Total cost, the number it changes, and disappears when routing came out level or more expensive; the same holds for the Time saved and Tokens saved cards. A window too small to compare produces no saving line at all rather than a zero or a red number.
 
 ---
 
-## Token Strip
+## Token strip
 
 Below the summary cards, a strip shows aggregate token counts for the period:
 
@@ -63,7 +63,7 @@ Below the summary cards, a strip shows aggregate token counts for the period:
 
 ---
 
-## What Routing Saved
+## What routing saved
 
 A single card compares the traffic that actually happened with the same traffic sent to one model at a time. The header says how many client calls were compared, over how many baseline models, and links to [Models](models.md).
 
@@ -82,7 +82,7 @@ The saving figures in the top row read this comparison. Each one is anchored on 
 
 | Figure | Description |
 |--------|-------------|
-| **Total Cost, second line** | What routing saved against always using the anchor model |
+| **Total cost, second line** | What routing saved against always using the anchor model |
 | **Time saved** | The same comparison in wall time over the whole period, from each model's own throughput in it. Models that never answered in the period carry no estimate, so this card falls back to the costliest one that did |
 | **Tokens saved** | Two different figures, kept apart: what the [optimizers](../concepts/optimizers.md) really removed, which is measured, and what a different tokenizer would have counted, which is an estimate |
 
@@ -108,13 +108,13 @@ The cost figures are exact arithmetic on the observed token counts, but a differ
 
 ---
 
-## Cost by Model Chart
+## Cost by model chart
 
 A horizontal bar chart ranks the top eight models by cost for the period. Models with no cost in the period are left out. Hovering a bar shows the full model ID and its cost.
 
 ---
 
-## Calls by Model Table
+## Calls by model table
 
 A table below the chart breaks down activity per model for the selected period:
 
@@ -129,9 +129,9 @@ Rows are sorted by call count descending.
 
 ---
 
-## Navigating to Details
+## Navigating to details
 
 - Click any summary card to open the section that explains it: [Usage](usage.md), [Models](models.md) or [Routers](routers.md).
-- The paid-model count in **What Routing Saved** links to [Models](models.md), where prices and targets are configured.
+- The paid-model count in **What routing saved** links to [Models](models.md), where prices and targets are configured.
 - Use the **Usage** item in the sidebar for the full analytics page with filtering and drill-down by router, model, or date range.
 - Click a router name in the sidebar to go directly to that router's configuration.

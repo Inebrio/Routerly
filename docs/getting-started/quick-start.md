@@ -3,7 +3,7 @@ title: Quick Start
 sidebar_position: 2
 ---
 
-# Quick Start
+# Quick start
 
 From zero to your first routed AI response in under 5 minutes.
 
@@ -39,7 +39,7 @@ If it is not running, start it with `systemctl --user start routerly` (Linux) or
 
 ---
 
-## Step 2: Create Your Admin Account
+## Step 2: Create your admin account
 
 Open the dashboard:
 
@@ -51,7 +51,7 @@ On first launch you will see the **Setup** screen. Enter an email address and pa
 
 ---
 
-## Step 3: Register a Model
+## Step 3: Register a model
 
 ![Models page — the cross-provider view; add a model from its provider page](../assets/screenshot-models.png)
 
@@ -72,17 +72,17 @@ routerly model add --id ollama/qwen3:4b --provider ollama
 
 Built-in pricing presets are available for well-known model IDs. If a preset is found, you do not need to specify `--input-price` / `--output-price`.
 
-**Via Dashboard** → **Models** → **+ New Model**: fill in the Model ID, Provider, and API Key. Pricing fields are pre-filled automatically for known models.
+**Via Dashboard** → **Models** → **+ New Model**: fill in the Model ID, Provider, and API key. Pricing fields are pre-filled automatically for known models.
 
 ---
 
-## Step 4: Create a Router
+## Step 4: Create a router
 
 A **router** is an isolated workspace. It gets its own Bearer token and its own routing configuration.
 
 ```bash
-routerly router create --name "My App"
-routerly router model add "My App" gpt-5-mini
+routerly router create --name "My app"
+routerly router model add "My app" gpt-5-mini
 ```
 
 `router create` makes an empty router; target models are attached one at a time with `router model add`, which is also where you set the priority and the routing guidance for that model.
@@ -95,7 +95,7 @@ The router token is shown **only once** after creation. Store it securely. You c
 
 ---
 
-## Step 5: Make Your First API Call
+## Step 5: Make your first API call
 
 Point any OpenAI-compatible SDK at Routerly and use your router token as the API key.
 
@@ -144,7 +144,7 @@ curl http://localhost:3000/v1/chat/completions \
 
 ---
 
-## Step 6: Check Usage
+## Step 6: Check usage
 
 ![Usage page showing total cost, call counts, per-model breakdown, and request log](../assets/screenshot-usage.png)
 
@@ -157,7 +157,7 @@ routerly report calls --limit 10   # last 10 request records
 
 ---
 
-## Next Steps
+## Next steps
 
 - Add more models → [Concepts: Models](../concepts/models.md)
 - Configure routing policies → [Concepts: Routing](../concepts/routing.md)

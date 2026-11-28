@@ -9,11 +9,11 @@ A **provider** is an LLM platform that Routerly knows how to communicate with. E
 
 ---
 
-## Provider Catalog
+## Provider catalog
 
 Routerly fetches its provider and model catalog dynamically at runtime from one or more remote repositories instead of relying on hardcoded definitions. This enables rapid updates to supported models and providers without service restarts.
 
-### Default Catalog Source
+### Default catalog source
 
 By default, Routerly fetches the catalog from the official Inebrio repository:
 
@@ -21,7 +21,7 @@ By default, Routerly fetches the catalog from the official Inebrio repository:
 https://raw.githubusercontent.com/Inebrio/Routerly-Providers/main/
 ```
 
-### How Resolution Works
+### How resolution works
 
 When fetching the catalog, Routerly applies the following resolution order:
 
@@ -90,7 +90,7 @@ Exit code: `0` ok, `1` a verified model stopped answering, `3` a key problem or 
 
 The daily run that publishes the default catalog applies this check before it publishes: it publishes with exit code 0, 1 or 3 and stops with 2.
 
-### Caching and Refresh
+### Caching and refresh
 
 The catalog is cached in memory for 6 hours after the first fetch. If any enabled repository fails to load, the cache lasts only 1 minute, so the next request retries; data already loaded for that repository keeps being served meanwhile. Each fetch times out after 10 seconds. All repositories are fetched together in a single batch. To force an immediate refresh, use the command below; if GitHub is unreachable at that moment, the previously loaded data keeps being served and the error shows in the repository status.
 
@@ -98,9 +98,9 @@ The catalog is cached in memory for 6 hours after the first fetch. If any enable
 routerly catalog refresh
 ```
 
-Or via the dashboard: **Settings > Provider Catalog > Refresh Cache** button.
+Or via the dashboard: **Settings > Provider catalog > Refresh Cache** button.
 
-### Multiple Repositories
+### Multiple repositories
 
 You can add multiple custom repositories alongside the default one. When two repositories define the same provider, the one higher in the list (row 1) wins; the default repository is only used when no repository is configured.
 
@@ -110,19 +110,19 @@ Add a custom repo:
 routerly catalog repos add https://your-org.com/catalog/
 ```
 
-See [CLI: routerly catalog](../cli/commands.md#routerly-catalog) for full repository management commands, or use the dashboard **Settings > Provider Catalog** tab.
+See [CLI: routerly catalog](../cli/commands.md#routerly-catalog) for full repository management commands, or use the dashboard **Settings > Provider catalog** tab.
 
-### Per-Repository Status
+### Per-repository status
 
 Each configured repository tracks:
 - **Resolved File** — the filename of the catalog last successfully fetched (e.g. `providers.20260630120000.json`)
 - **Updated At** — timestamp from the catalog registry (when the snapshot was created)
-- **Last Checked** — when Routerly last attempted to fetch from this repo
+- **Last checked** — when Routerly last attempted to fetch from this repo
 - **Status** — Active (green), Disabled (muted), or Error (red with details)
 
-### Catalog-Tracked Model Fields
+### Catalog-tracked model fields
 
-When you add a model from the catalog, Routerly tracks which fields (input price, output price, context window, capabilities, etc.) came from the catalog. Catalog-tracked fields automatically sync with the provider's catalog every 6 hours — or immediately when you manually refresh the catalog via **Settings > Provider Catalog > Refresh Cache** or `routerly catalog refresh`.
+When you add a model from the catalog, Routerly tracks which fields (input price, output price, context window, capabilities, etc.) came from the catalog. Catalog-tracked fields automatically sync with the provider's catalog every 6 hours — or immediately when you manually refresh the catalog via **Settings > Provider catalog > Refresh Cache** or `routerly catalog refresh`.
 
 **Auto-sync fields:**
 - Input price per 1M tokens
@@ -139,11 +139,11 @@ Models not found in any catalog (local Ollama instances, custom endpoints) do no
 
 ---
 
-## Privacy Metadata
+## Privacy metadata
 
 A connection can declare whether its plan retains prompts, trains on them and where it processes them, so routers can require it. Routerly assumes nothing from the provider name, aggregators included. See [Concepts: Privacy](./privacy.md).
 
-## Supported Providers
+## Supported providers
 
 | Provider | ID | Authentication | Notes |
 |----------|----|----------------|-------|
@@ -277,6 +277,6 @@ routerly model add \
 
 ---
 
-## Adding a Provider Model
+## Adding a provider model
 
 All models must be registered in Routerly before they can be used. See [Concepts: Models](./models.md) for registration details.

@@ -3,7 +3,7 @@ title: Preparing a Demo Instance
 sidebar_position: 7
 ---
 
-# Preparing a Demo Instance
+# Preparing a demo instance
 
 Checklist to get a Routerly instance ready to present: real models, ready-made routers, a read-only user and some traffic in Usage. Everything below uses the management API; the same can be done from the dashboard or the CLI.
 

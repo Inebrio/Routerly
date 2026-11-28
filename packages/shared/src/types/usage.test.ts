@@ -35,7 +35,7 @@ describe('requestTypeFromPath', () => {
 describe('requestTypeLabel', () => {
   it('labels every request type, keeping "completion" distinct from the callType label', () => {
     expect(REQUEST_TYPES.map(requestTypeLabel)).toEqual([
-      'Chat', 'Text Completion', 'Embedding', 'Rerank', 'Image', 'Audio',
+      'Chat', 'Text completion', 'Embedding', 'Rerank', 'Image', 'Audio',
     ]);
   });
 });

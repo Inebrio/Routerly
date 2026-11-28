@@ -9,7 +9,7 @@ The Playground lets you send chat requests directly from the browser without wri
 
 ---
 
-## Getting Started
+## Getting started
 
 ![Playground empty state showing the Token field, chat area, and Debug panel](../assets/screenshot-playground.png)
 
@@ -21,7 +21,7 @@ The Playground lets you send chat requests directly from the browser without wri
 
 ## Interface
 
-### Message History
+### Message history
 
 Messages are displayed in a conversational thread. Each message shows:
 - The role (`user` / `assistant`)
@@ -34,12 +34,12 @@ The conversation history is maintained for the duration of the browser session a
 
 Use the **Single** / **Compare** toggle (top right) to switch between a single-model chat and a side-by-side comparison view.
 
-### Model Selector
+### Model selector
 
 Offers the chat targets of the token's router that receive traffic. With no choice, the request names
 the first of them. When none receives traffic the page says so and **Send** is disabled.
 
-### Model Display
+### Model display
 
 The model actually used is shown above each assistant response. If routing assigned a different model than expected, this is where you'll see it.
 
@@ -49,13 +49,13 @@ Responses stream in real time when the selected router's routing configuration s
 
 **Streaming disabled notice:** When the router has one or more guardrail rules that judge responses (Response flag enabled), streaming is automatically disabled because the entire response must be buffered before the block decision is made. You will see a banner at the top of the chat area explaining this, and the stream toggle will be disabled.
 
-### Image Attachments
+### Image attachments
 
-Click the **Attach Image** button (or paste an image) to include image content in your message. This requires the routed model to have the `vision` capability.
+Click the **Attach image** button (or paste an image) to include image content in your message. This requires the routed model to have the `vision` capability.
 
 ---
 
-## Guardrail Block Indicator
+## Guardrail block indicator
 
 When a judged guardrail rule (topic/moderation with Request or Response flag) triggers, the block message is displayed as a normal assistant message in the chat (not a red box). The message shown is the judge model's own explanation, in the same language as the user's latest message. If the judge fails or returns no explanation, a built-in default is used.
 
@@ -129,7 +129,7 @@ Playground against that router.
 
 ---
 
-## Clearing the Conversation
+## Clearing the conversation
 
 Click **Clear** to reset the message history. The system prompt (if any) is preserved.
 

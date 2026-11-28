@@ -1,9 +1,9 @@
 ---
-title: MCP Server
+title: MCP server
 sidebar_position: 9
 ---
 
-# MCP Server
+# MCP server
 
 Routerly's `mcp` module exposes the gateway's own management API as tools to
 [Model Context Protocol](https://modelcontextprotocol.io/) clients: Claude
@@ -17,7 +17,7 @@ This is a distinct surface from the LLM Proxy (`/v1/*`, `/anthropic/*`):
 and writes Routerly's own configuration and usage data.
 
 To wire a specific client to it, see
-[Guides: Connect an MCP Client](../guides/mcp-clients.md).
+[Guides: Connect an MCP client](../guides/mcp-clients.md).
 
 ---
 
@@ -66,7 +66,7 @@ token, then spawns the Routerly service binary with `ROUTERLY_MCP_STDIO=1`
 and `ROUTERLY_MCP_TOKEN=<token>` set, which starts only the stdio server on
 that token owner's identity. See
 [CLI: `routerly mcp`](../cli/commands.md#routerly-mcp) and
-[Reference: Environment Variables](../reference/environment-variables.md#mcp-server-variables).
+[Reference: Environment variables](../reference/environment-variables.md#mcp-server-variables).
 
 Both transports run the exact same tool registry and the exact same
 permission checks, so a tool call behaves identically whichever transport it
@@ -147,9 +147,9 @@ Every write tool call is recorded in the audit log as `mcp:<tool>` (user of the 
 
 ## Related
 
-- [Concepts: MCP Gateway](./mcp-gateway.md): reach other MCP servers' tools through this same endpoint, with permissions, limits and log
-- [Guides: Connect an MCP Client](../guides/mcp-clients.md): verified setup for Claude Code, Claude Desktop, Codex, OpenCode, OpenClaw, Cursor, Cline, and Zed
+- [Concepts: MCP gateway](./mcp-gateway.md): reach other MCP servers' tools through this same endpoint, with permissions, limits and log
+- [Guides: Connect an MCP client](../guides/mcp-clients.md): verified setup for Claude Code, Claude Desktop, Codex, OpenCode, OpenClaw, Cursor, Cline, and Zed
 - [Dashboard: Profile: Access tokens tab](../dashboard/profile.md#tokens-tab): create, list, and revoke your tokens
 - [CLI: `routerly mcp`](../cli/commands.md#routerly-mcp): `tools`, `test`, `serve`, `token`
-- [Service: MCP Server](../service/endpoints.md#mcp-server): the `/mcp` HTTP endpoint reference
+- [Service: MCP server](../service/endpoints.md#mcp-server): the `/mcp` HTTP endpoint reference
 - [API: Management: Personal MCP Surface](../api/management.md#personal-mcp-surface): `/api/me/mcp-tools` and `/api/me/mcp-tokens`

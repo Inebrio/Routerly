@@ -3,7 +3,7 @@ title: Commands
 sidebar_position: 2
 ---
 
-# CLI Commands
+# CLI commands
 
 Complete reference for all `routerly` CLI commands.
 
@@ -1387,7 +1387,7 @@ routerly router pii list my-api --json
 Output example:
 
 ```
-PII Policies - my-api
+PII policies - my-api
   #   Enabled   Target     Entities
   0   yes       both       EMAIL, PHONE, CREDIT_CARD, SSN, IBAN
   1   yes       request    EMAIL, PHONE
@@ -1775,11 +1775,11 @@ routerly resilience status [options]
 - **Level** - `provider` / `connection` / `model`
 - **ID** - the provider, connection, or model ID this entry tracks
 - **State** - `closed` (green, healthy) / `open` (red, tripped) / `half-open` (yellow, probing recovery)
-- **Last Fault** - most recent failure category (e.g. `rate-limit`, `timeout`, `server`), or `-`
+- **Last fault** - most recent failure category (e.g. `rate-limit`, `timeout`, `server`), or `-`
 - **Failures** - failure count contributing to the current state
-- **Opened At** - when the breaker left `closed`, or `-`
-- **Cooldown Until** - connection cooldown / rate-limit expiry, or `-`
-- **Lockout Until** - model-instance lockout expiry, or `-`
+- **Opened at** - when the breaker left `closed`, or `-`
+- **Cooldown until** - connection cooldown / rate-limit expiry, or `-`
+- **Lockout until** - model-instance lockout expiry, or `-`
 
 If no entries have been recorded yet, prints `No resilience entries recorded yet.` instead of an empty table.
 
@@ -2135,17 +2135,17 @@ routerly optimizers list
 ┌───────────────┬────────────────────────────────┬─────────────┬───────────┬──────────────────────────────┐
 │ ID            │ Name                           │ Klass       │ Installed │ Threshold                    │
 ├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ session-dedup │ Session Dedup                  │ lossless    │ yes       │ -                            │
+│ session-dedup │ Session dedup                  │ lossless    │ yes       │ -                            │
 ├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ ccr           │ Conversation Context Reduction │ recoverable │ yes       │ 1-50 turns, default 3        │
+│ ccr           │ Conversation context reduction │ recoverable │ yes       │ 1-50 turns, default 3        │
 ├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ rtk           │ Redundant Token Killer         │ recoverable │ yes       │ -                            │
+│ rtk           │ Redundant token killer         │ recoverable │ yes       │ -                            │
 ├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ headroom      │ Context Headroom               │ lossless    │ yes       │ 0-32768 tokens, default 1024 │
+│ headroom      │ Context headroom               │ lossless    │ yes       │ 0-32768 tokens, default 1024 │
 ├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ json-table    │ JSON Table                     │ recoverable │ yes       │ 2-500 rows, default 5        │
+│ json-table    │ JSON table                     │ recoverable │ yes       │ 2-500 rows, default 5        │
 ├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ relevance     │ Relevance Filter               │ lossy       │ yes       │ 0-1 ratio, default 0.1       │
+│ relevance     │ Relevance filter               │ lossy       │ yes       │ 0-1 ratio, default 0.1       │
 ├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
 │ caveman       │ Caveman                        │ lossy       │ yes       │ -                            │
 ├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
@@ -2166,14 +2166,14 @@ routerly optimizers list --json
     "id": "session-dedup",
     "klass": "lossless",
     "installed": true,
-    "label": "Session Dedup",
+    "label": "Session dedup",
     "description": "Drops exact-duplicate repeated messages within a conversation, keeping the first and last of any run."
   },
   {
     "id": "ccr",
     "klass": "recoverable",
     "installed": true,
-    "label": "Conversation Context Reduction",
+    "label": "Conversation context reduction",
     "description": "Keeps the system prefix and the most recent turns; older turns are condensed into a single compact block.",
     "threshold": {
       "label": "Recent turns to keep",
@@ -2335,15 +2335,15 @@ routerly optimizers config Test --order session-dedup,caveman,rtk,relevance,ccr
 ┌───┬───────────────┬────────────────────────────────┬─────────┬─────────────┬────────────┐
 │ # │ ID            │ Name                           │ Enabled │ Threshold   │ Checkpoint │
 ├───┼───────────────┼────────────────────────────────┼─────────┼─────────────┼────────────┤
-│ 1 │ session-dedup │ Session Dedup                  │ yes     │ -           │ -          │
+│ 1 │ session-dedup │ Session dedup                  │ yes     │ -           │ -          │
 ├───┼───────────────┼────────────────────────────────┼─────────┼─────────────┼────────────┤
 │ 2 │ caveman       │ Caveman                        │ yes     │ -           │ -          │
 ├───┼───────────────┼────────────────────────────────┼─────────┼─────────────┼────────────┤
-│ 3 │ rtk           │ Redundant Token Killer         │ yes     │ -           │ -          │
+│ 3 │ rtk           │ Redundant token killer         │ yes     │ -           │ -          │
 ├───┼───────────────┼────────────────────────────────┼─────────┼─────────────┼────────────┤
-│ 4 │ relevance     │ Relevance Filter               │ yes     │ 0.3         │ -          │
+│ 4 │ relevance     │ Relevance filter               │ yes     │ 0.3         │ -          │
 ├───┼───────────────┼────────────────────────────────┼─────────┼─────────────┼────────────┤
-│ 5 │ ccr           │ Conversation Context Reduction │ no      │ 3 (default) │ -          │
+│ 5 │ ccr           │ Conversation context reduction │ no      │ 3 (default) │ -          │
 └───┴───────────────┴────────────────────────────────┴─────────┴─────────────┴────────────┘
 ```
 
@@ -2429,15 +2429,15 @@ Saved:         14
 ┌───────────────┬────────────────────────────────┬────────┬───────┬───────┬───────────────────────────────────────────────────────────┐
 │ ID            │ Name                           │ Before │ After │ Saved │ Note                                                      │
 ├───────────────┼────────────────────────────────┼────────┼───────┼───────┼───────────────────────────────────────────────────────────┤
-│ ccr           │ Conversation Context Reduction │ 46     │ 46    │ 0     │ Conversation has 2 turns; condensing starts above 3.      │
+│ ccr           │ Conversation context reduction │ 46     │ 46    │ 0     │ Conversation has 2 turns; condensing starts above 3.      │
 ├───────────────┼────────────────────────────────┼────────┼───────┼───────┼───────────────────────────────────────────────────────────┤
-│ session-dedup │ Session Dedup                  │ 46     │ 46    │ 0     │ No message repeats three or more times in a row.          │
+│ session-dedup │ Session dedup                  │ 46     │ 46    │ 0     │ No message repeats three or more times in a row.          │
 ├───────────────┼────────────────────────────────┼────────┼───────┼───────┼───────────────────────────────────────────────────────────┤
 │ caveman       │ Caveman                        │ 46     │ 32    │ 14    │                                                           │
 ├───────────────┼────────────────────────────────┼────────┼───────┼───────┼───────────────────────────────────────────────────────────┤
-│ rtk           │ Redundant Token Killer         │ 32     │ 32    │ 0     │ No redundant whitespace or repeated block found.          │
+│ rtk           │ Redundant token killer         │ 32     │ 32    │ 0     │ No redundant whitespace or repeated block found.          │
 ├───────────────┼────────────────────────────────┼────────┼───────┼───────┼───────────────────────────────────────────────────────────┤
-│ headroom      │ Context Headroom               │ 32     │ 32    │ 0     │ No context window known for the requested model (unnamed).│
+│ headroom      │ Context headroom               │ 32     │ 32    │ 0     │ No context window known for the requested model (unnamed).│
 └───────────────┴────────────────────────────────┴────────┴───────┴───────┴───────────────────────────────────────────────────────────┘
 ```
 
@@ -2542,8 +2542,8 @@ routerly mcp-server add demo --stdio npx --arg -y --arg @modelcontextprotocol/se
 ```bash
 routerly mcp-server list [--json]
 routerly mcp-server show <id> [--json]
-routerly mcp-server add <id> [--url <url> | --from-catalog <entry> | --stdio <command>] [--label <l>] [--header Name=value]... [--arg <value>]... [--env NAME=value]... [--timeout-ms <ms>]
-routerly mcp-server update <id> [--label] [--url] [--enable|--disable] [--header Name=value]... [--remove-header Name]... [--stdio <command>] [--arg <value>]... [--clear-args] [--env NAME=value]... [--remove-env NAME]...
+routerly mcp-server add <id> [--url <url> | --from-catalog <entry> | --stdio <command>] [--label <l>] [--Header name=value]... [--arg <value>]... [--env NAME=value]... [--timeout-ms <ms>]
+routerly mcp-server update <id> [--label] [--url] [--enable|--disable] [--Header name=value]... [--remove-Header name]... [--stdio <command>] [--arg <value>]... [--clear-args] [--env NAME=value]... [--remove-env NAME]...
 routerly mcp-server remove <id>
 routerly mcp-server discover <id>
 routerly mcp-server test <id>
@@ -2587,7 +2587,7 @@ routerly mcp-gateway secret edit <id> <secretId> [--name] [--expires <date>|--no
 routerly mcp-gateway secret revoke <id> <secretId>
 ```
 
-Guide: [MCP Gateway, step by step](../guides/mcp-gateway.md).
+Guide: [MCP gateway, step by step](../guides/mcp-gateway.md).
 
 ## `routerly experiments`
 
@@ -3204,7 +3204,7 @@ Cline: is configured by hand
 Cline panel > settings (gear icon):
 1. API Provider: OpenAI Compatible.
 2. Base URL: http://localhost:3000/v1
-3. API Key: sk-rt-YOUR_ROUTER_TOKEN
+3. API key: sk-rt-YOUR_ROUTER_TOKEN
 4. Model ID: routerly/ada, or any model registered in your router.
 
 Docs: https://doc.routerly.ai/next/integrations/clients/cline
@@ -3443,7 +3443,7 @@ routerly mcp serve [--token <token>]
 Run the MCP server over stdio for local clients (Claude Desktop and similar).
 Resolves an MCP token, then spawns the Routerly service binary with
 `ROUTERLY_MCP_STDIO=1` and `ROUTERLY_MCP_TOKEN=<token>` set. See
-[Reference: Environment Variables](../reference/environment-variables.md#mcp-server-variables).
+[Reference: Environment variables](../reference/environment-variables.md#mcp-server-variables).
 This is the command a client's MCP config points its `command`/`args` at.
 
 | Option | Description |
@@ -3582,7 +3582,7 @@ routerly report savings --router my-api --period weekly
 ```
 
 ```
-Savings Report — WEEKLY
+Savings report — WEEKLY
 
 Compared calls: 187
 Actual cost:    $0.114500
@@ -3609,9 +3609,9 @@ What the optimizers removed
 ┌───────────────┬────────────────────────────────┬───────────────┬──────────────┬────────────┬─────────────┐
 │ ID            │ Name                           │ Calls changed │ Tokens saved │ Cost saved │ Rolled back │
 ├───────────────┼────────────────────────────────┼───────────────┼──────────────┼────────────┼─────────────┤
-│ session-dedup │ Session Dedup                  │ 91            │ 18,442       │ $0.014120  │ 0           │
+│ session-dedup │ Session dedup                  │ 91            │ 18,442       │ $0.014120  │ 0           │
 ├───────────────┼────────────────────────────────┼───────────────┼──────────────┼────────────┼─────────────┤
-│ ccr           │ Conversation Context Reduction │ 74            │ 126,905      │ $0.097180  │ 0           │
+│ ccr           │ Conversation context reduction │ 74            │ 126,905      │ $0.097180  │ 0           │
 ├───────────────┼────────────────────────────────┼───────────────┼──────────────┼────────────┼─────────────┤
 │ caveman       │ Caveman                        │ 12            │ 3,318        │ $0.002540  │ 5           │
 └───────────────┴────────────────────────────────┴───────────────┴──────────────┴────────────┴─────────────┘

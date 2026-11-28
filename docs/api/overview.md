@@ -3,7 +3,7 @@ title: API Overview
 sidebar_position: 1
 ---
 
-# API Overview
+# API overview
 
 Routerly exposes two groups of HTTP endpoints:
 
@@ -16,7 +16,7 @@ Routerly exposes two groups of HTTP endpoints:
 
 ## Authentication
 
-### LLM Proxy (`/v1/*`)
+### LLM proxy (`/v1/*`)
 
 Pass your **router token** as a Bearer token:
 
@@ -54,7 +54,7 @@ JWTs expire after 24 hours. Re-authenticate to get a new token.
 
 ---
 
-## Error Format
+## Error format
 
 All errors return a JSON body:
 
@@ -79,7 +79,7 @@ Common error codes:
 
 ---
 
-## Request Tracing
+## Request tracing
 
 Proxied responses carry no Routerly headers: the trace lives on the management
 API, not on the LLM wire.
@@ -92,7 +92,7 @@ API, not on the LLM wire.
 
 ---
 
-## Health Check
+## Health check
 
 ```
 GET /health

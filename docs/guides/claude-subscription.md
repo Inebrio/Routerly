@@ -44,13 +44,13 @@ This token is not auto-refreshed. When it expires, run `claude setup-token` agai
 
 ### Via the dashboard
 
-Go to **Models > Add Model** and fill in:
+Go to **Models > Add model** and fill in:
 
 | Field | Value |
 |-------|-------|
 | Provider | Anthropic (Pro/Max subscription) |
-| Model Preset | pick from the list, or enter a custom model name |
-| Subscription OAuth Token | paste the `sk-ant-oat...` token |
+| Model preset | pick from the list, or enter a custom model name |
+| Subscription OAuth token | paste the `sk-ant-oat...` token |
 
 The endpoint URL is filled in automatically.
 

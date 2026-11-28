@@ -9,7 +9,7 @@ A **model** in Routerly is a registered entry that maps a model identifier to a 
 
 ---
 
-## Registering a Model
+## Registering a model
 
 ### CLI
 
@@ -38,7 +38,7 @@ Use `routerly model list` to see all registered models and `routerly model remov
 
 1. Open **Models** in the sidebar
 2. Click **+ New Model**
-3. Fill in: **Model ID**, **Provider**, **API Key**
+3. Fill in: **Model ID**, **Provider**, **API key**
 4. Pricing fields are pre-filled for known models — adjust if needed
 5. Set **Capabilities** (tools, thinking, vision, JSON mode, embedding, streaming, audio) for use by the capability routing policy
 6. Click **Save**
@@ -47,13 +47,13 @@ You can also **Clone** an existing model entry to register a fine-tune or varian
 
 ---
 
-## Model Configuration Fields
+## Model configuration fields
 
 | Field | Description |
 |-------|-------------|
 | **Model ID** | The identifier sent to the provider API (e.g. `gpt-5-mini`) |
 | **Provider** | One of `openai`, `anthropic`, `gemini`, `mistral`, `cohere`, `xai`, `ollama`, `custom` |
-| **API Key** | Provider API key (AES-256 encrypted at rest) |
+| **API key** | Provider API key (AES-256 encrypted at rest) |
 | **Base URL** | Override the provider endpoint (useful for proxies and custom providers) |
 | **Input price** | Price per 1 million input tokens in USD |
 | **Output price** | Price per 1 million output tokens in USD |
@@ -65,7 +65,7 @@ You can also **Clone** an existing model entry to register a fine-tune or varian
 
 ---
 
-## Pricing Tiers
+## Pricing tiers
 
 Some models have different prices for long-context requests. You can configure a pricing tier that applies above a token threshold.
 
@@ -109,31 +109,31 @@ The catalog declares the same list (`tools`, `thinking`, `vision`, `json`, `embe
 
 ---
 
-## Assigning Models to Routers
+## Assigning models to routers
 
 A model is not usable in a router until it is assigned. From the CLI, add one model at a time:
 
 ```bash
-routerly router model add "My App" gpt-5-mini
-routerly router model add "My App" claude-haiku-4-5 --prompt "Use for short, cheap answers"
+routerly router model add "My app" gpt-5-mini
+routerly router model add "My app" claude-haiku-4-5 --prompt "Use for short, cheap answers"
 ```
 
 From the dashboard, open the router → **Routing** tab, then drag and drop models into the routing configuration.
 
 ---
 
-## Cloning a Model
+## Cloning a model
 
 Cloning is useful when you have a fine-tuned variant of a base model and want to reuse its pricing configuration:
 
 1. Click the **Clone** icon next to a model in the list
-2. Change the Model ID and API Key
+2. Change the Model ID and API key
 3. Adjust pricing if your fine-tune has different rates
 4. Save
 
 ---
 
-## Removing a Model
+## Removing a model
 
 :::warning
 Removing a model that is assigned to active routers will cause routing failures for those routers. Remove the model from all router configurations first.
