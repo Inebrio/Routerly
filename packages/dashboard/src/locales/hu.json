@@ -1949,7 +1949,7 @@
         "assignProfileFailed": "Nem sikerült az útválasztási profil hozzárendelése",
         "duplicateTargets": "Célmodellek nem tartalmazhatnak duplikátumokat.",
         "saveFailed": "Hiba az útválasztó útválasztásának mentésénél",
-        "noProfileAvailable": "Nincsenek elérhető útválasztási Profilok. Hozzon létre egyet a Profilok oldalon."
+        "noProfileAvailable": "Nincsenek elérhető útválasztási profilok. Hozzon létre egyet a Profilok oldalon."
       },
       "form": {
         "routing": "Útválasztás",
@@ -2068,7 +2068,7 @@
         "assignFailed": "Nem sikerült az optimalizáló profil hozzárendelése",
         "saveFailed": "Hiba az optimalizálók mentésénél",
         "previewFailed": "Hiba az előnézet futtatásánál",
-        "noProfileAvailable": "Nincsenek elérhető optimalizáló Profilok. Hozzon létre egyet a Profilok oldalon."
+        "noProfileAvailable": "Nincsenek elérhető optimalizáló profilok. Hozzon létre egyet a Profilok oldalon."
       },
       "enable": "Optimalizálók engedélyezése",
       "offHint": "Ki: egyetlen optimalizáló sem fut, a kérések változatlanul mennek el. A mentett profil és lépések megmaradnak; kapcsolja be, hogy újra használja őket."
@@ -2123,7 +2123,7 @@
         "labels": "Címkék",
         "perModelLimits": "Modellenkénti korlátok",
         "perModelLimitsHint": "Felülírja az globális és útválasztó-szintű korlátokat az token használó kérések számára.",
-        "noTargetModels": "Adjon hozzá célmodelleket az útválasztás lapon először.",
+        "noTargetModels": "Adjon hozzá célmodelleket az Útválasztás lapon először.",
         "noOverride": "nincs felülírás",
         "noLimits": "Nincsenek korlátok",
         "noLimitsSet": "Nincsenek beállított korlátok – szülőjétől öröklődik. Adjon hozzá egy korlátot az alábbiakban a felülírásásához.",
@@ -2244,7 +2244,7 @@
       "errors": {
         "assignFailed": "Nem sikerült a biztonsági profil hozzárendelése",
         "saveFailed": "Hiba a biztonsági beállítások mentésénél",
-        "noProfileAvailable": "Nincsenek elérhető biztonsági Profilok. Hozzon létre egyet a Profilok oldalon."
+        "noProfileAvailable": "Nincsenek elérhető biztonsági profilok. Hozzon létre egyet a Profilok oldalon."
       },
       "enable": "Biztonság bekapcsolása",
       "offHint": "Ki: nem fut guardrail- vagy PII-ellenőrzés, a kérések változtatás nélkül mennek tovább. A mentett szabályok, PII-szabályzatok és profil megmaradnak; kapcsold be a biztonságot, hogy újra fussanak.",
@@ -2717,7 +2717,7 @@
         "custom": "Egyéni",
         "connection": "Kapcsolat",
         "selectPlaceholder": "– egy kapcsolat kiválasztása –",
-        "noneAvailable": "Nincsenek előkonfigurálva Kapcsolatok az szolgáltatóhoz. Váltson egyéni-re, vagy hozzon létre egyet a Kapcsolatok oldalon.",
+        "noneAvailable": "Nincsenek előkonfigurálva kapcsolatok az szolgáltatóhoz. Váltson egyéni-re, vagy hozzon létre egyet a Kapcsolatok oldalon.",
         "editHint": "Az kapcsolat szerkesztésénél később az hozzá kötött minden modell frissül."
       },
       "capabilities": {
@@ -4676,6 +4676,6 @@
     "syncNotVerified": "{{count}} katalógusmodell nincs ellenőrizve, ezért nem lett javasolva."
   },
   "apiErrors": {
-    "model_not_selectable": "Ezek a Modellek nem fogadhatnak forgalmat: {{models}}. Engedélyezze őket a Modellek oldalon, vagy válasszon másikat."
+    "model_not_selectable": "Ezek a modellek nem fogadhatnak forgalmat: {{models}}. Engedélyezze őket a Modellek oldalon, vagy válasszon másikat."
   }
 }

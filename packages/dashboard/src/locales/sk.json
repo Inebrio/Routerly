@@ -695,7 +695,7 @@
       "decisionModels": "Rozhodovací model a rezervy",
       "minConfidence": "Minimálna istota",
       "minConfidenceHint": "Pod touto priemernou istotou rozhodovacieho modelu zoradí kandidátov predvolený algoritmus. Predvolené: {{value}} %.",
-      "noDecisionModel": "Nie je k dispozícii žiadny rozhodovací model. Pridajte jeden v models."
+      "noDecisionModel": "Nie je k dispozícii žiadny rozhodovací model. Pridajte jeden v Models."
     },
     "clear": "Vymazať",
     "sortable": {
@@ -731,8 +731,8 @@
         "wrong_kind": "Nevhodný typ"
       },
       "hint": {
-        "disabled": "Tento model je vypnutý a nedostáva žiadnu prevádzku. Zapnite ho v modeloch alebo vyberte iný.",
-        "new": "Tento model ešte nie je zapnutý a nedostáva žiadnu prevádzku. Zapnite ho v modeloch alebo vyberte iný.",
+        "disabled": "Tento model je vypnutý a nedostáva žiadnu prevádzku. Zapnite ho v Modeloch alebo vyberte iný.",
+        "new": "Tento model ešte nie je zapnutý a nedostáva žiadnu prevádzku. Zapnite ho v Modeloch alebo vyberte iný.",
         "unavailable": "Poskytovateľ tento model teraz neponúka, takže nedostáva prevádzku. Vyberte iný.",
         "connection_disabled": "Jeho pripojenie je vypnuté, takže nedostáva prevádzku. Zapnite ho v Pripojeniach alebo vyberte iný.",
         "orphan": "Jeho pripojenie už neexistuje, takže nedostáva prevádzku. Vyberte iný.",
@@ -741,7 +741,7 @@
       },
       "openModels": "Otvoriť modely",
       "openConnections": "Otvoriť pripojenia",
-      "none": "Nedá sa vybrať žiadny model: zapnite niektorý v modeloch.",
+      "none": "Nedá sa vybrať žiadny model: zapnite niektorý v Modeloch.",
       "loadError": "Modely sa nepodarilo načítať. Obnovte stránku."
     },
     "headerRows": {
@@ -2123,7 +2123,7 @@
         "labels": "Štítky",
         "perModelLimits": "Limity jednotlivých modelov",
         "perModelLimitsHint": "Preťažovanie globálnych a limitov na úrovni smerovaciho modulu pre požiadavky pomocou tohto tokenu.",
-        "noTargetModels": "Najskôr pridajte cieľové modely do karty smerovanie.",
+        "noTargetModels": "Najskôr pridajte cieľové modely do karty Smerovanie.",
         "noOverride": "žiadne preťažovanie",
         "noLimits": "Žiadne limity",
         "noLimitsSet": "Žiadne limity nenastavené — dedením od rodiča. Pridajte limit nižšie na preťažovanie.",
@@ -2717,7 +2717,7 @@
         "custom": "Vlastný",
         "connection": "Pripojenie",
         "selectPlaceholder": "— vybrať pripojenie —",
-        "noneAvailable": "Žiadne vopred nakonfigurované Pripojenia pre tohto poskytovania. Prepnite na vlastný alebo vytvorte jedno na stránke Pripojenia.",
+        "noneAvailable": "Žiadne vopred nakonfigurované pripojenia pre tohto poskytovania. Prepnite na vlastný alebo vytvorte jedno na stránke Pripojenia.",
         "editHint": "Úprava tohto pripojenia neskôr aktualizuje každý model viazaný naň."
       },
       "capabilities": {
@@ -3694,7 +3694,7 @@
         },
         "routing": {
           "q": "Ako funguje smerovanie modelov?",
-          "a": "Každý smerovací modul má politiku smerovaniia, ktorá rozhoduje, ktorý model dostane požiadavku. Politiky zahŕňajú round-robin, najnižšiu cenu, najrýchlejšiu odpoveď, reťazce fallback a ďalšie. Nakonfigurujete ich jednotlivých Smerovacie moduly v Smerovacie moduly → Smerovaniie."
+          "a": "Každý smerovací modul má politiku smerovaniia, ktorá rozhoduje, ktorý model dostane požiadavku. Politiky zahŕňajú round-robin, najnižšiu cenu, najrýchlejšiu odpoveď, reťazce fallback a ďalšie. Nakonfigurujete ich jednotlivých smerovacie moduly v Smerovacie moduly → Smerovaniie."
         },
         "addModel": {
           "q": "Ako pridám nový model AI?",
@@ -4676,6 +4676,6 @@
     "syncNotVerified": "{{count}} modelov katalógu nie je overených a neboli navrhnuté."
   },
   "apiErrors": {
-    "model_not_selectable": "Tieto Modely nemôžu prijímať prevádzku: {{models}}. Povoľte ich v časti Modely alebo vyberte iné."
+    "model_not_selectable": "Tieto modely nemôžu prijímať prevádzku: {{models}}. Povoľte ich v časti Modely alebo vyberte iné."
   }
 }

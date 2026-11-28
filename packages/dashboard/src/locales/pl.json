@@ -731,8 +731,8 @@
         "wrong_kind": "Niewłaściwy typ"
       },
       "hint": {
-        "disabled": "Ten model jest wyłączony i nie otrzymuje ruchu. Włącz go ponownie w modelach lub wybierz inny.",
-        "new": "Ten model nie jest jeszcze włączony i nie otrzymuje ruchu. Włącz go w modelach lub wybierz inny.",
+        "disabled": "Ten model jest wyłączony i nie otrzymuje ruchu. Włącz go ponownie w Modelach lub wybierz inny.",
+        "new": "Ten model nie jest jeszcze włączony i nie otrzymuje ruchu. Włącz go w Modelach lub wybierz inny.",
         "unavailable": "Dostawca nie oferuje teraz tego modelu, więc nie otrzymuje on ruchu. Wybierz inny.",
         "connection_disabled": "Jego połączenie jest wyłączone, więc nie otrzymuje ruchu. Włącz je ponownie w Połączeniach lub wybierz inny.",
         "orphan": "Jego połączenie już nie istnieje, więc nie otrzymuje ruchu. Wybierz inny.",
@@ -741,7 +741,7 @@
       },
       "openModels": "Otwórz modele",
       "openConnections": "Otwórz połączenia",
-      "none": "Brak modeli do wyboru: włącz któryś w modelach.",
+      "none": "Brak modeli do wyboru: włącz któryś w Modelach.",
       "loadError": "Nie udało się wczytać modeli. Odśwież stronę."
     },
     "headerRows": {
@@ -1949,7 +1949,7 @@
         "assignProfileFailed": "Nie udało się przypisać profilu routingu",
         "duplicateTargets": "Modele docelowe nie mogą zawierać duplikatów.",
         "saveFailed": "Błąd podczas zapisywania routingu routera",
-        "noProfileAvailable": "Brak dostępnego profilu routingu. Utwórz jeden ze strony profili."
+        "noProfileAvailable": "Brak dostępnego profilu routingu. Utwórz jeden ze strony Profili."
       },
       "form": {
         "routing": "Routing",
@@ -1958,7 +1958,7 @@
         "customMode": "Niestandardowy",
         "routingProfile": "Profil routingu",
         "builtinSuffix": "(wbudowany)",
-        "profileHint": "Polityki pochodzą z profilu i podążają za jego zmianami. Edytuj je na stronie profili lub przejdź do niestandardowego, aby rozpocząć od kopii.",
+        "profileHint": "Polityki pochodzą z profilu i podążają za jego zmianami. Edytuj je na stronie Profili lub przejdź do niestandardowego, aby rozpocząć od kopii.",
         "saved": "Zapisano!",
         "saveRoutingConfiguration": "Zapisz konfigurację routingu"
       },
@@ -2020,7 +2020,7 @@
       "profileSelect": {
         "ariaLabel": "Profil optymalizatora",
         "builtinLabel": "{{label}} (wbudowany)",
-        "hint": "Kroki pochodzą z profilu i podążają za jego zmianami. Edytuj je na stronie profili lub przejdź do niestandardowego, aby rozpocząć od kopii.",
+        "hint": "Kroki pochodzą z profilu i podążają za jego zmianami. Edytuj je na stronie Profili lub przejdź do niestandardowego, aby rozpocząć od kopii.",
         "disabledSuffix": "(wyłączony)",
         "thresholdSuffix": ", próg {{threshold}}",
         "none": "Brak profilu",
@@ -2068,7 +2068,7 @@
         "assignFailed": "Nie udało się przypisać profilu optymalizatora",
         "saveFailed": "Błąd podczas zapisywania optymalizatorów",
         "previewFailed": "Błąd podczas uruchamiania podglądu",
-        "noProfileAvailable": "Brak dostępnego profilu optymalizatora. Utwórz jeden ze strony profili."
+        "noProfileAvailable": "Brak dostępnego profilu optymalizatora. Utwórz jeden ze strony Profili."
       },
       "enable": "Włącz optymalizatory",
       "offHint": "Wyłączone: żaden optymalizator nie działa, żądania są wysyłane bez zmian. Zapisany profil i kroki są zachowane; włącz, aby ich znów użyć."
@@ -2123,7 +2123,7 @@
         "labels": "Etykiety",
         "perModelLimits": "Limity dla poszczególnych modeli",
         "perModelLimitsHint": "Przesłoń globalne i limity na poziomie routera dla żądań używających tego tokena.",
-        "noTargetModels": "Najpierw dodaj modele docelowe w karcie routing.",
+        "noTargetModels": "Najpierw dodaj modele docelowe w karcie Routing.",
         "noOverride": "brak przesłonięcia",
         "noLimits": "Brak limitów",
         "noLimitsSet": "Nie ustawiono limitów - dziedziczenia od rodzica. Dodaj limit poniżej, aby przesłonić.",
@@ -2226,7 +2226,7 @@
       "profileSelect": {
         "ariaLabel": "Profil bezpieczeństwa",
         "builtinLabel": "{{label}} (wbudowany)",
-        "hint": "Zabezpieczenia i polityki PII pochodzą z profilu i podążają za jego zmianami. Edytuj je na stronie profili lub przejdź do niestandardowego, aby rozpocząć od kopii.",
+        "hint": "Zabezpieczenia i polityki PII pochodzą z profilu i podążają za jego zmianami. Edytuj je na stronie Profili lub przejdź do niestandardowego, aby rozpocząć od kopii.",
         "blockingSuffix": ", blokowanie",
         "disabledSuffix": ", wyłączony",
         "piiRedaction": "Redakcja PII ({{target}})",
@@ -2244,7 +2244,7 @@
       "errors": {
         "assignFailed": "Nie udało się przypisać profilu bezpieczeństwa",
         "saveFailed": "Błąd podczas zapisywania ustawień bezpieczeństwa",
-        "noProfileAvailable": "Brak dostępnego profilu bezpieczeństwa. Utwórz jeden ze strony profili."
+        "noProfileAvailable": "Brak dostępnego profilu bezpieczeństwa. Utwórz jeden ze strony Profili."
       },
       "enable": "Włącz bezpieczeństwo",
       "offHint": "Wyłączone: nie działa żadna kontrola guardrail ani PII, żądania są wysyłane bez zmian. Zapisane reguły, polityki PII i profil zostają zachowane; włącz bezpieczeństwo, aby znów je uruchomić.",
@@ -4676,6 +4676,6 @@
     "syncNotVerified": "{{count}} modeli z katalogu nie jest zweryfikowanych i nie zostało zaproponowanych."
   },
   "apiErrors": {
-    "model_not_selectable": "Te Modele nie mogą otrzymywać ruchu: {{models}}. Włącz je na stronie Modele lub wybierz inne."
+    "model_not_selectable": "Te modele nie mogą otrzymywać ruchu: {{models}}. Włącz je na stronie Modele lub wybierz inne."
   }
 }

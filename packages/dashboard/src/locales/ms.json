@@ -695,7 +695,7 @@
       "decisionModels": "Model keputusan dan rizab",
       "minConfidence": "Keyakinan minimum",
       "minConfidenceHint": "Di bawah keyakinan purata model keputusan ini, algoritma lalai yang menyusun calon. Lalai: {{value}}%.",
-      "noDecisionModel": "Tiada Model keputusan tersedia. Tambah satu di Models."
+      "noDecisionModel": "Tiada model keputusan tersedia. Tambah satu di Models."
     },
     "clear": "Kosongkan",
     "sortable": {
@@ -741,7 +741,7 @@
       },
       "openModels": "Buka model",
       "openConnections": "Buka sambungan",
-      "none": "Tiada Model boleh dipilih: aktifkan satu di Model.",
+      "none": "Tiada model boleh dipilih: aktifkan satu di Model.",
       "loadError": "Model tidak dapat dimuatkan. Muat semula halaman."
     },
     "headerRows": {
@@ -1949,7 +1949,7 @@
         "assignProfileFailed": "Gagal menugaskan profil routing",
         "duplicateTargets": "Model target tidak boleh berisi duplikat.",
         "saveFailed": "Kesalahan menyimpan routing router",
-        "noProfileAvailable": "Tidak ada Profil routing yang tersedia. Buat satu dari halaman Profil."
+        "noProfileAvailable": "Tidak ada profil routing yang tersedia. Buat satu dari halaman Profil."
       },
       "form": {
         "routing": "Routing",
@@ -1958,7 +1958,7 @@
         "customMode": "Khusus",
         "routingProfile": "Profil routing",
         "builtinSuffix": "(built-in)",
-        "profileHint": "Kebijakan berasal dari Profil dan mengikuti perubahannya. Edit di halaman Profil, atau beralih ke khusus untuk memulai dari salinannya.",
+        "profileHint": "Kebijakan berasal dari profil dan mengikuti perubahannya. Edit di halaman Profil, atau beralih ke khusus untuk memulai dari salinannya.",
         "saved": "Tersimpan!",
         "saveRoutingConfiguration": "Simpan konfigurasi routing"
       },
@@ -2020,7 +2020,7 @@
       "profileSelect": {
         "ariaLabel": "Profil pengoptimal",
         "builtinLabel": "{{label}} (built-in)",
-        "hint": "Langkah berasal dari Profil dan mengikuti perubahannya. Edit di halaman Profil, atau beralih ke khusus untuk memulai dari salinannya.",
+        "hint": "Langkah berasal dari profil dan mengikuti perubahannya. Edit di halaman Profil, atau beralih ke khusus untuk memulai dari salinannya.",
         "disabledSuffix": "(dinonaktifkan)",
         "thresholdSuffix": ", ambang batas {{threshold}}",
         "none": "Tiada profil",
@@ -2068,7 +2068,7 @@
         "assignFailed": "Gagal menugaskan profil pengoptimal",
         "saveFailed": "Kesalahan menyimpan pengoptimal",
         "previewFailed": "Kesalahan menjalankan pratinjau",
-        "noProfileAvailable": "Tidak ada Profil pengoptimal yang tersedia. Buat satu dari halaman Profil."
+        "noProfileAvailable": "Tidak ada profil pengoptimal yang tersedia. Buat satu dari halaman Profil."
       },
       "enable": "Dayakan pengoptimum",
       "offHint": "Mati: tiada pengoptimum berjalan dan permintaan dihantar seperti sedia ada. Profil dan langkah yang disimpan dikekalkan; hidupkan semula untuk menggunakannya."
@@ -2123,7 +2123,7 @@
         "labels": "Label",
         "perModelLimits": "Batas per model",
         "perModelLimitsHint": "Ganti batas global dan tingkat router untuk permintaan menggunakan token ini.",
-        "noTargetModels": "Tambahkan model target di tab routing terlebih dahulu.",
+        "noTargetModels": "Tambahkan model target di tab Routing terlebih dahulu.",
         "noOverride": "tidak ada penggantian",
         "noLimits": "Tidak ada batas",
         "noLimitsSet": "Tidak ada batas yang ditetapkan — mewarisi dari induk. Tambahkan batas di bawah untuk mengganti.",
@@ -2226,7 +2226,7 @@
       "profileSelect": {
         "ariaLabel": "Profil keamanan",
         "builtinLabel": "{{label}} (built-in)",
-        "hint": "Penjaga dan kebijakan PII berasal dari Profil dan mengikuti perubahannya. Edit di halaman Profil, atau beralih ke khusus untuk memulai dari salinannya.",
+        "hint": "Penjaga dan kebijakan PII berasal dari profil dan mengikuti perubahannya. Edit di halaman Profil, atau beralih ke khusus untuk memulai dari salinannya.",
         "blockingSuffix": ", memblokir",
         "disabledSuffix": ", dinonaktifkan",
         "piiRedaction": "Redaksi PII ({{target}})",
@@ -2244,7 +2244,7 @@
       "errors": {
         "assignFailed": "Gagal menugaskan profil keamanan",
         "saveFailed": "Kesalahan menyimpan pengaturan keamanan",
-        "noProfileAvailable": "Tidak ada Profil keamanan yang tersedia. Buat satu dari halaman Profil."
+        "noProfileAvailable": "Tidak ada profil keamanan yang tersedia. Buat satu dari halaman Profil."
       },
       "enable": "Aktifkan keselamatan",
       "offHint": "Mati: tiada semakan guardrail atau PII dijalankan, permintaan dihantar seperti sedia ada. Peraturan, dasar PII dan profil yang disimpan dikekalkan; hidupkan keselamatan untuk menjalankannya semula.",
@@ -3694,11 +3694,11 @@
         },
         "routing": {
           "q": "Bagaimana cara kerja perutean model?",
-          "a": "Setiap Router memiliki kebijakan routing yang menentukan model mana yang menerima permintaan. Kebijakan termasuk round-robin, biaya terendah, respons tercepat, rantai fallback, dan lainnya. Anda mengkonfigurasinya per Router di bawah Router → Routing."
+          "a": "Setiap router memiliki kebijakan routing yang menentukan model mana yang menerima permintaan. Kebijakan termasuk round-robin, biaya terendah, respons tercepat, rantai fallback, dan lainnya. Anda mengkonfigurasinya per router di bawah Router → Routing."
         },
         "addModel": {
           "q": "Bagaimana cara menambahkan model AI baru?",
-          "a": "Buka Model → Tambah Model. Anda dapat menambahkan penyedia kompatibel OpenAI apa pun (Ollama, LM Studio, endpoint khusus) atau endpoint Anthropic asli. Isi URL dasar, kunci API, dan ID Model — Routerly akan menangani sisanya."
+          "a": "Buka Model → Tambah model. Anda dapat menambahkan penyedia kompatibel OpenAI apa pun (Ollama, LM Studio, endpoint khusus) atau endpoint Anthropic asli. Isi URL dasar, kunci API, dan ID model — Routerly akan menangani sisanya."
         },
         "dataStored": {
           "q": "Apakah data saya disimpan? Apakah prompt saya dicatat?",

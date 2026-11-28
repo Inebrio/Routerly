@@ -2123,7 +2123,7 @@
         "labels": "Etichete",
         "perModelLimits": "Limite per model",
         "perModelLimitsHint": "Invalidează limitele globale și la nivel de router pentru cererile care utilizează acest token.",
-        "noTargetModels": "Adaugă mai întâi modele țintă în fila rutare.",
+        "noTargetModels": "Adaugă mai întâi modele țintă în fila Rutare.",
         "noOverride": "fără override",
         "noLimits": "Nicio limită",
         "noLimitsSet": "Nicio limită setată — moștenind din părinte. Adaugă o limită mai jos pentru a invalida.",
@@ -4676,6 +4676,6 @@
     "syncNotVerified": "{{count}} modele din catalog nu sunt verificate și nu au fost propuse."
   },
   "apiErrors": {
-    "model_not_selectable": "Aceste Modele nu pot primi trafic: {{models}}. Activați-le în Modele sau alegeți altele."
+    "model_not_selectable": "Aceste modele nu pot primi trafic: {{models}}. Activați-le în Modele sau alegeți altele."
   }
 }

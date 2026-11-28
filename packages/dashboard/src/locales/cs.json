@@ -695,7 +695,7 @@
       "decisionModels": "Rozhodovací modely a rezervy",
       "minConfidence": "Minimální jistota",
       "minConfidenceHint": "Pod touto průměrnou jistotou rozhodovacího modelu seřadí kandidáty výchozí algoritmus. Výchozí: {{value}} %.",
-      "noDecisionModel": "Žádný rozhodovací model není k dispozici. Přidejte jeden v models."
+      "noDecisionModel": "Žádný rozhodovací model není k dispozici. Přidejte jeden v Models."
     },
     "clear": "Vymazat",
     "sortable": {
@@ -731,17 +731,17 @@
         "wrong_kind": "Nevhodný typ"
       },
       "hint": {
-        "disabled": "Tento model je vypnutý a nedostává žádný provoz. Zapněte ho v modelech nebo vyberte jiný.",
-        "new": "Tento model ještě není zapnutý a nedostává žádný provoz. Zapněte ho v modelech nebo vyberte jiný.",
+        "disabled": "Tento model je vypnutý a nedostává žádný provoz. Zapněte ho v Modelech nebo vyberte jiný.",
+        "new": "Tento model ještě není zapnutý a nedostává žádný provoz. Zapněte ho v Modelech nebo vyberte jiný.",
         "unavailable": "Poskytovatel tento model nyní nenabízí, takže nedostává provoz. Vyberte jiný.",
-        "connection_disabled": "Jeho Připojení je vypnuté, takže nedostává provoz. Zapněte ho v Připojeních nebo vyberte jiný.",
+        "connection_disabled": "Jeho připojení je vypnuté, takže nedostává provoz. Zapněte ho v Připojeních nebo vyberte jiný.",
         "orphan": "Jeho připojení už neexistuje, takže nedostává provoz. Vyberte jiný.",
         "missing": "Tento model už neexistuje. Vyberte jiný.",
         "wrong_kind": "Tento typ modelu se pro tuto funkci nehodí. Vyberte jiný."
       },
       "openModels": "Otevřít modely",
       "openConnections": "Otevřít připojení",
-      "none": "Žádný model nelze vybrat: zapněte některý v modelech.",
+      "none": "Žádný model nelze vybrat: zapněte některý v Modelech.",
       "loadError": "Modely se nepodařilo načíst. Obnovte stránku."
     },
     "headerRows": {
@@ -2123,7 +2123,7 @@
         "labels": "Štítky",
         "perModelLimits": "Limity podle modelu",
         "perModelLimitsHint": "Přepsat globální limity a limity na úrovni routeru pro požadavky používající tento token.",
-        "noTargetModels": "Nejprve přidejte cílové modely na kartě směrování.",
+        "noTargetModels": "Nejprve přidejte cílové modely na kartě Směrování.",
         "noOverride": "bez přepsání",
         "noLimits": "Žádné limity",
         "noLimitsSet": "Žádné limity nejsou nastaveny — dědí se od rodiče. Přidejte limit níže pro jeho přepsání.",
@@ -2717,7 +2717,7 @@
         "custom": "Vlastní",
         "connection": "Připojení",
         "selectPlaceholder": "— vyberte připojení —",
-        "noneAvailable": "Pro tohoto poskytovatele nejsou k dispozici žádná přednastavená Připojení. Přejděte na vlastní, nebo vytvořte jedno na stránce Připojení.",
+        "noneAvailable": "Pro tohoto poskytovatele nejsou k dispozici žádná přednastavená připojení. Přejděte na vlastní, nebo vytvořte jedno na stránce Připojení.",
         "editHint": "Pozdější úprava tohoto připojení aktualizuje každý model k němu vázaný."
       },
       "capabilities": {
@@ -4676,6 +4676,6 @@
     "syncNotVerified": "{{count}} modelů katalogu není ověřeno a nebylo navrženo."
   },
   "apiErrors": {
-    "model_not_selectable": "Tyto Modely nemohou přijímat provoz: {{models}}. Povolte je v části Modely nebo vyberte jiné."
+    "model_not_selectable": "Tyto modely nemohou přijímat provoz: {{models}}. Povolte je v části Modely nebo vyberte jiné."
   }
 }

@@ -695,7 +695,7 @@
       "decisionModels": "Päätösmalli ja varaukset",
       "minConfidence": "Vähimmäisvarmuus",
       "minConfidenceHint": "Jos päätösmallin keskimääräinen varmuus jää tämän alle, oletusalgoritmi järjestää ehdokkaat. Oletus: {{value}} %.",
-      "noDecisionModel": "Päätösmallia ei ole saatavilla. Lisää yksi kohdassa models."
+      "noDecisionModel": "Päätösmallia ei ole saatavilla. Lisää yksi kohdassa Models."
     },
     "clear": "Tyhjennä",
     "sortable": {
@@ -2123,7 +2123,7 @@
         "labels": "Nimikkeet",
         "perModelLimits": "Mallikohtaiset rajat",
         "perModelLimitsHint": "Ylikirjoita globaalit ja reitittimen tason rajat tätä tokenia käyttäville pyynnöille.",
-        "noTargetModels": "Lisää kohdemalleja reititys-välilehdellä ensin.",
+        "noTargetModels": "Lisää kohdemalleja Reititys-välilehdellä ensin.",
         "noOverride": "ei ylikirjoitusta",
         "noLimits": "Ei rajoja",
         "noLimitsSet": "Rajoja ei ole asetettu — perii vanhemmalta. Lisää raja alle ylikirjoittaaksesi.",
@@ -3698,7 +3698,7 @@
         },
         "addModel": {
           "q": "Miten lisään uuden AI-mallin?",
-          "a": "Siirry kohtaan Mallit → Lisää malli. Voit lisätä minkä tahansa OpenAI-yhteensopivan palveluntarjoajan (Ollama, LM Studio, mukautetut päätepisteet) tai alkuperäisen Anthropic-päätepisteen. Täytä perus-URL, API-avain ja Mallitunniste — Routerly hoitaa lopun."
+          "a": "Siirry kohtaan Mallit → Lisää malli. Voit lisätä minkä tahansa OpenAI-yhteensopivan palveluntarjoajan (Ollama, LM Studio, mukautetut päätepisteet) tai alkuperäisen Anthropic-päätepisteen. Täytä perus-URL, API-avain ja mallitunniste — Routerly hoitaa lopun."
         },
         "dataStored": {
           "q": "Tallennetaanko dataani? Kirjataanko kehotteitani?",
@@ -4486,7 +4486,7 @@
       "confirmDisconnect": "Katkaistaanko yhteys \"{{name}}\"? Gateway-asiakkaat eivät voi enää kutsua sen työkaluja, ennen kuin joku valtuuttaa sen uudelleen.",
       "notRevoked": "Yhteys katkaistu täällä, mutta palveluntarjoaja ei vahvistanut peruuttamista: poista Routerly myös tililtäsi siellä.",
       "connected": "Palvelin on valtuutettu. Voit nyt löytää sen työkalut.",
-      "publicUrlWarning": "Routerlyn julkinen URL osoittaa localhostiin: kirjautumisen jälkeen selaimesi ei palaa tänne. Aseta julkinen URL asetuksissa.",
+      "publicUrlWarning": "Routerlyn julkinen URL osoittaa localhostiin: kirjautumisen jälkeen selaimesi ei palaa tänne. Aseta julkinen URL Asetuksissa.",
       "clientId": "Client ID",
       "clientIdHint": "Jätä tyhjäksi: Routerly rekisteröi itsensä.",
       "clientSecret": "Client secret",
@@ -4676,6 +4676,6 @@
     "syncNotVerified": "{{count}} luettelon mallia ei ole vahvistettu, eikä niitä ehdotettu."
   },
   "apiErrors": {
-    "model_not_selectable": "Nämä Mallit eivät voi vastaanottaa liikennettä: {{models}}. Ota ne käyttöön Mallit-sivulla tai valitse muut."
+    "model_not_selectable": "Nämä mallit eivät voi vastaanottaa liikennettä: {{models}}. Ota ne käyttöön Mallit-sivulla tai valitse muut."
   }
 }

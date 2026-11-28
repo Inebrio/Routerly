@@ -695,7 +695,7 @@
       "decisionModels": "Beslutningsmodel og reserver",
       "minConfidence": "Mindste sikkerhed",
       "minConfidenceHint": "Under denne gennemsnitlige sikkerhed for beslutningsmodellen rangerer standardalgoritmen kandidaterne. Standard: {{value}} %.",
-      "noDecisionModel": "Ingen beslutningsmodel tilgængelig. Tilføj en i models."
+      "noDecisionModel": "Ingen beslutningsmodel tilgængelig. Tilføj en i Models."
     },
     "clear": "Ryd",
     "sortable": {
@@ -2123,7 +2123,7 @@
         "labels": "Labels",
         "perModelLimits": "Grænser pr. model",
         "perModelLimitsHint": "Overstyr globale og router-niveau-grænser for forespørgsler, der bruger dette token.",
-        "noTargetModels": "Tilføj målmodeller på fanen routing først.",
+        "noTargetModels": "Tilføj målmodeller på fanen Routing først.",
         "noOverride": "ingen overstyring",
         "noLimits": "Ingen grænser",
         "noLimitsSet": "Ingen grænser angivet — nedarver fra parent. Tilføj en grænse nedenfor for at overstyre.",
@@ -2717,7 +2717,7 @@
         "custom": "Brugerdefineret",
         "connection": "Forbindelse",
         "selectPlaceholder": "— vælg en forbindelse —",
-        "noneAvailable": "Ingen forudkonfigurerede Forbindelser for denne udbyder. Skift til brugerdefineret, eller opret en på siden Forbindelser.",
+        "noneAvailable": "Ingen forudkonfigurerede forbindelser for denne udbyder. Skift til brugerdefineret, eller opret en på siden Forbindelser.",
         "editHint": "Redigering af denne forbindelse senere opdaterer hver model, der er bundet til den."
       },
       "capabilities": {
@@ -4676,6 +4676,6 @@
     "syncNotVerified": "{{count}} katalogmodeller er ikke verificerede og blev ikke foreslået."
   },
   "apiErrors": {
-    "model_not_selectable": "Disse Modeller kan ikke modtage trafik: {{models}}. Aktivér dem under Modeller, eller vælg andre."
+    "model_not_selectable": "Disse modeller kan ikke modtage trafik: {{models}}. Aktivér dem under Modeller, eller vælg andre."
   }
 }

@@ -35,7 +35,7 @@
       "mcp": "Pasarela MCP"
     },
     "banner": {
-      "permissionWarning": "Algunos archivos de Configuración tienen acceso permisivo ({{files}}). El inicio y las solicitudes siguen funcionando. Solucionarlo desde Configuración → Seguridad, o desde el sistema de archivos del host cuando sea conveniente.",
+      "permissionWarning": "Algunos archivos de configuración tienen acceso permisivo ({{files}}). El inicio y las solicitudes siguen funcionando. Solucionarlo desde Configuración → Seguridad, o desde el sistema de archivos del host cuando sea conveniente.",
       "permissionBlocked": "Algunos datos no están disponibles temporalmente. Se ha notificado a un administrador.",
       "dismiss": "Descartar",
       "updateAvailable": "Routerly v{{latest}} está disponible. Tienes la v{{current}}.",
@@ -2123,7 +2123,7 @@
         "labels": "Etiquetas",
         "perModelLimits": "Límites por modelo",
         "perModelLimitsHint": "Anula los límites globales y de nivel de enrutador para las solicitudes que usan este token.",
-        "noTargetModels": "Añade modelos objetivo en la pestaña de enrutamiento primero.",
+        "noTargetModels": "Añade modelos objetivo en la pestaña de Enrutamiento primero.",
         "noOverride": "sin anulación",
         "noLimits": "Sin límites",
         "noLimitsSet": "No hay límites configurados — se hereda del padre. Añade un límite abajo para anularlo.",
@@ -2717,7 +2717,7 @@
         "custom": "Personalizada",
         "connection": "Conexión",
         "selectPlaceholder": "— seleccionar una conexión —",
-        "noneAvailable": "No hay Conexiones preconfiguradas para este proveedor. Cambia a personalizada, o crea una en la página de Conexiones.",
+        "noneAvailable": "No hay conexiones preconfiguradas para este proveedor. Cambia a personalizada, o crea una en la página de Conexiones.",
         "editHint": "Editar esta conexión más tarde actualizará todos los modelos vinculados a ella."
       },
       "capabilities": {
@@ -4676,6 +4676,6 @@
     "syncNotVerified": "{{count}} modelos del catálogo no están verificados y no se propusieron."
   },
   "apiErrors": {
-    "model_not_selectable": "Estos Modelos no pueden recibir tráfico: {{models}}. Habilítelos en Modelos o elija otros."
+    "model_not_selectable": "Estos modelos no pueden recibir tráfico: {{models}}. Habilítelos en Modelos o elija otros."
   }
 }

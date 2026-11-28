@@ -35,11 +35,11 @@
       "mcp": "MCP gateway"
     },
     "banner": {
-      "permissionWarning": "Ang ilang mga configuration files ay may permissive access ({{files}}). Ang startup at mga requests ay patuloy na gumagana. Ayusin ito mula sa Mga setting → Seguridad, o mula sa host filesystem kung convenient.",
+      "permissionWarning": "Ang ilang mga configuration files ay may permissive access ({{files}}). Ang startup at mga requests ay patuloy na gumagana. Ayusin ito mula sa Mga Setting → Seguridad, o mula sa host filesystem kung convenient.",
       "permissionBlocked": "Ang ilang data ay pansamantalang hindi available. Naabisuhan na ang isang administrador.",
       "dismiss": "Isara",
       "updateAvailable": "Available na ang Routerly v{{latest}}. Ikaw ay sa v{{current}}.",
-      "updateLink": "I-update sa Mga setting",
+      "updateLink": "I-update sa Mga Setting",
       "mfaRequired": "Kinakailangan ang two-factor authentication para sa instance na ito.",
       "mfaLink": "I-set up ang 2FA sa iyong profile",
       "mfaSuffix": "para protektahan ang iyong account.",
@@ -695,7 +695,7 @@
       "decisionModels": "Modelo ng desisyon at mga reserba",
       "minConfidence": "Pinakamababang kumpiyansa",
       "minConfidenceHint": "Kapag mas mababa rito ang karaniwang kumpiyansa ng decision model, ang default na algorithm ang magraranggo sa mga kandidato. Default: {{value}}%.",
-      "noDecisionModel": "Walang magagamit na modelo ng desisyon. Magdagdag ng isa sa Mga modelo."
+      "noDecisionModel": "Walang magagamit na modelo ng desisyon. Magdagdag ng isa sa Mga Modelo."
     },
     "clear": "I-clear",
     "sortable": {
@@ -731,17 +731,17 @@
         "wrong_kind": "Hindi angkop na uri"
       },
       "hint": {
-        "disabled": "Naka-disable ang modelong ito at walang natatanggap na traffic. I-enable muli sa Mga modelo o pumili ng iba.",
-        "new": "Hindi pa naka-enable ang modelong ito at walang natatanggap na traffic. I-enable sa Mga modelo o pumili ng iba.",
+        "disabled": "Naka-disable ang modelong ito at walang natatanggap na traffic. I-enable muli sa Mga Modelo o pumili ng iba.",
+        "new": "Hindi pa naka-enable ang modelong ito at walang natatanggap na traffic. I-enable sa Mga Modelo o pumili ng iba.",
         "unavailable": "Hindi ito iniaalok ng provider sa ngayon, kaya walang natatanggap na traffic. Pumili ng iba.",
-        "connection_disabled": "Naka-disable ang koneksyon nito, kaya walang natatanggap na traffic. I-enable muli sa Mga koneksyon o pumili ng iba.",
+        "connection_disabled": "Naka-disable ang koneksyon nito, kaya walang natatanggap na traffic. I-enable muli sa Mga Koneksyon o pumili ng iba.",
         "orphan": "Wala na ang koneksyon nito, kaya walang natatanggap na traffic. Pumili ng iba.",
         "missing": "Wala na ang modelong ito. Pumili ng iba.",
         "wrong_kind": "Hindi bagay ang uri ng modelong ito sa function na ito. Pumili ng iba."
       },
       "openModels": "Buksan ang mga modelo",
       "openConnections": "Buksan ang mga koneksyon",
-      "none": "Walang mapipiling modelo: mag-enable ng isa sa Mga modelo.",
+      "none": "Walang mapipiling modelo: mag-enable ng isa sa Mga Modelo.",
       "loadError": "Hindi ma-load ang mga modelo. I-reload ang pahina."
     },
     "headerRows": {
@@ -1711,7 +1711,7 @@
       },
       "sessionMaxHours": "Haba ng session (oras)",
       "sessionMaxHoursHint": "Pagkalipas ng ganitong karaming oras mula sa login sa identity provider, kailangang mag-sign in muli roon ang mga tao. Ipapatupad na noon ang mga pagbabago at pagtanggal ng grupo sa provider (ang session na bukas na ay maaaring tumagal nang hanggang isang oras pa). Mula 1 hanggang 720.",
-      "publicUrlWarning": "Gumagamit ng localhost ang redirect URI, pero wala kayo sa makinang ito. Itakda muna ang public URL sa Mga setting › Pangkalahatan (CLI: routerly service configure --public-url), pagkatapos ay i-register sa identity provider ang redirect URI na ipinapakita rito."
+      "publicUrlWarning": "Gumagamit ng localhost ang redirect URI, pero wala kayo sa makinang ito. Itakda muna ang public URL sa Mga Setting › Pangkalahatan (CLI: routerly service configure --public-url), pagkatapos ay i-register sa identity provider ang redirect URI na ipinapakita rito."
     }
   },
   "routers": {
@@ -1757,7 +1757,7 @@
         "rewrite": "Rewrite",
         "callConfig": "Kahulugan ng tawag"
       },
-      "backToRouters": "Bumalik sa Mga router",
+      "backToRouters": "Bumalik sa Mga Router",
       "backToRoutersTitle": "Bumalik sa mga router",
       "newRouter": "Bagong router",
       "newKind": "Bagong {{kind}}",
@@ -1949,7 +1949,7 @@
         "assignProfileFailed": "Nabigong itakda ang routing profile",
         "duplicateTargets": "Hindi maaaring magkaroon ng duplikado ang mga target model.",
         "saveFailed": "Error sa pagsave ng routing ng router",
-        "noProfileAvailable": "Walang available na routing profile. Gumawa ng isa mula sa profiles page."
+        "noProfileAvailable": "Walang available na routing profile. Gumawa ng isa mula sa Profiles page."
       },
       "form": {
         "routing": "Routing",
@@ -1958,7 +1958,7 @@
         "customMode": "Custom",
         "routingProfile": "Routing profile",
         "builtinSuffix": "(built-in)",
-        "profileHint": "Ang mga patakaran ay galing sa profile at sumusunod sa mga pagbabago nito. I-edit ang mga ito sa profiles page, o lumipat sa custom upang magsimula mula sa kopya nito.",
+        "profileHint": "Ang mga patakaran ay galing sa profile at sumusunod sa mga pagbabago nito. I-edit ang mga ito sa Profiles page, o lumipat sa custom upang magsimula mula sa kopya nito.",
         "saved": "Na-save!",
         "saveRoutingConfiguration": "I-save ang konfigurasyon ng routing"
       },
@@ -2020,7 +2020,7 @@
       "profileSelect": {
         "ariaLabel": "Optimizer profile",
         "builtinLabel": "{{label}} (built-in)",
-        "hint": "Ang mga hakbang ay galing sa profile at sumusunod sa mga pagbabago nito. I-edit ang mga ito sa profiles page, o lumipat sa custom upang magsimula mula sa kopya nito.",
+        "hint": "Ang mga hakbang ay galing sa profile at sumusunod sa mga pagbabago nito. I-edit ang mga ito sa Profiles page, o lumipat sa custom upang magsimula mula sa kopya nito.",
         "disabledSuffix": "(naka-disable)",
         "thresholdSuffix": ", threshold {{threshold}}",
         "none": "Walang profile",
@@ -2068,7 +2068,7 @@
         "assignFailed": "Nabigong itakda ang optimizer profile",
         "saveFailed": "Error sa pagsave ng mga optimizer",
         "previewFailed": "Error sa pagpatakbo ng preview",
-        "noProfileAvailable": "Walang available na optimizer profile. Gumawa ng isa mula sa profiles page."
+        "noProfileAvailable": "Walang available na optimizer profile. Gumawa ng isa mula sa Profiles page."
       },
       "enable": "I-enable ang mga optimizer",
       "offHint": "Naka-off: walang optimizer na tumatakbo at ipinapadala ang mga request nang hindi binabago. Nananatili ang naka-save na pipeline at profile; i-on para gamitin ulit."
@@ -2123,7 +2123,7 @@
         "labels": "Mga label",
         "perModelLimits": "Mga limitasyon kada model",
         "perModelLimitsHint": "I-override ang global at router-level na limitasyon para sa mga request na gumagamit ng token na ito.",
-        "noTargetModels": "Magdagdag muna ng target model sa routing tab.",
+        "noTargetModels": "Magdagdag muna ng target model sa Routing tab.",
         "noOverride": "walang override",
         "noLimits": "Walang limitasyon",
         "noLimitsSet": "Walang itinakdang limitasyon — nagmana mula sa parent. Magdagdag ng limitasyon sa ibaba upang i-override.",
@@ -2226,7 +2226,7 @@
       "profileSelect": {
         "ariaLabel": "Security profile",
         "builtinLabel": "{{label}} (built-in)",
-        "hint": "Ang guardrails at PII policies ay galing sa profile at sumusunod sa mga pagbabago nito. I-edit ang mga ito sa profiles page, o lumipat sa custom upang magsimula mula sa kopya nito.",
+        "hint": "Ang guardrails at PII policies ay galing sa profile at sumusunod sa mga pagbabago nito. I-edit ang mga ito sa Profiles page, o lumipat sa custom upang magsimula mula sa kopya nito.",
         "blockingSuffix": ", humaharang",
         "disabledSuffix": ", naka-disable",
         "piiRedaction": "Pagtatanggal ng PII ({{target}})",
@@ -2244,7 +2244,7 @@
       "errors": {
         "assignFailed": "Nabigong itakda ang security profile",
         "saveFailed": "Error sa pagsave ng mga setting ng seguridad",
-        "noProfileAvailable": "Walang available na security profile. Gumawa ng isa mula sa profiles page."
+        "noProfileAvailable": "Walang available na security profile. Gumawa ng isa mula sa Profiles page."
       },
       "enable": "I-on ang seguridad",
       "offHint": "Naka-off: walang guardrail o PII check na tumatakbo, ipinapadala ang mga request nang gaya ng dati. Nananatili ang mga naka-save na rule, PII policy, at profile; i-on ang seguridad para patakbuhin ulit ang mga ito.",
@@ -2459,7 +2459,7 @@
       }
     },
     "form": {
-      "backToConnections": "Bumalik sa Mga koneksyon",
+      "backToConnections": "Bumalik sa Mga Koneksyon",
       "editTitle": "I-edit ang koneksyon",
       "addTitle": "Magdagdag ng koneksyon",
       "createNoPermission": "Hindi makakagawa ng mga koneksyon ang iyong role (kailangan ang connections:manage).",
@@ -2572,7 +2572,7 @@
   },
   "models": {
     "discovery": {
-      "backToModels": "Bumalik sa Mga model",
+      "backToModels": "Bumalik sa Mga Model",
       "title": "Pagdiskubre ng modelo",
       "subtitle": "Tingnan ang mga available na model at idagdag ang mga ito sa iyong routing configuration",
       "count": "{{count}} model",
@@ -2657,7 +2657,7 @@
       }
     },
     "form": {
-      "backToModels": "Bumalik sa Mga model",
+      "backToModels": "Bumalik sa Mga Model",
       "title": {
         "add": "Magdagdag ng model",
         "edit": "I-edit ang model",
@@ -2717,7 +2717,7 @@
         "custom": "Custom",
         "connection": "Koneksyon",
         "selectPlaceholder": "— piliin ang koneksyon —",
-        "noneAvailable": "Walang preconfigured na koneksyon para sa provider na ito. Lumipat sa custom, o gumawa ng isa sa connections page.",
+        "noneAvailable": "Walang preconfigured na koneksyon para sa provider na ito. Lumipat sa custom, o gumawa ng isa sa Connections page.",
         "editHint": "Ang pag-edit ng koneksyong ito sa susunod ay nag-a-update sa bawat model na naikabit dito."
       },
       "capabilities": {
@@ -3694,11 +3694,11 @@
         },
         "routing": {
           "q": "Paano gumagana ang model routing?",
-          "a": "Ang bawat router ay may routing policy na nagpapasya kung aling model ang tumatanggap ng request. Ang mga patakaran ay kinabibilangan ng round-robin, pinakamurang gastos, pinakamabilis na tugon, fallback chains, at iba pa. I-konfigure mo ang mga ito kada router sa ilalim ng routers → Routing."
+          "a": "Ang bawat router ay may routing policy na nagpapasya kung aling model ang tumatanggap ng request. Ang mga patakaran ay kinabibilangan ng round-robin, pinakamurang gastos, pinakamabilis na tugon, fallback chains, at iba pa. I-konfigure mo ang mga ito kada router sa ilalim ng Routers → Routing."
         },
         "addModel": {
           "q": "Paano magdagdag ng bagong AI model?",
-          "a": "Pumunta sa models → Add model. Maaari kang magdagdag ng kahit anong OpenAI-compatible provider (Ollama, LM Studio, custom endpoints) o native Anthropic endpoint. Punan ang base URL, API key, at model ID — bahala na ang Routerly sa iba."
+          "a": "Pumunta sa Models → Add model. Maaari kang magdagdag ng kahit anong OpenAI-compatible provider (Ollama, LM Studio, custom endpoints) o native Anthropic endpoint. Punan ang base URL, API key, at model ID — bahala na ang Routerly sa iba."
         },
         "dataStored": {
           "q": "Naiimbak ba ang aking data? Naitatala ba ang aking mga prompt?",
@@ -3765,7 +3765,7 @@
       "loadFailed": "Nabigong i-load ang user",
       "saveFailed": "Nabigong i-save"
     },
-    "ssoManaged": "Pinamamahalaan ng single sign-on ang account na ito. Ang email, role at mga router ay sumusunod sa mga grupo ng identity provider sa bawat login; baguhin ang pag-map ng grupo sa Mga setting › Seguridad.",
+    "ssoManaged": "Pinamamahalaan ng single sign-on ang account na ito. Ang email, role at mga router ay sumusunod sa mga grupo ng identity provider sa bawat login; baguhin ang pag-map ng grupo sa Mga Setting › Seguridad.",
     "suspended": "Naka-suspend ang account na ito: tinanggihan ang huling single sign-on login dahil walang role na tumutugma sa mga grupo nito. Ang ipinapakitang role at mga router ay ang huling alam. Gagana itong muli pagkatapos ng susunod na matagumpay na single sign-on login."
   },
   "roles": {
@@ -3886,7 +3886,7 @@
       "security-complete": "Kumpletong proteksyon"
     },
     "form": {
-      "backToProfiles": "Bumalik sa Mga profile",
+      "backToProfiles": "Bumalik sa Mga Profile",
       "newProfileTitle": {
         "routing": "Bagong routing profile",
         "optimizer": "Bagong optimizer profile",
@@ -3973,7 +3973,7 @@
       "replaceToken": "Palitan",
       "withRouterToken": "ng router token:",
       "createOne": "gumawa ng isa",
-      "onRoutersPage": "sa routers page.",
+      "onRoutersPage": "sa Routers page.",
       "modelLabel": "Model:",
       "modelHint": "ipinapasa ang pagpili sa Routerly, kahit anong model id mula sa",
       "modelsLink": "Mga model",
@@ -4021,7 +4021,7 @@
       "apiKeyDescription": "Isang router token, ipinapadala bilang",
       "or": "o",
       "createOne": "Gumawa ng isa",
-      "onRoutersPage": "sa routers page.",
+      "onRoutersPage": "sa Routers page.",
       "modelDescription": "hahayaan ang Routerly na pumili. Kahit anong model id mula sa",
       "modelsLink": "Mga model",
       "worksToo": "page ay gumagana din."
@@ -4486,7 +4486,7 @@
       "confirmDisconnect": "Idiskonekta ang \"{{name}}\"? Hindi na makakatawag ang mga gateway client sa mga tool nito hanggang may mag-authorize muli.",
       "notRevoked": "Nadiskonekta dito, ngunit hindi kinumpirma ng provider ang pag-revoke: alisin din ang Routerly sa iyong account doon.",
       "connected": "Awtorisado na ang server. Maaari mo nang tuklasin ang mga tool nito.",
-      "publicUrlWarning": "Ang public URL ng Routerly ay tumuturo sa localhost: pagkatapos mag-sign in, hindi na babalik dito ang iyong browser. Itakda ang public URL sa settings.",
+      "publicUrlWarning": "Ang public URL ng Routerly ay tumuturo sa localhost: pagkatapos mag-sign in, hindi na babalik dito ang iyong browser. Itakda ang public URL sa Settings.",
       "clientId": "Client ID",
       "clientIdHint": "Iwanang blangko: magrerehistro mismo ang Routerly.",
       "clientSecret": "Client secret",
@@ -4676,6 +4676,6 @@
     "syncNotVerified": "{{count}} modelo ng catalog ang hindi na-verify at hindi iminungkahi."
   },
   "apiErrors": {
-    "model_not_selectable": "Hindi makakatanggap ng traffic ang Mga modelong ito: {{models}}. I-enable ang mga ito sa Mga modelo o pumili ng iba."
+    "model_not_selectable": "Hindi makakatanggap ng traffic ang mga modelong ito: {{models}}. I-enable ang mga ito sa Mga Modelo o pumili ng iba."
   }
 }

@@ -695,7 +695,7 @@
       "decisionModels": "Beslissingsmodel en reserves",
       "minConfidence": "Minimale zekerheid",
       "minConfidenceHint": "Onder deze gemiddelde zekerheid van het beslismodel rangschikt het standaardalgoritme de kandidaten. Standaard: {{value}}%.",
-      "noDecisionModel": "Geen beslissingsmodel beschikbaar. Voeg er een toe in models."
+      "noDecisionModel": "Geen beslissingsmodel beschikbaar. Voeg er een toe in Models."
     },
     "clear": "Wissen",
     "sortable": {
@@ -1958,7 +1958,7 @@
         "customMode": "Aangepast",
         "routingProfile": "Routeringsprofiel",
         "builtinSuffix": "(ingebouwd)",
-        "profileHint": "Beleid komt uit het profiel en volgt de wijzigingen ervan. Bewerk ze op de Profielenpagina of schakel naar aangepast om met een kopie van deze te beginnen.",
+        "profileHint": "Beleid komt uit het profiel en volgt de wijzigingen ervan. Bewerk ze op de profielenpagina of schakel naar aangepast om met een kopie van deze te beginnen.",
         "saved": "Opgeslagen!",
         "saveRoutingConfiguration": "Routeringsconfiguratie opslaan"
       },
@@ -2020,7 +2020,7 @@
       "profileSelect": {
         "ariaLabel": "Optimizerprofiel",
         "builtinLabel": "{{label}} (ingebouwd)",
-        "hint": "Stappen komen uit het profiel en volgen de wijzigingen ervan. Bewerk ze op de Profielenpagina of schakel naar aangepast om met een kopie van deze te beginnen.",
+        "hint": "Stappen komen uit het profiel en volgen de wijzigingen ervan. Bewerk ze op de profielenpagina of schakel naar aangepast om met een kopie van deze te beginnen.",
         "disabledSuffix": "(uitgeschakeld)",
         "thresholdSuffix": ", drempel {{threshold}}",
         "none": "Geen profiel",
@@ -2226,7 +2226,7 @@
       "profileSelect": {
         "ariaLabel": "Veiligheidsprofiel",
         "builtinLabel": "{{label}} (ingebouwd)",
-        "hint": "Garanties en PII-beleid komen uit het profiel en volgen de wijzigingen ervan. Bewerk ze op de Profielenpagina of schakel naar aangepast om met een kopie van deze te beginnen.",
+        "hint": "Garanties en PII-beleid komen uit het profiel en volgen de wijzigingen ervan. Bewerk ze op de profielenpagina of schakel naar aangepast om met een kopie van deze te beginnen.",
         "blockingSuffix": ", blokkering",
         "disabledSuffix": ", uitgeschakeld",
         "piiRedaction": "PII-redactie ({{target}})",
@@ -2717,7 +2717,7 @@
         "custom": "Aangepast",
         "connection": "Verbinding",
         "selectPlaceholder": "- selecteer een verbinding -",
-        "noneAvailable": "Geen vooraf geconfigureerde Verbindingen voor deze provider. Schakel over naar aangepast of maak een op de Verbindingenpagina.",
+        "noneAvailable": "Geen vooraf geconfigureerde verbindingen voor deze provider. Schakel over naar aangepast of maak een op de verbindingenpagina.",
         "editHint": "Deze verbinding later bewerken werkt elke modelupdate bij die eraan is gekoppeld."
       },
       "capabilities": {
@@ -4135,7 +4135,7 @@
       "tools": "met hulpmiddelen",
       "invalid": "Voer een aantal tokens in, 0 of meer.",
       "result": "Een verzoek van {{tokens}} tokens valt in niveau {{tier}}. Het wordt aangeroepen met:",
-      "mechanicalOnly": "De voorvertoning Gebruikt alleen de tokendrempels: modelgebaseerd beleid (in beide modi) leest het echte verzoek en wordt hier niet gesimuleerd. Probeer ze in de Speeltuin en controleer ze in Gebruik.",
+      "mechanicalOnly": "De voorvertoning gebruikt alleen de tokendrempels: modelgebaseerd beleid (in beide modi) leest het echte verzoek en wordt hier niet gesimuleerd. Probeer ze in de Speeltuin en controleer ze in Gebruik.",
       "outputTokens": "Door het voorbeeldverzoek aangevraagde uitvoertokens",
       "outputTokensPlaceholder": "optioneel",
       "outputTokensUnit": "aangevraagde uitvoertokens"
@@ -4676,6 +4676,6 @@
     "syncNotVerified": "{{count}} catalogusmodellen zijn niet geverifieerd en zijn niet voorgesteld."
   },
   "apiErrors": {
-    "model_not_selectable": "Deze Modellen kunnen geen verkeer ontvangen: {{models}}. Schakel ze in bij Modellen of kies andere."
+    "model_not_selectable": "Deze modellen kunnen geen verkeer ontvangen: {{models}}. Schakel ze in bij Modellen of kies andere."
   }
 }

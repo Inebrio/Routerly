@@ -2123,7 +2123,7 @@
         "labels": "Etiketlər",
         "perModelLimits": "Model üzrə limitlər",
         "perModelLimitsHint": "Bu tokendən istifadə edən sorğular üçün qlobal və router səviyyəli limitləri ötürün.",
-        "noTargetModels": "Əvvəlcə yönləndirmə tabında hədəf modellər əlavə edin.",
+        "noTargetModels": "Əvvəlcə Yönləndirmə tabında hədəf modellər əlavə edin.",
         "noOverride": "ötürmə yoxdur",
         "noLimits": "Limit yoxdur",
         "noLimitsSet": "Limit təyin edilməyib — valideyndən miras alır. Ötürmək üçün aşağıda limit əlavə edin.",
@@ -4135,7 +4135,7 @@
       "tools": "alətlərlə",
       "invalid": "0 və ya daha çox token sayı daxil edin.",
       "result": "{{tokens}} tokenlik sorğu səviyyə {{tier}}-dir. Çağırış bu parametrlərlə aparılır:",
-      "mechanicalOnly": "Önizləmə yalnız token hədlərini istifadə edir: model-əsaslı siyasətlər (hər iki rejimdə) real sorğunu oxuyur və burada simulyasiya edilmir. Onları Sınaq meydançasında yoxlayın və istifadədə görün.",
+      "mechanicalOnly": "Önizləmə yalnız token hədlərini istifadə edir: model-əsaslı siyasətlər (hər iki rejimdə) real sorğunu oxuyur və burada simulyasiya edilmir. Onları Sınaq meydançasında yoxlayın və İstifadədə görün.",
       "outputTokens": "Nümunə sorğu tərəfindən tələb olunan çıxış tokenləri",
       "outputTokensPlaceholder": "isteğe bağlı",
       "outputTokensUnit": "istənən çıxış tokenləri"
@@ -4145,8 +4145,8 @@
       "values_single_cap": "{{policy}} inkişaf etmiş rejimdedir, amma çıxış həddi başlanğıc və son qiymətləri eynidir ({{value}}): model bunu dəyişə bilməz.",
       "no_policy_enabled": "Heç bir siyasət aktiv deyil: sorğu dəyişdirilmir."
     },
-    "evidence": "İşlədiyini görmək üçün çağırışları istifadədə açın: çağırış detalları səviyyəni, mənbəni (router və ya profil) və tətbiq edilmiş və ya keçilmiş ayarları göstərir, və iz yazısı \"router:call-config\" səviyyənin necə qərar verildiyini göstərir.",
-    "evidenceLink": "Bu routerin çağırışlarını istifadədə açın",
+    "evidence": "İşlədiyini görmək üçün çağırışları İstifadədə açın: çağırış detalları səviyyəni, mənbəni (router və ya profil) və tətbiq edilmiş və ya keçilmiş ayarları göstərir, və iz yazısı \"router:call-config\" səviyyənin necə qərar verildiyini göstərir.",
+    "evidenceLink": "Bu routerin çağırışlarını İstifadədə açın",
     "policies": {
       "title": "Çətinliyi qərar verən siyasətlər",
       "intro": "Birinci daha çox çəkiyə malikdir. Aktiv siyasətlər paralel işləyir.",
@@ -4243,7 +4243,7 @@
       "inherited": "Bağlantıdan mirasdır: {{value}}",
       "inheritedNone": "Bağlantıda bildirilmir (məlum deyil)",
       "ownHint": "Burada dəyər bildirmə bu model üçün bağlantını üstün tutur.",
-      "usedBy": "Bu iddialar, bu modeli istifadə edən hər bir router-in gizlilik tələblərinə uyğun olaraq yoxlanılır (router, routing bölməsi). Bildirilən iddia olmadıqda, router lazım gəldikdə model çıxarılır.",
+      "usedBy": "Bu iddialar, bu modeli istifadə edən hər bir router-in gizlilik tələblərinə uyğun olaraq yoxlanılır (router, Routing bölməsi). Bildirilən iddia olmadıqda, router lazım gəldikdə model çıxarılır.",
       "inheritedOverride": "Bağlantını üstələyir ({{value}})"
     },
     "errors": {
@@ -4338,7 +4338,7 @@
     "effects": {
       "title": "Routerlər üzərində təsir",
       "hint": "Gizlilik tələbləri olan routerlər və bu bəyanatı necə qiymətləndirirlər (saxlanmış versiya).",
-      "none": "Hələ heç bir router üçün gizlilik tələbləri yoxdur. Router-in routing bölməsində təyin edin.",
+      "none": "Hələ heç bir router üçün gizlilik tələbləri yoxdur. Router-in Routing bölməsində təyin edin.",
       "notUsed": "Tələbləri olan heç bir router tərəfindən istifadə edilmir.",
       "eligible": "tələbləri ödəyir",
       "excluded": "istisna edilir",
@@ -4675,6 +4675,6 @@
     "syncNotVerified": "{{count}} kataloq modeli yoxlanılmayıb və təklif olunmayıb."
   },
   "apiErrors": {
-    "model_not_selectable": "Bu Modellər trafik qəbul edə bilməz: {{models}}. Onları Modellər bölməsində aktivləşdirin və ya başqalarını seçin."
+    "model_not_selectable": "Bu modellər trafik qəbul edə bilməz: {{models}}. Onları Modellər bölməsində aktivləşdirin və ya başqalarını seçin."
   }
 }

@@ -2123,7 +2123,7 @@
         "labels": "Rótulos",
         "perModelLimits": "Limites por modelo",
         "perModelLimitsHint": "Substitua limites globais e ao nível do router para pedidos usando este token.",
-        "noTargetModels": "Adicione modelos de destino no separador encaminhamento primeiro.",
+        "noTargetModels": "Adicione modelos de destino no separador Encaminhamento primeiro.",
         "noOverride": "sem substituição",
         "noLimits": "Sem limites",
         "noLimitsSet": "Sem limites definidos — herdando do elemento-pai. Adicione um limite abaixo para substituir.",
@@ -4676,6 +4676,6 @@
     "syncNotVerified": "{{count}} modelos do catálogo não estão verificados e não foram propostos."
   },
   "apiErrors": {
-    "model_not_selectable": "Estes Modelos não podem receber tráfego: {{models}}. Ative-os em Modelos ou escolha outros."
+    "model_not_selectable": "Estes modelos não podem receber tráfego: {{models}}. Ative-os em Modelos ou escolha outros."
   }
 }

@@ -2717,7 +2717,7 @@
         "custom": "Anpassad",
         "connection": "Anslutning",
         "selectPlaceholder": "— välj en anslutning —",
-        "noneAvailable": "Inga förkonfigurerade Anslutningar för denna leverantör. Byt till anpassad eller skapa en på anslutningssidan.",
+        "noneAvailable": "Inga förkonfigurerade anslutningar för denna leverantör. Byt till anpassad eller skapa en på anslutningssidan.",
         "editHint": "Redigering av denna anslutning senare uppdaterar alla modeller bundna till den."
       },
       "capabilities": {
@@ -4676,6 +4676,6 @@
     "syncNotVerified": "{{count}} katalogmodeller är inte verifierade och föreslogs inte."
   },
   "apiErrors": {
-    "model_not_selectable": "Dessa Modeller kan inte ta emot trafik: {{models}}. Aktivera dem under Modeller eller välj andra."
+    "model_not_selectable": "Dessa modeller kan inte ta emot trafik: {{models}}. Aktivera dem under Modeller eller välj andra."
   }
 }

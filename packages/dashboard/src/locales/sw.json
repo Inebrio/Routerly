@@ -741,7 +741,7 @@
       },
       "openModels": "Fungua modeli",
       "openConnections": "Fungua miunganisho",
-      "none": "Hakuna Modeli inayoweza kuchaguliwa: washa moja katika Modeli.",
+      "none": "Hakuna modeli inayoweza kuchaguliwa: washa moja katika Modeli.",
       "loadError": "Imeshindwa kupakia modeli. Pakia ukurasa upya."
     },
     "headerRows": {
@@ -1949,7 +1949,7 @@
         "assignProfileFailed": "Kushindwa kugawia wasifu wa njia",
         "duplicateTargets": "Modeli za lengwa haziwezi kuwa na nakala.",
         "saveFailed": "Hitilafu kutengeneza njia ya njia",
-        "noProfileAvailable": "Hakuna Wasifu wa njia linalodumisha. Tengeneza moja kutoka ukurasa wa Wasifu."
+        "noProfileAvailable": "Hakuna wasifu wa njia linalodumisha. Tengeneza moja kutoka ukurasa wa Wasifu."
       },
       "form": {
         "routing": "Njia",
@@ -1958,7 +1958,7 @@
         "customMode": "Kawaida",
         "routingProfile": "Wasifu wa njia",
         "builtinSuffix": "(inajengwa ndani)",
-        "profileHint": "Sera nyuma Wasifu na fuata mabadiliko yake. Hariri kwenye ukurasa wa Wasifu, au badilisha kuwa kawaida kuanzisha kutoka nakala ya sera.",
+        "profileHint": "Sera nyuma wasifu na fuata mabadiliko yake. Hariri kwenye ukurasa wa Wasifu, au badilisha kuwa kawaida kuanzisha kutoka nakala ya sera.",
         "saved": "Kutunzwa!",
         "saveRoutingConfiguration": "Kutengeneza msanidi wa njia"
       },
@@ -2020,7 +2020,7 @@
       "profileSelect": {
         "ariaLabel": "Wasifu wa mboreshaji",
         "builtinLabel": "{{label}} (inajengwa ndani)",
-        "hint": "Hatua zenyuma Wasifu na fuata mabadiliko yake. Hariri kwenye ukurasa wa Wasifu, au badilisha kuwa kawaida kuanzisha kutoka nakala ya sera.",
+        "hint": "Hatua zenyuma wasifu na fuata mabadiliko yake. Hariri kwenye ukurasa wa Wasifu, au badilisha kuwa kawaida kuanzisha kutoka nakala ya sera.",
         "disabledSuffix": "(imezuiliwa)",
         "thresholdSuffix": ", kizingiti {{threshold}}",
         "none": "Hakuna wasifu",
@@ -2068,7 +2068,7 @@
         "assignFailed": "Kushindwa kugawia wasifu wa mboreshaji",
         "saveFailed": "Hitilafu kutengeneza waboreshaji",
         "previewFailed": "Hitilafu kuendesha muhtasari",
-        "noProfileAvailable": "Hakuna Wasifu wa mboreshaji linalodumisha. Tengeneza moja kutoka ukurasa wa Wasifu."
+        "noProfileAvailable": "Hakuna wasifu wa mboreshaji linalodumisha. Tengeneza moja kutoka ukurasa wa Wasifu."
       },
       "enable": "Washa viboreshaji",
       "offHint": "Imezimwa: hakuna kiboreshaji kinachoendeshwa na maombi yanatumwa kama yalivyo. Mfumo na hatua zilizohifadhiwa zinabaki; washa ili kuzitumia tena."
@@ -2123,7 +2123,7 @@
         "labels": "Lebo",
         "perModelLimits": "Vikomo vya kila modeli",
         "perModelLimitsHint": "Kuboreshwa vikomo vya jumla na kiwango cha njia kwa maombi yaliyotumia ishara hii.",
-        "noTargetModels": "Ongeza modeli za lengwa katika kichupo cha njia kwanza.",
+        "noTargetModels": "Ongeza modeli za lengwa katika kichupo cha Njia kwanza.",
         "noOverride": "hakuna kuboreshwa",
         "noLimits": "Hakuna vikomo",
         "noLimitsSet": "Hakuna vikomo iliyowekwa — kurithi kutoka wazazi. Ongeza kiwango hapa chini kuboreshwa.",
@@ -2226,7 +2226,7 @@
       "profileSelect": {
         "ariaLabel": "Wasifu wa usalama",
         "builtinLabel": "{{label}} (inajengwa ndani)",
-        "hint": "Ngati za kuzuia na sera za PII kutoka Wasifu na fuata mabadiliko yake. Hariri kwenye ukurasa wa Wasifu, au badilisha kuwa kawaida kuanzisha kutoka nakala ya sera.",
+        "hint": "Ngati za kuzuia na sera za PII kutoka wasifu na fuata mabadiliko yake. Hariri kwenye ukurasa wa Wasifu, au badilisha kuwa kawaida kuanzisha kutoka nakala ya sera.",
         "blockingSuffix": ", zuia",
         "disabledSuffix": ", imezuiliwa",
         "piiRedaction": "PII kuanisha ({{target}})",
@@ -2244,7 +2244,7 @@
       "errors": {
         "assignFailed": "Kushindwa kugawia wasifu wa usalama",
         "saveFailed": "Hitilafu kutengeneza mipangilio ya usalama",
-        "noProfileAvailable": "Hakuna Wasifu wa usalama linalodumisha. Tengeneza moja kutoka ukurasa wa Wasifu."
+        "noProfileAvailable": "Hakuna wasifu wa usalama linalodumisha. Tengeneza moja kutoka ukurasa wa Wasifu."
       },
       "enable": "Washa usalama",
       "offHint": "Imezimwa: hakuna ukaguzi wa guardrail au PII unaoendeshwa, maombi hutumwa jinsi yalivyo. Sheria, sera za PII na wasifu zilizohifadhiwa zinabaki; washa usalama ili kuziendesha tena.",
@@ -3694,11 +3694,11 @@
         },
         "routing": {
           "q": "Njia ya modeli inaendeska jinsi?",
-          "a": "Kila Njia ina sera ya Njia ambayo huamua modeli inapokeleza ombi. Sera zinajumuisha mzunguko wa pande, gharama ya chini, jibu la haraka, miingiliano ya kurudi, na zaidi. Husanidi kwa kila Njia chini ya Njia → Njia."
+          "a": "Kila njia ina sera ya njia ambayo huamua modeli inapokeleza ombi. Sera zinajumuisha mzunguko wa pande, gharama ya chini, jibu la haraka, miingiliano ya kurudi, na zaidi. Husanidi kwa kila njia chini ya Njia → Njia."
         },
         "addModel": {
           "q": "Jinsi gani ya kuongeza modeli jipya ya AI?",
-          "a": "Endelea Modeli → Ongeza Modeli. Unaweza kuongeza mtoa huduma yeyote thabiti OpenAI (Ollama, LM Studio, ncha za kawaida) au ncha ya Anthropic asili. Jaza URL ya msingi, funguo la API, na kitambulisho cha Modeli — Routerly itakabiliana na kupumzika."
+          "a": "Endelea Modeli → Ongeza modeli. Unaweza kuongeza mtoa huduma yeyote thabiti OpenAI (Ollama, LM Studio, ncha za kawaida) au ncha ya Anthropic asili. Jaza URL ya msingi, funguo la API, na kitambulisho cha modeli — Routerly itakabiliana na kupumzika."
         },
         "dataStored": {
           "q": "Je data yangu kutunzwa? Je onyo zangu kutunzwa katika goria?",
@@ -4642,7 +4642,7 @@
           "create": "Unda kikundi na upatie jina; weka chini ya kikundi cha mzazi ili kuiga muundo wa shirika > timu.",
           "assign": "Weka routers ambazo maombi yao yanapaswa kuhesabiwa kwa kikundi.",
           "limit": "Weka mipaka moja au zaidi (gharama, maombi au tokeni) kwa kipindi au dirisha linalozunguka.",
-          "watch": "Angalia Matumizi hapa na fungua <usageLink>Matumizi</usageLink> ili kuona maombi; rekodi ya ombi lililokataliwa inaonyesha kundi lililozuia hilo."
+          "watch": "Angalia matumizi hapa na fungua <usageLink>Matumizi</usageLink> ili kuona maombi; rekodi ya ombi lililokataliwa inaonyesha kundi lililozuia hilo."
         }
       },
       "emptyAction": "Unda kundi la kwanza"

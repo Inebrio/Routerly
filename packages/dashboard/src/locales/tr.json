@@ -2123,7 +2123,7 @@
         "labels": "Etiketler",
         "perModelLimits": "Model başına limitler",
         "perModelLimitsHint": "Bu jetonu kullanan istekleri global ve yönlendirici seviyesi limitlerini geçersiz kılın.",
-        "noTargetModels": "Önce yönlendirme sekmesine hedef modelleri ekleyin.",
+        "noTargetModels": "Önce Yönlendirme sekmesine hedef modelleri ekleyin.",
         "noOverride": "geçersiz kılma yok",
         "noLimits": "Sınırları yok",
         "noLimitsSet": "Limitler ayarlanmadı - ebeveynden devralınıyor. Geçersiz kılmak için aşağıya bir limit ekleyin.",

@@ -2123,7 +2123,7 @@
         "labels": "Étiquettes",
         "perModelLimits": "Limites par modèle",
         "perModelLimitsHint": "Remplacez les limites globales et au niveau du routeur pour les requêtes utilisant ce jeton.",
-        "noTargetModels": "Ajoutez d'abord des modèles cibles dans l'onglet routage.",
+        "noTargetModels": "Ajoutez d'abord des modèles cibles dans l'onglet Routage.",
         "noOverride": "pas de substitution",
         "noLimits": "Aucune limite",
         "noLimitsSet": "Aucune limite définie - héritage du parent. Ajoutez une limite ci-dessous pour remplacer.",
@@ -4676,6 +4676,6 @@
     "syncNotVerified": "{{count}} modèles du catalogue ne sont pas vérifiés et n'ont pas été proposés."
   },
   "apiErrors": {
-    "model_not_selectable": "Ces Modèles ne peuvent pas recevoir de trafic : {{models}}. Activez-les dans Modèles ou choisissez-en d’autres."
+    "model_not_selectable": "Ces modèles ne peuvent pas recevoir de trafic : {{models}}. Activez-les dans Modèles ou choisissez-en d’autres."
   }
 }

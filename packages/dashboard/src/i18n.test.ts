@@ -209,15 +209,49 @@ export function miscasedNames(value: string): string[] {
     // a single word all in lower case is a technical id (package, command), not the name
     .filter(found => found !== name && (name.includes(' ') || found !== found.toLowerCase())));
 }
+/** Page or tab names as a locale writes them mid-sentence (inflected, suffixed or in English). Exempt only where the
+ *  English value refers to a page with $t, and each form must still be there: lowering one fails the test. */
+const PAGE_MENTIONS: Record<string, string[]> = {
+  ar: ['Routing'],
+  az: ['Yönləndirmə', 'İstifadədə', 'Routing'],
+  bg: ['Маршрутизиране'],
+  bn: ['Models-এ', 'Settings-এ'],
+  cs: ['Models', 'Modelech', 'Směrování'],
+  da: ['Models', 'Routing'],
+  es: ['Enrutamiento'],
+  fi: ['Models', 'Reititys-välilehdellä', 'Asetuksissa'],
+  fil: ['Mga Setting', 'Mga Modelo', 'Mga Koneksyon', 'Mga Router', 'Mga Model', 'Mga Profile', 'Profiles', 'Routing', 'Connections', 'Routers', 'Models', 'Settings'],
+  fr: ['Routage'],
+  hi: ['Settings'],
+  hu: ['Útválasztás'],
+  id: ['Routing'],
+  ms: ['Routing'],
+  nl: ['Models'],
+  no: ['Ruting-fanen'],
+  pl: ['Modelach', 'Profili', 'Routing'],
+  'pt-BR': ['Roteamento'],
+  pt: ['Encaminhamento'],
+  ro: ['Rutare'],
+  ru: ['Routers', 'Models', 'Песочнице', 'Использовании'],
+  sk: ['Models', 'Modeloch', 'Smerovanie'],
+  sw: ['Njia'],
+  th: ['Models'],
+  tr: ['Yönlendirme', 'Oyun alanı'],
+  uk: ['Profiles', 'Routing', 'Connections', 'Models', 'Використанні'],
+  ur: ['Profiles', 'Routing', 'Connections', 'Routers', 'Settings'],
+  vi: ['Models', 'Định'],
+};
+const PAGE_REF_RE = /\$t\((?:app\.nav|routers\.layout\.tabs)\./;
 /** A page name quoted mid-sentence keeps the casing of its navigation label: where English uses $t(app.nav.x), the
  *  locale's own label is removed before the check, and so is the text of the models/usage page links. */
-function withoutPageNames(key: string, value: string, english: string, nav: Record<string, string>): string {
+function withoutPageNames(key: string, value: string, english: string, nav: Record<string, string>, mentions: string[]): string {
   let s = value.replace(/<(usage|models)Link>[^<]*<\/\1Link>/g, ' ');
   if (key === 'common.emptyDashboard.openUsage') s = s.replace('Usage', ' ');
   // untranslated English strings write the label as English does, so the English label goes too
   for (const [, page] of english.matchAll(/\$t\((?:app\.nav|routers\.layout\.tabs)\.(\w+)\)/g)) {
     for (const label of [nav[page!], page![0]!.toUpperCase() + page!.slice(1)]) if (label) s = s.split(label).join(' ');
   }
+  if (PAGE_REF_RE.test(english)) for (const m of mentions) s = s.split(m).join(' ');
   return s;
 }
 /** Title Case words in a value: a word after the first of its segment, or a part after a hyphen, that starts with a
@@ -233,7 +267,8 @@ export function sentenceCaseViolations(value: string, localeAllowed: string[] = 
   for (const w of localeAllowed) s = s.replace(wordRe(w), ' ');
   s = s.replace(SENTENCE_CASE_BRAND_PREFIX_RE, ' ');
   const bad: string[] = [];
-  for (const segment of s.split(/[.!?:;()|/→›—–·«»"“”\n]/)) {
+  // sentence ends of other scripts too: devanagari । ॥, arabic ۔ ؟ ؛, full-width 。！？：；（）
+  for (const segment of s.split(/[.!?:;()|/→›—–·«»"“”\n।॥۔؟؛。！？：；（）]/)) {
     let first = true;
     for (const word of segment.split(/\s+/).filter(w => /\p{L}/u.test(w))) {
       word.split('-').forEach((part, j) => {
@@ -260,7 +295,7 @@ describe('ROUT-919 sentence case in English and Italian', () => {
     for (const bad of ['Save Changes', '+ Add Policy', 'Impostazioni Avanzate', 'Two-Factor Authentication', 'ID Chiave', 'Model Preference Policy', 'Quota-First', 'Provider – Rate Limited']) {
       expect(sentenceCaseViolations(bad), bad).not.toEqual([]);
     }
-    for (const good of ['Model preference policy', 'Quota-first policy', 'Claude Code settings', 'OpenAI API key', '● Live', 'Provider – rate limited', '🚧 Beta', 'Settings › General', 'English cinema']) {
+    for (const good of ['Model preference policy', 'Quota-first policy', 'Claude Code settings', 'OpenAI API key', '● Live', 'Provider – rate limited', '🚧 Beta', 'Settings › General', 'English cinema', 'Replace लागू। Extend लागू', 'منتخب کریں۔ Snippet', 'حذف شود؟ Router', '保存。 Next']) {
       expect(sentenceCaseViolations(good), good).toEqual([]);
     }
   });
@@ -273,8 +308,10 @@ describe('ROUT-919 sentence case in English and Italian', () => {
       const nav = Object.fromEntries(Object.entries(strings).filter(([k]) => k.startsWith('app.nav.')).map(([k, v]) => [k.slice('app.nav.'.length), v]));
       const found = Object.entries(strings)
         .filter(([key]) => !SENTENCE_CASE_EXEMPT_KEYS.includes(key))
-        .flatMap(([key, value]) => sentenceCaseViolations(withoutPageNames(key, value, en[key] ?? '', nav), SENTENCE_CASE_LOCALE_ALLOWED[code] ?? []).map(word => `${key}: ${value} -> ${word}`));
+        .flatMap(([key, value]) => sentenceCaseViolations(withoutPageNames(key, value, en[key] ?? '', nav, PAGE_MENTIONS[code] ?? []), SENTENCE_CASE_LOCALE_ALLOWED[code] ?? []).map(word => `${key}: ${value} -> ${word}`));
       expect(found).toEqual([]);
+      const refs = Object.entries(strings).filter(([key]) => PAGE_REF_RE.test(en[key] ?? '')).map(([, value]) => value);
+      expect((PAGE_MENTIONS[code] ?? []).filter(m => !refs.some(v => v.includes(m)))).toEqual([]);
     });
   }
   it('the name checker fails a fixed name written with another casing, and ignores code and URLs', () => {
