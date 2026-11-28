@@ -3045,6 +3045,8 @@ routerly clients list
 │ generic-openai    │ Any OpenAI SDK app    │ documented        │ llm      │
 ├───────────────────┼───────────────────────┼───────────────────┼──────────┤
 │ generic-anthropic │ Any Anthropic SDK app │ documented        │ llm      │
+├───────────────────┼───────────────────────┼───────────────────┼──────────┤
+│ microsoft-copilot │ Microsoft 365 Copilot │ documented        │ llm      │
 └───────────────────┴───────────────────────┴───────────────────┴──────────┘
 ```
 
@@ -3222,7 +3224,8 @@ Docs: https://doc.routerly.ai/next/integrations/clients/cline
 
 Clients with a config file print the path plus the block to paste (Zed,
 `~/.config/zed/settings.json`); clients configured through environment
-variables print the variables (`generic-openai`, `generic-anthropic`).
+variables print the variables (`generic-openai`, `generic-anthropic`,
+`microsoft-copilot`).
 
 See [`routerly mcp`](#routerly-mcp) for the token commands.
 

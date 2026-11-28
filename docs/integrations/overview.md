@@ -57,7 +57,7 @@ The dashboard shows the same steps, read-only, under
 | [Cline](./clients/cline) | Manual, VS Code Settings UI | llm + mcp |
 | [Cursor](./cursor) | Manual, in-app Settings | llm + mcp |
 | [Zed](./clients/zed) | Manual, `settings.json` | llm + mcp |
-| [Microsoft Copilot](./microsoft-copilot-desktop) | Not supported, findings only | none |
+| [Microsoft 365 Copilot](./microsoft-copilot-desktop) | Manual, custom engine agent (not verified on the apps) | llm |
 | [Any OpenAI SDK app](./generic-openai) | Manual, environment variables | llm |
 | [Any Anthropic SDK app](./generic-anthropic) | Manual, environment variables | llm |
 
