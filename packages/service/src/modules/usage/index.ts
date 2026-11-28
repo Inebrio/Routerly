@@ -73,13 +73,16 @@ export const usageModule: RouterlyModule = defineModule({
           return
         }
         const isBudget = blockedBy === 'budget' // limit rejection, not a guardrail rule
+        // ROUT-943: a block by an orchestrator candidate is recorded on that candidate, under its orchestrator.
+        const blocker = ctx.blockedRouter ?? ctx.router
         // usage attribution: still account for disabled-connection models
         const models = await listEffectiveModelsIncludingDisabled()
-        const firstModelId = ctx.router.models?.[0]?.modelId
+        const firstModelId = blocker.models?.[0]?.modelId
         const model = firstModelId ? models.find((m) => m.id === firstModelId) : undefined
         if (!model) return // ponytail: no router model to attribute to -> nothing to record
         await trackUsage({
-          routerId: ctx.router.id,
+          routerId: blocker.id,
+          ...(ctx.blockedRouter && ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
           model,
           inputTokens: 0,
           outputTokens: 0,

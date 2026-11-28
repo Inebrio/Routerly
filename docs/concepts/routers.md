@@ -61,7 +61,7 @@ Shows the Router name, the TTFT timeout, and the connection snippet (base URL an
 
 ### Orchestrator
 
-Only shown on an `orchestrator`-kind Router: the priority-ordered list of candidate routers it forwards to (drag to reorder in the dashboard — the position determines tie-break priority, there is no separate weight). See [Concepts: Architecture](./architecture.md#router-orchestrator-passthrough).
+Only shown on an `orchestrator`-kind Router: the priority-ordered list of candidate routers it forwards to (drag to reorder in the dashboard — the position determines tie-break priority, there is no separate weight). See [Concepts: Architecture](./architecture.md#router-orchestrator-passthrough). Each candidate applies its own guardrails, PII policies and optimizers to the requests it serves, with its own switches (see [Security: orchestrator candidates](./security.md#orchestrator-candidates-rout-943)).
 
 ### Routing
 

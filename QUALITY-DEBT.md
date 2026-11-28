@@ -419,3 +419,11 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - **API key and cookie fields are not checked for spaces**: only OAuth token inputs are (`oauthTokenWhitespaceBody`). Other providers reject a bad key upstream.
 - **Cloning a model with an encrypted token** creates a connection without a token (existing behavior, out of scope).
 - **`openai-oauth` 401 with an expired token and a failed refresh**: the refresh error is swallowed in `resolveCodexToken` and the upstream 401 is named; a refresh failure that later succeeds is not reported.
+
+## Added by ROUT-943 (orchestrator candidates: request phases, 28/11/2026)
+- Orchestrator — a guardrail block of the orchestrator's own rules records no usage (it has no model to attribute it to). Good looks like: one usage record for every block, attributed to the router that blocked. Where: `modules/usage/index.ts`, `modules/routing/orchestrate.ts`. Status: open (pre-existing).
+- Orchestrator ranking (`decision-model`) reads the request before the candidate's PII redaction (the ranking decision runs on the orchestrator's text). Good looks like: the ranking sees what the candidate sends, or the order is documented as such. Where: `modules/routing/orchestrate.ts` (`orchestratorDecision`). Status: open.
+- Reversible PII — a candidate pattern that matches a placeholder already restored into the text is not guarded in `PlaceholderMap.tokenFor` (the plan asked for it, not built). Where: `modules/pii/reversible.ts`. Status: open.
+- Reversible PII — when a candidate with reversible PII falls back to a candidate without it, the trace entries of the second candidate carry the text that it receives (as a direct call does). Declared limit, documented in `docs/concepts/security.md`. Status: accepted, see the docs.
+- Candidate response side — response PII, response guardrails and response rewrite do not run for an orchestrator's candidate (ROUT-944). Where: `modules/reverse-proxy/lanes/anthropic.ts` (verbatim answers), `modules/routing/orchestrate.ts`. Status: open, ROUT-944.
+- Candidate failure — a candidate's `noModelsError` still produces an `error` usage record on the orchestrator (pre-existing behaviour, kept). Where: `modules/usage/index.ts`. Status: open.

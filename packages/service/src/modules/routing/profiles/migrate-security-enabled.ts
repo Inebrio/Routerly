@@ -51,7 +51,7 @@ export async function migrateSecurityEnabled(): Promise<SecurityEnabledMigration
 }
 
 /** Whether an inline config would act on a request today: detection on, a rule or a PII policy not disabled. */
-function inlineActive(guardrails: GuardrailConfig | undefined, pii: PiiConfig | undefined): boolean {
+export function inlineActive(guardrails: GuardrailConfig | undefined, pii: PiiConfig | undefined): boolean {
   if (guardrails?.detectInjection === true) return true;
   if ((guardrails?.rules ?? []).some(rule => rule.enabled !== false)) return true;
   return (pii?.policies ?? []).some(policy => policy.enabled !== false);

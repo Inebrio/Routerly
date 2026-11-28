@@ -118,6 +118,13 @@ export interface ProxyContext {
   usage?: UsageInfo
   error?: unknown
   blockedBy?: string          // guardrail rule id that HARD-BLOCKED, or 'budget' for a limit 429; consumed by usage.finalize (Plan 5)
+  /** Orchestrator candidate that set `blockedBy` (ROUT-943): usage.finalize records the block on it, not on the orchestrator. */
+  blockedRouter?: RouterConfig
+  /**
+   * Set by trace.ingress on an orchestrator with content capture when a candidate has reversible PII (ROUT-943): the
+   * untagged entries (the orchestrator's own) carry no content. The candidate views expose false (their text is what they send).
+   */
+  withholdOriginals?: boolean
   noModelsError?: string      // router had no available model (503 / last upstream error); usage.finalize records an 'error' row (ROUT-794)
   guardrailTriggered?: string // log-only guardrail rule id; threaded into LLMCallContext by upstream.execute; internal usage attribution only
   piiRedacted?: string[]      // input-scrub redaction list; threaded into LLMCallContext for usage attribution

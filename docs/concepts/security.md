@@ -157,6 +157,23 @@ is written to the trace for them; the saved rules and policies are kept, and tur
 again runs them as before. Turning it off asks for confirmation (dashboard, CLI `--yes`, API
 `confirmDisableSecurity: true`). The privacy requirements of a router stay in force either way.
 
+### Orchestrator candidates (ROUT-943)
+
+A request sent to an orchestrator is processed by the candidate that serves it, the same way a direct call to that candidate is:
+its PII policies, its guardrails and its optimizers run on the request before it goes to the provider. The orchestrator's own
+policies run first, then the candidate's, on the text the orchestrator already changed. Each candidate is judged on its own
+switches, so a candidate with the switches off gets no check and writes nothing to the trace.
+
+- A guardrail block by a candidate is final: the client gets the block and no other candidate is tried, so a fallback cannot
+  sidestep the check. The block is recorded in usage on that candidate, under its orchestrator.
+- A candidate that fails (its models are unavailable, its guardrail judge is over its limit, a privacy refusal) hands the next
+  candidate the request as the orchestrator sent it: nothing the failed candidate redacted, injected or optimized is kept.
+- Reversible PII on a candidate: the provider sees the placeholders and the client gets the values back. Trace entries of the
+  orchestrator itself carry no text when one of its candidates masks reversibly. Entries of a candidate that falls back to a
+  candidate without reversible PII carry the text that candidate receives, as a direct call to it would.
+- Not in this change: the candidate's response-side rules (response PII, response guardrails, rewrite) are applied in ROUT-944.
+- Startup logs once the candidates that now run request-side rules after an upgrade (no data changes).
+
 ## PII scrubbing
 
 PII detection and scrubbing uses a list of policies. Each policy defines:
