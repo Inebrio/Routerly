@@ -481,7 +481,11 @@
         "copiedLabel": "کاپی ہو گیا",
         "copyLabel": "کاپی کریں"
       },
-      "apiKeyTokenLabel": "API کلید / ٹوکن"
+      "apiKeyTokenLabel": "API کلید / ٹوکن",
+      "ollamaCloud": {
+        "keyPlaceholder": "Ollama Cloud API کلید",
+        "keyInstructions": "<site>ollama.com/settings/keys</site> پر کلید بنائیں۔ ڈیفالٹ اینڈ پوائنٹ: https://ollama.com/v1"
+      }
     },
     "copyBlock": {
       "copyLabel": "کاپی کریں",
@@ -4830,6 +4834,7 @@
     }
   },
   "apiErrors": {
-    "model_not_selectable": "یہ ماڈلز ٹریفک وصول نہیں کر سکتے: {{models}}۔ انہیں ماڈلز میں فعال کریں یا دوسرے منتخب کریں۔"
+    "model_not_selectable": "یہ ماڈلز ٹریفک وصول نہیں کر سکتے: {{models}}۔ انہیں ماڈلز میں فعال کریں یا دوسرے منتخب کریں۔",
+    "api_key_required": "Ollama Cloud کو API کلید درکار ہے۔ ollama.com/settings/keys پر ایک بنائیں"
   }
 }

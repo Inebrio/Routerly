@@ -178,7 +178,7 @@ GET /api/models/catalog
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `model:read`; `settings:read` is not needed)
 
-Returns the non-deprecated catalog models per provider (see [which models are proposed](../concepts/providers.md#which-models-are-proposed)), each flagged `isConfigured` when already registered. It feeds the model picker, so it follows the model permissions, unlike the catalog repository settings routes (`/api/catalog/*`), which need `settings:read` or `settings:write`.
+Returns the proposed catalog models per provider (see [which models are proposed](../concepts/providers.md#which-models-are-proposed)), each flagged `isConfigured` when already registered. It feeds the model picker, so it follows the model permissions, unlike the catalog repository settings routes (`/api/catalog/*`), which need `settings:read` or `settings:write`.
 
 ### Probe a catalog repository
 
@@ -492,6 +492,8 @@ for example `credentials.oauthPlain`). The stored token is never edited silently
 `apiKey` is the auth file path and is only trimmed. The same check applies to `POST /api/models`
 and `PUT /api/models/:id` (`apiKey`, and a token copied with `cloneFrom`).
 
+`ollama-cloud` needs its API key: `POST /api/connections` and a `PATCH` that makes a connection `ollama-cloud` without a stored key answer `400` `api_key_required` (`fields` names `credentials.apiKey`), before anything is written.
+
 Any other field on `credentials` (e.g. `expiresAt` for oauth providers) passes
 through untouched. For `native`/`compatible` providers (e.g. plain `apiKey`),
 `credentials` passes through entirely untouched - plaintext-at-rest is
@@ -499,7 +501,7 @@ intentional for those providers.
 
 **Response `200`:** the created connection, `credentials` omitted (see List Connections above).
 
-**Errors**: `400` invalid body / unknown `providerId` / `label_taken` (`{"error":"label_taken","message":"Label \"<name>\" is already used by another connection"}`) / `oauth_token_whitespace` (an OAuth token with a space or line break inside) · `403` insufficient permissions
+**Errors**: `400` invalid body / unknown `providerId` / `label_taken` (`{"error":"label_taken","message":"Label \"<name>\" is already used by another connection"}`) / `oauth_token_whitespace` (an OAuth token with a space or line break inside) / `api_key_required` (an `ollama-cloud` connection without its key) · `403` insufficient permissions
 
 ### Update connection
 
@@ -556,7 +558,7 @@ GET /api/connections/:id/catalog
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `connections:read` and `model:read`)
 
-The non-deprecated catalog models of the connection's provider (see [which models are proposed](../concepts/providers.md#which-models-are-proposed)), each in the shape of `GET /api/models/catalog` but with `present` (boolean) instead of `isConfigured`: `true` when **this** connection already has that upstream model.
+The proposed catalog models of the connection's provider (see [which models are proposed](../concepts/providers.md#which-models-are-proposed)), each in the shape of `GET /api/models/catalog` but with `present` (boolean) instead of `isConfigured`: `true` when **this** connection already has that upstream model.
 
 **Errors**: `404` `not_found` · `422` `connection_without_catalog` (the provider has no catalog models: `custom`, `azure-openai`, or a provider the catalog does not list; add its models by hand with `POST /api/models`) · `403`
 
@@ -570,7 +572,7 @@ POST /api/connections/:id/models/import
 
 Body: `{ "models": ["<upstream id>", ...], "enabled": true }` (`models`: 1 to 2000 ids; `enabled` optional, default `true`). Creates one instance per model, id `<connection label>/<upstream id>`, `source: "catalog"` (kept in step by catalog sync), not marked `isNew`. Partial and idempotent: what cannot be imported is reported and the rest is created. Works with `catalogSync` on or off. Audited as `catalog:import`.
 
-**Response `200`:** `{ added: string[], skipped: [{ upstreamModelId, reason }] }` with `reason` `not_in_catalog` (unknown or deprecated) | `already_present` | `id_taken`.
+**Response `200`:** `{ added: string[], skipped: [{ upstreamModelId, reason }] }` with `reason` `not_in_catalog` (unknown, deprecated, or not proposed: no price, or a kind no router serves) | `already_present` | `id_taken`.
 
 **Errors**: `400` `validation_failed` (with `fields`) · `404` `not_found` · `422` `connection_without_catalog` · `403`
 
@@ -2935,7 +2937,7 @@ GET /api/catalog/status
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `settings:read`)
 
-Returns per-repository status information: URL, enabled, resolved file, update time, last check, error (with `errorCauses`) and `totalModels`: the number of proposed (non-deprecated) models of the last read, absent when the repository is disabled or was never read.
+Returns per-repository status information: URL, enabled, resolved file, update time, last check, error (with `errorCauses`) and `totalModels`: the number of proposed models of the last read, absent when the repository is disabled or was never read.
 
 **Response `200`:**
 ```json

@@ -481,7 +481,11 @@
         "copiedLabel": "Skopiowano",
         "copyLabel": "Skopiuj"
       },
-      "apiKeyTokenLabel": "Klucz API / token"
+      "apiKeyTokenLabel": "Klucz API / token",
+      "ollamaCloud": {
+        "keyPlaceholder": "Klucz API Ollama Cloud",
+        "keyInstructions": "Utwórz klucz w <site>ollama.com/settings/keys</site>. Domyślny endpoint: https://ollama.com/v1"
+      }
     },
     "copyBlock": {
       "copyLabel": "Skopiuj",
@@ -4830,6 +4834,7 @@
     }
   },
   "apiErrors": {
-    "model_not_selectable": "Te modele nie mogą otrzymywać ruchu: {{models}}. Włącz je na stronie Modele lub wybierz inne."
+    "model_not_selectable": "Te modele nie mogą otrzymywać ruchu: {{models}}. Włącz je na stronie Modele lub wybierz inne.",
+    "api_key_required": "Ollama Cloud wymaga klucza API. Utwórz go na ollama.com/settings/keys"
   }
 }

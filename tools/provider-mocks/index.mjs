@@ -3,8 +3,10 @@
  * Official provider mocks for UAT and automated tests (ROUT-401).
  *
  * One HTTP server, path-routed, imitating the upstream endpoints Routerly's adapters call:
- *   claude.ai (anthropic-web), chatgpt.com (openai-web), Azure OpenAI, AWS Bedrock Converse, Vertex AI (OpenAI-compatible).
- * Point a connection at it with `--endpoint http://127.0.0.1:4010` and a credential starting with `mock-`.
+ *   claude.ai (anthropic-web), chatgpt.com (openai-web), Azure OpenAI, AWS Bedrock Converse, Vertex AI (OpenAI-compatible),
+ *   Ollama Cloud (`/v1/chat/completions`, `/api/embed`, ROUT-649).
+ * Point a connection at it with `--endpoint http://127.0.0.1:4010` and a credential starting with `mock-`
+ * (Ollama Cloud: `--endpoint http://127.0.0.1:4010/v1`, the endpoint its default ends with).
  *
  * The behaviour is picked by the credential, so each connection selects its own mode:
  *   mock-*        success          mock-429  rate limit (Retry-After: 30)
@@ -217,6 +219,23 @@ function azure(req, res, url, body) {
   openAIChat(res, body, m, dep[1]);
 }
 
+// Ollama Cloud (ROUT-649): OpenAI-compatible chat under /v1, Ollama's native embeddings under /api/embed.
+// The adapter sends the connection key as Bearer; without it (or with a non-mock key) the answer is 401.
+function ollamaCloud(req, res, url, body) {
+  const m = mode(bearer(req));
+  if (req.method === 'POST' && url.pathname === '/v1/chat/completions') {
+    if (!OPENAI_BODY_MODES.has(m)) return openAIError(res, m);
+    return openAIChat(res, body, m, body?.model ?? 'gpt-oss:120b');
+  }
+  if (req.method === 'POST' && url.pathname === '/api/embed') {
+    const status = { '401': 401, unauthorized: 401, '429': 429, '500': 500 }[m] ?? 200;
+    if (status !== 200) return json(res, status, { error: `provider-mock ${status}` });
+    const inputs = Array.isArray(body?.input) ? body.input : [body?.input];
+    return json(res, 200, { model: body?.model, embeddings: inputs.map(() => [0.1, 0.2, 0.3]) });
+  }
+  json(res, 404, { error: 'not found (provider-mock)' });
+}
+
 function vertex(req, res, url, body) {
   if (req.method !== 'POST' || !/^\/v1beta1\/projects\/[^/]+\/locations\/[^/]+\/endpoints\/openapi\/chat\/completions$/.test(url.pathname)) {
     return json(res, 404, { error: { code: 404, message: 'Not found (provider-mock)', status: 'NOT_FOUND' } });
@@ -281,6 +300,7 @@ export async function startMocks({ port = 0, host = '127.0.0.1' } = {}) {
       if (p.startsWith('/openai/deployments/')) return azure(req, res, url, body);
       if (p.startsWith('/model/')) return bedrock(req, res, url, body);
       if (p.startsWith('/v1beta1/projects/')) return vertex(req, res, url, body);
+      if (p === '/v1/chat/completions' || p === '/api/embed') return ollamaCloud(req, res, url, body);
       json(res, 404, { error: 'unknown provider-mock route' });
     } catch (e) {
       json(res, 500, { error: String(e) });
@@ -306,6 +326,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     '  claude.ai   anthropic-web  --endpoint <url>  --api-key mock-ok\n' +
     '  chatgpt.com openai-web     --endpoint <url>  --api-key mock-ok\n' +
     '  azure / bedrock / vertex   --endpoint <url>  (azure api-key, aws access key id, vertex api key = mock-ok)\n' +
+    '  ollama-cloud               --endpoint <url>/v1  --api-key mock-ok\n' +
     '  modes: mock-429 mock-403 mock-401 mock-500 mock-cut mock-refuse mock-refusal mock-refusal-late\n');
   process.on('SIGINT', () => mocks.close().then(() => process.exit(0)));
 }

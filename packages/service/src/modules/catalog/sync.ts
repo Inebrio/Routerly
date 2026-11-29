@@ -134,7 +134,7 @@ export async function syncModelsFromCatalog(pkgVersion: string): Promise<boolean
     const lookupId = model.upstreamModelId ?? (model.id.includes('/') ? model.id.split('/').slice(1).join('/') : model.id);
     const entry = providerEntry.models.find(m => m.id === lookupId);
     // A deprecated entry never overwrites price, context or capabilities.
-    if (!entry || !isProposable(entry)) continue;
+    if (!entry || entry.deprecated) continue;
 
     const catalogDefaults = toCatalogDefaults(entry);
 
@@ -261,9 +261,7 @@ export async function syncConnectionsFromCatalog(
       const usable = (id: string, caps: { embedding?: boolean; decision?: boolean } | null | undefined) => isUsableKind(modelKind({ id, capabilities: caps }));
 
       for (const entry of providerEntry.models) {
-        if (!isProposable(entry) || seen.has(entry.id)) continue;
-        // A kind no router can use is never a "new" model.
-        if (!usable(entry.id, entry.capabilities)) continue;
+        if (!isProposable(conn.providerId, entry) || seen.has(entry.id)) continue;
         newlySeen.push(entry.id);
         if (present.has(entry.id)) continue;
         const id = `${conn.label}/${entry.id}`;

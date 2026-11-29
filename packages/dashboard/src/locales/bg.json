@@ -481,7 +481,11 @@
         "copiedLabel": "Копирано",
         "copyLabel": "Копиране"
       },
-      "apiKeyTokenLabel": "API ключ / токен"
+      "apiKeyTokenLabel": "API ключ / токен",
+      "ollamaCloud": {
+        "keyPlaceholder": "API ключ за Ollama Cloud",
+        "keyInstructions": "Създайте ключ на <site>ollama.com/settings/keys</site>. Крайна точка по подразбиране: https://ollama.com/v1"
+      }
     },
     "copyBlock": {
       "copyLabel": "Копиране",
@@ -4829,6 +4833,7 @@
     }
   },
   "apiErrors": {
-    "model_not_selectable": "Тези модели не могат да получават трафик: {{models}}. Активирайте ги в „Модели“ или изберете други."
+    "model_not_selectable": "Тези модели не могат да получават трафик: {{models}}. Активирайте ги в „Модели“ или изберете други.",
+    "api_key_required": "Ollama Cloud изисква API ключ. Създайте един на ollama.com/settings/keys"
   }
 }

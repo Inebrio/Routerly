@@ -481,7 +481,11 @@
         "copiedLabel": "Скопировано",
         "copyLabel": "Копировать"
       },
-      "apiKeyTokenLabel": "API-ключ / токен"
+      "apiKeyTokenLabel": "API-ключ / токен",
+      "ollamaCloud": {
+        "keyPlaceholder": "API-ключ Ollama Cloud",
+        "keyInstructions": "Создайте ключ на <site>ollama.com/settings/keys</site>. Эндпоинт по умолчанию: https://ollama.com/v1"
+      }
     },
     "copyBlock": {
       "copyLabel": "Копировать",
@@ -4830,6 +4834,7 @@
     }
   },
   "apiErrors": {
-    "model_not_selectable": "Эти модели не могут получать трафик: {{models}}. Включите их на странице моделей или выберите другие."
+    "model_not_selectable": "Эти модели не могут получать трафик: {{models}}. Включите их на странице моделей или выберите другие.",
+    "api_key_required": "Для Ollama Cloud нужен API-ключ. Создайте его на ollama.com/settings/keys"
   }
 }

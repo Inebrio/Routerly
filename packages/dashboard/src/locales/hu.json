@@ -481,7 +481,11 @@
         "copiedLabel": "Másolva",
         "copyLabel": "Másolás"
       },
-      "apiKeyTokenLabel": "API-kulcs / token"
+      "apiKeyTokenLabel": "API-kulcs / token",
+      "ollamaCloud": {
+        "keyPlaceholder": "Ollama Cloud API-kulcs",
+        "keyInstructions": "Kulcsot a <site>ollama.com/settings/keys</site> oldalon hozhat létre. Alapértelmezett végpont: https://ollama.com/v1"
+      }
     },
     "copyBlock": {
       "copyLabel": "Másolás",
@@ -4830,6 +4834,7 @@
     }
   },
   "apiErrors": {
-    "model_not_selectable": "Ezek a modellek nem fogadhatnak forgalmat: {{models}}. Engedélyezze őket a Modellek oldalon, vagy válasszon másikat."
+    "model_not_selectable": "Ezek a modellek nem fogadhatnak forgalmat: {{models}}. Engedélyezze őket a Modellek oldalon, vagy válasszon másikat.",
+    "api_key_required": "Az Ollama Cloud API-kulcsot igényel. Hozzon létre egyet itt: ollama.com/settings/keys"
   }
 }

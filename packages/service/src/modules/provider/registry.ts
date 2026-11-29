@@ -34,7 +34,9 @@ providerRegistry.contribute({ id: 'anthropic', value: new AnthropicAdapter() });
 providerRegistry.contribute({ id: 'anthropic-oauth', value: new AnthropicOAuthAdapter() });
 providerRegistry.contribute({ id: 'anthropic-web', value: new AnthropicWebAdapter() });
 providerRegistry.contribute({ id: 'gemini', value: new GeminiAdapter() });
-providerRegistry.contribute({ id: 'ollama', value: new OllamaAdapter() });
+const ollamaAdapter = new OllamaAdapter();
+providerRegistry.contribute({ id: 'ollama', value: ollamaAdapter });
+providerRegistry.contribute({ id: 'ollama-cloud', value: ollamaAdapter });
 providerRegistry.contribute({ id: 'custom', value: new CustomAdapter() });
 // OpenAI-compatible hosted providers: default endpoints live in resolve.ts
 const compatAdapter = new CustomAdapter();

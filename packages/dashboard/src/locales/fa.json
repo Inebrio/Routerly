@@ -481,7 +481,11 @@
         "copiedLabel": "کپی شد",
         "copyLabel": "کپی"
       },
-      "apiKeyTokenLabel": "کلید API / توکن"
+      "apiKeyTokenLabel": "کلید API / توکن",
+      "ollamaCloud": {
+        "keyPlaceholder": "کلید API ‏Ollama Cloud",
+        "keyInstructions": "کلید را در <site>ollama.com/settings/keys</site> بسازید. نقطه پایانی پیش‌فرض: https://ollama.com/v1"
+      }
     },
     "copyBlock": {
       "copyLabel": "کپی",
@@ -4830,6 +4834,7 @@
     }
   },
   "apiErrors": {
-    "model_not_selectable": "این مدل‌ها نمی‌توانند ترافیک دریافت کنند: {{models}}. آن‌ها را در بخش مدل‌ها فعال کنید یا مدل دیگری انتخاب کنید."
+    "model_not_selectable": "این مدل‌ها نمی‌توانند ترافیک دریافت کنند: {{models}}. آن‌ها را در بخش مدل‌ها فعال کنید یا مدل دیگری انتخاب کنید.",
+    "api_key_required": "Ollama Cloud به کلید API نیاز دارد. یکی را در ollama.com/settings/keys بسازید"
   }
 }

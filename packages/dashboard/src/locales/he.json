@@ -481,7 +481,11 @@
         "copiedLabel": "הועתק",
         "copyLabel": "העתק"
       },
-      "apiKeyTokenLabel": "מפתח API / טוקן"
+      "apiKeyTokenLabel": "מפתח API / טוקן",
+      "ollamaCloud": {
+        "keyPlaceholder": "מפתח API של Ollama Cloud",
+        "keyInstructions": "צרו מפתח ב-<site>ollama.com/settings/keys</site>. נקודת קצה ברירת מחדל: https://ollama.com/v1"
+      }
     },
     "copyBlock": {
       "copyLabel": "העתק",
@@ -4830,6 +4834,7 @@
     }
   },
   "apiErrors": {
-    "model_not_selectable": "מודלים אלה אינם יכולים לקבל תעבורה: {{models}}. הפעל אותם בעמוד המודלים או בחר אחרים."
+    "model_not_selectable": "מודלים אלה אינם יכולים לקבל תעבורה: {{models}}. הפעל אותם בעמוד המודלים או בחר אחרים.",
+    "api_key_required": "Ollama Cloud דורש מפתח API. צרו מפתח ב-ollama.com/settings/keys"
   }
 }

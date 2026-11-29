@@ -481,7 +481,11 @@
         "copiedLabel": "Copiado",
         "copyLabel": "Copiar"
       },
-      "apiKeyTokenLabel": "Clave de API / token"
+      "apiKeyTokenLabel": "Clave de API / token",
+      "ollamaCloud": {
+        "keyPlaceholder": "Clave API de Ollama Cloud",
+        "keyInstructions": "Crea una clave en <site>ollama.com/settings/keys</site>. Endpoint predeterminado: https://ollama.com/v1"
+      }
     },
     "copyBlock": {
       "copyLabel": "Copiar",
@@ -4830,6 +4834,7 @@
     }
   },
   "apiErrors": {
-    "model_not_selectable": "Estos modelos no pueden recibir tráfico: {{models}}. Habilítelos en Modelos o elija otros."
+    "model_not_selectable": "Estos modelos no pueden recibir tráfico: {{models}}. Habilítelos en Modelos o elija otros.",
+    "api_key_required": "Ollama Cloud necesita una clave API. Crea una en ollama.com/settings/keys"
   }
 }

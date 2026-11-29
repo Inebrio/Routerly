@@ -3,7 +3,7 @@ import type { EffectiveModel } from '@routerly/shared';
 
 const chat = vi.hoisted(() => vi.fn());
 vi.mock('./registry.js', () => ({ getProviderAdapter: () => ({ chatCompletion: chat }) }));
-vi.mock('../embeddings/dispatch.js', () => ({ getEmbeddingProvider: () => ({ embed: vi.fn() }) }));
+vi.mock('../embeddings/dispatch.js', () => ({ getEmbeddingProvider: () => ({ embed: vi.fn() }), embeddingTypeFor: (p: string) => (p === 'ollama' || p === 'ollama-cloud' ? 'ollama' : 'openai'), }));
 vi.mock('../decision/dispatch.js', () => ({ decide: vi.fn() }));
 
 import { classifyTestError, testModelConfig, PING_MAX_TOKENS } from './model-test.js';
@@ -42,6 +42,21 @@ describe('testModelConfig: refused OAuth token (ROUT-935)', () => {
     expect(r.connection).toBeUndefined();
   });
 })
+
+describe('testModelConfig: Ollama Cloud key (ROUT-649)', () => {
+  it('says where to create the key when Ollama Cloud answers 401, never the key', async () => {
+    chat.mockRejectedValueOnce(Object.assign(new Error('401 Unauthorized'), { status: 401 }));
+    const r = await testModelConfig(model('gpt-oss:120b', { provider: 'ollama-cloud', endpoint: 'https://ollama.com/v1', apiKey: 'k-secret' } as Partial<EffectiveModel>));
+    expect(r).toMatchObject({ ok: false, code: 'auth_failed' });
+    expect(r.detail).toBe('401 Unauthorized (Ollama Cloud rejected the API key: create one at https://ollama.com/settings/keys)');
+    expect(r.detail).not.toContain('k-secret');
+  });
+  it('keeps the plain text for a 401 of local ollama', async () => {
+    chat.mockRejectedValueOnce(Object.assign(new Error('401 nope'), { status: 401 }));
+    const r = await testModelConfig(model('llama3.1', { provider: 'ollama', endpoint: 'http://localhost:11434/v1' } as Partial<EffectiveModel>));
+    expect(r.detail).toBe('401 nope');
+  });
+});
 
 describe('testModelConfig', () => {
   it('pings a chat model with the 32 token budget; a length stop is ok', async () => {

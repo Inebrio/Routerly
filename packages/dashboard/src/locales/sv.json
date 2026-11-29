@@ -481,7 +481,11 @@
         "copiedLabel": "Kopierad",
         "copyLabel": "Kopiera"
       },
-      "apiKeyTokenLabel": "API-nyckel / token"
+      "apiKeyTokenLabel": "API-nyckel / token",
+      "ollamaCloud": {
+        "keyPlaceholder": "API-nyckel för Ollama Cloud",
+        "keyInstructions": "Skapa en nyckel på <site>ollama.com/settings/keys</site>. Standardendpoint: https://ollama.com/v1"
+      }
     },
     "copyBlock": {
       "copyLabel": "Kopiera",
@@ -4830,6 +4834,7 @@
     }
   },
   "apiErrors": {
-    "model_not_selectable": "Dessa modeller kan inte ta emot trafik: {{models}}. Aktivera dem under Modeller eller välj andra."
+    "model_not_selectable": "Dessa modeller kan inte ta emot trafik: {{models}}. Aktivera dem under Modeller eller välj andra.",
+    "api_key_required": "Ollama Cloud kräver en API-nyckel. Skapa en på ollama.com/settings/keys"
   }
 }

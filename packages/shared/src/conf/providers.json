@@ -521,6 +521,10 @@
       }
     ]
   },
+  "ollama-cloud": {
+    "endpoint": "https://ollama.com/v1",
+    "models": []
+  },
   "ollama": {
     "endpoint": "http://localhost:11434/v1",
     "models": [

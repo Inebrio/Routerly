@@ -481,7 +481,11 @@
         "copiedLabel": "కాపీ చేసారు",
         "copyLabel": "కాపీ చేయండి"
       },
-      "apiKeyTokenLabel": "API కీ / టోకెన్"
+      "apiKeyTokenLabel": "API కీ / టోకెన్",
+      "ollamaCloud": {
+        "keyPlaceholder": "Ollama Cloud API కీ",
+        "keyInstructions": "<site>ollama.com/settings/keys</site> లో కీని సృష్టించండి. డిఫాల్ట్ ఎండ్‌పాయింట్: https://ollama.com/v1"
+      }
     },
     "copyBlock": {
       "copyLabel": "కాపీ చేయండి",
@@ -4830,6 +4834,7 @@
     }
   },
   "apiErrors": {
-    "model_not_selectable": "ఈ మోడల్‌లు ట్రాఫిక్‌ను స్వీకరించలేవు: {{models}}. వాటిని మోడల్స్‌లో ప్రారంభించండి లేదా వేరే వాటిని ఎంచుకోండి."
+    "model_not_selectable": "ఈ మోడల్‌లు ట్రాఫిక్‌ను స్వీకరించలేవు: {{models}}. వాటిని మోడల్స్‌లో ప్రారంభించండి లేదా వేరే వాటిని ఎంచుకోండి.",
+    "api_key_required": "Ollama Cloud కి API కీ అవసరం. ollama.com/settings/keys లో ఒకటి సృష్టించండి"
   }
 }

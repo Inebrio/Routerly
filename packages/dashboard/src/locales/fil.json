@@ -481,7 +481,11 @@
         "copiedLabel": "Nakopya",
         "copyLabel": "Kopyahin"
       },
-      "apiKeyTokenLabel": "API key / token"
+      "apiKeyTokenLabel": "API key / token",
+      "ollamaCloud": {
+        "keyPlaceholder": "API key ng Ollama Cloud",
+        "keyInstructions": "Gumawa ng key sa <site>ollama.com/settings/keys</site>. Default na endpoint: https://ollama.com/v1"
+      }
     },
     "copyBlock": {
       "copyLabel": "Kopyahin",
@@ -4830,6 +4834,7 @@
     }
   },
   "apiErrors": {
-    "model_not_selectable": "Hindi makakatanggap ng traffic ang mga modelong ito: {{models}}. I-enable ang mga ito sa Mga Modelo o pumili ng iba."
+    "model_not_selectable": "Hindi makakatanggap ng traffic ang mga modelong ito: {{models}}. I-enable ang mga ito sa Mga Modelo o pumili ng iba.",
+    "api_key_required": "Kailangan ng Ollama Cloud ng API key. Gumawa ng isa sa ollama.com/settings/keys"
   }
 }
