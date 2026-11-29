@@ -1662,7 +1662,7 @@ describe('UsagePage — unknown cost and routing card definition (ROUT-778)', ()
   it('says what the Router calls card counts', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats({ routingCalls: 0, routingCost: 0 }));
     renderPage();
-    await waitFor(() => expect(screen.getByText(/Routing-policy decision calls/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(/Calls to models that Routerly makes to decide routing/)).toBeTruthy());
   });
 });
 
