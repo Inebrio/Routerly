@@ -4849,6 +4849,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "Тези модели не могат да получават трафик: {{models}}. Активирайте ги в „Модели“ или изберете други.",
-    "api_key_required": "Ollama Cloud изисква API ключ. Създайте един на ollama.com/settings/keys"
+    "api_key_required": "Ollama Cloud изисква API ключ. Създайте един на ollama.com/settings/keys",
+    "authorization_expired": "Упълномощаването в GitHub е изтекло или е отменено. Упълномощете отново.",
+    "github_unreachable": "GitHub е недостъпен. Опитайте отново."
   }
 }

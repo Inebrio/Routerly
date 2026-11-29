@@ -71,7 +71,7 @@ export async function testModelConfig(model: EffectiveModel, log?: { warn: (o: o
     const raw = err instanceof Error ? err.message : String(err);
     // A refused OAuth token names its connection (ROUT-935), as on the request lanes.
     const status = (err as { status?: number })?.status ?? Number(/^(\d{3})\b/.exec(raw)?.[1]);
-    const named = code === 'auth_failed' && status === 401 && model.connectionLabel ? oauthRejectedMessage(model.connectionLabel) : undefined;
+    const named = code === 'auth_failed' && status === 401 && model.connectionLabel ? oauthRejectedMessage(model.connectionLabel, model.provider) : undefined;
     // An unreachable endpoint names itself (ROUT-547): "fetch failed" alone does not say which URL was dialled.
     const detail = named ?? (code === 'unreachable' && model.endpoint && !raw.includes(model.endpoint) ? `${raw} (${model.endpoint})` : raw);
     // Ollama Cloud answers 401 for a missing or wrong key: say where to create one (never the key itself).

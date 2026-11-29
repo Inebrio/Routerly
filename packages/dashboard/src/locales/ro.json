@@ -4850,6 +4850,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "Aceste modele nu pot primi trafic: {{models}}. Activați-le în Modele sau alegeți altele.",
-    "api_key_required": "Ollama Cloud necesită o cheie API. Creați una la ollama.com/settings/keys"
+    "api_key_required": "Ollama Cloud necesită o cheie API. Creați una la ollama.com/settings/keys",
+    "authorization_expired": "Autorizarea GitHub a expirat sau a fost revocată. Autorizați din nou.",
+    "github_unreachable": "GitHub nu poate fi contactat. Încercați din nou."
   }
 }

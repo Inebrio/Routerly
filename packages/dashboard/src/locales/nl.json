@@ -4850,6 +4850,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "Deze modellen kunnen geen verkeer ontvangen: {{models}}. Schakel ze in bij Modellen of kies andere.",
-    "api_key_required": "Ollama Cloud heeft een API-sleutel nodig. Maak er een aan op ollama.com/settings/keys"
+    "api_key_required": "Ollama Cloud heeft een API-sleutel nodig. Maak er een aan op ollama.com/settings/keys",
+    "authorization_expired": "De GitHub-autorisatie is verlopen of ingetrokken. Autoriseer opnieuw.",
+    "github_unreachable": "GitHub is niet bereikbaar. Probeer het opnieuw."
   }
 }

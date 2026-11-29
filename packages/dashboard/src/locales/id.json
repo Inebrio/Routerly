@@ -4850,6 +4850,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "Model berikut tidak dapat menerima trafik: {{models}}. Aktifkan di halaman Model atau pilih yang lain.",
-    "api_key_required": "Ollama Cloud memerlukan kunci API. Buat satu di ollama.com/settings/keys"
+    "api_key_required": "Ollama Cloud memerlukan kunci API. Buat satu di ollama.com/settings/keys",
+    "authorization_expired": "Otorisasi GitHub kedaluwarsa atau dicabut. Otorisasi lagi.",
+    "github_unreachable": "GitHub tidak dapat dijangkau. Coba lagi."
   }
 }

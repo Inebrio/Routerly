@@ -182,7 +182,7 @@ async function processResponse<T>(res: Response, _path: string): Promise<T> {
     if (res.status === 403 && code === 'mfa_required') window.dispatchEvent(new CustomEvent('lr-mfa-required'));
     const fields = Array.isArray(body.fields) ? body.fields : undefined;
     const message = code === 'model_not_selectable' && fields ? notSelectableText(fields)
-      : code === 'api_key_required' ? i18n.t('apiErrors.api_key_required')
+      : code === 'api_key_required' || code === 'authorization_expired' || code === 'github_unreachable' ? i18n.t(`apiErrors.${code}`)
       : body.message ?? nested ?? code ?? `HTTP ${res.status}`;
     throw httpError(message, res.status, code, fields);
   }

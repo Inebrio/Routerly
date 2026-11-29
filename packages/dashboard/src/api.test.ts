@@ -1501,3 +1501,14 @@ describe('model_not_selectable (ROUT-897)', () => {
     });
   });
 });
+
+describe('GitHub Copilot account errors (ROUT-655)', () => {
+  it.each([
+    ['authorization_expired', 422, 'The GitHub authorization has expired or was revoked. Authorize again.'],
+    ['github_unreachable', 502, 'GitHub could not be reached. Try again.'],
+  ])('translates %s instead of showing the service sentence', async (code, status, message) => {
+    const { getConnectionCatalog } = await api();
+    (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(mockRes(status, { error: code, message: 'service text' }));
+    await expect(getConnectionCatalog('c1')).rejects.toMatchObject({ code, message });
+  });
+});

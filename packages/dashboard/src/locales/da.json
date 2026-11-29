@@ -4850,6 +4850,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "Disse modeller kan ikke modtage trafik: {{models}}. Aktivér dem under Modeller, eller vælg andre.",
-    "api_key_required": "Ollama Cloud kræver en API-nøgle. Opret en på ollama.com/settings/keys"
+    "api_key_required": "Ollama Cloud kræver en API-nøgle. Opret en på ollama.com/settings/keys",
+    "authorization_expired": "GitHub-godkendelsen er udløbet eller tilbagekaldt. Godkend igen.",
+    "github_unreachable": "GitHub kunne ikke nås. Prøv igen."
   }
 }

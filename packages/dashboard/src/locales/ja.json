@@ -4850,6 +4850,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "次のモデルはトラフィックを受け取れません: {{models}}。モデル画面で有効にするか、別のモデルを選んでください。",
-    "api_key_required": "Ollama Cloud には APIキーが必要です。ollama.com/settings/keys で作成してください"
+    "api_key_required": "Ollama Cloud には APIキーが必要です。ollama.com/settings/keys で作成してください",
+    "authorization_expired": "GitHub の認可が期限切れか、取り消されました。もう一度認可してください。",
+    "github_unreachable": "GitHub に接続できませんでした。もう一度お試しください。"
   }
 }

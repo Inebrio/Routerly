@@ -4850,6 +4850,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "এই মডেলগুলি ট্রাফিক পেতে পারে না: {{models}}। মডেল পৃষ্ঠায় এগুলি সক্রিয় করুন অথবা অন্যগুলি বেছে নিন।",
-    "api_key_required": "Ollama Cloud-এর একটি API কী দরকার। ollama.com/settings/keys-এ একটি তৈরি করুন"
+    "api_key_required": "Ollama Cloud-এর একটি API কী দরকার। ollama.com/settings/keys-এ একটি তৈরি করুন",
+    "authorization_expired": "GitHub অনুমোদনের মেয়াদ শেষ বা বাতিল হয়েছে। আবার অনুমোদন দিন।",
+    "github_unreachable": "GitHub-এ পৌঁছানো যায়নি। আবার চেষ্টা করুন।"
   }
 }

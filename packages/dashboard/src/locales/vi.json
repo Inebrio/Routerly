@@ -4850,6 +4850,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "Các mô hình này không thể nhận lưu lượng: {{models}}. Hãy bật chúng trong trang Mô hình hoặc chọn mô hình khác.",
-    "api_key_required": "Ollama Cloud cần khóa API. Tạo một khóa tại ollama.com/settings/keys"
+    "api_key_required": "Ollama Cloud cần khóa API. Tạo một khóa tại ollama.com/settings/keys",
+    "authorization_expired": "Ủy quyền GitHub đã hết hạn hoặc bị thu hồi. Hãy ủy quyền lại.",
+    "github_unreachable": "Không thể kết nối tới GitHub. Hãy thử lại."
   }
 }

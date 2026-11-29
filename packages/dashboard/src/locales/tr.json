@@ -4850,6 +4850,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "Bu modeller trafik alamaz: {{models}}. Modeller sayfasında etkinleştirin veya başkalarını seçin.",
-    "api_key_required": "Ollama Cloud bir API anahtarı gerektirir. ollama.com/settings/keys adresinden oluşturun"
+    "api_key_required": "Ollama Cloud bir API anahtarı gerektirir. ollama.com/settings/keys adresinden oluşturun",
+    "authorization_expired": "GitHub yetkilendirmesinin süresi doldu veya iptal edildi. Yeniden yetkilendirin.",
+    "github_unreachable": "GitHub'a ulaşılamadı. Tekrar deneyin."
   }
 }

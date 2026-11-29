@@ -4850,6 +4850,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "Nämä mallit eivät voi vastaanottaa liikennettä: {{models}}. Ota ne käyttöön Mallit-sivulla tai valitse muut.",
-    "api_key_required": "Ollama Cloud vaatii API-avaimen. Luo se osoitteessa ollama.com/settings/keys"
+    "api_key_required": "Ollama Cloud vaatii API-avaimen. Luo se osoitteessa ollama.com/settings/keys",
+    "authorization_expired": "GitHub-valtuutus on vanhentunut tai peruutettu. Valtuuta uudelleen.",
+    "github_unreachable": "GitHubiin ei saatu yhteyttä. Yritä uudelleen."
   }
 }

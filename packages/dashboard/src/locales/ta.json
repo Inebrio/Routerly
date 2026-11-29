@@ -4850,6 +4850,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "இந்த மாதிரிகள் போக்குவரத்தைப் பெற முடியாது: {{models}}. மாதிரிகள் பக்கத்தில் அவற்றை இயக்கவும் அல்லது வேறு தேர்ந்தெடுக்கவும்.",
-    "api_key_required": "Ollama Cloud-க்கு API விசை தேவை. ollama.com/settings/keys இல் ஒன்றை உருவாக்குங்கள்"
+    "api_key_required": "Ollama Cloud-க்கு API விசை தேவை. ollama.com/settings/keys இல் ஒன்றை உருவாக்குங்கள்",
+    "authorization_expired": "GitHub அங்கீகாரம் காலாவதியானது அல்லது திரும்பப் பெறப்பட்டது. மீண்டும் அங்கீகரிக்கவும்.",
+    "github_unreachable": "GitHub-ஐ அணுக முடியவில்லை. மீண்டும் முயற்சிக்கவும்."
   }
 }

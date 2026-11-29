@@ -4850,6 +4850,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "다음 모델은 트래픽을 받을 수 없습니다: {{models}}. 모델 페이지에서 활성화하거나 다른 모델을 선택하세요.",
-    "api_key_required": "Ollama Cloud에는 API 키가 필요합니다. ollama.com/settings/keys에서 만드세요"
+    "api_key_required": "Ollama Cloud에는 API 키가 필요합니다. ollama.com/settings/keys에서 만드세요",
+    "authorization_expired": "GitHub 인증이 만료되었거나 취소되었습니다. 다시 인증하세요.",
+    "github_unreachable": "GitHub에 연결할 수 없습니다. 다시 시도하세요."
   }
 }

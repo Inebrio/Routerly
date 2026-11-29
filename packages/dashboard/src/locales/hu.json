@@ -4850,6 +4850,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "Ezek a modellek nem fogadhatnak forgalmat: {{models}}. Engedélyezze őket a Modellek oldalon, vagy válasszon másikat.",
-    "api_key_required": "Az Ollama Cloud API-kulcsot igényel. Hozzon létre egyet itt: ollama.com/settings/keys"
+    "api_key_required": "Az Ollama Cloud API-kulcsot igényel. Hozzon létre egyet itt: ollama.com/settings/keys",
+    "authorization_expired": "A GitHub-engedélyezés lejárt vagy visszavonták. Engedélyezze újra.",
+    "github_unreachable": "A GitHub nem érhető el. Próbálja újra."
   }
 }

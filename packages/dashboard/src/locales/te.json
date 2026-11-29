@@ -4850,6 +4850,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "ఈ మోడల్‌లు ట్రాఫిక్‌ను స్వీకరించలేవు: {{models}}. వాటిని మోడల్స్‌లో ప్రారంభించండి లేదా వేరే వాటిని ఎంచుకోండి.",
-    "api_key_required": "Ollama Cloud కి API కీ అవసరం. ollama.com/settings/keys లో ఒకటి సృష్టించండి"
+    "api_key_required": "Ollama Cloud కి API కీ అవసరం. ollama.com/settings/keys లో ఒకటి సృష్టించండి",
+    "authorization_expired": "GitHub అధికారీకరణ గడువు ముగిసింది లేదా రద్దు చేయబడింది. మళ్లీ అధికారం ఇవ్వండి.",
+    "github_unreachable": "GitHubను చేరుకోలేకపోయాం. మళ్లీ ప్రయత్నించండి."
   }
 }

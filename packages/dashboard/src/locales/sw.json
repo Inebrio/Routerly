@@ -4850,6 +4850,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "Modeli hizi haziwezi kupokea trafiki: {{models}}. Ziwashe kwenye Modeli au chagua nyingine.",
-    "api_key_required": "Ollama Cloud inahitaji ufunguo wa API. Tengeneza moja kwenye ollama.com/settings/keys"
+    "api_key_required": "Ollama Cloud inahitaji ufunguo wa API. Tengeneza moja kwenye ollama.com/settings/keys",
+    "authorization_expired": "Idhini ya GitHub imeisha muda au imebatilishwa. Idhinisha tena.",
+    "github_unreachable": "GitHub haikuweza kufikiwa. Jaribu tena."
   }
 }

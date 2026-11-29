@@ -4850,6 +4850,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "מודלים אלה אינם יכולים לקבל תעבורה: {{models}}. הפעל אותם בעמוד המודלים או בחר אחרים.",
-    "api_key_required": "Ollama Cloud דורש מפתח API. צרו מפתח ב-ollama.com/settings/keys"
+    "api_key_required": "Ollama Cloud דורש מפתח API. צרו מפתח ב-ollama.com/settings/keys",
+    "authorization_expired": "ההרשאה של GitHub פגה או בוטלה. אשרו מחדש.",
+    "github_unreachable": "לא ניתן להגיע אל GitHub. נסו שוב."
   }
 }

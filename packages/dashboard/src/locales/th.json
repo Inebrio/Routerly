@@ -4850,6 +4850,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "โมเดลเหล่านี้รับทราฟฟิกไม่ได้: {{models}} โปรดเปิดใช้ในหน้าโมเดลหรือเลือกโมเดลอื่น",
-    "api_key_required": "Ollama Cloud ต้องใช้คีย์ API สร้างคีย์ที่ ollama.com/settings/keys"
+    "api_key_required": "Ollama Cloud ต้องใช้คีย์ API สร้างคีย์ที่ ollama.com/settings/keys",
+    "authorization_expired": "การอนุญาต GitHub หมดอายุหรือถูกเพิกถอน โปรดอนุญาตอีกครั้ง",
+    "github_unreachable": "ไม่สามารถติดต่อ GitHub ได้ โปรดลองอีกครั้ง"
   }
 }

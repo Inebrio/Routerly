@@ -65,6 +65,11 @@ describe('upstreamErrorBodyFor (ROUT-935)', () => {
     expect(body.error.message).toBe('The OAuth token of connection "Claude Max" is invalid or expired. Reconnect the account or save a new token.')
   })
 
+  it('does not mention a token to save on a github-copilot connection (ROUT-655)', () => {
+    const body = upstreamErrorBodyFor('openai', { provider: 'github-copilot', connectionLabel: 'Work' }, 401, {}) as any
+    expect(body.error.message).toBe('The OAuth token of connection "Work" is invalid or expired. Reconnect the account.')
+  })
+
   it('keeps the provider text for a 401 of an API-key model and for other statuses of OAuth models', () => {
     const raw = { type: 'error', error: { type: 'authentication_error', message: 'invalid x-api-key' } }
     expect(upstreamErrorBodyFor('anthropic', undefined, 401, raw)).toEqual(upstreamErrorBody('anthropic', 401, raw))

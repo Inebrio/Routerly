@@ -41,7 +41,7 @@ GitHub bills Copilot in AI credits with its own per-token prices. A model costs 
 
 | Situation | What happens |
 |-----------|--------------|
-| Token revoked, seat removed or no Copilot subscription | 401/403 asking to authorize again; the router tries the next candidate |
+| Token revoked, seat removed or no Copilot subscription | 401/403 asking to authorize again; the router tries the next candidate. **Import from the catalog** shows the reason with a **Re-authorize with GitHub** link |
 | Rate limit (`429`) | Cooldown from `retry-after`; the router tries the next candidate |
 | Quota exhausted | Treated as quota exhaustion |
 | GitHub unreachable or `5xx` | Treated as a provider failure |

@@ -4850,6 +4850,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "Ці моделі не можуть отримувати трафік: {{models}}. Увімкніть їх на сторінці моделей або виберіть інші.",
-    "api_key_required": "Для Ollama Cloud потрібен API-ключ. Створіть його на ollama.com/settings/keys"
+    "api_key_required": "Для Ollama Cloud потрібен API-ключ. Створіть його на ollama.com/settings/keys",
+    "authorization_expired": "Авторизація GitHub закінчилася або її відкликано. Авторизуйтеся знову.",
+    "github_unreachable": "Не вдалося зв’язатися з GitHub. Спробуйте ще раз."
   }
 }

@@ -4850,6 +4850,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "Estes modelos não podem receber tráfego: {{models}}. Ative-os em Modelos ou escolha outros.",
-    "api_key_required": "O Ollama Cloud precisa de uma chave de API. Crie uma em ollama.com/settings/keys"
+    "api_key_required": "O Ollama Cloud precisa de uma chave de API. Crie uma em ollama.com/settings/keys",
+    "authorization_expired": "A autorização do GitHub expirou ou foi revogada. Autorize novamente.",
+    "github_unreachable": "Não foi possível acessar o GitHub. Tente novamente."
   }
 }

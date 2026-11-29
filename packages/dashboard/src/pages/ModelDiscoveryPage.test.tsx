@@ -860,3 +860,22 @@ describe('ModelDiscoveryPage — import into a connection', () => {
     expect(screen.queryByText('Add')).toBeNull();
   });
 });
+
+describe('ModelDiscoveryPage — import mode with a revoked authorization', () => {
+  it('keeps the connection name in the title and links to authorize again', async () => {
+    vi.mocked(getConnectionCatalog).mockRejectedValue(Object.assign(new Error('Authorization expired'), { code: 'authorization_expired' }));
+    vi.mocked(getConnections).mockResolvedValue([{ id: 'c1', label: 'Copilot work', providerId: 'github-copilot' }] as never);
+    renderPage('/dashboard/models/discover?connection=c1');
+    expect(await screen.findByRole('heading', { name: /Copilot work/ })).toBeTruthy();
+    expect(screen.getByText(/Authorization expired/)).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Re-authorize with GitHub/ }).getAttribute('href')).toBe('/dashboard/connections/c1/edit');
+  });
+
+  it('offers no link for other failures', async () => {
+    vi.mocked(getConnectionCatalog).mockRejectedValue(new Error('boom'));
+    vi.mocked(getConnections).mockResolvedValue([]);
+    renderPage('/dashboard/models/discover?connection=c1');
+    expect(await screen.findByText(/boom/)).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /Re-authorize/ })).toBeNull();
+  });
+});

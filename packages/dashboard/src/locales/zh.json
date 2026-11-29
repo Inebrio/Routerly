@@ -4850,6 +4850,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "以下模型无法接收流量：{{models}}。请在“模型”页面启用它们，或选择其他模型。",
-    "api_key_required": "Ollama Cloud 需要 API 密钥。请在 ollama.com/settings/keys 创建一个"
+    "api_key_required": "Ollama Cloud 需要 API 密钥。请在 ollama.com/settings/keys 创建一个",
+    "authorization_expired": "GitHub 授权已过期或被撤销。请重新授权。",
+    "github_unreachable": "无法连接到 GitHub。请重试。"
   }
 }

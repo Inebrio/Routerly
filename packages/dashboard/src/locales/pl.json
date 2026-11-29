@@ -4850,6 +4850,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "Te modele nie mogą otrzymywać ruchu: {{models}}. Włącz je na stronie Modele lub wybierz inne.",
-    "api_key_required": "Ollama Cloud wymaga klucza API. Utwórz go na ollama.com/settings/keys"
+    "api_key_required": "Ollama Cloud wymaga klucza API. Utwórz go na ollama.com/settings/keys",
+    "authorization_expired": "Autoryzacja GitHub wygasła lub została cofnięta. Autoryzuj ponownie.",
+    "github_unreachable": "Nie można połączyć się z GitHub. Spróbuj ponownie."
   }
 }

@@ -4850,6 +4850,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "ये मॉडल ट्रैफ़िक प्राप्त नहीं कर सकते: {{models}}। इन्हें मॉडल पेज में सक्षम करें या दूसरे चुनें।",
-    "api_key_required": "Ollama Cloud को API कुंजी चाहिए। ollama.com/settings/keys पर एक बनाएँ"
+    "api_key_required": "Ollama Cloud को API कुंजी चाहिए। ollama.com/settings/keys पर एक बनाएँ",
+    "authorization_expired": "GitHub प्राधिकरण की अवधि समाप्त हो गई है या उसे रद्द कर दिया गया है। फिर से अधिकृत करें।",
+    "github_unreachable": "GitHub से संपर्क नहीं हो सका। फिर से प्रयास करें।"
   }
 }

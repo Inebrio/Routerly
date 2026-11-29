@@ -4850,6 +4850,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "ही मॉडेल्स रहदारी स्वीकारू शकत नाहीत: {{models}}. त्यांना मॉडेल्समध्ये सक्षम करा किंवा दुसरी निवडा.",
-    "api_key_required": "Ollama Cloud ला API की हवी आहे. ollama.com/settings/keys वर एक तयार करा"
+    "api_key_required": "Ollama Cloud ला API की हवी आहे. ollama.com/settings/keys वर एक तयार करा",
+    "authorization_expired": "GitHub अधिकृतता कालबाह्य झाली आहे किंवा रद्द केली आहे. पुन्हा अधिकृत करा.",
+    "github_unreachable": "GitHub शी संपर्क होऊ शकला नाही. पुन्हा प्रयत्न करा."
   }
 }

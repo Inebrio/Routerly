@@ -4850,6 +4850,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "یہ ماڈلز ٹریفک وصول نہیں کر سکتے: {{models}}۔ انہیں ماڈلز میں فعال کریں یا دوسرے منتخب کریں۔",
-    "api_key_required": "Ollama Cloud کو API کلید درکار ہے۔ ollama.com/settings/keys پر ایک بنائیں"
+    "api_key_required": "Ollama Cloud کو API کلید درکار ہے۔ ollama.com/settings/keys پر ایک بنائیں",
+    "authorization_expired": "GitHub کی اجازت ختم یا منسوخ ہو چکی ہے۔ دوبارہ اجازت دیں۔",
+    "github_unreachable": "GitHub تک رسائی نہیں ہو سکی۔ دوبارہ کوشش کریں۔"
   }
 }

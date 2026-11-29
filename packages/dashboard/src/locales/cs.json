@@ -4850,6 +4850,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "Tyto modely nemohou přijímat provoz: {{models}}. Povolte je v části Modely nebo vyberte jiné.",
-    "api_key_required": "Ollama Cloud vyžaduje API klíč. Vytvořte si ho na ollama.com/settings/keys"
+    "api_key_required": "Ollama Cloud vyžaduje API klíč. Vytvořte si ho na ollama.com/settings/keys",
+    "authorization_expired": "Autorizace GitHub vypršela nebo byla zrušena. Autorizujte znovu.",
+    "github_unreachable": "GitHub je nedostupný. Zkuste to znovu."
   }
 }
