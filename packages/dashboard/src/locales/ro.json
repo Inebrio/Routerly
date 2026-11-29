@@ -1675,46 +1675,8 @@
       "users": "Utilizatori",
       "roles": "Roluri",
       "audit": "Jurnal audit",
-      "about": "Despre"
-    },
-    "sso": {
-      "title": "Autentificare unică (OIDC)",
-      "intro": "Permiteți utilizatorilor să se conecteze prin furnizorul dumneavoastră de identitate. Conturile sunt create la prima conectare; rolul și routerele provin din grupurile trimise de furnizor. Conturile locale continuă să funcționeze.",
-      "enabled": "Activează autentificarea unică",
-      "enabledHint": "Adaugă un buton „Conectare prin autentificare unică” pe pagina de conectare.",
-      "issuer": "URL emitent (Issuer)",
-      "clientId": "ID client",
-      "clientSecret": "Secretul clientului",
-      "secretKept": "Salvat — lăsați gol pentru a-l păstra",
-      "secretNone": "Niciunul (client public, PKCE)",
-      "removeSecret": "Elimină secretul salvat",
-      "redirectUri": "URI de redirecționare",
-      "redirectUriHint": "Înregistrați această adresă la furnizorul de identitate ca redirecționare permisă.",
-      "groupsClaim": "Claim de grupuri",
-      "groupsClaimHint": "Claim-ul din tokenul ID care listează grupurile utilizatorului.",
-      "defaultRole": "Rol când niciun grup nu se potrivește",
-      "defaultRoleNone": "Niciunul — refuză conectarea",
-      "defaultRoleHint": "Cu un rol setat, utilizatorii fără grup mapat îl primesc pe fiecare router.",
-      "mappings": "Mapare grupuri",
-      "mappingsHint": "Prima regulă care se potrivește acordă rolul; toate regulile care se potrivesc împreună acordă routerele. O regulă fără router acordă toate routerele. Rolul și routerele sunt actualizate la fiecare conectare.",
-      "noMappings": "Nicio regulă încă: nimeni nu se poate conecta decât dacă este setat un rol implicit.",
-      "group": "Grup al furnizorului de identitate",
-      "role": "Rol",
-      "allRouters": "Toate routerele",
-      "addRule": "Adaugă regulă",
-      "removeRule": "Elimină regula pentru {{group}}",
-      "save": "Salvează",
-      "test": "Testează conexiunea",
-      "saved": "Setările autentificării unice au fost salvate.",
-      "testOk": "{{issuer}} răspunde și publică un document de descoperire valid.",
-      "errors": {
-        "loadFailed": "Nu s-au putut încărca setările autentificării unice",
-        "saveFailed": "Nu s-au putut salva setările autentificării unice",
-        "testFailed": "Furnizorul de identitate nu a putut fi contactat"
-      },
-      "sessionMaxHours": "Durata sesiunii (ore)",
-      "sessionMaxHoursHint": "După acest număr de ore de la conectarea la furnizorul de identitate, utilizatorii trebuie să se conecteze din nou acolo. Modificările și eliminările de grupuri de la furnizor se aplică atunci (sesiunea deja deschisă poate dura încă o oră). De la 1 la 720.",
-      "publicUrlWarning": "URI-ul de redirecționare folosește localhost, dar nu vă aflați pe acest calculator. Setați mai întâi URL-ul public în Setări › General (CLI: routerly service configure --public-url), apoi înregistrați la furnizorul de identitate URI-ul de redirecționare afișat aici."
+      "about": "Despre",
+      "access": "Acces"
     }
   },
   "routers": {
@@ -3275,8 +3237,14 @@
         "sso_no_group": "Grupurile furnizorului dumneavoastră de identitate nu sunt mapate la niciun rol. Cereți administratorului să vă acorde acces.",
         "sso_disabled": "Autentificarea unică nu este activată.",
         "sso_reauth_required": "Sesiunea dumneavoastră de autentificare unică s-a încheiat. Conectați-vă din nou prin furnizorul de identitate.",
-        "account_suspended": "Acest cont este suspendat: grupurile sale din furnizorul de identitate nu se mai potrivesc cu niciun rol. Contactați administratorul."
-      }
+        "account_suspended": "Acest cont este suspendat: grupurile sale din furnizorul de identitate nu se mai potrivesc cu niciun rol. Contactați administratorul.",
+        "sso_failed": "Autentificarea SSO a eșuat.",
+        "sso_domain_not_allowed": "Acest cont nu este permis: numai conturile Google Workspace din domeniile permise se pot autentifica.",
+        "sso_groups_overage": "Apari în prea multe grupuri pentru ca furnizorul de identitate să le poată lista. Cereți administratorului să le reducă.",
+        "local_login_disabled": "Autentificarea prin parolă este dezactivată: autentifică-te cu SSO."
+      },
+      "signInWith": "Autentifică-te cu {{name}}",
+      "onlySso": "Autentificarea prin parolă este dezactivată: autentifică-te cu SSO."
     }
   },
   "setup": {
@@ -3751,6 +3719,9 @@
     "ssoBadgeHint": "Creat prin autentificare unică: nu se poate conecta cu parolă.",
     "suspendedBadge": "Suspendat",
     "suspendedHint": "Grupurile sale din furnizorul de identitate nu se mai potrivesc cu niciun rol. Nu poate folosi Routerly până când se conectează din nou cu un grup mapat.",
+    "ssoProviderDeleted": "Sistemul de autentificare a fost șters",
+    "ssoProviderOff": "(dezactivat)",
+    "noEmail": "fără email de la sistemul de autentificare",
     "actions": {
       "edit": "Editează",
       "delete": "Elimină"
@@ -3770,7 +3741,7 @@
       "loadFailed": "Nu s-a putut încărca utilizator",
       "saveFailed": "Nu s-a putut salva"
     },
-    "ssoManaged": "Acest cont este gestionat prin autentificare unică. E-mailul, rolul și routerele urmează grupurile furnizorului de identitate la fiecare conectare; schimbați maparea grupurilor în Setări › Securitate.",
+    "ssoManaged": "Acest cont este administrat de {{name}}. Emailul, rolul și routerele sunt determinate de grupurile furnizorului de identitate la fiecare autentificare; modificați maparea grupurilor în $t(app.nav.settings) › $t(settings.tabs.access).",
     "suspended": "Acest cont este suspendat: ultima conectare prin autentificare unică a fost refuzată deoarece grupurile sale nu se potrivesc cu niciun rol. Rolul și routerele afișate sunt ultimele cunoscute. Contul funcționează din nou după următoarea conectare reușită prin autentificare unică."
   },
   "roles": {
@@ -4675,6 +4646,191 @@
       "loadFailed": "Nu s-au putut încărca grupurile de cheltuieli",
       "saveFailed": "Nu s-a putut salva grupul de cheltuieli",
       "deleteFailed": "Nu s-a putut șterge grupul de cheltuieli"
+    }
+  },
+  "access": {
+    "title": "Acces",
+    "intro": "Sistemele de autentificare (SSO) permit utilizatorilor să se conecteze cu furnizorul dumneavoastră de identitate. Conturile sunt create la prima autentificare; rolul și routerele sunt determinate de grupurile trimise de furnizor. Puteți avea mai multe sisteme active în același timp.",
+    "add": "Adaugă sistem de autentificare",
+    "readOnly": "Numai citire: aveți nevoie de permisiunea de scriere la $t(app.nav.settings) pentru a modifica.",
+    "noPermission": "Nu aveți permisiunea de a vizualiza sistemele de autentificare.",
+    "emptyTitle": "Niciun sistem de autentificare încă",
+    "empty": "Adăugați unul pentru ca utilizatorii să se autentifice cu Keycloak, Microsoft Entra ID, Google, GitHub sau orice furnizor OpenID Connect.",
+    "columns": {
+      "name": "Nume",
+      "type": "Tip",
+      "state": "Stare",
+      "accounts": "Conturi",
+      "lastTest": "Ultimul test"
+    },
+    "state": {
+      "enabled": "Activ",
+      "disabled": "Dezactivat"
+    },
+    "test": {
+      "never": "Niciodată testat",
+      "ok": "Reușit",
+      "failed": "Eșuat"
+    },
+    "edit": "Editează",
+    "view": "Vizualizează",
+    "enable": "Activează",
+    "disable": "Dezactivează",
+    "delete": "Șterge",
+    "close": "Închide",
+    "save": "Salvează",
+    "saving": "Se salvează…",
+    "confirmDelete": "Ștergeți sistemul de autentificare „{{name}}”? Cele {{count}} conturi asociate vor fi suspendate și nu se vor mai putea autentifica.",
+    "errors": {
+      "loadFailed": "Nu s-au putut încărca sistemele de autentificare.",
+      "saveFailed": "Nu s-a putut salva.",
+      "deleteFailed": "Nu s-a putut șterge sistemul de autentificare.",
+      "testFailed": "Testul nu a putut rula."
+    },
+    "local": {
+      "title": "Autentificare cu email și parolă",
+      "on": "Activ",
+      "off": "Dezactivat",
+      "toggle": "Doar SSO",
+      "toggleHint": "Dezactivați autentificarea prin email și parolă: numai sistemele de autentificare de mai jos vor permite autentificarea.",
+      "reason": {
+        "providers": "Nu este disponibil încă: activați un sistem de autentificare și rulați mai întâi testul de conexiune.",
+        "accounts": "Nu este disponibil încă: un administrator (cu permisiunea de scriere la setări) trebuie să se fi autentificat printr-un sistem activ și testat, astfel încât cineva să poată reactiva autentificarea prin parolă."
+      },
+      "recovery": "Dacă furnizorul de identitate încetează să funcționeze, reactivați autentificarea prin parolă din mașina unde rulează serviciul:",
+      "confirm": "Conturile locale nu vor mai putea să se autentifice cu email și parolă, ci doar prin: {{systems}}. Dacă furnizorul de identitate eșuează, puteți reactiva autentificarea prin parolă din mașina serviciului cu \"routerly auth local-login enable --recovery\". Continuați?",
+      "confirmLabel": "Dezactivați autentificarea prin parolă"
+    },
+    "group": {
+      "cloud": "Identitate cloud",
+      "enterprise": "Enterprise și găzduit local",
+      "developer": "Dezvoltatori",
+      "standard": "Protocoale standard"
+    },
+    "ruleKind": {
+      "group": "Grup IdP",
+      "domain": "Domeniu Google Workspace",
+      "org": "Organizație GitHub sau org/team"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "Autentificare cu conturi de lucru dintr-un tenant Microsoft Entra ID (Azure AD).",
+        "register": "În Microsoft Entra admin center: App registrations › New registration, platform Web, și lipiți această adresă ca redirect URI. Creați un client secret sub Certificates & secrets. În Token configuration adăugați claim-ul groups (security groups): regulile se potrivesc cu ID-urile obiectelor grupurilor. URI-ul de redirecționare trebuie să folosească https; http funcționează doar pentru localhost."
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "Autentificare a clienților printr-un user flow Azure AD B2C.",
+        "register": "În tenantul B2C înregistrați o aplicație web cu această adresă ca redirect URI și creați un client secret. B2C nu trimite grupuri implicit: adăugați un atribut personalizat la user flow și introduceți numele claim-ului în Advanced settings; fără acesta se aplică doar rolul implicit. URI-ul de redirecționare trebuie să folosească https; http funcționează doar pentru localhost."
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "Autentificare cu un user pool Amazon Cognito.",
+        "register": "În user pool: App integration › App client, cu authorization code grant și această adresă ca callback URL. Grupurile ajung în claim-ul cognito:groups. URI-ul de redirecționare trebuie să folosească https; http funcționează doar pentru localhost."
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "Autentificare cu conturi Google ale domeniilor companiei. Conturile personale Google sunt refuzate.",
+        "register": "În Google Cloud Console: APIs & Services › Credentials › OAuth client ID (Web application) și lipiți această adresă ca authorized redirect URI. Regulile se potrivesc după domeniul Workspace al contului. URI-ul de redirecționare trebuie să folosească https; http funcționează doar pentru localhost."
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "Autentificare cu un realm al serverului Keycloak.",
+        "register": "În realm: Clients › Create client (OpenID Connect), Client authentication on pentru un secret, și adăugați această adresă la Valid redirect URIs. Pentru a trimite grupuri adăugați mapper \"Group Membership\" cu \"Full group path\" dezactivat."
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "Autentificare cu un authorization server Okta.",
+        "register": "În Okta: Applications › Create App Integration (OIDC, Web application) cu această adresă ca sign-in redirect URI. Adăugați un groups claim la authorization server (filtrați prin regex) astfel încât grupurile să ajungă în token."
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "Autentificare cu GitHub. Regulile se potrivesc organizațiilor (\"org\") și echipelor (\"org/team\"); contul trebuie să aibă o adresă de email primară verificată.",
+        "register": "În GitHub: Settings › Developer settings › OAuth Apps › New OAuth App, cu această adresă ca authorization callback URL, și creați un client secret. Organizațiile care restricționează aplicațiile OAuth nu sunt vizibile la autentificare decât dacă aprobă această aplicație."
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "Orice furnizor de identitate care publică un document de descoperire OpenID Connect.",
+        "register": "Îînregistrați un client confidențial sau public la furnizorul dumneavoastră cu această adresă ca redirect URI. Grupurile trebuie să fie în ID token (claim \"groups\" by default)."
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "Un furnizor care folosește OAuth 2.0 simplu (fără ID token): persoana este identificată de endpoint-ul userinfo.",
+        "register": "Înregistrați un client la furnizorul dumneavoastră cu această adresă ca redirect URI, apoi introduceți endpoint-urile authorization, token și userinfo și numele câmpurilor din răspunsul userinfo."
+      }
+    },
+    "field": {
+      "issuer": "URL issuer",
+      "serverUrl": "URL server",
+      "realm": "Realm",
+      "domain": "Domeniu Okta",
+      "authServer": "Authorization server",
+      "allowedDomains": "Domenii permise",
+      "tenantId": "Tenant ID",
+      "tenant": "Nume tenant B2C",
+      "policy": "Flux de utilizator (policy)",
+      "region": "Regiune AWS",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "URL token",
+      "userinfoUrl": "URL userinfo",
+      "idField": "Câmp ID",
+      "emailField": "Câmp email",
+      "nameField": "Câmp nume",
+      "groupsField": "Câmp groups"
+    },
+    "fieldHint": {
+      "tenantId": "GUID-ul tenant-ului, nu \"common\" sau un nume de domeniu.",
+      "allowedDomains": "Separate prin virgulă. Doar conturile Google Workspace din aceste domenii se pot autentifica.",
+      "idField": "Câmp din răspunsul userinfo care identifică persoana; nu se schimbă niciodată.",
+      "groupsField": "Opțional. Fără el se aplică doar rolul implicit."
+    },
+    "form": {
+      "back": "Înapoi la $t(settings.tabs.access)",
+      "titleNew": "Adaugă sistem de autentificare",
+      "titleEdit": "Sistem de autentificare {{name}}",
+      "pickType": "Tip furnizor",
+      "pickTypeFirst": "Alegeți mai întâi un tip de furnizor.",
+      "label": "Nume",
+      "labelHint": "Apare pe butonul de autentificare, de exemplu \"Sign in with Company SSO\".",
+      "id": "Identificator",
+      "idHint": "Litere mici, cifre și liniuțe. Nu poate fi schimbat ulterior.",
+      "lockedHint": "Blocat cât sunt conturi legate. Pentru a conecta un alt furnizor de identitate, creați un sistem de autentificare nou.",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "Stocat: lăsați gol pentru a păstra valoarea",
+      "secretNone": "Niciunul (client public, PKCE)",
+      "removeSecret": "Eliminați secretul stocat",
+      "redirectUri": "Redirect URI",
+      "publicUrlWarning": "Această adresă folosește localhost, astfel furnizorul ar trimite utilizatorii în loc greșit. Setați mai întâi URL-ul public al serviciului (Setări › General).",
+      "enabled": "Activ",
+      "enabledHint": "Adaugă un buton pentru acest sistem pe pagina de autentificare.",
+      "test": "Testează conexiunea",
+      "testing": "Se testează…",
+      "testOk": "Conexiune OK",
+      "testFailed": "Conexiune eșuată",
+      "testHintOidc": "Citește documentul de descoperire al furnizorului. Nu încearcă o autentificare.",
+      "testHintOauth": "Verifică doar dacă endpoint-urile furnizorului răspund. Nu încearcă o autentificare.",
+      "mappings": "Mapare grupuri",
+      "mappingsHint": {
+        "group": "Membrii unui grup IdP primesc un rol și routere. Regulile sunt verificate în această ordine: prima potrivire stabilește rolul, toate potrivirile împreună determină routerele.",
+        "domain": "Persoanele dintr-un domeniu Google Workspace primesc un rol și routere. Regulile sunt verificate în această ordine: prima potrivire stabilește rolul, toate potrivirile împreună determină routerele.",
+        "org": "Membrii unei organizații GitHub (\"org\") sau ai unei echipe (\"org/team\") primesc un rol și routere. Regulile sunt verificate în această ordine: prima potrivire stabilește rolul, toate potrivirile împreună determină routerele."
+      },
+      "noMappings": "Nicio regulă încă.",
+      "addRule": "Adaugă regulă",
+      "removeRule": "Eliminați regula pentru {{group}}",
+      "role": "Rol",
+      "allRouters": "Toate routerele",
+      "defaultRole": "Rol implicit",
+      "defaultRoleNone": "Niciunul: refuză persoanele fără o regulă potrivită",
+      "defaultRoleHint": "O persoană fără o regulă potrivită primește acest rol pe toate routerele; fără el autentificarea este refuzată.",
+      "groupsClaim": "Groups claim",
+      "groupsClaimHint": "Claim (sau câmp userinfo) care listează grupurile. Lăsați gol pentru valoarea implicită a tipului.",
+      "scopes": "Scopes",
+      "scopesHint": "Separate prin spațiu. Lăsați gol pentru valoarea implicită a tipului.",
+      "sessionMaxHours": "Durata sesiunii (ore)",
+      "sessionMaxHoursHint": "Cât timp poate fi reînnoită o sesiune după autentificarea la furnizorul de identitate, 1 până la 720. După aceea este necesară o nouă autentificare. Implicit 12."
     }
   },
   "apiErrors": {

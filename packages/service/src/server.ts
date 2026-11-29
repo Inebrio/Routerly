@@ -16,6 +16,7 @@ import { mcpGatewayHttpRoutes } from './modules/mcp/gateway/http.js';
 import { apiRoutes } from './modules/api/api.js';
 import { metricsRoutes } from './modules/observability/metrics.js';
 import { initConfigDirs, readConfig, writeConfig, effectivePort } from './modules/config/loader.js';
+import { migrateSso } from './modules/sso/migrate.js';
 import { migrateRolePermissions } from './modules/config/migrate-role-permissions.js';
 import { runOnce } from './modules/config/run-once.js';
 import { migrateOptimizersEnabled } from './modules/routing/profiles/migrate-optimizers-enabled.js';
@@ -224,6 +225,8 @@ export async function startServer() {
 
   await loadSecret();
   await loadCredentialKey();
+  const sso = await migrateSso();
+  if (sso.provider || sso.users) process.stdout.write(`[startup] single sign-on: migrated the old OIDC configuration to the sign-in system "oidc" (${sso.users} account(s))\n`);
   const settings = await readConfig('settings');
 
   if (settings.telemetry?.enabled === true) {

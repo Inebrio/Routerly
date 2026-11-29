@@ -1675,46 +1675,8 @@
       "users": "Usuários",
       "roles": "Funções",
       "audit": "Log de auditoria",
-      "about": "Sobre"
-    },
-    "sso": {
-      "title": "Login único (OIDC)",
-      "intro": "Permita que as pessoas entrem com o seu provedor de identidade. As contas são criadas no primeiro login; a função e os routers vêm dos grupos enviados pelo provedor. As contas locais continuam funcionando.",
-      "enabled": "Ativar o login único",
-      "enabledHint": "Adiciona um botão “Entrar com login único” à página de login.",
-      "issuer": "URL do emissor (Issuer)",
-      "clientId": "ID do cliente",
-      "clientSecret": "Segredo do cliente",
-      "secretKept": "Salvo — deixe vazio para mantê-lo",
-      "secretNone": "Nenhum (cliente público, PKCE)",
-      "removeSecret": "Remover o segredo salvo",
-      "redirectUri": "URI de redirecionamento",
-      "redirectUriHint": "Registre este endereço no provedor de identidade como um redirecionamento permitido.",
-      "groupsClaim": "Claim de grupos",
-      "groupsClaimHint": "Claim do token ID que lista os grupos do usuário.",
-      "defaultRole": "Função quando nenhum grupo corresponde",
-      "defaultRoleNone": "Nenhuma — recusar o login",
-      "defaultRoleHint": "Com uma função definida, usuários sem grupo mapeado a recebem em todos os routers.",
-      "mappings": "Mapeamento de grupos",
-      "mappingsHint": "A primeira regra que corresponde atribui a função; todas as regras que correspondem em conjunto atribuem os routers. Uma regra sem router atribui todos os routers. A função e os routers são atualizados a cada login.",
-      "noMappings": "Ainda não há regras: ninguém consegue entrar a menos que uma função padrão seja definida.",
-      "group": "Grupo do provedor de identidade",
-      "role": "Função",
-      "allRouters": "Todos os routers",
-      "addRule": "Adicionar regra",
-      "removeRule": "Remover a regra de {{group}}",
-      "save": "Salvar",
-      "test": "Testar conexão",
-      "saved": "Configurações de login único salvas.",
-      "testOk": "{{issuer}} responde e publica um documento de descoberta válido.",
-      "errors": {
-        "loadFailed": "Não foi possível carregar as configurações de login único",
-        "saveFailed": "Não foi possível salvar as configurações de login único",
-        "testFailed": "Não foi possível alcançar o provedor de identidade"
-      },
-      "sessionMaxHours": "Duração da sessão (horas)",
-      "sessionMaxHoursHint": "Após este número de horas desde o login no provedor de identidade, as pessoas precisam entrar novamente lá. Alterações e remoções de grupos no provedor passam a valer nesse momento (a sessão já aberta pode durar até mais uma hora). De 1 a 720.",
-      "publicUrlWarning": "O URI de redirecionamento usa localhost, mas você não está nesta máquina. Defina primeiro a URL pública em Configurações › Geral (CLI: routerly service configure --public-url) e depois registre no provedor de identidade o URI de redirecionamento exibido aqui."
+      "about": "Sobre",
+      "access": "Acesso"
     }
   },
   "routers": {
@@ -3275,8 +3237,14 @@
         "sso_no_group": "Os grupos do seu provedor de identidade não estão mapeados para nenhuma função. Peça ao administrador para liberar seu acesso.",
         "sso_disabled": "O login único não está ativado.",
         "sso_reauth_required": "Sua sessão de login único terminou. Entre novamente com o seu provedor de identidade.",
-        "account_suspended": "Esta conta está suspensa: os grupos do seu provedor de identidade não correspondem mais a nenhuma função. Fale com o administrador."
-      }
+        "account_suspended": "Esta conta está suspensa: os grupos do seu provedor de identidade não correspondem mais a nenhuma função. Fale com o administrador.",
+        "sso_failed": "Falha no single sign-on.",
+        "sso_domain_not_allowed": "Esta conta não tem permissão: apenas contas do Google Workspace dos domínios permitidos podem fazer login.",
+        "sso_groups_overage": "Você pertence a grupos demais para o provedor de identidade listá-los. Peça ao administrador que os reduza.",
+        "local_login_disabled": "Login por senha está desativado: faça login via SSO."
+      },
+      "signInWith": "Entrar com {{name}}",
+      "onlySso": "Login por senha está desativado: faça login via SSO."
     }
   },
   "setup": {
@@ -3751,6 +3719,9 @@
     "ssoBadgeHint": "Criada por login único: não pode entrar com senha.",
     "suspendedBadge": "Suspensa",
     "suspendedHint": "Os grupos do seu provedor de identidade não correspondem mais a nenhuma função. Ela não pode usar o Routerly até entrar novamente com um grupo mapeado.",
+    "ssoProviderDeleted": "Sistema de login excluído",
+    "ssoProviderOff": "(desativado)",
+    "noEmail": "nenhum e-mail recebido do sistema de login",
     "actions": {
       "edit": "Editar",
       "delete": "Remover"
@@ -3770,7 +3741,7 @@
       "loadFailed": "Falha ao carregar usuário",
       "saveFailed": "Falha ao salvar"
     },
-    "ssoManaged": "Esta conta é gerenciada por login único. E-mail, função e routers seguem os grupos do provedor de identidade a cada login; altere o mapeamento de grupos em Configurações › Segurança.",
+    "ssoManaged": "Esta conta é gerenciada por {{name}}. O e-mail, a função e os routers seguem os grupos do provedor de identidade a cada login; altere o mapeamento de grupos em $t(app.nav.settings) › $t(settings.tabs.access).",
     "suspended": "Esta conta está suspensa: o último login único foi recusado porque seus grupos não correspondem a nenhuma função. A função e os routers exibidos são os últimos conhecidos. A conta volta a funcionar após o próximo login único bem-sucedido."
   },
   "roles": {
@@ -4675,6 +4646,191 @@
       "loadFailed": "Falha ao carregar grupos de gastos",
       "saveFailed": "Falha ao salvar o grupo de gastos",
       "deleteFailed": "Falha ao excluir o grupo de gastos"
+    }
+  },
+  "access": {
+    "title": "Acesso",
+    "intro": "Sistemas de login (SSO) permitem que as pessoas entrem com seu provedor de identidade. Contas são criadas no primeiro login; função e routers vêm dos grupos que o provedor envia. Você pode manter vários sistemas ativos ao mesmo tempo.",
+    "add": "Adicionar sistema de login",
+    "readOnly": "Somente leitura: você precisa da permissão de escrita em $t(app.nav.settings) para alterar isto.",
+    "noPermission": "Você não tem permissão para ver os sistemas de login.",
+    "emptyTitle": "Nenhum sistema de login ainda",
+    "empty": "Adicione um para permitir login com Keycloak, Microsoft Entra ID, Google, GitHub ou qualquer provedor OpenID Connect.",
+    "columns": {
+      "name": "Nome",
+      "type": "Tipo",
+      "state": "Estado",
+      "accounts": "Contas",
+      "lastTest": "Último teste"
+    },
+    "state": {
+      "enabled": "Ativo",
+      "disabled": "Desativado"
+    },
+    "test": {
+      "never": "Nunca testado",
+      "ok": "OK",
+      "failed": "Falhou"
+    },
+    "edit": "Editar",
+    "view": "Visualizar",
+    "enable": "Ativar",
+    "disable": "Desativar",
+    "delete": "Excluir",
+    "close": "Fechar",
+    "save": "Salvar",
+    "saving": "Salvando…",
+    "confirmDelete": "Excluir o sistema de login \"{{name}}\"? Suas {{count}} conta(s) vinculadas serão suspensas e não poderão mais fazer login.",
+    "errors": {
+      "loadFailed": "Não foi possível carregar os sistemas de login.",
+      "saveFailed": "Não foi possível salvar.",
+      "deleteFailed": "Não foi possível excluir o sistema de login.",
+      "testFailed": "O teste não pôde ser executado."
+    },
+    "local": {
+      "title": "Entrar com e-mail e senha",
+      "on": "Ativado",
+      "off": "Desativado",
+      "toggle": "Somente SSO",
+      "toggleHint": "Desative o login por e-mail e senha: apenas os sistemas de login abaixo poderão fazer login.",
+      "reason": {
+        "providers": "Ainda indisponível: ative um sistema de login e execute primeiro seu teste de conexão.",
+        "accounts": "Ainda indisponível: um administrador (com permissão de escrita em configurações) deve ter entrado por um sistema de login ativo e testado, assim alguém poderá reativar o login por senha."
+      },
+      "recovery": "Se o provedor de identidade parar de funcionar, reative o login por senha a partir da máquina onde o serviço está em execução:",
+      "confirm": "Contas locais não poderão mais entrar com e-mail e senha, apenas por: {{systems}}. Se o provedor de identidade falhar, você pode reativar o login por senha na máquina do serviço com \"routerly auth local-login enable --recovery\". Continuar?",
+      "confirmLabel": "Desativar login por senha"
+    },
+    "group": {
+      "cloud": "Identidade na nuvem",
+      "enterprise": "Empresarial e self-hosted",
+      "developer": "Desenvolvedores",
+      "standard": "Protocolos padrão"
+    },
+    "ruleKind": {
+      "group": "Grupo do IdP",
+      "domain": "Domínio do Google Workspace",
+      "org": "Organização do GitHub ou org/team"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "Entrar com contas corporativas de um locatário Microsoft Entra ID (Azure AD).",
+        "register": "No centro de administração do Microsoft Entra: App registrations › New registration, platform Web, e cole este endereço como redirect URI. Crie um client secret em Certificates & secrets. Em Token configuration adicione o groups claim (security groups): as regras correspondem aos object IDs dos grupos. O URI de redirecionamento deve usar https; http só funciona para localhost."
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "Login de clientes via um user flow do Azure AD B2C.",
+        "register": "No seu locatário B2C, registre uma aplicação web com este endereço como redirect URI e crie um client secret. O B2C não envia grupos por padrão: adicione um atributo personalizado ao user flow e informe o nome do claim em Advanced settings; sem ele, aplica-se apenas a função padrão. O URI de redirecionamento deve usar https; http só funciona para localhost."
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "Entrar com um user pool do Amazon Cognito.",
+        "register": "No user pool: App integration › App client, com authorization code grant e este endereço como callback URL. Grupos chegam no claim cognito:groups. O URI de redirecionamento deve usar https; http só funciona para localhost."
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "Entrar com contas do Google dos domínios da sua empresa. Contas pessoais do Google são sempre recusadas.",
+        "register": "No Google Cloud console: APIs & Services › Credentials › OAuth client ID (Web application), cole este endereço como authorized redirect URI. As regras correspondem ao domínio Workspace da conta. O URI de redirecionamento deve usar https; http só funciona para localhost."
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "Entrar com um realm do seu servidor Keycloak.",
+        "register": "No realm: Clients › Create client (OpenID Connect), ative Client authentication para um secret, e adicione este endereço em Valid redirect URIs. Para enviar grupos adicione o mapper \"Group Membership\" com \"Full group path\" off."
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "Entrar com um servidor de autorização Okta.",
+        "register": "No Okta: Applications › Create App Integration (OIDC, Web application) com este endereço como sign-in redirect URI. Adicione um groups claim ao authorization server (filtrando por regex) para que os grupos cheguem ao token."
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "Entrar com GitHub. As regras correspondem a organizações (\"org\") e equipes (\"org/team\"); a conta precisa de um e-mail primário verificado.",
+        "register": "No GitHub: Settings › Developer settings › OAuth Apps › New OAuth App, com este endereço como authorization callback URL, e crie um client secret. Organizações que restringem OAuth apps não ficam visíveis no login a menos que aprovem este app."
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "Qualquer provedor de identidade que publique um documento de descoberta OpenID Connect.",
+        "register": "Registre um cliente confidencial ou público no seu provedor com este endereço como redirect URI. Os grupos devem estar no ID token (claim \"groups\" por padrão)."
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "Um provedor que usa OAuth 2.0 puro (sem ID token): a pessoa é identificada pelo endpoint userinfo.",
+        "register": "Registre um cliente no seu provedor com este endereço como redirect URI, então informe seus endpoints authorization, token e userinfo e os nomes dos campos na resposta do userinfo."
+      }
+    },
+    "field": {
+      "issuer": "URL do emissor",
+      "serverUrl": "URL do servidor",
+      "realm": "Realm",
+      "domain": "Domínio Okta",
+      "authServer": "Authorization server",
+      "allowedDomains": "Domínios permitidos",
+      "tenantId": "Tenant ID",
+      "tenant": "Nome do tenant B2C",
+      "policy": "Fluxo de usuário (policy)",
+      "region": "Região AWS",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
+      "idField": "Campo ID",
+      "emailField": "Campo de e-mail",
+      "nameField": "Campo nome",
+      "groupsField": "Campo de grupos"
+    },
+    "fieldHint": {
+      "tenantId": "O GUID do tenant, não \"common\" nem um nome de domínio.",
+      "allowedDomains": "Separados por vírgula. Apenas contas Google Workspace desses domínios podem entrar.",
+      "idField": "Campo na resposta do userinfo que identifica a pessoa; ele nunca muda.",
+      "groupsField": "Opcional. Sem ele, aplica-se apenas a função padrão."
+    },
+    "form": {
+      "back": "Voltar para $t(settings.tabs.access)",
+      "titleNew": "Adicionar sistema de login",
+      "titleEdit": "Sistema de login {{name}}",
+      "pickType": "Tipo de provedor",
+      "pickTypeFirst": "Escolha primeiro um tipo de provedor.",
+      "label": "Nome",
+      "labelHint": "Exibido no botão de login, por exemplo \"Entrar com Company SSO\".",
+      "id": "Identificador",
+      "idHint": "Letras minúsculas, dígitos e traços. Não pode ser alterado depois.",
+      "lockedHint": "Bloqueado enquanto contas estão vinculadas. Para conectar um provedor diferente, crie um novo sistema de login.",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "Armazenado: deixe em branco para mantê-lo",
+      "secretNone": "Nenhum (public client, PKCE)",
+      "removeSecret": "Remover o client secret armazenado",
+      "redirectUri": "Redirect URI",
+      "publicUrlWarning": "Este endereço usa localhost, então o provedor enviaria as pessoas de volta para o lugar errado. Defina primeiro a public URL do serviço (Configurações › Geral).",
+      "enabled": "Ativo",
+      "enabledHint": "Adiciona um botão para este sistema na página de login.",
+      "test": "Testar conexão",
+      "testing": "Testando…",
+      "testOk": "Conexão OK",
+      "testFailed": "Conexão falhou",
+      "testHintOidc": "Lê o documento de descoberta do provedor. Não tenta efetuar um login.",
+      "testHintOauth": "Verifica apenas se os endpoints do provedor respondem. Não tenta efetuar um login.",
+      "mappings": "Mapeamento de grupos",
+      "mappingsHint": {
+        "group": "Membros de um grupo do IdP recebem uma função e routers. As regras são verificadas nesta ordem: a primeira correspondência define a função, todas as correspondências juntas definem os routers.",
+        "domain": "Pessoas de um domínio Google Workspace recebem uma função e routers. As regras são verificadas nesta ordem: a primeira correspondência define a função, todas as correspondências juntas definem os routers.",
+        "org": "Membros de uma organização GitHub (\"org\") ou equipe (\"org/team\") recebem uma função e routers. As regras são verificadas nesta ordem: a primeira correspondência define a função, todas as correspondências juntas definem os routers."
+      },
+      "noMappings": "Ainda sem regras.",
+      "addRule": "Adicionar regra",
+      "removeRule": "Remover a regra para {{group}}",
+      "role": "Função",
+      "allRouters": "Todos os routers",
+      "defaultRole": "Função padrão",
+      "defaultRoleNone": "Nenhuma: recusar pessoas sem regra correspondente",
+      "defaultRoleHint": "Uma pessoa sem regra correspondente recebe esta função em todos os routers; sem ela o login é recusado.",
+      "groupsClaim": "Claim de grupos",
+      "groupsClaimHint": "Claim (ou campo userinfo) que lista os grupos. Deixe vazio para o padrão do tipo.",
+      "scopes": "Scopes",
+      "scopesHint": "Separados por espaço. Deixe vazio para o padrão do tipo.",
+      "sessionMaxHours": "Duração da sessão (horas)",
+      "sessionMaxHoursHint": "Por quanto tempo uma sessão pode ser renovada após o login no provedor de identidade, 1 a 720. Depois disso um novo login é necessário. Padrão 12."
     }
   },
   "apiErrors": {

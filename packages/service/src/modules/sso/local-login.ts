@@ -1,0 +1,53 @@
+import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify'
+import { readConfig, updateConfig } from '../config/loader.js'
+import { getEffectiveRoles } from '../auth/roles.js'
+import { logAudit } from '../audit/logger.js'
+import { localLoginRisk } from './guards.js'
+import { fail } from './providers.js'
+
+/** "Only SSO" (ROUT-626): the password login can be switched off, with guards so nobody is locked out. */
+
+export async function localLoginDisabled(): Promise<boolean> {
+  return (await readConfig('settings')).localLogin === 'disabled'
+}
+
+/** The CLI wrote `localLoginRecoveredAt` straight into the file (emergency recovery): record it in the audit log once. */
+export async function auditRecovery(): Promise<void> {
+  const s = await readConfig('settings')
+  if (!s.localLoginRecoveredAt) return
+  const at = s.localLoginRecoveredAt
+  await updateConfig('settings', ({ localLoginRecoveredAt: _gone, ...rest }) => rest)
+  void logAudit({ userId: 'cli', email: 'cli', endpoint: 'CLI auth local-login enable --recovery', action: 'auth:local_login_enabled', result: 'success', details: { recovery: true, at } })
+}
+
+export const localLoginRoutes: FastifyPluginAsync = async (fastify) => {
+  const can = (req: FastifyRequest, p: 'settings:read' | 'settings:write', reply: FastifyReply) => {
+    if (req.dashUser?.permissions.includes(p)) return true
+    fail(reply, 403, 'Forbidden', `Required permission: ${p}`)
+    return false
+  }
+  const state = async () => {
+    const [providers, users, roles] = await Promise.all([readConfig('ssoProviders'), readConfig('users'), readConfig('roles')])
+    const risk = localLoginRisk(providers, users, getEffectiveRoles(roles))
+    return { localLogin: (await localLoginDisabled() ? 'disabled' : 'enabled') as 'enabled' | 'disabled', canDisable: !risk, ...(risk ? { reason: risk.message, reasonField: risk.field } : {}) }
+  }
+
+  fastify.get('/api/auth/local-login', async (req, reply) => {
+    if (!can(req, 'settings:read', reply)) return
+    await auditRecovery()
+    return reply.send(await state())
+  })
+
+  fastify.put<{ Body: { localLogin?: string } }>('/api/auth/local-login', async (req, reply) => {
+    if (!can(req, 'settings:write', reply)) return
+    const v = req.body?.localLogin
+    if (v !== 'enabled' && v !== 'disabled') return fail(reply, 400, 'validation_failed', 'localLogin must be "enabled" or "disabled"', [{ path: 'localLogin', message: 'enabled | disabled' }])
+    if (v === 'disabled') {
+      const s = await state()
+      if (!s.canDisable) return fail(reply, 422, 'local_login_unsafe', s.reason!, [{ path: s.reasonField!, message: s.reason! }])
+    }
+    await updateConfig('settings', (s) => ({ ...s, localLogin: v }))
+    void logAudit({ userId: req.dashUser!.id, email: req.dashUser!.email, endpoint: 'PUT /api/auth/local-login', action: v === 'disabled' ? 'auth:local_login_disabled' : 'auth:local_login_enabled', result: 'success' })
+    return reply.send(await state())
+  })
+}

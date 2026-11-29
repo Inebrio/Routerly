@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
 import { checkSetupStatus, verify2fa, getSsoStatus, ssoExchange } from '../api';
+import type { SsoPublicProvider } from '@routerly/shared';
 import { Logo } from '../components/Logo';
+import { SsoTypeIcon } from '../components/SsoTypeIcon';
 
 export function LoginPage() {
   const { t, i18n } = useTranslation();
@@ -27,7 +29,8 @@ export function LoginPage() {
   });
   const [loading, setLoading] = useState(false);
   const [checkingSetup, setCheckingSetup] = useState(true);
-  const [ssoEnabled, setSsoEnabled] = useState(false);
+  const [ssoProviders, setSsoProviders] = useState<SsoPublicProvider[]>([]);
+  const [onlySso, setOnlySso] = useState(false);
 
   // 2FA step state
   const [totpUserId, setTotpUserId] = useState<string | null>(null);
@@ -51,7 +54,7 @@ export function LoginPage() {
         .finally(() => setCheckingSetup(false));
       return;
     }
-    getSsoStatus().then(s => setSsoEnabled(s.enabled)).catch(() => { /* no SSO button */ });
+    getSsoStatus().then(s => { setSsoProviders(s.providers ?? []); setOnlySso(s.localLogin === 'disabled'); }).catch(() => { /* no SSO buttons */ });
     checkSetupStatus()
       .then(({ needsSetup }) => {
         if (needsSetup) navigate('/dashboard/setup', { replace: true });
@@ -157,53 +160,61 @@ export function LoginPage() {
           <h1>Routerly.ai</h1>
           <p>{t('app.tagline')}</p>
         </div>
-        <form onSubmit={handleSubmit}>
-          {error && <div className="form-error">{error}</div>}
-          <div className="form-group">
-            <label className="form-label" htmlFor="email">{t('login.emailLabel')}</label>
-            <input
-              id="email"
-              type="email"
-              className="form-input"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-              placeholder="admin@example.com"
-              required
-            />
-          </div>
-          <div className="form-group">
-            <label className="form-label" htmlFor="password">{t('login.passwordLabel')}</label>
-            <input
-              id="password"
-              type="password"
-              className="form-input"
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-              placeholder="••••••••"
-              required
-            />
-          </div>
-          <button
-            type="submit"
-            className="btn btn-primary"
-            disabled={loading}
-            style={{ width: '100%', justifyContent: 'center', marginTop: 8 }}
-          >
-            {loading ? <span className="spinner" /> : t('login.signIn')}
-          </button>
-          {ssoEnabled && (
-            <>
-              <div className="login-divider" role="separator">{t('login.sso.or')}</div>
-              <a
-                className="btn btn-secondary"
-                style={{ width: '100%', justifyContent: 'center' }}
-                href={`/api/auth/sso/start?return=${encodeURIComponent(`/dashboard/login?to=${encodeURIComponent(redirectTo)}`)}`}
-              >
-                {t('login.sso.button')}
-              </a>
-            </>
-          )}
-        </form>
+        {error && <div className="form-error">{error}</div>}
+        {onlySso && <div className="notice-info" role="note" style={{ marginBottom: 12 }}>{t('login.sso.onlySso')}</div>}
+        {!onlySso && (
+          <form onSubmit={handleSubmit}>
+            <div className="form-group">
+              <label className="form-label" htmlFor="email">{t('login.emailLabel')}</label>
+              <input
+                id="email"
+                type="email"
+                className="form-input"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                placeholder="admin@example.com"
+                required
+              />
+            </div>
+            <div className="form-group">
+              <label className="form-label" htmlFor="password">{t('login.passwordLabel')}</label>
+              <input
+                id="password"
+                type="password"
+                className="form-input"
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                placeholder="••••••••"
+                required
+              />
+            </div>
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={loading}
+              style={{ width: '100%', justifyContent: 'center', marginTop: 8 }}
+            >
+              {loading ? <span className="spinner" /> : t('login.signIn')}
+            </button>
+          </form>
+        )}
+        {ssoProviders.length > 0 && (
+          <>
+            {!onlySso && <div className="login-divider" role="separator">{t('login.sso.or')}</div>}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {ssoProviders.map(p => (
+                <a
+                  key={p.id}
+                  className="btn btn-secondary"
+                  style={{ width: '100%', justifyContent: 'center' }}
+                  href={`/api/auth/sso/start?provider=${encodeURIComponent(p.id)}&return=${encodeURIComponent(`/dashboard/login?to=${encodeURIComponent(redirectTo)}`)}`}
+                >
+                  <SsoTypeIcon type={p.type} /> {t('login.sso.signInWith', { name: p.label })}
+                </a>
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

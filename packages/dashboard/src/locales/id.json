@@ -1675,46 +1675,8 @@
       "users": "Pengguna",
       "roles": "Peran",
       "audit": "Log audit",
-      "about": "Tentang"
-    },
-    "sso": {
-      "title": "Single sign-on (SSO, OIDC)",
-      "intro": "Izinkan pengguna masuk dengan penyedia identitas Anda. Akun dibuat saat login pertama; peran dan router berasal dari grup yang dikirim penyedia. Akun lokal tetap berfungsi.",
-      "enabled": "Aktifkan single sign-on",
-      "enabledHint": "Menambahkan tombol “Masuk dengan single sign-on” ke halaman login.",
-      "issuer": "URL penerbit (issuer)",
-      "clientId": "ID klien",
-      "clientSecret": "Rahasia klien",
-      "secretKept": "Tersimpan — kosongkan untuk mempertahankannya",
-      "secretNone": "Tidak ada (klien publik, PKCE)",
-      "removeSecret": "Hapus secret yang tersimpan",
-      "redirectUri": "URI pengalihan",
-      "redirectUriHint": "Daftarkan alamat ini di penyedia identitas sebagai redirect yang diizinkan.",
-      "groupsClaim": "Claim grup",
-      "groupsClaimHint": "Claim pada ID token yang mendaftar grup pengguna.",
-      "defaultRole": "Peran jika tidak ada grup yang cocok",
-      "defaultRoleNone": "Tidak ada — tolak login",
-      "defaultRoleHint": "Jika peran ditetapkan, pengguna tanpa grup yang dipetakan mendapatkannya di setiap router.",
-      "mappings": "Pemetaan grup",
-      "mappingsHint": "Aturan pertama yang cocok memberikan peran; semua aturan yang cocok bersama-sama memberikan router. Aturan tanpa router memberikan semua router. Peran dan router diperbarui di setiap login.",
-      "noMappings": "Belum ada aturan: tidak ada yang dapat masuk kecuali peran default ditetapkan.",
-      "group": "Grup penyedia identitas",
-      "role": "Peran",
-      "allRouters": "Semua router",
-      "addRule": "Tambah aturan",
-      "removeRule": "Hapus aturan untuk {{group}}",
-      "save": "Simpan",
-      "test": "Uji koneksi",
-      "saved": "Pengaturan single sign-on disimpan.",
-      "testOk": "{{issuer}} menjawab dan menerbitkan dokumen discovery yang valid.",
-      "errors": {
-        "loadFailed": "Tidak dapat memuat pengaturan single sign-on",
-        "saveFailed": "Tidak dapat menyimpan pengaturan single sign-on",
-        "testFailed": "Penyedia identitas tidak dapat dijangkau"
-      },
-      "sessionMaxHours": "Durasi sesi (jam)",
-      "sessionMaxHoursHint": "Setelah sekian jam sejak login di penyedia identitas, pengguna harus masuk lagi di sana. Perubahan dan penghapusan grup di penyedia berlaku saat itu (sesi yang sudah terbuka dapat bertahan hingga satu jam lagi). Dari 1 sampai 720.",
-      "publicUrlWarning": "Redirect URI menggunakan localhost, tetapi Anda tidak sedang berada di mesin ini. Tetapkan public URL terlebih dahulu di Pengaturan › Umum (CLI: routerly service configure --public-url), lalu daftarkan redirect URI yang ditampilkan di sini pada penyedia identitas."
+      "about": "Tentang",
+      "access": "Akses"
     }
   },
   "routers": {
@@ -3271,12 +3233,18 @@
       "or": "atau",
       "failed": "Single sign-on gagal",
       "errors": {
-        "sso_unreachable": "Penyedia identitas tidak merespons. Coba lagi dalam beberapa menit atau hubungi administrator Anda.",
-        "sso_no_group": "Grup penyedia identitas Anda tidak dipetakan ke peran mana pun. Minta administrator Anda untuk memberi Anda akses.",
+        "sso_unreachable": "Penyedia identitas tidak merespons. Coba lagi dalam beberapa menit atau hubungi administrator anda.",
+        "sso_no_group": "Grup penyedia identitas anda tidak dipetakan ke peran mana pun. Minta administrator anda untuk memberi anda akses.",
         "sso_disabled": "Single sign-on tidak diaktifkan.",
-        "sso_reauth_required": "Sesi single sign-on Anda telah berakhir. Masuk lagi dengan penyedia identitas Anda.",
-        "account_suspended": "Akun ini ditangguhkan: grup penyedia identitasnya tidak lagi cocok dengan peran mana pun. Tanyakan kepada administrator Anda."
-      }
+        "sso_reauth_required": "Sesi single sign-on anda telah berakhir. Masuk lagi dengan penyedia identitas anda.",
+        "account_suspended": "Akun ini ditangguhkan: grup penyedia identitasnya tidak lagi cocok dengan peran mana pun. Tanyakan kepada administrator anda.",
+        "sso_failed": "Single sign-on gagal.",
+        "sso_domain_not_allowed": "Akun ini tidak diizinkan: hanya akun Google Workspace dari domain yang diizinkan yang dapat masuk.",
+        "sso_groups_overage": "Anda berada di terlalu banyak grup sehingga penyedia identitas tidak dapat mendaftarkannya. Minta administrator menguranginya.",
+        "local_login_disabled": "Login dengan kata sandi dimatikan: masuk menggunakan SSO."
+      },
+      "signInWith": "Masuk dengan {{name}}",
+      "onlySso": "Login dengan kata sandi dimatikan: masuk menggunakan SSO."
     }
   },
   "setup": {
@@ -3751,6 +3719,9 @@
     "ssoBadgeHint": "Dibuat melalui single sign-on: tidak dapat masuk dengan kata sandi.",
     "suspendedBadge": "Ditangguhkan",
     "suspendedHint": "Grup penyedia identitasnya tidak lagi cocok dengan peran mana pun. Akun ini tidak dapat menggunakan Routerly sampai masuk lagi dengan grup yang dipetakan.",
+    "ssoProviderDeleted": "Sistem sign-in dihapus",
+    "ssoProviderOff": "(nonaktif)",
+    "noEmail": "tidak ada email dari sistem sign-in",
     "actions": {
       "edit": "Edit",
       "delete": "Hapus"
@@ -3770,7 +3741,7 @@
       "loadFailed": "Gagal memuat pengguna",
       "saveFailed": "Gagal menyimpan"
     },
-    "ssoManaged": "Akun ini dikelola oleh single sign-on. Email, peran, dan router mengikuti grup penyedia identitas di setiap login; ubah pemetaan grup di Pengaturan › Keamanan.",
+    "ssoManaged": "Akun ini dikelola oleh {{name}}. Email, peran, dan router mengikuti grup penyedia identitas setiap kali login; ubah pemetaan grup di $t(app.nav.settings) › $t(settings.tabs.access).",
     "suspended": "Akun ini ditangguhkan: login single sign-on terakhir ditolak karena grupnya tidak cocok dengan peran mana pun. Peran dan router yang ditampilkan adalah yang terakhir diketahui. Akun berfungsi lagi setelah login single sign-on berikutnya berhasil."
   },
   "roles": {
@@ -4675,6 +4646,191 @@
       "loadFailed": "Gagal memuat grup pengeluaran",
       "saveFailed": "Gagal menyimpan grup pengeluaran",
       "deleteFailed": "Gagal menghapus grup pengeluaran"
+    }
+  },
+  "access": {
+    "title": "Akses",
+    "intro": "Sistem sign-in (single sign-on) memungkinkan orang masuk dengan penyedia identitas anda. Akun dibuat saat login pertama; peran dan router didapat dari grup yang dikirim penyedia. Anda dapat mengaktifkan beberapa sistem sekaligus.",
+    "add": "Tambahkan sistem sign-in",
+    "readOnly": "Hanya baca: Anda memerlukan izin tulis $t(app.nav.settings) untuk mengubah ini.",
+    "noPermission": "Anda tidak memiliki izin untuk melihat sistem sign-in.",
+    "emptyTitle": "Belum ada sistem sign-in",
+    "empty": "Tambahkan satu agar orang bisa masuk dengan Keycloak, Microsoft Entra ID, Google, GitHub, atau penyedia OpenID Connect mana pun.",
+    "columns": {
+      "name": "Nama",
+      "type": "Tipe",
+      "state": "Status",
+      "accounts": "Akun",
+      "lastTest": "Tes terakhir"
+    },
+    "state": {
+      "enabled": "Aktif",
+      "disabled": "Nonaktif"
+    },
+    "test": {
+      "never": "Belum pernah diuji",
+      "ok": "Berhasil",
+      "failed": "Gagal"
+    },
+    "edit": "Edit",
+    "view": "Lihat",
+    "enable": "Aktifkan",
+    "disable": "Nonaktifkan",
+    "delete": "Hapus",
+    "close": "Tutup",
+    "save": "Simpan",
+    "saving": "Menyimpan…",
+    "confirmDelete": "Hapus sistem sign-in \"{{name}}\"? {{count}} akun terkait akan ditangguhkan dan tidak dapat lagi masuk.",
+    "errors": {
+      "loadFailed": "Tidak dapat memuat sistem sign-in.",
+      "saveFailed": "Tidak dapat menyimpan.",
+      "deleteFailed": "Tidak dapat menghapus sistem sign-in.",
+      "testFailed": "Tes tidak dapat dijalankan."
+    },
+    "local": {
+      "title": "Masuk dengan email dan kata sandi",
+      "on": "Aktif",
+      "off": "Nonaktif",
+      "toggle": "Hanya SSO",
+      "toggleHint": "Matikan login email dan kata sandi: hanya sistem sign-in di bawah yang dapat masuk.",
+      "reason": {
+        "providers": "Belum tersedia: aktifkan sebuah sistem sign-in dan jalankan tes koneksinya terlebih dahulu.",
+        "accounts": "Belum tersedia: seorang administrator (dengan izin tulis pengaturan) harus pernah masuk melalui sistem sign-in yang aktif dan telah diuji, agar masih ada yang bisa mengaktifkan kembali login kata sandi."
+      },
+      "recovery": "Jika penyedia identitas berhenti bekerja, aktifkan kembali login kata sandi dari mesin tempat layanan berjalan:",
+      "confirm": "Akun lokal tidak lagi dapat masuk dengan email dan kata sandi, hanya melalui: {{systems}}. Jika penyedia identitas gagal, anda dapat mengaktifkan kembali login kata sandi dari mesin layanan dengan \"routerly auth local-login enable --recovery\". Lanjutkan?",
+      "confirmLabel": "Matikan login kata sandi"
+    },
+    "group": {
+      "cloud": "Identitas cloud",
+      "enterprise": "Enterprise dan self-hosted",
+      "developer": "Pengembang",
+      "standard": "Protokol standar"
+    },
+    "ruleKind": {
+      "group": "Grup IdP",
+      "domain": "Domain Google Workspace",
+      "org": "Organisasi GitHub atau org/team"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "Masuk dengan akun kerja dari tenant Microsoft Entra ID (Azure AD).",
+        "register": "Di Microsoft Entra admin center: App registrations › New registration, platform Web, lalu tempel alamat ini sebagai redirect URI. Buat client secret di Certificates & secrets. Di Token configuration tambahkan groups claim (security groups): aturan mencocokkan object ID grup. URI pengalihan harus memakai https; http hanya berfungsi untuk localhost."
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "Masuk pelanggan melalui user flow Azure AD B2C.",
+        "register": "Di tenant B2C Anda daftar aplikasi web dengan alamat ini sebagai redirect URI dan buat client secret. B2C tidak mengirim grup secara otomatis: tambahkan atribut kustom ke user flow dan masukkan nama claim-nya di Advanced settings; tanpa itu, hanya peran default yang berlaku. URI pengalihan harus memakai https; http hanya berfungsi untuk localhost."
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "Masuk dengan Amazon Cognito user pool.",
+        "register": "Di user pool: App integration › App client, dengan authorization code grant dan alamat ini sebagai callback URL. Groups tiba di claim cognito:groups. URI pengalihan harus memakai https; http hanya berfungsi untuk localhost."
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "Masuk dengan akun Google dari domain perusahaan anda. Akun Google pribadi selalu ditolak.",
+        "register": "Di Google Cloud console: APIs & Services › Credentials › OAuth client ID (Web application), lalu tempel alamat ini sebagai authorized redirect URI. Aturan mencocokkan domain Workspace dari akun. URI pengalihan harus memakai https; http hanya berfungsi untuk localhost."
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "Masuk dengan realm dari server Keycloak anda.",
+        "register": "Di realm: Clients › Create client (OpenID Connect), aktifkan Client authentication untuk secret, dan tambahkan alamat ini ke Valid redirect URIs. Untuk mengirim grup tambahkan mapper \"Group Membership\" dengan \"Full group path\" off."
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "Masuk dengan server otorisasi Okta.",
+        "register": "Di Okta: Applications › Create App Integration (OIDC, Web application) dengan alamat ini sebagai sign-in redirect URI. Tambahkan groups claim ke authorization server (filter dengan regex) sehingga grup sampai ke token."
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "Masuk dengan GitHub. Aturan mencocokkan organisasi (\"org\") dan tim (\"org/team\"); akun memerlukan email utama yang terverifikasi.",
+        "register": "Di GitHub: Settings › Developer settings › OAuth Apps › New OAuth App, dengan alamat ini sebagai authorization callback URL, dan buat client secret. Organisasi yang membatasi aplikasi OAuth tidak terlihat saat login kecuali mereka menyetujui aplikasi ini."
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "Penyedia identitas apa pun yang menerbitkan dokumen discovery OpenID Connect.",
+        "register": "Daftarkan client confidential atau public di penyedia Anda dengan alamat ini sebagai redirect URI. Grup harus ada di ID token (claim \"groups\" secara default)."
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "Penyedia yang menggunakan OAuth 2.0 biasa (tanpa ID token): identitas orang diperoleh dari endpoint userinfo.",
+        "register": "Daftarkan client di penyedia Anda dengan alamat ini sebagai redirect URI, lalu masukkan endpoint authorization, token, dan userinfo serta nama-nama field di jawaban userinfo."
+      }
+    },
+    "field": {
+      "issuer": "URL issuer",
+      "serverUrl": "URL server",
+      "realm": "Realm",
+      "domain": "Domain Okta",
+      "authServer": "Server otorisasi",
+      "allowedDomains": "Domain yang diizinkan",
+      "tenantId": "Tenant ID",
+      "tenant": "Nama tenant B2C",
+      "policy": "Alur pengguna (policy)",
+      "region": "Region AWS",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "URL otorisasi",
+      "tokenUrl": "URL token",
+      "userinfoUrl": "URL userinfo",
+      "idField": "Field ID",
+      "emailField": "Field email",
+      "nameField": "Field nama",
+      "groupsField": "Field groups"
+    },
+    "fieldHint": {
+      "tenantId": "GUID tenant, bukan \"common\" atau nama domain.",
+      "allowedDomains": "Dipisah koma. Hanya akun Google Workspace dari domain-domain ini yang dapat masuk.",
+      "idField": "Field dari jawaban userinfo yang mengidentifikasi orang; nilainya tidak pernah berubah.",
+      "groupsField": "Opsional. Tanpanya hanya peran default yang berlaku."
+    },
+    "form": {
+      "back": "Kembali ke $t(settings.tabs.access)",
+      "titleNew": "Tambahkan sistem sign-in",
+      "titleEdit": "Sistem sign-in {{name}}",
+      "pickType": "Tipe penyedia",
+      "pickTypeFirst": "Pilih tipe penyedia terlebih dahulu.",
+      "label": "Nama",
+      "labelHint": "Ditampilkan pada tombol login, misalnya \"Sign in with Company SSO\".",
+      "id": "ID",
+      "idHint": "Huruf kecil, angka, dan tanda hubung. Tidak dapat diubah nanti.",
+      "lockedHint": "Terkunci saat akun terkait. Untuk menghubungkan penyedia identitas lain, buat sistem sign-in baru.",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "Tersimpan: kosongkan untuk mempertahankannya",
+      "secretNone": "Tidak ada (public client, PKCE)",
+      "removeSecret": "Hapus client secret yang tersimpan",
+      "redirectUri": "Redirect URI",
+      "publicUrlWarning": "Alamat ini menggunakan localhost, jadi penyedia akan mengarahkan orang kembali ke tempat yang salah. Atur public URL layanan terlebih dahulu (Pengaturan › Umum).",
+      "enabled": "Aktif",
+      "enabledHint": "Menambahkan tombol untuk sistem ini di halaman login.",
+      "test": "Uji koneksi",
+      "testing": "Menguji…",
+      "testOk": "Koneksi OK",
+      "testFailed": "Koneksi gagal",
+      "testHintOidc": "Membaca dokumen discovery penyedia. Tidak mencoba login.",
+      "testHintOauth": "Hanya memeriksa apakah endpoint penyedia merespons. Tidak mencoba login.",
+      "mappings": "Pemetaan grup",
+      "mappingsHint": {
+        "group": "Anggota grup IdP mendapatkan peran dan router. Aturan diperiksa dalam urutan ini: kecocokan pertama menentukan peran, semua kecocokan bersama menentukan router.",
+        "domain": "Orang dari domain Google Workspace mendapatkan peran dan router. Aturan diperiksa dalam urutan ini: kecocokan pertama memberi peran, semua kecocokan bersama memberi router.",
+        "org": "Anggota organisasi GitHub (\"org\") atau tim (\"org/team\") mendapatkan peran dan router. Aturan diperiksa dalam urutan ini: kecocokan pertama memberi peran, semua kecocokan bersama memberi router."
+      },
+      "noMappings": "Belum ada aturan.",
+      "addRule": "Tambah aturan",
+      "removeRule": "Hapus aturan untuk {{group}}",
+      "role": "Peran",
+      "allRouters": "Semua router",
+      "defaultRole": "Peran default",
+      "defaultRoleNone": "Tidak ada: tolak orang tanpa aturan yang cocok",
+      "defaultRoleHint": "Orang tanpa aturan yang cocok mendapatkan peran ini pada setiap router; tanpa peran default, login ditolak.",
+      "groupsClaim": "Groups claim",
+      "groupsClaimHint": "Claim (atau field userinfo) yang mencantumkan grup. Kosongkan untuk default tipe ini.",
+      "scopes": "Scopes",
+      "scopesHint": "Dipisah spasi. Kosongkan untuk default tipe ini.",
+      "sessionMaxHours": "Durasi sesi (jam)",
+      "sessionMaxHoursHint": "Berapa lama sesi dapat diperpanjang setelah login penyedia identitas, 1 sampai 720. Setelah itu diperlukan login baru. Default 12."
     }
   },
   "apiErrors": {

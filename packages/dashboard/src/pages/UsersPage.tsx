@@ -4,7 +4,9 @@ import { useRowLink } from '../hooks/useRowLink';
 import { RowAction } from '../components/RowAction';
 import { EmptyState } from '../components/EmptyState';
 import { Plus, Trash2, Users, Pencil, ShieldOff } from 'lucide-react';
-import { getUsers, createUser, deleteUser, reset2faForUser, getRouters, type User } from '../api';
+import { getUsers, createUser, deleteUser, reset2faForUser, getRouters, getSsoProviders, type User } from '../api';
+import type { SsoProviderView } from '@routerly/shared';
+import { SsoAccountBadge, displayEmail } from '../components/SsoAccountBadge';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { SearchableSelect } from '../components/SearchableSelect';
 import { useAuth } from '../AuthContext';
@@ -18,6 +20,7 @@ export function UsersPage() {
   const canWrite = can('user:write');
   const [users, setUsers]         = useState<User[]>([]);
   const [routerNames, setRouterNames] = useState<Record<string, string>>({});
+  const [ssoProviders, setSsoProviders] = useState<SsoProviderView[] | null>(null);
   const [loadErr, setLoadErr]     = useState('');
   const [loading, setLoading]     = useState(true);
   const [showAdd, setShowAdd]     = useState(false);
@@ -29,6 +32,8 @@ export function UsersPage() {
 
   useEffect(() => { if (canRead) load(); else setLoading(false); }, [canRead]);
   // Users are assigned to routers by id; show the names (an SSO account usually has some). Without router:read the ids stay.
+  // The badge names the sign-in system; without settings:read the viewer sees the id.
+  useEffect(() => { getSsoProviders().then(setSsoProviders).catch(() => setSsoProviders(null)); }, []);
   useEffect(() => { getRouters().then(r => setRouterNames(Object.fromEntries(r.map(x => [x.id, x.name])))).catch(() => { /* ids stay */ }); }, []);
 
   async function load() {
@@ -103,7 +108,7 @@ export function UsersPage() {
             <tbody>
               {users.map(u => (
                 <tr key={u.id} {...rowLink(canWrite ? `/dashboard/settings/users/${u.id}` : undefined)}>
-                  <td><strong style={{ color: 'var(--text-primary)' }}>{u.email}</strong>{u.source === 'oidc' && <span className="badge badge-ollama" style={{ marginLeft: 8 }} title={t('users.ssoBadgeHint')}>{t('users.ssoBadge')}</span>}{u.suspendedAt && <span className="badge badge-error" style={{ marginLeft: 8 }} title={t('users.suspendedHint')}>{t('users.suspendedBadge')}</span>}</td>
+                  <td><strong style={{ color: 'var(--text-primary)' }}>{displayEmail(u.email, t)}</strong><SsoAccountBadge user={u} providers={ssoProviders} />{u.suspendedAt && <span className="badge badge-error" style={{ marginLeft: 8 }} title={t('users.suspendedHint')}>{t('users.suspendedBadge')}</span>}</td>
                   <td><span className={`badge ${u.roleId === 'admin' ? 'badge-success' : 'badge-ollama'}`}>{u.roleId}</span></td>
                   <td style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>
                     {u.routerIds.length === 0 ? t('users.allRouters') : u.routerIds.map(id => routerNames[id] ?? id).join(', ')}

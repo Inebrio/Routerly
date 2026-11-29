@@ -1675,46 +1675,8 @@
       "users": "વપરાશકર્તાઓ",
       "roles": "ભૂમિકાઓ",
       "audit": "અડિટ લોગ",
-      "about": "વિશે"
-    },
-    "sso": {
-      "title": "સિંગલ સાઇન-ઓન (OIDC)",
-      "intro": "લોકોને તમારા આઇડેન્ટિટી પ્રોવાઇડરથી સાઇન ઇન કરવા દો. એકાઉન્ટ પહેલા લૉગિન વખતે બને છે; રોલ અને રાઉટર્સ પ્રોવાઇડર મોકલે તે ગ્રુપ પરથી આવે છે. સ્થાનિક એકાઉન્ટ પહેલાંની જેમ કામ કરતા રહેશે.",
-      "enabled": "સિંગલ સાઇન-ઓન ચાલુ કરો",
-      "enabledHint": "લૉગિન પેજ પર “સિંગલ સાઇન-ઓન સાથે સાઇન ઇન કરો” બટન ઉમેરે છે.",
-      "issuer": "Issuer ની URL",
-      "clientId": "ક્લાયંટ ID",
-      "clientSecret": "ક્લાયંટ સિક્રેટ",
-      "secretKept": "સાચવેલું છે — રાખવા માટે ખાલી છોડો",
-      "secretNone": "કોઈ નહીં (પબ્લિક ક્લાયંટ, PKCE)",
-      "removeSecret": "સાચવેલું સિક્રેટ દૂર કરો",
-      "redirectUri": "રીડાયરેક્ટ URI",
-      "redirectUriHint": "આ સરનામું આઇડેન્ટિટી પ્રોવાઇડર પર માન્ય રીડાયરેક્ટ તરીકે નોંધાવો.",
-      "groupsClaim": "ગ્રુપ ક્લેમ",
-      "groupsClaimHint": "ID ટોકનનો ક્લેમ જેમાં વપરાશકર્તાના ગ્રુપની યાદી હોય છે.",
-      "defaultRole": "કોઈ ગ્રુપ મેળ ન ખાય ત્યારે રોલ",
-      "defaultRoleNone": "કોઈ નહીં — લૉગિન નકારો",
-      "defaultRoleHint": "રોલ સેટ હોય તો, મેપ કરેલું ગ્રુપ ન ધરાવતા વપરાશકર્તાઓને તે દરેક રાઉટર પર મળે છે.",
-      "mappings": "ગ્રુપ મેપિંગ",
-      "mappingsHint": "પહેલો મેળ ખાતો નિયમ રોલ આપે છે; મેળ ખાતા બધા નિયમ સાથે મળીને રાઉટર્સ આપે છે. રાઉટર વગરનો નિયમ દરેક રાઉટર આપે છે. રોલ અને રાઉટર્સ દરેક લૉગિન વખતે અપડેટ થાય છે.",
-      "noMappings": "હજી કોઈ નિયમ નથી: ડિફૉલ્ટ રોલ સેટ ન હોય તો કોઈ સાઇન ઇન કરી શકશે નહીં.",
-      "group": "આઇડેન્ટિટી પ્રોવાઇડર ગ્રુપ",
-      "role": "રોલ",
-      "allRouters": "બધા રાઉટર્સ",
-      "addRule": "નિયમ ઉમેરો",
-      "removeRule": "{{group}} માટેનો નિયમ દૂર કરો",
-      "save": "સાચવો",
-      "test": "કનેક્શન ચકાસો",
-      "saved": "સિંગલ સાઇન-ઓન સેટિંગ્સ સાચવાઈ.",
-      "testOk": "{{issuer}} જવાબ આપે છે અને માન્ય ડિસ્કવરી દસ્તાવેજ પ્રકાશિત કરે છે.",
-      "errors": {
-        "loadFailed": "સિંગલ સાઇન-ઓન સેટિંગ્સ લોડ થઈ શક્યા નહીં",
-        "saveFailed": "સિંગલ સાઇન-ઓન સેટિંગ્સ સાચવી શકાયા નહીં",
-        "testFailed": "આઇડેન્ટિટી પ્રોવાઇડર સુધી પહોંચી શકાયું નહીં"
-      },
-      "sessionMaxHours": "સેશનની લંબાઈ (કલાક)",
-      "sessionMaxHoursHint": "આઇડેન્ટિટી પ્રોવાઇડર પર લૉગિન કર્યા પછી આટલા કલાકે લોકોએ ત્યાં ફરીથી સાઇન ઇન કરવું પડશે. પ્રોવાઇડર પર ગ્રુપમાં થયેલા ફેરફાર અને દૂર કરવાની અસર ત્યારે લાગુ થાય છે (પહેલેથી ખુલ્લું સેશન વધુમાં વધુ એક કલાક વધારે ચાલી શકે છે). 1 થી 720.",
-      "publicUrlWarning": "Redirect URI localhost વાપરે છે, પરંતુ તમે આ મશીન પર નથી. પહેલા સેટિંગ્સ › સામાન્ય માં public URL સેટ કરો (CLI: routerly service configure --public-url), પછી અહીં બતાવેલી redirect URI આઇડેન્ટિટી પ્રોવાઇડર પર નોંધાવો."
+      "about": "વિશે",
+      "access": "પ્રવેશ"
     }
   },
   "routers": {
@@ -3275,8 +3237,14 @@
         "sso_no_group": "તમારા આઇડેન્ટિટી પ્રોવાઇડરના ગ્રુપ કોઈ રોલ સાથે મેપ થયેલા નથી. તમારા એડમિનિસ્ટ્રેટર પાસે ઍક્સેસ માગો.",
         "sso_disabled": "સિંગલ સાઇન-ઓન ચાલુ નથી.",
         "sso_reauth_required": "તમારું સિંગલ સાઇન-ઓન સેશન પૂરું થઈ ગયું છે. તમારા આઇડેન્ટિટી પ્રોવાઇડરથી ફરીથી સાઇન ઇન કરો.",
-        "account_suspended": "આ એકાઉન્ટ સસ્પેન્ડ છે: તેના આઇડેન્ટિટી પ્રોવાઇડર ગ્રુપ હવે કોઈ રોલ સાથે મેળ ખાતા નથી. તમારા એડમિનિસ્ટ્રેટરને પૂછો."
-      }
+        "account_suspended": "આ એકાઉન્ટ સસ્પેન્ડ છે: તેના આઇડેન્ટિટી પ્રોવાઇડર ગ્રુપ હવે કોઈ રોલ સાથે મેળ ખાતા નથી. તમારા એડમિનિસ્ટ્રેટરને પૂછો.",
+        "sso_failed": "SSO નિષ્ફળ થયું.",
+        "sso_domain_not_allowed": "આ ખાતા માટે પ્રવેશ મંજૂર નથી: ફક્ત અનુમોદિત ડોમેઇનવાળા Google Workspace ખાતાઓ જ સાઇન ઇન કરી શકે છે.",
+        "sso_groups_overage": "તમે એટલા ઘણા ગ્રુપના સભ્ય છો કે ઓળખ પ્રદાતા તેમને સૂચિબદ્ધ કરી શકતો નથી. એડમિનને વિનંતી કરો કે ગ્રુપ ઘટાડે.",
+        "local_login_disabled": "પાસવર્ડ લોગિન બંધ છે: SSOથી સાઇન ઇન કરો."
+      },
+      "signInWith": "સાઇન ઇન કરો {{name}} દ્વારા",
+      "onlySso": "પાસવર્ડ લોગિન બંધ છે: SSOથી સાઇન ઇન કરો."
     }
   },
   "setup": {
@@ -3751,6 +3719,9 @@
     "ssoBadgeHint": "સિંગલ સાઇન-ઓનથી બનાવેલું: તે પાસવર્ડથી સાઇન ઇન કરી શકતું નથી.",
     "suspendedBadge": "સસ્પેન્ડ",
     "suspendedHint": "તેના આઇડેન્ટિટી પ્રોવાઇડર ગ્રુપ હવે કોઈ રોલ સાથે મેળ ખાતા નથી. મેપ કરેલા ગ્રુપ સાથે ફરી સાઇન ઇન ન કરે ત્યાં સુધી તે Routerly વાપરી શકતું નથી.",
+    "ssoProviderDeleted": "સાઇન-ઇન સિસ્ટમ કાઢી નાખવામાં આવી",
+    "ssoProviderOff": "(બંધ)",
+    "noEmail": "સાઇન-ઇન સિસ્ટમ તરફથી ઈમેલ મળ્યું નથી",
     "actions": {
       "edit": "સંપાદિત કરો",
       "delete": "દૂર કરો"
@@ -3770,7 +3741,7 @@
       "loadFailed": "વપરાશકર્તા લોડ નિષ્ફળ",
       "saveFailed": "સાચવવું નિષ્ફળ"
     },
-    "ssoManaged": "આ એકાઉન્ટ સિંગલ સાઇન-ઓન દ્વારા સંચાલિત છે. ઇમેઇલ, રોલ અને રાઉટર્સ દરેક લૉગિન વખતે આઇડેન્ટિટી પ્રોવાઇડરના ગ્રુપને અનુસરે છે; ગ્રુપ મેપિંગ સેટિંગ્સ › સુરક્ષા માં બદલો.",
+    "ssoManaged": "આ ખાતું {{name}} દ્વારા સંચાલિત થાય છે. ઈમેલ, ભૂમિકા અને રૂટર્સ દરેક લોગિન પર આઈડેન્ટિટી પ્રદાતા ગ્રુપ્સ અનુસાર બદલાય છે; ગ્રુપ મેપિંગ બદલવા $t(app.nav.settings) › Access જાઓ.",
     "suspended": "આ એકાઉન્ટ સસ્પેન્ડ છે: છેલ્લું સિંગલ સાઇન-ઓન લૉગિન નકારવામાં આવ્યું કારણ કે તેના ગ્રુપ કોઈ રોલ સાથે મેળ ખાતા નથી. બતાવેલા રોલ અને રાઉટર્સ છેલ્લા જાણીતા છે. આગલા સફળ સિંગલ સાઇન-ઓન લૉગિન પછી તે ફરી કામ કરશે."
   },
   "roles": {
@@ -4675,6 +4646,191 @@
       "loadFailed": "ખર્ચ જૂથોમાં લોડ કરવામાં આવી નિષ્ફળ",
       "saveFailed": "ખર્ચ જૂથ સંગ્રહવામાં નિષ્ફળ",
       "deleteFailed": "ખર્ચ જૂથ કાઢી નાખવામાં નિષ્ફળ"
+    }
+  },
+  "access": {
+    "title": "પ્રવેશ",
+    "intro": "સાઇન-ઇન સિસ્ટમો (SSO) લોકો ને તમારા આઈડેન્ટિટી પ્રદાતા સાથે લોગિન કરવાની સુવિધા આપે છે. ખાતા પ્રથમ લોગિન સમયે બનાવવામાં આવે છે; ભૂમિકા અને રૂટર્સ પ્રદાતા દ્વારા મોકલાયેલા ગ્રુપ્સ પરથી નિર્ધારિત થાય છે. તમે એકસાથે અનેક સિસ્ટમ્સ સક્રિય રાખી શકો છો.",
+    "add": "સાઇન-ઇન સિસ્ટમ ઉમેરો",
+    "readOnly": "ફક્ત વાંચી શકાય છે: બદલવા માટે તમને settings લખવાની પરવાનગી જોઈએ.",
+    "noPermission": "તમને સાઇન-ઇન સિસ્ટમો જોવાની પરવાનગી નથી.",
+    "emptyTitle": "હજુ કોઈ સાઇન-ઇન સિસ્ટમ નથી",
+    "empty": "લોકો Keycloak, Microsoft Entra ID, Google, GitHub અથવા કોઈપણ OpenID Connect પ્રદાતા સાથે સાઇન ઇન કરી શકે તે માટે એક ઉમેરો.",
+    "columns": {
+      "name": "નામ",
+      "type": "પ્રકાર",
+      "state": "સ્થિતિ",
+      "accounts": "એકાઉન્ટ્સ",
+      "lastTest": "છેલ્લો ટેસ્ટ"
+    },
+    "state": {
+      "enabled": "સક્રિય",
+      "disabled": "બંધ"
+    },
+    "test": {
+      "never": "હજી સુધી પરીક્ષણ થયું નથી",
+      "ok": "સફળ",
+      "failed": "નિષ્ફળ"
+    },
+    "edit": "સંપાદિત કરો",
+    "view": "જુઓ",
+    "enable": "ચાલુ કરો",
+    "disable": "બંધ કરો",
+    "delete": "કાઢી નાખો",
+    "close": "બંધ કરો",
+    "save": "સાચવો",
+    "saving": "સાચવી રહ્યું છે…",
+    "confirmDelete": "સાઇન-ઇન સિસ્ટમ \"{{name}}\" કાઢી નાખવી? તેની {{count}} જોડાયેલી એકાઉન્ટ(ઓ) સસ્પેન્ડ કરી દેવાશે અને તેઓ ફરી સાઇન ઇન કરી શકશે નહીં.",
+    "errors": {
+      "loadFailed": "સાઈન-ઇન સિસ્ટમો લોડ કરી શકાયા નથી.",
+      "saveFailed": "સાચવી શકાયું નહીં.",
+      "deleteFailed": "સાઇન-ઇન સિસ્ટમ કાઢી નાંખી શકાઈ નથી.",
+      "testFailed": "પરીક્ષણ ચલાવવામાં આવ્યું નહિ."
+    },
+    "local": {
+      "title": "ઈમેલ અને પાસવર્ડથી સાઇન ઇન",
+      "on": "ચાલુ",
+      "off": "બંધ",
+      "toggle": "માત્ર SSO",
+      "toggleHint": "ઈમેલ અને પાસવર્ડ લોગિન બંધ કરો: નીચેની સાઇન-ઇન સિસ્ટમો જ સાઇન ઇન કરી શકશે.",
+      "reason": {
+        "providers": "હજી ઉપલબ્ધ નથી: એક સાઇન-ઇન સિસ્ટમ ચાલુ કરો અને તેની કનેક્શન ટેસ્ટ પહેલાં ચલાવો.",
+        "accounts": "હજી ઉપલબ્ધ નથી: એક એડમિન (જે પાસે settings લખવાની પરવાનગી હોય) એ એક સક્રિય અને પરીક્ષણ થયેલી સાઇન-ઇન સિસ્ટમથી સાઇન ઇન કર્યું હોવું જોઈએ, જેથી કોઈ વ્યકિત પાસવર્ડ લોગિન ફરી ચાલુ કરી શકે."
+      },
+      "recovery": "જો આઈડેન્ટિટી પ્રદાતા કામ કરવાનું બંધ કરે, તો સર્વિસ ચાલતી મશીનથી પાસવર્ડ લોગિન ફરી ચાલુ કરો:",
+      "confirm": "લોકલ એકાઉન્ટ હવે ઈમેલ અને પાસવર્ડથી સાઇન ઇન કરી શકે નહીં, માત્ર: {{systems}} મારફતે જ. જો આઈડેન્ટિટી પ્રદાતા નિષ્ફળ થાય તો તમે સર્વિસ મશીન પરથી \"routerly auth local-login enable --recovery\" ચલાવીને પાસવર્ડ લોગિન ફરી ચાલુ કરી શકો છો. ચાલુ રાખવું?",
+      "confirmLabel": "પાસવર્ડ લોગિન બંધ કરો"
+    },
+    "group": {
+      "cloud": "ક્લાઉડ આઈડેન્ટિટી",
+      "enterprise": "એન્ટરપ્રાઇઝ અને સ્વ-હોસ્ટેડ",
+      "developer": "ડેવલપર",
+      "standard": "માણક પ્રોટોકોલ"
+    },
+    "ruleKind": {
+      "group": "IdP ગ્રુપ",
+      "domain": "Google Workspace ડોમેઇન",
+      "org": "GitHub organization અથવા org/team"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "Microsoft Entra ID (Azure AD) ટેનેન્ટના વર્ક ખાતાઓથી સાઇન ઇન કરો.",
+        "register": "Microsoft Entra એડમિન સેન્ટરમાં: App registrations › New registration, platform Web પસંદ કરો અને આ સરનામું redirect URI તરીકે પેસ્ટ કરો. Certificates & secrets હેઠળ એક client secret બનાવો. Token configuration હેઠળ groups claim (security groups) ઉમેરો: નિયમો ગ્રુપ ઓબ્જેક્ટ IDs સાથે મેળ ખાતા હોય છે. રીડાયરેક્ટ URI એ https વાપરવું જરૂરી છે; http ફક્ત localhost માટે કામ કરે છે."
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "Azure AD B2C યુઝર ફ્લો મારફતે ગ્રાહક સાઇન-ઇન.",
+        "register": "તમારા B2C ટેનેન્ટમાં એક વેબ એપ્લિકેશન રજીસ્ટર કરો અને આ સરનામું redirect URI તરીકે આપી એક client secret બનાવો. B2C સ્વયંભૂ રીતે ગ્રુપ મોકલતું નથી: યુઝર ફ્લોમાં કસ્ટમ એટ્રિબ્યૂટ ઉમેરો અને તેની claim નું નામ Advanced settingsમાં દાખલ કરો; તે વગર માત્ર ડિફોલ્ટ ભૂમિકા લાગુ પડે છે. રીડાયરેક્ટ URI એ https વાપરવું જરૂરી છે; http ફક્ત localhost માટે કામ કરે છે."
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "Amazon Cognito user pool સાથે સાઇન ઇન.",
+        "register": "User pool માં: App integration › App client, authorization code grant અને આ સરનામું callback URL તરીકે આપો. Groups cognito:groups claim માં પહોંચે છે. રીડાયરેક્ટ URI એ https વાપરવું જરૂરી છે; http ફક્ત localhost માટે કામ કરે છે."
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "તમારા કંપની ડોમેઇનના Google ખાતાઓ સાથે સાઇન ઇન. વ્યક્તિગત Google ખાતાઓ હંમેશા નકારવામાં આવે છે.",
+        "register": "Google Cloud console માં: APIs & Services › Credentials › OAuth client ID (Web application) બનાવો અને આ સરનામું authorized redirect URI તરીકે પેસ્ટ કરો. નિયમો ખાતા ના Workspace ડોમેઇન સાથે મેળ ખાતા હોય છે. રીડાયરેક્ટ URI એ https વાપરવું જરૂરી છે; http ફક્ત localhost માટે કામ કરે છે."
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "તમારા Keycloak સર્વરના realm સાથે સાઇન ઇન.",
+        "register": "Realm માં: Clients › Create client (OpenID Connect), Client authentication સક્રિય રાખીને secret માટે સેટ કરો અને આ સરનામું Valid redirect URIsમાં ઉમેરો. ગ્રુપ્સ મોકલવા માટે mapper \"Group Membership\" ઉમેરો અને \"Full group path\" બંધ રાખો."
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "Okta authorization serverથી સાઇન ઇન.",
+        "register": "Okta માં: Applications › Create App Integration (OIDC, Web application) માં આ સરનામું sign-in redirect URI તરીકે નાખો. Authorization serverમાં groups claim ઉમેરો (regexથી ફિલ્ટર) જેથી ગ્રુપ્સ ટોકનમાં પહોંચે."
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "GitHub વડે સાઇન ઇન. નિયમો organizations (\"org\") અને teams (\"org/team\") સાથે મેળ ખાતા હોય છે; એકાઉન્ટને એક verified primary email હોવી આવશ્યક છે.",
+        "register": "GitHub માં: Settings › Developer settings › OAuth Apps › New OAuth App પસંદ કરો, આ સરનામું authorization callback URL તરીકે નાખો અને client secret બનાવો. જે organizations OAuth એપ્સને મર્યાદિત કરે છે તે લોગિનને દ્રશ્યમાન નથી જો સુધી તેઓ આ એપને મંજૂર ન કરે."
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "કોઈપણ આઈડેન્ટિટી પ્રદાતા જે OpenID Connect discovery document પ્રકાશિત કરે છે.",
+        "register": "તમારા પ્રદાતા પર confidential અથવા public client રજીસ્ટર કરો અને આ સરનામું redirect URI તરીકે આપો. ગ્રુપ્સ ID token માં હોવા જોઈએ (ડિફૉલ્ટ_claim \"groups\")."
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "સાદા OAuth 2.0 બોલતા પ્રદાતા (કોઈ ID token નથી): વ્યક્તિને userinfo endpoint દ્વારા ઓળખવામાં આવે છે.",
+        "register": "તમારા પ્રદાતા પર client રજીસ્ટર કરો અને આ સરનામું redirect URI તરીકે આપો, પછી authorization, token અને userinfo endpoints અને userinfo જવાબમાં ફિલ્ડના નામ દાખલ કરો."
+      }
+    },
+    "field": {
+      "issuer": "Issuer URL",
+      "serverUrl": "Server URL",
+      "realm": "Realm",
+      "domain": "Okta ડોમેન",
+      "authServer": "Authorization server",
+      "allowedDomains": "મંજૂર ડોમેઇન",
+      "tenantId": "Tenant ID",
+      "tenant": "B2C ટેનન્ટનું નામ",
+      "policy": "વપરાશકર્તા ફ્લો (policy)",
+      "region": "AWS પ્રદેશ",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
+      "idField": "Id ફીલ્ડ",
+      "emailField": "ઇમેઇલ ફીલ્ડ",
+      "nameField": "નામ ફીલ્ડ",
+      "groupsField": "જૂથ ફીલ્ડ"
+    },
+    "fieldHint": {
+      "tenantId": "टेનેન્ટ GUID, \"common\" કે ડોમેઇન નામ નહીં.",
+      "allowedDomains": "કોમા વડે અલગ મુકવી. માત્ર આ ડોમેઇનના Google Workspace ખાતાઓ જ સાઇન ઇન કરી શકે.",
+      "idField": "userinfo જવાબમાં તે ફિલ્ડ જે વ્યક્તિની ઓળખ કરે; તે ક્યારેય બદલાતું નથી.",
+      "groupsField": "ઐચ્છિક. વગર તેને માત્ર ડિફૉલ્ટ ભૂમિકા લાગુ પડે છે."
+    },
+    "form": {
+      "back": "$t(settings.tabs.access) પર પાછા",
+      "titleNew": "સાઇન-ઇન સિસ્ટમ ઉમેરો",
+      "titleEdit": "સાઇન-ઇન સિસ્ટમ {{name}}",
+      "pickType": "પ્રદાતા પ્રકાર",
+      "pickTypeFirst": "પહેલા પ્રદાતા પ્રકાર પસંદ કરો.",
+      "label": "નામ",
+      "labelHint": "લૉગિન બટન પર બતાવવામાં આવે છે, ઉદાહરણ તરીકે \"Sign in with Company SSO\".",
+      "id": "આઈડેન્ટિફાયર",
+      "idHint": "નાના અક્ષરો, અંકો અને ડેશ. પછી બદલી નથી શકાતું.",
+      "lockedHint": "એકાઉન્ટ જોડાયેલા હોય ત્યારે લોક થયેલ. ભિન્ન આઈડેન્ટિટી પ્રદાતા જોડવા માટે નવી સાઇન-ઇન સિસ્ટમ બનાવો.",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "સંગ્રહિત: તે જ રાખવા માટે ખાલી રાખો",
+      "secretNone": "કોઇ નહીં (public client, PKCE)",
+      "removeSecret": "સંગ્રહિત સિક્રેટ દૂર કરો",
+      "redirectUri": "Redirect URI",
+      "publicUrlWarning": "આ સરનામું localhost નો ઉપયોગ કરે છે, તેથી પ્રદાતા લોકોને ખોટી જગ્યાએ મોકલી દેશે. પહેલા સર્વિસનું public URL સેટ કરો (Settings › General).",
+      "enabled": "સક્રિય",
+      "enabledHint": "લોગિન પેજ પર આ સિસ્ટમ માટે એક બટન ઉમેરે છે.",
+      "test": "કનેક્શન ટેસ્ટ કરો",
+      "testing": "પરીક્ષણ ચાલુ…",
+      "testOk": "કનેક્શન ઠીક છે",
+      "testFailed": "કનેક્શન નિષ્ફળ થયું",
+      "testHintOidc": "પ્રદાતા નો discovery document વાંચે છે. તે લોગિન પ્રયાસ નથી કરતો.",
+      "testHintOauth": "માત્ર તપાસે છે કે પ્રદાતા ના endpoints જવાબ આપે છે. તે લોગિન પ્રયાસ નથી કરતો.",
+      "mappings": "ગ્રુપ મેપિંગ",
+      "mappingsHint": {
+        "group": "IdP ગ્રુપ ના સભ્યોને એક ભૂમિકા અને રૂટર્સ મળે છે. નિયમોને આ ક્રમમાં ચેક કરવામાં આવે છે: પ્રથમ મેળ થતું નિયમ ભૂમિકા આપે છે, બધી મેળ થતી નિયમો રૂટર્સ આપે છે.",
+        "domain": "Google Workspace ડોમેઇનના લોકોকে એક ભૂમિકા અને રૂટર્સ મળે છે. નિયમો આ ક્રમમાં ચેક થાય છે: પ્રથમ મેળ ભટીએ ભૂમિકા આપે છે, બધી મેળ થતી નિયમો રૂટર્સ આપે છે.",
+        "org": "GitHub organization (\"org\") અથવા team (\"org/team\") ના સભ્યોને ભૂમિકા અને રૂટર્સ મળે છે. નિયમો આ ક્રમમાં ચેક થાય છે: પ્રથમ મેળતા નિયમથી ભૂમિકા મળે છે, બધી મેળતી નિયમો રૂટર્સ આપે છે."
+      },
+      "noMappings": "હજી કોઈ નિયમ નથી.",
+      "addRule": "નિયમ ઉમેરો",
+      "removeRule": "{{group}} માટે નો નિયમ દૂર કરો",
+      "role": "ભૂમિકા",
+      "allRouters": "બધા રૂટર્સ",
+      "defaultRole": "ડિફોલ્ટ ભૂમિકા",
+      "defaultRoleNone": "કોઈ નહીં: મેળ ખાતા નિયમ ન હોય તો વ્યક્તિને નકારી દેવી",
+      "defaultRoleHint": "જેમણે મેળ ખાતો નિયમ નથી તેમને દરેક રૂટર પર આ ભૂમિકા મળે છે; તે વગર લોગિન નકારવામાં આવે છે.",
+      "groupsClaim": "Groups claim",
+      "groupsClaimHint": "ગ્રુપ્સ સૂચવતી claim (અથવા userinfo ફિલ્ડ). પ્રકારના ડિફોલ્ટ માટે ખાલી રાખો.",
+      "scopes": "સ્કોપ્સ",
+      "scopesHint": "સ્પેસથી અલગ કરો. પ્રકારના ડિફોલ્ટ માટે ખાલી રાખો.",
+      "sessionMaxHours": "સેશન અવધિ (કલાકો)",
+      "sessionMaxHoursHint": "આઈડેન્ટિટી પ્રદાતા લોગિન પછી સેશન કેટલા સમય સુધી રીન્યૂ કરી શકાય તે, 1 થી 720. પછી નવો લોગિન જરૂરી. ડિફોલ્ટ 12."
     }
   },
   "apiErrors": {

@@ -315,12 +315,25 @@ routerly auth login [options]
 | `--alias <name>` | Friendly name for this account |
 | `--token <token>` | Log in with a management API token (`sk-rt-api-…`, from `routerly token create`) instead of email and password. The account expires with the token and has no refresh token |
 
-| `--sso` | Log in through the single sign-on identity provider: opens the browser, waits for the return on a loopback address (`127.0.0.1`) and saves the account like a password login. See [Single sign-on](../guides/single-sign-on.md) |
+| `--sso` | Log in through a single sign-on system (`--provider <id>`; asked in a terminal when several are active): opens the browser, waits for the return on a loopback address (`127.0.0.1`) and saves the account like a password login. See [Single sign-on](../guides/single-sign-on.md) |
 | `--overwrite` | With `--email` and `--password`: replace the saved account when the email or alias already exists |
 
 With both `--email` and `--password` the command never prompts (scripts, CI). If the email or the `--alias` is already saved it exits 1 with a clear message unless `--overwrite` is given. In interactive use you are asked whether to overwrite the existing entry or create a new one. The first account is automatically named `default`. The account you just logged in with becomes the active one.
 
 On success, a permanent **refresh token** is saved alongside the session token so future sessions are renewed automatically.
+
+### `routerly auth local-login`
+
+The email and password login can be turned off so that only single sign-on signs in ("Only SSO").
+
+| Command | Description |
+|---------|-------------|
+| `auth local-login status` | Whether the password login is on, and why it cannot be turned off yet when the guards are not met |
+| `auth local-login disable --yes` | Turn it off. Refused unless a sign-in system is active and tested and a non-suspended SSO account has Settings write permission. Without `--yes` it only explains the effect |
+| `auth local-login enable` | Turn it on (needs a signed-in administrator) |
+| `auth local-login enable --recovery` | **Emergency, no login.** Run on the machine where the service runs, as a user who can write `ROUTERLY_HOME`: edits `config/settings.json` directly (backup next to it), takes effect at once and the service logs it in the audit log |
+
+After `disable`, `routerly auth login` with a password answers `local_login_disabled` and points to `routerly auth login --sso`.
 
 ### `routerly auth refresh [alias]`
 
@@ -384,21 +397,26 @@ Prints the active account alias, email, role, and server URL. With `--json`, pri
 
 ## `routerly sso`
 
-Single sign-on (OIDC): identity provider and group mapping. Needs `settings:read` (show) or `settings:write` (the rest). Guide: [Single sign-on](../guides/single-sign-on.md).
+Sign-in systems (single sign-on) and the mapping of their groups to roles and routers; several can be active at once. Same names and fields as the API and [Settings › Access](../dashboard/settings.md#access-tab). Guide: [Single sign-on](../guides/single-sign-on.md).
 
 | Command | Description |
 |---------|-------------|
-| `sso show` | Status, issuer, client, groups claim, default role, session length, redirect URI to register (with a warning when it uses localhost: set the public URL first), and the mapping table. The secret is never printed |
-| `sso set [--issuer <url>] [--client-id <id>] [--client-secret <s>] [--groups-claim <name>] [--default-role <role> \| --no-default-role] [--session-max-hours <h>] [--enable \| --disable]` | Change only the given options. `--session-max-hours` (1-720, default 12): how long a session can be refreshed after the provider login |
-| `sso test [--issuer <url>]` | Check that the provider publishes a valid discovery document; a provider that does not answer is reported as unreachable |
-| `sso map add <group> --role <role> [--router <id...>]` | Add or replace the rule of an IdP group (no `--router` = all routers) |
-| `sso map remove <group>` | Remove the rule. Existing accounts change at their next login |
+| `sso types [--json]` | The provider types (`microsoft`, `azure-b2c`, `cognito`, `google`, `keycloak`, `okta`, `github`, `oidc`, `oauth2`) and the fields each needs |
+| `sso list [--json]` | One row per system: id, name, type, state, linked accounts, last test |
+| `sso show <id> [--json]` | Fields, client (the secret is never printed), groups claim, default role, session length, last test, the redirect URI to register (with a warning when it uses localhost) and the mapping table |
+| `sso add <id> --type <type> --client-id <id> [--client-secret <s>] [type fields] [--label <name>] [--groups-claim <c>] [--scopes <s>] [--default-role <role>] [--session-max-hours <h>] [--enable]` | Create a system (off unless `--enable`). Type fields are options named like the field: `--tenant-id`, `--server-url`, `--realm`, `--allowed-domains`, `--authorization-url`…; `--param key=value` works for any |
+| `sso set <id> [same options] [--no-default-role] [--enable \| --disable]` | Change only the given options. Identity fields are refused while accounts are linked |
+| `sso enable <id>`, `sso disable <id>` | Turn a system on or off |
+| `sso remove <id> --yes` | Delete; its accounts are suspended (without `--yes` it says how many) |
+| `sso test <id>` | Test and store the result (needed for Only SSO). A failure exits 1 |
+| `sso map add <id> <group> --role <role> [--router <id...>]` | Add or replace the rule of a group (no `--router` = all routers) |
+| `sso map remove <id> <group>` | Remove the rule. Existing accounts change at their next login |
 
 ```bash
-routerly sso set --issuer https://idp.example.com/realms/corp --client-id routerly --client-secret s3cret --enable
-routerly sso map add platform-admins --role admin
-routerly sso map add team-support --role operator --router support
-routerly auth login --sso
+routerly sso add corp-kc --type keycloak --server-url https://sso.example.com --realm corp --client-id routerly --client-secret s3cret
+routerly sso test corp-kc
+routerly sso map add corp-kc platform-admins --role admin
+routerly sso enable corp-kc
 ```
 
 ## `routerly model`
@@ -1687,7 +1705,7 @@ Pauses an integration (sets `enabled: false`). Metric pushes stop without deleti
 routerly user list [--json]
 ```
 
-With `--json`, prints an array of `id`, `email`, `roleId`, `routerIds`, and `language` (`null` if the user has not chosen one). Secret-bearing fields are never printed. The CLI itself stays English-only.
+The table has an `Access` column: `local` for a password account, `SSO: <system id>` for an account created by a sign-in system (see [Single sign-on](../guides/single-sign-on.md)). With `--json`, prints an array of `id`, `email`, `roleId`, `routerIds`, `language` (`null` if the user has not chosen one), `source` (`local` or `sso`) and `ssoProviderId` (`null` for local accounts). Secret-bearing fields are never printed. The CLI itself stays English-only.
 
 ### `routerly user add`
 
