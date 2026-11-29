@@ -3246,7 +3246,8 @@
         "sso_device_expired": "Bu kod bilinmiyor, süresi dolmuş veya zaten kullanılmış. Komut satırından yeniden başlayın.",
         "sso_device_login_off": "Bu oturum açma sistemi için tarayıcısız komut satırı girişi kapalı.",
         "sso_device_provider_mismatch": "Komut satırı başka bir oturum açma sistemi istedi.",
-        "rate_limited": "Çok fazla deneme. Bir dakika bekleyip yeniden deneyin."
+        "rate_limited": "Çok fazla deneme. Bir dakika bekleyip yeniden deneyin.",
+        "sso_device_unconfirmed": "Oturum açmadan önce kodu bu sayfada, bu tarayıcıda yazın."
       },
       "signInWith": "{{name}} ile giriş yap",
       "onlySso": "Parola ile giriş kapalı: tek oturum açma ile giriş yapın.",

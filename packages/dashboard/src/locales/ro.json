@@ -3246,7 +3246,8 @@
         "sso_device_expired": "Acest cod este necunoscut, expirat sau deja folosit. Începeți din nou din linia de comandă.",
         "sso_device_login_off": "Autentificarea din linia de comandă fără browser este dezactivată pentru acest sistem de autentificare.",
         "sso_device_provider_mismatch": "Linia de comandă a cerut alt sistem de autentificare.",
-        "rate_limited": "Prea multe încercări. Așteptați un minut și încercați din nou."
+        "rate_limited": "Prea multe încercări. Așteptați un minut și încercați din nou.",
+        "sso_device_unconfirmed": "Introduceți codul pe această pagină, în acest browser, înainte de autentificare."
       },
       "signInWith": "Autentifică-te cu {{name}}",
       "onlySso": "Autentificarea prin parolă este dezactivată: autentifică-te cu SSO.",

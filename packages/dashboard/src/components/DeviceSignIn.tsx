@@ -82,7 +82,7 @@ export function DeviceSignIn() {
                 <a className="btn btn-primary" style={WIDE} href={`/api/auth/sso/start?device=${encodeURIComponent(code)}`}>
                   <SsoTypeIcon type={systems?.find(s => s.id === request.providerId)?.type ?? 'oidc'} /> {t('login.sso.signInWith', { name: request.providerLabel })}
                 </a>
-                <button type="button" className="btn btn-ghost" style={WIDE} onClick={() => { setRequest(null); setCode(''); }}>{t('login.sso.device.otherCode')}</button>
+                <button type="button" className="btn btn-secondary" style={WIDE} onClick={() => { setRequest(null); setCode(''); }}>{t('login.sso.device.otherCode')}</button>
               </>
             ) : (
               <form onSubmit={lookup}>
@@ -97,7 +97,7 @@ export function DeviceSignIn() {
             )}
           </>
         )}
-        {user && <Link className="btn btn-ghost" style={WIDE} to="/dashboard/overview">{t('login.sso.device.back')}</Link>}
+        {user && <Link className="btn btn-secondary" style={WIDE} to="/dashboard/overview">{t('login.sso.device.back')}</Link>}
       </div>
     </div>
   );

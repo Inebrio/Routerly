@@ -651,13 +651,19 @@ const poll = (a: App, deviceCode: string) => {
   if (d) d.nextPoll = 0
   return post(a, '/api/auth/sso/device/token', { deviceCode })
 }
-const startDevice = async (a: App, userCode: string, extra = '') => a.inject({ method: 'GET', url: `/api/auth/sso/start?device=${userCode}${extra}`, remoteAddress: '10.0.0.2' })
+/** The cookie the browser got when the code was typed. */
+let cookie = ''
+const startDevice = async (a: App, userCode: string, extra = '') => {
+  const typed = await post(a, '/api/auth/sso/device/lookup', { userCode }, '10.0.0.2')
+  cookie = String(typed.headers['set-cookie'] ?? '').split(';')[0]!
+  return a.inject({ method: 'GET', url: `/api/auth/sso/start?device=${userCode}${extra}`, remoteAddress: '10.0.0.2', headers: { cookie } })
+}
 const backTo = (r: { headers: Record<string, unknown> }) => new URL(r.headers.location as string, 'http://x')
 async function callback(a: App, start: { headers: Record<string, unknown> }, claims: Record<string, unknown>, query = 'code=c1') {
   const loc = backTo(start)
   lastNonce = loc.searchParams.get('nonce')!
   nextClaims = claims
-  return backTo(await a.inject({ method: 'GET', url: `/api/auth/sso/callback?${query}&state=${loc.searchParams.get('state')}`, remoteAddress: '10.0.0.2' }))
+  return backTo(await a.inject({ method: 'GET', url: `/api/auth/sso/callback?${query}&state=${loc.searchParams.get('state')}`, remoteAddress: '10.0.0.2', headers: { cookie } }))
 }
 const ann = { sub: 'u-1', email: 'ann@corp.test', groups: ['eng'] }
 const audits = (action: string) => vi.mocked(logAudit).mock.calls.map((c) => c[0] as any).filter((e) => e.action === action)
@@ -732,6 +738,25 @@ describe('device flow (ROUT-827)', () => {
     expect(Number(r.headers['retry-after'])).toBeGreaterThan(0)
     // polling is not limited per address
     expect((await post(a, '/api/auth/sso/device/token', { deviceCode: 'zzz' }, '10.0.0.9')).json().error).toBe('sso_device_expired')
+  })
+
+  it('a link alone never approves: start and callback need the browser where the code was typed', async () => {
+    const a = await app()
+    const d = await begin(a)
+    const link = await a.inject({ method: 'GET', url: `/api/auth/sso/start?device=${d.userCode}` })
+    expect(backTo(link).searchParams.get('sso_error')).toBe('sso_device_unconfirmed')
+    expect(_pendingForTests.size).toBe(0)
+    // whoever asked for the code types it and sends the identity provider address to someone else
+    const start = await startDevice(a, d.userCode)
+    expect(backTo(start).origin).toBe(issuer)
+    const typed = await post(a, '/api/auth/sso/device/lookup', { userCode: d.userCode })
+    expect(String(typed.headers['set-cookie'])).toMatch(/Path=\/api\/auth\/sso;.*HttpOnly; SameSite=Lax$/)
+    cookie = ''
+    expect((await callback(a, start, ann)).searchParams.get('sso_error')).toBe('sso_device_unconfirmed')
+    expect(store['users']).toHaveLength(2) // no account created either
+    expect((await poll(a, d.deviceCode)).json().error).toBe('sso_device_pending')
+    store['settings'].publicUrl = 'https://rtr.test'
+    expect(String((await post(a, '/api/auth/sso/device/lookup', { userCode: d.userCode })).headers['set-cookie'])).toMatch(/; Secure$/)
   })
 
   it('polling too fast: 429 sso_device_slow_down and the interval grows by 5 s', async () => {

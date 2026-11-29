@@ -3246,7 +3246,8 @@
         "sso_device_expired": "Deze code is onbekend, verlopen of al gebruikt. Begin opnieuw vanaf de opdrachtregel.",
         "sso_device_login_off": "Aanmelden via de opdrachtregel zonder browser staat uit voor dit aanmeldsysteem.",
         "sso_device_provider_mismatch": "De opdrachtregel vroeg om een ander aanmeldsysteem.",
-        "rate_limited": "Te veel pogingen. Wacht een minuut en probeer het opnieuw."
+        "rate_limited": "Te veel pogingen. Wacht een minuut en probeer het opnieuw.",
+        "sso_device_unconfirmed": "Typ de code op deze pagina, in deze browser, voordat u zich aanmeldt."
       },
       "signInWith": "Aanmelden met {{name}}",
       "onlySso": "Wachtwoordinloggen is uitgeschakeld: meld je aan met single sign-on.",

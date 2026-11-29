@@ -3246,7 +3246,8 @@
         "sso_device_expired": "Dieser Code ist unbekannt, abgelaufen oder bereits verwendet. Beginnen Sie erneut in der Befehlszeile.",
         "sso_device_login_off": "Die Anmeldung über die Befehlszeile ohne Browser ist für dieses Anmeldesystem deaktiviert.",
         "sso_device_provider_mismatch": "Die Befehlszeile hat ein anderes Anmeldesystem angefordert.",
-        "rate_limited": "Zu viele Versuche. Warten Sie eine Minute und versuchen Sie es erneut."
+        "rate_limited": "Zu viele Versuche. Warten Sie eine Minute und versuchen Sie es erneut.",
+        "sso_device_unconfirmed": "Geben Sie den Code auf dieser Seite in diesem Browser ein, bevor Sie sich anmelden."
       },
       "signInWith": "Mit {{name}} anmelden",
       "onlySso": "Passwortanmeldung deaktiviert: mit Single Sign-On anmelden.",

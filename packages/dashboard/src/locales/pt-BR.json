@@ -3246,7 +3246,8 @@
         "sso_device_expired": "Este código é desconhecido, expirou ou já foi usado. Recomece pela linha de comando.",
         "sso_device_login_off": "O login pela linha de comando sem navegador está desativado para este sistema de login.",
         "sso_device_provider_mismatch": "A linha de comando pediu outro sistema de login.",
-        "rate_limited": "Muitas tentativas. Aguarde um minuto e tente novamente."
+        "rate_limited": "Muitas tentativas. Aguarde um minuto e tente novamente.",
+        "sso_device_unconfirmed": "Digite o código nesta página, neste navegador, antes de fazer login."
       },
       "signInWith": "Entrar com {{name}}",
       "onlySso": "Login por senha está desativado: faça login via SSO.",

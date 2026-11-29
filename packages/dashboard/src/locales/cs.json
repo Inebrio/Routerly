@@ -3246,7 +3246,8 @@
         "sso_device_expired": "Tento kód je neznámý, vypršel nebo už byl použit. Začněte znovu z příkazového řádku.",
         "sso_device_login_off": "Přihlášení z příkazového řádku bez prohlížeče je pro tento přihlašovací systém vypnuté.",
         "sso_device_provider_mismatch": "Příkazový řádek požadoval jiný přihlašovací systém.",
-        "rate_limited": "Příliš mnoho pokusů. Počkejte minutu a zkuste to znovu."
+        "rate_limited": "Příliš mnoho pokusů. Počkejte minutu a zkuste to znovu.",
+        "sso_device_unconfirmed": "Před přihlášením zadejte kód na této stránce v tomto prohlížeči."
       },
       "signInWith": "Přihlásit se přes {{name}}",
       "onlySso": "Přihlášení heslem je vypnuto: použijte přihlášení přes SSO.",

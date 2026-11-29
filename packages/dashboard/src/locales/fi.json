@@ -3246,7 +3246,8 @@
         "sso_device_expired": "Koodi on tuntematon, vanhentunut tai jo käytetty. Aloita uudelleen komentoriviltä.",
         "sso_device_login_off": "Kirjautuminen komentoriviltä ilman selainta on pois käytöstä tässä kirjautumisjärjestelmässä.",
         "sso_device_provider_mismatch": "Komentorivi pyysi toista kirjautumisjärjestelmää.",
-        "rate_limited": "Liian monta yritystä. Odota minuutti ja yritä uudelleen."
+        "rate_limited": "Liian monta yritystä. Odota minuutti ja yritä uudelleen.",
+        "sso_device_unconfirmed": "Kirjoita koodi tälle sivulle tässä selaimessa ennen kirjautumista."
       },
       "signInWith": "Kirjaudu palvelulla {{name}}",
       "onlySso": "Salasanakirjautuminen on pois päältä: kirjaudu SSO:lla.",

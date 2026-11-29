@@ -3246,7 +3246,8 @@
         "sso_device_expired": "알 수 없거나 만료되었거나 이미 사용한 코드입니다. 명령줄에서 다시 시작하세요.",
         "sso_device_login_off": "이 로그인 시스템에서는 브라우저 없는 명령줄 로그인이 꺼져 있습니다.",
         "sso_device_provider_mismatch": "명령줄이 다른 로그인 시스템을 요청했습니다.",
-        "rate_limited": "시도 횟수가 너무 많습니다. 1분 후에 다시 시도하세요."
+        "rate_limited": "시도 횟수가 너무 많습니다. 1분 후에 다시 시도하세요.",
+        "sso_device_unconfirmed": "로그인하기 전에 이 브라우저의 이 페이지에서 코드를 입력하세요."
       },
       "signInWith": "{{name}}로 로그인",
       "onlySso": "비밀번호 로그인이 꺼져 있습니다: SSO로 로그인하세요.",

@@ -3246,7 +3246,8 @@
         "sso_device_expired": "Kode ini tidak dikenal, kedaluwarsa, atau sudah dipakai. Mulai lagi dari baris perintah.",
         "sso_device_login_off": "Masuk dari baris perintah tanpa browser dimatikan untuk sistem masuk ini.",
         "sso_device_provider_mismatch": "Baris perintah meminta sistem masuk lain.",
-        "rate_limited": "Terlalu banyak percobaan. Tunggu satu menit lalu coba lagi."
+        "rate_limited": "Terlalu banyak percobaan. Tunggu satu menit lalu coba lagi.",
+        "sso_device_unconfirmed": "Ketik kode di halaman ini, di browser ini, sebelum masuk."
       },
       "signInWith": "Masuk dengan {{name}}",
       "onlySso": "Login dengan kata sandi dimatikan: masuk menggunakan SSO.",

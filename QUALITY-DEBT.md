@@ -481,3 +481,4 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 - **Dashboard login with 2FA drops the refresh token**: `LoginPage` calls `loginDirect(result.token, result.user)` without `result.refreshToken`, so the session cannot be refreshed. Status: open.
 - **Other user writes still rewrite `users.json` from an earlier read** (`writeConfig('users', ...)` in `modules/api/api.ts`: profile, 2FA setup, access tokens, user admin): one racing a login can drop the session just issued. Good looks like: `updateConfig` everywhere. Status: open.
 
+- **`btn-ghost` has no style**: the class is used (2FA step of `pages/LoginPage.tsx` and others, `grep -rn btn-ghost packages/dashboard/src`) but not defined in `index.css`, so the button renders as a browser default (grey, black text, also in dark). ROUT-827 uses `btn-secondary`. Good looks like: the class defined or replaced everywhere. Status: open.

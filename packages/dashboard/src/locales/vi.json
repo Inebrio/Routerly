@@ -3246,7 +3246,8 @@
         "sso_device_expired": "Mã này không xác định, đã hết hạn hoặc đã được dùng. Hãy bắt đầu lại từ dòng lệnh.",
         "sso_device_login_off": "Đăng nhập dòng lệnh không cần trình duyệt đang tắt cho hệ thống đăng nhập này.",
         "sso_device_provider_mismatch": "Dòng lệnh đã yêu cầu một hệ thống đăng nhập khác.",
-        "rate_limited": "Quá nhiều lần thử. Hãy đợi một phút rồi thử lại."
+        "rate_limited": "Quá nhiều lần thử. Hãy đợi một phút rồi thử lại.",
+        "sso_device_unconfirmed": "Hãy nhập mã trên trang này, trong trình duyệt này, trước khi đăng nhập."
       },
       "signInWith": "Đăng nhập với {{name}}",
       "onlySso": "Đăng nhập bằng mật khẩu đã bị tắt: hãy đăng nhập bằng SSO.",

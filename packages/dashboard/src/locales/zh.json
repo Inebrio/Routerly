@@ -3246,7 +3246,8 @@
         "sso_device_expired": "此代码未知、已过期或已使用。请在命令行中重新开始。",
         "sso_device_login_off": "此登录系统未启用无需浏览器的命令行登录。",
         "sso_device_provider_mismatch": "命令行请求的是另一个登录系统。",
-        "rate_limited": "尝试次数过多。请等待一分钟后重试。"
+        "rate_limited": "尝试次数过多。请等待一分钟后重试。",
+        "sso_device_unconfirmed": "请先在此浏览器的本页面输入代码，然后再登录。"
       },
       "signInWith": "使用 {{name}} 登录",
       "onlySso": "密码登录已关闭：请使用单点登录。",

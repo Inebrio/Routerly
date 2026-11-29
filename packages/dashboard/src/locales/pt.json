@@ -3246,7 +3246,8 @@
         "sso_device_expired": "Este código é desconhecido, expirou ou já foi usado. Recomece na linha de comandos.",
         "sso_device_login_off": "O início de sessão pela linha de comandos sem navegador está desativado para este sistema de autenticação.",
         "sso_device_provider_mismatch": "A linha de comandos pediu outro sistema de autenticação.",
-        "rate_limited": "Demasiadas tentativas. Aguarde um minuto e tente novamente."
+        "rate_limited": "Demasiadas tentativas. Aguarde um minuto e tente novamente.",
+        "sso_device_unconfirmed": "Escreva o código nesta página, neste navegador, antes de iniciar sessão."
       },
       "signInWith": "Iniciar sessão com {{name}}",
       "onlySso": "O início de sessão por palavra‑passe está desligado: inicie sessão com autenticação única.",

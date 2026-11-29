@@ -3246,7 +3246,8 @@
         "sso_device_expired": "Msimbo huu haujulikani, umeisha muda au tayari umetumika. Anza tena kutoka mstari wa amri.",
         "sso_device_login_off": "Kuingia kupitia mstari wa amri bila kivinjari kumezimwa kwa mfumo huu wa kuingia.",
         "sso_device_provider_mismatch": "Mstari wa amri uliomba mfumo mwingine wa kuingia.",
-        "rate_limited": "Majaribio mengi mno. Subiri dakika moja kisha ujaribu tena."
+        "rate_limited": "Majaribio mengi mno. Subiri dakika moja kisha ujaribu tena.",
+        "sso_device_unconfirmed": "Andika msimbo kwenye ukurasa huu, katika kivinjari hiki, kabla ya kuingia."
       },
       "signInWith": "Ingia na {{name}}",
       "onlySso": "Kuingia kwa nenosiri kumezimwa: ingia kwa SSO.",

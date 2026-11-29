@@ -3246,7 +3246,8 @@
         "sso_device_expired": "Ce code est inconnu, expiré ou déjà utilisé. Recommencez depuis la ligne de commande.",
         "sso_device_login_off": "La connexion en ligne de commande sans navigateur est désactivée pour ce système de connexion.",
         "sso_device_provider_mismatch": "La ligne de commande a demandé un autre système de connexion.",
-        "rate_limited": "Trop de tentatives. Attendez une minute et réessayez."
+        "rate_limited": "Trop de tentatives. Attendez une minute et réessayez.",
+        "sso_device_unconfirmed": "Saisissez le code sur cette page, dans ce navigateur, avant de vous connecter."
       },
       "signInWith": "Se connecter avec {{name}}",
       "onlySso": "La connexion par mot de passe est désactivée : connectez-vous via SSO.",

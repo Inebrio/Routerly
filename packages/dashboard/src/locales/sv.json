@@ -3246,7 +3246,8 @@
         "sso_device_expired": "Koden är okänd, har gått ut eller har redan använts. Börja om från kommandoraden.",
         "sso_device_login_off": "Inloggning från kommandoraden utan webbläsare är avstängd för det här inloggningssystemet.",
         "sso_device_provider_mismatch": "Kommandoraden begärde ett annat inloggningssystem.",
-        "rate_limited": "För många försök. Vänta en minut och försök igen."
+        "rate_limited": "För många försök. Vänta en minut och försök igen.",
+        "sso_device_unconfirmed": "Skriv koden på den här sidan, i den här webbläsaren, innan du loggar in."
       },
       "signInWith": "Logga in med {{name}}",
       "onlySso": "Lösenordsinloggning är avstängd: logga in med single sign-on.",

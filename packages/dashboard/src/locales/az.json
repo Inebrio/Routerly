@@ -3246,7 +3246,8 @@
         "sso_device_expired": "Bu kod naməlumdur, vaxtı bitib və ya artıq istifadə olunub. Əmr sətrindən yenidən başlayın.",
         "sso_device_login_off": "Bu giriş sistemi üçün brauzersiz əmr sətri girişi söndürülüb.",
         "sso_device_provider_mismatch": "Əmr sətri başqa giriş sistemi istədi.",
-        "rate_limited": "Həddən çox cəhd. Bir dəqiqə gözləyib yenidən cəhd edin."
+        "rate_limited": "Həddən çox cəhd. Bir dəqiqə gözləyib yenidən cəhd edin.",
+        "sso_device_unconfirmed": "Daxil olmazdan əvvəl kodu bu səhifədə, bu brauzerdə yazın."
       },
       "signInWith": "{{name}} ilə daxil olun",
       "onlySso": "Şifrə ilə giriş söndürülüb: tək girişlə daxil olun.",

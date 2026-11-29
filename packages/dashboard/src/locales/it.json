@@ -3246,7 +3246,8 @@
         "sso_device_expired": "Questo codice è sconosciuto, scaduto o già usato. Ricomincia dalla riga di comando.",
         "sso_device_login_off": "L'accesso dalla riga di comando senza browser è spento per questo sistema di accesso.",
         "sso_device_provider_mismatch": "La riga di comando ha richiesto un altro sistema di accesso.",
-        "rate_limited": "Troppi tentativi. Attendi un minuto e riprova."
+        "rate_limited": "Troppi tentativi. Attendi un minuto e riprova.",
+        "sso_device_unconfirmed": "Digita il codice in questa pagina, in questo browser, prima di accedere."
       },
       "signInWith": "Accedi con {{name}}",
       "onlySso": "L'accesso con password è disattivato: entra con il single sign-on.",

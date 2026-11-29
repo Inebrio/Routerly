@@ -40,6 +40,7 @@ export const API_ERROR_CODES = [
   'sso_device_slow_down',
   'sso_device_denied',
   'sso_device_provider_mismatch',
+  'sso_device_unconfirmed',
   'local_login_disabled',
   'local_login_unsafe',
   'mcp_server_not_found',

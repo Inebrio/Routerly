@@ -3246,7 +3246,8 @@
         "sso_device_expired": "Koden er ukjent, utløpt eller allerede brukt. Start på nytt fra kommandolinjen.",
         "sso_device_login_off": "Innlogging fra kommandolinjen uten nettleser er slått av for dette innloggingssystemet.",
         "sso_device_provider_mismatch": "Kommandolinjen ba om et annet innloggingssystem.",
-        "rate_limited": "For mange forsøk. Vent et minutt og prøv igjen."
+        "rate_limited": "For mange forsøk. Vent et minutt og prøv igjen.",
+        "sso_device_unconfirmed": "Skriv koden på denne siden, i denne nettleseren, før du logger inn."
       },
       "signInWith": "Logg inn med {{name}}",
       "onlySso": "Pålogging med passord er slått av: logg inn med SSO.",

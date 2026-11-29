@@ -3246,7 +3246,8 @@
         "sso_device_expired": "Ten kod jest nieznany, wygasł lub został już użyty. Zacznij od nowa w wierszu poleceń.",
         "sso_device_login_off": "Logowanie z wiersza poleceń bez przeglądarki jest wyłączone dla tego systemu logowania.",
         "sso_device_provider_mismatch": "Wiersz poleceń zażądał innego systemu logowania.",
-        "rate_limited": "Zbyt wiele prób. Odczekaj minutę i spróbuj ponownie."
+        "rate_limited": "Zbyt wiele prób. Odczekaj minutę i spróbuj ponownie.",
+        "sso_device_unconfirmed": "Przed zalogowaniem wpisz kod na tej stronie, w tej przeglądarce."
       },
       "signInWith": "Zaloguj się przez {{name}}",
       "onlySso": "Logowanie hasłem jest wyłączone: zaloguj się przez SSO.",

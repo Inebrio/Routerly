@@ -3246,7 +3246,8 @@
         "sso_device_expired": "Hindi kilala, nag-expire o nagamit na ang code na ito. Magsimula muli sa command line.",
         "sso_device_login_off": "Naka-off ang pag-sign in sa command line nang walang browser para sa sistema ng pag-sign in na ito.",
         "sso_device_provider_mismatch": "Ibang sistema ng pag-sign in ang hiniling ng command line.",
-        "rate_limited": "Masyadong maraming pagtatangka. Maghintay ng isang minuto at subukang muli."
+        "rate_limited": "Masyadong maraming pagtatangka. Maghintay ng isang minuto at subukang muli.",
+        "sso_device_unconfirmed": "I-type ang code sa pahinang ito, sa browser na ito, bago mag-sign in."
       },
       "signInWith": "Mag-sign in gamit ang {{name}}",
       "onlySso": "Naka-off ang pag-login gamit ang password: mag-sign in gamit ang single sign-on.",

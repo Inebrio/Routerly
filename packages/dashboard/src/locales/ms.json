@@ -3246,7 +3246,8 @@
         "sso_device_expired": "Kod ini tidak diketahui, telah tamat tempoh atau sudah digunakan. Mulakan semula dari baris perintah.",
         "sso_device_login_off": "Log masuk dari baris perintah tanpa pelayar dimatikan untuk sistem log masuk ini.",
         "sso_device_provider_mismatch": "Baris perintah meminta sistem log masuk lain.",
-        "rate_limited": "Terlalu banyak percubaan. Tunggu seminit dan cuba lagi."
+        "rate_limited": "Terlalu banyak percubaan. Tunggu seminit dan cuba lagi.",
+        "sso_device_unconfirmed": "Taip kod pada halaman ini, dalam pelayar ini, sebelum log masuk."
       },
       "signInWith": "Log masuk dengan {{name}}",
       "onlySso": "Log masuk dengan kata laluan dimatikan: sila log masuk menggunakan single sign-on.",

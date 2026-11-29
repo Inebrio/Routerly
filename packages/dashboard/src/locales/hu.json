@@ -3246,7 +3246,8 @@
         "sso_device_expired": "A kód ismeretlen, lejárt vagy már felhasználták. Kezdje újra a parancssorból.",
         "sso_device_login_off": "A böngésző nélküli parancssori bejelentkezés ki van kapcsolva ennél a bejelentkezési rendszernél.",
         "sso_device_provider_mismatch": "A parancssor másik bejelentkezési rendszert kért.",
-        "rate_limited": "Túl sok próbálkozás. Várjon egy percet, majd próbálja újra."
+        "rate_limited": "Túl sok próbálkozás. Várjon egy percet, majd próbálja újra.",
+        "sso_device_unconfirmed": "Bejelentkezés előtt írja be a kódot ezen az oldalon, ebben a böngészőben."
       },
       "signInWith": "Bejelentkezés: {{name}}",
       "onlySso": "A jelszavas bejelentkezés ki van kapcsolva: jelentkezz be egységes bejelentkezéssel.",

@@ -176,7 +176,7 @@ routerly auth login --sso --device --url https://routerly.example.com   # [--pro
 
 The dashboard session of the browser you use does not change, and each client (browser, command line) keeps its own session: refreshing one never signs the other out. An account keeps at most 10 sessions; the 11th login drops the one refreshed longest ago. Group mapping, suspension and session duration apply as for any single sign-on login.
 
-**Phishing.** A code is a request to give a terminal your identity. Type a code only if you started the command yourself and the shown origin matches. Routerly never puts the code in a link, so a link that arrives with a code already filled in does not come from Routerly. Every request, approval and refusal is in the audit log (`sso:device_requested`, `sso:login` with `via: device`, `sso:device_denied`), without the codes.
+**Phishing.** A code is a request to give a terminal your identity. Type a code only if you started the command yourself and the shown origin matches. Routerly never puts the code in a link, and only the browser where the code was typed can approve it (a cookie set on that page): a link to the sign-in, or to the identity provider, sent by someone else is refused with `sso_device_unconfirmed`. Type the code and sign in on the address the command line printed. Every request, approval and refusal is in the audit log (`sso:device_requested`, `sso:login` with `via: device`, `sso:device_denied`), without the codes.
 
 **Public URL.** The address printed and the return from the identity provider use it: with the default `http://localhost:3000` the flow works only on the server itself (the command warns).
 

@@ -7,6 +7,8 @@ import type { SsoDeviceRequest } from '@routerly/shared'
  */
 export interface DeviceLogin extends SsoDeviceRequest {
   deviceCode: string
+  /** Set as a cookie in the browser where the code is typed: only that browser can approve. */
+  browserKey: string
   /** `XXXX-XXXX`, consonants only (no words, nothing confused with digits). */
   userCode: string
   status: 'pending' | 'approved' | 'denied'
@@ -42,7 +44,7 @@ export function createDevice(input: Pick<DeviceLogin, 'providerId' | 'providerLa
   let code = letters()
   while (findByUserCode(code)) code = letters()
   const d: DeviceLogin = {
-    ...input, deviceCode: randomBytes(32).toString('base64url'), userCode: `${code.slice(0, 4)}-${code.slice(4)}`,
+    ...input, deviceCode: randomBytes(32).toString('base64url'), browserKey: randomBytes(24).toString('base64url'), userCode: `${code.slice(0, 4)}-${code.slice(4)}`,
     status: 'pending', requestedAt: new Date().toISOString(), interval: DEVICE_INTERVAL_S, nextPoll: 0, exp: Date.now() + DEVICE_TTL_S * 1000,
   }
   devices.set(d.deviceCode, d)
@@ -56,3 +58,16 @@ export function polledTooFast(d: DeviceLogin, now = Date.now()): boolean {
   d.nextPoll = now + d.interval * 1000
   return early
 }
+
+const cookieName = (d: DeviceLogin) => `rtr_device_${d.userCode.replace('-', '')}`
+
+/**
+ * Proof that the person typed the code in this browser. Without it a link to `start?device=` (or the identity
+ * provider address it leads to) sent by whoever asked for the code would be approved without typing anything.
+ * `Lax` because the return from the identity provider is a cross-site navigation.
+ */
+export const typedHereCookie = (d: DeviceLogin, secure: boolean): string =>
+  `${cookieName(d)}=${d.browserKey}; Path=/api/auth/sso; Max-Age=${DEVICE_TTL_S}; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}`
+
+export const typedHere = (d: DeviceLogin, cookieHeader: string | undefined): boolean =>
+  (cookieHeader ?? '').split(';').some((c) => c.trim() === `${cookieName(d)}=${d.browserKey}`)

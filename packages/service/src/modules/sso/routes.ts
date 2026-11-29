@@ -8,7 +8,7 @@ import { createSessionToken } from '../auth/jwt.js'
 import { issueRefreshToken } from '../auth/refresh-tokens.js'
 import { logAudit } from '../audit/logger.js'
 import { publicRedirectUri } from '../../lib/public-url.js'
-import { createDevice, devices, findByUserCode, polledTooFast, DEVICE_TTL_S, type DeviceLogin } from './device.js'
+import { createDevice, devices, findByUserCode, polledTooFast, typedHere, typedHereCookie, DEVICE_TTL_S, type DeviceLogin } from './device.js'
 import { OidcError, pkcePair } from './oidc.js'
 import { resolveAccess } from './mapping.js'
 import { beginAuth, completeAuth, SsoRefusal, type Identity } from './identity.js'
@@ -36,6 +36,7 @@ const DEVICE_PAGE = '/dashboard/login?device'
 const short = (v: unknown) => (typeof v === 'string' ? v.slice(0, 100) : '')
 const busy = (reply: FastifyReply) => fail(reply, 503, 'sso_busy', 'Too many login attempts in progress: try again in a few minutes')
 const deviceExpired = 'This code is unknown, expired or already used: start again from the command line'
+const unconfirmed = 'Type the code on this page, in this browser, before you sign in'
 const loginOff = 'Command line sign-in without a browser is turned off for this sign-in system'
 
 const hits = new Map<string, { n: number; reset: number }>()
@@ -153,6 +154,7 @@ export const ssoRoutes: FastifyPluginAsync = async (fastify) => {
       sweep()
       device = findByUserCode(userCode)
       if (!device || device.status !== 'pending') return no('sso_device_expired', deviceExpired)
+      if (!typedHere(device, req.headers.cookie)) return no('sso_device_unconfirmed', unconfirmed)
       if (provider && provider !== device.providerId) return no('sso_device_provider_mismatch', 'The command line asked for another sign-in system')
       cfg = list.find((p) => p.id === device!.providerId)
       if (!cfg || !isDeviceLoginOn(cfg)) return no('sso_device_login_off', loginOff)
@@ -205,7 +207,15 @@ export const ssoRoutes: FastifyPluginAsync = async (fastify) => {
       }
       return reply.redirect(back({ sso_error: error, sso_message: message }))
     }
-    if (p.device && (!device() || device()!.status === 'denied')) return expired()
+    if (p.device) {
+      const d = device()
+      if (!d || d.status === 'denied') return expired()
+      // Not the browser where the code was typed: refuse without touching the pending sign-in.
+      if (!typedHere(d, req.headers.cookie)) {
+        audit('sso:login', 'error', undefined, { error: 'sso_device_unconfirmed', provider: p.providerId, ...via })
+        return reply.redirect(back({ sso_error: 'sso_device_unconfirmed', sso_message: unconfirmed }))
+      }
+    }
     const cfg = (await active()).find((x) => x.id === p.providerId)
     if (!cfg) return refuse('sso_disabled', 'Single sign-on is not enabled')
     if (p.device && !isDeviceLoginOn(cfg)) return refuse('sso_device_login_off', loginOff)
@@ -269,6 +279,7 @@ export const ssoRoutes: FastifyPluginAsync = async (fastify) => {
     const d = findByUserCode(req.body?.userCode)
     if (!d || d.status !== 'pending') return fail(reply, 404, 'sso_device_expired', deviceExpired)
     const { providerId, providerLabel, requestedAt, requestIp, client } = d
+    void reply.header('set-cookie', typedHereCookie(d, (await publicRedirectUri('')).startsWith('https:')))
     return reply.send({ providerId, providerLabel, requestedAt, requestIp, client })
   })
 

@@ -59,10 +59,10 @@ Public routes of the device flow (see the [guide](../guides/single-sign-on.md#de
 | Method and path | Description |
 |---|---|
 | `POST /api/auth/sso/device` `{ "provider"?, "client": { "version", "host" } }` | `{ deviceCode, userCode, verificationUri, expiresIn: 600, interval: 5 }`. `provider` may be omitted when one system has `deviceLogin`. 404 `sso_disabled` (no active system), 422 `sso_device_login_off`, 400 `validation_failed` on `provider` (unknown, or several to choose from), 503 `sso_busy`, 429 `rate_limited` |
-| `POST /api/auth/sso/device/lookup` `{ "userCode" }` | `{ providerId, providerLabel, requestedAt, requestIp, client }`. Unknown, expired and used codes all answer 404 `sso_device_expired`. Case and dash do not matter |
+| `POST /api/auth/sso/device/lookup` `{ "userCode" }` | `{ providerId, providerLabel, requestedAt, requestIp, client }`. Unknown, expired and used codes all answer 404 `sso_device_expired`. Case and dash do not matter. Sets an `HttpOnly` cookie: `start?device=` and the callback accept only the browser that holds it |
 | `POST /api/auth/sso/device/token` `{ "deviceCode" }` | Poll every `interval` seconds. 400 `sso_device_pending` while waiting; 429 `sso_device_slow_down` when too fast (add 5 s); 401 `sso_device_denied` (the message says why), `sso_device_expired` (unknown, expired or already collected) or `account_suspended`; 200 = the answer of `exchange`, once. The limit is per code, not per IP |
 
-Errors that reach the browser on `start` and `callback` as `sso_error`: `sso_device_expired`, `sso_device_login_off`, `sso_device_provider_mismatch`.
+Errors that reach the browser on `start` and `callback` as `sso_error`: `sso_device_expired`, `sso_device_login_off`, `sso_device_provider_mismatch`, `sso_device_unconfirmed`.
 
 #### Sign-in systems {#sso-providers}
 

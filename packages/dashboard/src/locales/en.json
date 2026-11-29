@@ -3246,7 +3246,8 @@
         "sso_device_expired": "This code is unknown, expired or already used. Start again from the command line.",
         "sso_device_login_off": "Command line sign-in without a browser is turned off for this sign-in system.",
         "sso_device_provider_mismatch": "The command line asked for another sign-in system.",
-        "rate_limited": "Too many attempts. Wait a minute and try again."
+        "rate_limited": "Too many attempts. Wait a minute and try again.",
+        "sso_device_unconfirmed": "Type the code on this page, in this browser, before you sign in."
       },
       "signInWith": "Sign in with {{name}}",
       "onlySso": "Password login is turned off: sign in with single sign-on.",
