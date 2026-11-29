@@ -144,6 +144,15 @@ describe('POST /api/auth/sso/login', () => {
     expect(store.users).toHaveLength(1)
   })
 
+  it.each<[string, () => void]>([
+    ['connection refused', () => { ldap.bind = () => { throw new Error('connect ECONNREFUSED 127.0.0.1:389') } }],
+    ['TLS failure', () => { ldap.startTLS = () => { throw new Error('self-signed certificate') } }],
+    ['no error message', () => { ldap.bind = () => { throw Object.assign(new AggregateError([]), { code: 'connect ECONNREFUSED' }) } }],
+  ])('unreachable directory reports the cause, not the bind credentials: %s', async (_name, arrange) => {
+    arrange()
+    expect((await login()).json().message).toMatch(/^Directory unreachable: (connect ECONNREFUSED|self-signed certificate)/)
+  })
+
   it('never binds in plain text once the STARTTLS connection is gone', async () => {
     ldap.dropped = true
     await login()

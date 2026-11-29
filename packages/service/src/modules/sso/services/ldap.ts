@@ -43,12 +43,13 @@ function values(e: Entry, name: string): Array<string | Buffer> {
   return v === undefined ? [] : Array.isArray(v) ? v : [v]
 }
 
-/** The directory answered with an error: configuration problem. Anything else: we did not reach it. */
+/** The directory answered with an error: configuration problem, `what` names it. Anything else: we did not reach it, only the cause counts. */
 function directoryError(err: unknown, what: string): Error {
   if (err instanceof OidcError || err instanceof SsoRefusal) return err
-  const message = (err as Error).message
+  // Node joins failed IPv4 and IPv6 attempts in an AggregateError with an empty message: the code remains.
+  const message = (err as Error).message || ((err as NodeJS.ErrnoException).code ?? 'no answer')
   if (err instanceof ResultCodeError && !BUSY.includes(err.code)) return new OidcError(`Directory configuration: ${what} (${message})`)
-  return new OidcError(`Directory unreachable: ${what} (${message})`, 'sso_unreachable')
+  return new OidcError(`Directory unreachable: ${message}`, 'sso_unreachable')
 }
 
 const step = async <T>(what: string, run: () => Promise<T>): Promise<T> => {
