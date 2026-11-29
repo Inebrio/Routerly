@@ -496,3 +496,4 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 
 ## Added by ROUT-825 (LDAP sign-in, 29/11/2026)
 - `routerly sso map add --router` takes router ids only: a router name is refused with `Unknown router "support"`, although the help example (`--router support`) looks like a name and `routerly router …` commands accept names. `packages/cli/src/commands/sso.ts`. Status: open.
+- **Field errors of the sign-in system form are English**: `AccessFormPage` shows the `fields[].message` of the 422 as is (e.g. `must be one LDAP filter with balanced parentheses, containing {username}` under *Filtro utente* on the Italian page), like every other server-validated field of that form. Good looks like: a code per field issue in `normalizeSsoParams`, translated in the dashboard. Evidence: `/opt/routerly/evidence/ROUT-825/dev/accesso-ldap-filtro-errato-it-light.png`. Found ROUT-825. Status: open.
