@@ -478,3 +478,7 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 
 ## Added by ROUT-655 (29/11/2026)
 - Flaky dashboard test under load — `ModelFormPage — save edit > read-only without model:write: fieldset locked, save hidden, reason shown, Test still a…` failed once inside the full suite and passed alone (187/187). Where: `packages/dashboard/src/pages/ModelFormPage.test.tsx`. Status: open.
+
+## Added by ROUT-626 (SSO test, 29/11/2026)
+- Read-only user on a sign-in system page: `GET /api/roles` answers 403 (console error) and the Role selects show the role id (`admin`, `operator`) instead of the name. `packages/dashboard/src/pages/AccessFormPage.tsx` (roles load).
+- Login with an email already used by another account: the dashboard shows only the translated `sso_failed` text, without the reason. The refusal needs its own error code, translated in every locale (`packages/service/src/modules/sso/routes.ts`, `provision`).

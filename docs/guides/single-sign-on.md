@@ -170,7 +170,7 @@ Routerly does not call the provider again after the login, so it cannot see a gr
 
 ### Suspended accounts
 
-If an existing SSO account signs in and its groups match no rule (and there is no default role), or the mapped role no longer exists, the login is refused and the account is **suspended**: **Users** shows a *Suspended* badge, and its open sessions, its refresh token and its personal tokens answer `401 account_suspended`. Role and routers are kept as history (emptying the router list would mean *every* router, so Routerly never does that). The next login with a mapped group lifts the suspension and applies the new role and routers.
+If an existing SSO account signs in and its groups match no rule (and there is no default role), or the mapped role no longer exists, the login is refused and the account is **suspended**: **Users** shows a *Suspended* badge (`routerly user list` shows `(suspended)` in the Access column, `--json` the `suspendedAt` date), and its open sessions, its refresh token and its personal tokens answer `401 account_suspended`. Role and routers are kept as history (emptying the router list would mean *every* router, so Routerly never does that). The next login with a mapped group lifts the suspension and applies the new role and routers.
 
 ## When something is wrong
 
