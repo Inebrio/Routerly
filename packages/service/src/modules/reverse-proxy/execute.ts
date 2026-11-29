@@ -42,6 +42,7 @@ import { evaluatePrivacy, isActive, mergeRequirements, PrivacyIneligibleError, r
 import { getProviderDescriptor } from '../provider/descriptor.js';
 import { resolveAnthropicOAuthCredential } from '../provider/anthropic-oauth.js';
 import { resolveOpenAIOAuthCredential } from '../provider/openai-oauth.js';
+import { resolveGithubCopilotCredential, type CopilotModel } from '../provider/github-copilot.js';
 import { resolveAnthropicWebCredential } from '../provider/anthropic-web.js';
 import { resolveOpenAIWebCredential } from '../provider/openai-web.js';
 import type { AppliedCallConfig, PrivacyRequirements, TraceEntry } from '@routerly/shared';
@@ -309,6 +310,20 @@ export async function loadEffectiveModel(id: string): Promise<EffectiveModel | u
     if (connection) {
       const supportLevel = getProviderDescriptor(connection.providerId)?.supportLevel;
       // openai-oauth resolves its own credential (authFilePath / token pair) in lanes/openaiOAuthForward.ts.
+      if (connection.providerId === 'github-copilot') {
+        try {
+          const { token, apiBase } = await resolveGithubCopilotCredential(connection);
+          return resolveEffectiveModel(instance, {
+            ...connection,
+            endpoint: connection.endpoint || apiBase,
+            credentials: { ...connection.credentials, apiKey: token },
+          });
+        } catch (err) {
+          // Thrown by the adapter at call time, so health, trace, usage and fallback see it as a provider error.
+          const failed: EffectiveModel & CopilotModel = { ...resolveEffectiveModel(instance, connection), credentialError: err as Error };
+          return failed;
+        }
+      }
       if (supportLevel === 'oauth' && connection.providerId !== 'openai-oauth') {
         const liveToken = connection.providerId === 'anthropic-oauth'
           ? await resolveAnthropicOAuthCredential(connection)

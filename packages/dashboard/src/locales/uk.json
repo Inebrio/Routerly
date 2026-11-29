@@ -2516,6 +2516,19 @@
         "freeWindow": "Вікно безкоштовної квоти",
         "freeWindowHint": "Вікно цього з’єднання з безкоштовною квотою, яке читає політика «$t(common.routingPolicies.labels.quota-first)». Порожньо = немає безкоштовної квоти.",
         "freeWindowNone": "Немає"
+      },
+      "copilot": {
+        "termsNote": "Неофіційна інтеграція: API Copilot не має відкритої документації. Переконайтеся, що ваш план і політика організації дозволяють використання через шлюз. Ліцензія Copilot — на одну людину.",
+        "authorize": "Авторизуватися через GitHub",
+        "reauthorize": "Повторно авторизуватися через GitHub",
+        "openStep": "Відкрийте",
+        "waiting": "Очікується авторизація на GitHub…",
+        "authorized": "Авторизовано. Збережіть з’єднання, щоб зберегти токен.",
+        "expired": "Термін дії коду минув. Почніть авторизацію знову.",
+        "denied": "Авторизацію відхилено на GitHub.",
+        "authorizeFirst": "Перед збереженням авторизуйтеся через GitHub.",
+        "noAccess": "Цей обліковий запис не має доступу до GitHub Copilot.",
+        "unreachable": "Не вдалося зв’язатися з GitHub. Спробуйте ще раз."
       }
     },
     "tree": {
@@ -2799,7 +2812,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (передплата Pro/Max)",
-        "openaiOauth": "OpenAI (передплата ChatGPT Plus/Pro)"
+        "openaiOauth": "OpenAI (передплата ChatGPT Plus/Pro)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "Зберегти зміни",
       "createClone": "Створити клон",
@@ -4865,6 +4879,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "Ці моделі не можуть отримувати трафік: {{models}}. Увімкніть їх на сторінці моделей або виберіть інші.",
-    "api_key_required": "Для Ollama Cloud потрібен API-ключ. Створіть його на ollama.com/settings/keys"
+    "api_key_required": "Для Ollama Cloud потрібен API-ключ. Створіть його на ollama.com/settings/keys",
+    "authorization_expired": "Авторизація GitHub закінчилася або її відкликано. Авторизуйтеся знову.",
+    "github_unreachable": "Не вдалося зв’язатися з GitHub. Спробуйте ще раз."
   }
 }

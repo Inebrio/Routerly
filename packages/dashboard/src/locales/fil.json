@@ -2516,6 +2516,19 @@
         "freeWindow": "Window ng libreng quota",
         "freeWindowHint": "Window ng koneksyong ito na may libreng quota, binabasa ng patakarang \"$t(common.routingPolicies.labels.quota-first)\". Walang laman = walang libreng quota.",
         "freeWindowNone": "Wala"
+      },
+      "copilot": {
+        "termsNote": "Hindi opisyal na integrasyon: walang pampublikong dokumentasyon ang Copilot API. Tiyaking pinapayagan ng iyong plan at patakaran ng organisasyon ang paggamit sa pamamagitan ng gateway. Ang isang Copilot license ay para sa isang tao.",
+        "authorize": "Mag-authorize gamit ang GitHub",
+        "reauthorize": "Mag-authorize muli gamit ang GitHub",
+        "openStep": "Buksan ang",
+        "waiting": "Hinihintay ang pag-authorize mo sa GitHub…",
+        "authorized": "Na-authorize na. I-save ang koneksyon para maitabi ang token.",
+        "expired": "Nag-expire ang code. Simulan muli ang pag-authorize.",
+        "denied": "Tinanggihan ang pag-authorize sa GitHub.",
+        "authorizeFirst": "Mag-authorize gamit ang GitHub bago mag-save.",
+        "noAccess": "Walang access sa GitHub Copilot ang account na ito.",
+        "unreachable": "Hindi maabot ang GitHub. Subukang muli."
       }
     },
     "tree": {
@@ -2799,7 +2812,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max subscription)",
-        "openaiOauth": "OpenAI (ChatGPT Plus/Pro subscription)"
+        "openaiOauth": "OpenAI (ChatGPT Plus/Pro subscription)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "I-save ang mga pagbabago",
       "createClone": "Gumawa ng clone",
@@ -4865,6 +4879,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "Hindi makakatanggap ng traffic ang mga modelong ito: {{models}}. I-enable ang mga ito sa Mga Modelo o pumili ng iba.",
-    "api_key_required": "Kailangan ng Ollama Cloud ng API key. Gumawa ng isa sa ollama.com/settings/keys"
+    "api_key_required": "Kailangan ng Ollama Cloud ng API key. Gumawa ng isa sa ollama.com/settings/keys",
+    "authorization_expired": "Nag-expire o binawi ang awtorisasyon ng GitHub. Mag-awtorisa muli.",
+    "github_unreachable": "Hindi maabot ang GitHub. Subukang muli."
   }
 }

@@ -43,6 +43,7 @@ type ProviderModel = {
 const PROVIDER_LABEL_KEYS: Partial<Record<string, string>> = {
   'anthropic-oauth': 'models.form.providerLabels.anthropicOauth',
   'openai-oauth': 'models.form.providerLabels.openaiOauth',
+  'github-copilot': 'models.form.providerLabels.githubCopilot',
 };
 
 const METRIC_OPTION_KEYS = [

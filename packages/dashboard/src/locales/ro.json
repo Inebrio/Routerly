@@ -2516,6 +2516,19 @@
         "freeWindow": "Fereastra cotei gratuite",
         "freeWindowHint": "Fereastra acestei conexiuni care conține cota gratuită, citită de politica „$t(common.routingPolicies.labels.quota-first)”. Gol = fără cotă gratuită.",
         "freeWindowNone": "Niciuna"
+      },
+      "copilot": {
+        "termsNote": "Integrare neoficială: API-ul Copilot nu este documentat public. Verificați că planul și politica organizației permit utilizarea printr-un gateway. O licență Copilot este pentru o singură persoană.",
+        "authorize": "Autorizează cu GitHub",
+        "reauthorize": "Autorizează din nou cu GitHub",
+        "openStep": "Deschideți",
+        "waiting": "Se așteaptă autorizarea pe GitHub…",
+        "authorized": "Autorizat. Salvați conexiunea pentru a stoca tokenul.",
+        "expired": "Codul a expirat. Reporniți autorizarea.",
+        "denied": "Autorizare refuzată pe GitHub.",
+        "authorizeFirst": "Autorizați cu GitHub înainte de salvare.",
+        "noAccess": "Acest cont nu are acces la GitHub Copilot.",
+        "unreachable": "GitHub nu poate fi accesat. Încercați din nou."
       }
     },
     "tree": {
@@ -2799,7 +2812,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (abonament Pro/Max)",
-        "openaiOauth": "OpenAI (abonament ChatGPT Plus/Pro)"
+        "openaiOauth": "OpenAI (abonament ChatGPT Plus/Pro)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "Salvează modificări",
       "createClone": "Creează clon",
@@ -4865,6 +4879,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "Aceste modele nu pot primi trafic: {{models}}. Activați-le în Modele sau alegeți altele.",
-    "api_key_required": "Ollama Cloud necesită o cheie API. Creați una la ollama.com/settings/keys"
+    "api_key_required": "Ollama Cloud necesită o cheie API. Creați una la ollama.com/settings/keys",
+    "authorization_expired": "Autorizarea GitHub a expirat sau a fost revocată. Autorizați din nou.",
+    "github_unreachable": "GitHub nu poate fi contactat. Încercați din nou."
   }
 }

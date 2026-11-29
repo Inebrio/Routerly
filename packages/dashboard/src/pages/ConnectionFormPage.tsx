@@ -14,6 +14,7 @@ import { useAuth } from '../AuthContext';
 import {
   ConnectionCredentialsFields, emptyCredentialValues, type CredentialValues, oauthTokenBlocksSave,
 } from '../components/ConnectionCredentialsFields';
+import { GithubCopilotAuth } from '../components/GithubCopilotAuth';
 import { QuotaSourcesEditor, QuotaReadings, quotaForSave, quotaSourcesInvalid } from '../components/QuotaSourcesEditor';
 import { PrivacyEffects } from '../components/PrivacyEffects';
 import { PrivacyMetadataEditor, privacyForSave, privacyMetadataInvalid } from '../components/PrivacyMetadataEditor';
@@ -69,6 +70,8 @@ export function ConnectionFormPage() {
   const catalogSync = catalogSyncChoice ?? !(CATALOG_SYNC_DEFAULT_OFF as readonly string[]).includes(providerId);
   const [values, setValues] = useState<CredentialValues>(emptyCredentialValues());
   const fields = useFieldErrors();
+  // github-copilot: id of the finished device authorization; the token stays in the service.
+  const [authorizationId, setAuthorizationId] = useState('');
   const [oauthTest, setOauthTest] = useState<{ status: 'idle' | 'testing' | 'ok' | 'error'; msg?: string }>({ status: 'idle' });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -163,6 +166,7 @@ export function ConnectionFormPage() {
     setErr('');
     const credentials: Record<string, string> = {
       ...(values.apiKey ? { apiKey: values.apiKey } : {}),
+      ...(providerId === 'github-copilot' && authorizationId ? { authorizationId } : {}),
       ...(values.cfClearance ? { cfClearance: values.cfClearance } : {}),
       ...(values.azureResourceName ? { azureResourceName: values.azureResourceName } : {}),
       ...(values.azureDeploymentId ? { azureDeploymentId: values.azureDeploymentId } : {}),
@@ -348,9 +352,12 @@ export function ConnectionFormPage() {
               oauthTest={providerId === 'openai-oauth'
                 ? { status: oauthTest.status, msg: oauthTest.msg, onTest: handleTestOAuth }
                 : undefined}
+              credential={providerId === 'github-copilot'
+                ? <GithubCopilotAuth key={id ?? 'new'} editing={isEditing} canManage={canManage} onAuthorized={setAuthorizationId} />
+                : undefined}
             />
             {providers.find(d => d.id === providerId)?.protocol === 'decision' && <DecisionEgressNotice />}
-            {isEditing && (
+            {isEditing && providerId !== 'github-copilot' && (
               <p className="section-desc" style={{ marginTop: 4 }}>{t('connections.form.credentialsBlankHint')}</p>
             )}
 
@@ -379,7 +386,8 @@ export function ConnectionFormPage() {
           {/* Next to the save button: at the top of a long form a failed save looked like nothing happened. */}
           {err && <div className="form-error" role="alert" style={{ marginTop: 24 }}>{err}</div>}
           <div style={{ display: 'flex', gap: 8 }}>
-            {canManage && <button type="submit" className="btn btn-primary" disabled={saving || oauthTokenBlocksSave(providerId, values.apiKey)}>
+            {canManage && <button type="submit" className="btn btn-primary" disabled={saving || oauthTokenBlocksSave(providerId, values.apiKey)
+              || (providerId === 'github-copilot' && !isEditing && !authorizationId)}>
               {saving ? <span className="spinner" /> : <><Save size={14} /> {isEditing ? t('connections.form.save') : t('connections.form.create')}</>}
             </button>}
             <button type="button" className="btn btn-secondary" onClick={goBack}>

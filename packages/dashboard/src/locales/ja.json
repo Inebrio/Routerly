@@ -2516,6 +2516,19 @@
         "freeWindow": "無料枠のウィンドウ",
         "freeWindowHint": "この接続で無料枠を保持するウィンドウ。「$t(common.routingPolicies.labels.quota-first)」が読み取ります。空 = 無料枠なし。",
         "freeWindowNone": "なし"
+      },
+      "copilot": {
+        "termsNote": "非公式の連携です。Copilot の API は公開文書がありません。ご利用のプランと組織のポリシーがゲートウェイ経由の利用を許可しているか確認してください。Copilot のライセンスは 1 人用です。",
+        "authorize": "GitHub で認可する",
+        "reauthorize": "GitHub で再認可する",
+        "openStep": "次を開く",
+        "waiting": "GitHub での認可を待っています…",
+        "authorized": "認可されました。接続を保存するとトークンが保存されます。",
+        "expired": "コードの有効期限が切れました。認可をやり直してください。",
+        "denied": "GitHub で認可が拒否されました。",
+        "authorizeFirst": "保存する前に GitHub で認可してください。",
+        "noAccess": "このアカウントには GitHub Copilot へのアクセス権がありません。",
+        "unreachable": "GitHub に接続できませんでした。もう一度お試しください。"
       }
     },
     "tree": {
@@ -2799,7 +2812,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic(Pro/Maxサブスクリプション)",
-        "openaiOauth": "OpenAI(ChatGPT Plus/Proサブスクリプション)"
+        "openaiOauth": "OpenAI(ChatGPT Plus/Proサブスクリプション)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "変更を保存",
       "createClone": "クローンを作成",
@@ -4865,6 +4879,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "次のモデルはトラフィックを受け取れません: {{models}}。モデル画面で有効にするか、別のモデルを選んでください。",
-    "api_key_required": "Ollama Cloud には APIキーが必要です。ollama.com/settings/keys で作成してください"
+    "api_key_required": "Ollama Cloud には APIキーが必要です。ollama.com/settings/keys で作成してください",
+    "authorization_expired": "GitHub の認可が期限切れか、取り消されました。もう一度認可してください。",
+    "github_unreachable": "GitHub に接続できませんでした。もう一度お試しください。"
   }
 }

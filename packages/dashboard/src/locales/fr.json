@@ -2516,6 +2516,19 @@
         "freeWindow": "Fenêtre du quota gratuit",
         "freeWindowHint": "Fenêtre de cette connexion qui contient le quota gratuit, lue par la politique « $t(common.routingPolicies.labels.quota-first) ». Vide = pas de quota gratuit.",
         "freeWindowNone": "Aucune"
+      },
+      "copilot": {
+        "termsNote": "Intégration non officielle : l'API Copilot n'est pas documentée publiquement. Vérifiez que votre offre et la politique de votre organisation autorisent l'usage via une passerelle. Une licence Copilot est réservée à une seule personne.",
+        "authorize": "Autoriser avec GitHub",
+        "reauthorize": "Autoriser à nouveau avec GitHub",
+        "openStep": "Ouvrez",
+        "waiting": "En attente de votre autorisation sur GitHub…",
+        "authorized": "Autorisé. Enregistrez la connexion pour conserver le jeton.",
+        "expired": "Le code a expiré. Relancez l'autorisation.",
+        "denied": "Autorisation refusée sur GitHub.",
+        "authorizeFirst": "Autorisez avec GitHub avant d'enregistrer.",
+        "noAccess": "Ce compte n'a pas accès à GitHub Copilot.",
+        "unreachable": "GitHub est injoignable. Réessayez."
       }
     },
     "tree": {
@@ -2799,7 +2812,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (abonnement Pro/Max)",
-        "openaiOauth": "OpenAI (abonnement ChatGPT Plus/Pro)"
+        "openaiOauth": "OpenAI (abonnement ChatGPT Plus/Pro)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "Enregistrer les modifications",
       "createClone": "Créer un clone",
@@ -4865,6 +4879,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "Ces modèles ne peuvent pas recevoir de trafic : {{models}}. Activez-les dans Modèles ou choisissez-en d’autres.",
-    "api_key_required": "Ollama Cloud nécessite une clé API. Créez-en une sur ollama.com/settings/keys"
+    "api_key_required": "Ollama Cloud nécessite une clé API. Créez-en une sur ollama.com/settings/keys",
+    "authorization_expired": "L’autorisation GitHub a expiré ou a été révoquée. Autorisez à nouveau.",
+    "github_unreachable": "GitHub est injoignable. Réessayez."
   }
 }

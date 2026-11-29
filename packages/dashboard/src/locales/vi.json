@@ -2516,6 +2516,19 @@
         "freeWindow": "Cửa sổ hạn mức miễn phí",
         "freeWindowHint": "Cửa sổ của kết nối này chứa hạn mức miễn phí, do chính sách «$t(common.routingPolicies.labels.quota-first)» đọc. Để trống = không có hạn mức miễn phí.",
         "freeWindowNone": "Không"
+      },
+      "copilot": {
+        "termsNote": "Tích hợp không chính thức: API của Copilot không được công bố tài liệu. Hãy kiểm tra gói của bạn và chính sách tổ chức có cho phép dùng qua gateway không. Một giấy phép Copilot chỉ dành cho một người.",
+        "authorize": "Ủy quyền bằng GitHub",
+        "reauthorize": "Ủy quyền lại bằng GitHub",
+        "openStep": "Mở",
+        "waiting": "Đang chờ bạn ủy quyền trên GitHub…",
+        "authorized": "Đã ủy quyền. Lưu kết nối để lưu token.",
+        "expired": "Mã đã hết hạn. Hãy bắt đầu ủy quyền lại.",
+        "denied": "Ủy quyền bị từ chối trên GitHub.",
+        "authorizeFirst": "Hãy ủy quyền bằng GitHub trước khi lưu.",
+        "noAccess": "Tài khoản này không có quyền truy cập GitHub Copilot.",
+        "unreachable": "Không thể kết nối tới GitHub. Hãy thử lại."
       }
     },
     "tree": {
@@ -2799,7 +2812,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Đăng ký Pro/Max)",
-        "openaiOauth": "OpenAI (Đăng ký ChatGPT Plus/Pro)"
+        "openaiOauth": "OpenAI (Đăng ký ChatGPT Plus/Pro)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "Lưu các thay đổi",
       "createClone": "Tạo bản sao",
@@ -4865,6 +4879,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "Các mô hình này không thể nhận lưu lượng: {{models}}. Hãy bật chúng trong trang Mô hình hoặc chọn mô hình khác.",
-    "api_key_required": "Ollama Cloud cần khóa API. Tạo một khóa tại ollama.com/settings/keys"
+    "api_key_required": "Ollama Cloud cần khóa API. Tạo một khóa tại ollama.com/settings/keys",
+    "authorization_expired": "Ủy quyền GitHub đã hết hạn hoặc bị thu hồi. Hãy ủy quyền lại.",
+    "github_unreachable": "Không thể kết nối tới GitHub. Hãy thử lại."
   }
 }

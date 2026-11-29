@@ -2516,6 +2516,19 @@
         "freeWindow": "இலவச ஒதுக்கீட்டு சாளரம்",
         "freeWindowHint": "இந்த இணைப்பின் இலவச ஒதுக்கீடு உள்ள சாளரம்; \"$t(common.routingPolicies.labels.quota-first)\" கொள்கை படிக்கிறது. காலி = இலவச ஒதுக்கீடு இல்லை.",
         "freeWindowNone": "எதுவுமில்லை"
+      },
+      "copilot": {
+        "termsNote": "அதிகாரப்பூர்வமற்ற ஒருங்கிணைப்பு: Copilot API பொதுவில் ஆவணப்படுத்தப்படவில்லை. உங்கள் திட்டமும் நிறுவனக் கொள்கையும் gateway வழியான பயன்பாட்டை அனுமதிக்கின்றனவா எனச் சரிபார்க்கவும். ஒரு Copilot உரிமம் ஒருவருக்கு மட்டுமே.",
+        "authorize": "GitHub மூலம் அங்கீகரி",
+        "reauthorize": "GitHub மூலம் மீண்டும் அங்கீகரி",
+        "openStep": "திறக்கவும்",
+        "waiting": "GitHub-இல் உங்கள் அங்கீகாரத்திற்காகக் காத்திருக்கிறது…",
+        "authorized": "அங்கீகரிக்கப்பட்டது. டோக்கனைச் சேமிக்க இணைப்பைச் சேமிக்கவும்.",
+        "expired": "குறியீடு காலாவதியானது. அங்கீகாரத்தை மீண்டும் தொடங்கவும்.",
+        "denied": "GitHub-இல் அங்கீகாரம் மறுக்கப்பட்டது.",
+        "authorizeFirst": "சேமிக்கும் முன் GitHub மூலம் அங்கீகரிக்கவும்.",
+        "noAccess": "இந்தக் கணக்கிற்கு GitHub Copilot அணுகல் இல்லை.",
+        "unreachable": "GitHub-ஐ அடைய முடியவில்லை. மீண்டும் முயற்சிக்கவும்."
       }
     },
     "tree": {
@@ -2799,7 +2812,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max சந்தா)",
-        "openaiOauth": "OpenAI (ChatGPT Plus/Pro சந்தா)"
+        "openaiOauth": "OpenAI (ChatGPT Plus/Pro சந்தா)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "மாற்றங்கள் சேமிக்க",
       "createClone": "நகல் உருவாக்க",
@@ -4865,6 +4879,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "இந்த மாதிரிகள் போக்குவரத்தைப் பெற முடியாது: {{models}}. மாதிரிகள் பக்கத்தில் அவற்றை இயக்கவும் அல்லது வேறு தேர்ந்தெடுக்கவும்.",
-    "api_key_required": "Ollama Cloud-க்கு API விசை தேவை. ollama.com/settings/keys இல் ஒன்றை உருவாக்குங்கள்"
+    "api_key_required": "Ollama Cloud-க்கு API விசை தேவை. ollama.com/settings/keys இல் ஒன்றை உருவாக்குங்கள்",
+    "authorization_expired": "GitHub அங்கீகாரம் காலாவதியானது அல்லது திரும்பப் பெறப்பட்டது. மீண்டும் அங்கீகரிக்கவும்.",
+    "github_unreachable": "GitHub-ஐ அணுக முடியவில்லை. மீண்டும் முயற்சிக்கவும்."
   }
 }

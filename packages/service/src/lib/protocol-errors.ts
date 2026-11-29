@@ -80,12 +80,14 @@ export function upstreamErrorBody(protocol: ErrorProtocol, status: number, body:
  * invalid or expired and names the connection (ROUT-935); everything else is the provider's own text.
  */
 /** Text of a refused OAuth token, naming its connection (ROUT-935). Shared by the request lanes and the model test. */
-export function oauthRejectedMessage(connectionLabel: string): string {
-  return `The OAuth token of connection "${connectionLabel}" is invalid or expired. Reconnect the account or save a new token.`;
+export function oauthRejectedMessage(connectionLabel: string, provider?: string): string {
+  // A github-copilot connection is authorized, never typed: there is no token to save.
+  const fix = provider === 'github-copilot' ? 'Reconnect the account.' : 'Reconnect the account or save a new token.';
+  return `The OAuth token of connection "${connectionLabel}" is invalid or expired. ${fix}`;
 }
 
-export function upstreamErrorBodyFor(protocol: ErrorProtocol, model: { connectionLabel?: string } | undefined, status: number, body: unknown): unknown {
-  if (status === 401 && model?.connectionLabel) return protocolError(protocol, 401, oauthRejectedMessage(model.connectionLabel));
+export function upstreamErrorBodyFor(protocol: ErrorProtocol, model: { provider?: string; connectionLabel?: string } | undefined, status: number, body: unknown): unknown {
+  if (status === 401 && model?.connectionLabel) return protocolError(protocol, 401, oauthRejectedMessage(model.connectionLabel, model.provider));
   return upstreamErrorBody(protocol, status, body);
 }
 

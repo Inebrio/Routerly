@@ -2516,6 +2516,19 @@
         "freeWindow": "Okno bezplatné kvóty",
         "freeWindowHint": "Okno tohoto připojení s bezplatnou kvótou, které čte politika „$t(common.routingPolicies.labels.quota-first)“. Prázdné = žádná bezplatná kvóta.",
         "freeWindowNone": "Žádné"
+      },
+      "copilot": {
+        "termsNote": "Neoficiální integrace: API služby Copilot není veřejně zdokumentováno. Ověřte, že váš tarif a zásady vaší organizace dovolují použití přes bránu. Licence Copilot patří jedné osobě.",
+        "authorize": "Autorizovat přes GitHub",
+        "reauthorize": "Znovu autorizovat přes GitHub",
+        "openStep": "Otevřete",
+        "waiting": "Čeká se na vaši autorizaci na GitHubu…",
+        "authorized": "Autorizováno. Uložením připojení uložíte token.",
+        "expired": "Platnost kódu vypršela. Spusťte autorizaci znovu.",
+        "denied": "Autorizace byla na GitHubu zamítnuta.",
+        "authorizeFirst": "Před uložením se autorizujte přes GitHub.",
+        "noAccess": "Tento účet nemá přístup ke GitHub Copilot.",
+        "unreachable": "GitHub není dostupný. Zkuste to znovu."
       }
     },
     "tree": {
@@ -2799,7 +2812,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (předplatné Pro/Max)",
-        "openaiOauth": "OpenAI (předplatné ChatGPT Plus/Pro)"
+        "openaiOauth": "OpenAI (předplatné ChatGPT Plus/Pro)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "Uložit změny",
       "createClone": "Vytvořit klon",
@@ -4865,6 +4879,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "Tyto modely nemohou přijímat provoz: {{models}}. Povolte je v části Modely nebo vyberte jiné.",
-    "api_key_required": "Ollama Cloud vyžaduje API klíč. Vytvořte si ho na ollama.com/settings/keys"
+    "api_key_required": "Ollama Cloud vyžaduje API klíč. Vytvořte si ho na ollama.com/settings/keys",
+    "authorization_expired": "Autorizace GitHub vypršela nebo byla zrušena. Autorizujte znovu.",
+    "github_unreachable": "GitHub je nedostupný. Zkuste to znovu."
   }
 }

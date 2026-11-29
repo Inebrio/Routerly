@@ -2516,6 +2516,19 @@
         "freeWindow": "免费额度窗口",
         "freeWindowHint": "此连接中承载免费额度的窗口，由「$t(common.routingPolicies.labels.quota-first)」策略读取。留空 = 无免费额度。",
         "freeWindowNone": "无"
+      },
+      "copilot": {
+        "termsNote": "非官方集成：Copilot API 没有公开文档。请确认你的订阅方案和组织政策允许通过网关使用。一个 Copilot 许可仅限一人使用。",
+        "authorize": "使用 GitHub 授权",
+        "reauthorize": "使用 GitHub 重新授权",
+        "openStep": "打开",
+        "waiting": "正在等待你在 GitHub 上授权…",
+        "authorized": "已授权。保存连接以存储令牌。",
+        "expired": "代码已过期。请重新开始授权。",
+        "denied": "GitHub 上的授权被拒绝。",
+        "authorizeFirst": "保存前请先使用 GitHub 授权。",
+        "noAccess": "此账户无权访问 GitHub Copilot。",
+        "unreachable": "无法连接 GitHub。请重试。"
       }
     },
     "tree": {
@@ -2799,7 +2812,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic(Pro/Max订阅)",
-        "openaiOauth": "OpenAI(ChatGPT Plus/Pro订阅)"
+        "openaiOauth": "OpenAI(ChatGPT Plus/Pro订阅)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "保存更改",
       "createClone": "创建克隆",
@@ -4865,6 +4879,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "以下模型无法接收流量：{{models}}。请在“模型”页面启用它们，或选择其他模型。",
-    "api_key_required": "Ollama Cloud 需要 API 密钥。请在 ollama.com/settings/keys 创建一个"
+    "api_key_required": "Ollama Cloud 需要 API 密钥。请在 ollama.com/settings/keys 创建一个",
+    "authorization_expired": "GitHub 授权已过期或被撤销。请重新授权。",
+    "github_unreachable": "无法连接到 GitHub。请重试。"
   }
 }

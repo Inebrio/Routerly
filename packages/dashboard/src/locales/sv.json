@@ -2516,6 +2516,19 @@
         "freeWindow": "Fönster för gratis kvot",
         "freeWindowHint": "Fönster på denna anslutning med den gratis kvoten, läst av policyn „$t(common.routingPolicies.labels.quota-first)“. Tomt = ingen gratis kvot.",
         "freeWindowNone": "Ingen"
+      },
+      "copilot": {
+        "termsNote": "Inofficiell integration: Copilots API är inte offentligt dokumenterat. Kontrollera att din plan och organisationens policy tillåter användning via en gateway. En Copilot-licens gäller en person.",
+        "authorize": "Auktorisera med GitHub",
+        "reauthorize": "Auktorisera igen med GitHub",
+        "openStep": "Öppna",
+        "waiting": "Väntar på att du auktoriserar på GitHub…",
+        "authorized": "Auktoriserad. Spara anslutningen för att lagra token.",
+        "expired": "Koden har gått ut. Starta auktoriseringen igen.",
+        "denied": "Auktoriseringen nekades på GitHub.",
+        "authorizeFirst": "Auktorisera med GitHub innan du sparar.",
+        "noAccess": "Det här kontot har inte åtkomst till GitHub Copilot.",
+        "unreachable": "Det gick inte att nå GitHub. Försök igen."
       }
     },
     "tree": {
@@ -2799,7 +2812,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max-prenumeration)",
-        "openaiOauth": "OpenAI (ChatGPT Plus/Pro-prenumeration)"
+        "openaiOauth": "OpenAI (ChatGPT Plus/Pro-prenumeration)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "Spara ändringar",
       "createClone": "Skapa klon",
@@ -4865,6 +4879,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "Dessa modeller kan inte ta emot trafik: {{models}}. Aktivera dem under Modeller eller välj andra.",
-    "api_key_required": "Ollama Cloud kräver en API-nyckel. Skapa en på ollama.com/settings/keys"
+    "api_key_required": "Ollama Cloud kräver en API-nyckel. Skapa en på ollama.com/settings/keys",
+    "authorization_expired": "GitHub-auktoriseringen har gått ut eller återkallats. Auktorisera igen.",
+    "github_unreachable": "Det gick inte att nå GitHub. Försök igen."
   }
 }

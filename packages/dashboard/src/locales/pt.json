@@ -2516,6 +2516,19 @@
         "freeWindow": "Janela da quota gratuita",
         "freeWindowHint": "Janela desta ligação que contém a quota gratuita, lida pela política «$t(common.routingPolicies.labels.quota-first)». Vazio = sem quota gratuita.",
         "freeWindowNone": "Nenhuma"
+      },
+      "copilot": {
+        "termsNote": "Integração não oficial: a API do Copilot não está documentada publicamente. Confirme que o seu plano e a política da sua organização permitem a utilização através de um gateway. Uma licença do Copilot é para uma só pessoa.",
+        "authorize": "Autorizar com o GitHub",
+        "reauthorize": "Voltar a autorizar com o GitHub",
+        "openStep": "Abra",
+        "waiting": "A aguardar a sua autorização no GitHub…",
+        "authorized": "Autorizado. Guarde a ligação para armazenar o token.",
+        "expired": "O código expirou. Inicie novamente a autorização.",
+        "denied": "Autorização recusada no GitHub.",
+        "authorizeFirst": "Autorize com o GitHub antes de guardar.",
+        "noAccess": "Esta conta não tem acesso ao GitHub Copilot.",
+        "unreachable": "Não foi possível contactar o GitHub. Tente novamente."
       }
     },
     "tree": {
@@ -2799,7 +2812,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (subscrição Pro/Max)",
-        "openaiOauth": "OpenAI (subscrição ChatGPT Plus/Pro)"
+        "openaiOauth": "OpenAI (subscrição ChatGPT Plus/Pro)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "Guardar alterações",
       "createClone": "Criar clone",
@@ -4865,6 +4879,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "Estes modelos não podem receber tráfego: {{models}}. Ative-os em Modelos ou escolha outros.",
-    "api_key_required": "O Ollama Cloud precisa de uma chave de API. Crie uma em ollama.com/settings/keys"
+    "api_key_required": "O Ollama Cloud precisa de uma chave de API. Crie uma em ollama.com/settings/keys",
+    "authorization_expired": "A autorização do GitHub expirou ou foi revogada. Autorize novamente.",
+    "github_unreachable": "Não foi possível contactar o GitHub. Tente novamente."
   }
 }

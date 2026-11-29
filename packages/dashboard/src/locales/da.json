@@ -2516,6 +2516,19 @@
         "freeWindow": "Vindue for gratis kvote",
         "freeWindowHint": "Vindue på denne forbindelse med den gratis kvote, læst af politikken „$t(common.routingPolicies.labels.quota-first)“. Tomt = ingen gratis kvote.",
         "freeWindowNone": "Ingen"
+      },
+      "copilot": {
+        "termsNote": "Uofficiel integration: Copilot-API'et er ikke offentligt dokumenteret. Kontrollér, at dit abonnement og din organisations politik tillader brug gennem en gateway. En Copilot-licens er til én person.",
+        "authorize": "Godkend med GitHub",
+        "reauthorize": "Godkend igen med GitHub",
+        "openStep": "Åbn",
+        "waiting": "Venter på, at du godkender på GitHub…",
+        "authorized": "Godkendt. Gem forbindelsen for at gemme tokenet.",
+        "expired": "Koden er udløbet. Start godkendelsen igen.",
+        "denied": "Godkendelsen blev afvist på GitHub.",
+        "authorizeFirst": "Godkend med GitHub, før du gemmer.",
+        "noAccess": "Denne konto har ikke adgang til GitHub Copilot.",
+        "unreachable": "GitHub kunne ikke nås. Prøv igen."
       }
     },
     "tree": {
@@ -2799,7 +2812,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max-abonnement)",
-        "openaiOauth": "OpenAI (ChatGPT Plus/Pro-abonnement)"
+        "openaiOauth": "OpenAI (ChatGPT Plus/Pro-abonnement)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "Gem ændringer",
       "createClone": "Opret klon",
@@ -4865,6 +4879,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "Disse modeller kan ikke modtage trafik: {{models}}. Aktivér dem under Modeller, eller vælg andre.",
-    "api_key_required": "Ollama Cloud kræver en API-nøgle. Opret en på ollama.com/settings/keys"
+    "api_key_required": "Ollama Cloud kræver en API-nøgle. Opret en på ollama.com/settings/keys",
+    "authorization_expired": "GitHub-godkendelsen er udløbet eller tilbagekaldt. Godkend igen.",
+    "github_unreachable": "GitHub kunne ikke nås. Prøv igen."
   }
 }

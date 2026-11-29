@@ -2516,6 +2516,19 @@
         "freeWindow": "Tetingkap kuota percuma",
         "freeWindowHint": "Tetingkap sambungan ini yang memegang kuota percuma, dibaca oleh dasar \"$t(common.routingPolicies.labels.quota-first)\". Kosong = tiada kuota percuma.",
         "freeWindowNone": "Tiada"
+      },
+      "copilot": {
+        "termsNote": "Integrasi tidak rasmi: API Copilot tidak didokumenkan secara umum. Pastikan pelan anda dan dasar organisasi membenarkan penggunaan melalui gateway. Satu lesen Copilot untuk seorang sahaja.",
+        "authorize": "Beri kebenaran dengan GitHub",
+        "reauthorize": "Beri kebenaran semula dengan GitHub",
+        "openStep": "Buka",
+        "waiting": "Menunggu kebenaran anda di GitHub…",
+        "authorized": "Dibenarkan. Simpan sambungan untuk menyimpan token.",
+        "expired": "Kod telah tamat tempoh. Mulakan semula kebenaran.",
+        "denied": "Kebenaran ditolak di GitHub.",
+        "authorizeFirst": "Beri kebenaran dengan GitHub sebelum menyimpan.",
+        "noAccess": "Akaun ini tiada akses kepada GitHub Copilot.",
+        "unreachable": "GitHub tidak dapat dihubungi. Cuba lagi."
       }
     },
     "tree": {
@@ -2799,7 +2812,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (langganan Pro/Max)",
-        "openaiOauth": "OpenAI (langganan ChatGPT Plus/Pro)"
+        "openaiOauth": "OpenAI (langganan ChatGPT Plus/Pro)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "Simpan perubahan",
       "createClone": "Buat klon",
@@ -4865,6 +4879,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "Model ini tidak boleh menerima trafik: {{models}}. Dayakan di halaman Model atau pilih yang lain.",
-    "api_key_required": "Ollama Cloud memerlukan kunci API. Buat satu di ollama.com/settings/keys"
+    "api_key_required": "Ollama Cloud memerlukan kunci API. Buat satu di ollama.com/settings/keys",
+    "authorization_expired": "Kebenaran GitHub telah tamat tempoh atau dibatalkan. Beri kebenaran semula.",
+    "github_unreachable": "GitHub tidak dapat dihubungi. Cuba lagi."
   }
 }

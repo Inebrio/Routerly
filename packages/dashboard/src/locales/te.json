@@ -2516,6 +2516,19 @@
         "freeWindow": "ఉచిత కోటా విండో",
         "freeWindowHint": "ఈ కనెక్షన్‌లో ఉచిత కోటా ఉన్న విండో; \"$t(common.routingPolicies.labels.quota-first)\" విధానం చదువుతుంది. ఖాళీ = ఉచిత కోటా లేదు.",
         "freeWindowNone": "ఏదీ లేదు"
+      },
+      "copilot": {
+        "termsNote": "అనధికారిక అనుసంధానం: Copilot API బహిరంగంగా పత్రబద్ధం కాలేదు. మీ ప్లాన్, సంస్థ విధానం gateway ద్వారా వాడకాన్ని అనుమతిస్తాయో లేదో తనిఖీ చేయండి. ఒక Copilot లైసెన్స్ ఒక వ్యక్తికే.",
+        "authorize": "GitHub తో అధికారం ఇవ్వండి",
+        "reauthorize": "GitHub తో మళ్లీ అధికారం ఇవ్వండి",
+        "openStep": "తెరవండి",
+        "waiting": "GitHub లో మీ అధికారం కోసం వేచి ఉంది…",
+        "authorized": "అధికారం లభించింది. టోకెన్ నిల్వ చేయడానికి కనెక్షన్‌ను సేవ్ చేయండి.",
+        "expired": "కోడ్ గడువు ముగిసింది. అధికార ప్రక్రియను మళ్లీ ప్రారంభించండి.",
+        "denied": "GitHub లో అధికారం నిరాకరించబడింది.",
+        "authorizeFirst": "సేవ్ చేసే ముందు GitHub తో అధికారం ఇవ్వండి.",
+        "noAccess": "ఈ ఖాతాకు GitHub Copilot యాక్సెస్ లేదు.",
+        "unreachable": "GitHubను చేరుకోలేకపోయాము. మళ్లీ ప్రయత్నించండి."
       }
     },
     "tree": {
@@ -2799,7 +2812,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max సదస్సు)",
-        "openaiOauth": "OpenAI (ChatGPT Plus/Pro సదస్సు)"
+        "openaiOauth": "OpenAI (ChatGPT Plus/Pro సదస్సు)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "మార్పులను సేవ చేయండి",
       "createClone": "నకలు సృష్టించండి",
@@ -4865,6 +4879,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "ఈ మోడల్‌లు ట్రాఫిక్‌ను స్వీకరించలేవు: {{models}}. వాటిని మోడల్స్‌లో ప్రారంభించండి లేదా వేరే వాటిని ఎంచుకోండి.",
-    "api_key_required": "Ollama Cloud కి API కీ అవసరం. ollama.com/settings/keys లో ఒకటి సృష్టించండి"
+    "api_key_required": "Ollama Cloud కి API కీ అవసరం. ollama.com/settings/keys లో ఒకటి సృష్టించండి",
+    "authorization_expired": "GitHub అధికారీకరణ గడువు ముగిసింది లేదా రద్దు చేయబడింది. మళ్లీ అధికారం ఇవ్వండి.",
+    "github_unreachable": "GitHubను చేరుకోలేకపోయాం. మళ్లీ ప్రయత్నించండి."
   }
 }

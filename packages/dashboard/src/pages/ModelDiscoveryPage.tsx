@@ -75,6 +75,8 @@ export function ModelDiscoveryPage() {
   const [entries, setEntries] = useState<CatalogEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // The account's authorization is gone: the error offers the way to authorize again.
+  const [reauthorize, setReauthorize] = useState(false);
   const [search, setSearch] = useState('');
   const [selectedProviders, setSelectedProviders] = useState<string[]>([]);
   const [ctxFilter, setCtxFilter] = useState<CtxFilter>('all');
@@ -87,12 +89,15 @@ export function ModelDiscoveryPage() {
 
   useEffect(() => {
     if (!canRead) { setLoading(false); return; }
-    Promise.all([loadEntries(), connectionId ? getConnections() : Promise.resolve([])])
-      .then(([cat, conns]) => {
-        setEntries(cat);
-        if (connectionId) setConnection(conns.find(c => c.id === connectionId) ?? null);
+    // The connection is read on its own: the title keeps its name when the catalog fails.
+    const readConnection = connectionId
+      ? getConnections().then(conns => setConnection(conns.find(c => c.id === connectionId) ?? null))
+      : Promise.resolve();
+    Promise.allSettled([loadEntries().then(setEntries), readConnection])
+      .then(results => {
+        const failed = results.find(r => r.status === 'rejected');
+        if (failed) fail(failed.reason, setError);
       })
-      .catch(e => setError((e as Error).message))
       .finally(() => setLoading(false));
   }, [connectionId]);
 
@@ -103,12 +108,19 @@ export function ModelDiscoveryPage() {
       .map(({ present, ...e }) => ({ ...e, isConfigured: present }))
     : getModelCatalog();
   const selectable = (e: CatalogEntry) => !e.isConfigured;
+  function fail(e: unknown, show: (message: string) => void) {
+    if ((e as ApiError).code === 'authorization_expired') setReauthorize(true);
+    show((e as Error).message);
+  }
+  const reauthorizeLink = reauthorize && connectionId && can('connections:manage') && (
+    <Link className={error ? 'btn btn-primary' : undefined} to={`/dashboard/connections/${encodeURIComponent(connectionId)}/edit`}>{t('connections.form.copilot.reauthorize')}</Link>
+  );
   // Nothing to filter or list: the page shows the empty state instead of the filters.
   const nothingProposed = !loading && !error && entries.length === 0;
 
   async function doImport() {
     if (!connectionId || selected.size === 0) return;
-    setImporting(true); setNotice(null);
+    setImporting(true); setNotice(null); setReauthorize(false);
     try {
       const res = await importCatalogModels(connectionId, [...selected], enableNow);
       const label = connection?.label ?? connectionId;
@@ -121,7 +133,7 @@ export function ModelDiscoveryPage() {
       clearSelected();
       setEntries(await loadEntries());
     } catch (e) {
-      setNotice({ ok: false, text: t('models.discovery.import.importFailed', { error: (e as Error).message }) });
+      fail(e, error => setNotice({ ok: false, text: t('models.discovery.import.importFailed', { error }) }));
     } finally { setImporting(false); }
   }
 
@@ -218,6 +230,7 @@ export function ModelDiscoveryPage() {
         {notice && (
           <div role={notice.ok ? 'status' : 'alert'} className={notice.ok ? 'notice-info' : 'form-error'} style={{ marginBottom: 16 }}>
             {notice.text}
+            {!notice.ok && reauthorizeLink && <> {reauthorizeLink}</>}
             {notice.ok && <> <Link to={`/dashboard/connections/${encodeURIComponent(connectionId ?? '')}`}>{t('models.discovery.import.goToModels')}</Link></>}
           </div>
         )}
@@ -225,7 +238,7 @@ export function ModelDiscoveryPage() {
         {connectionId && !loading && !error && !connection && <div className="form-error" role="alert" style={{ marginBottom: 16 }}>{t('models.discovery.import.connectionNotFound')}</div>}
 
         {/* Filters */}
-        {!nothingProposed && (<div className="card" style={{ padding: '16px 24px', marginBottom: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        {!nothingProposed && !error && (<div className="card" style={{ padding: '16px 24px', marginBottom: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
 
           {/* Row 1: search + provider */}
           <div style={{ display: 'flex', gap: 16, alignItems: 'flex-end' }}>
@@ -318,7 +331,9 @@ export function ModelDiscoveryPage() {
         {loading ? (
           <div className="loading-center"><div className="spinner" /></div>
         ) : error ? (
-          <div className="empty-state"><p style={{ color: 'var(--error)' }}>{t('models.discovery.loadFailed', { error })}</p></div>
+          <div className="empty-state"><p style={{ color: 'var(--error)' }}>{t('models.discovery.loadFailed', { error })}</p>
+            {reauthorizeLink && <div style={{ marginTop: 8 }}>{reauthorizeLink}</div>}
+          </div>
         ) : nothingProposed ? (
           <EmptyState
             icon={<Globe size={36} style={{ color: 'var(--text-muted)', opacity: 0.5 }} />}

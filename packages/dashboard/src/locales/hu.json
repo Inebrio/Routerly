@@ -2516,6 +2516,19 @@
         "freeWindow": "Ingyenes keret ablaka",
         "freeWindowHint": "A kapcsolat ingyenes keretet tartalmazó ablaka, amelyet a „$t(common.routingPolicies.labels.quota-first)” politika olvas. Üres = nincs ingyenes keret.",
         "freeWindowNone": "Nincs"
+      },
+      "copilot": {
+        "termsNote": "Nem hivatalos integráció: a Copilot API-ja nincs nyilvánosan dokumentálva. Ellenőrizze, hogy előfizetése és szervezete szabályzata engedi-e az átjárón keresztüli használatot. Egy Copilot-licenc egy személyre szól.",
+        "authorize": "Engedélyezés GitHubbal",
+        "reauthorize": "Újraengedélyezés GitHubbal",
+        "openStep": "Nyissa meg:",
+        "waiting": "Várakozás a GitHubon történő engedélyezésre…",
+        "authorized": "Engedélyezve. A token tárolásához mentse a kapcsolatot.",
+        "expired": "A kód lejárt. Indítsa újra az engedélyezést.",
+        "denied": "Az engedélyezést elutasították a GitHubon.",
+        "authorizeFirst": "Mentés előtt engedélyezze GitHubbal.",
+        "noAccess": "Ennek a fióknak nincs GitHub Copilot-hozzáférése.",
+        "unreachable": "A GitHub nem érhető el. Próbálja újra."
       }
     },
     "tree": {
@@ -2799,7 +2812,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max előfizetés)",
-        "openaiOauth": "OpenAI (ChatGPT Plus/Pro előfizetés)"
+        "openaiOauth": "OpenAI (ChatGPT Plus/Pro előfizetés)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "Módosítások mentése",
       "createClone": "Klón létrehozása",
@@ -4865,6 +4879,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "Ezek a modellek nem fogadhatnak forgalmat: {{models}}. Engedélyezze őket a Modellek oldalon, vagy válasszon másikat.",
-    "api_key_required": "Az Ollama Cloud API-kulcsot igényel. Hozzon létre egyet itt: ollama.com/settings/keys"
+    "api_key_required": "Az Ollama Cloud API-kulcsot igényel. Hozzon létre egyet itt: ollama.com/settings/keys",
+    "authorization_expired": "A GitHub-engedélyezés lejárt vagy visszavonták. Engedélyezze újra.",
+    "github_unreachable": "A GitHub nem érhető el. Próbálja újra."
   }
 }
