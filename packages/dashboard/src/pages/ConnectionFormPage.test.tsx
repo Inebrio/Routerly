@@ -10,6 +10,8 @@ vi.mock('../api', () => ({
   updateConnection: vi.fn(),
   getProviderDescriptors: vi.fn(),
   testOpenAIOAuth: vi.fn(),
+  startGithubCopilotDeviceFlow: vi.fn(),
+  pollGithubCopilotDeviceFlow: vi.fn(),
 }));
 
 const denied: string[] = [];
@@ -24,7 +26,10 @@ vi.mock('react-router-dom', async (importActual) => {
 });
 
 import { ConnectionFormPage } from './ConnectionFormPage';
-import { getConnections, createConnection, updateConnection, getProviderDescriptors } from '../api';
+import {
+  getConnections, createConnection, updateConnection, getProviderDescriptors,
+  startGithubCopilotDeviceFlow, pollGithubCopilotDeviceFlow,
+} from '../api';
 
 const mockGetConnections = vi.mocked(getConnections as () => Promise<unknown>);
 const mockCreateConnection = vi.mocked(createConnection as (...a: unknown[]) => Promise<unknown>);
@@ -570,5 +575,44 @@ describe('ConnectionFormPage — OAuth token with spaces (ROUT-935)', () => {
     await user.click(screen.getByRole('button', { name: /save/i }));
 
     await waitFor(() => expect(screen.getByText('The OAuth token contains spaces')).not.toBeNull());
+  });
+});
+
+describe('ConnectionFormPage — github-copilot (ROUT-655)', () => {
+  const copilot = makeDescriptor({ id: 'github-copilot', label: 'GitHub Copilot', supportLevel: 'oauth' });
+  const device = { deviceCode: 'dc', userCode: 'ABCD-1234', verificationUri: 'https://github.com/login/device', expiresIn: 900, interval: 0 };
+
+  async function open() {
+    mockGetDescriptors.mockResolvedValue([copilot]);
+    mockCreateConnection.mockResolvedValue({ ...makeConnection({ id: 'c-new' }) });
+    vi.mocked(startGithubCopilotDeviceFlow).mockResolvedValue(device);
+    renderNew();
+    await screen.findByRole('button', { name: /authorize with github/i });
+  }
+  const createButton = () => screen.getByRole('button', { name: /^create$/i }) as HTMLButtonElement;
+
+  it('keeps Create disabled until authorized, then sends only the authorization id', async () => {
+    vi.mocked(pollGithubCopilotDeviceFlow).mockResolvedValue({ status: 'authorized', authorizationId: 'auth-1' });
+    await open();
+    expect(createButton().disabled).toBe(true);
+    await userEvent.click(screen.getByRole('button', { name: /authorize with github/i }));
+    await screen.findByText(/Authorized\./);
+    await userEvent.click(createButton());
+    await waitFor(() => expect(mockCreateConnection).toHaveBeenCalledWith(expect.objectContaining({
+      providerId: 'github-copilot', credentials: { authorizationId: 'auth-1' },
+    })));
+  });
+
+  it.each([
+    ['denied', 'Authorization denied on GitHub.'],
+    ['expired', 'The code expired. Start the authorization again.'],
+    ['no_access', 'This account has no access to GitHub Copilot.'],
+  ] as const)('says why on %s and lets the user try again', async (status, message) => {
+    vi.mocked(pollGithubCopilotDeviceFlow).mockResolvedValue({ status });
+    await open();
+    await userEvent.click(screen.getByRole('button', { name: /authorize with github/i }));
+    expect((await screen.findByRole('alert')).textContent).toBe(message);
+    expect((screen.getByRole('button', { name: /authorize with github/i }) as HTMLButtonElement).disabled).toBe(false);
+    expect(createButton().disabled).toBe(true);
   });
 });

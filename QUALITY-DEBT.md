@@ -449,6 +449,12 @@ Seen by the ROUT-945 test on 28/11/2026 (/opt/routerly/evidence/ROUT-945/); not 
 - Playground — a turn answered through an orchestrator after a fallback shows the first candidate's error «unknown: All candidates unavailable or budget-exhausted». Good looks like: no error on a successful turn. Status: open.
 - Trace blocks in the light theme — hardcoded pale colors (injection rule name, captured-text label, entity and outcome pills) are hard to read on white. Where: `components/TraceEntryRenderer.tsx`. Evidence: `/opt/routerly/evidence/ROUT-945/dev/r3-detail-1440-it-light.png`. Good looks like: theme variables with readable contrast in both themes. Status: open.
 
+## Added by ROUT-655 (GitHub Copilot provider, 28/11/2026)
+- GitHub Copilot relies on an undocumented API: public client id and editor headers of the VS Code extension, `copilot_internal/v2/token`. Never verified against a real account (device flow, exchange, `/models`, chat, headers are tested on mocks only). Good looks like: a run with a real account, or a documented API. Status: open.
+- GitHub Copilot: models served only on `/responses`, the native `/v1/messages` of Claude models and GHE.com data residency are not supported. Status: open.
+- The subscription and web notices of `ConnectionCredentialsFields.tsx` use literal colours and inline styles instead of `notice-*` classes (`CopyCode` moved to theme tokens in ROUT-655). Status: open.
+- UAT catalog `docs/uat` is not in the repository: new cases cannot be added to it. Status: open.
+
 ## Added by ROUT-649 (Ollama Cloud, 28/11/2026)
 - Ollama Cloud with a real key — not verified: the positive chat and embedding call against ollama.com with a real key has not run (no key in the secrets). Carlo (28/11): integrate without it; the proof is the mock server (`provider-mocks`, `ollama-cloud` route) and the real 401 of an invalid key. Where: `tools/provider-mocks`, `packages/service/src/modules/provider/ollama.ts`. Status: open, run it with a real key before a UAT claim.
 - Local Ollama placeholder text — the credential field of a local `ollama` connection shows «not required for local models» in English in every language, and the adapter still sends the placeholder key `ollama` as Bearer. Where: `packages/dashboard/src/components/ConnectionCredentialsFields.tsx`. Status: open.
@@ -469,6 +475,9 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 ## Added by ROUT-917 (catalog, 29/11/2026)
 - Ollama Cloud prices are not refreshed by the daily run — the prices of the 25 `ollama-cloud` models exist only in the `next` file, `ollama.com/pricing` lists plans without per-token rates, and 18 older entries have no `cache` although most model pages publish one; where a page lists Peak and Off-Peak rates only Peak is recorded. Three models were priced by hand from their model pages (gemma4:31b, deepseek-v4-pro:0813, deepseek-v4.1-flash:1017); `nemotron-3-nano:30b` has no published price and stays without one (no price means not offered, ROUT-939). Good looks like: the daily run reads each price from its model page and records the date. Where: `/opt/routerly/ops/catalog-daily.py`, Routerly-Providers `providers/`. Status: open.
 - Future catalog profile reads an old GitHub ref — the `0.6.1` file profile comes from `origin/release/0.6.1`, far behind the integration branch, so its required fields differ from what ships. ROUT-917 only relaxes `input` and `output` to the integration branch's optional fields (`integration_profile()` in `catalogversions.py`). Good looks like: the whole future profile read from the integration branch. Where: `/opt/routerly/ops/catalogversions.py`. Status: open.
+
+## Added by ROUT-655 (29/11/2026)
+- Flaky dashboard test under load — `ModelFormPage — save edit > read-only without model:write: fieldset locked, save hidden, reason shown, Test still a…` failed once inside the full suite and passed alone (187/187). Where: `packages/dashboard/src/pages/ModelFormPage.test.tsx`. Status: open.
 
 ## Added by ROUT-626 (SSO test, 29/11/2026)
 - Read-only user on a sign-in system page: `GET /api/roles` answers 403 (console error) and the Role selects show the role id (`admin`, `operator`) instead of the name. `packages/dashboard/src/pages/AccessFormPage.tsx` (roles load).

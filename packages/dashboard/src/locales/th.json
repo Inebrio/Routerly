@@ -2516,6 +2516,19 @@
         "freeWindow": "หน้าต่างโควตาฟรี",
         "freeWindowHint": "หน้าต่างของการเชื่อมต่อนี้ที่มีโควตาฟรี ซึ่งนโยบาย \"$t(common.routingPolicies.labels.quota-first)\" อ่านค่า ว่าง = ไม่มีโควตาฟรี",
         "freeWindowNone": "ไม่มี"
+      },
+      "copilot": {
+        "termsNote": "การเชื่อมต่ออย่างไม่เป็นทางการ: API ของ Copilot ไม่มีเอกสารเผยแพร่ ตรวจสอบว่าแพ็กเกจและนโยบายองค์กรของคุณอนุญาตให้ใช้ผ่านเกตเวย์ ใบอนุญาต Copilot ใช้ได้หนึ่งคน",
+        "authorize": "อนุญาตด้วย GitHub",
+        "reauthorize": "อนุญาตอีกครั้งด้วย GitHub",
+        "openStep": "เปิด",
+        "waiting": "กำลังรอการอนุญาตของคุณบน GitHub…",
+        "authorized": "อนุญาตแล้ว บันทึกการเชื่อมต่อเพื่อเก็บโทเค็น",
+        "expired": "รหัสหมดอายุ เริ่มการอนุญาตใหม่",
+        "denied": "การอนุญาตถูกปฏิเสธบน GitHub",
+        "authorizeFirst": "อนุญาตด้วย GitHub ก่อนบันทึก",
+        "noAccess": "บัญชีนี้ไม่มีสิทธิ์เข้าถึง GitHub Copilot",
+        "unreachable": "ติดต่อ GitHub ไม่ได้ ลองอีกครั้ง"
       }
     },
     "tree": {
@@ -2799,7 +2812,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (สมัครสมาชิก Pro/Max)",
-        "openaiOauth": "OpenAI (สมัครสมาชิก ChatGPT Plus/Pro)"
+        "openaiOauth": "OpenAI (สมัครสมาชิก ChatGPT Plus/Pro)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "บันทึกการเปลี่ยนแปลง",
       "createClone": "สร้างโคลน",
@@ -4841,6 +4855,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "โมเดลเหล่านี้รับทราฟฟิกไม่ได้: {{models}} โปรดเปิดใช้ในหน้าโมเดลหรือเลือกโมเดลอื่น",
-    "api_key_required": "Ollama Cloud ต้องใช้คีย์ API สร้างคีย์ที่ ollama.com/settings/keys"
+    "api_key_required": "Ollama Cloud ต้องใช้คีย์ API สร้างคีย์ที่ ollama.com/settings/keys",
+    "authorization_expired": "การอนุญาต GitHub หมดอายุหรือถูกเพิกถอน โปรดอนุญาตอีกครั้ง",
+    "github_unreachable": "ไม่สามารถติดต่อ GitHub ได้ โปรดลองอีกครั้ง"
   }
 }

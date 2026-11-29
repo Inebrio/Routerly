@@ -205,3 +205,11 @@ describe('provider mock: Ollama Cloud (ROUT-649)', () => {
     await expect(new OllamaEmbeddingProvider(`${mocks.url}/v1`).embed(['a'], 'embeddinggemma')).rejects.toThrow('(401)');
   });
 });
+
+describe('provider mock: GitHub Copilot account models (ROUT-655)', () => {
+  it('lists the models only for an exchanged Copilot token', async () => {
+    const ok = await fetch(`${mocks.url}/models`, { headers: { authorization: 'Bearer mock-cop-secret-1' } });
+    expect(((await ok.json()) as { data: { id: string }[] }).data.map((m) => m.id)).toContain('gpt-4.1');
+    expect((await fetch(`${mocks.url}/models`, { headers: { authorization: 'Bearer nope' } })).status).toBe(401);
+  });
+});

@@ -2516,6 +2516,19 @@
         "freeWindow": "Okno darmowego limitu",
         "freeWindowHint": "Okno tego połączenia z darmowym limitem, odczytywane przez politykę „$t(common.routingPolicies.labels.quota-first)”. Puste = brak darmowego limitu.",
         "freeWindowNone": "Brak"
+      },
+      "copilot": {
+        "termsNote": "Nieoficjalna integracja: API usługi Copilot nie jest publicznie udokumentowane. Sprawdź, czy twój plan i zasady organizacji pozwalają na użycie przez bramę. Licencja Copilot jest dla jednej osoby.",
+        "authorize": "Autoryzuj przez GitHub",
+        "reauthorize": "Autoryzuj ponownie przez GitHub",
+        "openStep": "Otwórz",
+        "waiting": "Oczekiwanie na autoryzację w GitHub…",
+        "authorized": "Autoryzowano. Zapisz połączenie, aby zachować token.",
+        "expired": "Kod wygasł. Rozpocznij autoryzację ponownie.",
+        "denied": "Autoryzacja odrzucona w GitHub.",
+        "authorizeFirst": "Przed zapisaniem autoryzuj przez GitHub.",
+        "noAccess": "To konto nie ma dostępu do GitHub Copilot.",
+        "unreachable": "Nie można połączyć się z GitHub. Spróbuj ponownie."
       }
     },
     "tree": {
@@ -2799,7 +2812,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max subskrypcja)",
-        "openaiOauth": "OpenAI (ChatGPT Plus/Pro subskrypcja)"
+        "openaiOauth": "OpenAI (ChatGPT Plus/Pro subskrypcja)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "Zapisz zmiany",
       "createClone": "Utwórz klon",
@@ -4841,6 +4855,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "Te modele nie mogą otrzymywać ruchu: {{models}}. Włącz je na stronie Modele lub wybierz inne.",
-    "api_key_required": "Ollama Cloud wymaga klucza API. Utwórz go na ollama.com/settings/keys"
+    "api_key_required": "Ollama Cloud wymaga klucza API. Utwórz go na ollama.com/settings/keys",
+    "authorization_expired": "Autoryzacja GitHub wygasła lub została cofnięta. Autoryzuj ponownie.",
+    "github_unreachable": "Nie można połączyć się z GitHub. Spróbuj ponownie."
   }
 }

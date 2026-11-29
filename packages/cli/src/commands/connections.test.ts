@@ -668,3 +668,45 @@ describe('connections quota', () => {
     expect(String(log.mock.calls[0]![0])).toContain('No quota window known');
   });
 });
+
+// ── github-copilot device authorization (ROUT-655) ───────────────────────────
+
+describe('connections authorize', () => {
+  const device = { deviceCode: 'dc', userCode: 'ABCD-1234', verificationUri: 'https://github.com/login/device', expiresIn: 900, interval: 0 };
+  beforeEach(() => {
+    mockApi.mockReset();
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  it('runs the device flow and creates the connection with the authorization id', async () => {
+    mockApi
+      .mockResolvedValueOnce(device)
+      .mockResolvedValueOnce({ status: 'pending' })
+      .mockResolvedValueOnce({ status: 'authorized', authorizationId: 'auth-1' })
+      .mockResolvedValueOnce({ id: 'c9', label: 'Copilot' });
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'authorize', '--label', 'Copilot']);
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/connections', expect.objectContaining({
+      providerId: 'github-copilot', label: 'Copilot', credentials: { authorizationId: 'auth-1' },
+    }));
+    expect(vi.mocked(console.log).mock.calls.join('\n')).toContain('ABCD-1234');
+  });
+
+  it('re-authorizes a connection given by label', async () => {
+    mockApi
+      .mockResolvedValueOnce([{ id: 'c9', label: 'copilot' }])
+      .mockResolvedValueOnce(device)
+      .mockResolvedValueOnce({ status: 'authorized', authorizationId: 'auth-2' })
+      .mockResolvedValueOnce({});
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'authorize', '--connection', 'copilot']);
+    expect(mockApi).toHaveBeenLastCalledWith('PATCH', '/api/connections/c9', { credentials: { authorizationId: 'auth-2' } });
+  });
+
+  it.each([['denied', /denied/], ['expired', /expired/], ['no_access', /no access/]])('exits 1 on %s', async (status, message) => {
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+    mockApi.mockResolvedValueOnce(device).mockResolvedValueOnce({ status });
+    await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'authorize'])).rejects.toThrow('exit');
+    expect(console.error).toHaveBeenCalledWith(expect.stringMatching(message));
+    exit.mockRestore();
+  });
+});

@@ -2516,6 +2516,19 @@
         "freeWindow": "پنجره سهمیه رایگان",
         "freeWindowHint": "پنجره این اتصال که سهمیه رایگان را دارد و سیاست «$t(common.routingPolicies.labels.quota-first)» آن را می‌خواند. خالی = بدون سهمیه رایگان.",
         "freeWindowNone": "هیچ"
+      },
+      "copilot": {
+        "termsNote": "یکپارچه‌سازی غیررسمی: API کوپایلت مستندسازی عمومی ندارد. بررسی کنید که طرح شما و سیاست سازمانتان استفاده از طریق درگاه را مجاز بداند. هر مجوز Copilot برای یک نفر است.",
+        "authorize": "مجوزدهی با GitHub",
+        "reauthorize": "مجوزدهی دوباره با GitHub",
+        "openStep": "باز کنید",
+        "waiting": "در انتظار تأیید شما در GitHub…",
+        "authorized": "مجوز داده شد. برای ذخیرهٔ توکن، اتصال را ذخیره کنید.",
+        "expired": "کد منقضی شده است. مجوزدهی را دوباره آغاز کنید.",
+        "denied": "مجوز در GitHub رد شد.",
+        "authorizeFirst": "پیش از ذخیره، با GitHub مجوز بدهید.",
+        "noAccess": "این حساب به GitHub Copilot دسترسی ندارد.",
+        "unreachable": "دسترسی به GitHub ممکن نشد. دوباره تلاش کنید."
       }
     },
     "tree": {
@@ -2799,7 +2812,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (اشتراک Pro/Max)",
-        "openaiOauth": "OpenAI (اشتراک ChatGPT Plus/Pro)"
+        "openaiOauth": "OpenAI (اشتراک ChatGPT Plus/Pro)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "ذخیره تغییرات",
       "createClone": "ایجاد کلون",
@@ -4841,6 +4855,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "این مدل‌ها نمی‌توانند ترافیک دریافت کنند: {{models}}. آن‌ها را در بخش مدل‌ها فعال کنید یا مدل دیگری انتخاب کنید.",
-    "api_key_required": "Ollama Cloud به کلید API نیاز دارد. یکی را در ollama.com/settings/keys بسازید"
+    "api_key_required": "Ollama Cloud به کلید API نیاز دارد. یکی را در ollama.com/settings/keys بسازید",
+    "authorization_expired": "مجوز GitHub منقضی یا لغو شده است. دوباره مجوز دهید.",
+    "github_unreachable": "دسترسی به GitHub ممکن نشد. دوباره تلاش کنید."
   }
 }

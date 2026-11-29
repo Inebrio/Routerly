@@ -182,7 +182,7 @@ async function processResponse<T>(res: Response, _path: string): Promise<T> {
     if (res.status === 403 && code === 'mfa_required') window.dispatchEvent(new CustomEvent('lr-mfa-required'));
     const fields = Array.isArray(body.fields) ? body.fields : undefined;
     const message = code === 'model_not_selectable' && fields ? notSelectableText(fields)
-      : code === 'api_key_required' ? i18n.t('apiErrors.api_key_required')
+      : code === 'api_key_required' || code === 'authorization_expired' || code === 'github_unreachable' ? i18n.t(`apiErrors.${code}`)
       : body.message ?? nested ?? code ?? `HTTP ${res.status}`;
     throw httpError(message, res.status, code, fields);
   }
@@ -1336,6 +1336,12 @@ export const updateConnection = (id: string, data: Partial<{
 }>) => request<Connection & { sync?: CatalogSyncSummary }>(`/connections/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(data) });
 export const syncConnection = (id: string) =>
   request<CatalogSyncSummary>(`/connections/${encodeURIComponent(id)}/sync`, { method: 'POST' });
+export const startGithubCopilotDeviceFlow = () =>
+  request<{ deviceCode: string; userCode: string; verificationUri: string; expiresIn: number; interval: number }>(
+    '/connections/github-copilot/device-code', { method: 'POST' });
+export const pollGithubCopilotDeviceFlow = (deviceCode: string) =>
+  request<{ status: 'pending' | 'slow_down' | 'expired' | 'denied' | 'no_access' } | { status: 'authorized'; authorizationId: string }>(
+    '/connections/github-copilot/device-poll', { method: 'POST', body: JSON.stringify({ deviceCode }) });
 export const deleteConnection = (id: string) => request<void>(`/connections/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
 // ── Personal MCP tools and access tokens of the signed-in user ───────────────

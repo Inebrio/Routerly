@@ -13,6 +13,8 @@ export const API_ERROR_CODES = [
   'optimizer_runtime_unavailable',
   'timeline_entry_not_found',
   'connection_without_catalog',
+  'authorization_expired',
+  'github_unreachable',
   'spend_group_not_found',
   'spend_group_name_taken',
   'spend_group_cycle',

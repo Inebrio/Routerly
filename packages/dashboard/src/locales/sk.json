@@ -2516,6 +2516,19 @@
         "freeWindow": "Okno bezplatnej kvóty",
         "freeWindowHint": "Okno tohto pripojenia s bezplatnou kvótou, ktoré číta politika „$t(common.routingPolicies.labels.quota-first)“. Prázdne = žiadna bezplatná kvóta.",
         "freeWindowNone": "Žiadne"
+      },
+      "copilot": {
+        "termsNote": "Neoficiálna integrácia: API služby Copilot nie je verejne zdokumentované. Overte, že váš plán a pravidlá organizácie dovoľujú použitie cez bránu. Licencia Copilot patrí jednej osobe.",
+        "authorize": "Autorizovať cez GitHub",
+        "reauthorize": "Znova autorizovať cez GitHub",
+        "openStep": "Otvorte",
+        "waiting": "Čaká sa na vašu autorizáciu na GitHube…",
+        "authorized": "Autorizované. Uložením pripojenia uložíte token.",
+        "expired": "Platnosť kódu vypršala. Spustite autorizáciu znova.",
+        "denied": "Autorizácia bola na GitHube zamietnutá.",
+        "authorizeFirst": "Pred uložením sa autorizujte cez GitHub.",
+        "noAccess": "Tento účet nemá prístup ku GitHub Copilot.",
+        "unreachable": "GitHub nie je dostupný. Skúste to znova."
       }
     },
     "tree": {
@@ -2799,7 +2812,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max predplatné)",
-        "openaiOauth": "OpenAI (ChatGPT Plus/Pro predplatné)"
+        "openaiOauth": "OpenAI (ChatGPT Plus/Pro predplatné)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "Uložiť zmeny",
       "createClone": "Vytvoriť klon",
@@ -4841,6 +4855,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "Tieto modely nemôžu prijímať prevádzku: {{models}}. Povoľte ich v časti Modely alebo vyberte iné.",
-    "api_key_required": "Ollama Cloud vyžaduje API kľúč. Vytvorte si ho na ollama.com/settings/keys"
+    "api_key_required": "Ollama Cloud vyžaduje API kľúč. Vytvorte si ho na ollama.com/settings/keys",
+    "authorization_expired": "Autorizácia GitHub vypršala alebo bola zrušená. Autorizujte znova.",
+    "github_unreachable": "GitHub je nedostupný. Skúste to znova."
   }
 }

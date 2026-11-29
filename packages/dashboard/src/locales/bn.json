@@ -2516,6 +2516,19 @@
         "freeWindow": "বিনামূল্যের কোটার উইন্ডো",
         "freeWindowHint": "এই সংযোগের যে উইন্ডোতে বিনামূল্যের কোটা আছে, \"$t(common.routingPolicies.labels.quota-first)\" তা পড়ে। খালি = বিনামূল্যের কোটা নেই।",
         "freeWindowNone": "কিছু নয়"
+      },
+      "copilot": {
+        "termsNote": "অনানুষ্ঠানিক ইন্টিগ্রেশন: Copilot API প্রকাশ্যে নথিভুক্ত নয়। আপনার প্ল্যান ও প্রতিষ্ঠানের নীতি গেটওয়ের মাধ্যমে ব্যবহার অনুমোদন করে কিনা যাচাই করুন। একটি Copilot লাইসেন্স একজনের জন্য।",
+        "authorize": "GitHub দিয়ে অনুমোদন করুন",
+        "reauthorize": "GitHub দিয়ে পুনরায় অনুমোদন করুন",
+        "openStep": "খুলুন",
+        "waiting": "GitHub-এ আপনার অনুমোদনের অপেক্ষা করা হচ্ছে…",
+        "authorized": "অনুমোদিত। টোকেন সংরক্ষণ করতে সংযোগটি সেভ করুন।",
+        "expired": "কোডের মেয়াদ শেষ হয়েছে। আবার অনুমোদন শুরু করুন।",
+        "denied": "GitHub-এ অনুমোদন প্রত্যাখ্যাত হয়েছে।",
+        "authorizeFirst": "সেভ করার আগে GitHub দিয়ে অনুমোদন করুন।",
+        "noAccess": "এই অ্যাকাউন্টের GitHub Copilot ব্যবহারের অনুমতি নেই।",
+        "unreachable": "GitHub-এ পৌঁছানো যায়নি। আবার চেষ্টা করুন।"
       }
     },
     "tree": {
@@ -2799,7 +2812,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max সাবস্ক্রিপশন)",
-        "openaiOauth": "OpenAI (ChatGPT Plus/Pro সাবস্ক্রিপশন)"
+        "openaiOauth": "OpenAI (ChatGPT Plus/Pro সাবস্ক্রিপশন)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "পরিবর্তন সংরক্ষণ করুন",
       "createClone": "ক্লোন তৈরি করুন",
@@ -4841,6 +4855,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "এই মডেলগুলি ট্রাফিক পেতে পারে না: {{models}}। মডেল পৃষ্ঠায় এগুলি সক্রিয় করুন অথবা অন্যগুলি বেছে নিন।",
-    "api_key_required": "Ollama Cloud-এর একটি API কী দরকার। ollama.com/settings/keys-এ একটি তৈরি করুন"
+    "api_key_required": "Ollama Cloud-এর একটি API কী দরকার। ollama.com/settings/keys-এ একটি তৈরি করুন",
+    "authorization_expired": "GitHub অনুমোদনের মেয়াদ শেষ বা বাতিল হয়েছে। আবার অনুমোদন দিন।",
+    "github_unreachable": "GitHub-এ পৌঁছানো যায়নি। আবার চেষ্টা করুন।"
   }
 }

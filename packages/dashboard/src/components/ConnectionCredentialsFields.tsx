@@ -68,22 +68,22 @@ export function CopyCode({ text }: { text: string }) {
       alignItems: 'center',
       justifyContent: 'space-between',
       gap: '0.5rem',
-      background: 'rgba(0,0,0,0.35)',
-      border: '1px solid rgba(255,255,255,0.12)',
+      background: 'var(--bg-elevated)',
+      border: '1px solid var(--border)',
       borderRadius: '6px',
       padding: '0.3rem 0.5rem 0.3rem 0.75rem',
       width: '100%',
     }}>
-      <code style={{ fontSize: '0.88rem', letterSpacing: '0.01em', color: '#e2e8f0' }}>{text}</code>
+      <code style={{ fontSize: '0.88rem', letterSpacing: '0.01em', color: 'var(--text-primary)' }}>{text}</code>
       <button
         type="button"
         onClick={handleCopy}
         title={copied ? t('common.connectionFields.copyCode.copiedTooltip') : t('common.connectionFields.copyCode.copyTooltip')}
         style={{
-          background: copied ? 'rgba(34,197,94,0.15)' : 'rgba(255,255,255,0.08)',
-          border: '1px solid ' + (copied ? 'rgba(34,197,94,0.4)' : 'rgba(255,255,255,0.18)'),
+          background: 'var(--bg-surface)',
+          border: '1px solid var(--border)',
           borderRadius: '4px',
-          color: copied ? '#4ade80' : '#cbd5e1',
+          color: copied ? 'var(--success)' : 'var(--text-secondary)',
           cursor: 'pointer',
           display: 'flex',
           alignItems: 'center',
@@ -181,6 +181,8 @@ interface Props {
   oauthTest?: OAuthTestProp | undefined;
   /** Server error of the token field (fields[] of the response), shown under it. */
   tokenError?: string | undefined;
+  /** Replaces the typed API key / token field (providers that authorize another way). */
+  credential?: React.ReactNode;
   showEndpoint?: boolean | undefined;
   /** Whether the endpoint field is mandatory. Models always resolve an endpoint; connections may
    *  fall back to the provider default, so the connection form passes false. */
@@ -241,73 +243,75 @@ export function ConnectionCredentialsFields(props: Props) {
         </div>
       )}
 
-      <div className="form-group">
-        <label className="form-label">
-          {isWebProvider(provider)
-            ? webProviderTokenLabel(t, provider)
-            : isSubscriptionProvider(provider)
-            ? subscriptionTokenLabel(t, provider)
-            : t('common.connectionFields.apiKeyTokenLabel')}
-        </label>
-        {provider === 'openai-oauth' && oauthTest ? (
-          <>
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-              <input className="form-input" type="text"
-                name="apiKey" autoComplete="off"
+      {props.credential ?? (
+        <div className="form-group">
+          <label className="form-label">
+            {isWebProvider(provider)
+              ? webProviderTokenLabel(t, provider)
+              : isSubscriptionProvider(provider)
+              ? subscriptionTokenLabel(t, provider)
+              : t('common.connectionFields.apiKeyTokenLabel')}
+          </label>
+          {provider === 'openai-oauth' && oauthTest ? (
+            <>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <input className="form-input" type="text"
+                  name="apiKey" autoComplete="off"
+                  value={values.apiKey} onChange={e => onChange({ apiKey: e.target.value })}
+                  placeholder={
+                    editing ? 'Leave blank to keep existing path'
+                    : '~/.codex/auth.json (default)'
+                  }
+                  style={{ flex: 1 }} />
+                <button type="button"
+                  onClick={oauthTest.onTest}
+                  disabled={oauthTest.status === 'testing'}
+                  style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0, padding: '0 14px', height: 38, background: 'rgba(255,255,255,0.06)', border: '1px solid var(--border)', borderRadius: 8, cursor: 'pointer', color: 'var(--text-muted)', fontSize: '0.85rem', fontWeight: 500, whiteSpace: 'nowrap' }}>
+                  {oauthTest.status === 'testing' ? <span className="spinner" style={{ width: 14, height: 14 }} /> : <FlaskConical size={14} />}
+                  Test
+                </button>
+              </div>
+              {oauthTest.status === 'ok' && (
+                <div style={{ marginTop: 6, fontSize: '0.78rem', color: '#4ade80' }}>
+                  {oauthTest.msg}
+                </div>
+              )}
+              {oauthTest.status === 'error' && (
+                <div style={{ marginTop: 6, fontSize: '0.78rem', color: '#f87171' }}>
+                  {oauthTest.msg}
+                </div>
+              )}
+            </>
+          ) : (
+            <div style={{ position: 'relative' }}>
+              <input className="form-input" type={showToken ? 'text' : 'password'}
+                name="apiKey" autoComplete="new-password"
+                aria-invalid={tokenMessage ? true : undefined} aria-describedby={tokenMessage ? 'err-token' : undefined}
                 value={values.apiKey} onChange={e => onChange({ apiKey: e.target.value })}
                 placeholder={
-                  editing ? 'Leave blank to keep existing path'
-                  : '~/.codex/auth.json (default)'
+                  editing ? 'Leave blank to keep existing key'
+                  : isWebProvider(provider) ? webProviderTokenPlaceholder(t, provider)
+                  : isSubscriptionProvider(provider) ? subscriptionTokenPlaceholder(t, provider)
+                  : provider === 'ollama' ? 'not required for local models'
+                  : provider === 'ollama-cloud' ? t('common.connectionFields.ollamaCloud.keyPlaceholder')
+                  : 'sk-…'
                 }
-                style={{ flex: 1 }} />
-              <button type="button"
-                onClick={oauthTest.onTest}
-                disabled={oauthTest.status === 'testing'}
-                style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0, padding: '0 14px', height: 38, background: 'rgba(255,255,255,0.06)', border: '1px solid var(--border)', borderRadius: 8, cursor: 'pointer', color: 'var(--text-muted)', fontSize: '0.85rem', fontWeight: 500, whiteSpace: 'nowrap' }}>
-                {oauthTest.status === 'testing' ? <span className="spinner" style={{ width: 14, height: 14 }} /> : <FlaskConical size={14} />}
-                Test
+                required={!editing && (isWebProvider(provider) || provider === 'anthropic-oauth' || provider === 'ollama-cloud')}
+                style={{ paddingRight: 40 }} />
+              <button type="button" onClick={() => setShowToken(v => !v)}
+                style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 0, display: 'flex', alignItems: 'center' }}>
+                {showToken ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
+              {tokenMessage && <div id="err-token" className="form-error" style={{ marginTop: 4 }}>{tokenMessage}</div>}
             </div>
-            {oauthTest.status === 'ok' && (
-              <div style={{ marginTop: 6, fontSize: '0.78rem', color: '#4ade80' }}>
-                {oauthTest.msg}
-              </div>
-            )}
-            {oauthTest.status === 'error' && (
-              <div style={{ marginTop: 6, fontSize: '0.78rem', color: '#f87171' }}>
-                {oauthTest.msg}
-              </div>
-            )}
-          </>
-        ) : (
-          <div style={{ position: 'relative' }}>
-            <input className="form-input" type={showToken ? 'text' : 'password'}
-              name="apiKey" autoComplete="new-password"
-              aria-invalid={tokenMessage ? true : undefined} aria-describedby={tokenMessage ? 'err-token' : undefined}
-              value={values.apiKey} onChange={e => onChange({ apiKey: e.target.value })}
-              placeholder={
-                editing ? 'Leave blank to keep existing key'
-                : isWebProvider(provider) ? webProviderTokenPlaceholder(t, provider)
-                : isSubscriptionProvider(provider) ? subscriptionTokenPlaceholder(t, provider)
-                : provider === 'ollama' ? 'not required for local models'
-                : provider === 'ollama-cloud' ? t('common.connectionFields.ollamaCloud.keyPlaceholder')
-                : 'sk-…'
-              }
-              required={!editing && (isWebProvider(provider) || provider === 'anthropic-oauth' || provider === 'ollama-cloud')}
-              style={{ paddingRight: 40 }} />
-            <button type="button" onClick={() => setShowToken(v => !v)}
-              style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 0, display: 'flex', alignItems: 'center' }}>
-              {showToken ? <EyeOff size={16} /> : <Eye size={16} />}
-            </button>
-            {tokenMessage && <div id="err-token" className="form-error" style={{ marginTop: 4 }}>{tokenMessage}</div>}
-          </div>
-        )}
-        {provider === 'ollama-cloud' && (
-          <div style={{ marginTop: 6, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-            <Trans i18nKey="common.connectionFields.ollamaCloud.keyInstructions" components={{ site: <a href="https://ollama.com/settings/keys" target="_blank" rel="noreferrer" /> }} />
-          </div>
-        )}
-      </div>
+          )}
+          {provider === 'ollama-cloud' && (
+            <div style={{ marginTop: 6, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+              <Trans i18nKey="common.connectionFields.ollamaCloud.keyInstructions" components={{ site: <a href="https://ollama.com/settings/keys" target="_blank" rel="noreferrer" /> }} />
+            </div>
+          )}
+        </div>
+      )}
 
       {isWebProvider(provider) && (
         <div className="form-group">

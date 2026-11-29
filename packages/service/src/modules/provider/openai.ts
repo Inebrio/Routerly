@@ -139,6 +139,11 @@ export class OpenAIAdapter implements ProviderAdapter {
     }
   }
 
+  /** Extra per-request options of the Anthropic-shaped call (none for plain OpenAI). */
+  protected messagesOptions(_request: MessagesRequest): { headers: Record<string, string> } | undefined {
+    return undefined;
+  }
+
   async messages(request: MessagesRequest, model: ModelConfig): Promise<MessagesResponse> {
     const client = this.getClient(model);
     const upstreamModel = this.getUpstreamModelId(model);
@@ -157,7 +162,7 @@ export class OpenAIAdapter implements ProviderAdapter {
       model: upstreamModel,
       stream: false,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
-    } as any);
+    } as any, this.messagesOptions(request));
     return openAIToAnthropicResponse(response, upstreamModel);
   }
 }

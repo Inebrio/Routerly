@@ -146,11 +146,12 @@ const MISSING_INDEX_STATUS: ReadonlySet<number> = new Set([404, 403, 410]);
 /**
  * The one definition of "proposed by the catalog" (sync, catalog routes, import, count): not deprecated, with
  * an official input and output price (0 is a price: subscriptions, free models), and a kind a router can serve.
- * Only omniroute's `auto/*` aliases are virtual gateway models: no price is published for them, they stay.
+ * Two exceptions stay without a published price: omniroute's `auto/*` aliases (virtual gateway models) and
+ * github-copilot, whose models are those of the account's subscription (cost not tracked, ROUT-655).
  */
 export const isProposable = (providerId: string, m: { id: string; deprecated?: boolean; input?: number; output?: number; capabilities?: ModelCapabilities }): boolean => {
   if (m.deprecated) return false;
-  const priced = providerId === 'omniroute' || (m.input !== undefined && m.output !== undefined);
+  const priced = providerId === 'omniroute' || providerId === 'github-copilot' || (m.input !== undefined && m.output !== undefined);
   return priced && isUsableKind(modelKind({ id: m.id, capabilities: m.capabilities }));
 };
 

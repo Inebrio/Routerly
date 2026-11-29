@@ -2516,6 +2516,19 @@
         "freeWindow": "Прозорец на безплатната квота",
         "freeWindowHint": "Прозорец на тази връзка с безплатната квота, четен от политиката „$t(common.routingPolicies.labels.quota-first)“. Празно = няма безплатна квота.",
         "freeWindowNone": "Няма"
+      },
+      "copilot": {
+        "termsNote": "Неофициална интеграция: API на Copilot не е публично документиран. Проверете дали планът ви и политиката на организацията позволяват използване през шлюз. Един лиценз за Copilot е за един човек.",
+        "authorize": "Упълномощаване с GitHub",
+        "reauthorize": "Повторно упълномощаване с GitHub",
+        "openStep": "Отворете",
+        "waiting": "Изчаква се да упълномощите в GitHub…",
+        "authorized": "Упълномощено. Запазете връзката, за да се съхрани токенът.",
+        "expired": "Кодът изтече. Започнете упълномощаването отново.",
+        "denied": "Упълномощаването е отказано в GitHub.",
+        "authorizeFirst": "Упълномощете с GitHub, преди да запазите.",
+        "noAccess": "Този акаунт няма достъп до GitHub Copilot.",
+        "unreachable": "GitHub не е достъпен. Опитайте отново."
       }
     },
     "tree": {
@@ -2799,7 +2812,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max абонамент)",
-        "openaiOauth": "OpenAI (ChatGPT Plus/Pro абонамент)"
+        "openaiOauth": "OpenAI (ChatGPT Plus/Pro абонамент)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "Запазване на промените",
       "createClone": "Създаване на клон",
@@ -4840,6 +4854,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "Тези модели не могат да получават трафик: {{models}}. Активирайте ги в „Модели“ или изберете други.",
-    "api_key_required": "Ollama Cloud изисква API ключ. Създайте един на ollama.com/settings/keys"
+    "api_key_required": "Ollama Cloud изисква API ключ. Създайте един на ollama.com/settings/keys",
+    "authorization_expired": "Упълномощаването в GitHub е изтекло или е отменено. Упълномощете отново.",
+    "github_unreachable": "GitHub е недостъпен. Опитайте отново."
   }
 }

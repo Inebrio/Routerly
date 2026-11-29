@@ -2516,6 +2516,19 @@
         "freeWindow": "मोफत कोट्याची विंडो",
         "freeWindowHint": "या कनेक्शनची ती विंडो ज्यात मोफत कोटा आहे, \"$t(common.routingPolicies.labels.quota-first)\" धोरण ती वाचते. रिकामे = मोफत कोटा नाही.",
         "freeWindowNone": "काहीही नाही"
+      },
+      "copilot": {
+        "termsNote": "अनधिकृत एकत्रीकरण: Copilot API सार्वजनिकरीत्या दस्तऐवजीकृत नाही. तुमचा प्लॅन आणि संस्थेचे धोरण गेटवेद्वारे वापराला परवानगी देतात का ते तपासा. एक Copilot परवाना एका व्यक्तीसाठी आहे.",
+        "authorize": "GitHub ने अधिकृत करा",
+        "reauthorize": "GitHub ने पुन्हा अधिकृत करा",
+        "openStep": "उघडा",
+        "waiting": "GitHub वर तुमच्या अधिकृततेची वाट पाहत आहे…",
+        "authorized": "अधिकृत झाले. टोकन जतन करण्यासाठी कनेक्शन जतन करा.",
+        "expired": "कोडची मुदत संपली. अधिकृतता पुन्हा सुरू करा.",
+        "denied": "GitHub वर अधिकृतता नाकारली.",
+        "authorizeFirst": "जतन करण्यापूर्वी GitHub ने अधिकृत करा.",
+        "noAccess": "या खात्याला GitHub Copilot चा प्रवेश नाही.",
+        "unreachable": "GitHub पर्यंत पोहोचता आले नाही. पुन्हा प्रयत्न करा."
       }
     },
     "tree": {
@@ -2799,7 +2812,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max सदस्यता)",
-        "openaiOauth": "OpenAI (ChatGPT Plus/Pro सदस्यता)"
+        "openaiOauth": "OpenAI (ChatGPT Plus/Pro सदस्यता)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "बदल सेव करा",
       "createClone": "क्लोन तयार करा",
@@ -4841,6 +4855,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "ही मॉडेल्स रहदारी स्वीकारू शकत नाहीत: {{models}}. त्यांना मॉडेल्समध्ये सक्षम करा किंवा दुसरी निवडा.",
-    "api_key_required": "Ollama Cloud ला API की हवी आहे. ollama.com/settings/keys वर एक तयार करा"
+    "api_key_required": "Ollama Cloud ला API की हवी आहे. ollama.com/settings/keys वर एक तयार करा",
+    "authorization_expired": "GitHub अधिकृतता कालबाह्य झाली आहे किंवा रद्द केली आहे. पुन्हा अधिकृत करा.",
+    "github_unreachable": "GitHub शी संपर्क होऊ शकला नाही. पुन्हा प्रयत्न करा."
   }
 }

@@ -2516,6 +2516,19 @@
         "freeWindow": "मुफ़्त कोटा विंडो",
         "freeWindowHint": "इस कनेक्शन की वह विंडो जिसमें मुफ़्त कोटा है, जिसे \"$t(common.routingPolicies.labels.quota-first)\" नीति पढ़ती है। खाली = कोई मुफ़्त कोटा नहीं।",
         "freeWindowNone": "कोई नहीं"
+      },
+      "copilot": {
+        "termsNote": "अनौपचारिक एकीकरण: Copilot API सार्वजनिक रूप से प्रलेखित नहीं है। जाँचें कि आपका प्लान और संगठन की नीति गेटवे के माध्यम से उपयोग की अनुमति देते हैं। एक Copilot लाइसेंस एक व्यक्ति के लिए है।",
+        "authorize": "GitHub से अधिकृत करें",
+        "reauthorize": "GitHub से फिर अधिकृत करें",
+        "openStep": "खोलें",
+        "waiting": "GitHub पर आपकी अनुमति की प्रतीक्षा है…",
+        "authorized": "अधिकृत। टोकन सहेजने के लिए कनेक्शन सहेजें।",
+        "expired": "कोड की अवधि समाप्त हो गई। अधिकरण फिर शुरू करें।",
+        "denied": "GitHub पर अधिकरण अस्वीकार किया गया।",
+        "authorizeFirst": "सहेजने से पहले GitHub से अधिकृत करें।",
+        "noAccess": "इस खाते को GitHub Copilot की पहुँच नहीं है।",
+        "unreachable": "GitHub तक नहीं पहुँचा जा सका। फिर से प्रयास करें।"
       }
     },
     "tree": {
@@ -2799,7 +2812,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max सदस्यता)",
-        "openaiOauth": "OpenAI (ChatGPT Plus/Pro सदस्यता)"
+        "openaiOauth": "OpenAI (ChatGPT Plus/Pro सदस्यता)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "परिवर्तन सहेजें",
       "createClone": "क्लोन बनाएं",
@@ -4841,6 +4855,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "ये मॉडल ट्रैफ़िक प्राप्त नहीं कर सकते: {{models}}। इन्हें मॉडल पेज में सक्षम करें या दूसरे चुनें।",
-    "api_key_required": "Ollama Cloud को API कुंजी चाहिए। ollama.com/settings/keys पर एक बनाएँ"
+    "api_key_required": "Ollama Cloud को API कुंजी चाहिए। ollama.com/settings/keys पर एक बनाएँ",
+    "authorization_expired": "GitHub प्राधिकरण की अवधि समाप्त हो गई है या उसे रद्द कर दिया गया है। फिर से अधिकृत करें।",
+    "github_unreachable": "GitHub से संपर्क नहीं हो सका। फिर से प्रयास करें।"
   }
 }

@@ -2516,6 +2516,19 @@
         "freeWindow": "મફત ક્વોટા વિન્ડો",
         "freeWindowHint": "આ કનેક્શનની જે વિન્ડોમાં મફત ક્વોટા છે, જેને \"$t(common.routingPolicies.labels.quota-first)\" નીતિ વાંચે છે. ખાલી = મફત ક્વોટા નથી.",
         "freeWindowNone": "કોઈ નહીં"
+      },
+      "copilot": {
+        "termsNote": "બિનસત્તાવાર ઇન્ટિગ્રેશન: Copilot API જાહેર રીતે દસ્તાવેજિત નથી. તમારો પ્લાન અને સંસ્થાની નીતિ ગેટવે દ્વારા ઉપયોગની છૂટ આપે છે કે નહીં તે તપાસો. એક Copilot લાઇસન્સ એક વ્યક્તિ માટે છે.",
+        "authorize": "GitHub વડે અધિકૃત કરો",
+        "reauthorize": "GitHub વડે ફરી અધિકૃત કરો",
+        "openStep": "ખોલો",
+        "waiting": "GitHub પર તમારી અધિકૃતિની રાહ જોવાય છે…",
+        "authorized": "અધિકૃત થયું. ટોકન સાચવવા કનેક્શન સેવ કરો.",
+        "expired": "કોડની મુદત પૂરી થઈ. અધિકૃતિ ફરી શરૂ કરો.",
+        "denied": "GitHub પર અધિકૃતિ નકારાઈ.",
+        "authorizeFirst": "સેવ કરતાં પહેલાં GitHub વડે અધિકૃત કરો.",
+        "noAccess": "આ એકાઉન્ટ પાસે GitHub Copilot ની ઍક્સેસ નથી.",
+        "unreachable": "GitHub સુધી પહોંચી શકાયું નહીં. ફરી પ્રયાસ કરો."
       }
     },
     "tree": {
@@ -2799,7 +2812,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max સંધારણ)",
-        "openaiOauth": "OpenAI (ChatGPT Plus/Pro સંધારણ)"
+        "openaiOauth": "OpenAI (ChatGPT Plus/Pro સંધારણ)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "પરિવર્તનો સાચવો",
       "createClone": "ક્લોન બનાવો",
@@ -4841,6 +4855,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "આ મોડેલો ટ્રાફિક મેળવી શકતા નથી: {{models}}. તેમને મોડેલ્સમાં સક્ષમ કરો અથવા બીજા પસંદ કરો.",
-    "api_key_required": "Ollama Cloud ને API કીની જરૂર છે. ollama.com/settings/keys પર એક બનાવો"
+    "api_key_required": "Ollama Cloud ને API કીની જરૂર છે. ollama.com/settings/keys પર એક બનાવો",
+    "authorization_expired": "GitHub અધિકૃતતા સમાપ્ત થઈ છે અથવા રદ થઈ છે. ફરી અધિકૃત કરો.",
+    "github_unreachable": "GitHub સુધી પહોંચી શકાયું નહીં. ફરી પ્રયાસ કરો."
   }
 }
