@@ -498,6 +498,7 @@
         "claudeCode": "Futtassa ezt egyszer, bárhol. A Claude Code a szervert a <code>~/.claude.json</code> fájlban tárolja.",
         "claudeDesktop": "Helyezze ezt a <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> fájlba (Windows-on: <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), majd indítsa újra az alkalmazást. A CLI-t indítja, így a <code>routerly</code> debe an PATH-n van.",
         "codex": "Helyezze ezt a <code>~/.codex/config.toml</code> fájlba. A Codex beolvassa a tokent a környezetből, így exportálja azt a shell-ben, ahonnan elindítja a Codex-et.",
+        "chatgptDesktop": "Nyissa meg a <code>~/.codex/config.toml</code> fájlt (vagy a <code>$CODEX_HOME/config.toml</code> fájlt, ha ez a változó be van állítva), illessze be ezt a blokkot a fájl végére, majd indítsa újra a ChatGPT Desktop alkalmazást. Az alkalmazás ezt a fájlt a Codex módban olvassa; a csevegési mód nincs lefedve.",
         "opencode": "Helyezze ezt a <code>~/.config/opencode/opencode.json</code> fájlba.",
         "openclaw": "Futtassa ezt egyszer. Az OpenClaw az sse szállítást akciózza alapértelmezésként, amely a Routerly nem szolgálja, így a szállító explicit módon van beállítva.",
         "cursor": "Helyezze ezt a <code>~/.cursor/mcp.json</code> fájlba, vagy a <code>.cursor/mcp.json</code> fájlba, hogy egy projekthez korlátozza.",
@@ -3982,6 +3983,10 @@
       "restartAgent": "Indítsa újra az ügynököt, küldjön neki üzenetet a Microsoft 365 Copilot alkalmazásból, majd keresse meg a hívást itt:",
       "usageLink": "Használat",
       "cliReports": "Az ugyanaz az gépen, az CLI jelenti az mit talál:"
+    },
+    "chatgptDesktop": {
+      "scope": "Csak az alkalmazás Codex módja halad át a Routerlyn. A hagyományos csevegés nincs lefedve: annak promptjai nem jutnak el a Routerlyhez.",
+      "restart": "Indítsa újra a(z) {{client}} alkalmazást, kezdjen munkamenetet Codex módban (ne a csevegésben), küldjön promptot, majd keresse meg a hívást itt:"
     }
   },
   "connect": {

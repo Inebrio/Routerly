@@ -498,6 +498,7 @@
         "claudeCode": "این را یک‌بار، هر جا اجرا کنید. Claude Code سرور را در <code>~/.claude.json</code> ذخیره می‌کند.",
         "claudeDesktop": "این را در <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (در ویندوز، <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) قرار دهید، سپس برنامه را دوباره راه‌اندازی کنید. این CLI را اجرا می‌کند، بنابراین <code>routerly</code> باید در PATH شما باشد.",
         "codex": "این را در <code>~/.codex/config.toml</code> قرار دهید. Codex توکن را از محیط می‌خواند، بنابراین آن را در شلی که Codex را از آن شروع می‌کنید صادر کنید.",
+        "chatgptDesktop": "<code>~/.codex/config.toml</code> را باز کنید (یا <code>$CODEX_HOME/config.toml</code> اگر این متغیر تنظیم شده باشد)، این بلوک را به انتهای فایل بچسبانید و ChatGPT Desktop را دوباره راه‌اندازی کنید. برنامه این فایل را در حالت Codex می‌خواند؛ حالت گفتگو پوشش داده نمی‌شود.",
         "opencode": "این را در <code>~/.config/opencode/opencode.json</code> قرار دهید.",
         "openclaw": "این را یک‌بار اجرا کنید. OpenClaw به‌طور پیش‌فرض از انتقال sse استفاده می‌کند که روترلی آن را ارائه نمی‌دهد، بنابراین انتقال به‌صراحت تنظیم می‌شود.",
         "cursor": "این را در <code>~/.cursor/mcp.json</code>، یا در <code>.cursor/mcp.json</code> برای محدود کردن به یک پروژه قرار دهید.",
@@ -3982,6 +3983,10 @@
       "restartAgent": "عامل را دوباره راه‌اندازی کنید، از Microsoft 365 Copilot پیامی برای آن بفرستید، سپس فراخوانی را در این بخش بیابید:",
       "usageLink": "مصرف",
       "cliReports": "بیابید. از همان دستگاه، CLI آنچه می‌یابد را گزارش می‌دهد:"
+    },
+    "chatgptDesktop": {
+      "scope": "فقط حالت Codex برنامه از Routerly می‌گذرد. گفتگوی معمولی پوشش داده نمی‌شود: درخواست‌های آن به Routerly نمی‌رسند.",
+      "restart": "{{client}} را دوباره راه‌اندازی کنید، یک نشست در حالت Codex (نه گفتگو) آغاز کنید، یک درخواست بفرستید و سپس فراخوانی را اینجا پیدا کنید:"
     }
   },
   "connect": {

@@ -66,6 +66,17 @@ describe('ConnectClientPage', () => {
     expect(screen.getByText('Or set it up by hand')).toBeTruthy();
   });
 
+  it('tells ChatGPT Desktop users that only the Codex mode is routed, and verifies with a Codex session', async () => {
+    const data = makeClients();
+    mockGetClients.mockResolvedValue({
+      ...data,
+      clients: [{ ...data.clients.find(c => c.id === 'codex')!, id: 'chatgpt-desktop', label: 'ChatGPT Desktop' }],
+    });
+    renderPage('chatgpt-desktop');
+    await waitFor(() => expect(screen.getByRole('note').textContent).toContain("Only the app's Codex mode"));
+    expect(screen.getByText(/start a session in Codex mode/)).toBeTruthy();
+  });
+
   it('hides the CLI command for a client configured by hand', async () => {
     mockGetClients.mockResolvedValue(makeClients());
     renderPage('cline');

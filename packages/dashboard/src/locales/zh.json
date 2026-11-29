@@ -498,6 +498,7 @@
         "claudeCode": "在任何地方运行一次。Claude Code将服务器存储在 <code>~/.claude.json</code> 中。",
         "claudeDesktop": "放在 <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (Windows上为 <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)，然后重启应用。它生成CLI，所以 <code>routerly</code> 必须在您的PATH中。",
         "codex": "放在 <code>~/.codex/config.toml</code> 中。Codex从环境读取令牌，所以在启动Codex的shell中导出它。",
+        "chatgptDesktop": "打开 <code>~/.codex/config.toml</code>（如果设置了该环境变量，则打开 <code>$CODEX_HOME/config.toml</code>），将此代码块粘贴到文件末尾，然后重启 ChatGPT Desktop。应用在 Codex 模式下读取此文件；聊天模式不在此范围内。",
         "opencode": "放在 <code>~/.config/opencode/opencode.json</code> 中。",
         "openclaw": "运行一次。OpenClaw默认为sse传输，Routerly不提供该传输，所以传输已显式设置。",
         "cursor": "放在 <code>~/.cursor/mcp.json</code> 中，或在 <code>.cursor/mcp.json</code> 中将其限制到一个项目。",
@@ -3982,6 +3983,10 @@
       "restartAgent": "重启代理，从 Microsoft 365 Copilot 向它发送一条消息，然后在此处查找调用：",
       "usageLink": "使用",
       "cliReports": "从同一机器，CLI报告它发现的内容:"
+    },
+    "chatgptDesktop": {
+      "scope": "只有应用的 Codex 模式经过 Routerly。标准聊天不在范围内：其提示词不会到达 Routerly。",
+      "restart": "重启 {{client}}，在 Codex 模式（不是聊天）中开始会话，发送一条提示词，然后查找该调用："
     }
   },
   "connect": {

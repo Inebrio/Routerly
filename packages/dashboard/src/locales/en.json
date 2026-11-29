@@ -497,6 +497,7 @@
       "hints": {
         "claudeCode": "Run this once, anywhere. Claude Code stores the server in <code>~/.claude.json</code>.",
         "claudeDesktop": "Put this in <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (on Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), then restart the app. It spawns the CLI, so <code>routerly</code> must be on your PATH.",
+        "chatgptDesktop": "Open <code>~/.codex/config.toml</code> (or <code>$CODEX_HOME/config.toml</code> if that variable is set), paste this block at the end of the file, then restart ChatGPT Desktop. The app reads this file in its Codex mode; the chat mode is not covered.",
         "codex": "Put this in <code>~/.codex/config.toml</code>. Codex reads the token from the environment, so export it in the shell you start Codex from.",
         "opencode": "Put this in <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Run this once. OpenClaw defaults to the sse transport, which Routerly does not serve, so the transport is set explicitly.",
@@ -3982,6 +3983,10 @@
       "restartAgent": "Restart the agent, send it a message from Microsoft 365 Copilot, then look for the call in",
       "usageLink": "Usage",
       "cliReports": "From the same machine, the CLI reports what it finds:"
+    },
+    "chatgptDesktop": {
+      "scope": "Only the app's Codex mode goes through Routerly. The standard chat is not covered: its prompts never reach Routerly.",
+      "restart": "Restart {{client}}, start a session in Codex mode (not the chat), send a prompt, then look for the call in"
     }
   },
   "connect": {

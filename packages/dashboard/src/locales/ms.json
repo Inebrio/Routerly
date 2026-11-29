@@ -498,6 +498,7 @@
         "claudeCode": "Jalankan ini sekali, di mana saja. Claude Code menyimpan server di <code>~/.claude.json</code>.",
         "claudeDesktop": "Letakkan ini di <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (di Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), lalu mulai ulang aplikasi. Ini menghasilkan CLI, jadi <code>routerly</code> harus di PATH anda.",
         "codex": "Letakkan ini di <code>~/.codex/config.toml</code>. Codex membaca token dari lingkungan, jadi ekspor dalam shell tempat anda memulai Codex.",
+        "chatgptDesktop": "Buka <code>~/.codex/config.toml</code> (atau <code>$CODEX_HOME/config.toml</code> jika pembolehubah itu ditetapkan), tampal blok ini di hujung fail, kemudian mulakan semula ChatGPT Desktop. Aplikasi membaca fail ini dalam mod Codex; mod sembang tidak dilindungi.",
         "opencode": "Letakkan ini di <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Jalankan ini sekali. OpenClaw default ke transportasi sse, yang tidak Routerly layani, jadi transportasi disetel secara eksplisit.",
         "cursor": "Letakkan ini di <code>~/.cursor/mcp.json</code>, atau di <code>.cursor/mcp.json</code> untuk membatasi ke satu proyek.",
@@ -3982,6 +3983,10 @@
       "restartAgent": "Mulakan semula ejen, hantar mesej kepadanya daripada Microsoft 365 Copilot, kemudian cari panggilan di",
       "usageLink": "Penggunaan",
       "cliReports": "Dari mesin yang sama, CLI melaporkan apa yang ditemukannya:"
+    },
+    "chatgptDesktop": {
+      "scope": "Hanya mod Codex dalam aplikasi melalui Routerly. Sembang biasa tidak diliputi: prom daripadanya tidak sampai ke Routerly.",
+      "restart": "Mulakan semula {{client}}, buka sesi dalam mod Codex (bukan sembang), hantar prom, kemudian cari panggilan itu di"
     }
   },
   "connect": {

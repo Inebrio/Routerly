@@ -498,6 +498,7 @@
         "claudeCode": "Bunu bir dəfə, istənilən yerdə işə salın. Claude Code serveri <code>~/.claude.json</code>-da saxlayır.",
         "claudeDesktop": "Bunu <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> faylına yerləşdirin (Windows-da <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), sonra tətbiqi yenidən başladın. O CLI-ni işə salır, buna görə <code>routerly</code> PATH-də olmalıdır.",
         "codex": "Bunu <code>~/.codex/config.toml</code> faylına yerləşdirin. Codex tokeni mühitdən oxuyur, buna görə onu Codex-i başlatdığınız shell-də ixrac edin.",
+        "chatgptDesktop": "<code>~/.codex/config.toml</code> faylını açın (və ya bu dəyişən təyin olunubsa <code>$CODEX_HOME/config.toml</code>), bu bloku faylın sonuna yapışdırın və ChatGPT Desktop-u yenidən başladın. Tətbiq bu faylı Codex rejimində oxuyur; söhbət rejimi əhatə olunmur.",
         "opencode": "Bunu <code>~/.config/opencode/opencode.json</code> faylına yerləşdirin.",
         "openclaw": "Bunu bir dəfə işə salın. OpenClaw standart olaraq Routerly-nin xidmət göstərmədiyi sse nəqliyyatını istifadə edir, buna görə nəqliyyat açıq şəkildə təyin olunub.",
         "cursor": "Bunu <code>~/.cursor/mcp.json</code> faylına, yaxud bir layihəyə aid etmək üçün <code>.cursor/mcp.json</code> faylına yerləşdirin.",
@@ -3982,6 +3983,10 @@
       "restartAgent": "Agenti yenidən başladın, Microsoft 365 Copilot-dan ona bir mesaj göndərin, sonra çağırışı burada axtarın",
       "usageLink": "İstifadə",
       "cliReports": "Eyni maşından CLI tapdıqlarını bildirir:"
+    },
+    "chatgptDesktop": {
+      "scope": "Yalnız tətbiqin Codex rejimi Routerly-dən keçir. Adi söhbət əhatə olunmur: onun sorğuları Routerly-yə çatmır.",
+      "restart": "{{client}} tətbiqini yenidən başladın, Codex rejimində (söhbətdə yox) sessiya açın, sorğu göndərin, sonra çağırışı burada axtarın:"
     }
   },
   "connect": {

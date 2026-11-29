@@ -498,6 +498,7 @@
         "claudeCode": "যেকোনো জায়গায় একবার চালান। Claude Code <code>~/.claude.json</code> এ সার্ভার সংরক্ষণ করে।",
         "claudeDesktop": "<code>~/Library/Application Support/Claude/claude_desktop_config.json</code> এ রাখুন (Windows-এ, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), তারপর অ্যাপ পুনরায় চালু করুন। এটি CLI স্পন্ন করে, তাই <code>routerly</code> আপনার PATH-এ থাকতে হবে।",
         "codex": "<code>~/.codex/config.toml</code> এ রাখুন। Codex পরিবেশ থেকে টোকেন পড়ে, তাই এটি যে শেলে Codex শুরু করেন তাতে রপ্তানি করুন।",
+        "chatgptDesktop": "<code>~/.codex/config.toml</code> খুলুন (অথবা এই ভেরিয়েবল সেট থাকলে <code>$CODEX_HOME/config.toml</code>), এই ব্লকটি ফাইলের শেষে পেস্ট করুন, তারপর ChatGPT Desktop পুনরায় চালু করুন। অ্যাপটি Codex মোডে এই ফাইল পড়ে; চ্যাট মোড এতে অন্তর্ভুক্ত নয়।",
         "opencode": "<code>~/.config/opencode/opencode.json</code> এ রাখুন।",
         "openclaw": "একবার চালান। OpenClaw sse ট্রান্সপোর্ট ডিফল্ট করে, যা Routerly পরিবেশন করে না, তাই ট্রান্সপোর্ট স্পষ্টভাবে সেট করা হয়।",
         "cursor": "<code>~/.cursor/mcp.json</code> এ রাখুন, বা একটি প্রকল্পে সুযোগী করতে <code>.cursor/mcp.json</code> এ রাখুন।",
@@ -3982,6 +3983,10 @@
       "restartAgent": "এজেন্টটি পুনরায় চালু করুন, Microsoft 365 Copilot থেকে একে একটি বার্তা পাঠান, তারপর কল খুঁজুন",
       "usageLink": "ব্যবহার",
       "cliReports": "একই মেশিন থেকে, CLI রিপোর্ট যা এটি খুঁজে পায়:"
+    },
+    "chatgptDesktop": {
+      "scope": "শুধু অ্যাপের Codex মোড Routerly দিয়ে যায়। সাধারণ চ্যাট এর আওতায় নেই: সেখানকার প্রম্পট Routerly-তে পৌঁছায় না।",
+      "restart": "{{client}} রিস্টার্ট করুন, Codex মোডে (চ্যাটে নয়) একটি সেশন শুরু করুন, একটি প্রম্পট পাঠান, তারপর কলটি এখানে খুঁজুন:"
     }
   },
   "connect": {

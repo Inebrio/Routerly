@@ -498,6 +498,7 @@
         "claudeCode": "దీన్ని ఎక్కడైనా ఒకసారి నడుపండి. Claude Code సర్వర్‌ను <code>~/.claude.json</code>లో నిల్ము చేస్తుంది.",
         "claudeDesktop": "దీన్ని <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (Windows లో, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) లో ఉంచండి, ఆ అనువర్తనాన్ని పునరారంభించండి. ఇది CLI ను జన్మిస్తుంది, కాబట్టి <code>routerly</code> మీ PATH లో ఉండాలి.",
         "codex": "దీన్ని <code>~/.codex/config.toml</code> లో ఉంచండి. Codex పరిసరం నుండి టోకెన్‌ను చదువుతుంది, కాబట్టి మీరు Codex చేయిన షెల్‌లో దానిని ఎగుమతి చేయండి.",
+        "chatgptDesktop": "<code>~/.codex/config.toml</code> ని తెరవండి (లేదా ఆ వేరియబుల్ సెట్ చేసి ఉంటే <code>$CODEX_HOME/config.toml</code>), ఈ బ్లాక్‌ను ఫైల్ చివరన అతికించి, ChatGPT Desktop ని మళ్లీ ప్రారంభించండి. యాప్ Codex మోడ్‌లో ఈ ఫైల్‌ను చదువుతుంది; చాట్ మోడ్ ఇందులో కవర్ కాదు.",
         "opencode": "దీన్ని <code>~/.config/opencode/opencode.json</code> లో ఉంచండి.",
         "openclaw": "దీన్ని ఒకసారి నడుపండి. OpenClaw డిఫాల్ట్‌ను sse రవాణా, ఇది Routerly సేవలో కాదు, కాబట్టి రవాణా స్పష్టంగా సెట్ చేయబడ్డ.",
         "cursor": "దీన్ని <code>~/.cursor/mcp.json</code> లో ఉంచండి, లేదా ఒక ప్రకల్పనకు దీనిని నిర్వీక్షణ చేయడానికి <code>.cursor/mcp.json</code> లో.",
@@ -3982,6 +3983,10 @@
       "restartAgent": "ఏజెంట్‌ను పునఃప్రారంభించండి, Microsoft 365 Copilot నుండి దానికి సందేశం పంపండి, ఆపై కాల్‌ను ఇక్కడ చూడండి:",
       "usageLink": "ఉపయోగం",
       "cliReports": "అదే యంత్రం నుండి, CLI నివేదించింది:"
+    },
+    "chatgptDesktop": {
+      "scope": "యాప్‌లోని Codex మోడ్ మాత్రమే Routerly ద్వారా వెళుతుంది. సాధారణ చాట్ పరిధిలో లేదు: దాని ప్రాంప్ట్‌లు Routerlyకి చేరవు.",
+      "restart": "{{client}}ని పునఃప్రారంభించి, Codex మోడ్‌లో (చాట్‌లో కాదు) సెషన్ ప్రారంభించి, ఒక ప్రాంప్ట్ పంపి, ఆపై కాల్‌ను ఇక్కడ వెతకండి:"
     }
   },
   "connect": {

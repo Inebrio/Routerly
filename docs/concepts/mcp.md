@@ -7,8 +7,8 @@ sidebar_position: 9
 
 Routerly's `mcp` module exposes the gateway's own management API as tools to
 [Model Context Protocol](https://modelcontextprotocol.io/) clients: Claude
-Code, Claude Desktop, Codex, OpenCode, OpenClaw, Cursor, Cline, Zed, and any
-other MCP-compatible client. It lets an agent inspect and, for a small write set, adjust Routerly
+Code, Claude Desktop, Codex, ChatGPT Desktop, OpenCode, OpenClaw, Cursor, Cline,
+Zed, and any other MCP-compatible client. It lets an agent inspect and, for a small write set, adjust Routerly
 directly from the conversation, without a human going through the CLI or
 dashboard.
 
@@ -148,7 +148,7 @@ Every write tool call is recorded in the audit log as `mcp:<tool>` (user of the 
 ## Related
 
 - [Concepts: MCP gateway](./mcp-gateway.md): reach other MCP servers' tools through this same endpoint, with permissions, limits and log
-- [Guides: Connect an MCP client](../guides/mcp-clients.md): verified setup for Claude Code, Claude Desktop, Codex, OpenCode, OpenClaw, Cursor, Cline, and Zed
+- [Guides: Connect an MCP client](../guides/mcp-clients.md): verified setup for Claude Code, Claude Desktop, Codex, ChatGPT Desktop, OpenCode, OpenClaw, Cursor, Cline, and Zed
 - [Dashboard: Profile: Access tokens tab](../dashboard/profile.md#tokens-tab): create, list, and revoke your tokens
 - [CLI: `routerly mcp`](../cli/commands.md#routerly-mcp): `tools`, `test`, `serve`, `token`
 - [Service: MCP server](../service/endpoints.md#mcp-server): the `/mcp` HTTP endpoint reference
