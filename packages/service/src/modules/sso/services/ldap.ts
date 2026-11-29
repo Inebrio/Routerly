@@ -1,6 +1,6 @@
 import { isIP } from 'node:net'
 import type { ConnectionOptions } from 'node:tls'
-import { Client, type Entry, ResultCodeError } from 'ldapts'
+import { Client, type Entry, FilterParser, ResultCodeError } from 'ldapts'
 import type { SsoProvider, SsoTypeId } from '@routerly/shared'
 import { ssoTypeOf } from '@routerly/shared'
 import { OidcError } from '../oidc.js'
@@ -50,6 +50,20 @@ function directoryError(err: unknown, what: string): Error {
   const message = (err as Error).message.trim() || ((err as NodeJS.ErrnoException).code ?? 'no answer')
   if (err instanceof ResultCodeError && !BUSY.includes(err.code)) return new OidcError(`Directory configuration: ${what} (${message})`)
   return new OidcError(`Directory unreachable: ${message}`, 'sso_unreachable')
+}
+
+/**
+ * Saved filters are checked by `normalizeSsoParams`; configurations saved before that check are caught here,
+ * before connecting: a filter the parser refuses is a configuration error, never "unreachable".
+ * The placeholder is replaced by a sample, so the message never carries what the user typed.
+ */
+function checkFilters(p: SsoProvider): void {
+  for (const [key, name] of [['userFilter', 'user filter'], ['groupFilter', 'group filter']] as const) {
+    if (key === 'groupFilter' && !p.params['groupBaseDn']) continue
+    try { FilterParser.parseString(p.params[key]!.replaceAll('{username}', 'x').replaceAll('{dn}', 'x')) } catch (err) {
+      throw new OidcError(`Directory configuration: the ${name} is not a valid LDAP filter (${(err as Error).message.replace(/:.*$/, '')})`)
+    }
+  }
 }
 
 const step = async <T>(what: string, run: () => Promise<T>): Promise<T> => {
@@ -115,6 +129,7 @@ export function ldapService(type: SsoTypeId): PasswordService {
       const emailField = p.params['emailField']!
       const memberAttribute = p.groupsClaim ?? ssoTypeOf(p.type)!.defaultGroupsClaim
       const groupBase = p.params['groupBaseDn']
+      checkFilters(p)
       return connected(p, async (c) => {
         await serviceBind(p, c)
         const found = await step('user search', () => c.search(p.params['baseDn']!, {
@@ -153,6 +168,7 @@ export function ldapService(type: SsoTypeId): PasswordService {
     async test(p) {
       const bindPassword = secretOf(p)
       if (!bindPassword) throw new OidcError('Bind password missing')
+      checkFilters(p)
       return connected(p, async (c) => {
         await serviceBind(p, c)
         await step('the base DN cannot be read', () => c.search(p.params['baseDn']!, { scope: 'base', attributes: ['1.1'] }))

@@ -20,6 +20,16 @@ describe('SSO catalogue', () => {
     expect(normalizeSsoParams('oauth2', { authorizationUrl: 'https://a', tokenUrl: 'https://t', userinfoUrl: 'https://u' }).params).toMatchObject({ idField: 'sub', emailField: 'email', nameField: 'name', groupsField: 'groups' })
     expect(normalizeSsoParams('github', { junk: 'x' }).params).toEqual({})
   })
+
+  it('LDAP filters: one balanced filter with its placeholder, nothing after it', () => {
+    const base = { serverUrl: 'ldaps://d', baseDn: 'dc=x' }
+    const issue = (k: string, v: string) => normalizeSsoParams('ldap', { ...base, [k]: v }).issues.map((i) => i.path)
+    for (const v of ['(uid={username})(mail=x)', '(&(objectClass=person)(uid={username})))', '(&(uid={username})(objectClass=person)', 'uid={username}', '(uid=x)'])
+      expect(issue('userFilter', v), v).toEqual(['params.userFilter'])
+    expect(issue('groupFilter', '(|(member={dn})(uniqueMember={dn})')).toEqual(['params.groupFilter'])
+    expect(issue('userFilter', '(&(objectClass=person)(|(uid={username})(mail={username})))')).toEqual([])
+    expect(issue('userFilter', '(&(cn=a \\28b\\29)(uid={username}))')).toEqual([])
+  })
   it('recognises SSO accounts in one place, tolerating the old value', () => {
     expect(isSsoAccount({ source: 'oidc' })).toBe(true)
     expect(isSsoAccount({ source: 'sso', ssoProviderId: 'a' })).toBe(true)

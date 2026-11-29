@@ -142,6 +142,17 @@ const httpUrl = (v: string) => { try { const u = new URL(v); return /^https?:$/.
 
 const ldapUrl = (v: string) => { try { const u = new URL(v); return /^ldaps?:$/.test(u.protocol) && !!u.hostname && !u.username && !u.password && !u.search && !u.hash && (u.pathname === '' || u.pathname === '/'); } catch { return false; } };
 
+/** One parenthesised LDAP filter: parentheses balanced and closed only at the end (escaped ones are `\28`/`\29`). */
+const oneFilter = (v: string): boolean => {
+  let depth = 0;
+  for (let i = 0; i < v.length; i++) {
+    if (v[i] === '(') depth++;
+    else if (v[i] === ')' && --depth === 0 && i !== v.length - 1) return false;
+    if (depth < 0) return false;
+  }
+  return depth === 0 && v.startsWith('(');
+};
+
 export interface SsoParamIssue { path: string; message: string }
 
 /** Validates and normalises the params of a type: defaults filled, unknown keys dropped. */
@@ -160,7 +171,7 @@ export function normalizeSsoParams(type: SsoTypeId, input: Record<string, string
     if (raw.length > (fs.kind === 'pem' ? 10_000 : 500)) { bad('too long'); continue; }
     if (fs.kind === 'ldap-url' && !ldapUrl(raw)) { bad('must be an ldap:// or ldaps:// URL'); continue; }
     const placeholder = fs.key === 'groupFilter' ? '{dn}' : '{username}';
-    if (fs.kind === 'filter' && !(raw.startsWith('(') && raw.endsWith(')') && raw.includes(placeholder))) { bad(`must be an LDAP filter in parentheses containing ${placeholder}`); continue; }
+    if (fs.kind === 'filter' && !(oneFilter(raw) && raw.includes(placeholder))) { bad(`must be one LDAP filter with balanced parentheses, containing ${placeholder}`); continue; }
     if (fs.kind === 'select' && !fs.options?.includes(raw)) { bad(`must be one of: ${fs.options?.join(', ')}`); continue; }
     if (fs.kind === 'pem' && !/^-----BEGIN CERTIFICATE-----[\s\S]+-----END CERTIFICATE-----$/.test(raw)) { bad('must be a PEM certificate'); continue; }
     if (fs.kind === 'text' && raw.length > 200 && !/Dn$/.test(fs.key)) { bad('too long'); continue; }

@@ -162,7 +162,7 @@ At each login Routerly connects, signs in with the **bind DN** (a read-only serv
 | Server URL | | `ldaps://host[:636]` or `ldap://host[:389]` |
 | Base DN | | Where users are searched (whole subtree) |
 | Bind DN, bind password | | Stored encrypted; never returned |
-| User filter | `(uid={username})`, Active Directory `(sAMAccountName={username})` | `{username}` is escaped (RFC 4515) |
+| User filter | `(uid={username})`, Active Directory `(sAMAccountName={username})` | `{username}` is escaped (RFC 4515). Saving refuses a filter whose parentheses do not balance or that has anything after its closing one |
 | Id field | `entryUUID`, Active Directory `objectGUID` | The identity of the account: it never changes, also when the DN does |
 | Email field | `mail` | Without a value the account gets a service address |
 | Groups attribute | `memberOf` | Not used when a group base DN is set |

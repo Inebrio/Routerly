@@ -78,6 +78,8 @@ describe('params', () => {
     expect(paths({ serverUrl: 'ldap://u:p@dir.test' })).toEqual(['params.serverUrl'])
     expect(paths({ userFilter: '(uid=ann)' })).toEqual(['params.userFilter'])
     expect(paths({ groupFilter: '(cn=x)' })).toEqual(['params.groupFilter'])
+    expect(paths({ userFilter: '(uid={username})(mail=x)' })).toEqual(['params.userFilter'])
+    expect(paths({ groupFilter: '(|(member={dn})(uniqueMember={dn})' })).toEqual(['params.groupFilter'])
     expect(paths({ security: 'tls' })).toEqual(['params.security'])
     expect(paths({ caCertificate: 'nope' })).toEqual(['params.caCertificate'])
     expect(paths({ emailField: 'a'.repeat(501) })).toEqual(['params.emailField'])
@@ -151,6 +153,21 @@ describe('POST /api/auth/sso/login', () => {
   ])('unreachable directory reports the cause, not the bind credentials: %s', async (_name, arrange) => {
     arrange()
     expect((await login()).json().message).toMatch(/^Directory unreachable: (connect ECONNREFUSED|self-signed certificate)/)
+  })
+
+  it.each([
+    ['userFilter', '(uid={username})(mail=x)', {}],
+    ['userFilter', '(&(objectClass=person)(uid={username})))', {}],
+    ['groupFilter', '(member={dn})(x=y)', { groupBaseDn: 'ou=groups,dc=x' }],
+  ])('a broken %s saved before the check is a configuration error, before connecting: %s', async (key, value, over) => {
+    store.ssoProviders = [provider({ params: { ...params(over), [key]: value } })]
+    const res = await login()
+    expect([res.statusCode, res.json().error]).toEqual([502, 'sso_failed'])
+    expect(res.json().message).toMatch(/^Directory configuration: the (user|group) filter is not a valid LDAP filter/)
+    expect(res.body).not.toContain('ann')
+    expect(ldap.created).toEqual([])
+    const test = (await (await app()).inject({ method: 'POST', url: '/api/sso/providers/dir/test' })).json()
+    expect(test).toMatchObject({ ok: false, message: expect.stringMatching(/LDAP filter/) })
   })
 
   it('never binds in plain text once the STARTTLS connection is gone', async () => {
