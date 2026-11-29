@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest'
 import { SSO_PROVIDER_TYPES, normalizeSsoParams, ssoPlaceholderEmail, isSsoAccount, ssoProviderIdOf } from './sso.js'
 
 describe('SSO catalogue', () => {
-  it('nine types, unique ids', () => {
+  it('every type, unique ids', () => {
     expect(new Set(SSO_PROVIDER_TYPES.map((t) => t.type)).size).toBe(SSO_PROVIDER_TYPES.length)
-    expect(SSO_PROVIDER_TYPES.map((t) => t.type).sort()).toEqual(['azure-b2c', 'cognito', 'github', 'google', 'keycloak', 'microsoft', 'oauth2', 'oidc', 'okta'])
+    expect(SSO_PROVIDER_TYPES.map((t) => t.type).sort()).toEqual(['active-directory', 'azure-b2c', 'cognito', 'github', 'google', 'keycloak', 'ldap', 'microsoft', 'oauth2', 'oidc', 'okta'])
   })
   it('validates: tenant must be a GUID, urls http(s), domains required for Google, defaults filled', () => {
     expect(normalizeSsoParams('microsoft', { tenantId: 'common' }).issues[0]!.path).toBe('params.tenantId')
