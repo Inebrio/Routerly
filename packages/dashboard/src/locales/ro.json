@@ -498,6 +498,7 @@
         "claudeCode": "Rulează-o o dată, oriunde. Claude Code stochează serverul în <code>~/.claude.json</code>.",
         "claudeDesktop": "Pune-o în <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (pe Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), apoi repornește aplicația. Spawnează CLI-ul, deci <code>routerly</code> trebuie să fie pe PATH.",
         "codex": "Pune-o în <code>~/.codex/config.toml</code>. Codex citește tokenul din mediu, deci exportă-l în shell-ul din care pornești Codex.",
+        "chatgptDesktop": "Deschideți <code>~/.codex/config.toml</code> (sau <code>$CODEX_HOME/config.toml</code>, dacă variabila este setată), lipiți acest bloc la sfârșitul fișierului și reporniți ChatGPT Desktop. Aplicația citește fișierul în modul Codex; modul chat nu este acoperit.",
         "opencode": "Pune-o în <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Rulează-o o dată. OpenClaw implicite la transport sse, pe care Routerly nu-l servește, deci transportul este setat în mod explicit.",
         "cursor": "Pune-o în <code>~/.cursor/mcp.json</code>, sau în <code>.cursor/mcp.json</code> pentru a-l rescopi la un singur proiect.",
@@ -3968,6 +3969,10 @@
       "restartAgent": "Repornește agentul, trimite-i un mesaj din Microsoft 365 Copilot, apoi caută apelul în",
       "usageLink": "Utilizare",
       "cliReports": "Din aceeași mașină, CLI raportează ce găsește:"
+    },
+    "chatgptDesktop": {
+      "scope": "Doar modul Codex al aplicației trece prin Routerly. Chatul standard nu este acoperit: prompturile lui nu ajung la Routerly.",
+      "restart": "Reporniți {{client}}, începeți o sesiune în modul Codex (nu chatul), trimiteți un prompt, apoi căutați apelul în"
     }
   },
   "connect": {

@@ -498,6 +498,7 @@
         "claudeCode": "Jalankan sekali, di mana saja. Claude Code menyimpan server di <code>~/.claude.json</code>.",
         "claudeDesktop": "Masukkan ke <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (di Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), lalu restart aplikasi. Itu meluncurkan CLI, jadi <code>routerly</code> harus ada di PATH Anda.",
         "codex": "Masukkan ke <code>~/.codex/config.toml</code>. Codex membaca token dari lingkungan, jadi ekspor ke shell tempat Anda memulai Codex.",
+        "chatgptDesktop": "Buka <code>~/.codex/config.toml</code> (atau <code>$CODEX_HOME/config.toml</code> jika variabel itu diatur), tempel blok ini di akhir file, lalu mulai ulang ChatGPT Desktop. Aplikasi membaca file ini dalam mode Codex; mode chat tidak tercakup.",
         "opencode": "Masukkan ke <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Jalankan sekali. OpenClaw defaults ke transport sse, yang tidak dilayani Routerly, jadi transport diatur secara eksplisit.",
         "cursor": "Masukkan ke <code>~/.cursor/mcp.json</code>, atau ke <code>.cursor/mcp.json</code> untuk menjangkaunya ke satu proyek.",
@@ -3968,6 +3969,10 @@
       "restartAgent": "Mulai ulang agen, kirimi pesan dari Microsoft 365 Copilot, lalu cari panggilan di",
       "usageLink": "Penggunaan",
       "cliReports": "Dari mesin yang sama, CLI melaporkan apa yang ditemukannya:"
+    },
+    "chatgptDesktop": {
+      "scope": "Hanya mode Codex di aplikasi yang melewati Routerly. Chat standar tidak tercakup: prompt-nya tidak sampai ke Routerly.",
+      "restart": "Mulai ulang {{client}}, buka sesi dalam mode Codex (bukan chat), kirim prompt, lalu cari panggilannya di"
     }
   },
   "connect": {

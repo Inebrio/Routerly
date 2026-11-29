@@ -498,6 +498,7 @@
         "claudeCode": "הפעל זאת פעם אחת, בכל מקום. Claude Code שומר את השרת ב-<code>~/.claude.json</code>.",
         "claudeDesktop": "הצב זאת ב-<code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (ב-Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), ואז הפעל מחדש את האפליקציה. היא מפעילה את ה-CLI, כך ש-<code>routerly</code> חייב להיות ב-PATH שלך.",
         "codex": "הצב זאת ב-<code>~/.codex/config.toml</code>. Codex קורא את הטוקן מהסביבה, כך שיש לייצא אותו בשל שממנו אתה מפעיל את Codex.",
+        "chatgptDesktop": "פתח את <code>~/.codex/config.toml</code> (או <code>$CODEX_HOME/config.toml</code> אם המשתנה הזה מוגדר), הדבק את הבלוק הזה בסוף הקובץ והפעל מחדש את ChatGPT Desktop. האפליקציה קוראת את הקובץ במצב Codex; מצב הצ'אט אינו מכוסה.",
         "opencode": "הצב זאת ב-<code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "הפעל זאת פעם אחת. OpenClaw מוגדר כברירת מחדל להעברת sse, ש-Routerly לא מגיש, כך שההעברה נקבעת במפורש.",
         "cursor": "הצב זאת ב-<code>~/.cursor/mcp.json</code>, או ב-<code>.cursor/mcp.json</code> להגבלה לפרויקט בודד.",
@@ -3968,6 +3969,10 @@
       "restartAgent": "הפעל מחדש את הסוכן, שלח לו הודעה מ-Microsoft 365 Copilot, ואז חפש את הקריאה ב",
       "usageLink": "שימוש",
       "cliReports": "מאותו המחשב, ה-CLI מדווח על מה שהוא מוצא:"
+    },
+    "chatgptDesktop": {
+      "scope": "רק מצב Codex של האפליקציה עובר דרך Routerly. הצ'אט הרגיל אינו מכוסה: ההנחיות שלו לא מגיעות ל-Routerly.",
+      "restart": "הפעילו מחדש את {{client}}, התחילו הפעלה במצב Codex (לא בצ'אט), שלחו הנחיה ואז חפשו את הקריאה בתוך"
     }
   },
   "connect": {

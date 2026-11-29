@@ -498,6 +498,7 @@
         "claudeCode": "Suorita tämä kerran, missä tahansa. Claude Code tallentaa palvelimen tiedostoon <code>~/.claude.json</code>.",
         "claudeDesktop": "Lisää tämä tiedostoon <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (Windowsissa <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) ja käynnistä sovellus uudelleen. Se käynnistää CLI:n, joten <code>routerly</code>-komennon on oltava PATH-muuttujassa.",
         "codex": "Lisää tämä tiedostoon <code>~/.codex/config.toml</code>. Codex lukee tokenin ympäristöstä, vie se siis kuoressa, jossa käynnistät Codexin.",
+        "chatgptDesktop": "Avaa <code>~/.codex/config.toml</code> (tai <code>$CODEX_HOME/config.toml</code>, jos muuttuja on asetettu), liitä tämä lohko tiedoston loppuun ja käynnistä ChatGPT Desktop uudelleen. Sovellus lukee tiedoston Codex-tilassa; keskustelutilaa ei kata.",
         "opencode": "Lisää tämä tiedostoon <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Suorita tämä kerran. OpenClaw käyttää oletuksena sse-siirtoa, jota Routerly ei tarjoa, joten siirtotapa asetetaan erikseen.",
         "cursor": "Lisää tämä tiedostoon <code>~/.cursor/mcp.json</code>, tai tiedostoon <code>.cursor/mcp.json</code> rajataksesi sen yhteen projektiin.",
@@ -3968,6 +3969,10 @@
       "restartAgent": "Käynnistä agentti uudelleen, lähetä sille viesti Microsoft 365 Copilot -sovelluksesta ja katso sitten kutsua kohdasta",
       "usageLink": "Käyttö",
       "cliReports": "Samalta koneelta CLI ilmoittaa löytämänsä:"
+    },
+    "chatgptDesktop": {
+      "scope": "Vain sovelluksen Codex-tila kulkee Routerlyn kautta. Tavallista keskustelua ei kateta: sen kehotteet eivät päädy Routerlyyn.",
+      "restart": "Käynnistä {{client}} uudelleen, aloita istunto Codex-tilassa (ei keskustelussa), lähetä kehote ja etsi sitten kutsu kohdasta"
     }
   },
   "connect": {

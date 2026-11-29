@@ -498,6 +498,7 @@
         "claudeCode": "Voer dit eenmaal uit, overal. Claude Code slaat de server op in <code>~/.claude.json</code>.",
         "claudeDesktop": "Zet dit in <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (op Windows <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), start vervolgens de app opnieuw op. Het spawnt de CLI, dus <code>routerly</code> moet in uw PATH staan.",
         "codex": "Zet dit in <code>~/.codex/config.toml</code>. Codex leest het token uit de omgeving, dus exporteer het in de shell waarmee u Codex start.",
+        "chatgptDesktop": "Open <code>~/.codex/config.toml</code> (of <code>$CODEX_HOME/config.toml</code> als die variabele is ingesteld), plak dit blok onderaan het bestand en start ChatGPT Desktop opnieuw. De app leest dit bestand in de Codex-modus; de chatmodus valt er niet onder.",
         "opencode": "Zet dit in <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Voer dit eenmaal uit. OpenClaw staat standaard op het sse-transport, dat Routerly niet bedient, dus het transport wordt expliciet ingesteld.",
         "cursor": "Zet dit in <code>~/.cursor/mcp.json</code>, of in <code>.cursor/mcp.json</code> om het op een project in te perken.",
@@ -3968,6 +3969,10 @@
       "restartAgent": "Herstart de agent, stuur hem een bericht vanuit Microsoft 365 Copilot en zoek vervolgens de aanroep in",
       "usageLink": "Gebruik",
       "cliReports": "Van dezelfde machine rapporteert de CLI wat het vindt:"
+    },
+    "chatgptDesktop": {
+      "scope": "Alleen de Codex-modus van de app loopt via Routerly. De gewone chat valt er niet onder: die prompts bereiken Routerly niet.",
+      "restart": "Start {{client}} opnieuw, begin een sessie in Codex-modus (niet de chat), stuur een prompt en zoek daarna de aanroep in"
     }
   },
   "connect": {

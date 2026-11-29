@@ -498,6 +498,7 @@
         "claudeCode": "Ejecuta esto una vez, en cualquier lugar. Claude Code guarda el servidor en <code>~/.claude.json</code>.",
         "claudeDesktop": "Colócalo en <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (en Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), luego reinicia la app. Ejecuta el CLI, así que <code>routerly</code> debe estar en tu PATH.",
         "codex": "Colócalo en <code>~/.codex/config.toml</code>. Codex lee el token desde el entorno, así que exportalo en el shell desde el que inicies Codex.",
+        "chatgptDesktop": "Abre <code>~/.codex/config.toml</code> (o <code>$CODEX_HOME/config.toml</code> si la variable está definida), pega este bloque al final del archivo y reinicia ChatGPT Desktop. La app lee este archivo en su modo Codex; el modo chat no está cubierto.",
         "opencode": "Colócalo en <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Ejecuta esto una vez. OpenClaw usa por defecto el transporte sse, que Routerly no ofrece, así que el transporte se fija explícitamente.",
         "cursor": "Colócalo en <code>~/.cursor/mcp.json</code>, o en <code>.cursor/mcp.json</code> para limitarlo a un proyecto.",
@@ -3968,6 +3969,10 @@
       "restartAgent": "Reinicia el agente, envíale un mensaje desde Microsoft 365 Copilot y luego busca la llamada en",
       "usageLink": "Uso",
       "cliReports": "Desde la misma máquina, la CLI reporta lo que encuentra:"
+    },
+    "chatgptDesktop": {
+      "scope": "Solo el modo Codex de la aplicación pasa por Routerly. El chat estándar no está cubierto: sus prompts no llegan a Routerly.",
+      "restart": "Reinicia {{client}}, abre una sesión en modo Codex (no el chat), envía un prompt y busca la llamada en"
     }
   },
   "connect": {

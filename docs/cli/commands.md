@@ -3048,6 +3048,8 @@ routerly clients list
 ├───────────────────┼───────────────────────┼───────────────────┼──────────┤
 │ codex             │ Codex                 │ auto-configurable │ llm, mcp │
 ├───────────────────┼───────────────────────┼───────────────────┼──────────┤
+│ chatgpt-desktop   │ ChatGPT Desktop       │ auto-configurable │ llm, mcp │
+├───────────────────┼───────────────────────┼───────────────────┼──────────┤
 │ opencode          │ OpenCode              │ auto-configurable │ llm, mcp │
 ├───────────────────┼───────────────────────┼───────────────────┼──────────┤
 │ openclaw          │ OpenClaw              │ documented        │ llm, mcp │
@@ -3376,7 +3378,7 @@ token to the management API; it cannot create tokens or change credentials.
 ## `routerly mcp`
 
 Inspect and exercise the [MCP server](../concepts/mcp.md): the tools Routerly
-exposes to MCP clients (Claude Code, Claude Desktop, Codex, OpenCode,
+exposes to MCP clients (Claude Code, Claude Desktop, Codex, ChatGPT Desktop, OpenCode,
 OpenClaw, and similar) over `/mcp`, plus the personal tokens those clients
 authenticate with.
 

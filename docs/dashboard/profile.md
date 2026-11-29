@@ -155,9 +155,9 @@ without any of the tool permissions sees an empty state here.
 ### Connect an MCP client
 
 Pick your client from the dropdown and the section shows where its
-configuration lives and the exact snippet to put there. Eight clients are
-covered: Claude Code, Claude Desktop, Codex, OpenCode, OpenClaw, Cursor,
-Cline, and Zed.
+configuration lives and the exact snippet to put there. Nine clients are
+covered: Claude Code, Claude Desktop, Codex, ChatGPT Desktop, OpenCode,
+OpenClaw, Cursor, Cline, and Zed.
 
 Here the snippet carries the placeholder `<YOUR_MCP_TOKEN>`, since the tab
 never holds a token after the one-time reveal. Replace it with one of yours,

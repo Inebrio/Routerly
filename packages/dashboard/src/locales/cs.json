@@ -498,6 +498,7 @@
         "claudeCode": "Spusťte to jednou, kdekoli. Claude Code uloží server do <code>~/.claude.json</code>.",
         "claudeDesktop": "Vložte to do <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (na Windows do <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), pak aplikaci restartujte. Spouští CLI, takže <code>routerly</code> musí být ve vaší PATH.",
         "codex": "Vložte to do <code>~/.codex/config.toml</code>. Codex čte token z prostředí, takže jej exportujte v shellu, ze kterého Codex spouštíte.",
+        "chatgptDesktop": "Otevřete <code>~/.codex/config.toml</code> (nebo <code>$CODEX_HOME/config.toml</code>, je-li nastavena tato proměnná), vložte tento blok na konec souboru a restartujte ChatGPT Desktop. Aplikace tento soubor čte v režimu Codex; režim chatu není pokryt.",
         "opencode": "Vložte to do <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Spusťte to jednou. OpenClaw standardně používá transport sse, který Routerly neposkytuje, proto je transport nastaven explicitně.",
         "cursor": "Vložte to do <code>~/.cursor/mcp.json</code>, nebo do <code>.cursor/mcp.json</code>, aby to platilo jen pro jeden projekt.",
@@ -3968,6 +3969,10 @@
       "restartAgent": "Restartujte agenta, pošlete mu zprávu z aplikace Microsoft 365 Copilot a poté vyhledejte volání v",
       "usageLink": "Využití",
       "cliReports": "Ze stejného počítače CLI reportuje, co najde:"
+    },
+    "chatgptDesktop": {
+      "scope": "Přes Routerly jde jen režim Codex v aplikaci. Běžný chat podporován není: jeho prompty se do Routerly nedostanou.",
+      "restart": "Restartujte {{client}}, zahajte relaci v režimu Codex (ne v chatu), odešlete prompt a pak volání najděte v části"
     }
   },
   "connect": {

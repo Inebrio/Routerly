@@ -86,7 +86,7 @@ function printManualSteps(meta: ClientMeta, steps: string, header: string): void
 }
 
 export function makeClientsCommand(): Command {
-  const cmd = new Command('clients').description('Configure local AI coding clients (Claude Code, Claude Desktop, Codex, OpenCode, OpenClaw, Continue, Cursor, Cline, Zed) to use Routerly');
+  const cmd = new Command('clients').description('Configure local AI coding clients (Claude Code, Claude Desktop, Codex, ChatGPT Desktop, OpenCode, OpenClaw, Continue, Cursor, Cline, Zed) to use Routerly');
 
   // ── clients list ─────────────────────────────────────────────────────────────
   cmd.command('list')

@@ -498,6 +498,7 @@
         "claudeCode": "இதை ஒருமுறை இயக்கவும், எங்கும். Claude Code மூலம் சேமிக்கிறது <code>~/.claude.json</code>.",
         "claudeDesktop": "இதை வைக்கவும் <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code> ), பின்னர் விண்ணப்பம் மறுதொடக்கம் செய். இது CLI தொடங்குவது, <code>routerly</code> உங்கள் PATH பட்டியல் இருக்க வேண்டும்.",
         "codex": "இதை வைக்கவும் <code>~/.codex/config.toml</code>. Codex சூழல் முதல் டோகன் வாசிக்கப்படுகிறது, அதனால் உங்கள் shell உள்ள ஏற்றுமதி Codex தொடங்குவது.",
+        "chatgptDesktop": "<code>~/.codex/config.toml</code> ஐத் திறக்கவும் (அல்லது இந்த மாறி அமைக்கப்பட்டிருந்தால் <code>$CODEX_HOME/config.toml</code>), இந்தத் தொகுதியைக் கோப்பின் இறுதியில் ஒட்டவும், பின்னர் ChatGPT Desktop ஐ மீண்டும் தொடங்கவும். பயன்பாடு Codex பயன்முறையில் இந்தக் கோப்பைப் படிக்கிறது; அரட்டைப் பயன்முறை இதில் சேர்க்கப்படவில்லை.",
         "opencode": "இதை வைக்கவும் <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "இதை ஒருமுறை இயக்கவும். OpenClaw sse போக்குவரத்து, யாவ் Routerly பெற்ற, முறப்பொருட்களையை நகாய் போக்குவரத்து அமைப்பு।",
         "cursor": "இதை வைக்கவும் <code>~/.cursor/mcp.json</code>, அல்லது <code>.cursor/mcp.json</code> ஒரு திரு சம்பந்தம்.",
@@ -3968,6 +3969,10 @@
       "restartAgent": "ஏஜென்ட்டை மறுதொடக்கம் செய்து, Microsoft 365 Copilot இலிருந்து ஒரு செய்தி அனுப்பி, பின்னர் அழைப்பை இங்கே தேடுங்கள்:",
       "usageLink": "उपयोग",
       "cliReports": "एक ही मशीन से, CLI रिपोर्ट करता है कि यह क्या पाता है:"
+    },
+    "chatgptDesktop": {
+      "scope": "செயலியின் Codex பயன்முறை மட்டுமே Routerly வழியாகச் செல்கிறது. வழக்கமான அரட்டை உள்ளடங்காது: அதன் ப்ராம்ப்ட்கள் Routerly-ஐ அடையாது.",
+      "restart": "{{client}}-ஐ மறுதொடக்கம் செய்து, Codex பயன்முறையில் (அரட்டையில் அல்ல) ஓர் அமர்வைத் தொடங்கி, ஒரு ப்ராம்ப்ட்டை அனுப்பி, பிறகு அழைப்பை இங்கே தேடுங்கள்:"
     }
   },
   "connect": {

@@ -12,6 +12,7 @@ const hintCodeComponents = { code: <code /> };
 const CLIENT_HINT_KEYS: Record<string, string> = {
   'claude-code': 'common.mcpClientGuide.hints.claudeCode',
   'claude-desktop': 'common.mcpClientGuide.hints.claudeDesktop',
+  'chatgpt-desktop': 'common.mcpClientGuide.hints.chatgptDesktop',
   codex: 'common.mcpClientGuide.hints.codex',
   opencode: 'common.mcpClientGuide.hints.opencode',
   openclaw: 'common.mcpClientGuide.hints.openclaw',

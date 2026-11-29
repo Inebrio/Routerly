@@ -126,6 +126,7 @@ const sidebars: SidebarsConfig = {
             'integrations/clients/claude-code',
             'integrations/clients/claude-desktop',
             'integrations/clients/codex',
+            'integrations/clients/chatgpt-desktop',
             'integrations/clients/opencode',
             'integrations/coding-agents-router',
             'integrations/clients/continue',
