@@ -3966,6 +3966,7 @@
     "checkItWorked": {
       "title": "Kontrollera att det fungerade",
       "restart": "Starta om {{client}}, skicka det en instruktion, titta sedan efter samtalet i",
+      "restartAgent": "Starta om agenten, skicka ett meddelande till den från Microsoft 365 Copilot och leta sedan efter anropet i",
       "usageLink": "Användning",
       "cliReports": "Från samma maskin rapporterar CLI vad den hittar:"
     },

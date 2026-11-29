@@ -3966,6 +3966,7 @@
     "checkItWorked": {
       "title": "Periksa itu berhasil",
       "restart": "Mulai ulang {{client}}, kirimkan prompt, lalu cari panggilan di",
+      "restartAgent": "Mulakan semula ejen, hantar mesej kepadanya daripada Microsoft 365 Copilot, kemudian cari panggilan di",
       "usageLink": "Penggunaan",
       "cliReports": "Dari mesin yang sama, CLI melaporkan apa yang ditemukannya:"
     },

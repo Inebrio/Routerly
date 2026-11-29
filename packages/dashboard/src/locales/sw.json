@@ -3966,6 +3966,7 @@
     "checkItWorked": {
       "title": "Kuchukuza ilifanya kazi",
       "restart": "Anzisha {{client}}, tumaombi, kisha tafuta simu katika",
+      "restartAgent": "Anzisha upya wakala, mtumie ujumbe kutoka Microsoft 365 Copilot, kisha tafuta simu katika",
       "usageLink": "Matumizi",
       "cliReports": "Kutoka kifo sawa, CLI inaripoti kile inakipata:"
     },

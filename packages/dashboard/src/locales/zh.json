@@ -3966,6 +3966,7 @@
     "checkItWorked": {
       "title": "检查它是否有效",
       "restart": "重启 {{client}}，向它发送提示，然后寻找调用在",
+      "restartAgent": "重启代理，从 Microsoft 365 Copilot 向它发送一条消息，然后在此处查找调用：",
       "usageLink": "使用",
       "cliReports": "从同一机器，CLI报告它发现的内容:"
     },

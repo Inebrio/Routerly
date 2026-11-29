@@ -164,7 +164,10 @@ export function ConnectClientPage() {
         <section>
           <div style={SECTION_TITLE}>{t('connectClient.checkItWorked.title')}</div>
           <p style={SECTION_TEXT}>
-            {t(codexModeOnly ? 'connectClient.chatgptDesktop.restart' : 'connectClient.checkItWorked.restart', { client: client.label })}{' '}
+            {client.id === 'microsoft-copilot'
+              // The variables are read by the agent, not by the Copilot app.
+              ? t('connectClient.checkItWorked.restartAgent')
+              : t(codexModeOnly ? 'connectClient.chatgptDesktop.restart' : 'connectClient.checkItWorked.restart', { client: client.label })}{' '}
             {canReport ? <Link to="/dashboard/usage">{t('connectClient.checkItWorked.usageLink')}</Link> : t('connectClient.checkItWorked.usageLink')}. {t('connectClient.checkItWorked.cliReports')}
           </p>
           <CopyBlock text="routerly clients doctor" />

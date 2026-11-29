@@ -3966,6 +3966,7 @@
     "checkItWorked": {
       "title": "Check it worked",
       "restart": "Restart {{client}}, send it a prompt, then look for the call in",
+      "restartAgent": "Restart the agent, send it a message from Microsoft 365 Copilot, then look for the call in",
       "usageLink": "Usage",
       "cliReports": "From the same machine, the CLI reports what it finds:"
     },

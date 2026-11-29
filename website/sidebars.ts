@@ -106,6 +106,7 @@ const sidebars: SidebarsConfig = {
             'integrations/open-webui',
             'integrations/openclaw',
             'integrations/librechat',
+            'integrations/microsoft-copilot-desktop',
           ],
         },
         {

@@ -3966,6 +3966,7 @@
     "checkItWorked": {
       "title": "Kontroller, at det virkede",
       "restart": "Genstart {{client}}, send en prompt, og se derefter efter opkaldet i",
+      "restartAgent": "Genstart agenten, send den en besked fra Microsoft 365 Copilot, og se derefter efter opkaldet i",
       "usageLink": "Forbrug",
       "cliReports": "Fra den samme maskine rapporterer CLI'en, hvad den finder:"
     },

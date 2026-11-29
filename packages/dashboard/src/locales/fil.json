@@ -3966,6 +3966,7 @@
     "checkItWorked": {
       "title": "Tingnan kung gumana",
       "restart": "I-restart ang {{client}}, magpadala ng prompt, pagkatapos hanapin ang tawag sa",
+      "restartAgent": "I-restart ang agent, padalhan ito ng mensahe mula sa Microsoft 365 Copilot, pagkatapos hanapin ang tawag sa",
       "usageLink": "Paggamit",
       "cliReports": "Mula sa parehong makina, iniuulat ng CLI ang kanyang natagpuan:"
     },

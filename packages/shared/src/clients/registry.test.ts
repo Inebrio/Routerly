@@ -27,6 +27,7 @@ describe('CLIENT_REGISTRY', () => {
       'zed',
       'generic-openai',
       'generic-anthropic',
+      'microsoft-copilot',
     ]);
   });
 
@@ -173,6 +174,13 @@ describe('buildSnippet', () => {
     expect(snippet).toContain(`Gateway base URL: ${BASE_URL}\n`);
     expect(snippet).not.toContain(`${BASE_URL}/v1`);
     expect(snippet).toContain(TOKEN);
+  });
+
+  it('microsoft-copilot: the agent variables, gateway root without /v1, auto model', () => {
+    expect(buildSnippet(meta('microsoft-copilot'), BASE_URL, TOKEN)).toBe(
+      `ROUTERLY_BASE_URL=${BASE_URL}\nROUTERLY_TOKEN=${TOKEN}\nROUTERLY_MODEL=routerly/ada`
+    );
+    expect(meta('microsoft-copilot').modes).toEqual(['llm']);
   });
 
   it('generic clients: the environment variables their own SDK reads', () => {

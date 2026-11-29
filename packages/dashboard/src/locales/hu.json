@@ -3966,6 +3966,7 @@
     "checkItWorked": {
       "title": "Ellenőrizze, hogy működik",
       "restart": "Indítsa újra az {{client}}, küldjön neki egy kérést, majd keresse meg az hívást az",
+      "restartAgent": "Indítsa újra az ügynököt, küldjön neki üzenetet a Microsoft 365 Copilot alkalmazásból, majd keresse meg a hívást itt:",
       "usageLink": "Használat",
       "cliReports": "Az ugyanaz az gépen, az CLI jelenti az mit talál:"
     },
