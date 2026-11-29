@@ -543,6 +543,8 @@ They also accept `quota` (`{ header?, headerMaxAgeSec?, declared?[], freeWindow?
 GET /api/connections/:id/catalog
 ```
 
+For `github-copilot` the entries are the chat models of the account's subscription (`GET /models` of its Copilot host), with catalog price and limits when the catalog knows the id, `pricing: null` otherwise. The import route uses the same list. Errors: `422 authorization_expired` (authorize the connection again), `502 github_unreachable`.
+
 **Auth**: `Authorization: Bearer <jwt>` (requires `connections:read` and `model:read`)
 
 The non-deprecated catalog models of the connection's provider (see [which models are proposed](../concepts/providers.md#which-models-are-proposed)), each in the shape of `GET /api/models/catalog` but with `present` (boolean) instead of `isConfigured`: `true` when **this** connection already has that upstream model.

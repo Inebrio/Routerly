@@ -18,7 +18,7 @@
  * Any credential not starting with `mock-` gets 401, so a real key can never be mistaken for a pass.
  *
  * Limits: replies are canned; real credentials, sessions and anti-bot defences are NOT validated.
- * GitHub Copilot (ROUT-655): device flow, token exchange and `/chat/completions`. Point the connection at the
+ * GitHub Copilot (ROUT-655): device flow, token exchange, `/models` and `/chat/completions`. Point the connection at the
  * mock with `--endpoint`, and start the service with `--import tools/provider-mocks/github-fetch.mjs` so the
  * GitHub calls land here. `POST /__mock/github {device,exchange,ttl}` changes the behaviour
  * (device: ok|pending|denied|expired, exchange: ok|401|403|429|500, ttl in seconds);
@@ -301,6 +301,20 @@ function githubAuth(res, url, state) {
   });
 }
 
+function copilotModels(res, cred) {
+  if (!cred.startsWith('mock-cop-')) return openAIError(res, 'unauthorized');
+  const model = (id, name, type = 'chat', extra = {}) => ({
+    id, name, ...extra,
+    capabilities: { type, limits: { max_context_window_tokens: 128000 }, supports: { tool_calls: true, vision: true, streaming: true } },
+  });
+  json(res, 200, { object: 'list', data: [
+    model('gpt-4.1', 'GPT-4.1'),
+    model('claude-sonnet-4', 'Claude Sonnet 4'),
+    model('blocked-by-policy', 'Disabled by the organization', 'chat', { policy: { state: 'disabled' } }),
+    model('text-embedding-3-small', 'Embedding', 'embeddings'),
+  ] });
+}
+
 function copilotChat(res, body, cred) {
   const model = String(body?.model ?? '');
   const forced = /mock-(429|401)/.exec(model)?.[1];
@@ -348,6 +362,7 @@ export async function startMocks({ port = 0, host = '127.0.0.1' } = {}) {
     const p = url.pathname;
     try {
       if (p.startsWith('/login/') || p === '/copilot_internal/v2/token') return githubAuth(res, url, github);
+      if (p === '/models') return copilotModels(res, bearer(req));
       if (p === '/chat/completions') return copilotChat(res, body, bearer(req));
       if (p.startsWith('/api/organizations')) return claudeWeb(req, res, url, body);
       if (p.startsWith('/backend-api/')) return chatgptWeb(req, res, url, body);

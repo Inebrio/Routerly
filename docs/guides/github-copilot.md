@@ -27,8 +27,11 @@ CLI:
 
 ```bash
 routerly connections authorize --label copilot
-routerly model add --id copilot/gpt-4.1 --provider github-copilot --connection copilot --price-untracked
+routerly connections catalog copilot            # models of your subscription
+routerly connections import copilot gpt-4.1     # or --all
 ```
+
+In the dashboard, open the connection and press **Import from the catalog**. The list is read from your account (`GET /models`): chat models only, without those your organization disabled. Imported models have no price (cost not tracked) until you set one. You can still add a model by id with `routerly model add`.
 
 ## Cost
 
@@ -50,4 +53,3 @@ To authorize again: `routerly connections authorize --connection <id>`, or **Re-
 - Models that Copilot serves only on `/responses` do not work.
 - Claude models go through chat completions, not `/v1/messages`.
 - GitHub Enterprise Cloud with data residency (GHE.com) is not supported.
-- The model list of the account is not read: register models by id.

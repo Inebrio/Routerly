@@ -266,3 +266,64 @@ export async function resolveGithubCopilotCredential(
   }
   return flight;
 }
+
+// ── Models of the account ────────────────────────────────────────────────────
+
+export interface CopilotAccountModel {
+  id: string;
+  notes?: string;
+  contextWindow?: number;
+  capabilities?: { tools?: boolean; vision?: boolean; streaming?: boolean };
+}
+
+interface RawModel {
+  id?: string;
+  name?: string;
+  policy?: { state?: string };
+  capabilities?: {
+    type?: string;
+    limits?: { max_context_window_tokens?: number };
+    supports?: { tool_calls?: boolean; vision?: boolean; streaming?: boolean };
+  };
+}
+
+/**
+ * Chat models the subscription gives access to, read from `GET /models` of the account's Copilot host.
+ * Models the organization policy disabled and non-chat models (the adapter serves chat only) are left out.
+ */
+export async function listCopilotModels(connection: ProviderConnection): Promise<CopilotAccountModel[]> {
+  const session = await resolveGithubCopilotCredential(connection);
+  let res: Response;
+  try {
+    res = await fetch(`${(connection.endpoint || session.apiBase).replace(/\/$/, '')}/models`, {
+      headers: { Accept: 'application/json', Authorization: `Bearer ${session.token}`, ...EDITOR_HEADERS },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+  } catch {
+    throw new CopilotAuthError('github copilot model list failed: network error or timeout');
+  }
+  if (res.status === 401) dropCopilotToken(session.token);
+  if (res.status === 401 || res.status === 403) throw new CopilotAuthError(`${COPILOT_REAUTH_MESSAGE} (HTTP ${res.status})`, res.status);
+  if (!res.ok) throw new CopilotAuthError(`github copilot model list failed: HTTP ${res.status}`, res.status);
+  const body = (await res.json().catch(() => undefined)) as { data?: RawModel[] } | undefined;
+  if (!Array.isArray(body?.data)) throw new CopilotAuthError('github copilot model list failed: unexpected answer', 502);
+  const models = new Map<string, CopilotAccountModel>();
+  for (const m of body.data) {
+    const type = m.capabilities?.type;
+    if (!m.id || m.policy?.state === 'disabled' || (type !== undefined && type !== 'chat')) continue;
+    const contextWindow = m.capabilities?.limits?.max_context_window_tokens;
+    const s = m.capabilities?.supports;
+    const capabilities = {
+      ...(s?.tool_calls !== undefined ? { tools: s.tool_calls } : {}),
+      ...(s?.vision !== undefined ? { vision: s.vision } : {}),
+      ...(s?.streaming !== undefined ? { streaming: s.streaming } : {}),
+    };
+    models.set(m.id, {
+      id: m.id,
+      ...(m.name ? { notes: m.name } : {}),
+      ...(contextWindow ? { contextWindow } : {}),
+      ...(Object.keys(capabilities).length ? { capabilities } : {}),
+    });
+  }
+  return [...models.values()];
+}

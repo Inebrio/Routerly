@@ -445,7 +445,7 @@ Seen by the ROUT-945 test on 28/11/2026 (/opt/routerly/evidence/ROUT-945/); not 
 - Trace blocks in the light theme — hardcoded pale colors (injection rule name, captured-text label, entity and outcome pills) are hard to read on white. Where: `components/TraceEntryRenderer.tsx`. Evidence: `/opt/routerly/evidence/ROUT-945/dev/r3-detail-1440-it-light.png`. Good looks like: theme variables with readable contrast in both themes. Status: open.
 
 ## Added by ROUT-655 (GitHub Copilot provider, 28/11/2026)
-- GitHub Copilot relies on an undocumented API: public client id and editor headers of the VS Code extension, `copilot_internal/v2/token`. Never verified against a real account (device flow, exchange, chat, headers are tested on mocks only). Good looks like: a run with a real account, or a documented API. Status: open.
+- GitHub Copilot relies on an undocumented API: public client id and editor headers of the VS Code extension, `copilot_internal/v2/token`. Never verified against a real account (device flow, exchange, `/models`, chat, headers are tested on mocks only). Good looks like: a run with a real account, or a documented API. Status: open.
 - GitHub Copilot: models served only on `/responses`, the native `/v1/messages` of Claude models and GHE.com data residency are not supported. Status: open.
 - The subscription and web notices of `ConnectionCredentialsFields.tsx` use literal colours and inline styles instead of `notice-*` classes (`CopyCode` moved to theme tokens in ROUT-655). Status: open.
 - UAT catalog `docs/uat` is not in the repository: new cases cannot be added to it. Status: open.

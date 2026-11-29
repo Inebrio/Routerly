@@ -302,6 +302,13 @@ describe('ConnectionDetailPage (ROUT-835): connection and models on their own pa
     expect(screen.queryByRole('link', { name: /Import from the catalog/ })).toBeNull();
   });
 
+  it('github-copilot has the import entry even without catalog models: the list comes from the account (ROUT-655)', async () => {
+    mockGetConnections.mockResolvedValue([makeConnection({ providerId: 'github-copilot' })]);
+    mockGetProviders.mockResolvedValue({});
+    renderDetail();
+    await waitFor(() => expect(screen.queryByRole('link', { name: /Import from the catalog/ })).not.toBeNull());
+  });
+
   it('a provider with catalog models: the import entry is shown, with no note about verification (ROUT-938)', async () => {
     renderDetail();
     await waitFor(() => expect(screen.queryByRole('link', { name: /Import from the catalog/ })).not.toBeNull());

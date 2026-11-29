@@ -24,6 +24,7 @@ import { getConnectionQuotaWindows } from '../budget/budget.js';
 import {
   startCopilotDeviceFlow, pollCopilotDeviceFlow, exchangeCopilotToken,
   keepAuthorization, peekAuthorization, consumeAuthorization, CopilotAuthError,
+  listCopilotModels,
 } from '../provider/github-copilot.js';
 
 // ── Route-local auth helpers (mirrors api.ts; no shared route-helper module exists) ──
@@ -571,11 +572,27 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     const connection = (await readConfig('connections')).find(c => c.id === connectionId);
     if (!connection) return { status: 404 as const, body: { error: 'not_found', message: 'Connection not found' } };
     const catalog = await catalogFetcher.get(PRODUCT_VERSION).catch(() => ({}) as ProviderCatalog);
-    const models = (catalog[connection.providerId]?.models ?? []).filter(isProposable);
+    let listed = catalog[connection.providerId]?.models ?? [];
+    // GitHub Copilot: what a subscription offers is read from the account; a catalog entry, when there is one,
+    // supplies price and limits. A model only the account knows is not `fromCatalog`, so no sync withdraws it.
+    const fromCatalog = new Set(listed.map(m => m.id));
+    if (connection.providerId === 'github-copilot') {
+      try {
+        const known = new Map(listed.map(m => [m.id, m]));
+        listed = (await listCopilotModels(connection)).map(m => known.get(m.id) ?? m);
+      } catch (err) {
+        if (!(err instanceof CopilotAuthError)) throw err;
+        // Never a 401: for the dashboard that means its own session expired.
+        return err.status === 401 || err.status === 403
+          ? { status: 422 as const, body: { error: 'authorization_expired', message: err.message } }
+          : { status: 502 as const, body: { error: 'github_unreachable', message: err.message } };
+      }
+    }
+    const models = listed.filter(isProposable);
     if (models.length === 0) {
       return { status: 422 as const, body: { error: 'connection_without_catalog', message: `The catalog has no models for provider "${connection.providerId}"; add the model by hand` } };
     }
-    return { connection, models };
+    return { connection, models, fromCatalog };
   }
 
   fastify.get<{ Params: { id: string } }>('/api/connections/:id/catalog', async (req, reply) => {
@@ -595,7 +612,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid import request', parsed.error));
     const res = await connectionCatalog(req.params.id);
     if ('status' in res) return reply.status(res.status).send(res.body);
-    const { connection, models } = res;
+    const { connection, models, fromCatalog } = res;
     const enabled = parsed.data.enabled ?? true;
     const added: string[] = [];
     const skipped: { upstreamModelId: string; reason: 'not_in_catalog' | 'already_present' | 'id_taken' }[] = [];
@@ -608,7 +625,9 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
         if (present.has(upstreamModelId)) { skipped.push({ upstreamModelId, reason: 'already_present' }); continue; }
         const id = `${connection.label}/${upstreamModelId}`;
         if (next.some(i => i.id === id)) { skipped.push({ upstreamModelId, reason: 'id_taken' }); continue; }
-        next.push(instanceFromCatalogEntry(connection.id, id, entry, { enabled }));
+        const instance = instanceFromCatalogEntry(connection.id, id, entry, { enabled });
+        if (!fromCatalog.has(upstreamModelId)) delete instance.source;
+        next.push(instance);
         added.push(id);
       }
       return added.length ? next : instances;

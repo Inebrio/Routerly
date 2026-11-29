@@ -8,7 +8,7 @@
  */
 const mock = process.env.PROVIDER_MOCK_URL ?? 'http://127.0.0.1:4010';
 const real = globalThis.fetch;
-const KNOWN = ['/login/device/code', '/login/oauth/access_token', '/copilot_internal/v2/token', '/chat/completions'];
+const KNOWN = ['/login/device/code', '/login/oauth/access_token', '/copilot_internal/v2/token', '/chat/completions', '/models'];
 
 globalThis.fetch = (input, init) => {
   const url = new URL(input instanceof Request ? input.url : input);

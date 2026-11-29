@@ -1,3 +1,4 @@
+import { clearCopilotSessions } from '../provider/github-copilot.js'
 import { describe, it, expect, vi, afterEach, beforeEach, beforeAll } from 'vitest'
 import Fastify from 'fastify'
 
@@ -1587,6 +1588,56 @@ describe('GitHub Copilot connection routes', () => {
     const res = await create(app, {})
     await app.close()
     expect(res.statusCode).toBe(400)
+  })
+
+  describe('models of the account (ROUT-655)', () => {
+    const connection = () => ({ id: 'c1', label: 'cop', providerId: 'github-copilot', enabled: true, credentials: { oauthEnc: encryptCredential('gho_secret') } })
+    function seed(instances: unknown[] = []) {
+      auth('connections:read')
+      mockVerifyToken.mockReturnValue({ sub: 'u', role: 'r' } as any)
+      mockReadConfig.mockImplementation(async (key: string) => key === 'connections' ? [connection()]
+        : key === 'instances' ? instances
+        : key === 'roles' ? [{ id: 'r', name: 'r', permissions: ['connections:read', 'connections:manage', 'model:read', 'model:write'] }]
+        : key === 'users' ? [{ id: 'u', roleId: 'r' }] : [])
+    }
+    function stubAccount(status = 200) {
+      clearCopilotSessions()
+      vi.stubGlobal('fetch', vi.fn(async (input: string) => input.endsWith('/copilot_internal/v2/token')
+        ? reply({ token: 'cop', expires_at: 4102444800 })
+        : reply({ data: [
+          { id: 'gpt-4.1', name: 'GPT-4.1', capabilities: { type: 'chat', limits: { max_context_window_tokens: 128000 }, supports: { tool_calls: true } } },
+          { id: 'off', policy: { state: 'disabled' } },
+          { id: 'embed', capabilities: { type: 'embeddings' } },
+        ] }, status)))
+    }
+
+    it('lists the chat models of the subscription and imports them without price', async () => {
+      const app = await buildApp()
+      seed()
+      stubAccount()
+      const list = await app.inject({ method: 'GET', url: '/api/connections/c1/catalog', headers })
+      expect(list.json()).toEqual([expect.objectContaining({ id: 'gpt-4.1', contextWindow: 128000, pricing: null, present: false })])
+      mockWriteConfig.mockClear()
+      const res = await app.inject({ method: 'POST', url: '/api/connections/c1/models/import', headers, payload: { models: ['gpt-4.1', 'off'] } })
+      await app.close()
+      const saved = mockWriteConfig.mock.calls.find(c => c[0] === 'instances')![1]
+      expect(res.json()).toEqual({ added: ['cop/gpt-4.1'], skipped: [{ upstreamModelId: 'off', reason: 'not_in_catalog' }] })
+      expect(saved).toEqual([expect.objectContaining({ id: 'cop/gpt-4.1', connectionId: 'c1', upstreamModelId: 'gpt-4.1', enabled: true })])
+      expect(saved[0]).not.toHaveProperty('source')
+      expect(saved[0]).not.toHaveProperty('cost')
+    })
+
+    it.each([[401, 422, 'authorization_expired'], [403, 422, 'authorization_expired'], [500, 502, 'github_unreachable']])(
+      'an account answering %i is a %i %s', async (upstream, status, error) => {
+        const app = await buildApp()
+        seed()
+        stubAccount(upstream)
+        const res = await app.inject({ method: 'GET', url: '/api/connections/c1/catalog', headers })
+        await app.close()
+        expect(res.statusCode).toBe(status)
+        expect(res.json().error).toBe(error)
+        expect(res.body).not.toContain('gho_secret')
+      })
   })
 
   it('has no upstream model list (ROUT-862)', async () => {

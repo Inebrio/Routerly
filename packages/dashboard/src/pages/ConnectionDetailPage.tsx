@@ -50,7 +50,8 @@ export function ConnectionDetailPage() {
           getProviders().then(p => {
             if (!live) return;
             const entries = (p[found.providerId]?.models ?? []).filter(m => !m.deprecated);
-            setHasCatalog(entries.length > 0);
+            // GitHub Copilot lists the models of the account itself.
+            setHasCatalog(entries.length > 0 || found.providerId === 'github-copilot');
           }).catch(() => {});
         }
       })

@@ -455,9 +455,10 @@ Sources are tried in order: header, declared, measured. A value past its validit
 
   // ── connections catalog ──
   cmd.command('catalog <idOrLabel>')
-    .description("List the built-in catalog models of a connection's provider, marking those already on the connection")
+    .description("List the models you can import into a connection (catalog; for github-copilot, the account), marking those already on it")
     .option('--json', 'Output raw JSON (entries with `present`)')
     .addHelpText('after', `
+For github-copilot the list is read from the account's subscription.
 A provider without a catalog (custom, azure-openai, deepinfra, zerogpu...) answers with an error: add its models by hand with:
   routerly model add --id <name>/<model> --provider <provider> --connection <connection> --input-price <usd> --output-price <usd>
   (<provider> is the connection's provider, e.g. deepinfra; use custom only for a custom connection.
@@ -543,7 +544,8 @@ Examples:
 Examples:
   routerly connections authorize --label "Copilot"
   routerly connections authorize --connection c1
-  routerly model add --id <connection>/gpt-4.1 --provider github-copilot --connection <connection> --price-untracked
+  routerly connections catalog <connection>           # models of the subscription
+  routerly connections import <connection> gpt-4.1
 `)
     .action(async (opts: { label?: string; connection?: string }) => {
       try {
