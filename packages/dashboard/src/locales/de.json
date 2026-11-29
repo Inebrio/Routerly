@@ -2516,6 +2516,19 @@
         "freeWindow": "Fenster des kostenlosen Kontingents",
         "freeWindowHint": "Fenster dieser Verbindung mit dem kostenlosen Kontingent, gelesen von „$t(common.routingPolicies.labels.quota-first)“. Leer = kein kostenloses Kontingent.",
         "freeWindowNone": "Keines"
+      },
+      "copilot": {
+        "termsNote": "Inoffizielle Integration: Die Copilot-API ist nicht öffentlich dokumentiert. Prüfen Sie, ob Ihr Tarif und die Richtlinie Ihrer Organisation die Nutzung über ein Gateway erlauben. Eine Copilot-Lizenz gilt für eine Person.",
+        "authorize": "Mit GitHub autorisieren",
+        "reauthorize": "Erneut mit GitHub autorisieren",
+        "openStep": "Öffnen Sie",
+        "waiting": "Warten auf Ihre Autorisierung auf GitHub…",
+        "authorized": "Autorisiert. Speichern Sie die Verbindung, um das Token abzulegen.",
+        "expired": "Der Code ist abgelaufen. Starten Sie die Autorisierung erneut.",
+        "denied": "Autorisierung auf GitHub abgelehnt.",
+        "authorizeFirst": "Autorisieren Sie vor dem Speichern mit GitHub.",
+        "noAccess": "Dieses Konto hat keinen Zugriff auf GitHub Copilot.",
+        "unreachable": "GitHub ist nicht erreichbar. Versuchen Sie es erneut."
       }
     },
     "tree": {
@@ -2799,7 +2812,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max-Abonnement)",
-        "openaiOauth": "OpenAI (ChatGPT Plus/Pro-Abonnement)"
+        "openaiOauth": "OpenAI (ChatGPT Plus/Pro-Abonnement)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "Änderungen speichern",
       "createClone": "Klon erstellen",
@@ -4872,6 +4886,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "Diese Modelle können keinen Traffic empfangen: {{models}}. Aktivieren Sie sie unter Modelle oder wählen Sie andere.",
-    "api_key_required": "Ollama Cloud benötigt einen API-Schlüssel. Erstelle einen unter ollama.com/settings/keys"
+    "api_key_required": "Ollama Cloud benötigt einen API-Schlüssel. Erstelle einen unter ollama.com/settings/keys",
+    "authorization_expired": "Die GitHub-Autorisierung ist abgelaufen oder wurde widerrufen. Autorisieren Sie erneut.",
+    "github_unreachable": "GitHub ist nicht erreichbar. Versuchen Sie es erneut."
   }
 }

@@ -2516,6 +2516,19 @@
         "freeWindow": "Ücretsiz kota penceresi",
         "freeWindowHint": "Bu bağlantının ücretsiz kotayı taşıyan penceresi; „$t(common.routingPolicies.labels.quota-first)“ ilkesi okur. Boş = ücretsiz kota yok.",
         "freeWindowNone": "Yok"
+      },
+      "copilot": {
+        "termsNote": "Resmi olmayan entegrasyon: Copilot API'si herkese açık olarak belgelenmemiştir. Planınızın ve kuruluşunuzun politikasının ağ geçidi üzerinden kullanıma izin verdiğini doğrulayın. Bir Copilot lisansı tek kişiliktir.",
+        "authorize": "GitHub ile yetkilendir",
+        "reauthorize": "GitHub ile yeniden yetkilendir",
+        "openStep": "Açın",
+        "waiting": "GitHub'da yetkilendirmeniz bekleniyor…",
+        "authorized": "Yetkilendirildi. Belirteci saklamak için bağlantıyı kaydedin.",
+        "expired": "Kodun süresi doldu. Yetkilendirmeyi yeniden başlatın.",
+        "denied": "Yetkilendirme GitHub'da reddedildi.",
+        "authorizeFirst": "Kaydetmeden önce GitHub ile yetkilendirin.",
+        "noAccess": "Bu hesabın GitHub Copilot erişimi yok.",
+        "unreachable": "GitHub'a ulaşılamadı. Yeniden deneyin."
       }
     },
     "tree": {
@@ -2799,7 +2812,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max aboneliği)",
-        "openaiOauth": "OpenAI (ChatGPT Plus/Pro aboneliği)"
+        "openaiOauth": "OpenAI (ChatGPT Plus/Pro aboneliği)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "Değişiklikleri kaydet",
       "createClone": "Klon oluştur",
@@ -4872,6 +4886,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "Bu modeller trafik alamaz: {{models}}. Modeller sayfasında etkinleştirin veya başkalarını seçin.",
-    "api_key_required": "Ollama Cloud bir API anahtarı gerektirir. ollama.com/settings/keys adresinden oluşturun"
+    "api_key_required": "Ollama Cloud bir API anahtarı gerektirir. ollama.com/settings/keys adresinden oluşturun",
+    "authorization_expired": "GitHub yetkilendirmesinin süresi doldu veya iptal edildi. Yeniden yetkilendirin.",
+    "github_unreachable": "GitHub'a ulaşılamadı. Tekrar deneyin."
   }
 }

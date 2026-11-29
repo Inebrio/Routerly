@@ -2516,6 +2516,19 @@
         "freeWindow": "Jendela kuota gratis",
         "freeWindowHint": "Jendela koneksi ini yang berisi kuota gratis, dibaca oleh kebijakan „$t(common.routingPolicies.labels.quota-first)”. Kosong = tanpa kuota gratis.",
         "freeWindowNone": "Tidak ada"
+      },
+      "copilot": {
+        "termsNote": "Integrasi tidak resmi: API Copilot tidak didokumentasikan secara publik. Pastikan paket Anda dan kebijakan organisasi mengizinkan penggunaan melalui gateway. Satu lisensi Copilot untuk satu orang.",
+        "authorize": "Otorisasi dengan GitHub",
+        "reauthorize": "Otorisasi ulang dengan GitHub",
+        "openStep": "Buka",
+        "waiting": "Menunggu otorisasi Anda di GitHub…",
+        "authorized": "Diotorisasi. Simpan koneksi untuk menyimpan token.",
+        "expired": "Kode kedaluwarsa. Mulai lagi otorisasi.",
+        "denied": "Otorisasi ditolak di GitHub.",
+        "authorizeFirst": "Otorisasi dengan GitHub sebelum menyimpan.",
+        "noAccess": "Akun ini tidak memiliki akses ke GitHub Copilot.",
+        "unreachable": "GitHub tidak dapat dihubungi. Coba lagi."
       }
     },
     "tree": {
@@ -2799,7 +2812,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (langganan Pro/Max)",
-        "openaiOauth": "OpenAI (langganan ChatGPT Plus/Pro)"
+        "openaiOauth": "OpenAI (langganan ChatGPT Plus/Pro)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "Simpan perubahan",
       "createClone": "Buat klon",
@@ -4872,6 +4886,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "Model berikut tidak dapat menerima trafik: {{models}}. Aktifkan di halaman Model atau pilih yang lain.",
-    "api_key_required": "Ollama Cloud memerlukan kunci API. Buat satu di ollama.com/settings/keys"
+    "api_key_required": "Ollama Cloud memerlukan kunci API. Buat satu di ollama.com/settings/keys",
+    "authorization_expired": "Otorisasi GitHub kedaluwarsa atau dicabut. Otorisasi lagi.",
+    "github_unreachable": "GitHub tidak dapat dijangkau. Coba lagi."
   }
 }

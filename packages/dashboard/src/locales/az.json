@@ -2516,6 +2516,19 @@
         "freeWindow": "Pulsuz kvota pəncərəsi",
         "freeWindowHint": "Bu bağlantının pulsuz kvotanı saxlayan pəncərəsi; \"$t(common.routingPolicies.labels.quota-first)\" siyasəti oxuyur. Boş = pulsuz kvota yoxdur.",
         "freeWindowNone": "Yoxdur"
+      },
+      "copilot": {
+        "termsNote": "Qeyri-rəsmi inteqrasiya: Copilot API açıq sənədləşdirilməyib. Planınızın və təşkilatınızın siyasətinin şlüz vasitəsilə istifadəyə icazə verdiyini yoxlayın. Bir Copilot lisenziyası bir nəfər üçündür.",
+        "authorize": "GitHub ilə avtorizasiya et",
+        "reauthorize": "GitHub ilə yenidən avtorizasiya et",
+        "openStep": "Açın",
+        "waiting": "GitHub-da avtorizasiyanız gözlənilir…",
+        "authorized": "Avtorizasiya edildi. Tokeni saxlamaq üçün bağlantını yadda saxlayın.",
+        "expired": "Kodun müddəti bitdi. Avtorizasiyaya yenidən başlayın.",
+        "denied": "GitHub-da avtorizasiya rədd edildi.",
+        "authorizeFirst": "Yadda saxlamazdan əvvəl GitHub ilə avtorizasiya edin.",
+        "noAccess": "Bu hesabın GitHub Copilot-a girişi yoxdur.",
+        "unreachable": "GitHub ilə əlaqə qurmaq mümkün olmadı. Yenidən cəhd edin."
       }
     },
     "tree": {
@@ -2799,7 +2812,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max abunəsi)",
-        "openaiOauth": "OpenAI (ChatGPT Plus/Pro abunəsi)"
+        "openaiOauth": "OpenAI (ChatGPT Plus/Pro abunəsi)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "Dəyişiklikləri saxla",
       "createClone": "Klon yarat",
@@ -4871,6 +4885,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "Bu modellər trafik qəbul edə bilməz: {{models}}. Onları Modellər bölməsində aktivləşdirin və ya başqalarını seçin.",
-    "api_key_required": "Ollama Cloud API açarı tələb edir. ollama.com/settings/keys ünvanında yaradın"
+    "api_key_required": "Ollama Cloud API açarı tələb edir. ollama.com/settings/keys ünvanında yaradın",
+    "authorization_expired": "GitHub avtorizasiyasının vaxtı bitib və ya ləğv edilib. Yenidən avtorizasiya edin.",
+    "github_unreachable": "GitHub-a qoşulmaq mümkün olmadı. Yenidən cəhd edin."
   }
 }

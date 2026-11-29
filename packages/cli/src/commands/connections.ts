@@ -455,9 +455,10 @@ Sources are tried in order: header, declared, measured. A value past its validit
 
   // ── connections catalog ──
   cmd.command('catalog <idOrLabel>')
-    .description("List the built-in catalog models of a connection's provider, marking those already on the connection")
+    .description("List the models you can import into a connection (catalog; for github-copilot, the account), marking those already on it")
     .option('--json', 'Output raw JSON (entries with `present`)')
     .addHelpText('after', `
+For github-copilot the list is read from the account's subscription.
 A provider without a catalog (custom, azure-openai, deepinfra, zerogpu...) answers with an error: add its models by hand with:
   routerly model add --id <name>/<model> --provider <provider> --connection <connection> --input-price <usd> --output-price <usd>
   (<provider> is the connection's provider, e.g. deepinfra; use custom only for a custom connection.
@@ -530,6 +531,56 @@ Examples:
         } else {
           console.error(chalk.red(`Error: ${(err as Error).message}`));
         }
+        process.exit(1);
+      }
+    });
+
+  // ── connections authorize ──
+  cmd.command('authorize')
+    .description('Authorize a GitHub Copilot connection through the GitHub device flow')
+    .option('--label <label>', 'Label for the new connection (default: generated)')
+    .option('--connection <idOrLabel>', 'Re-authorize an existing github-copilot connection instead of creating one')
+    .addHelpText('after', `
+Examples:
+  routerly connections authorize --label "Copilot"
+  routerly connections authorize --connection c1
+  routerly connections catalog <connection>           # models of the subscription
+  routerly connections import <connection> gpt-4.1
+`)
+    .action(async (opts: { label?: string; connection?: string }) => {
+      try {
+        // Resolved before the device flow: an unknown connection fails at once.
+        const existing = opts.connection ? await resolveConnection(opts.connection) : undefined;
+        const d = await api<{ deviceCode: string; userCode: string; verificationUri: string; expiresIn: number; interval: number }>(
+          'POST', '/api/connections/github-copilot/device-code');
+        console.log(`Open ${chalk.cyan(d.verificationUri)} and enter the code: ${chalk.bold(d.userCode)}`);
+        console.log(chalk.gray('Waiting for authorization...'));
+        let interval = d.interval;
+        const deadline = Date.now() + d.expiresIn * 1000;
+        let authorizationId: string | undefined;
+        while (!authorizationId) {
+          if (Date.now() > deadline) throw new Error('device code expired; run the command again');
+          await new Promise(r => setTimeout(r, interval * 1000));
+          const r = await api<{ status: string; authorizationId?: string }>(
+            'POST', '/api/connections/github-copilot/device-poll', { deviceCode: d.deviceCode });
+          if (r.status === 'authorized') authorizationId = r.authorizationId;
+          else if (r.status === 'slow_down') interval += 5;
+          else if (r.status === 'expired') throw new Error('device code expired; run the command again');
+          else if (r.status === 'denied') throw new Error('authorization denied on GitHub');
+          else if (r.status === 'no_access') throw new Error('this account has no access to GitHub Copilot');
+        }
+        const credentials = { authorizationId };
+        if (existing) {
+          await api<ProviderConnection>('PATCH', `/api/connections/${encodeURIComponent(existing.id)}`, { credentials });
+          console.log(chalk.green(`✓ Connection "${opts.connection}" re-authorized.`));
+        } else {
+          const created = await api<ProviderConnection>('POST', '/api/connections', {
+            providerId: 'github-copilot', ...(opts.label ? { label: opts.label } : {}), credentials, enabled: true,
+          });
+          console.log(chalk.green(`✓ Connection "${created.label}" added (id: ${created.id}).`));
+        }
+      } catch (err) {
+        console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
       }
     });

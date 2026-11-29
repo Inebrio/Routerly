@@ -2516,6 +2516,19 @@
         "freeWindow": "مفت کوٹے کی ونڈو",
         "freeWindowHint": "اس کنکشن کی وہ ونڈو جس میں مفت کوٹہ ہے، جسے \"$t(common.routingPolicies.labels.quota-first)\" پالیسی پڑھتی ہے۔ خالی = مفت کوٹہ نہیں۔",
         "freeWindowNone": "کوئی نہیں"
+      },
+      "copilot": {
+        "termsNote": "غیر سرکاری انضمام: Copilot API کی عوامی دستاویزات موجود نہیں۔ تصدیق کریں کہ آپ کا پلان اور ادارے کی پالیسی گیٹ وے کے ذریعے استعمال کی اجازت دیتے ہیں۔ ایک Copilot لائسنس ایک شخص کے لیے ہے۔",
+        "authorize": "GitHub سے اجازت دیں",
+        "reauthorize": "GitHub سے دوبارہ اجازت دیں",
+        "openStep": "کھولیں",
+        "waiting": "GitHub پر آپ کی اجازت کا انتظار ہے…",
+        "authorized": "اجازت مل گئی۔ ٹوکن محفوظ کرنے کے لیے کنکشن محفوظ کریں۔",
+        "expired": "کوڈ کی میعاد ختم ہو گئی۔ اجازت دوبارہ شروع کریں۔",
+        "denied": "GitHub پر اجازت مسترد ہوئی۔",
+        "authorizeFirst": "محفوظ کرنے سے پہلے GitHub سے اجازت دیں۔",
+        "noAccess": "اس اکاؤنٹ کو GitHub Copilot تک رسائی حاصل نہیں۔",
+        "unreachable": "GitHub تک رسائی نہ ہو سکی۔ دوبارہ کوشش کریں۔"
       }
     },
     "tree": {
@@ -2799,7 +2812,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max رکنیت)",
-        "openaiOauth": "OpenAI (ChatGPT Plus/Pro رکنیت)"
+        "openaiOauth": "OpenAI (ChatGPT Plus/Pro رکنیت)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "تبدیلیاں محفوظ کریں",
       "createClone": "کلون بنائیں",
@@ -4872,6 +4886,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "یہ ماڈلز ٹریفک وصول نہیں کر سکتے: {{models}}۔ انہیں ماڈلز میں فعال کریں یا دوسرے منتخب کریں۔",
-    "api_key_required": "Ollama Cloud کو API کلید درکار ہے۔ ollama.com/settings/keys پر ایک بنائیں"
+    "api_key_required": "Ollama Cloud کو API کلید درکار ہے۔ ollama.com/settings/keys پر ایک بنائیں",
+    "authorization_expired": "GitHub کی اجازت ختم یا منسوخ ہو چکی ہے۔ دوبارہ اجازت دیں۔",
+    "github_unreachable": "GitHub تک رسائی نہیں ہو سکی۔ دوبارہ کوشش کریں۔"
   }
 }

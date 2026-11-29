@@ -21,6 +21,11 @@ import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
 import { encryptCredential } from '../../lib/crypto-cred.js';
 import { privacyMetadataSchema } from '../routing/privacy.js';
 import { getConnectionQuotaWindows } from '../budget/budget.js';
+import {
+  startCopilotDeviceFlow, pollCopilotDeviceFlow, exchangeCopilotToken,
+  keepAuthorization, peekAuthorization, consumeAuthorization, CopilotAuthError,
+  listCopilotModels,
+} from '../provider/github-copilot.js';
 
 // ── Route-local auth helpers (mirrors api.ts; no shared route-helper module exists) ──
 
@@ -34,6 +39,22 @@ function audit(req: FastifyRequest, action: string, result: AuditEntry['result']
     ...(details !== undefined ? { details } : {}),
   });
 }
+
+/** Swaps `authorizationId` for the token the service kept; `null` when it cannot be used. */
+function withAuthorization<T extends { authorizationId?: string | undefined; oauthPlain?: string | undefined }>(
+  req: FastifyRequest, providerId: string, credentials: T,
+): T | null {
+  if (!credentials.authorizationId) return credentials;
+  const token = providerId === 'github-copilot'
+    ? peekAuthorization(credentials.authorizationId, req.dashUser?.id ?? 'unknown')
+    : undefined;
+  return token ? { ...credentials, oauthPlain: token } : null;
+}
+
+const AUTHORIZATION_EXPIRED = {
+  error: 'authorization_expired',
+  message: 'The GitHub authorization is unknown, expired or already used: authorize again',
+};
 
 function requirePerm(req: FastifyRequest, perm: Permission, reply: FastifyReply): boolean {
   if (!req.dashUser?.permissions.includes(perm)) {
@@ -252,6 +273,8 @@ const credentialFieldsSchema = z.object({
   vertexProjectId: z.string(),
   vertexLocation: z.string(),
   vertexServiceAccountKey: z.string(),
+  // github-copilot: single-use id of a finished device authorization (the token stays in the service).
+  authorizationId: z.string(),
 }).partial();
 
 const isoDate = z.string().refine(v => !Number.isNaN(Date.parse(v)), 'must be an ISO date');
@@ -383,10 +406,12 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
 
     const badToken = oauthTokenWhitespaceBody(parsed.data.providerId, parsed.data.credentials ?? {}, key => `credentials.${key}`);
     if (badToken) return reply.status(400).send(badToken);
-    const credentials = buildConnectionCredentials(parsed.data.providerId, parsed.data.credentials ?? {});
+    const input = withAuthorization(req, parsed.data.providerId, parsed.data.credentials ?? {});
+    if (!input) return reply.status(400).send(AUTHORIZATION_EXPIRED);
+    const credentials = buildConnectionCredentials(parsed.data.providerId, input);
     // An anthropic-oauth connection without its token can never work: reject it at creation.
     // (openai-oauth is exempt: blank means the default ~/.codex/auth.json.)
-    if (parsed.data.providerId === 'anthropic-oauth' && !credentials.oauthEnc) {
+    if ((parsed.data.providerId === 'anthropic-oauth' || parsed.data.providerId === 'github-copilot') && !credentials.oauthEnc) {
       return reply.status(400).send({ error: 'oauth_token_required', message: 'OAuth token is required' });
     }
     // Ollama Cloud rejects every request without a key (401): refuse the connection up front.
@@ -405,6 +430,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     if (parsed.data.quota === null) delete connection.quota;
     connections.push(connection);
     await writeConfig('connections', connections);
+    if (input.authorizationId) consumeAuthorization(input.authorizationId);
     audit(req, 'connection:create', 'success', { id: connection.id });
     const sync = connection.catalogSync ? await syncConnection(req, connection.id) : emptySync();
     return reply.status(201).send({ ...redactConnection(connection), sync });
@@ -434,12 +460,16 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
       if ('error' in resolved) return reply.status(400).send({ error: 'label_taken', message: resolved.error });
       patchData.label = resolved.label;
     }
-    if (parsed.data.credentials) {
+    const input = parsed.data.credentials
+      ? withAuthorization(req, effectiveProviderId, parsed.data.credentials)
+      : undefined;
+    if (input === null) return reply.status(400).send(AUTHORIZATION_EXPIRED);
+    if (input) {
       // Partial-preserving: merge only the mapped, non-empty fields onto the stored credentials so
       // patching one field never clobbers the others. Absent `credentials` leaves the record intact.
       patchData.credentials = {
         ...connections[index]!.credentials,
-        ...buildConnectionCredentials(effectiveProviderId, parsed.data.credentials),
+        ...buildConnectionCredentials(effectiveProviderId, input),
       };
     }
     const updated = { ...connections[index]!, ...patchData } as ProviderConnection;
@@ -452,9 +482,51 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     const catalogSyncTurnedOn = updated.catalogSync === true && connections[index]!.catalogSync !== true;
     connections[index] = updated;
     await writeConfig('connections', connections);
+    if (input?.authorizationId) consumeAuthorization(input.authorizationId);
     audit(req, 'connection:update', 'success', { id: req.params.id });
     if (!catalogSyncTurnedOn) return reply.send(redactConnection(updated));
     return reply.send({ ...redactConnection(updated), sync: await syncConnection(req, updated.id) });
+  });
+
+  // ── GitHub Copilot: device-flow authorization ────────────────────────────────
+  // The GitHub token never reaches the client, the logs or the audit: the caller gets a single-use
+  // `authorizationId` and sends it with the connection create/patch.
+  const unreachable = (reply: FastifyReply) =>
+    reply.status(502).send({ error: 'github_unreachable', message: 'GitHub could not be reached: try again' });
+
+  fastify.post('/api/connections/github-copilot/device-code', async (req, reply) => {
+    if (!requirePerm(req, 'connections:manage', reply)) return;
+    try {
+      const d = await startCopilotDeviceFlow();
+      audit(req, 'connection:github-copilot:device-code', 'success');
+      return reply.send(d);
+    } catch {
+      return unreachable(reply);
+    }
+  });
+
+  fastify.post<{ Body: unknown }>('/api/connections/github-copilot/device-poll', async (req, reply) => {
+    if (!requirePerm(req, 'connections:manage', reply)) return;
+    const parsed = z.object({ deviceCode: z.string().min(1) }).safeParse(req.body);
+    if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+    let r: Awaited<ReturnType<typeof pollCopilotDeviceFlow>>;
+    try {
+      r = await pollCopilotDeviceFlow(parsed.data.deviceCode);
+    } catch {
+      return unreachable(reply);
+    }
+    if (r.status !== 'authorized') return reply.send(r);
+    // Probe exchange: an account without Copilot is reported now, not at the first call.
+    // A transient failure keeps the authorization: it is verified at first use.
+    try {
+      await exchangeCopilotToken(r.accessToken);
+    } catch (err) {
+      if (err instanceof CopilotAuthError && (err.status === 401 || err.status === 403)) {
+        return reply.send({ status: 'no_access' });
+      }
+    }
+    audit(req, 'connection:github-copilot:authorized', 'success');
+    return reply.send({ status: 'authorized', authorizationId: keepAuthorization(r.accessToken, req.dashUser?.id ?? 'unknown') });
   });
 
   fastify.delete<{ Params: { id: string } }>('/api/connections/:id', async (req, reply) => {
@@ -500,11 +572,27 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     const connection = (await readConfig('connections')).find(c => c.id === connectionId);
     if (!connection) return { status: 404 as const, body: { error: 'not_found', message: 'Connection not found' } };
     const catalog = await catalogFetcher.get(PRODUCT_VERSION).catch(() => ({}) as ProviderCatalog);
-    const models = (catalog[connection.providerId]?.models ?? []).filter(m => isProposable(connection.providerId, m));
+    let listed = catalog[connection.providerId]?.models ?? [];
+    // GitHub Copilot: what a subscription offers is read from the account; a catalog entry, when there is one,
+    // supplies price and limits. A model only the account knows is not `fromCatalog`, so no sync withdraws it.
+    const fromCatalog = new Set(listed.map(m => m.id));
+    if (connection.providerId === 'github-copilot') {
+      try {
+        const known = new Map(listed.map(m => [m.id, m]));
+        listed = (await listCopilotModels(connection)).map(m => known.get(m.id) ?? m);
+      } catch (err) {
+        if (!(err instanceof CopilotAuthError)) throw err;
+        // Never a 401: for the dashboard that means its own session expired.
+        return err.status === 401 || err.status === 403
+          ? { status: 422 as const, body: { error: 'authorization_expired', message: err.message } }
+          : { status: 502 as const, body: { error: 'github_unreachable', message: err.message } };
+      }
+    }
+    const models = listed.filter(m => isProposable(connection.providerId, m));
     if (models.length === 0) {
       return { status: 422 as const, body: { error: 'connection_without_catalog', message: `The catalog has no models for provider "${connection.providerId}"; add the model by hand` } };
     }
-    return { connection, models };
+    return { connection, models, fromCatalog };
   }
 
   fastify.get<{ Params: { id: string } }>('/api/connections/:id/catalog', async (req, reply) => {
@@ -524,7 +612,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid import request', parsed.error));
     const res = await connectionCatalog(req.params.id);
     if ('status' in res) return reply.status(res.status).send(res.body);
-    const { connection, models } = res;
+    const { connection, models, fromCatalog } = res;
     const enabled = parsed.data.enabled ?? true;
     const added: string[] = [];
     const skipped: { upstreamModelId: string; reason: 'not_in_catalog' | 'already_present' | 'id_taken' }[] = [];
@@ -537,7 +625,9 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
         if (present.has(upstreamModelId)) { skipped.push({ upstreamModelId, reason: 'already_present' }); continue; }
         const id = `${connection.label}/${upstreamModelId}`;
         if (next.some(i => i.id === id)) { skipped.push({ upstreamModelId, reason: 'id_taken' }); continue; }
-        next.push(instanceFromCatalogEntry(connection.id, id, entry, { enabled }));
+        const instance = instanceFromCatalogEntry(connection.id, id, entry, { enabled });
+        if (!fromCatalog.has(upstreamModelId)) delete instance.source;
+        next.push(instance);
         added.push(id);
       }
       return added.length ? next : instances;

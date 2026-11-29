@@ -2516,6 +2516,19 @@
         "freeWindow": "Dirisha la kiasi cha bure",
         "freeWindowHint": "Dirisha la muunganisho huu lenye kiasi cha bure, linalosomwa na sera \"$t(common.routingPolicies.labels.quota-first)\". Tupu = hakuna kiasi cha bure.",
         "freeWindowNone": "Hakuna"
+      },
+      "copilot": {
+        "termsNote": "Muunganisho usio rasmi: API ya Copilot haijaandikwa hadharani. Hakikisha mpango wako na sera ya shirika lako zinaruhusu matumizi kupitia gateway. Leseni moja ya Copilot ni ya mtu mmoja.",
+        "authorize": "Idhinisha kwa GitHub",
+        "reauthorize": "Idhinisha tena kwa GitHub",
+        "openStep": "Fungua",
+        "waiting": "Inasubiri uidhinishe kwenye GitHub…",
+        "authorized": "Imeidhinishwa. Hifadhi muunganisho ili kuhifadhi tokeni.",
+        "expired": "Muda wa msimbo umeisha. Anzisha uidhinishaji tena.",
+        "denied": "Uidhinishaji umekataliwa kwenye GitHub.",
+        "authorizeFirst": "Idhinisha kwa GitHub kabla ya kuhifadhi.",
+        "noAccess": "Akaunti hii haina ufikiaji wa GitHub Copilot.",
+        "unreachable": "Imeshindwa kufikia GitHub. Jaribu tena."
       }
     },
     "tree": {
@@ -2799,7 +2812,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (usambaji wa Pro/Max)",
-        "openaiOauth": "OpenAI (usambaji wa ChatGPT Plus/Pro)"
+        "openaiOauth": "OpenAI (usambaji wa ChatGPT Plus/Pro)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "Kutengeneza mabadiliko",
       "createClone": "Tengeneza nakala",
@@ -4872,6 +4886,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "Modeli hizi haziwezi kupokea trafiki: {{models}}. Ziwashe kwenye Modeli au chagua nyingine.",
-    "api_key_required": "Ollama Cloud inahitaji ufunguo wa API. Tengeneza moja kwenye ollama.com/settings/keys"
+    "api_key_required": "Ollama Cloud inahitaji ufunguo wa API. Tengeneza moja kwenye ollama.com/settings/keys",
+    "authorization_expired": "Idhini ya GitHub imeisha muda au imebatilishwa. Idhinisha tena.",
+    "github_unreachable": "GitHub haikuweza kufikiwa. Jaribu tena."
   }
 }

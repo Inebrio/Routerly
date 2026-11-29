@@ -2516,6 +2516,19 @@
         "freeWindow": "Ventana de la cuota gratuita",
         "freeWindowHint": "Ventana de esta conexión que contiene la cuota gratuita, leída por la política «$t(common.routingPolicies.labels.quota-first)». Vacío = sin cuota gratuita.",
         "freeWindowNone": "Ninguna"
+      },
+      "copilot": {
+        "termsNote": "Integración no oficial: la API de Copilot no está documentada públicamente. Comprueba que tu plan y la política de tu organización permitan usarla a través de un gateway. Una licencia de Copilot es para una sola persona.",
+        "authorize": "Autorizar con GitHub",
+        "reauthorize": "Volver a autorizar con GitHub",
+        "openStep": "Abre",
+        "waiting": "Esperando tu autorización en GitHub…",
+        "authorized": "Autorizado. Guarda la conexión para almacenar el token.",
+        "expired": "El código ha caducado. Inicia de nuevo la autorización.",
+        "denied": "Autorización denegada en GitHub.",
+        "authorizeFirst": "Autoriza con GitHub antes de guardar.",
+        "noAccess": "Esta cuenta no tiene acceso a GitHub Copilot.",
+        "unreachable": "No se pudo conectar con GitHub. Vuelve a intentarlo."
       }
     },
     "tree": {
@@ -2799,7 +2812,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (suscripción Pro/Max)",
-        "openaiOauth": "OpenAI (suscripción ChatGPT Plus/Pro)"
+        "openaiOauth": "OpenAI (suscripción ChatGPT Plus/Pro)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "Guardar cambios",
       "createClone": "Crear clon",
@@ -4872,6 +4886,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "Estos modelos no pueden recibir tráfico: {{models}}. Habilítelos en Modelos o elija otros.",
-    "api_key_required": "Ollama Cloud necesita una clave API. Crea una en ollama.com/settings/keys"
+    "api_key_required": "Ollama Cloud necesita una clave API. Crea una en ollama.com/settings/keys",
+    "authorization_expired": "La autorización de GitHub ha caducado o se ha revocado. Vuelve a autorizar.",
+    "github_unreachable": "No se pudo conectar con GitHub. Inténtalo de nuevo."
   }
 }

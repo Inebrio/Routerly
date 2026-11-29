@@ -2516,6 +2516,19 @@
         "freeWindow": "Ilmaisen kiintiön ikkuna",
         "freeWindowHint": "Tämän yhteyden ikkuna, jossa ilmainen kiintiö on; „$t(common.routingPolicies.labels.quota-first)“-käytäntö lukee sen. Tyhjä = ei ilmaista kiintiötä.",
         "freeWindowNone": "Ei mitään"
+      },
+      "copilot": {
+        "termsNote": "Epävirallinen integraatio: Copilotin rajapintaa ei ole julkisesti dokumentoitu. Varmista, että tilauksesi ja organisaatiosi käytäntö sallivat käytön yhdyskäytävän kautta. Copilot-lisenssi on yhdelle henkilölle.",
+        "authorize": "Valtuuta GitHubilla",
+        "reauthorize": "Valtuuta uudelleen GitHubilla",
+        "openStep": "Avaa",
+        "waiting": "Odotetaan valtuutustasi GitHubissa…",
+        "authorized": "Valtuutettu. Tallenna yhteys, niin tunnus tallennetaan.",
+        "expired": "Koodi vanheni. Aloita valtuutus uudelleen.",
+        "denied": "Valtuutus hylättiin GitHubissa.",
+        "authorizeFirst": "Valtuuta GitHubilla ennen tallentamista.",
+        "noAccess": "Tällä tilillä ei ole GitHub Copilot -käyttöoikeutta.",
+        "unreachable": "GitHubiin ei saatu yhteyttä. Yritä uudelleen."
       }
     },
     "tree": {
@@ -2799,7 +2812,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max-tilaus)",
-        "openaiOauth": "OpenAI (ChatGPT Plus/Pro -tilaus)"
+        "openaiOauth": "OpenAI (ChatGPT Plus/Pro -tilaus)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "Tallenna muutokset",
       "createClone": "Luo klooni",
@@ -4872,6 +4886,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "Nämä mallit eivät voi vastaanottaa liikennettä: {{models}}. Ota ne käyttöön Mallit-sivulla tai valitse muut.",
-    "api_key_required": "Ollama Cloud vaatii API-avaimen. Luo se osoitteessa ollama.com/settings/keys"
+    "api_key_required": "Ollama Cloud vaatii API-avaimen. Luo se osoitteessa ollama.com/settings/keys",
+    "authorization_expired": "GitHub-valtuutus on vanhentunut tai peruutettu. Valtuuta uudelleen.",
+    "github_unreachable": "GitHubiin ei saatu yhteyttä. Yritä uudelleen."
   }
 }

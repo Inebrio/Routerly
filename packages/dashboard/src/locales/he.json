@@ -2516,6 +2516,19 @@
         "freeWindow": "חלון המכסה החינמית",
         "freeWindowHint": "החלון של חיבור זה שמחזיק את המכסה החינמית, נקרא על ידי מדיניות \"$t(common.routingPolicies.labels.quota-first)\". ריק = אין מכסה חינמית.",
         "freeWindowNone": "ללא"
+      },
+      "copilot": {
+        "termsNote": "שילוב לא רשמי: ה-API של Copilot אינו מתועד בפומבי. ודאו שהתוכנית שלכם ומדיניות הארגון מתירות שימוש דרך שער. רישיון Copilot מיועד לאדם אחד.",
+        "authorize": "אישור באמצעות GitHub",
+        "reauthorize": "אישור מחדש באמצעות GitHub",
+        "openStep": "פתחו את",
+        "waiting": "ממתין לאישור שלכם ב-GitHub…",
+        "authorized": "אושר. שמרו את החיבור כדי לאחסן את האסימון.",
+        "expired": "תוקף הקוד פג. התחילו את האישור מחדש.",
+        "denied": "האישור נדחה ב-GitHub.",
+        "authorizeFirst": "אשרו באמצעות GitHub לפני השמירה.",
+        "noAccess": "לחשבון זה אין גישה ל-GitHub Copilot.",
+        "unreachable": "לא ניתן להגיע ל-GitHub. נסו שוב."
       }
     },
     "tree": {
@@ -2799,7 +2812,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (מנוי Pro/Max)",
-        "openaiOauth": "OpenAI (מנוי ChatGPT Plus/Pro)"
+        "openaiOauth": "OpenAI (מנוי ChatGPT Plus/Pro)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "שמור שינויים",
       "createClone": "צור שכפול",
@@ -4872,6 +4886,8 @@
   },
   "apiErrors": {
     "model_not_selectable": "מודלים אלה אינם יכולים לקבל תעבורה: {{models}}. הפעל אותם בעמוד המודלים או בחר אחרים.",
-    "api_key_required": "Ollama Cloud דורש מפתח API. צרו מפתח ב-ollama.com/settings/keys"
+    "api_key_required": "Ollama Cloud דורש מפתח API. צרו מפתח ב-ollama.com/settings/keys",
+    "authorization_expired": "ההרשאה של GitHub פגה או בוטלה. אשרו מחדש.",
+    "github_unreachable": "לא ניתן להגיע אל GitHub. נסו שוב."
   }
 }

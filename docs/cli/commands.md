@@ -174,6 +174,14 @@ routerly connections list
 routerly connections list --json
 ```
 
+### `routerly connections authorize`
+
+```
+routerly connections authorize [--label <label>] [--connection <idOrLabel>]
+```
+
+Authorizes a GitHub Copilot connection with the GitHub device flow: prints a code and `https://github.com/login/device`, waits until you confirm it, then creates a `github-copilot` connection (or, with `--connection <idOrLabel>`, replaces the token of an existing one). The GitHub token stays in the service: the CLI only receives a single-use `authorizationId` (valid 10 minutes). Exits 1 when the code expires, GitHub denies the authorization, the account has no Copilot access or GitHub is unreachable. Requires `connections:manage`. See the [GitHub Copilot guide](../guides/github-copilot.md).
+
 ### `routerly connections add`
 
 ```
@@ -253,7 +261,7 @@ Re-sync one connection with the provider catalog (needs `connections:manage`). P
 routerly connections catalog <id|label> [--json]
 ```
 
-Lists the built-in catalog models of the connection's provider (needs `connections:read` and `model:read`): context, prices per 1K tokens whether the model is already on **this** connection (`present` in `--json`) A provider without a catalog (`custom`, `azure-openai`...) answers with an error: add its models by hand with `routerly model add`.
+Lists the built-in catalog models of the connection's provider (needs `connections:read` and `model:read`): context, prices per 1K tokens whether the model is already on **this** connection (`present` in `--json`) For `github-copilot` the list is read from the subscription of the account (an expired or revoked authorization is an error that asks to authorize again). A provider without a catalog (`custom`, `azure-openai`...) answers with an error: add its models by hand with `routerly model add`.
 
 ### `routerly connections import`
 
