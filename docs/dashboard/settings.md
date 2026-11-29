@@ -87,12 +87,17 @@ The list is a table like Integrations: name, type, state, linked accounts and th
 | **Client ID**, **Client secret** | The client registered at the provider. The secret is never shown; leave it empty to keep it. Required for Google Workspace and GitHub |
 | **Redirect URI** | Copy it and register it at the provider, with the steps for the chosen type. A warning shows when it uses `localhost` and you are on another machine: set **Public URL** in the General tab first |
 | **Active** | Adds the button to the login page |
+| **Command line sign-in without a browser** | Off by default. Allows `routerly auth login --sso --device`: the person types on another device the code shown by the command line. See the [guide](../guides/single-sign-on.md#device-login) |
 | **Test connection** | OIDC types: reads the discovery document. OAuth 2.0 and GitHub: checks the endpoints answer, it does not try a login. The result is saved and is needed for Only SSO |
 | **Group mapping** | Ordered rules: group (or domain, or GitHub org/team), role, routers (empty = all). The first match gives the role; all matches together give the routers. Drag or use the arrows to reorder |
 | **Default role** | Optional. Empty: people with no matching rule are refused |
 | Advanced settings | Groups claim, scopes, session duration (hours, 1-720, default 12). It opens by itself when something there needs attention |
 
 **Only single sign-on** turns the email and password login off. It is blocked, with the reason, until a system is active and tested and an administrator has signed in through it; turning it on asks for confirmation and names the systems that stay and the recovery command (`routerly auth local-login enable --recovery`, run on the service machine).
+
+### Approving a command line sign-in
+
+`/dashboard/login?device` (the address printed by `routerly auth login --sso --device`) asks for the code from the terminal, shows where the request comes from and offers one sign-in button. It needs no Routerly permission: the identity provider login is the authority. Who is already signed in stays on the page and keeps the session. Twin: the login page.
 
 ---
 

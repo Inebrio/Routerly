@@ -11,6 +11,12 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Added
+- Single sign-on from the command line without a local browser (ROUT-827): `routerly auth login --sso --device` prints an address and a code to approve on any device (SSH, containers, CI). Off until a sign-in system turns on **Command line sign-in without a browser** (API `deviceLogin`, CLI `sso set <id> --device-login on`). New public routes `POST /api/auth/sso/device`, `/device/lookup`, `/device/token`.
+
+### Changed
+- Each signed-in client (browser, command line) keeps its own refresh token, at most 10 per account (ROUT-827): a new login no longer ends the refresh of the others. A startup migration moves `refreshTokenHash` to `refreshTokens` in `users.json` (backup taken, open sessions stay valid).
+
 ### Fixed
 - `routerly user list` shows suspended SSO accounts (`(suspended)` in the Access column, `suspendedAt` in `--json`), and the Only SSO refusal message is also correct when disabling or deleting the last sign-in system (ROUT-626).
 - Select controls show a saved value that has no matching option (list not readable or entry deleted) instead of the empty placeholder; the Access page of a read-only user now shows the stored roles. Missing translations of the sign-in system form added (ROUT-877).
