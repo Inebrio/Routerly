@@ -484,3 +484,6 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 ## Added by ROUT-626 (SSO test, 29/11/2026)
 - Read-only user on a sign-in system page: `GET /api/roles` answers 403 (console error) and the Role selects show the role id (`admin`, `operator`) instead of the name. `packages/dashboard/src/pages/AccessFormPage.tsx` (roles load).
 - Login with an email already used by another account: the dashboard shows only the translated `sso_failed` text, without the reason. The refusal needs its own error code, translated in every locale (`packages/service/src/modules/sso/routes.ts`, `provision`).
+
+## Added by ROUT-825 (LDAP sign-in, 29/11/2026)
+- `routerly sso map add --router` takes router ids only: a router name is refused with `Unknown router "support"`, although the help example (`--router support`) looks like a name and `routerly router …` commands accept names. `packages/cli/src/commands/sso.ts`. Status: open.

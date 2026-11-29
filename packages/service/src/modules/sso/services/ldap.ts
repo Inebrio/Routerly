@@ -47,7 +47,7 @@ function values(e: Entry, name: string): Array<string | Buffer> {
 function directoryError(err: unknown, what: string): Error {
   if (err instanceof OidcError || err instanceof SsoRefusal) return err
   // Node joins failed IPv4 and IPv6 attempts in an AggregateError with an empty message: the code remains.
-  const message = (err as Error).message || ((err as NodeJS.ErrnoException).code ?? 'no answer')
+  const message = (err as Error).message.trim() || ((err as NodeJS.ErrnoException).code ?? 'no answer')
   if (err instanceof ResultCodeError && !BUSY.includes(err.code)) return new OidcError(`Directory configuration: ${what} (${message})`)
   return new OidcError(`Directory unreachable: ${message}`, 'sso_unreachable')
 }
