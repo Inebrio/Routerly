@@ -8,7 +8,7 @@ import { apiWith, ApiError } from '../api.js';
  */
 export interface DeviceStart { deviceCode: string; userCode: string; verificationUri: string; expiresIn: number; interval: number }
 
-export const DEVICE_LOGIN_HINT = 'Turn it on in the dashboard (Settings > Access) or with: routerly sso set <id> --device-login on';
+export const DEVICE_LOGIN_HINT = 'Turn it on in the dashboard (Settings › Access) or with: routerly sso set <id> --device-login on';
 
 const version = (): string => (JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf-8')) as { version: string }).version;
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
