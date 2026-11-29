@@ -1676,46 +1676,8 @@
       "users": "משתמשים",
       "roles": "תפקידים",
       "audit": "יומן ביקורת",
-      "about": "אודות"
-    },
-    "sso": {
-      "title": "כניסה יחידה (OIDC)",
-      "intro": "אפשרו למשתמשים להתחבר באמצעות ספק הזהויות שלכם. חשבונות נוצרים בהתחברות הראשונה; התפקיד והראוטרים נקבעים לפי הקבוצות שהספק שולח. חשבונות מקומיים ממשיכים לפעול.",
-      "enabled": "הפעלת כניסה יחידה",
-      "enabledHint": "מוסיף ללוח ההתחברות כפתור “התחברות באמצעות כניסה יחידה”.",
-      "issuer": "כתובת issuer",
-      "clientId": "מזהה לקוח (Client ID)",
-      "clientSecret": "סוד לקוח",
-      "secretKept": "שמור — השאירו ריק כדי לשמור אותו",
-      "secretNone": "ללא (לקוח ציבורי, PKCE)",
-      "removeSecret": "הסרת הסוד השמור",
-      "redirectUri": "כתובת הפניה (Redirect URI)",
-      "redirectUriHint": "רשמו כתובת זו אצל ספק הזהויות כהפניה מותרת.",
-      "groupsClaim": "Claim הקבוצות",
-      "groupsClaimHint": "ה-claim בטוקן ה-ID שמפרט את קבוצות המשתמש.",
-      "defaultRole": "תפקיד כשאין קבוצה תואמת",
-      "defaultRoleNone": "ללא — דחיית ההתחברות",
-      "defaultRoleHint": "כשמוגדר תפקיד, משתמשים ללא קבוצה ממופה מקבלים אותו בכל ראוטר.",
-      "mappings": "מיפוי קבוצות",
-      "mappingsHint": "הכלל התואם הראשון קובע את התפקיד; כל הכללים התואמים יחד קובעים את הראוטרים. כלל ללא ראוטר נותן גישה לכל הראוטרים. התפקיד והראוטרים מתעדכנים בכל התחברות.",
-      "noMappings": "אין עדיין כללים: אף אחד לא יוכל להתחבר אלא אם הוגדר תפקיד ברירת מחדל.",
-      "group": "קבוצה בספק הזהויות",
-      "role": "תפקיד",
-      "allRouters": "כל הראוטרים",
-      "addRule": "הוספת כלל",
-      "removeRule": "הסרת הכלל של {{group}}",
-      "save": "שמירה",
-      "test": "בדיקת חיבור",
-      "saved": "הגדרות הכניסה היחידה נשמרו.",
-      "testOk": "{{issuer}} מגיב ומפרסם מסמך גילוי תקין.",
-      "errors": {
-        "loadFailed": "לא ניתן לטעון את הגדרות הכניסה היחידה",
-        "saveFailed": "לא ניתן לשמור את הגדרות הכניסה היחידה",
-        "testFailed": "לא ניתן היה להגיע אל ספק הזהויות"
-      },
-      "sessionMaxHours": "משך הפעלה (שעות)",
-      "sessionMaxHoursHint": "לאחר מספר השעות הזה מההתחברות אצל ספק הזהויות, המשתמשים צריכים להתחבר שם מחדש. שינויים והסרות של קבוצות אצל הספק נכנסים לתוקף אז (ההפעלה הפתוחה כבר עשויה להימשך עד שעה נוספת). מ-1 עד 720.",
-      "publicUrlWarning": "כתובת ההפניה משתמשת ב-localhost, אך אינכם נמצאים במחשב הזה. הגדירו תחילה את הכתובת הציבורית (Public URL) בהגדרות › כללי (CLI: routerly service configure --public-url), ואז רשמו אצל ספק הזהויות את כתובת ההפניה שמוצגת כאן."
+      "about": "אודות",
+      "access": "גישה"
     }
   },
   "routers": {
@@ -3276,8 +3238,14 @@
         "sso_no_group": "קבוצות ספק הזהויות שלכם אינן ממופות לאף תפקיד. בקשו ממנהל המערכת לתת לכם גישה.",
         "sso_disabled": "הכניסה היחידה אינה מופעלת.",
         "sso_reauth_required": "ההפעלה של הכניסה היחידה הסתיימה. התחברו שוב באמצעות ספק הזהויות שלכם.",
-        "account_suspended": "החשבון הזה מושעה: קבוצות ספק הזהויות שלו כבר לא תואמות לאף תפקיד. פנו למנהל המערכת."
-      }
+        "account_suspended": "החשבון הזה מושעה: קבוצות ספק הזהויות שלו כבר לא תואמות לאף תפקיד. פנו למנהל המערכת.",
+        "sso_failed": "SSO נכשל.",
+        "sso_domain_not_allowed": "חשבון זה אינו מורשה: רק חשבונות Google Workspace של הדומיינים המותרים יכולים להיכנס.",
+        "sso_groups_overage": "אתה שייך להרבה מדי קבוצות מכדי שהספק יוכל לרשמן. בקש מהמנהל לצמצם אותן.",
+        "local_login_disabled": "כניסה באמצעות סיסמה כבויה — היכנס באמצעות SSO."
+      },
+      "signInWith": "התחבר עם {{name}}",
+      "onlySso": "כניסה באמצעות סיסמה כבויה — היכנס באמצעות SSO."
     }
   },
   "setup": {
@@ -3752,6 +3720,9 @@
     "ssoBadgeHint": "נוצר באמצעות כניסה יחידה: אי אפשר להתחבר איתו בסיסמה.",
     "suspendedBadge": "מושעה",
     "suspendedHint": "קבוצות ספק הזהויות שלו כבר לא תואמות לאף תפקיד. הוא לא יכול להשתמש ב-Routerly עד שיתחבר שוב עם קבוצה ממופה.",
+    "ssoProviderDeleted": "מערכת כניסה נמחקה",
+    "ssoProviderOff": "(מושבת)",
+    "noEmail": "אין דוא\"ל ממערכת הכניסה",
     "actions": {
       "edit": "ערוך",
       "delete": "הסר"
@@ -3771,7 +3742,7 @@
       "loadFailed": "טעינת המשתמש נכשלה",
       "saveFailed": "השמירה נכשלה"
     },
-    "ssoManaged": "החשבון הזה מנוהל באמצעות כניסה יחידה. האימייל, התפקיד והראוטרים עוקבים אחר קבוצות ספק הזהויות בכל התחברות; את מיפוי הקבוצות משנים בהגדרות › אבטחה.",
+    "ssoManaged": "חשבון זה מנוהל על ידי {{name}}. אימייל, תפקיד ונתבים נקבעים לפי קבוצות ספק הזהות בכל התחברות; שנה את מיפוי הקבוצות ב־$t(app.nav.settings) › Access.",
     "suspended": "החשבון הזה מושעה: ההתחברות האחרונה בכניסה יחידה נדחתה כי הקבוצות שלו לא תואמות לאף תפקיד. התפקיד והראוטרים המוצגים הם האחרונים הידועים. החשבון יפעל שוב לאחר ההתחברות המוצלחת הבאה בכניסה יחידה."
   },
   "roles": {
@@ -4680,6 +4651,191 @@
       "loadFailed": "נכשלה הטעינה של קבוצות ההוצאה",
       "saveFailed": "נכשל בשמירת קבוצת ההוצאה",
       "deleteFailed": "נכשל במחיקת קבוצת ההוצאה"
+    }
+  },
+  "access": {
+    "title": "גישה",
+    "intro": "מערכות כניסה (SSO) מאפשרות כניסה דרך ספק זהות. חשבונות נוצרים בהתחברות הראשונה; תפקידים ונתבים נקבעים לפי הקבוצות שהספק שולח. ניתן להפעיל כמה מערכות בו‑זמנית.",
+    "add": "הוסף מערכת כניסה",
+    "readOnly": "קריאה בלבד: דרושה הרשאת כתיבה ב־Settings כדי לשנות.",
+    "noPermission": "אין לך הרשאה לראות את מערכות הכניסה.",
+    "emptyTitle": "אין עדיין מערכות כניסה",
+    "empty": "הוסף אחת כדי לאפשר כניסה באמצעות Keycloak, Microsoft Entra ID, Google, GitHub או כל ספק OpenID Connect.",
+    "columns": {
+      "name": "שם",
+      "type": "סוג",
+      "state": "מצב",
+      "accounts": "חשבונות",
+      "lastTest": "בדיקה אחרונה"
+    },
+    "state": {
+      "enabled": "פעיל",
+      "disabled": "מושבת"
+    },
+    "test": {
+      "never": "טרם נבדק",
+      "ok": "הצליח",
+      "failed": "נכשל"
+    },
+    "edit": "ערוך",
+    "view": "הצג",
+    "enable": "הפעל",
+    "disable": "השבת",
+    "delete": "מחק",
+    "close": "סגור",
+    "save": "שמור",
+    "saving": "שומר…",
+    "confirmDelete": "למחוק את מערכת הכניסה \"{{name}}\"? {{count}} חשבון/חשבונות מקושרים יושעו ולא יוכלו להיכנס.",
+    "errors": {
+      "loadFailed": "לא ניתן לטעון את מערכות הכניסה.",
+      "saveFailed": "לא ניתן לשמור.",
+      "deleteFailed": "לא ניתן למחוק את מערכת הכניסה.",
+      "testFailed": "לא ניתן להריץ את הבדיקה."
+    },
+    "local": {
+      "title": "כניסה באמצעות דוא\"ל וסיסמה",
+      "on": "מופעל",
+      "off": "מושבת",
+      "toggle": "רק SSO",
+      "toggleHint": "כבה את כניסת דוא\"ל וסיסמה: רק מערכות הכניסה להלן יאפשרו כניסה.",
+      "reason": {
+        "providers": "עדיין לא זמין: הפעל מערכת כניסה והריץ את בדיקת החיבור שלה קודם.",
+        "accounts": "עדיין לא זמין: מנהל (עם הרשאת כתיבה ב־Settings) צריך להיכנס דרך מערכת כניסה פעילה שעברה בדיקה, כדי שמישהו יוכל להפעיל שוב את כניסת הסיסמה."
+      },
+      "recovery": "אם ספק הזהות מפסיק לפעול, ניתן להפעיל מחדש את כניסת הסיסמה מהמכונה שבה השירות רץ:",
+      "confirm": "חשבונות מקומיים לא יוכלו להיכנס עוד באמצעות דוא\"ל וסיסמה, אלא רק דרך: {{systems}}. אם ספק הזהות יכשל, ניתן להפעיל מחדש את כניסת הסיסמה מהמכונה של השירות עם \"routerly auth local-login enable --recovery\". להמשיך?",
+      "confirmLabel": "כבה כניסה באמצעות סיסמה"
+    },
+    "group": {
+      "cloud": "זהות בענן",
+      "enterprise": "ארגוניים ומותקנים עצמאית",
+      "developer": "מפתחים",
+      "standard": "פרוטוקולים סטנדרטיים"
+    },
+    "ruleKind": {
+      "group": "קבוצת ספק זהות",
+      "domain": "דומיין של Google Workspace",
+      "org": "ארגון GitHub או org/team"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "התחבר עם חשבונות עבודה של Microsoft Entra ID (Azure AD).",
+        "register": "במרכז הניהול של Microsoft Entra: App registrations › New registration, בחר בפלטפורמה Web והדבק את הכתובת הזו כ‑redirect URI. צור client secret תחת Certificates & secrets. תחת Token configuration הוסף את ה‑groups claim (security groups): הכללים יתאימו ל‑group object IDs. כתובת ההפניה חייבת להשתמש ב-https; ‏http עובד רק עבור localhost."
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "כניסת לקוחות דרך זרימת משתמש (user flow) של Azure AD B2C.",
+        "register": "ב‑B2C tenant שלך רשם אפליקציית Web עם הכתובת הזו כ‑redirect URI וצור client secret. B2C אינו שולח קבוצות באופן מובנה: הוסף אטריבוט מותאם ל‑user flow והזן את שם ה‑claim שלו ב‑Advanced settings; בלעדיו יחול רק התפקיד ברירת המחדל. כתובת ההפניה חייבת להשתמש ב-https; ‏http עובד רק עבור localhost."
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "כניסה באמצעות Amazon Cognito user pool.",
+        "register": "ב‑user pool: App integration › App client, עם authorization code grant והכתובת הזו כ‑callback URL. קבוצות מגיעות ב‑cognito:groups claim. כתובת ההפניה חייבת להשתמש ב-https; ‏http עובד רק עבור localhost."
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "כניסה באמצעות חשבונות Google של הדומיינים של החברה. חשבונות Google אישיים יידחו תמיד.",
+        "register": "ב‑Google Cloud Console: APIs & Services › Credentials › OAuth client ID (Web application), והדבק את הכתובת הזו כ‑authorized redirect URI. הכללים יתאימו לדומיין Workspace של החשבון. כתובת ההפניה חייבת להשתמש ב-https; ‏http עובד רק עבור localhost."
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "כניסה באמצעות realm של שרת Keycloak שלך.",
+        "register": "ב‑realm: Clients › Create client (OpenID Connect), אפשר Client authentication עבור secret, והוסף את הכתובת הזו ל‑Valid redirect URIs. כדי לשלוח קבוצות הוסף את ה‑mapper \"Group Membership\" עם \"Full group path\" כבוי."
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "כניסה באמצעות שרת האישור של Okta.",
+        "register": "ב‑Okta: Applications › Create App Integration (OIDC, Web application) עם הכתובת הזו כ‑sign-in redirect URI. הוסף groups claim ל‑authorization server (סינון באמצעות regex) כדי שהקבוצות ייכללו ב‑token."
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "כניסה באמצעות GitHub. הכללים תואמים ארגונים (\"org\") וצוותים (\"org/team\"); החשבון צריך דוא\"ל ראשי מאומת.",
+        "register": "ב‑GitHub: Settings › Developer settings › OAuth Apps › New OAuth App, עם הכתובת הזו כ‑authorization callback URL, וצור client secret. ארגונים המגבילים אפליקציות OAuth לא יהיו נראים לכניסה אלא אם יאשרו אפליקציה זו."
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "כל ספק זהות שמפרסם מסמך OpenID Connect discovery.",
+        "register": "רשום client סודי או ציבורי אצל הספק שלך והגדר את הכתובת הזו כ‑redirect URI. הקבוצות חייבות להיות בטוקן ה‑ID (ה‑claim \"groups\" כברירת מחדל)."
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "ספק המדבר OAuth 2.0 נקי (ללא טוקן ID): המשתמש מזוהה דרך נקודת ה‑userinfo.",
+        "register": "רשום client אצל הספק עם הכתובת הזו כ‑redirect URI, ואז הזן את נקודות הקצה authorization, token ו‑userinfo ואת שמות השדות בתשובת ה‑userinfo."
+      }
+    },
+    "field": {
+      "issuer": "כתובת ה‑Issuer (URL)",
+      "serverUrl": "כתובת השרת (URL)",
+      "realm": "Realm",
+      "domain": "דומיין Okta",
+      "authServer": "שרת ההרשאה",
+      "allowedDomains": "דומיינים מורשים",
+      "tenantId": "Tenant ID",
+      "tenant": "שם ה‑B2C tenant",
+      "policy": "זרימת משתמש (policy)",
+      "region": "אזור AWS",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
+      "idField": "שדה ID",
+      "emailField": "שדה דוא\"ל",
+      "nameField": "שדה שם",
+      "groupsField": "שדה קבוצות"
+    },
+    "fieldHint": {
+      "tenantId": "ה‑tenant GUID, לא \"common\" או שם דומיין.",
+      "allowedDomains": "מופרד בפסיקים. רק חשבונות Google Workspace של דומיינים אלה יכולים להיכנס.",
+      "idField": "שדה בתשובת ה‑userinfo שמזהה את המשתמש; הוא לעולם לא משתנה.",
+      "groupsField": "אופציונלי. בלעדיו יחול רק התפקיד ברירת המחדל."
+    },
+    "form": {
+      "back": "חזרה ל׳$t(settings.tabs.access)׳",
+      "titleNew": "הוסף מערכת כניסה",
+      "titleEdit": "מערכת כניסה {{name}}",
+      "pickType": "סוג ספק",
+      "pickTypeFirst": "בחר סוג ספק קודם.",
+      "label": "שם",
+      "labelHint": "מופיע על כפתור הכניסה, למשל \"התחבר באמצעות SSO של החברה\".",
+      "id": "מזהה",
+      "idHint": "אותיות קטנות, ספרות ומקפים. לא ניתן לשנותו לאחר מכן.",
+      "lockedHint": "נעול כל עוד חשבונות מקושרים. כדי לחבר ספק זהות אחר, צור מערכת כניסה חדשה.",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "מאוחסן: השאר ריק כדי לשמרו",
+      "secretNone": "אין (client ציבורי, PKCE)",
+      "removeSecret": "הסר את ה‑secret המאוחסן",
+      "redirectUri": "Redirect URI",
+      "publicUrlWarning": "הכתובת הזו משתמשת ב‑localhost, לכן הספק יחזיר אנשים ליעד שגוי. הגדר קודם את ה‑public URL של השירות (Settings › General).",
+      "enabled": "פעיל",
+      "enabledHint": "מוסיף כפתור למערכת זו בעמוד הכניסה.",
+      "test": "בדוק חיבור",
+      "testing": "בודק…",
+      "testOk": "החיבור תקין",
+      "testFailed": "החיבור נכשל",
+      "testHintOidc": "קורא את מסמך ה‑discovery של הספק. אינו מנסה התחברות.",
+      "testHintOauth": "בודק רק שהנקודות הקצה של הספק עונות. אינו מנסה התחברות.",
+      "mappings": "מיפוי קבוצות",
+      "mappingsHint": {
+        "group": "חברי קבוצת ספק זהות מקבלים תפקיד ונתבים. הכללים נבדקים בסדר זה: ההתאמה הראשונה קובעת את התפקיד; כל ההתאמות יחד קובעות את הנתבים.",
+        "domain": "משתמשים בדומיין Google Workspace מקבלים תפקיד ונתבים. הכללים נבדקים בסדר זה: ההתאמה הראשונה קובעת את התפקיד; כל ההתאמות יחד קובעות את הנתבים.",
+        "org": "חברי ארגון GitHub (\"org\") או צוות (\"org/team\") מקבלים תפקיד ונתבים. הכללים נבדקים בסדר זה: ההתאמה הראשונה קובעת את התפקיד; כל ההתאמות יחד קובעות את הנתבים."
+      },
+      "noMappings": "אין כללים עדיין.",
+      "addRule": "הוסף כלל",
+      "removeRule": "הסר את הכלל עבור {{group}}",
+      "role": "תפקיד",
+      "allRouters": "כל הנתבים",
+      "defaultRole": "תפקיד ברירת מחדל",
+      "defaultRoleNone": "ללא: דחה משתמשים ללא כלל תואם",
+      "defaultRoleHint": "משתמש ללא כלל תואם יקבל תפקיד זה בכל הנתבים; בלעדיו תתבטל ההזדהות.",
+      "groupsClaim": "טענת קבוצות",
+      "groupsClaimHint": "ה‑claim (או שדה בתשובת userinfo) שמפרט את הקבוצות. השאר ריק לברירת המחדל של הסוג.",
+      "scopes": "Scopes",
+      "scopesHint": "מופרד ברווח. השאר ריק כדי להשתמש בברירת המחדל של הסוג.",
+      "sessionMaxHours": "משך הסשן (שעות)",
+      "sessionMaxHoursHint": "כמה זמן ניתן לחדש את הסשן לאחר כניסת ספק הזהות, 1 עד 720 שעות. לאחר מכן נדרשת כניסה מחדש. ברירת המחדל 12."
     }
   },
   "apiErrors": {

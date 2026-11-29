@@ -41,6 +41,8 @@ import { UsageRecordPage } from './pages/UsageRecordPage';
 import { TestPage } from './pages/TestPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { McpPage, McpGuard } from './pages/McpPage';
+import { AccessPage } from './pages/AccessPage';
+import { AccessFormPage } from './pages/AccessFormPage';
 import { McpServerFormPage } from './pages/McpServerFormPage';
 import { McpGatewayFormPage } from './pages/McpGatewayFormPage';
 import { McpSecretNewPage } from './pages/McpSecretNewPage';
@@ -759,6 +761,9 @@ const router = createBrowserRouter([
               { path: 'integrations', element: <IntegrationsPage /> },
               { path: 'integrations/new', element: <IntegrationFormPage /> },
               { path: 'integrations/:id', element: <IntegrationFormPage /> },
+              { path: 'access', element: <AccessPage /> },
+              { path: 'access/new', element: <AccessFormPage /> },
+              { path: 'access/:id', element: <AccessFormPage /> },
               // MCP servers moved out of Settings into the MCP Gateway section (ROUT-588).
               { path: 'mcp-servers', element: <Navigate to="/dashboard/mcp/servers" replace /> },
               { path: 'mcp-servers/new', element: <Navigate to="/dashboard/mcp/servers/new" replace /> },

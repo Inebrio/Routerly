@@ -1676,46 +1676,8 @@
       "users": "Felhasználók",
       "roles": "Szerepkörök",
       "audit": "Auditnaplózás",
-      "about": "Névjegy"
-    },
-    "sso": {
-      "title": "Egyszeri bejelentkezés (OIDC)",
-      "intro": "Engedje, hogy a felhasználók az Ön identitásszolgáltatójával jelentkezzenek be. A fiókok az első bejelentkezéskor jönnek létre; a szerepkört és a routereket a szolgáltató által küldött csoportok határozzák meg. A helyi fiókok továbbra is működnek.",
-      "enabled": "Egyszeri bejelentkezés engedélyezése",
-      "enabledHint": "Hozzáad egy “Bejelentkezés egyszeri bejelentkezéssel” gombot a bejelentkezési oldalhoz.",
-      "issuer": "Kiállító (issuer) URL-je",
-      "clientId": "Kliensazonosító (Client ID)",
-      "clientSecret": "Kliens-secret",
-      "secretKept": "Mentve — hagyja üresen a megtartásához",
-      "secretNone": "Nincs (nyilvános kliens, PKCE)",
-      "removeSecret": "A mentett secret eltávolítása",
-      "redirectUri": "Átirányítási URI",
-      "redirectUriHint": "Regisztrálja ezt a címet az identitásszolgáltatónál engedélyezett átirányításként.",
-      "groupsClaim": "Csoportok claim",
-      "groupsClaimHint": "Az ID token azon claimje, amely a felhasználó csoportjait sorolja fel.",
-      "defaultRole": "Szerepkör, ha egyetlen csoport sem egyezik",
-      "defaultRoleNone": "Nincs — a bejelentkezés elutasítása",
-      "defaultRoleHint": "Beállított szerepkör esetén a hozzárendelt csoport nélküli felhasználók minden routeren megkapják.",
-      "mappings": "Csoport-hozzárendelés",
-      "mappingsHint": "Az első egyező szabály adja a szerepkört; az összes egyező szabály együtt adja a routereket. A router nélküli szabály minden routert megad. A szerepkör és a routerek minden bejelentkezéskor frissülnek.",
-      "noMappings": "Még nincs szabály: senki sem tud bejelentkezni, ha nincs alapértelmezett szerepkör beállítva.",
-      "group": "Identitásszolgáltatói csoport",
-      "role": "Szerepkör",
-      "allRouters": "Minden router",
-      "addRule": "Szabály hozzáadása",
-      "removeRule": "A(z) {{group}} szabályának eltávolítása",
-      "save": "Mentés",
-      "test": "Kapcsolat tesztelése",
-      "saved": "Az egyszeri bejelentkezés beállításai mentve.",
-      "testOk": "A(z) {{issuer}} válaszol, és érvényes discovery dokumentumot tesz közzé.",
-      "errors": {
-        "loadFailed": "Az egyszeri bejelentkezés beállításait nem sikerült betölteni",
-        "saveFailed": "Az egyszeri bejelentkezés beállításait nem sikerült menteni",
-        "testFailed": "Az identitásszolgáltató nem érhető el"
-      },
-      "sessionMaxHours": "Munkamenet hossza (óra)",
-      "sessionMaxHoursHint": "Az identitásszolgáltatónál történt bejelentkezés után ennyi órával a felhasználóknak újra be kell jelentkezniük ott. A szolgáltatónál végzett csoportmódosítások és eltávolítások ekkor lépnek életbe (a már megnyitott munkamenet legfeljebb egy órával tovább tarthat). 1 és 720 között.",
-      "publicUrlWarning": "A redirect URI localhostot használ, de Ön nem ezen a gépen van. Először állítsa be a public URL-t a Beállítások › Általános oldalon (CLI: routerly service configure --public-url), majd regisztrálja az itt látható redirect URI-t az identitásszolgáltatónál."
+      "about": "Névjegy",
+      "access": "Hozzáférés"
     }
   },
   "routers": {
@@ -3273,11 +3235,17 @@
       "failed": "Az egyszeri bejelentkezés sikertelen",
       "errors": {
         "sso_unreachable": "Az identitásszolgáltató nem válaszol. Próbálja újra néhány perc múlva, vagy forduljon a rendszergazdához.",
-        "sso_no_group": "Az Ön identitásszolgáltatói csoportjai egyetlen szerepkörhöz sincsenek hozzárendelve. Kérjen hozzáférést a rendszergazdától.",
+        "sso_no_group": "Az ön identitásszolgáltatói csoportjai egyetlen szerepkörhöz sincsenek hozzárendelve. Kérjen hozzáférést a rendszergazdától.",
         "sso_disabled": "Az egyszeri bejelentkezés nincs engedélyezve.",
         "sso_reauth_required": "Az egyszeri bejelentkezési munkamenet véget ért. Jelentkezzen be újra az identitásszolgáltatójával.",
-        "account_suspended": "Ez a fiók fel van függesztve: az identitásszolgáltatói csoportjai már egyetlen szerepkörrel sem egyeznek. Forduljon a rendszergazdához."
-      }
+        "account_suspended": "Ez a fiók fel van függesztve: az identitásszolgáltatói csoportjai már egyetlen szerepkörrel sem egyeznek. Forduljon a rendszergazdához.",
+        "sso_failed": "Egységes bejelentkezés sikertelen.",
+        "sso_domain_not_allowed": "Ez a fiók nem engedélyezett: csak a megadott domainek Google Workspace fiókjai tudnak bejelentkezni.",
+        "sso_groups_overage": "Túl sok csoportba tartozol ahhoz, hogy az identitásszolgáltató kilistázza őket. Kérd az adminisztrátort, hogy csökkentse a csoportok számát.",
+        "local_login_disabled": "A jelszavas bejelentkezés ki van kapcsolva: jelentkezz be egységes bejelentkezéssel."
+      },
+      "signInWith": "Bejelentkezés: {{name}}",
+      "onlySso": "A jelszavas bejelentkezés ki van kapcsolva: jelentkezz be egységes bejelentkezéssel."
     }
   },
   "setup": {
@@ -3752,6 +3720,9 @@
     "ssoBadgeHint": "Egyszeri bejelentkezéssel jött létre: jelszóval nem tud bejelentkezni.",
     "suspendedBadge": "Felfüggesztve",
     "suspendedHint": "Az identitásszolgáltatói csoportjai már egyetlen szerepkörrel sem egyeznek. Amíg újra be nem jelentkezik egy hozzárendelt csoporttal, nem használhatja a Routerlyt.",
+    "ssoProviderDeleted": "Bejelentkezési rendszer törölve",
+    "ssoProviderOff": "(ki)",
+    "noEmail": "a bejelentkezési rendszer nem adott e-mailt",
     "actions": {
       "edit": "Szerkesztés",
       "delete": "Eltávolítás"
@@ -3771,7 +3742,7 @@
       "loadFailed": "Az felhasználó betöltése sikertelen",
       "saveFailed": "A mentés sikertelen"
     },
-    "ssoManaged": "Ezt a fiókot az egyszeri bejelentkezés kezeli. Az e-mail-cím, a szerepkör és a routerek minden bejelentkezéskor követik az identitásszolgáltató csoportjait; a csoport-hozzárendelést a Beállítások › Biztonság oldalon módosíthatja.",
+    "ssoManaged": "Ezt a fiókot a(z) {{name}} kezeli. Az e-mail, szerep és routerek a szolgáltató által küldött csoportok alapján frissülnek minden bejelentkezéskor; módosítsd a csoporttérképezést a $t(app.nav.settings) › $t(settings.tabs.access) menüben.",
     "suspended": "Ez a fiók fel van függesztve: az utolsó egyszeri bejelentkezést elutasították, mert a csoportjai egyetlen szerepkörrel sem egyeznek. A megjelenített szerepkör és routerek az utolsó ismertek. A következő sikeres egyszeri bejelentkezés után újra működik."
   },
   "roles": {
@@ -4680,6 +4651,191 @@
       "loadFailed": "Nem sikerült betölteni a kiadási csoportokat",
       "saveFailed": "Nem sikerült elmenteni a kiadási csoportot",
       "deleteFailed": "Nem sikerült törölni a kiadási csoportot"
+    }
+  },
+  "access": {
+    "title": "Hozzáférés",
+    "intro": "A bejelentkezési rendszerek (egységes bejelentkezés) lehetővé teszik, hogy a felhasználók az identitásszolgáltatójukkal jelentkezhessenek be. A fiókok az első bejelentkezéskor jönnek létre; a szerep és a routerek a szolgáltató által küldött csoportokból származnak. Több rendszert is használhatsz egyszerre.",
+    "add": "Bejelentkezési rendszer hozzáadása",
+    "readOnly": "Csak olvasható: a módosításhoz szükséged van a $t(app.nav.settings) írási jogosultságára.",
+    "noPermission": "Nincs jogosultságod a bejelentkezési rendszerek megtekintéséhez.",
+    "emptyTitle": "Még nincs bejelentkezési rendszer",
+    "empty": "Adj hozzá egyet, hogy a felhasználók Keycloak, Microsoft Entra ID, Google, GitHub vagy bármely OpenID Connect szolgáltatóval be tudjanak jelentkezni.",
+    "columns": {
+      "name": "Név",
+      "type": "Típus",
+      "state": "Állapot",
+      "accounts": "Fiókok",
+      "lastTest": "Utolsó teszt"
+    },
+    "state": {
+      "enabled": "Aktív",
+      "disabled": "Ki"
+    },
+    "test": {
+      "never": "Sosem tesztelt",
+      "ok": "Sikeres",
+      "failed": "Sikertelen"
+    },
+    "edit": "Szerkesztés",
+    "view": "Megtekintés",
+    "enable": "Bekapcsolás",
+    "disable": "Kikapcsolás",
+    "delete": "Törlés",
+    "close": "Bezárás",
+    "save": "Mentés",
+    "saving": "Mentés…",
+    "confirmDelete": "Törlöd a(z) \"{{name}}\" bejelentkezési rendszert? A hozzákapcsolt {{count}} fiók felfüggesztésre kerül és többé nem tud belépni.",
+    "errors": {
+      "loadFailed": "Nem sikerült betölteni a bejelentkezési rendszereket.",
+      "saveFailed": "Nem sikerült menteni.",
+      "deleteFailed": "Nem sikerült törölni a bejelentkezési rendszert.",
+      "testFailed": "A teszt futtatása sikertelen volt."
+    },
+    "local": {
+      "title": "Bejelentkezés e-maillel és jelszóval",
+      "on": "Be",
+      "off": "Ki",
+      "toggle": "Csak egységes bejelentkezés",
+      "toggleHint": "Kapcsold ki az e-mailes és jelszavas bejelentkezést: csak az alább aktív bejelentkezési rendszerek tudnak bejelentkeztetni.",
+      "reason": {
+        "providers": "Még nem elérhető: előbb kapcsold be egy bejelentkezési rendszert és futtasd a csatlakozási tesztjét.",
+        "accounts": "Még nem elérhető: egy adminisztrátornak (Beállítások írási jogosultsággal) be kell jelentkeznie egy aktív, tesztelt bejelentkezési rendszerrel, hogy valaki vissza tudja kapcsolni a jelszavas bejelentkezést."
+      },
+      "recovery": "Ha az identitásszolgáltató leáll, kapcsold vissza a jelszavas bejelentkezést a szolgáltatás gépén az alábbi paranccsal:",
+      "confirm": "A helyi fiókok többé nem jelentkezhetnek be e-maillel és jelszóval, csak a következő rendszerekkel: {{systems}}. Ha az identitásszolgáltató meghibásodik, a jelszavas bejelentkezést visszakapcsolhatod a szolgáltatás gépén a \"routerly auth local-login enable --recovery\" paranccsal. Folytatod?",
+      "confirmLabel": "Jelszavas bejelentkezés kikapcsolása"
+    },
+    "group": {
+      "cloud": "Felhőalapú azonosítás",
+      "enterprise": "Vállalati és önállóan üzemeltetett",
+      "developer": "Fejlesztők",
+      "standard": "Általános protokollok"
+    },
+    "ruleKind": {
+      "group": "IdP csoport",
+      "domain": "Google Workspace-tartomány",
+      "org": "GitHub szervezet vagy org/team"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "Jelentkezz be egy Microsoft Entra ID (Azure AD) bérlő munkafiókjaival.",
+        "register": "A Microsoft Entra admin központban: App registrations › New registration, platform Web, és illeszd be ezt a címet redirect URI-ként. Készíts kliens titkot a Certificates & secrets alatt. A Token configurationnél add hozzá a groups claim-et (security groups): a szabályok a csoport objektumazonosítókkal egyeznek. Az átirányítási URI-nak https-t kell használnia; a http csak localhost esetén működik."
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "Vásárlók bejelentkezése Azure AD B2C user flow segítségével.",
+        "register": "A B2C bérlődben regisztrálj egy webalkalmazást ezzel a címmel redirect URI-ként és hozz létre kliens titkot. A B2C önmagában nem küldi a csoportokat: adj hozzá egy egyedi attribútumot a user flow-hoz és írd be annak claim nevét a Speciális beállításokba; enélkül csak az alapértelmezett szerep érvényesül. Az átirányítási URI-nak https-t kell használnia; a http csak localhost esetén működik."
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "Bejelentkezés egy Amazon Cognito user pool-lal.",
+        "register": "A user poolban: App integration › App client, engedélyezve az authorization code grant-et és ezzel a címmel callback URL-ként. A csoportok a cognito:groups claim-ben érkeznek. Az átirányítási URI-nak https-t kell használnia; a http csak localhost esetén működik."
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "Bejelentkezés a céged domainek Google-fiókjaival. Személyes Google-fiókok mindig elutasításra kerülnek.",
+        "register": "A Google Cloud konzolban: APIs & Services › Credentials › OAuth client ID (Web application), és illeszd be ezt a címet mint authorized redirect URI-t. A szabályok a fiók Workspace domainjével egyeznek. Az átirányítási URI-nak https-t kell használnia; a http csak localhost esetén működik."
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "Bejelentkezés a Keycloak szervered egyik realmjével.",
+        "register": "A realmben: Clients › Create client (OpenID Connect), engedélyezett Client authentication titokkal, és add hozzá ezt a címet a Valid redirect URIs-hez. A csoportok küldéséhez add meg a mapper \"Group Membership\"-et a \"Full group path\" kikapcsolt állapotában."
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "Bejelentkezés egy Okta hitelesítési szerverrel.",
+        "register": "Okta-ban: Applications › Create App Integration (OIDC, Web application) ezzel a címmel sign-in redirect URI-ként. Adj hozzá egy groups claim-et a hitelesítési szerverhez (szűrj regex-szel), hogy a csoportok bekerüljenek a tokenbe."
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "Bejelentkezés GitHubbal. A szabályok szervezetekre (\"org\") és csapatokra (\"org/team\") illeszkednek; a fióknak igazolt elsődleges e-mail címe kell legyen.",
+        "register": "GitHubban: Settings › Developer settings › OAuth Apps › New OAuth App, ezzel a címmel authorization callback URL-ként, és hozz létre egy kliens titkot. Azok a szervezetek, amelyek korlátozzák az OAuth alkalmazásokat, nem láthatók a bejelentkezéshez, hacsak nem hagyják jóvá ezt az alkalmazást."
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "Bármely identitásszolgáltató, amely közzéteszi az OpenID Connect discovery dokumentumát.",
+        "register": "Regisztrálj egy confidential vagy public klienst a szolgáltatódnál ezzel a címmel redirect URI-ként. A csoportoknak az ID tokenben kell lenniük (alapértelmezés szerint a \"groups\" claim)."
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "Olyan szolgáltató, amely sima OAuth 2.0-at beszél (nincs ID token): a személyt a userinfo végpont azonosítja.",
+        "register": "Regisztrálj egy klienst a szolgáltatódnál ezzel a címmel redirect URI-ként, majd add meg az authorization, token és userinfo végpontokat és a userinfo válasz mezőinek neveit."
+      }
+    },
+    "field": {
+      "issuer": "Issuer URL",
+      "serverUrl": "Szerver URL",
+      "realm": "Realm",
+      "domain": "Okta-tartomány",
+      "authServer": "Authorization server",
+      "allowedDomains": "Engedélyezett domainek",
+      "tenantId": "Tenant ID",
+      "tenant": "B2C tenant neve",
+      "policy": "Felhasználói folyamat (policy)",
+      "region": "AWS régió",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
+      "idField": "Id mező",
+      "emailField": "E-mail mező",
+      "nameField": "Név mező",
+      "groupsField": "Csoportok mező"
+    },
+    "fieldHint": {
+      "tenantId": "A tenant GUID-ja, nem a \"common\" vagy egy domain név.",
+      "allowedDomains": "Vesszővel elválasztva. Csak ezeknek a domaineknek a Google Workspace fiókjai tudnak bejelentkezni.",
+      "idField": "A userinfo válasz azon mezője, amely a személyt azonosítja; ez sosem változik.",
+      "groupsField": "Opcionális. Enélkül csak az alapértelmezett szerep alkalmazandó."
+    },
+    "form": {
+      "back": "Vissza a hozzáféréshez",
+      "titleNew": "Bejelentkezési rendszer hozzáadása",
+      "titleEdit": "Bejelentkezési rendszer: {{name}}",
+      "pickType": "Szolgáltató típus",
+      "pickTypeFirst": "Előbb válassz szolgáltató típust.",
+      "label": "Név",
+      "labelHint": "A bejelentkezés gombon jelenik meg, például: \"Sign in with Company SSO\".",
+      "id": "Azonosító",
+      "idHint": "kisbetűk, számok és kötőjelek. Később nem módosítható.",
+      "lockedHint": "Lezárva, amíg fiókok kapcsolódnak hozzá. Ha más identitásszolgáltatót akarsz csatlakoztatni, hozz létre egy új bejelentkezési rendszert.",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "Tárolva: hagyd üresen a megtartáshoz",
+      "secretNone": "Nincs (public client, PKCE)",
+      "removeSecret": "Tárolt titok eltávolítása",
+      "redirectUri": "Redirect URI",
+      "publicUrlWarning": "Ez a cím localhostot használ, így a szolgáltató a rossz helyre küldené vissza a felhasználókat. Állítsd be előbb a szolgáltatás publikus URL-jét (Beállítások › Általános).",
+      "enabled": "Aktív",
+      "enabledHint": "Gombot ad hozzá ennek a rendszernek a bejelentkezési oldalhoz.",
+      "test": "Kapcsolat tesztelése",
+      "testing": "Tesztelés…",
+      "testOk": "Kapcsolat rendben",
+      "testFailed": "Kapcsolat sikertelen",
+      "testHintOidc": "Letölti a szolgáltató discovery dokumentumát. Nem próbál bejelentkezést.",
+      "testHintOauth": "Csak ellenőrzi, hogy a szolgáltató végpontjai válaszolnak. Nem próbál bejelentkezést.",
+      "mappings": "Csoporttérképezés",
+      "mappingsHint": {
+        "group": "Egy IdP csoport tagjai egy szerepet és routereket kapnak. A szabályok ebben a sorrendben vizsgáltak: az első találat adja a szerepet, az összes találat együtt adja a routereket.",
+        "domain": "Egy Google Workspace domain felhasználói egy szerepet és routereket kapnak. A szabályok ebben a sorrendben vizsgáltak: az első találat adja a szerepet, az összes találat együtt adja a routereket.",
+        "org": "Egy GitHub szervezet (\"org\") vagy csapat (\"org/team\") tagjai egy szerepet és routereket kapnak. A szabályok ebben a sorrendben vizsgáltak: az első találat adja a szerepet, az összes találat együtt adja a routereket."
+      },
+      "noMappings": "Még nincs szabály.",
+      "addRule": "Szabály hozzáadása",
+      "removeRule": "Szabály eltávolítása: {{group}}",
+      "role": "Szerep",
+      "allRouters": "Minden router",
+      "defaultRole": "Alapértelmezett szerep",
+      "defaultRoleNone": "Nincs: elutasítja az illeszkedés nélküli embereket",
+      "defaultRoleHint": "Aki nem illeszkedik egyetlen szabályhoz sem, ezen szerepet kapja minden routeren; enélkül a bejelentkezés elutasításra kerül.",
+      "groupsClaim": "Groups claim",
+      "groupsClaimHint": "Az a claim (vagy userinfo mező), amely felsorolja a csoportokat. Hagyd üresen a típus alapértelmezettjéhez.",
+      "scopes": "Scopes",
+      "scopesHint": "Szóközzel elválasztva. Hagyd üresen a típus alapértelmezettjéhez.",
+      "sessionMaxHours": "Munkamenet időtartama (órában)",
+      "sessionMaxHoursHint": "Mennyi ideig hosszabbítható meg egy munkamenet az identitásszolgáltatói bejelentkezés után, 1-től 720-ig. Ezután új bejelentkezés szükséges. Alapértelmezett 12."
     }
   },
   "apiErrors": {

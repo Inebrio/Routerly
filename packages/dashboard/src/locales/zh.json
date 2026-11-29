@@ -1676,46 +1676,8 @@
       "users": "用户",
       "roles": "角色",
       "audit": "审计日志",
-      "about": "关于"
-    },
-    "sso": {
-      "title": "单点登录 (OIDC)",
-      "intro": "允许用户通过您的身份提供商登录。账户在首次登录时创建；角色和路由由提供商发送的组决定。本地账户仍可正常使用。",
-      "enabled": "启用单点登录",
-      "enabledHint": "在登录页面添加“通过单点登录登录”按钮。",
-      "issuer": "颁发者 URL",
-      "clientId": "客户端 ID",
-      "clientSecret": "客户端密钥",
-      "secretKept": "已保存 — 留空则保持不变",
-      "secretNone": "无（公共客户端，PKCE）",
-      "removeSecret": "移除已保存的密钥",
-      "redirectUri": "重定向 URI",
-      "redirectUriHint": "请在身份提供商处将此地址注册为允许的重定向地址。",
-      "groupsClaim": "组声明",
-      "groupsClaimHint": "ID 令牌中列出用户所属组的声明。",
-      "defaultRole": "无组匹配时的角色",
-      "defaultRoleNone": "无 — 拒绝登录",
-      "defaultRoleHint": "设置角色后，没有映射组的用户将在每个路由上获得该角色。",
-      "mappings": "组映射",
-      "mappingsHint": "第一条匹配的规则决定角色；所有匹配的规则共同决定路由。未指定路由的规则授予所有路由。角色和路由在每次登录时更新。",
-      "noMappings": "尚无规则：除非设置了默认角色，否则任何人都无法登录。",
-      "group": "身份提供商组",
-      "role": "角色",
-      "allRouters": "所有路由",
-      "addRule": "添加规则",
-      "removeRule": "移除 {{group}} 的规则",
-      "save": "保存",
-      "test": "测试连接",
-      "saved": "单点登录设置已保存。",
-      "testOk": "{{issuer}} 有响应，并发布了有效的 discovery 文档。",
-      "errors": {
-        "loadFailed": "无法加载单点登录设置",
-        "saveFailed": "无法保存单点登录设置",
-        "testFailed": "无法连接到身份提供商"
-      },
-      "sessionMaxHours": "会话时长（小时）",
-      "sessionMaxHoursHint": "自身份提供商登录起超过此小时数后，用户必须在该处重新登录。提供商处的组变更和移除届时生效（已打开的会话最多可再持续一小时）。范围为 1 至 720。",
-      "publicUrlWarning": "重定向 URI 使用的是 localhost，但您并不在这台机器上。请先在 设置 › 常规 中设置公共 URL（CLI：routerly service configure --public-url），然后在身份提供商处注册此处显示的重定向 URI。"
+      "about": "关于",
+      "access": "访问"
     }
   },
   "routers": {
@@ -3276,8 +3238,14 @@
         "sso_no_group": "您的身份提供商组未映射到任何角色。请联系管理员为您授予访问权限。",
         "sso_disabled": "未启用单点登录。",
         "sso_reauth_required": "您的单点登录会话已结束。请通过身份提供商重新登录。",
-        "account_suspended": "此账户已被暂停：其身份提供商组不再匹配任何角色。请联系管理员。"
-      }
+        "account_suspended": "此账户已被暂停：其身份提供商组不再匹配任何角色。请联系管理员。",
+        "sso_failed": "单点登录失败。",
+        "sso_domain_not_allowed": "不允许此账户：只有允许域的 Google Workspace 账户可以登录。",
+        "sso_groups_overage": "您所属的组过多，身份提供方无法列出。请让管理员减少组数。",
+        "local_login_disabled": "密码登录已关闭：请使用单点登录。"
+      },
+      "signInWith": "使用 {{name}} 登录",
+      "onlySso": "密码登录已关闭：请使用单点登录。"
     }
   },
   "setup": {
@@ -3752,6 +3720,9 @@
     "ssoBadgeHint": "通过单点登录创建：无法使用密码登录。",
     "suspendedBadge": "已暂停",
     "suspendedHint": "其身份提供商组不再匹配任何角色。在使用已映射的组重新登录之前，它无法使用 Routerly。",
+    "ssoProviderDeleted": "登录系统已删除",
+    "ssoProviderOff": "(已关闭)",
+    "noEmail": "登录系统未提供邮箱",
     "actions": {
       "edit": "编辑",
       "delete": "删除"
@@ -3771,7 +3742,7 @@
       "loadFailed": "未能加载用户",
       "saveFailed": "未能保存"
     },
-    "ssoManaged": "此账户由单点登录管理。电子邮件、角色和路由在每次登录时跟随身份提供商组；请在 设置 › 安全 中更改组映射。",
+    "ssoManaged": "此账户由 {{name}} 管理。邮箱、角色与路由器在每次登录时根据身份提供方的组决定；如需更改组映射，请到 $t(app.nav.settings) › $t(settings.tabs.access)。",
     "suspended": "此账户已被暂停：上次单点登录被拒绝，因为其组不匹配任何角色。显示的角色和路由为最后已知的值。下次单点登录成功后即可恢复使用。"
   },
   "roles": {
@@ -4680,6 +4651,191 @@
       "loadFailed": "加载消费组失败",
       "saveFailed": "保存消费组失败",
       "deleteFailed": "删除消费组失败"
+    }
+  },
+  "access": {
+    "title": "访问",
+    "intro": "登录系统（单点登录）允许用户使用您的身份提供方登录。账户在首次登录时创建；角色和路由器来自提供方发送的组。您可以同时启用多个系统。",
+    "add": "添加登录系统",
+    "readOnly": "只读：需要 $t(app.nav.settings) 写权限才能修改。",
+    "noPermission": "您没有查看登录系统的权限。",
+    "emptyTitle": "尚未有登录系统",
+    "empty": "添加一个以允许使用 Keycloak、Microsoft Entra ID、Google、GitHub 或任何 OpenID Connect 提供方登录。",
+    "columns": {
+      "name": "名称",
+      "type": "类型",
+      "state": "状态",
+      "accounts": "账户数",
+      "lastTest": "上次测试"
+    },
+    "state": {
+      "enabled": "启用",
+      "disabled": "关闭"
+    },
+    "test": {
+      "never": "从未测试",
+      "ok": "通过",
+      "failed": "失败"
+    },
+    "edit": "编辑",
+    "view": "查看",
+    "enable": "开启",
+    "disable": "关闭",
+    "delete": "删除",
+    "close": "关闭",
+    "save": "保存",
+    "saving": "保存中…",
+    "confirmDelete": "删除登录系统 \"{{name}}\"？其 {{count}} 个关联账户将被暂停，无法再登录。",
+    "errors": {
+      "loadFailed": "无法加载登录系统。",
+      "saveFailed": "保存失败。",
+      "deleteFailed": "删除登录系统失败。",
+      "testFailed": "测试无法运行。"
+    },
+    "local": {
+      "title": "使用邮箱和密码登录",
+      "on": "开启",
+      "off": "关闭",
+      "toggle": "仅限单点登录",
+      "toggleHint": "关闭邮箱和密码登录：只有下方的登录系统能进行登录。",
+      "reason": {
+        "providers": "尚不可用：请先开启一个登录系统并运行连接测试。",
+        "accounts": "尚不可用：需要一位管理员（具有 $t(app.nav.settings) 写权限）通过一个已启用且通过测试的登录系统登录过，以便有人可以重新打开密码登录。"
+      },
+      "recovery": "如果身份提供方停止工作，可在服务运行的机器上重新开启密码登录：",
+      "confirm": "本地账户将无法再使用邮箱和密码登录，只能通过：{{systems}}。如果身份提供方出现故障，您可以在服务机器上使用 \"routerly auth local-login enable --recovery\" 重新开启密码登录。继续吗？",
+      "confirmLabel": "关闭密码登录"
+    },
+    "group": {
+      "cloud": "云端身份",
+      "enterprise": "企业与自托管",
+      "developer": "开发者",
+      "standard": "标准协议"
+    },
+    "ruleKind": {
+      "group": "身份提供方组",
+      "domain": "Google Workspace 域",
+      "org": "GitHub 组织 或 org/team"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "使用 Microsoft Entra ID（Azure AD）租户的工作账户登录。",
+        "register": "在 Microsoft Entra 管理中心：应用注册 › 新注册，平台选择 Web，并将此地址粘贴为重定向 URI。在 证书与密钥 下创建客户端密钥。在 令牌配置 中添加 groups 声明（security groups）：规则匹配组对象 ID。重定向 URI 必须使用 https；http 仅适用于 localhost。"
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "通过 Azure AD B2C 用户流程进行客户登录。",
+        "register": "在您的 B2C 租户中注册一个 Web 应用，并将此地址设为重定向 URI，并创建客户端密钥。B2C 本身不会发送组：在用户流程中添加自定义属性，并在 高级设置 中填写其声明名称；否则只会应用默认角色。重定向 URI 必须使用 https；http 仅适用于 localhost。"
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "使用 Amazon Cognito 用户池登录。",
+        "register": "在用户池：应用集成 › 应用客户端，启用授权码授权，并将此地址作为回调 URL。组会出现在 cognito:groups 声明中。重定向 URI 必须使用 https；http 仅适用于 localhost。"
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "使用公司域的 Google 账户登录。个人 Google 账户将被拒绝。",
+        "register": "在 Google Cloud 控制台：APIs & Services › Credentials › OAuth client ID (Web 应用)，并将此地址粘贴为授权重定向 URI。规则匹配账户的 Workspace 域。重定向 URI 必须使用 https；http 仅适用于 localhost。"
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "使用 Keycloak 服务器中的 realm 登录。",
+        "register": "在 realm 中：Clients › Create client (OpenID Connect)，开启 Client authentication 并设置密钥，并将此地址添加到 Valid redirect URIs。若要发送组，请添加映射器 \"Group Membership\" 并关闭 \"Full group path\"。"
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "使用 Okta 授权服务器登录。",
+        "register": "在 Okta：Applications › Create App Integration (OIDC, Web application)，将此地址设为登录重定向 URI。向授权服务器添加一个 groups 声明（可用正则过滤），使组随令牌返回。"
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "使用 GitHub 登录。规则匹配组织（\"org\"）和团队（\"org/team\"）；账户需有已验证的主要邮箱。",
+        "register": "在 GitHub：Settings › Developer settings › OAuth Apps › New OAuth App，使用此地址作为授权回调 URL，并创建客户端密钥。限制 OAuth 应用的组织在未批准此应用前对登录不可见。"
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "任何发布 OpenID Connect 发现文档的身份提供方。",
+        "register": "在提供方处注册一个机密或公共客户端，并将此地址作为重定向 URI。组必须包含在 ID 令牌中（默认声明为 \"groups\"）。"
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "支持纯 OAuth 2.0（无 ID 令牌）的提供方：通过 userinfo 端点识别用户。",
+        "register": "在提供方注册客户端并将此地址设为重定向 URI，然后填写其授权、令牌和 userinfo 端点，以及 userinfo 返回中各字段的名称。"
+      }
+    },
+    "field": {
+      "issuer": "发行者 URL",
+      "serverUrl": "服务器 URL",
+      "realm": "Realm",
+      "domain": "Okta 域",
+      "authServer": "授权服务器",
+      "allowedDomains": "允许的域",
+      "tenantId": "租户 ID",
+      "tenant": "B2C 租户名称",
+      "policy": "用户流程（policy）",
+      "region": "AWS 区域",
+      "userPoolId": "用户池 ID",
+      "authorizationUrl": "授权 URL",
+      "tokenUrl": "令牌 URL",
+      "userinfoUrl": "Userinfo URL",
+      "idField": "ID 字段",
+      "emailField": "邮箱字段",
+      "nameField": "姓名字段",
+      "groupsField": "组字段"
+    },
+    "fieldHint": {
+      "tenantId": "租户 GUID，而非 \"common\" 或域名。",
+      "allowedDomains": "逗号分隔。只有这些域的 Google Workspace 账户可以登录。",
+      "idField": "userinfo 返回中用以标识用户的字段；该字段不会改变。",
+      "groupsField": "可选。若不填写则只应用默认角色。"
+    },
+    "form": {
+      "back": "返回 $t(settings.tabs.access)",
+      "titleNew": "添加登录系统",
+      "titleEdit": "登录系统 {{name}}",
+      "pickType": "提供方类型",
+      "pickTypeFirst": "请先选择提供方类型。",
+      "label": "名称",
+      "labelHint": "显示在登录按钮上，例如 \"Sign in with Company SSO\"。",
+      "id": "标识符",
+      "idHint": "小写字母、数字和连字符。之后无法更改。",
+      "lockedHint": "当有账户关联时锁定。若要连接不同的身份提供方，请创建一个新的登录系统。",
+      "clientId": "客户端 ID",
+      "clientSecret": "客户端密钥",
+      "secretKept": "已存储：留空以保留当前值",
+      "secretNone": "无（公共客户端，PKCE）",
+      "removeSecret": "移除已存储的密钥",
+      "redirectUri": "重定向 URI",
+      "publicUrlWarning": "此地址使用 localhost，提供方会将用户返回到错误位置。请先设置服务的公共 URL（设置 › 常规）。",
+      "enabled": "启用",
+      "enabledHint": "在登录页为该系统添加按钮。",
+      "test": "测试连接",
+      "testing": "测试中…",
+      "testOk": "连接正常",
+      "testFailed": "连接失败",
+      "testHintOidc": "读取提供方的发现文档，不会尝试登录。",
+      "testHintOauth": "仅检查提供方端点是否有响应，不会尝试登录。",
+      "mappings": "组映射",
+      "mappingsHint": {
+        "group": "身份提供方组的成员会获得角色和路由器。按此顺序检查规则：第一个匹配项决定角色，所有匹配项共同决定路由器。",
+        "domain": "属于某 Google Workspace 域的用户会获得角色和路由器。按此顺序检查规则：第一个匹配项决定角色，所有匹配项共同决定路由器。",
+        "org": "属于 GitHub 组织（\"org\"）或团队（\"org/team\"）的成员会获得角色和路由器。按此顺序检查规则：第一个匹配项决定角色，所有匹配项共同决定路由器。"
+      },
+      "noMappings": "尚无规则。",
+      "addRule": "添加规则",
+      "removeRule": "移除 {{group}} 的规则",
+      "role": "角色",
+      "allRouters": "所有路由器",
+      "defaultRole": "默认角色",
+      "defaultRoleNone": "无：拒绝没有匹配规则的用户",
+      "defaultRoleHint": "没有匹配规则的用户将在每个路由器上获得此角色；若未设置则拒绝登录。",
+      "groupsClaim": "组声明",
+      "groupsClaimHint": "列出组的声明（或 userinfo 字段）。留空以使用该类型的默认值。",
+      "scopes": "作用域",
+      "scopesHint": "空格分隔。留空以使用该类型的默认值。",
+      "sessionMaxHours": "会话时长（小时）",
+      "sessionMaxHoursHint": "在身份提供方登录后，会话可续期的最长时间，范围 1 到 720 小时。超过后需要重新登录。默认 12 小时。"
     }
   },
   "apiErrors": {

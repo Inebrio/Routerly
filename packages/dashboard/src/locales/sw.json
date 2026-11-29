@@ -1676,46 +1676,8 @@
       "users": "Watumiaji",
       "roles": "Majukumu",
       "audit": "Goria la kuchukuza",
-      "about": "Kuhusu"
-    },
-    "sso": {
-      "title": "Kuingia mara moja (OIDC)",
-      "intro": "Waruhusu watu waingie kwa mtoa huduma wako wa utambulisho. Akaunti huundwa wakati wa kuingia kwa mara ya kwanza; jukumu na ruta hutoka kwenye vikundi vinavyotumwa na mtoa huduma. Akaunti za ndani zinaendelea kufanya kazi.",
-      "enabled": "Washa kuingia mara moja",
-      "enabledHint": "Huongeza kitufe cha “Ingia kwa kuingia mara moja” kwenye ukurasa wa kuingia.",
-      "issuer": "URL ya issuer",
-      "clientId": "ID ya mteja",
-      "clientSecret": "Siri ya mteja",
-      "secretKept": "Imehifadhiwa — iache wazi ili kuiweka",
-      "secretNone": "Hakuna (mteja wa umma, PKCE)",
-      "removeSecret": "Ondoa siri iliyohifadhiwa",
-      "redirectUri": "URI ya uelekezaji",
-      "redirectUriHint": "Sajili anwani hii kwa mtoa huduma wa utambulisho kama anwani ya uelekezaji iliyoruhusiwa.",
-      "groupsClaim": "Dai la vikundi",
-      "groupsClaimHint": "Dai la ID token linaloorodhesha vikundi vya mtumiaji.",
-      "defaultRole": "Jukumu endapo hakuna kikundi kinacholingana",
-      "defaultRoleNone": "Hakuna — kataa kuingia",
-      "defaultRoleHint": "Ikiwa jukumu limewekwa, watumiaji wasio na kikundi kilichopangiwa hulipata kwenye kila ruta.",
-      "mappings": "Ramani ya vikundi",
-      "mappingsHint": "Kanuni ya kwanza inayolingana hutoa jukumu; kanuni zote zinazolingana kwa pamoja hutoa ruta. Kanuni isiyo na ruta hutoa ruta zote. Jukumu na ruta husasishwa kila mtu anapoingia.",
-      "noMappings": "Bado hakuna kanuni: hakuna anayeweza kuingia isipokuwa jukumu chaguomsingi limewekwa.",
-      "group": "Kikundi cha mtoa huduma wa utambulisho",
-      "role": "Jukumu",
-      "allRouters": "Ruta zote",
-      "addRule": "Ongeza kanuni",
-      "removeRule": "Ondoa kanuni ya {{group}}",
-      "save": "Hifadhi",
-      "test": "Jaribu muunganisho",
-      "saved": "Mipangilio ya kuingia mara moja imehifadhiwa.",
-      "testOk": "{{issuer}} inajibu na inachapisha hati halali ya discovery.",
-      "errors": {
-        "loadFailed": "Imeshindwa kupakia mipangilio ya kuingia mara moja",
-        "saveFailed": "Imeshindwa kuhifadhi mipangilio ya kuingia mara moja",
-        "testFailed": "Mtoa huduma wa utambulisho hakufikiwa"
-      },
-      "sessionMaxHours": "Muda wa kipindi (saa)",
-      "sessionMaxHoursHint": "Baada ya saa hizi tangu kuingia kwa mtoa huduma wa utambulisho, watu lazima waingie huko tena. Mabadiliko ya vikundi na uondoaji kwa mtoa huduma huanza kutumika wakati huo (kipindi kilichofunguliwa tayari kinaweza kudumu hadi saa moja zaidi). Kuanzia 1 hadi 720.",
-      "publicUrlWarning": "URI ya uelekezaji inatumia localhost, lakini hauko kwenye mashine hii. Weka URL ya umma kwanza katika Mipangilio › Jumla (CLI: routerly service configure --public-url), kisha sajili URI ya uelekezaji inayoonyeshwa hapa kwa mtoa huduma wa utambulisho."
+      "about": "Kuhusu",
+      "access": "Upatikanaji"
     }
   },
   "routers": {
@@ -3276,8 +3238,14 @@
         "sso_no_group": "Vikundi vyako vya mtoa huduma wa utambulisho havijapangiwa jukumu lolote. Muulize msimamizi wako akupe ufikiaji.",
         "sso_disabled": "Kuingia mara moja hakujawashwa.",
         "sso_reauth_required": "Kipindi chako cha kuingia mara moja kimeisha. Ingia tena kwa mtoa huduma wako wa utambulisho.",
-        "account_suspended": "Akaunti hii imesimamishwa: vikundi vyake vya mtoa huduma wa utambulisho havilingani tena na jukumu lolote. Muulize msimamizi wako."
-      }
+        "account_suspended": "Akaunti hii imesimamishwa: vikundi vyake vya mtoa huduma wa utambulisho havilingani tena na jukumu lolote. Muulize msimamizi wako.",
+        "sso_failed": "SSO imeshindwa.",
+        "sso_domain_not_allowed": "Akaunti hii hairuhusiwi: tu akaunti za Google Workspace za vikoa vilivyoidhinishwa zinaweza kuingia.",
+        "sso_groups_overage": "Umejiunga na vikundi vingi sana kwa mtoa utambulisho kuvitaja. Muombe msimamizi avipunguze.",
+        "local_login_disabled": "Kuingia kwa nenosiri kumezimwa: ingia kwa SSO."
+      },
+      "signInWith": "Ingia na {{name}}",
+      "onlySso": "Kuingia kwa nenosiri kumezimwa: ingia kwa SSO."
     }
   },
   "setup": {
@@ -3752,6 +3720,9 @@
     "ssoBadgeHint": "Imeundwa kwa kuingia mara moja: haiwezi kuingia kwa nenosiri.",
     "suspendedBadge": "Imesimamishwa",
     "suspendedHint": "Vikundi vyake vya mtoa huduma wa utambulisho havilingani tena na jukumu lolote. Haiwezi kutumia Routerly hadi iingie tena na kikundi kilichopangiwa.",
+    "ssoProviderDeleted": "Mfumo wa kuingia umefutwa",
+    "ssoProviderOff": "(zimwa)",
+    "noEmail": "hakuna barua pepe kutoka kwa mfumo wa kuingia",
     "actions": {
       "edit": "Hariri",
       "delete": "Ondoa"
@@ -3771,7 +3742,7 @@
       "loadFailed": "Kushindwa kupakia mtumiaji",
       "saveFailed": "Kushindwa kuhifadhi"
     },
-    "ssoManaged": "Akaunti hii inasimamiwa kwa kuingia mara moja. Barua pepe, jukumu na ruta hufuata vikundi vya mtoa huduma wa utambulisho kila mtu anapoingia; badilisha ramani ya vikundi katika Mipangilio › Usalama.",
+    "ssoManaged": "Akaunti hii inasimamiwa na {{name}}. Barua pepe, jukumu na routers zinafuata vikundi vya mtoa utambulisho kila mara ya kuingia; badilisha ramani za vikundi katika $t(app.nav.settings) › $t(settings.tabs.access).",
     "suspended": "Akaunti hii imesimamishwa: kuingia mara moja kwa mwisho kulikataliwa kwa sababu vikundi vyake havilingani na jukumu lolote. Jukumu na ruta zinazoonyeshwa ni za mwisho zinazojulikana. Itafanya kazi tena baada ya kuingia mara moja kwa mafanikio."
   },
   "roles": {
@@ -4680,6 +4651,191 @@
       "loadFailed": "Imeshindikana kupakia vikundi vya matumizi",
       "saveFailed": "Imeshindikana kuhifadhi kundi la matumizi",
       "deleteFailed": "Imeshindikana kufuta kundi la matumizi"
+    }
+  },
+  "access": {
+    "title": "Upatikanaji",
+    "intro": "Mifumo ya kuingia (SSO) huwafanya watu waingie kwa mtoa utambulisho wako. Akaunti zinaundwa mara ya kwanza wanapoingia; jukumu na routers hutolewa na vikundi ambavyo mtoa utambulisho anatuma. Unaweza kuweka mifumo kadhaa zikiwa hai kwa wakati mmoja.",
+    "add": "Ongeza mfumo wa kuingia",
+    "readOnly": "Usome tu: unahitaji ruhusa ya kuandika $t(app.nav.settings) ili kubadilisha hili.",
+    "noPermission": "Huna ruhusa ya kuona mifumo ya kuingia.",
+    "emptyTitle": "Hakuna mfumo wa kuingia bado",
+    "empty": "Ongeza mmoja ili watu waingie kwa Keycloak, Microsoft Entra ID, Google, GitHub au mtoa yoyote wa OpenID Connect.",
+    "columns": {
+      "name": "Jina",
+      "type": "Aina",
+      "state": "Hali",
+      "accounts": "Akaunti",
+      "lastTest": "Jaribio la mwisho"
+    },
+    "state": {
+      "enabled": "Hai",
+      "disabled": "Zimwa"
+    },
+    "test": {
+      "never": "Hajajaribiwa",
+      "ok": "Imefaulu",
+      "failed": "Imeshindwa"
+    },
+    "edit": "Hariri",
+    "view": "Angalia",
+    "enable": "Washa",
+    "disable": "Zima",
+    "delete": "Futa",
+    "close": "Funga",
+    "save": "Hifadhi",
+    "saving": "Inahifadhi…",
+    "confirmDelete": "Futa mfumo wa kuingia \"{{name}}\"? Akaunti {{count}} zinazohusishwa zitasimamishwa na hazitaweza tena kuingia.",
+    "errors": {
+      "loadFailed": "Haiwezi kupakia mifumo ya kuingia.",
+      "saveFailed": "Haiwezi kuhifadhi.",
+      "deleteFailed": "Haiwezi kufuta mfumo wa kuingia.",
+      "testFailed": "Jaribio haliwezi kufanyika."
+    },
+    "local": {
+      "title": "Ingia kwa barua pepe na nenosiri",
+      "on": "Imewashwa",
+      "off": "Zimwa",
+      "toggle": "SSO pekee",
+      "toggleHint": "Zima kuingia kwa barua pepe na nenosiri: mifumo ya kuingia iliyo hapa chini pekee ndio inaweza kuingia.",
+      "reason": {
+        "providers": "Bado haipatikani: washa mfumo wa kuingia na endesha jaribio la muunganisho wake kwanza.",
+        "accounts": "Bado haipatikani: msimamizi (aliye na ruhusa ya kuandika mipangilio) lazima aingie kwa mfumo wa kuingia uliyo hai na umejaribiwa, ili mtu aweze kuwasha tena kuingia kwa nenosiri."
+      },
+      "recovery": "Ikiwa mtoa utambulisho atashindwa kufanya kazi, washa tena kuingia kwa nenosiri kutoka kwa mashine ambapo huduma inakimbia:",
+      "confirm": "Akaunti za ndani hazitaweza tena kuingia kwa barua pepe na nenosiri, tu kupitia: {{systems}}. Ikiwa mtoa utambulisho atashindwa unaweza kuwasha tena kuingia kwa nenosiri kutoka kwa mashine ya huduma kwa kutumia \"routerly auth local-login enable --recovery\". Endelea?",
+      "confirmLabel": "Zima kuingia kwa nenosiri"
+    },
+    "group": {
+      "cloud": "Utambulisho wa wingu",
+      "enterprise": "Kibiashara na mwenyeji binafsi",
+      "developer": "Waendelezaji",
+      "standard": "Protokoli za kawaida"
+    },
+    "ruleKind": {
+      "group": "Kikundi cha IdP",
+      "domain": "Kikoa la Google Workspace",
+      "org": "Shirika la GitHub au org/team"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "Ingia kwa akaunti za kazi za Microsoft Entra ID (Azure AD) ya tenanti.",
+        "register": "Katika kituo cha usimamizi cha Microsoft Entra: App registrations › New registration, chagua platform Web, na weka anwani hii kama redirect URI. Tengeneza client secret chini ya Certificates & secrets. Chini ya Token configuration ongeza groups claim (security groups): kanuni zinaendana na group object IDs. URI ya uelekezaji lazima itumie https; http inafanya kazi kwa localhost pekee."
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "Kuingia kwa wateja kupitia mtiririko wa mtumiaji wa Azure AD B2C.",
+        "register": "Katika tenanti yako ya B2C jisajili programu ya wavuti na anwani hii kama redirect URI na tengeneza client secret. B2C haikutumi vikundi yenyewe: ongeza sifa maalum kwenye mtiririko wa mtumiaji na ingiza jina la claim chini ya Mipangilio ya juu; bila hilo, jukumu la default pekee ndilo litatumika. URI ya uelekezaji lazima itumie https; http inafanya kazi kwa localhost pekee."
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "Ingia kwa user pool ya Amazon Cognito.",
+        "register": "Katika user pool: App integration › App client, kwa authorization code grant na anwani hii kama callback URL. Vikundi vinakuja katika cognito:groups claim. URI ya uelekezaji lazima itumie https; http inafanya kazi kwa localhost pekee."
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "Ingia kwa akaunti za Google za vikoa vya kampuni yako. Akaunti za Google za kibinafsi zinakataliwa kila wakati.",
+        "register": "Katika Google Cloud console: APIs & Services › Credentials › OAuth client ID (Web application), na weka anwani hii kama authorized redirect URI. Kanuni zinaendana na kikoa cha Workspace cha akaunti. URI ya uelekezaji lazima itumie https; http inafanya kazi kwa localhost pekee."
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "Ingia kwa realm ya server yako ya Keycloak.",
+        "register": "Katika realm: Clients › Create client (OpenID Connect), weka Client authentication kuwa on kwa secret, na ongeza anwani hii kwenye Valid redirect URIs. Ili kutuma vikundi ongeza mapper \"Group Membership\" na zima \"Full group path\"."
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "Ingia kwa authorization server ya Okta.",
+        "register": "Katika Okta: Applications › Create App Integration (OIDC, Web application) na anwani hii kama sign-in redirect URI. Ongeza groups claim kwa authorization server (tumia filter kwa regex) ili vikundi vifike kwenye token."
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "Ingia kwa GitHub. Kanuni zinaendana na organizations (\"org\") na teams (\"org/team\"); akaunti inahitaji barua pepe kuu iliyothibitishwa.",
+        "register": "Katika GitHub: Settings › Developer settings › OAuth Apps › New OAuth App, na anwani hii kama authorization callback URL, na tengeneza client secret. Mashirika yanayozuia OAuth apps hayajaonekana kwenye kuingia isipokuwa yakikubali app hii."
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "Mtoa utambulisho yeyote anayechapisha OpenID Connect discovery document.",
+        "register": "Sajili client ya confidential au public kwa mtoa huduma wako na anwani hii kama redirect URI. Vikundi vinapaswa kuwa katika ID token (claim \"groups\" kwa default)."
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "Mtoa huduma anayezungumza OAuth 2.0 tu (hakuna ID token): mtu hutambulishwa kwa userinfo endpoint.",
+        "register": "Sajili client kwa mtoa huduma wako na anwani hii kama redirect URI, kisha ingiza authorization, token na userinfo endpoints na majina ya nyambu katika jibu la userinfo."
+      }
+    },
+    "field": {
+      "issuer": "Issuer URL",
+      "serverUrl": "URL ya server",
+      "realm": "Realm",
+      "domain": "Kikoa la Okta",
+      "authServer": "Authorization server",
+      "allowedDomains": "Vikoa vilivyoidhinishwa",
+      "tenantId": "Tenant ID",
+      "tenant": "Jina la tenanti la B2C",
+      "policy": "Mtiririko wa mtumiaji (policy)",
+      "region": "Eneo la AWS",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
+      "idField": "Shamba la ID",
+      "emailField": "Shamba la barua pepe",
+      "nameField": "Shamba la jina",
+      "groupsField": "Shamba la vikundi"
+    },
+    "fieldHint": {
+      "tenantId": "GUID ya tenanti, sio \"common\" au jina la kikoa.",
+      "allowedDomains": "Zimegawanywa kwa koma. Ni akaunti za Google Workspace za vikoa hivi pekee zinaweza kuingia.",
+      "idField": "Sehemu ya jibu la userinfo inayemtambulisha mtu; haibadiliki kamwe.",
+      "groupsField": "Hiari. Bila hiyo jukumu la default pekee ndilo litatumika."
+    },
+    "form": {
+      "back": "Rudi kwa $t(settings.tabs.access)",
+      "titleNew": "Ongeza mfumo wa kuingia",
+      "titleEdit": "Mfumo wa kuingia {{name}}",
+      "pickType": "Aina ya mtoa huduma",
+      "pickTypeFirst": "Chagua kwanza aina ya mtoa huduma.",
+      "label": "Jina",
+      "labelHint": "Inaonyeshwa kwenye kitufe cha kuingia, kwa mfano \"Ingia na SSO ya kampuni\".",
+      "id": "Kitambulisho",
+      "idHint": "Herufi ndogo, nambari na dash. Haiwezi kubadilishwa baadaye.",
+      "lockedHint": "Imefungwa wakati akaunti zikiwa zimeunganishwa. Ili kuunganisha mtoa utambulisho tofauti, tengeneza mfumo mpya wa kuingia.",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "Imehifadhiwa: acha tupu ili ibaki.",
+      "secretNone": "Hakuna (public client, PKCE)",
+      "removeSecret": "Ondoa secret iliyohifadhiwa",
+      "redirectUri": "Redirect URI",
+      "publicUrlWarning": "Anwani hii inatumia localhost, hivyo mtoa huduma atawatuma watu mahali pasipofaa. Weka kwanza public URL ya huduma (Mipangilio › General).",
+      "enabled": "Hai",
+      "enabledHint": "Inaongeza kitufe kwa mfumo huu kwenye ukurasa wa kuingia.",
+      "test": "Jaribu muunganisho",
+      "testing": "Inajaribu…",
+      "testOk": "Muunganisho sawa",
+      "testFailed": "Muunganisho umeshindwa",
+      "testHintOidc": "Inasoma discovery document ya mtoa huduma. Hajaribu kuingia.",
+      "testHintOauth": "Inakagua tu kwamba endpoints za mtoa huduma zinajibu. Hajaribu kuingia.",
+      "mappings": "Ramani ya vikundi",
+      "mappingsHint": {
+        "group": "Wanaojiunga na kikundi cha IdP hupata jukumu na routers. Kanuni zinakaguliwa kwa mpangilio huu: mechi ya kwanza hutoa jukumu, mechi zote pamoja hutoa routers.",
+        "domain": "Watu wa kikoa la Google Workspace hupata jukumu na routers. Kanuni zinakaguliwa kwa mpangilio huu: mechi ya kwanza hutoa jukumu, mechi zote pamoja hutoa routers.",
+        "org": "Wajumbe wa shirika la GitHub (\"org\") au timu (\"org/team\") hupata jukumu na routers. Kanuni zinakaguliwa kwa mpangilio huu: mechi ya kwanza hutoa jukumu, mechi zote pamoja hutoa routers."
+      },
+      "noMappings": "Hakuna sheria bado.",
+      "addRule": "Ongeza sheria",
+      "removeRule": "Ondoa sheria kwa {{group}}",
+      "role": "Jukumu",
+      "allRouters": "Router zote",
+      "defaultRole": "Jukumu la default",
+      "defaultRoleNone": "Hakuna: katai watu wasiokuwa na sheria zinazofanana",
+      "defaultRoleHint": "Mtu asiyepata sheria inayofanana atapewa jukumu hili kwenye kila router; bila hilo kuingia kutakataliwa.",
+      "groupsClaim": "Groups claim",
+      "groupsClaimHint": "Claim (au shamba la userinfo) linaloorodhesha vikundi. Acha tupu kwa default ya aina hii.",
+      "scopes": "Scopes",
+      "scopesHint": "Zimetengwa kwa nafasi. Acha tupu kwa default ya aina hii.",
+      "sessionMaxHours": "Muda wa kikao (saa)",
+      "sessionMaxHoursHint": "Kwa muda gani kikao kinaweza kusasishwa baada ya kuingia kwa mtoa utambulisho, 1 hadi 720. Kisha kuingia upya kutahitajika. Chaguo-msingi 12."
     }
   },
   "apiErrors": {

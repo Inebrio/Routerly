@@ -43,7 +43,7 @@ interface Props {
   dropped?: boolean;
 }
 
-/** "OAuth sign-in" of a connected MCP server: switch, state, authorize/disconnect; the client settings are secondary. Twin: SsoSettings. */
+/** "OAuth sign-in" of a connected MCP server: switch, state, authorize/disconnect; the client settings are secondary. Twin: AccessFormPage. */
 export function McpOAuthSection({ server, draft, onChange, canManage, dirty, onDisconnected, fields, dropped }: Props) {
   const { t, i18n } = useTranslation();
   const [redirect, setRedirect] = useState<{ redirectUri: string; publicUrlWarning: boolean } | null>(null);

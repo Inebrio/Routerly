@@ -1676,46 +1676,8 @@
       "users": "Người dùng",
       "roles": "Vai trò",
       "audit": "Nhật ký kiểm toán",
-      "about": "Giới thiệu"
-    },
-    "sso": {
-      "title": "Đăng nhập một lần (OIDC)",
-      "intro": "Cho phép mọi người đăng nhập bằng nhà cung cấp danh tính của bạn. Tài khoản được tạo ở lần đăng nhập đầu tiên; vai trò và router lấy từ các nhóm do nhà cung cấp gửi. Tài khoản cục bộ vẫn hoạt động bình thường.",
-      "enabled": "Bật đăng nhập một lần",
-      "enabledHint": "Thêm nút “Đăng nhập bằng SSO” vào trang đăng nhập.",
-      "issuer": "URL nhà phát hành (Issuer)",
-      "clientId": "ID máy khách",
-      "clientSecret": "Khóa bí mật của máy khách",
-      "secretKept": "Đã lưu — để trống để giữ nguyên",
-      "secretNone": "Không có (máy khách công khai, PKCE)",
-      "removeSecret": "Xóa khóa bí mật đã lưu",
-      "redirectUri": "URI chuyển hướng",
-      "redirectUriHint": "Hãy đăng ký địa chỉ này với nhà cung cấp danh tính làm địa chỉ chuyển hướng được phép.",
-      "groupsClaim": "Claim nhóm",
-      "groupsClaimHint": "Claim của ID token liệt kê các nhóm của người dùng.",
-      "defaultRole": "Vai trò khi không có nhóm nào khớp",
-      "defaultRoleNone": "Không có — từ chối đăng nhập",
-      "defaultRoleHint": "Khi đã đặt vai trò, người dùng không có nhóm được ánh xạ sẽ nhận vai trò đó trên mọi router.",
-      "mappings": "Ánh xạ nhóm",
-      "mappingsHint": "Quy tắc khớp đầu tiên cấp vai trò; tất cả quy tắc khớp cùng nhau cấp các router. Quy tắc không có router sẽ cấp mọi router. Vai trò và router được cập nhật ở mỗi lần đăng nhập.",
-      "noMappings": "Chưa có quy tắc nào: không ai đăng nhập được trừ khi đã đặt vai trò mặc định.",
-      "group": "Nhóm của nhà cung cấp danh tính",
-      "role": "Vai trò",
-      "allRouters": "Tất cả router",
-      "addRule": "Thêm quy tắc",
-      "removeRule": "Xóa quy tắc cho {{group}}",
-      "save": "Lưu",
-      "test": "Kiểm tra kết nối",
-      "saved": "Đã lưu cài đặt đăng nhập một lần.",
-      "testOk": "{{issuer}} phản hồi và công bố tài liệu discovery hợp lệ.",
-      "errors": {
-        "loadFailed": "Không thể tải cài đặt đăng nhập một lần",
-        "saveFailed": "Không thể lưu cài đặt đăng nhập một lần",
-        "testFailed": "Không thể kết nối tới nhà cung cấp danh tính"
-      },
-      "sessionMaxHours": "Thời lượng phiên (giờ)",
-      "sessionMaxHoursHint": "Sau số giờ này kể từ lần đăng nhập vào nhà cung cấp danh tính, mọi người phải đăng nhập lại ở đó. Các thay đổi và việc xóa nhóm tại nhà cung cấp có hiệu lực vào lúc đó (phiên đang mở có thể kéo dài thêm tối đa một giờ). Từ 1 đến 720.",
-      "publicUrlWarning": "URI chuyển hướng đang dùng localhost, nhưng bạn không ở trên máy này. Hãy đặt URL công khai trước tại Cài đặt › Chung (CLI: routerly service configure --public-url), rồi đăng ký URI chuyển hướng hiển thị ở đây với nhà cung cấp danh tính."
+      "about": "Giới thiệu",
+      "access": "Truy cập"
     }
   },
   "routers": {
@@ -3276,8 +3238,14 @@
         "sso_no_group": "Các nhóm nhà cung cấp danh tính của bạn chưa được ánh xạ tới vai trò nào. Hãy nhờ quản trị viên cấp quyền truy cập cho bạn.",
         "sso_disabled": "Đăng nhập một lần chưa được bật.",
         "sso_reauth_required": "Phiên đăng nhập một lần của bạn đã kết thúc. Hãy đăng nhập lại bằng nhà cung cấp danh tính của bạn.",
-        "account_suspended": "Tài khoản này bị tạm ngưng: các nhóm nhà cung cấp danh tính của tài khoản không còn khớp với vai trò nào. Hãy hỏi quản trị viên của bạn."
-      }
+        "account_suspended": "Tài khoản này bị tạm ngưng: các nhóm nhà cung cấp danh tính của tài khoản không còn khớp với vai trò nào. Hãy hỏi quản trị viên của bạn.",
+        "sso_failed": "Đăng nhập SSO thất bại.",
+        "sso_domain_not_allowed": "Tài khoản này không được phép: chỉ các tài khoản Google Workspace thuộc các miền được phép mới có thể đăng nhập.",
+        "sso_groups_overage": "Bạn thuộc quá nhiều nhóm để nhà cung cấp danh tính liệt kê. Yêu cầu quản trị viên giảm số lượng.",
+        "local_login_disabled": "Đăng nhập bằng mật khẩu đã bị tắt: hãy đăng nhập bằng SSO."
+      },
+      "signInWith": "Đăng nhập với {{name}}",
+      "onlySso": "Đăng nhập bằng mật khẩu đã bị tắt: hãy đăng nhập bằng SSO."
     }
   },
   "setup": {
@@ -3752,6 +3720,9 @@
     "ssoBadgeHint": "Được tạo bởi đăng nhập một lần: không thể đăng nhập bằng mật khẩu.",
     "suspendedBadge": "Bị tạm ngưng",
     "suspendedHint": "Các nhóm nhà cung cấp danh tính của tài khoản không còn khớp với vai trò nào. Tài khoản không thể dùng Routerly cho đến khi đăng nhập lại với một nhóm đã được ánh xạ.",
+    "ssoProviderDeleted": "Hệ thống đăng nhập đã bị xóa",
+    "ssoProviderOff": "(tắt)",
+    "noEmail": "không có email từ hệ thống đăng nhập",
     "actions": {
       "edit": "Chỉnh sửa",
       "delete": "Xóa"
@@ -3771,7 +3742,7 @@
       "loadFailed": "Không thể tải người dùng",
       "saveFailed": "Không thể lưu"
     },
-    "ssoManaged": "Tài khoản này được quản lý bằng đăng nhập một lần. Email, vai trò và router theo các nhóm của nhà cung cấp danh tính ở mỗi lần đăng nhập; hãy thay đổi ánh xạ nhóm tại Cài đặt › Bảo mật.",
+    "ssoManaged": "Tài khoản này được quản lý bởi {{name}}. Email, vai trò và routers theo các nhóm của nhà cung cấp danh tính ở mỗi lần đăng nhập; thay đổi ánh xạ nhóm trong $t(app.nav.settings) › $t(settings.tabs.access).",
     "suspended": "Tài khoản này bị tạm ngưng: lần đăng nhập một lần gần nhất bị từ chối vì các nhóm không khớp với vai trò nào. Vai trò và router hiển thị là giá trị đã biết gần nhất. Tài khoản hoạt động lại sau lần đăng nhập một lần thành công tiếp theo."
   },
   "roles": {
@@ -4680,6 +4651,191 @@
       "loadFailed": "Tải nhóm chi tiêu thất bại",
       "saveFailed": "Lưu nhóm chi tiêu thất bại",
       "deleteFailed": "Xóa nhóm chi tiêu thất bại"
+    }
+  },
+  "access": {
+    "title": "Truy cập",
+    "intro": "Hệ thống đăng nhập (single sign-on) cho phép người dùng đăng nhập bằng nhà cung cấp danh tính của bạn. Tài khoản được tạo khi đăng nhập lần đầu; vai trò và routers lấy từ các nhóm mà nhà cung cấp gửi. Bạn có thể giữ nhiều hệ thống đang hoạt động cùng lúc.",
+    "add": "Thêm hệ thống đăng nhập",
+    "readOnly": "Chỉ xem: bạn cần quyền ghi $t(app.nav.settings) để thay đổi.",
+    "noPermission": "Bạn không có quyền xem các hệ thống đăng nhập.",
+    "emptyTitle": "Chưa có hệ thống đăng nhập nào",
+    "empty": "Thêm một hệ thống để mọi người đăng nhập bằng Keycloak, Microsoft Entra ID, Google, GitHub hoặc bất kỳ nhà cung cấp OpenID Connect nào.",
+    "columns": {
+      "name": "Tên",
+      "type": "Loại",
+      "state": "Trạng thái",
+      "accounts": "Tài khoản",
+      "lastTest": "Lần kiểm tra cuối"
+    },
+    "state": {
+      "enabled": "Đang hoạt động",
+      "disabled": "Tắt"
+    },
+    "test": {
+      "never": "Chưa từng kiểm tra",
+      "ok": "Đã thành công",
+      "failed": "Thất bại"
+    },
+    "edit": "Chỉnh sửa",
+    "view": "Xem",
+    "enable": "Bật",
+    "disable": "Tắt",
+    "delete": "Xóa",
+    "close": "Đóng",
+    "save": "Lưu",
+    "saving": "Đang lưu…",
+    "confirmDelete": "Xóa hệ thống đăng nhập \"{{name}}\"? {{count}} tài khoản liên kết sẽ bị đình chỉ và không thể đăng nhập nữa.",
+    "errors": {
+      "loadFailed": "Không thể tải các hệ thống đăng nhập.",
+      "saveFailed": "Không thể lưu.",
+      "deleteFailed": "Không thể xóa hệ thống đăng nhập.",
+      "testFailed": "Không thể thực hiện kiểm tra."
+    },
+    "local": {
+      "title": "Đăng nhập bằng email và mật khẩu",
+      "on": "Bật",
+      "off": "Tắt",
+      "toggle": "Chỉ SSO",
+      "toggleHint": "Tắt đăng nhập bằng email và mật khẩu: chỉ các hệ thống đăng nhập dưới đây cho phép người dùng đăng nhập.",
+      "reason": {
+        "providers": "Chưa khả dụng: bật một hệ thống đăng nhập và chạy kiểm tra kết nối trước.",
+        "accounts": "Chưa khả dụng: một quản trị viên (có quyền ghi cài đặt) phải đã đăng nhập qua một hệ thống đăng nhập đang hoạt động và đã kiểm tra, để vẫn có thể bật lại đăng nhập bằng mật khẩu."
+      },
+      "recovery": "Nếu nhà cung cấp danh tính ngừng hoạt động, bật lại đăng nhập bằng mật khẩu từ máy chủ nơi dịch vụ đang chạy:",
+      "confirm": "Các tài khoản cục bộ sẽ không còn có thể đăng nhập bằng email và mật khẩu, chỉ qua: {{systems}}. Nếu nhà cung cấp danh tính gặp sự cố, bạn có thể bật lại đăng nhập bằng mật khẩu từ máy chủ dịch vụ bằng \"routerly auth local-login enable --recovery\". Tiếp tục?",
+      "confirmLabel": "Tắt đăng nhập bằng mật khẩu"
+    },
+    "group": {
+      "cloud": "Danh tính đám mây",
+      "enterprise": "Doanh nghiệp và tự lưu trữ",
+      "developer": "Nhà phát triển",
+      "standard": "Giao thức tiêu chuẩn"
+    },
+    "ruleKind": {
+      "group": "Nhóm IdP",
+      "domain": "Miền Google Workspace",
+      "org": "Tổ chức GitHub hoặc org/team"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "Đăng nhập bằng tài khoản công việc của một tenant Microsoft Entra ID (Azure AD).",
+        "register": "Trong trung tâm quản trị Microsoft Entra: App registrations › New registration, platform Web, và dán địa chỉ này làm redirect URI. Tạo một client secret trong Certificates & secrets. Trong Token configuration thêm claim \"groups\" (security groups): các quy tắc khớp với ID đối tượng nhóm. URI chuyển hướng phải dùng https; http chỉ hoạt động với localhost."
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "Đăng nhập cho khách hàng thông qua user flow của Azure AD B2C.",
+        "register": "Trong tenant B2C của bạn, đăng ký một ứng dụng web với địa chỉ này làm redirect URI và tạo client secret. B2C không gửi groups tự động: thêm một thuộc tính tùy chỉnh vào user flow và nhập tên claim của nó trong cài đặt nâng cao; nếu không có, chỉ vai trò mặc định được áp dụng. URI chuyển hướng phải dùng https; http chỉ hoạt động với localhost."
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "Đăng nhập bằng user pool của Amazon Cognito.",
+        "register": "Trong user pool: App integration › App client, chọn authorization code grant và sử dụng địa chỉ này làm callback URL. Nhóm được gửi trong claim cognito:groups. URI chuyển hướng phải dùng https; http chỉ hoạt động với localhost."
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "Đăng nhập bằng tài khoản Google thuộc miền công ty bạn. Tài khoản Google cá nhân luôn bị từ chối.",
+        "register": "Trong Google Cloud console: APIs & Services › Credentials › OAuth client ID (Web application), dán địa chỉ này làm authorized redirect URI. Các quy tắc khớp với miền Workspace của tài khoản. URI chuyển hướng phải dùng https; http chỉ hoạt động với localhost."
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "Đăng nhập bằng một realm của máy chủ Keycloak của bạn.",
+        "register": "Trong realm: Clients › Create client (OpenID Connect), bật Client authentication cho một secret, và thêm địa chỉ này vào Valid redirect URIs. Để gửi groups thêm mapper \"Group Membership\" với \"Full group path\" tắt."
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "Đăng nhập bằng authorization server của Okta.",
+        "register": "Trong Okta: Applications › Create App Integration (OIDC, Web application) với địa chỉ này làm sign-in redirect URI. Thêm một claim \"groups\" vào authorization server (lọc bằng regex) để groups xuất hiện trong token."
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "Đăng nhập bằng GitHub. Các quy tắc khớp tổ chức (\"org\") và đội (\"org/team\"); tài khoản cần có email chính đã được xác minh.",
+        "register": "Trong GitHub: Settings › Developer settings › OAuth Apps › New OAuth App, sử dụng địa chỉ này làm authorization callback URL, và tạo client secret. Những tổ chức giới hạn OAuth apps sẽ không hiển thị khi đăng nhập trừ khi họ chấp nhận ứng dụng này."
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "Bất kỳ nhà cung cấp danh tính nào công bố tài liệu khám phá OpenID Connect.",
+        "register": "Đăng ký một client confidential hoặc public tại nhà cung cấp của bạn với địa chỉ này làm redirect URI. Các groups phải nằm trong ID token (claim \"groups\" theo mặc định)."
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "Nhà cung cấp dùng OAuth 2.0 thuần túy (không có ID token): người dùng được nhận dạng qua userinfo endpoint.",
+        "register": "Đăng ký một client tại nhà cung cấp của bạn với địa chỉ này làm redirect URI, sau đó nhập authorization, token và userinfo endpoints và tên các trường trong phản hồi userinfo."
+      }
+    },
+    "field": {
+      "issuer": "URL nhà phát hành",
+      "serverUrl": "URL máy chủ",
+      "realm": "Realm",
+      "domain": "Miền Okta",
+      "authServer": "Authorization server",
+      "allowedDomains": "Các miền được phép",
+      "tenantId": "Tenant ID",
+      "tenant": "Tên tenant B2C",
+      "policy": "Luồng người dùng (policy)",
+      "region": "Vùng AWS",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
+      "idField": "Trường ID",
+      "emailField": "Trường email",
+      "nameField": "Trường tên",
+      "groupsField": "Trường groups"
+    },
+    "fieldHint": {
+      "tenantId": "GUID của tenant, không phải \"common\" hoặc tên miền.",
+      "allowedDomains": "Ngăn cách bằng dấu phẩy. Chỉ các tài khoản Google Workspace của các miền này mới có thể đăng nhập.",
+      "idField": "Trường trong phản hồi userinfo dùng để định danh người dùng; nó không thay đổi.",
+      "groupsField": "Tùy chọn. Nếu không có, chỉ vai trò mặc định được áp dụng."
+    },
+    "form": {
+      "back": "Quay lại $t(settings.tabs.access)",
+      "titleNew": "Thêm hệ thống đăng nhập",
+      "titleEdit": "Hệ thống đăng nhập {{name}}",
+      "pickType": "Loại nhà cung cấp",
+      "pickTypeFirst": "Trước tiên chọn một loại nhà cung cấp.",
+      "label": "Tên",
+      "labelHint": "Hiển thị trên nút đăng nhập, ví dụ \"Sign in with Company SSO\".",
+      "id": "Định danh",
+      "idHint": "Chữ thường, chữ số và dấu gạch ngang. Không thể thay đổi sau này.",
+      "lockedHint": "Bị khóa khi có tài khoản liên kết. Để kết nối nhà cung cấp danh tính khác, tạo hệ thống đăng nhập mới.",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "Đã lưu: để trống để giữ nguyên",
+      "secretNone": "Không (public client, PKCE)",
+      "removeSecret": "Xóa secret đã lưu",
+      "redirectUri": "Redirect URI",
+      "publicUrlWarning": "Địa chỉ này sử dụng localhost, vì vậy nhà cung cấp sẽ gửi người dùng về chỗ không đúng. Hãy đặt public URL của dịch vụ trước (Cài đặt › Chung).",
+      "enabled": "Đang hoạt động",
+      "enabledHint": "Thêm một nút cho hệ thống này trên trang đăng nhập.",
+      "test": "Kiểm tra kết nối",
+      "testing": "Đang kiểm tra…",
+      "testOk": "Kết nối OK",
+      "testFailed": "Kết nối thất bại",
+      "testHintOidc": "Đọc discovery document của nhà cung cấp. Không thử đăng nhập.",
+      "testHintOauth": "Chỉ kiểm tra các endpoint của nhà cung cấp có phản hồi. Không thử đăng nhập.",
+      "mappings": "Ánh xạ nhóm",
+      "mappingsHint": {
+        "group": "Thành viên của một nhóm IdP nhận được vai trò và routers. Các quy tắc được kiểm tra theo thứ tự này: khớp đầu tiên quy định vai trò, tất cả các khớp cùng nhau cung cấp routers.",
+        "domain": "Người thuộc một miền Google Workspace nhận vai trò và routers. Các quy tắc được kiểm tra theo thứ tự này: khớp đầu tiên quy định vai trò, tất cả các khớp cùng nhau cung cấp routers.",
+        "org": "Thành viên của một tổ chức GitHub (\"org\") hoặc đội (\"org/team\") nhận vai trò và routers. Các quy tắc được kiểm tra theo thứ tự này: khớp đầu tiên quy định vai trò, tất cả các khớp cùng nhau cung cấp routers."
+      },
+      "noMappings": "Chưa có quy tắc nào.",
+      "addRule": "Thêm quy tắc",
+      "removeRule": "Xóa quy tắc cho {{group}}",
+      "role": "Vai trò",
+      "allRouters": "Tất cả routers",
+      "defaultRole": "Vai trò mặc định",
+      "defaultRoleNone": "Không có: từ chối người không có quy tắc phù hợp",
+      "defaultRoleHint": "Người không có quy tắc phù hợp sẽ nhận vai trò này trên mọi router; nếu không có sẽ bị từ chối đăng nhập.",
+      "groupsClaim": "Claim groups",
+      "groupsClaimHint": "Claim (hoặc trường userinfo) liệt kê các nhóm. Để trống để dùng mặc định theo loại.",
+      "scopes": "Scopes",
+      "scopesHint": "Ngăn cách bằng khoảng trắng. Để trống để dùng mặc định theo loại.",
+      "sessionMaxHours": "Thời lượng phiên (giờ)",
+      "sessionMaxHoursHint": "Khoảng thời gian một phiên có thể được gia hạn sau khi đăng nhập qua nhà cung cấp danh tính, từ 1 đến 720. Sau đó cần đăng nhập lại. Mặc định 12."
     }
   },
   "apiErrors": {

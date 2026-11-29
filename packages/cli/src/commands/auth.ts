@@ -15,6 +15,7 @@ import {
 import { apiWith, api, ApiError } from '../api.js';
 import { ask } from '../prompt.js';
 import { ssoBrowserLogin } from '../lib/sso-login.js';
+import { recoverLocalLogin } from '../lib/local-login.js';
 
 interface LoginResponse {
   token: string;
@@ -33,6 +34,17 @@ interface MeResponse {
   language?: string;
   /** Present when the request authenticated with a management API token. */
   tokenExpiresAt?: string;
+}
+
+/** Which sign-in system: the one given, the only active one, or (in a terminal) a choice; otherwise an error that lists them. */
+async function chooseSsoProvider(serverUrl: string, given: string | undefined): Promise<string | undefined> {
+  if (given) return given;
+  const cfg = await apiWith<{ providers?: Array<{ id: string; label: string }> }>({ alias: '', serverUrl, email: '', token: '', expiresAt: 0 }, 'GET', '/api/auth/sso/config');
+  const list = cfg.providers ?? [];
+  if (list.length <= 1) return list[0]?.id;
+  if (!process.stdin.isTTY) throw new Error(`Several sign-in systems are active: pass --provider <id> (${list.map((p) => p.id).join(', ')})`);
+  const { id } = await ask([{ type: 'select', name: 'id', message: 'Sign in with:', choices: list.map((p) => ({ name: `${p.label} (${p.id})`, value: p.id })) }]);
+  return id as string;
 }
 
 export function makeAuthCommand(): Command {
@@ -63,9 +75,10 @@ Examples:
     .option('--password <password>', 'Account password')
     .option('--alias <alias>', 'Friendly name for this account (default: email address)')
     .option('--token <token>', 'Log in with a management API token (routerly token create) instead of email and password')
-    .option('--sso', 'Log in through the single sign-on identity provider (opens the browser)')
+    .option('--sso', 'Log in through single sign-on (opens the browser)')
+    .option('--provider <id>', 'With --sso: the sign-in system to use (routerly sso list); asked when several are active')
     .option('--overwrite', 'Non-interactive login (--email and --password given): replace the saved account when the email or alias already exists')
-    .action(async (opts: { url?: string; email?: string; password?: string; alias?: string; token?: string; sso?: boolean; overwrite?: boolean }) => {
+    .action(async (opts: { url?: string; email?: string; password?: string; alias?: string; token?: string; sso?: boolean; provider?: string; overwrite?: boolean }) => {
       let { email, password } = opts;
       // With both --email and --password the command never prompts (scripts, CI).
       const scripted = Boolean(email && password);
@@ -89,7 +102,8 @@ Examples:
 
       if (opts.sso) {
         try {
-          const ticket = await ssoBrowserLogin(serverUrl, url => console.log(chalk.gray(`Open this address if the browser does not start:\n  ${url}`)));
+          const provider = await chooseSsoProvider(serverUrl, opts.provider);
+          const ticket = await ssoBrowserLogin(serverUrl, provider, url => console.log(chalk.gray(`Open this address if the browser does not start:\n  ${url}`)));
           const res = await apiWith<LoginResponse>({ alias: '', serverUrl, email: '', token: '', expiresAt: 0 }, 'POST', '/api/auth/sso/exchange', { ticket });
           let expiresAt = Date.now() + 3600_000;
           try { expiresAt = (JSON.parse(Buffer.from(res.token.split('.')[0]!, 'base64url').toString()) as { exp?: number }).exp ?? expiresAt; } catch { /* keep default */ }
@@ -215,11 +229,49 @@ Examples:
       } catch (err) {
         if (err instanceof ApiError) {
           console.error(chalk.red(`Login failed: ${err.message}`));
+          if (err.code === 'local_login_disabled') console.error(chalk.gray('  Sign in with single sign-on: routerly auth login --sso'));
         } else {
           console.error(chalk.red(`Cannot reach server at ${serverUrl}: ${(err as Error).message}`));
         }
         process.exit(1);
       }
+    });
+
+  // ── auth local-login ────────────────────────────────────────────────────────
+  const ll = cmd.command('local-login').description('Password login: on, or "only SSO" (single sign-on is the only way in)');
+  ll.command('status').description('Show whether the password login is on')
+    .action(async () => {
+      try {
+        const s = await api<{ localLogin: string; canDisable: boolean; reason?: string }>('GET', '/api/auth/local-login');
+        console.log(`${chalk.cyan('Password login')} ${s.localLogin === 'enabled' ? chalk.green('on') : chalk.yellow('off (only SSO)')}`);
+        if (s.localLogin === 'enabled') console.log(s.canDisable ? chalk.gray('Can be turned off: routerly auth local-login disable') : chalk.gray(`Cannot be turned off yet: ${s.reason}`));
+        else console.log(chalk.gray('Emergency recovery, on the service machine: routerly auth local-login enable --recovery'));
+      } catch (err) { console.error(chalk.red(`Error: ${(err as Error).message}`)); process.exit(1); }
+    });
+  ll.command('disable').description('Turn the password login off: only single sign-on can sign in')
+    .option('--yes', 'Do not ask for confirmation')
+    .action(async (o: { yes?: boolean }) => {
+      if (!o.yes) {
+        console.error(chalk.yellow('Local accounts (email and password) will no longer be able to sign in; only single sign-on will. If the identity provider fails you can turn it back on from the service machine with: routerly auth local-login enable --recovery. Run again with --yes to confirm.'));
+        process.exit(1);
+      }
+      try {
+        await api('PUT', '/api/auth/local-login', { localLogin: 'disabled' });
+        console.log(chalk.green('✓ Password login turned off: only single sign-on can sign in.'));
+      } catch (err) { console.error(chalk.red(`Error: ${(err as Error).message}`)); process.exit(1); }
+    });
+  ll.command('enable').description('Turn the password login on')
+    .option('--recovery', 'Emergency: edit the service configuration directly (run on the service machine, no login needed)')
+    .action(async (o: { recovery?: boolean }) => {
+      try {
+        if (o.recovery) {
+          const r = await recoverLocalLogin();
+          console.log(chalk.green(`✓ Password login turned on${r.was === 'enabled' ? ' (it already was)' : ''}. Backup: ${r.backup}`));
+          return;
+        }
+        await api('PUT', '/api/auth/local-login', { localLogin: 'enabled' });
+        console.log(chalk.green('✓ Password login turned on.'));
+      } catch (err) { console.error(chalk.red(`Error: ${(err as Error).message}`)); process.exit(1); }
     });
 
   // ── auth refresh ────────────────────────────────────────────────────────────

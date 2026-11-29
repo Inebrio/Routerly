@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process';
 /** Wait for the browser to come back on a loopback port after the IdP login (ROUT-626). Returns the one-time ticket. */
 export async function ssoBrowserLogin(
   serverUrl: string,
+  provider: string | undefined,
   onUrl: (url: string) => void,
   timeoutMs = 300_000,
 ): Promise<string> {
@@ -22,7 +23,7 @@ export async function ssoBrowserLogin(
     const timer = setTimeout(() => { srv.close(); reject(new Error('timed out waiting for the browser login')); }, timeoutMs);
     srv.listen(0, '127.0.0.1', () => {
       const port = (srv.address() as { port: number }).port;
-      const url = `${serverUrl}/api/auth/sso/start?return=${encodeURIComponent(`http://127.0.0.1:${port}/callback`)}`;
+      const url = `${serverUrl}/api/auth/sso/start?return=${encodeURIComponent(`http://127.0.0.1:${port}/callback`)}${provider ? `&provider=${encodeURIComponent(provider)}` : ''}`;
       onUrl(url);
       const cmd = process.platform === 'darwin' ? 'open' : process.platform === 'win32' ? 'cmd' : 'xdg-open';
       try {
