@@ -5,6 +5,7 @@ import { isSsoAccount, normalizeSsoParams, ssoIdentityKeys, ssoProviderIdOf, sso
 import { readConfig, updateConfig } from '../config/loader.js'
 import { getEffectiveRoles, resolvePermissions } from '../auth/roles.js'
 import { logAudit } from '../audit/logger.js'
+import { withoutRefreshTokens } from '../auth/refresh-tokens.js'
 import { localhostWarning, publicRedirectUri } from '../../lib/public-url.js'
 import { encryptCredential } from '../../lib/crypto-cred.js'
 import { localLoginRisk } from './guards.js'
@@ -194,8 +195,7 @@ export const providersRoutes: FastifyPluginAsync = async (fastify) => {
       if (!isSsoAccount(u) || ssoProviderIdOf(u) !== cur.id || u.suspendedAt) return u
       suspended++
       void logAudit({ userId: u.id, email: u.email, endpoint: `DELETE /api/sso/providers/${cur.id}`, action: 'sso:suspend', result: 'success', details: { reason: 'sso_provider_deleted' } })
-      const { refreshTokenHash: _gone, ...rest } = u
-      return { ...rest, suspendedAt: now }
+      return { ...withoutRefreshTokens(u), suspendedAt: now }
     }))
     await updateConfig('ssoProviders', (list) => list.filter((p) => p.id !== cur.id))
     clearMetaCache()

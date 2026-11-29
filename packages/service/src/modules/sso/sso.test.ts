@@ -357,14 +357,14 @@ describe('revocation: suspension and session lifetime (ROUT-626)', () => {
     const r = await refresh(a)
     expect(r.statusCode).toBe(401)
     expect(r.json().error).toBe('sso_reauth_required')
-    expect(ssoUser().refreshTokenHash).toBeUndefined()
+    expect(ssoUser().refreshTokens).toBeUndefined()
     expect((await refresh(a)).statusCode).toBe(401)
   })
   it('the limit is configurable: sessionMaxHours 1 and a login 2 h old', async () => {
     const a = await app()
     sso().sessionMaxHours = 1
     await exchange(a, await login(a, { sub: 'u-1', email: 'ann@corp.test', groups: ['eng'] }))
-    expect(store['users'].find((x: any) => x.externalId === 'u-1').refreshTokenHash).toBe(sha('raw'))
+    expect(store['users'].find((x: any) => x.externalId === 'u-1').refreshTokens).toMatchObject([{ hash: sha('raw') }])
     store['users'] = store['users'].map((u: any) => (u.externalId === 'u-1' ? { ...u, ssoLoginAt: new Date(Date.now() - 2 * 3_600_000).toISOString() } : u))
     expect((await refresh(a)).json().error).toBe('sso_reauth_required')
   })
@@ -373,7 +373,7 @@ describe('revocation: suspension and session lifetime (ROUT-626)', () => {
     await exchange(a, await login(a, { sub: 'u-1', email: 'ann@corp.test', groups: ['eng'] }))
     sso().enabled = false
     expect((await refresh(a)).json().error).toBe('sso_reauth_required')
-    store['users'] = [{ ...admin, refreshTokenHash: sha('raw') }]
+    store['users'] = [{ ...admin, refreshTokens: [{ hash: sha('raw'), createdAt: '' }] }]
     expect((await refresh(a)).statusCode).toBe(200)
   })
   it('sessionMaxHours is validated 1-720; each system has its own', async () => {
@@ -593,7 +593,7 @@ describe('only SSO (local login off)', () => {
     const l = await a.inject({ method: 'POST', url: '/api/auth/login', payload: { email: 'adm@x.test', password: 'p' } })
     expect(l.statusCode).toBe(403)
     expect(l.json().error).toBe('local_login_disabled')
-    store['users'] = store['users'].map((u: any) => (u.id === 'adm' ? { ...u, refreshTokenHash: sha('raw') } : u))
+    store['users'] = store['users'].map((u: any) => (u.id === 'adm' ? { ...u, refreshTokens: [{ hash: sha('raw'), createdAt: '' }] } : u))
     expect((await refresh(a)).json().error).toBe('local_login_disabled')
     expect((await a.inject({ method: 'GET', url: '/api/auth/sso/config' })).json().localLogin).toBe('disabled')
     expect((await login(a, { sub: 'boss', email: 'boss@corp.test', groups: ['root'] })).searchParams.get('sso_ticket')).toBeTruthy()

@@ -17,6 +17,7 @@ import { apiRoutes } from './modules/api/api.js';
 import { metricsRoutes } from './modules/observability/metrics.js';
 import { initConfigDirs, readConfig, writeConfig, effectivePort } from './modules/config/loader.js';
 import { migrateSso } from './modules/sso/migrate.js';
+import { migrateRefreshTokens } from './modules/auth/migrate-refresh-tokens.js';
 import { migrateRolePermissions } from './modules/config/migrate-role-permissions.js';
 import { runOnce } from './modules/config/run-once.js';
 import { migrateOptimizersEnabled } from './modules/routing/profiles/migrate-optimizers-enabled.js';
@@ -227,6 +228,8 @@ export async function startServer() {
   await loadCredentialKey();
   const sso = await migrateSso();
   if (sso.provider || sso.users) process.stdout.write(`[startup] single sign-on: migrated the old OIDC configuration to the sign-in system "oidc" (${sso.users} account(s))\n`);
+  const sessions = await migrateRefreshTokens();
+  if (sessions > 0) process.stdout.write(`[startup] sessions: moved ${sessions} refresh token(s) to the list of sessions\n`);
   const settings = await readConfig('settings');
 
   if (settings.telemetry?.enabled === true) {

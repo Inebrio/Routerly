@@ -1,10 +1,11 @@
-import { createHash, randomBytes, randomUUID } from 'node:crypto'
+import { randomBytes, randomUUID } from 'node:crypto'
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify'
 import type { SsoProvider, UserConfig } from '@routerly/shared'
 import { isSsoAccount, ssoPlaceholderEmail, ssoProviderIdOf } from '@routerly/shared'
 import { readConfig, updateConfig } from '../config/loader.js'
 import { getEffectiveRoles, resolvePermissions } from '../auth/roles.js'
-import { createSessionToken, generateRawToken } from '../auth/jwt.js'
+import { createSessionToken } from '../auth/jwt.js'
+import { issueRefreshToken } from '../auth/refresh-tokens.js'
 import { logAudit } from '../audit/logger.js'
 import { OidcError, pkcePair } from './oidc.js'
 import { resolveAccess } from './mapping.js'
@@ -38,7 +39,18 @@ export function rateLimited(ip: string, now = Date.now()): number {
 }
 export const resetRateLimit = () => hits.clear()
 
-const hashToken = (t: string) => createHash('sha256').update(t).digest('hex')
+/** The answer of a finished SSO login, the same as POST /api/auth/login: used by the ticket exchange and by the device flow. */
+async function openSession(reply: FastifyReply, userId: string) {
+  const known = (await readConfig('users')).find((u) => u.id === userId)
+  if (!known) return fail(reply, 401, 'sso_failed', 'Account not found')
+  if (known.suspendedAt) return fail(reply, 401, 'account_suspended', 'This account is suspended')
+  const { refreshToken, user } = await issueRefreshToken(userId)
+  if (!user) return fail(reply, 401, 'sso_failed', 'Account not found')
+  const permissions = resolvePermissions(user.roleId, getEffectiveRoles(await readConfig('roles')))
+  const providerId = ssoProviderIdOf(user)
+  const label = (await readConfig('ssoProviders')).find((p) => p.id === providerId)?.label
+  return reply.send({ token: createSessionToken(user.id, user.roleId), refreshToken, user: { id: user.id, email: user.email, role: user.roleId, permissions, totpEnabled: false, source: 'sso', ...(providerId ? { ssoProviderId: providerId } : {}), ...(label ? { ssoProviderLabel: label } : {}), ...(user.language ? { language: user.language } : {}) } })
+}
 
 /** Where the browser or the CLI is sent back to: a dashboard path, or a loopback address (CLI). Nothing else: no open redirect. */
 export function validReturnTo(v: string | undefined): string | null {
@@ -178,14 +190,6 @@ export const ssoRoutes: FastifyPluginAsync = async (fastify) => {
     const t = req.body?.ticket ? tickets.get(req.body.ticket) : undefined
     if (!t || t.exp < Date.now()) return fail(reply, 401, 'sso_failed', 'Invalid or expired login ticket')
     tickets.delete(req.body.ticket!)
-    const refreshToken = generateRawToken(40)
-    let found: UserConfig | undefined
-    await updateConfig('users', (users) => users.map((u) => (u.id === t.userId ? (found = { ...u, refreshTokenHash: hashToken(refreshToken) }) : u)))
-    if (!found) return fail(reply, 401, 'sso_failed', 'Account not found')
-    if (found.suspendedAt) return fail(reply, 401, 'account_suspended', 'This account is suspended')
-    const permissions = resolvePermissions(found.roleId, getEffectiveRoles(await readConfig('roles')))
-    const providerId = ssoProviderIdOf(found)
-    const label = (await readConfig('ssoProviders')).find((p) => p.id === providerId)?.label
-    return reply.send({ token: createSessionToken(found.id, found.roleId), refreshToken, user: { id: found.id, email: found.email, role: found.roleId, permissions, totpEnabled: false, source: 'sso', ...(providerId ? { ssoProviderId: providerId } : {}), ...(label ? { ssoProviderLabel: label } : {}), ...(found.language ? { language: found.language } : {}) } })
+    return openSession(reply, t.userId)
   })
 }
