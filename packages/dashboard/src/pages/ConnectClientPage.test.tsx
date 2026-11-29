@@ -12,6 +12,7 @@ vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: () => mockCan }) }));
 
 import { ConnectClientPage } from './ConnectClientPage';
 import { getClients } from '../api';
+import { CLIENT_REGISTRY } from '@routerly/shared';
 import { makeClients, apiError } from './connectFixtures';
 
 const mockGetClients = vi.mocked(getClients);
@@ -32,6 +33,14 @@ beforeEach(() => {
 });
 
 describe('ConnectClientPage', () => {
+  it('tells a Copilot user which file to edit and to restart the agent', async () => {
+    const meta = CLIENT_REGISTRY.find(c => c.id === 'microsoft-copilot')!;
+    mockGetClients.mockResolvedValue({ ...makeClients(), clients: [{ ...meta, modes: [...meta.modes], baseUrl: 'http://localhost:3000' }] });
+    renderPage('microsoft-copilot');
+    expect(await screen.findByText('tools/microsoft-copilot-agent/.env')).toBeInTheDocument();
+    expect(screen.getByText(/Restart the agent/)).toBeInTheDocument();
+  });
+
   it('shows a loading state while fetching', () => {
     mockGetClients.mockReturnValue(new Promise(() => {}));
     const { container } = renderPage('codex');
@@ -55,6 +64,17 @@ describe('ConnectClientPage', () => {
     await waitFor(() => expect(screen.getByText('routerly clients configure codex')).toBeTruthy());
     expect(screen.getByText('Fastest: one command')).toBeTruthy();
     expect(screen.getByText('Or set it up by hand')).toBeTruthy();
+  });
+
+  it('tells ChatGPT Desktop users that only the Codex mode is routed, and verifies with a Codex session', async () => {
+    const data = makeClients();
+    mockGetClients.mockResolvedValue({
+      ...data,
+      clients: [{ ...data.clients.find(c => c.id === 'codex')!, id: 'chatgpt-desktop', label: 'ChatGPT Desktop' }],
+    });
+    renderPage('chatgpt-desktop');
+    await waitFor(() => expect(screen.getByRole('note').textContent).toContain("Only the app's Codex mode"));
+    expect(screen.getByText(/start a session in Codex mode/)).toBeTruthy();
   });
 
   it('hides the CLI command for a client configured by hand', async () => {

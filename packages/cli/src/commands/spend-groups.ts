@@ -2,7 +2,7 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { SPEND_GROUP_METRICS } from '@routerly/shared';
+import { SPEND_GROUP_METRICS, formatBudgetUsd } from '@routerly/shared';
 import { describeLimit, parseLimit, PERIODS } from './_limits.js';
 import type { Limit, RouterConfig, SpendGroupConfig, SpendGroupUsage } from '@routerly/shared';
 
@@ -42,9 +42,9 @@ export const parseGroupLimit = (spec: string, previous: Limit[] = []): Limit[] =
 
 const collect = (value: string, previous: string[] = []) => [...previous, value];
 
-/** Cost is money, never the raw float of the usage log; other metrics are plain counts. */
+/** Cost is money, same formatter as the dashboard; other metrics are plain counts. */
 export function fmtUsed(metric: string, n: number): string {
-  return metric === 'cost' ? `$${n.toFixed(4).replace(/(\.\d\d)0{1,2}$/, '$1')}` : String(n);
+  return metric === 'cost' ? formatBudgetUsd(n) : String(n);
 }
 
 async function fetchGroups(): Promise<GroupView[]> {

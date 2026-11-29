@@ -52,7 +52,7 @@ Examples:
           api<unknown[]>('GET', '/api/routers'),
         ]);
 
-        console.log(chalk.bold('\nRouterly Service Status\n'));
+        console.log(chalk.bold('\nRouterly service status\n'));
         console.log(`  ${chalk.cyan('Server:')}        ${account.serverUrl}`);
         if (info) {
           console.log(`  ${chalk.cyan('Version:')}       ${info.version}`);
@@ -236,7 +236,7 @@ Examples:
         }
 
         const table = new Table({
-          head: ['Model', 'Provider', 'Status', 'Error Rate', 'P95 Latency', 'Req/hr', 'Last Success'].map(h => chalk.cyan(h)),
+          head: ['Model', 'Provider', 'Status', 'Error rate', 'P95 latency', 'Req/hr', 'Last success'].map(h => chalk.cyan(h)),
         });
 
         for (const p of data) {

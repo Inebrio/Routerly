@@ -188,7 +188,7 @@
         "loadFailed": "התלות האופציונלית מותקנת, אך לא ניתן לטעון את הספרייה המקומית שלה במארח השירות (לדוגמה בינארי glibc-only בתמונה Alpine). שלב זה אינו זמין במארח זה."
       },
       "checkpointAria": "נקודת שמירה LLMLingua-2",
-      "checkpointsNote": "נקודות שמירה במארח השירות. הן משותפות: כל Router שבוחר באחת משתמש באותה הורדה.",
+      "checkpointsNote": "נקודות שמירה במארח השירות. הן משותפות: כל router שבוחר באחת משתמש באותה הורדה.",
       "defaultBadge": "ברירת מחדל",
       "download": "הורד",
       "downloadingLabel": "מוריד {{label}}",
@@ -255,13 +255,13 @@
         "semantic-intent": "מסווגת את הבקשה לפי כוונה סמנטית באמצעות הטמעות, ואז מגבילה את מאגר המועמדים למודלים שממופים לכוונה זו. התאמות בטוחות מסננות קשות את המאגר; התאמות לא ברורות ממזגות את שני המאגרים העליונים; בקשות לא ידועות מעבירות את כל המועמדים.",
         "model-preference": "כשהלקוח מבקש מודל ספציפי (לא routerly/ada), מעניקה ניקוד בונוס מוגדר לאותו מודל. כשלא מובעת העדפה, המדיניות נמנעת. המקום ברשימה קובע כמה ההעדפה שוקלת מול מדיניות אחרות.",
         "quota-first": "מעדיף מודלים שלחיבור שלהם עדיין יש מכסה חינמית. כשהיא נגמרת, המודל מקבל את הציון הבסיסי או מנוסה רק כמוצא אחרון.",
-        "decision": "מודל החלטה בוחן את הבקשה. במצב Models הוא מדרג כל מועמד; במצב Intents הוא מזהה את הקטגוריה ומחריג את המועמדים שמחוצה לה. אם אינו בטוח או אינו עונה, המדיניות אינה פועלת.",
+        "decision": "מודל החלטה בוחן את הבקשה. במצב models הוא מדרג כל מועמד; במצב intents הוא מזהה את הקטגוריה ומחריג את המועמדים שמחוצה לה. אם אינו בטוח או אינו עונה, המדיניות אינה פועלת.",
         "quota-reserve": "שומר את החלק האחרון של מכסת הספק עבור הנתבים בעלי העדיפות. מתחת לעתודה, הנתבים האחרים מנסים קודם את מודלי ה-pay-per-use ורק אחריהם את המודל המבוסס על מכסה; המודל לעולם אינו מוחרג ואף בקשה אינה נחסמת."
       },
       "selectModel": "בחר מודל",
       "context": {
         "allowCompaction": "אפשר דחיסה",
-        "allowCompactionHint": "במקום להוציא דגם שהחלון ההקשרי שלו קטן מדי, אפשר למכווץ לכווץ את הבקשה כך שתתאים. זה משפיע רק כאשר המכווץ של ה-Router פעיל.",
+        "allowCompactionHint": "במקום להוציא דגם שהחלון ההקשרי שלו קטן מדי, אפשר למכווץ לכווץ את הבקשה כך שתתאים. זה משפיע רק כאשר המכווץ של ה-router פעיל.",
         "feasibilityRatio": "יחס ישימות",
         "compactScore": "ציון דחיסה",
         "ratioInvalid": "יחס הישימות חייב להיות גדול מ-1.",
@@ -342,7 +342,7 @@
       "intentsHint": "כל כוונה מקבצת דוגמאות משפטים המייצגות קטגוריית בקשות. ככל שמסר המשתמש קרוב יותר לדוגמאות של כוונה, הציון גבוה יותר.",
       "maxCompletionTokensHint": "מגביל את אסימוני הפלט של מודל הניתוב. השאר ריק לשימוש בברירת המחדל של הספק.",
       "maxPromptCharsHint": "מגביל את גודל הנחיית הניתוב. בקשת המשתמש נשמרת ראשונה (החלק הסופי שלה, ללא בלוקי תזכורת מערכת); הנחיית המערכת מקבלת את השאר. השאר ריק ללא מגבלה.",
-      "memoryHint": "אם מופעל, ההודעות האחרונות N מההיסטוריה של השיחה נכללות בהנחיית הניתוב כדי לספק ל-Router AI הקשר נוסף.",
+      "memoryHint": "אם מופעל, ההודעות האחרונות N מההיסטוריה של השיחה נכללות בהנחיית הניתוב כדי לספק ל-router AI הקשר נוסף.",
       "moreExamples": "הצג עוד {{n}}",
       "noExamples": "עדיין אין דוגמאות. הוסף ביטויים מייצגים למטה.",
       "noPolicies": "לא הוגדרו מדיניות ניתוב.",
@@ -351,10 +351,10 @@
       "decision": {
         "addModel": "הוסף מודל החלטה",
         "modePick": "בחר כיצד המודל בוחן את הבקשה.",
-        "modelsHint": "הוא מדרג כל מועמד של ה-Router. הדירוגים שלו נשקלים יחד עם המדיניות האחרות.",
+        "modelsHint": "הוא מדרג כל מועמד של ה-router. הדירוגים שלו נשקלים יחד עם המדיניות האחרות.",
         "intentsModeHint": "הוא מזהה את הקטגוריה של הבקשה ומשאיר רק את המועמדים של אותה קטגוריה.",
-        "intentsHint": "כל כוונה מקבצת משפטי דוגמה של קטגוריה אחת. הגדר את מודלי המועמדים של כל כוונה בלשונית Routing של ה-Router.",
-        "guidanceHint": "ההנחיות לכל מודל בלשונית Models חלות גם על מדיניות זו.",
+        "intentsHint": "כל כוונה מקבצת משפטי דוגמה של קטגוריה אחת. הגדר את מודלי המועמדים של כל כוונה בלשונית routing של ה-router.",
+        "guidanceHint": "ההנחיות לכל מודל בלשונית models חלות גם על מדיניות זו.",
         "minConfidenceHint": "מתחת לרמת ביטחון זו המדיניות אינה פועלת."
       }
     },
@@ -399,7 +399,7 @@
       "piiModeRedact": "טשטוש",
       "piiModeReversible": "הפיך",
       "piiModeRedactHint": "ההתאמות מוחלפות בתווית קבועה ואינן ניתנות לשחזור.",
-      "piiModeReversibleHint": "ההתאמות מוחלפות במזהים כגון [EMAIL_1]; התשובה שתקבל מכילה את הערכים המקוריים. המיפוי נשמר בזיכרון לבקשה אחת בלבד. תמונות, אודיו וקבצים אינם נסרקים, ונתיבים של Passthrough מדויקים דוחים את הבקשה (422).",
+      "piiModeReversibleHint": "ההתאמות מוחלפות במזהים כגון [EMAIL_1]; התשובה שתקבל מכילה את הערכים המקוריים. המיפוי נשמר בזיכרון לבקשה אחת בלבד. תמונות, אודיו וקבצים אינם נסרקים, ונתיבים של passthrough מדויקים דוחים את הבקשה (422).",
       "invalidRegexLines": "ביטוי רגולרי לא תקין בשורה: {{lines}}",
       "policyN": "מדיניות {{n}}",
       "customPatterns": "תבניות מותאמות (regex, אחת בכל שורה)",
@@ -481,13 +481,19 @@
         "openaiLoginStep": "התחבר לאפליקציית שולחן העבודה Codex עם חשבון ChatGPT Plus/Pro שלך.",
         "openaiAutoRefreshStep": "Routerly קורא את טוקן הגישה שלך מ-<code>~/.codex/auth.json</code> ומרענן אותו אוטומטית. אין צורך בהעתקה ידנית.",
         "openaiAuthFilePathStep": "השאר את שדה <em>נתיב קובץ האימות</em> ריק לשימוש בברירת המחדל, או הזן נתיב מותאם אם אפליקציית Codex שלך שומרת אימות במקום אחר.",
-        "openaiTermsNote": "שימוש במנוי בעד שער עשוי להפר את תנאי השירות של הספק."
+        "openaiTermsNote": "שימוש במנוי בעד שער עשוי להפר את תנאי השירות של הספק.",
+        "tokenWhitespace": "לטוקן יש רווחים או מעברי שורה בתוכו. הדביקו שוב את הטוקן המלא, בלעדיהם."
       },
       "copyCode": {
         "copiedTooltip": "הועתק!",
         "copyTooltip": "העתק ללוח",
         "copiedLabel": "הועתק",
         "copyLabel": "העתק"
+      },
+      "apiKeyTokenLabel": "מפתח API / טוקן",
+      "ollamaCloud": {
+        "keyPlaceholder": "מפתח API של Ollama Cloud",
+        "keyInstructions": "צרו מפתח ב-<site>ollama.com/settings/keys</site>. נקודת קצה ברירת מחדל: https://ollama.com/v1"
       }
     },
     "copyBlock": {
@@ -505,7 +511,8 @@
         "openclaw": "הפעל זאת פעם אחת. OpenClaw מוגדר כברירת מחדל להעברת sse, ש-Routerly לא מגיש, כך שההעברה נקבעת במפורש.",
         "cursor": "הצב זאת ב-<code>~/.cursor/mcp.json</code>, או ב-<code>.cursor/mcp.json</code> להגבלה לפרויקט בודד.",
         "cline": "הצב זאת ב-<code>~/.cline/mcp.json</code>, או הדבק בתוך Configure MCP Servers בפאנל של Cline.",
-        "zed": "הצב זאת ב-<code>settings.json</code> של Zed שלך, לצד כל שרת הקשר אחר."
+        "zed": "הצב זאת ב-<code>settings.json</code> של Zed שלך, לצד כל שרת הקשר אחר.",
+        "chatgptDesktop": "פתח את <code>~/.codex/config.toml</code> (או <code>$CODEX_HOME/config.toml</code> אם המשתנה הזה מוגדר), הדבק את הבלוק הזה בסוף הקובץ והפעל מחדש את ChatGPT Desktop. האפליקציה קוראת את הקובץ במצב Codex; מצב הצ'אט אינו מכוסה."
       }
     },
     "unsavedChanges": {
@@ -521,17 +528,6 @@
         "optimizers": "מאופטמים",
         "routerOverhead": "תקורת נתב",
         "compactor": "Compactor"
-      },
-      "policyType": {
-        "llm": "ניתוב AI",
-        "rateLimit": "הגבלת קצב",
-        "budgetRemaining": "תקציב נותר",
-        "windowPacing": "קצב חלון",
-        "semanticIntent": "כוונה סמנטית",
-        "modelPreference": "עדיפות מודל",
-        "quotaFirst": "מכסה קודם",
-        "quotaReserve": "שמירת מכסה",
-        "decision": "מודל החלטה"
       },
       "systemPrompt": "פרומפט מערכת",
       "responseText": "טקסט התגובה",
@@ -675,7 +671,6 @@
         "window": "חלון",
         "noData": "אין נתוני מכסה",
         "reserve": "שמירה",
-        "title": "שמירת מכסה",
         "source": "מקור",
         "extraCost": "עלות נוספת לכל 1M טוקנים",
         "kept": "הושאר",
@@ -703,8 +698,14 @@
           "unavailable": "מודל ההחלטה אינו נגיש או לא ענה בזמן.",
           "skipped": "המדיניות אינה חלה על בקשה זו.",
           "no_intent": "הבקשה אינה מתאימה לאף כוונה.",
-          "no_candidate": "אף מודל של הכוונה שזוהתה אינו פעיל ב-Router זה."
+          "no_candidate": "אף מודל של הכוונה שזוהתה אינו פעיל ב-router זה."
         }
+      },
+      "panel": {
+        "routerRequest": "בקשה ל-router",
+        "routerResponse": "תגובת ה-router",
+        "modelRequest": "בקשה למודל",
+        "modelResponse": "תגובת המודל"
       }
     },
     "rankingAlgorithm": {
@@ -720,7 +721,7 @@
         "decision-model": {
           "label": "מודל החלטה",
           "description": "מודל החלטה מקבל את הבקשה ואת תוצאות כל המדיניות, ומדרג את כל המועמדים. אם הוא לא יכול לענות או שאינו מספיק בטוח, האלגוריתם המוגדר כברירת מחדל יבצע את הדירוג במקום.",
-          "orchestratorDescription": "מודל החלטה מקבל את הבקשה ואת האיתותים של כל router המועמד (health, rate, fairness, performance, budget) ומדרג אותם. אם הוא לא יכול לענות או שאינו מספיק בטוח, האלגוריתם המוגדר כברירת מחדל יבצע את הדירוג במקום."
+          "orchestratorDescription": "מודל החלטה מקבל את הבקשה ואת האיתותים של כל router המועמד (\"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\", \"$t(common.routingPolicies.labels.budget-remaining)\") ומדרג אותם. אם הוא לא יכול לענות או שאינו מספיק בטוח, האלגוריתם המוגדר כברירת מחדל יבצע את הדירוג במקום."
         }
       },
       "fromProfileHint": "מוצג מהפרופיל ההפניה שהוקצה. שנו אותו בדף הפרופיל.",
@@ -1216,9 +1217,9 @@
         "systemShutdown": "מערכת – כיבוי",
         "systemUpdateAvailable": "מערכת – עדכון זמין",
         "systemPermissionsUnsafe": "מערכת – הרשאות קבצים לא בטוחות",
-        "quotaThresholdReached": "תקציב – מכסת מודל קרובה לגבול",
-        "quotaExhausted": "תקציב – מכסת המודל מוצתה",
-        "quotaReset": "תקציב – מכסת המודל אופסה"
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset"
       },
       "removeChannelTooltip": "הסר ערוץ",
       "removeChannelConfirm": "להסיר את הערוץ?",
@@ -1302,7 +1303,7 @@
           "signingSecret": "סוד חתימה",
           "botToken": "טוקן בוט",
           "channelId": "מזהה ערוץ",
-          "webhookUrl": "כתובת URL של Webhook",
+          "webhookUrl": "כתובת URL של webhook",
           "integrationKey": "מפתח אינטגרציה"
         },
         "values": {
@@ -1445,7 +1446,7 @@
       "method": "שיטה",
       "botToken": "טוקן בוט",
       "channelId": "מזהה ערוץ",
-      "webhookUrl": "כתובת URL של Webhook",
+      "webhookUrl": "כתובת URL של webhook",
       "integrationKey": "מפתח אינטגרציה"
     },
     "integrations": {
@@ -1501,9 +1502,9 @@
           "site": "אתר"
         },
         "grafana": {
-          "remoteWriteUrl": "כתובת URL של Remote Write",
+          "remoteWriteUrl": "כתובת URL של remote write",
           "description": "נמצאת בתחת <strong>Grafana Cloud → Connections → Prometheus → Details</strong> בשם \"Remote Write Endpoint\".",
-          "username": "שם משתמש / מזהה Stack",
+          "username": "שם משתמש / מזהה stack",
           "usernameHint": "מזהה מספרי המוצג בפרטי חיבור ה-Prometheus.",
           "apiKey": "מפתח API / טוקן",
           "apiKeyHint": "טוקן Grafana Cloud עם תפקיד <strong>MetricsPublisher</strong>."
@@ -1623,8 +1624,14 @@
       "add": "הוסף",
       "removeConfirm": "להסיר את המאגר \"{{url}}\"?",
       "channelDefault": "ברירת המחדל של המאגר",
-      "verifiedOf": "{{verified}} מתוך {{total}} מודלים אומתו. אימות אחרון: {{date}}.",
-      "verifiedNone": "0 מתוך {{total}} מודלים אומתו: לא מוצע אף מודל."
+      "causes": {
+        "http_error": "{{file}}: סטטוס HTTP {{status}}",
+        "timeout": "{{file}}: אין תשובה בזמן",
+        "unreachable": "{{file}}: השרת אינו נגיש",
+        "invalid_content": "{{file}}: אינו קטלוג תקין",
+        "checksum_mismatch": "{{file}}: ערך הבדיקה (checksum) אינו תואם",
+        "no_file": "index.json: אין קובץ לגרסה {{version}}"
+      }
     },
     "about": {
       "headings": {
@@ -1682,7 +1689,8 @@
       "errors": {
         "loadFailed": "טעינת ההגדרות נכשלה",
         "saveFailed": "שמירת ההגדרות נכשלה"
-      }
+      },
+      "filePermissionsHeading": "הרשאות קבצים"
     },
     "title": "הגדרות",
     "subtitle": "תצורה עבור Routerly",
@@ -1695,46 +1703,8 @@
       "users": "משתמשים",
       "roles": "תפקידים",
       "audit": "יומן ביקורת",
-      "about": "אודות"
-    },
-    "sso": {
-      "title": "כניסה יחידה (OIDC)",
-      "intro": "אפשרו למשתמשים להתחבר באמצעות ספק הזהויות שלכם. חשבונות נוצרים בהתחברות הראשונה; התפקיד והראוטרים נקבעים לפי הקבוצות שהספק שולח. חשבונות מקומיים ממשיכים לפעול.",
-      "enabled": "הפעלת כניסה יחידה",
-      "enabledHint": "מוסיף ללוח ההתחברות כפתור “התחברות באמצעות כניסה יחידה”.",
-      "issuer": "כתובת Issuer",
-      "clientId": "מזהה לקוח (Client ID)",
-      "clientSecret": "סוד לקוח",
-      "secretKept": "שמור — השאירו ריק כדי לשמור אותו",
-      "secretNone": "ללא (לקוח ציבורי, PKCE)",
-      "removeSecret": "הסרת הסוד השמור",
-      "redirectUri": "כתובת הפניה (Redirect URI)",
-      "redirectUriHint": "רשמו כתובת זו אצל ספק הזהויות כהפניה מותרת.",
-      "groupsClaim": "Claim הקבוצות",
-      "groupsClaimHint": "ה-Claim בטוקן ה-ID שמפרט את קבוצות המשתמש.",
-      "defaultRole": "תפקיד כשאין קבוצה תואמת",
-      "defaultRoleNone": "ללא — דחיית ההתחברות",
-      "defaultRoleHint": "כשמוגדר תפקיד, משתמשים ללא קבוצה ממופה מקבלים אותו בכל ראוטר.",
-      "mappings": "מיפוי קבוצות",
-      "mappingsHint": "הכלל התואם הראשון קובע את התפקיד; כל הכללים התואמים יחד קובעים את הראוטרים. כלל ללא ראוטר נותן גישה לכל הראוטרים. התפקיד והראוטרים מתעדכנים בכל התחברות.",
-      "noMappings": "אין עדיין כללים: אף אחד לא יוכל להתחבר אלא אם הוגדר תפקיד ברירת מחדל.",
-      "group": "קבוצה בספק הזהויות",
-      "role": "תפקיד",
-      "allRouters": "כל הראוטרים",
-      "addRule": "הוספת כלל",
-      "removeRule": "הסרת הכלל של {{group}}",
-      "save": "שמירה",
-      "test": "בדיקת חיבור",
-      "saved": "הגדרות הכניסה היחידה נשמרו.",
-      "testOk": "{{issuer}} מגיב ומפרסם מסמך גילוי תקין.",
-      "errors": {
-        "loadFailed": "לא ניתן לטעון את הגדרות הכניסה היחידה",
-        "saveFailed": "לא ניתן לשמור את הגדרות הכניסה היחידה",
-        "testFailed": "לא ניתן היה להגיע אל ספק הזהויות"
-      },
-      "sessionMaxHours": "משך הפעלה (שעות)",
-      "sessionMaxHoursHint": "לאחר מספר השעות הזה מההתחברות אצל ספק הזהויות, המשתמשים צריכים להתחבר שם מחדש. שינויים והסרות של קבוצות אצל הספק נכנסים לתוקף אז (ההפעלה הפתוחה כבר עשויה להימשך עד שעה נוספת). מ-1 עד 720.",
-      "publicUrlWarning": "כתובת ההפניה משתמשת ב-localhost, אך אינכם נמצאים במחשב הזה. הגדירו תחילה את הכתובת הציבורית (Public URL) בהגדרות › כללי (CLI: routerly service configure --public-url), ואז רשמו אצל ספק הזהויות את כתובת ההפניה שמוצגת כאן."
+      "about": "אודות",
+      "access": "גישה"
     }
   },
   "routers": {
@@ -1907,7 +1877,7 @@
         "passthrough": {
           "heading": "כיצד להתחבר",
           "intro": "Passthrough מעביר כל בקשה ללא שינוי — השתמש <strong>בשלך שלך</strong> במפתח הספק במעלה כמפתח API, לעולם לא בטוקן Routerly. Routerly לא שומר או מנפיק בעדויות לנתב זה; כל מה שהלקוח שולח הולך ישר לספק.",
-          "noLimits": "תקציבים והגבלות אינם חלים על נתב זה: עלות התנועה של Passthrough אינה ידועה, ולכן היא לעולם אינה נבדקת או נספרת כנגד כל הגבלת הוצאות.",
+          "noLimits": "תקציבים והגבלות אינם חלים על נתב זה: עלות התנועה של passthrough אינה ידועה, ולכן היא לעולם אינה נבדקת או נספרת כנגד כל הגבלת הוצאות.",
           "openaiTitle": "OpenAI SDK",
           "openaiBase": "כתובת בסיס <code>{{url}}</code> — ללא סיומת <code>/v1</code>, ה-SDK עדיין מוסיף את הנתיב שלו בדיוק כפי שהיה עושה לעומת ה-OpenAI API האמיתי.",
           "anthropicTitle": "Anthropic SDK",
@@ -1938,8 +1908,8 @@
         "saveChanges": "שמור שינויים",
         "createRouter": "צור נתב",
         "createOrchestrator": "צור אורקסטרטור",
-        "createPassthrough": "צור Passthrough",
-        "quotaPriorityHint": "נתב בעל עדיפות ממשיך להשתמש במודל המבוסס על מכסה גם מתחת לעתודה של מדיניות שמירת מכסה; מתחת לעתודה, הנתבים האחרים מנסים קודם את מודלי ה-pay-per-use. הדבר רלוונטי רק כשהנתב משתמש במדיניות זו.",
+        "createPassthrough": "צור passthrough",
+        "quotaPriorityHint": "נתב בעל עדיפות ממשיך להשתמש במודל המבוסס על מכסה גם מתחת לעתודה של \"$t(common.routingPolicies.labels.quota-reserve)\"; מתחת לעתודה, הנתבים האחרים מנסים קודם את מודלי ה-pay-per-use. הדבר רלוונטי רק כשהנתב משתמש במדיניות זו.",
         "quotaPriority": "עדיפות מכסה",
         "quotaPriorityToggle": "עדיפות router עבור המכסה"
       }
@@ -1949,7 +1919,7 @@
       "candidateRouters": "נתבים מועמדים",
       "candidateRoutersHint": "הנתבים שהמתאם הזה מעביר להם בקשות. המשקל משפיע על התדירות שבה כל מועמד נבחר; רק שמו, מזההו, המשקל שלו ומגבלות אופציונליות לפי מועמד מוצגים כאן.",
       "routingPolicies": "מדיניות נתיבות",
-      "routingPoliciesHint": "ממלא תפקיד מעריך כל ראוטר מועמד כשלם, לכן רק מדיניות בריאות, מגבלת שיעור והוגנות חלים כאן. סוגי מדיניות אחרים בוחרים בין המודלים של ראוטר, שאין להם ממלא תפקיד.",
+      "routingPoliciesHint": "מתזמר מעריך כל נתב מועמד כשלם, ולכן חלות כאן רק המדיניות האלה: \"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\" ו\"$t(common.routingPolicies.labels.budget-remaining)\". סוגי המדיניות האחרים בוחרים מבין המודלים של הנתב עצמו, ולמתזמר אין מודלים.",
       "router": "נתב",
       "selectRouter": "בחר נתב",
       "weight": "משקל",
@@ -2025,7 +1995,7 @@
       },
       "embeddingModels": {
         "heading": "מודלי embedding ללקוחות",
-        "hint": "מודלי embedding שהלקוחות שלך קוראים להם דרך ה-Router הזה ב-/v1/embeddings (לדוגמה כדי לבנות מסד נתונים וקטורי). הם לעולם אינם משמשים למענה לבקשות צ׳אט. מדיניות פנימית בוחרת מודל embedding משלה בהגדרות המדיניות.",
+        "hint": "מודלי embedding שהלקוחות שלך קוראים להם דרך ה-router הזה ב-/v1/embeddings (לדוגמה כדי לבנות מסד נתונים וקטורי). הם לעולם אינם משמשים למענה לבקשות צ׳אט. מדיניות פנימית בוחרת מודל embedding משלה בהגדרות המדיניות.",
         "badge": "Embedding",
         "empty": "אין מודלי embedding ללקוחות.",
         "add": "הוסף מודל embedding",
@@ -2047,14 +2017,14 @@
         "disabledSuffix": "(מכובה)",
         "thresholdSuffix": ", סף {{threshold}}",
         "none": "אין פרופיל",
-        "noneHint": "אין הפעלות אופטימיזציה ברוטר זה. השלבים שנשמרו תחת Custom נשמרים אך לא בשימוש."
+        "noneHint": "אין הפעלות אופטימיזציה ברוטר זה. השלבים שנשמרו תחת custom נשמרים אך לא בשימוש."
       },
       "customHint": "גרור לסידור מחדש, החלף להפעלה. חלק מהמאופטמים משתמשים בסף לשליטה על עוצמת הקיצוץ.",
       "saveButton": "שמור מאופטמים",
       "saving": "שומר...",
       "saved": "נשמר",
       "preview": {
-        "pipeline": "הרצת Pipeline: {{name}}",
+        "pipeline": "הרצת pipeline: {{name}}",
         "title": "תצוגה מקדימה של חיסכון טוקנים",
         "description": "הפעל את הצנרת הנוכחית (הלא שמורה) על פרומפט לראות מה כל שלב מסיר ומה הוא עולה. בחר אחת מהשיחות לדוגמה, או הקלד פרומפט משלך.",
         "promptLabel": "פרומפט",
@@ -2092,7 +2062,9 @@
         "saveFailed": "שגיאה בשמירת המאופטמים",
         "previewFailed": "שגיאה בהפעלת התצוגה המקדימה",
         "noProfileAvailable": "אין פרופיל מאופטם זמין. צור אחד בעמוד הפרופילים."
-      }
+      },
+      "enable": "הפעל מייעלים",
+      "offHint": "כבוי: אף מייעל לא פועל והבקשות נשלחות כמות שהן. הצינור והפרופיל השמורים נשמרים; הפעל כדי להשתמש בהם שוב."
     },
     "token": {
       "newButton": "טוקן חדש",
@@ -2234,7 +2206,7 @@
       },
       "access": {
         "creator": "יוצר (לא מגביל)",
-        "assigned": "מוקצה (מוגבל ל-Routers שלו)"
+        "assigned": "מוקצה (מוגבל ל-routers שלו)"
       }
     },
     "security": {
@@ -2252,13 +2224,13 @@
         "disabledSuffix": ", מכובה",
         "piiRedaction": "צנזור מידע מזהה ({{target}})",
         "none": "אין פרופיל",
-        "noneHint": "אין כללים לשמירה או מדיניות PII החלים על הרוטר הזה. הכללים ששמורים תחת Custom נשמרים אך לא בשימוש."
+        "noneHint": "אין כללים לשמירה או מדיניות PII החלים על הרוטר הזה. הכללים ששמורים תחת custom נשמרים אך לא בשימוש."
       },
       "effective": {
-        "title": "חל על ה-Router הזה",
+        "title": "חל על ה-router הזה",
         "empty": "כלום: אין guardrail ואין הסתרת PII.",
         "loading": "טוען מה חל",
-        "failed": "לא ניתן היה לטעון מה חל על ה-Router הזה"
+        "failed": "לא ניתן היה לטעון מה חל על ה-router הזה"
       },
       "saveButton": "שמור הגדרות אבטחה",
       "saved": "נשמר!",
@@ -2266,6 +2238,15 @@
         "assignFailed": "הקצאת פרופיל האבטחה נכשלה",
         "saveFailed": "שגיאה בשמירת הגדרות האבטחה",
         "noProfileAvailable": "אין פרופיל אבטחה זמין. צור אחד בעמוד הפרופילים."
+      },
+      "enable": "הפעלת אבטחה",
+      "offHint": "כבוי: לא פועלת בדיקת guardrail או PII, הבקשות נשלחות כמו שהן. הכללים, מדיניות ה-PII והפרופיל השמורים נשמרים; הפעל את האבטחה כדי להפעיל אותם שוב.",
+      "confirmOff": {
+        "message": "כיבוי האבטחה יעצור את בדיקות ה-guardrail וה-PII בנתב הזה. הבקשות יישלחו בלעדיהן.",
+        "counts": "כללים: {{rules}} · מדיניות PII: {{pii}}",
+        "profile": "פרופיל: {{profile}}",
+        "fallback": "לא ניתן לספור מה ייעצר. הבקשות נשלחות ללא בדיקות guardrail ו-PII.",
+        "confirm": "כיבוי אבטחה"
       }
     },
     "profileDraft": {
@@ -2283,7 +2264,7 @@
       "title": "Compactor",
       "description": "מתאים את הבקשה לחלון ההקשר של הדגם שנבחר לכל ניסיון. מופעל לאחר ניתוב, בנפרד מהמטבים.",
       "noPermission": "אין לך הרשאה לצפות במכווץ.",
-      "offHint": "הבקשות נשלחות כפי שהן. הפעל כדי לכווץ בקשות שאינן נכנסות לחלון ההקשר של הדגם הנבחר.",
+      "offHint": "הבקשות נשלחות כפי שהן. הפעל כדי לכווץ בקשות שאינן נכנסות לחלון ההקשר של הדגם הנבחר. ההגדרה השמורה נשמרת.",
       "enable": "הפעל מכווץ",
       "contextCheck": {
         "label": "בדיקת הקשר",
@@ -2321,7 +2302,7 @@
         "loadFailed": "טעינת הדגמים נכשלה",
         "saveFailed": "שגיאה בשמירת המכווץ",
         "targetRange": "המטרה חייבת להיות מספר שלם בין 10 ל-100.",
-        "summaryModelRequired": "בחר דגם סיכום: מדיניות סיכום LLM מופעלת."
+        "summaryModelRequired": "בחרו מודל לסיכום: המדיניות \"$t(routers.compactor.policy.llm-summary.label)\" מופעלת."
       },
       "modeHints": {
         "never": "המדיניות לעולם לא רצה.",
@@ -2363,7 +2344,7 @@
       "model": "מודל שכתוב",
       "noModel": "בחר מודל",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "פרטיות: טקסט התשובה (כבר נוקה על ידי כללי ה-PII) נשלח למודל השכתוב. עם מודל מרוחק, הוא יוצא מהתשתית שלך. בדוק את תנאי השימוש של הספק ואת חובות השקיפות שלך (EU AI Act) לפני פרסום טקסט משוכתב.",
+      "privacy": "פרטיות: טקסט התשובה (כבר נוקה על ידי כללי ה-PII) נשלח למודל השכתוב. עם מודל מרוחק, הוא יוצא מהתשתית שלך. בדוק את תנאי השימוש של הספק ואת חובות השקיפות שלך (EU AI act) לפני פרסום טקסט משוכתב.",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",
@@ -2560,8 +2541,21 @@
           "origin_measured": "מדוד על ידי Routerly"
         },
         "freeWindow": "חלון המכסה החינמית",
-        "freeWindowHint": "החלון של חיבור זה שמחזיק את המכסה החינמית, נקרא על ידי מדיניות quota-first. ריק = אין מכסה חינמית.",
+        "freeWindowHint": "החלון של חיבור זה שמחזיק את המכסה החינמית, נקרא על ידי מדיניות \"$t(common.routingPolicies.labels.quota-first)\". ריק = אין מכסה חינמית.",
         "freeWindowNone": "ללא"
+      },
+      "copilot": {
+        "termsNote": "שילוב לא רשמי: ה-API של Copilot אינו מתועד בפומבי. ודאו שהתוכנית שלכם ומדיניות הארגון מתירות שימוש דרך שער. רישיון Copilot מיועד לאדם אחד.",
+        "authorize": "אישור באמצעות GitHub",
+        "reauthorize": "אישור מחדש באמצעות GitHub",
+        "openStep": "פתחו את",
+        "waiting": "ממתין לאישור שלכם ב-GitHub…",
+        "authorized": "אושר. שמרו את החיבור כדי לאחסן את האסימון.",
+        "expired": "תוקף הקוד פג. התחילו את האישור מחדש.",
+        "denied": "האישור נדחה ב-GitHub.",
+        "authorizeFirst": "אשרו באמצעות GitHub לפני השמירה.",
+        "noAccess": "לחשבון זה אין גישה ל-GitHub Copilot.",
+        "unreachable": "לא ניתן להגיע ל-GitHub. נסו שוב."
       }
     },
     "tree": {
@@ -2620,7 +2614,10 @@
         "resetFilters": "אפס מסננים"
       },
       "empty": {
-        "noMatches": "אין מודלים המתאימים למסננים שלך."
+        "noMatches": "אין מודלים המתאימים למסננים שלך.",
+        "noneTitle": "אין מודלים להצעה",
+        "noneDesc": "הקטלוג אינו מכיל כאן מודל להצעה. הוסף את המודל ידנית.",
+        "noneProviderDesc": "הקטלוג לא מציג מודלים לספק הזה: הוסף את המודל ידנית עם מזהה הספק"
       },
       "columns": {
         "model": "מודל",
@@ -2835,14 +2832,15 @@
         },
         "providerUnits": "יחידות ספק",
         "unitsPerCall": "יחידות לקריאה",
-        "globalScope": "משותף לכל ה-Routers (מכסת ספק)",
-        "global": "כל ה-Routers",
+        "globalScope": "משותף לכל ה-routers (מכסת ספק)",
+        "global": "כל ה-routers",
         "providerWindow": "חלון הספק (נתונים אמיתיים)",
         "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (מנוי Pro/Max)",
-        "openaiOauth": "OpenAI (מנוי ChatGPT Plus/Pro)"
+        "openaiOauth": "OpenAI (מנוי ChatGPT Plus/Pro)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "שמור שינויים",
       "createClone": "צור שכפול",
@@ -3022,7 +3020,7 @@
         "ok": "עובד ({{ms}} מ״ש)",
         "code": {
           "model_not_offered": "לא מוצע על ידי הספק",
-          "not_chat_model": "לא מודל Chat: עובד רק דרך API אחר",
+          "not_chat_model": "לא מודל chat: עובד רק דרך API אחר",
           "requires_audio": "דורש קלט או פלט אודיו",
           "unsupported_parameter": "פרמטר בבקשה אינו נתמך על ידי המודל",
           "auth_failed": "הספק דחה את המפתח",
@@ -3030,15 +3028,16 @@
           "unreachable": "הספק לא נגיש",
           "not_testable": "לא ניתן לבדוק ({{kind}})",
           "upstream_error": "הספק החזיר שגיאה"
-        }
+        },
+        "oauthRejected": "טוקן ה-OAuth של החיבור {{connection}} אינו תקין או פג תוקף"
       },
       "bulk": {
         "test": "בדוק",
         "testDone": "הבדיקה הושלמה: {{ok}} תקינים, {{failed}} נכשלו, {{skipped}} לא נבדקו.",
         "verify": "בדוק תאימות",
-        "verifyConfirm": "בדיקת התאימות שולחת מספר בקשות לכל אחד מ־{{count}} דגמי Chat ומשתמשת בטוקנים. להמשיך?",
+        "verifyConfirm": "בדיקת התאימות שולחת מספר בקשות לכל אחד מ־{{count}} דגמי chat ומשתמשת בטוקנים. להמשיך?",
         "verifyDone": "בדיקת התאימות הושלמה: {{ok}} עברו, {{failed}} נכשלו.",
-        "verifyNone": "בדיקת התאימות פועלת רק על דגמי Chat: לא נבחר אף אחד.",
+        "verifyNone": "בדיקת התאימות פועלת רק על דגמי chat: לא נבחר אף אחד.",
         "removeConfirm": "להסיר את {{count}} המודלים הנבחרים? ראוטרים שמשתמשים בהם יאבדו אותם.",
         "testMarked": "כובו בבדיקה: {{count}}.",
         "testEndpoint": "כל המודלים של {{connection}} מחזירים 404: בדקו את ה-endpoint של החיבור."
@@ -3054,7 +3053,7 @@
         "type": {
           "router": "נתב",
           "orchestrator": "מתזמר",
-          "passthrough": "נתב Passthrough",
+          "passthrough": "נתב passthrough",
           "profile": "פרופיל",
           "experiment": "ניסוי"
         }
@@ -3280,8 +3279,39 @@
         "sso_no_group": "קבוצות ספק הזהויות שלכם אינן ממופות לאף תפקיד. בקשו ממנהל המערכת לתת לכם גישה.",
         "sso_disabled": "הכניסה היחידה אינה מופעלת.",
         "sso_reauth_required": "ההפעלה של הכניסה היחידה הסתיימה. התחברו שוב באמצעות ספק הזהויות שלכם.",
-        "account_suspended": "החשבון הזה מושעה: קבוצות ספק הזהויות שלו כבר לא תואמות לאף תפקיד. פנו למנהל המערכת."
-      }
+        "account_suspended": "החשבון הזה מושעה: קבוצות ספק הזהויות שלו כבר לא תואמות לאף תפקיד. פנו למנהל המערכת.",
+        "sso_failed": "SSO נכשל.",
+        "sso_domain_not_allowed": "חשבון זה אינו מורשה: רק חשבונות Google Workspace של הדומיינים המותרים יכולים להיכנס.",
+        "sso_groups_overage": "אתה שייך להרבה מדי קבוצות מכדי שהספק יוכל לרשמן. בקש מהמנהל לצמצם אותן.",
+        "local_login_disabled": "כניסה באמצעות סיסמה כבויה — היכנס באמצעות SSO.",
+        "sso_device_expired": "הקוד אינו מוכר, פג תוקפו או כבר נוצל. יש להתחיל מחדש משורת הפקודה.",
+        "sso_device_login_off": "כניסה משורת הפקודה ללא דפדפן כבויה במערכת הכניסה הזו.",
+        "sso_device_provider_mismatch": "שורת הפקודה ביקשה מערכת כניסה אחרת.",
+        "rate_limited": "יותר מדי ניסיונות. המתינו דקה ונסו שוב.",
+        "sso_device_unconfirmed": "לפני הכניסה, הקלידו את הקוד בדף הזה ובדפדפן הזה.",
+        "sso_invalid_credentials": "שם משתמש או סיסמה שגויים."
+      },
+      "signInWith": "התחבר עם {{name}}",
+      "onlySso": "כניסה באמצעות סיסמה כבויה — היכנס באמצעות SSO.",
+      "device": {
+        "title": "אישור שורת הפקודה",
+        "intro": "הקלידו את הקוד שמוצג במסוף שלכם.",
+        "codeLabel": "הקוד מהמסוף",
+        "continue": "המשך",
+        "checking": "בבדיקה…",
+        "otherCode": "שימוש בקוד אחר",
+        "warning": "המשיכו רק אם התחלתם את הכניסה הזו מהמסוף שלכם והפרטים תואמים.",
+        "system": "מערכת כניסה",
+        "requested": "זמן הבקשה",
+        "ip": "כתובת IP",
+        "host": "מחשב (לפי הצהרת הלקוח)",
+        "version": "גרסת שורת הפקודה (לפי הצהרת הלקוח)",
+        "approvedTitle": "שורת הפקודה אושרה",
+        "approvedText": "חזרו למסוף.",
+        "back": "חזרה ללוח הבקרה"
+      },
+      "username": "שם משתמש",
+      "otherOptions": "אפשרויות כניסה נוספות"
     }
   },
   "setup": {
@@ -3410,7 +3440,7 @@
         "totalCalls": "סך הקריאות",
         "completionCalls": "קריאות השלמה",
         "routerCalls": "קריאות נתב",
-        "routerCallsHint": "קריאות החלטת מדיניות ניתוב (llm, semantic-intent), לא בקשות מנותבות",
+        "routerCallsHint": "Routing-policy decision calls (\"$t(common.routingPolicies.labels.llm)\", \"$t(common.routingPolicies.labels.semantic-intent)\"), not routed requests",
         "guardrailCalls": "קריאות מעקה",
         "blockedCalls": "קריאות חסומות",
         "errors": "שגיאות"
@@ -3434,15 +3464,16 @@
       "recentCalls": {
         "title": "קריאות אחרונות",
         "pendingFallbacks": "Then: {{models}}",
-        "pendingSummaryCached": "סיכום Compactor מהמטמון",
-        "pendingSummaryComputed": "סיכום Compactor חושב"
+        "pendingSummaryCached": "סיכום compactor מהמטמון",
+        "pendingSummaryComputed": "סיכום compactor חושב"
       },
       "pagination": {
         "previous": "הקודם",
         "next": "הבא",
         "pageOf": "עמוד {{page}} מתוך {{totalPages}}",
         "totalRecords": "(סה״כ {{count}} רשומות)"
-      }
+      },
+      "mcpNote": "לקריאות MCP אין אסימונים או עלות: הסיכומים והתרשימים כוללים רק קריאות למודלים."
     },
     "record": {
       "back": "חזרה",
@@ -3489,7 +3520,7 @@
       "eventCount": "{{count}} אירוע",
       "eventCount_other": "{{count}} אירועים",
       "noTrace": "אין עקבה זמינה. נתוני עקבה נלכדים עבור קריאות חדשות בלבד.",
-      "routedByException": "חריג Passthrough",
+      "routedByException": "חריג passthrough",
       "compactor": {
         "outcome": "Outcome",
         "model": "Model",
@@ -3520,9 +3551,9 @@
       "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "הצלחה",
+      "error": "שגיאה",
+      "blocked": "חסום",
       "timeout": "Timeout",
       "budget_exceeded": "התקציב חרג"
     },
@@ -3539,7 +3570,7 @@
       "uncorrelated": "לא מקושר",
       "uncorrelatedHint": "אירוע זה אינו מכיל מזהה עקבות, ולכן מוצג לבד ולעולם לא מאוחד עם בקשה אחרת.",
       "unknownCost": "עלות לא ידועה",
-      "noRouter": "אין Router",
+      "noRouter": "אין router",
       "cost": "Cost",
       "gateway": "שער",
       "anonymous": "אנונימי",
@@ -3758,7 +3789,10 @@
     "actions": {
       "edit": "ערוך",
       "delete": "הסר"
-    }
+    },
+    "ssoProviderDeleted": "מערכת כניסה נמחקה",
+    "ssoProviderOff": "(מושבת)",
+    "noEmail": "אין דוא\"ל ממערכת הכניסה"
   },
   "userEdit": {
     "title": "ערוך משתמש",
@@ -3774,7 +3808,7 @@
       "loadFailed": "טעינת המשתמש נכשלה",
       "saveFailed": "השמירה נכשלה"
     },
-    "ssoManaged": "החשבון הזה מנוהל באמצעות כניסה יחידה. האימייל, התפקיד והראוטרים עוקבים אחר קבוצות ספק הזהויות בכל התחברות; את מיפוי הקבוצות משנים בהגדרות › אבטחה.",
+    "ssoManaged": "חשבון זה מנוהל על ידי {{name}}. אימייל, תפקיד ונתבים נקבעים לפי קבוצות ספק הזהות בכל התחברות; שנה את מיפוי הקבוצות ב־$t(app.nav.settings) › Access.",
     "suspended": "החשבון הזה מושעה: ההתחברות האחרונה בכניסה יחידה נדחתה כי הקבוצות שלו לא תואמות לאף תפקיד. התפקיד והראוטרים המוצגים הם האחרונים הידועים. החשבון יפעל שוב לאחר ההתחברות המוצלחת הבאה בכניסה יחידה."
   },
   "roles": {
@@ -3903,7 +3937,7 @@
       },
       "editProfileTitle": "ערוך {{label}}",
       "builtinHint": "פרופילים מובנים לא ניתנים לעריכה. שכפל אחד להתאמה אישית.",
-      "assignHint": "ניתן להקצות פרופיל זה לכל מספר של Router.",
+      "assignHint": "ניתן להקצות פרופיל זה לכל מספר של router.",
       "noPermission": "אין לך הרשאה לצפות בפרופילים.",
       "label": "תווית",
       "optimizers": "מאופטמים",
@@ -3945,7 +3979,7 @@
           },
           "retry-after-cooldown": {
             "label": "נסה שנית לאחר cooldown",
-            "description": "המתן 2 שניות ונסה שוב את אותו המודל, עד פעמיים לבקשה, ואז עבור למודל הבא. מודלים שהמדיניות הבריאותית שמה על cooldown לא ינסו שנית."
+            "description": "המתן 2 שניות ונסה שוב את אותו המודל, עד פעמיים לבקשה, ואז עבור למודל הבא. מודלים שמדיניות \"$t(common.routingPolicies.labels.health)\" שמה עליהם cooldown לא ינסו שנית."
           },
           "abort": {
             "label": "Abort",
@@ -3999,7 +4033,12 @@
       "title": "בדוק שזה עבד",
       "restart": "הפעל מחדש את {{client}}, שלח לו פרומפט, ואז חפש את הקריאה ב",
       "usageLink": "שימוש",
-      "cliReports": "מאותו המחשב, ה-CLI מדווח על מה שהוא מוצא:"
+      "cliReports": "מאותו המחשב, ה-CLI מדווח על מה שהוא מוצא:",
+      "restartAgent": "הפעל מחדש את הסוכן, שלח לו הודעה מ-Microsoft 365 Copilot, ואז חפש את הקריאה ב"
+    },
+    "chatgptDesktop": {
+      "scope": "רק מצב Codex של האפליקציה עובר דרך Routerly. הצ'אט הרגיל אינו מכוסה: ההנחיות שלו לא מגיעות ל-Routerly.",
+      "restart": "הפעילו מחדש את {{client}}, התחילו הפעלה במצב Codex (לא בצ'אט), שלחו הנחיה ואז חפשו את הקריאה בתוך"
     }
   },
   "connect": {
@@ -4039,7 +4078,7 @@
       "title": "דוגמאות קוד",
       "description": "קוד מוכן להדבקה לשפת התכנות שלך. נקודת הקצה והמודל מולאו; החלף את ה-token באחד מה-router שלך.",
       "router": "Router",
-      "noRouter": "לא נבחר Router",
+      "noRouter": "לא נבחר router",
       "language": "שפה",
       "variant": "סוג קריאה",
       "variants": {
@@ -4207,7 +4246,8 @@
       "thresholds": "ספי טוקנים",
       "output": "מגבלת טוקני פלט",
       "client": "ערכים שכבר נשלחו על ידי הלקוח"
-    }
+    },
+    "hint": "אפשר ל-router להגדיר מאמץ, מספר מקסימלי של טוקנים לפלט וריבוי מילים לכל בקשה, בהתבסס על המורכבות המשוערת שלה. כבוי כברירת מחדל: כשהגדרה כבויה, הקריאה למקור לא משתנה."
   },
   "privacy": {
     "title": "פרטיות",
@@ -4252,7 +4292,7 @@
       "inherited": "יורש מהחיבור: {{value}}",
       "inheritedNone": "לא הוצהר בחיבור (לא ידוע)",
       "ownHint": "הצהרת ערך כאן מחליפה את החיבור עבור דגם זה.",
-      "usedBy": "הצהרות אלה נבדקות מול דרישות הפרטיות של כל Router שמשתמש במודל זה (Router, לשונית Routing). ללא הצהרה מוצהרת המודל נכלל בכל פעם ש-Router דורש זאת.",
+      "usedBy": "הצהרות אלה נבדקות מול דרישות הפרטיות של כל router שמשתמש במודל זה (Router, לשונית routing). ללא הצהרה מוצהרת המודל נכלל בכל פעם ש-router דורש זאת.",
       "inheritedOverride": "דורס את החיבור ({{value}})"
     },
     "errors": {
@@ -4281,8 +4321,8 @@
       "verifiedOnlyHint": "טענות שמוצהרות על ידי מפעיל אינן מספקות.",
       "none": "אין דרישות: כל יעד מתאים.",
       "fromProfile": "מהפרופיל",
-      "fromProfileHint": "הפרופיל המקושר \"{{label}}\" מוסיף דרישות אלה. הן מתמזגות עם דרישות ה-Router עצמו: מתקבלת השילוב המחמיר ביותר.",
-      "mergeNote": "דרישות ה-Router והפרופיל המקושר מתמזגות; מתקבלת הדרישה המחמירה ביותר.",
+      "fromProfileHint": "הפרופיל המקושר \"{{label}}\" מוסיף דרישות אלה. הן מתמזגות עם דרישות ה-router עצמו: מתקבלת השילוב המחמיר ביותר.",
+      "mergeNote": "דרישות ה-router והפרופיל המקושר מתמזגות; מתקבלת הדרישה המחמירה ביותר.",
       "impact": "יעד שאינו עומד בכל דרישה אינו מקבל בקשות. אם אין יעד זכאי, ה-router עונה לכל בקשה עם שגיאה (503). בדוק את הזכאות למטה לפני שמירה."
     },
     "eligibility": {
@@ -4299,23 +4339,23 @@
       "unknownClaim": "לא ידוע",
       "expired": "פג תוקף",
       "expires": "עד {{date}}",
-      "empty": "ל-Router זה אין יעדים.",
+      "empty": "ל-router זה אין יעדים.",
       "loading": "טוען התאמה...",
       "role": {
         "candidate": "מועמד",
         "routing-llm": "הפניית LLM",
         "guardrail": "מיגון",
-        "semantic-intent": "כוונה סמנטית",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "הגדרת קריאה",
-        "decision-policy": "מדיניות החלטה",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "דירוג באמצעות מודל החלטה"
       },
-      "passthrough": "העברה ב-Passthrough לעולם אינה מתאימה בזמן שדרישות פרטיות פעילות: היא משתמשת באישור של הלקוח עצמו, ולכן Routerly אינו יכול לדעת את התוכנית, האזור או השמירה שלה. רק מודלים של Router זה מתאימים.",
+      "passthrough": "העברה ב-passthrough לעולם אינה מתאימה בזמן שדרישות פרטיות פעילות: היא משתמשת באישור של הלקוח עצמו, ולכן Routerly אינו יכול לדעת את התוכנית, האזור או השמירה שלה. רק מודלים של router זה מתאימים.",
       "intro": "כל יעד נבדק מול הדרישות לעיל באמצעות הטענות הפרטיות המוצהרות בחיבור או בדגם שלו. טענות לא מוכרות אף פעם אינן עונות על דרישה.",
       "blockingTitle": "אין יעד זכאי.",
       "blocking": "שמור כך וה-router יסרב לכל בקשה עם שגיאה (503). הכרז על הטענות החסרות על היעדים למטה, או הקל בדרישות.",
       "summary": "{{eligible}} מתוך {{total}} יעדים מקבלים בקשות.",
-      "otherExcluded": "{{count}} יעד/ים מוחרגים עם תפקיד אחר (ניתוב, גדר שומר, כוונה סמנטית) מאבדים רק את התפקיד הזה.",
+      "otherExcluded": "{{count}} יעד/ים מוחרגים עם תפקיד אחר (\"$t(privacy.eligibility.role.routing-llm)\", \"$t(privacy.eligibility.role.guardrail)\", \"$t(privacy.eligibility.role.semantic-intent)\") מאבדים רק את התפקיד הזה.",
       "fix": "Fix",
       "declare": "הכרז טענות"
     },
@@ -4332,7 +4372,7 @@
       "region_expired": "טענת אזור פגה תוקף",
       "region_unverified": "אזור מוכרז רק על ידי המפעיל",
       "region_mismatch": "האזור אינו מורשה",
-      "passthrough_unverifiable": "لا ניתן לאמת העברה ב-Passthrough"
+      "passthrough_unverifiable": "لا ניתן לאמת העברה ב-passthrough"
     },
     "trace": {
       "routerTitle": "מסנן פרטיות",
@@ -4345,14 +4385,14 @@
       "call": "שיחה"
     },
     "effects": {
-      "title": "השפעה על Routers",
+      "title": "השפעה על routers",
       "hint": "Routers עם דרישות פרטיות ואיך הם שופטים את ההצהרה הזו (גרסה שמורה).",
-      "none": "לאף Router אין עדיין דרישות פרטיות. הגדר אותן בלשונית Routing של ה-Router.",
-      "notUsed": "לא בשימוש על ידי אף Router עם דרישות.",
+      "none": "לאף router אין עדיין דרישות פרטיות. הגדר אותן בלשונית routing של ה-router.",
+      "notUsed": "לא בשימוש על ידי אף router עם דרישות.",
       "eligible": "עומד בדרישות",
       "excluded": "מוחרג",
-      "open": "פתח לשונית Routing",
-      "loadFailed": "לא ניתן לטעון את ההשפעה על Routers."
+      "open": "Open routing tab",
+      "loadFailed": "לא ניתן לטעון את ההשפעה על routers."
     }
   },
   "permissionPicker": {
@@ -4364,7 +4404,7 @@
     "noPermission": "צריך הרשאת trace:capture כדי לשנות זאת.",
     "deleteConfirm": "למחוק את הטקסט של ההנחיה והתשובה שצולמו? פעולה זו אינה ניתנת לביטול.",
     "deleted": "הטקסט שצולם נמחק מ-{{count}} רשומה/ות.",
-    "deleteRouter": "מחק טקסט שצולם של Router זה",
+    "deleteRouter": "מחק טקסט שצולם של router זה",
     "deleteAll": "מחק את כל הטקסט שצולם"
   },
   "decision": {
@@ -4475,7 +4515,7 @@
       "stdio": "פקודה מקומית (stdio)",
       "stdioHint": "תוכנה ש-Routerly מפעיל במחשב שלו."
     },
-    "intro": "שרתי MCP שאליהם Routerly ניגש מטעם הלקוחות שלך. הפעל כל כלי בנפרד כקריאה בלבד או לכתיבה; הלקוחות פונים אליהם דרך שער.",
+    "intro": "שרתי MCP ש-Routerly מציע את הכלים שלהם ללקוחות שלך",
     "oauth": {
       "intro": "לשרתים שמבקשים ממך להתחבר במקום לשלוח מפתח בכותרת.",
       "use": "השתמש ב‑OAuth",
@@ -4523,10 +4563,9 @@
   },
   "mcpGateway": {
     "title": "שער MCP",
-    "subtitle": "נקודות קצה שמוצעות ללקוחות MCP, והשרתי MCP שאליהם Routerly ניגש עבורן. התפקידים קובעים מי יכול להגדיר אזור זה; מצב הגישה של כל שער קובע מי יכול לקרוא אליו.",
     "tabs": {
-      "gateways": "שערים",
-      "servers": "שרתים מחוברים"
+      "gateways": "Server",
+      "servers": "שירותי MCP"
     },
     "columns": {
       "name": "שער",
@@ -4546,7 +4585,7 @@
       "confirmOpenButton": "הפוך אותו לפתוח"
     },
     "gateways": {
-      "intro": "שער הוא נקודת קצה עם שם שמציעה חלק מהכלים של השרתים המחוברים שלך ללקוחות MCP.",
+      "intro": "נקודות קצה שמציעות כלי MCP ללקוחות שלך",
       "add": "הוסף שער",
       "empty": "עדיין אין שערים. הוסף שרת מחובר, ואז צור שער כדי להציע את הכלים שלו ללקוחות MCP.",
       "exposesCount": "כלים: {{tools}} · שרתים: {{servers}}",
@@ -4610,7 +4649,7 @@
       "notFound": "הסוד לא נמצא."
     },
     "connect": {
-      "desc": "כוון את לקוח ה-MCP אל נקודת הקצה ושלח את הסוד בכותרת Authorization. נסה זאת תחילה עם שרת הדוגמה (ראה את המדריך).",
+      "desc": "כוון את לקוח ה-MCP אל נקודת הקצה ושלח את הסוד בכותרת authorization. נסה זאת תחילה עם שרת הדוגמה (ראה את המדריך).",
       "endpoint": "נקודת קצה",
       "config": "תצורת לקוח",
       "configHint": "ללקוחות שמקבלים שרת מרוחק עם כותרות (Cursor, Claude Desktop דרך mcp-remote ואחרים).",
@@ -4627,23 +4666,23 @@
   "spendGroups": {
     "list": {
       "title": "קבוצות הוצאה",
-      "subtitle": "תקרה אחת משותפת למספר Routers: ארגון > צוות",
+      "subtitle": "תקרה אחת משותפת למספר routers: ארגון > צוות",
       "noPermission": "אין לך הרשאה לצפות בקבוצות הוצאה.",
       "count": "{{count}} קבוצת הוצאות",
       "count_other": "{{count}} קבוצות הוצאה",
       "newGroup": "קבוצת הוצאה חדשה",
-      "empty": "עדיין אין קבוצות הוצאה. צור אחת כדי להגביל הוצאה של מספר Routers יחד.",
+      "empty": "עדיין אין קבוצות הוצאה. צור אחת כדי להגביל הוצאה של מספר routers יחד.",
       "columns": {
         "name": "קבוצה",
         "routers": "נתבים",
         "limits": "הגבלות"
       },
-      "noRouters": "אין Routers",
+      "noRouters": "אין routers",
       "noLimits": "אין הגבלות: קבוצה זו לא חוסמת דבר",
       "edit": "ערוך",
       "delete": "מחק",
-      "deleteConfirm": "למחוק את קבוצת ההוצאה \"{{name}}\"? ה-Routers שלה לא יוגבלו יותר על ידה.",
-      "deleteConfirmChildren": "למחוק את קבוצת ההוצאה \"{{name}}\"? ה-Routers שלה לא יוגבלו יותר על ידה, וקבוצות המשנה שלה יעברו לקבוצה האם שלה.",
+      "deleteConfirm": "למחוק את קבוצת ההוצאה \"{{name}}\"? ה-routers שלה לא יוגבלו יותר על ידה.",
+      "deleteConfirmChildren": "למחוק את קבוצת ההוצאה \"{{name}}\"? ה-routers שלה לא יוגבלו יותר על ידה, וקבוצות המשנה שלה יעברו לקבוצה האם שלה.",
       "intro": {
         "title": "מהן מטרות קבוצות ההוצאות",
         "body": "קבוצת הוצאות אוספת את ה-routerים של צוות, פרויקט או מפתח API תחת תקרה משותפת אחת. ההוצאות של הקבוצה מחושבות יחד וכאשר מגיעה מגבלת הקבוצה, כל ה-routerים של הקבוצה (ואף הקבוצות-הילדים שלה) יידחו עד אשר החלון יתחדש.",
@@ -4667,12 +4706,12 @@
       "description": "תיאור",
       "parent": "קבוצת אב",
       "parentNone": "ללא (רמה עליונה)",
-      "parentHint": "המגבלות של הקבוצה האב יחולו גם על ה-Routers של קבוצה זו.",
+      "parentHint": "המגבלות של הקבוצה האב יחולו גם על ה-routers של קבוצה זו.",
       "routers": "נתבים",
-      "routersPlaceholder": "בחר Routers…",
-      "routersHint": "Router שייך לקבוצה אחת בלבד. Orchestrators ו-Passthrough Routers לא יכולים להצטרף.",
+      "routersPlaceholder": "בחר routers…",
+      "routersHint": "Router שייך לקבוצה אחת בלבד. Orchestrators ו-passthrough routers לא יכולים להצטרף.",
       "limits": "הגבלות",
-      "limitsHint": "הגבל את ההוצאה הכוללת (כל המודלים) של Routers בקבוצה הזו ושל קבוצות המשנה שלה. כאשר אחת מהמגבלות מגיעה, אותם Routers יידחו עד לאיפוס החלון.",
+      "limitsHint": "הגבל את ההוצאה הכוללת (כל המודלים) של routers בקבוצה הזו ושל קבוצות המשנה שלה. כאשר אחת מהמגבלות מגיעה, אותם routers יידחו עד לאיפוס החלון.",
       "save": "שמור"
     },
     "errors": {
@@ -4681,14 +4720,224 @@
       "deleteFailed": "נכשל במחיקת קבוצת ההוצאה"
     }
   },
-  "catalog": {
-    "verifiedNotice": "הקטלוג מציג רק מודלים מאומתים: קריאה אמיתית נענתה, סוג המודל אושר והמחירים נבדקו מול מחירון הספק הרשמי. אימות אחרון: {{date}}.",
-    "noVerified": "בקטלוג עדיין אין מודלים מאומתים עבור {{provider}}, ולכן הוא לא מציע אף מודל. הוסיפו מודלים מהרשימה שהספק עצמו מציע.",
-    "noneVerified": "בקטלוג זה אין מודלים מאומתים: לא מוצע אף מודל. עדיין אפשר להוסיף מודלים מהרשימה שהספק עצמו מציע.",
-    "propose": "הצעת מודל",
-    "syncNotVerified": "{{count}} מודלים בקטלוג אינם מאומתים ולא הוצעו."
-  },
   "apiErrors": {
-    "model_not_selectable": "מודלים אלה אינם יכולים לקבל תעבורה: {{models}}. הפעל אותם בעמוד המודלים או בחר אחרים."
+    "model_not_selectable": "מודלים אלה אינם יכולים לקבל תעבורה: {{models}}. הפעל אותם בעמוד המודלים או בחר אחרים.",
+    "api_key_required": "Ollama Cloud דורש מפתח API. צרו מפתח ב-ollama.com/settings/keys",
+    "authorization_expired": "ההרשאה של GitHub פגה או בוטלה. אשרו מחדש.",
+    "github_unreachable": "לא ניתן להגיע אל GitHub. נסו שוב."
+  },
+  "access": {
+    "title": "גישה",
+    "intro": "מערכות כניסה (SSO) מאפשרות כניסה דרך ספק זהות. חשבונות נוצרים בהתחברות הראשונה; תפקידים ונתבים נקבעים לפי הקבוצות שהספק שולח. ניתן להפעיל כמה מערכות בו‑זמנית.",
+    "add": "הוסף מערכת כניסה",
+    "readOnly": "קריאה בלבד: דרושה הרשאת כתיבה ב־Settings כדי לשנות.",
+    "noPermission": "אין לך הרשאה לראות את מערכות הכניסה.",
+    "emptyTitle": "אין עדיין מערכות כניסה",
+    "empty": "הוסף אחת כדי לאפשר כניסה באמצעות Keycloak, Microsoft Entra ID, Google, GitHub או כל ספק OpenID Connect.",
+    "columns": {
+      "name": "שם",
+      "type": "סוג",
+      "state": "מצב",
+      "accounts": "חשבונות",
+      "lastTest": "בדיקה אחרונה"
+    },
+    "state": {
+      "enabled": "פעיל",
+      "disabled": "מושבת"
+    },
+    "test": {
+      "never": "טרם נבדק",
+      "ok": "הצליח",
+      "failed": "נכשל"
+    },
+    "edit": "ערוך",
+    "view": "הצג",
+    "enable": "הפעל",
+    "disable": "השבת",
+    "delete": "מחק",
+    "close": "סגור",
+    "save": "שמור",
+    "saving": "שומר…",
+    "confirmDelete": "למחוק את מערכת הכניסה \"{{name}}\"? {{count}} חשבון/חשבונות מקושרים יושעו ולא יוכלו להיכנס.",
+    "errors": {
+      "loadFailed": "לא ניתן לטעון את מערכות הכניסה.",
+      "saveFailed": "לא ניתן לשמור.",
+      "deleteFailed": "לא ניתן למחוק את מערכת הכניסה.",
+      "testFailed": "לא ניתן להריץ את הבדיקה."
+    },
+    "local": {
+      "title": "כניסה באמצעות דוא\"ל וסיסמה",
+      "on": "מופעל",
+      "off": "מושבת",
+      "toggle": "רק SSO",
+      "toggleHint": "כבה את כניסת דוא\"ל וסיסמה: רק מערכות הכניסה להלן יאפשרו כניסה.",
+      "reason": {
+        "providers": "עדיין לא זמין: הפעל מערכת כניסה והריץ את בדיקת החיבור שלה קודם.",
+        "accounts": "עדיין לא זמין: מנהל (עם הרשאת כתיבה ב־Settings) צריך להיכנס דרך מערכת כניסה פעילה שעברה בדיקה, כדי שמישהו יוכל להפעיל שוב את כניסת הסיסמה."
+      },
+      "recovery": "אם ספק הזהות מפסיק לפעול, ניתן להפעיל מחדש את כניסת הסיסמה מהמכונה שבה השירות רץ:",
+      "confirm": "חשבונות מקומיים לא יוכלו להיכנס עוד באמצעות דוא\"ל וסיסמה, אלא רק דרך: {{systems}}. אם ספק הזהות יכשל, ניתן להפעיל מחדש את כניסת הסיסמה מהמכונה של השירות עם \"routerly auth local-login enable --recovery\". להמשיך?",
+      "confirmLabel": "כבה כניסה באמצעות סיסמה"
+    },
+    "group": {
+      "cloud": "זהות בענן",
+      "enterprise": "ארגוניים ומותקנים עצמאית",
+      "developer": "מפתחים",
+      "standard": "פרוטוקולים סטנדרטיים"
+    },
+    "ruleKind": {
+      "group": "קבוצת ספק זהות",
+      "domain": "דומיין של Google Workspace",
+      "org": "ארגון GitHub או org/team"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "התחבר עם חשבונות עבודה של Microsoft Entra ID (Azure AD).",
+        "register": "במרכז הניהול של Microsoft Entra: App registrations › New registration, בחר בפלטפורמה Web והדבק את הכתובת הזו כ‑redirect URI. צור client secret תחת Certificates & secrets. תחת Token configuration הוסף את ה‑groups claim (security groups): הכללים יתאימו ל‑group object IDs. כתובת ההפניה חייבת להשתמש ב-https; ‏http עובד רק עבור localhost."
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "כניסת לקוחות דרך זרימת משתמש (user flow) של Azure AD B2C.",
+        "register": "ב‑B2C tenant שלך רשם אפליקציית Web עם הכתובת הזו כ‑redirect URI וצור client secret. B2C אינו שולח קבוצות באופן מובנה: הוסף אטריבוט מותאם ל‑user flow והזן את שם ה‑claim שלו ב‑Advanced settings; בלעדיו יחול רק התפקיד ברירת המחדל. כתובת ההפניה חייבת להשתמש ב-https; ‏http עובד רק עבור localhost."
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "כניסה באמצעות Amazon Cognito user pool.",
+        "register": "ב‑user pool: App integration › App client, עם authorization code grant והכתובת הזו כ‑callback URL. קבוצות מגיעות ב‑cognito:groups claim. כתובת ההפניה חייבת להשתמש ב-https; ‏http עובד רק עבור localhost."
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "כניסה באמצעות חשבונות Google של הדומיינים של החברה. חשבונות Google אישיים יידחו תמיד.",
+        "register": "ב‑Google Cloud Console: APIs & Services › Credentials › OAuth client ID (Web application), והדבק את הכתובת הזו כ‑authorized redirect URI. הכללים יתאימו לדומיין Workspace של החשבון. כתובת ההפניה חייבת להשתמש ב-https; ‏http עובד רק עבור localhost."
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "כניסה באמצעות realm של שרת Keycloak שלך.",
+        "register": "ב‑realm: Clients › Create client (OpenID Connect), אפשר Client authentication עבור secret, והוסף את הכתובת הזו ל‑Valid redirect URIs. כדי לשלוח קבוצות הוסף את ה‑mapper \"Group Membership\" עם \"Full group path\" כבוי."
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "כניסה באמצעות שרת האישור של Okta.",
+        "register": "ב‑Okta: Applications › Create App Integration (OIDC, Web application) עם הכתובת הזו כ‑sign-in redirect URI. הוסף groups claim ל‑authorization server (סינון באמצעות regex) כדי שהקבוצות ייכללו ב‑token."
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "כניסה באמצעות GitHub. הכללים תואמים ארגונים (\"org\") וצוותים (\"org/team\"); החשבון צריך דוא\"ל ראשי מאומת.",
+        "register": "ב‑GitHub: Settings › Developer settings › OAuth Apps › New OAuth App, עם הכתובת הזו כ‑authorization callback URL, וצור client secret. ארגונים המגבילים אפליקציות OAuth לא יהיו נראים לכניסה אלא אם יאשרו אפליקציה זו."
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "כל ספק זהות שמפרסם מסמך OpenID Connect discovery.",
+        "register": "רשום client סודי או ציבורי אצל הספק שלך והגדר את הכתובת הזו כ‑redirect URI. הקבוצות חייבות להיות בטוקן ה‑ID (ה‑claim \"groups\" כברירת מחדל)."
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "ספק המדבר OAuth 2.0 נקי (ללא טוקן ID): המשתמש מזוהה דרך נקודת ה‑userinfo.",
+        "register": "רשום client אצל הספק עם הכתובת הזו כ‑redirect URI, ואז הזן את נקודות הקצה authorization, token ו‑userinfo ואת שמות השדות בתשובת ה‑userinfo."
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "כניסה עם שם המשתמש והסיסמה של ספריית LDAP."
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "כניסה עם שם חשבון Windows והסיסמה של דומיין Active Directory."
+      }
+    },
+    "field": {
+      "issuer": "כתובת ה‑Issuer (URL)",
+      "serverUrl": "כתובת השרת (URL)",
+      "realm": "Realm",
+      "domain": "דומיין Okta",
+      "authServer": "שרת ההרשאה",
+      "allowedDomains": "דומיינים מורשים",
+      "tenantId": "Tenant ID",
+      "tenant": "שם ה‑B2C tenant",
+      "policy": "זרימת משתמש (policy)",
+      "region": "אזור AWS",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
+      "idField": "שדה ID",
+      "emailField": "שדה דוא\"ל",
+      "nameField": "שדה שם",
+      "groupsField": "שדה קבוצות",
+      "baseDn": "DN בסיס",
+      "userFilter": "מסנן משתמשים",
+      "groupBaseDn": "DN בסיס לקבוצות",
+      "groupFilter": "מסנן קבוצות",
+      "security": "אבטחת החיבור",
+      "caCertificate": "אישור CA"
+    },
+    "fieldHint": {
+      "tenantId": "ה‑tenant GUID, לא \"common\" או שם דומיין.",
+      "allowedDomains": "מופרד בפסיקים. רק חשבונות Google Workspace של דומיינים אלה יכולים להיכנס.",
+      "idField": "שדה בתשובת ה‑userinfo שמזהה את המשתמש; הוא לעולם לא משתנה.",
+      "groupsField": "אופציונלי. בלעדיו יחול רק התפקיד ברירת המחדל.",
+      "ldap_serverUrl": "ldaps:// או ldap://, עם הפורט אם אינו הפורט הסטנדרטי.",
+      "ldap_userFilter": "חייב להכיל {username}, שיוחלף בשם שהוקלד בכניסה.",
+      "ldap_idField": "אטריבוט שמזהה את האדם; הוא לעולם לא משתנה.",
+      "ldap_groupBaseDn": "אופציונלי. מלא כדי לחפש את הקבוצות כאן במקום לקרוא את אטריבוט המשתמש. רק חברים ישירים נספרים.",
+      "ldap_caCertificate": "אופציונלי. אישור PEM של רשות אישורים פרטית."
+    },
+    "form": {
+      "back": "חזרה ל׳$t(settings.tabs.access)׳",
+      "titleNew": "הוסף מערכת כניסה",
+      "titleEdit": "מערכת כניסה {{name}}",
+      "pickType": "סוג ספק",
+      "pickTypeFirst": "בחר סוג ספק קודם.",
+      "label": "שם",
+      "labelHint": "מופיע על כפתור הכניסה, למשל \"התחבר באמצעות SSO של החברה\".",
+      "id": "מזהה",
+      "idHint": "אותיות קטנות, ספרות ומקפים. לא ניתן לשנותו לאחר מכן.",
+      "lockedHint": "נעול כל עוד חשבונות מקושרים. כדי לחבר ספק זהות אחר, צור מערכת כניסה חדשה.",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "מאוחסן: השאר ריק כדי לשמרו",
+      "secretNone": "אין (client ציבורי, PKCE)",
+      "removeSecret": "הסר את ה‑secret המאוחסן",
+      "redirectUri": "Redirect URI",
+      "publicUrlWarning": "הכתובת הזו משתמשת ב‑localhost, לכן הספק יחזיר אנשים ליעד שגוי. הגדר קודם את ה‑public URL של השירות (Settings › General).",
+      "enabled": "פעיל",
+      "enabledHint": "מוסיף כפתור למערכת זו בעמוד הכניסה.",
+      "test": "בדוק חיבור",
+      "testing": "בודק…",
+      "testOk": "החיבור תקין",
+      "testFailed": "החיבור נכשל",
+      "testHintOidc": "קורא את מסמך ה‑discovery של הספק. אינו מנסה התחברות.",
+      "testHintOauth": "בודק רק שהנקודות הקצה של הספק עונות. אינו מנסה התחברות.",
+      "mappings": "מיפוי קבוצות",
+      "mappingsHint": {
+        "group": "חברי קבוצת ספק זהות מקבלים תפקיד ונתבים. הכללים נבדקים בסדר זה: ההתאמה הראשונה קובעת את התפקיד; כל ההתאמות יחד קובעות את הנתבים.",
+        "domain": "משתמשים בדומיין Google Workspace מקבלים תפקיד ונתבים. הכללים נבדקים בסדר זה: ההתאמה הראשונה קובעת את התפקיד; כל ההתאמות יחד קובעות את הנתבים.",
+        "org": "חברי ארגון GitHub (\"org\") או צוות (\"org/team\") מקבלים תפקיד ונתבים. הכללים נבדקים בסדר זה: ההתאמה הראשונה קובעת את התפקיד; כל ההתאמות יחד קובעות את הנתבים."
+      },
+      "noMappings": "אין כללים עדיין.",
+      "addRule": "הוסף כלל",
+      "removeRule": "הסר את הכלל עבור {{group}}",
+      "role": "תפקיד",
+      "allRouters": "כל הנתבים",
+      "defaultRole": "תפקיד ברירת מחדל",
+      "defaultRoleNone": "ללא: דחה משתמשים ללא כלל תואם",
+      "defaultRoleHint": "משתמש ללא כלל תואם יקבל תפקיד זה בכל הנתבים; בלעדיו תתבטל ההזדהות.",
+      "groupsClaim": "טענת קבוצות",
+      "groupsClaimHint": "ה‑claim (או שדה בתשובת userinfo) שמפרט את הקבוצות. השאר ריק לברירת המחדל של הסוג.",
+      "scopes": "Scopes",
+      "scopesHint": "מופרד ברווח. השאר ריק כדי להשתמש בברירת המחדל של הסוג.",
+      "sessionMaxHours": "משך הסשן (שעות)",
+      "sessionMaxHoursHint": "כמה זמן ניתן לחדש את הסשן לאחר כניסת ספק הזהות, 1 עד 720 שעות. לאחר מכן נדרשת כניסה מחדש. ברירת המחדל 12.",
+      "deviceLogin": "כניסה משורת הפקודה ללא דפדפן",
+      "deviceLoginHint": "עבור SSH, מכולות ו-CI: האדם מקליד במכשיר אחר קוד ששורת הפקודה מציגה.",
+      "bindDn": "DN לקישור (bind)",
+      "bindPassword": "סיסמת קישור (bind)",
+      "securityNone": "ללא",
+      "plaintextWarning": "ללא הצפנה, סיסמאות עוברות ברשת כטקסט גלוי.",
+      "testHintLdap": "מתחבר, נכנס עם DN הקישור וקורא את DN הבסיס. לא מנסה כניסה של משתמש.",
+      "testNeedsPassword": "שמור, או הקלד שוב את סיסמת הקישור, כדי לבדוק את החיבור.",
+      "groupsAttribute": "אטריבוט קבוצות",
+      "groupsAttributeHint": "אטריבוט של המשתמש שמפרט את הקבוצות. השאר ריק עבור memberOf. מתעלמים ממנו כאשר מוגדר DN בסיס לקבוצות."
+    }
   }
 }

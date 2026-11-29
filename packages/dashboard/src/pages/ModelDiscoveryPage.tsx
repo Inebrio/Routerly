@@ -2,9 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Search, X, Globe, HardDrive, ArrowLeft, ChevronLeft, ChevronRight, Check, Download, ChevronsUpDown, ChevronUp, ChevronDown, ShieldOff } from 'lucide-react';
-import CatalogVerifiedNotice from '../components/CatalogVerifiedNotice';
-import { useProviderLabels } from '../hooks/useProviderLabels';
 import { getModelCatalog, getConnectionCatalog, getConnections, importCatalogModels, type ApiError, type CatalogEntry, type Connection } from '../api';
+import { EmptyState } from '../components/EmptyState';
 import { MultiSelect } from '../components/MultiSelect';
 import { Toggle } from '../components/Toggle';
 import { useRowSelection } from '../hooks/useRowSelection';
@@ -70,13 +69,14 @@ export function ModelDiscoveryPage() {
   const canImport = !!connectionId && can('model:write') && can('connections:manage');
   const [connection, setConnection] = useState<Connection | null>(null);
   const { selected, toggle: toggleRow, clear: clearSelected, isPageSelected, togglePage } = useRowSelection();
-  const providerLabel = useProviderLabels();
   const [enableNow, setEnableNow] = useState(true);
   const [importing, setImporting] = useState(false);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
   const [entries, setEntries] = useState<CatalogEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // The account's authorization is gone: the error offers the way to authorize again.
+  const [reauthorize, setReauthorize] = useState(false);
   const [search, setSearch] = useState('');
   const [selectedProviders, setSelectedProviders] = useState<string[]>([]);
   const [ctxFilter, setCtxFilter] = useState<CtxFilter>('all');
@@ -89,28 +89,38 @@ export function ModelDiscoveryPage() {
 
   useEffect(() => {
     if (!canRead) { setLoading(false); return; }
-    Promise.all([loadEntries(), connectionId ? getConnections() : Promise.resolve([])])
-      .then(([cat, conns]) => {
-        setEntries(cat);
-        if (connectionId) setConnection(conns.find(c => c.id === connectionId) ?? null);
+    // The connection is read on its own: the title keeps its name when the catalog fails.
+    const readConnection = connectionId
+      ? getConnections().then(conns => setConnection(conns.find(c => c.id === connectionId) ?? null))
+      : Promise.resolve();
+    Promise.allSettled([loadEntries().then(setEntries), readConnection])
+      .then(results => {
+        const failed = results.find(r => r.status === 'rejected');
+        if (failed) fail(failed.reason, setError);
       })
-      .catch(e => setError((e as Error).message))
       .finally(() => setLoading(false));
   }, [connectionId]);
 
   // Connection mode: the catalog of that provider, `present` = already on this connection (shown as isConfigured).
-  // A provider the catalog has no verified models for is not a failure: the notice above says so in the user's language.
+  // A provider the catalog has no models for is not a failure: the page shows the empty state below.
   const loadEntries = async (): Promise<CatalogEntry[]> => connectionId
     ? (await getConnectionCatalog(connectionId).catch((e: ApiError) => { if (e.code === 'connection_without_catalog') return []; throw e; }))
       .map(({ present, ...e }) => ({ ...e, isConfigured: present }))
     : getModelCatalog();
   const selectable = (e: CatalogEntry) => !e.isConfigured;
-  // Nothing to filter or list: CatalogVerifiedNotice already explains why the catalog proposes no model.
+  function fail(e: unknown, show: (message: string) => void) {
+    if ((e as ApiError).code === 'authorization_expired') setReauthorize(true);
+    show((e as Error).message);
+  }
+  const reauthorizeLink = reauthorize && connectionId && can('connections:manage') && (
+    <Link className={error ? 'btn btn-primary' : undefined} to={`/dashboard/connections/${encodeURIComponent(connectionId)}/edit`}>{t('connections.form.copilot.reauthorize')}</Link>
+  );
+  // Nothing to filter or list: the page shows the empty state instead of the filters.
   const nothingProposed = !loading && !error && entries.length === 0;
 
   async function doImport() {
     if (!connectionId || selected.size === 0) return;
-    setImporting(true); setNotice(null);
+    setImporting(true); setNotice(null); setReauthorize(false);
     try {
       const res = await importCatalogModels(connectionId, [...selected], enableNow);
       const label = connection?.label ?? connectionId;
@@ -123,7 +133,7 @@ export function ModelDiscoveryPage() {
       clearSelected();
       setEntries(await loadEntries());
     } catch (e) {
-      setNotice({ ok: false, text: t('models.discovery.import.importFailed', { error: (e as Error).message }) });
+      fail(e, error => setNotice({ ok: false, text: t('models.discovery.import.importFailed', { error }) }));
     } finally { setImporting(false); }
   }
 
@@ -217,10 +227,10 @@ export function ModelDiscoveryPage() {
         )}
       </div>
       <div className="page-body">
-        <CatalogVerifiedNotice dates={entries.map(e => e.verified?.at)} provider={connection ? providerLabel(connection.providerId) : undefined} />
         {notice && (
           <div role={notice.ok ? 'status' : 'alert'} className={notice.ok ? 'notice-info' : 'form-error'} style={{ marginBottom: 16 }}>
             {notice.text}
+            {!notice.ok && reauthorizeLink && <> {reauthorizeLink}</>}
             {notice.ok && <> <Link to={`/dashboard/connections/${encodeURIComponent(connectionId ?? '')}`}>{t('models.discovery.import.goToModels')}</Link></>}
           </div>
         )}
@@ -228,7 +238,7 @@ export function ModelDiscoveryPage() {
         {connectionId && !loading && !error && !connection && <div className="form-error" role="alert" style={{ marginBottom: 16 }}>{t('models.discovery.import.connectionNotFound')}</div>}
 
         {/* Filters */}
-        {!nothingProposed && (<div className="card" style={{ padding: '16px 24px', marginBottom: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        {!nothingProposed && !error && (<div className="card" style={{ padding: '16px 24px', marginBottom: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
 
           {/* Row 1: search + provider */}
           <div style={{ display: 'flex', gap: 16, alignItems: 'flex-end' }}>
@@ -321,8 +331,17 @@ export function ModelDiscoveryPage() {
         {loading ? (
           <div className="loading-center"><div className="spinner" /></div>
         ) : error ? (
-          <div className="empty-state"><p style={{ color: 'var(--error)' }}>{t('models.discovery.loadFailed', { error })}</p></div>
-        ) : nothingProposed ? null : filtered.length === 0 ? (
+          <div className="empty-state"><p style={{ color: 'var(--error)' }}>{t('models.discovery.loadFailed', { error })}</p>
+            {reauthorizeLink && <div style={{ marginTop: 8 }}>{reauthorizeLink}</div>}
+          </div>
+        ) : nothingProposed ? (
+          <EmptyState
+            icon={<Globe size={36} style={{ color: 'var(--text-muted)', opacity: 0.5 }} />}
+            title={t('models.discovery.empty.noneTitle')}
+            description={connectionId ? t('models.discovery.empty.noneProviderDesc') : t('models.discovery.empty.noneDesc')}
+            actions={connectionId && can('model:write') && <Link to={`/dashboard/models/new?connection=${encodeURIComponent(connectionId)}&from=connection`} className="btn btn-primary">{t('connections.tree.addModel')}</Link>}
+          />
+        ) : filtered.length === 0 ? (
           <div className="empty-state">
             <Search size={36} style={{ color: 'var(--text-muted)', opacity: 0.5 }} />
             <p>{t('models.discovery.empty.noMatches')}</p>

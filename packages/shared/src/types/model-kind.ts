@@ -71,4 +71,6 @@ export interface ModelTestResult {
   detail?: string;
   /** Legacy field kept for older clients: same text as `detail`. */
   error?: string;
+  /** auth_failed of an OAuth model: the name of the connection whose token was refused (ROUT-935). */
+  connection?: string;
 }

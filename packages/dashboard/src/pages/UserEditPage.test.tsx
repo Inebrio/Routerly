@@ -7,6 +7,7 @@ vi.mock('../api', () => ({
   getUsers: vi.fn(),
   updateUser: vi.fn(),
   getRoles: vi.fn(),
+  getSsoProviders: vi.fn(),
 }));
 
 // ponytail: mock SearchableSelect as a plain <select> so getByRole('combobox')/selectOptions tests keep working
@@ -35,7 +36,7 @@ vi.mock('react-router-dom', async (importActual) => {
 });
 
 import { UserEditPage } from './UserEditPage';
-import { getUsers, updateUser, getRoles } from '../api';
+import { getUsers, updateUser, getRoles, getSsoProviders } from '../api';
 
 const mockGetUsers  = vi.mocked(getUsers as () => Promise<unknown>);
 const mockUpdateUser = vi.mocked(updateUser as (...a: unknown[]) => Promise<unknown>);
@@ -261,27 +262,28 @@ describe('UserEditPage — back navigation', () => {
 });
 
 describe('SSO account (ROUT-626)', () => {
+  beforeEach(() => { vi.mocked(getSsoProviders as () => Promise<unknown>).mockResolvedValue([{ id: 'kc', label: 'Keycloak' }]); });
   it('is read-only: explains why, no password section, no save', async () => {
-    mockGetUsers.mockResolvedValue([makeUser({ source: 'oidc' })]);
+    mockGetUsers.mockResolvedValue([makeUser({ source: 'sso', ssoProviderId: 'kc' })]);
     mockGetRoles.mockResolvedValue([makeRole()]);
     renderPage();
-    expect(await screen.findByText(/managed by single sign-on/i)).toBeTruthy();
+    expect(await screen.findByText(/managed by Keycloak/i)).toBeTruthy();
     expect((screen.getByDisplayValue('alice@x.com') as HTMLInputElement).disabled).toBe(true);
     expect(screen.queryByPlaceholderText('••••••••')).toBeNull();
     expect((screen.getByRole('button', { name: /save/i }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('a suspended SSO account says so and keeps the last known role', async () => {
-    mockGetUsers.mockResolvedValue([makeUser({ source: 'oidc', suspendedAt: '2026-11-22T10:00:00.000Z' })]);
+    mockGetUsers.mockResolvedValue([makeUser({ source: 'sso', ssoProviderId: 'kc', suspendedAt: '2026-11-22T10:00:00.000Z' })]);
     mockGetRoles.mockResolvedValue([makeRole()]);
     renderPage();
     expect(await screen.findByText(/account is suspended/i)).toBeTruthy();
   });
   it('an active SSO account shows no suspension notice', async () => {
-    mockGetUsers.mockResolvedValue([makeUser({ source: 'oidc' })]);
+    mockGetUsers.mockResolvedValue([makeUser({ source: 'sso', ssoProviderId: 'kc' })]);
     mockGetRoles.mockResolvedValue([makeRole()]);
     renderPage();
-    await screen.findByText(/managed by single sign-on/i);
+    await screen.findByText(/managed by Keycloak/i);
     expect(screen.queryByText(/account is suspended/i)).toBeNull();
   });
 });

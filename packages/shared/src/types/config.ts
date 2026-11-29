@@ -3,11 +3,12 @@
 import type { OptimizerCallStat, OptimizerConfig } from './optimizers.js';
 import type { CompactorCallStat, CompactorConfig } from './compactor.js';
 import type { RewriteConfig } from './rewrite.js';
+import type { LegacySsoConfig } from './sso.js';
 import type { RequestType } from './usage.js';
 import { isReasoningModel, supportsVerbosity } from './openai-models.js';
 
 /** Providers the service can talk to; single source for the type and the CLI help. */
-export const PROVIDERS = ['openai', 'anthropic', 'anthropic-oauth', 'openai-oauth', 'gemini', 'mistral', 'cohere', 'xai', 'ollama', 'custom', 'openai-web', 'anthropic-web', 'deepseek', 'groq', 'together', 'perplexity', 'azure-openai', 'bedrock', 'vertex', 'typesafe', 'fireworks', 'cerebras', 'zerogpu', 'deepinfra', 'omniroute'] as const;
+export const PROVIDERS = ['openai', 'anthropic', 'anthropic-oauth', 'openai-oauth', 'github-copilot', 'gemini', 'mistral', 'cohere', 'xai', 'ollama', 'ollama-cloud', 'custom', 'openai-web', 'anthropic-web', 'deepseek', 'groq', 'together', 'perplexity', 'azure-openai', 'bedrock', 'vertex', 'typesafe', 'fireworks', 'cerebras', 'zerogpu', 'deepinfra', 'omniroute'] as const;
 export type Provider = typeof PROVIDERS[number];
 
 export type ProviderId = string;
@@ -179,14 +180,6 @@ export function quotaWindowKind(key: string): QuotaWindowKind {
   return 'rolling';
 }
 
-/** How a provider catalog model is verified (ROUT-870): real call answered, model type confirmed, price checked on the official list. */
-export const CATALOG_VERIFICATION_KINDS = ['call', 'type', 'price'] as const;
-
-/** A catalog model the product proposes and imports: not deprecated and verified in every way. */
-export function isVerifiedCatalogModel(m: { deprecated?: boolean | undefined; verified?: { how: string[] } | undefined }): boolean {
-  return !m.deprecated && CATALOG_VERIFICATION_KINDS.every(k => m.verified?.how.includes(k) === true);
-}
-
 /** Providers whose real model set is local or deployment-defined: catalog sync defaults to off for them. */
 export const CATALOG_SYNC_DEFAULT_OFF = ['ollama', 'custom', 'azure-openai', 'omniroute'] as const;
 
@@ -199,8 +192,6 @@ export interface CatalogSyncSummary {
   /** Model instance ids whose unavailable flag was cleared. */
   restored: string[];
   skipped: { upstreamModelId: string; reason: 'id_taken' }[];
-  /** Catalog models the provider offers that are not verified, so not proposed (ROUT-870). Counted by the service. */
-  notVerified?: number;
   /** False when the provider key is missing from the catalog or the catalog is empty. */
   catalogAvailable: boolean;
 }
@@ -572,6 +563,8 @@ export type EffectiveModel = ModelConfig & {
   connectionId: string;
   /** False when the model's connection is disabled. Read-only, set by resolveEffectiveModel, never stored nor accepted on input. */
   connectionEnabled?: boolean;
+  /** Label of the connection, set only for OAuth connections (read-only, derived): a 401 names it (ROUT-935). Never stored. */
+  connectionLabel?: string;
 };
 
 /**
@@ -1060,7 +1053,7 @@ const OPENAI_FAMILIES = new Set(['openai', 'azure-openai', 'openai-oauth'])
 // Adapters that honour the canonical `max_tokens`. Web providers and the Codex backend
 // (`openai-oauth`, undocumented) are left out; anything unlisted is unsupported.
 const MAX_TOKENS_PROVIDERS = new Set([
-  'openai', 'azure-openai', 'anthropic', 'anthropic-oauth', 'gemini', 'vertex', 'bedrock', 'ollama', 'custom', 'omniroute',
+  'openai', 'azure-openai', 'anthropic', 'anthropic-oauth', 'gemini', 'vertex', 'bedrock', 'ollama', 'ollama-cloud', 'custom', 'omniroute',
   'mistral', 'cohere', 'xai', 'deepseek', 'groq', 'together', 'perplexity', 'zerogpu', 'deepinfra',
 ])
 
@@ -1488,9 +1481,21 @@ export interface RouterConfig {
    * absent = custom (`guardrails`/`pii`), id = profile, `null` = no profile (no guardrail, no PII policy).
    */
   securityProfileId?: string | null;
+  /**
+   * Security switch (ROUT-924). Only `true` runs guardrails and PII on the router; absent or `false` = off,
+   * the saved guardrails/PII configuration is kept untouched. Off for every new router; the one-time
+   * migration sets `true` only where the security config has effect today.
+   */
+  securityEnabled?: boolean;
   /** @deprecated renamed to routingProfileId; migrated at startup. */
   profileId?: string;
-  /** Prompt/context optimizer pipeline. Presence activates the subsystem; step order = execution order */
+  /**
+   * Optimizers switch (ROUT-923). Only `true` runs the optimizer pipeline; absent or `false` = off,
+   * the saved optimizer configuration is kept untouched. Off by default: never set by a
+   * default, only by the operator or by the one-time migration of existing routers.
+   */
+  optimizersEnabled?: boolean;
+  /** Prompt/context optimizer pipeline. Runs only when `optimizersEnabled` is true; step order = execution order */
   optimizers?: OptimizerConfig;
   /** Per-attempt context compaction and context check. Absent = mode `never`, context check on. Kind `router` only. */
   compactor?: CompactorConfig;
@@ -1575,8 +1580,8 @@ export interface UserConfig {
   routerIds: string[];
   /** Personal access tokens minted by this user (MCP and management API). */
   accessTokens?: AccessToken[];
-  /** SHA-256 hash of the CLI refresh token. Absent means no refresh token issued. */
-  refreshTokenHash?: string;
+  /** One entry (SHA-256 hash) per signed-in client, at most 10, oldest dropped (ROUT-827). Absent = no session to refresh. */
+  refreshTokens?: Array<{ hash: string; createdAt: string }>;
   /** base32-encoded TOTP secret, present when 2FA is enrolled */
   totpSecret?: string;
   totpEnabled?: boolean;
@@ -1584,39 +1589,16 @@ export interface UserConfig {
   backupCodes?: string[];
   /** Dashboard display-language preference. Absent means "never chosen". Dashboard-owned list. */
   language?: string;
-  /** Where the account comes from. Absent = local (password). `oidc` = created and kept in sync by SSO (ROUT-626). */
-  source?: 'local' | 'oidc';
-  /** OIDC `sub` claim: the intrinsic identity of an SSO account (the email is display only and may change at the IdP). */
+  /** Where the account comes from. Absent = local (password). `sso` = created and kept in sync by a sign-in system (ROUT-626); `oidc` is the old value, read only through `isSsoAccount`. */
+  source?: 'local' | 'sso' | 'oidc';
+  /** SSO accounts: the sign-in system (`SsoProvider.id`) the identity belongs to. Kept as history when the system is deleted. */
+  ssoProviderId?: string;
+  /** SSO accounts: the intrinsic identity at the IdP (OIDC `sub`, GitHub numeric id). With `ssoProviderId` it is the identity key; the email is display only. */
   externalId?: string;
-  /** SSO accounts: when the last IdP login succeeded (ISO). The session cannot be refreshed past `sso.sessionMaxHours` from here. */
+  /** SSO accounts: when the last IdP login succeeded (ISO). The session cannot be refreshed past the system's `sessionMaxHours` from here. */
   ssoLoginAt?: string;
   /** SSO accounts: set when the IdP login was refused (no mapped group). Every session and token answers 401 `account_suspended` until the next successful SSO login. */
   suspendedAt?: string;
-}
-
-/** One rule: members of the IdP group get this role and these routers (empty = every router). */
-export interface SsoGroupMapping {
-  group: string;
-  roleId: string;
-  routerIds: string[];
-}
-
-/** OIDC single sign-on (authorization code + PKCE). Stored in `settings.sso`; managed via `/api/sso/config`. */
-export interface SsoConfig {
-  enabled: boolean;
-  /** Issuer URL; `<issuer>/.well-known/openid-configuration` must be reachable. */
-  issuer: string;
-  clientId: string;
-  /** Absent = public client (PKCE only). Never returned by the API (`clientSecretSet`). */
-  clientSecret?: string;
-  /** Claim that lists the user's groups. Default `groups`. */
-  groupsClaim?: string;
-  /** Rules in order: the first matching rule gives the role, matching rules together give the routers. */
-  mappings: SsoGroupMapping[];
-  /** Role for a user whose groups match no rule. Absent = login refused (`sso_no_group`). */
-  defaultRoleId?: string;
-  /** Hours an SSO session can be refreshed after the IdP login; then a new IdP login is required. Default 12, 1-720. */
-  sessionMaxHours?: number;
 }
 
 export interface RoleConfig {
@@ -1779,6 +1761,20 @@ export interface ProviderRepo {
   enabled: boolean;
 }
 
+/** Causes of a failed catalog repository read (`/api/catalog/status`, `/api/catalog/probe`); surfaces translate the code. */
+export const CATALOG_ERROR_CODES = ['http_error', 'timeout', 'unreachable', 'invalid_content', 'checksum_mismatch', 'no_file'] as const;
+export type CatalogErrorCode = (typeof CATALOG_ERROR_CODES)[number];
+
+export interface CatalogErrorCause {
+  code: CatalogErrorCode;
+  /** File that failed: `index.json`, the channel file or `providers.json`. */
+  file: string;
+  /** HTTP status, for `http_error`. */
+  status?: number;
+  /** Routerly version the index had no file for, for `no_file`. */
+  version?: string;
+}
+
 // ─── Update channels ─────────────────────────────────────────────────────────
 
 /** Update channels an instance can follow, by their current names. */
@@ -1853,8 +1849,12 @@ export interface Settings {
   usageRetention?: UsageRetentionConfig;
   /** Hours captured prompt/response text is kept in traces. Absent = 24. 0 = never stored (live side channel only). */
   traceContentRetentionHours?: number;
-  /** OIDC single sign-on (ROUT-626). */
-  sso?: SsoConfig;
+  /** Old single OIDC config: read only by the migration to `sso-providers.json` (ROUT-626), then removed. */
+  sso?: LegacySsoConfig;
+  /** `disabled` = only single sign-on can log in (ROUT-626). Absent = `enabled`. */
+  localLogin?: 'enabled' | 'disabled';
+  /** Set by `routerly auth local-login enable --recovery`; the service records it in the audit log and clears it. */
+  localLoginRecoveredAt?: string;
 }
 
 /** Retention/rotation policy for the usage history (RTR-06). Both knobs optional and independent. */
@@ -2171,6 +2171,11 @@ export interface TraceEntry {
    * `details` carries metadata and is always safe to keep, this is not.
    */
   content?: Record<string, unknown>;
+  /**
+   * Set on entries an orchestrator's candidate router published while it was processed or served
+   * (ROUT-943). Absent = the router that was called (the orchestrator itself, or a plain router).
+   */
+  router?: { id: string; name: string };
 }
 
 // ─── Usage & Cost types ───────────────────────────────────────────────────────

@@ -4,7 +4,7 @@ import type { PermissionCheckStatus } from '@routerly/shared';
 import { ask } from './prompt.js';
 
 export class ApiError extends Error {
-  constructor(public readonly status: number, message: string, public readonly code?: string) {
+  constructor(public readonly status: number, message: string, public readonly code?: string, public readonly retryAfter?: number) {
     super(message);
     this.name = 'ApiError';
   }
@@ -19,6 +19,9 @@ const PERMISSION_EXEMPT_PATHS = new Set([
   '/api/auth/refresh',
   '/api/auth/sso/config',
   '/api/auth/sso/exchange',
+  '/api/auth/sso/login',
+  '/api/auth/sso/device',
+  '/api/auth/sso/device/token',
   '/api/system/permissions',
   '/api/system/permissions/fix',
 ]);
@@ -138,14 +141,15 @@ async function rawRequest<T>(
       return [...(f.formErrors ?? []), ...fields].join('; ');
     };
     const body = data as { error?: string | Flat; message?: string; details?: { message?: string }[] | Flat; fields?: { path?: string; message?: string }[] };
-    // The error contract lists the failing fields in `fields`.
-    const fieldsText = Array.isArray(body.fields) ? body.fields.map(f => (f.path ? `${f.path}: ${f.message}` : f.message)).filter(Boolean).join('; ') : '';
+    // The error contract lists the failing fields in `fields`. A field whose message is the whole message (conflicts) adds nothing.
+    const fieldsText = Array.isArray(body.fields) ? body.fields.filter(f => f.message && f.message !== body.message).map(f => (f.path ? `${f.path}: ${f.message}` : f.message)).join('; ') : '';
     const why = fieldsText || (Array.isArray(body.details) ? body.details.map(d => d.message).filter(Boolean).join('; ') : flat(body.details));
     const text = body.message ?? (typeof body.error === 'string' ? body.error : flat(body.error) || res.statusText);
     // Machine code of the service error contract ({ error: code, message }), when present.
     const code = body.message && typeof body.error === 'string' ? body.error : undefined;
     // The `model_not_selectable` sentence already names every model and the fix: the field paths would only repeat it.
-    throw new ApiError(res.status, why && code !== 'model_not_selectable' ? `${text}: ${why}` : text, code);
+    const retryAfter = res.status === 429 ? Number(res.headers?.get('retry-after') ?? '') || undefined : undefined;
+    throw new ApiError(res.status, why && code !== 'model_not_selectable' ? `${text}: ${why}` : text, code, retryAfter);
   }
 
   return data as T;

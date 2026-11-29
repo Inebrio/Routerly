@@ -9,7 +9,7 @@ The Usage page provides aggregate analytics, per-model performance breakdown, an
 
 ---
 
-## Summary Statistics
+## Summary statistics
 
 The top row shows aggregated totals for the selected filter set:
 
@@ -17,28 +17,28 @@ The top row shows aggregated totals for the selected filter set:
 
 | Card | Description |
 |------|-------------|
-| **Total Cost** | USD cost of all successful calls in the period. It reads **—** when none of those calls has a known price (for example a model with no price set, or passthrough traffic): an unknown cost is never shown as `$0`. When only some calls are priced the card shows their sum and says how many calls without a price it leaves out. The same rule applies to the cost under Completion, Router and Guardrail Calls and to the per-model Cost column. When routing came out ahead, a bar draws the counterfactual bill to scale: the coloured part is what was paid, the gap is what routing saved, and the caption names the model it is compared against. A saving of zero or less gets no bar. |
+| **Total cost** | USD cost of all successful calls in the period. It reads **—** when none of those calls has a known price (for example a model with no price set, or passthrough traffic): an unknown cost is never shown as `$0`. When only some calls are priced the card shows their sum and says how many calls without a price it leaves out. The same rule applies to the cost under Completion, Router and Guardrail calls and to the per-model Cost column. When routing came out ahead, a bar draws the counterfactual bill to scale: the coloured part is what was paid, the gap is what routing saved, and the caption names the model it is compared against. A saving of zero or less gets no bar. |
 | **Tokens** | Tokens in and out for the period, in compact form (`1.2k`, `4.3M`), split to scale by a bar. The caption breaks it into in, out and, when the provider served any, cached. When optimizers cut tokens, their measured total is the second line (followed by `N cut by the compactor` when the compactor removed tokens too, counted separately); otherwise it is the estimated difference against always using the comparison model. |
-| **Total Calls** | All usage records (completion + routing + guardrail + blocked) |
-| **Completion Calls** | Main model inference calls, with their total cost |
-| **Router Calls** | Model calls the router makes to decide where to route: the `llm` policy's decision call and the `semantic-intent` policy's embedding call, with their cost. It does **not** count client requests that went through a router: those are Completion Calls. A router whose policies make no model call (for example `cheapest` or `fastest`) leaves this card at 0. The card says so under the number |
-| **Guardrail Calls** | Model calls made by security rules (semantic, topic, moderation), with cost |
-| **Blocked Calls** | Requests blocked by a guardrail rule before reaching any model. Shown only when at least one blocked call exists in the period. |
+| **Total calls** | All usage records (completion + routing + guardrail + blocked) |
+| **Completion calls** | Main model inference calls, with their total cost |
+| **Router calls** | Model calls the router makes to decide where to route: the `llm` policy's decision call and the `semantic-intent` policy's embedding call, with their cost. It does **not** count client requests that went through a router: those are Completion calls. A router whose policies make no model call (for example `cheapest` or `fastest`) leaves this card at 0. The card says so under the number |
+| **Guardrail calls** | Model calls made by security rules (semantic, topic, moderation), with cost |
+| **Blocked calls** | Requests blocked by a guardrail rule before reaching any model. Shown only when at least one blocked call exists in the period. |
 | **Errors** | Failed model calls -- blocked calls are counted separately and excluded from this number |
 
-The **Completion Calls** and **Router Calls** cards double as filters: clicking
+The **Completion calls** and **Router calls** cards double as filters: clicking
 one sets the Caller filter to that kind and outlines the card, clicking it again
 clears the filter.
 
 Guardrail judge calls are charged to the router like any other model call and are subject to the router's budget limits. Blocked requests record zero cost and zero tokens.
 
 What routing saved is read on the two cards that carry the numbers it changed:
-money on **Total Cost**, tokens on **Tokens**. There is no separate saving card,
+money on **Total cost**, tokens on **Tokens**. There is no separate saving card,
 and no time-saved figure.
 
 ---
 
-## What Routing Saved
+## What routing saved
 
 Below the summary cards, the same chart the [Overview](overview.md#what-routing-saved)
 carries, over the filtered records rather than the whole instance: what the
@@ -62,7 +62,7 @@ change, not every two seconds.
 | **Model** | Filter to specific model IDs |
 | **Token** | Filter to the traffic that came in on specific router tokens |
 | **Caller** | Who made the call: the client (`Completion`), the router, the guardrail pipeline, an experiment judge, the compactor (`Compaction`), or the response rewrite (`Rewrite`) |
-| **Type** | What the call asked for, taken from the endpoint the client hit: `Chat`, `Text Completion`, `Embedding`, `Rerank`, `Image`, `Audio` |
+| **Type** | What the call asked for, taken from the endpoint the client hit: `Chat`, `Text completion`, `Embedding`, `Rerank`, `Image`, `Audio` |
 | **Status** | `All`, `Success`, `Blocked`, or `Error` -- `Blocked` shows only guardrail-blocked requests |
 | **Session ID** | Filter to requests from a specific session (from the `x-routerly-conversation-id` header). Lists the requests of one session; `routerly report sessions` lists the sessions themselves |
 | **End user** | Filter to requests of one end-user ID |
@@ -95,7 +95,7 @@ Use the **Session ID** filter to view all requests from a specific conversation 
 
 ---
 
-## Per-Model Breakdown
+## Per-model breakdown
 
 Below the summary cards, a table ranks all models that received traffic in the selected period.
 
@@ -106,11 +106,11 @@ Below the summary cards, a table ranks all models that received traffic in the s
 | **Provider** | Provider name |
 | **Calls** | Total requests in the period |
 | **Errors** | Failed calls |
-| **Success Rate** | Percentage of successful completions |
-| **Avg Latency** | Mean response time |
-| **P95 Latency** | 95th-percentile response time |
-| **Input Tokens** | Total input tokens consumed |
-| **Output Tokens** | Total output tokens produced |
+| **Success rate** | Percentage of successful completions |
+| **Avg latency** | Mean response time |
+| **P95 latency** | 95th-percentile response time |
+| **Input tokens** | Total input tokens consumed |
+| **Output tokens** | Total output tokens produced |
 | **Cost / 1K** | Average cost per 1,000 tokens |
 | **Cost (USD)** | Total spend for this model in the period |
 
@@ -149,7 +149,7 @@ While **Live** is on (the switch in the page header) the list follows the traffi
 
 ### Detail of one call
 
-**Details** on an event opens the page of that call (`/dashboard/usage/<record id>`): summary, identity, tokens and cost, performance, call settings and the trace log, one section after the other, all visible. Nothing in the page folds: every phase of the trace shows its entries, and prompts, model thinking, judge answers and injected text are shown in full in a block that scrolls when it is long. The values an event reported (provider, stream, token counts, prices per million, and so on) are listed with their labels, not as raw JSON. **Back** returns to the list where you left it.
+**Details** on an event opens the page of that call (`/dashboard/usage/<record id>`): summary, identity, tokens and cost, performance, call settings and the trace log, one section after the other, all visible. Nothing in the page folds: every phase of the trace shows its entries, and prompts, model thinking, judge answers and injected text are shown in full in a block that scrolls when it is long. The values an event reported (provider, stream, token counts, prices per million, and so on) are listed with their labels, not as raw JSON. An entry published by an orchestrator's candidate shows a **Router** line with the candidate's name above it (ROUT-945); entries of the router that was called show none. **Back** returns to the list where you left it.
 
 A request still in progress has **Details** too: it opens the request's own page (`/dashboard/usage/<trace id>`), marked **In progress**, with the steps so far, which grow while you look. When the request ends the page moves by itself to the call that answered it (the final one, otherwise the last one with a record), so you follow the request to the end. An address with a trace id that already ended goes to the same call.
 
@@ -172,7 +172,7 @@ The **Period** filter (date range picker) works independently of Live mode. You 
 
 ---
 
-## Exporting Usage Data
+## Exporting usage data
 
 Usage data is stored in `~/.routerly/data/usage.json` as newline-delimited JSON. You can process it with any standard tool:
 

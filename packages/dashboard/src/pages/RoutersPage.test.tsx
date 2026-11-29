@@ -161,8 +161,8 @@ describe('RoutersPage — loaded state', () => {
       effectiveRouting: eff([{ type: 'cheapest', enabled: true }, { type: 'health', enabled: false }]),
     })]);
     renderPage();
-    expect(await screen.findByText('Cheapest Policy')).toBeInTheDocument();
-    expect(screen.getByText(/Health Policy · Disabled/)).toBeInTheDocument();
+    expect(await screen.findByText('Cheapest policy')).toBeInTheDocument();
+    expect(screen.getByText(/Health policy · Disabled/)).toBeInTheDocument();
   });
 
   it('shows the policies of the bound routing profile and its name, with no profile request (ROUT-685)', async () => {
@@ -171,7 +171,7 @@ describe('RoutersPage — loaded state', () => {
       effectiveRouting: eff([{ type: 'cheapest', enabled: true }], { routingProfile: { id: 'prof', label: 'Coding personal', version: 4, builtin: false }, policiesSource: 'profile' }),
     })]);
     renderPage();
-    expect(await screen.findByText('Cheapest Policy')).toBeInTheDocument();
+    expect(await screen.findByText('Cheapest policy')).toBeInTheDocument();
     expect(screen.getByText(/Coding personal/)).toBeInTheDocument();
     expect(mockGetProfiles).not.toHaveBeenCalled();
   });
@@ -186,24 +186,24 @@ describe('RoutersPage — loaded state', () => {
 // ── Navigation ────────────────────────────────────────────────────────────────
 
 describe('RoutersPage — navigation', () => {
-  it('"New Router" button on the default (Router) tab navigates to the dedicated router form', async () => {
+  it('"New router" button on the default (Router) tab navigates to the dedicated router form', async () => {
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: /New Router/ }));
-    await userEvent.click(screen.getByRole('button', { name: /New Router/ }));
+    await waitFor(() => screen.getByRole('button', { name: /New router/ }));
+    await userEvent.click(screen.getByRole('button', { name: /New router/ }));
     expect(navigateFn).toHaveBeenCalledWith('/dashboard/routers/new/router');
   });
 
-  it('"New Orchestrator" button on the Orchestrator tab navigates to the dedicated orchestrator form', async () => {
+  it('"New orchestrator" button on the Orchestrator tab navigates to the dedicated orchestrator form', async () => {
     renderPage('/dashboard/routers?tab=orchestrator');
-    await waitFor(() => screen.getByRole('button', { name: /New Orchestrator/ }));
-    await userEvent.click(screen.getByRole('button', { name: /New Orchestrator/ }));
+    await waitFor(() => screen.getByRole('button', { name: /New orchestrator/ }));
+    await userEvent.click(screen.getByRole('button', { name: /New orchestrator/ }));
     expect(navigateFn).toHaveBeenCalledWith('/dashboard/routers/new/orchestrator');
   });
 
-  it('"New Passthrough" button on the Passthrough tab navigates to the dedicated passthrough form', async () => {
+  it('"New passthrough" button on the Passthrough tab navigates to the dedicated passthrough form', async () => {
     renderPage('/dashboard/routers?tab=passthrough');
-    await waitFor(() => screen.getByRole('button', { name: /New Passthrough/ }));
-    await userEvent.click(screen.getByRole('button', { name: /New Passthrough/ }));
+    await waitFor(() => screen.getByRole('button', { name: /New passthrough/ }));
+    await userEvent.click(screen.getByRole('button', { name: /New passthrough/ }));
     expect(navigateFn).toHaveBeenCalledWith('/dashboard/routers/new/passthrough');
   });
 
@@ -289,7 +289,7 @@ describe('RoutersPage — permissions', () => {
     mockGetRouters.mockResolvedValue([makeRouter()]);
     renderPage('/dashboard/routers?tab=router');
     await waitFor(() => screen.getByText('My Router'));
-    expect(screen.queryByRole('button', { name: /New Router/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /New router/i })).toBeNull();
     expect(screen.queryByTitle('Delete router')).toBeNull();
     expect(screen.getByTitle('Edit router')).toBeTruthy();
   });

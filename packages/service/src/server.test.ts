@@ -91,6 +91,17 @@ describe('buildServer', () => {
 
   // Regression (ROUT-360): the catch-all must be wired in the real server; unmatched
   // /v1 paths reach passthroughHandler (401 without a token) instead of a Fastify 404.
+  it('a DELETE with a JSON Content-Type and no body reaches the permission check, not a 400 empty-body error', async () => {
+    mockSettings({ logLevel: 'silent', dashboardEnabled: false } as any)
+
+    const server = await buildServer()
+    const res = await server.inject({ method: 'DELETE', url: '/api/routers/r1', headers: { 'content-type': 'application/json' } })
+    await server.close()
+
+    expect(res.statusCode).not.toBe(400)
+    expect(res.body).not.toContain('FST_ERR_CTP_EMPTY_JSON_BODY')
+  })
+
   it('routes unregistered /v1 paths to the catch-all (401, not 404)', async () => {
     mockSettings({ logLevel: 'silent', dashboardEnabled: false } as any)
 

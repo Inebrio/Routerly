@@ -78,6 +78,8 @@ export function ConnectClientPage() {
     : '';
   const cliCommand = `routerly clients configure ${client.id}`;
   const autoConfigurable = isAutoConfigurable(client.supportState);
+  // Only the app's Codex mode reads the config file; its chat never reaches the gateway.
+  const codexModeOnly = client.id === 'chatgpt-desktop';
 
   return (
     <>
@@ -109,6 +111,10 @@ export function ConnectClientPage() {
       </div>
 
       <div className="page-body" style={{ display: 'flex', flexDirection: 'column', gap: 28, maxWidth: 900 }}>
+        {codexModeOnly && (
+          <div className="notice-info" role="note" style={{ marginBottom: 0 }}>{t('connectClient.chatgptDesktop.scope')}</div>
+        )}
+
         {autoConfigurable && (
           <section>
             <div style={SECTION_TITLE}>{t('connectClient.oneCommand.title')}</div>
@@ -158,7 +164,10 @@ export function ConnectClientPage() {
         <section>
           <div style={SECTION_TITLE}>{t('connectClient.checkItWorked.title')}</div>
           <p style={SECTION_TEXT}>
-            {t('connectClient.checkItWorked.restart', { client: client.label })}{' '}
+            {client.id === 'microsoft-copilot'
+              // The variables are read by the agent, not by the Copilot app.
+              ? t('connectClient.checkItWorked.restartAgent')
+              : t(codexModeOnly ? 'connectClient.chatgptDesktop.restart' : 'connectClient.checkItWorked.restart', { client: client.label })}{' '}
             {canReport ? <Link to="/dashboard/usage">{t('connectClient.checkItWorked.usageLink')}</Link> : t('connectClient.checkItWorked.usageLink')}. {t('connectClient.checkItWorked.cliReports')}
           </p>
           <CopyBlock text="routerly clients doctor" />

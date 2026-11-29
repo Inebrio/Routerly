@@ -7,6 +7,8 @@ import { OpenAIWebAdapter } from '../packages/service/src/modules/provider/opena
 import { AzureOpenAIAdapter } from '../packages/service/src/modules/provider/azure-openai.js';
 import { BedrockAdapter } from '../packages/service/src/modules/provider/bedrock.js';
 import { VertexAdapter } from '../packages/service/src/modules/provider/vertex.js';
+import { OllamaAdapter } from '../packages/service/src/modules/provider/ollama.js';
+import { OllamaEmbeddingProvider } from '../packages/service/src/modules/embeddings/ollama.js';
 import { recordProviderQuota, clearProviderQuota } from '../packages/service/src/modules/budget/provider-quota.js';
 import { snapshotLimits } from '../packages/service/src/modules/budget/budget.js';
 import type { ProviderAdapter } from '../packages/service/src/modules/provider/types.js';
@@ -175,5 +177,39 @@ describe('provider mock: quota headers feed the provider source of a connection 
     const [s] = snapshotLimits([lim], [], new Date(), scope);
     expect(s).toMatchObject({ source: 'provider', current: 75, remaining: 25, quotaSource: 'header' });
     expect(new Date(s!.resetsAt!).getTime()).toBeGreaterThan(Date.now() + 3_000_000);
+  });
+});
+
+describe('provider mock: Ollama Cloud (ROUT-649)', () => {
+  const cloud = (apiKey?: string) => ({ ...base, id: 'ollama-cloud/gpt-oss:120b', name: 'x', provider: 'ollama-cloud', endpoint: `${mocks.url}/v1`, ...(apiKey ? { apiKey } : {}) }) as ModelConfig;
+  const adapter = new OllamaAdapter();
+
+  it('chat with the connection key answers 200 (non-stream and stream)', async () => {
+    const r = await adapter.chatCompletion(req, cloud('mock-ok'));
+    expect(r.choices[0]!.message.content).toBe(TEXT);
+    expect(await collect(adapter.streamCompletion(req, cloud('mock-ok')))).toBe(TEXT);
+    // The key reaches the upstream as Bearer, and the request log masks it (secrets never appear in logs).
+    const sent = mocks.requests.filter((r: any) => r.path === '/v1/chat/completions') as any[];
+    expect(sent.length).toBe(2);
+    expect(sent.every(r => String(r.headers.authorization).startsWith('Bearer '))).toBe(true);
+    expect(JSON.stringify(sent)).not.toContain('mock-ok');
+  });
+
+  it('without a key the mock answers 401 (the Authorization header is the connection key only)', async () => {
+    await expect(adapter.chatCompletion(req, cloud())).rejects.toMatchObject({ status: 401 });
+  });
+
+  it('embeddings send the key to /api/embed and fail 401 without one', async () => {
+    const embedder = new OllamaEmbeddingProvider(`${mocks.url}/v1`, 'mock-ok');
+    await expect(embedder.embed(['a'], 'embeddinggemma')).resolves.toMatchObject({ embeddings: [[0.1, 0.2, 0.3]] });
+    await expect(new OllamaEmbeddingProvider(`${mocks.url}/v1`).embed(['a'], 'embeddinggemma')).rejects.toThrow('(401)');
+  });
+});
+
+describe('provider mock: GitHub Copilot account models (ROUT-655)', () => {
+  it('lists the models only for an exchanged Copilot token', async () => {
+    const ok = await fetch(`${mocks.url}/models`, { headers: { authorization: 'Bearer mock-cop-secret-1' } });
+    expect(((await ok.json()) as { data: { id: string }[] }).data.map((m) => m.id)).toContain('gpt-4.1');
+    expect((await fetch(`${mocks.url}/models`, { headers: { authorization: 'Bearer nope' } })).status).toBe(401);
   });
 });

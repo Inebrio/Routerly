@@ -48,11 +48,11 @@ describe('IntegrationFormPage', () => {
     await save();
     await waitFor(() => expect(router.state.location.pathname).toBe(`${BASE}/new1`));
     expect(mCreate).toHaveBeenCalledWith({ type: 'webhook', enabled: true, url: 'https://x.test/hook' });
-    expect(screen.queryByText('Unsaved Changes')).toBeNull();
+    expect(screen.queryByText('Unsaved changes')).toBeNull();
   });
 
   it('every type shows its fields', async () => {
-    for (const [type, label] of [['prometheus', /Bearer Token/], ['otel', 'Collector endpoint'], ['datadog', 'API Key'], ['grafana', 'Remote Write URL'], ['influxdb', 'Bucket'], ['webhook', 'URL']] as const) {
+    for (const [type, label] of [['prometheus', /Bearer token/], ['otel', 'Collector endpoint'], ['datadog', 'API key'], ['grafana', 'Remote write URL'], ['influxdb', 'Bucket'], ['webhook', 'URL']] as const) {
       renderAt(`${BASE}/new?type=${type}`);
       expect(await screen.findByLabelText(label)).toBeTruthy();
       document.body.innerHTML = '';
@@ -113,7 +113,7 @@ describe('IntegrationFormPage', () => {
     const router = renderAt(`${BASE}/h1`);
     await userEvent.type(await screen.findByLabelText('URL'), 'x');
     await userEvent.click(screen.getByText('away'));
-    expect(await screen.findByText('Unsaved Changes')).toBeTruthy();
+    expect(await screen.findByText('Unsaved changes')).toBeTruthy();
     expect(router.state.location.pathname).toBe(`${BASE}/h1`);
   });
 

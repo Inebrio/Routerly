@@ -3,7 +3,7 @@ title: Commands
 sidebar_position: 2
 ---
 
-# CLI Commands
+# CLI commands
 
 Complete reference for all `routerly` CLI commands.
 
@@ -76,7 +76,7 @@ Disable a repository without removing it from the list. Disabled repos are not f
 routerly catalog repos probe <url> [--json]
 ```
 
-Check that a URL serves a valid catalog without adding it. Prints `ok` or `error: <cause>`; exit code 1 when the probe fails. Same check as the dashboard "Test" button (`GET /api/catalog/probe`).
+Check that a URL serves a valid catalog without adding it. Prints `ok` or `error: <cause>`; exit code 1 when the probe fails. It reads the repository the way the sync does, with the same fallback rules (see [providers](../concepts/providers.md)); `--json` adds `errorCauses` (one `{ code, file, status?, version? }` per failed file). The dashboard runs the same probe when a repository is added (`GET /api/catalog/probe`); there is no separate Test button.
 
 ### `routerly catalog repos edit`
 
@@ -100,7 +100,7 @@ Reorder repositories. Order is priority: the first repository is checked first. 
 routerly catalog refresh [--json]
 ```
 
-Invalidate the in-memory catalog cache and fetch all enabled repositories immediately, then print one line per repository with its state (`ok`, `disabled` or `error: <cause>`). `--json` prints the status array returned by `POST /api/catalog/refresh` (`url`, `enabled`, `resolvedFile`, `updatedAt`, `lastChecked`, `error`, `totalModels`, `verifiedModels`, `verifiedAt`). Useful after adding a new repo or when you know the catalog has been updated.
+Invalidate the in-memory catalog cache and fetch all enabled repositories immediately, then print one line per repository with its state (`ok`, `disabled` or `error: <cause>`) and its model count (`N models`, `1 model` for one). `--json` prints the status array returned by `POST /api/catalog/refresh` (`url`, `enabled`, `resolvedFile`, `updatedAt`, `lastChecked`, `error` and `totalModels`). Useful after adding a new repo or when you know the catalog has been updated.
 
 ### `routerly catalog status`
 
@@ -108,7 +108,7 @@ Invalidate the in-memory catalog cache and fetch all enabled repositories immedi
 routerly catalog status [--json]
 ```
 
-Print one line per repository (state, last check) and how many of its models are verified, with the date of the last verification, or `0 of N models verified: no model is proposed`. Only verified models are proposed by catalog sync, `model discover`, `connections catalog` and `connections import` (see [verified models](../concepts/providers.md#verified-models-only)). `--json` prints the array returned by `GET /api/catalog/status`.
+Print one line per repository: URL, state, model count (`N models`, omitted for a disabled or never read repository) and last check. `--json` prints the array returned by `GET /api/catalog/status`.
 
 ---
 
@@ -174,6 +174,14 @@ routerly connections list
 routerly connections list --json
 ```
 
+### `routerly connections authorize`
+
+```
+routerly connections authorize [--label <label>] [--connection <idOrLabel>]
+```
+
+Authorizes a GitHub Copilot connection with the GitHub device flow: prints a code and `https://github.com/login/device`, waits until you confirm it, then creates a `github-copilot` connection (or, with `--connection <idOrLabel>`, replaces the token of an existing one). The GitHub token stays in the service: the CLI only receives a single-use `authorizationId` (valid 10 minutes). Exits 1 when the code expires, GitHub denies the authorization, the account has no Copilot access or GitHub is unreachable. Requires `connections:manage`. See the [GitHub Copilot guide](../guides/github-copilot.md).
+
 ### `routerly connections add`
 
 ```
@@ -182,11 +190,11 @@ routerly connections add --provider-id <id> [options]
 
 | Option | Description |
 |--------|-------------|
-| `--provider-id <id>` | Provider ID (e.g. `openai`, `anthropic`, `ollama`, `custom`) - required |
+| `--provider-id <id>` | Provider ID (e.g. `openai`, `anthropic`, `ollama`, `ollama-cloud`, `custom`) - required |
 | `--label <label>` | Unique name for this connection. Omit it and the server names it after the provider: `openai`, then `openai-2`, `openai-3`, ... A `custom` connection is named after `--provider-name` instead. A name already used by another connection is rejected with `API error 400: Label "<name>" is already used by another connection` |
 | `--provider-name <name>` | Upstream provider behind a `custom` connection (e.g. `deepseek`); models on this connection use it as their ID prefix |
 | `--endpoint <url>` | Custom API endpoint (uses provider default if omitted) |
-| `--api-key <key>` | API key credential (stored plaintext; file permissions protect it) |
+| `--api-key <key>` | API key credential (stored plaintext; file permissions protect it). An OAuth token is pasted whole: spaces at the ends are removed, a space or line break inside is refused (`oauth_token_whitespace`) and nothing is saved |
 | `--credentials-json <json>` | Full credentials object as JSON (advanced; merges over `--api-key` on conflict) |
 | `--enabled` / `--no-enabled` | Enable immediately (default: `true`) |
 | `--privacy <json\|@file>` | [Privacy claims](../concepts/privacy.md#claims) (`retention`, `training`, `region`) as inline JSON or `@path` |
@@ -196,6 +204,7 @@ routerly connections add --provider-id <id> [options]
 routerly connections add --provider-id openai --api-key sk-...
 routerly connections add --provider-id openai --label "Main OpenAI" --api-key sk-...
 routerly connections add --provider-id ollama --label "Local Ollama" --endpoint http://localhost:11434/v1
+routerly connections add --provider-id ollama-cloud --api-key <key from ollama.com/settings/keys>   # endpoint defaults to https://ollama.com/v1; the key is required
 routerly connections add --provider-id anthropic --label "Anthropic" \
   --credentials-json '{"apiKey":"sk-ant-..."}'
 routerly connections add --provider-id custom --provider-name deepseek --label "DeepSeek" \
@@ -252,7 +261,7 @@ Re-sync one connection with the provider catalog (needs `connections:manage`). P
 routerly connections catalog <id|label> [--json]
 ```
 
-Lists the built-in catalog models of the connection's provider (needs `connections:read` and `model:read`): context, prices per 1K tokens whether the model is already on **this** connection (`present` in `--json`) A provider without a catalog (`custom`, `azure-openai`...) answers with an error: add its models by hand with `routerly model add`.
+Lists the built-in catalog models of the connection's provider (needs `connections:read` and `model:read`): context, prices per 1K tokens whether the model is already on **this** connection (`present` in `--json`) For `github-copilot` the list is read from the subscription of the account (an expired or revoked authorization is an error that asks to authorize again). A provider without a catalog (`custom`, `azure-openai`...) answers with an error: add its models by hand with `routerly model add`.
 
 ### `routerly connections import`
 
@@ -260,7 +269,7 @@ Lists the built-in catalog models of the connection's provider (needs `connectio
 routerly connections import <id|label> [model...] [--all] [--no-enable] [--json]
 ```
 
-Imports catalog models (upstream ids, see `routerly connections catalog`) into the connection in one call (needs `connections:manage` and `model:write`). Give model ids, or `--all` for every catalog model the connection does not have yet (not both). Models are created enabled; `--no-enable` creates them disabled. Models already on the connection (`already_present`), unknown to the catalog (`not_in_catalog`), listed by the catalog but not verified (`not_verified`) or whose id (`<label>/<model>`) is taken (`id_taken`) are skipped and listed; the others are still imported. Exit code 1 when nothing was imported. The dashboard equivalent is Providers > connection > **Import from the catalog** (multi-select).
+Imports catalog models (upstream ids, see `routerly connections catalog`) into the connection in one call (needs `connections:manage` and `model:write`). Give model ids, or `--all` for every catalog model the connection does not have yet (not both). Models are created enabled; `--no-enable` creates them disabled. Models already on the connection (`already_present`), unknown to the catalog, deprecated or unpriced (`not_in_catalog`) or whose id (`<label>/<model>`) is taken (`id_taken`) are skipped and listed; the others are still imported. Exit code 1 when nothing was imported. The dashboard equivalent is Providers > connection > **Import from the catalog** (multi-select).
 
 ### `routerly connections show`
 
@@ -313,13 +322,27 @@ routerly auth login [options]
 | `--password <password>` | Your password (prompted interactively if omitted; without a terminal the command exits 1 asking for the options) |
 | `--alias <name>` | Friendly name for this account |
 | `--token <token>` | Log in with a management API token (`sk-rt-api-…`, from `routerly token create`) instead of email and password. The account expires with the token and has no refresh token |
-
-| `--sso` | Log in through the single sign-on identity provider: opens the browser, waits for the return on a loopback address (`127.0.0.1`) and saves the account like a password login. See [Single sign-on](../guides/single-sign-on.md) |
+| `--sso` | Log in through a single sign-on system (`--provider <id>`; asked in a terminal when several are active): opens the browser, waits for the return on a loopback address (`127.0.0.1`) and saves the account like a password login. On an LDAP or Active Directory system no browser opens: it uses `--username` and `--password`, or asks for them in a terminal (without a terminal both are required). See [Single sign-on](../guides/single-sign-on.md) |
+| `--device` | With `--sso`, for a computer with no browser (SSH, container, CI): prints an address and a code to type on any other device, then waits. Only systems with device login on. See [Command line without a browser](../guides/single-sign-on.md#device-login) |
+| `--username <name>` | With `--sso` on an LDAP system: the directory user name |
 | `--overwrite` | With `--email` and `--password`: replace the saved account when the email or alias already exists |
 
 With both `--email` and `--password` the command never prompts (scripts, CI). If the email or the `--alias` is already saved it exits 1 with a clear message unless `--overwrite` is given. In interactive use you are asked whether to overwrite the existing entry or create a new one. The first account is automatically named `default`. The account you just logged in with becomes the active one.
 
 On success, a permanent **refresh token** is saved alongside the session token so future sessions are renewed automatically.
+
+### `routerly auth local-login`
+
+The email and password login can be turned off so that only single sign-on signs in ("Only SSO").
+
+| Command | Description |
+|---------|-------------|
+| `auth local-login status` | Whether the password login is on, and why it cannot be turned off yet when the guards are not met |
+| `auth local-login disable --yes` | Turn it off. Refused unless a sign-in system is active and tested and a non-suspended SSO account has Settings write permission. Without `--yes` it only explains the effect |
+| `auth local-login enable` | Turn it on (needs a signed-in administrator) |
+| `auth local-login enable --recovery` | **Emergency, no login.** Run on the machine where the service runs, as a user who can write `ROUTERLY_HOME`: edits `config/settings.json` directly (backup next to it), takes effect at once and the service logs it in the audit log |
+
+After `disable`, `routerly auth login` with a password answers `local_login_disabled` and points to `routerly auth login --sso`.
 
 ### `routerly auth refresh [alias]`
 
@@ -383,21 +406,26 @@ Prints the active account alias, email, role, and server URL. With `--json`, pri
 
 ## `routerly sso`
 
-Single sign-on (OIDC): identity provider and group mapping. Needs `settings:read` (show) or `settings:write` (the rest). Guide: [Single sign-on](../guides/single-sign-on.md).
+Sign-in systems (single sign-on) and the mapping of their groups to roles and routers; several can be active at once. Same names and fields as the API and [Settings › Access](../dashboard/settings.md#access-tab). Guide: [Single sign-on](../guides/single-sign-on.md).
 
 | Command | Description |
 |---------|-------------|
-| `sso show` | Status, issuer, client, groups claim, default role, session length, redirect URI to register (with a warning when it uses localhost: set the public URL first), and the mapping table. The secret is never printed |
-| `sso set [--issuer <url>] [--client-id <id>] [--client-secret <s>] [--groups-claim <name>] [--default-role <role> \| --no-default-role] [--session-max-hours <h>] [--enable \| --disable]` | Change only the given options. `--session-max-hours` (1-720, default 12): how long a session can be refreshed after the provider login |
-| `sso test [--issuer <url>]` | Check that the provider publishes a valid discovery document; a provider that does not answer is reported as unreachable |
-| `sso map add <group> --role <role> [--router <id...>]` | Add or replace the rule of an IdP group (no `--router` = all routers) |
-| `sso map remove <group>` | Remove the rule. Existing accounts change at their next login |
+| `sso types [--json]` | The provider types (`microsoft`, `azure-b2c`, `cognito`, `google`, `keycloak`, `okta`, `github`, `oidc`, `oauth2`, `ldap`, `active-directory`) and the fields each needs |
+| `sso list [--json]` | One row per system: id, name, type, state, linked accounts, last test |
+| `sso show <id> [--json]` | Fields, client (the secret is never printed), groups claim, default role, session length, last test, the redirect URI to register (with a warning when it uses localhost), device login on or off and the mapping table |
+| `sso add <id> --type <type> --client-id <id> [--client-secret <s>] [type fields] [--label <name>] [--groups-claim <c>] [--scopes <s>] [--default-role <role>] [--session-max-hours <h>] [--device-login on\|off] [--enable]` | Create a system (off unless `--enable`). Type fields are options named like the field: `--tenant-id`, `--server-url`, `--realm`, `--allowed-domains`, `--authorization-url`…; `--param key=value` works for any. LDAP: `--client-id` is the bind DN, `--client-secret` the bind password, `--ca-certificate` takes PEM text or `@file` |
+| `sso set <id> [same options] [--no-default-role] [--enable \| --disable]` | Change only the given options (`--device-login on\|off` for [command line sign-in without a browser](../guides/single-sign-on.md#device-login), off by default). Identity fields are refused while accounts are linked |
+| `sso enable <id>`, `sso disable <id>` | Turn a system on or off |
+| `sso remove <id> --yes` | Delete; its accounts are suspended (without `--yes` it says how many) |
+| `sso test <id>` | Test and store the result (needed for Only SSO). A failure exits 1 |
+| `sso map add <id> <group> --role <role> [--router <id...>]` | Add or replace the rule of a group (no `--router` = all routers) |
+| `sso map remove <id> <group>` | Remove the rule. Existing accounts change at their next login |
 
 ```bash
-routerly sso set --issuer https://idp.example.com/realms/corp --client-id routerly --client-secret s3cret --enable
-routerly sso map add platform-admins --role admin
-routerly sso map add team-support --role operator --router support
-routerly auth login --sso
+routerly sso add corp-kc --type keycloak --server-url https://sso.example.com --realm corp --client-id routerly --client-secret s3cret
+routerly sso test corp-kc
+routerly sso map add corp-kc platform-admins --role admin
+routerly sso enable corp-kc
 ```
 
 ## `routerly model`
@@ -488,7 +516,7 @@ routerly model add --id <id> --provider <provider> [options]
 | Option | Description |
 |--------|-------------|
 | `--id <id>` | Model identifier (e.g. `gpt-5-mini`), required |
-| `--provider <provider>` | Provider: `openai`, `anthropic`, `anthropic-oauth`, `gemini`, `ollama`, `custom`, `azure-openai`, `bedrock`, `vertex`, required |
+| `--provider <provider>` | Provider: `openai`, `anthropic`, `anthropic-oauth`, `gemini`, `ollama`, `ollama-cloud`, `custom`, `azure-openai`, `bedrock`, `vertex`, required |
 | `--connection <id\|label>` | Bind to an existing provider connection by id or label (see `routerly connections list`); omits inline credentials |
 | `--endpoint <url>` | Custom API endpoint (uses provider default if omitted) |
 | `--api-key <key>` | API key (stored plaintext; file permissions protect it) |
@@ -616,7 +644,7 @@ routerly model discover [options]
 | Option | Description |
 |--------|-------------|
 | `--provider <name>` | Filter by provider (`openai`, `anthropic`, `gemini`, `ollama`, …) |
-| `--connection <id|label>` | Only the catalog of that connection's provider; `★` means already on that connection (ROUT-768) |
+| `--connection <id\|label>` | Only the catalog of that connection's provider; `★` means already on that connection (ROUT-768) |
 | `--json` | Output raw JSON |
 
 Displays a table of known models with their context window, modalities, and pricing. It does not group the same model offered by different providers and does not show the cache price: filter with `--provider` and compare the rows. Models already configured in your Routerly instance are marked with a `★`.
@@ -689,6 +717,11 @@ routerly router edit <router> [options]
 | `--no-trace-content` | Record metadata only: no prompts, no answers (default) |
 | `--quota-priority` | Priority router for the `quota-reserve` policy: keeps using a quota-based model below the reserve threshold. Routers of kind `router` only: the API rejects it on a passthrough or orchestrator router (see `routerly router routing policy enable <router> quota-reserve --config '{"reservePercent":20}'`) |
 | `--no-quota-priority` | Not a priority router: below the threshold the quota-based model goes last (default) |
+| `--optimizers` | Run the optimizer pipeline on this router (off by default). The saved optimizer configuration is kept either way |
+| `--no-optimizers` | Run no optimizer on this router; the saved optimizer configuration is kept. Both flags together are an error |
+| `--security` | Run guardrails and PII on this router (off by default). The saved configuration is kept either way |
+| `--no-security` | Run no guardrail or PII on this router. On a router that is on, it shows how many rules and PII policies stop and asks to confirm (`--yes` skips the question; without a terminal and without `--yes` it fails and writes nothing). A refused question writes nothing, not even the other options of the command. Both flags together are an error |
+| `--yes` | With `--no-security`: confirm turning security off without asking |
 | `--keep-model-in-tool-loop` | Send every round of a tool-use exchange (the client sends back a tool result and asks again) to the model chosen at the first round, without routing again |
 | `--no-keep-model-in-tool-loop` | Route every round of a tool-use exchange again; the model may change between rounds (default) |
 | `--moderation-fallback` | When a provider refuses a request for content-policy reasons, try another model of the router on a different provider (at most two) |
@@ -901,16 +934,17 @@ Remove the rewrite settings of a router.
 
 ### Compactor - `routerly router compactor`
 
-Fit the request into the context window of the model of each attempt. Off by default. See [Concepts: Compactor](../concepts/compactor.md).
+Fit the request into the context window of the model of each attempt. Off by default. A saved compactor can be switched off and on without losing its configuration (`disable`, `enable`). See [Concepts: Compactor](../concepts/compactor.md).
 
 #### `routerly router compactor show <router>`
 
-Show the router's compactor. `--json` prints `{ "compactor": <config> }`, or `{ "compactor": null }` when none is set.
+Show the router's compactor, its `State` first (`on` or `off`). `--json` prints `{ "compactor": <config> }`, with `enabled` in the config, or `{ "compactor": null }` when none is set.
 
 ```
 $ routerly router compactor show my-api
 
 Compactor — my-api
+  State:         on
   Mode:          over-threshold
   Context check: on
   Target:        70% of the context window
@@ -925,7 +959,7 @@ Without a compactor: `Compactor not configured (mode never, context check on)`.
 
 #### `routerly router compactor set <router>`
 
-Create or modify the compactor. Only the options you pass change; a router without a compactor starts from mode `never` and no policies. At least one option is required.
+Create or modify the compactor. Only the options you pass change; a router without a compactor starts from mode `never` and no policies, saved **off** (turn it on with `enable`). A stored compactor keeps its on/off state. At least one option is required.
 
 | Option | Description |
 |--------|-------------|
@@ -945,13 +979,21 @@ routerly router compactor set my-api --mode over-threshold --target 70 --keep cl
 routerly router compactor set my-api --enable truncate-oldest --enable llm-summary --summary-model openai/gpt-4o-mini
 ```
 
-Output: `✓ Compactor saved for "my-api" (mode if-needed).` Invalid values are rejected on stderr with exit code 1, for example `Error: --mode must be one of: never, if-needed, over-threshold, always.` or `Error: --enable must name a compactor policy, one of: clear-tool-results, condense, llm-summary, truncate-oldest. Got "foo".` An enabled `llm-summary` needs `--summary-model` with a known model id.
+Output: `✓ Compactor saved for "my-api" (mode if-needed).` On a router without a compactor it adds `Saved off. Turn it on with: routerly router compactor enable my-api`. Invalid values are rejected on stderr with exit code 1, for example `Error: --mode must be one of: never, if-needed, over-threshold, always.` or `Error: --enable must name a compactor policy, one of: clear-tool-results, condense, llm-summary, truncate-oldest. Got "foo".` An enabled `llm-summary` needs `--summary-model` with a known model id.
+
+#### `routerly router compactor enable <router>`
+
+Turns the saved compactor on, changing only its flag. Output: `✓ Compactor enabled for "my-api".` It fails with exit code 1 when the router has no compactor: `run "routerly router compactor set my-api" first`. If the mode is `never` or no policy is on, it succeeds and adds a note that nothing is compacted yet. Enabling an enabled compactor saves it again and succeeds. `--json` prints `{ "compactor": <config> }`.
+
+#### `routerly router compactor disable <router>`
+
+Turns the compactor off and keeps its configuration. The router then runs as if it had no compactor: no policy runs and the context check stays on. Output: `✓ Compactor disabled for "my-api".` Same exit codes and `--json` as `enable`.
 
 #### `routerly router compactor clear <router>`
 
-Removes the compactor. Output: `✓ Compactor cleared for "my-api".` With `--json`: `{ "compactor": null }`.
+Removes the compactor configuration, the saved block included. Output: `✓ Compactor cleared for "my-api".` With `--json`: `{ "compactor": null }`. Use `disable` to keep the configuration.
 
-`set` and `clear` require `router:write` and `optimizers:manage`; `show` requires `router:read`.
+`set`, `enable`, `disable` and `clear` require `router:write` and `optimizers:manage`; `show` requires `router:read`.
 
 ---
 
@@ -1382,7 +1424,7 @@ routerly router pii list my-api --json
 Output example:
 
 ```
-PII Policies - my-api
+PII policies - my-api
   #   Enabled   Target     Entities
   0   yes       both       EMAIL, PHONE, CREDIT_CARD, SSN, IBAN
   1   yes       request    EMAIL, PHONE
@@ -1672,7 +1714,7 @@ Pauses an integration (sets `enabled: false`). Metric pushes stop without deleti
 routerly user list [--json]
 ```
 
-With `--json`, prints an array of `id`, `email`, `roleId`, `routerIds`, and `language` (`null` if the user has not chosen one). Secret-bearing fields are never printed. The CLI itself stays English-only.
+The table has an `Access` column: `local` for a password account, `SSO: <system id>` for an account created by a sign-in system (see [Single sign-on](../guides/single-sign-on.md)), followed by `(suspended)` when the account is suspended. With `--json`, prints an array of `id`, `email`, `roleId`, `routerIds`, `language` (`null` if the user has not chosen one), `source` (`local` or `sso`) `ssoProviderId` (`null` for local accounts) and `suspendedAt` (suspension date, `null` if active). Secret-bearing fields are never printed. The CLI itself stays English-only.
 
 ### `routerly user add`
 
@@ -1770,11 +1812,11 @@ routerly resilience status [options]
 - **Level** - `provider` / `connection` / `model`
 - **ID** - the provider, connection, or model ID this entry tracks
 - **State** - `closed` (green, healthy) / `open` (red, tripped) / `half-open` (yellow, probing recovery)
-- **Last Fault** - most recent failure category (e.g. `rate-limit`, `timeout`, `server`), or `-`
+- **Last fault** - most recent failure category (e.g. `rate-limit`, `timeout`, `server`), or `-`
 - **Failures** - failure count contributing to the current state
-- **Opened At** - when the breaker left `closed`, or `-`
-- **Cooldown Until** - connection cooldown / rate-limit expiry, or `-`
-- **Lockout Until** - model-instance lockout expiry, or `-`
+- **Opened at** - when the breaker left `closed`, or `-`
+- **Cooldown until** - connection cooldown / rate-limit expiry, or `-`
+- **Lockout until** - model-instance lockout expiry, or `-`
 
 If no entries have been recorded yet, prints `No resilience entries recorded yet.` instead of an empty table.
 
@@ -2072,6 +2114,8 @@ routerly profiles set my-api optimizer --custom
 
 **Behaviour change:** before 0.6.1 `--none` meant "back to custom"; that is now `--custom`.
 
+**Switch warning:** a `profileId` or `--custom` on a `security` or `optimizer` profile saved to a router whose switch is off prints a warning on stderr (`security is off on "<router>": saved, but it acts only after: routerly router edit "<router>" --security`; `--optimizers` for optimizers). The change is saved and the exit code is 0. `--none` and the routing kind print no warning. `--json` stdout stays valid JSON.
+
 **Error cases:**
 - Not exactly one of `profileId`, `--none`, `--custom`: `Error: provide exactly one of a profileId, --none or --custom.`
 - `--none` on `routing`: `Error: a routing profile always applies: use --custom or a profileId.`
@@ -2130,17 +2174,17 @@ routerly optimizers list
 ┌───────────────┬────────────────────────────────┬─────────────┬───────────┬──────────────────────────────┐
 │ ID            │ Name                           │ Klass       │ Installed │ Threshold                    │
 ├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ session-dedup │ Session Dedup                  │ lossless    │ yes       │ -                            │
+│ session-dedup │ Session dedup                  │ lossless    │ yes       │ -                            │
 ├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ ccr           │ Conversation Context Reduction │ recoverable │ yes       │ 1-50 turns, default 3        │
+│ ccr           │ Conversation context reduction │ recoverable │ yes       │ 1-50 turns, default 3        │
 ├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ rtk           │ Redundant Token Killer         │ recoverable │ yes       │ -                            │
+│ rtk           │ Redundant token killer         │ recoverable │ yes       │ -                            │
 ├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ headroom      │ Context Headroom               │ lossless    │ yes       │ 0-32768 tokens, default 1024 │
+│ headroom      │ Context headroom               │ lossless    │ yes       │ 0-32768 tokens, default 1024 │
 ├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ json-table    │ JSON Table                     │ recoverable │ yes       │ 2-500 rows, default 5        │
+│ json-table    │ JSON table                     │ recoverable │ yes       │ 2-500 rows, default 5        │
 ├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ relevance     │ Relevance Filter               │ lossy       │ yes       │ 0-1 ratio, default 0.1       │
+│ relevance     │ Relevance filter               │ lossy       │ yes       │ 0-1 ratio, default 0.1       │
 ├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
 │ caveman       │ Caveman                        │ lossy       │ yes       │ -                            │
 ├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
@@ -2161,14 +2205,14 @@ routerly optimizers list --json
     "id": "session-dedup",
     "klass": "lossless",
     "installed": true,
-    "label": "Session Dedup",
+    "label": "Session dedup",
     "description": "Drops exact-duplicate repeated messages within a conversation, keeping the first and last of any run."
   },
   {
     "id": "ccr",
     "klass": "recoverable",
     "installed": true,
-    "label": "Conversation Context Reduction",
+    "label": "Conversation context reduction",
     "description": "Keeps the system prefix and the most recent turns; older turns are condensed into a single compact block.",
     "threshold": {
       "label": "Recent turns to keep",
@@ -2322,6 +2366,10 @@ one that runs on a model, creating it the same way. `--order` stable-sorts
 existing steps to the given id order; ids not listed keep their relative
 order at the end.
 
+When a change is saved on a router whose optimizers switch is off, a warning
+goes to stderr and names `routerly router edit "<router>" --optimizers`. The
+steps act only after the switch is on. Stdout (and `--json`) is unchanged.
+
 ```bash
 routerly optimizers config Test --order session-dedup,caveman,rtk,relevance,ccr
 ```
@@ -2330,15 +2378,15 @@ routerly optimizers config Test --order session-dedup,caveman,rtk,relevance,ccr
 ┌───┬───────────────┬────────────────────────────────┬─────────┬─────────────┬────────────┐
 │ # │ ID            │ Name                           │ Enabled │ Threshold   │ Checkpoint │
 ├───┼───────────────┼────────────────────────────────┼─────────┼─────────────┼────────────┤
-│ 1 │ session-dedup │ Session Dedup                  │ yes     │ -           │ -          │
+│ 1 │ session-dedup │ Session dedup                  │ yes     │ -           │ -          │
 ├───┼───────────────┼────────────────────────────────┼─────────┼─────────────┼────────────┤
 │ 2 │ caveman       │ Caveman                        │ yes     │ -           │ -          │
 ├───┼───────────────┼────────────────────────────────┼─────────┼─────────────┼────────────┤
-│ 3 │ rtk           │ Redundant Token Killer         │ yes     │ -           │ -          │
+│ 3 │ rtk           │ Redundant token killer         │ yes     │ -           │ -          │
 ├───┼───────────────┼────────────────────────────────┼─────────┼─────────────┼────────────┤
-│ 4 │ relevance     │ Relevance Filter               │ yes     │ 0.3         │ -          │
+│ 4 │ relevance     │ Relevance filter               │ yes     │ 0.3         │ -          │
 ├───┼───────────────┼────────────────────────────────┼─────────┼─────────────┼────────────┤
-│ 5 │ ccr           │ Conversation Context Reduction │ no      │ 3 (default) │ -          │
+│ 5 │ ccr           │ Conversation context reduction │ no      │ 3 (default) │ -          │
 └───┴───────────────┴────────────────────────────────┴─────────┴─────────────┴────────────┘
 ```
 
@@ -2424,15 +2472,15 @@ Saved:         14
 ┌───────────────┬────────────────────────────────┬────────┬───────┬───────┬───────────────────────────────────────────────────────────┐
 │ ID            │ Name                           │ Before │ After │ Saved │ Note                                                      │
 ├───────────────┼────────────────────────────────┼────────┼───────┼───────┼───────────────────────────────────────────────────────────┤
-│ ccr           │ Conversation Context Reduction │ 46     │ 46    │ 0     │ Conversation has 2 turns; condensing starts above 3.      │
+│ ccr           │ Conversation context reduction │ 46     │ 46    │ 0     │ Conversation has 2 turns; condensing starts above 3.      │
 ├───────────────┼────────────────────────────────┼────────┼───────┼───────┼───────────────────────────────────────────────────────────┤
-│ session-dedup │ Session Dedup                  │ 46     │ 46    │ 0     │ No message repeats three or more times in a row.          │
+│ session-dedup │ Session dedup                  │ 46     │ 46    │ 0     │ No message repeats three or more times in a row.          │
 ├───────────────┼────────────────────────────────┼────────┼───────┼───────┼───────────────────────────────────────────────────────────┤
 │ caveman       │ Caveman                        │ 46     │ 32    │ 14    │                                                           │
 ├───────────────┼────────────────────────────────┼────────┼───────┼───────┼───────────────────────────────────────────────────────────┤
-│ rtk           │ Redundant Token Killer         │ 32     │ 32    │ 0     │ No redundant whitespace or repeated block found.          │
+│ rtk           │ Redundant token killer         │ 32     │ 32    │ 0     │ No redundant whitespace or repeated block found.          │
 ├───────────────┼────────────────────────────────┼────────┼───────┼───────┼───────────────────────────────────────────────────────────┤
-│ headroom      │ Context Headroom               │ 32     │ 32    │ 0     │ No context window known for the requested model (unnamed).│
+│ headroom      │ Context headroom               │ 32     │ 32    │ 0     │ No context window known for the requested model (unnamed).│
 └───────────────┴────────────────────────────────┴────────┴───────┴───────┴───────────────────────────────────────────────────────────┘
 ```
 
@@ -2582,7 +2630,7 @@ routerly mcp-gateway secret edit <id> <secretId> [--name] [--expires <date>|--no
 routerly mcp-gateway secret revoke <id> <secretId>
 ```
 
-Guide: [MCP Gateway, step by step](../guides/mcp-gateway.md).
+Guide: [MCP gateway, step by step](../guides/mcp-gateway.md).
 
 ## `routerly experiments`
 
@@ -3015,6 +3063,8 @@ routerly clients list
 ├───────────────────┼───────────────────────┼───────────────────┼──────────┤
 │ codex             │ Codex                 │ auto-configurable │ llm, mcp │
 ├───────────────────┼───────────────────────┼───────────────────┼──────────┤
+│ chatgpt-desktop   │ ChatGPT Desktop       │ auto-configurable │ llm, mcp │
+├───────────────────┼───────────────────────┼───────────────────┼──────────┤
 │ opencode          │ OpenCode              │ auto-configurable │ llm, mcp │
 ├───────────────────┼───────────────────────┼───────────────────┼──────────┤
 │ openclaw          │ OpenClaw              │ documented        │ llm, mcp │
@@ -3030,6 +3080,8 @@ routerly clients list
 │ generic-openai    │ Any OpenAI SDK app    │ documented        │ llm      │
 ├───────────────────┼───────────────────────┼───────────────────┼──────────┤
 │ generic-anthropic │ Any Anthropic SDK app │ documented        │ llm      │
+├───────────────────┼───────────────────────┼───────────────────┼──────────┤
+│ microsoft-copilot │ Microsoft 365 Copilot │ documented        │ llm      │
 └───────────────────┴───────────────────────┴───────────────────┴──────────┘
 ```
 
@@ -3199,7 +3251,7 @@ Cline: is configured by hand
 Cline panel > settings (gear icon):
 1. API Provider: OpenAI Compatible.
 2. Base URL: http://localhost:3000/v1
-3. API Key: sk-rt-YOUR_ROUTER_TOKEN
+3. API key: sk-rt-YOUR_ROUTER_TOKEN
 4. Model ID: routerly/ada, or any model registered in your router.
 
 Docs: https://doc.routerly.ai/next/integrations/clients/cline
@@ -3207,7 +3259,8 @@ Docs: https://doc.routerly.ai/next/integrations/clients/cline
 
 Clients with a config file print the path plus the block to paste (Zed,
 `~/.config/zed/settings.json`); clients configured through environment
-variables print the variables (`generic-openai`, `generic-anthropic`).
+variables print the variables (`generic-openai`, `generic-anthropic`,
+`microsoft-copilot`).
 
 See [`routerly mcp`](#routerly-mcp) for the token commands.
 
@@ -3340,7 +3393,7 @@ token to the management API; it cannot create tokens or change credentials.
 ## `routerly mcp`
 
 Inspect and exercise the [MCP server](../concepts/mcp.md): the tools Routerly
-exposes to MCP clients (Claude Code, Claude Desktop, Codex, OpenCode,
+exposes to MCP clients (Claude Code, Claude Desktop, Codex, ChatGPT Desktop, OpenCode,
 OpenClaw, and similar) over `/mcp`, plus the personal tokens those clients
 authenticate with.
 
@@ -3438,7 +3491,7 @@ routerly mcp serve [--token <token>]
 Run the MCP server over stdio for local clients (Claude Desktop and similar).
 Resolves an MCP token, then spawns the Routerly service binary with
 `ROUTERLY_MCP_STDIO=1` and `ROUTERLY_MCP_TOKEN=<token>` set. See
-[Reference: Environment Variables](../reference/environment-variables.md#mcp-server-variables).
+[Reference: Environment variables](../reference/environment-variables.md#mcp-server-variables).
 This is the command a client's MCP config points its `command`/`args` at.
 
 | Option | Description |
@@ -3577,7 +3630,7 @@ routerly report savings --router my-api --period weekly
 ```
 
 ```
-Savings Report — WEEKLY
+Savings report — WEEKLY
 
 Compared calls: 187
 Actual cost:    $0.114500
@@ -3604,9 +3657,9 @@ What the optimizers removed
 ┌───────────────┬────────────────────────────────┬───────────────┬──────────────┬────────────┬─────────────┐
 │ ID            │ Name                           │ Calls changed │ Tokens saved │ Cost saved │ Rolled back │
 ├───────────────┼────────────────────────────────┼───────────────┼──────────────┼────────────┼─────────────┤
-│ session-dedup │ Session Dedup                  │ 91            │ 18,442       │ $0.014120  │ 0           │
+│ session-dedup │ Session dedup                  │ 91            │ 18,442       │ $0.014120  │ 0           │
 ├───────────────┼────────────────────────────────┼───────────────┼──────────────┼────────────┼─────────────┤
-│ ccr           │ Conversation Context Reduction │ 74            │ 126,905      │ $0.097180  │ 0           │
+│ ccr           │ Conversation context reduction │ 74            │ 126,905      │ $0.097180  │ 0           │
 ├───────────────┼────────────────────────────────┼───────────────┼──────────────┼────────────┼─────────────┤
 │ caveman       │ Caveman                        │ 12            │ 3,318        │ $0.002540  │ 5           │
 └───────────────┴────────────────────────────────┴───────────────┴──────────────┴────────────┴─────────────┘
@@ -3663,7 +3716,7 @@ routerly report savings --json --trend | jq '.series.points[] | {bucket, saved: 
 
 ### `routerly report trace-content`
 
-Show the captured prompt and response text of a request, phase by phase, marking what each step changed. Needs `trace:read` and capture switched on for the router (`routerly router edit <router> --trace-content`; routing profiles: `routerly profiles update <id> --trace-content`; both need `trace:capture`).
+Show the captured prompt and response text of a request, phase by phase, marking what each step changed. A step published by an orchestrator's candidate is headed with `router: <name>` (ROUT-945). Needs `trace:read` and capture switched on for the router (`routerly router edit <router> --trace-content`; routing profiles: `routerly profiles update <id> --trace-content`; both need `trace:capture`).
 
 ```
 routerly report trace-content <id> [--json]

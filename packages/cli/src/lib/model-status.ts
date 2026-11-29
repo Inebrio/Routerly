@@ -64,7 +64,8 @@ const TEST_TEXT: Record<ModelTestCode, string> = {
 export function describeTest(id: string, r: ModelTestResult): string {
   const kind = r.kind && r.kind !== 'chat' ? ` [${r.kind}]` : '';
   if (r.ok) return `${id}${kind}: ok (${r.latencyMs} ms)`;
-  const reason = r.code ? TEST_TEXT[r.code] : 'unknown error';
-  const detail = r.detail ?? r.error;
+  // A refused OAuth token names its connection (ROUT-935); the raw upstream text is then not repeated.
+  const reason = r.connection ? `the OAuth token of connection "${r.connection}" is invalid or expired` : r.code ? TEST_TEXT[r.code] : 'unknown error';
+  const detail = r.connection ? undefined : r.detail ?? r.error;
   return `${id}${kind}: ${r.code === 'not_testable' ? 'not testable' : 'failed'} — ${reason}${detail && r.code !== 'not_testable' ? ` (${detail})` : ''}`;
 }

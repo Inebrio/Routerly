@@ -93,7 +93,7 @@ Examples:
       }
 
       // ── Human-readable output path ──────────────────────────────────────
-      console.log(chalk.bold('\nRouterly Status\n'));
+      console.log(chalk.bold('\nRouterly status\n'));
 
       const homeInfo = getHomeInfo();
       if (homeInfo.overridden) console.log(`  ${chalk.cyan('Home:')}          ${homeInfo.home}  (ROUTERLY_HOME)`);

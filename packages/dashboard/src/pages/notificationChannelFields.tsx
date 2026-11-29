@@ -149,131 +149,13 @@ export function summariseChannel(ch: Record<string, unknown>, t: TFunction): str
 
 // ── Field value getters ────────────────────────────────────────────────────────
 
-function str(ch: Record<string, unknown>, key: string): string {
-  const v = ch[key];
-  return typeof v === 'string' ? v : '';
-}
-
-// ── Read-only detail field rendering ──────────────────────────────────────────
+// ── Section label ──────────────────────────────────────────────────────────────
 
 const sectionLabel: React.CSSProperties = {
   fontSize: '0.72rem', fontWeight: 600, color: 'var(--text-muted)',
   textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 8,
   display: 'flex', alignItems: 'center', gap: 5,
 };
-
-function DetailField({ label, value }: { label: string; value: string | React.ReactNode }) {
-  return (
-    <div style={{ marginBottom: 12 }}>
-      <div style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 2 }}>{label}</div>
-      <div style={{ fontSize: '0.875rem', color: 'var(--text-primary)', fontFamily: typeof value === 'string' ? 'monospace' : undefined, wordBreak: 'break-all' }}>{value}</div>
-    </div>
-  );
-}
-
-function SecretDetailField({ label, value }: { label: string; value: unknown }) {
-  const display = (value && typeof value === 'string' && value.length > 0)
-    ? 'Configured'
-    : 'Not set';
-  return (
-    <div style={{ marginBottom: 12 }}>
-      <div style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 2 }}>{label}</div>
-      <div style={{
-        fontSize: '0.875rem',
-        color: display === 'Configured' ? 'var(--text-secondary)' : 'var(--text-muted)',
-        fontStyle: display === 'Not set' ? 'italic' : undefined,
-      }}>{display}</div>
-    </div>
-  );
-}
-
-/**
- * Read-only view of provider-specific fields. Secrets shown as "Configured" / "Not set".
- * Not currently rendered by any page (kept for parity with the edit/create field sets and
- * covered by its own tests); out of scope for i18n until a page renders it.
- */
-export function ChannelDetailFields({ channel }: { channel: Record<string, unknown> }) {
-  const provider = channel['provider'] as ChannelProvider;
-  switch (provider) {
-    case 'dashboard':
-      return (
-        <p style={{ fontSize: '0.83rem', color: 'var(--text-muted)', margin: '0 0 12px' }}>
-          Routes matching events to the in-app notification inbox. No credentials required.
-        </p>
-      );
-    case 'smtp':
-      return (
-        <>
-          <DetailField label="From Address" value={str(channel, 'fromAddress')} />
-          {channel['fromName'] && <DetailField label="From Name" value={str(channel, 'fromName')} />}
-          <DetailField label="Host" value={str(channel, 'host')} />
-          <DetailField label="Port" value={String(channel['port'] ?? '')} />
-          <DetailField label="TLS/SSL" value={channel['secure'] ? 'Enabled' : 'Disabled'} />
-          {channel['username'] && <DetailField label="Username" value={str(channel, 'username')} />}
-          <SecretDetailField label="Password" value={channel['password']} />
-        </>
-      );
-    case 'ses':
-      return (
-        <>
-          <DetailField label="From Address" value={str(channel, 'fromAddress')} />
-          {channel['fromName'] && <DetailField label="From Name" value={str(channel, 'fromName')} />}
-          <DetailField label="AWS Region" value={str(channel, 'region')} />
-          {channel['accessKeyId'] && <DetailField label="Access Key ID" value={str(channel, 'accessKeyId')} />}
-          <SecretDetailField label="Secret Access Key" value={channel['secretAccessKey']} />
-        </>
-      );
-    case 'sendgrid':
-      return (
-        <>
-          <DetailField label="From Address" value={str(channel, 'fromAddress')} />
-          {channel['fromName'] && <DetailField label="From Name" value={str(channel, 'fromName')} />}
-          <SecretDetailField label="API Key" value={channel['apiKey']} />
-        </>
-      );
-    case 'azure':
-      return (
-        <>
-          <DetailField label="From Address" value={str(channel, 'fromAddress')} />
-          {channel['fromName'] && <DetailField label="From Name" value={str(channel, 'fromName')} />}
-          <SecretDetailField label="Connection String" value={channel['connectionString']} />
-        </>
-      );
-    case 'google':
-      return (
-        <>
-          <DetailField label="From Address" value={str(channel, 'fromAddress')} />
-          {channel['fromName'] && <DetailField label="From Name" value={str(channel, 'fromName')} />}
-          <DetailField label="Client ID" value={str(channel, 'clientId')} />
-          <SecretDetailField label="Client Secret" value={channel['clientSecret']} />
-          <SecretDetailField label="Refresh Token" value={channel['refreshToken']} />
-        </>
-      );
-    case 'webhook':
-      return (
-        <>
-          <DetailField label="URL" value={str(channel, 'url')} />
-          <DetailField label="Method" value={str(channel, 'method') || 'POST'} />
-          <SecretDetailField label="Signing Secret" value={channel['secret']} />
-        </>
-      );
-    case 'slack':
-      return (
-        <>
-          <SecretDetailField label="Bot Token" value={channel['botToken']} />
-          <DetailField label="Channel ID" value={str(channel, 'channelId')} />
-        </>
-      );
-    case 'teams':
-      return <SecretDetailField label="Webhook URL" value={channel['webhookUrl']} />;
-    case 'pagerduty':
-      return <SecretDetailField label="Integration Key" value={channel['integrationKey']} />;
-    case 'discord':
-      return <SecretDetailField label="Webhook URL" value={channel['webhookUrl']} />;
-    default:
-      return null;
-  }
-}
 
 // ── Edit form field rendering ─────────────────────────────────────────────────
 

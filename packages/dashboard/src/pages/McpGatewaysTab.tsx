@@ -16,7 +16,7 @@ import { Pagination } from '../components/Pagination';
 export const MCP_GATEWAY_NEW = '/dashboard/mcp/gateways/new';
 export const mcpGatewayPage = (id: string) => `/dashboard/mcp/gateways/${encodeURIComponent(id)}`;
 
-/** Tab "Gateways" of the MCP Gateway section: the named endpoints offered to MCP clients. Twin: the Profiles list. */
+/** Tab "Server" of the MCP Gateway section: the named endpoints offered to MCP clients. Twin: the Connections list of Providers. */
 export function McpGatewaysTab() {
   const { t } = useTranslation();
   const rowLink = useRowLink();

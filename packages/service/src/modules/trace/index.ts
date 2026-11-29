@@ -12,12 +12,14 @@ import { defineModule, type EventBus, type Processor, type RouterlyModule } from
 import { PROXY_PIPELINE, API_ROUTES } from '../../core/tokens.js'
 import type { ProxyContext } from '../reverse-proxy/context.js'
 import { randomUUID } from 'node:crypto'
-import type { TraceEntry } from '@routerly/shared'
+import type { RouterConfig, TraceEntry } from '@routerly/shared'
 import { publishTrace, TRACE_COMPLETED_TOPIC, type TraceCompletedEvent, type TraceOrigin } from './publish.js'
 import { makeTraceStreamHandler } from './routes.js'
 import { readConfig } from '../config/loader.js'
 import { printTrace, setTraceLogLevel } from './console.js'
 import { contentSnapshots } from './snapshots.js'
+import { applyProfiles } from '../routing/profiles/store.js'
+import { reversiblePiiActive } from '../pii/reversible.js'
 import { buildRecap } from './recap.js'
 import { closeTrace, getPersistableTrace, getTrace, getTraceStartedAt, openTrace, recordTrace, type TraceCaller, type TraceEvent } from './store.js'
 
@@ -51,6 +53,18 @@ function callerOf(ctx: ProxyContext): TraceCaller {
   }
 }
 
+/** Whether a candidate of this orchestrator masks reversibly, read the way the candidates are processed (applyProfiles). */
+async function candidateWithholdsOriginals(orchestrator: RouterConfig): Promise<boolean> {
+  const routers = await readConfig('routers')
+  const byId = new Map(routers.map((r) => [r.id, r]))
+  for (const c of orchestrator.candidates ?? []) {
+    const target = byId.get(c.routerId)
+    if (!target || (target.kind ?? 'router') !== 'router') continue
+    if (reversiblePiiActive(await applyProfiles(target))) return true
+  }
+  return false
+}
+
 function makeIngress(events: EventBus): Processor<ProxyContext> {
   return {
     id: 'trace.ingress',
@@ -77,6 +91,10 @@ function makeIngress(events: EventBus): Processor<ProxyContext> {
       // read only when something would be stored.
       const storedCapture = routerCapture || ctx.captureRoutingContent === true
       const neverStored = storedCapture && (await readConfig('settings'))?.traceContentRetentionHours === 0
+      // ROUT-943: an orchestrator's own entries must not carry the original text of a reversible candidate.
+      if (ctx.router?.kind === 'orchestrator' && (ctx.captureContent || ctx.captureRoutingContent)) {
+        ctx.withholdOriginals = await candidateWithholdsOriginals(ctx.router)
+      }
       openTrace(ctx.traceId, {
         routerId: ctx.routerId,
         ...(correlationId ? { correlationId } : {}),

@@ -95,9 +95,9 @@ describe('RouterRewriteTab', () => {
   it('saves the chosen options with the ordered reserves as the router rewrite', async () => {
     renderTab(base);
     await userEvent.click(await screen.findByRole('switch', { name: 'Rewrite the answer' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Add Fallback Model' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add fallback model' }));
     await userEvent.selectOptions(modelSelects()[0]!, 'ollama/llama3');
-    await userEvent.click(screen.getByRole('button', { name: 'Add Fallback Model' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add fallback model' }));
     await userEvent.selectOptions(screen.getByLabelText('Intensity'), 'strong');
     await openAdvanced();
     await userEvent.type(screen.getByLabelText('Timeout (ms)'), '15000');

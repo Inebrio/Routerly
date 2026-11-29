@@ -1,6 +1,6 @@
 import { routerUsesModel } from '@routerly/shared';
 import i18n from './i18n';
-import type { ApiErrorField, UpdateErrorCode } from '@routerly/shared';
+import type { ApiErrorField, CatalogErrorCause, UpdateErrorCode } from '@routerly/shared';
 import type { ModelKind, ModelUsage, ModelTestResult, QuotaWindowStatus, CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, ConnectionQuota, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendGroupUsage } from '@routerly/shared';
 export type { PermissionCheckStatus } from '@routerly/shared';
 export type { PrivacyMetadata, PrivacyRequirements, PrivacyClaim, PrivacyReason, PrivacyClaimView, RouterPrivacyDiagnostics } from '@routerly/shared';
@@ -103,7 +103,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     try { sessionStorage.setItem('lr_login_notice', (detail as { message?: string } | null)?.message ?? 'Unsafe permissions on a secrets file'); } catch { /* storage unavailable */ }
   }
 
-  if (res.status === 401 && path !== '/auth/login' && path !== '/auth/sso/exchange') {
+  if (res.status === 401 && path !== '/auth/login' && path !== '/auth/sso/exchange' && path !== '/auth/sso/login') {
     // Try refresh once, then retry the original request
     const refreshed = await trySilentRefresh();
     if (refreshed) {
@@ -181,7 +181,9 @@ async function processResponse<T>(res: Response, _path: string): Promise<T> {
     // roles that cannot read the settings (ROUT-633).
     if (res.status === 403 && code === 'mfa_required') window.dispatchEvent(new CustomEvent('lr-mfa-required'));
     const fields = Array.isArray(body.fields) ? body.fields : undefined;
-    const message = code === 'model_not_selectable' && fields ? notSelectableText(fields) : body.message ?? nested ?? code ?? `HTTP ${res.status}`;
+    const message = code === 'model_not_selectable' && fields ? notSelectableText(fields)
+      : code === 'api_key_required' || code === 'authorization_expired' || code === 'github_unreachable' ? i18n.t(`apiErrors.${code}`)
+      : body.message ?? nested ?? code ?? `HTTP ${res.status}`;
     throw httpError(message, res.status, code, fields);
   }
   return data as T;
@@ -194,25 +196,37 @@ export const login = (email: string, password: string) =>
   );
 
 // ── Single sign-on (ROUT-626) ─────────────────────────────────────────────
-export interface SsoMapping { group: string; roleId: string; routerIds: string[] }
-export interface SsoConfigView {
-  enabled: boolean; issuer: string; clientId: string; clientSecretSet: boolean; groupsClaim: string;
-  defaultRoleId?: string; mappings: SsoMapping[]; redirectUri: string;
-  /** Hours a session can be refreshed after the identity provider login (1-720, default 12). */
-  sessionMaxHours: number;
-  /** The redirect URI points at localhost but the admin is on another machine: set the public URL. */
-  publicUrlWarning?: boolean;
+export type { SsoProvider, SsoProviderView, SsoPublicProvider, SsoGroupMapping as SsoMapping, SsoTypeId } from '@routerly/shared';
+import type { SsoDeviceRequest, SsoProviderView, SsoPublicProvider, SsoGroupMapping, SsoTypeId } from '@routerly/shared';
+/** Body of create (with `id` and `type`) and update. A null value clears an optional field; `clientSecret` omitted keeps the stored one, '' removes it. */
+export interface SsoProviderBody {
+  id?: string; type?: SsoTypeId; label?: string; enabled?: boolean; params?: Record<string, string>; clientId?: string; clientSecret?: string;
+  mappings?: SsoGroupMapping[]; defaultRoleId?: string | null; groupsClaim?: string | null; scopes?: string | null; sessionMaxHours?: number | null; deviceLogin?: boolean;
 }
-export type SsoConfigInput = Omit<SsoConfigView, 'clientSecretSet' | 'redirectUri' | 'publicUrlWarning'> & { clientSecret?: string };
-export const getSsoStatus = () => request<{ enabled: boolean }>('/auth/sso/config');
+export interface SsoTestResult { ok: boolean; message: string; at: string }
+export const getSsoStatus = () => request<{ enabled: boolean; localLogin: 'enabled' | 'disabled'; providers: SsoPublicProvider[] }>('/auth/sso/config');
 export const ssoExchange = (ticket: string) =>
-  request<{ token: string; refreshToken?: string; user: { id: string; email: string; role: string; permissions: string[] } }>(
+  request<{ token: string; refreshToken?: string; user: { id: string; email: string; role: string; permissions: string[]; source?: string; ssoProviderId?: string; ssoProviderLabel?: string } }>(
     '/auth/sso/exchange', { method: 'POST', body: JSON.stringify({ ticket }) }
   );
-export const getSsoConfig = () => request<SsoConfigView>('/sso/config');
-export const saveSsoConfig = (c: SsoConfigInput) => request<SsoConfigView>('/sso/config', { method: 'PUT', body: JSON.stringify(c) });
-export const testSso = (issuer: string) =>
-  request<{ ok: true; issuer: string; authorizationEndpoint: string }>('/sso/test', { method: 'POST', body: JSON.stringify({ issuer }) });
+/** Directory (LDAP) sign-in: user name and password, no redirect. Same answer as `ssoExchange`. */
+export const ssoPasswordLogin = (provider: string, username: string, password: string) =>
+  request<Awaited<ReturnType<typeof ssoExchange>>>('/auth/sso/login', { method: 'POST', body: JSON.stringify({ provider, username, password }) });
+/** The command line sign-in behind a typed code (ROUT-827). */
+export const ssoDeviceLookup = (userCode: string) => request<SsoDeviceRequest>('/auth/sso/device/lookup', { method: 'POST', body: JSON.stringify({ userCode }) });
+export const getSsoProviders = () => request<SsoProviderView[]>('/sso/providers');
+export const getSsoProvider = (id: string) => request<SsoProviderView>(`/sso/providers/${encodeURIComponent(id)}`);
+export const createSsoProvider = (b: SsoProviderBody) => request<SsoProviderView>('/sso/providers', { method: 'POST', body: JSON.stringify(b) });
+export const updateSsoProvider = (id: string, b: SsoProviderBody) => request<SsoProviderView>(`/sso/providers/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(b) });
+export const deleteSsoProvider = (id: string) => request<void>(`/sso/providers/${encodeURIComponent(id)}`, { method: 'DELETE' });
+/** Test a saved system (the result is stored) or, with a draft, a form that is not saved yet. */
+export const testSsoProvider = (id: string) => request<SsoTestResult>(`/sso/providers/${encodeURIComponent(id)}/test`, { method: 'POST', body: '{}' });
+export const testSsoDraft = (type: SsoTypeId, params: Record<string, string>, bind?: { clientId: string; clientSecret: string }) =>
+  request<SsoTestResult>('/sso/providers/test', { method: 'POST', body: JSON.stringify({ type, params, ...bind }) });
+export const getSsoRedirectUri = () => request<{ redirectUri: string; publicUrlWarning: boolean }>('/sso/redirect-uri');
+export interface LocalLoginState { localLogin: 'enabled' | 'disabled'; canDisable: boolean; reason?: string; reasonField?: 'providers' | 'accounts' }
+export const getLocalLogin = () => request<LocalLoginState>('/auth/local-login');
+export const setLocalLogin = (localLogin: 'enabled' | 'disabled') => request<LocalLoginState>('/auth/local-login', { method: 'PUT', body: JSON.stringify({ localLogin }) });
 
 // ── 2FA ───────────────────────────────────────────────────────────────────
 export const verify2fa = (userId: string, token?: string, backupCode?: string) =>
@@ -359,8 +373,6 @@ export interface CatalogEntry {
   local?: boolean;
   embedding?: boolean;
   decision?: boolean;
-  /** Verification record of the catalog entry (ROUT-870). */
-  verified?: { at: string; how: string[] };
   isConfigured: boolean;
 }
 
@@ -374,7 +386,7 @@ export const getConnectionCatalog = (connectionId: string) =>
   request<ConnectionCatalogEntry[]>(`/connections/${encodeURIComponent(connectionId)}/catalog`);
 /** Imports catalog models (upstream ids) into a connection. Partial: what cannot be imported comes back in `skipped`. */
 export const importCatalogModels = (connectionId: string, models: string[], enabled = true) =>
-  request<{ added: string[]; skipped: { upstreamModelId: string; reason: 'not_in_catalog' | 'not_verified' | 'already_present' | 'id_taken' }[] }>(
+  request<{ added: string[]; skipped: { upstreamModelId: string; reason: 'not_in_catalog' | 'already_present' | 'id_taken' }[] }>(
     `/connections/${encodeURIComponent(connectionId)}/models/import`, { method: 'POST', body: JSON.stringify({ models, enabled }) });
 
 export type ProviderCatalog = Record<string, {
@@ -388,14 +400,13 @@ export type ProviderCatalog = Record<string, {
     contextWindow?: number;
     notes?: string;
     deprecated?: boolean;
-    verified?: { at: string; how: string[] };
     capabilities?: { embedding?: boolean; decision?: boolean };
   }>;
 }>;
 
 export const getProviders = () => request<ProviderCatalog>('/providers');
 export const refreshCatalog = () => request<RepoStatus[]>('/catalog/refresh', { method: 'POST' });
-export const probeRepo = (url: string) => request<{ ok: boolean; error?: string }>(`/catalog/probe?url=${encodeURIComponent(url)}`);
+export const probeRepo = (url: string) => request<{ ok: boolean; error?: string; errorCauses?: CatalogErrorCause[] }>(`/catalog/probe?url=${encodeURIComponent(url)}`);
 
 export interface RepoStatus {
   url: string;
@@ -404,10 +415,10 @@ export interface RepoStatus {
   updatedAt: string | null;
   lastChecked: string | null;
   error: string | null;
-  /** Non-deprecated models of the repository, how many are verified and when the latest was (set by the service). */
+  /** Why the last read failed: translated by code in the dashboard, `error` is the English text for logs. */
+  errorCauses?: CatalogErrorCause[];
+  /** Proposable models of the last read; absent when disabled or never read. */
   totalModels?: number;
-  verifiedModels?: number;
-  verifiedAt?: string | null;
 }
 export const getCatalogStatus = () => request<RepoStatus[]>('/catalog/status');
 export const createModel = (data: {
@@ -595,6 +606,12 @@ export const updateRouter = (id: string, data: {
   guardrails?: GuardrailConfig | null;
   pii?: PiiConfig | null;
   optimizers?: OptimizerConfig | null;
+  /** The optimizers switch (ROUT-923): only `true` runs the pipeline. Needs optimizers:manage. */
+  optimizersEnabled?: boolean;
+  /** Security switch (ROUT-924): only `true` runs guardrails and PII. */
+  securityEnabled?: boolean;
+  /** Required with `securityEnabled: false` when security is on: the service refuses the switch-off otherwise (422). */
+  confirmDisableSecurity?: boolean;
   compactor?: CompactorConfig | null;
   rewrite?: RewriteConfig | null;
   notifications?: { channels: string[] } | null;
@@ -623,8 +640,10 @@ export interface User {
   id: string; email: string; roleId: string; routerIds: string[];
   permissions?: string[];
   totpEnabled?: boolean;
-  /** `oidc` = created and kept in sync by single sign-on (role, routers and email follow the identity provider). */
-  source?: 'local' | 'oidc';
+  /** `sso` = created and kept in sync by a sign-in system (role, routers and email follow the identity provider); `oidc` is the pre-migration value. */
+  source?: 'local' | 'sso' | 'oidc';
+  /** SSO accounts: the sign-in system they belong to (kept when the system is deleted). */
+  ssoProviderId?: string;
   /** SSO login refused (no mapped group): every session answers 401 until the next successful SSO login. */
   suspendedAt?: string;
 }
@@ -696,6 +715,8 @@ export interface TraceEntry {
   at?: number;
   /** Prompts and answers. Present only for routers that opted in. */
   content?: Record<string, unknown>;
+  /** Set on entries an orchestrator's candidate router published (ROUT-943). Absent = the router that was called. */
+  router?: { id: string; name: string };
 }
 
 export interface UsageRecord {
@@ -1321,6 +1342,12 @@ export const updateConnection = (id: string, data: Partial<{
 }>) => request<Connection & { sync?: CatalogSyncSummary }>(`/connections/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(data) });
 export const syncConnection = (id: string) =>
   request<CatalogSyncSummary>(`/connections/${encodeURIComponent(id)}/sync`, { method: 'POST' });
+export const startGithubCopilotDeviceFlow = () =>
+  request<{ deviceCode: string; userCode: string; verificationUri: string; expiresIn: number; interval: number }>(
+    '/connections/github-copilot/device-code', { method: 'POST' });
+export const pollGithubCopilotDeviceFlow = (deviceCode: string) =>
+  request<{ status: 'pending' | 'slow_down' | 'expired' | 'denied' | 'no_access' } | { status: 'authorized'; authorizationId: string }>(
+    '/connections/github-copilot/device-poll', { method: 'POST', body: JSON.stringify({ deviceCode }) });
 export const deleteConnection = (id: string) => request<void>(`/connections/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
 // ── Personal MCP tools and access tokens of the signed-in user ───────────────
@@ -1512,7 +1539,7 @@ export interface OptimizerPreviewResult {
   estimatedTokensAfter: number;
   perStep: OptimizerPreviewStep[];
   /** Which pipeline ran: the router's assigned profile or its custom steps. */
-  pipeline?: { kind: 'profile' | 'custom' | 'none'; profileId?: string; label: string };
+  pipeline?: { kind: 'profile' | 'custom' | 'none' | 'disabled'; profileId?: string; label: string };
   /** The prompt the whole pipeline would forward. */
   messages: Message[];
 }
@@ -1528,9 +1555,11 @@ export const previewOptimizers = (body: {
 
 /** Guardrails and PII policies a request on the router would run, as the service resolves them. */
 export interface SecurityPreviewResult {
-  pipeline: { kind: 'profile' | 'custom' | 'none'; profileId?: string; label: string };
+  pipeline: { kind: 'disabled' | 'profile' | 'custom' | 'none'; profileId?: string; label: string };
   guardrails: GuardrailConfig;
   pii: PiiConfig;
+  /** What acts on a request: enabled rules (injection detection counts as one) and enabled PII policies. */
+  active: { rules: number; piiPolicies: number };
 }
 
 /** Omit `security` for what the router runs now; pass a not yet saved choice to preview it. */

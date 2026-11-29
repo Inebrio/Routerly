@@ -19,7 +19,7 @@ function renderPage() {
 describe('HelpPage — static content', () => {
   it('renders page header', () => {
     renderPage();
-    expect(screen.queryByText('Help & Support')).not.toBeNull();
+    expect(screen.queryByText('Help & support')).not.toBeNull();
   });
 
   it('renders Documentation card with link', () => {

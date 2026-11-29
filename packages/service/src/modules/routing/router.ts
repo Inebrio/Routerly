@@ -1,4 +1,4 @@
-import { DEFAULT_RANKING_ALGORITHM, callConfigInactiveReason, isDecisionModel, isEmbeddingModel, PASSTHROUGH_MODEL_ID, type ChatCompletionRequest, type FallbackStrategyType, type ModelConfig, type RouterConfig, type RouterToken, type ResilienceStore, type RankingAlgorithmId, type RoutingCandidate, type RoutingProfile, type PrivacyRequirements, type PrivacyReason } from '@routerly/shared';
+import { DEFAULT_RANKING_ALGORITHM, activeCompactor, callConfigInactiveReason, isDecisionModel, isEmbeddingModel, PASSTHROUGH_MODEL_ID, type ChatCompletionRequest, type FallbackStrategyType, type ModelConfig, type RouterConfig, type RouterToken, type ResilienceStore, type RankingAlgorithmId, type RoutingCandidate, type RoutingProfile, type PrivacyRequirements, type PrivacyReason } from '@routerly/shared';
 import { listEffectiveModels } from '../provider/list-effective.js';
 import { isAllowed, getViolatedLimits } from '../budget/budget.js';
 import type { LimitSnapshot } from '../budget/budget.js';
@@ -366,8 +366,8 @@ export async function scoreCandidates(
   emit?.(profileEntry);
 
   // The context policy keeps an over-window model alive only if the router compactor can act at all.
-  const compactorActive = router.compactor !== undefined && router.compactor !== null
-    && router.compactor.mode !== 'never' && router.compactor.policies.some(p => p.enabled);
+  const compactor = activeCompactor(router.compactor);
+  const compactorActive = compactor !== undefined && compactor.mode !== 'never' && compactor.policies.some(p => p.enabled);
 
   // The decision policy's own entries (calls, outcome, abstention reason) also go in the returned trace, so
   // route preview and simulation show them, not only the live stream of a real request.

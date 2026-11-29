@@ -20,6 +20,7 @@ import { SearchableSelect } from '../../components/SearchableSelect';
 import { SortableList } from '../../components/SortableList';
 import { AdvancedSettings } from '../../components/AdvancedSettings';
 import { Toggle } from '../../components/Toggle';
+import { FeatureSwitch } from '../../components/FeatureSwitch';
 
 const MODES: CompactorMode[] = ['never', 'if-needed', 'over-threshold', 'always'];
 
@@ -51,7 +52,7 @@ export function RouterCompactorTab() {
   const loading = canReadModels && modelsState === 'loading';
 
   const stored = router?.compactor ?? null;
-  const [enabled, setEnabled] = useState(stored !== null);
+  const [enabled, setEnabled] = useState(stored?.enabled === true);
   const [contextCheck, setContextCheck] = useState(true);
   const [mode, setMode] = useState<CompactorMode>('if-needed');
   const [target, setTarget] = useState('80');
@@ -70,7 +71,7 @@ export function RouterCompactorTab() {
     /* v8 ignore next */
     if (!router) return;
     const c = router.compactor;
-    setEnabled(!!c);
+    setEnabled(c?.enabled === true);
     setContextCheck(c?.contextCheck ?? true);
     setMode(c?.mode ?? 'if-needed');
     setTarget(String(c?.targetPercent ?? 80));
@@ -118,15 +119,17 @@ export function RouterCompactorTab() {
     setErr('');
     if (enabled && !targetValid) { setErr(t('routers.compactor.errors.targetRange')); return; }
     if (enabled && summaryMissing) { setErr(t('routers.compactor.errors.summaryModelRequired')); return; }
+    // Off keeps the saved block: only its flag changes (ROUT-926). Unsaved edits to the body are dropped, like FeatureSwitch does.
     const compactor: CompactorConfig | null = enabled
       ? {
+          enabled: true,
           contextCheck,
           mode,
           targetPercent: targetNum,
           ...(summaryModelId ? { summaryModelId } : {}),
           policies,
         }
-      : null;
+      : stored && { ...stored, enabled: false };
     setSaving(true);
     try {
       const updated = await updateRouter(router.id, { name: router.name, models: router.models, compactor });
@@ -153,12 +156,16 @@ export function RouterCompactorTab() {
     <form onSubmit={e => { e.preventDefault(); void save(); }} style={{ maxWidth: 800 }}>
       {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
 
-      <div className="form-group" data-testid="compactor-master">
-        <label className="form-label">{t('routers.compactor.title')}</label>
-        <p className="call-config-note">{t('routers.compactor.description')}</p>
-        <Toggle checked={enabled} disabled={disabled} label={t('routers.compactor.enable')} onChange={setEnabled} />
-        {!enabled && <div className="call-config-off">{t('routers.compactor.offHint')}</div>}
-      </div>
+      <FeatureSwitch
+        testId="compactor-master"
+        heading={<label className="form-label">{t('routers.compactor.title')}</label>}
+        description={<p className="call-config-note">{t('routers.compactor.description')}</p>}
+        label={t('routers.compactor.enable')}
+        checked={enabled}
+        disabled={disabled}
+        onChange={setEnabled}
+        offNote={t('routers.compactor.offHint')}
+      />
 
       {enabled && (
         <>

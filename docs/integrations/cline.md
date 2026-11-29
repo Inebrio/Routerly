@@ -27,15 +27,15 @@ Install the [Cline extension](https://marketplace.visualstudio.com/items?itemNam
 2. Set **API Provider** to `OpenAI Compatible`.
 3. Fill in:
    - **Base URL** → `http://localhost:3000/v1`
-   - **API Key** → `sk-rt-YOUR_ROUTER_TOKEN`
+   - **API key** → `sk-rt-YOUR_ROUTER_TOKEN`
    - **Model** → any model registered in your Routerly router (e.g. `gpt-5-mini`)
-4. Set **Context Window** to at least `32000` — agentic tasks require a large context.
+4. Set **Context window** to at least `32000` — agentic tasks require a large context.
 
 To use Anthropic via Routerly:
 
 1. Set **API Provider** to `Anthropic`.
 2. Set **Base URL** to `http://localhost:3000` (no `/v1`).
-3. Set **API Key** to `sk-rt-YOUR_ROUTER_TOKEN`.
+3. Set **API key** to `sk-rt-YOUR_ROUTER_TOKEN`.
 4. Pick a model (e.g. `claude-haiku-4-5`).
 
 :::note
@@ -48,7 +48,7 @@ Agentic tasks consume many tokens per step. Set a [budget limit](../concepts/bud
 
 Cline can also load Routerly as an MCP server, which lets its agent list
 models, preview routing, and read usage. Put this in `~/.cline/mcp.json`, or
-paste it into **MCP Servers → Configure MCP Servers** in the Cline panel:
+paste it into **MCP servers → Configure MCP servers** in the Cline panel:
 
 ```json
 {

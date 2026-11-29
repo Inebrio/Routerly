@@ -578,6 +578,8 @@ export function UsagePage() {
           </div>
         ) : !stats ? null : (
           <>
+            {/* MCP calls are not model calls: no summary, chart or ranking can describe them, so none is shown (ROUT-588). */}
+            {callTypeFilter === 'mcp' ? <p className="field-hint" style={{ margin: '0 0 16px' }}>{t('usage.page.mcpNote')}</p> : <>
             {/* Summary */}
             <div className="stats-grid" style={{ marginBottom: 24 }}>
               {/* Same reading as the Overview: what routing saved belongs to the
@@ -720,6 +722,8 @@ export function UsagePage() {
                 </div>
               );
             })()}
+
+            </>}
 
             {/* Calls: one list, newest first, requests still being served on top; the detail opens in the page */}
             <h3 style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em', margin: '0 0 12px' }}>

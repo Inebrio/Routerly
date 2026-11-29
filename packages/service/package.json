@@ -13,8 +13,7 @@
     "test": "vitest run",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "pretypecheck": "node ../../scripts/link-worktree-modules.mjs",
-    "typecheck": "tsc --noEmit",
-    "verify:catalog": "node dist/scripts/catalog-verify.js"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.39.0",
@@ -27,6 +26,7 @@
     "bcrypt": "^6.0.0",
     "fastify": "^5.8.4",
     "fastify-plugin": "^5.1.0",
+    "ldapts": "^8.2.0",
     "nodemailer": "^9.0.1",
     "openai": "^4.89.0",
     "pino-pretty": "^13.1.3",

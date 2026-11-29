@@ -41,7 +41,7 @@
       "updateAvailable": "Routerly v{{latest}} er tilgængelig. Du kører v{{current}}.",
       "updateLink": "Opdater i Indstillinger",
       "mfaRequired": "Tofaktorgodkendelse er påkrævet for denne instans.",
-      "mfaLink": "Opsæt 2FA i din Profil",
+      "mfaLink": "Opsæt 2FA i din profil",
       "mfaSuffix": "for at sikre din konto.",
       "telemetryTitle": "Routerly sender aldrig data automatisk.",
       "telemetryBody": "Vil du hjælpe ved at sende anonyme installationsmålinger? Kun hændelsestype, version, platform og et tilfældigt ID — ingen personoplysninger, ingen IP.",
@@ -188,7 +188,7 @@
         "loadFailed": "Den valgfrie afhængighed er installeret, men dens native bibliotek kan ikke indlæses på serviceværten (for eksempel en glibc-only binær på et Alpine-image). Dette trin er ikke tilgængeligt på denne vært."
       },
       "checkpointAria": "LLMLingua-2 tjekpunkt",
-      "checkpointsNote": "Checkpoints på serviceværten. De er delte: enhver Router, der vælger en, bruger den samme download.",
+      "checkpointsNote": "Checkpoints på serviceværten. De er delte: enhver router, der vælger en, bruger den samme download.",
       "defaultBadge": "standard",
       "download": "Hent",
       "downloadingLabel": "Downloader {{label}}",
@@ -255,13 +255,13 @@
         "semantic-intent": "Klassificerer forespørgslen efter semantisk hensigt ved brug af embeddings og begrænser derefter kandidatpuljen til de modeller, der er tilknyttet den hensigt. Sikre match filtrerer puljen hårdt; tvetydige match sammenlægger de to bedste puljer; ukendte forespørgsler lader alle kandidater passere igennem.",
         "model-preference": "Når klienten anmoder om en specifik model (ikke routerly/ada), tildeles den model en konfigurerbar bonusscore. Når ingen præference udtrykkes, afstår politikken. Placeringen i listen styrer, hvor meget præferencen vægter mod andre politikker.",
         "quota-first": "Foretrækker modeller, hvis forbindelse stadig har gratis kvote. Når den er brugt op, får modellen basisscoren eller forsøges kun som sidste udvej.",
-        "decision": "En beslutningsmodel vurderer forespørgslen. I tilstanden Modeller scorer den hver kandidat; i tilstanden Intents genkender den kategorien og udelukker de kandidater, der ligger uden for den. Hvis den er usikker eller ikke svarer, handler politikken ikke.",
+        "decision": "En beslutningsmodel vurderer forespørgslen. I tilstanden modeller scorer den hver kandidat; i tilstanden intents genkender den kategorien og udelukker de kandidater, der ligger uden for den. Hvis den er usikker eller ikke svarer, handler politikken ikke.",
         "quota-reserve": "Reserverer den sidste del af en udbyders kvote til prioritets-routerne. Under reserven prøver de øvrige routere pay-per-use-modellerne først og den kvotebaserede model bagefter; modellen udelukkes aldrig, og ingen forespørgsel blokeres."
       },
       "selectModel": "Vælg model",
       "context": {
         "allowCompaction": "Tillad komprimering",
-        "allowCompactionHint": "I stedet for at ekskludere en model, hvis kontekstvindue er for lille, lad Compactor formindske forespørgslen, så den passer. Gælder kun når routerens Compactor er aktiv.",
+        "allowCompactionHint": "I stedet for at ekskludere en model, hvis kontekstvindue er for lille, lad compactor formindske forespørgslen, så den passer. Gælder kun når routerens compactor er aktiv.",
         "feasibilityRatio": "Mulighedsforhold",
         "compactScore": "Komprimeringsscore",
         "ratioInvalid": "Mulighedsforhold skal være større end 1.",
@@ -342,7 +342,7 @@
       "intentsHint": "Hver intent grupperer eksempler på ytringer, der repræsenterer en kategori af forespørgsler. Jo tættere en brugers besked er på en intents eksempler, desto højere score.",
       "maxCompletionTokensHint": "Begrænser routingmodellens output-tokens. Lad stå tomt for at bruge udbyderens standard.",
       "maxPromptCharsHint": "Sætter en grænse for routingpromptens størrelse. Brugerens forespørgsel bevares først (dens slutning, uden system-påmindelsesblokke); systemprompten får resten. Lad stå tomt for ingen grænse.",
-      "memoryHint": "Hvis den er aktiveret, inkluderes de sidste N beskeder fra samtalehistorikken i routingprompten for at give AI Router ekstra kontekst.",
+      "memoryHint": "Hvis den er aktiveret, inkluderes de sidste N beskeder fra samtalehistorikken i routingprompten for at give AI router ekstra kontekst.",
       "moreExamples": "Vis {{n}} flere",
       "noExamples": "Ingen eksempler endnu. Tilføj repræsentative sætninger nedenfor.",
       "noPolicies": "Ingen routingpolitikker konfigureret.",
@@ -353,8 +353,8 @@
         "modePick": "Vælg, hvordan modellen vurderer forespørgslen.",
         "modelsHint": "Den scorer hver kandidat i routeren. Dens scorer vægtes sammen med de øvrige politikker.",
         "intentsModeHint": "Den genkender forespørgslens kategori og beholder kun kandidaterne i den kategori.",
-        "intentsHint": "Hvert intent grupperer eksempelfraser fra én kategori. Angiv kandidatmodellerne for hvert intent under routerens fane Routing.",
-        "guidanceHint": "Vejledningen pr. model på fanen Modeller gælder også for denne politik.",
+        "intentsHint": "Hvert intent grupperer eksempelfraser fra én kategori. Angiv kandidatmodellerne for hvert intent under routerens fane routing.",
+        "guidanceHint": "Vejledningen pr. model på fanen modeller gælder også for denne politik.",
         "minConfidenceHint": "Under denne sikkerhed handler politikken ikke."
       }
     },
@@ -441,28 +441,28 @@
       "azureApiVersionPlaceholder": "2024-02-01",
       "awsRegion": "AWS-region",
       "awsRegionPlaceholder": "us-east-1",
-      "awsAccessKeyId": "AWS Access Key ID",
+      "awsAccessKeyId": "AWS access key ID",
       "awsAccessKeyIdPlaceholder": "AKIAIOSFODNN7EXAMPLE",
-      "awsSecretAccessKey": "AWS Secret Access Key",
+      "awsSecretAccessKey": "AWS secret access key",
       "awsSecretAccessKeyPlaceholderExisting": "Lad stå tomt for at bevare eksisterende",
       "awsSecretAccessKeyPlaceholderNew": "wJalrXUtnFEMI/K7MDENG/…",
-      "awsSessionTokenLabel": "Session Token",
+      "awsSessionTokenLabel": "Session token",
       "awsSessionTokenOptionalHint": "(valgfrit, til midlertidige legitimationsoplysninger)",
       "awsSessionTokenPlaceholder": "AQoDYXdz…",
-      "gcpProjectId": "GCP Project ID",
+      "gcpProjectId": "GCP project ID",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "Placering",
       "gcpLocationDefaultHint": "(standard: us-central1)",
       "gcpLocationPlaceholder": "us-central1",
-      "gcpServiceAccountKeyLabel": "Service Account Key",
+      "gcpServiceAccountKeyLabel": "Service account key",
       "gcpServiceAccountKeyJsonHint": "(JSON)",
       "endpointUrl": "Endpoint-URL",
       "optional": "(valgfrit)",
       "webProvider": {
         "unofficialWarningTitle": "Uofficiel udbyder — bruges på eget ansvar.",
         "unofficialWarningBody": "Denne integration er afhængig af et udokumenteret internt API, der kan ændre sig eller ophøre uden varsel. Det kan være i strid med udbyderens brugsbetingelser og kan medføre suspendering af kontoen.",
-        "accessTokenLabel": "Access Token",
-        "sessionTokenLabel": "Session Token",
+        "accessTokenLabel": "Access token",
+        "sessionTokenLabel": "Session token",
         "accessTokenPlaceholder": "eyJ…",
         "sessionTokenPlaceholder": "Indsæt værdien af sessionKey-cookien (sk-ant-sid…)",
         "openaiInstructions": "Mens du er logget ind på ChatGPT, åbn <code>https://chatgpt.com/api/auth/session</code> i en ny fane. Kopier værdien af feltet <code>accessToken</code> (starter med <code>eyJ</code>). Tokenet er gyldigt i ca. 10 dage; indsæt et nyt, når testen begynder at fejle med 401. For pålidelig adgang, udfyld også feltet <strong>cf_clearance</strong> nedenfor.",
@@ -475,19 +475,25 @@
         "authFilePathPlaceholder": "~/.codex/auth.json (standard)",
         "anthropicTitle": "Brug dit Claude Pro/Max-abonnement.",
         "anthropicRunCommandStep": "Kør denne kommando og kopier det token, den udskriver:",
-        "anthropicPasteTokenStep": "Indsæt tokenet i feltet <em>Abonnements-OAuth-token</em> nedenfor.",
+        "anthropicPasteTokenStep": "Indsæt tokenet i feltet <em>abonnements-OAuth-token</em> nedenfor.",
         "termsNote": "Gendan det, når det udløber. Brug af abonnement via en gateway kan være i strid med udbyderens betingelser.",
         "openaiTitle": "Brug dit ChatGPT Plus/Pro-abonnement via Codex-appen.",
         "openaiLoginStep": "Log ind i Codex-desktopappen med din ChatGPT Plus/Pro-konto.",
         "openaiAutoRefreshStep": "Routerly læser dit adgangstoken fra <code>~/.codex/auth.json</code> og opdaterer det automatisk. Ingen manuel kopiering nødvendig.",
-        "openaiAuthFilePathStep": "Lad feltet <em>Sti til auth-fil</em> stå tomt for at bruge standarden, eller angiv en brugerdefineret sti, hvis din Codex-app gemmer auth andetsteds.",
-        "openaiTermsNote": "Brug af abonnement via en gateway kan være i strid med udbyderens betingelser."
+        "openaiAuthFilePathStep": "Lad feltet <em>sti til auth-fil</em> stå tomt for at bruge standarden, eller angiv en brugerdefineret sti, hvis din Codex-app gemmer auth andetsteds.",
+        "openaiTermsNote": "Brug af abonnement via en gateway kan være i strid med udbyderens betingelser.",
+        "tokenWhitespace": "Tokenen indeholder mellemrum eller linjeskift. Indsæt hele tokenet igen uden dem."
       },
       "copyCode": {
         "copiedTooltip": "Kopieret!",
         "copyTooltip": "Kopiér til udklipsholder",
         "copiedLabel": "Kopieret",
         "copyLabel": "Kopiér"
+      },
+      "apiKeyTokenLabel": "API-nøgle / token",
+      "ollamaCloud": {
+        "keyPlaceholder": "API-nøgle til Ollama Cloud",
+        "keyInstructions": "Opret en nøgle på <site>ollama.com/settings/keys</site>. Standardendepunkt: https://ollama.com/v1"
       }
     },
     "copyBlock": {
@@ -505,7 +511,8 @@
         "openclaw": "Kør dette én gang. OpenClaw bruger som standard sse-transport, som Routerly ikke understøtter, så transporten angives eksplicit.",
         "cursor": "Sæt dette ind i <code>~/.cursor/mcp.json</code>, eller i <code>.cursor/mcp.json</code> for at begrænse det til ét projekt.",
         "cline": "Sæt dette ind i <code>~/.cline/mcp.json</code>, eller indsæt det i Configure MCP Servers i Cline-panelet.",
-        "zed": "Sæt dette ind i din Zed <code>settings.json</code>, sammen med andre context-servere."
+        "zed": "Sæt dette ind i din Zed <code>settings.json</code>, sammen med andre context-servere.",
+        "chatgptDesktop": "Åbn <code>~/.codex/config.toml</code> (eller <code>$CODEX_HOME/config.toml</code>, hvis variablen er sat), indsæt denne blok i slutningen af filen, og genstart ChatGPT Desktop. Appen læser filen i Codex-tilstand; chattilstanden er ikke dækket."
       }
     },
     "unsavedChanges": {
@@ -521,17 +528,6 @@
         "optimizers": "Optimeringer",
         "routerOverhead": "Router-overhead",
         "compactor": "Compactor"
-      },
-      "policyType": {
-        "llm": "AI-routing",
-        "rateLimit": "Ratebegrænsning",
-        "budgetRemaining": "Resterende budget",
-        "windowPacing": "Vinduesstyring",
-        "semanticIntent": "Semantisk hensigt",
-        "modelPreference": "Modelpræference",
-        "quotaFirst": "Kvote først",
-        "quotaReserve": "Kvotareserve",
-        "decision": "Beslutningsmodel"
       },
       "systemPrompt": "systemprompt",
       "responseText": "svartekst",
@@ -675,7 +671,6 @@
         "window": "Vindue",
         "noData": "Ingen kvotadata",
         "reserve": "Reserve",
-        "title": "Kvotareserve",
         "source": "Kilde",
         "extraCost": "Ekstraomkostning pr. 1M tokens",
         "kept": "Bevart",
@@ -705,6 +700,12 @@
           "no_intent": "Anmodningen passer til ingen hensigt.",
           "no_candidate": "Ingen model af den genkendte hensigt er aktiv på denne router."
         }
+      },
+      "panel": {
+        "routerRequest": "Routerforespørgsel",
+        "routerResponse": "Routersvar",
+        "modelRequest": "Modelforespørgsel",
+        "modelResponse": "Modelsvar"
       }
     },
     "rankingAlgorithm": {
@@ -720,7 +721,7 @@
         "decision-model": {
           "label": "Beslutningsmodel",
           "description": "En beslutningsmodel modtager anmodningen og resultaterne fra alle politikker og rangerer hver kandidat. Hvis den ikke kan svare eller er for usikker, anvender standardalgoritmen i stedet rangeringen.",
-          "orchestratorDescription": "En beslutningsmodel modtager anmodningen og signalerne fra hver kandidat-router (sundhed, rate, retfærdighed, ydeevne, budget) og rangerer dem. Hvis den ikke kan svare eller er for usikker, anvender standardalgoritmen i stedet rangeringen."
+          "orchestratorDescription": "En beslutningsmodel modtager anmodningen og signalerne fra hver kandidat-router („$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“, „$t(common.routingPolicies.labels.budget-remaining)“) og rangerer dem. Hvis den ikke kan svare eller er for usikker, anvender standardalgoritmen i stedet rangeringen."
         }
       },
       "fromProfileHint": "Vises fra den tildelte routingprofil. Skift det på profilsiden.",
@@ -771,8 +772,8 @@
         "missing": "Denne model findes ikke længere. Vælg en anden.",
         "wrong_kind": "Denne type model passer ikke til funktionen. Vælg en anden."
       },
-      "openModels": "Åbn Modeller",
-      "openConnections": "Åbn Forbindelser",
+      "openModels": "Åbn modeller",
+      "openConnections": "Åbn forbindelser",
       "none": "Ingen model kan vælges: aktivér en under Modeller.",
       "loadError": "Modellerne kunne ikke indlæses. Genindlæs siden."
     },
@@ -1120,7 +1121,7 @@
         "logLevel": "Logniveau",
         "logLevelHint": "Styrer detaljeringsgraden af servicens logs.",
         "publicUrl": "Offentlig URL",
-        "publicUrlHint": "Base-URL, hvorpå servicen kan tilgås fra eksterne klienter (f.eks. <code>http://192.168.1.10:3000</code>). Bruges i afsnittet <strong>Sådan tilsluttes</strong> for hver router. Nyttigt, når dashboardet køres på en anden maskine eller port end servicen.",
+        "publicUrlHint": "Base-URL, hvorpå servicen kan tilgås fra eksterne klienter (f.eks. <code>http://192.168.1.10:3000</code>). Bruges i afsnittet <strong>sådan tilsluttes</strong> for hver router. Nyttigt, når dashboardet køres på en anden maskine eller port end servicen.",
         "usageRetention": "Opbevaring af forbrugsdata",
         "noLimit": "Ingen grænse",
         "maxAgeDays": "Maks. alder (dage)",
@@ -1216,9 +1217,9 @@
         "systemShutdown": "System – Nedlukning",
         "systemUpdateAvailable": "System – Opdatering tilgængelig",
         "systemPermissionsUnsafe": "System – Usikre filrettigheder",
-        "quotaThresholdReached": "Budget – Modellkvote nær grænsen",
-        "quotaExhausted": "Budget – Modellkvote opbrugt",
-        "quotaReset": "Budget – Modellkvote nulstillet"
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset"
       },
       "removeChannelTooltip": "Fjern kanal",
       "removeChannelConfirm": "Fjern kanal?",
@@ -1290,12 +1291,12 @@
           "username": "Brugernavn",
           "password": "Adgangskode",
           "awsRegion": "AWS-region",
-          "accessKeyId": "Access Key ID",
-          "secretAccessKey": "Secret Access Key",
+          "accessKeyId": "Access key ID",
+          "secretAccessKey": "Secret access key",
           "apiKey": "API-nøgle",
           "connectionString": "Forbindelsesstreng",
           "clientId": "Client ID",
-          "clientSecret": "Client Secret",
+          "clientSecret": "Client secret",
           "refreshToken": "Opfriskningstoken",
           "url": "URL",
           "method": "Metode",
@@ -1501,7 +1502,7 @@
           "site": "Site"
         },
         "grafana": {
-          "remoteWriteUrl": "Remote Write-URL",
+          "remoteWriteUrl": "Remote write-URL",
           "description": "Findes i <strong>Grafana Cloud → Connections → Prometheus → Details</strong> som \"Remote Write Endpoint\".",
           "username": "Brugernavn/Stack-ID",
           "usernameHint": "Numerisk ID vist i Prometheus-forbindelsesdetaljerne.",
@@ -1623,8 +1624,14 @@
       "add": "Tilføj",
       "removeConfirm": "Fjern repository \"{{url}}\"?",
       "channelDefault": "Repositoriets standard",
-      "verifiedOf": "{{verified}} af {{total}} modeller verificeret. Senest verificeret: {{date}}.",
-      "verifiedNone": "0 af {{total}} modeller verificeret: ingen model foreslås."
+      "causes": {
+        "http_error": "{{file}}: HTTP-status {{status}}",
+        "timeout": "{{file}}: intet svar i tide",
+        "unreachable": "{{file}}: værten kan ikke nås",
+        "invalid_content": "{{file}}: ikke et gyldigt katalog",
+        "checksum_mismatch": "{{file}}: checksum stemmer ikke",
+        "no_file": "index.json: ingen fil for version {{version}}"
+      }
     },
     "about": {
       "headings": {
@@ -1682,7 +1689,8 @@
       "errors": {
         "loadFailed": "Kunne ikke indlæse indstillinger",
         "saveFailed": "Kunne ikke gemme indstillinger"
-      }
+      },
+      "filePermissionsHeading": "Filtilladelser"
     },
     "title": "Indstillinger",
     "subtitle": "Konfiguration for Routerly",
@@ -1695,46 +1703,8 @@
       "users": "Brugere",
       "roles": "Roller",
       "audit": "Revisionslog",
-      "about": "Om"
-    },
-    "sso": {
-      "title": "Enkeltlogin (OIDC)",
-      "intro": "Lad folk logge ind via jeres identitetsudbyder. Konti oprettes ved første login; rolle og routere kommer fra de grupper, udbyderen sender. Lokale konti fungerer fortsat.",
-      "enabled": "Aktivér enkeltlogin",
-      "enabledHint": "Tilføjer en knap “Log ind med enkeltlogin” på login-siden.",
-      "issuer": "Udsteder-URL",
-      "clientId": "Klient-ID",
-      "clientSecret": "Klienthemmelighed",
-      "secretKept": "Gemt — lad feltet stå tomt for at beholde den",
-      "secretNone": "Ingen (offentlig klient, PKCE)",
-      "removeSecret": "Fjern den gemte hemmelighed",
-      "redirectUri": "Omdirigerings-URI",
-      "redirectUriHint": "Registrér denne adresse hos identitetsudbyderen som en tilladt omdirigering.",
-      "groupsClaim": "Gruppe-claim",
-      "groupsClaimHint": "Claim i ID-tokenet, der angiver brugerens grupper.",
-      "defaultRole": "Rolle, når ingen gruppe matcher",
-      "defaultRoleNone": "Ingen — afvis login",
-      "defaultRoleHint": "Når en rolle er angivet, får brugere uden en tilknyttet gruppe den på alle routere.",
-      "mappings": "Gruppetilknytning",
-      "mappingsHint": "Den første matchende regel giver rollen; alle matchende regler tilsammen giver routerne. En regel uden router giver alle routere. Rolle og routere opdateres ved hvert login.",
-      "noMappings": "Ingen regler endnu: ingen kan logge ind, medmindre en standardrolle er angivet.",
-      "group": "Identitetsudbyderens gruppe",
-      "role": "Rolle",
-      "allRouters": "Alle routere",
-      "addRule": "Tilføj regel",
-      "removeRule": "Fjern reglen for {{group}}",
-      "save": "Gem",
-      "test": "Test forbindelsen",
-      "saved": "Indstillingerne for enkeltlogin er gemt.",
-      "testOk": "{{issuer}} svarer og udgiver et gyldigt discovery-dokument.",
-      "errors": {
-        "loadFailed": "Indstillingerne for enkeltlogin kunne ikke indlæses",
-        "saveFailed": "Indstillingerne for enkeltlogin kunne ikke gemmes",
-        "testFailed": "Identitetsudbyderen kunne ikke nås"
-      },
-      "sessionMaxHours": "Sessionslængde (timer)",
-      "sessionMaxHoursHint": "Efter så mange timer fra login hos identitetsudbyderen skal folk logge ind der igen. Gruppeændringer og fjernelser hos udbyderen træder i kraft på det tidspunkt (den allerede åbne session kan vare op til en time længere). Fra 1 til 720.",
-      "publicUrlWarning": "Omdirigerings-URI’en bruger localhost, men du er ikke på denne maskine. Angiv først den offentlige URL under Indstillinger › Generelt (CLI: routerly service configure --public-url), og registrér derefter den viste omdirigerings-URI hos identitetsudbyderen."
+      "about": "Om",
+      "access": "Adgang"
     }
   },
   "routers": {
@@ -1897,7 +1867,7 @@
       },
       "connect": {
         "heading": "Sådan tilsluttes",
-        "intro": "Peg en OpenAI- eller Anthropic-SDK mod Routerly, og brug et <tokenLink>router-token</tokenLink> som API-nøgle. Erstat <code>{{token}}</code> nedenfor med dit eget. Model <code>{{model}}</code> lader Routerly vælge; ethvert model-id fra <modelsLink>Modeller</modelsLink> fungerer også.",
+        "intro": "Peg en OpenAI- eller Anthropic-SDK mod Routerly, og brug et <tokenLink>router-token</tokenLink> som API-nøgle. Erstat <code>{{token}}</code> nedenfor med dit eget. Model <code>{{model}}</code> lader Routerly vælge; ethvert model-id fra <modelsLink>modeller</modelsLink> fungerer også.",
         "openaiSdk": "OpenAI SDK",
         "openaiBaseUrlHint": "Base-URL <code>{{baseUrl}}</code>, den samme, som ethvert \"OpenAI-kompatibelt\" udbyderfelt tager.",
         "anthropicSdk": "Anthropic SDK",
@@ -1907,7 +1877,7 @@
         "passthrough": {
           "heading": "Hvordan man forbinder",
           "intro": "Passthrough videresender hver anmodning uændret — brug <strong>dine egne</strong> upstream-udbydernøgle som API-nøgle, aldrig en Routerly-token. Routerly gemmer eller udsteder ikke en legitimation for denne router; hvad klienten sender, går direkte til udbyderen.",
-          "noLimits": "Budgetter og grænser gælder ikke for denne router: omkostninger til Passthrough-trafik er ukendte, så det kontrolleres aldrig eller tælles mod nogen forbrugsgrænse.",
+          "noLimits": "Budgetter og grænser gælder ikke for denne router: omkostninger til passthrough-trafik er ukendte, så det kontrolleres aldrig eller tælles mod nogen forbrugsgrænse.",
           "openaiTitle": "OpenAI SDK",
           "openaiBase": "Basis-URL <code>{{url}}</code> — ingen <code>/v1</code> suffiks, SDK tilføjer stadig sin egen sti præcis som den ville mod det rigtige OpenAI API.",
           "anthropicTitle": "Anthropic SDK",
@@ -1939,7 +1909,7 @@
         "createRouter": "Opret router",
         "createOrchestrator": "Opret orkestrering",
         "createPassthrough": "Opret passthrough",
-        "quotaPriorityHint": "En prioritets-router bliver ved med at bruge en kvotebaseret model, også under reserven i politikken Kvotareserve; under reserven prøver de øvrige routere pay-per-use-modellerne først. Det har kun betydning, når routeren bruger den politik.",
+        "quotaPriorityHint": "En prioritets-router bliver ved med at bruge en kvotebaseret model, også under reserven i politikken „$t(common.routingPolicies.labels.quota-reserve)“; under reserven prøver de øvrige routere pay-per-use-modellerne først. Det har kun betydning, når routeren bruger den politik.",
         "quotaPriority": "Kvotaprioritet",
         "quotaPriorityToggle": "Prioritets-router til kvoten"
       }
@@ -1949,7 +1919,7 @@
       "candidateRouters": "Kandidatroutere",
       "candidateRoutersHint": "De routere, denne orkestrator videresender forespørgsler til. Vægt påvirker, hvor ofte hver kandidat vælges; kun navn, id, vægt og valgfrie grænser pr. kandidat vises her.",
       "routingPolicies": "Routing-politikker",
-      "routingPoliciesHint": "En Orchestrator scorer hver kandidat Router som helhed, så kun helse-, hastighedsgræns- og fairness-politikker gælder her. De andre politiktyper vælger blandt en routers egne modeller, som en Orchestrator ikke har.",
+      "routingPoliciesHint": "En orchestrator vurderer hver kandidat-router som helhed, så kun disse politikker gælder her: „$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“ og „$t(common.routingPolicies.labels.budget-remaining)“. De andre politiktyper vælger blandt en routers egne modeller, som en orchestrator ikke har.",
       "router": "Router",
       "selectRouter": "Vælg router",
       "weight": "Vægt",
@@ -1981,7 +1951,7 @@
         "customMode": "Brugerdefineret",
         "routingProfile": "Routingprofil",
         "builtinSuffix": "(indbygget)",
-        "profileHint": "Politikker kommer fra profilen og følger dens ændringer. Rediger dem på siden Profiler, eller skift til Brugerdefineret for at starte fra en kopi af dem.",
+        "profileHint": "Politikker kommer fra profilen og følger dens ændringer. Rediger dem på siden Profiler, eller skift til brugerdefineret for at starte fra en kopi af dem.",
         "saved": "Gemt!",
         "saveRoutingConfiguration": "Gem routingkonfiguration"
       },
@@ -2043,11 +2013,11 @@
       "profileSelect": {
         "ariaLabel": "Optimeringsprofil",
         "builtinLabel": "{{label}} (indbygget)",
-        "hint": "Trin kommer fra profilen og følger dens ændringer. Rediger dem på siden Profiler, eller skift til Brugerdefineret for at starte fra en kopi af dem.",
+        "hint": "Trin kommer fra profilen og følger dens ændringer. Rediger dem på siden Profiler, eller skift til brugerdefineret for at starte fra en kopi af dem.",
         "disabledSuffix": "(deaktiveret)",
         "thresholdSuffix": ", tærskel {{threshold}}",
         "none": "Ingen profil",
-        "noneHint": "Ingen optimeringer kører på denne router. De trin, der er gemt under Brugerdefineret, gemmes men bruges ikke."
+        "noneHint": "Ingen optimeringer kører på denne router. De trin, der er gemt under brugerdefineret, gemmes men bruges ikke."
       },
       "customHint": "Træk for at omarrangere, slå til/fra for at aktivere. Nogle optimeringer bruger en tærskel til at styre, hvor aggressivt de beskærer.",
       "saveButton": "Gem optimeringer",
@@ -2092,7 +2062,9 @@
         "saveFailed": "Fejl ved lagring af optimeringer",
         "previewFailed": "Fejl ved kørsel af forhåndsvisning",
         "noProfileAvailable": "Ingen optimeringsprofil tilgængelig. Opret en fra siden Profiler."
-      }
+      },
+      "enable": "Aktivér optimeringer",
+      "offHint": "Fra: ingen optimering kører, og forespørgsler sendes uændret. Gemt profil og trin bevares; slå til for at bruge dem igen."
     },
     "token": {
       "newButton": "Nyt token",
@@ -2247,12 +2219,12 @@
       "profileSelect": {
         "ariaLabel": "Sikkerhedsprofil",
         "builtinLabel": "{{label}} (indbygget)",
-        "hint": "Barrierer og PII-politikker kommer fra profilen og følger dens ændringer. Rediger dem på siden Profiler, eller skift til Brugerdefineret for at starte fra en kopi af dem.",
+        "hint": "Barrierer og PII-politikker kommer fra profilen og følger dens ændringer. Rediger dem på siden Profiler, eller skift til brugerdefineret for at starte fra en kopi af dem.",
         "blockingSuffix": ", blokerer",
         "disabledSuffix": ", deaktiveret",
         "piiRedaction": "PII-skjulning ({{target}})",
         "none": "Ingen profil",
-        "noneHint": "Ingen sikkerhedskrav og ingen PII-politik gælder for denne router. Reglerne gemt under Brugerdefineret bibeholdes men bruges ikke."
+        "noneHint": "Ingen sikkerhedskrav og ingen PII-politik gælder for denne router. Reglerne gemt under brugerdefineret bibeholdes men bruges ikke."
       },
       "effective": {
         "title": "Gælder på denne router",
@@ -2266,6 +2238,15 @@
         "assignFailed": "Kunne ikke tildele sikkerhedsprofil",
         "saveFailed": "Fejl ved lagring af sikkerhedsindstillinger",
         "noProfileAvailable": "Ingen sikkerhedsprofil tilgængelig. Opret en fra siden Profiler."
+      },
+      "enable": "Aktivér sikkerhed",
+      "offHint": "Fra: ingen guardrail- eller PII-kontrol kører, anmodninger sendes som de er. Gemte regler, PII-politikker og profil bevares; slå sikkerheden til for at køre dem igen.",
+      "confirmOff": {
+        "message": "Hvis du slår sikkerheden fra, stopper guardrail- og PII-kontrollerne på denne router. Anmodninger sendes uden dem.",
+        "counts": "Regler: {{rules}} · PII-politikker: {{pii}}",
+        "profile": "Profil: {{profile}}",
+        "fallback": "Kunne ikke tælle, hvad der ville stoppe. Anmodninger sendes uden guardrail- og PII-kontroller.",
+        "confirm": "Slå sikkerhed fra"
       }
     },
     "profileDraft": {
@@ -2283,7 +2264,7 @@
       "title": "Compactor",
       "description": "Tilpasser forespørgslen til kontekstvinduet for den valgte model for hvert forsøg. Kører efter routing, adskilt fra optimeringer.",
       "noPermission": "Du har ikke tilladelse til at se komprimereren.",
-      "offHint": "Forespørgsler sendes, som de er. Aktiver den for at komprimere forespørgsler, der ikke passer i kontekstvinduet for den valgte model.",
+      "offHint": "Forespørgsler sendes, som de er. Aktiver den for at komprimere forespørgsler, der ikke passer i kontekstvinduet for den valgte model. Den gemte konfiguration bevares.",
       "enable": "Aktivér komprimerer",
       "contextCheck": {
         "label": "Kontekstkontrol",
@@ -2321,7 +2302,7 @@
         "loadFailed": "Indlæsning af modeller mislykkedes",
         "saveFailed": "Fejl ved lagring af komprimering",
         "targetRange": "Målet skal være et helt tal fra 10 til 100.",
-        "summaryModelRequired": "Vælg en sammendragsmodel: LLM sammendrags-politikken er aktiveret."
+        "summaryModelRequired": "Vælg en opsummeringsmodel: politikken „$t(routers.compactor.policy.llm-summary.label)“ er slået til."
       },
       "modeHints": {
         "never": "Politikkerne kører aldrig.",
@@ -2363,7 +2344,7 @@
       "model": "Omskrivningsmodel",
       "noModel": "Vælg en model",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Privatliv: svarsteksten (allerede renset af PII-reglerne) sendes til omskrivningsmodellen. Med en ekstern model forlader den din infrastruktur. Kontroller udbyderens vilkår og dine gennemsigtighedsforpligtelser (EU AI Act), før du offentliggør omskrevet tekst.",
+      "privacy": "Privatliv: svarsteksten (allerede renset af PII-reglerne) sendes til omskrivningsmodellen. Med en ekstern model forlader den din infrastruktur. Kontroller udbyderens vilkår og dine gennemsigtighedsforpligtelser (EU AI act), før du offentliggør omskrevet tekst.",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",
@@ -2560,8 +2541,21 @@
           "origin_measured": "Målt af Routerly"
         },
         "freeWindow": "Vindue for gratis kvote",
-        "freeWindowHint": "Vindue på denne forbindelse med den gratis kvote, læst af quota-first-politikken. Tomt = ingen gratis kvote.",
+        "freeWindowHint": "Vindue på denne forbindelse med den gratis kvote, læst af politikken „$t(common.routingPolicies.labels.quota-first)“. Tomt = ingen gratis kvote.",
         "freeWindowNone": "Ingen"
+      },
+      "copilot": {
+        "termsNote": "Uofficiel integration: Copilot-API'et er ikke offentligt dokumenteret. Kontrollér, at dit abonnement og din organisations politik tillader brug gennem en gateway. En Copilot-licens er til én person.",
+        "authorize": "Godkend med GitHub",
+        "reauthorize": "Godkend igen med GitHub",
+        "openStep": "Åbn",
+        "waiting": "Venter på, at du godkender på GitHub…",
+        "authorized": "Godkendt. Gem forbindelsen for at gemme tokenet.",
+        "expired": "Koden er udløbet. Start godkendelsen igen.",
+        "denied": "Godkendelsen blev afvist på GitHub.",
+        "authorizeFirst": "Godkend med GitHub, før du gemmer.",
+        "noAccess": "Denne konto har ikke adgang til GitHub Copilot.",
+        "unreachable": "GitHub kunne ikke nås. Prøv igen."
       }
     },
     "tree": {
@@ -2620,7 +2614,10 @@
         "resetFilters": "Nulstil filtre"
       },
       "empty": {
-        "noMatches": "Ingen modeller matcher dine filtre."
+        "noMatches": "Ingen modeller matcher dine filtre.",
+        "noneTitle": "Ingen modeller at foreslå",
+        "noneDesc": "Kataloget har ingen model at foreslå her. Tilføj modellen manuelt.",
+        "noneProviderDesc": "Kataloget har ingen modeller til denne udbyder: tilføj modellen manuelt med udbyderens id"
       },
       "columns": {
         "model": "Model",
@@ -2643,7 +2640,7 @@
       "import": {
         "importTitle": "Importer til {{label}}",
         "importSubtitle": "Vælg de {{provider}}-modeller, der skal føjes til denne forbindelse. Du bliver her efter importen.",
-        "backToConnections": "Tilbage til Forbindelser",
+        "backToConnections": "Tilbage til forbindelser",
         "selected": "{{count}} selected",
         "importSelected": "Importer valgte",
         "clearSelection": "Clear",
@@ -2727,7 +2724,7 @@
         "custom": "Brugerdefineret",
         "connection": "Forbindelse",
         "selectPlaceholder": "— vælg en forbindelse —",
-        "noneAvailable": "Ingen forudkonfigurerede forbindelser for denne udbyder. Skift til Brugerdefineret, eller opret en på siden Forbindelser.",
+        "noneAvailable": "Ingen forudkonfigurerede forbindelser for denne udbyder. Skift til brugerdefineret, eller opret en på siden Forbindelser.",
         "editHint": "Redigering af denne forbindelse senere opdaterer hver model, der er bundet til den."
       },
       "capabilities": {
@@ -2842,7 +2839,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max-abonnement)",
-        "openaiOauth": "OpenAI (ChatGPT Plus/Pro-abonnement)"
+        "openaiOauth": "OpenAI (ChatGPT Plus/Pro-abonnement)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "Gem ændringer",
       "createClone": "Opret klon",
@@ -3022,7 +3020,7 @@
         "ok": "Fungerer ({{ms}} ms)",
         "code": {
           "model_not_offered": "Tilbydes ikke af leverandøren",
-          "not_chat_model": "Ikke en Chat-model: fungerer kun via en anden API",
+          "not_chat_model": "Ikke en chat-model: fungerer kun via en anden API",
           "requires_audio": "Kræver lydinput eller -output",
           "unsupported_parameter": "En anmodningsparameter accepteres ikke af denne model",
           "auth_failed": "Leverandøren afviste nøglen",
@@ -3030,15 +3028,16 @@
           "unreachable": "Kan ikke nå leverandøren",
           "not_testable": "Ikke testbar ({{kind}})",
           "upstream_error": "Leverandøren returnerede en fejl"
-        }
+        },
+        "oauthRejected": "OAuth-tokenet for forbindelsen {{connection}} er ugyldigt eller udløbet"
       },
       "bulk": {
         "test": "Test",
         "testDone": "Test færdig: {{ok}} fungerer, {{failed}} mislykkedes, {{skipped}} ikke testbar.",
         "verify": "Tjek konformitet",
-        "verifyConfirm": "Konformitetskontrollen sender flere forespørgsler til hver af de {{count}} Chat-modeller og bruger tokens. Fortsæt?",
+        "verifyConfirm": "Konformitetskontrollen sender flere forespørgsler til hver af de {{count}} chat-modeller og bruger tokens. Fortsæt?",
         "verifyDone": "Konformitetskontrol færdig: {{ok}} bestod, {{failed}} fejlede.",
-        "verifyNone": "Konformitetskontrollen kører kun på Chat-modeller: ingen er valgt.",
+        "verifyNone": "Konformitetskontrollen kører kun på chat-modeller: ingen er valgt.",
         "removeConfirm": "Fjern de {{count}} valgte modeller? Routere, der bruger dem, mister dem.",
         "testMarked": "Deaktiveret af testen: {{count}}.",
         "testEndpoint": "Alle modeller i {{connection}} svarer 404: tjek forbindelsens endpoint."
@@ -3128,7 +3127,7 @@
         "optional": "(valgfrit)",
         "descriptionPlaceholder": "Hvad denne test skal afklare",
         "minSamples": "Minimum opkald pr. variant",
-        "minSamplesHint": "Under dette markerer fanen Målinger sammenligningen som endnu ikke afgørende.",
+        "minSamplesHint": "Under dette markerer fanen målinger sammenligningen som endnu ikke afgørende.",
         "rotation": "Rotation",
         "stickyOn": "Sticky på"
       },
@@ -3280,8 +3279,39 @@
         "sso_no_group": "Dine grupper hos identitetsudbyderen er ikke knyttet til nogen rolle. Bed din administrator om at give dig adgang.",
         "sso_disabled": "Enkeltlogin er ikke aktiveret.",
         "sso_reauth_required": "Din enkeltlogin-session er udløbet. Log ind igen via din identitetsudbyder.",
-        "account_suspended": "Denne konto er suspenderet: dens grupper hos identitetsudbyderen matcher ikke længere nogen rolle. Kontakt din administrator."
-      }
+        "account_suspended": "Denne konto er suspenderet: dens grupper hos identitetsudbyderen matcher ikke længere nogen rolle. Kontakt din administrator.",
+        "sso_failed": "Single sign-on mislykkedes.",
+        "sso_domain_not_allowed": "Denne konto er ikke tilladt: kun Google Workspace-konti fra de tilladte domæner kan logge ind.",
+        "sso_groups_overage": "Du tilhører for mange grupper til, at identitetsudbyderen kan liste dem. Bed en administrator om at reducere dem.",
+        "local_login_disabled": "Adgangskode-login er slået fra: log ind med single sign-on.",
+        "sso_device_expired": "Koden er ukendt, udløbet eller allerede brugt. Start igen fra kommandolinjen.",
+        "sso_device_login_off": "Login fra kommandolinjen uden browser er slået fra for dette loginsystem.",
+        "sso_device_provider_mismatch": "Kommandolinjen bad om et andet loginsystem.",
+        "rate_limited": "For mange forsøg. Vent et minut, og prøv igen.",
+        "sso_device_unconfirmed": "Skriv koden på denne side, i denne browser, før du logger ind.",
+        "sso_invalid_credentials": "Forkert brugernavn eller adgangskode."
+      },
+      "signInWith": "Log ind med {{name}}",
+      "onlySso": "Adgangskode-login er slået fra: log ind med single sign-on.",
+      "device": {
+        "title": "Godkend kommandolinjen",
+        "intro": "Skriv koden, der vises i din terminal.",
+        "codeLabel": "Kode fra terminalen",
+        "continue": "Fortsæt",
+        "checking": "Kontrollerer…",
+        "otherCode": "Brug en anden kode",
+        "warning": "Fortsæt kun, hvis du selv startede dette login fra din terminal, og oplysningerne passer.",
+        "system": "Loginsystem",
+        "requested": "Anmodet",
+        "ip": "IP-adresse",
+        "host": "Computer (oplyst af klienten)",
+        "version": "Version af kommandolinjen (oplyst af klienten)",
+        "approvedTitle": "Kommandolinjen er godkendt",
+        "approvedText": "Gå tilbage til terminalen.",
+        "back": "Tilbage til dashboardet"
+      },
+      "username": "Brugernavn",
+      "otherOptions": "Andre loginmuligheder"
     }
   },
   "setup": {
@@ -3410,7 +3440,7 @@
         "totalCalls": "Opkald i alt",
         "completionCalls": "Completion-opkald",
         "routerCalls": "Router-opkald",
-        "routerCallsHint": "Rutningspolitik-beslutningskald (llm, semantic-intent), ikke rutede anmodninger",
+        "routerCallsHint": "Routing-policy decision calls („$t(common.routingPolicies.labels.llm)“, „$t(common.routingPolicies.labels.semantic-intent)“), not routed requests",
         "guardrailCalls": "Barriere-opkald",
         "blockedCalls": "Blokerede opkald",
         "errors": "Fejl"
@@ -3442,7 +3472,8 @@
         "next": "Næste",
         "pageOf": "Side {{page}} af {{totalPages}}",
         "totalRecords": "({{count}} poster i alt)"
-      }
+      },
+      "mcpNote": "MCP-kald har hverken tokens eller omkostning: totaler og diagrammer dækker kun modelkald."
     },
     "record": {
       "back": "Tilbage",
@@ -3520,9 +3551,9 @@
       "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "Succes",
+      "error": "Fejl",
+      "blocked": "Blokeret",
       "timeout": "Timeout",
       "budget_exceeded": "Budget overskredet"
     },
@@ -3682,7 +3713,7 @@
       "expectedBehaviour": "Forventet adfærd",
       "expectedBehaviourHint": "Hvad du forventede at se",
       "version": "Routerly-version",
-      "versionHint": "Kør `routerly --version` eller se Indstillinger → Om"
+      "versionHint": "Kør `routerly --version` eller se indstillinger → Om"
     },
     "email": {
       "title": "Kontakt support",
@@ -3758,7 +3789,10 @@
     "actions": {
       "edit": "Rediger",
       "delete": "Fjern"
-    }
+    },
+    "ssoProviderDeleted": "Logonsystem slettet",
+    "ssoProviderOff": "(fra)",
+    "noEmail": "ingen e-mail fra logonsystemet"
   },
   "userEdit": {
     "title": "Rediger bruger",
@@ -3774,7 +3808,7 @@
       "loadFailed": "Kunne ikke indlæse bruger",
       "saveFailed": "Kunne ikke gemme"
     },
-    "ssoManaged": "Denne konto administreres via enkeltlogin. E-mail, rolle og routere følger identitetsudbyderens grupper ved hvert login; ændr gruppetilknytningen under Indstillinger › Sikkerhed.",
+    "ssoManaged": "Denne konto administreres af {{name}}. E-mail, rolle og routere følger identitetsudbyderens grupper ved hver login; ændr gruppetilknytningen i $t(app.nav.settings) › $t(settings.tabs.access).",
     "suspended": "Denne konto er suspenderet: det seneste enkeltlogin blev afvist, fordi dens grupper ikke matcher nogen rolle. Den viste rolle og de viste routere er de senest kendte. Den fungerer igen efter næste vellykkede enkeltlogin."
   },
   "roles": {
@@ -3841,14 +3875,14 @@
       "subtitle": "Genbrugelige routing-, optimerings- og sikkerhedskonfigurationer",
       "noPermission": "Du har ikke tilladelse til at se profiler.",
       "newProfile": {
-        "routing": "Opret en ny Routing-profil",
-        "optimizer": "Opret en ny Optimeringsprofil",
-        "security": "Opret en ny Sikkerhedsprofil"
+        "routing": "Opret en ny routing-profil",
+        "optimizer": "Opret en ny optimeringsprofil",
+        "security": "Opret en ny sikkerhedsprofil"
       },
       "empty": {
-        "routing": "Der er endnu ingen Routing-profiler.",
-        "optimizer": "Der er endnu ingen Optimeringsprofiler.",
-        "security": "Der er endnu ingen Sikkerhedsprofiler."
+        "routing": "Der er endnu ingen routing-profiler.",
+        "optimizer": "Der er endnu ingen optimeringsprofiler.",
+        "security": "Der er endnu ingen sikkerhedsprofiler."
       },
       "builtin": "Indbygget",
       "custom": "Brugerdefineret",
@@ -3897,13 +3931,13 @@
     "form": {
       "backToProfiles": "Tilbage til profiler",
       "newProfileTitle": {
-        "routing": "Opret en ny Routing-profil",
-        "optimizer": "Opret en ny Optimeringsprofil",
-        "security": "Opret en ny Sikkerhedsprofil"
+        "routing": "Opret en ny routing-profil",
+        "optimizer": "Opret en ny optimeringsprofil",
+        "security": "Opret en ny sikkerhedsprofil"
       },
       "editProfileTitle": "Rediger {{label}}",
       "builtinHint": "Indbyggede profiler kan ikke redigeres. Klon en for at tilpasse den.",
-      "assignHint": "Denne profil kan tildeles et vilkårligt antal Router-instanser.",
+      "assignHint": "Denne profil kan tildeles et vilkårligt antal router-instanser.",
       "noPermission": "Du har ikke tilladelse til at se profiler.",
       "label": "Label",
       "optimizers": "Optimeringer",
@@ -3945,7 +3979,7 @@
           },
           "retry-after-cooldown": {
             "label": "Prøv igen efter cooldown",
-            "description": "Vent 2 sekunder og prøv den samme model igen, højst to gange per anmodning, og gå derefter til den næste model. Modeller, som sundhedspolitikken har sat i cooldown, forsøges ikke igen."
+            "description": "Vent 2 sekunder og prøv den samme model igen, højst to gange per anmodning, og gå derefter til den næste model. Modeller, som politikken „$t(common.routingPolicies.labels.health)“ har sat i cooldown, forsøges ikke igen."
           },
           "abort": {
             "label": "Abort",
@@ -3962,7 +3996,7 @@
     }
   },
   "connectClient": {
-    "backToConnect": "Tilbage til Tilslut",
+    "backToConnect": "Tilbage til tilslut",
     "title": "Tilslut",
     "docs": "Dokumentation",
     "noClientPrefix": "Ingen klient ved navn",
@@ -3999,7 +4033,12 @@
       "title": "Kontroller, at det virkede",
       "restart": "Genstart {{client}}, send en prompt, og se derefter efter opkaldet i",
       "usageLink": "Forbrug",
-      "cliReports": "Fra den samme maskine rapporterer CLI'en, hvad den finder:"
+      "cliReports": "Fra den samme maskine rapporterer CLI'en, hvad den finder:",
+      "restartAgent": "Genstart agenten, send den en besked fra Microsoft 365 Copilot, og se derefter efter opkaldet i"
+    },
+    "chatgptDesktop": {
+      "scope": "Kun appens Codex-tilstand går gennem Routerly. Den almindelige chat er ikke dækket: dens prompts når aldrig Routerly.",
+      "restart": "Genstart {{client}}, start en session i Codex-tilstand (ikke chatten), send en prompt, og find derefter kaldet i"
     }
   },
   "connect": {
@@ -4037,9 +4076,9 @@
     },
     "examples": {
       "title": "Kodeeksempler",
-      "description": "Kode klar til indsættelse til dit sprog. Endpoint og model er udfyldt; udskift token med en fra din Router.",
+      "description": "Kode klar til indsættelse til dit sprog. Endpoint og model er udfyldt; udskift token med en fra din router.",
       "router": "Router",
-      "noRouter": "Ingen Router valgt",
+      "noRouter": "Ingen router valgt",
       "language": "Sprog",
       "variant": "Kaldtype",
       "variants": {
@@ -4048,7 +4087,7 @@
         "tools": "Værktøjer"
       },
       "tokenLink": "Opret eller se tokens for {{name}}",
-      "routersLink": "Vælg en Router for at oprette dens token"
+      "routersLink": "Vælg en router for at oprette dens token"
     }
   },
   "callConfig": {
@@ -4059,10 +4098,10 @@
     "fromProfile": "Fra profil",
     "mediumFromTokens": "Mellem fra (indgående tokener)",
     "highFromTokens": "Høj fra (indgående tokener)",
-    "thresholdsHint": "Under Mellem: lav. Fra Høj: høj. Med output-token vinder det højeste niveau. Tom = standard (2000 og 16000).",
+    "thresholdsHint": "Under mellem: lav. Fra høj: høj. Med output-token vinder det højeste niveau. Tom = standard (2000 og 16000).",
     "hardCapWarning": "Fast grænse: længere svar afkortes.",
     "invalidMax": "Maks output-token skal være et heltal mellem {{min}} og {{max}}.",
-    "invalidThresholds": "Mellem-tærsklen skal være lavere end Høj-tærsklen.",
+    "invalidThresholds": "Mellem-tærsklen skal være lavere end høj-tærsklen.",
     "tier": {
       "low": "Lav",
       "medium": "Mellem",
@@ -4111,7 +4150,7 @@
       },
       "valuesCombined": "Kombineret fra politikkerne",
       "warning": {
-        "low_tier_high_effort": "Niveauet Lav med Indsats Høj: anvendt, ikke blokeret. Tjek forslagene i avanceret tilstand eller niveau-kolonnerne."
+        "low_tier_high_effort": "Niveauet lav med indsats høj: anvendt, ikke blokeret. Tjek forslagene i avanceret tilstand eller niveau-kolonnerne."
       },
       "attemptStatus": {
         "ok": "besvaret",
@@ -4127,7 +4166,7 @@
     "editProfile": "Rediger profil",
     "error": {
       "invalid_max_output_tokens": "Maks output-token skal være et heltal mellem {{min}} og {{max}}.",
-      "invalid_thresholds": "Mellem-tærsklen skal være lavere end Høj-tærsklen.",
+      "invalid_thresholds": "Mellem-tærsklen skal være lavere end høj-tærsklen.",
       "duplicate_policy": "Hver politik kan kun optræde én gang.",
       "policy_model_required": "Vælg en model for hver aktiveret modelbaseret politik.",
       "invalid_policy_timeout": "Ventetiden skal være mellem 500 og 60000 ms.",
@@ -4155,7 +4194,7 @@
       "no_policy_enabled": "Ingen politik er aktiv: anmodningen ændres ikke."
     },
     "evidence": "For at se, at det virker, åbn kald i Forbrug: kaldets detaljer viser niveauet, kilden (Router eller profil) og de indstillinger, der blev anvendt eller sprunget over, og sporingselementet \"router:call-config\" viser, hvordan niveauet blev besluttet.",
-    "evidenceLink": "Åbn kald for denne Router i Forbrug",
+    "evidenceLink": "Åbn kald for denne router i Forbrug",
     "policies": {
       "title": "Politikker, der bestemmer kompleksiteten",
       "intro": "Den første vejer tungest. Aktive politikker kører parallelt.",
@@ -4173,7 +4212,7 @@
       "mode": "Avanceret tilstand: modellen foreslår værdierne",
       "modeHint": {
         "tier": "Fra: modellen vælger kun niveauet, og de anvendte indstillinger er dem, der slås til nedenfor.",
-        "values": "Til: modellen foreslår også Indsats, Maks output-token og Detaljeringsgrad, inden for det interval af værdier du har udfyldt i niveau-kolonnerne. Forslagene kombineres med de andre politikker efter position, ligesom niveauet."
+        "values": "Til: modellen foreslår også indsats, maks output-token og detaljeringsgrad, inden for det interval af værdier du har udfyldt i niveau-kolonnerne. Forslagene kombineres med de andre politikker efter position, ligesom niveauet."
       },
       "modeRange": "Maks output-token mellem {{min}} og {{max}}.",
       "models": "Modeller (primær og reserver)",
@@ -4252,7 +4291,7 @@
       "inherited": "Arvet fra forbindelsen: {{value}}",
       "inheritedNone": "Ikke angivet på forbindelsen (ukendt)",
       "ownHint": "At angive en værdi her tilsidesætter forbindelsen for denne model.",
-      "usedBy": "Disse påstande kontrolleres mod privatlivskravene for hver router, der bruger denne model (router, fanen Routing). Uden en erklæret påstand udelukkes modellen, når en router kræver det.",
+      "usedBy": "Disse påstande kontrolleres mod privatlivskravene for hver router, der bruger denne model (router, fanen routing). Uden en erklæret påstand udelukkes modellen, når en router kræver det.",
       "inheritedOverride": "Tilsidesætter forbindelsen ({{value}})"
     },
     "errors": {
@@ -4305,9 +4344,9 @@
         "candidate": "Kandidat",
         "routing-llm": "Routing-LLM",
         "guardrail": "Sikkerhedslinje",
-        "semantic-intent": "Semantisk intention",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Kaldkonfiguration",
-        "decision-policy": "Beslutningspolitik",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Rangering med beslutningsmodel"
       },
       "passthrough": "Passthrough-forwarding er aldrig berettiget, mens privatlivskrav er aktive: den bruger klientens egne legitimationsoplysninger, så Routerly kan ikke kende dens plan, region eller opbevaring. Kun denne routers egne modeller er berettigede.",
@@ -4315,7 +4354,7 @@
       "blockingTitle": "Ingen destination er berettiget.",
       "blocking": "Gemmes sådan, afviser routeren enhver anmodning med en fejl (503). Angiv de manglende krav på destinationerne nedenfor, eller lemp kravene.",
       "summary": "{{eligible}} ud af {{total}} destinationer modtager anmodninger.",
-      "otherExcluded": "{{count}} udelukket(e) destination(er) med en anden rolle (routing, guardrail, semantisk intention) mister kun den funktion.",
+      "otherExcluded": "{{count}} udelukket(e) destination(er) med en anden rolle („$t(privacy.eligibility.role.routing-llm)“, „$t(privacy.eligibility.role.guardrail)“, „$t(privacy.eligibility.role.semantic-intent)“) mister kun den funktion.",
       "fix": "Fix",
       "declare": "Angiv krav"
     },
@@ -4347,11 +4386,11 @@
     "effects": {
       "title": "Effekt på routere",
       "hint": "Routere med privatlivskrav og hvordan de vurderer denne erklæring (gemt version).",
-      "none": "Ingen router har privatlivskrav endnu. Angiv dem i routerens fane Routing.",
+      "none": "Ingen router har privatlivskrav endnu. Angiv dem i routerens fane routing.",
       "notUsed": "Bruges ikke af nogen router med krav.",
       "eligible": "opfylder kravene",
       "excluded": "er udelukket",
-      "open": "Åbn fanen Routing",
+      "open": "Open routing tab",
       "loadFailed": "Kunne ikke indlæse effekten på routere."
     }
   },
@@ -4475,7 +4514,7 @@
       "stdio": "Lokal kommando (stdio)",
       "stdioHint": "Et program, som Routerly starter på sin egen maskine."
     },
-    "intro": "MCP-servere, som Routerly når på vegne af dine klienter. Slå deres værktøjer til én ad gangen som læse- eller skriveadgang; klienter når dem via en gateway.",
+    "intro": "MCP-servere, hvis værktøjer Routerly tilbyder dine klienter",
     "oauth": {
       "intro": "For servere, der beder dig logge ind i stedet for at sende en nøgle i en HTTP-header.",
       "use": "Brug OAuth",
@@ -4522,11 +4561,10 @@
     }
   },
   "mcpGateway": {
-    "title": "MCP Gateway",
-    "subtitle": "Endepunkter, der tilbydes MCP-klienter, og de MCP-servere, som Routerly kontakter for disse. Roller bestemmer, hvem der kan konfigurere dette område; adgangstilstanden for hver gateway bestemmer, hvem der kan kalde den.",
+    "title": "MCP gateway",
     "tabs": {
-      "gateways": "Gateways",
-      "servers": "Tilsluttede servere"
+      "gateways": "Server",
+      "servers": "MCP-tjenester"
     },
     "columns": {
       "name": "Gateway",
@@ -4546,7 +4584,7 @@
       "confirmOpenButton": "Gør den åben"
     },
     "gateways": {
-      "intro": "En gateway er et endepunkt med et navn, der tilbyder nogle værktøjer fra dine tilsluttede servere til MCP-klienter.",
+      "intro": "Endepunkter, der tilbyder MCP-værktøjer til dine klienter",
       "add": "Tilføj gateway",
       "empty": "Ingen gateways endnu. Tilføj en tilsluttet server, og opret derefter en gateway for at tilbyde dens værktøjer til MCP-klienter.",
       "exposesCount": "Værktøjer: {{tools}} · Servere: {{servers}}",
@@ -4561,7 +4599,7 @@
       "connect": "Tilslut en klient"
     },
     "form": {
-      "back": "Tilbage til MCP Gateway",
+      "back": "Tilbage til MCP gateway",
       "titleNew": "Tilføj gateway",
       "titleEdit": "Gateway: {{name}}",
       "subtitle": "Det endpoint klienter forbinder til, og de værktøjer, det tilbyder.",
@@ -4610,7 +4648,7 @@
       "notFound": "Hemmelighed ikke fundet."
     },
     "connect": {
-      "desc": "Peg MCP-klienten mod endepunktet og send hemmeligheden i Authorization header. Prøv det først med eksempelserveren (se guiden).",
+      "desc": "Peg MCP-klienten mod endepunktet og send hemmeligheden i authorization header. Prøv det først med eksempelserveren (se guiden).",
       "endpoint": "Endepunkt",
       "config": "Klientkonfiguration",
       "configHint": "Til klienter, der angiver en fjernserver med headers (Cursor, Claude Desktop via mcp-remote og andre).",
@@ -4627,23 +4665,23 @@
   "spendGroups": {
     "list": {
       "title": "Forbrugsgrupper",
-      "subtitle": "Ét loft delt af flere Routers: organisation > team",
+      "subtitle": "Ét loft delt af flere routers: organisation > team",
       "noPermission": "Du har ikke tilladelse til at se forbrugsgrupper.",
       "count": "{{count}} forbrugsgruppe",
       "count_other": "{{count}} forbrugsgrupper",
       "newGroup": "Ny forbrugsgruppe",
-      "empty": "Ingen forbrugsgrupper endnu. Opret én for at sætte loft for flere Routers på én gang.",
+      "empty": "Ingen forbrugsgrupper endnu. Opret én for at sætte loft for flere routers på én gang.",
       "columns": {
         "name": "Gruppe",
         "routers": "Routere",
         "limits": "Grænser"
       },
-      "noRouters": "Ingen Routers",
+      "noRouters": "Ingen routers",
       "noLimits": "Ingen grænser: denne gruppe blokerer intet",
       "edit": "Rediger",
       "delete": "Slet",
-      "deleteConfirm": "Slet forbrugsgruppe \"{{name}}\"? Dens Routers bliver ikke længere begrænset af den.",
-      "deleteConfirmChildren": "Slet forbrugsgruppe \"{{name}}\"? Dens Routers bliver ikke længere begrænset af den, og de underliggende grupper flyttes op til dens overgruppe.",
+      "deleteConfirm": "Slet forbrugsgruppe \"{{name}}\"? Dens routers bliver ikke længere begrænset af den.",
+      "deleteConfirmChildren": "Slet forbrugsgruppe \"{{name}}\"? Dens routers bliver ikke længere begrænset af den, og de underliggende grupper flyttes op til dens overgruppe.",
       "intro": {
         "title": "Hvad bruges udgiftsgrupper til",
         "body": "En udgiftsgruppe samler routerne fra et team, et projekt eller en API-nøgle under ét fælles loft. Deres udgifter tælles sammen, og når en gruppegrænse nås, afvises hver router i gruppen (og i dets undergrupper) indtil vinduet nulstilles.",
@@ -4667,12 +4705,12 @@
       "description": "Beskrivelse",
       "parent": "Overgruppe",
       "parentNone": "Ingen (øverste niveau)",
-      "parentHint": "Overgruppens grænser gælder også for denne gruppes Routers.",
+      "parentHint": "Overgruppens grænser gælder også for denne gruppes routers.",
       "routers": "Routere",
-      "routersPlaceholder": "Vælg Routers…",
-      "routersHint": "En Router tilhører kun én gruppe. Orchestrators og passthrough Routers kan ikke deltage.",
+      "routersPlaceholder": "Vælg routers…",
+      "routersHint": "En router tilhører kun én gruppe. Orchestrators og passthrough routers kan ikke deltage.",
       "limits": "Grænser",
-      "limitsHint": "Sæt loft over det samlede forbrug (alle modeller) for denne gruppes Routers og dens undergrupper. Når et loft nås, nægtes disse Routers indtil perioden nulstilles.",
+      "limitsHint": "Sæt loft over det samlede forbrug (alle modeller) for denne gruppes routers og dens undergrupper. Når et loft nås, nægtes disse routers indtil perioden nulstilles.",
       "save": "Gem"
     },
     "errors": {
@@ -4681,14 +4719,224 @@
       "deleteFailed": "Kunne ikke slette forbrugsgruppen"
     }
   },
-  "catalog": {
-    "verifiedNotice": "Kataloget viser kun verificerede modeller: et rigtigt kald blev besvaret, modeltypen blev bekræftet, og priserne blev kontrolleret i udbyderens officielle prisliste. Senest verificeret: {{date}}.",
-    "noVerified": "Kataloget har endnu ingen verificerede modeller for {{provider}}, så det foreslår ingen. Tilføj modeller fra den liste, udbyderen selv tilbyder.",
-    "noneVerified": "Dette katalog har ingen verificerede modeller: ingen model foreslås. Du kan stadig tilføje modeller fra den liste, udbyderen selv tilbyder.",
-    "propose": "Foreslå en model",
-    "syncNotVerified": "{{count}} katalogmodeller er ikke verificerede og blev ikke foreslået."
-  },
   "apiErrors": {
-    "model_not_selectable": "Disse modeller kan ikke modtage trafik: {{models}}. Aktivér dem under Modeller, eller vælg andre."
+    "model_not_selectable": "Disse modeller kan ikke modtage trafik: {{models}}. Aktivér dem under Modeller, eller vælg andre.",
+    "api_key_required": "Ollama Cloud kræver en API-nøgle. Opret en på ollama.com/settings/keys",
+    "authorization_expired": "GitHub-godkendelsen er udløbet eller tilbagekaldt. Godkend igen.",
+    "github_unreachable": "GitHub kunne ikke nås. Prøv igen."
+  },
+  "access": {
+    "title": "Adgang",
+    "intro": "Logon-systemer (single sign-on) lader folk logge ind med din identitetsudbyder. Konti oprettes ved første login; rolle og routere kommer fra de grupper, som udbyderen sender. Du kan have flere systemer aktive samtidigt.",
+    "add": "Tilføj logon-system",
+    "readOnly": "Kun læs: du skal have tilladelse til at skrive i $t(app.nav.settings) for at ændre dette.",
+    "noPermission": "Du har ikke tilladelse til at se logon-systemerne.",
+    "emptyTitle": "Ingen logon-systemer endnu",
+    "empty": "Tilføj et for at lade folk logge ind med Keycloak, Microsoft Entra ID, Google, GitHub eller en OpenID Connect-udbyder.",
+    "columns": {
+      "name": "Navn",
+      "type": "Type",
+      "state": "Status",
+      "accounts": "Konti",
+      "lastTest": "Sidste test"
+    },
+    "state": {
+      "enabled": "Aktiv",
+      "disabled": "Deaktiveret"
+    },
+    "test": {
+      "never": "Aldrig testet",
+      "ok": "OK",
+      "failed": "Mislykkedes"
+    },
+    "edit": "Rediger",
+    "view": "Vis",
+    "enable": "Aktiver",
+    "disable": "Deaktiver",
+    "delete": "Slet",
+    "close": "Luk",
+    "save": "Gem",
+    "saving": "Gemmer…",
+    "confirmDelete": "Slet logon-systemet \"{{name}}\"? Dets {{count}} tilknyttede konto(er) vil blive suspenderet og kan ikke længere logge ind.",
+    "errors": {
+      "loadFailed": "Kunne ikke indlæse logon-systemerne.",
+      "saveFailed": "Kunne ikke gemme.",
+      "deleteFailed": "Kunne ikke slette logon-systemet.",
+      "testFailed": "Testen kunne ikke køre."
+    },
+    "local": {
+      "title": "Log ind med e-mail og adgangskode",
+      "on": "Til",
+      "off": "Fra",
+      "toggle": "Kun SSO",
+      "toggleHint": "Slå e-mail- og adgangskode-login fra: kun de nedenstående logon-systemer kan logge ind.",
+      "reason": {
+        "providers": "Ikke tilgængelig endnu: slå et logon-system til og kør dets forbindelsestest først.",
+        "accounts": "Ikke tilgængelig endnu: en administrator (med skriveadgang til indstillinger) skal have logget ind via et aktivt, testet logon-system, så nogen kan tænde adgangskode-login igen."
+      },
+      "recovery": "Hvis identitetsudbyderen holder op med at fungere, slå adgangskode-login til igen fra maskinen hvor tjenesten kører:",
+      "confirm": "Lokale konti kan ikke længere logge ind med e-mail og adgangskode, kun via: {{systems}}. Hvis identitetsudbyderen fejler, kan du tænde adgangskode-login igen fra tjenestemaskinen med \"routerly auth local-login enable --recovery\". Fortsæt?",
+      "confirmLabel": "Slå adgangskode-login fra"
+    },
+    "group": {
+      "cloud": "Cloud-identitet",
+      "enterprise": "Enterprise og selvhostet",
+      "developer": "Udviklere",
+      "standard": "Standardprotokoller"
+    },
+    "ruleKind": {
+      "group": "IdP-gruppe",
+      "domain": "Google Workspace-domæne",
+      "org": "GitHub-organisation eller org/team"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "Log ind med arbejdskonti fra en Microsoft Entra ID (Azure AD) tenant.",
+        "register": "I Microsoft Entra admin center: App registrations › New registration, vælg platform Web, og indsæt denne adresse som redirect URI. Opret en client secret under Certificates & secrets. Under Token configuration tilføj claim for grupper (security groups): reglerne matcher gruppeobjekt-ID'erne. Omdirigerings-URI’en skal bruge https; http virker kun for localhost."
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "Kunde-login via en Azure AD B2C user flow.",
+        "register": "I din B2C-tenant registrer en webapplikation med denne adresse som redirect URI og opret en client secret. B2C sender ikke grupper som standard: tilføj et custom attribute til brugerflowet og indtast dets claim-navn under Avancerede indstillinger; uden det gælder kun standardrollen. Omdirigerings-URI’en skal bruge https; http virker kun for localhost."
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "Log ind med en Amazon Cognito user pool.",
+        "register": "I user pool: App integration › App client, med authorization code grant og denne adresse som callback URL. Grupper kommer i cognito:groups claim. Omdirigerings-URI’en skal bruge https; http virker kun for localhost."
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "Log ind med Google-konti fra dine virksomhedsdomæner. Personlige Google-konti er altid afvist.",
+        "register": "I Google Cloud Console: APIs & Services › Credentials › OAuth client ID (Web application), indsæt denne adresse som authorized redirect URI. Reglerne matcher kontoens Workspace-domæne. Omdirigerings-URI’en skal bruge https; http virker kun for localhost."
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "Log ind med en realm på din Keycloak-server.",
+        "register": "I realm: Clients › Create client (OpenID Connect), slå Client authentication til for en secret, og tilføj denne adresse til Valid redirect URIs. For at sende grupper, tilføj mapperen \"Group Membership\" med \"Full group path\" slået fra."
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "Log ind med en Okta autoriseringsserver.",
+        "register": "I Okta: Applications › Create App Integration (OIDC, Web application) med denne adresse som sign-in redirect URI. Tilføj en groups-claim til authorization serveren (filtrer med regex), så grupper når tokenet."
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "Log ind med GitHub. Reglerne matcher organisations (\"org\") og teams (\"org/team\"); kontoen skal have en verificeret primær e-mail.",
+        "register": "I GitHub: Settings › Developer settings › OAuth Apps › New OAuth App, med denne adresse som authorization callback URL, og opret en client secret. Organisationer, der begrænser OAuth-apps, er ikke synlige ved login, medmindre de godkender denne app."
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "Enhver identitetsudbyder, der publicerer et OpenID Connect discovery-dokument.",
+        "register": "Registrer en confidential eller public client hos din udbyder med denne adresse som redirect URI. Grupperne skal være i ID-tokenet (claim \"groups\" som standard)."
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "En udbyder der taler ren OAuth 2.0 (intet ID-token): personen identificeres via userinfo-endpointet.",
+        "register": "Registrer en client hos din udbyder med denne adresse som redirect URI, indtast derefter dens authorization-, token- og userinfo-endpoints og navnene på felterne i userinfo-svaret."
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "Log ind med brugernavn og adgangskode fra et LDAP-katalog."
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "Log ind med Windows-kontonavn og adgangskode fra et Active Directory-domæne."
+      }
+    },
+    "field": {
+      "issuer": "Issuer-URL",
+      "serverUrl": "Server-URL",
+      "realm": "Realm",
+      "domain": "Okta-domæne",
+      "authServer": "Autoriseringsserver",
+      "allowedDomains": "Tilladte domæner",
+      "tenantId": "Tenant-id",
+      "tenant": "B2C-tenantnavn",
+      "policy": "Brugerflow (policy)",
+      "region": "AWS-region",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization-URL",
+      "tokenUrl": "Token-URL",
+      "userinfoUrl": "Userinfo-URL",
+      "idField": "ID-felt",
+      "emailField": "E-mail-felt",
+      "nameField": "Navnefelt",
+      "groupsField": "Groups-felt",
+      "baseDn": "Basis-DN",
+      "userFilter": "Brugerfilter",
+      "groupBaseDn": "Basis-DN for grupper",
+      "groupFilter": "Gruppefilter",
+      "security": "Forbindelsessikkerhed",
+      "caCertificate": "CA-certifikat"
+    },
+    "fieldHint": {
+      "tenantId": "Tenantens GUID, ikke \"common\" eller et domænenavn.",
+      "allowedDomains": "Kommaadskilte. Kun Google Workspace-konti fra disse domæner kan logge ind.",
+      "idField": "Feltet i userinfo-svaret, der identificerer personen; det ændrer sig aldrig.",
+      "groupsField": "Valgfrit. Uden det gælder kun standardrollen.",
+      "ldap_serverUrl": "ldaps:// eller ldap://, med porten, hvis den ikke er standard.",
+      "ldap_userFilter": "Skal indeholde {username}, som erstattes af det navn, der skrives ved login.",
+      "ldap_idField": "Attribut, der identificerer personen; den ændres aldrig.",
+      "ldap_groupBaseDn": "Valgfrit. Udfyld for at søge efter grupperne her i stedet for at læse brugerattributten. Kun direkte medlemmer tæller.",
+      "ldap_caCertificate": "Valgfrit. PEM-certifikat fra en privat certifikatmyndighed."
+    },
+    "form": {
+      "back": "Tilbage til $t(settings.tabs.access)",
+      "titleNew": "Tilføj logon-system",
+      "titleEdit": "Logon-system {{name}}",
+      "pickType": "Udbydertype",
+      "pickTypeFirst": "Vælg først en udbydertype.",
+      "label": "Navn",
+      "labelHint": "Vises på login-knappen, for eksempel \"Sign in with Company SSO\".",
+      "id": "Identifikator",
+      "idHint": "Små bogstaver, tal og bindestreger. Kan ikke ændres senere.",
+      "lockedHint": "Låst mens konti er tilknyttet. For at forbinde en anden identitetsudbyder, opret et nyt logon-system.",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "Gemt: efterlad tom for at beholde",
+      "secretNone": "Ingen (public client, PKCE)",
+      "removeSecret": "Fjern den gemte secret",
+      "redirectUri": "Redirect URI",
+      "publicUrlWarning": "Denne adresse bruger localhost, så udbyderen ville sende folk tilbage til det forkerte sted. Sæt tjenestens offentlige URL først (Indstillinger › Generelt).",
+      "enabled": "Aktiv",
+      "enabledHint": "Tilføjer en knap for dette system på login-siden.",
+      "test": "Test forbindelse",
+      "testing": "Test kører…",
+      "testOk": "Forbindelse OK",
+      "testFailed": "Forbindelse mislykkedes",
+      "testHintOidc": "Læser udbyderens discovery-dokument. Forsøger ikke at logge ind.",
+      "testHintOauth": "Tjekker kun, at udbyderens endpoints svarer. Forsøger ikke at logge ind.",
+      "mappings": "Gruppetilknytning",
+      "mappingsHint": {
+        "group": "Medlemmer af en IdP-gruppe får en rolle og routere. Reglerne vurderes i denne rækkefølge: det første match giver rollen, alle matches tilsammen giver routerne.",
+        "domain": "Personer fra et Google Workspace-domæne får en rolle og routere. Reglerne vurderes i denne rækkefølge: det første match giver rollen, alle matches tilsammen giver routerne.",
+        "org": "Medlemmer af en GitHub-organisation (\"org\") eller team (\"org/team\") får en rolle og routere. Reglerne vurderes i denne rækkefølge: det første match giver rollen, alle matches tilsammen giver routerne."
+      },
+      "noMappings": "Ingen regler endnu.",
+      "addRule": "Tilføj regel",
+      "removeRule": "Fjern reglen for {{group}}",
+      "role": "Rolle",
+      "allRouters": "Alle routere",
+      "defaultRole": "Standardrolle",
+      "defaultRoleNone": "Ingen: afvis personer uden matchende regel",
+      "defaultRoleHint": "En person uden matchende regel får denne rolle på alle routere; uden den afvises login.",
+      "groupsClaim": "Groups-claim",
+      "groupsClaimHint": "Claim (eller userinfo-felt), der lister grupperne. Lad stå tomt for typens standard.",
+      "scopes": "Scopes",
+      "scopesHint": "Adskilt med mellemrum. Lad stå tomt for typens standard.",
+      "sessionMaxHours": "Sessionens varighed (timer)",
+      "sessionMaxHoursHint": "Hvor længe en session kan fornys efter identitetsudbyder-login, 1 til 720. Derefter kræves ny login. Standard 12.",
+      "deviceLogin": "Login fra kommandolinjen uden browser",
+      "deviceLoginHint": "Til SSH, containere og CI: personen skriver på en anden enhed en kode, som kommandolinjen viser.",
+      "bindDn": "Bind-DN",
+      "bindPassword": "Bind-adgangskode",
+      "securityNone": "Ingen",
+      "plaintextWarning": "Uden kryptering sendes adgangskoder i klartekst over netværket.",
+      "testHintLdap": "Opretter forbindelse, logger ind med bind-DN og læser basis-DN. Den prøver ikke et brugerlogin.",
+      "testNeedsPassword": "Gem, eller indtast bind-adgangskoden igen, for at teste forbindelsen.",
+      "groupsAttribute": "Gruppeattribut",
+      "groupsAttributeHint": "Brugerattribut, der viser grupperne. Lad feltet være tomt for memberOf. Ignoreres, når der er angivet et basis-DN for grupper."
+    }
   }
 }

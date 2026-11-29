@@ -13,6 +13,7 @@ One server answers every provider (the paths do not collide). Create a connectio
 
 ```bash
 routerly connections add --provider-id anthropic-web --label claude-mock --api-key mock-ok --endpoint http://127.0.0.1:4010
+routerly connections add --provider-id ollama-cloud --label ollama-cloud-mock --api-key mock-ok --endpoint http://127.0.0.1:4010/v1
 routerly connections add --provider-id bedrock --label bedrock-mock --aws-access-key-id mock-ok --aws-secret-access-key s --aws-region eu-west-1 --endpoint http://127.0.0.1:4010
 ```
 
@@ -32,6 +33,8 @@ routerly connections add --provider-id bedrock --label bedrock-mock --aws-access
 | `mock-refusal` | Refusal as a `200` answer: `finish_reason: content_filter`, no content, stream and non-stream (Azure and Vertex only) |
 | `mock-refusal-late` | Stream only: one content chunk, then `finish_reason: content_filter` (Azure and Vertex only) |
 | anything else | 401, so a real key never passes by accident |
+
+Ollama Cloud (`ollama-cloud`, `--endpoint http://127.0.0.1:4010/v1`, key `mock-ok`) uses the same credential rules: the key goes as `Authorization: Bearer`, chat answers at `/v1/chat/completions` (stream and non-stream) and embeddings at `/api/embed`. A missing key is a 401.
 
 The credential is the `sessionKey` (claude.ai), access token (chatgpt.com), `api-key` (Azure), AWS access key id (Bedrock) or bearer token (Vertex). `GET /__mock/requests` lists the requests received (secrets masked, with the response `status`), `DELETE` clears them.
 

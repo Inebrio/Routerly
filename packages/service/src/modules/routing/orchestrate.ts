@@ -9,6 +9,8 @@ import { resolveRankingAlgorithm, weightedPolicyMean, type RankingDecisionTrace 
 import { rankWithDecisionModel, type DecisionRankEnv } from './ranking/decision-model.js';
 import { decayWeightedErrorScore, decayWeightedLatencyAverage, relativeLatencyScore, ratioScore, shareScore } from './policies/scoring.js';
 import { privacyRefusal } from './privacy.js';
+import { restoreInPlace } from '../optimizers/core.js';
+import { applyProfiles } from './profiles/store.js';
 
 // Same policy types, same config keys and defaults as the plain-Router policies these
 // are adapted from (health.ts, rate-limit.ts, fairness.ts, performance.ts, and the
@@ -246,25 +248,108 @@ function setOrchestratorExhausted(ctx: ProxyContext): void {
 }
 
 /**
+ * Context fields a candidate may change while it is processed. Saved before each candidate and put back when
+ * the candidate fails, so the next candidate starts from what the orchestrator left (ROUT-943).
+ */
+const CANDIDATE_STATE_KEYS = [
+  'piiMap', 'piiInput', 'piiOutput', 'piiRedacted', 'requestInjection', 'requestInjectionApplied', 'optimizerStats',
+  'guardrailTriggered', 'blockedBy', 'blockedRouter', 'compactorSnapshot', 'phase',
+] as const satisfies readonly (keyof ProxyContext)[];
+
+interface CandidateState {
+  fields: Pick<ProxyContext, (typeof CANDIDATE_STATE_KEYS)[number]>;
+  /** Copies of the request contents: the candidate edits them in place (see restoreInPlace), so they are put back in place. */
+  original: unknown;
+  request?: unknown;
+}
+
+function saveCandidateState(ctx: ProxyContext): CandidateState {
+  const fields = {} as Record<string, unknown>;
+  for (const key of CANDIDATE_STATE_KEYS) fields[key] = ctx[key];
+  return {
+    fields: fields as CandidateState['fields'],
+    original: structuredClone(ctx.original),
+    ...(ctx.request === ctx.original ? {} : { request: structuredClone(ctx.request) }),
+  };
+}
+
+function restoreCandidateState(ctx: ProxyContext, saved: CandidateState): void {
+  restoreInPlace(ctx.original as ChatCompletionRequest, saved.original as ChatCompletionRequest);
+  if (saved.request !== undefined) restoreInPlace(ctx.request, saved.request as ChatCompletionRequest);
+  Object.assign(ctx, saved.fields);
+}
+
+/**
+ * The context a candidate runs in: the same object as the orchestrator's, except that the router, its id and the
+ * trace emitter are the candidate's. Everything else (request, original, PII map, usage counters) is shared, so the
+ * candidate's phases see and change the request exactly as a direct call would. A block by the candidate records
+ * the candidate as the router that blocked (ROUT-943).
+ */
+function candidateView(ctx: ProxyContext, candidate: RouterConfig, extra: Partial<ProxyContext> = {}): ProxyContext {
+  const own: Partial<ProxyContext> = {
+    router: candidate,
+    routerId: candidate.id,
+    // The candidate's own text is what it sends to its provider, so its entries are not withheld (see trace.ingress).
+    withholdOriginals: false,
+    emit: (entry) => ctx.emit?.({ ...entry, router: { id: candidate.id, name: candidate.name } }),
+    ...extra,
+  };
+  return new Proxy(ctx, {
+    get: (target, prop) => (prop in own ? own[prop as keyof ProxyContext] : Reflect.get(target, prop)),
+    set(target, prop, value) {
+      if (prop === 'blockedBy' && value !== undefined) target.blockedRouter = candidate;
+      if (prop in own) {
+        (own as Record<PropertyKey, unknown>)[prop] = value;
+        return true;
+      }
+      return Reflect.set(target, prop, value);
+    },
+  });
+}
+
+/**
+ * The response phase of the candidate that answered (ROUT-944): the same processors a direct call to it runs
+ * (PII output, response guardrails, rewrite), on its view. The PII map is hidden from that view, so pii.restore
+ * does nothing here and runs once, outside, after the Orchestrator's own response rules (runProxy).
+ */
+async function runCandidateResponse(ctx: ProxyContext, candidate: RouterConfig, pipeline: ProcessorRegistry<ProxyContext>): Promise<void> {
+  const phaseBefore = ctx.phase;
+  ctx.phase = 'response.postprocess';
+  try {
+    await pipeline.runPhase('response.postprocess', candidateView(ctx, candidate, { piiMap: undefined }));
+  } finally {
+    if (phaseBefore !== undefined) ctx.phase = phaseBefore;
+    else delete ctx.phase;
+  }
+}
+
+/** Injection text of the orchestrator and the candidate, both applied to the same request (ROUT-943). */
+function joinInjections(first: string | null | undefined, second: string | null | undefined): string | undefined {
+  const parts = [first, second].filter((x): x is string => !!x);
+  return parts.length > 0 ? parts.join('\n\n') : undefined;
+}
+
+/**
  * Forwards a request through an Orchestrator to its best available candidate Router (task 3,
  * AC2/AC5/AC6/EC1/EC3). Scores candidates with `scoreOrchestratorCandidates`, then tries each in
- * order via the shared `runCandidateLoop` (same mechanism the plain-Router model loop uses):
- * for each candidate, `isOrchestratorCandidateAllowed` (AC6 — the Orchestrator's own budget gate,
- * entirely separate from the candidate Router's own independent limit) gates the attempt, then
- * the request is forwarded by re-running the *same* `routing.prepare`/`routing.execute` phases
- * the candidate Router would run for a direct call — not a shortcut copy of that logic — by
- * temporarily pointing `ctx.router`/`ctx.routerId` at the candidate and letting the existing
- * `anthropicAttempt`/`openaiAttempt` (itself registered on `routing.execute`) run the plain-Router
- * model loop against it. That loop's own terminal 503 (all of *that* Router's models exhausted)
- * is a per-candidate failure signal here, not a response to return — it is cleared and the next
- * Orchestrator candidate is tried. `ctx.orchestratorId` is set for the duration so the lanes'
- * `cctx` construction threads it into `trackUsage` (AC5).
+ * order via the shared `runCandidateLoop` (same mechanism the plain-Router model loop uses).
+ *
+ * For each candidate, `isOrchestratorCandidateAllowed` (AC6 — the Orchestrator's own budget gate,
+ * entirely separate from the candidate Router's own independent limit) gates the attempt. The
+ * candidate then runs the same phases a direct call to it runs — `request.preprocess` (PII,
+ * guardrails, optimizers), `routing.prepare`, `routing.execute` — through a view of the context that
+ * swaps in its router (see `candidateView`). Nothing is copied from a plain-Router path: the same
+ * processors run. A candidate that fails (exception, exhausted models, a budget refusal of its
+ * guardrail judge, a privacy refusal) has its state put back, and the next candidate starts from
+ * what the orchestrator left. A guardrail block by a candidate is final: the client gets it, and no
+ * other candidate is tried, so the check cannot be sidestepped by a fallback (ROUT-943).
+ * `ctx.orchestratorId` is set for the duration so the lanes' `cctx` construction threads it into
+ * `trackUsage` (AC5).
  *
  * A candidate whose target no longer resolves to a live Router of kind `'router'` — deleted or
- * repointed since `scoreOrchestratorCandidates` read the router list — or whose forward attempt
- * throws for any other reason, is treated exactly like any other candidate failure: skipped, next
- * candidate tried (EC3). Exhausting every candidate sets a routing-failure `ctx.result`, never a
- * fallback to any direct model call (EC1).
+ * repointed since `scoreOrchestratorCandidates` read the router list — is treated exactly like any
+ * other candidate failure: skipped, next candidate tried (EC3). Exhausting every candidate sets a
+ * routing-failure `ctx.result`, never a fallback to any direct model call (EC1).
  */
 export async function forwardToRouter(
   orchestrator: RouterConfig,
@@ -298,6 +383,8 @@ export async function forwardToRouter(
   // them, exhaustion says so instead of the generic "failed or budget-exhausted".
   let attempted = 0;
   let refusedForPrivacy = 0;
+  // The candidate whose answer is delivered (ROUT-944): set only on a successful result, never on a block.
+  const delivered: { candidate?: RouterConfig } = {}; // filled by the loop callback (TS does not track closures)
 
   await runCandidateLoop(ordered, async (candidate) => {
     const target = liveById.get(candidate.routerId);
@@ -306,31 +393,61 @@ export async function forwardToRouter(
 
     attempted++;
     delete ctx.privacyBlocked;
-    const savedRouter = ctx.router;
-    const savedRouterId = ctx.routerId;
-    ctx.router = target;
-    ctx.routerId = target.id;
+    const phaseBefore = ctx.phase;
+    const saved = saveCandidateState(ctx);
+    // The candidate's own switches and bound profiles decide what it does (ROUT-924, ROUT-943).
+    const view = candidateView(ctx, await applyProfiles(target));
+    const inherited = { requestInjection: ctx.requestInjection, optimizerStats: ctx.optimizerStats };
     try {
-      await pipeline.runPhase('routing.prepare', ctx);
-      if (!ctx.result) await pipeline.runPhase('routing.execute', ctx);
+      // Its own injection and statistics are merged with the orchestrator's after its preprocess; the
+      // injection is applied once more, to the candidate's request.
+      delete view.requestInjection;
+      delete view.optimizerStats;
+      view.requestInjectionApplied = false;
+      view.phase = 'request.preprocess';
+      await pipeline.runPhase('request.preprocess', view);
+      const injection = joinInjections(inherited.requestInjection, view.requestInjection);
+      if (injection !== undefined) view.requestInjection = injection;
+      else delete view.requestInjection;
+      const stats = [...(inherited.optimizerStats ?? []), ...(view.optimizerStats ?? [])];
+      if (stats.length > 0) view.optimizerStats = stats;
+      else delete view.optimizerStats;
+
+      if (!ctx.result) {
+        view.phase = 'routing.prepare';
+        await pipeline.runPhase('routing.prepare', view);
+      }
+      if (!ctx.result) {
+        view.phase = 'routing.execute';
+        await pipeline.runPhase('routing.execute', view);
+      }
     } catch {
       // Never let one candidate Router's failure (e.g. its own no_models_available) reach
       // the client unhandled — same "skip, try next" contract as every other candidate fault.
       delete ctx.result;
+      restoreCandidateState(ctx, saved);
       return false;
     } finally {
-      ctx.router = savedRouter;
-      ctx.routerId = savedRouterId;
+      if (phaseBefore !== undefined) ctx.phase = phaseBefore;
+      else delete ctx.phase;
     }
 
     if (ctx.result?.kind === 'block') {
-      // This candidate Router exhausted its own models — a per-candidate failure from the
-      // Orchestrator's point of view, not a response to return. Try the next candidate.
+      // A guardrail rule of the candidate blocked the request: that answer is final (content_filter to the client).
+      if (ctx.blockedBy && ctx.blockedBy !== 'budget') return true;
+      // The candidate Router exhausted its own models, or its guardrail judge was over its limit: a per-candidate
+      // failure from the Orchestrator's point of view, not a response to return. Try the next candidate.
       if (ctx.privacyBlocked) refusedForPrivacy++;
       delete ctx.result;
+      restoreCandidateState(ctx, saved);
       return false;
     }
-    return ctx.result !== undefined; // success: json / stream / passthrough, byte-identical (AC2)
+    if (ctx.result === undefined) {
+      restoreCandidateState(ctx, saved);
+      return false;
+    }
+    delivered.candidate = view.router;
+    return true; // success: json / stream / passthrough, byte-identical (AC2)
   }, () => {
     if (attempted > 0 && refusedForPrivacy === attempted) {
       ctx.result = { kind: 'block', ...privacyRefusal(ctx.protocol === 'anthropic' ? 'anthropic' : 'openai', 'orchestrator') };
@@ -338,4 +455,8 @@ export async function forwardToRouter(
     }
     setOrchestratorExhausted(ctx);
   }, { presorted: true }); // `ordered` is already quality-ranked — don't let the loop re-sort by raw weight
+
+  // ROUT-944: the answer goes back through the response rules of the candidate that gave it, then runProxy runs
+  // the Orchestrator's own. A block by a candidate's response rule is final, as on the request side.
+  if (delivered.candidate && ctx.result && ctx.result.kind !== 'block') await runCandidateResponse(ctx, delivered.candidate, pipeline);
 }

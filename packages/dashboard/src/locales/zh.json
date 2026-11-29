@@ -255,7 +255,7 @@
         "semantic-intent": "使用嵌入对请求进行语义意图分类，然后将候选池限制为映射到该意图的模型。置信度高的匹配对池进行硬过滤；模糊匹配合并前2个池；未知请求通过所有候选。",
         "model-preference": "当客户端请求特定模型(而非routerly/ada)时，为该模型授予可配置的奖励分数。当未表达偏好时，该策略弃权。列表中的位置控制偏好对其他策略的权重。",
         "quota-first": "优先选择其连接仍有免费额度的模型。额度用尽后，该模型获得基础分，或仅作为最后选择被尝试。",
-        "decision": "决策模型会对请求进行判断。在 Models 模式下，它会为每个候选模型评分；在 Intents 模式下，它会识别类别并排除该类别之外的候选模型。如果它不确定或未作答，该策略不会生效。",
+        "decision": "决策模型会对请求进行判断。在 models 模式下，它会为每个候选模型评分；在 intents 模式下，它会识别类别并排除该类别之外的候选模型。如果它不确定或未作答，该策略不会生效。",
         "quota-reserve": "为优先路由保留提供商配额的最后一部分。低于保留额度时，其他路由先尝试按使用付费的模型，然后才使用基于配额的模型；该模型永远不会被排除，也不会阻止任何请求。"
       },
       "selectModel": "选择模型",
@@ -353,7 +353,7 @@
         "modePick": "选择模型判断请求的方式。",
         "modelsHint": "它会为路由器的每个候选模型评分。其评分与其他策略共同加权。",
         "intentsModeHint": "它会识别请求的类别，并仅保留该类别中的候选模型。",
-        "intentsHint": "每个意图汇总一个类别的示例短语。请在路由器的 Routing 标签页中为每个意图设置候选模型。",
+        "intentsHint": "每个意图汇总一个类别的示例短语。请在路由器的 routing 标签页中为每个意图设置候选模型。",
         "guidanceHint": "Models 标签页中按模型设置的指引同样适用于此策略。",
         "minConfidenceHint": "低于此置信度时，该策略不会生效。"
       }
@@ -399,7 +399,7 @@
       "piiModeRedact": "遮蔽",
       "piiModeReversible": "可逆",
       "piiModeRedactHint": "匹配项将被替换为固定标签，无法恢复。",
-      "piiModeReversibleHint": "匹配项将被替换为类似 [EMAIL_1] 的占位符；您收到的答案中带有原始值。映射仅在一次请求的内存中存在。图片、音频和文件不被扫描，逐字 Passthrough 路由会拒绝请求（422）。",
+      "piiModeReversibleHint": "匹配项将被替换为类似 [EMAIL_1] 的占位符；您收到的答案中带有原始值。映射仅在一次请求的内存中存在。图片、音频和文件不被扫描，逐字 passthrough 路由会拒绝请求（422）。",
       "invalidRegexLines": "第 {{lines}} 行的正则表达式无效",
       "policyN": "策略 {{n}}",
       "customPatterns": "自定义模式（正则表达式，每行一个）",
@@ -464,7 +464,7 @@
         "accessTokenLabel": "访问令牌",
         "sessionTokenLabel": "会话令牌",
         "accessTokenPlaceholder": "eyJ...",
-        "sessionTokenPlaceholder": "粘贴 sessionKey Cookie 的值 (sk-ant-sid…)",
+        "sessionTokenPlaceholder": "粘贴 sessionKey cookie 的值 (sk-ant-sid…)",
         "openaiInstructions": "登录ChatGPT时，在新标签页中打开 <code>https://chatgpt.com/api/auth/session</code>。复制 <code>accessToken</code> 字段的值(以 <code>eyJ</code> 开头)。令牌有效期约 10 天；当测试开始因 401 失败时，请粘贴新的令牌。为了可靠访问，还应填充下面的 <strong>cf_clearance</strong> 字段。",
         "anthropicInstructions": "<strong>如何获取会话密钥:</strong>登录 <code>https://claude.ai</code> 后,按 F12 打开 DevTools。Chrome/Edge: <strong>Application</strong> → Cookies → <code>https://claude.ai</code>。Firefox: <strong>Storage</strong> → Cookies → <code>https://claude.ai</code>。复制 <code>sessionKey</code> Cookie 的 <strong>Value</strong>(以 <code>sk-ant-sid</code> 开头,例如 <code>sk-ant-sid02-</code>)。这是 HttpOnly Cookie,因此在页面控制台中不可见。在您退出登录或其过期之前一直有效;如果测试开始失败,请粘贴新的密钥。"
       },
@@ -481,13 +481,19 @@
         "openaiLoginStep": "使用您的ChatGPT Plus/Pro账户登录Codex桌面应用。",
         "openaiAutoRefreshStep": "Routerly从 <code>~/.codex/auth.json</code> 读取您的访问令牌并自动刷新。无需手动复制/粘贴。",
         "openaiAuthFilePathStep": "将 <em>认证文件路径</em> 字段留空以使用默认值，或输入自定义路径(如果您的Codex应用在其他地方存储认证)。",
-        "openaiTermsNote": "通过网关使用订阅可能违反提供商的服务条款。"
+        "openaiTermsNote": "通过网关使用订阅可能违反提供商的服务条款。",
+        "tokenWhitespace": "令牌内部含有空格或换行。请去掉这些内容后重新粘贴完整令牌。"
       },
       "copyCode": {
         "copiedTooltip": "已复制!",
         "copyTooltip": "复制到剪贴板",
         "copiedLabel": "已复制",
         "copyLabel": "复制"
+      },
+      "apiKeyTokenLabel": "API 密钥 / 令牌",
+      "ollamaCloud": {
+        "keyPlaceholder": "Ollama Cloud API 密钥",
+        "keyInstructions": "在 <site>ollama.com/settings/keys</site> 创建密钥。默认端点：https://ollama.com/v1"
       }
     },
     "copyBlock": {
@@ -505,7 +511,8 @@
         "openclaw": "运行一次。OpenClaw默认为sse传输，Routerly不提供该传输，所以传输已显式设置。",
         "cursor": "放在 <code>~/.cursor/mcp.json</code> 中，或在 <code>.cursor/mcp.json</code> 中将其限制到一个项目。",
         "cline": "放在 <code>~/.cline/mcp.json</code> 中，或将其粘贴到Cline面板中的配置MCP服务器。",
-        "zed": "放在您的Zed <code>settings.json</code> 中，与任何其他上下文服务器一起。"
+        "zed": "放在您的Zed <code>settings.json</code> 中，与任何其他上下文服务器一起。",
+        "chatgptDesktop": "打开 <code>~/.codex/config.toml</code>（如果设置了该环境变量，则打开 <code>$CODEX_HOME/config.toml</code>），将此代码块粘贴到文件末尾，然后重启 ChatGPT Desktop。应用在 Codex 模式下读取此文件；聊天模式不在此范围内。"
       }
     },
     "unsavedChanges": {
@@ -521,17 +528,6 @@
         "optimizers": "优化器",
         "routerOverhead": "路由器开销",
         "compactor": "Compactor"
-      },
-      "policyType": {
-        "llm": "AI路由",
-        "rateLimit": "速率限制",
-        "budgetRemaining": "预算剩余",
-        "windowPacing": "窗口节奏",
-        "semanticIntent": "语义意图",
-        "modelPreference": "模型偏好",
-        "quotaFirst": "额度优先",
-        "quotaReserve": "配额保留",
-        "decision": "决策模型"
       },
       "systemPrompt": "系统提示",
       "responseText": "响应文本",
@@ -675,7 +671,6 @@
         "window": "窗口",
         "noData": "暂无配额数据",
         "reserve": "保留",
-        "title": "配额保留",
         "source": "来源",
         "extraCost": "每 1M 个令牌的额外成本",
         "kept": "已保留",
@@ -705,6 +700,12 @@
           "no_intent": "该请求不符合任何意图。",
           "no_candidate": "此路由器上没有已识别意图的活跃模型。"
         }
+      },
+      "panel": {
+        "routerRequest": "路由器请求",
+        "routerResponse": "路由器响应",
+        "modelRequest": "模型请求",
+        "modelResponse": "模型响应"
       }
     },
     "rankingAlgorithm": {
@@ -720,7 +721,7 @@
         "decision-model": {
           "label": "决策模型",
           "description": "决策模型会接收请求和所有策略的结果，并对每个候选项进行排序。如果它无法给出答案或不够确定，则改用默认算法进行排序。",
-          "orchestratorDescription": "决策模型会接收请求以及每个候选 Router 的信号（健康状况、速率、公平性、性能、预算），并对它们进行排序。如果它无法给出答案或不够确定，则改用默认算法进行排序。"
+          "orchestratorDescription": "决策模型会接收请求以及每个候选 router 的信号（「$t(common.routingPolicies.labels.health)」、「$t(common.routingPolicies.labels.rate-limit)」、「$t(common.routingPolicies.labels.fairness)」、「$t(common.routingPolicies.labels.performance)」、「$t(common.routingPolicies.labels.budget-remaining)」），并对它们进行排序。如果它无法给出答案或不够确定，则改用默认算法进行排序。"
         }
       },
       "fromProfileHint": "显示来自分配的路由配置文件。请在配置文件页面更改。",
@@ -1216,9 +1217,9 @@
         "systemShutdown": "系统 - 关闭",
         "systemUpdateAvailable": "系统 - 更新可用",
         "systemPermissionsUnsafe": "系统 – 不安全的文件权限",
-        "quotaThresholdReached": "预算 – 模型配额接近上限",
-        "quotaExhausted": "预算 – 模型配额已耗尽",
-        "quotaReset": "预算 – 模型配额已重置"
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset"
       },
       "removeChannelTooltip": "删除频道",
       "removeChannelConfirm": "删除频道？",
@@ -1623,8 +1624,14 @@
       "add": "添加",
       "removeConfirm": "删除存储库\"{{url}}\"？",
       "channelDefault": "仓库默认",
-      "verifiedOf": "{{total}} 个模型中已验证 {{verified}} 个。最近验证：{{date}}。",
-      "verifiedNone": "{{total}} 个模型中已验证 0 个：不推荐任何模型。"
+      "causes": {
+        "http_error": "{{file}}: HTTP 状态 {{status}}",
+        "timeout": "{{file}}: 未及时响应",
+        "unreachable": "{{file}}: 无法连接到主机",
+        "invalid_content": "{{file}}: 不是有效的目录",
+        "checksum_mismatch": "{{file}}: 校验和不匹配",
+        "no_file": "index.json: 没有版本 {{version}} 对应的文件"
+      }
     },
     "about": {
       "headings": {
@@ -1682,7 +1689,8 @@
       "errors": {
         "loadFailed": "未能加载设置",
         "saveFailed": "未能保存设置"
-      }
+      },
+      "filePermissionsHeading": "文件权限"
     },
     "title": "设置",
     "subtitle": "Routerly的配置",
@@ -1695,46 +1703,8 @@
       "users": "用户",
       "roles": "角色",
       "audit": "审计日志",
-      "about": "关于"
-    },
-    "sso": {
-      "title": "单点登录 (OIDC)",
-      "intro": "允许用户通过您的身份提供商登录。账户在首次登录时创建；角色和路由由提供商发送的组决定。本地账户仍可正常使用。",
-      "enabled": "启用单点登录",
-      "enabledHint": "在登录页面添加“通过单点登录登录”按钮。",
-      "issuer": "颁发者 URL",
-      "clientId": "客户端 ID",
-      "clientSecret": "客户端密钥",
-      "secretKept": "已保存 — 留空则保持不变",
-      "secretNone": "无（公共客户端，PKCE）",
-      "removeSecret": "移除已保存的密钥",
-      "redirectUri": "重定向 URI",
-      "redirectUriHint": "请在身份提供商处将此地址注册为允许的重定向地址。",
-      "groupsClaim": "组声明",
-      "groupsClaimHint": "ID 令牌中列出用户所属组的声明。",
-      "defaultRole": "无组匹配时的角色",
-      "defaultRoleNone": "无 — 拒绝登录",
-      "defaultRoleHint": "设置角色后，没有映射组的用户将在每个路由上获得该角色。",
-      "mappings": "组映射",
-      "mappingsHint": "第一条匹配的规则决定角色；所有匹配的规则共同决定路由。未指定路由的规则授予所有路由。角色和路由在每次登录时更新。",
-      "noMappings": "尚无规则：除非设置了默认角色，否则任何人都无法登录。",
-      "group": "身份提供商组",
-      "role": "角色",
-      "allRouters": "所有路由",
-      "addRule": "添加规则",
-      "removeRule": "移除 {{group}} 的规则",
-      "save": "保存",
-      "test": "测试连接",
-      "saved": "单点登录设置已保存。",
-      "testOk": "{{issuer}} 有响应，并发布了有效的 discovery 文档。",
-      "errors": {
-        "loadFailed": "无法加载单点登录设置",
-        "saveFailed": "无法保存单点登录设置",
-        "testFailed": "无法连接到身份提供商"
-      },
-      "sessionMaxHours": "会话时长（小时）",
-      "sessionMaxHoursHint": "自身份提供商登录起超过此小时数后，用户必须在该处重新登录。提供商处的组变更和移除届时生效（已打开的会话最多可再持续一小时）。范围为 1 至 720。",
-      "publicUrlWarning": "重定向 URI 使用的是 localhost，但您并不在这台机器上。请先在 设置 › 常规 中设置公共 URL（CLI：routerly service configure --public-url），然后在身份提供商处注册此处显示的重定向 URI。"
+      "about": "关于",
+      "access": "访问"
     }
   },
   "routers": {
@@ -1853,10 +1823,10 @@
         "empty": "此期间压缩器未压缩任何请求。",
         "columns": {
           "calls": "压缩调用次数",
-          "tokensSaved": "节省的 Tokens",
+          "tokensSaved": "节省的 tokens",
           "summaryCost": "摘要成本"
         },
-        "hint": "从不符合模型窗口的请求中删除的 Tokens。摘要成本是压缩器自身摘要调用的费用；缓存摘要不计费。"
+        "hint": "从不符合模型窗口的请求中删除的 tokens。摘要成本是压缩器自身摘要调用的费用；缓存摘要不计费。"
       },
       "emptyState": {
         "neverTitle": "此路由器尚未收到任何请求",
@@ -1939,7 +1909,7 @@
         "createRouter": "创建路由器",
         "createOrchestrator": "创建编排器",
         "createPassthrough": "创建直通",
-        "quotaPriorityHint": "优先路由在低于配额保留策略的保留额度时仍继续使用基于配额的模型；低于保留额度时，其他路由先尝试按使用付费的模型。仅当路由使用该策略时才有意义。",
+        "quotaPriorityHint": "优先路由在低于「$t(common.routingPolicies.labels.quota-reserve)」保留额度时仍继续使用基于配额的模型；低于保留额度时，其他路由先尝试按使用付费的模型。仅当路由使用该策略时才有意义。",
         "quotaPriority": "配额优先级",
         "quotaPriorityToggle": "配额优先路由"
       }
@@ -1949,7 +1919,7 @@
       "candidateRouters": "候选路由器",
       "candidateRoutersHint": "此协调器转发请求的路由器。权重影响每个候选被选择的频率；这里只显示其名称、ID、权重和可选的每候选限制。",
       "routingPolicies": "路由策略",
-      "routingPoliciesHint": "Orchestrator 将每个候选路由器作为一个整体进行评分，因此这里只适用健康、速率限制和公平性策略。其他策略类型从路由器自己的模型中选择，这些模型 Orchestrator 没有。",
+      "routingPoliciesHint": "Orchestrator 将每个候选路由作为整体评分，因此这里只适用以下策略：「$t(common.routingPolicies.labels.health)」、「$t(common.routingPolicies.labels.rate-limit)」、「$t(common.routingPolicies.labels.fairness)」、「$t(common.routingPolicies.labels.performance)」和「$t(common.routingPolicies.labels.budget-remaining)」。其他类型的策略在路由自身的模型中选择，而 orchestrator 没有模型。",
       "router": "路由器",
       "selectRouter": "选择路由器",
       "weight": "权重",
@@ -2013,7 +1983,7 @@
           "matchRequired": "每个例外都需要一个模式。",
           "duplicateMatch": "匹配项重复“{{match}}”。",
           "targetMissing": "例外“{{match}}”的目标不是此路由器的模型。",
-          "targetStale": "此模型已不在 Router 中：请选择其他模型。",
+          "targetStale": "此模型已不在 router 中：请选择其他模型。",
           "targetRequired": "请选择将回答的模型。",
           "fix": "保存前请修复高亮的异常。"
         },
@@ -2024,12 +1994,12 @@
         "readOnly": "您可以查看这些规则，但无法更改：需要 router:write 权限。"
       },
       "embeddingModels": {
-        "heading": "供客户端使用的 Embedding 模型",
-        "hint": "客户端通过此 Router 在 /v1/embeddings 上调用的 Embedding 模型（例如用于构建向量数据库）。它们从不用于回答聊天请求。内部策略在策略设置中自行选择 Embedding 模型。",
+        "heading": "供客户端使用的 embedding 模型",
+        "hint": "客户端通过此 router 在 /v1/embeddings 上调用的 embedding 模型（例如用于构建向量数据库）。它们从不用于回答聊天请求。内部策略在策略设置中自行选择 embedding 模型。",
         "badge": "Embedding",
-        "empty": "没有供客户端使用的 Embedding 模型。",
-        "add": "添加 Embedding 模型",
-        "remove": "移除 Embedding 模型"
+        "empty": "没有供客户端使用的 embedding 模型。",
+        "add": "添加 embedding 模型",
+        "remove": "移除 embedding 模型"
       }
     },
     "optimizer": {
@@ -2047,7 +2017,7 @@
         "disabledSuffix": "(已禁用)",
         "thresholdSuffix": ", 阈值 {{threshold}}",
         "none": "无配置文件",
-        "noneHint": "此 Router 上无优化器运行。自定义下保存的步骤被保留但不使用。"
+        "noneHint": "此 router 上无优化器运行。自定义下保存的步骤被保留但不使用。"
       },
       "customHint": "拖动以重新排序，切换以启用。某些优化器使用阈值来控制它们修剪的激进程度。",
       "saveButton": "保存优化器",
@@ -2092,7 +2062,9 @@
         "saveFailed": "保存优化器出错",
         "previewFailed": "运行预览出错",
         "noProfileAvailable": "无可用的优化器配置文件。从配置文件页面创建一个。"
-      }
+      },
+      "enable": "启用优化器",
+      "offHint": "关闭：不运行任何优化器，请求原样发送。已保存的流程和配置文件会保留，重新开启即可恢复。"
     },
     "token": {
       "newButton": "新建令牌",
@@ -2195,9 +2167,9 @@
           "saveFailed": "保存令牌出错"
         },
         "limitsMode": "限制模式",
-        "limitsModeHint": "替换：仅应用此令牌限制。扩展：同时应用 Router 限制，以最严格为准。禁用：该模型没有限制。",
-        "limitsModeReplace": "替换 Router 限制",
-        "limitsModeExtend": "叠加 Router 限制",
+        "limitsModeHint": "替换：仅应用此令牌限制。扩展：同时应用 router 限制，以最严格为准。禁用：该模型没有限制。",
+        "limitsModeReplace": "替换 router 限制",
+        "limitsModeExtend": "叠加 router 限制",
         "limitsModeDisable": "完全无限制",
         "readOnly": "您可以查看此令牌，但无法更改：需要 router:write 或 token:write 权限。"
       }
@@ -2234,7 +2206,7 @@
       },
       "access": {
         "creator": "创建者（不限制）",
-        "assigned": "已分配（限制为其 Router）"
+        "assigned": "已分配（限制为其 router）"
       }
     },
     "security": {
@@ -2252,13 +2224,13 @@
         "disabledSuffix": ", 已禁用",
         "piiRedaction": "个人身份信息编辑({{target}})",
         "none": "无配置文件",
-        "noneHint": "此 Router 上无护栏和 PII 政策。自定义下保存的规则被保留但不使用。"
+        "noneHint": "此 router 上无护栏和 PII 政策。自定义下保存的规则被保留但不使用。"
       },
       "effective": {
-        "title": "在此 Router 上生效",
+        "title": "在此 router 上生效",
         "empty": "无：没有防护规则，也没有 PII 脱敏。",
         "loading": "正在加载生效内容",
-        "failed": "无法加载此 Router 上生效的内容"
+        "failed": "无法加载此 router 上生效的内容"
       },
       "saveButton": "保存安全设置",
       "saved": "已保存!",
@@ -2266,6 +2238,15 @@
         "assignFailed": "未能分配安全配置文件",
         "saveFailed": "保存安全设置出错",
         "noProfileAvailable": "无可用的安全配置文件。从配置文件页面创建一个。"
+      },
+      "enable": "启用安全",
+      "offHint": "关闭：不运行任何护栏或 PII 检查，请求按原样发送。已保存的规则、PII 策略和配置文件会保留；开启安全即可重新运行。",
+      "confirmOff": {
+        "message": "关闭安全会停止此路由器上的护栏和 PII 检查。请求将在没有它们的情况下发送。",
+        "counts": "规则：{{rules}} · PII 策略：{{pii}}",
+        "profile": "配置文件：{{profile}}",
+        "fallback": "无法统计将被停止的内容。请求将在没有护栏和 PII 检查的情况下发送。",
+        "confirm": "关闭安全"
       }
     },
     "profileDraft": {
@@ -2283,7 +2264,7 @@
       "title": "压缩器",
       "description": "将请求调整为每次尝试所选模型的上下文窗口大小。在路由后运行，独立于优化器。",
       "noPermission": "您无权查看压缩器。",
-      "offHint": "请求将按原样发送。启用该功能以压缩不适合所选模型上下文窗口的请求。",
+      "offHint": "请求将按原样发送。启用该功能以压缩不适合所选模型上下文窗口的请求。 已保存的配置会保留。",
       "enable": "启用压缩器",
       "contextCheck": {
         "label": "上下文检查",
@@ -2321,7 +2302,7 @@
         "loadFailed": "加载模型失败",
         "saveFailed": "保存压缩器时出错",
         "targetRange": "目标必须是10到100之间的整数。",
-        "summaryModelRequired": "请选择摘要模型：已启用LLM摘要策略。"
+        "summaryModelRequired": "请选择摘要模型：策略「$t(routers.compactor.policy.llm-summary.label)」已启用。"
       },
       "modeHints": {
         "never": "策略从不运行。",
@@ -2560,8 +2541,21 @@
           "origin_measured": "由 Routerly 测量"
         },
         "freeWindow": "免费额度窗口",
-        "freeWindowHint": "此连接中承载免费额度的窗口，由 quota-first 策略读取。留空 = 无免费额度。",
+        "freeWindowHint": "此连接中承载免费额度的窗口，由「$t(common.routingPolicies.labels.quota-first)」策略读取。留空 = 无免费额度。",
         "freeWindowNone": "无"
+      },
+      "copilot": {
+        "termsNote": "非官方集成：Copilot API 没有公开文档。请确认你的订阅方案和组织政策允许通过网关使用。一个 Copilot 许可仅限一人使用。",
+        "authorize": "使用 GitHub 授权",
+        "reauthorize": "使用 GitHub 重新授权",
+        "openStep": "打开",
+        "waiting": "正在等待你在 GitHub 上授权…",
+        "authorized": "已授权。保存连接以存储令牌。",
+        "expired": "代码已过期。请重新开始授权。",
+        "denied": "GitHub 上的授权被拒绝。",
+        "authorizeFirst": "保存前请先使用 GitHub 授权。",
+        "noAccess": "此账户无权访问 GitHub Copilot。",
+        "unreachable": "无法连接 GitHub。请重试。"
       }
     },
     "tree": {
@@ -2620,7 +2614,10 @@
         "resetFilters": "重置过滤器"
       },
       "empty": {
-        "noMatches": "没有模型与您的过滤器匹配。"
+        "noMatches": "没有模型与您的过滤器匹配。",
+        "noneTitle": "没有可推荐的模型",
+        "noneDesc": "目录中没有可推荐的模型。请手动添加模型。",
+        "noneProviderDesc": "目录中没有该提供商的模型：请用该提供商的 ID 手动添加模型"
       },
       "columns": {
         "model": "模型",
@@ -2835,14 +2832,15 @@
         },
         "providerUnits": "提供商单位",
         "unitsPerCall": "每次调用单位数",
-        "globalScope": "由所有 Router 共享（提供商配额）",
-        "global": "所有 Router",
+        "globalScope": "由所有 router 共享（提供商配额）",
+        "global": "所有 router",
         "providerWindow": "提供商窗口（真实数据）",
         "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic(Pro/Max订阅)",
-        "openaiOauth": "OpenAI(ChatGPT Plus/Pro订阅)"
+        "openaiOauth": "OpenAI(ChatGPT Plus/Pro订阅)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "保存更改",
       "createClone": "创建克隆",
@@ -3022,7 +3020,7 @@
         "ok": "可用（{{ms}} 毫秒）",
         "code": {
           "model_not_offered": "提供方未提供",
-          "not_chat_model": "不是 Chat 模型：仅能通过其他 API 使用",
+          "not_chat_model": "不是 chat 模型：仅能通过其他 API 使用",
           "requires_audio": "需要音频输入或输出",
           "unsupported_parameter": "某个请求参数不被此模型接受",
           "auth_failed": "提供方拒绝了密钥",
@@ -3030,15 +3028,16 @@
           "unreachable": "无法连接提供方",
           "not_testable": "不可测试（{{kind}}）",
           "upstream_error": "提供方返回了错误"
-        }
+        },
+        "oauthRejected": "连接 {{connection}} 的 OAuth 令牌无效或已过期"
       },
       "bulk": {
         "test": "测试",
         "testDone": "测试完成：{{ok}} 可用，{{failed}} 失败，{{skipped}} 不可测试。",
         "verify": "一致性检查",
-        "verifyConfirm": "一致性检查会对所选的 {{count}} 个 Chat 模型发送多次请求并消耗令牌。继续吗？",
+        "verifyConfirm": "一致性检查会对所选的 {{count}} 个 chat 模型发送多次请求并消耗令牌。继续吗？",
         "verifyDone": "一致性检查完成：{{ok}} 成功，{{failed}} 失败。",
-        "verifyNone": "一致性检查仅对 Chat 模型运行：未选择任何模型。",
+        "verifyNone": "一致性检查仅对 chat 模型运行：未选择任何模型。",
         "removeConfirm": "移除所选的 {{count}} 个模型？使用它们的路由器将失去对这些模型的访问。",
         "testMarked": "测试已停用：{{count}}。",
         "testEndpoint": "{{connection}} 的所有模型都返回 404：请检查连接的 endpoint。"
@@ -3280,8 +3279,39 @@
         "sso_no_group": "您的身份提供商组未映射到任何角色。请联系管理员为您授予访问权限。",
         "sso_disabled": "未启用单点登录。",
         "sso_reauth_required": "您的单点登录会话已结束。请通过身份提供商重新登录。",
-        "account_suspended": "此账户已被暂停：其身份提供商组不再匹配任何角色。请联系管理员。"
-      }
+        "account_suspended": "此账户已被暂停：其身份提供商组不再匹配任何角色。请联系管理员。",
+        "sso_failed": "单点登录失败。",
+        "sso_domain_not_allowed": "不允许此账户：只有允许域的 Google Workspace 账户可以登录。",
+        "sso_groups_overage": "您所属的组过多，身份提供方无法列出。请让管理员减少组数。",
+        "local_login_disabled": "密码登录已关闭：请使用单点登录。",
+        "sso_device_expired": "此代码未知、已过期或已使用。请在命令行中重新开始。",
+        "sso_device_login_off": "此登录系统未启用无需浏览器的命令行登录。",
+        "sso_device_provider_mismatch": "命令行请求的是另一个登录系统。",
+        "rate_limited": "尝试次数过多。请等待一分钟后重试。",
+        "sso_device_unconfirmed": "请先在此浏览器的本页面输入代码，然后再登录。",
+        "sso_invalid_credentials": "用户名或密码错误。"
+      },
+      "signInWith": "使用 {{name}} 登录",
+      "onlySso": "密码登录已关闭：请使用单点登录。",
+      "device": {
+        "title": "授权命令行",
+        "intro": "请输入终端中显示的代码。",
+        "codeLabel": "终端中的代码",
+        "continue": "继续",
+        "checking": "正在检查…",
+        "otherCode": "使用其他代码",
+        "warning": "仅当此登录是您从自己的终端发起且以下信息一致时才继续。",
+        "system": "登录系统",
+        "requested": "请求时间",
+        "ip": "IP 地址",
+        "host": "计算机（由客户端声明）",
+        "version": "命令行版本（由客户端声明）",
+        "approvedTitle": "命令行已授权",
+        "approvedText": "请返回终端。",
+        "back": "返回仪表板"
+      },
+      "username": "用户名",
+      "otherOptions": "其他登录方式"
     }
   },
   "setup": {
@@ -3410,7 +3440,7 @@
         "totalCalls": "总调用",
         "completionCalls": "完成调用",
         "routerCalls": "路由器调用",
-        "routerCallsHint": "路由策略决策调用（llm、semantic-intent），而非已路由的请求",
+        "routerCallsHint": "Routing-policy decision calls (「$t(common.routingPolicies.labels.llm)」, 「$t(common.routingPolicies.labels.semantic-intent)」), not routed requests",
         "guardrailCalls": "防护栏调用",
         "blockedCalls": "已阻止调用",
         "errors": "错误"
@@ -3442,7 +3472,8 @@
         "next": "下一个",
         "pageOf": "第 {{page}} / {{totalPages}} 页",
         "totalRecords": "({{count}} 总记录)"
-      }
+      },
+      "mcpNote": "MCP 调用没有令牌和费用：合计与图表仅统计模型调用。"
     },
     "record": {
       "back": "返回",
@@ -3520,9 +3551,9 @@
       "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "成功",
+      "error": "错误",
+      "blocked": "已阻止",
       "timeout": "Timeout",
       "budget_exceeded": "预算超支"
     },
@@ -3758,7 +3789,10 @@
     "actions": {
       "edit": "编辑",
       "delete": "删除"
-    }
+    },
+    "ssoProviderDeleted": "登录系统已删除",
+    "ssoProviderOff": "(已关闭)",
+    "noEmail": "登录系统未提供邮箱"
   },
   "userEdit": {
     "title": "编辑用户",
@@ -3774,7 +3808,7 @@
       "loadFailed": "未能加载用户",
       "saveFailed": "未能保存"
     },
-    "ssoManaged": "此账户由单点登录管理。电子邮件、角色和路由在每次登录时跟随身份提供商组；请在 设置 › 安全 中更改组映射。",
+    "ssoManaged": "此账户由 {{name}} 管理。邮箱、角色与路由器在每次登录时根据身份提供方的组决定；如需更改组映射，请到 $t(app.nav.settings) › $t(settings.tabs.access)。",
     "suspended": "此账户已被暂停：上次单点登录被拒绝，因为其组不匹配任何角色。显示的角色和路由为最后已知的值。下次单点登录成功后即可恢复使用。"
   },
   "roles": {
@@ -3903,7 +3937,7 @@
       },
       "editProfileTitle": "编辑 {{label}}",
       "builtinHint": "内置配置文件无法编辑。克隆一个以定制它。",
-      "assignHint": "此配置文件可以分配给任意数量的 Router。",
+      "assignHint": "此配置文件可以分配给任意数量的 router。",
       "noPermission": "您没有权限查看配置文件。",
       "label": "标签",
       "optimizers": "优化器",
@@ -3931,7 +3965,7 @@
       },
       "traceContent": {
         "label": "跟踪内容",
-        "hint": "捕获使用该配置文件进行路由和判定调用的提示和回答。默认关闭；不会为使用该配置的 Router 启用捕获。",
+        "hint": "捕获使用该配置文件进行路由和判定调用的提示和回答。默认关闭；不会为使用该配置的 router 启用捕获。",
         "toggle": "捕获路由和判定文本"
       },
       "fallbackStrategy": {
@@ -3945,7 +3979,7 @@
           },
           "retry-after-cooldown": {
             "label": "冷却后重试",
-            "description": "等待2秒后重试相同模型，每次请求最多重试两次，然后转到下一个模型。被健康策略禁用的模型不重试。"
+            "description": "等待2秒后重试相同模型，每次请求最多重试两次，然后转到下一个模型。被「$t(common.routingPolicies.labels.health)」策略置于冷却的模型不重试。"
           },
           "abort": {
             "label": "Abort",
@@ -3999,7 +4033,12 @@
       "title": "检查它是否有效",
       "restart": "重启 {{client}}，向它发送提示，然后寻找调用在",
       "usageLink": "使用",
-      "cliReports": "从同一机器，CLI报告它发现的内容:"
+      "cliReports": "从同一机器，CLI报告它发现的内容:",
+      "restartAgent": "重启代理，从 Microsoft 365 Copilot 向它发送一条消息，然后在此处查找调用："
+    },
+    "chatgptDesktop": {
+      "scope": "只有应用的 Codex 模式经过 Routerly。标准聊天不在范围内：其提示词不会到达 Routerly。",
+      "restart": "重启 {{client}}，在 Codex 模式（不是聊天）中开始会话，发送一条提示词，然后查找该调用："
     }
   },
   "connect": {
@@ -4037,9 +4076,9 @@
     },
     "examples": {
       "title": "代码示例",
-      "description": "为你的语言准备的可粘贴代码。端点和模型已填写；请将 token 替换为来自你的 Router 的一个。",
+      "description": "为你的语言准备的可粘贴代码。端点和模型已填写；请将 token 替换为来自你的 router 的一个。",
       "router": "Router",
-      "noRouter": "未选择 Router",
+      "noRouter": "未选择 router",
       "language": "语言",
       "variant": "调用类型",
       "variants": {
@@ -4048,7 +4087,7 @@
         "tools": "工具"
       },
       "tokenLink": "创建或查看 {{name}} 的 tokens",
-      "routersLink": "选择一个 Router 来创建其 token"
+      "routersLink": "选择一个 router 来创建其 token"
     }
   },
   "callConfig": {
@@ -4305,9 +4344,9 @@
         "candidate": "候选",
         "routing-llm": "路由 LLM",
         "guardrail": "安全阈值",
-        "semantic-intent": "语义意图",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "调用配置",
-        "decision-policy": "决策策略",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "决策模型排序"
       },
       "passthrough": "只要隐私要求生效，Passthrough 转发永远不合格：它使用客户端自己的凭证，Routerly 无法知道其计划、区域或保存期限。只有本路由器自己的模型才合格。",
@@ -4315,7 +4354,7 @@
       "blockingTitle": "没有符合条件的目的地。",
       "blocking": "如此保存后，路由器会以错误（503）拒绝所有请求。请在下方目的地声明缺失的声明，或放宽要求。",
       "summary": "{{eligible}} / {{total}} 个目的地接收请求。",
-      "otherExcluded": "{{count}} 个具有其他角色（路由、护栏、语义意图）的被排除目的地仅失去该功能。",
+      "otherExcluded": "{{count}} 个具有其他角色（「$t(privacy.eligibility.role.routing-llm)」、「$t(privacy.eligibility.role.guardrail)」、「$t(privacy.eligibility.role.semantic-intent)」）的被排除目的地仅失去该功能。",
       "fix": "Fix",
       "declare": "声明声明项"
     },
@@ -4347,11 +4386,11 @@
     "effects": {
       "title": "对路由器的影响",
       "hint": "具有隐私要求的路由器以及它们如何判断此声明（已保存版本）。",
-      "none": "尚无任何路由器设置隐私要求。请在路由器的 Routing 标签页中设置。",
+      "none": "尚无任何路由器设置隐私要求。请在路由器的 routing 标签页中设置。",
       "notUsed": "未被任何有要求的路由器使用。",
       "eligible": "满足要求",
       "excluded": "被排除",
-      "open": "打开 Routing 标签页",
+      "open": "Open routing tab",
       "loadFailed": "无法加载对路由器的影响。"
     }
   },
@@ -4420,7 +4459,7 @@
       "id": "Identifier",
       "idHint": "小写字母、数字和短横线。创建后不可更改；作为工具名的前缀。",
       "url": "URL（Streamable HTTP）",
-      "headers": "发送到服务器的 Header",
+      "headers": "发送到服务器的 header",
       "headersHint": "用于认证。值加密存储，之后不再显示；留空表示保持原值。",
       "timeout": "超时时间（秒）",
       "limits": "调用限制",
@@ -4475,7 +4514,7 @@
       "stdio": "本地命令 (stdio)",
       "stdioHint": "由 Routerly 在其自身机器上启动的程序。"
     },
-    "intro": "这些是 Routerly 代表您的客户端访问的 MCP 服务器。将它们的工具逐一开启为读取或写入；客户端通过网关访问这些服务器。",
+    "intro": "Routerly 向您的客户端提供其工具的 MCP 服务器",
     "oauth": {
       "intro": "适用于要求你登录而不是在请求头中发送密钥的服务器。",
       "use": "使用 OAuth",
@@ -4523,10 +4562,9 @@
   },
   "mcpGateway": {
     "title": "MCP 网关",
-    "subtitle": "为 MCP 客户端提供的端点，以及 Routerly 为这些端点所连接的 MCP 服务器。角色决定谁可以配置此区域；每个网关的访问模式决定谁可以调用它。",
     "tabs": {
-      "gateways": "网关",
-      "servers": "已连接的服务器"
+      "gateways": "Server",
+      "servers": "MCP 服务"
     },
     "columns": {
       "name": "网关",
@@ -4546,7 +4584,7 @@
       "confirmOpenButton": "设为开放"
     },
     "gateways": {
-      "intro": "网关是带有名称的端点，将您已连接服务器的部分工具提供给 MCP 客户端。",
+      "intro": "向您的客户端提供 MCP 工具的端点",
       "add": "添加网关",
       "empty": "尚无网关。先添加已连接的服务器，然后创建网关以向 MCP 客户端提供其工具。",
       "exposesCount": "工具：{{tools}} · 服务器：{{servers}}",
@@ -4561,7 +4599,7 @@
       "connect": "连接客户端"
     },
     "form": {
-      "back": "返回 MCP Gateway",
+      "back": "返回 MCP gateway",
       "titleNew": "添加网关",
       "titleEdit": "网关: {{name}}",
       "subtitle": "客户端连接的端点，以及它提供的工具。",
@@ -4610,7 +4648,7 @@
       "notFound": "未找到密钥。"
     },
     "connect": {
-      "desc": "将 MCP 客户端指向该端点，并在 Authorization 头中发送密钥。先用示例服务器测试（参见指南）。",
+      "desc": "将 MCP 客户端指向该端点，并在 authorization 头中发送密钥。先用示例服务器测试（参见指南）。",
       "endpoint": "端点",
       "config": "客户端配置",
       "configHint": "适用于使用远程服务器并支持 HTTP 头的客户端（如 Cursor、Claude Desktop 通过 mcp-remote 等）。",
@@ -4627,23 +4665,23 @@
   "spendGroups": {
     "list": {
       "title": "消费组",
-      "subtitle": "多个 Router 共用一个上限：组织 > 团队",
+      "subtitle": "多个 router 共用一个上限：组织 > 团队",
       "noPermission": "你没有查看消费组的权限。",
       "count": "{{count}} 个消费组",
       "count_other": "{{count}} 个消费组",
       "newGroup": "新建消费组",
-      "empty": "尚无消费组。创建一个即可为多个 Router 设置共同的支出上限。",
+      "empty": "尚无消费组。创建一个即可为多个 router 设置共同的支出上限。",
       "columns": {
         "name": "分组",
         "routers": "Router",
         "limits": "限额"
       },
-      "noRouters": "无 Router",
+      "noRouters": "无 router",
       "noLimits": "无上限：此组不做阻断",
       "edit": "编辑",
       "delete": "删除",
-      "deleteConfirm": "删除消费组“{{name}}”？其 Router 将不再受其上限制约。",
-      "deleteConfirmChildren": "删除消费组“{{name}}”？其 Router 将不再受其上限制约，子组将上移到其父级。",
+      "deleteConfirm": "删除消费组“{{name}}”？其 router 将不再受其上限制约。",
+      "deleteConfirmChildren": "删除消费组“{{name}}”？其 router 将不再受其上限制约，子组将上移到其父级。",
       "intro": {
         "title": "花费分组的用途是什么",
         "body": "一个花费分组将一个团队、一个项目或一个 API 密钥下的 router 集合在一个共同上限之下。它们的总花费会被一起计入；当分组达到上限时，分组内的每个 router（及其子分组中的 router）都会被拒绝，直到时间窗口重置。",
@@ -4667,12 +4705,12 @@
       "description": "描述",
       "parent": "父组",
       "parentNone": "无（顶级）",
-      "parentHint": "父组的限制同样适用于本组下的 Router。",
+      "parentHint": "父组的限制同样适用于本组下的 router。",
       "routers": "Router",
-      "routersPlaceholder": "选择 Router…",
-      "routersHint": "一个 Router 只能属于一个组。Orchestrator 和 Passthrough Router 无法加入。",
+      "routersPlaceholder": "选择 router…",
+      "routersHint": "一个 router 只能属于一个组。Orchestrator 和 passthrough router 无法加入。",
       "limits": "限额",
-      "limitsHint": "为本组及其子组下的 Router 设定总支出上限（覆盖所有模型）。任一上限达到后，这些 Router 会被拒绝，直至窗口重置。",
+      "limitsHint": "为本组及其子组下的 router 设定总支出上限（覆盖所有模型）。任一上限达到后，这些 router 会被拒绝，直至窗口重置。",
       "save": "保存"
     },
     "errors": {
@@ -4681,14 +4719,224 @@
       "deleteFailed": "删除消费组失败"
     }
   },
-  "catalog": {
-    "verifiedNotice": "目录仅列出已验证的模型：真实调用已获得响应，模型类型已确认，价格已对照提供商官方价目表核实。最近验证：{{date}}。",
-    "noVerified": "目录中尚无 {{provider}} 的已验证模型，因此不推荐任何模型。请从提供商自己提供的列表中添加模型。",
-    "noneVerified": "此目录没有已验证的模型：不推荐任何模型。仍可从提供商自己提供的列表中添加模型。",
-    "propose": "推荐模型",
-    "syncNotVerified": "目录中有 {{count}} 个模型未经验证，未被推荐。"
-  },
   "apiErrors": {
-    "model_not_selectable": "以下模型无法接收流量：{{models}}。请在“模型”页面启用它们，或选择其他模型。"
+    "model_not_selectable": "以下模型无法接收流量：{{models}}。请在“模型”页面启用它们，或选择其他模型。",
+    "api_key_required": "Ollama Cloud 需要 API 密钥。请在 ollama.com/settings/keys 创建一个",
+    "authorization_expired": "GitHub 授权已过期或被撤销。请重新授权。",
+    "github_unreachable": "无法连接到 GitHub。请重试。"
+  },
+  "access": {
+    "title": "访问",
+    "intro": "登录系统（单点登录）允许用户使用您的身份提供方登录。账户在首次登录时创建；角色和路由器来自提供方发送的组。您可以同时启用多个系统。",
+    "add": "添加登录系统",
+    "readOnly": "只读：需要 $t(app.nav.settings) 写权限才能修改。",
+    "noPermission": "您没有查看登录系统的权限。",
+    "emptyTitle": "尚未有登录系统",
+    "empty": "添加一个以允许使用 Keycloak、Microsoft Entra ID、Google、GitHub 或任何 OpenID Connect 提供方登录。",
+    "columns": {
+      "name": "名称",
+      "type": "类型",
+      "state": "状态",
+      "accounts": "账户数",
+      "lastTest": "上次测试"
+    },
+    "state": {
+      "enabled": "启用",
+      "disabled": "关闭"
+    },
+    "test": {
+      "never": "从未测试",
+      "ok": "通过",
+      "failed": "失败"
+    },
+    "edit": "编辑",
+    "view": "查看",
+    "enable": "开启",
+    "disable": "关闭",
+    "delete": "删除",
+    "close": "关闭",
+    "save": "保存",
+    "saving": "保存中…",
+    "confirmDelete": "删除登录系统 \"{{name}}\"？其 {{count}} 个关联账户将被暂停，无法再登录。",
+    "errors": {
+      "loadFailed": "无法加载登录系统。",
+      "saveFailed": "保存失败。",
+      "deleteFailed": "删除登录系统失败。",
+      "testFailed": "测试无法运行。"
+    },
+    "local": {
+      "title": "使用邮箱和密码登录",
+      "on": "开启",
+      "off": "关闭",
+      "toggle": "仅限单点登录",
+      "toggleHint": "关闭邮箱和密码登录：只有下方的登录系统能进行登录。",
+      "reason": {
+        "providers": "尚不可用：请先开启一个登录系统并运行连接测试。",
+        "accounts": "尚不可用：需要一位管理员（具有 $t(app.nav.settings) 写权限）通过一个已启用且通过测试的登录系统登录过，以便有人可以重新打开密码登录。"
+      },
+      "recovery": "如果身份提供方停止工作，可在服务运行的机器上重新开启密码登录：",
+      "confirm": "本地账户将无法再使用邮箱和密码登录，只能通过：{{systems}}。如果身份提供方出现故障，您可以在服务机器上使用 \"routerly auth local-login enable --recovery\" 重新开启密码登录。继续吗？",
+      "confirmLabel": "关闭密码登录"
+    },
+    "group": {
+      "cloud": "云端身份",
+      "enterprise": "企业与自托管",
+      "developer": "开发者",
+      "standard": "标准协议"
+    },
+    "ruleKind": {
+      "group": "身份提供方组",
+      "domain": "Google Workspace 域",
+      "org": "GitHub 组织 或 org/team"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "使用 Microsoft Entra ID（Azure AD）租户的工作账户登录。",
+        "register": "在 Microsoft Entra 管理中心：应用注册 › 新注册，平台选择 Web，并将此地址粘贴为重定向 URI。在 证书与密钥 下创建客户端密钥。在 令牌配置 中添加 groups 声明（security groups）：规则匹配组对象 ID。重定向 URI 必须使用 https；http 仅适用于 localhost。"
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "通过 Azure AD B2C 用户流程进行客户登录。",
+        "register": "在您的 B2C 租户中注册一个 Web 应用，并将此地址设为重定向 URI，并创建客户端密钥。B2C 本身不会发送组：在用户流程中添加自定义属性，并在 高级设置 中填写其声明名称；否则只会应用默认角色。重定向 URI 必须使用 https；http 仅适用于 localhost。"
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "使用 Amazon Cognito 用户池登录。",
+        "register": "在用户池：应用集成 › 应用客户端，启用授权码授权，并将此地址作为回调 URL。组会出现在 cognito:groups 声明中。重定向 URI 必须使用 https；http 仅适用于 localhost。"
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "使用公司域的 Google 账户登录。个人 Google 账户将被拒绝。",
+        "register": "在 Google Cloud 控制台：APIs & Services › Credentials › OAuth client ID (Web 应用)，并将此地址粘贴为授权重定向 URI。规则匹配账户的 Workspace 域。重定向 URI 必须使用 https；http 仅适用于 localhost。"
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "使用 Keycloak 服务器中的 realm 登录。",
+        "register": "在 realm 中：Clients › Create client (OpenID Connect)，开启 Client authentication 并设置密钥，并将此地址添加到 Valid redirect URIs。若要发送组，请添加映射器 \"Group Membership\" 并关闭 \"Full group path\"。"
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "使用 Okta 授权服务器登录。",
+        "register": "在 Okta：Applications › Create App Integration (OIDC, Web application)，将此地址设为登录重定向 URI。向授权服务器添加一个 groups 声明（可用正则过滤），使组随令牌返回。"
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "使用 GitHub 登录。规则匹配组织（\"org\"）和团队（\"org/team\"）；账户需有已验证的主要邮箱。",
+        "register": "在 GitHub：Settings › Developer settings › OAuth Apps › New OAuth App，使用此地址作为授权回调 URL，并创建客户端密钥。限制 OAuth 应用的组织在未批准此应用前对登录不可见。"
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "任何发布 OpenID Connect 发现文档的身份提供方。",
+        "register": "在提供方处注册一个机密或公共客户端，并将此地址作为重定向 URI。组必须包含在 ID 令牌中（默认声明为 \"groups\"）。"
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "支持纯 OAuth 2.0（无 ID 令牌）的提供方：通过 userinfo 端点识别用户。",
+        "register": "在提供方注册客户端并将此地址设为重定向 URI，然后填写其授权、令牌和 userinfo 端点，以及 userinfo 返回中各字段的名称。"
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "使用 LDAP 目录的用户名和密码登录。"
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "使用 Active Directory 域的 Windows 账户名和密码登录。"
+      }
+    },
+    "field": {
+      "issuer": "发行者 URL",
+      "serverUrl": "服务器 URL",
+      "realm": "Realm",
+      "domain": "Okta 域",
+      "authServer": "授权服务器",
+      "allowedDomains": "允许的域",
+      "tenantId": "租户 ID",
+      "tenant": "B2C 租户名称",
+      "policy": "用户流程（policy）",
+      "region": "AWS 区域",
+      "userPoolId": "用户池 ID",
+      "authorizationUrl": "授权 URL",
+      "tokenUrl": "令牌 URL",
+      "userinfoUrl": "Userinfo URL",
+      "idField": "ID 字段",
+      "emailField": "邮箱字段",
+      "nameField": "姓名字段",
+      "groupsField": "组字段",
+      "baseDn": "基准 DN",
+      "userFilter": "用户筛选器",
+      "groupBaseDn": "组基准 DN",
+      "groupFilter": "组筛选器",
+      "security": "连接安全",
+      "caCertificate": "CA 证书"
+    },
+    "fieldHint": {
+      "tenantId": "租户 GUID，而非 \"common\" 或域名。",
+      "allowedDomains": "逗号分隔。只有这些域的 Google Workspace 账户可以登录。",
+      "idField": "userinfo 返回中用以标识用户的字段；该字段不会改变。",
+      "groupsField": "可选。若不填写则只应用默认角色。",
+      "ldap_serverUrl": "ldaps:// 或 ldap://，非标准端口时请带上端口。",
+      "ldap_userFilter": "必须包含 {username}，登录时会替换为输入的名称。",
+      "ldap_idField": "用于识别用户的属性；它永远不会改变。",
+      "ldap_groupBaseDn": "可选。填写后将在此处搜索组，而不是读取用户属性。仅计算直接成员。",
+      "ldap_caCertificate": "可选。私有证书颁发机构的 PEM 证书。"
+    },
+    "form": {
+      "back": "返回 $t(settings.tabs.access)",
+      "titleNew": "添加登录系统",
+      "titleEdit": "登录系统 {{name}}",
+      "pickType": "提供方类型",
+      "pickTypeFirst": "请先选择提供方类型。",
+      "label": "名称",
+      "labelHint": "显示在登录按钮上，例如 \"Sign in with Company SSO\"。",
+      "id": "标识符",
+      "idHint": "小写字母、数字和连字符。之后无法更改。",
+      "lockedHint": "当有账户关联时锁定。若要连接不同的身份提供方，请创建一个新的登录系统。",
+      "clientId": "客户端 ID",
+      "clientSecret": "客户端密钥",
+      "secretKept": "已存储：留空以保留当前值",
+      "secretNone": "无（公共客户端，PKCE）",
+      "removeSecret": "移除已存储的密钥",
+      "redirectUri": "重定向 URI",
+      "publicUrlWarning": "此地址使用 localhost，提供方会将用户返回到错误位置。请先设置服务的公共 URL（设置 › 常规）。",
+      "enabled": "启用",
+      "enabledHint": "在登录页为该系统添加按钮。",
+      "test": "测试连接",
+      "testing": "测试中…",
+      "testOk": "连接正常",
+      "testFailed": "连接失败",
+      "testHintOidc": "读取提供方的发现文档，不会尝试登录。",
+      "testHintOauth": "仅检查提供方端点是否有响应，不会尝试登录。",
+      "mappings": "组映射",
+      "mappingsHint": {
+        "group": "身份提供方组的成员会获得角色和路由器。按此顺序检查规则：第一个匹配项决定角色，所有匹配项共同决定路由器。",
+        "domain": "属于某 Google Workspace 域的用户会获得角色和路由器。按此顺序检查规则：第一个匹配项决定角色，所有匹配项共同决定路由器。",
+        "org": "属于 GitHub 组织（\"org\"）或团队（\"org/team\"）的成员会获得角色和路由器。按此顺序检查规则：第一个匹配项决定角色，所有匹配项共同决定路由器。"
+      },
+      "noMappings": "尚无规则。",
+      "addRule": "添加规则",
+      "removeRule": "移除 {{group}} 的规则",
+      "role": "角色",
+      "allRouters": "所有路由器",
+      "defaultRole": "默认角色",
+      "defaultRoleNone": "无：拒绝没有匹配规则的用户",
+      "defaultRoleHint": "没有匹配规则的用户将在每个路由器上获得此角色；若未设置则拒绝登录。",
+      "groupsClaim": "组声明",
+      "groupsClaimHint": "列出组的声明（或 userinfo 字段）。留空以使用该类型的默认值。",
+      "scopes": "作用域",
+      "scopesHint": "空格分隔。留空以使用该类型的默认值。",
+      "sessionMaxHours": "会话时长（小时）",
+      "sessionMaxHoursHint": "在身份提供方登录后，会话可续期的最长时间，范围 1 到 720 小时。超过后需要重新登录。默认 12 小时。",
+      "deviceLogin": "无需浏览器的命令行登录",
+      "deviceLoginHint": "适用于 SSH、容器和 CI：用户在另一台设备上输入命令行显示的代码。",
+      "bindDn": "绑定 DN",
+      "bindPassword": "绑定密码",
+      "securityNone": "无",
+      "plaintextWarning": "未加密时，密码会以明文在网络上传输。",
+      "testHintLdap": "建立连接，使用绑定 DN 登录并读取基准 DN。不会尝试用户登录。",
+      "testNeedsPassword": "要测试连接，请先保存，或重新输入绑定密码。",
+      "groupsAttribute": "组属性",
+      "groupsAttributeHint": "列出所属组的用户属性。留空则使用 memberOf。设置了组基准 DN 时忽略此项。"
+    }
   }
 }

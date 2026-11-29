@@ -31,7 +31,7 @@ beforeEach(() => {
   setAuth(['mcpgw:read', 'mcpgw:manage']);
 });
 
-describe('MCP Gateway section', () => {
+describe('MCP gateway section', () => {
   it('without mcpgw:read the route sends the user home', async () => {
     setAuth(['model:read']);
     renderAt('/dashboard/mcp');
@@ -50,11 +50,11 @@ describe('MCP Gateway section', () => {
     expect(router.state.location.pathname).toBe('/dashboard/mcp/gateways/main');
   });
 
-  it('the second tab shows the connected servers', async () => {
+  it('the second tab shows the connected servers (MCP services)', async () => {
     const user = userEvent.setup();
     renderAt('/dashboard/mcp');
     await screen.findByText('Public');
-    await user.click(screen.getByRole('tab', { name: 'Connected servers' }));
+    await user.click(screen.getByRole('tab', { name: 'MCP services' }));
     expect(await screen.findByText(/No MCP servers yet/)).toBeInTheDocument();
   });
 

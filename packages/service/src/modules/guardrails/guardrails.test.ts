@@ -12,7 +12,7 @@ vi.mock('../reverse-proxy/execute.js', () => ({
 }));
 vi.mock('../usage/tracker.js', () => ({ trackUsage: vi.fn(() => Promise.resolve()) }));
 vi.mock('../routing/intent/classifier.js', () => ({ classifyIntent: vi.fn() }));
-vi.mock('../embeddings/dispatch.js', () => ({ getEmbeddingProvider: vi.fn() }));
+vi.mock('../embeddings/dispatch.js', () => ({ getEmbeddingProvider: vi.fn(), embeddingTypeFor: (p: string) => (p === 'ollama' || p === 'ollama-cloud' ? 'ollama' : 'openai'), }));
 
 import { checkGuardrails, buildRequestInjection, injectingRules, type GuardrailRouterCtx } from './guardrails.js';
 import { readConfig } from '../config/loader.js';

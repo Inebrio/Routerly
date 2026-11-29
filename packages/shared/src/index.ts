@@ -179,7 +179,7 @@ export {
 // Compactor contract (ROUT-729)
 export { REWRITE_VERSION, REWRITE_BACKENDS, REWRITE_INTENSITIES, REWRITE_DEFAULTS, REWRITE_SKIP_REASONS, REWRITE_FALLBACK_REASONS } from './types/rewrite.js';
 export type { RewriteConfig, RewriteBackendId, RewriteIntensity, RewriteSkipReason, RewriteFallbackReason } from './types/rewrite.js';
-export { COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, CONTEXT_POLICY_DEFAULTS } from './types/compactor.js';
+export { COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, CONTEXT_POLICY_DEFAULTS, activeCompactor } from './types/compactor.js';
 export type {
   CompactorMode,
   CompactorPolicyId,
@@ -215,9 +215,9 @@ export { EXAMPLE_LANGUAGES, EXAMPLE_VARIANTS, EXAMPLE_PLACEHOLDER_TOKEN, buildEx
 export {
   RANKING_ALGORITHMS, RANKING_DECISION_MIN_CONFIDENCE, DECISION_POLICY_MIN_CONFIDENCE, DECISION_POLICY_MODES, ROUTING_POLICY_TYPES, QUOTA_RESERVE_DEFAULT_PERCENT, DEFAULT_RANKING_ALGORITHM, SELECTOR_TYPES, NOTIFICATION_EVENTS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, DEFAULT_ROUTER_TIMEOUT_MS, LOCAL_SLOW_PROVIDERS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TYPES, isCompletionCall, blocksResponseStreaming,
   suggestConnectionLabel, isConnectionLabelTaken, suggestRouterSlug, CAPABILITY_KEYS, normalizeCapabilities, isDecisionModel, isEmbeddingModel, hasPrice,
-  isModelRoutable, modelStatus, MODEL_STATUSES, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF, CATALOG_VERIFICATION_KINDS, isVerifiedCatalogModel,
+  isModelRoutable, modelStatus, MODEL_STATUSES, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF,
 } from './types/config.js';
-export type { CatalogSyncSummary, SsoConfig, SsoGroupMapping, ModelUsage } from './types/config.js';
+export type { CatalogSyncSummary, ModelUsage } from './types/config.js';
 export type { QuotaReserveConfig } from './types/config.js';
 export type { ConnectionQuota, DeclaredQuotaWindow, QuotaOrigin, QuotaWindowKind, QuotaUnit, QuotaReading, QuotaWindowStatus } from './types/config.js';
 export { quotaWindowKind } from './types/config.js';
@@ -313,5 +313,13 @@ export type { ModelKind, ModelTestCode, ModelTestResult } from './types/model-ki
 
 export type { McpGatewayToolScope, McpGatewayToolConfig, McpDiscoveredTool, McpServerConfig, McpServerView, McpOAuthConfig, McpOAuthState, McpOAuthStatus, McpOAuthStatusView, McpGatewaySecret, McpGatewayAccess, McpGatewayConfig, McpGatewaySecretView, McpGatewayView, McpCatalogEntry, McpTransport, McpStdioConfig, McpStdioView } from './types/mcp-gateway.js';
 export { MCP_GATEWAY_DEFAULT_TIMEOUT_MS, MCP_GATEWAY_DEFAULT_MAX_RESPONSE_BYTES, MCP_GATEWAY_TOOL_SEPARATOR, MCP_GATEWAY_SECRET_PREFIX } from './types/mcp-gateway.js';
-export { INTEGRATION_TEST_CODES } from './types/config.js';
+export { INTEGRATION_TEST_CODES, CATALOG_ERROR_CODES } from './types/config.js';
+export type { CatalogErrorCode, CatalogErrorCause } from './types/config.js';
 export type { IntegrationTestCode, IntegrationTestResult } from './types/config.js';
+
+export { formatBudgetUsd } from './money.js';
+export { oauthTokenHasInnerWhitespace } from './oauth-token.js';
+
+// Single sign-on catalogue (ROUT-626)
+export { SSO_PROVIDER_TYPES, SSO_TYPE_GROUPS, ssoTypeOf, normalizeSsoParams, ssoIdentityKeys, ssoPlaceholderEmail, isSsoPlaceholderEmail, isSsoAccount, ssoProviderIdOf, isDeviceLoginOn, parseDomains, SSO_SESSION_MAX_HOURS_DEFAULT, SSO_MAX_HOURS_RANGE, SSO_EMAIL } from './types/sso.js';
+export type { SsoProtocol, SsoTypeId, SsoTypeGroup, SsoGroupMapping, SsoFieldSpec, SsoTypeDescriptor, SsoProvider, SsoProviderView, SsoPublicProvider, SsoDeviceRequest, LegacySsoConfig, SsoParamIssue } from './types/sso.js';

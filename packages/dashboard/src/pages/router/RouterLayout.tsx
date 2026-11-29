@@ -79,8 +79,8 @@ export function RouterLayout() {
           <div>
             <h1 style={{ margin: 0 }}>
               {isNew
-                ? (newKind && newKind !== 'router'
-                    ? t('routers.layout.newKind', { kind: t(`routers.general.kind.${newKind}.label`) })
+                ? (newKind === 'orchestrator' ? t('routers.list.newOrchestrator')
+                    : newKind === 'passthrough' ? t('routers.list.newPassthrough')
                     : t('routers.layout.newRouter'))
                 : router?.name || t('routers.layout.loading')}
             </h1>

@@ -59,6 +59,18 @@ export const CLIENT_REGISTRY: readonly ClientMeta[] = [
     modes: ['llm', 'mcp'],
   },
   {
+    id: 'chatgpt-desktop',
+    label: 'ChatGPT Desktop',
+    supportState: 'auto-configurable',
+    wireFormat: 'openai',
+    docSlug: 'integrations/clients/chatgpt-desktop',
+    configKind: 'toml',
+    configPathHint: '~/.codex/config.toml',
+    // The app's Codex mode reads the same config.toml as the Codex CLI. Its
+    // chat mode is not documented as routable, so it is not listed.
+    modes: ['llm', 'mcp'],
+  },
+  {
     id: 'opencode',
     label: 'OpenCode',
     supportState: 'auto-configurable',
@@ -141,6 +153,18 @@ export const CLIENT_REGISTRY: readonly ClientMeta[] = [
     configPathHint: 'Environment variables, no file',
     modes: ['llm'],
   },
+  {
+    id: 'microsoft-copilot',
+    label: 'Microsoft 365 Copilot',
+    supportState: 'documented',
+    wireFormat: 'openai',
+    docSlug: 'integrations/microsoft-copilot-desktop',
+    configKind: 'env',
+    configPathHint: 'tools/microsoft-copilot-agent/.env',
+    // Only the custom engine agent of tools/microsoft-copilot-agent reaches
+    // Routerly; Copilot itself has no endpoint setting to point at it.
+    modes: ['llm'],
+  },
 ];
 
 /**
@@ -187,7 +211,8 @@ export function buildSnippet(meta: ClientMeta, baseUrl: string, token: string): 
         '4. Apply and restart the app, then pick a model from the picker.',
       ].join('\n');
     }
-    case 'codex': {
+    case 'codex':
+    case 'chatgpt-desktop': {
       return [
         'model_provider = "routerly"',
         '',
@@ -289,6 +314,11 @@ export function buildSnippet(meta: ClientMeta, baseUrl: string, token: string): 
         '4. Model ID: routerly/ada, or any model registered in your router.',
       ].join('\n');
     }
+    case 'microsoft-copilot': {
+      // Read by the custom engine agent in tools/microsoft-copilot-agent. The
+      // Entra app and the admin upload that make it reachable are in the docs.
+      return [`ROUTERLY_BASE_URL=${root}`, `ROUTERLY_TOKEN=${token}`, `ROUTERLY_MODEL=${AUTO_MODEL}`].join('\n');
+    }
     default: {
       // Any other SDK app: the two environment variables its official SDK reads.
       if (meta.wireFormat === 'anthropic') {
@@ -332,6 +362,15 @@ export function buildMcpSnippet(meta: ClientMeta, baseUrl: string, mcpToken: str
         null,
         2
       );
+    }
+    case 'chatgpt-desktop': {
+      // Same config.toml as Codex. The header is static: a GUI app does not
+      // inherit the shell variables that the `codex` snippet relies on.
+      return [
+        '[mcp_servers.routerly]',
+        `url = "${endpoint}"`,
+        `http_headers = { Authorization = "Bearer ${mcpToken}" }`,
+      ].join('\n');
     }
     case 'codex': {
       return [

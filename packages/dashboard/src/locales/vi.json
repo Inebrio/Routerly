@@ -41,7 +41,7 @@
       "updateAvailable": "Routerly v{{latest}} có sẵn. Bạn đang dùng v{{current}}.",
       "updateLink": "Cập nhật trong Cài đặt",
       "mfaRequired": "Xác thực hai yếu tố là bắt buộc cho phiên bản này.",
-      "mfaLink": "Thiết lập 2FA trong Hồ sơ của bạn",
+      "mfaLink": "Thiết lập 2FA trong hồ sơ của bạn",
       "mfaSuffix": "để bảo mật tài khoản của bạn.",
       "telemetryTitle": "Routerly không bao giờ gửi dữ liệu tự động.",
       "telemetryBody": "Bạn có muốn giúp đỡ bằng cách gửi số liệu cài đặt ẩn danh không? Chỉ loại sự kiện, phiên bản, nền tảng và một ID ngẫu nhiên — không có dữ liệu cá nhân, không có IP.",
@@ -228,7 +228,7 @@
         "llm": "Chính sách định tuyến AI",
         "rate-limit": "Chính sách giới hạn tỷ lệ",
         "budget-remaining": "Chính sách ngân sách còn lại",
-        "window-pacing": "Chính Sách Điều Chỉnh Cửa Sổ",
+        "window-pacing": "Chính sách điều chỉnh cửa sổ",
         "semantic-intent": "Chính sách ý định ngữ nghĩa",
         "health": "Chính sách sức khỏe",
         "context": "Chính sách ngữ cảnh",
@@ -239,7 +239,7 @@
         "model-preference": "Chính sách ưa thích mô hình",
         "quota-first": "Chính sách quota-first",
         "decision": "Mô hình quyết định",
-        "quota-reserve": "Chính sách Dự trữ hạn ngạch"
+        "quota-reserve": "Chính sách dự trữ hạn ngạch"
       },
       "descriptions": {
         "context": "Cho điểm mô hình dựa trên cửa sổ ngữ cảnh có sẵn. Gán 0 cho các mô hình có cửa sổ ngữ cảnh nhỏ hơn độ dài yêu cầu ước tính, ngăn chặn lỗi cắt ngắn.",
@@ -255,13 +255,13 @@
         "semantic-intent": "Phân loại yêu cầu theo ý định ngữ nghĩa bằng cách sử dụng nhúng, sau đó giới hạn nhóm ứng cử viên cho các mô hình được ánh xạ tới ý định đó. Các trận đấu tự tin lọc cứng nhóm; các trận đấu không rõ ràng hợp nhất nhóm top-2; yêu cầu chưa biết vượt qua tất cả các ứng cử viên.",
         "model-preference": "Khi khách hàng yêu cầu một mô hình cụ thể (không routerly/ada), trao một điểm bonus có thể cấu hình cho mô hình đó. Khi không có sở thích nào được bày tỏ, chính sách sẽ tình nguyện. Vị trí trong danh sách kiểm soát bao nhiêu sở thích có trọng lượng so với các chính sách khác.",
         "quota-first": "Ưu tiên các mô hình mà kết nối còn hạn mức miễn phí. Khi hết, mô hình nhận điểm cơ sở hoặc chỉ được thử như lựa chọn cuối cùng.",
-        "decision": "Mô hình quyết định đánh giá yêu cầu. Ở chế độ Models, nó cho điểm từng ứng viên; ở chế độ Intents, nó nhận diện danh mục và loại bỏ các ứng viên nằm ngoài danh mục đó. Nếu nó không chắc chắn hoặc không trả lời, chính sách sẽ không hành động.",
+        "decision": "Mô hình quyết định đánh giá yêu cầu. Ở chế độ models, nó cho điểm từng ứng viên; ở chế độ intents, nó nhận diện danh mục và loại bỏ các ứng viên nằm ngoài danh mục đó. Nếu nó không chắc chắn hoặc không trả lời, chính sách sẽ không hành động.",
         "quota-reserve": "Dành riêng phần cuối của hạn ngạch nhà cung cấp cho các router ưu tiên. Dưới mức dự trữ, các router khác thử các mô hình pay-per-use trước và chỉ sau đó mới dùng mô hình theo hạn ngạch; mô hình không bao giờ bị loại và không yêu cầu nào bị chặn."
       },
       "selectModel": "Chọn mô hình",
       "context": {
         "allowCompaction": "Cho phép nén",
-        "allowCompactionHint": "Thay vì loại trừ một mô hình có cửa sổ ngữ cảnh quá nhỏ, cho phép Compactor thu nhỏ yêu cầu để phù hợp. Chỉ có hiệu lực khi Compactor của router đang kích hoạt.",
+        "allowCompactionHint": "Thay vì loại trừ một mô hình có cửa sổ ngữ cảnh quá nhỏ, cho phép compactor thu nhỏ yêu cầu để phù hợp. Chỉ có hiệu lực khi compactor của router đang kích hoạt.",
         "feasibilityRatio": "Tỷ lệ khả thi",
         "compactScore": "Điểm nén",
         "ratioInvalid": "Tỷ lệ khả thi phải lớn hơn 1.",
@@ -353,8 +353,8 @@
         "modePick": "Chọn cách mô hình đánh giá yêu cầu.",
         "modelsHint": "Nó cho điểm từng ứng viên của router. Điểm số của nó được tính cùng với các chính sách khác.",
         "intentsModeHint": "Nó nhận diện danh mục của yêu cầu và chỉ giữ lại các ứng viên thuộc danh mục đó.",
-        "intentsHint": "Mỗi intent nhóm các cụm từ ví dụ của một danh mục. Đặt các mô hình ứng viên cho mỗi intent trong tab Routing của router.",
-        "guidanceHint": "Hướng dẫn theo từng mô hình trong tab Models cũng áp dụng cho chính sách này.",
+        "intentsHint": "Mỗi intent nhóm các cụm từ ví dụ của một danh mục. Đặt các mô hình ứng viên cho mỗi intent trong tab routing của router.",
+        "guidanceHint": "Hướng dẫn theo từng mô hình trong tab models cũng áp dụng cho chính sách này.",
         "minConfidenceHint": "Dưới mức độ tin cậy này, chính sách sẽ không hành động."
       }
     },
@@ -399,7 +399,7 @@
       "piiModeRedact": "Che giấu",
       "piiModeReversible": "Có thể đảo ngược",
       "piiModeRedactHint": "Các khớp được thay thế bằng nhãn cố định và không thể phục hồi.",
-      "piiModeReversibleHint": "Các khớp được thay thế bằng các chỗ giữ chỗ như [EMAIL_1]; câu trả lời bạn nhận được có giá trị gốc trả lại. Bản đồ được giữ trong bộ nhớ chỉ cho một yêu cầu. Hình ảnh, âm thanh và tập tin không được quét, và các tuyến Passthrough giữ nguyên từ chối yêu cầu (422).",
+      "piiModeReversibleHint": "Các khớp được thay thế bằng các chỗ giữ chỗ như [EMAIL_1]; câu trả lời bạn nhận được có giá trị gốc trả lại. Bản đồ được giữ trong bộ nhớ chỉ cho một yêu cầu. Hình ảnh, âm thanh và tập tin không được quét, và các tuyến passthrough giữ nguyên từ chối yêu cầu (422).",
       "invalidRegexLines": "Regex không hợp lệ ở dòng: {{lines}}",
       "policyN": "Chính sách {{n}}",
       "customPatterns": "Mẫu tùy chỉnh (regex, mỗi mẫu một dòng)",
@@ -449,7 +449,7 @@
       "awsSessionTokenLabel": "Token phiên",
       "awsSessionTokenOptionalHint": "(tùy chọn, cho thông tin đăng nhập tạm thời)",
       "awsSessionTokenPlaceholder": "AQoDYXdz…",
-      "gcpProjectId": "ID Dự án GCP",
+      "gcpProjectId": "ID dự án GCP",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "Vị trí",
       "gcpLocationDefaultHint": "(mặc định: us-central1)",
@@ -460,12 +460,12 @@
       "optional": "(tùy chọn)",
       "webProvider": {
         "unofficialWarningTitle": "Nhà cung cấp không chính thức - sử dụng với rủi ro của riêng bạn.",
-        "unofficialWarningBody": "Tích hợp này dựa vào một API nội bộ không được tài liệu có thể thay đổi hoặc phá vỡ mà không có thông báo. Nó có thể vi phạm Điều khoản dịch vụ của nhà cung cấp và có thể dẫn đến đình chỉ tài khoản.",
+        "unofficialWarningBody": "Tích hợp này dựa vào một API nội bộ không được tài liệu có thể thay đổi hoặc phá vỡ mà không có thông báo. Nó có thể vi phạm điều khoản dịch vụ của nhà cung cấp và có thể dẫn đến đình chỉ tài khoản.",
         "accessTokenLabel": "Token truy cập",
         "sessionTokenLabel": "Token phiên",
         "accessTokenPlaceholder": "eyJ…",
         "sessionTokenPlaceholder": "Dán giá trị cookie sessionKey (sk-ant-sid…)",
-        "openaiInstructions": "Trong khi đăng nhập vào ChatGPT, mở <code>https://chatgpt.com/api/auth/session</code> trong tab mới. Sao chép giá trị của trường <code>accessToken</code> (bắt đầu bằng <code>eyJ</code>). Token có hiệu lực khoảng 10 ngày; hãy dán token mới khi Test bắt đầu thất bại với lỗi 401. Để truy cập đáng tin cậy, hãy điền vào trường <strong>cf_clearance</strong> bên dưới.",
+        "openaiInstructions": "Trong khi đăng nhập vào ChatGPT, mở <code>https://chatgpt.com/api/auth/session</code> trong tab mới. Sao chép giá trị của trường <code>accessToken</code> (bắt đầu bằng <code>eyJ</code>). Token có hiệu lực khoảng 10 ngày; hãy dán token mới khi test bắt đầu thất bại với lỗi 401. Để truy cập đáng tin cậy, hãy điền vào trường <strong>cf_clearance</strong> bên dưới.",
         "anthropicInstructions": "<strong>Cách lấy khóa phiên của bạn:</strong> Khi đã đăng nhập vào <code>https://claude.ai</code>, nhấn F12 để mở DevTools. Chrome/Edge: <strong>Application</strong> → Cookies → <code>https://claude.ai</code>. Firefox: <strong>Storage</strong> → Cookies → <code>https://claude.ai</code>. Sao chép <strong>Value</strong> của cookie <code>sessionKey</code> (bắt đầu bằng <code>sk-ant-sid</code>, ví dụ <code>sk-ant-sid02-</code>). Đây là cookie HttpOnly nên không hiển thị được từ bảng điều khiển của trang. Khóa vẫn hợp lệ cho đến khi bạn đăng xuất hoặc hết hạn; hãy dán khóa mới nếu Kiểm tra bắt đầu thất bại."
       },
       "subscriptionProvider": {
@@ -475,19 +475,25 @@
         "authFilePathPlaceholder": "~/.codex/auth.json (mặc định)",
         "anthropicTitle": "Sử dụng đăng ký Claude Pro/Max của bạn.",
         "anthropicRunCommandStep": "Chạy lệnh này và sao chép token nó in:",
-        "anthropicPasteTokenStep": "Dán token vào trường <em>Token OAuth đăng ký</em> bên dưới.",
-        "termsNote": "Tạo lại khi hết hạn. Sử dụng đăng ký thông qua cổng có thể vi phạm Điều khoản dịch vụ của nhà cung cấp.",
+        "anthropicPasteTokenStep": "Dán token vào trường <em>token OAuth đăng ký</em> bên dưới.",
+        "termsNote": "Tạo lại khi hết hạn. Sử dụng đăng ký thông qua cổng có thể vi phạm điều khoản dịch vụ của nhà cung cấp.",
         "openaiTitle": "Sử dụng đăng ký ChatGPT Plus/Pro của bạn thông qua ứng dụng Codex.",
         "openaiLoginStep": "Đăng nhập vào ứng dụng máy tính để bàn Codex bằng tài khoản ChatGPT Plus/Pro của bạn.",
         "openaiAutoRefreshStep": "Routerly đọc token truy cập của bạn từ <code>~/.codex/auth.json</code> và làm mới nó tự động. Không cần sao chép/dán thủ công.",
-        "openaiAuthFilePathStep": "Để lại trường <em>Đường dẫn tệp xác thực</em> trống để sử dụng mặc định, hoặc nhập đường dẫn tùy chỉnh nếu ứng dụng Codex của bạn lưu trữ xác thực ở nơi khác.",
-        "openaiTermsNote": "Sử dụng đăng ký thông qua cổng có thể vi phạm Điều khoản dịch vụ của nhà cung cấp."
+        "openaiAuthFilePathStep": "Để lại trường <em>đường dẫn tệp xác thực</em> trống để sử dụng mặc định, hoặc nhập đường dẫn tùy chỉnh nếu ứng dụng Codex của bạn lưu trữ xác thực ở nơi khác.",
+        "openaiTermsNote": "Sử dụng đăng ký thông qua cổng có thể vi phạm điều khoản dịch vụ của nhà cung cấp.",
+        "tokenWhitespace": "Token có khoảng trắng hoặc xuống dòng bên trong. Dán lại toàn bộ token, không có chúng."
       },
       "copyCode": {
         "copiedTooltip": "Đã sao chép!",
         "copyTooltip": "Sao chép vào bộ nhớ tạm",
         "copiedLabel": "Đã sao chép",
         "copyLabel": "Sao chép"
+      },
+      "apiKeyTokenLabel": "Khóa API / token",
+      "ollamaCloud": {
+        "keyPlaceholder": "Khóa API Ollama Cloud",
+        "keyInstructions": "Tạo khóa tại <site>ollama.com/settings/keys</site>. Endpoint mặc định: https://ollama.com/v1"
       }
     },
     "copyBlock": {
@@ -505,7 +511,8 @@
         "openclaw": "Chạy cái này một lần. OpenClaw mặc định là giao vận sse, mà Routerly không phục vụ, vì vậy giao vận được đặt rõ ràng.",
         "cursor": "Đặt điều này trong <code>~/.cursor/mcp.json</code>, hoặc trong <code>.cursor/mcp.json</code> để giới hạn nó cho một dự án.",
         "cline": "Đặt điều này trong <code>~/.cline/mcp.json</code>, hoặc dán nó vào Cấu hình máy chủ MCP trong bảng điều khiển Cline.",
-        "zed": "Đặt điều này trong <code>settings.json</code> của Zed của bạn, cùng với bất kỳ máy chủ ngữ cảnh nào khác."
+        "zed": "Đặt điều này trong <code>settings.json</code> của Zed của bạn, cùng với bất kỳ máy chủ ngữ cảnh nào khác.",
+        "chatgptDesktop": "Mở <code>~/.codex/config.toml</code> (hoặc <code>$CODEX_HOME/config.toml</code> nếu biến này được đặt), dán khối này vào cuối tệp, rồi khởi động lại ChatGPT Desktop. Ứng dụng đọc tệp này ở chế độ Codex; chế độ trò chuyện không được bao phủ."
       }
     },
     "unsavedChanges": {
@@ -521,17 +528,6 @@
         "optimizers": "Trình tối ưu hóa",
         "routerOverhead": "Tính chế độ bộ định tuyến",
         "compactor": "Compactor"
-      },
-      "policyType": {
-        "llm": "Định tuyến AI",
-        "rateLimit": "Giới hạn tỷ lệ",
-        "budgetRemaining": "Ngân sách còn lại",
-        "windowPacing": "Điều Chỉnh Cửa Sổ",
-        "semanticIntent": "Ý định ngữ nghĩa",
-        "modelPreference": "Ưa thích mô hình",
-        "quotaFirst": "Hạn mức trước",
-        "quotaReserve": "Dự trữ hạn ngạch",
-        "decision": "Mô hình quyết định"
       },
       "systemPrompt": "nhắc hệ thống",
       "responseText": "văn bản phản hồi",
@@ -675,7 +671,6 @@
         "window": "Khoảng thời gian",
         "noData": "Không có dữ liệu hạn ngạch",
         "reserve": "Dự trữ",
-        "title": "Dự trữ hạn ngạch",
         "source": "Nguồn",
         "extraCost": "Phí thêm cho 1M token",
         "kept": "giữ lại",
@@ -705,6 +700,12 @@
           "no_intent": "Yêu cầu không khớp với intent nào.",
           "no_candidate": "Không có mô hình nào của intent được nhận diện đang hoạt động trên router này."
         }
+      },
+      "panel": {
+        "routerRequest": "Yêu cầu tới router",
+        "routerResponse": "Phản hồi của router",
+        "modelRequest": "Yêu cầu tới mô hình",
+        "modelResponse": "Phản hồi của mô hình"
       }
     },
     "rankingAlgorithm": {
@@ -720,7 +721,7 @@
         "decision-model": {
           "label": "Mô hình quyết định",
           "description": "Mô hình quyết định nhận yêu cầu và kết quả của tất cả các chính sách, rồi xếp hạng từng ứng viên. Nếu không thể trả lời hoặc không đủ chắc chắn, thuật toán mặc định sẽ xếp hạng thay thế.",
-          "orchestratorDescription": "Mô hình quyết định nhận yêu cầu và các tín hiệu của từng router ứng viên (sức khỏe, tỷ lệ, công bằng, hiệu năng, ngân sách), rồi xếp hạng chúng. Nếu không thể trả lời hoặc không đủ chắc chắn, thuật toán mặc định sẽ xếp hạng thay thế."
+          "orchestratorDescription": "Mô hình quyết định nhận yêu cầu và các tín hiệu của từng router ứng viên («$t(common.routingPolicies.labels.health)», «$t(common.routingPolicies.labels.rate-limit)», «$t(common.routingPolicies.labels.fairness)», «$t(common.routingPolicies.labels.performance)», «$t(common.routingPolicies.labels.budget-remaining)»), rồi xếp hạng chúng. Nếu không thể trả lời hoặc không đủ chắc chắn, thuật toán mặc định sẽ xếp hạng thay thế."
         }
       },
       "fromProfileHint": "Hiển thị từ hồ sơ định tuyến được gán. Thay đổi nó trên trang hồ sơ.",
@@ -771,8 +772,8 @@
         "missing": "Mô hình này không còn tồn tại. Chọn mô hình khác.",
         "wrong_kind": "Loại mô hình này không phù hợp với chức năng. Chọn mô hình khác."
       },
-      "openModels": "Mở Mô hình",
-      "openConnections": "Mở Kết nối",
+      "openModels": "Mở mô hình",
+      "openConnections": "Mở kết nối",
       "none": "Không có mô hình nào để chọn: bật một mô hình trong Mô hình.",
       "loadError": "Không tải được danh sách mô hình. Hãy tải lại trang."
     },
@@ -1120,7 +1121,7 @@
         "logLevel": "Mức nhật ký",
         "logLevelHint": "Kiểm soát mức độ chi tiết của nhật ký dịch vụ.",
         "publicUrl": "URL công khai",
-        "publicUrlHint": "URL cơ sở mà dịch vụ có thể truy cập được từ các khách hàng bên ngoài (ví dụ: <code>http://192.168.1.10:3000</code>). Được sử dụng trong phần <strong>Cách kết nối</strong> của từng bộ định tuyến. Hữu ích khi bảng điều khiển chạy trên máy hoặc cổng khác với dịch vụ.",
+        "publicUrlHint": "URL cơ sở mà dịch vụ có thể truy cập được từ các khách hàng bên ngoài (ví dụ: <code>http://192.168.1.10:3000</code>). Được sử dụng trong phần <strong>cách kết nối</strong> của từng bộ định tuyến. Hữu ích khi bảng điều khiển chạy trên máy hoặc cổng khác với dịch vụ.",
         "usageRetention": "Giữ lại mức sử dụng",
         "noLimit": "Không có giới hạn",
         "maxAgeDays": "Tuổi tối đa (ngày)",
@@ -1131,7 +1132,7 @@
       },
       "internationalization": {
         "heading": "Quốc tế hóa",
-        "defaultLanguage": "Ngôn ngữ Mặc định",
+        "defaultLanguage": "Ngôn ngữ mặc định",
         "defaultLanguageHint": "Ngôn ngữ bảng điều khiển cho những người dùng chưa chọn ngôn ngữ của riêng họ. Không ghi đè lựa chọn cá nhân của người dùng."
       },
       "telemetry": {
@@ -1181,7 +1182,7 @@
         },
         "slack": {
           "label": "Slack",
-          "description": "API Bot Slack"
+          "description": "API bot Slack"
         },
         "teams": {
           "label": "Microsoft Teams",
@@ -1197,59 +1198,59 @@
         }
       },
       "events": {
-        "providerError": "Nhà cung cấp - Lỗi",
-        "providerDegraded": "Nhà cung cấp - Đã giảm",
-        "providerRecovered": "Nhà cung cấp - Đã phục hồi",
-        "providerRateLimited": "Nhà cung cấp - Giới hạn tỷ lệ",
-        "routingNoCandidates": "Định tuyến - Không có ứng cử viên",
-        "routingFallbackUsed": "Định tuyến - Dự phòng được sử dụng",
-        "authLoginFailed": "Xác thực - Đăng nhập không thành công",
-        "authTokenInvalid": "Xác thực - Token không hợp lệ",
-        "configModelAdded": "Cấu hình - Mô hình được thêm",
-        "configModelDeleted": "Cấu hình - Mô hình bị xóa",
-        "configRouterCreated": "Cấu hình - Bộ định tuyến được tạo",
-        "configRouterDeleted": "Cấu hình - Bộ định tuyến bị xóa",
-        "budgetThresholdReached": "Ngân sách - Ngưỡng đạt được",
-        "budgetExceeded": "Ngân sách - Vượt quá",
-        "budgetReset": "Ngân sách - Đặt lại",
-        "systemStartup": "Hệ thống - Khởi động",
-        "systemShutdown": "Hệ thống - Tắt",
-        "systemUpdateAvailable": "Hệ thống - Cập nhật có sẵn",
+        "providerError": "Nhà cung cấp - lỗi",
+        "providerDegraded": "Nhà cung cấp - đã giảm",
+        "providerRecovered": "Nhà cung cấp - đã phục hồi",
+        "providerRateLimited": "Nhà cung cấp - giới hạn tỷ lệ",
+        "routingNoCandidates": "Định tuyến - không có ứng cử viên",
+        "routingFallbackUsed": "Định tuyến - dự phòng được sử dụng",
+        "authLoginFailed": "Xác thực - đăng nhập không thành công",
+        "authTokenInvalid": "Xác thực - token không hợp lệ",
+        "configModelAdded": "Cấu hình - mô hình được thêm",
+        "configModelDeleted": "Cấu hình - mô hình bị xóa",
+        "configRouterCreated": "Cấu hình - bộ định tuyến được tạo",
+        "configRouterDeleted": "Cấu hình - bộ định tuyến bị xóa",
+        "budgetThresholdReached": "Ngân sách - ngưỡng đạt được",
+        "budgetExceeded": "Ngân sách - vượt quá",
+        "budgetReset": "Ngân sách - đặt lại",
+        "systemStartup": "Hệ thống - khởi động",
+        "systemShutdown": "Hệ thống - tắt",
+        "systemUpdateAvailable": "Hệ thống - cập nhật có sẵn",
         "systemPermissionsUnsafe": "Hệ thống – Quyền tệp không an toàn",
-        "quotaThresholdReached": "Ngân sách – Hạn mức mô hình gần đạt giới hạn",
-        "quotaExhausted": "Ngân sách – Hạn mức mô hình đã cạn",
-        "quotaReset": "Ngân sách – Hạn mức mô hình đã đặt lại"
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset"
       },
       "removeChannelTooltip": "Xóa kênh",
       "removeChannelConfirm": "Xóa kênh?",
       "formUpdatedHint": "Biểu mẫu được cập nhật - lưu để áp dụng.",
       "hmacSigningKeyPlaceholder": "Khóa ký HMAC",
       "perms": {
-        "routerRead": "Bộ định tuyến - Đọc",
-        "routerWrite": "Bộ định tuyến - Ghi",
-        "modelRead": "Mô hình - Đọc",
-        "modelWrite": "Mô hình - Ghi",
-        "userRead": "Người dùng - Đọc",
-        "userWrite": "Người dùng - Ghi",
-        "reportRead": "Báo cáo - Đọc",
-        "settingsRead": "Cài đặt - Đọc",
-        "settingsWrite": "Cài đặt - Ghi",
-        "notificationWrite": "Thông báo - Ghi",
-        "tokenRead": "Token - Đọc",
-        "tokenWrite": "Token - Ghi",
-        "roleWrite": "Vai trò - Ghi",
-        "auditRead": "Nhật ký kiểm toán - Đọc",
-        "modulesRead": "Mô-đun - Đọc",
-        "connectionsRead": "Kết nối - Đọc",
-        "connectionsManage": "Kết nối - Quản lý",
-        "resilienceRead": "Khả năng phục hồi - Đọc",
-        "resilienceManage": "Khả năng phục hồi - Quản lý",
-        "profilesRead": "Hồ sơ định tuyến - Đọc",
-        "profilesManage": "Hồ sơ định tuyến - Quản lý",
-        "optimizersRead": "Trình tối ưu hóa - Đọc",
-        "optimizersManage": "Trình tối ưu hóa - Quản lý",
-        "experimentsRead": "Thí nghiệm - Đọc",
-        "experimentsManage": "Thí nghiệm - Quản lý",
+        "routerRead": "Bộ định tuyến - đọc",
+        "routerWrite": "Bộ định tuyến - ghi",
+        "modelRead": "Mô hình - đọc",
+        "modelWrite": "Mô hình - ghi",
+        "userRead": "Người dùng - đọc",
+        "userWrite": "Người dùng - ghi",
+        "reportRead": "Báo cáo - đọc",
+        "settingsRead": "Cài đặt - đọc",
+        "settingsWrite": "Cài đặt - ghi",
+        "notificationWrite": "Thông báo - ghi",
+        "tokenRead": "Token - đọc",
+        "tokenWrite": "Token - ghi",
+        "roleWrite": "Vai trò - ghi",
+        "auditRead": "Nhật ký kiểm toán - đọc",
+        "modulesRead": "Mô-đun - đọc",
+        "connectionsRead": "Kết nối - đọc",
+        "connectionsManage": "Kết nối - quản lý",
+        "resilienceRead": "Khả năng phục hồi - đọc",
+        "resilienceManage": "Khả năng phục hồi - quản lý",
+        "profilesRead": "Hồ sơ định tuyến - đọc",
+        "profilesManage": "Hồ sơ định tuyến - quản lý",
+        "optimizersRead": "Trình tối ưu hóa - đọc",
+        "optimizersManage": "Trình tối ưu hóa - quản lý",
+        "experimentsRead": "Thí nghiệm - đọc",
+        "experimentsManage": "Thí nghiệm - quản lý",
         "traceCapture": "Nội dung truy vết – Bật và xóa",
         "traceRead": "Nội dung truy vết – Xem",
         "mcpgwRead": "Máy chủ MCP – Xem",
@@ -1400,7 +1401,7 @@
         }
       },
       "edit": {
-        "backToList": "Quay lại Thông báo",
+        "backToList": "Quay lại thông báo",
         "back": "Quay lại",
         "heading": "Chỉnh sửa kênh {{provider}}",
         "subtitle": "Cập nhật cấu hình cho kênh thông báo này.",
@@ -1420,7 +1421,7 @@
         }
       },
       "create": {
-        "backToList": "Quay lại Thông báo",
+        "backToList": "Quay lại thông báo",
         "changeType": "Thay đổi loại",
         "pickerHeading": "Chọn loại kênh",
         "pickerSubtitle": "Chọn nhà cung cấp thông báo để cấu hình.",
@@ -1623,8 +1624,14 @@
       "add": "Thêm",
       "removeConfirm": "Xóa kho lưu trữ \"{{url}}\"?",
       "channelDefault": "Mặc định của kho",
-      "verifiedOf": "Đã xác minh {{verified}}/{{total}} mô hình. Xác minh lần cuối: {{date}}.",
-      "verifiedNone": "Đã xác minh 0/{{total}} mô hình: không có mô hình nào được đề xuất."
+      "causes": {
+        "http_error": "{{file}}: trạng thái HTTP {{status}}",
+        "timeout": "{{file}}: không có phản hồi kịp thời",
+        "unreachable": "{{file}}: không thể truy cập máy chủ",
+        "invalid_content": "{{file}}: không phải danh mục hợp lệ",
+        "checksum_mismatch": "{{file}}: checksum không khớp",
+        "no_file": "index.json: không có tệp cho phiên bản {{version}}"
+      }
     },
     "about": {
       "headings": {
@@ -1675,14 +1682,15 @@
     "security": {
       "authentication": "Xác thực",
       "requireMfa": "Yêu cầu xác thực hai yếu tố cho tất cả người dùng",
-      "requireMfaHint": "Khi được bật, người dùng chưa thiết lập 2FA sẽ thấy lời nhắc để làm như vậy sau khi đăng nhập. Người dùng có thể cấu hình 2FA trên trang Hồ sơ của họ.",
+      "requireMfaHint": "Khi được bật, người dùng chưa thiết lập 2FA sẽ thấy lời nhắc để làm như vậy sau khi đăng nhập. Người dùng có thể cấu hình 2FA trên trang hồ sơ của họ.",
       "savedSuccess": "Cài đặt đã được lưu thành công.",
       "saving": "Đang lưu…",
       "saveSettings": "Lưu cài đặt",
       "errors": {
         "loadFailed": "Không thể tải cài đặt",
         "saveFailed": "Không thể lưu cài đặt"
-      }
+      },
+      "filePermissionsHeading": "Quyền truy cập tệp"
     },
     "title": "Cài đặt",
     "subtitle": "Cấu hình cho Routerly",
@@ -1695,46 +1703,8 @@
       "users": "Người dùng",
       "roles": "Vai trò",
       "audit": "Nhật ký kiểm toán",
-      "about": "Giới thiệu"
-    },
-    "sso": {
-      "title": "Đăng nhập một lần (OIDC)",
-      "intro": "Cho phép mọi người đăng nhập bằng nhà cung cấp danh tính của bạn. Tài khoản được tạo ở lần đăng nhập đầu tiên; vai trò và router lấy từ các nhóm do nhà cung cấp gửi. Tài khoản cục bộ vẫn hoạt động bình thường.",
-      "enabled": "Bật đăng nhập một lần",
-      "enabledHint": "Thêm nút “Đăng nhập bằng SSO” vào trang đăng nhập.",
-      "issuer": "URL nhà phát hành (Issuer)",
-      "clientId": "ID máy khách",
-      "clientSecret": "Khóa bí mật của máy khách",
-      "secretKept": "Đã lưu — để trống để giữ nguyên",
-      "secretNone": "Không có (máy khách công khai, PKCE)",
-      "removeSecret": "Xóa khóa bí mật đã lưu",
-      "redirectUri": "URI chuyển hướng",
-      "redirectUriHint": "Hãy đăng ký địa chỉ này với nhà cung cấp danh tính làm địa chỉ chuyển hướng được phép.",
-      "groupsClaim": "Claim nhóm",
-      "groupsClaimHint": "Claim của ID token liệt kê các nhóm của người dùng.",
-      "defaultRole": "Vai trò khi không có nhóm nào khớp",
-      "defaultRoleNone": "Không có — từ chối đăng nhập",
-      "defaultRoleHint": "Khi đã đặt vai trò, người dùng không có nhóm được ánh xạ sẽ nhận vai trò đó trên mọi router.",
-      "mappings": "Ánh xạ nhóm",
-      "mappingsHint": "Quy tắc khớp đầu tiên cấp vai trò; tất cả quy tắc khớp cùng nhau cấp các router. Quy tắc không có router sẽ cấp mọi router. Vai trò và router được cập nhật ở mỗi lần đăng nhập.",
-      "noMappings": "Chưa có quy tắc nào: không ai đăng nhập được trừ khi đã đặt vai trò mặc định.",
-      "group": "Nhóm của nhà cung cấp danh tính",
-      "role": "Vai trò",
-      "allRouters": "Tất cả router",
-      "addRule": "Thêm quy tắc",
-      "removeRule": "Xóa quy tắc cho {{group}}",
-      "save": "Lưu",
-      "test": "Kiểm tra kết nối",
-      "saved": "Đã lưu cài đặt đăng nhập một lần.",
-      "testOk": "{{issuer}} phản hồi và công bố tài liệu discovery hợp lệ.",
-      "errors": {
-        "loadFailed": "Không thể tải cài đặt đăng nhập một lần",
-        "saveFailed": "Không thể lưu cài đặt đăng nhập một lần",
-        "testFailed": "Không thể kết nối tới nhà cung cấp danh tính"
-      },
-      "sessionMaxHours": "Thời lượng phiên (giờ)",
-      "sessionMaxHoursHint": "Sau số giờ này kể từ lần đăng nhập vào nhà cung cấp danh tính, mọi người phải đăng nhập lại ở đó. Các thay đổi và việc xóa nhóm tại nhà cung cấp có hiệu lực vào lúc đó (phiên đang mở có thể kéo dài thêm tối đa một giờ). Từ 1 đến 720.",
-      "publicUrlWarning": "URI chuyển hướng đang dùng localhost, nhưng bạn không ở trên máy này. Hãy đặt URL công khai trước tại Cài đặt › Chung (CLI: routerly service configure --public-url), rồi đăng ký URI chuyển hướng hiển thị ở đây với nhà cung cấp danh tính."
+      "about": "Giới thiệu",
+      "access": "Truy cập"
     }
   },
   "routers": {
@@ -1897,7 +1867,7 @@
       },
       "connect": {
         "heading": "Cách kết nối",
-        "intro": "Hướng bất kỳ SDK OpenAI hay Anthropic nào tới Routerly và sử dụng <tokenLink>token bộ định tuyến</tokenLink> làm khóa API. Thay thế <code>{{token}}</code> bên dưới bằng của bạn. Mô hình <code>{{model}}</code> trao quyền chọn cho Routerly; bất kỳ ID mô hình nào từ <modelsLink>Mô hình</modelsLink> cũng hoạt động.",
+        "intro": "Hướng bất kỳ SDK OpenAI hay Anthropic nào tới Routerly và sử dụng <tokenLink>token bộ định tuyến</tokenLink> làm khóa API. Thay thế <code>{{token}}</code> bên dưới bằng của bạn. Mô hình <code>{{model}}</code> trao quyền chọn cho Routerly; bất kỳ ID mô hình nào từ <modelsLink>mô hình</modelsLink> cũng hoạt động.",
         "openaiSdk": "SDK OpenAI",
         "openaiBaseUrlHint": "URL cơ sở <code>{{baseUrl}}</code>, cùng với bất kỳ trường nhà cung cấp \"tương thích OpenAI\" nào.",
         "anthropicSdk": "SDK Anthropic",
@@ -1907,7 +1877,7 @@
         "passthrough": {
           "heading": "Cách kết nối",
           "intro": "Passthrough chuyển tiếp từng yêu cầu mà không sửa đổi — hãy sử dụng <strong>khóa nhà cung cấp riêng của bạn</strong> làm khóa API, không bao giờ là token Routerly. Routerly không lưu trữ hoặc cấp thông tin xác thực cho bộ định tuyến này; bất cứ điều gì máy khách gửi đi thẳng đến nhà cung cấp.",
-          "noLimits": "Ngân sách và giới hạn không áp dụng cho bộ định tuyến này: chi phí lưu lượng Passthrough không xác định, vì vậy không bao giờ được kiểm tra hoặc tính vào bất kỳ giới hạn chi tiêu nào.",
+          "noLimits": "Ngân sách và giới hạn không áp dụng cho bộ định tuyến này: chi phí lưu lượng passthrough không xác định, vì vậy không bao giờ được kiểm tra hoặc tính vào bất kỳ giới hạn chi tiêu nào.",
           "openaiTitle": "OpenAI SDK",
           "openaiBase": "Base URL <code>{{url}}</code> — không có hậu tố <code>/v1</code>, SDK vẫn thêm đường dẫn của nó chính xác như cách nó sẽ làm đối với API OpenAI thực tế.",
           "anthropicTitle": "Anthropic SDK",
@@ -1937,19 +1907,19 @@
         "notificationChannelsHint": "Ngoài các kênh phù hợp toàn cục, cũng gửi sự kiện của router này đến các kênh này.",
         "saveChanges": "Lưu các thay đổi",
         "createRouter": "Tạo bộ định tuyến",
-        "createOrchestrator": "Tạo Orchestrator",
-        "createPassthrough": "Tạo Passthrough",
-        "quotaPriorityHint": "Router ưu tiên tiếp tục dùng mô hình theo hạn ngạch ngay cả dưới mức dự trữ của chính sách Dự trữ hạn ngạch; dưới mức dự trữ, các router khác thử các mô hình pay-per-use trước. Điều này chỉ có tác dụng khi router dùng chính sách đó.",
+        "createOrchestrator": "Tạo orchestrator",
+        "createPassthrough": "Tạo passthrough",
+        "quotaPriorityHint": "Router ưu tiên tiếp tục dùng mô hình theo hạn ngạch ngay cả dưới mức dự trữ của «$t(common.routingPolicies.labels.quota-reserve)»; dưới mức dự trữ, các router khác thử các mô hình pay-per-use trước. Điều này chỉ có tác dụng khi router dùng chính sách đó.",
         "quotaPriority": "Ưu tiên hạn ngạch",
         "quotaPriorityToggle": "Router ưu tiên cho hạn ngạch"
       }
     },
     "orchestrator": {
-      "notOrchestrator": "Bộ định tuyến này không phải là Nhạc trưởng.",
+      "notOrchestrator": "Bộ định tuyến này không phải là nhạc trưởng.",
       "candidateRouters": "Bộ định tuyến ứng cử viên",
-      "candidateRoutersHint": "Các bộ định tuyến mà Nhạc trưởng này chuyển tiếp yêu cầu đến. Trọng lượng ảnh hưởng đến tần suất chọn mỗi ứng cử viên; chỉ tên, id, trọng lượng và giới hạn tùy chọn theo ứng cử viên của nó được hiển thị ở đây.",
+      "candidateRoutersHint": "Các bộ định tuyến mà nhạc trưởng này chuyển tiếp yêu cầu đến. Trọng lượng ảnh hưởng đến tần suất chọn mỗi ứng cử viên; chỉ tên, id, trọng lượng và giới hạn tùy chọn theo ứng cử viên của nó được hiển thị ở đây.",
       "routingPolicies": "Chính sách định tuyến",
-      "routingPoliciesHint": "Một Orchestrator chấm điểm mỗi Router ứng cử viên như một toàn thể, vì vậy chỉ các chính sách sức khỏe, giới hạn tỷ lệ và công bằng áp dụng ở đây. Các loại chính sách khác chọn từ các mô hình riêng của bộ định tuyến, mà Orchestrator không có.",
+      "routingPoliciesHint": "Orchestrator chấm điểm từng router ứng viên như một tổng thể, nên ở đây chỉ áp dụng các chính sách sau: «$t(common.routingPolicies.labels.health)», «$t(common.routingPolicies.labels.rate-limit)», «$t(common.routingPolicies.labels.fairness)», «$t(common.routingPolicies.labels.performance)» và «$t(common.routingPolicies.labels.budget-remaining)». Các loại chính sách khác chọn trong các mô hình riêng của router, mà orchestrator không có.",
       "router": "Bộ định tuyến",
       "selectRouter": "Chọn bộ định tuyến",
       "weight": "Trọng lượng",
@@ -1957,8 +1927,8 @@
       "usageLimits": "Giới hạn sử dụng cho ứng cử viên này",
       "limitCount": "{{count}} giới hạn",
       "limitCount_other": "{{count}} giới hạn",
-      "usageLimitsHint": "Giới hạn sử dụng tùy chọn chỉ áp dụng cho yêu cầu mà Nhạc trưởng này chuyển tiếp cho ứng cử viên này.",
-      "empty": "Chưa có bộ định tuyến ứng cử viên nào. Một Nhạc trưởng cần ít nhất một trước khi nó có thể chuyển tiếp yêu cầu.",
+      "usageLimitsHint": "Giới hạn sử dụng tùy chọn chỉ áp dụng cho yêu cầu mà nhạc trưởng này chuyển tiếp cho ứng cử viên này.",
+      "empty": "Chưa có bộ định tuyến ứng cử viên nào. Một nhạc trưởng cần ít nhất một trước khi nó có thể chuyển tiếp yêu cầu.",
       "addCandidate": "Thêm ứng cử viên",
       "saved": "Đã lưu!",
       "saveCandidates": "Lưu ứng cử viên",
@@ -1981,13 +1951,13 @@
         "customMode": "Tùy chỉnh",
         "routingProfile": "Hồ sơ định tuyến",
         "builtinSuffix": "(được xây dựng trong)",
-        "profileHint": "Các chính sách đến từ hồ sơ và theo dõi những thay đổi của nó. Chỉnh sửa chúng trên trang Hồ sơ, hoặc chuyển sang Tùy chỉnh để bắt đầu từ một bản sao của chúng.",
+        "profileHint": "Các chính sách đến từ hồ sơ và theo dõi những thay đổi của nó. Chỉnh sửa chúng trên trang Hồ sơ, hoặc chuyển sang tùy chỉnh để bắt đầu từ một bản sao của chúng.",
         "saved": "Đã lưu!",
         "saveRoutingConfiguration": "Lưu cấu hình định tuyến"
       },
       "targetModels": {
         "heading": "Mô hình mục tiêu",
-        "hint": "Xác định nhóm mô hình mà các Chính sách sẽ lọc và chọn từ đó. Các nhắc tùy chọn hướng dẫn AI Router khi chọn mỗi mô hình.",
+        "hint": "Xác định nhóm mô hình mà các chính sách sẽ lọc và chọn từ đó. Các nhắc tùy chọn hướng dẫn AI router khi chọn mỗi mô hình.",
         "endpointModel": "Mô hình điểm cuối",
         "selectModel": "Chọn mô hình",
         "promptDefinition": "Định nghĩa nhắc",
@@ -2043,11 +2013,11 @@
       "profileSelect": {
         "ariaLabel": "Hồ sơ trình tối ưu hóa",
         "builtinLabel": "{{label}} (được xây dựng trong)",
-        "hint": "Các bước đến từ hồ sơ và theo dõi những thay đổi của nó. Chỉnh sửa chúng trên trang Hồ sơ, hoặc chuyển sang Tùy chỉnh để bắt đầu từ một bản sao của chúng.",
+        "hint": "Các bước đến từ hồ sơ và theo dõi những thay đổi của nó. Chỉnh sửa chúng trên trang Hồ sơ, hoặc chuyển sang tùy chỉnh để bắt đầu từ một bản sao của chúng.",
         "disabledSuffix": "(vô hiệu hóa)",
         "thresholdSuffix": ", ngưỡng {{threshold}}",
         "none": "Không có hồ sơ",
-        "noneHint": "Không có quá trình tối ưu trên router này. Các bước lưu dưới mục Tùy chỉnh được giữ nhưng không sử dụng."
+        "noneHint": "Không có quá trình tối ưu trên router này. Các bước lưu dưới mục tùy chỉnh được giữ nhưng không sử dụng."
       },
       "customHint": "Kéo để sắp xếp lại, bật để bật. Một số trình tối ưu hóa sử dụng ngưỡng để kiểm soát mức độ tích cực cắt của họ.",
       "saveButton": "Lưu trình tối ưu hóa",
@@ -2092,7 +2062,9 @@
         "saveFailed": "Lỗi khi lưu trình tối ưu hóa",
         "previewFailed": "Lỗi khi chạy xem trước",
         "noProfileAvailable": "Không có hồ sơ trình tối ưu hóa nào có sẵn. Tạo một từ trang Hồ sơ."
-      }
+      },
+      "enable": "Bật bộ tối ưu",
+      "offHint": "Tắt: không bộ tối ưu nào chạy, yêu cầu được gửi nguyên trạng. Hồ sơ và các bước đã lưu được giữ lại; bật lại để dùng tiếp."
     },
     "token": {
       "newButton": "Token mới",
@@ -2247,12 +2219,12 @@
       "profileSelect": {
         "ariaLabel": "Hồ sơ bảo mật",
         "builtinLabel": "{{label}} (được xây dựng trong)",
-        "hint": "Tường lửa và chính sách PII đến từ hồ sơ và theo dõi những thay đổi của nó. Chỉnh sửa chúng trên trang Hồ sơ, hoặc chuyển sang Tùy chỉnh để bắt đầu từ một bản sao của chúng.",
+        "hint": "Tường lửa và chính sách PII đến từ hồ sơ và theo dõi những thay đổi của nó. Chỉnh sửa chúng trên trang Hồ sơ, hoặc chuyển sang tùy chỉnh để bắt đầu từ một bản sao của chúng.",
         "blockingSuffix": ", chặn",
         "disabledSuffix": ", vô hiệu hóa",
         "piiRedaction": "Làm mờ PII ({{target}})",
         "none": "Không có hồ sơ",
-        "noneHint": "Không có chính sách bảo vệ hay PII áp dụng cho router này. Các luật lưu dưới mục Tùy chỉnh được giữ nhưng không sử dụng."
+        "noneHint": "Không có chính sách bảo vệ hay PII áp dụng cho router này. Các luật lưu dưới mục tùy chỉnh được giữ nhưng không sử dụng."
       },
       "effective": {
         "title": "Áp dụng trên router này",
@@ -2266,6 +2238,15 @@
         "assignFailed": "Không thể gán hồ sơ bảo mật",
         "saveFailed": "Lỗi khi lưu cài đặt bảo mật",
         "noProfileAvailable": "Không có hồ sơ bảo mật nào có sẵn. Tạo một từ trang Hồ sơ."
+      },
+      "enable": "Bật bảo mật",
+      "offHint": "Tắt: không có kiểm tra guardrail hoặc PII nào chạy, yêu cầu được gửi nguyên trạng. Quy tắc, chính sách PII và hồ sơ đã lưu được giữ lại; bật bảo mật để chạy lại.",
+      "confirmOff": {
+        "message": "Tắt bảo mật sẽ dừng kiểm tra guardrail và PII trên bộ định tuyến này. Yêu cầu sẽ được gửi mà không có chúng.",
+        "counts": "Quy tắc: {{rules}} · chính sách PII: {{pii}}",
+        "profile": "Hồ sơ: {{profile}}",
+        "fallback": "Không thể đếm những gì sẽ dừng. Yêu cầu sẽ được gửi mà không có kiểm tra guardrail và PII.",
+        "confirm": "Tắt bảo mật"
       }
     },
     "profileDraft": {
@@ -2283,7 +2264,7 @@
       "title": "Compactor",
       "description": "Phù hợp yêu cầu vào cửa sổ ngữ cảnh của mô hình được chọn cho mỗi lần thử. Chạy sau khi định tuyến, riêng biệt với các trình tối ưu hóa.",
       "noPermission": "Bạn không có quyền xem compactor.",
-      "offHint": "Yêu cầu được gửi nguyên trạng. Bật để nén các yêu cầu không vừa cửa sổ ngữ cảnh của mô hình được chọn.",
+      "offHint": "Yêu cầu được gửi nguyên trạng. Bật để nén các yêu cầu không vừa cửa sổ ngữ cảnh của mô hình được chọn. Cấu hình đã lưu được giữ lại.",
       "enable": "Bật compactor",
       "contextCheck": {
         "label": "Kiểm tra ngữ cảnh",
@@ -2321,7 +2302,7 @@
         "loadFailed": "Tải mô hình thất bại",
         "saveFailed": "Lỗi lưu compactor",
         "targetRange": "Mục tiêu phải là số nguyên từ 10 đến 100.",
-        "summaryModelRequired": "Chọn mô hình tóm tắt: chính sách tóm tắt LLM được bật."
+        "summaryModelRequired": "Chọn mô hình tóm tắt: chính sách «$t(routers.compactor.policy.llm-summary.label)» đang bật."
       },
       "modeHints": {
         "never": "Chính sách không bao giờ chạy.",
@@ -2363,7 +2344,7 @@
       "model": "Model viết lại",
       "noModel": "Chọn một model",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Quyền riêng tư: văn bản câu trả lời (đã được làm sạch bởi các quy tắc PII) được gửi đến model viết lại. Với model từ xa, nó rời khỏi hạ tầng của bạn. Hãy kiểm tra điều khoản sử dụng của nhà cung cấp và nghĩa vụ minh bạch của bạn (EU AI Act) trước khi công bố văn bản đã viết lại.",
+      "privacy": "Quyền riêng tư: văn bản câu trả lời (đã được làm sạch bởi các quy tắc PII) được gửi đến model viết lại. Với model từ xa, nó rời khỏi hạ tầng của bạn. Hãy kiểm tra điều khoản sử dụng của nhà cung cấp và nghĩa vụ minh bạch của bạn (EU AI act) trước khi công bố văn bản đã viết lại.",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",
@@ -2560,8 +2541,21 @@
           "origin_measured": "Được đo bởi Routerly"
         },
         "freeWindow": "Cửa sổ hạn mức miễn phí",
-        "freeWindowHint": "Cửa sổ của kết nối này chứa hạn mức miễn phí, do chính sách quota-first đọc. Để trống = không có hạn mức miễn phí.",
+        "freeWindowHint": "Cửa sổ của kết nối này chứa hạn mức miễn phí, do chính sách «$t(common.routingPolicies.labels.quota-first)» đọc. Để trống = không có hạn mức miễn phí.",
         "freeWindowNone": "Không"
+      },
+      "copilot": {
+        "termsNote": "Tích hợp không chính thức: API của Copilot không được công bố tài liệu. Hãy kiểm tra gói của bạn và chính sách tổ chức có cho phép dùng qua gateway không. Một giấy phép Copilot chỉ dành cho một người.",
+        "authorize": "Ủy quyền bằng GitHub",
+        "reauthorize": "Ủy quyền lại bằng GitHub",
+        "openStep": "Mở",
+        "waiting": "Đang chờ bạn ủy quyền trên GitHub…",
+        "authorized": "Đã ủy quyền. Lưu kết nối để lưu token.",
+        "expired": "Mã đã hết hạn. Hãy bắt đầu ủy quyền lại.",
+        "denied": "Ủy quyền bị từ chối trên GitHub.",
+        "authorizeFirst": "Hãy ủy quyền bằng GitHub trước khi lưu.",
+        "noAccess": "Tài khoản này không có quyền truy cập GitHub Copilot.",
+        "unreachable": "Không thể kết nối tới GitHub. Hãy thử lại."
       }
     },
     "tree": {
@@ -2620,7 +2614,10 @@
         "resetFilters": "Đặt lại bộ lọc"
       },
       "empty": {
-        "noMatches": "Không có mô hình nào phù hợp với bộ lọc của bạn."
+        "noMatches": "Không có mô hình nào phù hợp với bộ lọc của bạn.",
+        "noneTitle": "Không có mô hình để đề xuất",
+        "noneDesc": "Danh mục không có mô hình nào để đề xuất ở đây. Hãy thêm mô hình thủ công.",
+        "noneProviderDesc": "Danh mục không có mô hình nào cho nhà cung cấp này: hãy thêm mô hình thủ công bằng id của nhà cung cấp"
       },
       "columns": {
         "model": "Mô hình",
@@ -2643,7 +2640,7 @@
       "import": {
         "importTitle": "Nhập vào {{label}}",
         "importSubtitle": "Chọn các model {{provider}} để thêm vào kết nối này. Bạn sẽ ở lại đây sau khi nhập.",
-        "backToConnections": "Quay lại Kết nối",
+        "backToConnections": "Quay lại kết nối",
         "selected": "{{count}} selected",
         "importSelected": "Nhập mục đã chọn",
         "clearSelection": "Clear",
@@ -2727,7 +2724,7 @@
         "custom": "Tùy chỉnh",
         "connection": "Kết nối",
         "selectPlaceholder": "— chọn kết nối —",
-        "noneAvailable": "Không có kết nối được cấu hình trước cho nhà cung cấp này. Chuyển sang Tùy chỉnh, hoặc tạo một trên trang Kết nối.",
+        "noneAvailable": "Không có kết nối được cấu hình trước cho nhà cung cấp này. Chuyển sang tùy chỉnh, hoặc tạo một trên trang Kết nối.",
         "editHint": "Chỉnh sửa kết nối này sau sẽ cập nhật mọi mô hình ràng buộc với nó."
       },
       "capabilities": {
@@ -2804,7 +2801,7 @@
         "untrackedLimits": "Các lệnh gọi tới mô hình này không có giá và không được tính vào giới hạn chi phí. Giới hạn token và yêu cầu vẫn áp dụng."
       },
       "tiers": {
-        "title": "Nâng cao - Tầng định giá",
+        "title": "Nâng cao - tầng định giá",
         "description": "Ghi đè định giá khi số liệu vượt quá ngưỡng. Ví dụ: \"Trên 200 000 token ngữ cảnh, giá thay đổi.\"",
         "removeTier": "Xóa tầng",
         "above": "Trên",
@@ -2842,7 +2839,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Đăng ký Pro/Max)",
-        "openaiOauth": "OpenAI (Đăng ký ChatGPT Plus/Pro)"
+        "openaiOauth": "OpenAI (Đăng ký ChatGPT Plus/Pro)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "Lưu các thay đổi",
       "createClone": "Tạo bản sao",
@@ -3022,7 +3020,7 @@
         "ok": "Hoạt động ({{ms}} ms)",
         "code": {
           "model_not_offered": "Nhà cung cấp không hỗ trợ",
-          "not_chat_model": "Không phải mô hình Chat: chỉ hoạt động qua API khác",
+          "not_chat_model": "Không phải mô hình chat: chỉ hoạt động qua API khác",
           "requires_audio": "Cần đầu vào hoặc đầu ra âm thanh",
           "unsupported_parameter": "Một tham số yêu cầu không được mô hình này chấp nhận",
           "auth_failed": "Nhà cung cấp từ chối khóa",
@@ -3030,15 +3028,16 @@
           "unreachable": "Không thể liên hệ nhà cung cấp",
           "not_testable": "Không thể kiểm tra ({{kind}})",
           "upstream_error": "Nhà cung cấp trả về lỗi"
-        }
+        },
+        "oauthRejected": "Token OAuth của kết nối {{connection}} không hợp lệ hoặc đã hết hạn"
       },
       "bulk": {
         "test": "Kiểm tra",
         "testDone": "Kiểm tra hoàn tất: {{ok}} hoạt động, {{failed}} thất bại, {{skipped}} không thể kiểm tra.",
         "verify": "Kiểm tra tương thích",
-        "verifyConfirm": "Việc kiểm tra tương thích sẽ gửi nhiều yêu cầu đến mỗi trong số {{count}} mô hình Chat và sẽ tiêu tốn token. Tiếp tục?",
+        "verifyConfirm": "Việc kiểm tra tương thích sẽ gửi nhiều yêu cầu đến mỗi trong số {{count}} mô hình chat và sẽ tiêu tốn token. Tiếp tục?",
         "verifyDone": "Kiểm tra tương thích hoàn tất: {{ok}} thành công, {{failed}} thất bại.",
-        "verifyNone": "Kiểm tra tương thích chỉ chạy trên mô hình Chat: không có mô hình nào được chọn.",
+        "verifyNone": "Kiểm tra tương thích chỉ chạy trên mô hình chat: không có mô hình nào được chọn.",
         "removeConfirm": "Xóa {{count}} mô hình được chọn? Các router đang dùng sẽ mất chúng.",
         "testMarked": "Đã tắt bởi kiểm thử: {{count}}.",
         "testEndpoint": "Mọi mô hình của {{connection}} trả về 404: hãy kiểm tra endpoint của kết nối."
@@ -3128,7 +3127,7 @@
         "optional": "(tùy chọn)",
         "descriptionPlaceholder": "Cái gì kiểm tra này đang cố gắng giải quyết",
         "minSamples": "Cuộc gọi tối thiểu trên mỗi biến thể",
-        "minSamplesHint": "Dưới cái này, tab Số liệu đánh dấu so sánh chưa đủ thuyết phục.",
+        "minSamplesHint": "Dưới cái này, tab số liệu đánh dấu so sánh chưa đủ thuyết phục.",
         "rotation": "Xoay vòng",
         "stickyOn": "Dính trên"
       },
@@ -3280,8 +3279,39 @@
         "sso_no_group": "Các nhóm nhà cung cấp danh tính của bạn chưa được ánh xạ tới vai trò nào. Hãy nhờ quản trị viên cấp quyền truy cập cho bạn.",
         "sso_disabled": "Đăng nhập một lần chưa được bật.",
         "sso_reauth_required": "Phiên đăng nhập một lần của bạn đã kết thúc. Hãy đăng nhập lại bằng nhà cung cấp danh tính của bạn.",
-        "account_suspended": "Tài khoản này bị tạm ngưng: các nhóm nhà cung cấp danh tính của tài khoản không còn khớp với vai trò nào. Hãy hỏi quản trị viên của bạn."
-      }
+        "account_suspended": "Tài khoản này bị tạm ngưng: các nhóm nhà cung cấp danh tính của tài khoản không còn khớp với vai trò nào. Hãy hỏi quản trị viên của bạn.",
+        "sso_failed": "Đăng nhập SSO thất bại.",
+        "sso_domain_not_allowed": "Tài khoản này không được phép: chỉ các tài khoản Google Workspace thuộc các miền được phép mới có thể đăng nhập.",
+        "sso_groups_overage": "Bạn thuộc quá nhiều nhóm để nhà cung cấp danh tính liệt kê. Yêu cầu quản trị viên giảm số lượng.",
+        "local_login_disabled": "Đăng nhập bằng mật khẩu đã bị tắt: hãy đăng nhập bằng SSO.",
+        "sso_device_expired": "Mã này không xác định, đã hết hạn hoặc đã được dùng. Hãy bắt đầu lại từ dòng lệnh.",
+        "sso_device_login_off": "Đăng nhập dòng lệnh không cần trình duyệt đang tắt cho hệ thống đăng nhập này.",
+        "sso_device_provider_mismatch": "Dòng lệnh đã yêu cầu một hệ thống đăng nhập khác.",
+        "rate_limited": "Quá nhiều lần thử. Hãy đợi một phút rồi thử lại.",
+        "sso_device_unconfirmed": "Hãy nhập mã trên trang này, trong trình duyệt này, trước khi đăng nhập.",
+        "sso_invalid_credentials": "Tên người dùng hoặc mật khẩu không đúng."
+      },
+      "signInWith": "Đăng nhập với {{name}}",
+      "onlySso": "Đăng nhập bằng mật khẩu đã bị tắt: hãy đăng nhập bằng SSO.",
+      "device": {
+        "title": "Cấp quyền cho dòng lệnh",
+        "intro": "Nhập mã hiển thị trên terminal của bạn.",
+        "codeLabel": "Mã từ terminal",
+        "continue": "Tiếp tục",
+        "checking": "Đang kiểm tra…",
+        "otherCode": "Dùng mã khác",
+        "warning": "Chỉ tiếp tục nếu chính bạn đã bắt đầu đăng nhập từ terminal của mình và các thông tin khớp nhau.",
+        "system": "Hệ thống đăng nhập",
+        "requested": "Thời điểm yêu cầu",
+        "ip": "Địa chỉ IP",
+        "host": "Máy tính (do ứng dụng khách khai báo)",
+        "version": "Phiên bản dòng lệnh (do ứng dụng khách khai báo)",
+        "approvedTitle": "Dòng lệnh đã được cấp quyền",
+        "approvedText": "Quay lại terminal.",
+        "back": "Quay lại bảng điều khiển"
+      },
+      "username": "Tên người dùng",
+      "otherOptions": "Tùy chọn đăng nhập khác"
     }
   },
   "setup": {
@@ -3410,7 +3440,7 @@
         "totalCalls": "Tổng cuộc gọi",
         "completionCalls": "Cuộc gọi hoàn thành",
         "routerCalls": "Cuộc gọi bộ định tuyến",
-        "routerCallsHint": "Các lần gọi quyết định chính sách định tuyến (llm, semantic-intent), không phải các yêu cầu đã định tuyến",
+        "routerCallsHint": "Routing-policy decision calls («$t(common.routingPolicies.labels.llm)», «$t(common.routingPolicies.labels.semantic-intent)»), not routed requests",
         "guardrailCalls": "Cuộc gọi tường lửa",
         "blockedCalls": "Cuộc gọi bị chặn",
         "errors": "Lỗi"
@@ -3434,15 +3464,16 @@
       "recentCalls": {
         "title": "Cuộc gọi gần đây",
         "pendingFallbacks": "Then: {{models}}",
-        "pendingSummaryCached": "Tóm tắt Compactor từ bộ đệm",
-        "pendingSummaryComputed": "Tóm tắt Compactor đã tính toán"
+        "pendingSummaryCached": "Tóm tắt compactor từ bộ đệm",
+        "pendingSummaryComputed": "Tóm tắt compactor đã tính toán"
       },
       "pagination": {
         "previous": "Trước",
         "next": "Tiếp theo",
         "pageOf": "Trang {{page}} của {{totalPages}}",
         "totalRecords": "({{count}} bản ghi tổng cộng)"
-      }
+      },
+      "mcpNote": "Lệnh gọi MCP không có token hay chi phí: tổng số và biểu đồ chỉ tính các lệnh gọi mô hình."
     },
     "record": {
       "back": "Quay lại",
@@ -3455,8 +3486,8 @@
       "sections": {
         "identity": "Danh tính",
         "tokensUnknown": "không có",
-        "tokensAndCost": "Token & Chi phí",
-        "performanceAndOutcome": "Hiệu suất & Kết quả",
+        "tokensAndCost": "Token & chi phí",
+        "performanceAndOutcome": "Hiệu suất & kết quả",
         "traceLog": "Nhật ký vết",
         "compactor": "Compactor"
       },
@@ -3489,7 +3520,7 @@
       "eventCount": "{{count}} sự kiện",
       "eventCount_other": "{{count}} sự kiện",
       "noTrace": "Không có vết sẵn. Dữ liệu vết được chụp cho các cuộc gọi mới chỉ.",
-      "routedByException": "Ngoại lệ Passthrough",
+      "routedByException": "Ngoại lệ passthrough",
       "compactor": {
         "outcome": "Outcome",
         "model": "Model",
@@ -3520,9 +3551,9 @@
       "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "Thành công",
+      "error": "Lỗi",
+      "blocked": "Bị chặn",
       "timeout": "Timeout",
       "budget_exceeded": "Vượt quá ngân sách"
     },
@@ -3659,7 +3690,7 @@
     "messageLabel": "Tin nhắn"
   },
   "help": {
-    "title": "Trợ giúp & Hỗ trợ",
+    "title": "Trợ giúp & hỗ trợ",
     "subtitle": "Chúng tôi ở đây để giúp đỡ - tìm câu trả lời hoặc liên hệ bất kỳ lúc nào.",
     "docs": {
       "title": "Tài liệu",
@@ -3682,7 +3713,7 @@
       "expectedBehaviour": "Hành vi dự kiến",
       "expectedBehaviourHint": "Những gì bạn mong đợi thấy",
       "version": "Phiên bản Routerly",
-      "versionHint": "Chạy `routerly --version` hoặc kiểm tra Cài đặt → Giới thiệu"
+      "versionHint": "Chạy `routerly --version` hoặc kiểm tra cài đặt → Giới thiệu"
     },
     "email": {
       "title": "Liên hệ hỗ trợ",
@@ -3699,7 +3730,7 @@
         },
         "openaiCompat": {
           "q": "Routerly có tương thích với các công cụ sử dụng SDK OpenAI không?",
-          "a": "Vâng. Routerly là một sự thay thế dễ dàng: bất kỳ công cụ nào hỗ trợ URL cơ sở tùy chỉnh và khóa API (LangChain, LlamaIndex, Cursor, Tiếp tục, v.v.) hoạt động ngay out of the box. Đối với khách hàng định dạng Anthropic, hãy sử dụng điểm cuối /anthropic thay thế."
+          "a": "Vâng. Routerly là một sự thay thế dễ dàng: bất kỳ công cụ nào hỗ trợ URL cơ sở tùy chỉnh và khóa API (LangChain, LlamaIndex, Cursor, tiếp tục, v.v.) hoạt động ngay out of the box. Đối với khách hàng định dạng Anthropic, hãy sử dụng điểm cuối /anthropic thay thế."
         },
         "routing": {
           "q": "Định tuyến mô hình hoạt động như thế nào?",
@@ -3758,7 +3789,10 @@
     "actions": {
       "edit": "Chỉnh sửa",
       "delete": "Xóa"
-    }
+    },
+    "ssoProviderDeleted": "Hệ thống đăng nhập đã bị xóa",
+    "ssoProviderOff": "(tắt)",
+    "noEmail": "không có email từ hệ thống đăng nhập"
   },
   "userEdit": {
     "title": "Chỉnh sửa người dùng",
@@ -3774,7 +3808,7 @@
       "loadFailed": "Không thể tải người dùng",
       "saveFailed": "Không thể lưu"
     },
-    "ssoManaged": "Tài khoản này được quản lý bằng đăng nhập một lần. Email, vai trò và router theo các nhóm của nhà cung cấp danh tính ở mỗi lần đăng nhập; hãy thay đổi ánh xạ nhóm tại Cài đặt › Bảo mật.",
+    "ssoManaged": "Tài khoản này được quản lý bởi {{name}}. Email, vai trò và routers theo các nhóm của nhà cung cấp danh tính ở mỗi lần đăng nhập; thay đổi ánh xạ nhóm trong $t(app.nav.settings) › $t(settings.tabs.access).",
     "suspended": "Tài khoản này bị tạm ngưng: lần đăng nhập một lần gần nhất bị từ chối vì các nhóm không khớp với vai trò nào. Vai trò và router hiển thị là giá trị đã biết gần nhất. Tài khoản hoạt động lại sau lần đăng nhập một lần thành công tiếp theo."
   },
   "roles": {
@@ -3794,31 +3828,31 @@
       "cancel": "Hủy"
     },
     "permissions": {
-      "routerRead": "Bộ định tuyến - Đọc",
-      "routerWrite": "Bộ định tuyến - Ghi",
-      "modelRead": "Mô hình - Đọc",
-      "modelWrite": "Mô hình - Ghi",
-      "userRead": "Người dùng - Đọc",
-      "userWrite": "Người dùng - Ghi",
-      "reportRead": "Báo cáo - Đọc",
-      "settingsRead": "Cài đặt - Đọc",
-      "settingsWrite": "Cài đặt - Ghi",
-      "notificationWrite": "Thông báo - Ghi",
-      "tokenRead": "Token - Đọc",
-      "tokenWrite": "Token - Ghi",
-      "roleWrite": "Vai trò - Ghi",
-      "auditRead": "Nhật ký kiểm toán - Đọc",
-      "modulesRead": "Mô-đun - Đọc",
-      "connectionsRead": "Kết nối - Đọc",
-      "connectionsManage": "Kết nối - Quản lý",
-      "resilienceRead": "Khả năng phục hồi - Đọc",
-      "resilienceManage": "Khả năng phục hồi - Quản lý",
-      "profilesRead": "Hồ sơ định tuyến - Đọc",
-      "profilesManage": "Hồ sơ định tuyến - Quản lý",
-      "optimizersRead": "Trình tối ưu hóa - Đọc",
-      "optimizersManage": "Trình tối ưu hóa - Quản lý",
-      "experimentsRead": "Thí nghiệm - Đọc",
-      "experimentsManage": "Thí nghiệm - Quản lý",
+      "routerRead": "Bộ định tuyến - đọc",
+      "routerWrite": "Bộ định tuyến - ghi",
+      "modelRead": "Mô hình - đọc",
+      "modelWrite": "Mô hình - ghi",
+      "userRead": "Người dùng - đọc",
+      "userWrite": "Người dùng - ghi",
+      "reportRead": "Báo cáo - đọc",
+      "settingsRead": "Cài đặt - đọc",
+      "settingsWrite": "Cài đặt - ghi",
+      "notificationWrite": "Thông báo - ghi",
+      "tokenRead": "Token - đọc",
+      "tokenWrite": "Token - ghi",
+      "roleWrite": "Vai trò - ghi",
+      "auditRead": "Nhật ký kiểm toán - đọc",
+      "modulesRead": "Mô-đun - đọc",
+      "connectionsRead": "Kết nối - đọc",
+      "connectionsManage": "Kết nối - quản lý",
+      "resilienceRead": "Khả năng phục hồi - đọc",
+      "resilienceManage": "Khả năng phục hồi - quản lý",
+      "profilesRead": "Hồ sơ định tuyến - đọc",
+      "profilesManage": "Hồ sơ định tuyến - quản lý",
+      "optimizersRead": "Trình tối ưu hóa - đọc",
+      "optimizersManage": "Trình tối ưu hóa - quản lý",
+      "experimentsRead": "Thí nghiệm - đọc",
+      "experimentsManage": "Thí nghiệm - quản lý",
       "traceCapture": "Nội dung theo dõi – Bật và xóa",
       "traceRead": "Nội dung theo dõi – Xem",
       "mcpgwRead": "Máy chủ MCP – Xem",
@@ -3841,14 +3875,14 @@
       "subtitle": "Định tuyến có thể sử dụng lại, trình tối ưu hóa và cấu hình bảo mật",
       "noPermission": "Bạn không có quyền xem hồ sơ.",
       "newProfile": {
-        "routing": "Tạo hồ sơ Định tuyến mới",
-        "optimizer": "Tạo hồ sơ Trình tối ưu hóa mới",
-        "security": "Tạo hồ sơ Bảo mật mới"
+        "routing": "Tạo hồ sơ định tuyến mới",
+        "optimizer": "Tạo hồ sơ trình tối ưu hóa mới",
+        "security": "Tạo hồ sơ bảo mật mới"
       },
       "empty": {
-        "routing": "Chưa có hồ sơ Định tuyến nào.",
-        "optimizer": "Chưa có hồ sơ Trình tối ưu hóa nào.",
-        "security": "Chưa có hồ sơ Bảo mật nào."
+        "routing": "Chưa có hồ sơ định tuyến nào.",
+        "optimizer": "Chưa có hồ sơ trình tối ưu hóa nào.",
+        "security": "Chưa có hồ sơ bảo mật nào."
       },
       "builtin": "Xây dựng sẵn",
       "custom": "Tùy chỉnh",
@@ -3897,9 +3931,9 @@
     "form": {
       "backToProfiles": "Quay lại hồ sơ",
       "newProfileTitle": {
-        "routing": "Tạo hồ sơ Định tuyến mới",
-        "optimizer": "Tạo hồ sơ Trình tối ưu hóa mới",
-        "security": "Tạo hồ sơ Bảo mật mới"
+        "routing": "Tạo hồ sơ định tuyến mới",
+        "optimizer": "Tạo hồ sơ trình tối ưu hóa mới",
+        "security": "Tạo hồ sơ bảo mật mới"
       },
       "editProfileTitle": "Chỉnh sửa {{label}}",
       "builtinHint": "Các hồ sơ được xây dựng không thể được chỉnh sửa. Sao chép một để tùy chỉnh nó.",
@@ -3931,7 +3965,7 @@
       },
       "traceContent": {
         "label": "Nội dung theo dõi",
-        "hint": "Ghi lại các lời nhắc và câu trả lời của các cuộc gọi định tuyến và đánh giá được thực hiện với hồ sơ này. Mặc định tắt; không bật theo dõi cho các Router sử dụng hồ sơ này.",
+        "hint": "Ghi lại các lời nhắc và câu trả lời của các cuộc gọi định tuyến và đánh giá được thực hiện với hồ sơ này. Mặc định tắt; không bật theo dõi cho các router sử dụng hồ sơ này.",
         "toggle": "Ghi lại văn bản định tuyến và đánh giá"
       },
       "fallbackStrategy": {
@@ -3945,7 +3979,7 @@
           },
           "retry-after-cooldown": {
             "label": "Thử lại sau thời gian chờ",
-            "description": "Chờ 2 giây và thử lại cùng mô hình, tối đa hai lần cho mỗi yêu cầu, sau đó chuyển sang mô hình tiếp theo. Các mô hình bị chính sách sức khỏe đặt ở trạng thái chờ không được thử lại."
+            "description": "Chờ 2 giây và thử lại cùng mô hình, tối đa hai lần cho mỗi yêu cầu, sau đó chuyển sang mô hình tiếp theo. Các mô hình bị chính sách «$t(common.routingPolicies.labels.health)» đặt ở trạng thái chờ không được thử lại."
           },
           "abort": {
             "label": "Abort",
@@ -3999,7 +4033,12 @@
       "title": "Kiểm tra nó đã hoạt động",
       "restart": "Khởi động lại {{client}}, gửi cho nó một nhắc, sau đó tìm cuộc gọi trong",
       "usageLink": "Mức sử dụng",
-      "cliReports": "Từ cùng một máy, CLI báo cáo những gì nó tìm thấy:"
+      "cliReports": "Từ cùng một máy, CLI báo cáo những gì nó tìm thấy:",
+      "restartAgent": "Khởi động lại tác nhân, gửi cho nó một tin nhắn từ Microsoft 365 Copilot, sau đó tìm cuộc gọi trong"
+    },
+    "chatgptDesktop": {
+      "scope": "Chỉ chế độ Codex của ứng dụng đi qua Routerly. Chat tiêu chuẩn không được hỗ trợ: prompt của nó không đến được Routerly.",
+      "restart": "Khởi động lại {{client}}, mở một phiên ở chế độ Codex (không phải chat), gửi một prompt, rồi tìm lệnh gọi trong"
     }
   },
   "connect": {
@@ -4037,9 +4076,9 @@
     },
     "examples": {
       "title": "Ví dụ mã",
-      "description": "Đoạn mã sẵn sàng dán cho ngôn ngữ của bạn. Endpoint và mô hình đã được điền sẵn; thay token bằng token lấy từ Router của bạn.",
+      "description": "Đoạn mã sẵn sàng dán cho ngôn ngữ của bạn. Endpoint và mô hình đã được điền sẵn; thay token bằng token lấy từ router của bạn.",
       "router": "Router",
-      "noRouter": "Chưa chọn Router",
+      "noRouter": "Chưa chọn router",
       "language": "Ngôn ngữ",
       "variant": "Loại gọi",
       "variants": {
@@ -4048,7 +4087,7 @@
         "tools": "Công cụ"
       },
       "tokenLink": "Tạo hoặc xem các token của {{name}}",
-      "routersLink": "Chọn một Router để tạo token cho nó"
+      "routersLink": "Chọn một router để tạo token cho nó"
     }
   },
   "callConfig": {
@@ -4059,10 +4098,10 @@
     "fromProfile": "Từ hồ sơ",
     "mediumFromTokens": "Trung bình từ (token đầu vào)",
     "highFromTokens": "Cao từ (token đầu vào)",
-    "thresholdsHint": "Dưới Trung bình: thấp. Từ Cao: cao. Với token đầu ra, mức cao hơn thắng. Để trống = mặc định (2000 và 16000).",
+    "thresholdsHint": "Dưới trung bình: thấp. Từ cao: cao. Với token đầu ra, mức cao hơn thắng. Để trống = mặc định (2000 và 16000).",
     "hardCapWarning": "Giới hạn cứng: câu trả lời dài hơn bị cắt.",
     "invalidMax": "Số token đầu ra tối đa phải là một số nguyên trong khoảng từ {{min}} đến {{max}}.",
-    "invalidThresholds": "Ngưỡng Trung bình phải thấp hơn ngưỡng Cao.",
+    "invalidThresholds": "Ngưỡng trung bình phải thấp hơn ngưỡng cao.",
     "tier": {
       "low": "Thấp",
       "medium": "Trung bình",
@@ -4111,7 +4150,7 @@
       },
       "valuesCombined": "Kết hợp từ các chínhsách",
       "warning": {
-        "low_tier_high_effort": "Cấp Thấp với Nỗ lực Cao: đã áp dụng, không bị chặn. Kiểm tra các đề xuất chế độ nâng cao hoặc cột cấp."
+        "low_tier_high_effort": "Cấp thấp với nỗ lực cao: đã áp dụng, không bị chặn. Kiểm tra các đề xuất chế độ nâng cao hoặc cột cấp."
       },
       "attemptStatus": {
         "ok": "đã trả lời",
@@ -4127,7 +4166,7 @@
     "editProfile": "Chỉnh sửa hồ sơ",
     "error": {
       "invalid_max_output_tokens": "Số token đầu ra tối đa phải là một số nguyên trong khoảng từ {{min}} đến {{max}}.",
-      "invalid_thresholds": "Ngưỡng Trung bình phải thấp hơn ngưỡng Cao.",
+      "invalid_thresholds": "Ngưỡng trung bình phải thấp hơn ngưỡng cao.",
       "duplicate_policy": "Mỗi chínhsách chỉ có thể xuất hiện một lần.",
       "policy_model_required": "Chọn một mô hình cho mỗi chínhsách dựa trên mô hình được bật.",
       "invalid_policy_timeout": "Thời gian chờ phải nằm trong khoảng 500 đến 60000 ms.",
@@ -4143,7 +4182,7 @@
       "tokensUnit": "token đầu vào",
       "tools": "có công cụ",
       "invalid": "Nhập số token, 0 trở lên.",
-      "result": "Một yêu cầu có {{tokens}} token thuộc Cấp {{tier}}. Nó được gọi với:",
+      "result": "Một yêu cầu có {{tokens}} token thuộc cấp {{tier}}. Nó được gọi với:",
       "mechanicalOnly": "Bản xem trước chỉ sử dụng các ngưỡng token: các chínhsách dựa trên mô hình (ở cả hai chế độ) đọc yêu cầu thật và không được mô phỏng ở đây. Thử chúng trong Sân chơi và kiểm tra trong Mức sử dụng.",
       "outputTokens": "Token đầu ra được yêu cầu bởi yêu cầu ví dụ",
       "outputTokensPlaceholder": "tùy chọn",
@@ -4173,7 +4212,7 @@
       "mode": "Chế độ nâng cao: mô hình đề xuất các giá trị",
       "modeHint": {
         "tier": "Tắt: mô hình chỉ chọn mức, các cài đặt được áp dụng là những mục được bật bên dưới.",
-        "values": "Bật: mô hình cũng đề xuất Nỗ lực, Số token đầu ra tối đa và Độ chi tiết, nằm trong phạm vi các giá trị bạn đã điền ở cột cấp. Các đề xuất được kết hợp với các chínhsách khác theo vị trí, giống như cấp."
+        "values": "Bật: mô hình cũng đề xuất nỗ lực, số token đầu ra tối đa và độ chi tiết, nằm trong phạm vi các giá trị bạn đã điền ở cột cấp. Các đề xuất được kết hợp với các chínhsách khác theo vị trí, giống như cấp."
       },
       "modeRange": "Số token đầu ra tối đa nằm trong khoảng từ {{min}} đến {{max}}.",
       "models": "Các mô hình (chính và dự phòng)",
@@ -4252,7 +4291,7 @@
       "inherited": "Kế thừa từ kết nối: {{value}}",
       "inheritedNone": "Chưa khai báo trên kết nối (không rõ)",
       "ownHint": "Khai báo giá trị ở đây sẽ ghi đè kết nối cho mô hình này.",
-      "usedBy": "Các tuyên bố này được đối chiếu với yêu cầu quyền riêng tư của từng router sử dụng model này (router, tab Routing). Nếu không có tuyên bố nào được khai báo, model sẽ bị loại trừ bất cứ khi nào một router yêu cầu.",
+      "usedBy": "Các tuyên bố này được đối chiếu với yêu cầu quyền riêng tư của từng router sử dụng model này (router, tab routing). Nếu không có tuyên bố nào được khai báo, model sẽ bị loại trừ bất cứ khi nào một router yêu cầu.",
       "inheritedOverride": "Ghi đè kết nối ({{value}})"
     },
     "errors": {
@@ -4305,17 +4344,17 @@
         "candidate": "Ứng viên",
         "routing-llm": "Chuyển hướng LLM",
         "guardrail": "Hàng rào bảo vệ",
-        "semantic-intent": "Ý định ngữ nghĩa",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Cấu hình cuộc gọi",
-        "decision-policy": "Chính sách quyết định",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Xếp hạng bằng mô hình quyết định"
       },
-      "passthrough": "Chuyển tiếp Passthrough không bao giờ đủ điều kiện khi có yêu cầu bảo mật đang hoạt động: nó sử dụng thông tin xác thực của khách hàng, nên Routerly không thể biết kế hoạch, vùng hoặc lưu giữ của nó. Chỉ các mô hình riêng của router này đủ điều kiện.",
+      "passthrough": "Chuyển tiếp passthrough không bao giờ đủ điều kiện khi có yêu cầu bảo mật đang hoạt động: nó sử dụng thông tin xác thực của khách hàng, nên Routerly không thể biết kế hoạch, vùng hoặc lưu giữ của nó. Chỉ các mô hình riêng của router này đủ điều kiện.",
       "intro": "Mỗi điểm đến được kiểm tra dựa trên các yêu cầu ở trên sử dụng các tuyên bố về quyền riêng tư được khai báo trên kết nối hoặc mô hình của nó. Các tuyên bố không biết không bao giờ đáp ứng yêu cầu.",
       "blockingTitle": "Không có điểm đến nào đủ điều kiện.",
       "blocking": "Được lưu như thế này, router sẽ từ chối mọi yêu cầu với lỗi (503). Khai báo các tuyên bố bị thiếu trên các điểm đến bên dưới, hoặc nới lỏng yêu cầu.",
       "summary": "{{eligible}} trong tổng số {{total}} điểm đến nhận yêu cầu.",
-      "otherExcluded": "{{count}} điểm đến bị loại trừ với vai trò khác (định tuyến, rào chắn, ý định ngữ nghĩa) chỉ mất chức năng đó.",
+      "otherExcluded": "{{count}} điểm đến bị loại trừ với vai trò khác («$t(privacy.eligibility.role.routing-llm)», «$t(privacy.eligibility.role.guardrail)», «$t(privacy.eligibility.role.semantic-intent)») chỉ mất chức năng đó.",
       "fix": "Fix",
       "declare": "Khai báo các tuyên bố"
     },
@@ -4332,7 +4371,7 @@
       "region_expired": "Khai báo vùng đã hết hạn",
       "region_unverified": "Vùng chỉ do nhà điều hành khai báo",
       "region_mismatch": "Vùng không được phép",
-      "passthrough_unverifiable": "Không thể xác minh Passthrough"
+      "passthrough_unverifiable": "Không thể xác minh passthrough"
     },
     "trace": {
       "routerTitle": "Bộ lọc bảo mật",
@@ -4347,11 +4386,11 @@
     "effects": {
       "title": "Ảnh hưởng đến các router",
       "hint": "Các router có yêu cầu quyền riêng tư và cách chúng đánh giá khai báo này (phiên bản đã lưu).",
-      "none": "Chưa có router nào có yêu cầu quyền riêng tư. Đặt chúng trong tab Routing của router.",
+      "none": "Chưa có router nào có yêu cầu quyền riêng tư. Đặt chúng trong tab routing của router.",
       "notUsed": "Không được sử dụng bởi bất kỳ router nào có yêu cầu.",
       "eligible": "đáp ứng các yêu cầu",
       "excluded": "bị loại trừ",
-      "open": "Mở tab Routing",
+      "open": "Open routing tab",
       "loadFailed": "Không thể tải ảnh hưởng đến các router."
     }
   },
@@ -4475,7 +4514,7 @@
       "stdio": "Lệnh cục bộ (stdio)",
       "stdioHint": "Một chương trình do Routerly khởi chạy trên chính máy của nó."
     },
-    "intro": "Các máy chủ MCP mà Routerly truy cập thay mặt cho khách hàng của bạn. Bật lần lượt các công cụ của chúng ở chế độ đọc hoặc ghi; khách hàng truy cập chúng thông qua một cổng.",
+    "intro": "Các máy chủ MCP có công cụ được Routerly cung cấp cho client của bạn",
     "oauth": {
       "intro": "Dành cho các máy chủ yêu cầu đăng nhập thay vì gửi khóa trong HTTP header.",
       "use": "Dùng OAuth",
@@ -4523,10 +4562,9 @@
   },
   "mcpGateway": {
     "title": "Cổng MCP",
-    "subtitle": "Các endpoint được cung cấp cho client MCP, và các MCP server mà Routerly kết nối cho chúng. Vai trò quyết định ai có thể cấu hình khu vực này; chế độ truy cập của mỗi cổng quyết định ai có thể gọi nó.",
     "tabs": {
-      "gateways": "Cổng",
-      "servers": "Máy chủ đã kết nối"
+      "gateways": "Server",
+      "servers": "Dịch vụ MCP"
     },
     "columns": {
       "name": "Cổng",
@@ -4546,7 +4584,7 @@
       "confirmOpenButton": "Đặt thành mở"
     },
     "gateways": {
-      "intro": "Một cổng là một endpoint có tên, cung cấp một số công cụ của các máy chủ bạn đã kết nối cho client MCP.",
+      "intro": "Các endpoint cung cấp công cụ MCP cho client của bạn",
       "add": "Thêm cổng",
       "empty": "Chưa có cổng nào. Thêm một máy chủ đã kết nối, sau đó tạo cổng để cung cấp công cụ của nó cho client MCP.",
       "exposesCount": "Công cụ: {{tools}} · Máy chủ: {{servers}}",
@@ -4561,7 +4599,7 @@
       "connect": "Kết nối client"
     },
     "form": {
-      "back": "Quay lại MCP Gateway",
+      "back": "Quay lại MCP gateway",
       "titleNew": "Thêm cổng",
       "titleEdit": "Cổng: {{name}}",
       "subtitle": "Đây là điểm cuối mà client kết nối tới, và các công cụ nó cung cấp.",
@@ -4610,7 +4648,7 @@
       "notFound": "Không tìm thấy bí mật."
     },
     "connect": {
-      "desc": "Trỏ client MCP tới endpoint và gửi secret trong header Authorization. Thử trước với máy chủ ví dụ (xem hướng dẫn).",
+      "desc": "Trỏ client MCP tới endpoint và gửi secret trong header authorization. Thử trước với máy chủ ví dụ (xem hướng dẫn).",
       "endpoint": "Endpoint",
       "config": "Cấu hình client",
       "configHint": "Dành cho các client chấp nhận máy chủ từ xa với headers (Cursor, Claude Desktop thông qua mcp-remote, và những ứng dụng khác).",
@@ -4627,23 +4665,23 @@
   "spendGroups": {
     "list": {
       "title": "Nhóm chi tiêu",
-      "subtitle": "Một giới hạn chung cho nhiều Router: tổ chức > nhóm",
+      "subtitle": "Một giới hạn chung cho nhiều router: tổ chức > nhóm",
       "noPermission": "Bạn không có quyền xem nhóm chi tiêu.",
       "count": "{{count}} nhóm chi tiêu",
       "count_other": "{{count}} nhóm chi tiêu",
       "newGroup": "Tạo nhóm chi tiêu mới",
-      "empty": "Chưa có nhóm chi tiêu nào. Tạo nhóm để đặt giới hạn chi tiêu cho nhiều Router cùng lúc.",
+      "empty": "Chưa có nhóm chi tiêu nào. Tạo nhóm để đặt giới hạn chi tiêu cho nhiều router cùng lúc.",
       "columns": {
         "name": "Nhóm",
         "routers": "Router",
         "limits": "Giới hạn"
       },
-      "noRouters": "Không có Router nào",
+      "noRouters": "Không có router nào",
       "noLimits": "Không giới hạn: nhóm này không chặn gì cả",
       "edit": "Chỉnh sửa",
       "delete": "Xóa",
-      "deleteConfirm": "Xóa nhóm chi tiêu \"{{name}}\"? Các Router của nhóm này sẽ không còn bị giới hạn nữa.",
-      "deleteConfirmChildren": "Xóa nhóm chi tiêu \"{{name}}\"? Các Router của nhóm này sẽ không còn bị giới hạn nữa, các nhóm con sẽ chuyển lên nhóm cha.",
+      "deleteConfirm": "Xóa nhóm chi tiêu \"{{name}}\"? Các router của nhóm này sẽ không còn bị giới hạn nữa.",
+      "deleteConfirmChildren": "Xóa nhóm chi tiêu \"{{name}}\"? Các router của nhóm này sẽ không còn bị giới hạn nữa, các nhóm con sẽ chuyển lên nhóm cha.",
       "intro": {
         "title": "Mục đích của nhóm chi tiêu",
         "body": "Một nhóm chi tiêu gom các router của một đội, một dự án hoặc một khóa API dưới một ngưỡng chung. Chi tiêu của chúng được đếm gộp lại và, khi một giới hạn của nhóm được đạt, mọi router trong nhóm (và các nhóm con của nó) sẽ bị từ chối cho đến khi cửa sổ được đặt lại.",
@@ -4667,12 +4705,12 @@
       "description": "Mô tả",
       "parent": "Nhóm cha",
       "parentNone": "Không có (cấp cao nhất)",
-      "parentHint": "Giới hạn của nhóm cha cũng áp dụng cho các Router của nhóm này.",
+      "parentHint": "Giới hạn của nhóm cha cũng áp dụng cho các router của nhóm này.",
       "routers": "Router",
-      "routersPlaceholder": "Chọn Router…",
-      "routersHint": "Một Router chỉ thuộc một nhóm. Orchestrators và router passthrough không thể tham gia.",
+      "routersPlaceholder": "Chọn router…",
+      "routersHint": "Một router chỉ thuộc một nhóm. Orchestrators và router passthrough không thể tham gia.",
       "limits": "Giới hạn",
-      "limitsHint": "Giới hạn tổng chi tiêu (tất cả model) của các Router trong nhóm và các nhóm con. Khi đạt đến, các Router đó sẽ bị từ chối cho đến khi cửa sổ được làm mới.",
+      "limitsHint": "Giới hạn tổng chi tiêu (tất cả model) của các router trong nhóm và các nhóm con. Khi đạt đến, các router đó sẽ bị từ chối cho đến khi cửa sổ được làm mới.",
       "save": "Lưu"
     },
     "errors": {
@@ -4681,14 +4719,224 @@
       "deleteFailed": "Xóa nhóm chi tiêu thất bại"
     }
   },
-  "catalog": {
-    "verifiedNotice": "Danh mục chỉ liệt kê các mô hình đã được xác minh: một lệnh gọi thực đã được phản hồi, loại mô hình đã được xác nhận và giá đã được đối chiếu với bảng giá chính thức của nhà cung cấp. Xác minh lần cuối: {{date}}.",
-    "noVerified": "Danh mục chưa có mô hình đã xác minh nào cho {{provider}} nên không đề xuất mô hình nào. Hãy thêm mô hình từ danh sách do chính nhà cung cấp cung cấp.",
-    "noneVerified": "Danh mục này không có mô hình đã xác minh: không có mô hình nào được đề xuất. Bạn vẫn có thể thêm mô hình từ danh sách do chính nhà cung cấp cung cấp.",
-    "propose": "Đề xuất một mô hình",
-    "syncNotVerified": "{{count}} mô hình trong danh mục chưa được xác minh và không được đề xuất."
-  },
   "apiErrors": {
-    "model_not_selectable": "Các mô hình này không thể nhận lưu lượng: {{models}}. Hãy bật chúng trong trang Mô hình hoặc chọn mô hình khác."
+    "model_not_selectable": "Các mô hình này không thể nhận lưu lượng: {{models}}. Hãy bật chúng trong trang Mô hình hoặc chọn mô hình khác.",
+    "api_key_required": "Ollama Cloud cần khóa API. Tạo một khóa tại ollama.com/settings/keys",
+    "authorization_expired": "Ủy quyền GitHub đã hết hạn hoặc bị thu hồi. Hãy ủy quyền lại.",
+    "github_unreachable": "Không thể kết nối tới GitHub. Hãy thử lại."
+  },
+  "access": {
+    "title": "Truy cập",
+    "intro": "Hệ thống đăng nhập (single sign-on) cho phép người dùng đăng nhập bằng nhà cung cấp danh tính của bạn. Tài khoản được tạo khi đăng nhập lần đầu; vai trò và routers lấy từ các nhóm mà nhà cung cấp gửi. Bạn có thể giữ nhiều hệ thống đang hoạt động cùng lúc.",
+    "add": "Thêm hệ thống đăng nhập",
+    "readOnly": "Chỉ xem: bạn cần quyền ghi $t(app.nav.settings) để thay đổi.",
+    "noPermission": "Bạn không có quyền xem các hệ thống đăng nhập.",
+    "emptyTitle": "Chưa có hệ thống đăng nhập nào",
+    "empty": "Thêm một hệ thống để mọi người đăng nhập bằng Keycloak, Microsoft Entra ID, Google, GitHub hoặc bất kỳ nhà cung cấp OpenID Connect nào.",
+    "columns": {
+      "name": "Tên",
+      "type": "Loại",
+      "state": "Trạng thái",
+      "accounts": "Tài khoản",
+      "lastTest": "Lần kiểm tra cuối"
+    },
+    "state": {
+      "enabled": "Đang hoạt động",
+      "disabled": "Tắt"
+    },
+    "test": {
+      "never": "Chưa từng kiểm tra",
+      "ok": "Đã thành công",
+      "failed": "Thất bại"
+    },
+    "edit": "Chỉnh sửa",
+    "view": "Xem",
+    "enable": "Bật",
+    "disable": "Tắt",
+    "delete": "Xóa",
+    "close": "Đóng",
+    "save": "Lưu",
+    "saving": "Đang lưu…",
+    "confirmDelete": "Xóa hệ thống đăng nhập \"{{name}}\"? {{count}} tài khoản liên kết sẽ bị đình chỉ và không thể đăng nhập nữa.",
+    "errors": {
+      "loadFailed": "Không thể tải các hệ thống đăng nhập.",
+      "saveFailed": "Không thể lưu.",
+      "deleteFailed": "Không thể xóa hệ thống đăng nhập.",
+      "testFailed": "Không thể thực hiện kiểm tra."
+    },
+    "local": {
+      "title": "Đăng nhập bằng email và mật khẩu",
+      "on": "Bật",
+      "off": "Tắt",
+      "toggle": "Chỉ SSO",
+      "toggleHint": "Tắt đăng nhập bằng email và mật khẩu: chỉ các hệ thống đăng nhập dưới đây cho phép người dùng đăng nhập.",
+      "reason": {
+        "providers": "Chưa khả dụng: bật một hệ thống đăng nhập và chạy kiểm tra kết nối trước.",
+        "accounts": "Chưa khả dụng: một quản trị viên (có quyền ghi cài đặt) phải đã đăng nhập qua một hệ thống đăng nhập đang hoạt động và đã kiểm tra, để vẫn có thể bật lại đăng nhập bằng mật khẩu."
+      },
+      "recovery": "Nếu nhà cung cấp danh tính ngừng hoạt động, bật lại đăng nhập bằng mật khẩu từ máy chủ nơi dịch vụ đang chạy:",
+      "confirm": "Các tài khoản cục bộ sẽ không còn có thể đăng nhập bằng email và mật khẩu, chỉ qua: {{systems}}. Nếu nhà cung cấp danh tính gặp sự cố, bạn có thể bật lại đăng nhập bằng mật khẩu từ máy chủ dịch vụ bằng \"routerly auth local-login enable --recovery\". Tiếp tục?",
+      "confirmLabel": "Tắt đăng nhập bằng mật khẩu"
+    },
+    "group": {
+      "cloud": "Danh tính đám mây",
+      "enterprise": "Doanh nghiệp và tự lưu trữ",
+      "developer": "Nhà phát triển",
+      "standard": "Giao thức tiêu chuẩn"
+    },
+    "ruleKind": {
+      "group": "Nhóm IdP",
+      "domain": "Miền Google Workspace",
+      "org": "Tổ chức GitHub hoặc org/team"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "Đăng nhập bằng tài khoản công việc của một tenant Microsoft Entra ID (Azure AD).",
+        "register": "Trong trung tâm quản trị Microsoft Entra: App registrations › New registration, platform Web, và dán địa chỉ này làm redirect URI. Tạo một client secret trong Certificates & secrets. Trong Token configuration thêm claim \"groups\" (security groups): các quy tắc khớp với ID đối tượng nhóm. URI chuyển hướng phải dùng https; http chỉ hoạt động với localhost."
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "Đăng nhập cho khách hàng thông qua user flow của Azure AD B2C.",
+        "register": "Trong tenant B2C của bạn, đăng ký một ứng dụng web với địa chỉ này làm redirect URI và tạo client secret. B2C không gửi groups tự động: thêm một thuộc tính tùy chỉnh vào user flow và nhập tên claim của nó trong cài đặt nâng cao; nếu không có, chỉ vai trò mặc định được áp dụng. URI chuyển hướng phải dùng https; http chỉ hoạt động với localhost."
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "Đăng nhập bằng user pool của Amazon Cognito.",
+        "register": "Trong user pool: App integration › App client, chọn authorization code grant và sử dụng địa chỉ này làm callback URL. Nhóm được gửi trong claim cognito:groups. URI chuyển hướng phải dùng https; http chỉ hoạt động với localhost."
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "Đăng nhập bằng tài khoản Google thuộc miền công ty bạn. Tài khoản Google cá nhân luôn bị từ chối.",
+        "register": "Trong Google Cloud console: APIs & Services › Credentials › OAuth client ID (Web application), dán địa chỉ này làm authorized redirect URI. Các quy tắc khớp với miền Workspace của tài khoản. URI chuyển hướng phải dùng https; http chỉ hoạt động với localhost."
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "Đăng nhập bằng một realm của máy chủ Keycloak của bạn.",
+        "register": "Trong realm: Clients › Create client (OpenID Connect), bật Client authentication cho một secret, và thêm địa chỉ này vào Valid redirect URIs. Để gửi groups thêm mapper \"Group Membership\" với \"Full group path\" tắt."
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "Đăng nhập bằng authorization server của Okta.",
+        "register": "Trong Okta: Applications › Create App Integration (OIDC, Web application) với địa chỉ này làm sign-in redirect URI. Thêm một claim \"groups\" vào authorization server (lọc bằng regex) để groups xuất hiện trong token."
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "Đăng nhập bằng GitHub. Các quy tắc khớp tổ chức (\"org\") và đội (\"org/team\"); tài khoản cần có email chính đã được xác minh.",
+        "register": "Trong GitHub: Settings › Developer settings › OAuth Apps › New OAuth App, sử dụng địa chỉ này làm authorization callback URL, và tạo client secret. Những tổ chức giới hạn OAuth apps sẽ không hiển thị khi đăng nhập trừ khi họ chấp nhận ứng dụng này."
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "Bất kỳ nhà cung cấp danh tính nào công bố tài liệu khám phá OpenID Connect.",
+        "register": "Đăng ký một client confidential hoặc public tại nhà cung cấp của bạn với địa chỉ này làm redirect URI. Các groups phải nằm trong ID token (claim \"groups\" theo mặc định)."
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "Nhà cung cấp dùng OAuth 2.0 thuần túy (không có ID token): người dùng được nhận dạng qua userinfo endpoint.",
+        "register": "Đăng ký một client tại nhà cung cấp của bạn với địa chỉ này làm redirect URI, sau đó nhập authorization, token và userinfo endpoints và tên các trường trong phản hồi userinfo."
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "Đăng nhập bằng tên người dùng và mật khẩu của thư mục LDAP."
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "Đăng nhập bằng tên tài khoản Windows và mật khẩu của miền Active Directory."
+      }
+    },
+    "field": {
+      "issuer": "URL nhà phát hành",
+      "serverUrl": "URL máy chủ",
+      "realm": "Realm",
+      "domain": "Miền Okta",
+      "authServer": "Authorization server",
+      "allowedDomains": "Các miền được phép",
+      "tenantId": "Tenant ID",
+      "tenant": "Tên tenant B2C",
+      "policy": "Luồng người dùng (policy)",
+      "region": "Vùng AWS",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
+      "idField": "Trường ID",
+      "emailField": "Trường email",
+      "nameField": "Trường tên",
+      "groupsField": "Trường groups",
+      "baseDn": "DN cơ sở",
+      "userFilter": "Bộ lọc người dùng",
+      "groupBaseDn": "DN cơ sở của nhóm",
+      "groupFilter": "Bộ lọc nhóm",
+      "security": "Bảo mật kết nối",
+      "caCertificate": "Chứng chỉ CA"
+    },
+    "fieldHint": {
+      "tenantId": "GUID của tenant, không phải \"common\" hoặc tên miền.",
+      "allowedDomains": "Ngăn cách bằng dấu phẩy. Chỉ các tài khoản Google Workspace của các miền này mới có thể đăng nhập.",
+      "idField": "Trường trong phản hồi userinfo dùng để định danh người dùng; nó không thay đổi.",
+      "groupsField": "Tùy chọn. Nếu không có, chỉ vai trò mặc định được áp dụng.",
+      "ldap_serverUrl": "ldaps:// hoặc ldap://, kèm cổng nếu không phải cổng tiêu chuẩn.",
+      "ldap_userFilter": "Phải chứa {username}, được thay bằng tên nhập khi đăng nhập.",
+      "ldap_idField": "Thuộc tính định danh người dùng; không bao giờ thay đổi.",
+      "ldap_groupBaseDn": "Không bắt buộc. Điền để tìm nhóm tại đây thay vì đọc thuộc tính của người dùng. Chỉ tính thành viên trực tiếp.",
+      "ldap_caCertificate": "Không bắt buộc. Chứng chỉ PEM của tổ chức cấp chứng chỉ riêng."
+    },
+    "form": {
+      "back": "Quay lại $t(settings.tabs.access)",
+      "titleNew": "Thêm hệ thống đăng nhập",
+      "titleEdit": "Hệ thống đăng nhập {{name}}",
+      "pickType": "Loại nhà cung cấp",
+      "pickTypeFirst": "Trước tiên chọn một loại nhà cung cấp.",
+      "label": "Tên",
+      "labelHint": "Hiển thị trên nút đăng nhập, ví dụ \"Sign in with Company SSO\".",
+      "id": "Định danh",
+      "idHint": "Chữ thường, chữ số và dấu gạch ngang. Không thể thay đổi sau này.",
+      "lockedHint": "Bị khóa khi có tài khoản liên kết. Để kết nối nhà cung cấp danh tính khác, tạo hệ thống đăng nhập mới.",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "Đã lưu: để trống để giữ nguyên",
+      "secretNone": "Không (public client, PKCE)",
+      "removeSecret": "Xóa secret đã lưu",
+      "redirectUri": "Redirect URI",
+      "publicUrlWarning": "Địa chỉ này sử dụng localhost, vì vậy nhà cung cấp sẽ gửi người dùng về chỗ không đúng. Hãy đặt public URL của dịch vụ trước (Cài đặt › Chung).",
+      "enabled": "Đang hoạt động",
+      "enabledHint": "Thêm một nút cho hệ thống này trên trang đăng nhập.",
+      "test": "Kiểm tra kết nối",
+      "testing": "Đang kiểm tra…",
+      "testOk": "Kết nối OK",
+      "testFailed": "Kết nối thất bại",
+      "testHintOidc": "Đọc discovery document của nhà cung cấp. Không thử đăng nhập.",
+      "testHintOauth": "Chỉ kiểm tra các endpoint của nhà cung cấp có phản hồi. Không thử đăng nhập.",
+      "mappings": "Ánh xạ nhóm",
+      "mappingsHint": {
+        "group": "Thành viên của một nhóm IdP nhận được vai trò và routers. Các quy tắc được kiểm tra theo thứ tự này: khớp đầu tiên quy định vai trò, tất cả các khớp cùng nhau cung cấp routers.",
+        "domain": "Người thuộc một miền Google Workspace nhận vai trò và routers. Các quy tắc được kiểm tra theo thứ tự này: khớp đầu tiên quy định vai trò, tất cả các khớp cùng nhau cung cấp routers.",
+        "org": "Thành viên của một tổ chức GitHub (\"org\") hoặc đội (\"org/team\") nhận vai trò và routers. Các quy tắc được kiểm tra theo thứ tự này: khớp đầu tiên quy định vai trò, tất cả các khớp cùng nhau cung cấp routers."
+      },
+      "noMappings": "Chưa có quy tắc nào.",
+      "addRule": "Thêm quy tắc",
+      "removeRule": "Xóa quy tắc cho {{group}}",
+      "role": "Vai trò",
+      "allRouters": "Tất cả routers",
+      "defaultRole": "Vai trò mặc định",
+      "defaultRoleNone": "Không có: từ chối người không có quy tắc phù hợp",
+      "defaultRoleHint": "Người không có quy tắc phù hợp sẽ nhận vai trò này trên mọi router; nếu không có sẽ bị từ chối đăng nhập.",
+      "groupsClaim": "Claim groups",
+      "groupsClaimHint": "Claim (hoặc trường userinfo) liệt kê các nhóm. Để trống để dùng mặc định theo loại.",
+      "scopes": "Scopes",
+      "scopesHint": "Ngăn cách bằng khoảng trắng. Để trống để dùng mặc định theo loại.",
+      "sessionMaxHours": "Thời lượng phiên (giờ)",
+      "sessionMaxHoursHint": "Khoảng thời gian một phiên có thể được gia hạn sau khi đăng nhập qua nhà cung cấp danh tính, từ 1 đến 720. Sau đó cần đăng nhập lại. Mặc định 12.",
+      "deviceLogin": "Đăng nhập dòng lệnh không cần trình duyệt",
+      "deviceLoginHint": "Dành cho SSH, container và CI: người dùng nhập trên thiết bị khác mã do dòng lệnh hiển thị.",
+      "bindDn": "DN bind",
+      "bindPassword": "Mật khẩu bind",
+      "securityNone": "Không",
+      "plaintextWarning": "Nếu không mã hóa, mật khẩu được truyền qua mạng dưới dạng văn bản thuần.",
+      "testHintLdap": "Kết nối, đăng nhập bằng DN bind và đọc DN cơ sở. Không thử đăng nhập của người dùng.",
+      "testNeedsPassword": "Lưu, hoặc nhập lại mật khẩu bind, để kiểm tra kết nối.",
+      "groupsAttribute": "Thuộc tính nhóm",
+      "groupsAttributeHint": "Thuộc tính người dùng liệt kê các nhóm. Để trống để dùng memberOf. Bị bỏ qua khi đã đặt DN cơ sở của nhóm."
+    }
   }
 }

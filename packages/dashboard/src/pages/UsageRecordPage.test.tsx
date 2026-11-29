@@ -12,7 +12,8 @@ vi.mock('../api', () => ({
   streamTraces: vi.fn(async () => () => {}),
 }));
 
-vi.mock('../components/TraceEntryRenderer', () => ({
+vi.mock('../components/TraceEntryRenderer', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../components/TraceEntryRenderer')>()),
   TraceEntryRenderer: ({ entry }: { entry: { message: string } }) => <div data-testid="trace-entry">{entry.message}</div>,
 }));
 
@@ -63,7 +64,7 @@ describe('UsageRecordPage — loading state', () => {
     mockGetRecord.mockReturnValue(new Promise(() => {})); // never resolves
     renderPage();
     expect(document.querySelector('.spinner')).toBeTruthy();
-    expect(screen.getByText('Call Detail')).toBeTruthy();
+    expect(screen.getByText('Call detail')).toBeTruthy();
   });
 
   it('getRouters error is silently caught (no crash)', async () => {
@@ -98,7 +99,7 @@ describe('UsageRecordPage — error/not-found state', () => {
     mockGetRecord.mockRejectedValue(new Error('Not found'));
     renderPage();
     await waitFor(() => expect(screen.getByText('Not found')).toBeTruthy());
-    expect(screen.getByText('Record Not Found')).toBeTruthy();
+    expect(screen.getByText('Record not found')).toBeTruthy();
   });
 
   it('shows error message when getUsageRecord rejects with non-Error', async () => {
@@ -117,7 +118,7 @@ describe('UsageRecordPage — error/not-found state', () => {
   it('Back button navigable in error state', async () => {
     mockGetRecord.mockRejectedValue(new Error('err'));
     renderPage();
-    await waitFor(() => screen.getByText('Record Not Found'));
+    await waitFor(() => screen.getByText('Record not found'));
     const backBtn = screen.getByRole('button', { name: /Back/i });
     expect(backBtn).toBeTruthy();
   });
@@ -238,14 +239,14 @@ describe('UsageRecordPage — main display', () => {
     mockGetRecord.mockResolvedValue(makeRecord({ errorMessage: 'upstream timeout' }));
     renderPage();
     await waitFor(() => expect(screen.getByText('upstream timeout')).toBeTruthy());
-    expect(screen.getByText('Error Message')).toBeTruthy();
+    expect(screen.getByText('Error message')).toBeTruthy();
   });
 
   it('no errorMessage box when absent', async () => {
     mockGetRecord.mockResolvedValue(makeRecord());
     renderPage();
     await waitFor(() => screen.getByText('openai/gpt-4o'));
-    expect(screen.queryByText('Error Message')).toBeNull();
+    expect(screen.queryByText('Error message')).toBeNull();
   });
 });
 
@@ -294,7 +295,7 @@ describe('UsageRecordPage — trace log', () => {
       { message: 'router:recap', panel: 'router-response' },
     ]}));
     renderPage();
-    await waitFor(() => expect(screen.getByText('Router Response')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Router response')).toBeTruthy());
     // One entry, rendered once: there is no separate recap card duplicating it
     expect(screen.getAllByTestId('trace-entry').length).toBe(1);
   });
@@ -348,7 +349,7 @@ describe('UsageRecordPage — TracePanel', () => {
     ]}));
     renderPage();
     await waitFor(() => {
-      expect(screen.getByText('Router Request')).toBeTruthy();
+      expect(screen.getByText('Router request')).toBeTruthy();
       expect(screen.getByText('router-req')).toBeTruthy();
     });
   });
@@ -359,7 +360,7 @@ describe('UsageRecordPage — TracePanel', () => {
     ]}));
     renderPage();
     await waitFor(() => {
-      expect(screen.getByText('Router Response')).toBeTruthy();
+      expect(screen.getByText('Router response')).toBeTruthy();
     });
   });
 
@@ -372,10 +373,10 @@ describe('UsageRecordPage — TracePanel', () => {
     ]}));
     renderPage();
     await waitFor(() => {
-      expect(screen.getByText('Router Request')).toBeTruthy();
-      expect(screen.getByText('Router Response')).toBeTruthy();
-      expect(screen.getByText('Model Request')).toBeTruthy();
-      expect(screen.getByText('Model Response')).toBeTruthy();
+      expect(screen.getByText('Router request')).toBeTruthy();
+      expect(screen.getByText('Router response')).toBeTruthy();
+      expect(screen.getByText('Model request')).toBeTruthy();
+      expect(screen.getByText('Model response')).toBeTruthy();
     });
   });
 });
@@ -397,7 +398,7 @@ describe('UsageRecordPage — phase deep dive', () => {
     expect(screen.getByText('2 events · 260 ms')).toBeTruthy();
     expect(screen.getByText('+40 ms')).toBeTruthy();
     // Panel grouping is not used when the entries carry a phase
-    expect(screen.queryByText('Model Request')).toBeNull();
+    expect(screen.queryByText('Model request')).toBeNull();
   });
 
   it('never folds a phase: the header is plain text and every entry stays visible (ROUT-855)', async () => {
@@ -417,49 +418,56 @@ describe('UsageRecordPage — guardrail/PII fields', () => {
     mockGetRecord.mockResolvedValue(makeRecord({ guardrailTriggered: 'no-profanity' }));
     renderPage();
     await waitFor(() => expect(screen.getByText('no-profanity')).toBeTruthy());
-    expect(screen.getByText('Guardrail Triggered')).toBeTruthy();
+    expect(screen.getByText('Guardrail triggered')).toBeTruthy();
   });
 
   it('does NOT show guardrailTriggered when absent', async () => {
     mockGetRecord.mockResolvedValue(makeRecord());
     renderPage();
     await waitFor(() => screen.getByText('openai/gpt-4o'));
-    expect(screen.queryByText('Guardrail Triggered')).toBeNull();
+    expect(screen.queryByText('Guardrail triggered')).toBeNull();
   });
 
   it('shows blockedBy when present', async () => {
     mockGetRecord.mockResolvedValue(makeRecord({ outcome: 'blocked', blockedBy: 'topic-restrict' }));
     renderPage();
     await waitFor(() => expect(screen.getByText('topic-restrict')).toBeTruthy());
-    expect(screen.getByText('Blocked By')).toBeTruthy();
+    expect(screen.getByText('Blocked by')).toBeTruthy();
+  });
+
+  it('names the rule in guardrailTriggered and blockedBy like the trace does', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({ outcome: 'blocked', guardrailTriggered: 'injection:jailbreak', blockedBy: 'regex:\\bIBAN\\b; topic:score=0.90' }));
+    renderPage();
+    await waitFor(() => expect(screen.getByText('Regex: \\bIBAN\\b; Topic: score=0.90')).toBeTruthy());
+    expect(screen.getByText('Prompt injection: jailbreak')).toBeTruthy();
   });
 
   it('does NOT show blockedBy when absent', async () => {
     mockGetRecord.mockResolvedValue(makeRecord());
     renderPage();
     await waitFor(() => screen.getByText('openai/gpt-4o'));
-    expect(screen.queryByText('Blocked By')).toBeNull();
+    expect(screen.queryByText('Blocked by')).toBeNull();
   });
 
   it('shows piiRedacted list when present', async () => {
     mockGetRecord.mockResolvedValue(makeRecord({ piiRedacted: ['EMAIL', 'PHONE'] }));
     renderPage();
-    await waitFor(() => expect(screen.getByText('EMAIL, PHONE')).toBeTruthy());
-    expect(screen.getByText('PII Redacted')).toBeTruthy();
+    await waitFor(() => expect(screen.getByText('Email address, Phone number')).toBeTruthy());
+    expect(screen.getByText('PII redacted')).toBeTruthy();
   });
 
   it('does NOT show piiRedacted when absent', async () => {
     mockGetRecord.mockResolvedValue(makeRecord());
     renderPage();
     await waitFor(() => screen.getByText('openai/gpt-4o'));
-    expect(screen.queryByText('PII Redacted')).toBeNull();
+    expect(screen.queryByText('PII redacted')).toBeNull();
   });
 
   it('does NOT show piiRedacted when empty array', async () => {
     mockGetRecord.mockResolvedValue(makeRecord({ piiRedacted: [] }));
     renderPage();
     await waitFor(() => screen.getByText('openai/gpt-4o'));
-    expect(screen.queryByText('PII Redacted')).toBeNull();
+    expect(screen.queryByText('PII redacted')).toBeNull();
   });
 });
 

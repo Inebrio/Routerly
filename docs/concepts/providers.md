@@ -9,11 +9,11 @@ A **provider** is an LLM platform that Routerly knows how to communicate with. E
 
 ---
 
-## Provider Catalog
+## Provider catalog
 
 Routerly fetches its provider and model catalog dynamically at runtime from one or more remote repositories instead of relying on hardcoded definitions. This enables rapid updates to supported models and providers without service restarts.
 
-### Default Catalog Source
+### Default catalog source
 
 By default, Routerly fetches the catalog from the official Inebrio repository:
 
@@ -21,71 +21,35 @@ By default, Routerly fetches the catalog from the official Inebrio repository:
 https://raw.githubusercontent.com/Inebrio/Routerly-Providers/main/
 ```
 
-### How Resolution Works
+### How resolution works
 
 When fetching the catalog, Routerly applies the following resolution order:
 
-1. **Channel override** — if configured for a repo, use the named channel (e.g. `stable`, `latest`)
-2. **Semver range match** — select the catalog version matching your Routerly version (e.g. `^0.3.0`)
-3. **Default channel fallback** — if no semver match, use the repo's default channel
-4. **Direct fallback** — if all else fails, load `providers.json` directly from the repo root
+1. **Channel** — the channel configured for the repository (e.g. `stable`, `latest`, `next`), or the `default` of its `index.json` when none is configured
+2. **Semver range match** — only when that gives no file: the range of `versions` matching your Routerly version (e.g. `>=0.3.0`)
+3. **Default channel fallback** — if no range matches, the `default` channel
+4. **Direct fallback** — only when `index.json` is missing (HTTP 404, 403 or 410) or names no file for this version, load `providers.json` from the repo root. Any other failure of `index.json` (server error, timeout, network, not JSON) is reported as an error on `index.json` and `providers.json` is not requested. When both fail, the error names both causes (e.g. `index.json: HTTP 404; providers.json: HTTP 404`). The dashboard shows the cause in the repository row and when a repository is added; the same rule applies to the probe.
 
-Each catalog file is timestamped as an immutable snapshot (format: `providers/providers.YYYYMMDDHHMMSS.json`) and verified with SHA-256 checksums after download.
+Catalog files (`providers/providers.YYYYMMDDHHMMSS.json`) are updated in place: a price or model refresh overwrites the file and changes its SHA-256 checksum and `updatedAt` in `index.json`. A second file exists only when a different version range needs a different catalog. Routerly verifies the checksum after download. The default catalog carries no per-model `notes`, so a model is listed by its id. While a Routerly version is not released yet, its own file (more capabilities and context windows, providers that released versions do not read) is on the `next` channel of the default catalog.
 
-### Verified models only
+### Which models are proposed
 
-The catalog proposes and imports only **verified** models (ROUT-870), in every repository, the default one and custom ones. A model is verified when a real call answered on the endpoint of its type (chat, embeddings or decision), the type is confirmed, and its input/output prices match the provider's official price list. The record is `verified: { at: "<date>", how: ["call", "type", "price"] }`.
+The catalog proposes every model of a provider that is not deprecated, has an official input and output price (0 is a price: subscriptions and free models) and is of a kind a router can serve (chat, embedding, decision, or unknown kind), in every repository, the default one and custom ones. Catalog sync creates them on a connection disabled and marked new, the connection page's **Import from the catalog** and `routerly connections catalog` list them, and `GET /api/models/catalog` returns them. Enabling a model is always a choice of the operator (no model is active by default).
 
-- **Where the record comes from.** The catalog file carries it on each model (see *Custom catalog* below). The default catalog (Routerly-Providers) is verified once a day before it is published; an entry added in any other way has no record, and is not proposed until the daily check confirms it. The product ships no registry of its own.
-- **Built-in entries.** Providers the shared catalog cannot list yet (TypeSafe AI) are built into the service; their models carry the record themselves (`typesafe/jev-latest`: verified on 2026-11-25 with a real decision call and the price of https://docs.typesafe.ai/models).
-- **Removed models.** The daily check takes the models the provider no longer serves out of the default catalog before it is published (the real call answered "model not found" **and** the provider's own model list does not contain it). Models already imported from them are flagged unavailable by the sync.
-- **What is not proposed.** Unverified models are not proposed as new by catalog sync (the sync summary counts them: `notVerified`), are not listed by `GET /api/models/catalog`, `GET /api/connections/:id/catalog`, `routerly model discover` or `routerly connections catalog`, and `models/import` answers `not_verified` for them. The catalog gives them no price or context either: an unverified model added by hand needs its price entered. Models already imported keep being tracked, but an unverified entry never overwrites them.
-- **Models the check cannot test** (Responses-only `-pro`/`codex`, realtime, audio, image) are never verified and never removed (`not_testable:<kind>`). Providers without a key for the check have no verified model yet.
-- **Where it is said.** The dashboard (Import from the catalog, connection page, sync result, Settings › Catalog) and the CLI (`model discover`, `connections catalog`, `connections sync`, `catalog status`) say the catalog lists only verified models, when it was last verified, how many models of each repository are verified, and link to propose another model (an issue on github.com/Inebrio/Routerly-Providers). A provider with no verified model points to the list the provider itself offers.
-- **Add models anyway.** Models the catalog does not propose can still be added from the provider's own list (connection page, **Add model**, `routerly connections models <connection>`).
+- **Deprecated models** are not proposed and cannot be imported (`not_in_catalog`). Their prices do not overwrite the models already imported.
+- **Models without a published price** are not proposed: the catalog has no input and output price for them, and the product never shows a price of 0 instead. A model proposed later, once its price is published, is proposed by the next sync. Models already imported keep their values.
+- **Kinds no router serves** (realtime, audio, speech, transcription, image, video, moderation, responses-only) are not proposed.
+- **Removed models.** A model a repository no longer lists is flagged unavailable by the sync on the connections that imported it.
+- **Models the catalog does not list** can still be added by hand: connection page, **Add model**, or `routerly model add --connection <connection>`, with the id the provider uses.
+- **Providers without catalog models** (`custom`, `azure-openai`, or a provider the catalog does not list) answer `connection_without_catalog`: add their models by hand.
+- **Built-in entries.** Providers the shared catalog cannot list yet (TypeSafe AI) and the OmniRoute routing aliases are built into the service. The OmniRoute aliases are virtual routing models: they have no price and no context window; they are the only proposed models without a price.
 
-#### Custom catalog
 
-A repository you add in Settings › Catalog follows the same rule: its models are proposed only if their entry carries a `verified` record with `how` containing `call`, `type` and `price`:
+### Where catalog values come from
 
-```json
-{ "id": "my-model", "input": 1, "output": 2, "verified": { "at": "2026-11-24", "how": ["call", "type", "price"] } }
-```
+Prices, context windows and capabilities come from the official pages of each provider. The catalog repository records the page behind each capability value (`capabilities-sources.json`). Routerly does not call a provider or use a provider key to check a catalog value: the catalog is read, never tested.
 
-A custom repository without records proposes nothing; Settings › Catalog shows "0 of N models verified". This is a change from earlier releases (see the changelog).
-
-#### Repeat the check
-
-The check makes one real call per model (the same test as **Test** on a model), compares the prices with the official list and prints the models that no longer answer. It never writes the Routerly configuration and never renews an OAuth token. Build the service first:
-
-```bash
-npm run build --workspace=packages/service
-npm run verify:catalog --workspace=packages/service -- --catalog <providers.json> --credentials <provider-to-key-file.json> \
-  [--provider openai,anthropic] [--prices official-prices.json] [--registry verify-registry.json] \
-  [--write catalog-to-publish.json] [--report report-prefix]
-```
-
-`--credentials` maps a provider to a file holding its key (never printed). `--prices` takes facts read on the official lists, `{ provider: { model: { input, output, source: "<URL>", read: "<date>" } } }`. `--registry` is the file of past results; a missing file is empty.
-
-Rules (a stamp in the `--write` catalog comes only from the resulting registry; any `verified` in the input is dropped):
-
-| Result for a model | Stamp | Report |
-|---|---|---|
-| Call works, type matches, price read in the last 7 days | new, dated today | Verified |
-| Price missing or older than 7 days | none | Prezzo non più confermato (never verified: `price_unchecked`) |
-| Type differs, not a chat model, needs audio, unsupported parameter | none | Non risponde più if it was verified |
-| Model not offered (404) | model removed from the catalog | Non risponde più if it was verified |
-| Cannot be tested (realtime, audio, responses-only) | none | Non provabile col test |
-| Rate limit, unreachable, upstream error | previous stamp kept up to 7 days | Da riprovare, then Timbro scaduto |
-| Key rejected for one model, accepted for others | none | Accesso negato dall'account |
-| Key rejected and nothing answers, or key missing for a provider that had one | previous stamps kept up to 7 days | Chiave non valida o assente |
-| No key ever | none | Provider non verificabili oggi |
-
-Exit code: `0` ok, `1` a verified model stopped answering, `3` a key problem or an expired stamp (wins over `1`), `2` the script failed. `--report <prefix>` writes `<prefix>.md` and `<prefix>.json` in every case. Two runs on the same day with the same results write the same files.
-
-The daily run that publishes the default catalog applies this check before it publishes: it publishes with exit code 0, 1 or 3 and stops with 2.
-
-### Caching and Refresh
+### Caching and refresh
 
 The catalog is cached in memory for 6 hours after the first fetch. If any enabled repository fails to load, the cache lasts only 1 minute, so the next request retries; data already loaded for that repository keeps being served meanwhile. Each fetch times out after 10 seconds. All repositories are fetched together in a single batch. To force an immediate refresh, use the command below; if GitHub is unreachable at that moment, the previously loaded data keeps being served and the error shows in the repository status.
 
@@ -93,9 +57,9 @@ The catalog is cached in memory for 6 hours after the first fetch. If any enable
 routerly catalog refresh
 ```
 
-Or via the dashboard: **Settings > Provider Catalog > Refresh Cache** button.
+Or via the dashboard: **Settings > Provider catalog > Refresh cache** button.
 
-### Multiple Repositories
+### Multiple repositories
 
 You can add multiple custom repositories alongside the default one. When two repositories define the same provider, the one higher in the list (row 1) wins; the default repository is only used when no repository is configured.
 
@@ -105,19 +69,20 @@ Add a custom repo:
 routerly catalog repos add https://your-org.com/catalog/
 ```
 
-See [CLI: routerly catalog](../cli/commands.md#routerly-catalog) for full repository management commands, or use the dashboard **Settings > Provider Catalog** tab.
+See [CLI: routerly catalog](../cli/commands.md#routerly-catalog) for full repository management commands, or use the dashboard **Settings > Provider catalog** tab.
 
-### Per-Repository Status
+### Per-repository status
 
 Each configured repository tracks:
-- **Resolved File** — the filename of the catalog last successfully fetched (e.g. `providers.20260630120000.json`)
-- **Updated At** — timestamp from the catalog registry (when the snapshot was created)
-- **Last Checked** — when Routerly last attempted to fetch from this repo
+- **Resolved file** — the filename of the catalog last successfully fetched (e.g. `providers.20260630120000.json`)
+- **Updated at** — timestamp from the catalog registry (when the snapshot was created)
+- **Models** — the number of proposed models of the last read (`N models`, deprecated models excluded); none when the repository is disabled or was never read
+- **Last checked** — when Routerly last attempted to fetch from this repo
 - **Status** — Active (green), Disabled (muted), or Error (red with details)
 
-### Catalog-Tracked Model Fields
+### Catalog-tracked model fields
 
-When you add a model from the catalog, Routerly tracks which fields (input price, output price, context window, capabilities, etc.) came from the catalog. Catalog-tracked fields automatically sync with the provider's catalog every 6 hours — or immediately when you manually refresh the catalog via **Settings > Provider Catalog > Refresh Cache** or `routerly catalog refresh`.
+When you add a model from the catalog, Routerly tracks which fields (input price, output price, context window, capabilities, etc.) came from the catalog. Catalog-tracked fields automatically sync with the provider's catalog every 6 hours — or immediately when you manually refresh the catalog via **Settings > Provider catalog > Refresh cache** or `routerly catalog refresh`.
 
 **Auto-sync fields:**
 - Input price per 1M tokens
@@ -134,11 +99,11 @@ Models not found in any catalog (local Ollama instances, custom endpoints) do no
 
 ---
 
-## Privacy Metadata
+## Privacy metadata
 
 A connection can declare whether its plan retains prompts, trains on them and where it processes them, so routers can require it. Routerly assumes nothing from the provider name, aggregators included. See [Concepts: Privacy](./privacy.md).
 
-## Supported Providers
+## Supported providers
 
 | Provider | ID | Authentication | Notes |
 |----------|----|----------------|-------|
@@ -150,8 +115,11 @@ A connection can declare whether its plan retains prompts, trains on them and wh
 | xAI (Grok) | `xai` | API key | OpenAI-compatible endpoint |
 | Ollama | `ollama` | None | Local inference; set `baseUrl` to your Ollama host |
 | OmniRoute | `omniroute` | API key (optional) | Gateway to many providers; endpoint defaults to `http://localhost:20128/v1`, see the OmniRoute guide |
+| Ollama Cloud | `ollama-cloud` | API key (required) | Models hosted on ollama.com; default endpoint `https://ollama.com/v1`; create the key at <https://ollama.com/settings/keys> |
 | TypeSafe AI | `typesafe` | API key | Decision model (see [Decision providers](./decision-providers.md)); not a chat provider |
 | Custom | `custom` | Optional | Any OpenAI-compatible endpoint |
+
+**Ollama Cloud** (`ollama-cloud`) uses the same adapter as local Ollama with the connection key sent as `Authorization: Bearer`; local `ollama` connections keep their behavior. Ollama's documented limits on the cloud endpoint: `tool_choice`, `logprobs` and images by URL are not supported. Its models come from the catalog; the endpoint is not queried for a model list. The key is required: a connection without one is refused with `api_key_required`.
 
 ---
 
@@ -255,6 +223,10 @@ Prices are per 1 million tokens unless otherwise noted.
 
 Ollama models require a running Ollama server. The default base URL is `http://localhost:11434`. Override it per-model in the dashboard with the **Base URL** field.
 
+### Ollama Cloud
+
+The `ollama-cloud` provider reuses the Ollama adapter against `https://ollama.com/v1` and sends the connection's API key as `Authorization: Bearer`. The key is mandatory (a connection without one is rejected) and is stored like any other API key. Use the model names listed by Ollama Cloud (for example `gpt-oss:120b`), without the `:cloud` suffix used by the local Ollama CLI. Chat, streaming, Anthropic-style messages and embeddings are supported; `tool_choice` and image URLs are not supported upstream. A `401` in the connection test means the key is missing or invalid.
+
 ---
 
 ## Custom / Self-hosted
@@ -272,6 +244,6 @@ routerly model add \
 
 ---
 
-## Adding a Provider Model
+## Adding a provider model
 
 All models must be registered in Routerly before they can be used. See [Concepts: Models](./models.md) for registration details.

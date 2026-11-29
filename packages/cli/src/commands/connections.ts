@@ -64,7 +64,7 @@ const catalogSyncLabel = (c: ProviderConnection) => (c.catalogSync ? chalk.green
 /** Attach the provider-aware credential flags shared by `add` and `edit`. */
 function addCredentialOptions(c: Command): Command {
   return c
-    .option('--api-key <key>', 'API key credential (stored plaintext; file permissions protect it)')
+    .option('--api-key <key>', 'API key credential (stored plaintext; file permissions protect it). OAuth token: paste it whole, no spaces or line breaks inside')
     .option('--cf-clearance <value>', 'Cloudflare clearance token (web providers)')
     .option('--aws-region <region>', 'AWS region (Bedrock)')
     .option('--aws-access-key-id <id>', 'AWS access key ID (Bedrock)')
@@ -79,8 +79,7 @@ function addCredentialOptions(c: Command): Command {
     .option('--credentials-json <json>', 'Full credentials object as JSON (advanced; merged last)');
 }
 
-type CatalogRow = { id: string; contextWindow: number; pricing: { inputPer1kTokens: number; outputPer1kTokens: number } | null; present: boolean; verified?: { at: string; how: string[] } };
-const CATALOG_VERIFIED_NOTE = 'The catalog lists only verified models (real call answered, type confirmed, prices checked on the official list). To propose another model, open an issue on github.com/Inebrio/Routerly-Providers.';
+type CatalogRow = { id: string; contextWindow: number; pricing: { inputPer1kTokens: number; outputPer1kTokens: number } | null; present: boolean };
 const catalogOf = (connectionId: string) => api<CatalogRow[]>('GET', `/api/connections/${encodeURIComponent(connectionId)}/catalog`);
 function fail(err: unknown): never {
   if (err instanceof ApiError) console.error(chalk.red(`API error ${err.status}: ${err.message}`));
@@ -138,7 +137,7 @@ Examples:
   addCredentialOptions(
     cmd.command('add')
       .description('Add a provider connection')
-      .requiredOption('--provider-id <id>', 'Provider ID (e.g. openai, anthropic, ollama, bedrock, typesafe)')
+      .requiredOption('--provider-id <id>', 'Provider ID (e.g. openai, anthropic, ollama, ollama-cloud, bedrock, typesafe)')
       .option('--label <label>', 'Unique name for this connection (default: generated from the provider, e.g. openai-2)')
       .option('--provider-name <name>', 'Upstream provider behind a custom connection (e.g. deepseek); used as the model ID prefix')
       .option('--endpoint <url>', 'Custom API endpoint (uses provider default if omitted)')
@@ -155,6 +154,7 @@ Examples:
   routerly connections add --provider-id openai --api-key sk-...
   routerly connections add --provider-id openai --label "Main OpenAI" --api-key sk-...
   routerly connections add --provider-id ollama --label "Local Ollama" --endpoint http://localhost:11434/v1
+  routerly connections add --provider-id ollama-cloud --api-key <key from ollama.com/settings/keys>
   routerly connections add --provider-id bedrock --label "AWS Bedrock" \\
     --aws-region us-east-1 --aws-access-key-id AKIA... --aws-secret-access-key ...
   routerly connections add --provider-id anthropic --label "Anthropic" \\
@@ -405,7 +405,6 @@ Examples:
         if (sync.unavailable.length) console.log(`  Unavailable: ${sync.unavailable.join(', ')}`);
         if (sync.restored.length) console.log(`  Restored:    ${sync.restored.join(', ')}`);
         if (sync.skipped.length) console.log(`  Skipped:     ${sync.skipped.map(s => `${s.upstreamModelId} (${s.reason})`).join(', ')}`);
-        if (sync.notVerified) console.log(chalk.gray(`  ${sync.notVerified} catalog model${sync.notVerified === 1 ? ' is' : 's are'} not verified and ${sync.notVerified === 1 ? 'was' : 'were'} not proposed.`));
         printLoadedHint(conn.label ?? idOrLabel, sync);
       } catch (err) {
         if (err instanceof ApiError && err.status === 400 && err.message === 'catalog_sync_disabled') {
@@ -456,12 +455,14 @@ Sources are tried in order: header, declared, measured. A value past its validit
 
   // ── connections catalog ──
   cmd.command('catalog <idOrLabel>')
-    .description("List the built-in catalog models of a connection's provider, marking those already on the connection")
+    .description("List the models you can import into a connection (catalog; for github-copilot, the account), marking those already on it")
     .option('--json', 'Output raw JSON (entries with `present`)')
     .addHelpText('after', `
-A provider without a catalog (custom, azure-openai...) answers with an error: add its models by hand with:
-  routerly model add --id <name>/<model> --provider custom --connection <connection> --input-price <usd> --output-price <usd>
-  (or --price-untracked when the upstream publishes no price; 0 means free)
+For github-copilot the list is read from the account's subscription.
+A provider without a catalog (custom, azure-openai, deepinfra, zerogpu...) answers with an error: add its models by hand with:
+  routerly model add --id <name>/<model> --provider <provider> --connection <connection> --input-price <usd> --output-price <usd>
+  (<provider> is the connection's provider, e.g. deepinfra; use custom only for a custom connection.
+   or --price-untracked when the upstream publishes no price; 0 means free)
 Import catalog models with: routerly connections import <connection> <model...>
 `)
     .action(async (idOrLabel: string, opts: { json?: boolean }) => {
@@ -469,13 +470,12 @@ Import catalog models with: routerly connections import <connection> <model...>
         const conn = await resolveConnection(idOrLabel);
         const entries = await catalogOf(conn.id);
         if (opts.json) { console.log(JSON.stringify(entries, null, 2)); return; }
-        const table = new Table({ head: ['Model', 'Context', 'Input /1K', 'Output /1K', 'Verified', 'On connection'].map(h => chalk.cyan(h)) });
+        const table = new Table({ head: ['Model', 'Context', 'Input /1K', 'Output /1K', 'On connection'].map(h => chalk.cyan(h)) });
         for (const e of entries) {
-          table.push([e.id, e.contextWindow ? `${Math.round(e.contextWindow / 1000)}k` : '—', e.pricing ? String(e.pricing.inputPer1kTokens) : chalk.gray('-- not published'), e.pricing ? String(e.pricing.outputPer1kTokens) : chalk.gray('-- not published'), e.verified ? `${e.verified.at} (${e.verified.how.join('+')})` : '—', e.present ? chalk.green('yes') : 'no']);
+          table.push([e.id, e.contextWindow ? `${Math.round(e.contextWindow / 1000)}k` : '—', e.pricing ? String(e.pricing.inputPer1kTokens) : chalk.gray('-- not published'), e.pricing ? String(e.pricing.outputPer1kTokens) : chalk.gray('-- not published'), e.present ? chalk.green('yes') : 'no']);
         }
         console.log(table.toString());
         console.log(chalk.gray(`\n${entries.length} models, ${entries.filter(e => e.present).length} already on "${conn.label ?? idOrLabel}".`));
-        console.log(chalk.gray(CATALOG_VERIFIED_NOTE));
       } catch (err) { fail(err); }
     });
 
@@ -506,7 +506,6 @@ Models already on the connection, unknown to the catalog or whose id is taken ar
           console.log(chalk.green(`✓ ${res.added.length} model${res.added.length === 1 ? '' : 's'} imported into "${conn.label ?? idOrLabel}"${opts.enable ? '' : ' (disabled)'}.`));
           if (res.added.length) console.log(`  Added:   ${res.added.join(', ')}`);
           if (res.skipped.length) console.log(`  Skipped: ${res.skipped.map(s => `${s.upstreamModelId} (${s.reason})`).join(', ')}`);
-          if (res.skipped.some(s => s.reason === 'not_verified')) console.log(chalk.gray(`  not_verified: the catalog lists the model but has not verified it; add it with "routerly model add" instead. ${CATALOG_VERIFIED_NOTE}`));
         }
         nothing = res.added.length === 0;
       } catch (err) { fail(err); }
@@ -532,6 +531,56 @@ Examples:
         } else {
           console.error(chalk.red(`Error: ${(err as Error).message}`));
         }
+        process.exit(1);
+      }
+    });
+
+  // ── connections authorize ──
+  cmd.command('authorize')
+    .description('Authorize a GitHub Copilot connection through the GitHub device flow')
+    .option('--label <label>', 'Label for the new connection (default: generated)')
+    .option('--connection <idOrLabel>', 'Re-authorize an existing github-copilot connection instead of creating one')
+    .addHelpText('after', `
+Examples:
+  routerly connections authorize --label "Copilot"
+  routerly connections authorize --connection c1
+  routerly connections catalog <connection>           # models of the subscription
+  routerly connections import <connection> gpt-4.1
+`)
+    .action(async (opts: { label?: string; connection?: string }) => {
+      try {
+        // Resolved before the device flow: an unknown connection fails at once.
+        const existing = opts.connection ? await resolveConnection(opts.connection) : undefined;
+        const d = await api<{ deviceCode: string; userCode: string; verificationUri: string; expiresIn: number; interval: number }>(
+          'POST', '/api/connections/github-copilot/device-code');
+        console.log(`Open ${chalk.cyan(d.verificationUri)} and enter the code: ${chalk.bold(d.userCode)}`);
+        console.log(chalk.gray('Waiting for authorization...'));
+        let interval = d.interval;
+        const deadline = Date.now() + d.expiresIn * 1000;
+        let authorizationId: string | undefined;
+        while (!authorizationId) {
+          if (Date.now() > deadline) throw new Error('device code expired; run the command again');
+          await new Promise(r => setTimeout(r, interval * 1000));
+          const r = await api<{ status: string; authorizationId?: string }>(
+            'POST', '/api/connections/github-copilot/device-poll', { deviceCode: d.deviceCode });
+          if (r.status === 'authorized') authorizationId = r.authorizationId;
+          else if (r.status === 'slow_down') interval += 5;
+          else if (r.status === 'expired') throw new Error('device code expired; run the command again');
+          else if (r.status === 'denied') throw new Error('authorization denied on GitHub');
+          else if (r.status === 'no_access') throw new Error('this account has no access to GitHub Copilot');
+        }
+        const credentials = { authorizationId };
+        if (existing) {
+          await api<ProviderConnection>('PATCH', `/api/connections/${encodeURIComponent(existing.id)}`, { credentials });
+          console.log(chalk.green(`✓ Connection "${opts.connection}" re-authorized.`));
+        } else {
+          const created = await api<ProviderConnection>('POST', '/api/connections', {
+            providerId: 'github-copilot', ...(opts.label ? { label: opts.label } : {}), credentials, enabled: true,
+          });
+          console.log(chalk.green(`✓ Connection "${created.label}" added (id: ${created.id}).`));
+        }
+      } catch (err) {
+        console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
       }
     });

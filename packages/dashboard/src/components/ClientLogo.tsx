@@ -4,7 +4,7 @@ import { BrandMark, CLAUDE, ICON_BOX, OPENAI, type Mark } from './BrandMark';
 /**
  * Brand mark for a client in the Connect section: the table of client marks over the shared BrandMark.
  * The glyphs of Continue and OpenClaw come from the projects' own repositories; the two generic SDK entries,
- * which stand for no product, fall back to a monogram.
+ * which stand for no product, use a text monogram, as does Microsoft 365 Copilot (no vendor glyph is copied).
  */
 
 /** continuedev/continue, docs/logo/light.svg. Wider than tall, hence its own box. */
@@ -42,6 +42,7 @@ const OPENCLAW_SHAPES = (
 const MARKS: Record<string, Mark> = {
   'claude-code': { color: '#d97757', glyph: { box: ICON_BOX, shapes: <path d={CLAUDE} /> } },
   'claude-desktop': { color: '#d97757', glyph: { box: ICON_BOX, shapes: <path d={CLAUDE} /> } },
+  'chatgpt-desktop': { color: '#000000', glyph: { box: ICON_BOX, shapes: <path d={OPENAI} /> } },
   codex: { color: '#000000', glyph: { box: ICON_BOX, shapes: <path d={OPENAI} /> } },
   opencode: { color: '#000000', glyph: { box: ICON_BOX, shapes: <path d="M22 24H2V0h20zM17 4.8H7v14.4h10z" /> } },
   cursor: {
@@ -69,6 +70,8 @@ const MARKS: Record<string, Mark> = {
   continue: { color: '#000000', glyph: { box: '0 0 26 24', shapes: <path d={CONTINUE} /> } },
   'generic-openai': { color: '#0f766e', text: 'API' },
   'generic-anthropic': { color: '#a3552f', text: 'API' },
+  // No vendor glyph is copied here: a text monogram on a tile coloured from the id, as the generic entries.
+  'microsoft-copilot': { color: '#0f6cbd', text: 'M365' },
 };
 
 const FALLBACK: Mark = { color: '#64748b', text: '?' };

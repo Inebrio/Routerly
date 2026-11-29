@@ -1205,13 +1205,17 @@ describe('routeRequest: compactorActive for the context policy (ROUT-757)', () =
   it('is false without a compactor, in mode never, or with no enabled step', async () => {
     expect(await seen(undefined)).toBe(false)
     vi.clearAllMocks()
-    expect(await seen({ mode: 'never', policies: [step(true)] })).toBe(false)
+    expect(await seen({ enabled: true, mode: 'never', policies: [step(true)] })).toBe(false)
     vi.clearAllMocks()
-    expect(await seen({ mode: 'if-needed', policies: [step(false)] })).toBe(false)
+    expect(await seen({ enabled: true, mode: 'if-needed', policies: [step(false)] })).toBe(false)
   })
 
   it('is true when the mode is not never and a step is enabled', async () => {
-    expect(await seen({ mode: 'if-needed', policies: [step(true)] })).toBe(true)
+    expect(await seen({ enabled: true, mode: 'if-needed', policies: [step(true)] })).toBe(true)
+  })
+
+  it('is false when the saved compactor is switched off (enabled:false), whatever its mode and steps (ROUT-926)', async () => {
+    expect(await seen({ enabled: false, mode: 'always', policies: [step(true)] })).toBe(false)
   })
 })
 

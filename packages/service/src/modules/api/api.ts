@@ -11,6 +11,7 @@ import { readConfig, writeConfig, updateConfig, ConfigUpdateAbort, effectivePort
 import { CONFIG_PATHS } from '../../lib/paths.js';
 import { checkPermissions, fixPermissions, isBypassActive } from '../config/permission-guard.js';
 import { createSessionToken, verifyToken, generateRawToken } from '../auth/jwt.js';
+import { findByRefreshToken, issueRefreshToken, revokeAllRefreshTokens, rotateRefreshToken } from '../auth/refresh-tokens.js';
 import { generateTotpSecret, verifyTotp, generateBackupCodes, hashBackupCode } from '../auth/totp.js';
 import type { ModelTestResult } from '@routerly/shared';
 import type { RankingAlgorithmId, RankingDecisionConfig, RouterConfig, RouterToken, UserConfig, RoleConfig, Permission, PricingTier, TokenCost, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, CompactorConfig, RewriteConfig, Message, UsageByModelEntry, SavingsSummary, UsageSeries, ChannelProvider, ResilienceState, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, Integration, IntegrationTestResult, CallConfig, PassthroughException, PrivacyMetadata, PrivacyRequirements } from '@routerly/shared';
@@ -22,7 +23,7 @@ import { validatePassthroughModels, validatePassthroughExceptions, normalizeExce
 import { resilienceKeys } from '../resilience/keys.js';
 import { getResilienceStore } from '../resilience/index.js';
 import { getProviderDescriptor } from '../provider/descriptor.js';
-import { ROUTING_POLICY_TYPES, isDecisionModel, isEmbeddingModel, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, MODEL_STATUSES, modelStatus, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, suggestConnectionLabel, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES } from '@routerly/shared';
+import { isSsoAccount, ssoProviderIdOf, ROUTING_POLICY_TYPES, isDecisionModel, isEmbeddingModel, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, MODEL_STATUSES, modelStatus, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, suggestConnectionLabel, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES } from '@routerly/shared';
 import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
 import { catalogFetcher, isProposable } from '../catalog/fetcher.js';
 import { syncModelsFromCatalog, syncConnectionsFromCatalog, catalogListEntry, notifyAvailability } from '../catalog/sync.js';
@@ -55,7 +56,7 @@ import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
 import { ALL_MODULES } from '../index.js';
 import { API_ROUTES } from '../../core/tokens.js';
-import { connectionsRoutes, buildConnectionCredentials, validateLimits } from './connections.js';
+import { connectionsRoutes, buildConnectionCredentials, validateLimits, oauthTokenWhitespaceBody } from './connections.js';
 import { limitSchema } from '../budget/limit-schema.js';
 import { profilesRoutes } from './profiles.js';
 import { experimentsRoutes } from './experiments.js';
@@ -66,6 +67,7 @@ import { mcpApiRoutes } from './mcp.js';
 import { accessTokenRoutes } from '../tokens/routes.js';
 import { ssoRoutes } from '../sso/routes.js';
 import { ssoSessionExpired } from '../sso/mapping.js';
+import { localLoginDisabled } from '../sso/local-login.js';
 import { authenticateToken, recordTokenUse, audienceOf, routerScope } from '../tokens/tokens.js';
 import { getOptimizerRegistry } from '../optimizers/registry.js';
 import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.js';
@@ -78,7 +80,7 @@ import * as llmlingua2Model from '../optimizers/llmlingua2/model.js';
 import { computeSavings, computeSeries } from '../usage/savings.js';
 import { readActivity } from '../usage/activity.js';
 import { listInFlight } from '../trace/inflight.js';
-import { getModelLimitStatus } from '../budget/budget.js';
+import { getModelLimitStatus, startOfPeriod } from '../budget/budget.js';
 import { groupTimeline, filterGroups, timelineTotals, knownCost, unpricedCalls, unknownTokenCalls } from '../usage/timeline.js';
 import { isClientConfiguratorEnabled } from '../clients/module.js';
 import {
@@ -91,10 +93,6 @@ const { version: pkgVersion } = JSON.parse(readFileSync(new URL('../../../packag
 const GITHUB_OWNER = 'Inebrio';
 const GITHUB_REPO  = 'Routerly';
 
-// SHA-256 for random tokens only (refresh tokens are not user-chosen passwords)
-function hashToken(t: string): string {
-  return createHash('sha256').update(t).digest('hex');
-}
 
 /**
  * URLs the service is actually reachable at, derived from the configured bind
@@ -142,14 +140,14 @@ async function parseRewrite(raw: unknown): Promise<{ data: RewriteConfig } | { e
   return { data: cfg };
 }
 
-/** Validates a router's `compactor` body: the shape, then that an enabled llm-summary names a known model. */
+/** Validates a router's `compactor` body: the shape, then (only when on) that an llm-summary names a known model. */
 async function parseCompactor(raw: unknown): Promise<{ data: CompactorConfig } | { error: Record<string, unknown> }> {
   const parsed = compactorConfigSchema.safeParse(raw);
-  if (!parsed.success) return { error: { error: 'Invalid compactor config', details: parsed.error.issues } };
+  if (!parsed.success) return { error: validationFailedBody('Invalid compactor config', parsed.error, 'compactor') };
   const cfg = parsed.data as CompactorConfig;
-  if (cfg.summaryModelId && cfg.policies.some(p => p.id === 'llm-summary' && p.enabled)) {
+  if (cfg.enabled && cfg.summaryModelId && cfg.policies.some(p => p.id === 'llm-summary' && p.enabled)) {
     const known = (await listEffectiveModelsIncludingDisabled()).some(m => m.id === cfg.summaryModelId);
-    if (!known) return { error: { error: `Invalid compactor config: summaryModelId "${cfg.summaryModelId}" is not a known model` } };
+    if (!known) return { error: { error: 'validation_failed', message: `summaryModelId "${cfg.summaryModelId}" is not a known model`, fields: [{ path: 'compactor.summaryModelId', message: 'unknown model' }] } };
   }
   return { data: cfg };
 }
@@ -347,13 +345,8 @@ function periodWindow(period: string, from?: string, to?: string): { since: Date
   const now = new Date();
   let since = new Date(0);
   let until = new Date(now.getTime() + 86400000); // tomorrow
-  if (period === 'daily') { since = new Date(now); since.setHours(0, 0, 0, 0); }
-  else if (period === 'weekly') {
-    since = new Date(now);
-    const d = since.getDay();
-    since.setDate(since.getDate() - (d === 0 ? 6 : d - 1));
-    since.setHours(0, 0, 0, 0);
-  } else if (period === 'monthly') { since = new Date(now); since.setDate(1); since.setHours(0, 0, 0, 0); }
+  // Calendar periods: the budget's own UTC windows (one definition, budget.ts).
+  if (period === 'daily' || period === 'weekly' || period === 'monthly') since = startOfPeriod(period, now);
   else if (period === 'custom') {
     if (from) {
       since = new Date(from);
@@ -599,11 +592,18 @@ async function toRouterResponse(router: RouterConfig, routers: RouterConfig[], s
   return {
     ...rest,
     kind,
+    // ROUT-923: always explicit, so clients never guess what an absent field means.
+    optimizersEnabled: router.optimizersEnabled === true,
+    // ROUT-924: always explicit; only `true` runs guardrails and PII.
+    securityEnabled: router.securityEnabled === true,
     ...(kind === 'router' ? { effectiveRouting: await describeEffectiveRouting(router) } : {}),
     tokens: showTokens ? router.tokens?.map(t => ({ ...t, token: undefined })) || [] : [],
     ...(kind === 'orchestrator' ? { candidates: resolveCandidatesForResponse(candidates, routers) } : {}),
   };
 }
+
+/** Message of the 422 `security_disable_unconfirmed` (ROUT-924). */
+const SECURITY_OFF_MSG = 'Turning security off stops guardrails and PII on this router. Send confirmDisableSecurity: true to confirm.';
 
 /** True when the caller may reach `routerId` (no assignment = every router). One rule for every management surface. */
 function inRouterScope(req: FastifyRequest, routerId: string | undefined): boolean {
@@ -770,6 +770,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // ─── POST /api/auth/login ────────────────────────────────────────────────────
   fastify.post<{ Body: { email: string; password: string } }>('/api/auth/login', async (req, reply) => {
     const { email, password } = req.body;
+    if (await localLoginDisabled()) return reply.status(403).send({ error: 'local_login_disabled', message: 'Password login is turned off: sign in with single sign-on' });
     const [users, customRoles] = await Promise.all([readConfig('users'), readConfig('roles')]);
     const userIndex = users.findIndex(u => u.email === email);
     if (userIndex === -1 || !users[userIndex]!.passwordHash) return reply.status(401).send({ error: 'Invalid credentials' }); // SSO accounts have no password
@@ -782,8 +783,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
     // Migrate legacy hash on the fly
     if (upgradedHash) {
-      users[userIndex] = { ...user, passwordHash: upgradedHash };
-      await writeConfig('users', users);
+      // Locked update: a plain write of this read would drop a session issued meanwhile (ROUT-827).
+      await updateConfig('users', (all) => all.map((u) => (u.id === user.id ? { ...u, passwordHash: upgradedHash } : u)));
     }
 
     // If 2FA is enabled, defer JWT issuance
@@ -795,12 +796,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const permissions = resolvePermissions(user.roleId, allRoles);
     const token = createSessionToken(user.id, user.roleId);
     // Issue a permanent refresh token and persist its hash
-    const refreshToken = generateRawToken(40);
-    users[userIndex] = {
-      ...(users[userIndex]!),
-      refreshTokenHash: hashToken(refreshToken),
-    };
-    await writeConfig('users', users);
+    const { refreshToken } = await issueRefreshToken(user.id);
     return reply.send({ token, refreshToken, user: { id: user.id, email: user.email, role: user.roleId, permissions, totpEnabled: !!user.totpEnabled, ...(user.language ? { language: user.language } : {}) } });
   });
 
@@ -810,6 +806,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!userId || (!totpToken && !backupCode)) {
       return reply.status(400).send({ error: 'userId and either token or backupCode are required' });
     }
+    if (await localLoginDisabled()) return reply.status(403).send({ error: 'local_login_disabled', message: 'Password login is turned off: sign in with single sign-on' });
     const [users, customRoles] = await Promise.all([readConfig('users'), readConfig('roles')]);
     const userIndex = users.findIndex(u => u.id === userId);
     if (userIndex === -1) return reply.status(401).send({ error: 'Invalid credentials' });
@@ -824,15 +821,12 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       verified = verifyTotp(user.totpSecret, totpToken);
     } else if (backupCode) {
       const hash = hashBackupCode(backupCode);
-      const idx = (user.backupCodes ?? []).indexOf(hash);
-      if (idx !== -1) {
-        // Consume the backup code (one-time use)
-        const newCodes = [...(user.backupCodes ?? [])];
-        newCodes.splice(idx, 1);
-        users[userIndex] = { ...user, backupCodes: newCodes };
-        await writeConfig('users', users);
+      // Consume the backup code (one-time use), checked and removed under the same lock.
+      await updateConfig('users', (all) => all.map((u) => {
+        if (u.id !== user.id || !u.backupCodes?.includes(hash)) return u;
         verified = true;
-      }
+        return { ...u, backupCodes: u.backupCodes.filter((c) => c !== hash) };
+      }));
     }
 
     if (!verified) return reply.status(401).send({ error: 'Invalid 2FA code' });
@@ -840,9 +834,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const allRoles = getEffectiveRoles(customRoles);
     const permissions = resolvePermissions(user.roleId, allRoles);
     const sessionToken = createSessionToken(user.id, user.roleId);
-    const refreshToken = generateRawToken(40);
-    users[userIndex] = { ...(users[userIndex]!), refreshTokenHash: hashToken(refreshToken) };
-    await writeConfig('users', users);
+    const { refreshToken } = await issueRefreshToken(user.id);
     return reply.send({ token: sessionToken, refreshToken, user: { id: user.id, email: user.email, role: user.roleId, permissions, totpEnabled: true, ...(user.language ? { language: user.language } : {}) } });
   });
 
@@ -852,26 +844,26 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!refreshToken) return reply.status(401).send({ error: 'Refresh token required' });
 
     const [users, customRoles] = await Promise.all([readConfig('users'), readConfig('roles')]);
-    const userIndex = users.findIndex(u => u.refreshTokenHash === hashToken(refreshToken));
-    if (userIndex === -1) return reply.status(401).send({ error: 'Invalid refresh token' });
-
-    const user = users[userIndex]!;
+    const user = findByRefreshToken(users, refreshToken);
+    if (!user) return reply.status(401).send({ error: 'Invalid refresh token' });
     if (user.suspendedAt) return reply.status(401).send({ error: 'account_suspended', message: 'This account is suspended' });
-    // SSO accounts go back to the IdP when SSO is off or the last IdP login is older than sessionMaxHours (ROUT-626).
-    if (user.source === 'oidc' && ssoSessionExpired(user, (await readConfig('settings')).sso)) {
-      const { refreshTokenHash: _gone, ...rest } = user;
-      users[userIndex] = rest;
-      await writeConfig('users', users);
-      return reply.status(401).send({ error: 'sso_reauth_required', message: 'Single sign-on session expired: sign in again with your identity provider' });
+    // SSO accounts go back to the IdP when their system is off or gone, or the last IdP login is older than its sessionMaxHours (ROUT-626).
+    if (isSsoAccount(user)) {
+      const provider = (await readConfig('ssoProviders')).find((p) => p.id === ssoProviderIdOf(user));
+      if (ssoSessionExpired(user, provider)) {
+        await revokeAllRefreshTokens(user.id);
+        return reply.status(401).send({ error: 'sso_reauth_required', message: 'Single sign-on session expired: sign in again with your identity provider' });
+      }
+    } else if (await localLoginDisabled()) {
+      return reply.status(401).send({ error: 'local_login_disabled', message: 'Password login is turned off: sign in with single sign-on' });
     }
     const allRoles = getEffectiveRoles(customRoles);
     const permissions = resolvePermissions(user.roleId, allRoles);
     const token = createSessionToken(user.id, user.roleId);
 
-    // Rotate refresh token: issue a new one and invalidate the old
-    const newRefreshToken = generateRawToken(40);
-    users[userIndex] = { ...user, refreshTokenHash: hashToken(newRefreshToken) };
-    await writeConfig('users', users);
+    // Rotate this client's refresh token: the other sessions of the account keep theirs
+    const newRefreshToken = await rotateRefreshToken(user.id, refreshToken);
+    if (!newRefreshToken) return reply.status(401).send({ error: 'Invalid refresh token' });
 
     return reply.send({ token, refreshToken: newRefreshToken, user: { id: user.id, email: user.email, role: user.roleId, permissions } });
   });
@@ -1050,7 +1042,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
 
     // requireMfa: a user without 2FA may only reach identity + 2FA enrolment routes.
-    if (!user.totpEnabled && user.source !== 'oidc' && !MFA_ENROLMENT_PATHS.test(req.url.split('?')[0]!)) {
+    if (!user.totpEnabled && !isSsoAccount(user) && !MFA_ENROLMENT_PATHS.test(req.url.split('?')[0]!)) {
       const settings = await readConfig('settings');
       if (settings?.requireMfa === true) {
         return reply.status(403).send({
@@ -1214,6 +1206,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         apiKey = apiKey || cloneSource?.apiKey;
         cfClearance = cfClearance || cloneSource?.cfClearance;
       }
+      // A copied token with spaces would make a second broken connection: refuse it as well (ROUT-935).
+      const cloned = !req.body.apiKey;
+      const badToken = oauthTokenWhitespaceBody(req.body.provider, { apiKey }, () => 'apiKey',
+        cloned ? 'The token stored on the source model contains spaces or line breaks. Enter a new token.' : undefined);
+      if (badToken) return reply.status(400).send(badToken);
       connectionId = `conn-for-${req.body.id}`;
       const connection: ProviderConnection = {
         id: connectionId,
@@ -1362,6 +1359,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!provider) {
       return reply.status(400).send({ error: 'provider is required' });
     }
+    const badToken = oauthTokenWhitespaceBody(provider, { apiKey: req.body.apiKey }, () => 'apiKey');
+    if (badToken) return reply.status(400).send(badToken);
 
     let connectionId: string;
     if (req.body.connectionId) {
@@ -1527,6 +1526,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // One model's test result. The orphan case is reported as a failed test, an unknown id as 404 (null).
   const testOneModel = async (id: string, log: FastifyRequest['log']): Promise<(ModelTestResult & { id: string }) | null> => {
     const t0 = Date.now();
+    let provider: string | undefined;
     try {
       // inside the try: oauth credential resolution can throw, which must surface as ok:false, not a 500
       const model = await loadEffectiveModel(id);
@@ -1691,7 +1691,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     ));
     const entries = Object.entries(catalog).flatMap(([providerKey, providerData]) =>
       providerData.models
-        .filter(isProposable)
+        .filter(m => isProposable(providerKey, m))
         .map(m => ({ ...catalogListEntry(providerKey, m), isConfigured: configuredIds.has(m.id) }))
     );
     return reply.send(entries);
@@ -1728,15 +1728,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'settings:write', reply)) return;
     const url = (req.query as { url?: string }).url;
     if (!url) return reply.status(400).send({ error: 'url required' });
-    try {
-      const base = url.endsWith('/') ? url : url + '/';
-      const res = await fetch(base + 'index.json');
-      if (!res.ok) return reply.send({ ok: false, error: `index.json: HTTP ${res.status}` });
-      await res.json();
-      return reply.send({ ok: true });
-    } catch (e) {
-      return reply.send({ ok: false, error: (e as Error).message });
-    }
+    return reply.send(await catalogFetcher.probe(url, pkgVersion));
   });
 
   // ══════════════════════════════════════════════════════════════════════════════
@@ -1782,6 +1774,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       guardrails?: GuardrailConfig;
       pii?: PiiConfig;
       optimizers?: OptimizerConfig | null;
+      optimizersEnabled?: boolean;
+      securityEnabled?: boolean;
+      confirmDisableSecurity?: boolean;
       compactor?: CompactorConfig | null;
       rewrite?: RewriteConfig | null;
       callConfig?: CallConfig | null;
@@ -1797,6 +1792,18 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (req.body.quotaPriority !== undefined && typeof req.body.quotaPriority !== 'boolean') {
       return reply.status(400).send({ error: 'validation_failed', message: 'Invalid quotaPriority', fields: [{ path: 'quotaPriority', message: 'expected a boolean' }] });
     }
+    // The security switch (ROUT-924): a boolean; turning it off is confirmed in PUT (see below).
+    if (req.body.securityEnabled !== undefined && typeof req.body.securityEnabled !== 'boolean') {
+      return reply.status(400).send({ error: 'validation_failed', message: 'Invalid securityEnabled', fields: [{ path: 'securityEnabled', message: 'expected a boolean' }] });
+    }
+    if (req.body.confirmDisableSecurity !== undefined && typeof req.body.confirmDisableSecurity !== 'boolean') {
+      return reply.status(400).send({ error: 'validation_failed', message: 'Invalid confirmDisableSecurity', fields: [{ path: 'confirmDisableSecurity', message: 'expected a boolean' }] });
+    }
+    if (req.body.optimizersEnabled !== undefined && typeof req.body.optimizersEnabled !== 'boolean') {
+      return reply.status(400).send({ error: 'validation_failed', message: 'Invalid optimizersEnabled', fields: [{ path: 'optimizersEnabled', message: 'expected a boolean' }] });
+    }
+    // The optimizers switch is changed with the optimizers permission, on top of router:write (ROUT-923).
+    if (req.body.optimizersEnabled !== undefined && !requirePerm(req, 'optimizers:manage', reply)) return;
     let privacyRequirements: PrivacyRequirements | undefined;
     if (req.body.privacyRequirements != null) {
       const parsed = privacyRequirementsSchema.safeParse(req.body.privacyRequirements);
@@ -1922,6 +1929,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       ...(guardrails ? { guardrails } : {}),
       ...(pii ? { pii } : {}),
       ...(optimizers ? { optimizers } : {}),
+      ...(req.body.optimizersEnabled !== undefined ? { optimizersEnabled: req.body.optimizersEnabled } : {}),
+      ...(req.body.securityEnabled !== undefined ? { securityEnabled: req.body.securityEnabled } : {}),
       ...(compactor ? { compactor } : {}),
       ...(rewrite ? { rewrite } : {}),
       ...(callConfig ? { callConfig } : {}),
@@ -1969,11 +1978,14 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     });
     void emitEvent('config.router_created', 'info', { routerId: createdRouter.id, name: createdRouter.name }, { routerId: createdRouter.id, log: req.log });
     audit(req, 'router:create', 'success', { id: createdRouter.id });
+    if (createdRouter.securityEnabled === true) audit(req, 'security:enable', 'success', { id: createdRouter.id });
     const warnings = await unknownModelWarnings(createdRouter.models ?? []);
     return reply.status(201).send({
       ...createdRouter,
       ...(warnings ? { warnings } : {}),
       kind,
+      optimizersEnabled: createdRouter.optimizersEnabled === true,
+      securityEnabled: createdRouter.securityEnabled === true,
       ...(kind === 'orchestrator' ? { candidates: resolveCandidatesForResponse(candidates, finalRouters) } : {}),
       ...(rawToken !== undefined ? { token: rawToken } : {}),
     });
@@ -1992,6 +2004,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       guardrails?: GuardrailConfig | null;
       pii?: PiiConfig | null;
       optimizers?: OptimizerConfig | null;
+      optimizersEnabled?: boolean;
+      securityEnabled?: boolean;
+      confirmDisableSecurity?: boolean;
       compactor?: CompactorConfig | null;
       rewrite?: RewriteConfig | null;
       callConfig?: CallConfig | null;
@@ -2037,6 +2052,18 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
     // Changing the optimizers pipeline (set or clear) is a privileged sub-operation.
     if (req.body.optimizers !== undefined && !requirePerm(req, 'optimizers:manage', reply)) return;
+    // The optimizers switch (ROUT-923): a boolean, changed with the optimizers permission.
+    // The security switch (ROUT-924): a boolean; turning it off is confirmed in PUT (see below).
+    if (req.body.securityEnabled !== undefined && typeof req.body.securityEnabled !== 'boolean') {
+      return reply.status(400).send({ error: 'validation_failed', message: 'Invalid securityEnabled', fields: [{ path: 'securityEnabled', message: 'expected a boolean' }] });
+    }
+    if (req.body.confirmDisableSecurity !== undefined && typeof req.body.confirmDisableSecurity !== 'boolean') {
+      return reply.status(400).send({ error: 'validation_failed', message: 'Invalid confirmDisableSecurity', fields: [{ path: 'confirmDisableSecurity', message: 'expected a boolean' }] });
+    }
+    if (req.body.optimizersEnabled !== undefined && typeof req.body.optimizersEnabled !== 'boolean') {
+      return reply.status(400).send({ error: 'validation_failed', message: 'Invalid optimizersEnabled', fields: [{ path: 'optimizersEnabled', message: 'expected a boolean' }] });
+    }
+    if (req.body.optimizersEnabled !== undefined && !requirePerm(req, 'optimizers:manage', reply)) return;
     if (req.body.compactor !== undefined && !requirePerm(req, 'optimizers:manage', reply)) return;
     if (req.body.rewrite !== undefined && !requirePerm(req, 'optimizers:manage', reply)) return;
     // undefined keeps the stored compactor, null clears it, an object is validated and replaces it.
@@ -2109,9 +2136,22 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // hold, so a concurrent write can never be missed or silently lost (B2/EC4).
     let updated!: RouterConfig;
     let traceCaptureChange: boolean | undefined;
+    let securityChange: boolean | undefined;
     const finalRouters = await updateConfig('routers', (routers) => {
       const index = routers.findIndex(p => p.id === req.params.id);
       if (index === -1) throw new ConfigUpdateAbort(404, { error: 'Not found' });
+      // Security switch (ROUT-924): turning it off from on needs confirmation; checked here, inside the
+      // lock and before any write, so a refused request leaves the stored router untouched.
+      const securityWasOn = routers[index]!.securityEnabled === true;
+      const securityNowOn = req.body.securityEnabled ?? securityWasOn;
+      if (securityWasOn && !securityNowOn && req.body.confirmDisableSecurity !== true) {
+        throw new ConfigUpdateAbort(422, {
+          error: 'security_disable_unconfirmed',
+          message: SECURITY_OFF_MSG,
+          fields: [{ path: 'securityEnabled', message: SECURITY_OFF_MSG }],
+        });
+      }
+      securityChange = securityWasOn === securityNowOn ? undefined : securityNowOn;
       // Omitted name/models = keep the stored ones (merge, never wipe).
       const trimmedName = req.body.name?.trim() ?? routers[index]!.name;
       const bodyModels = req.body.models ?? routers[index]!.models ?? [];
@@ -2264,6 +2304,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         ...guardrailsUpdate,
         ...piiUpdate,
         ...optimizersUpdate,
+        ...(req.body.optimizersEnabled !== undefined ? { optimizersEnabled: req.body.optimizersEnabled } : {}),
+      ...(req.body.securityEnabled !== undefined ? { securityEnabled: req.body.securityEnabled } : {}),
         ...(compactorNext ? { compactor: compactorNext } : {}),
         ...(rewriteNext ? { rewrite: rewriteNext } : {}),
         ...(nextCallConfig ? { callConfig: nextCallConfig } : {}),
@@ -2280,6 +2322,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     });
     audit(req, 'router:update', 'success', { id: req.params.id });
     if (traceCaptureChange !== undefined) audit(req, traceCaptureChange ? 'trace:capture-enable' : 'trace:capture-disable', 'success', { id: req.params.id, kind: updated.kind ?? 'router' });
+    if (securityChange !== undefined) audit(req, securityChange ? 'security:enable' : 'security:disable', 'success', { id: req.params.id });
     const warnings = await unknownModelWarnings(updated.models ?? []);
     return reply.send({ ...(await toRouterResponse(updated, finalRouters)), ...(warnings ? { warnings } : {}) });
   });
@@ -2322,7 +2365,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       return next;
     });
     audit(req, 'router:update', 'success', { id: req.params.id });
-    return reply.send({ ...updated, tokens: updated.tokens?.map(t => ({ ...t, token: undefined })) || [] });
+    return reply.send({ ...updated, securityEnabled: updated.securityEnabled === true, tokens: updated.tokens?.map(t => ({ ...t, token: undefined })) || [] });
   });
 
   fastify.delete<{ Params: { id: string } }>('/api/routers/:id', async (req, reply) => {
@@ -2405,13 +2448,19 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       if (!inRouterScope(req, router.id)) return notAssigned(reply);
     }
     let steps = parsed.data.steps as OptimizerConfig['steps'] | undefined;
-    let pipeline: { kind: 'profile' | 'custom' | 'none'; profileId?: string; label: string } = { kind: 'custom', label: 'Custom' };
+    let pipeline: { kind: 'profile' | 'custom' | 'none' | 'disabled'; profileId?: string; label: string } = { kind: 'custom', label: 'Custom' };
     if (!steps) {
       if (!router) return reply.status(400).send({ error: 'steps or routerId is required' });
-      const profile = await resolveOptimizerProfile(router);
-      steps = profile?.optimizers.steps ?? [];
-      if (router.optimizerProfileId === null) pipeline = { kind: 'none', label: 'None' };
-      else if (profile && profile.id !== CUSTOM_PROFILE_ID) pipeline = { kind: 'profile', profileId: profile.id, label: profile.label };
+      // Switch off (ROUT-923): the router runs no optimizer, so the preview shows none. Explicit steps still preview.
+      if (router.optimizersEnabled !== true) {
+        steps = [];
+        pipeline = { kind: 'disabled', label: 'Disabled' };
+      } else {
+        const profile = await resolveOptimizerProfile(router);
+        steps = profile?.optimizers.steps ?? [];
+        if (router.optimizerProfileId === null) pipeline = { kind: 'none', label: 'None' };
+        else if (profile && profile.id !== CUSTOM_PROFILE_ID) pipeline = { kind: 'profile', profileId: profile.id, label: profile.label };
+      }
     }
     const result = await runPreview({
       registry: getOptimizerRegistry(),
@@ -2446,16 +2495,23 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       } else {
         router = assign === null ? { ...rest, securityProfileId: null } : rest;
       }
+      // A security choice previewed here is shown as it would run with the switch on (ROUT-924).
+      router = { ...router, securityEnabled: true };
     }
     const [profile, effective] = await Promise.all([resolveSecurityProfile(router), applyProfiles(router)]);
-    const pipeline: { kind: 'profile' | 'custom' | 'none'; profileId?: string; label: string } =
-      router.securityProfileId === null ? { kind: 'none', label: 'None' }
+    const pipeline: { kind: 'disabled' | 'profile' | 'custom' | 'none'; profileId?: string; label: string } =
+      router.securityEnabled !== true ? { kind: 'disabled', label: 'Disabled' }
+      : router.securityProfileId === null ? { kind: 'none', label: 'None' }
         : profile && profile.id !== CUSTOM_PROFILE_ID ? { kind: 'profile', profileId: profile.id, label: profile.label }
           : { kind: 'custom', label: 'Custom' };
+    // What would act on a request: counts for the confirmation before switching security off (ROUT-924).
+    const activeRules = (effective.guardrails?.rules ?? []).filter(r => r.enabled !== false).length + (effective.guardrails?.detectInjection === true ? 1 : 0);
+    const activePii = (effective.pii?.policies ?? []).filter(p => p.enabled !== false).length;
     return reply.send({
       pipeline,
       guardrails: effective.guardrails ?? { rules: [] },
       pii: effective.pii ?? { policies: [] },
+      active: { rules: activeRules, piiPolicies: activePii },
     });
   });
 
@@ -2762,7 +2818,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // ══════════════════════════════════════════════════════════════════════════════
 
   // Strip credential-derived fields; totpEnabled stays (UsersPage needs it).
-  const publicUser = ({ passwordHash: _p, refreshTokenHash: _r, totpSecret: _s, backupCodes: _b, accessTokens: _t, ...rest }: UserConfig) => rest;
+  const publicUser = ({ passwordHash: _p, refreshTokens: _r, totpSecret: _s, backupCodes: _b, accessTokens: _t, ...rest }: UserConfig) => rest;
 
   fastify.get('/api/users', async (req, reply) => {
     if (!requirePerm(req, 'user:read', reply)) return;
@@ -2804,8 +2860,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const user = users[idx]!;
     const { email, roleId, newPassword } = req.body;
     // Role, routers and identity of an SSO account come from the identity provider at each login (ROUT-626).
-    if (user.source === 'oidc' && (email || roleId || newPassword)) {
-      return reply.status(422).send({ error: 'sso_managed', message: 'This account is managed by single sign-on: role, routers and email follow the identity provider groups. Change the group mapping in Settings › Single sign-on.' });
+    if (isSsoAccount(user) && (email || roleId || newPassword)) {
+      return reply.status(422).send({ error: 'sso_managed', message: 'This account is managed by single sign-on: role, routers and email follow the identity provider groups. Change the group mapping in Settings › Access.' });
     }
     const allRoles = getEffectiveRoles(await readConfig('roles'));
     if (!requireCovers(req, resolvePermissions(user.roleId, allRoles), reply)) return;
@@ -3829,19 +3885,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const { period = 'monthly', routerId, from, to } = req.query;
 
     const now = new Date();
-    let since = new Date(0);
-    let until = new Date(now.getTime() + 86400000);
-    if (period === 'daily') { since = new Date(now); since.setHours(0, 0, 0, 0); }
-    else if (period === 'weekly') {
-      since = new Date(now);
-      const d = since.getDay();
-      since.setDate(since.getDate() - (d === 0 ? 6 : d - 1));
-      since.setHours(0, 0, 0, 0);
-    } else if (period === 'monthly') { since = new Date(now); since.setDate(1); since.setHours(0, 0, 0, 0); }
-    else if (period === 'custom') {
-      if (from) { since = new Date(from); if (from.length <= 10) since.setHours(0, 0, 0, 0); }
-      if (to) { until = new Date(to); if (to.length <= 10) until.setHours(23, 59, 59, 999); }
-    }
+    const { since, until } = periodWindow(period, from, to);
 
     let filtered = records.filter(r => {
       const ts = new Date(r.timestamp);

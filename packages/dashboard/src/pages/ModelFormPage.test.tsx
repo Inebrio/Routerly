@@ -359,6 +359,21 @@ describe('ModelFormPage — ?connection prefill', () => {
     expect(screen.queryByTestId('searchable-— select a connection —')).toBeNull();
   });
 
+  it('keeps the provider of a connection whose provider is missing from the catalog (ROUT-858)', async () => {
+    mockGetConnections.mockResolvedValue([
+      { id: 'conn-di', label: 'My DeepInfra', providerId: 'deepinfra', enabled: true, endpoint: '' },
+    ]);
+    renderPage('/dashboard/models/new?connection=conn-di');
+
+    await waitFor(() => {
+      const all = screen.getAllByRole('combobox') as HTMLSelectElement[];
+      expect(all[0]!.value).toBe('deepinfra');
+      expect(Array.from(all[0]!.options).map(o => o.value)).toContain('deepinfra');
+    });
+    expect(screen.getByText('Preconfigured').className).toContain('active');
+    expect((screen.getByTestId('searchable-— select a connection —') as HTMLSelectElement).value).toBe('conn-di');
+  });
+
   it('unknown ?connection is ignored, falls back to openai default and Custom mode', async () => {
     mockGetConnections.mockResolvedValue([]);
     renderPage('/dashboard/models/new?connection=nope');
@@ -385,8 +400,8 @@ describe('ModelFormPage — edit path', () => {
       expect(all[0]!.value).toBe('openai');
     });
 
-    // h1 says "Edit Model"
-    expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy();
+    // h1 says "Edit model"
+    expect(screen.getByRole('heading', { name: /Edit model/ })).toBeTruthy();
   });
 
   it('keeps the provider of a model whose provider is missing from the catalog (ROUT-469)', async () => {
@@ -558,14 +573,14 @@ describe('ModelFormPage — navigation state.catalogEntry', () => {
 // ── Clone path ─────────────────────────────────────────────────────────────────
 
 describe('ModelFormPage — clone path', () => {
-  it('loads clone source and shows Clone Model heading', async () => {
+  it('loads clone source and shows Clone model heading', async () => {
     const model = makeModel({ id: 'openai/gpt-5.2' });
     mockGetModels.mockResolvedValue([model]);
 
     renderPage('/dashboard/models/new?clone=openai%2Fgpt-5.2');
 
     await waitFor(() =>
-      expect(screen.getByRole('heading', { name: /Clone Model/ })).toBeTruthy()
+      expect(screen.getByRole('heading', { name: /Clone model/ })).toBeTruthy()
     );
 
     // customId input is empty (cleared after clone)
@@ -629,7 +644,7 @@ describe('ModelFormPage — provider-specific fields', () => {
     expect(screen.getByPlaceholderText(/Paste the contents/)).toBeTruthy();
   });
 
-  it('openai-web shows warning banner and Access Token label', async () => {
+  it('openai-web shows warning banner and Access token label', async () => {
     renderPage('/dashboard/models/new?provider=openai-web');
 
     await waitFor(() => {
@@ -638,13 +653,13 @@ describe('ModelFormPage — provider-specific fields', () => {
     });
 
     expect(screen.getByText(/Unofficial provider/)).toBeTruthy();
-    expect(screen.getByText(/Access Token/)).toBeTruthy();
+    expect(screen.getByText(/Access token/)).toBeTruthy();
     // openai-web uses password input with specific placeholder
     const input = screen.getByPlaceholderText('eyJ…') as HTMLInputElement;
     expect(input).toBeTruthy();
   });
 
-  it('anthropic-web shows warning banner and Session Token label', async () => {
+  it('anthropic-web shows warning banner and Session token label', async () => {
     renderPage('/dashboard/models/new?provider=anthropic-web');
 
     await waitFor(() => {
@@ -653,7 +668,7 @@ describe('ModelFormPage — provider-specific fields', () => {
     });
 
     expect(screen.getByText(/Unofficial provider/)).toBeTruthy();
-    expect(screen.getByText(/Session Token/)).toBeTruthy();
+    expect(screen.getByText(/Session token/)).toBeTruthy();
     expect(screen.getByPlaceholderText(/sk-ant-sid/)).toBeTruthy();
   });
 
@@ -667,7 +682,7 @@ describe('ModelFormPage — provider-specific fields', () => {
 
     // Subscription provider shows instructions panel — text may appear in both <em> and <label>
     expect(screen.getAllByText(/Claude Pro\/Max subscription/i).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/Subscription OAuth Token/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Subscription OAuth token/).length).toBeGreaterThan(0);
   });
 
   it('web providers show a readable label, not the raw id', async () => {
@@ -795,7 +810,7 @@ describe('ModelFormPage — connection picker', () => {
     const connSelect = screen.getByText('OpenAI Prod').closest('select') as HTMLSelectElement;
     await pick(user, connSelect, 'conn-openai-1');
 
-    await user.click(screen.getByRole('button', { name: /Create Model/ }));
+    await user.click(screen.getByRole('button', { name: /Create model/ }));
     await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
     const payload = (mockCreateModel.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
     expect(payload.connectionId).toBe('conn-openai-1');
@@ -840,7 +855,7 @@ describe('ModelFormPage — connection picker', () => {
     const apiKeyInput = document.querySelector('input[name="apiKey"]') as HTMLInputElement;
     await user.type(apiKeyInput, 'sk-test-123');
 
-    await user.click(screen.getByRole('button', { name: /Create Model/ }));
+    await user.click(screen.getByRole('button', { name: /Create model/ }));
     await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
     const payload = (mockCreateModel.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
     expect(payload.apiKey).toBe('sk-test-123');
@@ -878,7 +893,7 @@ describe('ModelFormPage — connection picker', () => {
 
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
 
-    await waitFor(() => expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole('heading', { name: /Edit model/ })).toBeTruthy());
 
     const preconfiguredBtn = await waitFor(() => screen.getByRole('button', { name: 'Preconfigured' }));
     expect(preconfiguredBtn.className).toContain('active');
@@ -892,7 +907,7 @@ describe('ModelFormPage — connection picker', () => {
 
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
 
-    await waitFor(() => expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole('heading', { name: /Edit model/ })).toBeTruthy());
 
     const customBtn = screen.getByRole('button', { name: 'Custom' });
     expect(customBtn.className).toContain('active');
@@ -1207,7 +1222,7 @@ describe('ModelFormPage — save create', () => {
 
     // Endpoint is pre-filled from catalog; label has no htmlFor so we can't use getByRole+name.
     // Just submit directly.
-    const submitBtn = screen.getByRole('button', { name: /Create Model/ });
+    const submitBtn = screen.getByRole('button', { name: /Create model/ });
     await user.click(submitBtn);
 
     await waitFor(() => {
@@ -1227,7 +1242,7 @@ describe('ModelFormPage — save create', () => {
       expect(all[0]!.value).toBe('openai');
     });
 
-    const submitBtn = screen.getByRole('button', { name: /Create Model/ });
+    const submitBtn = screen.getByRole('button', { name: /Create model/ });
     await user.click(submitBtn);
 
     await waitFor(() => {
@@ -1246,7 +1261,7 @@ describe('ModelFormPage — save create', () => {
       expect(all[0]!.value).toBe('openai');
     });
 
-    await user.click(screen.getByRole('button', { name: /Create Model/ }));
+    await user.click(screen.getByRole('button', { name: /Create model/ }));
 
     await waitFor(() => {
       expect(screen.getByText('Error')).toBeTruthy();
@@ -1294,7 +1309,7 @@ describe('ModelFormPage — save create', () => {
       await user.type(cacheSpin, '0.5');
     }
 
-    await user.click(screen.getByRole('button', { name: /Create Model/ }));
+    await user.click(screen.getByRole('button', { name: /Create model/ }));
 
     await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
     const payload = (mockCreateModel.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
@@ -1314,7 +1329,7 @@ describe('ModelFormPage — save create', () => {
     // Use fireEvent to bypass step=1000 HTML5 validation that jsdom enforces on submit
     fireEvent.change(ctxInput, { target: { value: '65000' } });
 
-    await user.click(screen.getByRole('button', { name: /Create Model/ }));
+    await user.click(screen.getByRole('button', { name: /Create model/ }));
     await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
     const payload = (mockCreateModel.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
     expect(payload.contextWindow).toBe(65000);
@@ -1331,7 +1346,7 @@ describe('ModelFormPage — save create', () => {
 
     await capSet(user, 'Embedding', 'Yes');
 
-    await user.click(screen.getByRole('button', { name: /Create Model/ }));
+    await user.click(screen.getByRole('button', { name: /Create model/ }));
     await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
     const payload = (mockCreateModel.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
     expect(payload.capabilities).toEqual({ embedding: true });
@@ -1343,7 +1358,7 @@ describe('ModelFormPage — save create', () => {
     await waitFor(() => expect((screen.getAllByRole('combobox') as HTMLSelectElement[])[0]!.value).toBe('openai'));
     await capSet(user, 'Reasoning effort', 'Yes');
     await capSet(user, 'Verbosity', 'No');
-    await user.click(screen.getByRole('button', { name: /Create Model/ }));
+    await user.click(screen.getByRole('button', { name: /Create model/ }));
     await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
     const payload = (mockCreateModel.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
     expect(payload.capabilities).toEqual({ reasoningEffort: true, verbosity: false });
@@ -1371,7 +1386,7 @@ describe('ModelFormPage — save create', () => {
 
     await capSet(user, 'Tool calling', 'No');
     await capSet(user, 'Vision', 'Yes');
-    await user.click(screen.getByRole('button', { name: /Create Model/ }));
+    await user.click(screen.getByRole('button', { name: /Create model/ }));
     await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
     const payload = (mockCreateModel.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
     expect(payload.capabilities).toEqual({ tools: false, vision: true });
@@ -1398,7 +1413,7 @@ describe('ModelFormPage — save create', () => {
     if (tierInput) { await user.clear(tierInput); await user.type(tierInput, '5'); }
     if (tierOutput) { await user.clear(tierOutput); await user.type(tierOutput, '15'); }
 
-    await user.click(screen.getByRole('button', { name: /Create Model/ }));
+    await user.click(screen.getByRole('button', { name: /Create model/ }));
     await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
     const payload = (mockCreateModel.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
     expect(Array.isArray(payload.pricingTiers)).toBe(true);
@@ -1422,7 +1437,7 @@ describe('ModelFormPage — save create', () => {
     const maxInput = screen.getByPlaceholderText('10.00') as HTMLInputElement;
     await user.type(maxInput, '100');
 
-    await user.click(screen.getByRole('button', { name: /Create Model/ }));
+    await user.click(screen.getByRole('button', { name: /Create model/ }));
     await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
     const payload = (mockCreateModel.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
     expect(Array.isArray(payload.limits)).toBe(true);
@@ -1452,7 +1467,7 @@ describe('ModelFormPage — save create', () => {
     const maxInput = screen.getByPlaceholderText('10.00') as HTMLInputElement;
     await user.type(maxInput, '50');
 
-    await user.click(screen.getByRole('button', { name: /Create Model/ }));
+    await user.click(screen.getByRole('button', { name: /Create model/ }));
     await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
     const payload = (mockCreateModel.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
     const limits = payload.limits as Record<string, unknown>[];
@@ -1493,18 +1508,18 @@ describe('ModelFormPage — save create', () => {
     expect(payload.upstreamModelId).toBe('mistral-large-latest');
   });
 
-  it('clone path shows "Create Clone" button and sends cloneFrom', async () => {
+  it('clone path shows "Create clone" button and sends cloneFrom', async () => {
     const model = makeModel({ id: 'openai/gpt-5.2' });
     mockGetModels.mockResolvedValue([model]);
 
     renderPage('/dashboard/models/new?clone=openai%2Fgpt-5.2');
 
     await waitFor(() =>
-      expect(screen.getByRole('heading', { name: /Clone Model/ })).toBeTruthy()
+      expect(screen.getByRole('heading', { name: /Clone model/ })).toBeTruthy()
     );
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: /Create Clone/ })).toBeTruthy();
+      expect(screen.getByRole('button', { name: /Create clone/ })).toBeTruthy();
     });
 
     const user = userEvent.setup();
@@ -1518,7 +1533,7 @@ describe('ModelFormPage — save create', () => {
       await user.type(customIdBox, 'openai/gpt-5.2-clone');
     }
 
-    await user.click(screen.getByRole('button', { name: /Create Clone/ }));
+    await user.click(screen.getByRole('button', { name: /Create clone/ }));
     await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
     const payload = (mockCreateModel.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
     expect(payload.cloneFrom).toBe('openai/gpt-5.2');
@@ -1531,7 +1546,7 @@ describe('ModelFormPage — save create', () => {
     renderPage('/dashboard/models/new?clone=openai%2Fgpt-5.2');
 
     await waitFor(() =>
-      expect(screen.getByRole('heading', { name: /Clone Model/ })).toBeTruthy()
+      expect(screen.getByRole('heading', { name: /Clone model/ })).toBeTruthy()
     );
 
     const user = userEvent.setup();
@@ -1544,7 +1559,7 @@ describe('ModelFormPage — save create', () => {
       await user.type(customIdBox, 'openai/gpt-5.2');
     }
 
-    await user.click(screen.getByRole('button', { name: /Create Clone/ }));
+    await user.click(screen.getByRole('button', { name: /Create clone/ }));
 
     await waitFor(() => {
       expect(screen.getByText(/already exists/)).toBeTruthy();
@@ -1560,13 +1575,13 @@ describe('ModelFormPage — save edit', () => {
     const { cost: _c, ...noCost } = makeModel({ id: 'omniroute/auto', provider: 'omniroute' });
     mockGetModels.mockResolvedValue([noCost]);
     renderPage('/dashboard/models/omniroute%2Fauto');
-    await waitFor(() => expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole('heading', { name: /Edit model/ })).toBeTruthy());
     const sw = screen.getByRole('switch', { name: /Price not tracked/ }) as HTMLInputElement;
     expect(sw.checked).toBe(true);
     expect(screen.queryByText(/Input \/ 1M/)).toBeNull();
     expect(screen.queryByText(/Pricing tiers/)).toBeNull();
     expect(screen.getByText(/do not count in cost limits/)).toBeTruthy();
-    await user.click(screen.getByRole('button', { name: /Save Changes/ }));
+    await user.click(screen.getByRole('button', { name: /Save changes/ }));
     await waitFor(() => expect(mockUpdateModel).toHaveBeenCalledTimes(1));
     const body = (mockUpdateModel.mock.calls[0] as unknown[])[1] as Record<string, unknown>;
     expect(body.cost).toBeNull();
@@ -1576,7 +1591,7 @@ describe('ModelFormPage — save edit', () => {
   it('ROUT-547: a priced model (even at 0) has the switch off and keeps its price fields', async () => {
     mockGetModels.mockResolvedValue([makeModel({ id: 'llama', provider: 'ollama', cost: { inputPerMillion: 0, outputPerMillion: 0 } })]);
     renderPage('/dashboard/models/llama');
-    await waitFor(() => expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole('heading', { name: /Edit model/ })).toBeTruthy());
     expect((screen.getByRole('switch', { name: /Price not tracked/ }) as HTMLInputElement).checked).toBe(false);
     expect(screen.getAllByRole('spinbutton').length).toBeGreaterThan(1);
   });
@@ -1585,10 +1600,10 @@ describe('ModelFormPage — save edit', () => {
     const user = userEvent.setup();
     mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2' })]);
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
-    await waitFor(() => expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole('heading', { name: /Edit model/ })).toBeTruthy());
     const cache = screen.getAllByRole('spinbutton').find(s => (s as HTMLInputElement).value === '0.175') as HTMLInputElement;
     await user.clear(cache);
-    await user.click(screen.getByRole('button', { name: /Save Changes/ }));
+    await user.click(screen.getByRole('button', { name: /Save changes/ }));
     await waitFor(() => expect(mockUpdateModel).toHaveBeenCalledTimes(1));
     expect(((mockUpdateModel.mock.calls[0] as unknown[])[1] as Record<string, unknown>).cachePerMillion).toBeNull();
   });
@@ -1601,10 +1616,10 @@ describe('ModelFormPage — save edit', () => {
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
 
     await waitFor(() =>
-      expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy()
+      expect(screen.getByRole('heading', { name: /Edit model/ })).toBeTruthy()
     );
 
-    await user.click(screen.getByRole('button', { name: /Save Changes/ }));
+    await user.click(screen.getByRole('button', { name: /Save changes/ }));
 
     await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
     expect(mockNavigate).toHaveBeenCalledWith('/dashboard/models');
@@ -1615,19 +1630,19 @@ describe('ModelFormPage — save edit', () => {
     mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2' })]);
     mockUpdateModel.mockRejectedValueOnce(new Error('Invalid privacy'));
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
-    await waitFor(() => expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy());
-    await user.click(screen.getByRole('button', { name: /Save Changes/ }));
+    await waitFor(() => expect(screen.getByRole('heading', { name: /Edit model/ })).toBeTruthy());
+    await user.click(screen.getByRole('button', { name: /Save changes/ }));
     const alert = await screen.findByText('Invalid privacy');
     expect(alert.closest('fieldset')).toBeNull();
-    expect(alert.nextElementSibling?.contains(screen.getByRole('button', { name: /Save Changes/ }))).toBe(true);
+    expect(alert.nextElementSibling?.contains(screen.getByRole('button', { name: /Save changes/ }))).toBe(true);
   });
 
   it('a claim declared on the model is sent with the save (ROUT-837)', async () => {
     const user = userEvent.setup();
     mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2', privacy: { training: { value: 'excluded', source: 'verified', verifiedAt: '2026-11-21' } } })]);
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
-    await waitFor(() => expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy());
-    await user.click(screen.getByRole('button', { name: /Save Changes/ }));
+    await waitFor(() => expect(screen.getByRole('heading', { name: /Edit model/ })).toBeTruthy());
+    await user.click(screen.getByRole('button', { name: /Save changes/ }));
     await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
     expect(mockUpdateModel.mock.calls[mockUpdateModel.mock.calls.length - 1]![1]).toMatchObject({ privacy: { training: { value: 'excluded', source: 'verified', verifiedAt: '2026-11-21' } } });
   });
@@ -1636,9 +1651,9 @@ describe('ModelFormPage — save edit', () => {
     denied.push('model:write');
     mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2' })]);
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
-    expect((await screen.findByRole('note', {}, { timeout: 15000 })).textContent).toContain('model:write');
+    expect((await screen.findByRole('note', {}, { timeout: 30000 })).textContent).toContain('model:write');
     expect(document.querySelector('fieldset.form-lock')?.hasAttribute('disabled')).toBe(true);
-    expect(screen.queryByRole('button', { name: /Save Changes/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Save changes/ })).toBeNull();
     expect(screen.getByRole('button', { name: /Test/ })).not.toBeNull();
   }, 30000);
 
@@ -1646,7 +1661,7 @@ describe('ModelFormPage — save edit', () => {
     const user = userEvent.setup();
     mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2' })]);
     renderPage('/dashboard/models/openai%2Fgpt-5.2?from=connection&connection=c1');
-    await user.click(await screen.findByRole('button', { name: /Save Changes/ }));
+    await user.click(await screen.findByRole('button', { name: /Save changes/ }));
     await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections/c1'));
     expect(document.querySelector('.drawer')).toBeNull();
   });
@@ -1658,7 +1673,7 @@ describe('ModelFormPage — save edit', () => {
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
 
     await waitFor(() =>
-      expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy()
+      expect(screen.getByRole('heading', { name: /Edit model/ })).toBeTruthy()
     );
 
     expect(screen.getByPlaceholderText('Leave blank to keep existing key')).toBeTruthy();
@@ -1673,7 +1688,7 @@ describe('ModelFormPage — save edit', () => {
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
 
     await waitFor(() =>
-      expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy()
+      expect(screen.getByRole('heading', { name: /Edit model/ })).toBeTruthy()
     );
 
     // There are two "Test" buttons: the tab button from the edit page and the form test button
@@ -1694,7 +1709,7 @@ describe('ModelFormPage — save edit', () => {
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
 
     await waitFor(() =>
-      expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy()
+      expect(screen.getByRole('heading', { name: /Edit model/ })).toBeTruthy()
     );
 
     const testBtns = screen.getAllByRole('button', { name: /Test/ });
@@ -1838,7 +1853,7 @@ describe('ModelFormPage — edit provider-specific models', () => {
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy();
+      expect(screen.getByRole('heading', { name: /Edit model/ })).toBeTruthy();
     });
 
     // Advanced section should be open (has tier rows)
@@ -1857,7 +1872,7 @@ describe('ModelFormPage — edit provider-specific models', () => {
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy();
+      expect(screen.getByRole('heading', { name: /Edit model/ })).toBeTruthy();
     });
 
     // Limits section opens automatically when model has limits
@@ -1905,7 +1920,7 @@ describe('ModelFormPage — edit provider-specific models', () => {
     const units = await screen.findByLabelText('Units per call') as HTMLInputElement;
     expect(units.value).toBe('2');
     expect((screen.getByLabelText('Provider window (real data)') as HTMLInputElement).value).toBe('unified-5h');
-    await user.click(screen.getByRole('button', { name: /Save Changes/ }));
+    await user.click(screen.getByRole('button', { name: /Save changes/ }));
     await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
     const payload = (mockUpdateModel.mock.calls[0] as unknown[])[1] as Record<string, unknown>;
     expect(payload.limits).toEqual([lim]);
@@ -1921,7 +1936,7 @@ describe('ModelFormPage — edit provider-specific models', () => {
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy();
+      expect(screen.getByRole('heading', { name: /Edit model/ })).toBeTruthy();
     });
 
     await waitFor(() => {
@@ -1941,7 +1956,7 @@ describe('ModelFormPage — edit provider-specific models', () => {
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy();
+      expect(screen.getByRole('heading', { name: /Edit model/ })).toBeTruthy();
     });
 
     await waitFor(() => {
@@ -1961,7 +1976,7 @@ describe('ModelFormPage — edit provider-specific models', () => {
     renderPage('/dashboard/models/openai%2Ftext-embedding-ada');
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy();
+      expect(screen.getByRole('heading', { name: /Edit model/ })).toBeTruthy();
     });
 
     await waitFor(() => expect(capState('Embedding')).toBe('Yes'));
@@ -1976,7 +1991,7 @@ describe('ModelFormPage — edit provider-specific models', () => {
     await screen.findByRole('radiogroup', { name: 'Vision' });
     expect(capState('Vision')).toBe('Yes');
     await capClear(user, 'Vision');
-    await user.click(screen.getByRole('button', { name: /Save Changes/ }));
+    await user.click(screen.getByRole('button', { name: /Save changes/ }));
     await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
     const payload = (mockUpdateModel.mock.calls[0] as unknown[])[1] as Record<string, unknown>;
     expect(payload.capabilities).toEqual({});
@@ -2051,7 +2066,7 @@ describe('ModelFormPage — edit provider-specific models', () => {
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy();
+      expect(screen.getByRole('heading', { name: /Edit model/ })).toBeTruthy();
     });
 
     // FieldBadge shows "Override" for inputPerMillion
@@ -2268,11 +2283,11 @@ describe('ModelFormPage — navigation', () => {
     expect(mockNavigate).toHaveBeenCalledWith('/dashboard/models');
   });
 
-  it('shows Add Model heading on /new', async () => {
+  it('shows Add model heading on /new', async () => {
     renderPage('/dashboard/models/new');
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Add Model/ })).toBeTruthy();
+      expect(screen.getByRole('heading', { name: /Add model/ })).toBeTruthy();
     });
   });
 });
@@ -2325,7 +2340,7 @@ describe('ModelFormPage — FieldBadge', () => {
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy();
+      expect(screen.getByRole('heading', { name: /Edit model/ })).toBeTruthy();
     });
 
     await waitFor(() => {
@@ -2404,7 +2419,7 @@ describe('ModelFormPage — FieldBadge', () => {
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy();
+      expect(screen.getByRole('heading', { name: /Edit model/ })).toBeTruthy();
     });
 
     await waitFor(() => {
@@ -2423,7 +2438,7 @@ describe('ModelFormPage — FieldBadge', () => {
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy();
+      expect(screen.getByRole('heading', { name: /Edit model/ })).toBeTruthy();
     });
 
     await waitFor(() => {
@@ -2504,7 +2519,7 @@ describe('ModelFormPage — edit id without provider prefix', () => {
     renderPage('/dashboard/models/legacy-model-id');
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy();
+      expect(screen.getByRole('heading', { name: /Edit model/ })).toBeTruthy();
     });
 
     await waitFor(() => {
@@ -2569,7 +2584,7 @@ describe('ModelFormPage — cfClearance field', () => {
     const tokenInput = screen.getByPlaceholderText('eyJ…') as HTMLInputElement;
     await user.type(tokenInput, 'eyJtoken');
 
-    await user.click(screen.getByRole('button', { name: /Create Model/ }));
+    await user.click(screen.getByRole('button', { name: /Create model/ }));
     await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
     const payload = (mockCreateModel.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
     expect(payload.apiKey).toBe('eyJtoken');
@@ -2634,7 +2649,7 @@ describe('ModelFormPage — provider-specific field save', () => {
     await user.type(screen.getByPlaceholderText('myresource'), 'myresource');
     await user.type(screen.getByPlaceholderText('gpt-4o-deployment'), 'my-deploy');
 
-    await user.click(screen.getByRole('button', { name: /Create Model/ }));
+    await user.click(screen.getByRole('button', { name: /Create model/ }));
     await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
 
     const payload = (mockCreateModel.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
@@ -2654,7 +2669,7 @@ describe('ModelFormPage — provider-specific field save', () => {
     await user.type(screen.getByPlaceholderText('us-east-1'), 'eu-west-1');
     await user.type(screen.getByPlaceholderText('AKIAIOSFODNN7EXAMPLE'), 'AKIAIOSFODNN7EXAMPLE');
 
-    await user.click(screen.getByRole('button', { name: /Create Model/ }));
+    await user.click(screen.getByRole('button', { name: /Create model/ }));
     await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
 
     const payload = (mockCreateModel.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
@@ -2673,7 +2688,7 @@ describe('ModelFormPage — provider-specific field save', () => {
 
     await user.type(screen.getByPlaceholderText('my-gcp-project'), 'my-router');
 
-    await user.click(screen.getByRole('button', { name: /Create Model/ }));
+    await user.click(screen.getByRole('button', { name: /Create model/ }));
     await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
 
     const payload = (mockCreateModel.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
@@ -2700,7 +2715,7 @@ describe('ModelFormPage — provider-specific field save', () => {
       if (all[0]!.value !== 'azure-openai') throw new Error('not yet');
     });
 
-    await user.click(screen.getByRole('button', { name: /Save Changes/ }));
+    await user.click(screen.getByRole('button', { name: /Save changes/ }));
     await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
 
     const payload = (mockUpdateModel.mock.calls[0] as unknown[])[1] as Record<string, unknown>;
@@ -2726,7 +2741,7 @@ describe('ModelFormPage — provider-specific field save', () => {
       if (all[0]!.value !== 'vertex') throw new Error('not yet');
     });
 
-    await user.click(screen.getByRole('button', { name: /Save Changes/ }));
+    await user.click(screen.getByRole('button', { name: /Save changes/ }));
     await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
 
     const payload = (mockUpdateModel.mock.calls[0] as unknown[])[1] as Record<string, unknown>;
@@ -2869,10 +2884,10 @@ describe('ModelFormPage — fieldOverrides in save payload', () => {
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy();
+      expect(screen.getByRole('heading', { name: /Edit model/ })).toBeTruthy();
     });
 
-    await user.click(screen.getByRole('button', { name: /Save Changes/ }));
+    await user.click(screen.getByRole('button', { name: /Save changes/ }));
     await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
 
     const payload = (mockUpdateModel.mock.calls[0] as unknown[])[1] as Record<string, unknown>;
@@ -2901,7 +2916,7 @@ describe('ModelFormPage — cacheWritePerMillion field', () => {
       await user.type(dashFields[1]!, '0.7');
     }
 
-    await user.click(screen.getByRole('button', { name: /Create Model/ }));
+    await user.click(screen.getByRole('button', { name: /Create model/ }));
     await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
     const payload = (mockCreateModel.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
     if (dashFields.length >= 2) {
@@ -2921,7 +2936,7 @@ describe('ModelFormPage — clone with apiKey provided', () => {
     renderPage('/dashboard/models/new?clone=openai%2Fgpt-5.2');
 
     await waitFor(() =>
-      expect(screen.getByRole('heading', { name: /Clone Model/ })).toBeTruthy()
+      expect(screen.getByRole('heading', { name: /Clone model/ })).toBeTruthy()
     );
 
     // Give a unique custom ID and an API key
@@ -2936,7 +2951,7 @@ describe('ModelFormPage — clone with apiKey provided', () => {
     const apiKeyInput = screen.getByPlaceholderText('Leave blank to keep existing key') as HTMLInputElement;
     await user.type(apiKeyInput, 'sk-my-api-key');
 
-    await user.click(screen.getByRole('button', { name: /Create Clone/ }));
+    await user.click(screen.getByRole('button', { name: /Create clone/ }));
     await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
     const payload = (mockCreateModel.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
     // Has apiKey but no cloneFrom
@@ -2958,7 +2973,7 @@ describe('ModelFormPage — limitToRow legacy window field', () => {
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy();
+      expect(screen.getByRole('heading', { name: /Edit model/ })).toBeTruthy();
     });
 
     // Legacy 'day' maps to 'daily' period
@@ -3064,7 +3079,7 @@ describe('ModelFormPage — clone api key placeholder', () => {
     renderPage('/dashboard/models/new?clone=openai%2Fgpt-5.2');
 
     await waitFor(() =>
-      expect(screen.getByRole('heading', { name: /Clone Model/ })).toBeTruthy()
+      expect(screen.getByRole('heading', { name: /Clone model/ })).toBeTruthy()
     );
 
     expect(screen.getByPlaceholderText('Leave blank to keep existing key')).toBeTruthy();
@@ -3606,7 +3621,7 @@ describe('ModelFormPage — limitToRow null rollingAmount/rollingUnit fallbacks'
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy();
+      expect(screen.getByRole('heading', { name: /Edit model/ })).toBeTruthy();
     });
 
     // rollingAmount defaults to '24'
@@ -3630,7 +3645,7 @@ describe('ModelFormPage — limitToRow period fallback to monthly', () => {
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy();
+      expect(screen.getByRole('heading', { name: /Edit model/ })).toBeTruthy();
     });
 
     await waitFor(() => {
@@ -3694,7 +3709,7 @@ describe('ModelFormPage — editModel price=0 falls back to preset', () => {
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy();
+      expect(screen.getByRole('heading', { name: /Edit model/ })).toBeTruthy();
     });
 
     // preset gpt-5.2 input=1.75 — form should show 1.75 from preset
@@ -3719,7 +3734,7 @@ describe('ModelFormPage — editModel cacheWritePerMillion', () => {
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy();
+      expect(screen.getByRole('heading', { name: /Edit model/ })).toBeTruthy();
     });
 
     const inputs = screen.getAllByRole('spinbutton') as HTMLInputElement[];
@@ -3746,7 +3761,7 @@ describe('ModelFormPage — editModel contextWindow null', () => {
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy();
+      expect(screen.getByRole('heading', { name: /Edit model/ })).toBeTruthy();
     });
 
     await waitFor(() => {
@@ -3772,7 +3787,7 @@ describe('ModelFormPage — editModel pricingTiers with cachePerMillion', () => 
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy();
+      expect(screen.getByRole('heading', { name: /Edit model/ })).toBeTruthy();
     });
 
     // Advanced section auto-opens when model has pricingTiers

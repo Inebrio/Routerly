@@ -11,6 +11,7 @@ import { ModelFallbackList } from './ModelFallbackList';
 import { AdvancedSettings } from './AdvancedSettings';
 import { SearchableSelect } from './SearchableSelect';
 import { Toggle } from './Toggle';
+import { FeatureSwitch } from './FeatureSwitch';
 import { useModelList } from '../hooks/useModelList';
 import { ModelListNotice } from './BlockedModelNotice';
 import { modelOptions } from '../utils/models';
@@ -181,16 +182,21 @@ export function CallConfigEditor({ value, onChange: onChangeProp, readOnly = fal
 
   return (
     <div data-testid="call-config-editor">
-      <div className="form-group">
-        <div className="call-config-heading">
-          <label className="form-label">{t('callConfig.title')}</label>
-          {inherited && <span className="badge badge-neutral">{t('callConfig.fromProfile')}</span>}
-          {inherited && profileHref && <Link to={profileHref}>{t('callConfig.editProfile')}</Link>}
-        </div>
-        <p className="call-config-note" data-testid="call-config-intro">{inherited ? t('callConfig.fromProfileHint') : t('callConfig.intro.what')}</p>
-        <Toggle checked={cfg.enabled} disabled={readOnly} label={t('callConfig.enable')} onChange={enabled => onChange({ ...cfg, enabled })} />
-        {off && <div className="call-config-off">{t('callConfig.disabled')}</div>}
-      </div>
+      <FeatureSwitch
+        heading={(
+          <div className="call-config-heading">
+            <label className="form-label">{t('callConfig.title')}</label>
+            {inherited && <span className="badge badge-neutral">{t('callConfig.fromProfile')}</span>}
+            {inherited && profileHref && <Link to={profileHref}>{t('callConfig.editProfile')}</Link>}
+          </div>
+        )}
+        description={<p className="call-config-note" data-testid="call-config-intro">{inherited ? t('callConfig.fromProfileHint') : t('callConfig.intro.what')}</p>}
+        label={t('callConfig.enable')}
+        checked={cfg.enabled}
+        disabled={readOnly}
+        onChange={enabled => onChange({ ...cfg, enabled })}
+        offNote={t('callConfig.disabled')}
+      />
 
       {!off && (
         <>

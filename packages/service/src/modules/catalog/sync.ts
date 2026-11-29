@@ -83,7 +83,6 @@ export function catalogListEntry(provider: string, m: CatalogModel) {
     local: provider === 'ollama',
     embedding: m.capabilities?.embedding === true,
     decision: isDecisionModel(m),
-    ...(m.verified ? { verified: m.verified } : {}),
   };
 }
 
@@ -134,8 +133,8 @@ export async function syncModelsFromCatalog(pkgVersion: string): Promise<boolean
 
     const lookupId = model.upstreamModelId ?? (model.id.includes('/') ? model.id.split('/').slice(1).join('/') : model.id);
     const entry = providerEntry.models.find(m => m.id === lookupId);
-    // The catalog adds only verified data: an unverified entry never overwrites price, context or capabilities (ROUT-870).
-    if (!entry || !isProposable(entry)) continue;
+    // A deprecated entry never overwrites price, context or capabilities.
+    if (!entry || entry.deprecated) continue;
 
     const catalogDefaults = toCatalogDefaults(entry);
 
@@ -262,11 +261,7 @@ export async function syncConnectionsFromCatalog(
       const usable = (id: string, caps: { embedding?: boolean; decision?: boolean } | null | undefined) => isUsableKind(modelKind({ id, capabilities: caps }));
 
       for (const entry of providerEntry.models) {
-        if (entry.deprecated || seen.has(entry.id)) continue;
-        // A kind no router can use is never a "new" model.
-        if (!usable(entry.id, entry.capabilities)) continue;
-        // Only verified entries are proposed (ROUT-870); the others are counted so the summary can say it.
-        if (!isProposable(entry)) { if (!present.has(entry.id)) summary.notVerified = (summary.notVerified ?? 0) + 1; continue; }
+        if (!isProposable(conn.providerId, entry) || seen.has(entry.id)) continue;
         newlySeen.push(entry.id);
         if (present.has(entry.id)) continue;
         const id = `${conn.label}/${entry.id}`;

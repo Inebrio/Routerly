@@ -1111,7 +1111,9 @@ export function TestPage() {
                           )}
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4, fontSize: '0.7rem', color: 'var(--text-muted)', flexWrap: 'wrap' }}>
-                          <span style={{ textTransform: 'capitalize' }}>{isAssistant && msg.model ? msg.model : msg.role}</span>
+                          {isAssistant && msg.model
+                            ? <span>{msg.model}</span>
+                            : <span style={{ textTransform: 'capitalize' }}>{msg.role}</span>}
                           {isAssistant && (msg.inputTokens || msg.outputTokens) ? (
                             /* v8 ignore next 3 */
                             <span style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 4, padding: '1px 5px', fontFamily: 'monospace' }}>

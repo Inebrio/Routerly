@@ -2537,8 +2537,9 @@ describe('TestPage — assistant message with model name from SSE', () => {
     await waitFor(() => expect(screen.queryByText('Model reply')).not.toBeNull(), { timeout: 4000 });
     // Model name should appear in the label span (L1000: isAssistant && msg.model ? msg.model : msg.role)
     await waitFor(() => {
-      const spans = document.querySelectorAll('span[style*="capitalize"]');
-      const found = Array.from(spans).some(s => s.textContent === 'openai/gpt-4o');
+      // ROUT-919: the model id is data, never capitalised
+      const spans = Array.from(document.querySelectorAll('span'));
+      const found = spans.some(s => s.textContent === 'openai/gpt-4o' && s.style.textTransform !== 'capitalize');
       expect(found).toBe(true);
     });
   });

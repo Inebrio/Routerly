@@ -170,7 +170,7 @@ describe('ModelsPage — models list', () => {
     }
     await userEvent.click(screen.getByTitle('Clone'));
     expect(mockNavigate).not.toHaveBeenCalled();
-    expect(screen.queryByRole('link', { name: /Add Model|Discover/i })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Add model|Discover/i })).toBeNull();
     expect(screen.getByText(/from its provider page/)).toBeTruthy();
   });
 
@@ -790,14 +790,14 @@ describe('ModelsPage — models tab sort keys', () => {
     await waitFor(() => expect(screen.getByText('$0.75')).toBeTruthy());
   });
 
-  it('sorts by Context Size (numOrInfinity: null → Infinity sinks to bottom)', async () => {
+  it('sorts by Context size (numOrInfinity: null → Infinity sinks to bottom)', async () => {
     mockGetModels.mockResolvedValue([
       makeModel({ id: 'small-ctx', contextWindow: 8000 }),
       makeModel({ id: 'no-ctx', contextWindow: null }),
     ]);
     renderPage();
     await waitFor(() => screen.getByText('small-ctx'));
-    await userEvent.click(screen.getByText('Context Size')); // asc: small-ctx first
+    await userEvent.click(screen.getByText('Context size')); // asc: small-ctx first
     const rows = Array.from(document.querySelectorAll('tbody tr'));
     expect(rows[0]?.textContent).toContain('small-ctx');
   });
@@ -1157,7 +1157,7 @@ describe('ModelsPage — numOrInfinity via cache/context sort', () => {
     ]);
     renderPage();
     await waitFor(() => screen.getByText('a'));
-    await userEvent.click(screen.getByText('Context Size'));
+    await userEvent.click(screen.getByText('Context size'));
     expect(document.querySelectorAll('tbody tr').length).toBe(2);
   });
 });
@@ -1441,7 +1441,7 @@ describe('ModelsPage — permissions', () => {
     mockGetModels.mockResolvedValue([makeModel()]);
     renderPage();
     await waitFor(() => screen.getByText('gpt-4o'));
-    expect(screen.queryByRole('link', { name: /Add Model/i })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Add model/i })).toBeNull();
     expect(screen.queryByRole('link', { name: /Discover/i })).toBeNull();
     expect(screen.queryByTitle('Remove')).toBeNull();
     expect(screen.queryByTitle('Clone')).toBeNull();

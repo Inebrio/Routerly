@@ -25,7 +25,8 @@ routerly clients configure codex --router <your-router>
 ```
 
 This mints a router token (or reuses one you pass with `--token`), backs
-up your existing `~/.codex/config.toml`, and adds the block below. Any
+up your existing `~/.codex/config.toml`, and adds the block below. If
+`CODEX_HOME` is set, the file is `$CODEX_HOME/config.toml`. Any
 other provider or setting already in the file is left untouched.
 
 Minting a new token requires `router:write` permission on the target
@@ -49,6 +50,13 @@ experimental_bearer_token = "sk-rt-YOUR_ROUTER_TOKEN"
 with your Routerly instance's URL and `sk-rt-YOUR_ROUTER_TOKEN` with a
 router token (create one on the [Routers](../../dashboard/routers.md)
 page, or let `clients configure` mint one for you).
+
+## Codex desktop app
+
+The Codex mode of the ChatGPT desktop app reads the same
+`~/.codex/config.toml`, so the block above routes it too. See
+[ChatGPT Desktop](./chatgpt-desktop.md), which also covers the verification
+steps: that path is not yet verified on the real app.
 
 ## Undo
 

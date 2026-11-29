@@ -105,9 +105,9 @@ describe('RouterTokenTab — empty state', () => {
     expect(screen.getByText('No API tokens yet. Create one to start authenticating requests.')).toBeTruthy();
   });
 
-  it('shows New Token button', () => {
+  it('shows New token button', () => {
     renderTab({ ...mockRouter, tokens: [] });
-    expect(screen.getByRole('button', { name: /New Token/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /New token/i })).toBeTruthy();
   });
 });
 
@@ -152,9 +152,9 @@ describe('RouterTokenTab — token list render', () => {
     expect(screen.queryByText('Never')).toBeNull();
   });
 
-  it('shows Budget Overrides badge when token has models', () => {
+  it('shows Budget overrides badge when token has models', () => {
     renderTab({ ...mockRouter, tokens: [{ ...mockToken, models: [{ modelId: 'openai/gpt-4o' }] }] });
-    expect(screen.getByText('Budget Overrides')).toBeTruthy();
+    expect(screen.getByText('Budget overrides')).toBeTruthy();
   });
 
   it('shows the limits mode of a model that is not replace', () => {
@@ -163,9 +163,9 @@ describe('RouterTokenTab — token list render', () => {
     expect(screen.queryByText(/gpt-3.5:/)).toBeNull();
   });
 
-  it('no Budget Overrides badge when models array is empty', () => {
+  it('no Budget overrides badge when models array is empty', () => {
     renderTab();
-    expect(screen.queryByText('Budget Overrides')).toBeNull();
+    expect(screen.queryByText('Budget overrides')).toBeNull();
   });
 
   it('tokens with no labels/tags renders without label section', () => {
@@ -181,22 +181,22 @@ describe('RouterTokenTab — token list render', () => {
   });
 });
 
-// ── New Token navigates to create page ───────────────────────────────────────
+// ── New token navigates to create page ───────────────────────────────────────
 
-describe('RouterTokenTab — New Token navigation', () => {
-  it('clicking New Token navigates to create page', async () => {
+describe('RouterTokenTab — New token navigation', () => {
+  it('clicking New token navigates to create page', async () => {
     renderTab();
-    await userEvent.click(screen.getByRole('button', { name: /New Token/i }));
+    await userEvent.click(screen.getByRole('button', { name: /New token/i }));
     await waitFor(() => expect(screen.getByTestId('create-page')).toBeTruthy());
   });
 });
 
-// ── Edit Token navigates to edit page ────────────────────────────────────────
+// ── Edit token navigates to edit page ────────────────────────────────────────
 
-describe('RouterTokenTab — Edit Token navigation', () => {
+describe('RouterTokenTab — Edit token navigation', () => {
   it('clicking Edit button navigates to edit page', async () => {
     renderTab();
-    await userEvent.click(screen.getByTitle('Edit Configuration'));
+    await userEvent.click(screen.getByTitle('Edit configuration'));
     await waitFor(() => expect(screen.getByTestId('edit-page')).toBeTruthy());
   });
 });
@@ -207,7 +207,7 @@ describe('RouterTokenTab — delete token', () => {
   it('handleDelete uses empty string fallback when tokenSnippet is undefined', async () => {
     const tokenWithoutSnippet = { ...mockToken, tokenSnippet: undefined as unknown as string };
     renderTab({ ...mockRouter, tokens: [tokenWithoutSnippet] });
-    await userEvent.click(screen.getByTitle('Revoke Token'));
+    await userEvent.click(screen.getByTitle('Revoke token'));
     const dialog = screen.getByTestId('confirm-dialog');
     // message uses '' fallback — no snippet text but dialog still opens
     expect(within(dialog).getByText(/Revoke token/)).toBeTruthy();
@@ -215,7 +215,7 @@ describe('RouterTokenTab — delete token', () => {
 
   it('clicking Revoke shows confirm dialog with token snippet', async () => {
     renderTab();
-    await userEvent.click(screen.getByTitle('Revoke Token'));
+    await userEvent.click(screen.getByTitle('Revoke token'));
     expect(screen.getByTestId('confirm-dialog')).toBeTruthy();
     // Token snippet appears in both the token row and the dialog message; scope to the dialog
     const { getByText } = within(screen.getByTestId('confirm-dialog'));
@@ -224,14 +224,14 @@ describe('RouterTokenTab — delete token', () => {
 
   it('confirming revoke calls deleteRouterToken', async () => {
     renderTab();
-    await userEvent.click(screen.getByTitle('Revoke Token'));
+    await userEvent.click(screen.getByTitle('Revoke token'));
     await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     await waitFor(() => expect(mockDeleteRouterToken).toHaveBeenCalledWith('proj-1', 'tok-1'));
   });
 
   it('canceling revoke dialog closes without calling API', async () => {
     renderTab();
-    await userEvent.click(screen.getByTitle('Revoke Token'));
+    await userEvent.click(screen.getByTitle('Revoke token'));
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(screen.queryByTestId('confirm-dialog')).toBeNull());
     expect(mockDeleteRouterToken).not.toHaveBeenCalled();
@@ -241,7 +241,7 @@ describe('RouterTokenTab — delete token', () => {
     // err state is set in state but not rendered in the JSX — verify the API call was made
     mockDeleteRouterToken.mockRejectedValueOnce(new Error('Delete failed'));
     renderTab();
-    await userEvent.click(screen.getByTitle('Revoke Token'));
+    await userEvent.click(screen.getByTitle('Revoke token'));
     await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     await waitFor(() => expect(mockDeleteRouterToken).toHaveBeenCalledWith('proj-1', 'tok-1'));
   });
@@ -249,7 +249,7 @@ describe('RouterTokenTab — delete token', () => {
   it('deleteRouterToken non-Error rejection is handled without crash', async () => {
     mockDeleteRouterToken.mockRejectedValueOnce('oops');
     renderTab();
-    await userEvent.click(screen.getByTitle('Revoke Token'));
+    await userEvent.click(screen.getByTitle('Revoke token'));
     await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     await waitFor(() => expect(mockDeleteRouterToken).toHaveBeenCalledWith('proj-1', 'tok-1'));
   });
@@ -631,7 +631,7 @@ describe('RouterTokenTab — delete setRouter callback', () => {
         </Routes>
       </MemoryRouter>
     );
-    await userEvent.click(screen.getByTitle('Revoke Token'));
+    await userEvent.click(screen.getByTitle('Revoke token'));
     await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     await waitFor(() => expect(mockDeleteRouterToken).toHaveBeenCalled());
     // Invoke the captured updater with the full router to cover the p => callback (L108)
@@ -664,7 +664,7 @@ describe('RouterTokenTab — delete setRouter callback', () => {
         </Routes>
       </MemoryRouter>
     );
-    await userEvent.click(screen.getByTitle('Revoke Token'));
+    await userEvent.click(screen.getByTitle('Revoke token'));
     await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     await waitFor(() => expect(mockDeleteRouterToken).toHaveBeenCalled());
     const updater2 = capturedUpdater as ((p: unknown) => unknown) | null;
@@ -677,7 +677,7 @@ describe('RouterTokenTab — delete setRouter callback', () => {
 });
 
 describe('RouterTokenTab — permission gating', () => {
-  it.each(['token:read', 'router:read'])('hides New Token and row actions with only %s', (perm) => {
+  it.each(['token:read', 'router:read'])('hides New token and row actions with only %s', (perm) => {
     mockOnly = perm;
     renderTab();
     expect(screen.getByText('sk-rt-abcd')).toBeInTheDocument();
@@ -685,7 +685,7 @@ describe('RouterTokenTab — permission gating', () => {
     expect(screen.queryByTitle(/revoke|edit/i)).toBeNull();
   });
 
-  it.each(['token:write', 'router:write'])('shows New Token with only %s', (perm) => {
+  it.each(['token:write', 'router:write'])('shows New token with only %s', (perm) => {
     mockOnly = perm;
     renderTab();
     expect(screen.getByRole('button', { name: /new/i })).toBeInTheDocument();

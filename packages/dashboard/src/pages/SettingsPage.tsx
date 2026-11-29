@@ -5,14 +5,14 @@ import { Outlet } from 'react-router-dom';
 import { SectionTabs } from '../components/SectionTabs';
 import { getSettings, updateSettings, getSystemInfo, checkForUpdates, triggerUpdate, getAvailableReleases, refreshCatalog, getCatalogStatus, probeRepo, getPermissionStatus, fixPermissions } from '../api';
 import { deleteTraceContent } from '../api';
-import { isValidUpdateChannel } from '@routerly/shared';
+import { CATALOG_ERROR_CODES, isValidUpdateChannel } from '@routerly/shared';
+import type { CatalogErrorCause } from '@routerly/shared';
 import type { ApiError, Settings, SystemInfo, UpdateInfo, AvailableReleases, ProviderRepo, RepoStatus, UsageRetentionConfig, PermissionCheckStatus } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { SearchableSelect } from '../components/SearchableSelect';
 import { useFieldErrors } from '../hooks/useFieldErrors';
 import { writeToClipboard } from '../utils/clipboard';
 import { isCaptureMode } from '../utils/captureMode';
-import { SsoSettings } from '../components/SsoSettings';
 import { useAuth } from '../AuthContext';
 import { SUPPORTED_LANGUAGES } from '../locales/languages';
 
@@ -424,7 +424,7 @@ export function SettingsGeneralTab() {
 const DEFAULT_REPO_URL = 'https://raw.githubusercontent.com/Inebrio/Routerly-Providers/main/';
 
 export function SettingsCatalogTab() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { can } = useAuth();
   const canWrite = can('settings:write');
   const canRead = can('settings:read');
@@ -443,6 +443,16 @@ export function SettingsCatalogTab() {
   const [editEnabled, setEditEnabled] = useState(true);
   const [editError, setEditError] = useState('');
   const [confirmRemoveIdx, setConfirmRemoveIdx] = useState<number | null>(null);
+
+  // Causes are translated by code; the English text of the server is for logs and the CLI only.
+  const causesText = (causes?: CatalogErrorCause[]) => {
+    if (!causes?.length) return t('settings.catalog.errors.unreachable');
+    return causes
+      .map(c => (CATALOG_ERROR_CODES as readonly string[]).includes(c.code)
+        ? t(`settings.catalog.causes.${c.code}`, { file: c.file, status: c.status, version: c.version })
+        : t('settings.catalog.errors.unreachable'))
+      .join('; ');
+  };
 
   useEffect(() => {
     if (!canRead) { setLoading(false); return; }
@@ -482,7 +492,7 @@ export function SettingsCatalogTab() {
     try {
       const probe = await probeRepo(url);
       if (!probe.ok) {
-        setAddError(probe.error ?? t('settings.catalog.errors.unreachable'));
+        setAddError(causesText(probe.errorCauses));
         return;
       }
     } catch {
@@ -671,8 +681,7 @@ export function SettingsCatalogTab() {
                   {/* Last checked */}
                   <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{fmtDate(st?.lastChecked ?? null)}</span>
                   {/* Status */}
-                  <span style={{ fontSize: '0.75rem', color: st?.error ? '#ef4444' : repo.enabled ? '#22c55e' : 'var(--text-muted)' }}
-                    title={st?.error ?? ''}>
+                  <span style={{ fontSize: '0.75rem', color: st?.error ? '#ef4444' : repo.enabled ? '#22c55e' : 'var(--text-muted)' }}>
                     {st?.error ? t('settings.catalog.status.error') : repo.enabled ? t('settings.catalog.status.active') : t('settings.catalog.status.disabled')}
                   </span>
                   {/* Actions */}
@@ -687,9 +696,12 @@ export function SettingsCatalogTab() {
               )}
               {editIdx !== idx && st?.totalModels !== undefined && (
                 <div style={{ padding: '0 14px 8px 52px', fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                  {st.verifiedAt
-                    ? t('settings.catalog.verifiedOf', { verified: st.verifiedModels, total: st.totalModels, date: new Date(st.verifiedAt).toLocaleDateString(i18n.language, { timeZone: 'UTC' }) })
-                    : t('settings.catalog.verifiedNone', { total: st.totalModels })}
+                  {t('connections.tree.modelCount', { count: st.totalModels })}
+                </div>
+              )}
+              {editIdx !== idx && st?.error && (
+                <div style={{ padding: '0 14px 8px 52px', fontSize: '0.72rem', color: 'var(--danger)' }}>
+                  {causesText(st.errorCauses)}
                 </div>
               )}
             </div>
@@ -1035,6 +1047,7 @@ export function SettingsAboutTab() {
  * entry point). settings:read gates visibility, settings:write gates the fix.
  */
 function FilePermissionsSection() {
+  const { t } = useTranslation();
   const { can } = useAuth();
   const canRead = can('settings:read');
   const canFix = can('settings:write');
@@ -1101,7 +1114,7 @@ function FilePermissionsSection() {
   return (
     <div style={{ marginBottom: 28 }}>
       <h3 style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
-        <Lock size={13} /> File Permissions
+        <Lock size={13} /> {t('settings.security.filePermissionsHeading')}
       </h3>
 
       <div style={{ padding: '14px 16px', border: '1px solid var(--border)', borderRadius: 8, background: 'var(--bg-elevated)' }}>
@@ -1246,7 +1259,6 @@ export function SettingsSecurityTab() {
         </button>
       </div>
     </form>
-    <SsoSettings />
     </>
   );
 }
@@ -1258,6 +1270,7 @@ const TABS = [
   { path: 'security',      labelKey: 'settings.tabs.security' },
   { path: 'notifications', labelKey: 'settings.tabs.notifications' },
   { path: 'integrations',  labelKey: 'settings.tabs.integrations' },
+  { path: 'access',        labelKey: 'settings.tabs.access' },
   { path: 'catalog',       labelKey: 'settings.tabs.catalog' },
   { path: 'users',         labelKey: 'settings.tabs.users' },
   { path: 'roles',         labelKey: 'settings.tabs.roles' },

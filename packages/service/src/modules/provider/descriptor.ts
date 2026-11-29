@@ -211,6 +211,17 @@ providerDescriptorRegistry.contribute({
 });
 
 providerDescriptorRegistry.contribute({
+  id: 'ollama-cloud',
+  value: {
+    id: 'ollama-cloud',
+    label: 'Ollama Cloud',
+    protocol: 'openai',
+    supportLevel: 'native',
+    nativeCapabilities: {},
+  },
+});
+
+providerDescriptorRegistry.contribute({
   id: 'custom',
   value: {
     id: 'custom',
@@ -246,6 +257,21 @@ providerDescriptorRegistry.contribute({
     },
     // The Responses API validates `pattern` with its own regex engine and rejects valid ECMA patterns (ROUT-703).
     compat: { schemaDropKeywords: ['pattern'] },
+  },
+});
+
+providerDescriptorRegistry.contribute({
+  id: 'github-copilot',
+  value: {
+    id: 'github-copilot',
+    label: 'GitHub Copilot',
+    protocol: 'openai',
+    supportLevel: 'oauth',
+    nativeCapabilities: {
+      vision: true,
+      tools: true,
+      json: true,
+    },
   },
 });
 

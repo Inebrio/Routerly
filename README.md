@@ -34,7 +34,7 @@ curl localhost:3000/v1/chat/completions -H "Authorization: Bearer sk-rt-…" -H 
   -d '{"model":"auto","messages":[{"role":"user","content":"Say ok"}]}'
 ```
 
-The request is answered by `gpt-5-nano`, the cheaper candidate. Open **Usage › the call › Trace Log** in the dashboard to see why, as in the image above. The same data is returned by `GET /api/usage/:id` (field `trace`). Prices are required: without them `cheapest` cannot tell models apart.
+The request is answered by `gpt-5-nano`, the cheaper candidate. Open **Usage › the call › Trace log** in the dashboard to see why, as in the image above. The same data is returned by `GET /api/usage/:id` (field `trace`). Prices are required: without them `cheapest` cannot tell models apart.
 
 Optional llmlingua-2 optimizer: needs a glibc host (its `onnxruntime-node` backend does not load on the Alpine-based Docker image; Routerly then reports it unavailable, see [Optimizers](docs/concepts/optimizers.md#llmlingua-2)).
 
@@ -88,7 +88,7 @@ client = anthropic.Anthropic(base_url="http://localhost:3000", api_key="sk-rt-�
 client.messages.create(model="auto", max_tokens=256, messages=[{"role": "user", "content": "Hello"}])
 ```
 
-Documented setups: OpenAI and Anthropic SDKs, Open WebUI, LangChain, LlamaIndex, Cursor, Continue.dev, LibreChat, OpenClaw, plain `curl`. Steps for each: [Integrations](docs/integrations/overview.md). Providers: [Providers](docs/concepts/providers.md), including OmniRoute as a built-in provider ([guide](docs/guides/omniroute.md)). Capabilities per provider, verified by a fixed conformance suite: [Provider compatibility](docs/reference/provider-compatibility.md). To keep automatic routing inside one provider's models: [One-provider routing](docs/guides/single-provider-routing.md).
+Documented setups: OpenAI and Anthropic SDKs, Open WebUI, LangChain, LlamaIndex, Cursor, Continue.dev, LibreChat, OpenClaw, plain `curl`. Steps for each: [Integrations](docs/integrations/overview.md). Providers: [Providers](docs/concepts/providers.md), including OmniRoute as a built-in provider ([guide](docs/guides/omniroute.md)) and GitHub Copilot (unofficial integration, [guide](docs/guides/github-copilot.md)). Capabilities per provider, verified by a fixed conformance suite: [Provider compatibility](docs/reference/provider-compatibility.md). To keep automatic routing inside one provider's models: [One-provider routing](docs/guides/single-provider-routing.md).
 
 **Comparing prices.** To compare offers of the same model across providers use **Models › Discover** (search, provider filter, sort by price), `routerly model discover` or the API; Routerly does not group offers automatically. How to read catalog, custom and effective prices, and when two offers are not the same: [Compare prices across providers](docs/guides/compare-model-prices.md).
 
@@ -145,18 +145,18 @@ Verified on 2026-11-11 against each project's public documentation (links in the
 | Routing | 15 composable policies, profiles, orchestrators | load balancing, fallbacks, retries | failover, key and provider load balancing | fallbacks, retries, weighted load balancing | sort by price, throughput or latency; fallbacks on |
 | Budgets | per model, router, token | per key, team, user, tag | virtual keys, teams, customers | not stated | not stated |
 | Guardrails | rules, judge, PII | content filters, PII masking | enterprise offering | 40+ prebuilt checks | not stated |
-| MCP | management server only, not a tool gateway | tool gateway | client and server | separate MCP gateway | not stated |
-| SSO | OIDC (group mapping to roles and routers) | Enterprise | OAuth/OIDC, enterprise | not stated | not stated |
+| MCP | tool gateway (HTTP and stdio servers; gateway secrets with call limits; call log) and management server | tool gateway | client and server | separate MCP gateway | not stated |
+| SSO | OIDC and OAuth 2.0: Entra ID, Google Workspace, Keycloak, Okta, Cognito, Azure AD B2C, GitHub or any OIDC provider, several at once (group mapping to roles and routers) | Enterprise | OAuth/OIDC, enterprise | not stated | not stated |
 | Published latency overhead | none | not stated | 11 µs at 5k RPS (own benchmark) | not stated | not stated |
 | Source | this repo | [docs](https://docs.litellm.ai/docs/simple_proxy) | [repo](https://github.com/maximhq/bifrost) | [repo](https://github.com/Portkey-AI/gateway) | [docs](https://openrouter.ai/docs/features/provider-routing) |
 
-**When to pick something else.** Pick Bifrost if published gateway overhead is your deciding figure. Pick LiteLLM if you need SSO or team budget management today. Pick OpenRouter if you want one hosted account and no server to run. Pick Portkey if you want its prebuilt guardrail library or an MCP tool gateway.
+**When to pick something else.** Pick Bifrost if published gateway overhead is your deciding figure. Pick LiteLLM if you need team budget management today. Pick OpenRouter if you want one hosted account and no server to run. Pick Portkey if you want its prebuilt guardrail library.
 
 ---
 
 ## Known limits
 
-- SSO is OIDC only (authorization code + PKCE): no SAML or LDAP, and no provider callback for removed users (the SSO session can be refreshed for 12 hours by default after the provider login, then the provider decides again; delete the account in Users to close it at once).
+- SSO is OIDC and OAuth 2.0 (authorization code + PKCE) plus LDAP bind: no SAML; Active Directory is not tried on a real domain controller; Google, Entra, Okta, Cognito, B2C and GitHub are tested with servers that follow their specifications and with Keycloak, not with real provider accounts, and no provider callback for removed users (the SSO session can be refreshed for 12 hours by default after the provider login, then the provider decides again; delete the account in Users to close it at once).
 - No organization or team budgets. A team is a router with its tokens. Budget groups are under verification.
 - PII scrubbing in `redact` mode is one-way: values are not restored in the response. It covers 5 built-in entities and custom regex on string message content, request and response, streaming and not; array content, tool calls and extra choices are not scanned in that mode ([coverage matrix](docs/concepts/security.md#coverage)). The `reversible` mode (restores values, covers array text parts and tool-call arguments) is on `release/0.6.1`, not in a published release yet.
 - No published measure of the latency Routerly adds.

@@ -13,7 +13,7 @@ import type { LLMCallContext } from '../execute.js'
 import { resolveAttemptCallConfig } from '../../routing/call-config.js'
 import { emitEvent } from '../../notifications/emitter.js'
 import { forwardableRequestHeaders } from '../../provider/passthrough.js'
-import { UPSTREAM_PASSTHROUGH_STATUS, upstreamErrorBody, upstreamErrorText, retryAfterHeaders } from '../../../lib/protocol-errors.js'
+import { UPSTREAM_PASSTHROUGH_STATUS, upstreamErrorBody, upstreamErrorBodyFor, upstreamErrorText, retryAfterHeaders } from '../../../lib/protocol-errors.js'
 import { rememberUpstreamError, forgetUpstreamError } from '../last-upstream-error.js'
 import { createModerationFallback } from '../moderation-fallback.js'
 import { traceEgress } from '../helpers.js'
@@ -280,7 +280,7 @@ export const openaiAttempt: Processor<ProxyContext> = {
       const ar = ctx.attemptResponse
       if (ar && ar.status !== undefined && UPSTREAM_PASSTHROUGH_STATUS.includes(ar.status)) {
         const headers = ar.status === 429 ? retryAfterHeaders(ar.headers) : undefined
-        clientError = { status: ar.status, body: upstreamErrorBody('openai', ar.status, ar.body), ...(headers ? { headers } : {}) }
+        clientError = { status: ar.status, body: upstreamErrorBodyFor('openai', model, ar.status, ar.body), ...(headers ? { headers } : {}) }
         rememberUpstreamError(router.id, ar.status, ar.body, headers)
       } else if (ar && ar.status !== undefined) lastFailure = upstreamErrorText(ar.status, ar.body)
       if (moderation.onFailure(model)) return true

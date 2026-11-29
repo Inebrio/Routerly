@@ -11,7 +11,8 @@ import { SearchableSelect } from '../components/SearchableSelect';
 import { TriStateToggle } from '../components/TriStateToggle';
 import { useAuth } from '../AuthContext';
 import { useProviderLabels } from '../hooks/useProviderLabels';
-import { ConnectionCredentialsFields } from '../components/ConnectionCredentialsFields';
+import { ConnectionCredentialsFields, oauthTokenBlocksSave } from '../components/ConnectionCredentialsFields';
+import { useFieldErrors } from '../hooks/useFieldErrors';
 import DecisionEgressNotice from '../components/DecisionEgressNotice';
 import { Toggle } from '../components/Toggle';
 
@@ -42,6 +43,7 @@ type ProviderModel = {
 const PROVIDER_LABEL_KEYS: Partial<Record<string, string>> = {
   'anthropic-oauth': 'models.form.providerLabels.anthropicOauth',
   'openai-oauth': 'models.form.providerLabels.openaiOauth',
+  'github-copilot': 'models.form.providerLabels.githubCopilot',
 };
 
 const METRIC_OPTION_KEYS = [
@@ -281,7 +283,7 @@ export function ModelFormPage() {
     // A model with no own limits can still have catalog-declared ones: open the section to show them.
     if (editingModelId) getModelLimits(editingModelId).then(rows => { setLimitStatus(rows); if (rows.length) setShowLimits(true); }).catch(() => setLimitStatus([]));
   }, [editingModelId]);
-  const [testState, setTestState] = useState<null | 'loading' | { ok: boolean; latencyMs: number; error?: string }>(null);
+  const [testState, setTestState] = useState<null | 'loading' | { ok: boolean; latencyMs: number; error?: string; connection?: string }>(null);
 
   const [form, setForm] = useState(EMPTY_FORM);
   // No tracked price (OmniRoute aliases...): the calls are not priced; different from a price of 0 (free).
@@ -291,6 +293,7 @@ export function ModelFormPage() {
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [showLimits, setShowLimits] = useState(false);
   const [saving, setSaving] = useState(false);
+  const fields = useFieldErrors();
   const [oauthTest, setOauthTest] = useState<{ status: 'idle' | 'testing' | 'ok' | 'error'; msg?: string }>({ status: 'idle' });
   const [err, setErr] = useState('');
   const [isCustomModel, setIsCustomModel] = useState(false);
@@ -358,9 +361,10 @@ export function ModelFormPage() {
           // Initialize new — honour ?provider=&modelId= from discovery, fall back to openai default
           // ponytail: reuse handleProviderChange logic inline to avoid calling a function that also resets form state mid-init
           const matchedConnection = prefillConnection ? conns.find(c => c.id === prefillConnection) : undefined;
+          // A connection's provider is kept even when the catalog lacks it (ROUT-858): the picker shows it.
           const provider: Provider = (prefillProvider && catProviders.includes(prefillProvider))
             ? prefillProvider
-            : (matchedConnection && catProviders.includes(matchedConnection.providerId))
+            : matchedConnection
               ? (matchedConnection.providerId as Provider)
               : 'openai';
 
@@ -712,6 +716,9 @@ export function ModelFormPage() {
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
+    // A token with a space inside is not sent: the field says why (ROUT-935).
+    if (oauthTokenBlocksSave(form.provider, form.apiKey)) return;
+    fields.reset();
     setErr(''); setSaving(true);
     const idPrefix = form.provider === 'custom' && form.customProviderName.trim()
       ? form.customProviderName.trim()
@@ -792,7 +799,8 @@ export function ModelFormPage() {
       }
       navigate(backTo);
     } catch (e) {
-      setErr(e instanceof Error ? e.message : t('models.form.errors.saveFailed'));
+      // The token field carries its own server message; anything else goes to the page.
+      if (!fields.fromError(e).includes('apiKey')) setErr(e instanceof Error ? e.message : t('models.form.errors.saveFailed'));
       setSaving(false);
     }
   }
@@ -958,6 +966,7 @@ export function ModelFormPage() {
                   if ('apiKey' in patch && form.provider === 'openai-oauth') setOauthTest({ status: 'idle' });
                 }}
                 editing={Boolean(editingModelId || isCloning)}
+                tokenError={fields.errors['apiKey']}
                 oauthTest={form.provider === 'openai-oauth'
                   ? { status: oauthTest.status, msg: oauthTest.msg, onTest: handleTestOAuth }
                   : undefined}
@@ -1322,7 +1331,7 @@ export function ModelFormPage() {
           {err && <div className="form-error" role="alert" style={{ marginTop: 24 }}>{err}</div>}
           <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-start', marginTop: err ? 12 : 32, paddingTop: 16, borderTop: '1px solid var(--border)', alignItems: 'center' }}>
             <button type="button" className="btn btn-secondary" onClick={goBack} disabled={saving}>{t('common.cancel')}</button>
-            {canWrite && <button type="submit" className="btn btn-primary" disabled={saving}>
+            {canWrite && <button type="submit" className="btn btn-primary" disabled={saving || oauthTokenBlocksSave(form.provider, form.apiKey)}>
               {saving ? <span className="spinner" /> : (editingModelId ? t('models.form.saveChanges') : isCloning ? t('models.form.createClone') : t('models.form.createModel'))}
             </button>}
             {editingModelId && (
@@ -1334,7 +1343,7 @@ export function ModelFormPage() {
             )}
             {testState && testState !== 'loading' && (
               <span title={testState.error} style={{ fontSize: '0.82rem', color: testState.ok ? 'var(--success)' : 'var(--danger)' }}>
-                {testState.ok ? `✓ ${testState.latencyMs}ms` : `✗ ${testState.error?.slice(0, 200)}`}
+                {testState.ok ? `✓ ${testState.latencyMs}ms` : `✗ ${testState.connection ? t('models.table.test.oauthRejected', { connection: testState.connection }) : testState.error?.slice(0, 200)}`}
               </span>
             )}
           </div>

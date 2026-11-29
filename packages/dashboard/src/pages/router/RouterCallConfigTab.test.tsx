@@ -69,10 +69,10 @@ describe('RouterCallConfigTab (ROUT-841)', () => {
 
   it('shows the preview with the tier a request falls in', async () => {
     renderTab(withCfg);
-    expect(screen.getByTestId('call-config-preview-result')).toHaveTextContent('1000 tokens is Tier Low');
+    expect(screen.getByTestId('call-config-preview-result')).toHaveTextContent('1000 tokens is tier Low');
     expect(screen.getByTestId('call-config-preview-result')).toHaveTextContent('Effort low');
     fireEvent.change(screen.getByLabelText('Input tokens of the example request'), { target: { value: '20000' } });
-    expect(screen.getByTestId('call-config-preview-result')).toHaveTextContent('Tier High');
+    expect(screen.getByTestId('call-config-preview-result')).toHaveTextContent('tier High');
   });
 
   it('a config with per-level values saved before shows the notice and can be made automatic, then saved', async () => {

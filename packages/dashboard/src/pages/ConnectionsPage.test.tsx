@@ -85,7 +85,7 @@ beforeEach(() => {
   vi.mocked(getConnectionCatalog as () => Promise<unknown>).mockResolvedValue([]);
   mockGetConnections.mockResolvedValue([]);
   mockGetModels.mockResolvedValue([]);
-  mockGetProviders.mockResolvedValue({ openai: { endpoint: 'x', models: [{ id: 'gpt-a', verified: { at: '2026-11-24', how: ['call', 'type', 'price'] } }] }, custom: { endpoint: '', models: [] } });
+  mockGetProviders.mockResolvedValue({ openai: { endpoint: 'x', models: [{ id: 'gpt-a' }] }, custom: { endpoint: '', models: [] } });
   mockGetHealth.mockResolvedValue({ providers: [] });
   mockGetUsage.mockResolvedValue({ byModel: {} });
   mockDeleteConnection.mockResolvedValue(undefined);
@@ -295,20 +295,24 @@ describe('ConnectionDetailPage (ROUT-835): connection and models on their own pa
     expect(screen.getByRole('link', { name: /Back to Connections/ }).getAttribute('href')).toBe('/dashboard/connections');
   });
 
-  it('catalog with no verified model for the provider: no import, the notice says so and points to Add model (ROUT-870)', async () => {
-    mockGetProviders.mockResolvedValue({ openai: { endpoint: 'x', models: [{ id: 'gpt-a' }, { id: 'gpt-b', verified: { at: '2026-11-24', how: ['call', 'type'] } }] } });
+  it('a provider with no catalog models: no import entry, Add model stays (ROUT-938)', async () => {
+    mockGetProviders.mockResolvedValue({ openai: { endpoint: 'x', models: [] } });
     renderDetail();
-    const note = await screen.findByRole('note');
-    await waitFor(() => expect(note.textContent).toMatch(/no verified models for (OpenAI|openai)/));
-    expect(note.textContent).toContain('Add model');
+    await waitFor(() => expect(screen.getByRole('link', { name: /Add model/ })).not.toBeNull());
     expect(screen.queryByRole('link', { name: /Import from the catalog/ })).toBeNull();
   });
 
-  it('verified catalog: the notice gives the date of the last verification (ROUT-870)', async () => {
+  it('github-copilot has the import entry even without catalog models: the list comes from the account (ROUT-655)', async () => {
+    mockGetConnections.mockResolvedValue([makeConnection({ providerId: 'github-copilot' })]);
+    mockGetProviders.mockResolvedValue({});
     renderDetail();
-    const note = await screen.findByRole('note');
-    await waitFor(() => expect(note.textContent).toContain('lists only verified models'));
-    expect(note.textContent).not.toContain('—');
+    await waitFor(() => expect(screen.queryByRole('link', { name: /Import from the catalog/ })).not.toBeNull());
+  });
+
+  it('a provider with catalog models: the import entry is shown, with no note about verification (ROUT-938)', async () => {
+    renderDetail();
+    await waitFor(() => expect(screen.queryByRole('link', { name: /Import from the catalog/ })).not.toBeNull());
+    expect(screen.queryByRole('note')).toBeNull();
   });
 
 
@@ -376,12 +380,6 @@ describe('ConnectionDetailPage (ROUT-835): connection and models on their own pa
     await waitFor(() => expect(screen.queryByRole('status')).not.toBeNull());
   });
 
-  it('the sync result says how many catalog models are not verified and were not proposed (ROUT-870)', async () => {
-    mockSyncConnection.mockResolvedValue({ catalogAvailable: true, added: [], unavailable: [], restored: [], skipped: [], notVerified: 7 });
-    renderDetail();
-    await userEvent.click(await screen.findByRole('button', { name: /Sync/ }));
-    await waitFor(() => expect(screen.getByRole('status').textContent).toContain('7 catalog models are not verified and were not proposed.'));
-  });
 
   it('Sync disabled when catalog sync is off', async () => {
     mockGetConnections.mockResolvedValue([makeConnection({ catalogSync: false })]);

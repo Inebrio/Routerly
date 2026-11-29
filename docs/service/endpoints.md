@@ -3,7 +3,7 @@ title: HTTP Endpoints
 sidebar_position: 2
 ---
 
-# HTTP Endpoints
+# HTTP endpoints
 
 The service exposes five groups of HTTP endpoints on the same port (default: `3000`):
 
@@ -12,7 +12,7 @@ The service exposes five groups of HTTP endpoints on the same port (default: `30
 | [LLM Proxy](#llm-proxy) | `/v1/*` | Bearer router token (`sk-rt-…`) | Forward requests to LLM providers |
 | [Pass-Through Proxy](#pass-through-proxy) | any other path | Bearer router token (`sk-rt-…`) | Transparently forward any unhandled provider endpoint |
 | [Management API](#management-api) | `/api/*` | Bearer JWT (dashboard session) | Configure models, routers, users |
-| [MCP Server](#mcp-server) | `/mcp` | Bearer personal MCP token (`sk-rt-mcp-…`) | Model Context Protocol tools for MCP clients |
+| [MCP server](#mcp-server) | `/mcp` | Bearer personal MCP token (`sk-rt-mcp-…`) | Model Context Protocol tools for MCP clients |
 | [Dashboard](#dashboard) | `/dashboard/*` | Browser session (cookie) | Serve the React web UI |
 | [Health](#health-check) | `/health` | None | Liveness probe |
 
@@ -20,7 +20,7 @@ For the full request/response schemas of each route, see [API — LLM Proxy](../
 
 ---
 
-## LLM Proxy
+## LLM proxy
 
 These routes accept the same request bodies as the original provider APIs. Authentication is via a **router token** (`Authorization: Bearer sk-rt-…`).
 
@@ -112,7 +112,7 @@ Common status codes:
 
 ---
 
-## Pass-Through Proxy
+## Pass-through proxy
 
 Any path that Routerly does not explicitly handle is transparently forwarded to the router's upstream provider. Only the API key is swapped — method, headers, body, and query string are passed through verbatim. This makes Routerly a true drop-in replacement for the full provider API surface, not just chat completions.
 
@@ -218,11 +218,11 @@ Long-lived tokens for automations. Send an `sk-rt-api-…` token as `Authorizati
 - A token cannot reach `/api/auth/*` or any `/api/me*` route except `GET /api/me`, so it cannot mint tokens, change credentials or touch 2FA. `GET /api/me` also returns `tokenExpiresAt`.
 - Only the SHA-256 hash is stored. An expired, revoked or unknown token gets `401`.
 - Every request made with a token writes an audit entry with action `access_token:use` and the token name. The service logs a warning at startup and daily for tokens expiring within 7 days.
-- Errors follow the management contract (`{ error, message, fields? }`); see [Personal Access Tokens](../api/management.md#personal-access-tokens).
+- Errors follow the management contract (`{ error, message, fields? }`); see [Personal Access tokens](../api/management.md#personal-access-tokens).
 
 ---
 
-## MCP Server
+## MCP server
 
 Routerly's `mcp` module exposes the gateway's own management API as tools to
 [Model Context Protocol](https://modelcontextprotocol.io/) clients (Claude
@@ -230,7 +230,7 @@ Code, Claude Desktop, Codex, OpenCode, OpenClaw, and similar). This is a
 distinct surface from the LLM Proxy: `/mcp` never forwards anything to an
 upstream provider, it only reads and writes Routerly's own configuration and
 usage data through a fixed set of built-in tools. See
-[Concepts: MCP Server](../concepts/mcp.md) for the full tool list and both
+[Concepts: MCP server](../concepts/mcp.md) for the full tool list and both
 transports.
 
 ### `POST /mcp`
@@ -282,7 +282,7 @@ service binary with `ROUTERLY_MCP_STDIO=1` and `ROUTERLY_MCP_TOKEN=<token>`
 set, which starts only the stdio MCP server bound to that token owner's
 identity. The identity is resolved once at startup, so a role change reaches
 a running session only after a restart. See
-[Reference: Environment Variables](../reference/environment-variables.md#mcp-server-variables)
+[Reference: Environment variables](../reference/environment-variables.md#mcp-server-variables)
 if you are connecting a real MCP client directly to the service binary
 instead of via the CLI.
 
@@ -320,7 +320,7 @@ To disable the dashboard (e.g. in a headless production deployment):
 
 ---
 
-## Health Check
+## Health check
 
 ```http
 GET /health
@@ -365,4 +365,4 @@ the usage record, and the dashboard shows it in Usage and in the Playground.
 - [API — LLM Proxy](../api/llm-proxy) — full request/response schemas
 - [API — Management](../api/management) — full management endpoint catalogue
 - [Service — Routing Engine](./routing-engine) — how the model is selected for each request
-- [Concepts: MCP Server](../concepts/mcp): MCP tools, transports, and personal tokens
+- [Concepts: MCP server](../concepts/mcp): MCP tools, transports, and personal tokens

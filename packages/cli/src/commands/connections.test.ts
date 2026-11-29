@@ -134,6 +134,14 @@ describe('connections add', () => {
     expect(mockApi).toHaveBeenCalledWith('POST', '/api/connections', expect.objectContaining({ providerId: 'omniroute', credentials: { apiKey: 'sk-o' } }));
   });
 
+  it('adds an ollama-cloud connection with its key; the service supplies the endpoint (ROUT-649)', async () => {
+    mockApi.mockResolvedValueOnce({ id: 'c4', providerId: 'ollama-cloud', label: 'Ollama Cloud', enabled: true });
+    const cmd = makeConnectionsCommand();
+    await cmd.parseAsync(['node', 'routerly', 'add', '--provider-id', 'ollama-cloud', '--label', 'Ollama Cloud', '--api-key', 'k-oc']);
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/connections', expect.objectContaining({ providerId: 'ollama-cloud', credentials: { apiKey: 'k-oc' } }));
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/connections', expect.not.objectContaining({ endpoint: expect.anything() }));
+  });
+
   it('adds a connection with --endpoint', async () => {
     mockApi.mockResolvedValueOnce({ id: 'c2', providerId: 'ollama', label: 'Local', credentials: undefined, endpoint: 'http://localhost:11434/v1', enabled: true });
     const cmd = makeConnectionsCommand();
@@ -561,11 +569,20 @@ describe('connections catalog and import (ROUT-768)', () => {
     expect(out()).toContain('3 models, 1 already on "openai"');
   });
 
-  it('catalog shows the verification date and says the catalog lists only verified models (ROUT-870)', async () => {
-    mockWithList(list, () => [{ ...cat[0], verified: { at: '2026-11-23', how: ['call', 'type'] } }]);
+  it('catalog has no Verified column and the 422 says the provider has no models (ROUT-938)', async () => {
+    mockWithList(list, () => cat);
     await makeConnectionsCommand().parseAsync(['node', 'routerly', 'catalog', 'openai']);
-    expect(out()).toContain('2026-11-23 (call+type)');
-    expect(out()).toContain('lists only verified models');
+    expect(out()).not.toContain('Verified');
+  });
+
+  it('catalog 422 for a provider with no model: the error says add by hand (ROUT-938)', async () => {
+    const errs: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...a: unknown[]) => { errs.push(a.join(' ')); });
+    vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    mockWithList(list, () => { throw new ApiError(422, 'The catalog has no models for provider "openai"; add the model by hand'); });
+    await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'catalog', 'openai'])).rejects.toThrow('exit');
+    const text = errs.join('\n');
+    expect(text).toContain('add the model by hand');
   });
 
 
@@ -581,12 +598,12 @@ describe('connections catalog and import (ROUT-768)', () => {
     expect(JSON.parse(vi.mocked(console.log).mock.calls[0]![0])[0]).toMatchObject({ id: 'gpt-a', present: true });
   });
 
-  it('import says what not_verified means and where to add the model (ROUT-870)', async () => {
-    mockWithList(list, () => ({ added: [], skipped: [{ upstreamModelId: 'x', reason: 'not_verified' }] }));
+  it('import reports a model the catalog does not list as not_in_catalog (ROUT-938)', async () => {
+    mockWithList(list, () => ({ added: [], skipped: [{ upstreamModelId: 'x', reason: 'not_in_catalog' }] }));
     vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'import', 'c1', 'x'])).rejects.toThrow('exit');
-    expect(out()).toContain('x (not_verified)');
-    expect(out()).toContain('routerly model add');
+    expect(out()).toContain('x (not_in_catalog)');
+    expect(out()).not.toMatch(/verified/i);
   });
 
   it('import posts the models enabled and prints added and skipped', async () => {
@@ -649,5 +666,47 @@ describe('connections quota', () => {
     mockWithList([{ id: 'c1', label: 'Main' }], () => ({ windows: [] }));
     await makeConnectionsCommand().parseAsync(['node', 'routerly', 'quota', 'c1']);
     expect(String(log.mock.calls[0]![0])).toContain('No quota window known');
+  });
+});
+
+// ── github-copilot device authorization (ROUT-655) ───────────────────────────
+
+describe('connections authorize', () => {
+  const device = { deviceCode: 'dc', userCode: 'ABCD-1234', verificationUri: 'https://github.com/login/device', expiresIn: 900, interval: 0 };
+  beforeEach(() => {
+    mockApi.mockReset();
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  it('runs the device flow and creates the connection with the authorization id', async () => {
+    mockApi
+      .mockResolvedValueOnce(device)
+      .mockResolvedValueOnce({ status: 'pending' })
+      .mockResolvedValueOnce({ status: 'authorized', authorizationId: 'auth-1' })
+      .mockResolvedValueOnce({ id: 'c9', label: 'Copilot' });
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'authorize', '--label', 'Copilot']);
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/connections', expect.objectContaining({
+      providerId: 'github-copilot', label: 'Copilot', credentials: { authorizationId: 'auth-1' },
+    }));
+    expect(vi.mocked(console.log).mock.calls.join('\n')).toContain('ABCD-1234');
+  });
+
+  it('re-authorizes a connection given by label', async () => {
+    mockApi
+      .mockResolvedValueOnce([{ id: 'c9', label: 'copilot' }])
+      .mockResolvedValueOnce(device)
+      .mockResolvedValueOnce({ status: 'authorized', authorizationId: 'auth-2' })
+      .mockResolvedValueOnce({});
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'authorize', '--connection', 'copilot']);
+    expect(mockApi).toHaveBeenLastCalledWith('PATCH', '/api/connections/c9', { credentials: { authorizationId: 'auth-2' } });
+  });
+
+  it.each([['denied', /denied/], ['expired', /expired/], ['no_access', /no access/]])('exits 1 on %s', async (status, message) => {
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+    mockApi.mockResolvedValueOnce(device).mockResolvedValueOnce({ status });
+    await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'authorize'])).rejects.toThrow('exit');
+    expect(console.error).toHaveBeenCalledWith(expect.stringMatching(message));
+    exit.mockRestore();
   });
 });

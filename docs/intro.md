@@ -14,7 +14,7 @@ Routerly is the self-hosted decision and control layer for your LLM providers. I
 
 ---
 
-## Key Features
+## Key features
 
 | Feature | Description |
 |---------|-------------|
@@ -26,16 +26,17 @@ Routerly is the self-hosted decision and control layer for your LLM providers. I
 | **8 token optimizers** | `session-dedup`, `ccr`, `rtk`, `headroom`, `json-table`, `relevance`, `caveman`, `llmlingua-2`; off by default, enabled per router |
 | **Experiments** | A/B test whole routers against each other with no client change |
 | **OpenAI + Anthropic compatible** | `/v1/chat/completions`, `/v1/responses` and `/v1/messages` |
-| **Roles and audit** | Custom roles over 26 granular permissions, two-factor authentication, audit log |
+| **Roles and audit** | Custom roles over 32 granular permissions, two-factor authentication, audit log |
 | **Notifications** | In-app inbox, email (SMTP, SES, SendGrid, Azure, Google) and webhooks (generic, Slack, Teams, PagerDuty, Discord) |
 | **MCP server** | Personal MCP tokens let Claude Code, Cursor, Cline and other MCP clients inspect and adjust Routerly with your permissions |
+| **MCP gateway** | MCP clients use the tools of other MCP servers (HTTP or stdio) through one endpoint, with gateway secrets, call limits and a call log. See [MCP gateway](./concepts/mcp-gateway.md) |
 | **Zero infrastructure** | No database, no Redis: configuration lives in JSON files |
 | **Dashboard, CLI, API** | Every function is available in all three |
 | **Self-updating** | Update check against GitHub Releases every 24 h. Channels: `latest`, `current`, `next`, `develop`. Update from the dashboard or with `routerly update run` |
 
 ---
 
-## How It Works
+## How it works
 
 Point your app — or any AI tool like Cursor, Open WebUI, OpenClaw, or LangChain — at `localhost:3000` instead of the provider's URL. From that moment, Routerly takes over: it picks the best available model for each request, enforces your budget, tracks every token spent, and automatically reroutes if a provider fails.
 
@@ -59,7 +60,7 @@ LangChain   completions   Track cost     ◀──  ...
 
 ---
 
-## Use Cases
+## Use cases
 
 | Scenario | How Routerly helps |
 |----------|--------------------|
@@ -72,7 +73,7 @@ LangChain   completions   Track cost     ◀──  ...
 
 ---
 
-## Quick Start
+## Quick start
 
 **macOS / Linux:**
 
@@ -116,12 +117,12 @@ Verified on 2026-11-11 against each project's public documentation (links in the
 | Routing | 15 composable policies, profiles, orchestrators | load balancing, fallbacks, retries | failover, key and provider load balancing | fallbacks, retries, weighted load balancing | sort by price, throughput or latency; fallbacks on |
 | Budgets | per model, router, token | per key, team, user, tag | virtual keys, teams, customers | not stated | not stated |
 | Guardrails | rules, judge, PII | content filters, PII masking | enterprise offering | 40+ prebuilt checks | not stated |
-| MCP | management server only, not a tool gateway | tool gateway | client and server | separate MCP gateway | not stated |
+| MCP | tool gateway (HTTP and stdio servers; gateway secrets with call limits; call log) and management server | tool gateway | client and server | separate MCP gateway | not stated |
 | SSO | OIDC (group mapping to roles and routers) | Enterprise | OAuth/OIDC, enterprise | not stated | not stated |
 | Published latency overhead | none | not stated | 11 µs at 5k RPS (own benchmark) | not stated | not stated |
 | Source | [README](https://github.com/Inebrio/Routerly#how-it-compares) | [docs](https://docs.litellm.ai/docs/simple_proxy) | [repo](https://github.com/maximhq/bifrost) | [repo](https://github.com/Portkey-AI/gateway) | [docs](https://openrouter.ai/docs/features/provider-routing) |
 
-**When to pick something else.** Pick Bifrost if published gateway overhead is your deciding figure. Pick LiteLLM if you need SSO or team budget management today. Pick OpenRouter if you want one hosted account and no server to run. Pick Portkey if you want its prebuilt guardrail library or an MCP tool gateway.
+**When to pick something else.** Pick Bifrost if published gateway overhead is your deciding figure. Pick LiteLLM if you need team budget management today. Pick OpenRouter if you want one hosted account and no server to run. Pick Portkey if you want its prebuilt guardrail library.
 
 These gateways overlap with Routerly and are not mutually exclusive: anything that speaks the OpenAI or Anthropic API can be registered behind Routerly as a custom provider.
 
@@ -129,7 +130,7 @@ These gateways overlap with Routerly and are not mutually exclusive: anything th
 
 ![Routerly dashboard overview showing cost cards, chart, and per-model breakdown](./assets/screenshot-overview.png)
 
-## Next Steps
+## Next steps
 
 - [Install Routerly](./getting-started/installation.md)
 - [Run through the Quick Start](./getting-started/quick-start.md)

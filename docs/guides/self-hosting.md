@@ -3,7 +3,7 @@ title: Self-Hosting
 sidebar_position: 1
 ---
 
-# Self-Hosting
+# Self-hosting
 
 This guide covers production deployment options for Routerly: Docker, systemd, launchd (macOS), and Windows Service. It also includes reverse-proxy configuration and a production readiness checklist.
 
@@ -15,7 +15,7 @@ Docker is the easiest way to run Routerly in production. Data persists in a name
 
 Two options are available: pull the pre-built image from Docker Hub, or build locally from source.
 
-### Option 1 — Pre-built image (Docker Hub)
+### Option 1 — Pre-built image (Docker hub)
 
 The official image is published on [`inebrio/routerly`](https://hub.docker.com/r/inebrio/routerly) for `linux/amd64` and `linux/arm64`.
 
@@ -175,7 +175,7 @@ launchctl load ~/Library/LaunchAgents/ai.routerly.service.plist
 
 ---
 
-## Reverse Proxy
+## Reverse proxy
 
 **Always** place Routerly behind a reverse proxy in production to handle TLS termination, rate limiting, and access control.
 
@@ -214,7 +214,7 @@ routerly.example.com {
 
 ---
 
-## Production Checklist
+## Production checklist
 
 - [ ] Routerly is behind a reverse proxy with TLS
 - [ ] `publicUrl` in Settings is set to the external HTTPS URL

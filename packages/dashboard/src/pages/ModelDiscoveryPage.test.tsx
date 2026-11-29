@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 
@@ -147,7 +147,7 @@ describe('ModelDiscoveryPage — empty filtered state', () => {
 describe('ModelDiscoveryPage — loaded state', () => {
   it('renders page header', async () => {
     renderPage();
-    await waitFor(() => expect(screen.queryByText('Model Discovery')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Model discovery')).not.toBeNull());
   });
 
   it('renders model row with id, provider, context', async () => {
@@ -158,13 +158,11 @@ describe('ModelDiscoveryPage — loaded state', () => {
     expect(screen.queryByText('128k')).not.toBeNull();
   });
 
-  it('says the catalog lists only verified models and when it was verified (ROUT-870)', async () => {
-    mockGetCatalog.mockResolvedValue([makeEntry({ verified: { at: '2026-11-23', how: ['call', 'type', 'price'] } })]);
+  it('shows no notice about the catalog: the page lists the models only (ROUT-938)', async () => {
+    mockGetCatalog.mockResolvedValue([makeEntry()]);
     renderPage();
-    const note = await screen.findByRole('note');
-    expect(note.textContent).toContain('lists only verified models');
-    expect(within(note).getByRole('link', { name: 'Propose a model' }).getAttribute('href')).toBe('https://github.com/Inebrio/Routerly-Providers/issues/new');
-    expect(note.textContent).not.toContain('Last verified: —');
+    await waitFor(() => expect(screen.queryByText('gpt-4o')).not.toBeNull());
+    expect(screen.queryByRole('note')).toBeNull();
   });
 
   it('shows total count when no filter active', async () => {
@@ -799,14 +797,21 @@ describe('ModelDiscoveryPage — import into a connection', () => {
     expect(screen.queryByText('2 selected')).toBeNull();
   });
 
-  it('a provider with no verified catalog models is not an error: only the localized notice, no raw English message (ROUT-299)', async () => {
-    mockConnCatalog.mockRejectedValue(Object.assign(new Error('The catalog has no verified models for provider "x" yet'), { status: 422, code: 'connection_without_catalog' }));
+  it('a provider with no catalog models is not an error: the localized empty state, no raw English message (ROUT-299)', async () => {
+    mockConnCatalog.mockRejectedValue(Object.assign(new Error('The catalog has no models for provider "x"; add the model by hand'), { status: 422, code: 'connection_without_catalog' }));
     renderImport();
-    expect(await screen.findByText(/has no verified models for/)).toBeTruthy(); // CatalogVerifiedNotice (catalog.noVerified)
-    expect(screen.queryByText(/yet \(it lists only/)).toBeNull();
+    expect(await screen.findByText('No models to offer')).toBeTruthy(); // models.discovery.empty.noneTitle
+    expect(screen.queryByText(/has no models/)).toBeNull();
     expect(screen.queryByText(/Could not load|Failed to load/i)).toBeNull();
     expect(screen.queryByRole('alert')).toBeNull();
     expect(screen.queryByText('No models match your filters.')).toBeNull();
+  });
+
+  it('connection mode with no catalog models: the empty state says the catalog lists none for this provider (ROUT-953)', async () => {
+    mockConnCatalog.mockRejectedValue(Object.assign(new Error('x'), { status: 422, code: 'connection_without_catalog' }));
+    renderImport();
+    expect(await screen.findByText("The catalog lists no models for this provider: add the model by hand with the provider's id")).toBeTruthy();
+    expect(screen.queryByText('The catalog has no model to offer here. Add the model by hand.')).toBeNull();
   });
 
   it('"Enable right away" off imports the models disabled', async () => {
@@ -853,5 +858,24 @@ describe('ModelDiscoveryPage — import into a connection', () => {
     expect(screen.queryByLabelText('Select a')).toBeNull();
     expect(screen.getByText(/Read-only: importing needs/)).toBeTruthy();
     expect(screen.queryByText('Add')).toBeNull();
+  });
+});
+
+describe('ModelDiscoveryPage — import mode with a revoked authorization', () => {
+  it('keeps the connection name in the title and links to authorize again', async () => {
+    vi.mocked(getConnectionCatalog).mockRejectedValue(Object.assign(new Error('Authorization expired'), { code: 'authorization_expired' }));
+    vi.mocked(getConnections).mockResolvedValue([{ id: 'c1', label: 'Copilot work', providerId: 'github-copilot' }] as never);
+    renderPage('/dashboard/models/discover?connection=c1');
+    expect(await screen.findByRole('heading', { name: /Copilot work/ })).toBeTruthy();
+    expect(screen.getByText(/Authorization expired/)).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Re-authorize with GitHub/ }).getAttribute('href')).toBe('/dashboard/connections/c1/edit');
+  });
+
+  it('offers no link for other failures', async () => {
+    vi.mocked(getConnectionCatalog).mockRejectedValue(new Error('boom'));
+    vi.mocked(getConnections).mockResolvedValue([]);
+    renderPage('/dashboard/models/discover?connection=c1');
+    expect(await screen.findByText(/boom/)).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /Re-authorize/ })).toBeNull();
   });
 });

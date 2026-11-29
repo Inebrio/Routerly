@@ -255,7 +255,7 @@ describe('decision policy form (ROUT-896)', () => {
   it('is offered among the policy types, with its translated name', () => {
     renderWith([]);
     fireEvent.click(screen.getByRole('combobox', { name: /add a policy/i }));
-    expect(screen.getAllByRole('option').some(o => o.textContent?.startsWith('Decision model'))).toBe(true);
+    expect(screen.getAllByRole('option').some(o => o.textContent?.startsWith('Decision policy'))).toBe(true);
   });
 
   it('a new policy picks no mode: neither button is pressed and the model is the only setting in view', () => {
@@ -291,7 +291,7 @@ describe('decision policy form (ROUT-896)', () => {
     const get = renderWith([dec({ model: 'typesafe/jev', mode: 'models' })]);
     expect(screen.queryByRole('spinbutton')).toBeNull();
     openAdvanced();
-    fireEvent.click(screen.getByRole('button', { name: 'Add Fallback Model' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add fallback model' }));
     expect(get()[0]!.config).toEqual({ model: 'typesafe/jev', mode: 'models', fallbackModelIds: ['typesafe/ada'] });
     const [confidence, timeout] = screen.getAllByRole('spinbutton') as HTMLInputElement[];
     fireEvent.change(confidence!, { target: { value: '45' } });

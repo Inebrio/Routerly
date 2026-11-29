@@ -14,16 +14,13 @@
  */
 import type { Processor } from '../../core/index.js'
 import type { ProxyContext } from '../reverse-proxy/context.js'
-import { mergePolicies } from '../pii/piiScrubber.js'
+import { reversiblePiiActive } from '../pii/reversible.js'
 
 /** Snapshots that would carry the original values of a reversible PII policy (the client's own text). */
 const CARRIES_ORIGINALS = new Set(['content:received', 'content:postprocessed', 'content:returned'])
-const reversibleActive = (ctx: ProxyContext): boolean => {
-  const p = ctx.router?.pii?.policies
-  if (!p?.length) return false
-  const e = mergePolicies(p, 'input', 'reversible')
-  return !!(e.entities?.length || e.customPatterns?.length)
-}
+/** Reversible on this router, a map of the request already exists, or an orchestrator's candidate masks reversibly (ROUT-943). */
+const reversibleActive = (ctx: ProxyContext): boolean =>
+  reversiblePiiActive(ctx.router) || ctx.piiMap !== undefined || ctx.withholdOriginals === true
 
 const clone = <T>(v: T): T => (v === undefined ? v : structuredClone(v))
 
@@ -48,6 +45,9 @@ function snapshot(id: string, phase: string, weight: number, event: string, kind
     weight,
     run(ctx) {
       if (!ctx.captureContent || !ctx.emit) return
+      // ROUT-944: the answer was already snapshotted by the candidate that gave it; the Orchestrator's pass would
+      // label the same text as coming from the provider.
+      if (event === 'content:from-provider' && ctx.router?.kind === 'orchestrator') return
       // Reversible PII: the original values must not reach the trace, so these snapshots say so instead of carrying text.
       if (CARRIES_ORIGINALS.has(event) && reversibleActive(ctx)) {
         ctx.emit({ panel: kind, message: event, details: { withheld: 'reversible-pii' } })

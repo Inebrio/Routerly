@@ -78,7 +78,7 @@ describe('optimizers list', () => {
     vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
     await makeCmd().parseAsync(['node', 'optimizers', 'list']);
     const out = lines.join('\n');
-    expect(out).toContain('Conversation Context');   // catalog label, wrapped by the table
+    expect(out).toContain('Conversation context');   // catalog label, wrapped by the table
     expect(out).toContain('1-50 turns');
     expect(out).toContain('default 3');
     // session-dedup takes no threshold
@@ -94,7 +94,7 @@ describe('optimizers list', () => {
     expect(parsed).toHaveLength(2);
     expect(parsed[0]).toMatchObject({ id: 'session-dedup', klass: 'lossless', installed: true });
     expect(parsed[0].threshold).toBeUndefined();
-    expect(parsed[1]).toMatchObject({ id: 'ccr', label: 'Conversation Context Reduction' });
+    expect(parsed[1]).toMatchObject({ id: 'ccr', label: 'Conversation context reduction' });
     expect(parsed[1].threshold).toMatchObject({ unit: 'turns', min: 1, max: 50, default: 3 });
   });
 
@@ -135,6 +135,29 @@ describe('optimizers config', () => {
     expect(putCall[2].optimizers).toEqual({ steps: [{ id: 'ccr', enabled: true, threshold: 8 }] });
     expect(putCall[2].name).toBe('my-api');
     expect(putCall[2].models).toEqual([{ modelId: 'gpt-4o' }]);
+  });
+
+  // ROUT-900: steps saved while --optimizers is off act only after the switch is on.
+  it('warns on stderr when steps are saved on a router with optimizers off, and not on a read', async () => {
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...a) => errors.push(a.join(' ')));
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce({ ...baseRouter, optimizers: { steps: [{ id: 'ccr', enabled: true }] } });
+    await makeCmd().parseAsync(['node', 'optimizers', 'config', 'my-api', '--enable', 'ccr']);
+    expect(errors.join('\n')).toContain('optimizers are off on "my-api": saved, but it acts only after: routerly router edit "my-api" --optimizers');
+
+    errors.length = 0;
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    await makeCmd().parseAsync(['node', 'optimizers', 'config', 'my-api']);
+    expect(errors).toEqual([]);
+  });
+
+  it('no warning when the switch is on', async () => {
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...a) => errors.push(a.join(' ')));
+    const on = { ...baseRouter, optimizersEnabled: true };
+    mockApi.mockResolvedValueOnce([on]).mockResolvedValueOnce(on);
+    await makeCmd().parseAsync(['node', 'optimizers', 'config', 'my-api', '--enable', 'ccr']);
+    expect(errors).toEqual([]);
   });
 
   it('merges enable/disable onto existing steps without dropping them', async () => {

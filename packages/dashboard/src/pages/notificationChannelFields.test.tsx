@@ -7,7 +7,6 @@ import {
   targetsHint,
   summariseChannel,
   providerLabel,
-  ChannelDetailFields,
   ChannelEditFields,
   RoutingEditFields,
   RecipientsEditFields,
@@ -233,171 +232,6 @@ describe('CHANNEL_PROVIDER_META', () => {
   });
 });
 
-// ── ChannelDetailFields — all provider branches ───────────────────────────────
-
-describe('ChannelDetailFields — dashboard', () => {
-  it('shows no-credentials message', () => {
-    render(<ChannelDetailFields channel={{ provider: 'dashboard' }} />);
-    expect(screen.getByText(/No credentials required/)).toBeTruthy();
-  });
-});
-
-describe('ChannelDetailFields — smtp', () => {
-  it('renders smtp fields including TLS and Password status', () => {
-    render(<ChannelDetailFields channel={{
-      provider: 'smtp',
-      fromAddress: 'no-reply@example.com',
-      fromName: 'Routerly',
-      host: 'smtp.example.com',
-      port: 587,
-      secure: false,
-      username: 'user',
-      password: '********',
-    }} />);
-    expect(screen.getByText('From Address')).toBeTruthy();
-    expect(screen.getByText('From Name')).toBeTruthy();
-    expect(screen.getByText('Host')).toBeTruthy();
-    expect(screen.getByText('Port')).toBeTruthy();
-    expect(screen.getByText('Disabled')).toBeTruthy(); // TLS/SSL=false → Disabled
-    expect(screen.getByText('Username')).toBeTruthy();
-    // password is set → "Configured"
-    expect(screen.getByText('Configured')).toBeTruthy();
-  });
-
-  it('shows TLS Enabled when secure=true', () => {
-    render(<ChannelDetailFields channel={{
-      provider: 'smtp', fromAddress: 'a@b.com', host: 'h', port: 465, secure: true,
-    }} />);
-    expect(screen.getByText('Enabled')).toBeTruthy();
-  });
-
-  it('shows "Not set" for missing password', () => {
-    render(<ChannelDetailFields channel={{
-      provider: 'smtp', fromAddress: 'a@b.com', host: 'h', port: 587, secure: false,
-    }} />);
-    expect(screen.getByText('Not set')).toBeTruthy();
-  });
-
-  it('omits From Name when falsy', () => {
-    render(<ChannelDetailFields channel={{
-      provider: 'smtp', fromAddress: 'a@b.com', host: 'h', port: 587, secure: false,
-    }} />);
-    expect(screen.queryByText('From Name')).toBeNull();
-  });
-});
-
-describe('ChannelDetailFields — ses', () => {
-  it('renders ses fields', () => {
-    render(<ChannelDetailFields channel={{
-      provider: 'ses',
-      fromAddress: 'a@b.com',
-      fromName: 'Test',
-      region: 'us-east-1',
-      accessKeyId: 'AKID',
-      secretAccessKey: '********',
-    }} />);
-    expect(screen.getByText('AWS Region')).toBeTruthy();
-    expect(screen.getByText('Access Key ID')).toBeTruthy();
-    expect(screen.getByText('Configured')).toBeTruthy();
-  });
-
-  it('omits Access Key ID when falsy', () => {
-    render(<ChannelDetailFields channel={{
-      provider: 'ses', fromAddress: 'a@b.com', region: 'us-east-1',
-    }} />);
-    expect(screen.queryByText('Access Key ID')).toBeNull();
-  });
-});
-
-describe('ChannelDetailFields — sendgrid', () => {
-  it('renders sendgrid fields', () => {
-    render(<ChannelDetailFields channel={{
-      provider: 'sendgrid', fromAddress: 'a@b.com', apiKey: '********',
-    }} />);
-    expect(screen.getByText('API Key')).toBeTruthy();
-    expect(screen.getByText('Configured')).toBeTruthy();
-  });
-});
-
-describe('ChannelDetailFields — azure', () => {
-  it('renders azure fields', () => {
-    render(<ChannelDetailFields channel={{
-      provider: 'azure', fromAddress: 'a@b.com', connectionString: '',
-    }} />);
-    expect(screen.getByText('Connection String')).toBeTruthy();
-    expect(screen.getByText('Not set')).toBeTruthy();
-  });
-});
-
-describe('ChannelDetailFields — google', () => {
-  it('renders google fields', () => {
-    render(<ChannelDetailFields channel={{
-      provider: 'google',
-      fromAddress: 'a@b.com',
-      clientId: 'client-id',
-      clientSecret: '********',
-      refreshToken: '********',
-    }} />);
-    expect(screen.getByText('Client ID')).toBeTruthy();
-    expect(screen.getAllByText('Configured')).toHaveLength(2);
-  });
-});
-
-describe('ChannelDetailFields — webhook', () => {
-  it('renders webhook fields with default method', () => {
-    render(<ChannelDetailFields channel={{
-      provider: 'webhook', url: 'https://example.com/hook',
-    }} />);
-    expect(screen.getByText('URL')).toBeTruthy();
-    expect(screen.getByText('POST')).toBeTruthy(); // method fallback
-  });
-
-  it('shows explicit method when set', () => {
-    render(<ChannelDetailFields channel={{
-      provider: 'webhook', url: 'https://example.com/hook', method: 'GET',
-    }} />);
-    expect(screen.getByText('GET')).toBeTruthy();
-  });
-});
-
-describe('ChannelDetailFields — slack', () => {
-  it('renders slack fields', () => {
-    render(<ChannelDetailFields channel={{
-      provider: 'slack', botToken: '********', channelId: 'C123',
-    }} />);
-    expect(screen.getByText('Bot Token')).toBeTruthy();
-    expect(screen.getByText('Channel ID')).toBeTruthy();
-  });
-});
-
-describe('ChannelDetailFields — teams', () => {
-  it('renders teams webhook url field', () => {
-    render(<ChannelDetailFields channel={{ provider: 'teams', webhookUrl: '********' }} />);
-    expect(screen.getByText('Webhook URL')).toBeTruthy();
-  });
-});
-
-describe('ChannelDetailFields — pagerduty', () => {
-  it('renders pagerduty integration key field', () => {
-    render(<ChannelDetailFields channel={{ provider: 'pagerduty', integrationKey: '********' }} />);
-    expect(screen.getByText('Integration Key')).toBeTruthy();
-  });
-});
-
-describe('ChannelDetailFields — discord', () => {
-  it('renders discord webhook url field', () => {
-    render(<ChannelDetailFields channel={{ provider: 'discord', webhookUrl: '********' }} />);
-    expect(screen.getByText('Webhook URL')).toBeTruthy();
-  });
-});
-
-describe('ChannelDetailFields — default (unknown provider)', () => {
-  it('returns null for unknown provider', () => {
-    const { container } = render(<ChannelDetailFields channel={{ provider: 'unknown' as ChannelProvider }} />);
-    expect(container.textContent).toBe('');
-  });
-});
-
 // ── ChannelEditFields — all provider branches (lines 454-501, 516-539) ────────
 
 function renderEditFields(provider: ChannelProvider, extraForm: Record<string, unknown> = {}, isEdit = false) {
@@ -464,14 +298,14 @@ describe('ChannelEditFields — ses (lines 474-484)', () => {
 describe('ChannelEditFields — sendgrid (lines 486-491)', () => {
   it('renders sendgrid API key field', () => {
     renderEditFields('sendgrid', { fromAddress: 'a@b.com' });
-    expect(screen.getByText('API Key')).toBeTruthy();
+    expect(screen.getByText('API key')).toBeTruthy();
   });
 });
 
 describe('ChannelEditFields — azure (lines 493-498)', () => {
   it('renders azure connection string field', () => {
     renderEditFields('azure', { fromAddress: 'a@b.com' });
-    expect(screen.getByText('Connection String')).toBeTruthy();
+    expect(screen.getByText('Connection string')).toBeTruthy();
   });
 });
 
@@ -479,8 +313,8 @@ describe('ChannelEditFields — google (lines 500-508)', () => {
   it('renders google fields', () => {
     renderEditFields('google', { fromAddress: 'a@b.com' });
     expect(screen.getByText('Client ID')).toBeTruthy();
-    expect(screen.getByText('Client Secret')).toBeTruthy();
-    expect(screen.getByText('Refresh Token')).toBeTruthy();
+    expect(screen.getByText('Client secret')).toBeTruthy();
+    expect(screen.getByText('Refresh token')).toBeTruthy();
   });
 });
 
@@ -531,7 +365,7 @@ describe('ChannelEditFields — remove optional secret', () => {
 describe('ChannelEditFields — slack (lines 525-530)', () => {
   it('renders slack bot token and channel id fields', () => {
     renderEditFields('slack');
-    expect(screen.getByText('Bot Token')).toBeTruthy();
+    expect(screen.getByText('Bot token')).toBeTruthy();
     expect(screen.getByPlaceholderText('C1234567890')).toBeTruthy();
   });
 });
@@ -576,14 +410,14 @@ describe('ChannelEditFields — default (unknown provider)', () => {
 // ── EmailBaseFields branches — webhook/dashboard skip from-address ─────────────
 
 describe('ChannelEditFields — EmailBaseFields skips for webhook/dashboard', () => {
-  it('webhook does not render From Address', () => {
+  it('webhook does not render From address', () => {
     renderEditFields('webhook');
-    expect(screen.queryByLabelText(/From Address/)).toBeNull();
+    expect(screen.queryByLabelText(/From address/)).toBeNull();
   });
 
-  it('dashboard does not render From Address', () => {
+  it('dashboard does not render From address', () => {
     renderEditFields('dashboard');
-    expect(screen.queryByLabelText(/From Address/)).toBeNull();
+    expect(screen.queryByLabelText(/From address/)).toBeNull();
   });
 });
 
@@ -913,66 +747,6 @@ describe('ChannelEditFields — smtp port field onChange fires', () => {
     await userEvent.clear(portInput);
     await userEvent.type(portInput, '465');
     expect(onChange).toHaveBeenCalledWith('port', expect.any(Number));
-  });
-});
-
-// ── ChannelDetailFields — fromName present for sendgrid/azure/google ──────────
-
-describe('ChannelDetailFields — fromName variations', () => {
-  it('shows From Name for sendgrid when present', () => {
-    render(<ChannelDetailFields channel={{
-      provider: 'sendgrid', fromAddress: 'a@b.com', fromName: 'Routerly', apiKey: '********',
-    }} />);
-    expect(screen.getByText('From Name')).toBeTruthy();
-  });
-
-  it('omits From Name for sendgrid when absent', () => {
-    render(<ChannelDetailFields channel={{
-      provider: 'sendgrid', fromAddress: 'a@b.com', apiKey: '********',
-    }} />);
-    expect(screen.queryByText('From Name')).toBeNull();
-  });
-
-  it('shows From Name for azure when present', () => {
-    render(<ChannelDetailFields channel={{
-      provider: 'azure', fromAddress: 'a@b.com', fromName: 'Routerly', connectionString: '********',
-    }} />);
-    expect(screen.getByText('From Name')).toBeTruthy();
-  });
-
-  it('omits From Name for azure when absent', () => {
-    render(<ChannelDetailFields channel={{
-      provider: 'azure', fromAddress: 'a@b.com', connectionString: '',
-    }} />);
-    expect(screen.queryByText('From Name')).toBeNull();
-  });
-
-  it('shows From Name for google when present', () => {
-    render(<ChannelDetailFields channel={{
-      provider: 'google', fromAddress: 'a@b.com', fromName: 'Routerly',
-      clientId: 'cid', clientSecret: '********', refreshToken: '********',
-    }} />);
-    expect(screen.getByText('From Name')).toBeTruthy();
-  });
-
-  it('omits From Name for google when absent', () => {
-    render(<ChannelDetailFields channel={{
-      provider: 'google', fromAddress: 'a@b.com',
-      clientId: 'cid', clientSecret: '********', refreshToken: '********',
-    }} />);
-    expect(screen.queryByText('From Name')).toBeNull();
-  });
-});
-
-// ── ChannelDetailFields — smtp without port (port ?? '' branch) ───────────────
-
-describe('ChannelDetailFields — smtp port absent', () => {
-  it('renders port field as empty string when port is undefined', () => {
-    render(<ChannelDetailFields channel={{
-      provider: 'smtp', fromAddress: 'a@b.com', host: 'h', secure: false,
-    }} />);
-    // Port label must exist; value may be empty
-    expect(screen.getByText('Port')).toBeTruthy();
   });
 });
 

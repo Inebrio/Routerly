@@ -10,7 +10,7 @@
     },
     "language": {
       "label": "Język",
-      "saveError": "Nie udało się zapisać Twojego języka. Przywrócono poprzedni."
+      "saveError": "Nie udało się zapisać twojego języka. Przywrócono poprzedni."
     },
     "sidebar": {
       "expand": "Rozwiń pasek boczny",
@@ -41,7 +41,7 @@
       "updateAvailable": "Routerly v{{latest}} jest dostępna. Używasz v{{current}}.",
       "updateLink": "Aktualizuj w Ustawieniach",
       "mfaRequired": "Uwierzytelnianie dwuskładnikowe jest wymagane dla tej instancji.",
-      "mfaLink": "Skonfiguruj 2FA w swoim Profilu",
+      "mfaLink": "Skonfiguruj 2FA w swoim profilu",
       "mfaSuffix": "aby zabezpieczyć swoje konto.",
       "telemetryTitle": "Routerly nigdy nie wysyła danych automatycznie.",
       "telemetryBody": "Czy chciałbyś pomóc, wysyłając anonimowe metryki instalacji? Tylko typ zdarzenia, wersja, platforma i losowy identyfikator - bez danych osobowych, bez IP.",
@@ -255,13 +255,13 @@
         "semantic-intent": "Klasyfikuje żądanie według semantycznej intencji za pomocą osadzania, a następnie ogranicza pulę kandydatów do modeli mapowanych na tę intencję. Pewne dopasowania twardy-filtrują pulę; niewyraźne dopasowania łączą pule top-2; nieznane żądania przechodzą wszystkich kandydatów.",
         "model-preference": "Gdy klient prosi o określony model (nie routerly/ada), przyznaje konfigurowalną premię wynikową dla tego modelu. Gdy preferencja nie jest wyrażona, polityka wstrzymuje się. Pozycja na liście kontroluje, jak bardzo preferencja waży względem innych polityk.",
         "quota-first": "Preferuje modele, których połączenie ma jeszcze darmowy limit. Po jego wyczerpaniu model dostaje wynik bazowy albo jest próbowany tylko w ostateczności.",
-        "decision": "Model decyzyjny ocenia żądanie. W trybie Models ocenia każdego kandydata; w trybie Intents rozpoznaje kategorię i wyklucza kandydatów spoza niej. Jeśli nie jest pewien lub nie odpowiada, polityka nie działa.",
+        "decision": "Model decyzyjny ocenia żądanie. W trybie models ocenia każdego kandydata; w trybie intents rozpoznaje kategorię i wyklucza kandydatów spoza niej. Jeśli nie jest pewien lub nie odpowiada, polityka nie działa.",
         "quota-reserve": "Rezerwuje ostatnią część kwoty dostawcy dla routerów priorytetowych. Poniżej rezerwy pozostałe routery najpierw próbują modeli pay-per-use, a dopiero po nich modelu z kwotą; model nigdy nie jest wykluczany i żadne żądanie nie jest blokowane."
       },
       "selectModel": "Wybierz model",
       "context": {
         "allowCompaction": "Pozwól na kompresję",
-        "allowCompactionHint": "Zamiast wykluczać model z zbyt małym oknem kontekstu, pozwól Kompaktorowi zmniejszyć zapytanie, aby się zmieściło. Ma to efekt tylko wtedy, gdy Kompaktor routera jest aktywny.",
+        "allowCompactionHint": "Zamiast wykluczać model z zbyt małym oknem kontekstu, pozwól kompaktorowi zmniejszyć zapytanie, aby się zmieściło. Ma to efekt tylko wtedy, gdy kompaktor routera jest aktywny.",
         "feasibilityRatio": "Współczynnik wykonalności",
         "compactScore": "Wynik kompresji",
         "ratioInvalid": "Współczynnik wykonalności musi być większy niż 1.",
@@ -353,8 +353,8 @@
         "modePick": "Wybierz, jak model ocenia żądanie.",
         "modelsHint": "Ocenia każdego kandydata routera. Jego oceny są łączone z innymi politykami.",
         "intentsModeHint": "Rozpoznaje kategorię żądania i zachowuje tylko kandydatów z tej kategorii.",
-        "intentsHint": "Każdy intent grupuje przykładowe frazy jednej kategorii. Ustaw modele-kandydatów dla każdego intentu w zakładce Routing routera.",
-        "guidanceHint": "Wskazówki dla poszczególnych modeli z zakładki Models dotyczą również tej polityki.",
+        "intentsHint": "Każdy intent grupuje przykładowe frazy jednej kategorii. Ustaw modele-kandydatów dla każdego intentu w zakładce routing routera.",
+        "guidanceHint": "Wskazówki dla poszczególnych modeli z zakładki models dotyczą również tej polityki.",
         "minConfidenceHint": "Poniżej tej pewności polityka nie działa."
       }
     },
@@ -399,7 +399,7 @@
       "piiModeRedact": "Maskuj",
       "piiModeReversible": "Odwracalny",
       "piiModeRedactHint": "Dopasowania są zastępowane stałą etykietą i nie można ich odzyskać.",
-      "piiModeReversibleHint": "Dopasowania są zastępowane symbolami zastępczymi takimi jak [EMAIL_1]; otrzymujesz odpowiedź z oryginalnymi wartościami. Mapowanie istnieje w pamięci tylko na jedno żądanie. Obrazy, audio i pliki nie są skanowane, a trasy Passthrough odmawiają żądania (422).",
+      "piiModeReversibleHint": "Dopasowania są zastępowane symbolami zastępczymi takimi jak [EMAIL_1]; otrzymujesz odpowiedź z oryginalnymi wartościami. Mapowanie istnieje w pamięci tylko na jedno żądanie. Obrazy, audio i pliki nie są skanowane, a trasy passthrough odmawiają żądania (422).",
       "invalidRegexLines": "Nieprawidłowe wyrażenie regularne w wierszu: {{lines}}",
       "policyN": "Polityka {{n}}",
       "customPatterns": "Wzory niestandardowe (regex, jeden w wierszu)",
@@ -460,7 +460,7 @@
       "optional": "(opcjonalne)",
       "webProvider": {
         "unofficialWarningTitle": "Nieoficjalny dostawca - używaj na własne ryzyko.",
-        "unofficialWarningBody": "Ta integracja opiera się na nieudokumentowanym wewnętrznym API, które może się zmienić lub przerwać bez powiadomienia. Może naruszać Warunki korzystania z usługi dostawcy i może skutkować zawieszeniem konta.",
+        "unofficialWarningBody": "Ta integracja opiera się na nieudokumentowanym wewnętrznym API, które może się zmienić lub przerwać bez powiadomienia. Może naruszać warunki korzystania z usługi dostawcy i może skutkować zawieszeniem konta.",
         "accessTokenLabel": "Token dostępu",
         "sessionTokenLabel": "Token sesji",
         "accessTokenPlaceholder": "eyJ…",
@@ -475,19 +475,25 @@
         "authFilePathPlaceholder": "~/.codex/auth.json (domyślnie)",
         "anthropicTitle": "Korzystaj z subskrypcji Claude Pro/Max.",
         "anthropicRunCommandStep": "Uruchom to polecenie i skopiuj wydrukowany token:",
-        "anthropicPasteTokenStep": "Wklej token do pola <em>Token OAuth subskrypcji</em> poniżej.",
-        "termsNote": "Generuj ponownie po wygaśnięciu. Korzystanie z subskrypcji przez bramę może naruszać Warunki świadczenia usług dostawcy.",
+        "anthropicPasteTokenStep": "Wklej token do pola <em>token OAuth subskrypcji</em> poniżej.",
+        "termsNote": "Generuj ponownie po wygaśnięciu. Korzystanie z subskrypcji przez bramę może naruszać warunki świadczenia usług dostawcy.",
         "openaiTitle": "Korzystaj z subskrypcji ChatGPT Plus/Pro za pośrednictwem aplikacji Codex.",
         "openaiLoginStep": "Zaloguj się do aplikacji desktopowej Codex za pomocą konta ChatGPT Plus/Pro.",
         "openaiAutoRefreshStep": "Routerly odczytuje token dostępu z <code>~/.codex/auth.json</code> i automatycznie go odświeża. Nie potrzebny jest ręczny copy/paste.",
-        "openaiAuthFilePathStep": "Pozostaw pole <em>Ścieżka pliku auth</em> puste, aby użyć domyślnej, lub wprowadź niestandardową ścieżkę, jeśli aplikacja Codex przechowuje auth w innym miejscu.",
-        "openaiTermsNote": "Korzystanie z subskrypcji przez bramę może naruszać Warunki świadczenia usług dostawcy."
+        "openaiAuthFilePathStep": "Pozostaw pole <em>ścieżka pliku auth</em> puste, aby użyć domyślnej, lub wprowadź niestandardową ścieżkę, jeśli aplikacja Codex przechowuje auth w innym miejscu.",
+        "openaiTermsNote": "Korzystanie z subskrypcji przez bramę może naruszać warunki świadczenia usług dostawcy.",
+        "tokenWhitespace": "Token zawiera spacje lub znaki nowej linii w środku. Wklej ponownie cały token, bez nich."
       },
       "copyCode": {
         "copiedTooltip": "Skopiowano!",
         "copyTooltip": "Skopiuj do schowka",
         "copiedLabel": "Skopiowano",
         "copyLabel": "Skopiuj"
+      },
+      "apiKeyTokenLabel": "Klucz API / token",
+      "ollamaCloud": {
+        "keyPlaceholder": "Klucz API Ollama Cloud",
+        "keyInstructions": "Utwórz klucz w <site>ollama.com/settings/keys</site>. Domyślny endpoint: https://ollama.com/v1"
       }
     },
     "copyBlock": {
@@ -499,18 +505,19 @@
       "clientAriaLabel": "Klient MCP",
       "hints": {
         "claudeCode": "Uruchom to raz, gdziekolwiek. Claude Code przechowuje serwer w <code>~/.claude.json</code>.",
-        "claudeDesktop": "Umieść to w <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (na Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), a następnie uruchom ponownie aplikację. Uruchamia interfejs CLI, więc <code>routerly</code> musi być na Twojej PATH.",
+        "claudeDesktop": "Umieść to w <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (na Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), a następnie uruchom ponownie aplikację. Uruchamia interfejs CLI, więc <code>routerly</code> musi być na twojej PATH.",
         "codex": "Umieść to w <code>~/.codex/config.toml</code>. Codex odczytuje token ze środowiska, więc wyeksportuj go w powłoce, z której uruchamiasz Codex.",
         "opencode": "Umieść to w <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Uruchom to raz. OpenClaw domyślnie używa transportu sse, który Routerly nie obsługuje, więc transport jest ustawiony jawnie.",
         "cursor": "Umieść to w <code>~/.cursor/mcp.json</code>, lub w <code>.cursor/mcp.json</code>, aby ograniczyć go do jednego projektu.",
         "cline": "Umieść to w <code>~/.cline/mcp.json</code>, lub wklej go do Configure MCP Servers w panelu Cline.",
-        "zed": "Umieść to w <code>settings.json</code> Zed, obok innych serwerów kontekstu."
+        "zed": "Umieść to w <code>settings.json</code> Zed, obok innych serwerów kontekstu.",
+        "chatgptDesktop": "Otwórz <code>~/.codex/config.toml</code> (lub <code>$CODEX_HOME/config.toml</code>, jeśli ta zmienna jest ustawiona), wklej ten blok na końcu pliku i uruchom ChatGPT Desktop ponownie. Aplikacja czyta ten plik w trybie Codex; tryb czatu nie jest objęty."
       }
     },
     "unsavedChanges": {
       "title": "Niezapisane zmiany",
-      "message": "Masz niezapisane zmiany. Jeśli teraz opuścisz, Twoje zmiany zostaną utracone.",
+      "message": "Masz niezapisane zmiany. Jeśli teraz opuścisz, twoje zmiany zostaną utracone.",
       "stay": "Pozostań",
       "leaveAnyway": "Opuść mimo to"
     },
@@ -521,17 +528,6 @@
         "optimizers": "Optymalizatory",
         "routerOverhead": "Narzut routera",
         "compactor": "Compactor"
-      },
-      "policyType": {
-        "llm": "Routing AI",
-        "rateLimit": "Limit szybkości",
-        "budgetRemaining": "Pozostały budżet",
-        "windowPacing": "Rytm okna",
-        "semanticIntent": "Intencja semantyczna",
-        "modelPreference": "Preferencja modelu",
-        "quotaFirst": "Najpierw limit",
-        "quotaReserve": "Rezerwa kwotowa",
-        "decision": "Model decyzyjny"
       },
       "systemPrompt": "systemowy prompt",
       "responseText": "tekst odpowiedzi",
@@ -675,7 +671,6 @@
         "window": "Okno",
         "noData": "Brak danych dotyczących kwot",
         "reserve": "Rezerwa",
-        "title": "Rezerwa kwotowa",
         "source": "Źródło",
         "extraCost": "Dodatkowy koszt za 1M tokenów",
         "kept": "Zachowany",
@@ -705,6 +700,12 @@
           "no_intent": "Żądanie nie pasuje do żadnego intentu.",
           "no_candidate": "Żaden model rozpoznanego intentu nie jest aktywny na tym routerze."
         }
+      },
+      "panel": {
+        "routerRequest": "Żądanie do routera",
+        "routerResponse": "Odpowiedź routera",
+        "modelRequest": "Żądanie do modelu",
+        "modelResponse": "Odpowiedź modelu"
       }
     },
     "rankingAlgorithm": {
@@ -720,7 +721,7 @@
         "decision-model": {
           "label": "Model decyzyjny",
           "description": "Model decyzyjny otrzymuje żądanie oraz wyniki wszystkich polityk i ustawia ranking każdego kandydata. Jeśli nie potrafi odpowiedzieć lub jest zbyt niepewny, stosowany jest domyślny algorytm.",
-          "orchestratorDescription": "Model decyzyjny otrzymuje żądanie oraz sygnały każdego kandydującego routera (stan, limit, sprawiedliwość, wydajność, budżet) i ustala ich ranking. Jeśli nie może odpowiedzieć lub jest zbyt niepewny, stosowany jest domyślny algorytm."
+          "orchestratorDescription": "Model decyzyjny otrzymuje żądanie oraz sygnały każdego kandydującego routera („$t(common.routingPolicies.labels.health)”, „$t(common.routingPolicies.labels.rate-limit)”, „$t(common.routingPolicies.labels.fairness)”, „$t(common.routingPolicies.labels.performance)”, „$t(common.routingPolicies.labels.budget-remaining)”) i ustala ich ranking. Jeśli nie może odpowiedzieć lub jest zbyt niepewny, stosowany jest domyślny algorytm."
         }
       },
       "fromProfileHint": "Wyświetlane według przypisanego profilu routingu. Zmień to na stronie profilu.",
@@ -771,8 +772,8 @@
         "missing": "Ten model już nie istnieje. Wybierz inny.",
         "wrong_kind": "Ten typ modelu nie pasuje do tej funkcji. Wybierz inny."
       },
-      "openModels": "Otwórz Modele",
-      "openConnections": "Otwórz Połączenia",
+      "openModels": "Otwórz modele",
+      "openConnections": "Otwórz połączenia",
       "none": "Brak modeli do wyboru: włącz któryś w Modelach.",
       "loadError": "Nie udało się wczytać modeli. Odśwież stronę."
     },
@@ -927,7 +928,7 @@
       "tokens": {
         "heading": "Tokeny MCP",
         "newToken": "Nowy token",
-        "description": "Każdy token działa jako Ty: ujawnia dokładnie narzędzia, które Twoja rola pozwala. Pełna wartość jest pokazywana raz na stronie, która ją tworzy.",
+        "description": "Każdy token działa jako ty: ujawnia dokładnie narzędzia, które twoja rola pozwala. Pełna wartość jest pokazywana raz na stronie, która ją tworzy.",
         "empty": "Brak jeszcze tokenów MCP. Utwórz jeden, aby połączyć klienta MCP.",
         "created": "Utworzono",
         "lastUsed": "Ostatnio używany",
@@ -960,7 +961,7 @@
       "newToken": {
         "backToMcp": "Powrót do MCP",
         "title": "Nowy token MCP",
-        "subtitle": "Token działa jako Ty: ujawnia dokładnie narzędzia, które Twoja rola pozwala.",
+        "subtitle": "Token działa jako ty: ujawnia dokładnie narzędzia, które twoja rola pozwala.",
         "nameLabel": "Nazwa",
         "namePlaceholder": "laptop",
         "nameHint": "Gdzie ten token jest używany, na przykład \"laptop\" lub \"claude-desktop\".",
@@ -1002,7 +1003,7 @@
     "tokens": {
       "heading": "Tokeny dostępu",
       "newToken": "Nowy token",
-      "description": "Token pozwala automatyzacji, CLI lub klientowi MCP działać w Twoim imieniu bez hasła. Ograniczony jest do wybranych uprawnień, wygasa w wybranym dniu i może być odwołany w każdej chwili. Każde użycie jest rejestrowane w dzienniku audytu pod nazwą tokena.",
+      "description": "Token pozwala automatyzacji, CLI lub klientowi MCP działać w twoim imieniu bez hasła. Ograniczony jest do wybranych uprawnień, wygasa w wybranym dniu i może być odwołany w każdej chwili. Każde użycie jest rejestrowane w dzienniku audytu pod nazwą tokena.",
       "empty": "Brak tokenów. Stwórz token, aby automatyzacja mogła wywoływać zarządzanie API lub połączyć klienta MCP.",
       "attention": "{{count}} token(y) wygasł(e) lub wygasa(y) w ciągu tygodnia: {{names}}. Stwórz zamiennik i unieważnij stary.",
       "table": {
@@ -1029,7 +1030,7 @@
       "revokeLabel": "Cofnij token {{name}}",
       "revokeConfirm": "Cofnąć token „{{name}}”? Wszystko, co go używa, przestanie działać natychmiast.",
       "errors": {
-        "loadFailed": "Nie udało się załadować Twoich tokenów",
+        "loadFailed": "Nie udało się załadować twoich tokenów",
         "revokeFailed": "Nie udało się cofnąć tokenu",
         "createFailed": "Nie udało się utworzyć tokenu",
         "validation_error": "Sprawdź nazwę, datę ważności i uprawnienia.",
@@ -1063,8 +1064,8 @@
         },
         "scopeLabel": "Uprawnienia",
         "limitScope": "Ogranicz do części moich uprawnień",
-        "scopeHint": "Wybierz co najmniej jedno. Token nigdy nie może mieć więcej uprawnień niż Ty, i traci uprawnienie natychmiast po Tobie.",
-        "scopeAllHint": "Token ma wszystkie uprawnienia Twojej roli i zmienia je wraz z nią.",
+        "scopeHint": "Wybierz co najmniej jedno. Token nigdy nie może mieć więcej uprawnień niż ty, i traci uprawnienie natychmiast po tobie.",
+        "scopeAllHint": "Token ma wszystkie uprawnienia twojej roli i zmienia je wraz z nią.",
         "noPermissions": "Twoja rola nie ma uprawnień do nadania tokenowi. Zwróć się do administratora.",
         "creatingButton": "Tworzenie…",
         "createButton": "Utwórz token",
@@ -1120,7 +1121,7 @@
         "logLevel": "Poziom dziennika",
         "logLevelHint": "Kontroluje szczegółowość dzienników usługi.",
         "publicUrl": "Publiczny adres URL",
-        "publicUrlHint": "Podstawowy adres URL, pod którym usługa jest dostępna dla klientów zewnętrznych (np. <code>http://192.168.1.10:3000</code>). Używany w sekcji <strong>Jak się połączyć</strong> każdego routera. Przydatne, gdy deska rozdzielcza działa na innym komputerze lub porcie niż usługa.",
+        "publicUrlHint": "Podstawowy adres URL, pod którym usługa jest dostępna dla klientów zewnętrznych (np. <code>http://192.168.1.10:3000</code>). Używany w sekcji <strong>jak się połączyć</strong> każdego routera. Przydatne, gdy deska rozdzielcza działa na innym komputerze lub porcie niż usługa.",
         "usageRetention": "Zatrzymanie użycia",
         "noLimit": "Bez limitu",
         "maxAgeDays": "Maksymalny wiek (dni)",
@@ -1131,7 +1132,7 @@
       },
       "internationalization": {
         "heading": "Internacjonalizacja",
-        "defaultLanguage": "Język Domyślny",
+        "defaultLanguage": "Język domyślny",
         "defaultLanguageHint": "Język pulpitu nawigacyjnego dla użytkowników, którzy jeszcze nie wybrali własnego. Nie zastępuje osobistego wyboru użytkownika."
       },
       "telemetry": {
@@ -1216,9 +1217,9 @@
         "systemShutdown": "System – Zamknięcie",
         "systemUpdateAvailable": "System – Aktualizacja dostępna",
         "systemPermissionsUnsafe": "System – Niebezpieczne uprawnienia plików",
-        "quotaThresholdReached": "Budżet – limit modelu blisko wyczerpania",
-        "quotaExhausted": "Budżet – limit modelu wyczerpany",
-        "quotaReset": "Budżet – reset limitu modelu"
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset"
       },
       "removeChannelTooltip": "Usuń kanał",
       "removeChannelConfirm": "Usunąć kanał?",
@@ -1623,8 +1624,14 @@
       "add": "Dodaj",
       "removeConfirm": "Usunąć repozytorium \"{{url}}\"?",
       "channelDefault": "Domyślny repozytorium",
-      "verifiedOf": "Zweryfikowano {{verified}} z {{total}} modeli. Ostatnia weryfikacja: {{date}}.",
-      "verifiedNone": "Zweryfikowano 0 z {{total}} modeli: żaden model nie jest proponowany."
+      "causes": {
+        "http_error": "{{file}}: status HTTP {{status}}",
+        "timeout": "{{file}}: brak odpowiedzi na czas",
+        "unreachable": "{{file}}: serwer jest nieosiągalny",
+        "invalid_content": "{{file}}: nieprawidłowy katalog",
+        "checksum_mismatch": "{{file}}: suma kontrolna się nie zgadza",
+        "no_file": "index.json: brak pliku dla wersji {{version}}"
+      }
     },
     "about": {
       "headings": {
@@ -1675,14 +1682,15 @@
     "security": {
       "authentication": "Uwierzytelnianie",
       "requireMfa": "Wymagaj uwierzytelniania dwuskładnikowego dla wszystkich użytkowników",
-      "requireMfaHint": "Po włączeniu użytkownicy, którzy nie skonfigurują 2FA, zobaczą monit, aby to zrobić po zalogowaniu. Użytkownicy mogą skonfigurować 2FA na stronie Profilu.",
+      "requireMfaHint": "Po włączeniu użytkownicy, którzy nie skonfigurują 2FA, zobaczą monit, aby to zrobić po zalogowaniu. Użytkownicy mogą skonfigurować 2FA na stronie profilu.",
       "savedSuccess": "Ustawienia zapisane pomyślnie.",
       "saving": "Zapisywanie…",
       "saveSettings": "Zapisz ustawienia",
       "errors": {
         "loadFailed": "Nie udało się załadować ustawień",
         "saveFailed": "Nie udało się zapisać ustawień"
-      }
+      },
+      "filePermissionsHeading": "Uprawnienia plików"
     },
     "title": "Ustawienia",
     "subtitle": "Konfiguracja dla Routerly",
@@ -1695,46 +1703,8 @@
       "users": "Użytkownicy",
       "roles": "Role",
       "audit": "Dziennik audytu",
-      "about": "O programie"
-    },
-    "sso": {
-      "title": "Logowanie jednokrotne (OIDC)",
-      "intro": "Pozwól użytkownikom logować się przez dostawcę tożsamości. Konta są tworzone przy pierwszym logowaniu; rola i routery wynikają z grup przesyłanych przez dostawcę. Konta lokalne nadal działają.",
-      "enabled": "Włącz logowanie jednokrotne",
-      "enabledHint": "Dodaje przycisk „Zaloguj się przez logowanie jednokrotne” na stronie logowania.",
-      "issuer": "URL wystawcy (Issuer)",
-      "clientId": "ID klienta",
-      "clientSecret": "Sekret klienta",
-      "secretKept": "Zapisany — zostaw puste, aby go zachować",
-      "secretNone": "Brak (klient publiczny, PKCE)",
-      "removeSecret": "Usuń zapisany sekret",
-      "redirectUri": "URI przekierowania",
-      "redirectUriHint": "Zarejestruj ten adres u dostawcy tożsamości jako dozwolony adres przekierowania.",
-      "groupsClaim": "Claim grup",
-      "groupsClaimHint": "Claim tokenu ID, który zawiera listę grup użytkownika.",
-      "defaultRole": "Rola, gdy żadna grupa nie pasuje",
-      "defaultRoleNone": "Brak — odrzuć logowanie",
-      "defaultRoleHint": "Gdy rola jest ustawiona, użytkownicy bez zmapowanej grupy otrzymują ją na każdym routerze.",
-      "mappings": "Mapowanie grup",
-      "mappingsHint": "Pierwsza pasująca reguła nadaje rolę; wszystkie pasujące reguły razem nadają routery. Reguła bez routera nadaje wszystkie routery. Rola i routery są aktualizowane przy każdym logowaniu.",
-      "noMappings": "Brak reguł: nikt nie może się zalogować, dopóki nie ustawiono roli domyślnej.",
-      "group": "Grupa dostawcy tożsamości",
-      "role": "Rola",
-      "allRouters": "Wszystkie routery",
-      "addRule": "Dodaj regułę",
-      "removeRule": "Usuń regułę dla {{group}}",
-      "save": "Zapisz",
-      "test": "Testuj połączenie",
-      "saved": "Zapisano ustawienia logowania jednokrotnego.",
-      "testOk": "{{issuer}} odpowiada i publikuje prawidłowy dokument discovery.",
-      "errors": {
-        "loadFailed": "Nie udało się wczytać ustawień logowania jednokrotnego",
-        "saveFailed": "Nie udało się zapisać ustawień logowania jednokrotnego",
-        "testFailed": "Nie udało się połączyć z dostawcą tożsamości"
-      },
-      "sessionMaxHours": "Czas trwania sesji (godziny)",
-      "sessionMaxHoursHint": "Po upływie tylu godzin od zalogowania u dostawcy tożsamości użytkownicy muszą zalogować się tam ponownie. Zmiany grup i usunięcia u dostawcy zaczynają wtedy obowiązywać (już otwarta sesja może potrwać do godziny dłużej). Od 1 do 720.",
-      "publicUrlWarning": "URI przekierowania używa localhost, ale nie jesteś na tym komputerze. Najpierw ustaw publiczny adres URL w Ustawienia › Ogólne (CLI: routerly service configure --public-url), a następnie zarejestruj widoczny tutaj URI przekierowania u dostawcy tożsamości."
+      "about": "O programie",
+      "access": "Dostęp"
     }
   },
   "routers": {
@@ -1744,8 +1714,8 @@
       "count": "1 router",
       "count_other": "{{count}} routerów",
       "newRouter": "Nowy router",
-      "newOrchestrator": "Nowy Orchestrator",
-      "newPassthrough": "Nowy Passthrough",
+      "newOrchestrator": "Nowy orchestrator",
+      "newPassthrough": "Nowy passthrough",
       "empty": "Brak jeszcze routerów.",
       "emptyFiltered": "Brak routerów tego typu.",
       "columns": {
@@ -1897,7 +1867,7 @@
       },
       "connect": {
         "heading": "Jak się połączyć",
-        "intro": "Wskaż dowolny SDK OpenAI lub Anthropic na Routerly i użyj <tokenLink>tokena routera</tokenLink> jako klucza API. Zamień <code>{{token}}</code> poniżej na swój. Model <code>{{model}}</code> przekazuje wybór Routerly; każdy identyfikator modelu z <modelsLink>Modeli</modelsLink> również działa.",
+        "intro": "Wskaż dowolny SDK OpenAI lub Anthropic na Routerly i użyj <tokenLink>tokena routera</tokenLink> jako klucza API. Zamień <code>{{token}}</code> poniżej na swój. Model <code>{{model}}</code> przekazuje wybór Routerly; każdy identyfikator modelu z <modelsLink>modeli</modelsLink> również działa.",
         "openaiSdk": "SDK OpenAI",
         "openaiBaseUrlHint": "Podstawowy adres URL <code>{{baseUrl}}</code>, ten sam, który akceptuje dowolne pole \"kompatybilne z OpenAI\".",
         "anthropicSdk": "SDK Anthropic",
@@ -1907,7 +1877,7 @@
         "passthrough": {
           "heading": "Jak się połączyć",
           "intro": "Passthrough przekazuje każde żądanie bez zmian — użyj <strong>własnego</strong> klucza upstream providera jako klucza API, nigdy tokena Routerly. Routerly nie przechowuje ani nie wydaje poświadczenia dla tego routera; wszystko, co wyśle klient, idzie bezpośrednio do providera.",
-          "noLimits": "Budżety i limity nie dotyczą tego routera: koszt ruchu Passthrough jest nieznany, więc nigdy nie jest sprawdzany ani liczony w stronę limitu wydatków.",
+          "noLimits": "Budżety i limity nie dotyczą tego routera: koszt ruchu passthrough jest nieznany, więc nigdy nie jest sprawdzany ani liczony w stronę limitu wydatków.",
           "openaiTitle": "OpenAI SDK",
           "openaiBase": "Podstawowy adres URL <code>{{url}}</code> — bez sufiksu <code>/v1</code>, SDK nadal dodaje własną ścieżkę dokładnie tak, jak wobec rzeczywistego API OpenAI.",
           "anthropicTitle": "Anthropic SDK",
@@ -1937,9 +1907,9 @@
         "notificationChannelsHint": "Wysyłaj zdarzenia tego routera również do tych kanałów, oprócz kanałów globalnych.",
         "saveChanges": "Zapisz zmiany",
         "createRouter": "Utwórz router",
-        "createOrchestrator": "Utwórz Orchestrator",
-        "createPassthrough": "Utwórz Passthrough",
-        "quotaPriorityHint": "Router priorytetowy nadal używa modelu z kwotą nawet poniżej rezerwy polityki Rezerwa kwotowa; poniżej rezerwy pozostałe routery najpierw próbują modeli pay-per-use. Ma to znaczenie tylko wtedy, gdy router korzysta z tej polityki.",
+        "createOrchestrator": "Utwórz orchestrator",
+        "createPassthrough": "Utwórz passthrough",
+        "quotaPriorityHint": "Router priorytetowy nadal używa modelu z kwotą nawet poniżej rezerwy polityki „$t(common.routingPolicies.labels.quota-reserve)”; poniżej rezerwy pozostałe routery najpierw próbują modeli pay-per-use. Ma to znaczenie tylko wtedy, gdy router korzysta z tej polityki.",
         "quotaPriority": "Priorytet kwotowy",
         "quotaPriorityToggle": "Priorytet router dla kwot"
       }
@@ -1949,7 +1919,7 @@
       "candidateRouters": "Routery kandydatów",
       "candidateRoutersHint": "Routery, do których ten orkiestrator przekazuje żądania. Waga wpływa na to, jak często każdy kandydat jest wybierany; tutaj pokazywane są tylko nazwa, identyfikator, waga i opcjonalne limity dla kandydata.",
       "routingPolicies": "Zasady routingu",
-      "routingPoliciesHint": "Orkiestra ocenia każdy router kandydata jako całość, więc tutaj mają zastosowanie tylko zasady zdrowia, limitu stawki i uczciwości. Inne typy zasad wybierają spośród własnych modeli routera, których orkiestra nie posiada.",
+      "routingPoliciesHint": "Orkiestrator ocenia każdy kandydujący router jako całość, dlatego obowiązują tu tylko te polityki: „$t(common.routingPolicies.labels.health)”, „$t(common.routingPolicies.labels.rate-limit)”, „$t(common.routingPolicies.labels.fairness)”, „$t(common.routingPolicies.labels.performance)” i „$t(common.routingPolicies.labels.budget-remaining)”. Pozostałe typy polityk wybierają spośród własnych modeli routera, których orkiestrator nie ma.",
       "router": "Router",
       "selectRouter": "Wybierz router",
       "weight": "Waga",
@@ -2025,7 +1995,7 @@
       },
       "embeddingModels": {
         "heading": "Modele embedding dla klientów",
-        "hint": "Modele embedding, które Twoi klienci wywołują przez ten router na /v1/embeddings (np. do budowy bazy wektorowej). Nigdy nie są używane do odpowiadania na żądania czatu. Zasady wewnętrzne wybierają własny model embedding w ustawieniach zasad.",
+        "hint": "Modele embedding, które twoi klienci wywołują przez ten router na /v1/embeddings (np. do budowy bazy wektorowej). Nigdy nie są używane do odpowiadania na żądania czatu. Zasady wewnętrzne wybierają własny model embedding w ustawieniach zasad.",
         "badge": "Embedding",
         "empty": "Brak modeli embedding dla klientów.",
         "add": "Dodaj model embedding",
@@ -2047,7 +2017,7 @@
         "disabledSuffix": "(wyłączony)",
         "thresholdSuffix": ", próg {{threshold}}",
         "none": "Brak profilu",
-        "noneHint": "Ten router nie ma uruchomień optymalizatora. Kroki zapisane pod Custom są zachowane, ale nieużywane."
+        "noneHint": "Ten router nie ma uruchomień optymalizatora. Kroki zapisane pod custom są zachowane, ale nieużywane."
       },
       "customHint": "Przeciągnij, aby zmienić kolejność, przełącz, aby włączyć. Niektóre optymalizatory używają progu do kontrolowania, jak agresywnie przycinają.",
       "saveButton": "Zapisz optymalizatory",
@@ -2092,7 +2062,9 @@
         "saveFailed": "Błąd podczas zapisywania optymalizatorów",
         "previewFailed": "Błąd podczas uruchamiania podglądu",
         "noProfileAvailable": "Brak dostępnego profilu optymalizatora. Utwórz jeden ze strony Profili."
-      }
+      },
+      "enable": "Włącz optymalizatory",
+      "offHint": "Wyłączone: żaden optymalizator nie działa, żądania są wysyłane bez zmian. Zapisany profil i kroki są zachowane; włącz, aby ich znów użyć."
     },
     "token": {
       "newButton": "Nowy token",
@@ -2252,7 +2224,7 @@
         "disabledSuffix": ", wyłączony",
         "piiRedaction": "Redakcja PII ({{target}})",
         "none": "Brak profilu",
-        "noneHint": "Na tym routerze nie obowiązuje żadna polityka guardrail ani polityka PII. Zapisane reguły pod Custom są zachowane, ale nieużywane."
+        "noneHint": "Na tym routerze nie obowiązuje żadna polityka guardrail ani polityka PII. Zapisane reguły pod custom są zachowane, ale nieużywane."
       },
       "effective": {
         "title": "Dotyczy tego routera",
@@ -2266,6 +2238,15 @@
         "assignFailed": "Nie udało się przypisać profilu bezpieczeństwa",
         "saveFailed": "Błąd podczas zapisywania ustawień bezpieczeństwa",
         "noProfileAvailable": "Brak dostępnego profilu bezpieczeństwa. Utwórz jeden ze strony Profili."
+      },
+      "enable": "Włącz bezpieczeństwo",
+      "offHint": "Wyłączone: nie działa żadna kontrola guardrail ani PII, żądania są wysyłane bez zmian. Zapisane reguły, polityki PII i profil zostają zachowane; włącz bezpieczeństwo, aby znów je uruchomić.",
+      "confirmOff": {
+        "message": "Wyłączenie bezpieczeństwa zatrzyma kontrole guardrail i PII na tym routerze. Żądania będą wysyłane bez nich.",
+        "counts": "Reguły: {{rules}} · polityki PII: {{pii}}",
+        "profile": "Profil: {{profile}}",
+        "fallback": "Nie udało się policzyć, co zostanie zatrzymane. Żądania są wysyłane bez kontroli guardrail i PII.",
+        "confirm": "Wyłącz bezpieczeństwo"
       }
     },
     "profileDraft": {
@@ -2283,7 +2264,7 @@
       "title": "Compactor",
       "description": "Dopasowuje żądanie do okna kontekstu modelu wybranego dla każdej próby. Działa po routingu, osobno od optymalizatorów.",
       "noPermission": "Nie masz uprawnień do przeglądania kompaktora.",
-      "offHint": "Żądania są wysyłane tak, jak są. Włącz, aby kompresować żądania, które nie mieszczą się w oknie kontekstu wybranego modelu.",
+      "offHint": "Żądania są wysyłane tak, jak są. Włącz, aby kompresować żądania, które nie mieszczą się w oknie kontekstu wybranego modelu. Zapisana konfiguracja zostaje zachowana.",
       "enable": "Włącz kompaktor",
       "contextCheck": {
         "label": "Sprawdzenie kontekstu",
@@ -2321,7 +2302,7 @@
         "loadFailed": "Nie udało się załadować modeli",
         "saveFailed": "Błąd zapisu kompaktora",
         "targetRange": "Cel musi być liczbą całkowitą od 10 do 100.",
-        "summaryModelRequired": "Wybierz model podsumowujący: włączona jest polityka podsumowania LLM."
+        "summaryModelRequired": "Wybierz model podsumowania: polityka „$t(routers.compactor.policy.llm-summary.label)” jest włączona."
       },
       "modeHints": {
         "never": "Zasady nigdy się nie uruchamiają.",
@@ -2363,7 +2344,7 @@
       "model": "Model przepisywania",
       "noModel": "Wybierz model",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Prywatność: tekst odpowiedzi (już oczyszczony przez zasady PII) trafia do modelu przepisywania. W przypadku modelu zdalnego opuszcza Twoją infrastrukturę. Sprawdź warunki korzystania dostawcy i swoje obowiązki w zakresie przejrzystości (EU AI Act) przed publikacją przepisanego tekstu.",
+      "privacy": "Prywatność: tekst odpowiedzi (już oczyszczony przez zasady PII) trafia do modelu przepisywania. W przypadku modelu zdalnego opuszcza twoją infrastrukturę. Sprawdź warunki korzystania dostawcy i swoje obowiązki w zakresie przejrzystości (EU AI act) przed publikacją przepisanego tekstu.",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",
@@ -2560,8 +2541,21 @@
           "origin_measured": "Zmierzono przez Routerly"
         },
         "freeWindow": "Okno darmowego limitu",
-        "freeWindowHint": "Okno tego połączenia z darmowym limitem, odczytywane przez politykę quota-first. Puste = brak darmowego limitu.",
+        "freeWindowHint": "Okno tego połączenia z darmowym limitem, odczytywane przez politykę „$t(common.routingPolicies.labels.quota-first)”. Puste = brak darmowego limitu.",
         "freeWindowNone": "Brak"
+      },
+      "copilot": {
+        "termsNote": "Nieoficjalna integracja: API usługi Copilot nie jest publicznie udokumentowane. Sprawdź, czy twój plan i zasady organizacji pozwalają na użycie przez bramę. Licencja Copilot jest dla jednej osoby.",
+        "authorize": "Autoryzuj przez GitHub",
+        "reauthorize": "Autoryzuj ponownie przez GitHub",
+        "openStep": "Otwórz",
+        "waiting": "Oczekiwanie na autoryzację w GitHub…",
+        "authorized": "Autoryzowano. Zapisz połączenie, aby zachować token.",
+        "expired": "Kod wygasł. Rozpocznij autoryzację ponownie.",
+        "denied": "Autoryzacja odrzucona w GitHub.",
+        "authorizeFirst": "Przed zapisaniem autoryzuj przez GitHub.",
+        "noAccess": "To konto nie ma dostępu do GitHub Copilot.",
+        "unreachable": "Nie można połączyć się z GitHub. Spróbuj ponownie."
       }
     },
     "tree": {
@@ -2620,7 +2614,10 @@
         "resetFilters": "Resetuj filtry"
       },
       "empty": {
-        "noMatches": "Żaden model nie pasuje do Twoich filtrów."
+        "noMatches": "Żaden model nie pasuje do twoich filtrów.",
+        "noneTitle": "Brak modeli do zaproponowania",
+        "noneDesc": "Katalog nie ma tu modelu do zaproponowania. Dodaj model ręcznie.",
+        "noneProviderDesc": "Katalog nie zawiera modeli dla tego dostawcy: dodaj model ręcznie, podając identyfikator dostawcy"
       },
       "columns": {
         "model": "Model",
@@ -2643,7 +2640,7 @@
       "import": {
         "importTitle": "Importuj do {{label}}",
         "importSubtitle": "Wybierz modele {{provider}} do dodania do tego połączenia. Po imporcie pozostaniesz tutaj.",
-        "backToConnections": "Powrót do Połączeń",
+        "backToConnections": "Powrót do połączeń",
         "selected": "{{count}} selected",
         "importSelected": "Importuj wybrane",
         "clearSelection": "Clear",
@@ -2727,7 +2724,7 @@
         "custom": "Niestandardowy",
         "connection": "Połączenie",
         "selectPlaceholder": "- wybierz połączenie -",
-        "noneAvailable": "Brak wstępnie skonfigurowanych połączeń dla tego dostawcy. Przełącz na Niestandardowy lub utwórz jedno na stronie Połączenia.",
+        "noneAvailable": "Brak wstępnie skonfigurowanych połączeń dla tego dostawcy. Przełącz na niestandardowy lub utwórz jedno na stronie Połączenia.",
         "editHint": "Edytowanie tego połączenia później aktualizuje każdy model powiązany z nim."
       },
       "capabilities": {
@@ -2804,7 +2801,7 @@
         "untrackedLimits": "Wywołania tego modelu nie mają ceny i nie liczą się do limitów kosztów. Limity tokenów i żądań nadal obowiązują."
       },
       "tiers": {
-        "title": "Zaawansowane - Poziomy cen",
+        "title": "Zaawansowane - poziomy cen",
         "description": "Przesłoń ceny, gdy metryka przekracza próg. Na przykład: \"Powyżej 200 000 tokenów kontekstu, ceny się zmieniają.\"",
         "removeTier": "Usuń poziom",
         "above": "Powyżej",
@@ -2842,7 +2839,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max subskrypcja)",
-        "openaiOauth": "OpenAI (ChatGPT Plus/Pro subskrypcja)"
+        "openaiOauth": "OpenAI (ChatGPT Plus/Pro subskrypcja)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "Zapisz zmiany",
       "createClone": "Utwórz klon",
@@ -3022,7 +3020,7 @@
         "ok": "Działa ({{ms}} ms)",
         "code": {
           "model_not_offered": "Nie oferowany przez dostawcę",
-          "not_chat_model": "Nie jest modelem Chat: działa tylko przez inne API",
+          "not_chat_model": "Nie jest modelem chat: działa tylko przez inne API",
           "requires_audio": "Wymaga wejścia lub wyjścia audio",
           "unsupported_parameter": "Parametr żądania nieobsługiwany przez model",
           "auth_failed": "Dostawca odrzucił klucz",
@@ -3030,15 +3028,16 @@
           "unreachable": "Dostawca niedostępny",
           "not_testable": "Nie do przetestowania ({{kind}})",
           "upstream_error": "Dostawca zwrócił błąd"
-        }
+        },
+        "oauthRejected": "Token OAuth połączenia {{connection}} jest nieprawidłowy lub wygasł"
       },
       "bulk": {
         "test": "Test",
         "testDone": "Test zakończony: {{ok}} działa, {{failed}} nie powiodło się, {{skipped}} nie do przetestowania.",
         "verify": "Sprawdź zgodność",
-        "verifyConfirm": "Sprawdzenie zgodności wysyła kilka żądań do każdego z {{count}} modeli Chat i zużywa tokeny. Kontynuować?",
+        "verifyConfirm": "Sprawdzenie zgodności wysyła kilka żądań do każdego z {{count}} modeli chat i zużywa tokeny. Kontynuować?",
         "verifyDone": "Sprawdzenie zgodności zakończone: {{ok}} pomyślnie, {{failed}} nie powiodło się.",
-        "verifyNone": "Sprawdzenie zgodności działa tylko na modelach Chat: żaden nie jest wybrany.",
+        "verifyNone": "Sprawdzenie zgodności działa tylko na modelach chat: żaden nie jest wybrany.",
         "removeConfirm": "Usunąć {{count}} zaznaczonych modeli? Routery, które z nich korzystają, je stracą.",
         "testMarked": "Wyłączone przez test: {{count}}.",
         "testEndpoint": "Wszystkie modele połączenia {{connection}} odpowiadają 404: sprawdź endpoint połączenia."
@@ -3128,7 +3127,7 @@
         "optional": "(opcjonalne)",
         "descriptionPlaceholder": "Co ten test próbuje rozstrzygnąć",
         "minSamples": "Minimalne wywołania na wariant",
-        "minSamplesHint": "Poniżej tego, karta Metryki oznacza porównanie jako jeszcze nie ostateczne.",
+        "minSamplesHint": "Poniżej tego, karta metryki oznacza porównanie jako jeszcze nie ostateczne.",
         "rotation": "Obrót",
         "stickyOn": "Przyklejony na"
       },
@@ -3153,7 +3152,7 @@
       },
       "judge": {
         "title": "Sędzia",
-        "desc": "Opcjonalne: model czyta każdą próbkowaną odpowiedź i ocenia ją 0-10 względem Twoich kryteriów. Każde oceniane wywołanie to dodatkowe wywołanie modelu, rozliczane jak każde inne.",
+        "desc": "Opcjonalne: model czyta każdą próbkowaną odpowiedź i ocenia ją 0-10 względem twoich kryteriów. Każde oceniane wywołanie to dodatkowe wywołanie modelu, rozliczane jak każde inne.",
         "enable": "Oceń odpowiedzi z modelm sędziego",
         "model": "Model sędziego",
         "modelPlaceholder": "Wybierz model",
@@ -3277,11 +3276,42 @@
       "failed": "Logowanie jednokrotne nie powiodło się",
       "errors": {
         "sso_unreachable": "Dostawca tożsamości nie odpowiada. Spróbuj ponownie za kilka minut lub skontaktuj się z administratorem.",
-        "sso_no_group": "Grupy Twojego dostawcy tożsamości nie są przypisane do żadnej roli. Poproś administratora o nadanie dostępu.",
+        "sso_no_group": "Grupy twojego dostawcy tożsamości nie są przypisane do żadnej roli. Poproś administratora o nadanie dostępu.",
         "sso_disabled": "Logowanie jednokrotne nie jest włączone.",
         "sso_reauth_required": "Twoja sesja logowania jednokrotnego zakończyła się. Zaloguj się ponownie u swojego dostawcy tożsamości.",
-        "account_suspended": "To konto jest zawieszone: grupy jego dostawcy tożsamości nie pasują już do żadnej roli. Skontaktuj się z administratorem."
-      }
+        "account_suspended": "To konto jest zawieszone: grupy jego dostawcy tożsamości nie pasują już do żadnej roli. Skontaktuj się z administratorem.",
+        "sso_failed": "Logowanie SSO nie powiodło się.",
+        "sso_domain_not_allowed": "To konto nie jest dozwolone: mogą się logować tylko konta Google Workspace z dozwolonych domen.",
+        "sso_groups_overage": "Należysz do zbyt wielu grup, by dostawca mógł je wypisać. Poproś administratora o zmniejszenie ich liczby.",
+        "local_login_disabled": "Logowanie hasłem jest wyłączone: zaloguj się przez SSO.",
+        "sso_device_expired": "Ten kod jest nieznany, wygasł lub został już użyty. Zacznij od nowa w wierszu poleceń.",
+        "sso_device_login_off": "Logowanie z wiersza poleceń bez przeglądarki jest wyłączone dla tego systemu logowania.",
+        "sso_device_provider_mismatch": "Wiersz poleceń zażądał innego systemu logowania.",
+        "rate_limited": "Zbyt wiele prób. Odczekaj minutę i spróbuj ponownie.",
+        "sso_device_unconfirmed": "Przed zalogowaniem wpisz kod na tej stronie, w tej przeglądarce.",
+        "sso_invalid_credentials": "Błędna nazwa użytkownika lub hasło."
+      },
+      "signInWith": "Zaloguj się przez {{name}}",
+      "onlySso": "Logowanie hasłem jest wyłączone: zaloguj się przez SSO.",
+      "device": {
+        "title": "Autoryzuj wiersz poleceń",
+        "intro": "Wpisz kod pokazany w terminalu.",
+        "codeLabel": "Kod z terminala",
+        "continue": "Dalej",
+        "checking": "Sprawdzanie…",
+        "otherCode": "Użyj innego kodu",
+        "warning": "Kontynuuj tylko, jeśli to logowanie rozpoczęto z twojego terminala i dane się zgadzają.",
+        "system": "System logowania",
+        "requested": "Zażądano",
+        "ip": "Adres IP",
+        "host": "Komputer (podany przez klienta)",
+        "version": "Wersja wiersza poleceń (podana przez klienta)",
+        "approvedTitle": "Wiersz poleceń autoryzowany",
+        "approvedText": "Wróć do terminala.",
+        "back": "Wróć do pulpitu"
+      },
+      "username": "Nazwa użytkownika",
+      "otherOptions": "Inne opcje logowania"
     }
   },
   "setup": {
@@ -3410,7 +3440,7 @@
         "totalCalls": "Wielkich połączeń",
         "completionCalls": "Wywołania uzupełnienia",
         "routerCalls": "Wywołania routera",
-        "routerCallsHint": "Wywołania decyzji polityki routingu (llm, semantic-intent), a nie przekierowane żądania",
+        "routerCallsHint": "Routing-policy decision calls („$t(common.routingPolicies.labels.llm)”, „$t(common.routingPolicies.labels.semantic-intent)”), not routed requests",
         "guardrailCalls": "Wywołania zabezpieczenia",
         "blockedCalls": "Zablokowane wywołania",
         "errors": "Błędy"
@@ -3442,7 +3472,8 @@
         "next": "Następna",
         "pageOf": "Strona {{page}} z {{totalPages}}",
         "totalRecords": "({{count}} rekordy razem)"
-      }
+      },
+      "mcpNote": "Wywołania MCP nie mają tokenów ani kosztu: sumy i wykresy obejmują tylko wywołania modeli."
     },
     "record": {
       "back": "Powrót",
@@ -3489,7 +3520,7 @@
       "eventCount": "{{count}} zdarzenie",
       "eventCount_other": "{{count}} zdarzeń",
       "noTrace": "Brak śledz dostępny. Dane śledzenia są przechwytywane tylko dla nowych połączeń.",
-      "routedByException": "Wyjątek Passthrough",
+      "routedByException": "Wyjątek passthrough",
       "compactor": {
         "outcome": "Outcome",
         "model": "Model",
@@ -3520,9 +3551,9 @@
       "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "Powodzenie",
+      "error": "Błąd",
+      "blocked": "Zablokowane",
       "timeout": "Timeout",
       "budget_exceeded": "Przekroczony budżet"
     },
@@ -3682,7 +3713,7 @@
       "expectedBehaviour": "Oczekiwane zachowanie",
       "expectedBehaviourHint": "Co się spodziewałeś zobaczyć",
       "version": "Wersja Routerly",
-      "versionHint": "Uruchom `routerly --version` lub sprawdź Ustawienia → O programie"
+      "versionHint": "Uruchom `routerly --version` lub sprawdź ustawienia → O programie"
     },
     "email": {
       "title": "Skontaktuj się z wsparciem",
@@ -3758,7 +3789,10 @@
     "actions": {
       "edit": "Edytuj",
       "delete": "Usuń"
-    }
+    },
+    "ssoProviderDeleted": "System logowania usunięty",
+    "ssoProviderOff": "(wył.)",
+    "noEmail": "brak adresu e-mail od systemu logowania"
   },
   "userEdit": {
     "title": "Edytuj użytkownika",
@@ -3774,7 +3808,7 @@
       "loadFailed": "Nie udało się załadować użytkownika",
       "saveFailed": "Nie udało się zapisać"
     },
-    "ssoManaged": "To konto jest zarządzane przez logowanie jednokrotne. E-mail, rola i routery wynikają z grup dostawcy tożsamości przy każdym logowaniu; mapowanie grup zmienisz w Ustawienia › Bezpieczeństwo.",
+    "ssoManaged": "To konto jest zarządzane przez {{name}}. Email, rola i routery są ustalane na podstawie grup dostawcy przy każdym logowaniu; zmień mapowanie grup w $t(app.nav.settings) › $t(settings.tabs.access).",
     "suspended": "To konto jest zawieszone: ostatnie logowanie jednokrotne zostało odrzucone, ponieważ jego grupy nie pasują do żadnej roli. Wyświetlana rola i routery są ostatnio znanymi. Konto znów zadziała po kolejnym udanym logowaniu jednokrotnym."
   },
   "roles": {
@@ -3841,14 +3875,14 @@
       "subtitle": "Konfiguracje routingu, optymalizatora i bezpieczeństwa do ponownego użytku",
       "noPermission": "Nie masz uprawnień do wyświetlania profile.",
       "newProfile": {
-        "routing": "Utwórz nowy profil Routing",
-        "optimizer": "Utwórz nowy profil Optymalizator",
-        "security": "Utwórz nowy profil Bezpieczeństwo"
+        "routing": "Utwórz nowy profil routing",
+        "optimizer": "Utwórz nowy profil optymalizator",
+        "security": "Utwórz nowy profil bezpieczeństwo"
       },
       "empty": {
-        "routing": "Brak jeszcze profilów Routing.",
-        "optimizer": "Brak jeszcze profilów Optymalizator.",
-        "security": "Brak jeszcze profilów Bezpieczeństwo."
+        "routing": "Brak jeszcze profilów routing.",
+        "optimizer": "Brak jeszcze profilów optymalizator.",
+        "security": "Brak jeszcze profilów bezpieczeństwo."
       },
       "builtin": "Wbudowany",
       "custom": "Niestandardowy",
@@ -3897,13 +3931,13 @@
     "form": {
       "backToProfiles": "Powrót do profile",
       "newProfileTitle": {
-        "routing": "Utwórz nowy profil Routing",
-        "optimizer": "Utwórz nowy profil Optymalizator",
-        "security": "Utwórz nowy profil Bezpieczeństwo"
+        "routing": "Utwórz nowy profil routing",
+        "optimizer": "Utwórz nowy profil optymalizator",
+        "security": "Utwórz nowy profil bezpieczeństwo"
       },
       "editProfileTitle": "Edytuj {{label}}",
       "builtinHint": "Wbudowane profile nie mogą być edytowane. Klonuj jeden, aby go dostosować.",
-      "assignHint": "Ten profil można przypisać dowolnej liczbie Routerów.",
+      "assignHint": "Ten profil można przypisać dowolnej liczbie routerów.",
       "noPermission": "Nie masz uprawnień do wyświetlania profile.",
       "label": "Etykieta",
       "optimizers": "Optymalizatory",
@@ -3945,7 +3979,7 @@
           },
           "retry-after-cooldown": {
             "label": "Ponów po okresie odczekiwania",
-            "description": "Odczekaj 2 sekundy i spróbuj ponownie ten sam model, maksymalnie dwa razy na żądanie, następnie przejdź do kolejnego modelu. Modele objęte politką zdrowia w okresie odczekiwania nie są powtarzane."
+            "description": "Odczekaj 2 sekundy i spróbuj ponownie ten sam model, maksymalnie dwa razy na żądanie, następnie przejdź do kolejnego modelu. Modele objęte polityką „$t(common.routingPolicies.labels.health)” w okresie odczekiwania nie są powtarzane."
           },
           "abort": {
             "label": "Abort",
@@ -3992,14 +4026,19 @@
     "mcp": {
       "title": "Serwer MCP",
       "description": "Niezależnie od powyższych kroków: ten pozwala {{client}} wywoływać narzędzia Routerly. Potrzebuje osobistego tokena MCP, minted z",
-      "orFromYour": "lub z Twojego",
+      "orFromYour": "lub z twojego",
       "profileLink": "profilu"
     },
     "checkItWorked": {
       "title": "Sprawdź, czy to zadziałało",
       "restart": "Uruchom ponownie {{client}}, wyślij mu prompt, a następnie poszukaj wezwania w",
       "usageLink": "Użyciu",
-      "cliReports": "Z tej samej maszyny, CLI raportuje, co znajduje:"
+      "cliReports": "Z tej samej maszyny, CLI raportuje, co znajduje:",
+      "restartAgent": "Uruchom ponownie agenta, wyślij mu wiadomość z aplikacji Microsoft 365 Copilot, a następnie poszukaj wywołania w"
+    },
+    "chatgptDesktop": {
+      "scope": "Przez Routerly przechodzi tylko tryb Codex aplikacji. Zwykły czat nie jest obsługiwany: jego prompty nie trafiają do Routerly.",
+      "restart": "Uruchom ponownie {{client}}, rozpocznij sesję w trybie Codex (nie czat), wyślij prompt, a potem znajdź wywołanie w sekcji"
     }
   },
   "connect": {
@@ -4014,7 +4053,7 @@
     },
     "oneCommand": {
       "title": "Jedno polecenie",
-      "hint": "Interfejs CLI pisze plik konfiguracji dla Ciebie, z kopią zapasową, którą możesz cofnąć."
+      "hint": "Interfejs CLI pisze plik konfiguracji dla ciebie, z kopią zapasową, którą możesz cofnąć."
     },
     "byHand": {
       "title": "Ręcznie",
@@ -4037,9 +4076,9 @@
     },
     "examples": {
       "title": "Przykłady kodu",
-      "description": "Kod gotowy do wklejenia dla wybranego języka. Endpoint i model są wypełnione; zamień token na ten z Routera.",
+      "description": "Kod gotowy do wklejenia dla wybranego języka. Endpoint i model są wypełnione; zamień token na ten z routera.",
       "router": "Router",
-      "noRouter": "Nie wybrano Routera",
+      "noRouter": "Nie wybrano routera",
       "language": "Język",
       "variant": "Typ wywołania",
       "variants": {
@@ -4048,7 +4087,7 @@
         "tools": "Narzędzia"
       },
       "tokenLink": "Utwórz lub zobacz tokeny dla {{name}}",
-      "routersLink": "Wybierz Router, aby utworzyć jego token"
+      "routersLink": "Wybierz router, aby utworzyć jego token"
     }
   },
   "callConfig": {
@@ -4059,10 +4098,10 @@
     "fromProfile": "Z profilu",
     "mediumFromTokens": "Średni od (tokeny wejściowe)",
     "highFromTokens": "Wysoki od (tokeny wejściowe)",
-    "thresholdsHint": "Poniżej Średni: niski. Od Wysoki: wysoki. Przy tokenach wyjściowych wygrywa wyższy poziom. Puste = wartości domyślne (2000 i 16000).",
+    "thresholdsHint": "Poniżej średni: niski. Od wysoki: wysoki. Przy tokenach wyjściowych wygrywa wyższy poziom. Puste = wartości domyślne (2000 i 16000).",
     "hardCapWarning": "Twardy limit: dłuższe odpowiedzi są ucinane.",
     "invalidMax": "Maksymalna liczba tokenów wyjściowych musi być liczbą całkowitą między {{min}} a {{max}}.",
-    "invalidThresholds": "Próg Średni musi być niższy niż próg Wysoki.",
+    "invalidThresholds": "Próg średni musi być niższy niż próg wysoki.",
     "tier": {
       "low": "Niski",
       "medium": "Średni",
@@ -4111,7 +4150,7 @@
       },
       "valuesCombined": "Połączone z polityk",
       "warning": {
-        "low_tier_high_effort": "Poziom Niski z Wysiłek ustawionym na Wysoki: zastosowano, nie zablokowano. Sprawdź propozycje w trybie zaawansowanym lub kolumny poziomów."
+        "low_tier_high_effort": "Poziom niski z wysiłek ustawionym na wysoki: zastosowano, nie zablokowano. Sprawdź propozycje w trybie zaawansowanym lub kolumny poziomów."
       },
       "attemptStatus": {
         "ok": "odpowiedziano",
@@ -4127,7 +4166,7 @@
     "editProfile": "Edytuj profil",
     "error": {
       "invalid_max_output_tokens": "Maksymalna liczba tokenów wyjściowych musi być liczbą całkowitą między {{min}} a {{max}}.",
-      "invalid_thresholds": "Próg Średni musi być niższy niż próg Wysoki.",
+      "invalid_thresholds": "Próg średni musi być niższy niż próg wysoki.",
       "duplicate_policy": "Każda polityka może występować tylko raz.",
       "policy_model_required": "Wybierz model dla każdej włączonej polityki opartej na modelu.",
       "invalid_policy_timeout": "Czas oczekiwania musi być między 500 a 60000 ms.",
@@ -4155,7 +4194,7 @@
       "no_policy_enabled": "Żadna zasada nie jest włączona: żądanie nie jest modyfikowane."
     },
     "evidence": "Aby zobaczyć, że to działa, otwórz wywołania w Użycie: szczegóły wywołania pokazują poziom, źródło (Router lub profil) oraz zastosowane lub pominięte ustawienia, a wpis śledzenia \"router:call-config\" pokazuje, jak zdecydowano o poziomie.",
-    "evidenceLink": "Otwórz wywołania tego Routera na stronie Użycie",
+    "evidenceLink": "Otwórz wywołania tego routera na stronie Użycie",
     "policies": {
       "title": "Polityki decydujące o złożoności",
       "intro": "Pierwsza ma największą wagę. Włączone zasady działają równolegle.",
@@ -4173,7 +4212,7 @@
       "mode": "Tryb zaawansowany: model proponuje wartości",
       "modeHint": {
         "tier": "Wyłączone: model jedynie wybiera poziom, a stosowane ustawienia to te włączone poniżej.",
-        "values": "Włączony: model dodatkowo proponuje Wysiłek, Maksymalna liczba tokenów wyjściowych i Szczegółowość, w granicach wartości, które wypełniłeś w kolumnach poziomów. Propozycje są łączone z propozycjami innych polityk według pozycji, tak jak poziom."
+        "values": "Włączony: model dodatkowo proponuje wysiłek, maksymalna liczba tokenów wyjściowych i szczegółowość, w granicach wartości, które wypełniłeś w kolumnach poziomów. Propozycje są łączone z propozycjami innych polityk według pozycji, tak jak poziom."
       },
       "modeRange": "Maksymalna liczba tokenów wyjściowych między {{min}} a {{max}}.",
       "models": "Modele (główny i zapasowe)",
@@ -4188,7 +4227,7 @@
     "valuesCombined": "wartości połączone z polityk",
     "apply": {
       "title": "Co zastosować",
-      "intro": "Wybierz, co Router ustawia przy każdym wywołaniu; reszta pozostaje bez zmian.",
+      "intro": "Wybierz, co router ustawia przy każdym wywołaniu; reszta pozostaje bez zmian.",
       "setting": "Zastosuj {{setting}}",
       "override": "Zastąp wartość przesłaną przez klienta",
       "hint": {
@@ -4207,7 +4246,8 @@
       "thresholds": "Progi tokenów",
       "output": "Limit tokenów wyjściowych",
       "client": "Wartości już wysłane przez klienta"
-    }
+    },
+    "hint": "Pozwól routerowi ustawić effort, maksymalną liczbę tokenów wyjściowych i szczegółowość dla każdego żądania na podstawie szacowanej złożoności. Domyślnie wyłączone: kiedy wyłączone, wywołanie upstream nie jest zmieniane."
   },
   "privacy": {
     "title": "Prywatność",
@@ -4252,7 +4292,7 @@
       "inherited": "Dziedziczone z połączenia: {{value}}",
       "inheritedNone": "Nie zadeklarowano w połączeniu (nieznane)",
       "ownHint": "Deklaracja wartości tutaj nadpisuje połączenie dla tego modelu.",
-      "usedBy": "Te oświadczenia są sprawdzane względem wymagań prywatności każdego routera używającego tego modelu (router, karta Routing). Bez zadeklarowanego oświadczenia model jest wykluczany, gdy router tego wymaga.",
+      "usedBy": "Te oświadczenia są sprawdzane względem wymagań prywatności każdego routera używającego tego modelu (router, karta routing). Bez zadeklarowanego oświadczenia model jest wykluczany, gdy router tego wymaga.",
       "inheritedOverride": "Zastępuje połączenie ({{value}})"
     },
     "errors": {
@@ -4305,17 +4345,17 @@
         "candidate": "Kandydat",
         "routing-llm": "LLM routingu",
         "guardrail": "Bariera ochronna",
-        "semantic-intent": "Intencja semantyczna",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Konfiguracja wywołań",
-        "decision-policy": "Polityka decyzyjna",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Ranking modelem decyzyjnym"
       },
-      "passthrough": "Przekazywanie Passthrough nigdy nie jest dopuszczalne, gdy aktywne są wymagania prywatności: używa własnych poświadczeń klienta, więc Routerly nie może znać jego planu, regionu ani retencji. Dopuszczalne są tylko modele tego routera.",
+      "passthrough": "Przekazywanie passthrough nigdy nie jest dopuszczalne, gdy aktywne są wymagania prywatności: używa własnych poświadczeń klienta, więc Routerly nie może znać jego planu, regionu ani retencji. Dopuszczalne są tylko modele tego routera.",
       "intro": "Każdy cel jest sprawdzany względem wymagań powyżej na podstawie zadeklarowanych uprawnień prywatności dotyczących jego połączenia lub modelu. Nieznane uprawnienia nigdy nie spełniają wymagań.",
       "blockingTitle": "Żaden cel nie jest kwalifikowany.",
       "blocking": "Zapisane w ten sposób, router odrzuca każde żądanie z błędem (503). Zadeklaruj brakujące uprawnienia na poniższych celach lub złagodź wymagania.",
       "summary": "{{eligible}} z {{total}} celów otrzymuje żądania.",
-      "otherExcluded": "{{count}} wykluczony(a) cel(e) z inną rolą (routing, guardrail, semantic intent) traci(tą) tylko tę funkcję.",
+      "otherExcluded": "{{count}} wykluczony(a) cel(e) z inną rolą („$t(privacy.eligibility.role.routing-llm)”, „$t(privacy.eligibility.role.guardrail)”, „$t(privacy.eligibility.role.semantic-intent)”) traci(tą) tylko tę funkcję.",
       "fix": "Fix",
       "declare": "Zadeklaruj uprawnienia"
     },
@@ -4347,11 +4387,11 @@
     "effects": {
       "title": "Wpływ na routery",
       "hint": "Routery z wymaganiami prywatności i sposób, w jaki oceniają tę deklarację (zapisana wersja).",
-      "none": "Żaden router nie ma jeszcze wymagań prywatności. Ustaw je na karcie Routing routera.",
+      "none": "Żaden router nie ma jeszcze wymagań prywatności. Ustaw je na karcie routing routera.",
       "notUsed": "Nie jest używany przez żaden router z wymaganiami.",
       "eligible": "spełnia wymagania",
       "excluded": "jest wykluczony",
-      "open": "Otwórz kartę Routing",
+      "open": "Open routing tab",
       "loadFailed": "Nie udało się wczytać wpływu na routery."
     }
   },
@@ -4368,7 +4408,7 @@
     "deleteAll": "Usuń cały przechwycony tekst"
   },
   "decision": {
-    "egressNotice": "Ten dostawca odpowiada na pytania dotyczące treści, więc tekst żądań i odpowiedzi, które funkcja do niego wysyła, jest udostępniany tej stronie trzeciej. Używaj go tylko, jeśli Twoja polityka danych na to pozwala."
+    "egressNotice": "Ten dostawca odpowiada na pytania dotyczące treści, więc tekst żądań i odpowiedzi, które funkcja do niego wysyła, jest udostępniany tej stronie trzeciej. Używaj go tylko, jeśli twoja polityka danych na to pozwala."
   },
   "mcpServers": {
     "title": "MCP servers",
@@ -4475,7 +4515,7 @@
       "stdio": "Polecenie lokalne (stdio)",
       "stdioHint": "Program, który Routerly uruchamia na własnej maszynie."
     },
-    "intro": "Serwery MCP, do których Routerly łączy się w imieniu twoich klientów. Włączaj ich narzędzia pojedynczo, jako do odczytu lub zapisu; klienci łączą się z nimi przez bramę.",
+    "intro": "Serwery MCP, których narzędzia Routerly udostępnia twoim klientom",
     "oauth": {
       "intro": "Dla serwerów, które wymagają zalogowania zamiast klucza w nagłówku.",
       "use": "Użyj OAuth",
@@ -4523,10 +4563,9 @@
   },
   "mcpGateway": {
     "title": "Brama MCP",
-    "subtitle": "Punkty końcowe oferowane klientom MCP oraz serwery MCP, do których Routerly się łączy. Role decydują, kto może konfigurować ten obszar; tryb dostępu każdej bramy decyduje, kto może ją wywoływać.",
     "tabs": {
-      "gateways": "Bramy",
-      "servers": "Połączone serwery"
+      "gateways": "Server",
+      "servers": "Usługi MCP"
     },
     "columns": {
       "name": "Brama",
@@ -4541,12 +4580,12 @@
       "open": "Otwarty",
       "desc": "Kto może wywoływać tę bramę. Sekrety to poświadczenia dla klientów MCP, oddzielne od osobistych tokenów użytkowników.",
       "secretsHint": "Klienci muszą przesłać jeden z sekretów bramy. Działa też osobisty token z uprawnieniem mcpgw:use.",
-      "openWarning": "Otwarty dostęp: każdy, kto dotrze do tego punktu końcowego, może wywoływać udostępnione narzędzia bez poświadczeń. Wywołania są rejestrowane jako anonimowe. Serwery w Twojej sieci LAN lub localhost stają się przez to osiągalne.",
+      "openWarning": "Otwarty dostęp: każdy, kto dotrze do tego punktu końcowego, może wywoływać udostępnione narzędzia bez poświadczeń. Wywołania są rejestrowane jako anonimowe. Serwery w twojej sieci LAN lub localhost stają się przez to osiągalne.",
       "confirmOpen": "Ustawić tę bramę jako otwartą? Każdy, kto dotrze do punktu końcowego, będzie mógł wywoływać udostępnione narzędzia bez poświadczeń, a wywołania będą rejestrowane jako anonimowe.",
       "confirmOpenButton": "Ustaw jako otwartą"
     },
     "gateways": {
-      "intro": "Brama to punkt końcowy z nazwą, który oferuje klientom MCP niektóre narzędzia z Twoich podłączonych serwerów.",
+      "intro": "Punkty końcowe udostępniające twoim klientom narzędzia MCP",
       "add": "Dodaj bramę",
       "empty": "Jeszcze brak bram. Dodaj podłączony serwer, a następnie utwórz bramę, aby udostępnić jego narzędzia klientom MCP.",
       "exposesCount": "Narzędzia: {{tools}} · Serwery: {{servers}}",
@@ -4592,7 +4631,7 @@
       "back": "Powrót do bramki",
       "newTitle": "Dodaj sekret",
       "newSubtitle": "Poświadczenie dla klienta MCP bramki \"{{name}}\".",
-      "namePlaceholder": "np. Claude Desktop Anny",
+      "namePlaceholder": "np. Claude Desktop anny",
       "nameHint": "Nazywa klienta w dzienniku połączeń. Nie musi być unikalna.",
       "expiryHint": "Pozostaw puste dla sekretu, który nigdy nie wygasa.",
       "narrow": "Ogranicz ten sekret do wybranych narzędzi",
@@ -4610,7 +4649,7 @@
       "notFound": "Nie znaleziono sekretu."
     },
     "connect": {
-      "desc": "Skieruj klienta MCP na punkt końcowy i wyślij sekret w nagłówku Authorization. Najpierw przetestuj to na przykładowym serwerze (patrz przewodnik).",
+      "desc": "Skieruj klienta MCP na punkt końcowy i wyślij sekret w nagłówku authorization. Najpierw przetestuj to na przykładowym serwerze (patrz przewodnik).",
       "endpoint": "Punkt końcowy",
       "config": "Konfiguracja klienta",
       "configHint": "Dla klientów, które przyjmują zdalny serwer z nagłówkami (Cursor, Claude Desktop przez mcp-remote i inne).",
@@ -4627,23 +4666,23 @@
   "spendGroups": {
     "list": {
       "title": "Grupy wydatków",
-      "subtitle": "Jeden limit dzielony przez kilka Routerów: organizacja > zespół",
+      "subtitle": "Jeden limit dzielony przez kilka routerów: organizacja > zespół",
       "noPermission": "Nie masz uprawnień do przeglądania grup wydatków.",
       "count": "{{count}} grupa wydatków",
       "count_other": "{{count}} grupy wydatków",
       "newGroup": "Nowa grupa wydatków",
-      "empty": "Brak grup wydatków. Utwórz jedną, aby ograniczyć wydatki kilku Routerów jednocześnie.",
+      "empty": "Brak grup wydatków. Utwórz jedną, aby ograniczyć wydatki kilku routerów jednocześnie.",
       "columns": {
         "name": "Grupa",
         "routers": "Routery",
         "limits": "Limity"
       },
-      "noRouters": "Brak Routerów",
+      "noRouters": "Brak routerów",
       "noLimits": "Brak limitów: ta grupa niczego nie blokuje",
       "edit": "Edytuj",
       "delete": "Usuń",
-      "deleteConfirm": "Usunąć grupę wydatków \"{{name}}\"? Jej Routery nie będą już ograniczane tym limitem.",
-      "deleteConfirmChildren": "Usunąć grupę wydatków \"{{name}}\"? Jej Routery nie będą już ograniczane tym limitem, a grupy podrzędne zostaną przeniesione wyżej.",
+      "deleteConfirm": "Usunąć grupę wydatków \"{{name}}\"? Jej routery nie będą już ograniczane tym limitem.",
+      "deleteConfirmChildren": "Usunąć grupę wydatków \"{{name}}\"? Jej routery nie będą już ograniczane tym limitem, a grupy podrzędne zostaną przeniesione wyżej.",
       "intro": {
         "title": "Do czego służą grupy wydatków",
         "body": "Grupa wydatków gromadzi routery zespołu, projektu lub klucza API pod wspólnym limitem. Ich wydatki są sumowane razem i, gdy limit grupy zostanie osiągnięty, każdy router w grupie (i w jej podgrupach) zostanie odrzucony do czasu zresetowania okna.",
@@ -4667,12 +4706,12 @@
       "description": "Opis",
       "parent": "Grupa nadrzędna",
       "parentNone": "Brak (główny poziom)",
-      "parentHint": "Limity grupy nadrzędnej także obowiązują Routery tej grupy.",
+      "parentHint": "Limity grupy nadrzędnej także obowiązują routery tej grupy.",
       "routers": "Routery",
-      "routersPlaceholder": "Wybierz Routery…",
-      "routersHint": "Router może należeć tylko do jednej grupy. Orkiestratory i Routery Passthrough nie mogą dołączyć.",
+      "routersPlaceholder": "Wybierz routery…",
+      "routersHint": "Router może należeć tylko do jednej grupy. Orkiestratory i routery passthrough nie mogą dołączyć.",
       "limits": "Limity",
-      "limitsHint": "Ustal limit całkowity dla wszystkich modeli Routerów tej grupy i jej grup podrzędnych. Po osiągnięciu limitu Routery będą odrzucane do resetowania okna.",
+      "limitsHint": "Ustal limit całkowity dla wszystkich modeli routerów tej grupy i jej grup podrzędnych. Po osiągnięciu limitu routery będą odrzucane do resetowania okna.",
       "save": "Zapisz"
     },
     "errors": {
@@ -4681,14 +4720,224 @@
       "deleteFailed": "Nie udało się usunąć grupy wydatków"
     }
   },
-  "catalog": {
-    "verifiedNotice": "Katalog zawiera tylko zweryfikowane modele: rzeczywiste wywołanie otrzymało odpowiedź, typ modelu został potwierdzony, a ceny sprawdzono w oficjalnym cenniku dostawcy. Ostatnia weryfikacja: {{date}}.",
-    "noVerified": "Katalog nie ma jeszcze zweryfikowanych modeli dla dostawcy {{provider}}, więc żadnych nie proponuje. Dodaj modele z listy udostępnianej przez samego dostawcę.",
-    "noneVerified": "Ten katalog nie zawiera zweryfikowanych modeli: żaden model nie jest proponowany. Nadal można dodawać modele z listy udostępnianej przez samego dostawcę.",
-    "propose": "Zaproponuj model",
-    "syncNotVerified": "{{count}} modeli z katalogu nie jest zweryfikowanych i nie zostało zaproponowanych."
-  },
   "apiErrors": {
-    "model_not_selectable": "Te modele nie mogą otrzymywać ruchu: {{models}}. Włącz je na stronie Modele lub wybierz inne."
+    "model_not_selectable": "Te modele nie mogą otrzymywać ruchu: {{models}}. Włącz je na stronie Modele lub wybierz inne.",
+    "api_key_required": "Ollama Cloud wymaga klucza API. Utwórz go na ollama.com/settings/keys",
+    "authorization_expired": "Autoryzacja GitHub wygasła lub została cofnięta. Autoryzuj ponownie.",
+    "github_unreachable": "Nie można połączyć się z GitHub. Spróbuj ponownie."
+  },
+  "access": {
+    "title": "Dostęp",
+    "intro": "Systemy logowania (SSO) pozwalają logować się przy pomocy twojego dostawcy tożsamości. Konta są tworzone przy pierwszym logowaniu; rola i routery pochodzą z grup przesyłanych przez dostawcę. Możesz mieć jednocześnie aktywnych kilka systemów.",
+    "add": "Dodaj system logowania",
+    "readOnly": "Tylko do odczytu: potrzebujesz uprawnień do zapisu w ustawieniach, aby zmienić to.",
+    "noPermission": "Nie masz uprawnień do przeglądania systemów logowania.",
+    "emptyTitle": "Brak systemów logowania",
+    "empty": "Dodaj jeden, aby umożliwić logowanie przez Keycloak, Microsoft Entra ID, Google, GitHub lub dowolnego dostawcę OpenID Connect.",
+    "columns": {
+      "name": "Nazwa",
+      "type": "Typ",
+      "state": "Stan",
+      "accounts": "Konta",
+      "lastTest": "Ostatni test"
+    },
+    "state": {
+      "enabled": "Aktywny",
+      "disabled": "Wyłączony"
+    },
+    "test": {
+      "never": "Nigdy nie testowano",
+      "ok": "OK",
+      "failed": "Nieudane"
+    },
+    "edit": "Edytuj",
+    "view": "Pokaż",
+    "enable": "Włącz",
+    "disable": "Wyłącz",
+    "delete": "Usuń",
+    "close": "Zamknij",
+    "save": "Zapisz",
+    "saving": "Zapisywanie…",
+    "confirmDelete": "Usunąć system logowania \"{{name}}\"? Jego {{count}} powiązane konto(a) zostaną zawieszone i nie będą mogły się już logować.",
+    "errors": {
+      "loadFailed": "Nie można załadować systemów logowania.",
+      "saveFailed": "Nie można zapisać.",
+      "deleteFailed": "Nie można usunąć systemu logowania.",
+      "testFailed": "Nie można przeprowadzić testu."
+    },
+    "local": {
+      "title": "Logowanie e-mailem i hasłem",
+      "on": "Włączone",
+      "off": "Wyłączone",
+      "toggle": "Tylko SSO",
+      "toggleHint": "Wyłącza logowanie e-mailem i hasłem: logować się będzie można tylko przez wymienione systemy logowania.",
+      "reason": {
+        "providers": "Jeszcze niedostępne: włącz system logowania i najpierw uruchom jego test połączenia.",
+        "accounts": "Jeszcze niedostępne: administrator (z uprawnieniem zapisu w ustawieniach) musi się zalogować przez aktywny, przetestowany system logowania, żeby ktoś mógł ponownie włączyć logowanie hasłem."
+      },
+      "recovery": "Jeśli dostawca tożsamości przestanie działać, włącz ponownie logowanie hasłem na maszynie, gdzie działa serwis:",
+      "confirm": "Konta lokalne nie będą już mogły logować się e-mailem i hasłem, jedynie przez: {{systems}}. Jeśli dostawca tożsamości zawiedzie, możesz ponownie włączyć logowanie hasłem na maszynie serwisu poleceniem \"routerly auth local-login enable --recovery\". Kontynuować?",
+      "confirmLabel": "Wyłącz logowanie hasłem"
+    },
+    "group": {
+      "cloud": "Tożsamość w chmurze",
+      "enterprise": "Firmowe i samodzielnie hostowane",
+      "developer": "Deweloperzy",
+      "standard": "Standardowe protokoły"
+    },
+    "ruleKind": {
+      "group": "Grupa IdP",
+      "domain": "Domena Google Workspace",
+      "org": "Organizacja GitHub lub org/team"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "Logowanie za pomocą kont służbowych z dzierżawy Microsoft Entra ID (Azure AD).",
+        "register": "W Microsoft Entra admin center: App registrations › New registration, platform Web, i wklej ten adres jako redirect URI. Utwórz client secret w Certificates & secrets. W Token configuration dodaj claim groups (security groups): reguły dopasowują identyfikatory obiektów grup. Identyfikator URI przekierowania musi używać https; http działa tylko dla localhost."
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "Logowanie klientów przez user flow w Azure AD B2C.",
+        "register": "W swoim tenant B2C zarejestruj aplikację webową z tym adresem jako redirect URI i utwórz client secret. B2C samo nie wysyła grup: dodaj w user flow atrybut niestandardowy i wpisz jego nazwę roszczenia w Advanced settings; bez tego stosowana będzie tylko domyślna rola. Identyfikator URI przekierowania musi używać https; http działa tylko dla localhost."
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "Logowanie przy użyciu Amazon Cognito user pool.",
+        "register": "W user pool: App integration › App client, z authorization code grant i tym adresem jako callback URL. Grupy przychodzą w cognito:groups claim. Identyfikator URI przekierowania musi używać https; http działa tylko dla localhost."
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "Logowanie kontami Google z twoich domen firmowych. Prywatne konta Google są zawsze odrzucane.",
+        "register": "W Google Cloud Console: APIs & Services › Credentials › OAuth client ID (Web application), wklej ten adres jako authorized redirect URI. Reguły dopasowują domenę Workspace konta. Identyfikator URI przekierowania musi używać https; http działa tylko dla localhost."
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "Logowanie przez realm twojego serwera Keycloak.",
+        "register": "W realm: Clients › Create client (OpenID Connect), Client authentication on for a secret, i dodaj ten adres do Valid redirect URIs. Aby wysyłać grupy dodaj mapper \"Group Membership\" z \"Full group path\" off."
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "Logowanie przez serwer autoryzacji Okta.",
+        "register": "W Okta: Applications › Create App Integration (OIDC, Web application) z tym adresem jako sign-in redirect URI. Dodaj claim groups do authorization server (filtrowanie przez regex), aby grupy trafiły do tokena."
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "Logowanie przez GitHub. Reguły dopasowują organizacje (\"org\") i zespoły (\"org/team\"); konto musi mieć zweryfikowany główny adres e-mail.",
+        "register": "W GitHub: Settings › Developer settings › OAuth Apps › New OAuth App, użyj tego adresu jako authorization callback URL i utwórz client secret. Organizacje, które ograniczają OAuth apps, nie są widoczne przy logowaniu, chyba że zatwierdzą tę aplikację."
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "Dowolny dostawca tożsamości, który publikuje dokument discovery OpenID Connect.",
+        "register": "Zarejestruj u dostawcy klienta confidential lub public z tym adresem jako redirect URI. Grupy muszą być w ID tokenie (claim \"groups\" domyślnie)."
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "Dostawca obsługujący zwykłe OAuth 2.0 (bez ID tokenu): osoba jest identyfikowana przez endpoint userinfo.",
+        "register": "Zarejestruj u dostawcy klienta z tym adresem jako redirect URI, następnie wpisz jego authorization, token i userinfo endpoints oraz nazwy pól w odpowiedzi userinfo."
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "Logowanie nazwą użytkownika i hasłem z katalogu LDAP."
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "Logowanie nazwą konta Windows i hasłem z domeny Active Directory."
+      }
+    },
+    "field": {
+      "issuer": "URL wystawcy",
+      "serverUrl": "URL serwera",
+      "realm": "Realm",
+      "domain": "Domena Okta",
+      "authServer": "Serwer autoryzacji",
+      "allowedDomains": "Dozwolone domeny",
+      "tenantId": "Tenant ID",
+      "tenant": "Nazwa tenant B2C",
+      "policy": "Przepływ użytkownika (policy)",
+      "region": "Region AWS",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
+      "idField": "Pole ID",
+      "emailField": "Pole e-mail",
+      "nameField": "Pole nazwy",
+      "groupsField": "Pole grup",
+      "baseDn": "Bazowy DN",
+      "userFilter": "Filtr użytkowników",
+      "groupBaseDn": "Bazowy DN grup",
+      "groupFilter": "Filtr grup",
+      "security": "Zabezpieczenie połączenia",
+      "caCertificate": "Certyfikat CA"
+    },
+    "fieldHint": {
+      "tenantId": "GUID dzierżawy, nie \"common\" ani nazwa domeny.",
+      "allowedDomains": "Oddzielone przecinkami. Logować się mogą tylko konta Google Workspace z tych domen.",
+      "idField": "Pole w odpowiedzi userinfo, które identyfikuje osobę; nie zmienia się.",
+      "groupsField": "Opcjonalne. Bez niego stosowana jest tylko rola domyślna.",
+      "ldap_serverUrl": "ldaps:// lub ldap://, z portem, jeśli nie jest standardowy.",
+      "ldap_userFilter": "Musi zawierać {username}, zastępowane nazwą wpisaną przy logowaniu.",
+      "ldap_idField": "Atrybut identyfikujący osobę; nigdy się nie zmienia.",
+      "ldap_groupBaseDn": "Opcjonalne. Wypełnij, aby wyszukiwać grupy tutaj zamiast odczytywać atrybut użytkownika. Liczą się tylko bezpośredni członkowie.",
+      "ldap_caCertificate": "Opcjonalne. Certyfikat PEM prywatnego urzędu certyfikacji."
+    },
+    "form": {
+      "back": "Powrót do dostępu",
+      "titleNew": "Dodaj system logowania",
+      "titleEdit": "System logowania {{name}}",
+      "pickType": "Typ dostawcy",
+      "pickTypeFirst": "Najpierw wybierz typ dostawcy.",
+      "label": "Nazwa",
+      "labelHint": "Wyświetlana na przycisku logowania, np. \"Sign in with Company SSO\".",
+      "id": "Identyfikator",
+      "idHint": "Małe litery, cyfry i myślniki. Nie można tego później zmienić.",
+      "lockedHint": "Zablokowany, gdy konta są powiązane. Aby podłączyć innego dostawcę, utwórz nowy system logowania.",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "Przechowywany: zostaw puste, aby zachować",
+      "secretNone": "Brak (public client, PKCE)",
+      "removeSecret": "Usuń przechowywany sekret",
+      "redirectUri": "Redirect URI",
+      "publicUrlWarning": "Ten adres używa localhost, więc dostawca odesłałby użytkowników pod niewłaściwy adres. Najpierw ustaw publiczny URL serwisu (Ustawienia › Ogólne).",
+      "enabled": "Aktywny",
+      "enabledHint": "Dodaje przycisk dla tego systemu na stronie logowania.",
+      "test": "Przetestuj połączenie",
+      "testing": "Testowanie…",
+      "testOk": "Połączenie OK",
+      "testFailed": "Połączenie nieudane",
+      "testHintOidc": "Odczytuje dokument discovery dostawcy. Nie próbuje się zalogować.",
+      "testHintOauth": "Sprawdza jedynie, czy endpointy dostawcy odpowiadają. Nie próbuje się zalogować.",
+      "mappings": "Mapowanie grup",
+      "mappingsHint": {
+        "group": "Członkowie grupy IdP otrzymują rolę i routery. Reguły sprawdzane są w tej kolejności: pierwsze dopasowanie ustala rolę, wszystkie dopasowania razem określają routery.",
+        "domain": "Użytkownicy domeny Google Workspace otrzymują rolę i routery. Reguły sprawdzane są w tej kolejności: pierwsze dopasowanie ustala rolę, wszystkie dopasowania razem określają routery.",
+        "org": "Członkowie organizacji GitHub (\"org\") lub zespołu (\"org/team\") otrzymują rolę i routery. Reguły sprawdzane są w tej kolejności: pierwsze dopasowanie ustala rolę, wszystkie dopasowania razem określają routery."
+      },
+      "noMappings": "Brak reguł.",
+      "addRule": "Dodaj regułę",
+      "removeRule": "Usuń regułę dla {{group}}",
+      "role": "Rola",
+      "allRouters": "Wszystkie routery",
+      "defaultRole": "Rola domyślna",
+      "defaultRoleNone": "Brak: odrzuć osoby bez pasującej reguły",
+      "defaultRoleHint": "Osoba bez pasującej reguły otrzyma tę rolę na każdym routerze; bez niej logowanie zostanie odrzucone.",
+      "groupsClaim": "Claim grup",
+      "groupsClaimHint": "Claim (lub pole userinfo), które zawiera listę grup. Zostaw puste, aby użyć domyślnego dla typu.",
+      "scopes": "Zakresy",
+      "scopesHint": "Oddzielone spacjami. Zostaw puste, aby użyć domyślnego dla typu.",
+      "sessionMaxHours": "Czas trwania sesji (godziny)",
+      "sessionMaxHoursHint": "Jak długo sesję można odnawiać po logowaniu u dostawcy tożsamości, od 1 do 720 godzin. Potem wymagane będzie ponowne logowanie. Domyślnie 12.",
+      "deviceLogin": "Logowanie z wiersza poleceń bez przeglądarki",
+      "deviceLoginHint": "Dla SSH, kontenerów i CI: osoba wpisuje na innym urządzeniu kod pokazany przez wiersz poleceń.",
+      "bindDn": "Bind DN",
+      "bindPassword": "Hasło bind",
+      "securityNone": "Brak",
+      "plaintextWarning": "Bez szyfrowania hasła są przesyłane przez sieć otwartym tekstem.",
+      "testHintLdap": "Łączy się, loguje za pomocą bind DN i odczytuje bazowy DN. Nie sprawdza logowania użytkownika.",
+      "testNeedsPassword": "Zapisz lub wpisz ponownie hasło bind, aby przetestować połączenie.",
+      "groupsAttribute": "Atrybut grup",
+      "groupsAttributeHint": "Atrybut użytkownika z listą grup. Pozostaw puste, aby użyć memberOf. Ignorowany, gdy ustawiono bazowy DN grup."
+    }
   }
 }

@@ -294,9 +294,9 @@ Examples:
           return;
         }
 
-        console.log(chalk.bold(`\nUsage Report — ${opts.period.toUpperCase()}\n`));
+        console.log(chalk.bold(`\nUsage report — ${opts.period.toUpperCase()}\n`));
         const table = new Table({
-          head: ['Model', 'Calls', 'Errors', 'Input Tokens', 'Output Tokens', 'Cost (USD)'].map(h => chalk.cyan(h)),
+          head: ['Model', 'Calls', 'Errors', 'Input tokens', 'Output tokens', 'Cost (USD)'].map(h => chalk.cyan(h)),
         });
 
         for (const [model, stats] of Object.entries(data.byModel)) {
@@ -383,7 +383,7 @@ Examples:
         }
 
         const table = new Table({
-          head: ['Timestamp', 'Router', 'Token', 'Model', 'Type', 'Caller', 'In Tokens', 'Out Tokens', 'Cost', 'Latency', 'Call config', 'Outcome'].map(h => chalk.cyan(h)),
+          head: ['Timestamp', 'Router', 'Token', 'Model', 'Type', 'Caller', 'In tokens', 'Out tokens', 'Cost', 'Latency', 'Call config', 'Outcome'].map(h => chalk.cyan(h)),
         });
 
         // The service already applies the filters to in-flight requests (type and caller leave them out).
@@ -457,9 +457,9 @@ Examples:
           return;
         }
 
-        console.log(chalk.bold(`\nModel Leaderboard — ${opts.period.toUpperCase()}\n`));
+        console.log(chalk.bold(`\nModel leaderboard — ${opts.period.toUpperCase()}\n`));
         const table = new Table({
-          head: ['Rank', 'Model', 'Provider', 'Requests', 'Success%', 'Avg Latency', 'Cost/1K tokens', 'Total Cost'].map(h => chalk.cyan(h)),
+          head: ['Rank', 'Model', 'Provider', 'Requests', 'Success%', 'Avg latency', 'Cost/1K tokens', 'Total cost'].map(h => chalk.cyan(h)),
         });
 
         data.forEach((row, i) => {
@@ -513,7 +513,7 @@ Examples:
         }
 
         const table = new Table({
-          head: ['Session ID', 'Router', 'Requests', 'Total Cost', 'Started At'].map(h => chalk.cyan(h)),
+          head: ['Session ID', 'Router', 'Requests', 'Total cost', 'Started at'].map(h => chalk.cyan(h)),
         });
 
         for (const s of data) {
@@ -570,21 +570,32 @@ Examples:
 `)
     .action(async (id: string, opts: { json?: boolean }) => {
       try {
-        const rec = await api<{ trace?: { phase?: string; message: string; content?: Record<string, unknown> }[] }>('GET', `/api/usage/${encodeURIComponent(id)}`);
+        const rec = await api<{ trace?: { phase?: string; message: string; content?: Record<string, unknown>; router?: { id: string; name: string } }[] }>('GET', `/api/usage/${encodeURIComponent(id)}`);
         const steps = (rec.trace ?? []).filter(e => e.content);
         if (opts.json) { console.log(JSON.stringify(steps, null, 2)); return; }
         if (steps.length === 0) {
           console.log(chalk.yellow('No captured text for this request (capture off, text expired or deleted, or trace:read missing).'));
           return;
         }
+        // Like the dashboard (ROUT-945): a candidate's snapshot is compared with the last snapshot
+        // of the previous candidate only when that one carries no router, so fallbacks do not show as changes.
         let previous: string | undefined;
+        let previousRouter: string | undefined;
+        let previousPlain: string | undefined;
         for (const e of steps) {
           const body = JSON.stringify(e.content, null, 2);
           const isSnapshot = e.message.startsWith('content:');
-          const note = isSnapshot && previous !== undefined ? (previous === body ? chalk.gray('  (unchanged)') : chalk.yellow('  (changed since previous step)')) : '';
-          console.log(chalk.bold(`\n${e.phase ?? '-'}  ${e.message}`) + note);
+          const router = e.router?.id;
+          const base = previousRouter && router && previousRouter !== router ? previousPlain : previous;
+          const note = isSnapshot && base !== undefined ? (base === body ? chalk.gray('  (unchanged)') : chalk.yellow('  (changed since previous step)')) : '';
+          const routerNote = e.router?.name ? `  router: ${e.router.name}` : '';
+          console.log(chalk.bold(`\n${e.phase ?? '-'}  ${e.message}`) + routerNote + note);
           console.log(body);
-          if (isSnapshot) previous = body;
+          if (isSnapshot) {
+            previous = body;
+            previousRouter = router;
+            if (!router) previousPlain = body;
+          }
         }
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
@@ -769,7 +780,7 @@ Examples:
           return;
         }
 
-        console.log(chalk.bold(`\nSavings Report — ${opts.period.toUpperCase()}\n`));
+        console.log(chalk.bold(`\nSavings report — ${opts.period.toUpperCase()}\n`));
         console.log(chalk.gray('Compared calls: ') + savings.comparedCalls);
         console.log(chalk.gray('Actual cost:    ') + `${fmtUsd(savings.comparedCost, 6)}`);
         console.log(chalk.gray('Tokens:         ') +

@@ -353,7 +353,7 @@
         "modePick": "モデルがリクエストを判定する方法を選択してください。",
         "modelsHint": "ルーターの各候補をスコアリングします。そのスコアは他のポリシーと合わせて重み付けされます。",
         "intentsModeHint": "リクエストのカテゴリを認識し、そのカテゴリの候補のみを保持します。",
-        "intentsHint": "各インテントは1つのカテゴリの例文をまとめたものです。各インテントの候補モデルはルーターの Routing タブで設定します。",
+        "intentsHint": "各インテントは1つのカテゴリの例文をまとめたものです。各インテントの候補モデルはルーターの routing タブで設定します。",
         "guidanceHint": "Models タブのモデルごとのガイダンスは、このポリシーにも適用されます。",
         "minConfidenceHint": "この信頼度を下回ると、ポリシーは動作しません。"
       }
@@ -481,13 +481,19 @@
         "openaiLoginStep": "ChatGPT Plus/Proアカウントを使用してCodexデスクトップアプリにログインします。",
         "openaiAutoRefreshStep": "Routerlyは<code>~/.codex/auth.json</code>からアクセストークンを読み取り、自動的に更新します。手動でコピー/ペーストする必要はありません。",
         "openaiAuthFilePathStep": "<em>認証ファイルパス</em>フィールドを空白のままにしてデフォルトを使用するか、Codexアプリが認証を別の場所に保存する場合はカスタムパスを入力してください。",
-        "openaiTermsNote": "ゲートウェイ経由のサブスクリプション使用はプロバイダーの利用規約に違反する可能性があります。"
+        "openaiTermsNote": "ゲートウェイ経由のサブスクリプション使用はプロバイダーの利用規約に違反する可能性があります。",
+        "tokenWhitespace": "トークンの中に空白または改行があります。それらを除いて、トークン全体を貼り付け直してください。"
       },
       "copyCode": {
         "copiedTooltip": "コピーしました!",
         "copyTooltip": "クリップボードにコピー",
         "copiedLabel": "コピーしました",
         "copyLabel": "コピー"
+      },
+      "apiKeyTokenLabel": "APIキー / トークン",
+      "ollamaCloud": {
+        "keyPlaceholder": "Ollama Cloud APIキー",
+        "keyInstructions": "<site>ollama.com/settings/keys</site> でキーを作成します。既定のエンドポイント: https://ollama.com/v1"
       }
     },
     "copyBlock": {
@@ -505,7 +511,8 @@
         "openclaw": "1回実行します。OpenClawはsseトランスポートをデフォルトにしており、Routerlyはそれを提供していないため、トランスポートが明示的に設定されます。",
         "cursor": "これを<code>~/.cursor/mcp.json</code>またはプロジェクト単位で<code>.cursor/mcp.json</code>に入れてください。",
         "cline": "これを<code>~/.cline/mcp.json</code>に入れるか、Clineパネルの「MCPサーバーを構成」に貼り付けてください。",
-        "zed": "これをZedの<code>settings.json</code>に入れてください。他のコンテキストサーバーと共に。"
+        "zed": "これをZedの<code>settings.json</code>に入れてください。他のコンテキストサーバーと共に。",
+        "chatgptDesktop": "<code>~/.codex/config.toml</code>（この変数が設定されている場合は <code>$CODEX_HOME/config.toml</code>）を開き、このブロックをファイル末尾に貼り付けてから ChatGPT Desktop を再起動してください。アプリはこのファイルを Codex モードで読みます。チャットモードは対象外です。"
       }
     },
     "unsavedChanges": {
@@ -521,17 +528,6 @@
         "optimizers": "オプティマイザー",
         "routerOverhead": "ルーターオーバーヘッド",
         "compactor": "Compactor"
-      },
-      "policyType": {
-        "llm": "AIルーティング",
-        "rateLimit": "レート制限",
-        "budgetRemaining": "予算残高",
-        "windowPacing": "ウィンドウペーシング",
-        "semanticIntent": "セマンティックインテント",
-        "modelPreference": "モデル設定",
-        "quotaFirst": "枠優先",
-        "quotaReserve": "クォータリザーブ",
-        "decision": "判定モデル"
       },
       "systemPrompt": "システムプロンプト",
       "responseText": "レスポンステキスト",
@@ -675,7 +671,6 @@
         "window": "ウィンドウ",
         "noData": "クォータデータなし",
         "reserve": "リザーブ",
-        "title": "クォータリザーブ",
         "source": "提供元",
         "extraCost": "1M トークンあたりの追加コスト",
         "kept": "保持済み",
@@ -705,6 +700,12 @@
           "no_intent": "リクエストはいずれのインテントにも該当しません。",
           "no_candidate": "認識されたインテントのモデルがこのルーターで有効になっていません。"
         }
+      },
+      "panel": {
+        "routerRequest": "ルーターへのリクエスト",
+        "routerResponse": "ルーターからのレスポンス",
+        "modelRequest": "モデルへのリクエスト",
+        "modelResponse": "モデルからのレスポンス"
       }
     },
     "rankingAlgorithm": {
@@ -720,7 +721,7 @@
         "decision-model": {
           "label": "意思決定モデル",
           "description": "意思決定モデルはリクエストとすべてのポリシーの結果を受け取り、各候補をランク付けします。回答できないか確信が得られない場合は、代わりにデフォルトのアルゴリズムがランク付けを行います。",
-          "orchestratorDescription": "意思決定モデルはリクエストと各候補ルーターのシグナル（ヘルス、レート、公平性、パフォーマンス、予算）を受け取り、それらをランク付けします。回答できないか確信が得られない場合は、代わりにデフォルトのアルゴリズムがランク付けを行います。"
+          "orchestratorDescription": "意思決定モデルはリクエストと各候補ルーターのシグナル（「$t(common.routingPolicies.labels.health)」、「$t(common.routingPolicies.labels.rate-limit)」、「$t(common.routingPolicies.labels.fairness)」、「$t(common.routingPolicies.labels.performance)」、「$t(common.routingPolicies.labels.budget-remaining)」）を受け取り、それらをランク付けします。回答できないか確信が得られない場合は、代わりにデフォルトのアルゴリズムがランク付けを行います。"
         }
       },
       "fromProfileHint": "割り当てられたルーティングプロファイルから表示されています。プロファイルページで変更可能です。",
@@ -1216,9 +1217,9 @@
         "systemShutdown": "システム – シャットダウン",
         "systemUpdateAvailable": "システム – 更新利用可能",
         "systemPermissionsUnsafe": "システム – 安全でないファイル権限",
-        "quotaThresholdReached": "予算 – モデルクォータ上限間近",
-        "quotaExhausted": "予算 – モデルクォータ枯渇",
-        "quotaReset": "予算 – モデルクォータリセット"
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset"
       },
       "removeChannelTooltip": "チャネルを削除",
       "removeChannelConfirm": "チャネルを削除しますか?",
@@ -1623,8 +1624,14 @@
       "add": "追加",
       "removeConfirm": "リポジトリ\"{{url}}\"を削除しますか?",
       "channelDefault": "リポジトリの既定",
-      "verifiedOf": "{{total}} 件中 {{verified}} 件のモデルが検証済みです。最終検証日: {{date}}。",
-      "verifiedNone": "{{total}} 件中 0 件のモデルが検証済み: 提案されるモデルはありません。"
+      "causes": {
+        "http_error": "{{file}}: HTTPステータス {{status}}",
+        "timeout": "{{file}}: 時間内に応答がありません",
+        "unreachable": "{{file}}: ホストに接続できません",
+        "invalid_content": "{{file}}: 有効なカタログではありません",
+        "checksum_mismatch": "{{file}}: チェックサムが一致しません",
+        "no_file": "index.json: バージョン {{version}} 用のファイルがありません"
+      }
     },
     "about": {
       "headings": {
@@ -1682,7 +1689,8 @@
       "errors": {
         "loadFailed": "設定の読み込みに失敗しました",
         "saveFailed": "設定の保存に失敗しました"
-      }
+      },
+      "filePermissionsHeading": "ファイルの権限"
     },
     "title": "設定",
     "subtitle": "Routerlyの設定",
@@ -1695,46 +1703,8 @@
       "users": "ユーザー",
       "roles": "ロール",
       "audit": "監査ログ",
-      "about": "について"
-    },
-    "sso": {
-      "title": "シングルサインオン (OIDC)",
-      "intro": "ユーザーが ID プロバイダーでサインインできるようにします。アカウントは初回ログイン時に作成され、ロールとルーターはプロバイダーが送信するグループから決まります。ローカルアカウントは引き続き使用できます。",
-      "enabled": "シングルサインオンを有効にする",
-      "enabledHint": "ログインページに“シングルサインオンでサインイン”ボタンを追加します。",
-      "issuer": "発行者 URL",
-      "clientId": "クライアント ID",
-      "clientSecret": "クライアントシークレット",
-      "secretKept": "保存済み — 変更しない場合は空のままにしてください",
-      "secretNone": "なし (パブリッククライアント、PKCE)",
-      "removeSecret": "保存済みのシークレットを削除",
-      "redirectUri": "リダイレクト URI",
-      "redirectUriHint": "このアドレスを許可されたリダイレクトとして ID プロバイダーに登録してください。",
-      "groupsClaim": "グループクレーム",
-      "groupsClaimHint": "ユーザーのグループを列挙する ID トークンのクレームです。",
-      "defaultRole": "一致するグループがない場合のロール",
-      "defaultRoleNone": "なし — ログインを拒否",
-      "defaultRoleHint": "ロールを設定すると、マッピングされたグループがないユーザーには、すべてのルーターでそのロールが付与されます。",
-      "mappings": "グループマッピング",
-      "mappingsHint": "最初に一致したルールがロールを決定し、一致したすべてのルールを合わせてルーターが決まります。ルーターを指定しないルールはすべてのルーターを対象にします。ロールとルーターはログインのたびに更新されます。",
-      "noMappings": "ルールがまだありません。デフォルトのロールを設定しない限り、誰もサインインできません。",
-      "group": "ID プロバイダーのグループ",
-      "role": "ロール",
-      "allRouters": "すべてのルーター",
-      "addRule": "ルールを追加",
-      "removeRule": "{{group}} のルールを削除",
-      "save": "保存",
-      "test": "接続をテスト",
-      "saved": "シングルサインオンの設定を保存しました。",
-      "testOk": "{{issuer}} が応答し、有効なディスカバリードキュメントを公開しています。",
-      "errors": {
-        "loadFailed": "シングルサインオンの設定を読み込めませんでした",
-        "saveFailed": "シングルサインオンの設定を保存できませんでした",
-        "testFailed": "ID プロバイダーに接続できませんでした"
-      },
-      "sessionMaxHours": "セッションの長さ (時間)",
-      "sessionMaxHoursHint": "ID プロバイダーでのログインからこの時間が経過すると、再度そこでサインインする必要があります。プロバイダー側でのグループの変更や削除はそのときに反映されます (すでに開いているセッションは最大 1 時間長く続くことがあります)。1 から 720 まで。",
-      "publicUrlWarning": "リダイレクト URI に localhost が使われていますが、このマシンからアクセスしていません。まず 設定 › 一般 で公開 URL (Public URL) を設定し (CLI: routerly service configure --public-url)、ここに表示されるリダイレクト URI を ID プロバイダーに登録してください。"
+      "about": "について",
+      "access": "アクセス"
     }
   },
   "routers": {
@@ -1939,7 +1909,7 @@
         "createRouter": "ルーター作成",
         "createOrchestrator": "オーケストレーターを作成",
         "createPassthrough": "パススルーを作成",
-        "quotaPriorityHint": "優先 router は、クォータリザーブ ポリシーのリザーブを下回ってもクォータ制のモデルを使い続けます。リザーブを下回ると、他の router はまず pay-per-use のモデルを試します。router がこのポリシーを使う場合にのみ意味があります。",
+        "quotaPriorityHint": "優先 router は、「$t(common.routingPolicies.labels.quota-reserve)」のリザーブを下回ってもクォータ制のモデルを使い続けます。リザーブを下回ると、他の router はまず pay-per-use のモデルを試します。router がそのポリシーを使う場合にのみ意味があります。",
         "quotaPriority": "クォータ優先度",
         "quotaPriorityToggle": "クォータの優先 router"
       }
@@ -1949,7 +1919,7 @@
       "candidateRouters": "候補ルーター",
       "candidateRoutersHint": "このオーケストレーターがリクエストを転送するルーター。重みは各候補がどのくらい頻繁に選択されるかに影響します。ここには名前、ID、重み、およびオプションの候補ごとの制限のみが表示されます。",
       "routingPolicies": "ルーティングポリシー",
-      "routingPoliciesHint": "オーケストレーターは各候補ルーターを全体として採点するため、ここではヘルス、レート制限、および公平性ポリシーのみが適用されます。他のポリシータイプはルーター自体のモデルから選択しますが、オーケストレーターはこれらを持っていません。",
+      "routingPoliciesHint": "オーケストレーターは候補の各 router を全体として評価するため、ここで使えるのは次のポリシーだけです: 「$t(common.routingPolicies.labels.health)」、「$t(common.routingPolicies.labels.rate-limit)」、「$t(common.routingPolicies.labels.fairness)」、「$t(common.routingPolicies.labels.performance)」、「$t(common.routingPolicies.labels.budget-remaining)」。他の種類のポリシーは router 自身のモデルから選びますが、オーケストレーターにはモデルがありません。",
       "router": "ルーター",
       "selectRouter": "ルーターを選択",
       "weight": "重み",
@@ -2092,7 +2062,9 @@
         "saveFailed": "オプティマイザー保存エラー",
         "previewFailed": "プレビュー実行エラー",
         "noProfileAvailable": "使用可能なオプティマイザープロファイルがありません。プロファイルページから1つを作成してください。"
-      }
+      },
+      "enable": "オプティマイザーを有効化",
+      "offHint": "オフ: オプティマイザーは動作せず、リクエストはそのまま送信されます。保存済みのパイプラインとプロファイルは残ります。オンにすると再び使われます。"
     },
     "token": {
       "newButton": "新しいトークン",
@@ -2266,6 +2238,15 @@
         "assignFailed": "セキュリティプロファイル割り当てに失敗しました",
         "saveFailed": "セキュリティ設定保存エラー",
         "noProfileAvailable": "使用可能なセキュリティプロファイルがありません。プロファイルページから1つを作成してください。"
+      },
+      "enable": "セキュリティを有効にする",
+      "offHint": "オフ: ガードレールと PII のチェックは実行されず、リクエストはそのまま送信されます。保存済みのルール、PII ポリシー、プロファイルは残ります。再び実行するにはオンにしてください。",
+      "confirmOff": {
+        "message": "セキュリティをオフにすると、このルーターのガードレールと PII のチェックが止まります。リクエストはそれらなしで送信されます。",
+        "counts": "ルール: {{rules}} · PII ポリシー: {{pii}}",
+        "profile": "プロファイル: {{profile}}",
+        "fallback": "止まる内容を数えられませんでした。リクエストはガードレールと PII のチェックなしで送信されます。",
+        "confirm": "セキュリティをオフにする"
       }
     },
     "profileDraft": {
@@ -2283,7 +2264,7 @@
       "title": "コンパクター",
       "description": "選択したモデルのコンテキストウィンドウにリクエストを収めます。ルーティング後に実行され、オプティマイザーとは別です。",
       "noPermission": "コンパクターの表示権限がありません。",
-      "offHint": "リクエストはそのまま送信されます。選択したモデルのコンテキストウィンドウに収まらないリクエストを圧縮するには有効にしてください。",
+      "offHint": "リクエストはそのまま送信されます。選択したモデルのコンテキストウィンドウに収まらないリクエストを圧縮するには有効にしてください。 保存された設定は保持されます。",
       "enable": "コンパクターを有効化",
       "contextCheck": {
         "label": "コンテキストチェック",
@@ -2321,7 +2302,7 @@
         "loadFailed": "モデルの読み込みに失敗しました",
         "saveFailed": "コンパクターの保存エラー",
         "targetRange": "目標は10から100の整数でなければなりません。",
-        "summaryModelRequired": "要約モデルを選択してください: LLM要約ポリシーが有効です。"
+        "summaryModelRequired": "要約モデルを選択してください: ポリシー「$t(routers.compactor.policy.llm-summary.label)」が有効です。"
       },
       "modeHints": {
         "never": "ポリシーは実行されません。",
@@ -2363,7 +2344,7 @@
       "model": "書き換えモデル",
       "noModel": "モデルを選択",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "プライバシー：回答テキスト（PIIルールで既にクリーンアップ済み）は書き換えモデルに送信されます。リモートモデルの場合、インフラ外に出ます。書き換えテキストを公開する前に、プロバイダの利用規約と透明性に関する義務（EU AI Act）を確認してください。",
+      "privacy": "プライバシー：回答テキスト（PIIルールで既にクリーンアップ済み）は書き換えモデルに送信されます。リモートモデルの場合、インフラ外に出ます。書き換えテキストを公開する前に、プロバイダの利用規約と透明性に関する義務（EU AI act）を確認してください。",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",
@@ -2560,8 +2541,21 @@
           "origin_measured": "Routerly によって測定"
         },
         "freeWindow": "無料枠のウィンドウ",
-        "freeWindowHint": "この接続で無料枠を保持するウィンドウ。quota-first ポリシーが読み取ります。空 = 無料枠なし。",
+        "freeWindowHint": "この接続で無料枠を保持するウィンドウ。「$t(common.routingPolicies.labels.quota-first)」が読み取ります。空 = 無料枠なし。",
         "freeWindowNone": "なし"
+      },
+      "copilot": {
+        "termsNote": "非公式の連携です。Copilot の API は公開文書がありません。ご利用のプランと組織のポリシーがゲートウェイ経由の利用を許可しているか確認してください。Copilot のライセンスは 1 人用です。",
+        "authorize": "GitHub で認可する",
+        "reauthorize": "GitHub で再認可する",
+        "openStep": "次を開く",
+        "waiting": "GitHub での認可を待っています…",
+        "authorized": "認可されました。接続を保存するとトークンが保存されます。",
+        "expired": "コードの有効期限が切れました。認可をやり直してください。",
+        "denied": "GitHub で認可が拒否されました。",
+        "authorizeFirst": "保存する前に GitHub で認可してください。",
+        "noAccess": "このアカウントには GitHub Copilot へのアクセス権がありません。",
+        "unreachable": "GitHub に接続できませんでした。もう一度お試しください。"
       }
     },
     "tree": {
@@ -2620,7 +2614,10 @@
         "resetFilters": "フィルターをリセット"
       },
       "empty": {
-        "noMatches": "フィルターに一致するモデルがありません。"
+        "noMatches": "フィルターに一致するモデルがありません。",
+        "noneTitle": "提案できるモデルがありません",
+        "noneDesc": "カタログにはここで提案できるモデルがありません。モデルを手動で追加してください。",
+        "noneProviderDesc": "このプロバイダーのモデルはカタログにありません。プロバイダーの ID を指定して、モデルを手動で追加してください"
       },
       "columns": {
         "model": "モデル",
@@ -2835,14 +2832,15 @@
         },
         "providerUnits": "プロバイダー単位",
         "unitsPerCall": "呼び出しあたりの単位",
-        "globalScope": "すべての Router で共有(プロバイダークォータ)",
-        "global": "すべての Router",
+        "globalScope": "すべての router で共有(プロバイダークォータ)",
+        "global": "すべての router",
         "providerWindow": "プロバイダーウィンドウ(実データ)",
         "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic(Pro/Maxサブスクリプション)",
-        "openaiOauth": "OpenAI(ChatGPT Plus/Proサブスクリプション)"
+        "openaiOauth": "OpenAI(ChatGPT Plus/Proサブスクリプション)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "変更を保存",
       "createClone": "クローンを作成",
@@ -3030,7 +3028,8 @@
           "unreachable": "プロバイダーに接続できません",
           "not_testable": "テスト不可 ({{kind}})",
           "upstream_error": "プロバイダーがエラーを返しました"
-        }
+        },
+        "oauthRejected": "接続 {{connection}} の OAuth トークンが無効か、期限切れです"
       },
       "bulk": {
         "test": "テスト",
@@ -3280,8 +3279,39 @@
         "sso_no_group": "お使いの ID プロバイダーのグループがどのロールにもマッピングされていません。管理者にアクセス権の付与を依頼してください。",
         "sso_disabled": "シングルサインオンは有効になっていません。",
         "sso_reauth_required": "シングルサインオンのセッションが終了しました。ID プロバイダーで再度サインインしてください。",
-        "account_suspended": "このアカウントは停止中です。ID プロバイダーのグループがどのロールにも一致しなくなりました。管理者にお問い合わせください。"
-      }
+        "account_suspended": "このアカウントは停止中です。ID プロバイダーのグループがどのロールにも一致しなくなりました。管理者にお問い合わせください。",
+        "sso_failed": "シングルサインオンに失敗しました。",
+        "sso_domain_not_allowed": "このアカウントは許可されていません：許可されたドメインの Google Workspace アカウントのみサインインできます。",
+        "sso_groups_overage": "所属グループ数が多すぎて、認証プロバイダが列挙できません。管理者に減らしてもらってください。",
+        "local_login_disabled": "パスワードログインは無効です：シングルサインオンでサインインしてください。",
+        "sso_device_expired": "このコードは不明、期限切れ、または使用済みです。コマンドラインからやり直してください。",
+        "sso_device_login_off": "このサインインシステムでは、ブラウザーを使わないコマンドラインサインインはオフです。",
+        "sso_device_provider_mismatch": "コマンドラインは別のサインインシステムを要求しました。",
+        "rate_limited": "試行回数が多すぎます。1 分待ってからもう一度お試しください。",
+        "sso_device_unconfirmed": "サインインする前に、このブラウザーのこのページでコードを入力してください。",
+        "sso_invalid_credentials": "ユーザー名またはパスワードが間違っています。"
+      },
+      "signInWith": "{{name}}でサインイン",
+      "onlySso": "パスワードログインは無効です：シングルサインオンでサインインしてください。",
+      "device": {
+        "title": "コマンドラインを承認",
+        "intro": "ターミナルに表示されたコードを入力してください。",
+        "codeLabel": "ターミナルのコード",
+        "continue": "続行",
+        "checking": "確認中…",
+        "otherCode": "別のコードを使う",
+        "warning": "このサインインを自分のターミナルから開始し、内容が一致する場合のみ続行してください。",
+        "system": "サインインシステム",
+        "requested": "要求日時",
+        "ip": "IP アドレス",
+        "host": "コンピューター（クライアントの申告）",
+        "version": "コマンドラインのバージョン（クライアントの申告）",
+        "approvedTitle": "コマンドラインを承認しました",
+        "approvedText": "ターミナルに戻ってください。",
+        "back": "ダッシュボードに戻る"
+      },
+      "username": "ユーザー名",
+      "otherOptions": "その他のサインイン方法"
     }
   },
   "setup": {
@@ -3410,7 +3440,7 @@
         "totalCalls": "総呼び出し",
         "completionCalls": "補完呼び出し",
         "routerCalls": "ルーター呼び出し",
-        "routerCallsHint": "ルーティングポリシーの判定呼び出し（llm、semantic-intent）であり、ルーティングされたリクエストではありません",
+        "routerCallsHint": "Routing-policy decision calls (「$t(common.routingPolicies.labels.llm)」, 「$t(common.routingPolicies.labels.semantic-intent)」), not routed requests",
         "guardrailCalls": "ガードレール呼び出し",
         "blockedCalls": "ブロックされた呼び出し",
         "errors": "エラー"
@@ -3434,7 +3464,7 @@
       "recentCalls": {
         "title": "最近の呼び出し",
         "pendingFallbacks": "Then: {{models}}",
-        "pendingSummaryCached": "キャッシュからの Compactor サマリー",
+        "pendingSummaryCached": "キャッシュからの compactor サマリー",
         "pendingSummaryComputed": "Compactor サマリーを算出"
       },
       "pagination": {
@@ -3442,7 +3472,8 @@
         "next": "次へ",
         "pageOf": "ページ{{page}}/{{totalPages}}",
         "totalRecords": "(合計{{count}}レコード)"
-      }
+      },
+      "mcpNote": "MCP 呼び出しにはトークンも費用もありません。合計とグラフはモデル呼び出しのみが対象です。"
     },
     "record": {
       "back": "戻る",
@@ -3520,9 +3551,9 @@
       "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "成功",
+      "error": "エラー",
+      "blocked": "ブロック",
       "timeout": "Timeout",
       "budget_exceeded": "予算超過"
     },
@@ -3758,7 +3789,10 @@
     "actions": {
       "edit": "編集",
       "delete": "削除"
-    }
+    },
+    "ssoProviderDeleted": "サインインシステムが削除されました",
+    "ssoProviderOff": "(オフ)",
+    "noEmail": "サインインシステムからメールアドレスが取得されませんでした"
   },
   "userEdit": {
     "title": "ユーザーを編集",
@@ -3774,7 +3808,7 @@
       "loadFailed": "ユーザーの読み込みに失敗しました",
       "saveFailed": "保存に失敗しました"
     },
-    "ssoManaged": "このアカウントはシングルサインオンで管理されています。メールアドレス、ロール、ルーターはログインのたびに ID プロバイダーのグループに従います。グループマッピングは 設定 › セキュリティ で変更してください。",
+    "ssoManaged": "このアカウントは {{name}} によって管理されています。メール、ロール、ルーターはログイン時に認証プロバイダのグループに従います。グループマッピングは設定 › アクセスで変更してください。",
     "suspended": "このアカウントは停止中です。グループがどのロールにも一致しなかったため、前回のシングルサインオンのログインが拒否されました。表示されているロールとルーターは最後に確認された内容です。次回のシングルサインオンのログインが成功すると、再び使用できます。"
   },
   "roles": {
@@ -3945,7 +3979,7 @@
           },
           "retry-after-cooldown": {
             "label": "クールダウン後に再試行",
-            "description": "2秒待って同じモデルを最大2回まで再試行し、それでもダメなら次のモデルに移ります。ヘルスポリシーによりクールダウン中のモデルへの再試行はしません。"
+            "description": "2秒待って同じモデルを最大2回まで再試行し、それでもダメなら次のモデルに移ります。「$t(common.routingPolicies.labels.health)」によりクールダウン中のモデルへの再試行はしません。"
           },
           "abort": {
             "label": "Abort",
@@ -3999,7 +4033,12 @@
       "title": "機能することを確認",
       "restart": "{{client}}を再起動し、プロンプトを送信してから、",
       "usageLink": "使用状況",
-      "cliReports": "同じマシンから、CLIは見つかったものを報告します:"
+      "cliReports": "同じマシンから、CLIは見つかったものを報告します:",
+      "restartAgent": "エージェントを再起動し、Microsoft 365 Copilot からメッセージを送信してから、次の画面で呼び出しを確認してください:"
+    },
+    "chatgptDesktop": {
+      "scope": "Routerly を経由するのはアプリの Codex モードだけです。通常のチャットは対象外で、そのプロンプトは Routerly に届きません。",
+      "restart": "{{client}} を再起動し、チャットではなく Codex モードでセッションを開始してプロンプトを送信してから、次の画面で呼び出しを確認します:"
     }
   },
   "connect": {
@@ -4037,7 +4076,7 @@
     },
     "examples": {
       "title": "コード例",
-      "description": "そのまま貼り付けできる言語別のコードです。エンドポイントとモデルは既に入力されています。token をお使いの Router で作成したものに置き換えてください。",
+      "description": "そのまま貼り付けできる言語別のコードです。エンドポイントとモデルは既に入力されています。token をお使いの router で作成したものに置き換えてください。",
       "router": "Router",
       "noRouter": "Routerが選択されていません",
       "language": "言語",
@@ -4048,7 +4087,7 @@
         "tools": "ツール"
       },
       "tokenLink": "{{name}} の token を作成または表示",
-      "routersLink": "token を作成する Router を選択してください"
+      "routersLink": "token を作成する router を選択してください"
     }
   },
   "callConfig": {
@@ -4252,7 +4291,7 @@
       "inherited": "接続から継承: {{value}}",
       "inheritedNone": "接続で宣言されていません（不明）",
       "ownHint": "ここで値を宣言すると、このモデルの接続設定を上書きします。",
-      "usedBy": "これらの主張は、このモデルを使用する各 Router のプライバシー要件（Router の「ルーティング」タブ）と照合されます。主張が宣言されていない場合、Router がその主張を要求するとモデルは除外されます。",
+      "usedBy": "これらの主張は、このモデルを使用する各 router のプライバシー要件（Router の「ルーティング」タブ）と照合されます。主張が宣言されていない場合、Router がその主張を要求するとモデルは除外されます。",
       "inheritedOverride": "接続の設定（{{value}}）を上書きします"
     },
     "errors": {
@@ -4305,9 +4344,9 @@
         "candidate": "候補",
         "routing-llm": "ルーティングLLM",
         "guardrail": "ガードレール",
-        "semantic-intent": "セマンティックインテント",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "呼び出し設定",
-        "decision-policy": "判定ポリシー",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "判定モデルによるランキング"
       },
       "passthrough": "プライバシー要件が有効な間はPassthrough転送は決して適格ではありません: クライアント自身の認証情報を使用するため、Routerlyはプラン、地域、保持を知ることができません。このルーター自身のモデルのみが適格です。",
@@ -4315,7 +4354,7 @@
       "blockingTitle": "適格な宛先がありません。",
       "blocking": "こう保存されると、ルーターはすべてのリクエストをエラー（503）で拒否します。以下の宛先で不足しているクレームを宣言するか、要件を緩和してください。",
       "summary": "{{total}}中{{eligible}}の宛先がリクエストを受け取ります。",
-      "otherExcluded": "{{count}}の別のロール（routing、guardrail、semantic intent）を持つ宛先は、その機能だけを失います。",
+      "otherExcluded": "{{count}}の別のロール（「$t(privacy.eligibility.role.routing-llm)」、「$t(privacy.eligibility.role.guardrail)」、「$t(privacy.eligibility.role.semantic-intent)」）を持つ宛先は、その機能だけを失います。",
       "fix": "Fix",
       "declare": "クレームを宣言する"
     },
@@ -4346,12 +4385,12 @@
     },
     "effects": {
       "title": "Router への影響",
-      "hint": "プライバシー要件を持つ Router と、この宣言に対する判定（保存済みバージョン）。",
-      "none": "プライバシー要件を設定した Router はまだありません。Router の「ルーティング」タブで設定してください。",
-      "notUsed": "要件を持つ Router では使用されていません。",
+      "hint": "プライバシー要件を持つ router と、この宣言に対する判定（保存済みバージョン）。",
+      "none": "プライバシー要件を設定した router はまだありません。Router の「ルーティング」タブで設定してください。",
+      "notUsed": "要件を持つ router では使用されていません。",
       "eligible": "要件を満たしています",
       "excluded": "除外されています",
-      "open": "「ルーティング」タブを開く",
+      "open": "Open routing tab",
       "loadFailed": "Router への影響を読み込めませんでした。"
     }
   },
@@ -4475,7 +4514,7 @@
       "stdio": "ローカルコマンド (stdio)",
       "stdioHint": "Routerly が自身のマシン上で起動するプログラムです。"
     },
-    "intro": "Routerly がクライアントに代わって到達する MCP サーバーです。ツールを読み取り専用または書き込み可能として個別に有効にしてください。クライアントはゲートウェイを通じてそれらに到達します。",
+    "intro": "Routerly がクライアントにツールを提供する MCP サーバー",
     "oauth": {
       "intro": "ヘッダーでキーを送信する代わりにサインインを求めるサーバー向けです。",
       "use": "OAuthを使用",
@@ -4523,10 +4562,9 @@
   },
   "mcpGateway": {
     "title": "MCP ゲートウェイ",
-    "subtitle": "MCP クライアントに提供されるエンドポイントと、それらに対して Routerly が接続する MCP サーバー。ロールがこの領域を設定できるユーザーを決め、各ゲートウェイのアクセスモードが呼び出し可能なユーザーを決めます。",
     "tabs": {
-      "gateways": "ゲートウェイ",
-      "servers": "接続済みサーバー"
+      "gateways": "Server",
+      "servers": "MCP サービス"
     },
     "columns": {
       "name": "ゲートウェイ",
@@ -4546,7 +4584,7 @@
       "confirmOpenButton": "公開する"
     },
     "gateways": {
-      "intro": "ゲートウェイは名前付きのエンドポイントで、接続されたサーバーの一部ツールを MCP クライアントに提供します。",
+      "intro": "クライアントに MCP ツールを提供するエンドポイント",
       "add": "ゲートウェイを追加",
       "empty": "まだゲートウェイはありません。接続済みサーバーを追加してから、そのツールを MCP クライアントに提供するゲートウェイを作成してください。",
       "exposesCount": "ツール: {{tools}} · サーバー: {{servers}}",
@@ -4681,14 +4719,224 @@
       "deleteFailed": "支出グループの削除に失敗しました"
     }
   },
-  "catalog": {
-    "verifiedNotice": "カタログには検証済みのモデルのみが掲載されます。実際の呼び出しに応答があり、モデルの種類が確認され、価格がプロバイダー公式の価格表で照合されています。最終検証日: {{date}}。",
-    "noVerified": "{{provider}} の検証済みモデルはまだカタログにないため、提案できるモデルはありません。プロバイダー自身が提供する一覧からモデルを追加してください。",
-    "noneVerified": "このカタログには検証済みモデルがありません。提案されるモデルはありません。プロバイダー自身が提供する一覧からモデルを追加することは可能です。",
-    "propose": "モデルを提案する",
-    "syncNotVerified": "カタログのモデル {{count}} 件は未検証のため、提案されませんでした。"
-  },
   "apiErrors": {
-    "model_not_selectable": "次のモデルはトラフィックを受け取れません: {{models}}。モデル画面で有効にするか、別のモデルを選んでください。"
+    "model_not_selectable": "次のモデルはトラフィックを受け取れません: {{models}}。モデル画面で有効にするか、別のモデルを選んでください。",
+    "api_key_required": "Ollama Cloud には APIキーが必要です。ollama.com/settings/keys で作成してください",
+    "authorization_expired": "GitHub の認可が期限切れか、取り消されました。もう一度認可してください。",
+    "github_unreachable": "GitHub に接続できませんでした。もう一度お試しください。"
+  },
+  "access": {
+    "title": "アクセス",
+    "intro": "サインインシステム（シングルサインオン）により、組織の認証プロバイダでログインできます。アカウントは初回ログイン時に作成され、ロールとルーターはプロバイダが送るグループに基づきます。複数のシステムを同時に有効にできます。",
+    "add": "サインインシステムを追加",
+    "readOnly": "読み取り専用：変更するには設定の書き込み権限が必要です。",
+    "noPermission": "サインインシステムを表示する権限がありません。",
+    "emptyTitle": "まだサインインシステムがありません",
+    "empty": "Keycloak、Microsoft Entra ID、Google、GitHub、または任意の OpenID Connect プロバイダでサインインできるように追加してください。",
+    "columns": {
+      "name": "名前",
+      "type": "種類",
+      "state": "状態",
+      "accounts": "アカウント",
+      "lastTest": "最終テスト"
+    },
+    "state": {
+      "enabled": "有効",
+      "disabled": "無効"
+    },
+    "test": {
+      "never": "未テスト",
+      "ok": "成功",
+      "failed": "失敗"
+    },
+    "edit": "編集",
+    "view": "表示",
+    "enable": "有効にする",
+    "disable": "無効にする",
+    "delete": "削除",
+    "close": "閉じる",
+    "save": "保存",
+    "saving": "保存中…",
+    "confirmDelete": "サインインシステム「{{name}}」を削除しますか？紐付くアカウント {{count}} 件は停止され、サインインできなくなります。",
+    "errors": {
+      "loadFailed": "サインインシステムを読み込めませんでした。",
+      "saveFailed": "保存できませんでした。",
+      "deleteFailed": "サインインシステムを削除できませんでした。",
+      "testFailed": "テストを実行できませんでした。"
+    },
+    "local": {
+      "title": "メールとパスワードでサインイン",
+      "on": "オン",
+      "off": "オフ",
+      "toggle": "SSOのみ",
+      "toggleHint": "メールとパスワードでのログインを無効にします：下のサインインシステムのみサインインできます。",
+      "reason": {
+        "providers": "まだ利用できません：サインインシステムを有効にし、接続テストを実行してください。",
+        "accounts": "まだ利用できません：管理者（設定の書き込み権限を持つ者）が有効でテスト済みのサインインシステムでサインインしていなければ、パスワードログインを元に戻せる人がいません。"
+      },
+      "recovery": "認証プロバイダが停止した場合、サービスが動作しているマシンでパスワードログインを再度有効にしてください：",
+      "confirm": "ローカルアカウントは、メールとパスワードでのサインインができなくなり、以下を通じてのみサインインできます：{{systems}}。認証プロバイダが停止した場合は、サービス稼働マシンで \"routerly auth local-login enable --recovery\" を実行してパスワードログインを再度有効にできます。続行しますか？",
+      "confirmLabel": "パスワードログインを無効にする"
+    },
+    "group": {
+      "cloud": "クラウドID",
+      "enterprise": "企業向け / セルフホスト",
+      "developer": "開発者向け",
+      "standard": "標準プロトコル"
+    },
+    "ruleKind": {
+      "group": "IdP グループ",
+      "domain": "Google Workspace ドメイン",
+      "org": "GitHub 組織（org）または org/team"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "Microsoft Entra ID（Azure AD）テナントの業務用アカウントでサインインします。",
+        "register": "Microsoft Entra 管理センターで：App registrations › New registration、Platform を Web にしてこのアドレスを redirect URI として貼り付けます。Certificates & secrets でクライアントシークレットを作成してください。Token configuration で groups クレーム（セキュリティグループ）を追加してください：ルールはグループのオブジェクト ID と照合します。リダイレクト URI には https が必要です。http は localhost でのみ使えます。"
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "Azure AD B2C のユーザーフロー経由での顧客サインイン。",
+        "register": "B2C テナントにこのアドレスを redirect URI とする Web アプリケーションを登録し、クライアントシークレットを作成します。B2C は自動でグループを送信しないため、ユーザーフローにカスタム属性を追加し、Advanced settings にそのクレーム名を入力してください。これがないとデフォルトのロールのみが適用されます。リダイレクト URI には https が必要です。http は localhost でのみ使えます。"
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "Amazon Cognito ユーザープールでサインインします。",
+        "register": "ユーザープールで：App integration › App client、authorization code grant を有効にしてこのアドレスを callback URL としてください。グループは cognito:groups クレームで届きます。リダイレクト URI には https が必要です。http は localhost でのみ使えます。"
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "会社ドメインの Google アカウントでサインインします。個人の Google アカウントは常に拒否されます。",
+        "register": "Google Cloud コンソールで：APIs & Services › Credentials › OAuth client ID (Web application) を作成し、このアドレスを authorized redirect URI として貼り付けます。ルールはアカウントの Workspace ドメインと照合します。リダイレクト URI には https が必要です。http は localhost でのみ使えます。"
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "Keycloak サーバの realm でサインインします。",
+        "register": "realm で：Clients › Create client (OpenID Connect)、Client authentication をオンにしてシークレットを設定し、このアドレスを Valid redirect URIs に追加します。グループを送るには mapper \"Group Membership\" を追加し、\"Full group path\" をオフにしてください。"
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "Okta の認可サーバでサインインします。",
+        "register": "Okta で：Applications › Create App Integration (OIDC, Web application) を作成し、このアドレスを sign-in redirect URI としてください。authorization server に groups クレームを追加（正規表現でフィルタ）して、グループをトークンに含めます。"
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "GitHub でサインインします。ルールは組織（\"org\"）とチーム（\"org/team\"）にマッチします；アカウントには検証済みのプライマリメールが必要です。",
+        "register": "GitHub で：Settings › Developer settings › OAuth Apps › New OAuth App を作成し、このアドレスを authorization callback URL として入力し、クライアントシークレットを作成します。OAuth アプリを制限している組織は、このアプリを承認しない限りログイン時に表示されません。"
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "OpenID Connect のディスカバリドキュメントを公開している任意の認証プロバイダ。",
+        "register": "プロバイダに対して、このアドレスを redirect URI とする confidential または public クライアントを登録してください。グループは ID トークン内に含める必要があります（デフォルトのクレームは \"groups\"）。"
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "ID トークンを発行しない純粋な OAuth 2.0 を使うプロバイダ：ユーザー識別は userinfo エンドポイントで行われます。",
+        "register": "プロバイダにこのアドレスを redirect URI としてクライアント登録し、authorization、token、userinfo のエンドポイントおよび userinfo のレスポンス内のフィールド名を入力してください。"
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "LDAP ディレクトリのユーザー名とパスワードでサインインします。"
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "Active Directory ドメインの Windows アカウント名とパスワードでサインインします。"
+      }
+    },
+    "field": {
+      "issuer": "Issuer URL",
+      "serverUrl": "サーバー URL",
+      "realm": "Realm",
+      "domain": "Okta ドメイン",
+      "authServer": "認可サーバ",
+      "allowedDomains": "許可ドメイン",
+      "tenantId": "テナント ID",
+      "tenant": "B2C テナント名",
+      "policy": "ユーザーフロー（ポリシー）",
+      "region": "AWS リージョン",
+      "userPoolId": "ユーザープール ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
+      "idField": "ID フィールド",
+      "emailField": "メールフィールド",
+      "nameField": "名前フィールド",
+      "groupsField": "グループフィールド",
+      "baseDn": "ベース DN",
+      "userFilter": "ユーザーフィルター",
+      "groupBaseDn": "グループのベース DN",
+      "groupFilter": "グループフィルター",
+      "security": "接続のセキュリティ",
+      "caCertificate": "CA 証明書"
+    },
+    "fieldHint": {
+      "tenantId": "テナントの GUID（\"common\" やドメイン名ではありません）。",
+      "allowedDomains": "カンマ区切り。ここで指定したドメインの Google Workspace アカウントのみサインインできます。",
+      "idField": "ユーザー情報（userinfo）の応答内でユーザーを識別するフィールド。変更されることはありません。",
+      "groupsField": "省略可。指定しない場合はデフォルトロールのみが適用されます。",
+      "ldap_serverUrl": "ldaps:// または ldap://。標準以外のポートの場合はポートも指定します。",
+      "ldap_userFilter": "{username} を含める必要があります。ログイン時に入力した名前に置き換えられます。",
+      "ldap_idField": "ユーザーを識別する属性。変わることはありません。",
+      "ldap_groupBaseDn": "任意。入力すると、ユーザーの属性を読み取る代わりに、ここでグループを検索します。直接のメンバーのみが対象です。",
+      "ldap_caCertificate": "任意。プライベート認証局の PEM 証明書。"
+    },
+    "form": {
+      "back": "アクセスへ戻る",
+      "titleNew": "サインインシステムを追加",
+      "titleEdit": "サインインシステム {{name}}",
+      "pickType": "プロバイダ種別",
+      "pickTypeFirst": "まずプロバイダ種別を選択してください。",
+      "label": "名前",
+      "labelHint": "ログインボタンに表示されます。例：\"Sign in with Company SSO\"。",
+      "id": "識別子",
+      "idHint": "小文字の英字、数字、ダッシュ。後から変更できません。",
+      "lockedHint": "アカウントが連携している間はロックされています。別の認証プロバイダを接続するには、新しいサインインシステムを作成してください。",
+      "clientId": "クライアント ID",
+      "clientSecret": "クライアントシークレット",
+      "secretKept": "保存済み：維持する場合は空のままにしてください",
+      "secretNone": "なし（パブリッククライアント、PKCE）",
+      "removeSecret": "保存済みシークレットを削除",
+      "redirectUri": "リダイレクト URI",
+      "publicUrlWarning": "このアドレスは localhost を使用しているため、プロバイダがユーザを誤った場所に返します。まずサービスの公開 URL を設定してください（設定 › 一般）。",
+      "enabled": "有効",
+      "enabledHint": "ログインページにこのシステムのボタンを追加します。",
+      "test": "接続テスト",
+      "testing": "テスト中…",
+      "testOk": "接続確認済み",
+      "testFailed": "接続に失敗しました",
+      "testHintOidc": "プロバイダのディスカバリドキュメントを読み込みます。ログインは試行しません。",
+      "testHintOauth": "プロバイダのエンドポイントが応答するかを確認するだけで、ログインは試行しません。",
+      "mappings": "グループマッピング",
+      "mappingsHint": {
+        "group": "IdP グループのメンバーにはロールとルーターが与えられます。ルールは次の順序で評価されます：最初に一致したルールがロールを決定し、一致したすべてのルールの組み合わせがルーターを与えます。",
+        "domain": "Google Workspace ドメインのユーザーにはロールとルーターが与えられます。ルールは次の順序で評価されます：最初に一致したルールがロールを決定し、一致したすべてのルールの組み合わせがルーターを与えます。",
+        "org": "GitHub 組織（\"org\"）またはチーム（\"org/team\"）のメンバーにはロールとルーターが与えられます。ルールは次の順序で評価されます：最初に一致したルールがロールを決定し、一致したすべてのルールの組み合わせがルーターを与えます。"
+      },
+      "noMappings": "まだルールがありません。",
+      "addRule": "ルールを追加",
+      "removeRule": "{{group}} のルールを削除",
+      "role": "ロール",
+      "allRouters": "すべてのルーター",
+      "defaultRole": "デフォルトロール",
+      "defaultRoleNone": "なし：一致するルールがないユーザーは拒否されます",
+      "defaultRoleHint": "一致するルールがないユーザーには、このロールがすべてのルーターに適用されます；設定がない場合はログインが拒否されます。",
+      "groupsClaim": "Groups クレーム",
+      "groupsClaimHint": "グループを列挙するクレーム（または userinfo のフィールド）。空欄にするとタイプのデフォルトが使われます。",
+      "scopes": "スコープ",
+      "scopesHint": "スペース区切り。空欄にするとタイプのデフォルトが使われます。",
+      "sessionMaxHours": "セッション継続時間（時間）",
+      "sessionMaxHoursHint": "認証プロバイダでのログイン後、セッションを更新できる最大時間（1〜720 時間）。これを過ぎると再ログインが必要になります。デフォルトは 12 時間です。",
+      "deviceLogin": "ブラウザーを使わないコマンドラインサインイン",
+      "deviceLoginHint": "SSH、コンテナー、CI 向け：コマンドラインに表示されたコードを別の端末で入力します。",
+      "bindDn": "バインド DN",
+      "bindPassword": "バインドパスワード",
+      "securityNone": "なし",
+      "plaintextWarning": "暗号化しないと、パスワードは平文でネットワークを流れます。",
+      "testHintLdap": "接続してバインド DN でサインインし、ベース DN を読み取ります。ユーザーのログインは試しません。",
+      "testNeedsPassword": "接続をテストするには、保存するか、バインドパスワードを入力し直してください。",
+      "groupsAttribute": "グループ属性",
+      "groupsAttributeHint": "グループを列挙するユーザー属性。空欄の場合は memberOf です。グループのベース DN を設定すると無視されます。"
+    }
   }
 }

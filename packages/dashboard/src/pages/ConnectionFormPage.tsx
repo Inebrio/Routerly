@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useFieldErrors } from '../hooks/useFieldErrors';
 import { ProviderLogo } from '../components/ProviderLogo';
 import { useTranslation, Trans } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -11,8 +12,9 @@ import {
 import DecisionEgressNotice from '../components/DecisionEgressNotice';
 import { useAuth } from '../AuthContext';
 import {
-  ConnectionCredentialsFields, emptyCredentialValues, type CredentialValues,
+  ConnectionCredentialsFields, emptyCredentialValues, type CredentialValues, oauthTokenBlocksSave,
 } from '../components/ConnectionCredentialsFields';
+import { GithubCopilotAuth } from '../components/GithubCopilotAuth';
 import { QuotaSourcesEditor, QuotaReadings, quotaForSave, quotaSourcesInvalid } from '../components/QuotaSourcesEditor';
 import { PrivacyEffects } from '../components/PrivacyEffects';
 import { PrivacyMetadataEditor, privacyForSave, privacyMetadataInvalid } from '../components/PrivacyMetadataEditor';
@@ -67,6 +69,9 @@ export function ConnectionFormPage() {
   const [catalogSyncChoice, setCatalogSyncChoice] = useState<boolean | null>(null);
   const catalogSync = catalogSyncChoice ?? !(CATALOG_SYNC_DEFAULT_OFF as readonly string[]).includes(providerId);
   const [values, setValues] = useState<CredentialValues>(emptyCredentialValues());
+  const fields = useFieldErrors();
+  // github-copilot: id of the finished device authorization; the token stays in the service.
+  const [authorizationId, setAuthorizationId] = useState('');
   const [oauthTest, setOauthTest] = useState<{ status: 'idle' | 'testing' | 'ok' | 'error'; msg?: string }>({ status: 'idle' });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -152,12 +157,16 @@ export function ConnectionFormPage() {
   }
 
   async function handleSave() {
+    // A token with a space inside is not sent: the field says why (ROUT-935).
+    if (oauthTokenBlocksSave(providerId, values.apiKey)) return;
+    fields.reset();
     if (quotaSourcesInvalid(quota)) { setErr(t('connections.form.quota.limitRequired')); return; }
     if (privacyMetadataInvalid(privacy)) { setErr(t('privacy.errors.invalid')); return; }
     setSaving(true);
     setErr('');
     const credentials: Record<string, string> = {
       ...(values.apiKey ? { apiKey: values.apiKey } : {}),
+      ...(providerId === 'github-copilot' && authorizationId ? { authorizationId } : {}),
       ...(values.cfClearance ? { cfClearance: values.cfClearance } : {}),
       ...(values.azureResourceName ? { azureResourceName: values.azureResourceName } : {}),
       ...(values.azureDeploymentId ? { azureDeploymentId: values.azureDeploymentId } : {}),
@@ -208,7 +217,10 @@ export function ConnectionFormPage() {
         navigate(`/dashboard/connections/${encodeURIComponent(created.id)}`);
       }
     } catch (e) {
-      setErr(e instanceof Error ? e.message : (isEditing ? t('connections.form.errors.updateFailed') : t('connections.form.errors.createFailed')));
+      // The token field carries its own server message; anything else goes to the page.
+      if (!fields.fromError(e).includes('credentials.apiKey')) {
+        setErr(e instanceof Error ? e.message : (isEditing ? t('connections.form.errors.updateFailed') : t('connections.form.errors.createFailed')));
+      }
       setSaving(false);
     }
   }
@@ -336,12 +348,16 @@ export function ConnectionFormPage() {
               onChange={patch => setValues(v => ({ ...v, ...patch }))}
               editing={isEditing}
               endpointRequired={false}
+              tokenError={fields.errors['credentials.apiKey']}
               oauthTest={providerId === 'openai-oauth'
                 ? { status: oauthTest.status, msg: oauthTest.msg, onTest: handleTestOAuth }
                 : undefined}
+              credential={providerId === 'github-copilot'
+                ? <GithubCopilotAuth key={id ?? 'new'} editing={isEditing} canManage={canManage} onAuthorized={setAuthorizationId} />
+                : undefined}
             />
             {providers.find(d => d.id === providerId)?.protocol === 'decision' && <DecisionEgressNotice />}
-            {isEditing && (
+            {isEditing && providerId !== 'github-copilot' && (
               <p className="section-desc" style={{ marginTop: 4 }}>{t('connections.form.credentialsBlankHint')}</p>
             )}
 
@@ -370,7 +386,8 @@ export function ConnectionFormPage() {
           {/* Next to the save button: at the top of a long form a failed save looked like nothing happened. */}
           {err && <div className="form-error" role="alert" style={{ marginTop: 24 }}>{err}</div>}
           <div style={{ display: 'flex', gap: 8 }}>
-            {canManage && <button type="submit" className="btn btn-primary" disabled={saving}>
+            {canManage && <button type="submit" className="btn btn-primary" disabled={saving || oauthTokenBlocksSave(providerId, values.apiKey)
+              || (providerId === 'github-copilot' && !isEditing && !authorizationId)}>
               {saving ? <span className="spinner" /> : <><Save size={14} /> {isEditing ? t('connections.form.save') : t('connections.form.create')}</>}
             </button>}
             <button type="button" className="btn btn-secondary" onClick={goBack}>

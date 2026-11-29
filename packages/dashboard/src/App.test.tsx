@@ -338,7 +338,7 @@ describe('ProtectedLayout — telemetry banner', () => {
 // __resetPermissionCheckForTests() clears it between cases so each test can
 // observe the first-check behaviour and prove a second mount does not re-fetch.
 // Must run before any test that navigates the router away from '/dashboard'
-// (e.g. Sign Out further down) since the router instance is a module singleton.
+// (e.g. Sign out further down) since the router instance is a module singleton.
 
 describe('ProtectedLayout — permission warning banner', () => {
   beforeEach(() => {
@@ -536,7 +536,7 @@ describe('Sidebar', () => {
     await waitFor(() => screen.getByText('Experiments'));
     const labels = Array.from(document.querySelectorAll('.sidebar-nav .nav-label')).map(el => el.textContent);
     expect(labels).toEqual([
-      'Overview', 'Providers', 'Routers', 'MCP Gateway', 'Spend groups',
+      'Overview', 'Providers', 'Routers', 'MCP gateway', 'Spend groups',
       'Experiments', 'Usage', 'Playground',
     ]);
     // Connect app is a setup step, not a daily destination: it sits with Settings.
@@ -649,11 +649,11 @@ describe('Sidebar — Settings and Help NavLink active class', () => {
   });
 });
 
-describe('Sidebar — Sign Out', () => {
-  it('calls logout and navigates to login on Sign Out click', async () => {
+describe('Sidebar — Sign out', () => {
+  it('calls logout and navigates to login on Sign out click', async () => {
     renderApp();
     await waitFor(() => screen.getByText('Overview'));
-    await userEvent.click(screen.getByTitle('Sign Out'));
+    await userEvent.click(screen.getByTitle('Sign out'));
     expect(logoutFn).toHaveBeenCalled();
     // After logout, LoginPage (mocked) should render
     await waitFor(() => expect(screen.getByText('LoginPage')).toBeTruthy());

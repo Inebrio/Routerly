@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { protocolError, protocolForUrl, upstreamErrorBody, upstreamErrorText, retryAfterHeaders } from './protocol-errors.js';
+import { protocolError, protocolForUrl, upstreamErrorBody, upstreamErrorBodyFor, upstreamErrorText, retryAfterHeaders } from './protocol-errors.js';
 
 describe('protocol-errors', () => {
   it('retryAfterHeaders keeps only retry-after headers, from record or Headers', () => {
@@ -57,3 +57,27 @@ describe('protocol-errors', () => {
     expect(upstreamErrorText(502, undefined)).toBe('502 Upstream provider returned HTTP 502 with no error body');
   });
 });
+
+describe('upstreamErrorBodyFor (ROUT-935)', () => {
+  it('names the connection on a 401 of an OAuth model, in the client protocol', () => {
+    const body = upstreamErrorBodyFor('anthropic', { connectionLabel: 'Claude Max' }, 401, { type: 'error', error: { type: 'authentication_error', message: 'invalid x-api-key' } }) as any
+    expect(body.type).toBe('error')
+    expect(body.error.message).toBe('The OAuth token of connection "Claude Max" is invalid or expired. Reconnect the account or save a new token.')
+  })
+
+  it('does not mention a token to save on a github-copilot connection (ROUT-655)', () => {
+    const body = upstreamErrorBodyFor('openai', { provider: 'github-copilot', connectionLabel: 'Work' }, 401, {}) as any
+    expect(body.error.message).toBe('The OAuth token of connection "Work" is invalid or expired. Reconnect the account.')
+  })
+
+  it('keeps the provider text for a 401 of an API-key model and for other statuses of OAuth models', () => {
+    const raw = { type: 'error', error: { type: 'authentication_error', message: 'invalid x-api-key' } }
+    expect(upstreamErrorBodyFor('anthropic', undefined, 401, raw)).toEqual(upstreamErrorBody('anthropic', 401, raw))
+    expect(upstreamErrorBodyFor('anthropic', { connectionLabel: 'Claude Max' }, 429, raw)).toEqual(upstreamErrorBody('anthropic', 429, raw))
+  })
+
+  it('still names the connection when the 401 has no body', () => {
+    const body = upstreamErrorBodyFor('openai', { connectionLabel: 'Codex' }, 401, undefined) as any
+    expect(body.error.message).toContain('"Codex"')
+  })
+})

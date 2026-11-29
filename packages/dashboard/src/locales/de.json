@@ -255,7 +255,7 @@
         "semantic-intent": "Klassifiziert die Anfrage nach semantischem Intent mittels Embeddings und beschränkt den Kandidatenpool dann auf die diesem Intent zugeordneten Modelle. Sichere Treffer filtern den Pool hart; mehrdeutige Treffer vereinen die Top-2-Pools; unbekannte Anfragen lassen alle Kandidaten durch.",
         "model-preference": "Wenn der Client ein bestimmtes Modell anfordert (nicht routerly/ada), vergibt sie diesem Modell einen konfigurierbaren Bonuswert. Wenn keine Präferenz geäußert wird, hält sich die Richtlinie zurück. Die Position in der Liste bestimmt, wie stark die Präferenz gegenüber anderen Richtlinien wiegt.",
         "quota-first": "Bevorzugt Modelle, deren Verbindung noch kostenloses Kontingent hat. Ist es aufgebraucht, erhält das Modell die Basispunktzahl oder wird nur als letzte Option versucht.",
-        "decision": "Ein Entscheidungsmodell beurteilt die Anfrage. Im Modus Modelle bewertet es jeden Kandidaten; im Modus Intents erkennt es die Kategorie und schließt die Kandidaten außerhalb dieser aus. Wenn es unsicher ist oder nicht antwortet, greift die Policy nicht ein.",
+        "decision": "Ein Entscheidungsmodell beurteilt die Anfrage. Im Modus Modelle bewertet es jeden Kandidaten; im Modus intents erkennt es die Kategorie und schließt die Kandidaten außerhalb dieser aus. Wenn es unsicher ist oder nicht antwortet, greift die Policy nicht ein.",
         "quota-reserve": "Reserviert den letzten Teil eines Anbieterkontingents für die Prioritätsrouter. Unterhalb der Reserve versuchen die übrigen Router zuerst die Pay-per-use-Modelle und erst danach das kontingentbasierte Modell; das Modell wird nie ausgeschlossen und keine Anfrage wird blockiert."
       },
       "selectModel": "Modell auswählen",
@@ -353,7 +353,7 @@
         "modePick": "Wählen Sie, wie das Modell die Anfrage beurteilt.",
         "modelsHint": "Es bewertet jeden Kandidaten des Routers. Seine Bewertungen fließen zusammen mit den anderen Policies ein.",
         "intentsModeHint": "Es erkennt die Kategorie der Anfrage und behält nur die Kandidaten dieser Kategorie bei.",
-        "intentsHint": "Jeder Intent gruppiert Beispielphrasen einer Kategorie. Legen Sie die Kandidatenmodelle jedes Intents im Tab Routing des Routers fest.",
+        "intentsHint": "Jeder Intent gruppiert Beispielphrasen einer Kategorie. Legen Sie die Kandidatenmodelle jedes intents im Tab routing des Routers fest.",
         "guidanceHint": "Die modellspezifische Anleitung des Tabs Modelle gilt auch für diese Policy.",
         "minConfidenceHint": "Unterhalb dieser Konfidenz greift die Policy nicht ein."
       }
@@ -481,13 +481,19 @@
         "openaiLoginStep": "Melde dich mit deinem ChatGPT Plus/Pro-Konto in der Codex-Desktop-App an.",
         "openaiAutoRefreshStep": "Routerly liest deinen Access Token aus <code>~/.codex/auth.json</code> und aktualisiert ihn automatisch. Kein manuelles Kopieren erforderlich.",
         "openaiAuthFilePathStep": "Lasse das Feld <em>Pfad zur Auth-Datei</em> leer, um den Standard zu verwenden, oder gib einen benutzerdefinierten Pfad ein, falls deine Codex-App die Auth-Daten anderswo speichert.",
-        "openaiTermsNote": "Die Nutzung des Abonnements über ein Gateway kann gegen die Bedingungen des Anbieters verstoßen."
+        "openaiTermsNote": "Die Nutzung des Abonnements über ein Gateway kann gegen die Bedingungen des Anbieters verstoßen.",
+        "tokenWhitespace": "Das Token enthält Leerzeichen oder Zeilenumbrüche. Fügen Sie das ganze Token ohne sie erneut ein."
       },
       "copyCode": {
         "copiedTooltip": "Kopiert!",
         "copyTooltip": "In die Zwischenablage kopieren",
         "copiedLabel": "Kopiert",
         "copyLabel": "Kopieren"
+      },
+      "apiKeyTokenLabel": "API-Schlüssel / Token",
+      "ollamaCloud": {
+        "keyPlaceholder": "Ollama-Cloud-API-Schlüssel",
+        "keyInstructions": "Schlüssel erstellen unter <site>ollama.com/settings/keys</site>. Standard-Endpunkt: https://ollama.com/v1"
       }
     },
     "copyBlock": {
@@ -505,7 +511,8 @@
         "openclaw": "Führe dies einmal aus. OpenClaw verwendet standardmäßig den sse-Transport, den Routerly nicht bereitstellt, daher wird der Transport explizit gesetzt.",
         "cursor": "Füge dies in <code>~/.cursor/mcp.json</code> ein, oder in <code>.cursor/mcp.json</code>, um es auf ein Projekt zu beschränken.",
         "cline": "Füge dies in <code>~/.cline/mcp.json</code> ein, oder füge es unter Configure MCP Servers im Cline-Panel ein.",
-        "zed": "Füge dies in deine Zed-<code>settings.json</code> ein, neben anderen Context-Servern."
+        "zed": "Füge dies in deine Zed-<code>settings.json</code> ein, neben anderen Context-Servern.",
+        "chatgptDesktop": "Öffne <code>~/.codex/config.toml</code> (oder <code>$CODEX_HOME/config.toml</code>, falls die Variable gesetzt ist), füge diesen Block am Ende der Datei ein und starte ChatGPT Desktop neu. Die App liest diese Datei im Codex-Modus; der Chat-Modus ist nicht abgedeckt."
       }
     },
     "unsavedChanges": {
@@ -521,17 +528,6 @@
         "optimizers": "Optimizer",
         "routerOverhead": "Router-Overhead",
         "compactor": "Compactor"
-      },
-      "policyType": {
-        "llm": "KI-Routing",
-        "rateLimit": "Ratenbegrenzung",
-        "budgetRemaining": "Restbudget",
-        "windowPacing": "Fenster-Taktung",
-        "semanticIntent": "Semantischer Intent",
-        "modelPreference": "Modellpräferenz",
-        "quotaFirst": "Kontingent zuerst",
-        "quotaReserve": "Kontingent-Reserve",
-        "decision": "Entscheidungsmodell"
       },
       "systemPrompt": "System-Prompt",
       "responseText": "Antworttext",
@@ -675,7 +671,6 @@
         "window": "Zeitfenster",
         "noData": "Keine Kontingentdaten",
         "reserve": "Reserve",
-        "title": "Kontingent-Reserve",
         "source": "Quelle",
         "extraCost": "Zusatzkosten pro 1M Token",
         "kept": "Beibehalten",
@@ -705,6 +700,12 @@
           "no_intent": "Die Anfrage passt zu keinem Intent.",
           "no_candidate": "Kein Modell des erkannten Intents ist auf diesem Router aktiv."
         }
+      },
+      "panel": {
+        "routerRequest": "Router-Anfrage",
+        "routerResponse": "Router-Antwort",
+        "modelRequest": "Modell-Anfrage",
+        "modelResponse": "Modell-Antwort"
       }
     },
     "rankingAlgorithm": {
@@ -720,7 +721,7 @@
         "decision-model": {
           "label": "Entscheidungsmodell",
           "description": "Ein Entscheidungsmodell erhält die Anfrage und die Ergebnisse aller Richtlinien und sortiert alle Kandidaten. Wenn es nicht antworten kann oder zu unsicher ist, übernimmt stattdessen der Standardalgorithmus das Ranking.",
-          "orchestratorDescription": "Ein Entscheidungsmodell erhält die Anfrage und die Signale jedes Kandidaten-Routers (Zustand, Rate, Fairness, Leistung, Budget) und sortiert diese. Wenn es nicht antworten kann oder zu unsicher ist, übernimmt stattdessen der Standardalgorithmus das Ranking."
+          "orchestratorDescription": "Ein Entscheidungsmodell erhält die Anfrage und die Signale jedes Kandidaten-Routers („$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“, „$t(common.routingPolicies.labels.budget-remaining)“) und sortiert diese. Wenn es nicht antworten kann oder zu unsicher ist, übernimmt stattdessen der Standardalgorithmus das Ranking."
         }
       },
       "fromProfileHint": "Angezeigt aus dem zugewiesenen Routing-Profil. Ändere es auf der Profilseite.",
@@ -1216,8 +1217,8 @@
         "systemShutdown": "System – Herunterfahren",
         "systemUpdateAvailable": "System – Update verfügbar",
         "systemPermissionsUnsafe": "System – Unsichere Dateiberechtigungen",
-        "quotaThresholdReached": "Budget – Modellkontingent nahe am Limit",
-        "quotaExhausted": "Budget – Modellkontingent ausgeschöpft",
+        "quotaThresholdReached": "Budget – Model Quota near Limit",
+        "quotaExhausted": "Budget – Model Quota exhausted",
         "quotaReset": "Budget – Modellkontingent zurückgesetzt"
       },
       "removeChannelTooltip": "Kanal entfernen",
@@ -1623,8 +1624,14 @@
       "add": "Hinzufügen",
       "removeConfirm": "Repository \"{{url}}\" entfernen?",
       "channelDefault": "Standard des Repositorys",
-      "verifiedOf": "{{verified}} von {{total}} Modellen verifiziert. Zuletzt verifiziert: {{date}}.",
-      "verifiedNone": "0 von {{total}} Modellen verifiziert: Es wird kein Modell vorgeschlagen."
+      "causes": {
+        "http_error": "{{file}}: HTTP-Status {{status}}",
+        "timeout": "{{file}}: keine Antwort rechtzeitig",
+        "unreachable": "{{file}}: Host nicht erreichbar",
+        "invalid_content": "{{file}}: kein gültiger Katalog",
+        "checksum_mismatch": "{{file}}: Prüfsumme stimmt nicht überein",
+        "no_file": "index.json: keine Datei für Version {{version}}"
+      }
     },
     "about": {
       "headings": {
@@ -1682,7 +1689,8 @@
       "errors": {
         "loadFailed": "Einstellungen konnten nicht geladen werden",
         "saveFailed": "Einstellungen konnten nicht gespeichert werden"
-      }
+      },
+      "filePermissionsHeading": "Dateiberechtigungen"
     },
     "title": "Einstellungen",
     "subtitle": "Konfiguration für Routerly",
@@ -1695,46 +1703,8 @@
       "users": "Benutzer",
       "roles": "Rollen",
       "audit": "Audit-Log",
-      "about": "Über"
-    },
-    "sso": {
-      "title": "Einmalanmeldung (OIDC)",
-      "intro": "Lassen Sie Personen sich über Ihren Identitätsanbieter anmelden. Konten werden bei der ersten Anmeldung angelegt; Rolle und Router stammen aus den Gruppen, die der Anbieter sendet. Lokale Konten funktionieren weiterhin.",
-      "enabled": "Einmalanmeldung aktivieren",
-      "enabledHint": "Fügt der Anmeldeseite die Schaltfläche „Mit Einmalanmeldung anmelden“ hinzu.",
-      "issuer": "Aussteller-URL",
-      "clientId": "Client-ID",
-      "clientSecret": "Client-Geheimnis",
-      "secretKept": "Gespeichert — leer lassen, um es beizubehalten",
-      "secretNone": "Keines (öffentlicher Client, PKCE)",
-      "removeSecret": "Gespeichertes Geheimnis entfernen",
-      "redirectUri": "Weiterleitungs-URI",
-      "redirectUriHint": "Registrieren Sie diese Adresse beim Identitätsanbieter als erlaubte Weiterleitung.",
-      "groupsClaim": "Gruppen-Claim",
-      "groupsClaimHint": "Claim des ID-Tokens, der die Gruppen des Benutzers auflistet.",
-      "defaultRole": "Rolle, wenn keine Gruppe passt",
-      "defaultRoleNone": "Keine — Anmeldung ablehnen",
-      "defaultRoleHint": "Ist eine Rolle gesetzt, erhalten Benutzer ohne zugeordnete Gruppe diese auf jedem Router.",
-      "mappings": "Gruppenzuordnung",
-      "mappingsHint": "Die erste passende Regel vergibt die Rolle; alle passenden Regeln zusammen vergeben die Router. Eine Regel ohne Router gilt für alle Router. Rolle und Router werden bei jeder Anmeldung aktualisiert.",
-      "noMappings": "Noch keine Regel: Niemand kann sich anmelden, solange keine Standardrolle gesetzt ist.",
-      "group": "Gruppe des Identitätsanbieters",
-      "role": "Rolle",
-      "allRouters": "Alle Router",
-      "addRule": "Regel hinzufügen",
-      "removeRule": "Regel für {{group}} entfernen",
-      "save": "Speichern",
-      "test": "Verbindung testen",
-      "saved": "Einstellungen für die Einmalanmeldung gespeichert.",
-      "testOk": "{{issuer}} antwortet und veröffentlicht ein gültiges Discovery-Dokument.",
-      "errors": {
-        "loadFailed": "Die Einstellungen für die Einmalanmeldung konnten nicht geladen werden",
-        "saveFailed": "Die Einstellungen für die Einmalanmeldung konnten nicht gespeichert werden",
-        "testFailed": "Der Identitätsanbieter war nicht erreichbar"
-      },
-      "sessionMaxHours": "Sitzungsdauer (Stunden)",
-      "sessionMaxHoursHint": "Nach dieser Anzahl von Stunden seit der Anmeldung beim Identitätsanbieter müssen sich Personen dort erneut anmelden. Gruppenänderungen und Entfernungen beim Anbieter werden dann wirksam (die bereits geöffnete Sitzung kann bis zu eine Stunde länger gelten). Von 1 bis 720.",
-      "publicUrlWarning": "Die Weiterleitungs-URI verwendet localhost, Sie befinden sich aber nicht auf diesem Rechner. Legen Sie zuerst die öffentliche URL unter Einstellungen › Allgemein fest (CLI: routerly service configure --public-url) und registrieren Sie dann die hier angezeigte Weiterleitungs-URI beim Identitätsanbieter."
+      "about": "Über",
+      "access": "Zugriff"
     }
   },
   "routers": {
@@ -1939,7 +1909,7 @@
         "createRouter": "Router erstellen",
         "createOrchestrator": "Orchestrator erstellen",
         "createPassthrough": "Passthrough erstellen",
-        "quotaPriorityHint": "Ein Prioritätsrouter verwendet ein kontingentbasiertes Modell auch unterhalb der Reserve der Richtlinie Kontingent-Reserve weiter; unterhalb der Reserve versuchen die übrigen Router zuerst die Pay-per-use-Modelle. Das ist nur relevant, wenn der Router diese Richtlinie verwendet.",
+        "quotaPriorityHint": "Ein Prioritätsrouter verwendet ein kontingentbasiertes Modell auch unterhalb der Reserve von „$t(common.routingPolicies.labels.quota-reserve)“ weiter; unterhalb der Reserve versuchen die übrigen Router zuerst die Pay-per-use-Modelle. Das ist nur relevant, wenn der Router diese Richtlinie verwendet.",
         "quotaPriority": "Kontingentpriorität",
         "quotaPriorityToggle": "Prioritätsrouter für das Kontingent"
       }
@@ -1949,7 +1919,7 @@
       "candidateRouters": "Kandidaten-Router",
       "candidateRoutersHint": "Die Router, an die dieser Orchestrator Anfragen weiterleitet. Die Gewichtung beeinflusst, wie oft jeder Kandidat gewählt wird; hier werden nur Name, ID, Gewichtung und optionale kandidatenspezifische Limits angezeigt.",
       "routingPolicies": "Routing-Richtlinien",
-      "routingPoliciesHint": "Ein Orchestrator bewertet jeden Kandidaten-Router als Ganzes, daher gelten hier nur Integritäts-, Ratenlimit- und Fairness-Richtlinien. Die anderen Richtlinientypen wählen zwischen den eigenen Modellen eines Routers, die ein Orchestrator nicht hat.",
+      "routingPoliciesHint": "Ein Orchestrator bewertet jeden Kandidaten-Router als Ganzes, daher gelten hier nur diese Richtlinien: „$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“ und „$t(common.routingPolicies.labels.budget-remaining)“. Die anderen Richtlinientypen wählen zwischen den eigenen Modellen eines Routers, die ein Orchestrator nicht hat.",
       "router": "Router",
       "selectRouter": "Router auswählen",
       "weight": "Gewichtung",
@@ -2092,7 +2062,9 @@
         "saveFailed": "Fehler beim Speichern der Optimizer",
         "previewFailed": "Fehler beim Ausführen der Vorschau",
         "noProfileAvailable": "Kein Optimizer-Profil verfügbar. Erstelle eines auf der Profile-Seite."
-      }
+      },
+      "enable": "Optimizer aktivieren",
+      "offHint": "Aus: Es läuft kein Optimizer, Anfragen werden unverändert gesendet. Profil und gespeicherte Schritte bleiben erhalten; einschalten, um sie wieder zu nutzen."
     },
     "token": {
       "newButton": "Neuer Token",
@@ -2266,6 +2238,15 @@
         "assignFailed": "Zuweisen des Sicherheitsprofils fehlgeschlagen",
         "saveFailed": "Fehler beim Speichern der Sicherheitseinstellungen",
         "noProfileAvailable": "Kein Sicherheitsprofil verfügbar. Erstelle eines auf der Profile-Seite."
+      },
+      "enable": "Sicherheit aktivieren",
+      "offHint": "Aus: Es läuft keine Guardrail- oder PII-Prüfung, Anfragen gehen unverändert weiter. Gespeicherte Regeln, PII-Richtlinien und Profil bleiben erhalten; schalte die Sicherheit ein, um sie wieder auszuführen.",
+      "confirmOff": {
+        "message": "Wenn du die Sicherheit ausschaltest, stoppen die Guardrail- und PII-Prüfungen auf diesem Router. Anfragen werden ohne sie gesendet.",
+        "counts": "Regeln: {{rules}} · PII-Richtlinien: {{pii}}",
+        "profile": "Profil: {{profile}}",
+        "fallback": "Die betroffenen Elemente konnten nicht gezählt werden. Anfragen werden ohne Guardrail- und PII-Prüfungen gesendet.",
+        "confirm": "Sicherheit ausschalten"
       }
     },
     "profileDraft": {
@@ -2283,7 +2264,7 @@
       "title": "Kompaktor",
       "description": "Passt die Anfrage in das Kontextfenster des für jeden Versuch gewählten Modells ein. Läuft nach dem Routing, getrennt von Optimierern.",
       "noPermission": "Sie haben keine Berechtigung, den Kompaktierer zu sehen.",
-      "offHint": "Anfragen werden unverändert gesendet. Aktivieren Sie es, um Anfragen zu komprimieren, die nicht in das Kontextfenster des gewählten Modells passen.",
+      "offHint": "Anfragen werden unverändert gesendet. Aktivieren Sie es, um Anfragen zu komprimieren, die nicht in das Kontextfenster des gewählten Modells passen. Die gespeicherte Konfiguration bleibt erhalten.",
       "enable": "Kompaktierer aktivieren",
       "contextCheck": {
         "label": "Kontextprüfung",
@@ -2321,7 +2302,7 @@
         "loadFailed": "Modelle konnten nicht geladen werden",
         "saveFailed": "Fehler beim Speichern des Kompaktierers",
         "targetRange": "Das Ziel muss eine ganze Zahl von 10 bis 100 sein.",
-        "summaryModelRequired": "Wählen Sie ein Zusammenfassungsmodell: Die LLM-Zusammenfassungsrichtlinie ist aktiviert."
+        "summaryModelRequired": "Wählen Sie ein Zusammenfassungsmodell: Die Richtlinie „$t(routers.compactor.policy.llm-summary.label)“ ist aktiviert."
       },
       "modeHints": {
         "never": "Richtlinien werden nie ausgeführt.",
@@ -2560,8 +2541,21 @@
           "origin_measured": "Von Routerly gemessen"
         },
         "freeWindow": "Fenster des kostenlosen Kontingents",
-        "freeWindowHint": "Fenster dieser Verbindung mit dem kostenlosen Kontingent, gelesen von der quota-first-Richtlinie. Leer = kein kostenloses Kontingent.",
+        "freeWindowHint": "Fenster dieser Verbindung mit dem kostenlosen Kontingent, gelesen von „$t(common.routingPolicies.labels.quota-first)“. Leer = kein kostenloses Kontingent.",
         "freeWindowNone": "Keines"
+      },
+      "copilot": {
+        "termsNote": "Inoffizielle Integration: Die Copilot-API ist nicht öffentlich dokumentiert. Prüfen Sie, ob Ihr Tarif und die Richtlinie Ihrer Organisation die Nutzung über ein Gateway erlauben. Eine Copilot-Lizenz gilt für eine Person.",
+        "authorize": "Mit GitHub autorisieren",
+        "reauthorize": "Erneut mit GitHub autorisieren",
+        "openStep": "Öffnen Sie",
+        "waiting": "Warten auf Ihre Autorisierung auf GitHub…",
+        "authorized": "Autorisiert. Speichern Sie die Verbindung, um das Token abzulegen.",
+        "expired": "Der Code ist abgelaufen. Starten Sie die Autorisierung erneut.",
+        "denied": "Autorisierung auf GitHub abgelehnt.",
+        "authorizeFirst": "Autorisieren Sie vor dem Speichern mit GitHub.",
+        "noAccess": "Dieses Konto hat keinen Zugriff auf GitHub Copilot.",
+        "unreachable": "GitHub ist nicht erreichbar. Versuchen Sie es erneut."
       }
     },
     "tree": {
@@ -2620,7 +2614,10 @@
         "resetFilters": "Filter zurücksetzen"
       },
       "empty": {
-        "noMatches": "Keine Modelle entsprechen deinen Filtern."
+        "noMatches": "Keine Modelle entsprechen deinen Filtern.",
+        "noneTitle": "Keine Modelle zum Vorschlagen",
+        "noneDesc": "Der Katalog hat hier kein Modell zum Vorschlagen. Füge das Modell von Hand hinzu.",
+        "noneProviderDesc": "Der Katalog enthält für diesen Anbieter keine Modelle: Füge das Modell von Hand mit der ID des Anbieters hinzu"
       },
       "columns": {
         "model": "Modell",
@@ -2842,7 +2839,8 @@
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max-Abonnement)",
-        "openaiOauth": "OpenAI (ChatGPT Plus/Pro-Abonnement)"
+        "openaiOauth": "OpenAI (ChatGPT Plus/Pro-Abonnement)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "Änderungen speichern",
       "createClone": "Klon erstellen",
@@ -3030,7 +3028,8 @@
           "unreachable": "Anbieter nicht erreichbar",
           "not_testable": "Nicht testbar ({{kind}})",
           "upstream_error": "Der Anbieter hat einen Fehler zurückgegeben"
-        }
+        },
+        "oauthRejected": "OAuth-Token der Verbindung {{connection}} ist ungültig oder abgelaufen"
       },
       "bulk": {
         "test": "Test",
@@ -3280,8 +3279,39 @@
         "sso_no_group": "Ihre Gruppen beim Identitätsanbieter sind keiner Rolle zugeordnet. Bitten Sie Ihren Administrator, Ihnen Zugriff zu geben.",
         "sso_disabled": "Die Einmalanmeldung ist nicht aktiviert.",
         "sso_reauth_required": "Ihre Sitzung der Einmalanmeldung ist abgelaufen. Melden Sie sich erneut über Ihren Identitätsanbieter an.",
-        "account_suspended": "Dieses Konto ist gesperrt: Die Gruppen beim Identitätsanbieter passen zu keiner Rolle mehr. Wenden Sie sich an Ihren Administrator."
-      }
+        "account_suspended": "Dieses Konto ist gesperrt: Die Gruppen beim Identitätsanbieter passen zu keiner Rolle mehr. Wenden Sie sich an Ihren Administrator.",
+        "sso_failed": "Single sign-on fehlgeschlagen.",
+        "sso_domain_not_allowed": "Dieses Konto ist nicht erlaubt: nur Google Workspace-Konten der erlaubten Domains können sich anmelden.",
+        "sso_groups_overage": "Sie gehören zu vielen Gruppen, als dass der Identity Provider sie auflisten könnte. Bitten Sie die Administratorin oder den Administrator, die Anzahl zu reduzieren.",
+        "local_login_disabled": "Passwortanmeldung deaktiviert: mit Single Sign-On anmelden.",
+        "sso_device_expired": "Dieser Code ist unbekannt, abgelaufen oder bereits verwendet. Beginnen Sie erneut in der Befehlszeile.",
+        "sso_device_login_off": "Die Anmeldung über die Befehlszeile ohne Browser ist für dieses Anmeldesystem deaktiviert.",
+        "sso_device_provider_mismatch": "Die Befehlszeile hat ein anderes Anmeldesystem angefordert.",
+        "rate_limited": "Zu viele Versuche. Warten Sie eine Minute und versuchen Sie es erneut.",
+        "sso_device_unconfirmed": "Geben Sie den Code auf dieser Seite in diesem Browser ein, bevor Sie sich anmelden.",
+        "sso_invalid_credentials": "Benutzername oder Passwort ist falsch."
+      },
+      "signInWith": "Mit {{name}} anmelden",
+      "onlySso": "Passwortanmeldung deaktiviert: mit Single Sign-On anmelden.",
+      "device": {
+        "title": "Befehlszeile autorisieren",
+        "intro": "Geben Sie den Code ein, den Ihr Terminal anzeigt.",
+        "codeLabel": "Code aus dem Terminal",
+        "continue": "Weiter",
+        "checking": "Wird geprüft…",
+        "otherCode": "Anderen Code verwenden",
+        "warning": "Fahren Sie nur fort, wenn Sie diese Anmeldung in Ihrem eigenen Terminal gestartet haben und die Angaben übereinstimmen.",
+        "system": "Anmeldesystem",
+        "requested": "Angefordert",
+        "ip": "IP-Adresse",
+        "host": "Computer (vom Client angegeben)",
+        "version": "Version der Befehlszeile (vom Client angegeben)",
+        "approvedTitle": "Befehlszeile autorisiert",
+        "approvedText": "Kehren Sie zum Terminal zurück.",
+        "back": "Zurück zum Dashboard"
+      },
+      "username": "Benutzername",
+      "otherOptions": "Weitere Anmeldeoptionen"
     }
   },
   "setup": {
@@ -3410,7 +3440,7 @@
         "totalCalls": "Gesamtaufrufe",
         "completionCalls": "Completion-Aufrufe",
         "routerCalls": "Router-Aufrufe",
-        "routerCallsHint": "Aufrufe zur Entscheidung der Routing-Richtlinie (llm, semantische Absicht), keine weitergeleiteten Anfragen",
+        "routerCallsHint": "Routing-policy decision calls („$t(common.routingPolicies.labels.llm)“, „$t(common.routingPolicies.labels.semantic-intent)“), not routed requests",
         "guardrailCalls": "Guardrail-Aufrufe",
         "blockedCalls": "Blockierte Aufrufe",
         "errors": "Fehler"
@@ -3442,7 +3472,8 @@
         "next": "Weiter",
         "pageOf": "Seite {{page}} von {{totalPages}}",
         "totalRecords": "({{count}} Datensätze insgesamt)"
-      }
+      },
+      "mcpNote": "MCP-Aufrufe haben weder Tokens noch Kosten: Summen und Diagramme umfassen nur Modellaufrufe."
     },
     "record": {
       "back": "Zurück",
@@ -3520,9 +3551,9 @@
       "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "Erfolg",
+      "error": "Fehler",
+      "blocked": "Blockiert",
       "timeout": "Timeout",
       "budget_exceeded": "Budget überschritten"
     },
@@ -3758,7 +3789,10 @@
     "actions": {
       "edit": "Bearbeiten",
       "delete": "Entfernen"
-    }
+    },
+    "ssoProviderDeleted": "Anmeldesystem gelöscht",
+    "ssoProviderOff": "(aus)",
+    "noEmail": "keine E-Mail vom Anmeldesystem"
   },
   "userEdit": {
     "title": "Benutzer bearbeiten",
@@ -3774,7 +3808,7 @@
       "loadFailed": "Benutzer konnte nicht geladen werden",
       "saveFailed": "Speichern fehlgeschlagen"
     },
-    "ssoManaged": "Dieses Konto wird über die Einmalanmeldung verwaltet. E-Mail, Rolle und Router folgen bei jeder Anmeldung den Gruppen des Identitätsanbieters; ändern Sie die Gruppenzuordnung unter Einstellungen › Sicherheit.",
+    "ssoManaged": "Dieses Konto wird von {{name}} verwaltet. E‑Mail, Rolle und Router folgen bei jeder Anmeldung den Gruppen des Identitätsanbieters; ändern Sie die Gruppenzuordnung in $t(app.nav.settings) › $t(settings.tabs.access).",
     "suspended": "Dieses Konto ist gesperrt: Die letzte Einmalanmeldung wurde abgelehnt, weil die Gruppen zu keiner Rolle passen. Angezeigt werden die zuletzt bekannte Rolle und Router. Nach der nächsten erfolgreichen Einmalanmeldung funktioniert es wieder."
   },
   "roles": {
@@ -3945,7 +3979,7 @@
           },
           "retry-after-cooldown": {
             "label": "Nach Cooldown erneut versuchen",
-            "description": "Warten Sie 2 Sekunden und versuchen Sie dasselbe Modell erneut, höchstens zweimal pro Anfrage, dann wechseln Sie zum nächsten Modell. Modelle, die von der Gesundheitsrichtlinie auf Cooldown gesetzt wurden, werden nicht erneut versucht."
+            "description": "Warten Sie 2 Sekunden und versuchen Sie dasselbe Modell erneut, höchstens zweimal pro Anfrage, dann wechseln Sie zum nächsten Modell. Modelle, die von „$t(common.routingPolicies.labels.health)“ auf Cooldown gesetzt wurden, werden nicht erneut versucht."
           },
           "abort": {
             "label": "Abort",
@@ -3999,7 +4033,12 @@
       "title": "Prüfen, ob es funktioniert hat",
       "restart": "Starte {{client}} neu, sende einen Prompt und suche dann nach dem Aufruf in",
       "usageLink": "Nutzung",
-      "cliReports": "Von derselben Maschine meldet die CLI, was sie findet:"
+      "cliReports": "Von derselben Maschine meldet die CLI, was sie findet:",
+      "restartAgent": "Starte den Agenten neu, sende ihm eine Nachricht aus Microsoft 365 Copilot und suche dann nach dem Aufruf in"
+    },
+    "chatgptDesktop": {
+      "scope": "Nur der Codex-Modus der App läuft über Routerly. Der normale Chat ist nicht abgedeckt: Seine Prompts erreichen Routerly nicht.",
+      "restart": "Starte {{client}} neu, beginne eine Sitzung im Codex-Modus (nicht im Chat), sende einen Prompt und suche dann den Aufruf in"
     }
   },
   "connect": {
@@ -4111,7 +4150,7 @@
       },
       "valuesCombined": "Kombiniert aus den Richtlinien",
       "warning": {
-        "low_tier_high_effort": "Stufe Niedrig mit Aufwand Hoch: angewendet, nicht blockiert. Prüfen Sie die Vorschläge im Erweiterten Modus oder die Spalten der Stufen."
+        "low_tier_high_effort": "Stufe Niedrig mit Aufwand Hoch: angewendet, nicht blockiert. Prüfen Sie die Vorschläge im erweiterten Modus oder die Spalten der Stufen."
       },
       "attemptStatus": {
         "ok": "beantwortet",
@@ -4305,9 +4344,9 @@
         "candidate": "Kandidat",
         "routing-llm": "Routing-LLM",
         "guardrail": "Schutzregel",
-        "semantic-intent": "Semantische Absicht",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Aufrufkonfiguration",
-        "decision-policy": "Entscheidungsrichtlinie",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
         "ranking-decision": "Ranking per Entscheidungsmodell"
       },
       "passthrough": "Passthrough forward ist niemals berechtigt, solange Datenschutzanforderungen aktiv sind: Es verwendet die eigenen Anmeldeinformationen des Clients, daher kann Routerly nicht seinen Plan, seine Region oder seine Aufbewahrung kennen. Nur die eigenen Modelle dieses Routers sind berechtigt.",
@@ -4315,7 +4354,7 @@
       "blockingTitle": "Kein Ziel ist berechtigt.",
       "blocking": "So gespeichert lehnt der Router jede Anfrage mit einem Fehler (503) ab. Erklären Sie die fehlenden Ansprüche für die untenstehenden Ziele oder lockern Sie die Anforderungen.",
       "summary": "{{eligible}} von {{total}} Zielen erhalten Anfragen.",
-      "otherExcluded": "{{count}} ausgeschlossenes Ziel mit einer anderen Rolle (Routing, Guardrail, semantische Absicht) verliert nur diese Funktion.",
+      "otherExcluded": "{{count}} ausgeschlossenes Ziel mit einer anderen Rolle („$t(privacy.eligibility.role.routing-llm)“, „$t(privacy.eligibility.role.guardrail)“, „$t(privacy.eligibility.role.semantic-intent)“) verliert nur diese Funktion.",
       "fix": "Fix",
       "declare": "Ansprüche deklarieren"
     },
@@ -4475,7 +4514,7 @@
       "stdio": "Lokaler Befehl (stdio)",
       "stdioHint": "Ein Programm, das Routerly auf dem eigenen Rechner startet."
     },
-    "intro": "Die MCP-Server, auf die Routerly im Auftrag Ihrer Clients zugreift. Schalten Sie deren Tools einzeln ein, als Lese- oder Schreibzugriff; Clients erreichen sie über ein Gateway.",
+    "intro": "MCP-Server, deren Tools Routerly deinen Clients anbietet",
     "oauth": {
       "intro": "Für Server, die Sie zur Anmeldung auffordern, anstatt einen Schlüssel in einem Header zu senden.",
       "use": "OAuth verwenden",
@@ -4523,10 +4562,9 @@
   },
   "mcpGateway": {
     "title": "MCP-Gateway",
-    "subtitle": "An MCP-Clients angebotene Endpunkte und die MCP-Server, die Routerly dafür erreicht. Rollen legen fest, wer diesen Bereich konfigurieren darf; der Zugriffsmodus jedes Gateways bestimmt, wer es aufrufen kann.",
     "tabs": {
-      "gateways": "Gateways",
-      "servers": "Verbundene Server"
+      "gateways": "Server",
+      "servers": "MCP-Dienste"
     },
     "columns": {
       "name": "Gateway",
@@ -4546,7 +4584,7 @@
       "confirmOpenButton": "Offen machen"
     },
     "gateways": {
-      "intro": "Ein Gateway ist ein benannter Endpunkt, der MCP-Clients einige Tools Ihrer verbundenen Server anbietet.",
+      "intro": "Endpunkte, die deinen Clients MCP-Tools anbieten",
       "add": "Gateway hinzufügen",
       "empty": "Noch keine Gateways. Fügen Sie einen verbundenen Server hinzu und erstellen Sie dann ein Gateway, um dessen Tools MCP-Clients anzubieten.",
       "exposesCount": "Tools: {{tools}} · Server: {{servers}}",
@@ -4681,14 +4719,224 @@
       "deleteFailed": "Ausgabegruppe konnte nicht gelöscht werden"
     }
   },
-  "catalog": {
-    "verifiedNotice": "Der Katalog listet nur verifizierte Modelle: Ein echter Aufruf wurde beantwortet, der Modelltyp wurde bestätigt und die Preise wurden in der offiziellen Preisliste des Anbieters geprüft. Zuletzt verifiziert: {{date}}.",
-    "noVerified": "Der Katalog enthält noch keine verifizierten Modelle für {{provider}} und schlägt daher keine vor. Fügen Sie Modelle aus der Liste hinzu, die der Anbieter selbst bereitstellt.",
-    "noneVerified": "Dieser Katalog enthält keine verifizierten Modelle: Es wird kein Modell vorgeschlagen. Modelle können weiterhin aus der Liste hinzugefügt werden, die der Anbieter selbst bereitstellt.",
-    "propose": "Modell vorschlagen",
-    "syncNotVerified": "{{count}} Katalogmodelle sind nicht verifiziert und wurden nicht vorgeschlagen."
-  },
   "apiErrors": {
-    "model_not_selectable": "Diese Modelle können keinen Traffic empfangen: {{models}}. Aktivieren Sie sie unter Modelle oder wählen Sie andere."
+    "model_not_selectable": "Diese Modelle können keinen Traffic empfangen: {{models}}. Aktivieren Sie sie unter Modelle oder wählen Sie andere.",
+    "api_key_required": "Ollama Cloud benötigt einen API-Schlüssel. Erstelle einen unter ollama.com/settings/keys",
+    "authorization_expired": "Die GitHub-Autorisierung ist abgelaufen oder wurde widerrufen. Autorisieren Sie erneut.",
+    "github_unreachable": "GitHub ist nicht erreichbar. Versuchen Sie es erneut."
+  },
+  "access": {
+    "title": "Zugriff",
+    "intro": "Anmeldesysteme (Single Sign-On) ermöglichen die Anmeldung mit Ihrem Identitätsanbieter. Konten werden beim ersten Login erstellt; Rolle und Router stammen aus den Gruppen, die der Anbieter übermittelt. Mehrere Systeme können gleichzeitig aktiv sein.",
+    "add": "Anmeldesystem hinzufügen",
+    "readOnly": "Nur Lesezugriff: zum Ändern benötigen Sie die Schreibberechtigung für $t(app.nav.settings).",
+    "noPermission": "Sie haben keine Berechtigung, die Anmeldesysteme zu sehen.",
+    "emptyTitle": "Noch kein Anmeldesystem",
+    "empty": "Fügen Sie eines hinzu, damit sich Personen mit Keycloak, Microsoft Entra ID, Google, GitHub oder einem beliebigen OpenID Connect-Anbieter anmelden können.",
+    "columns": {
+      "name": "Name",
+      "type": "Typ",
+      "state": "Status",
+      "accounts": "Konten",
+      "lastTest": "Letzter Test"
+    },
+    "state": {
+      "enabled": "Aktiv",
+      "disabled": "Aus"
+    },
+    "test": {
+      "never": "Nie getestet",
+      "ok": "Erfolgreich",
+      "failed": "Fehlgeschlagen"
+    },
+    "edit": "Bearbeiten",
+    "view": "Anzeigen",
+    "enable": "Aktivieren",
+    "disable": "Deaktivieren",
+    "delete": "Löschen",
+    "close": "Schließen",
+    "save": "Speichern",
+    "saving": "Speichern…",
+    "confirmDelete": "Das Anmeldesystem \"{{name}}\" löschen? Seine {{count}} verknüpften Konten werden gesperrt und können sich nicht mehr anmelden.",
+    "errors": {
+      "loadFailed": "Anmeldesysteme konnten nicht geladen werden.",
+      "saveFailed": "Konnte nicht gespeichert werden.",
+      "deleteFailed": "Konnte das Anmeldesystem nicht löschen.",
+      "testFailed": "Der Test konnte nicht ausgeführt werden."
+    },
+    "local": {
+      "title": "Mit E‑Mail und Passwort anmelden",
+      "on": "Ein",
+      "off": "Aus",
+      "toggle": "Nur Single Sign-On",
+      "toggleHint": "Deaktivieren Sie die Anmeldung per E‑Mail und Passwort: nur die unten konfigurierten Anmeldesysteme können sich anmelden.",
+      "reason": {
+        "providers": "Noch nicht verfügbar: schalten Sie ein Anmeldesystem ein und führen Sie zuerst den Verbindungstest aus.",
+        "accounts": "Noch nicht verfügbar: ein Administrator (mit Schreibberechtigung für Einstellungen) muss sich über ein aktives, getestetes Anmeldesystem angemeldet haben, damit jemand das Passwortlogin wieder aktivieren kann."
+      },
+      "recovery": "Wenn der Identitätsanbieter ausfällt, aktivieren Sie die Passwortanmeldung wieder auf der Maschine, auf der der Dienst läuft:",
+      "confirm": "Lokale Konten können sich nicht mehr per E‑Mail und Passwort anmelden, sondern nur noch über: {{systems}}. Falls der Identitätsanbieter ausfällt, können Sie die Passwortanmeldung auf der Maschine, auf der der Dienst läuft, mit \"routerly auth local-login enable --recovery\" wieder aktivieren. Fortfahren?",
+      "confirmLabel": "Passwortanmeldung deaktivieren"
+    },
+    "group": {
+      "cloud": "Cloud-Identität",
+      "enterprise": "Enterprise und selbst gehostet",
+      "developer": "Entwickler",
+      "standard": "Standardprotokolle"
+    },
+    "ruleKind": {
+      "group": "IdP-Gruppe",
+      "domain": "Google Workspace-Domain",
+      "org": "GitHub-Organisation oder org/team"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "Anmeldung mit Arbeitskonten eines Microsoft Entra ID (Azure AD)-Mandanten.",
+        "register": "Im Microsoft Entra Admin Center: App registrations › New registration, Plattform Web, und fügen Sie diese Adresse als Redirect-URI ein. Erstellen Sie ein Client-Secret unter Certificates & secrets. Unter Token configuration fügen Sie den Claim \"groups\" (Security Groups) hinzu: die Regeln stimmen mit den Objekt‑IDs der Gruppen überein. Die Redirect-URI muss https verwenden; http funktioniert nur für localhost."
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "Kundenanmeldung über einen Azure AD B2C User Flow.",
+        "register": "Registrieren Sie in Ihrem B2C‑Mandanten eine Webanwendung mit dieser Adresse als Redirect-URI und erstellen Sie ein Client‑Secret. B2C sendet von sich aus keine Gruppen: fügen Sie dem User Flow ein benutzerdefiniertes Attribut hinzu und geben Sie dessen Claim‑Name unter Advanced settings ein; ohne dieses werden nur die Standardrolle angewendet. Die Redirect-URI muss https verwenden; http funktioniert nur für localhost."
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "Mit einem Amazon Cognito User Pool anmelden.",
+        "register": "Im User Pool: App integration › App client, mit dem authorization code grant und dieser Adresse als Callback-URL. Gruppen kommen im cognito:groups-Claim an. Die Redirect-URI muss https verwenden; http funktioniert nur für localhost."
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "Anmeldung mit Google-Konten Ihrer Unternehmensdomains. Persönliche Google-Konten werden immer abgelehnt.",
+        "register": "In der Google Cloud Console: APIs & Services › Credentials › OAuth client ID (Web application) und fügen Sie diese Adresse als autorisierte Redirect-URI ein. Die Regeln stimmen mit der Workspace-Domain des Kontos überein. Die Redirect-URI muss https verwenden; http funktioniert nur für localhost."
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "Anmeldung mit einem Realm Ihres Keycloak-Servers.",
+        "register": "Im Realm: Clients › Create client (OpenID Connect), Client authentication für ein Secret aktivieren und diese Adresse zu Valid redirect URIs hinzufügen. Um Gruppen zu senden, fügen Sie den Mapper \"Group Membership\" hinzu und deaktivieren Sie \"Full group path\"."
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "Anmeldung mit einem Okta-Authorization-Server.",
+        "register": "In Okta: Applications › Create App Integration (OIDC, Web application) mit dieser Adresse als Sign-in Redirect-URI. Fügen Sie dem Authorization Server den Claim \"groups\" hinzu (per Regex-Filter), damit die Gruppen im Token ankommen."
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "Anmeldung mit GitHub. Die Regeln entsprechen Organisationen (\"org\") und Teams (\"org/team\"); das Konto benötigt eine verifizierte primäre E‑Mail.",
+        "register": "In GitHub: Settings › Developer settings › OAuth Apps › New OAuth App, mit dieser Adresse als Authorization Callback URL, und erstellen Sie ein Client‑Secret. Organisationen, die OAuth‑Apps einschränken, sind für die Anmeldung nicht sichtbar, es sei denn, sie genehmigen diese App."
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "Jeder Identitätsanbieter, der ein OpenID Connect Discovery-Dokument veröffentlicht.",
+        "register": "Registrieren Sie einen vertraulichen oder öffentlichen Client bei Ihrem Anbieter mit dieser Adresse als Redirect-URI. Die Gruppen müssen im ID-Token stehen (Claim \"groups\" standardmäßig)."
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "Ein Anbieter, der reines OAuth 2.0 spricht (kein ID-Token): die Person wird über den Userinfo-Endpunkt identifiziert.",
+        "register": "Registrieren Sie einen Client bei Ihrem Anbieter mit dieser Adresse als Redirect-URI, und geben Sie dann dessen Authorization-, Token- und Userinfo-Endpunkte sowie die Namen der Felder in der Userinfo-Antwort an."
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "Mit Benutzername und Passwort aus einem LDAP-Verzeichnis anmelden."
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "Mit Windows-Kontoname und Passwort einer Active Directory-Domäne anmelden."
+      }
+    },
+    "field": {
+      "issuer": "Issuer-URL",
+      "serverUrl": "Server-URL",
+      "realm": "Realm",
+      "domain": "Okta-Domain",
+      "authServer": "Authorization Server",
+      "allowedDomains": "Erlaubte Domains",
+      "tenantId": "Tenant-ID",
+      "tenant": "B2C-Tenant-Name",
+      "policy": "User Flow (Policy)",
+      "region": "AWS-Region",
+      "userPoolId": "User Pool-ID",
+      "authorizationUrl": "Authorization-URL",
+      "tokenUrl": "Token-URL",
+      "userinfoUrl": "Userinfo-URL",
+      "idField": "ID-Feld",
+      "emailField": "E‑Mail-Feld",
+      "nameField": "Name-Feld",
+      "groupsField": "Groups-Feld",
+      "baseDn": "Basis-DN",
+      "userFilter": "Benutzerfilter",
+      "groupBaseDn": "Basis-DN für Gruppen",
+      "groupFilter": "Gruppenfilter",
+      "security": "Verbindungssicherheit",
+      "caCertificate": "CA-Zertifikat"
+    },
+    "fieldHint": {
+      "tenantId": "Die Tenant-GUID, nicht \"common\" oder ein Domainname.",
+      "allowedDomains": "Kommagetrennt. Nur Google Workspace-Konten dieser Domains können sich anmelden.",
+      "idField": "Feld in der Userinfo-Antwort, das die Person identifiziert; es ändert sich nie.",
+      "groupsField": "Optional. Ohne dieses Feld gilt nur die Standardrolle.",
+      "ldap_serverUrl": "ldaps:// oder ldap://, mit Port, falls er nicht dem Standard entspricht.",
+      "ldap_userFilter": "Muss {username} enthalten; wird durch den bei der Anmeldung eingegebenen Namen ersetzt.",
+      "ldap_idField": "Attribut, das die Person identifiziert; es ändert sich nie.",
+      "ldap_groupBaseDn": "Optional. Ausfüllen, um die Gruppen hier zu suchen, statt das Benutzerattribut zu lesen. Nur direkte Mitglieder zählen.",
+      "ldap_caCertificate": "Optional. PEM-Zertifikat einer privaten Zertifizierungsstelle."
+    },
+    "form": {
+      "back": "Zurück zu $t(settings.tabs.access)",
+      "titleNew": "Anmeldesystem hinzufügen",
+      "titleEdit": "Anmeldesystem {{name}}",
+      "pickType": "Anbietertyp",
+      "pickTypeFirst": "Wählen Sie zuerst einen Anbietertyp.",
+      "label": "Name",
+      "labelHint": "Wird auf dem Anmeldebutton angezeigt, z. B. \"Sign in with Company SSO\".",
+      "id": "Bezeichner",
+      "idHint": "Kleinbuchstaben, Ziffern und Bindestriche. Kann später nicht mehr geändert werden.",
+      "lockedHint": "Gesperrt, solange Konten verknüpft sind. Um einen anderen Identitätsanbieter zu verbinden, erstellen Sie ein neues Anmeldesystem.",
+      "clientId": "Client-ID",
+      "clientSecret": "Client‑Secret",
+      "secretKept": "Gespeichert: leer lassen, um es zu behalten.",
+      "secretNone": "Keines (öffentlicher Client, PKCE)",
+      "removeSecret": "Gespeichertes Secret entfernen",
+      "redirectUri": "Redirect-URI",
+      "publicUrlWarning": "Diese Adresse verwendet localhost, sodass der Anbieter die Benutzer an die falsche Stelle zurückschickt. Setzen Sie zuerst die öffentliche URL des Dienstes (Einstellungen › Allgemein).",
+      "enabled": "Aktiv",
+      "enabledHint": "Fügt für dieses System einen Button auf der Anmeldeseite hinzu.",
+      "test": "Verbindung testen",
+      "testing": "Teste…",
+      "testOk": "Verbindung OK",
+      "testFailed": "Verbindung fehlgeschlagen",
+      "testHintOidc": "Liest das Discovery‑Dokument des Anbieters. Führt keinen Login-Versuch durch.",
+      "testHintOauth": "Überprüft nur, ob die Endpunkte des Anbieters antworten. Führt keinen Login-Versuch durch.",
+      "mappings": "Gruppenzuordnung",
+      "mappingsHint": {
+        "group": "Mitglieder einer IdP-Gruppe erhalten eine Rolle und Router. Regeln werden in dieser Reihenfolge geprüft: Die erste Übereinstimmung bestimmt die Rolle, alle Übereinstimmungen zusammen bestimmen die Router.",
+        "domain": "Personen einer Google Workspace-Domain erhalten eine Rolle und Router. Regeln werden in dieser Reihenfolge geprüft: Die erste Übereinstimmung bestimmt die Rolle, alle Übereinstimmungen zusammen bestimmen die Router.",
+        "org": "Mitglieder einer GitHub‑Organisation (\"org\") oder eines Teams (\"org/team\") erhalten eine Rolle und Router. Regeln werden in dieser Reihenfolge geprüft: Die erste Übereinstimmung bestimmt die Rolle, alle Übereinstimmungen zusammen bestimmen die Router."
+      },
+      "noMappings": "Noch keine Regel.",
+      "addRule": "Regel hinzufügen",
+      "removeRule": "Regel für {{group}} entfernen",
+      "role": "Rolle",
+      "allRouters": "Alle Router",
+      "defaultRole": "Standardrolle",
+      "defaultRoleNone": "Keine: Personen ohne passende Regel ablehnen",
+      "defaultRoleHint": "Eine Person ohne passende Regel erhält diese Rolle auf allen Routern; ohne Standardrolle wird der Login abgelehnt.",
+      "groupsClaim": "Groups-Claim",
+      "groupsClaimHint": "Claim (oder Userinfo‑Feld), das die Gruppen auflistet. Leer lassen für die Standardeinstellung des Typs.",
+      "scopes": "Scopes",
+      "scopesHint": "Leerzeichengetrennt. Leer lassen für die Standardeinstellung des Typs.",
+      "sessionMaxHours": "Sitzungsdauer (Stunden)",
+      "sessionMaxHoursHint": "Wie lange eine Sitzung nach der Anmeldung beim Identitätsanbieter verlängert werden kann, 1 bis 720 Stunden. Danach ist ein neuer Login erforderlich. Standard: 12.",
+      "deviceLogin": "Anmeldung über die Befehlszeile ohne Browser",
+      "deviceLoginHint": "Für SSH, Container und CI: Die Person gibt auf einem anderen Gerät einen Code ein, den die Befehlszeile anzeigt.",
+      "bindDn": "Bind-DN",
+      "bindPassword": "Bind-Passwort",
+      "securityNone": "Keine",
+      "plaintextWarning": "Ohne Verschlüsselung werden Passwörter im Klartext über das Netzwerk übertragen.",
+      "testHintLdap": "Verbindet sich, meldet sich mit dem Bind-DN an und liest den Basis-DN. Eine Benutzeranmeldung wird nicht getestet.",
+      "testNeedsPassword": "Speichern Sie oder geben Sie das Bind-Passwort erneut ein, um die Verbindung zu testen.",
+      "groupsAttribute": "Gruppenattribut",
+      "groupsAttributeHint": "Benutzerattribut, das die Gruppen auflistet. Für memberOf leer lassen. Wird ignoriert, wenn ein Basis-DN für Gruppen festgelegt ist."
+    }
   }
 }

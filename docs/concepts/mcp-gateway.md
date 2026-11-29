@@ -1,9 +1,9 @@
 ---
-title: MCP Gateway
+title: MCP gateway
 sidebar_position: 10
 ---
 
-# MCP Gateway
+# MCP gateway
 
 The MCP gateway lets MCP clients use the tools of **other** MCP servers through a named
 Routerly endpoint. Routerly adds authentication, per-tool switches, limits per client
@@ -13,7 +13,7 @@ secret and a call log.
 
 | | What it is | Who it is for |
 |---|---|---|
-| **Routerly's MCP server** (`/mcp`) | Routerly's *own* tools, for agents that manage Routerly. Personal tokens, with the permissions of the owner's role. See [MCP Server](./mcp.md) | Agents managing Routerly |
+| **Routerly's MCP server** (`/mcp`) | Routerly's *own* tools, for agents that manage Routerly. Personal tokens, with the permissions of the owner's role. See [MCP server](./mcp.md) | Agents managing Routerly |
 | **Connected MCP server** | An external MCP server Routerly reaches: URL, encrypted headers, timeout, response cap, tools switched on one by one (Read or Write). No limits and no security profile of its own | The administrator configures it |
 | **Gateway** | A named endpoint `POST /mcp/gateways/<id>` offering some tools of the connected servers | MCP clients |
 | **Roles and permissions** (`mcpgw:read`, `mcpgw:manage`, `mcpgw:use`) | What a dashboard user may do in this area | Users of the dashboard and the CLI |
@@ -109,7 +109,7 @@ Each call is one event with gateway, server, tool, outcome (`success`, `error`, 
 
 ## Surfaces
 
-- Dashboard: [MCP Gateway](../dashboard/mcp-gateway.md)
+- Dashboard: [MCP gateway](../dashboard/mcp-gateway.md)
 - CLI: [`routerly mcp-server`, `routerly mcp-gateway`](../cli/commands.md#routerly-mcp-server)
 - API: [MCP gateway](../api/management.md#mcp-servers)
 - Step by step: [guide](../guides/mcp-gateway.md) (also [in Italian](../guides/mcp-gateway.it.md))

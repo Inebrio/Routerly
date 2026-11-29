@@ -42,6 +42,7 @@ const mockChatCompletion = vi.fn()
 const mockEmbed = vi.fn()
 vi.mock('../embeddings/dispatch.js', () => ({
   getEmbeddingProvider: vi.fn(() => ({ embed: mockEmbed })),
+  embeddingTypeFor: (p: string) => (p === 'ollama' || p === 'ollama-cloud' ? 'ollama' : 'openai'),
 }))
 const mockDecide = vi.fn()
 vi.mock('../decision/dispatch.js', () => ({ decide: (...a: unknown[]) => mockDecide(...a) }))
@@ -82,18 +83,19 @@ vi.mock('../auth/totp.js', () => ({
   generateBackupCodes: vi.fn(() => ({ plain: ['CODE1', 'CODE2'], hashed: ['hash1', 'hash2'] })),
   hashBackupCode: vi.fn((code: string) => `hashed_${code}`),
 }))
-vi.mock('../catalog/fetcher.js', () => ({
-  isProposable: (m: { deprecated?: boolean; verified?: { how: string[] } }) => !m.deprecated && ['call', 'type', 'price'].every(k => m.verified?.how.includes(k)),
+vi.mock('../catalog/fetcher.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../catalog/fetcher.js')>()),
   catalogFetcher: {
     get: vi.fn().mockResolvedValue({
-      openai:    { endpoint: 'https://api.openai.com/v1',    models: [{ verified: { at: '2026-11-23', how: ['call', 'type', 'price'] }, id: 'gpt-4o',     input: 5,    output: 15,   contextWindow: 128000 }, { verified: { at: '2026-11-23', how: ['call', 'type', 'price'] }, id: 'gpt-4o-mini', input: 0.15, output: 0.6, contextWindow: 128000 }] },
-      anthropic: { endpoint: 'https://api.anthropic.com',    models: [{ verified: { at: '2026-11-23', how: ['call', 'type', 'price'] }, id: 'claude-sonnet-4-5', input: 3, output: 15, contextWindow: 200000 }] },
-      gemini:    { endpoint: 'https://generativelanguage.google.com', models: [{ verified: { at: '2026-11-23', how: ['call', 'type', 'price'] }, id: 'gemini-2.0-flash', input: 0.1, output: 0.4, contextWindow: 1048576 }] },
-      ollama:    { endpoint: 'http://localhost:11434/v1',    models: [{ verified: { at: '2026-11-23', how: ['call', 'type', 'price'] }, id: 'llama3', input: 0, output: 0, contextWindow: 8192 }] },
+      openai:    { endpoint: 'https://api.openai.com/v1',    models: [{ id: 'gpt-4o',     input: 5,    output: 15,   contextWindow: 128000 }, { id: 'gpt-4o-mini', input: 0.15, output: 0.6, contextWindow: 128000 }] },
+      anthropic: { endpoint: 'https://api.anthropic.com',    models: [{ id: 'claude-sonnet-4-5', input: 3, output: 15, contextWindow: 200000 }] },
+      gemini:    { endpoint: 'https://generativelanguage.google.com', models: [{ id: 'gemini-2.0-flash', input: 0.1, output: 0.4, contextWindow: 1048576 }] },
+      ollama:    { endpoint: 'http://localhost:11434/v1',    models: [{ id: 'llama3', input: 0, output: 0, contextWindow: 8192 }] },
     }),
     setRepos: vi.fn(),
     invalidate: vi.fn(),
     getStatus: vi.fn().mockReturnValue([]),
+    probe: vi.fn().mockResolvedValue({ ok: true }),
   },
 }))
 
@@ -802,7 +804,7 @@ describe('POST /api/auth/refresh', () => {
   it('rotates refresh token and returns new JWT', async () => {
     const { createHash } = await import('node:crypto')
     const hashToken = (t: string) => createHash('sha256').update(t).digest('hex')
-    const userWithRefresh = { ...adminUser, refreshTokenHash: hashToken('old-refresh') }
+    const userWithRefresh = { ...adminUser, refreshTokens: [{ hash: hashToken('old-refresh'), createdAt: '2026-01-01T00:00:00Z' }] }
     mockReadConfig.mockImplementation(async (t: string) => t === 'users' ? [userWithRefresh] : [])
     mockWriteConfig.mockResolvedValue(undefined)
 
@@ -831,7 +833,7 @@ describe('POST /api/auth/refresh', () => {
   })
 
   it('returns 401 for invalid refresh token', async () => {
-    mockReadConfig.mockResolvedValue([adminUser]) // no matching refreshTokenHash
+    mockReadConfig.mockResolvedValue([adminUser]) // no matching refresh token
 
     const app = await buildApp()
     const res = await app.inject({
@@ -3697,15 +3699,15 @@ describe('GET /api/users', () => {
     expect(users[0].passwordHash).toBeUndefined()
   })
 
-  it('strips refreshTokenHash, totpSecret, backupCodes and accessTokens', async () => {
+  it('strips refreshTokens, totpSecret, backupCodes and accessTokens', async () => {
     setupAdminAuth()
-    const full = { ...adminUser, refreshTokenHash: 'rh', totpSecret: 'ts', totpEnabled: true, backupCodes: ['bc'], accessTokens: [{ id: 't', name: 'n', audience: 'mcp', tokenHash: 'th', tokenSnippet: 's', createdAt: '' }] }
+    const full = { ...adminUser, refreshTokens: [{ hash: 'rh', createdAt: '' }], totpSecret: 'ts', totpEnabled: true, backupCodes: ['bc'], accessTokens: [{ id: 't', name: 'n', audience: 'mcp', tokenHash: 'th', tokenSnippet: 's', createdAt: '' }] }
     mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [full] : []))
     const app = await buildApp()
     const res = await app.inject({ method: 'GET', url: '/api/users', headers: adminAuthHeaders() })
     await app.close()
     const u = JSON.parse(res.body)[0]
-    for (const k of ['passwordHash', 'refreshTokenHash', 'totpSecret', 'backupCodes', 'accessTokens']) expect(u[k]).toBeUndefined()
+    for (const k of ['passwordHash', 'refreshTokens', 'totpSecret', 'backupCodes', 'accessTokens']) expect(u[k]).toBeUndefined()
     expect(u.totpEnabled).toBe(true)
   })
 })
@@ -14753,70 +14755,38 @@ describe('GET /api/catalog/probe', () => {
     expect(JSON.parse(res.body).error).toBe('url required')
   })
 
-  it('returns { ok: true } when index.json is accessible (lines 731-736)', async () => {
-    setupAdminAuth()
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({ providers: [] }),
-    }))
+  // The route hands the URL and the Routerly version to the fetcher, which reads the repository like the sync
+  // (its causes and fallback are tested in fetcher.test.ts) and answers with its result unchanged (ROUT-831).
 
+  it('returns the fetcher probe result unchanged', async () => {
+    setupAdminAuth()
+    mockCatalogFetcher.probe.mockResolvedValueOnce({ ok: true })
     const app = await buildApp()
     const res = await app.inject({ method: 'GET', url: '/api/catalog/probe?url=https://example.com/repo/', headers: adminAuthHeaders() })
     await app.close()
-    vi.unstubAllGlobals()
 
     expect(res.statusCode).toBe(200)
-    expect(JSON.parse(res.body)).toMatchObject({ ok: true })
+    expect(JSON.parse(res.body)).toEqual({ ok: true })
+    expect(mockCatalogFetcher.probe).toHaveBeenCalledWith('https://example.com/repo/', expect.any(String))
   })
 
-  it('returns { ok: false } when index.json returns non-ok status (line 734 true branch)', async () => {
+  it('returns { ok: false, error, errorCauses } from the fetcher', async () => {
     setupAdminAuth()
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
-      ok: false,
-      status: 404,
-    }))
-
+    const failure = {
+      ok: false as const,
+      error: 'index.json: HTTP 404; providers.json: HTTP 404',
+      errorCauses: [
+        { code: 'http_error' as const, file: 'index.json', status: 404 },
+        { code: 'http_error' as const, file: 'providers.json', status: 404 },
+      ],
+    }
+    mockCatalogFetcher.probe.mockResolvedValueOnce(failure)
     const app = await buildApp()
     const res = await app.inject({ method: 'GET', url: '/api/catalog/probe?url=https://example.com/repo/', headers: adminAuthHeaders() })
     await app.close()
-    vi.unstubAllGlobals()
 
     expect(res.statusCode).toBe(200)
-    const body = JSON.parse(res.body)
-    expect(body.ok).toBe(false)
-    expect(body.error).toContain('404')
-  })
-
-  it('returns { ok: false, error } on fetch throw (line 737-739 catch branch)', async () => {
-    setupAdminAuth()
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('network error')))
-
-    const app = await buildApp()
-    const res = await app.inject({ method: 'GET', url: '/api/catalog/probe?url=https://example.com/', headers: adminAuthHeaders() })
-    await app.close()
-    vi.unstubAllGlobals()
-
-    expect(res.statusCode).toBe(200)
-    const body = JSON.parse(res.body)
-    expect(body.ok).toBe(false)
-    expect(body.error).toBe('network error')
-  })
-
-  it('appends slash to url when missing (line 732 false branch — url does not end with /)', async () => {
-    setupAdminAuth()
-    const mockFetch = vi.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({}),
-    })
-    vi.stubGlobal('fetch', mockFetch)
-
-    const app = await buildApp()
-    await app.inject({ method: 'GET', url: '/api/catalog/probe?url=https://example.com/repo', headers: adminAuthHeaders() })
-    await app.close()
-    vi.unstubAllGlobals()
-
-    // Called with trailing slash appended
-    expect(mockFetch).toHaveBeenCalledWith('https://example.com/repo/index.json')
+    expect(JSON.parse(res.body)).toEqual(failure)
   })
 
   it('returns 403 without settings:write permission', async () => {
@@ -15339,7 +15309,7 @@ describe('Optimizers API', () => {
   })
 
   // ── Compactor (ROUT-729): same gate as optimizers (router:write + optimizers:manage) ──
-  const compactorBody = { contextCheck: true, mode: 'if-needed', targetPercent: 70, policies: [{ id: 'clear-tool-results', enabled: true, keep: 4 }] }
+  const compactorBody = { enabled: true, contextCheck: true, mode: 'if-needed', targetPercent: 70, policies: [{ id: 'clear-tool-results', enabled: true, keep: 4 }] }
   const putCompactor = (app: Awaited<ReturnType<typeof buildApp>>, compactor: unknown) => app.inject({
     method: 'PUT', url: '/api/routers/p1',
     headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
@@ -15395,7 +15365,10 @@ describe('Optimizers API', () => {
   it('PUT /api/routers/:id returns 400 for an invalid compactor body', async () => {
     authAs(adminUser)
     const app = await buildApp()
+    const { enabled: _enabled, ...withoutFlag } = compactorBody
     const bad = [
+      withoutFlag,
+      { ...compactorBody, enabled: 'yes' },
       { ...compactorBody, mode: 'sometimes' },
       { ...compactorBody, targetPercent: 5 },
       { ...compactorBody, allowedClasses: ['lossless'] },
@@ -15418,8 +15391,35 @@ describe('Optimizers API', () => {
     await app.close()
     expect(missing.statusCode).toBe(400)
     expect(unknown.statusCode).toBe(400)
-    expect((unknown.json() as { error: string }).error).toContain('ghost-model')
+    expect((unknown.json() as { message: string }).message).toContain('ghost-model')
     expect(disabled.statusCode).toBe(200)
+  })
+
+  it('PUT /api/routers/:id names compactor.enabled when the flag is missing (validation_failed)', async () => {
+    authAs(adminUser)
+    const app = await buildApp()
+    const { enabled: _enabled, ...withoutFlag } = compactorBody
+    const res = await putCompactor(app, withoutFlag)
+    await app.close()
+    expect(res.statusCode).toBe(400)
+    expect(res.json()).toMatchObject({ error: 'validation_failed', fields: [expect.objectContaining({ path: 'compactor.enabled' })] })
+  })
+
+  it('PUT /api/routers/:id saves enabled:false with its block, and skips the summary model check while off', async () => {
+    authAs(adminUser)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      if (t === 'routers') return [{ ...router, compactor: compactorBody }]
+      return []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const off = { ...compactorBody, enabled: false, policies: [{ id: 'llm-summary', enabled: true }], summaryModelId: 'ghost-model' }
+    const res = await putCompactor(app, off)
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect((res.json() as Record<string, unknown>)['compactor']).toEqual(off)
   })
 
   it('POST /api/routers persists compactor with optimizers:manage (201)', async () => {
@@ -15577,7 +15577,7 @@ describe('Optimizers API', () => {
     authAs(adminUser)
     const base = mockReadConfig.getMockImplementation()!
     mockReadConfig.mockImplementation(async (t: string) =>
-      t === 'routers' ? [{ id: 'pv', name: 'pv', models: [], optimizerProfileId: 'optimizer-safe', optimizers: { steps: [{ id: 'session-dedup', enabled: false }] } }] : base(t))
+      t === 'routers' ? [{ id: 'pv', name: 'pv', models: [], optimizersEnabled: true, optimizerProfileId: 'optimizer-safe', optimizers: { steps: [{ id: 'session-dedup', enabled: false }] } }] : base(t))
     const app = await buildApp()
     const res = await app.inject({
       method: 'POST', url: '/api/optimizers/preview',
@@ -15596,7 +15596,7 @@ describe('Optimizers API', () => {
     authAs(adminUser)
     const base = mockReadConfig.getMockImplementation()!
     mockReadConfig.mockImplementation(async (t: string) =>
-      t === 'routers' ? [{ id: 'pn', name: 'pn', models: [], optimizerProfileId: null, optimizers: { steps: [{ id: 'session-dedup', enabled: true }] } }] : base(t))
+      t === 'routers' ? [{ id: 'pn', name: 'pn', models: [], optimizersEnabled: true, optimizerProfileId: null, optimizers: { steps: [{ id: 'session-dedup', enabled: true }] } }] : base(t))
     const app = await buildApp()
     const res = await app.inject({
       method: 'POST', url: '/api/optimizers/preview',
@@ -15615,7 +15615,7 @@ describe('Optimizers API', () => {
     authAs(adminUser)
     const base = mockReadConfig.getMockImplementation()!
     mockReadConfig.mockImplementation(async (t: string) =>
-      t === 'routers' ? [{ id: 'pc', name: 'pc', models: [], optimizers: { steps: [{ id: 'session-dedup', enabled: false }] } }] : base(t))
+      t === 'routers' ? [{ id: 'pc', name: 'pc', models: [], optimizersEnabled: true, optimizers: { steps: [{ id: 'session-dedup', enabled: false }] } }] : base(t))
     const app = await buildApp()
     const call = (extra: object) => app.inject({
       method: 'POST', url: '/api/optimizers/preview',
@@ -15634,6 +15634,25 @@ describe('Optimizers API', () => {
     expect(saved.pipeline.kind).toBe('custom')
     expect(explicit.perStep.map(s => s.id)).toEqual(['session-dedup'])
     expect(noRouter.statusCode).toBe(400)
+  })
+
+  it('POST /api/optimizers/preview on a router with the optimizers switch off runs no step (ROUT-923)', async () => {
+    installFakeRegistry()
+    authAs(adminUser)
+    const base = mockReadConfig.getMockImplementation()!
+    mockReadConfig.mockImplementation(async (t: string) =>
+      t === 'routers' ? [{ id: 'poff', name: 'poff', models: [], optimizersEnabled: false, optimizers: { steps: [{ id: 'session-dedup', enabled: true }] } }] : base(t))
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'POST', url: '/api/optimizers/preview',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ routerId: 'poff', sampleMessages: [{ role: 'user', content: 'hello there' }] }),
+    })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    const body = res.json() as { perStep: unknown[]; pipeline: { kind: string } }
+    expect(body.perStep).toEqual([])
+    expect(body.pipeline.kind).toBe('disabled')
   })
 
   it('POST /api/optimizers/preview returns 400 for an empty sampleMessages', async () => {
@@ -16302,12 +16321,26 @@ describe('POST /api/security/preview (ROUT-697)', () => {
     await app.close()
     return res
   }
-  const withCustom = (extra: object = {}) => ({ id: 'r1', name: 'r1', models: [], guardrails: { rules: [customRule] }, pii: { policies: [{ target: 'input' }] }, ...extra })
+  // Switched on by default here: the switch-off cases below override it (ROUT-924).
+  const withCustom = (extra: object = {}) => ({ id: 'r1', name: 'r1', models: [], securityEnabled: true, guardrails: { rules: [customRule] }, pii: { policies: [{ target: 'input' }] }, ...extra })
 
   it('securityProfileId null: zero steps, saved custom rules not applied', async () => {
     const res = await preview(withCustom({ securityProfileId: null }))
     expect(res.statusCode).toBe(200)
-    expect(res.json()).toEqual({ pipeline: { kind: 'none', label: 'None' }, guardrails: { rules: [] }, pii: { policies: [] } })
+    expect(res.json()).toEqual({ pipeline: { kind: 'none', label: 'None' }, guardrails: { rules: [] }, pii: { policies: [] }, active: { rules: 0, piiPolicies: 0 } })
+  })
+
+  it('switched off: no request-time pipeline, no rules, unless a security choice is previewed (ROUT-924)', async () => {
+    const off = await preview(withCustom({ securityEnabled: false }))
+    expect(off.json()).toEqual({ pipeline: { kind: 'disabled', label: 'Disabled' }, guardrails: { rules: [] }, pii: { policies: [] }, active: { rules: 0, piiPolicies: 0 } })
+    const previewed = await preview(withCustom({ securityEnabled: false }), { security: 'sec-1' })
+    expect(previewed.json().pipeline).toEqual({ kind: 'profile', profileId: 'sec-1', label: 'Strict' })
+    expect(previewed.json().guardrails.rules).toEqual([profileRule])
+  })
+
+  it('counts what would act: enabled rules plus injection detection, enabled PII policies', async () => {
+    const res = await preview(withCustom({ guardrails: { detectInjection: true, rules: [customRule, { ...customRule, enabled: false }] }, pii: { policies: [{ target: 'input' }, { target: 'input', enabled: false }] } }))
+    expect(res.json().active).toEqual({ rules: 2, piiPolicies: 1 })
   })
 
   it('no assignment: the saved custom rules', async () => {
@@ -16385,6 +16418,170 @@ describe('PUT /api/routers/:id — moderationFallback (ROUT-630)', () => {
 
   it('returns 403 without router:write', async () => {
     const res = await put({ moderationFallback: true }, { ...adminUser, id: 'viewer-id', roleId: 'viewer' })
+    expect(res.statusCode).toBe(403)
+  })
+})
+
+describe('router optimizersEnabled switch (ROUT-923)', () => {
+  const call = async (method: 'POST' | 'PUT', payload: unknown, stored: Record<string, unknown> = {}) => {
+    setupAdminAuth()
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      if (t === 'routers') return method === 'PUT' ? [{ id: 'r1', name: 'R', tokens: [], members: [], models: [], policies: [], ...stored }] : []
+      return []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const res = await app.inject({ method, url: method === 'PUT' ? '/api/routers/r1' : '/api/routers', headers: { ...adminAuthHeaders(), 'content-type': 'application/json' }, payload: JSON.stringify(payload) })
+    await app.close()
+    return res
+  }
+
+  it('POST and PUT persist the boolean; the response always states it, false when absent', async () => {
+    const created = await call('POST', { name: 'Opt', optimizersEnabled: true })
+    expect(created.statusCode).toBe(201)
+    expect(created.json().optimizersEnabled).toBe(true)
+    expect((await call('POST', { name: 'Fresh' })).json().optimizersEnabled).toBe(false)
+    expect((await call('PUT', { name: 'R2', optimizersEnabled: true })).json().optimizersEnabled).toBe(true)
+  })
+
+  it('PUT without the field keeps the stored value, and a PUT of the flag alone keeps the saved optimizer config', async () => {
+    const stored = { optimizersEnabled: true, optimizers: { steps: [{ id: 'rtk', enabled: true }] } }
+    const res = await call('PUT', { name: 'R', models: [], optimizersEnabled: false }, stored)
+    expect(res.statusCode).toBe(200)
+    expect(res.json().optimizersEnabled).toBe(false)
+    expect(res.json().optimizers).toEqual({ steps: [{ id: 'rtk', enabled: true }] })
+    expect((await call('PUT', { name: 'R' }, stored)).json().optimizersEnabled).toBe(true)
+  })
+
+  it('rejects a non-boolean with 400 validation_failed on POST and PUT', async () => {
+    for (const m of ['POST', 'PUT'] as const) {
+      const res = await call(m, { name: 'X', optimizersEnabled: 'yes' })
+      expect(res.statusCode).toBe(400)
+      expect(res.json()).toEqual({ error: 'validation_failed', message: 'Invalid optimizersEnabled', fields: [{ path: 'optimizersEnabled', message: 'expected a boolean' }] })
+    }
+  })
+
+  it('returns 403 to a user without optimizers:manage, on POST and PUT', async () => {
+    const pwRole = { id: 'pw', name: 'PW', permissions: ['router:write'] }
+    const pwUser = { id: 'pw-id', email: 'pw@x.com', passwordHash: '$2b$12$h', roleId: 'pw', routerIds: [] }
+    for (const m of ['POST', 'PUT'] as const) {
+      mockVerifyToken.mockReturnValue({ sub: pwUser.id } as any)
+      mockReadConfig.mockImplementation(async (t: string) => (t === 'routers' ? [{ id: 'r1', name: 'R', tokens: [], members: [], models: [] }] : t === 'users' ? [pwUser] : t === 'roles' ? [pwRole] : []))
+      const app = await buildApp()
+      const res = await app.inject({
+        method: m, url: m === 'PUT' ? '/api/routers/r1' : '/api/routers',
+        headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+        payload: JSON.stringify({ name: 'X', models: [], optimizersEnabled: true }),
+      })
+      await app.close()
+      expect(res.statusCode).toBe(403)
+    }
+  })
+})
+
+describe('router securityEnabled switch (ROUT-924)', () => {
+  const guardrails = { rules: [{ type: 'regex', target: 'request', block: true, config: { pattern: 'secret' } }] }
+  const pii = { policies: [{ target: 'request', entities: ['EMAIL'] }] }
+  const call = async (method: 'POST' | 'PUT', payload: unknown, stored: Record<string, unknown> = {}, user: any = adminUser, roles: any[] = []) => {
+    setupAdminAuth()
+    mockVerifyToken.mockReturnValue({ sub: user.id } as any)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [user]
+      if (t === 'roles') return roles
+      if (t === 'routers') return method === 'PUT' ? [{ id: 'r1', name: 'R', tokens: [], members: [], models: [], policies: [], ...stored }] : []
+      return []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const res = await app.inject({ method, url: method === 'PUT' ? '/api/routers/r1' : '/api/routers', headers: { ...adminAuthHeaders(), 'content-type': 'application/json' }, payload: JSON.stringify(payload) })
+    await app.close()
+    return res
+  }
+  const audited = (action: string) => vi.mocked(logAudit).mock.calls.some(([e]) => e.action === action)
+  const stored = { securityEnabled: true, guardrails, pii }
+
+  it('a new router is off; the response states the flag explicitly', async () => {
+    const created = await call('POST', { name: 'Fresh' })
+    expect(created.statusCode).toBe(201)
+    expect(created.json().securityEnabled).toBe(false)
+    expect(created.json().guardrails).toBeUndefined()
+  })
+
+  it('POST with true persists it and audits security:enable', async () => {
+    vi.mocked(logAudit).mockClear()
+    const created = await call('POST', { name: 'On', securityEnabled: true })
+    expect(created.json().securityEnabled).toBe(true)
+    expect(audited('security:enable')).toBe(true)
+  })
+
+  it('PUT turning security off without confirmation is 422 and writes nothing', async () => {
+    mockWriteConfig.mockClear()
+    const res = await call('PUT', { name: 'R', models: [], securityEnabled: false }, stored)
+    expect(res.statusCode).toBe(422)
+    expect(res.json()).toEqual({
+      error: 'security_disable_unconfirmed',
+      message: expect.any(String),
+      fields: [{ path: 'securityEnabled', message: expect.any(String) }],
+    })
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
+  it('PUT turning security off with confirmation writes the flag, keeps the saved config and audits once', async () => {
+    vi.mocked(logAudit).mockClear()
+    const res = await call('PUT', { name: 'R', models: [], securityEnabled: false, confirmDisableSecurity: true }, stored)
+    expect(res.statusCode).toBe(200)
+    expect(res.json().securityEnabled).toBe(false)
+    expect(res.json().guardrails).toEqual(guardrails)
+    expect(res.json().pii).toEqual(pii)
+    expect(audited('security:disable')).toBe(true)
+  })
+
+  it('a second switch-off on a router already off is not confirmed and not audited', async () => {
+    vi.mocked(logAudit).mockClear()
+    const res = await call('PUT', { name: 'R', models: [], securityEnabled: false }, { securityEnabled: false, guardrails })
+    expect(res.statusCode).toBe(200)
+    expect(audited('security:disable')).toBe(false)
+    expect(audited('security:enable')).toBe(false)
+  })
+
+  it('turning on audits security:enable; a PUT without the field changes nothing and audits nothing', async () => {
+    vi.mocked(logAudit).mockClear()
+    const on = await call('PUT', { name: 'R', models: [], securityEnabled: true }, { securityEnabled: false, guardrails })
+    expect(on.json().securityEnabled).toBe(true)
+    expect(audited('security:enable')).toBe(true)
+    vi.mocked(logAudit).mockClear()
+    const same = await call('PUT', { name: 'R' }, stored)
+    expect(same.json().securityEnabled).toBe(true)
+    expect(audited('security:enable') || audited('security:disable')).toBe(false)
+  })
+
+  it('a PUT of the flag alone keeps the saved guardrails and PII', async () => {
+    const res = await call('PUT', { name: 'R', models: [], securityEnabled: true }, { securityEnabled: false, guardrails, pii })
+    expect(res.json().guardrails).toEqual(guardrails)
+    expect(res.json().pii).toEqual(pii)
+  })
+
+  it('rejects a non-boolean with 400 validation_failed on POST and PUT', async () => {
+    for (const m of ['POST', 'PUT'] as const) {
+      const res = await call(m, { name: 'X', securityEnabled: 'yes' })
+      expect(res.statusCode).toBe(400)
+      expect(res.json()).toEqual({ error: 'validation_failed', message: 'Invalid securityEnabled', fields: [{ path: 'securityEnabled', message: 'expected a boolean' }] })
+    }
+  })
+
+  it('router:write alone is enough to switch security off (no optimizers:manage needed)', async () => {
+    const writer = { id: 'w-id', email: 'w@x.com', passwordHash: '$2b$12$h', roleId: 'w', routerIds: [] }
+    const role = { id: 'w', name: 'W', permissions: ['router:write'] }
+    const res = await call('PUT', { name: 'R', models: [], securityEnabled: false, confirmDisableSecurity: true }, stored, writer, [role])
+    expect(res.statusCode).toBe(200)
+  })
+
+  it('a user without router:write gets 403 on PUT', async () => {
+    const viewer = { id: 'v-id', email: 'v@x.com', passwordHash: '$2b$12$h', roleId: 'v', routerIds: [] }
+    const role = { id: 'v', name: 'V', permissions: ['router:read'] }
+    const res = await call('PUT', { name: 'R', models: [], securityEnabled: false, confirmDisableSecurity: true }, stored, viewer, [role])
     expect(res.statusCode).toBe(403)
   })
 })

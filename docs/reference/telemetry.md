@@ -3,7 +3,7 @@ title: Anonymous Telemetry
 sidebar_position: 4
 ---
 
-# Anonymous Telemetry
+# Anonymous telemetry
 
 Routerly **never** sends any data automatically. Telemetry is strictly opt-in: nothing leaves your machine until you explicitly say yes, either during installation or from the dashboard/CLI at any time.
 

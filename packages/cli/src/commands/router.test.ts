@@ -744,6 +744,8 @@ describe('router show', () => {
     // ROUT-864: plain wording, off by default
     expect(out).toContain('Same model during tool use:');
     expect(out).toContain('off (every round is routed again)');
+    expect(out).toContain('Optimizers: ');
+    expect(out).toContain('off (no optimizer runs; change with router edit --optimizers)');
   });
 
   it('viewer without user:read: 403 on /api/users degrades to ids, exit 0 (ROUT-801)', async () => {
@@ -1142,7 +1144,7 @@ describe('router edit', () => {
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
-    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --keep-model-in-tool-loop or --candidate'));
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --keep-model-in-tool-loop, --optimizers / --no-optimizers, --security / --no-security or --candidate'));
   });
 
   it('sets and clears quotaPriority, and refuses both flags together (ROUT-573)', async () => {
@@ -1155,6 +1157,75 @@ describe('router edit', () => {
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--quota-priority', '--no-quota-priority'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
+  });
+
+  it('turns the optimizers switch on and off, and refuses both flags together (ROUT-923)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--optimizers']);
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ optimizersEnabled: true }));
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--no-optimizers']);
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ optimizersEnabled: false }));
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--optimizers', '--no-optimizers'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+  });
+
+  // ROUT-924: the security switch; turning it off from on is confirmed before anything is written.
+  describe('security switch', () => {
+    const onRouter = { ...baseRouter, securityEnabled: true };
+    const preview = { pipeline: { kind: 'custom', label: 'Custom' }, guardrails: { rules: [] }, pii: { policies: [] }, active: { rules: 2, piiPolicies: 1 } };
+    const putCalls = () => mockApi.mock.calls.filter(c => c[0] === 'PUT');
+    const setTty = (value: boolean | undefined) => Object.defineProperty(process.stdin, 'isTTY', { value, configurable: true });
+    const savedTty = process.stdin.isTTY;
+    afterEach(() => { setTty(savedTty); vi.doUnmock('inquirer'); });
+
+    it('--security turns the switch on with no confirmation', async () => {
+      mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+      await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--security']);
+      expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ securityEnabled: true }));
+      expect(mockApi).not.toHaveBeenCalledWith('POST', '/api/security/preview', expect.anything());
+    });
+
+    it('--no-security on a router that is off: no question, the flag only, no confirmation sent', async () => {
+      mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+      await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--no-security']);
+      const [, , body] = putCalls()[0]!;
+      expect(body).toEqual(expect.objectContaining({ securityEnabled: false }));
+      expect(body).not.toHaveProperty('confirmDisableSecurity');
+    });
+
+    it('--no-security --yes on a router that is on: shows what stops, sends the confirmation', async () => {
+      mockApi.mockResolvedValueOnce([onRouter]).mockResolvedValueOnce(preview).mockResolvedValueOnce(undefined);
+      await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--no-security', '--yes']);
+      expect(console.log).toHaveBeenCalledWith(expect.stringContaining('stops 2 rule(s) and 1 PII policy'));
+      expect(mockApi).toHaveBeenCalledWith('POST', '/api/security/preview', { routerId: baseRouter.id });
+      expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ securityEnabled: false, confirmDisableSecurity: true }));
+    });
+
+    it('without a terminal and without --yes: exits 1 and writes nothing', async () => {
+      setTty(false);
+      mockApi.mockResolvedValueOnce([onRouter]).mockResolvedValueOnce(preview);
+      const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+      await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--no-security', '--name', 'renamed'])).rejects.toThrow('exit');
+      expect(exitSpy).toHaveBeenCalledWith(1);
+      expect(putCalls()).toHaveLength(0);
+    });
+
+    it('a refused confirmation prints Cancelled and writes nothing, not even the other options', async () => {
+      setTty(true);
+      vi.doMock('inquirer', () => ({ default: { prompt: vi.fn().mockResolvedValueOnce({ ok: false }) } }));
+      mockApi.mockResolvedValueOnce([onRouter]).mockResolvedValueOnce(preview);
+      await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--no-security', '--name', 'renamed']);
+      expect(console.log).toHaveBeenCalledWith('Cancelled.');
+      expect(putCalls()).toHaveLength(0);
+    });
+
+    it('--security and --no-security together are refused', async () => {
+      const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+      await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--security', '--no-security'])).rejects.toThrow('exit');
+      expect(exitSpy).toHaveBeenCalledWith(1);
+    });
   });
 
   it('turns trace content capture on and back off', async () => {
@@ -4746,7 +4817,7 @@ describe('router passthrough exception', () => {
 
 describe('router compactor', () => {
   const comp = {
-    mode: 'if-needed',
+    enabled: true, mode: 'if-needed',
     targetPercent: 70,
     policies: [{ id: 'clear-tool-results', enabled: true, keep: 5 }, { id: 'condense', enabled: false }],
   };
@@ -4803,7 +4874,7 @@ describe('router compactor', () => {
     expect(putBody()).toEqual({
       name: 'my-api', models: [],
       compactor: {
-        mode: 'always', targetPercent: 60, contextCheck: false,
+        enabled: false, mode: 'always', targetPercent: 60, contextCheck: false,
         summaryModelId: 'openai/gpt-4o-mini',
         policies: [{ id: 'condense', enabled: true }, { id: 'truncate-oldest', enabled: true }],
       },
@@ -4815,13 +4886,13 @@ describe('router compactor', () => {
     mockApi.mockResolvedValueOnce({ ...baseRouter });
     await run('set', 'my-api', '--enable', 'condense', '--disable', 'truncate-oldest', '--keep', 'condense=2');
     expect(putBody().compactor).toEqual({
-      mode: 'if-needed', targetPercent: 70,
+      enabled: true, mode: 'if-needed', targetPercent: 70,
       policies: [{ id: 'clear-tool-results', enabled: true, keep: 5 }, { id: 'condense', enabled: true, keep: 2 }, { id: 'truncate-oldest', enabled: false }],
     });
   });
 
   it('set --order puts the listed ids first and keeps the rest in relative order', async () => {
-    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: { mode: 'if-needed', policies: [{ id: 'clear-tool-results', enabled: true }, { id: 'condense', enabled: true }, { id: 'truncate-oldest', enabled: true }] } }]);
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: { enabled: true, mode: 'if-needed', policies: [{ id: 'clear-tool-results', enabled: true }, { id: 'condense', enabled: true }, { id: 'truncate-oldest', enabled: true }] } }]);
     mockApi.mockResolvedValueOnce({ ...baseRouter });
     await run('set', 'my-api', '--order', 'truncate-oldest,condense');
     expect((putBody().compactor as { policies: { id: string }[] }).policies.map(p => p.id)).toEqual(['truncate-oldest', 'condense', 'clear-tool-results']);
@@ -4888,6 +4959,65 @@ describe('router compactor', () => {
     expect(exitSpy).toHaveBeenCalledWith(1);
     expect(err.join('\n')).toContain('optimizers:manage');
     expect(out).toEqual([]);
+  });
+
+  it('enable PUTs the saved block with enabled true, only the flag changed', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: { ...comp, enabled: false } }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('enable', 'my-api');
+    expect(putBody()).toEqual({ name: 'my-api', models: [], compactor: { ...comp, enabled: true } });
+    expect(out.join('\n')).toContain('Compactor enabled for "my-api"');
+  });
+
+  it('disable PUTs the saved block with enabled false, configuration kept', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: comp }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('disable', 'my-api');
+    expect(putBody()).toEqual({ name: 'my-api', models: [], compactor: { ...comp, enabled: false } });
+    expect(out.join('\n')).toContain('Compactor disabled for "my-api"');
+  });
+
+  it('enable on a router without a compactor exits 1 and sends nothing', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    await expect(run('enable', 'my-api')).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(err.join('\n')).toContain('run "routerly router compactor set my-api" first');
+    expect(mockApi.mock.calls.some(c => c[0] === 'PUT')).toBe(false);
+  });
+
+  it('enable warns when nothing would be compacted (mode never)', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: { ...comp, enabled: false, mode: 'never' } }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('enable', 'my-api');
+    expect(out.join('\n')).toContain('nothing is compacted yet');
+  });
+
+  it('disable --json prints the stored compactor with enabled false', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: comp }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter, compactor: { ...comp, enabled: false } });
+    await run('disable', 'my-api', '--json');
+    expect(JSON.parse(out.join('\n'))).toMatchObject({ compactor: { enabled: false } });
+  });
+
+  it('show prints the state first', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: { ...comp, enabled: false } }]);
+    await run('show', 'my-api');
+    expect(out.join('\n')).toMatch(/State:\s+off/);
+  });
+
+  it('set on a router without a compactor saves it off and says how to turn it on', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--mode', 'always');
+    expect(putBody()).toMatchObject({ compactor: { enabled: false, mode: 'always' } });
+    expect(out.join('\n')).toContain('routerly router compactor enable my-api');
+  });
+
+  it('set keeps the stored on/off state', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: { ...comp, enabled: false } }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--mode', 'always');
+    expect(putBody()).toMatchObject({ compactor: { enabled: false, mode: 'always' } });
   });
 
   it('clear PUTs compactor null', async () => {
