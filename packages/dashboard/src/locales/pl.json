@@ -3257,11 +3257,32 @@
         "sso_domain_not_allowed": "To konto nie jest dozwolone: mogą się logować tylko konta Google Workspace z dozwolonych domen.",
         "sso_groups_overage": "Należysz do zbyt wielu grup, by dostawca mógł je wypisać. Poproś administratora o zmniejszenie ich liczby.",
         "local_login_disabled": "Logowanie hasłem jest wyłączone: zaloguj się przez SSO.",
-        "sso_invalid_credentials": "Błędna nazwa użytkownika lub hasło.",
-        "rate_limited": "Zbyt wiele prób. Odczekaj minutę i spróbuj ponownie."
+        "sso_device_expired": "Ten kod jest nieznany, wygasł lub został już użyty. Zacznij od nowa w wierszu poleceń.",
+        "sso_device_login_off": "Logowanie z wiersza poleceń bez przeglądarki jest wyłączone dla tego systemu logowania.",
+        "sso_device_provider_mismatch": "Wiersz poleceń zażądał innego systemu logowania.",
+        "rate_limited": "Zbyt wiele prób. Odczekaj minutę i spróbuj ponownie.",
+        "sso_device_unconfirmed": "Przed zalogowaniem wpisz kod na tej stronie, w tej przeglądarce.",
+        "sso_invalid_credentials": "Błędna nazwa użytkownika lub hasło."
       },
       "signInWith": "Zaloguj się przez {{name}}",
       "onlySso": "Logowanie hasłem jest wyłączone: zaloguj się przez SSO.",
+      "device": {
+        "title": "Autoryzuj wiersz poleceń",
+        "intro": "Wpisz kod pokazany w terminalu.",
+        "codeLabel": "Kod z terminala",
+        "continue": "Dalej",
+        "checking": "Sprawdzanie…",
+        "otherCode": "Użyj innego kodu",
+        "warning": "Kontynuuj tylko, jeśli to logowanie rozpoczęto z twojego terminala i dane się zgadzają.",
+        "system": "System logowania",
+        "requested": "Zażądano",
+        "ip": "Adres IP",
+        "host": "Komputer (podany przez klienta)",
+        "version": "Wersja wiersza poleceń (podana przez klienta)",
+        "approvedTitle": "Wiersz poleceń autoryzowany",
+        "approvedText": "Wróć do terminala.",
+        "back": "Wróć do pulpitu"
+      },
       "username": "Nazwa użytkownika",
       "otherOptions": "Inne opcje logowania"
     }
@@ -4874,6 +4895,8 @@
       "scopesHint": "Oddzielone spacjami. Zostaw puste, aby użyć domyślnego dla typu.",
       "sessionMaxHours": "Czas trwania sesji (godziny)",
       "sessionMaxHoursHint": "Jak długo sesję można odnawiać po logowaniu u dostawcy tożsamości, od 1 do 720 godzin. Potem wymagane będzie ponowne logowanie. Domyślnie 12.",
+      "deviceLogin": "Logowanie z wiersza poleceń bez przeglądarki",
+      "deviceLoginHint": "Dla SSH, kontenerów i CI: osoba wpisuje na innym urządzeniu kod pokazany przez wiersz poleceń.",
       "bindDn": "Bind DN",
       "bindPassword": "Hasło bind",
       "securityNone": "Brak",

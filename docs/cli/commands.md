@@ -322,8 +322,8 @@ routerly auth login [options]
 | `--password <password>` | Your password (prompted interactively if omitted; without a terminal the command exits 1 asking for the options) |
 | `--alias <name>` | Friendly name for this account |
 | `--token <token>` | Log in with a management API token (`sk-rt-api-…`, from `routerly token create`) instead of email and password. The account expires with the token and has no refresh token |
-
 | `--sso` | Log in through a single sign-on system (`--provider <id>`; asked in a terminal when several are active): opens the browser, waits for the return on a loopback address (`127.0.0.1`) and saves the account like a password login. On an LDAP or Active Directory system no browser opens: it uses `--username` and `--password`, or asks for them in a terminal (without a terminal both are required). See [Single sign-on](../guides/single-sign-on.md) |
+| `--device` | With `--sso`, for a computer with no browser (SSH, container, CI): prints an address and a code to type on any other device, then waits. Only systems with device login on. See [Command line without a browser](../guides/single-sign-on.md#device-login) |
 | `--username <name>` | With `--sso` on an LDAP system: the directory user name |
 | `--overwrite` | With `--email` and `--password`: replace the saved account when the email or alias already exists |
 
@@ -412,9 +412,9 @@ Sign-in systems (single sign-on) and the mapping of their groups to roles and ro
 |---------|-------------|
 | `sso types [--json]` | The provider types (`microsoft`, `azure-b2c`, `cognito`, `google`, `keycloak`, `okta`, `github`, `oidc`, `oauth2`, `ldap`, `active-directory`) and the fields each needs |
 | `sso list [--json]` | One row per system: id, name, type, state, linked accounts, last test |
-| `sso show <id> [--json]` | Fields, client (the secret is never printed), groups claim, default role, session length, last test, the redirect URI to register (with a warning when it uses localhost) and the mapping table |
-| `sso add <id> --type <type> --client-id <id> [--client-secret <s>] [type fields] [--label <name>] [--groups-claim <c>] [--scopes <s>] [--default-role <role>] [--session-max-hours <h>] [--enable]` | Create a system (off unless `--enable`). Type fields are options named like the field: `--tenant-id`, `--server-url`, `--realm`, `--allowed-domains`, `--authorization-url`…; `--param key=value` works for any. LDAP: `--client-id` is the bind DN, `--client-secret` the bind password, `--ca-certificate` takes PEM text or `@file` |
-| `sso set <id> [same options] [--no-default-role] [--enable \| --disable]` | Change only the given options. Identity fields are refused while accounts are linked |
+| `sso show <id> [--json]` | Fields, client (the secret is never printed), groups claim, default role, session length, last test, the redirect URI to register (with a warning when it uses localhost), device login on or off and the mapping table |
+| `sso add <id> --type <type> --client-id <id> [--client-secret <s>] [type fields] [--label <name>] [--groups-claim <c>] [--scopes <s>] [--default-role <role>] [--session-max-hours <h>] [--device-login on\|off] [--enable]` | Create a system (off unless `--enable`). Type fields are options named like the field: `--tenant-id`, `--server-url`, `--realm`, `--allowed-domains`, `--authorization-url`…; `--param key=value` works for any. LDAP: `--client-id` is the bind DN, `--client-secret` the bind password, `--ca-certificate` takes PEM text or `@file` |
+| `sso set <id> [same options] [--no-default-role] [--enable \| --disable]` | Change only the given options (`--device-login on\|off` for [command line sign-in without a browser](../guides/single-sign-on.md#device-login), off by default). Identity fields are refused while accounts are linked |
 | `sso enable <id>`, `sso disable <id>` | Turn a system on or off |
 | `sso remove <id> --yes` | Delete; its accounts are suspended (without `--yes` it says how many) |
 | `sso test <id>` | Test and store the result (needed for Only SSO). A failure exits 1 |

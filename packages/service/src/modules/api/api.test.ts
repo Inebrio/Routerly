@@ -804,7 +804,7 @@ describe('POST /api/auth/refresh', () => {
   it('rotates refresh token and returns new JWT', async () => {
     const { createHash } = await import('node:crypto')
     const hashToken = (t: string) => createHash('sha256').update(t).digest('hex')
-    const userWithRefresh = { ...adminUser, refreshTokenHash: hashToken('old-refresh') }
+    const userWithRefresh = { ...adminUser, refreshTokens: [{ hash: hashToken('old-refresh'), createdAt: '2026-01-01T00:00:00Z' }] }
     mockReadConfig.mockImplementation(async (t: string) => t === 'users' ? [userWithRefresh] : [])
     mockWriteConfig.mockResolvedValue(undefined)
 
@@ -833,7 +833,7 @@ describe('POST /api/auth/refresh', () => {
   })
 
   it('returns 401 for invalid refresh token', async () => {
-    mockReadConfig.mockResolvedValue([adminUser]) // no matching refreshTokenHash
+    mockReadConfig.mockResolvedValue([adminUser]) // no matching refresh token
 
     const app = await buildApp()
     const res = await app.inject({
@@ -3699,15 +3699,15 @@ describe('GET /api/users', () => {
     expect(users[0].passwordHash).toBeUndefined()
   })
 
-  it('strips refreshTokenHash, totpSecret, backupCodes and accessTokens', async () => {
+  it('strips refreshTokens, totpSecret, backupCodes and accessTokens', async () => {
     setupAdminAuth()
-    const full = { ...adminUser, refreshTokenHash: 'rh', totpSecret: 'ts', totpEnabled: true, backupCodes: ['bc'], accessTokens: [{ id: 't', name: 'n', audience: 'mcp', tokenHash: 'th', tokenSnippet: 's', createdAt: '' }] }
+    const full = { ...adminUser, refreshTokens: [{ hash: 'rh', createdAt: '' }], totpSecret: 'ts', totpEnabled: true, backupCodes: ['bc'], accessTokens: [{ id: 't', name: 'n', audience: 'mcp', tokenHash: 'th', tokenSnippet: 's', createdAt: '' }] }
     mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [full] : []))
     const app = await buildApp()
     const res = await app.inject({ method: 'GET', url: '/api/users', headers: adminAuthHeaders() })
     await app.close()
     const u = JSON.parse(res.body)[0]
-    for (const k of ['passwordHash', 'refreshTokenHash', 'totpSecret', 'backupCodes', 'accessTokens']) expect(u[k]).toBeUndefined()
+    for (const k of ['passwordHash', 'refreshTokens', 'totpSecret', 'backupCodes', 'accessTokens']) expect(u[k]).toBeUndefined()
     expect(u.totpEnabled).toBe(true)
   })
 })

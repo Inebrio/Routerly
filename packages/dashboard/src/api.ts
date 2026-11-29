@@ -197,11 +197,11 @@ export const login = (email: string, password: string) =>
 
 // ── Single sign-on (ROUT-626) ─────────────────────────────────────────────
 export type { SsoProvider, SsoProviderView, SsoPublicProvider, SsoGroupMapping as SsoMapping, SsoTypeId } from '@routerly/shared';
-import type { SsoProviderView, SsoPublicProvider, SsoGroupMapping, SsoTypeId } from '@routerly/shared';
+import type { SsoDeviceRequest, SsoProviderView, SsoPublicProvider, SsoGroupMapping, SsoTypeId } from '@routerly/shared';
 /** Body of create (with `id` and `type`) and update. A null value clears an optional field; `clientSecret` omitted keeps the stored one, '' removes it. */
 export interface SsoProviderBody {
   id?: string; type?: SsoTypeId; label?: string; enabled?: boolean; params?: Record<string, string>; clientId?: string; clientSecret?: string;
-  mappings?: SsoGroupMapping[]; defaultRoleId?: string | null; groupsClaim?: string | null; scopes?: string | null; sessionMaxHours?: number | null;
+  mappings?: SsoGroupMapping[]; defaultRoleId?: string | null; groupsClaim?: string | null; scopes?: string | null; sessionMaxHours?: number | null; deviceLogin?: boolean;
 }
 export interface SsoTestResult { ok: boolean; message: string; at: string }
 export const getSsoStatus = () => request<{ enabled: boolean; localLogin: 'enabled' | 'disabled'; providers: SsoPublicProvider[] }>('/auth/sso/config');
@@ -212,6 +212,8 @@ export const ssoExchange = (ticket: string) =>
 /** Directory (LDAP) sign-in: user name and password, no redirect. Same answer as `ssoExchange`. */
 export const ssoPasswordLogin = (provider: string, username: string, password: string) =>
   request<Awaited<ReturnType<typeof ssoExchange>>>('/auth/sso/login', { method: 'POST', body: JSON.stringify({ provider, username, password }) });
+/** The command line sign-in behind a typed code (ROUT-827). */
+export const ssoDeviceLookup = (userCode: string) => request<SsoDeviceRequest>('/auth/sso/device/lookup', { method: 'POST', body: JSON.stringify({ userCode }) });
 export const getSsoProviders = () => request<SsoProviderView[]>('/sso/providers');
 export const getSsoProvider = (id: string) => request<SsoProviderView>(`/sso/providers/${encodeURIComponent(id)}`);
 export const createSsoProvider = (b: SsoProviderBody) => request<SsoProviderView>('/sso/providers', { method: 'POST', body: JSON.stringify(b) });

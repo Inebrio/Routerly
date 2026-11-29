@@ -236,6 +236,10 @@ describe('admin API', () => {
     expect(res.json()).toMatchObject({ clientSecretSet: true, enabled: false })
     expect((await a.inject({ method: 'POST', url: '/api/sso/providers', payload: { ...body, id: 'd3', scopes: 'openid' } })).statusCode).toBe(422)
     expect((await a.inject({ method: 'PATCH', url: '/api/sso/providers/d2', payload: { scopes: 'openid' } })).statusCode).toBe(422)
+    // The password is typed in the command line: the device flow is never needed (ROUT-827).
+    expect((await a.inject({ method: 'POST', url: '/api/sso/providers', payload: { ...body, id: 'd4', deviceLogin: true } })).json().fields).toEqual([{ path: 'deviceLogin', message: expect.stringContaining('not used by LDAP') }])
+    expect((await a.inject({ method: 'PATCH', url: '/api/sso/providers/d2', payload: { deviceLogin: true } })).statusCode).toBe(422)
+    expect((await a.inject({ method: 'PATCH', url: '/api/sso/providers/d2', payload: { deviceLogin: false } })).statusCode).toBe(200)
   })
 
   it('test of a saved system, and any param change forgets it', async () => {

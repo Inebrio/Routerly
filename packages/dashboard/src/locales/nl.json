@@ -3257,11 +3257,32 @@
         "sso_domain_not_allowed": "Dit account is niet toegestaan: alleen Google Workspace-accounts van de toegestane domeinen kunnen inloggen.",
         "sso_groups_overage": "Je behoort tot te veel groepen om door de identity provider te worden opgesomd. Vraag de beheerder het aantal te verminderen.",
         "local_login_disabled": "Wachtwoordinloggen is uitgeschakeld: meld je aan met single sign-on.",
-        "sso_invalid_credentials": "Gebruikersnaam of wachtwoord is onjuist.",
-        "rate_limited": "Te veel pogingen. Wacht een minuut en probeer het opnieuw."
+        "sso_device_expired": "Deze code is onbekend, verlopen of al gebruikt. Begin opnieuw vanaf de opdrachtregel.",
+        "sso_device_login_off": "Aanmelden via de opdrachtregel zonder browser staat uit voor dit aanmeldsysteem.",
+        "sso_device_provider_mismatch": "De opdrachtregel vroeg om een ander aanmeldsysteem.",
+        "rate_limited": "Te veel pogingen. Wacht een minuut en probeer het opnieuw.",
+        "sso_device_unconfirmed": "Typ de code op deze pagina, in deze browser, voordat u zich aanmeldt.",
+        "sso_invalid_credentials": "Gebruikersnaam of wachtwoord is onjuist."
       },
       "signInWith": "Aanmelden met {{name}}",
       "onlySso": "Wachtwoordinloggen is uitgeschakeld: meld je aan met single sign-on.",
+      "device": {
+        "title": "De opdrachtregel autoriseren",
+        "intro": "Typ de code die uw terminal toont.",
+        "codeLabel": "Code uit de terminal",
+        "continue": "Doorgaan",
+        "checking": "Controleren…",
+        "otherCode": "Een andere code gebruiken",
+        "warning": "Ga alleen door als u deze aanmelding vanuit uw eigen terminal hebt gestart en de gegevens overeenkomen.",
+        "system": "Aanmeldsysteem",
+        "requested": "Aangevraagd",
+        "ip": "IP-adres",
+        "host": "Computer (opgegeven door de client)",
+        "version": "Versie van de opdrachtregel (opgegeven door de client)",
+        "approvedTitle": "Opdrachtregel geautoriseerd",
+        "approvedText": "Ga terug naar de terminal.",
+        "back": "Terug naar het dashboard"
+      },
       "username": "Gebruikersnaam",
       "otherOptions": "Andere inlogopties"
     }
@@ -4874,6 +4895,8 @@
       "scopesHint": "Gescheiden door spaties. Laat leeg voor de standaardwaarde van het type.",
       "sessionMaxHours": "Sessieduur (uren)",
       "sessionMaxHoursHint": "Hoe lang een sessie na de login bij de identiteitsprovider verlengd kan worden, 1 tot 720 uur. Daarna is een nieuwe login vereist. Standaard 12.",
+      "deviceLogin": "Aanmelden via de opdrachtregel zonder browser",
+      "deviceLoginHint": "Voor SSH, containers en CI: de persoon typt op een ander apparaat een code die de opdrachtregel toont.",
       "bindDn": "Bind-DN",
       "bindPassword": "Bind-wachtwoord",
       "securityNone": "Geen",

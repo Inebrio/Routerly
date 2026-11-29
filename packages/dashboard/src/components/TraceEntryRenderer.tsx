@@ -1,4 +1,5 @@
 import React from 'react';
+import { Facts } from './Facts';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { CallSettingsText, CallSkippedText } from './CallConfigEditor';
@@ -107,19 +108,6 @@ function Box({ color, title, badge, children }: { color: string; title: string; 
         {badge}
       </div>
       {children}
-    </div>
-  );
-}
-
-/** label + value pairs on one flowing line: the counters an event reported. */
-function Facts({ items }: { items: Array<[string, React.ReactNode]> }) {
-  return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 14px' }}>
-      {items.map(([label, value]) => (
-        <span key={label} style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-          {label} <span style={{ color: 'var(--text-primary)', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{value}</span>
-        </span>
-      ))}
     </div>
   );
 }

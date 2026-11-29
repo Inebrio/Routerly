@@ -9,6 +9,7 @@ vi.mock('../api', () => ({
   getSsoStatus: vi.fn(),
   ssoExchange: vi.fn(),
   ssoPasswordLogin: vi.fn(),
+  ssoDeviceLookup: vi.fn(),
 }));
 
 vi.mock('../AuthContext', () => ({ useAuth: vi.fn() }));
@@ -16,7 +17,7 @@ vi.mock('../AuthContext', () => ({ useAuth: vi.fn() }));
 vi.mock('../components/Logo', () => ({ Logo: () => <span>Logo</span> }));
 
 import { LoginPage } from './LoginPage';
-import { checkSetupStatus, verify2fa, getSsoStatus, ssoExchange, ssoPasswordLogin } from '../api';
+import { checkSetupStatus, verify2fa, getSsoStatus, ssoExchange, ssoPasswordLogin, ssoDeviceLookup } from '../api';
 import { useAuth } from '../AuthContext';
 
 const mockCheckSetup = vi.mocked(checkSetupStatus as () => Promise<unknown>);
@@ -422,5 +423,105 @@ describe('LoginPage: directory (LDAP) sign-in (ROUT-825)', () => {
     renderLogin('?via=kc');
     expect(await screen.findByLabelText('Email')).toBeInTheDocument();
     expect(screen.queryByLabelText('User name')).toBeNull();
+  });
+});
+
+// ── approval of a command line sign-in (ROUT-827) ──────────────────────────────
+
+describe('LoginPage — command line sign-in (?device)', () => {
+  const lookup = vi.mocked(ssoDeviceLookup as (code: string) => Promise<unknown>);
+  const origin = { providerId: 'kc', providerLabel: 'Corp Keycloak', requestedAt: '2026-11-29T10:00:00Z', requestIp: '10.0.0.7', client: { version: '0.6.1', host: 'ci-box' } };
+  const signedIn = () => mockUseAuth.mockReturnValue({ user: { id: 'u1', email: 'a@b.com', role: 'admin' }, isLoading: false, login: loginFn, loginDirect: loginDirectFn, logout: vi.fn(), updateUser: vi.fn(), can: vi.fn() } as never);
+  const systems = (deviceLogin: boolean) => mockSsoStatus.mockResolvedValue({ enabled: true, localLogin: 'enabled', providers: [{ id: 'kc', label: 'Corp Keycloak', type: 'keycloak', deviceLogin }] });
+  const typeCode = async (code = 'bcdf-ghjk') => {
+    await userEvent.type(screen.getByLabelText('Code from the terminal'), code);
+    await userEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  };
+
+  it('shows only the code field, then the origin and one sign-in button bound to the code', async () => {
+    systems(true);
+    lookup.mockResolvedValue(origin);
+    renderLogin('?device');
+    expect(screen.queryByLabelText('Password')).toBeNull();
+    expect(screen.queryByRole('link', { name: /Sign in with/ })).toBeNull();
+    await typeCode();
+    expect(lookup).toHaveBeenCalledWith('BCDF-GHJK');
+    expect(await screen.findByText('10.0.0.7')).toBeTruthy();
+    for (const text of ['ci-box', '0.6.1', 'Computer (declared by the client)']) expect(screen.getByText(text, { exact: false })).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toMatch(/your own terminal/);
+    const links = screen.getAllByRole('link');
+    expect(links).toHaveLength(1);
+    expect(links[0]!.getAttribute('href')).toBe('/api/auth/sso/start?device=BCDF-GHJK');
+    await userEvent.click(screen.getByRole('button', { name: 'Use another code' }));
+    expect((screen.getByLabelText('Code from the terminal') as HTMLInputElement).value).toBe('');
+  });
+
+  it('who is already signed in stays here and can go back to the dashboard', async () => {
+    systems(true);
+    signedIn();
+    renderLogin('?device');
+    expect(await screen.findByRole('link', { name: 'Back to dashboard' })).toBeTruthy();
+    expect(screen.getByLabelText('Code from the terminal')).toBeTruthy();
+    expect(navigateFn).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['sso_device_expired', 'ignored', /unknown, expired or already used/],
+    ['rate_limited', 'ignored', /Too many attempts/],
+    [undefined, 'Cannot reach the service', /Cannot reach the service/],
+  ])('lookup refused (%s): says why and keeps the field', async (code, message, shown) => {
+    systems(true);
+    lookup.mockRejectedValue(Object.assign(new Error(message), { code }));
+    renderLogin('?device');
+    await typeCode();
+    expect((await screen.findByRole('alert')).textContent).toMatch(shown);
+    expect(screen.getByLabelText('Code from the terminal')).toBeTruthy();
+  });
+
+  it('while checking, the button is disabled', async () => {
+    systems(true);
+    lookup.mockReturnValue(new Promise(() => {}));
+    renderLogin('?device');
+    await typeCode();
+    expect((screen.getByRole('button', { name: /Checking/ }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('switched off or no single sign-on: a note instead of the form', async () => {
+    systems(false);
+    const { unmount } = renderLogin('?device');
+    expect((await screen.findByRole('note')).textContent).toMatch(/turned off for this sign-in system/);
+    expect(screen.queryByLabelText('Code from the terminal')).toBeNull();
+    unmount();
+    mockSsoStatus.mockResolvedValue({ enabled: false, localLogin: 'enabled', providers: [] });
+    renderLogin('?device');
+    expect((await screen.findByRole('note')).textContent).toMatch(/Single sign-on is not enabled/);
+  });
+
+  it.each([
+    ['sso_device_login_off', [{ id: 'kc', label: 'Corp Keycloak', type: 'keycloak', deviceLogin: false }], /turned off for this sign-in system/],
+    ['sso_disabled', [], /Single sign-on is not enabled/],
+  ])('refused with %s while it still applies: the reason shows once', async (reason, providers, shown) => {
+    mockSsoStatus.mockResolvedValue({ enabled: providers.length > 0, localLogin: 'enabled', providers });
+    renderLogin(`?device=&sso_error=${reason}`);
+    expect((await screen.findByRole('note')).textContent).toMatch(shown);
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getAllByText(shown)).toHaveLength(1);
+  });
+
+  it('back from the identity provider: approved', async () => {
+    systems(true);
+    signedIn();
+    renderLogin('?device=&sso_device=approved');
+    expect(await screen.findByRole('heading', { name: 'Command line authorised' })).toBeTruthy();
+    expect(screen.getByText('Go back to the terminal.')).toBeTruthy();
+    expect(screen.queryByLabelText('Code from the terminal')).toBeNull();
+    expect(navigateFn).not.toHaveBeenCalled();
+  });
+
+  it('back from the identity provider: refused, with the reason', async () => {
+    systems(true);
+    renderLogin('?device=&sso_error=sso_no_group&sso_message=x');
+    expect((await screen.findByRole('alert')).textContent).toMatch(/not mapped to any role/);
+    expect(ssoExchange).not.toHaveBeenCalled();
   });
 });

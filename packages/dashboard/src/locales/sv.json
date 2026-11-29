@@ -3257,11 +3257,32 @@
         "sso_domain_not_allowed": "Det här kontot är inte tillåtet: endast Google Workspace-konton från godkända domäner kan logga in.",
         "sso_groups_overage": "Du tillhör för många grupper för att identitetsleverantören ska kunna lista dem. Be administratören minska antalet.",
         "local_login_disabled": "Lösenordsinloggning är avstängd: logga in med single sign-on.",
-        "sso_invalid_credentials": "Fel användarnamn eller lösenord.",
-        "rate_limited": "För många försök. Vänta en minut och försök igen."
+        "sso_device_expired": "Koden är okänd, har gått ut eller har redan använts. Börja om från kommandoraden.",
+        "sso_device_login_off": "Inloggning från kommandoraden utan webbläsare är avstängd för det här inloggningssystemet.",
+        "sso_device_provider_mismatch": "Kommandoraden begärde ett annat inloggningssystem.",
+        "rate_limited": "För många försök. Vänta en minut och försök igen.",
+        "sso_device_unconfirmed": "Skriv koden på den här sidan, i den här webbläsaren, innan du loggar in.",
+        "sso_invalid_credentials": "Fel användarnamn eller lösenord."
       },
       "signInWith": "Logga in med {{name}}",
       "onlySso": "Lösenordsinloggning är avstängd: logga in med single sign-on.",
+      "device": {
+        "title": "Godkänn kommandoraden",
+        "intro": "Skriv koden som visas i din terminal.",
+        "codeLabel": "Kod från terminalen",
+        "continue": "Fortsätt",
+        "checking": "Kontrollerar…",
+        "otherCode": "Använd en annan kod",
+        "warning": "Fortsätt bara om du själv startade inloggningen från din terminal och uppgifterna stämmer.",
+        "system": "Inloggningssystem",
+        "requested": "Begärd",
+        "ip": "IP-adress",
+        "host": "Dator (uppgiven av klienten)",
+        "version": "Kommandoradens version (uppgiven av klienten)",
+        "approvedTitle": "Kommandoraden är godkänd",
+        "approvedText": "Gå tillbaka till terminalen.",
+        "back": "Tillbaka till instrumentpanelen"
+      },
       "username": "Användarnamn",
       "otherOptions": "Andra inloggningsalternativ"
     }
@@ -4874,6 +4895,8 @@
       "scopesHint": "Mellanslagsseparerade. Lämna tomt för typens standard.",
       "sessionMaxHours": "Sessionslängd (timmar)",
       "sessionMaxHoursHint": "Hur länge en session kan förnyas efter inloggning via identitetsleverantören, 1–720. Därefter krävs en ny inloggning. Standard 12.",
+      "deviceLogin": "Inloggning från kommandoraden utan webbläsare",
+      "deviceLoginHint": "För SSH, containrar och CI: personen skriver på en annan enhet en kod som kommandoraden visar.",
       "bindDn": "Bind-DN",
       "bindPassword": "Bind-lösenord",
       "securityNone": "Ingen",

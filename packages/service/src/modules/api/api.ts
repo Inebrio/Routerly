@@ -11,6 +11,7 @@ import { readConfig, writeConfig, updateConfig, ConfigUpdateAbort, effectivePort
 import { CONFIG_PATHS } from '../../lib/paths.js';
 import { checkPermissions, fixPermissions, isBypassActive } from '../config/permission-guard.js';
 import { createSessionToken, verifyToken, generateRawToken } from '../auth/jwt.js';
+import { findByRefreshToken, issueRefreshToken, revokeAllRefreshTokens, rotateRefreshToken } from '../auth/refresh-tokens.js';
 import { generateTotpSecret, verifyTotp, generateBackupCodes, hashBackupCode } from '../auth/totp.js';
 import type { ModelTestResult } from '@routerly/shared';
 import type { RankingAlgorithmId, RankingDecisionConfig, RouterConfig, RouterToken, UserConfig, RoleConfig, Permission, PricingTier, TokenCost, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, CompactorConfig, RewriteConfig, Message, UsageByModelEntry, SavingsSummary, UsageSeries, ChannelProvider, ResilienceState, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, Integration, IntegrationTestResult, CallConfig, PassthroughException, PrivacyMetadata, PrivacyRequirements } from '@routerly/shared';
@@ -92,10 +93,6 @@ const { version: pkgVersion } = JSON.parse(readFileSync(new URL('../../../packag
 const GITHUB_OWNER = 'Inebrio';
 const GITHUB_REPO  = 'Routerly';
 
-// SHA-256 for random tokens only (refresh tokens are not user-chosen passwords)
-function hashToken(t: string): string {
-  return createHash('sha256').update(t).digest('hex');
-}
 
 /**
  * URLs the service is actually reachable at, derived from the configured bind
@@ -786,8 +783,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
     // Migrate legacy hash on the fly
     if (upgradedHash) {
-      users[userIndex] = { ...user, passwordHash: upgradedHash };
-      await writeConfig('users', users);
+      // Locked update: a plain write of this read would drop a session issued meanwhile (ROUT-827).
+      await updateConfig('users', (all) => all.map((u) => (u.id === user.id ? { ...u, passwordHash: upgradedHash } : u)));
     }
 
     // If 2FA is enabled, defer JWT issuance
@@ -799,12 +796,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const permissions = resolvePermissions(user.roleId, allRoles);
     const token = createSessionToken(user.id, user.roleId);
     // Issue a permanent refresh token and persist its hash
-    const refreshToken = generateRawToken(40);
-    users[userIndex] = {
-      ...(users[userIndex]!),
-      refreshTokenHash: hashToken(refreshToken),
-    };
-    await writeConfig('users', users);
+    const { refreshToken } = await issueRefreshToken(user.id);
     return reply.send({ token, refreshToken, user: { id: user.id, email: user.email, role: user.roleId, permissions, totpEnabled: !!user.totpEnabled, ...(user.language ? { language: user.language } : {}) } });
   });
 
@@ -829,15 +821,12 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       verified = verifyTotp(user.totpSecret, totpToken);
     } else if (backupCode) {
       const hash = hashBackupCode(backupCode);
-      const idx = (user.backupCodes ?? []).indexOf(hash);
-      if (idx !== -1) {
-        // Consume the backup code (one-time use)
-        const newCodes = [...(user.backupCodes ?? [])];
-        newCodes.splice(idx, 1);
-        users[userIndex] = { ...user, backupCodes: newCodes };
-        await writeConfig('users', users);
+      // Consume the backup code (one-time use), checked and removed under the same lock.
+      await updateConfig('users', (all) => all.map((u) => {
+        if (u.id !== user.id || !u.backupCodes?.includes(hash)) return u;
         verified = true;
-      }
+        return { ...u, backupCodes: u.backupCodes.filter((c) => c !== hash) };
+      }));
     }
 
     if (!verified) return reply.status(401).send({ error: 'Invalid 2FA code' });
@@ -845,9 +834,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const allRoles = getEffectiveRoles(customRoles);
     const permissions = resolvePermissions(user.roleId, allRoles);
     const sessionToken = createSessionToken(user.id, user.roleId);
-    const refreshToken = generateRawToken(40);
-    users[userIndex] = { ...(users[userIndex]!), refreshTokenHash: hashToken(refreshToken) };
-    await writeConfig('users', users);
+    const { refreshToken } = await issueRefreshToken(user.id);
     return reply.send({ token: sessionToken, refreshToken, user: { id: user.id, email: user.email, role: user.roleId, permissions, totpEnabled: true, ...(user.language ? { language: user.language } : {}) } });
   });
 
@@ -857,18 +844,14 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!refreshToken) return reply.status(401).send({ error: 'Refresh token required' });
 
     const [users, customRoles] = await Promise.all([readConfig('users'), readConfig('roles')]);
-    const userIndex = users.findIndex(u => u.refreshTokenHash === hashToken(refreshToken));
-    if (userIndex === -1) return reply.status(401).send({ error: 'Invalid refresh token' });
-
-    const user = users[userIndex]!;
+    const user = findByRefreshToken(users, refreshToken);
+    if (!user) return reply.status(401).send({ error: 'Invalid refresh token' });
     if (user.suspendedAt) return reply.status(401).send({ error: 'account_suspended', message: 'This account is suspended' });
     // SSO accounts go back to the IdP when their system is off or gone, or the last IdP login is older than its sessionMaxHours (ROUT-626).
     if (isSsoAccount(user)) {
       const provider = (await readConfig('ssoProviders')).find((p) => p.id === ssoProviderIdOf(user));
       if (ssoSessionExpired(user, provider)) {
-        const { refreshTokenHash: _gone, ...rest } = user;
-        users[userIndex] = rest;
-        await writeConfig('users', users);
+        await revokeAllRefreshTokens(user.id);
         return reply.status(401).send({ error: 'sso_reauth_required', message: 'Single sign-on session expired: sign in again with your identity provider' });
       }
     } else if (await localLoginDisabled()) {
@@ -878,10 +861,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const permissions = resolvePermissions(user.roleId, allRoles);
     const token = createSessionToken(user.id, user.roleId);
 
-    // Rotate refresh token: issue a new one and invalidate the old
-    const newRefreshToken = generateRawToken(40);
-    users[userIndex] = { ...user, refreshTokenHash: hashToken(newRefreshToken) };
-    await writeConfig('users', users);
+    // Rotate this client's refresh token: the other sessions of the account keep theirs
+    const newRefreshToken = await rotateRefreshToken(user.id, refreshToken);
+    if (!newRefreshToken) return reply.status(401).send({ error: 'Invalid refresh token' });
 
     return reply.send({ token, refreshToken: newRefreshToken, user: { id: user.id, email: user.email, role: user.roleId, permissions } });
   });
@@ -2836,7 +2818,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // ══════════════════════════════════════════════════════════════════════════════
 
   // Strip credential-derived fields; totpEnabled stays (UsersPage needs it).
-  const publicUser = ({ passwordHash: _p, refreshTokenHash: _r, totpSecret: _s, backupCodes: _b, accessTokens: _t, ...rest }: UserConfig) => rest;
+  const publicUser = ({ passwordHash: _p, refreshTokens: _r, totpSecret: _s, backupCodes: _b, accessTokens: _t, ...rest }: UserConfig) => rest;
 
   fastify.get('/api/users', async (req, reply) => {
     if (!requirePerm(req, 'user:read', reply)) return;

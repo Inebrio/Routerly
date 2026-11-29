@@ -3257,11 +3257,32 @@
         "sso_domain_not_allowed": "Denne kontoen er ikke tillatt: kun Google Workspace-kontoer fra de tillatte domenene kan logge inn.",
         "sso_groups_overage": "Du tilhører for mange grupper til at identitetsleverandøren kan liste dem. Be administratoren om å redusere dem.",
         "local_login_disabled": "Pålogging med passord er slått av: logg inn med SSO.",
-        "sso_invalid_credentials": "Feil brukernavn eller passord.",
-        "rate_limited": "For mange forsøk. Vent et minutt og prøv igjen."
+        "sso_device_expired": "Koden er ukjent, utløpt eller allerede brukt. Start på nytt fra kommandolinjen.",
+        "sso_device_login_off": "Innlogging fra kommandolinjen uten nettleser er slått av for dette innloggingssystemet.",
+        "sso_device_provider_mismatch": "Kommandolinjen ba om et annet innloggingssystem.",
+        "rate_limited": "For mange forsøk. Vent et minutt og prøv igjen.",
+        "sso_device_unconfirmed": "Skriv koden på denne siden, i denne nettleseren, før du logger inn.",
+        "sso_invalid_credentials": "Feil brukernavn eller passord."
       },
       "signInWith": "Logg inn med {{name}}",
       "onlySso": "Pålogging med passord er slått av: logg inn med SSO.",
+      "device": {
+        "title": "Godkjenn kommandolinjen",
+        "intro": "Skriv koden som vises i terminalen din.",
+        "codeLabel": "Kode fra terminalen",
+        "continue": "Fortsett",
+        "checking": "Kontrollerer…",
+        "otherCode": "Bruk en annen kode",
+        "warning": "Fortsett bare hvis du selv startet denne innloggingen fra terminalen din og opplysningene stemmer.",
+        "system": "Innloggingssystem",
+        "requested": "Forespurt",
+        "ip": "IP-adresse",
+        "host": "Datamaskin (oppgitt av klienten)",
+        "version": "Versjon av kommandolinjen (oppgitt av klienten)",
+        "approvedTitle": "Kommandolinjen er godkjent",
+        "approvedText": "Gå tilbake til terminalen.",
+        "back": "Tilbake til dashbordet"
+      },
       "username": "Brukernavn",
       "otherOptions": "Andre påloggingsalternativer"
     }
@@ -4874,6 +4895,8 @@
       "scopesHint": "Mellomromseparert. La stå tomt for typens standard.",
       "sessionMaxHours": "Sesjonsvarighet (timer)",
       "sessionMaxHoursHint": "Hvor lenge en sesjon kan fornyes etter innlogging hos identitetsleverandøren, 1 til 720. Deretter kreves ny innlogging. Standard 12.",
+      "deviceLogin": "Innlogging fra kommandolinjen uten nettleser",
+      "deviceLoginHint": "For SSH, containere og CI: personen skriver på en annen enhet en kode som kommandolinjen viser.",
       "bindDn": "Bind-DN",
       "bindPassword": "Bind-passord",
       "securityNone": "Ingen",

@@ -1580,8 +1580,8 @@ export interface UserConfig {
   routerIds: string[];
   /** Personal access tokens minted by this user (MCP and management API). */
   accessTokens?: AccessToken[];
-  /** SHA-256 hash of the CLI refresh token. Absent means no refresh token issued. */
-  refreshTokenHash?: string;
+  /** One entry (SHA-256 hash) per signed-in client, at most 10, oldest dropped (ROUT-827). Absent = no session to refresh. */
+  refreshTokens?: Array<{ hash: string; createdAt: string }>;
   /** base32-encoded TOTP secret, present when 2FA is enrolled */
   totpSecret?: string;
   totpEnabled?: boolean;

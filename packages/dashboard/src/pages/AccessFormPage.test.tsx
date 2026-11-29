@@ -67,7 +67,7 @@ describe('AccessFormPage: new', () => {
     await userEvent.type(screen.getByLabelText(/^Client secret/), 's3cret');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(createSsoProvider).toHaveBeenCalled());
-    expect(m(createSsoProvider).mock.calls[0]![0]).toMatchObject({ id: 'keycloak', type: 'keycloak', label: 'Keycloak', params: { serverUrl: 'https://sso.x', realm: 'corp' }, clientId: 'rtr', clientSecret: 's3cret', enabled: false });
+    expect(m(createSsoProvider).mock.calls[0]![0]).toMatchObject({ id: 'keycloak', type: 'keycloak', label: 'Keycloak', params: { serverUrl: 'https://sso.x', realm: 'corp' }, clientId: 'rtr', clientSecret: 's3cret', enabled: false, deviceLogin: false });
     await waitFor(() => expect(router.state.location.pathname).toBe('/dashboard/settings/access'));
   });
 
@@ -184,6 +184,7 @@ describe('AccessFormPage: LDAP (ROUT-825)', () => {
     await userEvent.click(screen.getByRole('button', { name: /Advanced settings/ }));
     expect(screen.getByLabelText(/User filter/)).toHaveValue('(uid={username})');
     expect(screen.queryByLabelText(/^Scopes/)).toBeNull();
+    expect(screen.queryByRole('switch', { name: /Command line sign-in without a browser/ })).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'None' }));
     expect(screen.getByRole('alert')).toHaveTextContent('clear text');
   });
@@ -196,5 +197,27 @@ describe('AccessFormPage: LDAP (ROUT-825)', () => {
     await userEvent.click(screen.getByRole('button', { name: /Advanced settings/ }));
     expect(screen.queryByRole('button', { name: 'STARTTLS' })).toBeNull();
     expect(screen.getByRole('button', { name: /Test connection/ })).toBeEnabled();
+  });
+});
+
+describe('AccessFormPage: command line sign-in without a browser (ROUT-827)', () => {
+  const sw = () => screen.findByRole('switch', { name: /Command line sign-in without a browser/ });
+
+  it('is off when the system says nothing, and saves what the administrator chooses', async () => {
+    m(updateSsoProvider).mockResolvedValue({});
+    renderAt('/dashboard/settings/access/kc');
+    expect(await sw()).not.toBeChecked();
+    await userEvent.click(await sw());
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(updateSsoProvider).toHaveBeenCalled());
+    expect(m(updateSsoProvider).mock.calls[0]![1]).toMatchObject({ deviceLogin: true });
+  });
+
+  it('shows the stored value, locked without settings:write', async () => {
+    setAuth(['settings:read']);
+    m(getSsoProvider).mockResolvedValue({ ...kc, deviceLogin: true });
+    renderAt('/dashboard/settings/access/kc');
+    expect(await sw()).toBeChecked();
+    expect(await sw()).toBeDisabled();
   });
 });

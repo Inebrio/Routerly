@@ -5,6 +5,7 @@ import { isSsoAccount, normalizeSsoParams, ssoIdentityKeys, ssoProviderIdOf, sso
 import { readConfig, updateConfig } from '../config/loader.js'
 import { getEffectiveRoles, resolvePermissions } from '../auth/roles.js'
 import { logAudit } from '../audit/logger.js'
+import { withoutRefreshTokens } from '../auth/refresh-tokens.js'
 import { localhostWarning, publicRedirectUri } from '../../lib/public-url.js'
 import { encryptCredential } from '../../lib/crypto-cred.js'
 import { localLoginRisk } from './guards.js'
@@ -39,9 +40,10 @@ const base = {
   groupsClaim: z.string().trim().min(1).max(100).nullable(),
   scopes: z.string().trim().min(1).max(300).nullable(),
   sessionMaxHours: z.number().int().min(SSO_MAX_HOURS_RANGE.min).max(SSO_MAX_HOURS_RANGE.max).nullable(),
+  deviceLogin: z.boolean(),
 }
 const createSchema = z.object({ id: z.string().regex(/^[a-z0-9-]{1,40}$/, 'id must be lowercase letters, digits and dashes'), type: z.string(), ...base })
-  .partial({ enabled: true, params: true, clientSecret: true, mappings: true, defaultRoleId: true, groupsClaim: true, scopes: true, sessionMaxHours: true }).strict()
+  .partial({ enabled: true, params: true, clientSecret: true, mappings: true, defaultRoleId: true, groupsClaim: true, scopes: true, sessionMaxHours: true, deviceLogin: true }).strict()
 const patchSchema = z.object(base).partial().strict().refine((b) => Object.keys(b).length > 0, 'At least one field must be provided')
 
 type Issue = { path: string; message: string }
@@ -112,6 +114,7 @@ export const providersRoutes: FastifyPluginAsync = async (fastify) => {
     const fields: Issue[] = [...issues, ...(await checkAccess(req, b.mappings ?? [], b.defaultRoleId ?? undefined))]
     if (d.secretRequired && !b.clientSecret) fields.push({ path: 'clientSecret', message: 'required for this provider' })
     if (d.protocol === 'ldap' && b.scopes) fields.push({ path: 'scopes', message: 'not used by LDAP' })
+    if (d.protocol === 'ldap' && b.deviceLogin) fields.push({ path: 'deviceLogin', message: 'not used by LDAP: the password is typed in the command line' })
     if (fields.length) return fail(reply, 422, 'validation_failed', fields[0]!.message, fields)
     const users = await readConfig('users')
     let created!: SsoProvider
@@ -127,6 +130,7 @@ export const providersRoutes: FastifyPluginAsync = async (fastify) => {
         ...(b.groupsClaim ? { groupsClaim: b.groupsClaim } : {}),
         ...(b.scopes ? { scopes: b.scopes } : {}),
         ...(b.sessionMaxHours ? { sessionMaxHours: b.sessionMaxHours } : {}),
+        ...(b.deviceLogin ? { deviceLogin: true } : {}),
       }
       return [...list, created]
     })
@@ -151,6 +155,7 @@ export const providersRoutes: FastifyPluginAsync = async (fastify) => {
       params = n.params
     }
     if (d.protocol === 'ldap' && b.scopes) fields.push({ path: 'scopes', message: 'not used by LDAP' })
+    if (d.protocol === 'ldap' && b.deviceLogin) fields.push({ path: 'deviceLogin', message: 'not used by LDAP: the password is typed in the command line' })
     const mappings = b.mappings ?? cur.mappings
     const defaultRoleId = b.defaultRoleId === undefined ? cur.defaultRoleId : b.defaultRoleId ?? undefined
     if (b.mappings || b.defaultRoleId) fields.push(...await checkAccess(req, mappings, defaultRoleId))
@@ -173,6 +178,7 @@ export const providersRoutes: FastifyPluginAsync = async (fastify) => {
       ...(b.groupsClaim === undefined ? {} : b.groupsClaim ? { groupsClaim: b.groupsClaim } : { groupsClaim: undefined }),
       ...(b.scopes === undefined ? {} : b.scopes ? { scopes: b.scopes } : { scopes: undefined }),
       ...(b.sessionMaxHours === undefined ? {} : b.sessionMaxHours ? { sessionMaxHours: b.sessionMaxHours } : { sessionMaxHours: undefined }),
+      ...(b.deviceLogin === undefined ? {} : { deviceLogin: b.deviceLogin || undefined }),
       // A test is only worth something for the configuration it was run on.
       ...(cur.lastTest && !identityChanged && !secretChanged && b.scopes === undefined && b.groupsClaim === undefined ? { lastTest: cur.lastTest } : {}),
     })) as SsoProvider
@@ -198,8 +204,7 @@ export const providersRoutes: FastifyPluginAsync = async (fastify) => {
       if (!isSsoAccount(u) || ssoProviderIdOf(u) !== cur.id || u.suspendedAt) return u
       suspended++
       void logAudit({ userId: u.id, email: u.email, endpoint: `DELETE /api/sso/providers/${cur.id}`, action: 'sso:suspend', result: 'success', details: { reason: 'sso_provider_deleted' } })
-      const { refreshTokenHash: _gone, ...rest } = u
-      return { ...rest, suspendedAt: now }
+      return { ...withoutRefreshTokens(u), suspendedAt: now }
     }))
     await updateConfig('ssoProviders', (list) => list.filter((p) => p.id !== cur.id))
     clearMetaCache()

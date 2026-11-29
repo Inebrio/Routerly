@@ -98,6 +98,8 @@ export interface SsoProvider {
   scopes?: string;
   /** Hours an SSO session can be refreshed after the IdP login. Default 12, 1-720. */
   sessionMaxHours?: number;
+  /** Command line sign-in without a local browser (device flow, ROUT-827). Off unless the administrator turns it on; read through `isDeviceLoginOn`. */
+  deviceLogin?: boolean;
   /** Cleared whenever the identity-relevant configuration changes. */
   lastTest?: { ok: boolean; at: string; message: string };
 }
@@ -109,7 +111,21 @@ export interface SsoProviderView extends Omit<SsoProvider, 'clientSecret'> {
   linkedAccounts: number;
 }
 
-export interface SsoPublicProvider { id: string; label: string; type: SsoTypeId }
+export interface SsoPublicProvider { id: string; label: string; type: SsoTypeId; deviceLogin: boolean }
+
+/** Absent = off. */
+export const isDeviceLoginOn = (p: { deviceLogin?: boolean }): boolean => p.deviceLogin === true;
+
+/** A pending command line sign-in as shown to the person who is asked to approve it. */
+export interface SsoDeviceRequest {
+  providerId: string;
+  providerLabel: string;
+  requestedAt: string;
+  /** Seen by the server. */
+  requestIp: string;
+  /** Declared by the client: not verified. */
+  client: { version: string; host: string };
+}
 
 export const SSO_SESSION_MAX_HOURS_DEFAULT = 12;
 export const SSO_MAX_HOURS_RANGE = { min: 1, max: 720 } as const;

@@ -3257,11 +3257,32 @@
         "sso_domain_not_allowed": "Tento účet nie je povolený: prihlásiť sa môžu len účty Google Workspace z povolených domén.",
         "sso_groups_overage": "Patríte do príliš veľa skupín, identita ich nemôže vypísať. Požiadajte administrátora o ich zredukovanie.",
         "local_login_disabled": "Prihlásenie heslom je vypnuté: prihláste sa cez jednotné prihlásenie.",
-        "sso_invalid_credentials": "Nesprávne používateľské meno alebo heslo.",
-        "rate_limited": "Príliš veľa pokusov. Počkajte minútu a skúste to znova."
+        "sso_device_expired": "Tento kód je neznámy, vypršal alebo už bol použitý. Začnite znova z príkazového riadka.",
+        "sso_device_login_off": "Prihlásenie z príkazového riadka bez prehliadača je pre tento prihlasovací systém vypnuté.",
+        "sso_device_provider_mismatch": "Príkazový riadok požadoval iný prihlasovací systém.",
+        "rate_limited": "Príliš veľa pokusov. Počkajte minútu a skúste to znova.",
+        "sso_device_unconfirmed": "Pred prihlásením zadajte kód na tejto stránke v tomto prehliadači.",
+        "sso_invalid_credentials": "Nesprávne používateľské meno alebo heslo."
       },
       "signInWith": "Prihlásiť sa cez {{name}}",
       "onlySso": "Prihlásenie heslom je vypnuté: prihláste sa cez jednotné prihlásenie.",
+      "device": {
+        "title": "Autorizovať príkazový riadok",
+        "intro": "Zadajte kód zobrazený v termináli.",
+        "codeLabel": "Kód z terminálu",
+        "continue": "Pokračovať",
+        "checking": "Overuje sa…",
+        "otherCode": "Použiť iný kód",
+        "warning": "Pokračujte len vtedy, ak ste prihlásenie spustili zo svojho terminálu a údaje sa zhodujú.",
+        "system": "Prihlasovací systém",
+        "requested": "Vyžiadané",
+        "ip": "IP adresa",
+        "host": "Počítač (uvádza klient)",
+        "version": "Verzia príkazového riadka (uvádza klient)",
+        "approvedTitle": "Príkazový riadok autorizovaný",
+        "approvedText": "Vráťte sa do terminálu.",
+        "back": "Späť na nástenku"
+      },
       "username": "Používateľské meno",
       "otherOptions": "Ďalšie možnosti prihlásenia"
     }
@@ -4874,6 +4895,8 @@
       "scopesHint": "Oddelené medzerou. Nechajte prázdne pre predvolené hodnoty typu.",
       "sessionMaxHours": "Trvanie relácie (hodiny)",
       "sessionMaxHoursHint": "Ako dlho je reláciu možné obnovovať po prihlásení u poskytovateľa identity, 1 až 720. Potom je potrebné nové prihlásenie. Predvolené 12.",
+      "deviceLogin": "Prihlásenie z príkazového riadka bez prehliadača",
+      "deviceLoginHint": "Pre SSH, kontajnery a CI: osoba na inom zariadení zadá kód, ktorý zobrazí príkazový riadok.",
       "bindDn": "Bind DN",
       "bindPassword": "Heslo pre bind",
       "securityNone": "Žiadne",

@@ -6,8 +6,15 @@ import { checkSetupStatus, verify2fa, getSsoStatus, ssoExchange, ssoPasswordLogi
 import { ssoTypeOf, type SsoPublicProvider } from '@routerly/shared';
 import { Logo } from '../components/Logo';
 import { SsoTypeIcon } from '../components/SsoTypeIcon';
+import { DeviceSignIn } from '../components/DeviceSignIn';
 
 export function LoginPage() {
+  const query = new URLSearchParams(useLocation().search);
+  // Approval of a command line sign-in (ROUT-827): also for who is already signed in, never a redirect away.
+  return query.has('device') || query.has('sso_device') ? <DeviceSignIn /> : <SignIn />;
+}
+
+function SignIn() {
   const { t, i18n } = useTranslation();
   const { login, loginDirect, user } = useAuth();
   const navigate = useNavigate();

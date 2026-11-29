@@ -1005,6 +1005,15 @@ describe('auth login --sso on an LDAP system (ROUT-825)', () => {
     expect(mockSaveAccount).toHaveBeenCalledWith(expect.objectContaining({ alias: 'ann', email: 'ann@corp.test', refreshToken: 'rt' }));
   });
 
+  it('--device on a directory system is refused: the password is typed here, no browser is needed', async () => {
+    mockApiWith.mockResolvedValueOnce(config);
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+    await expect(makeCmd().parseAsync(['node', 'auth', 'login', '--sso', '--device', '--provider', 'dir', '--username', 'ann', '--password', 'pw'])).rejects.toThrow('exit');
+    expect(vi.mocked(console.error).mock.calls.join(' ')).toContain('--device is not needed');
+    expect(mockApiWith).toHaveBeenCalledTimes(1);
+    exit.mockRestore();
+  });
+
   it('without a terminal and without the values exits 1 with the options to pass', async () => {
     mockApiWith.mockResolvedValueOnce(config);
     const exit = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
@@ -1012,5 +1021,59 @@ describe('auth login --sso on an LDAP system (ROUT-825)', () => {
     expect(vi.mocked(console.error).mock.calls.join(' ')).toContain('--username');
     expect(mockSaveAccount).not.toHaveBeenCalled();
     exit.mockRestore();
+  });
+});
+
+// ── auth login --sso --device (ROUT-827) ──────────────────────────────────────
+
+describe('auth login --sso --device', () => {
+  const lines: string[] = [];
+  const systems = (...on: boolean[]) => ({ providers: on.map((deviceLogin, i) => ({ id: `p${i}`, label: `P${i}`, deviceLogin })) });
+  const start = { deviceCode: 'secret-code', userCode: 'BCDF-GHJK', verificationUri: 'http://localhost:3000/dashboard/login?device', expiresIn: 600, interval: 0 };
+  const run = (...a: string[]) => makeCmd().parseAsync(['node', 'auth', 'login', '--url', 'http://svc:3000', ...a]);
+  const exit = () => vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+
+  beforeEach(() => {
+    lines.length = 0;
+    vi.spyOn(console, 'log').mockImplementation((...a) => { lines.push(a.join(' ')); });
+    vi.spyOn(console, 'error').mockImplementation((...a) => { lines.push(a.join(' ')); });
+    mockGetDefaultServiceUrl.mockResolvedValue(null);
+    mockSaveAccount.mockResolvedValue(undefined);
+  });
+
+  it('shows address and code, then saves the account like --sso; only systems that allow it count', async () => {
+    mockApiWith.mockResolvedValueOnce(systems(false, true)).mockResolvedValueOnce(start)
+      .mockResolvedValueOnce({ token: makeToken(futureExp), refreshToken: 'rt', user: { id: 'u', email: 'ann@corp.test', role: 'viewer' } });
+    await run('--sso', '--device');
+    expect(mockApiWith.mock.calls[1]![3]).toMatchObject({ provider: 'p1' });
+    expect(mockSaveAccount).toHaveBeenCalledWith(expect.objectContaining({ alias: 'ann', email: 'ann@corp.test', role: 'viewer', refreshToken: 'rt', expiresAt: futureExp }));
+    expect(mockSwitchAccount).toHaveBeenCalledWith('ann');
+    const text = lines.join('\n');
+    expect(text).toContain('BCDF-GHJK');
+    expect(text).toContain('dashboard/login?device');
+    expect(text).toContain('--public-url');
+    expect(text).not.toContain('secret-code');
+  });
+
+  it('no system allows it: says where to turn it on and exits 1', async () => {
+    exit();
+    mockApiWith.mockResolvedValueOnce(systems(false));
+    await expect(run('--sso', '--device')).rejects.toThrow('exit');
+    expect(lines.join('\n')).toContain('--device-login on');
+    expect(mockSaveAccount).not.toHaveBeenCalled();
+  });
+
+  it('--provider of a system that is off: server message plus the way to turn it on', async () => {
+    exit();
+    mockApiWith.mockRejectedValueOnce(Object.assign(new ApiError(422, 'turned off'), { code: 'sso_device_login_off' }));
+    await expect(run('--sso', '--device', '--provider', 'p0')).rejects.toThrow('exit');
+    expect(lines.join('\n')).toMatch(/turned off.*--device-login on/);
+  });
+
+  it('--device without --sso is an error', async () => {
+    exit();
+    await expect(run('--device')).rejects.toThrow('exit');
+    expect(lines.join('\n')).toContain('--device works only with --sso');
+    expect(mockApiWith).not.toHaveBeenCalled();
   });
 });
