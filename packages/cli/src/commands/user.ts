@@ -16,7 +16,7 @@ Examples:
   # Show all dashboard users with their roles and router access
   routerly user list
 
-  # Machine-readable output (id, email, roleId, routerIds, language, source, ssoProviderId)
+  # Machine-readable output (id, email, roleId, routerIds, language, source, ssoProviderId, suspendedAt)
   routerly user list --json
 `)
     .action(async (opts: { json?: boolean }) => {
@@ -32,6 +32,7 @@ Examples:
             language: u.language ?? null,
             source: isSsoAccount(u) ? 'sso' : 'local',
             ssoProviderId: ssoProviderIdOf(u) ?? null,
+            suspendedAt: u.suspendedAt ?? null,
           })), null, 2));
           return;
         }
@@ -43,7 +44,7 @@ Examples:
           head: ['ID', 'Email', 'Role', 'Routers', 'Access'].map(h => chalk.cyan(h)),
         });
         for (const u of users) {
-          table.push([u.id, u.email, u.roleId, u.routerIds.join(', ') || 'all', isSsoAccount(u) ? `SSO: ${ssoProviderIdOf(u) ?? '?'}` : 'local']);
+          table.push([u.id, u.email, u.roleId, u.routerIds.join(', ') || 'all', (isSsoAccount(u) ? `SSO: ${ssoProviderIdOf(u) ?? '?'}` : 'local') + (u.suspendedAt ? chalk.red(' (suspended)') : '')]);
         }
         console.log(table.toString());
       } catch (err) {

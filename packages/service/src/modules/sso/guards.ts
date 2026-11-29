@@ -22,5 +22,5 @@ export function localLoginRisk(providers: SsoProvider[], users: UserConfig[], ro
     const p = isSsoAccount(u) && !u.suspendedAt && pid ? valid.find((v) => v.id === pid) : undefined
     return !!p && resolvePermissions(u.roleId, roles).includes('settings:write') && grantsSettingsWrite(p, roles)
   })
-  return ok ? null : { field: 'accounts', message: 'No administrator can sign in through single sign-on yet (an account with Settings write permission on an active, tested system): sign in once as one before turning the password login off' }
+  return ok ? null : { field: 'accounts', message: 'No administrator can sign in through single sign-on yet (an account with Settings write permission on an active, tested system): the password login can be off only while such an account exists (sign in once as one)' }
 }
