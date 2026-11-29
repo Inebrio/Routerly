@@ -1,10 +1,11 @@
+import { readFileSync } from 'node:fs';
 import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
 import { SSO_PROVIDER_TYPES, SSO_TYPE_GROUPS, ssoTypeOf, type SsoProviderView } from '@routerly/shared';
 
-// `routerly sso`: sign-in systems (OIDC / OAuth 2.0 identity providers) and the mapping of their groups to roles and routers.
+// `routerly sso`: sign-in systems (OIDC / OAuth 2.0 identity providers, LDAP directories) and the mapping of their groups to roles and routers.
 // Same names and fields as the API (`/api/sso/providers`) and the dashboard (Settings > Access).
 
 const fail = (err: unknown): never => {
@@ -22,12 +23,16 @@ function paramsFrom(o: Opts, extra: string[] = []): Record<string, string> {
   const out: Record<string, string> = {};
   for (const k of fieldKeys) if (typeof o[k] === 'string') out[k] = o[k] as string;
   for (const e of extra) { const i = e.indexOf('='); if (i < 1) fail(new Error(`Invalid --param "${e}". Expected key=value.`)); out[e.slice(0, i)] = e.slice(i + 1); }
+  // A PEM certificate does not fit on a command line: `@file` reads it.
+  if (out['caCertificate']?.startsWith('@')) {
+    try { out['caCertificate'] = readFileSync(out['caCertificate'].slice(1), 'utf8'); } catch (err) { fail(err); }
+  }
   return out;
 }
 const collect = (v: string, prev: string[] = []) => [...prev, v];
 
 function withFieldOptions(c: Command): Command {
-  for (const k of fieldKeys) c.option(`--${kebab(k)} <value>`, `Type field "${k}" (see: routerly sso types)`);
+  for (const k of fieldKeys) c.option(`--${kebab(k)} <value>`, `Type field "${k}"${k === 'caCertificate' ? ', PEM text or @file' : ''} (see: routerly sso types)`);
   return c.option('--param <key=value>', 'Type field by name (repeatable)', collect);
 }
 
@@ -45,16 +50,18 @@ function describeProvider(p: SsoProviderView): void {
   const d = ssoTypeOf(p.type);
   console.log(`${chalk.bold(p.label)} (${p.id}) ${stateText(p)}`);
   console.log(`${chalk.cyan('Type')}          ${d?.name ?? p.type}`);
-  for (const [k, v] of Object.entries(p.params)) console.log(`${chalk.cyan(k.padEnd(13))} ${v}`);
-  console.log(`${chalk.cyan('Client ID')}     ${p.clientId}`);
-  console.log(`${chalk.cyan('Client secret')} ${p.clientSecretSet ? 'set' : chalk.gray('none (public client, PKCE)')}`);
-  console.log(`${chalk.cyan('Groups')}        ${p.groupsClaim ?? d?.defaultGroupsClaim ?? 'groups'}`);
+  // LDAP: the client id and secret are the bind DN and bind password, and there is no redirect.
+  const ldap = d?.protocol === 'ldap';
+  for (const [k, v] of Object.entries(p.params)) console.log(`${chalk.cyan(k.padEnd(13))} ${k === 'caCertificate' ? 'set' : v}`);
+  console.log(`${chalk.cyan((ldap ? 'Bind DN' : 'Client ID').padEnd(13))} ${p.clientId}`);
+  console.log(`${chalk.cyan((ldap ? 'Bind password' : 'Client secret').padEnd(13))} ${p.clientSecretSet ? 'set' : chalk.gray(ldap ? 'not set' : 'none (public client, PKCE)')}`);
+  if (!p.params['groupBaseDn']) console.log(`${chalk.cyan('Groups')}        ${p.groupsClaim ?? d?.defaultGroupsClaim ?? 'groups'}`);
   console.log(`${chalk.cyan('Default role')}  ${p.defaultRoleId ?? chalk.gray('none (users with no mapped group are refused)')}`);
-  console.log(`${chalk.cyan('Session')}       ${p.sessionMaxHours ?? 12} h after the identity provider login, then sign in again`);
+  console.log(`${chalk.cyan('Session')}       ${p.sessionMaxHours ?? 12} h after the ${ldap ? 'directory' : 'identity provider'} login, then sign in again`);
   console.log(`${chalk.cyan('Last test')}     ${testText(p)}${p.lastTest ? chalk.gray(`  ${p.lastTest.message}`) : ''}`);
   console.log(`${chalk.cyan('Accounts')}      ${p.linkedAccounts}`);
-  console.log(`${chalk.cyan('Redirect URI')}  ${p.redirectUri}  ${chalk.gray('(register it at the identity provider)')}`);
-  if (p.publicUrlWarning) console.log(chalk.yellow('Warning: the redirect URI uses localhost. Set the public URL first: routerly service configure --public-url https://routerly.example.com'));
+  if (!ldap) console.log(`${chalk.cyan('Redirect URI')}  ${p.redirectUri}  ${chalk.gray('(register it at the identity provider)')}`);
+  if (!ldap && p.publicUrlWarning) console.log(chalk.yellow('Warning: the redirect URI uses localhost. Set the public URL first: routerly service configure --public-url https://routerly.example.com'));
   if (p.mappings.length === 0) { console.log(chalk.gray('\nNo group mapping.')); return; }
   const table = new Table({ head: ['IdP group', 'Role', 'Routers'].map((h) => chalk.cyan(h)) });
   for (const m of p.mappings) table.push([m.group, m.roleId, m.routerIds.join(', ') || chalk.gray('all routers')]);
@@ -62,7 +69,7 @@ function describeProvider(p: SsoProviderView): void {
 }
 
 export function makeSsoCommand(): Command {
-  const cmd = new Command('sso').description('Single sign-on: sign-in systems (OIDC, OAuth 2.0) and group mapping to roles and routers');
+  const cmd = new Command('sso').description('Single sign-on: sign-in systems (OIDC, OAuth 2.0, LDAP) and group mapping to roles and routers');
   const url = (id: string) => `/api/sso/providers/${encodeURIComponent(id)}`;
 
   cmd.command('types')
@@ -105,8 +112,8 @@ export function makeSsoCommand(): Command {
 
   const common = (c: Command) => withFieldOptions(c)
     .option('--label <name>', 'Name shown on the login button')
-    .option('--client-id <id>', 'Client id registered at the identity provider')
-    .option('--client-secret <secret>', 'Client secret; empty string removes it')
+    .option('--client-id <id>', 'Client id registered at the identity provider (LDAP: bind DN)')
+    .option('--client-secret <secret>', 'Client secret; empty string removes it (LDAP: bind password)')
     .option('--groups-claim <name>', 'Claim (or userinfo field) that lists the groups')
     .option('--scopes <scopes>', 'Scopes, space separated (default depends on the type)')
     .option('--default-role <role>', 'Role for users with no mapped group')
@@ -123,9 +130,10 @@ Examples:
   routerly sso add entra --type microsoft --tenant-id 11111111-2222-3333-4444-555555555555 --client-id <app-id> --client-secret <secret>
   routerly sso add google --type google --allowed-domains example.com --client-id <id> --client-secret <secret>
   routerly sso add gh --type github --client-id <id> --client-secret <secret>
+  routerly sso add dir --type ldap --server-url ldaps://ldap.example.com --base-dn dc=example,dc=com --client-id cn=svc,dc=example,dc=com --client-secret <bind password> --ca-certificate @ca.pem
 
 Then: routerly sso test <id>, routerly sso map add <id> <group> --role <role>, routerly sso enable <id>.
-Register the redirect URI shown by "routerly sso show <id>" at the identity provider.
+Redirect types: register the redirect URI shown by "routerly sso show <id>" at the identity provider.
 `))
     .action(async (id: string, o: Opts & { enable?: boolean }) => {
       try {
@@ -139,8 +147,9 @@ Register the redirect URI shown by "routerly sso show <id>" at the identity prov
         const p = await api<SsoProviderView>('POST', '/api/sso/providers', body);
         if (o.json) return void console.log(JSON.stringify(p, null, 2));
         console.log(chalk.green(`✓ Sign-in system "${p.id}" added${p.enabled ? '' : ' (disabled)'}.`));
-        console.log(chalk.gray(`  Redirect URI to register at the identity provider: ${p.redirectUri}`));
-        if (p.publicUrlWarning) console.log(chalk.yellow('  Warning: this address uses localhost. Set the public URL first: routerly service configure --public-url https://routerly.example.com'));
+        const redirect = ssoTypeOf(p.type)?.protocol !== 'ldap';
+        if (redirect) console.log(chalk.gray(`  Redirect URI to register at the identity provider: ${p.redirectUri}`));
+        if (redirect && p.publicUrlWarning) console.log(chalk.yellow('  Warning: this address uses localhost. Set the public URL first: routerly service configure --public-url https://routerly.example.com'));
       } catch (err) { fail(err); }
     });
 
@@ -201,7 +210,7 @@ The identity fields (issuer, tenant, endpoints) are locked while accounts are li
     });
 
   cmd.command('test <id>')
-    .description('Check that the identity provider answers (OIDC: discovery document; OAuth 2.0 and GitHub: reachability only). The result is saved.')
+    .description('Check that the identity provider answers (OIDC: discovery document; OAuth 2.0 and GitHub: reachability only; LDAP: bind and base DN). The result is saved.')
     .action(async (id: string) => {
       try {
         const r = await api<{ ok: boolean; message: string }>('POST', `${url(id)}/test`, {});

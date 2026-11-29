@@ -13,6 +13,7 @@ import {
   getDefaultServiceUrl,
 } from '../store.js';
 import { apiWith, api, ApiError } from '../api.js';
+import { ssoTypeOf, type SsoTypeId } from '@routerly/shared';
 import { ask } from '../prompt.js';
 import { ssoBrowserLogin } from '../lib/sso-login.js';
 import { recoverLocalLogin } from '../lib/local-login.js';
@@ -37,14 +38,31 @@ interface MeResponse {
 }
 
 /** Which sign-in system: the one given, the only active one, or (in a terminal) a choice; otherwise an error that lists them. */
-async function chooseSsoProvider(serverUrl: string, given: string | undefined): Promise<string | undefined> {
-  if (given) return given;
-  const cfg = await apiWith<{ providers?: Array<{ id: string; label: string }> }>({ alias: '', serverUrl, email: '', token: '', expiresAt: 0 }, 'GET', '/api/auth/sso/config');
+async function chooseSsoProvider(serverUrl: string, given: string | undefined): Promise<{ id?: string; password: boolean }> {
+  const cfg = await apiWith<{ providers?: Array<{ id: string; label: string; type: SsoTypeId }> }>({ alias: '', serverUrl, email: '', token: '', expiresAt: 0 }, 'GET', '/api/auth/sso/config');
   const list = cfg.providers ?? [];
-  if (list.length <= 1) return list[0]?.id;
-  if (!process.stdin.isTTY) throw new Error(`Several sign-in systems are active: pass --provider <id> (${list.map((p) => p.id).join(', ')})`);
-  const { id } = await ask([{ type: 'select', name: 'id', message: 'Sign in with:', choices: list.map((p) => ({ name: `${p.label} (${p.id})`, value: p.id })) }]);
-  return id as string;
+  let id = given ?? (list.length <= 1 ? list[0]?.id : undefined);
+  if (!id && list.length > 1) {
+    if (!process.stdin.isTTY) throw new Error(`Several sign-in systems are active: pass --provider <id> (${list.map((p) => p.id).join(', ')})`);
+    id = (await ask([{ type: 'select', name: 'id', message: 'Sign in with:', choices: list.map((p) => ({ name: `${p.label} (${p.id})`, value: p.id })) }])).id as string;
+  }
+  const type = list.find((p) => p.id === id)?.type;
+  // An unknown or inactive system keeps the browser flow: the server answers why.
+  return { ...(id ? { id } : {}), password: !!type && ssoTypeOf(type)?.protocol === 'ldap' };
+}
+
+/** Directory (LDAP) sign-in: user name and password from the options, or asked in a terminal. */
+async function ssoPasswordLogin(serverUrl: string, provider: string, username: string | undefined, password: string | undefined): Promise<LoginResponse> {
+  if ((!username || !password) && !process.stdin.isTTY) throw new Error(`"${provider}" takes a user name and password: pass --username and --password`);
+  if (!username || !password) {
+    const answers = await ask([
+      ...(!username ? [{ type: 'input', name: 'username', message: 'User name:' }] : []),
+      ...(!password ? [{ type: 'password', name: 'password', message: 'Password:', mask: '*' }] : []),
+    ]);
+    username ??= answers.username as string;
+    password ??= answers.password as string;
+  }
+  return apiWith<LoginResponse>({ alias: '', serverUrl, email: '', token: '', expiresAt: 0 }, 'POST', '/api/auth/sso/login', { provider, username, password });
 }
 
 export function makeAuthCommand(): Command {
@@ -67,18 +85,22 @@ Examples:
   # Single sign-on through the identity provider (opens the browser)
   routerly auth login --sso --url http://prod.example.com
 
+  # LDAP / Active Directory sign-in system (user name and password, asked when not given)
+  routerly auth login --sso --provider dir --username ann
+
   # Login to a staging server
   routerly auth login --url http://staging.example.com --email dev@example.com --alias staging
 `)
     .option('--url <url>', 'Server base URL (defaults to URL set during installation)')
     .option('--email <email>', 'Account email')
-    .option('--password <password>', 'Account password')
+    .option('--password <password>', 'Account password (with --sso on an LDAP system: the directory password)')
     .option('--alias <alias>', 'Friendly name for this account (default: email address)')
     .option('--token <token>', 'Log in with a management API token (routerly token create) instead of email and password')
-    .option('--sso', 'Log in through single sign-on (opens the browser)')
+    .option('--sso', 'Log in through single sign-on (opens the browser; LDAP systems ask user name and password)')
     .option('--provider <id>', 'With --sso: the sign-in system to use (routerly sso list); asked when several are active')
+    .option('--username <name>', 'With --sso on an LDAP system: the directory user name')
     .option('--overwrite', 'Non-interactive login (--email and --password given): replace the saved account when the email or alias already exists')
-    .action(async (opts: { url?: string; email?: string; password?: string; alias?: string; token?: string; sso?: boolean; provider?: string; overwrite?: boolean }) => {
+    .action(async (opts: { url?: string; email?: string; password?: string; alias?: string; token?: string; sso?: boolean; provider?: string; username?: string; overwrite?: boolean }) => {
       let { email, password } = opts;
       // With both --email and --password the command never prompts (scripts, CI).
       const scripted = Boolean(email && password);
@@ -103,8 +125,14 @@ Examples:
       if (opts.sso) {
         try {
           const provider = await chooseSsoProvider(serverUrl, opts.provider);
-          const ticket = await ssoBrowserLogin(serverUrl, provider, url => console.log(chalk.gray(`Open this address if the browser does not start:\n  ${url}`)));
-          const res = await apiWith<LoginResponse>({ alias: '', serverUrl, email: '', token: '', expiresAt: 0 }, 'POST', '/api/auth/sso/exchange', { ticket });
+          let res: LoginResponse;
+          if (provider.password) {
+            res = await ssoPasswordLogin(serverUrl, provider.id!, opts.username, password);
+          } else {
+            if (opts.username) throw new Error('--username is only for LDAP sign-in systems: this one signs in through the browser');
+            const ticket = await ssoBrowserLogin(serverUrl, provider.id, url => console.log(chalk.gray(`Open this address if the browser does not start:\n  ${url}`)));
+            res = await apiWith<LoginResponse>({ alias: '', serverUrl, email: '', token: '', expiresAt: 0 }, 'POST', '/api/auth/sso/exchange', { ticket });
+          }
           let expiresAt = Date.now() + 3600_000;
           try { expiresAt = (JSON.parse(Buffer.from(res.token.split('.')[0]!, 'base64url').toString()) as { exp?: number }).exp ?? expiresAt; } catch { /* keep default */ }
           const alias = opts.alias ?? res.user.email.split('@')[0]!.toLowerCase().replace(/[^a-z0-9._-]/g, '-');

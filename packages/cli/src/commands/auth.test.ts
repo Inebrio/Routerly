@@ -990,3 +990,27 @@ describe('auth whoami', () => {
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining('network failure'));
   });
 });
+
+describe('auth login --sso on an LDAP system (ROUT-825)', () => {
+  const config = { providers: [{ id: 'dir', label: 'Directory', type: 'ldap' }] };
+  const session = { token: makeToken(futureExp), refreshToken: 'rt', user: { id: 'u', email: 'ann@corp.test', role: 'viewer' } };
+  const tty = process.stdin.isTTY;
+  beforeEach(() => { vi.spyOn(console, 'log').mockImplementation(() => {}); vi.spyOn(console, 'error').mockImplementation(() => {}); mockGetDefaultServiceUrl.mockResolvedValue(null); process.stdin.isTTY = false; });
+  afterEach(() => { process.stdin.isTTY = tty; });
+
+  it('sends user name and password and saves the session', async () => {
+    mockApiWith.mockResolvedValueOnce(config).mockResolvedValueOnce(session);
+    await makeCmd().parseAsync(['node', 'auth', 'login', '--sso', '--username', 'ann', '--password', 'pw']);
+    expect(mockApiWith.mock.calls[1]!.slice(1)).toEqual(['POST', '/api/auth/sso/login', { provider: 'dir', username: 'ann', password: 'pw' }]);
+    expect(mockSaveAccount).toHaveBeenCalledWith(expect.objectContaining({ alias: 'ann', email: 'ann@corp.test', refreshToken: 'rt' }));
+  });
+
+  it('without a terminal and without the values exits 1 with the options to pass', async () => {
+    mockApiWith.mockResolvedValueOnce(config);
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+    await expect(makeCmd().parseAsync(['node', 'auth', 'login', '--sso'])).rejects.toThrow('exit');
+    expect(vi.mocked(console.error).mock.calls.join(' ')).toContain('--username');
+    expect(mockSaveAccount).not.toHaveBeenCalled();
+    exit.mockRestore();
+  });
+});
