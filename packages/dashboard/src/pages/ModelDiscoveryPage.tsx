@@ -113,7 +113,7 @@ export function ModelDiscoveryPage() {
     show((e as Error).message);
   }
   const reauthorizeLink = reauthorize && connectionId && can('connections:manage') && (
-    <Link to={`/dashboard/connections/${encodeURIComponent(connectionId)}/edit`}>{t('connections.form.copilot.reauthorize')}</Link>
+    <Link className={error ? 'btn btn-primary' : undefined} to={`/dashboard/connections/${encodeURIComponent(connectionId)}/edit`}>{t('connections.form.copilot.reauthorize')}</Link>
   );
   // Nothing to filter or list: the page shows the empty state instead of the filters.
   const nothingProposed = !loading && !error && entries.length === 0;
@@ -238,7 +238,7 @@ export function ModelDiscoveryPage() {
         {connectionId && !loading && !error && !connection && <div className="form-error" role="alert" style={{ marginBottom: 16 }}>{t('models.discovery.import.connectionNotFound')}</div>}
 
         {/* Filters */}
-        {!nothingProposed && (<div className="card" style={{ padding: '16px 24px', marginBottom: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        {!nothingProposed && !error && (<div className="card" style={{ padding: '16px 24px', marginBottom: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
 
           {/* Row 1: search + provider */}
           <div style={{ display: 'flex', gap: 16, alignItems: 'flex-end' }}>
@@ -331,7 +331,9 @@ export function ModelDiscoveryPage() {
         {loading ? (
           <div className="loading-center"><div className="spinner" /></div>
         ) : error ? (
-          <div className="empty-state"><p style={{ color: 'var(--error)' }}>{t('models.discovery.loadFailed', { error })}</p>{reauthorizeLink}</div>
+          <div className="empty-state"><p style={{ color: 'var(--error)' }}>{t('models.discovery.loadFailed', { error })}</p>
+            {reauthorizeLink && <div style={{ marginTop: 8 }}>{reauthorizeLink}</div>}
+          </div>
         ) : nothingProposed ? (
           <EmptyState
             icon={<Globe size={36} style={{ color: 'var(--text-muted)', opacity: 0.5 }} />}
