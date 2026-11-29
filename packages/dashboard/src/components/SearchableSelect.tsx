@@ -68,7 +68,8 @@ export function SearchableSelect({
     if (open) setTimeout(() => inputRef.current?.focus(), 0);
   }, [open]);
 
-  const selected = options.find(o => o.value === value);
+  // A saved value with no option (list not readable, entry deleted) shows as itself, like MultiSelect: the placeholder would claim nothing is set.
+  const selected: SelectOption | undefined = options.find(o => o.value === value) ?? (value ? { value, label: value } : undefined);
   const offered = options.filter(o => !o.blocked);
   const filtered = query
     ? offered.filter(o => o.label.toLowerCase().includes(query.toLowerCase()))

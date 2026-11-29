@@ -152,3 +152,15 @@ describe('AccessFormPage: edit', () => {
     expect(screen.getByText('Back to Access')).toBeInTheDocument();
   });
 });
+
+describe('AccessFormPage: read only without user:read', () => {
+  it('shows the saved roles by id when GET /api/roles is refused (403), never the empty placeholder', async () => {
+    setAuth(['settings:read']);
+    m(getRoles).mockRejectedValue(new Error('Forbidden'));
+    m(getSsoProvider).mockResolvedValue({ ...kc, defaultRoleId: 'operator' });
+    renderAt('/dashboard/settings/access/kc');
+    expect(await screen.findByRole('combobox', { name: 'Role' })).toHaveTextContent('viewer');
+    expect(screen.getByRole('combobox', { name: 'Default role' })).toHaveTextContent('operator');
+    expect(screen.queryByText(/refuse whoever has no rule/i)).toBeNull();
+  });
+});

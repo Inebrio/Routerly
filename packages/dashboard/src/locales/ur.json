@@ -4765,15 +4765,15 @@
       "tenantId": "Tenant ID",
       "tenant": "B2C tenant نام",
       "policy": "User flow (policy)",
-      "region": "AWS region",
+      "region": "AWS ریجن",
       "userPoolId": "User pool ID",
       "authorizationUrl": "Authorization URL",
       "tokenUrl": "Token URL",
       "userinfoUrl": "Userinfo URL",
-      "idField": "Id field",
-      "emailField": "Email field",
-      "nameField": "Name field",
-      "groupsField": "Groups field"
+      "idField": "Id فیلڈ",
+      "emailField": "ای میل فیلڈ",
+      "nameField": "نام فیلڈ",
+      "groupsField": "گروپس فیلڈ"
     },
     "fieldHint": {
       "tenantId": "یہ tenant GUID ہے، \"common\" یا ڈومین نام نہیں۔",

@@ -4775,7 +4775,7 @@
       "groupsField": "حقل المجموعات"
     },
     "fieldHint": {
-      "tenantId": "The tenant GUID, not \"common\" or a domain name.",
+      "tenantId": "معرّف GUID الخاص بالمستأجر، وليس \"common\" أو اسم نطاق.",
       "allowedDomains": "مفصولة بفواصل. يمكن تسجيل الدخول فقط بحسابات Google Workspace من هذه النطاقات.",
       "idField": "حقل من إجابة userinfo يحدد الشخص؛ هذا الحقل لا يتغير أبدًا.",
       "groupsField": "اختياري. بدونه يطبق الدور الافتراضي فقط."

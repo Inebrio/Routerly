@@ -4706,7 +4706,7 @@
     "ruleKind": {
       "group": "IdP গ্রুপ",
       "domain": "Google Workspace ডোমেইন",
-      "org": "GitHub organization বা org/team"
+      "org": "GitHub সংস্থা বা org/team"
     },
     "type": {
       "microsoft": {
@@ -4765,15 +4765,15 @@
       "tenantId": "Tenant ID",
       "tenant": "B2C tenant name",
       "policy": "User flow (policy)",
-      "region": "AWS region",
+      "region": "AWS অঞ্চল",
       "userPoolId": "User pool ID",
       "authorizationUrl": "Authorization URL",
       "tokenUrl": "Token URL",
       "userinfoUrl": "Userinfo URL",
-      "idField": "Id field",
-      "emailField": "Email field",
-      "nameField": "Name field",
-      "groupsField": "Groups field"
+      "idField": "Id ক্ষেত্র",
+      "emailField": "ইমেল ক্ষেত্র",
+      "nameField": "নাম ক্ষেত্র",
+      "groupsField": "গ্রুপ ক্ষেত্র"
     },
     "fieldHint": {
       "tenantId": "টেন্যান্ট GUID, \"common\" বা কোনো ডোমেইন নাম নয়।",
@@ -4795,7 +4795,7 @@
       "clientId": "Client ID",
       "clientSecret": "Client secret",
       "secretKept": "সংরক্ষিত: রাখতে খালি রাখুন",
-      "secretNone": "None (public client, PKCE)",
+      "secretNone": "কোনোটি নয় (পাবলিক ক্লায়েন্ট, PKCE)",
       "removeSecret": "সংরক্ষিত secret অপসারণ",
       "redirectUri": "Redirect URI",
       "publicUrlWarning": "এই ঠিকানায় localhost ব্যবহার করা হয়েছে, তাই provider মানুষকে ভুল স্থানে ফিরিয়ে পাঠাবে। প্রথমে সার্ভিসের public URL সেট করুন (Settings › General)।",

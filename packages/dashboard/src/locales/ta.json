@@ -3716,7 +3716,7 @@
     "suspendedBadge": "இடைநிறுத்தப்பட்டது",
     "suspendedHint": "இதன் அடையாள வழங்குநர் குழுக்கள் இனி எந்தப் பங்குடனும் பொருந்தவில்லை. வரைபடமாக்கப்பட்ட குழுவுடன் மீண்டும் உள்நுழையும் வரை இது Routerly ஐப் பயன்படுத்த முடியாது.",
     "ssoProviderDeleted": "உள்நுழைவு அமைப்பு நீக்கப்பட்டது",
-    "ssoProviderOff": "(off)",
+    "ssoProviderOff": "(முடக்கப்பட்டது)",
     "noEmail": "உள்நுழைவு அமைப்பிலிருந்து மின்னஞ்சல் இல்லை",
     "actions": {
       "edit": "தொகு",
@@ -4698,15 +4698,15 @@
       "confirmLabel": "கடவுச்சொல் உள்நுழைவைக் முடக்கு"
     },
     "group": {
-      "cloud": "Cloud identity",
+      "cloud": "கிளவுட் அடையாளம்",
       "enterprise": "Enterprise மற்றும் self-hosted",
       "developer": "டெவலப்பர்கள்",
       "standard": "சாதாரண புரொடோகால்கள்"
     },
     "ruleKind": {
       "group": "IdP குழு",
-      "domain": "Google Workspace domain",
-      "org": "GitHub organization or org/team"
+      "domain": "Google Workspace டொமைன்",
+      "org": "GitHub நிறுவனம் அல்லது org/team"
     },
     "type": {
       "microsoft": {

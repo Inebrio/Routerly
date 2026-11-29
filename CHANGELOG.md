@@ -11,6 +11,9 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Fixed
+- Select controls show a saved value that has no matching option (list not readable or entry deleted) instead of the empty placeholder; the Access page of a read-only user now shows the stored roles. Missing translations of the sign-in system form added (ROUT-877).
+
 ### Changed
 - Sign-in services follow their specifications (ROUT-877): OpenID Connect types send the client secret with `client_secret_basic` unless the discovery document offers only `client_secret_post`; Google also accepts the issuer without scheme; an ID token with several audiences needs `azp`; Microsoft Entra ID checks the tenant (`tid`), identifies the person by `oid` and reads the groups from Microsoft Graph when the token has too many (`GroupMember.Read.All`, added by the operator); GitHub requests send the API version and never follow a page link to another origin; rules ignore case for Microsoft Entra ID, GitHub and Google; secrets, codes and tokens are removed from provider error messages. One module per service. The Access list uses the same row icons as Integrations, and the registration steps say when `https` is required.
 
