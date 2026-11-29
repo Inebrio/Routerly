@@ -150,13 +150,13 @@ Verified on 2026-11-11 against each project's public documentation (links in the
 | Published latency overhead | none | not stated | 11 µs at 5k RPS (own benchmark) | not stated | not stated |
 | Source | this repo | [docs](https://docs.litellm.ai/docs/simple_proxy) | [repo](https://github.com/maximhq/bifrost) | [repo](https://github.com/Portkey-AI/gateway) | [docs](https://openrouter.ai/docs/features/provider-routing) |
 
-**When to pick something else.** Pick Bifrost if published gateway overhead is your deciding figure. Pick LiteLLM if you need SSO or team budget management today. Pick OpenRouter if you want one hosted account and no server to run. Pick Portkey if you want its prebuilt guardrail library or an MCP tool gateway.
+**When to pick something else.** Pick Bifrost if published gateway overhead is your deciding figure. Pick LiteLLM if you need team budget management today. Pick OpenRouter if you want one hosted account and no server to run. Pick Portkey if you want its prebuilt guardrail library or an MCP tool gateway.
 
 ---
 
 ## Known limits
 
-- SSO is OIDC and OAuth 2.0 (authorization code + PKCE): no SAML or LDAP; the login with a real Google, Entra, Okta, Cognito, B2C and GitHub account is verified separately (ROUT-877), and no provider callback for removed users (the SSO session can be refreshed for 12 hours by default after the provider login, then the provider decides again; delete the account in Users to close it at once).
+- SSO is OIDC and OAuth 2.0 (authorization code + PKCE): no SAML or LDAP; Google, Entra, Okta, Cognito, B2C and GitHub are tested with servers that follow their specifications and with Keycloak, not with real provider accounts, and no provider callback for removed users (the SSO session can be refreshed for 12 hours by default after the provider login, then the provider decides again; delete the account in Users to close it at once).
 - No organization or team budgets. A team is a router with its tokens. Budget groups are under verification.
 - PII scrubbing in `redact` mode is one-way: values are not restored in the response. It covers 5 built-in entities and custom regex on string message content, request and response, streaming and not; array content, tool calls and extra choices are not scanned in that mode ([coverage matrix](docs/concepts/security.md#coverage)). The `reversible` mode (restores values, covers array text parts and tool-call arguments) is on `release/0.6.1`, not in a published release yet.
 - No published measure of the latency Routerly adds.
