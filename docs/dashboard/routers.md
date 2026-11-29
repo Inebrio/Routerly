@@ -104,6 +104,11 @@ always routes, and **Auto** is how it routes by default.
 The privacy requirements of the router still apply with a profile assigned:
 they add up with those of the profile, and neither one relaxes the other.
 
+The call configuration follows the same rule: with a profile assigned, the
+router's own call configuration does not apply, only the profile's does. **Auto**
+has none, so a router on **Auto** runs no call configuration. Its saved settings
+come back with **Custom**.
+
 An **Orchestrator** orders its candidates with its own policies and ranking
 only; the assigned profile does not change that order, so **Auto** does not
 restore the default there.
