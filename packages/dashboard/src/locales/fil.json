@@ -2344,7 +2344,7 @@
       "model": "Rewrite model",
       "noModel": "Pumili ng model",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Privacy: ang teksto ng sagot (nilinis na ng mga PII rule) ay ipinapadala sa rewrite model. Sa isang remote na model, lumalabas ito sa iyong infrastructure. Suriin ang mga termino ng paggamit ng provider at ang iyong mga tungkulin sa transparency (EU AI act) bago i-publish ang na-rewrite na teksto.",
+      "privacy": "Privacy: ang teksto ng sagot (nilinis na ng mga PII rule) ay ipinapadala sa rewrite model. Sa isang remote na model, lumalabas ito sa iyong infrastructure. Suriin ang mga termino ng paggamit ng provider at ang iyong mga tungkulin sa transparency (EU AI Act) bago i-publish ang na-rewrite na teksto.",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",

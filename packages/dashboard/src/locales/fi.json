@@ -2344,7 +2344,7 @@
       "model": "Uudelleenkirjoitusmalli",
       "noModel": "Valitse malli",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Tietosuoja: vastauksen teksti (jo PII-säännöillä puhdistettu) lähetetään uudelleenkirjoitusmallille. Etämallin kanssa se poistuu infrastruktuuristasi. Tarkista palveluntarjoajan käyttöehdot ja läpinäkyvyysvelvoitteesi (EU AI act) ennen uudelleenkirjoitetun tekstin julkaisemista.",
+      "privacy": "Tietosuoja: vastauksen teksti (jo PII-säännöillä puhdistettu) lähetetään uudelleenkirjoitusmallille. Etämallin kanssa se poistuu infrastruktuuristasi. Tarkista palveluntarjoajan käyttöehdot ja läpinäkyvyysvelvoitteesi (EU AI Act) ennen uudelleenkirjoitetun tekstin julkaisemista.",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",

@@ -2344,7 +2344,7 @@
       "model": "Átíró modell",
       "noModel": "Válassz egy modellt",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Adatvédelem: a válasz szövege (amelyet a PII-szabályok már megtisztítottak) az átíró modellhez kerül. Távoli modell esetén elhagyja az infrastruktúrádat. Az átírt szöveg közzététele előtt ellenőrizd a szolgáltató használati feltételeit és az átláthatósági kötelezettségeidet (EU AI act).",
+      "privacy": "Adatvédelem: a válasz szövege (amelyet a PII-szabályok már megtisztítottak) az átíró modellhez kerül. Távoli modell esetén elhagyja az infrastruktúrádat. Az átírt szöveg közzététele előtt ellenőrizd a szolgáltató használati feltételeit és az átláthatósági kötelezettségeidet (EU AI Act).",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",

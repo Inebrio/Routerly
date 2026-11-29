@@ -2383,7 +2383,7 @@
       "model": "Modello di riscrittura",
       "noModel": "Scegli un modello",
       "modelHint": "Usa un modello che non aggiunge filigrana, ad esempio uno locale. Si prova il primo; gli altri lo sostituiscono se fallisce.",
-      "privacy": "Privacy: il testo della risposta (già ripulito dalle regole PII) va al modello di riscrittura. Con un modello remoto esce dalla tua infrastruttura. Verifica i termini d'uso del provider e i tuoi obblighi di trasparenza (AI act) prima di pubblicare testo riscritto.",
+      "privacy": "Privacy: il testo della risposta (già ripulito dalle regole PII) va al modello di riscrittura. Con un modello remoto esce dalla tua infrastruttura. Verifica i termini d'uso del provider e i tuoi obblighi di trasparenza (AI Act) prima di pubblicare testo riscritto.",
       "intensity": "Intensità",
       "intensities": {
         "light": "Leggera",

@@ -2344,7 +2344,7 @@
       "model": "Rewrite model",
       "noModel": "Choose a model",
       "modelHint": "Use a model that adds no watermark, such as a local one. The first is tried first; the others replace it if it fails.",
-      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI act) before publishing rewritten text.",
+      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",

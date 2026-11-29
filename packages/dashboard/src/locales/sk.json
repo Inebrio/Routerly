@@ -2344,7 +2344,7 @@
       "model": "Model prepisu",
       "noModel": "Vyberte model",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Súkromie: text odpovede (už očistený pravidlami PII) sa posiela modelu prepisu. Pri vzdialenom modeli opúšťa vašu infraštruktúru. Pred zverejnením prepísaného textu skontrolujte podmienky používania poskytovateľa a vaše povinnosti transparentnosti (EU AI act).",
+      "privacy": "Súkromie: text odpovede (už očistený pravidlami PII) sa posiela modelu prepisu. Pri vzdialenom modeli opúšťa vašu infraštruktúru. Pred zverejnením prepísaného textu skontrolujte podmienky používania poskytovateľa a vaše povinnosti transparentnosti (EU AI Act).",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",

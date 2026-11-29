@@ -2344,7 +2344,7 @@
       "model": "Omskrivningsmodell",
       "noModel": "Välj en modell",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Integritet: svarstexten (redan rensad av PII-reglerna) skickas till omskrivningsmodellen. Med en extern modell lämnar den din infrastruktur. Kontrollera leverantörens användarvillkor och dina transparenskrav (EU AI act) innan du publicerar omskriven text.",
+      "privacy": "Integritet: svarstexten (redan rensad av PII-reglerna) skickas till omskrivningsmodellen. Med en extern modell lämnar den din infrastruktur. Kontrollera leverantörens användarvillkor och dina transparenskrav (EU AI Act) innan du publicerar omskriven text.",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",

@@ -2344,7 +2344,7 @@
       "model": "Modelo de reescrita",
       "noModel": "Escolha um modelo",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Privacidade: o texto da resposta (já limpo pelas regras de PII) é enviado ao modelo de reescrita. Com um modelo remoto, ele sai da sua infraestrutura. Verifique os termos de uso do provedor e suas obrigações de transparência (EU AI act) antes de publicar texto reescrito.",
+      "privacy": "Privacidade: o texto da resposta (já limpo pelas regras de PII) é enviado ao modelo de reescrita. Com um modelo remoto, ele sai da sua infraestrutura. Verifique os termos de uso do provedor e suas obrigações de transparência (EU AI Act) antes de publicar texto reescrito.",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",

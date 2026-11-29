@@ -2344,7 +2344,7 @@
       "model": "Model tulis semula",
       "noModel": "Pilih model",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Privasi: teks jawapan (yang sudah dibersihkan oleh peraturan PII) dihantar kepada model tulis semula. Dengan model jauh, ia meninggalkan infrastruktur anda. Semak terma penggunaan penyedia dan kewajipan ketelusan anda (EU AI act) sebelum menerbitkan teks yang ditulis semula.",
+      "privacy": "Privasi: teks jawapan (yang sudah dibersihkan oleh peraturan PII) dihantar kepada model tulis semula. Dengan model jauh, ia meninggalkan infrastruktur anda. Semak terma penggunaan penyedia dan kewajipan ketelusan anda (EU AI Act) sebelum menerbitkan teks yang ditulis semula.",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",

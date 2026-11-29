@@ -2344,7 +2344,7 @@
       "model": "재작성 모델",
       "noModel": "모델 선택",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "개인정보: 답변 텍스트(PII 규칙으로 이미 정리됨)가 재작성 모델로 전송됩니다. 원격 모델을 사용하면 인프라 외부로 나갑니다. 재작성된 텍스트를 게시하기 전에 제공업체 이용약관과 투명성 의무(EU AI act)를 확인하세요.",
+      "privacy": "개인정보: 답변 텍스트(PII 규칙으로 이미 정리됨)가 재작성 모델로 전송됩니다. 원격 모델을 사용하면 인프라 외부로 나갑니다. 재작성된 텍스트를 게시하기 전에 제공업체 이용약관과 투명성 의무(EU AI Act)를 확인하세요.",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",

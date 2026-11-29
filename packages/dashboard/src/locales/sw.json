@@ -2344,7 +2344,7 @@
       "model": "Modeli ya uandishi upya",
       "noModel": "Chagua modeli",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Faragha: maandishi ya jibu (yaliyosafishwa tayari na kanuni za PII) huenda kwa modeli ya uandishi upya. Kwa modeli ya mbali, yanatoka kwenye miundombinu yako. Angalia masharti ya matumizi ya mtoa huduma na wajibu wako wa uwazi (EU AI act) kabla ya kuchapisha maandishi yaliyoandikwa upya.",
+      "privacy": "Faragha: maandishi ya jibu (yaliyosafishwa tayari na kanuni za PII) huenda kwa modeli ya uandishi upya. Kwa modeli ya mbali, yanatoka kwenye miundombinu yako. Angalia masharti ya matumizi ya mtoa huduma na wajibu wako wa uwazi (EU AI Act) kabla ya kuchapisha maandishi yaliyoandikwa upya.",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",

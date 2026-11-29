@@ -2344,7 +2344,7 @@
       "model": "Model de rescriere",
       "noModel": "Alege un model",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Confidențialitate: textul răspunsului (deja curățat de regulile PII) este trimis modelului de rescriere. Cu un model la distanță, acesta părăsește infrastructura ta. Verifică termenii de utilizare ai furnizorului și obligațiile tale de transparență (EU AI act) înainte de a publica text rescris.",
+      "privacy": "Confidențialitate: textul răspunsului (deja curățat de regulile PII) este trimis modelului de rescriere. Cu un model la distanță, acesta părăsește infrastructura ta. Verifică termenii de utilizare ai furnizorului și obligațiile tale de transparență (EU AI Act) înainte de a publica text rescris.",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",

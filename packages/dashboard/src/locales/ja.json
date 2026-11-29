@@ -2344,7 +2344,7 @@
       "model": "書き換えモデル",
       "noModel": "モデルを選択",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "プライバシー：回答テキスト（PIIルールで既にクリーンアップ済み）は書き換えモデルに送信されます。リモートモデルの場合、インフラ外に出ます。書き換えテキストを公開する前に、プロバイダの利用規約と透明性に関する義務（EU AI act）を確認してください。",
+      "privacy": "プライバシー：回答テキスト（PIIルールで既にクリーンアップ済み）は書き換えモデルに送信されます。リモートモデルの場合、インフラ外に出ます。書き換えテキストを公開する前に、プロバイダの利用規約と透明性に関する義務（EU AI Act）を確認してください。",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",

@@ -2344,7 +2344,7 @@
       "model": "Model przepisywania",
       "noModel": "Wybierz model",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Prywatność: tekst odpowiedzi (już oczyszczony przez zasady PII) trafia do modelu przepisywania. W przypadku modelu zdalnego opuszcza twoją infrastrukturę. Sprawdź warunki korzystania dostawcy i swoje obowiązki w zakresie przejrzystości (EU AI act) przed publikacją przepisanego tekstu.",
+      "privacy": "Prywatność: tekst odpowiedzi (już oczyszczony przez zasady PII) trafia do modelu przepisywania. W przypadku modelu zdalnego opuszcza twoją infrastrukturę. Sprawdź warunki korzystania dostawcy i swoje obowiązki w zakresie przejrzystości (EU AI Act) przed publikacją przepisanego tekstu.",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",

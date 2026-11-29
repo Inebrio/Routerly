@@ -2344,7 +2344,7 @@
       "model": "Yenidən yazı modeli",
       "noModel": "Bir model seçin",
       "modelHint": "Bir modeldən istifadə edin ki, onun xidmət göstərməsi heç bir su nişanı əlavə etməsin, məsələn yerli Ollama modeli. Cavab mətni ona göndərilir.",
-      "privacy": "Gizlilik: cavab mətni (artıq PII qaydaları ilə təmizlənmiş) yenidən yazı modelinə göndərilir. Uzaq model istifadə edildikdə infrastrukturunuzdan ayrılır. Yayımlamadan əvvəl provayderin istifadə şərtlərini və şəffaflıq öhdəliklərinizi (EU AI act) yoxlayın.",
+      "privacy": "Gizlilik: cavab mətni (artıq PII qaydaları ilə təmizlənmiş) yenidən yazı modelinə göndərilir. Uzaq model istifadə edildikdə infrastrukturunuzdan ayrılır. Yayımlamadan əvvəl provayderin istifadə şərtlərini və şəffaflıq öhdəliklərinizi (EU AI Act) yoxlayın.",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",

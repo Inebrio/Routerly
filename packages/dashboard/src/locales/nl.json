@@ -2344,7 +2344,7 @@
       "model": "Herschrijfmodel",
       "noModel": "Kies een model",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Privacy: de antwoordtekst (al opgeschoond door de PII-regels) gaat naar het herschrijfmodel. Bij een extern model verlaat deze je infrastructuur. Controleer de gebruiksvoorwaarden van de provider en je transparantieverplichtingen (EU AI act) voordat je herschreven tekst publiceert.",
+      "privacy": "Privacy: de antwoordtekst (al opgeschoond door de PII-regels) gaat naar het herschrijfmodel. Bij een extern model verlaat deze je infrastructuur. Controleer de gebruiksvoorwaarden van de provider en je transparantieverplichtingen (EU AI Act) voordat je herschreven tekst publiceert.",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",

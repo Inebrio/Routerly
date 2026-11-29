@@ -2344,7 +2344,7 @@
       "model": "מודל שכתוב",
       "noModel": "בחר מודל",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "פרטיות: טקסט התשובה (כבר נוקה על ידי כללי ה-PII) נשלח למודל השכתוב. עם מודל מרוחק, הוא יוצא מהתשתית שלך. בדוק את תנאי השימוש של הספק ואת חובות השקיפות שלך (EU AI act) לפני פרסום טקסט משוכתב.",
+      "privacy": "פרטיות: טקסט התשובה (כבר נוקה על ידי כללי ה-PII) נשלח למודל השכתוב. עם מודל מרוחק, הוא יוצא מהתשתית שלך. בדוק את תנאי השימוש של הספק ואת חובות השקיפות שלך (EU AI Act) לפני פרסום טקסט משוכתב.",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",
