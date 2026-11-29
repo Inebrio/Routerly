@@ -3242,10 +3242,31 @@
         "sso_failed": "Autenticação única falhou.",
         "sso_domain_not_allowed": "Esta conta não tem permissão: só contas Google Workspace dos domínios autorizados podem iniciar sessão.",
         "sso_groups_overage": "Pertence a demasiados grupos para o fornecedor de identidade os listar. Peça ao administrador para os reduzir.",
-        "local_login_disabled": "O início de sessão por palavra‑passe está desligado: inicie sessão com autenticação única."
+        "local_login_disabled": "O início de sessão por palavra‑passe está desligado: inicie sessão com autenticação única.",
+        "sso_device_expired": "Este código é desconhecido, expirou ou já foi usado. Recomece na linha de comandos.",
+        "sso_device_login_off": "O início de sessão pela linha de comandos sem navegador está desativado para este sistema de autenticação.",
+        "sso_device_provider_mismatch": "A linha de comandos pediu outro sistema de autenticação.",
+        "rate_limited": "Demasiadas tentativas. Aguarde um minuto e tente novamente."
       },
       "signInWith": "Iniciar sessão com {{name}}",
-      "onlySso": "O início de sessão por palavra‑passe está desligado: inicie sessão com autenticação única."
+      "onlySso": "O início de sessão por palavra‑passe está desligado: inicie sessão com autenticação única.",
+      "device": {
+        "title": "Autorizar a linha de comandos",
+        "intro": "Escreva o código mostrado no seu terminal.",
+        "codeLabel": "Código do terminal",
+        "continue": "Continuar",
+        "checking": "A verificar…",
+        "otherCode": "Usar outro código",
+        "warning": "Continue apenas se iniciou este acesso no seu próprio terminal e se os dados coincidem.",
+        "system": "Sistema de autenticação",
+        "requested": "Pedido",
+        "ip": "Endereço IP",
+        "host": "Computador (declarado pelo cliente)",
+        "version": "Versão da linha de comandos (declarada pelo cliente)",
+        "approvedTitle": "Linha de comandos autorizada",
+        "approvedText": "Volte ao terminal.",
+        "back": "Voltar ao painel"
+      }
     }
   },
   "setup": {
@@ -4836,7 +4857,9 @@
       "scopes": "Scopes",
       "scopesHint": "Separados por espaço. Deixe vazio para o padrão do tipo.",
       "sessionMaxHours": "Duração da sessão (horas)",
-      "sessionMaxHoursHint": "Período durante o qual uma sessão pode ser renovada após o início de sessão com o fornecedor de identidade, 1 a 720. Depois é necessário um novo início de sessão. Padrão 12."
+      "sessionMaxHoursHint": "Período durante o qual uma sessão pode ser renovada após o início de sessão com o fornecedor de identidade, 1 a 720. Depois é necessário um novo início de sessão. Padrão 12.",
+      "deviceLogin": "Início de sessão pela linha de comandos sem navegador",
+      "deviceLoginHint": "Para SSH, contentores e CI: a pessoa escreve noutro dispositivo um código mostrado pela linha de comandos."
     }
   },
   "apiErrors": {

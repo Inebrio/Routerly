@@ -3242,10 +3242,31 @@
         "sso_failed": "Connexion SSO échouée.",
         "sso_domain_not_allowed": "Ce compte n'est pas autorisé : seuls les comptes Google Workspace des domaines autorisés peuvent se connecter.",
         "sso_groups_overage": "Vous appartenez à trop de groupes pour que le fournisseur d'identité puisse les lister. Demandez à l'administrateur de les réduire.",
-        "local_login_disabled": "La connexion par mot de passe est désactivée : utilisez le SSO."
+        "local_login_disabled": "La connexion par mot de passe est désactivée : utilisez le SSO.",
+        "sso_device_expired": "Ce code est inconnu, expiré ou déjà utilisé. Recommencez depuis la ligne de commande.",
+        "sso_device_login_off": "La connexion en ligne de commande sans navigateur est désactivée pour ce système de connexion.",
+        "sso_device_provider_mismatch": "La ligne de commande a demandé un autre système de connexion.",
+        "rate_limited": "Trop de tentatives. Attendez une minute et réessayez."
       },
       "signInWith": "Se connecter avec {{name}}",
-      "onlySso": "La connexion par mot de passe est désactivée : connectez-vous via SSO."
+      "onlySso": "La connexion par mot de passe est désactivée : connectez-vous via SSO.",
+      "device": {
+        "title": "Autoriser la ligne de commande",
+        "intro": "Saisissez le code affiché dans votre terminal.",
+        "codeLabel": "Code du terminal",
+        "continue": "Continuer",
+        "checking": "Vérification…",
+        "otherCode": "Utiliser un autre code",
+        "warning": "Continuez uniquement si vous avez lancé cette connexion depuis votre terminal et si ces informations correspondent.",
+        "system": "Système de connexion",
+        "requested": "Demandé",
+        "ip": "Adresse IP",
+        "host": "Ordinateur (déclaré par le client)",
+        "version": "Version de la ligne de commande (déclarée par le client)",
+        "approvedTitle": "Ligne de commande autorisée",
+        "approvedText": "Retournez au terminal.",
+        "back": "Retour au tableau de bord"
+      }
     }
   },
   "setup": {
@@ -4836,7 +4857,9 @@
       "scopes": "Scopes",
       "scopesHint": "Séparés par des espaces. Laisser vide pour la valeur par défaut du type.",
       "sessionMaxHours": "Durée de session (heures)",
-      "sessionMaxHoursHint": "Durée maximale de renouvellement d'une session après la connexion au fournisseur d'identité, de 1 à 720 heures. Ensuite, une nouvelle connexion est requise. Par défaut : 12."
+      "sessionMaxHoursHint": "Durée maximale de renouvellement d'une session après la connexion au fournisseur d'identité, de 1 à 720 heures. Ensuite, une nouvelle connexion est requise. Par défaut : 12.",
+      "deviceLogin": "Connexion en ligne de commande sans navigateur",
+      "deviceLoginHint": "Pour SSH, les conteneurs et la CI : la personne saisit sur un autre appareil un code affiché par la ligne de commande."
     }
   },
   "apiErrors": {

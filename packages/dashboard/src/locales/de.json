@@ -3242,10 +3242,31 @@
         "sso_failed": "Single sign-on fehlgeschlagen.",
         "sso_domain_not_allowed": "Dieses Konto ist nicht erlaubt: nur Google Workspace-Konten der erlaubten Domains können sich anmelden.",
         "sso_groups_overage": "Sie gehören zu vielen Gruppen, als dass der Identity Provider sie auflisten könnte. Bitten Sie die Administratorin oder den Administrator, die Anzahl zu reduzieren.",
-        "local_login_disabled": "Passwortanmeldung deaktiviert: mit Single Sign-On anmelden."
+        "local_login_disabled": "Passwortanmeldung deaktiviert: mit Single Sign-On anmelden.",
+        "sso_device_expired": "Dieser Code ist unbekannt, abgelaufen oder bereits verwendet. Beginnen Sie erneut in der Befehlszeile.",
+        "sso_device_login_off": "Die Anmeldung über die Befehlszeile ohne Browser ist für dieses Anmeldesystem deaktiviert.",
+        "sso_device_provider_mismatch": "Die Befehlszeile hat ein anderes Anmeldesystem angefordert.",
+        "rate_limited": "Zu viele Versuche. Warten Sie eine Minute und versuchen Sie es erneut."
       },
       "signInWith": "Mit {{name}} anmelden",
-      "onlySso": "Passwortanmeldung deaktiviert: mit Single Sign-On anmelden."
+      "onlySso": "Passwortanmeldung deaktiviert: mit Single Sign-On anmelden.",
+      "device": {
+        "title": "Befehlszeile autorisieren",
+        "intro": "Geben Sie den Code ein, den Ihr Terminal anzeigt.",
+        "codeLabel": "Code aus dem Terminal",
+        "continue": "Weiter",
+        "checking": "Wird geprüft…",
+        "otherCode": "Anderen Code verwenden",
+        "warning": "Fahren Sie nur fort, wenn Sie diese Anmeldung in Ihrem eigenen Terminal gestartet haben und die Angaben übereinstimmen.",
+        "system": "Anmeldesystem",
+        "requested": "Angefordert",
+        "ip": "IP-Adresse",
+        "host": "Computer (vom Client angegeben)",
+        "version": "Version der Befehlszeile (vom Client angegeben)",
+        "approvedTitle": "Befehlszeile autorisiert",
+        "approvedText": "Kehren Sie zum Terminal zurück.",
+        "back": "Zurück zum Dashboard"
+      }
     }
   },
   "setup": {
@@ -4836,7 +4857,9 @@
       "scopes": "Scopes",
       "scopesHint": "Leerzeichengetrennt. Leer lassen für die Standardeinstellung des Typs.",
       "sessionMaxHours": "Sitzungsdauer (Stunden)",
-      "sessionMaxHoursHint": "Wie lange eine Sitzung nach der Anmeldung beim Identitätsanbieter verlängert werden kann, 1 bis 720 Stunden. Danach ist ein neuer Login erforderlich. Standard: 12."
+      "sessionMaxHoursHint": "Wie lange eine Sitzung nach der Anmeldung beim Identitätsanbieter verlängert werden kann, 1 bis 720 Stunden. Danach ist ein neuer Login erforderlich. Standard: 12.",
+      "deviceLogin": "Anmeldung über die Befehlszeile ohne Browser",
+      "deviceLoginHint": "Für SSH, Container und CI: Die Person gibt auf einem anderen Gerät einen Code ein, den die Befehlszeile anzeigt."
     }
   },
   "apiErrors": {

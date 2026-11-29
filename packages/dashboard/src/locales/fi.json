@@ -3242,10 +3242,31 @@
         "sso_failed": "SSO epäonnistui.",
         "sso_domain_not_allowed": "Tämä tili ei ole sallittu: vain sallitun domainin Google Workspace -tilit voivat kirjautua.",
         "sso_groups_overage": "Kuulut liian moneen ryhmään, jotta identiteetin tarjoaja voisi listata ne. Pyydä ylläpitäjää vähentämään ryhmiä.",
-        "local_login_disabled": "Salasanakirjautuminen on pois päältä: kirjaudu SSO:lla."
+        "local_login_disabled": "Salasanakirjautuminen on pois päältä: kirjaudu SSO:lla.",
+        "sso_device_expired": "Koodi on tuntematon, vanhentunut tai jo käytetty. Aloita uudelleen komentoriviltä.",
+        "sso_device_login_off": "Kirjautuminen komentoriviltä ilman selainta on pois käytöstä tässä kirjautumisjärjestelmässä.",
+        "sso_device_provider_mismatch": "Komentorivi pyysi toista kirjautumisjärjestelmää.",
+        "rate_limited": "Liian monta yritystä. Odota minuutti ja yritä uudelleen."
       },
       "signInWith": "Kirjaudu palvelulla {{name}}",
-      "onlySso": "Salasanakirjautuminen on pois päältä: kirjaudu SSO:lla."
+      "onlySso": "Salasanakirjautuminen on pois päältä: kirjaudu SSO:lla.",
+      "device": {
+        "title": "Valtuuta komentorivi",
+        "intro": "Kirjoita päätteessä näkyvä koodi.",
+        "codeLabel": "Koodi päätteestä",
+        "continue": "Jatka",
+        "checking": "Tarkistetaan…",
+        "otherCode": "Käytä toista koodia",
+        "warning": "Jatka vain, jos aloitit kirjautumisen itse omasta päätteestäsi ja tiedot täsmäävät.",
+        "system": "Kirjautumisjärjestelmä",
+        "requested": "Pyydetty",
+        "ip": "IP-osoite",
+        "host": "Tietokone (asiakasohjelman ilmoittama)",
+        "version": "Komentorivin versio (asiakasohjelman ilmoittama)",
+        "approvedTitle": "Komentorivi valtuutettu",
+        "approvedText": "Palaa päätteeseen.",
+        "back": "Takaisin hallintapaneeliin"
+      }
     }
   },
   "setup": {
@@ -4836,7 +4857,9 @@
       "scopes": "Scopes",
       "scopesHint": "Välilyönnillä eroteltu. Jätä tyhjäksi tyyppikohtaisen oletuksen käyttämiseksi.",
       "sessionMaxHours": "Istunnon kesto (tunteina)",
-      "sessionMaxHoursHint": "Kuinka pitkään istunto voidaan uusia identiteetin tarjoajan kirjautumisen jälkeen, 1–720 tuntia. Tämän jälkeen vaaditaan uusi kirjautuminen. Oletus 12."
+      "sessionMaxHoursHint": "Kuinka pitkään istunto voidaan uusia identiteetin tarjoajan kirjautumisen jälkeen, 1–720 tuntia. Tämän jälkeen vaaditaan uusi kirjautuminen. Oletus 12.",
+      "deviceLogin": "Kirjautuminen komentoriviltä ilman selainta",
+      "deviceLoginHint": "SSH-, kontti- ja CI-käyttöön: henkilö kirjoittaa toisella laitteella koodin, jonka komentorivi näyttää."
     }
   },
   "apiErrors": {

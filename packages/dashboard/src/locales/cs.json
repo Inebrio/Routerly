@@ -3242,10 +3242,31 @@
         "sso_failed": "Přihlášení přes SSO selhalo.",
         "sso_domain_not_allowed": "Tento účet není povolen: přihlásit se mohou pouze účty Google Workspace z povolených domén.",
         "sso_groups_overage": "Patříte do příliš mnoha skupin, takže je poskytovatel identity nemůže vypsat. Požádejte administrátora, aby je zredukoval.",
-        "local_login_disabled": "Přihlášení heslem je vypnuto: použijte přihlášení přes SSO."
+        "local_login_disabled": "Přihlášení heslem je vypnuto: použijte přihlášení přes SSO.",
+        "sso_device_expired": "Tento kód je neznámý, vypršel nebo už byl použit. Začněte znovu z příkazového řádku.",
+        "sso_device_login_off": "Přihlášení z příkazového řádku bez prohlížeče je pro tento přihlašovací systém vypnuté.",
+        "sso_device_provider_mismatch": "Příkazový řádek požadoval jiný přihlašovací systém.",
+        "rate_limited": "Příliš mnoho pokusů. Počkejte minutu a zkuste to znovu."
       },
       "signInWith": "Přihlásit se přes {{name}}",
-      "onlySso": "Přihlášení heslem je vypnuto: použijte přihlášení přes SSO."
+      "onlySso": "Přihlášení heslem je vypnuto: použijte přihlášení přes SSO.",
+      "device": {
+        "title": "Autorizovat příkazový řádek",
+        "intro": "Zadejte kód zobrazený v terminálu.",
+        "codeLabel": "Kód z terminálu",
+        "continue": "Pokračovat",
+        "checking": "Ověřování…",
+        "otherCode": "Použít jiný kód",
+        "warning": "Pokračujte jen tehdy, pokud jste přihlášení spustili ze svého terminálu a údaje souhlasí.",
+        "system": "Přihlašovací systém",
+        "requested": "Vyžádáno",
+        "ip": "IP adresa",
+        "host": "Počítač (udává klient)",
+        "version": "Verze příkazového řádku (udává klient)",
+        "approvedTitle": "Příkazový řádek autorizován",
+        "approvedText": "Vraťte se do terminálu.",
+        "back": "Zpět na nástěnku"
+      }
     }
   },
   "setup": {
@@ -4836,7 +4857,9 @@
       "scopes": "Scopes",
       "scopesHint": "Oddělené mezerou. Nechte prázdné pro výchozí hodnotu typu.",
       "sessionMaxHours": "Doba trvání relace (hodiny)",
-      "sessionMaxHoursHint": "Jak dlouho lze obnovovat relaci po přihlášení přes poskytovatele identity, 1 až 720 hodin. Poté je vyžadováno nové přihlášení. Výchozí 12."
+      "sessionMaxHoursHint": "Jak dlouho lze obnovovat relaci po přihlášení přes poskytovatele identity, 1 až 720 hodin. Poté je vyžadováno nové přihlášení. Výchozí 12.",
+      "deviceLogin": "Přihlášení z příkazového řádku bez prohlížeče",
+      "deviceLoginHint": "Pro SSH, kontejnery a CI: osoba na jiném zařízení zadá kód, který zobrazí příkazový řádek."
     }
   },
   "apiErrors": {

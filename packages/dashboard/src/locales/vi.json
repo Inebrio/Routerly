@@ -3242,10 +3242,31 @@
         "sso_failed": "Đăng nhập SSO thất bại.",
         "sso_domain_not_allowed": "Tài khoản này không được phép: chỉ các tài khoản Google Workspace thuộc các miền được phép mới có thể đăng nhập.",
         "sso_groups_overage": "Bạn thuộc quá nhiều nhóm để nhà cung cấp danh tính liệt kê. Yêu cầu quản trị viên giảm số lượng.",
-        "local_login_disabled": "Đăng nhập bằng mật khẩu đã bị tắt: hãy đăng nhập bằng SSO."
+        "local_login_disabled": "Đăng nhập bằng mật khẩu đã bị tắt: hãy đăng nhập bằng SSO.",
+        "sso_device_expired": "Mã này không xác định, đã hết hạn hoặc đã được dùng. Hãy bắt đầu lại từ dòng lệnh.",
+        "sso_device_login_off": "Đăng nhập dòng lệnh không cần trình duyệt đang tắt cho hệ thống đăng nhập này.",
+        "sso_device_provider_mismatch": "Dòng lệnh đã yêu cầu một hệ thống đăng nhập khác.",
+        "rate_limited": "Quá nhiều lần thử. Hãy đợi một phút rồi thử lại."
       },
       "signInWith": "Đăng nhập với {{name}}",
-      "onlySso": "Đăng nhập bằng mật khẩu đã bị tắt: hãy đăng nhập bằng SSO."
+      "onlySso": "Đăng nhập bằng mật khẩu đã bị tắt: hãy đăng nhập bằng SSO.",
+      "device": {
+        "title": "Cấp quyền cho dòng lệnh",
+        "intro": "Nhập mã hiển thị trên terminal của bạn.",
+        "codeLabel": "Mã từ terminal",
+        "continue": "Tiếp tục",
+        "checking": "Đang kiểm tra…",
+        "otherCode": "Dùng mã khác",
+        "warning": "Chỉ tiếp tục nếu chính bạn đã bắt đầu đăng nhập từ terminal của mình và các thông tin khớp nhau.",
+        "system": "Hệ thống đăng nhập",
+        "requested": "Thời điểm yêu cầu",
+        "ip": "Địa chỉ IP",
+        "host": "Máy tính (do ứng dụng khách khai báo)",
+        "version": "Phiên bản dòng lệnh (do ứng dụng khách khai báo)",
+        "approvedTitle": "Dòng lệnh đã được cấp quyền",
+        "approvedText": "Quay lại terminal.",
+        "back": "Quay lại bảng điều khiển"
+      }
     }
   },
   "setup": {
@@ -4836,7 +4857,9 @@
       "scopes": "Scopes",
       "scopesHint": "Ngăn cách bằng khoảng trắng. Để trống để dùng mặc định theo loại.",
       "sessionMaxHours": "Thời lượng phiên (giờ)",
-      "sessionMaxHoursHint": "Khoảng thời gian một phiên có thể được gia hạn sau khi đăng nhập qua nhà cung cấp danh tính, từ 1 đến 720. Sau đó cần đăng nhập lại. Mặc định 12."
+      "sessionMaxHoursHint": "Khoảng thời gian một phiên có thể được gia hạn sau khi đăng nhập qua nhà cung cấp danh tính, từ 1 đến 720. Sau đó cần đăng nhập lại. Mặc định 12.",
+      "deviceLogin": "Đăng nhập dòng lệnh không cần trình duyệt",
+      "deviceLoginHint": "Dành cho SSH, container và CI: người dùng nhập trên thiết bị khác mã do dòng lệnh hiển thị."
     }
   },
   "apiErrors": {
