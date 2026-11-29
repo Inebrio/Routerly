@@ -5,6 +5,7 @@ import { api, ApiError } from '../api.js';
 import { policyLines } from '../lib/policies.js';
 import { readCallConfigArg, printCallConfig } from '../lib/call-config.js';
 import { readPrivacyArg, printPrivacyRequirements } from '../lib/privacy.js';
+import { warnIfFeatureOff } from '../lib/feature-switch.js';
 import { DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, RANKING_DECISION_MIN_CONFIDENCE, SELECTOR_TYPES, type RankingDecisionConfig } from '@routerly/shared';
 import { addRankingDecisionOptions, rankingDecisionBody, type RankingDecisionOpts } from '../lib/ranking-decision.js';
 import type { FallbackStrategyType, Profile, ProfileKind, RouterConfig } from '@routerly/shared';
@@ -387,6 +388,8 @@ Examples:
         const result = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}/profiles`, {
           [kind]: opts.none ? null : opts.custom ? { mode: 'custom' } : profileId,
         });
+        // ROUT-923/924: a bound profile saved on a switched-off router acts only once the switch is on. --none applies nothing, so no warning.
+        if (!opts.none && kind !== 'routing') warnIfFeatureOff(router, kind === 'security' ? 'security' : 'optimizers');
         if (opts.json) {
           console.log(JSON.stringify(result, null, 2));
           return;

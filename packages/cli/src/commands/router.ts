@@ -8,6 +8,7 @@ import { ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, RA
 import { formatPolicyConfig, formatProfileRef, policyLines } from '../lib/policies.js';
 import { readCallConfigArg, parseCallPolicies, applyPolicyModes, printCallConfig, callConfigWarningLines, previewCallConfigText, previewCallConfig, CALL_CONFIG_EXPLANATION } from '../lib/call-config.js';
 import { readPrivacyArg, formatRequirements, printPrivacyDiagnostics } from '../lib/privacy.js';
+import { warnIfFeatureOff } from '../lib/feature-switch.js';
 import type { RewriteConfig, RewriteIntensity, PrivacyRequirements, RouterPrivacyDiagnostics, CompactorConfig, CompactorMode, CompactorPolicyId, PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterEffectiveRouting, RouterProfileRef, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
 import { ask } from '../prompt.js';
 import { modelsById, modelStatusText } from '../lib/model-status.js';
@@ -214,13 +215,6 @@ interface SecurityPreview {
   pii: { policies: { target?: string; mode?: string; enabled?: boolean }[] };
   /** What acts on a request: enabled rules (injection detection counts as one) and enabled PII policies. */
   active: { rules: number; piiPolicies: number };
-}
-
-/** Saved while security is off: the change is stored and acts only after `router edit --security` (ROUT-924). */
-function warnIfSecurityOff(router: RouterConfig): void {
-  if (router.securityEnabled !== true) {
-    console.log(chalk.yellow(`security is off on "${router.name}": saved, but it acts only after: routerly router edit ${router.name} --security`));
-  }
 }
 
 /** What the service resolves for a request on this router (same code as the request pipeline). */
@@ -2626,7 +2620,7 @@ Examples:
 
         await api<void>('PATCH', `/api/routers/${encodeURIComponent(router.id)}/guardrails`, { guardrails: updated });
         console.log(chalk.green(`Guardrails updated for "${router.name}".`));
-        warnIfSecurityOff(router);
+        warnIfFeatureOff(router, 'security');
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
@@ -2735,7 +2729,7 @@ pass-through routes (those answer 422 instead of sending the value).
         policies.push(policy);
         await api<void>('PATCH', `/api/routers/${encodeURIComponent(router.id)}/guardrails`, { pii: { policies } });
         console.log(chalk.green(`PII policy added to "${router.name}".`));
-        warnIfSecurityOff(router);
+        warnIfFeatureOff(router, 'security');
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
@@ -2761,7 +2755,7 @@ Examples:
         const policies = before.filter((_, i) => i !== index);
         await api<void>('PATCH', `/api/routers/${encodeURIComponent(router.id)}/guardrails`, { pii: { policies } });
         console.log(chalk.green(`PII policy #${index} removed from "${router.name}".`));
-        warnIfSecurityOff(router);
+        warnIfFeatureOff(router, 'security');
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
