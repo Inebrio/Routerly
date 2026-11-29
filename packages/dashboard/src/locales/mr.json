@@ -4768,7 +4768,7 @@
       "allowedDomains": "अनुमत डोमेन्स",
       "tenantId": "Tenant ID",
       "tenant": "B2C tenant नाव",
-      "policy": "User flow (policy)",
+      "policy": "वापरकर्ता फ्लो (policy)",
       "region": "AWS प्रदेश",
       "userPoolId": "User pool ID",
       "authorizationUrl": "Authorization URL",

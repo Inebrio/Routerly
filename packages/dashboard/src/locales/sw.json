@@ -4768,7 +4768,7 @@
       "allowedDomains": "Vikoa vilivyoidhinishwa",
       "tenantId": "Tenant ID",
       "tenant": "Jina la tenanti la B2C",
-      "policy": "User flow (policy)",
+      "policy": "Mtiririko wa mtumiaji (policy)",
       "region": "Eneo la AWS",
       "userPoolId": "User pool ID",
       "authorizationUrl": "Authorization URL",

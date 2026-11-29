@@ -4768,7 +4768,7 @@
       "allowedDomains": "அனுமதிக்கப்பட்ட டொமைன்கள்",
       "tenantId": "Tenant ID",
       "tenant": "B2C tenant பெயர்",
-      "policy": "User flow (policy)",
+      "policy": "பயனர் ஓட்டம் (policy)",
       "region": "AWS பிரதேசம்",
       "userPoolId": "User pool ID",
       "authorizationUrl": "Authorization URL",

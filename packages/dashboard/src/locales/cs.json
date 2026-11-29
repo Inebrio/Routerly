@@ -4769,7 +4769,7 @@
       "tenantId": "Tenant ID",
       "tenant": "Název B2C tenanta",
       "policy": "Uživatelský tok (policy)",
-      "region": "AWS region",
+      "region": "Oblast AWS",
       "userPoolId": "User pool ID",
       "authorizationUrl": "Authorization URL",
       "tokenUrl": "Token URL",

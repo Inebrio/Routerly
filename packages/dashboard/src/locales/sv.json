@@ -4768,7 +4768,7 @@
       "allowedDomains": "Tillåtna domäner",
       "tenantId": "Tenant-ID",
       "tenant": "B2C-tenantnamn",
-      "policy": "User flow (policy)",
+      "policy": "Användarflöde (policy)",
       "region": "AWS-region",
       "userPoolId": "User pool-ID",
       "authorizationUrl": "Authorization URL",

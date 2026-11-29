@@ -4768,7 +4768,7 @@
       "allowedDomains": "Domenii permise",
       "tenantId": "Tenant ID",
       "tenant": "Nume tenant B2C",
-      "policy": "User flow (policy)",
+      "policy": "Flux de utilizator (policy)",
       "region": "Regiune AWS",
       "userPoolId": "User pool ID",
       "authorizationUrl": "Authorization URL",

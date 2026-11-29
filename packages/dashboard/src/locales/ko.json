@@ -4768,7 +4768,7 @@
       "allowedDomains": "허용 도메인",
       "tenantId": "테넌트 ID",
       "tenant": "B2C 테넌트 이름",
-      "policy": "User flow (policy)",
+      "policy": "사용자 흐름(policy)",
       "region": "AWS 리전",
       "userPoolId": "User pool ID",
       "authorizationUrl": "Authorization URL",

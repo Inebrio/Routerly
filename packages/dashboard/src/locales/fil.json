@@ -4649,7 +4649,7 @@
     }
   },
   "access": {
-    "title": "Access",
+    "title": "Pag-access",
     "intro": "Pinapahintulutan ng mga sign-in system (single sign-on) ang mga tao na mag-log in gamit ang iyong identity provider. Ang mga account ay nalilikha sa unang pag-login; ang tungkulin at mga router ay nanggagaling sa mga grupong ipinapadala ng provider. Maaari mong panatilihing aktibo ang ilang sistema nang sabay-sabay.",
     "add": "Magdagdag ng sign-in system",
     "readOnly": "Read only: kailangan mo ang settings write permission para baguhin ito.",
@@ -4689,8 +4689,8 @@
     },
     "local": {
       "title": "Mag-sign in gamit ang email at password",
-      "on": "On",
-      "off": "Off",
+      "on": "Naka-on",
+      "off": "Naka-off",
       "toggle": "Tanging SSO",
       "toggleHint": "I-off ang pag-login gamit email at password: tanging ang mga sign-in system sa ibaba ang maaaring mag-sign in.",
       "reason": {
@@ -4702,14 +4702,14 @@
       "confirmLabel": "I-off ang pag-login gamit password"
     },
     "group": {
-      "cloud": "Cloud identity",
+      "cloud": "Cloud na pagkakakilanlan",
       "enterprise": "Enterprise at self‑hosted",
       "developer": "Developer",
       "standard": "Karaniwang protocol"
     },
     "ruleKind": {
-      "group": "IdP group",
-      "domain": "Google Workspace domain",
+      "group": "Grupo sa IdP",
+      "domain": "Domain ng Google Workspace",
       "org": "GitHub organization o org/team"
     },
     "type": {
@@ -4763,21 +4763,21 @@
       "issuer": "Issuer URL",
       "serverUrl": "Server URL",
       "realm": "Realm",
-      "domain": "Okta domain",
+      "domain": "Domain ng Okta",
       "authServer": "Authorization server",
       "allowedDomains": "Pinapayagang mga domain",
       "tenantId": "Tenant ID",
-      "tenant": "B2C tenant name",
-      "policy": "User flow (policy)",
-      "region": "AWS region",
+      "tenant": "Pangalan ng B2C tenant",
+      "policy": "Daloy ng user (policy)",
+      "region": "Rehiyon ng AWS",
       "userPoolId": "User pool ID",
       "authorizationUrl": "Authorization URL",
       "tokenUrl": "Token URL",
       "userinfoUrl": "Userinfo URL",
-      "idField": "Id field",
-      "emailField": "Email field",
-      "nameField": "Name field",
-      "groupsField": "Groups field"
+      "idField": "Field ng ID",
+      "emailField": "Field ng email",
+      "nameField": "Field ng pangalan",
+      "groupsField": "Field ng mga grupo"
     },
     "fieldHint": {
       "tenantId": "Ang tenant GUID, hindi \"common\" o isang domain name.",
@@ -4788,12 +4788,12 @@
     "form": {
       "back": "Bumalik sa access",
       "titleNew": "Magdagdag ng sign-in system",
-      "titleEdit": "Sign-in system {{name}}",
+      "titleEdit": "Sistema ng pag-sign in {{name}}",
       "pickType": "Uri ng provider",
       "pickTypeFirst": "Pumili muna ng uri ng provider.",
       "label": "Pangalan",
       "labelHint": "Ipinapakita sa login button, halimbawa \"Sign in with Company SSO\".",
-      "id": "Identifier",
+      "id": "Pagkakakilanlan",
       "idHint": "Maliit na titik, numero at gitling lamang. Hindi na mababago kalaunan.",
       "lockedHint": "Naka-lock habang may naka-link na mga account. Para kumonekta ng ibang identity provider, gumawa ng bagong sign-in system.",
       "clientId": "Client ID",
@@ -4807,11 +4807,11 @@
       "enabledHint": "Nagdaragdag ng button para sa sistemang ito sa login page.",
       "test": "Subukang kumonekta",
       "testing": "Sinusubukan…",
-      "testOk": "Connection OK",
+      "testOk": "Maayos ang koneksyon",
       "testFailed": "Bigo ang koneksyon",
       "testHintOidc": "Binabasa ang discovery document ng provider. Hindi nito sinusubukan ang pag-login.",
       "testHintOauth": "Sinusuri lang kung sumasagot ang endpoints ng provider. Hindi nito sinusubukan ang pag-login.",
-      "mappings": "Group mapping",
+      "mappings": "Pagtutugma ng mga grupo",
       "mappingsHint": {
         "group": "Ang miyembro ng isang IdP group ay makakakuha ng role at routers. Sinusuri ang mga rule sa ganitong ayos: ang unang tumugma ang magbibigay ng role, lahat ng tumugma ay nagbibigay ng routers.",
         "domain": "Ang mga tao mula sa isang Google Workspace domain ay makakakuha ng role at routers. Sinusuri ang mga rule sa ganitong ayos: ang unang tumugma ang magbibigay ng role, lahat ng tumugma ay nagbibigay ng routers.",
@@ -4820,9 +4820,9 @@
       "noMappings": "Wala pang rule.",
       "addRule": "Magdagdag ng rule",
       "removeRule": "Alisin ang rule para sa {{group}}",
-      "role": "Role",
+      "role": "Tungkulin",
       "allRouters": "Lahat ng routers",
-      "defaultRole": "Default role",
+      "defaultRole": "Default na tungkulin",
       "defaultRoleNone": "Wala: tanggihan ang mga taong walang tumugmang rule",
       "defaultRoleHint": "Ang taong walang tumugmang rule ay makakakuha ng role na ito sa lahat ng router; kung wala nito, tinatanggihan ang login.",
       "groupsClaim": "Groups claim",

@@ -4709,7 +4709,7 @@
     },
     "ruleKind": {
       "group": "IdP csoport",
-      "domain": "Google Workspace domain",
+      "domain": "Google Workspace-tartomány",
       "org": "GitHub szervezet vagy org/team"
     },
     "type": {
@@ -4763,12 +4763,12 @@
       "issuer": "Issuer URL",
       "serverUrl": "Szerver URL",
       "realm": "Realm",
-      "domain": "Okta domain",
+      "domain": "Okta-tartomány",
       "authServer": "Authorization server",
       "allowedDomains": "Engedélyezett domainek",
       "tenantId": "Tenant ID",
       "tenant": "B2C tenant neve",
-      "policy": "User flow (policy)",
+      "policy": "Felhasználói folyamat (policy)",
       "region": "AWS régió",
       "userPoolId": "User pool ID",
       "authorizationUrl": "Authorization URL",

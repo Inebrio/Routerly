@@ -4768,7 +4768,7 @@
       "allowedDomains": "Дозволені домени",
       "tenantId": "Tenant ID",
       "tenant": "Назва B2C тенанта",
-      "policy": "User flow (policy)",
+      "policy": "Потік користувача (policy)",
       "region": "Регіон AWS",
       "userPoolId": "User pool ID",
       "authorizationUrl": "Authorization URL",

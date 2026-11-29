@@ -4762,13 +4762,13 @@
       "issuer": "Issuer URL",
       "serverUrl": "Server URL",
       "realm": "Realm",
-      "domain": "Okta domain",
+      "domain": "Okta domeni",
       "authServer": "Authorization server",
       "allowedDomains": "İcazə verilən domenlər",
       "tenantId": "Tenant ID",
       "tenant": "B2C tenant adı",
       "policy": "İstifadəçi axını (policy)",
-      "region": "AWS region",
+      "region": "AWS regionu",
       "userPoolId": "User pool ID",
       "authorizationUrl": "Authorization URL",
       "tokenUrl": "Token URL",
@@ -4776,7 +4776,7 @@
       "idField": "Id sahəsi",
       "emailField": "E-poçt sahəsi",
       "nameField": "Ad sahəsi",
-      "groupsField": "Groups field"
+      "groupsField": "Qruplar sahəsi"
     },
     "fieldHint": {
       "tenantId": "Tenant-in GUID-i, \"common\" və ya domen adı deyil.",

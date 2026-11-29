@@ -4768,7 +4768,7 @@
       "allowedDomains": "Toegestane domeinen",
       "tenantId": "Tenant-ID",
       "tenant": "B2C-tenantnaam",
-      "policy": "User flow (policy)",
+      "policy": "Gebruikersstroom (policy)",
       "region": "AWS-regio",
       "userPoolId": "User pool ID",
       "authorizationUrl": "Authorization-URL",
