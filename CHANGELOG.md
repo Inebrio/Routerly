@@ -12,6 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Fixed
+- `routerly user list` shows suspended SSO accounts (`(suspended)` in the Access column, `suspendedAt` in `--json`), and the Only SSO refusal message is also correct when disabling or deleting the last sign-in system (ROUT-626).
 - Select controls show a saved value that has no matching option (list not readable or entry deleted) instead of the empty placeholder; the Access page of a read-only user now shows the stored roles. Missing translations of the sign-in system form added (ROUT-877).
 
 ### Changed

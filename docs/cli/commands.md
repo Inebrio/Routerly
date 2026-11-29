@@ -1705,7 +1705,7 @@ Pauses an integration (sets `enabled: false`). Metric pushes stop without deleti
 routerly user list [--json]
 ```
 
-The table has an `Access` column: `local` for a password account, `SSO: <system id>` for an account created by a sign-in system (see [Single sign-on](../guides/single-sign-on.md)). With `--json`, prints an array of `id`, `email`, `roleId`, `routerIds`, `language` (`null` if the user has not chosen one), `source` (`local` or `sso`) and `ssoProviderId` (`null` for local accounts). Secret-bearing fields are never printed. The CLI itself stays English-only.
+The table has an `Access` column: `local` for a password account, `SSO: <system id>` for an account created by a sign-in system (see [Single sign-on](../guides/single-sign-on.md)), followed by `(suspended)` when the account is suspended. With `--json`, prints an array of `id`, `email`, `roleId`, `routerIds`, `language` (`null` if the user has not chosen one), `source` (`local` or `sso`) `ssoProviderId` (`null` for local accounts) and `suspendedAt` (suspension date, `null` if active). Secret-bearing fields are never printed. The CLI itself stays English-only.
 
 ### `routerly user add`
 
