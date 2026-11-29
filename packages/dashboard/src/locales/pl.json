@@ -3997,6 +3997,10 @@
       "restart": "Uruchom ponownie {{client}}, wyślij mu prompt, a następnie poszukaj wezwania w",
       "usageLink": "Użyciu",
       "cliReports": "Z tej samej maszyny, CLI raportuje, co znajduje:"
+    },
+    "chatgptDesktop": {
+      "scope": "Przez Routerly przechodzi tylko tryb Codex aplikacji. Zwykły czat nie jest obsługiwany: jego prompty nie trafiają do Routerly.",
+      "restart": "Uruchom ponownie {{client}}, rozpocznij sesję w trybie Codex (nie czat), wyślij prompt, a potem znajdź wywołanie w sekcji"
     }
   },
   "connect": {

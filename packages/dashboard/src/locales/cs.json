@@ -3997,6 +3997,10 @@
       "restart": "Restartujte {{client}}, odešlete prompt, a poté vyhledejte volání v",
       "usageLink": "Využití",
       "cliReports": "Ze stejného počítače CLI reportuje, co najde:"
+    },
+    "chatgptDesktop": {
+      "scope": "Přes Routerly jde jen režim Codex v aplikaci. Běžný chat podporován není: jeho prompty se do Routerly nedostanou.",
+      "restart": "Restartujte {{client}}, zahajte relaci v režimu Codex (ne v chatu), odešlete prompt a pak volání najděte v části"
     }
   },
   "connect": {

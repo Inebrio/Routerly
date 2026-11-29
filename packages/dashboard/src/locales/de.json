@@ -3997,6 +3997,10 @@
       "restart": "Starte {{client}} neu, sende einen Prompt und suche dann nach dem Aufruf in",
       "usageLink": "Nutzung",
       "cliReports": "Von derselben Maschine meldet die CLI, was sie findet:"
+    },
+    "chatgptDesktop": {
+      "scope": "Nur der Codex-Modus der App läuft über Routerly. Der normale Chat ist nicht abgedeckt: Seine Prompts erreichen Routerly nicht.",
+      "restart": "Starte {{client}} neu, beginne eine Sitzung im Codex-Modus (nicht im Chat), sende einen Prompt und suche dann den Aufruf in"
     }
   },
   "connect": {

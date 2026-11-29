@@ -3997,6 +3997,10 @@
       "restart": "Khởi động lại {{client}}, gửi cho nó một nhắc, sau đó tìm cuộc gọi trong",
       "usageLink": "Mức sử dụng",
       "cliReports": "Từ cùng một máy, CLI báo cáo những gì nó tìm thấy:"
+    },
+    "chatgptDesktop": {
+      "scope": "Chỉ chế độ Codex của ứng dụng đi qua Routerly. Chat tiêu chuẩn không được hỗ trợ: prompt của nó không đến được Routerly.",
+      "restart": "Khởi động lại {{client}}, mở một phiên ở chế độ Codex (không phải chat), gửi một prompt, rồi tìm lệnh gọi trong"
     }
   },
   "connect": {

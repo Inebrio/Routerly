@@ -3997,6 +3997,10 @@
       "restart": "{{client}}을 다시 시작하고, 메시지를 보낸 다음",
       "usageLink": "사용량",
       "cliReports": "동일한 컴퓨터에서 CLI는 찾는 것을 보고합니다:"
+    },
+    "chatgptDesktop": {
+      "scope": "앱의 Codex 모드만 Routerly를 거칩니다. 일반 채팅은 지원되지 않으며, 해당 프롬프트는 Routerly에 도달하지 않습니다.",
+      "restart": "{{client}}을(를) 다시 시작하고, 채팅이 아닌 Codex 모드에서 세션을 시작해 프롬프트를 보낸 다음, 다음에서 호출을 확인하세요:"
     }
   },
   "connect": {

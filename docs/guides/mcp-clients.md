@@ -151,6 +151,16 @@ and `args`.
 
 ---
 
+## ChatGPT Desktop
+
+The app's Codex mode reads the same `config.toml` as Codex, but a desktop app
+does not inherit your shell variables, so the block carries the token itself.
+Only the Codex mode loads it, not the standard chat. See
+[ChatGPT Desktop](../integrations/clients/chatgpt-desktop.md#routerly-tools-mcp)
+for the block and where the file lives.
+
+---
+
 ## OpenCode
 
 OpenCode reads `opencode.json` (router root, or `~/.config/opencode/opencode.json`

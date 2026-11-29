@@ -3997,6 +3997,10 @@
       "restart": "重启 {{client}}，向它发送提示，然后寻找调用在",
       "usageLink": "使用",
       "cliReports": "从同一机器，CLI报告它发现的内容:"
+    },
+    "chatgptDesktop": {
+      "scope": "只有应用的 Codex 模式经过 Routerly。标准聊天不在范围内：其提示词不会到达 Routerly。",
+      "restart": "重启 {{client}}，在 Codex 模式（不是聊天）中开始会话，发送一条提示词，然后查找该调用："
     }
   },
   "connect": {

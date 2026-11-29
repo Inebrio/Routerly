@@ -3997,6 +3997,10 @@
       "restart": "{{client}}-i yenidən başladın, ona bir sorğu göndərin, sonra çağırışı burada axtarın",
       "usageLink": "İstifadə",
       "cliReports": "Eyni maşından CLI tapdıqlarını bildirir:"
+    },
+    "chatgptDesktop": {
+      "scope": "Yalnız tətbiqin Codex rejimi Routerly-dən keçir. Adi söhbət əhatə olunmur: onun sorğuları Routerly-yə çatmır.",
+      "restart": "{{client}} tətbiqini yenidən başladın, Codex rejimində (söhbətdə yox) sessiya açın, sorğu göndərin, sonra çağırışı burada axtarın:"
     }
   },
   "connect": {

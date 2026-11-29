@@ -3997,6 +3997,10 @@
       "restart": "Anzisha {{client}}, tumaombi, kisha tafuta simu katika",
       "usageLink": "Matumizi",
       "cliReports": "Kutoka kifo sawa, CLI inaripoti kile inakipata:"
+    },
+    "chatgptDesktop": {
+      "scope": "Ni hali ya Codex ya programu pekee inayopitia Routerly. Gumzo la kawaida halijumuishwi: maombi yake hayafiki Routerly.",
+      "restart": "Zima na uwashe tena {{client}}, anzisha kipindi katika hali ya Codex (si gumzo), tuma ombi, kisha tafuta mwito katika"
     }
   },
   "connect": {

@@ -3997,6 +3997,10 @@
       "restart": "Starta om {{client}}, skicka det en instruktion, titta sedan efter samtalet i",
       "usageLink": "Användning",
       "cliReports": "Från samma maskin rapporterar CLI vad den hittar:"
+    },
+    "chatgptDesktop": {
+      "scope": "Endast appens Codex-läge går via Routerly. Den vanliga chatten omfattas inte: dess prompter når aldrig Routerly.",
+      "restart": "Starta om {{client}}, starta en session i Codex-läge (inte chatten), skicka en prompt och leta sedan efter anropet i"
     }
   },
   "connect": {

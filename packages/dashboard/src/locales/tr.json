@@ -3997,6 +3997,10 @@
       "restart": "{{client}} yeniden başlatın, ona bir istem gönderin, sonra çağrıyı görüntüleyin",
       "usageLink": "Kullanım",
       "cliReports": "Aynı makineden CLI bulduğu şeyi bildir:"
+    },
+    "chatgptDesktop": {
+      "scope": "Yalnızca uygulamanın Codex modu Routerly üzerinden geçer. Standart sohbet kapsam dışıdır: oradaki istemler Routerly'ye ulaşmaz.",
+      "restart": "{{client}} uygulamasını yeniden başlatın, Codex modunda (sohbette değil) bir oturum açın, bir istem gönderin ve çağrıyı şurada arayın:"
     }
   },
   "connect": {

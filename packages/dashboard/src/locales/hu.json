@@ -3997,6 +3997,10 @@
       "restart": "Indítsa újra az {{client}}, küldjön neki egy kérést, majd keresse meg az hívást az",
       "usageLink": "Használat",
       "cliReports": "Az ugyanaz az gépen, az CLI jelenti az mit talál:"
+    },
+    "chatgptDesktop": {
+      "scope": "Csak az alkalmazás Codex módja halad át a Routerlyn. A hagyományos csevegés nincs lefedve: annak promptjai nem jutnak el a Routerlyhez.",
+      "restart": "Indítsa újra a(z) {{client}} alkalmazást, kezdjen munkamenetet Codex módban (ne a csevegésben), küldjön promptot, majd keresse meg a hívást itt:"
     }
   },
   "connect": {

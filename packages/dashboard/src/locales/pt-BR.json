@@ -3997,6 +3997,10 @@
       "restart": "Reinicie {{client}}, envie um prompt, depois procure a chamada em",
       "usageLink": "Uso",
       "cliReports": "Da mesma máquina, o CLI relata o que encontra:"
+    },
+    "chatgptDesktop": {
+      "scope": "Somente o modo Codex do app passa pelo Routerly. O chat padrão não é coberto: os prompts dele não chegam ao Routerly.",
+      "restart": "Reinicie o {{client}}, abra uma sessão no modo Codex (não o chat), envie um prompt e procure a chamada em"
     }
   },
   "connect": {

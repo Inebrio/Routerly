@@ -3997,6 +3997,10 @@
       "restart": "Mulai ulang {{client}}, kirimkan prompt, lalu cari panggilan di",
       "usageLink": "Penggunaan",
       "cliReports": "Dari mesin yang sama, CLI melaporkan apa yang ditemukannya:"
+    },
+    "chatgptDesktop": {
+      "scope": "Hanya mod Codex dalam aplikasi melalui Routerly. Sembang biasa tidak diliputi: prom daripadanya tidak sampai ke Routerly.",
+      "restart": "Mulakan semula {{client}}, buka sesi dalam mod Codex (bukan sembang), hantar prom, kemudian cari panggilan itu di"
     }
   },
   "connect": {

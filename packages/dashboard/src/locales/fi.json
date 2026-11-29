@@ -3997,6 +3997,10 @@
       "restart": "Käynnistä {{client}} uudelleen, lähetä sille kehote, ja katso sitten kutsua kohdasta",
       "usageLink": "Käyttö",
       "cliReports": "Samalta koneelta CLI ilmoittaa löytämänsä:"
+    },
+    "chatgptDesktop": {
+      "scope": "Vain sovelluksen Codex-tila kulkee Routerlyn kautta. Tavallista keskustelua ei kateta: sen kehotteet eivät päädy Routerlyyn.",
+      "restart": "Käynnistä {{client}} uudelleen, aloita istunto Codex-tilassa (ei keskustelussa), lähetä kehote ja etsi sitten kutsu kohdasta"
     }
   },
   "connect": {

@@ -3997,6 +3997,10 @@
       "restart": "I-restart ang {{client}}, magpadala ng prompt, pagkatapos hanapin ang tawag sa",
       "usageLink": "Paggamit",
       "cliReports": "Mula sa parehong makina, iniuulat ng CLI ang kanyang natagpuan:"
+    },
+    "chatgptDesktop": {
+      "scope": "Ang Codex mode lang ng app ang dumadaan sa Routerly. Hindi saklaw ang karaniwang chat: hindi umaabot sa Routerly ang mga prompt nito.",
+      "restart": "I-restart ang {{client}}, magsimula ng session sa Codex mode (hindi sa chat), magpadala ng prompt, saka hanapin ang tawag sa"
     }
   },
   "connect": {

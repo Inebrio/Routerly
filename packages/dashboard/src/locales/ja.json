@@ -3997,6 +3997,10 @@
       "restart": "{{client}}を再起動し、プロンプトを送信してから、",
       "usageLink": "使用状況",
       "cliReports": "同じマシンから、CLIは見つかったものを報告します:"
+    },
+    "chatgptDesktop": {
+      "scope": "Routerly を経由するのはアプリの Codex モードだけです。通常のチャットは対象外で、そのプロンプトは Routerly に届きません。",
+      "restart": "{{client}} を再起動し、チャットではなく Codex モードでセッションを開始してプロンプトを送信してから、次の画面で呼び出しを確認します:"
     }
   },
   "connect": {

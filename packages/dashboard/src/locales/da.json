@@ -3997,6 +3997,10 @@
       "restart": "Genstart {{client}}, send en prompt, og se derefter efter opkaldet i",
       "usageLink": "Forbrug",
       "cliReports": "Fra den samme maskine rapporterer CLI'en, hvad den finder:"
+    },
+    "chatgptDesktop": {
+      "scope": "Kun appens Codex-tilstand går gennem Routerly. Den almindelige chat er ikke dækket: dens prompts når aldrig Routerly.",
+      "restart": "Genstart {{client}}, start en session i Codex-tilstand (ikke chatten), send en prompt, og find derefter kaldet i"
     }
   },
   "connect": {
