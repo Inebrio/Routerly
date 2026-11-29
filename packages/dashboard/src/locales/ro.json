@@ -164,11 +164,11 @@
       "routed": "Rutat: {{value}}",
       "saved": "Salvat: {{value}}",
       "usdThisPeriod": "USD această perioadă",
-      "unpriced_one": "{{count}} call without a price not included",
-      "unpriced_other": "{{count}} calls without a price not included",
+      "unpriced_one": "{{count}} apel fără preț neinclus",
+      "unpriced_other": "{{count}} apeluri fără preț neincluse",
       "tokensUnknown_one": "{{count}} apel fără număr de tokeni exclus",
       "tokensUnknown_other": "{{count}} apeluri fără număr de tokeni excluse",
-      "unknownCost": "No price known for these calls",
+      "unknownCost": "Niciun preț cunoscut pentru aceste apeluri",
       "savedVsAlways": "{{value}} salvat ({{percent}}%) vs întotdeauna {{model}}",
       "tokens": "Jetoane",
       "in": "Intrare: {{value}}",
@@ -238,7 +238,7 @@
         "cheapest": "Politică cea mai ieftină",
         "model-preference": "Politică de preferință model",
         "quota-first": "Politica quota-first",
-        "decision": "Politică de decizie",
+        "decision": "Model de decizie",
         "quota-reserve": "Politică de rezervă a cotei"
       },
       "descriptions": {
@@ -255,7 +255,7 @@
         "semantic-intent": "Clasifică cererea după intenție semantică folosind înglobări, apoi restricționează grupul de candidați la modelele mapate la acea intenție. Potriviri sigure filtrează greu grupul; potriviri ambigui fuzionează grupurile top-2; cererile necunoscute trec prin toți candidații.",
         "model-preference": "Când clientul solicită un model specific (nu routerly/ada), acordă o scor de bonus configurabil acelui model. Când nicio preferință nu este exprimată, politica se abține. Poziția din listă controlează cât de mult preferința cântărește împotriva altor politici.",
         "quota-first": "Preferă modelele a căror conexiune mai are cotă gratuită. La epuizare, modelul primește scorul de bază sau este încercat doar ca ultimă soluție.",
-        "decision": "Un model de decizie evaluează fiecare candidat pentru cerere. Dacă nu este sigur sau nu răspunde, politica nu intervine.",
+        "decision": "Un model de decizie judecă cererea. În modul $t(common.routingPolicies.settings.modeModels) punctează fiecare candidat; în modul $t(common.routingPolicies.settings.modeIntents) recunoaște categoria și exclude candidații din afara ei. Dacă nu este sigur sau nu răspunde, politica nu acționează.",
         "quota-reserve": "Rezervă ultima parte a cotei furnizorului pentru routerele prioritare. Sub pragul rezervei, celelalte routere încearcă mai întâi modelele pay-per-use și abia apoi modelul bazat pe cotă; modelul nu este niciodată exclus și nicio cerere nu este blocată."
       },
       "selectModel": "Selectează model",
@@ -347,7 +347,26 @@
       "noExamples": "Încă nu există exemple. Adăugați fraze reprezentative mai jos.",
       "noPolicies": "Nicio politică de rutare configurată.",
       "nonePlaceholder": "niciuna",
-      "thinkingHint": "Dacă este activat și modelul de rutare îl suportă, se folosește o gândire extinsă pentru decizii de rutare mai precise. Crește semnificativ latența."
+      "thinkingHint": "Dacă este activat și modelul de rutare îl suportă, se folosește o gândire extinsă pentru decizii de rutare mai precise. Crește semnificativ latența.",
+      "decision": {
+        "addModel": "Adaugă un model de decizie",
+        "modePick": "Alege cum judecă modelul cererea.",
+        "modelsHint": "Punctează fiecare candidat al routerului. Scorurile sale se cântăresc împreună cu celelalte politici.",
+        "intentsModeHint": "Recunoaște categoria cererii și păstrează doar candidații din acea categorie.",
+        "intentsHint": "Fiecare intenție grupează exemple de fraze dintr-o categorie. Setează modelele candidate pentru fiecare intenție în fila $t(routers.layout.tabs.routing) a routerului.",
+        "guidanceHint": "Ghidajul per model ($t(routers.routing.targetModels.promptDefinition)) din modelele țintă de pe fila $t(routers.layout.tabs.routing) a routerului se aplică și acestei politici.",
+        "minConfidenceHint": "Sub această încredere, politica nu acționează.",
+        "intentsProfileHint": "Fiecare intenție grupează exemple de fraze dintr-o categorie. Alege modelele candidate pentru fiecare intenție în cardul acesteia.",
+        "intentModels": "Modele candidate",
+        "errors": {
+          "mode": "$t(common.routingPolicies.labels.decision): alege modul în care modelul judecă ($t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents)).",
+          "model": "$t(common.routingPolicies.labels.decision): alege un model de decizie.",
+          "intents": "$t(common.routingPolicies.labels.decision): adaugă cel puțin o intenție.",
+          "examples": "Intenția {{intent}}: adaugă cel puțin un exemplu.",
+          "models": "Intenția {{intent}}: alege cel puțin un model candidat.",
+          "other": "$t(common.routingPolicies.labels.decision): valoarea pentru {{field}} nu este validă."
+        }
+      }
     },
     "securityRules": {
       "applyTo": "Aplică la",
@@ -461,7 +480,6 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "Token OAuth abonament",
-        "tokenWhitespace": "Tokenul conține spații sau rânduri noi în interior. Lipiți din nou tokenul întreg, fără ele.",
         "authFilePathLabel": "Cale fișier autentificare",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (implicit)",
@@ -473,7 +491,8 @@
         "openaiLoginStep": "Conectează-te la aplicația desktop Codex cu contul ChatGPT Plus/Pro.",
         "openaiAutoRefreshStep": "Routerly citește tokenul tău de acces din <code>~/.codex/auth.json</code> și îl reîmprospătează automat. Nicio copiere/lipire manuală nu este necesară.",
         "openaiAuthFilePathStep": "Lăsați câmpul <em>cale fișier autentificare</em> gol pentru a utiliza valoarea implicită, sau introduceți o cale personalizată dacă aplicația Codex stochează autentificarea în alt loc.",
-        "openaiTermsNote": "Utilizarea abonamentului printr-o pasarelă poate fi împotriva termenilor de servicii ai furnizorului."
+        "openaiTermsNote": "Utilizarea abonamentului printr-o pasarelă poate fi împotriva termenilor de servicii ai furnizorului.",
+        "tokenWhitespace": "Tokenul conține spații sau rânduri noi în interior. Lipiți din nou tokenul întreg, fără ele."
       },
       "copyCode": {
         "copiedTooltip": "Copiat!",
@@ -498,12 +517,12 @@
         "claudeCode": "Rulează-o o dată, oriunde. Claude Code stochează serverul în <code>~/.claude.json</code>.",
         "claudeDesktop": "Pune-o în <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (pe Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), apoi repornește aplicația. Spawnează CLI-ul, deci <code>routerly</code> trebuie să fie pe PATH.",
         "codex": "Pune-o în <code>~/.codex/config.toml</code>. Codex citește tokenul din mediu, deci exportă-l în shell-ul din care pornești Codex.",
-        "chatgptDesktop": "Deschideți <code>~/.codex/config.toml</code> (sau <code>$CODEX_HOME/config.toml</code>, dacă variabila este setată), lipiți acest bloc la sfârșitul fișierului și reporniți ChatGPT Desktop. Aplicația citește fișierul în modul Codex; modul chat nu este acoperit.",
         "opencode": "Pune-o în <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Rulează-o o dată. OpenClaw implicite la transport sse, pe care Routerly nu-l servește, deci transportul este setat în mod explicit.",
         "cursor": "Pune-o în <code>~/.cursor/mcp.json</code>, sau în <code>.cursor/mcp.json</code> pentru a-l rescopi la un singur proiect.",
         "cline": "Pune-o în <code>~/.cline/mcp.json</code>, sau lipește-o în Configure MCP Servers din panoul Cline.",
-        "zed": "Pune-o în <code>settings.json</code> din Zed, alături de orice alt server de context."
+        "zed": "Pune-o în <code>settings.json</code> din Zed, alături de orice alt server de context.",
+        "chatgptDesktop": "Deschideți <code>~/.codex/config.toml</code> (sau <code>$CODEX_HOME/config.toml</code>, dacă variabila este setată), lipiți acest bloc la sfârșitul fișierului și reporniți ChatGPT Desktop. Aplicația citește fișierul în modul Codex; modul chat nu este acoperit."
       }
     },
     "unsavedChanges": {
@@ -543,7 +562,7 @@
       "weight": "greutate {{value}}",
       "allScores": "toate scorurile",
       "noPolicyData": "Niciun date de politică (înregistrarea poate fi coruptă sau dintr-o versiune mai veche)",
-      "noPolicyScores": "No policy produced scores",
+      "noPolicyScores": "Nicio politică nu a produs scoruri",
       "requestGuardrailBlocked": "PROTECȚIE LA CERERE BLOCATĂ",
       "requestGuardrailTriggered": "PROTECȚIE LA CERERE DECLANȘATĂ",
       "responseGuardrailBlocked": "PROTECȚIE LA RĂSPUNS BLOCATĂ",
@@ -598,14 +617,14 @@
         "summaryCost": "cost de rezumat",
         "cached": "cached"
       },
-      "piiMasked": "PII MASKED (reversible)",
+      "piiMasked": "PII MASCAT (reversibil)",
       "rewrite": {
         "title": "Rewrite",
-        "model": "Rewrite model",
-        "version": "Transformation version",
-        "cost": "Extra cost",
-        "verification": "Watermark verification",
-        "unavailable": "unavailable (no official detector)"
+        "model": "Model de rescriere",
+        "version": "Versiune de transformare",
+        "cost": "Cost suplimentar",
+        "verification": "Verificare watermark",
+        "unavailable": "indisponibil (fără detector oficial)"
       },
       "fact": {
         "stream": "Streaming",
@@ -640,7 +659,9 @@
           "no_data": "fără date despre cotă",
           "read_error": "cota nu a putut fi citită",
           "no_usable_window": "nicio fereastră pentru comparare"
-        }
+        },
+        "score": "Scor",
+        "confidence": "Încredere"
       },
       "decisionCode": {
         "no_model": "niciun model de decizie configurat",
@@ -673,6 +694,19 @@
         "demoted": "mutat pe ultimul loc",
         "priority": "Router cu prioritate",
         "sourceHeader": "Antet furnizorului"
+      },
+      "decisionPolicy": {
+        "abstained": "Nu a acționat",
+        "confidence": "Încredere / prag",
+        "intent": "Intenție recunoscută",
+        "kept": "Modele rămase",
+        "reason": {
+          "uncertain": "Prea nesigur: politica nu a acționat.",
+          "unavailable": "Modelul de decizie nu este accesibil sau nu a răspuns la timp.",
+          "skipped": "Politica nu se aplică acestei cereri.",
+          "no_intent": "Cererea nu se potrivește cu nicio intenție.",
+          "no_candidate": "Niciun model al intenției recunoscute nu este activ pe acest router."
+        }
       },
       "panel": {
         "routerRequest": "Cerere către router",
@@ -831,7 +865,7 @@
         "previous": "← Anterior",
         "next": "Următor →",
         "page": "Pagina {{page}} din {{totalPages}}",
-        "total": "({{count}} total)"
+        "total": "({{count}} în total)"
       },
       "detail": {
         "ariaLabel": "Detaliu notificare",
@@ -1700,7 +1734,7 @@
       "tokenCount": "1 token",
       "tokenCount_other": "{{count}} tokenuri",
       "editRouter": "Editează router",
-      "connectRouter": "How to connect",
+      "connectRouter": "Cum se conectează",
       "deleteRouter": "Șterge router",
       "deleteConfirm": "Ștergi acest router?",
       "errors": {
@@ -1967,12 +2001,12 @@
         "readOnly": "Poți vizualiza aceste reguli, dar nu le poți modifica: este necesară permisiunea router:write."
       },
       "embeddingModels": {
-        "heading": "Embedding models for clients",
-        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "heading": "Modele de embedding pentru clienți",
+        "hint": "Modelele de embedding pe care clienții tăi le apelează prin acest router la /v1/embeddings (de exemplu, pentru a construi o bază de date vectorială). Ele nu sunt niciodată folosite pentru a răspunde cererilor de chat. Politicile interne își aleg propriul model de embedding în setările politicii.",
         "badge": "Embedding",
-        "empty": "No embedding models for clients.",
-        "add": "Add embedding model",
-        "remove": "Remove embedding model"
+        "empty": "Niciun model de embedding pentru clienți.",
+        "add": "Adaugă model de embedding",
+        "remove": "Elimină modelul de embedding"
       }
     },
     "optimizer": {
@@ -2178,8 +2212,8 @@
         "removeFailed": "Eroare la eliminarea membru"
       },
       "access": {
-        "creator": "Creator (does not restrict)",
-        "assigned": "Assigned (limits to its routers)"
+        "creator": "Creator (nu restricționează)",
+        "assigned": "Atribuit (limitat la routerele sale)"
       }
     },
     "security": {
@@ -2200,10 +2234,10 @@
         "noneHint": "Niciun gardă și nicio politică PII nu se aplică pe acest router. Regulile salvate sub personalizat sunt păstrate, dar nu utilizate."
       },
       "effective": {
-        "title": "Applies on this router",
-        "empty": "Nothing: no guardrail and no PII redaction.",
-        "loading": "Loading what applies",
-        "failed": "Could not load what applies on this router"
+        "title": "Se aplică pe acest router",
+        "empty": "Nimic: niciun guardrail și nicio redactare PII.",
+        "loading": "Se încarcă ce se aplică",
+        "failed": "Nu s-a putut încărca ce se aplică pe acest router"
       },
       "saveButton": "Salvează setări securitate",
       "saved": "Salvat!",
@@ -2311,13 +2345,13 @@
       "noPolicies": "Nicio politică"
     },
     "rewrite": {
-      "title": "Response rewrite",
+      "title": "Rescrierea răspunsului",
       "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
-      "noPermission": "You don't have permission to view the response rewrite.",
-      "model": "Rewrite model",
-      "noModel": "Choose a model",
+      "noPermission": "Nu ai permisiunea de a vedea rescrierea răspunsului.",
+      "model": "Model de rescriere",
+      "noModel": "Alege un model",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
+      "privacy": "Confidențialitate: textul răspunsului (deja curățat de regulile PII) este trimis modelului de rescriere. Cu un model la distanță, acesta părăsește infrastructura ta. Verifică termenii de utilizare ai furnizorului și obligațiile tale de transparență (EU AI Act) înainte de a publica text rescris.",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",
@@ -2325,34 +2359,34 @@
         "strong": "Strong"
       },
       "timeout": "Timeout (ms)",
-      "maxInput": "Longest answer to rewrite (characters)",
-      "maxOutput": "Longest rewrite accepted (characters)",
-      "maxCost": "Extra cost cap per rewrite (USD)",
-      "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
-      "streamMaxChars": "Streaming: characters held before the rewrite",
-      "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
+      "maxInput": "Cel mai lung răspuns de rescris (caractere)",
+      "maxOutput": "Cea mai lungă rescriere acceptată (caractere)",
+      "maxCost": "Plafon de cost suplimentar per rescriere (USD)",
+      "maxCostHint": "Gol: fără plafon. O rescriere care ar putea costa mai mult este omisă.",
+      "streamMaxChars": "Streaming: caractere reținute înainte de rescriere",
+      "streamTimeout": "Streaming: timpul permis pentru colectarea răspunsului (ms)",
       "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
       "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
       "errors": {
-        "loadFailed": "Failed to load models",
-        "saveFailed": "Error saving rewrite",
-        "modelRequired": "Pick a rewrite model.",
-        "invalidNumber": "Enter a positive number."
+        "loadFailed": "Încărcarea modelelor a eșuat",
+        "saveFailed": "Eroare la salvarea rescrierii",
+        "modelRequired": "Alege un model de rescriere.",
+        "invalidNumber": "Introdu un număr pozitiv."
       },
-      "defaultValue": "Default: {{value}}.",
-      "intensityHint": "How much the wording changes.",
-      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
-      "maxInputHint": "Longer answers are delivered as they are.",
-      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
-      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
-      "streamTimeoutHint": "Over it, the original is delivered.",
+      "defaultValue": "Implicit: {{value}}.",
+      "intensityHint": "Cât de mult se schimbă formularea.",
+      "timeoutHint": "Timpul permis pentru o rescriere; peste acesta, este livrat originalul.",
+      "maxInputHint": "Răspunsurile mai lungi sunt livrate ca atare.",
+      "maxOutputHint": "O rescriere mai lungă este eliminată și se livrează originalul.",
+      "streamMaxCharsHint": "Textul răspunsului reținut înainte de începerea rescrierii.",
+      "streamTimeoutHint": "Dacă este depășit, se livrează originalul.",
       "policies": {
         "answer": {
-          "title": "Rewrite the answer",
-          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+          "title": "Rescrie răspunsul",
+          "description": "Rescrie răspunsul final ca text cu modelul de mai jos. Dezactivat: răspunsurile sunt livrate așa cum sunt, fără apel suplimentar și fără cost suplimentar."
         }
       },
       "groups": {
@@ -2539,14 +2573,14 @@
       "addModel": "Adaugă model",
       "discover": "Descoperă modele",
       "orphans": "Modele fără conexiune ({{count}})",
-      "search": "Filter connections and models…",
-      "searchClear": "Clear filter",
-      "noMatch": "No connection or model matches the filter.",
-      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog"
+      "search": "Filtrează conexiunile și modelele…",
+      "searchClear": "Șterge filtrul",
+      "noMatch": "Nicio conexiune sau model nu corespunde filtrului.",
+      "loadFailed": "Modelele sau starea nu au putut fi încărcate; arborele poate fi incomplet.",
+      "importFromCatalog": "Importă din catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Conexiunea nu a fost găsită."
     }
   },
   "models": {
@@ -2611,29 +2645,29 @@
         "range": "{{start}}–{{end}} din {{count}}"
       },
       "import": {
-        "importTitle": "Import into {{label}}",
-        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to Connections",
+        "importTitle": "Importă în {{label}}",
+        "importSubtitle": "Alege modelele {{provider}} de adăugat la această conexiune. Rămâi aici după import.",
+        "backToConnections": "Înapoi la conexiuni",
         "selected": "{{count}} selected",
-        "importSelected": "Import selected",
+        "importSelected": "Importă selecția",
         "clearSelection": "Clear",
-        "selectPage": "Select the models of this page",
+        "selectPage": "Selectează modelele acestei pagini",
         "selectRow": "Select {{id}}",
         "importing": "Importing…",
-        "imported": "{{count}} models imported into {{label}}.",
-        "importedNone": "No model imported.",
+        "imported": "{{count}} modele importate în {{label}}.",
+        "importedNone": "Niciun model importat.",
         "skipped": "Skipped: {{list}}",
-        "importFailed": "Import failed: {{error}}",
+        "importFailed": "Importul a eșuat: {{error}}",
         "skipReason": {
-          "not_in_catalog": "not in the catalog",
-          "id_taken": "id already used",
-          "already_present": "already on this connection"
+          "not_in_catalog": "nu este în catalog",
+          "id_taken": "id deja utilizat",
+          "already_present": "deja pe această conexiune"
         },
-        "connectionNotFound": "Connection not found.",
-        "present": "Already imported",
-        "enableNow": "Enable right away",
-        "goToModels": "Go to the models of this connection",
-        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
+        "connectionNotFound": "Conexiunea nu a fost găsită.",
+        "present": "Deja importat",
+        "enableNow": "Activează imediat",
+        "goToModels": "Mergi la modelele acestei conexiuni",
+        "readOnly": "Doar citire: importul necesită permisiunea de a gestiona conexiunile și de a scrie modele."
       }
     },
     "form": {
@@ -2709,7 +2743,7 @@
         "decisionModelHint": "Acest model răspunde la întrebări cu opțiuni predefinite (nu generează text). Nu poate servi cereri de chat și este exclus din listele de modele de chat.",
         "notDeclared": "Nedeclarată",
         "source": "Source",
-        "sourceUndeclared": "Source not declared",
+        "sourceUndeclared": "Sursă nedeclarată",
         "yes": "Da",
         "no": "Nu",
         "catalog": "Catalog",
@@ -2789,25 +2823,25 @@
         "metric": "Metrică",
         "type": "Tip",
         "addLimit": "Adaugă limită",
-        "windowSession": "Session (hours from first use)",
-        "windowDays": "N days from a start date",
-        "sessionHours": "Session length (hours)",
-        "periodDays": "Days / start date",
-        "anchorDate": "First period starts",
+        "windowSession": "Sesiune (ore de la prima utilizare)",
+        "windowDays": "N zile de la o dată de început",
+        "sessionHours": "Durata sesiunii (ore)",
+        "periodDays": "Zile / dată de început",
+        "anchorDate": "Prima perioadă începe",
         "status": {
           "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
-          "resetsAt": "Resets at",
+          "resetsAt": "Se resetează la",
           "source": "Source",
-          "source_estimated": "Estimated by Routerly",
-          "source_provider": "Read from provider"
+          "source_estimated": "Estimat de Routerly",
+          "source_provider": "Citit de la furnizor"
         },
-        "providerUnits": "Provider units",
-        "unitsPerCall": "Units per call",
-        "globalScope": "Shared by all routers (provider quota)",
-        "global": "all routers",
-        "providerWindow": "Provider window (real data)",
+        "providerUnits": "Unități ale furnizorului",
+        "unitsPerCall": "Unități per apel",
+        "globalScope": "Partajat de toate routerele (cotă furnizor)",
+        "global": "toate routerele",
+        "providerWindow": "Fereastra furnizorului (date reale)",
         "reference": "Source"
       },
       "providerLabels": {
@@ -2821,7 +2855,7 @@
     },
     "page": {
       "title": "Modele",
-      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
+      "subtitle": "Selectați modele de la orice furnizor și modificați-le împreună. Adăugați, editați, clonați și ștergeți un singur model din pagina furnizorului său.",
       "noPermission": "Nu aveți permisiunea de a vizualiza modelele.",
       "tabs": {
         "models": "Modele",
@@ -2991,7 +3025,6 @@
       },
       "test": {
         "ok": "Funcționează ({{ms}} ms)",
-        "oauthRejected": "Tokenul OAuth al conexiunii {{connection}} este invalid sau a expirat",
         "code": {
           "model_not_offered": "Nu este oferit de furnizor",
           "not_chat_model": "Nu este un model chat: funcționează doar printr-o altă API",
@@ -3002,7 +3035,8 @@
           "unreachable": "Furnizorul nu este accesibil",
           "not_testable": "Nu poate fi testat ({{kind}})",
           "upstream_error": "Furnizorul a returnat o eroare"
-        }
+        },
+        "oauthRejected": "Tokenul OAuth al conexiunii {{connection}} este invalid sau a expirat"
       },
       "bulk": {
         "test": "Testează",
@@ -3339,7 +3373,7 @@
       "previous": "Anterior",
       "next": "Următor",
       "page": "Pagina {{page}} din {{totalPages}}",
-      "total": "({{count}} total)"
+      "total": "({{count}} în total)"
     },
     "noPermission": "Nu aveți permisiunea de a vizualiza jurnalul de audit."
   },
@@ -3437,8 +3471,8 @@
       "recentCalls": {
         "title": "Apeluri recente",
         "pendingFallbacks": "Then: {{models}}",
-        "pendingSummaryCached": "Compactor summary from cache",
-        "pendingSummaryComputed": "Compactor summary computed"
+        "pendingSummaryCached": "Rezumat compactor din cache",
+        "pendingSummaryComputed": "Rezumat compactor calculat"
       },
       "pagination": {
         "previous": "Anterior",
@@ -3538,8 +3572,8 @@
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "clientAborted": "Client disconnected",
-      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
+      "clientAborted": "Clientul s-a deconectat",
+      "clientAbortedHint": "Clientul a închis conexiunea înainte de sfârșitul fluxului. Apelul către furnizor s-a finalizat și este facturat.",
       "uncorrelated": "Necorelat",
       "uncorrelatedHint": "Acest eveniment nu are ID de trace, așadar este afișat singur și nu este combinat cu altă cerere.",
       "unknownCost": "Cost necunoscut",
@@ -3562,17 +3596,17 @@
     "live": {
       "live": "Live",
       "paused": "Paused",
-      "hint": "Requests still being served appear first and update as each step happens.",
-      "inProgress": "In progress",
+      "hint": "Cererile încă în curs de procesare apar primele și se actualizează pe măsură ce se întâmplă fiecare pas.",
+      "inProgress": "În curs",
       "detail": "Details",
-      "noSteps": "No steps recorded yet.",
+      "noSteps": "Niciun pas înregistrat încă.",
       "stage": {
         "routing": "Routing",
-        "attempt": "Attempt {{n}} sent",
-        "streaming": "Attempt {{n}} answering",
-        "retrying": "Trying the next model",
+        "attempt": "Încercarea {{n}} trimisă",
+        "streaming": "Încercarea {{n}} răspunde",
+        "retrying": "Se încearcă următorul model",
         "completing": "Completing",
-        "guardrail": "Checking guardrails",
+        "guardrail": "Se verifică guardrail-urile",
         "working": "Working"
       }
     }
@@ -3759,13 +3793,13 @@
     "ssoBadgeHint": "Creat prin autentificare unică: nu se poate conecta cu parolă.",
     "suspendedBadge": "Suspendat",
     "suspendedHint": "Grupurile sale din furnizorul de identitate nu se mai potrivesc cu niciun rol. Nu poate folosi Routerly până când se conectează din nou cu un grup mapat.",
-    "ssoProviderDeleted": "Sistemul de autentificare a fost șters",
-    "ssoProviderOff": "(dezactivat)",
-    "noEmail": "fără email de la sistemul de autentificare",
     "actions": {
       "edit": "Editează",
       "delete": "Elimină"
-    }
+    },
+    "ssoProviderDeleted": "Sistemul de autentificare a fost șters",
+    "ssoProviderOff": "(dezactivat)",
+    "noEmail": "fără email de la sistemul de autentificare"
   },
   "userEdit": {
     "title": "Editează utilizator",
@@ -4005,9 +4039,9 @@
     "checkItWorked": {
       "title": "Verifică că a funcționat",
       "restart": "Repornește {{client}}, trimite-i o instrucțiune, apoi caută apelul în",
-      "restartAgent": "Repornește agentul, trimite-i un mesaj din Microsoft 365 Copilot, apoi caută apelul în",
       "usageLink": "Utilizare",
-      "cliReports": "Din aceeași mașină, CLI raportează ce găsește:"
+      "cliReports": "Din aceeași mașină, CLI raportează ce găsește:",
+      "restartAgent": "Repornește agentul, trimite-i un mesaj din Microsoft 365 Copilot, apoi caută apelul în"
     },
     "chatgptDesktop": {
       "scope": "Doar modul Codex al aplicației trece prin Routerly. Chatul standard nu este acoperit: prompturile lui nu ajung la Routerly.",
@@ -4219,8 +4253,7 @@
       "thresholds": "Praguri de tokeni",
       "output": "Limită de tokeni de ieșire",
       "client": "Valori deja trimise de client"
-    },
-    "hint": "Permite routerului să seteze efortul, numărul maxim de tokeni de ieșire și nivelul de detaliu pentru fiecare cerere, bazat pe complexitatea estimată. Implicit oprit: când este oprit, apelul upstream nu este modificat."
+    }
   },
   "privacy": {
     "title": "Confidențialitate",
@@ -4254,19 +4287,19 @@
       "regionPlaceholder": "ex. eu, us, eu-west-1",
       "referencePlaceholder": "URL sau notă (niciodată un secret)",
       "expiresPlaceholder": "implicit: 365 zile după verificare",
-      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
-      "verifiedAtHint": "The day you checked this claim.",
-      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
-      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
-      "expiresDefault": "Default: 365 days after verification."
+      "sourceHint": "Verificat: l-ați verificat față de termenii furnizorului sau contractul dvs. Operator: setarea sau afirmația dvs. proprie.",
+      "verifiedAtHint": "Ziua în care ați verificat această afirmație.",
+      "expiresHint": "Lăsați gol pentru valoarea implicită: valabil 365 de zile de la data verificării. După aceea, afirmația este considerată necunoscută.",
+      "referenceHint": "De unde provine afirmația: un URL sau o notă scurtă. Niciodată un secret.",
+      "expiresDefault": "Implicit: 365 de zile după verificare."
     },
     "metadata": {
       "hint": "Ce se angajează furnizorul pentru această conexiune. O proprietate nedeclarată este necunoscută și niciodată nu satisface o cerință.",
       "inherited": "Moștenit de la conexiune: {{value}}",
       "inheritedNone": "Nedeclarat pe conexiune (necunoscut)",
       "ownHint": "Declararea unei valori aici suprascrie conexiunea pentru acest model.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
-      "inheritedOverride": "Overrides the connection ({{value}})"
+      "usedBy": "Aceste afirmații sunt verificate față de cerințele de confidențialitate ale fiecărui router care folosește acest model (router, fila routing). Fără o afirmație declarată, modelul este exclus ori de câte ori un router o cere.",
+      "inheritedOverride": "Suprascrie conexiunea ({{value}})"
     },
     "errors": {
       "invalid": "Remediați erorile de metadate de confidențialitate înainte de salvare.",
@@ -4316,7 +4349,7 @@
       "loading": "Se încarcă eligibilitatea...",
       "role": {
         "candidate": "Candidat",
-        "routing-llm": "Routing LLM",
+        "routing-llm": "LLM de rutare",
         "guardrail": "Barieră de protecție",
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Configurare apel",
@@ -4358,14 +4391,14 @@
       "call": "Apel"
     },
     "effects": {
-      "title": "Effect on routers",
-      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
-      "notUsed": "Not used by any router with requirements.",
-      "eligible": "satisfies the requirements",
-      "excluded": "is excluded",
+      "title": "Efect asupra routerelor",
+      "hint": "Routerele cu cerințe de confidențialitate și modul în care evaluează această declarație (versiunea salvată).",
+      "none": "Niciun router nu are încă cerințe de confidențialitate. Setați-le în fila routing a routerului.",
+      "notUsed": "Nu este folosit de niciun router cu cerințe.",
+      "eligible": "îndeplinește cerințele",
+      "excluded": "este exclus",
       "open": "Open routing tab",
-      "loadFailed": "Could not load the effect on routers."
+      "loadFailed": "Nu s-a putut încărca efectul asupra rutelor."
     }
   },
   "permissionPicker": {
@@ -4693,6 +4726,12 @@
       "deleteFailed": "Nu s-a putut șterge grupul de cheltuieli"
     }
   },
+  "apiErrors": {
+    "model_not_selectable": "Aceste modele nu pot primi trafic: {{models}}. Activați-le în Modele sau alegeți altele.",
+    "api_key_required": "Ollama Cloud necesită o cheie API. Creați una la ollama.com/settings/keys",
+    "authorization_expired": "Autorizarea GitHub a expirat sau a fost revocată. Autorizați din nou.",
+    "github_unreachable": "GitHub nu poate fi contactat. Încercați din nou."
+  },
   "access": {
     "title": "Acces",
     "intro": "Sistemele de autentificare (SSO) permit utilizatorilor să se conecteze cu furnizorul dumneavoastră de identitate. Conturile sunt create la prima autentificare; rolul și routerele sunt determinate de grupurile trimise de furnizor. Puteți avea mai multe sisteme active în același timp.",
@@ -4906,11 +4945,5 @@
       "groupsAttribute": "Atribut pentru grupuri",
       "groupsAttributeHint": "Atributul utilizatorului care listează grupurile. Lăsați gol pentru memberOf. Ignorat când este setat un DN de bază pentru grupuri."
     }
-  },
-  "apiErrors": {
-    "model_not_selectable": "Aceste modele nu pot primi trafic: {{models}}. Activați-le în Modele sau alegeți altele.",
-    "api_key_required": "Ollama Cloud necesită o cheie API. Creați una la ollama.com/settings/keys",
-    "authorization_expired": "Autorizarea GitHub a expirat sau a fost revocată. Autorizați din nou.",
-    "github_unreachable": "GitHub nu poate fi contactat. Încercați din nou."
   }
 }

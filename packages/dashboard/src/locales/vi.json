@@ -164,11 +164,11 @@
       "routed": "Định tuyến: {{value}}",
       "saved": "Đã tiết kiệm: {{value}}",
       "usdThisPeriod": "USD khoảng thời gian này",
-      "unpriced_one": "{{count}} call without a price not included",
-      "unpriced_other": "{{count}} calls without a price not included",
+      "unpriced_one": "{{count}} lần gọi không có giá, không được tính",
+      "unpriced_other": "{{count}} lần gọi không có giá, không được tính",
       "tokensUnknown_one": "{{count}} lệnh gọi không có số token không được tính",
       "tokensUnknown_other": "{{count}} lệnh gọi không có số token không được tính",
-      "unknownCost": "No price known for these calls",
+      "unknownCost": "Không biết giá cho các lần gọi này",
       "savedVsAlways": "{{value}} tiết kiệm ({{percent}}%) so với luôn {{model}}",
       "tokens": "Token",
       "in": "Vào: {{value}}",
@@ -238,7 +238,7 @@
         "cheapest": "Chính sách rẻ nhất",
         "model-preference": "Chính sách ưa thích mô hình",
         "quota-first": "Chính sách quota-first",
-        "decision": "Chính sách quyết định",
+        "decision": "Mô hình quyết định",
         "quota-reserve": "Chính sách dự trữ hạn ngạch"
       },
       "descriptions": {
@@ -255,7 +255,7 @@
         "semantic-intent": "Phân loại yêu cầu theo ý định ngữ nghĩa bằng cách sử dụng nhúng, sau đó giới hạn nhóm ứng cử viên cho các mô hình được ánh xạ tới ý định đó. Các trận đấu tự tin lọc cứng nhóm; các trận đấu không rõ ràng hợp nhất nhóm top-2; yêu cầu chưa biết vượt qua tất cả các ứng cử viên.",
         "model-preference": "Khi khách hàng yêu cầu một mô hình cụ thể (không routerly/ada), trao một điểm bonus có thể cấu hình cho mô hình đó. Khi không có sở thích nào được bày tỏ, chính sách sẽ tình nguyện. Vị trí trong danh sách kiểm soát bao nhiêu sở thích có trọng lượng so với các chính sách khác.",
         "quota-first": "Ưu tiên các mô hình mà kết nối còn hạn mức miễn phí. Khi hết, mô hình nhận điểm cơ sở hoặc chỉ được thử như lựa chọn cuối cùng.",
-        "decision": "Mô hình quyết định chấm điểm từng ứng viên theo yêu cầu. Nếu không chắc chắn hoặc không phản hồi, chính sách không can thiệp.",
+        "decision": "Mô hình quyết định đánh giá yêu cầu. Ở chế độ $t(common.routingPolicies.settings.modeModels), nó cho điểm từng ứng viên; ở chế độ $t(common.routingPolicies.settings.modeIntents), nó nhận diện danh mục và loại bỏ các ứng viên nằm ngoài danh mục đó. Nếu nó không chắc chắn hoặc không trả lời, chính sách sẽ không hành động.",
         "quota-reserve": "Dành riêng phần cuối của hạn ngạch nhà cung cấp cho các router ưu tiên. Dưới mức dự trữ, các router khác thử các mô hình pay-per-use trước và chỉ sau đó mới dùng mô hình theo hạn ngạch; mô hình không bao giờ bị loại và không yêu cầu nào bị chặn."
       },
       "selectModel": "Chọn mô hình",
@@ -347,7 +347,26 @@
       "noExamples": "Chưa có ví dụ nào. Thêm các cụm từ đại diện bên dưới.",
       "noPolicies": "Chưa cấu hình chính sách định tuyến nào.",
       "nonePlaceholder": "không có",
-      "thinkingHint": "Nếu bật và mô hình định tuyến hỗ trợ, quá trình suy nghĩ mở rộng được sử dụng để quyết định định tuyến chính xác hơn. Điều này làm tăng độ trễ đáng kể."
+      "thinkingHint": "Nếu bật và mô hình định tuyến hỗ trợ, quá trình suy nghĩ mở rộng được sử dụng để quyết định định tuyến chính xác hơn. Điều này làm tăng độ trễ đáng kể.",
+      "decision": {
+        "addModel": "Thêm mô hình quyết định",
+        "modePick": "Chọn cách mô hình đánh giá yêu cầu.",
+        "modelsHint": "Nó cho điểm từng ứng viên của router. Điểm số của nó được tính cùng với các chính sách khác.",
+        "intentsModeHint": "Nó nhận diện danh mục của yêu cầu và chỉ giữ lại các ứng viên thuộc danh mục đó.",
+        "intentsHint": "Mỗi intent nhóm các cụm từ ví dụ của một danh mục. Đặt các mô hình ứng viên cho mỗi intent trong tab $t(routers.layout.tabs.routing) của router.",
+        "guidanceHint": "Hướng dẫn theo từng model ($t(routers.routing.targetModels.promptDefinition)) dưới các model đích trên tab $t(routers.layout.tabs.routing) của router cũng áp dụng cho chính sách này.",
+        "minConfidenceHint": "Dưới mức độ tin cậy này, chính sách sẽ không hành động.",
+        "intentsProfileHint": "Mỗi intent nhóm các cụm từ ví dụ của một danh mục. Chọn các model ứng viên của từng intent trong thẻ của nó.",
+        "intentModels": "Model ứng viên",
+        "errors": {
+          "mode": "$t(common.routingPolicies.labels.decision): chọn cách model đánh giá ($t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents)).",
+          "model": "$t(common.routingPolicies.labels.decision): chọn một model quyết định.",
+          "intents": "$t(common.routingPolicies.labels.decision): thêm ít nhất một intent.",
+          "examples": "Intent {{intent}}: thêm ít nhất một ví dụ.",
+          "models": "Intent {{intent}}: chọn ít nhất một model ứng viên.",
+          "other": "$t(common.routingPolicies.labels.decision): giá trị của {{field}} không hợp lệ."
+        }
+      }
     },
     "securityRules": {
       "applyTo": "Áp dụng cho",
@@ -461,7 +480,6 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "Token OAuth đăng ký",
-        "tokenWhitespace": "Token có khoảng trắng hoặc xuống dòng bên trong. Dán lại toàn bộ token, không có chúng.",
         "authFilePathLabel": "Đường dẫn tệp xác thực",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (mặc định)",
@@ -473,7 +491,8 @@
         "openaiLoginStep": "Đăng nhập vào ứng dụng máy tính để bàn Codex bằng tài khoản ChatGPT Plus/Pro của bạn.",
         "openaiAutoRefreshStep": "Routerly đọc token truy cập của bạn từ <code>~/.codex/auth.json</code> và làm mới nó tự động. Không cần sao chép/dán thủ công.",
         "openaiAuthFilePathStep": "Để lại trường <em>đường dẫn tệp xác thực</em> trống để sử dụng mặc định, hoặc nhập đường dẫn tùy chỉnh nếu ứng dụng Codex của bạn lưu trữ xác thực ở nơi khác.",
-        "openaiTermsNote": "Sử dụng đăng ký thông qua cổng có thể vi phạm điều khoản dịch vụ của nhà cung cấp."
+        "openaiTermsNote": "Sử dụng đăng ký thông qua cổng có thể vi phạm điều khoản dịch vụ của nhà cung cấp.",
+        "tokenWhitespace": "Token có khoảng trắng hoặc xuống dòng bên trong. Dán lại toàn bộ token, không có chúng."
       },
       "copyCode": {
         "copiedTooltip": "Đã sao chép!",
@@ -498,12 +517,12 @@
         "claudeCode": "Chạy cái này một lần, ở bất kỳ đâu. Claude Code lưu trữ máy chủ trong <code>~/.claude.json</code>.",
         "claudeDesktop": "Đặt điều này trong <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (trên Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), sau đó khởi động lại ứng dụng. Nó sinh ra CLI, vì vậy <code>routerly</code> phải nằm trên PATH của bạn.",
         "codex": "Đặt điều này trong <code>~/.codex/config.toml</code>. Codex đọc token từ môi trường, vì vậy xuất nó trong shell bạn bắt đầu Codex.",
-        "chatgptDesktop": "Mở <code>~/.codex/config.toml</code> (hoặc <code>$CODEX_HOME/config.toml</code> nếu biến này được đặt), dán khối này vào cuối tệp, rồi khởi động lại ChatGPT Desktop. Ứng dụng đọc tệp này ở chế độ Codex; chế độ trò chuyện không được bao phủ.",
         "opencode": "Đặt điều này trong <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Chạy cái này một lần. OpenClaw mặc định là giao vận sse, mà Routerly không phục vụ, vì vậy giao vận được đặt rõ ràng.",
         "cursor": "Đặt điều này trong <code>~/.cursor/mcp.json</code>, hoặc trong <code>.cursor/mcp.json</code> để giới hạn nó cho một dự án.",
         "cline": "Đặt điều này trong <code>~/.cline/mcp.json</code>, hoặc dán nó vào Cấu hình máy chủ MCP trong bảng điều khiển Cline.",
-        "zed": "Đặt điều này trong <code>settings.json</code> của Zed của bạn, cùng với bất kỳ máy chủ ngữ cảnh nào khác."
+        "zed": "Đặt điều này trong <code>settings.json</code> của Zed của bạn, cùng với bất kỳ máy chủ ngữ cảnh nào khác.",
+        "chatgptDesktop": "Mở <code>~/.codex/config.toml</code> (hoặc <code>$CODEX_HOME/config.toml</code> nếu biến này được đặt), dán khối này vào cuối tệp, rồi khởi động lại ChatGPT Desktop. Ứng dụng đọc tệp này ở chế độ Codex; chế độ trò chuyện không được bao phủ."
       }
     },
     "unsavedChanges": {
@@ -543,7 +562,7 @@
       "weight": "trọng lượng {{value}}",
       "allScores": "tất cả các điểm",
       "noPolicyData": "Không có dữ liệu chính sách (bản ghi có thể bị hỏng hoặc từ phiên bản cũ hơn)",
-      "noPolicyScores": "No policy produced scores",
+      "noPolicyScores": "Không có chính sách nào tạo điểm số",
       "requestGuardrailBlocked": "TƯỜNG LỬA YÊU CẦU ĐƯỢC CHẶN",
       "requestGuardrailTriggered": "TƯỜNG LỬA YÊU CẦU ĐƯỢC KÍCH HOẠT",
       "responseGuardrailBlocked": "TƯỜNG LỬA PHẢN HỒI ĐƯỢC CHẶN",
@@ -598,14 +617,14 @@
         "summaryCost": "chi phí tóm tắt",
         "cached": "cached"
       },
-      "piiMasked": "PII MASKED (reversible)",
+      "piiMasked": "PII ĐÃ ĐƯỢC CHE (có thể đảo ngược)",
       "rewrite": {
         "title": "Rewrite",
-        "model": "Rewrite model",
-        "version": "Transformation version",
-        "cost": "Extra cost",
-        "verification": "Watermark verification",
-        "unavailable": "unavailable (no official detector)"
+        "model": "Mô hình viết lại",
+        "version": "Phiên bản chuyển đổi",
+        "cost": "Chi phí phát sinh",
+        "verification": "Xác minh watermark",
+        "unavailable": "không khả dụng (không có bộ phát hiện chính thức)"
       },
       "fact": {
         "stream": "Streaming",
@@ -640,7 +659,9 @@
           "no_data": "không có dữ liệu hạn mức",
           "read_error": "không thể đọc hạn mức",
           "no_usable_window": "không có cửa sổ để so sánh"
-        }
+        },
+        "score": "Điểm số",
+        "confidence": "Độ tin cậy"
       },
       "decisionCode": {
         "no_model": "chưa cấu hình mô hình quyết định nào",
@@ -673,6 +694,19 @@
         "demoted": "được đẩy xuống cuối",
         "priority": "router ưu tiên",
         "sourceHeader": "Tiêu đề nhà cung cấp"
+      },
+      "decisionPolicy": {
+        "abstained": "Đã không hành động",
+        "confidence": "Độ tin cậy / ngưỡng",
+        "intent": "Intent được nhận diện",
+        "kept": "Các mô hình còn lại",
+        "reason": {
+          "uncertain": "Quá không chắc chắn: chính sách đã không hành động.",
+          "unavailable": "Không thể kết nối tới mô hình quyết định hoặc mô hình không trả lời kịp.",
+          "skipped": "Chính sách không áp dụng cho yêu cầu này.",
+          "no_intent": "Yêu cầu không khớp với intent nào.",
+          "no_candidate": "Không có mô hình nào của intent được nhận diện đang hoạt động trên router này."
+        }
       },
       "panel": {
         "routerRequest": "Yêu cầu tới router",
@@ -1700,7 +1734,7 @@
       "tokenCount": "1 token",
       "tokenCount_other": "{{count}} token",
       "editRouter": "Chỉnh sửa bộ định tuyến",
-      "connectRouter": "How to connect",
+      "connectRouter": "Cách kết nối",
       "deleteRouter": "Xóa bộ định tuyến",
       "deleteConfirm": "Xóa bộ định tuyến này?",
       "errors": {
@@ -1967,12 +2001,12 @@
         "readOnly": "Bạn có thể xem các luật này nhưng không thể thay đổi: yêu cầu quyền router:write."
       },
       "embeddingModels": {
-        "heading": "Embedding models for clients",
-        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "heading": "Model embedding cho máy khách",
+        "hint": "Các model embedding mà máy khách của bạn gọi qua router này trên /v1/embeddings (ví dụ để xây dựng cơ sở dữ liệu vector). Chúng không bao giờ được dùng để trả lời yêu cầu trò chuyện. Các chính sách nội bộ tự chọn model embedding riêng trong cài đặt chính sách.",
         "badge": "Embedding",
-        "empty": "No embedding models for clients.",
-        "add": "Add embedding model",
-        "remove": "Remove embedding model"
+        "empty": "Không có model embedding cho máy khách.",
+        "add": "Thêm model embedding",
+        "remove": "Xóa model embedding"
       }
     },
     "optimizer": {
@@ -2178,8 +2212,8 @@
         "removeFailed": "Lỗi khi xóa thành viên"
       },
       "access": {
-        "creator": "Creator (does not restrict)",
-        "assigned": "Assigned (limits to its routers)"
+        "creator": "Người tạo (không hạn chế)",
+        "assigned": "Được gán (giới hạn trong các router của nó)"
       }
     },
     "security": {
@@ -2200,10 +2234,10 @@
         "noneHint": "Không có chính sách bảo vệ hay PII áp dụng cho router này. Các luật lưu dưới mục tùy chỉnh được giữ nhưng không sử dụng."
       },
       "effective": {
-        "title": "Applies on this router",
-        "empty": "Nothing: no guardrail and no PII redaction.",
-        "loading": "Loading what applies",
-        "failed": "Could not load what applies on this router"
+        "title": "Áp dụng trên router này",
+        "empty": "Không có gì: không có guardrail và không có che giấu PII.",
+        "loading": "Đang tải những gì được áp dụng",
+        "failed": "Không thể tải những gì được áp dụng trên router này"
       },
       "saveButton": "Lưu cài đặt bảo mật",
       "saved": "Đã lưu!",
@@ -2311,48 +2345,48 @@
       "noPolicies": "Không có chính sách"
     },
     "rewrite": {
-      "title": "Response rewrite",
+      "title": "Viết lại phản hồi",
       "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
-      "noPermission": "You don't have permission to view the response rewrite.",
-      "model": "Rewrite model",
-      "noModel": "Choose a model",
+      "noPermission": "Bạn không có quyền xem phần viết lại phản hồi.",
+      "model": "Model viết lại",
+      "noModel": "Chọn một model",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
+      "privacy": "Quyền riêng tư: văn bản câu trả lời (đã được làm sạch bởi các quy tắc PII) được gửi đến model viết lại. Với model từ xa, nó rời khỏi hạ tầng của bạn. Hãy kiểm tra điều khoản sử dụng của nhà cung cấp và nghĩa vụ minh bạch của bạn (EU AI Act) trước khi công bố văn bản đã viết lại.",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",
         "medium": "Medium",
         "strong": "Strong"
       },
-      "timeout": "Timeout (ms)",
-      "maxInput": "Longest answer to rewrite (characters)",
-      "maxOutput": "Longest rewrite accepted (characters)",
-      "maxCost": "Extra cost cap per rewrite (USD)",
-      "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
-      "streamMaxChars": "Streaming: characters held before the rewrite",
-      "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
+      "timeout": "Thời gian chờ (ms)",
+      "maxInput": "Câu trả lời dài nhất được viết lại (ký tự)",
+      "maxOutput": "Bản viết lại dài nhất được chấp nhận (ký tự)",
+      "maxCost": "Giới hạn chi phí bổ sung mỗi lần viết lại (USD)",
+      "maxCostHint": "Để trống: không giới hạn. Lần viết lại có thể tốn nhiều hơn sẽ bị bỏ qua.",
+      "streamMaxChars": "Truyền trực tiếp: số ký tự giữ lại trước khi viết lại",
+      "streamTimeout": "Truyền trực tiếp: thời gian cho phép để thu thập câu trả lời (ms)",
       "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
       "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
       "errors": {
-        "loadFailed": "Failed to load models",
-        "saveFailed": "Error saving rewrite",
-        "modelRequired": "Pick a rewrite model.",
-        "invalidNumber": "Enter a positive number."
+        "loadFailed": "Không tải được các model",
+        "saveFailed": "Lỗi khi lưu phần viết lại",
+        "modelRequired": "Hãy chọn một model viết lại.",
+        "invalidNumber": "Nhập một số dương."
       },
-      "defaultValue": "Default: {{value}}.",
-      "intensityHint": "How much the wording changes.",
-      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
-      "maxInputHint": "Longer answers are delivered as they are.",
-      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
-      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
-      "streamTimeoutHint": "Over it, the original is delivered.",
+      "defaultValue": "Mặc định: {{value}}.",
+      "intensityHint": "Mức độ thay đổi cách diễn đạt.",
+      "timeoutHint": "Thời gian cho phép cho một lần viết lại; quá thời gian thì bản gốc được gửi đi.",
+      "maxInputHint": "Câu trả lời dài hơn được gửi nguyên như vậy.",
+      "maxOutputHint": "Bản viết lại dài hơn sẽ bị loại bỏ và bản gốc được gửi đi.",
+      "streamMaxCharsHint": "Văn bản câu trả lời được giữ lại trước khi bắt đầu viết lại.",
+      "streamTimeoutHint": "Quá thời gian này, bản gốc được gửi đi.",
       "policies": {
         "answer": {
-          "title": "Rewrite the answer",
-          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+          "title": "Viết lại câu trả lời",
+          "description": "Viết lại câu trả lời văn bản cuối cùng bằng model bên dưới. Tắt: câu trả lời được gửi nguyên như vậy, không có cuộc gọi thêm và không tốn thêm chi phí."
         }
       },
       "groups": {
@@ -2539,14 +2573,14 @@
       "addModel": "Thêm model",
       "discover": "Khám phá model",
       "orphans": "Các model không có kết nối ({{count}})",
-      "search": "Filter connections and models…",
-      "searchClear": "Clear filter",
-      "noMatch": "No connection or model matches the filter.",
-      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog"
+      "search": "Lọc kết nối và model…",
+      "searchClear": "Xóa bộ lọc",
+      "noMatch": "Không có kết nối hoặc model nào khớp với bộ lọc.",
+      "loadFailed": "Không thể tải model hoặc trạng thái; cây có thể không đầy đủ.",
+      "importFromCatalog": "Nhập từ danh mục"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Không tìm thấy kết nối."
     }
   },
   "models": {
@@ -2611,29 +2645,29 @@
         "range": "{{start}}–{{end}} của {{count}}"
       },
       "import": {
-        "importTitle": "Import into {{label}}",
-        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to Connections",
+        "importTitle": "Nhập vào {{label}}",
+        "importSubtitle": "Chọn các model {{provider}} để thêm vào kết nối này. Bạn sẽ ở lại đây sau khi nhập.",
+        "backToConnections": "Quay lại kết nối",
         "selected": "{{count}} selected",
-        "importSelected": "Import selected",
+        "importSelected": "Nhập mục đã chọn",
         "clearSelection": "Clear",
-        "selectPage": "Select the models of this page",
+        "selectPage": "Chọn các model của trang này",
         "selectRow": "Select {{id}}",
         "importing": "Importing…",
-        "imported": "{{count}} models imported into {{label}}.",
-        "importedNone": "No model imported.",
+        "imported": "Đã nhập {{count}} model vào {{label}}.",
+        "importedNone": "Không có model nào được nhập.",
         "skipped": "Skipped: {{list}}",
-        "importFailed": "Import failed: {{error}}",
+        "importFailed": "Nhập thất bại: {{error}}",
         "skipReason": {
-          "not_in_catalog": "not in the catalog",
-          "id_taken": "id already used",
-          "already_present": "already on this connection"
+          "not_in_catalog": "không có trong danh mục",
+          "id_taken": "id đã được dùng",
+          "already_present": "đã có trên kết nối này"
         },
-        "connectionNotFound": "Connection not found.",
-        "present": "Already imported",
-        "enableNow": "Enable right away",
-        "goToModels": "Go to the models of this connection",
-        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
+        "connectionNotFound": "Không tìm thấy kết nối.",
+        "present": "Đã nhập",
+        "enableNow": "Bật ngay",
+        "goToModels": "Đến các model của kết nối này",
+        "readOnly": "Chỉ đọc: việc nhập cần quyền quản lý kết nối và ghi model."
       }
     },
     "form": {
@@ -2709,7 +2743,7 @@
         "decisionModelHint": "Mô hình này trả lời câu hỏi với các lựa chọn định sẵn (không tạo ra văn bản). Nó không thể phục vụ các yêu cầu trò chuyện và được loại khỏi danh sách mô hình trò chuyện.",
         "notDeclared": "Chưa khai báo",
         "source": "Source",
-        "sourceUndeclared": "Source not declared",
+        "sourceUndeclared": "Nguồn chưa được khai báo",
         "yes": "Có",
         "no": "Không",
         "catalog": "Danh mục",
@@ -2789,25 +2823,25 @@
         "metric": "Số liệu",
         "type": "Loại",
         "addLimit": "Thêm giới hạn",
-        "windowSession": "Session (hours from first use)",
-        "windowDays": "N days from a start date",
-        "sessionHours": "Session length (hours)",
-        "periodDays": "Days / start date",
-        "anchorDate": "First period starts",
+        "windowSession": "Phiên (giờ kể từ lần dùng đầu tiên)",
+        "windowDays": "N ngày kể từ ngày bắt đầu",
+        "sessionHours": "Độ dài phiên (giờ)",
+        "periodDays": "Số ngày / ngày bắt đầu",
+        "anchorDate": "Chu kỳ đầu tiên bắt đầu",
         "status": {
           "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
-          "resetsAt": "Resets at",
+          "resetsAt": "Đặt lại lúc",
           "source": "Source",
-          "source_estimated": "Estimated by Routerly",
-          "source_provider": "Read from provider"
+          "source_estimated": "Ước tính bởi Routerly",
+          "source_provider": "Đọc từ provider"
         },
-        "providerUnits": "Provider units",
-        "unitsPerCall": "Units per call",
-        "globalScope": "Shared by all routers (provider quota)",
-        "global": "all routers",
-        "providerWindow": "Provider window (real data)",
+        "providerUnits": "Đơn vị của provider",
+        "unitsPerCall": "Đơn vị mỗi lần gọi",
+        "globalScope": "Dùng chung cho tất cả router (hạn mức provider)",
+        "global": "tất cả router",
+        "providerWindow": "Cửa sổ provider (dữ liệu thực)",
         "reference": "Source"
       },
       "providerLabels": {
@@ -2821,7 +2855,7 @@
     },
     "page": {
       "title": "Mô hình",
-      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
+      "subtitle": "Chọn model từ bất kỳ provider nào và thay đổi chúng cùng lúc. Thêm, sửa, nhân bản và xóa một model từ trang provider của nó.",
       "noPermission": "Bạn không có quyền xem mô hình.",
       "tabs": {
         "models": "Mô hình",
@@ -2915,7 +2949,7 @@
           "minutesAgo": "{{count}}m trước",
           "hoursAgo": "{{count}}h trước",
           "daysAgo": "{{count}}d trước",
-          "minSec": "{{min}}m {{sec}}s",
+          "minSec": "{{min}}ph {{sec}}gi",
           "sec": "{{sec}}s",
           "cooldown": "thời gian hạ nhiệt {{time}}",
           "lockout": "khóa {{time}}"
@@ -2991,7 +3025,6 @@
       },
       "test": {
         "ok": "Hoạt động ({{ms}} ms)",
-        "oauthRejected": "Token OAuth của kết nối {{connection}} không hợp lệ hoặc đã hết hạn",
         "code": {
           "model_not_offered": "Nhà cung cấp không hỗ trợ",
           "not_chat_model": "Không phải mô hình chat: chỉ hoạt động qua API khác",
@@ -3002,7 +3035,8 @@
           "unreachable": "Không thể liên hệ nhà cung cấp",
           "not_testable": "Không thể kiểm tra ({{kind}})",
           "upstream_error": "Nhà cung cấp trả về lỗi"
-        }
+        },
+        "oauthRejected": "Token OAuth của kết nối {{connection}} không hợp lệ hoặc đã hết hạn"
       },
       "bulk": {
         "test": "Kiểm tra",
@@ -3437,8 +3471,8 @@
       "recentCalls": {
         "title": "Cuộc gọi gần đây",
         "pendingFallbacks": "Then: {{models}}",
-        "pendingSummaryCached": "Compactor summary from cache",
-        "pendingSummaryComputed": "Compactor summary computed"
+        "pendingSummaryCached": "Tóm tắt compactor từ bộ đệm",
+        "pendingSummaryComputed": "Tóm tắt compactor đã tính toán"
       },
       "pagination": {
         "previous": "Trước",
@@ -3538,8 +3572,8 @@
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "clientAborted": "Client disconnected",
-      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
+      "clientAborted": "Client đã ngắt kết nối",
+      "clientAbortedHint": "Client đã ngắt kết nối trước khi luồng kết thúc. Lệnh gọi nhà cung cấp đã hoàn tất và được tính phí.",
       "uncorrelated": "Không có tương quan",
       "uncorrelatedHint": "Sự kiện này không chứa trace id, nên được hiển thị riêng lẻ và không bao giờ hợp nhất với yêu cầu khác.",
       "unknownCost": "Chi phí không xác định",
@@ -3562,17 +3596,17 @@
     "live": {
       "live": "Live",
       "paused": "Paused",
-      "hint": "Requests still being served appear first and update as each step happens.",
-      "inProgress": "In progress",
+      "hint": "Các yêu cầu vẫn đang được xử lý hiển thị đầu tiên và cập nhật khi từng bước diễn ra.",
+      "inProgress": "Đang xử lý",
       "detail": "Details",
-      "noSteps": "No steps recorded yet.",
+      "noSteps": "Chưa có bước nào được ghi nhận.",
       "stage": {
         "routing": "Routing",
-        "attempt": "Attempt {{n}} sent",
-        "streaming": "Attempt {{n}} answering",
-        "retrying": "Trying the next model",
+        "attempt": "Lần thử {{n}} đã gửi",
+        "streaming": "Lần thử {{n}} đang trả lời",
+        "retrying": "Đang thử model tiếp theo",
         "completing": "Completing",
-        "guardrail": "Checking guardrails",
+        "guardrail": "Đang kiểm tra guardrail",
         "working": "Working"
       }
     }
@@ -3759,13 +3793,13 @@
     "ssoBadgeHint": "Được tạo bởi đăng nhập một lần: không thể đăng nhập bằng mật khẩu.",
     "suspendedBadge": "Bị tạm ngưng",
     "suspendedHint": "Các nhóm nhà cung cấp danh tính của tài khoản không còn khớp với vai trò nào. Tài khoản không thể dùng Routerly cho đến khi đăng nhập lại với một nhóm đã được ánh xạ.",
-    "ssoProviderDeleted": "Hệ thống đăng nhập đã bị xóa",
-    "ssoProviderOff": "(tắt)",
-    "noEmail": "không có email từ hệ thống đăng nhập",
     "actions": {
       "edit": "Chỉnh sửa",
       "delete": "Xóa"
-    }
+    },
+    "ssoProviderDeleted": "Hệ thống đăng nhập đã bị xóa",
+    "ssoProviderOff": "(tắt)",
+    "noEmail": "không có email từ hệ thống đăng nhập"
   },
   "userEdit": {
     "title": "Chỉnh sửa người dùng",
@@ -4005,9 +4039,9 @@
     "checkItWorked": {
       "title": "Kiểm tra nó đã hoạt động",
       "restart": "Khởi động lại {{client}}, gửi cho nó một nhắc, sau đó tìm cuộc gọi trong",
-      "restartAgent": "Khởi động lại tác nhân, gửi cho nó một tin nhắn từ Microsoft 365 Copilot, sau đó tìm cuộc gọi trong",
       "usageLink": "Mức sử dụng",
-      "cliReports": "Từ cùng một máy, CLI báo cáo những gì nó tìm thấy:"
+      "cliReports": "Từ cùng một máy, CLI báo cáo những gì nó tìm thấy:",
+      "restartAgent": "Khởi động lại tác nhân, gửi cho nó một tin nhắn từ Microsoft 365 Copilot, sau đó tìm cuộc gọi trong"
     },
     "chatgptDesktop": {
       "scope": "Chỉ chế độ Codex của ứng dụng đi qua Routerly. Chat tiêu chuẩn không được hỗ trợ: prompt của nó không đến được Routerly.",
@@ -4219,8 +4253,7 @@
       "thresholds": "Ngưỡng token",
       "output": "Giới hạn token đầu ra",
       "client": "Giá trị client đã gửi sẵn"
-    },
-    "hint": "Cho phép router thiết lập effort, max output tokens và verbosity cho mỗi yêu cầu, dựa trên độ phức tạp ước tính. Mặc định tắt: khi tắt, cuộc gọi lên nguồn không bị thay đổi."
+    }
   },
   "privacy": {
     "title": "Quyền riêng tư",
@@ -4254,19 +4287,19 @@
       "regionPlaceholder": "ví dụ: eu, us, eu-west-1",
       "referencePlaceholder": "URL hoặc ghi chú (không bao giờ là bí mật)",
       "expiresPlaceholder": "mặc định: 365 ngày sau khi xác minh",
-      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
-      "verifiedAtHint": "The day you checked this claim.",
-      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
-      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
-      "expiresDefault": "Default: 365 days after verification."
+      "sourceHint": "Đã xác minh: bạn đã đối chiếu với điều khoản của nhà cung cấp hoặc hợp đồng của bạn. Operator: cài đặt hoặc khẳng định của riêng bạn.",
+      "verifiedAtHint": "Ngày bạn đã kiểm tra tuyên bố này.",
+      "expiresHint": "Để trống để dùng mặc định: có hiệu lực 365 ngày sau ngày xác minh. Sau đó tuyên bố được coi là chưa rõ.",
+      "referenceHint": "Nguồn gốc của tuyên bố: một URL hoặc ghi chú ngắn. Không bao giờ là bí mật.",
+      "expiresDefault": "Mặc định: 365 ngày sau khi xác minh."
     },
     "metadata": {
       "hint": "Những cam kết của nhà cung cấp cho kết nối này. Thuộc tính không đặt được coi là không rõ và không bao giờ đáp ứng yêu cầu.",
       "inherited": "Kế thừa từ kết nối: {{value}}",
       "inheritedNone": "Chưa khai báo trên kết nối (không rõ)",
       "ownHint": "Khai báo giá trị ở đây sẽ ghi đè kết nối cho mô hình này.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
-      "inheritedOverride": "Overrides the connection ({{value}})"
+      "usedBy": "Các tuyên bố này được đối chiếu với yêu cầu quyền riêng tư của từng router sử dụng model này (router, tab routing). Nếu không có tuyên bố nào được khai báo, model sẽ bị loại trừ bất cứ khi nào một router yêu cầu.",
+      "inheritedOverride": "Ghi đè kết nối ({{value}})"
     },
     "errors": {
       "invalid": "Sửa lỗi metadata quyền riêng tư trước khi lưu.",
@@ -4358,14 +4391,14 @@
       "call": "Gọi"
     },
     "effects": {
-      "title": "Effect on routers",
-      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
-      "notUsed": "Not used by any router with requirements.",
-      "eligible": "satisfies the requirements",
-      "excluded": "is excluded",
+      "title": "Ảnh hưởng đến các router",
+      "hint": "Các router có yêu cầu quyền riêng tư và cách chúng đánh giá khai báo này (phiên bản đã lưu).",
+      "none": "Chưa có router nào có yêu cầu quyền riêng tư. Đặt chúng trong tab routing của router.",
+      "notUsed": "Không được sử dụng bởi bất kỳ router nào có yêu cầu.",
+      "eligible": "đáp ứng các yêu cầu",
+      "excluded": "bị loại trừ",
       "open": "Open routing tab",
-      "loadFailed": "Could not load the effect on routers."
+      "loadFailed": "Không thể tải ảnh hưởng đến các router."
     }
   },
   "permissionPicker": {
@@ -4693,6 +4726,12 @@
       "deleteFailed": "Xóa nhóm chi tiêu thất bại"
     }
   },
+  "apiErrors": {
+    "model_not_selectable": "Các mô hình này không thể nhận lưu lượng: {{models}}. Hãy bật chúng trong trang Mô hình hoặc chọn mô hình khác.",
+    "api_key_required": "Ollama Cloud cần khóa API. Tạo một khóa tại ollama.com/settings/keys",
+    "authorization_expired": "Ủy quyền GitHub đã hết hạn hoặc bị thu hồi. Hãy ủy quyền lại.",
+    "github_unreachable": "Không thể kết nối tới GitHub. Hãy thử lại."
+  },
   "access": {
     "title": "Truy cập",
     "intro": "Hệ thống đăng nhập (single sign-on) cho phép người dùng đăng nhập bằng nhà cung cấp danh tính của bạn. Tài khoản được tạo khi đăng nhập lần đầu; vai trò và routers lấy từ các nhóm mà nhà cung cấp gửi. Bạn có thể giữ nhiều hệ thống đang hoạt động cùng lúc.",
@@ -4906,11 +4945,5 @@
       "groupsAttribute": "Thuộc tính nhóm",
       "groupsAttributeHint": "Thuộc tính người dùng liệt kê các nhóm. Để trống để dùng memberOf. Bị bỏ qua khi đã đặt DN cơ sở của nhóm."
     }
-  },
-  "apiErrors": {
-    "model_not_selectable": "Các mô hình này không thể nhận lưu lượng: {{models}}. Hãy bật chúng trong trang Mô hình hoặc chọn mô hình khác.",
-    "api_key_required": "Ollama Cloud cần khóa API. Tạo một khóa tại ollama.com/settings/keys",
-    "authorization_expired": "Ủy quyền GitHub đã hết hạn hoặc bị thu hồi. Hãy ủy quyền lại.",
-    "github_unreachable": "Không thể kết nối tới GitHub. Hãy thử lại."
   }
 }

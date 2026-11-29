@@ -17,7 +17,7 @@ import { RankingAlgorithmField, rankingDecisionDiffers } from '../components/Ran
 import { SearchableSelect } from '../components/SearchableSelect';
 import { ReadOnlyContext } from '../components/readOnlyContext';
 import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from '../components/RoutingPoliciesEditor';
-import { policiesConfigError } from '../components/routingPolicyValidation';
+import { decisionErrorText, policiesConfigError } from '../components/routingPolicyValidation';
 import {
   OptimizerStepsEditor, buildOptimizerSteps, mergeOptimizerRows, type OptimizerRow,
 } from '../components/OptimizerStepsEditor';
@@ -173,7 +173,7 @@ export function ProfileFormPage() {
       }
       navigate(`${PROFILES_URL}?kind=${kind}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('profiles.form.errors.saveFailed'));
+      setError(decisionErrorText(t, err) ?? (err instanceof Error ? err.message : t('profiles.form.errors.saveFailed')));
     } finally {
       setSaving(false);
     }
@@ -227,7 +227,7 @@ export function ProfileFormPage() {
             {kind === 'routing' && (
               <>
                 <RankingAlgorithmField value={rankingAlgorithm} onChange={setRankingAlgorithm} decision={rankingDecision} onDecisionChange={setRankingDecision} models={models} modelsState={modelsState} />
-                <RoutingPoliciesEditor policies={policies} setPolicies={setPolicies} models={models} modelsState={modelsState} />
+                <RoutingPoliciesEditor policies={policies} setPolicies={setPolicies} models={models} modelsState={modelsState} pickIntentModels />
               </>
             )}
 

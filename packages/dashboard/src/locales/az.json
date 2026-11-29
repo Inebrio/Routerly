@@ -238,7 +238,7 @@
         "cheapest": "Ən ucuz siyasəti",
         "model-preference": "Model üstünlüyü siyasəti",
         "quota-first": "Quota-first siyasəti",
-        "decision": "Qərar siyasəti",
+        "decision": "Qərar modeli",
         "quota-reserve": "Kvota rezervasiya siyasəti"
       },
       "descriptions": {
@@ -255,7 +255,7 @@
         "semantic-intent": "Embeddinglərdən istifadə edərək sorğunu semantik niyyətə görə təsnif edir, sonra namizəd hovuzunu həmin niyyətə uyğunlaşdırılmış modellərlə məhdudlaşdırır. Əminlikli uyğunluqlar hovuzu sərt filtrləyir; qeyri-müəyyən uyğunluqlar ən yaxşı iki hovuzu birləşdirir; naməlum sorğular bütün namizədləri keçirir.",
         "model-preference": "Müştəri xüsusi model tələb etdikdə (routerly/ada deyil), həmin modelə konfiqurasiya edilə bilən bonus bal verir. Heç bir üstünlük ifadə edilmədikdə, siyasət çəkinir. Siyahıdakı yer üstünlüyün digər siyasətlərə nisbətən nə qədər çəkiyə malik olduğunu idarə edir.",
         "quota-first": "Bağlantısında hələ pulsuz kvota olan modellərə üstünlük verir. Kvota bitdikdə model əsas bal alır və ya yalnız son çarə kimi sınanır.",
-        "decision": "Qərar modeli hər namizədi sorğuya görə qiymətləndirir. Əmin deyilsə və ya cavab vermirsə, siyasət müdaxilə etmir.",
+        "decision": "Qərar modeli sorğunu qiymətləndirir. $t(common.routingPolicies.settings.modeModels) rejimində hər namizədi bal ilə qiymətləndirir; $t(common.routingPolicies.settings.modeIntents) rejimində kateqoriyanı tanıyır və ondan kənarda olan namizədləri istisna edir. Əgər əmin deyilsə və ya cavab vermirsə, siyasət tətbiq olunmur.",
         "quota-reserve": "Provayder kvotasının son hissəsini prioritet routerlar üçün saxlayır. Rezervdən aşağıda digər routerlar əvvəlcə pay-per-use modellərini, yalnız sonra kvotalı modeli sınayır; model heç vaxt istisna edilmir və heç bir sorğu bloklanmır."
       },
       "selectModel": "Model seçin",
@@ -347,7 +347,26 @@
       "noExamples": "Hələ nümunə yoxdur. Aşağıda nümayəndə ifadələr əlavə edin.",
       "noPolicies": "Heç bir routing siyasəti konfiqurasiya olunmayıb.",
       "nonePlaceholder": "heç biri",
-      "thinkingHint": "Aktiv edildikdə və routing modeli bunu dəstəkləyirsə, daha dəqiq yönləndirmə qərarları üçün genişləndirilmiş düşünmə istifadə olunur. Bu gecikməni əhəmiyyətli dərəcədə artırır."
+      "thinkingHint": "Aktiv edildikdə və routing modeli bunu dəstəkləyirsə, daha dəqiq yönləndirmə qərarları üçün genişləndirilmiş düşünmə istifadə olunur. Bu gecikməni əhəmiyyətli dərəcədə artırır.",
+      "decision": {
+        "addModel": "Qərar modeli əlavə et",
+        "modePick": "Modelin sorğunu necə qiymətləndirəcəyini seçin.",
+        "modelsHint": "Router-in hər namizədini bal ilə qiymətləndirir. Balları digər siyasətlərlə birlikdə çəkilir.",
+        "intentsModeHint": "Sorğunun kateqoriyasını tanıyır və yalnız həmin kateqoriyanın namizədlərini saxlayır.",
+        "intentsHint": "Hər intent bir kateqoriyanın nümunə ifadələrini qruplaşdırır. Hər intentin namizəd modellərini router-in $t(routers.layout.tabs.routing) tabında təyin edin.",
+        "guidanceHint": "Routerin $t(routers.layout.tabs.routing) tabındakı hədəf modellər altındakı hər model üzrə təlimat ($t(routers.routing.targetModels.promptDefinition)) bu siyasətə də tətbiq olunur.",
+        "minConfidenceHint": "Bu etimad səviyyəsindən aşağıda siyasət tətbiq olunmur.",
+        "intentsProfileHint": "Hər niyyət bir kateqoriyadan nümunə ifadələri qruplaşdırır. Hər niyyətin namizəd modellərini onun kartında seçin.",
+        "intentModels": "Namizəd modellər",
+        "errors": {
+          "mode": "$t(common.routingPolicies.labels.decision): modelin necə mühakimə yürütəcəyini seçin ($t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents)).",
+          "model": "$t(common.routingPolicies.labels.decision): qərar modeli seçin.",
+          "intents": "$t(common.routingPolicies.labels.decision): ən azı bir niyyət əlavə edin.",
+          "examples": "Niyyət {{intent}}: ən azı bir nümunə əlavə edin.",
+          "models": "Niyyət {{intent}}: ən azı bir namizəd model seçin.",
+          "other": "$t(common.routingPolicies.labels.decision): {{field}} dəyəri etibarlı deyil."
+        }
+      }
     },
     "securityRules": {
       "applyTo": "Tətbiq et",
@@ -461,7 +480,6 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "Abunə OAuth tokeni",
-        "tokenWhitespace": "Tokenin içində boşluq və ya sətir sonu var. Tokeni bunlar olmadan bütöv yenidən yapışdırın.",
         "authFilePathLabel": "Autentifikasiya faylının yolu",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (standart)",
@@ -473,7 +491,8 @@
         "openaiLoginStep": "ChatGPT Plus/Pro hesabınızla Codex desktop tətbiqinə daxil olun.",
         "openaiAutoRefreshStep": "Routerly access tokeninizi <code>~/.codex/auth.json</code> faylından oxuyur və avtomatik yeniləyir. Əl ilə kopyalama/yerləşdirmə lazım deyil.",
         "openaiAuthFilePathStep": "Standart yolu istifadə etmək üçün <em>autentifikasiya faylının yolu</em> sahəsini boş qoyun, ya da Codex tətbiqiniz autentifikasiyanı başqa yerdə saxlayırsa xüsusi yol daxil edin.",
-        "openaiTermsNote": "Keçid vasitəsilə abunədən istifadə provayderin şərtlərinə zidd ola bilər."
+        "openaiTermsNote": "Keçid vasitəsilə abunədən istifadə provayderin şərtlərinə zidd ola bilər.",
+        "tokenWhitespace": "Tokenin içində boşluq və ya sətir sonu var. Tokeni bunlar olmadan bütöv yenidən yapışdırın."
       },
       "copyCode": {
         "copiedTooltip": "Kopyalandı!",
@@ -498,12 +517,12 @@
         "claudeCode": "Bunu bir dəfə, istənilən yerdə işə salın. Claude Code serveri <code>~/.claude.json</code>-da saxlayır.",
         "claudeDesktop": "Bunu <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> faylına yerləşdirin (Windows-da <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), sonra tətbiqi yenidən başladın. O CLI-ni işə salır, buna görə <code>routerly</code> PATH-də olmalıdır.",
         "codex": "Bunu <code>~/.codex/config.toml</code> faylına yerləşdirin. Codex tokeni mühitdən oxuyur, buna görə onu Codex-i başlatdığınız shell-də ixrac edin.",
-        "chatgptDesktop": "<code>~/.codex/config.toml</code> faylını açın (və ya bu dəyişən təyin olunubsa <code>$CODEX_HOME/config.toml</code>), bu bloku faylın sonuna yapışdırın və ChatGPT Desktop-u yenidən başladın. Tətbiq bu faylı Codex rejimində oxuyur; söhbət rejimi əhatə olunmur.",
         "opencode": "Bunu <code>~/.config/opencode/opencode.json</code> faylına yerləşdirin.",
         "openclaw": "Bunu bir dəfə işə salın. OpenClaw standart olaraq Routerly-nin xidmət göstərmədiyi sse nəqliyyatını istifadə edir, buna görə nəqliyyat açıq şəkildə təyin olunub.",
         "cursor": "Bunu <code>~/.cursor/mcp.json</code> faylına, yaxud bir layihəyə aid etmək üçün <code>.cursor/mcp.json</code> faylına yerləşdirin.",
         "cline": "Bunu <code>~/.cline/mcp.json</code> faylına yerləşdirin, ya da Cline panelindəki Configure MCP Servers bölməsinə yapıştırın.",
-        "zed": "Bunu Zed <code>settings.json</code> faylınıza, digər kontekst serverlərinin yanına yerləşdirin."
+        "zed": "Bunu Zed <code>settings.json</code> faylınıza, digər kontekst serverlərinin yanına yerləşdirin.",
+        "chatgptDesktop": "<code>~/.codex/config.toml</code> faylını açın (və ya bu dəyişən təyin olunubsa <code>$CODEX_HOME/config.toml</code>), bu bloku faylın sonuna yapışdırın və ChatGPT Desktop-u yenidən başladın. Tətbiq bu faylı Codex rejimində oxuyur; söhbət rejimi əhatə olunmur."
       }
     },
     "unsavedChanges": {
@@ -640,7 +659,9 @@
           "no_data": "kvota məlumatı yoxdur",
           "read_error": "kvota oxuna bilmədi",
           "no_usable_window": "müqayisə üçün pəncərə yoxdur"
-        }
+        },
+        "score": "Bal",
+        "confidence": "Etibarlılıq"
       },
       "decisionCode": {
         "no_model": "konfiqurasiya edilmiş qərar modeli yoxdur",
@@ -673,6 +694,19 @@
         "demoted": "sonuncu kimi köçürüldü",
         "priority": "Prioritet router",
         "sourceHeader": "Provayder başlığı"
+      },
+      "decisionPolicy": {
+        "abstained": "Tətbiq olunmadı",
+        "confidence": "Etimad / hədd",
+        "intent": "Tanınan intent",
+        "kept": "Qalan modellər",
+        "reason": {
+          "uncertain": "Çox qeyri-müəyyən: siyasət tətbiq olunmadı.",
+          "unavailable": "Qərar modeli əlçatan deyil və ya vaxtında cavab vermədi.",
+          "skipped": "Siyasət bu sorğuya aid deyil.",
+          "no_intent": "Sorğu heç bir intentə uyğun gəlmir.",
+          "no_candidate": "Tanınan intentin heç bir modeli bu router-də aktiv deyil."
+        }
       },
       "panel": {
         "routerRequest": "Router sorğusu",
@@ -2991,7 +3025,6 @@
       },
       "test": {
         "ok": "İşləyir ({{ms}} ms)",
-        "oauthRejected": "«{{connection}}» bağlantısının OAuth tokeni etibarsızdır və ya müddəti bitib",
         "code": {
           "model_not_offered": "Provayder tərəfindən təklif edilmir",
           "not_chat_model": "Chat modeli deyil: yalnız başqa bir API vasitəsilə işləyir",
@@ -3002,7 +3035,8 @@
           "unreachable": "Provayderə çatmaq mümkün deyil",
           "not_testable": "Sınaq edilə bilməz ({{kind}})",
           "upstream_error": "Provayder xəta qaytardı"
-        }
+        },
+        "oauthRejected": "«{{connection}}» bağlantısının OAuth tokeni etibarsızdır və ya müddəti bitib"
       },
       "bulk": {
         "test": "Sına",
@@ -3562,17 +3596,17 @@
     "live": {
       "live": "Live",
       "paused": "Paused",
-      "hint": "Requests still being served appear first and update as each step happens.",
-      "inProgress": "In progress",
+      "hint": "Hələ də xidmət göstərilən sorğular birinci görünür və hər addım baş verdikcə yenilənir.",
+      "inProgress": "Davam edir",
       "detail": "Details",
-      "noSteps": "No steps recorded yet.",
+      "noSteps": "Hələ heç bir addım qeydə alınmayıb.",
       "stage": {
         "routing": "Routing",
-        "attempt": "Attempt {{n}} sent",
-        "streaming": "Attempt {{n}} answering",
-        "retrying": "Trying the next model",
+        "attempt": "Cəhd {{n}} göndərildi",
+        "streaming": "Cəhd {{n}} cavab verir",
+        "retrying": "Növbəti model sınanılır",
         "completing": "Completing",
-        "guardrail": "Checking guardrails",
+        "guardrail": "Guardrail-lər yoxlanılır",
         "working": "Working"
       }
     }
@@ -3759,13 +3793,13 @@
     "ssoBadgeHint": "Vahid giriş ilə yaradılıb: parolla daxil ola bilməz.",
     "suspendedBadge": "Dayandırılıb",
     "suspendedHint": "İdentifikasiya provayderi qrupları artıq heç bir rola uyğun gəlmir. Uyğunlaşdırılmış qrupla yenidən daxil olana qədər Routerly-dən istifadə edə bilməz.",
-    "ssoProviderDeleted": "Giriş sistemi silindi",
-    "ssoProviderOff": "(söndürüldü)",
-    "noEmail": "giriş sistemindən e-poçt yoxdur",
     "actions": {
       "edit": "Redaktə et",
       "delete": "Sil"
-    }
+    },
+    "ssoProviderDeleted": "Giriş sistemi silindi",
+    "ssoProviderOff": "(söndürüldü)",
+    "noEmail": "giriş sistemindən e-poçt yoxdur"
   },
   "userEdit": {
     "title": "İstifadəçini redaktə et",
@@ -4005,9 +4039,9 @@
     "checkItWorked": {
       "title": "İşlədiyini yoxlayın",
       "restart": "{{client}}-i yenidən başladın, ona bir sorğu göndərin, sonra çağırışı burada axtarın",
-      "restartAgent": "Agenti yenidən başladın, Microsoft 365 Copilot-dan ona bir mesaj göndərin, sonra çağırışı burada axtarın",
       "usageLink": "İstifadə",
-      "cliReports": "Eyni maşından CLI tapdıqlarını bildirir:"
+      "cliReports": "Eyni maşından CLI tapdıqlarını bildirir:",
+      "restartAgent": "Agenti yenidən başladın, Microsoft 365 Copilot-dan ona bir mesaj göndərin, sonra çağırışı burada axtarın"
     },
     "chatgptDesktop": {
       "scope": "Yalnız tətbiqin Codex rejimi Routerly-dən keçir. Adi söhbət əhatə olunmur: onun sorğuları Routerly-yə çatmır.",
@@ -4264,7 +4298,7 @@
       "inherited": "Bağlantıdan mirasdır: {{value}}",
       "inheritedNone": "Bağlantıda bildirilmir (məlum deyil)",
       "ownHint": "Burada dəyər bildirmə bu model üçün bağlantını üstün tutur.",
-      "usedBy": "Bu iddialar, bu modeli istifadə edən hər bir router-in gizlilik tələblərinə uyğun olaraq yoxlanılır (router, Routing bölməsi). Bildirilən iddia olmadıqda, router lazım gəldikdə model çıxarılır.",
+      "usedBy": "Bu iddialar, bu modeli istifadə edən hər bir router-in gizlilik tələblərinə uyğun olaraq yoxlanılır (router, routing bölməsi). Bildirilən iddia olmadıqda, router lazım gəldikdə model çıxarılır.",
       "inheritedOverride": "Bağlantını üstələyir ({{value}})"
     },
     "errors": {
@@ -4359,7 +4393,7 @@
     "effects": {
       "title": "Routerlər üzərində təsir",
       "hint": "Gizlilik tələbləri olan routerlər və bu bəyanatı necə qiymətləndirirlər (saxlanmış versiya).",
-      "none": "Hələ heç bir router üçün gizlilik tələbləri yoxdur. Router-in Routing bölməsində təyin edin.",
+      "none": "Hələ heç bir router üçün gizlilik tələbləri yoxdur. Router-in routing bölməsində təyin edin.",
       "notUsed": "Tələbləri olan heç bir router tərəfindən istifadə edilmir.",
       "eligible": "tələbləri ödəyir",
       "excluded": "istisna edilir",
@@ -4692,6 +4726,12 @@
       "deleteFailed": "Xərc qrupunu silmək mümkün olmadı"
     }
   },
+  "apiErrors": {
+    "model_not_selectable": "Bu modellər trafik qəbul edə bilməz: {{models}}. Onları Modellər bölməsində aktivləşdirin və ya başqalarını seçin.",
+    "api_key_required": "Ollama Cloud API açarı tələb edir. ollama.com/settings/keys ünvanında yaradın",
+    "authorization_expired": "GitHub avtorizasiyasının vaxtı bitib və ya ləğv edilib. Yenidən avtorizasiya edin.",
+    "github_unreachable": "GitHub-a qoşulmaq mümkün olmadı. Yenidən cəhd edin."
+  },
   "access": {
     "title": "Giriş",
     "intro": "Giriş sistemləri (tək giriş) insanlara identitet təminatçınız vasitəsilə daxil olmağa imkan verir. Hesablar ilk daxilolmada yaradılır; rol və routerlər təminatçının göndərdiyi qruplardan alınır. Bir neçə sistemi eyni vaxtda aktiv saxlaya bilərsiniz.",
@@ -4905,11 +4945,5 @@
       "groupsAttribute": "Qrup atributu",
       "groupsAttributeHint": "Qrupları sadalayan istifadəçi atributu. memberOf üçün boş saxlayın. Qrupların əsas DN-i təyin edildikdə nəzərə alınmır."
     }
-  },
-  "apiErrors": {
-    "model_not_selectable": "Bu modellər trafik qəbul edə bilməz: {{models}}. Onları Modellər bölməsində aktivləşdirin və ya başqalarını seçin.",
-    "api_key_required": "Ollama Cloud API açarı tələb edir. ollama.com/settings/keys ünvanında yaradın",
-    "authorization_expired": "GitHub avtorizasiyasının vaxtı bitib və ya ləğv edilib. Yenidən avtorizasiya edin.",
-    "github_unreachable": "GitHub-a qoşulmaq mümkün olmadı. Yenidən cəhd edin."
   }
 }

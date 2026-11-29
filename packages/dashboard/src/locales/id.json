@@ -164,11 +164,11 @@
       "routed": "Dialihkan: {{value}}",
       "saved": "Dihemat: {{value}}",
       "usdThisPeriod": "USD periode ini",
-      "unpriced_one": "{{count}} call without a price not included",
-      "unpriced_other": "{{count}} calls without a price not included",
+      "unpriced_one": "{{count}} panggilan tanpa harga tidak disertakan",
+      "unpriced_other": "{{count}} panggilan tanpa harga tidak disertakan",
       "tokensUnknown_one": "{{count}} panggilan tanpa jumlah token tidak disertakan",
       "tokensUnknown_other": "{{count}} panggilan tanpa jumlah token tidak disertakan",
-      "unknownCost": "No price known for these calls",
+      "unknownCost": "Tidak ada harga yang diketahui untuk panggilan ini",
       "savedVsAlways": "{{value}} dihemat ({{percent}}%) dibanding selalu {{model}}",
       "tokens": "Token",
       "in": "Masuk: {{value}}",
@@ -238,7 +238,7 @@
         "cheapest": "Kebijakan termurah",
         "model-preference": "Kebijakan preferensi model",
         "quota-first": "Kebijakan quota-first",
-        "decision": "Kebijakan keputusan",
+        "decision": "Model keputusan",
         "quota-reserve": "Kebijakan cadangan kuota"
       },
       "descriptions": {
@@ -255,7 +255,7 @@
         "semantic-intent": "Mengklasifikasikan permintaan berdasarkan intent semantik menggunakan embedding, kemudian membatasi pool kandidat ke model yang dipetakan ke intent tersebut. Kecocokan percaya diri menyaring pool dengan keras; kecocokan ambigu menggabungkan top-2 pool; permintaan tidak dikenal melewatkan semua kandidat.",
         "model-preference": "Ketika klien meminta model spesifik (bukan routerly/ada), memberikan skor bonus yang dapat dikonfigurasi ke model tersebut. Ketika tidak ada preferensi yang dinyatakan, kebijakan menjauh. Posisi dalam daftar mengontrol seberapa banyak preferensi berinvestasi melawan kebijakan lain.",
         "quota-first": "Mengutamakan model yang koneksinya masih punya kuota gratis. Saat habis, model mendapat skor dasar atau hanya dicoba sebagai pilihan terakhir.",
-        "decision": "Model keputusan menilai setiap kandidat untuk permintaan. Jika tidak yakin atau tidak menjawab, kebijakan tidak ikut campur.",
+        "decision": "Model keputusan menilai permintaan. Dalam mode $t(common.routingPolicies.settings.modeModels), model ini memberi skor pada setiap kandidat; dalam mode $t(common.routingPolicies.settings.modeIntents), model ini mengenali kategori dan mengecualikan kandidat di luar kategori tersebut. Jika ragu atau tidak menjawab, kebijakan tidak bertindak.",
         "quota-reserve": "Mencadangkan bagian terakhir kuota penyedia untuk router prioritas. Di bawah cadangan, router lain mencoba model pay-per-use terlebih dahulu dan baru setelahnya model berbasis kuota; model tidak pernah dikecualikan dan tidak ada permintaan yang diblokir."
       },
       "selectModel": "Pilih model",
@@ -347,7 +347,26 @@
       "noExamples": "Belum ada contoh. Tambahkan frasa representatif di bawah.",
       "noPolicies": "Tidak ada kebijakan routing yang dikonfigurasi.",
       "nonePlaceholder": "tidak ada",
-      "thinkingHint": "Jika diaktifkan dan model routing mendukungnya, pemikiran diperpanjang digunakan untuk keputusan routing yang lebih akurat. Ini secara signifikan meningkatkan latensi."
+      "thinkingHint": "Jika diaktifkan dan model routing mendukungnya, pemikiran diperpanjang digunakan untuk keputusan routing yang lebih akurat. Ini secara signifikan meningkatkan latensi.",
+      "decision": {
+        "addModel": "Tambahkan model keputusan",
+        "modePick": "Pilih bagaimana model menilai permintaan.",
+        "modelsHint": "Model ini memberi skor pada setiap kandidat router. Skornya ditimbang bersama kebijakan lain.",
+        "intentsModeHint": "Model ini mengenali kategori permintaan dan hanya mempertahankan kandidat dari kategori tersebut.",
+        "intentsHint": "Setiap intent mengelompokkan contoh frasa dari satu kategori. Atur model kandidat untuk setiap intent di tab $t(routers.layout.tabs.routing) router.",
+        "guidanceHint": "Panduan per model ($t(routers.routing.targetModels.promptDefinition)) di bawah model target pada tab $t(routers.layout.tabs.routing) router juga berlaku untuk kebijakan ini.",
+        "minConfidenceHint": "Di bawah keyakinan ini, kebijakan tidak bertindak.",
+        "intentsProfileHint": "Setiap intent mengelompokkan contoh frasa dari satu kategori. Pilih model kandidat untuk setiap intent di kartunya.",
+        "intentModels": "Model kandidat",
+        "errors": {
+          "mode": "$t(common.routingPolicies.labels.decision): pilih cara model menilai ($t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents)).",
+          "model": "$t(common.routingPolicies.labels.decision): pilih model keputusan.",
+          "intents": "$t(common.routingPolicies.labels.decision): tambahkan setidaknya satu intent.",
+          "examples": "Intent {{intent}}: tambahkan setidaknya satu contoh.",
+          "models": "Intent {{intent}}: pilih setidaknya satu model kandidat.",
+          "other": "$t(common.routingPolicies.labels.decision): nilai {{field}} tidak valid."
+        }
+      }
     },
     "securityRules": {
       "applyTo": "Terapkan ke",
@@ -461,7 +480,6 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "Token OAuth langganan",
-        "tokenWhitespace": "Token berisi spasi atau pindah baris di dalamnya. Tempel ulang seluruh token tanpa itu.",
         "authFilePathLabel": "Jalur file auth",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (default)",
@@ -473,7 +491,8 @@
         "openaiLoginStep": "Login ke aplikasi desktop Codex dengan akun ChatGPT Plus/Pro Anda.",
         "openaiAutoRefreshStep": "Routerly membaca token akses Anda dari <code>~/.codex/auth.json</code> dan menyegarkannya secara otomatis. Tidak perlu copy/paste manual.",
         "openaiAuthFilePathStep": "Biarkan bidang <em>jalur file auth</em> kosong untuk menggunakan default, atau masukkan jalur kustom jika aplikasi Codex Anda menyimpan auth di tempat lain.",
-        "openaiTermsNote": "Penggunaan langganan melalui gateway mungkin bertentangan dengan persyaratan penyedia."
+        "openaiTermsNote": "Penggunaan langganan melalui gateway mungkin bertentangan dengan persyaratan penyedia.",
+        "tokenWhitespace": "Token berisi spasi atau pindah baris di dalamnya. Tempel ulang seluruh token tanpa itu."
       },
       "copyCode": {
         "copiedTooltip": "Disalin!",
@@ -498,12 +517,12 @@
         "claudeCode": "Jalankan sekali, di mana saja. Claude Code menyimpan server di <code>~/.claude.json</code>.",
         "claudeDesktop": "Masukkan ke <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (di Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), lalu restart aplikasi. Itu meluncurkan CLI, jadi <code>routerly</code> harus ada di PATH Anda.",
         "codex": "Masukkan ke <code>~/.codex/config.toml</code>. Codex membaca token dari lingkungan, jadi ekspor ke shell tempat Anda memulai Codex.",
-        "chatgptDesktop": "Buka <code>~/.codex/config.toml</code> (atau <code>$CODEX_HOME/config.toml</code> jika variabel itu diatur), tempel blok ini di akhir file, lalu mulai ulang ChatGPT Desktop. Aplikasi membaca file ini dalam mode Codex; mode chat tidak tercakup.",
         "opencode": "Masukkan ke <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Jalankan sekali. OpenClaw defaults ke transport sse, yang tidak dilayani Routerly, jadi transport diatur secara eksplisit.",
         "cursor": "Masukkan ke <code>~/.cursor/mcp.json</code>, atau ke <code>.cursor/mcp.json</code> untuk menjangkaunya ke satu proyek.",
         "cline": "Masukkan ke <code>~/.cline/mcp.json</code>, atau tempel ke Configure MCP Servers di panel Cline.",
-        "zed": "Masukkan ke <code>settings.json</code> Zed Anda, bersama server konteks lainnya."
+        "zed": "Masukkan ke <code>settings.json</code> Zed Anda, bersama server konteks lainnya.",
+        "chatgptDesktop": "Buka <code>~/.codex/config.toml</code> (atau <code>$CODEX_HOME/config.toml</code> jika variabel itu diatur), tempel blok ini di akhir file, lalu mulai ulang ChatGPT Desktop. Aplikasi membaca file ini dalam mode Codex; mode chat tidak tercakup."
       }
     },
     "unsavedChanges": {
@@ -543,7 +562,7 @@
       "weight": "bobot {{value}}",
       "allScores": "semua skor",
       "noPolicyData": "Tidak ada data kebijakan (record mungkin rusak atau dari versi lama)",
-      "noPolicyScores": "No policy produced scores",
+      "noPolicyScores": "Tidak ada kebijakan yang menghasilkan skor",
       "requestGuardrailBlocked": "PENJAGA PERMINTAAN DIBLOKIR",
       "requestGuardrailTriggered": "PENJAGA PERMINTAAN DIPICU",
       "responseGuardrailBlocked": "PENJAGA RESPONS DIBLOKIR",
@@ -598,14 +617,14 @@
         "summaryCost": "biaya ringkasan",
         "cached": "cached"
       },
-      "piiMasked": "PII MASKED (reversible)",
+      "piiMasked": "PII DISAMARKAN (dapat dibalik)",
       "rewrite": {
         "title": "Rewrite",
-        "model": "Rewrite model",
-        "version": "Transformation version",
-        "cost": "Extra cost",
-        "verification": "Watermark verification",
-        "unavailable": "unavailable (no official detector)"
+        "model": "Model penulisan ulang",
+        "version": "Versi transformasi",
+        "cost": "Biaya tambahan",
+        "verification": "Verifikasi watermark",
+        "unavailable": "tidak tersedia (tidak ada detektor resmi)"
       },
       "fact": {
         "stream": "Streaming",
@@ -640,7 +659,9 @@
           "no_data": "tidak ada data kuota",
           "read_error": "gagal membaca kuota",
           "no_usable_window": "tidak ada jendela untuk dibandingkan"
-        }
+        },
+        "score": "Skor",
+        "confidence": "Keyakinan"
       },
       "decisionCode": {
         "no_model": "tidak ada model keputusan yang dikonfigurasi",
@@ -673,6 +694,19 @@
         "demoted": "dipindahkan ke posisi terakhir",
         "priority": "Router prioritas",
         "sourceHeader": "Header penyedia"
+      },
+      "decisionPolicy": {
+        "abstained": "Tidak bertindak",
+        "confidence": "Keyakinan / ambang",
+        "intent": "Intent yang dikenali",
+        "kept": "Model yang tersisa",
+        "reason": {
+          "uncertain": "Terlalu tidak yakin: kebijakan tidak bertindak.",
+          "unavailable": "Model keputusan tidak dapat dijangkau atau tidak menjawab tepat waktu.",
+          "skipped": "Kebijakan tidak berlaku untuk permintaan ini.",
+          "no_intent": "Permintaan tidak cocok dengan intent mana pun.",
+          "no_candidate": "Tidak ada model dari intent yang dikenali yang aktif di router ini."
+        }
       },
       "panel": {
         "routerRequest": "Permintaan ke router",
@@ -831,7 +865,7 @@
         "previous": "← Sebelumnya",
         "next": "Berikutnya →",
         "page": "Halaman {{page}} dari {{totalPages}}",
-        "total": "({{count}} total)"
+        "total": "(total {{count}})"
       },
       "detail": {
         "ariaLabel": "Detail notifikasi",
@@ -1700,7 +1734,7 @@
       "tokenCount": "1 token",
       "tokenCount_other": "{{count}} token",
       "editRouter": "Sunting router",
-      "connectRouter": "How to connect",
+      "connectRouter": "Cara menghubungkan",
       "deleteRouter": "Hapus router",
       "deleteConfirm": "Hapus router ini?",
       "errors": {
@@ -1967,12 +2001,12 @@
         "readOnly": "Anda dapat melihat aturan ini tetapi tidak dapat mengubahnya: perlu izin router:write."
       },
       "embeddingModels": {
-        "heading": "Embedding models for clients",
-        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "heading": "Model embedding untuk klien",
+        "hint": "Model embedding yang dipanggil klien anda melalui router ini di /v1/embeddings (misalnya untuk membangun basis data vektor). Model ini tidak pernah digunakan untuk menjawab permintaan chat. Kebijakan internal memilih model embedding-nya sendiri di pengaturan kebijakan.",
         "badge": "Embedding",
-        "empty": "No embedding models for clients.",
-        "add": "Add embedding model",
-        "remove": "Remove embedding model"
+        "empty": "Tidak ada model embedding untuk klien.",
+        "add": "Tambah model embedding",
+        "remove": "Hapus model embedding"
       }
     },
     "optimizer": {
@@ -2178,8 +2212,8 @@
         "removeFailed": "Kesalahan menghapus anggota"
       },
       "access": {
-        "creator": "Creator (does not restrict)",
-        "assigned": "Assigned (limits to its routers)"
+        "creator": "Pembuat (tidak membatasi)",
+        "assigned": "Ditugaskan (dibatasi ke router-nya)"
       }
     },
     "security": {
@@ -2200,10 +2234,10 @@
         "noneHint": "Tidak ada guardrail dan kebijakan PII yang berlaku pada router ini. Aturan yang disimpan di bawah kustom dipertahankan tetapi tidak digunakan."
       },
       "effective": {
-        "title": "Applies on this router",
-        "empty": "Nothing: no guardrail and no PII redaction.",
-        "loading": "Loading what applies",
-        "failed": "Could not load what applies on this router"
+        "title": "Berlaku pada router ini",
+        "empty": "Tidak ada: tidak ada guardrail dan tidak ada redaksi PII.",
+        "loading": "Memuat apa yang berlaku",
+        "failed": "Gagal memuat apa yang berlaku pada router ini"
       },
       "saveButton": "Simpan pengaturan keamanan",
       "saved": "Disimpan!",
@@ -2311,48 +2345,48 @@
       "noPolicies": "Tidak ada kebijakan"
     },
     "rewrite": {
-      "title": "Response rewrite",
+      "title": "Penulisan ulang respons",
       "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
-      "noPermission": "You don't have permission to view the response rewrite.",
-      "model": "Rewrite model",
-      "noModel": "Choose a model",
+      "noPermission": "Anda tidak memiliki izin untuk melihat penulisan ulang respons.",
+      "model": "Model penulisan ulang",
+      "noModel": "Pilih model",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
+      "privacy": "Privasi: teks jawaban (yang sudah dibersihkan oleh aturan PII) dikirim ke model penulisan ulang. Dengan model jarak jauh, teks tersebut keluar dari infrastruktur anda. Periksa ketentuan penggunaan penyedia dan kewajiban transparansi anda (EU AI Act) sebelum menerbitkan teks hasil penulisan ulang.",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",
         "medium": "Medium",
         "strong": "Strong"
       },
-      "timeout": "Timeout (ms)",
-      "maxInput": "Longest answer to rewrite (characters)",
-      "maxOutput": "Longest rewrite accepted (characters)",
-      "maxCost": "Extra cost cap per rewrite (USD)",
-      "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
-      "streamMaxChars": "Streaming: characters held before the rewrite",
-      "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
+      "timeout": "Batas waktu (ms)",
+      "maxInput": "Jawaban terpanjang untuk ditulis ulang (karakter)",
+      "maxOutput": "Penulisan ulang terpanjang yang diterima (karakter)",
+      "maxCost": "Batas biaya tambahan per penulisan ulang (USD)",
+      "maxCostHint": "Kosong: tanpa batas. Penulisan ulang yang berpotensi lebih mahal akan dilewati.",
+      "streamMaxChars": "Streaming: karakter yang ditahan sebelum penulisan ulang",
+      "streamTimeout": "Streaming: waktu yang diizinkan untuk mengumpulkan jawaban (ms)",
       "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
       "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
       "errors": {
-        "loadFailed": "Failed to load models",
-        "saveFailed": "Error saving rewrite",
-        "modelRequired": "Pick a rewrite model.",
-        "invalidNumber": "Enter a positive number."
+        "loadFailed": "Gagal memuat model",
+        "saveFailed": "Gagal menyimpan penulisan ulang",
+        "modelRequired": "Pilih model penulisan ulang.",
+        "invalidNumber": "Masukkan angka positif."
       },
       "defaultValue": "Default: {{value}}.",
-      "intensityHint": "How much the wording changes.",
-      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
-      "maxInputHint": "Longer answers are delivered as they are.",
-      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
-      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
-      "streamTimeoutHint": "Over it, the original is delivered.",
+      "intensityHint": "Seberapa besar perubahan kalimatnya.",
+      "timeoutHint": "Waktu yang diizinkan untuk satu penulisan ulang; jika lewat, teks asli yang dikirim.",
+      "maxInputHint": "Jawaban yang lebih panjang dikirim apa adanya.",
+      "maxOutputHint": "Penulisan ulang yang lebih panjang dibuang dan teks asli yang dikirim.",
+      "streamMaxCharsHint": "Teks jawaban yang ditampung sebelum penulisan ulang dimulai.",
+      "streamTimeoutHint": "Jika lewat, teks asli yang dikirim.",
       "policies": {
         "answer": {
-          "title": "Rewrite the answer",
-          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+          "title": "Tulis ulang jawaban",
+          "description": "Menulis ulang jawaban teks akhir dengan model di bawah. Nonaktif: jawaban dikirim apa adanya, tanpa panggilan tambahan dan tanpa biaya tambahan."
         }
       },
       "groups": {
@@ -2539,14 +2573,14 @@
       "addModel": "Tambah model",
       "discover": "Temukan model",
       "orphans": "Model tanpa koneksi ({{count}})",
-      "search": "Filter connections and models…",
-      "searchClear": "Clear filter",
-      "noMatch": "No connection or model matches the filter.",
-      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog"
+      "search": "Filter koneksi dan model…",
+      "searchClear": "Hapus filter",
+      "noMatch": "Tidak ada koneksi atau model yang cocok dengan filter.",
+      "loadFailed": "Model atau status kesehatan tidak dapat dimuat; pohon mungkin tidak lengkap.",
+      "importFromCatalog": "Impor dari katalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Koneksi tidak ditemukan."
     }
   },
   "models": {
@@ -2611,29 +2645,29 @@
         "range": "{{start}}–{{end}} dari {{count}}"
       },
       "import": {
-        "importTitle": "Import into {{label}}",
-        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to Connections",
+        "importTitle": "Impor ke {{label}}",
+        "importSubtitle": "Pilih model {{provider}} untuk ditambahkan ke koneksi ini. Anda tetap di sini setelah impor.",
+        "backToConnections": "Kembali ke koneksi",
         "selected": "{{count}} selected",
-        "importSelected": "Import selected",
+        "importSelected": "Impor yang dipilih",
         "clearSelection": "Clear",
-        "selectPage": "Select the models of this page",
+        "selectPage": "Pilih model di halaman ini",
         "selectRow": "Select {{id}}",
         "importing": "Importing…",
-        "imported": "{{count}} models imported into {{label}}.",
-        "importedNone": "No model imported.",
+        "imported": "{{count}} model diimpor ke {{label}}.",
+        "importedNone": "Tidak ada model yang diimpor.",
         "skipped": "Skipped: {{list}}",
-        "importFailed": "Import failed: {{error}}",
+        "importFailed": "Impor gagal: {{error}}",
         "skipReason": {
-          "not_in_catalog": "not in the catalog",
-          "id_taken": "id already used",
-          "already_present": "already on this connection"
+          "not_in_catalog": "tidak ada di katalog",
+          "id_taken": "id sudah digunakan",
+          "already_present": "sudah ada di koneksi ini"
         },
-        "connectionNotFound": "Connection not found.",
-        "present": "Already imported",
-        "enableNow": "Enable right away",
-        "goToModels": "Go to the models of this connection",
-        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
+        "connectionNotFound": "Koneksi tidak ditemukan.",
+        "present": "Sudah diimpor",
+        "enableNow": "Aktifkan langsung",
+        "goToModels": "Buka model koneksi ini",
+        "readOnly": "Hanya-baca: impor membutuhkan izin untuk mengelola koneksi dan menulis model."
       }
     },
     "form": {
@@ -2709,7 +2743,7 @@
         "decisionModelHint": "Model ini menjawab pertanyaan dengan opsi yang telah ditentukan (tidak menghasilkan teks). Tidak dapat melayani permintaan obrolan dan dikecualikan dari daftar model obrolan.",
         "notDeclared": "Tidak dinyatakan",
         "source": "Source",
-        "sourceUndeclared": "Source not declared",
+        "sourceUndeclared": "Sumber tidak dideklarasikan",
         "yes": "Ya",
         "no": "Tidak",
         "catalog": "Katalog",
@@ -2789,25 +2823,25 @@
         "metric": "Metrik",
         "type": "Tipe",
         "addLimit": "Tambah batas",
-        "windowSession": "Session (hours from first use)",
-        "windowDays": "N days from a start date",
-        "sessionHours": "Session length (hours)",
-        "periodDays": "Days / start date",
-        "anchorDate": "First period starts",
+        "windowSession": "Sesi (jam sejak penggunaan pertama)",
+        "windowDays": "N hari sejak tanggal mulai",
+        "sessionHours": "Durasi sesi (jam)",
+        "periodDays": "Hari / tanggal mulai",
+        "anchorDate": "Periode pertama dimulai",
         "status": {
           "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
-          "resetsAt": "Resets at",
+          "resetsAt": "Direset pada",
           "source": "Source",
-          "source_estimated": "Estimated by Routerly",
-          "source_provider": "Read from provider"
+          "source_estimated": "Diperkirakan oleh Routerly",
+          "source_provider": "Dibaca dari provider"
         },
-        "providerUnits": "Provider units",
-        "unitsPerCall": "Units per call",
-        "globalScope": "Shared by all routers (provider quota)",
-        "global": "all routers",
-        "providerWindow": "Provider window (real data)",
+        "providerUnits": "Unit provider",
+        "unitsPerCall": "Unit per panggilan",
+        "globalScope": "Dibagikan oleh semua router (kuota provider)",
+        "global": "semua router",
+        "providerWindow": "Jendela provider (data nyata)",
         "reference": "Source"
       },
       "providerLabels": {
@@ -2821,7 +2855,7 @@
     },
     "page": {
       "title": "Model",
-      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
+      "subtitle": "Pilih model dari provider mana pun dan ubah bersama-sama. Tambah, edit, kloning, dan hapus satu model dari halaman providernya.",
       "noPermission": "Anda tidak memiliki izin untuk melihat model.",
       "tabs": {
         "models": "Model",
@@ -2991,7 +3025,6 @@
       },
       "test": {
         "ok": "Berfungsi ({{ms}} ms)",
-        "oauthRejected": "Token OAuth koneksi {{connection}} tidak valid atau sudah kedaluwarsa",
         "code": {
           "model_not_offered": "Tidak ditawarkan oleh penyedia",
           "not_chat_model": "Bukan model chat: hanya berfungsi melalui API lain",
@@ -3002,7 +3035,8 @@
           "unreachable": "Penyedia tidak dapat dihubungi",
           "not_testable": "Tidak dapat diuji ({{kind}})",
           "upstream_error": "Penyedia mengembalikan kesalahan"
-        }
+        },
+        "oauthRejected": "Token OAuth koneksi {{connection}} tidak valid atau sudah kedaluwarsa"
       },
       "bulk": {
         "test": "Tes",
@@ -3437,8 +3471,8 @@
       "recentCalls": {
         "title": "Panggilan terbaru",
         "pendingFallbacks": "Then: {{models}}",
-        "pendingSummaryCached": "Compactor summary from cache",
-        "pendingSummaryComputed": "Compactor summary computed"
+        "pendingSummaryCached": "Ringkasan compactor dari cache",
+        "pendingSummaryComputed": "Ringkasan compactor dihitung"
       },
       "pagination": {
         "previous": "Sebelumnya",
@@ -3538,8 +3572,8 @@
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "clientAborted": "Client disconnected",
-      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
+      "clientAborted": "Klien terputus",
+      "clientAbortedHint": "Klien memutus koneksi sebelum stream berakhir. Panggilan provider selesai dan tetap ditagih.",
       "uncorrelated": "Tidak berkorelasi",
       "uncorrelatedHint": "Peristiwa ini tidak membawa trace id, jadi ditampilkan sendiri dan tidak pernah digabungkan dengan permintaan lain.",
       "unknownCost": "Biaya tidak diketahui",
@@ -3562,17 +3596,17 @@
     "live": {
       "live": "Live",
       "paused": "Paused",
-      "hint": "Requests still being served appear first and update as each step happens.",
-      "inProgress": "In progress",
+      "hint": "Permintaan yang masih dilayani muncul lebih dulu dan diperbarui saat setiap langkah terjadi.",
+      "inProgress": "Sedang berlangsung",
       "detail": "Details",
-      "noSteps": "No steps recorded yet.",
+      "noSteps": "Belum ada langkah yang tercatat.",
       "stage": {
         "routing": "Routing",
-        "attempt": "Attempt {{n}} sent",
-        "streaming": "Attempt {{n}} answering",
-        "retrying": "Trying the next model",
+        "attempt": "Percobaan {{n}} dikirim",
+        "streaming": "Percobaan {{n}} menjawab",
+        "retrying": "Mencoba model berikutnya",
         "completing": "Completing",
-        "guardrail": "Checking guardrails",
+        "guardrail": "Memeriksa guardrail",
         "working": "Working"
       }
     }
@@ -3759,13 +3793,13 @@
     "ssoBadgeHint": "Dibuat melalui single sign-on: tidak dapat masuk dengan kata sandi.",
     "suspendedBadge": "Ditangguhkan",
     "suspendedHint": "Grup penyedia identitasnya tidak lagi cocok dengan peran mana pun. Akun ini tidak dapat menggunakan Routerly sampai masuk lagi dengan grup yang dipetakan.",
-    "ssoProviderDeleted": "Sistem sign-in dihapus",
-    "ssoProviderOff": "(nonaktif)",
-    "noEmail": "tidak ada email dari sistem sign-in",
     "actions": {
       "edit": "Edit",
       "delete": "Hapus"
-    }
+    },
+    "ssoProviderDeleted": "Sistem sign-in dihapus",
+    "ssoProviderOff": "(nonaktif)",
+    "noEmail": "tidak ada email dari sistem sign-in"
   },
   "userEdit": {
     "title": "Edit pengguna",
@@ -4005,9 +4039,9 @@
     "checkItWorked": {
       "title": "Periksa itu berhasil",
       "restart": "Restart {{client}}, kirimkan prompt, lalu cari panggilan di",
-      "restartAgent": "Mulai ulang agen, kirimi pesan dari Microsoft 365 Copilot, lalu cari panggilan di",
       "usageLink": "Penggunaan",
-      "cliReports": "Dari mesin yang sama, CLI melaporkan apa yang ditemukannya:"
+      "cliReports": "Dari mesin yang sama, CLI melaporkan apa yang ditemukannya:",
+      "restartAgent": "Mulai ulang agen, kirimi pesan dari Microsoft 365 Copilot, lalu cari panggilan di"
     },
     "chatgptDesktop": {
       "scope": "Hanya mode Codex di aplikasi yang melewati Routerly. Chat standar tidak tercakup: prompt-nya tidak sampai ke Routerly.",
@@ -4219,8 +4253,7 @@
       "thresholds": "Ambang batas token",
       "output": "Batas token keluaran",
       "client": "Nilai yang sudah dikirim klien"
-    },
-    "hint": "Biarkan router mengatur effort, max output tokens, dan verbosity untuk setiap permintaan, berdasarkan perkiraan kompleksitasnya. Default nonaktif: saat nonaktif, panggilan upstream tidak diubah."
+    }
   },
   "privacy": {
     "title": "Privasi",
@@ -4254,19 +4287,19 @@
       "regionPlaceholder": "misal eu, us, eu-west-1",
       "referencePlaceholder": "URL atau catatan (jangan rahasia)",
       "expiresPlaceholder": "default: 365 hari setelah verifikasi",
-      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
-      "verifiedAtHint": "The day you checked this claim.",
-      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
-      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
-      "expiresDefault": "Default: 365 days after verification."
+      "sourceHint": "Terverifikasi: Anda telah memeriksanya terhadap ketentuan provider atau kontrak anda. Operator: pengaturan atau pernyataan anda sendiri.",
+      "verifiedAtHint": "Tanggal Anda memeriksa klaim ini.",
+      "expiresHint": "Biarkan kosong untuk default: berlaku 365 hari setelah tanggal verifikasi. Setelah itu klaim dianggap tidak diketahui.",
+      "referenceHint": "Asal klaim: URL atau catatan singkat. Jangan pernah berupa rahasia.",
+      "expiresDefault": "Default: 365 hari setelah verifikasi."
     },
     "metadata": {
       "hint": "Apa yang dijanjikan penyedia untuk koneksi ini. Properti yang tidak diatur tidak diketahui dan tidak pernah memenuhi persyaratan.",
       "inherited": "Diturunkan dari koneksi: {{value}}",
       "inheritedNone": "Tidak dideklarasikan pada koneksi (tidak diketahui)",
       "ownHint": "Mendeklarasikan nilai di sini menimpa koneksi untuk model ini.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
-      "inheritedOverride": "Overrides the connection ({{value}})"
+      "usedBy": "Klaim ini diperiksa terhadap persyaratan privasi setiap router yang menggunakan model ini (router, tab routing). Tanpa klaim yang dideklarasikan, model dikecualikan setiap kali sebuah router membutuhkannya.",
+      "inheritedOverride": "Menggantikan koneksi ({{value}})"
     },
     "errors": {
       "invalid": "Perbaiki kesalahan metadata privasi sebelum menyimpan.",
@@ -4316,7 +4349,7 @@
       "loading": "Memuat kelayakan...",
       "role": {
         "candidate": "Kandidat",
-        "routing-llm": "Routing LLM",
+        "routing-llm": "LLM perutean",
         "guardrail": "Guardrail",
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Konfigurasi panggilan",
@@ -4358,14 +4391,14 @@
       "call": "Panggilan"
     },
     "effects": {
-      "title": "Effect on routers",
-      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
-      "notUsed": "Not used by any router with requirements.",
-      "eligible": "satisfies the requirements",
-      "excluded": "is excluded",
+      "title": "Efek pada router",
+      "hint": "Router dengan persyaratan privasi dan cara mereka menilai deklarasi ini (versi tersimpan).",
+      "none": "Belum ada router yang memiliki persyaratan privasi. Atur di tab perutean router.",
+      "notUsed": "Tidak digunakan oleh router mana pun yang memiliki persyaratan.",
+      "eligible": "memenuhi persyaratan",
+      "excluded": "dikecualikan",
       "open": "Open routing tab",
-      "loadFailed": "Could not load the effect on routers."
+      "loadFailed": "Tidak dapat memuat efek pada router."
     }
   },
   "permissionPicker": {
@@ -4693,6 +4726,12 @@
       "deleteFailed": "Gagal menghapus grup pengeluaran"
     }
   },
+  "apiErrors": {
+    "model_not_selectable": "Model berikut tidak dapat menerima trafik: {{models}}. Aktifkan di halaman Model atau pilih yang lain.",
+    "api_key_required": "Ollama Cloud memerlukan kunci API. Buat satu di ollama.com/settings/keys",
+    "authorization_expired": "Otorisasi GitHub kedaluwarsa atau dicabut. Otorisasi lagi.",
+    "github_unreachable": "GitHub tidak dapat dijangkau. Coba lagi."
+  },
   "access": {
     "title": "Akses",
     "intro": "Sistem sign-in (single sign-on) memungkinkan orang masuk dengan penyedia identitas anda. Akun dibuat saat login pertama; peran dan router didapat dari grup yang dikirim penyedia. Anda dapat mengaktifkan beberapa sistem sekaligus.",
@@ -4906,11 +4945,5 @@
       "groupsAttribute": "Atribut grup",
       "groupsAttributeHint": "Atribut pengguna yang mencantumkan grup. Kosongkan untuk memberOf. Diabaikan jika DN dasar grup diatur."
     }
-  },
-  "apiErrors": {
-    "model_not_selectable": "Model berikut tidak dapat menerima trafik: {{models}}. Aktifkan di halaman Model atau pilih yang lain.",
-    "api_key_required": "Ollama Cloud memerlukan kunci API. Buat satu di ollama.com/settings/keys",
-    "authorization_expired": "Otorisasi GitHub kedaluwarsa atau dicabut. Otorisasi lagi.",
-    "github_unreachable": "GitHub tidak dapat dijangkau. Coba lagi."
   }
 }

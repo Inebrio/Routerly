@@ -329,7 +329,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Compactor summary model and the privacy diagnostics — `destinationModels` (`routing/privacy-diagnostics.ts`) does not list the `summaryModelId` of the router compactor, so a privacy report can miss the model that receives the compacted text. Not caused by this change. Where: `modules/routing/privacy-diagnostics.ts`. Status: open, to verify.
 
 ## Added by ROUT-894 (decision routing policy, 26/11/2026)
-- Dashboard — a `decision` routing policy set by API or CLI has no form in the policies editor (name, description and effective settings are translated; the editor keeps its config on save). Evidence: `ALL_POLICY_TYPES` in `components/RoutingPoliciesEditor.tsx`. Status: open, covered by ROUT-896.
+- Dashboard — a `decision` routing policy set by API or CLI has no form in the policies editor (name, description and effective settings are translated; the editor keeps its config on save). Evidence: `ALL_POLICY_TYPES` in `components/RoutingPoliciesEditor.tsx`. Status: fixed in ROUT-896 (form in `components/DecisionPolicyFields.tsx`, translated in every locale).
 - Privacy eligibility panel — intro, blocking warning and «Declare claims» are still in English in `de` (to count in the other locales). Evidence: `/opt/routerly/evidence/ROUT-894/dev/privacy-ruoli-de-dark.png`. Found ROUT-894. Status: open.
 
 ## Found during ROUT-898 (26/11/2026)
@@ -390,6 +390,12 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - `routerly mcp-server list` (Address column) joins the arguments of a local server with spaces, so an empty argument or leading spaces are not visible (`show --json` is exact). Found by the test of return 3. Status: open.
 - Fixed with ROUT-829 (return 3): `mcpServers.form.commandChanged` in `it` and the Italian guide `docs/guides/mcp-gateway.it.md` named the button «Scopri strumenti» instead of «Rileva strumenti».
 
+## Added by ROUT-896 (decision policy dashboard, 27/11/2026)
+- Intents on a routing profile had no way to pick candidate models, so a `decision` profile in mode intents could not be saved. Status: fixed in ROUT-896 (**Candidate models** inside each intent card, `IntentsEditor` `modelPool`).
+- Routing policy form — a router picks intent candidate models with chips on its target model rows, a profile with a `MultiSelect` in each intent card: two controls for one association. Where: `pages/router/RouterRoutingTab.tsx`, `components/IntentsEditor.tsx`. Status: open.
+- Trace, generic rows — `excludes`, `router:abstained policies [...]` and the `router:policies` JSON are shown raw. Where: `components/TraceEntryRenderer.tsx`. Found by the test of ROUT-896. Status: open.
+- Locales — the word for an intent is not one per language: the mode label reads `common.routingPolicies.settings.modeIntents` (de «Absichten», translated in most languages), while several sentences keep «intent»/«Intent» (de, id, az, bn, fa, vi and others; `decision.intentsHint`, `trace.decisionPolicy.intent`, `semantic-intent` texts). Where: `packages/dashboard/src/locales`. Found while fixing the second return of ROUT-896. Status: open.
+- Decision policy form — with only a disabled decision model the select is empty with a link, not the empty state. Where: `components/DecisionPolicyFields.tsx`. Status: open.
 ## Found during ROUT-588 (27/11/2026)
 - Usage Calls list: dates follow the browser locale, not the dashboard language (`CallsList` uses `toLocaleString()`), and the period preset reads "This month" in Italian. Evidence: `/opt/routerly/evidence/ROUT-588/dev-r3-usage-mcp-it-dark.png`. Status: open. (Outcome badges in English: fixed in ROUT-588.)
 - Usage Calls list: an MCP call is headed "No router" and "Uncorrelated", labels that describe model requests. Status: open.

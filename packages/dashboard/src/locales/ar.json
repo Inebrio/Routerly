@@ -238,7 +238,7 @@
         "cheapest": "سياسة الأقل تكلفة",
         "model-preference": "سياسة تفضيل النموذج",
         "quota-first": "سياسة quota-first",
-        "decision": "سياسة القرار",
+        "decision": "نموذج القرار",
         "quota-reserve": "سياسة حجز الحصة"
       },
       "descriptions": {
@@ -255,7 +255,7 @@
         "semantic-intent": "تصنّف الطلب حسب النية الدلالية باستخدام التضمينات، ثم تقيّد مجموعة المرشحين بالنماذج المرتبطة بتلك النية. المطابقات الواثقة تُصفّي المجموعة بشكل صارم؛ المطابقات الغامضة تدمج أفضل مجموعتين؛ الطلبات غير المعروفة تمرّر جميع المرشحين.",
         "model-preference": "عندما يطلب العميل نموذجًا محددًا (وليس routerly/ada)، تمنح مكافأة قابلة للتهيئة لذلك النموذج. عندما لا يُعبَّر عن تفضيل، تمتنع السياسة. يتحكم الموضع في القائمة بمدى وزن التفضيل مقابل السياسات الأخرى.",
         "quota-first": "يفضّل النماذج التي لا يزال لاتصالها حصة مجانية. عند نفادها يحصل النموذج على الدرجة الأساسية أو تتم تجربته كخيار أخير فقط.",
-        "decision": "يقيّم نموذج القرار كل مرشح بالنسبة إلى الطلب. إذا لم يكن واثقًا أو لم يُجب، لا تتدخل السياسة.",
+        "decision": "يقيّم نموذج القرار الطلب. في وضع $t(common.routingPolicies.settings.modeModels) يمنح درجة لكل مرشّح؛ وفي وضع $t(common.routingPolicies.settings.modeIntents) يتعرّف على الفئة ويستبعد المرشّحين خارجها. إذا لم يكن متأكدًا أو لم يُجب، لا يعمل هذا السياسة.",
         "quota-reserve": "يحجز الجزء الأخير من حصة المزوّد لأجهزة التوجيه ذات الأولوية. تحت الاحتياطي، تجرّب أجهزة التوجيه الأخرى نماذج pay-per-use أولاً ثم النموذج القائم على الحصة بعدها؛ لا يُستبعد النموذج أبداً ولا يُحظر أي طلب."
       },
       "selectModel": "اختر نموذجًا",
@@ -347,7 +347,26 @@
       "noExamples": "لا توجد أمثلة بعد. أضف عبارات تمثيلية أدناه.",
       "noPolicies": "لا توجد سياسات توجيه مُكوّنة.",
       "nonePlaceholder": "لا شيء",
-      "thinkingHint": "إذا تم تفعيله ويدعم نموذج التوجيه ذلك، يُستخدم التفكير الممتد لاتخاذ قرارات توجيه أكثر دقة. هذا يزيد زمن الاستجابة بشكل كبير."
+      "thinkingHint": "إذا تم تفعيله ويدعم نموذج التوجيه ذلك، يُستخدم التفكير الممتد لاتخاذ قرارات توجيه أكثر دقة. هذا يزيد زمن الاستجابة بشكل كبير.",
+      "decision": {
+        "addModel": "إضافة نموذج قرار",
+        "modePick": "اختر كيف يقيّم النموذج الطلب.",
+        "modelsHint": "يمنح درجة لكل مرشّح في الموجّه. تُرجَّح درجاته مع السياسات الأخرى.",
+        "intentsModeHint": "يتعرّف على فئة الطلب ويحتفظ بمرشّحي تلك الفئة فقط.",
+        "intentsHint": "كل نيّة تجمع عبارات مثال لفئة واحدة. حدّد النماذج المرشّحة لكل نيّة في تبويب $t(routers.layout.tabs.routing) الخاص بالموجّه.",
+        "guidanceHint": "ينطبق إرشاد كل نموذج ($t(routers.routing.targetModels.promptDefinition)) ضمن النماذج المستهدفة في علامة تبويب $t(routers.layout.tabs.routing) الخاصة بالموجّه على هذه السياسة أيضًا.",
+        "minConfidenceHint": "أقل من هذه الثقة لا تعمل السياسة.",
+        "intentsProfileHint": "تجمع كل نية عبارات مثال لفئة واحدة. اختر النماذج المرشحة لكل نية في بطاقتها.",
+        "intentModels": "النماذج المرشحة",
+        "errors": {
+          "mode": "$t(common.routingPolicies.labels.decision): اختر كيفية تقييم النموذج ($t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents)).",
+          "model": "$t(common.routingPolicies.labels.decision): اختر نموذج قرار.",
+          "intents": "$t(common.routingPolicies.labels.decision): أضف نية واحدة على الأقل.",
+          "examples": "النية {{intent}}: أضف مثالًا واحدًا على الأقل.",
+          "models": "النية {{intent}}: اختر نموذجًا مرشحًا واحدًا على الأقل.",
+          "other": "$t(common.routingPolicies.labels.decision): قيمة {{field}} غير صالحة."
+        }
+      }
     },
     "securityRules": {
       "applyTo": "تطبيق على",
@@ -461,7 +480,6 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "رمز OAuth للاشتراك",
-        "tokenWhitespace": "يحتوي الرمز على مسافات أو أسطر جديدة في الداخل. الصق الرمز كاملاً من جديد دون ذلك.",
         "authFilePathLabel": "مسار ملف المصادقة",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (الافتراضي)",
@@ -473,7 +491,8 @@
         "openaiLoginStep": "سجّل الدخول إلى تطبيق Codex لسطح المكتب بحساب ChatGPT Plus/Pro الخاص بك.",
         "openaiAutoRefreshStep": "تقرأ Routerly رمز الوصول الخاص بك من <code>~/.codex/auth.json</code> وتجدده تلقائيًا. لا حاجة للنسخ واللصق يدويًا.",
         "openaiAuthFilePathStep": "اترك حقل <em>مسار ملف المصادقة</em> فارغًا لاستخدام الإعداد الافتراضي، أو أدخل مسارًا مخصصًا إذا كان تطبيق Codex يخزّن المصادقة في مكان آخر.",
-        "openaiTermsNote": "قد يخالف استخدام الاشتراك عبر بوابة شروط المزوّد."
+        "openaiTermsNote": "قد يخالف استخدام الاشتراك عبر بوابة شروط المزوّد.",
+        "tokenWhitespace": "يحتوي الرمز على مسافات أو أسطر جديدة في الداخل. الصق الرمز كاملاً من جديد دون ذلك."
       },
       "copyCode": {
         "copiedTooltip": "تم النسخ!",
@@ -498,12 +517,12 @@
         "claudeCode": "شغّل هذا مرة واحدة، من أي مكان. يخزّن Claude Code الخادم في <code>~/.claude.json</code>.",
         "claudeDesktop": "ضع هذا في <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (على ويندوز، <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)، ثم أعد تشغيل التطبيق. يشغّل الأمر CLI، لذا يجب أن يكون <code>routerly</code> ضمن PATH.",
         "codex": "ضع هذا في <code>~/.codex/config.toml</code>. يقرأ Codex الرمز من البيئة، لذا صدّره في الصدفة التي تبدأ منها Codex.",
-        "chatgptDesktop": "افتح <code>~/.codex/config.toml</code> (أو <code>$CODEX_HOME/config.toml</code> إذا كان المتغير معيّنًا)، والصق هذه الكتلة في نهاية الملف، ثم أعد تشغيل ChatGPT Desktop. يقرأ التطبيق هذا الملف في وضع Codex؛ وضع الدردشة غير مشمول.",
         "opencode": "ضع هذا في <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "شغّل هذا مرة واحدة. يستخدم OpenClaw افتراضيًا نقل sse، وهو ما لا يقدمه Routerly، لذا يتم تحديد النقل صراحةً.",
         "cursor": "ضع هذا في <code>~/.cursor/mcp.json</code>، أو في <code>.cursor/mcp.json</code> لتخصيصه بمشروع واحد.",
         "cline": "ضع هذا في <code>~/.cline/mcp.json</code>، أو ألصقه في Configure MCP Servers ضمن لوحة Cline.",
-        "zed": "ضع هذا في ملف <code>settings.json</code> الخاص بـ Zed، بجانب أي context server آخر."
+        "zed": "ضع هذا في ملف <code>settings.json</code> الخاص بـ Zed، بجانب أي context server آخر.",
+        "chatgptDesktop": "افتح <code>~/.codex/config.toml</code> (أو <code>$CODEX_HOME/config.toml</code> إذا كان المتغير معيّنًا)، والصق هذه الكتلة في نهاية الملف، ثم أعد تشغيل ChatGPT Desktop. يقرأ التطبيق هذا الملف في وضع Codex؛ وضع الدردشة غير مشمول."
       }
     },
     "unsavedChanges": {
@@ -640,7 +659,9 @@
           "no_data": "لا توجد بيانات الحصة",
           "read_error": "تعذر قراءة الحصة",
           "no_usable_window": "لا توجد نافذة للمقارنة"
-        }
+        },
+        "score": "النتيجة",
+        "confidence": "درجة الثقة"
       },
       "decisionCode": {
         "no_model": "لم يُهيّأ أي نموذج قرار",
@@ -673,6 +694,19 @@
         "demoted": "نُقل للمركز الأخير",
         "priority": "router ذو الأولوية",
         "sourceHeader": "رأس المزود"
+      },
+      "decisionPolicy": {
+        "abstained": "لم تعمل",
+        "confidence": "الثقة / الحد",
+        "intent": "النيّة المتعرَّف عليها",
+        "kept": "النماذج المتبقية",
+        "reason": {
+          "uncertain": "غير واثق بما يكفي: لم تعمل السياسة.",
+          "unavailable": "نموذج القرار غير متاح أو لم يُجب في الوقت المناسب.",
+          "skipped": "السياسة لا تنطبق على هذا الطلب.",
+          "no_intent": "لا يناسب الطلب أي نيّة.",
+          "no_candidate": "لا يوجد أي نموذج من النيّة المتعرَّف عليها نشط على هذا الموجّه."
+        }
       },
       "panel": {
         "routerRequest": "طلب الموجّه",
@@ -2991,7 +3025,6 @@
       },
       "test": {
         "ok": "يعمل ({{ms}} ms)",
-        "oauthRejected": "توكن OAuth للاتصال {{connection}} غير صالح أو منتهي الصلاحية",
         "code": {
           "model_not_offered": "غير متوفر من المزود",
           "not_chat_model": "ليس نموذج chat: يعمل فقط عبر API آخر",
@@ -3002,7 +3035,8 @@
           "unreachable": "لا يمكن الوصول إلى المزود",
           "not_testable": "لا يمكن اختباره ({{kind}})",
           "upstream_error": "أعاد المزود خطأً"
-        }
+        },
+        "oauthRejected": "توكن OAuth للاتصال {{connection}} غير صالح أو منتهي الصلاحية"
       },
       "bulk": {
         "test": "اختبار",
@@ -3562,17 +3596,17 @@
     "live": {
       "live": "Live",
       "paused": "Paused",
-      "hint": "Requests still being served appear first and update as each step happens.",
-      "inProgress": "In progress",
+      "hint": "تظهر الطلبات التي لا تزال قيد المعالجة أولًا وتتحدّث مع حدوث كل خطوة.",
+      "inProgress": "قيد التنفيذ",
       "detail": "Details",
-      "noSteps": "No steps recorded yet.",
+      "noSteps": "لم تُسجَّل أي خطوات بعد.",
       "stage": {
         "routing": "Routing",
-        "attempt": "Attempt {{n}} sent",
-        "streaming": "Attempt {{n}} answering",
-        "retrying": "Trying the next model",
+        "attempt": "أُرسلت المحاولة {{n}}",
+        "streaming": "المحاولة {{n}} تستجيب",
+        "retrying": "محاولة النموذج التالي",
         "completing": "Completing",
-        "guardrail": "Checking guardrails",
+        "guardrail": "فحص الضوابط",
         "working": "Working"
       }
     }
@@ -3759,13 +3793,13 @@
     "ssoBadgeHint": "تم إنشاؤه عبر تسجيل الدخول الأحادي: لا يمكنه تسجيل الدخول بكلمة مرور.",
     "suspendedBadge": "موقوف",
     "suspendedHint": "لم تعد مجموعات مزوّد الهوية الخاصة به تتطابق مع أي دور. لا يمكنه استخدام Routerly حتى يسجّل الدخول مجددًا بمجموعة مرتبطة.",
-    "ssoProviderDeleted": "تم حذف نظام تسجيل الدخول",
-    "ssoProviderOff": "(إيقاف)",
-    "noEmail": "لم يصل بريد إلكتروني من نظام تسجيل الدخول",
     "actions": {
       "edit": "تعديل",
       "delete": "إزالة"
-    }
+    },
+    "ssoProviderDeleted": "تم حذف نظام تسجيل الدخول",
+    "ssoProviderOff": "(إيقاف)",
+    "noEmail": "لم يصل بريد إلكتروني من نظام تسجيل الدخول"
   },
   "userEdit": {
     "title": "تعديل المستخدم",
@@ -4005,9 +4039,9 @@
     "checkItWorked": {
       "title": "تحقق من أن الأمر نجح",
       "restart": "أعِد تشغيل {{client}}، وأرسِل له مطالبة، ثم ابحث عن الطلب في",
-      "restartAgent": "أعِد تشغيل الوكيل، وأرسِل إليه رسالة من Microsoft 365 Copilot، ثم ابحث عن الطلب في",
       "usageLink": "الاستخدام",
-      "cliReports": "من نفس الجهاز، تُبلّغ واجهة سطر الأوامر بما تجده:"
+      "cliReports": "من نفس الجهاز، تُبلّغ واجهة سطر الأوامر بما تجده:",
+      "restartAgent": "أعِد تشغيل الوكيل، وأرسِل إليه رسالة من Microsoft 365 Copilot، ثم ابحث عن الطلب في"
     },
     "chatgptDesktop": {
       "scope": "وضع Codex في التطبيق وحده يمر عبر Routerly. الدردشة العادية غير مشمولة: طلباتها لا تصل إلى Routerly.",
@@ -4264,7 +4298,7 @@
       "inherited": "موروث من الاتصال: {{value}}",
       "inheritedNone": "غير مُعلَن عن الاتصال (غير معروف)",
       "ownHint": "إعلان قيمة هنا يعوّض الاتصال لهذا النموذج.",
-      "usedBy": "هذه الادعاءات يتم التحقق منها وفق متطلبات الخصوصية لكل router يستخدم هذا النموذج (router، تبويب Routing). بدون ادعاء مُعلن يتم استبعاد النموذج عندما يطلبه router.",
+      "usedBy": "هذه الادعاءات يتم التحقق منها وفق متطلبات الخصوصية لكل router يستخدم هذا النموذج (router، تبويب routing). بدون ادعاء مُعلن يتم استبعاد النموذج عندما يطلبه router.",
       "inheritedOverride": "يتجاوز الاتصال ({{value}})"
     },
     "errors": {
@@ -4692,6 +4726,12 @@
       "deleteFailed": "فشل في حذف مجموعة الإنفاق"
     }
   },
+  "apiErrors": {
+    "model_not_selectable": "لا يمكن لهذه النماذج استقبال الحركة: {{models}}. فعّلها من صفحة النماذج أو اختر غيرها.",
+    "api_key_required": "تحتاج Ollama Cloud إلى مفتاح API. أنشئ مفتاحًا على ollama.com/settings/keys",
+    "authorization_expired": "انتهت صلاحية تفويض GitHub أو أُلغي. أعد التفويض.",
+    "github_unreachable": "تعذّر الوصول إلى GitHub. حاول مرة أخرى."
+  },
   "access": {
     "title": "الوصول",
     "intro": "أنظمة تسجيل الدخول (تسجيل الدخول الأحادي) تتيح للأشخاص الدخول عبر موفر الهوية الخاص بكم. تُنشأ الحسابات عند أول تسجيل دخول؛ الدور وrouters تأتيان من المجموعات التي يرسلها الموفر. يمكنك إبقاء عدة أنظمة نشطة في آن واحد.",
@@ -4905,11 +4945,5 @@
       "groupsAttribute": "سمة المجموعات",
       "groupsAttributeHint": "سمة المستخدم التي تسرد المجموعات. اتركها فارغة لاستخدام memberOf. يتم تجاهلها عند تعيين DN أساسي للمجموعات."
     }
-  },
-  "apiErrors": {
-    "model_not_selectable": "لا يمكن لهذه النماذج استقبال الحركة: {{models}}. فعّلها من صفحة النماذج أو اختر غيرها.",
-    "api_key_required": "تحتاج Ollama Cloud إلى مفتاح API. أنشئ مفتاحًا على ollama.com/settings/keys",
-    "authorization_expired": "انتهت صلاحية تفويض GitHub أو أُلغي. أعد التفويض.",
-    "github_unreachable": "تعذّر الوصول إلى GitHub. حاول مرة أخرى."
   }
 }

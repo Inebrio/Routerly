@@ -1,5 +1,6 @@
 import { windowPacingConfigIssues, WINDOW_PACING_RANGES, type ContextPolicyConfig, type WindowPacingIssue } from '@routerly/shared';
-import type { RoutingPolicy } from '../api';
+import type { TFunction } from 'i18next';
+import type { ApiError, RoutingPolicy } from '../api';
 
 /** i18n key of the first invalid context-policy field (mirrors the server rules), or undefined. */
 export function contextPolicyError(config: ContextPolicyConfig | undefined): string | undefined {
@@ -37,4 +38,46 @@ export function windowPacingProblems(config: unknown): WindowPacingProblem[] {
     const range = (WINDOW_PACING_RANGES as Record<string, { min: number; max: number }>)[field];
     return { path: field, key: `${WP}.errors.${CODE_KEY[i.code]}`, params: { field, key: field, ...(range ?? {}) } };
   });
+}
+
+const DEC = 'common.routingPolicies.decision.errors';
+
+/** A missing piece of an enabled `decision` policy: where it is, and the i18n key and values to show it. */
+export interface DecisionProblem { field: 'mode' | 'model' | 'intents' | 'examples' | 'models' | 'other'; intent?: string; key: string; params: { intent?: string; field?: string } }
+
+const decisionProblem = (field: DecisionProblem['field'], params: DecisionProblem['params'] = {}): DecisionProblem =>
+  ({ field, key: `${DEC}.${field}`, params, ...(params.intent !== undefined && { intent: params.intent }) });
+
+/**
+ * What the service will ask for on an enabled `decision` policy (`decisionPolicyFields`). Shown next to the fields,
+ * never blocking: the service accepts a stored incomplete record that is saved unchanged.
+ */
+export function decisionPolicyProblems(config: unknown): DecisionProblem[] {
+  const c = (config ?? {}) as { mode?: string; model?: string; intents?: Record<string, { examples?: string[]; candidate_models?: string[] }> };
+  const out: DecisionProblem[] = [];
+  if (!c.model) out.push(decisionProblem('model'));
+  if (!c.mode) out.push(decisionProblem('mode'));
+  if (c.mode !== 'intents') return out;
+  const intents = Object.entries(c.intents ?? {});
+  if (intents.length === 0) out.push(decisionProblem('intents'));
+  for (const [intent, def] of intents) {
+    if (!def.examples?.length) out.push(decisionProblem('examples', { intent }));
+    if (!def.candidate_models?.length) out.push(decisionProblem('models', { intent }));
+  }
+  return out;
+}
+
+/** The service's 400 on a `decision` policy said in the user's language, field and reason; undefined for other errors. */
+export function decisionErrorText(t: TFunction, err: unknown): string | undefined {
+  const lines = ((err as ApiError | undefined)?.fields ?? []).flatMap(({ path }) => {
+    const m = /^policies\[\d+\]\.config\.(.+)$/.exec(path ?? '');
+    if (!m) return [];
+    const rest = m[1]!;
+    const intent = /^intents\.(.+)\.(examples|candidate_models)(\[\d+\])?$/.exec(rest);
+    const p = intent
+      ? decisionProblem(intent[2] === 'examples' ? 'examples' : 'models', { intent: intent[1]! })
+      : rest === 'mode' || rest === 'model' || rest === 'intents' ? decisionProblem(rest) : decisionProblem('other', { field: rest });
+    return [t(p.key, p.params)];
+  });
+  return lines.length ? [...new Set(lines)].join(' ') : undefined;
 }

@@ -255,7 +255,7 @@
         "semantic-intent": "Classifies the request by semantic intent using embeddings, then restricts the candidate pool to the models mapped to that intent. Confident matches hard-filter the pool; ambiguous matches merge top-2 pools; unknown requests pass all candidates through.",
         "model-preference": "When the client requests a specific model (not routerly/ada), awards a configurable bonus score to that model. When no preference is expressed, the policy abstains. Position in the list controls how much the preference weighs against other policies.",
         "quota-first": "Prefers models whose connection still has free quota. When it runs out, the model gets the base score or is tried only as a last resort.",
-        "decision": "A decision model scores every candidate for the request. If it is unsure or does not answer, the policy abstains.",
+        "decision": "A decision model judges the request. In $t(common.routingPolicies.settings.modeModels) mode it scores each candidate; in $t(common.routingPolicies.settings.modeIntents) mode it recognises the category and excludes the candidates outside it. If it is unsure or does not answer, the policy does not act.",
         "quota-reserve": "Keeps the last part of a provider quota for the priority routers. Below the reserve, the other routers try the pay-per-use models first and the quota-based model only after them; the model is never excluded and no request is blocked."
       },
       "selectModel": "Select model",
@@ -347,7 +347,26 @@
       "noExamples": "No examples yet. Add representative phrases below.",
       "noPolicies": "No routing policies configured.",
       "nonePlaceholder": "none",
-      "thinkingHint": "If enabled and the routing model supports it, extended thinking is used for more accurate routing decisions. This increases latency significantly."
+      "thinkingHint": "If enabled and the routing model supports it, extended thinking is used for more accurate routing decisions. This increases latency significantly.",
+      "decision": {
+        "addModel": "Add a decision model",
+        "modePick": "Choose how the model judges the request.",
+        "modelsHint": "It scores each candidate of the router. Its scores weigh together with the other policies.",
+        "intentsModeHint": "It recognises the category of the request and keeps only the candidates of that category.",
+        "intentsHint": "Each intent groups example phrases of one category. Set the candidate models of each intent on the router's $t(routers.layout.tabs.routing) tab.",
+        "guidanceHint": "The per-model guidance ($t(routers.routing.targetModels.promptDefinition)) under the target models on the router's $t(routers.layout.tabs.routing) tab applies to this policy too.",
+        "minConfidenceHint": "Below this confidence the policy does not act.",
+        "intentsProfileHint": "Each intent groups example phrases of one category. Choose the candidate models of each intent in its card.",
+        "intentModels": "Candidate models",
+        "errors": {
+          "mode": "$t(common.routingPolicies.labels.decision): choose how the model judges ($t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents)).",
+          "model": "$t(common.routingPolicies.labels.decision): choose a decision model.",
+          "intents": "$t(common.routingPolicies.labels.decision): add at least one intent.",
+          "examples": "Intent {{intent}}: add at least one example.",
+          "models": "Intent {{intent}}: choose at least one candidate model.",
+          "other": "$t(common.routingPolicies.labels.decision): the value of {{field}} is not valid."
+        }
+      }
     },
     "securityRules": {
       "applyTo": "Apply to",
@@ -461,7 +480,6 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "Subscription OAuth token",
-        "tokenWhitespace": "The token has spaces or line breaks inside. Paste the token again without them.",
         "authFilePathLabel": "Auth file path",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (default)",
@@ -473,7 +491,8 @@
         "openaiLoginStep": "Log in to the Codex desktop app with your ChatGPT Plus/Pro account.",
         "openaiAutoRefreshStep": "Routerly reads your access token from <code>~/.codex/auth.json</code> and refreshes it automatically. No manual copy/paste needed.",
         "openaiAuthFilePathStep": "Leave the <em>$t(common.connectionFields.subscriptionProvider.authFilePathLabel)</em> field blank to use the default, or enter a custom path if your Codex app stores auth elsewhere.",
-        "openaiTermsNote": "Subscription use via a gateway may be against the provider's terms."
+        "openaiTermsNote": "Subscription use via a gateway may be against the provider's terms.",
+        "tokenWhitespace": "The token has spaces or line breaks inside. Paste the token again without them."
       },
       "copyCode": {
         "copiedTooltip": "Copied!",
@@ -497,13 +516,13 @@
       "hints": {
         "claudeCode": "Run this once, anywhere. Claude Code stores the server in <code>~/.claude.json</code>.",
         "claudeDesktop": "Put this in <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (on Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), then restart the app. It spawns the CLI, so <code>routerly</code> must be on your PATH.",
-        "chatgptDesktop": "Open <code>~/.codex/config.toml</code> (or <code>$CODEX_HOME/config.toml</code> if that variable is set), paste this block at the end of the file, then restart ChatGPT Desktop. The app reads this file in its Codex mode; the chat mode is not covered.",
         "codex": "Put this in <code>~/.codex/config.toml</code>. Codex reads the token from the environment, so export it in the shell you start Codex from.",
         "opencode": "Put this in <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Run this once. OpenClaw defaults to the sse transport, which Routerly does not serve, so the transport is set explicitly.",
         "cursor": "Put this in <code>~/.cursor/mcp.json</code>, or in <code>.cursor/mcp.json</code> to scope it to one project.",
         "cline": "Put this in <code>~/.cline/mcp.json</code>, or paste it into Configure MCP Servers in the Cline panel.",
-        "zed": "Put this in your Zed <code>settings.json</code>, alongside any other context server."
+        "zed": "Put this in your Zed <code>settings.json</code>, alongside any other context server.",
+        "chatgptDesktop": "Open <code>~/.codex/config.toml</code> (or <code>$CODEX_HOME/config.toml</code> if that variable is set), paste this block at the end of the file, then restart ChatGPT Desktop. The app reads this file in its Codex mode; the chat mode is not covered."
       }
     },
     "unsavedChanges": {
@@ -640,7 +659,9 @@
           "no_data": "no quota data",
           "read_error": "quota could not be read",
           "no_usable_window": "no window to compare"
-        }
+        },
+        "score": "Score",
+        "confidence": "Confidence"
       },
       "decisionCode": {
         "no_model": "no decision model configured",
@@ -673,6 +694,19 @@
         "demoted": "moved last",
         "priority": "Priority router",
         "sourceHeader": "Provider header"
+      },
+      "decisionPolicy": {
+        "abstained": "Did not act",
+        "confidence": "Confidence / threshold",
+        "intent": "Intent recognised",
+        "kept": "Models left",
+        "reason": {
+          "uncertain": "Too uncertain: the policy did not act.",
+          "unavailable": "The decision model is not reachable or did not answer in time.",
+          "skipped": "The policy does not apply to this request.",
+          "no_intent": "The request fits no intent.",
+          "no_candidate": "No model of the recognised intent is active on this router."
+        }
       },
       "panel": {
         "routerRequest": "Router request",
@@ -2991,7 +3025,6 @@
       },
       "test": {
         "ok": "Works ({{ms}} ms)",
-        "oauthRejected": "OAuth token of connection {{connection}} is invalid or expired",
         "code": {
           "model_not_offered": "Not offered by the provider",
           "not_chat_model": "Not a chat model: it works only through another API",
@@ -3002,7 +3035,8 @@
           "unreachable": "Provider not reachable",
           "not_testable": "Not testable ({{kind}})",
           "upstream_error": "The provider returned an error"
-        }
+        },
+        "oauthRejected": "OAuth token of connection {{connection}} is invalid or expired"
       },
       "bulk": {
         "test": "Test",
@@ -3759,13 +3793,13 @@
     "ssoBadgeHint": "Created by single sign-on: it cannot sign in with a password.",
     "suspendedBadge": "Suspended",
     "suspendedHint": "Its identity provider groups no longer match any role. It cannot use Routerly until it signs in again with a mapped group.",
-    "ssoProviderDeleted": "Sign-in system deleted",
-    "ssoProviderOff": "(off)",
-    "noEmail": "no email from the sign-in system",
     "actions": {
       "edit": "Edit",
       "delete": "Remove"
-    }
+    },
+    "ssoProviderDeleted": "Sign-in system deleted",
+    "ssoProviderOff": "(off)",
+    "noEmail": "no email from the sign-in system"
   },
   "userEdit": {
     "title": "Edit user",
@@ -4005,9 +4039,9 @@
     "checkItWorked": {
       "title": "Check it worked",
       "restart": "Restart {{client}}, send it a prompt, then look for the call in",
-      "restartAgent": "Restart the agent, send it a message from Microsoft 365 Copilot, then look for the call in",
       "usageLink": "Usage",
-      "cliReports": "From the same machine, the CLI reports what it finds:"
+      "cliReports": "From the same machine, the CLI reports what it finds:",
+      "restartAgent": "Restart the agent, send it a message from Microsoft 365 Copilot, then look for the call in"
     },
     "chatgptDesktop": {
       "scope": "Only the app's Codex mode goes through Routerly. The standard chat is not covered: its prompts never reach Routerly.",
@@ -4693,6 +4727,12 @@
       "deleteFailed": "Failed to delete the spend group"
     }
   },
+  "apiErrors": {
+    "model_not_selectable": "These models cannot receive traffic: {{models}}. Enable them in $t(app.nav.models) or choose others.",
+    "api_key_required": "Ollama Cloud needs an API key. Create one at ollama.com/settings/keys",
+    "authorization_expired": "The GitHub authorization has expired or was revoked. Authorize again.",
+    "github_unreachable": "GitHub could not be reached. Try again."
+  },
   "access": {
     "title": "Access",
     "intro": "Sign-in systems (single sign-on) let people log in with your identity provider. Accounts are created at the first login; role and routers come from the groups the provider sends. You can keep several systems active at once.",
@@ -4906,11 +4946,5 @@
       "groupsAttribute": "Groups attribute",
       "groupsAttributeHint": "User attribute that lists the groups. Leave empty for memberOf. Ignored when a group base DN is set."
     }
-  },
-  "apiErrors": {
-    "model_not_selectable": "These models cannot receive traffic: {{models}}. Enable them in $t(app.nav.models) or choose others.",
-    "api_key_required": "Ollama Cloud needs an API key. Create one at ollama.com/settings/keys",
-    "authorization_expired": "The GitHub authorization has expired or was revoked. Authorize again.",
-    "github_unreachable": "GitHub could not be reached. Try again."
   }
 }

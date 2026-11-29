@@ -255,7 +255,7 @@
         "semantic-intent": "Classifica la richiesta per intent semantico usando gli embedding, poi restringe il pool di candidati ai modelli associati a quell'intent. Le corrispondenze certe filtrano il pool in modo rigido; quelle ambigue uniscono i primi due pool; le richieste sconosciute lasciano passare tutti i candidati.",
         "model-preference": "Se il client richiede un modello specifico (diverso da routerly/ada), assegna a quel modello un bonus configurabile. Se non viene espressa alcuna preferenza, la policy non interviene. La posizione nella lista determina quanto pesa la preferenza rispetto alle altre policy.",
         "quota-first": "Preferisce i modelli la cui connessione ha ancora quota gratuita. A quota esaurita il modello riceve il punteggio base oppure è tentato solo come ultima scelta.",
-        "decision": "Un modello decisionale valuta ogni candidato rispetto alla richiesta. Se è incerto o non risponde, la policy non interviene.",
+        "decision": "Un modello decisionale giudica la richiesta. In modo $t(common.routingPolicies.settings.modeModels) dà un punteggio a ogni candidato; in modo $t(common.routingPolicies.settings.modeIntents) riconosce la categoria ed esclude i modelli fuori categoria. Se è incerto o non risponde, la policy non interviene.",
         "quota-reserve": "Conserva l'ultima parte della quota del provider per i router prioritari. Sotto la riserva, gli altri router provano prima i modelli pay-per-use e solo dopo il modello a quota; il modello non viene mai escluso e nessuna richiesta viene bloccata."
       },
       "selectModel": "Seleziona modello",
@@ -347,7 +347,26 @@
       "noExamples": "Ancora nessun esempio. Aggiungi qui sotto frasi rappresentative.",
       "noPolicies": "Nessuna policy di routing configurata.",
       "nonePlaceholder": "nessuno",
-      "thinkingHint": "Se attivo e il modello di routing lo supporta, usa il ragionamento esteso per decisioni di routing più accurate. Aumenta molto la latenza."
+      "thinkingHint": "Se attivo e il modello di routing lo supporta, usa il ragionamento esteso per decisioni di routing più accurate. Aumenta molto la latenza.",
+      "decision": {
+        "addModel": "Aggiungi un modello decisionale",
+        "modePick": "Scegli come il modello giudica la richiesta.",
+        "modelsHint": "Dà un punteggio a ogni candidato del router. I punteggi pesano insieme alle altre policy.",
+        "intentsModeHint": "Riconosce la categoria della richiesta e tiene solo i candidati di quella categoria.",
+        "intentsHint": "Ogni intento raggruppa frasi d'esempio di una categoria. Imposta i modelli candidati di ogni intento nella scheda $t(routers.layout.tabs.routing) del router.",
+        "guidanceHint": "Le indicazioni per modello ($t(routers.routing.targetModels.promptDefinition)) nei modelli di destinazione della scheda $t(routers.layout.tabs.routing) del router valgono anche per questa policy.",
+        "minConfidenceHint": "Sotto questa confidenza la policy non interviene.",
+        "intentsProfileHint": "Ogni intento raggruppa frasi d'esempio di una categoria. Scegli i modelli candidati di ogni intento nella sua scheda.",
+        "intentModels": "Modelli candidati",
+        "errors": {
+          "mode": "$t(common.routingPolicies.labels.decision): scegli come giudica il modello ($t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents)).",
+          "model": "$t(common.routingPolicies.labels.decision): scegli un modello decisionale.",
+          "intents": "$t(common.routingPolicies.labels.decision): aggiungi almeno un intento.",
+          "examples": "Intento {{intent}}: aggiungi almeno un esempio.",
+          "models": "Intento {{intent}}: scegli almeno un modello candidato.",
+          "other": "$t(common.routingPolicies.labels.decision): il valore di {{field}} non è valido."
+        }
+      }
     },
     "securityRules": {
       "applyTo": "Applica a",
@@ -461,7 +480,6 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "Token OAuth abbonamento",
-        "tokenWhitespace": "Il token contiene spazi o a capo al suo interno. Incollalo di nuovo intero, senza spazi né a capo.",
         "authFilePathLabel": "Percorso file di autenticazione",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (predefinito)",
@@ -473,7 +491,8 @@
         "openaiLoginStep": "Accedi con il tuo account ChatGPT Plus/Pro nell'app desktop Codex.",
         "openaiAutoRefreshStep": "Routerly legge il tuo access token da <code>~/.codex/auth.json</code> e lo aggiorna automaticamente. Nessuna copia manuale necessaria.",
         "openaiAuthFilePathStep": "Lascia vuoto il campo <em>$t(common.connectionFields.subscriptionProvider.authFilePathLabel)</em> per usare il predefinito, oppure indica un percorso personalizzato se la tua app Codex salva l'autenticazione altrove.",
-        "openaiTermsNote": "Usare l'abbonamento tramite un gateway potrebbe violare i termini del provider."
+        "openaiTermsNote": "Usare l'abbonamento tramite un gateway potrebbe violare i termini del provider.",
+        "tokenWhitespace": "Il token contiene spazi o a capo al suo interno. Incollalo di nuovo intero, senza spazi né a capo."
       },
       "copyCode": {
         "copiedTooltip": "Copiato!",
@@ -497,13 +516,13 @@
       "hints": {
         "claudeCode": "Eseguilo una volta, da qualsiasi posizione. Claude Code salva il server in <code>~/.claude.json</code>.",
         "claudeDesktop": "Incolla questo in <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (su Windows <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) e riavvia l'app. Avvia la CLI, quindi <code>routerly</code> deve essere nel PATH.",
-        "chatgptDesktop": "Apri <code>~/.codex/config.toml</code> (oppure <code>$CODEX_HOME/config.toml</code> se la variabile è impostata), incolla questo blocco in fondo al file e riavvia ChatGPT Desktop. L'app legge questo file nella modalità Codex; la modalità chat non è coperta.",
         "codex": "Incolla questo in <code>~/.codex/config.toml</code>. Codex legge il token dall'ambiente, quindi esportalo nella shell da cui avvii Codex.",
         "opencode": "Incolla questo in <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Eseguilo una volta. OpenClaw usa di default il trasporto sse, che Routerly non fornisce, quindi il trasporto viene impostato esplicitamente.",
         "cursor": "Incolla questo in <code>~/.cursor/mcp.json</code>, o in <code>.cursor/mcp.json</code> per limitarlo a un progetto.",
         "cline": "Incolla questo in <code>~/.cline/mcp.json</code>, oppure aggiungilo tramite Configure MCP Servers nel pannello Cline.",
-        "zed": "Incolla questo nel tuo <code>settings.json</code> di Zed, insieme agli altri context server."
+        "zed": "Incolla questo nel tuo <code>settings.json</code> di Zed, insieme agli altri context server.",
+        "chatgptDesktop": "Apri <code>~/.codex/config.toml</code> (oppure <code>$CODEX_HOME/config.toml</code> se la variabile è impostata), incolla questo blocco in fondo al file e riavvia ChatGPT Desktop. L'app legge questo file nella modalità Codex; la modalità chat non è coperta."
       }
     },
     "unsavedChanges": {
@@ -640,7 +659,9 @@
           "no_data": "nessun dato di quota",
           "read_error": "quota non leggibile",
           "no_usable_window": "nessuna finestra da confrontare"
-        }
+        },
+        "score": "Punteggio",
+        "confidence": "Confidenza"
       },
       "decisionCode": {
         "no_model": "nessun modello decisionale configurato",
@@ -673,6 +694,19 @@
         "demoted": "spostato all'ultimo",
         "priority": "Router prioritario",
         "sourceHeader": "Intestazione del provider"
+      },
+      "decisionPolicy": {
+        "abstained": "Non intervenuta",
+        "confidence": "Confidenza / soglia",
+        "intent": "Intento riconosciuto",
+        "kept": "Modelli rimasti",
+        "reason": {
+          "uncertain": "Troppo incerta: la policy non è intervenuta.",
+          "unavailable": "Il modello decisionale non è raggiungibile o non ha risposto in tempo.",
+          "skipped": "La policy non si applica a questa richiesta.",
+          "no_intent": "La richiesta non rientra in nessun intento.",
+          "no_candidate": "Nessun modello dell'intento riconosciuto è attivo su questo router."
+        }
       },
       "panel": {
         "routerRequest": "Richiesta router",
@@ -1147,7 +1181,7 @@
         },
         "google": {
           "label": "Google / Gmail",
-          "description": "Gmail via OAuth2"
+          "description": "Gmail tramite OAuth2"
         },
         "webhook": {
           "label": "Webhook",
@@ -1159,7 +1193,7 @@
         },
         "teams": {
           "label": "Microsoft Teams",
-          "description": "Teams Incoming Webhook"
+          "description": "Webhook in ingresso di Teams"
         },
         "pagerduty": {
           "label": "PagerDuty",
@@ -1678,6 +1712,45 @@
       "audit": "Log di audit",
       "about": "Informazioni",
       "access": "Accesso"
+    },
+    "sso": {
+      "title": "Single sign-on (OIDC)",
+      "intro": "Permette di accedere con il vostro identity provider. Gli account si creano al primo accesso; ruolo e router arrivano dai gruppi inviati dal provider. Gli account locali continuano a funzionare.",
+      "enabled": "Attiva il single sign-on",
+      "enabledHint": "Aggiunge il pulsante «Accedi con single sign-on» alla pagina di accesso.",
+      "issuer": "URL dell'issuer",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "Salvato — lascia vuoto per mantenerlo",
+      "secretNone": "Nessuno (client pubblico, PKCE)",
+      "removeSecret": "Rimuovi il secret salvato",
+      "redirectUri": "URI di reindirizzamento",
+      "redirectUriHint": "Registra questo indirizzo presso l'identity provider come redirect consentito.",
+      "groupsClaim": "Claim dei gruppi",
+      "groupsClaimHint": "Claim dell'ID token che elenca i gruppi dell'utente.",
+      "defaultRole": "Ruolo se nessun gruppo corrisponde",
+      "defaultRoleNone": "Nessuno — rifiuta l'accesso",
+      "defaultRoleHint": "Con un ruolo impostato, chi non ha gruppi mappati lo riceve su tutti i router.",
+      "mappings": "Mappatura dei gruppi",
+      "mappingsHint": "La prima regola che corrisponde dà il ruolo; tutte le regole che corrispondono insieme danno i router. Una regola senza router dà tutti i router. Ruolo e router si aggiornano a ogni accesso.",
+      "noMappings": "Nessuna regola: nessuno può accedere se non c'è un ruolo predefinito.",
+      "group": "Gruppo dell'identity provider",
+      "role": "Ruolo",
+      "allRouters": "Tutti i router",
+      "addRule": "Aggiungi regola",
+      "removeRule": "Rimuovi la regola per {{group}}",
+      "save": "Salva",
+      "test": "Prova la connessione",
+      "saved": "Impostazioni del single sign-on salvate.",
+      "testOk": "{{issuer}} risponde e pubblica un documento di discovery valido.",
+      "errors": {
+        "loadFailed": "Impossibile caricare le impostazioni del single sign-on",
+        "saveFailed": "Impossibile salvare le impostazioni del single sign-on",
+        "testFailed": "Impossibile raggiungere l'identity provider"
+      },
+      "sessionMaxHours": "Durata della sessione (ore)",
+      "sessionMaxHoursHint": "Passate queste ore dal login sul provider di identità, la persona deve rifare l'accesso lì. Le modifiche ai gruppi e le rimozioni sul provider valgono da quel momento (la sessione già aperta può durare fino a un'ora in più). Da 1 a 720.",
+      "publicUrlWarning": "La redirect URI usa localhost, ma non sei su questa macchina. Imposta prima l'URL pubblico in impostazioni › generale (CLI: routerly service configure --public-url), poi registra qui sul provider di identità la redirect URI mostrata sopra."
     }
   },
   "routers": {
@@ -2991,7 +3064,6 @@
       },
       "test": {
         "ok": "Funziona ({{ms}} ms)",
-        "oauthRejected": "Token OAuth della connessione {{connection}} non valido o scaduto",
         "code": {
           "model_not_offered": "Non offerto dal provider",
           "not_chat_model": "Non è un modello chat: funziona solo con un’altra API",
@@ -3002,7 +3074,8 @@
           "unreachable": "Provider non raggiungibile",
           "not_testable": "Non testabile ({{kind}})",
           "upstream_error": "Il provider ha risposto con un errore"
-        }
+        },
+        "oauthRejected": "Token OAuth della connessione {{connection}} non valido o scaduto"
       },
       "bulk": {
         "test": "Test",
@@ -3538,8 +3611,8 @@
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "clientAborted": "Client disconnected",
-      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
+      "clientAborted": "Client disconnesso",
+      "clientAbortedHint": "Il client ha interrotto la connessione prima della fine dello stream. La chiamata al provider è stata completata e viene fatturata.",
       "uncorrelated": "Non correlato",
       "uncorrelatedHint": "Questo evento non ha ID di traccia, quindi viene mostrato da solo e mai unito ad un’altra richiesta.",
       "unknownCost": "Costo sconosciuto",
@@ -3759,13 +3832,13 @@
     "ssoBadgeHint": "Creato dal single sign-on: non può accedere con una password.",
     "suspendedBadge": "Sospeso",
     "suspendedHint": "I suoi gruppi sul provider di identità non corrispondono più a nessun ruolo. Non può usare Routerly finché non rifà l'accesso con un gruppo associato.",
-    "ssoProviderDeleted": "Sistema di accesso eliminato",
-    "ssoProviderOff": "(disattivato)",
-    "noEmail": "nessuna email dal sistema di accesso",
     "actions": {
       "edit": "Modifica",
       "delete": "Rimuovi"
-    }
+    },
+    "ssoProviderDeleted": "Sistema di accesso eliminato",
+    "ssoProviderOff": "(disattivato)",
+    "noEmail": "nessuna email dal sistema di accesso"
   },
   "userEdit": {
     "title": "Modifica utente",
@@ -4005,9 +4078,9 @@
     "checkItWorked": {
       "title": "Verifica se ha funzionato",
       "restart": "Riavvia {{client}}, invia un prompt e poi cerca la chiamata in",
-      "restartAgent": "Riavvia l'agente, inviagli un messaggio da Microsoft 365 Copilot e poi cerca la chiamata in",
       "usageLink": "Utilizzo",
-      "cliReports": "Dalla stessa macchina, la CLI segnala cosa trova:"
+      "cliReports": "Dalla stessa macchina, la CLI segnala cosa trova:",
+      "restartAgent": "Riavvia l'agente, inviagli un messaggio da Microsoft 365 Copilot e poi cerca la chiamata in"
     },
     "chatgptDesktop": {
       "scope": "Solo la modalità Codex dell'app passa da Routerly. La chat standard non è coperta: i suoi prompt non arrivano a Routerly.",
@@ -4141,7 +4214,7 @@
       "invalid_max_output_tokens": "I token massimi in output devono essere un intero compreso tra {{min}} e {{max}}.",
       "invalid_thresholds": "La soglia media deve essere inferiore alla soglia alta.",
       "duplicate_policy": "Ogni regola può comparire una sola volta.",
-      "policy_model_required": "Scegli un modello per ogni regola basata su modello abilitata.",
+      "policy_model_required": "Scegli un modello per ogni regola attiva basata su un modello.",
       "invalid_policy_timeout": "Il tempo di attesa deve essere tra 500 e 60000 ms.",
       "invalid_policy_mode": "La modalità avanzata è disponibile solo per le regole basate su modello.",
       "invalid_policy_fallback": "I modelli di riserva devono essere diversi tra loro e dal modello principale."
@@ -4149,7 +4222,6 @@
     "intro": {
       "what": "Decide COME viene chiamato il modello scelto: sforzo, token massimi in output e verbosità, in base alla richiesta."
     },
-    "tierRange": {},
     "preview": {
       "title": "Anteprima",
       "tokens": "Token di input della richiesta di esempio",
@@ -4220,8 +4292,7 @@
       "thresholds": "Soglie dei token",
       "output": "Limite dei token in uscita",
       "client": "Valori già inviati dal client"
-    },
-    "hint": "Lascia che il router imposti effort, token massimi in output e verbosity di ogni richiesta, in base alla complessità stimata. Disattivata di default: quando è spenta, la chiamata verso il provider non cambia."
+    }
   },
   "privacy": {
     "title": "Privacy",
@@ -4694,6 +4765,12 @@
       "deleteFailed": "Eliminazione del gruppo di spesa non riuscita"
     }
   },
+  "apiErrors": {
+    "model_not_selectable": "Questi modelli non possono ricevere traffico: {{models}}. Riattivali in $t(app.nav.models) o scegline altri.",
+    "api_key_required": "Ollama Cloud richiede una chiave API. Creane una su ollama.com/settings/keys",
+    "authorization_expired": "L'autorizzazione GitHub è scaduta o è stata revocata. Autorizza di nuovo.",
+    "github_unreachable": "GitHub non è raggiungibile. Riprova."
+  },
   "access": {
     "title": "Accesso",
     "intro": "I sistemi di accesso (single sign-on) permettono di entrare con il vostro identity provider. Gli account si creano al primo accesso; ruolo e router arrivano dai gruppi inviati dal provider. Potete tenere attivi più sistemi insieme.",
@@ -4907,11 +4984,5 @@
       "groupsAttribute": "Attributo dei gruppi",
       "groupsAttributeHint": "Attributo dell'utente che elenca i gruppi. Vuoto: memberOf. Ignorato se è impostato il DN di base dei gruppi."
     }
-  },
-  "apiErrors": {
-    "model_not_selectable": "Questi modelli non possono ricevere traffico: {{models}}. Riattivali in $t(app.nav.models) o scegline altri.",
-    "api_key_required": "Ollama Cloud richiede una chiave API. Creane una su ollama.com/settings/keys",
-    "authorization_expired": "L'autorizzazione GitHub è scaduta o è stata revocata. Autorizza di nuovo.",
-    "github_unreachable": "GitHub non è raggiungibile. Riprova."
   }
 }

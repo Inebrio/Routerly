@@ -164,11 +164,11 @@
       "routed": "திசையாக்குபவர்: {{value}}",
       "saved": "சேமிக்கப்பட்டது: {{value}}",
       "usdThisPeriod": "USD இந்த காலத்தில்",
-      "unpriced_one": "{{count}} call without a price not included",
-      "unpriced_other": "{{count}} calls without a price not included",
+      "unpriced_one": "{{count}} அழைப்பிற்கு விலை இல்லை, சேர்க்கப்படவில்லை",
+      "unpriced_other": "{{count}} அழைப்புகளுக்கு விலை இல்லை, சேர்க்கப்படவில்லை",
       "tokensUnknown_one": "{{count}} டோக்கன் எண்ணிக்கை இல்லாத அழைப்பு சேர்க்கப்படவில்லை",
       "tokensUnknown_other": "{{count}} டோக்கன் எண்ணிக்கை இல்லாத அழைப்புகள் சேர்க்கப்படவில்லை",
-      "unknownCost": "No price known for these calls",
+      "unknownCost": "இந்த அழைப்புகளுக்கு விலை தெரியவில்லை",
       "savedVsAlways": "{{value}} சேமிக்கப்பட்டது ({{percent}}%) vs இதை எப்போதும் {{model}}",
       "tokens": "டோகன்கள்",
       "in": "உள்ளீடு: {{value}}",
@@ -238,7 +238,7 @@
         "cheapest": "மிக மலிவான கொள்கை",
         "model-preference": "மாதிரி முன்னுரிமை கொள்கை",
         "quota-first": "quota-first கொள்கை",
-        "decision": "முடிவுக் கொள்கை",
+        "decision": "முடிவெடுக்கும் மாதிரி",
         "quota-reserve": "குவாடா ரிசர்வ் கொள்கை"
       },
       "descriptions": {
@@ -255,7 +255,7 @@
         "semantic-intent": "சொற்பொருள் உதிரம்",
         "model-preference": "மாதிரி முன்னுரிமை",
         "quota-first": "இணைப்பில் இன்னும் இலவச ஒதுக்கீடு உள்ள மாடல்களுக்கு முன்னுரிமை தரும். அது தீர்ந்ததும் மாடலுக்கு அடிப்படை மதிப்பெண் கிடைக்கும் அல்லது கடைசி வழியாக மட்டுமே முயற்சிக்கப்படும்.",
-        "decision": "ஒரு தீர்மான மாதிரி கோரிக்கைக்கு ஏற்ப ஒவ்வொரு வேட்பாளரையும் மதிப்பிடுகிறது. உறுதியில்லாவிட்டால் அல்லது பதிலளிக்காவிட்டால் கொள்கை தலையிடாது.",
+        "decision": "ஒரு முடிவெடுக்கும் மாதிரி கோரிக்கையை மதிப்பிடுகிறது. $t(common.routingPolicies.settings.modeModels) பயன்முறையில் ஒவ்வொரு வேட்பாளரையும் மதிப்பிடுகிறது; $t(common.routingPolicies.settings.modeIntents) பயன்முறையில் வகையை அறிந்து அதற்கு வெளியே உள்ள வேட்பாளர்களை விலக்குகிறது. உறுதியாக இல்லாவிட்டால் அல்லது பதிலளிக்காவிட்டால், கொள்கை செயல்படாது.",
         "quota-reserve": "வழங்குநரின் quota-வின் கடைசிப் பகுதியை முன்னுரிமை router-களுக்காக ஒதுக்கி வைக்கிறது. ரிசர்வுக்குக் கீழே, பிற router-கள் முதலில் pay-per-use மாடல்களை முயல்கின்றன, அதன் பிறகே quota-அடிப்படையிலான மாடலை; மாடல் ஒருபோதும் விலக்கப்படுவதில்லை, எந்தக் கோரிக்கையும் தடுக்கப்படுவதில்லை."
       },
       "selectModel": "மாதிரி தேர்ந்தெடு",
@@ -347,7 +347,26 @@
       "noExamples": "இன்னும் எடுத்துக்காட்டுகள் இல்லை. கீழே பிரதிநிதித்துவ சொற்களைச் சேர்க்கவும்.",
       "noPolicies": "எந்த routing கொள்கைகளும் அமைக்கப்படவில்லை.",
       "nonePlaceholder": "எதுமிது இல்லை",
-      "thinkingHint": "செயலில் இருந்தால் மற்றும் routing மாடல் ஆதரிக்கும் போது, நீண்ட எண்ணம் பயன்படுத்தப்படுகிறது மிகத் துல்லியமான routing முடிவுகளுக்காக. இது தாமதத்தை அதிகரிக்கிறது."
+      "thinkingHint": "செயலில் இருந்தால் மற்றும் routing மாடல் ஆதரிக்கும் போது, நீண்ட எண்ணம் பயன்படுத்தப்படுகிறது மிகத் துல்லியமான routing முடிவுகளுக்காக. இது தாமதத்தை அதிகரிக்கிறது.",
+      "decision": {
+        "addModel": "முடிவெடுக்கும் மாதிரியைச் சேர்",
+        "modePick": "மாதிரி கோரிக்கையை எவ்வாறு மதிப்பிடுகிறது என்பதைத் தேர்ந்தெடுக்கவும்.",
+        "modelsHint": "இது ரவுட்டரின் ஒவ்வொரு வேட்பாளரையும் மதிப்பிடுகிறது. அதன் மதிப்பீடுகள் மற்ற கொள்கைகளுடன் சேர்ந்து எடையிடப்படும்.",
+        "intentsModeHint": "இது கோரிக்கையின் வகையை அறிந்து அந்த வகையின் வேட்பாளர்களை மட்டும் வைத்திருக்கும்.",
+        "intentsHint": "ஒவ்வொரு நோக்கமும் ஒரு வகையின் எடுத்துக்காட்டு சொற்றொடர்களைத் தொகுக்கிறது. ரவுட்டரின் $t(routers.layout.tabs.routing) தாவலில் ஒவ்வொரு நோக்கத்திற்கும் வேட்பாளர் மாதிரிகளை அமைக்கவும்.",
+        "guidanceHint": "ரவுட்டரின் $t(routers.layout.tabs.routing) தாவலில் உள்ள இலக்கு மாடல்களின் கீழ் உள்ள ஒவ்வொரு மாடலுக்கான வழிகாட்டல் ($t(routers.routing.targetModels.promptDefinition)) இந்தக் கொள்கைக்கும் பொருந்தும்.",
+        "minConfidenceHint": "இந்த நம்பிக்கைக்குக் கீழே கொள்கை செயல்படாது.",
+        "intentsProfileHint": "ஒவ்வொரு நோக்கமும் ஒரு வகையின் எடுத்துக்காட்டு சொற்றொடர்களைக் குழுவாக்குகிறது. அதன் அட்டையில் ஒவ்வொரு நோக்கத்திற்கான வேட்பாளர் மாடல்களைத் தேர்ந்தெடுக்கவும்.",
+        "intentModels": "வேட்பாளர் மாடல்கள்",
+        "errors": {
+          "mode": "$t(common.routingPolicies.labels.decision): மாடல் எவ்வாறு தீர்மானிக்கிறது என்பதைத் தேர்ந்தெடுக்கவும் ($t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents)).",
+          "model": "$t(common.routingPolicies.labels.decision): ஒரு முடிவு மாடலைத் தேர்ந்தெடுக்கவும்.",
+          "intents": "$t(common.routingPolicies.labels.decision): குறைந்தது ஒரு நோக்கத்தைச் சேர்க்கவும்.",
+          "examples": "நோக்கம் {{intent}}: குறைந்தது ஒரு எடுத்துக்காட்டைச் சேர்க்கவும்.",
+          "models": "நோக்கம் {{intent}}: குறைந்தது ஒரு வேட்பாளர் மாடலைத் தேர்ந்தெடுக்கவும்.",
+          "other": "$t(common.routingPolicies.labels.decision): {{field}} இன் மதிப்பு செல்லுபடியாகாது."
+        }
+      }
     },
     "securityRules": {
       "applyTo": "பயன்படுத்து",
@@ -461,7 +480,6 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "சந்தா OAuth டோகன்",
-        "tokenWhitespace": "டோக்கனுக்குள் இடைவெளி அல்லது வரி முறிவு உள்ளது. அவை இல்லாமல் முழு டோக்கனையும் மீண்டும் ஒட்டவும்.",
         "authFilePathLabel": "Auth கோப்பு பாதை",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (முன்னிருப்பு)",
@@ -473,7 +491,8 @@
         "openaiLoginStep": "Codex பணிமேज விண்ணப்பம் ChatGPT Plus/Pro கணக்குடன் நுழையவும்.",
         "openaiAutoRefreshStep": "Routerly உங்கள் அ அணுக்கம் டோகன் ~/.codex/auth.json மற்றும் தன்னியக்கமாக புதிப்பிக்க வாசிக்கப்படுகிறது. நாம் நகல்/பேஸ்ட தேவை இல்லை.",
         "openaiAuthFilePathStep": "விட்டு <em>auth கோப்பு பாதை</em> கள் வெளிப்பட பயன்படுத்த முன்னிருப்பு, அல்லது Codex விண்ணப்பம் auth வேறு இடத்தை சேமிக்க தனிப்பயன் பாதை உள்ளிடவும்.",
-        "openaiTermsNote": "சந்தா வழங்குநர் கொள்கையை மீறலாம் வாயிலாக பயன்படுத்தவும் ஆ."
+        "openaiTermsNote": "சந்தா வழங்குநர் கொள்கையை மீறலாம் வாயிலாக பயன்படுத்தவும் ஆ.",
+        "tokenWhitespace": "டோக்கனுக்குள் இடைவெளி அல்லது வரி முறிவு உள்ளது. அவை இல்லாமல் முழு டோக்கனையும் மீண்டும் ஒட்டவும்."
       },
       "copyCode": {
         "copiedTooltip": "நகলெடு!",
@@ -498,12 +517,12 @@
         "claudeCode": "இதை ஒருமுறை இயக்கவும், எங்கும். Claude Code மூலம் சேமிக்கிறது <code>~/.claude.json</code>.",
         "claudeDesktop": "இதை வைக்கவும் <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code> ), பின்னர் விண்ணப்பம் மறுதொடக்கம் செய். இது CLI தொடங்குவது, <code>routerly</code> உங்கள் PATH பட்டியல் இருக்க வேண்டும்.",
         "codex": "இதை வைக்கவும் <code>~/.codex/config.toml</code>. Codex சூழல் முதல் டோகன் வாசிக்கப்படுகிறது, அதனால் உங்கள் shell உள்ள ஏற்றுமதி Codex தொடங்குவது.",
-        "chatgptDesktop": "<code>~/.codex/config.toml</code> ஐத் திறக்கவும் (அல்லது இந்த மாறி அமைக்கப்பட்டிருந்தால் <code>$CODEX_HOME/config.toml</code>), இந்தத் தொகுதியைக் கோப்பின் இறுதியில் ஒட்டவும், பின்னர் ChatGPT Desktop ஐ மீண்டும் தொடங்கவும். பயன்பாடு Codex பயன்முறையில் இந்தக் கோப்பைப் படிக்கிறது; அரட்டைப் பயன்முறை இதில் சேர்க்கப்படவில்லை.",
         "opencode": "இதை வைக்கவும் <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "இதை ஒருமுறை இயக்கவும். OpenClaw sse போக்குவரத்து, யாவ் Routerly பெற்ற, முறப்பொருட்களையை நகாய் போக்குவரத்து அமைப்பு।",
         "cursor": "இதை வைக்கவும் <code>~/.cursor/mcp.json</code>, அல்லது <code>.cursor/mcp.json</code> ஒரு திரு சம்பந்தம்.",
         "cline": "இதை வைக்கவும் <code>~/.cline/mcp.json</code>, அல்லது Cline குழு இல் அமைப்பு MCP சேவைகளுக்கு பேஸ் செய்யவும்.",
-        "zed": "Zed வைக்கவும் <code>settings.json</code>, எந்த கூடுதல் சூழல் சேவைகளையும்."
+        "zed": "Zed வைக்கவும் <code>settings.json</code>, எந்த கூடுதல் சூழல் சேவைகளையும்.",
+        "chatgptDesktop": "<code>~/.codex/config.toml</code> ஐத் திறக்கவும் (அல்லது இந்த மாறி அமைக்கப்பட்டிருந்தால் <code>$CODEX_HOME/config.toml</code>), இந்தத் தொகுதியைக் கோப்பின் இறுதியில் ஒட்டவும், பின்னர் ChatGPT Desktop ஐ மீண்டும் தொடங்கவும். பயன்பாடு Codex பயன்முறையில் இந்தக் கோப்பைப் படிக்கிறது; அரட்டைப் பயன்முறை இதில் சேர்க்கப்படவில்லை."
       }
     },
     "unsavedChanges": {
@@ -543,7 +562,7 @@
       "weight": "எடை {{value}}",
       "allScores": "அனைத்து மதிப்புகள்",
       "noPolicyData": "கொள்கை தரவு இல்லை (பதிவு சேதமுக்கையை அல்லது புரான பதிப்பில் இருக்கலாம்)",
-      "noPolicyScores": "No policy produced scores",
+      "noPolicyScores": "எந்தக் கொள்கையும் மதிப்பீடுகளை உருவாக்கவில்லை",
       "requestGuardrailBlocked": "வேண்டாம் பாதுகாப்பு தொண்டு",
       "requestGuardrailTriggered": "வேண்டாம் பாதுகாப்பு ஏற்படுத்தப்பட்ட",
       "responseGuardrailBlocked": "பதிலுக்கும் பாதுகாப்பு தொண்டு",
@@ -598,14 +617,14 @@
         "summaryCost": "சுருக்கலின் செலவு",
         "cached": "cached"
       },
-      "piiMasked": "PII MASKED (reversible)",
+      "piiMasked": "PII மறைக்கப்பட்டது (மீளக்கூடியது)",
       "rewrite": {
         "title": "Rewrite",
-        "model": "Rewrite model",
-        "version": "Transformation version",
-        "cost": "Extra cost",
-        "verification": "Watermark verification",
-        "unavailable": "unavailable (no official detector)"
+        "model": "மறுஎழுத்து மாதிரி",
+        "version": "மாற்றப் பதிப்பு",
+        "cost": "கூடுதல் செலவு",
+        "verification": "நீர்அடையாளச் சரிபார்ப்பு",
+        "unavailable": "கிடைக்கவில்லை (அதிகாரப்பூர்வ கண்டறிவி இல்லை)"
       },
       "fact": {
         "stream": "ஸ்ட்ரீமிங்",
@@ -640,7 +659,9 @@
           "no_data": "குவோட்டா தரவு இல்லை",
           "read_error": "குவோட்டா படிக்க முடியவில்லை",
           "no_usable_window": "ஒப்பிடத் தேவையான சாளர் இல்லை"
-        }
+        },
+        "score": "மதிப்பெண்",
+        "confidence": "நம்பிக்கை"
       },
       "decisionCode": {
         "no_model": "எந்த முடிவு மாதிரியும் அமைக்கப்படவில்லை",
@@ -673,6 +694,19 @@
         "demoted": "கடைசி இடத்திற்கு நகர்த்தப்பட்டது",
         "priority": "முன்னுரிமை ரௌட்டர்",
         "sourceHeader": "வழங்குபவரின் தலைப்பு"
+      },
+      "decisionPolicy": {
+        "abstained": "செயல்படவில்லை",
+        "confidence": "நம்பிக்கை / வரம்பு",
+        "intent": "அறியப்பட்ட நோக்கம்",
+        "kept": "மீதமுள்ள மாதிரிகள்",
+        "reason": {
+          "uncertain": "மிகவும் நிச்சயமற்றது: கொள்கை செயல்படவில்லை.",
+          "unavailable": "முடிவெடுக்கும் மாதிரியை அணுக முடியவில்லை அல்லது நேரத்திற்கு பதிலளிக்கவில்லை.",
+          "skipped": "இந்தக் கோரிக்கைக்கு இந்தக் கொள்கை பொருந்தாது.",
+          "no_intent": "கோரிக்கை எந்த நோக்கத்திற்கும் பொருந்தவில்லை.",
+          "no_candidate": "அறியப்பட்ட நோக்கத்தின் எந்த மாதிரியும் இந்த ரவுட்டரில் செயலில் இல்லை."
+        }
       },
       "panel": {
         "routerRequest": "ரூட்டர் கோரிக்கை",
@@ -1700,7 +1734,7 @@
       "tokenCount": "1 டோகன்",
       "tokenCount_other": "{{count}} டோகன்கள்",
       "editRouter": "திசையாக்குபவர் தொகு",
-      "connectRouter": "How to connect",
+      "connectRouter": "எவ்வாறு இணைப்பது",
       "deleteRouter": "திசையாக்குபவர் நீக்க",
       "deleteConfirm": "இந்த திசையாக்குபவர் நீக்க?",
       "errors": {
@@ -1967,12 +2001,12 @@
         "readOnly": "இவற்றைப் பார்வையிடலாம் ஆனால் மாற்றமுடியாது: இது router:write அனுமதியைப் பெறுகிறது."
       },
       "embeddingModels": {
-        "heading": "Embedding models for clients",
-        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "heading": "வாடிக்கையாளர்களுக்கான embedding மாடல்கள்",
+        "hint": "இந்த ரவுட்டர் வழியாக உங்கள் வாடிக்கையாளர்கள் /v1/embeddings இல் அழைக்கும் embedding மாடல்கள் (எடுத்துக்காட்டாக ஒரு vector தரவுத்தளத்தை உருவாக்க). அவை எப்போதும் அரட்டைக் கோரிக்கைகளுக்கு பதிலளிக்கப் பயன்படுத்தப்படுவதில்லை. உள் கொள்கைகள் கொள்கை அமைப்புகளில் தங்கள் சொந்த embedding மாடலைத் தேர்ந்தெடுக்கும்.",
         "badge": "Embedding",
-        "empty": "No embedding models for clients.",
-        "add": "Add embedding model",
-        "remove": "Remove embedding model"
+        "empty": "வாடிக்கையாளர்களுக்கான embedding மாடல்கள் இல்லை.",
+        "add": "embedding மாடலைச் சேர்",
+        "remove": "embedding மாடலை நீக்கு"
       }
     },
     "optimizer": {
@@ -2178,8 +2212,8 @@
         "removeFailed": "உறுப்பினரை அகற்றுவதில் பிழை"
       },
       "access": {
-        "creator": "Creator (does not restrict)",
-        "assigned": "Assigned (limits to its routers)"
+        "creator": "உருவாக்கியவர் (கட்டுப்படுத்தாது)",
+        "assigned": "ஒதுக்கப்பட்டது (அதன் ரவுட்டர்களுக்கு மட்டுமே)"
       }
     },
     "security": {
@@ -2200,10 +2234,10 @@
         "noneHint": "இந்த routerல் எந்த பாதுகாப்பு சட்டமும், PII கொள்கையும் பொருந்தவில்லை. Custom கீழே சேமிக்கப்பட்ட விதிகள் உள்ளன ஆனால் பயன்படுத்தப்படவில்லை."
       },
       "effective": {
-        "title": "Applies on this router",
-        "empty": "Nothing: no guardrail and no PII redaction.",
-        "loading": "Loading what applies",
-        "failed": "Could not load what applies on this router"
+        "title": "இந்த ரவுட்டரில் பொருந்தும்",
+        "empty": "எதுவுமில்லை: guardrail இல்லை, PII மறைப்பு இல்லை.",
+        "loading": "பொருந்துவதை ஏற்றுகிறது",
+        "failed": "இந்த ரவுட்டரில் பொருந்துவதை ஏற்ற முடியவில்லை"
       },
       "saveButton": "பாதுகாப்பு அமைப்பு சேமிக்க",
       "saved": "சேமிக்கப்பட்டது!",
@@ -2311,48 +2345,48 @@
       "noPolicies": "கொள்கைகள் இல்லை"
     },
     "rewrite": {
-      "title": "Response rewrite",
+      "title": "பதில் மறுஎழுத்து",
       "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
-      "noPermission": "You don't have permission to view the response rewrite.",
-      "model": "Rewrite model",
-      "noModel": "Choose a model",
+      "noPermission": "பதில் மறுஎழுத்தைப் பார்க்க உங்களுக்கு அனுமதி இல்லை.",
+      "model": "மறுஎழுத்து மாடல்",
+      "noModel": "ஒரு மாடலைத் தேர்ந்தெடு",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
+      "privacy": "தனியுரிமை: பதில் உரை (PII விதிகளால் ஏற்கனவே சுத்தம் செய்யப்பட்டது) மறுஎழுத்து மாடலுக்குச் செல்கிறது. தொலை மாடலுடன், அது உங்கள் உள்கட்டமைப்பை விட்டு வெளியேறுகிறது. மறுஎழுத்தப்பட்ட உரையை வெளியிடும் முன் வழங்குநரின் பயன்பாட்டு விதிமுறைகளையும் உங்கள் வெளிப்படைத்தன்மைக் கடமைகளையும் (EU AI Act) சரிபார்க்கவும்.",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",
         "medium": "Medium",
         "strong": "Strong"
       },
-      "timeout": "Timeout (ms)",
-      "maxInput": "Longest answer to rewrite (characters)",
-      "maxOutput": "Longest rewrite accepted (characters)",
-      "maxCost": "Extra cost cap per rewrite (USD)",
-      "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
-      "streamMaxChars": "Streaming: characters held before the rewrite",
-      "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
+      "timeout": "நேர வரம்பு (ms)",
+      "maxInput": "மறுஎழுத்த வேண்டிய நீளமான பதில் (எழுத்துகள்)",
+      "maxOutput": "ஏற்கப்படும் நீளமான மறுஎழுத்து (எழுத்துகள்)",
+      "maxCost": "ஒரு மறுஎழுத்துக்கான கூடுதல் செலவு வரம்பு (USD)",
+      "maxCostHint": "காலி: வரம்பு இல்லை. அதிகச் செலவாகும் மறுஎழுத்து தவிர்க்கப்படும்.",
+      "streamMaxChars": "ஸ்ட்ரீமிங்: மறுஎழுத்துக்கு முன் வைத்திருக்கும் எழுத்துகள்",
+      "streamTimeout": "ஸ்ட்ரீமிங்: பதிலைச் சேகரிக்க அனுமதிக்கப்பட்ட நேரம் (ms)",
       "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
       "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
       "errors": {
-        "loadFailed": "Failed to load models",
-        "saveFailed": "Error saving rewrite",
-        "modelRequired": "Pick a rewrite model.",
-        "invalidNumber": "Enter a positive number."
+        "loadFailed": "மாடல்களை ஏற்ற முடியவில்லை",
+        "saveFailed": "மறுஎழுத்தைச் சேமிப்பதில் பிழை",
+        "modelRequired": "ஒரு மறுஎழுத்து மாடலைத் தேர்ந்தெடுக்கவும்.",
+        "invalidNumber": "நேர்மறை எண்ணை உள்ளிடவும்."
       },
-      "defaultValue": "Default: {{value}}.",
-      "intensityHint": "How much the wording changes.",
-      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
-      "maxInputHint": "Longer answers are delivered as they are.",
-      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
-      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
-      "streamTimeoutHint": "Over it, the original is delivered.",
+      "defaultValue": "இயல்புநிலை: {{value}}.",
+      "intensityHint": "சொற்கள் எவ்வளவு மாறுகின்றன.",
+      "timeoutHint": "ஒரு மறுஎழுத்துக்கு அனுமதிக்கப்பட்ட நேரம்; அதற்கு மேல் அசல் வழங்கப்படும்.",
+      "maxInputHint": "நீளமான பதில்கள் அப்படியே வழங்கப்படும்.",
+      "maxOutputHint": "நீளமான மறுஎழுத்து நிராகரிக்கப்படும், அசல் வழங்கப்படும்.",
+      "streamMaxCharsHint": "மறுஎழுத்து தொடங்கும் முன் வைத்திருக்கும் பதில் உரை.",
+      "streamTimeoutHint": "அதற்கு மேல், அசல் வழங்கப்படும்.",
       "policies": {
         "answer": {
-          "title": "Rewrite the answer",
-          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+          "title": "பதிலை மறுஎழுது",
+          "description": "கீழே உள்ள மாடலுடன் இறுதி உரைப் பதிலை மறுஎழுதுகிறது. அணைக்கப்பட்டால்: பதில்கள் கூடுதல் அழைப்பும் கூடுதல் செலவும் இல்லாமல் அப்படியே வழங்கப்படும்."
         }
       },
       "groups": {
@@ -2539,14 +2573,14 @@
       "addModel": "மாடலைச் சேர்",
       "discover": "மாடல்களைக் கண்டறி",
       "orphans": "இணைப்பு இல்லாத மாடல்கள் ({{count}})",
-      "search": "Filter connections and models…",
-      "searchClear": "Clear filter",
-      "noMatch": "No connection or model matches the filter.",
-      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog"
+      "search": "இணைப்புகள் மற்றும் மாதிரிகளை வடிகட்டு…",
+      "searchClear": "வடிகட்டியை அழி",
+      "noMatch": "வடிகட்டிக்கு எந்த இணைப்பும் அல்லது மாதிரியும் பொருந்தவில்லை.",
+      "loadFailed": "மாதிரிகள் அல்லது நலநிலை ஏற்ற முடியவில்லை; மரம் முழுமையற்றதாக இருக்கலாம்.",
+      "importFromCatalog": "பட்டியலிலிருந்து இறக்குமதி செய்"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "இணைப்பு கண்டறியப்படவில்லை."
     }
   },
   "models": {
@@ -2611,29 +2645,29 @@
         "range": "{{start}}–{{end}} {{count}}"
       },
       "import": {
-        "importTitle": "Import into {{label}}",
-        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to Connections",
+        "importTitle": "{{label}}-க்கு இறக்குமதி செய்",
+        "importSubtitle": "இந்த இணைப்பில் சேர்க்க {{provider}} மாதிரிகளைத் தேர்ந்தெடுக்கவும். இறக்குமதிக்குப் பிறகு நீங்கள் இங்கேயே இருப்பீர்கள்.",
+        "backToConnections": "இணைப்புகளுக்குத் திரும்பு",
         "selected": "{{count}} selected",
-        "importSelected": "Import selected",
+        "importSelected": "தேர்ந்தவற்றை இறக்குமதி செய்",
         "clearSelection": "Clear",
-        "selectPage": "Select the models of this page",
+        "selectPage": "இந்தப் பக்கத்தின் மாதிரிகளைத் தேர்ந்தெடு",
         "selectRow": "Select {{id}}",
         "importing": "Importing…",
-        "imported": "{{count}} models imported into {{label}}.",
-        "importedNone": "No model imported.",
+        "imported": "{{label}}-க்கு {{count}} மாதிரிகள் இறக்குமதி செய்யப்பட்டன.",
+        "importedNone": "எந்த மாதிரியும் இறக்குமதி செய்யப்படவில்லை.",
         "skipped": "Skipped: {{list}}",
-        "importFailed": "Import failed: {{error}}",
+        "importFailed": "இறக்குமதி தோல்வியடைந்தது: {{error}}",
         "skipReason": {
-          "not_in_catalog": "not in the catalog",
-          "id_taken": "id already used",
-          "already_present": "already on this connection"
+          "not_in_catalog": "பட்டியலில் இல்லை",
+          "id_taken": "id ஏற்கனவே பயன்பாட்டில் உள்ளது",
+          "already_present": "இந்த இணைப்பில் ஏற்கனவே உள்ளது"
         },
-        "connectionNotFound": "Connection not found.",
-        "present": "Already imported",
-        "enableNow": "Enable right away",
-        "goToModels": "Go to the models of this connection",
-        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
+        "connectionNotFound": "இணைப்பு கண்டறியப்படவில்லை.",
+        "present": "ஏற்கனவே இறக்குமதி செய்யப்பட்டது",
+        "enableNow": "உடனே இயக்கு",
+        "goToModels": "இந்த இணைப்பின் மாதிரிகளுக்குச் செல்",
+        "readOnly": "படிக்க மட்டும்: இறக்குமதி செய்ய இணைப்புகளை நிர்வகிக்கவும் மாதிரிகளை எழுதவும் அனுமதி தேவை."
       }
     },
     "form": {
@@ -2709,7 +2743,7 @@
         "decisionModelHint": "இந்த மாடல் முன் வரையறுக்கப்பட்ட விருப்பங்களுடன் கேள்விகளுக்கு பதிலளிக்கிறது (எழுத்து உருவாக்காது). இது சந்தை கோரிக்கைகளை சேவையளிக்க முடியாது மற்றும் சந்தை மாடல் பட்டியல்களில் இருந்து விலக்கப்பட்டுள்ளது.",
         "notDeclared": "அறிவிக்கப்படவில்லை",
         "source": "Source",
-        "sourceUndeclared": "Source not declared",
+        "sourceUndeclared": "மூலம் அறிவிக்கப்படவில்லை",
         "yes": "ஆம்",
         "no": "இல்லை",
         "catalog": "பட்டியல்",
@@ -2789,25 +2823,25 @@
         "metric": "அளவீடு",
         "type": "வகை",
         "addLimit": "வரம்பு சேர்க்கவும்",
-        "windowSession": "Session (hours from first use)",
-        "windowDays": "N days from a start date",
-        "sessionHours": "Session length (hours)",
-        "periodDays": "Days / start date",
-        "anchorDate": "First period starts",
+        "windowSession": "அமர்வு (முதல் பயன்பாட்டிலிருந்து மணிநேரம்)",
+        "windowDays": "தொடக்கத் தேதியிலிருந்து N நாட்கள்",
+        "sessionHours": "அமர்வு நீளம் (மணிநேரம்)",
+        "periodDays": "நாட்கள் / தொடக்கத் தேதி",
+        "anchorDate": "முதல் காலம் தொடங்கும்",
         "status": {
           "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
-          "resetsAt": "Resets at",
+          "resetsAt": "மீட்டமைக்கும் நேரம்",
           "source": "Source",
-          "source_estimated": "Estimated by Routerly",
-          "source_provider": "Read from provider"
+          "source_estimated": "Routerly மதிப்பிட்டது",
+          "source_provider": "வழங்குநரிடமிருந்து படிக்கப்பட்டது"
         },
-        "providerUnits": "Provider units",
-        "unitsPerCall": "Units per call",
-        "globalScope": "Shared by all routers (provider quota)",
-        "global": "all routers",
-        "providerWindow": "Provider window (real data)",
+        "providerUnits": "வழங்குநர் அலகுகள்",
+        "unitsPerCall": "ஒரு அழைப்புக்கு அலகுகள்",
+        "globalScope": "அனைத்து ரூட்டர்களும் பகிர்ந்துகொள்கின்றன (வழங்குநர் ஒதுக்கீடு)",
+        "global": "அனைத்து ரூட்டர்கள்",
+        "providerWindow": "வழங்குநர் சாளரம் (உண்மையான தரவு)",
         "reference": "Source"
       },
       "providerLabels": {
@@ -2821,7 +2855,7 @@
     },
     "page": {
       "title": "மாதிரிகள்",
-      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
+      "subtitle": "எந்த வழங்குநரின் மாதிரிகளையும் தேர்ந்தெடுத்து ஒன்றாக மாற்றவும். ஒரு மாதிரியை அதன் வழங்குநர் பக்கத்திலிருந்து தனியாகச் சேர், திருத்து, நகலெடு மற்றும் நீக்கு.",
       "noPermission": "நீங்கள் மாடல்களை பார்ப்பதற்கான அனுமதி இல்லை.",
       "tabs": {
         "models": "மாதிரிகள்",
@@ -2991,7 +3025,6 @@
       },
       "test": {
         "ok": "செயல்படுகிறது ({{ms}} ms)",
-        "oauthRejected": "{{connection}} இணைப்பின் OAuth டோக்கன் செல்லாதது அல்லது காலாவதியானது",
         "code": {
           "model_not_offered": "ப்ரொவைடர் வழங்கவில்லை",
           "not_chat_model": "Chat மாடல் இல்லை: இது மற்றொரு API வழியாக மட்டுமே வேலை செய்கிறது",
@@ -3002,7 +3035,8 @@
           "unreachable": "ப்ரொவைடரை அணுக முடியவில்லை",
           "not_testable": "சோதிக்க முடியாது ({{kind}})",
           "upstream_error": "ப்ரொவைடர் பிழை வழங்கியது"
-        }
+        },
+        "oauthRejected": "{{connection}} இணைப்பின் OAuth டோக்கன் செல்லாதது அல்லது காலாவதியானது"
       },
       "bulk": {
         "test": "சோதனை",
@@ -3437,8 +3471,8 @@
       "recentCalls": {
         "title": "हाल के कॉल",
         "pendingFallbacks": "Then: {{models}}",
-        "pendingSummaryCached": "Compactor summary from cache",
-        "pendingSummaryComputed": "Compactor summary computed"
+        "pendingSummaryCached": "கேஷிலிருந்து compactor சுருக்கம்",
+        "pendingSummaryComputed": "Compactor சுருக்கம் கணக்கிடப்பட்டது"
       },
       "pagination": {
         "previous": "पूर्व",
@@ -3538,8 +3572,8 @@
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "clientAborted": "Client disconnected",
-      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
+      "clientAborted": "கிளையண்ட் இணைப்பு துண்டிக்கப்பட்டது",
+      "clientAbortedHint": "ஸ்ட்ரீம் முடிவதற்கு முன்பே கிளையண்ட் இணைப்பை விட்டுவிட்டது. வழங்குநர் அழைப்பு முடிந்து கட்டணம் வசூலிக்கப்பட்டது.",
       "uncorrelated": "இணைக்கப்படவில்லை",
       "uncorrelatedHint": "இந்த நிகழ்வுக்கு எந்த டிரேஸ் ஐடியும் இல்லை, ஆகவே இது தனியாக காட்சியிடப்படுகிறது மற்றும் மற்ற கோரிக்கைகளுடன் ஒன்றிணைக்கப்படாது.",
       "unknownCost": "செலவு தெரியவில்லை",
@@ -3562,17 +3596,17 @@
     "live": {
       "live": "Live",
       "paused": "Paused",
-      "hint": "Requests still being served appear first and update as each step happens.",
-      "inProgress": "In progress",
+      "hint": "இன்னும் வழங்கப்பட்டு வரும் கோரிக்கைகள் முதலில் தோன்றி, ஒவ்வொரு படிநிலையும் நிகழும்போது புதுப்பிக்கப்படும்.",
+      "inProgress": "செயல்பாட்டில் உள்ளது",
       "detail": "Details",
-      "noSteps": "No steps recorded yet.",
+      "noSteps": "இதுவரை படிநிலைகள் பதிவாகவில்லை.",
       "stage": {
         "routing": "Routing",
-        "attempt": "Attempt {{n}} sent",
-        "streaming": "Attempt {{n}} answering",
-        "retrying": "Trying the next model",
+        "attempt": "முயற்சி {{n}} அனுப்பப்பட்டது",
+        "streaming": "முயற்சி {{n}} பதிலளிக்கிறது",
+        "retrying": "அடுத்த மாடலை முயற்சிக்கிறது",
         "completing": "Completing",
-        "guardrail": "Checking guardrails",
+        "guardrail": "கார்ட்ரெயில்களை சரிபார்க்கிறது",
         "working": "Working"
       }
     }
@@ -3759,13 +3793,13 @@
     "ssoBadgeHint": "ஒற்றை உள்நுழைவு மூலம் உருவாக்கப்பட்டது: கடவுச்சொல் மூலம் உள்நுழைய முடியாது.",
     "suspendedBadge": "இடைநிறுத்தப்பட்டது",
     "suspendedHint": "இதன் அடையாள வழங்குநர் குழுக்கள் இனி எந்தப் பங்குடனும் பொருந்தவில்லை. வரைபடமாக்கப்பட்ட குழுவுடன் மீண்டும் உள்நுழையும் வரை இது Routerly ஐப் பயன்படுத்த முடியாது.",
-    "ssoProviderDeleted": "உள்நுழைவு அமைப்பு நீக்கப்பட்டது",
-    "ssoProviderOff": "(முடக்கப்பட்டது)",
-    "noEmail": "உள்நுழைவு அமைப்பிலிருந்து மின்னஞ்சல் இல்லை",
     "actions": {
       "edit": "தொகு",
       "delete": "அகற்று"
-    }
+    },
+    "ssoProviderDeleted": "உள்நுழைவு அமைப்பு நீக்கப்பட்டது",
+    "ssoProviderOff": "(முடக்கப்பட்டது)",
+    "noEmail": "உள்நுழைவு அமைப்பிலிருந்து மின்னஞ்சல் இல்லை"
   },
   "userEdit": {
     "title": "उपयोगकर्ता संपादित करें",
@@ -4005,9 +4039,9 @@
     "checkItWorked": {
       "title": "जांचें कि यह काम किया",
       "restart": "{{client}} को पुनरारंभ करें, इसे एक संदेश भेजें, फिर कॉल को देखें",
-      "restartAgent": "ஏஜென்ட்டை மறுதொடக்கம் செய்து, Microsoft 365 Copilot இலிருந்து ஒரு செய்தி அனுப்பி, பின்னர் அழைப்பை இங்கே தேடுங்கள்:",
       "usageLink": "उपयोग",
-      "cliReports": "एक ही मशीन से, CLI रिपोर्ट करता है कि यह क्या पाता है:"
+      "cliReports": "एक ही मशीन से, CLI रिपोर्ट करता है कि यह क्या पाता है:",
+      "restartAgent": "ஏஜென்ட்டை மறுதொடக்கம் செய்து, Microsoft 365 Copilot இலிருந்து ஒரு செய்தி அனுப்பி, பின்னர் அழைப்பை இங்கே தேடுங்கள்:"
     },
     "chatgptDesktop": {
       "scope": "செயலியின் Codex பயன்முறை மட்டுமே Routerly வழியாகச் செல்கிறது. வழக்கமான அரட்டை உள்ளடங்காது: அதன் ப்ராம்ப்ட்கள் Routerly-ஐ அடையாது.",
@@ -4219,8 +4253,7 @@
       "thresholds": "டோக்கன் வரம்புகள்",
       "output": "வெளியீடு டோக்கன் வரம்பு",
       "client": "கிளையன்ட் ஏற்கனவே அனுப்பிய மதிப்புகள்"
-    },
-    "hint": "ஒவ்வொரு கோரிக்கைக்கும் அதன் மதிப்பிடப்பட்ட சிக்கல்படுத்தல் அடிப்படையில் முயற்சி, அதிகபட்ச வெளியீடு டோக்கன்கள் மற்றும் விரிவுருகை ஆகியவற்றை ரவுடர் அமைக்கும். இயல்புமாக இயலுமையாக இல்லாது இருக்கும்: இயலுமையாக இல்லாத போது, மேல்மட்ட கால் மாற்றம்ாடுக்காது."
+    }
   },
   "privacy": {
     "title": "தனியுரிமை",
@@ -4254,19 +4287,19 @@
       "regionPlaceholder": "எ.கா. eu, us, eu-west-1",
       "referencePlaceholder": "URL அல்லது குறிப்பு (ஒருபோதும் ரகசியம் இல்லை)",
       "expiresPlaceholder": "இயல்புநிலை: சரிபார்த்த பிறகு 365 நாட்கள்",
-      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
-      "verifiedAtHint": "The day you checked this claim.",
-      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
-      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
-      "expiresDefault": "Default: 365 days after verification."
+      "sourceHint": "சரிபார்க்கப்பட்டது: வழங்குநரின் விதிமுறைகள் அல்லது உங்கள் ஒப்பந்தத்துடன் நீங்கள் இதை சரிபார்த்தீர்கள். Operator: உங்கள் சொந்த அமைப்பு அல்லது உறுதிமொழி.",
+      "verifiedAtHint": "இந்தக் கூற்றை நீங்கள் சரிபார்த்த நாள்.",
+      "expiresHint": "இயல்புநிலைக்கு காலியாக விடவும்: சரிபார்த்த நாளிலிருந்து 365 நாட்கள் செல்லுபடியாகும். அதன் பிறகு கூற்று தெரியாததாகக் கணக்கிடப்படும்.",
+      "referenceHint": "கூற்று எங்கிருந்து வருகிறது: ஒரு URL அல்லது ஒரு சிறு குறிப்பு. ஒருபோதும் ரகசியம் அல்ல.",
+      "expiresDefault": "இயல்புநிலை: சரிபார்த்த பிறகு 365 நாட்கள்."
     },
     "metadata": {
       "hint": "இந்த இணைப்பிற்கான வழங்குனர் உறுதிப்படுத்தும் தகவல். அமைக்கப்படாத சொத்து அறியப்படாததாகும் மற்றும் தேவையை பூர்த்தி செய்யாது.",
       "inherited": "இணைப்பிலிருந்து பெற்றவை: {{value}}",
       "inheritedNone": "இணைப்பில் உறுதிப்படுத்தப்படவில்லை (அறியப்படாதது)",
       "ownHint": "இங்கு மதிப்பு அறிவிப்பு இந்த மாதிரிக்கு இணைப்பை மீறுகிறது.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
-      "inheritedOverride": "Overrides the connection ({{value}})"
+      "usedBy": "இந்த மாடலைப் பயன்படுத்தும் ஒவ்வொரு ரவுட்டரின் தனியுரிமைத் தேவைகளுக்கு எதிராக இந்தக் கூற்றுகள் சரிபார்க்கப்படுகின்றன (router, routing தாவல்). அறிவிக்கப்பட்ட கூற்று இல்லாவிட்டால், ரவுட்டர் அதைத் தேவைப்படுத்தும் போதெல்லாம் மாடல் விலக்கப்படும்.",
+      "inheritedOverride": "இணைப்பை மேலெழுதுகிறது ({{value}})"
     },
     "errors": {
       "invalid": "சேமிப்பதற்கு முன் உரிய தனியுரிமை தகவல் பிழைகளை சரி செய்யவும்.",
@@ -4358,14 +4391,14 @@
       "call": "அழைப்பு"
     },
     "effects": {
-      "title": "Effect on routers",
-      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
-      "notUsed": "Not used by any router with requirements.",
-      "eligible": "satisfies the requirements",
-      "excluded": "is excluded",
+      "title": "ரவுட்டர்களில் ஏற்படும் விளைவு",
+      "hint": "தனியுரிமைத் தேவைகள் உள்ள ரவுட்டர்கள் மற்றும் இந்த அறிவிப்பை அவை எவ்வாறு மதிப்பிடுகின்றன (சேமிக்கப்பட்ட பதிப்பு).",
+      "none": "இதுவரை எந்த ரவுட்டருக்கும் தனியுரிமைத் தேவைகள் இல்லை. ரவுட்டரின் routing தாவலில் அவற்றை அமைக்கவும்.",
+      "notUsed": "தேவைகள் உள்ள எந்த ரவுட்டராலும் பயன்படுத்தப்படவில்லை.",
+      "eligible": "தேவைகளை பூர்த்தி செய்கிறது",
+      "excluded": "விலக்கப்பட்டுள்ளது",
       "open": "Open routing tab",
-      "loadFailed": "Could not load the effect on routers."
+      "loadFailed": "ரவுட்டர்களில் ஏற்படும் விளைவை ஏற்ற முடியவில்லை."
     }
   },
   "permissionPicker": {
@@ -4693,6 +4726,12 @@
       "deleteFailed": "செலவு குழுவை அழிக்க முடியவில்லை"
     }
   },
+  "apiErrors": {
+    "model_not_selectable": "இந்த மாதிரிகள் போக்குவரத்தைப் பெற முடியாது: {{models}}. மாதிரிகள் பக்கத்தில் அவற்றை இயக்கவும் அல்லது வேறு தேர்ந்தெடுக்கவும்.",
+    "api_key_required": "Ollama Cloud-க்கு API விசை தேவை. ollama.com/settings/keys இல் ஒன்றை உருவாக்குங்கள்",
+    "authorization_expired": "GitHub அங்கீகாரம் காலாவதியானது அல்லது திரும்பப் பெறப்பட்டது. மீண்டும் அங்கீகரிக்கவும்.",
+    "github_unreachable": "GitHub-ஐ அணுக முடியவில்லை. மீண்டும் முயற்சிக்கவும்."
+  },
   "access": {
     "title": "அணுகல்",
     "intro": "உள்நுழைவு அமைப்புகள் (single sign-on) மக்களுக்கு உங்கள் அடையாள வழங்குநால் உள்நுழைய அனுமதிக்கின்றன. கணக்குகள் முதல் உள்நுழைவேளையில் உருவாகும்; பங்கு மற்றும் ரவுடர்கள் வழங்குநர் அனுப்பும் குழுக்களினாலே வருவன. பல அமைப்புகளை ஒரே நேரத்தில் செயல்பாட்டிலேயே வைத்துக்கொள்ளலாம்.",
@@ -4906,11 +4945,5 @@
       "groupsAttribute": "குழு பண்புக்கூறு",
       "groupsAttributeHint": "குழுக்களைப் பட்டியலிடும் பயனர் பண்புக்கூறு. memberOf க்கு காலியாக விடவும். குழு அடிப்படை DN அமைக்கப்பட்டிருந்தால் புறக்கணிக்கப்படும்."
     }
-  },
-  "apiErrors": {
-    "model_not_selectable": "இந்த மாதிரிகள் போக்குவரத்தைப் பெற முடியாது: {{models}}. மாதிரிகள் பக்கத்தில் அவற்றை இயக்கவும் அல்லது வேறு தேர்ந்தெடுக்கவும்.",
-    "api_key_required": "Ollama Cloud-க்கு API விசை தேவை. ollama.com/settings/keys இல் ஒன்றை உருவாக்குங்கள்",
-    "authorization_expired": "GitHub அங்கீகாரம் காலாவதியானது அல்லது திரும்பப் பெறப்பட்டது. மீண்டும் அங்கீகரிக்கவும்.",
-    "github_unreachable": "GitHub-ஐ அணுக முடியவில்லை. மீண்டும் முயற்சிக்கவும்."
   }
 }

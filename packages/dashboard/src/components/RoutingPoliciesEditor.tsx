@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Plus, Trash2, GripVertical, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { CONTEXT_POLICY_DEFAULTS, WINDOW_PACING_DEFAULTS, WINDOW_PACING_KINDS, WINDOW_PACING_RANGES, QUOTA_RESERVE_DEFAULT_PERCENT, type ContextPolicyConfig } from '@routerly/shared';
+import { CONTEXT_POLICY_DEFAULTS, WINDOW_PACING_DEFAULTS, WINDOW_PACING_KINDS, WINDOW_PACING_RANGES, QUOTA_RESERVE_DEFAULT_PERCENT, type ContextPolicyConfig, type DecisionPolicyConfig } from '@routerly/shared';
 import type { Model, RoutingPolicy } from '../api';
 import { SearchableSelect } from './SearchableSelect';
 import { ModelFallbackList } from './ModelFallbackList';
@@ -15,12 +15,14 @@ import { MultiSelect } from './MultiSelect';
 import { Toggle } from './Toggle';
 import { FormField } from './FormField';
 import { EmptyState } from './EmptyState';
+import { IntentsEditor, type IntentsMap } from './IntentsEditor';
+import { DecisionPolicyFields } from './DecisionPolicyFields';
 
 export type PolicyItem = RoutingPolicy & {
   internalId: string;
 };
 
-export const ALL_POLICY_TYPES = ['health', 'context', 'capability', 'budget-remaining', 'window-pacing', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference', 'quota-first', 'quota-reserve'] as const;
+export const ALL_POLICY_TYPES = ['health', 'context', 'capability', 'budget-remaining', 'window-pacing', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference', 'quota-first', 'quota-reserve', 'decision'] as const;
 
 export function policyLabel(t: TFunction, type: string): string {
   return t(`common.routingPolicies.labels.${type}`, { defaultValue: type });
@@ -46,6 +48,8 @@ interface RoutingPoliciesEditorProps {
   allowedTypes?: readonly string[];
   /** Where the editor is used; orchestrators do not expose the context compaction settings. */
   kind?: 'router' | 'orchestrator';
+  /** Choose each intent's candidate models inside the intent card (profiles: no router rows to do it on). */
+  pickIntentModels?: boolean;
 }
 
 /**
@@ -53,17 +57,8 @@ interface RoutingPoliciesEditorProps {
  * the router routing tab (inline router policies) and the profile form page
  * (profile policies), so both edit routing the exact same way.
  */
-export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsState, llmDefaults, allowedTypes = ALL_POLICY_TYPES, kind = 'router' }: RoutingPoliciesEditorProps) {
+export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsState, llmDefaults, allowedTypes = ALL_POLICY_TYPES, kind = 'router', pickIntentModels = false }: RoutingPoliciesEditorProps) {
   const { t } = useTranslation();
-  // Add-intent inline input state per policy index
-  const [addIntentInputs, setAddIntentInputs] = useState<Record<number, string>>({});
-
-  // Show-all-examples toggle: keyed by `${policyIdx}::${intentName}`
-  const [showAllExamples, setShowAllExamples] = useState<Set<string>>(new Set());
-
-  // Add-example inline input state: keyed by `${policyIdx}::${intentName}`
-  const [addExampleInputs, setAddExampleInputs] = useState<Record<string, string>>({});
-
   // Drag state
   const [draggedPolicyIdx, setDraggedPolicyIdx] = useState<number | null>(null);
 
@@ -167,25 +162,6 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
   function removePolicy(idx: number) {
     setPolicies(prev => prev.filter((_, i) => i !== idx));
   }
-
-  // Adds the typed intent (Enter or blur); names are normalized to snake_case.
-  function commitIntent(idx: number, policy: PolicyItem) {
-    const raw = addIntentInputs[idx];
-    if (raw?.trim()) {
-      const key = raw.trim().toLowerCase().replace(/\s+/g, '_');
-      /* v8 ignore next */
-      const intents = { ...((policy.config?.intents ?? {}) as Record<string, unknown>) };
-      /* v8 ignore next */
-      if (!intents[key]) {
-        intents[key] = { examples: [], candidate_models: [] };
-        updatePolicyConfig(idx, { intents });
-      }
-    }
-    setAddIntentInputs(prev => ({ ...prev, [idx]: '' }));
-  }
-
-  type IntentDef = { examples: string[]; candidate_models: string[] };
-  const intentsOf = (policy: PolicyItem) => ({ ...((policy.config?.intents ?? {}) as Record<string, IntentDef>) });
 
   // A small label + number input; the label is wired to the input (and its hint) by FormField.
   const numberField = (label: string, input: React.ReactElement, hint?: string) => (
@@ -367,153 +343,14 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                         <ModelFallbackList ids={getSemModelIds(policy)} onChange={ids => setSemModelIds(idx, ids)} options={modelOptions(models, 'embedding', getSemModelIds(policy))} modelsState={modelsState} ariaLabel={t('common.routingPolicies.embeddingModels')} keepOne testId="sem-fallback" rowIdPrefix="sem-model-row" />
                       </div>
 
-                      {/* --- Intents: one open card each --- */}
-                      <div>
-                        <label className="form-label">{t('common.routingPolicies.intents')}</label>
-                        <p className="form-hint">{t('common.routingPolicies.intentsHint')}</p>
-                        <div className="stack" style={{ gap: 8 }}>
-                          {Object.entries(intentsOf(policy)).map(([intentName, intentDef]) => {
-                            const exampleKey = `${idx}::${intentName}`;
-                            /* v8 ignore next */
-                            const examples = intentDef.examples ?? [];
-                            const exampleCount = examples.length;
-                            /* v8 ignore next */
-                            const addExampleVal = addExampleInputs[exampleKey] ?? '';
-                            const PAGE = 5;
-                            const showAll = showAllExamples.has(exampleKey);
-                            const visible = showAll ? examples : examples.slice(0, PAGE);
-                            const hidden = examples.length - PAGE;
-                            const setExamples = (next: string[]) => {
-                              const intents = intentsOf(policy);
-                              const def = intents[intentName];
-                              /* v8 ignore next */
-                              if (!def) return;
-                              intents[intentName] = { ...def, examples: next };
-                              updatePolicyConfig(idx, { intents });
-                            };
-                            return (
-                              <div
-                                key={intentName}
-                                data-testid={`intent-card-${intentName}`}
-                                style={{ border: '1px solid var(--border)', borderRadius: 8, background: 'var(--bg-surface)', padding: '8px 12px' }}
-                              >
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                  <div style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--accent)', flexShrink: 0 }} />
-                                  <span style={{ flex: 1, fontSize: '0.85rem', fontWeight: 500, color: 'var(--text-primary)' }}>
-                                    {intentName.replace(/_/g, ' ')}
-                                  </span>
-                                  <span className="mono text-muted" style={{ fontSize: '0.7rem' }}>
-                                    {t('common.routingPolicies.examplesCount', { n: exampleCount })}
-                                  </span>
-                                  <button
-                                    type="button"
-                                    className="btn-icon"
-                                    onClick={() => {
-                                      const intents = intentsOf(policy) as Record<string, unknown>;
-                                      delete intents[intentName];
-                                      updatePolicyConfig(idx, { intents });
-                                    }}
-                                    title={t('common.routingPolicies.removeIntent')}
-                                    aria-label={t('common.routingPolicies.removeIntent')}
-                                  >
-                                    <X size={14} />
-                                  </button>
-                                </div>
-
-                                <div style={{ paddingLeft: 16, marginTop: 6 }}>
-                                  {exampleCount === 0 && (
-                                    <EmptyState compact title={t('common.routingPolicies.noExamples')} />
-                                  )}
-                                  {visible.map((ex, exIdx) => (
-                                    <div key={exIdx} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 0' }}>
-                                      <span className="mono text-muted" style={{ fontSize: '0.72rem', width: 22, textAlign: 'right', flexShrink: 0 }}>{exIdx + 1}.</span>
-                                      <input
-                                        type="text"
-                                        className="form-input"
-                                        value={ex}
-                                        aria-label={`${intentName} ${exIdx + 1}`}
-                                        onChange={e => {
-                                          const next = [...examples];
-                                          next[exIdx] = e.target.value;
-                                          setExamples(next);
-                                        }}
-                                        onMouseDown={e => e.stopPropagation()}
-                                        /* v8 ignore next */
-                                        onKeyDown={e => { if (e.key === 'Enter') e.preventDefault(); }}
-                                      />
-                                      <button
-                                        type="button"
-                                        className="btn-icon"
-                                        onClick={() => setExamples(examples.filter((_, i) => i !== exIdx))}
-                                        title={t('common.routingPolicies.removeExample')}
-                                        aria-label={t('common.routingPolicies.removeExample')}
-                                      >
-                                        <X size={12} />
-                                      </button>
-                                    </div>
-                                  ))}
-                                  {!showAll && hidden > 0 && (
-                                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShowAllExamples(prev => new Set(prev).add(exampleKey))}>
-                                      {t('common.routingPolicies.moreExamples', { n: hidden })}
-                                    </button>
-                                  )}
-                                  {showAll && examples.length > PAGE && (
-                                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShowAllExamples(prev => { const n = new Set(prev); n.delete(exampleKey); return n; })}>
-                                      {t('common.showLess')}
-                                    </button>
-                                  )}
-                                  {/* Add example input */}
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8 }}>
-                                    <Plus size={12} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
-                                    <input
-                                      type="text"
-                                      className="form-input"
-                                      placeholder={t('common.routingPolicies.addExamplePlaceholder')}
-                                      aria-label={t('common.routingPolicies.addExamplePlaceholder')}
-                                      value={addExampleVal}
-                                      onChange={e => setAddExampleInputs(prev => ({ ...prev, [exampleKey]: e.target.value }))}
-                                      onMouseDown={e => e.stopPropagation()}
-                                      onKeyDown={e => {
-                                        if (e.key === 'Enter') {
-                                          e.preventDefault();
-                                          const text = addExampleInputs[exampleKey]?.trim();
-                                          if (!text) return;
-                                          setExamples([...examples, text]);
-                                          setAddExampleInputs(prev => ({ ...prev, [exampleKey]: '' }));
-                                        } else if (e.key === 'Escape') {
-                                          setAddExampleInputs(prev => ({ ...prev, [exampleKey]: '' }));
-                                        }
-                                      }}
-                                    />
-                                  </div>
-                                </div>
-                              </div>
-                            );
-                          })}
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            <Plus size={13} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
-                            <input
-                              type="text"
-                              className="form-input"
-                              placeholder={t('common.routingPolicies.addIntentPlaceholder')}
-                              aria-label={t('common.routingPolicies.addIntentPlaceholder')}
-                              value={addIntentInputs[idx] ?? ''}
-                              onChange={e => setAddIntentInputs(prev => ({ ...prev, [idx]: e.target.value }))}
-                              onMouseDown={e => e.stopPropagation()}
-                              onKeyDown={e => {
-                                if (e.key === 'Enter') {
-                                  e.preventDefault();
-                                  commitIntent(idx, policy);
-                                } else if (e.key === 'Escape') {
-                                  setAddIntentInputs(prev => ({ ...prev, [idx]: '' }));
-                                }
-                              }}
-                              onBlur={() => commitIntent(idx, policy)}
-                            />
-                          </div>
-                        </div>
-                        <p className="form-hint">{t('common.routingPolicies.intentNamesHint')}</p>
-                      </div>
+                      {/* --- Intents: shared editor (ROUT-896) --- */}
+                      <IntentsEditor
+                        testId={`sem-intents-${idx}`}
+                        intents={(policy.config?.intents ?? {}) as IntentsMap}
+                        onChange={intents => updatePolicyConfig(idx, { intents })}
+                        hint={t('common.routingPolicies.intentsHint')}
+                        {...(pickIntentModels && { modelPool: models })}
+                      />
 
                       {/* --- Advanced (thresholds) --- */}
                       <AdvancedSettings testId={`policy-advanced-${idx}`}>
@@ -541,6 +378,19 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                         </div>
                       </AdvancedSettings>
 
+                    </div>
+                  )}
+
+                  {policy.type === 'decision' && policy.enabled && (
+                    <div className="stack" style={{ paddingLeft: 30, gap: 16 }}>
+                      <DecisionPolicyFields
+                        idx={idx}
+                        pickIntentModels={pickIntentModels}
+                        config={(policy.config ?? {}) as Partial<DecisionPolicyConfig>}
+                        onChange={patch => updatePolicyConfig(idx, patch)}
+                        models={models}
+                        modelsState={modelsState}
+                      />
                     </div>
                   )}
 

@@ -164,11 +164,11 @@
       "routed": "路由: {{value}}",
       "saved": "节省: {{value}}",
       "usdThisPeriod": "美元本期",
-      "unpriced_one": "{{count}} call without a price not included",
-      "unpriced_other": "{{count}} calls without a price not included",
+      "unpriced_one": "{{count}} 次调用未计入价格",
+      "unpriced_other": "{{count}} 次调用未计入价格",
       "tokensUnknown_one": "{{count}} 次无 token 数的调用未计入",
       "tokensUnknown_other": "{{count}} 次无 token 数的调用未计入",
-      "unknownCost": "No price known for these calls",
+      "unknownCost": "这些调用的价格未知",
       "savedVsAlways": "{{value}} 节省 ({{percent}}%) vs 始终 {{model}}",
       "tokens": "令牌",
       "in": "进: {{value}}",
@@ -238,7 +238,7 @@
         "cheapest": "最便宜策略",
         "model-preference": "模型偏好策略",
         "quota-first": "quota-first 策略",
-        "decision": "决策策略",
+        "decision": "决策模型",
         "quota-reserve": "配额保留策略"
       },
       "descriptions": {
@@ -255,7 +255,7 @@
         "semantic-intent": "使用嵌入对请求进行语义意图分类，然后将候选池限制为映射到该意图的模型。置信度高的匹配对池进行硬过滤；模糊匹配合并前2个池；未知请求通过所有候选。",
         "model-preference": "当客户端请求特定模型(而非routerly/ada)时，为该模型授予可配置的奖励分数。当未表达偏好时，该策略弃权。列表中的位置控制偏好对其他策略的权重。",
         "quota-first": "优先选择其连接仍有免费额度的模型。额度用尽后，该模型获得基础分，或仅作为最后选择被尝试。",
-        "decision": "决策模型根据请求为每个候选项打分。如果它不确定或没有回应，该策略不会干预。",
+        "decision": "决策模型会对请求进行判断。在 $t(common.routingPolicies.settings.modeModels) 模式下，它会为每个候选模型评分；在 $t(common.routingPolicies.settings.modeIntents) 模式下，它会识别类别并排除该类别之外的候选模型。如果它不确定或未作答，该策略不会生效。",
         "quota-reserve": "为优先路由保留提供商配额的最后一部分。低于保留额度时，其他路由先尝试按使用付费的模型，然后才使用基于配额的模型；该模型永远不会被排除，也不会阻止任何请求。"
       },
       "selectModel": "选择模型",
@@ -347,7 +347,26 @@
       "noExamples": "尚无示例。请在下方添加代表性短语。",
       "noPolicies": "未配置任何路由策略。",
       "nonePlaceholder": "无",
-      "thinkingHint": "启用且路由模型支持时，使用延长思考以作出更准确的路由决策。显著增加延迟。"
+      "thinkingHint": "启用且路由模型支持时，使用延长思考以作出更准确的路由决策。显著增加延迟。",
+      "decision": {
+        "addModel": "添加决策模型",
+        "modePick": "选择模型判断请求的方式。",
+        "modelsHint": "它会为路由器的每个候选模型评分。其评分与其他策略共同加权。",
+        "intentsModeHint": "它会识别请求的类别，并仅保留该类别中的候选模型。",
+        "intentsHint": "每个意图汇总一个类别的示例短语。请在路由器的 $t(routers.layout.tabs.routing) 标签页中为每个意图设置候选模型。",
+        "guidanceHint": "路由器 $t(routers.layout.tabs.routing) 选项卡中目标模型下方的按模型指引（$t(routers.routing.targetModels.promptDefinition)）同样适用于此策略。",
+        "minConfidenceHint": "低于此置信度时，该策略不会生效。",
+        "intentsProfileHint": "每个意图将同一类别的示例短语归为一组。请在其卡片中为每个意图选择候选模型。",
+        "intentModels": "候选模型",
+        "errors": {
+          "mode": "$t(common.routingPolicies.labels.decision)：选择模型的判断方式（$t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents)）。",
+          "model": "$t(common.routingPolicies.labels.decision)：选择一个决策模型。",
+          "intents": "$t(common.routingPolicies.labels.decision)：至少添加一个意图。",
+          "examples": "意图 {{intent}}：至少添加一个示例。",
+          "models": "意图 {{intent}}：至少选择一个候选模型。",
+          "other": "$t(common.routingPolicies.labels.decision)：{{field}} 的值无效。"
+        }
+      }
     },
     "securityRules": {
       "applyTo": "应用于",
@@ -461,7 +480,6 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "订阅OAuth令牌",
-        "tokenWhitespace": "令牌内部含有空格或换行。请去掉这些内容后重新粘贴完整令牌。",
         "authFilePathLabel": "认证文件路径",
         "oauthTokenPlaceholder": "sk-ant-oat01-...",
         "authFilePathPlaceholder": "~/.codex/auth.json (默认)",
@@ -473,7 +491,8 @@
         "openaiLoginStep": "使用您的ChatGPT Plus/Pro账户登录Codex桌面应用。",
         "openaiAutoRefreshStep": "Routerly从 <code>~/.codex/auth.json</code> 读取您的访问令牌并自动刷新。无需手动复制/粘贴。",
         "openaiAuthFilePathStep": "将 <em>认证文件路径</em> 字段留空以使用默认值，或输入自定义路径(如果您的Codex应用在其他地方存储认证)。",
-        "openaiTermsNote": "通过网关使用订阅可能违反提供商的服务条款。"
+        "openaiTermsNote": "通过网关使用订阅可能违反提供商的服务条款。",
+        "tokenWhitespace": "令牌内部含有空格或换行。请去掉这些内容后重新粘贴完整令牌。"
       },
       "copyCode": {
         "copiedTooltip": "已复制!",
@@ -498,12 +517,12 @@
         "claudeCode": "在任何地方运行一次。Claude Code将服务器存储在 <code>~/.claude.json</code> 中。",
         "claudeDesktop": "放在 <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (Windows上为 <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)，然后重启应用。它生成CLI，所以 <code>routerly</code> 必须在您的PATH中。",
         "codex": "放在 <code>~/.codex/config.toml</code> 中。Codex从环境读取令牌，所以在启动Codex的shell中导出它。",
-        "chatgptDesktop": "打开 <code>~/.codex/config.toml</code>（如果设置了该环境变量，则打开 <code>$CODEX_HOME/config.toml</code>），将此代码块粘贴到文件末尾，然后重启 ChatGPT Desktop。应用在 Codex 模式下读取此文件；聊天模式不在此范围内。",
         "opencode": "放在 <code>~/.config/opencode/opencode.json</code> 中。",
         "openclaw": "运行一次。OpenClaw默认为sse传输，Routerly不提供该传输，所以传输已显式设置。",
         "cursor": "放在 <code>~/.cursor/mcp.json</code> 中，或在 <code>.cursor/mcp.json</code> 中将其限制到一个项目。",
         "cline": "放在 <code>~/.cline/mcp.json</code> 中，或将其粘贴到Cline面板中的配置MCP服务器。",
-        "zed": "放在您的Zed <code>settings.json</code> 中，与任何其他上下文服务器一起。"
+        "zed": "放在您的Zed <code>settings.json</code> 中，与任何其他上下文服务器一起。",
+        "chatgptDesktop": "打开 <code>~/.codex/config.toml</code>（如果设置了该环境变量，则打开 <code>$CODEX_HOME/config.toml</code>），将此代码块粘贴到文件末尾，然后重启 ChatGPT Desktop。应用在 Codex 模式下读取此文件；聊天模式不在此范围内。"
       }
     },
     "unsavedChanges": {
@@ -543,7 +562,7 @@
       "weight": "权重 {{value}}",
       "allScores": "所有分数",
       "noPolicyData": "无策略数据(记录可能损坏或来自较早版本)",
-      "noPolicyScores": "No policy produced scores",
+      "noPolicyScores": "没有策略产生评分",
       "requestGuardrailBlocked": "请求防护栏已阻止",
       "requestGuardrailTriggered": "请求防护栏已触发",
       "responseGuardrailBlocked": "响应防护栏已阻止",
@@ -598,14 +617,14 @@
         "summaryCost": "摘要成本",
         "cached": "cached"
       },
-      "piiMasked": "PII MASKED (reversible)",
+      "piiMasked": "PII 已脱敏（可逆）",
       "rewrite": {
         "title": "Rewrite",
-        "model": "Rewrite model",
-        "version": "Transformation version",
-        "cost": "Extra cost",
-        "verification": "Watermark verification",
-        "unavailable": "unavailable (no official detector)"
+        "model": "改写模型",
+        "version": "转换版本",
+        "cost": "额外费用",
+        "verification": "水印验证",
+        "unavailable": "不可用（无官方检测器）"
       },
       "fact": {
         "stream": "流式传输",
@@ -640,7 +659,9 @@
           "no_data": "无配额数据",
           "read_error": "无法读取配额",
           "no_usable_window": "无可比较的窗口"
-        }
+        },
+        "score": "得分",
+        "confidence": "置信度"
       },
       "decisionCode": {
         "no_model": "未配置决策模型",
@@ -673,6 +694,19 @@
         "demoted": "置于末尾",
         "priority": "优先路由",
         "sourceHeader": "提供商头部"
+      },
+      "decisionPolicy": {
+        "abstained": "未生效",
+        "confidence": "置信度 / 阈值",
+        "intent": "已识别意图",
+        "kept": "保留的模型",
+        "reason": {
+          "uncertain": "不确定度过高：该策略未生效。",
+          "unavailable": "决策模型不可达或未及时作答。",
+          "skipped": "该策略不适用于此请求。",
+          "no_intent": "该请求不符合任何意图。",
+          "no_candidate": "此路由器上没有已识别意图的活跃模型。"
+        }
       },
       "panel": {
         "routerRequest": "路由器请求",
@@ -1700,7 +1734,7 @@
       "tokenCount": "1个令牌",
       "tokenCount_other": "{{count}} 个令牌",
       "editRouter": "编辑路由器",
-      "connectRouter": "How to connect",
+      "connectRouter": "如何连接",
       "deleteRouter": "删除路由器",
       "deleteConfirm": "删除此路由器？",
       "errors": {
@@ -1967,12 +2001,12 @@
         "readOnly": "您可以查看这些规则，但无法更改：需要 router:write 权限。"
       },
       "embeddingModels": {
-        "heading": "Embedding models for clients",
-        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "heading": "供客户端使用的 embedding 模型",
+        "hint": "客户端通过此 router 在 /v1/embeddings 上调用的 embedding 模型（例如用于构建向量数据库）。它们从不用于回答聊天请求。内部策略在策略设置中自行选择 embedding 模型。",
         "badge": "Embedding",
-        "empty": "No embedding models for clients.",
-        "add": "Add embedding model",
-        "remove": "Remove embedding model"
+        "empty": "没有供客户端使用的 embedding 模型。",
+        "add": "添加 embedding 模型",
+        "remove": "移除 embedding 模型"
       }
     },
     "optimizer": {
@@ -2178,8 +2212,8 @@
         "removeFailed": "删除成员出错"
       },
       "access": {
-        "creator": "Creator (does not restrict)",
-        "assigned": "Assigned (limits to its routers)"
+        "creator": "创建者（不限制）",
+        "assigned": "已分配（限制为其 router）"
       }
     },
     "security": {
@@ -2200,10 +2234,10 @@
         "noneHint": "此 router 上无护栏和 PII 政策。自定义下保存的规则被保留但不使用。"
       },
       "effective": {
-        "title": "Applies on this router",
-        "empty": "Nothing: no guardrail and no PII redaction.",
-        "loading": "Loading what applies",
-        "failed": "Could not load what applies on this router"
+        "title": "在此 router 上生效",
+        "empty": "无：没有防护规则，也没有 PII 脱敏。",
+        "loading": "正在加载生效内容",
+        "failed": "无法加载此 router 上生效的内容"
       },
       "saveButton": "保存安全设置",
       "saved": "已保存!",
@@ -2311,48 +2345,48 @@
       "noPolicies": "无策略"
     },
     "rewrite": {
-      "title": "Response rewrite",
+      "title": "响应重写",
       "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
-      "noPermission": "You don't have permission to view the response rewrite.",
-      "model": "Rewrite model",
-      "noModel": "Choose a model",
+      "noPermission": "你没有查看响应重写的权限。",
+      "model": "重写模型",
+      "noModel": "选择模型",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
+      "privacy": "隐私：回答文本（已由 PII 规则清理）会发送到重写模型。使用远程模型时，它会离开你的基础设施。在发布重写文本前，请查看提供商的使用条款及你的透明度义务（欧盟 AI 法案）。",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",
         "medium": "Medium",
         "strong": "Strong"
       },
-      "timeout": "Timeout (ms)",
-      "maxInput": "Longest answer to rewrite (characters)",
-      "maxOutput": "Longest rewrite accepted (characters)",
-      "maxCost": "Extra cost cap per rewrite (USD)",
-      "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
-      "streamMaxChars": "Streaming: characters held before the rewrite",
-      "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
+      "timeout": "超时（毫秒）",
+      "maxInput": "要重写的最长回答（字符数）",
+      "maxOutput": "接受的最长重写（字符数）",
+      "maxCost": "每次重写的额外成本上限（USD）",
+      "maxCostHint": "留空：无上限。可能花费更高的重写将被跳过。",
+      "streamMaxChars": "流式：重写前保留的字符数",
+      "streamTimeout": "流式：收集回答的允许时间（毫秒）",
       "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
       "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
       "errors": {
-        "loadFailed": "Failed to load models",
-        "saveFailed": "Error saving rewrite",
-        "modelRequired": "Pick a rewrite model.",
-        "invalidNumber": "Enter a positive number."
+        "loadFailed": "加载模型失败",
+        "saveFailed": "保存重写时出错",
+        "modelRequired": "请选择重写模型。",
+        "invalidNumber": "请输入正数。"
       },
-      "defaultValue": "Default: {{value}}.",
-      "intensityHint": "How much the wording changes.",
-      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
-      "maxInputHint": "Longer answers are delivered as they are.",
-      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
-      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
-      "streamTimeoutHint": "Over it, the original is delivered.",
+      "defaultValue": "默认：{{value}}。",
+      "intensityHint": "措辞变化的程度。",
+      "timeoutHint": "单次重写的允许时间；超时则交付原文。",
+      "maxInputHint": "更长的回答将按原样交付。",
+      "maxOutputHint": "更长的重写将被丢弃，并交付原文。",
+      "streamMaxCharsHint": "重写开始前保留的回答文本。",
+      "streamTimeoutHint": "超时则交付原文。",
       "policies": {
         "answer": {
-          "title": "Rewrite the answer",
-          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+          "title": "重写回答",
+          "description": "使用下方模型重写最终文本回答。关闭：回答按原样交付，无额外调用且无额外成本。"
         }
       },
       "groups": {
@@ -2539,14 +2573,14 @@
       "addModel": "添加模型",
       "discover": "发现模型",
       "orphans": "无连接的模型（{{count}}）",
-      "search": "Filter connections and models…",
-      "searchClear": "Clear filter",
-      "noMatch": "No connection or model matches the filter.",
-      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog"
+      "search": "筛选连接和模型…",
+      "searchClear": "清除筛选",
+      "noMatch": "没有连接或模型匹配该筛选条件。",
+      "loadFailed": "模型或健康状态无法加载；树形结构可能不完整。",
+      "importFromCatalog": "从目录导入"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "未找到连接。"
     }
   },
   "models": {
@@ -2611,29 +2645,29 @@
         "range": "{{start}}-{{end}} / {{count}}"
       },
       "import": {
-        "importTitle": "Import into {{label}}",
-        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to Connections",
+        "importTitle": "导入到 {{label}}",
+        "importSubtitle": "选择要添加到该连接的 {{provider}} 模型。导入后你将停留在当前页面。",
+        "backToConnections": "返回连接",
         "selected": "{{count}} selected",
-        "importSelected": "Import selected",
+        "importSelected": "导入所选项",
         "clearSelection": "Clear",
-        "selectPage": "Select the models of this page",
+        "selectPage": "选择本页的模型",
         "selectRow": "Select {{id}}",
         "importing": "Importing…",
-        "imported": "{{count}} models imported into {{label}}.",
-        "importedNone": "No model imported.",
+        "imported": "已将 {{count}} 个模型导入到 {{label}}。",
+        "importedNone": "未导入任何模型。",
         "skipped": "Skipped: {{list}}",
-        "importFailed": "Import failed: {{error}}",
+        "importFailed": "导入失败：{{error}}",
         "skipReason": {
-          "not_in_catalog": "not in the catalog",
-          "id_taken": "id already used",
-          "already_present": "already on this connection"
+          "not_in_catalog": "不在目录中",
+          "id_taken": "ID 已被使用",
+          "already_present": "已存在于该连接上"
         },
-        "connectionNotFound": "Connection not found.",
-        "present": "Already imported",
-        "enableNow": "Enable right away",
-        "goToModels": "Go to the models of this connection",
-        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
+        "connectionNotFound": "未找到连接。",
+        "present": "已导入",
+        "enableNow": "立即启用",
+        "goToModels": "前往该连接的模型",
+        "readOnly": "只读：导入需要管理连接和写入模型的权限。"
       }
     },
     "form": {
@@ -2709,7 +2743,7 @@
         "decisionModelHint": "此模型通过预定义选项回答问题（不生成文本）。无法处理聊天请求，且不包含在聊天模型列表中。",
         "notDeclared": "未声明",
         "source": "Source",
-        "sourceUndeclared": "Source not declared",
+        "sourceUndeclared": "来源未声明",
         "yes": "是",
         "no": "否",
         "catalog": "目录",
@@ -2789,25 +2823,25 @@
         "metric": "指标",
         "type": "类型",
         "addLimit": "添加限制",
-        "windowSession": "Session (hours from first use)",
-        "windowDays": "N days from a start date",
-        "sessionHours": "Session length (hours)",
-        "periodDays": "Days / start date",
-        "anchorDate": "First period starts",
+        "windowSession": "会话（从首次使用起的小时数）",
+        "windowDays": "从起始日期起的 N 天",
+        "sessionHours": "会话时长（小时）",
+        "periodDays": "天数 / 起始日期",
+        "anchorDate": "首个周期开始于",
         "status": {
           "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
-          "resetsAt": "Resets at",
+          "resetsAt": "重置时间",
           "source": "Source",
-          "source_estimated": "Estimated by Routerly",
-          "source_provider": "Read from provider"
+          "source_estimated": "由 Routerly 估算",
+          "source_provider": "从提供商读取"
         },
-        "providerUnits": "Provider units",
-        "unitsPerCall": "Units per call",
-        "globalScope": "Shared by all routers (provider quota)",
-        "global": "all routers",
-        "providerWindow": "Provider window (real data)",
+        "providerUnits": "提供商单位",
+        "unitsPerCall": "每次调用单位数",
+        "globalScope": "由所有 router 共享（提供商配额）",
+        "global": "所有 router",
+        "providerWindow": "提供商窗口（真实数据）",
         "reference": "Source"
       },
       "providerLabels": {
@@ -2821,7 +2855,7 @@
     },
     "page": {
       "title": "模型",
-      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
+      "subtitle": "选择任意提供商的模型并一起修改。可在对应提供商页面添加、编辑、克隆和删除单个模型。",
       "noPermission": "您没有查看模型的权限。",
       "tabs": {
         "models": "模型",
@@ -2991,7 +3025,6 @@
       },
       "test": {
         "ok": "可用（{{ms}} 毫秒）",
-        "oauthRejected": "连接 {{connection}} 的 OAuth 令牌无效或已过期",
         "code": {
           "model_not_offered": "提供方未提供",
           "not_chat_model": "不是 chat 模型：仅能通过其他 API 使用",
@@ -3002,7 +3035,8 @@
           "unreachable": "无法连接提供方",
           "not_testable": "不可测试（{{kind}}）",
           "upstream_error": "提供方返回了错误"
-        }
+        },
+        "oauthRejected": "连接 {{connection}} 的 OAuth 令牌无效或已过期"
       },
       "bulk": {
         "test": "测试",
@@ -3437,8 +3471,8 @@
       "recentCalls": {
         "title": "最近调用",
         "pendingFallbacks": "Then: {{models}}",
-        "pendingSummaryCached": "Compactor summary from cache",
-        "pendingSummaryComputed": "Compactor summary computed"
+        "pendingSummaryCached": "来自缓存的压缩器摘要",
+        "pendingSummaryComputed": "已计算压缩器摘要"
       },
       "pagination": {
         "previous": "前一个",
@@ -3538,8 +3572,8 @@
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "clientAborted": "Client disconnected",
-      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
+      "clientAborted": "客户端已断开连接",
+      "clientAbortedHint": "客户端在流结束前断开了连接。提供商调用已完成并计费。",
       "uncorrelated": "未关联",
       "uncorrelatedHint": "该事件没有跟踪ID，因此单独显示，且不会与其他请求合并。",
       "unknownCost": "成本未知",
@@ -3562,17 +3596,17 @@
     "live": {
       "live": "Live",
       "paused": "Paused",
-      "hint": "Requests still being served appear first and update as each step happens.",
-      "inProgress": "In progress",
+      "hint": "仍在处理的请求会显示在最前面，并随着每一步发生而更新。",
+      "inProgress": "进行中",
       "detail": "Details",
-      "noSteps": "No steps recorded yet.",
+      "noSteps": "尚未记录任何步骤。",
       "stage": {
         "routing": "Routing",
-        "attempt": "Attempt {{n}} sent",
-        "streaming": "Attempt {{n}} answering",
-        "retrying": "Trying the next model",
+        "attempt": "已发送第 {{n}} 次尝试",
+        "streaming": "第 {{n}} 次尝试正在应答",
+        "retrying": "正在尝试下一个模型",
         "completing": "Completing",
-        "guardrail": "Checking guardrails",
+        "guardrail": "正在检查防护规则",
         "working": "Working"
       }
     }
@@ -3759,13 +3793,13 @@
     "ssoBadgeHint": "通过单点登录创建：无法使用密码登录。",
     "suspendedBadge": "已暂停",
     "suspendedHint": "其身份提供商组不再匹配任何角色。在使用已映射的组重新登录之前，它无法使用 Routerly。",
-    "ssoProviderDeleted": "登录系统已删除",
-    "ssoProviderOff": "(已关闭)",
-    "noEmail": "登录系统未提供邮箱",
     "actions": {
       "edit": "编辑",
       "delete": "删除"
-    }
+    },
+    "ssoProviderDeleted": "登录系统已删除",
+    "ssoProviderOff": "(已关闭)",
+    "noEmail": "登录系统未提供邮箱"
   },
   "userEdit": {
     "title": "编辑用户",
@@ -4005,9 +4039,9 @@
     "checkItWorked": {
       "title": "检查它是否有效",
       "restart": "重启 {{client}}，向它发送提示，然后寻找调用在",
-      "restartAgent": "重启代理，从 Microsoft 365 Copilot 向它发送一条消息，然后在此处查找调用：",
       "usageLink": "使用",
-      "cliReports": "从同一机器，CLI报告它发现的内容:"
+      "cliReports": "从同一机器，CLI报告它发现的内容:",
+      "restartAgent": "重启代理，从 Microsoft 365 Copilot 向它发送一条消息，然后在此处查找调用："
     },
     "chatgptDesktop": {
       "scope": "只有应用的 Codex 模式经过 Routerly。标准聊天不在范围内：其提示词不会到达 Routerly。",
@@ -4219,8 +4253,7 @@
       "thresholds": "令牌阈值",
       "output": "输出令牌上限",
       "client": "客户端已发送的值"
-    },
-    "hint": "让路由器根据估算的复杂度为每个请求设置effort、最大输出令牌数和详细程度。默认关闭：关闭时，上游调用不变。"
+    }
   },
   "privacy": {
     "title": "隐私",
@@ -4254,19 +4287,19 @@
       "regionPlaceholder": "例如 eu, us, eu-west-1",
       "referencePlaceholder": "URL 或注释（绝不包含秘密）",
       "expiresPlaceholder": "默认：验证后 365 天",
-      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
-      "verifiedAtHint": "The day you checked this claim.",
-      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
-      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
-      "expiresDefault": "Default: 365 days after verification."
+      "sourceHint": "已核实：你已对照提供商的条款或你的合同进行了核对。运营方：你自己的设置或声明。",
+      "verifiedAtHint": "你核对此声明的那一天。",
+      "expiresHint": "留空则使用默认值：自核实日期起 365 天内有效。超过该期限后，该声明将被视为未知。",
+      "referenceHint": "该声明的来源：一个 URL 或简短说明。绝不能是机密信息。",
+      "expiresDefault": "默认值：核实后 365 天。"
     },
     "metadata": {
       "hint": "提供者对该连接的承诺。未设置属性为未知，且永不满足需求。",
       "inherited": "从连接继承：{{value}}",
       "inheritedNone": "连接未声明（未知）",
       "ownHint": "此处声明将覆盖此模型的连接设置。",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
-      "inheritedOverride": "Overrides the connection ({{value}})"
+      "usedBy": "这些声明会对照每个使用此模型的路由器的隐私要求进行检查（路由器，Routing 标签页）。如果没有声明，则只要某个路由器有要求，该模型就会被排除。",
+      "inheritedOverride": "覆盖连接（{{value}}）"
     },
     "errors": {
       "invalid": "保存前请修复隐私元数据错误。",
@@ -4358,14 +4391,14 @@
       "call": "调用"
     },
     "effects": {
-      "title": "Effect on routers",
-      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
-      "notUsed": "Not used by any router with requirements.",
-      "eligible": "satisfies the requirements",
-      "excluded": "is excluded",
+      "title": "对路由器的影响",
+      "hint": "具有隐私要求的路由器以及它们如何判断此声明（已保存版本）。",
+      "none": "尚无任何路由器设置隐私要求。请在路由器的 routing 标签页中设置。",
+      "notUsed": "未被任何有要求的路由器使用。",
+      "eligible": "满足要求",
+      "excluded": "被排除",
       "open": "Open routing tab",
-      "loadFailed": "Could not load the effect on routers."
+      "loadFailed": "无法加载对路由器的影响。"
     }
   },
   "permissionPicker": {
@@ -4432,7 +4465,7 @@
       "label": "Name",
       "id": "Identifier",
       "idHint": "小写字母、数字和短横线。创建后不可更改；作为工具名的前缀。",
-      "url": "URL (Streamable HTTP)",
+      "url": "URL（Streamable HTTP）",
       "headers": "发送到服务器的 header",
       "headersHint": "用于认证。值加密存储，之后不再显示；留空表示保持原值。",
       "timeout": "超时时间（秒）",
@@ -4693,6 +4726,12 @@
       "deleteFailed": "删除消费组失败"
     }
   },
+  "apiErrors": {
+    "model_not_selectable": "以下模型无法接收流量：{{models}}。请在“模型”页面启用它们，或选择其他模型。",
+    "api_key_required": "Ollama Cloud 需要 API 密钥。请在 ollama.com/settings/keys 创建一个",
+    "authorization_expired": "GitHub 授权已过期或被撤销。请重新授权。",
+    "github_unreachable": "无法连接到 GitHub。请重试。"
+  },
   "access": {
     "title": "访问",
     "intro": "登录系统（单点登录）允许用户使用您的身份提供方登录。账户在首次登录时创建；角色和路由器来自提供方发送的组。您可以同时启用多个系统。",
@@ -4906,11 +4945,5 @@
       "groupsAttribute": "组属性",
       "groupsAttributeHint": "列出所属组的用户属性。留空则使用 memberOf。设置了组基准 DN 时忽略此项。"
     }
-  },
-  "apiErrors": {
-    "model_not_selectable": "以下模型无法接收流量：{{models}}。请在“模型”页面启用它们，或选择其他模型。",
-    "api_key_required": "Ollama Cloud 需要 API 密钥。请在 ollama.com/settings/keys 创建一个",
-    "authorization_expired": "GitHub 授权已过期或被撤销。请重新授权。",
-    "github_unreachable": "无法连接到 GitHub。请重试。"
   }
 }

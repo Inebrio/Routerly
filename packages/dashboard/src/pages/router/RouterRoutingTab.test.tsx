@@ -400,10 +400,10 @@ describe('RouterRoutingTab — add / remove policies', () => {
   });
 
   it('once all policies added, add-policy select is disabled', async () => {
-    // Add all 12 policy types
+    // Add every policy type (decision included, ROUT-896)
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
-    for (const type of ['health', 'context', 'capability', 'budget-remaining', 'window-pacing', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference', 'quota-first', 'quota-reserve']) {
+    for (const type of ['health', 'context', 'capability', 'budget-remaining', 'window-pacing', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference', 'quota-first', 'quota-reserve', 'decision']) {
       await userEvent.selectOptions(sel, type);
     }
     await waitFor(() => {
@@ -848,6 +848,28 @@ describe('RouterRoutingTab — semantic-intent policy fields', () => {
     // "support" and "technical" appear as both intent list rows and badge buttons
     await waitFor(() => expect(screen.queryAllByText('support').length).toBeGreaterThan(0));
     expect(screen.queryAllByText('technical').length).toBeGreaterThan(0);
+  });
+
+  it('decision policy in mode intents: its intents are associated with the target models the same way (ROUT-896)', async () => {
+    renderTab({
+      ...mockRouter,
+      models: [{ modelId: 'openai/gpt-4o' }],
+      policies: [{
+        type: 'decision' as const,
+        enabled: true,
+        config: { model: 'typesafe/jev', mode: 'intents', intents: { support: { examples: ['help me'], candidate_models: [] } } },
+      }],
+    });
+    await waitFor(() => expect(screen.queryAllByText('support').length).toBeGreaterThan(0));
+    const chip = screen.getAllByRole('button').find(b => b.textContent === 'support')!;
+    await userEvent.click(chip);
+    await waitFor(() => expect(screen.getAllByRole('button').find(b => b.textContent === 'support')!.getAttribute('style')).toContain('var(--primary)'));
+  });
+
+  it.each([['models', true], ['intents', false]])('decision policy in mode %s: per-model prompt field shown = %s (ROUT-896)', async (mode, shown) => {
+    renderTab({ ...mockRouter, models: [{ modelId: 'openai/gpt-4o' }], policies: [{ type: 'decision' as const, enabled: true, config: { model: 'typesafe/jev', mode } }] });
+    await waitFor(() => screen.getByText('Target models'));
+    expect(screen.queryByText('Prompt definition') !== null).toBe(shown);
   });
 
   it('toggle intent association for a model', async () => {

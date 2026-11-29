@@ -164,11 +164,11 @@
       "routed": "Útválasztott: {{value}}",
       "saved": "Megtakarított: {{value}}",
       "usdThisPeriod": "USD ebben az időszakban",
-      "unpriced_one": "{{count}} call without a price not included",
-      "unpriced_other": "{{count}} calls without a price not included",
+      "unpriced_one": "{{count}} hívás ár nélkül, nem számítva",
+      "unpriced_other": "{{count}} hívás ár nélkül, nem számítva",
       "tokensUnknown_one": "{{count}} token nélküli hívás nincs benne",
       "tokensUnknown_other": "{{count}} token nélküli hívás nincs benne",
-      "unknownCost": "No price known for these calls",
+      "unknownCost": "Ezekhez a hívásokhoz nincs ismert ár",
       "savedVsAlways": "{{value}} megtakarított ({{percent}}%) szemben mindig {{model}}",
       "tokens": "Tokenek",
       "in": "Be: {{value}}",
@@ -238,7 +238,7 @@
         "cheapest": "Legolcsóbb szabályzat",
         "model-preference": "Modell preferencia szabályzat",
         "quota-first": "Quota-first szabály",
-        "decision": "Döntési szabályzat",
+        "decision": "Döntési modell",
         "quota-reserve": "Kvóta tartalék politika"
       },
       "descriptions": {
@@ -255,7 +255,7 @@
         "semantic-intent": "A kérést szemantikai szándék szerint osztályozza beágyazásokkal, majd az adott szándékra leképezett modellekre korlátozza a jelöltkészletet. A magabiztos egyezések kemény szűrőzésűek; a kétértelmű egyezések az első 2 készletet egyesítik; az ismeretlen kérések az összes jelöltet átmennek.",
         "model-preference": "Amikor az ügyfél egy adott modellt kér (nem routerly/ada), egy konfigurálható bónusz-pontszámot ad az adott modellnek. Ha semmilyen preferencia nincs kifejezve, a szabályzat tartózkodik. A lista pozíciója azt szabályozza, hogy a preferencia mennyire súlyozódik más szabályzatokkal szemben.",
         "quota-first": "Előnyben részesíti azokat a modelleket, amelyek kapcsolatának még van ingyenes kerete. Ha elfogy, a modell az alappontszámot kapja, vagy csak végső esetben próbálkozik vele.",
-        "decision": "Egy döntési modell minden jelöltet pontoz a kérés alapján. Ha bizonytalan vagy nem válaszol, a szabályzat nem avatkozik be.",
+        "decision": "A döntési modell elbírálja a kérést. $t(common.routingPolicies.settings.modeModels) módban minden jelöltet pontoz; $t(common.routingPolicies.settings.modeIntents) módban felismeri a kategóriát, és kizárja az azon kívüli jelölteket. Ha bizonytalan vagy nem válaszol, a szabályzat nem lép működésbe.",
         "quota-reserve": "A szolgáltatói kvóta utolsó részét a prioritásos routereknek tartja fenn. A tartalék alatt a többi router először a pay-per-use modelleket próbálja, és csak utánuk a kvótás modellt; a modell sosem kerül kizárásra, és egyetlen kérés sem blokkolódik."
       },
       "selectModel": "Modell kiválasztása",
@@ -347,7 +347,26 @@
       "noExamples": "Még nincs példa. Adjon hozzá reprezentatív kifejezéseket alább.",
       "noPolicies": "Nincsenek beállított irányító szabályok.",
       "nonePlaceholder": "nincs",
-      "thinkingHint": "Ha engedélyezve van és az irányító modell támogatja, extendált gondolkodást használ az pontosabb irányításhoz. Ez jelentősen növeli a késleltetést."
+      "thinkingHint": "Ha engedélyezve van és az irányító modell támogatja, extendált gondolkodást használ az pontosabb irányításhoz. Ez jelentősen növeli a késleltetést.",
+      "decision": {
+        "addModel": "Döntési modell hozzáadása",
+        "modePick": "Válaszd ki, hogyan bírálja el a modell a kérést.",
+        "modelsHint": "A router minden jelöltjét pontozza. Pontszámai a többi szabályzattal együtt számítanak.",
+        "intentsModeHint": "Felismeri a kérés kategóriáját, és csak az adott kategória jelöltjeit tartja meg.",
+        "intentsHint": "Minden szándék egy kategória példamondatait csoportosítja. Állítsd be az egyes szándékok jelöltmodelljeit a router $t(routers.layout.tabs.routing) lapján.",
+        "guidanceHint": "A célmodellek alatti, modellenkénti útmutatás ($t(routers.routing.targetModels.promptDefinition)) a router $t(routers.layout.tabs.routing) lapján erre a szabályra is érvényes.",
+        "minConfidenceHint": "E bizonyosság alatt a szabályzat nem lép működésbe.",
+        "intentsProfileHint": "Minden szándék egy kategória példamondatait csoportosítja. Válaszd ki az egyes szándékokhoz tartozó jelöltmodelleket a kártyáján.",
+        "intentModels": "Jelöltmodellek",
+        "errors": {
+          "mode": "$t(common.routingPolicies.labels.decision): válaszd ki, hogyan döntsön a modell ($t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents)).",
+          "model": "$t(common.routingPolicies.labels.decision): válassz egy döntési modellt.",
+          "intents": "$t(common.routingPolicies.labels.decision): adj hozzá legalább egy szándékot.",
+          "examples": "{{intent}} szándék: adj hozzá legalább egy példát.",
+          "models": "{{intent}} szándék: válassz legalább egy jelöltmodellt.",
+          "other": "$t(common.routingPolicies.labels.decision): a(z) {{field}} értéke érvénytelen."
+        }
+      }
     },
     "securityRules": {
       "applyTo": "Alkalmazása erre",
@@ -461,7 +480,6 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "Előfizetés OAuth token",
-        "tokenWhitespace": "A tokenben szóköz vagy sortörés van. Illessze be újra a teljes tokent ezek nélkül.",
         "authFilePathLabel": "Auth fájl elérési útvonala",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (alapértelmezett)",
@@ -473,7 +491,8 @@
         "openaiLoginStep": "Jelentkezzen be a Codex asztali alkalmazásba ChatGPT Plus/Pro fiókjával.",
         "openaiAutoRefreshStep": "Routerly automatikusan olvassa az hozzáférési tokent a <code>~/.codex/auth.json</code> fájlból és frissíti azt. Nincs szükség kézi másolásra/beillesztésre.",
         "openaiAuthFilePathStep": "Hagyja üresen az <em>auth fájl elérési útvonala</em> mezőt az alapértelmezett használatásához, vagy adjon meg egy egyéni elérési útvonalat, ha a Codex alkalmazás máshol tárolja az auth-ot.",
-        "openaiTermsNote": "Az előfizetés átjárón keresztüli használata megsértheti a szolgáltató feltételeit."
+        "openaiTermsNote": "Az előfizetés átjárón keresztüli használata megsértheti a szolgáltató feltételeit.",
+        "tokenWhitespace": "A tokenben szóköz vagy sortörés van. Illessze be újra a teljes tokent ezek nélkül."
       },
       "copyCode": {
         "copiedTooltip": "Másolva!",
@@ -498,12 +517,12 @@
         "claudeCode": "Futtassa ezt egyszer, bárhol. A Claude Code a szervert a <code>~/.claude.json</code> fájlban tárolja.",
         "claudeDesktop": "Helyezze ezt a <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> fájlba (Windows-on: <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), majd indítsa újra az alkalmazást. A CLI-t indítja, így a <code>routerly</code> debe an PATH-n van.",
         "codex": "Helyezze ezt a <code>~/.codex/config.toml</code> fájlba. A Codex beolvassa a tokent a környezetből, így exportálja azt a shell-ben, ahonnan elindítja a Codex-et.",
-        "chatgptDesktop": "Nyissa meg a <code>~/.codex/config.toml</code> fájlt (vagy a <code>$CODEX_HOME/config.toml</code> fájlt, ha ez a változó be van állítva), illessze be ezt a blokkot a fájl végére, majd indítsa újra a ChatGPT Desktop alkalmazást. Az alkalmazás ezt a fájlt a Codex módban olvassa; a csevegési mód nincs lefedve.",
         "opencode": "Helyezze ezt a <code>~/.config/opencode/opencode.json</code> fájlba.",
         "openclaw": "Futtassa ezt egyszer. Az OpenClaw az sse szállítást akciózza alapértelmezésként, amely a Routerly nem szolgálja, így a szállító explicit módon van beállítva.",
         "cursor": "Helyezze ezt a <code>~/.cursor/mcp.json</code> fájlba, vagy a <code>.cursor/mcp.json</code> fájlba, hogy egy projekthez korlátozza.",
         "cline": "Helyezze ezt a <code>~/.cline/mcp.json</code> fájlba, vagy illessze be a Configure MCP Servers-t a Cline panelbe.",
-        "zed": "Helyezze ezt a Zed <code>settings.json</code> fájljába, más kontextusszerverek mellett."
+        "zed": "Helyezze ezt a Zed <code>settings.json</code> fájljába, más kontextusszerverek mellett.",
+        "chatgptDesktop": "Nyissa meg a <code>~/.codex/config.toml</code> fájlt (vagy a <code>$CODEX_HOME/config.toml</code> fájlt, ha ez a változó be van állítva), illessze be ezt a blokkot a fájl végére, majd indítsa újra a ChatGPT Desktop alkalmazást. Az alkalmazás ezt a fájlt a Codex módban olvassa; a csevegési mód nincs lefedve."
       }
     },
     "unsavedChanges": {
@@ -543,7 +562,7 @@
       "weight": "súly {{value}}",
       "allScores": "összes pontszám",
       "noPolicyData": "Nincs szabályzatadat (a rekord megsérült vagy régebbi verzióból származhat)",
-      "noPolicyScores": "No policy produced scores",
+      "noPolicyScores": "Egyetlen szabályzat sem adott pontszámot",
       "requestGuardrailBlocked": "KÉRÉS ÖRTORNY LETILTVA",
       "requestGuardrailTriggered": "KÉRÉS ÖRTORNY AKTIVÁLÓDOTT",
       "responseGuardrailBlocked": "VÁLASZ ÖRTORNY LETILTVA",
@@ -598,14 +617,14 @@
         "summaryCost": "összefoglaló költség",
         "cached": "cached"
       },
-      "piiMasked": "PII MASKED (reversible)",
+      "piiMasked": "PII MASZKOLVA (visszafordítható)",
       "rewrite": {
         "title": "Rewrite",
-        "model": "Rewrite model",
-        "version": "Transformation version",
-        "cost": "Extra cost",
-        "verification": "Watermark verification",
-        "unavailable": "unavailable (no official detector)"
+        "model": "Átíró modell",
+        "version": "Átalakítás verziója",
+        "cost": "Többletköltség",
+        "verification": "Vízjelellenőrzés",
+        "unavailable": "nem elérhető (nincs hivatalos detektor)"
       },
       "fact": {
         "stream": "Streamelés",
@@ -640,7 +659,9 @@
           "no_data": "nincs kvótaadat",
           "read_error": "A kvótát nem sikerült beolvasni",
           "no_usable_window": "nincs összehasonlítható ablak"
-        }
+        },
+        "score": "Pontszám",
+        "confidence": "Megbízhatóság"
       },
       "decisionCode": {
         "no_model": "nincs beállított döntési modell",
@@ -673,6 +694,19 @@
         "demoted": "utolsó helyre került",
         "priority": "Prioritás router",
         "sourceHeader": "Szolgáltató fejléc"
+      },
+      "decisionPolicy": {
+        "abstained": "Nem lépett működésbe",
+        "confidence": "Bizonyosság / küszöb",
+        "intent": "Felismerett szándék",
+        "kept": "Megmaradt modellek",
+        "reason": {
+          "uncertain": "Túl bizonytalan: a szabályzat nem lépett működésbe.",
+          "unavailable": "A döntési modell nem érhető el, vagy nem válaszolt időben.",
+          "skipped": "A szabályzat nem alkalmazható erre a kérésre.",
+          "no_intent": "A kérés egyik szándékhoz sem illik.",
+          "no_candidate": "A felismert szándék egyetlen modellje sem aktív ezen a routeren."
+        }
       },
       "panel": {
         "routerRequest": "Router-kérés",
@@ -1700,7 +1734,7 @@
       "tokenCount": "1 token",
       "tokenCount_other": "{{count}} token",
       "editRouter": "Útválasztó szerkesztése",
-      "connectRouter": "How to connect",
+      "connectRouter": "Hogyan csatlakozz",
       "deleteRouter": "Útválasztó törlése",
       "deleteConfirm": "Törli ezt az útválasztót?",
       "errors": {
@@ -1967,12 +2001,12 @@
         "readOnly": "Megtekintheted ezeket a szabályokat, de nem módosíthatod őket: ehhez szükséges a router:write jogosultság."
       },
       "embeddingModels": {
-        "heading": "Embedding models for clients",
-        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "heading": "Beágyazási modellek az ügyfelek számára",
+        "hint": "Azok a beágyazási modellek, amelyeket az ügyfeleid ezen a routeren keresztül hívnak a /v1/embeddings végponton (például vektoradatbázis építéséhez). Ezeket soha nem használjuk csevegési kérések megválaszolására. A belső szabályzatok a saját beágyazási modelljüket választják ki a szabályzat beállításaiban.",
         "badge": "Embedding",
-        "empty": "No embedding models for clients.",
-        "add": "Add embedding model",
-        "remove": "Remove embedding model"
+        "empty": "Nincsenek beágyazási modellek az ügyfelek számára.",
+        "add": "Beágyazási modell hozzáadása",
+        "remove": "Beágyazási modell eltávolítása"
       }
     },
     "optimizer": {
@@ -2178,8 +2212,8 @@
         "removeFailed": "Hiba a tag eltávolításánál"
       },
       "access": {
-        "creator": "Creator (does not restrict)",
-        "assigned": "Assigned (limits to its routers)"
+        "creator": "Létrehozó (nem korlátoz)",
+        "assigned": "Hozzárendelt (a routereire korlátoz)"
       }
     },
     "security": {
@@ -2200,10 +2234,10 @@
         "noneHint": "Ezen a routeren nem érvényesül sem guardrail, sem PII szabályzat. A \"Custom\" alatt mentett szabályok megmaradnak, de nem aktívak."
       },
       "effective": {
-        "title": "Applies on this router",
-        "empty": "Nothing: no guardrail and no PII redaction.",
-        "loading": "Loading what applies",
-        "failed": "Could not load what applies on this router"
+        "title": "Ezen a routeren érvényes",
+        "empty": "Semmi: nincs guardrail és nincs PII-maszkolás.",
+        "loading": "Az érvényes beállítások betöltése",
+        "failed": "Nem sikerült betölteni az ezen a routeren érvényes beállításokat"
       },
       "saveButton": "Biztonsági beállítások mentése",
       "saved": "Mentve!",
@@ -2311,48 +2345,48 @@
       "noPolicies": "Nincs szabályzat"
     },
     "rewrite": {
-      "title": "Response rewrite",
+      "title": "Válasz átírása",
       "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
-      "noPermission": "You don't have permission to view the response rewrite.",
-      "model": "Rewrite model",
-      "noModel": "Choose a model",
+      "noPermission": "Nincs jogosultságod a válasz átírásának megtekintéséhez.",
+      "model": "Átíró modell",
+      "noModel": "Válassz egy modellt",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
+      "privacy": "Adatvédelem: a válasz szövege (amelyet a PII-szabályok már megtisztítottak) az átíró modellhez kerül. Távoli modell esetén elhagyja az infrastruktúrádat. Az átírt szöveg közzététele előtt ellenőrizd a szolgáltató használati feltételeit és az átláthatósági kötelezettségeidet (EU AI Act).",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",
         "medium": "Medium",
         "strong": "Strong"
       },
-      "timeout": "Timeout (ms)",
-      "maxInput": "Longest answer to rewrite (characters)",
-      "maxOutput": "Longest rewrite accepted (characters)",
-      "maxCost": "Extra cost cap per rewrite (USD)",
-      "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
-      "streamMaxChars": "Streaming: characters held before the rewrite",
-      "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
+      "timeout": "Időtúllépés (ms)",
+      "maxInput": "Átírandó válasz maximális hossza (karakter)",
+      "maxOutput": "Elfogadott átírás maximális hossza (karakter)",
+      "maxCost": "Extra költségkorlát átírásonként (USD)",
+      "maxCostHint": "Üres: nincs korlát. A többe kerülő átírás kimarad.",
+      "streamMaxChars": "Streaming: az átírás előtt visszatartott karakterek",
+      "streamTimeout": "Streaming: a válasz gyűjtésére engedélyezett idő (ms)",
       "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
       "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
       "errors": {
-        "loadFailed": "Failed to load models",
-        "saveFailed": "Error saving rewrite",
-        "modelRequired": "Pick a rewrite model.",
-        "invalidNumber": "Enter a positive number."
+        "loadFailed": "Nem sikerült betölteni a modelleket",
+        "saveFailed": "Hiba az átírás mentésekor",
+        "modelRequired": "Válassz átíró modellt.",
+        "invalidNumber": "Adj meg egy pozitív számot."
       },
-      "defaultValue": "Default: {{value}}.",
-      "intensityHint": "How much the wording changes.",
-      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
-      "maxInputHint": "Longer answers are delivered as they are.",
-      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
-      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
-      "streamTimeoutHint": "Over it, the original is delivered.",
+      "defaultValue": "Alapértelmezés: {{value}}.",
+      "intensityHint": "Mennyire változik a megfogalmazás.",
+      "timeoutHint": "Az átírásra engedélyezett idő; ezen túl az eredeti kerül kiküldésre.",
+      "maxInputHint": "A hosszabb válaszok változatlanul kerülnek kiküldésre.",
+      "maxOutputHint": "A hosszabb átírást elveti a rendszer, és az eredeti kerül kiküldésre.",
+      "streamMaxCharsHint": "Az átírás megkezdése előtt megtartott válaszszöveg.",
+      "streamTimeoutHint": "Ezen túl az eredeti kerül kiküldésre.",
       "policies": {
         "answer": {
-          "title": "Rewrite the answer",
-          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+          "title": "A válasz átírása",
+          "description": "Az alábbi modellel átírja a végső szöveges választ. Ki: a válaszok változatlanul kerülnek kiküldésre, extra hívás és extra költség nélkül."
         }
       },
       "groups": {
@@ -2539,14 +2573,14 @@
       "addModel": "Modell hozzáadása",
       "discover": "Modellek felfedezése",
       "orphans": "Kapcsolat nélküli modellek ({{count}})",
-      "search": "Filter connections and models…",
-      "searchClear": "Clear filter",
-      "noMatch": "No connection or model matches the filter.",
-      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog"
+      "search": "Kapcsolatok és modellek szűrése…",
+      "searchClear": "Szűrő törlése",
+      "noMatch": "Egyetlen kapcsolat vagy modell sem felel meg a szűrőnek.",
+      "loadFailed": "A modellek vagy az állapot nem tölthető be; a fa hiányos lehet.",
+      "importFromCatalog": "Importálás a katalógusból"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "A kapcsolat nem található."
     }
   },
   "models": {
@@ -2611,29 +2645,29 @@
         "range": "{{start}}–{{end}} / {{count}}"
       },
       "import": {
-        "importTitle": "Import into {{label}}",
-        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to Connections",
+        "importTitle": "Importálás ide: {{label}}",
+        "importSubtitle": "Válaszd ki a kapcsolathoz hozzáadandó {{provider}} modelleket. Az importálás után itt maradsz.",
+        "backToConnections": "Vissza a kapcsolatokhoz",
         "selected": "{{count}} selected",
-        "importSelected": "Import selected",
+        "importSelected": "Kijelöltek importálása",
         "clearSelection": "Clear",
-        "selectPage": "Select the models of this page",
+        "selectPage": "Az oldal modelljeinek kijelölése",
         "selectRow": "Select {{id}}",
         "importing": "Importing…",
-        "imported": "{{count}} models imported into {{label}}.",
-        "importedNone": "No model imported.",
+        "imported": "{{count}} modell importálva ide: {{label}}.",
+        "importedNone": "Nem lett modell importálva.",
         "skipped": "Skipped: {{list}}",
-        "importFailed": "Import failed: {{error}}",
+        "importFailed": "Az importálás sikertelen: {{error}}",
         "skipReason": {
-          "not_in_catalog": "not in the catalog",
-          "id_taken": "id already used",
-          "already_present": "already on this connection"
+          "not_in_catalog": "nincs a katalógusban",
+          "id_taken": "az azonosító már használatban van",
+          "already_present": "már ezen a kapcsolaton van"
         },
-        "connectionNotFound": "Connection not found.",
-        "present": "Already imported",
-        "enableNow": "Enable right away",
-        "goToModels": "Go to the models of this connection",
-        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
+        "connectionNotFound": "A kapcsolat nem található.",
+        "present": "Már importálva",
+        "enableNow": "Engedélyezés azonnal",
+        "goToModels": "Ugrás a kapcsolat modelljeihez",
+        "readOnly": "Csak olvasható: az importáláshoz kapcsolatok kezelésére és modellek írására van szükség."
       }
     },
     "form": {
@@ -2709,7 +2743,7 @@
         "decisionModelHint": "Ez a modell előre meghatározott válaszlehetőségekkel válaszol (nem generál szöveget). Nem használható chat-kérésekhez, és ki van zárva a chat modell listákból.",
         "notDeclared": "Nincs megadva",
         "source": "Source",
-        "sourceUndeclared": "Source not declared",
+        "sourceUndeclared": "Forrás nincs megadva",
         "yes": "Igen",
         "no": "Nem",
         "catalog": "Katalógus",
@@ -2789,25 +2823,25 @@
         "metric": "Metrika",
         "type": "Típus",
         "addLimit": "Korlát hozzáadása",
-        "windowSession": "Session (hours from first use)",
-        "windowDays": "N days from a start date",
-        "sessionHours": "Session length (hours)",
-        "periodDays": "Days / start date",
-        "anchorDate": "First period starts",
+        "windowSession": "Munkamenet (órák az első használattól)",
+        "windowDays": "N nap egy kezdő dátumtól",
+        "sessionHours": "Munkamenet hossza (óra)",
+        "periodDays": "Napok / kezdő dátum",
+        "anchorDate": "Az első időszak kezdete",
         "status": {
           "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
-          "resetsAt": "Resets at",
+          "resetsAt": "Visszaáll ekkor:",
           "source": "Source",
-          "source_estimated": "Estimated by Routerly",
-          "source_provider": "Read from provider"
+          "source_estimated": "A Routerly becslése",
+          "source_provider": "Provider alapján"
         },
-        "providerUnits": "Provider units",
-        "unitsPerCall": "Units per call",
-        "globalScope": "Shared by all routers (provider quota)",
-        "global": "all routers",
-        "providerWindow": "Provider window (real data)",
+        "providerUnits": "Provider egységei",
+        "unitsPerCall": "Egység hívásonként",
+        "globalScope": "Minden router közösen használja (provider kvóta)",
+        "global": "minden router",
+        "providerWindow": "Provider ablak (valós adatok)",
         "reference": "Source"
       },
       "providerLabels": {
@@ -2821,7 +2855,7 @@
     },
     "page": {
       "title": "Modellek",
-      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
+      "subtitle": "Válassz modelleket bármely providertől, és módosítsd őket együtt. Egy modell hozzáadása, szerkesztése, klónozása és törlése a provider oldalán történik.",
       "noPermission": "Nincs jogosultságod a modellek megtekintéséhez.",
       "tabs": {
         "models": "Modellek",
@@ -2991,7 +3025,6 @@
       },
       "test": {
         "ok": "Működik ({{ms}} ms)",
-        "oauthRejected": "A(z) {{connection}} kapcsolat OAuth-tokenje érvénytelen vagy lejárt",
         "code": {
           "model_not_offered": "A szolgáltató nem kínálja",
           "not_chat_model": "Nem chat modell: csak más API-n keresztül működik",
@@ -3002,7 +3035,8 @@
           "unreachable": "A szolgáltató nem elérhető",
           "not_testable": "Nem tesztelhető ({{kind}})",
           "upstream_error": "A szolgáltató hibát adott vissza"
-        }
+        },
+        "oauthRejected": "A(z) {{connection}} kapcsolat OAuth-tokenje érvénytelen vagy lejárt"
       },
       "bulk": {
         "test": "Teszt",
@@ -3437,8 +3471,8 @@
       "recentCalls": {
         "title": "Közelmúlt hívások",
         "pendingFallbacks": "Then: {{models}}",
-        "pendingSummaryCached": "Compactor summary from cache",
-        "pendingSummaryComputed": "Compactor summary computed"
+        "pendingSummaryCached": "Compactor összefoglaló a gyorsítótárból",
+        "pendingSummaryComputed": "Compactor összefoglaló kiszámítva"
       },
       "pagination": {
         "previous": "Előző",
@@ -3538,8 +3572,8 @@
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "clientAborted": "Client disconnected",
-      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
+      "clientAborted": "A kliens lecsatlakozott",
+      "clientAbortedHint": "A kliens megszakította a kapcsolatot, mielőtt a stream véget ért. A provider hívás befejeződött, és kiszámlázásra kerül.",
       "uncorrelated": "Nem összefüggő",
       "uncorrelatedHint": "Ez az esemény nem tartalmaz trace id-t, ezért egyedül jelenik meg és nem kapcsolódik más kéréshez.",
       "unknownCost": "Ismeretlen költség",
@@ -3562,17 +3596,17 @@
     "live": {
       "live": "Live",
       "paused": "Paused",
-      "hint": "Requests still being served appear first and update as each step happens.",
-      "inProgress": "In progress",
+      "hint": "A még kiszolgálás alatt álló kérések jelennek meg elöl, és minden lépés megtörténtekor frissülnek.",
+      "inProgress": "Folyamatban",
       "detail": "Details",
-      "noSteps": "No steps recorded yet.",
+      "noSteps": "Még nincs rögzített lépés.",
       "stage": {
         "routing": "Routing",
-        "attempt": "Attempt {{n}} sent",
-        "streaming": "Attempt {{n}} answering",
-        "retrying": "Trying the next model",
+        "attempt": "{{n}}. próbálkozás elküldve",
+        "streaming": "{{n}}. próbálkozás válaszol",
+        "retrying": "Következő modell kipróbálása",
         "completing": "Completing",
-        "guardrail": "Checking guardrails",
+        "guardrail": "Guardrails ellenőrzése",
         "working": "Working"
       }
     }
@@ -3759,13 +3793,13 @@
     "ssoBadgeHint": "Egyszeri bejelentkezéssel jött létre: jelszóval nem tud bejelentkezni.",
     "suspendedBadge": "Felfüggesztve",
     "suspendedHint": "Az identitásszolgáltatói csoportjai már egyetlen szerepkörrel sem egyeznek. Amíg újra be nem jelentkezik egy hozzárendelt csoporttal, nem használhatja a Routerlyt.",
-    "ssoProviderDeleted": "Bejelentkezési rendszer törölve",
-    "ssoProviderOff": "(ki)",
-    "noEmail": "a bejelentkezési rendszer nem adott e-mailt",
     "actions": {
       "edit": "Szerkesztés",
       "delete": "Eltávolítás"
-    }
+    },
+    "ssoProviderDeleted": "Bejelentkezési rendszer törölve",
+    "ssoProviderOff": "(ki)",
+    "noEmail": "a bejelentkezési rendszer nem adott e-mailt"
   },
   "userEdit": {
     "title": "Felhasználó szerkesztése",
@@ -4005,9 +4039,9 @@
     "checkItWorked": {
       "title": "Ellenőrizze, hogy működik",
       "restart": "Indítsa újra az {{client}}, küldjön neki egy kérést, majd keresse meg az hívást az",
-      "restartAgent": "Indítsa újra az ügynököt, küldjön neki üzenetet a Microsoft 365 Copilot alkalmazásból, majd keresse meg a hívást itt:",
       "usageLink": "Használat",
-      "cliReports": "Az ugyanaz az gépen, az CLI jelenti az mit talál:"
+      "cliReports": "Az ugyanaz az gépen, az CLI jelenti az mit talál:",
+      "restartAgent": "Indítsa újra az ügynököt, küldjön neki üzenetet a Microsoft 365 Copilot alkalmazásból, majd keresse meg a hívást itt:"
     },
     "chatgptDesktop": {
       "scope": "Csak az alkalmazás Codex módja halad át a Routerlyn. A hagyományos csevegés nincs lefedve: annak promptjai nem jutnak el a Routerlyhez.",
@@ -4219,8 +4253,7 @@
       "thresholds": "Token-küszöbök",
       "output": "Kimeneti token korlát",
       "client": "A kliens által már elküldött értékek"
-    },
-    "hint": "Engedélyezze, hogy a router a becsült összetettség alapján állítsa be az erőforrásokat, a maximális kimeneti tokeneket és a részletességet minden kéréshez. Alapértelmezésben ki van kapcsolva: kikapcsolt állapotban a felső szintű hívás nem változik."
+    }
   },
   "privacy": {
     "title": "Adatvédelem",
@@ -4254,19 +4287,19 @@
       "regionPlaceholder": "pl. eu, us, eu-west-1",
       "referencePlaceholder": "URL vagy jegyzet (soha nem titkos adat)",
       "expiresPlaceholder": "alapértelmezett: az ellenőrzéstől számított 365 nap",
-      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
-      "verifiedAtHint": "The day you checked this claim.",
-      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
-      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
-      "expiresDefault": "Default: 365 days after verification."
+      "sourceHint": "Ellenőrizve: összevetetted a provider feltételeivel vagy a szerződéseddel. Operator: a saját beállításod vagy állításod.",
+      "verifiedAtHint": "Az a nap, amikor ezt az állítást ellenőrizted.",
+      "expiresHint": "Hagyd üresen az alapértelmezéshez: az ellenőrzés napjától számított 365 napig érvényes. Utána az állítás ismeretlennek számít.",
+      "referenceHint": "Honnan származik az állítás: egy URL vagy egy rövid megjegyzés. Soha ne titok.",
+      "expiresDefault": "Alapértelmezés: 365 nappal az ellenőrzés után."
     },
     "metadata": {
       "hint": "A szolgáltató erre a kapcsolatra vállalt adatokat tartalmazza. Ha egy mező nincs beállítva, az ismeretlen, és soha nem felel meg egy követelménynek.",
       "inherited": "A kapcsolattól örökölt: {{value}}",
       "inheritedNone": "A kapcsolaton nincs megadva (ismeretlen)",
       "ownHint": "Itt megadott érték felülírja a kapcsolatot ennél a modellnél.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
-      "inheritedOverride": "Overrides the connection ({{value}})"
+      "usedBy": "Ezeket az állításokat minden ezt a modellt használó router adatvédelmi követelményeivel összevetjük (router, routing fül). Deklarált állítás nélkül a modell kizárásra kerül, amikor egy router megköveteli.",
+      "inheritedOverride": "Felülírja a kapcsolatot ({{value}})"
     },
     "errors": {
       "invalid": "Javítsa a adatvédelmi metaadat hibákat a mentés előtt.",
@@ -4358,14 +4391,14 @@
       "call": "Hívás"
     },
     "effects": {
-      "title": "Effect on routers",
-      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
-      "notUsed": "Not used by any router with requirements.",
-      "eligible": "satisfies the requirements",
-      "excluded": "is excluded",
+      "title": "Hatás a routerekre",
+      "hint": "Adatvédelmi követelményekkel rendelkező routerek, és hogyan ítélik meg ezt a nyilatkozatot (mentett verzió).",
+      "none": "Még egy routernek sincs adatvédelmi követelménye. Állítsd be a router routing fülén.",
+      "notUsed": "Egyetlen követelményekkel rendelkező router sem használja.",
+      "eligible": "megfelel a követelményeknek",
+      "excluded": "ki van zárva",
       "open": "Open routing tab",
-      "loadFailed": "Could not load the effect on routers."
+      "loadFailed": "Nem sikerült betölteni a routerekre gyakorolt hatást."
     }
   },
   "permissionPicker": {
@@ -4693,6 +4726,12 @@
       "deleteFailed": "Nem sikerült törölni a kiadási csoportot"
     }
   },
+  "apiErrors": {
+    "model_not_selectable": "Ezek a modellek nem fogadhatnak forgalmat: {{models}}. Engedélyezze őket a Modellek oldalon, vagy válasszon másikat.",
+    "api_key_required": "Az Ollama Cloud API-kulcsot igényel. Hozzon létre egyet itt: ollama.com/settings/keys",
+    "authorization_expired": "A GitHub-engedélyezés lejárt vagy visszavonták. Engedélyezze újra.",
+    "github_unreachable": "A GitHub nem érhető el. Próbálja újra."
+  },
   "access": {
     "title": "Hozzáférés",
     "intro": "A bejelentkezési rendszerek (egységes bejelentkezés) lehetővé teszik, hogy a felhasználók az identitásszolgáltatójukkal jelentkezhessenek be. A fiókok az első bejelentkezéskor jönnek létre; a szerep és a routerek a szolgáltató által küldött csoportokból származnak. Több rendszert is használhatsz egyszerre.",
@@ -4906,11 +4945,5 @@
       "groupsAttribute": "Csoportattribútum",
       "groupsAttributeHint": "A csoportokat felsoroló felhasználói attribútum. A memberOf használatához hagyd üresen. Figyelmen kívül marad, ha meg van adva a csoportok alap DN-je."
     }
-  },
-  "apiErrors": {
-    "model_not_selectable": "Ezek a modellek nem fogadhatnak forgalmat: {{models}}. Engedélyezze őket a Modellek oldalon, vagy válasszon másikat.",
-    "api_key_required": "Az Ollama Cloud API-kulcsot igényel. Hozzon létre egyet itt: ollama.com/settings/keys",
-    "authorization_expired": "A GitHub-engedélyezés lejárt vagy visszavonták. Engedélyezze újra.",
-    "github_unreachable": "A GitHub nem érhető el. Próbálja újra."
   }
 }

@@ -110,7 +110,10 @@ not editable and no save button is shown. Clone one to customize it.
   the profile use this value.
 - **Policies**: `health`, `context`, `capability`, `budget-remaining`,
   `rate-limit`, `semantic-intent`, `llm`, `performance`, `fairness`,
-  `cheapest`, `model-preference`. Drag to reorder, toggle **Enabled**, remove
+  `cheapest`, `model-preference`, `decision` (mode `models` or `intents`,
+  chosen in the policy's form; on a profile each intent, of `decision` and of
+  `semantic-intent`, picks its **Candidate models** inside its card, among
+  the registered chat models). Drag to reorder, toggle **Enabled**, remove
   with the trash icon, or add one from the **Add a policy...** dropdown. A
   policy's advanced `config` (when present) is edited as raw JSON; invalid
   JSON blocks saving until fixed.

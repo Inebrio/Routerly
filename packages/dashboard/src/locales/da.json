@@ -164,11 +164,11 @@
       "routed": "Routet: {{value}}",
       "saved": "Sparet: {{value}}",
       "usdThisPeriod": "USD denne periode",
-      "unpriced_one": "{{count}} call without a price not included",
-      "unpriced_other": "{{count}} calls without a price not included",
+      "unpriced_one": "{{count}} kald uden pris er ikke medregnet",
+      "unpriced_other": "{{count}} kald uden pris er ikke medregnet",
       "tokensUnknown_one": "{{count}} kald uden tokenantal er ikke medregnet",
       "tokensUnknown_other": "{{count}} kald uden tokenantal er ikke medregnet",
-      "unknownCost": "No price known for these calls",
+      "unknownCost": "Ingen kendt pris for disse kald",
       "savedVsAlways": "{{value}} sparet ({{percent}}%) mod altid {{model}}",
       "tokens": "Tokens",
       "in": "Ind: {{value}}",
@@ -238,7 +238,7 @@
         "cheapest": "Billigst-politik",
         "model-preference": "Modelpræferencepolitik",
         "quota-first": "Quota-first-politik",
-        "decision": "Beslutningspolitik",
+        "decision": "Beslutningsmodel",
         "quota-reserve": "Kvotareservepolitik"
       },
       "descriptions": {
@@ -255,7 +255,7 @@
         "semantic-intent": "Klassificerer forespørgslen efter semantisk hensigt ved brug af embeddings og begrænser derefter kandidatpuljen til de modeller, der er tilknyttet den hensigt. Sikre match filtrerer puljen hårdt; tvetydige match sammenlægger de to bedste puljer; ukendte forespørgsler lader alle kandidater passere igennem.",
         "model-preference": "Når klienten anmoder om en specifik model (ikke routerly/ada), tildeles den model en konfigurerbar bonusscore. Når ingen præference udtrykkes, afstår politikken. Placeringen i listen styrer, hvor meget præferencen vægter mod andre politikker.",
         "quota-first": "Foretrækker modeller, hvis forbindelse stadig har gratis kvote. Når den er brugt op, får modellen basisscoren eller forsøges kun som sidste udvej.",
-        "decision": "En beslutningsmodel vurderer hver kandidat i forhold til forespørgslen. Er den usikker eller svarer den ikke, griber politikken ikke ind.",
+        "decision": "En beslutningsmodel vurderer forespørgslen. I tilstanden $t(common.routingPolicies.settings.modeModels) scorer den hver kandidat; i tilstanden $t(common.routingPolicies.settings.modeIntents) genkender den kategorien og udelukker de kandidater, der ligger uden for den. Hvis den er usikker eller ikke svarer, handler politikken ikke.",
         "quota-reserve": "Reserverer den sidste del af en udbyders kvote til prioritets-routerne. Under reserven prøver de øvrige routere pay-per-use-modellerne først og den kvotebaserede model bagefter; modellen udelukkes aldrig, og ingen forespørgsel blokeres."
       },
       "selectModel": "Vælg model",
@@ -347,7 +347,26 @@
       "noExamples": "Ingen eksempler endnu. Tilføj repræsentative sætninger nedenfor.",
       "noPolicies": "Ingen routingpolitikker konfigureret.",
       "nonePlaceholder": "ingen",
-      "thinkingHint": "Hvis aktiveret og routingmodellen understøtter det, bruges udvidet tænkning for mere præcise routingbeslutninger. Dette øger ventetiden betydeligt."
+      "thinkingHint": "Hvis aktiveret og routingmodellen understøtter det, bruges udvidet tænkning for mere præcise routingbeslutninger. Dette øger ventetiden betydeligt.",
+      "decision": {
+        "addModel": "Tilføj en beslutningsmodel",
+        "modePick": "Vælg, hvordan modellen vurderer forespørgslen.",
+        "modelsHint": "Den scorer hver kandidat i routeren. Dens scorer vægtes sammen med de øvrige politikker.",
+        "intentsModeHint": "Den genkender forespørgslens kategori og beholder kun kandidaterne i den kategori.",
+        "intentsHint": "Hvert intent grupperer eksempelfraser fra én kategori. Angiv kandidatmodellerne for hvert intent under routerens fane $t(routers.layout.tabs.routing).",
+        "guidanceHint": "Vejledningen pr. model ($t(routers.routing.targetModels.promptDefinition)) under målgruppemodellerne på routerens $t(routers.layout.tabs.routing)-fane gælder også for denne politik.",
+        "minConfidenceHint": "Under denne sikkerhed handler politikken ikke.",
+        "intentsProfileHint": "Hvert intent grupperer eksempelfraser fra én kategori. Vælg kandidatmodellerne for hvert intent i dets kort.",
+        "intentModels": "Kandidatmodeller",
+        "errors": {
+          "mode": "$t(common.routingPolicies.labels.decision): vælg, hvordan modellen vurderer ($t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents)).",
+          "model": "$t(common.routingPolicies.labels.decision): vælg en beslutningsmodel.",
+          "intents": "$t(common.routingPolicies.labels.decision): tilføj mindst ét intent.",
+          "examples": "Intent {{intent}}: tilføj mindst ét eksempel.",
+          "models": "Intent {{intent}}: vælg mindst én kandidatmodel.",
+          "other": "$t(common.routingPolicies.labels.decision): værdien af {{field}} er ikke gyldig."
+        }
+      }
     },
     "securityRules": {
       "applyTo": "Anvend på",
@@ -461,7 +480,6 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "Abonnements-OAuth-token",
-        "tokenWhitespace": "Tokenen indeholder mellemrum eller linjeskift. Indsæt hele tokenet igen uden dem.",
         "authFilePathLabel": "Sti til auth-fil",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (standard)",
@@ -473,7 +491,8 @@
         "openaiLoginStep": "Log ind i Codex-desktopappen med din ChatGPT Plus/Pro-konto.",
         "openaiAutoRefreshStep": "Routerly læser dit adgangstoken fra <code>~/.codex/auth.json</code> og opdaterer det automatisk. Ingen manuel kopiering nødvendig.",
         "openaiAuthFilePathStep": "Lad feltet <em>sti til auth-fil</em> stå tomt for at bruge standarden, eller angiv en brugerdefineret sti, hvis din Codex-app gemmer auth andetsteds.",
-        "openaiTermsNote": "Brug af abonnement via en gateway kan være i strid med udbyderens betingelser."
+        "openaiTermsNote": "Brug af abonnement via en gateway kan være i strid med udbyderens betingelser.",
+        "tokenWhitespace": "Tokenen indeholder mellemrum eller linjeskift. Indsæt hele tokenet igen uden dem."
       },
       "copyCode": {
         "copiedTooltip": "Kopieret!",
@@ -498,12 +517,12 @@
         "claudeCode": "Kør dette én gang, hvor som helst. Claude Code gemmer serveren i <code>~/.claude.json</code>.",
         "claudeDesktop": "Sæt dette ind i <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (på Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), og genstart derefter appen. Den starter CLI'en, så <code>routerly</code> skal være i din PATH.",
         "codex": "Sæt dette ind i <code>~/.codex/config.toml</code>. Codex læser tokenet fra miljøet, så eksporter det i den shell, du starter Codex fra.",
-        "chatgptDesktop": "Åbn <code>~/.codex/config.toml</code> (eller <code>$CODEX_HOME/config.toml</code>, hvis variablen er sat), indsæt denne blok i slutningen af filen, og genstart ChatGPT Desktop. Appen læser filen i Codex-tilstand; chattilstanden er ikke dækket.",
         "opencode": "Sæt dette ind i <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Kør dette én gang. OpenClaw bruger som standard sse-transport, som Routerly ikke understøtter, så transporten angives eksplicit.",
         "cursor": "Sæt dette ind i <code>~/.cursor/mcp.json</code>, eller i <code>.cursor/mcp.json</code> for at begrænse det til ét projekt.",
         "cline": "Sæt dette ind i <code>~/.cline/mcp.json</code>, eller indsæt det i Configure MCP Servers i Cline-panelet.",
-        "zed": "Sæt dette ind i din Zed <code>settings.json</code>, sammen med andre context-servere."
+        "zed": "Sæt dette ind i din Zed <code>settings.json</code>, sammen med andre context-servere.",
+        "chatgptDesktop": "Åbn <code>~/.codex/config.toml</code> (eller <code>$CODEX_HOME/config.toml</code>, hvis variablen er sat), indsæt denne blok i slutningen af filen, og genstart ChatGPT Desktop. Appen læser filen i Codex-tilstand; chattilstanden er ikke dækket."
       }
     },
     "unsavedChanges": {
@@ -543,7 +562,7 @@
       "weight": "vægt {{value}}",
       "allScores": "alle scorer",
       "noPolicyData": "Ingen politikdata (posten kan være korrupt eller fra en ældre version)",
-      "noPolicyScores": "No policy produced scores",
+      "noPolicyScores": "Ingen politik gav scorer",
       "requestGuardrailBlocked": "FORESPØRGSELSBARRIERE BLOKERET",
       "requestGuardrailTriggered": "FORESPØRGSELSBARRIERE UDLØST",
       "responseGuardrailBlocked": "SVARBARRIERE BLOKERET",
@@ -598,14 +617,14 @@
         "summaryCost": "resumé pris",
         "cached": "cached"
       },
-      "piiMasked": "PII MASKED (reversible)",
+      "piiMasked": "PII MASKERET (reversibel)",
       "rewrite": {
         "title": "Rewrite",
-        "model": "Rewrite model",
-        "version": "Transformation version",
-        "cost": "Extra cost",
-        "verification": "Watermark verification",
-        "unavailable": "unavailable (no official detector)"
+        "model": "Omskrivningsmodel",
+        "version": "Transformationens version",
+        "cost": "Ekstra omkostning",
+        "verification": "Verificering af vandmærke",
+        "unavailable": "utilgængelig (ingen officiel detektor)"
       },
       "fact": {
         "stream": "Streaming",
@@ -640,7 +659,9 @@
           "no_data": "ingen kvotedata",
           "read_error": "kvoten kunne ikke læses",
           "no_usable_window": "intet vindue at sammenligne med"
-        }
+        },
+        "score": "Score",
+        "confidence": "Confidence"
       },
       "decisionCode": {
         "no_model": "ingen beslutningsmodel konfigureret",
@@ -673,6 +694,19 @@
         "demoted": "flyttet til sidst",
         "priority": "Prioritets-router",
         "sourceHeader": "Udbyder-header"
+      },
+      "decisionPolicy": {
+        "abstained": "Handlede ikke",
+        "confidence": "Sikkerhed / tærskel",
+        "intent": "Intent genkendt",
+        "kept": "Modeller tilbage",
+        "reason": {
+          "uncertain": "For usikker: politikken handlede ikke.",
+          "unavailable": "Beslutningsmodellen kan ikke nås eller svarede ikke i tide.",
+          "skipped": "Politikken gælder ikke for denne anmodning.",
+          "no_intent": "Anmodningen passer til ingen hensigt.",
+          "no_candidate": "Ingen model af den genkendte hensigt er aktiv på denne router."
+        }
       },
       "panel": {
         "routerRequest": "Routerforespørgsel",
@@ -1057,7 +1091,7 @@
           "hint": "Vælg den klient, du vil forbinde. Koden indeholder allerede denne token."
         },
         "bridgeSection": {
-          "title": "Bridge over stdio",
+          "title": "Bro over stdio",
           "hint": "For klienter, der kun taler stdio, forbinder CLI til tjenesten og sender token igennem."
         }
       }
@@ -1700,7 +1734,7 @@
       "tokenCount": "1 token",
       "tokenCount_other": "{{count}} tokens",
       "editRouter": "Rediger router",
-      "connectRouter": "How to connect",
+      "connectRouter": "Sådan forbinder du",
       "deleteRouter": "Slet router",
       "deleteConfirm": "Slet denne router?",
       "errors": {
@@ -1967,12 +2001,12 @@
         "readOnly": "Du kan se disse regler men ikke ændre dem: det kræver router:write tilladelsen."
       },
       "embeddingModels": {
-        "heading": "Embedding models for clients",
-        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "heading": "Embedding-modeller til klienter",
+        "hint": "Embedding-modeller, som dine klienter kalder gennem denne router på /v1/embeddings (for eksempel til at opbygge en vektordatabase). De bruges aldrig til at besvare chatforespørgsler. Interne politikker vælger deres egen embedding-model i politikindstillingerne.",
         "badge": "Embedding",
-        "empty": "No embedding models for clients.",
-        "add": "Add embedding model",
-        "remove": "Remove embedding model"
+        "empty": "Ingen embedding-modeller til klienter.",
+        "add": "Tilføj embedding-model",
+        "remove": "Fjern embedding-model"
       }
     },
     "optimizer": {
@@ -2178,8 +2212,8 @@
         "removeFailed": "Fejl ved fjernelse af medlem"
       },
       "access": {
-        "creator": "Creator (does not restrict)",
-        "assigned": "Assigned (limits to its routers)"
+        "creator": "Opretter (begrænser ikke)",
+        "assigned": "Tildelt (begrænser til sine routere)"
       }
     },
     "security": {
@@ -2200,10 +2234,10 @@
         "noneHint": "Ingen sikkerhedskrav og ingen PII-politik gælder for denne router. Reglerne gemt under brugerdefineret bibeholdes men bruges ikke."
       },
       "effective": {
-        "title": "Applies on this router",
-        "empty": "Nothing: no guardrail and no PII redaction.",
-        "loading": "Loading what applies",
-        "failed": "Could not load what applies on this router"
+        "title": "Gælder på denne router",
+        "empty": "Intet: ingen guardrail og ingen PII-maskering.",
+        "loading": "Indlæser hvad der gælder",
+        "failed": "Kunne ikke indlæse hvad der gælder på denne router"
       },
       "saveButton": "Gem sikkerhedsindstillinger",
       "saved": "Gemt!",
@@ -2311,13 +2345,13 @@
       "noPolicies": "Ingen politikker"
     },
     "rewrite": {
-      "title": "Response rewrite",
+      "title": "Omskrivning af svar",
       "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
-      "noPermission": "You don't have permission to view the response rewrite.",
-      "model": "Rewrite model",
-      "noModel": "Choose a model",
+      "noPermission": "Du har ikke tilladelse til at se omskrivningen af svar.",
+      "model": "Omskrivningsmodel",
+      "noModel": "Vælg en model",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
+      "privacy": "Privatliv: svarsteksten (allerede renset af PII-reglerne) sendes til omskrivningsmodellen. Med en ekstern model forlader den din infrastruktur. Kontroller udbyderens vilkår og dine gennemsigtighedsforpligtelser (EU AI Act), før du offentliggør omskrevet tekst.",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",
@@ -2325,34 +2359,34 @@
         "strong": "Strong"
       },
       "timeout": "Timeout (ms)",
-      "maxInput": "Longest answer to rewrite (characters)",
-      "maxOutput": "Longest rewrite accepted (characters)",
-      "maxCost": "Extra cost cap per rewrite (USD)",
-      "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
-      "streamMaxChars": "Streaming: characters held before the rewrite",
-      "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
+      "maxInput": "Længste svar der omskrives (tegn)",
+      "maxOutput": "Længste accepterede omskrivning (tegn)",
+      "maxCost": "Ekstra omkostningsloft pr. omskrivning (USD)",
+      "maxCostHint": "Tom: intet loft. En omskrivning, der kan koste mere, springes over.",
+      "streamMaxChars": "Streaming: tegn der holdes tilbage før omskrivningen",
+      "streamTimeout": "Streaming: tid til at indsamle svaret (ms)",
       "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
       "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
       "errors": {
-        "loadFailed": "Failed to load models",
-        "saveFailed": "Error saving rewrite",
-        "modelRequired": "Pick a rewrite model.",
-        "invalidNumber": "Enter a positive number."
+        "loadFailed": "Kunne ikke indlæse modeller",
+        "saveFailed": "Fejl ved lagring af omskrivning",
+        "modelRequired": "Vælg en omskrivningsmodel.",
+        "invalidNumber": "Indtast et positivt tal."
       },
-      "defaultValue": "Default: {{value}}.",
-      "intensityHint": "How much the wording changes.",
-      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
-      "maxInputHint": "Longer answers are delivered as they are.",
-      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
-      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
-      "streamTimeoutHint": "Over it, the original is delivered.",
+      "defaultValue": "Standard: {{value}}.",
+      "intensityHint": "Hvor meget formuleringen ændres.",
+      "timeoutHint": "Tid tilladt for én omskrivning; overskrides den, leveres originalen.",
+      "maxInputHint": "Længere svar leveres som de er.",
+      "maxOutputHint": "En længere omskrivning kasseres, og originalen leveres.",
+      "streamMaxCharsHint": "Svarstekst der holdes tilbage, før omskrivningen starter.",
+      "streamTimeoutHint": "Overskrides den, leveres originalen.",
       "policies": {
         "answer": {
-          "title": "Rewrite the answer",
-          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+          "title": "Omskriv svaret",
+          "description": "Omskriver det endelige tekstsvar med modellen nedenfor. Fra: svar leveres som de er, uden ekstra kald og uden ekstra omkostning."
         }
       },
       "groups": {
@@ -2539,14 +2573,14 @@
       "addModel": "Tilføj model",
       "discover": "Find modeller",
       "orphans": "Modeller uden forbindelse ({{count}})",
-      "search": "Filter connections and models…",
-      "searchClear": "Clear filter",
-      "noMatch": "No connection or model matches the filter.",
-      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog"
+      "search": "Filtrer forbindelser og modeller…",
+      "searchClear": "Ryd filter",
+      "noMatch": "Ingen forbindelse eller model matcher filteret.",
+      "loadFailed": "Modeller eller tilstand kunne ikke indlæses; træet kan være ufuldstændigt.",
+      "importFromCatalog": "Importer fra kataloget"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Forbindelse ikke fundet."
     }
   },
   "models": {
@@ -2611,29 +2645,29 @@
         "range": "{{start}}–{{end}} af {{count}}"
       },
       "import": {
-        "importTitle": "Import into {{label}}",
-        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to Connections",
+        "importTitle": "Importer til {{label}}",
+        "importSubtitle": "Vælg de {{provider}}-modeller, der skal føjes til denne forbindelse. Du bliver her efter importen.",
+        "backToConnections": "Tilbage til forbindelser",
         "selected": "{{count}} selected",
-        "importSelected": "Import selected",
+        "importSelected": "Importer valgte",
         "clearSelection": "Clear",
-        "selectPage": "Select the models of this page",
+        "selectPage": "Vælg modellerne på denne side",
         "selectRow": "Select {{id}}",
         "importing": "Importing…",
-        "imported": "{{count}} models imported into {{label}}.",
-        "importedNone": "No model imported.",
+        "imported": "{{count}} modeller importeret til {{label}}.",
+        "importedNone": "Ingen model importeret.",
         "skipped": "Skipped: {{list}}",
-        "importFailed": "Import failed: {{error}}",
+        "importFailed": "Import mislykkedes: {{error}}",
         "skipReason": {
-          "not_in_catalog": "not in the catalog",
-          "id_taken": "id already used",
-          "already_present": "already on this connection"
+          "not_in_catalog": "ikke i kataloget",
+          "id_taken": "id allerede i brug",
+          "already_present": "allerede på denne forbindelse"
         },
-        "connectionNotFound": "Connection not found.",
-        "present": "Already imported",
-        "enableNow": "Enable right away",
-        "goToModels": "Go to the models of this connection",
-        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
+        "connectionNotFound": "Forbindelse ikke fundet.",
+        "present": "Allerede importeret",
+        "enableNow": "Aktivér med det samme",
+        "goToModels": "Gå til modellerne for denne forbindelse",
+        "readOnly": "Skrivebeskyttet: import kræver tilladelse til at administrere forbindelser og skrive modeller."
       }
     },
     "form": {
@@ -2709,7 +2743,7 @@
         "decisionModelHint": "Denne model svarer på spørgsmål med foruddefinerede muligheder (den genererer ikke tekst). Den kan ikke håndtere chat-forespørgsler og er udelukket fra chatmodellister.",
         "notDeclared": "Ikke angivet",
         "source": "Source",
-        "sourceUndeclared": "Source not declared",
+        "sourceUndeclared": "Kilde ikke angivet",
         "yes": "Ja",
         "no": "Nej",
         "catalog": "Katalog",
@@ -2789,25 +2823,25 @@
         "metric": "Måleenhed",
         "type": "Type",
         "addLimit": "Tilføj grænse",
-        "windowSession": "Session (hours from first use)",
-        "windowDays": "N days from a start date",
-        "sessionHours": "Session length (hours)",
-        "periodDays": "Days / start date",
-        "anchorDate": "First period starts",
+        "windowSession": "Session (timer fra første brug)",
+        "windowDays": "N dage fra en startdato",
+        "sessionHours": "Sessionens varighed (timer)",
+        "periodDays": "Dage / startdato",
+        "anchorDate": "Første periode starter",
         "status": {
           "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
-          "resetsAt": "Resets at",
+          "resetsAt": "Nulstilles kl.",
           "source": "Source",
-          "source_estimated": "Estimated by Routerly",
-          "source_provider": "Read from provider"
+          "source_estimated": "Estimeret af Routerly",
+          "source_provider": "Læst fra udbyder"
         },
-        "providerUnits": "Provider units",
-        "unitsPerCall": "Units per call",
-        "globalScope": "Shared by all routers (provider quota)",
-        "global": "all routers",
-        "providerWindow": "Provider window (real data)",
+        "providerUnits": "Udbyderens enheder",
+        "unitsPerCall": "Enheder pr. kald",
+        "globalScope": "Deles af alle routers (udbyderkvote)",
+        "global": "alle routers",
+        "providerWindow": "Udbyderens vindue (reelle data)",
         "reference": "Source"
       },
       "providerLabels": {
@@ -2821,7 +2855,7 @@
     },
     "page": {
       "title": "Modeller",
-      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
+      "subtitle": "Vælg modeller fra enhver udbyder, og rediger dem samlet. Tilføj, rediger, klon og slet en enkelt model fra dens udbyderside.",
       "noPermission": "Du har ikke tilladelse til at se modeller.",
       "tabs": {
         "models": "Modeller",
@@ -2991,7 +3025,6 @@
       },
       "test": {
         "ok": "Fungerer ({{ms}} ms)",
-        "oauthRejected": "OAuth-tokenet for forbindelsen {{connection}} er ugyldigt eller udløbet",
         "code": {
           "model_not_offered": "Tilbydes ikke af leverandøren",
           "not_chat_model": "Ikke en chat-model: fungerer kun via en anden API",
@@ -3002,7 +3035,8 @@
           "unreachable": "Kan ikke nå leverandøren",
           "not_testable": "Ikke testbar ({{kind}})",
           "upstream_error": "Leverandøren returnerede en fejl"
-        }
+        },
+        "oauthRejected": "OAuth-tokenet for forbindelsen {{connection}} er ugyldigt eller udløbet"
       },
       "bulk": {
         "test": "Test",
@@ -3109,7 +3143,7 @@
         "desc": "Hver variant er en eksisterende router, taget som helhed: dens modeller, routing og barrierer gælder alle. En test kræver mindst to.",
         "routerAriaLabel": "Variant {{index}} router",
         "routerPlaceholder": "Vælg en router",
-        "labelAriaLabel": "Variant {{index}} label",
+        "labelAriaLabel": "Variant {{index}} etiket",
         "labelPlaceholder": "Label (valgfrit)",
         "weightAriaLabel": "Variant {{index}} vægt",
         "weightPlaceholder": "Vægt",
@@ -3437,8 +3471,8 @@
       "recentCalls": {
         "title": "Seneste opkald",
         "pendingFallbacks": "Then: {{models}}",
-        "pendingSummaryCached": "Compactor summary from cache",
-        "pendingSummaryComputed": "Compactor summary computed"
+        "pendingSummaryCached": "Compactor-opsummering fra cache",
+        "pendingSummaryComputed": "Compactor-opsummering beregnet"
       },
       "pagination": {
         "previous": "Forrige",
@@ -3538,8 +3572,8 @@
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "clientAborted": "Client disconnected",
-      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
+      "clientAborted": "Klienten afbrød forbindelsen",
+      "clientAbortedHint": "Klienten afbrød forbindelsen, før streamen sluttede. Provider-kaldet blev gennemført og faktureres.",
       "uncorrelated": "Ikke korreleret",
       "uncorrelatedHint": "Denne hændelse har ikke noget trace-id, så den vises alene og bliver aldrig slået sammen med en anden anmodning.",
       "unknownCost": "Omkostning ukendt",
@@ -3562,17 +3596,17 @@
     "live": {
       "live": "Live",
       "paused": "Paused",
-      "hint": "Requests still being served appear first and update as each step happens.",
-      "inProgress": "In progress",
+      "hint": "Anmodninger, der stadig behandles, vises først og opdateres, efterhånden som hvert trin sker.",
+      "inProgress": "I gang",
       "detail": "Details",
-      "noSteps": "No steps recorded yet.",
+      "noSteps": "Ingen trin registreret endnu.",
       "stage": {
         "routing": "Routing",
-        "attempt": "Attempt {{n}} sent",
-        "streaming": "Attempt {{n}} answering",
-        "retrying": "Trying the next model",
+        "attempt": "Forsøg {{n}} sendt",
+        "streaming": "Forsøg {{n}} svarer",
+        "retrying": "Prøver den næste model",
         "completing": "Completing",
-        "guardrail": "Checking guardrails",
+        "guardrail": "Kontrollerer guardrails",
         "working": "Working"
       }
     }
@@ -3759,13 +3793,13 @@
     "ssoBadgeHint": "Oprettet via enkeltlogin: kan ikke logge ind med adgangskode.",
     "suspendedBadge": "Suspenderet",
     "suspendedHint": "Dens grupper hos identitetsudbyderen matcher ikke længere nogen rolle. Den kan ikke bruge Routerly, før den logger ind igen med en tilknyttet gruppe.",
-    "ssoProviderDeleted": "Logonsystem slettet",
-    "ssoProviderOff": "(fra)",
-    "noEmail": "ingen e-mail fra logonsystemet",
     "actions": {
       "edit": "Rediger",
       "delete": "Fjern"
-    }
+    },
+    "ssoProviderDeleted": "Logonsystem slettet",
+    "ssoProviderOff": "(fra)",
+    "noEmail": "ingen e-mail fra logonsystemet"
   },
   "userEdit": {
     "title": "Rediger bruger",
@@ -4005,9 +4039,9 @@
     "checkItWorked": {
       "title": "Kontroller, at det virkede",
       "restart": "Genstart {{client}}, send en prompt, og se derefter efter opkaldet i",
-      "restartAgent": "Genstart agenten, send den en besked fra Microsoft 365 Copilot, og se derefter efter opkaldet i",
       "usageLink": "Forbrug",
-      "cliReports": "Fra den samme maskine rapporterer CLI'en, hvad den finder:"
+      "cliReports": "Fra den samme maskine rapporterer CLI'en, hvad den finder:",
+      "restartAgent": "Genstart agenten, send den en besked fra Microsoft 365 Copilot, og se derefter efter opkaldet i"
     },
     "chatgptDesktop": {
       "scope": "Kun appens Codex-tilstand går gennem Routerly. Den almindelige chat er ikke dækket: dens prompts når aldrig Routerly.",
@@ -4219,8 +4253,7 @@
       "thresholds": "Token-tærskler",
       "output": "Grænse for output-token",
       "client": "Værdier, klienten allerede har sendt"
-    },
-    "hint": "Lad routeren indstille indsats, max output tokens og detaljeringsgrad for hver forespørgsel baseret på dens estimerede kompleksitet. Standard er slået fra: når det er fra, ændres opkaldet opstrøms ikke."
+    }
   },
   "privacy": {
     "title": "Privatliv",
@@ -4254,19 +4287,19 @@
       "regionPlaceholder": "f.eks. eu, us, eu-west-1",
       "referencePlaceholder": "URL eller note (aldrig en hemmelighed)",
       "expiresPlaceholder": "standard: 365 dage efter verifikation",
-      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
-      "verifiedAtHint": "The day you checked this claim.",
-      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
-      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
-      "expiresDefault": "Default: 365 days after verification."
+      "sourceHint": "Verificeret: du har kontrolleret det mod providerens vilkår eller din kontrakt. Operator: din egen indstilling eller påstand.",
+      "verifiedAtHint": "Dagen, hvor du kontrollerede denne påstand.",
+      "expiresHint": "Lad stå tom for standard: gyldig 365 dage efter datoen for verifikation. Derefter tælles påstanden som ukendt.",
+      "referenceHint": "Hvor påstanden kommer fra: en URL eller en kort note. Aldrig en hemmelighed.",
+      "expiresDefault": "Standard: 365 dage efter verifikation."
     },
     "metadata": {
       "hint": "Hvad udbyderen forpligter sig til for denne forbindelse. En ikke-angivet egenskab er ukendt og opfylder aldrig et krav.",
       "inherited": "Arvet fra forbindelsen: {{value}}",
       "inheritedNone": "Ikke angivet på forbindelsen (ukendt)",
       "ownHint": "At angive en værdi her tilsidesætter forbindelsen for denne model.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
-      "inheritedOverride": "Overrides the connection ({{value}})"
+      "usedBy": "Disse påstande kontrolleres mod privatlivskravene for hver router, der bruger denne model (router, fanen routing). Uden en erklæret påstand udelukkes modellen, når en router kræver det.",
+      "inheritedOverride": "Tilsidesætter forbindelsen ({{value}})"
     },
     "errors": {
       "invalid": "Ret fejl i privatlivsmetadata, før du gemmer.",
@@ -4316,7 +4349,7 @@
       "loading": "Loader berettigelse...",
       "role": {
         "candidate": "Kandidat",
-        "routing-llm": "Routing LLM",
+        "routing-llm": "Routing-LLM",
         "guardrail": "Sikkerhedslinje",
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Kaldkonfiguration",
@@ -4358,14 +4391,14 @@
       "call": "Kald"
     },
     "effects": {
-      "title": "Effect on routers",
-      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
-      "notUsed": "Not used by any router with requirements.",
-      "eligible": "satisfies the requirements",
-      "excluded": "is excluded",
+      "title": "Effekt på routere",
+      "hint": "Routere med privatlivskrav og hvordan de vurderer denne erklæring (gemt version).",
+      "none": "Ingen router har privatlivskrav endnu. Angiv dem i routerens fane routing.",
+      "notUsed": "Bruges ikke af nogen router med krav.",
+      "eligible": "opfylder kravene",
+      "excluded": "er udelukket",
       "open": "Open routing tab",
-      "loadFailed": "Could not load the effect on routers."
+      "loadFailed": "Kunne ikke indlæse effekten på routere."
     }
   },
   "permissionPicker": {
@@ -4693,6 +4726,12 @@
       "deleteFailed": "Kunne ikke slette forbrugsgruppen"
     }
   },
+  "apiErrors": {
+    "model_not_selectable": "Disse modeller kan ikke modtage trafik: {{models}}. Aktivér dem under Modeller, eller vælg andre.",
+    "api_key_required": "Ollama Cloud kræver en API-nøgle. Opret en på ollama.com/settings/keys",
+    "authorization_expired": "GitHub-godkendelsen er udløbet eller tilbagekaldt. Godkend igen.",
+    "github_unreachable": "GitHub kunne ikke nås. Prøv igen."
+  },
   "access": {
     "title": "Adgang",
     "intro": "Logon-systemer (single sign-on) lader folk logge ind med din identitetsudbyder. Konti oprettes ved første login; rolle og routere kommer fra de grupper, som udbyderen sender. Du kan have flere systemer aktive samtidigt.",
@@ -4906,11 +4945,5 @@
       "groupsAttribute": "Gruppeattribut",
       "groupsAttributeHint": "Brugerattribut, der viser grupperne. Lad feltet være tomt for memberOf. Ignoreres, når der er angivet et basis-DN for grupper."
     }
-  },
-  "apiErrors": {
-    "model_not_selectable": "Disse modeller kan ikke modtage trafik: {{models}}. Aktivér dem under Modeller, eller vælg andre.",
-    "api_key_required": "Ollama Cloud kræver en API-nøgle. Opret en på ollama.com/settings/keys",
-    "authorization_expired": "GitHub-godkendelsen er udløbet eller tilbagekaldt. Godkend igen.",
-    "github_unreachable": "GitHub kunne ikke nås. Prøv igen."
   }
 }

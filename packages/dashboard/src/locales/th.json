@@ -164,11 +164,11 @@
       "routed": "เส้นทาง: {{value}}",
       "saved": "บันทึก: {{value}}",
       "usdThisPeriod": "USD ช่วงนี้",
-      "unpriced_one": "{{count}} call without a price not included",
-      "unpriced_other": "{{count}} calls without a price not included",
+      "unpriced_one": "{{count}} การเรียกที่ไม่ทราบราคา ไม่ถูกนับรวม",
+      "unpriced_other": "{{count}} การเรียกที่ไม่ทราบราคา ไม่ถูกนับรวม",
       "tokensUnknown_one": "ไม่รวม {{count}} การเรียกที่ไม่มีจำนวนโทเค็น",
       "tokensUnknown_other": "ไม่รวม {{count}} การเรียกที่ไม่มีจำนวนโทเค็น",
-      "unknownCost": "No price known for these calls",
+      "unknownCost": "ไม่ทราบราคาของการเรียกเหล่านี้",
       "savedVsAlways": "{{value}} บันทึก ({{percent}}%) เมื่อเทียบกับการใช้ {{model}} เสมอ",
       "tokens": "โทเค็น",
       "in": "ใน: {{value}}",
@@ -238,7 +238,7 @@
         "cheapest": "นโยบายราคาถูกสุด",
         "model-preference": "นโยบายการตั้งค่ารุ่น",
         "quota-first": "นโยบาย quota-first",
-        "decision": "นโยบายการตัดสินใจ",
+        "decision": "โมเดลตัดสินใจ",
         "quota-reserve": "นโยบายสงวนโควตา"
       },
       "descriptions": {
@@ -255,7 +255,7 @@
         "semantic-intent": "จำแนกคำขอตามความตั้งใจเชิงความหมายโดยใช้การฝังตัว จากนั้นจำกัดสระสมัครให้เฉพาะรุ่นที่แมปกับความตั้งใจนั้น การจับคู่ที่มั่นใจสูงตัวกรองแบบฮาร์ด การจับคู่ที่คลุมเครือจะรวมสระด้านบน คำขอที่ไม่รู้จักจะส่งผ่านผู้สมัครทั้งหมด",
         "model-preference": "เมื่อไคลเอนต์ขอรุ่นเฉพาะ (ไม่ใช่ routerly/ada) ให้คะแนนโบนัสที่กำหนดค่าได้ให้กับรุ่นนั้น เมื่อไม่แสดงความชอบ นโยบายจะละเว้น ตำแหน่งในรายการควบคุมว่าความชอบถ่วงน้ำหนักเทียบกับนโยบายอื่นๆ มากแค่ไหน",
         "quota-first": "ให้ความสำคัญกับโมเดลที่การเชื่อมต่อยังมีโควตาฟรี เมื่อโควตาหมด โมเดลจะได้คะแนนพื้นฐาน หรือถูกลองใช้เป็นทางเลือกสุดท้ายเท่านั้น",
-        "decision": "โมเดลตัดสินใจให้คะแนนตัวเลือกแต่ละตัวตามคำขอ หากไม่มั่นใจหรือไม่ตอบ นโยบายจะไม่แทรกแซง",
+        "decision": "โมเดลตัดสินใจจะประเมินคำขอ ในโหมด $t(common.routingPolicies.settings.modeModels) จะให้คะแนนแต่ละตัวเลือก ในโหมด $t(common.routingPolicies.settings.modeIntents) จะระบุหมวดหมู่และตัดตัวเลือกที่อยู่นอกหมวดหมู่ออก หากไม่แน่ใจหรือไม่ตอบสนอง นโยบายจะไม่ดำเนินการ",
         "quota-reserve": "สงวนส่วนสุดท้ายของโควตาผู้ให้บริการไว้ให้เราเตอร์ที่มีลำดับความสำคัญ เมื่อต่ำกว่าส่วนสงวน เราเตอร์อื่นจะลองโมเดลจ่ายตามการใช้งานก่อน แล้วจึงใช้โมเดลที่อิงโควตา โดยไม่ตัดโมเดลออกและไม่บล็อกคำขอใดๆ"
       },
       "selectModel": "เลือกรุ่น",
@@ -347,7 +347,26 @@
       "noExamples": "ยังไม่มีตัวอย่าง เพิ่มวลีที่เป็นตัวแทนด้านล่าง",
       "noPolicies": "ยังไม่มีนโยบายการกำหนดเส้นทางตั้งค่าไว้",
       "nonePlaceholder": "ไม่มี",
-      "thinkingHint": "ถ้าเปิดใช้งานและโมเดลสนับสนุน จะใช้เวลาคิดนานขึ้นเพื่อการตัดสินใจกำหนดเส้นทางที่แม่นยำมากขึ้น ซึ่งเพิ่มความล่าช้าอย่างมาก"
+      "thinkingHint": "ถ้าเปิดใช้งานและโมเดลสนับสนุน จะใช้เวลาคิดนานขึ้นเพื่อการตัดสินใจกำหนดเส้นทางที่แม่นยำมากขึ้น ซึ่งเพิ่มความล่าช้าอย่างมาก",
+      "decision": {
+        "addModel": "เพิ่มโมเดลตัดสินใจ",
+        "modePick": "เลือกวิธีที่โมเดลใช้ประเมินคำขอ",
+        "modelsHint": "โมเดลจะให้คะแนนแต่ละตัวเลือกของ router คะแนนจะถูกนำไปถ่วงน้ำหนักร่วมกับนโยบายอื่นๆ",
+        "intentsModeHint": "โมเดลจะระบุหมวดหมู่ของคำขอและคงไว้เฉพาะตัวเลือกในหมวดหมู่นั้น",
+        "intentsHint": "แต่ละ intent จะรวบรวมตัวอย่างวลีของหนึ่งหมวดหมู่ กำหนดโมเดลที่เป็นตัวเลือกของแต่ละ intent ได้ในแท็บ $t(routers.layout.tabs.routing) ของ router",
+        "guidanceHint": "คำแนะนำรายโมเดล ($t(routers.routing.targetModels.promptDefinition)) ภายใต้โมเดลเป้าหมายในแท็บ $t(routers.layout.tabs.routing) ของเราเตอร์จะมีผลกับนโยบายนี้ด้วย",
+        "minConfidenceHint": "หากความเชื่อมั่นต่ำกว่านี้ นโยบายจะไม่ดำเนินการ",
+        "intentsProfileHint": "แต่ละเจตนาจัดกลุ่มวลีตัวอย่างของหมวดหมู่หนึ่ง เลือกโมเดลที่เป็นตัวเลือกของแต่ละเจตนาในการ์ดของเจตนานั้น",
+        "intentModels": "โมเดลที่เป็นตัวเลือก",
+        "errors": {
+          "mode": "$t(common.routingPolicies.labels.decision): เลือกวิธีที่โมเดลใช้ตัดสิน ($t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents))",
+          "model": "$t(common.routingPolicies.labels.decision): เลือกโมเดลที่ใช้ตัดสินใจ",
+          "intents": "$t(common.routingPolicies.labels.decision): เพิ่มเจตนาอย่างน้อยหนึ่งรายการ",
+          "examples": "เจตนา {{intent}}: เพิ่มตัวอย่างอย่างน้อยหนึ่งรายการ",
+          "models": "เจตนา {{intent}}: เลือกโมเดลที่เป็นตัวเลือกอย่างน้อยหนึ่งโมเดล",
+          "other": "$t(common.routingPolicies.labels.decision): ค่าของ {{field}} ไม่ถูกต้อง"
+        }
+      }
     },
     "securityRules": {
       "applyTo": "นำไปใช้กับ",
@@ -461,7 +480,6 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "โทเค็น OAuth การสมัครสมาชิก",
-        "tokenWhitespace": "โทเค็นมีช่องว่างหรือการขึ้นบรรทัดใหม่อยู่ข้างใน วางโทเค็นทั้งหมดใหม่โดยไม่มีสิ่งเหล่านั้น",
         "authFilePathLabel": "เส้นทางไฟล์ยืนยัน",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (ค่าเริ่มต้น)",
@@ -473,7 +491,8 @@
         "openaiLoginStep": "เข้าสู่ระบบแอป Codex เดสก์ทอปด้วยบัญชี ChatGPT Plus/Pro ของคุณ",
         "openaiAutoRefreshStep": "Routerly อ่านโทเค็นการเข้าถึงของคุณจาก <code>~/.codex/auth.json</code> และรีเฟรชโดยอัตโนมัติ ไม่จำเป็นต้องคัดลอก/วาง",
         "openaiAuthFilePathStep": "ปล่อยให้ฟิลด์ <em>auth file path</em> ว่างเพื่อใช้ค่าเริ่มต้น หรือป้อนเส้นทางที่กำหนดเองหากแอป Codex ของคุณจัดเก็บการยืนยันไว้ในที่อื่น",
-        "openaiTermsNote": "การใช้การสมัครสมาชิกผ่านเกตเวย์อาจขัดต่อข้อกำหนดของผู้ให้บริการ"
+        "openaiTermsNote": "การใช้การสมัครสมาชิกผ่านเกตเวย์อาจขัดต่อข้อกำหนดของผู้ให้บริการ",
+        "tokenWhitespace": "โทเค็นมีช่องว่างหรือการขึ้นบรรทัดใหม่อยู่ข้างใน วางโทเค็นทั้งหมดใหม่โดยไม่มีสิ่งเหล่านั้น"
       },
       "copyCode": {
         "copiedTooltip": "คัดลอก!",
@@ -498,12 +517,12 @@
         "claudeCode": "เรียกใช้สิ่งนี้ครั้งเดียว ที่ใดก็ได้ Claude Code เก็บเซิร์ฟเวอร์ใน <code>~/.claude.json</code>",
         "claudeDesktop": "ใส่สิ่งนี้ใน <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (บน Windows ให้ใช้ <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) แล้วรีสตาร์ทแอป มันเรียกใช้ CLI ดังนั้น <code>routerly</code> จะต้องอยู่บน PATH ของคุณ",
         "codex": "ใส่สิ่งนี้ใน <code>~/.codex/config.toml</code> Codex อ่านโทเค็นจากสิ่งแวดล้อม ดังนั้นให้ส่งออกไปในเชลล์ที่คุณเริ่มต้น Codex",
-        "chatgptDesktop": "เปิด <code>~/.codex/config.toml</code> (หรือ <code>$CODEX_HOME/config.toml</code> หากตั้งตัวแปรนี้ไว้) วางบล็อกนี้ที่ท้ายไฟล์ แล้วเริ่ม ChatGPT Desktop ใหม่ แอปอ่านไฟล์นี้ในโหมด Codex โหมดแชทไม่ได้ครอบคลุมด้วย",
         "opencode": "ใส่สิ่งนี้ใน <code>~/.config/opencode/opencode.json</code>",
         "openclaw": "เรียกใช้สิ่งนี้ครั้งเดียว OpenClaw มาตรฐานเป็นการขนส่ง sse ซึ่ง Routerly ไม่เสิร์ฟ ดังนั้นการขนส่งจะถูกตั้งค่าอย่างชัดเจน",
         "cursor": "ใส่สิ่งนี้ใน <code>~/.cursor/mcp.json</code> หรือใน <code>.cursor/mcp.json</code> เพื่อ scoping ให้กับโครงการเดียว",
         "cline": "ใส่สิ่งนี้ใน <code>~/.cline/mcp.json</code> หรือวางลงใน Configure MCP Servers ในแผงคลีนจนกว่า",
-        "zed": "ใส่สิ่งนี้ใน Zed <code>settings.json</code> ของคุณ พร้อมกับเซิร์ฟเวอร์บริบทอื่น ๆ"
+        "zed": "ใส่สิ่งนี้ใน Zed <code>settings.json</code> ของคุณ พร้อมกับเซิร์ฟเวอร์บริบทอื่น ๆ",
+        "chatgptDesktop": "เปิด <code>~/.codex/config.toml</code> (หรือ <code>$CODEX_HOME/config.toml</code> หากตั้งตัวแปรนี้ไว้) วางบล็อกนี้ที่ท้ายไฟล์ แล้วเริ่ม ChatGPT Desktop ใหม่ แอปอ่านไฟล์นี้ในโหมด Codex โหมดแชทไม่ได้ครอบคลุมด้วย"
       }
     },
     "unsavedChanges": {
@@ -543,7 +562,7 @@
       "weight": "น้ำหนัก {{value}}",
       "allScores": "คะแนนทั้งหมด",
       "noPolicyData": "ไม่มีข้อมูลนโยบาย (เรกคอร์ดอาจเสียหายหรือมาจากเวอร์ชันเก่า)",
-      "noPolicyScores": "No policy produced scores",
+      "noPolicyScores": "ไม่มีนโยบายใดให้คะแนน",
       "requestGuardrailBlocked": "การป้องกันคำขอถูกบล็อก",
       "requestGuardrailTriggered": "เรียกใช้การป้องกันคำขอ",
       "responseGuardrailBlocked": "การป้องกันการตอบกลับถูกบล็อก",
@@ -598,14 +617,14 @@
         "summaryCost": "สรุประยะเวลา",
         "cached": "cached"
       },
-      "piiMasked": "PII MASKED (reversible)",
+      "piiMasked": "PII ถูกปิดบัง (ย้อนกลับได้)",
       "rewrite": {
         "title": "Rewrite",
-        "model": "Rewrite model",
-        "version": "Transformation version",
-        "cost": "Extra cost",
-        "verification": "Watermark verification",
-        "unavailable": "unavailable (no official detector)"
+        "model": "โมเดลเขียนใหม่",
+        "version": "เวอร์ชันการแปลง",
+        "cost": "ค่าใช้จ่ายเพิ่มเติม",
+        "verification": "การตรวจสอบลายน้ำ",
+        "unavailable": "ไม่พร้อมใช้งาน (ไม่มีตัวตรวจจับอย่างเป็นทางการ)"
       },
       "fact": {
         "stream": "สตรีมมิง",
@@ -640,7 +659,9 @@
           "no_data": "ไม่มีข้อมูลโควต้า",
           "read_error": "ไม่สามารถอ่านโควต้าได้",
           "no_usable_window": "ไม่มีหน้าต่างสำหรับเปรียบเทียบ"
-        }
+        },
+        "score": "คะแนน",
+        "confidence": "ความมั่นใจ"
       },
       "decisionCode": {
         "no_model": "ไม่ได้กำหนดค่าโมเดลการตัดสินใจ",
@@ -673,6 +694,19 @@
         "demoted": "ถูกย้ายไปอยู่ท้ายสุด",
         "priority": "เราเตอร์ลำดับความสำคัญ",
         "sourceHeader": "ส่วนหัวของผู้ให้บริการ"
+      },
+      "decisionPolicy": {
+        "abstained": "ไม่ดำเนินการ",
+        "confidence": "ความเชื่อมั่น / เกณฑ์ขั้นต่ำ",
+        "intent": "intent ที่ระบุได้",
+        "kept": "โมเดลที่เหลือ",
+        "reason": {
+          "uncertain": "ไม่แน่ใจมากเกินไป: นโยบายไม่ดำเนินการ",
+          "unavailable": "ไม่สามารถเข้าถึงโมเดลตัดสินใจได้ หรือไม่ตอบสนองภายในเวลา",
+          "skipped": "นโยบายนี้ไม่ใช้กับคำขอนี้",
+          "no_intent": "คำขอไม่ตรงกับ intent ใด",
+          "no_candidate": "ไม่มีโมเดลของ intent ที่ระบุได้ทำงานอยู่บน router นี้"
+        }
       },
       "panel": {
         "routerRequest": "คำขอไปยังราวเตอร์",
@@ -1700,7 +1734,7 @@
       "tokenCount": "1 โทเค็น",
       "tokenCount_other": "{{count}} โทเค็น",
       "editRouter": "แก้ไขเราเตอร์",
-      "connectRouter": "How to connect",
+      "connectRouter": "วิธีเชื่อมต่อ",
       "deleteRouter": "ลบเราเตอร์",
       "deleteConfirm": "ลบเราเตอร์นี้?",
       "errors": {
@@ -1967,12 +2001,12 @@
         "readOnly": "คุณสามารถดูข้อกฎเหล่านี้ได้แต่ไม่สามารถเปลี่ยนแปลงได้: ต้องมีสิทธิ์ router:write"
       },
       "embeddingModels": {
-        "heading": "Embedding models for clients",
-        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "heading": "โมเดล embedding สำหรับไคลเอนต์",
+        "hint": "โมเดล embedding ที่ไคลเอนต์ของคุณเรียกผ่าน router นี้ที่ /v1/embeddings (เช่น เพื่อสร้างฐานข้อมูลเวกเตอร์) โมเดลเหล่านี้จะไม่ถูกใช้ตอบคำขอแชทเลย นโยบายภายในเลือกโมเดล embedding ของตนเองในการตั้งค่านโยบาย",
         "badge": "Embedding",
-        "empty": "No embedding models for clients.",
-        "add": "Add embedding model",
-        "remove": "Remove embedding model"
+        "empty": "ไม่มีโมเดล embedding สำหรับไคลเอนต์",
+        "add": "เพิ่มโมเดล embedding",
+        "remove": "ลบโมเดล embedding"
       }
     },
     "optimizer": {
@@ -2178,8 +2212,8 @@
         "removeFailed": "ข้อผิดพลาดในการลบสมาชิก"
       },
       "access": {
-        "creator": "Creator (does not restrict)",
-        "assigned": "Assigned (limits to its routers)"
+        "creator": "ผู้สร้าง (ไม่จำกัด)",
+        "assigned": "ที่กำหนดไว้ (จำกัดเฉพาะ router ของตน)"
       }
     },
     "security": {
@@ -2200,10 +2234,10 @@
         "noneHint": "ไม่มี guardrail หรือ นโยบาย PII ที่ใช้กับ router นี้ กฎที่บันทึกไว้ใน custom จะยังคงอยู่แต่ไม่ได้ใช้งาน"
       },
       "effective": {
-        "title": "Applies on this router",
-        "empty": "Nothing: no guardrail and no PII redaction.",
-        "loading": "Loading what applies",
-        "failed": "Could not load what applies on this router"
+        "title": "มีผลกับ router นี้",
+        "empty": "ไม่มีอะไร: ไม่มี guardrail และไม่มีการปิดบังข้อมูลส่วนบุคคล (PII)",
+        "loading": "กำลังโหลดสิ่งที่มีผล",
+        "failed": "ไม่สามารถโหลดสิ่งที่มีผลกับ router นี้ได้"
       },
       "saveButton": "บันทึกการตั้งค่าความปลอดภัย",
       "saved": "บันทึกแล้ว!",
@@ -2311,48 +2345,48 @@
       "noPolicies": "ไม่มีนโยบาย"
     },
     "rewrite": {
-      "title": "Response rewrite",
+      "title": "การเขียนคำตอบใหม่",
       "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
-      "noPermission": "You don't have permission to view the response rewrite.",
-      "model": "Rewrite model",
-      "noModel": "Choose a model",
+      "noPermission": "คุณไม่มีสิทธิ์ดูการเขียนคำตอบใหม่",
+      "model": "โมเดลที่ใช้เขียนใหม่",
+      "noModel": "เลือกโมเดล",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
+      "privacy": "ความเป็นส่วนตัว: ข้อความคำตอบ (ที่ผ่านการทำความสะอาดตามกฎ PII แล้ว) จะถูกส่งไปยังโมเดลที่ใช้เขียนใหม่ หากใช้โมเดลระยะไกล ข้อมูลจะออกจากโครงสร้างพื้นฐานของคุณ ตรวจสอบข้อกำหนดการใช้งานของผู้ให้บริการและหน้าที่ด้านความโปร่งใสของคุณ (EU AI Act) ก่อนเผยแพร่ข้อความที่เขียนใหม่",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",
         "medium": "Medium",
         "strong": "Strong"
       },
-      "timeout": "Timeout (ms)",
-      "maxInput": "Longest answer to rewrite (characters)",
-      "maxOutput": "Longest rewrite accepted (characters)",
-      "maxCost": "Extra cost cap per rewrite (USD)",
-      "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
-      "streamMaxChars": "Streaming: characters held before the rewrite",
-      "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
+      "timeout": "หมดเวลา (มิลลิวินาที)",
+      "maxInput": "ความยาวคำตอบสูงสุดที่จะเขียนใหม่ (ตัวอักษร)",
+      "maxOutput": "ความยาวข้อความที่เขียนใหม่สูงสุดที่ยอมรับ (ตัวอักษร)",
+      "maxCost": "เพดานค่าใช้จ่ายเพิ่มเติมต่อการเขียนใหม่ (USD)",
+      "maxCostHint": "ว่าง: ไม่มีเพดาน การเขียนใหม่ที่อาจมีค่าใช้จ่ายสูงกว่าจะถูกข้าม",
+      "streamMaxChars": "สตรีมมิ่ง: จำนวนตัวอักษรที่เก็บไว้ก่อนเขียนใหม่",
+      "streamTimeout": "การสตรีม: เวลาที่อนุญาตให้รวบรวมคำตอบ (ms)",
       "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
       "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
       "errors": {
-        "loadFailed": "Failed to load models",
-        "saveFailed": "Error saving rewrite",
-        "modelRequired": "Pick a rewrite model.",
-        "invalidNumber": "Enter a positive number."
+        "loadFailed": "โหลดโมเดลไม่สำเร็จ",
+        "saveFailed": "เกิดข้อผิดพลาดในการบันทึกการเขียนใหม่",
+        "modelRequired": "เลือกโมเดลสำหรับเขียนใหม่",
+        "invalidNumber": "ป้อนจำนวนบวก"
       },
-      "defaultValue": "Default: {{value}}.",
-      "intensityHint": "How much the wording changes.",
-      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
-      "maxInputHint": "Longer answers are delivered as they are.",
-      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
-      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
-      "streamTimeoutHint": "Over it, the original is delivered.",
+      "defaultValue": "ค่าเริ่มต้น: {{value}}",
+      "intensityHint": "ระดับการเปลี่ยนแปลงถ้อยคำ",
+      "timeoutHint": "เวลาที่อนุญาตสำหรับการเขียนใหม่หนึ่งครั้ง หากเกินจะส่งต้นฉบับ",
+      "maxInputHint": "คำตอบที่ยาวกว่านี้จะถูกส่งตามเดิม",
+      "maxOutputHint": "การเขียนใหม่ที่ยาวกว่านี้จะถูกยกเลิกและส่งต้นฉบับ",
+      "streamMaxCharsHint": "ข้อความคำตอบที่เก็บไว้ก่อนเริ่มเขียนใหม่",
+      "streamTimeoutHint": "หากเกินจะส่งต้นฉบับ",
       "policies": {
         "answer": {
-          "title": "Rewrite the answer",
-          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+          "title": "เขียนคำตอบใหม่",
+          "description": "เขียนคำตอบข้อความสุดท้ายใหม่ด้วยโมเดลด้านล่าง ปิด: คำตอบจะถูกส่งตามเดิม โดยไม่มีการเรียกเพิ่มและไม่มีค่าใช้จ่ายเพิ่ม"
         }
       },
       "groups": {
@@ -2539,14 +2573,14 @@
       "addModel": "เพิ่มโมเดล",
       "discover": "ค้นหาโมเดล",
       "orphans": "โมเดลที่ไม่มีการเชื่อมต่อ ({{count}})",
-      "search": "Filter connections and models…",
-      "searchClear": "Clear filter",
-      "noMatch": "No connection or model matches the filter.",
-      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog"
+      "search": "กรองการเชื่อมต่อและโมเดล…",
+      "searchClear": "ล้างตัวกรอง",
+      "noMatch": "ไม่มีการเชื่อมต่อหรือโมเดลที่ตรงกับตัวกรอง",
+      "loadFailed": "ไม่สามารถโหลดโมเดลหรือสถานะสุขภาพได้ แผนผังอาจไม่สมบูรณ์",
+      "importFromCatalog": "นำเข้าจากแคตตาล็อก"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "ไม่พบการเชื่อมต่อ"
     }
   },
   "models": {
@@ -2611,29 +2645,29 @@
         "range": "{{start}}–{{end}} ของ {{count}}"
       },
       "import": {
-        "importTitle": "Import into {{label}}",
-        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to Connections",
+        "importTitle": "นำเข้าไปยัง {{label}}",
+        "importSubtitle": "เลือกโมเดล {{provider}} เพื่อเพิ่มในการเชื่อมต่อนี้ คุณจะยังอยู่ที่นี่หลังการนำเข้า",
+        "backToConnections": "กลับไปที่การเชื่อมต่อ",
         "selected": "{{count}} selected",
-        "importSelected": "Import selected",
+        "importSelected": "นำเข้าที่เลือก",
         "clearSelection": "Clear",
-        "selectPage": "Select the models of this page",
+        "selectPage": "เลือกโมเดลในหน้านี้",
         "selectRow": "Select {{id}}",
         "importing": "Importing…",
-        "imported": "{{count}} models imported into {{label}}.",
-        "importedNone": "No model imported.",
+        "imported": "นำเข้า {{count}} โมเดลไปยัง {{label}} แล้ว",
+        "importedNone": "ไม่มีโมเดลที่นำเข้า",
         "skipped": "Skipped: {{list}}",
-        "importFailed": "Import failed: {{error}}",
+        "importFailed": "การนำเข้าล้มเหลว: {{error}}",
         "skipReason": {
-          "not_in_catalog": "not in the catalog",
-          "id_taken": "id already used",
-          "already_present": "already on this connection"
+          "not_in_catalog": "ไม่อยู่ในแคตตาล็อก",
+          "id_taken": "id ถูกใช้แล้ว",
+          "already_present": "อยู่ในการเชื่อมต่อนี้แล้ว"
         },
-        "connectionNotFound": "Connection not found.",
-        "present": "Already imported",
-        "enableNow": "Enable right away",
-        "goToModels": "Go to the models of this connection",
-        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
+        "connectionNotFound": "ไม่พบการเชื่อมต่อ",
+        "present": "นำเข้าแล้ว",
+        "enableNow": "เปิดใช้งานทันที",
+        "goToModels": "ไปที่โมเดลของการเชื่อมต่อนี้",
+        "readOnly": "อ่านอย่างเดียว: การนำเข้าต้องมีสิทธิ์จัดการการเชื่อมต่อและเขียนโมเดล"
       }
     },
     "form": {
@@ -2709,7 +2743,7 @@
         "decisionModelHint": "โมเดลนี้ตอบคำถามด้วยตัวเลือกที่กำหนดล่วงหน้า (ไม่สร้างข้อความ) ไม่รองรับคำขอแชทและจะถูกยกเว้นจากรายการโมเดลแชท",
         "notDeclared": "ไม่ได้ประกาศ",
         "source": "Source",
-        "sourceUndeclared": "Source not declared",
+        "sourceUndeclared": "ไม่ได้ระบุแหล่งที่มา",
         "yes": "ใช่",
         "no": "ไม่",
         "catalog": "แคตตาล็อก",
@@ -2789,25 +2823,25 @@
         "metric": "เมตริก",
         "type": "ประเภท",
         "addLimit": "เพิ่มขีดจำกัด",
-        "windowSession": "Session (hours from first use)",
+        "windowSession": "เซสชัน (ชั่วโมงนับจากใช้งานครั้งแรก)",
         "windowDays": "N days from a start date",
-        "sessionHours": "Session length (hours)",
-        "periodDays": "Days / start date",
-        "anchorDate": "First period starts",
+        "sessionHours": "ความยาวเซสชัน (ชั่วโมง)",
+        "periodDays": "จำนวนวัน / วันเริ่มต้น",
+        "anchorDate": "รอบแรกเริ่มต้น",
         "status": {
           "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
-          "resetsAt": "Resets at",
+          "resetsAt": "รีเซ็ตเมื่อ",
           "source": "Source",
-          "source_estimated": "Estimated by Routerly",
-          "source_provider": "Read from provider"
+          "source_estimated": "ประมาณการโดย Routerly",
+          "source_provider": "อ่านจากผู้ให้บริการ"
         },
-        "providerUnits": "Provider units",
-        "unitsPerCall": "Units per call",
-        "globalScope": "Shared by all routers (provider quota)",
-        "global": "all routers",
-        "providerWindow": "Provider window (real data)",
+        "providerUnits": "หน่วยของผู้ให้บริการ",
+        "unitsPerCall": "หน่วยต่อการเรียก",
+        "globalScope": "ใช้ร่วมกันโดยทุก router (โควตาผู้ให้บริการ)",
+        "global": "ทุก router",
+        "providerWindow": "หน้าต่างผู้ให้บริการ (ข้อมูลจริง)",
         "reference": "Source"
       },
       "providerLabels": {
@@ -2821,7 +2855,7 @@
     },
     "page": {
       "title": "รุ่น",
-      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
+      "subtitle": "เลือกโมเดลจากผู้ให้บริการใดก็ได้และแก้ไขพร้อมกัน เพิ่ม แก้ไข โคลน และลบโมเดลทีละรายการได้จากหน้าผู้ให้บริการ",
       "noPermission": "คุณไม่มีสิทธิ์ดูโมเดล",
       "tabs": {
         "models": "รุ่น",
@@ -2991,7 +3025,6 @@
       },
       "test": {
         "ok": "ใช้งานได้ ({{ms}} มิลลิวินาที)",
-        "oauthRejected": "โทเค็น OAuth ของการเชื่อมต่อ {{connection}} ไม่ถูกต้องหรือหมดอายุแล้ว",
         "code": {
           "model_not_offered": "ผู้ให้บริการไม่เสนอโมเดลนี้",
           "not_chat_model": "ไม่ใช่โมเดล chat: ใช้งานได้ผ่าน API อื่นเท่านั้น",
@@ -3002,7 +3035,8 @@
           "unreachable": "ไม่สามารถติดต่อผู้ให้บริการได้",
           "not_testable": "ไม่สามารถทดสอบได้ ({{kind}})",
           "upstream_error": "ผู้ให้บริการตอบกลับด้วยข้อผิดพลาด"
-        }
+        },
+        "oauthRejected": "โทเค็น OAuth ของการเชื่อมต่อ {{connection}} ไม่ถูกต้องหรือหมดอายุแล้ว"
       },
       "bulk": {
         "test": "ทดสอบ",
@@ -3437,8 +3471,8 @@
       "recentCalls": {
         "title": "การโทรล่าสุด",
         "pendingFallbacks": "Then: {{models}}",
-        "pendingSummaryCached": "Compactor summary from cache",
-        "pendingSummaryComputed": "Compactor summary computed"
+        "pendingSummaryCached": "สรุปจาก compactor (แคช)",
+        "pendingSummaryComputed": "สรุปจาก compactor (คำนวณแล้ว)"
       },
       "pagination": {
         "previous": "ก่อนหน้า",
@@ -3538,8 +3572,8 @@
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "clientAborted": "Client disconnected",
-      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
+      "clientAborted": "ไคลเอนต์ตัดการเชื่อมต่อ",
+      "clientAbortedHint": "ไคลเอนต์ตัดการเชื่อมต่อก่อนสตรีมจะสิ้นสุด การเรียกผู้ให้บริการเสร็จสมบูรณ์และถูกเรียกเก็บเงินแล้ว",
       "uncorrelated": "ไม่มีการสัมพันธ์กัน",
       "uncorrelatedHint": "เหตุการณ์นี้ไม่มี trace id ดังนั้นจะแสดงแยกเดี่ยวและจะไม่ถูกรวมกับคำขออื่น",
       "unknownCost": "ค่าใช้จ่ายไม่ทราบ",
@@ -3562,17 +3596,17 @@
     "live": {
       "live": "Live",
       "paused": "Paused",
-      "hint": "Requests still being served appear first and update as each step happens.",
-      "inProgress": "In progress",
+      "hint": "คำขอที่ยังให้บริการอยู่จะแสดงก่อนและอัปเดตเมื่อแต่ละขั้นตอนเกิดขึ้น",
+      "inProgress": "กำลังดำเนินการ",
       "detail": "Details",
-      "noSteps": "No steps recorded yet.",
+      "noSteps": "ยังไม่มีขั้นตอนที่บันทึกไว้",
       "stage": {
         "routing": "Routing",
-        "attempt": "Attempt {{n}} sent",
-        "streaming": "Attempt {{n}} answering",
-        "retrying": "Trying the next model",
+        "attempt": "ส่งความพยายามครั้งที่ {{n}}",
+        "streaming": "ความพยายามครั้งที่ {{n}} กำลังตอบ",
+        "retrying": "กำลังลองโมเดลถัดไป",
         "completing": "Completing",
-        "guardrail": "Checking guardrails",
+        "guardrail": "กำลังตรวจสอบ guardrails",
         "working": "Working"
       }
     }
@@ -3759,13 +3793,13 @@
     "ssoBadgeHint": "สร้างโดยการลงชื่อเข้าใช้ครั้งเดียว: ไม่สามารถลงชื่อเข้าใช้ด้วยรหัสผ่านได้",
     "suspendedBadge": "ถูกระงับ",
     "suspendedHint": "กลุ่มของผู้ให้บริการระบุตัวตนไม่ตรงกับบทบาทใดอีกต่อไป จะใช้ Routerly ไม่ได้จนกว่าจะลงชื่อเข้าใช้อีกครั้งด้วยกลุ่มที่แมปไว้",
-    "ssoProviderDeleted": "ระบบลงชื่อเข้าใช้ถูกลบ",
-    "ssoProviderOff": "(ปิด)",
-    "noEmail": "ไม่มีอีเมลจากระบบลงชื่อเข้าใช้",
     "actions": {
       "edit": "แก้ไข",
       "delete": "ลบ"
-    }
+    },
+    "ssoProviderDeleted": "ระบบลงชื่อเข้าใช้ถูกลบ",
+    "ssoProviderOff": "(ปิด)",
+    "noEmail": "ไม่มีอีเมลจากระบบลงชื่อเข้าใช้"
   },
   "userEdit": {
     "title": "แก้ไขผู้ใช้",
@@ -4005,9 +4039,9 @@
     "checkItWorked": {
       "title": "ตรวจสอบมันใช้งานได้",
       "restart": "รีสตาร์ท {{client}} ส่งข้อความ จากนั้นมองหาการโทรใน",
-      "restartAgent": "รีสตาร์ทเอเจนต์ ส่งข้อความถึงเอเจนต์จาก Microsoft 365 Copilot จากนั้นค้นหาการเรียกใน",
       "usageLink": "การใช้",
-      "cliReports": "จากเครื่องเดียวกัน CLI รายงานสิ่งที่มันค้นพบ:"
+      "cliReports": "จากเครื่องเดียวกัน CLI รายงานสิ่งที่มันค้นพบ:",
+      "restartAgent": "รีสตาร์ทเอเจนต์ ส่งข้อความถึงเอเจนต์จาก Microsoft 365 Copilot จากนั้นค้นหาการเรียกใน"
     },
     "chatgptDesktop": {
       "scope": "มีเพียงโหมด Codex ของแอปที่ส่งผ่าน Routerly แชทปกติไม่ครอบคลุม พรอมต์ในแชทจะไม่ถึง Routerly",
@@ -4254,19 +4288,19 @@
       "regionPlaceholder": "เช่น eu, us, eu-west-1",
       "referencePlaceholder": "URL หรือบันทึก (ไม่ใช่ความลับ)",
       "expiresPlaceholder": "ค่าเริ่มต้น: 365 วันหลังตรวจสอบ",
-      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
-      "verifiedAtHint": "The day you checked this claim.",
-      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
-      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
-      "expiresDefault": "Default: 365 days after verification."
+      "sourceHint": "ยืนยันแล้ว: คุณตรวจสอบกับข้อกำหนดของผู้ให้บริการหรือสัญญาของคุณแล้ว operator: การตั้งค่าหรือการยืนยันของคุณเอง",
+      "verifiedAtHint": "วันที่คุณตรวจสอบคำกล่าวอ้างนี้",
+      "expiresHint": "เว้นว่างเพื่อใช้ค่าเริ่มต้น: ใช้ได้ 365 วันหลังวันที่ตรวจสอบ หลังจากนั้นคำกล่าวอ้างจะถือว่าไม่ทราบ",
+      "referenceHint": "ที่มาของคำกล่าวอ้าง: URL หรือบันทึกสั้น ๆ ห้ามเป็นข้อมูลลับ",
+      "expiresDefault": "ค่าเริ่มต้น: 365 วันหลังการตรวจสอบ"
     },
     "metadata": {
       "hint": "สิ่งที่ผู้ให้บริการรับรองสำหรับการเชื่อมต่อนี้ คุณสมบัติที่ไม่ได้ตั้งค่าถือว่าไม่ทราบและไม่เคยเป็นไปตามข้อกำหนด",
       "inherited": "สืบทอดมาจากการเชื่อมต่อ: {{value}}",
       "inheritedNone": "ไม่ได้ประกาศบนการเชื่อมต่อ (ไม่ทราบ)",
       "ownHint": "การประกาศค่าที่นี่จะเขียนทับการเชื่อมต่อสำหรับโมเดลนี้",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
-      "inheritedOverride": "Overrides the connection ({{value}})"
+      "usedBy": "คำกล่าวอ้างเหล่านี้จะถูกตรวจสอบกับข้อกำหนดด้านความเป็นส่วนตัวของแต่ละ router ที่ใช้โมเดลนี้ (router แท็บ routing) หากไม่มีคำกล่าวอ้างที่ประกาศไว้ โมเดลจะถูกตัดออกทุกครั้งที่ router กำหนดให้ต้องมี",
+      "inheritedOverride": "แทนที่การเชื่อมต่อ ({{value}})"
     },
     "errors": {
       "invalid": "แก้ไขข้อผิดพลาดเมตาดาต้าความเป็นส่วนตัวก่อนบันทึก",
@@ -4316,7 +4350,7 @@
       "loading": "กำลังโหลดความเหมาะสม...",
       "role": {
         "candidate": "ผู้สมัคร",
-        "routing-llm": "Routing LLM",
+        "routing-llm": "LLM สำหรับกำหนดเส้นทาง",
         "guardrail": "ระบบป้องกัน",
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "การตั้งค่าการเรียก",
@@ -4358,14 +4392,14 @@
       "call": "เรียก"
     },
     "effects": {
-      "title": "Effect on routers",
-      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
-      "notUsed": "Not used by any router with requirements.",
-      "eligible": "satisfies the requirements",
-      "excluded": "is excluded",
+      "title": "ผลต่อ router",
+      "hint": "router ที่มีข้อกำหนดด้านความเป็นส่วนตัวและวิธีที่ router เหล่านั้นประเมินคำประกาศนี้ (เวอร์ชันที่บันทึกไว้)",
+      "none": "ยังไม่มี router ที่มีข้อกำหนดด้านความเป็นส่วนตัว ตั้งค่าได้ในแท็บ routing ของ router",
+      "notUsed": "ไม่ได้ถูกใช้โดย router ที่มีข้อกำหนดใด ๆ",
+      "eligible": "เป็นไปตามข้อกำหนด",
+      "excluded": "ถูกตัดออก",
       "open": "Open routing tab",
-      "loadFailed": "Could not load the effect on routers."
+      "loadFailed": "ไม่สามารถโหลดผลกระทบต่อ router ได้"
     }
   },
   "permissionPicker": {
@@ -4693,6 +4727,12 @@
       "deleteFailed": "ลบกลุ่มการใช้จ่ายไม่สำเร็จ"
     }
   },
+  "apiErrors": {
+    "model_not_selectable": "โมเดลเหล่านี้รับทราฟฟิกไม่ได้: {{models}} โปรดเปิดใช้ในหน้าโมเดลหรือเลือกโมเดลอื่น",
+    "api_key_required": "Ollama Cloud ต้องใช้คีย์ API สร้างคีย์ที่ ollama.com/settings/keys",
+    "authorization_expired": "การอนุญาต GitHub หมดอายุหรือถูกเพิกถอน โปรดอนุญาตอีกครั้ง",
+    "github_unreachable": "ไม่สามารถติดต่อ GitHub ได้ โปรดลองอีกครั้ง"
+  },
   "access": {
     "title": "การเข้าถึง",
     "intro": "ระบบลงชื่อเข้าใช้ (SSO) ให้ผู้ใช้ล็อกอินด้วยผู้ให้บริการยืนยันตัวตนของคุณ บัญชีจะถูกสร้างเมื่อเข้าสู่ระบบครั้งแรก; บทบาทและ routers มาจากกลุ่มที่ผู้ให้บริการส่งมา คุณสามารถเปิดใช้งานหลายระบบพร้อมกันได้.",
@@ -4906,11 +4946,5 @@
       "groupsAttribute": "แอตทริบิวต์กลุ่ม",
       "groupsAttributeHint": "แอตทริบิวต์ของผู้ใช้ที่แสดงรายการกลุ่ม เว้นว่างเพื่อใช้ memberOf จะถูกละเว้นเมื่อกำหนด DN ฐานของกลุ่มไว้"
     }
-  },
-  "apiErrors": {
-    "model_not_selectable": "โมเดลเหล่านี้รับทราฟฟิกไม่ได้: {{models}} โปรดเปิดใช้ในหน้าโมเดลหรือเลือกโมเดลอื่น",
-    "api_key_required": "Ollama Cloud ต้องใช้คีย์ API สร้างคีย์ที่ ollama.com/settings/keys",
-    "authorization_expired": "การอนุญาต GitHub หมดอายุหรือถูกเพิกถอน โปรดอนุญาตอีกครั้ง",
-    "github_unreachable": "ไม่สามารถติดต่อ GitHub ได้ โปรดลองอีกครั้ง"
   }
 }

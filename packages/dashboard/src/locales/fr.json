@@ -164,11 +164,11 @@
       "routed": "Routé : {{value}}",
       "saved": "Économisé : {{value}}",
       "usdThisPeriod": "USD cette période",
-      "unpriced_one": "{{count}} call without a price not included",
-      "unpriced_other": "{{count}} calls without a price not included",
+      "unpriced_one": "{{count}} appel sans prix non inclus",
+      "unpriced_other": "{{count}} appels sans prix non inclus",
       "tokensUnknown_one": "{{count}} appel sans nombre de tokens exclu",
       "tokensUnknown_other": "{{count}} appels sans nombre de tokens exclus",
-      "unknownCost": "No price known for these calls",
+      "unknownCost": "Aucun prix connu pour ces appels",
       "savedVsAlways": "{{value}} économisé ({{percent}}%) vs toujours {{model}}",
       "tokens": "Jetons",
       "in": "Entrée : {{value}}",
@@ -238,7 +238,7 @@
         "cheapest": "Politique du moins cher",
         "model-preference": "Politique de préférence de modèle",
         "quota-first": "Politique quota-first",
-        "decision": "Politique de décision",
+        "decision": "Modèle de décision",
         "quota-reserve": "Politique de réserve de quota"
       },
       "descriptions": {
@@ -255,7 +255,7 @@
         "semantic-intent": "Classifie la requête par intention sémantique utilisant les incorporations, puis restreint le pool de candidats aux modèles mappés à cette intention. Les correspondances confiantes filtrent dur le pool ; les correspondances ambiguës fusionnent les 2 meilleurs pools ; les requêtes inconnues passent tous les candidats.",
         "model-preference": "Quand le client demande un modèle spécifique (pas routerly/ada), attribue un score bonus configurable à ce modèle. Quand aucune préférence n'est exprimée, la politique s'abstient. La position dans la liste contrôle le poids de la préférence contre d'autres politiques.",
         "quota-first": "Privilégie les modèles dont la connexion a encore du quota gratuit. Une fois épuisé, le modèle reçoit le score de base ou n'est essayé qu'en dernier recours.",
-        "decision": "Un modèle de décision note chaque candidat pour la requête. S’il n’est pas sûr ou ne répond pas, la politique n’intervient pas.",
+        "decision": "Un modèle de décision évalue la requête. En mode $t(common.routingPolicies.settings.modeModels), il note chaque candidat ; en mode $t(common.routingPolicies.settings.modeIntents), il reconnaît la catégorie et exclut les candidats hors de celle-ci. S'il est incertain ou ne répond pas, la politique n'agit pas.",
         "quota-reserve": "Réserve la dernière partie du quota du fournisseur aux routeurs prioritaires. Sous la réserve, les autres routeurs essaient d'abord les modèles pay-per-use et seulement ensuite le modèle à quota ; le modèle n'est jamais exclu et aucune requête n'est bloquée."
       },
       "selectModel": "Sélectionner un modèle",
@@ -347,7 +347,26 @@
       "noExamples": "Pas encore d’exemples. Ajoutez des phrases représentatives ci-dessous.",
       "noPolicies": "Aucune politique de routage configurée.",
       "nonePlaceholder": "aucune",
-      "thinkingHint": "Si activé et que le modèle de routage le supporte, une réflexion prolongée est utilisée pour des décisions de routage plus précises. Cela augmente significativement la latence."
+      "thinkingHint": "Si activé et que le modèle de routage le supporte, une réflexion prolongée est utilisée pour des décisions de routage plus précises. Cela augmente significativement la latence.",
+      "decision": {
+        "addModel": "Ajouter un modèle de décision",
+        "modePick": "Choisissez comment le modèle évalue la requête.",
+        "modelsHint": "Il note chaque candidat du routeur. Ses notes sont pondérées avec celles des autres politiques.",
+        "intentsModeHint": "Il reconnaît la catégorie de la requête et ne conserve que les candidats de cette catégorie.",
+        "intentsHint": "Chaque intention regroupe des exemples de phrases d'une catégorie. Définissez les modèles candidats de chaque intention dans l'onglet $t(routers.layout.tabs.routing) du routeur.",
+        "guidanceHint": "Les consignes par modèle ($t(routers.routing.targetModels.promptDefinition)) sous les modèles cibles de l'onglet $t(routers.layout.tabs.routing) du routeur s'appliquent aussi à cette politique.",
+        "minConfidenceHint": "En dessous de ce seuil de confiance, la politique n'agit pas.",
+        "intentsProfileHint": "Chaque intention regroupe des exemples de phrases d'une même catégorie. Choisissez les modèles candidats de chaque intention dans sa carte.",
+        "intentModels": "Modèles candidats",
+        "errors": {
+          "mode": "$t(common.routingPolicies.labels.decision) : choisissez le mode de jugement ($t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents)).",
+          "model": "$t(common.routingPolicies.labels.decision) : choisissez un modèle de décision.",
+          "intents": "$t(common.routingPolicies.labels.decision) : ajoutez au moins une intention.",
+          "examples": "Intention {{intent}} : ajoutez au moins un exemple.",
+          "models": "Intention {{intent}} : choisissez au moins un modèle candidat.",
+          "other": "$t(common.routingPolicies.labels.decision) : la valeur de {{field}} n'est pas valide."
+        }
+      }
     },
     "securityRules": {
       "applyTo": "Appliquer à",
@@ -461,7 +480,6 @@
       },
       "subscriptionProvider": {
         "oauthTokenLabel": "Jeton OAuth d'abonnement",
-        "tokenWhitespace": "Le jeton contient des espaces ou des sauts de ligne à l'intérieur. Collez de nouveau le jeton entier, sans eux.",
         "authFilePathLabel": "Chemin du fichier d'authentification",
         "oauthTokenPlaceholder": "sk-ant-oat01-...",
         "authFilePathPlaceholder": "~/.codex/auth.json (par défaut)",
@@ -473,7 +491,8 @@
         "openaiLoginStep": "Connectez-vous à l'app de bureau Codex avec votre compte ChatGPT Plus/Pro.",
         "openaiAutoRefreshStep": "Routerly lit votre jeton d'accès de <code>~/.codex/auth.json</code> et le rafraîchit automatiquement. Pas de copier-coller manuel nécessaire.",
         "openaiAuthFilePathStep": "Laissez le champ <em>chemin du fichier d'authentification</em> vide pour utiliser la valeur par défaut, ou entrez un chemin personnalisé si votre app Codex stocke l'authentification ailleurs.",
-        "openaiTermsNote": "L'utilisation d'un abonnement via une passerelle peut être contraire aux conditions de service du fournisseur."
+        "openaiTermsNote": "L'utilisation d'un abonnement via une passerelle peut être contraire aux conditions de service du fournisseur.",
+        "tokenWhitespace": "Le jeton contient des espaces ou des sauts de ligne à l'intérieur. Collez de nouveau le jeton entier, sans eux."
       },
       "copyCode": {
         "copiedTooltip": "Copié !",
@@ -498,12 +517,12 @@
         "claudeCode": "Exécutez cela une fois, n'importe où. Claude Code stocke le serveur dans <code>~/.claude.json</code>.",
         "claudeDesktop": "Mettez cela dans <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (sur Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), puis redémarrez l'app. Il lance l'interface CLI, donc <code>routerly</code> doit être sur votre PATH.",
         "codex": "Mettez cela dans <code>~/.codex/config.toml</code>. Codex lit le jeton de l'environnement, donc exportez-le dans le shell d'où vous lancez Codex.",
-        "chatgptDesktop": "Ouvrez <code>~/.codex/config.toml</code> (ou <code>$CODEX_HOME/config.toml</code> si cette variable est définie), collez ce bloc à la fin du fichier, puis redémarrez ChatGPT Desktop. L'application lit ce fichier en mode Codex ; le mode chat n'est pas couvert.",
         "opencode": "Mettez cela dans <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Exécutez cela une fois. OpenClaw utilise par défaut le transport sse, que Routerly ne sert pas, donc le transport est défini explicitement.",
         "cursor": "Mettez cela dans <code>~/.cursor/mcp.json</code>, ou dans <code>.cursor/mcp.json</code> pour le limiter à un projet.",
         "cline": "Mettez cela dans <code>~/.cline/mcp.json</code>, ou collez-le dans Configurer les serveurs MCP dans le panneau Cline.",
-        "zed": "Mettez cela dans votre <code>settings.json</code> Zed, aux côtés de tout autre serveur de contexte."
+        "zed": "Mettez cela dans votre <code>settings.json</code> Zed, aux côtés de tout autre serveur de contexte.",
+        "chatgptDesktop": "Ouvrez <code>~/.codex/config.toml</code> (ou <code>$CODEX_HOME/config.toml</code> si cette variable est définie), collez ce bloc à la fin du fichier, puis redémarrez ChatGPT Desktop. L'application lit ce fichier en mode Codex ; le mode chat n'est pas couvert."
       }
     },
     "unsavedChanges": {
@@ -543,7 +562,7 @@
       "weight": "poids {{value}}",
       "allScores": "tous les scores",
       "noPolicyData": "Aucune donnée de politique (l'enregistrement peut être corrompu ou provenir d'une version plus ancienne)",
-      "noPolicyScores": "No policy produced scores",
+      "noPolicyScores": "Aucune politique n'a produit de notes",
       "requestGuardrailBlocked": "GARDE-FOU DE REQUÊTE BLOQUÉ",
       "requestGuardrailTriggered": "GARDE-FOU DE REQUÊTE DÉCLENCHÉ",
       "responseGuardrailBlocked": "GARDE-FOU DE RÉPONSE BLOQUÉ",
@@ -598,14 +617,14 @@
         "summaryCost": "coût du résumé",
         "cached": "cached"
       },
-      "piiMasked": "PII MASKED (reversible)",
+      "piiMasked": "PII MASQUÉES (réversible)",
       "rewrite": {
         "title": "Rewrite",
-        "model": "Rewrite model",
-        "version": "Transformation version",
-        "cost": "Extra cost",
-        "verification": "Watermark verification",
-        "unavailable": "unavailable (no official detector)"
+        "model": "Modèle de réécriture",
+        "version": "Version de transformation",
+        "cost": "Coût supplémentaire",
+        "verification": "Vérification du filigrane",
+        "unavailable": "indisponible (aucun détecteur officiel)"
       },
       "fact": {
         "stream": "Streaming",
@@ -640,7 +659,9 @@
           "no_data": "pas de données de quota",
           "read_error": "le quota n'a pas pu être lu",
           "no_usable_window": "aucune fenêtre pour comparer"
-        }
+        },
+        "score": "Score",
+        "confidence": "Confiance"
       },
       "decisionCode": {
         "no_model": "aucun modèle de décision configuré",
@@ -673,6 +694,19 @@
         "demoted": "déplacé en dernier",
         "priority": "Routeur prioritaire",
         "sourceHeader": "En-tête du fournisseur"
+      },
+      "decisionPolicy": {
+        "abstained": "N'a pas agi",
+        "confidence": "Confiance / seuil",
+        "intent": "Intention reconnue",
+        "kept": "Modèles restants",
+        "reason": {
+          "uncertain": "Trop incertain : la politique n'a pas agi.",
+          "unavailable": "Le modèle de décision est injoignable ou n'a pas répondu à temps.",
+          "skipped": "La politique ne s'applique pas à cette requête.",
+          "no_intent": "La requête ne correspond à aucune intention.",
+          "no_candidate": "Aucun modèle de l'intention reconnue n'est actif sur ce routeur."
+        }
       },
       "panel": {
         "routerRequest": "Requête vers le routeur",
@@ -1967,12 +2001,12 @@
         "readOnly": "Vous pouvez voir ces règles mais pas les modifier : cela nécessite la permission router:write."
       },
       "embeddingModels": {
-        "heading": "Embedding models for clients",
-        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "heading": "Modèles d'embedding pour les clients",
+        "hint": "Modèles d'embedding que vos clients appellent via ce routeur sur /v1/embeddings (par exemple pour construire une base de données vectorielle). Ils ne servent jamais à répondre aux requêtes de chat. Les politiques internes choisissent leur propre modèle d'embedding dans les paramètres de la politique.",
         "badge": "Embedding",
-        "empty": "No embedding models for clients.",
-        "add": "Add embedding model",
-        "remove": "Remove embedding model"
+        "empty": "Aucun modèle d'embedding pour les clients.",
+        "add": "Ajouter un modèle d'embedding",
+        "remove": "Supprimer le modèle d'embedding"
       }
     },
     "optimizer": {
@@ -2178,8 +2212,8 @@
         "removeFailed": "Erreur lors de la suppression du membre"
       },
       "access": {
-        "creator": "Creator (does not restrict)",
-        "assigned": "Assigned (limits to its routers)"
+        "creator": "Créateur (ne restreint pas)",
+        "assigned": "Attribué (limité à ses routeurs)"
       }
     },
     "security": {
@@ -2200,10 +2234,10 @@
         "noneHint": "Aucune règle ni politique de données personnelles ne s'applique à ce router. Les règles enregistrées sous personnalisé sont conservées mais non utilisées."
       },
       "effective": {
-        "title": "Applies on this router",
-        "empty": "Nothing: no guardrail and no PII redaction.",
-        "loading": "Loading what applies",
-        "failed": "Could not load what applies on this router"
+        "title": "S'applique sur ce routeur",
+        "empty": "Rien : ni garde-fou ni anonymisation des données personnelles.",
+        "loading": "Chargement de ce qui s'applique",
+        "failed": "Impossible de charger ce qui s'applique sur ce routeur"
       },
       "saveButton": "Enregistrer les paramètres de sécurité",
       "saved": "Enregistré !",
@@ -2311,48 +2345,48 @@
       "noPolicies": "Aucune politique"
     },
     "rewrite": {
-      "title": "Response rewrite",
+      "title": "Réécriture de la réponse",
       "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
-      "noPermission": "You don't have permission to view the response rewrite.",
-      "model": "Rewrite model",
-      "noModel": "Choose a model",
+      "noPermission": "Vous n'avez pas l'autorisation de voir la réécriture de la réponse.",
+      "model": "Modèle de réécriture",
+      "noModel": "Choisir un modèle",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
+      "privacy": "Confidentialité : le texte de la réponse (déjà nettoyé par les règles de données personnelles) est envoyé au modèle de réécriture. Avec un modèle distant, il quitte votre infrastructure. Vérifiez les conditions d'utilisation du fournisseur et vos obligations de transparence (règlement IA de l'UE) avant de publier un texte réécrit.",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",
         "medium": "Medium",
         "strong": "Strong"
       },
-      "timeout": "Timeout (ms)",
-      "maxInput": "Longest answer to rewrite (characters)",
-      "maxOutput": "Longest rewrite accepted (characters)",
-      "maxCost": "Extra cost cap per rewrite (USD)",
-      "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
-      "streamMaxChars": "Streaming: characters held before the rewrite",
-      "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
+      "timeout": "Délai d'expiration (ms)",
+      "maxInput": "Réponse la plus longue à réécrire (caractères)",
+      "maxOutput": "Réécriture la plus longue acceptée (caractères)",
+      "maxCost": "Plafond de coût supplémentaire par réécriture (USD)",
+      "maxCostHint": "Vide : aucun plafond. Une réécriture dont le coût pourrait dépasser cette valeur est ignorée.",
+      "streamMaxChars": "Streaming : caractères retenus avant la réécriture",
+      "streamTimeout": "Streaming : temps accordé pour collecter la réponse (ms)",
       "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
       "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
       "errors": {
-        "loadFailed": "Failed to load models",
-        "saveFailed": "Error saving rewrite",
-        "modelRequired": "Pick a rewrite model.",
-        "invalidNumber": "Enter a positive number."
+        "loadFailed": "Échec du chargement des modèles",
+        "saveFailed": "Erreur lors de l'enregistrement de la réécriture",
+        "modelRequired": "Choisissez un modèle de réécriture.",
+        "invalidNumber": "Saisissez un nombre positif."
       },
-      "defaultValue": "Default: {{value}}.",
-      "intensityHint": "How much the wording changes.",
-      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
-      "maxInputHint": "Longer answers are delivered as they are.",
-      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
-      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
-      "streamTimeoutHint": "Over it, the original is delivered.",
+      "defaultValue": "Par défaut : {{value}}.",
+      "intensityHint": "Ampleur de la modification du libellé.",
+      "timeoutHint": "Temps accordé pour une réécriture ; au-delà, l'original est fourni.",
+      "maxInputHint": "Les réponses plus longues sont fournies telles quelles.",
+      "maxOutputHint": "Une réécriture plus longue est écartée et l'original est fourni.",
+      "streamMaxCharsHint": "Texte de la réponse retenu avant le début de la réécriture.",
+      "streamTimeoutHint": "Au-delà, l'original est fourni.",
       "policies": {
         "answer": {
-          "title": "Rewrite the answer",
-          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+          "title": "Réécrire la réponse",
+          "description": "Réécrit la réponse textuelle finale avec le modèle ci-dessous. Désactivé : les réponses sont livrées telles quelles, sans appel ni coût supplémentaires."
         }
       },
       "groups": {
@@ -2539,14 +2573,14 @@
       "addModel": "Ajouter un modèle",
       "discover": "Découvrir les modèles",
       "orphans": "Modèles sans connexion ({{count}})",
-      "search": "Filter connections and models…",
-      "searchClear": "Clear filter",
-      "noMatch": "No connection or model matches the filter.",
-      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog"
+      "search": "Filtrer les connexions et les modèles…",
+      "searchClear": "Effacer le filtre",
+      "noMatch": "Aucune connexion ni modèle ne correspond au filtre.",
+      "loadFailed": "Les modèles ou l'état de santé n'ont pas pu être chargés ; l'arborescence peut être incomplète.",
+      "importFromCatalog": "Importer depuis le catalogue"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connexion introuvable."
     }
   },
   "models": {
@@ -2611,29 +2645,29 @@
         "range": "{{start}}–{{end}} sur {{count}}"
       },
       "import": {
-        "importTitle": "Import into {{label}}",
-        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to Connections",
+        "importTitle": "Importer dans {{label}}",
+        "importSubtitle": "Choisissez les modèles {{provider}} à ajouter à cette connexion. Vous restez ici après l'importation.",
+        "backToConnections": "Retour aux connexions",
         "selected": "{{count}} selected",
-        "importSelected": "Import selected",
+        "importSelected": "Importer la sélection",
         "clearSelection": "Clear",
-        "selectPage": "Select the models of this page",
+        "selectPage": "Sélectionner les modèles de cette page",
         "selectRow": "Select {{id}}",
         "importing": "Importing…",
-        "imported": "{{count}} models imported into {{label}}.",
-        "importedNone": "No model imported.",
+        "imported": "{{count}} modèles importés dans {{label}}.",
+        "importedNone": "Aucun modèle importé.",
         "skipped": "Skipped: {{list}}",
-        "importFailed": "Import failed: {{error}}",
+        "importFailed": "Échec de l'importation : {{error}}",
         "skipReason": {
-          "not_in_catalog": "not in the catalog",
-          "id_taken": "id already used",
-          "already_present": "already on this connection"
+          "not_in_catalog": "absent du catalogue",
+          "id_taken": "id déjà utilisé",
+          "already_present": "déjà sur cette connexion"
         },
-        "connectionNotFound": "Connection not found.",
-        "present": "Already imported",
-        "enableNow": "Enable right away",
-        "goToModels": "Go to the models of this connection",
-        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
+        "connectionNotFound": "Connexion introuvable.",
+        "present": "Déjà importé",
+        "enableNow": "Activer immédiatement",
+        "goToModels": "Aller aux modèles de cette connexion",
+        "readOnly": "Lecture seule : l'importation nécessite la permission de gérer les connexions et d'écrire les modèles."
       }
     },
     "form": {
@@ -2709,7 +2743,7 @@
         "decisionModelHint": "Ce modèle répond à des questions avec des options prédéfinies (il ne génère pas de texte). Il ne peut pas servir pour les requêtes de chat et est exclu des listes de modèles de chat.",
         "notDeclared": "Non déclarée",
         "source": "Source",
-        "sourceUndeclared": "Source not declared",
+        "sourceUndeclared": "Source non déclarée",
         "yes": "Oui",
         "no": "Non",
         "catalog": "Catalogue",
@@ -2789,25 +2823,25 @@
         "metric": "Métrique",
         "type": "Type",
         "addLimit": "Ajouter une limite",
-        "windowSession": "Session (hours from first use)",
-        "windowDays": "N days from a start date",
-        "sessionHours": "Session length (hours)",
-        "periodDays": "Days / start date",
-        "anchorDate": "First period starts",
+        "windowSession": "Session (heures depuis la première utilisation)",
+        "windowDays": "N jours à partir d'une date de début",
+        "sessionHours": "Durée de la session (heures)",
+        "periodDays": "Jours / date de début",
+        "anchorDate": "Début de la première période",
         "status": {
           "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
-          "resetsAt": "Resets at",
+          "resetsAt": "Réinitialisation à",
           "source": "Source",
-          "source_estimated": "Estimated by Routerly",
-          "source_provider": "Read from provider"
+          "source_estimated": "Estimé par Routerly",
+          "source_provider": "Lu auprès du fournisseur"
         },
-        "providerUnits": "Provider units",
-        "unitsPerCall": "Units per call",
-        "globalScope": "Shared by all routers (provider quota)",
-        "global": "all routers",
-        "providerWindow": "Provider window (real data)",
+        "providerUnits": "Unités du fournisseur",
+        "unitsPerCall": "Unités par appel",
+        "globalScope": "Partagé par tous les routers (quota du fournisseur)",
+        "global": "tous les routers",
+        "providerWindow": "Fenêtre du fournisseur (données réelles)",
         "reference": "Source"
       },
       "providerLabels": {
@@ -2821,7 +2855,7 @@
     },
     "page": {
       "title": "Modèles",
-      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
+      "subtitle": "Sélectionnez des modèles de n'importe quel fournisseur et modifiez-les ensemble. Ajoutez, modifiez, clonez et supprimez un modèle depuis la page de son fournisseur.",
       "noPermission": "Vous n'avez pas la permission de voir les modèles.",
       "tabs": {
         "models": "Modèles",
@@ -2991,7 +3025,6 @@
       },
       "test": {
         "ok": "Fonctionne ({{ms}} ms)",
-        "oauthRejected": "Le jeton OAuth de la connexion {{connection}} est invalide ou expiré",
         "code": {
           "model_not_offered": "Non proposé par le fournisseur",
           "not_chat_model": "Pas un modèle chat : fonctionne uniquement via une autre API",
@@ -3002,7 +3035,8 @@
           "unreachable": "Fournisseur non joignable",
           "not_testable": "Non testable ({{kind}})",
           "upstream_error": "Le fournisseur a retourné une erreur"
-        }
+        },
+        "oauthRejected": "Le jeton OAuth de la connexion {{connection}} est invalide ou expiré"
       },
       "bulk": {
         "test": "Tester",
@@ -3437,8 +3471,8 @@
       "recentCalls": {
         "title": "Appels récents",
         "pendingFallbacks": "Then: {{models}}",
-        "pendingSummaryCached": "Compactor summary from cache",
-        "pendingSummaryComputed": "Compactor summary computed"
+        "pendingSummaryCached": "Résumé du compactor issu du cache",
+        "pendingSummaryComputed": "Résumé du compactor calculé"
       },
       "pagination": {
         "previous": "Précédent",
@@ -3538,8 +3572,8 @@
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "clientAborted": "Client disconnected",
-      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
+      "clientAborted": "Client déconnecté",
+      "clientAbortedHint": "Le client a coupé la connexion avant la fin du flux. L'appel au fournisseur s'est terminé et est facturé.",
       "uncorrelated": "Non corrélé",
       "uncorrelatedHint": "Cet événement n’a pas d’ID de trace, il est donc affiché seul et jamais fusionné avec une autre requête.",
       "unknownCost": "Coût inconnu",
@@ -3562,17 +3596,17 @@
     "live": {
       "live": "Live",
       "paused": "Paused",
-      "hint": "Requests still being served appear first and update as each step happens.",
-      "inProgress": "In progress",
+      "hint": "Les requêtes encore en cours de traitement apparaissent en premier et se mettent à jour à chaque étape.",
+      "inProgress": "En cours",
       "detail": "Details",
-      "noSteps": "No steps recorded yet.",
+      "noSteps": "Aucune étape enregistrée pour l'instant.",
       "stage": {
         "routing": "Routing",
-        "attempt": "Attempt {{n}} sent",
-        "streaming": "Attempt {{n}} answering",
-        "retrying": "Trying the next model",
+        "attempt": "Tentative {{n}} envoyée",
+        "streaming": "Tentative {{n}} en réponse",
+        "retrying": "Essai du modèle suivant",
         "completing": "Completing",
-        "guardrail": "Checking guardrails",
+        "guardrail": "Vérification des garde-fous",
         "working": "Working"
       }
     }
@@ -3759,13 +3793,13 @@
     "ssoBadgeHint": "Créé par authentification unique : il ne peut pas se connecter avec un mot de passe.",
     "suspendedBadge": "Suspendu",
     "suspendedHint": "Les groupes de son fournisseur d’identité ne correspondent plus à aucun rôle. Il ne peut pas utiliser Routerly tant qu’il ne se reconnecte pas avec un groupe associé.",
-    "ssoProviderDeleted": "Système d'authentification supprimé",
-    "ssoProviderOff": "(désactivé)",
-    "noEmail": "pas d'e-mail reçu du système d'authentification",
     "actions": {
       "edit": "Modifier",
       "delete": "Supprimer"
-    }
+    },
+    "ssoProviderDeleted": "Système d'authentification supprimé",
+    "ssoProviderOff": "(désactivé)",
+    "noEmail": "pas d'e-mail reçu du système d'authentification"
   },
   "userEdit": {
     "title": "Modifier l'utilisateur",
@@ -4005,9 +4039,9 @@
     "checkItWorked": {
       "title": "Vérifier que ça a marché",
       "restart": "Redémarrez {{client}}, envoyez-lui une requête, puis cherchez l'appel dans",
-      "restartAgent": "Redémarrez l'agent, envoyez-lui un message depuis Microsoft 365 Copilot, puis cherchez l'appel dans",
       "usageLink": "Utilisation",
-      "cliReports": "Depuis la même machine, l'interface CLI rapporte ce qu'elle trouve :"
+      "cliReports": "Depuis la même machine, l'interface CLI rapporte ce qu'elle trouve :",
+      "restartAgent": "Redémarrez l'agent, envoyez-lui un message depuis Microsoft 365 Copilot, puis cherchez l'appel dans"
     },
     "chatgptDesktop": {
       "scope": "Seul le mode Codex de l'application passe par Routerly. Le chat standard n'est pas couvert : ses prompts n'atteignent pas Routerly.",
@@ -4219,8 +4253,7 @@
       "thresholds": "Seuils de jetons",
       "output": "Limite de jetons en sortie",
       "client": "Valeurs déjà envoyées par le client"
-    },
-    "hint": "Laisse le routeur fixer l'effort, le nombre maximal de jetons en sortie et la verbosité de chaque requête selon sa complexité estimée. Désactivée par défaut : désactivée, l'appel vers le fournisseur n'est pas modifié."
+    }
   },
   "privacy": {
     "title": "Confidentialité",
@@ -4254,19 +4287,19 @@
       "regionPlaceholder": "ex. eu, us, eu-west-1",
       "referencePlaceholder": "URL ou note (jamais un secret)",
       "expiresPlaceholder": "par défaut : 365 jours après la vérification",
-      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
-      "verifiedAtHint": "The day you checked this claim.",
-      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
-      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
-      "expiresDefault": "Default: 365 days after verification."
+      "sourceHint": "Vérifié : vous l'avez contrôlé par rapport aux conditions du fournisseur ou à votre contrat. Opérateur : votre propre paramètre ou affirmation.",
+      "verifiedAtHint": "La date à laquelle vous avez vérifié cette déclaration.",
+      "expiresHint": "Laissez vide pour la valeur par défaut : valide 365 jours après la date de vérification. Passé ce délai, la déclaration est considérée comme inconnue.",
+      "referenceHint": "D'où vient la déclaration : une URL ou une courte note. Jamais un secret.",
+      "expiresDefault": "Par défaut : 365 jours après vérification."
     },
     "metadata": {
       "hint": "Ce que le fournisseur s'engage pour cette connexion. Une propriété non définie est inconnue et ne satisfait jamais une exigence.",
       "inherited": "Hérité de la connexion : {{value}}",
       "inheritedNone": "Non déclaré sur la connexion (inconnu)",
       "ownHint": "Déclarer une valeur ici remplace la connexion pour ce modèle.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
-      "inheritedOverride": "Overrides the connection ({{value}})"
+      "usedBy": "Ces déclarations sont vérifiées par rapport aux exigences de confidentialité de chaque routeur qui utilise ce modèle (routeur, onglet routage). Sans déclaration, le modèle est exclu dès qu'un routeur l'exige.",
+      "inheritedOverride": "Remplace la connexion ({{value}})"
     },
     "errors": {
       "invalid": "Corrigez les erreurs des métadonnées de confidentialité avant d'enregistrer.",
@@ -4358,14 +4391,14 @@
       "call": "Appel"
     },
     "effects": {
-      "title": "Effect on routers",
-      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
-      "notUsed": "Not used by any router with requirements.",
-      "eligible": "satisfies the requirements",
-      "excluded": "is excluded",
+      "title": "Effet sur les routeurs",
+      "hint": "Routeurs ayant des exigences de confidentialité et leur évaluation de cette déclaration (version enregistrée).",
+      "none": "Aucun routeur n'a encore d'exigences de confidentialité. Configurez-les dans l'onglet routage du routeur.",
+      "notUsed": "Utilisé par aucun routeur ayant des exigences.",
+      "eligible": "satisfait aux exigences",
+      "excluded": "est exclu",
       "open": "Open routing tab",
-      "loadFailed": "Could not load the effect on routers."
+      "loadFailed": "Impossible de charger l'effet sur les routeurs."
     }
   },
   "permissionPicker": {
@@ -4693,6 +4726,12 @@
       "deleteFailed": "Échec de la suppression du groupe de dépense"
     }
   },
+  "apiErrors": {
+    "model_not_selectable": "Ces modèles ne peuvent pas recevoir de trafic : {{models}}. Activez-les dans Modèles ou choisissez-en d’autres.",
+    "api_key_required": "Ollama Cloud nécessite une clé API. Créez-en une sur ollama.com/settings/keys",
+    "authorization_expired": "L’autorisation GitHub a expiré ou a été révoquée. Autorisez à nouveau.",
+    "github_unreachable": "GitHub est injoignable. Réessayez."
+  },
   "access": {
     "title": "Accès",
     "intro": "Les systèmes de connexion (SSO) permettent aux utilisateurs de se connecter via votre fournisseur d'identité. Les comptes sont créés au premier accès ; le rôle et les routeurs sont déterminés par les groupes envoyés par le fournisseur. Plusieurs systèmes peuvent être actifs simultanément.",
@@ -4906,11 +4945,5 @@
       "groupsAttribute": "Attribut des groupes",
       "groupsAttributeHint": "Attribut utilisateur qui liste les groupes. Laissez vide pour memberOf. Ignoré si un DN de base des groupes est défini."
     }
-  },
-  "apiErrors": {
-    "model_not_selectable": "Ces modèles ne peuvent pas recevoir de trafic : {{models}}. Activez-les dans Modèles ou choisissez-en d’autres.",
-    "api_key_required": "Ollama Cloud nécessite une clé API. Créez-en une sur ollama.com/settings/keys",
-    "authorization_expired": "L’autorisation GitHub a expiré ou a été révoquée. Autorisez à nouveau.",
-    "github_unreachable": "GitHub est injoignable. Réessayez."
   }
 }
