@@ -3965,6 +3965,7 @@
     "checkItWorked": {
       "title": "Tarkista, että se toimi",
       "restart": "Käynnistä {{client}} uudelleen, lähetä sille kehote, ja katso sitten kutsua kohdasta",
+      "restartAgent": "Käynnistä agentti uudelleen, lähetä sille viesti Microsoft 365 Copilot -sovelluksesta ja katso sitten kutsua kohdasta",
       "usageLink": "Käyttö",
       "cliReports": "Samalta koneelta CLI ilmoittaa löytämänsä:"
     }

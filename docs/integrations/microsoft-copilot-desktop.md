@@ -7,7 +7,7 @@ sidebar_label: Microsoft Copilot
 
 **Status: implemented from the documented configuration, not verified on the real apps.** The agent below was built and tested against Routerly and a fake Copilot channel. It was never opened from the Windows or macOS Copilot app, and no Microsoft 365 tenant was used. The checks that remain open are listed at the end.
 
-Microsoft Copilot is not GitHub Copilot. For GitHub Copilot as an upstream provider see [GitHub Copilot provider](../analysis/github-copilot-provider.md). GitHub Copilot CLI and Visual Studio are different clients and do not count here.
+Microsoft Copilot is not GitHub Copilot. GitHub Copilot CLI and Visual Studio are different clients and do not count here.
 
 ## Which surface can use Routerly
 
@@ -32,7 +32,7 @@ Public documentation does not confirm that a custom engine agent opens in the Wi
 
 ## Setup
 
-1. Run the agent on a host with Node 22 or later:
+1. Run the agent on a host with Node 22.9 or later:
 
    ```bash
    cd tools/microsoft-copilot-agent
@@ -42,7 +42,7 @@ Public documentation does not confirm that a custom engine agent opens in the Wi
 
    Fill `ROUTERLY_BASE_URL` (the Routerly root, without `/v1`), `ROUTERLY_TOKEN` (a router token, `sk-rt-...`) and, from the Entra app, `CONNECTIONS__SERVICE_CONNECTION__SETTINGS__CLIENTID`, `...CLIENTSECRET` and `...TENANTID`. Routerly prints the variables for a router with `routerly clients configure microsoft-copilot --router <name>`.
 
-2. Start it with `npm start`. Without the Entra client id the agent refuses to start, so nobody can call it anonymously.
+2. Start it with `npm start`, which reads `.env`. Variables already set in the environment win over the file, and a change needs a restart of the agent. Without the Entra client id the agent refuses to start, so nobody can call it anonymously.
 
 3. Put the agent behind HTTPS and note its public address.
 

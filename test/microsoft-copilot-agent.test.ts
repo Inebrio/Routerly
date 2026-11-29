@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 // Plain ESM helper with no build step, shared with the agent that ships in tools/.
 import { relayChat, failureFromStatus, RelayError } from '../tools/microsoft-copilot-agent/relay.mjs';
@@ -159,5 +160,12 @@ describe('failureFromStatus', () => {
     const err = await failureOf(run(streamingFetch(['{"error":"' + TOKEN + '"}'], 401)));
     expect(err.code).toBe('auth');
     expect(err.message).not.toContain(TOKEN);
+  });
+});
+
+describe('agent start script', () => {
+  it('loads the .env file the setup steps ask for', () => {
+    const pkg = JSON.parse(readFileSync(new URL('../tools/microsoft-copilot-agent/package.json', import.meta.url), 'utf-8'));
+    expect(pkg.scripts.start).toContain('--env-file-if-exists=.env');
   });
 });

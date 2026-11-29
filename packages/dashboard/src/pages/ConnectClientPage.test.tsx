@@ -12,6 +12,7 @@ vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: () => mockCan }) }));
 
 import { ConnectClientPage } from './ConnectClientPage';
 import { getClients } from '../api';
+import { CLIENT_REGISTRY } from '@routerly/shared';
 import { makeClients, apiError } from './connectFixtures';
 
 const mockGetClients = vi.mocked(getClients);
@@ -32,6 +33,14 @@ beforeEach(() => {
 });
 
 describe('ConnectClientPage', () => {
+  it('tells a Copilot user which file to edit and to restart the agent', async () => {
+    const meta = CLIENT_REGISTRY.find(c => c.id === 'microsoft-copilot')!;
+    mockGetClients.mockResolvedValue({ ...makeClients(), clients: [{ ...meta, modes: [...meta.modes], baseUrl: 'http://localhost:3000' }] });
+    renderPage('microsoft-copilot');
+    expect(await screen.findByText('tools/microsoft-copilot-agent/.env')).toBeInTheDocument();
+    expect(screen.getByText(/Restart the agent/)).toBeInTheDocument();
+  });
+
   it('shows a loading state while fetching', () => {
     mockGetClients.mockReturnValue(new Promise(() => {}));
     const { container } = renderPage('codex');

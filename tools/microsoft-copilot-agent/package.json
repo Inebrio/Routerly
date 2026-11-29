@@ -6,10 +6,10 @@
   "type": "module",
   "main": "index.mjs",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.9"
   },
   "scripts": {
-    "start": "node index.mjs"
+    "start": "node --env-file-if-exists=.env index.mjs"
   },
   "dependencies": {
     "@microsoft/agents-hosting": "1.10.2",

@@ -1,7 +1,7 @@
 # Routerly agent for Microsoft 365 Copilot
 
 Custom engine agent: it receives a message from Microsoft 365 Copilot (or Teams)
-and answers with a Routerly router, streaming. Node 22 or later.
+and answers with a Routerly router, streaming. Node 22.9 or later.
 
 The Copilot side (Entra app, Azure Bot, admin upload of the manifest) and what
 reaches Routerly are in [docs/integrations/microsoft-copilot-desktop.md](../../docs/integrations/microsoft-copilot-desktop.md).
@@ -9,7 +9,7 @@ reaches Routerly are in [docs/integrations/microsoft-copilot-desktop.md](../../d
 ```bash
 npm ci
 cp .env.example .env    # fill ROUTERLY_BASE_URL, ROUTERLY_TOKEN and the Entra values
-npm start               # messages on POST /api/messages, port PORT (default 3978)
+npm start               # reads .env; messages on POST /api/messages, port PORT (default 3978)
 ```
 
 Files:

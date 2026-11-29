@@ -3965,6 +3965,7 @@
     "checkItWorked": {
       "title": "Controleer of het werkte",
       "restart": "Herstart {{client}}, verzend het een prompt, zoek vervolgens naar de oproep in",
+      "restartAgent": "Herstart de agent, stuur hem een bericht vanuit Microsoft 365 Copilot en zoek vervolgens de aanroep in",
       "usageLink": "Gebruik",
       "cliReports": "Van dezelfde machine rapporteert de CLI wat het vindt:"
     }

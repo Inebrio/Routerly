@@ -148,7 +148,7 @@ export const CLIENT_REGISTRY: readonly ClientMeta[] = [
     wireFormat: 'openai',
     docSlug: 'integrations/microsoft-copilot-desktop',
     configKind: 'env',
-    configPathHint: 'Agent environment variables, no file',
+    configPathHint: 'tools/microsoft-copilot-agent/.env',
     // Only the custom engine agent of tools/microsoft-copilot-agent reaches
     // Routerly; Copilot itself has no endpoint setting to point at it.
     modes: ['llm'],

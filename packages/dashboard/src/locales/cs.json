@@ -3965,6 +3965,7 @@
     "checkItWorked": {
       "title": "Ověřte, že to funguje",
       "restart": "Restartujte {{client}}, odešlete prompt, a poté vyhledejte volání v",
+      "restartAgent": "Restartujte agenta, pošlete mu zprávu z aplikace Microsoft 365 Copilot a poté vyhledejte volání v",
       "usageLink": "Využití",
       "cliReports": "Ze stejného počítače CLI reportuje, co najde:"
     }

@@ -3965,6 +3965,7 @@
     "checkItWorked": {
       "title": "Verifica se ha funzionato",
       "restart": "Riavvia {{client}}, invia un prompt e poi cerca la chiamata in",
+      "restartAgent": "Riavvia l'agente, inviagli un messaggio da Microsoft 365 Copilot e poi cerca la chiamata in",
       "usageLink": "Utilizzo",
       "cliReports": "Dalla stessa macchina, la CLI segnala cosa trova:"
     }
