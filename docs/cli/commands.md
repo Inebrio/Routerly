@@ -2114,6 +2114,8 @@ routerly profiles set my-api optimizer --custom
 
 **Behaviour change:** before 0.6.1 `--none` meant "back to custom"; that is now `--custom`.
 
+**Switch warning:** a `profileId` or `--custom` on a `security` or `optimizer` profile saved to a router whose switch is off prints a warning on stderr (`security is off on "<router>": saved, but it acts only after: routerly router edit "<router>" --security`; `--optimizers` for optimizers). The change is saved and the exit code is 0. `--none` and the routing kind print no warning. `--json` stdout stays valid JSON.
+
 **Error cases:**
 - Not exactly one of `profileId`, `--none`, `--custom`: `Error: provide exactly one of a profileId, --none or --custom.`
 - `--none` on `routing`: `Error: a routing profile always applies: use --custom or a profileId.`
@@ -2363,6 +2365,10 @@ given for that id). `--checkpoint` lands on the `llmlingua-2` step, the only
 one that runs on a model, creating it the same way. `--order` stable-sorts
 existing steps to the given id order; ids not listed keep their relative
 order at the end.
+
+When a change is saved on a router whose optimizers switch is off, a warning
+goes to stderr and names `routerly router edit "<router>" --optimizers`. The
+steps act only after the switch is on. Stdout (and `--json`) is unchanged.
 
 ```bash
 routerly optimizers config Test --order session-dedup,caveman,rtk,relevance,ccr

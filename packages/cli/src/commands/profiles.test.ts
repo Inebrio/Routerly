@@ -547,6 +547,46 @@ describe('profiles set', () => {
     expect(mockApi).toHaveBeenNthCalledWith(2, 'PUT', '/api/routers/proj-1/profiles', { optimizer: { mode: 'custom' } });
   });
 
+  // ROUT-900: a bound profile saved on a router whose switch is off acts only after the switch is on.
+  it('warns on stderr when an optimizer profile is saved on a router with optimizers off', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(baseRouter);
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...a) => errors.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'profiles', 'set', 'my-api', 'optimizer', 'optimizer-balanced']);
+    expect(errors.join('\n')).toContain('optimizers are off on "my-api": saved, but it acts only after: routerly router edit "my-api" --optimizers');
+  });
+
+  it('warns on stderr when a security profile is bound with --custom on a router with security off', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(baseRouter);
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...a) => errors.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'profiles', 'set', 'my-api', 'security', '--custom']);
+    expect(errors.join('\n')).toContain('security is off on "my-api"');
+  });
+
+  it('no warning when the switch is on, for --none, or for the routing kind', async () => {
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...a) => errors.push(a.join(' ')));
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, securityEnabled: true }]).mockResolvedValueOnce(baseRouter);
+    await makeCmd().parseAsync(['node', 'profiles', 'set', 'my-api', 'security', '--custom']);
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(baseRouter);
+    await makeCmd().parseAsync(['node', 'profiles', 'set', 'my-api', 'security', '--none']);
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(baseRouter);
+    await makeCmd().parseAsync(['node', 'profiles', 'set', 'my-api', 'routing', 'auto']);
+    expect(errors).toEqual([]);
+  });
+
+  it('--json keeps stdout as pure JSON; the warning goes to stderr', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(baseRouter);
+    const logs: string[] = [];
+    const errors: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => logs.push(a.join(' ')));
+    vi.spyOn(console, 'error').mockImplementation((...a) => errors.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'profiles', 'set', 'my-api', 'optimizer', 'optimizer-balanced', '--json']);
+    expect(() => JSON.parse(logs.join('\n'))).not.toThrow();
+    expect(errors.join('\n')).toContain('optimizers are off');
+  });
+
   it.each([
     [['routing', 'auto', '--none'], 'exactly one'],
     [['optimizer', '--none', '--custom'], 'exactly one'],

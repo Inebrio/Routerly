@@ -2,6 +2,7 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
+import { warnIfFeatureOff } from '../lib/feature-switch.js';
 import { OPTIMIZER_CATALOG, OPTIMIZER_FIXTURES, optimizerFixture, optimizerLabel, optimizerThreshold } from '@routerly/shared';
 import type { RouterConfig, OptimizerStep, OptimizerId, Message } from '@routerly/shared';
 
@@ -295,6 +296,8 @@ Examples:
           })
           : router;
 
+        // ROUT-923: the steps saved on a switched-off router act only once --optimizers is on.
+        if (mutating) warnIfFeatureOff(router, 'optimizers');
         if (opts.json) {
           console.log(JSON.stringify(updated, null, 2));
           return;
