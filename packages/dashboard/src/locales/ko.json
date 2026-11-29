@@ -3256,10 +3256,32 @@
         "sso_failed": "SSO 로그인에 실패했습니다.",
         "sso_domain_not_allowed": "이 계정은 허용되지 않습니다: 허용된 도메인의 Google Workspace 계정만 로그인할 수 있습니다.",
         "sso_groups_overage": "소속된 그룹이 너무 많아 신원 제공자가 모두 전송할 수 없습니다. 관리자에게 그룹 수를 줄여달라고 요청하세요.",
-        "local_login_disabled": "비밀번호 로그인이 꺼져 있습니다: SSO로 로그인하세요."
+        "local_login_disabled": "비밀번호 로그인이 꺼져 있습니다: SSO로 로그인하세요.",
+        "sso_device_expired": "알 수 없거나 만료되었거나 이미 사용한 코드입니다. 명령줄에서 다시 시작하세요.",
+        "sso_device_login_off": "이 로그인 시스템에서는 브라우저 없는 명령줄 로그인이 꺼져 있습니다.",
+        "sso_device_provider_mismatch": "명령줄이 다른 로그인 시스템을 요청했습니다.",
+        "rate_limited": "시도 횟수가 너무 많습니다. 1분 후에 다시 시도하세요.",
+        "sso_device_unconfirmed": "로그인하기 전에 이 브라우저의 이 페이지에서 코드를 입력하세요."
       },
       "signInWith": "{{name}}로 로그인",
-      "onlySso": "비밀번호 로그인이 꺼져 있습니다: SSO로 로그인하세요."
+      "onlySso": "비밀번호 로그인이 꺼져 있습니다: SSO로 로그인하세요.",
+      "device": {
+        "title": "명령줄 승인",
+        "intro": "터미널에 표시된 코드를 입력하세요.",
+        "codeLabel": "터미널의 코드",
+        "continue": "계속",
+        "checking": "확인 중…",
+        "otherCode": "다른 코드 사용",
+        "warning": "이 로그인을 본인의 터미널에서 직접 시작했고 정보가 일치할 때만 계속하세요.",
+        "system": "로그인 시스템",
+        "requested": "요청 시각",
+        "ip": "IP 주소",
+        "host": "컴퓨터(클라이언트가 알려준 값)",
+        "version": "명령줄 버전(클라이언트가 알려준 값)",
+        "approvedTitle": "명령줄이 승인되었습니다",
+        "approvedText": "터미널로 돌아가세요.",
+        "back": "대시보드로 돌아가기"
+      }
     }
   },
   "setup": {
@@ -4850,7 +4872,9 @@
       "scopes": "스코프",
       "scopesHint": "공백으로 구분. 비워두면 유형의 기본값을 사용합니다.",
       "sessionMaxHours": "세션 지속 시간(시간)",
-      "sessionMaxHoursHint": "신원 제공자 로그인 후 세션을 갱신할 수 있는 기간(1~720시간). 이후엔 새 로그인이 필요합니다. 기본값 12."
+      "sessionMaxHoursHint": "신원 제공자 로그인 후 세션을 갱신할 수 있는 기간(1~720시간). 이후엔 새 로그인이 필요합니다. 기본값 12.",
+      "deviceLogin": "브라우저 없는 명령줄 로그인",
+      "deviceLoginHint": "SSH, 컨테이너, CI용: 명령줄에 표시된 코드를 다른 기기에서 입력합니다."
     }
   },
   "apiErrors": {

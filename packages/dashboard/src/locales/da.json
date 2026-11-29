@@ -3256,10 +3256,32 @@
         "sso_failed": "Single sign-on mislykkedes.",
         "sso_domain_not_allowed": "Denne konto er ikke tilladt: kun Google Workspace-konti fra de tilladte domæner kan logge ind.",
         "sso_groups_overage": "Du tilhører for mange grupper til, at identitetsudbyderen kan liste dem. Bed en administrator om at reducere dem.",
-        "local_login_disabled": "Adgangskode-login er slået fra: log ind med single sign-on."
+        "local_login_disabled": "Adgangskode-login er slået fra: log ind med single sign-on.",
+        "sso_device_expired": "Koden er ukendt, udløbet eller allerede brugt. Start igen fra kommandolinjen.",
+        "sso_device_login_off": "Login fra kommandolinjen uden browser er slået fra for dette loginsystem.",
+        "sso_device_provider_mismatch": "Kommandolinjen bad om et andet loginsystem.",
+        "rate_limited": "For mange forsøg. Vent et minut, og prøv igen.",
+        "sso_device_unconfirmed": "Skriv koden på denne side, i denne browser, før du logger ind."
       },
       "signInWith": "Log ind med {{name}}",
-      "onlySso": "Adgangskode-login er slået fra: log ind med single sign-on."
+      "onlySso": "Adgangskode-login er slået fra: log ind med single sign-on.",
+      "device": {
+        "title": "Godkend kommandolinjen",
+        "intro": "Skriv koden, der vises i din terminal.",
+        "codeLabel": "Kode fra terminalen",
+        "continue": "Fortsæt",
+        "checking": "Kontrollerer…",
+        "otherCode": "Brug en anden kode",
+        "warning": "Fortsæt kun, hvis du selv startede dette login fra din terminal, og oplysningerne passer.",
+        "system": "Loginsystem",
+        "requested": "Anmodet",
+        "ip": "IP-adresse",
+        "host": "Computer (oplyst af klienten)",
+        "version": "Version af kommandolinjen (oplyst af klienten)",
+        "approvedTitle": "Kommandolinjen er godkendt",
+        "approvedText": "Gå tilbage til terminalen.",
+        "back": "Tilbage til dashboardet"
+      }
     }
   },
   "setup": {
@@ -4850,7 +4872,9 @@
       "scopes": "Scopes",
       "scopesHint": "Adskilt med mellemrum. Lad stå tomt for typens standard.",
       "sessionMaxHours": "Sessionens varighed (timer)",
-      "sessionMaxHoursHint": "Hvor længe en session kan fornys efter identitetsudbyder-login, 1 til 720. Derefter kræves ny login. Standard 12."
+      "sessionMaxHoursHint": "Hvor længe en session kan fornys efter identitetsudbyder-login, 1 til 720. Derefter kræves ny login. Standard 12.",
+      "deviceLogin": "Login fra kommandolinjen uden browser",
+      "deviceLoginHint": "Til SSH, containere og CI: personen skriver på en anden enhed en kode, som kommandolinjen viser."
     }
   },
   "apiErrors": {

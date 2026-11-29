@@ -3256,10 +3256,32 @@
         "sso_failed": "Tək giriş uğursuz oldu.",
         "sso_domain_not_allowed": "Bu hesab icazəli deyil: yalnız icazə verilmiş domenlərə aid Google Workspace hesabları daxil ola bilər.",
         "sso_groups_overage": "Siz çox sayda qrupa aitsiniz, identitet təminatçısı onları siyahıya ala bilmir. Administratordan sayını azaltmasını xahiş edin.",
-        "local_login_disabled": "Şifrə ilə giriş söndürülüb: tək girişlə daxil olun."
+        "local_login_disabled": "Şifrə ilə giriş söndürülüb: tək girişlə daxil olun.",
+        "sso_device_expired": "Bu kod naməlumdur, vaxtı bitib və ya artıq istifadə olunub. Əmr sətrindən yenidən başlayın.",
+        "sso_device_login_off": "Bu giriş sistemi üçün brauzersiz əmr sətri girişi söndürülüb.",
+        "sso_device_provider_mismatch": "Əmr sətri başqa giriş sistemi istədi.",
+        "rate_limited": "Həddən çox cəhd. Bir dəqiqə gözləyib yenidən cəhd edin.",
+        "sso_device_unconfirmed": "Daxil olmazdan əvvəl kodu bu səhifədə, bu brauzerdə yazın."
       },
       "signInWith": "{{name}} ilə daxil olun",
-      "onlySso": "Şifrə ilə giriş söndürülüb: tək girişlə daxil olun."
+      "onlySso": "Şifrə ilə giriş söndürülüb: tək girişlə daxil olun.",
+      "device": {
+        "title": "Əmr sətrinə icazə ver",
+        "intro": "Terminalda göstərilən kodu yazın.",
+        "codeLabel": "Terminaldakı kod",
+        "continue": "Davam et",
+        "checking": "Yoxlanılır…",
+        "otherCode": "Başqa kod istifadə et",
+        "warning": "Yalnız bu girişi öz terminalınızdan başlatmısınızsa və məlumatlar uyğundursa davam edin.",
+        "system": "Giriş sistemi",
+        "requested": "Sorğu vaxtı",
+        "ip": "IP ünvanı",
+        "host": "Kompüter (müştərinin bildirdiyi)",
+        "version": "Əmr sətrinin versiyası (müştərinin bildirdiyi)",
+        "approvedTitle": "Əmr sətrinə icazə verildi",
+        "approvedText": "Terminala qayıdın.",
+        "back": "Panelə qayıt"
+      }
     }
   },
   "setup": {
@@ -4849,7 +4871,9 @@
       "scopes": "Scopes",
       "scopesHint": "Boşluqla ayrılmışdır. Tipin varsayılanı üçün boş saxlayın.",
       "sessionMaxHours": "Sessiyanın müddəti (saat)",
-      "sessionMaxHoursHint": "Identitet təminatçısının girişindən sonra sessiyanın nə qədər müddət üçün yenilənə biləcəyi, 1-dən 720-yə qədər. Ondan sonra yeni giriş tələb olunur. Varsayılan 12."
+      "sessionMaxHoursHint": "Identitet təminatçısının girişindən sonra sessiyanın nə qədər müddət üçün yenilənə biləcəyi, 1-dən 720-yə qədər. Ondan sonra yeni giriş tələb olunur. Varsayılan 12.",
+      "deviceLogin": "Brauzersiz əmr sətrindən giriş",
+      "deviceLoginHint": "SSH, konteynerlər və CI üçün: şəxs əmr sətrinin göstərdiyi kodu başqa cihazda yazır."
     }
   },
   "apiErrors": {

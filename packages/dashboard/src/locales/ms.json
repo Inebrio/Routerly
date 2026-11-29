@@ -3256,10 +3256,32 @@
         "sso_failed": "single sign-on gagal.",
         "sso_domain_not_allowed": "Akaun ini tidak dibenarkan: hanya Google Workspace bagi domain yang dibenarkan boleh log masuk.",
         "sso_groups_overage": "Anda tergolong dalam terlalu banyak kumpulan untuk dihantar oleh penyedia identiti. Minta pentadbir mengurangkannya.",
-        "local_login_disabled": "Log masuk dengan kata laluan dimatikan: sila log masuk menggunakan single sign-on."
+        "local_login_disabled": "Log masuk dengan kata laluan dimatikan: sila log masuk menggunakan single sign-on.",
+        "sso_device_expired": "Kod ini tidak diketahui, telah tamat tempoh atau sudah digunakan. Mulakan semula dari baris perintah.",
+        "sso_device_login_off": "Log masuk dari baris perintah tanpa pelayar dimatikan untuk sistem log masuk ini.",
+        "sso_device_provider_mismatch": "Baris perintah meminta sistem log masuk lain.",
+        "rate_limited": "Terlalu banyak percubaan. Tunggu seminit dan cuba lagi.",
+        "sso_device_unconfirmed": "Taip kod pada halaman ini, dalam pelayar ini, sebelum log masuk."
       },
       "signInWith": "Log masuk dengan {{name}}",
-      "onlySso": "Log masuk dengan kata laluan dimatikan: sila log masuk menggunakan single sign-on."
+      "onlySso": "Log masuk dengan kata laluan dimatikan: sila log masuk menggunakan single sign-on.",
+      "device": {
+        "title": "Benarkan baris perintah",
+        "intro": "Taip kod yang dipaparkan di terminal anda.",
+        "codeLabel": "Kod dari terminal",
+        "continue": "Teruskan",
+        "checking": "Menyemak…",
+        "otherCode": "Guna kod lain",
+        "warning": "Teruskan hanya jika anda memulakan log masuk ini dari terminal anda sendiri dan butirannya sepadan.",
+        "system": "Sistem log masuk",
+        "requested": "Diminta",
+        "ip": "Alamat IP",
+        "host": "Komputer (diisytiharkan oleh klien)",
+        "version": "Versi baris perintah (diisytiharkan oleh klien)",
+        "approvedTitle": "Baris perintah dibenarkan",
+        "approvedText": "Kembali ke terminal.",
+        "back": "Kembali ke papan pemuka"
+      }
     }
   },
   "setup": {
@@ -4850,7 +4872,9 @@
       "scopes": "Skop",
       "scopesHint": "Dipisahkan ruang. Tinggalkan kosong untuk lalai jenis ini.",
       "sessionMaxHours": "Tempoh sesi (jam)",
-      "sessionMaxHoursHint": "Berapa lama sesi boleh diperbaharui selepas log masuk penyedia identiti, 1 hingga 720. Selepas itu log masuk baru diperlukan. Lalai 12."
+      "sessionMaxHoursHint": "Berapa lama sesi boleh diperbaharui selepas log masuk penyedia identiti, 1 hingga 720. Selepas itu log masuk baru diperlukan. Lalai 12.",
+      "deviceLogin": "Log masuk dari baris perintah tanpa pelayar",
+      "deviceLoginHint": "Untuk SSH, bekas dan CI: orang itu menaip pada peranti lain kod yang dipaparkan oleh baris perintah."
     }
   },
   "apiErrors": {

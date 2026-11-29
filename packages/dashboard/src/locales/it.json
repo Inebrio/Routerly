@@ -3256,10 +3256,32 @@
         "sso_failed": "Single sign-on non riuscito.",
         "sso_domain_not_allowed": "Questo account non è consentito: possono entrare solo gli account Google Workspace dei domini autorizzati.",
         "sso_groups_overage": "Appartieni a troppi gruppi perché il provider di identità possa elencarli. Chiedi all'amministratore di ridurli.",
-        "local_login_disabled": "L'accesso con password è disattivato: entra con il single sign-on."
+        "local_login_disabled": "L'accesso con password è disattivato: entra con il single sign-on.",
+        "sso_device_expired": "Questo codice è sconosciuto, scaduto o già usato. Ricomincia dalla riga di comando.",
+        "sso_device_login_off": "L'accesso dalla riga di comando senza browser è spento per questo sistema di accesso.",
+        "sso_device_provider_mismatch": "La riga di comando ha richiesto un altro sistema di accesso.",
+        "rate_limited": "Troppi tentativi. Attendi un minuto e riprova.",
+        "sso_device_unconfirmed": "Digita il codice in questa pagina, in questo browser, prima di accedere."
       },
       "signInWith": "Accedi con {{name}}",
-      "onlySso": "L'accesso con password è disattivato: entra con il single sign-on."
+      "onlySso": "L'accesso con password è disattivato: entra con il single sign-on.",
+      "device": {
+        "title": "Autorizza la riga di comando",
+        "intro": "Digita il codice mostrato nel tuo terminale.",
+        "codeLabel": "Codice dal terminale",
+        "continue": "Continua",
+        "checking": "Verifica in corso…",
+        "otherCode": "Usa un altro codice",
+        "warning": "Continua solo se hai avviato tu l'accesso dal tuo terminale e i dati coincidono.",
+        "system": "Sistema di accesso",
+        "requested": "Richiesto",
+        "ip": "Indirizzo IP",
+        "host": "Computer (dichiarato dal client)",
+        "version": "Versione della riga di comando (dichiarata dal client)",
+        "approvedTitle": "Riga di comando autorizzata",
+        "approvedText": "Torna al terminale.",
+        "back": "Torna alla dashboard"
+      }
     }
   },
   "setup": {
@@ -4851,7 +4873,9 @@
       "scopes": "Scope",
       "scopesHint": "Separati da spazio. Lascia vuoto per il valore predefinito del tipo.",
       "sessionMaxHours": "Durata della sessione (ore)",
-      "sessionMaxHoursHint": "Per quanto tempo una sessione si può rinnovare dopo l'accesso all'identity provider, da 1 a 720. Poi serve un nuovo accesso. Predefinito 12."
+      "sessionMaxHoursHint": "Per quanto tempo una sessione si può rinnovare dopo l'accesso all'identity provider, da 1 a 720. Poi serve un nuovo accesso. Predefinito 12.",
+      "deviceLogin": "Accesso dalla riga di comando senza browser",
+      "deviceLoginHint": "Per SSH, container e CI: la persona digita su un altro dispositivo un codice mostrato dalla riga di comando."
     }
   },
   "apiErrors": {

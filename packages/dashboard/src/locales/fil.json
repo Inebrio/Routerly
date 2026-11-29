@@ -3256,10 +3256,32 @@
         "sso_failed": "Bigo ang single sign-on.",
         "sso_domain_not_allowed": "Hindi pinapayagan ang account na ito: tanging Google Workspace accounts mula sa pinapayagang mga domain ang maaaring mag-sign in.",
         "sso_groups_overage": "Sobra ang bilang ng iyong mga grupo para maipakita ng identity provider. Hilingin sa administrator na bawasan ang mga ito.",
-        "local_login_disabled": "Naka-off ang pag-login gamit ang password: mag-sign in gamit ang single sign-on."
+        "local_login_disabled": "Naka-off ang pag-login gamit ang password: mag-sign in gamit ang single sign-on.",
+        "sso_device_expired": "Hindi kilala, nag-expire o nagamit na ang code na ito. Magsimula muli sa command line.",
+        "sso_device_login_off": "Naka-off ang pag-sign in sa command line nang walang browser para sa sistema ng pag-sign in na ito.",
+        "sso_device_provider_mismatch": "Ibang sistema ng pag-sign in ang hiniling ng command line.",
+        "rate_limited": "Masyadong maraming pagtatangka. Maghintay ng isang minuto at subukang muli.",
+        "sso_device_unconfirmed": "I-type ang code sa pahinang ito, sa browser na ito, bago mag-sign in."
       },
       "signInWith": "Mag-sign in gamit ang {{name}}",
-      "onlySso": "Naka-off ang pag-login gamit ang password: mag-sign in gamit ang single sign-on."
+      "onlySso": "Naka-off ang pag-login gamit ang password: mag-sign in gamit ang single sign-on.",
+      "device": {
+        "title": "Pahintulutan ang command line",
+        "intro": "I-type ang code na ipinapakita sa iyong terminal.",
+        "codeLabel": "Code mula sa terminal",
+        "continue": "Magpatuloy",
+        "checking": "Sinusuri…",
+        "otherCode": "Gumamit ng ibang code",
+        "warning": "Magpatuloy lang kung ikaw mismo ang nagsimula ng pag-sign in sa iyong terminal at tugma ang mga detalye.",
+        "system": "Sistema ng pag-sign in",
+        "requested": "Hiniling",
+        "ip": "IP address",
+        "host": "Computer (ayon sa client)",
+        "version": "Bersyon ng command line (ayon sa client)",
+        "approvedTitle": "Pinahintulutan ang command line",
+        "approvedText": "Bumalik sa terminal.",
+        "back": "Bumalik sa dashboard"
+      }
     }
   },
   "setup": {
@@ -4850,7 +4872,9 @@
       "scopes": "Scopes",
       "scopesHint": "Pinaghiwalay ng espasyo. Iwanang walang laman para sa default ng uri.",
       "sessionMaxHours": "Haba ng session (oras)",
-      "sessionMaxHoursHint": "Gaano katagal maaaring i-renew ang session pagkatapos ng identity provider login, 1 hanggang 720. Pagkatapos nito kailangan ng bagong login. Default 12."
+      "sessionMaxHoursHint": "Gaano katagal maaaring i-renew ang session pagkatapos ng identity provider login, 1 hanggang 720. Pagkatapos nito kailangan ng bagong login. Default 12.",
+      "deviceLogin": "Pag-sign in sa command line nang walang browser",
+      "deviceLoginHint": "Para sa SSH, mga container at CI: ita-type ng tao sa ibang device ang code na ipinapakita ng command line."
     }
   },
   "apiErrors": {

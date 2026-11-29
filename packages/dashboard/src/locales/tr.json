@@ -3256,10 +3256,32 @@
         "sso_failed": "Tek oturum açma başarısız oldu.",
         "sso_domain_not_allowed": "Bu hesap izinli değil: yalnızca izin verilen alanlardaki Google Workspace hesapları giriş yapabilir.",
         "sso_groups_overage": "Kimlik sağlayıcı grup listesini gösterecek kadar az sayıda değil. Yöneticiden grupları azaltmasını isteyin.",
-        "local_login_disabled": "Parola ile giriş kapalı: tek oturum açma ile giriş yapın."
+        "local_login_disabled": "Parola ile giriş kapalı: tek oturum açma ile giriş yapın.",
+        "sso_device_expired": "Bu kod bilinmiyor, süresi dolmuş veya zaten kullanılmış. Komut satırından yeniden başlayın.",
+        "sso_device_login_off": "Bu oturum açma sistemi için tarayıcısız komut satırı girişi kapalı.",
+        "sso_device_provider_mismatch": "Komut satırı başka bir oturum açma sistemi istedi.",
+        "rate_limited": "Çok fazla deneme. Bir dakika bekleyip yeniden deneyin.",
+        "sso_device_unconfirmed": "Oturum açmadan önce kodu bu sayfada, bu tarayıcıda yazın."
       },
       "signInWith": "{{name}} ile giriş yap",
-      "onlySso": "Parola ile giriş kapalı: tek oturum açma ile giriş yapın."
+      "onlySso": "Parola ile giriş kapalı: tek oturum açma ile giriş yapın.",
+      "device": {
+        "title": "Komut satırını yetkilendir",
+        "intro": "Terminalinizde gösterilen kodu yazın.",
+        "codeLabel": "Terminaldeki kod",
+        "continue": "Devam et",
+        "checking": "Denetleniyor…",
+        "otherCode": "Başka bir kod kullan",
+        "warning": "Yalnızca bu oturumu kendi terminalinizden başlattıysanız ve bilgiler uyuşuyorsa devam edin.",
+        "system": "Oturum açma sistemi",
+        "requested": "İstek zamanı",
+        "ip": "IP adresi",
+        "host": "Bilgisayar (istemcinin bildirdiği)",
+        "version": "Komut satırı sürümü (istemcinin bildirdiği)",
+        "approvedTitle": "Komut satırı yetkilendirildi",
+        "approvedText": "Terminale dönün.",
+        "back": "Panoya dön"
+      }
     }
   },
   "setup": {
@@ -4850,7 +4872,9 @@
       "scopes": "Scopes",
       "scopesHint": "Boşlukla ayrılmış. Türün varsayılanı için boş bırakın.",
       "sessionMaxHours": "Oturum süresi (saat)",
-      "sessionMaxHoursHint": "Kimlik sağlayıcı girişi sonrası bir oturumun yenilenebileceği süre, 1 ile 720 arası. Sonrasında yeni bir giriş gerekir. Varsayılan 12."
+      "sessionMaxHoursHint": "Kimlik sağlayıcı girişi sonrası bir oturumun yenilenebileceği süre, 1 ile 720 arası. Sonrasında yeni bir giriş gerekir. Varsayılan 12.",
+      "deviceLogin": "Tarayıcı olmadan komut satırından oturum açma",
+      "deviceLoginHint": "SSH, kapsayıcılar ve CI için: kişi, komut satırının gösterdiği kodu başka bir cihazda yazar."
     }
   },
   "apiErrors": {

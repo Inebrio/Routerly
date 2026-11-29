@@ -19,7 +19,7 @@ interface Row extends SsoGroupMapping { key: number }
 interface Draft {
   id: string; label: string; type: SsoTypeId | ''; enabled: boolean; params: Record<string, string>;
   clientId: string; clientSecret: string; clearSecret: boolean; mappings: Row[]; defaultRoleId: string;
-  groupsClaim: string; scopes: string; sessionMaxHours: string;
+  groupsClaim: string; scopes: string; sessionMaxHours: string; deviceLogin: boolean;
 }
 
 const SLUG = /^[a-z0-9-]{1,40}$/;
@@ -30,7 +30,7 @@ function toDraft(p?: SsoProviderView): Draft {
     id: p?.id ?? '', label: p?.label ?? '', type: p?.type ?? '', enabled: p?.enabled ?? false, params: { ...(p?.params ?? {}) },
     clientId: p?.clientId ?? '', clientSecret: '', clearSecret: false,
     mappings: (p?.mappings ?? []).map((m, i) => ({ ...m, key: i + 1 })), defaultRoleId: p?.defaultRoleId ?? '',
-    groupsClaim: p?.groupsClaim ?? '', scopes: p?.scopes ?? '', sessionMaxHours: p?.sessionMaxHours ? String(p.sessionMaxHours) : '',
+    groupsClaim: p?.groupsClaim ?? '', scopes: p?.scopes ?? '', sessionMaxHours: p?.sessionMaxHours ? String(p.sessionMaxHours) : '', deviceLogin: p?.deviceLogin === true,
   };
 }
 
@@ -105,7 +105,7 @@ export function AccessFormPage() {
     const body: SsoProviderBody = {
       label: draft.label.trim(), enabled: draft.enabled, params: draft.params, clientId: draft.clientId.trim(),
       mappings: draft.mappings.map(({ key: _k, ...m }) => ({ ...m, group: m.group.trim() })),
-      defaultRoleId: draft.defaultRoleId || null, groupsClaim: draft.groupsClaim.trim() || null, scopes: draft.scopes.trim() || null, sessionMaxHours: hours,
+      defaultRoleId: draft.defaultRoleId || null, groupsClaim: draft.groupsClaim.trim() || null, scopes: draft.scopes.trim() || null, sessionMaxHours: hours, deviceLogin: draft.deviceLogin,
       ...(draft.clearSecret ? { clientSecret: '' } : draft.clientSecret ? { clientSecret: draft.clientSecret } : {}),
     };
     try {
@@ -229,6 +229,11 @@ export function AccessFormPage() {
             <div className="form-group">
               <Toggle checked={draft.enabled} onChange={v => patch({ enabled: v })} disabled={ro} label={t('access.form.enabled')} hint={t('access.form.enabledHint')} />
               {err('enabled')}
+            </div>
+
+            <div className="form-group">
+              <Toggle checked={draft.deviceLogin} onChange={v => patch({ deviceLogin: v })} disabled={ro} label={t('access.form.deviceLogin')} hint={t('access.form.deviceLoginHint')} />
+              {err('deviceLogin')}
             </div>
 
             <div className="form-group">

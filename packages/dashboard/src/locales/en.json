@@ -3256,10 +3256,32 @@
         "sso_failed": "Single sign-on failed.",
         "sso_domain_not_allowed": "This account is not allowed: only Google Workspace accounts of the allowed domains can sign in.",
         "sso_groups_overage": "You belong to too many groups for the identity provider to list them. Ask the administrator to reduce them.",
-        "local_login_disabled": "Password login is turned off: sign in with single sign-on."
+        "local_login_disabled": "Password login is turned off: sign in with single sign-on.",
+        "sso_device_expired": "This code is unknown, expired or already used. Start again from the command line.",
+        "sso_device_login_off": "Command line sign-in without a browser is turned off for this sign-in system.",
+        "sso_device_provider_mismatch": "The command line asked for another sign-in system.",
+        "rate_limited": "Too many attempts. Wait a minute and try again.",
+        "sso_device_unconfirmed": "Type the code on this page, in this browser, before you sign in."
       },
       "signInWith": "Sign in with {{name}}",
-      "onlySso": "Password login is turned off: sign in with single sign-on."
+      "onlySso": "Password login is turned off: sign in with single sign-on.",
+      "device": {
+        "title": "Authorise the command line",
+        "intro": "Type the code shown in your terminal.",
+        "codeLabel": "Code from the terminal",
+        "continue": "Continue",
+        "checking": "Checking…",
+        "otherCode": "Use another code",
+        "warning": "Continue only if you started this sign-in from your own terminal and these details match.",
+        "system": "Sign-in system",
+        "requested": "Requested",
+        "ip": "IP address",
+        "host": "Computer (declared by the client)",
+        "version": "Command line version (declared by the client)",
+        "approvedTitle": "Command line authorised",
+        "approvedText": "Go back to the terminal.",
+        "back": "Back to dashboard"
+      }
     }
   },
   "setup": {
@@ -4850,7 +4872,9 @@
       "scopes": "Scopes",
       "scopesHint": "Space-separated. Leave empty for the type's default.",
       "sessionMaxHours": "Session duration (hours)",
-      "sessionMaxHoursHint": "How long a session can be renewed after the identity provider login, 1 to 720. Then a new login is required. Default 12."
+      "sessionMaxHoursHint": "How long a session can be renewed after the identity provider login, 1 to 720. Then a new login is required. Default 12.",
+      "deviceLogin": "Command line sign-in without a browser",
+      "deviceLoginHint": "For SSH, containers and CI: the person types on another device a code shown by the command line."
     }
   },
   "apiErrors": {

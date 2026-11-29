@@ -159,6 +159,31 @@ A user limited to some routers sees and manages only those (same rule as a local
 
 Whoever saves the configuration can only map roles whose permissions they hold themselves.
 
+## Command line without a browser {#device-login}
+
+`routerly auth login --sso` needs a browser on the same computer. Over SSH, in a container or in CI use the device flow: the command line shows an address and a code, you sign in on any other device.
+
+It is **off** until the administrator turns it on for a sign-in system: **Settings › Access › the system › Command line sign-in without a browser**, or:
+
+```bash
+routerly sso set corp-kc --device-login on
+routerly auth login --sso --device --url https://routerly.example.com   # [--provider <id>] [--alias <name>]
+```
+
+1. The command prints `<publicUrl>/dashboard/login?device` and a code like `BCDF-GHJK`, valid 10 minutes, and waits.
+2. Open the address on any device and type the code. The page shows where the request comes from: sign-in system, time, IP address seen by the server, and the computer name and command line version declared by the client.
+3. Check them, then sign in with the one button of that system. The page says *Command line authorised*; the command saves the account as `--sso` does.
+
+The dashboard session of the browser you use does not change, and each client (browser, command line) keeps its own session: refreshing one never signs the other out. An account keeps at most 10 sessions; the 11th login drops the one refreshed longest ago. Group mapping, suspension and session duration apply as for any single sign-on login.
+
+**Phishing.** A code is a request to give a terminal your identity. Type a code only if you started the command yourself and the shown origin matches. Routerly never puts the code in a link, and only the browser where the code was typed can approve it (a cookie set on that page): a link to the sign-in, or to the identity provider, sent by someone else is refused with `sso_device_unconfirmed`. Type the code and sign in on the address the command line printed. Every request, approval and refusal is in the audit log (`sso:device_requested`, `sso:login` with `via: device`, `sso:device_denied`), without the codes.
+
+**Public URL.** The address printed and the return from the identity provider use it: with the default `http://localhost:3000` the flow works only on the server itself (the command warns).
+
+**Behind a reverse proxy** the IP address shown and logged is the proxy's: Routerly does not read `X-Forwarded-For`.
+
+Pending codes are kept in memory: after a restart of the service, run the command again.
+
 ## Session and revocation
 
 Routerly does not call the provider again after the login, so it cannot see a group change or a disabled user by itself. Instead the session has a limit:
@@ -176,7 +201,7 @@ If an existing SSO account signs in and its groups match no rule (and there is n
 
 - **The identity provider does not answer** (stopped, wrong address, firewall): the login page shows "The identity provider does not answer" and `routerly sso test` / `routerly auth login --sso` print `Identity provider unreachable (host): reason`. Routerly checks the provider (3 seconds) before sending anyone there, and waits at most 5 seconds for its token endpoint and keys. Discovery documents are cached for 5 minutes.
 - **Wrong client secret or redirect URI**: the message of the provider's token endpoint (for example `HTTP 401: Invalid client secret`) is shown after the login.
-- **Too many requests**: `start`, `callback` and `exchange` accept 30 requests a minute from one IP (`429 rate_limited`, with `Retry-After`) and at most 10,000 logins in progress (`503 sso_busy`).
+- **Too many requests**: `start`, `callback`, `exchange`, `device` and `device/lookup` accept 30 requests a minute from one IP (`429 rate_limited`, with `Retry-After`) and at most 10,000 logins in progress (`503 sso_busy`).
 
 ## Only SSO
 

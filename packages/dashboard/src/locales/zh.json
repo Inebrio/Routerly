@@ -3256,10 +3256,32 @@
         "sso_failed": "单点登录失败。",
         "sso_domain_not_allowed": "不允许此账户：只有允许域的 Google Workspace 账户可以登录。",
         "sso_groups_overage": "您所属的组过多，身份提供方无法列出。请让管理员减少组数。",
-        "local_login_disabled": "密码登录已关闭：请使用单点登录。"
+        "local_login_disabled": "密码登录已关闭：请使用单点登录。",
+        "sso_device_expired": "此代码未知、已过期或已使用。请在命令行中重新开始。",
+        "sso_device_login_off": "此登录系统未启用无需浏览器的命令行登录。",
+        "sso_device_provider_mismatch": "命令行请求的是另一个登录系统。",
+        "rate_limited": "尝试次数过多。请等待一分钟后重试。",
+        "sso_device_unconfirmed": "请先在此浏览器的本页面输入代码，然后再登录。"
       },
       "signInWith": "使用 {{name}} 登录",
-      "onlySso": "密码登录已关闭：请使用单点登录。"
+      "onlySso": "密码登录已关闭：请使用单点登录。",
+      "device": {
+        "title": "授权命令行",
+        "intro": "请输入终端中显示的代码。",
+        "codeLabel": "终端中的代码",
+        "continue": "继续",
+        "checking": "正在检查…",
+        "otherCode": "使用其他代码",
+        "warning": "仅当此登录是您从自己的终端发起且以下信息一致时才继续。",
+        "system": "登录系统",
+        "requested": "请求时间",
+        "ip": "IP 地址",
+        "host": "计算机（由客户端声明）",
+        "version": "命令行版本（由客户端声明）",
+        "approvedTitle": "命令行已授权",
+        "approvedText": "请返回终端。",
+        "back": "返回仪表板"
+      }
     }
   },
   "setup": {
@@ -4850,7 +4872,9 @@
       "scopes": "作用域",
       "scopesHint": "空格分隔。留空以使用该类型的默认值。",
       "sessionMaxHours": "会话时长（小时）",
-      "sessionMaxHoursHint": "在身份提供方登录后，会话可续期的最长时间，范围 1 到 720 小时。超过后需要重新登录。默认 12 小时。"
+      "sessionMaxHoursHint": "在身份提供方登录后，会话可续期的最长时间，范围 1 到 720 小时。超过后需要重新登录。默认 12 小时。",
+      "deviceLogin": "无需浏览器的命令行登录",
+      "deviceLoginHint": "适用于 SSH、容器和 CI：用户在另一台设备上输入命令行显示的代码。"
     }
   },
   "apiErrors": {

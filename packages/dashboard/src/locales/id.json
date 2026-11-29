@@ -3256,10 +3256,32 @@
         "sso_failed": "Single sign-on gagal.",
         "sso_domain_not_allowed": "Akun ini tidak diizinkan: hanya akun Google Workspace dari domain yang diizinkan yang dapat masuk.",
         "sso_groups_overage": "Anda berada di terlalu banyak grup sehingga penyedia identitas tidak dapat mendaftarkannya. Minta administrator menguranginya.",
-        "local_login_disabled": "Login dengan kata sandi dimatikan: masuk menggunakan SSO."
+        "local_login_disabled": "Login dengan kata sandi dimatikan: masuk menggunakan SSO.",
+        "sso_device_expired": "Kode ini tidak dikenal, kedaluwarsa, atau sudah dipakai. Mulai lagi dari baris perintah.",
+        "sso_device_login_off": "Masuk dari baris perintah tanpa browser dimatikan untuk sistem masuk ini.",
+        "sso_device_provider_mismatch": "Baris perintah meminta sistem masuk lain.",
+        "rate_limited": "Terlalu banyak percobaan. Tunggu satu menit lalu coba lagi.",
+        "sso_device_unconfirmed": "Ketik kode di halaman ini, di browser ini, sebelum masuk."
       },
       "signInWith": "Masuk dengan {{name}}",
-      "onlySso": "Login dengan kata sandi dimatikan: masuk menggunakan SSO."
+      "onlySso": "Login dengan kata sandi dimatikan: masuk menggunakan SSO.",
+      "device": {
+        "title": "Otorisasi baris perintah",
+        "intro": "Ketik kode yang ditampilkan di terminal Anda.",
+        "codeLabel": "Kode dari terminal",
+        "continue": "Lanjutkan",
+        "checking": "Memeriksa…",
+        "otherCode": "Gunakan kode lain",
+        "warning": "Lanjutkan hanya jika Anda memulai proses masuk ini dari terminal Anda sendiri dan detailnya cocok.",
+        "system": "Sistem masuk",
+        "requested": "Diminta",
+        "ip": "Alamat IP",
+        "host": "Komputer (dinyatakan oleh klien)",
+        "version": "Versi baris perintah (dinyatakan oleh klien)",
+        "approvedTitle": "Baris perintah diotorisasi",
+        "approvedText": "Kembali ke terminal.",
+        "back": "Kembali ke dasbor"
+      }
     }
   },
   "setup": {
@@ -4850,7 +4872,9 @@
       "scopes": "Scopes",
       "scopesHint": "Dipisah spasi. Kosongkan untuk default tipe ini.",
       "sessionMaxHours": "Durasi sesi (jam)",
-      "sessionMaxHoursHint": "Berapa lama sesi dapat diperpanjang setelah login penyedia identitas, 1 sampai 720. Setelah itu diperlukan login baru. Default 12."
+      "sessionMaxHoursHint": "Berapa lama sesi dapat diperpanjang setelah login penyedia identitas, 1 sampai 720. Setelah itu diperlukan login baru. Default 12.",
+      "deviceLogin": "Masuk dari baris perintah tanpa browser",
+      "deviceLoginHint": "Untuk SSH, kontainer, dan CI: orang tersebut mengetik di perangkat lain kode yang ditampilkan baris perintah."
     }
   },
   "apiErrors": {

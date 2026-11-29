@@ -3256,10 +3256,32 @@
         "sso_failed": "SSO imeshindwa.",
         "sso_domain_not_allowed": "Akaunti hii hairuhusiwi: tu akaunti za Google Workspace za vikoa vilivyoidhinishwa zinaweza kuingia.",
         "sso_groups_overage": "Umejiunga na vikundi vingi sana kwa mtoa utambulisho kuvitaja. Muombe msimamizi avipunguze.",
-        "local_login_disabled": "Kuingia kwa nenosiri kumezimwa: ingia kwa SSO."
+        "local_login_disabled": "Kuingia kwa nenosiri kumezimwa: ingia kwa SSO.",
+        "sso_device_expired": "Msimbo huu haujulikani, umeisha muda au tayari umetumika. Anza tena kutoka mstari wa amri.",
+        "sso_device_login_off": "Kuingia kupitia mstari wa amri bila kivinjari kumezimwa kwa mfumo huu wa kuingia.",
+        "sso_device_provider_mismatch": "Mstari wa amri uliomba mfumo mwingine wa kuingia.",
+        "rate_limited": "Majaribio mengi mno. Subiri dakika moja kisha ujaribu tena.",
+        "sso_device_unconfirmed": "Andika msimbo kwenye ukurasa huu, katika kivinjari hiki, kabla ya kuingia."
       },
       "signInWith": "Ingia na {{name}}",
-      "onlySso": "Kuingia kwa nenosiri kumezimwa: ingia kwa SSO."
+      "onlySso": "Kuingia kwa nenosiri kumezimwa: ingia kwa SSO.",
+      "device": {
+        "title": "Idhinisha mstari wa amri",
+        "intro": "Andika msimbo unaoonyeshwa kwenye terminali yako.",
+        "codeLabel": "Msimbo kutoka terminali",
+        "continue": "Endelea",
+        "checking": "Inakagua…",
+        "otherCode": "Tumia msimbo mwingine",
+        "warning": "Endelea tu ikiwa wewe ndiye uliyeanzisha uingiaji huu kutoka terminali yako na maelezo yanalingana.",
+        "system": "Mfumo wa kuingia",
+        "requested": "Iliombwa",
+        "ip": "Anwani ya IP",
+        "host": "Kompyuta (kama ilivyotajwa na kiteja)",
+        "version": "Toleo la mstari wa amri (kama lilivyotajwa na kiteja)",
+        "approvedTitle": "Mstari wa amri umeidhinishwa",
+        "approvedText": "Rudi kwenye terminali.",
+        "back": "Rudi kwenye dashibodi"
+      }
     }
   },
   "setup": {
@@ -4850,7 +4872,9 @@
       "scopes": "Scopes",
       "scopesHint": "Zimetengwa kwa nafasi. Acha tupu kwa default ya aina hii.",
       "sessionMaxHours": "Muda wa kikao (saa)",
-      "sessionMaxHoursHint": "Kwa muda gani kikao kinaweza kusasishwa baada ya kuingia kwa mtoa utambulisho, 1 hadi 720. Kisha kuingia upya kutahitajika. Chaguo-msingi 12."
+      "sessionMaxHoursHint": "Kwa muda gani kikao kinaweza kusasishwa baada ya kuingia kwa mtoa utambulisho, 1 hadi 720. Kisha kuingia upya kutahitajika. Chaguo-msingi 12.",
+      "deviceLogin": "Kuingia kupitia mstari wa amri bila kivinjari",
+      "deviceLoginHint": "Kwa SSH, makontena na CI: mtu huandika kwenye kifaa kingine msimbo unaoonyeshwa na mstari wa amri."
     }
   },
   "apiErrors": {

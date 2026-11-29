@@ -12,6 +12,10 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Added
+- Single sign-on from the command line without a local browser (ROUT-827): `routerly auth login --sso --device` prints an address and a code to approve on any device (SSH, containers, CI). Off until a sign-in system turns on **Command line sign-in without a browser** (API `deviceLogin`, CLI `sso set <id> --device-login on`). New public routes `POST /api/auth/sso/device`, `/device/lookup`, `/device/token`.
+
+### Changed
+- Each signed-in client (browser, command line) keeps its own refresh token, at most 10 per account (ROUT-827): a new login no longer ends the refresh of the others. A startup migration moves `refreshTokenHash` to `refreshTokens` in `users.json` (backup taken, open sessions stay valid).
 - **GitHub Copilot provider** (`github-copilot`, ROUT-655): authorize an account with the GitHub device flow (`routerly connections authorize`, or **Authorize with GitHub** in the dashboard), then import the models of its subscription, read from the account (`routerly connections catalog` and `import`, or **Import from the catalog** in the dashboard). Chat, tools, images and streaming work on the OpenAI and Anthropic lanes. The GitHub token never leaves the service (stored encrypted) and the short-lived Copilot token is renewed in memory; a revoked authorization asks to authorize again, and token-exchange errors and rate limits feed health and fallback like any provider error. A revoked authorization is reported in the dashboard language, with a link to authorize the connection again. Management API: `POST /api/connections/github-copilot/device-code` and `/device-poll` (`connections:manage`); `POST|PATCH /api/connections` accept `credentials.authorizationId`; errors `authorization_expired` and `github_unreachable`. The headers Copilot requires are added on the upstream hop only. Unofficial integration, not verified against a real account.
 
 ### Fixed

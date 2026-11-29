@@ -15,6 +15,7 @@ import {
 import { apiWith, api, ApiError } from '../api.js';
 import { ask } from '../prompt.js';
 import { ssoBrowserLogin } from '../lib/sso-login.js';
+import { ssoDeviceLogin, isLocalAddress, looksHeadless, DEVICE_LOGIN_HINT, type DeviceStart } from '../lib/sso-device.js';
 import { recoverLocalLogin } from '../lib/local-login.js';
 
 interface LoginResponse {
@@ -37,14 +38,35 @@ interface MeResponse {
 }
 
 /** Which sign-in system: the one given, the only active one, or (in a terminal) a choice; otherwise an error that lists them. */
-async function chooseSsoProvider(serverUrl: string, given: string | undefined): Promise<string | undefined> {
+async function chooseSsoProvider(serverUrl: string, given: string | undefined, device = false): Promise<string | undefined> {
   if (given) return given;
-  const cfg = await apiWith<{ providers?: Array<{ id: string; label: string }> }>({ alias: '', serverUrl, email: '', token: '', expiresAt: 0 }, 'GET', '/api/auth/sso/config');
-  const list = cfg.providers ?? [];
+  const cfg = await apiWith<{ providers?: Array<{ id: string; label: string; deviceLogin?: boolean }> }>({ alias: '', serverUrl, email: '', token: '', expiresAt: 0 }, 'GET', '/api/auth/sso/config');
+  const all = cfg.providers ?? [];
+  const list = device ? all.filter((p) => p.deviceLogin) : all;
+  if (device && !list.length) throw new Error(all.length ? `No sign-in system allows signing in without a browser on this computer. ${DEVICE_LOGIN_HINT}` : 'Single sign-on is not enabled');
   if (list.length <= 1) return list[0]?.id;
   if (!process.stdin.isTTY) throw new Error(`Several sign-in systems are active: pass --provider <id> (${list.map((p) => p.id).join(', ')})`);
   const { id } = await ask([{ type: 'select', name: 'id', message: 'Sign in with:', choices: list.map((p) => ({ name: `${p.label} (${p.id})`, value: p.id })) }]);
   return id as string;
+}
+
+/** Save the account of a finished single sign-on login (browser or device flow) and make it current. */
+async function saveSsoSession(res: LoginResponse, serverUrl: string, wantedAlias: string | undefined): Promise<void> {
+  let expiresAt = Date.now() + 3600_000;
+  try { expiresAt = (JSON.parse(Buffer.from(res.token.split('.')[0]!, 'base64url').toString()) as { exp?: number }).exp ?? expiresAt; } catch { /* keep default */ }
+  const alias = wantedAlias ?? res.user.email.split('@')[0]!.toLowerCase().replace(/[^a-z0-9._-]/g, '-');
+  await saveAccount({ alias, serverUrl, email: res.user.email, token: res.token, expiresAt, role: res.user.role, ...(res.refreshToken !== undefined ? { refreshToken: res.refreshToken } : {}) });
+  await switchAccount(alias);
+  console.log(chalk.green(`✓ Logged in as ${chalk.bold(res.user.email)} (role: ${res.user.role}) through single sign-on`));
+  console.log(chalk.gray(`  Account saved as "${alias}" → ${serverUrl}`));
+}
+
+function printDeviceCode(d: DeviceStart): void {
+  console.log(`Open this address in a browser, on any device:\n  ${d.verificationUri}`);
+  console.log(`and type this code:  ${chalk.bold(d.userCode)}`);
+  console.log(chalk.gray('Type it only because you started this command yourself.'));
+  if (isLocalAddress(d.verificationUri)) console.log(chalk.yellow('Warning: this address uses localhost and works only on the server. Set the public URL: routerly service configure --public-url https://routerly.example.com'));
+  console.log(chalk.gray(`Waiting for the sign-in (the code lasts ${Math.round(d.expiresIn / 60)} minutes)...`));
 }
 
 export function makeAuthCommand(): Command {
@@ -66,6 +88,7 @@ Examples:
 
   # Single sign-on through the identity provider (opens the browser)
   routerly auth login --sso --url http://prod.example.com
+  routerly auth login --sso --device --url https://routerly.example.com
 
   # Login to a staging server
   routerly auth login --url http://staging.example.com --email dev@example.com --alias staging
@@ -77,13 +100,19 @@ Examples:
     .option('--token <token>', 'Log in with a management API token (routerly token create) instead of email and password')
     .option('--sso', 'Log in through single sign-on (opens the browser)')
     .option('--provider <id>', 'With --sso: the sign-in system to use (routerly sso list); asked when several are active')
+    .option('--device', 'With --sso: no browser on this computer (SSH, container, CI): type a code on another device')
     .option('--overwrite', 'Non-interactive login (--email and --password given): replace the saved account when the email or alias already exists')
-    .action(async (opts: { url?: string; email?: string; password?: string; alias?: string; token?: string; sso?: boolean; provider?: string; overwrite?: boolean }) => {
+    .action(async (opts: { url?: string; email?: string; password?: string; alias?: string; token?: string; sso?: boolean; provider?: string; device?: boolean; overwrite?: boolean }) => {
       let { email, password } = opts;
       // With both --email and --password the command never prompts (scripts, CI).
       const scripted = Boolean(email && password);
       const defaultUrl = opts.url ?? (await getDefaultServiceUrl()) ?? 'http://localhost:3000';
       const serverUrl = defaultUrl.replace(/\/$/, '');
+
+      if (opts.device && !opts.sso) {
+        console.error(chalk.red('Error: --device works only with --sso: routerly auth login --sso --device'));
+        process.exit(1);
+      }
 
       if (opts.token) {
         try {
@@ -102,18 +131,17 @@ Examples:
 
       if (opts.sso) {
         try {
-          const provider = await chooseSsoProvider(serverUrl, opts.provider);
+          const provider = await chooseSsoProvider(serverUrl, opts.provider, opts.device);
+          if (opts.device) {
+            await saveSsoSession(await ssoDeviceLogin<LoginResponse>(serverUrl, provider, printDeviceCode), serverUrl, opts.alias);
+            return;
+          }
+          if (looksHeadless()) console.log(chalk.gray('No browser on this computer? Use: routerly auth login --sso --device'));
           const ticket = await ssoBrowserLogin(serverUrl, provider, url => console.log(chalk.gray(`Open this address if the browser does not start:\n  ${url}`)));
-          const res = await apiWith<LoginResponse>({ alias: '', serverUrl, email: '', token: '', expiresAt: 0 }, 'POST', '/api/auth/sso/exchange', { ticket });
-          let expiresAt = Date.now() + 3600_000;
-          try { expiresAt = (JSON.parse(Buffer.from(res.token.split('.')[0]!, 'base64url').toString()) as { exp?: number }).exp ?? expiresAt; } catch { /* keep default */ }
-          const alias = opts.alias ?? res.user.email.split('@')[0]!.toLowerCase().replace(/[^a-z0-9._-]/g, '-');
-          await saveAccount({ alias, serverUrl, email: res.user.email, token: res.token, expiresAt, role: res.user.role, ...(res.refreshToken !== undefined ? { refreshToken: res.refreshToken } : {}) });
-          await switchAccount(alias);
-          console.log(chalk.green(`✓ Logged in as ${chalk.bold(res.user.email)} (role: ${res.user.role}) through single sign-on`));
-          console.log(chalk.gray(`  Account saved as "${alias}" → ${serverUrl}`));
+          await saveSsoSession(await apiWith<LoginResponse>({ alias: '', serverUrl, email: '', token: '', expiresAt: 0 }, 'POST', '/api/auth/sso/exchange', { ticket }), serverUrl, opts.alias);
         } catch (err) {
-          console.error(chalk.red(`Login failed: ${(err as Error).message}`));
+          const hint = err instanceof ApiError && err.code === 'sso_device_login_off' ? `. ${DEVICE_LOGIN_HINT}` : '';
+          console.error(chalk.red(`Login failed: ${(err as Error).message}${hint}`));
           process.exit(1);
         }
         return;

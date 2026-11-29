@@ -4,7 +4,7 @@ import type { PermissionCheckStatus } from '@routerly/shared';
 import { ask } from './prompt.js';
 
 export class ApiError extends Error {
-  constructor(public readonly status: number, message: string, public readonly code?: string) {
+  constructor(public readonly status: number, message: string, public readonly code?: string, public readonly retryAfter?: number) {
     super(message);
     this.name = 'ApiError';
   }
@@ -19,6 +19,8 @@ const PERMISSION_EXEMPT_PATHS = new Set([
   '/api/auth/refresh',
   '/api/auth/sso/config',
   '/api/auth/sso/exchange',
+  '/api/auth/sso/device',
+  '/api/auth/sso/device/token',
   '/api/system/permissions',
   '/api/system/permissions/fix',
 ]);
@@ -145,7 +147,8 @@ async function rawRequest<T>(
     // Machine code of the service error contract ({ error: code, message }), when present.
     const code = body.message && typeof body.error === 'string' ? body.error : undefined;
     // The `model_not_selectable` sentence already names every model and the fix: the field paths would only repeat it.
-    throw new ApiError(res.status, why && code !== 'model_not_selectable' ? `${text}: ${why}` : text, code);
+    const retryAfter = res.status === 429 ? Number(res.headers?.get('retry-after') ?? '') || undefined : undefined;
+    throw new ApiError(res.status, why && code !== 'model_not_selectable' ? `${text}: ${why}` : text, code, retryAfter);
   }
 
   return data as T;

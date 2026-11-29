@@ -482,3 +482,12 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 ## Added by ROUT-626 (SSO test, 29/11/2026)
 - Read-only user on a sign-in system page: `GET /api/roles` answers 403 (console error) and the Role selects show the role id (`admin`, `operator`) instead of the name. `packages/dashboard/src/pages/AccessFormPage.tsx` (roles load).
 - Login with an email already used by another account: the dashboard shows only the translated `sso_failed` text, without the reason. The refusal needs its own error code, translated in every locale (`packages/service/src/modules/sso/routes.ts`, `provision`).
+
+## Added by ROUT-827 (command line sign-in without a browser, 29/11/2026)
+- **Pending device codes are in memory** like browser login attempts: one service instance, lost on restart (`modules/sso/device.ts`). Status: open.
+- **Client IP behind a reverse proxy**: the service does not set `trustProxy`, so the origin shown to the approver, the audit entries and the per-IP rate limit see the proxy address. Good looks like: a configured trusted proxy. Status: open (documented in the guide).
+- **No server-side logout**: logging out deletes the tokens on the client only; the refresh token stays valid on the server until it is among the 10 oldest. Password change and 2FA reset do not revoke sessions either (`modules/auth/refresh-tokens.ts` has `revokeAllRefreshTokens` ready). Status: open.
+- **Dashboard login with 2FA drops the refresh token**: `LoginPage` calls `loginDirect(result.token, result.user)` without `result.refreshToken`, so the session cannot be refreshed. Status: open.
+- **Other user writes still rewrite `users.json` from an earlier read** (`writeConfig('users', ...)` in `modules/api/api.ts`: profile, 2FA setup, access tokens, user admin): one racing a login can drop the session just issued. Good looks like: `updateConfig` everywhere. Status: open.
+
+- **`btn-ghost` has no style**: the class is used (2FA step of `pages/LoginPage.tsx` and others, `grep -rn btn-ghost packages/dashboard/src`) but not defined in `index.css`, so the button renders as a browser default (grey, black text, also in dark). ROUT-827 uses `btn-secondary`. Good looks like: the class defined or replaced everywhere. Status: open.
