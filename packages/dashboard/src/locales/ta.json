@@ -3447,7 +3447,7 @@
         "totalCalls": "कुल कॉल",
         "completionCalls": "समापन कॉल",
         "routerCalls": "रूटर कॉल",
-        "routerCallsHint": "Routing-policy decision calls (\"$t(common.routingPolicies.labels.llm)\", \"$t(common.routingPolicies.labels.semantic-intent)\"), not routed requests",
+        "routerCallsHint": "Routerly வழித்தடத்தை முடிவு செய்ய செய்யும் மாடல் அழைப்புகள், வழித்தடப்பட்ட கோரிக்கைகள் அல்ல",
         "guardrailCalls": "गार्डरेल कॉल",
         "blockedCalls": "ब्लॉक किए गए कॉल",
         "errors": "त्रुटियाँ"

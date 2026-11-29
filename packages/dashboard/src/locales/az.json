@@ -3447,7 +3447,7 @@
         "totalCalls": "Ümumi çağırışlar",
         "completionCalls": "Tamamlama çağırışları",
         "routerCalls": "Router çağırışları",
-        "routerCallsHint": "Yönləndirmə siyasəti qərar çağırışları (\"$t(common.routingPolicies.labels.llm)\", \"$t(common.routingPolicies.labels.semantic-intent)\"), yönləndirilməmiş sorğular deyil.",
+        "routerCallsHint": "Routerly-nin marşrutlaşdırmanı seçmək üçün etdiyi model çağırışları, yönləndirilən sorğular deyil",
         "guardrailCalls": "Mühafizə çağırışları",
         "blockedCalls": "Bloklanmış çağırışlar",
         "errors": "Xətalar"

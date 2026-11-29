@@ -3447,7 +3447,7 @@
         "totalCalls": "Totalt samtal",
         "completionCalls": "Completion-samtal",
         "routerCalls": "Routersamtal",
-        "routerCallsHint": "Routing-policy decision calls („$t(common.routingPolicies.labels.llm)“, „$t(common.routingPolicies.labels.semantic-intent)“), not routed requests",
+        "routerCallsHint": "Modellanrop som Routerly gör för att avgöra routningen, inte de routade förfrågningarna",
         "guardrailCalls": "Skyddskontrollsamtal",
         "blockedCalls": "Blockerade samtal",
         "errors": "Fel"

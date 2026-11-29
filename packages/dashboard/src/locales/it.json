@@ -3486,7 +3486,7 @@
         "totalCalls": "Chiamate totali",
         "completionCalls": "Chiamate di completamento",
         "routerCalls": "Chiamate router",
-        "routerCallsHint": "Chiamate di decisione della policy di routing («$t(common.routingPolicies.labels.llm)», «$t(common.routingPolicies.labels.semantic-intent)»), non le richieste instradate",
+        "routerCallsHint": "Chiamate a modelli che Routerly fa per decidere l'instradamento, non le richieste instradate",
         "guardrailCalls": "Chiamate guardrail",
         "blockedCalls": "Chiamate bloccate",
         "errors": "Errori"

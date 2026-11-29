@@ -3447,7 +3447,7 @@
         "totalCalls": "Total panggilan",
         "completionCalls": "Panggilan penyelesaian",
         "routerCalls": "Panggilan router",
-        "routerCallsHint": "Routing-policy decision calls („$t(common.routingPolicies.labels.llm)”, „$t(common.routingPolicies.labels.semantic-intent)”), not routed requests",
+        "routerCallsHint": "Panggilan ke model yang dibuat Routerly untuk memutuskan perutean, bukan permintaan yang dirutekan",
         "guardrailCalls": "Panggilan penjaga",
         "blockedCalls": "Panggilan diblokir",
         "errors": "Kesalahan"

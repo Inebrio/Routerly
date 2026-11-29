@@ -3447,7 +3447,7 @@
         "totalCalls": "総呼び出し",
         "completionCalls": "補完呼び出し",
         "routerCalls": "ルーター呼び出し",
-        "routerCallsHint": "Routing-policy decision calls (「$t(common.routingPolicies.labels.llm)」, 「$t(common.routingPolicies.labels.semantic-intent)」), not routed requests",
+        "routerCallsHint": "Routerly がルーティングを決めるために行うモデル呼び出しで、ルーティングされたリクエストは含まない",
         "guardrailCalls": "ガードレール呼び出し",
         "blockedCalls": "ブロックされた呼び出し",
         "errors": "エラー"

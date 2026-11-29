@@ -3447,7 +3447,7 @@
         "totalCalls": "Totalt anrop",
         "completionCalls": "Ferdigstillelsesanrop",
         "routerCalls": "Ruter-anrop",
-        "routerCallsHint": "Routing-policy decision calls („$t(common.routingPolicies.labels.llm)“, „$t(common.routingPolicies.labels.semantic-intent)“), not routed requests",
+        "routerCallsHint": "Modellkall som Routerly gjør for å bestemme rutingen, ikke de rutede forespørslene",
         "guardrailCalls": "Sikrings-anrop",
         "blockedCalls": "Blokkerte anrop",
         "errors": "Feil"

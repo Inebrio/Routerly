@@ -3447,7 +3447,7 @@
         "totalCalls": "Celkem volání",
         "completionCalls": "Volání dokončení",
         "routerCalls": "Volání routeru",
-        "routerCallsHint": "Routing-policy decision calls („$t(common.routingPolicies.labels.llm)“, „$t(common.routingPolicies.labels.semantic-intent)“), not routed requests",
+        "routerCallsHint": "Volání modelů, která Routerly provádí při rozhodování o směrování, nikoli směrované požadavky",
         "guardrailCalls": "Volání ochranných mechanismů",
         "blockedCalls": "Blokovaná volání",
         "errors": "Chyby"

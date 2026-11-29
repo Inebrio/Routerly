@@ -3447,7 +3447,7 @@
         "totalCalls": "Всего вызовов",
         "completionCalls": "Вызовы завершения",
         "routerCalls": "Вызовы маршрутизатора",
-        "routerCallsHint": "Routing-policy decision calls («$t(common.routingPolicies.labels.llm)», «$t(common.routingPolicies.labels.semantic-intent)»), not routed requests",
+        "routerCallsHint": "Вызовы моделей, которые Routerly делает, чтобы выбрать маршрут, а не маршрутизированные запросы",
         "guardrailCalls": "Вызовы защиты",
         "blockedCalls": "Заблокированные вызовы",
         "errors": "Ошибки"

@@ -3447,7 +3447,7 @@
         "totalCalls": "Kabuuang tawag",
         "completionCalls": "Mga completion call",
         "routerCalls": "Mga router call",
-        "routerCallsHint": "Routing-policy decision calls (\"$t(common.routingPolicies.labels.llm)\", \"$t(common.routingPolicies.labels.semantic-intent)\"), not routed requests",
+        "routerCallsHint": "Mga tawag sa modelo na ginagawa ng Routerly para magpasya ng routing, hindi ang mga na-route na request",
         "guardrailCalls": "Mga guardrail call",
         "blockedCalls": "Mga nahadlangang tawag",
         "errors": "Mga error"

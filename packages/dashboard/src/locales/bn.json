@@ -3447,7 +3447,7 @@
         "totalCalls": "মোট কল",
         "completionCalls": "সমাপ্তি কল",
         "routerCalls": "রাউটার কল",
-        "routerCallsHint": "Routing-policy decision calls (\"$t(common.routingPolicies.labels.llm)\", \"$t(common.routingPolicies.labels.semantic-intent)\"), not routed requests",
+        "routerCallsHint": "রাউটিং ঠিক করতে Routerly যে মডেলগুলোকে কল করে, সেগুলোর কল; রুট হওয়া অনুরোধ নয়",
         "guardrailCalls": "গার্ডরেইল কল",
         "blockedCalls": "ব্লক করা কল",
         "errors": "ত্রুটি"

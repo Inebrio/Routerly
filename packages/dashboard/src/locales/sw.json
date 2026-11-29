@@ -3447,7 +3447,7 @@
         "totalCalls": "Simu za jumla",
         "completionCalls": "Simu za kamatafu",
         "routerCalls": "Simu za njia",
-        "routerCallsHint": "Routing-policy decision calls (\"$t(common.routingPolicies.labels.llm)\", \"$t(common.routingPolicies.labels.semantic-intent)\"), not routed requests",
+        "routerCallsHint": "Simu za modeli ambazo Routerly hufanya kuamua uelekezaji, si maombi yaliyoelekezwa",
         "guardrailCalls": "Simu za ngiti",
         "blockedCalls": "Simu za imedhibitiwa",
         "errors": "Hitilafu"

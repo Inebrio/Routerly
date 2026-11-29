@@ -3447,7 +3447,7 @@
         "totalCalls": "总调用",
         "completionCalls": "完成调用",
         "routerCalls": "路由器调用",
-        "routerCallsHint": "Routing-policy decision calls (「$t(common.routingPolicies.labels.llm)」, 「$t(common.routingPolicies.labels.semantic-intent)」), not routed requests",
+        "routerCallsHint": "Routerly 为决定路由而调用的模型，不是被路由的请求",
         "guardrailCalls": "防护栏调用",
         "blockedCalls": "已阻止调用",
         "errors": "错误"
