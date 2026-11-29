@@ -3261,7 +3261,8 @@
         "sso_device_login_off": "La connexion en ligne de commande sans navigateur est désactivée pour ce système de connexion.",
         "sso_device_provider_mismatch": "La ligne de commande a demandé un autre système de connexion.",
         "rate_limited": "Trop de tentatives. Attendez une minute et réessayez.",
-        "sso_device_unconfirmed": "Saisissez le code sur cette page, dans ce navigateur, avant de vous connecter."
+        "sso_device_unconfirmed": "Saisissez le code sur cette page, dans ce navigateur, avant de vous connecter.",
+        "sso_invalid_credentials": "Nom d'utilisateur ou mot de passe incorrect."
       },
       "signInWith": "Se connecter avec {{name}}",
       "onlySso": "La connexion par mot de passe est désactivée : connectez-vous via SSO.",
@@ -3281,7 +3282,9 @@
         "approvedTitle": "Ligne de commande autorisée",
         "approvedText": "Retournez au terminal.",
         "back": "Retour au tableau de bord"
-      }
+      },
+      "username": "Nom d'utilisateur",
+      "otherOptions": "Autres options de connexion"
     }
   },
   "setup": {
@@ -4799,6 +4802,14 @@
         "name": "OAuth 2.0",
         "description": "Un fournisseur compatible OAuth 2.0 (sans ID token) : la personne est identifiée via l'endpoint userinfo.",
         "register": "Enregistrez un client chez votre fournisseur avec cette adresse comme redirect URI, puis indiquez ses endpoints authorization, token et userinfo et les noms des champs dans la réponse userinfo."
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "Connexion avec le nom d'utilisateur et le mot de passe d'un annuaire LDAP."
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "Connexion avec le nom de compte Windows et le mot de passe d'un domaine Active Directory."
       }
     },
     "field": {
@@ -4819,13 +4830,24 @@
       "idField": "Champ ID",
       "emailField": "Champ e-mail",
       "nameField": "Champ nom",
-      "groupsField": "Champ groupes"
+      "groupsField": "Champ groupes",
+      "baseDn": "DN de base",
+      "userFilter": "Filtre utilisateur",
+      "groupBaseDn": "DN de base des groupes",
+      "groupFilter": "Filtre de groupes",
+      "security": "Sécurité de la connexion",
+      "caCertificate": "Certificat CA"
     },
     "fieldHint": {
       "tenantId": "Le GUID du tenant, pas \"common\" ni un nom de domaine.",
       "allowedDomains": "Séparés par des virgules. Seuls les comptes Google Workspace de ces domaines peuvent se connecter.",
       "idField": "Champ de la réponse userinfo qui identifie la personne ; il ne change jamais.",
-      "groupsField": "Optionnel. Sans cela, seul le rôle par défaut s'applique."
+      "groupsField": "Optionnel. Sans cela, seul le rôle par défaut s'applique.",
+      "ldap_serverUrl": "ldaps:// ou ldap://, avec le port s'il n'est pas standard.",
+      "ldap_userFilter": "Doit contenir {username}, remplacé par le nom saisi à la connexion.",
+      "ldap_idField": "Attribut qui identifie la personne ; il ne change jamais.",
+      "ldap_groupBaseDn": "Facultatif. Renseignez-le pour chercher les groupes ici au lieu de lire l'attribut de l'utilisateur. Seuls les membres directs comptent.",
+      "ldap_caCertificate": "Facultatif. Certificat PEM d'une autorité de certification privée."
     },
     "form": {
       "back": "Retour à la page $t(settings.tabs.access)",
@@ -4874,7 +4896,15 @@
       "sessionMaxHours": "Durée de session (heures)",
       "sessionMaxHoursHint": "Durée maximale de renouvellement d'une session après la connexion au fournisseur d'identité, de 1 à 720 heures. Ensuite, une nouvelle connexion est requise. Par défaut : 12.",
       "deviceLogin": "Connexion en ligne de commande sans navigateur",
-      "deviceLoginHint": "Pour SSH, les conteneurs et la CI : la personne saisit sur un autre appareil un code affiché par la ligne de commande."
+      "deviceLoginHint": "Pour SSH, les conteneurs et la CI : la personne saisit sur un autre appareil un code affiché par la ligne de commande.",
+      "bindDn": "DN de liaison",
+      "bindPassword": "Mot de passe de liaison",
+      "securityNone": "Aucune",
+      "plaintextWarning": "Sans chiffrement, les mots de passe circulent en clair sur le réseau.",
+      "testHintLdap": "Se connecte, s'authentifie avec le DN de liaison et lit le DN de base. Aucune connexion utilisateur n'est essayée.",
+      "testNeedsPassword": "Enregistrez, ou saisissez à nouveau le mot de passe de liaison, pour tester la connexion.",
+      "groupsAttribute": "Attribut des groupes",
+      "groupsAttributeHint": "Attribut utilisateur qui liste les groupes. Laissez vide pour memberOf. Ignoré si un DN de base des groupes est défini."
     }
   },
   "apiErrors": {

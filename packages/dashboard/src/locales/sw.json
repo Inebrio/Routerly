@@ -3261,7 +3261,8 @@
         "sso_device_login_off": "Kuingia kupitia mstari wa amri bila kivinjari kumezimwa kwa mfumo huu wa kuingia.",
         "sso_device_provider_mismatch": "Mstari wa amri uliomba mfumo mwingine wa kuingia.",
         "rate_limited": "Majaribio mengi mno. Subiri dakika moja kisha ujaribu tena.",
-        "sso_device_unconfirmed": "Andika msimbo kwenye ukurasa huu, katika kivinjari hiki, kabla ya kuingia."
+        "sso_device_unconfirmed": "Andika msimbo kwenye ukurasa huu, katika kivinjari hiki, kabla ya kuingia.",
+        "sso_invalid_credentials": "Jina la mtumiaji au nenosiri si sahihi."
       },
       "signInWith": "Ingia na {{name}}",
       "onlySso": "Kuingia kwa nenosiri kumezimwa: ingia kwa SSO.",
@@ -3281,7 +3282,9 @@
         "approvedTitle": "Mstari wa amri umeidhinishwa",
         "approvedText": "Rudi kwenye terminali.",
         "back": "Rudi kwenye dashibodi"
-      }
+      },
+      "username": "Jina la mtumiaji",
+      "otherOptions": "Chaguo nyingine za kuingia"
     }
   },
   "setup": {
@@ -4799,6 +4802,14 @@
         "name": "OAuth 2.0",
         "description": "Mtoa huduma anayezungumza OAuth 2.0 tu (hakuna ID token): mtu hutambulishwa kwa userinfo endpoint.",
         "register": "Sajili client kwa mtoa huduma wako na anwani hii kama redirect URI, kisha ingiza authorization, token na userinfo endpoints na majina ya nyambu katika jibu la userinfo."
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "Ingia kwa jina la mtumiaji na nenosiri la saraka ya LDAP."
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "Ingia kwa jina la akaunti ya Windows na nenosiri la kikoa cha Active Directory."
       }
     },
     "field": {
@@ -4819,13 +4830,24 @@
       "idField": "Shamba la ID",
       "emailField": "Shamba la barua pepe",
       "nameField": "Shamba la jina",
-      "groupsField": "Shamba la vikundi"
+      "groupsField": "Shamba la vikundi",
+      "baseDn": "DN ya msingi",
+      "userFilter": "Kichujio cha watumiaji",
+      "groupBaseDn": "DN ya msingi ya vikundi",
+      "groupFilter": "Kichujio cha vikundi",
+      "security": "Usalama wa muunganisho",
+      "caCertificate": "Cheti cha CA"
     },
     "fieldHint": {
       "tenantId": "GUID ya tenanti, sio \"common\" au jina la kikoa.",
       "allowedDomains": "Zimegawanywa kwa koma. Ni akaunti za Google Workspace za vikoa hivi pekee zinaweza kuingia.",
       "idField": "Sehemu ya jibu la userinfo inayemtambulisha mtu; haibadiliki kamwe.",
-      "groupsField": "Hiari. Bila hiyo jukumu la default pekee ndilo litatumika."
+      "groupsField": "Hiari. Bila hiyo jukumu la default pekee ndilo litatumika.",
+      "ldap_serverUrl": "ldaps:// au ldap://, pamoja na mlango ikiwa si wa kawaida.",
+      "ldap_userFilter": "Lazima iwe na {username}, ambayo hubadilishwa na jina lililoandikwa wakati wa kuingia.",
+      "ldap_idField": "Sifa inayomtambulisha mtu; haibadiliki kamwe.",
+      "ldap_groupBaseDn": "Si lazima. Jaza ili kutafuta vikundi hapa badala ya kusoma sifa ya mtumiaji. Wanachama wa moja kwa moja pekee ndio wanaohesabiwa.",
+      "ldap_caCertificate": "Si lazima. Cheti cha PEM cha mamlaka binafsi ya vyeti."
     },
     "form": {
       "back": "Rudi kwa $t(settings.tabs.access)",
@@ -4874,7 +4896,15 @@
       "sessionMaxHours": "Muda wa kikao (saa)",
       "sessionMaxHoursHint": "Kwa muda gani kikao kinaweza kusasishwa baada ya kuingia kwa mtoa utambulisho, 1 hadi 720. Kisha kuingia upya kutahitajika. Chaguo-msingi 12.",
       "deviceLogin": "Kuingia kupitia mstari wa amri bila kivinjari",
-      "deviceLoginHint": "Kwa SSH, makontena na CI: mtu huandika kwenye kifaa kingine msimbo unaoonyeshwa na mstari wa amri."
+      "deviceLoginHint": "Kwa SSH, makontena na CI: mtu huandika kwenye kifaa kingine msimbo unaoonyeshwa na mstari wa amri.",
+      "bindDn": "DN ya bind",
+      "bindPassword": "Nenosiri la bind",
+      "securityNone": "Hakuna",
+      "plaintextWarning": "Bila usimbaji fiche, manenosiri husafiri kwenye mtandao kama maandishi wazi.",
+      "testHintLdap": "Huunganisha, huingia kwa DN ya bind na kusoma DN ya msingi. Haijaribu kuingia kwa mtumiaji.",
+      "testNeedsPassword": "Hifadhi, au andika tena nenosiri la bind, ili kujaribu muunganisho.",
+      "groupsAttribute": "Sifa ya vikundi",
+      "groupsAttributeHint": "Sifa ya mtumiaji inayoorodhesha vikundi. Acha tupu kwa memberOf. Hupuuzwa wakati DN ya msingi ya vikundi imewekwa."
     }
   },
   "apiErrors": {

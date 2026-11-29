@@ -175,3 +175,26 @@ describe('ssoBrowserLogin (loopback return)', () => {
     await expect(p).rejects.toThrow(/unreachable \(idp:8080\)/);
   });
 });
+
+describe('sso commands with LDAP (ROUT-825)', () => {
+  const dir = { ...view, id: 'dir', label: 'Directory', type: 'ldap', params: { serverUrl: 'ldaps://dir', baseDn: 'dc=x', caCertificate: '-----BEGIN CERTIFICATE-----\nabc\n-----END CERTIFICATE-----' }, clientId: 'cn=svc,dc=x', publicUrlWarning: true };
+
+  it('show names bind DN and bind password and hides the redirect URI and the certificate', async () => {
+    mockApi.mockResolvedValueOnce(dir);
+    const lines = out();
+    await run('show', 'dir');
+    const text = lines.join('\n');
+    for (const s of ['Bind DN', 'Bind password', 'cn=svc,dc=x', 'memberOf']) expect(text).toContain(s);
+    for (const s of ['Redirect', 'public-url', 'BEGIN CERTIFICATE', 'Client ']) expect(text).not.toContain(s);
+  });
+
+  it('add reads --ca-certificate @file', async () => {
+    const { writeFileSync, mkdtempSync } = await import('node:fs');
+    const { tmpdir } = await import('node:os');
+    const file = `${mkdtempSync(`${tmpdir()}/ca-`)}/ca.pem`;
+    writeFileSync(file, 'PEM');
+    mockApi.mockResolvedValueOnce(dir);
+    await run('add', 'dir', '--type', 'ldap', '--server-url', 'ldaps://dir', '--base-dn', 'dc=x', '--client-id', 'cn=svc', '--client-secret', 's', '--ca-certificate', `@${file}`);
+    expect(mockApi.mock.calls[0]![2]).toMatchObject({ type: 'ldap', params: { serverUrl: 'ldaps://dir', baseDn: 'dc=x', caCertificate: 'PEM' } });
+  });
+});

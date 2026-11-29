@@ -13,6 +13,7 @@ import {
   getDefaultServiceUrl,
 } from '../store.js';
 import { apiWith, api, ApiError } from '../api.js';
+import { ssoTypeOf, type SsoTypeId } from '@routerly/shared';
 import { ask } from '../prompt.js';
 import { ssoBrowserLogin } from '../lib/sso-login.js';
 import { ssoDeviceLogin, isLocalAddress, looksHeadless, DEVICE_LOGIN_HINT, type DeviceStart } from '../lib/sso-device.js';
@@ -38,16 +39,34 @@ interface MeResponse {
 }
 
 /** Which sign-in system: the one given, the only active one, or (in a terminal) a choice; otherwise an error that lists them. */
-async function chooseSsoProvider(serverUrl: string, given: string | undefined, device = false): Promise<string | undefined> {
-  if (given) return given;
-  const cfg = await apiWith<{ providers?: Array<{ id: string; label: string; deviceLogin?: boolean }> }>({ alias: '', serverUrl, email: '', token: '', expiresAt: 0 }, 'GET', '/api/auth/sso/config');
+async function chooseSsoProvider(serverUrl: string, given: string | undefined, device = false): Promise<{ id?: string; password: boolean }> {
+  const cfg = await apiWith<{ providers?: Array<{ id: string; label: string; type: SsoTypeId; deviceLogin?: boolean }> }>({ alias: '', serverUrl, email: '', token: '', expiresAt: 0 }, 'GET', '/api/auth/sso/config');
   const all = cfg.providers ?? [];
+  const isPassword = (id: string | undefined) => { const type = all.find((p) => p.id === id)?.type; return !!type && ssoTypeOf(type)?.protocol === 'ldap'; };
+  // An unknown or inactive system keeps the browser flow: the server answers why.
+  if (given) return { id: given, password: isPassword(given) };
   const list = device ? all.filter((p) => p.deviceLogin) : all;
   if (device && !list.length) throw new Error(all.length ? `No sign-in system allows signing in without a browser on this computer. ${DEVICE_LOGIN_HINT}` : 'Single sign-on is not enabled');
-  if (list.length <= 1) return list[0]?.id;
-  if (!process.stdin.isTTY) throw new Error(`Several sign-in systems are active: pass --provider <id> (${list.map((p) => p.id).join(', ')})`);
-  const { id } = await ask([{ type: 'select', name: 'id', message: 'Sign in with:', choices: list.map((p) => ({ name: `${p.label} (${p.id})`, value: p.id })) }]);
-  return id as string;
+  let id = list.length <= 1 ? list[0]?.id : undefined;
+  if (!id && list.length > 1) {
+    if (!process.stdin.isTTY) throw new Error(`Several sign-in systems are active: pass --provider <id> (${list.map((p) => p.id).join(', ')})`);
+    id = (await ask([{ type: 'select', name: 'id', message: 'Sign in with:', choices: list.map((p) => ({ name: `${p.label} (${p.id})`, value: p.id })) }])).id as string;
+  }
+  return { ...(id ? { id } : {}), password: isPassword(id) };
+}
+
+/** Directory (LDAP) sign-in: user name and password from the options, or asked in a terminal. */
+async function ssoPasswordLogin(serverUrl: string, provider: string, username: string | undefined, password: string | undefined): Promise<LoginResponse> {
+  if ((!username || !password) && !process.stdin.isTTY) throw new Error(`"${provider}" takes a user name and password: pass --username and --password`);
+  if (!username || !password) {
+    const answers = await ask([
+      ...(!username ? [{ type: 'input', name: 'username', message: 'User name:' }] : []),
+      ...(!password ? [{ type: 'password', name: 'password', message: 'Password:', mask: '*' }] : []),
+    ]);
+    username ??= answers.username as string;
+    password ??= answers.password as string;
+  }
+  return apiWith<LoginResponse>({ alias: '', serverUrl, email: '', token: '', expiresAt: 0 }, 'POST', '/api/auth/sso/login', { provider, username, password });
 }
 
 /** Save the account of a finished single sign-on login (browser or device flow) and make it current. */
@@ -90,19 +109,23 @@ Examples:
   routerly auth login --sso --url http://prod.example.com
   routerly auth login --sso --device --url https://routerly.example.com
 
+  # LDAP / Active Directory sign-in system (user name and password, asked when not given)
+  routerly auth login --sso --provider dir --username ann
+
   # Login to a staging server
   routerly auth login --url http://staging.example.com --email dev@example.com --alias staging
 `)
     .option('--url <url>', 'Server base URL (defaults to URL set during installation)')
     .option('--email <email>', 'Account email')
-    .option('--password <password>', 'Account password')
+    .option('--password <password>', 'Account password (with --sso on an LDAP system: the directory password)')
     .option('--alias <alias>', 'Friendly name for this account (default: email address)')
     .option('--token <token>', 'Log in with a management API token (routerly token create) instead of email and password')
-    .option('--sso', 'Log in through single sign-on (opens the browser)')
+    .option('--sso', 'Log in through single sign-on (opens the browser; LDAP systems ask user name and password)')
     .option('--provider <id>', 'With --sso: the sign-in system to use (routerly sso list); asked when several are active')
+    .option('--username <name>', 'With --sso on an LDAP system: the directory user name')
     .option('--device', 'With --sso: no browser on this computer (SSH, container, CI): type a code on another device')
     .option('--overwrite', 'Non-interactive login (--email and --password given): replace the saved account when the email or alias already exists')
-    .action(async (opts: { url?: string; email?: string; password?: string; alias?: string; token?: string; sso?: boolean; provider?: string; device?: boolean; overwrite?: boolean }) => {
+    .action(async (opts: { url?: string; email?: string; password?: string; alias?: string; token?: string; sso?: boolean; provider?: string; username?: string; device?: boolean; overwrite?: boolean }) => {
       let { email, password } = opts;
       // With both --email and --password the command never prompts (scripts, CI).
       const scripted = Boolean(email && password);
@@ -132,12 +155,19 @@ Examples:
       if (opts.sso) {
         try {
           const provider = await chooseSsoProvider(serverUrl, opts.provider, opts.device);
+          // A directory system takes the user name and password here: it needs no browser, on this computer or another.
+          if (provider.password) {
+            if (opts.device) throw new Error('--device is not needed for an LDAP sign-in system: pass --username and --password, or answer the prompts');
+            await saveSsoSession(await ssoPasswordLogin(serverUrl, provider.id!, opts.username, password), serverUrl, opts.alias);
+            return;
+          }
+          if (opts.username) throw new Error('--username is only for LDAP sign-in systems: this one signs in through the browser');
           if (opts.device) {
-            await saveSsoSession(await ssoDeviceLogin<LoginResponse>(serverUrl, provider, printDeviceCode), serverUrl, opts.alias);
+            await saveSsoSession(await ssoDeviceLogin<LoginResponse>(serverUrl, provider.id, printDeviceCode), serverUrl, opts.alias);
             return;
           }
           if (looksHeadless()) console.log(chalk.gray('No browser on this computer? Use: routerly auth login --sso --device'));
-          const ticket = await ssoBrowserLogin(serverUrl, provider, url => console.log(chalk.gray(`Open this address if the browser does not start:\n  ${url}`)));
+          const ticket = await ssoBrowserLogin(serverUrl, provider.id, url => console.log(chalk.gray(`Open this address if the browser does not start:\n  ${url}`)));
           await saveSsoSession(await apiWith<LoginResponse>({ alias: '', serverUrl, email: '', token: '', expiresAt: 0 }, 'POST', '/api/auth/sso/exchange', { ticket }), serverUrl, opts.alias);
         } catch (err) {
           const hint = err instanceof ApiError && err.code === 'sso_device_login_off' ? `. ${DEVICE_LOGIN_HINT}` : '';

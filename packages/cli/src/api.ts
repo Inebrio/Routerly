@@ -19,6 +19,7 @@ const PERMISSION_EXEMPT_PATHS = new Set([
   '/api/auth/refresh',
   '/api/auth/sso/config',
   '/api/auth/sso/exchange',
+  '/api/auth/sso/login',
   '/api/auth/sso/device',
   '/api/auth/sso/device/token',
   '/api/system/permissions',

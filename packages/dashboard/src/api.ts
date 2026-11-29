@@ -103,7 +103,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     try { sessionStorage.setItem('lr_login_notice', (detail as { message?: string } | null)?.message ?? 'Unsafe permissions on a secrets file'); } catch { /* storage unavailable */ }
   }
 
-  if (res.status === 401 && path !== '/auth/login' && path !== '/auth/sso/exchange') {
+  if (res.status === 401 && path !== '/auth/login' && path !== '/auth/sso/exchange' && path !== '/auth/sso/login') {
     // Try refresh once, then retry the original request
     const refreshed = await trySilentRefresh();
     if (refreshed) {
@@ -209,6 +209,9 @@ export const ssoExchange = (ticket: string) =>
   request<{ token: string; refreshToken?: string; user: { id: string; email: string; role: string; permissions: string[]; source?: string; ssoProviderId?: string; ssoProviderLabel?: string } }>(
     '/auth/sso/exchange', { method: 'POST', body: JSON.stringify({ ticket }) }
   );
+/** Directory (LDAP) sign-in: user name and password, no redirect. Same answer as `ssoExchange`. */
+export const ssoPasswordLogin = (provider: string, username: string, password: string) =>
+  request<Awaited<ReturnType<typeof ssoExchange>>>('/auth/sso/login', { method: 'POST', body: JSON.stringify({ provider, username, password }) });
 /** The command line sign-in behind a typed code (ROUT-827). */
 export const ssoDeviceLookup = (userCode: string) => request<SsoDeviceRequest>('/auth/sso/device/lookup', { method: 'POST', body: JSON.stringify({ userCode }) });
 export const getSsoProviders = () => request<SsoProviderView[]>('/sso/providers');
@@ -218,7 +221,8 @@ export const updateSsoProvider = (id: string, b: SsoProviderBody) => request<Sso
 export const deleteSsoProvider = (id: string) => request<void>(`/sso/providers/${encodeURIComponent(id)}`, { method: 'DELETE' });
 /** Test a saved system (the result is stored) or, with a draft, a form that is not saved yet. */
 export const testSsoProvider = (id: string) => request<SsoTestResult>(`/sso/providers/${encodeURIComponent(id)}/test`, { method: 'POST', body: '{}' });
-export const testSsoDraft = (type: SsoTypeId, params: Record<string, string>) => request<SsoTestResult>('/sso/providers/test', { method: 'POST', body: JSON.stringify({ type, params }) });
+export const testSsoDraft = (type: SsoTypeId, params: Record<string, string>, bind?: { clientId: string; clientSecret: string }) =>
+  request<SsoTestResult>('/sso/providers/test', { method: 'POST', body: JSON.stringify({ type, params, ...bind }) });
 export const getSsoRedirectUri = () => request<{ redirectUri: string; publicUrlWarning: boolean }>('/sso/redirect-uri');
 export interface LocalLoginState { localLogin: 'enabled' | 'disabled'; canDisable: boolean; reason?: string; reasonField?: 'providers' | 'accounts' }
 export const getLocalLogin = () => request<LocalLoginState>('/auth/local-login');

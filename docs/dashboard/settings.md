@@ -78,6 +78,8 @@ Settings › **Access** lists the sign-in systems (single sign-on) and holds the
 
 The list is a table like Integrations: name, type, state, linked accounts and the result of the last connection test. Each row has **Edit**, **Turn on / Turn off** and **Delete** icons with a tooltip, and a click on the row opens the system; deleting asks for confirmation and says how many accounts will be suspended.
 
+LDAP and Active Directory are in the Enterprise group: the page asks for server URL, base DN, bind DN and bind password, shows no redirect URI, and keeps filters, attributes, group search, connection security and CA certificate under **Advanced settings**. On the login page their button opens a user name and password form. See [LDAP and Active Directory](../guides/single-sign-on.md#ldap-and-active-directory).
+
 **Add sign-in system** opens its own page: pick the provider type from the grid (Cloud identity, Enterprise and self-hosted, Developers, Standard protocols), then fill the fields of the type:
 
 | Field | Description |

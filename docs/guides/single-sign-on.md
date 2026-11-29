@@ -20,6 +20,8 @@ Pick the type in **Settings › Access › Add sign-in system**; each type pre-f
 | **Okta** | Okta domain and authorization server (default `default`) | Groups (claim `groups`, scope `groups`) |
 | **GitHub** | Client ID and secret (required) | Organizations (`org`) and teams (`org/team`). Needs a verified primary email. Organizations that restrict OAuth apps are not visible |
 | **OpenID Connect** | Issuer URL | Claim `groups` (configurable) |
+| **LDAP** | Server URL, base DN, bind DN and password. See [LDAP and Active Directory](#ldap-and-active-directory) | `memberOf` of the user entry, or a group search; rules match the group `cn` (case does not matter) |
+| **Active Directory** | Same as LDAP; the user name is `sAMAccountName` and the person is `objectGUID` | Same as LDAP |
 | **OAuth 2.0** | Authorization, token and userinfo URLs; the userinfo fields for id, email, name and groups | The groups field of the userinfo answer. No ID token: the person is the userinfo id field |
 
 A new OIDC preset is one entry in the catalogue (`packages/shared/src/types/sso.ts`) plus its translations: no migration.
@@ -32,6 +34,8 @@ A new OIDC preset is one entry in the catalogue (`packages/shared/src/types/sso.
 4. Role and routers are set from the groups (see below) and are re-evaluated at every login. The session is the normal Routerly session (1 hour token plus refresh token), with a limit: it can be refreshed for the system's **Session duration** (default 12 hours) after the provider login, then the user signs in again at the provider (see [Session and revocation](#session-and-revocation)).
 
 SSO accounts have no password and are not asked for Routerly 2FA (the provider does MFA), also when *Require 2FA* is on. In **Users** they carry a badge with the name of their system and are read-only; change the mapping instead.
+
+For LDAP and Active Directory there is no redirect: see [LDAP and Active Directory](#ldap-and-active-directory).
 
 ## Set up
 
@@ -147,9 +151,46 @@ routerly sso map add okta Engineering --role operator
 
 Typical errors: `sso_no_group` (claim not added), `invalid_scope` at Okta (add the `groups` scope to the authorization server or remove it from the scopes). Specification: [authorization servers](https://developer.okta.com/docs/concepts/auth-servers/).
 
+## LDAP and Active Directory
+
+The person types a directory user name and password in Routerly. On the dashboard the **Sign in with <name>** button opens that form; on the CLI `routerly auth login --sso --provider <id> [--username <name>] [--password <password>]` asks for what you do not pass.
+
+At each login Routerly connects, signs in with the **bind DN** (a read-only service account), searches the base DN for exactly one entry with the user filter, then signs in with the DN of that entry and the password typed. The password is never stored or logged. An empty password is refused before any connection. Not found, not unique, wrong password and disabled account all answer the same `sso_invalid_credentials`.
+
+| Field | Default | Notes |
+|---|---|---|
+| Server URL | | `ldaps://host[:636]` or `ldap://host[:389]` |
+| Base DN | | Where users are searched (whole subtree) |
+| Bind DN, bind password | | Stored encrypted; never returned |
+| User filter | `(uid={username})`, Active Directory `(sAMAccountName={username})` | `{username}` is escaped (RFC 4515). Saving refuses a filter whose parentheses do not balance or that has anything after its closing one |
+| Id field | `entryUUID`, Active Directory `objectGUID` | The identity of the account: it never changes, also when the DN does |
+| Email field | `mail` | Without a value the account gets a service address |
+| Groups attribute | `memberOf` | Not used when a group base DN is set |
+| Group base DN, group filter | empty, `(\|(member={dn})(uniqueMember={dn}))` | Searches the groups of the user and takes their `cn` |
+| Connection security | STARTTLS | For `ldap://` only. `none` sends passwords in clear text |
+| CA certificate | system trust store | PEM of a private authority. There is no option to skip certificate checks |
+
+Example with OpenLDAP:
+
+```bash
+routerly sso add corp-ldap --type ldap --server-url ldaps://ldap.example.com --base-dn dc=example,dc=com \
+  --client-id cn=routerly,ou=services,dc=example,dc=com --client-secret '...' --ca-certificate @ca.pem \
+  --group-base-dn ou=groups,dc=example,dc=com
+routerly sso test corp-ldap
+routerly sso map add corp-ldap platform-admins --role admin
+routerly sso enable corp-ldap
+routerly auth login --sso --provider corp-ldap --username ann
+```
+
+**Test connection** connects, signs in with the bind DN and reads the base DN (and group base DN). It does not try a user login. On a form that is not saved, type the bind password: a stored password is never sent to a changed server.
+
+Limits: only direct group membership counts (no nested groups, no Active Directory primary group such as *Domain Users*). Active Directory has not been tried against a real domain controller; OpenLDAP has. *Require 2FA* does not apply to these accounts and a directory login asks for no second factor. Failed attempts are limited per IP only: account lockout stays with the directory.
+
+Typical errors: `sso_unreachable` (server down, certificate not trusted, STARTTLS refused: there is no fallback to clear text), `sso_failed` (bind DN or password refused, base DN or filter wrong, entry without the id field), `sso_no_group`.
+
 ## Group mapping
 
-Each system has its own rules. Rules are ordered. Group names are compared exactly, except for Microsoft Entra ID (object IDs), GitHub and Google (domain), which ignore case. For a user:
+Each system has its own rules. Rules are ordered. Group names are compared exactly, except for Microsoft Entra ID (object IDs), GitHub and Google (domain), which ignore case (as do LDAP and Active Directory group names). For a user:
 
 - the **first** rule whose group the user has gives the **role**;
 - **all** matching rules together give the **routers**; one matching rule with no router means every router;
@@ -162,6 +203,8 @@ Whoever saves the configuration can only map roles whose permissions they hold t
 ## Command line without a browser {#device-login}
 
 `routerly auth login --sso` needs a browser on the same computer. Over SSH, in a container or in CI use the device flow: the command line shows an address and a code, you sign in on any other device.
+
+LDAP and Active Directory systems do not need it: the command line asks for the user name and password and opens no browser, so the setting is not offered for them.
 
 It is **off** until the administrator turns it on for a sign-in system: **Settings › Access › the system › Command line sign-in without a browser**, or:
 
@@ -201,7 +244,7 @@ If an existing SSO account signs in and its groups match no rule (and there is n
 
 - **The identity provider does not answer** (stopped, wrong address, firewall): the login page shows "The identity provider does not answer" and `routerly sso test` / `routerly auth login --sso` print `Identity provider unreachable (host): reason`. Routerly checks the provider (3 seconds) before sending anyone there, and waits at most 5 seconds for its token endpoint and keys. Discovery documents are cached for 5 minutes.
 - **Wrong client secret or redirect URI**: the message of the provider's token endpoint (for example `HTTP 401: Invalid client secret`) is shown after the login.
-- **Too many requests**: `start`, `callback`, `exchange`, `device` and `device/lookup` accept 30 requests a minute from one IP (`429 rate_limited`, with `Retry-After`) and at most 10,000 logins in progress (`503 sso_busy`).
+- **Too many requests**: `start`, `callback`, `exchange`, `device`, `device/lookup` and `login` accept 30 requests a minute from one IP (`429 rate_limited`, with `Retry-After`) and at most 10,000 logins in progress (`503 sso_busy`).
 
 ## Only SSO
 
@@ -219,4 +262,4 @@ It edits `settings.json` directly (with a backup next to it); no login is needed
 
 ## Limits
 
-OIDC and OAuth 2.0 only (no SAML, LDAP). Groups are read from the ID token (OIDC types) or the userinfo answer (OAuth 2.0, GitHub), no nested groups. Every service is tested with a fake provider that follows the published specifications and with a local Keycloak; none has been tried with a real account of Google, Microsoft, AWS, Okta or GitHub. A user removed at the provider keeps the account until the session limit above; delete it in Users to close it at once. Login attempts in progress and the request counters are kept in memory by the service: a restart during a login asks the user to start again, and the limits are per instance.
+OIDC, OAuth 2.0 and LDAP (no SAML). Groups are read from the ID token (OIDC types), the userinfo answer (OAuth 2.0, GitHub) or the directory (LDAP), no nested groups. Every service is tested with a fake provider that follows the published specifications and with a local Keycloak; none has been tried with a real account of Google, Microsoft, AWS, Okta or GitHub. A user removed at the provider keeps the account until the session limit above; delete it in Users to close it at once. Login attempts in progress and the request counters are kept in memory by the service: a restart during a login asks the user to start again, and the limits are per instance.

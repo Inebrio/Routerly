@@ -31,7 +31,7 @@ const mappingSchema = z.object({
 const base = {
   label: z.string().trim().min(1).max(100),
   enabled: z.boolean(),
-  params: z.record(z.string().max(100), z.string().max(500)),
+  params: z.record(z.string().max(100), z.string().max(10_000)),
   clientId: z.string().trim().min(1).max(300),
   /** Omitted = keep the stored secret; '' = remove it. */
   clientSecret: z.string().max(1000),
@@ -113,6 +113,8 @@ export const providersRoutes: FastifyPluginAsync = async (fastify) => {
     const { params, issues } = normalizeSsoParams(d.type, b.params ?? {})
     const fields: Issue[] = [...issues, ...(await checkAccess(req, b.mappings ?? [], b.defaultRoleId ?? undefined))]
     if (d.secretRequired && !b.clientSecret) fields.push({ path: 'clientSecret', message: 'required for this provider' })
+    if (d.protocol === 'ldap' && b.scopes) fields.push({ path: 'scopes', message: 'not used by LDAP' })
+    if (d.protocol === 'ldap' && b.deviceLogin) fields.push({ path: 'deviceLogin', message: 'not used by LDAP: the password is typed in the command line' })
     if (fields.length) return fail(reply, 422, 'validation_failed', fields[0]!.message, fields)
     const users = await readConfig('users')
     let created!: SsoProvider
@@ -152,11 +154,15 @@ export const providersRoutes: FastifyPluginAsync = async (fastify) => {
       fields.push(...n.issues)
       params = n.params
     }
+    if (d.protocol === 'ldap' && b.scopes) fields.push({ path: 'scopes', message: 'not used by LDAP' })
+    if (d.protocol === 'ldap' && b.deviceLogin) fields.push({ path: 'deviceLogin', message: 'not used by LDAP: the password is typed in the command line' })
     const mappings = b.mappings ?? cur.mappings
     const defaultRoleId = b.defaultRoleId === undefined ? cur.defaultRoleId : b.defaultRoleId ?? undefined
     if (b.mappings || b.defaultRoleId) fields.push(...await checkAccess(req, mappings, defaultRoleId))
     const linked = (await readConfig('users')).filter((u) => isSsoAccount(u) && ssoProviderIdOf(u) === cur.id).length
-    const identityChanged = ssoIdentityKeys(cur.type).some((k) => params[k] !== cur.params[k]) || (b.clientId !== undefined && b.clientId !== cur.clientId)
+    // For LDAP every param (filter, TLS, CA) decides whether the test would still pass.
+    const keys = d.protocol === 'ldap' ? d.fields.map((x) => x.key) : ssoIdentityKeys(cur.type)
+    const identityChanged = keys.some((k) => params[k] !== cur.params[k]) || (b.clientId !== undefined && b.clientId !== cur.clientId)
     if (linked > 0) for (const k of ssoIdentityKeys(cur.type)) if (params[k] !== cur.params[k]) fields.push({ path: `params.${k}`, message: 'locked while accounts are linked: to connect another identity provider create a new sign-in system' })
     if (fields.length) return fail(reply, 422, fields.some((f) => f.message.startsWith('locked')) ? 'sso_identity_locked' : 'validation_failed', fields[0]!.message, fields)
     const secretChanged = b.clientSecret !== undefined
@@ -220,15 +226,22 @@ export const providersRoutes: FastifyPluginAsync = async (fastify) => {
     await updateConfig('ssoProviders', (list) => list.map((p) => (p.id === cur.id ? { ...p, lastTest } : p)))
     return reply.send(lastTest)
   })
-  /** Test a form that is not saved yet (type + params): nothing is stored. */
+  /** Test a form that is not saved yet (type + params, plus the bind DN and password for LDAP): nothing is stored. */
   fastify.post('/api/sso/providers/test', async (req, reply) => {
     if (!can(req, 'settings:write', reply)) return
-    const b = (req.body ?? {}) as { type?: string; params?: Record<string, string> }
+    const b = (req.body ?? {}) as { type?: string; params?: Record<string, string>; clientId?: unknown; clientSecret?: unknown }
     const d = b.type ? ssoTypeOf(b.type) : undefined
     if (!d) return fail(reply, 400, 'validation_failed', 'type is required', [{ path: 'type', message: 'unknown' }])
     const { params, issues } = normalizeSsoParams(d.type, b.params ?? {})
+    const clientId = typeof b.clientId === 'string' ? b.clientId.trim() : ''
+    const clientSecret = typeof b.clientSecret === 'string' ? b.clientSecret : ''
+    // A saved password is never used for a draft: the draft may point it at another server.
+    if (d.protocol === 'ldap') {
+      if (!clientId) issues.push({ path: 'clientId', message: 'required to test an LDAP system' })
+      if (!clientSecret) issues.push({ path: 'clientSecret', message: 'required to test an LDAP system' })
+    }
     if (issues.length) return fail(reply, 422, 'validation_failed', issues[0]!.message, issues)
-    return runTest(reply, { id: 'draft', label: 'draft', type: d.type, enabled: true, params, clientId: 'draft', mappings: [] })
+    return runTest(reply, { id: 'draft', label: 'draft', type: d.type, enabled: true, params, clientId: clientId || 'draft', mappings: [], ...(clientSecret ? { clientSecret: encryptCredential(clientSecret) } : {}) })
   })
 
   // Old single-provider API: clients must move.

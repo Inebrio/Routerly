@@ -3261,7 +3261,8 @@
         "sso_device_login_off": "このサインインシステムでは、ブラウザーを使わないコマンドラインサインインはオフです。",
         "sso_device_provider_mismatch": "コマンドラインは別のサインインシステムを要求しました。",
         "rate_limited": "試行回数が多すぎます。1 分待ってからもう一度お試しください。",
-        "sso_device_unconfirmed": "サインインする前に、このブラウザーのこのページでコードを入力してください。"
+        "sso_device_unconfirmed": "サインインする前に、このブラウザーのこのページでコードを入力してください。",
+        "sso_invalid_credentials": "ユーザー名またはパスワードが間違っています。"
       },
       "signInWith": "{{name}}でサインイン",
       "onlySso": "パスワードログインは無効です：シングルサインオンでサインインしてください。",
@@ -3281,7 +3282,9 @@
         "approvedTitle": "コマンドラインを承認しました",
         "approvedText": "ターミナルに戻ってください。",
         "back": "ダッシュボードに戻る"
-      }
+      },
+      "username": "ユーザー名",
+      "otherOptions": "その他のサインイン方法"
     }
   },
   "setup": {
@@ -4799,6 +4802,14 @@
         "name": "OAuth 2.0",
         "description": "ID トークンを発行しない純粋な OAuth 2.0 を使うプロバイダ：ユーザー識別は userinfo エンドポイントで行われます。",
         "register": "プロバイダにこのアドレスを redirect URI としてクライアント登録し、authorization、token、userinfo のエンドポイントおよび userinfo のレスポンス内のフィールド名を入力してください。"
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "LDAP ディレクトリのユーザー名とパスワードでサインインします。"
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "Active Directory ドメインの Windows アカウント名とパスワードでサインインします。"
       }
     },
     "field": {
@@ -4819,13 +4830,24 @@
       "idField": "ID フィールド",
       "emailField": "メールフィールド",
       "nameField": "名前フィールド",
-      "groupsField": "グループフィールド"
+      "groupsField": "グループフィールド",
+      "baseDn": "ベース DN",
+      "userFilter": "ユーザーフィルター",
+      "groupBaseDn": "グループのベース DN",
+      "groupFilter": "グループフィルター",
+      "security": "接続のセキュリティ",
+      "caCertificate": "CA 証明書"
     },
     "fieldHint": {
       "tenantId": "テナントの GUID（\"common\" やドメイン名ではありません）。",
       "allowedDomains": "カンマ区切り。ここで指定したドメインの Google Workspace アカウントのみサインインできます。",
       "idField": "ユーザー情報（userinfo）の応答内でユーザーを識別するフィールド。変更されることはありません。",
-      "groupsField": "省略可。指定しない場合はデフォルトロールのみが適用されます。"
+      "groupsField": "省略可。指定しない場合はデフォルトロールのみが適用されます。",
+      "ldap_serverUrl": "ldaps:// または ldap://。標準以外のポートの場合はポートも指定します。",
+      "ldap_userFilter": "{username} を含める必要があります。ログイン時に入力した名前に置き換えられます。",
+      "ldap_idField": "ユーザーを識別する属性。変わることはありません。",
+      "ldap_groupBaseDn": "任意。入力すると、ユーザーの属性を読み取る代わりに、ここでグループを検索します。直接のメンバーのみが対象です。",
+      "ldap_caCertificate": "任意。プライベート認証局の PEM 証明書。"
     },
     "form": {
       "back": "アクセスへ戻る",
@@ -4874,7 +4896,15 @@
       "sessionMaxHours": "セッション継続時間（時間）",
       "sessionMaxHoursHint": "認証プロバイダでのログイン後、セッションを更新できる最大時間（1〜720 時間）。これを過ぎると再ログインが必要になります。デフォルトは 12 時間です。",
       "deviceLogin": "ブラウザーを使わないコマンドラインサインイン",
-      "deviceLoginHint": "SSH、コンテナー、CI 向け：コマンドラインに表示されたコードを別の端末で入力します。"
+      "deviceLoginHint": "SSH、コンテナー、CI 向け：コマンドラインに表示されたコードを別の端末で入力します。",
+      "bindDn": "バインド DN",
+      "bindPassword": "バインドパスワード",
+      "securityNone": "なし",
+      "plaintextWarning": "暗号化しないと、パスワードは平文でネットワークを流れます。",
+      "testHintLdap": "接続してバインド DN でサインインし、ベース DN を読み取ります。ユーザーのログインは試しません。",
+      "testNeedsPassword": "接続をテストするには、保存するか、バインドパスワードを入力し直してください。",
+      "groupsAttribute": "グループ属性",
+      "groupsAttributeHint": "グループを列挙するユーザー属性。空欄の場合は memberOf です。グループのベース DN を設定すると無視されます。"
     }
   },
   "apiErrors": {

@@ -3261,7 +3261,8 @@
         "sso_device_login_off": "Inloggning från kommandoraden utan webbläsare är avstängd för det här inloggningssystemet.",
         "sso_device_provider_mismatch": "Kommandoraden begärde ett annat inloggningssystem.",
         "rate_limited": "För många försök. Vänta en minut och försök igen.",
-        "sso_device_unconfirmed": "Skriv koden på den här sidan, i den här webbläsaren, innan du loggar in."
+        "sso_device_unconfirmed": "Skriv koden på den här sidan, i den här webbläsaren, innan du loggar in.",
+        "sso_invalid_credentials": "Fel användarnamn eller lösenord."
       },
       "signInWith": "Logga in med {{name}}",
       "onlySso": "Lösenordsinloggning är avstängd: logga in med single sign-on.",
@@ -3281,7 +3282,9 @@
         "approvedTitle": "Kommandoraden är godkänd",
         "approvedText": "Gå tillbaka till terminalen.",
         "back": "Tillbaka till instrumentpanelen"
-      }
+      },
+      "username": "Användarnamn",
+      "otherOptions": "Andra inloggningsalternativ"
     }
   },
   "setup": {
@@ -4799,6 +4802,14 @@
         "name": "OAuth 2.0",
         "description": "En leverantör som använder vanlig OAuth 2.0 (ingen ID-token): personen identifieras via userinfo-endpointen.",
         "register": "Registrera en client hos din leverantör med denna adress som redirect URI, och ange sedan dess authorization-, token- och userinfo-endpoints samt namnen på fälten i userinfo-svaret."
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "Logga in med användarnamn och lösenord från en LDAP-katalog."
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "Logga in med Windows-kontonamn och lösenord från en Active Directory-domän."
       }
     },
     "field": {
@@ -4819,13 +4830,24 @@
       "idField": "ID-fält",
       "emailField": "E-postfält",
       "nameField": "Namnfält",
-      "groupsField": "Groups-fält"
+      "groupsField": "Groups-fält",
+      "baseDn": "Bas-DN",
+      "userFilter": "Användarfilter",
+      "groupBaseDn": "Bas-DN för grupper",
+      "groupFilter": "Gruppfilter",
+      "security": "Anslutningssäkerhet",
+      "caCertificate": "CA-certifikat"
     },
     "fieldHint": {
       "tenantId": "Tenantens GUID, inte \"common\" eller ett domännamn.",
       "allowedDomains": "Kommaseparerade. Endast Google Workspace-konton från dessa domäner kan logga in.",
       "idField": "Fält i userinfo-svaret som identifierar personen; det ändras aldrig.",
-      "groupsField": "Valfritt. Utan det gäller endast standardrollen."
+      "groupsField": "Valfritt. Utan det gäller endast standardrollen.",
+      "ldap_serverUrl": "ldaps:// eller ldap://, med porten om den inte är standard.",
+      "ldap_userFilter": "Måste innehålla {username}, som ersätts med namnet som skrivs vid inloggningen.",
+      "ldap_idField": "Attribut som identifierar personen; det ändras aldrig.",
+      "ldap_groupBaseDn": "Valfritt. Fyll i för att söka efter grupperna här i stället för att läsa användarattributet. Endast direkta medlemmar räknas.",
+      "ldap_caCertificate": "Valfritt. PEM-certifikat från en privat certifikatutfärdare."
     },
     "form": {
       "back": "Tillbaka till $t(settings.tabs.access)",
@@ -4874,7 +4896,15 @@
       "sessionMaxHours": "Sessionslängd (timmar)",
       "sessionMaxHoursHint": "Hur länge en session kan förnyas efter inloggning via identitetsleverantören, 1–720. Därefter krävs en ny inloggning. Standard 12.",
       "deviceLogin": "Inloggning från kommandoraden utan webbläsare",
-      "deviceLoginHint": "För SSH, containrar och CI: personen skriver på en annan enhet en kod som kommandoraden visar."
+      "deviceLoginHint": "För SSH, containrar och CI: personen skriver på en annan enhet en kod som kommandoraden visar.",
+      "bindDn": "Bind-DN",
+      "bindPassword": "Bind-lösenord",
+      "securityNone": "Ingen",
+      "plaintextWarning": "Utan kryptering skickas lösenord i klartext över nätverket.",
+      "testHintLdap": "Ansluter, loggar in med bind-DN och läser bas-DN. Ingen användarinloggning provas.",
+      "testNeedsPassword": "Spara, eller skriv bind-lösenordet igen, för att testa anslutningen.",
+      "groupsAttribute": "Gruppattribut",
+      "groupsAttributeHint": "Användarattribut som listar grupperna. Lämna tomt för memberOf. Ignoreras när ett bas-DN för grupper har angetts."
     }
   },
   "apiErrors": {

@@ -26,6 +26,7 @@ export const API_ERROR_CODES = [
   'sso_no_group',
   'sso_managed',
   'sso_unreachable',
+  'sso_invalid_credentials',
   'sso_reauth_required',
   'account_suspended',
   'rate_limited',

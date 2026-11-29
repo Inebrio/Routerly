@@ -13,7 +13,7 @@ import { groupsOf } from '../mapping.js'
 /** What a sign-in system tells us about the person: the same shape for every type. */
 export interface Identity { externalId: string; email?: string; groups: string[] }
 
-export type RefusalCode = 'sso_failed' | 'sso_domain_not_allowed' | 'sso_groups_overage'
+export type RefusalCode = 'sso_invalid_credentials' | 'sso_failed' | 'sso_domain_not_allowed' | 'sso_groups_overage'
 /** The IdP answered, but this login is not allowed. */
 export class SsoRefusal extends Error { constructor(readonly code: RefusalCode, message: string) { super(message) } }
 
@@ -22,15 +22,27 @@ export interface AuthCallback { redirectUri: string; code: string; verifier: str
 /** Values that must never reach a log, an audit entry or an API answer: each login registers its own. */
 export type Hide = (...secrets: Array<string | undefined>) => void
 
-export interface SsoService {
+interface ServiceBase {
   type: SsoTypeId
-  /** Group-to-rule comparison ignores case (domains, GitHub names, Entra GUIDs). */
+  /** Group-to-rule comparison ignores case (domains, GitHub names, Entra GUIDs, LDAP names). */
   ignoreCase: boolean
-  begin(p: SsoProvider, c: AuthRequest): Promise<string>
-  complete(p: SsoProvider, c: AuthCallback, hide: Hide): Promise<Identity>
   /** Light reachability check; returns what it proved, throws `OidcError` otherwise. */
   test(p: SsoProvider): Promise<string>
 }
+
+/** Sign-in by redirect to the identity provider (OIDC, OAuth 2.0). */
+export interface RedirectService extends ServiceBase {
+  begin(p: SsoProvider, c: AuthRequest): Promise<string>
+  complete(p: SsoProvider, c: AuthCallback, hide: Hide): Promise<Identity>
+}
+
+/** Sign-in with a user name and password checked against a directory (LDAP). */
+export interface PasswordService extends ServiceBase {
+  authenticate(p: SsoProvider, username: string, password: string, hide: Hide): Promise<Identity>
+}
+
+export type SsoService = RedirectService | PasswordService
+export const isPasswordService = (s: SsoService): s is PasswordService => 'authenticate' in s
 
 export const secretOf = (p: SsoProvider): string | undefined => (p.clientSecret ? decryptCredential(p.clientSecret) : undefined)
 const scopeOf = (p: SsoProvider) => p.scopes?.trim() || ssoTypeOf(p.type)!.defaultScopes
@@ -46,7 +58,7 @@ export function standardIdentity(p: SsoProvider, claims: Record<string, unknown>
   return { externalId: claims['sub'] as string, ...(email ? { email } : {}), groups: groupsOf(claims, p.groupsClaim ?? ssoTypeOf(p.type)!.defaultGroupsClaim) }
 }
 
-export interface OidcService extends SsoService {
+export interface OidcService extends RedirectService {
   issuer(params: Record<string, string>): string
   /** Claims of a verified ID token to identity. */
   identity(p: SsoProvider, claims: Record<string, unknown>, accessToken?: string): Identity | Promise<Identity>
@@ -91,7 +103,7 @@ export function oidcService(def: {
   return service
 }
 
-export interface OAuthService extends SsoService {
+export interface OAuthService extends RedirectService {
   endpoints(params: Record<string, string>): OAuthEndpoints
 }
 

@@ -3261,7 +3261,8 @@
         "sso_device_login_off": "A böngésző nélküli parancssori bejelentkezés ki van kapcsolva ennél a bejelentkezési rendszernél.",
         "sso_device_provider_mismatch": "A parancssor másik bejelentkezési rendszert kért.",
         "rate_limited": "Túl sok próbálkozás. Várjon egy percet, majd próbálja újra.",
-        "sso_device_unconfirmed": "Bejelentkezés előtt írja be a kódot ezen az oldalon, ebben a böngészőben."
+        "sso_device_unconfirmed": "Bejelentkezés előtt írja be a kódot ezen az oldalon, ebben a böngészőben.",
+        "sso_invalid_credentials": "Hibás felhasználónév vagy jelszó."
       },
       "signInWith": "Bejelentkezés: {{name}}",
       "onlySso": "A jelszavas bejelentkezés ki van kapcsolva: jelentkezz be egységes bejelentkezéssel.",
@@ -3281,7 +3282,9 @@
         "approvedTitle": "A parancssor engedélyezve",
         "approvedText": "Térjen vissza a terminálhoz.",
         "back": "Vissza a vezérlőpultra"
-      }
+      },
+      "username": "Felhasználónév",
+      "otherOptions": "További bejelentkezési lehetőségek"
     }
   },
   "setup": {
@@ -4799,6 +4802,14 @@
         "name": "OAuth 2.0",
         "description": "Olyan szolgáltató, amely sima OAuth 2.0-at beszél (nincs ID token): a személyt a userinfo végpont azonosítja.",
         "register": "Regisztrálj egy klienst a szolgáltatódnál ezzel a címmel redirect URI-ként, majd add meg az authorization, token és userinfo végpontokat és a userinfo válasz mezőinek neveit."
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "Bejelentkezés egy LDAP címtár felhasználónevével és jelszavával."
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "Bejelentkezés egy Active Directory tartomány Windows-fióknevével és jelszavával."
       }
     },
     "field": {
@@ -4819,13 +4830,24 @@
       "idField": "Id mező",
       "emailField": "E-mail mező",
       "nameField": "Név mező",
-      "groupsField": "Csoportok mező"
+      "groupsField": "Csoportok mező",
+      "baseDn": "Alap DN",
+      "userFilter": "Felhasználószűrő",
+      "groupBaseDn": "Csoportok alap DN-je",
+      "groupFilter": "Csoportszűrő",
+      "security": "Kapcsolat biztonsága",
+      "caCertificate": "CA-tanúsítvány"
     },
     "fieldHint": {
       "tenantId": "A tenant GUID-ja, nem a \"common\" vagy egy domain név.",
       "allowedDomains": "Vesszővel elválasztva. Csak ezeknek a domaineknek a Google Workspace fiókjai tudnak bejelentkezni.",
       "idField": "A userinfo válasz azon mezője, amely a személyt azonosítja; ez sosem változik.",
-      "groupsField": "Opcionális. Enélkül csak az alapértelmezett szerep alkalmazandó."
+      "groupsField": "Opcionális. Enélkül csak az alapértelmezett szerep alkalmazandó.",
+      "ldap_serverUrl": "ldaps:// vagy ldap://, a porttal, ha az nem a szabványos.",
+      "ldap_userFilter": "Tartalmaznia kell a {username} elemet, amelyet a bejelentkezéskor beírt név vált fel.",
+      "ldap_idField": "A személyt azonosító attribútum; soha nem változik.",
+      "ldap_groupBaseDn": "Nem kötelező. Töltsd ki, ha a csoportokat itt kell keresni a felhasználó attribútumának olvasása helyett. Csak a közvetlen tagok számítanak.",
+      "ldap_caCertificate": "Nem kötelező. Egy privát hitelesítésszolgáltató PEM-tanúsítványa."
     },
     "form": {
       "back": "Vissza a hozzáféréshez",
@@ -4874,7 +4896,15 @@
       "sessionMaxHours": "Munkamenet időtartama (órában)",
       "sessionMaxHoursHint": "Mennyi ideig hosszabbítható meg egy munkamenet az identitásszolgáltatói bejelentkezés után, 1-től 720-ig. Ezután új bejelentkezés szükséges. Alapértelmezett 12.",
       "deviceLogin": "Bejelentkezés parancssorból böngésző nélkül",
-      "deviceLoginHint": "SSH-hoz, konténerekhez és CI-hez: a személy egy másik eszközön írja be a parancssor által mutatott kódot."
+      "deviceLoginHint": "SSH-hoz, konténerekhez és CI-hez: a személy egy másik eszközön írja be a parancssor által mutatott kódot.",
+      "bindDn": "Bind DN",
+      "bindPassword": "Bind jelszó",
+      "securityNone": "Nincs",
+      "plaintextWarning": "Titkosítás nélkül a jelszavak olvasható szövegként haladnak a hálózaton.",
+      "testHintLdap": "Kapcsolódik, bejelentkezik a bind DN-nel, és beolvassa az alap DN-t. Felhasználói bejelentkezést nem próbál ki.",
+      "testNeedsPassword": "A kapcsolat teszteléséhez ments, vagy írd be újra a bind jelszót.",
+      "groupsAttribute": "Csoportattribútum",
+      "groupsAttributeHint": "A csoportokat felsoroló felhasználói attribútum. A memberOf használatához hagyd üresen. Figyelmen kívül marad, ha meg van adva a csoportok alap DN-je."
     }
   },
   "apiErrors": {

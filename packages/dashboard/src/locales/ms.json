@@ -3261,7 +3261,8 @@
         "sso_device_login_off": "Log masuk dari baris perintah tanpa pelayar dimatikan untuk sistem log masuk ini.",
         "sso_device_provider_mismatch": "Baris perintah meminta sistem log masuk lain.",
         "rate_limited": "Terlalu banyak percubaan. Tunggu seminit dan cuba lagi.",
-        "sso_device_unconfirmed": "Taip kod pada halaman ini, dalam pelayar ini, sebelum log masuk."
+        "sso_device_unconfirmed": "Taip kod pada halaman ini, dalam pelayar ini, sebelum log masuk.",
+        "sso_invalid_credentials": "Nama pengguna atau kata laluan salah."
       },
       "signInWith": "Log masuk dengan {{name}}",
       "onlySso": "Log masuk dengan kata laluan dimatikan: sila log masuk menggunakan single sign-on.",
@@ -3281,7 +3282,9 @@
         "approvedTitle": "Baris perintah dibenarkan",
         "approvedText": "Kembali ke terminal.",
         "back": "Kembali ke papan pemuka"
-      }
+      },
+      "username": "Nama pengguna",
+      "otherOptions": "Pilihan log masuk lain"
     }
   },
   "setup": {
@@ -4799,6 +4802,14 @@
         "name": "OAuth 2.0",
         "description": "Penyedia yang menggunakan OAuth 2.0 sahaja (tanpa ID token): identiti orang diperoleh melalui userinfo endpoint.",
         "register": "Daftarkan client di penyedia anda dengan alamat ini sebagai redirect URI, kemudian masukkan endpoint authorization, token dan userinfo serta nama medan dalam jawapan userinfo."
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "Log masuk dengan nama pengguna dan kata laluan direktori LDAP."
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "Log masuk dengan nama akaun Windows dan kata laluan domain Active Directory."
       }
     },
     "field": {
@@ -4819,13 +4830,24 @@
       "idField": "Medan ID",
       "emailField": "Medan emel",
       "nameField": "Medan nama",
-      "groupsField": "Medan kumpulan"
+      "groupsField": "Medan kumpulan",
+      "baseDn": "DN asas",
+      "userFilter": "Penapis pengguna",
+      "groupBaseDn": "DN asas kumpulan",
+      "groupFilter": "Penapis kumpulan",
+      "security": "Keselamatan sambungan",
+      "caCertificate": "Sijil CA"
     },
     "fieldHint": {
       "tenantId": "GUID tenant, bukan \"common\" atau nama domain.",
       "allowedDomains": "Dipisahkan koma. Hanya akaun Google Workspace dari domain ini boleh log masuk.",
       "idField": "Medan dalam jawapan userinfo yang mengenal pasti pengguna; ia tidak berubah.",
-      "groupsField": "Pilihan. Tanpanya hanya peranan lalai digunakan."
+      "groupsField": "Pilihan. Tanpanya hanya peranan lalai digunakan.",
+      "ldap_serverUrl": "ldaps:// atau ldap://, dengan port jika bukan port standard.",
+      "ldap_userFilter": "Mesti mengandungi {username}, yang digantikan dengan nama yang ditaip semasa log masuk.",
+      "ldap_idField": "Atribut yang mengenal pasti individu; ia tidak pernah berubah.",
+      "ldap_groupBaseDn": "Pilihan. Isi untuk mencari kumpulan di sini dan bukannya membaca atribut pengguna. Hanya ahli langsung dikira.",
+      "ldap_caCertificate": "Pilihan. Sijil PEM daripada pihak berkuasa sijil persendirian."
     },
     "form": {
       "back": "Kembali ke $t(settings.tabs.access)",
@@ -4874,7 +4896,15 @@
       "sessionMaxHours": "Tempoh sesi (jam)",
       "sessionMaxHoursHint": "Berapa lama sesi boleh diperbaharui selepas log masuk penyedia identiti, 1 hingga 720. Selepas itu log masuk baru diperlukan. Lalai 12.",
       "deviceLogin": "Log masuk dari baris perintah tanpa pelayar",
-      "deviceLoginHint": "Untuk SSH, bekas dan CI: orang itu menaip pada peranti lain kod yang dipaparkan oleh baris perintah."
+      "deviceLoginHint": "Untuk SSH, bekas dan CI: orang itu menaip pada peranti lain kod yang dipaparkan oleh baris perintah.",
+      "bindDn": "Bind DN",
+      "bindPassword": "Kata laluan bind",
+      "securityNone": "Tiada",
+      "plaintextWarning": "Tanpa penyulitan, kata laluan dihantar melalui rangkaian sebagai teks biasa.",
+      "testHintLdap": "Menyambung, log masuk dengan bind DN dan membaca DN asas. Ia tidak mencuba log masuk pengguna.",
+      "testNeedsPassword": "Simpan, atau taip semula kata laluan bind, untuk menguji sambungan.",
+      "groupsAttribute": "Atribut kumpulan",
+      "groupsAttributeHint": "Atribut pengguna yang menyenaraikan kumpulan. Biarkan kosong untuk memberOf. Diabaikan apabila DN asas kumpulan ditetapkan."
     }
   },
   "apiErrors": {

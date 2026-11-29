@@ -3261,7 +3261,8 @@
         "sso_device_login_off": "Login fra kommandolinjen uden browser er slået fra for dette loginsystem.",
         "sso_device_provider_mismatch": "Kommandolinjen bad om et andet loginsystem.",
         "rate_limited": "For mange forsøg. Vent et minut, og prøv igen.",
-        "sso_device_unconfirmed": "Skriv koden på denne side, i denne browser, før du logger ind."
+        "sso_device_unconfirmed": "Skriv koden på denne side, i denne browser, før du logger ind.",
+        "sso_invalid_credentials": "Forkert brugernavn eller adgangskode."
       },
       "signInWith": "Log ind med {{name}}",
       "onlySso": "Adgangskode-login er slået fra: log ind med single sign-on.",
@@ -3281,7 +3282,9 @@
         "approvedTitle": "Kommandolinjen er godkendt",
         "approvedText": "Gå tilbage til terminalen.",
         "back": "Tilbage til dashboardet"
-      }
+      },
+      "username": "Brugernavn",
+      "otherOptions": "Andre loginmuligheder"
     }
   },
   "setup": {
@@ -4799,6 +4802,14 @@
         "name": "OAuth 2.0",
         "description": "En udbyder der taler ren OAuth 2.0 (intet ID-token): personen identificeres via userinfo-endpointet.",
         "register": "Registrer en client hos din udbyder med denne adresse som redirect URI, indtast derefter dens authorization-, token- og userinfo-endpoints og navnene på felterne i userinfo-svaret."
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "Log ind med brugernavn og adgangskode fra et LDAP-katalog."
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "Log ind med Windows-kontonavn og adgangskode fra et Active Directory-domæne."
       }
     },
     "field": {
@@ -4819,13 +4830,24 @@
       "idField": "ID-felt",
       "emailField": "E-mail-felt",
       "nameField": "Navnefelt",
-      "groupsField": "Groups-felt"
+      "groupsField": "Groups-felt",
+      "baseDn": "Basis-DN",
+      "userFilter": "Brugerfilter",
+      "groupBaseDn": "Basis-DN for grupper",
+      "groupFilter": "Gruppefilter",
+      "security": "Forbindelsessikkerhed",
+      "caCertificate": "CA-certifikat"
     },
     "fieldHint": {
       "tenantId": "Tenantens GUID, ikke \"common\" eller et domænenavn.",
       "allowedDomains": "Kommaadskilte. Kun Google Workspace-konti fra disse domæner kan logge ind.",
       "idField": "Feltet i userinfo-svaret, der identificerer personen; det ændrer sig aldrig.",
-      "groupsField": "Valgfrit. Uden det gælder kun standardrollen."
+      "groupsField": "Valgfrit. Uden det gælder kun standardrollen.",
+      "ldap_serverUrl": "ldaps:// eller ldap://, med porten, hvis den ikke er standard.",
+      "ldap_userFilter": "Skal indeholde {username}, som erstattes af det navn, der skrives ved login.",
+      "ldap_idField": "Attribut, der identificerer personen; den ændres aldrig.",
+      "ldap_groupBaseDn": "Valgfrit. Udfyld for at søge efter grupperne her i stedet for at læse brugerattributten. Kun direkte medlemmer tæller.",
+      "ldap_caCertificate": "Valgfrit. PEM-certifikat fra en privat certifikatmyndighed."
     },
     "form": {
       "back": "Tilbage til $t(settings.tabs.access)",
@@ -4874,7 +4896,15 @@
       "sessionMaxHours": "Sessionens varighed (timer)",
       "sessionMaxHoursHint": "Hvor længe en session kan fornys efter identitetsudbyder-login, 1 til 720. Derefter kræves ny login. Standard 12.",
       "deviceLogin": "Login fra kommandolinjen uden browser",
-      "deviceLoginHint": "Til SSH, containere og CI: personen skriver på en anden enhed en kode, som kommandolinjen viser."
+      "deviceLoginHint": "Til SSH, containere og CI: personen skriver på en anden enhed en kode, som kommandolinjen viser.",
+      "bindDn": "Bind-DN",
+      "bindPassword": "Bind-adgangskode",
+      "securityNone": "Ingen",
+      "plaintextWarning": "Uden kryptering sendes adgangskoder i klartekst over netværket.",
+      "testHintLdap": "Opretter forbindelse, logger ind med bind-DN og læser basis-DN. Den prøver ikke et brugerlogin.",
+      "testNeedsPassword": "Gem, eller indtast bind-adgangskoden igen, for at teste forbindelsen.",
+      "groupsAttribute": "Gruppeattribut",
+      "groupsAttributeHint": "Brugerattribut, der viser grupperne. Lad feltet være tomt for memberOf. Ignoreres, når der er angivet et basis-DN for grupper."
     }
   },
   "apiErrors": {

@@ -165,6 +165,41 @@ describe('AccessFormPage: read only without user:read', () => {
   });
 });
 
+describe('AccessFormPage: LDAP (ROUT-825)', () => {
+  const dir = { ...kc, id: 'dir', label: 'Directory', type: 'ldap', params: { serverUrl: 'ldaps://dir', baseDn: 'dc=x', userFilter: '(uid={username})', idField: 'entryUUID', emailField: 'mail', groupFilter: '(|(member={dn})(uniqueMember={dn}))', security: 'starttls' }, clientId: 'cn=svc', linkedAccounts: 0 };
+
+  it('shows bind DN and password, no redirect URI; the test needs the password typed', async () => {
+    m(testSsoDraft).mockResolvedValue({ ok: true, message: 'bound', at: '' });
+    renderAt('/dashboard/settings/access/new');
+    await userEvent.click(await screen.findByRole('button', { name: 'LDAP' }));
+    expect(screen.queryByText('http://h/api/auth/sso/callback')).toBeNull();
+    expect(screen.queryByLabelText(/User filter/)).toBeNull();
+    expect(screen.getByRole('button', { name: /Test connection/ })).toBeDisabled();
+    await userEvent.type(screen.getByLabelText(/Server URL/), 'ldap://dir');
+    await userEvent.type(screen.getByLabelText(/^Base DN/), 'dc=x');
+    await userEvent.type(screen.getByLabelText(/^Bind DN/), 'cn=svc');
+    await userEvent.type(screen.getByLabelText(/^Bind password/), 'pw');
+    await userEvent.click(screen.getByRole('button', { name: /Test connection/ }));
+    await waitFor(() => expect(testSsoDraft).toHaveBeenCalledWith('ldap', expect.objectContaining({ serverUrl: 'ldap://dir', security: 'starttls' }), { clientId: 'cn=svc', clientSecret: 'pw' }));
+    await userEvent.click(screen.getByRole('button', { name: /Advanced settings/ }));
+    expect(screen.getByLabelText(/User filter/)).toHaveValue('(uid={username})');
+    expect(screen.queryByLabelText(/^Scopes/)).toBeNull();
+    expect(screen.queryByRole('switch', { name: /Command line sign-in without a browser/ })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'None' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('clear text');
+  });
+
+  it('a saved system with default values keeps Advanced settings closed and hides the security choice over ldaps', async () => {
+    m(getSsoProvider).mockResolvedValue(dir);
+    renderAt('/dashboard/settings/access/dir');
+    await screen.findByDisplayValue('ldaps://dir');
+    expect(screen.queryByLabelText(/User filter/)).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: /Advanced settings/ }));
+    expect(screen.queryByRole('button', { name: 'STARTTLS' })).toBeNull();
+    expect(screen.getByRole('button', { name: /Test connection/ })).toBeEnabled();
+  });
+});
+
 describe('AccessFormPage: command line sign-in without a browser (ROUT-827)', () => {
   const sw = () => screen.findByRole('switch', { name: /Command line sign-in without a browser/ });
 

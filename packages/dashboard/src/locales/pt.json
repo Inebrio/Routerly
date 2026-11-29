@@ -3261,7 +3261,8 @@
         "sso_device_login_off": "O início de sessão pela linha de comandos sem navegador está desativado para este sistema de autenticação.",
         "sso_device_provider_mismatch": "A linha de comandos pediu outro sistema de autenticação.",
         "rate_limited": "Demasiadas tentativas. Aguarde um minuto e tente novamente.",
-        "sso_device_unconfirmed": "Escreva o código nesta página, neste navegador, antes de iniciar sessão."
+        "sso_device_unconfirmed": "Escreva o código nesta página, neste navegador, antes de iniciar sessão.",
+        "sso_invalid_credentials": "Nome de utilizador ou palavra‑passe incorretos."
       },
       "signInWith": "Iniciar sessão com {{name}}",
       "onlySso": "O início de sessão por palavra‑passe está desligado: inicie sessão com autenticação única.",
@@ -3281,7 +3282,9 @@
         "approvedTitle": "Linha de comandos autorizada",
         "approvedText": "Volte ao terminal.",
         "back": "Voltar ao painel"
-      }
+      },
+      "username": "Nome de utilizador",
+      "otherOptions": "Outras opções de início de sessão"
     }
   },
   "setup": {
@@ -4799,6 +4802,14 @@
         "name": "OAuth 2.0",
         "description": "Um fornecedor que utiliza OAuth 2.0 simples (sem ID token): a pessoa é identificada pelo endpoint userinfo.",
         "register": "Registe um cliente no seu fornecedor com este endereço como redirect URI, depois introduza os endpoints authorization, token e userinfo e os nomes dos campos na resposta userinfo."
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "Inicie sessão com o nome de utilizador e a palavra‑passe de um diretório LDAP."
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "Inicie sessão com o nome da conta Windows e a palavra‑passe de um domínio Active Directory."
       }
     },
     "field": {
@@ -4819,13 +4830,24 @@
       "idField": "Campo ID",
       "emailField": "Campo email",
       "nameField": "Campo nome",
-      "groupsField": "Campo de grupos"
+      "groupsField": "Campo de grupos",
+      "baseDn": "DN base",
+      "userFilter": "Filtro de utilizadores",
+      "groupBaseDn": "DN base de grupos",
+      "groupFilter": "Filtro de grupos",
+      "security": "Segurança da ligação",
+      "caCertificate": "Certificado de CA"
     },
     "fieldHint": {
       "tenantId": "O GUID do tenant, não \"common\" ou um nome de domínio.",
       "allowedDomains": "Separados por vírgula. Só contas Google Workspace destes domínios podem iniciar sessão.",
       "idField": "Campo da resposta userinfo que identifica a pessoa; nunca muda.",
-      "groupsField": "Opcional. Sem ele, aplica‑se apenas a função por defeito."
+      "groupsField": "Opcional. Sem ele, aplica‑se apenas a função por defeito.",
+      "ldap_serverUrl": "ldaps:// ou ldap://, com a porta se não for a padrão.",
+      "ldap_userFilter": "Tem de conter {username}, substituído pelo nome escrito no início de sessão.",
+      "ldap_idField": "Atributo que identifica a pessoa; nunca muda.",
+      "ldap_groupBaseDn": "Opcional. Preencha para procurar os grupos aqui em vez de ler o atributo do utilizador. Só contam os membros diretos.",
+      "ldap_caCertificate": "Opcional. Certificado PEM de uma autoridade de certificação privada."
     },
     "form": {
       "back": "Voltar para $t(settings.tabs.access)",
@@ -4874,7 +4896,15 @@
       "sessionMaxHours": "Duração da sessão (horas)",
       "sessionMaxHoursHint": "Período durante o qual uma sessão pode ser renovada após o início de sessão com o fornecedor de identidade, 1 a 720. Depois é necessário um novo início de sessão. Padrão 12.",
       "deviceLogin": "Início de sessão pela linha de comandos sem navegador",
-      "deviceLoginHint": "Para SSH, contentores e CI: a pessoa escreve noutro dispositivo um código mostrado pela linha de comandos."
+      "deviceLoginHint": "Para SSH, contentores e CI: a pessoa escreve noutro dispositivo um código mostrado pela linha de comandos.",
+      "bindDn": "DN de bind",
+      "bindPassword": "Palavra‑passe de bind",
+      "securityNone": "Nenhuma",
+      "plaintextWarning": "Sem cifragem, as palavras‑passe circulam na rede em texto simples.",
+      "testHintLdap": "Liga, inicia sessão com o DN de bind e lê o DN base. Não testa o início de sessão de um utilizador.",
+      "testNeedsPassword": "Guarde, ou escreva novamente a palavra‑passe de bind, para testar a ligação.",
+      "groupsAttribute": "Atributo de grupos",
+      "groupsAttributeHint": "Atributo do utilizador que lista os grupos. Deixe vazio para memberOf. Ignorado quando existe um DN base de grupos."
     }
   },
   "apiErrors": {

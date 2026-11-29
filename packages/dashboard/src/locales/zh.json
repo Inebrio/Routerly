@@ -3261,7 +3261,8 @@
         "sso_device_login_off": "此登录系统未启用无需浏览器的命令行登录。",
         "sso_device_provider_mismatch": "命令行请求的是另一个登录系统。",
         "rate_limited": "尝试次数过多。请等待一分钟后重试。",
-        "sso_device_unconfirmed": "请先在此浏览器的本页面输入代码，然后再登录。"
+        "sso_device_unconfirmed": "请先在此浏览器的本页面输入代码，然后再登录。",
+        "sso_invalid_credentials": "用户名或密码错误。"
       },
       "signInWith": "使用 {{name}} 登录",
       "onlySso": "密码登录已关闭：请使用单点登录。",
@@ -3281,7 +3282,9 @@
         "approvedTitle": "命令行已授权",
         "approvedText": "请返回终端。",
         "back": "返回仪表板"
-      }
+      },
+      "username": "用户名",
+      "otherOptions": "其他登录方式"
     }
   },
   "setup": {
@@ -4799,6 +4802,14 @@
         "name": "OAuth 2.0",
         "description": "支持纯 OAuth 2.0（无 ID 令牌）的提供方：通过 userinfo 端点识别用户。",
         "register": "在提供方注册客户端并将此地址设为重定向 URI，然后填写其授权、令牌和 userinfo 端点，以及 userinfo 返回中各字段的名称。"
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "使用 LDAP 目录的用户名和密码登录。"
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "使用 Active Directory 域的 Windows 账户名和密码登录。"
       }
     },
     "field": {
@@ -4819,13 +4830,24 @@
       "idField": "ID 字段",
       "emailField": "邮箱字段",
       "nameField": "姓名字段",
-      "groupsField": "组字段"
+      "groupsField": "组字段",
+      "baseDn": "基准 DN",
+      "userFilter": "用户筛选器",
+      "groupBaseDn": "组基准 DN",
+      "groupFilter": "组筛选器",
+      "security": "连接安全",
+      "caCertificate": "CA 证书"
     },
     "fieldHint": {
       "tenantId": "租户 GUID，而非 \"common\" 或域名。",
       "allowedDomains": "逗号分隔。只有这些域的 Google Workspace 账户可以登录。",
       "idField": "userinfo 返回中用以标识用户的字段；该字段不会改变。",
-      "groupsField": "可选。若不填写则只应用默认角色。"
+      "groupsField": "可选。若不填写则只应用默认角色。",
+      "ldap_serverUrl": "ldaps:// 或 ldap://，非标准端口时请带上端口。",
+      "ldap_userFilter": "必须包含 {username}，登录时会替换为输入的名称。",
+      "ldap_idField": "用于识别用户的属性；它永远不会改变。",
+      "ldap_groupBaseDn": "可选。填写后将在此处搜索组，而不是读取用户属性。仅计算直接成员。",
+      "ldap_caCertificate": "可选。私有证书颁发机构的 PEM 证书。"
     },
     "form": {
       "back": "返回 $t(settings.tabs.access)",
@@ -4874,7 +4896,15 @@
       "sessionMaxHours": "会话时长（小时）",
       "sessionMaxHoursHint": "在身份提供方登录后，会话可续期的最长时间，范围 1 到 720 小时。超过后需要重新登录。默认 12 小时。",
       "deviceLogin": "无需浏览器的命令行登录",
-      "deviceLoginHint": "适用于 SSH、容器和 CI：用户在另一台设备上输入命令行显示的代码。"
+      "deviceLoginHint": "适用于 SSH、容器和 CI：用户在另一台设备上输入命令行显示的代码。",
+      "bindDn": "绑定 DN",
+      "bindPassword": "绑定密码",
+      "securityNone": "无",
+      "plaintextWarning": "未加密时，密码会以明文在网络上传输。",
+      "testHintLdap": "建立连接，使用绑定 DN 登录并读取基准 DN。不会尝试用户登录。",
+      "testNeedsPassword": "要测试连接，请先保存，或重新输入绑定密码。",
+      "groupsAttribute": "组属性",
+      "groupsAttributeHint": "列出所属组的用户属性。留空则使用 memberOf。设置了组基准 DN 时忽略此项。"
     }
   },
   "apiErrors": {

@@ -3261,7 +3261,8 @@
         "sso_device_login_off": "Logowanie z wiersza poleceń bez przeglądarki jest wyłączone dla tego systemu logowania.",
         "sso_device_provider_mismatch": "Wiersz poleceń zażądał innego systemu logowania.",
         "rate_limited": "Zbyt wiele prób. Odczekaj minutę i spróbuj ponownie.",
-        "sso_device_unconfirmed": "Przed zalogowaniem wpisz kod na tej stronie, w tej przeglądarce."
+        "sso_device_unconfirmed": "Przed zalogowaniem wpisz kod na tej stronie, w tej przeglądarce.",
+        "sso_invalid_credentials": "Błędna nazwa użytkownika lub hasło."
       },
       "signInWith": "Zaloguj się przez {{name}}",
       "onlySso": "Logowanie hasłem jest wyłączone: zaloguj się przez SSO.",
@@ -3281,7 +3282,9 @@
         "approvedTitle": "Wiersz poleceń autoryzowany",
         "approvedText": "Wróć do terminala.",
         "back": "Wróć do pulpitu"
-      }
+      },
+      "username": "Nazwa użytkownika",
+      "otherOptions": "Inne opcje logowania"
     }
   },
   "setup": {
@@ -4799,6 +4802,14 @@
         "name": "OAuth 2.0",
         "description": "Dostawca obsługujący zwykłe OAuth 2.0 (bez ID tokenu): osoba jest identyfikowana przez endpoint userinfo.",
         "register": "Zarejestruj u dostawcy klienta z tym adresem jako redirect URI, następnie wpisz jego authorization, token i userinfo endpoints oraz nazwy pól w odpowiedzi userinfo."
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "Logowanie nazwą użytkownika i hasłem z katalogu LDAP."
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "Logowanie nazwą konta Windows i hasłem z domeny Active Directory."
       }
     },
     "field": {
@@ -4819,13 +4830,24 @@
       "idField": "Pole ID",
       "emailField": "Pole e-mail",
       "nameField": "Pole nazwy",
-      "groupsField": "Pole grup"
+      "groupsField": "Pole grup",
+      "baseDn": "Bazowy DN",
+      "userFilter": "Filtr użytkowników",
+      "groupBaseDn": "Bazowy DN grup",
+      "groupFilter": "Filtr grup",
+      "security": "Zabezpieczenie połączenia",
+      "caCertificate": "Certyfikat CA"
     },
     "fieldHint": {
       "tenantId": "GUID dzierżawy, nie \"common\" ani nazwa domeny.",
       "allowedDomains": "Oddzielone przecinkami. Logować się mogą tylko konta Google Workspace z tych domen.",
       "idField": "Pole w odpowiedzi userinfo, które identyfikuje osobę; nie zmienia się.",
-      "groupsField": "Opcjonalne. Bez niego stosowana jest tylko rola domyślna."
+      "groupsField": "Opcjonalne. Bez niego stosowana jest tylko rola domyślna.",
+      "ldap_serverUrl": "ldaps:// lub ldap://, z portem, jeśli nie jest standardowy.",
+      "ldap_userFilter": "Musi zawierać {username}, zastępowane nazwą wpisaną przy logowaniu.",
+      "ldap_idField": "Atrybut identyfikujący osobę; nigdy się nie zmienia.",
+      "ldap_groupBaseDn": "Opcjonalne. Wypełnij, aby wyszukiwać grupy tutaj zamiast odczytywać atrybut użytkownika. Liczą się tylko bezpośredni członkowie.",
+      "ldap_caCertificate": "Opcjonalne. Certyfikat PEM prywatnego urzędu certyfikacji."
     },
     "form": {
       "back": "Powrót do dostępu",
@@ -4874,7 +4896,15 @@
       "sessionMaxHours": "Czas trwania sesji (godziny)",
       "sessionMaxHoursHint": "Jak długo sesję można odnawiać po logowaniu u dostawcy tożsamości, od 1 do 720 godzin. Potem wymagane będzie ponowne logowanie. Domyślnie 12.",
       "deviceLogin": "Logowanie z wiersza poleceń bez przeglądarki",
-      "deviceLoginHint": "Dla SSH, kontenerów i CI: osoba wpisuje na innym urządzeniu kod pokazany przez wiersz poleceń."
+      "deviceLoginHint": "Dla SSH, kontenerów i CI: osoba wpisuje na innym urządzeniu kod pokazany przez wiersz poleceń.",
+      "bindDn": "Bind DN",
+      "bindPassword": "Hasło bind",
+      "securityNone": "Brak",
+      "plaintextWarning": "Bez szyfrowania hasła są przesyłane przez sieć otwartym tekstem.",
+      "testHintLdap": "Łączy się, loguje za pomocą bind DN i odczytuje bazowy DN. Nie sprawdza logowania użytkownika.",
+      "testNeedsPassword": "Zapisz lub wpisz ponownie hasło bind, aby przetestować połączenie.",
+      "groupsAttribute": "Atrybut grup",
+      "groupsAttributeHint": "Atrybut użytkownika z listą grup. Pozostaw puste, aby użyć memberOf. Ignorowany, gdy ustawiono bazowy DN grup."
     }
   },
   "apiErrors": {

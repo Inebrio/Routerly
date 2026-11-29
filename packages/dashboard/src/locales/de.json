@@ -3261,7 +3261,8 @@
         "sso_device_login_off": "Die Anmeldung über die Befehlszeile ohne Browser ist für dieses Anmeldesystem deaktiviert.",
         "sso_device_provider_mismatch": "Die Befehlszeile hat ein anderes Anmeldesystem angefordert.",
         "rate_limited": "Zu viele Versuche. Warten Sie eine Minute und versuchen Sie es erneut.",
-        "sso_device_unconfirmed": "Geben Sie den Code auf dieser Seite in diesem Browser ein, bevor Sie sich anmelden."
+        "sso_device_unconfirmed": "Geben Sie den Code auf dieser Seite in diesem Browser ein, bevor Sie sich anmelden.",
+        "sso_invalid_credentials": "Benutzername oder Passwort ist falsch."
       },
       "signInWith": "Mit {{name}} anmelden",
       "onlySso": "Passwortanmeldung deaktiviert: mit Single Sign-On anmelden.",
@@ -3281,7 +3282,9 @@
         "approvedTitle": "Befehlszeile autorisiert",
         "approvedText": "Kehren Sie zum Terminal zurück.",
         "back": "Zurück zum Dashboard"
-      }
+      },
+      "username": "Benutzername",
+      "otherOptions": "Weitere Anmeldeoptionen"
     }
   },
   "setup": {
@@ -4799,6 +4802,14 @@
         "name": "OAuth 2.0",
         "description": "Ein Anbieter, der reines OAuth 2.0 spricht (kein ID-Token): die Person wird über den Userinfo-Endpunkt identifiziert.",
         "register": "Registrieren Sie einen Client bei Ihrem Anbieter mit dieser Adresse als Redirect-URI, und geben Sie dann dessen Authorization-, Token- und Userinfo-Endpunkte sowie die Namen der Felder in der Userinfo-Antwort an."
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "Mit Benutzername und Passwort aus einem LDAP-Verzeichnis anmelden."
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "Mit Windows-Kontoname und Passwort einer Active Directory-Domäne anmelden."
       }
     },
     "field": {
@@ -4819,13 +4830,24 @@
       "idField": "ID-Feld",
       "emailField": "E‑Mail-Feld",
       "nameField": "Name-Feld",
-      "groupsField": "Groups-Feld"
+      "groupsField": "Groups-Feld",
+      "baseDn": "Basis-DN",
+      "userFilter": "Benutzerfilter",
+      "groupBaseDn": "Basis-DN für Gruppen",
+      "groupFilter": "Gruppenfilter",
+      "security": "Verbindungssicherheit",
+      "caCertificate": "CA-Zertifikat"
     },
     "fieldHint": {
       "tenantId": "Die Tenant-GUID, nicht \"common\" oder ein Domainname.",
       "allowedDomains": "Kommagetrennt. Nur Google Workspace-Konten dieser Domains können sich anmelden.",
       "idField": "Feld in der Userinfo-Antwort, das die Person identifiziert; es ändert sich nie.",
-      "groupsField": "Optional. Ohne dieses Feld gilt nur die Standardrolle."
+      "groupsField": "Optional. Ohne dieses Feld gilt nur die Standardrolle.",
+      "ldap_serverUrl": "ldaps:// oder ldap://, mit Port, falls er nicht dem Standard entspricht.",
+      "ldap_userFilter": "Muss {username} enthalten; wird durch den bei der Anmeldung eingegebenen Namen ersetzt.",
+      "ldap_idField": "Attribut, das die Person identifiziert; es ändert sich nie.",
+      "ldap_groupBaseDn": "Optional. Ausfüllen, um die Gruppen hier zu suchen, statt das Benutzerattribut zu lesen. Nur direkte Mitglieder zählen.",
+      "ldap_caCertificate": "Optional. PEM-Zertifikat einer privaten Zertifizierungsstelle."
     },
     "form": {
       "back": "Zurück zu $t(settings.tabs.access)",
@@ -4874,7 +4896,15 @@
       "sessionMaxHours": "Sitzungsdauer (Stunden)",
       "sessionMaxHoursHint": "Wie lange eine Sitzung nach der Anmeldung beim Identitätsanbieter verlängert werden kann, 1 bis 720 Stunden. Danach ist ein neuer Login erforderlich. Standard: 12.",
       "deviceLogin": "Anmeldung über die Befehlszeile ohne Browser",
-      "deviceLoginHint": "Für SSH, Container und CI: Die Person gibt auf einem anderen Gerät einen Code ein, den die Befehlszeile anzeigt."
+      "deviceLoginHint": "Für SSH, Container und CI: Die Person gibt auf einem anderen Gerät einen Code ein, den die Befehlszeile anzeigt.",
+      "bindDn": "Bind-DN",
+      "bindPassword": "Bind-Passwort",
+      "securityNone": "Keine",
+      "plaintextWarning": "Ohne Verschlüsselung werden Passwörter im Klartext über das Netzwerk übertragen.",
+      "testHintLdap": "Verbindet sich, meldet sich mit dem Bind-DN an und liest den Basis-DN. Eine Benutzeranmeldung wird nicht getestet.",
+      "testNeedsPassword": "Speichern Sie oder geben Sie das Bind-Passwort erneut ein, um die Verbindung zu testen.",
+      "groupsAttribute": "Gruppenattribut",
+      "groupsAttributeHint": "Benutzerattribut, das die Gruppen auflistet. Für memberOf leer lassen. Wird ignoriert, wenn ein Basis-DN für Gruppen festgelegt ist."
     }
   },
   "apiErrors": {
