@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -178,6 +178,15 @@ export function AccessFormPage() {
     );
   };
 
+  const claimField = desc && (
+    <div className="form-group">
+        <label className="form-label" htmlFor="acc-claim">{t(ldap ? 'access.form.groupsAttribute' : 'access.form.groupsClaim')}</label>
+        <input id="acc-claim" className="form-input" value={draft.groupsClaim} disabled={ro} placeholder={desc.defaultGroupsClaim} onChange={e => patch({ groupsClaim: e.target.value })} />
+        <p className="form-hint">{t(ldap ? 'access.form.groupsAttributeHint' : 'access.form.groupsClaimHint')}</p>
+        {err('groupsClaim')}
+      </div>
+  );
+
   return (
     <>
       <div style={{ marginBottom: 24 }}>
@@ -317,13 +326,9 @@ export function AccessFormPage() {
             </div>
 
             <AdvancedSettings forceOpen={advancedNeedsAttention} testId="access-advanced">
-              {advancedFields.map(paramField)}
-              <div className="form-group">
-                <label className="form-label" htmlFor="acc-claim">{t(ldap ? 'access.form.groupsAttribute' : 'access.form.groupsClaim')}</label>
-                <input id="acc-claim" className="form-input" value={draft.groupsClaim} disabled={ro} placeholder={desc.defaultGroupsClaim} onChange={e => patch({ groupsClaim: e.target.value })} />
-                <p className="form-hint">{t(ldap ? 'access.form.groupsAttributeHint' : 'access.form.groupsClaimHint')}</p>
-                {err('groupsClaim')}
-              </div>
+              {/* LDAP: the groups attribute sits with the other group settings. */}
+              {advancedFields.map(x => (x.key === 'groupBaseDn' ? <Fragment key={x.key}>{claimField}{paramField(x)}</Fragment> : paramField(x)))}
+              {!ldap && claimField}
               {!ldap && <div className="form-group">
                 <label className="form-label" htmlFor="acc-scopes">{t('access.form.scopes')}</label>
                 <input id="acc-scopes" className="form-input" value={draft.scopes} disabled={ro} placeholder={desc.defaultScopes} onChange={e => patch({ scopes: e.target.value })} />
