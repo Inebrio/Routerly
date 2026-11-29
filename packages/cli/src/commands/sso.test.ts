@@ -119,6 +119,34 @@ describe('sso commands', () => {
   });
 });
 
+describe('device login switch (ROUT-827)', () => {
+  it('set --device-login on|off sends the boolean; show and --json report it', async () => {
+    mockApi.mockResolvedValue(view);
+    await run('set', 'kc', '--device-login', 'on');
+    await run('set', 'kc', '--device-login', 'off');
+    expect(mockApi.mock.calls.map((c) => c[2])).toEqual([{ deviceLogin: true }, { deviceLogin: false }]);
+    const lines = out();
+    await run('show', 'kc');
+    expect(lines.join('\n')).toMatch(/Device login\S*\s+\S*off/);
+    mockApi.mockResolvedValue({ ...view, deviceLogin: true });
+    await run('show', 'kc');
+    expect(lines.join('\n')).toContain('--sso --device');
+    lines.length = 0;
+    await run('show', 'kc', '--json');
+    expect(JSON.parse(lines.join('\n')).deviceLogin).toBe(true);
+  });
+
+  it('add --device-login on is stored; any other value is an error', async () => {
+    mockApi.mockResolvedValue(view);
+    await run('add', 'kc', '--type', 'oidc', '--issuer', 'https://idp', '--client-id', 'c', '--device-login', 'on');
+    expect(mockApi.mock.calls[0]![2]).toMatchObject({ deviceLogin: true });
+    exitMock();
+    mockApi.mockClear();
+    await expect(run('set', 'kc', '--device-login', 'yes')).rejects.toThrow('exit');
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+});
+
 describe('ssoBrowserLogin (loopback return)', () => {
   it('resolves with the ticket the service puts on the return address', async () => {
     const p = ssoBrowserLogin('http://svc', undefined, url => {

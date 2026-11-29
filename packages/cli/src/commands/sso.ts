@@ -2,7 +2,7 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { SSO_PROVIDER_TYPES, SSO_TYPE_GROUPS, ssoTypeOf, type SsoProviderView } from '@routerly/shared';
+import { SSO_PROVIDER_TYPES, SSO_TYPE_GROUPS, ssoTypeOf, isDeviceLoginOn, type SsoProviderView } from '@routerly/shared';
 
 // `routerly sso`: sign-in systems (OIDC / OAuth 2.0 identity providers) and the mapping of their groups to roles and routers.
 // Same names and fields as the API (`/api/sso/providers`) and the dashboard (Settings > Access).
@@ -15,7 +15,7 @@ const fail = (err: unknown): never => {
 const kebab = (k: string) => k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 const fieldKeys = [...new Set(SSO_PROVIDER_TYPES.flatMap((t) => t.fields.map((f) => f.key)))];
 
-type Opts = Record<string, string | boolean | undefined> & { type?: string; label?: string; clientId?: string; clientSecret?: string; groupsClaim?: string; scopes?: string; defaultRole?: string | false; sessionMaxHours?: string; json?: boolean };
+type Opts = Record<string, string | boolean | undefined> & { type?: string; label?: string; clientId?: string; clientSecret?: string; groupsClaim?: string; scopes?: string; defaultRole?: string | false; sessionMaxHours?: string; deviceLogin?: string; json?: boolean };
 
 /** The type's fields given as options (`--tenant-id ...`), or `--param key=value`. Only keys that were given. */
 function paramsFrom(o: Opts, extra: string[] = []): Record<string, string> {
@@ -38,6 +38,12 @@ function hours(v: string | undefined): number | undefined {
   return n;
 }
 
+function onOff(v: string | undefined): boolean | undefined {
+  if (v === undefined) return undefined;
+  if (v !== 'on' && v !== 'off') fail(new Error('--device-login must be on or off'));
+  return v === 'on';
+}
+
 const stateText = (p: SsoProviderView) => (p.enabled ? chalk.green('enabled') : chalk.yellow('disabled'));
 const testText = (p: SsoProviderView) => (!p.lastTest ? chalk.gray('never') : p.lastTest.ok ? chalk.green(`ok ${p.lastTest.at.slice(0, 16).replace('T', ' ')}`) : chalk.red(`failed ${p.lastTest.at.slice(0, 16).replace('T', ' ')}`));
 
@@ -51,6 +57,7 @@ function describeProvider(p: SsoProviderView): void {
   console.log(`${chalk.cyan('Groups')}        ${p.groupsClaim ?? d?.defaultGroupsClaim ?? 'groups'}`);
   console.log(`${chalk.cyan('Default role')}  ${p.defaultRoleId ?? chalk.gray('none (users with no mapped group are refused)')}`);
   console.log(`${chalk.cyan('Session')}       ${p.sessionMaxHours ?? 12} h after the identity provider login, then sign in again`);
+  console.log(`${chalk.cyan('Device login')}  ${isDeviceLoginOn(p) ? 'on (routerly auth login --sso --device)' : chalk.gray('off')}`);
   console.log(`${chalk.cyan('Last test')}     ${testText(p)}${p.lastTest ? chalk.gray(`  ${p.lastTest.message}`) : ''}`);
   console.log(`${chalk.cyan('Accounts')}      ${p.linkedAccounts}`);
   console.log(`${chalk.cyan('Redirect URI')}  ${p.redirectUri}  ${chalk.gray('(register it at the identity provider)')}`);
@@ -111,7 +118,8 @@ export function makeSsoCommand(): Command {
     .option('--scopes <scopes>', 'Scopes, space separated (default depends on the type)')
     .option('--default-role <role>', 'Role for users with no mapped group')
     .option('--no-default-role', 'Refuse users with no mapped group')
-    .option('--session-max-hours <hours>', 'Hours a session can be refreshed after the identity provider login (1-720, default 12)');
+    .option('--session-max-hours <hours>', 'Hours a session can be refreshed after the identity provider login (1-720, default 12)')
+    .option('--device-login <on|off>', 'Command line sign-in without a local browser (default off)');
 
   common(cmd.command('add <id>').description('Add a sign-in system (disabled until you enable it)')
     .requiredOption('--type <type>', `Provider type: ${SSO_PROVIDER_TYPES.map((t) => t.type).join(', ')}`)
@@ -134,6 +142,7 @@ Register the redirect URI shown by "routerly sso show <id>" at the identity prov
           id, type: o.type, label: o.label ?? ssoTypeOf(o.type!)?.name ?? id, params: paramsFrom(o, (o['param'] as unknown as string[] | undefined) ?? []), clientId: o.clientId,
           ...(o.clientSecret ? { clientSecret: o.clientSecret } : {}), ...(o.groupsClaim ? { groupsClaim: o.groupsClaim } : {}), ...(o.scopes ? { scopes: o.scopes } : {}),
           ...(typeof o.defaultRole === 'string' ? { defaultRoleId: o.defaultRole } : {}), ...(hours(o.sessionMaxHours) ? { sessionMaxHours: hours(o.sessionMaxHours) } : {}),
+          ...(onOff(o.deviceLogin) ? { deviceLogin: true } : {}),
           ...(o.enable ? { enabled: true } : {}),
         };
         const p = await api<SsoProviderView>('POST', '/api/sso/providers', body);
@@ -152,6 +161,7 @@ Examples:
   routerly sso set entra --label "Microsoft" --default-role viewer
   routerly sso set corp-kc --groups-claim roles --session-max-hours 8
   routerly sso set corp-kc --enable
+  routerly sso set corp-kc --device-login on
 
 The identity fields (issuer, tenant, endpoints) are locked while accounts are linked: add a new system instead.
 `))
@@ -166,6 +176,7 @@ The identity fields (issuer, tenant, endpoints) are locked while accounts are li
           ...(o.defaultRole === false ? { defaultRoleId: null } : typeof o.defaultRole === 'string' ? { defaultRoleId: o.defaultRole } : {}),
           ...(hours(o.sessionMaxHours) ? { sessionMaxHours: hours(o.sessionMaxHours) } : {}),
           ...(Object.keys(params).length ? { params } : {}),
+          ...(o.deviceLogin !== undefined ? { deviceLogin: onOff(o.deviceLogin) } : {}),
           ...(o.enable ? { enabled: true } : o.disable ? { enabled: false } : {}),
         };
         if (!Object.keys(body).length) fail(new Error('Nothing to change. Pass at least one option.'));
