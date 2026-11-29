@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import semver from 'semver';
-import { CAPABILITY_KEYS, providersConf } from '@routerly/shared';
+import { CAPABILITY_KEYS, isUsableKind, modelKind, providersConf } from '@routerly/shared';
 import type { CatalogErrorCause, ModelCapabilities, ProviderRepo } from '@routerly/shared';
 
 interface IndexJson {
@@ -143,12 +143,20 @@ function describeCause(c: CatalogErrorCause): string {
 /** Index answers that mean "no index here": only then is providers.json tried. */
 const MISSING_INDEX_STATUS: ReadonlySet<number> = new Set([404, 403, 410]);
 
-/** The one definition of "proposed by the catalog": every non-deprecated entry (sync, catalog routes, import, realignment). */
-export const isProposable = (m: { deprecated?: boolean }): boolean => !m.deprecated;
+/**
+ * The one definition of "proposed by the catalog" (sync, catalog routes, import, count): not deprecated, with
+ * an official input and output price (0 is a price: subscriptions, free models), and a kind a router can serve.
+ * Only omniroute's `auto/*` aliases are virtual gateway models: no price is published for them, they stay.
+ */
+export const isProposable = (providerId: string, m: { id: string; deprecated?: boolean; input?: number; output?: number; capabilities?: ModelCapabilities }): boolean => {
+  if (m.deprecated) return false;
+  const priced = providerId === 'omniroute' || (m.input !== undefined && m.output !== undefined);
+  return priced && isUsableKind(modelKind({ id: m.id, capabilities: m.capabilities }));
+};
 
 /** Number of proposable models of one catalog, the count shown as "N models". */
 export const countProposable = (catalog: ProviderCatalog): number =>
-  Object.values(catalog).reduce((n, entry) => n + entry.models.filter(isProposable).length, 0);
+  Object.entries(catalog).reduce((n, [providerId, entry]) => n + entry.models.filter(m => isProposable(providerId, m)).length, 0);
 
 export interface RepoStatus {
   url: string;

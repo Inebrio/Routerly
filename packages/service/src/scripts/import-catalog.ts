@@ -72,7 +72,7 @@ export async function importCatalog(opts: {
   let upserted = 0;
 
   for (const entry of providerEntry.models) {
-    if (!isProposable(entry)) continue;
+    if (!isProposable(provider, entry)) continue;
 
     const id = `${opts.connectionId}__${entry.id}`;
     const cost = mapCost(entry);

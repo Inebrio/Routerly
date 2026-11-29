@@ -1675,46 +1675,8 @@
       "users": "Benutzer",
       "roles": "Rollen",
       "audit": "Audit-Log",
-      "about": "Über"
-    },
-    "sso": {
-      "title": "Einmalanmeldung (OIDC)",
-      "intro": "Lassen Sie Personen sich über Ihren Identitätsanbieter anmelden. Konten werden bei der ersten Anmeldung angelegt; Rolle und Router stammen aus den Gruppen, die der Anbieter sendet. Lokale Konten funktionieren weiterhin.",
-      "enabled": "Einmalanmeldung aktivieren",
-      "enabledHint": "Fügt der Anmeldeseite die Schaltfläche „Mit Einmalanmeldung anmelden“ hinzu.",
-      "issuer": "Aussteller-URL",
-      "clientId": "Client-ID",
-      "clientSecret": "Client-Geheimnis",
-      "secretKept": "Gespeichert — leer lassen, um es beizubehalten",
-      "secretNone": "Keines (öffentlicher Client, PKCE)",
-      "removeSecret": "Gespeichertes Geheimnis entfernen",
-      "redirectUri": "Weiterleitungs-URI",
-      "redirectUriHint": "Registrieren Sie diese Adresse beim Identitätsanbieter als erlaubte Weiterleitung.",
-      "groupsClaim": "Gruppen-Claim",
-      "groupsClaimHint": "Claim des ID-Tokens, der die Gruppen des Benutzers auflistet.",
-      "defaultRole": "Rolle, wenn keine Gruppe passt",
-      "defaultRoleNone": "Keine — Anmeldung ablehnen",
-      "defaultRoleHint": "Ist eine Rolle gesetzt, erhalten Benutzer ohne zugeordnete Gruppe diese auf jedem Router.",
-      "mappings": "Gruppenzuordnung",
-      "mappingsHint": "Die erste passende Regel vergibt die Rolle; alle passenden Regeln zusammen vergeben die Router. Eine Regel ohne Router gilt für alle Router. Rolle und Router werden bei jeder Anmeldung aktualisiert.",
-      "noMappings": "Noch keine Regel: Niemand kann sich anmelden, solange keine Standardrolle gesetzt ist.",
-      "group": "Gruppe des Identitätsanbieters",
-      "role": "Rolle",
-      "allRouters": "Alle Router",
-      "addRule": "Regel hinzufügen",
-      "removeRule": "Regel für {{group}} entfernen",
-      "save": "Speichern",
-      "test": "Verbindung testen",
-      "saved": "Einstellungen für die Einmalanmeldung gespeichert.",
-      "testOk": "{{issuer}} antwortet und veröffentlicht ein gültiges Discovery-Dokument.",
-      "errors": {
-        "loadFailed": "Die Einstellungen für die Einmalanmeldung konnten nicht geladen werden",
-        "saveFailed": "Die Einstellungen für die Einmalanmeldung konnten nicht gespeichert werden",
-        "testFailed": "Der Identitätsanbieter war nicht erreichbar"
-      },
-      "sessionMaxHours": "Sitzungsdauer (Stunden)",
-      "sessionMaxHoursHint": "Nach dieser Anzahl von Stunden seit der Anmeldung beim Identitätsanbieter müssen sich Personen dort erneut anmelden. Gruppenänderungen und Entfernungen beim Anbieter werden dann wirksam (die bereits geöffnete Sitzung kann bis zu eine Stunde länger gelten). Von 1 bis 720.",
-      "publicUrlWarning": "Die Weiterleitungs-URI verwendet localhost, Sie befinden sich aber nicht auf diesem Rechner. Legen Sie zuerst die öffentliche URL unter Einstellungen › Allgemein fest (CLI: routerly service configure --public-url) und registrieren Sie dann die hier angezeigte Weiterleitungs-URI beim Identitätsanbieter."
+      "about": "Über",
+      "access": "Zugriff"
     }
   },
   "routers": {
@@ -3275,8 +3237,14 @@
         "sso_no_group": "Ihre Gruppen beim Identitätsanbieter sind keiner Rolle zugeordnet. Bitten Sie Ihren Administrator, Ihnen Zugriff zu geben.",
         "sso_disabled": "Die Einmalanmeldung ist nicht aktiviert.",
         "sso_reauth_required": "Ihre Sitzung der Einmalanmeldung ist abgelaufen. Melden Sie sich erneut über Ihren Identitätsanbieter an.",
-        "account_suspended": "Dieses Konto ist gesperrt: Die Gruppen beim Identitätsanbieter passen zu keiner Rolle mehr. Wenden Sie sich an Ihren Administrator."
-      }
+        "account_suspended": "Dieses Konto ist gesperrt: Die Gruppen beim Identitätsanbieter passen zu keiner Rolle mehr. Wenden Sie sich an Ihren Administrator.",
+        "sso_failed": "Single sign-on fehlgeschlagen.",
+        "sso_domain_not_allowed": "Dieses Konto ist nicht erlaubt: nur Google Workspace-Konten der erlaubten Domains können sich anmelden.",
+        "sso_groups_overage": "Sie gehören zu vielen Gruppen, als dass der Identity Provider sie auflisten könnte. Bitten Sie die Administratorin oder den Administrator, die Anzahl zu reduzieren.",
+        "local_login_disabled": "Passwortanmeldung deaktiviert: mit Single Sign-On anmelden."
+      },
+      "signInWith": "Mit {{name}} anmelden",
+      "onlySso": "Passwortanmeldung deaktiviert: mit Single Sign-On anmelden."
     }
   },
   "setup": {
@@ -3751,6 +3719,9 @@
     "ssoBadgeHint": "Per Einmalanmeldung erstellt: Anmeldung mit Passwort nicht möglich.",
     "suspendedBadge": "Gesperrt",
     "suspendedHint": "Die Gruppen beim Identitätsanbieter passen zu keiner Rolle mehr. Das Konto kann Routerly erst wieder nutzen, wenn es sich erneut mit einer zugeordneten Gruppe anmeldet.",
+    "ssoProviderDeleted": "Anmeldesystem gelöscht",
+    "ssoProviderOff": "(aus)",
+    "noEmail": "keine E-Mail vom Anmeldesystem",
     "actions": {
       "edit": "Bearbeiten",
       "delete": "Entfernen"
@@ -3770,7 +3741,7 @@
       "loadFailed": "Benutzer konnte nicht geladen werden",
       "saveFailed": "Speichern fehlgeschlagen"
     },
-    "ssoManaged": "Dieses Konto wird über die Einmalanmeldung verwaltet. E-Mail, Rolle und Router folgen bei jeder Anmeldung den Gruppen des Identitätsanbieters; ändern Sie die Gruppenzuordnung unter Einstellungen › Sicherheit.",
+    "ssoManaged": "Dieses Konto wird von {{name}} verwaltet. E‑Mail, Rolle und Router folgen bei jeder Anmeldung den Gruppen des Identitätsanbieters; ändern Sie die Gruppenzuordnung in $t(app.nav.settings) › $t(settings.tabs.access).",
     "suspended": "Dieses Konto ist gesperrt: Die letzte Einmalanmeldung wurde abgelehnt, weil die Gruppen zu keiner Rolle passen. Angezeigt werden die zuletzt bekannte Rolle und Router. Nach der nächsten erfolgreichen Einmalanmeldung funktioniert es wieder."
   },
   "roles": {
@@ -4675,6 +4646,191 @@
       "loadFailed": "Ausgabegruppen konnten nicht geladen werden",
       "saveFailed": "Ausgabegruppe konnte nicht gespeichert werden",
       "deleteFailed": "Ausgabegruppe konnte nicht gelöscht werden"
+    }
+  },
+  "access": {
+    "title": "Zugriff",
+    "intro": "Anmeldesysteme (Single Sign-On) ermöglichen die Anmeldung mit Ihrem Identitätsanbieter. Konten werden beim ersten Login erstellt; Rolle und Router stammen aus den Gruppen, die der Anbieter übermittelt. Mehrere Systeme können gleichzeitig aktiv sein.",
+    "add": "Anmeldesystem hinzufügen",
+    "readOnly": "Nur Lesezugriff: zum Ändern benötigen Sie die Schreibberechtigung für $t(app.nav.settings).",
+    "noPermission": "Sie haben keine Berechtigung, die Anmeldesysteme zu sehen.",
+    "emptyTitle": "Noch kein Anmeldesystem",
+    "empty": "Fügen Sie eines hinzu, damit sich Personen mit Keycloak, Microsoft Entra ID, Google, GitHub oder einem beliebigen OpenID Connect-Anbieter anmelden können.",
+    "columns": {
+      "name": "Name",
+      "type": "Typ",
+      "state": "Status",
+      "accounts": "Konten",
+      "lastTest": "Letzter Test"
+    },
+    "state": {
+      "enabled": "Aktiv",
+      "disabled": "Aus"
+    },
+    "test": {
+      "never": "Nie getestet",
+      "ok": "Erfolgreich",
+      "failed": "Fehlgeschlagen"
+    },
+    "edit": "Bearbeiten",
+    "view": "Anzeigen",
+    "enable": "Aktivieren",
+    "disable": "Deaktivieren",
+    "delete": "Löschen",
+    "close": "Schließen",
+    "save": "Speichern",
+    "saving": "Speichern…",
+    "confirmDelete": "Das Anmeldesystem \"{{name}}\" löschen? Seine {{count}} verknüpften Konten werden gesperrt und können sich nicht mehr anmelden.",
+    "errors": {
+      "loadFailed": "Anmeldesysteme konnten nicht geladen werden.",
+      "saveFailed": "Konnte nicht gespeichert werden.",
+      "deleteFailed": "Konnte das Anmeldesystem nicht löschen.",
+      "testFailed": "Der Test konnte nicht ausgeführt werden."
+    },
+    "local": {
+      "title": "Mit E‑Mail und Passwort anmelden",
+      "on": "Ein",
+      "off": "Aus",
+      "toggle": "Nur Single Sign-On",
+      "toggleHint": "Deaktivieren Sie die Anmeldung per E‑Mail und Passwort: nur die unten konfigurierten Anmeldesysteme können sich anmelden.",
+      "reason": {
+        "providers": "Noch nicht verfügbar: schalten Sie ein Anmeldesystem ein und führen Sie zuerst den Verbindungstest aus.",
+        "accounts": "Noch nicht verfügbar: ein Administrator (mit Schreibberechtigung für Einstellungen) muss sich über ein aktives, getestetes Anmeldesystem angemeldet haben, damit jemand das Passwortlogin wieder aktivieren kann."
+      },
+      "recovery": "Wenn der Identitätsanbieter ausfällt, aktivieren Sie die Passwortanmeldung wieder auf der Maschine, auf der der Dienst läuft:",
+      "confirm": "Lokale Konten können sich nicht mehr per E‑Mail und Passwort anmelden, sondern nur noch über: {{systems}}. Falls der Identitätsanbieter ausfällt, können Sie die Passwortanmeldung auf der Maschine, auf der der Dienst läuft, mit \"routerly auth local-login enable --recovery\" wieder aktivieren. Fortfahren?",
+      "confirmLabel": "Passwortanmeldung deaktivieren"
+    },
+    "group": {
+      "cloud": "Cloud-Identität",
+      "enterprise": "Enterprise und selbst gehostet",
+      "developer": "Entwickler",
+      "standard": "Standardprotokolle"
+    },
+    "ruleKind": {
+      "group": "IdP-Gruppe",
+      "domain": "Google Workspace-Domain",
+      "org": "GitHub-Organisation oder org/team"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "Anmeldung mit Arbeitskonten eines Microsoft Entra ID (Azure AD)-Mandanten.",
+        "register": "Im Microsoft Entra Admin Center: App registrations › New registration, Plattform Web, und fügen Sie diese Adresse als Redirect-URI ein. Erstellen Sie ein Client-Secret unter Certificates & secrets. Unter Token configuration fügen Sie den Claim \"groups\" (Security Groups) hinzu: die Regeln stimmen mit den Objekt‑IDs der Gruppen überein. Die Redirect-URI muss https verwenden; http funktioniert nur für localhost."
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "Kundenanmeldung über einen Azure AD B2C User Flow.",
+        "register": "Registrieren Sie in Ihrem B2C‑Mandanten eine Webanwendung mit dieser Adresse als Redirect-URI und erstellen Sie ein Client‑Secret. B2C sendet von sich aus keine Gruppen: fügen Sie dem User Flow ein benutzerdefiniertes Attribut hinzu und geben Sie dessen Claim‑Name unter Advanced settings ein; ohne dieses werden nur die Standardrolle angewendet. Die Redirect-URI muss https verwenden; http funktioniert nur für localhost."
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "Mit einem Amazon Cognito User Pool anmelden.",
+        "register": "Im User Pool: App integration › App client, mit dem authorization code grant und dieser Adresse als Callback-URL. Gruppen kommen im cognito:groups-Claim an. Die Redirect-URI muss https verwenden; http funktioniert nur für localhost."
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "Anmeldung mit Google-Konten Ihrer Unternehmensdomains. Persönliche Google-Konten werden immer abgelehnt.",
+        "register": "In der Google Cloud Console: APIs & Services › Credentials › OAuth client ID (Web application) und fügen Sie diese Adresse als autorisierte Redirect-URI ein. Die Regeln stimmen mit der Workspace-Domain des Kontos überein. Die Redirect-URI muss https verwenden; http funktioniert nur für localhost."
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "Anmeldung mit einem Realm Ihres Keycloak-Servers.",
+        "register": "Im Realm: Clients › Create client (OpenID Connect), Client authentication für ein Secret aktivieren und diese Adresse zu Valid redirect URIs hinzufügen. Um Gruppen zu senden, fügen Sie den Mapper \"Group Membership\" hinzu und deaktivieren Sie \"Full group path\"."
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "Anmeldung mit einem Okta-Authorization-Server.",
+        "register": "In Okta: Applications › Create App Integration (OIDC, Web application) mit dieser Adresse als Sign-in Redirect-URI. Fügen Sie dem Authorization Server den Claim \"groups\" hinzu (per Regex-Filter), damit die Gruppen im Token ankommen."
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "Anmeldung mit GitHub. Die Regeln entsprechen Organisationen (\"org\") und Teams (\"org/team\"); das Konto benötigt eine verifizierte primäre E‑Mail.",
+        "register": "In GitHub: Settings › Developer settings › OAuth Apps › New OAuth App, mit dieser Adresse als Authorization Callback URL, und erstellen Sie ein Client‑Secret. Organisationen, die OAuth‑Apps einschränken, sind für die Anmeldung nicht sichtbar, es sei denn, sie genehmigen diese App."
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "Jeder Identitätsanbieter, der ein OpenID Connect Discovery-Dokument veröffentlicht.",
+        "register": "Registrieren Sie einen vertraulichen oder öffentlichen Client bei Ihrem Anbieter mit dieser Adresse als Redirect-URI. Die Gruppen müssen im ID-Token stehen (Claim \"groups\" standardmäßig)."
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "Ein Anbieter, der reines OAuth 2.0 spricht (kein ID-Token): die Person wird über den Userinfo-Endpunkt identifiziert.",
+        "register": "Registrieren Sie einen Client bei Ihrem Anbieter mit dieser Adresse als Redirect-URI, und geben Sie dann dessen Authorization-, Token- und Userinfo-Endpunkte sowie die Namen der Felder in der Userinfo-Antwort an."
+      }
+    },
+    "field": {
+      "issuer": "Issuer-URL",
+      "serverUrl": "Server-URL",
+      "realm": "Realm",
+      "domain": "Okta-Domain",
+      "authServer": "Authorization Server",
+      "allowedDomains": "Erlaubte Domains",
+      "tenantId": "Tenant-ID",
+      "tenant": "B2C-Tenant-Name",
+      "policy": "User Flow (Policy)",
+      "region": "AWS-Region",
+      "userPoolId": "User Pool-ID",
+      "authorizationUrl": "Authorization-URL",
+      "tokenUrl": "Token-URL",
+      "userinfoUrl": "Userinfo-URL",
+      "idField": "ID-Feld",
+      "emailField": "E‑Mail-Feld",
+      "nameField": "Name-Feld",
+      "groupsField": "Groups-Feld"
+    },
+    "fieldHint": {
+      "tenantId": "Die Tenant-GUID, nicht \"common\" oder ein Domainname.",
+      "allowedDomains": "Kommagetrennt. Nur Google Workspace-Konten dieser Domains können sich anmelden.",
+      "idField": "Feld in der Userinfo-Antwort, das die Person identifiziert; es ändert sich nie.",
+      "groupsField": "Optional. Ohne dieses Feld gilt nur die Standardrolle."
+    },
+    "form": {
+      "back": "Zurück zu $t(settings.tabs.access)",
+      "titleNew": "Anmeldesystem hinzufügen",
+      "titleEdit": "Anmeldesystem {{name}}",
+      "pickType": "Anbietertyp",
+      "pickTypeFirst": "Wählen Sie zuerst einen Anbietertyp.",
+      "label": "Name",
+      "labelHint": "Wird auf dem Anmeldebutton angezeigt, z. B. \"Sign in with Company SSO\".",
+      "id": "Bezeichner",
+      "idHint": "Kleinbuchstaben, Ziffern und Bindestriche. Kann später nicht mehr geändert werden.",
+      "lockedHint": "Gesperrt, solange Konten verknüpft sind. Um einen anderen Identitätsanbieter zu verbinden, erstellen Sie ein neues Anmeldesystem.",
+      "clientId": "Client-ID",
+      "clientSecret": "Client‑Secret",
+      "secretKept": "Gespeichert: leer lassen, um es zu behalten.",
+      "secretNone": "Keines (öffentlicher Client, PKCE)",
+      "removeSecret": "Gespeichertes Secret entfernen",
+      "redirectUri": "Redirect-URI",
+      "publicUrlWarning": "Diese Adresse verwendet localhost, sodass der Anbieter die Benutzer an die falsche Stelle zurückschickt. Setzen Sie zuerst die öffentliche URL des Dienstes (Einstellungen › Allgemein).",
+      "enabled": "Aktiv",
+      "enabledHint": "Fügt für dieses System einen Button auf der Anmeldeseite hinzu.",
+      "test": "Verbindung testen",
+      "testing": "Teste…",
+      "testOk": "Verbindung OK",
+      "testFailed": "Verbindung fehlgeschlagen",
+      "testHintOidc": "Liest das Discovery‑Dokument des Anbieters. Führt keinen Login-Versuch durch.",
+      "testHintOauth": "Überprüft nur, ob die Endpunkte des Anbieters antworten. Führt keinen Login-Versuch durch.",
+      "mappings": "Gruppenzuordnung",
+      "mappingsHint": {
+        "group": "Mitglieder einer IdP-Gruppe erhalten eine Rolle und Router. Regeln werden in dieser Reihenfolge geprüft: Die erste Übereinstimmung bestimmt die Rolle, alle Übereinstimmungen zusammen bestimmen die Router.",
+        "domain": "Personen einer Google Workspace-Domain erhalten eine Rolle und Router. Regeln werden in dieser Reihenfolge geprüft: Die erste Übereinstimmung bestimmt die Rolle, alle Übereinstimmungen zusammen bestimmen die Router.",
+        "org": "Mitglieder einer GitHub‑Organisation (\"org\") oder eines Teams (\"org/team\") erhalten eine Rolle und Router. Regeln werden in dieser Reihenfolge geprüft: Die erste Übereinstimmung bestimmt die Rolle, alle Übereinstimmungen zusammen bestimmen die Router."
+      },
+      "noMappings": "Noch keine Regel.",
+      "addRule": "Regel hinzufügen",
+      "removeRule": "Regel für {{group}} entfernen",
+      "role": "Rolle",
+      "allRouters": "Alle Router",
+      "defaultRole": "Standardrolle",
+      "defaultRoleNone": "Keine: Personen ohne passende Regel ablehnen",
+      "defaultRoleHint": "Eine Person ohne passende Regel erhält diese Rolle auf allen Routern; ohne Standardrolle wird der Login abgelehnt.",
+      "groupsClaim": "Groups-Claim",
+      "groupsClaimHint": "Claim (oder Userinfo‑Feld), das die Gruppen auflistet. Leer lassen für die Standardeinstellung des Typs.",
+      "scopes": "Scopes",
+      "scopesHint": "Leerzeichengetrennt. Leer lassen für die Standardeinstellung des Typs.",
+      "sessionMaxHours": "Sitzungsdauer (Stunden)",
+      "sessionMaxHoursHint": "Wie lange eine Sitzung nach der Anmeldung beim Identitätsanbieter verlängert werden kann, 1 bis 720 Stunden. Danach ist ein neuer Login erforderlich. Standard: 12."
     }
   },
   "apiErrors": {

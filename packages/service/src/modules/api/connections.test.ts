@@ -1385,6 +1385,18 @@ describe('catalog per connection: GET /api/connections/:id/catalog, POST /api/co
     expect((await post(URL, { models: ['gpt-old'] })).statusCode).toBe(422)
   })
 
+  it('a model with no official price, or a kind no router serves, is not proposed nor importable (ROUT-939)', async () => {
+    setup([])
+    vi.spyOn(catalogFetcher, 'get').mockResolvedValue({ openai: { endpoint: 'x', models: [
+      { id: 'gpt-a', input: 1, output: 2 }, { id: 'gpt-free', input: 0, output: 0 },
+      { id: 'gpt-noprice' }, { id: 'gpt-realtime-x', input: 1, output: 2 },
+    ] } } as any)
+    expect((await call('GET', '/api/connections/c1/catalog')).json().map((e: any) => e.id)).toEqual(['gpt-a', 'gpt-free'])
+    const res = await post(URL, { models: ['gpt-noprice', 'gpt-realtime-x', 'gpt-free'] })
+    expect(res.json()).toMatchObject({ added: ['openai/gpt-free'], skipped: [
+      { upstreamModelId: 'gpt-noprice', reason: 'not_in_catalog' }, { upstreamModelId: 'gpt-realtime-x', reason: 'not_in_catalog' }] })
+  })
+
   it('answers no verified-wording field on the catalog or the import (ROUT-938)', async () => {
     setup([])
     const listed = (await call('GET', '/api/connections/c1/catalog')).body
